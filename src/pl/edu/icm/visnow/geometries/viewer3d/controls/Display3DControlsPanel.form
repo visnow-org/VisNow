@@ -1485,6 +1485,7 @@
                     <TitledBorder title="field of view"/>
                   </Border>
                 </Property>
+                <Property name="enabled" type="boolean" value="false"/>
                 <Property name="max" type="int" value="150"/>
                 <Property name="min" type="int" value="10"/>
                 <Property name="name" type="java.lang.String" value="cameraFoVSlider" noResource="true"/>
@@ -1502,6 +1503,7 @@
             <Component class="javax.swing.JCheckBox" name="cameraLight">
               <Properties>
                 <Property name="text" type="java.lang.String" value="Light"/>
+                <Property name="enabled" type="boolean" value="false"/>
                 <Property name="name" type="java.lang.String" value="cameraLight" noResource="true"/>
               </Properties>
               <Events>
@@ -1516,6 +1518,7 @@
             <Component class="javax.swing.JButton" name="grabFrameButton">
               <Properties>
                 <Property name="text" type="java.lang.String" value="Grab Frame"/>
+                <Property name="enabled" type="boolean" value="false"/>
                 <Property name="name" type="java.lang.String" value="grabFrameButton" noResource="true"/>
               </Properties>
               <Events>

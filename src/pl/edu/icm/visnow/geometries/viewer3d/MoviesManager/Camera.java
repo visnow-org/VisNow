@@ -17,6 +17,7 @@ import static net.jafama.FastMath.PI;
 import pl.edu.icm.visnow.geometries.geometryTemplates.Reper;
 import pl.edu.icm.visnow.geometries.objects.generics.OpenBranchGroup;
 import pl.edu.icm.visnow.geometries.objects.generics.OpenTransformGroup;
+import pl.edu.icm.visnow.geometries.viewer3d.Display3DPanel;
 import pl.edu.icm.visnow.geometries.viewer3d.ObjRotate;
 
 /**
@@ -33,12 +34,14 @@ public class Camera implements ObjRotate.Listener{
     private OpenTransformGroup transformObject;
     private PointLight light;
     
+    /**
+     * init geometry object, camera view and camera light.
+     */
     public Camera(){
         Reper reper = new Reper();
         geometryObject = reper.getGeometryObj();
         
         cameraView = new CameraView();
-        Canvas3D canvas = cameraView.getCanvas3D();
         
         light = new PointLight();
         light.setEnable(false);
@@ -48,25 +51,38 @@ public class Camera implements ObjRotate.Listener{
         light.setCapability(PointLight.ALLOW_ATTENUATION_WRITE);
         light.setCapability(PointLight.ALLOW_INFLUENCING_BOUNDS_WRITE);
         
-        
-        JFrame view = new JFrame("camera view");
-        view.setPreferredSize(new Dimension(640, 480));
-        view.add(canvas);
-        view.pack();
-        view.setVisible(true);
     }
+    
+    /**
+     * returns camera geometry object
+     * @return 
+     */
 
     public OpenBranchGroup getGeometryObject() {
         return geometryObject;
     }
+    
+    /**
+     * set initial camera transform object
+     * @param transformObjCamera 
+     */
 
     public void setTransformObj(OpenTransformGroup transformObjCamera) {
         this.transformObject = transformObjCamera;
     }
 
+    /**
+     * returns camera view branch group
+     * @return 
+     */
     public BranchGroup getRootBG() {
         return cameraView.getRootBG();
     }
+    
+    /**
+     * initial transform is multiply by the new scene transform so the camera view can remain invariant
+     * @param newTransform new transform of the scene
+     */
 
     @Override
     public void sceneTransformChanged(Transform3D newTransform) {
@@ -76,6 +92,11 @@ public class Camera implements ObjRotate.Listener{
         cameraViewTransform.mul(newTransform, transform);
         cameraView.sceneTransformChanged(cameraViewTransform);
     }
+    
+    /**
+     * validates and sets the new fov of the camera
+     * @param fov 
+     */
     
     public void setFoV(int fov){
         if (fov < 20) {
@@ -87,13 +108,37 @@ public class Camera implements ObjRotate.Listener{
         cameraView.setFieldOfView(PI * fov / 180.);
     }
 
+    /**
+     * returns camera point light
+     * @return 
+     */
     public PointLight getLight() {
         return light;
     }
+    
+    /**
+     * on/off camera light
+     * @param lightOnOff 
+     */
     
     public void enableLight(boolean lightOnOff){
         light.setEnable(lightOnOff);
     }
     
+    /**
+     * show camera view
+     */
     
+    public void show(){
+        cameraView.show();
+    }
+    
+    /**
+     * adds camera view window close listener
+     * @param listener 
+     */
+
+    public void addCameraWindowCloseListener(CameraWindowCloseListener listener) {
+        cameraView.addWindowCloseListener(listener);
+    }
 }

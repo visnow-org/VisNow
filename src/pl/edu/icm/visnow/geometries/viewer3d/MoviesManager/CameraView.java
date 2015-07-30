@@ -78,7 +78,7 @@ public class CameraView
     protected int[][] lastAx = {{0, 3, -2}, {-3, 0, 1}, {2, -1, 0}};
     protected int[][] axes = {{0, 1}, {1, 1}, {2, 1}};
     protected int[][] stdAxes = {{0, 1}, {1, 1}, {2, 1}};
-    
+    protected CameraViewFrame viewFrame = new CameraViewFrame();
 
     public CameraView()
     {
@@ -340,13 +340,35 @@ public class CameraView
 
 
     }
+    
+    /**
+     * 
+     * @param newTransform new transform for the camera view
+     */
 
     public void sceneTransformChanged(Transform3D newTransform) {
         getViewPlatformTransformGroup().setTransform(newTransform);
     }
 
-    void setFieldOfView(double fov) {
+    
+    /**
+     * 
+     * @param fov fov of the camera 
+     */
+    public void setFieldOfView(double fov) {
         getView().setFieldOfView(fov);
+    }
+
+    /**
+     * set visible camera view frame with camera canvas as a content
+     */
+    public void show() {
+        viewFrame.showCanvas(canvas);
+        viewFrame.setVisible(true);
+    }
+
+    public void addWindowCloseListener(CameraWindowCloseListener listener) {
+        viewFrame.addCameraWindowCloseListener(listener);
     }
 
 }
