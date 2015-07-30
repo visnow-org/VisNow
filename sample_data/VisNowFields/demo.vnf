@@ -1,0 +1,10 @@
+#VisNow regular field
+field demo, dims:  37 37 37
+origin -6.0000e+01 -6.0000e+01 -6.0000e+01 
+    v0 3.3333e+00 0.0000e+00 0.0000e+00 
+    v1 0.0000e+00 3.3333e+00 0.0000e+00 
+    v2 0.0000e+00 0.0000e+00 3.3333e+00 
+component energy  float
+file "demo.txt" ascii col
+skip 1
+energy 

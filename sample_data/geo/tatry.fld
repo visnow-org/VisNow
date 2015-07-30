@@ -1,0 +1,9 @@
+# AVS field file
+ndim=2
+dim1=1201
+dim2=1201
+nspace=2
+veclen=1
+data=short
+field=uniform
+variable 1 file=./N48E020.hgt filetype=binary

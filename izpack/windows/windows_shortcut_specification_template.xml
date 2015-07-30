@@ -1,0 +1,34 @@
+<shortcuts>
+    <!--<skipIfNotSupported/>-->
+    <defaultCurrentUser/>
+    <programGroup defaultName="$APP-NAME v$APP-VERSION" location="applications"/>
+    
+    <shortcut name="Start $APP-NAME v$APP-VERSION"
+              target="$INSTALL_PATH\visnow.bat"
+              commandLine=""
+              workingDirectory="$INSTALL_PATH"
+              description="This starts $APP-NAME v$APP-VERSION"
+              iconFile="$INSTALL_PATH\visnow.ico"
+              iconIndex="0"
+              initialState="minimized"
+              programGroup="yes"
+              desktop="yes"
+              applications="no"
+              startMenu="no"
+              startup="no"/>
+
+    <shortcut name="Uninstall"
+              target="$INSTALL_PATH\uninstall.bat"
+              commandLine=""
+              workingDirectory=""
+              description="This uninstalls $APP-NAME v$APP-VERSION"
+              iconFile="%SystemRoot%\system32\shell32.dll"
+              iconIndex="32"
+              initialState="noShow"
+              programGroup="yes"
+              desktop="no"
+              applications="no"
+              startMenu="no"
+              startup="no"/>    
+                 
+</shortcuts>

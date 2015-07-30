@@ -1,0 +1,109 @@
+@application name<footct_crop_volume_axes>
+
+@library name<internal> file<dist/VisNow.jar>
+
+@module name<VisNow field reader[1]> class<pl.edu.icm.visnow.lib.basic.readers.ReadVisNowField.ReadVisNowField> library<internal> x<113> y<64>
+@params
+            <parameter name="File name">
+            [string]sample_data/VisNowFields/ct.vnf[/string]</parameter>
+            <parameter name="pl.edu.icm.visnow.geometries.parameters.PresenetationParams">
+            [string]presentation params {;data mapping inherited: false;rendering inherited: false;regular field 3d rendering params {;    outline: true;    surFaces: false false false false false false;    boxColor:  0.753  0.753  0.753  1.000;    dataMap: 0;    gridLines: 20;    gridWidth: 10;    gridType: 0;    inside: true;};rendering params {;    displayMode: 75;    shadingMode: 0;    minEdgeDihedral: 0.0;    surfaceOrientation: true;    surfaceOffset: 500.0;    lightedBackground: true;    specularColor:  0.200  0.200  0.200;    lineStyle: 0;    lineThickness: 1.0;};data mapping params {;    cell data mapped: false;    colorMap0 {;        componentRange {;            density: byte    nelements: 9706320 veclen: 1 range: 0.0 255.0 phys:0.0 255.0;            selected range:   0.000 255.000;        };        mapIndex: 0;    };    colorMap1 {;        componentRange {;            null;        };        mapIndex: 0;    };    transparency {;        mapType: 0;        exponent: 1.0;        nPeriods: 3;        multiplier: 0.5;        threshold: 0;    };    modification: 0;    blendRatio: 0.5;    mode: 1;}[/string]</parameter>
+@end
+
+@module name<crop/downsize regular field[4]> class<pl.edu.icm.visnow.lib.basic.filters.CropDown.CropDown> library<internal> x<91> y<191>
+    @link from<VisNow field reader[1]> out<regularOutField> to<crop/downsize regular field[4]> in<inField>
+@params
+            <parameter name="Downsizes">
+            [int-array]
+              [int]1[/int]
+              [int]2[/int]
+              [int]1[/int]
+            [/int-array]</parameter>
+            <parameter name="META dimensions">
+            [int-array]
+              [int]156[/int]
+              [int]366[/int]
+              [int]170[/int]
+            [/int-array]</parameter>
+            <parameter name="Low">
+            [int-array]
+              [int]0[/int]
+              [int]0[/int]
+              [int]0[/int]
+            [/int-array]</parameter>
+            <parameter name="Running message">
+            [pl.edu.icm.visnow.gui.widgets.RunButton_-RunState]RUN_DYNAMICALLY[/pl.edu.icm.visnow.gui.widgets.RunButton_-RunState]</parameter>
+            <parameter name="Up">
+            [int-array]
+              [int]156[/int]
+              [int]366[/int]
+              [int]170[/int]
+            [/int-array]</parameter>
+            <parameter name="pl.edu.icm.visnow.geometries.parameters.PresenetationParams">
+            [string]presentation params {;data mapping inherited: false;rendering inherited: false;regular field 3d rendering params {;    outline: true;    surFaces: false false false false false false;    boxColor:  0.753  0.753  0.753  1.000;    dataMap: 0;    gridLines: 20;    gridWidth: 10;    gridType: 0;    inside: true;};rendering params {;    displayMode: 75;    shadingMode: 0;    minEdgeDihedral: 0.0;    surfaceOrientation: true;    surfaceOffset: 500.0;    lightedBackground: true;    specularColor:  0.200  0.200  0.200;    lineStyle: 0;    lineThickness: 1.0;};data mapping params {;    cell data mapped: false;    colorMap0 {;        componentRange {;            density: byte    nelements: 609960 veclen: 1 range: 0.0 255.0 phys:0.0 255.0;            selected range:   0.000 255.000;        };        mapIndex: 0;    };    colorMap1 {;        componentRange {;            null;        };        mapIndex: 0;    };    transparency {;        mapType: 0;        exponent: 1.0;        nPeriods: 3;        multiplier: 0.5;        threshold: 0;    };    modification: 0;    blendRatio: 0.5;    mode: 1;}[/string]</parameter>
+            <parameter name="Adjusting">
+            [boolean]false[/boolean]</parameter>
+@end
+
+@module name<volume renderer[2]> class<pl.edu.icm.visnow.lib.basic.mappers.VolumeRenderer.VolumeRenderer> library<internal> x<74> y<292>
+    @link from<crop/downsize regular field[4]> out<outField> to<volume renderer[2]> in<inField>
+@params
+            <parameter name="shadow range">
+            [float]3.4028235E38[/float]</parameter>
+            <parameter name="cropExtents">
+            [boolean]true[/boolean]</parameter>
+            <parameter name="shadow">
+            [int]-1[/int]</parameter>
+@end
+
+@module name<axes 3D[3]> class<pl.edu.icm.visnow.lib.basic.mappers.Axes3D.Axes3D> library<internal> x<17> y<365>
+    @link from<crop/downsize regular field[4]> out<outField> to<axes 3D[3]> in<inField>
+@params
+            <parameter name="axPos">
+            [int-array-array]
+              [int-array]
+                [int]0[/int]
+                [int]0[/int]
+              [/int-array]
+              [int-array]
+                [int]0[/int]
+                [int]0[/int]
+              [/int-array]
+              [int-array]
+                [int]0[/int]
+                [int]0[/int]
+              [/int-array]
+            [/int-array-array]</parameter>
+            <parameter name="axDescs">
+            [string-array]
+              [string]x[/string]
+              [string]y[/string]
+              [string]z[/string]
+            [/string-array]</parameter>
+            <parameter name="axFormats">
+            [string-array]
+              [string]%2.0f[/string]
+              [string]%3.0f[/string]
+              [string]%2.0f[/string]
+            [/string-array]</parameter>
+            <parameter name="gridLines">
+            [boolean-array]
+              [boolean]true[/boolean]
+              [boolean]true[/boolean]
+              [boolean]true[/boolean]
+            [/boolean-array]</parameter>
+            <parameter name="axes">
+            [boolean]true[/boolean]</parameter>
+            <parameter name="box">
+            [boolean]true[/boolean]</parameter>
+            <parameter name="labelDensity">
+            [int]6[/int]</parameter>
+@end
+
+@module name<viewer 3D[0]> class<pl.edu.icm.visnow.lib.basic.viewers.Viewer3D.Viewer3D> library<internal> x<200> y<440>
+    @link from<volume renderer[2]> out<outObj> to<viewer 3D[0]> in<inObject>
+    @link from<axes 3D[3]> out<outObj> to<viewer 3D[0]> in<inObject>
+    @link from<crop/downsize regular field[4]> out<outObj> to<viewer 3D[0]> in<inObject>
+@params
+@end
+

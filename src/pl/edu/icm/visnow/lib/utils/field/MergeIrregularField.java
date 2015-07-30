@@ -1,0 +1,244 @@
+///<editor-fold defaultstate="collapsed" desc=" COPYRIGHT AND LICENSE ">
+/* VisNow
+ Copyright (C) 2006-2013 University of Warsaw, ICM
+
+ This file is part of GNU Classpath.
+
+ GNU Classpath is free software; you can redistribute it and/or modify
+ it under the terms of the GNU General Public License as published by
+ the Free Software Foundation; either version 2, or (at your option)
+ any later version.
+
+ GNU Classpath is distributed in the hope that it will be useful, but
+ WITHOUT ANY WARRANTY; without even the implied warranty of
+ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+ General Public License for more details.
+
+ You should have received a copy of the GNU General Public License
+ along with GNU Classpath; see the file COPYING.  If not, write to the
+ University of Warsaw, Interdisciplinary Centre for Mathematical and
+ Computational Modelling, Pawinskiego 5a, 02-106 Warsaw, Poland.
+
+ Linking this library statically or dynamically with other modules is
+ making a combined work based on this library.  Thus, the terms and
+ conditions of the GNU General Public License cover the whole
+ combination.
+
+ As a special exception, the copyright holders of this library give you
+ permission to link this library with independent modules to produce an
+ executable, regardless of the license terms of these independent
+ modules, and to copy and distribute the resulting executable under
+ terms of your choice, provided that you also meet, for each linked
+ independent module, the terms and conditions of the license of that
+ module.  An independent module is a module which is not derived from
+ or based on this library.  If you modify this library, you may extend
+ this exception to your version of the library, but you are not
+ obligated to do so.  If you do not wish to do so, delete this
+ exception statement from your version. */
+//</editor-fold>
+package pl.edu.icm.visnow.lib.utils.field;
+
+import pl.edu.icm.jscic.CellArray;
+import pl.edu.icm.jscic.CellSet;
+import pl.edu.icm.jscic.dataarrays.DataArray;
+import pl.edu.icm.jscic.IrregularField;
+import pl.edu.icm.jscic.cells.Cell;
+import pl.edu.icm.jscic.cells.CellType;
+import pl.edu.icm.jlargearrays.FloatLargeArray;
+import pl.edu.icm.jlargearrays.LargeArray;
+import pl.edu.icm.jlargearrays.Utilities;
+
+/**
+ *
+ ** @author Krzysztof S. Nowinski, University of Warsaw ICM
+ */
+public class MergeIrregularField
+{
+
+    public static CellSet add(CellSet cs1, CellSet cs2, int nNodes)
+    {
+        int[] nodes = null;
+        byte[] or = null;
+        CellSet out = new CellSet();
+        out.setName(cs1.getName());
+        for (int i = 0; i < cs1.getCellArrays().length; i++) {
+            CellArray ca0 = cs1.getCellArrays()[i];
+            CellArray ca1 = cs2.getCellArray(CellType.getType(i));
+            if (ca0 == null && ca1 == null)
+                continue;
+            if (ca1 == null) {
+                out.setCellArray(ca0.cloneDeep());
+                continue;
+            }
+            if (ca0 == null) {
+                int[] nodes1 = ca1.getNodes();
+                nodes = nodes1.clone();
+                for (int j = 0; j < nodes1.length; j++)
+                    nodes[j] += nNodes;
+                or = ca1.getOrientations().clone();
+                out.setCellArray(new CellArray(ca1.getType(), nodes, or, null));
+                continue;
+            }
+            int[] nodes0 = ca0.getNodes();
+            int[] nodes1 = ca1.getNodes();
+            if (nodes0 == null)
+                nodes = nodes1;
+            else if (nodes1 == null)
+                nodes = nodes0;
+            else {
+                nodes = new int[nodes0.length + nodes1.length];
+                System.arraycopy(nodes0, 0, nodes, 0, nodes0.length);
+                for (int j = 0, k = nodes0.length; j < nodes1.length; j++, k++)
+                    nodes[k] = nodes1[j] + nNodes;
+            }
+            byte[] or0 = ca0.getOrientations();
+            byte[] or1 = ca1.getOrientations();
+            if (or0 == null)
+                or = or1;
+            else if (or1 == null)
+                or = or0;
+            else {
+                or = new byte[or0.length + or1.length];
+                System.arraycopy(or0, 0, or, 0, or0.length);
+                System.arraycopy(or1, 0, or, or0.length, or1.length);
+            }
+            out.setCellArray(new CellArray(ca0.getType(), nodes, or, null));
+        }
+        for (int i = 0; i < cs1.getBoundaryCellArrays().length; i++) {
+            CellArray ca0 = cs1.getBoundaryCellArrays()[i];
+            CellArray ca1 = cs2.getBoundaryCellArray(CellType.getType(i));
+            if (ca0 == null && ca1 == null)
+                continue;
+            if (ca1 == null) {
+                out.setCellArray(ca0.cloneDeep());
+                continue;
+            }
+            if (ca0 == null) {
+                int[] nodes1 = ca1.getNodes();
+                nodes = nodes1.clone();
+                for (int j = 0; j < nodes1.length; j++)
+                    nodes[j] += nNodes;
+                or = ca1.getOrientations().clone();
+                out.setCellArray(new CellArray(ca1.getType(), nodes, or, null));
+                continue;
+            }
+            int[] nodes0 = ca0.getNodes();
+            int[] nodes1 = ca1.getNodes();
+            if (nodes0 == null)
+                nodes = nodes1;
+            else if (nodes1 == null)
+                nodes = nodes0;
+            else {
+                nodes = new int[nodes0.length + nodes1.length];
+                System.arraycopy(nodes0, 0, nodes, 0, nodes0.length);
+                for (int j = 0, k = nodes0.length; j < nodes1.length; j++, k++)
+                    nodes[k] = nodes1[j] + nNodes;
+            }
+            byte[] or0 = ca0.getOrientations();
+            byte[] or1 = ca1.getOrientations();
+            if (or0 == null)
+                or = or1;
+            else if (or1 == null)
+                or = or0;
+            else {
+                or = new byte[or0.length + or1.length];
+                System.arraycopy(or0, 0, or, 0, or0.length);
+                System.arraycopy(or1, 0, or, or0.length, or1.length);
+            }
+            out.setBoundaryCellArray(new CellArray(ca0.getType(), nodes, or, null));
+        }
+        return out;
+    }
+    
+    
+    public static IrregularField merge(IrregularField inField0, IrregularField inField1, int currentOp, boolean separate)
+    {
+        if ((inField0 == null || inField0.getNNodes() == 0) && (inField1 != null && inField1.getNNodes() != 0))
+            return inField1.cloneShallow();
+        if ((inField0 != null && inField0.getNNodes() != 0) && (inField1 == null || inField1.getNNodes() == 0))
+            return inField0.cloneShallow();
+        if ((inField0 == null || inField0.getNNodes() == 0) && (inField1 == null || inField1.getNNodes() == 0))
+            return null;
+        int nNodes1 = (int) inField1.getNNodes();
+        int nNodes0 = (int) inField0.getNNodes();
+        int nNodes = nNodes1 + nNodes0;
+        float[] coords = new float[3 * nNodes];
+        System.arraycopy(inField0.getCurrentCoords().getData(), 0, coords, 0, 3 * nNodes0);
+        System.arraycopy(inField1.getCurrentCoords().getData(), 0, coords, 3 * nNodes0, 3 * nNodes1);
+        IrregularField outField = new IrregularField(nNodes);
+        outField.setNSpace(3);
+        outField.setCoords(new FloatLargeArray(coords));
+        for (int i = 0; i < inField0.getNComponents(); i++) {
+            DataArray inDA = inField1.getComponent(i);
+            if (!inDA.isNumeric())
+                continue;
+            DataArray outDA = inField0.getComponent(i);
+            if (inDA.getType() != outDA.getType())
+                continue;
+            int vlen = inDA.getVectorLength();
+            LargeArray outB = Utilities.create(inDA.getRawArray().getType(), vlen * nNodes, false);
+            Utilities.arraycopy(outDA.getRawArray(), 0, outB, 0, vlen * nNodes0);
+            Utilities.arraycopy(inDA.getRawArray(), 0, outB, vlen * nNodes0, vlen * nNodes1);
+            outField.addComponent(DataArray.create(outB, vlen, outDA.getName(), outDA.getUnit(), outDA.getUserData()));
+        }
+        boolean sep = separate;
+        if (inField0.getNCellSets() != inField1.getNCellSets())
+            sep = true;
+        if (sep) {
+            for (CellSet cs : inField0.getCellSets())
+                outField.addCellSet(cs);
+            for (CellSet cs : inField1.getCellSets()) {
+                CellSet ncs = new CellSet();
+                ncs.setName(cs.getName() + currentOp);
+                ncs.setSelected(true);
+                for (int i = 0; i < cs.getNComponents(); i++)
+                    ncs.addComponent(cs.getComponent(i).cloneShallow());
+                for (int i = 0; i < cs.getBoundaryCellArrays().length; i++) {
+                    if (cs.getBoundaryCellArray(CellType.getType(i)) == null)
+                        continue;
+                    int[] inNds = cs.getBoundaryCellArray(CellType.getType(i)).getNodes();
+                    int[] outNds = new int[inNds.length];
+                    for (int j = 0; j < outNds.length; j++)
+                        outNds[j] = inNds[j] + nNodes0;
+                    byte[] inOr = cs.getBoundaryCellArray(CellType.getType(i)).getOrientations();
+                    byte[] outOr = new byte[inOr.length];
+                    System.arraycopy(inOr, 0, outOr, 0, inOr.length);
+                    int[] inIds = cs.getBoundaryCellArray(CellType.getType(i)).getDataIndices();
+                    int[] outIds = null;
+                    if (inIds != null) {
+                        outIds = new int[inIds.length];
+                        System.arraycopy(inIds, 0, outIds, 0, inIds.length);
+                    }
+                    ncs.setBoundaryCellArray(new CellArray(cs.getBoundaryCellArray(CellType.getType(i)).getType(), outNds, outOr, outIds));
+                }
+                for (int i = 0; i < cs.getCellArrays().length; i++) {
+                    if (cs.getCellArray(CellType.getType(i)) == null)
+                        continue;
+                    int[] inNds = cs.getCellArray(CellType.getType(i)).getNodes();
+                    int[] outNds = new int[inNds.length];
+                    for (int j = 0; j < outNds.length; j++)
+                        outNds[j] = inNds[j] + nNodes0;
+                    byte[] inOr = cs.getCellArray(CellType.getType(i)).getOrientations();
+                    byte[] outOr = new byte[inOr.length];
+                    System.arraycopy(inOr, 0, outOr, 0, inOr.length);
+                    int[] inIds = cs.getCellArray(CellType.getType(i)).getDataIndices();
+                    int[] outIds = null;
+                    if (inIds != null) {
+                        outIds = new int[inIds.length];
+                        System.arraycopy(inIds, 0, outIds, 0, inIds.length);
+                    }
+                    ncs.setCellArray(new CellArray(cs.getCellArray(CellType.getType(i)).getType(), outNds, outOr, outIds));
+                }
+                outField.addCellSet(ncs);
+            }
+        } else {
+            for (int i = 0; i < inField0.getNCellSets(); i++)
+                outField.addCellSet(add(inField0.getCellSet(i), inField1.getCellSet(i), (int) inField0.getNNodes()));
+        }
+        return outField;
+    }
+
+    private MergeIrregularField()
+    {
+    }
+}

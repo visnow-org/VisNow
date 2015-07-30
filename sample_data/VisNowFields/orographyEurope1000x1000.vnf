@@ -1,0 +1,9 @@
+#VisNow regular field
+ dims  1000 1000
+origin 0.0000e+00 2.3000e+03 0.0000e+00 
+    v0 6.0000e+00 0.0000e+00 0.0000e+00 
+    v1 0.0000e+00 6.0000e+00 0.0000e+00 
+    v2 0.0000e+00 0.0000e+00 0.0000e+00 
+component image_data   float
+file "../raw/orographyEurope1000x1000.vnd" binary
+image_data

@@ -1,0 +1,21 @@
+<shortcuts>
+    <defaultCurrentUser/>
+    <shortcut name="$APP-NAME v$APP-VERSION"
+              target="$INSTALL_PATH/visnow"
+              commandLine=""
+              workingDirectory="$INSTALL_PATH"
+              description="This starts $APP-NAME v$APP-VERSION"
+              iconFile="$INSTALL_PATH/visnow.png"
+              iconIndex="0"
+              initialState="minimized"
+              programGroup="no"
+              desktop="yes"
+              applications="yes"
+              startMenu="no"
+              startup="no"
+              type="Application" 
+              encoding="UTF-8" 
+              terminal="true"
+    />
+
+</shortcuts>

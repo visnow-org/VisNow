@@ -1,0 +1,4 @@
+<langpack>
+    <str id="data.validation.error.title" txt="Error"/>    
+    <str id="data.validation.warning.title" txt="Warning"/>    
+</langpack>

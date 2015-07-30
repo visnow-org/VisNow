@@ -1,0 +1,186 @@
+@application name<ear_iso>
+
+@library name<internal> file<dist/VisNow.jar>
+
+@module name<VisNow field reader[1]> class<pl.edu.icm.visnow.lib.basic.readers.ReadVisNowField.ReadVisNowField> library<internal> x<56> y<46>
+@params
+            <parameter name="File name">
+            [string]sample_data/VisNowFields/ear.vnf[/string]</parameter>
+            <parameter name="pl.edu.icm.visnow.geometries.parameters.PresenetationParams">
+            [string]presentation params {;data mapping inherited: false;rendering inherited: false;regular field 3d rendering params {;    outline: true;    surFaces: false false false false false false;    boxColor:  0.753  0.753  0.753  1.000;    dataMap: 0;    gridLines: 20;    gridWidth: 10;    gridType: 0;    inside: true;};rendering params {;    displayMode: 75;    shadingMode: 0;    minEdgeDihedral: 0.0;    surfaceOrientation: true;    surfaceOffset: 500.0;    lightedBackground: true;    specularColor:  0.200  0.200  0.200;    lineStyle: 0;    lineThickness: 1.0;};data mapping params {;    cell data mapped: false;    colorMap0 {;        componentRange {;            ear: byte    nelements: 192000 veclen: 1 range: 0.0 255.0 phys:0.0 255.0;            selected range:   0.000 255.000;        };        mapIndex: 0;    };    colorMap1 {;        componentRange {;            null;        };        mapIndex: 0;    };    transparency {;        mapType: 0;        exponent: 1.0;        nPeriods: 3;        multiplier: 0.5;        threshold: 0;    };    modification: 0;    blendRatio: 0.5;    mode: 1;}[/string]</parameter>
+@end
+
+@module name<regular field slice[12]> class<pl.edu.icm.visnow.lib.basic.mappers.RegularFieldSlice.RegularFieldSlice> library<internal> x<47> y<262>
+    @link from<VisNow field reader[1]> out<regularOutField> to<regular field slice[12]> in<inField>
+@params
+            <parameter name="Selected axis">
+            [int]2[/int]</parameter>
+            <parameter name="META dimension lengths">
+            [int-array]
+              [int]80[/int]
+              [int]80[/int]
+              [int]30[/int]
+            [/int-array]</parameter>
+            <parameter name="Slice index">
+            [int]15[/int]</parameter>
+            <parameter name="Recalculate min max">
+            [boolean]false[/boolean]</parameter>
+            <parameter name="pl.edu.icm.visnow.geometries.parameters.PresenetationParams">
+            [string]presentation params {;data mapping inherited: false;rendering inherited: false;regular field 3d rendering params {;    outline: true;    surFaces: false false false false false false;    boxColor:  0.753  0.753  0.753  1.000;    dataMap: 0;    gridLines: 20;    gridWidth: 10;    gridType: 0;    inside: true;};rendering params {;    displayMode: 75;    shadingMode: 2;    minEdgeDihedral: 0.0;    surfaceOrientation: true;    surfaceOffset: 500.0;    lightedBackground: true;    specularColor:  0.200  0.200  0.200;    lineStyle: 0;    lineThickness: 1.0;};data mapping params {;    cell data mapped: false;    colorMap0 {;        componentRange {;            ear: byte    nelements: 6400 veclen: 1 range: 0.0 255.0 phys:0.0 255.0;            selected range:   0.000 255.000;        };        mapIndex: 0;    };    colorMap1 {;        componentRange {;            null;        };        mapIndex: 0;    };    transparency {;        mapType: 0;        exponent: 1.0;        nPeriods: 3;        multiplier: 0.5;        threshold: 0;    };    modification: 0;    blendRatio: 0.5;    mode: 1;}[/string]</parameter>
+            <parameter name="Adjusting">
+            [boolean]false[/boolean]</parameter>
+@end
+
+@module name<isosurface[16]> class<pl.edu.icm.visnow.lib.basic.mappers.Isosurface.Isosurface> library<internal> x<0> y<200>
+    @link from<VisNow field reader[1]> out<regularOutField> to<isosurface[16]> in<inField>
+@params
+            <parameter name="Selected component">
+            [int]0[/int]</parameter>
+            <parameter name="DownsizeUI.Downsize">
+            [int-array]
+              [int]1[/int]
+              [int]1[/int]
+              [int]1[/int]
+            [/int-array]</parameter>
+            <parameter name="Number of steps for mesh smoothing">
+            [int]1[/int]</parameter>
+            <parameter name="Uncertainty component generation">
+            [boolean]false[/boolean]</parameter>
+            <parameter name="META component preferredPhysMin / preferredPhysMin ranges">
+            [double-array-array]
+              [double-array]
+                [double]0.0[/double]
+                [double]255.0[/double]
+              [/double-array]
+            [/double-array-array]</parameter>
+            <parameter name="CropUI.High values">
+            [int-array]
+              [int]79[/int]
+              [int]79[/int]
+              [int]29[/int]
+            [/int-array]</parameter>
+            <parameter name="CropUI.META dimension lengths">
+            [int-array]
+              [int]80[/int]
+              [int]80[/int]
+              [int]30[/int]
+            [/int-array]</parameter>
+            <parameter name="META is regular field">
+            [boolean]true[/boolean]</parameter>
+            <parameter name="META component time ranges">
+            [float-array-array]
+              [float-array]
+                [float]0.0[/float]
+                [float]0.0[/float]
+              [/float-array]
+            [/float-array-array]</parameter>
+            <parameter name="CropUI.Low values">
+            [int-array]
+              [int]0[/int]
+              [int]0[/int]
+              [int]0[/int]
+            [/int-array]</parameter>
+            <parameter name="Threshold values">
+            [float-array]
+              [float]51.67105[/float]
+            [/float-array]</parameter>
+            <parameter name="META component names">
+            [string-array]
+              [string]ear[/string]
+            [/string-array]</parameter>
+            <parameter name="DownsizeUI.META Default downsize">
+            [int-array]
+              [int]1[/int]
+              [int]1[/int]
+              [int]1[/int]
+            [/int-array]</parameter>
+            <parameter name="Isosurfaces as separate cell sets">
+            [boolean]false[/boolean]</parameter>
+            <parameter name="Running message">
+            [pl.edu.icm.visnow.gui.widgets.RunButton_-RunState]RUN_DYNAMICALLY[/pl.edu.icm.visnow.gui.widgets.RunButton_-RunState]</parameter>
+            <parameter name="Selected time frame">
+            [float]0.0[/float]</parameter>
+            <parameter name="pl.edu.icm.visnow.geometries.parameters.PresenetationParams">
+            [string]presentation params {;children params {;    presentation params {;    data mapping inherited: true;    rendering inherited: true;};data mapping inherited: false;rendering inherited: false;rendering params {;    displayMode: 1;    shadingMode: 0;    minEdgeDihedral: 0.0;    surfaceOrientation: true;    surfaceOffset: 500.0;    lightedBackground: true;    specularColor:  0.200  0.200  0.200;    lineStyle: 0;    lineThickness: 1.0;};data mapping params {;    cell data mapped: false;    colorMap0 {;        componentRange {;            ear_thr_: float   nelements: 328 veclen: 1 range: 0.0 255.0 phys:0.0 255.0;            selected range:   0.000 255.000;        };        mapIndex: 0;    };    colorMap1 {;        componentRange {;            null;        };        mapIndex: 0;    };    transparency {;        mapType: 0;        exponent: 1.0;        nPeriods: 3;        multiplier: 0.5;        threshold: 0;    };    modification: 0;    blendRatio: 0.5;    mode: 1;}[/string]</parameter>
+@end
+
+@module name<line slice[13]> class<pl.edu.icm.visnow.lib.basic.mappers.LineSlice.LineSlice> library<internal> x<90> y<314>
+    @link from<regular field slice[12]> out<outField> to<line slice[13]> in<inField>
+@params
+            <parameter name="Selected axis">
+            [pl.edu.icm.visnow.lib.basic.mappers.LineSlice.LineSliceShared_-Axis]I[/pl.edu.icm.visnow.lib.basic.mappers.LineSlice.LineSliceShared_-Axis]</parameter>
+            <parameter name="META dimension lengths">
+            [int-array]
+              [int]80[/int]
+              [int]80[/int]
+            [/int-array]</parameter>
+            <parameter name="K axis value">
+            [int]0[/int]</parameter>
+            <parameter name="Recalculate min max">
+            [boolean]false[/boolean]</parameter>
+            <parameter name="pl.edu.icm.visnow.geometries.parameters.PresenetationParams">
+            [string]presentation params {;data mapping inherited: false;rendering inherited: false;regular field 3d rendering params {;    outline: true;    surFaces: false false false false false false;    boxColor:  0.753  0.753  0.753  1.000;    dataMap: 0;    gridLines: 20;    gridWidth: 10;    gridType: 0;    inside: true;};rendering params {;    displayMode: 67;    shadingMode: 0;    minEdgeDihedral: 0.0;    surfaceOrientation: true;    surfaceOffset: 500.0;    lightedBackground: true;    specularColor:  0.500  0.500  0.500;    lineStyle: 0;    lineThickness: 1.7335124;};data mapping params {;    cell data mapped: false;    colorMap0 {;        componentRange {;            ear: byte    nelements: 80 veclen: 1 range: 0.0 255.0 phys:0.0 255.0;            selected range:   0.000 255.000;        };        mapIndex: 1;    };    colorMap1 {;        componentRange {;            null;        };        mapIndex: 0;    };    transparency {;        mapType: 0;        exponent: 1.0;        nPeriods: 3;        multiplier: 0.5;        threshold: 0;    };    modification: 0;    blendRatio: 0.5;    mode: 1;}[/string]</parameter>
+            <parameter name="I axis value">
+            [int]0[/int]</parameter>
+            <parameter name="J axis value">
+            [int]31[/int]</parameter>
+@end
+
+@module name<graph 1D object[14]> class<pl.edu.icm.visnow.lib.basic.mappers.Graph.GraphObject> library<internal> x<90> y<527>
+    @link from<line slice[13]> out<outField> to<graph 1D object[14]> in<inField>
+@params
+            <parameter name="color">
+            [awt-color]
+              [red]255[/red]
+              [green]255[/green]
+              [blue]255[/blue]
+              [alpha]255[/alpha]
+            [/awt-color]</parameter>
+            <parameter name="data">
+            [pl.edu.icm.visnow.lib.basic.mappers.Graph.DisplayedData-array]
+              [pl.edu.icm.visnow.lib.basic.mappers.Graph.DisplayedData]
+                [index]0[/index]
+                [color]
+                  [red]255[/red]
+                  [green]0[/green]
+                  [blue]0[/blue]
+                  [alpha]255[/alpha]
+                [/color]
+                [displayed]true[/displayed]
+              [/pl.edu.icm.visnow.lib.basic.mappers.Graph.DisplayedData]
+            [/pl.edu.icm.visnow.lib.basic.mappers.Graph.DisplayedData-array]</parameter>
+            <parameter name="horizontal extents">
+            [int-array]
+              [int]30[/int]
+              [int]90[/int]
+            [/int-array]</parameter>
+            <parameter name="color legend">
+            [boolean]false[/boolean]</parameter>
+            <parameter name="line width">
+            [float]2.0[/float]</parameter>
+            <parameter name="axes labels">
+            [string-array]
+              [string]x[/string]
+              [string]y[/string]
+            [/string-array]</parameter>
+            <parameter name="refresh">
+            [boolean]false[/boolean]</parameter>
+            <parameter name="vertical extents">
+            [int-array]
+              [int]75[/int]
+              [int]97[/int]
+            [/int-array]</parameter>
+            <parameter name="title">
+            [string][/string]</parameter>
+            <parameter name="font size">
+            [float]0.014[/float]</parameter>
+@end
+
+@module name<viewer 3D[0]> class<pl.edu.icm.visnow.lib.basic.viewers.Viewer3D.Viewer3D> library<internal> x<0> y<657>
+    @link from<regular field slice[12]> out<outObj> to<viewer 3D[0]> in<inObject>
+    @link from<line slice[13]> out<outObj> to<viewer 3D[0]> in<inObject>
+    @link from<graph 1D object[14]> out<outObj> to<viewer 3D[0]> in<inObject>
+    @link from<isosurface[16]> out<outObj> to<viewer 3D[0]> in<inObject>
+@params
+@end
+

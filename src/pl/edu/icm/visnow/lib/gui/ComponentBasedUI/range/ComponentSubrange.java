@@ -1,0 +1,358 @@
+//<editor-fold defaultstate="collapsed" desc=" COPYRIGHT AND LICENSE ">
+/* VisNow
+ Copyright (C) 2006-2013 University of Warsaw, ICM
+
+ This file is part of GNU Classpath.
+
+ GNU Classpath is free software; you can redistribute it and/or modify
+ it under the terms of the GNU General Public License as published by
+ the Free Software Foundation; either version 2, or (at your option)
+ any later version.
+
+ GNU Classpath is distributed in the hope that it will be useful, but
+ WITHOUT ANY WARRANTY; without even the implied warranty of
+ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+ General Public License for more details.
+
+ You should have received a copy of the GNU General Public License
+ along with GNU Classpath; see the file COPYING.  If not, write to the
+ University of Warsaw, Interdisciplinary Centre for Mathematical and
+ Computational Modelling, Pawinskiego 5a, 02-106 Warsaw, Poland.
+
+ Linking this library statically or dynamically with other modules is
+ making a combined work based on this library.  Thus, the terms and
+ conditions of the GNU General Public License cover the whole
+ combination.
+
+ As a special exception, the copyright holders of this library give you
+ permission to link this library with independent modules to produce an
+ executable, regardless of the license terms of these independent
+ modules, and to copy and distribute the resulting executable under
+ terms of your choice, provided that you also meet, for each linked
+ independent module, the terms and conditions of the license of that
+ module.  An independent module is a module which is not derived from
+ or based on this library.  If you modify this library, you may extend
+ this exception to your version of the library, but you are not
+ obligated to do so.  If you do not wish to do so, delete this
+ exception statement from your version.
+ */
+//</editor-fold>
+
+package pl.edu.icm.visnow.lib.gui.ComponentBasedUI.range;
+
+import pl.edu.icm.visnow.gui.events.FloatPairModificationEvent;
+import pl.edu.icm.visnow.gui.events.FloatPairModificationListener;
+import pl.edu.icm.visnow.lib.gui.ComponentBasedUI.ComponentFeature;
+
+/**
+ ** @author Krzysztof S. Nowinski, University of Warsaw ICM
+ */
+public class ComponentSubrange extends ComponentFeature implements Cloneable
+{
+    public static final int KEEP_LOW_UP = 0;
+    public static final int RESET_LOW_UP = 1;
+
+    public static final int ALWAYS_RESET = 0;
+    public static final int KEEP_IF_INSIDE = 1;
+    public static final int KEEP_IF_BRACES = 2;
+    public static final int EXTEND_IF_INTERSECTS = 3;
+    public static final int ALWAYS_KEEP = 4;
+    
+    private float low = 0, up = 255;
+    private float physLow = 0, physUp = 1;
+    private double physRange = 1;
+    private double compRange = 1;
+    protected ComponentSubrangeUI rangeUI = null;
+    /**
+     * indicates how the low / up values are set when component preferredMinValue/preferredMaxValue change
+     */
+    protected int lowUpPolicy = KEEP_LOW_UP;
+    protected FloatPairModificationListener uiValueChangedListener = 
+           new FloatPairModificationListener()
+           {
+
+               @Override
+               public void floatPairValueChanged(FloatPairModificationEvent e)
+               {
+                   if (componentSchema == null || e.isAdjusting() && !continuousUpdate)
+                       return;
+                   physLow = (float) e.getValX();
+                   physUp = (float) e.getValY();
+                   low = (float) (componentSchema.getPreferredMinValue()
+                                + compRange * (physLow - componentSchema.getPreferredPhysMinValue()) / physRange);
+                   up = (float) (componentSchema.getPreferredMinValue()
+                                + compRange * (physUp - componentSchema.getPreferredPhysMinValue()) / physRange);
+                   fireStateChanged();
+               }
+           };
+
+    public ComponentSubrange()
+    {
+       super();
+//       policy = KEEP_IF_INTERSECTS;
+       policy = ALWAYS_RESET;
+    }
+    
+    public ComponentSubrange(boolean numericsOnly, boolean scalarsOnly, boolean vectorsOnly,
+                             boolean addNull, boolean prefereNull, boolean continuousUpdate)
+    {
+       super(numericsOnly, scalarsOnly, vectorsOnly, addNull, prefereNull, continuousUpdate);
+       policy = EXTEND_IF_INTERSECTS;
+    }
+    
+    @Override
+    public ComponentSubrange clone()
+    {
+        ComponentSubrange cloned = new ComponentSubrange(numericsOnly, scalarsOnly, vectorsOnly,
+                                                         addNull, prefereNull, continuousUpdate);
+        cloned.policy = policy;
+        cloned.low = low;
+        cloned.up = up;
+        cloned.setContainerSchema(containerSchema);
+        cloned.setComponentSchema(componentSchema);
+        cloned.physLow = physLow;
+        cloned.physUp = physUp;
+        return cloned;
+    }
+    
+    public void copyValuesFrom(ComponentSubrange src)
+    {
+        super.copyValuesFrom(src);
+        updateComponentValue(false);
+        setPhysicalLowUp(src.physLow, src.physUp);
+        if (ui != null && ui instanceof ComponentSubrangeUI) {
+           ((ComponentSubrangeUI)ui).updateRange();
+           ((ComponentSubrangeUI)ui).updateSubrange();
+       }
+    }
+
+    @Override
+    protected void localUpdateUI()
+    {
+       if (ui != null && ui instanceof ComponentSubrangeUI)
+          rangeUI = (ComponentSubrangeUI)ui;
+       rangeUI.setListener(uiValueChangedListener);
+    }
+    
+    public void setLowUp(float low, float up)
+    {
+        if (componentSchema == null)
+            return;
+        this.low = low;
+        this.up = up;
+        physLow = (float)(componentSchema.getPreferredPhysMinValue() +
+            (componentSchema.getPreferredPhysMaxValue() - componentSchema.getPreferredPhysMinValue()) *
+            (low - componentSchema.getPreferredMinValue()) / (componentSchema.getPreferredMaxValue() - componentSchema.getPreferredMinValue()));
+        physUp = (float)(componentSchema.getPreferredPhysMinValue() +
+            (componentSchema.getPreferredPhysMaxValue() - componentSchema.getPreferredPhysMinValue()) *
+            (low - componentSchema.getPreferredMinValue()) / (componentSchema.getPreferredMaxValue() - componentSchema.getPreferredMinValue()));
+        if (rangeUI != null)
+            rangeUI.updateSubrange();
+        fireStateChanged();
+    }
+
+    public void setPhysicalLowUp(float physLow, float physUp)
+    {
+        if (componentSchema == null)
+            return;
+        this.physLow = physLow;
+        this.physUp = physUp;
+        low = (float)(componentSchema.getPreferredMinValue() +
+            (componentSchema.getPreferredMaxValue() - componentSchema.getPreferredMinValue()) *
+            (physLow - componentSchema.getPreferredPhysMinValue()) /
+            (componentSchema.getPreferredPhysMaxValue() - componentSchema.getPreferredPhysMinValue()));
+        up = (float)(componentSchema.getPreferredMinValue() +
+            (componentSchema.getPreferredMaxValue() - componentSchema.getPreferredMinValue()) *
+            (physUp - componentSchema.getPreferredPhysMinValue()) /
+            (componentSchema.getPreferredPhysMaxValue() - componentSchema.getPreferredPhysMinValue()));
+        if (rangeUI != null)
+            rangeUI.updateSubrange();
+        fireStateChanged();
+    }
+
+    void setPhysicalLowUpFromUI(float physLow, float physUp)
+    {
+        if (componentSchema == null)
+            return;
+        this.physLow = physLow;
+        this.physUp = physUp;
+        low = (float)(componentSchema.getPreferredMinValue() +
+            (componentSchema.getPreferredMaxValue() - componentSchema.getPreferredMinValue()) *
+            (physLow - componentSchema.getPreferredPhysMinValue()) /
+            (componentSchema.getPreferredPhysMaxValue() - componentSchema.getPreferredPhysMinValue()));
+        up = (float)(componentSchema.getPreferredMinValue() +
+            (componentSchema.getPreferredMaxValue() - componentSchema.getPreferredMinValue()) *
+            (physUp - componentSchema.getPreferredPhysMinValue()) /
+            (componentSchema.getPreferredPhysMaxValue() - componentSchema.getPreferredPhysMinValue()));
+        if (rangeUI != null)
+            rangeUI.updateSubrange();
+        fireStateChanged();
+    }
+
+    public float getLow()
+    {
+        return low;
+    }
+
+    public float getUp()
+    {
+        return up;
+    }
+
+    public float getPhysicalLow()
+    {
+        return physLow;
+    }
+
+    public float getPhysicalUp()
+    {
+        return physUp;
+    }
+    
+    public void updateComponentValue()
+    {
+        updateComponentValue(true);
+    }
+
+    public void updateComponentValue(boolean fire)
+    {
+       
+        if (oldComponentNameInvalid) {
+            physLow = componentPhysMin;
+            physUp = componentPhysMax;
+        }
+//        switch (policy)
+//        {
+//        case ALWAYS_RESET:
+//            physLow = componentPhysMin;
+//            physUp = componentPhysMax;
+//            break;
+//        case KEEP_IF_INSIDE: 
+//            if (physLow < componentPhysMin)
+//                physLow = componentPhysMin;
+//            if (physUp > componentPhysMax)
+//                physUp = componentPhysMax;
+//            break;
+//        case KEEP_IF_BRACES: 
+//            if (physLow > componentPhysMin)
+//                physLow = componentPhysMin;
+//            if (physUp < componentPhysMax)
+//                physUp = componentPhysMax;
+//            break;
+//        case EXTEND_IF_INTERSECTS: 
+//            if (physLow > componentPhysMin ||
+//                physUp < componentPhysMax){
+//                physLow = componentPhysMin;
+//                physUp = componentPhysMax;
+//            }
+//            break;
+//        case ALWAYS_KEEP:
+//            break;
+//        }
+        if (componentSchema != null) {
+            physRange = componentSchema.getPreferredPhysMaxValue() - componentSchema.getPreferredPhysMinValue();
+            compRange = componentSchema.getPreferredMaxValue() - componentSchema.getPreferredMinValue();
+            if (physRange <= 0) physRange = 1;
+            if (compRange <= 0) compRange = 1;
+            if (componentSchema.isAutoResetMapRange() || oldComponentNameInvalid) {
+//                if (lowUpPolicy == RESET_LOW_UP) 
+                    setPhysicalLowUp(componentPhysMin, componentPhysMax);
+//                else 
+//                    setPhysicalLowUp(Math.max(physLow, componentPhysMin), Math.min(physUp, componentPhysMax));
+            }
+        }
+        else {
+            low = 0;
+            up = 1;
+        }
+        if (low >= up) {
+            float m = .5f * (low + up);
+            low = m - 1;
+            up = m + 1;
+        }
+        if (fire && active)
+           fireStateChanged();
+    }
+    
+
+    @Override
+    public void reset()
+    {
+        if (componentSchema != null){
+            setPhysicalLowUp(componentPhysMin, componentPhysMax);
+            if (rangeUI != null){
+                rangeUI.updateRange();
+                rangeUI.updateSubrange();
+            }
+        }
+    }
+    
+    @Override
+    public void localUpdateComponent()
+    {
+        if (componentSchema != null){
+            updateComponentValue();
+            if (rangeUI != null){
+                rangeUI.updateRange();
+                rangeUI.updateSubrange();
+            }
+        }
+    }
+
+    @Override
+    public String toString()
+    {
+        if (componentSchema == null)
+            return "";
+        return componentSchema.getName()+
+               String.format(": %7.3f %7.3f", physLow, physUp);
+    }
+    
+    @Override
+    public void updateFromString(String s)
+    {
+        s = s.trim();
+        if (s == null || s.isEmpty()) {
+            componentSchema = null;
+            return;
+        }
+        String[] c = s.trim().split(" *:* +");
+        setComponentSchema(c[0]);
+        setPhysicalLowUp(Float.parseFloat(c[1]), Float.parseFloat(c[2]));
+    }
+    
+    public String[] valuesToStringArray()
+    {
+        if (componentSchema == null)
+            return new String[] {"null"};
+        return new String[] {componentSchema.exportSchemaToString(), 
+                             String.format("selected range: %7.3f %7.3f", physLow, physUp)};
+    }
+    
+    public void restoreFromStringArray(String[] s)
+    {
+        setComponentSchema((s[0].trim().split(" *:* +")[0]));
+        if (s.length > 1) {
+            String[] c = s[1].trim().split(" *:* +");
+            setPhysicalLowUp(Float.parseFloat(c[2]), Float.parseFloat(c[3]));
+        }
+    }
+
+    public void setLowUpPolicy(int lowUpPolicy)
+    {
+        this.lowUpPolicy = lowUpPolicy;
+    }
+    
+    
+    public boolean isAdjusting()
+    {
+        if (ui == null)
+           return false;
+        return ((ComponentSubrangeUI)ui).isAdjusting();
+    }
+    
+    public boolean isUnmodified()
+    {
+        return isComponentDefault() && physLow == componentPhysMin && physUp == componentPhysMax;
+    }
+}

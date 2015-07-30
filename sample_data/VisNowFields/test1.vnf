@@ -1,0 +1,11 @@
+#VisNow regular field
+field "test field",dim 2 3 4, mask
+x -1 1
+y -2 2
+z -3 3
+component v float, vector 3
+component p float
+file "test1.dat" ascii col
+skip 1
+mask, v
+p

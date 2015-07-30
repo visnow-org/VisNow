@@ -1,0 +1,602 @@
+//<editor-fold defaultstate="collapsed" desc=" COPYRIGHT AND LICENSE ">
+/* VisNow
+ Copyright (C) 2006-2013 University of Warsaw, ICM
+
+ This file is part of GNU Classpath.
+
+ GNU Classpath is free software; you can redistribute it and/or modify
+ it under the terms of the GNU General Public License as published by
+ the Free Software Foundation; either version 2, or (at your option)
+ any later version.
+
+ GNU Classpath is distributed in the hope that it will be useful, but
+ WITHOUT ANY WARRANTY; without even the implied warranty of
+ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+ General Public License for more details.
+
+ You should have received a copy of the GNU General Public License
+ along with GNU Classpath; see the file COPYING.  If not, write to the
+ University of Warsaw, Interdisciplinary Centre for Mathematical and
+ Computational Modelling, Pawinskiego 5a, 02-106 Warsaw, Poland.
+
+ Linking this library statically or dynamically with other modules is
+ making a combined work based on this library.  Thus, the terms and
+ conditions of the GNU General Public License cover the whole
+ combination.
+
+ As a special exception, the copyright holders of this library give you
+ permission to link this library with independent modules to produce an
+ executable, regardless of the license terms of these independent
+ modules, and to copy and distribute the resulting executable under
+ terms of your choice, provided that you also meet, for each linked
+ independent module, the terms and conditions of the license of that
+ module.  An independent module is a module which is not derived from
+ or based on this library.  If you modify this library, you may extend
+ this exception to your version of the library, but you are not
+ obligated to do so.  If you do not wish to do so, delete this
+ exception statement from your version.
+ */
+//</editor-fold>
+package pl.edu.icm.visnow.geometries.gui.TransparencyEditor;
+
+import java.awt.BorderLayout;
+import java.awt.Component;
+import java.awt.Dimension;
+import java.awt.event.MouseEvent;
+import java.io.Serializable;
+import javax.swing.DefaultComboBoxModel;
+import javax.swing.DefaultListCellRenderer;
+import javax.swing.Icon;
+import javax.swing.ImageIcon;
+import javax.swing.JFrame;
+import javax.swing.JLabel;
+import javax.swing.JList;
+import javax.swing.ListCellRenderer;
+import javax.swing.WindowConstants;
+import javax.swing.event.ChangeEvent;
+import javax.swing.event.ChangeListener;
+import javax.swing.plaf.basic.BasicComboPopup;
+import pl.edu.icm.jscic.DataContainer;
+import pl.edu.icm.jscic.dataarrays.DataArraySchema;
+import pl.edu.icm.visnow.geometries.events.ColorListener;
+import pl.edu.icm.visnow.geometries.events.ColorMapChangeListener;
+import pl.edu.icm.visnow.geometries.parameters.TransparencyParams;
+import org.apache.log4j.Logger;
+import pl.edu.icm.jscic.DataContainerSchema;
+import pl.edu.icm.jscic.dataarrays.DataArray;
+import pl.edu.icm.visnow.gui.icons.IconsContainer;
+
+/**
+ *
+ * @author Krzysztof S. Nowinski, University of Warsaw, ICM
+ */
+//TODO opis osi poziomej w edytorze
+//todo range slider obcinania 
+//remap histogramu
+public class TransparencyEditor extends javax.swing.JPanel implements Serializable
+{
+    private static final Logger LOGGER = Logger.getLogger(TransparencyEditor.class);
+
+    class IconString
+    {
+
+        ImageIcon icon;
+        String string;
+
+        public IconString(ImageIcon icon, String string)
+        {
+            this.icon = icon;
+            this.string = string;
+        }
+
+        public ImageIcon getIcon()
+        {
+            return icon;
+        }
+
+        public String getString()
+        {
+            return string;
+        }
+
+        @Override
+        public String toString()
+        {
+            return string;
+        }
+    }
+
+    protected IconString[] mapTypeIcons = {
+        new IconString(new ImageIcon(IconsContainer.getRamp()), "v"),
+        new IconString(new ImageIcon(IconsContainer.getReverseRamp()), "-v"),
+        new IconString(new ImageIcon(IconsContainer.getValley()), "|v|"),
+        new IconString(new ImageIcon(IconsContainer.getPeak()), "-|v|"),
+        new IconString(new ImageIcon(IconsContainer.getComb1()), "cos v"),
+        new IconString(new ImageIcon(IconsContainer.getComb2()), "sin v"),
+        new IconString(new ImageIcon(IconsContainer.getNot0()), "v!=0")};
+
+    class ComplexCellRenderer implements ListCellRenderer
+    {
+        protected DefaultListCellRenderer defaultRenderer = new DefaultListCellRenderer();
+
+        @Override
+        public Component getListCellRendererComponent(JList list, Object value, int index,
+                                                      boolean isSelected, boolean cellHasFocus)
+        {
+            Icon theIcon = null;
+            String theText = null;
+
+            JLabel renderer = (JLabel) defaultRenderer.getListCellRendererComponent(list, value, index,
+                                                                                    isSelected, cellHasFocus);
+
+            if (value instanceof IconString) {
+                theIcon = ((IconString) value).getIcon();
+                theText = ((IconString) value).getString();
+            } else
+                theText = "";
+            if (theIcon != null)
+                renderer.setIcon(theIcon);
+            renderer.setText(theText);
+            return renderer;
+        }
+    }
+    private static final int HISTO_LENGTH = 256;
+    private static final float HISTO_DELTA = 1.f / HISTO_LENGTH;
+    private float[] transp = new float[256];
+    private float scale = 1.f;
+    private int bgrThreshold = 0;
+    private long[] histo;
+    private float low = 0, up = 100;
+    private TransparencyParams params = new TransparencyParams();
+    private DataArraySchema daSchema = null;
+    private DataContainer container = null;
+    private boolean active = true;
+    private boolean skipHistogramUpdate = true;
+
+    /**
+     * Creates new form PrefsDataGraph
+     */
+    public TransparencyEditor()
+    {
+        initComponents();
+        Object popup = predefinedTransparenciesCombo.getUI().getAccessibleChild(predefinedTransparenciesCombo, 0);
+        if (popup instanceof BasicComboPopup) {
+            BasicComboPopup modesPopup = (BasicComboPopup) popup;
+            JList modesList = modesPopup.getList();
+            modesPopup.removeAll();
+            modesList.setCellRenderer(new ComplexCellRenderer());
+            modesList.setSize(200, 192);
+            modesList.setMinimumSize(new Dimension(200, 188));
+            modesList.setPreferredSize(new Dimension(200, 188));
+            modesList.setMaximumSize(new Dimension(200, 188));
+            modesList.setFixedCellHeight(27);
+            modesPopup.setSize(200, 200);
+            modesPopup.setMinimumSize(new Dimension(110, 190));
+            modesPopup.setPreferredSize(new Dimension(110, 190));
+            modesPopup.setMaximumSize(new Dimension(110, 190));
+            modesPopup.add(modesList, BorderLayout.CENTER);
+        }
+        histogramGraphPanel.setTransp(transp);
+        transparencyDisplayPanel.setTransp(transp);
+        histogramGraphPanel.setChangeListener(new ChangeListener()
+        {
+            @Override
+            public void stateChanged(ChangeEvent e)
+            {
+                params.setTransparencyManuallyEdited(true);
+//                params.setMap(getTransp());
+                params.setPrototypeMap(transp);
+            }
+        });
+        histogramGraphPanel.setImmediateChangeListener(transparencyDisplayPanel.getImmediateRepaintListener());
+    }
+
+    /**
+     * This method is called from within the constructor to initialize the form. WARNING: Do NOT modify this
+     * code. The content of this method is always regenerated by the Form Editor.
+     */
+    // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
+    private void initComponents()
+    {
+        java.awt.GridBagConstraints gridBagConstraints;
+
+        componentSubrangeUI = new pl.edu.icm.visnow.lib.gui.ComponentBasedUI.range.ComponentSubrangeUI();
+        lookupTableEditorPanel = new javax.swing.JPanel();
+        jPanel1 = new javax.swing.JPanel();
+        scaleSlider = new javax.swing.JSlider();
+        backgroundSlider = new javax.swing.JSlider();
+        transparencyDisplayPanel = new pl.edu.icm.visnow.geometries.gui.TransparencyEditor.TransparencyDisplayPanel();
+        histogramGraphPanel = new pl.edu.icm.visnow.geometries.gui.TransparencyEditor.HistogramGraphPanel();
+        jPanel2 = new javax.swing.JPanel();
+        expSlider = new javax.swing.JSlider();
+        predefinedTransparenciesCombo = new javax.swing.JComboBox();
+        nPeriodsSpinner = new javax.swing.JSpinner();
+
+        setLayout(new java.awt.GridBagLayout());
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        gridBagConstraints.weightx = 1.0;
+        gridBagConstraints.insets = new java.awt.Insets(0, 0, 4, 0);
+        add(componentSubrangeUI, gridBagConstraints);
+
+        lookupTableEditorPanel.setLayout(new java.awt.GridBagLayout());
+
+        jPanel1.setLayout(new java.awt.GridBagLayout());
+
+        scaleSlider.setOrientation(javax.swing.JSlider.VERTICAL);
+        scaleSlider.setToolTipText("<html>overall opacity slider<p>drag to increase/decrease global transparency</html>");
+        scaleSlider.addChangeListener(new javax.swing.event.ChangeListener()
+        {
+            public void stateChanged(javax.swing.event.ChangeEvent evt)
+            {
+                scaleSliderStateChanged(evt);
+            }
+        });
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 0;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
+        jPanel1.add(scaleSlider, gridBagConstraints);
+
+        backgroundSlider.setFont(new java.awt.Font("Dialog", 0, 8)); // NOI18N
+        backgroundSlider.setMajorTickSpacing(50);
+        backgroundSlider.setMaximum(255);
+        backgroundSlider.setMinorTickSpacing(2);
+        backgroundSlider.setToolTipText("drag to make low data values fully transparent");
+        backgroundSlider.setValue(0);
+        backgroundSlider.addChangeListener(new javax.swing.event.ChangeListener()
+        {
+            public void stateChanged(javax.swing.event.ChangeEvent evt)
+            {
+                backgroundSliderStateChanged(evt);
+            }
+        });
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 1;
+        gridBagConstraints.gridwidth = 2;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
+        gridBagConstraints.insets = new java.awt.Insets(0, 9, 0, 0);
+        jPanel1.add(backgroundSlider, gridBagConstraints);
+
+        transparencyDisplayPanel.addMouseListener(new java.awt.event.MouseAdapter()
+        {
+            public void mouseClicked(java.awt.event.MouseEvent evt)
+            {
+                transparencyDisplayPanelMouseClicked(evt);
+            }
+        });
+
+        org.jdesktop.layout.GroupLayout transparencyDisplayPanelLayout = new org.jdesktop.layout.GroupLayout(transparencyDisplayPanel);
+        transparencyDisplayPanel.setLayout(transparencyDisplayPanelLayout);
+        transparencyDisplayPanelLayout.setHorizontalGroup(
+            transparencyDisplayPanelLayout.createParallelGroup(org.jdesktop.layout.GroupLayout.LEADING)
+            .add(0, 236, Short.MAX_VALUE)
+        );
+        transparencyDisplayPanelLayout.setVerticalGroup(
+            transparencyDisplayPanelLayout.createParallelGroup(org.jdesktop.layout.GroupLayout.LEADING)
+            .add(0, 24, Short.MAX_VALUE)
+        );
+
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 1;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
+        gridBagConstraints.weightx = 1.0;
+        gridBagConstraints.insets = new java.awt.Insets(0, 0, 0, 8);
+        jPanel1.add(transparencyDisplayPanel, gridBagConstraints);
+
+        org.jdesktop.layout.GroupLayout histogramGraphPanelLayout = new org.jdesktop.layout.GroupLayout(histogramGraphPanel);
+        histogramGraphPanel.setLayout(histogramGraphPanelLayout);
+        histogramGraphPanelLayout.setHorizontalGroup(
+            histogramGraphPanelLayout.createParallelGroup(org.jdesktop.layout.GroupLayout.LEADING)
+            .add(0, 235, Short.MAX_VALUE)
+        );
+        histogramGraphPanelLayout.setVerticalGroup(
+            histogramGraphPanelLayout.createParallelGroup(org.jdesktop.layout.GroupLayout.LEADING)
+            .add(0, 182, Short.MAX_VALUE)
+        );
+
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 1;
+        gridBagConstraints.gridy = 0;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
+        gridBagConstraints.weighty = 1.0;
+        gridBagConstraints.insets = new java.awt.Insets(0, 0, 0, 9);
+        jPanel1.add(histogramGraphPanel, gridBagConstraints);
+
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 1;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
+        gridBagConstraints.weightx = 1.0;
+        gridBagConstraints.weighty = 0.3;
+        lookupTableEditorPanel.add(jPanel1, gridBagConstraints);
+
+        jPanel2.setBorder(javax.swing.BorderFactory.createTitledBorder("Predefined maps"));
+        jPanel2.setRequestFocusEnabled(false);
+        jPanel2.setLayout(new java.awt.GridBagLayout());
+
+        expSlider.setMaximum(10);
+        expSlider.setMinimum(1);
+        expSlider.setValue(1);
+        expSlider.setBorder(javax.swing.BorderFactory.createTitledBorder("exponent"));
+        expSlider.setMinimumSize(new java.awt.Dimension(40, 40));
+        expSlider.setPreferredSize(new java.awt.Dimension(100, 40));
+        expSlider.addChangeListener(new javax.swing.event.ChangeListener()
+        {
+            public void stateChanged(javax.swing.event.ChangeEvent evt)
+            {
+                expSliderStateChanged(evt);
+            }
+        });
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 2;
+        gridBagConstraints.gridy = 0;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        gridBagConstraints.weightx = 1.0;
+        jPanel2.add(expSlider, gridBagConstraints);
+
+        predefinedTransparenciesCombo.setModel(new DefaultComboBoxModel(mapTypeIcons));
+        predefinedTransparenciesCombo.setMinimumSize(new java.awt.Dimension(100, 23));
+        predefinedTransparenciesCombo.setPreferredSize(new java.awt.Dimension(100, 40));
+        predefinedTransparenciesCombo.addActionListener(new java.awt.event.ActionListener()
+        {
+            public void actionPerformed(java.awt.event.ActionEvent evt)
+            {
+                predefinedTransparenciesComboActionPerformed(evt);
+            }
+        });
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 0;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        gridBagConstraints.weightx = 1.0;
+        jPanel2.add(predefinedTransparenciesCombo, gridBagConstraints);
+
+        nPeriodsSpinner.setModel(new javax.swing.SpinnerNumberModel(3, 1, 9, 1));
+        nPeriodsSpinner.setBorder(javax.swing.BorderFactory.createTitledBorder("per"));
+        nPeriodsSpinner.setMinimumSize(new java.awt.Dimension(28, 35));
+        nPeriodsSpinner.setPreferredSize(new java.awt.Dimension(45, 40));
+        nPeriodsSpinner.addChangeListener(new javax.swing.event.ChangeListener()
+        {
+            public void stateChanged(javax.swing.event.ChangeEvent evt)
+            {
+                nPeriodsSpinnerStateChanged(evt);
+            }
+        });
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        gridBagConstraints.weightx = 1.0;
+        jPanel2.add(nPeriodsSpinner, gridBagConstraints);
+
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 2;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
+        gridBagConstraints.weightx = 1.0;
+        lookupTableEditorPanel.add(jPanel2, gridBagConstraints);
+
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 1;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
+        gridBagConstraints.weighty = 1.0;
+        add(lookupTableEditorPanel, gridBagConstraints);
+    }// </editor-fold>//GEN-END:initComponents
+
+    private void backgroundSliderStateChanged(javax.swing.event.ChangeEvent evt)//GEN-FIRST:event_backgroundSliderStateChanged
+    {//GEN-HEADEREND:event_backgroundSliderStateChanged
+        if (!active || backgroundSlider.getValueIsAdjusting())
+            return;
+        bgrThreshold = backgroundSlider.getValue();
+        histogramGraphPanel.setBgrThreshold(bgrThreshold);
+        transparencyDisplayPanel.setBgrThreshold(bgrThreshold);
+        params.setAdjusting(backgroundSlider.getValueIsAdjusting());
+        params.setThreshold(bgrThreshold);
+    }//GEN-LAST:event_backgroundSliderStateChanged
+
+    private void scaleSliderStateChanged(javax.swing.event.ChangeEvent evt) {//GEN-FIRST:event_scaleSliderStateChanged
+        if (!active || scaleSlider.getValueIsAdjusting())
+            return;
+        scale = .01f * scaleSlider.getValue();
+        histogramGraphPanel.setScale(scale);
+        transparencyDisplayPanel.setScale(scale);
+        params.setAdjusting(scaleSlider.getValueIsAdjusting());
+        params.setMultiplier(scale);
+    }//GEN-LAST:event_scaleSliderStateChanged
+
+    private int mapType = 0;
+
+    private void nPeriodsSpinnerStateChanged(javax.swing.event.ChangeEvent evt)//GEN-FIRST:event_nPeriodsSpinnerStateChanged
+    {//GEN-HEADEREND:event_nPeriodsSpinnerStateChanged
+        if (active)
+            params.setNPeriods((Integer) nPeriodsSpinner.getValue());
+    }//GEN-LAST:event_nPeriodsSpinnerStateChanged
+
+    private void expSliderStateChanged(javax.swing.event.ChangeEvent evt)//GEN-FIRST:event_expSliderStateChanged
+    {//GEN-HEADEREND:event_expSliderStateChanged
+        if (!active || expSlider.getValueIsAdjusting())
+            return;
+        params.setExponent((float) (1 + expSlider.getValue() / 3));
+    }//GEN-LAST:event_expSliderStateChanged
+
+
+    private void transparencyDisplayPanelMouseClicked(java.awt.event.MouseEvent evt)//GEN-FIRST:event_transparencyDisplayPanelMouseClicked
+    {//GEN-HEADEREND:event_transparencyDisplayPanelMouseClicked
+        if (evt.getClickCount() == 2 || (evt.getModifiers() & MouseEvent.BUTTON3) != 0) {
+            mapType = predefinedTransparenciesCombo.getSelectedIndex();
+            nPeriodsSpinner.setVisible(mapType == 4 || mapType == 5);
+            expSlider.setVisible(mapType < mapTypeIcons.length - 1);
+            params.setMapType(mapType);
+        }
+        else
+            transparencyDisplayPanel.switchPattern();
+    }//GEN-LAST:event_transparencyDisplayPanelMouseClicked
+
+    private void predefinedTransparenciesComboActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_predefinedTransparenciesComboActionPerformed
+    {//GEN-HEADEREND:event_predefinedTransparenciesComboActionPerformed
+        if (!active )
+            return;
+        mapType = predefinedTransparenciesCombo.getSelectedIndex();
+        nPeriodsSpinner.setVisible(mapType == 4 || mapType == 5);
+        expSlider.setVisible(mapType < 4);
+        params.setMapType(mapType);
+    }//GEN-LAST:event_predefinedTransparenciesComboActionPerformed
+
+    public void setDataRange(float dmin, float dmax)
+    {
+        if (!active )
+            return;
+        updateBgHistogram();
+        histogramGraphPanel.setMinMax(low, up);
+        histogramGraphPanel.repaint();
+    }
+
+    public void setScale(int scale)
+    {
+        scaleSlider.setValue(scale);
+    }
+
+    public ColorListener getColorListener()
+    {
+        return transparencyDisplayPanel.getColorListener();
+    }
+
+    public ColorMapChangeListener getColorMapChangeListener()
+    {
+        return transparencyDisplayPanel.getColorMapChangeListener();
+    }
+
+    public int getBgrThreshold()
+    {
+        return bgrThreshold;
+    }
+
+    private void updateBgHistogram()
+    {
+        if (skipHistogramUpdate)
+            return;
+        if (daSchema == null || container == null)
+            return;
+        if (low >= up - .001f) {
+            float med = .5f * (low + up);
+            low = med - .0005f;
+            up = med + .0005f;
+        }
+        float dlow = (float) ((low - daSchema.getPreferredPhysMinValue()) * (daSchema.getPreferredMaxValue() - daSchema.getPreferredMinValue()) /
+                (daSchema.getPreferredPhysMaxValue() - daSchema.getPreferredPhysMinValue()) + daSchema.getPreferredMinValue());
+        float dup = (float) ((up - daSchema.getPreferredPhysMinValue()) * (daSchema.getPreferredMaxValue() - daSchema.getPreferredMinValue()) /
+                (daSchema.getPreferredPhysMaxValue() - daSchema.getPreferredPhysMinValue()) + daSchema.getPreferredMinValue());
+
+        DataArray da = container.getComponent(daSchema.getName());
+        histo = da.getHistogram(dlow, dup, HISTO_LENGTH, false);  
+        histogramGraphPanel.setBgHist(histo);
+        //System.out.println("histogram time = " + (System.nanoTime() - t)/1e9);
+    }
+
+    public void setStartNullTransparencyComponent(boolean startNull)
+    {
+        params.getComponentRange().setComponentSchema(-1);
+    }
+
+    ChangeListener componentRangeChangeListener = null;
+
+    public void setParams(TransparencyParams params)
+    {
+        if (this.params != null && this.params.getComponentRange() != null) 
+            this.params.getComponentRange().removeChangeListener(componentRangeChangeListener);
+        this.params = params;
+        transp = params.getPrototypeMap();
+        params.setUi(this);
+        histogramGraphPanel.setTransp(transp);
+        transparencyDisplayPanel.setTransp(transp);
+        componentSubrangeUI.setComponentValue(params.getComponentRange());
+        componentRangeChangeListener = new ChangeListener()
+        {
+            @Override
+            public void stateChanged(ChangeEvent e)
+            {
+                updateComponent();
+            }
+        };
+        params.getComponentRange().addChangeListener(componentRangeChangeListener);
+    }
+
+    public void setDataContainerSchema(DataContainerSchema inContainerSchema)
+    {
+        skipHistogramUpdate = true;
+        params.getComponentRange().setContainerSchema(inContainerSchema);
+        updateComponent();
+        skipHistogramUpdate = false;
+    }
+
+    public void setDataContainer(DataContainer inContainer)
+    {
+        skipHistogramUpdate = true;
+        container = inContainer;
+        params.getComponentRange().setContainerSchema(inContainer.getSchema());
+        updateComponent();
+        skipHistogramUpdate = false;
+    }
+
+    private void updateComponent()
+    {
+        boolean oldActive = params.isActive();
+        params.setActive(false);
+        if (params.getComponentRange().getComponentSchema() == null) {
+            daSchema = null;
+            lookupTableEditorPanel.setVisible(false);
+        } else {
+            lookupTableEditorPanel.setVisible(true);
+            daSchema = params.getComponentRange().getComponentSchema();
+            low = params.getComponentRange().getPhysicalLow();
+            up = params.getComponentRange().getPhysicalUp();
+            histogramGraphPanel.setCompName(daSchema.getName());
+            histogramGraphPanel.setMinMax(low, up);
+            updateBgHistogram();
+            repaint();
+//            params.setMap(getTransp());
+        }
+        params.setActive(oldActive);
+        params.fireStateChanged();
+    }
+    
+    public void updateDataValuesFromParams()
+    {
+        boolean oldActive = active;
+        active = false;
+        componentSubrangeUI.setComponentValue(params.getComponentRange());
+        predefinedTransparenciesCombo.setSelectedIndex(params.getMapType());
+        expSlider.setValue((int)(3 * (params.getExponent() - 1)));
+        nPeriodsSpinner.setValue(params.getnPeriods());
+        scaleSlider.setValue((int)(100 * params.getMultiplier()));
+        backgroundSlider.setValue((int)params.getThreshold());
+        transp = params.getPrototypeMap();
+        histogramGraphPanel.repaint();
+        active = oldActive;
+    }
+
+    // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JSlider backgroundSlider;
+    private pl.edu.icm.visnow.lib.gui.ComponentBasedUI.range.ComponentSubrangeUI componentSubrangeUI;
+    private javax.swing.JSlider expSlider;
+    private pl.edu.icm.visnow.geometries.gui.TransparencyEditor.HistogramGraphPanel histogramGraphPanel;
+    private javax.swing.JPanel jPanel1;
+    private javax.swing.JPanel jPanel2;
+    private javax.swing.JPanel lookupTableEditorPanel;
+    private javax.swing.JSpinner nPeriodsSpinner;
+    private javax.swing.JComboBox predefinedTransparenciesCombo;
+    private javax.swing.JSlider scaleSlider;
+    private pl.edu.icm.visnow.geometries.gui.TransparencyEditor.TransparencyDisplayPanel transparencyDisplayPanel;
+    // End of variables declaration//GEN-END:variables
+    public static void main(String[] args)
+    {
+        JFrame f = new JFrame();
+        f.setDefaultCloseOperation(WindowConstants.EXIT_ON_CLOSE);
+        final TransparencyEditor p = new TransparencyEditor();
+        f.add(p);
+        f.pack();
+        f.setVisible(true);
+    }
+
+}

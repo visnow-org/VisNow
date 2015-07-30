@@ -1,0 +1,23 @@
+# AVS field file
+# This is an example of how to use the AVS3 READ FIELD module to
+# read the contents of plot3d files
+#
+ndim = 3
+dim1 = 40
+dim2 = 32
+dim3 = 32
+nspace = 3
+veclen = 5
+data = float
+field = irregular
+label = density x-momentum y-momentum z-momentum stagnation
+
+variable 1 file=blntfinq.bin filetype=binary skip=28
+variable 2 file=blntfinq.bin filetype=binary skip=163868
+variable 3 file=blntfinq.bin filetype=binary skip=327708
+variable 4 file=blntfinq.bin filetype=binary skip=491548
+variable 5 file=blntfinq.bin filetype=binary skip=655388
+
+coord 1 file=blntfinx.bin filetype=binary skip=12
+coord 2 file=blntfinx.bin filetype=binary skip=163852
+coord 3 file=blntfinx.bin filetype=binary skip=327692

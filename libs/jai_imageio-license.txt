@@ -1,0 +1,284 @@
+Sun Microsystems, Inc. ("Sun") ENTITLEMENT for SOFTWARE
+
+Licensee/Company: Entity receiving Software.
+
+Effective Date: Date of delivery of the Software to You.
+
+Software: Java Advanced Imaging Image I/O Tools 1.1.
+
+License Term:  Perpetual (subject to termination under the SLA).
+
+Licensed Unit: Software Copy.
+
+Licensed unit Count: Unlimited.
+
+Permitted Uses: 
+
+1. You may reproduce and use the Software for Your own Individual, Commercial and Research and Instructional Use only for the purposes of designing, developing, testing, and running Your applets and applications ("Programs").
+
+2. Subject to the terms and conditions of this Agreement and restrictions and exceptions set forth in the Software's documentation, You may reproduce and distribute portions of Software identified as a redistributable in the documentation (each a "Redistributable"), provided that You comply with the following (note that You may be entitled to reproduce and distribute other portions of the Software not defined in the documentation as a Redistributable under certain other licenses as described in the THIRDPARTYLICENSEREADME, if applicable):
+
+(a) You distribute Redistributable complete and unmodified and only bundled as part of Your Programs, 
+
+(b) Your Programs add significant and primary functionality to the Redistributable, 
+
+(c) You distribute Redistributable for the sole purpose of running Your Programs,
+
+(d) You do not distribute additional software intended to replace any
+component(s) of the Redistributable,
+
+(e) You do not remove or alter any proprietary legends or notices contained in or on the Redistributable.
+ 
+(f) You only distribute the Redistributable subject to a license agreement that protects Sun's interests consistent with the terms contained in this
+Agreement, and
+
+(g) You agree to defend and indemnify Sun and its licensors from and against any damages, costs, liabilities, settlement amounts and/or expenses  (including attorneys' fees) incurred in connection with any claim, lawsuit or action by any third party that arises or results from the use or distribution of any and all Programs and/or Redistributable.
+
+3. Java Technology Restrictions.  You may not create, modify, or change the behavior of, or authorize Your licensees to create, modify, or change the behavior of, classes, interfaces, or subpackages that are in any way identified as "java", "javax", "sun" or similar convention as specified by Sun in any naming convention designation.
+
+
+Sun Microsystems, Inc. ("Sun")
+SOFTWARE LICENSE AGREEMENT
+
+READ THE TERMS OF THIS AGREEMENT ("AGREEMENT") CAREFULLY BEFORE OPENING SOFTWARE MEDIA PACKAGE. BY OPENING SOFTWARE MEDIA PACKAGE, YOU AGREE TO THE TERMS OF THIS AGREEMENT. IF YOU ARE ACCESSING SOFTWARE ELECTRONICALLY, INDICATE YOUR ACCEPTANCE OF THESE TERMS BY SELECTING THE "ACCEPT" BUTTON AT THE END OF THIS AGREEMENT. IF YOU DO NOT AGREE TO ALL OF THE TERMS, PROMPTLY RETURN THE UNUSED SOFTWARE TO YOUR PLACE OF PURCHASE FOR A REFUND OR, IF SOFTWARE IS ACCESSED ELECTRONICALLY, SELECT THE "DECLINE" (OR "EXIT") BUTTON AT THE END OF THIS AGREEMENT. IF YOU HAVE SEPARATELY AGREED TO LICENSE TERMS ("MASTER TERMS") FOR YOUR LICENSE TO THIS SOFTWARE, THEN SECTIONS 1-6 OF THIS AGREEMENT ("SUPPLEMENTAL LICENSE TERMS") SHALL SUPPLEMENT AND SUPERSEDE THE MASTER TERMS IN RELATION TO THIS SOFTWARE.
+
+1.	Definitions.
+
+(a) 	"Entitlement" means the collective set of applicable documents authorized by Sun evidencing your obligation to pay associated fees (if any) for the license, associated Services, and the authorized scope of use of Software under this Agreement.
+
+(b) 	"Licensed Unit" means the unit of measure by which your use of Software and/or Service is licensed, as described in your Entitlement.
+
+(c)	"Permitted Use" means the licensed Software use(s) authorized in this Agreement as specified in your Entitlement. The Permitted Use for any bundled Sun software not specified in your Entitlement will be evaluation use as provided in Section 3.
+
+(d) 	"Service" means the service(s) that Sun or its delegate will provide, if any, as selected in your Entitlement and as further described in the applicable service listings at www.sun.com/service/servicelist.
+
+(e) 	"Software" means the Sun software described in your Entitlement. Also, certain software may be included for evaluation use under Section 3. 
+
+(f)	"You" and "Your" means the individual or legal entity specified in the Entitlement, or for evaluation purposes, the entity performing the evaluation.
+
+2.	License Grant and Entitlement.
+
+Subject to the terms of your Entitlement, Sun grants you a nonexclusive, nontransferable limited license to use Software for its Permitted Use for the license term. Your Entitlement will specify (a) Software licensed, (b) the Permitted Use, (c) the license term, and (d) the Licensed Units. 
+
+Additionally, if your Entitlement includes Services, then it will also specify the (e) Service and (f) service term. 
+
+If your rights to Software or Services are limited in duration and the date such rights begin is other than the purchase date, your Entitlement will provide that beginning date(s).
+
+The Entitlement may be delivered to you in various ways depending on the manner in which you obtain Software and Services, for example, the Entitlement may be provided in your receipt, invoice or your contract with Sun or authorized Sun reseller. It may also be in electronic format if you download Software.
+
+3.	Permitted Use.
+
+As selected in your Entitlement, one or more of the following Permitted Uses will apply to your use of Software. Unless you have an Entitlement that expressly permits it, you may not use Software for any of the other Permitted Uses. If you don't have an Entitlement, or if your Entitlement doesn't cover additional software delivered to you, then such software is for your Evaluation Use.
+
+(a) Evaluation Use. You may evaluate Software internally for a period of 90 days from your first use. 
+
+(b) Research and Instructional Use. You may use Software internally to design, develop and test, and also to provide instruction on such uses.
+
+(c) Individual Use. You may use Software internally for personal, individual use.
+
+(d) Commercial Use. You may use Software internally for your own commercial purposes. 
+
+(e) Service Provider Use. You may make Software functionality accessible (but not by providing Software itself or through outsourcing services) to your end users in an extranet deployment, but not to your affiliated companies or to government agencies.
+
+4.	Licensed Units.
+
+Your Permitted Use is limited to the number of Licensed Units stated in your Entitlement. If you require additional Licensed Units, you will need additional Entitlement(s).
+
+5.	Restrictions.
+
+(a) The copies of Software provided to you under this Agreement are licensed, not sold, to you by Sun. Sun reserves all rights not expressly granted. (b) You may make a single archival copy of Software, but otherwise may not copy, modify, or distribute Software. However if the Sun documentation accompanying Software lists specific portions of Software, such as header files, class libraries, reference source code, and/or redistributable files, that may be handled differently, you may do so only as provided in the Sun documentation. (c) You may not rent, lease, lend or encumber Software. (d) Unless enforcement is prohibited by applicable law, you may not decompile, or reverse engineer Software. (e) The terms and conditions of this Agreement will apply to any Software updates, provided to you at Sun's discretion, that replace and/or supplement the original Software, unless such update contains a separate license. (f) You may not publish or provide the results of any benchmark or comparison tests run on Software 
+to any third party without the prior written consent of Sun. (g) Software is confidential and copyrighted. (h) Unless otherwise specified, if Software is delivered with embedded or bundled software that enables functionality of Software, you may not use such software on a stand-alone basis or use any portion of such software to interoperate with any program(s) other than Software. (i) Software may contain programs that perform automated collection of system data and/or automated software updating services. System data collected through such programs may be used by Sun, its subcontractors, and its service delivery partners for the purpose of providing you with remote system services and/or improving Sun's software and systems. (j) Software is not designed, licensed or intended for use in the design, construction, operation or maintenance of any nuclear facility and Sun and its licensors disclaim any express or implied warranty of fitness for such uses. (k) No right, title or interest in or to any trademark, 
+service mark, logo or trade name of Sun or its licensors is granted under this Agreement.
+
+6.	Term and Termination. 
+
+The license and service term are set forth in your Entitlement(s). Your rights under this Agreement will terminate immediately without notice from Sun if you materially breach it or take any action in derogation of Sun's and/or its licensors' rights to Software. Sun may terminate this Agreement should any Software become, or in Sun's reasonable opinion likely to become, the subject of a claim of intellectual property infringement or trade secret misappropriation. Upon termination, you will cease use of, and destroy, Software and confirm compliance in writing to Sun. Sections 1, 5, 6, 7, and 9-15 will survive termination of the Agreement.
+
+7.	Java Compatibility and Open Source.
+
+Software may contain Java technology. You may not create additional classes to, or modifications of, the Java technology, except under compatibility requirements available under a separate agreement available at www.java.net.
+
+Sun supports and benefits from the global community of open source developers, and thanks the community for its important contributions and open standards-based technology, which Sun has adopted into many of its products.
+
+Please note that portions of Software may be provided with notices and open source licenses from such communities and third parties that govern the use of those portions, and any licenses granted hereunder do not alter any rights and obligations you may have under such open source licenses, however, the disclaimer of warranty and limitation of liability provisions in this Agreement will apply to all Software in this distribution.
+
+8. 	Limited Warranty. 
+
+Sun warrants to you that for a period of 90 days from the date of purchase, as evidenced by a copy of the receipt, the media on which Software is furnished (if any) will be free of defects in materials and workmanship under normal use. Except for the foregoing, Software is provided "AS IS". Your exclusive remedy and Sun's entire liability under this limited warranty will be at Sun's option to replace Software media or refund the fee paid for Software. Some states do not allow limitations on certain implied warranties, so the above may not apply to you. This limited warranty gives you specific legal rights. You may have others, which vary from state to state.
+
+9.	Disclaimer of Warranty. 
+
+UNLESS SPECIFIED IN THIS AGREEMENT, ALL EXPRESS OR IMPLIED CONDITIONS, REPRESENTATIONS AND WARRANTIES, INCLUDING ANY IMPLIED WARRANTY OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE OR NON-INFRINGEMENT ARE DISCLAIMED, EXCEPT TO THE EXTENT THAT THESE DISCLAIMERS ARE HELD TO BE LEGALLY INVALID. 
+
+10. 	Limitation of Liability. 
+
+TO THE EXTENT NOT PROHIBITED BY LAW, IN NO EVENT WILL SUN OR ITS LICENSORS BE LIABLE FOR ANY LOST REVENUE, PROFIT OR DATA, OR FOR SPECIAL, INDIRECT, CONSEQUENTIAL, INCIDENTAL OR PUNITIVE DAMAGES, HOWEVER CAUSED REGARDLESS OF THE THEORY OF LIABILITY, ARISING OUT OF OR RELATED TO THE USE OF OR INABILITY TO USE SOFTWARE, EVEN IF SUN HAS BEEN ADVISED OF THE POSSIBILITY OF SUCH DAMAGES. In no event will Sun's liability to you, whether in contract, tort (including negligence), or otherwise, exceed the amount paid by you for Software under this Agreement. The foregoing limitations will apply even if the above stated warranty fails of its essential purpose. Some states do not allow the exclusion of incidental or consequential damages, so some of the terms above may not be applicable to you. 
+
+11. 	Export Regulations. 
+
+All Software, documents, technical data, and any other materials delivered under this Agreement are subject to U.S. export control laws and may be subject to export or import regulations in other countries. You agree to comply strictly with these laws and regulations and acknowledge that you have the responsibility to obtain any licenses to export, re-export, or import as may be required after delivery to you. 
+
+12. 	U.S. Government Restricted Rights. 
+
+If Software is being acquired by or on behalf of the U.S. Government or by a U.S. Government prime contractor or subcontractor (at any tier), then the Government's rights in Software and accompanying documentation will be only as set forth in this Agreement; this is in accordance with 48 CFR 227.7201 through 227.7202-4 (for Department of Defense (DOD) acquisitions) and with 48 CFR 2.101 and 12.212 (for non-DOD acquisitions). 
+
+13. 	Governing Law. 
+
+Any action related to this Agreement will be governed by California law and controlling U.S. federal law. No choice of law rules of any jurisdiction will apply. 
+
+14. 	Severability. 
+
+If any provision of this Agreement is held to be unenforceable, this Agreement will remain in effect with the provision omitted, unless omission would frustrate the intent of the parties, in which case this Agreement will immediately terminate.
+
+15. 	Integration. 
+
+This Agreement, including any terms contained in your Entitlement, is the entire agreement between you and Sun relating to its subject matter. It supersedes all prior or contemporaneous oral or written communications, proposals, representations and warranties and prevails over any conflicting or additional terms of any quote, order, acknowledgment, or other communication between the parties relating to its subject matter during the term of this Agreement. No modification of this Agreement will be binding, unless in writing and signed by an authorized representative of each party.
+
+Please contact Sun Microsystems, Inc. 4150 Network Circle, Santa Clara, California 95054 if you have questions.
+
+
+DO NOT TRANSLATE OR LOCALIZE.
+
+THIRDPARTYLICENSEREADME
+
+1. COPYRIGHT NOTICE AND ACKNOWLEDGMENT. COPYRIGHT 2002 SUN MICROSYSTEMS, INC.
+ALL RIGHTS RESERVED. The following copyrights apply to specific Software
+provided under his license.
+
+JPEG2000 IMPLEMENTATION IN C
+
+This Software is based on the JPEG2000 CODEC Software, licensed under the
+IMAGE POWER JPEG-2000 PUBLIC LICENSE, Copyright (c) 1999-2000, Image Power,
+Inc. and the University of British Columbia, Canada; Copyright (c) 2001-2002
+Michael David Adams. All rights reserved.
+
+JPEG2000 IMPLEMENTATION IN JAVA
+
+Copyright (c) 1999/2000 JJ2000 Partners. This software module was originally
+developed by Raphaël Grosbois and Diego Santa Cruz (Swiss Federal Institute
+of Technology-EPFL); Joel Askelöf (Ericsson Radio Systems AB); and Bertrand
+Berthelot, David Bouchard, Félix Henry, Gerard Mozelle and Patrice Onno
+(Canon Research Centre France S.A) in the course of development of the
+JPEG2000 standard as specified by ISO/IEC 15444 (JPEG 2000 Standard). This
+software module is an implementation of a part of the JPEG 2000 Standard.
+Swiss Federal Institute of Technology-EPFL, Ericsson Radio Systems AB and
+Canon Research Centre France S.A (collectively JJ2000 Partners) agree not to
+assert against ISO/IEC and users of the JPEG 2000 Standard (Users) any of
+their rights under the copyright, not including other intellectual property
+rights, for this software module with respect to the usage by ISO/IEC and
+Users of this software module or modifications thereof for use in hardware
+or software products claiming conformance to the JPEG 2000 Standard. Those
+intending to use this software module in hardware or software products are
+advised that their use may infringe existing patents. The original
+developers of this software module, JJ2000 Partners and ISO/IEC assume no
+liability for use of this software module or modifications thereof. No
+license or right to this software module is granted for non JPEG 2000
+Standard conforming products. JJ2000 Partners have full right to use this
+software module for his/her own purpose, assign or donate this software
+module to any third party and to inhibit third parties from using this
+software module for non JPEG 2000 Standard conforming products. This
+copyright notice must be included in all copies or derivative works of this
+software module.
+
+2. LICENSE TO USE. Permission is hereby granted, free of charge, to any
+person (the "User") obtaining a copy of this JPEG2000 CODEC Software and
+associated documentation ("Software"), to deal in the Software without
+restriction, including without limitation the right to use, copy, modify,
+merge, publish, distribute, sublicense, and/or sell copies of the Software
+(in source and binary forms), and to permit persons to whom the Software is
+furnished to do so, provided further that the License Conditions below are
+met.
+
+A. Redistribution of source code must retain the above copyright notices,
+and this list of conditions, and the following Warranty Disclaimer and
+Limitation of Liability.
+
+B. Redistribution in binary form must reproduce the above copyright notices,
+and this list of conditions, and the following Warranty Disclaimer and
+Limitation of Liability in the documentation and/or other materials provided
+with the distribution.
+
+C. Neither the name of Sun Microsystems, Inc., Image Power, Inc. nor any
+other contributor (including, but not limited to, the University of British
+Columbia and Michael David Adams) may be used to endorse or promote products
+derived from this software without specific prior written permission.
+
+D. User agrees that it shall not commence any action against Sun
+Microsystems, Inc., Image Power, Inc., the University of British Columbia,
+Michael David Adams, or any other contributors (collectively "Licensors")
+for infringement of any intellectual property rights ("IPR") held by the
+User in respect of any technology that User owns or has a right to license
+or sublicense and which is an element required in order to claim compliance
+with ISO/IEC 15444-1 (i.e., JPEG-2000 Part 1). "IPR" means all intellectual
+property rights worldwide arising under statutory or common law, and whether
+or not perfected, including, without limitation, all (i) patents and patent
+applications owned or licensable by User; (ii) rights associated with works
+of authorship including copyrights, copyright applications, copyright
+registrations, mask work rights, mask work applications, mask work
+registrations; (iii) rights relating to the protection of trade secrets and
+confidential information; (iv) any right analogous to those set forth in
+subsections (i), (ii), or (iii) and any other proprietary rights relating to
+intangible property (other than trademark, trade dress, or service mark
+rights); and (v) divisions, continuations, renewals, reissues and extensions
+of the foregoing (as and to the extent applicable) now existing, hereafter
+filed, issued or acquired.
+
+E. If User commences an infringement action against any Licensor(s) then
+such Licensor(s) shall have the right to terminate User's license and all
+sublicenses that have been granted hereunder by User to other parties.
+
+F. This software is for use only in hardware or software products that are
+compliant with ISO/IEC 15444-1 (i.e., JPEG-2000 Part 1). No license or right
+to this Software is granted for products that do not comply with ISO/IEC
+15444-1. The JPEG-2000 Part 1 standard can be purchased from the ISO.
+
+3. DISCLAIMER OF WARRANTY. THIS DISCLAIMER OF WARRANTY CONSTITUTES AN
+ESSENTIAL PART OF THIS LICENSE. NO USE OF THE JPEG2000 CODEC SOFTWARE IS
+AUTHORIZED HEREUNDER EXCEPT UNDER THIS DISCLAIMER. THE JPEG2000 CODEC
+SOFTWARE IS PROVIDED BY THE LICENSORS AND CONTRIBUTORS UNDER THIS LICENSE ON
+AN ``AS-IS'' BASIS, WITHOUT WARRANTY OF ANY KIND, EITHER EXPRESSED OR
+IMPLIED, INCLUDING, WITHOUT LIMITATION, WARRANTIES THAT THE JPEG2000 CODEC
+SOFTWARE IS FREE OF DEFECTS, IS MERCHANTABLE, IS FIT FOR A PARTICULAR
+PURPOSE OR IS NON-INFRINGING. THOSE INTENDING TO USE THE JPEG2000 CODEC
+SOFTWARE OR MODIFICATIONS THEREOF FOR USE IN HARDWARE OR SOFTWARE PRODUCTS
+ARE ADVISED THAT THEIR USE MAY INFRINGE EXISTING PATENTS, COPYRIGHTS,
+TRADEMARKS, OR OTHER INTELLECTUAL PROPERTY RIGHTS. THE ENTIRE RISK AS TO THE
+QUALITY AND PERFORMANCE OF THE JPEG2000 CODEC SOFTWARE IS WITH THE USER.
+SHOULD ANY PART OF THE JPEG2000 CODEC SOFTWARE PROVE DEFECTIVE IN ANY
+RESPECT, THE USER (AND NOT THE INITIAL DEVELOPERS, SUN MICROSYSTEMS, INC.,
+THE UNIVERSITY OF BRITISH COLUMBIA, IMAGE POWER, INC., MICHAEL DAVID ADAMS,
+OR ANY OTHER CONTRIBUTOR) SHALL ASSUME THE COST OF ANY NECESSARY SERVICING,
+REPAIR OR CORRECTION.
+
+4. LIMITATION OF LIABILITY. UNDER NO CIRCUMSTANCES AND UNDER NO LEGAL
+THEORY, WHETHER TORT (INCLUDING NEGLIGENCE), CONTRACT, OR OTHERWISE, SHALL
+THE INITIAL DEVELOPER, SUN MICROSYSTEMS, INC., THE UNIVERSITY OF BRITISH
+COLUMBIA, IMAGE POWER, INC., MICHAEL DAVID ADAMS, ANY OTHER CONTRIBUTOR, OR
+ANY DISTRIBUTOR OF THE JPEG2000 CODEC SOFTWARE, OR ANY SUPPLIER OF ANY OF
+SUCH PARTIES, BE LIABLE TO THE USER OR ANY OTHER PERSON FOR ANY INDIRECT,
+SPECIAL, INCIDENTAL, OR CONSEQUENTIAL DAMAGES OF ANY CHARACTER INCLUDING,
+WITHOUT LIMITATION, DAMAGES FOR LOSS OF GOODWILL, WORK STOPPAGE, COMPUTER
+FAILURE OR MALFUNCTION, OR ANY AND ALL OTHER COMMERCIAL DAMAGES OR LOSSES,
+EVEN IF SUCH PARTY HAD BEEN INFORMED, OR OUGHT TO HAVE KNOWN, OF THE
+POSSIBILITY OF SUCH DAMAGES. THE JPEG2000 CODEC SOFTWARE AND UNDERLYING
+TECHNOLOGY ARE NOT FAULT-TOLERANT AND ARE NOT DESIGNED, MANUFACTURED OR
+INTENDED FOR USE OR RESALE AS ON-LINE CONTROL EQUIPMENT IN HAZARDOUS
+ENVIRONMENTS REQUIRING FAIL-SAFE PERFORMANCE, SUCH AS IN THE OPERATION OF
+NUCLEAR FACILITIES, AIRCRAFT NAVIGATION OR COMMUNICATION SYSTEMS, AIR
+TRAFFIC CONTROL, DIRECT LIFE SUPPORT MACHINES, OR WEAPONS SYSTEMS, IN WHICH
+THE FAILURE OF THE JPEG2000 CODEC SOFTWARE OR UNDERLYING TECHNOLOGY OR
+PRODUCT COULD LEAD DIRECTLY TO DEATH, PERSONAL INJURY, OR SEVERE PHYSICAL OR
+ENVIRONMENTAL DAMAGE ("HIGH RISK ACTIVITIES"). LICENSOR SPECIFICALLY
+DISCLAIMS ANY EXPRESS OR IMPLIED WARRANTY OF FITNESS FOR HIGH RISK
+ACTIVITIES. USER WILL NOT KNOWINGLY USE, DISTRIBUTE OR RESELL THE JPEG2000
+CODEC SOFTWARE OR UNDERLYING TECHNOLOGY OR PRODUCTS FOR HIGH RISK ACTIVITIES
+AND WILL ENSURE THAT ITS CUSTOMERS AND END-USERS OF ITS PRODUCTS ARE
+PROVIDED WITH A COPY OF THE NOTICE SPECIFIED IN THIS SECTION.UNLESS
+SPECIFIED IN THIS AGREEMENT, ALL EXPRESS OR IMPLIED CONDITIONS,
+REPRESENTATIONS AND WARRANTIES, INCLUDING ANY IMPLIED WARRANTY OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE OR NON-INFRINGEMENT ARE
+DISCLAIMED, EXCEPT TO THE EXTENT THAT THESE DISCLAIMERS ARE HELD TO BE
+LEGALLY INVALID.
+
+
+
