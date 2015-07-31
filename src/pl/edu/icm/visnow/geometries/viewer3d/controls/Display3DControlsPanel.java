@@ -1147,6 +1147,7 @@ public class Display3DControlsPanel extends javax.swing.JPanel
         cameraPathControlPanel.add(createCameraButton, gridBagConstraints);
 
         cameraFoVSlider.setBorder(javax.swing.BorderFactory.createTitledBorder("field of view"));
+        cameraFoVSlider.setEnabled(false);
         cameraFoVSlider.setMax(150);
         cameraFoVSlider.setMin(10);
         cameraFoVSlider.setName("cameraFoVSlider"); // NOI18N
@@ -1165,6 +1166,7 @@ public class Display3DControlsPanel extends javax.swing.JPanel
         cameraPathControlPanel.add(cameraFoVSlider, gridBagConstraints);
 
         cameraLight.setText("Light");
+        cameraLight.setEnabled(false);
         cameraLight.setName("cameraLight"); // NOI18N
         cameraLight.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
@@ -1178,6 +1180,7 @@ public class Display3DControlsPanel extends javax.swing.JPanel
         cameraPathControlPanel.add(cameraLight, gridBagConstraints);
 
         grabFrameButton.setText("Grab Frame");
+        grabFrameButton.setEnabled(false);
         grabFrameButton.setName("grabFrameButton"); // NOI18N
         grabFrameButton.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
@@ -1563,10 +1566,25 @@ public class Display3DControlsPanel extends javax.swing.JPanel
     }//GEN-LAST:event_fullScreenToggleActionPerformed
 
     private void createCameraButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_createCameraButtonActionPerformed
-        if(display3DPanel!=null)
-            display3DPanel.createCamera();
+        if(display3DPanel!=null){
+            display3DPanel.createCameraObject();
+            enableCameraCreateButton(false);
+        }
     }//GEN-LAST:event_createCameraButtonActionPerformed
 
+    /**
+     * enables internal camera parameters and disables camera create button or opposite. 
+     * @param enable 
+     */
+    public void enableCameraCreateButton(boolean enable)
+    {
+        createCameraButton.setEnabled(enable);
+        grabFrameButton.setEnabled(!enable);
+        cameraFoVSlider.setEnabled(!enable);
+        cameraLight.setEnabled(!enable);
+        cameraLight.setSelected(false);
+    }
+    
     private void cameraFoVSliderStateChanged(javax.swing.event.ChangeEvent evt) {//GEN-FIRST:event_cameraFoVSliderStateChanged
         if(display3DPanel!=null)
             display3DPanel.setCameraFoV(cameraFoVSlider.getVal());

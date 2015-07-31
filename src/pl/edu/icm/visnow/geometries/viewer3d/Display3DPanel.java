@@ -100,6 +100,7 @@ import static net.jafama.FastMath.*;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
 import pl.edu.icm.visnow.geometries.viewer3d.MoviesManager.Camera;
 import pl.edu.icm.visnow.geometries.viewer3d.MoviesManager.CameraView;
+import pl.edu.icm.visnow.geometries.viewer3d.MoviesManager.CameraWindowCloseListener;
 import pl.edu.icm.visnow.geometries.viewer3d.MoviesManager.MovieFrame;
 import pl.edu.icm.visnow.geometries.viewer3d.MoviesManager.MoviesManager;
 
@@ -111,7 +112,7 @@ import pl.edu.icm.visnow.geometries.viewer3d.MoviesManager.MoviesManager;
  */
 public class Display3DPanel
     extends javax.swing.JPanel
-    implements GeometryParent, RenderingWindowInterface
+    implements GeometryParent, RenderingWindowInterface, CameraWindowCloseListener
 {
 
     protected static Logger LOGGER = Logger.getLogger(Display3DPanel.class);
@@ -159,13 +160,21 @@ public class Display3DPanel
     protected OpenBranchGroup reperGroup = new OpenBranchGroup("reperGroup");
     
     /**
-     * Camera object 
+     * Camera 
      */
     
     protected OpenBranchGroup cameraGroup = new OpenBranchGroup("cameraGroup");
     protected OpenBranchGroup objCamera = new OpenBranchGroup("camera");
     protected OpenTransformGroup transformObjCamera = new OpenTransformGroup("camera transform");
-
+    protected OpenBranchGroup cameraLight = new OpenBranchGroup("camera light");
+    protected Camera camera = new Camera();
+    
+    /**
+     * MoviesManager
+     */
+    
+    protected MoviesManager moviesManager = new MoviesManager();
+    
     
     /**
      * For moving the scene by mouse
@@ -649,10 +658,15 @@ public class Display3DPanel
         objRotate.addTransformListener(objReper);
         //        mouseRotate.setupCallback(objReper); // it is not needed, because Java3D calls objRotate.setTranform which fires callback to the reper
         
+        //Add camera BGs to the scene
+        camera.setTransformObj(transformObjCamera);
         objCamera.addChild(transformObjCamera);
         cameraGroup.addChild(objCamera);
         objScene.addChild(cameraGroup);
-
+        cameraLight.addChild(camera.getLight());
+        objRotate.addChild(cameraLight);
+        universe.addBranchGraph(camera.getRootBG());
+        objRotate.addTransformListener(camera);
     }
 
     @Override
@@ -796,24 +810,31 @@ public class Display3DPanel
         pickObject.setApplication(application);
     }
     
-    ArrayList<Camera> cameras = new ArrayList<>();
-    private MoviesManager moviesManager = new MoviesManager();
+
+    /**
+     * 
+     * @param val fov val for the camera 
+     */
     
     public void setCameraFoV(int val) {
-        if(!cameras.isEmpty()){
-            cameras.get(0).setFoV(val);
-        }        
+        camera.setFoV(val);      
     }
+    
+    /**
+     * 
+     * @param lightOnOff on/off camera light 
+     */
     
     public void enableCameraLight(boolean lightOnOff) {
-        if(!cameras.isEmpty()){
-            cameras.get(0).enableLight(lightOnOff);
-        }  
+        camera.enableLight(lightOnOff);
     }
     
-    public void createCamera() {
-        
-        Camera camera = new Camera();
+    /**
+     * This method calculates initial position of the camera based on inverted local to window transform,
+     * adds camera geometry object and sets camera light source initial position,
+     */
+    
+    public void createCameraObject() {
         
         /*calculate initial transform to position camera*/
         Transform3D ltw = locToWin.getLocalToVworld();
@@ -823,28 +844,22 @@ public class Display3DPanel
         ltw.get(rotation, translation);
         ltw.set(rotation, translation, externScale * mouseScale);
         transformObjCamera.setTransform(ltw);
+
+        /*refreash camera view*/
+        objRotate.getTransform(tempTransform);
+        camera.sceneTransformChanged(tempTransform);
         
-        /*only one camera supported TBD - multiple cameras support*/
-        if(transformObjCamera.getAllChildren().hasMoreElements()){
-            transformObjCamera.removeAllChildren();
-        }
-        camera.setTransformObj(transformObjCamera);
+        /*show camera*/
         transformObjCamera.addChild(camera.getGeometryObject());
         
-        /*light init*/
-        Vector3d p = new Vector3d();
-        ltw.get(p);
-        camera.getLight().setPosition(-(float)p.x, -(float)p.y, -(float)p.z);
-        camera.getLight().setInfluencingBounds(new BoundingSphere(new Point3d(-p.x, -p.y, -p.z), 10));
-        OpenBranchGroup bg = new OpenBranchGroup("light");
-        bg.addChild(camera.getLight());
-        objRotate.addChild(bg);
+        /*init light position*/
+        Point3d p = new Point3d(-translation.x, -translation.y, -translation.z);
+        camera.getLight().setPosition((float)p.x, (float)p.y, (float)p.z);
+        camera.getLight().setInfluencingBounds(new BoundingSphere(p, 10));
       
-        universe.addBranchGraph(camera.getRootBG());
-        objRotate.addTransformListener(camera);
-        
-        cameras.clear();
-        cameras.add(camera);
+        /*add camera canvas and obj rotate listener to obtain static view in cameraView frame*/
+        camera.addCameraWindowCloseListener(this);
+        camera.show();
     }
 
     public void addKeyFrame() {
@@ -857,6 +872,17 @@ public class Display3DPanel
         
         addChild(keyFrame.getOutObject());
         moviesManager.addKeyFrame(keyFrame);
+    }
+    
+    /**
+     * enables the camera create button in gui, disables internal camera parameters in gui nad removes camera geometry from the scene.
+     */
+
+    @Override
+    public void onCameraWindowClose() {
+        controlsPanel.enableCameraCreateButton(true);
+        transformObjCamera.removeAllChildren();
+        enableCameraLight(false);
     }
 
     
