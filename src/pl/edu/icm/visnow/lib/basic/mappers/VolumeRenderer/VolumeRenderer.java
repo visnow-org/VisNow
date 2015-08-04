@@ -127,14 +127,12 @@ public class VolumeRenderer extends VisualizationModule
             public void run()
             {
                 ui = new GUI();
-                ui.setGUIPresentation();
             }
         });
         dataMappingParams.getTransparencyParams().getComponentRange().setAddNull(false);
         params.setDataMappingParams(dataMappingParams);
         params.addParameterChangelistener(new ParameterChangeListener()
         {
-
             @Override
             public void parameterChanged(String name)
             {
@@ -146,21 +144,16 @@ public class VolumeRenderer extends VisualizationModule
                 case Params.SHADING_TYPE:
                     switch (params.getShadingType()) {
                     case TRANSPARENCY_GRADIENT:
-                        if (volRender != null) {
-                            volRender.computeTransparencyGradient();
-                        }
-                        break;
                     case COMPONENT_GRADIENT:
-                        if (volRender != null) {
-                            volRender.computeComponentGradient();
-                        }
+                        if (volRender != null) 
+                            volRender.updateShading();
                         break;
                     default:
                     }
                     if (volRender != null) {
                         volRender.setShadingType(params.getShadingType());
+                        volRender.updateTextureColors();
                     }
-                    
                     break;
                 case Params.SHADING_COMPONENT:
                     if (volRender != null) 
@@ -168,11 +161,11 @@ public class VolumeRenderer extends VisualizationModule
                     break;
                 case Params.SHADING_RANGE:
                     if (volRender != null) 
-                        volRender.updateTextureShadow();
+                        volRender.setGradientRange(params.getShadingRange());
                     break;
                 case Params.SHADING_INTENSITY:
                     if (volRender != null) 
-                        volRender.updateTextureShadow();
+                        volRender.setShadingScale(params.getShadingIntensity());
                     break;
                 }
             }
@@ -230,7 +223,28 @@ public class VolumeRenderer extends VisualizationModule
             @Override
             public void projectionChanged(ProjectionEvent e)
             {
-                updateProjection(e);
+                locToWin = e.getLocalToWindow();
+                if (volRender == null || locToWin == null)
+                    return;
+
+                int d = 0;
+
+                if (volRender.getNormalVectors() != null) {
+                    Transform3D t3d = new Transform3D();
+                    volRender.getNormalVectors().getTransform(t3d);
+                    d = locToWin.getDir(t3d);
+                } else
+                    d = locToWin.getDir();
+
+                if (d != lastDir || 
+                   (d > 0 && volRender.getDir() != lastDir - 1) || 
+                   (d <= 0 && volRender.getDir() != -lastDir - 1)) {
+                    if (d > 0)
+                        volRender.setDir(d - 1, false);
+                    else
+                        volRender.setDir(-d - 1, true);
+                    lastDir = d;
+                }
             }
         };
         
@@ -239,7 +253,26 @@ public class VolumeRenderer extends VisualizationModule
             @Override
             public void lightChanged(LightDirectionEvent e)
             {
-                updateShading(e);
+                Vector3f ld = new Vector3f(), tld = new Vector3f();
+                Transform3D ltr = new Transform3D();
+                e.getLight().getLocalToVworld(ltr);
+                e.getLight().getDirection(tld);
+                ltr.transform(tld, ld);
+                ld.get(lightDir);
+                boolean newLightDir = false;
+                float ldNorm = 0;
+                for (int i = 0; i < 3; i++) {
+                    if (lastLightDir[i] != lightDir[i])
+                        newLightDir = true;
+                    lastLightDir[i] = lightDir[i];
+                    ldNorm +=  lightDir[i] * lightDir[i];
+                }
+                ldNorm = 1 / (float)Math.sqrt(ldNorm);
+                for (int i = 0; i < 3; i++) 
+                    lightDir[i] *= ldNorm;
+                if (newLightDir && volRender != null) {
+                    volRender.setLightDir(lightDir);
+                }
             }
         };
     }
@@ -447,7 +480,7 @@ public class VolumeRenderer extends VisualizationModule
             params.getDataMappingParams().setInData(inField, (DataContainerSchema) null);
             params.getDataMappingParams().setParentObjectSize((int) inField.getNNodes());
             volRender = new TextureVolumeRenderer(inField, params, needPowerOf2Textures);
-            volRender.addFloatValueModificationListener(
+            volRender.addStatusListener(
                 new FloatValueModificationListener()
                 {
                     @Override
@@ -457,7 +490,6 @@ public class VolumeRenderer extends VisualizationModule
                     }
                 });
             ui.setInField(this.inField, params.getDataMappingParams());
-            updateProjection(null);
             outObj.addNode(volRender);
             ignoreUI = false;
         }
@@ -475,36 +507,9 @@ public class VolumeRenderer extends VisualizationModule
     {
         return null;
     }
-
-
+    
     protected int lastDir = 0;
     
-   
-    protected void updateShading(LightDirectionEvent e)
-    {
-        Vector3f ld = new Vector3f(), tld = new Vector3f();
-        Transform3D ltr = new Transform3D();
-        e.getLight().getLocalToVworld(ltr);
-        e.getLight().getDirection(tld);
-        ltr.transform(tld, ld);
-        ld.get(lightDir);
-        boolean newLightDir = false;
-        float ldNorm = 0;
-        for (int i = 0; i < 3; i++) {
-            if (lastLightDir[i] != lightDir[i])
-                newLightDir = true;
-            lastLightDir[i] = lightDir[i];
-            ldNorm +=  lightDir[i] * lightDir[i];
-        }
-        ldNorm = 1 / (float)Math.sqrt(ldNorm);
-        for (int i = 0; i < 3; i++) 
-            lightDir[i] *= ldNorm;
-        if (newLightDir && volRender != null) {
-            volRender.updateTextureShadow(lightDir);
-            System.out.printf("light direction [%6.3f,%6.3f,%6.3f]%n", lightDir[0], lightDir[1], lightDir[2]);  
-        }
-    }
-
     protected void updateProjection(ProjectionEvent e)
     {
         if (e == null)
@@ -590,7 +595,7 @@ public class VolumeRenderer extends VisualizationModule
     /**
      * Utility field holding list of FieldPickListeners.
      */
-    protected transient ArrayList<FieldPickListener> fieldPickListenerList = new ArrayList<FieldPickListener>();
+    protected transient ArrayList<FieldPickListener> fieldPickListenerList = new ArrayList<>();
 
     /**
      * Registers FieldPickListener to receive events.

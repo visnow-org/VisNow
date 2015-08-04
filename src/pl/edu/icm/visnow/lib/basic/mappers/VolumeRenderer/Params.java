@@ -67,8 +67,8 @@ public class Params extends Parameters
     private static ParameterEgg[] eggs = new ParameterEgg[]{
         new ParameterEgg<ShadingType>(SHADING_TYPE, ParameterType.dependent, ShadingType.NO_SHADOW),
         new ParameterEgg<String>(SHADING_COMPONENT, ParameterType.dependent, ""),
-        new ParameterEgg<Integer>(SHADING_RANGE, ParameterType.dependent, 50),
-        new ParameterEgg<Integer>(SHADING_INTENSITY, ParameterType.dependent, 50),
+        new ParameterEgg<float[]>(SHADING_RANGE, ParameterType.dependent, new float[]{.2f,1}),
+        new ParameterEgg<Float>(SHADING_INTENSITY, ParameterType.dependent, .3f),
         new ParameterEgg<Boolean>(OUTPUT, ParameterType.dependent, false)};
 
 
@@ -110,23 +110,23 @@ public class Params extends Parameters
         fireParameterChanged(SHADING_COMPONENT);
     }
 
-    public int getShadingRange()
+    public float[] getShadingRange()
     {
-        return (Integer) getValue(SHADING_RANGE);
+        return (float[]) getValue(SHADING_RANGE);
     }
 
-    public void setShadingRange(int shadowRange)
+    public void setShadingRange(float[] shadowRange)
     {
         setValue(SHADING_RANGE, shadowRange);
         fireParameterChanged(SHADING_RANGE);
     }
     
-    public int getShadingIntensity()
+    public float getShadingIntensity()
     {
-        return (Integer) getValue(SHADING_INTENSITY);
+        return (Float) getValue(SHADING_INTENSITY);
     }
 
-    public void setShadingIntensity(int shadowIntensity)
+    public void setShadingIntensity(float shadowIntensity)
     {
         setValue(SHADING_INTENSITY, shadowIntensity);
         fireParameterChanged(SHADING_INTENSITY);

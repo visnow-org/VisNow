@@ -82,23 +82,23 @@ public class Derivatives
                 for (int j = 0, n = i * m; j < dims[1]; j++)
                     for (int k = 0; k < dims[0]; k++, n++) {
                         if (k == 0)
-                            v[0] = 0xff & data[n + 1] - 0xff & data[n];
+                            v[0] = (0xff & data[n + 1]) - (0xff & data[n]);
                         else if (k == dims[0] - 1)
-                            v[0] = 0xff & data[n] - 0xff & data[n - 1];
+                            v[0] = (0xff & data[n]) - (0xff & data[n - 1]);
                         else
-                            v[0] = .5f * (0xff & data[n + 1] - 0xff & data[n - 1]);
+                            v[0] = .5f * ((0xff & data[n + 1]) - (0xff & data[n - 1]));
                         if (j == 0)
-                            v[1] = 0xff & data[n + dims[0]] - 0xff & data[n];
+                            v[1] = (0xff & data[n + dims[0]]) - (0xff & data[n]);
                         else if (j == dims[1] - 1)
-                            v[1] = 0xff & data[n] - 0xff & data[n - dims[0]];
+                            v[1] = (0xff & data[n]) - (0xff & data[n - dims[0]]);
                         else
-                            v[1] = .5f * (0xff & data[n + dims[0]] - 0xff & data[n - dims[0]]);
+                            v[1] = .5f * ((0xff & data[n + dims[0]]) - (0xff & data[n - dims[0]]));
                         if (i == 0)
-                            v[2] = 0xff & data[n + m] - 0xff & data[n];
+                            v[2] = (0xff & data[n + m]) - (0xff & data[n]);
                         else if (i == dims[2] - 1)
-                            v[2] = 0xff & data[n] - 0xff & data[n - m];
+                            v[2] = (0xff & data[n]) - (0xff & data[n - m]);
                         else
-                            v[2] = .5f * (0xff & data[n + m] - 0xff & data[n - m]);
+                            v[2] = .5f * ((0xff & data[n + m]) - (0xff & data[n - m]));
                         int l = 0;
                         if (invJacobian.length > 9)
                             l = 9 * n;

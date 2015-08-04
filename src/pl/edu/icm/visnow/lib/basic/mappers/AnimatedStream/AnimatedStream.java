@@ -121,13 +121,14 @@ public class AnimatedStream  extends VisualizationModule
         parameters = params = new Params();
         colorMap = params.getMap();
         colorMap.getComponentRange().setAddNull(true);
-        colorMap.addRenderEventListener(new RenderEventListener() {
+        colorMap.addRenderEventListener(new RenderEventListener()
+        {
             @Override
             public void renderExtentChanged(RenderEvent e)
             {
                 updateColoring();
             }
-            
+
         });
         outObj.setName("animated streamlines");
         params.addChangeListener(new ChangeListener()
@@ -142,8 +143,7 @@ public class AnimatedStream  extends VisualizationModule
                     dir = params.getAnimate();
                     new Thread(new Animation()).start();
                 } else {
-                    if (params.getLineWidth() != lineWidth)
-                    {
+                    if (params.getLineWidth() != lineWidth) {
                         lineWidth = params.getLineWidth();
                         lineAttributes.setLineWidth(lineWidth);
                     }
@@ -158,9 +158,12 @@ public class AnimatedStream  extends VisualizationModule
                 computeGUI = new GUI();
             }
         });
-        colorMap.addRenderEventListener(new RenderEventListener() {
+        
+        colorMap.addRenderEventListener(new RenderEventListener()
+        {
             @Override
-            public void renderExtentChanged(RenderEvent e) {
+            public void renderExtentChanged(RenderEvent e)
+            {
                 if (outCoords != null)
                     updateColoring();
             }
@@ -168,7 +171,7 @@ public class AnimatedStream  extends VisualizationModule
         computeGUI.setParams(params);
         setPanel(computeGUI);
     }
-
+    
     private FrameRenderedListener frameRenderedListener = new FrameRenderedListener()
     {
         @Override
@@ -177,13 +180,15 @@ public class AnimatedStream  extends VisualizationModule
             renderDone = true;
         }
     };
-    
+
     @Override
     public ColorListener getBackgroundColorListener()
     {
-        return new ColorListener(){
+        return new ColorListener()
+        {
             @Override
-            public void colorChoosen(ColorEvent e) {
+            public void colorChoosen(ColorEvent e)
+            {
                 bgrColor = e.getSelectedColor();
                 if (bgrColor.equals(lastBgrColor))
                     return;
@@ -193,7 +198,7 @@ public class AnimatedStream  extends VisualizationModule
                 if (outCoords != null)
                     updateColoring();
             }
-            
+
         };
     }
 
