@@ -78,7 +78,6 @@ public class RegularField3DParams
     protected int gridType = GRID_TYPE_NONE;
     protected boolean inside = true;
     protected boolean volumeRenderingPossible = false;
-    protected VolumeShadingParams params = new VolumeShadingParams();
     protected RegularField3DMapPanel gui = null;
     private static final Logger LOGGER = Logger.getLogger(RegularField3DParams.class);
 

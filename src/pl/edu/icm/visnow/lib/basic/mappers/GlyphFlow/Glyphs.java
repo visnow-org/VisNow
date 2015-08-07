@@ -38,15 +38,17 @@
 //</editor-fold>
 package pl.edu.icm.visnow.lib.basic.mappers.GlyphFlow;
 
+import static net.jafama.FastMath.*;
+
 import java.awt.Color;
-import static java.lang.Math.abs;
-import static java.lang.Math.sqrt;
 import javax.media.j3d.*;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
 import javax.vecmath.Color3f;
-import pl.edu.icm.jlargearrays.FloatLargeArray;
+
+import pl.edu.icm.jscic.DataContainerSchema;
 import pl.edu.icm.jscic.Field;
+import pl.edu.icm.jscic.RegularField;
 import pl.edu.icm.jscic.dataarrays.DataArray;
 
 import pl.edu.icm.visnow.datamaps.ColorMap;
@@ -55,27 +57,25 @@ import pl.edu.icm.visnow.engine.core.InputEgg;
 import pl.edu.icm.visnow.engine.core.OutputEgg;
 
 import pl.edu.icm.visnow.geometries.geometryTemplates.Glyph;
+import pl.edu.icm.visnow.geometries.geometryTemplates.ScalarGlyphTemplates;
+import pl.edu.icm.visnow.geometries.geometryTemplates.VectorGlyphTemplates;
 import pl.edu.icm.visnow.geometries.objects.generics.*;
 import pl.edu.icm.visnow.geometries.parameters.DataMappingParams;
 import pl.edu.icm.visnow.geometries.parameters.RenderingParams;
+import pl.edu.icm.visnow.geometries.utils.ColorMapper;
 import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.render.RenderEvent;
 import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.render.RenderEventListener;
 
 import pl.edu.icm.visnow.lib.templates.visualization.modules.VisualizationModule;
+import pl.edu.icm.visnow.lib.types.VNField;
 import pl.edu.icm.visnow.lib.utils.SwingInstancer;
 
-import pl.edu.icm.jscic.DataContainerSchema;
-import pl.edu.icm.jscic.RegularField;
-import pl.edu.icm.visnow.engine.core.Parameter;
+import pl.edu.icm.jlargearrays.FloatLargeArray;
+import pl.edu.icm.jlargearrays.LogicLargeArray;
 
+import pl.edu.icm.visnow.engine.core.Parameter;
 import pl.edu.icm.visnow.engine.core.ParameterChangeListener;
-import pl.edu.icm.visnow.geometries.geometryTemplates.ScalarGlyphTemplates;
-import pl.edu.icm.visnow.geometries.geometryTemplates.VectorGlyphTemplates;
-import pl.edu.icm.visnow.geometries.utils.ColorMapper;
-import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.render.FrameRenderedEvent;
-import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.render.FrameRenderedListener;
-import static pl.edu.icm.visnow.lib.basic.mappers.GlyphFlow.GlyphFlowShared.*;
-import pl.edu.icm.visnow.lib.types.VNField;
+import static pl.edu.icm.visnow.lib.basic.mappers.GlyphFlow.GlyphsShared.*;
 
 /**
  * 
@@ -85,7 +85,7 @@ import pl.edu.icm.visnow.lib.types.VNField;
  * Revisions above 566 modified by Szymon Jaranowski (s.jaranowski@icm.edu.pl),
  * University of Warsaw, Interdisciplinary Centre for Mathematical and Computational Modelling
  */
-public class GlyphFlow extends VisualizationModule
+public class Glyphs extends VisualizationModule
 {
     public static InputEgg[] inputEggs = null;
     public static OutputEgg[] outputEggs = null;
@@ -95,10 +95,13 @@ public class GlyphFlow extends VisualizationModule
     protected Params params;
     
     protected Field inField = null;
-    protected int[] startDims;
     protected float lowv = 0;
     protected float dv = 0;
-    protected DataArray glyphDataArray;
+    protected boolean isValidity = false;
+    protected LogicLargeArray valid = null;
+    protected DataArray glyphDataArray, thresholdDataArray;
+    protected boolean isThrRelative = false;
+    protected float thr = -Float.MAX_VALUE;
     protected float[] baseCoords = null;
     protected float[] baseU = null;
     protected float[] baseV = null;
@@ -113,13 +116,6 @@ public class GlyphFlow extends VisualizationModule
     protected float[] normals = null;
     protected byte[] colors = null;
     protected float[] uvData = null;
-    private boolean animating = false;
-    private boolean renderDone = true;
-    private int nFrames = 1;
-    private int frame = 0;
-    private int nStreamlines = 0;
-    private int segSkip = 1;
-    private int dir = 0;
     
     protected Glyph gt = null;
     
@@ -154,7 +150,7 @@ public class GlyphFlow extends VisualizationModule
     
     protected GUI gui = null;
     
-    public GlyphFlow()
+    public Glyphs()
     {
         parameters = params = new Params();
         params.addChangeListener(new ChangeListener()
@@ -184,6 +180,14 @@ public class GlyphFlow extends VisualizationModule
         appearance.setTransparencyAttributes(transparencyAttributes);
         appearance.getPolygonAttributes().setBackFaceNormalFlip(true);
 
+//        surfaces.setCapability(Shape3D.ENABLE_PICK_REPORTING);
+//        surfaces.setCapability(Shape3D.ALLOW_GEOMETRY_READ);
+//        surfaces.setCapability(Shape3D.ALLOW_GEOMETRY_WRITE);
+//        surfaces.setCapability(Shape3D.ALLOW_APPEARANCE_READ);
+//        surfaces.setCapability(Shape3D.ALLOW_APPEARANCE_WRITE);
+//        surfaces.setCapability(Geometry.ALLOW_INTERSECT);
+//        surfaces.setCapability(Node.ALLOW_LOCAL_TO_VWORLD_READ);
+        
         surfaces.setAppearance(appearance);
         
         outGroup.addChild(surfaces);
@@ -234,51 +238,8 @@ public class GlyphFlow extends VisualizationModule
                 setPanel(gui);
             }
         });
-        
     }
-    
-    private class Animation implements Runnable
-    {
 
-        @Override
-        public synchronized void run()
-        {
-            if (animating)
-                return;
-            animating = true;
-            while (params.getAnimate() != Params.STOP) {
-                renderDone = false;
-                frame = frame + dir;
-                update();
-                Thread.yield();
-                try {
-                    while (!renderDone) {
-                        wait(10);
-                    }
-                    wait(params.getDelay() + 1);
-                } catch (InterruptedException c) {
-                    System.out.println("interrupt");
-                }
-            }
-            animating = false;
-        }
-    }
-    
-    private FrameRenderedListener frameRenderedListener = new FrameRenderedListener()
-    {
-        @Override
-        public void frameRendered(FrameRenderedEvent e)
-        {
-            renderDone = true;
-        }
-    };
-    
-    @Override
-    public FrameRenderedListener getFrameRenderedListener()
-    {
-        return frameRenderedListener;
-    }
-    
     @Override
     protected Parameter[] createDefaultParameters()
     {
@@ -296,12 +257,43 @@ public class GlyphFlow extends VisualizationModule
             new Parameter<>(SCALE, 0.1f),
             new Parameter<>(THICKNESS, 0.1f),
             new Parameter<>(LINE_THICKNESS, 0.1f),
-            new Parameter<>(DELAY, 0),
-            new Parameter<>(ANIMATE, Params.STOP),
             new Parameter<>(LEVEL_OF_DETAIL, 1)     
         };
     }
     
+    private boolean isValid(long i)
+    {
+        if (isValidity && !valid.getBoolean(i))
+            return false;
+        double d = 0;
+        double t;
+        if (thresholdDataArray == null)
+            return true;
+        if (glyphDataArray != null && isThrRelative)
+            if (glyphDataArray.getVectorLength() == 1)
+                d = glyphDataArray.getFloatElement(i)[0];
+            else {
+                float[] v = glyphDataArray.getFloatElement(i);
+                d = 0;
+                for (int j = 0; j < v.length; j++)
+                    d += v[j] * v[j];
+                d = sqrt(d);
+            }
+        if (thresholdDataArray.getVectorLength() == 1)
+            t = thresholdDataArray.getFloatElement(i)[0];
+        else {
+            float[] v = thresholdDataArray.getFloatElement(i);
+            t = 0;
+            for (int j = 0; j < v.length; j++)
+                t += v[j] * v[j];
+            t = sqrt(t);
+        }
+        if (isThrRelative)
+            return d > thr * t;
+        else
+            return t > thr;
+    }
+
     private void prepareLocalCoords()
     {
         if (glyphDataArray == null)
@@ -357,6 +349,10 @@ public class GlyphFlow extends VisualizationModule
         glyphDataArray = inField.getComponent(params.getComponent());
         if (glyphDataArray != null && glyphDataArray.getVectorLength() > 3)
             return;
+        thr = params.getThr();
+        thresholdDataArray = null;
+        if (params.getThrComponent() >= 0)
+            thresholdDataArray = inField.getComponent(params.getThrComponent());
         int maxNGlyphs = 1;
         if (inField instanceof RegularField) {
             int[] low = params.getLowCrop();
@@ -385,31 +381,35 @@ public class GlyphFlow extends VisualizationModule
                     for (long i = low[2]; i < up[2]; i += down[2])
                         for (long j = low[1]; j < up[1]; j += down[1]) {
                             l = (dims[1] * i + j) * dims[0] + low[0];
-                            for (long k = low[0]; k < up[0]; k += down[0], l += down[0]) {
-                                gl[nGlyphs] = l;
-                                nGlyphs += 1;
-                            }
+                            for (long k = low[0]; k < up[0]; k += down[0], l += down[0])
+                                if (isValid(l)) {
+                                    gl[nGlyphs] = l;
+                                    nGlyphs += 1;
+                                }
                         }
                     break;
                 case 2:
                     for (long j = low[1]; j < up[1]; j += down[1]) {
                         l = j * dims[0] + low[0];
-                        for (long k = low[0]; k < up[0]; k += down[0], l += down[0]) {
-                            gl[nGlyphs] = l;
-                            nGlyphs += 1;
+                        for (long k = low[0]; k < up[0]; k += down[0], l += down[0])
+                            if (isValid(l)) {
+                                gl[nGlyphs] = l;
+                                nGlyphs += 1;
                             }
                     }
                     break;
                 case 1:
                     l = low[0];
-                    for (long k = low[0]; k < up[0]; k += down[0], l += down[0]) {
+                    for (long k = low[0]; k < up[0]; k += down[0], l += down[0])
+                        if (isValid(l)) {
                             gl[nGlyphs] = l;
                             nGlyphs += 1;
                         }
             }
         } else {
             int downsize = params.getDownsize();
-            for (long i = 0; i < inField.getNNodes(); i += downsize) {
+            for (long i = 0; i < inField.getNNodes(); i += downsize)
+                if (isValid(i)) {
                     gl[nGlyphs] = i;
                     nGlyphs += 1;
                 }
@@ -656,7 +656,10 @@ public class GlyphFlow extends VisualizationModule
                         s = (float) sqrt(s);
                     s *= scale;
                 }
-                st = s;
+                if (params.isConstantThickness())
+                    st = params.getThickness();
+                else
+                    st = s;
                 if (isNormals)
                     for (int j = 0; j < tVerts.length / 3; j++)
                         for (int l = 0; l < 3; l++, k++) {
@@ -725,27 +728,18 @@ public class GlyphFlow extends VisualizationModule
             if (inFld == null)
                 return;
             if (inField != inFld) {
-                if (inFld.getUserData() != null && 
-                    inFld.getUserData().length > 0 && 
-                    inFld.getUserData()[0].startsWith("streamlines field: ")) {
-                    inField = inFld;
-                    String[] items = inFld.getUserData()[0].split(" +");
-                    nStreamlines = Integer.parseInt(items[2]);
-                    nFrames = (int)(inFld.getNNodes() / nStreamlines);
-                    if (inFld.getUserData().length > 1) {
-                        items = inFld.getUserData()[1].split(" +");
-                        startDims = new int[items.length - 2];
-                        for (int i = 0; i < startDims.length; i++) 
-                            startDims[i] = Integer.parseInt(items[i + 1]);
-                    }
-                    inField = inFld;
-                } else 
-                    return;
                 inField = inFld;
                 outObj.setExtents(inField.getExtents());
                 lastTime = inField.getCurrentTime();
                 dataMappingParams.setInData(inFld, (DataContainerSchema)null);
                 gui.setInData(inField, dataMappingParams);
+                isValidity = inField.hasMask();
+                valid = inField.getCurrentMask();
+                params.setChange(Params.GEOMETRY_CHANGED);
+            } else {
+                lastTime = inField.getCurrentTime();
+                isValidity = inField.hasMask();
+                valid = inField.getCurrentMask();
                 params.setChange(Params.GEOMETRY_CHANGED);
             }
             fromIn = false;

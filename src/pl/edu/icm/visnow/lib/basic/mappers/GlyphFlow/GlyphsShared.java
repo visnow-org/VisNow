@@ -46,17 +46,8 @@ import pl.edu.icm.visnow.engine.core.ParameterName;
  * Interdisciplinary Centre for Mathematical and Computational Modelling
  */
 
-public class GlyphFlowShared
+public class GlyphsShared
 {
-    
-    public static final int FORWARD = 1;
-    public static final int STOP = 0;
-    public static final int BACK = -1;
-
-    public static final int GEOMETRY_CHANGED = 3;
-    public static final int GLYPHS_CHANGED = 2;
-    public static final int COORDS_CHANGED = 1;
-    
     // Parameter names + specification. SPECIFICATION CONSTRAINTS ARE NOT TESTED IN LOGIC!
     // Specification of a parameter above declaration
     
@@ -86,6 +77,4 @@ public class GlyphFlowShared
     static final ParameterName<Float> LINE_THICKNESS = new ParameterName<>("Line thickness");
     static final ParameterName<Float> TRANSPARENCY = new ParameterName<>("Transparency");
     static final ParameterName<Integer> LEVEL_OF_DETAIL = new ParameterName<>("Level of detail (LOD)");
-    static final ParameterName<Integer> ANIMATE = new ParameterName<>("animate");
-    static final ParameterName<Integer> DELAY = new ParameterName<>("delay");
 }

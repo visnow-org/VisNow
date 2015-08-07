@@ -36,7 +36,7 @@
 //</editor-fold>
 package pl.edu.icm.visnow.lib.basic.mappers.GlyphFlow;
 
-
+import pl.edu.icm.visnow.lib.basic.mappers.Glyphs.*;
 import javax.swing.event.ChangeEvent;
 import pl.edu.icm.visnow.engine.core.ParameterEgg;
 import pl.edu.icm.visnow.engine.core.ParameterType;
@@ -49,36 +49,30 @@ import static net.jafama.FastMath.*;
  */
 public class Params extends Parameters
 {
-    public static final int FORWARD = 1;
-    public static final int STOP = 0;
-    public static final int BACK = -1;
-
-    public static final int ONCE = 0;
-    public static final int CYCLE = 1;
-    public static final int CONTINUOUS = 2;
-
     public static final int GEOMETRY_CHANGED = 3;
     public static final int GLYPHS_CHANGED = 2;
     public static final int COORDS_CHANGED = 1;
     protected int change = 0;
     protected static ParameterEgg[] eggs = new ParameterEgg[]{
         new ParameterEgg<Integer>("component", ParameterType.dependent, 0),
+        new ParameterEgg<Integer>("thrComponent", ParameterType.dependent, -1),
         new ParameterEgg<int[]>("down", ParameterType.dependent, null),
         new ParameterEgg<Integer>("downsize", ParameterType.dependent, 10),
         new ParameterEgg<int[]>("lowCrop", ParameterType.dependent, null),
         new ParameterEgg<int[]>("upCrop", ParameterType.dependent, null),
         new ParameterEgg<Integer>("type", ParameterType.independent, 0),
         new ParameterEgg<Boolean>("constant diam", ParameterType.dependent, false),
+        new ParameterEgg<Boolean>("constant thickness", ParameterType.dependent, false),
         new ParameterEgg<Float>("scale", ParameterType.dependent, .1f),
+        new ParameterEgg<Float>("thickness", ParameterType.dependent, .1f),
         new ParameterEgg<Float>("line thickness", ParameterType.dependent, .1f),
+        new ParameterEgg<Float>("transparency", ParameterType.dependent, 0f),
         new ParameterEgg<Float>("smax", ParameterType.dependent, .1f),
+        new ParameterEgg<Float>("thr", ParameterType.dependent, .1f),
         new ParameterEgg<Integer>("lod", ParameterType.independent, 1),
+        new ParameterEgg<Boolean>("thrRelative", ParameterType.independent, false),
         new ParameterEgg<Boolean>("useAbs", ParameterType.independent, true),
-        new ParameterEgg<Boolean>("useSqrt", ParameterType.independent, false),
-        new ParameterEgg<Integer>("number of batches", ParameterType.independent, 1),
-        new ParameterEgg<Integer>("animation type", ParameterType.independent, ONCE),
-        new ParameterEgg<Integer>("delay", ParameterType.independent, 0),
-        new ParameterEgg<Integer>("animate", ParameterType.independent, STOP)};
+        new ParameterEgg<Boolean>("useSqrt", ParameterType.independent, false),};
 
     public Params()
     {
@@ -96,7 +90,10 @@ public class Params extends Parameters
     public void setComponent(int component)
     {
         setValue("component", component);
-        change = max(change, GLYPHS_CHANGED);
+        if (isThrRelative() && getThrComponent() >= 0)
+            change = GEOMETRY_CHANGED;
+        else
+            change = max(change, GLYPHS_CHANGED);
         fireStateChanged();
     }
 
@@ -189,6 +186,18 @@ public class Params extends Parameters
         fireStateChanged();
     }
 
+    public float getThickness()
+    {
+        return (Float) getValue("thickness");
+    }
+
+    public void setThickness(float thickness)
+    {
+        setValue("thickness", thickness);
+        change = max(change, COORDS_CHANGED);
+        fireStateChanged();
+    }
+
     public float getLineThickness()
     {
         return (Float) getValue("line thickness");
@@ -210,6 +219,18 @@ public class Params extends Parameters
     {
         setValue("transparency", transparency);
         change = max(change, COORDS_CHANGED);
+        fireStateChanged();
+    }
+
+    public float getThr()
+    {
+        return (Float) getValue("thr");
+    }
+
+    public void setThr(float thr)
+    {
+        setValue("thr", thr);
+        change = GEOMETRY_CHANGED;
         fireStateChanged();
     }
 
@@ -262,6 +283,18 @@ public class Params extends Parameters
         fireStateChanged();
     }
 
+    public boolean isThrRelative()
+    {
+        return (Boolean) getValue("thrRelative");
+    }
+
+    public void setThrRelative(boolean thrRelative)
+    {
+        setValue("thrRelative", thrRelative);
+        change = GEOMETRY_CHANGED;
+        fireStateChanged();
+    }
+
     public int getChange()
     {
         return change;
@@ -283,46 +316,4 @@ public class Params extends Parameters
         }
     }
 
-    public int getAnimate()
-    {
-        return (Integer) getValue("animate");
-    }
-
-    public void setAnimate(int animate)
-    {
-        setValue("animate", animate);
-        fireStateChanged();
-    }
-
-
-    public int getNBatches()
-    {
-        return (Integer) getValue("number of batches");
-    }
-
-    public void setNBatches(int animate)
-    {
-        setValue("number of batches", animate);
-        fireStateChanged();
-    }
-
-    public int getAnimationType()
-    {
-        return (Integer) getValue("animation type");
-    }
-
-    public void setAnimationType(int animate)
-    {
-        setValue("animationType", animate);
-    }
-
-    public int getDelay()
-    {
-        return (Integer) getValue("delay");
-    }
-
-    public void setDelay(int delay)
-    {
-        setValue("delay", delay);
-    }
 }

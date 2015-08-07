@@ -147,7 +147,7 @@ public class FieldViewer3D extends ModuleCore
                     public void stateChanged(ChangeEvent evt)
                     {
                         dp.getUI().setSimpleGUI(ui.isSimpleGUI());
-//                        volRender.getVolRenderUI().setPresentation(ui.isSimpleGUI());
+                        volRender.getVolRenderUI().setPresentation(ui.isSimpleGUI());
                         geomUI.setSimpleGUI(ui.isSimpleGUI());
 
                         display3DFrame.setSimpleGUI(ui.isSimpleGUI());

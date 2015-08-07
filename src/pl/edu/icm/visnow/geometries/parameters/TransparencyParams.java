@@ -146,6 +146,7 @@ public class TransparencyParams implements Cloneable
     public void restoreValuesFrom(String[] saved)
     {
         LOGGER.debug("restoring transparencyParams");
+        itemLoop:
         for (int i = 0; i < saved.length; i++) {
             if (saved[i].trim().equals("componentRange {")) {
                 String[] currentBlock = StringUtils.findBlock(saved, i);
@@ -201,6 +202,7 @@ public class TransparencyParams implements Cloneable
                         prototypeMap[l] = Float.parseFloat(items[m]);
                 }
                 i += currentBlock.length + 1;
+                continue itemLoop;
             }
         }
         if (ui != null)
@@ -404,7 +406,7 @@ public class TransparencyParams implements Cloneable
      * Utility field holding list of RenderEventListeners.
      */
     private transient ArrayList<RenderEventListener> renderEventListenerList
-        = new ArrayList<>();
+        = new ArrayList<RenderEventListener>();
 
     /**
      * Registers RenderEventListener to receive events.

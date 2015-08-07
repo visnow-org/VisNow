@@ -537,19 +537,8 @@ public class Streamlines extends OutFieldVisualizationModule
                 else
                     outIrregularField = (IrregularField) new FieldInterpolateToMesh(inField, streamlines.getOutField()).interpolate();
                 if (outIrregularField != null) {
-                    if (downsizedStartPointsField instanceof RegularField) {
-                        int[] downsizedStartPointsDims = ((RegularField)downsizedStartPointsField).getDims();
-                        StringBuilder d = new StringBuilder("[");
-                        for (int i = 0; i < downsizedStartPointsDims.length; i++) 
-                            d.append(String.format(" %d ", downsizedStartPointsDims[i]));
-                        d.append("]");
-                        outIrregularField.setUserData(new String[] {"streamlines field: " +
-                                                                    downsizedStartPointsField.getNNodes() + " streamlines",
-                                                                    d.toString()});
-                    }
-                    else
-                        outIrregularField.setUserData(new String[] {"streamlines field: " +
-                                                                    downsizedStartPointsField.getNNodes() + " streamlines" });
+                    outIrregularField.setUserData(new String[] {"streamlines field: " +
+                                                                downsizedStartPointsField.getNNodes() + " streamlines" });
                     outIrregularField.getComponent("steps").setAutoResetMapRange(true);
                     computeFlowField(p); 
                     setOutputValue("streamlinesField", new VNIrregularField(outIrregularField));

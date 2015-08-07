@@ -36,6 +36,7 @@
 //</editor-fold>
 package pl.edu.icm.visnow.lib.basic.mappers.GlyphFlow;
 
+import pl.edu.icm.visnow.lib.basic.mappers.Glyphs.*;
 import static net.jafama.FastMath.*;
 
 import org.apache.log4j.Logger;
@@ -43,7 +44,6 @@ import org.apache.log4j.Logger;
 import java.awt.CardLayout;
 import java.awt.GridBagConstraints;
 import java.util.Hashtable;
-import javax.swing.ImageIcon;
 import javax.swing.JLabel;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
@@ -55,8 +55,10 @@ import pl.edu.icm.visnow.geometries.geometryTemplates.ScalarGlyphTemplates;
 import pl.edu.icm.visnow.geometries.geometryTemplates.VectorGlyphTemplates;
 import pl.edu.icm.visnow.geometries.gui.DataMappingGUI;
 import pl.edu.icm.visnow.geometries.parameters.DataMappingParams;
+import pl.edu.icm.visnow.gui.widgets.MultistateButton;
 import pl.edu.icm.visnow.gui.events.BooleanChangeListener;
 import pl.edu.icm.visnow.gui.events.BooleanEvent;
+import pl.edu.icm.visnow.system.main.VisNow;
 
 /**
  *
@@ -84,16 +86,105 @@ public class GUI extends javax.swing.JPanel
         };
     private float smax = 1;
     private int[] downsize;
-    private int mode = Params.STOP;
-    private ImageIcon fwdIcon = new javax.swing.ImageIcon(getClass().getResource("/pl/edu/icm/visnow/gui/icons/fwd.png"));
-    private ImageIcon bckIcon = new javax.swing.ImageIcon(getClass().getResource("/pl/edu/icm/visnow/gui/icons/bck.png"));
-    private ImageIcon selFwdIcon = new javax.swing.ImageIcon(getClass().getResource("/pl/edu/icm/visnow/gui/icons/selfwd.png"));
-    private ImageIcon selBckIcon = new javax.swing.ImageIcon(getClass().getResource("/pl/edu/icm/visnow/gui/icons/selbck.png"));
-    
+    private BooleanChangeListener presentationListener = new BooleanChangeListener()
+    {
+        @Override
+        public void booleanChanged(BooleanEvent e)
+        {
+            setPresentation(e.getState());
+        }
+
+        @Override
+        public void stateChanged(ChangeEvent e)
+        {
+        }
+    };
+
+    public void setPresentation(boolean simple)
+    {
+        GridBagConstraints gridBagConstraints = null;
+        dataMappingGUI.setPresentation(simple);
+        if (simple) {
+            tabbedPane.removeAll();
+            remove(tabbedPane);
+            glyphPanel.remove(extraGlyphControlsPanel);
+            // Filler? Is this needed?
+            glyphPanel.remove(glyphPanelFiller);
+
+            gridBagConstraints = new java.awt.GridBagConstraints();
+            gridBagConstraints.gridx = 0;
+            gridBagConstraints.gridy = 1;
+            gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
+            gridBagConstraints.weightx = 1.0;
+            add(glyphPanel, gridBagConstraints);
+
+            gridBagConstraints = new java.awt.GridBagConstraints();
+            gridBagConstraints.gridx = 0;
+            gridBagConstraints.gridy = 2;
+            gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
+            gridBagConstraints.weightx = 1.0;
+            add(dataMappingGUI, gridBagConstraints);
+
+            gridBagConstraints = new java.awt.GridBagConstraints();
+            gridBagConstraints.gridx = 0;
+            gridBagConstraints.gridy = 3;
+            gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
+            gridBagConstraints.weighty = 1.0;
+            // Filler? Is this needed?
+            add(glyphPanelFiller, gridBagConstraints);
+
+        } else {
+            remove(glyphPanel);
+            remove(dataMappingGUI);
+            // Filler? Is this needed?
+            remove(glyphPanelFiller);
+//            glyphPanel.setMinimumSize(expertDim);
+//            glyphPanel.setPreferredSize(expertDim);
+//            glyphPanel.setMaximumSize(expertDim);
+
+            gridBagConstraints = new java.awt.GridBagConstraints();
+            gridBagConstraints.gridx = 0;
+            gridBagConstraints.gridy = 6;
+            gridBagConstraints.gridwidth = 2;
+            gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
+            gridBagConstraints.weightx = 1.0;
+            glyphPanel.add(extraGlyphControlsPanel, gridBagConstraints);
+
+            gridBagConstraints = new java.awt.GridBagConstraints();
+            gridBagConstraints.gridx = 0;
+            gridBagConstraints.gridy = 7;
+            gridBagConstraints.gridwidth = 2;
+            gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
+            gridBagConstraints.weighty = 1.0;
+            // Filler? Is this needed?
+            glyphPanel.add(glyphPanelFiller, gridBagConstraints);
+  
+//            dataMappingGUI.setMinimumSize(expertDim);
+//            dataMappingGUI.setPreferredSize(expertDim);
+//            dataMappingGUI.setMaximumSize(expertDim);
+
+            tabbedPane.addTab("Glyphs", glyphPanel);
+            tabbedPane.addTab("Crop/Downsize", cropDownsizePanel);
+            dataMappingPanel.add(dataMappingGUI);
+            tabbedPane.addTab("Datamap", dataMappingPanel);
+            gridBagConstraints = new java.awt.GridBagConstraints();
+            gridBagConstraints.gridx = 0;
+            gridBagConstraints.gridy = 1;
+            gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
+            gridBagConstraints.weightx = 1.0;
+            gridBagConstraints.weighty = 1.0;
+            add(tabbedPane, gridBagConstraints);
+
+        }
+        validate();
+    }
+
     public GUI()
     {
         initComponents();
         
+        guiPresentationButton.setState(VisNow.guiLevel);
+        guiPresentationButton.setVisible(VisNow.allowGUISwitch);
         dataMappingGUI.setStartNullTransparencyComponent(true);
         for (int i = 0; i < downTexts.length; i++) {
             downLabels.put(i, new JLabel(downTexts[i]));
@@ -102,6 +193,9 @@ public class GUI extends javax.swing.JPanel
         downsizeSlider.setLabelTable(downLabels);
         mapComboBox.setAddNullComponent(true);
         mapComboBox.setTitle("glyph size component");
+        thrComponentSelector.setAddNullComponent(true);
+        thrComponentSelector.setScalarComponentsOnly(true);
+        thrComponentSelector.setTitle("glyph threshold component");
         regularFieldDownsizeUI.addChangeListener(new ChangeListener()
         {
             @Override
@@ -127,7 +221,7 @@ public class GUI extends javax.swing.JPanel
         java.awt.GridBagConstraints gridBagConstraints;
 
         uiStyleFakeInitializer1 = new pl.edu.icm.visnow.system.swing.UIStyleFakeInitializer();
-        buttonGroup1 = new javax.swing.ButtonGroup();
+        guiPresentationButton = new MultistateButton(new String[]{"show simple GUI","show expert GUI"}, null);
         tabbedPane = new javax.swing.JTabbedPane();
         glyphPanel = new javax.swing.JPanel();
         mapComboBox = new pl.edu.icm.visnow.lib.gui.DataComponentSelector();
@@ -141,17 +235,17 @@ public class GUI extends javax.swing.JPanel
         regularFieldDownsizeUI = new pl.edu.icm.visnow.lib.gui.DownsizeUI();
         constantDiamBox = new javax.swing.JCheckBox();
         extraGlyphControlsPanel = new javax.swing.JPanel();
+        glyphThicknessBox = new javax.swing.JCheckBox();
+        glyphThicknessSlider = new pl.edu.icm.visnow.gui.widgets.FloatSlider();
         lineThicknessSlider = new javax.swing.JSlider();
+        thrSlider = new pl.edu.icm.visnow.gui.widgets.FloatSlider();
+        thrComponentSelector = new pl.edu.icm.visnow.lib.gui.DataComponentSelector();
+        thrRelBox = new javax.swing.JCheckBox();
+        transparencySlider = new javax.swing.JSlider();
         glyphPanelFiller = new javax.swing.Box.Filler(new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 0));
-        jPanel1 = new javax.swing.JPanel();
-        backButton = new javax.swing.JButton();
-        stopButton = new javax.swing.JButton();
-        forwardButton = new javax.swing.JButton();
-        jLabel1 = new javax.swing.JLabel();
-        jSpinner1 = new javax.swing.JSpinner();
-        jRadioButton1 = new javax.swing.JRadioButton();
-        jRadioButton2 = new javax.swing.JRadioButton();
-        jRadioButton3 = new javax.swing.JRadioButton();
+        cropDownsizePanel = new javax.swing.JPanel();
+        cropUI = new pl.edu.icm.visnow.lib.gui.cropUI.CropUI();
+        cropDownsizePanelFiller = new javax.swing.Box.Filler(new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 32767));
         dataMappingPanel = new javax.swing.JPanel();
         dataMappingGUI = new pl.edu.icm.visnow.geometries.gui.DataMappingGUI();
         dataMappingPanelFiller = new javax.swing.Box.Filler(new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 32767));
@@ -164,6 +258,21 @@ public class GUI extends javax.swing.JPanel
             }
         });
         setLayout(new java.awt.GridBagLayout());
+
+        guiPresentationButton.setBackground(new java.awt.Color(204, 204, 204));
+        guiPresentationButton.setForeground(new java.awt.Color(0, 51, 153));
+        guiPresentationButton.setText("multistateButton1");
+        guiPresentationButton.addChangeListener(new javax.swing.event.ChangeListener()
+        {
+            public void stateChanged(javax.swing.event.ChangeEvent evt)
+            {
+                guiPresentationButtonStateChanged(evt);
+            }
+        });
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        add(guiPresentationButton, gridBagConstraints);
 
         glyphPanel.setLayout(new java.awt.GridBagLayout());
 
@@ -345,6 +454,41 @@ public class GUI extends javax.swing.JPanel
         extraGlyphControlsPanel.setBackground(java.awt.SystemColor.control);
         extraGlyphControlsPanel.setLayout(new java.awt.GridBagLayout());
 
+        glyphThicknessBox.setFont(new java.awt.Font("Dialog", 0, 10)); // NOI18N
+        glyphThicknessBox.setText("constant width arrows");
+        glyphThicknessBox.addActionListener(new java.awt.event.ActionListener()
+        {
+            public void actionPerformed(java.awt.event.ActionEvent evt)
+            {
+                glyphThicknessBoxActionPerformed(evt);
+            }
+        });
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 0;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        gridBagConstraints.anchor = java.awt.GridBagConstraints.FIRST_LINE_START;
+        gridBagConstraints.insets = new java.awt.Insets(0, 4, 0, 0);
+        extraGlyphControlsPanel.add(glyphThicknessBox, gridBagConstraints);
+
+        glyphThicknessSlider.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "thickness of vector glyphs", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Dialog", 0, 10))); // NOI18N
+        glyphThicknessSlider.setMinimumSize(new java.awt.Dimension(90, 65));
+        glyphThicknessSlider.setPreferredSize(new java.awt.Dimension(65, 65));
+        glyphThicknessSlider.addChangeListener(new javax.swing.event.ChangeListener()
+        {
+            public void stateChanged(javax.swing.event.ChangeEvent evt)
+            {
+                glyphThicknessSliderStateChanged(evt);
+            }
+        });
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 1;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
+        gridBagConstraints.anchor = java.awt.GridBagConstraints.FIRST_LINE_START;
+        gridBagConstraints.weightx = 1.0;
+        extraGlyphControlsPanel.add(glyphThicknessSlider, gridBagConstraints);
+
         lineThicknessSlider.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "line thickness", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Dialog", 0, 10))); // NOI18N
         lineThicknessSlider.addChangeListener(new javax.swing.event.ChangeListener()
         {
@@ -355,11 +499,73 @@ public class GUI extends javax.swing.JPanel
         });
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 0;
+        gridBagConstraints.gridy = 2;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         gridBagConstraints.anchor = java.awt.GridBagConstraints.FIRST_LINE_START;
-        gridBagConstraints.weightx = 1.0;
         extraGlyphControlsPanel.add(lineThicknessSlider, gridBagConstraints);
+
+        thrSlider.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "threshold", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Dialog", 0, 10))); // NOI18N
+        thrSlider.setMinimumSize(new java.awt.Dimension(90, 65));
+        thrSlider.setPreferredSize(new java.awt.Dimension(200, 65));
+        thrSlider.addChangeListener(new javax.swing.event.ChangeListener()
+        {
+            public void stateChanged(javax.swing.event.ChangeEvent evt)
+            {
+                thrSliderStateChanged(evt);
+            }
+        });
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 4;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
+        gridBagConstraints.anchor = java.awt.GridBagConstraints.FIRST_LINE_START;
+        extraGlyphControlsPanel.add(thrSlider, gridBagConstraints);
+
+        thrComponentSelector.addChangeListener(new javax.swing.event.ChangeListener()
+        {
+            public void stateChanged(javax.swing.event.ChangeEvent evt)
+            {
+                thrComponentSelectorStateChanged(evt);
+            }
+        });
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 5;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        gridBagConstraints.anchor = java.awt.GridBagConstraints.FIRST_LINE_START;
+        extraGlyphControlsPanel.add(thrComponentSelector, gridBagConstraints);
+
+        thrRelBox.setFont(new java.awt.Font("Dialog", 0, 10)); // NOI18N
+        thrRelBox.setText("<html>relative (draw if map component  &gt;  threshold * threshold component) </html>");
+        thrRelBox.addActionListener(new java.awt.event.ActionListener()
+        {
+            public void actionPerformed(java.awt.event.ActionEvent evt)
+            {
+                thrRelBoxActionPerformed(evt);
+            }
+        });
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 6;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        gridBagConstraints.anchor = java.awt.GridBagConstraints.FIRST_LINE_START;
+        extraGlyphControlsPanel.add(thrRelBox, gridBagConstraints);
+
+        transparencySlider.setMajorTickSpacing(10);
+        transparencySlider.setValue(0);
+        transparencySlider.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "transparency", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Dialog", 0, 10))); // NOI18N
+        transparencySlider.addChangeListener(new javax.swing.event.ChangeListener()
+        {
+            public void stateChanged(javax.swing.event.ChangeEvent evt)
+            {
+                transparencySliderStateChanged(evt);
+            }
+        });
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 3;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
+        extraGlyphControlsPanel.add(transparencySlider, gridBagConstraints);
 
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
@@ -371,126 +577,32 @@ public class GUI extends javax.swing.JPanel
         glyphPanel.add(extraGlyphControlsPanel, gridBagConstraints);
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 8;
         gridBagConstraints.weighty = 1.0;
         glyphPanel.add(glyphPanelFiller, gridBagConstraints);
 
-        jPanel1.setBorder(javax.swing.BorderFactory.createEtchedBorder());
-        jPanel1.setLayout(new java.awt.GridBagLayout());
-
-        backButton.setIcon(new javax.swing.ImageIcon(getClass().getResource("/pl/edu/icm/visnow/gui/icons/bck.png"))); // NOI18N
-        backButton.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
-                backButtonActionPerformed(evt);
-            }
-        });
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 2;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        gridBagConstraints.weightx = 0.4;
-        jPanel1.add(backButton, gridBagConstraints);
-
-        stopButton.setIcon(new javax.swing.ImageIcon(getClass().getResource("/pl/edu/icm/visnow/gui/icons/pauseButtonEnabled.png"))); // NOI18N
-        stopButton.setDisabledIcon(new javax.swing.ImageIcon(getClass().getResource("/pl/edu/icm/visnow/gui/icons/pauseButtonDisabled.png"))); // NOI18N
-        stopButton.setEnabled(false);
-        stopButton.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
-                stopButtonActionPerformed(evt);
-            }
-        });
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 1;
-        gridBagConstraints.gridy = 2;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
-        gridBagConstraints.weightx = 0.2;
-        jPanel1.add(stopButton, gridBagConstraints);
-
-        forwardButton.setIcon(new javax.swing.ImageIcon(getClass().getResource("/pl/edu/icm/visnow/gui/icons/fwd.png"))); // NOI18N
-        forwardButton.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
-                forwardButtonActionPerformed(evt);
-            }
-        });
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 2;
-        gridBagConstraints.gridy = 2;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        gridBagConstraints.weightx = 0.4;
-        jPanel1.add(forwardButton, gridBagConstraints);
-
-        jLabel1.setText("number of batches");
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridwidth = 2;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        gridBagConstraints.insets = new java.awt.Insets(0, 7, 0, 0);
-        jPanel1.add(jLabel1, gridBagConstraints);
-
-        jSpinner1.setModel(new javax.swing.SpinnerNumberModel(1, 1, 20, 1));
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 2;
-        gridBagConstraints.gridy = 0;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        jPanel1.add(jSpinner1, gridBagConstraints);
-
-        buttonGroup1.add(jRadioButton1);
-        jRadioButton1.setText("once");
-        jRadioButton1.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
-                jRadioButton1ActionPerformed(evt);
-            }
-        });
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 1;
-        jPanel1.add(jRadioButton1, gridBagConstraints);
-
-        buttonGroup1.add(jRadioButton2);
-        jRadioButton2.setText("cycle");
-        jRadioButton2.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
-                jRadioButton2ActionPerformed(evt);
-            }
-        });
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 1;
-        gridBagConstraints.gridy = 1;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        jPanel1.add(jRadioButton2, gridBagConstraints);
-
-        buttonGroup1.add(jRadioButton3);
-        jRadioButton3.setText("continuous");
-        jRadioButton3.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
-                jRadioButton3ActionPerformed(evt);
-            }
-        });
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 2;
-        gridBagConstraints.gridy = 1;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        jPanel1.add(jRadioButton3, gridBagConstraints);
-
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 7;
-        gridBagConstraints.gridwidth = 2;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        glyphPanel.add(jPanel1, gridBagConstraints);
-
         tabbedPane.addTab("Glyph", glyphPanel);
+
+        cropDownsizePanel.setLayout(new java.awt.GridBagLayout());
+
+        cropUI.setBorder(javax.swing.BorderFactory.createEmptyBorder(1, 1, 1, 1));
+        cropUI.addChangeListener(new javax.swing.event.ChangeListener()
+        {
+            public void stateChanged(javax.swing.event.ChangeEvent evt)
+            {
+                cropUIStateChanged(evt);
+            }
+        });
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
+        gridBagConstraints.weightx = 1.0;
+        cropDownsizePanel.add(cropUI, gridBagConstraints);
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.weighty = 1.0;
+        cropDownsizePanel.add(cropDownsizePanelFiller, gridBagConstraints);
+
+        tabbedPane.addTab("Crop/Downsize", cropDownsizePanel);
 
         dataMappingPanel.setLayout(new java.awt.GridBagLayout());
         gridBagConstraints = new java.awt.GridBagConstraints();
@@ -513,104 +625,23 @@ public class GUI extends javax.swing.JPanel
         add(tabbedPane, gridBagConstraints);
         tabbedPane.getAccessibleContext().setAccessibleName("Glyphs");
     }// </editor-fold>//GEN-END:initComponents
-    
 
-    private void scaleSliderStateChanged(javax.swing.event.ChangeEvent evt)//GEN-FIRST:event_scaleSliderStateChanged
-    {//GEN-HEADEREND:event_scaleSliderStateChanged
-
-    }//GEN-LAST:event_scaleSliderStateChanged
-
-    private void formComponentResized(java.awt.event.ComponentEvent evt) {//GEN-FIRST:event_formComponentResized
-
-    }//GEN-LAST:event_formComponentResized
-
-    private void jRadioButton3ActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_jRadioButton3ActionPerformed
-    {//GEN-HEADEREND:event_jRadioButton3ActionPerformed
-        modeChanged();
-    }//GEN-LAST:event_jRadioButton3ActionPerformed
-
-    private void jRadioButton2ActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_jRadioButton2ActionPerformed
-    {//GEN-HEADEREND:event_jRadioButton2ActionPerformed
-        modeChanged();
-    }//GEN-LAST:event_jRadioButton2ActionPerformed
-
-    private void jRadioButton1ActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_jRadioButton1ActionPerformed
-    {//GEN-HEADEREND:event_jRadioButton1ActionPerformed
-        modeChanged();
-    }//GEN-LAST:event_jRadioButton1ActionPerformed
-
-    private void forwardButtonActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_forwardButtonActionPerformed
-    {//GEN-HEADEREND:event_forwardButtonActionPerformed
-        if (mode != Params.STOP)
-        return;
-        forwardButton.setIcon(selFwdIcon);
-        backButton.setEnabled(false);
-        stopButton.setEnabled(true);
-        mode = Params.FORWARD;
-        params.setAnimate(Params.FORWARD);
-    }//GEN-LAST:event_forwardButtonActionPerformed
-
-    private void stopButtonActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_stopButtonActionPerformed
-    {//GEN-HEADEREND:event_stopButtonActionPerformed
-        mode = Params.STOP;
-        stopButton.setEnabled(false);
-        forwardButton.setIcon(fwdIcon);
-        forwardButton.setEnabled(true);
-        backButton.setIcon(bckIcon);
-        backButton.setEnabled(true);
-        params.setAnimate(Params.STOP);
-    }//GEN-LAST:event_stopButtonActionPerformed
-
-    private void backButtonActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_backButtonActionPerformed
-    {//GEN-HEADEREND:event_backButtonActionPerformed
-        if (mode != Params.STOP)
-        return;
-        backButton.setIcon(selBckIcon);
-        forwardButton.setEnabled(false);
-        stopButton.setEnabled(true);
-        mode = Params.BACK;
-        params.setAnimate(Params.BACK);
-    }//GEN-LAST:event_backButtonActionPerformed
-
-    private void lineThicknessSliderStateChanged(javax.swing.event.ChangeEvent evt)//GEN-FIRST:event_lineThicknessSliderStateChanged
-    {//GEN-HEADEREND:event_lineThicknessSliderStateChanged
-        params.setLineThickness(lineThicknessSlider.getValue() / 10.f);
-    }//GEN-LAST:event_lineThicknessSliderStateChanged
-
-    private void constantDiamBoxActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_constantDiamBoxActionPerformed
-    {//GEN-HEADEREND:event_constantDiamBoxActionPerformed
-        setScaleMinMax();
-        params.setConstantDiam(constantDiamBox.isSelected());
-    }//GEN-LAST:event_constantDiamBoxActionPerformed
-
-    private void regularFieldDownsizeUIStateChanged(javax.swing.event.ChangeEvent evt)//GEN-FIRST:event_regularFieldDownsizeUIStateChanged
-    {//GEN-HEADEREND:event_regularFieldDownsizeUIStateChanged
-        params.setDown(regularFieldDownsizeUI.getDownsize());
-    }//GEN-LAST:event_regularFieldDownsizeUIStateChanged
-
-    private void downsizeSliderStateChanged(javax.swing.event.ChangeEvent evt)//GEN-FIRST:event_downsizeSliderStateChanged
-    {//GEN-HEADEREND:event_downsizeSliderStateChanged
+    private void downsizeSliderStateChanged(javax.swing.event.ChangeEvent evt) {//GEN-FIRST:event_downsizeSliderStateChanged
         if (!downsizeSlider.getValueIsAdjusting())
-        params.setDownsize(down[downsizeSlider.getValue()]);
+            params.setDownsize(down[downsizeSlider.getValue()]);
     }//GEN-LAST:event_downsizeSliderStateChanged
 
-    private void scaleSliderUserChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_scaleSliderUserChangeAction
-    {//GEN-HEADEREND:event_scaleSliderUserChangeAction
-        params.setScale((Float)scaleSlider.getValue());
-    }//GEN-LAST:event_scaleSliderUserChangeAction
-
-    private void sqrtBoxActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_sqrtBoxActionPerformed
-    {//GEN-HEADEREND:event_sqrtBoxActionPerformed
+    private void sqrtBoxActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_sqrtBoxActionPerformed
         params.setUseSqrt(sqrtBox.isSelected());
-    }//GEN-LAST:event_sqrtBoxActionPerformed
+        setScaleMinMax();//GEN-LAST:event_sqrtBoxActionPerformed
+    }
 
-    private void absBoxActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_absBoxActionPerformed
-    {//GEN-HEADEREND:event_absBoxActionPerformed
+    private void absBoxActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_absBoxActionPerformed
         params.setUseAbs(absBox.isSelected());
-    }//GEN-LAST:event_absBoxActionPerformed
+        setScaleMinMax();//GEN-LAST:event_absBoxActionPerformed
+    }
 
-    private void lodSliderStateChanged(javax.swing.event.ChangeEvent evt)//GEN-FIRST:event_lodSliderStateChanged
-    {//GEN-HEADEREND:event_lodSliderStateChanged
+    private void lodSliderStateChanged(javax.swing.event.ChangeEvent evt) {//GEN-FIRST:event_lodSliderStateChanged
         if (lodSlider.getValueIsAdjusting())
             return;
         params.setLod(lodSlider.getValue());
@@ -620,6 +651,11 @@ public class GUI extends javax.swing.JPanel
     {//GEN-HEADEREND:event_glyphComboBoxItemStateChanged
         params.setType(glyphComboBox.getSelectedIndex());
     }//GEN-LAST:event_glyphComboBoxItemStateChanged
+
+    private void scaleSliderStateChanged(javax.swing.event.ChangeEvent evt)//GEN-FIRST:event_scaleSliderStateChanged
+    {//GEN-HEADEREND:event_scaleSliderStateChanged
+
+    }//GEN-LAST:event_scaleSliderStateChanged
 
     private void mapComboBoxStateChanged(javax.swing.event.ChangeEvent evt)//GEN-FIRST:event_mapComboBoxStateChanged
     {//GEN-HEADEREND:event_mapComboBoxStateChanged
@@ -631,21 +667,79 @@ public class GUI extends javax.swing.JPanel
         else
             glyphComboBox.setModel(new javax.swing.DefaultComboBoxModel(VectorGlyphTemplates.getGlyphNames()));
         params.setType(glyphComboBox.getSelectedIndex());
-        if (m >= 0)
+        if (m >= 0) {
+            thrSlider.setMin((float)inField.getComponent(m).getPreferredMinValue());
+            thrSlider.setMax((float)inField.getComponent(m).getPreferredMaxValue());
             setScaleMinMax();
+        }
         params.setActive(true);
     }//GEN-LAST:event_mapComboBoxStateChanged
 
-    private void modeChanged()
-    {
-        if (jRadioButton1.isSelected())
-            params.setAnimationType(Params.ONCE);
-        if (jRadioButton2.isSelected())
-            params.setAnimationType(Params.CYCLE);
-        if (jRadioButton3.isSelected())
-            params.setAnimationType(Params.CONTINUOUS);
-    }
-    
+    private void thrSliderStateChanged(javax.swing.event.ChangeEvent evt) {//GEN-FIRST:event_thrSliderStateChanged
+        if (!thrSlider.isAdjusting())
+            params.setThr(thrSlider.getVal());
+    }//GEN-LAST:event_thrSliderStateChanged
+
+    private void thrRelBoxActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_thrRelBoxActionPerformed
+    {//GEN-HEADEREND:event_thrRelBoxActionPerformed
+        params.setThrRelative(thrRelBox.isSelected());
+    }//GEN-LAST:event_thrRelBoxActionPerformed
+
+    private void thrComponentSelectorStateChanged(javax.swing.event.ChangeEvent evt)//GEN-FIRST:event_thrComponentSelectorStateChanged
+    {//GEN-HEADEREND:event_thrComponentSelectorStateChanged
+        params.setThrComponent(thrComponentSelector.getComponent());
+    }//GEN-LAST:event_thrComponentSelectorStateChanged
+
+    private void constantDiamBoxActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_constantDiamBoxActionPerformed
+        setScaleMinMax();
+        params.setConstantDiam(constantDiamBox.isSelected());
+    }//GEN-LAST:event_constantDiamBoxActionPerformed
+
+    private void glyphThicknessBoxActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_glyphThicknessBoxActionPerformed
+    {//GEN-HEADEREND:event_glyphThicknessBoxActionPerformed
+        params.setConstantThickness(glyphThicknessBox.isSelected());
+        setThicknessMinMax();
+    }//GEN-LAST:event_glyphThicknessBoxActionPerformed
+
+    private void glyphThicknessSliderStateChanged(javax.swing.event.ChangeEvent evt)//GEN-FIRST:event_glyphThicknessSliderStateChanged
+    {//GEN-HEADEREND:event_glyphThicknessSliderStateChanged
+        params.setThickness(glyphThicknessSlider.getVal());
+    }//GEN-LAST:event_glyphThicknessSliderStateChanged
+
+    private void lineThicknessSliderStateChanged(javax.swing.event.ChangeEvent evt)//GEN-FIRST:event_lineThicknessSliderStateChanged
+    {//GEN-HEADEREND:event_lineThicknessSliderStateChanged
+        params.setLineThickness(lineThicknessSlider.getValue() / 10.f);
+    }//GEN-LAST:event_lineThicknessSliderStateChanged
+
+    private void cropUIStateChanged(javax.swing.event.ChangeEvent evt)//GEN-FIRST:event_cropUIStateChanged
+    {//GEN-HEADEREND:event_cropUIStateChanged
+        params.setCrop(cropUI.getLow(), cropUI.getUp());
+    }//GEN-LAST:event_cropUIStateChanged
+
+    private void regularFieldDownsizeUIStateChanged(javax.swing.event.ChangeEvent evt)//GEN-FIRST:event_regularFieldDownsizeUIStateChanged
+    {//GEN-HEADEREND:event_regularFieldDownsizeUIStateChanged
+        params.setDown(regularFieldDownsizeUI.getDownsize());
+    }//GEN-LAST:event_regularFieldDownsizeUIStateChanged
+
+    private void guiPresentationButtonStateChanged(javax.swing.event.ChangeEvent evt)//GEN-FIRST:event_guiPresentationButtonStateChanged
+    {//GEN-HEADEREND:event_guiPresentationButtonStateChanged
+        setPresentation(guiPresentationButton.getState() == VisNow.SIMPLE_GUI);
+    }//GEN-LAST:event_guiPresentationButtonStateChanged
+
+    private void transparencySliderStateChanged(javax.swing.event.ChangeEvent evt)//GEN-FIRST:event_transparencySliderStateChanged
+    {//GEN-HEADEREND:event_transparencySliderStateChanged
+        params.setTransparency(transparencySlider.getValue() / 100.f);
+    }//GEN-LAST:event_transparencySliderStateChanged
+
+    private void formComponentResized(java.awt.event.ComponentEvent evt) {//GEN-FIRST:event_formComponentResized
+
+    }//GEN-LAST:event_formComponentResized
+
+    private void scaleSliderUserChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_scaleSliderUserChangeAction
+    {//GEN-HEADEREND:event_scaleSliderUserChangeAction
+        params.setScale((Float)scaleSlider.getValue());
+    }//GEN-LAST:event_scaleSliderUserChangeAction
+
     private String[] lastInComponents = null;
 
     private boolean componentsChanged(String[] inComponents)
@@ -687,6 +781,7 @@ public class GUI extends javax.swing.JPanel
                 if (regularInField.getDims() == null)
                     return;
                 int[] dims = regularInField.getDims();
+                cropUI.setNewExtents(dims);
                 params.setCrop(new int[dims.length], new int[dims.length]);
                 for (int i = 0; i < dims.length; i++) {
                     params.getUpCrop()[i] = dims[i];
@@ -703,7 +798,9 @@ public class GUI extends javax.swing.JPanel
                 regularFieldDownsizeUI.setVisible(true);
                 downsizeSlider.setVisible(false);
                 cl.show(downsizePanel, "regularFieldDownsizeUI");
+                cropUI.setVisible(true);
             } else if (!(inField instanceof RegularField) && (this.inField == null || (this.inField instanceof RegularField))) {
+                cropUI.setVisible(false);
                 regularFieldDownsizeUI.setVisible(false);
                 downsizeSlider.setVisible(true);
                 cl.show(downsizePanel, "downsizeSlider");
@@ -722,6 +819,8 @@ public class GUI extends javax.swing.JPanel
             inComponents[i] = inField.getComponent(i).getName();
         if (componentsChanged(inComponents)) {
             mapComboBox.setDataSchema(inField.getSchema());
+            thrComponentSelector.setDataSchema(inField.getSchema());
+            thrComponentSelector.setComponent(-1);
             params.setComponent(mapComboBox.getComponent());
             DataArray mapData = inField.getComponent(mapComboBox.getComponent());
             if (mapData == null || mapData.getVectorLength() == 1)
@@ -766,6 +865,18 @@ public class GUI extends javax.swing.JPanel
         params.setScale(smax / 10);
     }
 
+    private void setThicknessMinMax()
+    {
+        float[][] ext = inField.getExtents();
+        double diam = 0;
+        for (int i = 0; i < 3; i++)
+            diam += (ext[1][i] - ext[0][i]) * (ext[1][i] - ext[0][i]);
+        float sm = (float) (sqrt(diam / 30));
+        glyphThicknessSlider.setMax(sm);
+        glyphThicknessSlider.setMin(sm / 100);
+        glyphThicknessSlider.setVal(sm / 10);
+    }
+
     public void setParams(Params params)
     {
         this.params = params;
@@ -776,35 +887,40 @@ public class GUI extends javax.swing.JPanel
         return dataMappingGUI;
     }
 
+    public BooleanChangeListener getPresentationListener()
+    {
+        return presentationListener;
+    }
+
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JCheckBox absBox;
-    private javax.swing.JButton backButton;
-    private javax.swing.ButtonGroup buttonGroup1;
     private javax.swing.JCheckBox constantDiamBox;
+    private javax.swing.JPanel cropDownsizePanel;
+    private javax.swing.Box.Filler cropDownsizePanelFiller;
+    private pl.edu.icm.visnow.lib.gui.cropUI.CropUI cropUI;
     private pl.edu.icm.visnow.geometries.gui.DataMappingGUI dataMappingGUI;
     private javax.swing.JPanel dataMappingPanel;
     private javax.swing.Box.Filler dataMappingPanelFiller;
     private javax.swing.JPanel downsizePanel;
     private javax.swing.JSlider downsizeSlider;
     private javax.swing.JPanel extraGlyphControlsPanel;
-    private javax.swing.JButton forwardButton;
     private javax.swing.JComboBox glyphComboBox;
     private javax.swing.JPanel glyphPanel;
     private javax.swing.Box.Filler glyphPanelFiller;
-    private javax.swing.JLabel jLabel1;
-    private javax.swing.JPanel jPanel1;
-    private javax.swing.JRadioButton jRadioButton1;
-    private javax.swing.JRadioButton jRadioButton2;
-    private javax.swing.JRadioButton jRadioButton3;
-    private javax.swing.JSpinner jSpinner1;
+    private javax.swing.JCheckBox glyphThicknessBox;
+    private pl.edu.icm.visnow.gui.widgets.FloatSlider glyphThicknessSlider;
+    private pl.edu.icm.visnow.gui.widgets.MultistateButton guiPresentationButton;
     private javax.swing.JSlider lineThicknessSlider;
     private javax.swing.JSlider lodSlider;
     private pl.edu.icm.visnow.lib.gui.DataComponentSelector mapComboBox;
     private pl.edu.icm.visnow.lib.gui.DownsizeUI regularFieldDownsizeUI;
     private pl.edu.icm.visnow.gui.widgets.ExtendedSlider scaleSlider;
     private javax.swing.JCheckBox sqrtBox;
-    private javax.swing.JButton stopButton;
     private javax.swing.JTabbedPane tabbedPane;
+    private pl.edu.icm.visnow.lib.gui.DataComponentSelector thrComponentSelector;
+    private javax.swing.JCheckBox thrRelBox;
+    private pl.edu.icm.visnow.gui.widgets.FloatSlider thrSlider;
+    private javax.swing.JSlider transparencySlider;
     private pl.edu.icm.visnow.system.swing.UIStyleFakeInitializer uiStyleFakeInitializer1;
     // End of variables declaration//GEN-END:variables
 }

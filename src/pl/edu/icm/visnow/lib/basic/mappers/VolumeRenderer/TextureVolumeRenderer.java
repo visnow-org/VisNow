@@ -36,7 +36,6 @@
  obligated to do so.  If you do not wish to do so, delete this
  exception statement from your version. */
 //</editor-fold>
-
 package pl.edu.icm.visnow.lib.basic.mappers.VolumeRenderer;
 
 import java.awt.image.BufferedImage;
@@ -100,20 +99,17 @@ public final class TextureVolumeRenderer extends OpenBranchGroup
     private TransformGroup tg = null;
     private TransformGroup normalVectors = null;
     private BufferedImage[] texImages;
-    private int[][] shadedSlices;
+    private int[][] texSlices;
     private int nThreads = VisNow.availableProcessors();
     private int[] textureImageData = null;
     private Runtime runtime = Runtime.getRuntime();
     long used = (runtime.totalMemory() - runtime.freeMemory()) / 1024;
-    protected boolean textureFromUV = false;
     
     protected ShadingType shadingType = ShadingType.NO_SHADOW;
     protected float[] invJacobian = new float[9];
     protected float[] gradient = null;
-    protected float[] gradientRange = new float[] {.2f, 1};
-    protected float shadingScale = .3f;
     protected byte[] transparency = null;
-    protected float[] lightDir = new float[] {1,0,0};
+    protected float[] lightDir;
     
     
 /**
@@ -249,13 +245,6 @@ public final class TextureVolumeRenderer extends OpenBranchGroup
         normalVectors = new TransformGroup(new Transform3D(normalMatrix));
     }
 
-/**
- * 
- * @param inField             field to be mapped
- * @param params   Params object specifying color map, transparency map, shading and crop
- * @param needPow2Textures    old versions of Java3D require texture dimensions to be powers of 2
- * if needPow2Textures is true, each texture dimension is increased to the nearest power of 2
- */
     public TextureVolumeRenderer(RegularField inField, Params params, 
                                  boolean needPow2Textures)
     {
@@ -265,6 +254,7 @@ public final class TextureVolumeRenderer extends OpenBranchGroup
 
     protected void computeTransparencyGradient()
     {
+        
         Thread[] workThreads;
         workThreads = new Thread[nThreads];
         int dim = dims.length;
@@ -273,9 +263,7 @@ public final class TextureVolumeRenderer extends OpenBranchGroup
             nNodes *= dims[i];            
         }
         for (int iThread = 0; iThread < nThreads; iThread++) {
-            workThreads[iThread] = new Thread(new Derivatives.ComputeByteArrayGradient(nThreads, iThread, 
-                                                                                       dims, invJacobian, 
-                                                                                       transparency, gradient));
+            workThreads[iThread] = new Thread(new Derivatives.ComputeByteArrayGradient(nThreads, iThread, dims, invJacobian, transparency, gradient));
             workThreads[iThread].start();
         }
         for (Thread workThread : workThreads)
@@ -298,33 +286,15 @@ public final class TextureVolumeRenderer extends OpenBranchGroup
         Derivatives.computeDerivatives(nThreads, dims, inData, invJacobian, gradient);
     }
     
-    protected void normalizeGradient()
-    {
-        float aGN = 0;
-        for (int i = 0; i < gradient.length; ) {
-            float gN = 0;
-            for (int j = 0; j < 3; j++, i++) 
-                gN += gradient[i] * gradient[i];
-            aGN += (float)Math.sqrt(gN);
-        }
-        if (aGN == 0)
-            return;
-        aGN = 3 / aGN;
-        for (int i = 0; i < gradient.length; i++)
-            gradient[i] /= aGN;
-    }
-    
     public void updateShading()
     {
         if (params == null || dataMappingParams == null ||
             params.getShadingType() == Params.ShadingType.NO_SHADOW ||
             gradient == null)
             return;
-        if (params.getShadingType() == Params.ShadingType.COMPONENT_GRADIENT) 
-            computeComponentGradient();
-        else if (params.getShadingType() == Params.ShadingType.TRANSPARENCY_GRADIENT)
-            computeTransparencyGradient();
-        updateTexture();
+        if (params.getShadingType() == Params.ShadingType.COMPONENT_GRADIENT) {
+            
+        }
     }
 
     private void createMeshes()
@@ -595,10 +565,10 @@ public final class TextureVolumeRenderer extends OpenBranchGroup
         if (texImages == null || texImages.length != nn2 || texImages[0] == null ||
             texImages[0].getWidth() != nn0 || texImages[0].getHeight() != nn1) {
             texImages = new BufferedImage[nn2];
-            shadedSlices = new int[nn2][];
+            texSlices = new int[nn2][];
             for (int i = 0; i < texImages.length; i++) {
                 texImages[i] = new BufferedImage(nn0, nn1, BufferedImage.TYPE_INT_ARGB);
-                shadedSlices[i] = ((DataBufferInt) texImages[i].getRaster().getDataBuffer()).getData();
+                texSlices[i] = ((DataBufferInt) texImages[i].getRaster().getDataBuffer()).getData();
             }
         }
     }
@@ -637,60 +607,21 @@ public final class TextureVolumeRenderer extends OpenBranchGroup
         @Override
         public void run()
         {
-            float gl = gradientRange[0];
-            float gs = gradientRange[1] - gradientRange[0];
-            gs *= gs;
             for (int i = (iThread * nn2) / nThreads; i < ((iThread + 1) * nn2) / nThreads; i++) {
-                int[] shadedSlice = shadedSlices[i];
+                int[] texSlice = texSlices[i];
                 ColorMapper.map(inField, dataMappingParams, i * nn0 * nn1, (i + 1) * nn0 * nn1, 0, new Color3f(0, 0, 0), byteColorSlice);
                 for (int j = 0; j < nn0 * nn1; j++)
-                    shadedSlice[j] = (shadedSlice[j] & 0xff000000) |
+                    texSlice[j] = (texSlice[j] & 0xff000000) |
                         ((byteColorSlice[4 * j] & 0xff) << 16) |
                         ((byteColorSlice[4 * j + 1] & 0xff) << 8) |
                         (byteColorSlice[4 * j + 2] & 0xff);
-                if (shadingType != ShadingType.NO_SHADOW) {
-                    for (int j = 0, k = i * nn0 * nn1; j < nn0 * nn1; j++, k++) {
-                        float sp = 0;
-                        float gNorm = 0;
-                        for (int l = 0; l < 3; l++) {
-                            float g = gradient[3 * k + l];
-                            sp    += lightDir[l] * g;
-                            gNorm += g * g;
-                        }
-                        gNorm = (float)Math.sqrt(gNorm);
-                        float u = gNorm - gl;
-                        if (u < 0)
-                            u = 0;
-                        else 
-                            u = u * u / ((gs + u * u) * gNorm);
-                        sp = 1 + shadingScale * (u * sp - .25f);
-                        int r = 0xff & (shadedSlice[j] >> 16);
-                        int g = 0xff & (shadedSlice[j] >> 8);
-                        int b = 0xff &  shadedSlice[j];
-                        if (sp <= 1) {
-                            r = Math.max(0, (int)(sp * r));
-                            g = Math.max(0, (int)(sp * g));
-                            b = Math.max(0, (int)(sp * b));
-                        }
-                        else {
-                            r = 255 - Math.min(255, Math.max(0, (int)((255 - r) * (sp - 1))));
-                            g = 255 - Math.min(255, Math.max(0, (int)((255 - g) * (sp - 1))));
-                            b = 255 - Math.min(255, Math.max(0, (int)((255 - b) * (sp - 1))));
-                        }
-                        shadedSlice[j] = (shadedSlice[j] & 0xff000000) |
-                                         ((r & 0xff) << 16) |
-                                         ((g & 0xff) << 8) |
-                                          (b & 0xff);
-                    }
-                }
-                texImages[i].setRGB(0, 0, nn0, nn1, shadedSlices[i], 0, nn0);
+                texImages[i].setRGB(0, 0, nn0, nn1, texSlices[i], 0, nn0);
             }
         }
     }
 
     public void updateTextureColors()
     {
-        textureFromUV = false;
         checkTexImages();
         ConcurrencyUtils.setNumberOfThreads(nThreads);
         Future<?>[] futures = new Future<?>[nThreads];
@@ -703,8 +634,59 @@ public final class TextureVolumeRenderer extends OpenBranchGroup
         }
         updateObjectTexture();
     }
+
+    private class MapShades implements Runnable
+    {
+
+        int nThreads = 1;
+        int iThread = 0;
+        byte[] byteColorSlice = null;
+
+        public MapShades(int nThreads, int iThread)
+        {
+            this.nThreads = nThreads;
+            this.iThread = iThread;
+            byteColorSlice = new byte[4 * nn0 * nn1];
+        }
+
+        @Override
+        public void run()
+        {
+            for (int i = (iThread * nn2) / nThreads; i < ((iThread + 1) * nn2) / nThreads; i++) {
+                int[] texSlice = texSlices[i];
+                int[] shadedSlice = texSlices[i];
+                for (int j = 0, k = i * nn0 * nn1; j < nn0 * nn1; j++, k++) {
+                    float sp = 0;
+                    for (int l = 0; l < 3; l++) 
+                        sp += lightDir[l] * gradient[3 * k + l];
+                    int r = 0xff & (texSlice[j] >> 16);
+                    int g = 0xff & (texSlice[j] >> 8);
+                    int b = 0xff &  texSlice[j];
+                }
+                texImages[i].setRGB(0, 0, nn0, nn1, shadedSlice, 0, nn0);
+                
+                
+                ColorMapper.map(inField, dataMappingParams, i * nn0 * nn1, (i + 1) * nn0 * nn1, 0, new Color3f(0, 0, 0), byteColorSlice);
+                for (int j = 0; j < nn0 * nn1; j++)
+                    texSlice[j] = (texSlice[j] & 0xff000000) |
+                        ((byteColorSlice[4 * j] & 0xff) << 16) |
+                        ((byteColorSlice[4 * j + 1] & 0xff) << 8) |
+                        (byteColorSlice[4 * j + 2] & 0xff);
+                texImages[i].setRGB(0, 0, nn0, nn1, texSlices[i], 0, nn0);
+            }
+        }
+    }
     
-    
+    public void updateTextureShadow()
+    {
+        
+    }
+
+    public void updateTextureShadow(float[] lightDir)
+    {
+        this.lightDir = lightDir;
+        updateTextureShadow();
+    }
 
     private class MapTransparency implements Runnable
     {
@@ -727,8 +709,8 @@ public final class TextureVolumeRenderer extends OpenBranchGroup
             if (kend > nn2)
                 kend = nn2;
             for (int i = kstart; i < kend; i++) {
-                mapTransparency(i * nn0 * nn1, shadedSlices[i]);
-                texImages[i].setRGB(0, 0, nn0, nn1, shadedSlices[i], 0, nn0);
+                mapTransparency(i * nn0 * nn1, texSlices[i]);
+                texImages[i].setRGB(0, 0, nn0, nn1, texSlices[i], 0, nn0);
             }
 
         }
@@ -748,12 +730,16 @@ public final class TextureVolumeRenderer extends OpenBranchGroup
             VisNow.get().userMessageSend(null, "Error while volume rendering", "See log for details.", Level.ERROR);
             LOGGER.debug("Error while volume rendering", ex);
         }
-        long t = 0;
-        for (int i = 0; i < transparency.length; i++) 
-            t += 0xff & transparency[i];
         updateObjectTexture();
     }
 
+    public void updateTexture()
+    {
+        checkTexImages();
+        updateTextureColors();
+        updateTextureTransparency();
+        updateObjectTexture();
+    }
 
     private class MapTextureFromUV implements Runnable
     {
@@ -771,48 +757,16 @@ public final class TextureVolumeRenderer extends OpenBranchGroup
         @Override
         public void run()
         {
-            float gl = gradientRange[0];
-            float gs = gradientRange[1] - gradientRange[0];
-            gs *= gs;
-            float sStart = Math.max(.75f, 1 - shadingScale);
             int dk = nn2 / nThreads;
             int kstart = iThread * dk + min(iThread, nn2 % nThreads);
             int kend = (iThread + 1) * dk + min(iThread + 1, nn2 % nThreads);
             if (kend > nn2)
                 kend = nn2;
             for (int i = kstart; i < kend; i++) {
-                int[] shadedSlice = shadedSlices[i];
+                int[] texSlice = texSlices[i];
                 TextureMapper.map(inField, dataMappingParams, textureImageData,
-                                  i * nn0 * nn1, (i + 1) * nn0 * nn1, shadedSlice);
-                if (shadingType != ShadingType.NO_SHADOW) {
-                    for (int j = 0, k = i * nn0 * nn1; j < nn0 * nn1; j++, k++) {
-                        float sp = 0;
-                        float gNorm = 0;
-                        for (int l = 0; l < 3; l++) {
-                            float g = gradient[3 * k + l];
-                            sp    += lightDir[l] * g;
-                            gNorm += g * g;
-                        }
-                        gNorm = (float)Math.sqrt(gNorm);
-                        float u = gNorm - gl;
-                        if (u < 0)
-                            u = 0;
-                        else 
-                            u = u * u / ((gs + u * u) * gNorm);
-                        sp = sStart + shadingScale * u * sp;
-                        int r = 0xff & (shadedSlice[j] >> 16);
-                        r = Math.max(0, Math.min(255, (int)(sp * r)));
-                        int g = 0xff & (shadedSlice[j] >> 8);
-                        g = Math.max(0, Math.min(255, (int)(sp * g)));
-                        int b = 0xff &  shadedSlice[j];
-                        b = Math.max(0, Math.min(255, (int)(sp * b)));
-                        shadedSlice[j] = (shadedSlice[j] & 0xff000000) |
-                                         ((r & 0xff) << 16) |
-                                         ((g & 0xff) << 8) |
-                                          (b & 0xff);
-                    }
-                }
-                texImages[i].setRGB(0, 0, nn0, nn1, shadedSlice, 0, nn0);
+                                  i * nn0 * nn1, (i + 1) * nn0 * nn1, texSlice);
+                texImages[i].setRGB(0, 0, nn0, nn1, texSlice, 0, nn0);
             }
         }
     }
@@ -823,8 +777,8 @@ public final class TextureVolumeRenderer extends OpenBranchGroup
             inField.getComponent(dataMappingParams.getUParams().getDataComponentIndex()) == null ||
             inField.getComponent(dataMappingParams.getVParams().getDataComponentIndex()) == null)
             return;
-        textureFromUV = false;
         BufferedImage textureImage = dataMappingParams.getTextureImage();
+        int dim = textureImage.getWidth() - 1;
         textureImageData = textureImage.getRGB(0, 0,
                                                textureImage.getWidth(), textureImage.getHeight(),
                                                null, 0, textureImage.getWidth());
@@ -840,17 +794,6 @@ public final class TextureVolumeRenderer extends OpenBranchGroup
             }catch (Exception e) {
             }
         }
-        updateObjectTexture();
-    }
-    
-    public void updateTexture()
-    {
-        checkTexImages();
-        if (textureFromUV)
-            updateTextureFromUV();
-        else
-            updateTextureColors();
-        updateTextureTransparency();
         updateObjectTexture();
     }
 
@@ -1025,60 +968,22 @@ public final class TextureVolumeRenderer extends OpenBranchGroup
         if (c < 0 || c >= inField.getNComponents())
             return;
         updateTexture();
+        ap.setTexture(tx3d);
     }
     
     public void setShadingType(Params.ShadingType type)
     {
-        if (type == this.shadingType)
-            return;
         this.shadingType = type;
-        updateTexture();
-    }
-    
-    public void setLightDir(float[] lightDir)
-    {
-        this.lightDir = lightDir;
-        updateTexture();
     }
 
-    
-/**
- * Setter of gFactor parameter
- * @param gradientRange 2-element float array. gradients below gradientRange[0] are ignored
- * and gradients above gradientRange[1] provide full shading
- */
-    public void setGradientRange(float[] gradientRange) {
-        this.gradientRange = gradientRange;
-        updateTexture();
-    }
-    
-
-    /**
-     * Setter of shadingScale
-     * @param shadingScale a float from 0:1 range controlling shading intensity
-     */
-    public void setShadingScale(float shadingScale)
-    {
-        this.shadingScale = shadingScale;
-        updateTexture();
-    }
-/**
- * Currently not used - may be useful for volume rendering of large datasets
- */
     private transient FloatValueModificationListener statusListener = null;
 
-/**
- * Removes current status notification listener
- */
-    public void clearStatusListener()
+    public void clearFloatValueModificationListener()
     {
         statusListener = null;
     }
-/**
- * Setter for status listener
- * @param listener a FloatValueModificationListener used to indicate operation progress
- */
-    public void addStatusListener(FloatValueModificationListener listener)
+
+    public void addFloatValueModificationListener(FloatValueModificationListener listener)
     {
         if (statusListener == null) {
             this.statusListener = listener;

@@ -83,17 +83,6 @@ public class Params extends Parameters
         fireStateChanged();
     }
 
-    public int getAnimate()
-    {
-        return (Integer) getValue("animate");
-    }
-
-    public void setAnimate(int animate)
-    {
-        setValue("animate", animate);
-        fireStateChanged();
-    }
-
     public int getDelay()
     {
         return (Integer) getValue("delay");
@@ -114,6 +103,17 @@ public class Params extends Parameters
         if (segmentLength < 3)
             return;
         setValue("segmentLength", segmentLength);
+        fireStateChanged();
+    }
+
+    public int getAnimate()
+    {
+        return (Integer) getValue("animate");
+    }
+
+    public void setAnimate(int animate)
+    {
+        setValue("animate", animate);
         fireStateChanged();
     }
     

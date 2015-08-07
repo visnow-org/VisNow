@@ -10,11 +10,11 @@
     <core package="pl.edu.icm.visnow.lib.basic.viewers.FieldViewer1DNew"/>
     <core package="pl.edu.icm.visnow.lib.basic.viewers.MultiViewer3D"/>
     <folder name="readers" autohelpfile="pl.edu.icm.visnow.lib.basic.readers.help_folder.html">
-            <core package="pl.edu.icm.visnow.lib.basic.readers.ReadVisNowField"/>
-            <core package="pl.edu.icm.visnow.lib.basic.readers.ReadVTK"/>
         <folder name="regular data readers" autohelpfile="pl.edu.icm.visnow.lib.basic.readers.medreaders.help_folder.html" open="yes">
+            <core package="pl.edu.icm.visnow.lib.basic.readers.ReadVisNowField"/>
             <core package="pl.edu.icm.visnow.lib.basic.readers.medreaders.ReadDICOM"/>
             <core package="pl.edu.icm.visnow.lib.basic.readers.ReadAVSField"/>
+            <core package="pl.edu.icm.visnow.lib.basic.readers.ReadVTK"/>
             <core package="pl.edu.icm.visnow.lib.basic.readers.ReadCSV"/>
             <core package="pl.edu.icm.visnow.lib.basic.readers.ReadImage"/>
             <core package="pl.edu.icm.visnow.lib.basic.readers.VolumeReader"/>
@@ -22,6 +22,7 @@
             <core package="pl.edu.icm.visnow.lib.basic.readers.material_science.ReadVASP"/>
         </folder>
         <folder name="irregular data readers" open="yes">
+            <core package="pl.edu.icm.visnow.lib.basic.readers.ReadVTK"/>
             <core package="pl.edu.icm.visnow.lib.basic.readers.ReadOBJ"/>
             <core package="pl.edu.icm.visnow.lib.basic.readers.ExtendedReadGADGET2"/>
             <core package="pl.edu.icm.visnow.lib.basic.readers.ReadEnSightGoldCase"/>
