@@ -54,7 +54,7 @@ import pl.edu.icm.visnow.lib.types.VNRegularField;
 import static pl.edu.icm.jscic.dataarrays.DataArrayType.*;
 import pl.edu.icm.jlargearrays.LargeArray;
 import pl.edu.icm.jlargearrays.LogicLargeArray;
-import pl.edu.icm.jlargearrays.Utilities;
+import pl.edu.icm.jlargearrays.LargeArrayUtils;
 
 /**
  * @author Krzysztof S. Nowinski (know@icm.edu.pl)
@@ -119,7 +119,7 @@ public class RegularToIrregularField extends OutFieldVisualizationModule
                 float[] inCoords = inField.getCurrentCoords().getData();
                 for (int i = 0, j = 0; i < nNodes; i++)
                     if (mask.getBoolean(i)) {
-                        Utilities.arraycopy(inCoords, 3 * i, coords, 3 * j, 3);
+                        LargeArrayUtils.arraycopy(inCoords, 3 * i, coords, 3 * j, 3);
                         j += 1;
                     }
             } else {
@@ -285,10 +285,10 @@ public class RegularToIrregularField extends OutFieldVisualizationModule
         if (isMask) {
             for (DataArray inDa : inField.getComponents()) {
                 int vlen = inDa.getVectorLength();
-                LargeArray outB = Utilities.create(inDa.getRawArray().getType(), vlen * nOutNodes);
+                LargeArray outB = LargeArrayUtils.create(inDa.getRawArray().getType(), vlen * nOutNodes);
                 for (int i = 0, j = 0; i < nNodes; i++)
                     if (indices[i] >= 0) {
-                        Utilities.arraycopy(inDa.getRawArray(), vlen * i, outB, vlen * j, vlen);
+                        LargeArrayUtils.arraycopy(inDa.getRawArray(), vlen * i, outB, vlen * j, vlen);
                         j += 1;
                     }
                 DataArray da = DataArray.create(outB, vlen, inDa.getName()).unit(inDa.getUnit()).userData(inDa.getUserData());

@@ -46,7 +46,7 @@ import pl.edu.icm.jscic.cells.Cell;
 import pl.edu.icm.jscic.cells.CellType;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
 import pl.edu.icm.jlargearrays.LargeArray;
-import pl.edu.icm.jlargearrays.Utilities;
+import pl.edu.icm.jlargearrays.LargeArrayUtils;
 
 /**
  *
@@ -176,9 +176,9 @@ public class MergeIrregularField
             if (inDA.getType() != outDA.getType())
                 continue;
             int vlen = inDA.getVectorLength();
-            LargeArray outB = Utilities.create(inDA.getRawArray().getType(), vlen * nNodes, false);
-            Utilities.arraycopy(outDA.getRawArray(), 0, outB, 0, vlen * nNodes0);
-            Utilities.arraycopy(inDA.getRawArray(), 0, outB, vlen * nNodes0, vlen * nNodes1);
+            LargeArray outB = LargeArrayUtils.create(inDA.getRawArray().getType(), vlen * nNodes, false);
+            LargeArrayUtils.arraycopy(outDA.getRawArray(), 0, outB, 0, vlen * nNodes0);
+            LargeArrayUtils.arraycopy(inDA.getRawArray(), 0, outB, vlen * nNodes0, vlen * nNodes1);
             outField.addComponent(DataArray.create(outB, vlen, outDA.getName(), outDA.getUnit(), outDA.getUserData()));
         }
         boolean sep = separate;

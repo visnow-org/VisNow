@@ -54,7 +54,7 @@ import pl.edu.icm.jlargearrays.FloatLargeArray;
 import pl.edu.icm.jlargearrays.IntLargeArray;
 import pl.edu.icm.jlargearrays.ShortLargeArray;
 import pl.edu.icm.jlargearrays.StringLargeArray;
-import pl.edu.icm.jlargearrays.Utilities;
+import pl.edu.icm.jlargearrays.LargeArrayUtils;
 import pl.edu.icm.visnow.lib.basic.readers.ReadVisNowField.utils.BooleanArrayIOSchema;
 import pl.edu.icm.visnow.lib.basic.readers.ReadVisNowField.utils.DataElementIOSchema;
 import pl.edu.icm.visnow.lib.basic.readers.ReadVisNowField.utils.DataFileSchema;
@@ -253,7 +253,7 @@ public class FileSectionReader
                                 ByteLargeArray bSource = byteArrs[iComp];
                                 if (bSource != bTarget) {
                                     if (bTarget.length() == bSource.length())
-                                        Utilities.arraycopy(bSource, 0, bTarget, 0, bSource.length());
+                                        LargeArrayUtils.arraycopy(bSource, 0, bTarget, 0, bSource.length());
                                     else
                                         for (long i = 0, j = coord; i < nData; i++, j += vlen)
                                             bTarget.setByte(j, bSource.getByte(i));
@@ -264,7 +264,7 @@ public class FileSectionReader
                                 ShortLargeArray sSource = shortArrs[iComp];
                                 if (sSource != sTarget) {
                                     if (sTarget.length() == sSource.length())
-                                        Utilities.arraycopy(sSource, 0, sTarget, 0, sSource.length());
+                                        LargeArrayUtils.arraycopy(sSource, 0, sTarget, 0, sSource.length());
                                     else
                                         for (long i = 0, j = coord; i < nData; i++, j += vlen)
                                             sTarget.setShort(j, sSource.getShort(i));
@@ -275,7 +275,7 @@ public class FileSectionReader
                                 IntLargeArray iSource = intArrs[iComp];
                                 if (iSource != iTarget) {
                                     if (iTarget.length() == iSource.length())
-                                        Utilities.arraycopy(iSource, 0, iTarget, 0, iSource.length());
+                                        LargeArrayUtils.arraycopy(iSource, 0, iTarget, 0, iSource.length());
                                     else
                                         for (long i = 0, j = coord; i < nData; i++, j += vlen)
                                             iTarget.setInt(j, iSource.getInt(i));
@@ -286,7 +286,7 @@ public class FileSectionReader
                                 FloatLargeArray fSource = floatArrs[iComp];
                                 if (fSource != fTarget) {
                                     if (fTarget.length() == fSource.length())
-                                        Utilities.arraycopy(fSource, 0, fTarget, 0, fSource.length());
+                                        LargeArrayUtils.arraycopy(fSource, 0, fTarget, 0, fSource.length());
                                     else
                                     for (long i = coord, j = 0; j < fSource.length(); i += vlen, j++)
                                         fTarget.setFloat(i, fSource.getFloat(j));
@@ -297,7 +297,7 @@ public class FileSectionReader
                                 DoubleLargeArray dSource = dblArrs[iComp];
                                 if (dSource != dTarget) {
                                     if (dTarget.length() == dSource.length())
-                                        Utilities.arraycopy(dSource, 0, dTarget, 0, dSource.length());
+                                        LargeArrayUtils.arraycopy(dSource, 0, dTarget, 0, dSource.length());
                                     else
                                     for (long i = 0, j = coord; i < nData; i++, j += vlen)
                                         dTarget.setDouble(j, dSource.getDouble(i));
@@ -308,7 +308,7 @@ public class FileSectionReader
                                 StringLargeArray stSource = strArrs[iComp];
                                 if (stSource != stTarget) {
                                     if (stTarget.length() == stSource.length())
-                                        Utilities.arraycopy(stSource, 0, stTarget, 0, stSource.length());
+                                        LargeArrayUtils.arraycopy(stSource, 0, stTarget, 0, stSource.length());
                                     else
                                         for (long i = 0, j = coord; i < nData; i++, j += vlen)
                                             stTarget.set(j, stSource.get(i));
@@ -323,7 +323,7 @@ public class FileSectionReader
                         if (fTarget != fSource)
                         {
                             if (fTarget.length() == fSource.length())
-                                Utilities.arraycopy(fSource, 0, fTarget, 0, fSource.length());
+                                LargeArrayUtils.arraycopy(fSource, 0, fTarget, 0, fSource.length());
                             else
                             for (long i = coord, j = 0; j < fSource.length(); i += vlen, j++)
                                 fTarget.setFloat(i, fSource.getFloat(j));

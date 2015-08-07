@@ -50,7 +50,7 @@ import pl.edu.icm.jscic.cells.CellType;
 import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.jscic.utils.VectorMath;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
-import pl.edu.icm.jlargearrays.Utilities;
+import pl.edu.icm.jlargearrays.LargeArrayUtils;
 import pl.edu.icm.visnow.engine.core.InputEgg;
 import pl.edu.icm.visnow.engine.core.OutputEgg;
 import pl.edu.icm.visnow.engine.core.Parameter;
@@ -229,7 +229,7 @@ public class ReadSTL extends OutFieldVisualizationModule
         while (nodeIterator.hasNext()) {
             Node n = nodeIterator.next();
             i = vertexMap.get(n);
-            Utilities.arraycopy(n.getCoords(), 0, coords, 3 * i, 3);
+            LargeArrayUtils.arraycopy(n.getCoords(), 0, coords, 3 * i, 3);
         }
         vertexMap.clear();
 

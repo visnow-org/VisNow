@@ -42,7 +42,7 @@ import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.jscic.RegularField;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
 import pl.edu.icm.jlargearrays.LargeArray;
-import pl.edu.icm.jlargearrays.Utilities;
+import pl.edu.icm.jlargearrays.LargeArrayUtils;
 import pl.edu.icm.visnow.engine.core.InputEgg;
 import pl.edu.icm.visnow.engine.core.OutputEgg;
 import pl.edu.icm.visnow.engine.core.Parameter;
@@ -204,7 +204,7 @@ public class LineSlice extends OutFieldVisualizationModule
                 int veclen = data.getVectorLength();
                 DataArray outDa = null;
                 LargeArray inBData = data.getRawArray();
-                LargeArray outBData = Utilities.create(inBData.getType(), n * veclen, false);
+                LargeArray outBData = LargeArrayUtils.create(inBData.getType(), n * veclen, false);
                 for (int i = 0, j = start; i < n; i++, j += step) {
                     for (int k = 0; k < veclen; k++) {
                         outBData.set(i * veclen + k, inBData.get(j * veclen + k));

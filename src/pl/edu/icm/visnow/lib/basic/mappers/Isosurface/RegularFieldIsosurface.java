@@ -60,7 +60,7 @@ import static net.jafama.FastMath.*;
 import pl.edu.icm.jscic.cells.CellType;
 import pl.edu.icm.jlargearrays.LargeArray;
 import pl.edu.icm.jlargearrays.LogicLargeArray;
-import pl.edu.icm.jlargearrays.Utilities;
+import pl.edu.icm.jlargearrays.LargeArrayUtils;
 
 /**
  *
@@ -665,10 +665,10 @@ public class RegularFieldIsosurface extends IsosurfaceEngine
                     case FIELD_DATA_INT:
                     case FIELD_DATA_FLOAT:
                     case FIELD_DATA_DOUBLE:
-                        LargeArray dda = Utilities.create(da.getRawArray().getType(), outNNodes * vlen, false);
+                        LargeArray dda = LargeArrayUtils.create(da.getRawArray().getType(), outNNodes * vlen, false);
                         for (i = 0; i < (int) out.getNNodes(); i++) {
                             Object di = in.getInterpolatedData(da.getRawArray(), coords[3 * i], coords[3 * i + 1], coords[3 * i + 2]);
-                            Utilities.arraycopy(di, 0, dda, vlen * i, vlen);
+                            LargeArrayUtils.arraycopy(di, 0, dda, vlen * i, vlen);
                         }
                         DataArray da2 = DataArray.create(dda, da.getVectorLength(), da.getName()).unit(da.getUnit()).userData(da.getUserData());
                         da2.setPreferredRanges(da.getPreferredMinValue(), da.getPreferredMaxValue(), da.getPreferredPhysMinValue(), da.getPreferredPhysMaxValue());

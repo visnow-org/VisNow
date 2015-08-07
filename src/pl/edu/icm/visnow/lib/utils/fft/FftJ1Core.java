@@ -40,7 +40,7 @@ import org.jtransforms.fft.FloatFFT_1D;
 import org.jtransforms.fft.FloatFFT_2D;
 import org.jtransforms.fft.FloatFFT_3D;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
-import pl.edu.icm.jlargearrays.Utilities;
+import pl.edu.icm.jlargearrays.LargeArrayUtils;
 import pl.edu.icm.jscic.utils.ScalarMath;
 
 /**
@@ -67,7 +67,7 @@ public class FftJ1Core extends FftCore
     {
         long length = real.length();
         FloatLargeArray a = new FloatLargeArray(2l * length, false);
-        Utilities.arraycopy(real, 0, a, 0, length);
+        LargeArrayUtils.arraycopy(real, 0, a, 0, length);
         fft1 = null;
         fft1 = new FloatFFT_1D(length);
         fft1.realForwardFull(a);
@@ -118,7 +118,7 @@ public class FftJ1Core extends FftCore
     {
         long length = nx * ny;
         FloatLargeArray a = new FloatLargeArray(2 * length);
-        Utilities.arraycopy(real, 0, a, 0, length);
+        LargeArrayUtils.arraycopy(real, 0, a, 0, length);
         fft2 = null;
         fft2 = new FloatFFT_2D(ny, nx);
         fft2.realForwardFull(a);
@@ -170,7 +170,7 @@ public class FftJ1Core extends FftCore
     {
         long length = nx * ny * nz;
         FloatLargeArray a = new FloatLargeArray(2 * length);
-        Utilities.arraycopy(real, 0, a, 0, length);
+        LargeArrayUtils.arraycopy(real, 0, a, 0, length);
         fft3 = null;
         fft3 = new FloatFFT_3D(ny, nx, nz);
         fft3.realForwardFull(a);

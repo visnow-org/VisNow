@@ -47,7 +47,7 @@ import pl.edu.icm.jscic.utils.ConvertUtils;
 import pl.edu.icm.jlargearrays.ByteLargeArray;
 import pl.edu.icm.jlargearrays.LargeArray;
 import pl.edu.icm.jlargearrays.LogicLargeArray;
-import pl.edu.icm.jlargearrays.Utilities;
+import pl.edu.icm.jlargearrays.LargeArrayUtils;
 
 /**
  *
@@ -189,7 +189,7 @@ public class FieldSmoothDown
                     case FIELD_DATA_DOUBLE:
                     case FIELD_DATA_COMPLEX:
                     case FIELD_DATA_STRING:
-                        outData = Utilities.create(inField.getComponent(component).getType().toLargeArrayType(), outFData.length(), false);
+                        outData = LargeArrayUtils.create(inField.getComponent(component).getType().toLargeArrayType(), outFData.length(), false);
                         for (long i = 0; i < outFData.length(); i++)
                             outData.setFloat(i, outFData.getFloat(i));
                         break;

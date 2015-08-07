@@ -47,7 +47,7 @@ import pl.edu.icm.jlargearrays.ComplexFloatLargeArray;
 import pl.edu.icm.jlargearrays.LargeArray;
 import pl.edu.icm.jlargearrays.LargeArrayType;
 import pl.edu.icm.jlargearrays.LogicLargeArray;
-import pl.edu.icm.jlargearrays.Utilities;
+import pl.edu.icm.jlargearrays.LargeArrayUtils;
 /**
  *
  * @author Krzysztof S. Nowinski, University of Warsaw, ICM
@@ -590,7 +590,7 @@ public class RegularFieldProjection
                 case FIELD_DATA_FLOAT:
                 case FIELD_DATA_DOUBLE: {
                     LargeArray inData = dataArr.getRawArray();
-                    LargeArray outData = Utilities.create(inData.getType(), nInData / dims[axis], false);
+                    LargeArray outData = LargeArrayUtils.create(inData.getType(), nInData / dims[axis], false);
                     for (int i = 0; i < workThreads.length; i++) {
                         workThreads[i] = new Thread(new ComputeProjection(dims, outDims, axis, nThreads, i, inData, outData, function));
                         workThreads[i].start();
@@ -607,9 +607,9 @@ public class RegularFieldProjection
                     LargeArray inData = dataArr.getRawArray();
                     LargeArray outData;
                     if (function == RegularField3DParams.AVG)
-                        outData = Utilities.create(LargeArrayType.COMPLEX_FLOAT, nInData / dims[axis], false);
+                        outData = LargeArrayUtils.create(LargeArrayType.COMPLEX_FLOAT, nInData / dims[axis], false);
                     else
-                        outData = Utilities.create(LargeArrayType.FLOAT, nInData / dims[axis], false);
+                        outData = LargeArrayUtils.create(LargeArrayType.FLOAT, nInData / dims[axis], false);
                     for (int i = 0; i < workThreads.length; i++) {
                         workThreads[i] = new Thread(new ComputeProjection(dims, outDims, axis, nThreads, i, inData, outData, function));
                         workThreads[i].start();
@@ -1208,7 +1208,7 @@ public class RegularFieldProjection
                 case FIELD_DATA_FLOAT:
                 case FIELD_DATA_DOUBLE: {
                     LargeArray inData = dataArr.getRawArray();
-                    LargeArray outData = Utilities.create(inData.getType(), nInData / dims[axis], true);
+                    LargeArray outData = LargeArrayUtils.create(inData.getType(), nInData / dims[axis], true);
                     for (int i = 0; i < workThreads.length; i++) {
                         workThreads[i] = new Thread(new ComputeProjectionWithMask(dims, outDims, axis, nThreads, i, inData, mask, outData, function));
                         workThreads[i].start();
@@ -1225,9 +1225,9 @@ public class RegularFieldProjection
                     LargeArray inData = dataArr.getRawArray();
                     LargeArray outData;
                     if (function == RegularField3DParams.AVG)
-                        outData = Utilities.create(LargeArrayType.COMPLEX_FLOAT, nInData / dims[axis], true);
+                        outData = LargeArrayUtils.create(LargeArrayType.COMPLEX_FLOAT, nInData / dims[axis], true);
                     else
-                        outData = Utilities.create(LargeArrayType.FLOAT, nInData / dims[axis], true);
+                        outData = LargeArrayUtils.create(LargeArrayType.FLOAT, nInData / dims[axis], true);
                     for (int i = 0; i < workThreads.length; i++) {
                         workThreads[i] = new Thread(new ComputeProjectionWithMask(dims, outDims, axis, nThreads, i, inData, mask, outData, function));
                         workThreads[i].start();

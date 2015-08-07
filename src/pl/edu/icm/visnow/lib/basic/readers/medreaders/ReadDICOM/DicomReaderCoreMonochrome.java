@@ -48,7 +48,7 @@ import static net.jafama.FastMath.*;
 import pl.edu.icm.jlargearrays.ByteLargeArray;
 import pl.edu.icm.jlargearrays.IntLargeArray;
 import pl.edu.icm.jlargearrays.ShortLargeArray;
-import pl.edu.icm.jlargearrays.Utilities;
+import pl.edu.icm.jlargearrays.LargeArrayUtils;
 
 /**
  *
@@ -1570,7 +1570,7 @@ public class DicomReaderCoreMonochrome extends DicomReaderCore
         }
 
         if (downsize[0] == 1 && downsize[1] == 1) {
-            Utilities.arraycopy(bSliceData, 0, bData, offset, bSliceData.length);
+            LargeArrayUtils.arraycopy(bSliceData, 0, bData, offset, bSliceData.length);
         } else {
             long li = 0;
             for (int y = 0; y < height; y += downsize[1]) {
@@ -1791,7 +1791,7 @@ public class DicomReaderCoreMonochrome extends DicomReaderCore
         }
 
         if (downsize[0] == 1 && downsize[1] == 1 && downsize[2] == 1) {
-            Utilities.arraycopy(bVolumeData, 0, bData, 0, bVolumeData.length);
+            LargeArrayUtils.arraycopy(bVolumeData, 0, bData, 0, bVolumeData.length);
         } else {
             for (int z = 0, i = 0; z < depth; z += downsize[2]) {
                 for (int y = 0; y < height; y += downsize[1]) {
@@ -2015,7 +2015,7 @@ public class DicomReaderCoreMonochrome extends DicomReaderCore
 
         if (downsize[0] == 1 && downsize[1] == 1) {
             for (int n = 0; n < nFramesToRead; n++) {
-                Utilities.arraycopy(bVolumeData, (n + framesRangeLow) * nData, bData[n], 0, nData);
+                LargeArrayUtils.arraycopy(bVolumeData, (n + framesRangeLow) * nData, bData[n], 0, nData);
             }
         } else {
             for (int n = 0; n < nFramesToRead; n++) {
@@ -2215,7 +2215,7 @@ public class DicomReaderCoreMonochrome extends DicomReaderCore
         }
 
         if (downsize[0] == 1 && downsize[1] == 1) {
-            Utilities.arraycopy(sSliceData, 0, sData, offset, sSliceData.length);
+            LargeArrayUtils.arraycopy(sSliceData, 0, sData, offset, sSliceData.length);
         } else {
             long li = 0;
             for (int y = 0; y < height; y += downsize[1]) {
@@ -2439,7 +2439,7 @@ public class DicomReaderCoreMonochrome extends DicomReaderCore
         }
 
         if (downsize[0] == 1 && downsize[1] == 1 && downsize[2] == 1) {
-            Utilities.arraycopy(sVolumeData, 0, sData, 0, sVolumeData.length);
+            LargeArrayUtils.arraycopy(sVolumeData, 0, sData, 0, sVolumeData.length);
         } else {
             for (int z = 0, i = 0; z < depth; z += downsize[2]) {
                 for (int y = 0; y < height; y += downsize[1]) {
@@ -2665,7 +2665,7 @@ public class DicomReaderCoreMonochrome extends DicomReaderCore
 
         if (downsize[0] == 1 && downsize[1] == 1) {
             for (int n = 0; n < nFramesToRead; n++) {
-                Utilities.arraycopy(sVolumeData, (n + framesRangeLow) * nData, sData[n], 0, nData);
+                LargeArrayUtils.arraycopy(sVolumeData, (n + framesRangeLow) * nData, sData[n], 0, nData);
             }
         } else {
             for (int n = 0; n < nFramesToRead; n++) {
@@ -2862,7 +2862,7 @@ public class DicomReaderCoreMonochrome extends DicomReaderCore
         }
 
         if (downsize[0] == 1 && downsize[1] == 1) {
-            Utilities.arraycopy(iSliceData, 0, iData, offset, iSliceData.length);
+            LargeArrayUtils.arraycopy(iSliceData, 0, iData, offset, iSliceData.length);
         } else {
             long li = 0;
             for (int y = 0; y < height; y += downsize[1]) {
@@ -3084,7 +3084,7 @@ public class DicomReaderCoreMonochrome extends DicomReaderCore
         }
 
         if (downsize[0] == 1 && downsize[1] == 1) {
-            Utilities.arraycopy(iVolumeData, 0, iData, 0, iVolumeData.length);
+            LargeArrayUtils.arraycopy(iVolumeData, 0, iData, 0, iVolumeData.length);
         } else {
             for (int z = 0, i = 0; z < depth; z += downsize[2]) {
                 for (int y = 0; y < height; y += downsize[1]) {
@@ -3308,7 +3308,7 @@ public class DicomReaderCoreMonochrome extends DicomReaderCore
 
         if (downsize[0] == 1 && downsize[1] == 1) {
             for (int n = 0; n < nFramesToRead; n++) {
-                Utilities.arraycopy(iVolumeData, (n + framesRangeLow) * nData, iData[n], 0, nData);
+                LargeArrayUtils.arraycopy(iVolumeData, (n + framesRangeLow) * nData, iData[n], 0, nData);
             }
         } else {
             for (int n = 0; n < nFramesToRead; n++) {

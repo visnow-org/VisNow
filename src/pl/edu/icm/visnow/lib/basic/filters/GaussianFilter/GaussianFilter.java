@@ -45,7 +45,7 @@ import pl.edu.icm.jscic.utils.VectorMath;
 import pl.edu.icm.jlargearrays.ByteLargeArray;
 import pl.edu.icm.jlargearrays.LargeArray;
 import pl.edu.icm.jlargearrays.ShortLargeArray;
-import pl.edu.icm.jlargearrays.Utilities;
+import pl.edu.icm.jlargearrays.LargeArrayUtils;
 import pl.edu.icm.visnow.engine.core.InputEgg;
 import pl.edu.icm.visnow.engine.core.OutputEgg;
 import pl.edu.icm.visnow.engine.core.Parameter;
@@ -236,7 +236,7 @@ public class GaussianFilter extends OutFieldVisualizationModule
                         outRegularField.addComponent(DataArray.create(outData, inField.getComponent(component).getVectorLength(), "smoothed " + inField.getComponent(component).getName()));
                         LargeArray inDData = inField.getComponent(component).getRawArray();
                         if (p.get(HIGH_PASS)) {
-                            LargeArray outFHData = Utilities.create(inDData.getType(), outData.length, false);
+                            LargeArray outFHData = LargeArrayUtils.create(inDData.getType(), outData.length, false);
                             if (p.get(HIGH_ABS))
                                 for (int i = 0; i < outData.length; i++)
                                     outFHData.setDouble(i, abs(inDData.getDouble(i) - outData[i]));
@@ -246,7 +246,7 @@ public class GaussianFilter extends OutFieldVisualizationModule
                             outRegularField.addComponent(DataArray.create(outFHData, inField.getComponent(component).getVectorLength(), "hi_pass " + inField.getComponent(component).getName()));
                         }
                         if (p.get(BAND_PASS)) {
-                            LargeArray outFBData = Utilities.create(inDData.getType(), outData.length, false);
+                            LargeArray outFBData = LargeArrayUtils.create(inDData.getType(), outData.length, false);
                             if (p.get(BAND_ABS))
                                 for (int i = 0; i < outData.length; i++)
                                     outFBData.setDouble(i, abs(outData1[i] - outData[i]));

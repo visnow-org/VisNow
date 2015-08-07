@@ -50,7 +50,7 @@ import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.jlargearrays.LogicLargeArray;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
 import pl.edu.icm.jlargearrays.LargeArray;
-import pl.edu.icm.jlargearrays.Utilities;
+import pl.edu.icm.jlargearrays.LargeArrayUtils;
 import pl.edu.icm.visnow.engine.core.InputEgg;
 import pl.edu.icm.visnow.engine.core.OutputEgg;
 import pl.edu.icm.visnow.engine.core.Parameter;
@@ -205,7 +205,7 @@ public class ScaleCells extends OutFieldVisualizationModule
             n = 0;
             int vlen = inDA.getVectorLength();
             LargeArray inSD = inDA.getRawArray();
-            LargeArray outSD = Utilities.create(inSD.getType(), nNodes * vlen, false);
+            LargeArray outSD = LargeArrayUtils.create(inSD.getType(), nNodes * vlen, false);
             for (int i = 0; i < inIrregularField.getNCellSets(); i++) {
                 CellSet cs = inIrregularField.getCellSet(i);
                 for (int j = 0; j < Cell.getNProperCellTypes(); j++)

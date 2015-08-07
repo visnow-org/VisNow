@@ -45,7 +45,7 @@ import pl.edu.icm.jlargearrays.IntLargeArray;
 import pl.edu.icm.jlargearrays.LargeArray;
 import pl.edu.icm.jlargearrays.LargeArrayType;
 import pl.edu.icm.jlargearrays.ShortLargeArray;
-import pl.edu.icm.jlargearrays.Utilities;
+import pl.edu.icm.jlargearrays.LargeArrayUtils;
 import pl.edu.icm.visnow.lib.utils.PaddingType;
 
 /**
@@ -90,7 +90,7 @@ public class ExtendMargins
         for (int i = 0; i < extDims.length; i++) {
             nExt *= extDims[i];
         }
-        LargeArray extData = Utilities.create(data.getType(), vlen * nExt);
+        LargeArray extData = LargeArrayUtils.create(data.getType(), vlen * nExt);
         long offset = 0;
 
         switch (dims.length) {

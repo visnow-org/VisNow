@@ -58,7 +58,7 @@ import pl.edu.icm.jlargearrays.ComplexFloatLargeArray;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
 import pl.edu.icm.jlargearrays.LargeArray;
 import pl.edu.icm.jlargearrays.ObjectLargeArray;
-import pl.edu.icm.jlargearrays.Utilities;
+import pl.edu.icm.jlargearrays.LargeArrayUtils;
 
 /**
  * @author Bartosz Borucki (babor@icm.edu.pl) Warsaw University,
@@ -160,7 +160,7 @@ public class GeometryFieldConverter
                     case FIELD_DATA_STRING:
                     case FIELD_DATA_OBJECT:
                         LargeArray inDData = tmpDa.getRawArray();
-                        LargeArray dData = Utilities.create(inDData.getType(), nPoints * vlen, false);
+                        LargeArray dData = LargeArrayUtils.create(inDData.getType(), nPoints * vlen, false);
                         for (int j = 0; j < nPoints; j++) {
                             ind = pointsDescriptors.get(j).getIndices();
                             for (int l = 0; l < vlen; l++) {

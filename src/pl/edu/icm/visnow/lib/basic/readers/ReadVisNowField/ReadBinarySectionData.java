@@ -47,7 +47,7 @@ import pl.edu.icm.jlargearrays.DoubleLargeArray;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
 import pl.edu.icm.jlargearrays.IntLargeArray;
 import pl.edu.icm.jlargearrays.ShortLargeArray;
-import pl.edu.icm.jlargearrays.Utilities;
+import pl.edu.icm.jlargearrays.LargeArrayUtils;
 import static pl.edu.icm.visnow.lib.basic.readers.ReadVisNowField.SectionModel.typeLengths;
 import pl.edu.icm.visnow.lib.basic.readers.ReadVisNowField.utils.FileSectionSchema;
 
@@ -107,7 +107,7 @@ public class ReadBinarySectionData
                                 length = byteArrs[0].length() - i*bufferlen;
                             }
                             inStream.readFully(buffer, 0, (int)length);
-                            Utilities.arraycopy(buffer, 0, byteArrs[0], i*bufferlen, length);
+                            LargeArrayUtils.arraycopy(buffer, 0, byteArrs[0], i*bufferlen, length);
                         }
                     }
                     break;
@@ -122,7 +122,7 @@ public class ReadBinarySectionData
                                 length = shortArrs[0].length() - i*bufferlen;
                             }
                             inStream.readFully(buffer, 0, (int)length);
-                            Utilities.arraycopy(buffer, 0, shortArrs[0], i*bufferlen, length);
+                            LargeArrayUtils.arraycopy(buffer, 0, shortArrs[0], i*bufferlen, length);
                         }
                     }    
                     break;
@@ -137,7 +137,7 @@ public class ReadBinarySectionData
                                 length = intArrs[0].length() - i*bufferlen;
                             }
                             inStream.readFully(buffer, 0, (int)length);
-                            Utilities.arraycopy(buffer, 0, intArrs[0], i*bufferlen, length);
+                            LargeArrayUtils.arraycopy(buffer, 0, intArrs[0], i*bufferlen, length);
                         }
                     }    
                     break;
@@ -152,7 +152,7 @@ public class ReadBinarySectionData
                                 length = floatArrs[0].length() - i*bufferlen;
                             }
                             inStream.readFully(buffer, 0, (int)length);
-                            Utilities.arraycopy(buffer, 0, floatArrs[0], i*bufferlen, length);
+                            LargeArrayUtils.arraycopy(buffer, 0, floatArrs[0], i*bufferlen, length);
                         }
                     }
                     break;
@@ -167,7 +167,7 @@ public class ReadBinarySectionData
                                 length = dblArrs[0].length() - i*bufferlen;
                             }
                             inStream.readFully(buffer, 0, (int)length);
-                            Utilities.arraycopy(buffer, 0, dblArrs[0], i*bufferlen, length);
+                            LargeArrayUtils.arraycopy(buffer, 0, dblArrs[0], i*bufferlen, length);
                         }
                     }
                     break;

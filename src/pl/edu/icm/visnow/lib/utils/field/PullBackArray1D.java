@@ -38,7 +38,7 @@ package pl.edu.icm.visnow.lib.utils.field;
 
 import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.jlargearrays.LargeArray;
-import pl.edu.icm.jlargearrays.Utilities;
+import pl.edu.icm.jlargearrays.LargeArrayUtils;
 
 /**
  *
@@ -65,7 +65,7 @@ public class PullBackArray1D
     {
         int n = coords.length / 3;
         LargeArray tData = targetArray.getRawArray();
-        LargeArray outBData = Utilities.create(tData.getType(), n, false);
+        LargeArray outBData = LargeArrayUtils.create(tData.getType(), n, false);
         for (int i = 0; i < n; i++) {
             int i0 = (int) (.5 + coords[3 * i]);
             if (i0 < 0)
@@ -91,7 +91,7 @@ public class PullBackArray1D
     {
         int n = coords.length / 2;
         LargeArray tData = targetArray.getRawArray();
-        LargeArray outBData = Utilities.create(tData.getType(), n, false);
+        LargeArray outBData = LargeArrayUtils.create(tData.getType(), n, false);
         for (int i = 0; i < n; i++) {
             int i0 = (int) (.5 + coords[2 * i]);
             if (i0 < 0)
@@ -117,7 +117,7 @@ public class PullBackArray1D
     {
         int n = coords.length;
         LargeArray tData = targetArray.getRawArray();
-        LargeArray outBData = Utilities.create(tData.getType(), n, false);
+        LargeArray outBData = LargeArrayUtils.create(tData.getType(), n, false);
         for (int i = 0; i < n; i++) {
             int i0 = (int) (.5 + coords[i]);
             if (i0 < 0)

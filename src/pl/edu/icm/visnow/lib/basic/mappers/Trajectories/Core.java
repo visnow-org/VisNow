@@ -48,7 +48,7 @@ import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.jlargearrays.LogicLargeArray;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
 import pl.edu.icm.jlargearrays.LargeArray;
-import pl.edu.icm.jlargearrays.Utilities;
+import pl.edu.icm.jlargearrays.LargeArrayUtils;
 
 /**
  * @author Bartosz Borucki (babor@icm.edu.pl)
@@ -117,7 +117,7 @@ public class Core
 
         for (int c = 0; c < inField.getNComponents(); c++) {
             int veclen = inField.getComponent(c).getVectorLength();
-            LargeArray bData = Utilities.create(inField.getComponent(c).getRawArray().getType(), nFrames * inNNodes * veclen, false);
+            LargeArray bData = LargeArrayUtils.create(inField.getComponent(c).getRawArray().getType(), nFrames * inNNodes * veclen, false);
             for (int n = 0; n < nFrames; n++) {
                 inField.getComponent(c).setCurrentTime(inField.getComponent(c).getTime(n));
                 LargeArray inDataB = inField.getComponent(c).getRawArray();

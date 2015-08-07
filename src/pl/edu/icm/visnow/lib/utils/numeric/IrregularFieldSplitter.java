@@ -52,7 +52,7 @@ import pl.edu.icm.jscic.cells.Pyramid;
 import pl.edu.icm.jscic.cells.Quad;
 import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
-import pl.edu.icm.jlargearrays.Utilities;
+import pl.edu.icm.jlargearrays.LargeArrayUtils;
 import static pl.edu.icm.visnow.lib.utils.numeric.SliceLookupTable.*;
 
 /**
@@ -457,7 +457,7 @@ public class IrregularFieldSplitter
         int k = 0;
         for (int i = 0; i < usedNodes.length; i++)
             if (usedNodes[i]) {
-                Utilities.arraycopy(coords, 3 * i, outCoords, k, 3);
+                LargeArrayUtils.arraycopy(coords, 3 * i, outCoords, k, 3);
                 k += 3;
             }
         for (int i = 0; i < nNewNodes; i++) {
