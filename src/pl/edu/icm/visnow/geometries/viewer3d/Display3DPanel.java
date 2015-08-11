@@ -103,6 +103,7 @@ import pl.edu.icm.visnow.geometries.viewer3d.MoviesManager.CameraView;
 import pl.edu.icm.visnow.geometries.viewer3d.MoviesManager.CameraWindowCloseListener;
 import pl.edu.icm.visnow.geometries.viewer3d.MoviesManager.MovieFrame;
 import pl.edu.icm.visnow.geometries.viewer3d.MoviesManager.MoviesManager;
+import pl.edu.icm.visnow.geometries.viewer3d.MoviesManager.TransformCameraGroup;
 
 
 /**
@@ -165,7 +166,7 @@ public class Display3DPanel
     
     protected OpenBranchGroup cameraGroup = new OpenBranchGroup("cameraGroup");
     protected OpenBranchGroup objCamera = new OpenBranchGroup("camera");
-    protected OpenTransformGroup transformObjCamera = new OpenTransformGroup("camera transform");
+    protected TransformCameraGroup transformObjCamera = new TransformCameraGroup("camera transform");
     protected OpenBranchGroup cameraLight = new OpenBranchGroup("camera light");
     protected Camera camera = new Camera();
     
@@ -667,6 +668,7 @@ public class Display3DPanel
         objRotate.addChild(cameraLight);
         universe.addBranchGraph(camera.getRootBG());
         objRotate.addTransformListener(camera);
+        transformObjCamera.addTransformCameraGroupListener(camera);
     }
 
     @Override
@@ -935,6 +937,8 @@ public class Display3DPanel
             }
         } else if (evt.getKeyChar() == 'c') {
             moveCamera();
+        } else if (evt.getKeyChar() == 'v') {
+            moveCameraView();
         } else if (evt.getKeyChar() == 'o') {
             moveScene();
         } else if (evt.getKeyChar() == 'p') {
@@ -2186,6 +2190,13 @@ public class Display3DPanel
         mouseRotate.setTransformGroup(universe.getViewingPlatform().getViewPlatformTransform());
         mouseTranslate.setTransformGroup(universe.getViewingPlatform().getViewPlatformTransform());
         mouseZoom.setTransformGroup(universe.getViewingPlatform().getViewPlatformTransform());
+    }
+    
+    public void moveCameraView()
+    {
+        mouseRotate.setTransformGroup(transformObjCamera);
+        mouseTranslate.setTransformGroup(transformObjCamera);
+        mouseZoom.setTransformGroup(transformObjCamera);
     }
 
     public void moveScene()

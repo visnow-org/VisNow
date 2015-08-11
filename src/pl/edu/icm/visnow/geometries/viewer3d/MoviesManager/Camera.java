@@ -1,23 +1,13 @@
 package pl.edu.icm.visnow.geometries.viewer3d.MoviesManager;
 
-import java.awt.Dimension;
-import javax.media.j3d.BoundingSphere;
 import javax.media.j3d.BranchGroup;
-import javax.media.j3d.Canvas3D;
 import javax.media.j3d.PointLight;
 import javax.media.j3d.Transform3D;
-import javax.swing.JFrame;
 import javax.vecmath.Color3f;
-import javax.vecmath.Matrix3d;
-import javax.vecmath.Point3d;
-import javax.vecmath.Point3f;
-import javax.vecmath.Vector3d;
-import javax.vecmath.Vector3f;
 import static net.jafama.FastMath.PI;
 import pl.edu.icm.visnow.geometries.geometryTemplates.Reper;
 import pl.edu.icm.visnow.geometries.objects.generics.OpenBranchGroup;
 import pl.edu.icm.visnow.geometries.objects.generics.OpenTransformGroup;
-import pl.edu.icm.visnow.geometries.viewer3d.Display3DPanel;
 import pl.edu.icm.visnow.geometries.viewer3d.ObjRotate;
 
 /**
@@ -26,7 +16,7 @@ import pl.edu.icm.visnow.geometries.viewer3d.ObjRotate;
  */
 
 
-public class Camera implements ObjRotate.Listener{
+public class Camera implements ObjRotate.Listener, TransformCameraGroup.Listener{
 
     
     private OpenBranchGroup geometryObject;
@@ -140,5 +130,14 @@ public class Camera implements ObjRotate.Listener{
 
     public void addCameraWindowCloseListener(CameraWindowCloseListener listener) {
         cameraView.addWindowCloseListener(listener);
+    }
+
+    @Override
+    public void transformCameraGroupChanged(Transform3D newTransform) {
+        Transform3D transform = new Transform3D();
+        cameraView.getViewPlatformTransformGroup().getTransform(transform);
+        Transform3D cameraViewTransform = new Transform3D();
+        cameraViewTransform.mul(newTransform, transform);
+        cameraView.sceneTransformChanged(cameraViewTransform);
     }
 }
