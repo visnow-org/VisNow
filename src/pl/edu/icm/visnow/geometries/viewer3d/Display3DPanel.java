@@ -660,7 +660,6 @@ public class Display3DPanel
         //        mouseRotate.setupCallback(objReper); // it is not needed, because Java3D calls objRotate.setTranform which fires callback to the reper
         
         //Add camera BGs to the scene
-        camera.setTransformObj(transformObjCamera);
         objCamera.addChild(transformObjCamera);
         cameraGroup.addChild(objCamera);
         objScene.addChild(cameraGroup);
@@ -848,6 +847,7 @@ public class Display3DPanel
         transformObjCamera.setTransform(ltw);
 
         /*refreash camera view*/
+        camera.setCameraTransform(ltw);
         objRotate.getTransform(tempTransform);
         camera.sceneTransformChanged(tempTransform);
         
