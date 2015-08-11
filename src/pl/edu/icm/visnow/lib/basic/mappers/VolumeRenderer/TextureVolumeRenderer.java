@@ -47,7 +47,7 @@ import javax.media.j3d.*;
 import javax.vecmath.Color3f;
 import pl.edu.icm.jscic.RegularField;
 import pl.edu.icm.jscic.dataarrays.DataArray;
-import pl.edu.icm.jscic.utils.ConcurrencyUtils;
+import pl.edu.icm.jlargearrays.ConcurrencyUtils;
 import pl.edu.icm.visnow.geometries.objects.generics.OpenAppearance;
 import pl.edu.icm.visnow.geometries.objects.generics.OpenBranchGroup;
 import pl.edu.icm.visnow.geometries.objects.generics.OpenMaterial;

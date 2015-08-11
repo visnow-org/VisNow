@@ -47,7 +47,7 @@ import pl.edu.icm.jscic.dataarrays.DataArraySchema;
 import pl.edu.icm.jscic.dataarrays.DataArrayType;
 import pl.edu.icm.jscic.dataarrays.FloatDataArray;
 import pl.edu.icm.jscic.utils.ArrayUtils;
-import pl.edu.icm.jscic.utils.ConcurrencyUtils;
+import pl.edu.icm.jlargearrays.ConcurrencyUtils;
 import pl.edu.icm.visnow.system.main.VisNow;
 import pl.edu.icm.visnow.system.utils.usermessage.Level;
 import pl.edu.icm.visnow.engine.core.ProgressAgent;
