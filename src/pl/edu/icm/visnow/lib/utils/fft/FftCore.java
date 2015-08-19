@@ -276,7 +276,7 @@ public abstract class FftCore
     {
         if (done) {
             if (outReal.length == 1) {
-                return new FloatDataArray(outReal[0], new DataArraySchema("output", DataArrayType.FIELD_DATA_FLOAT, outReal[0].length(), 1));
+                return new FloatDataArray(outReal[0], new DataArraySchema("output", DataArrayType.FIELD_DATA_FLOAT, outReal[0].length(), 1, false));
             } else {
                 FloatDataArray res = new FloatDataArray(outReal[0].length(), 1);
                 int i = 0;
@@ -299,7 +299,7 @@ public abstract class FftCore
     {
         if (done) {
             if (outImag.length == 1) {
-                return new FloatDataArray(outImag[0], new DataArraySchema("output", DataArrayType.FIELD_DATA_FLOAT, outImag[0].length(), 1));
+                return new FloatDataArray(outImag[0], new DataArraySchema("output", DataArrayType.FIELD_DATA_FLOAT, outImag[0].length(), 1, false));
             } else {
                 FloatDataArray res = new FloatDataArray(outImag[0].length(), 1);
                 int i = 0;
@@ -322,7 +322,7 @@ public abstract class FftCore
     {
         if (done) {
             if (outImag.length == 1) {
-                return new ComplexDataArray(new ComplexFloatLargeArray(outReal[0], outImag[0]), new DataArraySchema("output", DataArrayType.FIELD_DATA_COMPLEX, outReal[0].length(), 1));
+                return new ComplexDataArray(new ComplexFloatLargeArray(outReal[0], outImag[0]), new DataArraySchema("output", DataArrayType.FIELD_DATA_COMPLEX, outReal[0].length(), 1, false));
             } else {
                 ComplexDataArray res = new ComplexDataArray(outImag[0].length(), 1);
                 int i = 0;
