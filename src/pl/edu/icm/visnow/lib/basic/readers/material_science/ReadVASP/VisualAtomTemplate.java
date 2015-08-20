@@ -42,7 +42,7 @@ import javax.vecmath.*;
 import java.awt.*;
 import pl.edu.icm.visnow.geometries.geometryTemplates.Glyph;
 import pl.edu.icm.visnow.geometries.geometryTemplates.ScalarTemplates;
-import pl.edu.icm.jscic.dataarrays.VisualObject;
+import pl.edu.icm.datasets.dataarrays.VisualObject;
 
 /**
  *
