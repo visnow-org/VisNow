@@ -65,6 +65,4 @@ public class VisNowSimple
         }
         VisNow.main(args2);
     }
-    
-    //testowa zmiana inna
 }
