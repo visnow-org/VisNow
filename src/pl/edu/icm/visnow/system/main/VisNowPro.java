@@ -61,4 +61,7 @@ public class VisNowPro
         }
         VisNow.main(args2);
     }
+    
+    
+    //testowa zmiana pierwsza
 }
