@@ -294,10 +294,6 @@ public class VisNowIrregularFieldWriterCore extends FieldWriterCore
     private void writeASCII(IrregularField irregularInField, String genFileName, PrintWriter headerWriter, String sName)
     {
         DataArray da;
-        int[] dataFormLengths
-                = {
-                    4, 4, 5, 7, 10, 14
-                };
         try {
             File outFile = new File(genFileName + ".txt");
             System.out.println("writing " + outFile.getName());
@@ -318,9 +314,6 @@ public class VisNowIrregularFieldWriterCore extends FieldWriterCore
                         continue;
                     nCols += da.getVectorLength();
                     headerWriter.print(da.getName().replaceAll("\\s", "_").replaceAll(",","").replaceAll("\\.","").replaceAll("=","").replaceAll(":","") + ", ");
-                    //String entry = da.getName().replaceAll("\\s", "_").replaceAll(",","").replaceAll("\\.","").replaceAll("=","").replaceAll(":","")
-                    //        + "                                                                         ";
-                    //outA.print(" " + (entry).substring(0, da.getVectorLength() * dataFormLengths[da.getType().getValue()] - 1));
                     outA.print(""+da.getName()+"\t");
                 }
                 if (irregularInField.getCurrentMask() != null) {
@@ -381,15 +374,18 @@ public class VisNowIrregularFieldWriterCore extends FieldWriterCore
                         outA.printf("%" + (10 * irregularInField.getNSpace() - 2) + "s  ", "coordinates");
                         nCols += irregularInField.getNSpace();
                     }
-                    for (int i = 0; i < irregularInField.getNComponents(); i++) {
+                    for (int i = 0, k = 0; i < irregularInField.getNComponents(); i++) {
                         da = irregularInField.getComponent(i);
                         if (!da.isNumeric() || !da.isTimestep(t))
                             continue;
                         nCols += da.getVectorLength();
-                        headerWriter.print(da.getName().replaceAll("\\s", "_").replaceAll(",","").replaceAll("\\.","").replaceAll("=","").replaceAll(":","") + ", ");
-                        //String entry = da.getName().replaceAll("\\s", "_").replaceAll(",","").replaceAll("\\.","").replaceAll("=","").replaceAll(":","")
-                        //        + "                                                                         ";
-                        //outA.print(" " + (entry).substring(0, da.getVectorLength() * dataFormLengths[da.getType().getValue()] - 1));
+                        if (k > 0)
+                            headerWriter.print(", ");
+                        headerWriter.print(da.getName().replaceAll("\\s", "_").
+                                                        replaceAll(",","").
+                                                        replaceAll("\\.","").
+                                                        replaceAll("=","").
+                                                        replaceAll(":",""));
                         outA.print(""+da.getName()+"\t");
                     }
                     outA.println();
@@ -436,7 +432,11 @@ public class VisNowIrregularFieldWriterCore extends FieldWriterCore
                 }
             }
             for (CellSet cellSet : irregularInField.getCellSets()) {
-                String setName = cellSet.getName().replaceAll("\\s", "_").replaceAll(",","").replaceAll("\\.","").replaceAll("=","").replaceAll(":","");
+                String setName = cellSet.getName().replaceAll("\\s", "_").
+                                                   replaceAll(",","").
+                                                   replaceAll("\\.","").
+                                                   replaceAll("=","").
+                                                   replaceAll(":","");
                 headerWriter.println("skip 1");
                 outA.println(setName);
                 CellType[] cellTypes = Cell.getProperCellTypes();
@@ -474,15 +474,20 @@ public class VisNowIrregularFieldWriterCore extends FieldWriterCore
                 if (cellSet.getNComponents() != 0) {
                     headerWriter.println("skip 1");
                     int nCols = 0;
-                    for (int i = 0; i < cellSet.getNComponents(); i++) {
+                    for (int i = 0, k = 0; i < cellSet.getNComponents(); i++) {
                         da = cellSet.getComponent(i);
                         if (da.isNumeric()) {
-                            headerWriter.println(setName + ":" + da.getName().replaceAll("\\s", "_").replaceAll(",","").replaceAll("\\.","").replaceAll("=","").replaceAll(":",""));
-                            //String entry = da.getName().replaceAll("\\s", "_").replaceAll(",","").replaceAll("\\.","").replaceAll("=","").replaceAll(":","")
-                            //        + "                                                                         ";
-                            //outA.print(" " + (entry).substring(0, da.getVectorLength() * dataFormLengths[da.getType().getValue()] - 1));
+                            if (k > 0)
+                                headerWriter.print(", ");
+                            headerWriter.print(setName + ":" + 
+                                               da.getName().replaceAll("\\s", "_").
+                                                            replaceAll(",","").
+                                                            replaceAll("\\.","").
+                                                            replaceAll("=","").
+                                                            replaceAll(":",""));
                             outA.print(""+da.getName()+"\t");                            
                             nCols += da.getVectorLength();
+                            k += 1;
                         }
                     }
                     outA.println();
