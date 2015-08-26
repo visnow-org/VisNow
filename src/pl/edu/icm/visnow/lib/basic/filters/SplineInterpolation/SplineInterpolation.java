@@ -55,7 +55,7 @@ import pl.edu.icm.jscic.dataarrays.DataArrayType;
 import pl.edu.icm.jscic.dataarrays.LogicDataArray;
 
 import pl.edu.icm.jlargearrays.LogicLargeArray;
-import pl.edu.icm.jlargearrays.ByteLargeArray;
+import pl.edu.icm.jlargearrays.UnsignedByteLargeArray;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
 import pl.edu.icm.jlargearrays.IntLargeArray;
 import pl.edu.icm.jlargearrays.ShortLargeArray;
@@ -404,7 +404,7 @@ public class SplineInterpolation extends OutFieldVisualizationModule
                     FloatLargeArray outFData = spUtil.splineInterpolate();
                     switch (da.getType()) {
                         case FIELD_DATA_BYTE:
-                            ByteLargeArray outBData = new ByteLargeArray(outFData.length());
+                            UnsignedByteLargeArray outBData = new UnsignedByteLargeArray(outFData.length());
                             for (long i = 0; i < outFData.length(); i++)
                                 outBData.setByte(i, (byte)((int) (max(0, min(255, outFData.getFloat(i)))) & 0xff));
                             outputField.addComponent(DataArray.create(outBData, da.getVectorLength(), da.getName()).preferredRange(da.getPreferredMinValue(), da.getPreferredMaxValue()).

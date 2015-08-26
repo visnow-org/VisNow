@@ -43,7 +43,7 @@ import java.util.ArrayList;
 import java.util.List;
 import static net.jafama.FastMath.*;
 import pl.edu.icm.jscic.dataarrays.DataArray;
-import pl.edu.icm.jlargearrays.ByteLargeArray;
+import pl.edu.icm.jlargearrays.UnsignedByteLargeArray;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
 import static pl.edu.icm.visnow.lib.basic.testdata.TestRegularField.TestRegularFieldShared.*;
 
@@ -56,7 +56,7 @@ public class TestRegularField3DCore
 {
     private final ProgressAgent progressAgent;
 
-    private ByteLargeArray dataGaussians;
+    private UnsignedByteLargeArray dataGaussians;
     private FloatLargeArray dataTrig, dataSemielipsoid, dataHopf, dataConst, dataVortex, dataTime0, dataTime1, dataTime2, dataTime3, dataPipe;
 
     private boolean gaussiansQ;
@@ -178,7 +178,7 @@ public class TestRegularField3DCore
             else if (componentName.equals(PIPE)) pipeQ = true;
             else throw new IllegalStateException("Incorrect field component: " + componentName);
         }
-        if (gaussiansQ) dataGaussians = new ByteLargeArray(n, false);
+        if (gaussiansQ) dataGaussians = new UnsignedByteLargeArray(n, false);
         if (trigFunctionQ) dataTrig = new FloatLargeArray(n, false);
         if (semielipsoidQ) dataSemielipsoid = new FloatLargeArray(n, false);
         if (hopfQ) dataHopf = new FloatLargeArray(3 * n, false);

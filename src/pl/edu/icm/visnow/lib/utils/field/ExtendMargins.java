@@ -38,7 +38,7 @@
 //</editor-fold>
 package pl.edu.icm.visnow.lib.utils.field;
 
-import pl.edu.icm.jlargearrays.ByteLargeArray;
+import pl.edu.icm.jlargearrays.UnsignedByteLargeArray;
 import pl.edu.icm.jlargearrays.DoubleLargeArray;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
 import pl.edu.icm.jlargearrays.IntLargeArray;
@@ -753,7 +753,7 @@ public class ExtendMargins
                 marginsl[i][j] = margins[i][j];
             }
         }
-        return (byte[])extendMargins(dimsl, vlen, extDimsl, marginsl, new ByteLargeArray(data), method, reflectVectors).getData();
+        return (byte[])extendMargins(dimsl, vlen, extDimsl, marginsl, new UnsignedByteLargeArray(data), method, reflectVectors).getData();
     }
 
   

@@ -75,7 +75,7 @@ import pl.edu.icm.jscic.dataarrays.ByteDataArray;
 import pl.edu.icm.jscic.dataarrays.DataArraySchema;
 import pl.edu.icm.jscic.dataarrays.DataArrayType;
 import pl.edu.icm.jscic.dataarrays.IntDataArray;
-import pl.edu.icm.jlargearrays.ByteLargeArray;
+import pl.edu.icm.jlargearrays.UnsignedByteLargeArray;
 import pl.edu.icm.jlargearrays.IntLargeArray;
 import pl.edu.icm.jlargearrays.LargeArray;
 
@@ -1138,7 +1138,7 @@ public class ImageUtils
                         }
                     }
                     if (asTimeData) {
-                        timeValuesb.add(j, new ByteLargeArray(datab));
+                        timeValuesb.add(j, new UnsignedByteLargeArray(datab));
                         if (j == nimages - 1) {
                             {
                                 TimeData timeData = new TimeData(timeSeries, timeValuesb, 0);
@@ -1252,9 +1252,9 @@ public class ImageUtils
                         }
                     }
                     if (asTimeData) {
-                        timeValuesRed.add(j, new ByteLargeArray(datab2[0]));
-                        timeValuesGreen.add(j, new ByteLargeArray(datab2[1]));
-                        timeValuesBlue.add(j, new ByteLargeArray(datab2[2]));
+                        timeValuesRed.add(j, new UnsignedByteLargeArray(datab2[0]));
+                        timeValuesGreen.add(j, new UnsignedByteLargeArray(datab2[1]));
+                        timeValuesBlue.add(j, new UnsignedByteLargeArray(datab2[2]));
                         if (j == nimages - 1) {
                             TimeData timeDataRed = new TimeData(timeSeries, timeValuesRed, 0);
                             TimeData timeDataGreen = new TimeData(timeSeries, timeValuesGreen, 0);
@@ -1329,15 +1329,15 @@ public class ImageUtils
                         }
                     }
                     if (asTimeData) {
-                        /*timeValuesAlpha.add(j, new ByteLargeArray(datab2[0]));
-                        timeValuesRed.add(j, new ByteLargeArray(datab2[1]));
-                        timeValuesGreen.add(j, new ByteLargeArray(datab2[2]));
-                        timeValuesBlue.add(j, new ByteLargeArray(datab2[3]));*/
+                        /*timeValuesAlpha.add(j, new UnsignedByteLargeArray(datab2[0]));
+                        timeValuesRed.add(j, new UnsignedByteLargeArray(datab2[1]));
+                        timeValuesGreen.add(j, new UnsignedByteLargeArray(datab2[2]));
+                        timeValuesBlue.add(j, new UnsignedByteLargeArray(datab2[3]));*/
                         //The above four lines are correct, but there is a bug in Commons Imaging (RGBA is interpreted as ARGB).
-                        timeValuesRed.add(j, new ByteLargeArray(datab2[0]));
-                        timeValuesGreen.add(j, new ByteLargeArray(datab2[1]));
-                        timeValuesBlue.add(j, new ByteLargeArray(datab2[2]));
-                        timeValuesAlpha.add(j, new ByteLargeArray(datab2[3]));
+                        timeValuesRed.add(j, new UnsignedByteLargeArray(datab2[0]));
+                        timeValuesGreen.add(j, new UnsignedByteLargeArray(datab2[1]));
+                        timeValuesBlue.add(j, new UnsignedByteLargeArray(datab2[2]));
+                        timeValuesAlpha.add(j, new UnsignedByteLargeArray(datab2[3]));
                         if (j == nimages - 1) {
                             TimeData timeDataAlpha = new TimeData(timeSeries, timeValuesAlpha, 0);
                             TimeData timeDataRed = new TimeData(timeSeries, timeValuesRed, 0);

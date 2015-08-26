@@ -46,7 +46,7 @@ import java.util.Arrays;
 import org.apache.log4j.Logger;
 import pl.edu.icm.jscic.RegularField;
 import pl.edu.icm.jscic.dataarrays.DataArray;
-import pl.edu.icm.jlargearrays.ByteLargeArray;
+import pl.edu.icm.jlargearrays.UnsignedByteLargeArray;
 import pl.edu.icm.jlargearrays.DoubleLargeArray;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
 import pl.edu.icm.jlargearrays.IntLargeArray;
@@ -214,7 +214,7 @@ public class ReadRaw extends OutFieldVisualizationModule
                     int toRead = (int) min(lineLength - read, bufferLength);
                     if (numberType.equals(NumberType.BYTE)) {
                         filePipe.readFully((byte[]) buffer, 0, toRead);
-                        LargeArrayUtils.arraycopy(new ByteLargeArray((byte[]) buffer), 0, (ByteLargeArray) fieldData, fieldPosition, toRead);
+                        LargeArrayUtils.arraycopy(new UnsignedByteLargeArray((byte[]) buffer), 0, (UnsignedByteLargeArray) fieldData, fieldPosition, toRead);
                     } else if (numberType.equals(NumberType.SHORT)) {
                         filePipe.readFully((short[]) buffer, 0, toRead);
                         LargeArrayUtils.arraycopy(new ShortLargeArray((short[]) buffer), 0, (ShortLargeArray) fieldData, fieldPosition, toRead);
@@ -282,7 +282,7 @@ public class ReadRaw extends OutFieldVisualizationModule
 
     private LargeArray initDataArray(NumberType numberType, long length)
     {
-        if (numberType.equals(NumberType.BYTE)) return new ByteLargeArray(length);
+        if (numberType.equals(NumberType.BYTE)) return new UnsignedByteLargeArray(length);
         else if (numberType.equals(NumberType.SHORT)) return new ShortLargeArray(length);
         else if (numberType.equals(NumberType.INT)) return new IntLargeArray(length);
         else if (numberType.equals(NumberType.FLOAT)) return new FloatLargeArray(length);

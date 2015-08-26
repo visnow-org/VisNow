@@ -50,7 +50,7 @@ import pl.edu.icm.jscic.dataarrays.LogicDataArray;
 import pl.edu.icm.jscic.dataarrays.ShortDataArray;
 import pl.edu.icm.jscic.dataarrays.StringDataArray;
 import pl.edu.icm.jlargearrays.LogicLargeArray;
-import pl.edu.icm.jlargearrays.ByteLargeArray;
+import pl.edu.icm.jlargearrays.UnsignedByteLargeArray;
 import pl.edu.icm.jlargearrays.DoubleLargeArray;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
 import pl.edu.icm.jlargearrays.IntLargeArray;
@@ -111,7 +111,7 @@ class SectionModel
     DataArrayType[] types;
     int[] vlens;
     LogicLargeArray[] boolArrs;
-    ByteLargeArray[] byteArrs;
+    UnsignedByteLargeArray[] byteArrs;
     ShortLargeArray[] shortArrs;
     IntLargeArray[] intArrs;
     FloatLargeArray[] floatArrs;
@@ -179,7 +179,7 @@ class SectionModel
         vlens = new int[nItems];
         ind = new long[nItems];
         boolArrs = new LogicLargeArray[nItems];
-        byteArrs = new ByteLargeArray[nItems];
+        byteArrs = new UnsignedByteLargeArray[nItems];
         shortArrs = new ShortLargeArray[nItems];
         intArrs = new IntLargeArray[nItems];
         floatArrs = new FloatLargeArray[nItems];
@@ -211,7 +211,7 @@ class SectionModel
                             boolArrs[modelComponentIndex] = new LogicLargeArray(tileSize * nCoords);
                             break;
                         case FIELD_DATA_BYTE:
-                            byteArrs[modelComponentIndex] = new ByteLargeArray(tileSize * nCoords);
+                            byteArrs[modelComponentIndex] = new UnsignedByteLargeArray(tileSize * nCoords);
                             break;
                         case FIELD_DATA_SHORT:
                             shortArrs[modelComponentIndex] = new ShortLargeArray(tileSize * nCoords);
@@ -242,7 +242,7 @@ class SectionModel
                             break;
                         case FIELD_DATA_BYTE:
                             if (coord != -1)
-                                byteArrs[modelComponentIndex] = new ByteLargeArray(nData);
+                                byteArrs[modelComponentIndex] = new UnsignedByteLargeArray(nData);
                             else if (cmp < container.getNComponents())
                                 byteArrs[modelComponentIndex] = (((ByteDataArray) container.getComponent(cmp)).produceData(time));
                             break;

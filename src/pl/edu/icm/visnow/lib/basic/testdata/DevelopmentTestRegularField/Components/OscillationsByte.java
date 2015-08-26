@@ -38,7 +38,7 @@
 //</editor-fold>
 package pl.edu.icm.visnow.lib.basic.testdata.DevelopmentTestRegularField.Components;
 
-import pl.edu.icm.jlargearrays.ByteLargeArray;
+import pl.edu.icm.jlargearrays.UnsignedByteLargeArray;
 
 import org.apache.log4j.Logger;
 
@@ -103,7 +103,7 @@ public final class OscillationsByte extends AbstractComponent
             length *= dims[i];
         }
 
-        data = new ByteLargeArray(length, false);
+        data = new UnsignedByteLargeArray(length, false);
 
         Thread[] workThreads = new Thread[nThreads];
         for (int i = 0; i < workThreads.length; i++) {
@@ -146,7 +146,7 @@ public final class OscillationsByte extends AbstractComponent
                                 x = 6.0 * PI / ((double) dims[0] - 1.0) * (double) i;
                                 y = 6.0 * PI / ((double) dims[1] - 1.0) * (double) j;
                                 z = 6.0 * PI / ((double) dims[2] - 1.0) * (double) k;
-                                ((ByteLargeArray) data).setByte(i + dims[0] * (j + k * dims[1]), (byte) ((byte) 0xFF & (byte) (meanValue + maxValue * cos(x) * cos(y) * cos(z))));
+                                ((UnsignedByteLargeArray) data).setByte(i + dims[0] * (j + k * dims[1]), (byte) ((byte) 0xFF & (byte) (meanValue + maxValue * cos(x) * cos(y) * cos(z))));
                             }
                         }
                     }
@@ -156,14 +156,14 @@ public final class OscillationsByte extends AbstractComponent
                         for (long i = 0; i < dims[0]; ++i) {
                             x = 6.0 * PI / ((double) dims[0] - 1.0) * (double) i;
                             y = 6.0 * PI / ((double) dims[1] - 1.0) * (double) j;
-                            ((ByteLargeArray) data).setByte(i + dims[0] * j, (byte) ((byte) 0xFF & (byte) (meanValue + maxValue * cos(x) * cos(y))));
+                            ((UnsignedByteLargeArray) data).setByte(i + dims[0] * j, (byte) ((byte) 0xFF & (byte) (meanValue + maxValue * cos(x) * cos(y))));
                         }
                     }
                     break;
                 case 1:
                     for (long i = iThread; i < dims[0]; i += nThreads) {
                         x = 6.0 * PI / ((double) dims[0] - 1.0) * (double) i;
-                        ((ByteLargeArray) data).setByte(i, (byte) ((byte) 0xFF & (byte) (meanValue + maxValue * cos(x))));
+                        ((UnsignedByteLargeArray) data).setByte(i, (byte) ((byte) 0xFF & (byte) (meanValue + maxValue * cos(x))));
                     }
                     break;
                 default:

@@ -64,7 +64,7 @@ import pl.edu.icm.jscic.DataContainerSchema;
 import pl.edu.icm.jscic.dataarrays.ByteDataArray;
 import pl.edu.icm.jscic.utils.MatrixMath;
 import pl.edu.icm.jlargearrays.LogicLargeArray;
-import pl.edu.icm.jlargearrays.ByteLargeArray;
+import pl.edu.icm.jlargearrays.UnsignedByteLargeArray;
 import pl.edu.icm.jlargearrays.DoubleLargeArray;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
 import pl.edu.icm.jlargearrays.IntLargeArray;
@@ -1244,7 +1244,7 @@ public class DataProvider implements DataProviderParamsListener
                 break;
             case FIELD_DATA_LOGIC:
                 if (params.isCustomPlaneInterpolation()) {
-                    ByteLargeArray byteData = ((LogicDataArray) inField.getComponent(component)).getRawByteArray();
+                    UnsignedByteLargeArray byteData = ((LogicDataArray) inField.getComponent(component)).getRawByteArray();
                     byte[] interpolatedData;
                     for (int j = 0; j < h; j++) {
                         for (int i = 0; i < w; i++) {
@@ -1932,7 +1932,7 @@ public class DataProvider implements DataProviderParamsListener
                 float cs = (float) colorMapSize / (up - low);
                 int c;
                 if (params.isCustomOrthoPlanesInterpolation()) {
-                    ByteLargeArray byteData = ((LogicDataArray) inField.getComponent(component)).getRawByteArray();
+                    UnsignedByteLargeArray byteData = ((LogicDataArray) inField.getComponent(component)).getRawByteArray();
                     for (int j = 0; j < h; j++) {
                         for (int i = 0; i < w; i++) {
                             x = (int) tmp[0];
@@ -2125,7 +2125,7 @@ public class DataProvider implements DataProviderParamsListener
             switch (inField.getComponent(component).getType()) {
                 case FIELD_DATA_BYTE:
                     byte[] outBData = new byte[w * h];
-                    RegularFieldInterpolator.interpolateScalarFieldToSlice((ByteLargeArray) inField.getComponent(component).getRawArray(), dims, tmp, b0, outBData, w, h, params.isCustomOrthoPlanesInterpolation());
+                    RegularFieldInterpolator.interpolateScalarFieldToSlice((UnsignedByteLargeArray) inField.getComponent(component).getRawArray(), dims, tmp, b0, outBData, w, h, params.isCustomOrthoPlanesInterpolation());
                     customOrthoSlicesOverlays[axis] = new BufferedImage(w, h, BufferedImage.TYPE_INT_ARGB);
                     int bb;
                     for (int j = 0; j < h; j++) {
@@ -2305,7 +2305,7 @@ public class DataProvider implements DataProviderParamsListener
             float up = (float) overlayField.getComponent(component).getPreferredMaxValue();
             if (overlayField.getComponent(component) instanceof ByteDataArray)
                 RegularFieldInterpolator.interpolateScalarFieldToSliceColormappedImage(
-                                  (ByteLargeArray)overlayField.getComponent(component).getRawArray(), 
+                                  (UnsignedByteLargeArray)overlayField.getComponent(component).getRawArray(), 
                                   dims, tmp, b0, customOrthoSlicesOverlays[axis], 
                                   overlayColorMapLUT, low, up, params.getSliceFillColor(), 
                                   w, h, false, 0, 0x77);
@@ -2456,7 +2456,7 @@ public class DataProvider implements DataProviderParamsListener
         outData = new byte[w * h];
         outDims = new int[]{w, h};
         if (field.getComponent(component).getType() == DataArrayType.FIELD_DATA_BYTE) {
-            RegularFieldInterpolator.interpolateScalarFieldToSlice((ByteLargeArray) field.getComponent(component).getRawArray(), dims, tmp, b0, outData, w, h, true);
+            RegularFieldInterpolator.interpolateScalarFieldToSlice((UnsignedByteLargeArray) field.getComponent(component).getRawArray(), dims, tmp, b0, outData, w, h, true);
         } else {
             RegularFieldInterpolator.interpolateScalarFieldToSlice(field.getComponent(component).getRawByteArray(), dims, tmp, b0, outData, w, h, true);
         }

@@ -42,7 +42,7 @@ import pl.edu.icm.jscic.IrregularField;
 import pl.edu.icm.jscic.cells.CellType;
 import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.jscic.dataarrays.DataArrayType;
-import pl.edu.icm.jlargearrays.ByteLargeArray;
+import pl.edu.icm.jlargearrays.UnsignedByteLargeArray;
 import pl.edu.icm.jlargearrays.ComplexFloatLargeArray;
 import pl.edu.icm.jlargearrays.DoubleLargeArray;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
@@ -128,7 +128,7 @@ public class Boundaries extends OutFieldVisualizationModule
                 LargeArray outData = null;
                 switch(da.getType()) {
                     case FIELD_DATA_BYTE:
-                        outData = new ByteLargeArray(nBoundaryNodes * vlen);
+                        outData = new UnsignedByteLargeArray(nBoundaryNodes * vlen);
                         break;
                     case FIELD_DATA_SHORT:
                         outData = new ShortLargeArray(nBoundaryNodes * vlen);

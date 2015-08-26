@@ -42,7 +42,7 @@ import static java.lang.Math.*;
 import pl.edu.icm.jscic.RegularField;
 import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.jscic.utils.VectorMath;
-import pl.edu.icm.jlargearrays.ByteLargeArray;
+import pl.edu.icm.jlargearrays.UnsignedByteLargeArray;
 import pl.edu.icm.jlargearrays.LargeArray;
 import pl.edu.icm.jlargearrays.ShortLargeArray;
 import pl.edu.icm.jlargearrays.LargeArrayUtils;
@@ -203,12 +203,12 @@ public class GaussianFilter extends OutFieldVisualizationModule
 
                 switch (inField.getComponent(component).getType()) {
                     case FIELD_DATA_BYTE:
-                        ByteLargeArray outBData = new ByteLargeArray(outData.length);
+                        UnsignedByteLargeArray outBData = new UnsignedByteLargeArray(outData.length);
                         for (int i = 0; i < outData.length; i++)
                             outBData.setByte(i, (byte) (0xff & (int) outData[i]));
                         outRegularField.addComponent(DataArray.create(outBData, inField.getComponent(component).getVectorLength(), "smoothed " + inField.getComponent(component).getName()));
                         if (p.get(HIGH_PASS)) {
-                            ByteLargeArray inBData = (ByteLargeArray)inField.getComponent(component).getRawArray();
+                            UnsignedByteLargeArray inBData = (UnsignedByteLargeArray)inField.getComponent(component).getRawArray();
                             ShortLargeArray outSHData = new ShortLargeArray(outData.length);
                             if (p.get(HIGH_ABS))
                                 for (long i = 0; i < outData.length; i++)

@@ -42,7 +42,7 @@ import java.io.IOException;
 import javax.imageio.stream.ImageInputStream;
 import pl.edu.icm.jscic.dataarrays.DataArrayType;
 import pl.edu.icm.jlargearrays.LogicLargeArray;
-import pl.edu.icm.jlargearrays.ByteLargeArray;
+import pl.edu.icm.jlargearrays.UnsignedByteLargeArray;
 import pl.edu.icm.jlargearrays.DoubleLargeArray;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
 import pl.edu.icm.jlargearrays.IntLargeArray;
@@ -67,7 +67,7 @@ public class ReadBinarySectionData
         int[] vlens = model.vlens;
         long[] ind = model.ind;
         LogicLargeArray[] boolArrs = model.boolArrs;
-        ByteLargeArray[] byteArrs = model.byteArrs;
+        UnsignedByteLargeArray[] byteArrs = model.byteArrs;
         ShortLargeArray[] shortArrs = model.shortArrs;
         IntLargeArray[] intArrs = model.intArrs;
         FloatLargeArray[] floatArrs = model.floatArrs;

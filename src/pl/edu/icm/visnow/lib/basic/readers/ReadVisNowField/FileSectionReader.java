@@ -48,7 +48,7 @@ import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.jscic.dataarrays.StringDataArray;
 import pl.edu.icm.jscic.utils.TileUtils;
 import pl.edu.icm.jlargearrays.LogicLargeArray;
-import pl.edu.icm.jlargearrays.ByteLargeArray;
+import pl.edu.icm.jlargearrays.UnsignedByteLargeArray;
 import pl.edu.icm.jlargearrays.DoubleLargeArray;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
 import pl.edu.icm.jlargearrays.IntLargeArray;
@@ -81,7 +81,7 @@ public class FileSectionReader
     protected int nComps;
     protected long nData;
     protected LogicLargeArray[] boolArrs;
-    protected ByteLargeArray[] byteArrs;
+    protected UnsignedByteLargeArray[] byteArrs;
     protected ShortLargeArray[] shortArrs;
     protected IntLargeArray[] intArrs;
     protected FloatLargeArray[] floatArrs;
@@ -244,13 +244,13 @@ public class FileSectionReader
                         switch (ar.getType()) {
                             case FIELD_DATA_LOGIC:
                                 LogicLargeArray blTarget = (LogicLargeArray) (ar.produceData(time));
-                                ByteLargeArray blSource = byteArrs[iComp];
+                                UnsignedByteLargeArray blSource = byteArrs[iComp];
                                 for (int i = 0, j = coord; i < nData; i++, j += vlen)
                                     blTarget.setByte(j, blSource.getByte(i));
                                 break;
                             case FIELD_DATA_BYTE:
-                                ByteLargeArray bTarget = ((ByteLargeArray) ar.produceData(time));
-                                ByteLargeArray bSource = byteArrs[iComp];
+                                UnsignedByteLargeArray bTarget = ((UnsignedByteLargeArray) ar.produceData(time));
+                                UnsignedByteLargeArray bSource = byteArrs[iComp];
                                 if (bSource != bTarget) {
                                     if (bTarget.length() == bSource.length())
                                         LargeArrayUtils.arraycopy(bSource, 0, bTarget, 0, bSource.length());

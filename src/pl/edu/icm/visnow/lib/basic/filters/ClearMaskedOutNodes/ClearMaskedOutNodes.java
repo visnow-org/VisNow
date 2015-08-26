@@ -43,7 +43,7 @@ import pl.edu.icm.jscic.CellArray;
 import pl.edu.icm.jscic.CellSet;
 import pl.edu.icm.jscic.IrregularField;
 import pl.edu.icm.jscic.dataarrays.DataArray;
-import pl.edu.icm.jlargearrays.ByteLargeArray;
+import pl.edu.icm.jlargearrays.UnsignedByteLargeArray;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
 import pl.edu.icm.jlargearrays.IntLargeArray;
 import pl.edu.icm.jlargearrays.ShortLargeArray;
@@ -109,7 +109,7 @@ public class ClearMaskedOutNodes extends OutFieldVisualizationModule
                     for (int i = 0; i < nNodes; i++) 
                         if (reindex[i] >= 0)
                             System.arraycopy(inBD, vlen * i, outBD, vlen * reindex[i], vlen);
-                    outIrregularField.addComponent(DataArray.create(new ByteLargeArray(outBD), vlen, inDa.getName()));
+                    outIrregularField.addComponent(DataArray.create(new UnsignedByteLargeArray(outBD), vlen, inDa.getName()));
                     break;
                 case FIELD_DATA_SHORT:
                     short[] inSD = (short[])inDa.getRawArray().getData();

@@ -45,7 +45,7 @@ import java.nio.ByteOrder;
 import java.nio.MappedByteBuffer;
 import java.nio.channels.FileChannel;
 import pl.edu.icm.jlargearrays.LogicLargeArray;
-import pl.edu.icm.jlargearrays.ByteLargeArray;
+import pl.edu.icm.jlargearrays.UnsignedByteLargeArray;
 import pl.edu.icm.jlargearrays.DoubleLargeArray;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
 import pl.edu.icm.jlargearrays.IntLargeArray;
@@ -89,7 +89,7 @@ public class MemoryMappedFileWriter
                 writeLogicLargeArray((LogicLargeArray) f, off, len);
                 break;
             case BYTE:
-                writeByteLargeArray((ByteLargeArray) f, off, len);
+                writeUnsignedByteLargeArray((UnsignedByteLargeArray) f, off, len);
                 break;
             case SHORT:
                 writeShortLargeArray((ShortLargeArray) f, off, len);
@@ -136,7 +136,7 @@ public class MemoryMappedFileWriter
         writerOffset += len * sizeof;
     }
 
-    public void writeByteLargeArray(ByteLargeArray f, long off, long len) throws IOException
+    public void writeUnsignedByteLargeArray(UnsignedByteLargeArray f, long off, long len) throws IOException
     {
         if (off < 0 || len < 0 || off + len > f.length() || off + len < 0) {
             throw new IndexOutOfBoundsException("off < 0 || len < 0 || off + len > f.length()!");

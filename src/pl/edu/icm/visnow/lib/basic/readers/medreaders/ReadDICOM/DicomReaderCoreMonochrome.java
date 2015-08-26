@@ -45,7 +45,7 @@ import javax.imageio.stream.FileImageInputStream;
 import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.visnow.lib.gui.HistoArea;
 import static net.jafama.FastMath.*;
-import pl.edu.icm.jlargearrays.ByteLargeArray;
+import pl.edu.icm.jlargearrays.UnsignedByteLargeArray;
 import pl.edu.icm.jlargearrays.IntLargeArray;
 import pl.edu.icm.jlargearrays.ShortLargeArray;
 import pl.edu.icm.jlargearrays.LargeArrayUtils;
@@ -194,7 +194,7 @@ public class DicomReaderCoreMonochrome extends DicomReaderCore
                     System.out.println("DICOM reader: reading " + nSlices + " slice(s) with auto data detection");
                 }
                 if (bitsAllocated == 8) {
-                    ByteLargeArray bData = new ByteLargeArray(nData);
+                    UnsignedByteLargeArray bData = new UnsignedByteLargeArray(nData);
                     int bgValueGlobal = 0;
 
                     for (int i = 0, i2 = 0; i < entries.size(); i += downsize[2], i2++) {
@@ -414,7 +414,7 @@ public class DicomReaderCoreMonochrome extends DicomReaderCore
                     }
 
                     if (readAs == ReadDICOMShared.READ_AS_HISTOGRAM) {
-                        ByteLargeArray bData = new ByteLargeArray(sData.length());
+                        UnsignedByteLargeArray bData = new UnsignedByteLargeArray(sData.length());
                         int low = lowCrop - bgValueGlobal;
                         long[] histogram = new long[4096];
                         for (int i = 0; i < histogram.length; i++) {
@@ -556,7 +556,7 @@ public class DicomReaderCoreMonochrome extends DicomReaderCore
                     }
 
                     if (readAs == ReadDICOMShared.READ_AS_HISTOGRAM) {
-                        ByteLargeArray bData = new ByteLargeArray(iData.length());
+                        UnsignedByteLargeArray bData = new UnsignedByteLargeArray(iData.length());
                         int low = lowCrop - bgValueGlobal;
                         long[] histogram = new long[2048];
                         for (int i = 0; i < histogram.length; i++) {
@@ -626,7 +626,7 @@ public class DicomReaderCoreMonochrome extends DicomReaderCore
                     System.out.println("DICOM reader: reading " + nSlices + " slice(s) with byte data normalized to <" + lowCrop + " " + highCrop + ">");
                 }
 
-                ByteLargeArray bData = new ByteLargeArray(nData);
+                UnsignedByteLargeArray bData = new UnsignedByteLargeArray(nData);
                 int bgValueGlobal = 0;
 
                 for (int i = 0, i2 = 0; i < entries.size(); i += downsize[2], i2++) {
@@ -847,7 +847,7 @@ public class DicomReaderCoreMonochrome extends DicomReaderCore
                         System.out.println("DICOM reader: reading volume with auto data detection");
                     }
                     if (bitsAllocated == 8) {
-                        ByteLargeArray bData = new ByteLargeArray(nData);
+                        UnsignedByteLargeArray bData = new UnsignedByteLargeArray(nData);
                         int bgValueGlobal = 0;
 
                         int bgValue = readDicomArrayMonochromeFrames_8bit(entry, bData, dims, downsize);
@@ -927,7 +927,7 @@ public class DicomReaderCoreMonochrome extends DicomReaderCore
                         }
 
                         if (readAs == ReadDICOMShared.READ_AS_HISTOGRAM) {
-                            ByteLargeArray bData = new ByteLargeArray(sData.length());
+                            UnsignedByteLargeArray bData = new UnsignedByteLargeArray(sData.length());
                             int low = lowCrop - bgValueGlobal;
                             long[] histogram = new long[4096];
                             for (int i = 0; i < histogram.length; i++) {
@@ -999,7 +999,7 @@ public class DicomReaderCoreMonochrome extends DicomReaderCore
                         }
 
                         if (readAs == ReadDICOMShared.READ_AS_HISTOGRAM) {
-                            ByteLargeArray bData = new ByteLargeArray(iData.length());
+                            UnsignedByteLargeArray bData = new UnsignedByteLargeArray(iData.length());
                             int low = lowCrop - bgValueGlobal;
                             long[] histogram = new long[2048];
                             for (int i = 0; i < histogram.length; i++) {
@@ -1069,7 +1069,7 @@ public class DicomReaderCoreMonochrome extends DicomReaderCore
                         System.out.println("DICOM reader: reading volume with byte data normalized to <" + lowCrop + " " + highCrop + ">");
                     }
 
-                    ByteLargeArray bData = new ByteLargeArray(nData);
+                    UnsignedByteLargeArray bData = new UnsignedByteLargeArray(nData);
                     int bgValue = readDicomArrayMonochromeFrames_Cropped(entry, bData, dims, downsize, lowCrop, highCrop, false);
 
                     if (withProgress) {
@@ -1093,9 +1093,9 @@ public class DicomReaderCoreMonochrome extends DicomReaderCore
                         System.out.println("DICOM reader: reading frames with auto data detection");
                     }
                     if (bitsAllocated == 8) {
-                        ByteLargeArray[] bData = new ByteLargeArray[nFrames];
+                        UnsignedByteLargeArray[] bData = new UnsignedByteLargeArray[nFrames];
                         for (int i = 0; i < bData.length; i++) {
-                            bData[i] = new ByteLargeArray(nData);                            
+                            bData[i] = new UnsignedByteLargeArray(nData);                            
                         }
                         int bgValueGlobal = 0;
 
@@ -1188,9 +1188,9 @@ public class DicomReaderCoreMonochrome extends DicomReaderCore
                         }
 
                         if (readAs == ReadDICOMShared.READ_AS_HISTOGRAM) {
-                            ByteLargeArray[] bData = new ByteLargeArray[nFrames];
+                            UnsignedByteLargeArray[] bData = new UnsignedByteLargeArray[nFrames];
                             for (int i = 0; i < bData.length; i++) {
-                                bData[i] = new ByteLargeArray(nData);
+                                bData[i] = new UnsignedByteLargeArray(nData);
                             }
                             int low = lowCrop - bgValueGlobal;
                             long[] histogram = new long[4096];
@@ -1279,9 +1279,9 @@ public class DicomReaderCoreMonochrome extends DicomReaderCore
                         }
 
                         if (readAs == ReadDICOMShared.READ_AS_HISTOGRAM) {
-                            ByteLargeArray[] bData = new ByteLargeArray[nFrames];
+                            UnsignedByteLargeArray[] bData = new UnsignedByteLargeArray[nFrames];
                             for (int i = 0; i < bData.length; i++) {
-                                bData[i] = new ByteLargeArray(nData);                                
+                                bData[i] = new UnsignedByteLargeArray(nData);                                
                             }
                             int low = lowCrop - bgValueGlobal;
                             long[] histogram = new long[2048];
@@ -1365,9 +1365,9 @@ public class DicomReaderCoreMonochrome extends DicomReaderCore
                         System.out.println("DICOM reader: reading frames with byte data normalized to <" + lowCrop + " " + highCrop + ">");
                     }
 
-                    ByteLargeArray[] bData = new ByteLargeArray[nFrames];
+                    UnsignedByteLargeArray[] bData = new UnsignedByteLargeArray[nFrames];
                     for (int i = 0; i < bData.length; i++) {
-                        bData[i] = new ByteLargeArray(nData);                        
+                        bData[i] = new UnsignedByteLargeArray(nData);                        
                     }
                     int bgValue = readDicomArrayMonochromeFrames_Cropped(entry, bData, dims, downsize, lowCrop, highCrop, false, framesRangeLow, framesRangeUp);
 
@@ -1387,7 +1387,7 @@ public class DicomReaderCoreMonochrome extends DicomReaderCore
         return null;
     }
 
-    private int readDicomArrayOffsetMonochrome_8bit(DICOMSortingEntry entry, ByteLargeArray bData, long offset, int[] dims, int[] downsize)
+    private int readDicomArrayOffsetMonochrome_8bit(DICOMSortingEntry entry, UnsignedByteLargeArray bData, long offset, int[] dims, int[] downsize)
     {
         if (entry == null || bData == null || dims == null || downsize == null) {
             return Integer.MAX_VALUE;
@@ -1583,7 +1583,7 @@ public class DicomReaderCoreMonochrome extends DicomReaderCore
         return bgValue;
     }
 
-    private int readDicomArrayMonochromeFrames_8bit(DICOMSortingEntry entry, ByteLargeArray bData, int[] dims, int[] downsize)
+    private int readDicomArrayMonochromeFrames_8bit(DICOMSortingEntry entry, UnsignedByteLargeArray bData, int[] dims, int[] downsize)
     {
         if (entry == null || bData == null || dims == null || downsize == null) {
             return Integer.MAX_VALUE;
@@ -1804,7 +1804,7 @@ public class DicomReaderCoreMonochrome extends DicomReaderCore
         return bgValue;
     }
 
-    private int readDicomArrayMonochromeFrames_8bit(DICOMSortingEntry entry, ByteLargeArray[] bData, int[] dims, int[] downsize, int framesRangeLow, int framesRangeUp)
+    private int readDicomArrayMonochromeFrames_8bit(DICOMSortingEntry entry, UnsignedByteLargeArray[] bData, int[] dims, int[] downsize, int framesRangeLow, int framesRangeUp)
     {
         if (entry == null || bData == null || dims == null || downsize == null) {
             return Integer.MAX_VALUE;
@@ -3322,7 +3322,7 @@ public class DicomReaderCoreMonochrome extends DicomReaderCore
         return bgValue;
     }
 
-    private int readDicomArrayOffsetMonochrome_Cropped(DICOMSortingEntry entry, ByteLargeArray bData, long offset, int[] dims, int[] downsize, int lowCrop, int highCrop, boolean nativeCrop)
+    private int readDicomArrayOffsetMonochrome_Cropped(DICOMSortingEntry entry, UnsignedByteLargeArray bData, long offset, int[] dims, int[] downsize, int lowCrop, int highCrop, boolean nativeCrop)
     {
         if (entry == null || bData == null || dims == null || downsize == null) {
             return Integer.MAX_VALUE;
@@ -3690,7 +3690,7 @@ public class DicomReaderCoreMonochrome extends DicomReaderCore
         return bgValue;
     }
 
-    private int readDicomArrayMonochromeFrames_Cropped(DICOMSortingEntry entry, ByteLargeArray bData, int[] dims, int[] downsize, int lowCrop, int highCrop, boolean nativeCrop)
+    private int readDicomArrayMonochromeFrames_Cropped(DICOMSortingEntry entry, UnsignedByteLargeArray bData, int[] dims, int[] downsize, int lowCrop, int highCrop, boolean nativeCrop)
     {
         if (entry == null || bData == null || dims == null || downsize == null) {
             return Integer.MAX_VALUE;
@@ -4120,7 +4120,7 @@ public class DicomReaderCoreMonochrome extends DicomReaderCore
         return bgValue;
     }
 
-    private int readDicomArrayMonochromeFrames_Cropped(DICOMSortingEntry entry, ByteLargeArray[] bData, int[] dims, int[] downsize, int lowCrop, int highCrop, boolean nativeCrop, int framesRangeLow, int framesRangeUp)
+    private int readDicomArrayMonochromeFrames_Cropped(DICOMSortingEntry entry, UnsignedByteLargeArray[] bData, int[] dims, int[] downsize, int lowCrop, int highCrop, boolean nativeCrop, int framesRangeLow, int framesRangeUp)
     {
         if (entry == null || bData == null || dims == null || downsize == null) {
             return Integer.MAX_VALUE;

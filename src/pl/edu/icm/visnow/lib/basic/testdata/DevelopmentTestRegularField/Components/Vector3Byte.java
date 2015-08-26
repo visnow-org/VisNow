@@ -38,7 +38,7 @@
 //</editor-fold>
 package pl.edu.icm.visnow.lib.basic.testdata.DevelopmentTestRegularField.Components;
 
-import pl.edu.icm.jlargearrays.ByteLargeArray;
+import pl.edu.icm.jlargearrays.UnsignedByteLargeArray;
 
 import org.apache.log4j.Logger;
 
@@ -99,7 +99,7 @@ public final class Vector3Byte extends AbstractComponent
             length *= dims[i];
         }
 
-        data = new ByteLargeArray(length, false);
+        data = new UnsignedByteLargeArray(length, false);
 
         Thread[] workThreads = new Thread[nThreads];
         for (int i = 0; i < workThreads.length; i++) {
@@ -147,9 +147,9 @@ public final class Vector3Byte extends AbstractComponent
                                 z = 5.0 / ((double) dims[2] - 1.0) * (double) k;
                                 dist0 = sqrt((x - x0) * (x - x0) + (y - y0) * (y - y0) + (z - z0) * (z - z0));
 
-                                ((ByteLargeArray) data).setByte(veclen * (i + dims[0] * (j + k * dims[1])) + 0, (byte) ((byte) 0xFF & (byte) (-150.0 * (x - x0) / (dist0 * dist0 * dist0))));
-                                ((ByteLargeArray) data).setByte(veclen * (i + dims[0] * (j + k * dims[1])) + 1, (byte) ((byte) 0xFF & (byte) (-150.0 * (y - y0) / (dist0 * dist0 * dist0))));
-                                ((ByteLargeArray) data).setByte(veclen * (i + dims[0] * (j + k * dims[1])) + 2, (byte) ((byte) 0xFF & (byte) (-150.0 * (z - z0) / (dist0 * dist0 * dist0))));
+                                ((UnsignedByteLargeArray) data).setByte(veclen * (i + dims[0] * (j + k * dims[1])) + 0, (byte) ((byte) 0xFF & (byte) (-150.0 * (x - x0) / (dist0 * dist0 * dist0))));
+                                ((UnsignedByteLargeArray) data).setByte(veclen * (i + dims[0] * (j + k * dims[1])) + 1, (byte) ((byte) 0xFF & (byte) (-150.0 * (y - y0) / (dist0 * dist0 * dist0))));
+                                ((UnsignedByteLargeArray) data).setByte(veclen * (i + dims[0] * (j + k * dims[1])) + 2, (byte) ((byte) 0xFF & (byte) (-150.0 * (z - z0) / (dist0 * dist0 * dist0))));
                             }
                         }
                     }
@@ -162,9 +162,9 @@ public final class Vector3Byte extends AbstractComponent
                             z = 2.5;
                             dist0 = sqrt((x - x0) * (x - x0) + (y - y0) * (y - y0) + (z - z0) * (z - z0));
 
-                            ((ByteLargeArray) data).setByte(veclen * (i + dims[0] * j) + 0, (byte) ((byte) 0xFF & (byte) (-150.0 * (x - x0) / (dist0 * dist0 * dist0))));
-                            ((ByteLargeArray) data).setByte(veclen * (i + dims[0] * j) + 1, (byte) ((byte) 0xFF & (byte) (-150.0 * (y - y0) / (dist0 * dist0 * dist0))));
-                            ((ByteLargeArray) data).setByte(veclen * (i + dims[0] * j) + 2, (byte) ((byte) 0xFF & (byte) (-150.0 * (z - z0) / (dist0 * dist0 * dist0))));
+                            ((UnsignedByteLargeArray) data).setByte(veclen * (i + dims[0] * j) + 0, (byte) ((byte) 0xFF & (byte) (-150.0 * (x - x0) / (dist0 * dist0 * dist0))));
+                            ((UnsignedByteLargeArray) data).setByte(veclen * (i + dims[0] * j) + 1, (byte) ((byte) 0xFF & (byte) (-150.0 * (y - y0) / (dist0 * dist0 * dist0))));
+                            ((UnsignedByteLargeArray) data).setByte(veclen * (i + dims[0] * j) + 2, (byte) ((byte) 0xFF & (byte) (-150.0 * (z - z0) / (dist0 * dist0 * dist0))));
                         }
                     }
                     break;
@@ -175,9 +175,9 @@ public final class Vector3Byte extends AbstractComponent
                         z = 2.5;
                         dist0 = sqrt((x - x0) * (x - x0) + (y - y0) * (y - y0) + (z - z0) * (z - z0));
 
-                        ((ByteLargeArray) data).setByte(veclen * i + 0, (byte) ((byte) 0xFF & (byte) (-150.0 * (x - x0) / (dist0 * dist0 * dist0))));
-                        ((ByteLargeArray) data).setByte(veclen * i + 1, (byte) ((byte) 0xFF & (byte) (-150.0 * (y - y0) / (dist0 * dist0 * dist0))));
-                        ((ByteLargeArray) data).setByte(veclen * i + 2, (byte) ((byte) 0xFF & (byte) (-150.0 * (z - z0) / (dist0 * dist0 * dist0))));
+                        ((UnsignedByteLargeArray) data).setByte(veclen * i + 0, (byte) ((byte) 0xFF & (byte) (-150.0 * (x - x0) / (dist0 * dist0 * dist0))));
+                        ((UnsignedByteLargeArray) data).setByte(veclen * i + 1, (byte) ((byte) 0xFF & (byte) (-150.0 * (y - y0) / (dist0 * dist0 * dist0))));
+                        ((UnsignedByteLargeArray) data).setByte(veclen * i + 2, (byte) ((byte) 0xFF & (byte) (-150.0 * (z - z0) / (dist0 * dist0 * dist0))));
                     }
                     break;
                 default:
