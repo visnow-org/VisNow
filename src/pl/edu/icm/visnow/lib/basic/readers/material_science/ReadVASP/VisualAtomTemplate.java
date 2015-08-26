@@ -40,9 +40,9 @@ import com.sun.j3d.utils.geometry.*;
 import javax.media.j3d.*;
 import javax.vecmath.*;
 import java.awt.*;
+import pl.edu.icm.visnow.geometries.visualObjects.VisualObject;
 import pl.edu.icm.visnow.geometries.geometryTemplates.Glyph;
 import pl.edu.icm.visnow.geometries.geometryTemplates.ScalarTemplates;
-import pl.edu.icm.datasets.dataarrays.VisualObject;
 
 /**
  *
