@@ -49,7 +49,7 @@ import javax.swing.JLabel;
 //import javax.swing.SwingUtilities;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
-import static net.jafama.FastMath.*;
+import static org.apache.commons.math3.util.FastMath.*;
 //import org.apache.log4j.Logger;
 //import pl.edu.icm.visnow.lib.utils.SwingInstancer;
 //import pl.edu.icm.visnow.system.main.VisNow;

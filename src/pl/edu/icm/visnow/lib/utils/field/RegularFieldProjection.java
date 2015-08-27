@@ -42,7 +42,7 @@ import pl.edu.icm.jscic.RegularField;
 import pl.edu.icm.jscic.dataarrays.DataArrayType;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
 import pl.edu.icm.visnow.geometries.parameters.RegularField3DParams;
-import static net.jafama.FastMath.*;
+import static org.apache.commons.math3.util.FastMath.*;
 import pl.edu.icm.jlargearrays.ComplexFloatLargeArray;
 import pl.edu.icm.jlargearrays.LargeArray;
 import pl.edu.icm.jlargearrays.LargeArrayType;

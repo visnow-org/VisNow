@@ -47,7 +47,7 @@ import java.util.ArrayList;
 import javax.imageio.stream.FileImageInputStream;
 import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.visnow.lib.gui.HistoArea;
-import static net.jafama.FastMath.*;
+import static org.apache.commons.math3.util.FastMath.*;
 import pl.edu.icm.jlargearrays.UnsignedByteLargeArray;
 import pl.edu.icm.jlargearrays.IntLargeArray;
 import pl.edu.icm.jlargearrays.ShortLargeArray;

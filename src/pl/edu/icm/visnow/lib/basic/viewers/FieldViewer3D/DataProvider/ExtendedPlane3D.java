@@ -55,7 +55,7 @@ import pl.edu.icm.visnow.geometries.objects.generics.OpenLineAttributes;
 import pl.edu.icm.visnow.geometries.objects.generics.OpenMaterial;
 import pl.edu.icm.visnow.geometries.objects.generics.OpenShape3D;
 import pl.edu.icm.visnow.geometries.objects.generics.OpenTransparencyAttributes;
-import static net.jafama.FastMath.*;
+import static org.apache.commons.math3.util.FastMath.*;
 
 /**
  *

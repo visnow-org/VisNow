@@ -38,7 +38,7 @@ package pl.edu.icm.visnow.lib.basic.filters.PeronaMalikDiffusion;
 
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.Future;
-import static net.jafama.FastMath.*;
+import static org.apache.commons.math3.util.FastMath.*;
 import pl.edu.icm.jscic.RegularField;
 import pl.edu.icm.jscic.dataarrays.DataArray;
 import org.apache.log4j.Logger;

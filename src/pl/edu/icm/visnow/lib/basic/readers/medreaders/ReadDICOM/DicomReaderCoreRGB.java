@@ -45,7 +45,7 @@ import java.io.File;
 import java.io.IOException;
 import java.util.ArrayList;
 import pl.edu.icm.jscic.dataarrays.DataArray;
-import static net.jafama.FastMath.*;
+import static org.apache.commons.math3.util.FastMath.*;
 import pl.edu.icm.jlargearrays.UnsignedByteLargeArray;
 import pl.edu.icm.jlargearrays.IntLargeArray;
 

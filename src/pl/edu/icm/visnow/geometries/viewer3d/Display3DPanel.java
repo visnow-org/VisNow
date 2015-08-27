@@ -96,7 +96,7 @@ import pl.edu.icm.visnow.lib.utils.YUVSaver;
 import pl.edu.icm.visnow.lib.utils.events.MouseRestingEvent;
 import pl.edu.icm.visnow.lib.utils.events.MouseRestingListener;
 import pl.edu.icm.visnow.system.main.VisNow;
-import static net.jafama.FastMath.*;
+import static org.apache.commons.math3.util.FastMath.*;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
 import pl.edu.icm.visnow.geometries.viewer3d.MoviesManager.Camera;
 import pl.edu.icm.visnow.geometries.viewer3d.MoviesManager.CameraView;

@@ -58,7 +58,7 @@ import pl.edu.icm.visnow.geometries.objects.GeometryObject;
 import pl.edu.icm.visnow.lib.basic.viewers.FieldViewer3D.Geometry.GeometryParams;
 import pl.edu.icm.visnow.lib.basic.viewers.FieldViewer3D.ViewPanels.OrthosliceNumberChangedEvent;
 import pl.edu.icm.visnow.lib.utils.SwingInstancer;
-import static net.jafama.FastMath.*;
+import static org.apache.commons.math3.util.FastMath.*;
 import pl.edu.icm.jscic.dataarrays.DataArrayType;
 import pl.edu.icm.jscic.DataContainerSchema;
 import pl.edu.icm.jscic.dataarrays.ByteDataArray;

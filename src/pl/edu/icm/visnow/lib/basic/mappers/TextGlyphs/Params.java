@@ -42,7 +42,7 @@ import pl.edu.icm.visnow.engine.core.ParameterEgg;
 import pl.edu.icm.visnow.engine.core.ParameterType;
 import pl.edu.icm.visnow.engine.core.Parameters;
 import pl.edu.icm.visnow.geometries.parameters.FontParams;
-import static net.jafama.FastMath.*;
+import static org.apache.commons.math3.util.FastMath.*;
 
 /**
  *

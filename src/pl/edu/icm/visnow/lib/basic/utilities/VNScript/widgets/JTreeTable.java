@@ -84,7 +84,7 @@ import javax.swing.table.*;
 import java.awt.event.*;
 
 import java.util.EventObject;
-import static net.jafama.FastMath.*;
+import static org.apache.commons.math3.util.FastMath.*;
 
 /**
  * This example shows how to create a simple JTreeTable component,

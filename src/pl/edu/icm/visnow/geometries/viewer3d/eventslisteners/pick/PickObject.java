@@ -67,7 +67,7 @@ import pl.edu.icm.visnow.geometries.utils.transform.LocalToWindow;
 import pl.edu.icm.visnow.geometries.viewer3d.ObjRotate;
 import pl.edu.icm.visnow.lib.templates.visualization.modules.VisualizationModule;
 import pl.edu.icm.visnow.lib.basic.viewers.HapticViewer3D.controller.pointer3d.IViewPointer;
-import static net.jafama.FastMath.*;
+import static org.apache.commons.math3.util.FastMath.*;
 import pl.edu.icm.jscic.utils.MatrixMath;
 
 /**

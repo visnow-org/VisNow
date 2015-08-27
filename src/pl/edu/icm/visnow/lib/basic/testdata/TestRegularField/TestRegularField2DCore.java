@@ -40,7 +40,7 @@ package pl.edu.icm.visnow.lib.basic.testdata.TestRegularField;
 
 import java.util.ArrayList;
 import java.util.List;
-import static net.jafama.FastMath.sqrt;
+import static org.apache.commons.math3.util.FastMath.*;
 import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.jlargearrays.LogicLargeArray;
 import pl.edu.icm.jlargearrays.UnsignedByteLargeArray;

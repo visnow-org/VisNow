@@ -47,7 +47,7 @@ import javax.vecmath.Point2d;
 import javax.vecmath.Point3d;
 import javax.vecmath.Vector3d;
 import pl.edu.icm.visnow.lib.utils.SwingInstancer;
-import static net.jafama.FastMath.*;
+import static org.apache.commons.math3.util.FastMath.*;
 
 /**
  * Utility class for doing local->window transformations for case where

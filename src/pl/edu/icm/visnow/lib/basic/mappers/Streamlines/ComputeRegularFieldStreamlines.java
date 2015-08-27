@@ -49,7 +49,7 @@ import pl.edu.icm.visnow.lib.utils.numeric.ODE.Deriv;
 import pl.edu.icm.visnow.lib.utils.numeric.ODE.RungeKutta;
 import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
-import static net.jafama.FastMath.*;
+import static org.apache.commons.math3.util.FastMath.*;
 import org.apache.log4j.Logger;
 import pl.edu.icm.jscic.cells.CellType;
 import pl.edu.icm.jscic.dataarrays.DataArrayType;

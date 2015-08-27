@@ -41,7 +41,7 @@ package pl.edu.icm.visnow.lib.basic.testdata.TestRegularField;
 import pl.edu.icm.visnow.engine.core.ProgressAgent;
 import java.util.ArrayList;
 import java.util.List;
-import static net.jafama.FastMath.*;
+import static org.apache.commons.math3.util.FastMath.*;
 import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.jlargearrays.UnsignedByteLargeArray;
 import pl.edu.icm.jlargearrays.FloatLargeArray;

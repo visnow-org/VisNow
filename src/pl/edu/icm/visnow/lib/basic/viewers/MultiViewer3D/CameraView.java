@@ -52,7 +52,7 @@ import java.awt.event.MouseEvent;
 import javax.media.j3d.*;
 import pl.edu.icm.visnow.geometries.objects.GeometryObject;
 import pl.edu.icm.visnow.geometries.utils.transform.LocalToWindow;
-import static net.jafama.FastMath.*;
+import static org.apache.commons.math3.util.FastMath.*;
 
 class CameraView
 {

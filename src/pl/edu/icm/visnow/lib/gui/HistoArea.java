@@ -39,7 +39,7 @@ package pl.edu.icm.visnow.lib.gui;
 import java.awt.Color;
 import java.awt.Graphics;
 import javax.swing.JPanel;
-import static net.jafama.FastMath.*;
+import static org.apache.commons.math3.util.FastMath.*;
 
 /**
  * @author Bartosz Borucki (babor@icm.edu.pl)

@@ -47,7 +47,7 @@ import pl.edu.icm.jscic.dataarrays.ComplexDataArray;
 import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.jscic.dataarrays.LogicDataArray;
 import pl.edu.icm.jscic.dataarrays.StringDataArray;
-import static net.jafama.FastMath.*;
+import static org.apache.commons.math3.util.FastMath.*;
 import pl.edu.icm.jlargearrays.LogicLargeArray;
 
 /**

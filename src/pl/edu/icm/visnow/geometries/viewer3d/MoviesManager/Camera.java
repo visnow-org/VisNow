@@ -1,23 +1,13 @@
 package pl.edu.icm.visnow.geometries.viewer3d.MoviesManager;
 
-import java.awt.Dimension;
-import javax.media.j3d.BoundingSphere;
+import static java.lang.Math.PI;
 import javax.media.j3d.BranchGroup;
-import javax.media.j3d.Canvas3D;
 import javax.media.j3d.PointLight;
 import javax.media.j3d.Transform3D;
-import javax.swing.JFrame;
 import javax.vecmath.Color3f;
-import javax.vecmath.Matrix3d;
-import javax.vecmath.Point3d;
-import javax.vecmath.Point3f;
-import javax.vecmath.Vector3d;
-import javax.vecmath.Vector3f;
-import static net.jafama.FastMath.PI;
 import pl.edu.icm.visnow.geometries.geometryTemplates.Reper;
 import pl.edu.icm.visnow.geometries.objects.generics.OpenBranchGroup;
 import pl.edu.icm.visnow.geometries.objects.generics.OpenTransformGroup;
-import pl.edu.icm.visnow.geometries.viewer3d.Display3DPanel;
 import pl.edu.icm.visnow.geometries.viewer3d.ObjRotate;
 
 /**

@@ -46,7 +46,7 @@ import pl.edu.icm.jscic.cells.Cell;
 import pl.edu.icm.jscic.cells.TetrahedronPosition;
 import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
-import static net.jafama.FastMath.*;
+import static org.apache.commons.math3.util.FastMath.*;
 import pl.edu.icm.jscic.cells.CellType;
 
 /**

@@ -47,7 +47,7 @@ import javax.media.j3d.*;
 import javax.vecmath.*;
 import pl.edu.icm.visnow.geometries.objects.generics.OpenAppearance;
 import pl.edu.icm.visnow.geometries.objects.generics.OpenMaterial;
-import static net.jafama.FastMath.*;
+import static org.apache.commons.math3.util.FastMath.*;
 
 class CameraView
 {

@@ -42,7 +42,7 @@ import pl.edu.icm.jlargearrays.UnsignedByteLargeArray;
 
 import org.apache.log4j.Logger;
 
-import static net.jafama.FastMath.*;
+import static org.apache.commons.math3.util.FastMath.*;
 
 /**
  * Class creating data array consisting of 3-dimensional <tt>byte</tt> vectors.

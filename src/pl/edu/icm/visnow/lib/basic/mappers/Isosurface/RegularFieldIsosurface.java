@@ -56,7 +56,7 @@ import pl.edu.icm.jlargearrays.FloatLargeArray;
 import pl.edu.icm.visnow.lib.utils.isosurface.AddEdges;
 import pl.edu.icm.visnow.lib.utils.isosurface.IsoEdges;
 import pl.edu.icm.visnow.lib.utils.isosurface.IsoTriangles;
-import static net.jafama.FastMath.*;
+import static org.apache.commons.math3.util.FastMath.*;
 import pl.edu.icm.jscic.cells.CellType;
 import pl.edu.icm.jlargearrays.LargeArray;
 import pl.edu.icm.jlargearrays.LogicLargeArray;

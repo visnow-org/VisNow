@@ -38,7 +38,7 @@
 //</editor-fold>
 package pl.edu.icm.visnow.lib.utils.numeric.minimization;
 
-import static net.jafama.FastMath.*;
+import static org.apache.commons.math3.util.FastMath.*;
 import java.util.ArrayList;
 import pl.edu.icm.visnow.lib.utils.events.MinimizationStepEvent;
 import pl.edu.icm.visnow.lib.utils.events.MinimizationStepListener;

@@ -37,7 +37,7 @@
 package pl.edu.icm.visnow.lib.basic.utilities.KernelEditor;
 
 import java.util.Arrays;
-import static net.jafama.FastMath.*;
+import static org.apache.commons.math3.util.FastMath.*;
 import pl.edu.icm.jscic.RegularField;
 import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.jscic.utils.VectorMath;

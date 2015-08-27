@@ -47,7 +47,7 @@ import java.awt.geom.Point2D;
 import java.util.ArrayList;
 import java.util.Vector;
 import pl.edu.icm.visnow.lib.basic.viewers.Viewer2D.Display2DPanel;
-import static net.jafama.FastMath.*;
+import static org.apache.commons.math3.util.FastMath.*;
 
 /**
  * @author Bartosz Borucki (babor@icm.edu.pl)

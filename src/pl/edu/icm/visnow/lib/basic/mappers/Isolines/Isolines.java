@@ -61,7 +61,7 @@ import pl.edu.icm.visnow.lib.types.VNField;
 import pl.edu.icm.visnow.lib.types.VNIrregularField;
 import pl.edu.icm.visnow.lib.utils.SwingInstancer;
 import pl.edu.icm.visnow.lib.utils.geometry2D.GeometryObject2D;
-import static net.jafama.FastMath.*;
+import static org.apache.commons.math3.util.FastMath.*;
 import pl.edu.icm.jscic.utils.RegularFieldNeighbors;
 import pl.edu.icm.visnow.lib.utils.geometry2D.GeometryObject2DStruct;
 

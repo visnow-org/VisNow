@@ -34,7 +34,7 @@ import pl.edu.icm.visnow.lib.gui.ComponentBasedUI.value.ComponentValueUI;
 
 import javax.swing.JLabel;
 import javax.swing.JTextField;
-import static net.jafama.FastMath.*;
+import static org.apache.commons.math3.util.FastMath.*;
 import pl.edu.icm.jscic.RegularField;
 
 /**

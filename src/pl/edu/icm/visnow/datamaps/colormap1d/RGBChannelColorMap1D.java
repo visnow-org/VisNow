@@ -45,7 +45,7 @@ import java.util.Collections;
 import java.util.LinkedList;
 import java.util.List;
 import pl.edu.icm.visnow.datamaps.ColorMapManager;
-import static net.jafama.FastMath.*;
+import static org.apache.commons.math3.util.FastMath.*;
 
 /**
  * @author Michał Łyczek (lyczek@icm.edu.pl)

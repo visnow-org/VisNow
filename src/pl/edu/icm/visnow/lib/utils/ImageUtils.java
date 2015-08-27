@@ -66,7 +66,7 @@ import org.apache.commons.imaging.ImageWriteException;
 import org.apache.commons.imaging.Imaging;
 import org.apache.commons.imaging.ImagingConstants;
 import org.apache.commons.imaging.formats.tiff.constants.TiffConstants;
-import static net.jafama.FastMath.*;
+import static org.apache.commons.math3.util.FastMath.*;
 import org.apache.commons.imaging.ImageInfo;
 import static org.apache.commons.imaging.ImageInfo.ColorType.*;
 import org.apache.log4j.Logger;

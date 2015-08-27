@@ -40,7 +40,7 @@ import com.sun.j3d.utils.behaviors.mouse.MouseRotate;
 import javax.media.j3d.*;
 import javax.vecmath.Point3d;
 import javax.vecmath.Vector3f;
-import static net.jafama.FastMath.*;
+import static org.apache.commons.math3.util.FastMath.*;
 
 /**
  *

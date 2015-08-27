@@ -60,7 +60,7 @@ import pl.edu.icm.visnow.lib.basic.viewers.HapticViewer3D.model.devices.haptics.
 import pl.edu.icm.visnow.lib.basic.viewers.HapticViewer3D.model.haptic_forces.forces.IForce;
 import pl.edu.icm.visnow.lib.basic.viewers.HapticViewer3D.model.haptic_forces.forces.IForceListModel;
 import pl.edu.icm.visnow.lib.basic.viewers.HapticViewer3D.gui.DeviceGUITab;
-import static net.jafama.FastMath.*;
+import static org.apache.commons.math3.util.FastMath.*;
 
 /**
  *

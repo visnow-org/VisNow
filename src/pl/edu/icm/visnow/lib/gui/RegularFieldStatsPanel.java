@@ -40,7 +40,7 @@ import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Graphics;
 import javax.swing.JPanel;
-import static net.jafama.FastMath.*;
+import static org.apache.commons.math3.util.FastMath.*;
 import org.apache.log4j.Logger;
 import pl.edu.icm.jscic.DataContainerSchema;
 import pl.edu.icm.jscic.utils.EngineeringFormattingUtils;
