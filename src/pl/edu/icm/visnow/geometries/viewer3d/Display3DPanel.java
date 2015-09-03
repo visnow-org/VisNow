@@ -2192,6 +2192,10 @@ public class Display3DPanel
         mouseZoom.setTransformGroup(universe.getViewingPlatform().getViewPlatformTransform());
     }
     
+    /**
+     * Set the camera transform group for the java3D MouseRotate, MouseTranslate and MouseZoom objects 
+     */
+    
     public void moveCameraView()
     {
         mouseRotate.setTransformGroup(transformObjCamera);

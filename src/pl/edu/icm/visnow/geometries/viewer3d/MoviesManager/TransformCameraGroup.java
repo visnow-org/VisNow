@@ -5,8 +5,12 @@ import javax.media.j3d.Transform3D;
 import pl.edu.icm.visnow.geometries.objects.generics.OpenTransformGroup;
 
 /**
- *
- * @author norkap
+ * @author Norbert Kapiński (norkap@icm.edu.pl) University of Warsaw,
+ * Interdisciplinary Centre for Mathematical and Computational Modelling
+ * 
+ * This class extends the OpenTranfromGroup class to allow addition of the listeners for monitoring transformation change.
+ * 
+ * 
  */
 
 
@@ -58,7 +62,7 @@ public class TransformCameraGroup extends OpenTransformGroup{
     /**
      * adds a transform change listener to the list
      * @param l listener
-     * @return 
+     * @return true (as specified by Collection.add)
      */
     
     public boolean addTransformCameraGroupListener(Listener l){
@@ -68,7 +72,7 @@ public class TransformCameraGroup extends OpenTransformGroup{
     /**
      * removes a transform changed listener from the list
      * @param l listener
-     * @return 
+     * @return true if this list contained the specified element
      */
     
     public boolean removeTransformCameraGroupListener(Listener l){

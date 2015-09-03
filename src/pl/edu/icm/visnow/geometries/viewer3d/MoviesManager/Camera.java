@@ -67,8 +67,8 @@ public class Camera implements ObjRotate.Listener, TransformCameraGroup.Listener
     }
     
     /**
-     * set initial camera transform 
-     * @param transform 
+     * set camera transform 
+     * @param transform - new transform of the camera
      */
 
     public void setCameraTransform(Transform3D transform) {
