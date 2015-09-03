@@ -9,11 +9,17 @@ import javax.media.j3d.Transform3D;
 import javax.swing.JFrame;
 import javax.vecmath.Color3f;
 import javax.vecmath.Matrix3d;
+import javax.vecmath.Matrix3f;
 import javax.vecmath.Point3d;
 import javax.vecmath.Point3f;
 import javax.vecmath.Vector3d;
 import javax.vecmath.Vector3f;
 import static net.jafama.FastMath.PI;
+import pl.edu.icm.jlargearrays.DoubleLargeArray;
+import pl.edu.icm.jlargearrays.FloatLargeArray;
+import pl.edu.icm.jscic.RegularField;
+import pl.edu.icm.jscic.TimeData;
+import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.visnow.geometries.geometryTemplates.Reper;
 import pl.edu.icm.visnow.geometries.objects.generics.OpenBranchGroup;
 import pl.edu.icm.visnow.geometries.objects.generics.OpenTransformGroup;
@@ -140,5 +146,37 @@ public class Camera implements ObjRotate.Listener{
 
     public void addCameraWindowCloseListener(CameraWindowCloseListener listener) {
         cameraView.addWindowCloseListener(listener);
+    }
+    
+    /**
+     * returns current camera transform
+     * @return 
+     */
+    
+    public Transform3D getCameraTransform(){
+        Transform3D transform = new Transform3D();
+        cameraView.getViewPlatformTransformGroup().getTransform(transform);
+        return transform;
+    }
+    
+    /**
+     * This method returns camera rotation (idx - 0), position (idx - 1) and fov (idx - 2) as separate DoubleLargeArray. 
+     * @return 
+     */
+    
+    public DoubleLargeArray[] getCameraParamsAsTimeStepData(){
+        Transform3D t = getCameraTransform();
+        Matrix3d rot = new Matrix3d();
+        Vector3d pos = new Vector3d();
+        t.get(rot, pos);
+        
+        DoubleLargeArray rotation = new DoubleLargeArray(new double[]
+        {rot.m00, rot.m01, rot.m02, 
+         rot.m10, rot.m11, rot.m12, 
+         rot.m20, rot.m21, rot.m22});
+        DoubleLargeArray position = new DoubleLargeArray(new double[]{pos.x, pos.y, pos.z});
+        DoubleLargeArray fov = new DoubleLargeArray(new double[]{cameraView.getView().getFieldOfView()});
+        
+        return new DoubleLargeArray[]{rotation, position, fov};
     }
 }
