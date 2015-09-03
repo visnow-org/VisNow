@@ -15,18 +15,35 @@ public class TransformCameraGroup extends OpenTransformGroup{
     
     ArrayList<Listener> listeners = new ArrayList<>();
     
+    /**
+     * creates a new transform camera group
+     */
     public TransformCameraGroup(){
         
     }
+    
+    /**
+     * creates a new transform camera group with a specific name
+     * @param name 
+     */
     
     public TransformCameraGroup(String name){
         super.setName(name);
     }
     
+    /**
+     * interface for camera group transform changed listeners
+     */
     public interface Listener{
         public void transformCameraGroupChanged(Transform3D newTransform);
     }
     
+    /**
+     * sets new transform of the transform camera group
+     * @param newTransform - new transform
+     */
+    
+    @Override
     public void setTransform(Transform3D newTransform){
         super.setTransform(newTransform);
         fireTransformChanged(newTransform);
@@ -38,9 +55,21 @@ public class TransformCameraGroup extends OpenTransformGroup{
             l.transformCameraGroupChanged(newTransform);
     }
     
+    /**
+     * adds a transform change listener to the list
+     * @param l listener
+     * @return 
+     */
+    
     public boolean addTransformCameraGroupListener(Listener l){
         return listeners.add(l);
     }
+    
+    /**
+     * removes a transform changed listener from the list
+     * @param l listener
+     * @return 
+     */
     
     public boolean removeTransformCameraGroupListener(Listener l){
         return listeners.remove(l);

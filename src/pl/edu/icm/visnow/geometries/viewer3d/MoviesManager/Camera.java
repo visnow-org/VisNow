@@ -21,8 +21,9 @@ public class Camera implements ObjRotate.Listener, TransformCameraGroup.Listener
     
     private OpenBranchGroup geometryObject;
     private CameraView cameraView;
-    private OpenTransformGroup transformObject;
     private PointLight light;
+    private Transform3D sceneTransform;
+    private Transform3D cameraTransform;
     
     /**
      * init geometry object, camera view and camera light.
@@ -41,6 +42,8 @@ public class Camera implements ObjRotate.Listener, TransformCameraGroup.Listener
         light.setCapability(PointLight.ALLOW_ATTENUATION_WRITE);
         light.setCapability(PointLight.ALLOW_INFLUENCING_BOUNDS_WRITE);
         
+        sceneTransform = new Transform3D();
+        cameraTransform = new Transform3D();
     }
     
     /**
@@ -53,12 +56,12 @@ public class Camera implements ObjRotate.Listener, TransformCameraGroup.Listener
     }
     
     /**
-     * set initial camera transform object
-     * @param transformObjCamera 
+     * set initial camera transform 
+     * @param transform 
      */
 
-    public void setTransformObj(OpenTransformGroup transformObjCamera) {
-        this.transformObject = transformObjCamera;
+    public void setCameraTransform(Transform3D transform) {
+        cameraTransform.set(transform);
     }
 
     /**
@@ -70,16 +73,28 @@ public class Camera implements ObjRotate.Listener, TransformCameraGroup.Listener
     }
     
     /**
-     * initial transform is multiply by the new scene transform so the camera view can remain invariant
+     * camera transform is multiplied by the new scene transform so the camera view can remain invariant
      * @param newTransform new transform of the scene
      */
 
     @Override
     public void sceneTransformChanged(Transform3D newTransform) {
-        Transform3D transform = new Transform3D();
-        transformObject.getTransform(transform);
+        sceneTransform.set(newTransform);
         Transform3D cameraViewTransform = new Transform3D();
-        cameraViewTransform.mul(newTransform, transform);
+        cameraViewTransform.mul(newTransform, cameraTransform);
+        cameraView.sceneTransformChanged(cameraViewTransform);
+    }
+    
+    /**
+     * scene transform is multiplied by the new camera transform so the camera view can remain invariant
+     * @param newTransform new transform of the camera
+     */
+    
+    @Override
+    public void transformCameraGroupChanged(Transform3D newTransform) {
+        cameraTransform.set(newTransform);
+        Transform3D cameraViewTransform = new Transform3D();
+        cameraViewTransform.mul(sceneTransform, newTransform);
         cameraView.sceneTransformChanged(cameraViewTransform);
     }
     
@@ -132,12 +147,5 @@ public class Camera implements ObjRotate.Listener, TransformCameraGroup.Listener
         cameraView.addWindowCloseListener(listener);
     }
 
-    @Override
-    public void transformCameraGroupChanged(Transform3D newTransform) {
-        Transform3D transform = new Transform3D();
-        cameraView.getViewPlatformTransformGroup().getTransform(transform);
-        Transform3D cameraViewTransform = new Transform3D();
-        cameraViewTransform.mul(newTransform, transform);
-        cameraView.sceneTransformChanged(cameraViewTransform);
-    }
+
 }
