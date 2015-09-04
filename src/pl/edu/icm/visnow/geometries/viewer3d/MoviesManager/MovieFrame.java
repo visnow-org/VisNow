@@ -3,17 +3,19 @@ package pl.edu.icm.visnow.geometries.viewer3d.MoviesManager;
 import javax.media.j3d.GeometryArray;
 import javax.media.j3d.IndexedLineStripArray;
 import javax.vecmath.Point3d;
-import static net.jafama.FastMath.sqrt;
 import pl.edu.icm.visnow.geometries.geometryTemplates.Glyph;
 import pl.edu.icm.visnow.geometries.geometryTemplates.Templates;
 import pl.edu.icm.visnow.geometries.objects.GeometryObject;
 import pl.edu.icm.visnow.geometries.objects.generics.OpenBranchGroup;
 import pl.edu.icm.visnow.geometries.objects.generics.OpenShape3D;
-import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.pick.MyPoint3d;
 
 /**
- *
- * @author norkap
+ * @author Norbert Kapiński (norkap@icm.edu.pl) University of Warsaw,
+ * Interdisciplinary Centre for Mathematical and Computational Modelling
+ * 
+ * This class holds information about Camera parameters such as geometry, fov or light.
+ * Information about scene and camera object transformations are provided through listeners mechanisms and are used to recalculate camera view, so it  remains invariant.
+ * 
  */
 
 

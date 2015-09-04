@@ -103,6 +103,7 @@ import pl.edu.icm.visnow.geometries.viewer3d.MoviesManager.CameraView;
 import pl.edu.icm.visnow.geometries.viewer3d.MoviesManager.CameraWindowCloseListener;
 import pl.edu.icm.visnow.geometries.viewer3d.MoviesManager.MovieFrame;
 import pl.edu.icm.visnow.geometries.viewer3d.MoviesManager.MoviesManager;
+import pl.edu.icm.visnow.geometries.viewer3d.MoviesManager.TransformCameraGroup;
 
 
 /**
@@ -165,7 +166,7 @@ public class Display3DPanel
     
     protected OpenBranchGroup cameraGroup = new OpenBranchGroup("cameraGroup");
     protected OpenBranchGroup objCamera = new OpenBranchGroup("camera");
-    protected OpenTransformGroup transformObjCamera = new OpenTransformGroup("camera transform");
+    protected TransformCameraGroup transformObjCamera = new TransformCameraGroup("camera transform");
     protected OpenBranchGroup cameraLight = new OpenBranchGroup("camera light");
     protected Camera camera = new Camera();
     
@@ -659,7 +660,6 @@ public class Display3DPanel
         //        mouseRotate.setupCallback(objReper); // it is not needed, because Java3D calls objRotate.setTranform which fires callback to the reper
         
         //Add camera BGs to the scene
-        camera.setTransformObj(transformObjCamera);
         objCamera.addChild(transformObjCamera);
         cameraGroup.addChild(objCamera);
         objScene.addChild(cameraGroup);
@@ -667,6 +667,7 @@ public class Display3DPanel
         objRotate.addChild(cameraLight);
         universe.addBranchGraph(camera.getRootBG());
         objRotate.addTransformListener(camera);
+        transformObjCamera.addTransformCameraGroupListener(camera);
     }
 
     @Override
@@ -846,6 +847,7 @@ public class Display3DPanel
         transformObjCamera.setTransform(ltw);
 
         /*refreash camera view*/
+        camera.setCameraTransform(ltw);
         objRotate.getTransform(tempTransform);
         camera.sceneTransformChanged(tempTransform);
         
@@ -935,6 +937,8 @@ public class Display3DPanel
             }
         } else if (evt.getKeyChar() == 'c') {
             moveCamera();
+        } else if (evt.getKeyChar() == 'v') {
+            moveCameraView();
         } else if (evt.getKeyChar() == 'o') {
             moveScene();
         } else if (evt.getKeyChar() == 'p') {
@@ -2186,6 +2190,17 @@ public class Display3DPanel
         mouseRotate.setTransformGroup(universe.getViewingPlatform().getViewPlatformTransform());
         mouseTranslate.setTransformGroup(universe.getViewingPlatform().getViewPlatformTransform());
         mouseZoom.setTransformGroup(universe.getViewingPlatform().getViewPlatformTransform());
+    }
+    
+    /**
+     * Set the camera transform group for the java3D MouseRotate, MouseTranslate and MouseZoom objects 
+     */
+    
+    public void moveCameraView()
+    {
+        mouseRotate.setTransformGroup(transformObjCamera);
+        mouseTranslate.setTransformGroup(transformObjCamera);
+        mouseZoom.setTransformGroup(transformObjCamera);
     }
 
     public void moveScene()
