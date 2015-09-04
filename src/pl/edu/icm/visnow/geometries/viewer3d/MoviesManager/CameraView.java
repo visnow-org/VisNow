@@ -40,6 +40,14 @@ package pl.edu.icm.visnow.geometries.viewer3d.MoviesManager;
  *
  * @author Bartosz Borucki (babor@icm.edu.pl) University of Warsaw,
  * Interdisciplinary Centre for Mathematical and Computational Modelling
+ * 
+ * 
+ * @author Norbert Kapiński (norkap@icm.edu.pl) University of Warsaw,
+ * Interdisciplinary Centre for Mathematical and Computational Modelling
+ * 
+ * This class holds information about the camera view.
+ * 
+ * 
  */
 import java.awt.BasicStroke;
 import java.awt.Color;
@@ -47,8 +55,6 @@ import java.awt.Font;
 import java.awt.GraphicsConfiguration;
 import java.awt.GraphicsEnvironment;
 import java.awt.event.KeyEvent;
-import java.awt.event.MouseAdapter;
-import java.awt.event.MouseEvent;
 import javax.media.j3d.*;
 import pl.edu.icm.visnow.geometries.objects.GeometryObject;
 import pl.edu.icm.visnow.geometries.utils.transform.LocalToWindow;
@@ -342,7 +348,7 @@ public class CameraView
     }
     
     /**
-     * 
+     * Sets the new camera view platform.
      * @param newTransform new transform for the camera view
      */
 
@@ -352,7 +358,7 @@ public class CameraView
 
     
     /**
-     * 
+     * Sets the new field of view of the camera
      * @param fov fov of the camera 
      */
     public void setFieldOfView(double fov) {
@@ -367,6 +373,10 @@ public class CameraView
         viewFrame.setVisible(true);
     }
 
+    /**
+     * 
+     * @param listener listener of the camera frame close action. 
+     */
     public void addWindowCloseListener(CameraWindowCloseListener listener) {
         viewFrame.addCameraWindowCloseListener(listener);
     }

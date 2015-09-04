@@ -5,25 +5,20 @@ import javax.media.j3d.PointLight;
 import javax.media.j3d.Transform3D;
 import javax.vecmath.Color3f;
 import javax.vecmath.Matrix3d;
-import javax.vecmath.Matrix3f;
-import javax.vecmath.Point3d;
-import javax.vecmath.Point3f;
 import javax.vecmath.Vector3d;
-import javax.vecmath.Vector3f;
 import static net.jafama.FastMath.PI;
 import pl.edu.icm.jlargearrays.DoubleLargeArray;
-import pl.edu.icm.jlargearrays.FloatLargeArray;
-import pl.edu.icm.jscic.RegularField;
-import pl.edu.icm.jscic.TimeData;
-import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.visnow.geometries.geometryTemplates.Reper;
 import pl.edu.icm.visnow.geometries.objects.generics.OpenBranchGroup;
-import pl.edu.icm.visnow.geometries.objects.generics.OpenTransformGroup;
 import pl.edu.icm.visnow.geometries.viewer3d.ObjRotate;
 
 /**
- *
- * @author norkap
+ * @author Norbert Kapiński (norkap@icm.edu.pl) University of Warsaw,
+ * Interdisciplinary Centre for Mathematical and Computational Modelling
+ * 
+ * This class holds information about Camera parameters such as geometry, fov or light.
+ * Information about scene and camera object transformations are provided through listeners mechanisms and are used to recalculate camera view, so it  remains invariant.
+ * 
  */
 
 
