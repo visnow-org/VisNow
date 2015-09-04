@@ -28,7 +28,7 @@ public class TransformCameraGroup extends OpenTransformGroup{
     
     /**
      * creates a new transform camera group with a specific name
-     * @param name 
+     * @param name specific name for the camera transform group.
      */
     
     public TransformCameraGroup(String name){
@@ -72,7 +72,7 @@ public class TransformCameraGroup extends OpenTransformGroup{
     /**
      * removes a transform changed listener from the list
      * @param l listener
-     * @return true if this list contained the specified element
+     * @return true if this list contained the specified element, false otherwise.
      */
     
     public boolean removeTransformCameraGroupListener(Listener l){

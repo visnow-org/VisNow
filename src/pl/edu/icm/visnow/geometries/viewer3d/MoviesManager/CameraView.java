@@ -374,7 +374,7 @@ public class CameraView
     }
 
     /**
-     * 
+     * Adds listener of the camera frame close action.
      * @param listener listener of the camera frame close action. 
      */
     public void addWindowCloseListener(CameraWindowCloseListener listener) {
