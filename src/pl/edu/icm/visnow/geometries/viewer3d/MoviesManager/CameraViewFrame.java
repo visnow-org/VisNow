@@ -4,8 +4,12 @@ import java.awt.BorderLayout;
 import javax.media.j3d.Canvas3D;
 
 /**
- *
- * @author norkap
+ * @author Norbert Kapiński (norkap@icm.edu.pl) University of Warsaw,
+ * Interdisciplinary Centre for Mathematical and Computational Modelling
+ * 
+ * 
+ * 
+ * 
  */
 
 
