@@ -40,6 +40,7 @@ package pl.edu.icm.visnow.lib.basic.mappers.ObjectFlow;
 
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
+import pl.edu.icm.jlargearrays.LargeArray;
 import pl.edu.icm.jscic.Field;
 import pl.edu.icm.jscic.IrregularField;
 import pl.edu.icm.jscic.RegularField;
@@ -71,8 +72,8 @@ public class ObjectFlow extends OutFieldVisualizationModule
     protected boolean ignoreUI = false;
     protected boolean isTransparencyMask = false;
     protected LogicLargeArray transparencyMask;
-    protected int[] from;
-    protected int[] to;
+    protected LargeArray from;
+    protected LargeArray to;
 
     public ObjectFlow()
     {
@@ -143,11 +144,11 @@ public class ObjectFlow extends OutFieldVisualizationModule
             int frame = params.getFrame();
             LogicLargeArray inMask = inField.getMask(frame);
             if (inMask != null)
-                for (int i = 0; i < inMask.length(); i++) {
+                for (long i = 0; i < inMask.length(); i++) {
                     outMask.setByte(i, inMask.getByte(i));
                 }
-            for (int i = 0; i < outField.getNNodes(); i++)
-                transparencyMask.setBoolean(i, (frame >= from[i] - 1) && (frame <= to[i] + 1));
+            for (long i = 0; i < outField.getNNodes(); i++)
+                transparencyMask.setBoolean(i, (frame >= from.getInt(i) - 1) && (frame <= to.getInt(i) + 1));
         }
     }
 
@@ -178,11 +179,11 @@ public class ObjectFlow extends OutFieldVisualizationModule
                 ignoreUI = true;
                 updateUI();
                 ignoreUI = false;
-                outField = inField.cloneDeep();
+                outField = inField.cloneShallow();
                 if (inField.getComponent("from") != null) {
                     transparencyMask = new LogicLargeArray(outField.getNNodes(), true);
-                    from = inField.getComponent("from").getRawIntArray().getData();
-                    to = inField.getComponent("to").getRawIntArray().getData();
+                    from = inField.getComponent("from").getRawArray();
+                    to = inField.getComponent("to").getRawArray();
                     isTransparencyMask = true;
                     outField.setTransparencyMask(transparencyMask);
                 }
