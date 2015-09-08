@@ -13,11 +13,11 @@ import pl.edu.icm.visnow.geometries.objects.generics.OpenBranchGroup;
 import pl.edu.icm.visnow.geometries.objects.generics.OpenShape3D;
 
 /**
- * @author Norbert Kapiński (norkap@icm.edu.pl) University of Warsaw,
- * Interdisciplinary Centre for Mathematical and Computational Modelling
  * 
  * This class holds information about a single movie frame.
  * 
+ * @author Norbert Kapiński (norkap@icm.edu.pl) University of Warsaw,
+ * Interdisciplinary Centre for Mathematical and Computational Modelling
  * 
  */
 

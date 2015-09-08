@@ -4,10 +4,10 @@ import java.util.ArrayList;
 import org.apache.log4j.Logger;
 
 /**
+ * This class holds and manage information about key frames of a movie.
+ * 
  * @author Norbert Kapiński (norkap@icm.edu.pl) University of Warsaw,
  * Interdisciplinary Centre for Mathematical and Computational Modelling
- * 
- * This class holds and manage information about key frames of a movie.
  * 
  * 
  */
