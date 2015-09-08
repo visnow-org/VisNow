@@ -863,17 +863,43 @@ public class Display3DPanel
         camera.addCameraWindowCloseListener(this);
         camera.show();
     }
-
+    
+    /**
+     * Adds new key frame to the list stored in movies manager and creates new geometry objects in the scene.
+     */
     public void addKeyFrame() {
+        //creates new key frame
         Transform3D transform = new Transform3D();
         transformObjCamera.getTransform(transform);
-        
-        Vector3d p = new Vector3d();
-        transform.get(p);
-        MovieFrame keyFrame = new MovieFrame(new Point3d(p.x, p.y, p.z));
-        
-        addChild(keyFrame.getOutObject());
+        MovieFrame keyFrame = new MovieFrame(new Transform3D(transform));
         moviesManager.addKeyFrame(keyFrame);
+        
+        //add key frame marker to the scene
+        addChild(keyFrame.getOutObject());
+        
+        //update GUI
+        controlsPanel.updateKeyFrameList(moviesManager.getKeyFrames());
+    }
+    
+    /**
+     * Remove selected key frames from the movies manager list and their corresponding geometry objects from the scene.
+     * @param names array consisting of the keyFrames names to be removed 
+     */
+    public void removeKeyFrames(String[] names){
+        ArrayList<MovieFrame> keyFrames; 
+        MovieFrame keyFrame;
+        for (String name : names) {
+            keyFrames = moviesManager.getKeyFrames();
+            for (int i = 0; i<keyFrames.size();i++) {
+                keyFrame = keyFrames.get(i);
+                if(name.equals(keyFrame.toString())){
+                    removeChild(keyFrame.getOutObject());
+                    moviesManager.removeKeyFrame(i);
+                    break;
+                }
+            }
+        }
+        controlsPanel.updateKeyFrameList(moviesManager.getKeyFrames());
     }
     
     /**
