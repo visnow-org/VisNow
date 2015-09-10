@@ -98,6 +98,13 @@ import pl.edu.icm.visnow.lib.utils.events.MouseRestingListener;
 import pl.edu.icm.visnow.system.main.VisNow;
 import static net.jafama.FastMath.*;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
+import pl.edu.icm.jscic.CellSet;
+import pl.edu.icm.jscic.IrregularField;
+import pl.edu.icm.visnow.geometries.objects.CellSetGeometry;
+import pl.edu.icm.visnow.geometries.objects.FieldGeometry;
+import pl.edu.icm.visnow.geometries.objects.Geometry2D;
+import pl.edu.icm.visnow.geometries.objects.IrregularFieldGeometry;
+import pl.edu.icm.visnow.geometries.parameters.PresentationParams;
 import pl.edu.icm.visnow.geometries.viewer3d.MoviesManager.Camera;
 import pl.edu.icm.visnow.geometries.viewer3d.MoviesManager.CameraView;
 import pl.edu.icm.visnow.geometries.viewer3d.MoviesManager.CameraWindowCloseListener;
@@ -879,6 +886,31 @@ public class Display3DPanel
         
         //update GUI
         controlsPanel.updateKeyFrameList(moviesManager.getKeyFrames());
+    }
+    
+    public void createTrajectorie(){
+        /*moviesManager.createInterpolatedCameraTrajectoryFromKeyFrames();
+        IrregularField field = moviesManager.getTrajectorie();
+        CellSet cs = field.getCellSet(0);
+        cs.generateDisplayData(field.getCurrentCoords());
+        IrregularFieldGeometry irregularFieldGeometry = new IrregularFieldGeometry();
+        irregularFieldGeometry.setIgnoreUpdate(true);
+        irregularFieldGeometry.setPresentationParams(new PresentationParams());
+        irregularFieldGeometry.setData(field, "");
+        irregularFieldGeometry.setIgnoreUpdate(false);
+        
+        GeometryObject outObj = new GeometryObject("trajectorie");
+        irregularFieldGeometry.updateGeometry();
+        for (Geometry2D geom2D : irregularFieldGeometry.getGeometries2D())
+            outObj.addGeometry2D(geom2D);
+
+        for (CellSetGeometry csGeometry : irregularFieldGeometry.getCellSetGeometries())
+            outObj.addGeometry2D(csGeometry.getColormapLegend());
+
+        outObj.setExtents(field.getExtents());
+        addChild(outObj);*/
+        
+        addChild(moviesManager.createTrajectorieGeometry());
     }
     
     /**

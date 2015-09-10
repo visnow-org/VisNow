@@ -163,7 +163,7 @@ public class ComputeRegularFieldStreamlines extends ComputeStreamlines
     
     
     
-    private static class InterpolateTo3DLines implements Runnable
+    public static class InterpolateTo3DLines implements Runnable
     {
         int iThread;
         int nThreads;
