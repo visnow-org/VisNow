@@ -47,7 +47,6 @@ public class GUI extends javax.swing.JPanel
 {
 
     protected Params params = null;
-    protected Field field = null;
 
     /**
      * Creates new form EmptyVisnowModuleGUI
@@ -136,7 +135,6 @@ public class GUI extends javax.swing.JPanel
 
     public void setInData(Field field)
     {
-        this.field = field;
         animationPanel.setNFrames(field.getNFrames());
         animationPanel.setTimeRange(field.getStartTime(), field.getEndTime());
         animationPanel.setTimeUnit(field.getTimeUnit());

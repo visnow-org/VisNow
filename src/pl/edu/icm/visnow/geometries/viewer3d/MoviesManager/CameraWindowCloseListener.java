@@ -1,8 +1,10 @@
 package pl.edu.icm.visnow.geometries.viewer3d.MoviesManager;
 
 /**
- *
- * @author norkap
+ * @author Norbert Kapiński (norkap@icm.edu.pl) University of Warsaw,
+ * Interdisciplinary Centre for Mathematical and Computational Modelling
+ * 
+ * 
  */
 
 
