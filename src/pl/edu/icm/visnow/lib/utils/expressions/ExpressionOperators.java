@@ -38,8 +38,7 @@
 //</editor-fold>
 package pl.edu.icm.visnow.lib.utils.expressions;
 
-import net.jafama.FastMath;
-import static net.jafama.FastMath.*;
+import static org.apache.commons.math3.util.FastMath.*;
 
 /**
  *
@@ -1981,7 +1980,7 @@ public class ExpressionOperators
                     {
                         float[] result = new float[LEN];
                         for (int i = 0; i < LEN; i++) {
-                            result[i] = (float) FastMath.random();
+                            result[i] = (float) random();
                         }
                         return result;
                     }
@@ -1991,7 +1990,7 @@ public class ExpressionOperators
                     {
                         double[] result = new double[LEN];
                         for (int i = 0; i < LEN; i++) {
-                            result[i] = FastMath.random();
+                            result[i] = random();
                         }
                         return result;
                     }

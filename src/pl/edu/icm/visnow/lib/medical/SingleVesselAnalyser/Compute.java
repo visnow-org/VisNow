@@ -50,7 +50,7 @@ import pl.edu.icm.visnow.lib.utils.events.MessagedChangeEvent;
 import pl.edu.icm.visnow.lib.utils.field.ExtendMargins;
 import pl.edu.icm.visnow.lib.utils.numeric.SGapproximation.PolynomialApproximation;
 import pl.edu.icm.visnow.lib.utils.numeric.ShortScalarHeapSort;
-import static net.jafama.FastMath.*;
+import static org.apache.commons.math3.util.FastMath.*;
 import pl.edu.icm.jlargearrays.LargeArray;
 import pl.edu.icm.jlargearrays.LogicLargeArray;
 import pl.edu.icm.jlargearrays.ShortLargeArray;

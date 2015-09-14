@@ -40,10 +40,10 @@ package pl.edu.icm.visnow.lib.basic.testdata.TestRegularField;
 
 import java.util.ArrayList;
 import java.util.List;
-import static net.jafama.FastMath.sqrt;
+import static org.apache.commons.math3.util.FastMath.*;
 import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.jlargearrays.LogicLargeArray;
-import pl.edu.icm.jlargearrays.ByteLargeArray;
+import pl.edu.icm.jlargearrays.UnsignedByteLargeArray;
 import pl.edu.icm.jlargearrays.ComplexFloatLargeArray;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
 import pl.edu.icm.jlargearrays.IntLargeArray;
@@ -62,7 +62,7 @@ public class TestRegularField2DCore
     private final ProgressAgent progressAgent;
 
     private FloatLargeArray dataGaussians, dataGaussians1, dataGaussians2, dataGaussiansGradient, dataTime0, dataTime1, dataTime2, dataTime3;
-    private ByteLargeArray dataByteGaussians;
+    private UnsignedByteLargeArray dataByteGaussians;
     private ShortLargeArray dataShortGaussians;
     private IntLargeArray dataIntGaussians;
     private ComplexFloatLargeArray dataComplexGaussians;
@@ -205,7 +205,7 @@ public class TestRegularField2DCore
         if (gaussians2Q) dataGaussians2 = new FloatLargeArray(n, false);
         if (gaussiansGradientQ) dataGaussiansGradient = new FloatLargeArray(2 * n, false);
         if (byteGaussiansQ) {
-            dataByteGaussians = new ByteLargeArray(n, false);
+            dataByteGaussians = new UnsignedByteLargeArray(n, false);
             if (dataGaussians == null) dataGaussians = new FloatLargeArray(n, false);
         }
         if (shortGaussiansQ) dataShortGaussians = new ShortLargeArray(n, false);

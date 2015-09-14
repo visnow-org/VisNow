@@ -36,7 +36,7 @@
  exception statement from your version. */
 package pl.edu.icm.visnow.lib.basic.filters.SplineInterpolation;
 
-import static net.jafama.FastMath.*;
+import static org.apache.commons.math3.util.FastMath.*;
 
 import org.apache.log4j.Logger;
 

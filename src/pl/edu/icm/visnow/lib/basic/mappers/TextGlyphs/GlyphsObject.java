@@ -60,7 +60,7 @@ import pl.edu.icm.visnow.lib.utils.geometry2D.CXYZString;
 import pl.edu.icm.visnow.system.main.VisNow;
 import pl.edu.icm.visnow.system.utils.usermessage.Level;
 import pl.edu.icm.visnow.system.utils.usermessage.UserMessage;
-import static net.jafama.FastMath.*;
+import static org.apache.commons.math3.util.FastMath.*;
 import pl.edu.icm.jscic.dataarrays.ObjectDataArray;
 
 /**

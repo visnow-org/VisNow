@@ -45,7 +45,7 @@ import pl.edu.icm.jscic.RegularField;
 import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.jlargearrays.LogicLargeArray;
 import pl.edu.icm.jlargearrays.LargeArray;
-import pl.edu.icm.jlargearrays.Utilities;
+import pl.edu.icm.jlargearrays.LargeArrayUtils;
 import pl.edu.icm.visnow.lib.utils.numeric.SGapproximation.PolynomialApproximation;
 
 /**
@@ -124,7 +124,7 @@ public class InterpolateToMesh
                     continue;
                 int vlen = da.getVectorLength();
                 LargeArray inBD = da.getRawArray();
-                LargeArray outBD = Utilities.create(inBD.getType(), vlen * (int) outField.getNNodes(), false);
+                LargeArray outBD = LargeArrayUtils.create(inBD.getType(), vlen * (int) outField.getNNodes(), false);
                 for (int i = 0; i < outField.getNNodes(); i++) {
                     for (int j = 0; j < trueNSpace; j++)
                         p[j] = coords[nSpace * i + j] - origin[j];
@@ -134,7 +134,7 @@ public class InterpolateToMesh
                             q[j] += invAffine[k][j] * p[k];
                     }
                     Object bd = inField.getInterpolatedData(inBD, q[0], q[1], q[2]);
-                    Utilities.arraycopy(bd, 0, outBD, vlen * i, vlen);
+                    LargeArrayUtils.arraycopy(bd, 0, outBD, vlen * i, vlen);
                 }
                 outField.addComponent(DataArray.create(outBD, vlen, da.getName()));
             }

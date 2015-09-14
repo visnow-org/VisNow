@@ -47,7 +47,7 @@ import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.render.FrameModific
 import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.render.FrameRenderedEvent;
 import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.render.FrameRenderedListener;
 import pl.edu.icm.visnow.lib.utils.VisNowCallTrace;
-import static net.jafama.FastMath.*;
+import static org.apache.commons.math3.util.FastMath.*;
 
 /**
  *

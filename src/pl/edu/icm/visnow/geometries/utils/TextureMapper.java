@@ -45,7 +45,7 @@ import pl.edu.icm.jscic.dataarrays.ComplexDataArray;
 import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.visnow.geometries.parameters.ColorComponentParams;
 import pl.edu.icm.visnow.geometries.parameters.DataMappingParams;
-import static net.jafama.FastMath.*;
+import static org.apache.commons.math3.util.FastMath.*;
 import pl.edu.icm.jscic.Field;
 import pl.edu.icm.jscic.RegularField;
 import pl.edu.icm.jlargearrays.LargeArray;

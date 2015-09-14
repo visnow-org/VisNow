@@ -45,8 +45,8 @@ import java.io.File;
 import java.io.IOException;
 import java.util.ArrayList;
 import pl.edu.icm.jscic.dataarrays.DataArray;
-import static net.jafama.FastMath.*;
-import pl.edu.icm.jlargearrays.ByteLargeArray;
+import static org.apache.commons.math3.util.FastMath.*;
+import pl.edu.icm.jlargearrays.UnsignedByteLargeArray;
 import pl.edu.icm.jlargearrays.IntLargeArray;
 
 /**
@@ -154,9 +154,9 @@ public class DicomReaderCoreRGB extends DicomReaderCore
         byte bgValueGlobalB = 0;
 
         System.out.println("DICOM reader: reading " + nSlices + " slice(s) with auto data detection");
-        ByteLargeArray bDataRed = new ByteLargeArray(nData);
-        ByteLargeArray bDataGreen = new ByteLargeArray(nData);
-        ByteLargeArray bDataBlue = new ByteLargeArray(nData);
+        UnsignedByteLargeArray bDataRed = new UnsignedByteLargeArray(nData);
+        UnsignedByteLargeArray bDataGreen = new UnsignedByteLargeArray(nData);
+        UnsignedByteLargeArray bDataBlue = new UnsignedByteLargeArray(nData);
 
         for (int i = 0, i2 = 0; i < entries.size(); i += downsize[2], i2++) {
             if (entries.get(i) == null) {
@@ -364,7 +364,7 @@ public class DicomReaderCoreRGB extends DicomReaderCore
         return outDataArrays;
     }
 
-    private boolean readDicomArrayOffset(DICOMSortingEntry entry, ByteLargeArray bDataR, ByteLargeArray bDataG, ByteLargeArray bDataB, long offset, int[] dims, int[] downsize) throws DicomException
+    private boolean readDicomArrayOffset(DICOMSortingEntry entry, UnsignedByteLargeArray bDataR, UnsignedByteLargeArray bDataG, UnsignedByteLargeArray bDataB, long offset, int[] dims, int[] downsize) throws DicomException
     {
         if (entry == null || bDataR == null || bDataG == null || bDataB == null || dims == null || downsize == null) {
             return false;

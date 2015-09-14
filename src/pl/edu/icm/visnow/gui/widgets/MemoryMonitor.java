@@ -51,7 +51,7 @@ import javax.swing.JProgressBar;
 import javax.swing.SwingUtilities;
 import pl.edu.icm.jlargearrays.MemoryCounter;
 import pl.edu.icm.visnow.system.main.VisNow;
-import static net.jafama.FastMath.*;
+import static org.apache.commons.math3.util.FastMath.*;
 
 /**
  *

@@ -47,7 +47,7 @@ import pl.edu.icm.visnow.engine.core.OutputEgg;
 import pl.edu.icm.visnow.lib.templates.visualization.modules.OutFieldVisualizationModule;
 import pl.edu.icm.visnow.lib.types.VNIrregularField;
 import pl.edu.icm.visnow.lib.utils.SwingInstancer;
-import static net.jafama.FastMath.*;
+import static org.apache.commons.math3.util.FastMath.*;
 import org.apache.log4j.Logger;
 import pl.edu.icm.jscic.cells.CellType;
 import pl.edu.icm.visnow.engine.core.Parameter;

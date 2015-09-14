@@ -42,7 +42,7 @@ import java.io.IOException;
 import java.io.LineNumberReader;
 import pl.edu.icm.jscic.dataarrays.DataArrayType;
 import pl.edu.icm.jlargearrays.LogicLargeArray;
-import pl.edu.icm.jlargearrays.ByteLargeArray;
+import pl.edu.icm.jlargearrays.UnsignedByteLargeArray;
 import pl.edu.icm.jlargearrays.DoubleLargeArray;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
 import pl.edu.icm.jlargearrays.IntLargeArray;
@@ -68,7 +68,7 @@ public class ReadASCIIColumnSectionData
         long[] ind = model.ind;
         int[] coords = model.coords;
         LogicLargeArray[] boolArrs = model.boolArrs;
-        ByteLargeArray[] byteArrs = model.byteArrs;
+        UnsignedByteLargeArray[] byteArrs = model.byteArrs;
         ShortLargeArray[] shortArrs = model.shortArrs;
         IntLargeArray[] intArrs = model.intArrs;
         FloatLargeArray[] floatArrs = model.floatArrs;

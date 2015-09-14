@@ -53,7 +53,7 @@ import pl.edu.icm.visnow.geometries.events.ColorEvent;
 import pl.edu.icm.visnow.geometries.events.ColorListener;
 import pl.edu.icm.visnow.geometries.events.ColorMapChangeListener;
 import pl.edu.icm.visnow.geometries.events.ColorMapEvent;
-import static net.jafama.FastMath.*;
+import static org.apache.commons.math3.util.FastMath.*;
 
 /**
  *

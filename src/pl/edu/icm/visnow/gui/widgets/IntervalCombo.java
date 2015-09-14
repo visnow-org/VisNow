@@ -43,7 +43,7 @@ import java.util.ArrayList;
 import pl.edu.icm.visnow.gui.events.FloatValueModificationEvent;
 import pl.edu.icm.visnow.gui.events.FloatValueModificationListener;
 import pl.edu.icm.visnow.lib.utils.Range;
-import static net.jafama.FastMath.*;
+import static org.apache.commons.math3.util.FastMath.*;
 import org.apache.log4j.Logger;
 import pl.edu.icm.visnow.gui.swingwrappers.ComboBox;
 import pl.edu.icm.visnow.gui.swingwrappers.UserActionListener;

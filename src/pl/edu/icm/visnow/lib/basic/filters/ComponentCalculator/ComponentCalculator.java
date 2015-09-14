@@ -823,7 +823,7 @@ public class ComponentCalculator extends OutFieldVisualizationModule
                         int[] dims = ((RegularField) field).getDims();
                         
                         if (isVariableInUse("coords", variablesInUse) && !vars.containsKey("coords")) {
-                            vars.put("coords", ConvertUtils.convertToDoubleArray(((RegularField)field).getCoordsFromAffine()).getData());
+                            vars.put("coords", ConvertUtils.convertToDoubleLargeArray(((RegularField)field).getCoordsFromAffine()).getData());
                         }                        
                         
                         if (isVariableInUse("coords.0", variablesInUse) && !vars.containsKey("coords.0")) {
@@ -1020,7 +1020,7 @@ public class ComponentCalculator extends OutFieldVisualizationModule
 
                     } else {
                         if (isVariableInUse("coords", variablesInUse) && !vars.containsKey("coords")) {
-                            vars.put("coords", ConvertUtils.convertToDoubleArray(field.getCurrentCoords()).getData());
+                            vars.put("coords", ConvertUtils.convertToDoubleLargeArray(field.getCurrentCoords()).getData());
                         }
 
                         if (isVariableInUse("coords.0", variablesInUse) && !vars.containsKey("coords.0")) {
@@ -1035,7 +1035,7 @@ public class ComponentCalculator extends OutFieldVisualizationModule
                             else if (vars.containsKey("coords.2"))
                                 vars.put("coords.0", vars.get("coords.2"));
                             else
-                                vars.put("coords.0", ConvertUtils.convertToDoubleArray(field.getCurrentCoords()).getData());
+                                vars.put("coords.0", ConvertUtils.convertToDoubleLargeArray(field.getCurrentCoords()).getData());
                         }
 
                         if (isVariableInUse("x", variablesInUse) && !vars.containsKey("x")) {
@@ -1050,7 +1050,7 @@ public class ComponentCalculator extends OutFieldVisualizationModule
                             else if (vars.containsKey("coords.2"))
                                 vars.put("x", vars.get("coords.2"));
                             else
-                                vars.put("x", ConvertUtils.convertToDoubleArray(field.getCurrentCoords()).getData());
+                                vars.put("x", ConvertUtils.convertToDoubleLargeArray(field.getCurrentCoords()).getData());
                         }
 
                         if (field.getNSpace() > 1 && isVariableInUse("coords.1", variablesInUse) && !vars.containsKey("coords.1")) {
@@ -1065,7 +1065,7 @@ public class ComponentCalculator extends OutFieldVisualizationModule
                             else if (vars.containsKey("coords.2"))
                                 vars.put("coords.1", vars.get("coords.2"));
                             else
-                                vars.put("coords.1", ConvertUtils.convertToDoubleArray(field.getCurrentCoords()).getData());
+                                vars.put("coords.1", ConvertUtils.convertToDoubleLargeArray(field.getCurrentCoords()).getData());
                         }
 
                         if (isVariableInUse("y", variablesInUse) && !vars.containsKey("y")) {
@@ -1080,7 +1080,7 @@ public class ComponentCalculator extends OutFieldVisualizationModule
                             else if (vars.containsKey("coords.2"))
                                 vars.put("y", vars.get("coords.2"));
                             else
-                                vars.put("y", ConvertUtils.convertToDoubleArray(field.getCurrentCoords()).getData());
+                                vars.put("y", ConvertUtils.convertToDoubleLargeArray(field.getCurrentCoords()).getData());
                         }
 
                         if (field.getNSpace() > 2 && isVariableInUse("coords.2", variablesInUse) && !vars.containsKey("coords.2")) {
@@ -1095,7 +1095,7 @@ public class ComponentCalculator extends OutFieldVisualizationModule
                             else if (vars.containsKey("coords.1"))
                                 vars.put("coords.2", vars.get("coords.1"));
                             else
-                                vars.put("coords.2", ConvertUtils.convertToDoubleArray(field.getCurrentCoords()).getData());
+                                vars.put("coords.2", ConvertUtils.convertToDoubleLargeArray(field.getCurrentCoords()).getData());
                         }
 
                         if (field.getNSpace() > 2 && isVariableInUse("z", variablesInUse) && !vars.containsKey("z")) {
@@ -1110,7 +1110,7 @@ public class ComponentCalculator extends OutFieldVisualizationModule
                             else if (vars.containsKey("coords.1"))
                                 vars.put("z", vars.get("coords.1"));
                             else
-                                vars.put("z", ConvertUtils.convertToDoubleArray(field.getCurrentCoords()).getData());
+                                vars.put("z", ConvertUtils.convertToDoubleLargeArray(field.getCurrentCoords()).getData());
                         }
 
                     }
@@ -1125,12 +1125,12 @@ public class ComponentCalculator extends OutFieldVisualizationModule
                     if (vars.containsKey("i"))
                         vars.put("index", vars.get("i"));
                     else
-                        vars.put("index", ConvertUtils.convertToFloatArray(field.getIndices(0)).getData());
+                        vars.put("index", ConvertUtils.convertToFloatLargeArray(field.getIndices(0)).getData());
                 } else {
                     if (vars.containsKey("i"))
                         vars.put("index", vars.get("i"));
                     else
-                        vars.put("index", ConvertUtils.convertToDoubleArray(field.getIndices(0)).getData());
+                        vars.put("index", ConvertUtils.convertToDoubleLargeArray(field.getIndices(0)).getData());
                 }
             }
 
@@ -1139,12 +1139,12 @@ public class ComponentCalculator extends OutFieldVisualizationModule
                     if (vars.containsKey("index"))
                         vars.put("i", vars.get("index"));
                     else
-                        vars.put("i", ConvertUtils.convertToFloatArray(field.getIndices(0)).getData());
+                        vars.put("i", ConvertUtils.convertToFloatLargeArray(field.getIndices(0)).getData());
                 } else {
                     if (vars.containsKey("index"))
                         vars.put("i", vars.get("index"));
                     else
-                        vars.put("i", ConvertUtils.convertToDoubleArray(field.getIndices(0)).getData());
+                        vars.put("i", ConvertUtils.convertToDoubleLargeArray(field.getIndices(0)).getData());
                 }
             }
 
@@ -1153,7 +1153,7 @@ public class ComponentCalculator extends OutFieldVisualizationModule
                 if (p.get(PRECISION) == Precision.SINGLE) {
                     vars.put("coords", field.getCurrentCoords().getData());
                 } else {
-                    vars.put("coords.0", ConvertUtils.convertToDoubleArray(field.getCurrentCoords()).getData());
+                    vars.put("coords.0", ConvertUtils.convertToDoubleLargeArray(field.getCurrentCoords()).getData());
                 }
             }
             
@@ -1172,7 +1172,7 @@ public class ComponentCalculator extends OutFieldVisualizationModule
                     } else if (vars.containsKey("z")) {
                         vars.put("coords.0", vars.get("z"));
                     } else {
-                        vars.put("coords.0", ConvertUtils.convertToDoubleArray(field.getCurrentCoords()).getData());
+                        vars.put("coords.0", ConvertUtils.convertToDoubleLargeArray(field.getCurrentCoords()).getData());
                     }
                 }
             }
@@ -1192,7 +1192,7 @@ public class ComponentCalculator extends OutFieldVisualizationModule
                     } else if (vars.containsKey("z")) {
                         vars.put("x", vars.get("z"));
                     } else {
-                        vars.put("x", ConvertUtils.convertToDoubleArray(field.getCurrentCoords()).getData());
+                        vars.put("x", ConvertUtils.convertToDoubleLargeArray(field.getCurrentCoords()).getData());
                     }
                 }
             }
@@ -1212,7 +1212,7 @@ public class ComponentCalculator extends OutFieldVisualizationModule
                     } else if (vars.containsKey("z")) {
                         vars.put("coords.1", vars.get("z"));
                     } else {
-                        vars.put("coords.1", ConvertUtils.convertToDoubleArray(field.getCurrentCoords()).getData());
+                        vars.put("coords.1", ConvertUtils.convertToDoubleLargeArray(field.getCurrentCoords()).getData());
                     }
                 }
             }
@@ -1232,7 +1232,7 @@ public class ComponentCalculator extends OutFieldVisualizationModule
                     } else if (vars.containsKey("z")) {
                         vars.put("y", vars.get("z"));
                     } else {
-                        vars.put("y", ConvertUtils.convertToDoubleArray(field.getCurrentCoords()).getData());
+                        vars.put("y", ConvertUtils.convertToDoubleLargeArray(field.getCurrentCoords()).getData());
                     }
                 }
             }
@@ -1252,7 +1252,7 @@ public class ComponentCalculator extends OutFieldVisualizationModule
                     } else if (vars.containsKey("z")) {
                         vars.put("coords.2", vars.get("z"));
                     } else {
-                        vars.put("coords.2", ConvertUtils.convertToDoubleArray(field.getCurrentCoords()).getData());
+                        vars.put("coords.2", ConvertUtils.convertToDoubleLargeArray(field.getCurrentCoords()).getData());
                     }
                 }
             }
@@ -1272,7 +1272,7 @@ public class ComponentCalculator extends OutFieldVisualizationModule
                     } else if (vars.containsKey("y")) {
                         vars.put("z", vars.get("y"));
                     } else {
-                        vars.put("z", ConvertUtils.convertToDoubleArray(field.getCurrentCoords()).getData());
+                        vars.put("z", ConvertUtils.convertToDoubleLargeArray(field.getCurrentCoords()).getData());
                     }
                 }
             }

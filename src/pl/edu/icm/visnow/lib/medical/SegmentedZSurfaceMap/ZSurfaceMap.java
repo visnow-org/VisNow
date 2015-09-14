@@ -51,7 +51,7 @@ import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.visnow.engine.core.InputEgg;
 import pl.edu.icm.visnow.engine.core.OutputEgg;
 import pl.edu.icm.visnow.lib.types.VNRegularField;
-import static net.jafama.FastMath.*;
+import static org.apache.commons.math3.util.FastMath.*;
 import pl.edu.icm.visnow.engine.core.ModuleCore;
 import pl.edu.icm.visnow.system.main.VisNow;
 

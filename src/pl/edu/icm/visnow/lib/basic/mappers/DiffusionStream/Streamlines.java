@@ -54,7 +54,7 @@ import pl.edu.icm.visnow.lib.types.VNField;
 import pl.edu.icm.visnow.lib.types.VNIrregularField;
 import static pl.edu.icm.jscic.utils.CropDownUtils.*;
 import pl.edu.icm.visnow.lib.utils.SwingInstancer;
-import static net.jafama.FastMath.*;
+import static org.apache.commons.math3.util.FastMath.*;
 import pl.edu.icm.jscic.cells.CellType;
 
 /**

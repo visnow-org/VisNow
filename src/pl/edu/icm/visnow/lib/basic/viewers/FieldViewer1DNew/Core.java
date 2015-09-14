@@ -13,7 +13,7 @@ import org.jfree.chart.plot.PlotOrientation;
 import org.jfree.data.xy.XYSeries;
 import org.jfree.data.xy.XYSeriesCollection;
 import pl.edu.icm.jscic.dataarrays.DataArray;
-import static net.jafama.FastMath.*;
+import static org.apache.commons.math3.util.FastMath.*;
 import pl.edu.icm.jscic.RegularField;
 import pl.edu.icm.jscic.utils.VectorMath;
 import pl.edu.icm.jlargearrays.FloatLargeArray;

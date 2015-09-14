@@ -38,7 +38,7 @@
 //</editor-fold>
 package pl.edu.icm.visnow.geometries.utils;
 
-import static net.jafama.FastMath.*;
+import static org.apache.commons.math3.util.FastMath.*;
 import javax.vecmath.Color3f;
 import pl.edu.icm.visnow.datamaps.ColorMapManager;
 import pl.edu.icm.jscic.DataContainer;

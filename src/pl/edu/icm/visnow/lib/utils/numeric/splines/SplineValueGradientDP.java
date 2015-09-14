@@ -39,7 +39,7 @@
 //</editor-fold>
 package pl.edu.icm.visnow.lib.utils.numeric.splines;
 
-import static net.jafama.FastMath.*;
+import static org.apache.commons.math3.util.FastMath.*;
 
 /**
  *

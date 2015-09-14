@@ -41,7 +41,7 @@ import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.visnow.engine.core.ProgressAgent;
 import pl.edu.icm.jscic.utils.ScalarMath;
 import pl.edu.icm.jlargearrays.LargeArray;
-import pl.edu.icm.jlargearrays.Utilities;
+import pl.edu.icm.jlargearrays.LargeArrayUtils;
 
 /**
  * @author Bartosz Borucki (babor@icm.edu.pl)
@@ -411,7 +411,7 @@ public class Core
         int comp = 0;//params.getComponent();
         int ii, jj, kk;
         LargeArray bData = inField.getComponent(comp).getRawArray();
-        LargeArray bOut = Utilities.create(bData.getType(), N, false);
+        LargeArray bOut = LargeArrayUtils.create(bData.getType(), N, false);
         if (inDims.length == 2) {
             for (int j = 0; j < outDimsL[1]; j++) {
                 jj = j - offsets[1];

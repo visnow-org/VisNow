@@ -48,7 +48,7 @@ import javax.swing.*;
 import javax.swing.event.*;
 import java.io.*;
 import java.util.ArrayList;
-import static net.jafama.FastMath.*;
+import static org.apache.commons.math3.util.FastMath.*;
 
 /**
  *

@@ -42,7 +42,7 @@ import java.awt.event.MouseListener;
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.Hashtable;
-import static net.jafama.FastMath.*;
+import static org.apache.commons.math3.util.FastMath.*;
 //import javax.swing.JFrame;
 import javax.swing.JLabel;
 //import javax.swing.SwingUtilities;

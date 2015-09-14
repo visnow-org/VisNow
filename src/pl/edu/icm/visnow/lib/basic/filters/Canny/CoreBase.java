@@ -39,7 +39,7 @@ package pl.edu.icm.visnow.lib.basic.filters.Canny;
 import java.util.Stack;
 import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.jscic.RegularField;
-import static net.jafama.FastMath.*;
+import static org.apache.commons.math3.util.FastMath.*;
 
 /**
  *

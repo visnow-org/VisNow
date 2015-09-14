@@ -38,7 +38,7 @@ package pl.edu.icm.visnow.lib.basic.filters.PeronaMalikDiffusion;
 
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.Future;
-import static net.jafama.FastMath.*;
+import static org.apache.commons.math3.util.FastMath.*;
 import pl.edu.icm.jscic.RegularField;
 import pl.edu.icm.jscic.dataarrays.DataArray;
 import org.apache.log4j.Logger;
@@ -47,7 +47,7 @@ import pl.edu.icm.jscic.dataarrays.DataArraySchema;
 import pl.edu.icm.jscic.dataarrays.DataArrayType;
 import pl.edu.icm.jscic.dataarrays.FloatDataArray;
 import pl.edu.icm.jscic.utils.ArrayUtils;
-import pl.edu.icm.jscic.utils.ConcurrencyUtils;
+import pl.edu.icm.jlargearrays.ConcurrencyUtils;
 import pl.edu.icm.visnow.system.main.VisNow;
 import pl.edu.icm.visnow.system.utils.usermessage.Level;
 import pl.edu.icm.visnow.engine.core.ProgressAgent;
@@ -98,7 +98,7 @@ public class Core
                     //inDataArray = new FloatDataArray(tmpDataArray.getFData().getData().clone(), 1, tmpDataArray.getName());
                     break;
                 default:
-                    inDataArray = new FloatDataArray(tmpDataArray.getRawFloatArray(), new DataArraySchema(tmpDataArray.getName(), DataArrayType.FIELD_DATA_FLOAT, tmpDataArray.getNElements(), tmpDataArray.getVectorLength()));
+                    inDataArray = new FloatDataArray(tmpDataArray.getRawFloatArray(), new DataArraySchema(tmpDataArray.getName(), DataArrayType.FIELD_DATA_FLOAT, tmpDataArray.getNElements(), tmpDataArray.getVectorLength(), false));
                     break;
             }
 

@@ -50,7 +50,7 @@ import pl.edu.icm.jscic.cells.CellType;
 import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.jlargearrays.LogicLargeArray;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
-import pl.edu.icm.jlargearrays.Utilities;
+import pl.edu.icm.jlargearrays.LargeArrayUtils;
 
 /**
  *
@@ -371,7 +371,7 @@ public class RegularFieldIsolines
                             if (mappedComponents[id] && id != inComponent) {
                                 DataArray da = inField.getComponent(id);
                                 int vl = da.getVectorLength();
-                                Utilities.arraycopy(inField.getInterpolatedData(da.getRawArray(), line[i], line[i + 1], 0.f), 0, outData[iod].produceData(0), l * vl, vl);
+                                LargeArrayUtils.arraycopy(inField.getInterpolatedData(da.getRawArray(), line[i], line[i + 1], 0.f), 0, outData[iod].produceData(0), l * vl, vl);
                                 iod += 1;
                             }
                         }

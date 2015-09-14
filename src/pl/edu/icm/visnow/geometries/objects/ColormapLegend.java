@@ -49,7 +49,7 @@ import javax.swing.JLabel;
 import pl.edu.icm.visnow.geometries.parameters.ColormapLegendParameters;
 import pl.edu.icm.visnow.geometries.utils.transform.LocalToWindow;
 import pl.edu.icm.visnow.lib.utils.Range;
-import static net.jafama.FastMath.*;
+import static org.apache.commons.math3.util.FastMath.*;
 import pl.edu.icm.visnow.geometries.parameters.ComponentColorMap;
 
 /**

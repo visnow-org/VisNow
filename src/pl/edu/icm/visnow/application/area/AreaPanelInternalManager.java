@@ -47,7 +47,7 @@ import pl.edu.icm.visnow.application.area.widgets.PortPanel;
 import pl.edu.icm.visnow.engine.core.Input;
 import pl.edu.icm.visnow.engine.core.Output;
 import pl.edu.icm.visnow.engine.main.Port;
-import static net.jafama.FastMath.*;
+import static org.apache.commons.math3.util.FastMath.*;
 
 /**
  *

@@ -41,8 +41,8 @@ import pl.edu.icm.jscic.RegularField;
 import pl.edu.icm.jscic.RegularFieldInterpolator;
 import pl.edu.icm.visnow.gui.events.FloatValueModificationEvent;
 import pl.edu.icm.visnow.gui.events.FloatValueModificationListener;
-import static net.jafama.FastMath.*;
-import pl.edu.icm.jlargearrays.ByteLargeArray;
+import static org.apache.commons.math3.util.FastMath.*;
+import pl.edu.icm.jlargearrays.UnsignedByteLargeArray;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
 import pl.edu.icm.jlargearrays.IntLargeArray;
 import pl.edu.icm.jlargearrays.ShortLargeArray;
@@ -318,7 +318,7 @@ public class Regularizator
                             if (pIn[0] < 0 || pIn[0] >= inDims[0] || pIn[1] < 0 || pIn[1] >= inDims[1] || pIn[2] < 0 || pIn[2] >= inDims[2])
                                 c = min;
                             else
-                                c = RegularFieldInterpolator.getInterpolatedScalarData3D(new ByteLargeArray(inBData), inDims, pIn[0], pIn[1], pIn[2]);
+                                c = RegularFieldInterpolator.getInterpolatedScalarData3D(new UnsignedByteLargeArray(inBData), inDims, pIn[0], pIn[1], pIn[2]);
                             outBData[k * outDims[0] * outDims[1] + j * outDims[0] + i] = c;
 
                         } catch (Exception e) {

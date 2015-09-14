@@ -64,7 +64,7 @@ import org.w3c.dom.Element;
 import org.w3c.dom.Node;
 import org.w3c.dom.NodeList;
 import org.xml.sax.SAXException;
-import pl.edu.icm.jscic.utils.ConcurrencyUtils;
+import pl.edu.icm.jlargearrays.ConcurrencyUtils;
 import pl.edu.icm.jscic.utils.FloatingPointUtils;
 import pl.edu.icm.jscic.utils.InfinityAction;
 import pl.edu.icm.jscic.utils.NaNAction;

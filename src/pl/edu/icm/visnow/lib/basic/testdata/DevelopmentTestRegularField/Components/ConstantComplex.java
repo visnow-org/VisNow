@@ -42,7 +42,7 @@ import pl.edu.icm.jlargearrays.FloatLargeArray;
 
 import org.apache.log4j.Logger;
 
-import static net.jafama.FastMath.*;
+import static org.apache.commons.math3.util.FastMath.*;
 import pl.edu.icm.jlargearrays.ComplexFloatLargeArray;
 
 /**

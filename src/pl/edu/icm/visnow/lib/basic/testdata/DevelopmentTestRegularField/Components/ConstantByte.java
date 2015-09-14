@@ -38,7 +38,7 @@
 //</editor-fold>
 package pl.edu.icm.visnow.lib.basic.testdata.DevelopmentTestRegularField.Components;
 
-import pl.edu.icm.jlargearrays.ByteLargeArray;
+import pl.edu.icm.jlargearrays.UnsignedByteLargeArray;
 
 import org.apache.log4j.Logger;
 
@@ -100,7 +100,7 @@ public final class ConstantByte extends AbstractComponent
             length *= dims[i];
         }
 
-        data = new ByteLargeArray(length, false);
+        data = new UnsignedByteLargeArray(length, false);
 
         Thread[] workThreads = new Thread[nThreads];
         for (int i = 0; i < workThreads.length; i++) {
@@ -139,7 +139,7 @@ public final class ConstantByte extends AbstractComponent
                     for (long k = iThread; k < dims[2]; k += nThreads) {
                         for (long j = 0; j < dims[1]; ++j) {
                             for (long i = 0; i < dims[0]; ++i) {
-                                ((ByteLargeArray) data).setByte(i + dims[0] * (j + k * dims[1]), constant);
+                                ((UnsignedByteLargeArray) data).setByte(i + dims[0] * (j + k * dims[1]), constant);
                             }
                         }
                     }
@@ -147,13 +147,13 @@ public final class ConstantByte extends AbstractComponent
                 case 2:
                     for (long j = iThread; j < dims[1]; j += nThreads) {
                         for (long i = 0; i < dims[0]; ++i) {
-                            ((ByteLargeArray) data).setByte(i + dims[0] * j, constant);
+                            ((UnsignedByteLargeArray) data).setByte(i + dims[0] * j, constant);
                         }
                     }
                     break;
                 case 1:
                     for (long i = iThread; i < dims[0]; i += nThreads) {
-                        ((ByteLargeArray) data).setByte(i, constant);
+                        ((UnsignedByteLargeArray) data).setByte(i, constant);
                     }
                     break;
                 default:

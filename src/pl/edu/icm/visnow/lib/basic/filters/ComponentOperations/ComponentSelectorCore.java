@@ -44,8 +44,8 @@ import pl.edu.icm.jscic.Field;
 import pl.edu.icm.jscic.RegularField;
 import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.jscic.dataarrays.DataArrayType;
-import static net.jafama.FastMath.*;
-import pl.edu.icm.jlargearrays.ByteLargeArray;
+import static org.apache.commons.math3.util.FastMath.*;
+import pl.edu.icm.jlargearrays.UnsignedByteLargeArray;
 import pl.edu.icm.jlargearrays.DoubleLargeArray;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
 import pl.edu.icm.jlargearrays.IntLargeArray;
@@ -127,7 +127,7 @@ public class ComponentSelectorCore
                             outDa.setPreferredRanges(0, 255, da.getSchema().dataRawToPhys(0), da.getSchema().dataRawToPhys(255));
                             outField.addComponent(outDa);
                         } else 
-                            outDa.addRawArray(new ByteLargeArray(outb), time);
+                            outDa.addRawArray(new UnsignedByteLargeArray(outb), time);
                     } else if (actions[iData] == ComponentOperationsShared.BYTE_NORMALIZED) {
 
                         byte[] outbd = null;
@@ -166,7 +166,7 @@ public class ComponentSelectorCore
                             outDa.setPreferredRanges(0, 255, da.getSchema().dataRawToPhys(0), da.getSchema().dataRawToPhys(255));
                             outField.addComponent(outDa);
                         } else {
-                            outDa.addRawArray(new ByteLargeArray(outbd), time);
+                            outDa.addRawArray(new UnsignedByteLargeArray(outbd), time);
                         }
                     } else if (actions[iData] == ComponentOperationsShared.SHORT) {
                         short[] outs = da.getRawShortArray().getData();
@@ -302,7 +302,7 @@ public class ComponentSelectorCore
                                 outDa.setPreferredRanges(0, 255, da.getSchema().dataRawToPhys(0), da.getSchema().dataRawToPhys(255));
                                 outField.addComponent(outDa);
                             } else {
-                                outDa.addRawArray(new ByteLargeArray(outbd), time);
+                                outDa.addRawArray(new UnsignedByteLargeArray(outbd), time);
                             }
                             break;
                         case FIELD_DATA_SHORT:

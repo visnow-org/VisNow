@@ -46,7 +46,7 @@ import pl.edu.icm.jscic.RegularField;
 import pl.edu.icm.jscic.cells.Cell;
 import pl.edu.icm.jscic.cells.CellType;
 import pl.edu.icm.jscic.dataarrays.DataArray;
-import pl.edu.icm.jlargearrays.ByteLargeArray;
+import pl.edu.icm.jlargearrays.UnsignedByteLargeArray;
 import pl.edu.icm.jlargearrays.DoubleLargeArray;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
 import pl.edu.icm.jlargearrays.IntLargeArray;
@@ -266,7 +266,7 @@ public class CellCenters extends OutFieldVisualizationModule
                         CellSet inCS = inField.getCellSet(iSet);
                         iout = makeCellSetCentersData(inCS, vl, (byte[])inDA.getRawArray().getData(), outBA, iout);
                     }
-                    outIrregularField.addComponent(DataArray.create(new ByteLargeArray(outBA), vl, name));
+                    outIrregularField.addComponent(DataArray.create(new UnsignedByteLargeArray(outBA), vl, name));
                     break;
                 case FIELD_DATA_SHORT:
                     short[] outSA = new short[nNodes * vl];

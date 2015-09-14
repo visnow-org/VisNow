@@ -40,7 +40,7 @@
 package pl.edu.icm.visnow.lib.basic.mappers.RibbonPlot;
 
 import pl.edu.icm.jscic.RegularField;
-import static net.jafama.FastMath.*;
+import static org.apache.commons.math3.util.FastMath.*;
 
 /**
  *
