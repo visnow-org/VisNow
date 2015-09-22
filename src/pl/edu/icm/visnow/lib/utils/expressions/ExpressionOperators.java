@@ -38,7 +38,16 @@
 //</editor-fold>
 package pl.edu.icm.visnow.lib.utils.expressions;
 
-import static org.apache.commons.math3.util.FastMath.*;
+import java.util.ArrayList;
+import pl.edu.icm.jlargearrays.DoubleLargeArray;
+import pl.edu.icm.jlargearrays.FloatLargeArray;
+import pl.edu.icm.jlargearrays.LargeArray;
+import pl.edu.icm.jlargearrays.LargeArrayType;
+import pl.edu.icm.jlargearrays.LargeArrayUtils;
+import pl.edu.icm.jscic.TimeData;
+import pl.edu.icm.jscic.dataarrays.DataArray;
+import pl.edu.icm.jscic.utils.DataArrayArithmetics;
+import pl.edu.icm.jscic.utils.DataArrayStatistics;
 
 /**
  *
@@ -110,1892 +119,1020 @@ public class ExpressionOperators
 
         //</editor-fold>
         VECTOR
-                {
-                    //<editor-fold defaultstate="collapsed" desc=" VECTOR ">            
-                    @Override
-                    public String toString()
-                    {
-                        return ",";
-                    }
+        {
+            //<editor-fold defaultstate="collapsed" desc=" VECTOR ">            
+            @Override
+            public String toString()
+            {
+                return ",";
+            }
 
-                    @Override
-                    public int getPrecedence()
-                    {
-                        return 1;
-                    }
+            @Override
+            public int getPrecedence()
+            {
+                return 1;
+            }
 
-                    @Override
-                    public int getNArgumetns()
-                    {
-                        return 2;
-                    }
+            @Override
+            public int getNArgumetns()
+            {
+                return 2;
+            }
 
-                    @Override
-                    public float[] evaluateFloat(int LEN, float[][] args) throws Exception
-                    {
-                        float[] result;
-                        int veclen1 = args[1].length / LEN;
-                        if (veclen1 < 1)
-                            veclen1 = 1;
-                        int veclen0 = args[0].length / LEN;
-                        if (veclen0 < 1)
-                            veclen0 = 1;
-                        int dj = args[1].length != veclen1 * LEN ? 0 : 1;
-                        int dk = args[0].length != veclen0 * LEN ? 0 : 1;
-                        int veclen = veclen0 + veclen1;
-                        result = new float[LEN * veclen];
-                        for (int i = 0, j = 0, k = 0; i < LEN; i++, j += dj, k += dk) {
-                            for (int v = 0; v < veclen; v++) {
-                                if (v < veclen1) {
-                                    result[i * veclen + v] = args[1][j * veclen1 + v];
-                                } else {
-                                    result[i * veclen + v] = args[0][k * veclen0 + (v - veclen1)];
-                                }
-
-                            }
+            @Override
+            public DataArray evaluate(long length, boolean doublePrecision, DataArray[] args)
+            {
+                LargeArray result;
+                int veclen1 = args[1].getVectorLength();
+                if (veclen1 < 1)
+                    veclen1 = 1;
+                int veclen0 = args[0].getVectorLength();
+                if (veclen0 < 1)
+                    veclen0 = 1;
+                int veclen = veclen0 + veclen1;
+                long len = args[1].getNElements();
+                result = LargeArrayUtils.create(doublePrecision ? LargeArrayType.DOUBLE : LargeArrayType.FLOAT, len * veclen);
+                LargeArray arg0 = args[0].getRawArray();
+                LargeArray arg1 = args[1].getRawArray();
+                for (long i = 0, j = 0, k = 0; i < len; i++, j++, k++) {
+                    for (int v = 0; v < veclen; v++) {
+                        if (v < veclen1) {
+                            result.setDouble(i * veclen + v, arg1.getDouble(j * veclen1 + v));
+                        } else {
+                            result.setDouble(i * veclen + v, arg0.getDouble(k * veclen0 + (v - veclen1)));
                         }
-                        return result;
-                    }
 
-                    @Override
-                    public double[] evaluateDouble(int LEN, double[][] args) throws Exception
-                    {
-                        double[] result;
-                        int veclen1 = args[1].length / LEN;
-                        if (veclen1 < 1)
-                            veclen1 = 1;
-                        int veclen0 = args[0].length / LEN;
-                        if (veclen0 < 1)
-                            veclen0 = 1;
-                        int dj = args[1].length != veclen1 * LEN ? 0 : 1;
-                        int dk = args[0].length != veclen0 * LEN ? 0 : 1;
-                        int veclen = veclen0 + veclen1;
-                        result = new double[LEN * veclen];
-                        for (int i = 0, j = 0, k = 0; i < LEN; i++, j += dj, k += dk) {
-                            for (int v = 0; v < veclen; v++) {
-                                if (v < veclen1) {
-                                    result[i * veclen + v] = args[1][j * veclen1 + v];
-                                } else {
-                                    result[i * veclen + v] = args[0][k * veclen0 + (v - veclen1)];
-                                }
-
-                            }
-                        }
-                        return result;
                     }
-                    //</editor-fold>
-                },
+                }
+                return DataArray.create(result, veclen, "result");
+            }
+
+            //</editor-fold>
+        },
         SUM
-                {
-                    //<editor-fold defaultstate="collapsed" desc=" SUM ">
-                    @Override
-                    public String toString()
-                    {
-                        return "+";
-                    }
+        {
+            //<editor-fold defaultstate="collapsed" desc=" SUM ">
+            @Override
+            public String toString()
+            {
+                return "+";
+            }
 
-                    @Override
-                    public int getPrecedence()
-                    {
-                        return 3;
-                    }
+            @Override
+            public int getPrecedence()
+            {
+                return 3;
+            }
 
-                    @Override
-                    public int getNArgumetns()
-                    {
-                        return 2;
-                    }
+            @Override
+            public int getNArgumetns()
+            {
+                return 2;
+            }
 
-                    @Override
-                    public float[] evaluateFloat(int LEN, float[][] args) throws Exception
-                    {
-                        float[] result;
-                        int veclen1 = args[1].length / LEN;
-                        if (veclen1 < 1)
-                            veclen1 = 1;
-                        int veclen0 = args[0].length / LEN;
-                        if (veclen0 < 1)
-                            veclen0 = 1;
-                        int dj = args[1].length != veclen1 * LEN ? 0 : 1;
-                        int dk = args[0].length != veclen0 * LEN ? 0 : 1;
+            @Override
+            public DataArray evaluate(long length, boolean doublePrecision, DataArray[] args)
+            {
+                if (doublePrecision) {
+                    return DataArrayArithmetics.addD(args[1], args[0]);
+                } else {
+                    return DataArrayArithmetics.addF(args[1], args[0]);
+                }
+            }
 
-                        if (veclen1 == 1 && veclen0 == 1) {
-                            //scalar + scalar
-                            result = new float[LEN];
-                            for (int i = 0, j = 0, k = 0; i < LEN; i++, j += dj, k += dk) {
-                                result[i] = args[1][j] + args[0][k];
-                            }
-                        } else if (veclen0 == 1) {
-                            //vector + scalar
-                            result = new float[LEN * veclen1];
-                            for (int i = 0, j = 0, k = 0; i < LEN; i++, j += dj, k += dk) {
-                                for (int v = 0; v < veclen1; v++) {
-                                    result[i * veclen1 + v] = args[1][j * veclen1 + v] + args[0][k];
-                                }
-                            }
-                        } else if (veclen1 == 1) {
-                            //scalar + vector                    
-                            result = new float[LEN * veclen0];
-                            for (int i = 0, j = 0, k = 0; i < LEN; i++, j += dj, k += dk) {
-                                for (int v = 0; v < veclen0; v++) {
-                                    result[i * veclen0 + v] = args[1][j] + args[0][k * veclen0 + v];
-                                }
-                            }
-                        } else if (veclen0 == veclen1) {
-                            //vector + vector
-                            result = new float[LEN * veclen0];
-                            for (int i = 0, j = 0, k = 0; i < LEN; i++, j += dj, k += dk) {
-                                for (int v = 0; v < veclen0; v++) {
-                                    result[i * veclen0 + v] = args[1][j * veclen0 + v] + args[0][k * veclen0 + v];
-                                }
-                            }
-                        } else {
-                            throw new Exception("Cannot sum two vectors of different length");
-                        }
-                        return result;
-                    }
-
-                    @Override
-                    public double[] evaluateDouble(int LEN, double[][] args) throws Exception
-                    {
-                        double[] result;
-                        int veclen1 = args[1].length / LEN;
-                        if (veclen1 < 1)
-                            veclen1 = 1;
-                        int veclen0 = args[0].length / LEN;
-                        if (veclen0 < 1)
-                            veclen0 = 1;
-                        int dj = args[1].length != veclen1 * LEN ? 0 : 1;
-                        int dk = args[0].length != veclen0 * LEN ? 0 : 1;
-
-                        if (veclen1 == 1 && veclen0 == 1) {
-                            //scalar + scalar
-                            result = new double[LEN];
-                            for (int i = 0, j = 0, k = 0; i < LEN; i++, j += dj, k += dk) {
-                                result[i] = args[1][j] + args[0][k];
-                            }
-                        } else if (veclen0 == 1) {
-                            //vector + scalar
-                            result = new double[LEN * veclen1];
-                            for (int i = 0, j = 0, k = 0; i < LEN; i++, j += dj, k += dk) {
-                                for (int v = 0; v < veclen1; v++) {
-                                    result[i * veclen1 + v] = args[1][j * veclen1 + v] + args[0][k];
-                                }
-                            }
-                        } else if (veclen1 == 1) {
-                            //scalar + vector                    
-                            result = new double[LEN * veclen0];
-                            for (int i = 0, j = 0, k = 0; i < LEN; i++, j += dj, k += dk) {
-                                for (int v = 0; v < veclen0; v++) {
-                                    result[i * veclen0 + v] = args[1][j] + args[0][k * veclen0 + v];
-                                }
-                            }
-                        } else if (veclen0 == veclen1) {
-                            //vector + vector
-                            result = new double[LEN * veclen0];
-                            for (int i = 0, j = 0, k = 0; i < LEN; i++, j += dj, k += dk) {
-                                for (int v = 0; v < veclen0; v++) {
-                                    result[i * veclen0 + v] = args[1][j * veclen0 + v] + args[0][k * veclen0 + v];
-                                }
-                            }
-                        } else {
-                            throw new Exception("Cannot sum two vectors of different length");
-                        }
-                        return result;
-                    }
-                    //</editor-fold>
-                },
+            //</editor-fold>
+        },
         DIFF
-                {
-                    //<editor-fold defaultstate="collapsed" desc=" DIFF ">
-                    @Override
-                    public String toString()
-                    {
-                        return "-";
-                    }
+        {
+            //<editor-fold defaultstate="collapsed" desc=" DIFF ">
+            @Override
+            public String toString()
+            {
+                return "-";
+            }
 
-                    @Override
-                    public int getPrecedence()
-                    {
-                        return 3;
-                    }
+            @Override
+            public int getPrecedence()
+            {
+                return 3;
+            }
 
-                    @Override
-                    public int getNArgumetns()
-                    {
-                        return 2;
-                    }
+            @Override
+            public int getNArgumetns()
+            {
+                return 2;
+            }
 
-                    @Override
-                    public float[] evaluateFloat(int LEN, float[][] args) throws Exception
-                    {
-                        float[] result;
-                        int veclen1 = args[1].length / LEN;
-                        if (veclen1 < 1)
-                            veclen1 = 1;
-                        int veclen0 = args[0].length / LEN;
-                        if (veclen0 < 1)
-                            veclen0 = 1;
-                        int dj = args[1].length != veclen1 * LEN ? 0 : 1;
-                        int dk = args[0].length != veclen0 * LEN ? 0 : 1;
-
-                        if (veclen1 == 1 && veclen0 == 1) {
-                            //scalar - scalar
-                            result = new float[LEN];
-                            for (int i = 0, j = 0, k = 0; i < LEN; i++, j += dj, k += dk) {
-                                result[i] = args[1][j] - args[0][k];
-                            }
-                        } else if (veclen0 == 1) {
-                            //vector - scalar
-                            result = new float[LEN * veclen1];
-                            for (int i = 0, j = 0, k = 0; i < LEN; i++, j += dj, k += dk) {
-                                for (int v = 0; v < veclen1; v++) {
-                                    result[i * veclen1 + v] = args[1][j * veclen1 + v] - args[0][k];
-                                }
-                            }
-                        } else if (veclen1 == 1) {
-                            //scalar - vector                    
-                            result = new float[LEN * veclen0];
-                            for (int i = 0, j = 0, k = 0; i < LEN; i++, j += dj, k += dk) {
-                                for (int v = 0; v < veclen0; v++) {
-                                    result[i * veclen0 + v] = args[1][j] - args[0][k * veclen0 + v];
-                                }
-                            }
-                        } else if (veclen0 == veclen1) {
-                            //vector - vector
-                            result = new float[LEN * veclen0];
-                            for (int i = 0, j = 0, k = 0; i < LEN; i++, j += dj, k += dk) {
-                                for (int v = 0; v < veclen0; v++) {
-                                    result[i * veclen0 + v] = args[1][j * veclen0 + v] - args[0][k * veclen0 + v];
-                                }
-                            }
-                        } else {
-                            throw new Exception("Cannot differentiate two vectors of different length");
-                        }
-                        return result;
-                    }
-
-                    @Override
-                    public double[] evaluateDouble(int LEN, double[][] args) throws Exception
-                    {
-                        double[] result;
-                        int veclen1 = args[1].length / LEN;
-                        if (veclen1 < 1)
-                            veclen1 = 1;
-                        int veclen0 = args[0].length / LEN;
-                        if (veclen0 < 1)
-                            veclen0 = 1;
-                        int dj = args[1].length != veclen1 * LEN ? 0 : 1;
-                        int dk = args[0].length != veclen0 * LEN ? 0 : 1;
-
-                        if (veclen1 == 1 && veclen0 == 1) {
-                            //scalar - scalar
-                            result = new double[LEN];
-                            for (int i = 0, j = 0, k = 0; i < LEN; i++, j += dj, k += dk) {
-                                result[i] = args[1][j] - args[0][k];
-                            }
-                        } else if (veclen0 == 1) {
-                            //vector - scalar
-                            result = new double[LEN * veclen1];
-                            for (int i = 0, j = 0, k = 0; i < LEN; i++, j += dj, k += dk) {
-                                for (int v = 0; v < veclen1; v++) {
-                                    result[i * veclen1 + v] = args[1][j * veclen1 + v] - args[0][k];
-                                }
-                            }
-                        } else if (veclen1 == 1) {
-                            //scalar - vector                    
-                            result = new double[LEN * veclen0];
-                            for (int i = 0, j = 0, k = 0; i < LEN; i++, j += dj, k += dk) {
-                                for (int v = 0; v < veclen0; v++) {
-                                    result[i * veclen0 + v] = args[1][j] - args[0][k * veclen0 + v];
-                                }
-                            }
-                        } else if (veclen0 == veclen1) {
-                            //vector - vector
-                            result = new double[LEN * veclen0];
-                            for (int i = 0, j = 0, k = 0; i < LEN; i++, j += dj, k += dk) {
-                                for (int v = 0; v < veclen0; v++) {
-                                    result[i * veclen0 + v] = args[1][j * veclen0 + v] - args[0][k * veclen0 + v];
-                                }
-                            }
-                        } else {
-                            throw new Exception("Cannot differentiate two vectors of different length");
-                        }
-                        return result;
-                    }
-                    //</editor-fold>
-                },
+            @Override
+            public DataArray evaluate(long length, boolean doublePrecision, DataArray[] args)
+            {
+                if (doublePrecision) {
+                    return DataArrayArithmetics.diffD(args[1], args[0]);
+                } else {
+                    return DataArrayArithmetics.diffF(args[1], args[0]);
+                }
+            }
+            //</editor-fold>
+        },
         MULT
-                {
-                    //<editor-fold defaultstate="collapsed" desc=" MULT ">
-                    @Override
-                    public String toString()
-                    {
-                        return "*";
-                    }
 
-                    @Override
-                    public int getPrecedence()
-                    {
-                        return 5;
-                    }
+        {
+            //<editor-fold defaultstate="collapsed" desc=" MULT ">
+            @Override
+            public String toString()
+            {
+                return "*";
+            }
 
-                    @Override
-                    public int getNArgumetns()
-                    {
-                        return 2;
-                    }
+            @Override
+            public int getPrecedence()
+            {
+                return 5;
+            }
 
-                    @Override
-                    public float[] evaluateFloat(int LEN, float[][] args) throws Exception
-                    {
-                        float[] result;
-                        int veclen1 = args[1].length / LEN;
-                        if (veclen1 < 1)
-                            veclen1 = 1;
-                        int veclen0 = args[0].length / LEN;
-                        if (veclen0 < 1)
-                            veclen0 = 1;
-                        int dj = args[1].length != veclen1 * LEN ? 0 : 1;
-                        int dk = args[0].length != veclen0 * LEN ? 0 : 1;
+            @Override
+            public int getNArgumetns()
+            {
+                return 2;
+            }
 
-                        if (veclen1 == 1 && veclen0 == 1) {
-                            //scalar * scalar
-                            result = new float[LEN];
-                            for (int i = 0, j = 0, k = 0; i < LEN; i++, j += dj, k += dk) {
-                                result[i] = args[1][j] * args[0][k];
-                            }
-                        } else if (veclen0 == 1) {
-                            //vector * scalar
-                            result = new float[LEN * veclen1];
-                            for (int i = 0, j = 0, k = 0; i < LEN; i++, j += dj, k += dk) {
-                                for (int v = 0; v < veclen1; v++) {
-                                    result[i * veclen1 + v] = args[1][j * veclen1 + v] * args[0][k];
-                                }
-                            }
-                        } else if (veclen1 == 1) {
-                            //scalar * vector                    
-                            result = new float[LEN * veclen0];
-                            for (int i = 0, j = 0, k = 0; i < LEN; i++, j += dj, k += dk) {
-                                for (int v = 0; v < veclen0; v++) {
-                                    result[i * veclen0 + v] = args[1][j] * args[0][k * veclen0 + v];
-                                }
-                            }
-                        } else if (veclen0 == veclen1) {
-                            //vector * vector => vector dot product
-                            result = new float[LEN];
-                            for (int i = 0; i < result.length; i++) {
-                                result[i] = 0.0f;
-                            }
-                            for (int i = 0, j = 0, k = 0; i < LEN; i++, j += dj, k += dk) {
-                                for (int v = 0; v < veclen0; v++) {
-                                    result[i] += args[1][j * veclen0 + v] * args[0][k * veclen0 + v];
-                                }
-                            }
-                        } else {
-                            throw new Exception("Cannot multiply two vectors of different length");
-                        }
-                        return result;
-                    }
+            @Override
+            public DataArray evaluate(long length, boolean doublePrecision, DataArray[] args)
+            {
+                if (doublePrecision) {
+                    return DataArrayArithmetics.multD(args[1], args[0]);
+                } else {
+                    return DataArrayArithmetics.multF(args[1], args[0]);
+                }
+            }
 
-                    @Override
-                    public double[] evaluateDouble(int LEN, double[][] args) throws Exception
-                    {
-                        double[] result;
-                        int veclen1 = args[1].length / LEN;
-                        if (veclen1 < 1)
-                            veclen1 = 1;
-                        int veclen0 = args[0].length / LEN;
-                        if (veclen0 < 1)
-                            veclen0 = 1;
-                        int dj = args[1].length != veclen1 * LEN ? 0 : 1;
-                        int dk = args[0].length != veclen0 * LEN ? 0 : 1;
-
-                        if (veclen1 == 1 && veclen0 == 1) {
-                            //scalar * scalar
-                            result = new double[LEN];
-                            for (int i = 0, j = 0, k = 0; i < LEN; i++, j += dj, k += dk) {
-                                result[i] = args[1][j] * args[0][k];
-                            }
-                        } else if (veclen0 == 1) {
-                            //vector * scalar
-                            result = new double[LEN * veclen1];
-                            for (int i = 0, j = 0, k = 0; i < LEN; i++, j += dj, k += dk) {
-                                for (int v = 0; v < veclen1; v++) {
-                                    result[i * veclen1 + v] = args[1][j * veclen1 + v] * args[0][k];
-                                }
-                            }
-                        } else if (veclen1 == 1) {
-                            //scalar * vector                    
-                            result = new double[LEN * veclen0];
-                            for (int i = 0, j = 0, k = 0; i < LEN; i++, j += dj, k += dk) {
-                                for (int v = 0; v < veclen0; v++) {
-                                    result[i * veclen0 + v] = args[1][j] * args[0][k * veclen0 + v];
-                                }
-                            }
-                        } else if (veclen0 == veclen1) {
-                            //vector * vector => vector dot product
-                            result = new double[LEN];
-                            for (int i = 0; i < result.length; i++) {
-                                result[i] = 0.0f;
-                            }
-                            for (int i = 0, j = 0, k = 0; i < LEN; i++, j += dj, k += dk) {
-                                for (int v = 0; v < veclen0; v++) {
-                                    result[i] += args[1][j * veclen0 + v] * args[0][k * veclen0 + v];
-                                }
-                            }
-                        } else {
-                            throw new Exception("Cannot multiply two vectors of different length");
-                        }
-                        return result;
-                    }
-                    //</editor-fold>
-                },
+            //</editor-fold>
+        },
         DIV
-                {
-                    //<editor-fold defaultstate="collapsed" desc=" DIV ">
-                    @Override
-                    public String toString()
-                    {
-                        return "/";
-                    }
 
-                    @Override
-                    public int getPrecedence()
-                    {
-                        return 5;
-                    }
+        {
+            //<editor-fold defaultstate="collapsed" desc=" DIV ">
+            @Override
+            public String toString()
+            {
+                return "/";
+            }
 
-                    @Override
-                    public int getNArgumetns()
-                    {
-                        return 2;
-                    }
+            @Override
+            public int getPrecedence()
+            {
+                return 5;
+            }
 
-                    @Override
-                    public float[] evaluateFloat(int LEN, float[][] args) throws Exception
-                    {
-                        float[] result;
-                        int veclen1 = args[1].length / LEN;
-                        if (veclen1 < 1)
-                            veclen1 = 1;
-                        int veclen0 = args[0].length / LEN;
-                        if (veclen0 < 1)
-                            veclen0 = 1;
-                        int dj = args[1].length != veclen1 * LEN ? 0 : 1;
-                        int dk = args[0].length != veclen0 * LEN ? 0 : 1;
+            @Override
+            public int getNArgumetns()
+            {
+                return 2;
+            }
 
-                        if (veclen1 == 1 && veclen0 == 1) {
-                            //scalar / scalar
-                            result = new float[LEN];
-                            for (int i = 0, j = 0, k = 0; i < LEN; i++, j += dj, k += dk) {
-                                result[i] = args[1][j] / args[0][k];
-                            }
-                        } else if (veclen0 == 1) {
-                            //vector / scalar
-                            result = new float[LEN * veclen1];
-                            for (int i = 0, j = 0, k = 0; i < LEN; i++, j += dj, k += dk) {
-                                for (int v = 0; v < veclen1; v++) {
-                                    result[i * veclen1 + v] = args[1][j * veclen1 + v] / args[0][k];
-                                }
-                            }
-                        } else if (veclen1 == 1) {
-                            //scalar / vector                    
-                            throw new Exception("Cannot divide scalar by vector");
-                        } else if (veclen0 == veclen1) {
-                            //vector / vector
-                            throw new Exception("Cannot divide vector by vector");
-                        } else {
-                            throw new Exception("Error in divide ");
-                        }
-                        return result;
-                    }
+            @Override
+            public DataArray evaluate(long length, boolean doublePrecision, DataArray[] args)
+            {
+                if (doublePrecision) {
+                    return DataArrayArithmetics.divD(args[1], args[0]);
+                } else {
+                    return DataArrayArithmetics.divF(args[1], args[0]);
+                }
+            }
 
-                    @Override
-                    public double[] evaluateDouble(int LEN, double[][] args) throws Exception
-                    {
-                        double[] result;
-                        int veclen1 = args[1].length / LEN;
-                        if (veclen1 < 1)
-                            veclen1 = 1;
-                        int veclen0 = args[0].length / LEN;
-                        if (veclen0 < 1)
-                            veclen0 = 1;
-                        int dj = args[1].length != veclen1 * LEN ? 0 : 1;
-                        int dk = args[0].length != veclen0 * LEN ? 0 : 1;
-
-                        if (veclen1 == 1 && veclen0 == 1) {
-                            //scalar / scalar
-                            result = new double[LEN];
-                            for (int i = 0, j = 0, k = 0; i < LEN; i++, j += dj, k += dk) {
-                                result[i] = args[1][j] / args[0][k];
-                            }
-                        } else if (veclen0 == 1) {
-                            //vector / scalar
-                            result = new double[LEN * veclen1];
-                            for (int i = 0, j = 0, k = 0; i < LEN; i++, j += dj, k += dk) {
-                                for (int v = 0; v < veclen1; v++) {
-                                    result[i * veclen1 + v] = args[1][j * veclen1 + v] / args[0][k];
-                                }
-                            }
-                        } else if (veclen1 == 1) {
-                            //scalar / vector                    
-                            throw new Exception("Cannot divide scalar by vector");
-                        } else if (veclen0 == veclen1) {
-                            //vector / vector
-                            throw new Exception("Cannot divide vector by vector");
-                        } else {
-                            throw new Exception("Error in divide ");
-                        }
-                        return result;
-                    }
-                    //</editor-fold>
-                },
+            //</editor-fold>
+        },
         POW
-                {
-                    //<editor-fold defaultstate="collapsed" desc=" POW ">
-                    @Override
-                    public String toString()
-                    {
-                        return "^";
-                    }
 
-                    @Override
-                    public int getPrecedence()
-                    {
-                        return 10;
-                    }
+        {
+            //<editor-fold defaultstate="collapsed" desc=" POW ">
+            @Override
+            public String toString()
+            {
+                return "^";
+            }
 
-                    @Override
-                    public int getAssociativity()
-                    {
-                        return RIGHT_ASSOC;
-                    }
+            @Override
+            public int getPrecedence()
+            {
+                return 10;
+            }
 
-                    @Override
-                    public int getNArgumetns()
-                    {
-                        return 2;
-                    }
+            @Override
+            public int getAssociativity()
+            {
+                return RIGHT_ASSOC;
+            }
 
-                    @Override
-                    public float[] evaluateFloat(int LEN, float[][] args) throws Exception
-                    {
-                        float[] result;
-                        int veclen1 = args[1].length / LEN;
-                        if (veclen1 < 1)
-                            veclen1 = 1;
-                        int veclen0 = args[0].length / LEN;
-                        if (veclen0 < 1)
-                            veclen0 = 1;
-                        int dj = args[1].length != veclen1 * LEN ? 0 : 1;
-                        int dk = args[0].length != veclen0 * LEN ? 0 : 1;
+            @Override
+            public int getNArgumetns()
+            {
+                return 2;
+            }
 
-                        if (veclen1 == 1 && veclen0 == 1) {
-                            //scalar ^ scalar
-                            result = new float[LEN];
-                            for (int i = 0, j = 0, k = 0; i < LEN; i++, j += dj, k += dk) {
-                                result[i] = (float) pow(args[1][j], args[0][k]);
-                            }
-                        } else if (veclen0 == 1) {
-                            //vector ^ scalar
-                            throw new Exception("Cannot power vector");
-                        } else if (veclen1 == 1) {
-                            //scalar ^ vector                    
-                            throw new Exception("Cannot use vector as power");
-                        } else if (veclen0 == veclen1) {
-                            //vector ^ vector
-                            throw new Exception("Cannot power vector");
-                        } else {
-                            throw new Exception("Error in power");
-                        }
-                        return result;
-                    }
-
-                    @Override
-                    public double[] evaluateDouble(int LEN, double[][] args) throws Exception
-                    {
-                        double[] result;
-                        int veclen1 = args[1].length / LEN;
-                        if (veclen1 < 1)
-                            veclen1 = 1;
-                        int veclen0 = args[0].length / LEN;
-                        if (veclen0 < 1)
-                            veclen0 = 1;
-                        int dj = args[1].length != veclen1 * LEN ? 0 : 1;
-                        int dk = args[0].length != veclen0 * LEN ? 0 : 1;
-
-                        if (veclen1 == 1 && veclen0 == 1) {
-                            //scalar ^ scalar
-                            result = new double[LEN];
-                            for (int i = 0, j = 0, k = 0; i < LEN; i++, j += dj, k += dk) {
-                                result[i] = pow(args[1][j], args[0][k]);
-                            }
-                        } else if (veclen0 == 1) {
-                            //vector ^ scalar
-                            throw new Exception("Cannot power vector");
-                        } else if (veclen1 == 1) {
-                            //scalar ^ vector                    
-                            throw new Exception("Cannot use vector as power");
-                        } else if (veclen0 == veclen1) {
-                            //vector ^ vector
-                            throw new Exception("Cannot power vector");
-                        } else {
-                            throw new Exception("Error in power");
-                        }
-                        return result;
-                    }
-                    //</editor-fold>
-                },
+            @Override
+            public DataArray evaluate(long length, boolean doublePrecision, DataArray[] args)
+            {
+                if (doublePrecision) {
+                    return DataArrayArithmetics.powD(args[1], args[0].getDoubleElement(0)[0]);
+                } else {
+                    return DataArrayArithmetics.powF(args[1], args[0].getDoubleElement(0)[0]);
+                }
+            }
+            //</editor-fold>
+        },
         NEG
-                {
-                    //<editor-fold defaultstate="collapsed" desc=" NEG ">
-                    @Override
-                    public String toString()
-                    {
-                        return "~";
-                    }
 
-                    @Override
-                    public int getPrecedence()
-                    {
-                        return 12;
-                    }
+        {
+            //<editor-fold defaultstate="collapsed" desc=" NEG ">
+            @Override
+            public String toString()
+            {
+                return "~";
+            }
 
-                    @Override
-                    public float[] evaluateFloat(int LEN, float[][] args) throws Exception
-                    {
-                        float[] result = new float[LEN];
-                        int veclen0 = args[0].length / LEN;
-                        if (veclen0 < 1)
-                            veclen0 = 1;
-                        int dk = args[0].length != veclen0 * LEN ? 0 : 1;
-                        for (int i = 0, k = 0; i < LEN; i++, k += dk) {
-                            result[i] = -args[0][k];
-                        }
-                        return result;
-                    }
+            @Override
+            public int getPrecedence()
+            {
+                return 12;
+            }
 
-                    @Override
-                    public double[] evaluateDouble(int LEN, double[][] args) throws Exception
-                    {
-                        double[] result = new double[LEN];
-                        int veclen0 = args[0].length / LEN;
-                        if (veclen0 < 1)
-                            veclen0 = 1;
-                        int dk = args[0].length != veclen0 * LEN ? 0 : 1;
-                        for (int i = 0, k = 0; i < LEN; i++, k += dk) {
-                            result[i] = -args[0][k];
-                        }
-                        return result;
-                    }
-                    //</editor-fold>
-                },
+            @Override
+            public DataArray evaluate(long length, boolean doublePrecision, DataArray[] args)
+            {
+                if (doublePrecision) {
+                    return DataArrayArithmetics.negD(args[0]);
+                } else {
+                    return DataArrayArithmetics.negF(args[0]);
+                }
+            }
+            //</editor-fold>
+        },
         SQRT
-                {
-                    //<editor-fold defaultstate="collapsed" desc=" SQRT ">
-                    @Override
-                    public String toString()
-                    {
-                        return "sqrt";
-                    }
 
-                    @Override
-                    public float[] evaluateFloat(int LEN, float[][] args) throws Exception
-                    {
-                        float[] result = new float[LEN];
-                        int veclen0 = args[0].length / LEN;
-                        if (veclen0 < 1)
-                            veclen0 = 1;
-                        int dk = args[0].length != veclen0 * LEN ? 0 : 1;
+        {
+            //<editor-fold defaultstate="collapsed" desc=" SQRT ">
+            @Override
+            public String toString()
+            {
+                return "sqrt";
+            }
 
-                        if (veclen0 == 1) {
-                            for (int i = 0, k = 0; i < LEN; i++, k += dk) {
-                                result[i] = (float) sqrt(args[0][k]);
-                            }
-                        } else {
-                            throw new Exception("Cannot SQRT vector");
-                        }
-                        return result;
-                    }
+            @Override
+            public DataArray evaluate(long length, boolean doublePrecision, DataArray[] args)
+            {
+                if (doublePrecision) {
+                    return DataArrayArithmetics.sqrtD(args[0]);
+                } else {
+                    return DataArrayArithmetics.sqrtF(args[0]);
+                }
+            }
 
-                    @Override
-                    public double[] evaluateDouble(int LEN, double[][] args) throws Exception
-                    {
-                        double[] result = new double[LEN];
-                        int veclen0 = args[0].length / LEN;
-                        if (veclen0 < 1)
-                            veclen0 = 1;
-                        int dk = args[0].length != veclen0 * LEN ? 0 : 1;
-
-                        if (veclen0 == 1) {
-                            for (int i = 0, k = 0; i < LEN; i++, k += dk) {
-                                result[i] = sqrt(args[0][k]);
-                            }
-                        } else {
-                            throw new Exception("Cannot SQRT vector");
-                        }
-                        return result;
-                    }
-                    //</editor-fold>
-                },
+            //</editor-fold>
+        },
         LOG
-                {
-                    //<editor-fold defaultstate="collapsed" desc=" LOG ">
-                    @Override
-                    public String toString()
-                    {
-                        return "log";
-                    }
 
-                    @Override
-                    public float[] evaluateFloat(int LEN, float[][] args) throws Exception
-                    {
-                        float[] result = new float[LEN];
-                        int veclen0 = args[0].length / LEN;
-                        if (veclen0 < 1)
-                            veclen0 = 1;
-                        int dk = args[0].length != veclen0 * LEN ? 0 : 1;
+        {
+            //<editor-fold defaultstate="collapsed" desc=" LOG ">
+            @Override
+            public String toString()
+            {
+                return "log";
+            }
 
-                        if (veclen0 == 1) {
-                            for (int i = 0, k = 0; i < LEN; i++, k += dk) {
-                                result[i] = (float) log(args[0][k]);
-                            }
-                        } else {
-                            throw new Exception("Cannot LOG vector");
-                        }
-                        return result;
-                    }
+            @Override
+            public DataArray evaluate(long length, boolean doublePrecision, DataArray[] args)
+            {
+                if (doublePrecision) {
+                    return DataArrayArithmetics.logD(args[0]);
+                } else {
+                    return DataArrayArithmetics.logF(args[0]);
+                }
+            }
 
-                    @Override
-                    public double[] evaluateDouble(int LEN, double[][] args) throws Exception
-                    {
-                        double[] result = new double[LEN];
-                        int veclen0 = args[0].length / LEN;
-                        if (veclen0 < 1)
-                            veclen0 = 1;
-                        int dk = args[0].length != veclen0 * LEN ? 0 : 1;
-
-                        if (veclen0 == 1) {
-                            for (int i = 0, k = 0; i < LEN; i++, k += dk) {
-                                result[i] = log(args[0][k]);
-                            }
-                        } else {
-                            throw new Exception("Cannot LOG vector");
-                        }
-                        return result;
-                    }
-                    //</editor-fold>
-                },
+            //</editor-fold>
+        },
         LOG10
-                {
-                    //<editor-fold defaultstate="collapsed" desc=" LOG10 ">
-                    @Override
-                    public String toString()
-                    {
-                        return "log10";
-                    }
 
-                    @Override
-                    public float[] evaluateFloat(int LEN, float[][] args) throws Exception
-                    {
-                        float[] result = new float[LEN];
-                        int veclen0 = args[0].length / LEN;
-                        if (veclen0 < 1)
-                            veclen0 = 1;
-                        int dk = args[0].length != veclen0 * LEN ? 0 : 1;
+        {
+            //<editor-fold defaultstate="collapsed" desc=" LOG10 ">
+            @Override
+            public String toString()
+            {
+                return "log10";
+            }
 
-                        if (veclen0 == 1) {
-                            for (int i = 0, k = 0; i < LEN; i++, k += dk) {
-                                result[i] = (float) log10(args[0][k]);
-                            }
-                        } else {
-                            throw new Exception("Cannot LOG10 vector");
-                        }
-                        return result;
-                    }
+            @Override
+            public DataArray evaluate(long length, boolean doublePrecision, DataArray[] args)
+            {
+                if (doublePrecision) {
+                    return DataArrayArithmetics.log10D(args[0]);
+                } else {
+                    return DataArrayArithmetics.log10F(args[0]);
+                }
+            }
 
-                    @Override
-                    public double[] evaluateDouble(int LEN, double[][] args) throws Exception
-                    {
-                        double[] result = new double[LEN];
-                        int veclen0 = args[0].length / LEN;
-                        if (veclen0 < 1)
-                            veclen0 = 1;
-                        int dk = args[0].length != veclen0 * LEN ? 0 : 1;
-
-                        if (veclen0 == 1) {
-                            for (int i = 0, k = 0; i < LEN; i++, k += dk) {
-                                result[i] = log10(args[0][k]);
-                            }
-                        } else {
-                            throw new Exception("Cannot LOG10 vector");
-                        }
-                        return result;
-                    }
-                    //</editor-fold>
-                },
+            //</editor-fold>
+        },
         EXP
-                {
-                    //<editor-fold defaultstate="collapsed" desc=" EXP ">
-                    @Override
-                    public String toString()
-                    {
-                        return "exp";
-                    }
 
-                    @Override
-                    public float[] evaluateFloat(int LEN, float[][] args) throws Exception
-                    {
-                        float[] result = new float[LEN];
-                        int veclen0 = args[0].length / LEN;
-                        if (veclen0 < 1)
-                            veclen0 = 1;
-                        int dk = args[0].length != veclen0 * LEN ? 0 : 1;
+        {
+            //<editor-fold defaultstate="collapsed" desc=" EXP ">
+            @Override
+            public String toString()
+            {
+                return "exp";
+            }
 
-                        if (veclen0 == 1) {
-                            for (int i = 0, k = 0; i < LEN; i++, k += dk) {
-                                result[i] = (float) exp(args[0][k]);
-                            }
-                        } else {
-                            throw new Exception("Cannot EXP vector");
-                        }
-                        return result;
-                    }
+            @Override
+            public DataArray evaluate(long length, boolean doublePrecision, DataArray[] args)
+            {
+                if (doublePrecision) {
+                    return DataArrayArithmetics.expD(args[0]);
+                } else {
+                    return DataArrayArithmetics.expF(args[0]);
+                }
+            }
 
-                    @Override
-                    public double[] evaluateDouble(int LEN, double[][] args) throws Exception
-                    {
-                        double[] result = new double[LEN];
-                        int veclen0 = args[0].length / LEN;
-                        if (veclen0 < 1)
-                            veclen0 = 1;
-                        int dk = args[0].length != veclen0 * LEN ? 0 : 1;
-
-                        if (veclen0 == 1) {
-                            for (int i = 0, k = 0; i < LEN; i++, k += dk) {
-                                result[i] = exp(args[0][k]);
-                            }
-                        } else {
-                            throw new Exception("Cannot EXP vector");
-                        }
-                        return result;
-                    }
-                    //</editor-fold>
-                },
+            //</editor-fold>
+        },
         ABS
-                {
-                    //<editor-fold defaultstate="collapsed" desc=" ABS ">
-                    @Override
-                    public String toString()
-                    {
-                        return "abs";
-                    }
 
-                    @Override
-                    public float[] evaluateFloat(int LEN, float[][] args) throws Exception
-                    {
-                        float[] result = new float[LEN];
-                        int veclen = args[0].length / LEN;
-                        if (veclen < 1)
-                            veclen = 1;
-                        int dk = args[0].length != veclen * LEN ? 0 : 1;
+        {
+            //<editor-fold defaultstate="collapsed" desc=" ABS ">
+            @Override
+            public String toString()
+            {
+                return "abs";
+            }
 
-                        if (veclen == 1) {
-                            for (int i = 0, k = 0; i < LEN; i++, k += dk) {
-                                result[i] = abs(args[0][k]);
-                            }
-                        } else {
-                            //abs of a vector component
-                            for (int i = 0; i < LEN; i++) {
-                                result[i] = 0;
-                            }
-                            for (int i = 0; i < LEN; i++) {
-                                for (int j = 0; j < veclen; j++) {
-                                    result[i] += args[0][i * veclen + j] * args[0][i * veclen + j];
-                                }
-                            }
-                            for (int i = 0; i < LEN; i++) {
-                                result[i] = (float) sqrt(result[i]);
-                            }
-                        }
-                        return result;
-                    }
-
-                    @Override
-                    public double[] evaluateDouble(int LEN, double[][] args) throws Exception
-                    {
-                        double[] result = new double[LEN];
-                        int veclen = args[0].length / LEN;
-                        if (veclen < 1)
-                            veclen = 1;
-                        int dk = args[0].length != veclen * LEN ? 0 : 1;
-
-                        if (veclen == 1) {
-                            for (int i = 0, k = 0; i < LEN; i++, k += dk) {
-                                result[i] = abs(args[0][k]);
-                            }
-                        } else {
-                            //abs of a vector component
-                            for (int i = 0; i < LEN; i++) {
-                                result[i] = 0;
-                            }
-                            for (int i = 0; i < LEN; i++) {
-                                for (int j = 0; j < veclen; j++) {
-                                    result[i] += args[0][i * veclen + j] * args[0][i * veclen + j];
-                                }
-                            }
-                            for (int i = 0; i < LEN; i++) {
-                                result[i] = sqrt(result[i]);
-                            }
-                        }
-                        return result;
-                    }
-                    //</editor-fold>
-                },
+            @Override
+            public DataArray evaluate(long length, boolean doublePrecision, DataArray[] args)
+            {
+                if (doublePrecision) {
+                    return DataArrayArithmetics.absD(args[0]);
+                } else {
+                    return DataArrayArithmetics.absF(args[0]);
+                }
+            }
+            //</editor-fold>
+        },
         SIN
-                {
-                    //<editor-fold defaultstate="collapsed" desc=" SIN ">
-                    @Override
-                    public String toString()
-                    {
-                        return "sin";
-                    }
 
-                    @Override
-                    public float[] evaluateFloat(int LEN, float[][] args) throws Exception
-                    {
-                        float[] result = new float[LEN];
-                        int veclen0 = args[0].length / LEN;
-                        if (veclen0 < 1)
-                            veclen0 = 1;
-                        int dk = args[0].length != veclen0 * LEN ? 0 : 1;
+        {
+            //<editor-fold defaultstate="collapsed" desc=" SIN ">
+            @Override
+            public String toString()
+            {
+                return "sin";
+            }
 
-                        if (veclen0 == 1) {
-                            for (int i = 0, k = 0; i < LEN; i++, k += dk) {
-                                result[i] = (float) sin(args[0][k]);
-                            }
-                        } else {
-                            throw new Exception("Cannot SIN vector");
-                        }
-                        return result;
-                    }
+            @Override
+            public DataArray evaluate(long length, boolean doublePrecision, DataArray[] args)
+            {
+                if (doublePrecision) {
+                    return DataArrayArithmetics.sinD(args[0]);
+                } else {
+                    return DataArrayArithmetics.sinF(args[0]);
+                }
+            }
 
-                    @Override
-                    public double[] evaluateDouble(int LEN, double[][] args) throws Exception
-                    {
-                        double[] result = new double[LEN];
-                        int veclen0 = args[0].length / LEN;
-                        if (veclen0 < 1)
-                            veclen0 = 1;
-                        int dk = args[0].length != veclen0 * LEN ? 0 : 1;
-
-                        if (veclen0 == 1) {
-                            for (int i = 0, k = 0; i < LEN; i++, k += dk) {
-                                result[i] = sin(args[0][k]);
-                            }
-                        } else {
-                            throw new Exception("Cannot SIN vector");
-                        }
-                        return result;
-                    }
-                    //</editor-fold>
-                },
+            //</editor-fold>
+        },
         COS
-                {
-                    //<editor-fold defaultstate="collapsed" desc=" COS ">            
-                    @Override
-                    public String toString()
-                    {
-                        return "cos";
-                    }
 
-                    @Override
-                    public float[] evaluateFloat(int LEN, float[][] args) throws Exception
-                    {
-                        float[] result = new float[LEN];
-                        int veclen0 = args[0].length / LEN;
-                        if (veclen0 < 1)
-                            veclen0 = 1;
-                        int dk = args[0].length != veclen0 * LEN ? 0 : 1;
+        {
+            //<editor-fold defaultstate="collapsed" desc=" COS ">            
+            @Override
+            public String toString()
+            {
+                return "cos";
+            }
 
-                        if (veclen0 == 1) {
-                            for (int i = 0, k = 0; i < LEN; i++, k += dk) {
-                                result[i] = (float) cos(args[0][k]);
-                            }
-                        } else {
-                            throw new Exception("Cannot COS vector");
-                        }
-                        return result;
-                    }
+            @Override
+            public DataArray evaluate(long length, boolean doublePrecision, DataArray[] args)
+            {
+                if (doublePrecision) {
+                    return DataArrayArithmetics.cosD(args[0]);
+                } else {
+                    return DataArrayArithmetics.cosF(args[0]);
+                }
+            }
 
-                    @Override
-                    public double[] evaluateDouble(int LEN, double[][] args) throws Exception
-                    {
-                        double[] result = new double[LEN];
-                        int veclen0 = args[0].length / LEN;
-                        if (veclen0 < 1)
-                            veclen0 = 1;
-                        int dk = args[0].length != veclen0 * LEN ? 0 : 1;
-
-                        if (veclen0 == 1) {
-                            for (int i = 0, k = 0; i < LEN; i++, k += dk) {
-                                result[i] = cos(args[0][k]);
-                            }
-                        } else {
-                            throw new Exception("Cannot COS vector");
-                        }
-                        return result;
-                    }
-                    //</editor-fold>                    
-                },
+            //</editor-fold>                    
+        },
         TAN
-                {
-                    //<editor-fold defaultstate="collapsed" desc=" TAN ">
-                    @Override
-                    public String toString()
-                    {
-                        return "tan";
-                    }
 
-                    @Override
-                    public float[] evaluateFloat(int LEN, float[][] args) throws Exception
-                    {
-                        float[] result = new float[LEN];
-                        int veclen0 = args[0].length / LEN;
-                        if (veclen0 < 1)
-                            veclen0 = 1;
-                        int dk = args[0].length != veclen0 * LEN ? 0 : 1;
+        {
+            //<editor-fold defaultstate="collapsed" desc=" TAN ">
+            @Override
+            public String toString()
+            {
+                return "tan";
+            }
 
-                        if (veclen0 == 1) {
-                            for (int i = 0, k = 0; i < LEN; i++, k += dk) {
-                                result[i] = (float) tan(args[0][k]);
-                            }
-                        } else {
-                            throw new Exception("Cannot TAN vector");
-                        }
-                        return result;
-                    }
+            @Override
+            public DataArray evaluate(long length, boolean doublePrecision, DataArray[] args)
+            {
+                if (doublePrecision) {
+                    return DataArrayArithmetics.tanD(args[0]);
+                } else {
+                    return DataArrayArithmetics.tanF(args[0]);
+                }
+            }
 
-                    @Override
-                    public double[] evaluateDouble(int LEN, double[][] args) throws Exception
-                    {
-                        double[] result = new double[LEN];
-                        int veclen0 = args[0].length / LEN;
-                        if (veclen0 < 1)
-                            veclen0 = 1;
-                        int dk = args[0].length != veclen0 * LEN ? 0 : 1;
-
-                        if (veclen0 == 1) {
-                            for (int i = 0, k = 0; i < LEN; i++, k += dk) {
-                                result[i] = tan(args[0][k]);
-                            }
-                        } else {
-                            throw new Exception("Cannot TAN vector");
-                        }
-                        return result;
-                    }
-                    //</editor-fold>
-                },
+            //</editor-fold>
+        },
         ASIN
-                {
-                    //<editor-fold defaultstate="collapsed" desc=" ASIN ">
 
-                    @Override
-                    public String toString()
-                    {
-                        return "asin";
-                    }
+        {
+            //<editor-fold defaultstate="collapsed" desc=" ASIN ">
 
-                    @Override
-                    public float[] evaluateFloat(int LEN, float[][] args) throws Exception
-                    {
-                        float[] result = new float[LEN];
-                        int veclen0 = args[0].length / LEN;
-                        if (veclen0 < 1)
-                            veclen0 = 1;
-                        int dk = args[0].length != veclen0 * LEN ? 0 : 1;
+            @Override
+            public String toString()
+            {
+                return "asin";
+            }
 
-                        if (veclen0 == 1) {
-                            for (int i = 0, k = 0; i < LEN; i++, k += dk) {
-                                result[i] = (float) asin(args[0][k]);
-                            }
-                        } else {
-                            throw new Exception("Cannot ASIN vector");
-                        }
-                        return result;
-                    }
+            @Override
+            public DataArray evaluate(long length, boolean doublePrecision, DataArray[] args)
+            {
+                if (doublePrecision) {
+                    return DataArrayArithmetics.asinD(args[0]);
+                } else {
+                    return DataArrayArithmetics.asinF(args[0]);
+                }
+            }
 
-                    @Override
-                    public double[] evaluateDouble(int LEN, double[][] args) throws Exception
-                    {
-                        double[] result = new double[LEN];
-                        int veclen0 = args[0].length / LEN;
-                        if (veclen0 < 1)
-                            veclen0 = 1;
-                        int dk = args[0].length != veclen0 * LEN ? 0 : 1;
-
-                        if (veclen0 == 1) {
-                            for (int i = 0, k = 0; i < LEN; i++, k += dk) {
-                                result[i] = asin(args[0][k]);
-                            }
-                        } else {
-                            throw new Exception("Cannot ASIN vector");
-                        }
-                        return result;
-                    }
-                    //</editor-fold>
-                },
+            //</editor-fold>
+        },
         ACOS
-                {
-                    //<editor-fold defaultstate="collapsed" desc=" ACOS ">
 
-                    @Override
-                    public String toString()
-                    {
-                        return "acos";
-                    }
+        {
+            //<editor-fold defaultstate="collapsed" desc=" ACOS ">
 
-                    @Override
-                    public float[] evaluateFloat(int LEN, float[][] args) throws Exception
-                    {
-                        float[] result = new float[LEN];
-                        int veclen0 = args[0].length / LEN;
-                        if (veclen0 < 1)
-                            veclen0 = 1;
-                        int dk = args[0].length != veclen0 * LEN ? 0 : 1;
+            @Override
+            public String toString()
+            {
+                return "acos";
+            }
 
-                        if (veclen0 == 1) {
-                            for (int i = 0, k = 0; i < LEN; i++, k += dk) {
-                                result[i] = (float) acos(args[0][k]);
-                            }
-                        } else {
-                            throw new Exception("Cannot ACOS vector");
-                        }
-                        return result;
-                    }
+            @Override
+            public DataArray evaluate(long length, boolean doublePrecision, DataArray[] args)
+            {
+                if (doublePrecision) {
+                    return DataArrayArithmetics.acosD(args[0]);
+                } else {
+                    return DataArrayArithmetics.acosF(args[0]);
+                }
+            }
 
-                    @Override
-                    public double[] evaluateDouble(int LEN, double[][] args) throws Exception
-                    {
-                        double[] result = new double[LEN];
-                        int veclen0 = args[0].length / LEN;
-                        if (veclen0 < 1)
-                            veclen0 = 1;
-                        int dk = args[0].length != veclen0 * LEN ? 0 : 1;
-
-                        if (veclen0 == 1) {
-                            for (int i = 0, k = 0; i < LEN; i++, k += dk) {
-                                result[i] = acos(args[0][k]);
-                            }
-                        } else {
-                            throw new Exception("Cannot ACOS vector");
-                        }
-                        return result;
-                    }
-                    //</editor-fold>
-                },
+            //</editor-fold>
+        },
         ATAN
-                {
-                    //<editor-fold defaultstate="collapsed" desc=" ATAN ">
 
-                    @Override
-                    public String toString()
-                    {
-                        return "atan";
-                    }
+        {
+            //<editor-fold defaultstate="collapsed" desc=" ATAN ">
 
-                    @Override
-                    public float[] evaluateFloat(int LEN, float[][] args) throws Exception
-                    {
-                        float[] result = new float[LEN];
-                        int veclen0 = args[0].length / LEN;
-                        if (veclen0 < 1)
-                            veclen0 = 1;
-                        int dk = args[0].length != veclen0 * LEN ? 0 : 1;
+            @Override
+            public String toString()
+            {
+                return "atan";
+            }
 
-                        if (veclen0 == 1) {
-                            for (int i = 0, k = 0; i < LEN; i++, k += dk) {
-                                result[i] = (float) atan(args[0][k]);
-                            }
-                        } else {
-                            throw new Exception("Cannot ATAN vector");
-                        }
-                        return result;
-                    }
+            @Override
+            public DataArray evaluate(long length, boolean doublePrecision, DataArray[] args) 
+            {
+                if (doublePrecision) {
+                    return DataArrayArithmetics.atanD(args[0]);
+                } else {
+                    return DataArrayArithmetics.atanF(args[0]);
+                }
+            }
 
-                    @Override
-                    public double[] evaluateDouble(int LEN, double[][] args) throws Exception
-                    {
-                        double[] result = new double[LEN];
-                        int veclen0 = args[0].length / LEN;
-                        if (veclen0 < 1)
-                            veclen0 = 1;
-                        int dk = args[0].length != veclen0 * LEN ? 0 : 1;
-
-                        if (veclen0 == 1) {
-                            for (int i = 0, k = 0; i < LEN; i++, k += dk) {
-                                result[i] = atan(args[0][k]);
-                            }
-                        } else {
-                            throw new Exception("Cannot ATAN vector");
-                        }
-                        return result;
-                    }
-                    //</editor-fold>
-                },
+            //</editor-fold>
+        },
         SIG
-                {
-                    //<editor-fold defaultstate="collapsed" desc=" SIG ">
 
-                    @Override
-                    public String toString()
-                    {
-                        return "signum";
-                    }
+        {
+            //<editor-fold defaultstate="collapsed" desc=" SIG ">
 
-                    @Override
-                    public float[] evaluateFloat(int LEN, float[][] args) throws Exception
-                    {
-                        float[] result = new float[LEN];
-                        int veclen0 = args[0].length / LEN;
-                        if (veclen0 < 1)
-                            veclen0 = 1;
-                        int dk = args[0].length != veclen0 * LEN ? 0 : 1;
+            @Override
+            public String toString()
+            {
+                return "signum";
+            }
 
-                        for (int i = 0, k = 0; i < LEN; i++, k += dk) {
-                            result[i] = (float) signum(args[0][k]);
-                        }
-                        return result;
-                    }
+            @Override
+            public DataArray evaluate(long length, boolean doublePrecision, DataArray[] args)
+            {
+                if (doublePrecision) {
+                    return DataArrayArithmetics.signumD(args[0]);
+                } else {
+                    return DataArrayArithmetics.signumF(args[0]);
+                }
+            }
 
-                    @Override
-                    public double[] evaluateDouble(int LEN, double[][] args) throws Exception
-                    {
-                        double[] result = new double[LEN];
-                        int veclen0 = args[0].length / LEN;
-                        if (veclen0 < 1)
-                            veclen0 = 1;
-                        int dk = args[0].length != veclen0 * LEN ? 0 : 1;
-
-                        for (int i = 0, k = 0; i < LEN; i++, k += dk) {
-                            result[i] = signum(args[0][k]);
-                        }
-                        return result;
-                    }
-                    //</editor-fold>
-                },
+            //</editor-fold>
+        },
         GT
-                {
-                    //<editor-fold defaultstate="collapsed" desc=" GT ">
-                    @Override
-                    public String toString()
-                    {
-                        return ">";
-                    }
 
-                    @Override
-                    public int getPrecedence()
-                    {
-                        return 2;
-                    }
-                    
-                    @Override
-                    public int getNArgumetns()
-                    {
-                        return 2;
-                    }
+        {
+            //<editor-fold defaultstate="collapsed" desc=" GT ">
+            @Override
+            public String toString()
+            {
+                return ">";
+            }
 
-                    @Override
-                    public float[] evaluateFloat(int LEN, float[][] args) throws Exception
-                    {
-                        float[] result;
-                        int veclen1 = args[1].length / LEN;
-                        if (veclen1 < 1)
-                            veclen1 = 1;
-                        int veclen0 = args[0].length / LEN;
-                        if (veclen0 < 1)
-                            veclen0 = 1;
-                        int dj = args[1].length != veclen1 * LEN ? 0 : 1;
-                        int dk = args[0].length != veclen0 * LEN ? 0 : 1;
+            @Override
+            public int getPrecedence()
+            {
+                return 2;
+            }
 
-                        if (veclen1 == 1 && veclen0 == 1) {
-                            //scalar1 > scalar0
-                            result = new float[LEN];
-                            for (int i = 0, j = 0, k = 0; i < LEN; i++, j += dj, k += dk) {
-                                result[i] = args[1][j] > args[0][k] ? 1.0f : 0.0f;
-                            }
-                        } else {
-                            throw new Exception("Cannot apply logic operation to vector ");
+            @Override
+            public int getNArgumetns()
+            {
+                return 2;
+            }
+
+            @Override
+            public DataArray evaluate(long length, boolean doublePrecision, DataArray[] args)
+            {
+                int veclen0 = args[0].getVectorLength();
+                int veclen1 = args[1].getVectorLength();
+                if (!(veclen1 == 1 && veclen0 == 1)) {
+                    throw new IllegalArgumentException("Cannot apply logic operation to vector ");
+                }
+                ArrayList<Float> timeSeries = (ArrayList<Float>) args[0].getTimeData().getTimesAsList();
+                int size = timeSeries.size();
+                long len = args[0].getNElements();
+                ArrayList<LargeArray> timeValues = new ArrayList<>(size);
+                LargeArray arg0 = args[0].getRawArray();
+                LargeArray arg1 = args[1].getRawArray();
+                if (doublePrecision) {
+                    for (int i = 0; i < size; i++) {
+                        DoubleLargeArray la = new DoubleLargeArray(len, false);
+                        for (int j = 0; j < len; j++) {
+                            la.setDouble(j, arg1.getDouble(j) > arg0.getDouble(j) ? 1.0 : 0.0);
                         }
-                        return result;
+                        timeValues.add(i, la);
                     }
-
-                    @Override
-                    public double[] evaluateDouble(int LEN, double[][] args) throws Exception
-                    {
-                        double[] result;
-                        int veclen1 = args[1].length / LEN;
-                        if (veclen1 < 1)
-                            veclen1 = 1;
-                        int veclen0 = args[0].length / LEN;
-                        if (veclen0 < 1)
-                            veclen0 = 1;
-                        int dj = args[1].length != veclen1 * LEN ? 0 : 1;
-                        int dk = args[0].length != veclen0 * LEN ? 0 : 1;
-
-                        if (veclen1 == 1 && veclen0 == 1) {
-                            //scalar1 > scalar0
-                            result = new double[LEN];
-                            for (int i = 0, j = 0, k = 0; i < LEN; i++, j += dj, k += dk) {
-                                result[i] = args[1][j] > args[0][k] ? 1.0 : 0.0;
-                            }
-                        } else {
-                            throw new Exception("Cannot apply logic operation to vector ");
+                } else {
+                    for (int i = 0; i < size; i++) {
+                        FloatLargeArray la = new FloatLargeArray(len, false);
+                        for (int j = 0; j < len; j++) {
+                            la.setFloat(j, arg1.getFloat(j) > arg0.getFloat(j) ? 1.0f : 0.0f);
                         }
-                        return result;
+                        timeValues.add(i, la);
                     }
-                    //</editor-fold>
-                },
+                }
+                return DataArray.create(new TimeData(timeSeries, timeValues, timeSeries.get(0)), 1, "result");
+            }
+
+            //</editor-fold>
+        },
         LT
-                {
-                    //<editor-fold defaultstate="collapsed" desc=" LT ">
-                    @Override
-                    public String toString()
-                    {
-                        return "<";
-                    }
 
-                    @Override
-                    public int getPrecedence()
-                    {
-                        return 2;
-                    }
+        {
+            //<editor-fold defaultstate="collapsed" desc=" LT ">
+            @Override
+            public String toString()
+            {
+                return "<";
+            }
 
-                    @Override
-                    public int getNArgumetns()
-                    {
-                        return 2;
-                    }
+            @Override
+            public int getPrecedence()
+            {
+                return 2;
+            }
 
-                    @Override
-                    public float[] evaluateFloat(int LEN, float[][] args) throws Exception
-                    {
-                        float[] result;
-                        int veclen1 = args[1].length / LEN;
-                        if (veclen1 < 1)
-                            veclen1 = 1;
-                        int veclen0 = args[0].length / LEN;
-                        if (veclen0 < 1)
-                            veclen0 = 1;
-                        int dj = args[1].length != veclen1 * LEN ? 0 : 1;
-                        int dk = args[0].length != veclen0 * LEN ? 0 : 1;
+            @Override
+            public int getNArgumetns()
+            {
+                return 2;
+            }
 
-                        if (veclen1 == 1 && veclen0 == 1) {
-                            //scalar1 > scalar0
-                            result = new float[LEN];
-                            for (int i = 0, j = 0, k = 0; i < LEN; i++, j += dj, k += dk) {
-                                result[i] = args[1][j] < args[0][k] ? 1.0f : 0.0f;
-                            }
-                        } else {
-                            throw new Exception("Cannot apply logic operation to vector ");
+            @Override
+            public DataArray evaluate(long length, boolean doublePrecision, DataArray[] args)
+            {
+                int veclen0 = args[0].getVectorLength();
+                int veclen1 = args[1].getVectorLength();
+                if (!(veclen1 == 1 && veclen0 == 1)) {
+                    throw new IllegalArgumentException("Cannot apply logic operation to vector ");
+                }
+                ArrayList<Float> timeSeries = (ArrayList<Float>) args[0].getTimeData().getTimesAsList();
+                int size = timeSeries.size();
+                long len = args[0].getNElements();
+                ArrayList<LargeArray> timeValues = new ArrayList<>(size);
+                LargeArray arg0 = args[0].getRawArray();
+                LargeArray arg1 = args[1].getRawArray();
+                if (doublePrecision) {
+                    for (int i = 0; i < size; i++) {
+                        DoubleLargeArray la = new DoubleLargeArray(len, false);
+                        for (int j = 0; j < len; j++) {
+                            la.setDouble(j, arg1.getDouble(j) < arg0.getDouble(j) ? 1.0 : 0.0);
                         }
-                        return result;
+                        timeValues.add(i, la);
                     }
-
-                    @Override
-                    public double[] evaluateDouble(int LEN, double[][] args) throws Exception
-                    {
-                        double[] result;
-                        int veclen1 = args[1].length / LEN;
-                        if (veclen1 < 1)
-                            veclen1 = 1;
-                        int veclen0 = args[0].length / LEN;
-                        if (veclen0 < 1)
-                            veclen0 = 1;
-                        int dj = args[1].length != veclen1 * LEN ? 0 : 1;
-                        int dk = args[0].length != veclen0 * LEN ? 0 : 1;
-
-                        if (veclen1 == 1 && veclen0 == 1) {
-                            //scalar1 > scalar0
-                            result = new double[LEN];
-                            for (int i = 0, j = 0, k = 0; i < LEN; i++, j += dj, k += dk) {
-                                result[i] = args[1][j] < args[0][k] ? 1.0 : 0.0;
-                            }
-                        } else {
-                            throw new Exception("Cannot apply logic operation to vector ");
+                } else {
+                    for (int i = 0; i < size; i++) {
+                        FloatLargeArray la = new FloatLargeArray(len, false);
+                        for (int j = 0; j < len; j++) {
+                            la.setFloat(j, arg1.getFloat(j) < arg0.getFloat(j) ? 1.0f : 0.0f);
                         }
-                        return result;
+                        timeValues.add(i, la);
                     }
-                    //</editor-fold>
-                },
+                }
+                return DataArray.create(new TimeData(timeSeries, timeValues, timeSeries.get(0)), 1, "result");
+            }
+            //</editor-fold>
+        },
         GET
-                {
-                    //<editor-fold defaultstate="collapsed" desc=" GET ">
-                    @Override
-                    public String toString()
-                    {
-                        return ">=";
-                    }
 
-                    @Override
-                    public int getPrecedence()
-                    {
-                        return 2;
-                    }
+        {
+            //<editor-fold defaultstate="collapsed" desc=" GET ">
+            @Override
+            public String toString()
+            {
+                return ">=";
+            }
 
-                    @Override
-                    public int getNArgumetns()
-                    {
-                        return 2;
-                    }
+            @Override
+            public int getPrecedence()
+            {
+                return 2;
+            }
 
-                    @Override
-                    public float[] evaluateFloat(int LEN, float[][] args) throws Exception
-                    {
-                        float[] result;
-                        int veclen1 = args[1].length / LEN;
-                        if (veclen1 < 1)
-                            veclen1 = 1;
-                        int veclen0 = args[0].length / LEN;
-                        if (veclen0 < 1)
-                            veclen0 = 1;
-                        int dj = args[1].length != veclen1 * LEN ? 0 : 1;
-                        int dk = args[0].length != veclen0 * LEN ? 0 : 1;
+            @Override
+            public int getNArgumetns()
+            {
+                return 2;
+            }
 
-                        if (veclen1 == 1 && veclen0 == 1) {
-                            //scalar1 > scalar0
-                            result = new float[LEN];
-                            for (int i = 0, j = 0, k = 0; i < LEN; i++, j += dj, k += dk) {
-                                result[i] = args[1][j] >= args[0][k] ? 1.0f : 0.0f;
-                            }
-                        } else {
-                            throw new Exception("Cannot apply logic operation to vector ");
+            @Override
+            public DataArray evaluate(long length, boolean doublePrecision, DataArray[] args)
+            {
+                int veclen0 = args[0].getVectorLength();
+                int veclen1 = args[1].getVectorLength();
+                if (!(veclen1 == 1 && veclen0 == 1)) {
+                    throw new IllegalArgumentException("Cannot apply logic operation to vector ");
+                }
+                ArrayList<Float> timeSeries = (ArrayList<Float>) args[0].getTimeData().getTimesAsList();
+                int size = timeSeries.size();
+                long len = args[0].getNElements();
+                ArrayList<LargeArray> timeValues = new ArrayList<>(size);
+                LargeArray arg0 = args[0].getRawArray();
+                LargeArray arg1 = args[1].getRawArray();
+                if (doublePrecision) {
+                    for (int i = 0; i < size; i++) {
+                        DoubleLargeArray la = new DoubleLargeArray(len, false);
+                        for (int j = 0; j < len; j++) {
+                            la.setDouble(j, arg1.getDouble(j) >= arg0.getDouble(j) ? 1.0 : 0.0);
                         }
-                        return result;
+                        timeValues.add(i, la);
                     }
-
-                    @Override
-                    public double[] evaluateDouble(int LEN, double[][] args) throws Exception
-                    {
-                        double[] result;
-                        int veclen1 = args[1].length / LEN;
-                        if (veclen1 < 1)
-                            veclen1 = 1;
-                        int veclen0 = args[0].length / LEN;
-                        if (veclen0 < 1)
-                            veclen0 = 1;
-                        int dj = args[1].length != veclen1 * LEN ? 0 : 1;
-                        int dk = args[0].length != veclen0 * LEN ? 0 : 1;
-
-                        if (veclen1 == 1 && veclen0 == 1) {
-                            //scalar1 > scalar0
-                            result = new double[LEN];
-                            for (int i = 0, j = 0, k = 0; i < LEN; i++, j += dj, k += dk) {
-                                result[i] = args[1][j] >= args[0][k] ? 1.0 : 0.0;
-                            }
-                        } else {
-                            throw new Exception("Cannot apply logic operation to vector ");
+                } else {
+                    for (int i = 0; i < size; i++) {
+                        FloatLargeArray la = new FloatLargeArray(len, false);
+                        for (int j = 0; j < len; j++) {
+                            la.setFloat(j, arg1.getFloat(j) >= arg0.getFloat(j) ? 1.0f : 0.0f);
                         }
-                        return result;
+                        timeValues.add(i, la);
                     }
-                    //</editor-fold>
-                },
+                }
+                return DataArray.create(new TimeData(timeSeries, timeValues, timeSeries.get(0)), 1, "result");
+            }
+            //</editor-fold>
+        },
         LET
-                {
-                    //<editor-fold defaultstate="collapsed" desc=" LT ">
-                    @Override
-                    public String toString()
-                    {
-                        return "<=";
-                    }
 
-                    @Override
-                    public int getPrecedence()
-                    {
-                        return 2;
-                    }
+        {
+            //<editor-fold defaultstate="collapsed" desc=" LT ">
+            @Override
+            public String toString()
+            {
+                return "<=";
+            }
 
-                    @Override
-                    public int getNArgumetns()
-                    {
-                        return 2;
-                    }
+            @Override
+            public int getPrecedence()
+            {
+                return 2;
+            }
 
-                    @Override
-                    public float[] evaluateFloat(int LEN, float[][] args) throws Exception
-                    {
-                        float[] result;
-                        int veclen1 = args[1].length / LEN;
-                        if (veclen1 < 1)
-                            veclen1 = 1;
-                        int veclen0 = args[0].length / LEN;
-                        if (veclen0 < 1)
-                            veclen0 = 1;
-                        int dj = args[1].length != veclen1 * LEN ? 0 : 1;
-                        int dk = args[0].length != veclen0 * LEN ? 0 : 1;
+            @Override
+            public int getNArgumetns()
+            {
+                return 2;
+            }
 
-                        if (veclen1 == 1 && veclen0 == 1) {
-                            //scalar1 > scalar0
-                            result = new float[LEN];
-                            for (int i = 0, j = 0, k = 0; i < LEN; i++, j += dj, k += dk) {
-                                result[i] = args[1][j] <= args[0][k] ? 1.0f : 0.0f;
-                            }
-                        } else {
-                            throw new Exception("Cannot apply logic operation to vector ");
+            @Override
+            public DataArray evaluate(long length, boolean doublePrecision, DataArray[] args)
+            {
+                int veclen0 = args[0].getVectorLength();
+                int veclen1 = args[1].getVectorLength();
+                if (!(veclen1 == 1 && veclen0 == 1)) {
+                    throw new IllegalArgumentException("Cannot apply logic operation to vector ");
+                }
+                ArrayList<Float> timeSeries = (ArrayList<Float>) args[0].getTimeData().getTimesAsList();
+                int size = timeSeries.size();
+                long len = args[0].getNElements();
+                ArrayList<LargeArray> timeValues = new ArrayList<>(size);
+                LargeArray arg0 = args[0].getRawArray();
+                LargeArray arg1 = args[1].getRawArray();
+                if (doublePrecision) {
+                    for (int i = 0; i < size; i++) {
+                        DoubleLargeArray la = new DoubleLargeArray(len, false);
+                        for (int j = 0; j < len; j++) {
+                            la.setDouble(j, arg1.getDouble(j) <= arg0.getDouble(j) ? 1.0 : 0.0);
                         }
-                        return result;
+                        timeValues.add(i, la);
                     }
-
-                    @Override
-                    public double[] evaluateDouble(int LEN, double[][] args) throws Exception
-                    {
-                        double[] result;
-                        int veclen1 = args[1].length / LEN;
-                        if (veclen1 < 1)
-                            veclen1 = 1;
-                        int veclen0 = args[0].length / LEN;
-                        if (veclen0 < 1)
-                            veclen0 = 1;
-                        int dj = args[1].length != veclen1 * LEN ? 0 : 1;
-                        int dk = args[0].length != veclen0 * LEN ? 0 : 1;
-
-                        if (veclen1 == 1 && veclen0 == 1) {
-                            //scalar1 > scalar0
-                            result = new double[LEN];
-                            for (int i = 0, j = 0, k = 0; i < LEN; i++, j += dj, k += dk) {
-                                result[i] = args[1][j] <= args[0][k] ? 1.0 : 0.0;
-                            }
-                        } else {
-                            throw new Exception("Cannot apply logic operation to vector ");
+                } else {
+                    for (int i = 0; i < size; i++) {
+                        FloatLargeArray la = new FloatLargeArray(len, false);
+                        for (int j = 0; j < len; j++) {
+                            la.setFloat(j, arg1.getFloat(j) <= arg0.getFloat(j) ? 1.0f : 0.0f);
                         }
-                        return result;
+                        timeValues.add(i, la);
                     }
-                    //</editor-fold>
-                },
+                }
+                return DataArray.create(new TimeData(timeSeries, timeValues, timeSeries.get(0)), 1, "result");
+            }
+            //</editor-fold>
+        },
         EQ
-                {
-                    //<editor-fold defaultstate="collapsed" desc=" EQ ">
-                    @Override
-                    public String toString()
-                    {
-                        return "==";
-                    }
 
-                    @Override
-                    public int getPrecedence()
-                    {
-                        return 2;
-                    }
+        {
+            //<editor-fold defaultstate="collapsed" desc=" EQ ">
+            @Override
+            public String toString()
+            {
+                return "==";
+            }
 
-                    @Override
-                    public int getNArgumetns()
-                    {
-                        return 2;
-                    }
+            @Override
+            public int getPrecedence()
+            {
+                return 2;
+            }
 
-                    @Override
-                    public float[] evaluateFloat(int LEN, float[][] args) throws Exception
-                    {
-                        float[] result;
-                        int veclen1 = args[1].length / LEN;
-                        if (veclen1 < 1)
-                            veclen1 = 1;
-                        int veclen0 = args[0].length / LEN;
-                        if (veclen0 < 1)
-                            veclen0 = 1;
-                        int dj = args[1].length != veclen1 * LEN ? 0 : 1;
-                        int dk = args[0].length != veclen0 * LEN ? 0 : 1;
+            @Override
+            public int getNArgumetns()
+            {
+                return 2;
+            }
 
-                        if (veclen1 == 1 && veclen0 == 1) {
-                            //scalar1 > scalar0
-                            result = new float[LEN];
-                            for (int i = 0, j = 0, k = 0; i < LEN; i++, j += dj, k += dk) {
-                                result[i] = args[1][j] == args[0][k] ? 1.0f : 0.0f;
-                            }
-                        } else {
-                            throw new Exception("Cannot apply logic operation to vector ");
+            @Override
+            public DataArray evaluate(long length, boolean doublePrecision, DataArray[] args)
+            {
+                int veclen0 = args[0].getVectorLength();
+                int veclen1 = args[1].getVectorLength();
+                if (!(veclen1 == 1 && veclen0 == 1)) {
+                    throw new IllegalArgumentException("Cannot apply logic operation to vector ");
+                }
+                ArrayList<Float> timeSeries = (ArrayList<Float>) args[0].getTimeData().getTimesAsList();
+                int size = timeSeries.size();
+                long len = args[0].getNElements();
+                ArrayList<LargeArray> timeValues = new ArrayList<>(size);
+                LargeArray arg0 = args[0].getRawArray();
+                LargeArray arg1 = args[1].getRawArray();
+                if (doublePrecision) {
+                    for (int i = 0; i < size; i++) {
+                        DoubleLargeArray la = new DoubleLargeArray(len, false);
+                        for (int j = 0; j < len; j++) {
+                            la.setDouble(j, arg1.getDouble(j) == arg0.getDouble(j) ? 1.0 : 0.0);
                         }
-                        return result;
+                        timeValues.add(i, la);
                     }
-
-                    @Override
-                    public double[] evaluateDouble(int LEN, double[][] args) throws Exception
-                    {
-                        double[] result;
-                        int veclen1 = args[1].length / LEN;
-                        if (veclen1 < 1)
-                            veclen1 = 1;
-                        int veclen0 = args[0].length / LEN;
-                        if (veclen0 < 1)
-                            veclen0 = 1;
-                        int dj = args[1].length != veclen1 * LEN ? 0 : 1;
-                        int dk = args[0].length != veclen0 * LEN ? 0 : 1;
-
-                        if (veclen1 == 1 && veclen0 == 1) {
-                            //scalar1 > scalar0
-                            result = new double[LEN];
-                            for (int i = 0, j = 0, k = 0; i < LEN; i++, j += dj, k += dk) {
-                                result[i] = args[1][j] == args[0][k] ? 1.0 : 0.0;
-                            }
-                        } else {
-                            throw new Exception("Cannot apply logic operation to vector ");
+                } else {
+                    for (int i = 0; i < size; i++) {
+                        FloatLargeArray la = new FloatLargeArray(len, false);
+                        for (int j = 0; j < len; j++) {
+                            la.setFloat(j, arg1.getFloat(j) == arg0.getFloat(j) ? 1.0f : 0.0f);
                         }
-                        return result;
+                        timeValues.add(i, la);
                     }
-                    //</editor-fold>
-                },
+                }
+                return DataArray.create(new TimeData(timeSeries, timeValues, timeSeries.get(0)), 1, "result");
+            }
+            //</editor-fold>
+        },
         NEQ
-                {
-                    //<editor-fold defaultstate="collapsed" desc=" NEQ ">
-                    @Override
-                    public String toString()
-                    {
-                        return "!=";
-                    }
 
-                    @Override
-                    public int getPrecedence()
-                    {
-                        return 2;
-                    }
+        {
+            //<editor-fold defaultstate="collapsed" desc=" NEQ ">
+            @Override
+            public String toString()
+            {
+                return "!=";
+            }
 
-                    @Override
-                    public int getNArgumetns()
-                    {
-                        return 2;
-                    }
+            @Override
+            public int getPrecedence()
+            {
+                return 2;
+            }
 
-                    @Override
-                    public float[] evaluateFloat(int LEN, float[][] args) throws Exception
-                    {
-                        float[] result;
-                        int veclen1 = args[1].length / LEN;
-                        if (veclen1 < 1)
-                            veclen1 = 1;
-                        int veclen0 = args[0].length / LEN;
-                        if (veclen0 < 1)
-                            veclen0 = 1;
-                        int dj = args[1].length != veclen1 * LEN ? 0 : 1;
-                        int dk = args[0].length != veclen0 * LEN ? 0 : 1;
+            @Override
+            public int getNArgumetns()
+            {
+                return 2;
+            }
 
-                        if (veclen1 == 1 && veclen0 == 1) {
-                            //scalar1 > scalar0
-                            result = new float[LEN];
-                            for (int i = 0, j = 0, k = 0; i < LEN; i++, j += dj, k += dk) {
-                                result[i] = args[1][j] != args[0][k] ? 1.0f : 0.0f;
-                            }
-                        } else {
-                            throw new Exception("Cannot apply logic operation to vector ");
+            @Override
+            public DataArray evaluate(long length, boolean doublePrecision, DataArray[] args)
+            {
+                int veclen0 = args[0].getVectorLength();
+                int veclen1 = args[1].getVectorLength();
+                if (!(veclen1 == 1 && veclen0 == 1)) {
+                    throw new IllegalArgumentException("Cannot apply logic operation to vector ");
+                }
+                ArrayList<Float> timeSeries = (ArrayList<Float>) args[0].getTimeData().getTimesAsList();
+                int size = timeSeries.size();
+                long len = args[0].getNElements();
+                ArrayList<LargeArray> timeValues = new ArrayList<>(size);
+                LargeArray arg0 = args[0].getRawArray();
+                LargeArray arg1 = args[1].getRawArray();
+                if (doublePrecision) {
+                    for (int i = 0; i < size; i++) {
+                        DoubleLargeArray la = new DoubleLargeArray(len, false);
+                        for (int j = 0; j < len; j++) {
+                            la.setDouble(j, arg1.getDouble(j) != arg0.getDouble(j) ? 1.0 : 0.0);
                         }
-                        return result;
+                        timeValues.add(i, la);
                     }
-
-                    @Override
-                    public double[] evaluateDouble(int LEN, double[][] args) throws Exception
-                    {
-                        double[] result;
-                        int veclen1 = args[1].length / LEN;
-                        if (veclen1 < 1)
-                            veclen1 = 1;
-                        int veclen0 = args[0].length / LEN;
-                        if (veclen0 < 1)
-                            veclen0 = 1;
-                        int dj = args[1].length != veclen1 * LEN ? 0 : 1;
-                        int dk = args[0].length != veclen0 * LEN ? 0 : 1;
-
-                        if (veclen1 == 1 && veclen0 == 1) {
-                            //scalar1 > scalar0
-                            result = new double[LEN];
-                            for (int i = 0, j = 0, k = 0; i < LEN; i++, j += dj, k += dk) {
-                                result[i] = args[1][j] != args[0][k] ? 1.0 : 0.0;
-                            }
-                        } else {
-                            throw new Exception("Cannot apply logic operation to vector ");
+                } else {
+                    for (int i = 0; i < size; i++) {
+                        FloatLargeArray la = new FloatLargeArray(len, false);
+                        for (int j = 0; j < len; j++) {
+                            la.setFloat(j, arg1.getFloat(j) != arg0.getFloat(j) ? 1.0f : 0.0f);
                         }
-                        return result;
+                        timeValues.add(i, la);
                     }
-                    //</editor-fold>
-                },
+                }
+                return DataArray.create(new TimeData(timeSeries, timeValues, timeSeries.get(0)), 1, "result");
+            }
+            //</editor-fold>
+        },
         AVG
-                {
-                    //<editor-fold defaultstate="collapsed" desc=" AVG ">
 
-                    @Override
-                    public String toString()
-                    {
-                        return "avg";
-                    }
+        {
+            //<editor-fold defaultstate="collapsed" desc=" AVG ">
 
-                    @Override
-                    public float[] evaluateFloat(int LEN, float[][] args) throws Exception
-                    {
-                        float avg = 0.0f;
-                        float[] result = new float[LEN];
-                        int veclen0 = args[0].length / LEN;
-                        if (veclen0 < 1)
-                            veclen0 = 1;
-                        int dk = args[0].length != veclen0 * LEN ? 0 : 1;
+            @Override
+            public String toString()
+            {
+                return "avg";
+            }
 
-                        if (veclen0 == 1) {
-                            for (int i = 0, k = 0; i < LEN; i++, k += dk) {
-                                avg += args[0][k];
+            @Override
+            public DataArray evaluate(long length, boolean doublePrecision, DataArray[] args)
+            {
+                double[][] avg = DataArrayStatistics.avg(args[0]);
+                ArrayList<Float> timeSeries = (ArrayList<Float>) args[0].getTimeData().getTimesAsList();
+                int size = timeSeries.size();
+                long len = args[0].getNElements();
+                int veclen = args[0].getVectorLength();
+                if (doublePrecision) {
+                    ArrayList<LargeArray> timeValues = new ArrayList<>(size);
+                    if (veclen == 1) {
+                        for (int i = 0; i < size; i++) {
+                            timeValues.add(i, new DoubleLargeArray(len, avg[i][0]));
+                        }
+                    } else {
+                        for (int i = 0; i < size; i++) {
+                            DoubleLargeArray la = new DoubleLargeArray(len * veclen, false);
+                            for (int j = 0; j < len; j++) {
+                                for (int v = 0; v < veclen; v++) {
+                                    la.setDouble(j * veclen + v, avg[i][v]);
+                                }
                             }
-                        } else {
-                            throw new Exception("Cannot AVG vector");
+                            timeValues.add(i, la);
                         }
-                        avg /= (float) args[0].length;
-
-                        for (int i = 0; i < LEN; i++) {
-                            result[i] = avg;
-                        }
-                        return result;
                     }
-
-                    @Override
-                    public double[] evaluateDouble(int LEN, double[][] args) throws Exception
-                    {
-                        double avg = 0.0f;
-                        double[] result = new double[LEN];
-                        int veclen0 = args[0].length / LEN;
-                        if (veclen0 < 1)
-                            veclen0 = 1;
-                        int dk = args[0].length != veclen0 * LEN ? 0 : 1;
-
-                        if (veclen0 == 1) {
-                            for (int i = 0, k = 0; i < LEN; i++, k += dk) {
-                                avg += args[0][k];
+                    return DataArray.create(new TimeData(timeSeries, timeValues, timeSeries.get(0)), veclen, "result");
+                } else {
+                    ArrayList<LargeArray> timeValues = new ArrayList<>(size);
+                    if (veclen == 1) {
+                        for (int i = 0; i < size; i++) {
+                            timeValues.add(i, new FloatLargeArray(len, (float) avg[i][0]));
+                        }
+                    } else {
+                        for (int i = 0; i < size; i++) {
+                            FloatLargeArray la = new FloatLargeArray(len * veclen, false);
+                            for (int j = 0; j < len; j++) {
+                                for (int v = 0; v < veclen; v++) {
+                                    la.setFloat(j * veclen + v, (float) avg[i][v]);
+                                }
                             }
-                        } else {
-                            throw new Exception("Cannot AVG vector");
+                            timeValues.add(i, la);
                         }
-                        avg /= (double) args[0].length;
-
-                        for (int i = 0; i < LEN; i++) {
-                            result[i] = avg;
-                        }
-                        return result;
                     }
-                    //</editor-fold>
-                },
+                    return DataArray.create(new TimeData(timeSeries, timeValues, timeSeries.get(0)), veclen, "result");
+                }
+            }
+            //</editor-fold>
+        },
         STDDEV
-                {
-                    //<editor-fold defaultstate="collapsed" desc=" STDEV ">
 
-                    @Override
-                    public String toString()
-                    {
-                        return "stddev";
-                    }
+        {
+            //<editor-fold defaultstate="collapsed" desc=" STDEV ">
 
-                    @Override
-                    public float[] evaluateFloat(int LEN, float[][] args) throws Exception
-                    {
-                        float sumx = 0.0f;
-                        float sumxx = 0.0f;
-                        float stddev;
-                        float[] result = new float[LEN];
-                        int veclen0 = args[0].length / LEN;
-                        if (veclen0 < 1)
-                            veclen0 = 1;
-                        int dk = args[0].length != veclen0 * LEN ? 0 : 1;
+            @Override
+            public String toString()
+            {
+                return "stddev";
+            }
 
-                        if (veclen0 == 1) {
-                            for (int i = 0, k = 0; i < LEN; i++, k += dk) {
-                                sumx += args[0][k];
-                                sumxx += args[0][k] * args[0][k];
+            @Override
+            public DataArray evaluate(long length, boolean doublePrecision, DataArray[] args)
+            {
+                double[][] std = DataArrayStatistics.std(args[0]);
+                ArrayList<Float> timeSeries = (ArrayList<Float>) args[0].getTimeData().getTimesAsList();
+                int size = timeSeries.size();
+                long len = args[0].getNElements();
+                int veclen = args[0].getVectorLength();
+                if (doublePrecision) {
+                    ArrayList<LargeArray> timeValues = new ArrayList<>(size);
+                    if (veclen == 1) {
+                        for (int i = 0; i < size; i++) {
+                            timeValues.add(i, new DoubleLargeArray(len, std[i][0]));
+                        }
+                    } else {
+                        for (int i = 0; i < size; i++) {
+                            DoubleLargeArray la = new DoubleLargeArray(len * veclen, false);
+                            for (int j = 0; j < len; j++) {
+                                for (int v = 0; v < veclen; v++) {
+                                    la.setDouble(j * veclen + v, std[i][v]);
+                                }
                             }
-                        } else {
-                            throw new Exception("Cannot STDDEV vector");
+                            timeValues.add(i, la);
                         }
-
-                        sumxx /= (float) LEN;
-                        sumx /= (float) LEN;
-                        stddev = (float) (sumxx - sumx * sumx);
-                        for (int i = 0; i < LEN; i++) {
-                            result[i] = (float) sqrt(stddev);
-                        }
-                        return result;
                     }
-
-                    @Override
-                    public double[] evaluateDouble(int LEN, double[][] args) throws Exception
-                    {
-                        double sumx = 0.0f;
-                        double sumxx = 0.0f;
-                        double stddev;
-                        double[] result = new double[LEN];
-                        int veclen0 = args[0].length / LEN;
-                        if (veclen0 < 1)
-                            veclen0 = 1;
-                        int dk = args[0].length != veclen0 * LEN ? 0 : 1;
-
-                        if (veclen0 == 1) {
-                            for (int i = 0, k = 0; i < LEN; i++, k += dk) {
-                                sumx += args[0][k];
-                                sumxx += args[0][k] * args[0][k];
+                    return DataArray.create(new TimeData(timeSeries, timeValues, timeSeries.get(0)), veclen, "result");
+                } else {
+                    ArrayList<LargeArray> timeValues = new ArrayList<>(size);
+                    if (veclen == 1) {
+                        for (int i = 0; i < size; i++) {
+                            timeValues.add(i, new FloatLargeArray(len, (float) std[i][0]));
+                        }
+                    } else {
+                        for (int i = 0; i < size; i++) {
+                            FloatLargeArray la = new FloatLargeArray(len * veclen, false);
+                            for (int j = 0; j < len; j++) {
+                                for (int v = 0; v < veclen; v++) {
+                                    la.setFloat(j * veclen + v, (float) std[i][v]);
+                                }
                             }
-                        } else {
-                            throw new Exception("Cannot STDDEV vector");
+                            timeValues.add(i, la);
                         }
-
-                        sumxx /= (double) LEN;
-                        sumx /= (double) LEN;
-                        stddev = sumxx - sumx * sumx;
-                        for (int i = 0; i < LEN; i++) {
-                            result[i] = sqrt(stddev);
-                        }
-                        return result;
                     }
-                    //</editor-fold>
-                },
+                    return DataArray.create(new TimeData(timeSeries, timeValues, timeSeries.get(0)), veclen, "result");
+                }
+            }
+
+            //</editor-fold>
+        },
         RAND
-                {
-                    //<editor-fold defaultstate="collapsed" desc=" RAND ">
-                    @Override
-                    public String toString()
-                    {
-                        return "rand";
-                    }
 
-                    @Override
-                    public int getNArgumetns()
-                    {
-                        return 0;
-                    }
+        {
+            //<editor-fold defaultstate="collapsed" desc=" RAND ">
+            @Override
+            public String toString()
+            {
+                return "rand";
+            }
 
-                    @Override
-                    public int getPrecedence()
-                    {
-                        return 15;
-                    }
+            @Override
+            public int getNArgumetns()
+            {
+                return 0;
+            }
 
-//                    @Override
-//                    public int getAssociativity()
-//                    {
-//                        return RIGHT_ASSOC;
-//                    }
-                    @Override
-                    public float[] evaluateFloat(int LEN, float[][] args) throws Exception
-                    {
-                        float[] result = new float[LEN];
-                        for (int i = 0; i < LEN; i++) {
-                            result[i] = (float) random();
-                        }
-                        return result;
-                    }
-
-                    @Override
-                    public double[] evaluateDouble(int LEN, double[][] args) throws Exception
-                    {
-                        double[] result = new double[LEN];
-                        for (int i = 0; i < LEN; i++) {
-                            result[i] = random();
-                        }
-                        return result;
-                    }
-                    //</editor-fold>
-                };
+            @Override
+            public int getPrecedence()
+            {
+                return 15;
+            }
+            
+            @Override
+            public DataArray evaluate(long length, boolean doublePrecision, DataArray[] args)
+            {
+                LargeArray da;
+                if (doublePrecision) {
+                    da = LargeArrayUtils.generateRandom(LargeArrayType.DOUBLE, length);
+                } else {
+                    da = LargeArrayUtils.generateRandom(LargeArrayType.FLOAT, length);
+                }
+                return DataArray.create(da, 1, "result");
+            }
+            
+            //</editor-fold>
+        };
 
         //defaults set for functions, need to be Overriden in othe operators
         public int getPrecedence()
@@ -2013,9 +1150,8 @@ public class ExpressionOperators
             return 1;
         }
 
-        public abstract float[] evaluateFloat(int LEN, float[][] args) throws Exception;
+        public abstract DataArray evaluate(long length, boolean doublePresion, DataArray[] args);
 
-        public abstract double[] evaluateDouble(int LEN, double[][] args) throws Exception;
     }
 
     public static boolean isOperator(String token)

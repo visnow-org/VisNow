@@ -63,7 +63,7 @@ public class ExpressionParser
     private static final int LEFT_ASSOC = 0;
     private static final int RIGHT_ASSOC = 1;
     // Operators      
-    private static final Map<String, int[]> OPERATORS = new HashMap<String, int[]>();
+    private static final Map<String, int[]> OPERATORS = new HashMap<>();
 
     static {
         // Map<"token", []{precendence, associativity, number of arguments}>          
@@ -87,7 +87,7 @@ public class ExpressionParser
         OPERATORS.put("signum", new int[]{15, LEFT_ASSOC, 1});
     }
 
-    private Map<String, Double> VARIABLES = new HashMap<String, Double>();
+    private final Map<String, Double> VARIABLES = new HashMap<>();
 
     public ExpressionParser(Map<String, Double> variables)
     {
@@ -107,10 +107,7 @@ public class ExpressionParser
             throw new IllegalArgumentException("Invalid token: " + token);
         }
 
-        if (OPERATORS.get(token)[1] == type) {
-            return true;
-        }
-        return false;
+        return OPERATORS.get(token)[1] == type;
     }
 
     private static int cmpPrecedence(String token1, String token2)
@@ -124,8 +121,8 @@ public class ExpressionParser
 
     public static String[] infixToRPN(String[] inputTokens)
     {
-        ArrayList<String> out = new ArrayList<String>();
-        Stack<String> stack = new Stack<String>();
+        ArrayList<String> out = new ArrayList<>();
+        Stack<String> stack = new Stack<>();
 
         for (String token : inputTokens) {
             if (isOperator(token)) {
@@ -175,7 +172,7 @@ public class ExpressionParser
 
     public double RPNtoDouble(String[] tokens)
     {
-        Stack<String> stack = new Stack<String>();
+        Stack<String> stack = new Stack<>();
 
         for (String token : tokens) {
             if (!isOperator(token)) {
@@ -256,7 +253,7 @@ public class ExpressionParser
 
     public static String[] mysplit(String text, String pattern)
     {
-        List<String> s = new ArrayList<String>();
+        List<String> s = new ArrayList<>();
         Matcher m = Pattern.compile(pattern).matcher(text);
         while (m.find()) {
             s.add(m.group());
@@ -266,7 +263,7 @@ public class ExpressionParser
 
     private static String fixUnaryMinus(String input, String pattern)
     {
-        String str = new String(input);
+        String str = input;
         String tmp2;
         Matcher m = Pattern.compile(pattern).matcher(str);
         while (m.find()) {
@@ -279,7 +276,7 @@ public class ExpressionParser
 
     private String preprocessExpr(String input)
     {
-        String str = new String(input);
+        String str = input;
         str = str.replaceAll("\\s", "");
         str = str.replaceAll(",", ".");
             LOGGER.debug(str);
@@ -300,11 +297,11 @@ public class ExpressionParser
         str = fixUnaryMinus(str, "\\^-");
             LOGGER.debug(str);
 
-        ArrayList<String> ops = new ArrayList<String>();
+        ArrayList<String> ops = new ArrayList<>();
         ops.addAll(OPERATORS.keySet());
         Collections.sort(ops, new StringLengthComparator());
 
-        ArrayList<String> vars = new ArrayList<String>();
+        ArrayList<String> vars = new ArrayList<>();
         vars.addAll(VARIABLES.keySet());
         Collections.sort(vars, new StringLengthComparator());
 
@@ -356,9 +353,9 @@ public class ExpressionParser
     public static void main(String[] args)
     {
 
-        Map<String, Double> vars = new HashMap<String, Double>();
-        vars.put("a", new Double(3.0));
-        vars.put("b", new Double(4.0));
+        Map<String, Double> vars = new HashMap<>();
+        vars.put("a", 3.0);
+        vars.put("b", 4.0);
         String str = "-2*ln(2)-(a-(b^-2))";
         //String str = "( 1.0 + 2.123)*(2*a/b)-sqrt(5.0+6)";                
         //String str = "a^-2";  
