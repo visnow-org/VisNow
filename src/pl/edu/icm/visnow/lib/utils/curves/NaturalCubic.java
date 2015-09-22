@@ -124,4 +124,25 @@ public class NaturalCubic {
     return (((c[3]*u) + c[2])*u + c[1])*u + c[0];
   }
     
+  
+  public static double calcCurveLength(float[] splineX, float[] splineY, float[] splineZ, Point3d start)
+  {
+      int nIteration = 10000;
+      float u;
+      double dist = 0;
+      double x, y, z, xs = start.x, ys = start.y, zs = start.z;
+      
+      for (int i = 0; i <= nIteration; i++) {
+          u = i/(float) nIteration;
+          x = eval(splineX, u);
+          y = eval(splineY, u);
+          z = eval(splineZ, u);
+          dist += Math.sqrt((x-xs)*(x-xs)+(y-ys)*(y-ys)+(z-zs)*(z-zs));
+          xs = x;
+          ys = y;
+          zs = z;
+      }
+      
+      return dist;
+  }
 }

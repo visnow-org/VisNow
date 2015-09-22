@@ -132,166 +132,29 @@ public class MoviesManager {
         return trajOutObj;
     }
     
-      private static double calcCurveLength(float[] splineX, float[] splineY, float[] splineZ, Point3d start)
-  {
-      int nIteration = 10000;
-      float u;
-      double dist = 0;
-      double x, y, z, xs = start.x, ys = start.y, zs = start.z;
-      
-      for (int i = 0; i <= nIteration; i++) {
-          u = i/(float) nIteration;
-          x = eval(splineX, u);
-          y = eval(splineY, u);
-          z = eval(splineZ, u);
-          dist += Math.sqrt((x-xs)*(x-xs)+(y-ys)*(y-ys)+(z-zs)*(z-zs));
-          xs = x;
-          ys = y;
-          zs = z;
-      }
-      
-      return dist;
-  }
-  
-/* calculates the natural cubic spline that interpolates
-y[0], y[1], ... y[n]
-The first segment is returned as
-C[0].a + C[0].b*u + C[0].c*u^2 + C[0].d*u^3 0<=u <1
-the other segments are in C[1], C[2], ...  C[n-1] */
-
-private static float[][] calcNaturalCubic(int n, float[] x) {
-    float[] gamma = new float[n+1];
-    float[] delta = new float[n+1];
-    float[] D = new float[n+1];
-    int i;
-    /* We solve the equation
-       [2 1       ] [D[0]]   [3(x[1] - x[0])  ]
-       |1 4 1     | |D[1]|   |3(x[2] - x[0])  |
-       |  1 4 1   | | .  | = |      .         |
-       |    ..... | | .  |   |      .         |
-       |     1 4 1| | .  |   |3(x[n] - x[n-2])|
-       [       1 2] [D[n]]   [3(x[n] - x[n-1])]
-       
-       by using row operations to convert the matrix to upper triangular
-       and then back sustitution.  The D[i] are the derivatives at the knots.
-       */
-    
-    gamma[0] = 1.0f/2.0f;
-    for ( i = 1; i < n; i++) {
-      gamma[i] = 1/(4-gamma[i-1]);
-    }
-    gamma[n] = 1/(2-gamma[n-1]);
-    
-    delta[0] = 3*(x[1]-x[0])*gamma[0];
-    for ( i = 1; i < n; i++) {
-      delta[i] = (3*(x[i+1]-x[i-1])-delta[i-1])*gamma[i];
-    }
-    delta[n] = (3*(x[n]-x[n-1])-delta[n-1])*gamma[n];
-    
-    D[n] = delta[n];
-    for ( i = n-1; i >= 0; i--) {
-      D[i] = delta[i] - gamma[i]*D[i+1];
-    }
-
-    /* now compute the coefficients of the cubics */
-    float[][] C = new float[n][];
-
-    for ( i = 0; i < n; i++) {
-      C[i] = new float[]{(float)x[i], D[i], 3*(x[i+1] - x[i]) - 2*D[i] - D[i+1],
-		       2*(x[i] - x[i+1]) + D[i] + D[i+1]};
-    }
-    return C;
-  }
-    
- private static float[][] calcClosedNaturalCubic(int n, float[] x) {
-    float[] w = new float[n+1];
-    float[] v = new float[n+1];
-    float[] y = new float[n+1];
-    float[] D = new float[n+1];
-    float z, F, G, H;
-    int k;
-    /*
-       [4 1      1] [D[0]]   [3(x[1] - x[n])  ]
-       |1 4 1     | |D[1]|   |3(x[2] - x[0])  |
-       |  1 4 1   | | .  | = |      .         |
-       |    ..... | | .  |   |      .         |
-       |     1 4 1| | .  |   |3(x[n] - x[n-2])|
-       [1      1 4] [D[n]]   [3(x[0] - x[n-1])]
- 
-       */
-    w[1] = v[1] = z = 1.0f/4.0f;
-    y[0] = z * 3 * (x[1] - x[n]);
-    H = 4;
-    F = 3 * (x[0] - x[n-1]);
-    G = 1;
-    for ( k = 1; k < n; k++) {
-      v[k+1] = z = 1/(4 - v[k]);
-      w[k+1] = -z * w[k];
-      y[k] = z * (3*(x[k+1]-x[k-1]) - y[k-1]);
-      H = H - G * w[k];
-      F = F - G * y[k-1];
-      G = -v[k] * G;
-    }
-    H = H - (G+1)*(v[n]+w[n]);
-    y[n] = F - (G+1)*y[n-1];
-    
-    D[n] = y[n]/H;
-    D[n-1] = y[n-1] - (v[n]+w[n])*D[n]; /* This equation is WRONG! in my copy of Spath */
-    for ( k = n-2; k >= 0; k--) {
-      D[k] = y[k] - v[k+1]*D[k+1] - w[k+1]*D[n];
-    }
-
-
-    /* compute the coefficients of the cubics */
-    float[][] C = new float[n+1][];
-    
-    for ( k = 0; k < n; k++) {
-      C[k] = new float[]{(float)x[k], D[k], 3*(x[k+1] - x[k]) - 2*D[k] - D[k+1],
-		       2*(x[k] - x[k+1]) + D[k] + D[k+1]};
-    }
-    C[n] = new float[]{(float)x[n], D[n], 3*(x[0] - x[n]) - 2*D[n] - D[0],
-		     2*(x[n] - x[0]) + D[n] + D[0]};
-    return C;
-  }
-  
-  
   
     
-  private static float eval(float[] c, float u) {
-    return (((c[3]*u) + c[2])*u + c[1])*u + c[0];
-  }
-    
-  private static ArrayList<Point3d> interpolateCameraTrajectory(Point3d[] points, int nPointsPerSegment)
+    private static ArrayList<Point3d> interpolateCameraTrajectory(Point3d[] points, int nPointsPerSegment)
     {
         ArrayList<Point3d> newPoints = new ArrayList<>();
         
         int nPoints = points.length;
         
-        //float[][][] splines = NaturalCubic.calcClosedNaturalCubic3D(nPoints-1, points);
+        float[][][] splines = NaturalCubic.calcNaturalCubic3D(nPoints-1, points);
         
-        float[] X = new float[nPoints];
-        float[] Y = new float[nPoints];
-        float[] Z = new float[nPoints];
-        
-        for (int i = 0; i < nPoints; i++) {
-            X[i] = (float)points[i].x;
-            Y[i] = (float)points[i].y;
-            Z[i] = (float)points[i].z;
-        }
-        
-        float[][] splinesX = calcClosedNaturalCubic(nPoints-1, X);
-        float[][] splinesY = calcClosedNaturalCubic(nPoints-1, Y);
-        float[][] splinesZ = calcClosedNaturalCubic(nPoints-1, Z);
+        float[][] splinesX = splines[0];
+        float[][] splinesY = splines[1];
+        float[][] splinesZ = splines[2];
         
         double radius = 0;
         for (int i = 0; i < nPoints - 1; i++) {
-            radius += calcCurveLength(splinesX[i], splinesY[i], splinesZ[i], points[i]);
+            radius += NaturalCubic.calcCurveLength(splinesX[i], splinesY[i], splinesZ[i], points[i]);
         }
         
-        newPoints.add( new Point3d(eval(splinesX[0], 0), eval(splinesY[0], 0), eval(splinesZ[0], 0)));
+        newPoints.add( new Point3d(NaturalCubic.eval(splinesX[0], 0), NaturalCubic.eval(splinesY[0], 0), NaturalCubic.eval(splinesZ[0], 0)));
         double t = radius/(nPointsPerSegment - 1);
         int sIdx = 0;
-        double currentCurveLength = calcCurveLength(splinesX[sIdx], splinesY[sIdx], splinesZ[sIdx], newPoints.get(sIdx));
+        double currentCurveLength = NaturalCubic.calcCurveLength(splinesX[sIdx], splinesY[sIdx], splinesZ[sIdx], newPoints.get(sIdx));
         double length = 0;
         float u;
         
@@ -300,14 +163,14 @@ private static float[][] calcNaturalCubic(int n, float[] x) {
             while (length + currentCurveLength < newPoints.size() * t) {
                 sIdx++;
                 length+=currentCurveLength;
-                currentCurveLength = calcCurveLength(splinesX[sIdx], splinesY[sIdx], splinesZ[sIdx], points[sIdx]);
+                currentCurveLength = NaturalCubic.calcCurveLength(splinesX[sIdx], splinesY[sIdx], splinesZ[sIdx], points[sIdx]);
             }
             
             u = (float)((newPoints.size() * t - length)/currentCurveLength);
-            newPoints.add( new Point3d(eval(splinesX[sIdx], u), eval(splinesY[sIdx], u), eval(splinesZ[sIdx], u)));           
+            newPoints.add( new Point3d(NaturalCubic.eval(splinesX[sIdx], u), NaturalCubic.eval(splinesY[sIdx], u), NaturalCubic.eval(splinesZ[sIdx], u)));           
 
         }   
-        newPoints.add( new Point3d(eval(splinesX[sIdx], 1), eval(splinesY[sIdx], 1), eval(splinesZ[sIdx], 1)));
+        newPoints.add( new Point3d(NaturalCubic.eval(splinesX[sIdx], 1), NaturalCubic.eval(splinesY[sIdx], 1), NaturalCubic.eval(splinesZ[sIdx], 1)));
         
       return newPoints;
     }
