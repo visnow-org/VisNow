@@ -888,7 +888,7 @@ public class Display3DPanel
         controlsPanel.updateKeyFrameList(moviesManager.getKeyFrames());
     }
     
-    public void createTrajectorie(){
+    public void createTrajectorie(boolean isClosed, int nKnots){
         /*moviesManager.createInterpolatedCameraTrajectoryFromKeyFrames();
         IrregularField field = moviesManager.getTrajectorie();
         CellSet cs = field.getCellSet(0);
@@ -909,8 +909,11 @@ public class Display3DPanel
 
         outObj.setExtents(field.getExtents());
         addChild(outObj);*/
-        
-        addChild(moviesManager.createTrajectorieGeometry());
+        GeometryObject trajectory = moviesManager.getTrajectoryObject();
+        if(trajectory!=null){
+            removeChild(trajectory);
+        }
+        addChild(moviesManager.createTrajectorieGeometry(isClosed, nKnots));
     }
     
     /**

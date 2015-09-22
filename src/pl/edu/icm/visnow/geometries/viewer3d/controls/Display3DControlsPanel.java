@@ -260,6 +260,8 @@ public class Display3DControlsPanel extends javax.swing.JPanel
         keyFrameList = new javax.swing.JList();
         removeSelectedFramesButton = new javax.swing.JButton();
         createCameraTrajectorieButton = new javax.swing.JButton();
+        isTrajectoryClosedCheckbox = new javax.swing.JCheckBox();
+        knotsNumberSlider = new pl.edu.icm.visnow.gui.widgets.EnhancedIntSlider();
 
         setMinimumSize(new java.awt.Dimension(220, 500));
         setOpaque(false);
@@ -1136,7 +1138,7 @@ public class Display3DControlsPanel extends javax.swing.JPanel
         jPanel1.setName("jPanel1"); // NOI18N
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 7;
+        gridBagConstraints.gridy = 9;
         gridBagConstraints.fill = java.awt.GridBagConstraints.VERTICAL;
         gridBagConstraints.weighty = 1.0;
         cameraPathControlPanel.add(jPanel1, gridBagConstraints);
@@ -1167,7 +1169,7 @@ public class Display3DControlsPanel extends javax.swing.JPanel
         });
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 5;
+        gridBagConstraints.gridy = 7;
         gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
         gridBagConstraints.weightx = 1.0;
         gridBagConstraints.insets = new java.awt.Insets(17, 0, 17, 0);
@@ -1183,7 +1185,7 @@ public class Display3DControlsPanel extends javax.swing.JPanel
         });
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 6;
+        gridBagConstraints.gridy = 8;
         gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
         cameraPathControlPanel.add(cameraLight, gridBagConstraints);
 
@@ -1243,10 +1245,28 @@ public class Display3DControlsPanel extends javax.swing.JPanel
         });
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 4;
+        gridBagConstraints.gridy = 6;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         gridBagConstraints.insets = new java.awt.Insets(5, 5, 5, 5);
         cameraPathControlPanel.add(createCameraTrajectorieButton, gridBagConstraints);
+
+        isTrajectoryClosedCheckbox.setText("closed trajectory");
+        isTrajectoryClosedCheckbox.setName("isTrajectoryClosedCheckbox"); // NOI18N
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 4;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        gridBagConstraints.insets = new java.awt.Insets(5, 5, 5, 5);
+        cameraPathControlPanel.add(isTrajectoryClosedCheckbox, gridBagConstraints);
+
+        knotsNumberSlider.setBorder(javax.swing.BorderFactory.createTitledBorder("Knots number"));
+        knotsNumberSlider.setName("knotsNumberSlider"); // NOI18N
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 5;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        gridBagConstraints.insets = new java.awt.Insets(5, 5, 5, 5);
+        cameraPathControlPanel.add(knotsNumberSlider, gridBagConstraints);
 
         editorsPane.addTab("camera", cameraPathControlPanel);
 
@@ -1669,7 +1689,7 @@ public class Display3DControlsPanel extends javax.swing.JPanel
 
     private void createCameraTrajectorieButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_createCameraTrajectorieButtonActionPerformed
         if(display3DPanel!=null)
-            display3DPanel.createTrajectorie();
+            display3DPanel.createTrajectorie(isTrajectoryClosedCheckbox.isSelected(), knotsNumberSlider.getVal());
     }//GEN-LAST:event_createCameraTrajectorieButtonActionPerformed
 
     /**
@@ -1778,6 +1798,7 @@ public class Display3DControlsPanel extends javax.swing.JPanel
     private javax.swing.JLabel heightLabel;
     private javax.swing.JTextField heightTF;
     private javax.swing.JPanel imageMoviePanel;
+    private javax.swing.JCheckBox isTrajectoryClosedCheckbox;
     private javax.swing.JPanel j3dDebugPanel;
     private javax.swing.JTree j3dTree;
     private javax.swing.JLabel jLabel1;
@@ -1798,6 +1819,7 @@ public class Display3DControlsPanel extends javax.swing.JPanel
     private javax.swing.JScrollPane jScrollPane1;
     private javax.swing.JScrollPane jScrollPane2;
     private javax.swing.JList keyFrameList;
+    private pl.edu.icm.visnow.gui.widgets.EnhancedIntSlider knotsNumberSlider;
     private javax.swing.JPanel lightEditorPanel;
     private javax.swing.JToggleButton lockViewButton;
     private javax.swing.JSlider mouseRotationSensitivitySlider;

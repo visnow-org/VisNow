@@ -17,6 +17,7 @@ import pl.edu.icm.visnow.geometries.geometryTemplates.Glyph;
 import pl.edu.icm.visnow.geometries.objects.GeometryObject;
 import pl.edu.icm.visnow.geometries.objects.generics.OpenBranchGroup;
 import pl.edu.icm.visnow.geometries.objects.generics.OpenShape3D;
+import pl.edu.icm.visnow.lib.utils.curves.NaturalCubic;
 
 /**
  * This class holds and manage information about key frames of a movie.
@@ -35,6 +36,7 @@ public class MoviesManager {
     private ArrayList<MovieFrame> keyFrames;
     private int nThreads;
     private IrregularField trajectorie;
+    private GeometryObject trajOutObj;
     
     private IrregularField keyFramesToIrregularField(){
         
@@ -75,17 +77,23 @@ public class MoviesManager {
         return field;
     }
     
-    public GeometryObject createTrajectorieGeometry()
+    public GeometryObject createTrajectorieGeometry(boolean isClosed, int nKnots)
     {
 
         int nKeyFrames = keyFrames.size();
-        Point3d[] vertsl = new Point3d[nKeyFrames];
+        Point3d[] vertsl;
+        if(isClosed){
+            vertsl = new Point3d[nKeyFrames + 1];
+            vertsl[nKeyFrames] = new Point3d(keyFrames.get(0).getCameraPosition());
+        }else{
+            vertsl = new Point3d[nKeyFrames];
+        }
         
         for (int i = 0; i < nKeyFrames; i++) {
             vertsl[i] = new Point3d(keyFrames.get(i).getCameraPosition());
         }
-        
-        ArrayList<Point3d> interpolatedPoints = interpolateWithSplineEqualDensityOnSegment(vertsl, 40);
+
+        ArrayList<Point3d> interpolatedPoints = interpolateCameraTrajectory(vertsl, nKnots);
         int nFrames = interpolatedPoints.size();
         
         Point3d[] nVertsl = new Point3d[nFrames];
@@ -101,7 +109,7 @@ public class MoviesManager {
             pIndexl[2*i + 1] = i+1;
         }
         
-        GeometryObject outObj = new GeometryObject("trajectorie");
+        trajOutObj = new GeometryObject("trajectory");
         
         int[] stripsl = new int[nFrames - 1];
         for (int i = 0; i < stripsl.length; i++) {
@@ -119,9 +127,9 @@ public class MoviesManager {
         pickLine.addGeometry(glyph);
         OpenBranchGroup pLine = new OpenBranchGroup();
         pLine.addChild(pickLine);
-        outObj.addNode(pLine);
+        trajOutObj.addNode(pLine);
         
-        return outObj;
+        return trajOutObj;
     }
     
       private static double calcCurveLength(float[] splineX, float[] splineY, float[] splineZ, Point3d start)
@@ -252,60 +260,14 @@ private static float[][] calcNaturalCubic(int n, float[] x) {
   private static float eval(float[] c, float u) {
     return (((c[3]*u) + c[2])*u + c[1])*u + c[0];
   }
-  
-  private static ArrayList<Point3d> interpolateWithSplineEqualDensityOnDivision(Point3d[] points, int nPointsPerSegment)
-    {
-        ArrayList<Point3d> newPoints = new ArrayList<>();
-        
-        int nPoints = points.length;
-        
-        
-        float[] X = new float[nPoints];
-        float[] Y = new float[nPoints];
-        float[] Z = new float[nPoints];
-        
-        for (int i = 0; i < nPoints; i++) {
-            X[i] = (float)points[i].x;
-            Y[i] = (float)points[i].y;
-            Z[i] = (float)points[i].z;
-        }
-        
-        float[][] splinesX = calcNaturalCubic(nPoints-1, X);
-        float[][] splinesY = calcNaturalCubic(nPoints-1, Y);
-        float[][] splinesZ = calcNaturalCubic(nPoints-1, Z);
-        
-      newPoints.add( new Point3d(eval(splinesX[0], 0), eval(splinesY[0], 0), eval(splinesZ[0], 0)));
-      
-      int STEPS = (int)Math.floor((float)nPointsPerSegment/nPoints);
-      double rest = (double)nPointsPerSegment/nPoints - STEPS;
-      double restSum = 0;
-      
-      
-      outerloop:
-      for (int i = 0; i < splinesX.length; i++) {
-
-            for (int j = 1; j <= STEPS + Math.floor(restSum); j++) {
-                float u = j / (float) (STEPS + Math.floor(restSum));
-                newPoints.add( new Point3d(eval(splinesX[i], u), eval(splinesY[i], u), eval(splinesZ[0], u)));
-                  if (newPoints.size()==nPointsPerSegment) {
-                      break outerloop;
-                  }
-              }	
-            if (restSum>=1) {
-                restSum-=1;
-            }
-            restSum+=rest;
-      }
-        
-      return newPoints;
-    }
     
-    private static ArrayList<Point3d> interpolateWithSplineEqualDensityOnSegment(Point3d[] points, int nPointsPerSegment)
+  private static ArrayList<Point3d> interpolateCameraTrajectory(Point3d[] points, int nPointsPerSegment)
     {
         ArrayList<Point3d> newPoints = new ArrayList<>();
         
         int nPoints = points.length;
         
+        //float[][][] splines = NaturalCubic.calcClosedNaturalCubic3D(nPoints-1, points);
         
         float[] X = new float[nPoints];
         float[] Y = new float[nPoints];
@@ -317,9 +279,9 @@ private static float[][] calcNaturalCubic(int n, float[] x) {
             Z[i] = (float)points[i].z;
         }
         
-        float[][] splinesX = calcNaturalCubic(nPoints-1, X);
-        float[][] splinesY = calcNaturalCubic(nPoints-1, Y);
-        float[][] splinesZ = calcNaturalCubic(nPoints-1, Z);
+        float[][] splinesX = calcClosedNaturalCubic(nPoints-1, X);
+        float[][] splinesY = calcClosedNaturalCubic(nPoints-1, Y);
+        float[][] splinesZ = calcClosedNaturalCubic(nPoints-1, Z);
         
         double radius = 0;
         for (int i = 0; i < nPoints - 1; i++) {
@@ -391,6 +353,10 @@ private static float[][] calcNaturalCubic(int n, float[] x) {
 
     public IrregularField getTrajectorie() {
         return trajectorie;
+    }
+    
+    public GeometryObject getTrajectoryObject() {
+        return trajOutObj;
     }
     
     public void createInterpolatedCameraTrajectoryFromKeyFrames(){
