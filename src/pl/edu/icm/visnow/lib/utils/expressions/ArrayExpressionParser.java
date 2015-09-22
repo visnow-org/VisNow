@@ -477,13 +477,13 @@ public class ArrayExpressionParser
         }
     }
 
-    public static String[] listVariablesInUse(String[] vars, String[] expressions, boolean doublePrecision)
+    public static String[] listVariablesInUse(String[] vars, String[] expressions)
     {
         Map<String, DataArray> variables = new HashMap<>();
         for (int i = 0; i < vars.length; i++) {
             variables.put(vars[i], null);
         }
-        ArrayExpressionParser parser = new ArrayExpressionParser(1, doublePrecision, variables);
+        ArrayExpressionParser parser = new ArrayExpressionParser(1, false, variables);
 
         ArrayList<String> out = new ArrayList<>();
         for (int n = 0; n < expressions.length; n++) {
