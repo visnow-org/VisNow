@@ -507,7 +507,7 @@ public class ComponentCalculator extends OutFieldVisualizationModule
                 isVariableInUse("x", variablesInUse) ||
                 isVariableInUse("y", variablesInUse) ||
                 isVariableInUse("z", variablesInUse)) {
-                if (field.getCurrentCoords() == null) {
+                if (field.getTimeCoords() == null) {
                     float[][] affine = ((RegularField) field).getAffine();
                     long[] dims = ((RegularField) field).getLDims();
 
@@ -709,19 +709,19 @@ public class ComponentCalculator extends OutFieldVisualizationModule
 
                 } else {
                     if (isVariableInUse("coords", variablesInUse) && !vars.containsKey("coords"))
-                        vars.put("coords", field.getCurrentCoords() == null ? null : DataArray.create(field.getCurrentCoords(), 3, "coords"));
+                        vars.put("coords", DataArray.create(((RegularField) field).getTimeCoords(), 3, "coords"));
                     if (isVariableInUse("coords.0", variablesInUse) && !vars.containsKey("coords.0"))
-                        vars.put("coords.0", field.getCurrentCoords() == null ? null : DataArray.create(field.getCurrentCoords(), 3, "coords.0"));
+                        vars.put("coords.0", DataArray.create(field.getTimeCoords(), 3, "coords.0"));
                     if (isVariableInUse("x", variablesInUse) && !vars.containsKey("x"))
-                        vars.put("x", field.getCurrentCoords() == null ? null : DataArray.create(field.getCurrentCoords(), 3, "x"));
+                        vars.put("x", DataArray.create(field.getTimeCoords(), 3, "x"));
                     if (field.getNSpace() > 1 && isVariableInUse("coords.1", variablesInUse) && !vars.containsKey("coords.1"))
-                        vars.put("coords.1", field.getCurrentCoords() == null ? null : DataArray.create(field.getCurrentCoords(), 3, "coords.1"));
+                        vars.put("coords.1", DataArray.create(field.getTimeCoords(), 3, "coords.1"));
                     if (field.getNSpace() > 1 && isVariableInUse("y", variablesInUse) && !vars.containsKey("y"))
-                        vars.put("y", field.getCurrentCoords() == null ? null : DataArray.create(field.getCurrentCoords(), 3, "y"));
+                        vars.put("y", DataArray.create(field.getTimeCoords(), 3, "y"));
                     if (field.getNSpace() > 2 && isVariableInUse("coords.2", variablesInUse) && !vars.containsKey("coords.2"))
-                        vars.put("coords.2", field.getCurrentCoords() == null ? null : DataArray.create(field.getCurrentCoords(), 3, "coords.2"));
+                        vars.put("coords.2", DataArray.create(field.getTimeCoords(), 3, "coords.2"));
                     if (field.getNSpace() > 2 && isVariableInUse("z", variablesInUse) && !vars.containsKey("z"))
-                        vars.put("z", field.getCurrentCoords() == null ? null : DataArray.create(field.getCurrentCoords(), 3, "z"));
+                        vars.put("z", DataArray.create(field.getTimeCoords(), 3, "z"));
                 }
             }
 
@@ -744,31 +744,31 @@ public class ComponentCalculator extends OutFieldVisualizationModule
 
             //coords
             if (isVariableInUse("coords", variablesInUse) && !vars.containsKey("coords")) {
-                vars.put("coords", DataArray.create(field.getCurrentCoords(), 3, "coords"));
+                vars.put("coords", DataArray.create(field.getTimeCoords(), 3, "coords"));
             }
 
             if (isVariableInUse("coords.0", variablesInUse) && !vars.containsKey("coords.0")) {
-                vars.put("coords.0", DataArray.create(field.getCurrentCoords(), 3, "coords.0"));
+                vars.put("coords.0", DataArray.create(field.getTimeCoords(), 3, "coords.0"));
             }
 
             if (isVariableInUse("x", variablesInUse) && !vars.containsKey("x")) {
-                vars.put("x", DataArray.create(field.getCurrentCoords(), 3, "x"));
+                vars.put("x", DataArray.create(field.getTimeCoords(), 3, "x"));
             }
 
             if (isVariableInUse("coords.1", variablesInUse) && !vars.containsKey("coords.1")) {
-                vars.put("coords.1", DataArray.create(field.getCurrentCoords(), 3, "coords.1"));
+                vars.put("coords.1", DataArray.create(field.getTimeCoords(), 3, "coords.1"));
             }
 
             if (isVariableInUse("y", variablesInUse) && !vars.containsKey("y")) {
-                vars.put("y", DataArray.create(field.getCurrentCoords(), 3, "y"));
+                vars.put("y", DataArray.create(field.getTimeCoords(), 3, "y"));
             }
 
             if (isVariableInUse("coords.2", variablesInUse) && !vars.containsKey("coords.2")) {
-                vars.put("coords.2", DataArray.create(field.getCurrentCoords(), 3, "coords.2"));
+                vars.put("coords.2", DataArray.create(field.getTimeCoords(), 3, "coords.2"));
             }
 
             if (isVariableInUse("z", variablesInUse) && !vars.containsKey("z")) {
-                vars.put("z", DataArray.create(field.getCurrentCoords(), 3, "z"));
+                vars.put("z", DataArray.create(field.getTimeCoords(), 3, "z"));
             }
 
         } //end irregular field
