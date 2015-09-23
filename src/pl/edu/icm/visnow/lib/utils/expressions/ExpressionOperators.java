@@ -144,11 +144,7 @@ public class ExpressionOperators
             {
                 LargeArray result;
                 int veclen1 = args[1].getVectorLength();
-                if (veclen1 < 1)
-                    veclen1 = 1;
                 int veclen0 = args[0].getVectorLength();
-                if (veclen0 < 1)
-                    veclen0 = 1;
                 int veclen = veclen0 + veclen1;
                 long len = args[1].getNElements();
                 result = LargeArrayUtils.create(doublePrecision ? LargeArrayType.DOUBLE : LargeArrayType.FLOAT, len * veclen);
