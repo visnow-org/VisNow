@@ -125,24 +125,22 @@ public class NaturalCubic {
   }
     
   
-  public static double calcCurveLength(float[] splineX, float[] splineY, float[] splineZ, Point3d start)
+  public static double calcCurveLength(float[] X, float[] Y, float[] Z, Point3d start)
   {
-      int nIteration = 10000;
-      float u;
-      double dist = 0;
+
       double x, y, z, xs = start.x, ys = start.y, zs = start.z;
       
-      for (int i = 0; i <= nIteration; i++) {
-          u = i/(float) nIteration;
-          x = eval(splineX, u);
-          y = eval(splineY, u);
-          z = eval(splineZ, u);
-          dist += Math.sqrt((x-xs)*(x-xs)+(y-ys)*(y-ys)+(z-zs)*(z-zs));
-          xs = x;
-          ys = y;
-          zs = z;
-      }
+      double dx3 = 3*X[3], dx2 = 2*X[2], dx = X[1],
+              dy3 = 3*Y[3], dy2 = 2*Y[2], dy = Y[1],
+              dz3 = 3*Z[3], dz2 = 2*Z[2], dz = Z[1];
+
+          x = eval(X, 1);
+          y = eval(Y, 1);
+          z = eval(Z, 1);
       
-      return dist;
+      return Math.sqrt(1+Math.pow(dx3*x*x+dx2*x+dx, 2)) - Math.sqrt(1+Math.pow(dx3*xs*xs+dx2*xs+dx, 2)) +
+              Math.sqrt(1+Math.pow(dy3*y*y+dy2*y+dy, 2)) - Math.sqrt(1+Math.pow(dy3*ys*ys+dy2*ys+dy, 2))+
+              Math.sqrt(1+Math.pow(dz3*z*z+dz2*z+dz, 2)) - Math.sqrt(1+Math.pow(dz3*zs*zs+dz2*zs+dz, 2));
+      
   }
 }

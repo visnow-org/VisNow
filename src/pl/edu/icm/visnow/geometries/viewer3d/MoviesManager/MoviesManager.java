@@ -132,45 +132,26 @@ public class MoviesManager {
         return trajOutObj;
     }
     
-  
-    
-    private static ArrayList<Point3d> interpolateCameraTrajectory(Point3d[] points, int nPointsPerSegment)
+    private static ArrayList<Point3d> interpolateCameraTrajectory(Point3d[] points, int nKnots)
     {
         ArrayList<Point3d> newPoints = new ArrayList<>();
         
-        int nPoints = points.length;
+        int nSplines = points.length - 1;
         
-        float[][][] splines = NaturalCubic.calcNaturalCubic3D(nPoints-1, points);
+        float[][][] splines = NaturalCubic.calcNaturalCubic3D(nSplines, points);
         
         float[][] splinesX = splines[0];
         float[][] splinesY = splines[1];
         float[][] splinesZ = splines[2];
+        float t;
         
-        double radius = 0;
-        for (int i = 0; i < nPoints - 1; i++) {
-            radius += NaturalCubic.calcCurveLength(splinesX[i], splinesY[i], splinesZ[i], points[i]);
-        }
-        
-        newPoints.add( new Point3d(NaturalCubic.eval(splinesX[0], 0), NaturalCubic.eval(splinesY[0], 0), NaturalCubic.eval(splinesZ[0], 0)));
-        double t = radius/(nPointsPerSegment - 1);
-        int sIdx = 0;
-        double currentCurveLength = NaturalCubic.calcCurveLength(splinesX[sIdx], splinesY[sIdx], splinesZ[sIdx], newPoints.get(sIdx));
-        double length = 0;
-        float u;
-        
-        while(newPoints.size()<nPointsPerSegment - 1){
-            
-            while (length + currentCurveLength < newPoints.size() * t) {
-                sIdx++;
-                length+=currentCurveLength;
-                currentCurveLength = NaturalCubic.calcCurveLength(splinesX[sIdx], splinesY[sIdx], splinesZ[sIdx], points[sIdx]);
+        for (int i = 0; i < nSplines; i++) {
+            for (int j = 0; j < nKnots; j++) {
+                t=j/(float)nKnots;
+                newPoints.add( new Point3d(NaturalCubic.eval(splinesX[i], t), NaturalCubic.eval(splinesY[i], t), NaturalCubic.eval(splinesZ[i], t)));
             }
-            
-            u = (float)((newPoints.size() * t - length)/currentCurveLength);
-            newPoints.add( new Point3d(NaturalCubic.eval(splinesX[sIdx], u), NaturalCubic.eval(splinesY[sIdx], u), NaturalCubic.eval(splinesZ[sIdx], u)));           
-
-        }   
-        newPoints.add( new Point3d(NaturalCubic.eval(splinesX[sIdx], 1), NaturalCubic.eval(splinesY[sIdx], 1), NaturalCubic.eval(splinesZ[sIdx], 1)));
+        }
+        newPoints.add(new Point3d(NaturalCubic.eval(splinesX[nSplines - 1], 1), NaturalCubic.eval(splinesY[nSplines - 1], 1), NaturalCubic.eval(splinesZ[nSplines - 1], 1)));
         
       return newPoints;
     }
