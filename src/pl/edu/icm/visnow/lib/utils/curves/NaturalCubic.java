@@ -14,10 +14,23 @@ import javax.vecmath.Point3d;
 
 public class NaturalCubic {
     
+    /**
+     * Creates an instance of NaturalCubic class
+     */
     
     public NaturalCubic(){
 
     }
+    
+    /**
+     * This method calculates splines coefficient in 3D space.
+     * @param n number of splines to be calculated
+     * @param points interpolation key points
+     * @return array of splines coefficients
+     * [] - splines1D
+     * [][] - spline1D
+     * [][][] - spline coefficients
+     */
     
     public static float[][][] calcNaturalCubic3D(int n, Point3d[] points){
 
@@ -41,28 +54,6 @@ public class NaturalCubic {
     }
     
     
-    public static float[][][] calcNaturalCubic3D(int n, float[][] points){
-        int dims = points[0].length;
-        float[][][] C = new float[dims][n][];
-        
-        for (int i = 0; i < dims; i++) {
-            C[i] = calcNaturalCubic1D(n, points[i]);
-        }
-        return C;
-    }
-    
-    
-    public static float[][][] calcNaturalCubicND(int n, float[][] points){
-        int dims = points[0].length;
-        float[][][] C = new float[dims][n][];
-        
-        for (int i = 0; i < dims; i++) {
-            C[i] = calcNaturalCubic1D(n, points[i]);
-        }
-        return C;
-    }
-    
-    
   /**
    * calculates the natural cubic spline that interpolates y[0], y[1], ... y[n]
    * The first segment is returned as
@@ -70,11 +61,17 @@ public class NaturalCubic {
    * the other segments are in C[1], C[2], ...  C[n-1]  
    * @param n number of knots
    * @param x points coordinates
-   * @return 
+   * @return splines 
    */
 
     public static float[][] calcNaturalCubic1D(int n, float[] x) {
 
+        if(x.length<4){
+            throw new IllegalArgumentException("Incorrect number of interpolation points = "+x.length+"; number of interpolation points must be greater than 3");
+        }
+        if(n<1||n>x.length-1){
+            throw new IllegalArgumentException("Incorrect number of splines = "+n+"; number of splines must be greater than 0 and lower "+x.length);
+        }
         float[] gamma = new float[n+1];
         float[] delta = new float[n+1];
         float[] D = new float[n+1];
@@ -118,29 +115,15 @@ public class NaturalCubic {
         return C;
       }
 
-    
+/**
+ * This method calculates f(u) value based on a spline coefficients
+ * @param c spline coefficient 
+ * @param u 0<=u <1
+ * @return f(u)
+ */    
     
   public static float eval(float[] c, float u) {
     return (((c[3]*u) + c[2])*u + c[1])*u + c[0];
   }
     
-  
-  public static double calcCurveLength(float[] X, float[] Y, float[] Z, Point3d start)
-  {
-
-      double x, y, z, xs = start.x, ys = start.y, zs = start.z;
-      
-      double dx3 = 3*X[3], dx2 = 2*X[2], dx = X[1],
-              dy3 = 3*Y[3], dy2 = 2*Y[2], dy = Y[1],
-              dz3 = 3*Z[3], dz2 = 2*Z[2], dz = Z[1];
-
-          x = eval(X, 1);
-          y = eval(Y, 1);
-          z = eval(Z, 1);
-      
-      return Math.sqrt(1+Math.pow(dx3*x*x+dx2*x+dx, 2)) - Math.sqrt(1+Math.pow(dx3*xs*xs+dx2*xs+dx, 2)) +
-              Math.sqrt(1+Math.pow(dy3*y*y+dy2*y+dy, 2)) - Math.sqrt(1+Math.pow(dy3*ys*ys+dy2*ys+dy, 2))+
-              Math.sqrt(1+Math.pow(dz3*z*z+dz2*z+dz, 2)) - Math.sqrt(1+Math.pow(dz3*zs*zs+dz2*zs+dz, 2));
-      
-  }
 }

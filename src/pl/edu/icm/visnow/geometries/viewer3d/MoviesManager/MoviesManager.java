@@ -1,19 +1,10 @@
 package pl.edu.icm.visnow.geometries.viewer3d.MoviesManager;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import javax.media.j3d.GeometryArray;
 import javax.media.j3d.IndexedLineStripArray;
 import javax.vecmath.Point3d;
-import javax.vecmath.Point3f;
-import static net.jafama.FastMath.sqrt;
 import org.apache.log4j.Logger;
-import pl.edu.icm.jlargearrays.FloatLargeArray;
-import pl.edu.icm.jscic.CellArray;
-import pl.edu.icm.jscic.CellSet;
-import pl.edu.icm.jscic.IrregularField;
-import pl.edu.icm.jscic.cells.CellType;
-import pl.edu.icm.visnow.geometries.geometryTemplates.Glyph;
 import pl.edu.icm.visnow.geometries.objects.GeometryObject;
 import pl.edu.icm.visnow.geometries.objects.generics.OpenBranchGroup;
 import pl.edu.icm.visnow.geometries.objects.generics.OpenShape3D;
@@ -34,53 +25,26 @@ public class MoviesManager {
     protected static Logger LOGGER = Logger.getLogger(MoviesManager.class);
     
     private ArrayList<MovieFrame> keyFrames;
-    private int nThreads;
-    private IrregularField trajectorie;
     private GeometryObject trajOutObj;
     
-    private IrregularField keyFramesToIrregularField(){
-        
-        int nKeyFrames = keyFrames.size();
-        
-        /*if(nKeyFrames<4){
-            return null;
-        }*/
-        
-        int[] dims = new int[]{nKeyFrames};
-        IrregularField field = new IrregularField(nKeyFrames);
-        
-        float[] data = new float[nKeyFrames * 3];
-        int idx = 0, i=0;
-        Point3d p;
-        int[] nodes = new int[nKeyFrames];
-        for (MovieFrame keyFrame : keyFrames) {
-            p = keyFrame.getCameraPosition();
-            data[idx] = (float) p.x;
-            data[idx + 1] = (float) p.y;
-            data[idx + 2] = (float) p.z;
-            idx+=3;
-            nodes[i] = i;
-            i++;
-        }
-        
-        FloatLargeArray coords = new FloatLargeArray(data);
-        field.addCoords(coords);
-        byte[] orientations = new byte[nKeyFrames];
-        Arrays.fill(orientations, (byte)1);
-        
-        CellArray ca = new CellArray(CellType.SEGMENT, nodes, null, null);
-        CellSet cs = new CellSet("trajectorie");
-        
-        cs.addCells(ca);
-        field.addCellSet(cs);
-        
-        return field;
-    }
+    /**
+     * This method creates geometry object representing camera trajectory. Trajectory is interpolated based on key frames.
+     * @param isClosed if true than the starting point is also the ending point and the trajectory is closed.
+     * @param nKnots number of interpolation points on every segment between key frames. Must be greater than 0
+     * @return camera trajectory or null if number of key frames is lower than 4
+     */
     
     public GeometryObject createTrajectorieGeometry(boolean isClosed, int nKnots)
     {
+        if(!(nKnots>0)){
+            throw new IllegalArgumentException("Interpolation knots number = "+nKnots+", Interpolation knots number must be greater than 0");
+        }
 
         int nKeyFrames = keyFrames.size();
+        if(nKeyFrames<4){
+            return null;
+        }
+        
         Point3d[] vertsl;
         if(isClosed){
             vertsl = new Point3d[nKeyFrames + 1];
@@ -122,7 +86,6 @@ public class MoviesManager {
         
         glyph.setCoordinates(0, nVertsl);
         glyph.setCoordinateIndices(0, pIndexl);
-        //glyph.setColorIndices(0, cIndexl);
         OpenShape3D pickLine = new OpenShape3D();
         pickLine.addGeometry(glyph);
         OpenBranchGroup pLine = new OpenBranchGroup();
@@ -161,9 +124,7 @@ public class MoviesManager {
      */
     public MoviesManager(){
         keyFrames = new ArrayList<>();
-    }
-    
-    
+    }   
     
     /**
      * adds new frame to the key frames list
@@ -194,35 +155,13 @@ public class MoviesManager {
     public ArrayList<MovieFrame> getKeyFrames() {
         return keyFrames;
     }
-
-    public IrregularField getTrajectorie() {
-        return trajectorie;
-    }
     
-    public GeometryObject getTrajectoryObject() {
+    /**
+     * This method returns camera trajectory geometry object
+     * @return geometry object representing camera trajectory 
+     */
+    public GeometryObject getTrajectoryGeometryObject() {
         return trajOutObj;
     }
     
-    public void createInterpolatedCameraTrajectoryFromKeyFrames(){
-        nThreads = pl.edu.icm.visnow.system.main.VisNow.availableProcessors();
-        Thread[] workThreads = new Thread[nThreads];
-        trajectorie = keyFramesToIrregularField();
-        
-        //if(field != null){
-        /*for (int n = 0; n < nThreads; n++) {
-                    workThreads[n] = new Thread(new ComputeRegularFieldStreamlines.InterpolateTo3DLines(n, nThreads, 
-                                          dims, nSrc, nBackward, nForward, 
-                                          upCoords, downCoords, indices,
-                                          inData, inVlens, outData));
-                workThreads[n].start();
-            }
-            for (Thread workThread : workThreads){
-                try {
-                    workThread.join();
-                } catch (InterruptedException e) {
-                    LOGGER.error("Trajectory interpolation failed", e);
-                }
-            }*/
-        //}
-    }
 }
