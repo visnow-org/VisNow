@@ -40,7 +40,7 @@ package pl.edu.icm.visnow.lib.basic.filters.RadialCoordinates;
 
 import java.awt.CardLayout;
 import org.apache.log4j.Logger;
-import static net.jafama.FastMath.*;
+import static org.apache.commons.math3.util.FastMath.*;
 import pl.edu.icm.visnow.engine.core.ParameterProxy;
 import pl.edu.icm.visnow.engine.core.Parameters;
 import pl.edu.icm.visnow.gui.widgets.FloatSlider;

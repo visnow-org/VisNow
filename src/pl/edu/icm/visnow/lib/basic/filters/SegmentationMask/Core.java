@@ -41,11 +41,11 @@ import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.jscic.RegularField;
 import pl.edu.icm.visnow.gui.events.FloatValueModificationEvent;
 import pl.edu.icm.visnow.gui.events.FloatValueModificationListener;
-import static net.jafama.FastMath.*;
+import static org.apache.commons.math3.util.FastMath.*;
 import pl.edu.icm.jlargearrays.ComplexFloatLargeArray;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
 import pl.edu.icm.jlargearrays.LargeArray;
-import pl.edu.icm.jlargearrays.Utilities;
+import pl.edu.icm.jlargearrays.LargeArrayUtils;
 
 /**
  * @author Bartosz Borucki (babor@icm.edu.pl)
@@ -148,7 +148,7 @@ public class Core
             case FIELD_DATA_FLOAT:
             case FIELD_DATA_DOUBLE:
                 LargeArray inDData = inField.getComponent(fieldComponent).getRawArray();
-                LargeArray outDData = Utilities.create(inDData.getType(), inDData.length(), false);
+                LargeArray outDData = LargeArrayUtils.create(inDData.getType(), inDData.length(), false);
                 progressStep = (int) ceil((float) outDData.length() / 50.0f);
                 double dMinv = Double.POSITIVE_INFINITY;
                 for (int i = 0; i < outDData.length(); i++) {

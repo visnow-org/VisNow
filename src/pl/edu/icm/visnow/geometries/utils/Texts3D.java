@@ -44,7 +44,7 @@ import javax.media.j3d.BoundingSphere;
 import pl.edu.icm.visnow.geometries.objects.TextBillboard;
 import pl.edu.icm.visnow.geometries.objects.generics.OpenBranchGroup;
 import pl.edu.icm.visnow.geometries.parameters.FontParams;
-import static net.jafama.FastMath.*;
+import static org.apache.commons.math3.util.FastMath.*;
 
 /**
  ** @author Krzysztof S. Nowinski, University of Warsaw ICM

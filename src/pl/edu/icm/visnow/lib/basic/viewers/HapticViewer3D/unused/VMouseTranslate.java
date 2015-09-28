@@ -42,7 +42,7 @@ import java.awt.Component;
 import java.awt.event.MouseEvent;
 import javax.media.j3d.TransformGroup;
 import javax.vecmath.Vector3d;
-import static net.jafama.FastMath.*;
+import static org.apache.commons.math3.util.FastMath.*;
 
 /**
  * Modifed version of com.sun.j3d.utils.behaviors.mouse.MouseTranslate

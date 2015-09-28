@@ -62,7 +62,7 @@ import pl.edu.icm.visnow.geometries.utils.ColorMapper;
 import pl.edu.icm.visnow.geometries.utils.TextureMapper;
 import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.render.*;
 import pl.edu.icm.visnow.lib.utils.geometry2D.GeometryObject2DStruct;
-import static net.jafama.FastMath.*;
+import static org.apache.commons.math3.util.FastMath.*;
 import pl.edu.icm.jscic.cells.CellType;
 import pl.edu.icm.jscic.dataarrays.DataArraySchema;
 import static pl.edu.icm.visnow.geometries.objects.generics.ObjectCapabilities.*;

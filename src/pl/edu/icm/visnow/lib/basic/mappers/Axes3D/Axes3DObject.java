@@ -70,7 +70,7 @@ import pl.edu.icm.visnow.lib.utils.Range;
 import pl.edu.icm.visnow.system.main.VisNow;
 import pl.edu.icm.visnow.system.utils.usermessage.Level;
 import pl.edu.icm.visnow.system.utils.usermessage.UserMessage;
-import static net.jafama.FastMath.*;
+import static org.apache.commons.math3.util.FastMath.*;
 
 /**
  *

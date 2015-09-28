@@ -50,7 +50,7 @@ import javax.swing.plaf.*;
 import pl.edu.icm.visnow.gui.icons.IconsContainer;
 import pl.edu.icm.visnow.lib.utils.Range;
 import pl.edu.icm.visnow.system.swing.VNSwingUtils;
-import static net.jafama.FastMath.*;
+import static org.apache.commons.math3.util.FastMath.*;
 
 /**
  *

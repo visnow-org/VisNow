@@ -68,8 +68,8 @@ import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.render.FrameRendere
 import pl.edu.icm.visnow.geometries.viewer3d.lights.EditableAmbientLight;
 import pl.edu.icm.visnow.system.main.VisNow;
 import pl.edu.icm.visnow.system.swing.filechooser.VNFileChooser;
-import static net.jafama.FastMath.*;
 import pl.edu.icm.visnow.geometries.viewer3d.MoviesManager.MovieFrame;
+import static org.apache.commons.math3.util.FastMath.*;
 import pl.edu.icm.visnow.geometries.viewer3d.UnitVect;
 
 /**

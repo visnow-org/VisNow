@@ -40,7 +40,7 @@ package pl.edu.icm.visnow.lib.gui;
 
 import java.awt.event.ComponentAdapter;
 import java.awt.event.ComponentEvent;
-import static net.jafama.FastMath.*;
+import static org.apache.commons.math3.util.FastMath.*;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashSet;

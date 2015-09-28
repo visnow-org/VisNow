@@ -37,7 +37,7 @@
 package pl.edu.icm.visnow.lib.basic.filters.Canny;
 
 import pl.edu.icm.jscic.dataarrays.DataArray;
-import static net.jafama.FastMath.*;
+import static org.apache.commons.math3.util.FastMath.*;
 import pl.edu.icm.jscic.dataarrays.DataArrayType;
 
 /**

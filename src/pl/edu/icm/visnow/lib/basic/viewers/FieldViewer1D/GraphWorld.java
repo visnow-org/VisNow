@@ -46,7 +46,7 @@ import javax.swing.SwingUtilities;
 import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.visnow.lib.utils.AxisLabelItem;
 import pl.edu.icm.visnow.lib.utils.Range;
-import static net.jafama.FastMath.*;
+import static org.apache.commons.math3.util.FastMath.*;
 
 /**
  *

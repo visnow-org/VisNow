@@ -41,7 +41,7 @@ package pl.edu.icm.visnow.lib.basic.readers.ReadFluent;
 import pl.edu.icm.jscic.cells.Cell;
 import pl.edu.icm.jscic.cells.CellType;
 import pl.edu.icm.jscic.dataarrays.DataArray;
-import pl.edu.icm.jlargearrays.ByteLargeArray;
+import pl.edu.icm.jlargearrays.UnsignedByteLargeArray;
 import pl.edu.icm.visnow.engine.core.OutputEgg;
 import pl.edu.icm.visnow.engine.core.Parameter;
 import pl.edu.icm.visnow.engine.core.ParameterChangeListener;
@@ -165,7 +165,7 @@ public class ReadFluent extends OutFieldVisualizationModule
                 n+=outIrregularField.getCellSet(i).getNComponents();
             }            
             if(n == 0) {
-                ByteLargeArray dummy = new ByteLargeArray(outIrregularField.getNNodes(), true);
+                UnsignedByteLargeArray dummy = new UnsignedByteLargeArray(outIrregularField.getNNodes(), true);
                 outIrregularField.addComponent(DataArray.create(dummy, 1, "dummy"));
             }
             

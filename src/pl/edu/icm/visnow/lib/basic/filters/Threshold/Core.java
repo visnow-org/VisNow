@@ -40,7 +40,7 @@ import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.jscic.Field;
 import pl.edu.icm.jlargearrays.LargeArray;
 import pl.edu.icm.jlargearrays.LogicLargeArray;
-import pl.edu.icm.jlargearrays.Utilities;
+import pl.edu.icm.jlargearrays.LargeArrayUtils;
 
 /**
  * @author Bartosz Borucki (babor@icm.edu.pl)
@@ -129,7 +129,7 @@ public class Core
             case FIELD_DATA_FLOAT:
             case FIELD_DATA_DOUBLE:
                 LargeArray inD = da.getRawArray();
-                LargeArray outD = Utilities.create(inD.getType(), inD.length(), false);
+                LargeArray outD = LargeArrayUtils.create(inD.getType(), inD.length(), false);
                 double lowD = da.getPreferredMinValue();
                 if (!lowToMin)
                     lowD = low;

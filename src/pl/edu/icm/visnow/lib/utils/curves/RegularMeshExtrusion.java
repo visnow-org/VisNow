@@ -41,7 +41,7 @@ package pl.edu.icm.visnow.lib.utils.curves;
 
 import pl.edu.icm.jscic.RegularField;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
-import static net.jafama.FastMath.*;
+import static org.apache.commons.math3.util.FastMath.*;
 
 /**
  *

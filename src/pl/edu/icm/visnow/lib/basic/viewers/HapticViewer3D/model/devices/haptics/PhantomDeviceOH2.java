@@ -54,7 +54,7 @@ import openhaptics.hdapi.misc.ErrorCode;
 import openhaptics.hdapi.misc.MiscParams;
 import openhaptics.hdapi.misc.Parameter;
 import openhaptics.hlapi.Context;
-import static net.jafama.FastMath.*;
+import static org.apache.commons.math3.util.FastMath.*;
 
 /**
  * @author Krzysztof Madejski <krzysztof@madejscy.pl> ICM, University of Warsaw

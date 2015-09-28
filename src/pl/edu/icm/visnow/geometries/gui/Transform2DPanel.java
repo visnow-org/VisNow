@@ -45,7 +45,7 @@ import javax.vecmath.Vector3f;
 import pl.edu.icm.visnow.geometries.objects.SignalingTransform3D;
 import pl.edu.icm.visnow.geometries.parameters.TransformParams;
 import pl.edu.icm.visnow.lib.utils.SwingInstancer;
-import static net.jafama.FastMath.*;
+import static org.apache.commons.math3.util.FastMath.*;
 
 /**
  *

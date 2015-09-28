@@ -50,7 +50,7 @@ import pl.edu.icm.jscic.RegularField;
 import pl.edu.icm.jscic.cells.CellType;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
 import pl.edu.icm.jlargearrays.LargeArray;
-import pl.edu.icm.jlargearrays.Utilities;
+import pl.edu.icm.jlargearrays.LargeArrayUtils;
 import pl.edu.icm.visnow.geometries.parameters.RenderingParams;
 import pl.edu.icm.visnow.gui.events.FloatValueModificationListener;
 import pl.edu.icm.visnow.lib.templates.visualization.modules.OutFieldVisualizationModule;
@@ -324,7 +324,7 @@ public class CityPlot extends OutFieldVisualizationModule
                     for (DataArray dta : inField.getComponents()) {
                         if (dta.isNumeric() && dta.getVectorLength() == 1) {
                             LargeArray inDB = dta.getRawArray();
-                            LargeArray outDB = Utilities.create(inDB.getType(), 8 * dta.getNElements());
+                            LargeArray outDB = LargeArrayUtils.create(inDB.getType(), 8 * dta.getNElements());
                             for (long i = 0; i < outDB.length(); i++)
                                 outDB.set(i, inDB.get(i / 8));
                             outIrregularField.addComponent(DataArray.create(outDB, 1, dta.getName()));

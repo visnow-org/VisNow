@@ -60,7 +60,7 @@ import pl.edu.icm.visnow.geometries.gui.ComponentPrintable;
 import pl.edu.icm.visnow.lib.utils.Range;
 import pl.edu.icm.visnow.system.main.VisNow;
 import pl.edu.icm.visnow.system.swing.filechooser.VNFileChooser;
-import static net.jafama.FastMath.*;
+import static org.apache.commons.math3.util.FastMath.*;
 
 /**
  * @author Krzysztof S. Nowinski (know@icm.edu.pl)

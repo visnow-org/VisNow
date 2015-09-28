@@ -45,7 +45,7 @@ import javax.swing.*;
 import javax.swing.event.*;
 import java.io.Serializable;
 import java.util.EventListener;
-import static net.jafama.FastMath.*;
+import static org.apache.commons.math3.util.FastMath.*;
 
 /**
  *

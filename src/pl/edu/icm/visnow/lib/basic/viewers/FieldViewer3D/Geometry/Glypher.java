@@ -45,7 +45,7 @@ import pl.edu.icm.visnow.geometries.geometryTemplates.Templates.SphereTemplate;
 import pl.edu.icm.visnow.geometries.geometryTemplates.Templates.TubeTemplate;
 import pl.edu.icm.visnow.geometries.objects.GeometryObject;
 import pl.edu.icm.visnow.geometries.objects.generics.*;
-import static net.jafama.FastMath.*;
+import static org.apache.commons.math3.util.FastMath.*;
 
 /**
  *

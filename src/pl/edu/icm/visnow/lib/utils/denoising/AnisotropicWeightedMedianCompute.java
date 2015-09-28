@@ -43,7 +43,7 @@ import pl.edu.icm.jscic.RegularField;
 import pl.edu.icm.jscic.dataarrays.DataArrayType;
 import pl.edu.icm.visnow.lib.utils.numeric.HeapSort;
 import pl.edu.icm.visnow.system.main.VisNow;
-import static net.jafama.FastMath.*;
+import static org.apache.commons.math3.util.FastMath.*;
 import org.apache.log4j.Logger;
 import pl.edu.icm.visnow.engine.core.ProgressAgent;
 

@@ -40,13 +40,13 @@
 
 package pl.edu.icm.visnow.lib.utils.convolution;
 
-import static net.jafama.FastMath.*;
+import static org.apache.commons.math3.util.FastMath.*;
 import org.jtransforms.fft.FloatFFT_1D;
 import org.jtransforms.fft.FloatFFT_2D;
 import org.jtransforms.fft.FloatFFT_3D;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
 import pl.edu.icm.jlargearrays.LargeArray;
-import pl.edu.icm.jlargearrays.Utilities;
+import pl.edu.icm.jlargearrays.LargeArrayUtils;
 import pl.edu.icm.visnow.lib.utils.PaddingType;
 import pl.edu.icm.visnow.lib.utils.fft.FftCore;
 import pl.edu.icm.visnow.lib.utils.field.ExtendMargins;
@@ -92,8 +92,8 @@ public class ConvolutionJavaCore extends ConvolutionCore
         long length = dimsPaddedData[0];
         FloatLargeArray fftData = new FloatLargeArray(2 * length, false);
         FloatLargeArray fftKernel = new FloatLargeArray(2 * length, false);
-        Utilities.arraycopy(paddedData, 0, fftData, 0, length);
-        Utilities.arraycopy(paddedKernel, 0, fftKernel, 0, length);
+        LargeArrayUtils.arraycopy(paddedData, 0, fftData, 0, length);
+        LargeArrayUtils.arraycopy(paddedKernel, 0, fftKernel, 0, length);
         fft1 = null;
         fft1 = new FloatFFT_1D(length);
         fft1.realForwardFull(fftData);
@@ -152,8 +152,8 @@ public class ConvolutionJavaCore extends ConvolutionCore
         long length = rowsPaddedData * colsPaddedData;
         FloatLargeArray fftData = new FloatLargeArray(2 * length, false);
         FloatLargeArray fftKernel = new FloatLargeArray(2 * length, false);
-        Utilities.arraycopy(paddedData, 0, fftData, 0, length);
-        Utilities.arraycopy(paddedKernel, 0, fftKernel, 0, length);
+        LargeArrayUtils.arraycopy(paddedData, 0, fftData, 0, length);
+        LargeArrayUtils.arraycopy(paddedKernel, 0, fftKernel, 0, length);
         fft2 = null;
         fft2 = new FloatFFT_2D(rowsPaddedData, colsPaddedData);
         fft2.realForwardFull(fftData);
@@ -217,8 +217,8 @@ public class ConvolutionJavaCore extends ConvolutionCore
         long length = slicesPaddedData * rowsPaddedData * colsPaddedData;
         FloatLargeArray fftData = new FloatLargeArray(2 * length, false);
         FloatLargeArray fftKernel = new FloatLargeArray(2 * length, false);
-        Utilities.arraycopy(paddedData, 0, fftData, 0, length);
-        Utilities.arraycopy(paddedKernel, 0, fftKernel, 0, length);
+        LargeArrayUtils.arraycopy(paddedData, 0, fftData, 0, length);
+        LargeArrayUtils.arraycopy(paddedKernel, 0, fftKernel, 0, length);
         fft3 = null;
         fft3 = new FloatFFT_3D(slicesPaddedData, rowsPaddedData, colsPaddedData);
         fft3.realForwardFull(fftData);

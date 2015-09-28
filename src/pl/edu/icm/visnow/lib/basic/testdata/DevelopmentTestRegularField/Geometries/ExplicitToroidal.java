@@ -40,7 +40,7 @@ package pl.edu.icm.visnow.lib.basic.testdata.DevelopmentTestRegularField.Geometr
 
 import org.apache.log4j.Logger;
 
-import static net.jafama.FastMath.*;
+import static org.apache.commons.math3.util.FastMath.*;
 
 /**
  * Represents toroidal geometry.

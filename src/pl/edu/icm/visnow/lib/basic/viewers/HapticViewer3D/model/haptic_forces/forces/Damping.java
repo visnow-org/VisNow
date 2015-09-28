@@ -44,7 +44,7 @@ import org.apache.log4j.Logger;
 import pl.edu.icm.visnow.lib.basic.viewers.HapticViewer3D.ITrackerToVworldGetter;
 import pl.edu.icm.visnow.lib.basic.viewers.HapticViewer3D.model.haptic_forces.CoordinateSystem;
 import pl.edu.icm.visnow.lib.basic.viewers.HapticViewer3D.model.haptic_forces.HapticLocationData;
-import static net.jafama.FastMath.*;
+import static org.apache.commons.math3.util.FastMath.*;
 
 /**
  * Damping effect.

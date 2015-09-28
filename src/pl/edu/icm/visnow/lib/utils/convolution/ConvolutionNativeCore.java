@@ -40,7 +40,7 @@ import pl.edu.icm.visnow.lib.utils.PaddingType;
 import pl.edu.icm.visnow.lib.utils.fft.FftCore;
 import pl.edu.icm.visnow.lib.utils.fft.FftwCore;
 import pl.edu.icm.visnow.lib.utils.field.ExtendMargins;
-import static net.jafama.FastMath.*;
+import static org.apache.commons.math3.util.FastMath.*;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
 
 /**

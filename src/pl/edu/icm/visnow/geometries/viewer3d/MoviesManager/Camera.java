@@ -1,12 +1,12 @@
 package pl.edu.icm.visnow.geometries.viewer3d.MoviesManager;
 
+import static java.lang.Math.PI;
 import javax.media.j3d.BranchGroup;
 import javax.media.j3d.PointLight;
 import javax.media.j3d.Transform3D;
 import javax.vecmath.Color3f;
 import javax.vecmath.Matrix3d;
 import javax.vecmath.Vector3d;
-import static net.jafama.FastMath.PI;
 import pl.edu.icm.jlargearrays.DoubleLargeArray;
 import pl.edu.icm.visnow.geometries.geometryTemplates.Reper;
 import pl.edu.icm.visnow.geometries.objects.generics.OpenBranchGroup;

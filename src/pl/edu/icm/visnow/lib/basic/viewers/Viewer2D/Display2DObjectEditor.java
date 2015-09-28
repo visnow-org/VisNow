@@ -40,7 +40,7 @@ import java.text.DecimalFormat;
 import pl.edu.icm.visnow.gui.events.FloatValueModificationEvent;
 import pl.edu.icm.visnow.gui.events.FloatValueModificationListener;
 import pl.edu.icm.visnow.lib.utils.geometry2D.TransformedGeometryObject2D;
-import static net.jafama.FastMath.*;
+import static org.apache.commons.math3.util.FastMath.*;
 
 /**
  * @author Bartosz Borucki (babor@icm.edu.pl)

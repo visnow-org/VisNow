@@ -53,7 +53,7 @@ import pl.edu.icm.visnow.lib.basic.viewers.FieldViewer3D.Geometry.PointDescripto
 import pl.edu.icm.visnow.lib.basic.viewers.FieldViewer3D.GeometryTools.GeometryTool;
 import pl.edu.icm.visnow.lib.basic.viewers.FieldViewer3D.GeometryTools.Metadata;
 import pl.edu.icm.visnow.lib.utils.ImageUtils;
-import static net.jafama.FastMath.*;
+import static org.apache.commons.math3.util.FastMath.*;
 
 /**
  * @author Bartosz Borucki (babor@icm.edu.pl)

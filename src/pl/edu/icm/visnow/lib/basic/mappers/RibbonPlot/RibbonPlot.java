@@ -50,7 +50,7 @@ import pl.edu.icm.jscic.cells.CellType;
 import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
 import pl.edu.icm.jlargearrays.LargeArray;
-import pl.edu.icm.jlargearrays.Utilities;
+import pl.edu.icm.jlargearrays.LargeArrayUtils;
 import pl.edu.icm.visnow.geometries.parameters.RenderingParams;
 import pl.edu.icm.visnow.lib.basic.mappers.Axes3D.Axes3DObject;
 import pl.edu.icm.visnow.lib.templates.visualization.modules.OutFieldVisualizationModule;
@@ -349,7 +349,7 @@ public class RibbonPlot extends OutFieldVisualizationModule
         for (DataArray dta : inField.getComponents()) {
             if (dta.isNumeric() && dta.getVectorLength() == 1) {
                 LargeArray inDD = dta.getRawArray();
-                LargeArray outDD = Utilities.create(inDD.getType(), 2 * dta.getNElements(), false);
+                LargeArray outDD = LargeArrayUtils.create(inDD.getType(), 2 * dta.getNElements(), false);
                 for (long i = 0, j = 0; i < inDD.length(); i++, j += 2) {
                     outDD.set(j, inDD.get(i));
                     outDD.set(j + 1, inDD.get(i));

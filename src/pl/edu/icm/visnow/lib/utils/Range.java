@@ -41,7 +41,7 @@ package pl.edu.icm.visnow.lib.utils;
 import java.util.ArrayList;
 import java.util.List;
 import jj2000.j2k.util.ArrayUtil;
-import static net.jafama.FastMath.*;
+import static org.apache.commons.math3.util.FastMath.*;
 import pl.edu.icm.jscic.utils.NumberUtils;
 
 /*

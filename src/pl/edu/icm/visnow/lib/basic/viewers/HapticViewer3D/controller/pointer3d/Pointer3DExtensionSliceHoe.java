@@ -39,7 +39,7 @@
 package pl.edu.icm.visnow.lib.basic.viewers.HapticViewer3D.controller.pointer3d;
 
 import javax.media.j3d.Transform3D;
-import static net.jafama.FastMath.*;
+import static org.apache.commons.math3.util.FastMath.*;
 
 /**
  * An extension to the arrow pointer meaning that a PLAIN pick 3D is active (a pick 3D that will

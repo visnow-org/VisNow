@@ -57,7 +57,7 @@ import pl.edu.icm.visnow.datamaps.colormap1d.ColorMap1D;
 import pl.edu.icm.visnow.datamaps.colormap1d.RGBChannelColorMap1D;
 import pl.edu.icm.visnow.datamaps.colormap1d.RGBChannelColorMap1D.Knot;
 import pl.edu.icm.visnow.datamaps.utils.Orientation;
-import static net.jafama.FastMath.*;
+import static org.apache.commons.math3.util.FastMath.*;
 
 /**
  * @author Michał Łyczek (lyczek@icm.edu.pl)

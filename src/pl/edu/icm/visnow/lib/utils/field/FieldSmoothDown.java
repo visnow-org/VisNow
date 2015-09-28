@@ -41,13 +41,13 @@ package pl.edu.icm.visnow.lib.utils.field;
 import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.jscic.RegularField;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
-import static net.jafama.FastMath.*;
+import static org.apache.commons.math3.util.FastMath.*;
 import pl.edu.icm.jscic.dataarrays.DataArrayType;
 import pl.edu.icm.jscic.utils.ConvertUtils;
-import pl.edu.icm.jlargearrays.ByteLargeArray;
+import pl.edu.icm.jlargearrays.UnsignedByteLargeArray;
 import pl.edu.icm.jlargearrays.LargeArray;
 import pl.edu.icm.jlargearrays.LogicLargeArray;
-import pl.edu.icm.jlargearrays.Utilities;
+import pl.edu.icm.jlargearrays.LargeArrayUtils;
 
 /**
  *
@@ -175,7 +175,7 @@ public class FieldSmoothDown
             if (inField.getComponent(component).isNumeric())
                 switch (inField.getComponent(component).getType()) {
                     case FIELD_DATA_BYTE:
-                        outData = new ByteLargeArray(outFData.length(), false);
+                        outData = new UnsignedByteLargeArray(outFData.length(), false);
                         for (long i = 0; i < outFData.length(); i++)
                             outData.setByte(i, (byte) ((int) (max(0, min(255, (int) outFData.getFloat(i)))) & 0xff));
                         break;
@@ -189,7 +189,7 @@ public class FieldSmoothDown
                     case FIELD_DATA_DOUBLE:
                     case FIELD_DATA_COMPLEX:
                     case FIELD_DATA_STRING:
-                        outData = Utilities.create(inField.getComponent(component).getType().toLargeArrayType(), outFData.length(), false);
+                        outData = LargeArrayUtils.create(inField.getComponent(component).getType().toLargeArrayType(), outFData.length(), false);
                         for (long i = 0; i < outFData.length(); i++)
                             outData.setFloat(i, outFData.getFloat(i));
                         break;

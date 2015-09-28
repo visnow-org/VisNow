@@ -51,7 +51,7 @@ import javax.swing.tree.TreePath;
 import pl.edu.icm.visnow.lib.basic.viewers.FieldViewer3D.FieldDisplay3DFrame;
 import pl.edu.icm.visnow.lib.basic.viewers.FieldViewer3D.Geometry.*;
 import pl.edu.icm.visnow.system.main.VisNow;
-import static net.jafama.FastMath.*;
+import static org.apache.commons.math3.util.FastMath.*;
 
 /**
  *

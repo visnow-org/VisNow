@@ -50,7 +50,7 @@ import pl.edu.icm.visnow.lib.basic.viewers.FieldViewer3D.Geometry.ConnectionDesc
 import pl.edu.icm.visnow.lib.basic.viewers.FieldViewer3D.Geometry.DependantPointDescriptor;
 import pl.edu.icm.visnow.lib.basic.viewers.FieldViewer3D.Geometry.PointDescriptor;
 import pl.edu.icm.visnow.lib.basic.viewers.FieldViewer3D.GeometryTools.GeometryTool;
-import static net.jafama.FastMath.*;
+import static org.apache.commons.math3.util.FastMath.*;
 
 /**
  * @author Bartosz Borucki (babor@icm.edu.pl)

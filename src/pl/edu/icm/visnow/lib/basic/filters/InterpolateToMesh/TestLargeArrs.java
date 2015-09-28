@@ -1,7 +1,7 @@
 
 package pl.edu.icm.visnow.lib.basic.filters.InterpolateToMesh;
 
-import pl.edu.icm.jlargearrays.ByteLargeArray;
+import pl.edu.icm.jlargearrays.UnsignedByteLargeArray;
 
 /**
  *
@@ -16,7 +16,7 @@ public class TestLargeArrs
         byte[] ta = new byte[1000000000];
         for (int i = 0; i < ta.length; i++) 
             ta[i] = (byte)(0xff & (i%255));
-        ByteLargeArray t = new ByteLargeArray(ta);
+        UnsignedByteLargeArray t = new UnsignedByteLargeArray(ta);
         float f = 0;
         long l = System.currentTimeMillis();
         for (int i = 0; i < ta.length; i++) 

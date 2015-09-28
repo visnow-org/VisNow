@@ -283,25 +283,25 @@ public class AnisotropicWeightedAverageComputeWithCuda extends AbstractAnisotrop
             DataArray typedOutput = null;
             switch (inField.getComponent(params.getComponent(iComponent)).getType()) {
                 case FIELD_DATA_BYTE:
-                    typedOutput = DataArray.create(ConvertUtils.convertToByteArray(new FloatLargeArray(h_output), false, 1.0f, 0.0f), 1, name);
+                    typedOutput = DataArray.create(ConvertUtils.convertToUnsignedByteLargeArray(new FloatLargeArray(h_output), false, 1.0f, 0.0f), 1, name);
                     break;
                 case FIELD_DATA_COMPLEX:
                     throw new RuntimeException("Component " + params.getComponent(iComponent) + " has unsupported data type (complex).");
                 case FIELD_DATA_DOUBLE:
-                    typedOutput = DataArray.create(ConvertUtils.convertToDoubleArray(new FloatLargeArray(h_output)), 1, name);
+                    typedOutput = DataArray.create(ConvertUtils.convertToDoubleLargeArray(new FloatLargeArray(h_output)), 1, name);
                     break;
                 case FIELD_DATA_FLOAT:
                     typedOutput = DataArray.create(h_output, 1, name);
                     break;
                 case FIELD_DATA_INT:
-                    typedOutput = DataArray.create(ConvertUtils.convertToIntArray(new FloatLargeArray(h_output), false, 1.0f, 0.0f), 1, name);
+                    typedOutput = DataArray.create(ConvertUtils.convertToIntLargeArray(new FloatLargeArray(h_output), false, 1.0f, 0.0f), 1, name);
                     break;
                 case FIELD_DATA_LOGIC:
                     throw new RuntimeException("Component " + params.getComponent(iComponent) + " has unsupported data type (logic).");
                 case FIELD_DATA_OBJECT:
                     throw new RuntimeException("Component " + params.getComponent(iComponent) + " has unsupported data type (object).");
                 case FIELD_DATA_SHORT:
-                    typedOutput = DataArray.create(ConvertUtils.convertToShortArray(new FloatLargeArray(h_output), false, 1.0f, 0.0f), 1, name);
+                    typedOutput = DataArray.create(ConvertUtils.convertToShortLargeArray(new FloatLargeArray(h_output), false, 1.0f, 0.0f), 1, name);
                     break;
                 case FIELD_DATA_STRING:
                     throw new RuntimeException("Component " + params.getComponent(iComponent) + " has unsupported data type (string).");

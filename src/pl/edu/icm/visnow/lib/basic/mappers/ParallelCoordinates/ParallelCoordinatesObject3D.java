@@ -65,7 +65,7 @@ import pl.edu.icm.visnow.geometries.objects.generics.OpenTransparencyAttributes;
 import pl.edu.icm.visnow.geometries.parameters.FontParams;
 import pl.edu.icm.visnow.geometries.utils.transform.LocalToWindow;
 import pl.edu.icm.visnow.lib.utils.geometry2D.CXYZString;
-import static net.jafama.FastMath.*;
+import static org.apache.commons.math3.util.FastMath.*;
 import pl.edu.icm.jscic.utils.EngineeringFormattingUtils;
 
 /**

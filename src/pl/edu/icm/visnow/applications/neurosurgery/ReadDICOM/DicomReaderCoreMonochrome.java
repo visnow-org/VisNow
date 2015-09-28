@@ -47,8 +47,8 @@ import java.util.ArrayList;
 import javax.imageio.stream.FileImageInputStream;
 import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.visnow.lib.gui.HistoArea;
-import static net.jafama.FastMath.*;
-import pl.edu.icm.jlargearrays.ByteLargeArray;
+import static org.apache.commons.math3.util.FastMath.*;
+import pl.edu.icm.jlargearrays.UnsignedByteLargeArray;
 import pl.edu.icm.jlargearrays.IntLargeArray;
 import pl.edu.icm.jlargearrays.ShortLargeArray;
 
@@ -1165,7 +1165,7 @@ public class DicomReaderCoreMonochrome extends DicomReaderCore
                         out[0] = DataArray.create(bData[0], 1, patientName);
                         out[0].getTimeData().clear();
                         for (int i = 0; i < nFrames; i++) {
-                            out[0].addRawArray(new ByteLargeArray(bData[i]), i + framesRangeLow);
+                            out[0].addRawArray(new UnsignedByteLargeArray(bData[i]), i + framesRangeLow);
                         }
                         return out;
 
@@ -1242,7 +1242,7 @@ public class DicomReaderCoreMonochrome extends DicomReaderCore
                             out[0] = DataArray.create(bData[0], 1, patientName);
                             out[0].getTimeData().clear();
                             for (int i = 0; i < nFrames; i++) {
-                                out[0].addRawArray(new ByteLargeArray(bData[i]), i + framesRangeLow);
+                                out[0].addRawArray(new UnsignedByteLargeArray(bData[i]), i + framesRangeLow);
                             }
                             return out;
                         }
@@ -1327,7 +1327,7 @@ public class DicomReaderCoreMonochrome extends DicomReaderCore
                             out[0] = DataArray.create(bData[0], 1, patientName);
                             out[0].getTimeData().clear();
                             for (int i = 0; i < nFrames; i++) {
-                                out[0].addRawArray(new ByteLargeArray(bData[i]), i + framesRangeLow);
+                                out[0].addRawArray(new UnsignedByteLargeArray(bData[i]), i + framesRangeLow);
                             }
                             return out;
                         }
@@ -1363,7 +1363,7 @@ public class DicomReaderCoreMonochrome extends DicomReaderCore
                     out[0] = DataArray.create(bData[0], 1, patientName);
                     out[0].getTimeData().clear();
                     for (int i = 0; i < nFrames; i++) {
-                        out[0].addRawArray(new ByteLargeArray(bData[i]), i + framesRangeLow);
+                        out[0].addRawArray(new UnsignedByteLargeArray(bData[i]), i + framesRangeLow);
                     }
                     return out;
             }

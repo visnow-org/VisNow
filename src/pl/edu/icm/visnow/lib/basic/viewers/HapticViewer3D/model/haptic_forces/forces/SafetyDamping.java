@@ -42,7 +42,7 @@ import javax.vecmath.Vector3f;
 import org.apache.log4j.Logger;
 import pl.edu.icm.visnow.lib.basic.viewers.HapticViewer3D.model.haptic_forces.CoordinateSystem;
 import pl.edu.icm.visnow.lib.basic.viewers.HapticViewer3D.model.haptic_forces.HapticLocationData;
-import static net.jafama.FastMath.*;
+import static org.apache.commons.math3.util.FastMath.*;
 
 /**
  * Safety damping: F = - k * v^2, should be always enabled to reduce the risk of making harm to a

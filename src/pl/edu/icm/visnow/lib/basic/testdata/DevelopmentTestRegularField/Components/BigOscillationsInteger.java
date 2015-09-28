@@ -42,7 +42,7 @@ import pl.edu.icm.jlargearrays.IntLargeArray;
 
 import org.apache.log4j.Logger;
 
-import static net.jafama.FastMath.*;
+import static org.apache.commons.math3.util.FastMath.*;
 
 /**
  * Class creating data array of type <tt>int</tt> containing very big

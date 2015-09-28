@@ -59,7 +59,7 @@ import pl.edu.icm.visnow.lib.basic.viewers.HapticViewer3D.model.haptic_forces.fo
 import pl.edu.icm.visnow.lib.basic.viewers.HapticViewer3D.model.haptic_forces.forces.IForceListModel;
 import pl.edu.icm.visnow.lib.basic.viewers.HapticViewer3D.model.haptic_forces.forces.Spring;
 import pl.edu.icm.visnow.lib.basic.viewers.HapticViewer3D.model.haptic_forces.forces.VectorFieldForce;
-import static net.jafama.FastMath.*;
+import static org.apache.commons.math3.util.FastMath.*;
 
 /**
  * Manages forces in a single device context. Enables adding and removing forces,

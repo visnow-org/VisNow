@@ -38,7 +38,7 @@ package pl.edu.icm.visnow.lib.basic.viewers.FieldViewer3D.Views;
 
 import pl.edu.icm.visnow.lib.basic.viewers.FieldViewer3D.ViewPanels.ViewPanel;
 import java.awt.Dimension;
-import static net.jafama.FastMath.*;
+import static org.apache.commons.math3.util.FastMath.*;
 
 /**
  * @author Bartosz Borucki (babor@icm.edu.pl)

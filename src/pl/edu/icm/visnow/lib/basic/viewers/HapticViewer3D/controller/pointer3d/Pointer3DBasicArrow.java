@@ -49,7 +49,7 @@ import javax.vecmath.Point3f;
 import javax.vecmath.Vector3f;
 import org.apache.log4j.Logger;
 import pl.edu.icm.visnow.geometries.objects.generics.OpenBranchGroup;
-import static net.jafama.FastMath.*;
+import static org.apache.commons.math3.util.FastMath.*;
 
 /**
  *

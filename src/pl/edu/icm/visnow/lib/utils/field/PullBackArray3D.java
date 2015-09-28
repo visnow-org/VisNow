@@ -38,7 +38,7 @@ package pl.edu.icm.visnow.lib.utils.field;
 
 import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.jlargearrays.LargeArray;
-import pl.edu.icm.jlargearrays.Utilities;
+import pl.edu.icm.jlargearrays.LargeArrayUtils;
 
 /**
  *
@@ -66,7 +66,7 @@ public class PullBackArray3D
             case FIELD_DATA_INT:
             case FIELD_DATA_FLOAT:
                 LargeArray fData = targetArray.getRawArray();
-                LargeArray outFData = Utilities.create(fData.getType(), n, false);
+                LargeArray outFData = LargeArrayUtils.create(fData.getType(), n, false);
                 for (int i = 0; i < n; i++) {
                     long i0 = (long) (.5 + coords[3 * i]);
                     if (i0 < 0)

@@ -45,7 +45,7 @@ import java.util.Stack;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import static pl.edu.icm.visnow.lib.utils.expressions.ExpressionOperators.*;
-import static net.jafama.FastMath.*;
+import static org.apache.commons.math3.util.FastMath.*;
 import org.apache.log4j.Logger;
 
 /**
