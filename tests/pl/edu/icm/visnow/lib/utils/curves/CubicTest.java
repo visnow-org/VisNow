@@ -42,11 +42,10 @@ public class CubicTest {
     }
 
     /**
-     * Test of calcNaturalCubic3D method, of class Cubic.
+     * Test of calcCubic3D method, of class Cubic.
      */
     @Test
-    public void testCalcNaturalCubic3D_int_Point3dArr() {
-        System.out.println("calcNaturalCubic3D");
+    public void testCalcCubic3D() {
         
         //test linear case
         
@@ -92,11 +91,10 @@ public class CubicTest {
     }
 
     /**
-     * Test of calcNaturalCubic1D method, of class Cubic.
+     * Test of calcCubic1D method, of class Cubic.
      */
     @Test
-    public void testCalcNaturalCubic1D() {
-        System.out.println("calcNaturalCubic1D");
+    public void testCalcCubic1D() {
         
         //test linear case
         float[] x = new float[]{0,1,2,3,4,5,6};
@@ -131,7 +129,6 @@ public class CubicTest {
      */
     @Test
     public void testEval() {
-        System.out.println("eval");
         
         float[] c;
         float u, expResult, result;

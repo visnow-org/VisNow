@@ -56,10 +56,10 @@ public class Cubic {
     
   /**
    * calculates the cubic spline that interpolates y[0], y[1], ... y[n]
-   * The first segment is returned as
-   * C[0].a + C[0].b*u + C[0].c*u^2 + C[0].d*u^3 0<=u <1
-   * the other segments are in C[1], C[2], ...  C[n-1]  
-   * @param n number of knots
+   * The first spline coefficients are returned in the array C[][] where
+   * C[0][0] + C[0][1]*u + C[0][2]*u^2 + C[0][3]*u^3 0<=u <1
+   * the other splines coefficients are in C[1], C[2], ...  C[n-1]  
+   * @param n number of splines
    * @param x points coordinates
    * @return splines 
    */
