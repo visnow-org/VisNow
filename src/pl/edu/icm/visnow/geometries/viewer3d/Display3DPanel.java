@@ -41,13 +41,10 @@ package pl.edu.icm.visnow.geometries.viewer3d;
 import com.sun.j3d.utils.behaviors.mouse.MouseRotate;
 import com.sun.j3d.utils.behaviors.mouse.MouseTranslate;
 import com.sun.j3d.utils.behaviors.mouse.MouseZoom;
-import com.sun.j3d.utils.geometry.Cone;
-import com.sun.j3d.utils.geometry.Primitive;
 import com.sun.j3d.utils.scenegraph.io.SceneGraphFileReader;
 import com.sun.j3d.utils.scenegraph.io.SceneGraphFileWriter;
 import com.sun.j3d.utils.scenegraph.io.UnsupportedUniverseException;
 import com.sun.j3d.utils.universe.SimpleUniverse;
-import com.sun.j3d.utils.universe.ViewerAvatar;
 import java.awt.*;
 import java.awt.event.KeyEvent;
 import java.awt.event.MouseAdapter;
@@ -62,7 +59,6 @@ import java.util.SortedSet;
 import java.util.logging.Level;
 import javax.media.j3d.*;
 import javax.swing.JFrame;
-import javax.swing.JPanel;
 import javax.swing.ToolTipManager;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
@@ -99,7 +95,6 @@ import pl.edu.icm.visnow.system.main.VisNow;
 import static org.apache.commons.math3.util.FastMath.*;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
 import pl.edu.icm.visnow.geometries.viewer3d.MoviesManager.Camera;
-import pl.edu.icm.visnow.geometries.viewer3d.MoviesManager.CameraView;
 import pl.edu.icm.visnow.geometries.viewer3d.MoviesManager.CameraWindowCloseListener;
 import pl.edu.icm.visnow.geometries.viewer3d.MoviesManager.MovieFrame;
 import pl.edu.icm.visnow.geometries.viewer3d.MoviesManager.MoviesManager;
@@ -879,6 +874,24 @@ public class Display3DPanel
         
         //update GUI
         controlsPanel.updateKeyFrameList(moviesManager.getKeyFrames());
+    }
+    
+    /**
+     * This method adds trajectory geometry object to the scene.
+     * @param isClosed if true than the starting point is also the ending point and the trajectory is closed.
+     * @param nKnots number of interpolation points on every segment between key frames
+     */
+    
+    public void createTrajectorie(boolean isClosed, int nKnots){
+        GeometryObject trajectory = moviesManager.getTrajectoryGeometryObject();
+        //remove old trajectory
+        if(trajectory!=null){
+            removeChild(trajectory);
+        }
+        trajectory = moviesManager.createTrajectorieGeometry(isClosed, nKnots);
+        if(trajectory!=null){
+            addChild(trajectory);
+        }
     }
     
     /**
