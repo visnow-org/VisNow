@@ -206,34 +206,12 @@ public class ArrayExpressionParser
             int v = interpretVindex(name);
             if (v == -1)
                 return null; //this should never happen
-            return extractVectorElementArray(data, v);
+            return data.getSubcomponent(v);
 
         } else if (VARIABLES.containsKey(name))
             return (DataArray) VARIABLES.get(name);
         else
             throw new IllegalArgumentException("ERROR: No such variable " + name);
-    }
-
-    public static DataArray extractVectorElementArray(DataArray da, int v)
-    {
-        ArrayList<Float> timeSeries = (ArrayList<Float>) da.getTimeData().getTimesAsList();
-        int size = timeSeries.size();
-        long len = da.getNElements();
-        int veclen = da.getVectorLength();
-        if (v > veclen - 1) {
-            throw new IllegalArgumentException("v > veclen - 1");
-        }
-        ArrayList<LargeArray> timeValues = new ArrayList<>(size);
-        int k = 0;
-        for (Float time : timeSeries) {
-            LargeArray temp = da.getTimeData().getValue(time);
-            LargeArray la = LargeArrayUtils.create(da.getType().toLargeArrayType(), len, false);
-            for (int j = 0; j < len; j++) {
-                la.set(j, temp.get(j * veclen + v));
-            }
-            timeValues.set(k++, la);
-        }
-        return DataArray.create(new TimeData(timeSeries, timeValues, timeSeries.get(0)), 1, "result");
     }
 
     public DataArray evaluateExpr(String expr) 
@@ -250,31 +228,9 @@ public class ArrayExpressionParser
         return RPNtoDataArray(output);
     }
 
-    public static String[] mysplit(String text, String pattern)
-    {
-        List<String> s = new ArrayList<String>();
-        Matcher m = Pattern.compile(pattern).matcher(text);
-        while (m.find()) {
-            s.add(m.group());
-        }
-        return s.toArray(new String[s.size()]);
-    }
-
-//    private static String fixUnaryMinus(String input, String pattern)
-//    {
-//        String str = new String(input);
-//        String tmp2;
-//        Matcher m = Pattern.compile(pattern).matcher(str);
-//        while (m.find()) {
-//            tmp2 = m.group();
-//            tmp2 = tmp2.replaceFirst(pattern, pattern.substring(0, pattern.length() - 1) + "~");
-//            str = str.substring(0, m.start()) + tmp2 + str.substring(m.end(), str.length());
-//        }
-//        return str;
-//    }
     private String preprocessExpr(String input)
     {
-        String str = new String(input);
+        String str = input;
         str = str.replaceAll("\\s", "");
         //str = str.replaceAll(",", ".");
         LOGGER.debug(str);
