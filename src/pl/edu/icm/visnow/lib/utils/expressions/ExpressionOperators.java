@@ -450,9 +450,9 @@ public class ExpressionOperators
             public DataArray evaluate(long length, boolean doublePrecision, DataArray[] args)
             {
                 if (doublePrecision) {
-                    return DataArrayArithmetics.powD(args[1], args[0].getDoubleElement(0)[0]);
+                    return DataArrayArithmetics.powD(args[1], args[0]);
                 } else {
-                    return DataArrayArithmetics.powF(args[1], args[0].getDoubleElement(0)[0]);
+                    return DataArrayArithmetics.powF(args[1], args[0]);
                 }
             }
             //</editor-fold>
