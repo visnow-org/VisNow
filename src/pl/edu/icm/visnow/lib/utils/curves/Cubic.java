@@ -3,7 +3,7 @@ package pl.edu.icm.visnow.lib.utils.curves;
 import javax.vecmath.Point3d;
 
 /**
- * This class provides utilities to calculate natural cubic spline interpolation.
+ * This class provides utilities to calculate cubic spline interpolation.
  * 
  * @author Norbert Kapiński (norkap@icm.edu.pl) University of Warsaw,
  * Interdisciplinary Centre for Mathematical and Computational Modelling
@@ -12,13 +12,13 @@ import javax.vecmath.Point3d;
  */
 
 
-public class NaturalCubic {
+public class Cubic {
     
     /**
      * Creates an instance of NaturalCubic class
      */
     
-    public NaturalCubic(){
+    public Cubic(){
 
     }
     
@@ -32,7 +32,7 @@ public class NaturalCubic {
      * [][][] - spline coefficients
      */
     
-    public static float[][][] calcNaturalCubic3D(int n, Point3d[] points){
+    public static float[][][] calcCubic3D(int n, Point3d[] points){
 
         int nPoints = points.length;
      
@@ -47,15 +47,15 @@ public class NaturalCubic {
         }
 
         return new float[][][]{
-            calcNaturalCubic1D(n, X),
-            calcNaturalCubic1D(n, Y),
-            calcNaturalCubic1D(n, Z)
+            calcCubic1D(n, X),
+            calcCubic1D(n, Y),
+            calcCubic1D(n, Z)
         };
     }
     
     
   /**
-   * calculates the natural cubic spline that interpolates y[0], y[1], ... y[n]
+   * calculates the cubic spline that interpolates y[0], y[1], ... y[n]
    * The first segment is returned as
    * C[0].a + C[0].b*u + C[0].c*u^2 + C[0].d*u^3 0<=u <1
    * the other segments are in C[1], C[2], ...  C[n-1]  
@@ -64,7 +64,7 @@ public class NaturalCubic {
    * @return splines 
    */
 
-    public static float[][] calcNaturalCubic1D(int n, float[] x) {
+    public static float[][] calcCubic1D(int n, float[] x) {
 
         if(x.length<4){
             throw new IllegalArgumentException("Incorrect number of interpolation points = "+x.length+"; number of interpolation points must be greater than 3");

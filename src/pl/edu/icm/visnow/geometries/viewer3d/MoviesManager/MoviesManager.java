@@ -8,9 +8,14 @@ import org.apache.log4j.Logger;
 import pl.edu.icm.visnow.geometries.objects.GeometryObject;
 import pl.edu.icm.visnow.geometries.objects.generics.OpenBranchGroup;
 import pl.edu.icm.visnow.geometries.objects.generics.OpenShape3D;
-import pl.edu.icm.visnow.lib.utils.curves.NaturalCubic;
+import pl.edu.icm.visnow.lib.utils.curves.Cubic;
 
 /**
+ * This class holds and manage information about key frames of a movie.
+ * 
+ * @author Norbert Kapiński (norkap@icm.edu.pl) University of Warsaw,
+ * Interdisciplinary Centre for Mathematical and Computational Modelling
+ * /**
  * This class holds and manage information about key frames of a movie.
  * 
  * @author Norbert Kapiński (norkap@icm.edu.pl) University of Warsaw,
@@ -101,7 +106,7 @@ public class MoviesManager {
         
         int nSplines = points.length - 1;
         
-        float[][][] splines = NaturalCubic.calcNaturalCubic3D(nSplines, points);
+        float[][][] splines = Cubic.calcCubic3D(nSplines, points);
         
         float[][] splinesX = splines[0];
         float[][] splinesY = splines[1];
@@ -111,10 +116,10 @@ public class MoviesManager {
         for (int i = 0; i < nSplines; i++) {
             for (int j = 0; j < nKnots; j++) {
                 t=j/(float)nKnots;
-                newPoints.add( new Point3d(NaturalCubic.eval(splinesX[i], t), NaturalCubic.eval(splinesY[i], t), NaturalCubic.eval(splinesZ[i], t)));
+                newPoints.add(new Point3d(Cubic.eval(splinesX[i], t), Cubic.eval(splinesY[i], t), Cubic.eval(splinesZ[i], t)));
             }
         }
-        newPoints.add(new Point3d(NaturalCubic.eval(splinesX[nSplines - 1], 1), NaturalCubic.eval(splinesY[nSplines - 1], 1), NaturalCubic.eval(splinesZ[nSplines - 1], 1)));
+        newPoints.add(new Point3d(Cubic.eval(splinesX[nSplines - 1], 1), Cubic.eval(splinesY[nSplines - 1], 1), Cubic.eval(splinesZ[nSplines - 1], 1)));
         
       return newPoints;
     }
