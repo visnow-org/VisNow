@@ -225,6 +225,7 @@ public class ArrayExpressionParserTest
                         for (int k = 0; k < N; k++) {
                             for (int v = 0; v < veclen; v++) {
                                 assertEquals(aa.getComplexFloat(k * veclen_a + v % veclen_a)[0] + bb.getComplexFloat(k * veclen_b + v % veclen_b)[0], cc.getComplexFloat(k * veclen + v)[0], DELTA_F);
+                                assertEquals(aa.getComplexFloat(k * veclen_a + v % veclen_a)[1] + bb.getComplexFloat(k * veclen_b + v % veclen_b)[1], cc.getComplexFloat(k * veclen + v)[1], DELTA_F);
                             }
                         }
                     }
@@ -261,6 +262,7 @@ public class ArrayExpressionParserTest
                         for (int k = 0; k < N; k++) {
                             for (int v = 0; v < veclen; v++) {
                                 assertEquals(aa.getComplexFloat(k * veclen_a + v % veclen_a)[0] + bb.getComplexFloat(k * veclen_b + v % veclen_b)[0], cc.getComplexFloat(k * veclen + v)[0], DELTA_F);
+                                assertEquals(aa.getComplexFloat(k * veclen_a + v % veclen_a)[1] + bb.getComplexFloat(k * veclen_b + v % veclen_b)[1], cc.getComplexFloat(k * veclen + v)[1], DELTA_F);
                             }
                         }
                     }
