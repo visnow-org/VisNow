@@ -1,0 +1,11 @@
+#VisNow regular field
+field "Field_name", dims  1400 600
+origin -6.0000e-01 1.2000e+00 0.0000e+00 
+    v0 2.0000e-03 0.0000e+00 0.0000e+00 
+    v1 0.0000e+00 -3.0000e-03 0.0000e+00 
+    v2 0.0000e+00 0.0000e+00 0.0000e+00 
+component hgt   short, preferred_min 0.0, preferred_max 2650.0, preferred_phys_min 0.0, preferred_phys_max 2650.0
+file tatra_west_down.vnd binary
+tile -1000:800 -1000:800, hgt
+file tatra_east_down.vnd binary
+tile 800:2600 -1000:800, hgt
