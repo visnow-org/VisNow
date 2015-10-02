@@ -200,6 +200,112 @@ public class ArrayExpressionParserTest
     }
 
     @Test
+    public void testVECTOR()
+    {
+        String expr = "(a,b)";
+        ArrayExpressionParser parser;
+        Map<String, DataArray> vars = new HashMap<>();
+        for (int i = 0; i < data.length; i++) {
+            DataArray a = data[i];
+            int veclen_a = a.getVectorLength();
+            vars.put("a", a.name("a"));
+            for (int j = 0; j < data.length; j++) {
+                DataArray b = data[j];
+                int veclen_b = b.getVectorLength();
+                vars.put("b", b.name("b"));
+                //double precision
+                parser = new ArrayExpressionParser(N, true, vars);
+                DataArray da = parser.evaluateExpr(expr);
+                int veclen = da.getVectorLength();
+                assertEquals(veclen_a + veclen_b, veclen);
+                assertTrue(da.getType() == DataArrayType.FIELD_DATA_DOUBLE || da.getType() == DataArrayType.FIELD_DATA_COMPLEX);
+                assertEquals(FastMath.max(a.getNFrames(), b.getNFrames()), da.getNFrames());
+                ArrayList<Float> timeSeries = da.getTimeSeries();
+                TimeData td = da.getTimeData();
+                if (da.getType() != DataArrayType.FIELD_DATA_COMPLEX) {
+                    TimeData td_a = a.getTimeData().convertToDouble();
+                    TimeData td_b = b.getTimeData().convertToDouble();
+                    for (Float time : timeSeries) {
+                        LargeArray aa = td_a.getValue(time);
+                        LargeArray bb = td_b.getValue(time);
+                        LargeArray cc = td.getValue(time);
+                        for (int k = 0; k < N; k++) {
+                            for (int v = 0; v < veclen; v++) {
+                                if (v < veclen_a) {
+                                    assertEquals(aa.getDouble(k * veclen_a + v), cc.getDouble(k * veclen + v), DELTA_D);
+                                } else {
+                                    assertEquals(bb.getDouble(k * veclen_b + (v - veclen_a)), cc.getDouble(k * veclen + v), DELTA_D);
+                                }
+                            }
+                        }
+                    }
+                } else {
+                    TimeData td_a = a.getTimeData().convertToComplex();
+                    TimeData td_b = b.getTimeData().convertToComplex();
+                    for (Float time : timeSeries) {
+                        ComplexFloatLargeArray aa = (ComplexFloatLargeArray) td_a.getValue(time);
+                        ComplexFloatLargeArray bb = (ComplexFloatLargeArray) td_b.getValue(time);
+                        ComplexFloatLargeArray cc = (ComplexFloatLargeArray) td.getValue(time);
+                        for (int k = 0; k < N; k++) {
+                            for (int v = 0; v < veclen; v++) {
+                                if (v < veclen_a) {
+                                    assertArrayEquals(aa.getComplexFloat(k * veclen_a + v), cc.getComplexFloat(k * veclen + v), DELTA_F);
+                                } else {
+                                    assertArrayEquals(bb.getComplexFloat(k * veclen_b + (v - veclen_a)), cc.getComplexFloat(k * veclen + v), DELTA_F);
+                                }
+                            }
+                        }
+                    }
+                }
+                //single precision
+                parser = new ArrayExpressionParser(N, false, vars);
+                da = parser.evaluateExpr(expr);
+                veclen = da.getVectorLength();
+                assertEquals(veclen_a + veclen_b, veclen);
+                assertTrue(da.getType() == DataArrayType.FIELD_DATA_FLOAT || da.getType() == DataArrayType.FIELD_DATA_COMPLEX);
+                assertEquals(FastMath.max(a.getNFrames(), b.getNFrames()), da.getNFrames());
+                timeSeries = da.getTimeSeries();
+                td = da.getTimeData();
+                if (da.getType() != DataArrayType.FIELD_DATA_COMPLEX) {
+                    TimeData td_a = a.getTimeData().convertToFloat();
+                    TimeData td_b = b.getTimeData().convertToFloat();
+                    for (Float time : timeSeries) {
+                        LargeArray aa = td_a.getValue(time);
+                        LargeArray bb = td_b.getValue(time);
+                        LargeArray cc = td.getValue(time);
+                        for (int k = 0; k < N; k++) {
+                            for (int v = 0; v < veclen; v++) {
+                                if (v < veclen_a) {
+                                    assertEquals(aa.getFloat(k * veclen_a + v), cc.getFloat(k * veclen + v), DELTA_F);
+                                } else {
+                                    assertEquals(bb.getFloat(k * veclen_b + (v - veclen_a)), cc.getFloat(k * veclen + v), DELTA_F);
+                                }
+                            }
+                        }
+                    }
+                } else {
+                    TimeData td_a = a.getTimeData().convertToComplex();
+                    TimeData td_b = b.getTimeData().convertToComplex();
+                    for (Float time : timeSeries) {
+                        ComplexFloatLargeArray aa = (ComplexFloatLargeArray) td_a.getValue(time);
+                        ComplexFloatLargeArray bb = (ComplexFloatLargeArray) td_b.getValue(time);
+                        ComplexFloatLargeArray cc = (ComplexFloatLargeArray) td.getValue(time);
+                        for (int k = 0; k < N; k++) {
+                            for (int v = 0; v < veclen; v++) {
+                                if (v < veclen_a) {
+                                    assertArrayEquals(aa.getComplexFloat(k * veclen_a + v), cc.getComplexFloat(k * veclen + v), DELTA_F);
+                                } else {
+                                    assertArrayEquals(bb.getComplexFloat(k * veclen_b + (v - veclen_a)), cc.getComplexFloat(k * veclen + v), DELTA_F);
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    @Test
     public void testSUM()
     {
         String expr = "a+b";
@@ -690,6 +796,976 @@ public class ArrayExpressionParserTest
     }
 
     @Test
+    public void testNEG()
+    {
+        String expr = "~a";
+        ArrayExpressionParser parser;
+        Map<String, DataArray> vars = new HashMap<>();
+        for (int i = 0; i < data.length; i++) {
+            DataArray a = data[i];
+            int veclen = a.getVectorLength();
+            vars.put("a", a.name("a"));
+            //double precision
+            parser = new ArrayExpressionParser(N, true, vars);
+            DataArray da = parser.evaluateExpr(expr);
+            assertEquals(veclen, da.getVectorLength());
+            assertTrue(da.getType() == DataArrayType.FIELD_DATA_DOUBLE || da.getType() == DataArrayType.FIELD_DATA_COMPLEX);
+            assertEquals(a.getNFrames(), da.getNFrames());
+            ArrayList<Float> timeSeries = da.getTimeSeries();
+            TimeData td = da.getTimeData();
+            if (da.getType() == DataArrayType.FIELD_DATA_DOUBLE) {
+                TimeData td_a = a.getTimeData().convertToDouble();
+                for (Float time : timeSeries) {
+                    LargeArray aa = td_a.getValue(time);
+                    LargeArray cc = td.getValue(time);
+                    for (int k = 0; k < N; k++) {
+                        for (int v = 0; v < veclen; v++) {
+                            assertEquals(-aa.getDouble(k * veclen + v), cc.getDouble(k * veclen + v), DELTA_D);
+                        }
+                    }
+                }
+            } else {
+                TimeData td_a = a.getTimeData().convertToComplex();
+                for (Float time : timeSeries) {
+                    ComplexFloatLargeArray aa = (ComplexFloatLargeArray) td_a.getValue(time);
+                    ComplexFloatLargeArray cc = (ComplexFloatLargeArray) td.getValue(time);
+                    for (int k = 0; k < N; k++) {
+                        for (int v = 0; v < veclen; v++) {
+                            float[] expected = aa.getComplexFloat(k * veclen + v);
+                            expected[0] = -expected[0];
+                            expected[1] = -expected[1];
+                            assertArrayEquals(expected, cc.getComplexFloat(k * veclen + v), DELTA_F);
+                        }
+                    }
+                }
+            }
+            //single precision
+            parser = new ArrayExpressionParser(N, false, vars);
+            da = parser.evaluateExpr(expr);
+            assertEquals(veclen, da.getVectorLength());
+            assertTrue(da.getType() == DataArrayType.FIELD_DATA_FLOAT || da.getType() == DataArrayType.FIELD_DATA_COMPLEX);
+            assertEquals(a.getNFrames(), da.getNFrames());
+            timeSeries = da.getTimeSeries();
+            td = da.getTimeData();
+            if (da.getType() == DataArrayType.FIELD_DATA_FLOAT) {
+                TimeData td_a = a.getTimeData().convertToFloat();
+                for (Float time : timeSeries) {
+                    LargeArray aa = td_a.getValue(time);
+                    LargeArray cc = td.getValue(time);
+                    for (int k = 0; k < N; k++) {
+                        for (int v = 0; v < veclen; v++) {
+                            assertEquals(-aa.getFloat(k * veclen + v), cc.getFloat(k * veclen + v), DELTA_F);
+                        }
+                    }
+                }
+            } else {
+                TimeData td_a = a.getTimeData().convertToComplex();
+                for (Float time : timeSeries) {
+                    ComplexFloatLargeArray aa = (ComplexFloatLargeArray) td_a.getValue(time);
+                    ComplexFloatLargeArray cc = (ComplexFloatLargeArray) td.getValue(time);
+                    for (int k = 0; k < N; k++) {
+                        for (int v = 0; v < veclen; v++) {
+                            float[] expected = aa.getComplexFloat(k * veclen + v);
+                            expected[0] = -expected[0];
+                            expected[1] = -expected[1];
+                            assertArrayEquals(expected, cc.getComplexFloat(k * veclen + v), DELTA_F);
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    @Test
+    public void testSQRT()
+    {
+        String expr = "sqrt(a)";
+        ArrayExpressionParser parser;
+        Map<String, DataArray> vars = new HashMap<>();
+        for (int i = 0; i < data.length; i++) {
+            DataArray a = data[i];
+            int veclen = a.getVectorLength();
+            vars.put("a", a.name("a"));
+            //double precision
+            parser = new ArrayExpressionParser(N, true, vars);
+            DataArray da = parser.evaluateExpr(expr);
+            assertEquals(veclen, da.getVectorLength());
+            assertTrue(da.getType() == DataArrayType.FIELD_DATA_DOUBLE || da.getType() == DataArrayType.FIELD_DATA_COMPLEX);
+            assertEquals(a.getNFrames(), da.getNFrames());
+            ArrayList<Float> timeSeries = da.getTimeSeries();
+            TimeData td = da.getTimeData();
+            if (da.getType() == DataArrayType.FIELD_DATA_DOUBLE) {
+                TimeData td_a = a.getTimeData().convertToDouble();
+                for (Float time : timeSeries) {
+                    LargeArray aa = td_a.getValue(time);
+                    LargeArray cc = td.getValue(time);
+                    for (int k = 0; k < N; k++) {
+                        for (int v = 0; v < veclen; v++) {
+                            assertEquals(processNaNs(FastMath.sqrt(aa.getDouble(k * veclen + v))), cc.getDouble(k * veclen + v), DELTA_D);
+                        }
+                    }
+                }
+            } else {
+                TimeData td_a = a.getTimeData().convertToComplex();
+                for (Float time : timeSeries) {
+                    ComplexFloatLargeArray aa = (ComplexFloatLargeArray) td_a.getValue(time);
+                    ComplexFloatLargeArray cc = (ComplexFloatLargeArray) td.getValue(time);
+                    for (int k = 0; k < N; k++) {
+                        for (int v = 0; v < veclen; v++) {
+                            assertArrayEquals(processNaNs(LargeArrayArithmetics.complexSqrt(aa.getComplexFloat(k * veclen + v))), cc.getComplexFloat(k * veclen + v), DELTA_F);
+                        }
+                    }
+                }
+            }
+            //single precision
+            parser = new ArrayExpressionParser(N, false, vars);
+            da = parser.evaluateExpr(expr);
+            assertEquals(veclen, da.getVectorLength());
+            assertTrue(da.getType() == DataArrayType.FIELD_DATA_FLOAT || da.getType() == DataArrayType.FIELD_DATA_COMPLEX);
+            assertEquals(a.getNFrames(), da.getNFrames());
+            timeSeries = da.getTimeSeries();
+            td = da.getTimeData();
+            if (da.getType() == DataArrayType.FIELD_DATA_FLOAT) {
+                TimeData td_a = a.getTimeData().convertToFloat();
+                for (Float time : timeSeries) {
+                    LargeArray aa = td_a.getValue(time);
+                    LargeArray cc = td.getValue(time);
+                    for (int k = 0; k < N; k++) {
+                        for (int v = 0; v < veclen; v++) {
+                            assertEquals(processNaNs(FastMath.sqrt(aa.getFloat(k * veclen + v))), cc.getFloat(k * veclen + v), DELTA_F);
+                        }
+                    }
+                }
+            } else {
+                TimeData td_a = a.getTimeData().convertToComplex();
+                for (Float time : timeSeries) {
+                    ComplexFloatLargeArray aa = (ComplexFloatLargeArray) td_a.getValue(time);
+                    ComplexFloatLargeArray cc = (ComplexFloatLargeArray) td.getValue(time);
+                    for (int k = 0; k < N; k++) {
+                        for (int v = 0; v < veclen; v++) {
+                            assertArrayEquals(processNaNs(LargeArrayArithmetics.complexSqrt(aa.getComplexFloat(k * veclen + v))), cc.getComplexFloat(k * veclen + v), DELTA_F);
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    @Test
+    public void testLOG()
+    {
+        String expr = "log(a)";
+        ArrayExpressionParser parser;
+        Map<String, DataArray> vars = new HashMap<>();
+        for (int i = 0; i < data.length; i++) {
+            DataArray a = data[i];
+            int veclen = a.getVectorLength();
+            vars.put("a", a.name("a"));
+            //double precision
+            parser = new ArrayExpressionParser(N, true, vars);
+            DataArray da = parser.evaluateExpr(expr);
+            assertEquals(veclen, da.getVectorLength());
+            assertTrue(da.getType() == DataArrayType.FIELD_DATA_DOUBLE || da.getType() == DataArrayType.FIELD_DATA_COMPLEX);
+            assertEquals(a.getNFrames(), da.getNFrames());
+            ArrayList<Float> timeSeries = da.getTimeSeries();
+            TimeData td = da.getTimeData();
+            if (da.getType() == DataArrayType.FIELD_DATA_DOUBLE) {
+                TimeData td_a = a.getTimeData().convertToDouble();
+                for (Float time : timeSeries) {
+                    LargeArray aa = td_a.getValue(time);
+                    LargeArray cc = td.getValue(time);
+                    for (int k = 0; k < N; k++) {
+                        for (int v = 0; v < veclen; v++) {
+                            assertEquals(processNaNs(FastMath.log(aa.getDouble(k * veclen + v))), cc.getDouble(k * veclen + v), DELTA_D);
+                        }
+                    }
+                }
+            } else {
+                TimeData td_a = a.getTimeData().convertToComplex();
+                for (Float time : timeSeries) {
+                    ComplexFloatLargeArray aa = (ComplexFloatLargeArray) td_a.getValue(time);
+                    ComplexFloatLargeArray cc = (ComplexFloatLargeArray) td.getValue(time);
+                    for (int k = 0; k < N; k++) {
+                        for (int v = 0; v < veclen; v++) {
+                            assertArrayEquals(processNaNs(LargeArrayArithmetics.complexLog(aa.getComplexFloat(k * veclen + v))), cc.getComplexFloat(k * veclen + v), DELTA_F);
+                        }
+                    }
+                }
+            }
+            //single precision
+            parser = new ArrayExpressionParser(N, false, vars);
+            da = parser.evaluateExpr(expr);
+            assertEquals(veclen, da.getVectorLength());
+            assertTrue(da.getType() == DataArrayType.FIELD_DATA_FLOAT || da.getType() == DataArrayType.FIELD_DATA_COMPLEX);
+            assertEquals(a.getNFrames(), da.getNFrames());
+            timeSeries = da.getTimeSeries();
+            td = da.getTimeData();
+            if (da.getType() == DataArrayType.FIELD_DATA_FLOAT) {
+                TimeData td_a = a.getTimeData().convertToFloat();
+                for (Float time : timeSeries) {
+                    LargeArray aa = td_a.getValue(time);
+                    LargeArray cc = td.getValue(time);
+                    for (int k = 0; k < N; k++) {
+                        for (int v = 0; v < veclen; v++) {
+                            assertEquals(processNaNs(FastMath.log(aa.getFloat(k * veclen + v))), cc.getFloat(k * veclen + v), DELTA_F);
+                        }
+                    }
+                }
+            } else {
+                TimeData td_a = a.getTimeData().convertToComplex();
+                for (Float time : timeSeries) {
+                    ComplexFloatLargeArray aa = (ComplexFloatLargeArray) td_a.getValue(time);
+                    ComplexFloatLargeArray cc = (ComplexFloatLargeArray) td.getValue(time);
+                    for (int k = 0; k < N; k++) {
+                        for (int v = 0; v < veclen; v++) {
+                            assertArrayEquals(processNaNs(LargeArrayArithmetics.complexLog(aa.getComplexFloat(k * veclen + v))), cc.getComplexFloat(k * veclen + v), DELTA_F);
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    @Test
+    public void testLOG10()
+    {
+        String expr = "log10(a)";
+        ArrayExpressionParser parser;
+        Map<String, DataArray> vars = new HashMap<>();
+        for (int i = 0; i < data.length; i++) {
+            DataArray a = data[i];
+            int veclen = a.getVectorLength();
+            vars.put("a", a.name("a"));
+            //double precision
+            parser = new ArrayExpressionParser(N, true, vars);
+            DataArray da = parser.evaluateExpr(expr);
+            assertEquals(veclen, da.getVectorLength());
+            assertTrue(da.getType() == DataArrayType.FIELD_DATA_DOUBLE || da.getType() == DataArrayType.FIELD_DATA_COMPLEX);
+            assertEquals(a.getNFrames(), da.getNFrames());
+            ArrayList<Float> timeSeries = da.getTimeSeries();
+            TimeData td = da.getTimeData();
+            if (da.getType() == DataArrayType.FIELD_DATA_DOUBLE) {
+                TimeData td_a = a.getTimeData().convertToDouble();
+                for (Float time : timeSeries) {
+                    LargeArray aa = td_a.getValue(time);
+                    LargeArray cc = td.getValue(time);
+                    for (int k = 0; k < N; k++) {
+                        for (int v = 0; v < veclen; v++) {
+                            assertEquals(processNaNs(FastMath.log10(aa.getDouble(k * veclen + v))), cc.getDouble(k * veclen + v), DELTA_D);
+                        }
+                    }
+                }
+            } else {
+                TimeData td_a = a.getTimeData().convertToComplex();
+                for (Float time : timeSeries) {
+                    ComplexFloatLargeArray aa = (ComplexFloatLargeArray) td_a.getValue(time);
+                    ComplexFloatLargeArray cc = (ComplexFloatLargeArray) td.getValue(time);
+                    for (int k = 0; k < N; k++) {
+                        for (int v = 0; v < veclen; v++) {
+                            assertArrayEquals(processNaNs(LargeArrayArithmetics.complexLog10(aa.getComplexFloat(k * veclen + v))), cc.getComplexFloat(k * veclen + v), DELTA_F);
+                        }
+                    }
+                }
+            }
+            //single precision
+            parser = new ArrayExpressionParser(N, false, vars);
+            da = parser.evaluateExpr(expr);
+            assertEquals(veclen, da.getVectorLength());
+            assertTrue(da.getType() == DataArrayType.FIELD_DATA_FLOAT || da.getType() == DataArrayType.FIELD_DATA_COMPLEX);
+            assertEquals(a.getNFrames(), da.getNFrames());
+            timeSeries = da.getTimeSeries();
+            td = da.getTimeData();
+            if (da.getType() == DataArrayType.FIELD_DATA_FLOAT) {
+                TimeData td_a = a.getTimeData().convertToFloat();
+                for (Float time : timeSeries) {
+                    LargeArray aa = td_a.getValue(time);
+                    LargeArray cc = td.getValue(time);
+                    for (int k = 0; k < N; k++) {
+                        for (int v = 0; v < veclen; v++) {
+                            assertEquals(processNaNs(FastMath.log10(aa.getFloat(k * veclen + v))), cc.getFloat(k * veclen + v), DELTA_F);
+                        }
+                    }
+                }
+            } else {
+                TimeData td_a = a.getTimeData().convertToComplex();
+                for (Float time : timeSeries) {
+                    ComplexFloatLargeArray aa = (ComplexFloatLargeArray) td_a.getValue(time);
+                    ComplexFloatLargeArray cc = (ComplexFloatLargeArray) td.getValue(time);
+                    for (int k = 0; k < N; k++) {
+                        for (int v = 0; v < veclen; v++) {
+                            assertArrayEquals(processNaNs(LargeArrayArithmetics.complexLog10(aa.getComplexFloat(k * veclen + v))), cc.getComplexFloat(k * veclen + v), DELTA_F);
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    @Test
+    public void testEXP()
+    {
+        String expr = "exp(a)";
+        ArrayExpressionParser parser;
+        Map<String, DataArray> vars = new HashMap<>();
+        for (int i = 0; i < data.length; i++) {
+            DataArray a = data[i];
+            int veclen = a.getVectorLength();
+            vars.put("a", a.name("a"));
+            //double precision
+            parser = new ArrayExpressionParser(N, true, vars);
+            DataArray da = parser.evaluateExpr(expr);
+            assertEquals(veclen, da.getVectorLength());
+            assertTrue(da.getType() == DataArrayType.FIELD_DATA_DOUBLE || da.getType() == DataArrayType.FIELD_DATA_COMPLEX);
+            assertEquals(a.getNFrames(), da.getNFrames());
+            ArrayList<Float> timeSeries = da.getTimeSeries();
+            TimeData td = da.getTimeData();
+            if (da.getType() == DataArrayType.FIELD_DATA_DOUBLE) {
+                TimeData td_a = a.getTimeData().convertToDouble();
+                for (Float time : timeSeries) {
+                    LargeArray aa = td_a.getValue(time);
+                    LargeArray cc = td.getValue(time);
+                    for (int k = 0; k < N; k++) {
+                        for (int v = 0; v < veclen; v++) {
+                            assertEquals(processNaNs(FastMath.exp(aa.getDouble(k * veclen + v))), cc.getDouble(k * veclen + v), DELTA_D);
+                        }
+                    }
+                }
+            } else {
+                TimeData td_a = a.getTimeData().convertToComplex();
+                for (Float time : timeSeries) {
+                    ComplexFloatLargeArray aa = (ComplexFloatLargeArray) td_a.getValue(time);
+                    ComplexFloatLargeArray cc = (ComplexFloatLargeArray) td.getValue(time);
+                    for (int k = 0; k < N; k++) {
+                        for (int v = 0; v < veclen; v++) {
+                            assertArrayEquals(processNaNs(LargeArrayArithmetics.complexExp(aa.getComplexFloat(k * veclen + v))), cc.getComplexFloat(k * veclen + v), DELTA_F);
+                        }
+                    }
+                }
+            }
+            //single precision
+            parser = new ArrayExpressionParser(N, false, vars);
+            da = parser.evaluateExpr(expr);
+            assertEquals(veclen, da.getVectorLength());
+            assertTrue(da.getType() == DataArrayType.FIELD_DATA_FLOAT || da.getType() == DataArrayType.FIELD_DATA_COMPLEX);
+            assertEquals(a.getNFrames(), da.getNFrames());
+            timeSeries = da.getTimeSeries();
+            td = da.getTimeData();
+            if (da.getType() == DataArrayType.FIELD_DATA_FLOAT) {
+                TimeData td_a = a.getTimeData().convertToFloat();
+                for (Float time : timeSeries) {
+                    LargeArray aa = td_a.getValue(time);
+                    LargeArray cc = td.getValue(time);
+                    for (int k = 0; k < N; k++) {
+                        for (int v = 0; v < veclen; v++) {
+                            assertEquals(processNaNs(FastMath.exp(aa.getFloat(k * veclen + v))), cc.getFloat(k * veclen + v), DELTA_F);
+                        }
+                    }
+                }
+            } else {
+                TimeData td_a = a.getTimeData().convertToComplex();
+                for (Float time : timeSeries) {
+                    ComplexFloatLargeArray aa = (ComplexFloatLargeArray) td_a.getValue(time);
+                    ComplexFloatLargeArray cc = (ComplexFloatLargeArray) td.getValue(time);
+                    for (int k = 0; k < N; k++) {
+                        for (int v = 0; v < veclen; v++) {
+                            assertArrayEquals(processNaNs(LargeArrayArithmetics.complexExp(aa.getComplexFloat(k * veclen + v))), cc.getComplexFloat(k * veclen + v), DELTA_F);
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    @Test
+    public void testABS()
+    {
+        String expr = "abs(a)";
+        ArrayExpressionParser parser;
+        Map<String, DataArray> vars = new HashMap<>();
+        for (int i = 0; i < data.length; i++) {
+            DataArray a = data[i];
+            int veclen = a.getVectorLength();
+            vars.put("a", a.name("a"));
+            //double precision
+            parser = new ArrayExpressionParser(N, true, vars);
+            DataArray da = parser.evaluateExpr(expr);
+            assertEquals(1, da.getVectorLength());
+            assertTrue(da.getType() == DataArrayType.FIELD_DATA_DOUBLE);
+            assertEquals(a.getNFrames(), da.getNFrames());
+            ArrayList<Float> timeSeries = da.getTimeSeries();
+            TimeData td = da.getTimeData();
+            if (a.getType() != DataArrayType.FIELD_DATA_COMPLEX) {
+                TimeData td_a = a.getTimeData().convertToDouble();
+                for (Float time : timeSeries) {
+                    LargeArray aa = td_a.getValue(time);
+                    LargeArray cc = td.getValue(time);
+                    for (int k = 0; k < N; k++) {
+                        double norm = 0;
+                        for (int v = 0; v < veclen; v++) {
+                            norm += aa.getDouble(k * veclen + v) * aa.getDouble(k * veclen + v);
+                        }
+                        assertEquals(processNaNs(FastMath.sqrt(norm)), cc.getDouble(k), DELTA_D);
+                    }
+                }
+            } else {
+                TimeData td_a = a.getTimeData().convertToComplex();
+                for (Float time : timeSeries) {
+                    ComplexFloatLargeArray aa = (ComplexFloatLargeArray) td_a.getValue(time);
+                    LargeArray cc = td.getValue(time);
+                    for (int k = 0; k < N; k++) {
+                        double norm = 0;
+                        for (int v = 0; v < veclen; v++) {
+                            float[] elem_a = aa.getComplexFloat(k * veclen + v);
+                            norm += elem_a[0] * elem_a[0] + elem_a[1] * elem_a[1];
+                        }
+                        assertEquals(processNaNs((float) FastMath.sqrt(norm)), cc.getFloat(k), DELTA_F);
+                    }
+                }
+            }
+            //single precision
+            parser = new ArrayExpressionParser(N, false, vars);
+            da = parser.evaluateExpr(expr);
+            assertEquals(1, da.getVectorLength());
+            assertTrue(da.getType() == DataArrayType.FIELD_DATA_FLOAT);
+            assertEquals(a.getNFrames(), da.getNFrames());
+            timeSeries = da.getTimeSeries();
+            td = da.getTimeData();
+            if (a.getType() != DataArrayType.FIELD_DATA_COMPLEX) {
+                TimeData td_a = a.getTimeData().convertToFloat();
+                for (Float time : timeSeries) {
+                    LargeArray aa = td_a.getValue(time);
+                    LargeArray cc = td.getValue(time);
+                    for (int k = 0; k < N; k++) {
+                        double norm = 0;
+                        for (int v = 0; v < veclen; v++) {
+                            norm += aa.getFloat(k * veclen + v) * aa.getFloat(k * veclen + v);
+                        }
+                        assertEquals(processNaNs((float) FastMath.sqrt(norm)), cc.getFloat(k), DELTA_F);
+                    }
+                }
+            } else {
+                TimeData td_a = a.getTimeData().convertToComplex();
+                for (Float time : timeSeries) {
+                    ComplexFloatLargeArray aa = (ComplexFloatLargeArray) td_a.getValue(time);
+                    LargeArray cc = td.getValue(time);
+                    for (int k = 0; k < N; k++) {
+                        double norm = 0;
+                        for (int v = 0; v < veclen; v++) {
+                            float[] elem_a = aa.getComplexFloat(k * veclen + v);
+                            norm += elem_a[0] * elem_a[0] + elem_a[1] * elem_a[1];
+                        }
+                        assertEquals(processNaNs((float) FastMath.sqrt(norm)), cc.getFloat(k), DELTA_F);
+                    }
+                }
+            }
+        }
+    }
+
+    @Test
+    public void testSIN()
+    {
+        String expr = "sin(a)";
+        ArrayExpressionParser parser;
+        Map<String, DataArray> vars = new HashMap<>();
+        for (int i = 0; i < data.length; i++) {
+            DataArray a = data[i];
+            int veclen = a.getVectorLength();
+            vars.put("a", a.name("a"));
+            //double precision
+            parser = new ArrayExpressionParser(N, true, vars);
+            DataArray da = parser.evaluateExpr(expr);
+            assertEquals(veclen, da.getVectorLength());
+            assertTrue(da.getType() == DataArrayType.FIELD_DATA_DOUBLE || da.getType() == DataArrayType.FIELD_DATA_COMPLEX);
+            assertEquals(a.getNFrames(), da.getNFrames());
+            ArrayList<Float> timeSeries = da.getTimeSeries();
+            TimeData td = da.getTimeData();
+            if (da.getType() == DataArrayType.FIELD_DATA_DOUBLE) {
+                TimeData td_a = a.getTimeData().convertToDouble();
+                for (Float time : timeSeries) {
+                    LargeArray aa = td_a.getValue(time);
+                    LargeArray cc = td.getValue(time);
+                    for (int k = 0; k < N; k++) {
+                        for (int v = 0; v < veclen; v++) {
+                            assertEquals(processNaNs(FastMath.sin(aa.getDouble(k * veclen + v))), cc.getDouble(k * veclen + v), DELTA_D);
+                        }
+                    }
+                }
+            } else {
+                TimeData td_a = a.getTimeData().convertToComplex();
+                for (Float time : timeSeries) {
+                    ComplexFloatLargeArray aa = (ComplexFloatLargeArray) td_a.getValue(time);
+                    ComplexFloatLargeArray cc = (ComplexFloatLargeArray) td.getValue(time);
+                    for (int k = 0; k < N; k++) {
+                        for (int v = 0; v < veclen; v++) {
+                            assertArrayEquals(processNaNs(LargeArrayArithmetics.complexSin(aa.getComplexFloat(k * veclen + v))), cc.getComplexFloat(k * veclen + v), DELTA_F);
+                        }
+                    }
+                }
+            }
+            //single precision
+            parser = new ArrayExpressionParser(N, false, vars);
+            da = parser.evaluateExpr(expr);
+            assertEquals(veclen, da.getVectorLength());
+            assertTrue(da.getType() == DataArrayType.FIELD_DATA_FLOAT || da.getType() == DataArrayType.FIELD_DATA_COMPLEX);
+            assertEquals(a.getNFrames(), da.getNFrames());
+            timeSeries = da.getTimeSeries();
+            td = da.getTimeData();
+            if (da.getType() == DataArrayType.FIELD_DATA_FLOAT) {
+                TimeData td_a = a.getTimeData().convertToFloat();
+                for (Float time : timeSeries) {
+                    LargeArray aa = td_a.getValue(time);
+                    LargeArray cc = td.getValue(time);
+                    for (int k = 0; k < N; k++) {
+                        for (int v = 0; v < veclen; v++) {
+                            assertEquals(processNaNs(FastMath.sin(aa.getFloat(k * veclen + v))), cc.getFloat(k * veclen + v), DELTA_F);
+                        }
+                    }
+                }
+            } else {
+                TimeData td_a = a.getTimeData().convertToComplex();
+                for (Float time : timeSeries) {
+                    ComplexFloatLargeArray aa = (ComplexFloatLargeArray) td_a.getValue(time);
+                    ComplexFloatLargeArray cc = (ComplexFloatLargeArray) td.getValue(time);
+                    for (int k = 0; k < N; k++) {
+                        for (int v = 0; v < veclen; v++) {
+                            assertArrayEquals(processNaNs(LargeArrayArithmetics.complexSin(aa.getComplexFloat(k * veclen + v))), cc.getComplexFloat(k * veclen + v), DELTA_F);
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    @Test
+    public void testCOS()
+    {
+        String expr = "cos(a)";
+        ArrayExpressionParser parser;
+        Map<String, DataArray> vars = new HashMap<>();
+        for (int i = 0; i < data.length; i++) {
+            DataArray a = data[i];
+            int veclen = a.getVectorLength();
+            vars.put("a", a.name("a"));
+            //double precision
+            parser = new ArrayExpressionParser(N, true, vars);
+            DataArray da = parser.evaluateExpr(expr);
+            assertEquals(veclen, da.getVectorLength());
+            assertTrue(da.getType() == DataArrayType.FIELD_DATA_DOUBLE || da.getType() == DataArrayType.FIELD_DATA_COMPLEX);
+            assertEquals(a.getNFrames(), da.getNFrames());
+            ArrayList<Float> timeSeries = da.getTimeSeries();
+            TimeData td = da.getTimeData();
+            if (da.getType() == DataArrayType.FIELD_DATA_DOUBLE) {
+                TimeData td_a = a.getTimeData().convertToDouble();
+                for (Float time : timeSeries) {
+                    LargeArray aa = td_a.getValue(time);
+                    LargeArray cc = td.getValue(time);
+                    for (int k = 0; k < N; k++) {
+                        for (int v = 0; v < veclen; v++) {
+                            assertEquals(processNaNs(FastMath.cos(aa.getDouble(k * veclen + v))), cc.getDouble(k * veclen + v), DELTA_D);
+                        }
+                    }
+                }
+            } else {
+                TimeData td_a = a.getTimeData().convertToComplex();
+                for (Float time : timeSeries) {
+                    ComplexFloatLargeArray aa = (ComplexFloatLargeArray) td_a.getValue(time);
+                    ComplexFloatLargeArray cc = (ComplexFloatLargeArray) td.getValue(time);
+                    for (int k = 0; k < N; k++) {
+                        for (int v = 0; v < veclen; v++) {
+                            assertArrayEquals(processNaNs(LargeArrayArithmetics.complexCos(aa.getComplexFloat(k * veclen + v))), cc.getComplexFloat(k * veclen + v), DELTA_F);
+                        }
+                    }
+                }
+            }
+            //single precision
+            parser = new ArrayExpressionParser(N, false, vars);
+            da = parser.evaluateExpr(expr);
+            assertEquals(veclen, da.getVectorLength());
+            assertTrue(da.getType() == DataArrayType.FIELD_DATA_FLOAT || da.getType() == DataArrayType.FIELD_DATA_COMPLEX);
+            assertEquals(a.getNFrames(), da.getNFrames());
+            timeSeries = da.getTimeSeries();
+            td = da.getTimeData();
+            if (da.getType() == DataArrayType.FIELD_DATA_FLOAT) {
+                TimeData td_a = a.getTimeData().convertToFloat();
+                for (Float time : timeSeries) {
+                    LargeArray aa = td_a.getValue(time);
+                    LargeArray cc = td.getValue(time);
+                    for (int k = 0; k < N; k++) {
+                        for (int v = 0; v < veclen; v++) {
+                            assertEquals(processNaNs(FastMath.cos(aa.getFloat(k * veclen + v))), cc.getFloat(k * veclen + v), DELTA_F);
+                        }
+                    }
+                }
+            } else {
+                TimeData td_a = a.getTimeData().convertToComplex();
+                for (Float time : timeSeries) {
+                    ComplexFloatLargeArray aa = (ComplexFloatLargeArray) td_a.getValue(time);
+                    ComplexFloatLargeArray cc = (ComplexFloatLargeArray) td.getValue(time);
+                    for (int k = 0; k < N; k++) {
+                        for (int v = 0; v < veclen; v++) {
+                            assertArrayEquals(processNaNs(LargeArrayArithmetics.complexCos(aa.getComplexFloat(k * veclen + v))), cc.getComplexFloat(k * veclen + v), DELTA_F);
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    @Test
+    public void testTAN()
+    {
+        String expr = "tan(a)";
+        ArrayExpressionParser parser;
+        Map<String, DataArray> vars = new HashMap<>();
+        for (int i = 0; i < data.length; i++) {
+            DataArray a = data[i];
+            int veclen = a.getVectorLength();
+            vars.put("a", a.name("a"));
+            //double precision
+            parser = new ArrayExpressionParser(N, true, vars);
+            DataArray da = parser.evaluateExpr(expr);
+            assertEquals(veclen, da.getVectorLength());
+            assertTrue(da.getType() == DataArrayType.FIELD_DATA_DOUBLE || da.getType() == DataArrayType.FIELD_DATA_COMPLEX);
+            assertEquals(a.getNFrames(), da.getNFrames());
+            ArrayList<Float> timeSeries = da.getTimeSeries();
+            TimeData td = da.getTimeData();
+            if (da.getType() == DataArrayType.FIELD_DATA_DOUBLE) {
+                TimeData td_a = a.getTimeData().convertToDouble();
+                for (Float time : timeSeries) {
+                    LargeArray aa = td_a.getValue(time);
+                    LargeArray cc = td.getValue(time);
+                    for (int k = 0; k < N; k++) {
+                        for (int v = 0; v < veclen; v++) {
+                            assertEquals(processNaNs(FastMath.tan(aa.getDouble(k * veclen + v))), cc.getDouble(k * veclen + v), DELTA_D);
+                        }
+                    }
+                }
+            } else {
+                TimeData td_a = a.getTimeData().convertToComplex();
+                for (Float time : timeSeries) {
+                    ComplexFloatLargeArray aa = (ComplexFloatLargeArray) td_a.getValue(time);
+                    ComplexFloatLargeArray cc = (ComplexFloatLargeArray) td.getValue(time);
+                    for (int k = 0; k < N; k++) {
+                        for (int v = 0; v < veclen; v++) {
+                            assertArrayEquals(processNaNs(LargeArrayArithmetics.complexTan(aa.getComplexFloat(k * veclen + v))), cc.getComplexFloat(k * veclen + v), DELTA_F);
+                        }
+                    }
+                }
+            }
+            //single precision
+            parser = new ArrayExpressionParser(N, false, vars);
+            da = parser.evaluateExpr(expr);
+            assertEquals(veclen, da.getVectorLength());
+            assertTrue(da.getType() == DataArrayType.FIELD_DATA_FLOAT || da.getType() == DataArrayType.FIELD_DATA_COMPLEX);
+            assertEquals(a.getNFrames(), da.getNFrames());
+            timeSeries = da.getTimeSeries();
+            td = da.getTimeData();
+            if (da.getType() == DataArrayType.FIELD_DATA_FLOAT) {
+                TimeData td_a = a.getTimeData().convertToFloat();
+                for (Float time : timeSeries) {
+                    LargeArray aa = td_a.getValue(time);
+                    LargeArray cc = td.getValue(time);
+                    for (int k = 0; k < N; k++) {
+                        for (int v = 0; v < veclen; v++) {
+                            assertEquals(processNaNs(FastMath.tan(aa.getFloat(k * veclen + v))), cc.getFloat(k * veclen + v), DELTA_F);
+                        }
+                    }
+                }
+            } else {
+                TimeData td_a = a.getTimeData().convertToComplex();
+                for (Float time : timeSeries) {
+                    ComplexFloatLargeArray aa = (ComplexFloatLargeArray) td_a.getValue(time);
+                    ComplexFloatLargeArray cc = (ComplexFloatLargeArray) td.getValue(time);
+                    for (int k = 0; k < N; k++) {
+                        for (int v = 0; v < veclen; v++) {
+                            assertArrayEquals(processNaNs(LargeArrayArithmetics.complexTan(aa.getComplexFloat(k * veclen + v))), cc.getComplexFloat(k * veclen + v), DELTA_F);
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    @Test
+    public void testASIN()
+    {
+        String expr = "asin(a)";
+        ArrayExpressionParser parser;
+        Map<String, DataArray> vars = new HashMap<>();
+        for (int i = 0; i < data.length; i++) {
+            DataArray a = data[i];
+            int veclen = a.getVectorLength();
+            vars.put("a", a.name("a"));
+            //double precision
+            parser = new ArrayExpressionParser(N, true, vars);
+            DataArray da = parser.evaluateExpr(expr);
+            assertEquals(veclen, da.getVectorLength());
+            assertTrue(da.getType() == DataArrayType.FIELD_DATA_DOUBLE || da.getType() == DataArrayType.FIELD_DATA_COMPLEX);
+            assertEquals(a.getNFrames(), da.getNFrames());
+            ArrayList<Float> timeSeries = da.getTimeSeries();
+            TimeData td = da.getTimeData();
+            if (da.getType() == DataArrayType.FIELD_DATA_DOUBLE) {
+                TimeData td_a = a.getTimeData().convertToDouble();
+                for (Float time : timeSeries) {
+                    LargeArray aa = td_a.getValue(time);
+                    LargeArray cc = td.getValue(time);
+                    for (int k = 0; k < N; k++) {
+                        for (int v = 0; v < veclen; v++) {
+                            assertEquals(processNaNs(FastMath.asin(aa.getDouble(k * veclen + v))), cc.getDouble(k * veclen + v), DELTA_D);
+                        }
+                    }
+                }
+            } else {
+                TimeData td_a = a.getTimeData().convertToComplex();
+                for (Float time : timeSeries) {
+                    ComplexFloatLargeArray aa = (ComplexFloatLargeArray) td_a.getValue(time);
+                    ComplexFloatLargeArray cc = (ComplexFloatLargeArray) td.getValue(time);
+                    for (int k = 0; k < N; k++) {
+                        for (int v = 0; v < veclen; v++) {
+                            assertArrayEquals(processNaNs(LargeArrayArithmetics.complexAsin(aa.getComplexFloat(k * veclen + v))), cc.getComplexFloat(k * veclen + v), DELTA_F);
+                        }
+                    }
+                }
+            }
+            //single precision
+            parser = new ArrayExpressionParser(N, false, vars);
+            da = parser.evaluateExpr(expr);
+            assertEquals(veclen, da.getVectorLength());
+            assertTrue(da.getType() == DataArrayType.FIELD_DATA_FLOAT || da.getType() == DataArrayType.FIELD_DATA_COMPLEX);
+            assertEquals(a.getNFrames(), da.getNFrames());
+            timeSeries = da.getTimeSeries();
+            td = da.getTimeData();
+            if (da.getType() == DataArrayType.FIELD_DATA_FLOAT) {
+                TimeData td_a = a.getTimeData().convertToFloat();
+                for (Float time : timeSeries) {
+                    LargeArray aa = td_a.getValue(time);
+                    LargeArray cc = td.getValue(time);
+                    for (int k = 0; k < N; k++) {
+                        for (int v = 0; v < veclen; v++) {
+                            assertEquals(processNaNs(FastMath.asin(aa.getFloat(k * veclen + v))), cc.getFloat(k * veclen + v), DELTA_F);
+                        }
+                    }
+                }
+            } else {
+                TimeData td_a = a.getTimeData().convertToComplex();
+                for (Float time : timeSeries) {
+                    ComplexFloatLargeArray aa = (ComplexFloatLargeArray) td_a.getValue(time);
+                    ComplexFloatLargeArray cc = (ComplexFloatLargeArray) td.getValue(time);
+                    for (int k = 0; k < N; k++) {
+                        for (int v = 0; v < veclen; v++) {
+                            assertArrayEquals(processNaNs(LargeArrayArithmetics.complexAsin(aa.getComplexFloat(k * veclen + v))), cc.getComplexFloat(k * veclen + v), DELTA_F);
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    @Test
+    public void testACOS()
+    {
+        String expr = "acos(a)";
+        ArrayExpressionParser parser;
+        Map<String, DataArray> vars = new HashMap<>();
+        for (int i = 0; i < data.length; i++) {
+            DataArray a = data[i];
+            int veclen = a.getVectorLength();
+            vars.put("a", a.name("a"));
+            //double precision
+            parser = new ArrayExpressionParser(N, true, vars);
+            DataArray da = parser.evaluateExpr(expr);
+            assertEquals(veclen, da.getVectorLength());
+            assertTrue(da.getType() == DataArrayType.FIELD_DATA_DOUBLE || da.getType() == DataArrayType.FIELD_DATA_COMPLEX);
+            assertEquals(a.getNFrames(), da.getNFrames());
+            ArrayList<Float> timeSeries = da.getTimeSeries();
+            TimeData td = da.getTimeData();
+            if (da.getType() == DataArrayType.FIELD_DATA_DOUBLE) {
+                TimeData td_a = a.getTimeData().convertToDouble();
+                for (Float time : timeSeries) {
+                    LargeArray aa = td_a.getValue(time);
+                    LargeArray cc = td.getValue(time);
+                    for (int k = 0; k < N; k++) {
+                        for (int v = 0; v < veclen; v++) {
+                            assertEquals(processNaNs(FastMath.acos(aa.getDouble(k * veclen + v))), cc.getDouble(k * veclen + v), DELTA_D);
+                        }
+                    }
+                }
+            } else {
+                TimeData td_a = a.getTimeData().convertToComplex();
+                for (Float time : timeSeries) {
+                    ComplexFloatLargeArray aa = (ComplexFloatLargeArray) td_a.getValue(time);
+                    ComplexFloatLargeArray cc = (ComplexFloatLargeArray) td.getValue(time);
+                    for (int k = 0; k < N; k++) {
+                        for (int v = 0; v < veclen; v++) {
+                            assertArrayEquals(processNaNs(LargeArrayArithmetics.complexAcos(aa.getComplexFloat(k * veclen + v))), cc.getComplexFloat(k * veclen + v), DELTA_F);
+                        }
+                    }
+                }
+            }
+            //single precision
+            parser = new ArrayExpressionParser(N, false, vars);
+            da = parser.evaluateExpr(expr);
+            assertEquals(veclen, da.getVectorLength());
+            assertTrue(da.getType() == DataArrayType.FIELD_DATA_FLOAT || da.getType() == DataArrayType.FIELD_DATA_COMPLEX);
+            assertEquals(a.getNFrames(), da.getNFrames());
+            timeSeries = da.getTimeSeries();
+            td = da.getTimeData();
+            if (da.getType() == DataArrayType.FIELD_DATA_FLOAT) {
+                TimeData td_a = a.getTimeData().convertToFloat();
+                for (Float time : timeSeries) {
+                    LargeArray aa = td_a.getValue(time);
+                    LargeArray cc = td.getValue(time);
+                    for (int k = 0; k < N; k++) {
+                        for (int v = 0; v < veclen; v++) {
+                            assertEquals(processNaNs(FastMath.acos(aa.getFloat(k * veclen + v))), cc.getFloat(k * veclen + v), DELTA_F);
+                        }
+                    }
+                }
+            } else {
+                TimeData td_a = a.getTimeData().convertToComplex();
+                for (Float time : timeSeries) {
+                    ComplexFloatLargeArray aa = (ComplexFloatLargeArray) td_a.getValue(time);
+                    ComplexFloatLargeArray cc = (ComplexFloatLargeArray) td.getValue(time);
+                    for (int k = 0; k < N; k++) {
+                        for (int v = 0; v < veclen; v++) {
+                            assertArrayEquals(processNaNs(LargeArrayArithmetics.complexAcos(aa.getComplexFloat(k * veclen + v))), cc.getComplexFloat(k * veclen + v), DELTA_F);
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    @Test
+    public void testATAN()
+    {
+        String expr = "atan(a)";
+        ArrayExpressionParser parser;
+        Map<String, DataArray> vars = new HashMap<>();
+        for (int i = 0; i < data.length; i++) {
+            DataArray a = data[i];
+            int veclen = a.getVectorLength();
+            vars.put("a", a.name("a"));
+            //double precision
+            parser = new ArrayExpressionParser(N, true, vars);
+            DataArray da = parser.evaluateExpr(expr);
+            assertEquals(veclen, da.getVectorLength());
+            assertTrue(da.getType() == DataArrayType.FIELD_DATA_DOUBLE || da.getType() == DataArrayType.FIELD_DATA_COMPLEX);
+            assertEquals(a.getNFrames(), da.getNFrames());
+            ArrayList<Float> timeSeries = da.getTimeSeries();
+            TimeData td = da.getTimeData();
+            if (da.getType() == DataArrayType.FIELD_DATA_DOUBLE) {
+                TimeData td_a = a.getTimeData().convertToDouble();
+                for (Float time : timeSeries) {
+                    LargeArray aa = td_a.getValue(time);
+                    LargeArray cc = td.getValue(time);
+                    for (int k = 0; k < N; k++) {
+                        for (int v = 0; v < veclen; v++) {
+                            assertEquals(processNaNs(FastMath.atan(aa.getDouble(k * veclen + v))), cc.getDouble(k * veclen + v), DELTA_D);
+                        }
+                    }
+                }
+            } else {
+                TimeData td_a = a.getTimeData().convertToComplex();
+                for (Float time : timeSeries) {
+                    ComplexFloatLargeArray aa = (ComplexFloatLargeArray) td_a.getValue(time);
+                    ComplexFloatLargeArray cc = (ComplexFloatLargeArray) td.getValue(time);
+                    for (int k = 0; k < N; k++) {
+                        for (int v = 0; v < veclen; v++) {
+                            assertArrayEquals(processNaNs(LargeArrayArithmetics.complexAtan(aa.getComplexFloat(k * veclen + v))), cc.getComplexFloat(k * veclen + v), DELTA_F);
+                        }
+                    }
+                }
+            }
+            //single precision
+            parser = new ArrayExpressionParser(N, false, vars);
+            da = parser.evaluateExpr(expr);
+            assertEquals(veclen, da.getVectorLength());
+            assertTrue(da.getType() == DataArrayType.FIELD_DATA_FLOAT || da.getType() == DataArrayType.FIELD_DATA_COMPLEX);
+            assertEquals(a.getNFrames(), da.getNFrames());
+            timeSeries = da.getTimeSeries();
+            td = da.getTimeData();
+            if (da.getType() == DataArrayType.FIELD_DATA_FLOAT) {
+                TimeData td_a = a.getTimeData().convertToFloat();
+                for (Float time : timeSeries) {
+                    LargeArray aa = td_a.getValue(time);
+                    LargeArray cc = td.getValue(time);
+                    for (int k = 0; k < N; k++) {
+                        for (int v = 0; v < veclen; v++) {
+                            assertEquals(processNaNs(FastMath.atan(aa.getFloat(k * veclen + v))), cc.getFloat(k * veclen + v), DELTA_F);
+                        }
+                    }
+                }
+            } else {
+                TimeData td_a = a.getTimeData().convertToComplex();
+                for (Float time : timeSeries) {
+                    ComplexFloatLargeArray aa = (ComplexFloatLargeArray) td_a.getValue(time);
+                    ComplexFloatLargeArray cc = (ComplexFloatLargeArray) td.getValue(time);
+                    for (int k = 0; k < N; k++) {
+                        for (int v = 0; v < veclen; v++) {
+                            assertArrayEquals(processNaNs(LargeArrayArithmetics.complexAtan(aa.getComplexFloat(k * veclen + v))), cc.getComplexFloat(k * veclen + v), DELTA_F);
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    @Test
+    public void testSIG()
+    {
+        String expr = "signum(a)";
+        ArrayExpressionParser parser;
+        Map<String, DataArray> vars = new HashMap<>();
+        for (int i = 0; i < data.length; i++) {
+            DataArray a = data[i];
+            if (a.getType() == DataArrayType.FIELD_DATA_COMPLEX) {
+                continue;
+            }
+            int veclen_a = a.getVectorLength();
+            vars.put("a", a.name("a"));
+            //double precision
+            parser = new ArrayExpressionParser(N, true, vars);
+            DataArray da = parser.evaluateExpr(expr);
+            int veclen = a.getVectorLength();
+            assertEquals(veclen, da.getVectorLength());
+            assertTrue(da.getType() == DataArrayType.FIELD_DATA_DOUBLE);
+            assertEquals(a.getNFrames(), da.getNFrames());
+            ArrayList<Float> timeSeries = da.getTimeSeries();
+            TimeData td = da.getTimeData();
+            TimeData td_a = a.getTimeData().convertToDouble();
+            for (Float time : timeSeries) {
+                LargeArray aa = td_a.getValue(time);
+                LargeArray cc = td.getValue(time);
+                for (int k = 0; k < N; k++) {
+                    for (int v = 0; v < veclen; v++) {
+                        assertEquals(FastMath.signum(aa.getDouble(k * veclen_a + v)), cc.getDouble(k * veclen + v), DELTA_D);
+                    }
+                }
+            }
+            //single precision
+            parser = new ArrayExpressionParser(N, false, vars);
+            da = parser.evaluateExpr(expr);
+            veclen = a.getVectorLength();
+            assertEquals(veclen, da.getVectorLength());
+            assertTrue(da.getType() == DataArrayType.FIELD_DATA_FLOAT);
+            assertEquals(a.getNFrames(), da.getNFrames());
+            timeSeries = da.getTimeSeries();
+            td = da.getTimeData();
+            td_a = a.getTimeData().convertToFloat();
+            for (Float time : timeSeries) {
+                LargeArray aa = td_a.getValue(time);
+                LargeArray cc = td.getValue(time);
+                for (int k = 0; k < N; k++) {
+                    for (int v = 0; v < veclen; v++) {
+                        assertEquals(FastMath.signum(aa.getFloat(k * veclen_a + v)), cc.getFloat(k * veclen + v), DELTA_F);
+                    }
+                }
+            }
+        }
+    }
+
+    @Test
     public void testGT()
     {
         String expr = "a>b";
@@ -1133,6 +2209,120 @@ public class ArrayExpressionParserTest
                                 assertEquals(1.0 - compareComplex(aa.getComplexFloat(k * veclen_a + v % veclen_a), bb.getComplexFloat(k * veclen_b + v % veclen_b)), cc.getFloat(k * veclen + v), DELTA_F);
                             }
                         }
+                    }
+                }
+            }
+        }
+    }
+
+    @Test
+    public void testAVG()
+    {
+        String expr = "avg(a)";
+        ArrayExpressionParser parser;
+        Map<String, DataArray> vars = new HashMap<>();
+        for (int i = 0; i < data.length; i++) {
+            DataArray a = data[i];
+            if (a.getType() == DataArrayType.FIELD_DATA_COMPLEX) {
+                continue;
+            }
+            vars.put("a", a.name("a"));
+            //double precision
+            parser = new ArrayExpressionParser(N, true, vars);
+            DataArray da = parser.evaluateExpr(expr);
+            int veclen = a.getVectorLength();
+            assertEquals(veclen, da.getVectorLength());
+            assertTrue(da.getType() == DataArrayType.FIELD_DATA_DOUBLE);
+            assertEquals(a.getNFrames(), da.getNFrames());
+            ArrayList<Float> timeSeries = da.getTimeSeries();
+            TimeData td = da.getTimeData();
+            for (Float time : timeSeries) {
+                LargeArray cc = td.getValue(time);
+                if (veclen == 1) {
+                    for (int k = 0; k < N; k++) {
+                        assertEquals(DOUBLE_VAL, cc.getDouble(k), DELTA_F);
+                    }
+                } else {
+                    double[] elem = new double[veclen];
+                    for (int k = 0; k < N; k++) {
+                        for (int v = 0; v < veclen; v++) {
+                            elem[v] = cc.getDouble(k * veclen + v);
+                        }
+                        assertArrayEquals(VEC_DOUBLE_VAL, elem, DELTA_F);
+                    }
+                }
+            }
+            //single precision
+            parser = new ArrayExpressionParser(N, false, vars);
+            da = parser.evaluateExpr(expr);
+            veclen = a.getVectorLength();
+            assertEquals(veclen, da.getVectorLength());
+            assertTrue(da.getType() == DataArrayType.FIELD_DATA_FLOAT);
+            assertEquals(a.getNFrames(), da.getNFrames());
+            timeSeries = da.getTimeSeries();
+            td = da.getTimeData();
+            for (Float time : timeSeries) {
+                LargeArray cc = td.getValue(time);
+                if (veclen == 1) {
+                    for (int k = 0; k < N; k++) {
+                        assertEquals(FLOAT_VAL, cc.getFloat(k), DELTA_F);
+                    }
+                } else {
+                    float[] elem = new float[veclen];
+                    for (int k = 0; k < N; k++) {
+                        for (int v = 0; v < veclen; v++) {
+                            elem[v] = cc.getFloat(k * veclen + v);
+                        }
+                        assertArrayEquals(VEC_FLOAT_VAL, elem, DELTA_F);
+                    }
+                }
+            }
+        }
+    }
+
+    @Test
+    public void testSTDDEV()
+    {
+        String expr = "stddev(a)";
+        ArrayExpressionParser parser;
+        Map<String, DataArray> vars = new HashMap<>();
+        for (int i = 0; i < data.length; i++) {
+            DataArray a = data[i];
+            if (a.getType() == DataArrayType.FIELD_DATA_COMPLEX) {
+                continue;
+            }
+            vars.put("a", a.name("a"));
+            //double precision
+            parser = new ArrayExpressionParser(N, true, vars);
+            DataArray da = parser.evaluateExpr(expr);
+            int veclen = a.getVectorLength();
+            assertEquals(veclen, da.getVectorLength());
+            assertTrue(da.getType() == DataArrayType.FIELD_DATA_DOUBLE);
+            assertEquals(a.getNFrames(), da.getNFrames());
+            ArrayList<Float> timeSeries = da.getTimeSeries();
+            TimeData td = da.getTimeData();
+            for (Float time : timeSeries) {
+                LargeArray cc = td.getValue(time);
+                for (int k = 0; k < N; k++) {
+                    for (int v = 0; v < veclen; v++) {
+                        assertEquals(0, cc.getDouble(k * veclen + v), DELTA_F);
+                    }
+                }
+            }
+            //single precision
+            parser = new ArrayExpressionParser(N, false, vars);
+            da = parser.evaluateExpr(expr);
+            veclen = a.getVectorLength();
+            assertEquals(veclen, da.getVectorLength());
+            assertTrue(da.getType() == DataArrayType.FIELD_DATA_FLOAT);
+            assertEquals(a.getNFrames(), da.getNFrames());
+            timeSeries = da.getTimeSeries();
+            td = da.getTimeData();
+            for (Float time : timeSeries) {
+                LargeArray cc = td.getValue(time);
+                for (int k = 0; k < N; k++) {
+                    for (int v = 0; v < veclen; v++) {
+                        assertEquals(0, cc.getDouble(k * veclen + v), DELTA_F);
                     }
                 }
             }
