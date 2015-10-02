@@ -42,7 +42,6 @@ import javax.swing.JFrame;
 import javax.swing.WindowConstants;
 import org.apache.log4j.Logger;
 import pl.edu.icm.visnow.engine.core.ParameterProxy;
-import pl.edu.icm.visnow.engine.core.Parameters;
 import static pl.edu.icm.visnow.lib.basic.testdata.TestRegularField.TestRegularFieldShared.*;
 import pl.edu.icm.visnow.system.main.VisNow;
 import pl.edu.icm.visnow.system.swing.UIStyle;
@@ -74,9 +73,17 @@ public class GUI extends javax.swing.JPanel
 
     private void updateComponentList(int dim)
     {
-        if (dim == 3) componentList.setListData(FIELD_NAMES_3D);
-        else if (dim == 2) componentList.setListData(FIELD_NAMES_2D);
-        else componentList.setListData(FIELD_NAMES_1D);
+        switch (dim) {
+            case 3:
+                componentList.setListData(FIELD_NAMES_3D);
+                break;
+            case 2:
+                componentList.setListData(FIELD_NAMES_2D);
+                break;
+            default:
+                componentList.setListData(FIELD_NAMES_1D);
+                break;
+        }
     }
 
     void updateGUI(ParameterProxy p)
@@ -85,9 +92,17 @@ public class GUI extends javax.swing.JPanel
         final int dimLen = p.get(DIMENSION_LENGTH);
         final int[] selectedComponents = p.get(SELECTED_COMPONENTS);
 
-        if (dimNum == 3) radioButton3.setSelected(true);
-        else if (dimNum == 2) radioButton2.setSelected(true);
-        else radioButton1.setSelected(true);
+        switch (dimNum) {
+            case 3:
+                radioButton3.setSelected(true);
+                break;
+            case 2:
+                radioButton2.setSelected(true);
+                break;
+            default:
+                radioButton1.setSelected(true);
+                break;
+        }
 
         dimSlider.setValue(dimLen);
         updateComponentList(dimNum);

@@ -55,7 +55,7 @@ import pl.edu.icm.visnow.engine.core.Parameter;
 import pl.edu.icm.visnow.engine.core.ParameterChangeListener;
 import pl.edu.icm.visnow.engine.core.Parameters;
 import static pl.edu.icm.visnow.lib.basic.testdata.TestRegularField.TestRegularFieldShared.*;
-import static org.apache.commons.math3.util.FastMath.*;
+import static java.lang.Math.*;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
 import pl.edu.icm.visnow.geometries.parameters.RenderingParams;
 
@@ -174,8 +174,8 @@ public class TestRegularField extends OutFieldVisualizationModule
                 for (int i = 0; i < resolution; i++) {
                     double s = 0;
                     float dd = 1.f / resolution;
-                    coords[3 * i] = (float) cos(i * dd + s) / 2.0f;
-                    coords[3 * i + 1] = (float) sin(i * dd + s) / 2.0f;
+                    coords[3 * i] = (float)(cos(3 * i * dd + s) + cos(10 * i * dd + s));
+                    coords[3 * i + 1] = (float) sin(3 * i * dd + s);
                     coords[3 * i + 2] = 2.5f * (float) sqrt(i * dd);
                 }
                 outRegularField.setCoords(new FloatLargeArray(coords));

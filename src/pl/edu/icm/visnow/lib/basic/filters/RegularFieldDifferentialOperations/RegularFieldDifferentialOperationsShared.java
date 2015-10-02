@@ -49,12 +49,19 @@ public class RegularFieldDifferentialOperationsShared
 {
     public enum ScalarOperation
     {
-        GRADIENT, GRADIENT_NORM, GRADIENT_COMPONENTS, NORMALIZED_GRADIENT, LAPLACIAN, HESSIAN, HESSIAN_EIGEN
+        GRADIENT, GRADIENT_NORM, GRADIENT_COMPONENTS, NORMALIZED_GRADIENT, 
+        LAPLACIAN, HESSIAN, HESSIAN_EIGEN
     };
 
     public enum VectorOperation
     {
-        DERIV, DIV, ROT
+        DERIV, DERIV_COMPONENTS, DIV, ROT
+    };
+    
+
+    public enum TimeOperation
+    {
+        D_DT, D2_DT2
     };
     
     //Parameter names + specification. SPECIFICATION CONSTRAINTS ARE NOT TESTED IN LOGIC!
@@ -63,11 +70,18 @@ public class RegularFieldDifferentialOperationsShared
     //not null array of arrays
     //length == META_SCALAR_COMPONENT_NAMES.length
     //each element is not null array of unique values
-    static final ParameterName<ScalarOperation[][]> SCALAR_OPERATIONS = new ParameterName<>("Operations for every scalar component");
+    static final ParameterName<ScalarOperation[][]> SCALAR_OPERATIONS = 
+            new ParameterName<>("Operations for every scalar component");
     //not null array of arrays
     //length == META_VECTOR_COMPONENT_NAMES.length
     //each element is not null array of unique values
-    static final ParameterName<VectorOperation[][]> VECTOR_OPERATIONS = new ParameterName<>("Operations for every vector component");
+    static final ParameterName<VectorOperation[][]> VECTOR_OPERATIONS = 
+            new ParameterName<>("Operations for every vector component");
+    //not null array of arrays
+    //length == META_VECTOR_COMPONENT_NAMES.length
+    //each element is not null array of unique values
+    static final ParameterName<TimeOperation[][]> TIME_OPERATIONS = 
+            new ParameterName<>("Time derivatives of components");
 
     static final ParameterName<RunState> RUNNING_MESSAGE = new ParameterName<>("Running message");
     
@@ -76,4 +90,7 @@ public class RegularFieldDifferentialOperationsShared
     static final ParameterName<String[]> META_SCALAR_COMPONENT_NAMES = new ParameterName("META scalar component names");
     //not null array of Strings, may be empty
     static final ParameterName<String[]> META_VECTOR_COMPONENT_NAMES = new ParameterName("META vector component names");
+    //not null array of Strings, may be empty
+    static final ParameterName<String[]> META_TIME_COMPONENT_NAMES = new ParameterName("META time component names");
+    static final ParameterName<Boolean> COMPUTE_FULLY = new ParameterName("compute all timesteps");  
 }

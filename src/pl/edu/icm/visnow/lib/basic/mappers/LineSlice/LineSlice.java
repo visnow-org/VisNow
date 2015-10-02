@@ -1,3 +1,4 @@
+//<editor-fold defaultstate="collapsed" desc=" COPYRIGHT AND LICENSE ">
 /* VisNow
  Copyright (C) 2006-2013 University of Warsaw, ICM
 
@@ -14,9 +15,9 @@
  General Public License for more details.
 
  You should have received a copy of the GNU General Public License
- along with GNU Classpath; see the file COPYING.  If not, write to the 
- University of Warsaw, Interdisciplinary Centre for Mathematical and 
- Computational Modelling, Pawinskiego 5a, 02-106 Warsaw, Poland. 
+ along with GNU Classpath; see the file COPYING.  If not, write to the
+ University of Warsaw, Interdisciplinary Centre for Mathematical and
+ Computational Modelling, Pawinskiego 5a, 02-106 Warsaw, Poland.
 
  Linking this library statically or dynamically with other modules is
  making a combined work based on this library.  Thus, the terms and
@@ -34,6 +35,8 @@
  this exception to your version of the library, but you are not
  obligated to do so.  If you do not wish to do so, delete this
  exception statement from your version. */
+//</editor-fold>
+
 package pl.edu.icm.visnow.lib.basic.mappers.LineSlice;
 
 import java.util.Arrays;
@@ -43,6 +46,7 @@ import pl.edu.icm.jscic.RegularField;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
 import pl.edu.icm.jlargearrays.LargeArray;
 import pl.edu.icm.jlargearrays.LargeArrayUtils;
+import pl.edu.icm.jscic.TimeData;
 import pl.edu.icm.visnow.engine.core.InputEgg;
 import pl.edu.icm.visnow.engine.core.OutputEgg;
 import pl.edu.icm.visnow.engine.core.Parameter;
@@ -97,9 +101,9 @@ public class LineSlice extends OutFieldVisualizationModule
     protected Parameter[] createDefaultParameters()
     {
         return new Parameter[]{
-            new Parameter<>(I_AXIS_VALUE, 0),
-            new Parameter<>(J_AXIS_VALUE, 0),
-            new Parameter<>(K_AXIS_VALUE, 0),
+            new Parameter<>(I_AXIS_VALUE, -1),
+            new Parameter<>(J_AXIS_VALUE, -1),
+            new Parameter<>(K_AXIS_VALUE, -1),
             new Parameter<>(SELECTED_AXIS, Axis.I),
             new Parameter<>(RECALCULATE_MIN_MAX, false),
             new Parameter<>(META_FIELD_DIMENSION_LENGTHS, new int[]{2, 2, 2})
@@ -200,17 +204,19 @@ public class LineSlice extends OutFieldVisualizationModule
                 data = inField.getComponent(idata);
                 if (data == null)
                     continue;
-
+                TimeData timeData = data.getTimeData();
                 int veclen = data.getVectorLength();
-                DataArray outDa = null;
-                LargeArray inBData = data.getRawArray();
-                LargeArray outBData = LargeArrayUtils.create(inBData.getType(), n * veclen, false);
-                for (int i = 0, j = start; i < n; i++, j += step) {
-                    for (int k = 0; k < veclen; k++) {
-                        outBData.set(i * veclen + k, inBData.get(j * veclen + k));
+                DataArray outDa = DataArray.create(data.getType(), n, veclen, data.getName(), data.getUnit(), data.getUserData());
+                for (int iStep = 0; iStep < timeData.getNSteps(); iStep++) {
+                    LargeArray inBData = timeData.getValue(timeData.getTime(iStep));
+                    LargeArray outBData = LargeArrayUtils.create(inBData.getType(), n * veclen, false);
+                    for (int i = 0, j = start; i < n; i++, j += step) {
+                        for (int k = 0; k < veclen; k++) {
+                            outBData.set(i * veclen + k, inBData.get(j * veclen + k));
+                        }
                     }
+                    outDa.addRawArray(outBData, timeData.getTime(iStep));
                 }
-                outDa = DataArray.create(outBData, veclen, data.getName());
 
                 if (outDa != null) {
                     outDa.setPreferredRanges(data.getPreferredMinValue(), data.getPreferredMaxValue(), data.getPreferredPhysMinValue(), data.getPreferredPhysMaxValue());
@@ -229,15 +235,17 @@ public class LineSlice extends OutFieldVisualizationModule
     private void validateParamsAndSetSmart()
     {
         parameters.setParameterActive(false);
-        int[] dims = inField.getDims();
         parameters.set(META_FIELD_DIMENSION_LENGTHS, dims);
 
-        if (parameters.get(SELECTED_AXIS) == Axis.K && dims.length < 3) parameters.set(SELECTED_AXIS, Axis.J);
+        if (parameters.get(SELECTED_AXIS) == Axis.K && dims.length < 3)
+            parameters.set(SELECTED_AXIS, Axis.J);
 
-        if (parameters.get(I_AXIS_VALUE) > dims[0]) parameters.set(I_AXIS_VALUE, dims[0] / 2);
-        if (parameters.get(J_AXIS_VALUE) > dims[1]) parameters.set(J_AXIS_VALUE, dims[1] / 2);
-        if (dims.length > 2)
-            if (parameters.get(K_AXIS_VALUE) > dims[2]) parameters.set(K_AXIS_VALUE, dims[2] / 2);
+        if (parameters.get(I_AXIS_VALUE) > dims[0] || parameters.get(I_AXIS_VALUE) < 0)
+            parameters.set(I_AXIS_VALUE, dims[0] / 2);
+        if (parameters.get(J_AXIS_VALUE) > dims[1] || parameters.get(J_AXIS_VALUE) < 0)
+            parameters.set(J_AXIS_VALUE, dims[1] / 2);
+        if (dims.length > 2 && (parameters.get(K_AXIS_VALUE) > dims[2] || parameters.get(K_AXIS_VALUE) < 0))
+            parameters.set(K_AXIS_VALUE, dims[2] / 2);
 
         parameters.setParameterActive(true);
     }
@@ -255,7 +263,7 @@ public class LineSlice extends OutFieldVisualizationModule
             RegularField newField = ((VNRegularField) getInputFirstValue("inField")).getField();
             boolean dimChanged = !isFromVNA() && (inField == null || !Arrays.equals(inField.getDims(), newField.getDims()));
             inField = newField;
-
+            dims = inField.getDims();
             Parameters p;
             synchronized (parameters) {
                 validateParamsAndSetSmart();

@@ -36,7 +36,7 @@
  exception statement from your version. */
 package pl.edu.icm.visnow.lib.basic.testdata.TestIrregularFieldFlow;
 
-import static org.apache.commons.math3.util.FastMath.*;
+import static java.lang.Math.max;
 import pl.edu.icm.visnow.engine.core.ParameterProxy;
 import pl.edu.icm.visnow.engine.core.Parameters;
 import pl.edu.icm.visnow.gui.widgets.RunButton;

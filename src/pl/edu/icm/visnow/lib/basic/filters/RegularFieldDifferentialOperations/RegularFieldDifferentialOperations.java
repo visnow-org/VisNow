@@ -36,6 +36,7 @@
  obligated to do so.  If you do not wish to do so, delete this
  exception statement from your version. */
 //</editor-fold>
+
 package pl.edu.icm.visnow.lib.basic.filters.RegularFieldDifferentialOperations;
 
 import java.util.Arrays;
@@ -43,10 +44,12 @@ import java.util.HashMap;
 import java.util.List;
 import org.apache.log4j.Logger;
 import pl.edu.icm.jscic.RegularField;
+import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.visnow.engine.core.InputEgg;
 import pl.edu.icm.visnow.engine.core.OutputEgg;
 import pl.edu.icm.visnow.engine.core.Parameter;
 import pl.edu.icm.visnow.engine.core.ParameterChangeListener;
+import pl.edu.icm.visnow.engine.core.ParameterName;
 import pl.edu.icm.visnow.engine.core.Parameters;
 import pl.edu.icm.visnow.engine.core.ProgressAgent;
 import static pl.edu.icm.visnow.gui.widgets.RunButton.RunState.*;
@@ -88,7 +91,6 @@ public class RegularFieldDifferentialOperations extends OutFieldVisualizationMod
                     startAction();
                 } else if (parameters.get(RUNNING_MESSAGE) == RUN_DYNAMICALLY)
                     startIfNotInQueue();
-
             }
         });
         SwingInstancer.swingRunAndWait(new Runnable()
@@ -109,11 +111,15 @@ public class RegularFieldDifferentialOperations extends OutFieldVisualizationMod
         return new Parameter[]{
             new Parameter<>(META_SCALAR_COMPONENT_NAMES, new String[]{}),
             new Parameter<>(META_VECTOR_COMPONENT_NAMES, new String[]{}),
+            new Parameter<>(META_TIME_COMPONENT_NAMES, new String[]{}),
             new Parameter<>(SCALAR_OPERATIONS, new ScalarOperation[][]{}),
             new Parameter<>(VECTOR_OPERATIONS, new VectorOperation[][]{}),
+            new Parameter<>(TIME_OPERATIONS, new TimeOperation[][]{}),
+            new Parameter<>(COMPUTE_FULLY, false),
             new Parameter<>(RUNNING_MESSAGE, NO_RUN)
         };
     }
+    
 
     private void validateParamsAndSetSmart(boolean resetParameters)
     {
@@ -121,18 +127,31 @@ public class RegularFieldDifferentialOperations extends OutFieldVisualizationMod
 
         if (parameters.get(RUNNING_MESSAGE) == RUN_ONCE) parameters.set(RUNNING_MESSAGE, NO_RUN);
 
-        String[] newScalarComponentNames = inField.getScalarComponentNames();//getScalarComponentNames(inField);
-        String[] newVectorComponentNames = inField.getVectorComponentNames();//getVectorComponentNames(inField);
-
+        String[] newScalarComponentNames = inField.getScalarComponentNames();
+        String[] newVectorComponentNames = inField.getVectorComponentNames();
+        int nTimeDependentComponents     = 0;
+        for (DataArray da : inField.getComponents()) 
+            if (da.isTimeDependant())
+                nTimeDependentComponents += 1;
+        String[] newTimeComponentNames = new String[nTimeDependentComponents];
+        nTimeDependentComponents     = 0;
+        for (DataArray da : inField.getComponents()) 
+            if (da.isTimeDependant()) {
+                newTimeComponentNames[nTimeDependentComponents] = da.getName();
+                nTimeDependentComponents += 1;
+            }
         ScalarOperation[][] newSO = new ScalarOperation[newScalarComponentNames.length][0];
         VectorOperation[][] newVO = new VectorOperation[newVectorComponentNames.length][0];
+        TimeOperation[][]   newTO = new TimeOperation[nTimeDependentComponents][0];
 
         if (!resetParameters) { //try to restore vector/scalar operations (based on component names)
             List<String> scalarComponentNames = Arrays.asList(parameters.get(META_SCALAR_COMPONENT_NAMES));
             List<String> vectorComponentNames = Arrays.asList(parameters.get(META_VECTOR_COMPONENT_NAMES));
+            List<String> timeComponentNames   = Arrays.asList(parameters.get(META_TIME_COMPONENT_NAMES));
 
             ScalarOperation[][] sO = parameters.get(SCALAR_OPERATIONS);
             VectorOperation[][] vO = parameters.get(VECTOR_OPERATIONS);
+            TimeOperation[][]   tO = parameters.get(TIME_OPERATIONS);
 
             //if just only one component then use the same operations
             if (newScalarComponentNames.length == 1 && scalarComponentNames.size() == newScalarComponentNames.length)
@@ -157,14 +176,27 @@ public class RegularFieldDifferentialOperations extends OutFieldVisualizationMod
                     if (oldPosition != -1) newVO[i] = vO[oldPosition];
                 }
             }
+            //if just only one component then use the same operations
+            if (newTimeComponentNames.length == 1 && timeComponentNames.size() == newTimeComponentNames.length)
+                newTO = parameters.get(TIME_OPERATIONS);
+            //otherwise restore by component name
+            else {
+                for (int i = 0; i < newTimeComponentNames.length; i++) {
+                    String componentName = newTimeComponentNames[i];
+                    int oldPosition = timeComponentNames.indexOf(componentName);
+                    if (oldPosition != -1) newTO[i] = tO[oldPosition];
+                }
+            }
         }
 
         parameters.set(VECTOR_OPERATIONS, newVO);
         parameters.set(SCALAR_OPERATIONS, newSO);
+        parameters.set(TIME_OPERATIONS,   newTO);
 
         parameters.set(META_SCALAR_COMPONENT_NAMES, newScalarComponentNames);
         parameters.set(META_VECTOR_COMPONENT_NAMES, newVectorComponentNames);
-
+        parameters.set(META_TIME_COMPONENT_NAMES,   newTimeComponentNames);
+        
         parameters.setParameterActive(true);
     }
 
@@ -183,6 +215,7 @@ public class RegularFieldDifferentialOperations extends OutFieldVisualizationMod
             boolean isNewField = !isFromVNA() && newField != inField;
 
             inField = newField;
+            computeUI.fieldIsTimeDependent(inField.isTimeDependant());
 
             Parameters p;
 
@@ -203,14 +236,21 @@ public class RegularFieldDifferentialOperations extends OutFieldVisualizationMod
                 HashMap<String, VectorOperation[]> vectorOps = new HashMap<>();
                 String[] vcn = p.get(META_VECTOR_COMPONENT_NAMES);
                 for (int i = 0; i < vcn.length; i++) vectorOps.put(vcn[i], p.get(VECTOR_OPERATIONS)[i]);
+                
+                HashMap<String, TimeOperation[]> timeOps = new HashMap<>();
+                String[] tcn = p.get(META_TIME_COMPONENT_NAMES);
+                for (int i = 0; i < tcn.length; i++) timeOps.put(tcn[i], p.get(TIME_OPERATIONS)[i]);
 
                 int totalSteps = 1; // 1 for prepare geometry :)
                 for (ScalarOperation[] scalarOperations : scalarOps.values()) totalSteps += scalarOperations.length;
                 for (VectorOperation[] vectorOperations : vectorOps.values()) totalSteps += vectorOperations.length;
-
+                for (TimeOperation[]   timeOperations   : timeOps.values())   totalSteps += timeOperations.length;
+                boolean compute_Fully = p.get(COMPUTE_FULLY);
                 ProgressAgent progressAgent = getProgressAgent(totalSteps);
 
-                outField = RegularFieldDifferentialOps.compute(inField, scalarOps, vectorOps, progressAgent, VisNow.availableProcessors());
+                outField = RegularFieldDifferentialOps.compute(inField, scalarOps, vectorOps, timeOps,
+                                                               compute_Fully, 
+                                                               progressAgent, VisNow.availableProcessors());
                 outRegularField = (RegularField) outField;
                 setOutputValue("outField", new VNRegularField(outRegularField));
                 prepareOutputGeometry();

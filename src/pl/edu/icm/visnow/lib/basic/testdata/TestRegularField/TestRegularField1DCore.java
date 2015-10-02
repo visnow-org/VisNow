@@ -36,11 +36,12 @@
  obligated to do so.  If you do not wish to do so, delete this
  exception statement from your version. */
 //</editor-fold>
+
 package pl.edu.icm.visnow.lib.basic.testdata.TestRegularField;
 
 import java.util.ArrayList;
 import java.util.List;
-import static org.apache.commons.math3.util.FastMath.*;
+import static java.lang.Math.*;
 import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
 import pl.edu.icm.visnow.engine.core.ProgressAgent;
@@ -87,7 +88,10 @@ public class TestRegularField1DCore
 
         // 20/150
         progressAgent.increase((int) resolution / 10);
-
+        float[] c = new float[(int)resolution / 10];
+        if (trigFunctionQ) 
+            for (int i = 0; i < c.length; i++) 
+                c[i] = (float)Math.random() - .5f;
         for (long i = 0; i < resolution; i++) {
             double u = (2. * i - resolution) / resolution;
             double s = 0;
@@ -98,7 +102,12 @@ public class TestRegularField1DCore
 
             if (gaussiansQ) dataGaussians.setFloat(i, (float) s);
 
-            if (trigFunctionQ) dataTrig.setFloat(i, (float) (cos(6 * u) + u / 2));
+            if (trigFunctionQ) {
+                double d = 0;
+                for (int j = 0; j < c.length; j++) 
+                    d += c[j] * Math.cos((Math.PI * i * j) / resolution);
+                dataTrig.setFloat(i, (float) d);
+            }
 
             if (vectorTrigQ)
                 for (long v = 0; v < 3; v++)
@@ -117,7 +126,8 @@ public class TestRegularField1DCore
 
         List<DataArray> dataArrays = new ArrayList<>();
         if (gaussiansQ) dataArrays.add(DataArray.create(dataGaussians, 1, "gaussians"));
-        if (trigFunctionQ) dataArrays.add(DataArray.create(dataTrig, 1, "trig_function"));
+        if (trigFunctionQ) dataArrays.add(DataArray.create(dataTrig, 1, "trig_function").
+            preferredRanges(-4, 4, -40, 40));
         if (vectorTrigQ) dataArrays.add(DataArray.create(dataVectorTrig, 3, "vector_trig"));
         if (timeFieldQ) {
             DataArray da = DataArray.create(dataTime2, 1, TIME_FIELD);

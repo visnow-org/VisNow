@@ -47,12 +47,13 @@ import pl.edu.icm.visnow.engine.core.OutputEgg;
 import pl.edu.icm.visnow.lib.templates.visualization.modules.OutFieldVisualizationModule;
 import pl.edu.icm.visnow.lib.types.VNIrregularField;
 import pl.edu.icm.visnow.lib.utils.SwingInstancer;
-import static org.apache.commons.math3.util.FastMath.*;
+import static java.lang.Math.*;
 import org.apache.log4j.Logger;
 import pl.edu.icm.jscic.cells.CellType;
 import pl.edu.icm.visnow.engine.core.Parameter;
 import pl.edu.icm.visnow.engine.core.ParameterChangeListener;
 import pl.edu.icm.visnow.engine.core.Parameters;
+import pl.edu.icm.visnow.geometries.objects.IrregularFieldGeometry;
 import static pl.edu.icm.visnow.lib.basic.testdata.VNLogo.VNLogoShared.*;
 
 /**
@@ -83,8 +84,10 @@ public class VNLogo extends OutFieldVisualizationModule
             @Override
             public void parameterChanged(String name)
             {
-                updateCoords(parameters);
-//                startAction();
+                if (name.equalsIgnoreCase("Number of points"))
+                    startAction();
+                else
+                    updateCoords(parameters);
             }
         });
         SwingInstancer.swingRunAndWait(new Runnable()
@@ -145,17 +148,13 @@ public class VNLogo extends OutFieldVisualizationModule
             coords.setFloat(3 * k + 2, sinPsi);
             coords.setFloat(3 * k + 5, sinPsi);
         }
-        outIrregularField.setCoords(coords);
+        if (outIrregularField != null && irregularFieldGeometry != null) {
+            outIrregularField.setCoords(coords);
+            irregularFieldGeometry.updateCoords();
+        }
     }
-
-//    @Override
-//    public void onInitFinishedLocal()
-//    {
-//        irregularFieldGeometry = new IrregularFieldGeometry();
-//        outObj.addBgrColorListener(irregularFieldGeometry.getBackgroundColorListener());
-//        onActive();
-//    }
-    public void createVNMesh(Parameters p)
+    
+    public void createMesh(Parameters p)
     {
         level = p.get(POINT_NUMBER) / 5;
 
@@ -233,15 +232,12 @@ public class VNLogo extends OutFieldVisualizationModule
     @Override
     public void onActive()
     {
-        LOGGER.debug(isFromVNA());
-
         Parameters p;
         synchronized (parameters) {
             p = parameters.getReadOnlyClone();
         }
         notifyGUIs(p, false, false);
-
-        createVNMesh(p);
+        createMesh(p);
         setOutputValue("outField", new VNIrregularField(outIrregularField));
         outField = outIrregularField;
         prepareOutputGeometry();

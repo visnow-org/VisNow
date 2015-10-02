@@ -36,7 +36,7 @@
  exception statement from your version. */
 package pl.edu.icm.visnow.lib.basic.testdata.TestIrregularFieldFlow;
 
-import static org.apache.commons.math3.util.FastMath.*;
+import static java.lang.Math.*;
 import org.apache.log4j.Logger;
 import pl.edu.icm.jscic.CellArray;
 import pl.edu.icm.jscic.CellSet;
