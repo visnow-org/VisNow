@@ -37,7 +37,7 @@
  exception statement from your version. */
 //</editor-fold>
 
-package pl.edu.icm.visnow.lib.basic.filters.RegularFieldDifferentialOperations;
+package pl.edu.icm.visnow.lib.basic.filters.DifferentialOperations;
 
 import java.awt.BorderLayout;
 import java.util.ArrayList;
@@ -52,10 +52,10 @@ import org.apache.log4j.Logger;
 import pl.edu.icm.visnow.engine.core.ParameterProxy;
 import pl.edu.icm.visnow.engine.core.Parameters;
 import pl.edu.icm.visnow.gui.widgets.RunButton.RunState;
-import static pl.edu.icm.visnow.lib.basic.filters.RegularFieldDifferentialOperations.RegularFieldDifferentialOperationsShared.*;
-import static pl.edu.icm.visnow.lib.basic.filters.RegularFieldDifferentialOperations.RegularFieldDifferentialOperationsShared.ScalarOperation.*;
-import static pl.edu.icm.visnow.lib.basic.filters.RegularFieldDifferentialOperations.RegularFieldDifferentialOperationsShared.VectorOperation.*;
-import static pl.edu.icm.visnow.lib.basic.filters.RegularFieldDifferentialOperations.RegularFieldDifferentialOperationsShared.TimeOperation.*;
+import static pl.edu.icm.visnow.lib.basic.filters.DifferentialOperations.DifferentialOperationsShared.*;
+import static pl.edu.icm.visnow.lib.basic.filters.DifferentialOperations.DifferentialOperationsShared.ScalarOperation.*;
+import static pl.edu.icm.visnow.lib.basic.filters.DifferentialOperations.DifferentialOperationsShared.VectorOperation.*;
+import static pl.edu.icm.visnow.lib.basic.filters.DifferentialOperations.DifferentialOperationsShared.TimeOperation.*;
 import pl.edu.icm.visnow.system.swing.FixedGridBagLayoutPanel;
 
 /**

@@ -37,24 +37,25 @@
  exception statement from your version. */
 //</editor-fold>
 
-package pl.edu.icm.visnow.lib.basic.filters.RegularFieldDifferentialOperations;
+package pl.edu.icm.visnow.lib.basic.filters.DifferentialOperations;
 
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import org.apache.log4j.Logger;
+import pl.edu.icm.jscic.Field;
 import pl.edu.icm.jscic.RegularField;
 import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.visnow.engine.core.InputEgg;
 import pl.edu.icm.visnow.engine.core.OutputEgg;
 import pl.edu.icm.visnow.engine.core.Parameter;
 import pl.edu.icm.visnow.engine.core.ParameterChangeListener;
-import pl.edu.icm.visnow.engine.core.ParameterName;
 import pl.edu.icm.visnow.engine.core.Parameters;
 import pl.edu.icm.visnow.engine.core.ProgressAgent;
 import static pl.edu.icm.visnow.gui.widgets.RunButton.RunState.*;
-import static pl.edu.icm.visnow.lib.basic.filters.RegularFieldDifferentialOperations.RegularFieldDifferentialOperationsShared.*;
+import static pl.edu.icm.visnow.lib.basic.filters.DifferentialOperations.DifferentialOperationsShared.*;
 import pl.edu.icm.visnow.lib.templates.visualization.modules.OutFieldVisualizationModule;
+import pl.edu.icm.visnow.lib.types.VNField;
 import pl.edu.icm.visnow.lib.types.VNRegularField;
 import pl.edu.icm.visnow.lib.utils.SwingInstancer;
 import pl.edu.icm.visnow.system.main.VisNow;
@@ -64,14 +65,14 @@ import pl.edu.icm.visnow.system.main.VisNow;
  * Warsaw University, Interdisciplinary Centre
  * for Mathematical and Computational Modelling
  */
-public class RegularFieldDifferentialOperations extends OutFieldVisualizationModule
+public class DifferentialOperations extends OutFieldVisualizationModule
 {
-    private static final Logger LOGGER = Logger.getLogger(RegularFieldDifferentialOperations.class);
+    private static final Logger LOGGER = Logger.getLogger(DifferentialOperations.class);
 
     public static InputEgg[] inputEggs = null;
     public static OutputEgg[] outputEggs = null;
 
-    private RegularField inField = null;
+    private Field inField = null;
     private GUI computeUI = null;
 
     private int runQueue = 0;
@@ -79,7 +80,7 @@ public class RegularFieldDifferentialOperations extends OutFieldVisualizationMod
     /**
      * Creates a new instance of CreateGrid
      */
-    public RegularFieldDifferentialOperations()
+    public DifferentialOperations()
     {
         parameters.addParameterChangelistener(new ParameterChangeListener()
         {
@@ -126,15 +127,25 @@ public class RegularFieldDifferentialOperations extends OutFieldVisualizationMod
         parameters.setParameterActive(false);
 
         if (parameters.get(RUNNING_MESSAGE) == RUN_ONCE) parameters.set(RUNNING_MESSAGE, NO_RUN);
-
-        String[] newScalarComponentNames = inField.getScalarComponentNames();
-        String[] newVectorComponentNames = inField.getVectorComponentNames();
+     
+        String[] newScalarComponentNames = new String[0];
+        String[] newVectorComponentNames = new String[0];
+        if (inField instanceof RegularField) {
+            newScalarComponentNames = inField.getScalarComponentNames();
+            newVectorComponentNames = inField.getVectorComponentNames();
+        }
         int nTimeDependentComponents     = 0;
+        if (inField.hasCoords() && inField.getTimeCoords().getNSteps() > 1) 
+            nTimeDependentComponents += 1;
         for (DataArray da : inField.getComponents()) 
             if (da.isTimeDependant())
                 nTimeDependentComponents += 1;
         String[] newTimeComponentNames = new String[nTimeDependentComponents];
         nTimeDependentComponents     = 0;
+        if (inField.hasCoords() && inField.getTimeCoords().getNSteps() > 1) {
+            newTimeComponentNames[nTimeDependentComponents] = "coords";
+            nTimeDependentComponents += 1;
+        }
         for (DataArray da : inField.getComponents()) 
             if (da.isTimeDependant()) {
                 newTimeComponentNames[nTimeDependentComponents] = da.getName();
@@ -210,8 +221,14 @@ public class RegularFieldDifferentialOperations extends OutFieldVisualizationMod
     public void onActive()
     {
         if (getInputFirstValue("inField") != null) {
-            RegularField newField = ((VNRegularField) getInputFirstValue("inField")).getField();
-            boolean isDifferentDimNum = !isFromVNA() && (inField == null || inField.getDimNum() != newField.getDimNum());
+            Field newField = ((VNField) getInputFirstValue("inField")).getField();
+            boolean isDifferentType = (((inField == null) != (newField == null)) ||
+                                      ((inField instanceof RegularField) != (newField instanceof RegularField)));
+            boolean bothRegular = (inField != null) && (newField != null) && 
+                                   inField instanceof RegularField && newField instanceof RegularField;
+            
+            boolean isDifferentDimNum = !isFromVNA() && (inField == null || isDifferentType ||
+                    bothRegular && ((RegularField)inField).getDimNum() != ((RegularField)newField).getDimNum());
             boolean isNewField = !isFromVNA() && newField != inField;
 
             inField = newField;
@@ -228,19 +245,21 @@ public class RegularFieldDifferentialOperations extends OutFieldVisualizationMod
 
             if (runQueue > 0 || p.get(RUNNING_MESSAGE) == RUN_DYNAMICALLY) {
                 runQueue = Math.max(runQueue - 1, 0); //can be run (-> decreased) in run dynamically mode on input attach or new inField data
-
-                HashMap<String, ScalarOperation[]> scalarOps = new HashMap<>();
-                String[] scn = p.get(META_SCALAR_COMPONENT_NAMES);
-                for (int i = 0; i < scn.length; i++) scalarOps.put(scn[i], p.get(SCALAR_OPERATIONS)[i]);
-
-                HashMap<String, VectorOperation[]> vectorOps = new HashMap<>();
-                String[] vcn = p.get(META_VECTOR_COMPONENT_NAMES);
-                for (int i = 0; i < vcn.length; i++) vectorOps.put(vcn[i], p.get(VECTOR_OPERATIONS)[i]);
                 
+                HashMap<String, ScalarOperation[]> scalarOps = new HashMap<>();
+                HashMap<String, VectorOperation[]> vectorOps = new HashMap<>();
                 HashMap<String, TimeOperation[]> timeOps = new HashMap<>();
                 String[] tcn = p.get(META_TIME_COMPONENT_NAMES);
                 for (int i = 0; i < tcn.length; i++) timeOps.put(tcn[i], p.get(TIME_OPERATIONS)[i]);
 
+                if (inField instanceof RegularField){
+                    String[] scn = p.get(META_SCALAR_COMPONENT_NAMES);
+                    for (int i = 0; i < scn.length; i++) 
+                        scalarOps.put(scn[i], p.get(SCALAR_OPERATIONS)[i]);
+                    String[] vcn = p.get(META_VECTOR_COMPONENT_NAMES);
+                    for (int i = 0; i < vcn.length; i++) 
+                        vectorOps.put(vcn[i], p.get(VECTOR_OPERATIONS)[i]);
+                }
                 int totalSteps = 1; // 1 for prepare geometry :)
                 for (ScalarOperation[] scalarOperations : scalarOps.values()) totalSteps += scalarOperations.length;
                 for (VectorOperation[] vectorOperations : vectorOps.values()) totalSteps += vectorOperations.length;
@@ -248,7 +267,7 @@ public class RegularFieldDifferentialOperations extends OutFieldVisualizationMod
                 boolean compute_Fully = p.get(COMPUTE_FULLY);
                 ProgressAgent progressAgent = getProgressAgent(totalSteps);
 
-                outField = RegularFieldDifferentialOps.compute(inField, scalarOps, vectorOps, timeOps,
+                outField = DifferentialOps.compute(inField, scalarOps, vectorOps, timeOps,
                                                                compute_Fully, 
                                                                progressAgent, VisNow.availableProcessors());
                 outRegularField = (RegularField) outField;

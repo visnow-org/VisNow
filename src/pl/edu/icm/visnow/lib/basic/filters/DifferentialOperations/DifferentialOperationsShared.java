@@ -36,7 +36,7 @@
  obligated to do so.  If you do not wish to do so, delete this
  exception statement from your version. */
 //</editor-fold>
-package pl.edu.icm.visnow.lib.basic.filters.RegularFieldDifferentialOperations;
+package pl.edu.icm.visnow.lib.basic.filters.DifferentialOperations;
 
 import pl.edu.icm.visnow.engine.core.ParameterName;
 import pl.edu.icm.visnow.gui.widgets.RunButton.RunState;
@@ -45,7 +45,7 @@ import pl.edu.icm.visnow.gui.widgets.RunButton.RunState;
  *
  * @author Marcin Szpak, University of Warsaw, ICM
  */
-public class RegularFieldDifferentialOperationsShared
+public class DifferentialOperationsShared
 {
     public enum ScalarOperation
     {

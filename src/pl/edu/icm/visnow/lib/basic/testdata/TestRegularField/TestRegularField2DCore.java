@@ -271,19 +271,19 @@ public class TestRegularField2DCore
         if (gaussians1Q) dataArrays.add(DataArray.create(dataGaussians1, 1, GAUSSIANS1));
         if (gaussiansSwirls) dataArrays.add(DataArray.create(dataGaussiansSwirls, 2, GAUSSIANS_SWIRLS));
         if (gaussiansGradientQ) dataArrays.add(DataArray.create(dataGaussiansGradient, 2, GAUSSIANS_GRADIENT));
-
-        if (byteGaussiansQ) {
-            DataArray bdta = DataArray.create(dataGaussians, 1, "gaussians");
-
-            float min = (float) bdta.getPreferredMinValue();
-            float max = (float) bdta.getPreferredMaxValue();
-            float tmp = 255 / (max - min);
-            for (long i = 0; i < dataGaussians.length(); i++)
-                dataByteGaussians.setByte(i, (byte) (0xff & (int)(tmp * (dataGaussians.get(i) - min))));
-            bdta = DataArray.create(dataByteGaussians, 1, BYTE_GAUSSIANS);
-            bdta.setPreferredRanges(0, 255, min, max);
-            dataArrays.add(bdta);
-        }
+//
+//        if (byteGaussiansQ) {
+//            DataArray bdta = DataArray.create(dataGaussians, 1, "gaussians");
+//
+//            float min = (float) bdta.getPreferredMinValue();
+//            float max = (float) bdta.getPreferredMaxValue();
+//            float tmp = 255 / (max - min);
+//            for (long i = 0; i < dataGaussians.length(); i++)
+//                dataByteGaussians.setByte(i, (byte) (0xff & (int)(tmp * (dataGaussians.get(i) - min))));
+//            bdta = DataArray.create(dataByteGaussians, 1, BYTE_GAUSSIANS);
+//            bdta.setPreferredRanges(0, 255, min, max);
+//            dataArrays.add(bdta);
+//        }
         if (shortGaussiansQ) dataArrays.add(DataArray.create(dataShortGaussians, 1, SHORT_GAUSSIANS));
         if (intGaussiansQ) dataArrays.add(DataArray.create(dataIntGaussians, 1, INT_GAUSSIANS));
         if (complexGaussiansQ) dataArrays.add(DataArray.create(dataComplexGaussians, 1, COMPLEX_GAUSSIANS));
