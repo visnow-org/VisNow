@@ -36,6 +36,7 @@
  obligated to do so.  If you do not wish to do so, delete this
  exception statement from your version. */
 //</editor-fold>
+
 package pl.edu.icm.visnow.lib.basic.filters.TimeToCoordinate;
 
 import pl.edu.icm.visnow.engine.core.ParameterEgg;
@@ -78,11 +79,9 @@ public class Params extends Parameters
         return (float[]) getValue(RANGE);
     }
 
-    public void setCoordRange(float low, float up)
+    public void setCoordRange(float[] newRange)
     {
-        float[] range = getCoordRange();
-        range[0] = low;
-        range[1] = up;
+        setValue(RANGE, newRange);
         fireStateChanged();
     }
 }

@@ -426,7 +426,7 @@ public class DifferentialOps
                         dIn[i] = td.getValue(time).getFloatData();
                     }
                     float[][] dOut = new float[nTimesteps][nData * vLen];
-                    if (times.length > 2)
+                    if (times.length > 2) // if three or more time moments are available, quadratic interpolation is used
                         computeD_Dt(times, dIn, dOut);
                     else {
                         float dt = times[1] - times[0];

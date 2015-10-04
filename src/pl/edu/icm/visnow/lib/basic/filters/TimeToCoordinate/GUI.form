@@ -59,6 +59,10 @@
       </Constraints>
     </Component>
     <Component class="pl.edu.icm.visnow.gui.widgets.FloatSubRangeSlider.ExtendedFloatSubRangeSlider" name="coordRangeSlider">
+      <Properties>
+        <Property name="max" type="float" value="1.0"/>
+        <Property name="up" type="float" value="1.0"/>
+      </Properties>
       <Events>
         <EventHandler event="stateChanged" listener="javax.swing.event.ChangeListener" parameters="javax.swing.event.ChangeEvent" handler="coordRangeSliderStateChanged"/>
       </Events>

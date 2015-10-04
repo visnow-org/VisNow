@@ -159,7 +159,7 @@ public class TimeToCoordinate extends OutFieldVisualizationModule
                 System.arraycopy(inAffine[i], 0, outAffine[i], 0, 3);
             outAffine[3][axis] = tLow;
             Arrays.fill(outAffine[axis], 0);
-            outAffine[axis][axis] = dt;
+            outAffine[axis][axis] = dtCoord;
             outRegularField.setAffine(outAffine);
         }
         
