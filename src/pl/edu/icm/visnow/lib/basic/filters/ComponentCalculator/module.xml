@@ -4,6 +4,9 @@
 
     <inputs>
         <input name="inField" type="pl.edu.icm.visnow.lib.types.VNField" modifiers="TRIGGERING"> <!--NECESSARY:-->
+            <acceptor>
+                <param name="LARGE" value="true"/>
+            </acceptor>
         </input>
     </inputs>
 
