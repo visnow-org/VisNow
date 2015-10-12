@@ -74,6 +74,15 @@ abstract public class HeaderParser
     public static final int UNKNOWN = 2;
     public static final int EOF = 3;
     public static final int ERROR = 4;
+    public static final String[][] COMPONENT_TYPE_START_STRINGS = 
+       {{"bool", "log"},
+        {"byte", "char"},
+        {"short"},
+        {"int"},
+        {"float", "real"},
+        {"double", "dbl"},
+        {"complex"},
+        {"string"}};
     protected String[] entries;
     protected String line;
     String[] stringsInLine;
@@ -204,20 +213,12 @@ abstract public class HeaderParser
         }
         if (result != ACCEPTED)
             return null;
-        String[][] typeNames = {{"bool", "log"},
-        {"byte", "char", "unsigned char"},
-        {"short"},
-        {"int"},
-        {"float", "real"},
-        {"double"},
-        {"complex"},
-        {"string"}};
         String name = res.get(0)[1];
         DataArrayType type = DataArrayType.FIELD_DATA_UNKNOWN;
         if (res.get(0).length > 2) {
             parse_type:
-            for (int j = 0; j < typeNames.length; j++)
-                for (String item : typeNames[j])
+            for (int j = 0; j < COMPONENT_TYPE_START_STRINGS.length; j++)
+                for (String item : COMPONENT_TYPE_START_STRINGS[j])
                     if (res.get(0)[2].startsWith(item)) {
                         type = DataArrayType.getType(j);
                         break parse_type;
@@ -267,8 +268,8 @@ abstract public class HeaderParser
                 if (strings[0].startsWith("type") && strings.length > 1) {
                     String val = strings[1].toLowerCase();
                     parse:
-                    for (int j = 0; j < typeNames.length; j++)
-                        for (String item : typeNames[j])
+                    for (int j = 0; j < COMPONENT_TYPE_START_STRINGS.length; j++)
+                        for (String item : COMPONENT_TYPE_START_STRINGS[j])
                             if (val.startsWith(item)) {
                                 type = DataArrayType.getType(j);
                                 break parse;

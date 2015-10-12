@@ -49,11 +49,12 @@ import pl.edu.icm.visnow.engine.core.Parameters;
  */
 public class Params extends Parameters
 {
-    public static final String AXIS  = "axis";
+                            
+    public static final String GEOMETRY_TYPE  = "axis";
     public static final String RANGE = "range";
 
     private static ParameterEgg[] eggs = new ParameterEgg[]{
-        new ParameterEgg<Integer>(AXIS, ParameterType.dependent, 2),
+        new ParameterEgg<GeometryType>(GEOMETRY_TYPE, ParameterType.dependent, GeometryType.NORMAL),
         new ParameterEgg<float[]>(RANGE, ParameterType.dependent, new float[]{0f, 1f})
     };
 
@@ -63,14 +64,14 @@ public class Params extends Parameters
         setValue(RANGE, new float[]{0f, 1f});
     }
     
-    public int getAxis()
+    public GeometryType getGeometryType()
     {
-        return (Integer) getValue(AXIS);
+        return (GeometryType) getValue(GEOMETRY_TYPE);
     }
     
-    public void setAxis(int r)
+    public void setGeometryType(GeometryType type)
     {
-        setValue(AXIS, r);
+        setValue(GEOMETRY_TYPE, type);
         fireStateChanged();
     }
 

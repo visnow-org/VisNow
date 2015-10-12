@@ -517,7 +517,6 @@ public class VisNowIrregularFieldWriterCore extends FieldWriterCore
             }
             outA.close();
         } catch (FileNotFoundException e) {
-            e.printStackTrace();
         }
     }
 
@@ -529,9 +528,11 @@ public class VisNowIrregularFieldWriterCore extends FieldWriterCore
 
     private void writeDataArrayDescription(String prefix, int maxCmpNameLen, DataArray da)
     {
-        headerWriter.printf(Locale.US, "component %" + (maxCmpNameLen + prefix.length()) + "s %7s",
-                prefix + da.getName().replaceAll("\\s", "_").replaceAll(",","").replaceAll("\\.","").replaceAll("=","").replaceAll(":",""), 
-                dataTypes[da.getType().getValue()]);
+        headerWriter.printf(Locale.US, 
+                            "component %" + (maxCmpNameLen + prefix.length()) + "s %7s",
+                            prefix + da.getName().replaceAll("\\s", "_").replaceAll(",","").
+                                                  replaceAll("\\.","").replaceAll("=","").replaceAll(":",""), 
+                            da.getType().toString());
         if (da.getVectorLength() > 1) {
             if (da.getMatrixDims()[0] != da.getVectorLength()) {
                 headerWriter.print(", array " + da.getMatrixDims()[0]);

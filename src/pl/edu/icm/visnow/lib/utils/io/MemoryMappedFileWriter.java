@@ -88,7 +88,7 @@ public class MemoryMappedFileWriter
             case LOGIC:
                 writeLogicLargeArray((LogicLargeArray) f, off, len);
                 break;
-            case BYTE:
+            case UNSIGNED_BYTE:
                 writeUnsignedByteLargeArray((UnsignedByteLargeArray) f, off, len);
                 break;
             case SHORT:
@@ -104,7 +104,7 @@ public class MemoryMappedFileWriter
                 writeDoubleLargeArray((DoubleLargeArray) f, off, len);
                 break;
             default:
-                throw new IllegalArgumentException("Unsupported array type");
+                throw new IllegalArgumentException("Unsupported array type "+f.getType().toString());
         }
     }
 

@@ -36,51 +36,74 @@
  obligated to do so.  If you do not wish to do so, delete this
  exception statement from your version. */
 //</editor-fold>
+
 package pl.edu.icm.visnow.lib.basic.filters.TimeToCoordinate;
 
-import java.util.Arrays;
+
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
+import pl.edu.icm.jscic.CellArray;
+import pl.edu.icm.jscic.CellSet;
+import pl.edu.icm.jscic.Field;
 import pl.edu.icm.jscic.IrregularField;
 import pl.edu.icm.jscic.RegularField;
 import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.visnow.engine.core.InputEgg;
 import pl.edu.icm.visnow.engine.core.OutputEgg;
 import pl.edu.icm.visnow.lib.templates.visualization.modules.OutFieldVisualizationModule;
-import pl.edu.icm.visnow.lib.types.VNRegularField;
 import pl.edu.icm.visnow.lib.utils.SwingInstancer;
 import static pl.edu.icm.jscic.dataarrays.DataArrayType.*;
 import pl.edu.icm.visnow.lib.types.VNField;
+import static pl.edu.icm.jscic.cells.CellType.*;
 import pl.edu.icm.visnow.lib.types.VNIrregularField;
+import pl.edu.icm.visnow.lib.types.VNRegularField;
 
 /**
- *
+ * converts time dependent field to a static field with time as the user defined index/coordinate
+ * returns a field with coords if input field had coords or if time steps were not equally spaced
+ * 
  * @author Krzysztof S. Nowinski
  * Warsaw University, ICM
+ * 
  */
 public class TimeToCoordinate extends OutFieldVisualizationModule
 
 {
     private GUI computeUI = null;
-    protected RegularField inField = null;
+    protected Field           inField = null;
+    protected RegularField   rInField = null;
+    protected IrregularField iInField = null;
     protected Params params;
     protected boolean fromGUI = false;
-    protected boolean separate = false;
+    protected int[] inDims;
+    protected int axis, inNNodes, nTimeSteps, outNNodes;
+    protected float[] timeSteps;
+    protected float[] outCoords;
+    protected float tLow, tUp, tCoordLow, tCoordUp, dtCoord;
+    protected float[][] inAffine;
+    protected float[][] outAffine = new float[4][3];
+    protected float[] timeDir = new float[]{0,0,1};
+    protected boolean outCoordsNecessary;
 
     public TimeToCoordinate()
     {
         parameters = params = new Params();
         params.addChangeListener(new ChangeListener()
         {
+            @Override
             public void stateChanged(ChangeEvent evt)
             {
                 fromGUI = true;
+                tCoordLow = params.getCoordRange()[0];
+                tCoordUp  = params.getCoordRange()[1];
+                dtCoord = (tCoordUp - tCoordLow) / (tUp - tLow);
                 startAction();
             }
         });
         SwingInstancer.swingRunAndWait(new Runnable()
         {
+            @Override
             public void run()
             {
                 computeUI = new GUI();
@@ -103,66 +126,12 @@ public class TimeToCoordinate extends OutFieldVisualizationModule
     public static InputEgg[] inputEggs = null;
     public static OutputEgg[] outputEggs = null;
     
-    protected void processRegularField(RegularField inField)
+    protected void updateCoords()
     {
-        boolean outCoordsNecessary = inField.hasCoords();
-        int[] inDims = inField.getDims();
-        if (inDims.length > 2)
-            return;
-        int inNNodes = (int)inField.getNNodes();
-        float[] timeSteps = inField.getTimesteps();
-        if (timeSteps.length < 2)
-            return;
-        int nTimeSteps = timeSteps.length;
-        float tLow = timeSteps[0];
-        float tUp  = timeSteps[timeSteps.length - 1];
-        float dt = (tUp - tLow) / (timeSteps.length - 1);
-        if (!outCoordsNecessary)
-            for (int i = 0; i < timeSteps.length; i++) 
-                if (timeSteps[i] - (tLow + (float)i * dt) > .001f * dt) {
-                    outCoordsNecessary = true;
-                    break;
-                }
-        
-        int axis = params.getAxis();
-        float tCoordLow = params.getCoordRange()[0];
-        float tCoordUp  = params.getCoordRange()[1];
-        float dtCoord = (tCoordUp - tCoordLow) / (tUp - tLow);
-        int[] outDims = new int[inDims.length + 1];
-        System.arraycopy(inDims, 0, outDims, 0, inDims.length);
-        outDims[outDims.length - 1] = nTimeSteps;
-        int outNNodes = inNNodes * nTimeSteps;
-        outRegularField = new RegularField(outDims);
-        outRegularField.setNSpace(3);
-        if (outCoordsNecessary) {
-            float[] outCoords = new float[3 * outNNodes];
-            if (!inField.hasCoords()) {
-                float[] inCoords = inField.getCoordsFromAffine().getData();
-                for (int i = 0; i < nTimeSteps; i++) {
-                    System.arraycopy(inCoords, 0, outCoords, 3 * i * inNNodes, 3 * inNNodes);
-                    for (int j = 0; j < inNNodes; j++)
-                        outCoords[3 * (i * inNNodes + j) + axis] = tCoordLow + dtCoord * (timeSteps[i] - tLow);
-                }
-            } else {
-                for (int i = 0; i < nTimeSteps; i++) {
-                    System.arraycopy(inField.getCoords(timeSteps[i]).getData(), 0, outCoords, 3 * i * inNNodes, 3 * inNNodes);
-                    for (int j = 0; j < inNNodes; j++) 
-                        outCoords[3 * (i * inNNodes + j) + axis] = tCoordLow + dtCoord * (timeSteps[i] - tLow);
-                }
-            }
-            outRegularField.setCoords(new FloatLargeArray(outCoords));
-        }
-        else {
-            float[][] inAffine  = inField.getAffine();
-            float[][] outAffine = new float[4][3];
-            for (int i = 0; i < outAffine.length; i++) 
-                System.arraycopy(inAffine[i], 0, outAffine[i], 0, 3);
-            outAffine[3][axis] = tLow;
-            Arrays.fill(outAffine[axis], 0);
-            outAffine[axis][axis] = dtCoord;
-            outRegularField.setAffine(outAffine);
-        }
-        
+    }
+    
+    private void updataComponents()
+    {
         for (DataArray inDa : inField.getComponents()) 
             if (inDa.isNumeric()) {
                 int vLen = inDa.getVectorLength(); 
@@ -172,7 +141,7 @@ public class TimeToCoordinate extends OutFieldVisualizationModule
                     byte[] outBData = new byte[outNNodes * vLen];
                     for (int i = 0; i < nTimeSteps; i++) 
                         System.arraycopy((short[])inDa.getRawArray(timeSteps[i]).getData(), 0, outBData, i * ndata, ndata);
-                    outRegularField.addComponent(DataArray.create(outBData, vLen, inDa.getName(), inDa.getUnit(), inDa.getUserData()).
+                    outField.addComponent(DataArray.create(outBData, vLen, inDa.getName(), inDa.getUnit(), inDa.getUserData()).
                             preferredRanges(inDa.getPreferredMinValue(),     inDa.getPreferredMaxValue(), 
                                             inDa.getPreferredPhysMinValue(), inDa.getPreferredPhysMaxValue()));
                     break;
@@ -180,7 +149,7 @@ public class TimeToCoordinate extends OutFieldVisualizationModule
                     short[] outSData = new short[outNNodes * vLen];
                     for (int i = 0; i < nTimeSteps; i++) 
                         System.arraycopy((short[])inDa.getRawArray(timeSteps[i]).getData(), 0, outSData, i * ndata, ndata);
-                    outRegularField.addComponent(DataArray.create(outSData, vLen, inDa.getName(), inDa.getUnit(), inDa.getUserData()).
+                    outField.addComponent(DataArray.create(outSData, vLen, inDa.getName(), inDa.getUnit(), inDa.getUserData()).
                             preferredRanges(inDa.getPreferredMinValue(),     inDa.getPreferredMaxValue(), 
                                             inDa.getPreferredPhysMinValue(), inDa.getPreferredPhysMaxValue()));
                     break;
@@ -188,7 +157,7 @@ public class TimeToCoordinate extends OutFieldVisualizationModule
                     int[] outIData = new int[outNNodes * vLen];
                     for (int i = 0; i < nTimeSteps; i++) 
                         System.arraycopy((int[])inDa.getRawArray(timeSteps[i]).getData(), 0, outIData, i * ndata, ndata);
-                    outRegularField.addComponent(DataArray.create(outIData, vLen, inDa.getName(), inDa.getUnit(), inDa.getUserData()).
+                    outField.addComponent(DataArray.create(outIData, vLen, inDa.getName(), inDa.getUnit(), inDa.getUserData()).
                             preferredRanges(inDa.getPreferredMinValue(),     inDa.getPreferredMaxValue(), 
                                             inDa.getPreferredPhysMinValue(), inDa.getPreferredPhysMaxValue()));
                     break;
@@ -196,7 +165,7 @@ public class TimeToCoordinate extends OutFieldVisualizationModule
                     float[] outFData = new float[outNNodes * vLen];
                     for (int i = 0; i < nTimeSteps; i++) 
                         System.arraycopy((float[])inDa.getRawArray(timeSteps[i]).getData(), 0, outFData, i * ndata, ndata);
-                    outRegularField.addComponent(DataArray.create(outFData, vLen, inDa.getName(), inDa.getUnit(), inDa.getUserData()).
+                    outField.addComponent(DataArray.create(outFData, vLen, inDa.getName(), inDa.getUnit(), inDa.getUserData()).
                             preferredRanges(inDa.getPreferredMinValue(),     inDa.getPreferredMaxValue(), 
                                             inDa.getPreferredPhysMinValue(), inDa.getPreferredPhysMaxValue()));
                     break;
@@ -204,24 +173,143 @@ public class TimeToCoordinate extends OutFieldVisualizationModule
                     double[] outDData = new double[outNNodes * vLen];
                     for (int i = 0; i < nTimeSteps; i++) 
                         System.arraycopy((double[])inDa.getRawArray(timeSteps[i]).getData(), 0, outDData, i * ndata, ndata);
-                    outRegularField.addComponent(DataArray.create(outDData, vLen, inDa.getName(), inDa.getUnit(), inDa.getUserData()).
+                    outField.addComponent(DataArray.create(outDData, vLen, inDa.getName(), inDa.getUnit(), inDa.getUserData()).
                             preferredRanges(inDa.getPreferredMinValue(),     inDa.getPreferredMaxValue(), 
                                             inDa.getPreferredPhysMinValue(), inDa.getPreferredPhysMaxValue()));
                     break;
                 }
             }
+    }
+    
+    protected void updateExtents()
+    {
         float[][] inPhysExtents = inField.getPhysExtents();
         float[][] outPhysExtents = new float[2][3];
         for (int i = 0; i < 2; i++) 
             System.arraycopy(inPhysExtents[i], 0, outPhysExtents[i], 0, 3);
         outPhysExtents[0][axis] = tLow;
         outPhysExtents[1][axis] = tUp;
-        outRegularField.setPhysExtents(outPhysExtents);
+        outField.setPhysExtents(outPhysExtents);
+    }
+    
+    protected void processRegularField(RegularField inField)
+    {
+        outCoordsNecessary = inField.hasCoords();
+        inDims = inField.getDims();
+        if (inDims.length > 2)
+            return;
+        tLow = timeSteps[0];
+        tUp  = timeSteps[timeSteps.length - 1];
+        float dt = (tUp - tLow) / (timeSteps.length - 1);
+        if (!outCoordsNecessary)
+            for (int i = 0; i < timeSteps.length; i++) 
+                if (timeSteps[i] - (tLow + (float)i * dt) > .001f * dt) {
+                    outCoordsNecessary = true;
+                    break;
+                }
+        int[] outDims = new int[inDims.length + 1];
+        System.arraycopy(inDims, 0, outDims, 0, inDims.length);
+        outDims[outDims.length - 1] = nTimeSteps;
+        outField = outRegularField = new RegularField(outDims);
+        outField.setNSpace(3);
+        if (outCoordsNecessary && (outCoords == null || outCoords.length != 3 * outNNodes))
+            outCoords = new float[3 * outNNodes];
+        if (inField.hasCoords()) {
+            for (int i = 0; i < nTimeSteps; i++) {
+                System.arraycopy(inField.getCoords(timeSteps[i]).getData(), 0, outCoords, 3 * i * inNNodes, 3 * inNNodes);
+                
+                for (int j = 0; j < inNNodes; j++) 
+                    for (int k = 0; k < 3; k++) 
+                       outCoords[3 * (i * inNNodes + j) + k] = tCoordLow + dtCoord * (timeSteps[i] - tLow);
+            }
+            outRegularField.setCoords(new FloatLargeArray(outCoords));
+        } else if (outCoordsNecessary) {
+            float[] inCoords = ((RegularField)inField).getCoordsFromAffine().getData();
+            for (int i = 0; i < nTimeSteps; i++) {
+                System.arraycopy(inCoords, 0, outCoords, 3 * i * inNNodes, 3 * inNNodes);
+                float tOff = tCoordLow + dtCoord * (timeSteps[i] - tLow);
+                for (int j = 0; j < inNNodes; j++)
+                    for (int k = 0; k < 3; k++) 
+                        outCoords[3 * (i * inNNodes + j) + k] = tOff * timeDir[k];
+            }
+            outRegularField.setCoords(new FloatLargeArray(outCoords));
+        } else {
+            inAffine  = ((RegularField)inField).getAffine();
+            for (int i = 0; i < outAffine.length; i++) 
+                System.arraycopy(inAffine[i], 0, outAffine[i], 0, 3);
+            for (int i = 0; i < 3; i++) 
+                outAffine[inDims.length][i] = dtCoord * timeDir[i];
+            outRegularField.setAffine(outAffine);
+        }
+        updataComponents();
+        updateExtents();
     }
     
     protected void processIrregularField(IrregularField input)
     {
+        if (timeSteps.length < 2)
+            return;
+        outCoordsNecessary = true;
+        outField = outIrregularField = new IrregularField(outNNodes);
+        if (outCoords == null || outCoords.length != 3 * outNNodes)
+            outCoords = new float[3 * outNNodes];
+        axis = 2;
+        for (int i = 0; i < nTimeSteps; i++) {
+            System.arraycopy(inField.getCoords(timeSteps[i]).getData(), 0, outCoords, 3 * i * inNNodes, 3 * inNNodes);
+            for (int j = 0; j < inNNodes; j++) 
+                outCoords[3 * (i * inNNodes + j) + axis] = tCoordLow + dtCoord * (timeSteps[i] - tLow);
+        }
+        outField.setCoords(new FloatLargeArray(outCoords));
         
+        for (CellSet inCS : input.getCellSets()) {
+            CellSet outCS = new CellSet(inCS.getName());
+            for (CellArray inCA : inCS.getCellArrays()) {
+                if (inCA == null || inCA.getNCells() == 0)
+                    continue;
+                int inNCells = inCA.getNCells();
+                int cellSize = inCA.getNCellNodes();
+                CellArray outCA = null;
+                int[] inNodes = inCA.getNodes();
+                byte[] inOrientations = inCA.getOrientations();
+                byte[] outOrientations = new byte[(nTimeSteps - 1) * inOrientations.length];
+                int[] outNodes = new int[2 * (nTimeSteps - 1) * inNodes.length];
+                for (int timeStep = 0, k = 0, l = 0; timeStep < nTimeSteps - 1; timeStep++) {
+                    int off0 = timeStep * inNNodes;
+                    int off1 = (timeStep + 1) * inNNodes;
+                    for (int cell = 0, m = 0; 
+                             cell < inNCells; 
+                             cell++, m += cellSize, l += 2 * cellSize) {
+                        for (int i = 0; i < cellSize; i++) {
+                            outNodes[l + i]            = inNodes[m + i] + off0;
+                            outNodes[l + cellSize + i] = inNodes[m + i] + off1;
+                        }
+                    }
+                    for (int i = 0; i < inOrientations.length; i++, k++)
+                        outOrientations[k] = inOrientations[i];
+                }
+                switch (inCA.getType()) {
+                case POINT:
+                    outCA = new CellArray(SEGMENT, outNodes, outOrientations, null);
+                    break;
+                case SEGMENT:
+                    outCA = new CellArray(QUAD, outNodes, outOrientations, null);
+                    break;
+                case TRIANGLE:
+                    outCA = new CellArray(PRISM, outNodes, outOrientations, null);
+                    break;
+                case QUAD:
+                    outCA = new CellArray(HEXAHEDRON, outNodes, outOrientations, null);
+                    break;
+                default:
+                }
+                if (outCA != null)
+                    outCS.addCells(outCA);
+            }
+            outCS.generateDisplayData(outIrregularField.getCoords());
+            outIrregularField.addCellSet(outCS);
+        }
+        updataComponents();
+        updateExtents();
     }
 
     @Override
@@ -229,18 +317,57 @@ public class TimeToCoordinate extends OutFieldVisualizationModule
     {
         if (getInputFirstValue("inField") == null)
             return;
-        VNField input = ((VNField) getInputFirstValue("inField"));
-        if (input instanceof VNRegularField) {
-            processRegularField(((VNRegularField) input).getField());
-            outField = outRegularField;
+        if (fromGUI) {
+            updateCoords();
+            show();
+            fromGUI = false;
         }
         else {
-            processIrregularField(((VNIrregularField) input).getField());
-            outField = outRegularField;
+            VNField input = ((VNField) getInputFirstValue("inField"));
+            inField = input.getField();
+            outField =  null;
+            outIrregularField = null;
+            outRegularField = null;
+            inNNodes = (int)inField.getNNodes();
+            timeSteps = inField.getTimesteps();
+            if (timeSteps.length < 2)
+                return;
+            nTimeSteps = timeSteps.length;
+            long loutNNodes = inNNodes * nTimeSteps;
+            if (loutNNodes > Integer.MAX_VALUE / 4) {
+                computeUI.setWarning("input field too big - exiting");
+                return;
+            }
+            outNNodes = (int)loutNNodes;
+            outCoordsNecessary = true;
+            tLow = timeSteps[0];
+            tUp  = timeSteps[timeSteps.length - 1];
+            tCoordLow = params.getCoordRange()[0];
+            tCoordUp  = params.getCoordRange()[1];
+            dtCoord = (tCoordUp - tCoordLow) / (tUp - tLow);
+            if (inField instanceof RegularField) {
+                rInField = (RegularField)inField;
+                if (rInField.hasCoords()) {
+                    
+                }
+                else 
+                   processRegularField((RegularField)inField);
+            }
+            else {
+                iInField = (IrregularField)inField;
+                if (iInField.getTrueNSpace() > 2) {
+                    computeUI.setWarning("only planar time dependent fields can be processed");
+                    return;
+                }
+                computeUI.setAxes(new int[]{});
+                processIrregularField(iInField);
+            }
+            prepareOutputGeometry();
+            show();
         }
-        prepareOutputGeometry();
-        show();
-        setOutputValue("outField", new VNRegularField((RegularField) outField));
-        fromGUI = false;
+        if (outIrregularField != null) 
+            setOutputValue("irregularOutField", new VNIrregularField(outIrregularField));
+        if (outRegularField != null) 
+            setOutputValue("regularOutField", new VNRegularField(outRegularField));
     }
 }

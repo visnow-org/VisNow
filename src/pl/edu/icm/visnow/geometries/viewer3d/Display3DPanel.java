@@ -36,6 +36,7 @@
  obligated to do so.  If you do not wish to do so, delete this
  exception statement from your version. */
 //</editor-fold>
+
 package pl.edu.icm.visnow.geometries.viewer3d;
 
 import com.sun.j3d.utils.behaviors.mouse.MouseRotate;

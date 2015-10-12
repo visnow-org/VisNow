@@ -44,6 +44,7 @@ import java.util.HashMap;
 import java.util.List;
 import org.apache.log4j.Logger;
 import pl.edu.icm.jscic.Field;
+import pl.edu.icm.jscic.IrregularField;
 import pl.edu.icm.jscic.RegularField;
 import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.visnow.engine.core.InputEgg;
@@ -56,6 +57,7 @@ import static pl.edu.icm.visnow.gui.widgets.RunButton.RunState.*;
 import static pl.edu.icm.visnow.lib.basic.filters.DifferentialOperations.DifferentialOperationsShared.*;
 import pl.edu.icm.visnow.lib.templates.visualization.modules.OutFieldVisualizationModule;
 import pl.edu.icm.visnow.lib.types.VNField;
+import pl.edu.icm.visnow.lib.types.VNIrregularField;
 import pl.edu.icm.visnow.lib.types.VNRegularField;
 import pl.edu.icm.visnow.lib.utils.SwingInstancer;
 import pl.edu.icm.visnow.system.main.VisNow;
@@ -270,8 +272,15 @@ public class DifferentialOperations extends OutFieldVisualizationModule
                 outField = DifferentialOps.compute(inField, scalarOps, vectorOps, timeOps,
                                                                compute_Fully, 
                                                                progressAgent, VisNow.availableProcessors());
-                outRegularField = (RegularField) outField;
-                setOutputValue("outField", new VNRegularField(outRegularField));
+                if (inField instanceof RegularField) {
+                    setOutputValue("outRegularField", new VNRegularField((RegularField)outField));
+                    setOutputValue("outIrregularField", null);
+                }
+                else {
+                    setOutputValue("outRegularField", null);
+                    setOutputValue("outIrregularField", new VNIrregularField((IrregularField)outField));
+                }
+                    
                 prepareOutputGeometry();
                 show();
                 progressAgent.increase();
