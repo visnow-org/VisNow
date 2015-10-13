@@ -45,7 +45,7 @@ import pl.edu.icm.visnow.lib.basic.readers.ReadVisNowField.utils.FilePartSchema;
 import java.io.File;
 import java.io.IOException;
 import java.io.LineNumberReader;
-import java.util.ArrayList;
+import java.util.Vector;
 import pl.edu.icm.jscic.RegularField;
 import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.jscic.dataarrays.DataArrayType;
@@ -70,13 +70,12 @@ public class RegularFieldHeaderParser extends HeaderParser
     }
     public RegularFieldIOSchema parseHeader()
     {
-        ArrayList<String[]> res = new ArrayList<String[]>();
+        Vector<String[]> res = new Vector<String[]>();
         int result;
         RegularFieldIOSchema schema;
         String name = "";
         float[][] affine = new float[][]{{1, 0, 0}, {0, 1, 0}, {0, 0, 1}, {0, 0, 0}};
         float[][] extents = new float[][]{{-1, -1, -1}, {1, 1, 1}};
-        boolean[] wasExtentRead = {false, false, false};
         String[] axesNames = new String[]{"x", "y", "z"};
         String[] affineEntries = new String[]{"v0", "v1", "v2", "orig"};
         String[] affineExtentEntries = new String[]{"r0", "r1", "r2", "orig"};
@@ -170,7 +169,6 @@ public class RegularFieldHeaderParser extends HeaderParser
                                 if (res.get(0)[0].startsWith(axesNames[i])) {
                                     extents[0][i] = Float.parseFloat(res.get(0)[1]);
                                     extents[1][i] = Float.parseFloat(res.get(0)[2]);
-                                    wasExtentRead[i] = true;
                                     break;
                                 }
                             extentsRead = true;
@@ -250,20 +248,15 @@ public class RegularFieldHeaderParser extends HeaderParser
                 }
                 line = nextLine();
             }
-            if (extentsRead) {
-                for (int i = 0; i < extents[0].length; i++) 
-                    if (!wasExtentRead[i]) 
-                        extents[0][i] = extents[1][i] = 0;
+            if (extentsRead)
                 regularField.setExtents(extents);
-            }
             else if (affineRead)
                 regularField.setAffine(affine);
-            if (userExtentsRead) {
+            if (userExtentsRead)
                 regularField.setPhysExtents(user_extents);
-            }
-            ArrayList<String> tNames = new ArrayList<>();
-            ArrayList<DataArrayType> tTypes = new ArrayList<>();
-            ArrayList<Integer> tVlens = new ArrayList<>();
+            Vector<String> tNames = new Vector<>();
+            Vector<DataArrayType> tTypes = new Vector<>();
+            Vector<Integer> tVlens = new Vector<>();
             DataArray currentComponent;
             component_loop:
             while ((currentComponent = parseComponentEntry(line, regularField.getNNodes(),
@@ -314,7 +307,7 @@ public class RegularFieldHeaderParser extends HeaderParser
         return schema;
     }
     @Override
-    protected int parseComponentSchema(String[] strings, int fileType, ArrayList<DataElementIOSchema> compSchemas, int cOffset)
+    protected int parseComponentSchema(String[] strings, int fileType, Vector<DataElementIOSchema> compSchemas, int cOffset)
     {
         int crd = 0, cmp = -1;
         String[] keyData = strings[0].split("\\.");
@@ -347,7 +340,7 @@ public class RegularFieldHeaderParser extends HeaderParser
         }
         int[] offsets = {-1, -1};
         cOffset = parseOffset(strings, fileType, cOffset, offsets);
-        ComponentIOSchema cmpSchema = null;
+        ComponentIOSchema cmpSchema;
         if (cmp < regularField.getNComponents()) {
             DataArray da = regularField.getComponent(cmp);
             cmpSchema = new ComponentIOSchema(regularField, cmp, crd, da.getType(),
@@ -371,15 +364,14 @@ public class RegularFieldHeaderParser extends HeaderParser
         else
             return cOffset + offUnit;
     }
-    
     @Override
-    protected FilePartSchema parseFileSectionEntry(int fileType, ArrayList<String[]> tokens)
+    protected FilePartSchema parseFileSectionEntry(int fileType, Vector<String[]> tokens)
     {
         int stride = -1;
         int[][] tile = null;
         String separator = "";
         int cOffset = 0;
-        ArrayList<DataElementIOSchema> compSchemas = new ArrayList<DataElementIOSchema>();
+        Vector<DataElementIOSchema> compSchemas = new Vector<DataElementIOSchema>();
 
         for (int i = 0; i < tokens.size(); i++) {
             String[] strings = tokens.get(i);
@@ -388,9 +380,9 @@ public class RegularFieldHeaderParser extends HeaderParser
             else if (strings[0].startsWith("separator") && strings.length > 1)
                 separator = strings[1];
             else if (strings[0].startsWith("tile"))
-                try {
+                try {                    
                     tile = new int[regularField.getDims().length][3];
-                    for (int[] tile1 : tile) 
+                    for (int[] tile1 : tile)
                         tile1[2] = 1;
                     if (strings.length == 2 * regularField.getDims().length + 1)
                         for (int j = 0; j < regularField.getDims().length; j++) {

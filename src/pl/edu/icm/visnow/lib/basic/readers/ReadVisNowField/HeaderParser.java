@@ -42,7 +42,7 @@ package pl.edu.icm.visnow.lib.basic.readers.ReadVisNowField;
 import java.io.File;
 import java.io.IOException;
 import java.io.LineNumberReader;
-import java.util.ArrayList;
+import java.util.Vector;
 import org.apache.log4j.Logger;
 import pl.edu.icm.jscic.Field;
 import pl.edu.icm.jscic.dataarrays.ByteDataArray;
@@ -115,7 +115,7 @@ abstract public class HeaderParser
         return lineIn;
     }
 
-    public int processLine(String lineIn, String[] acceptStrings, String[] endStrings, ArrayList<String[]> result)
+    public int processLine(String lineIn, String[] acceptStrings, String[] endStrings, Vector<String[]> result)
     {
         if (result == null) {
             outputError("bad keyword in ", fileName, r.getLineNumber(), null);
@@ -129,7 +129,7 @@ abstract public class HeaderParser
         for (String s : endStrings)
             if (lineIn.startsWith(s))
                 return BREAK;
-        ArrayList<String> substrings = new ArrayList<>();
+        Vector<String> substrings = new Vector<String>();
         lineIn = findSubstrings(lineIn.trim(), substrings).replaceFirst("#.*", "");
         stringsInLine = new String[substrings.size()];
         for (int i = 0; i < substrings.size(); i++)
@@ -153,7 +153,7 @@ abstract public class HeaderParser
      * <p>
      * @return processedLine after substitution
      */
-    public static String findSubstrings(String processedLine, ArrayList<String> substrings)
+    public static String findSubstrings(String processedLine, Vector<String> substrings)
     {
         String[] stringsInLine = processedLine.split("\"");
         substrings.clear();
@@ -173,7 +173,7 @@ abstract public class HeaderParser
      * @param substrings vector of substrings substituted by __n in the string line
      * @param result     vector of line sections split into tokens
      */
-    public static void splitLine(String line, ArrayList<String> substrings, ArrayList<String[]> result)
+    public static void splitLine(String line, Vector<String> substrings, Vector<String[]> result)
     {
         String[] entries = line.split("\\s*,\\s*");
         if (entries == null || entries.length < 1)
@@ -194,8 +194,8 @@ abstract public class HeaderParser
     }
     protected DataArray parseComponentEntry(String line, long nNodes, String fileName, FileErrorFrame errorFrame, int lineNumber)
     {
-        DataArray dataArr;
-        ArrayList<String[]> res = new ArrayList<>();
+        DataArray dataArr = null;
+        Vector<String[]> res = new Vector<>();
         int result = processLine(line, new String[]{"comp", "cmp"}, new String[]{"file", "cell"}, res);
         if (result == ERROR) {
             outputError("bad keyword in ", fileName, r.getLineNumber(), null);
@@ -284,19 +284,19 @@ abstract public class HeaderParser
                             } catch (NumberFormatException e) {
                             }
                 }
-                if (strings[0].startsWith("preferred_phys_min") && strings.length > 1) {
+                if ((strings[0].startsWith("preferred_phys_min") || strings[0].startsWith("phys_min")) && strings.length > 1) {
                     isPreferredPhysMin = true;
                     preferredPhysMin = Float.parseFloat(strings[1]);
                 }
-                if (strings[0].startsWith("preferred_phys_max") && strings.length > 1) {
+                if ((strings[0].startsWith("preferred_phys_max") || strings[0].startsWith("phys_max")) && strings.length > 1) {
                     isPreferredPhysMax = true;
                     preferredPhysMax = Float.parseFloat(strings[1]);
                 }
-                if (strings[0].startsWith("preferred_min") && strings.length > 1) {
+                if ((strings[0].startsWith("preferred_min") || strings[0].startsWith("min")) && strings.length > 1) {
                     isPreferredMin = true;
                     preferredMin = Float.parseFloat(strings[1]);
                 }
-                if (strings[0].startsWith("preferred_max") && strings.length > 1) {
+                if ((strings[0].startsWith("preferred_max") || strings[0].startsWith("max"))&& strings.length > 1) {
                     isPreferredMax = true;
                     preferredMax = Float.parseFloat(strings[1]);
                 }
@@ -363,7 +363,7 @@ abstract public class HeaderParser
     protected TimestepSchema parseTimestepEntry(int fileType)
     {
         TimestepSchema timestep = null;
-        ArrayList<String[]> res = new ArrayList<>();
+        Vector<String[]> res = new Vector<String[]>();
         int result = processLine(line, new String[]{"timestep"}, new String[]{"file", "end"}, res);
         switch (result) {
             case ACCEPTED:
@@ -385,7 +385,7 @@ abstract public class HeaderParser
                 timestep_loop:
                 while (true) {
                     line = nextLine();
-                    ArrayList<String[]> tres = new ArrayList<>();
+                    Vector<String[]> tres = new Vector<String[]>();
                     result = processLine(line, names, new String[]{"file", "end"}, tres);
                     switch (result) {
                         case ACCEPTED:
@@ -430,7 +430,7 @@ abstract public class HeaderParser
         int type = DataFileSchema.COLUMN;
         String decimalSeparator = null;
         try {
-            ArrayList<String[]> res = new ArrayList<>();
+            Vector<String[]> res = new Vector<String[]>();
             int result = processLine(line, new String[]{"file"}, new String[]{"end"}, res);
             switch (result) {
                 case ACCEPTED:
@@ -541,9 +541,9 @@ abstract public class HeaderParser
         return cOffset;
     }
 
-    abstract protected FilePartSchema parseFileSectionEntry(int fileType, ArrayList<String[]> tres);
+    abstract protected FilePartSchema parseFileSectionEntry(int fileType, Vector<String[]> tres);
 
-    abstract protected int parseComponentSchema(String[] strings, int fileType, ArrayList<DataElementIOSchema> compSchemas, int cOffset);
+    abstract protected int parseComponentSchema(String[] strings, int fileType, Vector<DataElementIOSchema> compSchemas, int cOffset);
 
     /**
      * @return the rangesSet

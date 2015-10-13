@@ -39,7 +39,7 @@
 //</editor-fold>
 package pl.edu.icm.visnow.lib.basic.readers.ReadVisNowField.utils;
 
-import java.util.ArrayList;
+import java.util.Vector;
 import pl.edu.icm.jscic.dataarrays.DataArray;
 
 /**
@@ -54,7 +54,7 @@ public class FileSectionSchema extends FilePartSchema
     };
 
     protected int stride;
-    protected ArrayList<DataElementIOSchema> components;
+    protected Vector<DataElementIOSchema> components;
     protected boolean simpleComponent = false;
     protected int component = -999;
     protected String cmpName = null;
@@ -62,7 +62,7 @@ public class FileSectionSchema extends FilePartSchema
     protected int[][] tile;
     protected long tileSize = -1;
 
-    public FileSectionSchema(int stride, ArrayList<DataElementIOSchema> components, int[] vlens, String separator, boolean binary)
+    public FileSectionSchema(int stride, Vector<DataElementIOSchema> components, int[] vlens, String separator, boolean binary)
     {
         this.stride = stride;
         this.separator = separator;
@@ -195,7 +195,7 @@ public class FileSectionSchema extends FilePartSchema
      *
      * @return the value of components
      */
-    public ArrayList<DataElementIOSchema> getComponents()
+    public Vector<DataElementIOSchema> getComponents()
     {
         return components;
     }
@@ -205,7 +205,7 @@ public class FileSectionSchema extends FilePartSchema
      *
      * @param components new value of components
      */
-    public void setComponents(ArrayList<DataElementIOSchema> components)
+    public void setComponents(Vector<DataElementIOSchema> components)
     {
         this.components = components;
     }
@@ -235,7 +235,7 @@ public class FileSectionSchema extends FilePartSchema
      */
     public void setComponent(int index, ComponentIOSchema newComponent)
     {
-        components.set(index, newComponent);
+        components.setElementAt(newComponent, index);
     }
 
     public void addComponent(ComponentIOSchema newComponent)
