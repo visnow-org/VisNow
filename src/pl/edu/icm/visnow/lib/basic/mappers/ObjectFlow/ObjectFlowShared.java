@@ -38,22 +38,31 @@ package pl.edu.icm.visnow.lib.basic.mappers.ObjectFlow;
 
 import pl.edu.icm.visnow.engine.core.ParameterEgg;
 import pl.edu.icm.visnow.engine.core.ParameterType;
-import pl.edu.icm.visnow.engine.core.Parameters;
+import pl.edu.icm.visnow.engine.core.ParameterName;
 
 /**
  *
  ** @author Krzysztof S. Nowinski, University of Warsaw ICM
  */
-public class Params extends Parameters
+public class ObjectFlowShared 
 {
-
+   
+    static final ParameterName<Integer> FRAME = new ParameterName("frame");
+    static final ParameterName<Float> TIME_FRAME = new ParameterName("timeFrame");
+    static final ParameterName<Boolean> ADJUSTING = new ParameterName("adjusting");
+    static final ParameterName<Boolean> CONTINUOUS_UPDATE = new ParameterName("continuous update");
+    
+    
+    
+    
+    /*
     private static ParameterEgg[] eggs = new ParameterEgg[]{
         new ParameterEgg<Integer>("frame", ParameterType.dependent, 0),
         new ParameterEgg<Float>("timeFrame", ParameterType.dependent, 0.f),
         new ParameterEgg<Boolean>("adjusting", ParameterType.independent, false),
         new ParameterEgg<Boolean>("continuous update", ParameterType.independent, false),};
 
-    public Params()
+    public ObjectFlowShared()
     {
         super(eggs);
     }
@@ -98,5 +107,5 @@ public class Params extends Parameters
     {
         setValue("continuous update", continuousUpdate);
         fireStateChanged();
-    }
+    } */
 }

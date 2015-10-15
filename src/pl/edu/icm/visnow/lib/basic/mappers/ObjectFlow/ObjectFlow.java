@@ -47,7 +47,11 @@ import pl.edu.icm.jscic.RegularField;
 import pl.edu.icm.jlargearrays.LogicLargeArray;
 import pl.edu.icm.visnow.engine.core.InputEgg;
 import pl.edu.icm.visnow.engine.core.OutputEgg;
+import pl.edu.icm.visnow.engine.core.Parameter;
+import pl.edu.icm.visnow.engine.core.ParameterChangeListener;
+import pl.edu.icm.visnow.engine.core.Parameters;
 import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.render.FrameRenderedListener;
+import static pl.edu.icm.visnow.lib.basic.mappers.ObjectFlow.ObjectFlowShared.*;
 import pl.edu.icm.visnow.lib.templates.visualization.modules.OutFieldVisualizationModule;
 import pl.edu.icm.visnow.lib.types.VNField;
 import pl.edu.icm.visnow.lib.types.VNGeometryObject;
@@ -63,9 +67,11 @@ import pl.edu.icm.visnow.lib.utils.SwingInstancer;
 public class ObjectFlow extends OutFieldVisualizationModule
 {
 
+    public static InputEgg[] inputEggs = null;
+    public static OutputEgg[] outputEggs = null;
     protected Field inField;
     protected GUI computeUI = null;
-    protected Params params;
+    protected ObjectFlowShared params;
     protected boolean fromGUI = false;
     protected RegularField inRegularField = null;
     protected IrregularField inIrregularField = null;
@@ -77,40 +83,34 @@ public class ObjectFlow extends OutFieldVisualizationModule
 
     public ObjectFlow()
     {
-        parameters = params = new Params();
+       
         outObj.setName("displacement");
-        params.addChangeListener(new ChangeListener()
+        parameters.addParameterChangelistener(new ParameterChangeListener()
         {
             @Override
-            public void stateChanged(ChangeEvent evt)
+            public void parameterChanged(String name)
             {
-                if (ignoreUI) {
-                    ignoreUI = false;
-                    return;
-                }
+                
                 if (outField == null)
                     return;
-                outField.setCurrentTime(params.getTimeFrame());
+                outField.setCurrentTime(parameters.get(TIME_FRAME));
                 updateMask(transparencyMask);
                 if (outField.hasMask()) {
                     show();
                 } else {
-                    if (outField.getCurrentCoords() != null)
+                    if (outField.getCurrentCoords() != null) {
                         fieldGeometry.updateCoords(outField.getCurrentCoords().getData());
+                    }
                     fieldGeometry.updateDataMap();
                 }
 
-                if (outObj.getCurrentViewer() != null)
-                    outObj.getCurrentViewer().setWaitForExternalTrigger(params.isContinuousUpdate());
+                if (outObj.getCurrentViewer() != null) {
+                    outObj.getCurrentViewer().setWaitForExternalTrigger(parameters.get(CONTINUOUS_UPDATE)); 
+                }
 
-                //if(outObj.getCurrentViewer() != null && !params.isContinuousUpdate()) {
-                //    outObj.getCurrentViewer().setWaitForExternalTrigger(false);
-                //}
-                if (!params.isAdjusting() || params.isContinuousUpdate()) {
-                    fromGUI = true;
-                    //if(outObj.getCurrentViewer() != null && params.isContinuousUpdate()) {
-                    //    outObj.getCurrentViewer().setWaitForExternalTrigger(true);
-                    //}
+                
+                if (!parameters.get(ADJUSTING) || parameters.get(CONTINUOUS_UPDATE)) {
+                    
                     startAction();
                 }
             }
@@ -121,15 +121,15 @@ public class ObjectFlow extends OutFieldVisualizationModule
             public void run()
             {
                 computeUI = new GUI();
+                ui.addComputeGUI(computeUI);
+                setPanel(ui);
+                computeUI.setParameters(parameters);;
             }
         });
-        computeUI.setParams(params);
-        ui.addComputeGUI(computeUI);
-        setPanel(ui);
+        
     }
 
-    public static InputEgg[] inputEggs = null;
-    public static OutputEgg[] outputEggs = null;
+    
 
     @Override
     public void onInitFinishedLocal()
@@ -141,7 +141,7 @@ public class ObjectFlow extends OutFieldVisualizationModule
     private void updateMask(LogicLargeArray outMask)
     {
         if (isTransparencyMask) {
-            int frame = params.getFrame();
+            int frame = parameters.get(FRAME);
             LogicLargeArray inMask = inField.getMask(frame);
             if (inMask != null)
                 for (long i = 0; i < inMask.length(); i++) {
@@ -168,9 +168,9 @@ public class ObjectFlow extends OutFieldVisualizationModule
             VNField input = ((VNField) getInputFirstValue("inField"));
             if (getInputFirstValue("frame") != null) {
                 int frame = (Integer) getInputFirstValue("frame");
-                if (frame != params.getFrame()) {
+                if (frame != parameters.get(FRAME)) {
                     ignoreUI = true;
-                    params.setFrame(frame);
+                    parameters.set(FRAME,frame);
                     ignoreUI = false;
                 }
             }
@@ -190,7 +190,7 @@ public class ObjectFlow extends OutFieldVisualizationModule
                 prepareOutputGeometry();
             }
         }
-        outField.setCurrentTime(params.getTimeFrame());
+        outField.setCurrentTime(parameters.get(TIME_FRAME));
         if (outField != null && outField instanceof RegularField) {
             setOutputValue("outRegularField", new VNRegularField((RegularField) outField));
             setOutputValue("outIrregularField", null);

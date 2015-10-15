@@ -42,11 +42,15 @@ import pl.edu.icm.jscic.Field;
 import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.render.FrameModificationEvent;
 import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.render.FrameModificationListener;
 import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.render.FrameRenderedListener;
+import pl.edu.icm.visnow.engine.core.ParameterProxy;
+import pl.edu.icm.visnow.engine.core.Parameters;
+import static pl.edu.icm.visnow.lib.basic.mappers.ObjectFlow.ObjectFlowShared.*;
+
 
 public class GUI extends javax.swing.JPanel
 {
 
-    protected Params params = null;
+    private Parameters parameters;
 
     /**
      * Creates new form EmptyVisnowModuleGUI
@@ -58,9 +62,9 @@ public class GUI extends javax.swing.JPanel
         {
             public void frameChanged(FrameModificationEvent e)
             {
-                params.setAdjusting(animationPanel.isAdjusting());
-                params.setFrame(e.getFrame());
-                params.setTimeFrame(e.getTimeFrame());
+                parameters.set(ADJUSTING, animationPanel.isAdjusting());
+                parameters.set(FRAME,e.getFrame());
+                parameters.set(TIME_FRAME,e.getTimeFrame());
             }
         });
     }
@@ -119,7 +123,7 @@ public class GUI extends javax.swing.JPanel
     private void continuousUpdateBoxActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_continuousUpdateBoxActionPerformed
     {//GEN-HEADEREND:event_continuousUpdateBoxActionPerformed
         animationPanel.setFrameSliderEnabled(!continuousUpdateBox.isSelected());
-        params.setContinuousUpdate(continuousUpdateBox.isSelected());
+        parameters.set(CONTINUOUS_UPDATE, continuousUpdateBox.isSelected());
     }//GEN-LAST:event_continuousUpdateBoxActionPerformed
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
@@ -128,9 +132,9 @@ public class GUI extends javax.swing.JPanel
     private javax.swing.JPanel jPanel1;
 
     // End of variables declaration//GEN-END:variables
-    public void setParams(Params params)
+    public void setParameters(Parameters parameters)
     {
-        this.params = params;
+        this.parameters = parameters;
     }
 
     public void setInData(Field field)
