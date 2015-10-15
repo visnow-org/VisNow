@@ -70,10 +70,6 @@ public class ObjectFlow extends OutFieldVisualizationModule
     protected RegularField inRegularField = null;
     protected IrregularField inIrregularField = null;
     protected boolean ignoreUI = false;
-    protected boolean isTransparencyMask = false;
-    protected LogicLargeArray transparencyMask;
-    protected LargeArray from;
-    protected LargeArray to;
 
     public ObjectFlow()
     {
@@ -91,7 +87,6 @@ public class ObjectFlow extends OutFieldVisualizationModule
                 if (outField == null)
                     return;
                 outField.setCurrentTime(params.getTimeFrame());
-                updateMask(transparencyMask);
                 if (outField.hasMask()) {
                     show();
                 } else {
@@ -138,20 +133,6 @@ public class ObjectFlow extends OutFieldVisualizationModule
         setOutputValue("outObj", new VNGeometryObject(outObj));
     }
 
-    private void updateMask(LogicLargeArray outMask)
-    {
-        if (isTransparencyMask) {
-            int frame = params.getFrame();
-            LogicLargeArray inMask = inField.getMask(frame);
-            if (inMask != null)
-                for (long i = 0; i < inMask.length(); i++) {
-                    outMask.setByte(i, inMask.getByte(i));
-                }
-            for (long i = 0; i < outField.getNNodes(); i++)
-                transparencyMask.setBoolean(i, (frame >= from.getInt(i) - 1) && (frame <= to.getInt(i) + 1));
-        }
-    }
-
     private void updateUI()
     {
         ignoreUI = true;
@@ -180,13 +161,6 @@ public class ObjectFlow extends OutFieldVisualizationModule
                 updateUI();
                 ignoreUI = false;
                 outField = inField.cloneShallow();
-                if (inField.getComponent("from") != null) {
-                    transparencyMask = new LogicLargeArray(outField.getNNodes(), true);
-                    from = inField.getComponent("from").getRawArray();
-                    to = inField.getComponent("to").getRawArray();
-                    isTransparencyMask = true;
-                    outField.setTransparencyMask(transparencyMask);
-                }
                 prepareOutputGeometry();
             }
         }
