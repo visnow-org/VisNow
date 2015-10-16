@@ -415,7 +415,7 @@ public class RegularFieldSplitter
                 //                      k/3,  r,   k0, c0[0], c0[1], c0[2], 1-r, k1, c1[0], c1[1], c1[2], outCoords[k-3], outCoords[k-2], outCoords[k-1]);
             }
         }
-        outField.setCoords(outCoords);
+        outField.setCurrentCoords(outCoords);
         interpolateData();
         int[] indices = new int[nOutNodes];
         for (int i = 0; i < indices.length; i++)

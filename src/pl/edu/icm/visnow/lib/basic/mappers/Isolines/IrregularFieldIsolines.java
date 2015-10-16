@@ -101,7 +101,7 @@ public class IrregularFieldIsolines
         }
         outField = new IrregularField(nVerts);
         outField.setNSpace(3);
-        outField.setCoords(new FloatLargeArray(coords));
+        outField.setCurrentCoords(new FloatLargeArray(coords));
         CellSet cellSet = new CellSet("Isolines");
         DataArray da = DataArray.create(fData, 1, inField.getComponent(component).getName());
         outField.addComponent(da);

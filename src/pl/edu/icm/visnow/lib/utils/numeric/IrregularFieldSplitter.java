@@ -467,7 +467,7 @@ public class IrregularFieldSplitter
             for (int j = 0; j < 3; j++, k++)
                 outCoords.setFloat(k, r * coords.getFloat(3 * k0 + j) + (1 - r) * coords.getFloat(3 * k1 + j));
         }
-        outField.setCoords(outCoords);
+        outField.setCurrentCoords(outCoords);
 
         //      boolean[] mask = inField.getCurrentMask();
         //      if(mask != null) {

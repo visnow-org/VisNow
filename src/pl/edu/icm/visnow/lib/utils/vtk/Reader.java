@@ -424,7 +424,7 @@ abstract public class Reader
                     break;
                 case STRUCTURED_GRID:
                     float[] coords = readCoords(length);
-                    outField.setCoords(new FloatLargeArray(coords));
+                    outField.setCurrentCoords(new FloatLargeArray(coords));
                     //             float[][] affine = coordsToAffine(dims, nSpace, coords);
                     //             if(affine == null)
                     //                    outField.setTimeCoords(new FloatLargeArray(coords));
@@ -475,7 +475,7 @@ abstract public class Reader
         float[] coords = (readCoords(-1));
         IrregularField outField = new IrregularField(nNodes);
         outField.setNSpace(3);
-        outField.setCoords(new FloatLargeArray(coords));
+        outField.setCurrentCoords(new FloatLargeArray(coords));
         String line = nextLine(new String[]{"CELL"});
         String[] tokens = line.split(" +");
         int[] tmpCells = null;
@@ -626,7 +626,7 @@ abstract public class Reader
         float[] coords = (readCoords(-1));
         IrregularField outField = new IrregularField(nNodes);
         outField.setNSpace(3);
-        outField.setCoords(new FloatLargeArray(coords));
+        outField.setCurrentCoords(new FloatLargeArray(coords));
         CellSet cs = new CellSet();
 
         int nVerts = 0;

@@ -198,10 +198,10 @@ public class IrregularFieldHeaderParser extends HeaderParser
                             irregularField = new IrregularField(nnodes);
                             irregularField.setName(name);
                             irregularField.setNSpace(3);
-                            irregularField.setCoords(new FloatLargeArray(new float[irregularField.getNSpace() * (int) irregularField.getNNodes()]));
+                            irregularField.setCurrentCoords(new FloatLargeArray(new float[irregularField.getNSpace() * (int) irregularField.getNNodes()]));
                         } else if (strings[0].startsWith("valid") || strings[0].startsWith("mask")) {
                             LogicLargeArray mask = new LogicLargeArray(irregularField.getNNodes(), true);
-                            irregularField.setMask(mask);
+                            irregularField.setCurrentMask(mask);
                         } else  if (strings[0].startsWith("user:")) {
                             String[] userData = strings[0].substring(5).split(";");
                             for (int j = 0; j < userData.length; j++) {

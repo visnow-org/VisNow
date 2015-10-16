@@ -141,8 +141,8 @@ public class GaussianFilter extends OutFieldVisualizationModule
         outRegularField = new RegularField(dims);
         outRegularField.setNSpace(inField.getNSpace());
         outRegularField.setAffine(inField.getAffine());
-        if (inField.getTimeCoords() != null)
-            outRegularField.setTimeCoords(inField.getTimeCoords());
+        if (inField.getCoords() != null)
+            outRegularField.setCoords(inField.getCoords());
         kernel = new float[2 * radius + 1];
         float r = 1.0f / (2.0f * p.get(SIGMA) * p.get(SIGMA));
         for (int i = 0; i <= radius; i++) kernel[radius + i] = kernel[radius - i] = (float) exp(-i * i * r);

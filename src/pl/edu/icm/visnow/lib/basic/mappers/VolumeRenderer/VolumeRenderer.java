@@ -355,7 +355,7 @@ public class VolumeRenderer extends VisualizationModule
             outField = new RegularField(outDims);
             outField.setNSpace(inField.getNSpace());
             if (inField.getCurrentCoords() != null)
-                outField.setCoords((FloatLargeArray) cropDownArray(inField.getCurrentCoords(), inField.getNSpace(), inDims, low, up, down));
+                outField.setCurrentCoords((FloatLargeArray) cropDownArray(inField.getCurrentCoords(), inField.getNSpace(), inDims, low, up, down));
             else {
                 float[][] outAffine = new float[4][3];
                 float[][] affine = inField.getAffine();

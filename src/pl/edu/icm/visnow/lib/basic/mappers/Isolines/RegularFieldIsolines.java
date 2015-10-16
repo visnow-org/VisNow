@@ -404,7 +404,7 @@ public class RegularFieldIsolines
             outField.addComponent(outData[i]);
         }
         outField.setNSpace(3);
-        outField.setCoords(new FloatLargeArray(coords));
+        outField.setCurrentCoords(new FloatLargeArray(coords));
         CellSet cellSet = new CellSet("Isolines");
         byte[] orientations = new byte[edges.length / 2];
         for (int i = 0; i < orientations.length; i++)

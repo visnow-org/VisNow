@@ -174,7 +174,7 @@ public class TestLineMesh extends OutFieldVisualizationModule
         for (long i = 0; i < v.length(); i++)
             v.setFloat(i, coords.getFloat(i) / (2 + coords.getFloat(i)));
         outIrregularField.addCellSet(cs);
-        outIrregularField.setCoords(coords);
+        outIrregularField.setCurrentCoords(coords);
         outIrregularField.addComponent(DataArray.create(data, 1, "z"));
         outIrregularField.addComponent(DataArray.create(data1, 1, "z2"));
         outIrregularField.addComponent(DataArray.create(v, 3, "v"));

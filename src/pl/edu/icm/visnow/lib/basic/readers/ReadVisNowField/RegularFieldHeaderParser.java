@@ -111,7 +111,7 @@ public class RegularFieldHeaderParser extends HeaderParser
                         }
                         if (strings[0].startsWith("valid") || strings[0].startsWith("mask")) {
                             LogicLargeArray mask = new LogicLargeArray(regularField.getNNodes(), true);
-                            regularField.setMask(mask);
+                            regularField.setCurrentMask(mask);
                         }
                         if (strings[0].startsWith("nspace"))
                             try {
@@ -121,7 +121,7 @@ public class RegularFieldHeaderParser extends HeaderParser
                                 outputError(strings[1] + " is not integer ", fileName, r.getLineNumber(), null);
                             }
                         if (strings[0].startsWith("coord"))
-                            regularField.setCoords(new FloatLargeArray(new float[regularField.getNSpace() * (int) regularField.getNNodes()]));
+                            regularField.setCurrentCoords(new FloatLargeArray(new float[regularField.getNSpace() * (int) regularField.getNNodes()]));
                         if (strings[0].startsWith("user:")) {
                             String[] userData = strings[0].substring(5).split(";");
                             for (int j = 0; j < userData.length; j++)

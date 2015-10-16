@@ -99,7 +99,7 @@ public class GeometryFieldConverter
             classes[i] = pointsDescriptors.get(i).getMembership();
         }
 
-        field.setCoords(coords);
+        field.setCurrentCoords(coords);
         field.addComponent(DataArray.create(data, 1, "points"));
         field.addComponent(DataArray.create(names, 1, "names"));
         if (addClassData) {

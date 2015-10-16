@@ -417,7 +417,7 @@ public class TestFrame extends javax.swing.JFrame
             vData[3 * i + 1] = -coords[3 * i] + (float) random() / 5 - .1f;
             vData[3 * i + 2] = -coords[3 * i + 2] + (float) random() / 5 - .1f;
         }
-        outField0.setCoords(new FloatLargeArray(coords));
+        outField0.setCurrentCoords(new FloatLargeArray(coords));
         outField0.addComponent(DataArray.create(data, 1, "points"));
         outField0.addComponent(DataArray.create(texts, 1, "texts"));
         outField0.addComponent(DataArray.create(vData, 3, "vectors"));
@@ -448,7 +448,7 @@ public class TestFrame extends javax.swing.JFrame
             vData[3 * i + 1] = -coords[3 * i] + (float) random() / 5 - .1f;
             vData[3 * i + 2] = -coords[3 * i + 2] + (float) random() / 5 - .1f;
         }
-        outField1.setCoords(new FloatLargeArray(coords));
+        outField1.setCurrentCoords(new FloatLargeArray(coords));
         outField1.addComponent(DataArray.create(data, 1, "points"));
         outField1.addComponent(DataArray.create(texts, 1, "texts"));
         outField1.addComponent(DataArray.create(data, 1, "punkty"));
@@ -482,7 +482,7 @@ public class TestFrame extends javax.swing.JFrame
             vData[3 * i + 2] = -coords[3 * i + 2] + (float) random() / 5 - .1f;
         }
         
-        outField2.setCoords(new FloatLargeArray(coords));
+        outField2.setCurrentCoords(new FloatLargeArray(coords));
         outField2.addComponent(DataArray.create(data, 1, "punkty"));
         outField2.addComponent(DataArray.create(texts, 1, "teksty"));
         outField2.addComponent(DataArray.create(vData, 3, "vectors"));

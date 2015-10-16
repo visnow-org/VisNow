@@ -315,7 +315,7 @@ public class AnimatedStream  extends VisualizationModule
         nSegments = nFrames / segSkip;
         outNNodes = nStreamlines * (segmentLength + 1) * nSegments;
         frame = 0;   
-        inCoordVals = inField.getCoords().getData();
+        inCoordVals = inField.getCurrentCoords().getData();
         outCoords = new float[3 * outNNodes];
         outColors =new byte[3 * outNNodes];
         int[] lineLengths = new int[nStreamlines * nSegments];
