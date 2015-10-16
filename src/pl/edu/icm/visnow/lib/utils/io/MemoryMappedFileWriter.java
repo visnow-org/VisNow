@@ -89,6 +89,7 @@ public class MemoryMappedFileWriter
                 writeLogicLargeArray((LogicLargeArray) f, off, len);
                 break;
             case BYTE:
+            case UNSIGNED_BYTE:
                 writeUnsignedByteLargeArray((UnsignedByteLargeArray) f, off, len);
                 break;
             case SHORT:
