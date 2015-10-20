@@ -42,17 +42,26 @@ import pl.edu.icm.visnow.engine.core.ParameterName;
 
 /**
  *
- ** @author Krzysztof S. Nowinski, University of Warsaw ICM
+ ** @author Jędrzej M. Nowosielski, University of Warsaw ICM
  */
 public class ObjectFlowShared 
 {
-   
+   // PARAMETERS
+    static final ParameterName<Integer> NUMBER_OF_FRAMES = new ParameterName("Number of frames");
+    static final ParameterName<Float> START_TIME = new ParameterName("startTime");
+    static final ParameterName<Float> END_TIME = new ParameterName("endTime");
     static final ParameterName<Integer> FRAME = new ParameterName("frame");
     static final ParameterName<Float> TIME_FRAME = new ParameterName("timeFrame");
     static final ParameterName<Boolean> ADJUSTING = new ParameterName("adjusting");
     static final ParameterName<Boolean> CONTINUOUS_UPDATE = new ParameterName("continuous update");
     
     
+    
+    //META PARAMETERS: (data that should be not set in GUI nor passed from GUI to logic)    
+   
+    static final ParameterName<String> META_TIME_UNIT = new ParameterName("META timeUnit");
+    static final ParameterName<Float> META_START_TIME = new ParameterName("META startTime"); //defined by input field 
+    static final ParameterName<Float> META_END_TIME = new ParameterName("META endTime");
     
     
     /*

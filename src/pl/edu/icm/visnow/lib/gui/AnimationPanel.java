@@ -740,6 +740,18 @@ public class AnimationPanel extends javax.swing.JPanel
     {
         return currentTime;
     }
+    
+    
+    public float getTLow()
+    {
+        return tlow;
+    }
+    
+    
+    public float getTUp()
+    {
+        return tup;
+    }
 
     private void updateTimeCoeff()
     {
@@ -754,9 +766,19 @@ public class AnimationPanel extends javax.swing.JPanel
         dt = (tup - tlow) / (lastFrame);
     }
 
+    public void setTimeRange(float tmin, float tmax, float tlow, float tup)
+    {
+        this.tmin = tmin;
+        this.tlow = tlow;
+        this.tmax = tmax;
+        this.tup = tup;
+        timeRangeSlider.setParams(tmin, tmax, tlow, tup);
+        dt = (tup - tlow) / (lastFrame);
+    }
+
     public void setTime(float t)
     {
-        setFrame((int) ((t - tmin) / dt + .5f));
+        setFrame((int) ((t - tlow) / dt + .5f));
     }
 
     public void setFrame(int n)

@@ -38,14 +38,17 @@
 //</editor-fold>
 package pl.edu.icm.visnow.lib.basic.mappers.ObjectFlow;
 
+import java.awt.Component;
+import javax.swing.event.ChangeEvent;
+import javax.swing.event.ChangeListener;
 import pl.edu.icm.jscic.Field;
 import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.render.FrameModificationEvent;
 import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.render.FrameModificationListener;
 import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.render.FrameRenderedListener;
 import pl.edu.icm.visnow.engine.core.ParameterProxy;
 import pl.edu.icm.visnow.engine.core.Parameters;
+import pl.edu.icm.visnow.gui.widgets.FloatSubRangeSlider.ExtendedFloatSubRangeSlider;
 import static pl.edu.icm.visnow.lib.basic.mappers.ObjectFlow.ObjectFlowShared.*;
-
 
 public class GUI extends javax.swing.JPanel
 {
@@ -62,11 +65,33 @@ public class GUI extends javax.swing.JPanel
         {
             public void frameChanged(FrameModificationEvent e)
             {
-                parameters.set(ADJUSTING, animationPanel.isAdjusting());
-                parameters.set(FRAME,e.getFrame());
-                parameters.set(TIME_FRAME,e.getTimeFrame());
+                parameters.set(ADJUSTING, animationPanel.isAdjusting(), FRAME, e.getFrame(), TIME_FRAME, e.getTimeFrame());
             }
         });
+        ExtendedFloatSubRangeSlider timeRangeSlider = null;
+        Component[] components = animationPanel.getComponents();
+        Component component = null;
+        for (int i = 0; i < components.length; i++) {
+            component = components[i];
+            if (component instanceof ExtendedFloatSubRangeSlider) {
+                timeRangeSlider = (ExtendedFloatSubRangeSlider)component;
+            }
+        }
+    
+    
+        timeRangeSlider.addChangeListener(new ChangeListener()
+        {
+
+            @Override
+            public void stateChanged(ChangeEvent e)
+            {
+                parameters.set(START_TIME, animationPanel.getTLow(), START_TIME, animationPanel.getTUp());
+            }
+        });
+
+    
+    
+    
     }
 
     /**
@@ -137,12 +162,18 @@ public class GUI extends javax.swing.JPanel
         this.parameters = parameters;
     }
 
-    public void setInData(Field field)
+    /**
+     * Updates GUI to represent current status of field/params
+     */
+    public void updateGUI(ParameterProxy p, boolean resetGUIControls)
     {
-        animationPanel.setNFrames(field.getNFrames());
-        animationPanel.setTimeRange(field.getStartTime(), field.getEndTime());
-        animationPanel.setTimeUnit(field.getTimeUnit());
-        animationPanel.setFrame(0);
+        animationPanel.setTimeRange(p.get(META_START_TIME), p.get(META_END_TIME), p.get(START_TIME), p.get(END_TIME));
+        animationPanel.setTimeUnit(p.get(META_TIME_UNIT));
+        animationPanel.setNFrames(p.get(NUMBER_OF_FRAMES));
+        animationPanel.setFrame(p.get(FRAME)); //sets also currentTime in animationPanel using set time range
+
+        continuousUpdateBox.setSelected(p.get(CONTINUOUS_UPDATE));
+
     }
 
     public FrameRenderedListener getFrameRenderedListener()

@@ -128,7 +128,76 @@ public class ObjectFlow extends OutFieldVisualizationModule
         });
         
     }
+    
+    @Override
+    protected Parameter[] createDefaultParameters()
+    {
+        return new Parameter[]{
+            new Parameter<>(NUMBER_OF_FRAMES, 2),
+            new Parameter<>(START_TIME, 0.0f),
+            new Parameter<>(END_TIME, 1.0f),
+            new Parameter<>(FRAME, 0),
+            new Parameter<>(TIME_FRAME, 0.0f),
+            new Parameter<>(CONTINUOUS_UPDATE, false),
+            new Parameter<>(ADJUSTING, false),
+            new Parameter<>(META_START_TIME, 0.0f),
+            new Parameter<>(META_END_TIME, 1.0f),
+            new Parameter<>(META_TIME_UNIT, "")
+            
+            
+        };
+    }
 
+    private void validateParamsAndSetSmart(boolean resetParameters)
+    {
+        parameters.setParameterActive(false);
+        
+        int nFrames = parameters.get(NUMBER_OF_FRAMES);
+        int frame = parameters.get(FRAME);
+        float startTime = parameters.get(START_TIME);
+        float endTime = parameters.get(END_TIME);
+        float timeFrame = parameters.get(TIME_FRAME);
+        
+        
+        // 1.  validate parameters
+        parameters.set(META_TIME_UNIT, inField.getTimeUnit());
+        parameters.set(META_START_TIME,inField.getStartTime());
+        parameters.set(META_END_TIME, inField.getEndTime());
+        
+        if (startTime < inField.getStartTime()) {
+            parameters.set(START_TIME,inField.getStartTime());
+        }
+        if (endTime > inField.getEndTime()) {
+            parameters.set(END_TIME, inField.getEndTime());
+        }
+        
+        
+        if (frame>=nFrames || timeFrame>=parameters.get(END_TIME)){
+            parameters.set(FRAME, nFrames-1);
+            //float timeStep = (parameters.get(END_TIME) - parameters.get(START_TIME)) / (nFrames-1);
+            //parameters.set(TIME_FRAME, parameters.get(START_TIME)+ parameters.get(FRAME)*timeStep);
+            parameters.set(TIME_FRAME, parameters.get(END_TIME));
+        }
+        
+        if (frame<0 || timeFrame<parameters.get(START_TIME)){
+            parameters.set(FRAME, 0);
+            parameters.set(TIME_FRAME, parameters.get(START_TIME));
+        }
+        
+        // 2. reset parameters / set smart values
+        if (resetParameters) {
+            parameters.set(NUMBER_OF_FRAMES, inField.getNFrames());
+            parameters.set(START_TIME,inField.getStartTime());
+            parameters.set(END_TIME, inField.getEndTime());
+            parameters.set(TIME_FRAME, inField.getCurrentTime());
+            parameters.set(FRAME, inField.getCurrentFrame());
+        }
+        
+        parameters.setParameterActive(true);
+        
+        
+        
+    }
     
 
     @Override
@@ -155,9 +224,17 @@ public class ObjectFlow extends OutFieldVisualizationModule
     private void updateUI()
     {
         ignoreUI = true;
-        computeUI.setInData(inField);
+        computeUI.updateGUI(null, false);
         ignoreUI = false;
     }
+    
+    @Override
+    protected void notifySwingGUIs(pl.edu.icm.visnow.engine.core.ParameterProxy clonedParameterProxy, boolean resetFully, boolean setRunButtonPending)
+    {
+        computeUI.updateGUI(clonedParameterProxy, resetFully);
+    }
+    
+    
 
     @Override
     public void onActive()
