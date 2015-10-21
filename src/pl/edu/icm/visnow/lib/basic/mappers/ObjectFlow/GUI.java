@@ -39,6 +39,8 @@
 package pl.edu.icm.visnow.lib.basic.mappers.ObjectFlow;
 
 import java.awt.Component;
+import java.beans.PropertyChangeEvent;
+import java.beans.PropertyChangeListener;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
 import pl.edu.icm.jscic.Field;
@@ -78,18 +80,37 @@ public class GUI extends javax.swing.JPanel
             }
         }
     
-    
+        /*
         timeRangeSlider.addChangeListener(new ChangeListener()
         {
 
             @Override
             public void stateChanged(ChangeEvent e)
             {
-                parameters.set(START_TIME, animationPanel.getTLow(), START_TIME, animationPanel.getTUp());
+                parameters.set(START_TIME, animationPanel.getTLow(), END_TIME, animationPanel.getTUp());
+            }
+        });
+        */
+        
+        timeRangeSlider.addPropertyChangeListener("bottomValue", new PropertyChangeListener()
+        {
+
+            @Override
+            public void propertyChange(PropertyChangeEvent evt)
+            {
+               parameters.set(START_TIME, (float) evt.getNewValue()); 
             }
         });
 
-    
+         timeRangeSlider.addPropertyChangeListener("topValue", new PropertyChangeListener()
+        {
+
+            @Override
+            public void propertyChange(PropertyChangeEvent evt)
+            {
+               parameters.set(END_TIME, (float) evt.getNewValue()); 
+            }
+        });
     
     
     }

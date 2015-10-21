@@ -72,7 +72,6 @@ public class ObjectFlow extends OutFieldVisualizationModule
     protected Field inField;
     protected GUI computeUI = null;
     protected ObjectFlowShared params;
-    protected boolean fromGUI = false;
     protected RegularField inRegularField = null;
     protected IrregularField inIrregularField = null;
     protected boolean ignoreUI = false;
@@ -83,14 +82,14 @@ public class ObjectFlow extends OutFieldVisualizationModule
 
     public ObjectFlow()
     {
-       
+
         outObj.setName("displacement");
         parameters.addParameterChangelistener(new ParameterChangeListener()
         {
             @Override
             public void parameterChanged(String name)
             {
-                
+
                 if (outField == null)
                     return;
                 outField.setCurrentTime(parameters.get(TIME_FRAME));
@@ -105,12 +104,11 @@ public class ObjectFlow extends OutFieldVisualizationModule
                 }
 
                 if (outObj.getCurrentViewer() != null) {
-                    outObj.getCurrentViewer().setWaitForExternalTrigger(parameters.get(CONTINUOUS_UPDATE)); 
+                    outObj.getCurrentViewer().setWaitForExternalTrigger(parameters.get(CONTINUOUS_UPDATE));
                 }
 
-                
                 if (!parameters.get(ADJUSTING) || parameters.get(CONTINUOUS_UPDATE)) {
-                    
+
                     startAction();
                 }
             }
@@ -126,9 +124,9 @@ public class ObjectFlow extends OutFieldVisualizationModule
                 computeUI.setParameters(parameters);;
             }
         });
-        
+
     }
-    
+
     @Override
     protected Parameter[] createDefaultParameters()
     {
@@ -143,62 +141,56 @@ public class ObjectFlow extends OutFieldVisualizationModule
             new Parameter<>(META_START_TIME, 0.0f),
             new Parameter<>(META_END_TIME, 1.0f),
             new Parameter<>(META_TIME_UNIT, "")
-            
-            
+
         };
     }
 
     private void validateParamsAndSetSmart(boolean resetParameters)
     {
         parameters.setParameterActive(false);
-        
+
         int nFrames = parameters.get(NUMBER_OF_FRAMES);
         int frame = parameters.get(FRAME);
         float startTime = parameters.get(START_TIME);
         float endTime = parameters.get(END_TIME);
         float timeFrame = parameters.get(TIME_FRAME);
-        
-        
+
         // 1.  validate parameters
         parameters.set(META_TIME_UNIT, inField.getTimeUnit());
-        parameters.set(META_START_TIME,inField.getStartTime());
+        parameters.set(META_START_TIME, inField.getStartTime());
         parameters.set(META_END_TIME, inField.getEndTime());
-        
+
         if (startTime < inField.getStartTime()) {
-            parameters.set(START_TIME,inField.getStartTime());
+            parameters.set(START_TIME, inField.getStartTime());
         }
         if (endTime > inField.getEndTime()) {
             parameters.set(END_TIME, inField.getEndTime());
         }
-        
-        
-        if (frame>=nFrames || timeFrame>=parameters.get(END_TIME)){
-            parameters.set(FRAME, nFrames-1);
+
+        if (frame >= nFrames || timeFrame >= parameters.get(END_TIME)) {
+            parameters.set(FRAME, nFrames - 1);
             //float timeStep = (parameters.get(END_TIME) - parameters.get(START_TIME)) / (nFrames-1);
             //parameters.set(TIME_FRAME, parameters.get(START_TIME)+ parameters.get(FRAME)*timeStep);
             parameters.set(TIME_FRAME, parameters.get(END_TIME));
         }
-        
-        if (frame<0 || timeFrame<parameters.get(START_TIME)){
+
+        if (frame < 0 || timeFrame < parameters.get(START_TIME)) {
             parameters.set(FRAME, 0);
             parameters.set(TIME_FRAME, parameters.get(START_TIME));
         }
-        
+
         // 2. reset parameters / set smart values
         if (resetParameters) {
             parameters.set(NUMBER_OF_FRAMES, inField.getNFrames());
-            parameters.set(START_TIME,inField.getStartTime());
+            parameters.set(START_TIME, inField.getStartTime());
             parameters.set(END_TIME, inField.getEndTime());
             parameters.set(TIME_FRAME, inField.getCurrentTime());
             parameters.set(FRAME, inField.getCurrentFrame());
         }
-        
+
         parameters.setParameterActive(true);
-        
-        
-        
+
     }
-    
 
     @Override
     public void onInitFinishedLocal()
@@ -221,42 +213,48 @@ public class ObjectFlow extends OutFieldVisualizationModule
         }
     }
 
-    private void updateUI()
-    {
-        ignoreUI = true;
-        computeUI.updateGUI(null, false);
-        ignoreUI = false;
-    }
-    
+
     @Override
     protected void notifySwingGUIs(pl.edu.icm.visnow.engine.core.ParameterProxy clonedParameterProxy, boolean resetFully, boolean setRunButtonPending)
     {
         computeUI.updateGUI(clonedParameterProxy, resetFully);
     }
-    
-    
 
     @Override
     public void onActive()
     {
-        if (getInputFirstValue("inField") == null)
-            return;
-        if (!fromGUI) {
-            VNField input = ((VNField) getInputFirstValue("inField"));
+        if (getInputFirstValue("inField") != null) {
+
+            //1. get new field
+            Field newInField = ((VNField) getInputFirstValue("inField")).getField();
+
             if (getInputFirstValue("frame") != null) {
-                int frame = (Integer) getInputFirstValue("frame");
+                int frame = (Integer) getInputFirstValue("frame"); // CHECK WHAT IS THIS
                 if (frame != parameters.get(FRAME)) {
-                    ignoreUI = true;
-                    parameters.set(FRAME,frame);
-                    ignoreUI = false;
+                    parameters.set(FRAME, frame);
                 }
             }
-            if (inField != input.getField()) {
-                inField = input.getField();
-                ignoreUI = true;
-                updateUI();
-                ignoreUI = false;
+            //1a. set "different Field" flag
+            boolean isDifferentField = !isFromVNA() && (inField == null || newInField != inField);
+            inField = newInField;
+
+            Parameters p;
+            synchronized (parameters) {
+                //2. validate params             
+                validateParamsAndSetSmart(isDifferentField);
+                //2b. clone param (local read-only copy)
+                p = parameters.getReadOnlyClone();
+            }
+
+            //3. update gui (GUI doesn't change parameters !!!!!!!!!!!!! - assuming correct set of parameters)
+            notifyGUIs(p, isDifferentField || isFromVNA(), false);
+
+            //4. run computation and propagate
+            if (inField != null) {
+
                 outField = inField.cloneShallow();
+
+                // below if will be probably removed during the refactoring to be merged
                 if (inField.getComponent("from") != null) {
                     transparencyMask = new LogicLargeArray(outField.getNNodes(), true);
                     from = inField.getComponent("from").getRawArray();
@@ -264,22 +262,34 @@ public class ObjectFlow extends OutFieldVisualizationModule
                     isTransparencyMask = true;
                     outField.setTransparencyMask(transparencyMask);
                 }
-                prepareOutputGeometry();
+
+                outField.setCurrentTime(parameters.get(TIME_FRAME));
+
+                if (outField instanceof RegularField) {
+                    setOutputValue("outRegularField", new VNRegularField((RegularField) outField));
+                    setOutputValue("outIrregularField", null);
+                } else {
+                    setOutputValue("outRegularField", null);
+                    setOutputValue("outIrregularField", new VNIrregularField((IrregularField) outField));
+                }
+
+            } else {
+            outField = null;
+            setOutputValue("outRegularField", null);
+            setOutputValue("outIrregularField", null);
             }
-        }
-        outField.setCurrentTime(parameters.get(TIME_FRAME));
-        if (outField != null && outField instanceof RegularField) {
-            setOutputValue("outRegularField", new VNRegularField((RegularField) outField));
-            setOutputValue("outIrregularField", null);
-        } else if (outField != null && outField instanceof IrregularField) {
-            setOutputValue("outRegularField", null);
-            setOutputValue("outIrregularField", new VNIrregularField((IrregularField) outField));
+            
+            prepareOutputGeometry();
+
+            //create default presentation of outField
+            show(); //and send it to output 
+
         } else {
-            setOutputValue("outRegularField", null);
-            setOutputValue("outIrregularField", null);
+            this.switchPanelToDummy(); 
         }
-        show();
-        fromGUI = false;
+
+        
+
     }
 
     @Override
