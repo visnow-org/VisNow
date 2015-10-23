@@ -72,7 +72,8 @@ public class GUI extends javax.swing.JPanel
         {
             public void frameChanged(FrameModificationEvent e)
             {
-                parameters.set(ADJUSTING, animationPanel.isAdjusting(), FRAME, e.getFrame(), TIME_FRAME, e.getTimeFrame());
+                //parameters.set(ADJUSTING, animationPanel.isAdjusting(), FRAME, e.getFrame(), TIME_FRAME, e.getTimeFrame());
+                parameters.set(NUMBER_OF_FRAMES, animationPanel.getLastFrame()+1, ADJUSTING, animationPanel.isAdjusting(), FRAME, e.getFrame(), TIME_FRAME, e.getTimeFrame());
             }
         });
         
@@ -85,51 +86,7 @@ public class GUI extends javax.swing.JPanel
                 parameters.set(START_TIME, e.getTLow(), END_TIME, e.getTHigh());
             }
         });
-        /*
-        
-        ExtendedFloatSubRangeSlider timeRangeSlider = null;
-        Component[] components = animationPanel.getComponents();
-        Component component = null;
-        for (int i = 0; i < components.length; i++) {
-            component = components[i];
-            if (component instanceof ExtendedFloatSubRangeSlider) {
-                timeRangeSlider = (ExtendedFloatSubRangeSlider)component;
-            }
-        }
-    
-        
-        timeRangeSlider.addChangeListener(new ChangeListener()
-        {
-
-            @Override
-            public void stateChanged(ChangeEvent e)
-            {
-                parameters.set(START_TIME, animationPanel.getTLow(), END_TIME, animationPanel.getTUp());
-            }
-        });
-                
-        timeRangeSlider.addPropertyChangeListener(new PropertyChangeListener()
-        {
-
-            @Override
-            public void propertyChange(PropertyChangeEvent evt)
-            {
-               //parameters.set(START_TIME, (float) evt.getNewValue()); 
-                LOGGER.info("propertyChanged method reached");
-                        
-            }
-        });
-
-         timeRangeSlider.addPropertyChangeListener("topValue", new PropertyChangeListener()
-        {
-
-            @Override
-            public void propertyChange(PropertyChangeEvent evt)
-            {
-               parameters.set(END_TIME, (float) evt.getNewValue()); 
-            }
-        });
-      */
+       
     
     }
 

@@ -64,57 +64,5 @@ public class ObjectFlowShared
     static final ParameterName<Float> META_END_TIME = new ParameterName("META endTime");
     
     
-    /*
-    private static ParameterEgg[] eggs = new ParameterEgg[]{
-        new ParameterEgg<Integer>("frame", ParameterType.dependent, 0),
-        new ParameterEgg<Float>("timeFrame", ParameterType.dependent, 0.f),
-        new ParameterEgg<Boolean>("adjusting", ParameterType.independent, false),
-        new ParameterEgg<Boolean>("continuous update", ParameterType.independent, false),};
-
-    public ObjectFlowShared()
-    {
-        super(eggs);
-    }
-
-    public int getFrame()
-    {
-        return (Integer) getValue("frame");
-    }
-
-    public void setFrame(int frame)
-    {
-        setValue("frame", frame);
-    }
-
-    public float getTimeFrame()
-    {
-        return (Float) getValue("timeFrame");
-    }
-
-    public void setTimeFrame(float frame)
-    {
-        setValue("timeFrame", frame);
-        fireStateChanged();
-    }
-
-    public boolean isAdjusting()
-    {
-        return (Boolean) getValue("adjusting");
-    }
-
-    public void setAdjusting(boolean adjusting)
-    {
-        setValue("adjusting", adjusting);
-    }
-
-    public boolean isContinuousUpdate()
-    {
-        return (Boolean) getValue("continuous update");
-    }
-
-    public void setContinuousUpdate(boolean continuousUpdate)
-    {
-        setValue("continuous update", continuousUpdate);
-        fireStateChanged();
-    } */
+    
 }
