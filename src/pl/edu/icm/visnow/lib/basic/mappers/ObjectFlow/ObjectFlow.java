@@ -213,7 +213,6 @@ public class ObjectFlow extends OutFieldVisualizationModule
         }
     }
 
-
     @Override
     protected void notifySwingGUIs(pl.edu.icm.visnow.engine.core.ParameterProxy clonedParameterProxy, boolean resetFully, boolean setRunButtonPending)
     {
@@ -236,6 +235,7 @@ public class ObjectFlow extends OutFieldVisualizationModule
             }
             //1a. set "different Field" flag
             boolean isDifferentField = !isFromVNA() && (inField == null || newInField != inField);
+            boolean isNewField = (newInField != inField);
             inField = newInField;
 
             Parameters p;
@@ -252,17 +252,18 @@ public class ObjectFlow extends OutFieldVisualizationModule
             //4. run computation and propagate
             if (inField != null) {
 
-                outField = inField.cloneShallow();
-
-                // below if will be probably removed during the refactoring to be merged
-                if (inField.getComponent("from") != null) {
-                    transparencyMask = new LogicLargeArray(outField.getNNodes(), true);
-                    from = inField.getComponent("from").getRawArray();
-                    to = inField.getComponent("to").getRawArray();
-                    isTransparencyMask = true;
-                    outField.setTransparencyMask(transparencyMask);
+                if (isNewField || isFromVNA()) {
+                    outField = inField.cloneShallow();
+                    // below if will be probably removed during the refactoring to be merged
+                    if (inField.getComponent("from") != null) {
+                        transparencyMask = new LogicLargeArray(outField.getNNodes(), true);
+                        from = inField.getComponent("from").getRawArray();
+                        to = inField.getComponent("to").getRawArray();
+                        isTransparencyMask = true;
+                        outField.setTransparencyMask(transparencyMask);
+                    }
+                    prepareOutputGeometry();
                 }
-
                 outField.setCurrentTime(parameters.get(TIME_FRAME));
 
                 if (outField instanceof RegularField) {
@@ -274,21 +275,19 @@ public class ObjectFlow extends OutFieldVisualizationModule
                 }
 
             } else {
-            outField = null;
-            setOutputValue("outRegularField", null);
-            setOutputValue("outIrregularField", null);
+                outField = null;
+                setOutputValue("outRegularField", null);
+                setOutputValue("outIrregularField", null);
             }
+
             
-            prepareOutputGeometry();
 
             //create default presentation of outField
             show(); //and send it to output 
 
         } else {
-            this.switchPanelToDummy(); 
+            this.switchPanelToDummy();
         }
-
-        
 
     }
 

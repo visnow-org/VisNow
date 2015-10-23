@@ -504,7 +504,7 @@ public class AnimationPanel extends javax.swing.JPanel
         int frame = currentFrame - step;
         if (frame < firstFrame)
             return;
-        setFrame(frame);
+        setFrame(frame, false);
     }//GEN-LAST:event_bckFrameButtonActionPerformed
 
     private void fwdFrameButtonActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_fwdFrameButtonActionPerformed
@@ -514,7 +514,7 @@ public class AnimationPanel extends javax.swing.JPanel
         int frame = currentFrame + step;
         if (frame > lastFrame)
             return;
-        setFrame(frame);
+        setFrame(frame, false);
     }//GEN-LAST:event_fwdFrameButtonActionPerformed
 
     private void stopButtonActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_stopButtonActionPerformed
@@ -538,14 +538,14 @@ public class AnimationPanel extends javax.swing.JPanel
     {//GEN-HEADEREND:event_lastFrameButtonActionPerformed
         forwardButton.setSelected(false);
         backButton.setSelected(false);
-        setFrame(lastFrame);
+        setFrame(lastFrame, false);
     }//GEN-LAST:event_lastFrameButtonActionPerformed
 
     private void firstFrameButtonActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_firstFrameButtonActionPerformed
     {//GEN-HEADEREND:event_firstFrameButtonActionPerformed
         forwardButton.setSelected(false);
         backButton.setSelected(false);
-        setFrame(firstFrame);
+        setFrame(firstFrame, false);
     }//GEN-LAST:event_firstFrameButtonActionPerformed
 
     private void forwardButtonActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_forwardButtonActionPerformed
@@ -693,7 +693,7 @@ public class AnimationPanel extends javax.swing.JPanel
     {//GEN-HEADEREND:event_frameSliderStateChanged
         if (updatingFrame)
             return;
-        setFrame(frameSlider.getValue());
+        setFrame(frameSlider.getValue(), false);
     }//GEN-LAST:event_frameSliderStateChanged
 
     private void frameSliderMouseReleased(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_frameSliderMouseReleased
@@ -744,14 +744,12 @@ public class AnimationPanel extends javax.swing.JPanel
     {
         return currentTime;
     }
-    
-    
+
     public float getTLow()
     {
         return tlow;
     }
-    
-    
+
     public float getTUp()
     {
         return tup;
@@ -782,10 +780,10 @@ public class AnimationPanel extends javax.swing.JPanel
 
     public void setTime(float t)
     {
-        setFrame((int) ((t - tlow) / dt + .5f));
+        setFrame((int) ((t - tlow) / dt + .5f), false);
     }
 
-    public void setFrame(int n)
+    public void setFrame(int n, boolean isSilent)
     {
         if (n == currentFrame)
             return;
@@ -798,7 +796,10 @@ public class AnimationPanel extends javax.swing.JPanel
         frameField.setText("" + currentFrame);
         timeField.setText(String.format("%7.2f ", currentTime) + timeUnit);
         updatingFrame = false;
-        fireFrameEvent(currentFrame);
+        if (!isSilent) {
+            fireFrameEvent(currentFrame);
+        }
+
     }
 
     public void stopAnimation()
@@ -867,7 +868,7 @@ public class AnimationPanel extends javax.swing.JPanel
                         break;
                     }
                 }
-                setFrame(frame);
+                setFrame(frame, false);
                 try {
                     while (!renderDone)
                         wait(10);
@@ -899,7 +900,7 @@ public class AnimationPanel extends javax.swing.JPanel
     {
         timeRangeModificationlisteners.remove(l);
     }
-    
+
     protected void fireFrameEvent(int frame)
     {
         FrameModificationEvent e = new FrameModificationEvent(this, currentFrame, currentTime);
@@ -908,7 +909,7 @@ public class AnimationPanel extends javax.swing.JPanel
             ((FrameModificationListener) it.next()).frameChanged(e);
         }
     }
-    
+
     protected void fireTimeRangeEvent()
     {
         TimeRangeModificationEvent e = new TimeRangeModificationEvent(this, tmin, tmax, tlow, tup);

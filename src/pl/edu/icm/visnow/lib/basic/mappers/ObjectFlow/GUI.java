@@ -209,7 +209,7 @@ public class GUI extends javax.swing.JPanel
         animationPanel.setTimeRange(p.get(META_START_TIME), p.get(META_END_TIME), p.get(START_TIME), p.get(END_TIME));
         animationPanel.setTimeUnit(p.get(META_TIME_UNIT));
         animationPanel.setNFrames(p.get(NUMBER_OF_FRAMES));
-        animationPanel.setFrame(p.get(FRAME)); //sets also currentTime in animationPanel using set time range
+        animationPanel.setFrame(p.get(FRAME), true); //sets also currentTime in animationPanel using set time range
 
         continuousUpdateBox.setSelected(p.get(CONTINUOUS_UPDATE));
 
