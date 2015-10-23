@@ -45,6 +45,8 @@ import javax.swing.ImageIcon;
 import javax.swing.border.TitledBorder;
 import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.render.FrameModificationEvent;
 import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.render.FrameModificationListener;
+import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.render.TimeRangeModificationEvent;
+import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.render.TimeRangeModificationListener;
 import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.render.FrameRenderedEvent;
 import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.render.FrameRenderedListener;
 import static org.apache.commons.math3.util.FastMath.*;
@@ -76,6 +78,7 @@ public class AnimationPanel extends javax.swing.JPanel
     private ImageIcon selFwdIcon = new javax.swing.ImageIcon(getClass().getResource("/pl/edu/icm/visnow/gui/icons/selfwd.png"));
     private ImageIcon selBckIcon = new javax.swing.ImageIcon(getClass().getResource("/pl/edu/icm/visnow/gui/icons/selbck.png"));
     private Vector<FrameModificationListener> listeners = new Vector<FrameModificationListener>();
+    private Vector<TimeRangeModificationListener> timeRangeModificationlisteners = new Vector<TimeRangeModificationListener>();
     private String timeUnit = "";
     private Container parent = null;
     private boolean detached = false;
@@ -683,6 +686,7 @@ public class AnimationPanel extends javax.swing.JPanel
         tup = timeRangeSlider.getUp();
         dt = (tup - tlow) / (lastFrame);
         frameSlider.setValue(0);
+        fireTimeRangeEvent();
     }//GEN-LAST:event_timeRangeSliderStateChanged
 
     private void frameSliderStateChanged(javax.swing.event.ChangeEvent evt)//GEN-FIRST:event_frameSliderStateChanged
@@ -886,12 +890,31 @@ public class AnimationPanel extends javax.swing.JPanel
         listeners.remove(l);
     }
 
+    public void addTimeRangeModificationListener(TimeRangeModificationListener l)
+    {
+        timeRangeModificationlisteners.add(l);
+    }
+
+    public void removeTimeRangeModificationListener(TimeRangeModificationListener l)
+    {
+        timeRangeModificationlisteners.remove(l);
+    }
+    
     protected void fireFrameEvent(int frame)
     {
         FrameModificationEvent e = new FrameModificationEvent(this, currentFrame, currentTime);
         Iterator it = listeners.iterator();
         while (it.hasNext()) {
             ((FrameModificationListener) it.next()).frameChanged(e);
+        }
+    }
+    
+    protected void fireTimeRangeEvent()
+    {
+        TimeRangeModificationEvent e = new TimeRangeModificationEvent(this, tmin, tmax, tlow, tup);
+        Iterator it = timeRangeModificationlisteners.iterator();
+        while (it.hasNext()) {
+            ((TimeRangeModificationListener) it.next()).timeRangeChanged(e);
         }
     }
 

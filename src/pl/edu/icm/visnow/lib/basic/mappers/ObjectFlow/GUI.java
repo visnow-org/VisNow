@@ -41,20 +41,25 @@ package pl.edu.icm.visnow.lib.basic.mappers.ObjectFlow;
 import java.awt.Component;
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
+
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
 import pl.edu.icm.jscic.Field;
+import org.apache.log4j.Logger;
 import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.render.FrameModificationEvent;
 import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.render.FrameModificationListener;
 import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.render.FrameRenderedListener;
 import pl.edu.icm.visnow.engine.core.ParameterProxy;
 import pl.edu.icm.visnow.engine.core.Parameters;
+import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.render.TimeRangeModificationEvent;
+import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.render.TimeRangeModificationListener;
 import pl.edu.icm.visnow.gui.widgets.FloatSubRangeSlider.ExtendedFloatSubRangeSlider;
 import static pl.edu.icm.visnow.lib.basic.mappers.ObjectFlow.ObjectFlowShared.*;
 
 public class GUI extends javax.swing.JPanel
 {
 
+    private static final Logger LOGGER = Logger.getLogger(GUI.class);
     private Parameters parameters;
 
     /**
@@ -70,6 +75,18 @@ public class GUI extends javax.swing.JPanel
                 parameters.set(ADJUSTING, animationPanel.isAdjusting(), FRAME, e.getFrame(), TIME_FRAME, e.getTimeFrame());
             }
         });
+        
+        animationPanel.addTimeRangeModificationListener(new TimeRangeModificationListener()
+        {
+
+            @Override
+            public void timeRangeChanged(TimeRangeModificationEvent e)
+            {
+                parameters.set(START_TIME, e.getTLow(), END_TIME, e.getTHigh());
+            }
+        });
+        /*
+        
         ExtendedFloatSubRangeSlider timeRangeSlider = null;
         Component[] components = animationPanel.getComponents();
         Component component = null;
@@ -80,7 +97,7 @@ public class GUI extends javax.swing.JPanel
             }
         }
     
-        /*
+        
         timeRangeSlider.addChangeListener(new ChangeListener()
         {
 
@@ -90,15 +107,16 @@ public class GUI extends javax.swing.JPanel
                 parameters.set(START_TIME, animationPanel.getTLow(), END_TIME, animationPanel.getTUp());
             }
         });
-        */
-        
-        timeRangeSlider.addPropertyChangeListener("bottomValue", new PropertyChangeListener()
+                
+        timeRangeSlider.addPropertyChangeListener(new PropertyChangeListener()
         {
 
             @Override
             public void propertyChange(PropertyChangeEvent evt)
             {
-               parameters.set(START_TIME, (float) evt.getNewValue()); 
+               //parameters.set(START_TIME, (float) evt.getNewValue()); 
+                LOGGER.info("propertyChanged method reached");
+                        
             }
         });
 
@@ -111,7 +129,7 @@ public class GUI extends javax.swing.JPanel
                parameters.set(END_TIME, (float) evt.getNewValue()); 
             }
         });
-    
+      */
     
     }
 
