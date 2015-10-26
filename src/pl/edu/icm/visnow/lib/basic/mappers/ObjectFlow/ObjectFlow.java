@@ -252,7 +252,7 @@ public class ObjectFlow extends OutFieldVisualizationModule
             //4. run computation and propagate
             if (inField != null) {
 
-                if (isNewField || isFromVNA()) {
+                if (isNewField || isFromVNA() || outField == null) {
                     outField = inField.cloneShallow();
                     // below if will be probably removed during the refactoring to be merged
                     if (inField.getComponent("from") != null) {
