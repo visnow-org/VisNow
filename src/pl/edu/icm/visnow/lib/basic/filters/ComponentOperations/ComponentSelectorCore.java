@@ -162,8 +162,8 @@ public class ComponentSelectorCore
                             //TODOL: 0...255 should be used or UnsignedByte type should be created
                         }
                         if (timeStep == 0) {
-                            outDa = DataArray.create(outbd, da.getVectorLength(), da.getName() + "_B", da.getUnit(), da.getUserData());
-                            outDa.setPreferredRanges(0, 255, da.getSchema().dataRawToPhys(0), da.getSchema().dataRawToPhys(255));
+                            outDa = DataArray.create(outbd, da.getVectorLength(), da.getName() + "_B", da.getUnit(), da.getUserData()).
+                                    preferredRanges(0, 255, minv, maxv);
                             outField.addComponent(outDa);
                         } else {
                             outDa.addRawArray(new UnsignedByteLargeArray(outbd), time);
