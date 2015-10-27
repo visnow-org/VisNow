@@ -173,14 +173,13 @@ public class ObjectFlow extends OutFieldVisualizationModule
                 frame = frameFromModulePort;
                 parameters.set(FRAME, frame);
                 float dt = (parameters.get(END_TIME) - parameters.get(START_TIME)) / (nFrames - 1);
-                parameters.set(TIME_FRAME, parameters.get(START_TIME) + frame * dt);
+                timeFrame = parameters.get(START_TIME) + frame * dt;
+                parameters.set(TIME_FRAME, timeFrame);
             }
         }
 
         if (frame >= nFrames || timeFrame >= parameters.get(END_TIME)) {
             parameters.set(FRAME, nFrames - 1);
-            //float timeStep = (parameters.get(END_TIME) - parameters.get(START_TIME)) / (nFrames-1);
-            //parameters.set(TIME_FRAME, parameters.get(START_TIME)+ parameters.get(FRAME)*timeStep);
             parameters.set(TIME_FRAME, parameters.get(END_TIME));
         }
 
