@@ -167,6 +167,16 @@ public class ObjectFlow extends OutFieldVisualizationModule
             parameters.set(END_TIME, inField.getEndTime());
         }
 
+        if (getInputFirstValue("frame") != null) {
+            int frameFromModulePort = (Integer) getInputFirstValue("frame");
+            if (frameFromModulePort != frame) {
+                frame = frameFromModulePort;
+                parameters.set(FRAME, frame);
+                float dt = (parameters.get(END_TIME) - parameters.get(START_TIME)) / (nFrames - 1);
+                parameters.set(TIME_FRAME, parameters.get(START_TIME) + frame * dt);
+            }
+        }
+
         if (frame >= nFrames || timeFrame >= parameters.get(END_TIME)) {
             parameters.set(FRAME, nFrames - 1);
             //float timeStep = (parameters.get(END_TIME) - parameters.get(START_TIME)) / (nFrames-1);
@@ -186,6 +196,18 @@ public class ObjectFlow extends OutFieldVisualizationModule
             parameters.set(END_TIME, inField.getEndTime());
             parameters.set(TIME_FRAME, inField.getCurrentTime());
             parameters.set(FRAME, inField.getCurrentFrame());
+
+            if (getInputFirstValue("frame") != null && (Integer) getInputFirstValue("frame") < parameters.get(NUMBER_OF_FRAMES)) {
+                int frameFromModulePort = (Integer) getInputFirstValue("frame");
+                if (frameFromModulePort != parameters.get(FRAME)) {
+                    frame = frameFromModulePort;
+                    parameters.set(FRAME, frame);
+                    float dt = (parameters.get(END_TIME) - parameters.get(START_TIME)) / (parameters.get(NUMBER_OF_FRAMES) - 1);
+                    parameters.set(TIME_FRAME, parameters.get(START_TIME) + frame * dt);
+                }
+
+            }
+
         }
 
         parameters.setParameterActive(true);
@@ -227,12 +249,6 @@ public class ObjectFlow extends OutFieldVisualizationModule
             //1. get new field
             Field newInField = ((VNField) getInputFirstValue("inField")).getField();
 
-            if (getInputFirstValue("frame") != null) {
-                int frame = (Integer) getInputFirstValue("frame"); // CHECK WHAT IS THIS
-                if (frame != parameters.get(FRAME)) {
-                    parameters.set(FRAME, frame);
-                }
-            }
             //1a. set "different Field" flag
             boolean isDifferentField = !isFromVNA() && (inField == null || newInField != inField);
             boolean isNewField = (newInField != inField);
@@ -251,6 +267,24 @@ public class ObjectFlow extends OutFieldVisualizationModule
 
             //4. run computation and propagate
             if (inField != null) {
+
+                if (getInputFirstValue("frame") != null && outField != null) {
+                    
+                    outField.setCurrentTime(parameters.get(TIME_FRAME));
+                    updateMask(transparencyMask);
+                    if (outField.hasMask()) {
+                        show();
+                    } else {
+                        if (outField.getCurrentCoords() != null) {
+                            fieldGeometry.updateCoords(outField.getCurrentCoords().getData());
+                        }
+                        fieldGeometry.updateDataMap();
+                    }
+
+                    if (outObj.getCurrentViewer() != null) {
+                        outObj.getCurrentViewer().setWaitForExternalTrigger(false);
+                    }
+                }
 
                 if (isNewField || isFromVNA() || outField == null) {
                     outField = inField.cloneShallow();
@@ -279,8 +313,6 @@ public class ObjectFlow extends OutFieldVisualizationModule
                 setOutputValue("outRegularField", null);
                 setOutputValue("outIrregularField", null);
             }
-
-            
 
             //create default presentation of outField
             show(); //and send it to output 
