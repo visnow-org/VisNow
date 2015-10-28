@@ -93,7 +93,6 @@ public class ObjectFlow extends OutFieldVisualizationModule
                 if (outField == null)
                     return;
                 outField.setCurrentTime(parameters.get(TIME_FRAME));
-                updateMask(transparencyMask);
                 if (outField.hasMask()) {
                     show();
                 } else {
@@ -220,19 +219,6 @@ public class ObjectFlow extends OutFieldVisualizationModule
         setOutputValue("outObj", new VNGeometryObject(outObj));
     }
 
-    private void updateMask(LogicLargeArray outMask)
-    {
-        if (isTransparencyMask) {
-            int frame = parameters.get(FRAME);
-            LogicLargeArray inMask = inField.getMask(frame);
-            if (inMask != null)
-                for (long i = 0; i < inMask.length(); i++) {
-                    outMask.setByte(i, inMask.getByte(i));
-                }
-            for (long i = 0; i < outField.getNNodes(); i++)
-                transparencyMask.setBoolean(i, (frame >= from.getInt(i) - 1) && (frame <= to.getInt(i) + 1));
-        }
-    }
 
     @Override
     protected void notifySwingGUIs(pl.edu.icm.visnow.engine.core.ParameterProxy clonedParameterProxy, boolean resetFully, boolean setRunButtonPending)
@@ -270,7 +256,6 @@ public class ObjectFlow extends OutFieldVisualizationModule
                 if (getInputFirstValue("frame") != null && outField != null) {
                     
                     outField.setCurrentTime(parameters.get(TIME_FRAME));
-                    updateMask(transparencyMask);
                     if (outField.hasMask()) {
                         show();
                     } else {
@@ -287,14 +272,6 @@ public class ObjectFlow extends OutFieldVisualizationModule
 
                 if (isNewField || isFromVNA() || outField == null) {
                     outField = inField.cloneShallow();
-                    // below if will be probably removed during the refactoring to be merged
-                    if (inField.getComponent("from") != null) {
-                        transparencyMask = new LogicLargeArray(outField.getNNodes(), true);
-                        from = inField.getComponent("from").getRawArray();
-                        to = inField.getComponent("to").getRawArray();
-                        isTransparencyMask = true;
-                        outField.setTransparencyMask(transparencyMask);
-                    }
                     prepareOutputGeometry();
                 }
                 outField.setCurrentTime(parameters.get(TIME_FRAME));

@@ -72,7 +72,6 @@ public class GUI extends javax.swing.JPanel
         {
             public void frameChanged(FrameModificationEvent e)
             {
-                //parameters.set(ADJUSTING, animationPanel.isAdjusting(), FRAME, e.getFrame(), TIME_FRAME, e.getTimeFrame());
                 parameters.set(NUMBER_OF_FRAMES, animationPanel.getLastFrame()+1, ADJUSTING, animationPanel.isAdjusting(), FRAME, e.getFrame(), TIME_FRAME, e.getTimeFrame());
             }
         });
