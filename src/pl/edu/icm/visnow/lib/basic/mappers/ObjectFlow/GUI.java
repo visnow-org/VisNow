@@ -56,6 +56,12 @@ import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.render.TimeRangeMod
 import pl.edu.icm.visnow.gui.widgets.FloatSubRangeSlider.ExtendedFloatSubRangeSlider;
 import static pl.edu.icm.visnow.lib.basic.mappers.ObjectFlow.ObjectFlowShared.*;
 
+/**
+ * GUI class of time/select animate module (main module class is ObjectFlow) 
+ * @author Krzysztof S. Nowinski (know@icm.edu.pl), University of Warsaw ICM
+ * @author Jędrzej M. Nowosielski (jnow@icm.edu.pl), University of Warsaw ICM
+ */
+
 public class GUI extends javax.swing.JPanel
 {
 
@@ -63,7 +69,7 @@ public class GUI extends javax.swing.JPanel
     private Parameters parameters;
 
     /**
-     * Creates new form EmptyVisnowModuleGUI
+     * Creates new form GUI
      */
     public GUI()
     {
@@ -152,6 +158,10 @@ public class GUI extends javax.swing.JPanel
     private javax.swing.JPanel jPanel1;
 
     // End of variables declaration//GEN-END:variables
+    /**
+     * Setter
+     * @param parameters 
+     */
     public void setParameters(Parameters parameters)
     {
         this.parameters = parameters;
@@ -159,6 +169,8 @@ public class GUI extends javax.swing.JPanel
 
     /**
      * Updates GUI to represent current status of field/params
+     * @param p
+     * @param resetGUIControls 
      */
     public void updateGUI(ParameterProxy p, boolean resetGUIControls)
     {

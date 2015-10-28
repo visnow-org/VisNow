@@ -41,8 +41,8 @@ import pl.edu.icm.visnow.engine.core.ParameterType;
 import pl.edu.icm.visnow.engine.core.ParameterName;
 
 /**
- *
- ** @author Jędrzej M. Nowosielski, University of Warsaw ICM
+ * This class defines parameters of the time/select animate module
+ * @author Jędrzej M. Nowosielski (jnow@icm.edu.pl), University of Warsaw ICM
  */
 public class ObjectFlowShared 
 {

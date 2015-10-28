@@ -60,9 +60,9 @@ import pl.edu.icm.visnow.lib.types.VNRegularField;
 import pl.edu.icm.visnow.lib.utils.SwingInstancer;
 
 /**
- * @author Krzysztof S. Nowinski (know@icm.edu.pl)
- * Warsaw University, Interdisciplinary Centre
- * for Mathematical and Computational Modelling
+ * Main class of time/select animate module 
+ * @author Krzysztof S. Nowinski (know@icm.edu.pl), University of Warsaw ICM
+ * @author Jędrzej M. Nowosielski (jnow@icm.edu.pl), University of Warsaw ICM
  */
 public class ObjectFlow extends OutFieldVisualizationModule
 {
@@ -76,7 +76,9 @@ public class ObjectFlow extends OutFieldVisualizationModule
     protected IrregularField inIrregularField = null;
     protected LogicLargeArray transparencyMask;
     
-
+    /**
+     * Creates a new instance of the module main class
+     */
     public ObjectFlow()
     {
 
