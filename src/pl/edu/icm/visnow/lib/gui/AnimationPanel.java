@@ -744,12 +744,20 @@ public class AnimationPanel extends javax.swing.JPanel
     {
         return currentTime;
     }
-
+    
+    /**
+     * Getter
+     * @return tlow 
+     */
     public float getTLow()
     {
         return tlow;
     }
-
+    
+    /**
+     * Getter
+     * @return tup 
+     */
     public float getTUp()
     {
         return tup;
@@ -767,7 +775,15 @@ public class AnimationPanel extends javax.swing.JPanel
         timeRangeSlider.setParams(tmin, tmax, tmin, tmax);
         dt = (tup - tlow) / (lastFrame);
     }
-
+    
+    
+    /**
+     * Sets class fields related to the time range
+     * @param tmin minimum value
+     * @param tmax maximum value
+     * @param tlow current low value
+     * @param tup  current high value
+     */
     public void setTimeRange(float tmin, float tmax, float tlow, float tup)
     {
         this.tmin = tmin;
@@ -782,7 +798,12 @@ public class AnimationPanel extends javax.swing.JPanel
     {
         setFrame((int) ((t - tlow) / dt + .5f), false);
     }
-
+    
+    /**
+     * Sets currentFrame and currentTime
+     * @param n 
+     * @param isSilent if true then FrameModificationEvent object is not fired
+     */
     public void setFrame(int n, boolean isSilent)
     {
         if (n == currentFrame)
@@ -890,12 +911,18 @@ public class AnimationPanel extends javax.swing.JPanel
     {
         listeners.remove(l);
     }
-
+    /**
+     * Register time range modification listener
+     * @param l listener to be registered
+     */
     public void addTimeRangeModificationListener(TimeRangeModificationListener l)
     {
         timeRangeModificationlisteners.add(l);
     }
-
+    /**
+     * Removes time range modification listener
+     * @param l listener to be removed
+     */
     public void removeTimeRangeModificationListener(TimeRangeModificationListener l)
     {
         timeRangeModificationlisteners.remove(l);
@@ -909,7 +936,9 @@ public class AnimationPanel extends javax.swing.JPanel
             ((FrameModificationListener) it.next()).frameChanged(e);
         }
     }
-
+    /**
+     * Fires TimeRangeModificationEvent object
+     */
     protected void fireTimeRangeEvent()
     {
         TimeRangeModificationEvent e = new TimeRangeModificationEvent(this, tmin, tmax, tlow, tup);
