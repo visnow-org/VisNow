@@ -35,22 +35,45 @@
  obligated to do so.  If you do not wish to do so, delete this
  exception statement from your version. */
 package pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.render;
+
 import java.util.*;
+
 /**
- *
- * @author Jędrzej M. Nowosielski, University of Warsaw ICM
+ * This event is fired from the AnimationPanel class when the time range is changed by timeRangeSlider
+ * <p>
+ * @author Jędrzej M. Nowosielski (jnow@icm.edu.pl), University of Warsaw ICM
  */
-
-
 public class TimeRangeModificationEvent extends EventObject
 {
+    /**
+     * minimum value (of the timeRangeSlider from AnimationPanel)
+     */
     private float tMin;
-    private float tMax;
-    private float tLow;
-    private float tHigh;       
 
     /**
-     * Creates a new instance of DynamicsModificationEvent
+     * maximum value
+     */
+    private float tMax;
+
+    /**
+     * current low value
+     */
+    private float tLow;
+
+    /**
+     * current high value
+     */
+    private float tHigh;
+
+    /**
+     * Creates a new instance of TimeRangeModificationEvent
+     * <p>
+     * @param source
+     * @param tMin   minimum value (of the timeRangeSlider from AnimationPanel)
+     * @param tMax   maximum value
+     * @param tLow   current low value
+     * @param tHigh  current high value
+     * <p>
      */
     public TimeRangeModificationEvent(Object source, float tMin, float tMax, float tLow, float tHigh)
     {
@@ -59,29 +82,48 @@ public class TimeRangeModificationEvent extends EventObject
         this.tMax = tMax;
         this.tLow = tLow;
         this.tHigh = tHigh;
-        
+
     }
 
+    /**
+     * Getter
+     * <p>
+     * @return tMin
+     */
     public float getTMin()
     {
         return tMin;
     }
 
+    /**
+     * Getter
+     * <p>
+     * @return tMax
+     */
     public float getTMax()
     {
         return tMax;
     }
-    
+
+    /**
+     * Getter
+     * <p>
+     * @return tLow
+     */
     public float getTLow()
     {
         return tLow;
     }
-    
+
+    /**
+     * Getter
+     * <p>
+     * @return tHigh
+     */
     public float getTHigh()
     {
         return tHigh;
     }
-            
 
     @Override
     public String toString()

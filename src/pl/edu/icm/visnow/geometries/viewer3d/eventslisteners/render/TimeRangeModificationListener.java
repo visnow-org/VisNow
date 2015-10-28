@@ -39,14 +39,18 @@ package pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.render;
 import java.util.*;
 
 /**
- *
- * @author Jędrzej M. Nowosielski, University of Warsaw ICM
+ * This is event listener interface  for the TimeRangeModificationEvent object fired 
+ * from the AnimationPanel class when the time range is changed by timeRangeSlider 
+ * <p>
+ * @author Jędrzej M. Nowosielski (jnow@icm.edu.pl), University of Warsaw ICM
  */
-
 
 public interface TimeRangeModificationListener extends EventListener
 {
-
+    /**
+     * Executed when TimeRangeModificationEvent object is fired
+     * @param e 
+     */
     void timeRangeChanged(TimeRangeModificationEvent e);
 }
 
