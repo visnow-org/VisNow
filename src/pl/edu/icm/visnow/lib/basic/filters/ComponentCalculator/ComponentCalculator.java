@@ -390,8 +390,11 @@ public class ComponentCalculator extends OutFieldVisualizationModule
                 ArrayExpressionParser parser = new ArrayExpressionParser(nNodes, p.get(PRECISION) == Precision.DOUBLE, vars);
                 DataArray da = parser.evaluateExpr(expr);
                 if (da != null) {
+                    if(da.hasParent()) {
+                        da = da.cloneShallow();
+                    }
                     da.setName(name);
-                    out.addComponent(da);
+                    out.addComponent(da);                        
                     vars.put(name, da);
                     if (da.getVectorLength() > 1) {
                         for (int j = 0; j < da.getVectorLength(); j++) {
