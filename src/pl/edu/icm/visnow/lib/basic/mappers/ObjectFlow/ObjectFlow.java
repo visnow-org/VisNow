@@ -74,11 +74,8 @@ public class ObjectFlow extends OutFieldVisualizationModule
     protected ObjectFlowShared params;
     protected RegularField inRegularField = null;
     protected IrregularField inIrregularField = null;
-    protected boolean ignoreUI = false;
-    protected boolean isTransparencyMask = false;
     protected LogicLargeArray transparencyMask;
-    protected LargeArray from;
-    protected LargeArray to;
+    
 
     public ObjectFlow()
     {
