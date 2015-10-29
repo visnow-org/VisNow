@@ -152,7 +152,7 @@ public class InterpolateToMesh
                     if (q[j] < 0 || q[j] >= dims[j])
                         valid.setBoolean(i, false);
             }
-            outField.setMask(valid);
+            outField.setCurrentMask(valid);
         }
     }
 }

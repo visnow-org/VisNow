@@ -124,12 +124,12 @@ public class Graph3D extends OutFieldVisualizationModule
             outRegularField = new RegularField(dims);
             outRegularField.setNSpace(3);
             coords = new float[3 * dims[0] * dims[1]];
-            outRegularField.setCoords(new FloatLargeArray(coords));
+            outRegularField.setCurrentCoords(new FloatLargeArray(coords));
         } else
             coords = outRegularField.getCurrentCoords() == null ? null : outRegularField.getCurrentCoords().getData();
         for (int i = 0; i < inField.getNComponents(); i++)
             outRegularField.setComponent(i, inField.getComponent(i).cloneShallow());
-        outRegularField.setMask(inField.getCurrentMask());
+        outRegularField.setCurrentMask(inField.getCurrentMask());
         if (inField.getCurrentCoords() == null) {
             float[] h = new float[3];
             float[][] affine = inField.getAffine();

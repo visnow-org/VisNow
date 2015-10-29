@@ -219,7 +219,7 @@ public class ReadVASP extends OutFieldVisualizationModule
                             for (int m = 0; m < 3; m++, n++, p++)
                                 coords.setFloat(n, coordsInCell[p] + i * affine[2][m] + j * affine[1][m] + k * affine[0][m]);
                         }
-            atomicStructure.setCoords(coords);
+            atomicStructure.setCurrentCoords(coords);
             ObjectDataArray atomDataArray = (ObjectDataArray) DataArray.create(atoms, 1, "atoms");
             atomicStructure.addComponent(DataArray.create(types, 1, "types"));
             atomicStructure.addComponent(atomDataArray);

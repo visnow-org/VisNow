@@ -75,7 +75,7 @@ public class Core
         if (inFieldData.getCurrentCoords() == null) {
             outField.setAffine(inFieldData.getAffine());
         } else {
-            outField.setCoords(inFieldData.getCurrentCoords());
+            outField.setCurrentCoords(inFieldData.getCurrentCoords());
         }
         
         conv = ConvolutionCore.loadConvolutionLibrary(outField.isLarge());

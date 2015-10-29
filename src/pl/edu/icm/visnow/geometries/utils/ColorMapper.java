@@ -942,12 +942,6 @@ public class ColorMapper
                 colors = mapRGB(data, dataMappingParams, start, end, tStart, col, colors);
                 break;
         }
-        if (data instanceof Field && ((Field) data).hasTransparencyMask()) {
-            LogicLargeArray valid = ((Field) data).getTransparencyMask();
-            for (int i = start; i < end; i++)
-                if (valid.getByte(i) == 0)
-                    colors[4 * (i - start) + 3] = 0;
-        }
         if (data instanceof Field && ((Field) data).hasMask()) {
             LogicLargeArray valid = ((Field) data).getCurrentMask();
             float[] c = new float[3];
@@ -1565,12 +1559,6 @@ public class ColorMapper
             case DataMappingParams.RGB:
                 colors = mapRGB(data, dataMappingParams, col, colors);
                 break;
-        }
-        if (data instanceof Field && ((Field) data).hasTransparencyMask()) {
-            LogicLargeArray valid = ((Field) data).getTransparencyMask();
-            for (int i = 0; i < n; i++)
-                if (valid.getByte(i) == 0)
-                    colors[4 * (i - 0) + 3] = 0;
         }
         if (data instanceof Field && ((Field) data).hasMask()) {
             LogicLargeArray valid = ((Field) data).getCurrentMask();

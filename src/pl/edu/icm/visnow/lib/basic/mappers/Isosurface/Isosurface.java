@@ -193,7 +193,7 @@ public class Isosurface extends OutFieldVisualizationModule
                 smoother.setInField(tmpField);
                 outField = tmpField.cloneShallow();
                 outIrregularField = (IrregularField) outField;
-                outIrregularField.setCoords(new FloatLargeArray(smoother.smoothCoords(p.get(SMOOTHING_STEP_COUNT), .5f)));
+                outIrregularField.setCurrentCoords(new FloatLargeArray(smoother.smoothCoords(p.get(SMOOTHING_STEP_COUNT), .5f)));
                 if (tmpField.getNormals() != null)
                     outIrregularField.setNormals(new FloatLargeArray(smoother.smoothNormals(p.get(SMOOTHING_STEP_COUNT), .5f)));
             } else {

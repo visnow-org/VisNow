@@ -142,7 +142,7 @@ public class BinaryReader extends Reader
             inStream.readFully(c, 0, c.length);
             for (int i = 0; i < c.length; i++)
                 coords.setFloat(3 * i + 2, c[i]);
-            outField.setCoords(coords);
+            outField.setCurrentCoords(coords);
             DataArray[] dataArrays = null;
             if (nnodedata > 0) {
                 dataArrays = readDataArrays(inStream, nnodes);

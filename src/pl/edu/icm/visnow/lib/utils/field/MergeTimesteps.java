@@ -59,10 +59,10 @@ public class MergeTimesteps
         if (outField == null)
             return inField1.cloneDeep();
         if (inField1.getNNodes() == outField.getNNodes()) {
-            if (mergeCoords && outField.getTimeCoords() != null && inField1.getTimeCoords() != null) {
-                TimeData outCoords = outField.getTimeCoords();
+            if (mergeCoords && outField.getCoords() != null && inField1.getCoords() != null) {
+                TimeData outCoords = outField.getCoords();
                 float endTime = outCoords.getEndTime();
-                TimeData inCoords = inField1.getTimeCoords();
+                TimeData inCoords = inField1.getCoords();
                 int nSteps = inCoords.getNSteps();
                 float startTime = inCoords.getStartTime();
                 for (int i = 0; i < nSteps; i++) {
@@ -74,10 +74,10 @@ public class MergeTimesteps
                 }
             }
 
-            if (mergeMasks && outField.getTimeMask() != null && inField1.getTimeMask() != null) {
-                TimeData outMasks = outField.getTimeMask();
+            if (mergeMasks && outField.getMask() != null && inField1.getMask() != null) {
+                TimeData outMasks = outField.getMask();
                 float endTime = outMasks.getEndTime();
-                TimeData inMasks = inField1.getTimeMask();
+                TimeData inMasks = inField1.getMask();
                 int nSteps = inMasks.getNSteps();
                 float startTime = inMasks.getStartTime();
                 for (int i = 0; i < nSteps; i++) {

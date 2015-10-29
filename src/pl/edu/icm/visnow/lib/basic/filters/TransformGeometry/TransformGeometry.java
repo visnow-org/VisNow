@@ -152,9 +152,9 @@ public class TransformGeometry extends ModuleCore
                     }
                 }
             }
-            if (inRegularField.getTimeCoords() != null && !inRegularField.getTimeCoords().isEmpty()) {
-                int nframes = inRegularField.getTimeCoords().getNSteps();
-                ArrayList<LargeArray> series = inRegularField.getTimeCoords().getValues();
+            if (inRegularField.getCoords() != null && !inRegularField.getCoords().isEmpty()) {
+                int nframes = inRegularField.getCoords().getNSteps();
+                ArrayList<LargeArray> series = inRegularField.getCoords().getValues();
                 for (int frame = 0; frame < nframes; frame++) {
                     FloatLargeArray inCoords = (FloatLargeArray)series.get(frame);
                     FloatLargeArray outCoords = new FloatLargeArray(inCoords.length(), false);
@@ -175,10 +175,10 @@ public class TransformGeometry extends ModuleCore
             setOutputValue("outIrregularField", null);
         } else {
             outIrregularField = inIrregularField.cloneShallow();
-            outIrregularField.setTimeCoords(new TimeData(DataArrayType.FIELD_DATA_FLOAT));
+            outIrregularField.setCoords(new TimeData(DataArrayType.FIELD_DATA_FLOAT));
             outIrregularField.setNSpace(3);
-            int nframes = inField.getTimeCoords().getNSteps();
-            ArrayList<LargeArray> series = inField.getTimeCoords().getValues();
+            int nframes = inField.getCoords().getNSteps();
+            ArrayList<LargeArray> series = inField.getCoords().getValues();
             for (int frame = 0; frame < nframes; frame++) {
                 FloatLargeArray inCoords = (FloatLargeArray)series.get(frame);
                 FloatLargeArray outCoords = new FloatLargeArray(inCoords.length(), false);

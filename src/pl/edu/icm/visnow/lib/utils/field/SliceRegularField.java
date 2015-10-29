@@ -101,11 +101,10 @@ public class SliceRegularField
             }
             outField.setAffine(outAffine);
         } else {
-            outField.setTimeCoords(inField.getTimeCoords().get2DTimeDataSlice(inField.getDims(), axis, slice, inField.getNSpace()));
+            outField.setCoords(inField.getCoords().get2DTimeDataSlice(inField.getDims(), axis, slice, inField.getNSpace()));
         }
     }
 
-    
     /**
      * @return false if slice is empty (empty outField should be set)
      */
@@ -127,21 +126,23 @@ public class SliceRegularField
             LogicLargeArray mask = inField.getCurrentMask();
             switch (axis) {
                 case 0:
-                    validOut = (LogicLargeArray)SliceUtils.get2DSlice(mask, slice, dims[1], l, dims[2], m, 1); 
+                    validOut = (LogicLargeArray) SliceUtils.get2DSlice(mask, slice, dims[1], l, dims[2], m, 1);
                     break;
                 case 1:
-                    validOut = (LogicLargeArray)SliceUtils.get2DSlice(mask, slice * l, dims[0], 1, dims[2], m,  1);  
+                    validOut = (LogicLargeArray) SliceUtils.get2DSlice(mask, slice * l, dims[0], 1, dims[2], m, 1);
                     break;
                 case 2:
-                    validOut = (LogicLargeArray)SliceUtils.get2DSlice(mask, slice * m, dims[0], 1, dims[1], l,  1);
+                    validOut = (LogicLargeArray) SliceUtils.get2DSlice(mask, slice * m, dims[0], 1, dims[1], l, 1);
                     break;
+                default:
+                    throw new IllegalArgumentException("axis has to be 0, 1, or 2");
             }
+            outField.setCurrentMask(validOut);
         }
-        outField.setMask(validOut);
         sliceCoordsUpdate(inField, axis, slice, outField);
         for (int n = 0; n < inField.getNComponents(); n++) {
             DataArray inDataArr = inField.getComponent(n);
-            DataArray outDataArr = inDataArr.get2DSlice(dims, axis, slice); 
+            DataArray outDataArr = inDataArr.get2DSlice(dims, axis, slice);
             outDataArr.setPreferredRanges(inDataArr.getPreferredMinValue(), inDataArr.getPreferredMaxValue(), inDataArr.getPreferredPhysMinValue(), inDataArr.getPreferredPhysMaxValue());
             outDataArr.setCurrentTime(inField.getCurrentTime());
             outField.setComponent(n, outDataArr);

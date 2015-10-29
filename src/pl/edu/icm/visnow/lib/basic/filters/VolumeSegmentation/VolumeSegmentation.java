@@ -237,7 +237,7 @@ public class VolumeSegmentation extends ModuleCore
     {
         distField = new RegularField(dims);
         if (inField.getCurrentCoords() != null)
-            distField.setCoords(inField.getCurrentCoords());
+            distField.setCurrentCoords(inField.getCurrentCoords());
         else
             distField.setAffine(inField.getAffine());
         distData = new int[dims[0] * dims[1] * dims[2]];
@@ -257,7 +257,7 @@ public class VolumeSegmentation extends ModuleCore
 
         outField = new RegularField(dims);
         if (inField.getCurrentCoords() != null)
-            outField.setCoords(inField.getCurrentCoords());
+            outField.setCurrentCoords(inField.getCurrentCoords());
         else
             outField.setAffine(inField.getAffine());
         outData = new byte[dims[0] * dims[1] * dims[2]];
@@ -617,7 +617,7 @@ public class VolumeSegmentation extends ModuleCore
         }
         RegularField tmpField = new RegularField(outDims);
         if (inField.getCurrentCoords() != null) {
-            tmpField.setCoords((FloatLargeArray)cropDownArray(inField.getCurrentCoords(), inField.getNSpace(), dims, low, up, down));
+            tmpField.setCurrentCoords((FloatLargeArray)cropDownArray(inField.getCurrentCoords(), inField.getNSpace(), dims, low, up, down));
         } else {
             float[][] outAffine = new float[4][3];
             float[][] affine = inField.getAffine();

@@ -139,7 +139,7 @@ public class ASCIIReader extends Reader
                 nodeInd[i] = -1;
             for (int i = 0; i < nnodes; i++)
                 nodeInd[ind[i]] = i;
-            outField.setCoords(coords);
+            outField.setCurrentCoords(coords);
             startCellsLine = r.getLineNumber();
             int[] ncellsoftype = new int[Cell.getNProperCellTypes()];
             for (int i = 0; i < ncells; i++) {

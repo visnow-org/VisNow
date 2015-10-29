@@ -301,7 +301,7 @@ public class IrregularFieldIsosurface extends IsosurfaceEngine
             for (int j = 0; j < 3; j++)
                 outCoords.setFloat(3 * (long)i + j, r * coords.getFloat(3 * e1 + j) + (1 - r) * coords.getFloat(3 * e0 + j));
         }
-        out.setCoords(outCoords);
+        out.setCurrentCoords(outCoords);
         if (data.getVectorLength() == 1) {
             float[] thrData = new float[nIsoNodes];
             for (int i = 0; i < thrData.length; i++)

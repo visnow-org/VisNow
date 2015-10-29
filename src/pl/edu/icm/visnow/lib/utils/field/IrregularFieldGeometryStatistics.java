@@ -89,7 +89,7 @@ public class IrregularFieldGeometryStatistics {
     public final void computeSegmentsStatistics(IrregularField inField) {
         double segmentLengthSum = 0;
         double segmentLengthSqSum = 0;
-        float[] coords = inField.getCoords().getData();
+        float[] coords = inField.getCurrentCoords().getData();
         minSegmentLength = Double.MAX_VALUE;
         maxSegmentLength = 0;
         int nSegments = 0;
@@ -157,7 +157,7 @@ public class IrregularFieldGeometryStatistics {
     public final void computeTrianglesStatistics(IrregularField inField) {
         double minimalAngleSum = 0;
         double minimalAngleSqSum = 0;
-        float[] coords = inField.getCoords().getData();
+        float[] coords = inField.getCurrentCoords().getData();
         minMinimalAngle = Double.MAX_VALUE;
         maxMinimalAngle = 0;
         int nTriangles = 0;
@@ -247,7 +247,7 @@ public class IrregularFieldGeometryStatistics {
         double RobertRouxIndexSum = 0;
         double RobertRouxIndexSqSum = 0;
         
-        float[] coords = inField.getCoords().getData();
+        float[] coords = inField.getCurrentCoords().getData();
         int nTetras = 0;
         
         
