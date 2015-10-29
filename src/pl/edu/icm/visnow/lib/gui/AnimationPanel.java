@@ -712,7 +712,7 @@ public class AnimationPanel extends javax.swing.JPanel
     {//GEN-HEADEREND:event_timeFieldActionPerformed
         try {
             float t = Float.parseFloat(timeField.getText());
-            frameSlider.setValue((int) ((t - tmin) / dt));
+            frameSlider.setValue((int) ((t - tlow) / dt + .5f));
         } catch (Exception e) {
         }
     }//GEN-LAST:event_timeFieldActionPerformed

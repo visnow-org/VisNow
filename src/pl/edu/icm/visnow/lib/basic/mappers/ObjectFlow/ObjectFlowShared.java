@@ -41,7 +41,7 @@ import pl.edu.icm.visnow.engine.core.ParameterType;
 import pl.edu.icm.visnow.engine.core.ParameterName;
 
 /**
- * This class defines parameters of the time/select animate module
+ * This class defines parameters of the time select/animate module
  * <p>
  * @author Jędrzej M. Nowosielski (jnow@icm.edu.pl), University of Warsaw ICM
  */

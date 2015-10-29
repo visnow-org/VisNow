@@ -60,7 +60,7 @@ import pl.edu.icm.visnow.lib.types.VNRegularField;
 import pl.edu.icm.visnow.lib.utils.SwingInstancer;
 
 /**
- * Main class of time/select animate module
+ * Main class of time select/animate module
  * <p>
  * @author Krzysztof S. Nowinski (know@icm.edu.pl), University of Warsaw ICM
  * @author Jędrzej M. Nowosielski (jnow@icm.edu.pl), University of Warsaw ICM

@@ -57,7 +57,7 @@ import pl.edu.icm.visnow.gui.widgets.FloatSubRangeSlider.ExtendedFloatSubRangeSl
 import static pl.edu.icm.visnow.lib.basic.mappers.ObjectFlow.ObjectFlowShared.*;
 
 /**
- * GUI class of time/select animate module (main module class is ObjectFlow)
+ * GUI class of time select/animate module (main module class is ObjectFlow)
  * <p>
  * @author Krzysztof S. Nowinski (know@icm.edu.pl), University of Warsaw ICM
  * @author Jędrzej M. Nowosielski (jnow@icm.edu.pl), University of Warsaw ICM
