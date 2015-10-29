@@ -57,11 +57,11 @@ import pl.edu.icm.visnow.gui.widgets.FloatSubRangeSlider.ExtendedFloatSubRangeSl
 import static pl.edu.icm.visnow.lib.basic.mappers.ObjectFlow.ObjectFlowShared.*;
 
 /**
- * GUI class of time/select animate module (main module class is ObjectFlow) 
+ * GUI class of time/select animate module (main module class is ObjectFlow)
+ * <p>
  * @author Krzysztof S. Nowinski (know@icm.edu.pl), University of Warsaw ICM
  * @author Jędrzej M. Nowosielski (jnow@icm.edu.pl), University of Warsaw ICM
  */
-
 public class GUI extends javax.swing.JPanel
 {
 
@@ -78,10 +78,10 @@ public class GUI extends javax.swing.JPanel
         {
             public void frameChanged(FrameModificationEvent e)
             {
-                parameters.set(NUMBER_OF_FRAMES, animationPanel.getLastFrame()+1, ADJUSTING, animationPanel.isAdjusting(), FRAME, e.getFrame(), TIME_FRAME, e.getTimeFrame());
+                parameters.set(NUMBER_OF_FRAMES, animationPanel.getLastFrame() + 1, ADJUSTING, animationPanel.isAdjusting(), FRAME, e.getFrame(), TIME_FRAME, e.getTimeFrame());
             }
         });
-        
+
         animationPanel.addTimeRangeModificationListener(new TimeRangeModificationListener()
         {
 
@@ -91,8 +91,7 @@ public class GUI extends javax.swing.JPanel
                 parameters.set(START_TIME, e.getTLow(), END_TIME, e.getTHigh());
             }
         });
-       
-    
+
     }
 
     /**
@@ -159,8 +158,9 @@ public class GUI extends javax.swing.JPanel
 
     // End of variables declaration//GEN-END:variables
     /**
-     * Setter
-     * @param parameters 
+     * Sets new value of parameters
+     * <p>
+     * @param parameters
      */
     public void setParameters(Parameters parameters)
     {
@@ -169,8 +169,9 @@ public class GUI extends javax.swing.JPanel
 
     /**
      * Updates GUI to represent current status of field/params
+     * <p>
      * @param p
-     * @param resetGUIControls 
+     * @param resetGUIControls
      */
     public void updateGUI(ParameterProxy p, boolean resetGUIControls)
     {

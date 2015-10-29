@@ -744,19 +744,21 @@ public class AnimationPanel extends javax.swing.JPanel
     {
         return currentTime;
     }
-    
+
     /**
-     * Getter
-     * @return tlow 
+     * Returns current low value
+     * <p>
+     * @return tlow
      */
     public float getTLow()
     {
         return tlow;
     }
-    
+
     /**
-     * Getter
-     * @return tup 
+     * Returns current high value
+     * <p>
+     * @return tup
      */
     public float getTUp()
     {
@@ -775,10 +777,10 @@ public class AnimationPanel extends javax.swing.JPanel
         timeRangeSlider.setParams(tmin, tmax, tmin, tmax);
         dt = (tup - tlow) / (lastFrame);
     }
-    
-    
+
     /**
      * Sets class fields related to the time range
+     * <p>
      * @param tmin minimum value
      * @param tmax maximum value
      * @param tlow current low value
@@ -794,14 +796,20 @@ public class AnimationPanel extends javax.swing.JPanel
         dt = (tup - tlow) / (lastFrame);
     }
 
+    /**
+     * Sets currentFrame and currentTime
+     * <p>
+     * @param t new value of currentTime with the precision of dt/2
+     */
     public void setTime(float t)
     {
         setFrame((int) ((t - tlow) / dt + .5f), false);
     }
-    
+
     /**
      * Sets currentFrame and currentTime
-     * @param n 
+     * <p>
+     * @param n        new value of currentFrame
      * @param isSilent if true then FrameModificationEvent object is not fired
      */
     public void setFrame(int n, boolean isSilent)
@@ -823,6 +831,9 @@ public class AnimationPanel extends javax.swing.JPanel
 
     }
 
+    /**
+     * Stops Animation - sets mode to STOP and updates the state of AnimationPanel buttons
+     */
     public void stopAnimation()
     {
         mode = STOP;
@@ -911,16 +922,20 @@ public class AnimationPanel extends javax.swing.JPanel
     {
         listeners.remove(l);
     }
+
     /**
      * Register time range modification listener
+     * <p>
      * @param l listener to be registered
      */
     public void addTimeRangeModificationListener(TimeRangeModificationListener l)
     {
         timeRangeModificationlisteners.add(l);
     }
+
     /**
      * Removes time range modification listener
+     * <p>
      * @param l listener to be removed
      */
     public void removeTimeRangeModificationListener(TimeRangeModificationListener l)
@@ -936,6 +951,7 @@ public class AnimationPanel extends javax.swing.JPanel
             ((FrameModificationListener) it.next()).frameChanged(e);
         }
     }
+
     /**
      * Fires TimeRangeModificationEvent object
      */
@@ -948,11 +964,21 @@ public class AnimationPanel extends javax.swing.JPanel
         }
     }
 
+    /**
+     * Returns the first frame
+     * <p>
+     * @return firstFrame
+     */
     public int getFirstFrame()
     {
         return firstFrame;
     }
 
+    /**
+     * Returns last frame
+     * <p>
+     * @return lastFrame
+     */
     public int getLastFrame()
     {
         return lastFrame;

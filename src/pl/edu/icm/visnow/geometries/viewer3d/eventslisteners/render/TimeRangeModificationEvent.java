@@ -86,7 +86,7 @@ public class TimeRangeModificationEvent extends EventObject
     }
 
     /**
-     * Getter
+     * Returns minimum value
      * <p>
      * @return tMin
      */
@@ -96,7 +96,7 @@ public class TimeRangeModificationEvent extends EventObject
     }
 
     /**
-     * Getter
+     * Returns maximum value
      * <p>
      * @return tMax
      */
@@ -106,7 +106,7 @@ public class TimeRangeModificationEvent extends EventObject
     }
 
     /**
-     * Getter
+     * Returns current low value
      * <p>
      * @return tLow
      */
@@ -116,7 +116,7 @@ public class TimeRangeModificationEvent extends EventObject
     }
 
     /**
-     * Getter
+     * Returns current current high value
      * <p>
      * @return tHigh
      */

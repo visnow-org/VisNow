@@ -60,7 +60,8 @@ import pl.edu.icm.visnow.lib.types.VNRegularField;
 import pl.edu.icm.visnow.lib.utils.SwingInstancer;
 
 /**
- * Main class of time/select animate module 
+ * Main class of time/select animate module
+ * <p>
  * @author Krzysztof S. Nowinski (know@icm.edu.pl), University of Warsaw ICM
  * @author Jędrzej M. Nowosielski (jnow@icm.edu.pl), University of Warsaw ICM
  */
@@ -74,7 +75,7 @@ public class ObjectFlow extends OutFieldVisualizationModule
     protected ObjectFlowShared params;
     protected RegularField inRegularField = null;
     protected IrregularField inIrregularField = null;
-    
+
     /**
      * Creates a new instance of the module main class
      */
@@ -217,7 +218,6 @@ public class ObjectFlow extends OutFieldVisualizationModule
         setOutputValue("outObj", new VNGeometryObject(outObj));
     }
 
-
     @Override
     protected void notifySwingGUIs(pl.edu.icm.visnow.engine.core.ParameterProxy clonedParameterProxy, boolean resetFully, boolean setRunButtonPending)
     {
@@ -252,7 +252,7 @@ public class ObjectFlow extends OutFieldVisualizationModule
             if (inField != null) {
 
                 if (getInputFirstValue("frame") != null && outField != null) {
-                    
+
                     outField.setCurrentTime(parameters.get(TIME_FRAME));
                     if (outField.hasMask()) {
                         show();
