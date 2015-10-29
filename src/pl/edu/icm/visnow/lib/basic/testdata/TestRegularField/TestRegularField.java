@@ -178,7 +178,7 @@ public class TestRegularField extends OutFieldVisualizationModule
                     coords[3 * i + 1] = (float) sin(i * dd + s) / 2.0f;
                     coords[3 * i + 2] = 2.5f * (float) sqrt(i * dd);
                 }
-                outRegularField.setCoords(new FloatLargeArray(coords));
+                outRegularField.setCurrentCoords(new FloatLargeArray(coords));
                 break;
             default:
         }

@@ -145,7 +145,7 @@ public class VNLogo extends OutFieldVisualizationModule
             coords.setFloat(3 * k + 2, sinPsi);
             coords.setFloat(3 * k + 5, sinPsi);
         }
-        outIrregularField.setCoords(coords);
+        outIrregularField.setCurrentCoords(coords);
     }
 
 //    @Override

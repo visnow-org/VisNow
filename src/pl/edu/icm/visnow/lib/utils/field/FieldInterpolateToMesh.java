@@ -163,7 +163,7 @@ public class FieldInterpolateToMesh
                 workThread.join();
             } catch (InterruptedException e) {
             }
-        outField.setMask(valid);
+        outField.setCurrentMask(valid);
         for (int i = 0; i < outData.length; i++)
             outField.addComponent(DataArray.create(outData[i], vLens[i], names[i]));
     }

@@ -253,7 +253,7 @@ public class CellCenters extends OutFieldVisualizationModule
                     outIrregularField.addComponent(inCS.getComponent(j).cloneShallow());
             outIrregularField.addCellSet(outCS);
         }        
-        outIrregularField.setCoords(new FloatLargeArray(coords));
+        outIrregularField.setCurrentCoords(new FloatLargeArray(coords));
         for (int iData = 0; iData < inField.getNComponents(); iData++) {
             DataArray inDA = inField.getComponent(iData);
             if (inDA.isNumeric()) {

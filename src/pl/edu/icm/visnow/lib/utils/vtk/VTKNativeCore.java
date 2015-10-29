@@ -198,7 +198,7 @@ public class VTKNativeCore extends VTKCore
             coords[n * noDims + 1] = (float) p[1];
             coords[n * noDims + 2] = (float) p[2];
         }
-        field.setCoords(new FloatLargeArray(coords));
+        field.setCurrentCoords(new FloatLargeArray(coords));
         return true;
     }
 

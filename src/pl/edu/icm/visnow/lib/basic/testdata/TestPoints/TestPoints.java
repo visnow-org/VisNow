@@ -134,7 +134,7 @@ public class TestPoints extends OutFieldVisualizationModule
         CellSet cs = new CellSet();
         cs.setCellArray(ca);
         outIrregularField.addCellSet(cs);
-        outIrregularField.setCoords(coords);
+        outIrregularField.setCurrentCoords(coords);
         outIrregularField.addComponent(DataArray.create(data, 1, "points"));
         outIrregularField.addComponent(DataArray.create(texts, 1, "texts"));
         outIrregularField.addComponent(DataArray.create(vData, 3, "vectors"));

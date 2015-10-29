@@ -95,10 +95,22 @@ public class Core
     {
         this.params = params;
     }
+    
+    public LogicLargeArray getMaskTimeSlice(Field field, int node)
+    {
+        if (!field.hasMask())
+            return null;
+        int nFrames = field.getNFrames();
+        LogicLargeArray out = new LogicLargeArray(nFrames);
+        for (int i = 0; i < out.length(); i++) {
+            out.setByte(i, field.getMask().getValues().get(i).getByte(node));
+        }
+        return out;
+    }
 
     public void update()
     {
-        if (inField == null || inField.getNFrames() < 2 || inField.getTimeCoords() == null || inField.getTimeCoords().isEmpty()) {
+        if (inField == null || inField.getNFrames() < 2 || inField.getCoords() == null || inField.getCoords().isEmpty()) {
             outField = null;
             return;
         }
@@ -168,7 +180,7 @@ public class Core
 
         outField = new IrregularField(outNNodes);
         outField.setNSpace(3);
-        outField.setCoords(new FloatLargeArray(coords));
+        outField.setCurrentCoords(new FloatLargeArray(coords));
         CellSet cellSet = new CellSet(inField.getName() + "_trajectories");
         for (int i = 0; i < comps.size(); i++) {
             outField.addComponent(comps.get(i));
@@ -182,12 +194,12 @@ public class Core
         if (inField.getCurrentMask() != null) {
             LogicLargeArray valid = new LogicLargeArray(inNNodes * nFrames);
             for (int i = 0; i < inNNodes; i++) {
-                LogicLargeArray mask = inField.getMaskTimeSlice(i);
+                LogicLargeArray mask = getMaskTimeSlice(inField, i);
                 for (int j = 0; j < nFrames; j++) {
                     valid.setByte(nFrames * i + j, mask.getByte(startFrame - 1 + j));
                 }
             }
-            outField.setMask(valid);
+            outField.setCurrentMask(valid);
         }
 
         //TODO invalid aware trajectories

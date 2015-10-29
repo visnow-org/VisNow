@@ -167,7 +167,7 @@ public class MergeIrregularField
         System.arraycopy(inField1.getCurrentCoords().getData(), 0, coords, 3 * nNodes0, 3 * nNodes1);
         IrregularField outField = new IrregularField(nNodes);
         outField.setNSpace(3);
-        outField.setCoords(new FloatLargeArray(coords));
+        outField.setCurrentCoords(new FloatLargeArray(coords));
         for (int i = 0; i < inField0.getNComponents(); i++) {
             DataArray inDA = inField1.getComponent(i);
             if (!inDA.isNumeric())

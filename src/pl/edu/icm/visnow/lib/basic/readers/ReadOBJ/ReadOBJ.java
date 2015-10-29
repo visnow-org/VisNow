@@ -191,7 +191,7 @@ public class ReadOBJ extends OutFieldVisualizationModule
             orientations[i] = 1;
         ita.getCoordinates(0, coord);
         ita.getCoordinateIndices(0, cells);
-        outFld.setCoords(new FloatLargeArray(coord));
+        outFld.setCurrentCoords(new FloatLargeArray(coord));
         CellArray ca = new CellArray(CellType.TRIANGLE, cells, orientations, null);
         CellSet cs = new CellSet("cells");
         cs.setCellArray(ca);

@@ -123,7 +123,7 @@ public class FieldSmoothDown
         outField.setNSpace(inField.getNSpace());
         outField.setAffine(outAffine);
         if (inField.getCurrentCoords() != null)
-            outField.setCoords(smoothDownArray(inField.getCurrentCoords(), inDims, down, sigma, nThreads));
+            outField.setCurrentCoords(smoothDownArray(inField.getCurrentCoords(), inDims, down, sigma, nThreads));
         for (int component = 0; component < inField.getNComponents(); component++) {
             if (inField.getComponent(component).isNumeric())
                 outField.addComponent(DataArray.create(smoothDownArray(inField.getComponent(component).getRawFloatArray(), inDims, down, sigma, nThreads),
@@ -163,7 +163,7 @@ public class FieldSmoothDown
         outField.setNSpace(inField.getNSpace());
         outField.setAffine(outAffine);
         if (inField.getCurrentCoords() != null)
-            outField.setCoords(smoothDownArray(inField.getCurrentCoords(), inDims, down, sigma, nThreads));
+            outField.setCurrentCoords(smoothDownArray(inField.getCurrentCoords(), inDims, down, sigma, nThreads));
         for (int component = 0; component < inField.getNComponents(); component++) {
             DataArray da = inField.getComponent(component);
             FloatLargeArray outFData;

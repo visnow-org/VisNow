@@ -203,7 +203,7 @@ public class GoogleEarthReader extends OutFieldVisualizationModule
                     cs.addCells(new CellArray(CellType.SEGMENT, lines, null, null));
                     outIrregularField.addCellSet(cs);
                 }
-                outIrregularField.setCoords(new FloatLargeArray(coords));
+                outIrregularField.setCurrentCoords(new FloatLargeArray(coords));
                 outIrregularField.addComponent(DataArray.create(countryInd, 1, "countries"));
                 outIrregularField.addComponent(DataArray.create(contourInd, 1, "areas"));
                 outIrregularField.addComponent(DataArray.create(contourLen, 1, "area_sizes"));

@@ -137,7 +137,7 @@ public class ComputeRegularFieldStreamlines extends ComputeStreamlines
         fromSteps = new int[nSrc];
         toSteps = new int[nSrc];
         if (startPoints.hasMask())
-            mask = startPoints.getMask().getData();
+            mask = startPoints.getCurrentMask().getData();
     }
     
     public synchronized void pullVectors()
@@ -590,7 +590,7 @@ public class ComputeRegularFieldStreamlines extends ComputeStreamlines
             edgeOrientations[i] = 1;
         outField = new IrregularField(nvert);
         outField.setNSpace(3);
-        outField.setCoords(new FloatLargeArray(coords));
+        outField.setCurrentCoords(new FloatLargeArray(coords));
         DataArray da = DataArray.create(indices, 1, "steps");
         da.recomputeStatistics(true);
         outField.addComponent(da);
