@@ -698,7 +698,7 @@ public class AnimationPanel extends javax.swing.JPanel
     }//GEN-LAST:event_frameSliderStateChanged
 
     private void frameSliderMouseReleased(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_frameSliderMouseReleased
-        fireFrameEvent(currentFrame);
+        fireFrameEvent();
     }//GEN-LAST:event_frameSliderMouseReleased
 
     private void frameFieldActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_frameFieldActionPerformed
@@ -829,7 +829,7 @@ public class AnimationPanel extends javax.swing.JPanel
         timeField.setText(String.format("%7.2f ", currentTime) + timeUnit);
         updatingFrame = false;
         if (!isSilent) {
-            fireFrameEvent(currentFrame);
+            fireFrameEvent();
         }
 
     }
@@ -964,7 +964,7 @@ public class AnimationPanel extends javax.swing.JPanel
     /**
      * Fires FrameModificationEvent object
      */
-    protected void fireFrameEvent(int frame)
+    protected void fireFrameEvent()
     {
         FrameModificationEvent e = new FrameModificationEvent(this, currentFrame, currentTime);
         Iterator it = listeners.iterator();
@@ -1007,8 +1007,9 @@ public class AnimationPanel extends javax.swing.JPanel
         framesField.setText("" + nFrames);
     }
 
-    private FrameRenderedListener frameRenderedListener = new FrameRenderedListener()
+    private final FrameRenderedListener frameRenderedListener = new FrameRenderedListener()
     {
+        @Override
         public void frameRendered(FrameRenderedEvent evt)
         {
             renderDone = true;
