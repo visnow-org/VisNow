@@ -52,9 +52,10 @@ import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.render.FrameRendere
 import static org.apache.commons.math3.util.FastMath.*;
 
 /**
- *
- * @author Krzysztof S. Nowinski (know@icm.edu.pl) Warsaw University Interdisciplinary Centre for
- * Mathematical and Computational Modelling
+ * This is GUI block element useful for controlling animation of time-dependent field
+ * <p>
+ * @author Krzysztof S. Nowinski (know@icm.edu.pl), University of Warsaw ICM
+ * @author Jędrzej M. Nowosielski (jnow@icm.edu.pl), University of Warsaw ICM
  */
 public class AnimationPanel extends javax.swing.JPanel
 {
@@ -62,23 +63,23 @@ public class AnimationPanel extends javax.swing.JPanel
     public static final int FORWARD = 1;
     public static final int STOP = 0;
     public static final int BACK = -1;
-    private int firstFrame = 0;
-    private int currentFrame = 0;
-    private float currentTime = 0;
+    private final int firstFrame = 0;
+    private int currentFrame = 0; //to be set together with currentTime
+    private float currentTime = 0; //to be set together with currentFrame
     private int lastFrame = 100;
-    float tmin = 0, tmax = 1, dt = .01f;
-    float tlow = 0, tup = 1;
+    private float tMin = 0, tMax = 1, dt = .01f;
+    private float tLow = 0, tHigh = 1;
     private int delay = 10;
     private int step = 1;
     private int mode = STOP;
     private boolean renderDone = true;
     private boolean updatingFrame;
-    private ImageIcon fwdIcon = new javax.swing.ImageIcon(getClass().getResource("/pl/edu/icm/visnow/gui/icons/fwd.png"));
-    private ImageIcon bckIcon = new javax.swing.ImageIcon(getClass().getResource("/pl/edu/icm/visnow/gui/icons/bck.png"));
-    private ImageIcon selFwdIcon = new javax.swing.ImageIcon(getClass().getResource("/pl/edu/icm/visnow/gui/icons/selfwd.png"));
-    private ImageIcon selBckIcon = new javax.swing.ImageIcon(getClass().getResource("/pl/edu/icm/visnow/gui/icons/selbck.png"));
-    private Vector<FrameModificationListener> listeners = new Vector<FrameModificationListener>();
-    private Vector<TimeRangeModificationListener> timeRangeModificationlisteners = new Vector<TimeRangeModificationListener>();
+    private final ImageIcon fwdIcon = new javax.swing.ImageIcon(getClass().getResource("/pl/edu/icm/visnow/gui/icons/fwd.png"));
+    private final ImageIcon bckIcon = new javax.swing.ImageIcon(getClass().getResource("/pl/edu/icm/visnow/gui/icons/bck.png"));
+    private final ImageIcon selFwdIcon = new javax.swing.ImageIcon(getClass().getResource("/pl/edu/icm/visnow/gui/icons/selfwd.png"));
+    private final ImageIcon selBckIcon = new javax.swing.ImageIcon(getClass().getResource("/pl/edu/icm/visnow/gui/icons/selbck.png"));
+    private final Vector<FrameModificationListener> listeners = new Vector<>();
+    private final Vector<TimeRangeModificationListener> timeRangeModificationlisteners = new Vector<>();
     private String timeUnit = "";
     private Container parent = null;
     private boolean detached = false;
@@ -672,7 +673,7 @@ public class AnimationPanel extends javax.swing.JPanel
             if (k > 0) {
                 frameSlider.setMaximum(k - 1);
                 lastFrame = k - 1;
-                dt = (tup - tlow) / (lastFrame);
+                dt = (tHigh - tLow) / (lastFrame);
             }
         } catch (Exception e) {
         }
@@ -682,9 +683,9 @@ public class AnimationPanel extends javax.swing.JPanel
     {//GEN-HEADEREND:event_timeRangeSliderStateChanged
         if (timeRangeSlider.isAdjusting())
             return;
-        tlow = timeRangeSlider.getLow();
-        tup = timeRangeSlider.getUp();
-        dt = (tup - tlow) / (lastFrame);
+        tLow = timeRangeSlider.getLow();
+        tHigh = timeRangeSlider.getUp();
+        dt = (tHigh - tLow) / (lastFrame);
         frameSlider.setValue(0);
         fireTimeRangeEvent();
     }//GEN-LAST:event_timeRangeSliderStateChanged
@@ -712,7 +713,7 @@ public class AnimationPanel extends javax.swing.JPanel
     {//GEN-HEADEREND:event_timeFieldActionPerformed
         try {
             float t = Float.parseFloat(timeField.getText());
-            frameSlider.setValue((int) ((t - tlow) / dt + .5f));
+            frameSlider.setValue((int) ((t - tLow) / dt + .5f));
         } catch (Exception e) {
         }
     }//GEN-LAST:event_timeFieldActionPerformed
@@ -735,81 +736,83 @@ public class AnimationPanel extends javax.swing.JPanel
         new Thread(new Animation()).start();
     }
 
-    public int getCurrentFrame()
-    {
-        return currentFrame;
-    }
-
-    public float getCurrentVal()
+    /**
+     * Returns current time
+     * <p>
+     * @return current time
+     */
+    public float getCurrentTime()
     {
         return currentTime;
     }
 
     /**
-     * Returns current low value
+     * Returns current low value of time
      * <p>
-     * @return tlow
+     * @return current low value of time
      */
     public float getTLow()
     {
-        return tlow;
+        return tLow;
     }
 
     /**
-     * Returns current high value
+     * Returns current high value of time
      * <p>
-     * @return tup
+     * @return current high value of time
      */
     public float getTUp()
     {
-        return tup;
-    }
-
-    private void updateTimeCoeff()
-    {
-        dt = (tup - tlow) / (lastFrame);
-    }
-
-    public void setTimeRange(float tmin, float tmax)
-    {
-        this.tmin = this.tlow = tmin;
-        this.tmax = this.tup = tmax;
-        timeRangeSlider.setParams(tmin, tmax, tmin, tmax);
-        dt = (tup - tlow) / (lastFrame);
+        return tHigh;
     }
 
     /**
-     * Sets class fields related to the time range
+     * Sets class private fields related to the time range
+     * in a way that low=min and high=max
      * <p>
-     * @param tmin minimum value
-     * @param tmax maximum value
-     * @param tlow current low value
-     * @param tup  current high value
+     * @param tMin minimum value
+     * @param tMax maximum value
      */
-    public void setTimeRange(float tmin, float tmax, float tlow, float tup)
+    public void setTimeRange(float tMin, float tMax)
     {
-        this.tmin = tmin;
-        this.tlow = tlow;
-        this.tmax = tmax;
-        this.tup = tup;
-        timeRangeSlider.setParams(tmin, tmax, tlow, tup);
-        dt = (tup - tlow) / (lastFrame);
+        this.tMin = this.tLow = tMin;
+        this.tMax = this.tHigh = tMax;
+        timeRangeSlider.setParams(tMin, tMax, tMin, tMax);
+        dt = (tHigh - tLow) / (lastFrame);
     }
 
     /**
-     * Sets currentFrame and currentTime
+     * Sets class private fields related to the time range
      * <p>
-     * @param t new value of currentTime with the precision of dt/2
+     * @param tMin  minimum value
+     * @param tMax  maximum value
+     * @param tLow  current low value
+     * @param tHigh current high value
      */
-    public void setTime(float t)
+    public void setTimeRange(float tMin, float tMax, float tLow, float tHigh)
     {
-        setFrame((int) ((t - tlow) / dt + .5f), false);
+        this.tMin = tMin;
+        this.tLow = tLow;
+        this.tMax = tMax;
+        this.tHigh = tHigh;
+        timeRangeSlider.setParams(tMin, tMax, tLow, tHigh);
+        dt = (tHigh - tLow) / (lastFrame);
     }
 
     /**
-     * Sets currentFrame and currentTime
+     * Sets current frame using a given time step
      * <p>
-     * @param n        new value of currentFrame
+     * @param t new value of current time (time step) with the precision of dt/2
+     */
+    public void setFrame(float t)
+    {
+        setFrame((int) ((t - tLow) / dt + .5f), false);
+    }
+
+    /**
+     * Sets current frame
+     * <p>
+     * @param n        new value of current frame
      * @param isSilent if true then FrameModificationEvent object is not fired
      */
     public void setFrame(int n, boolean isSilent)
@@ -821,7 +824,7 @@ public class AnimationPanel extends javax.swing.JPanel
         if (frameSlider.getValue() != n) {
             frameSlider.setValue(n);
         }
-        currentTime = tlow + n * dt;
+        currentTime = tLow + n * dt;
         frameField.setText("" + currentFrame);
         timeField.setText(String.format("%7.2f ", currentTime) + timeUnit);
         updatingFrame = false;
@@ -848,6 +851,11 @@ public class AnimationPanel extends javax.swing.JPanel
         lastFrameButton.setEnabled(true);
     }
 
+    /**
+     * Sets time unit
+     * <p>
+     * @param timeUnit time unit
+     */
     public void setTimeUnit(String timeUnit)
     {
         this.timeUnit = timeUnit;
@@ -913,11 +921,21 @@ public class AnimationPanel extends javax.swing.JPanel
         }
     }
 
+    /**
+     * Register frame modification listener
+     * <p>
+     * @param l listener to be registered
+     */
     public void addListener(FrameModificationListener l)
     {
         listeners.add(l);
     }
 
+    /**
+     * Removes frame modification listener
+     * <p>
+     * @param l listener to be removed
+     */
     public void removeListener(FrameModificationListener l)
     {
         listeners.remove(l);
@@ -943,6 +961,9 @@ public class AnimationPanel extends javax.swing.JPanel
         timeRangeModificationlisteners.remove(l);
     }
 
+    /**
+     * Fires FrameModificationEvent object
+     */
     protected void fireFrameEvent(int frame)
     {
         FrameModificationEvent e = new FrameModificationEvent(this, currentFrame, currentTime);
@@ -957,7 +978,7 @@ public class AnimationPanel extends javax.swing.JPanel
      */
     protected void fireTimeRangeEvent()
     {
-        TimeRangeModificationEvent e = new TimeRangeModificationEvent(this, tmin, tmax, tlow, tup);
+        TimeRangeModificationEvent e = new TimeRangeModificationEvent(this, tMin, tMax, tLow, tHigh);
         Iterator it = timeRangeModificationlisteners.iterator();
         while (it.hasNext()) {
             ((TimeRangeModificationListener) it.next()).timeRangeChanged(e);
@@ -965,25 +986,20 @@ public class AnimationPanel extends javax.swing.JPanel
     }
 
     /**
-     * Returns the first frame
-     * <p>
-     * @return firstFrame
-     */
-    public int getFirstFrame()
-    {
-        return firstFrame;
-    }
-
-    /**
      * Returns last frame
      * <p>
-     * @return lastFrame
+     * @return last frame
      */
     public int getLastFrame()
     {
         return lastFrame;
     }
 
+    /**
+     * Sets number of frames
+     * <p>
+     * @param nFrames new number of frames
+     */
     public void setNFrames(int nFrames)
     {
         this.lastFrame = nFrames - 1;
@@ -999,21 +1015,42 @@ public class AnimationPanel extends javax.swing.JPanel
         }
     };
 
+    /**
+     * Returns frame rendered listener
+     * <p>
+     * @return frame rendered listener
+     */
     public FrameRenderedListener getFrameRenderedListener()
     {
         return frameRenderedListener;
     }
 
+    /**
+     * Informs if frame slider is adjusting or animation is being played
+     * <p>
+     * @return boolean value
+     */
     public boolean isAdjusting()
     {
         return frameSlider.getValueIsAdjusting() || mode != STOP;
     }
 
+    /**
+     * Enables or disables the frame slider
+     * <p>
+     * @param enabled if true this method enables the frame slider, otherwise it disables the slider
+     */
     public void setFrameSliderEnabled(boolean enabled)
     {
         this.frameSlider.setEnabled(enabled);
     }
 
+    /**
+     * Sets labels on animation panel
+     * <p>
+     * @param rangeLabel   time range label
+     * @param currentLabel current time label
+     */
     public void setLabels(String rangeLabel, String currentLabel)
     {
         ((TitledBorder) timeRangeSlider.getBorder()).setTitle(rangeLabel);
