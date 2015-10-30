@@ -112,7 +112,7 @@ abstract public class ComputeStreamlines
         fromSteps = new int[nSrc];
         toSteps = new int[nSrc];
         if (startPoints.hasMask())
-            mask = startPoints.getMask().getData();
+            mask = startPoints.getCurrentMask().getData();
     }
 
     public float[] getvNorms()

@@ -688,7 +688,7 @@ public class RegularFieldIsosurface extends IsosurfaceEngine
             for (l = 0; l < 3; l++)
                 coords[3 * j + l] = cc[l];
         }
-        out.setCoords(new FloatLargeArray(coords));
+        out.setCurrentCoords(new FloatLargeArray(coords));
         out.setNormals(new FloatLargeArray(normals));
         return out;
     }

@@ -311,7 +311,7 @@ public class CoronaryArteriesDetection extends OutFieldVisualizationModule
                 LogicLargeArray mask = new LogicLargeArray(od.length);
                 for (int i = 0; i < mask.length(); i++)
                     mask.setBoolean(i, od[i] > params.getVMin());
-                outRegularField.setMask(mask);
+                outRegularField.setCurrentMask(mask);
                 setOutputValue("outField", new VNRegularField(outRegularField));
                 params.setOutputMask(false);
             } else {

@@ -126,7 +126,7 @@ public class VNLogo extends OutFieldVisualizationModule
         float distance = p.get(DISTANCE);
 
         float d = (float) PI / level;
-        int k = 0;
+        long k = 0;
         for (int i = 0; i <= 2 * level; i++, k += 2) {
             float cosPsi = (float) cos(i * d);
             float sinPsi = (float) sin(i * d);
@@ -148,7 +148,7 @@ public class VNLogo extends OutFieldVisualizationModule
             coords.setFloat(3 * k + 5, sinPsi);
         }
         if (outIrregularField != null && irregularFieldGeometry != null) {
-            outIrregularField.setCoords(coords);
+            outIrregularField.setCurrentCoords(coords);
             irregularFieldGeometry.updateCoords();
         }
     }

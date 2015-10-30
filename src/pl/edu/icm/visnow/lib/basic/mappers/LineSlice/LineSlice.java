@@ -197,7 +197,7 @@ public class LineSlice extends OutFieldVisualizationModule
                         outCoords[i * veclen + k] = inCoords[j * veclen + k];
                     }
                 }
-                outRegularField.setCoords(new FloatLargeArray(outCoords));
+                outRegularField.setCurrentCoords(new FloatLargeArray(outCoords));
             }
 
             for (int idata = 0; idata < inField.getNComponents(); idata++) {

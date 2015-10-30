@@ -74,7 +74,7 @@ public class MapCoordsToData
         }
 
         if (maskNeeded) {
-            mappedField.setMask(mask);
+            mappedField.setCurrentMask(mask);
         }
 
         for (int d = 0; d < nSpace; d++) {

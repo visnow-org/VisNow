@@ -225,7 +225,7 @@ public class RegularMeshExtrusion
                 tmpCoords[vertex][3 * (length - 1) + l] = path[3 * (length - 1) + l] + vOff[0] * v[l] + vOff[1] * w[l];
         }
 
-        out.setCoords(new FloatLargeArray(smoothMesh(tmpCoords, dims, smoothing)));
+        out.setCurrentCoords(new FloatLargeArray(smoothMesh(tmpCoords, dims, smoothing)));
         
         out.updateExtents(true);
         return out;

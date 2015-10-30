@@ -172,7 +172,7 @@ public class ReadVisNowField extends OutFieldVisualizationModule
 
             if (outField.hasMask()) 
                 for (DataArray da : outField.getComponents()) 
-                    da.recomputeStatistics(outField.getTimeMask(), false);
+                    da.recomputeStatistics(outField.getMask(), false);
             else 
                 for (DataArray da : outField.getComponents()) 
                     da.recomputeStatistics(false);

@@ -405,7 +405,7 @@ public class DifferentialOps
                 TimeData td;
                 if (timeOperations.size() > 0) {
                     if (name.equals("coords")) {
-                        td = inField.getTimeCoords();
+                        td = inField.getCoords();
                         vLen = 3;
                         nTimesteps = td.getNSteps();
                     }

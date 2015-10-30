@@ -111,7 +111,7 @@ public class RegularFieldHeaderParser extends HeaderParser
                         }
                         if (strings[0].startsWith("valid") || strings[0].startsWith("mask")) {
                             LogicLargeArray mask = new LogicLargeArray(regularField.getNNodes(), true);
-                            regularField.setMask(mask);
+                            regularField.setCurrentMask(mask);
                         }
                         if (strings[0].startsWith("nspace"))
                             try {
@@ -121,7 +121,7 @@ public class RegularFieldHeaderParser extends HeaderParser
                                 outputError(strings[1] + " is not integer ", fileName, r.getLineNumber(), null);
                             }
                         if (strings[0].startsWith("coord"))
-                            regularField.setCoords(new FloatLargeArray(new float[regularField.getNSpace() * (int) regularField.getNNodes()]));
+                            regularField.setCurrentCoords(new FloatLargeArray(new float[regularField.getNSpace() * (int) regularField.getNNodes()]));
                         if (strings[0].startsWith("user:")) {
                             String[] userData = strings[0].substring(5).split(";");
                             for (int j = 0; j < userData.length; j++)
@@ -340,7 +340,7 @@ public class RegularFieldHeaderParser extends HeaderParser
         }
         int[] offsets = {-1, -1};
         cOffset = parseOffset(strings, fileType, cOffset, offsets);
-        ComponentIOSchema cmpSchema = null;
+        ComponentIOSchema cmpSchema;
         if (cmp < regularField.getNComponents()) {
             DataArray da = regularField.getComponent(cmp);
             cmpSchema = new ComponentIOSchema(regularField, cmp, crd, da.getType(),
@@ -380,8 +380,10 @@ public class RegularFieldHeaderParser extends HeaderParser
             else if (strings[0].startsWith("separator") && strings.length > 1)
                 separator = strings[1];
             else if (strings[0].startsWith("tile"))
-                try {
-                    tile = new int[regularField.getDims().length][2];
+                try {                    
+                    tile = new int[regularField.getDims().length][3];
+                    for (int[] tile1 : tile)
+                        tile1[2] = 1;
                     if (strings.length == 2 * regularField.getDims().length + 1)
                         for (int j = 0; j < regularField.getDims().length; j++) {
                             tile[j][0] = Integer.parseInt(strings[2 * j + 1]);
@@ -389,9 +391,11 @@ public class RegularFieldHeaderParser extends HeaderParser
                         }
                     else if (strings.length == regularField.getDims().length + 1)
                         for (int j = 0; j < regularField.getDims().length; j++) {
-                            String[] tileBdrs = strings[j + 1].split(":");
-                            tile[j][0] = Integer.parseInt(tileBdrs[0]);
-                            tile[j][1] = Integer.parseInt(tileBdrs[1]);
+                            String[] tileSpecs = strings[j + 1].split(":");
+                            tile[j][0] = Integer.parseInt(tileSpecs[0]);
+                            tile[j][1] = Integer.parseInt(tileSpecs[1]);
+                            if (tileSpecs.length > 2)
+                                tile[j][2] = Integer.parseInt(tileSpecs[2]);
                         }
                 } catch (NumberFormatException e) {
                     System.out.println("warning: bad tile boundary in line: ");

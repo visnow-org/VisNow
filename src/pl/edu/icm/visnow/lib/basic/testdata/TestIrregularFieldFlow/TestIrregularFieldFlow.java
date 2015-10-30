@@ -191,7 +191,7 @@ public class TestIrregularFieldFlow extends OutFieldVisualizationModule
         CellSet cs = new CellSet();
         cs.setCellArray(ca);
         outIrregularField.addCellSet(cs);
-        outIrregularField.setCoords(new FloatLargeArray(coords));
+        outIrregularField.setCurrentCoords(new FloatLargeArray(coords));
         outIrregularField.addComponent(DataArray.create(data, 1, "points"));
         outIrregularField.addComponent(DataArray.create(texts, 1, "texts"));
 
@@ -201,7 +201,7 @@ public class TestIrregularFieldFlow extends OutFieldVisualizationModule
                 valid.setBoolean(l, (n >= nSplit || i % 2 == 1));
             }
         }
-        outIrregularField.setMask(valid);
+        outIrregularField.setCurrentMask(valid);
 
     }
 

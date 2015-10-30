@@ -285,19 +285,19 @@ abstract public class HeaderParser
                             } catch (NumberFormatException e) {
                             }
                 }
-                if (strings[0].startsWith("preferred_phys_min") && strings.length > 1) {
+                if ((strings[0].startsWith("preferred_phys_min") || strings[0].startsWith("phys_min")) && strings.length > 1) {
                     isPreferredPhysMin = true;
                     preferredPhysMin = Float.parseFloat(strings[1]);
                 }
-                if (strings[0].startsWith("preferred_phys_max") && strings.length > 1) {
+                if ((strings[0].startsWith("preferred_phys_max") || strings[0].startsWith("phys_max")) && strings.length > 1) {
                     isPreferredPhysMax = true;
                     preferredPhysMax = Float.parseFloat(strings[1]);
                 }
-                if (strings[0].startsWith("preferred_min") && strings.length > 1) {
+                if ((strings[0].startsWith("preferred_min") || strings[0].startsWith("min")) && strings.length > 1) {
                     isPreferredMin = true;
                     preferredMin = Float.parseFloat(strings[1]);
                 }
-                if (strings[0].startsWith("preferred_max") && strings.length > 1) {
+                if ((strings[0].startsWith("preferred_max") || strings[0].startsWith("max"))&& strings.length > 1) {
                     isPreferredMax = true;
                     preferredMax = Float.parseFloat(strings[1]);
                 }

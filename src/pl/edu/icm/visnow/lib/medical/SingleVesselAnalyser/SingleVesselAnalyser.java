@@ -278,7 +278,7 @@ public class SingleVesselAnalyser extends OutFieldVisualizationModule
                 edgeOrientations[i] = 1;
             outIrregularField = new IrregularField(nVerts);
             outIrregularField.setNSpace(3);
-            outIrregularField.setCoords(new FloatLargeArray(crds));
+            outIrregularField.setCurrentCoords(new FloatLargeArray(crds));
             CellSet cellSet = new CellSet(inField.getName() + "skeleton");
             DataArray da = DataArray.create(rData, 1, "radii");
             outIrregularField.addComponent(da);
@@ -315,8 +315,7 @@ public class SingleVesselAnalyser extends OutFieldVisualizationModule
                 params.setInterpolate(false);
                 InterpolateToMesh.updateOutField(inField, tubeField);
                 straightTubeField = tubeField.cloneShallow();
-                straightTubeField.setTimeCoords((TimeData) null);
-                straightTubeField.setCoords((FloatLargeArray) null);
+                straightTubeField.removeCoords();
                 straightTubeField.setAffine(new float[][]{{dl, 0, 0}, {0, dl, 0}, {0, 0, dl}, {0, 0, 0}});
                 tubeField.updateExtents(true);
                 setOutputValue("straightTubeField", new VNRegularField(straightTubeField));

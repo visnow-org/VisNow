@@ -222,7 +222,7 @@ public class TimeToCoordinate extends OutFieldVisualizationModule
                     for (int k = 0; k < 3; k++) 
                        outCoords[3 * (i * inNNodes + j) + k] = tCoordLow + dtCoord * (timeSteps[i] - tLow);
             }
-            outRegularField.setCoords(new FloatLargeArray(outCoords));
+            outRegularField.setCurrentCoords(new FloatLargeArray(outCoords));
         } else if (outCoordsNecessary) {
             float[] inCoords = ((RegularField)inField).getCoordsFromAffine().getData();
             for (int i = 0; i < nTimeSteps; i++) {
@@ -232,7 +232,7 @@ public class TimeToCoordinate extends OutFieldVisualizationModule
                     for (int k = 0; k < 3; k++) 
                         outCoords[3 * (i * inNNodes + j) + k] = tOff * timeDir[k];
             }
-            outRegularField.setCoords(new FloatLargeArray(outCoords));
+            outRegularField.setCurrentCoords(new FloatLargeArray(outCoords));
         } else {
             inAffine  = ((RegularField)inField).getAffine();
             for (int i = 0; i < outAffine.length; i++) 
@@ -259,7 +259,7 @@ public class TimeToCoordinate extends OutFieldVisualizationModule
             for (int j = 0; j < inNNodes; j++) 
                 outCoords[3 * (i * inNNodes + j) + axis] = tCoordLow + dtCoord * (timeSteps[i] - tLow);
         }
-        outField.setCoords(new FloatLargeArray(outCoords));
+        outField.setCurrentCoords(new FloatLargeArray(outCoords));
         
         for (CellSet inCS : input.getCellSets()) {
             CellSet outCS = new CellSet(inCS.getName());
@@ -305,7 +305,7 @@ public class TimeToCoordinate extends OutFieldVisualizationModule
                 if (outCA != null)
                     outCS.addCells(outCA);
             }
-            outCS.generateDisplayData(outIrregularField.getCoords());
+            outCS.generateDisplayData(outIrregularField.getCurrentCoords());
             outIrregularField.addCellSet(outCS);
         }
         updataComponents();

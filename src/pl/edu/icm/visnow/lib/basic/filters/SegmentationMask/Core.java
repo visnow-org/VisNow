@@ -106,7 +106,7 @@ public class Core
 
         outField = new RegularField(fieldDims);
         if (inField.getCurrentCoords() != null) {
-            outField.setCoords(inField.getCurrentCoords());
+            outField.setCurrentCoords(inField.getCurrentCoords());
         } else {
             outField.setAffine(inField.getAffine());
         }

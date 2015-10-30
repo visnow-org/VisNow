@@ -137,14 +137,14 @@ public class DifferentialOperations extends OutFieldVisualizationModule
             newVectorComponentNames = inField.getVectorComponentNames();
         }
         int nTimeDependentComponents     = 0;
-        if (inField.hasCoords() && inField.getTimeCoords().getNSteps() > 1) 
+        if (inField.hasCoords() && inField.getCoords().getNSteps() > 1) 
             nTimeDependentComponents += 1;
         for (DataArray da : inField.getComponents()) 
             if (da.isTimeDependant())
                 nTimeDependentComponents += 1;
         String[] newTimeComponentNames = new String[nTimeDependentComponents];
         nTimeDependentComponents     = 0;
-        if (inField.hasCoords() && inField.getTimeCoords().getNSteps() > 1) {
+        if (inField.hasCoords() && inField.getCoords().getNSteps() > 1) {
             newTimeComponentNames[nTimeDependentComponents] = "coords";
             nTimeDependentComponents += 1;
         }

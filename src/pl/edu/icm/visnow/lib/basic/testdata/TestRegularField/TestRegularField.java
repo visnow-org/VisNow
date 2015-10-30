@@ -170,15 +170,15 @@ public class TestRegularField extends OutFieldVisualizationModule
                 break;
             case 1:
                 dataArrays = TestRegularField1DCore.createDataArrays(resolution, components, randoms, progressAgent);
-                FloatLargeArray coords = new FloatLargeArray(3 * resolution);
-                for (int i = 0; i < resolution; i++) {
+                FloatLargeArray coords = new FloatLargeArray(3 * (long)resolution);
+                for (long i = 0; i < resolution; i++) {
                     double s = 0;
                     float dd = 1.f / resolution;
                     coords.setFloat(3 * i, (float)(cos(3 * i * dd + s) + cos(10 * i * dd + s)));
                     coords.setFloat(3 * i + 1, (float) sin(3 * i * dd + s));
                     coords.setFloat(3 * i + 2, 2.5f * (float) sqrt(i * dd));
                 }
-                outRegularField.setCoords(coords);
+                outRegularField.setCurrentCoords(coords);
                 break;
             default:
         }

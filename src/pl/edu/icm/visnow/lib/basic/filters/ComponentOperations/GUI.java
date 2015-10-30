@@ -517,21 +517,21 @@ public class GUI extends javax.swing.JPanel
                 splitRe[i] = false;
             }
         }
-        boolean[] splitIm = p.get(COMPLEX_SPLIT_RE);
+        boolean[] splitIm = p.get(COMPLEX_SPLIT_IM);
         if (splitIm == null || splitIm.length != complexCompNames.size()) {
             splitIm = new boolean[complexCompNames.size()];
             for (int i = 0; i < splitIm.length; i++) {
                 splitIm[i] = false;
             }
         }
-        boolean[] splitAbs = p.get(COMPLEX_SPLIT_RE);
+        boolean[] splitAbs = p.get(COMPLEX_SPLIT_ABS);
         if (splitAbs == null || splitAbs.length != complexCompNames.size()) {
             splitAbs = new boolean[complexCompNames.size()];
             for (int i = 0; i < splitAbs.length; i++) {
                 splitAbs[i] = false;
             }
         }
-        boolean[] splitArg = p.get(COMPLEX_SPLIT_RE);
+        boolean[] splitArg = p.get(COMPLEX_SPLIT_ARG);
         if (splitArg == null || splitArg.length != complexCompNames.size()) {
             splitArg = new boolean[complexCompNames.size()];
             for (int i = 0; i < splitArg.length; i++) {

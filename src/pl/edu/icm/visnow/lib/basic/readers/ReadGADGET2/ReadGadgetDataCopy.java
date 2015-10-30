@@ -398,7 +398,7 @@ class ReadGadgetDataCopy
             //create cellsets
 
             outField.setNSpace(3);
-            outField.setCoords(new FloatLargeArray(pos));
+            outField.setCurrentCoords(new FloatLargeArray(pos));
             if (params.isReadVelocity())
                 outField.addComponent(DataArray.create(vel, 3, "velocity"));
             if (params.isReadId())
@@ -824,7 +824,7 @@ class ReadGadgetDataCopy
             //create cellsets
 
             outField.setNSpace(3);
-            outField.setCoords(new FloatLargeArray(pos));
+            outField.setCurrentCoords(new FloatLargeArray(pos));
             if (params.isReadVelocity())
                 outField.addComponent(DataArray.create(vel, 3, "velocity"));
             if (params.isReadId())
@@ -1209,8 +1209,8 @@ class ReadGadgetDataCopy
         IrregularField outField = new IrregularField(nPartsMax);
 
         outField.setNSpace(3);
-        outField.setCoords(new FloatLargeArray(pos));
-        outField.setMask(valid);
+        outField.setCurrentCoords(new FloatLargeArray(pos));
+        outField.setCurrentMask(valid);
         if (params.isReadVelocity())
             outField.addComponent(DataArray.create(vel, 3, "velocity"));
         outField.addComponent(DataArray.create(id, 1, "ID"));

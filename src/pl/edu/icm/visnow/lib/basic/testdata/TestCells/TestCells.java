@@ -125,7 +125,7 @@ public class TestCells extends OutFieldVisualizationModule
             1, -1, 3,
             1, 1, 3
         };
-        outIrregularField.setCoords(new FloatLargeArray(coords));
+        outIrregularField.setCurrentCoords(new FloatLargeArray(coords));
         
         if (params.isSingleSet()) {
             
