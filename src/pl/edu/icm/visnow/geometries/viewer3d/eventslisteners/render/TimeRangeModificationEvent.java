@@ -88,7 +88,7 @@ public class TimeRangeModificationEvent extends EventObject
     /**
      * Returns minimum value
      * <p>
-     * @return tMin
+     * @return minimum value
      */
     public float getTMin()
     {
@@ -98,7 +98,7 @@ public class TimeRangeModificationEvent extends EventObject
     /**
      * Returns maximum value
      * <p>
-     * @return tMax
+     * @return maximum value
      */
     public float getTMax()
     {
@@ -108,7 +108,7 @@ public class TimeRangeModificationEvent extends EventObject
     /**
      * Returns current low value
      * <p>
-     * @return tLow
+     * @return current low value
      */
     public float getTLow()
     {
@@ -116,9 +116,9 @@ public class TimeRangeModificationEvent extends EventObject
     }
 
     /**
-     * Returns current current high value
+     * Returns current high value
      * <p>
-     * @return tHigh
+     * @return current high value
      */
     public float getTHigh()
     {
