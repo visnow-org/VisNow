@@ -160,7 +160,7 @@ public class GUI extends javax.swing.JPanel
     /**
      * Sets new value of parameters
      * <p>
-     * @param parameters
+     * @param parameters module parameters
      */
     public void setParameters(Parameters parameters)
     {

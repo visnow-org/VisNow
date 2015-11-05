@@ -40,7 +40,7 @@ import java.util.*;
 
 /**
  * This is event listener interface for the TimeRangeModificationEvent object fired
- * from the AnimationPanel class when the time range is changed by timeRangeSlider
+ * from the AnimationPanel class when the time range is changed by the slider
  * <p>
  * @author Jędrzej M. Nowosielski (jnow@icm.edu.pl), University of Warsaw ICM
  */
@@ -50,7 +50,7 @@ public interface TimeRangeModificationListener extends EventListener
      * Executed when TimeRangeModificationEvent object is fired
      * <p>
      * @param e event of TimeRangeModificationEvent class fired
-     *          from the AnimationPanel class when the time range is changed by timeRangeSlider
+     *          from the AnimationPanel class when the time range is changed by the slider
      */
     void timeRangeChanged(TimeRangeModificationEvent e);
 }

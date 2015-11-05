@@ -767,7 +767,7 @@ public class AnimationPanel extends javax.swing.JPanel
     }
 
     /**
-     * Sets class private fields related to the time range
+     * Sets fields related to the time range
      * in a way that low=min and high=max
      * <p>
      * @param tMin minimum value
@@ -782,7 +782,7 @@ public class AnimationPanel extends javax.swing.JPanel
     }
 
     /**
-     * Sets class private fields related to the time range
+     * Sets fields related to the time range
      * <p>
      * @param tMin  minimum value
      * @param tMax  maximum value
@@ -962,7 +962,7 @@ public class AnimationPanel extends javax.swing.JPanel
     }
 
     /**
-     * Fires FrameModificationEvent object
+     * Fires FrameModificationEvent
      */
     protected void fireFrameEvent()
     {
@@ -974,7 +974,7 @@ public class AnimationPanel extends javax.swing.JPanel
     }
 
     /**
-     * Fires TimeRangeModificationEvent object
+     * Fires TimeRangeModificationEvent
      */
     protected void fireTimeRangeEvent()
     {

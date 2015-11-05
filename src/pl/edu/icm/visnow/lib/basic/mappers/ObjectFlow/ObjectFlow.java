@@ -119,7 +119,7 @@ public class ObjectFlow extends OutFieldVisualizationModule
                 computeUI = new GUI();
                 ui.addComputeGUI(computeUI);
                 setPanel(ui);
-                computeUI.setParameters(parameters);;
+                computeUI.setParameters(parameters);
             }
         });
 
