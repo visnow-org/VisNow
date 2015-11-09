@@ -858,6 +858,9 @@ public class AnimationPanel extends javax.swing.JPanel
     public void setTimeUnit(String timeUnit)
     {
         this.timeUnit = timeUnit;
+        if (timeUnit.equals("")){
+            return;
+        }
         ((TitledBorder) timeRangeSlider.getBorder()).setTitle("time range (" + timeUnit + ")");
     }
 
