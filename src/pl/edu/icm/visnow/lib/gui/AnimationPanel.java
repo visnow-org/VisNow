@@ -63,7 +63,6 @@ public class AnimationPanel extends javax.swing.JPanel
     public static final int FORWARD = 1;
     public static final int STOP = 0;
     public static final int BACK = -1;
-    private final int firstFrame = 0;
     private int currentFrame = 0; //to be set together with currentTime
     private float currentTime = 0; //to be set together with currentFrame
     private int lastFrame = 100;
@@ -503,7 +502,7 @@ public class AnimationPanel extends javax.swing.JPanel
         if (mode != STOP)
             return;
         int frame = currentFrame - step;
-        if (frame < firstFrame)
+        if (frame < 0)
             return;
         setFrame(frame, false);
     }//GEN-LAST:event_bckFrameButtonActionPerformed
@@ -546,7 +545,7 @@ public class AnimationPanel extends javax.swing.JPanel
     {//GEN-HEADEREND:event_firstFrameButtonActionPerformed
         forwardButton.setSelected(false);
         backButton.setSelected(false);
-        setFrame(firstFrame, false);
+        setFrame(0, false);
     }//GEN-LAST:event_firstFrameButtonActionPerformed
 
     private void forwardButtonActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_forwardButtonActionPerformed
