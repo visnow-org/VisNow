@@ -897,12 +897,12 @@ public class AnimationPanel extends javax.swing.JPanel
                         stopAnimation();
                         break;
                     }
-                } else if (dir == -1 && frame <= 0) {
+                } else if (dir == -1 && frame < 0) {
                     if (cycleToggle.isSelected())
-                        frame = frameSlider.getMaximum() - 1;
+                        frame = frameSlider.getMaximum();
                     else if (bounceToggle.isSelected()) {
                         dir = -dir;
-                        frame = 0;
+                        frame = 1;
                     } else {
                         stopAnimation();
                         break;
