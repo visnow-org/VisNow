@@ -135,6 +135,8 @@ public class ReadVisNowField extends OutFieldVisualizationModule
     @Override
     public void onActive()
     {
+        long startTime = System.nanoTime();
+        
         LOGGER.debug("isFromVNA: " + isFromVNA());
         Parameters parametersClone = parameters.getReadOnlyClone();
         notifyGUIs(parametersClone, false, false);
@@ -196,6 +198,10 @@ public class ReadVisNowField extends OutFieldVisualizationModule
             prepareOutputGeometry();
             show();
         }
+        
+        long endTime = System.nanoTime();
+        long duration = (endTime - startTime);
+        LOGGER.info("duration (s): " + (double) duration / 1000000000.0);
     }
 
     @Override
