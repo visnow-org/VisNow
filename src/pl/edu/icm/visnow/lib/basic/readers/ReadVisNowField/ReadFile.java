@@ -53,12 +53,14 @@ import javax.imageio.stream.FileImageInputStream;
 import javax.imageio.stream.ImageInputStream;
 import javax.imageio.stream.MemoryCacheImageInputStream;
 import pl.edu.icm.jscic.Field;
+import pl.edu.icm.visnow.engine.core.ProgressAgent;
 import pl.edu.icm.visnow.gui.widgets.FileErrorFrame;
 import pl.edu.icm.visnow.lib.basic.readers.ReadVisNowField.utils.ErrorMessage;
 import pl.edu.icm.visnow.lib.basic.readers.ReadVisNowField.utils.FieldIOSchema;
 
 /**
- *
+ * VisNow field format file parser.
+ * 
  * @author Krzysztof S. Nowinski, University of Warsaw ICM
  */
 public class ReadFile implements Runnable
@@ -77,13 +79,31 @@ public class ReadFile implements Runnable
     protected URLConnection urlConnection;
     protected URL url;
     protected boolean correct = true;
-
-    public ReadFile(Field outField, FieldIOSchema schema, int file, boolean isURL,
-                    FileErrorFrame errorFrame)
+    protected ProgressAgent progressAgent = null;
+    protected int file = 0;
+    protected int nFiles = 1;
+    
+   /**
+     * Parse VNF file.
+     * Creates object that represents a VNF file.
+     * 
+     * @param outField output field
+     * @param schema creates schema of the output field
+     * @param file iterates through files in a VNF
+     * @param nFiles number of files in VNF file
+     * @param isURL true if a file is given via URL
+     * @param errorFrame error handling
+     * @param progressAgent progress bar handling agent
+     */
+    public ReadFile(Field outField, FieldIOSchema schema, int file, int nFiles, boolean isURL,
+                    FileErrorFrame errorFrame, ProgressAgent progressAgent)
     {
         this.outField = outField;
         this.schema = schema;
         this.errorFrame = errorFrame;
+        this.progressAgent = progressAgent;
+        this.nFiles = nFiles;
+        this.file = file;
         fileSchema = schema.getFileSchema(file);
         if (isURL) {
             filePath = fileSchema.getName();
@@ -164,6 +184,23 @@ public class ReadFile implements Runnable
     @Override
     public void run()
     {
+        int partCount = 0;
+        for (int part = 0; part < fileSchema.getNSections(); part++) {
+            FilePartSchema partSchema = fileSchema.getPartSchema(part);
+           if (partSchema instanceof FileSectionSchema)
+               partCount += 1;
+           if (partSchema instanceof TimestepSchema) {
+               int timePartCount = 0;
+               TimestepSchema timestepSchema = (TimestepSchema) partSchema;
+               for (int section = 0; section < timestepSchema.getNSections(); section++) {
+                   FilePartSchema fps = timestepSchema.getSection(section);
+                   if (fps instanceof FileSectionSchema)
+                       partCount += 1;
+               }
+               partCount += ((TimestepSchema) partSchema).getRepeat() * timePartCount;
+           }
+        }
+        int currentPart = 0;
         try {
             for (int part = 0; part < fileSchema.getNSections(); part++) {
                 FilePartSchema partSchema = fileSchema.getPartSchema(part);
@@ -174,6 +211,8 @@ public class ReadFile implements Runnable
                     if (sectionReader.readSection() > 1)
                         return;
                     fileSchema.setLastRead(0);
+                    currentPart += 1;
+                    progressAgent.setProgress(((float)file + (float)currentPart / partCount)/ nFiles );
                 } else if (partSchema instanceof TimestepSchema) {
                     TimestepSchema timestepSchema = (TimestepSchema) partSchema;
                     int repeat = timestepSchema.getRepeat();
@@ -191,6 +230,8 @@ public class ReadFile implements Runnable
                                 sectionReader.setSectionSchema((FileSectionSchema) fps, stime + iStep * dt, fileSchema.getDecimalSeparator());
                             if (sectionReader.readSection() > 1)
                                 break time_loop;
+                            currentPart += 1;
+                            progressAgent.setProgress(((float)file + (float)currentPart / partCount)/ nFiles );
                         }
                         fileSchema.setLastRead(iStep);
                     }
@@ -211,6 +252,11 @@ public class ReadFile implements Runnable
         }
     }
 
+    /**
+     * Checks if given VNF is a valid one.
+     * 
+     * @return the result
+     */
     public boolean isCorrect()
     {
         return correct;
