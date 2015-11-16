@@ -172,7 +172,7 @@ public class SliceRegularField
         RegularField outField = new RegularField(outDims);
         outField.setNSpace(3);
         sliceUpdate(inField, axis, slice, outField);
-        outField.forceCurrentTime(inField.getCurrentTime());
+        outField.setCurrentTime(inField.getCurrentTime());
         return outField;
     }
 }
