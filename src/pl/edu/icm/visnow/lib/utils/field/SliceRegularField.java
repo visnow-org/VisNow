@@ -145,7 +145,7 @@ public class SliceRegularField
             DataArray outDataArr = inDataArr.get2DSlice(dims, axis, slice);
             outDataArr.setPreferredRanges(inDataArr.getPreferredMinValue(), inDataArr.getPreferredMaxValue(), inDataArr.getPreferredPhysMinValue(), inDataArr.getPreferredPhysMaxValue());
             outDataArr.setCurrentTime(inField.getCurrentTime());
-            outField.setComponent(n, outDataArr);
+            outField.setComponent(outDataArr, n);
         }
 
         return true;
