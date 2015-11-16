@@ -251,13 +251,13 @@ public class GUI extends javax.swing.JPanel
         componentListActive = true;
         switch (dimNum) {
             case 1:
-                dimSlider.setAll(100, 3000, 200);
+                dimSlider.setAll(100, 10000, 1000);
                 break;
             case 2:
-                dimSlider.setAll(100, 1000, 200);
+                dimSlider.setAll(50, 1000, 200);
                 break;
             case 3:
-                dimSlider.setAll(50, 300, 100);
+                dimSlider.setAll(10, 300, 10);
                 break;
         }
         parameterProxy.set(SELECTED_COMPONENTS, new int[]{0},

@@ -279,7 +279,7 @@ public class RegularToIrregularField extends OutFieldVisualizationModule
             }
         }
         outIrregularField = new IrregularField(nOutNodes);
-        outIrregularField.setCurrentCoords(coords);
+        outIrregularField.setCoords(coords, 0);
         cs.generateDisplayData(coords);
         outIrregularField.addCellSet(cs);
         if (isMask) {

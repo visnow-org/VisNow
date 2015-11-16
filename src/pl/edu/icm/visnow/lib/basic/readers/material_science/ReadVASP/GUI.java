@@ -150,13 +150,13 @@ public class GUI extends JPanel
 
         filePathTF.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener()
         {
-            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
-            {
-                filePathTFUserChangeAction(evt);
-            }
             public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
             {
                 filePathTFUserAction(evt);
+            }
+            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            {
+                filePathTFUserChangeAction(evt);
             }
         });
         filePathTF.addFocusListener(new java.awt.event.FocusAdapter()
@@ -202,19 +202,19 @@ public class GUI extends JPanel
         jLabel2.setText("X:");
         additionalPanel.add(jLabel2);
 
-        xSpin.setModel(new javax.swing.SpinnerNumberModel(Integer.valueOf(1), Integer.valueOf(1), null, Integer.valueOf(1)));
+        xSpin.setModel(new javax.swing.SpinnerNumberModel(1, 1, null, 1));
         additionalPanel.add(xSpin);
 
         jLabel3.setText("Y:");
         additionalPanel.add(jLabel3);
 
-        ySpin.setModel(new javax.swing.SpinnerNumberModel(Integer.valueOf(1), Integer.valueOf(1), null, Integer.valueOf(1)));
+        ySpin.setModel(new javax.swing.SpinnerNumberModel(1, 1, null, 1));
         additionalPanel.add(ySpin);
 
         jLabel1.setText("Z:");
         additionalPanel.add(jLabel1);
 
-        zSpin.setModel(new javax.swing.SpinnerNumberModel(Integer.valueOf(1), Integer.valueOf(1), null, Integer.valueOf(1)));
+        zSpin.setModel(new javax.swing.SpinnerNumberModel(1, 1, null, 1));
         additionalPanel.add(zSpin);
 
         gridBagConstraints = new java.awt.GridBagConstraints();

@@ -50,12 +50,16 @@ import javax.media.j3d.TransparencyAttributes;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
 import javax.vecmath.Color3f;
+import javax.vecmath.Vector3f;
 import org.apache.log4j.Logger;
 import pl.edu.icm.jscic.Field;
 import pl.edu.icm.jscic.RegularField;
 import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
 import pl.edu.icm.jlargearrays.LogicLargeArray;
+import pl.edu.icm.visnow.engine.core.ParameterChangeListener;
+import pl.edu.icm.visnow.geometries.events.LightDirectionEvent;
+import pl.edu.icm.visnow.geometries.events.LightDirectionListener;
 import pl.edu.icm.visnow.geometries.objects.generics.OpenAppearance;
 import pl.edu.icm.visnow.geometries.objects.generics.OpenBranchGroup;
 import pl.edu.icm.visnow.geometries.objects.generics.OpenColoringAttributes;
@@ -68,11 +72,16 @@ import pl.edu.icm.visnow.geometries.utils.ColorMapper;
 import pl.edu.icm.visnow.geometries.utils.transform.LocalToWindow;
 import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.render.RenderEvent;
 import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.render.RenderEventListener;
-import pl.edu.icm.visnow.lib.basic.mappers.VolumeRenderer.TextureVolumeRenderer;
+import pl.edu.icm.visnow.geometries.utils.TextureVolumeRenderer;
 import pl.edu.icm.visnow.lib.utils.field.RegularFieldProjection;
 import pl.edu.icm.visnow.lib.utils.field.SliceRegularField;
 import pl.edu.icm.visnow.system.main.VisNow;
 import static pl.edu.icm.visnow.geometries.objects.generics.ObjectCapabilities.*;
+import pl.edu.icm.visnow.geometries.parameters.VolumeShadingParams;
+import static pl.edu.icm.visnow.geometries.parameters.VolumeShadingParams.SHADING_COMPONENT;
+import static pl.edu.icm.visnow.geometries.parameters.VolumeShadingParams.SHADING_INTENSITY;
+import static pl.edu.icm.visnow.geometries.parameters.VolumeShadingParams.SHADING_RANGE;
+import static pl.edu.icm.visnow.geometries.parameters.VolumeShadingParams.SHADING_TYPE;
 
 /**
  *
@@ -250,6 +259,7 @@ public class RegularField3DGeometry extends RegularFieldGeometry
     }
 
     protected RegularField3DParams content3DParams = null;
+    protected VolumeShadingParams shadingParams = null;
     protected FloatLargeArray crds = null;
     protected Face[][] faces = new Face[3][2];
     protected RegularField[][] faceFields = new RegularField[3][2];
@@ -271,7 +281,10 @@ public class RegularField3DGeometry extends RegularFieldGeometry
     protected byte[] cols = null;
     protected TextureVolumeRenderer volRender;
     protected boolean needPow2Texture;
+    protected float[] lightDir = new float[] {(float)Math.sqrt(3), (float)Math.sqrt(3), (float)Math.sqrt(3)};
+    protected float[] lastLightDir = new float[3];
     static Logger logger = Logger.getLogger(RegularField3DGeometry.class);
+    
 
     public RegularField3DGeometry(String name)
     {
@@ -309,6 +322,34 @@ public class RegularField3DGeometry extends RegularFieldGeometry
                     updateGeometry();
             }
         };
+        
+        lightDirectionListener = new LightDirectionListener()
+        {
+            @Override
+            public void lightChanged(LightDirectionEvent e)
+            {
+                Vector3f ld = new Vector3f(), tld = new Vector3f();
+                Transform3D ltr = new Transform3D();
+                e.getLight().getLocalToVworld(ltr);
+                e.getLight().getDirection(tld);
+                ltr.transform(tld, ld);
+                ld.get(lightDir);
+                boolean newLightDir = false;
+                float ldNorm = 0;
+                for (int i = 0; i < 3; i++) {
+                    if (lastLightDir[i] != lightDir[i])
+                        newLightDir = true;
+                    lastLightDir[i] = lightDir[i];
+                    ldNorm +=  lightDir[i] * lightDir[i];
+                }
+                ldNorm = 1 / (float)Math.sqrt(ldNorm);
+                for (int i = 0; i < 3; i++) 
+                    lightDir[i] *= ldNorm;
+                if (newLightDir && volRender != null) {
+                    volRender.setLightDir(lightDir);
+                }
+            }
+        };
     }
 
     /**
@@ -329,6 +370,43 @@ public class RegularField3DGeometry extends RegularFieldGeometry
                 updateGeometry();
             }
         });
+        shadingParams = content3DParams.getVolumeShadingParams();
+        shadingParams.addParameterChangelistener(new ParameterChangeListener()
+        {
+            @Override
+            public void parameterChanged(String name)
+            {
+                switch (name) {
+                case SHADING_TYPE:
+                    switch (shadingParams.getShadingType()) {
+                    case TRANSPARENCY_GRADIENT:
+                    case COMPONENT_GRADIENT:
+                        if (volRender != null) 
+                            volRender.updateShading();
+                        break;
+                    default:
+                    }
+                    if (volRender != null) {
+                        volRender.setShadingType();
+                        volRender.updateTextureColors();
+                    }
+                    break;
+                case SHADING_COMPONENT:
+                    if (volRender != null) 
+                        volRender.computeComponentGradient();
+                    break;
+                case SHADING_RANGE:
+                    if (volRender != null) 
+                        volRender.setGradientRange();
+                    break;
+                case SHADING_INTENSITY:
+                    if (volRender != null) 
+                        volRender.setShadingIntensity();
+                    break;
+                }
+            }
+        });
+
         dataMappingParams = fieldDisplayParams.getDataMappingParams();
         dataMappingParams.addRenderEventListener(renderEventListener);
     }
@@ -517,11 +595,11 @@ public class RegularField3DGeometry extends RegularFieldGeometry
                 faceFields[i][1].removeComponents();
                 if (regularField.hasMask()) {
                     LogicLargeArray outMask = RegularFieldProjection.computeMaskProjection(regularField, i);
-                    faceFields[i][0].setCurrentMask(outMask);
-                    faceFields[i][1].setCurrentMask(outMask);
+                    faceFields[i][0].setMask(outMask, 0);
+                    faceFields[i][1].setMask(outMask, 0);
                     for (int j = 0; j < regularField.getNComponents(); j++) {
                         DataArray da = RegularFieldProjection.dataArrayProjection(regularField.getComponent(j),
-                                regularField.getCurrentMask(),
+                                regularField.getMask(0),
                                 dimsl, i, content3DParams.getDataMap());
                         if (da != null) {
                             faceFields[i][0].addComponent(da);
@@ -698,6 +776,11 @@ public class RegularField3DGeometry extends RegularFieldGeometry
             return null;
         return getGeometry((RegularField) inField);
     }
+    
+    public LightDirectionListener getLightDirectionListener()
+    {
+        return lightDirectionListener;
+    }
 
     public void updateFaceColors()
     {
@@ -720,9 +803,9 @@ public class RegularField3DGeometry extends RegularFieldGeometry
     @Override
     public void updateDataMap()
     {
-        if (dataMappingParams.getColorMode() == DataMappingParams.COLORMAPPED
-                || dataMappingParams.getColorMode() == DataMappingParams.COLORMAPPED2D
-                || dataMappingParams.getColorMode() == DataMappingParams.COLORED)
+        if (dataMappingParams.getColorMode() == DataMappingParams.COLORMAPPED ||
+            dataMappingParams.getColorMode() == DataMappingParams.COLORMAPPED2D ||
+            dataMappingParams.getColorMode() == DataMappingParams.COLORED)
             updateGridColors();
         updateFaceColors();
     }
@@ -831,7 +914,7 @@ public class RegularField3DGeometry extends RegularFieldGeometry
             if (volRender != null)
                 geometries.removeChild(volRender);
             if (!regularField.hasCoords()) {
-                volRender = new TextureVolumeRenderer(regularField, dataMappingParams, needPow2Texture);
+                volRender = new TextureVolumeRenderer(regularField, dataMappingParams, shadingParams, needPow2Texture);
                 volRender.updateMesh();
                 volRender.updateTexture();
                 geometries.addChild(volRender);

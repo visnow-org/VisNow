@@ -96,6 +96,55 @@ public class LineSlice extends OutFieldVisualizationModule
         ui.addComputeGUI(computeUI);
         setPanel(ui);
     }
+    
+    private class SliceArray implements Runnable
+    {
+        private int iThread;
+        private int nThreads;
+        long n, start, step;
+
+        public SliceArray(int iThread, int nThreads, 
+                          long n, long start, long step) 
+        {
+            this.iThread = iThread;
+            this.nThreads = nThreads;
+            
+            this.n = n;
+            this.start = start;
+            this.step = step;
+        }
+        
+        @Override
+        public void run() 
+        {
+            int nData = inField.getNComponents();
+           for (int idata =  (iThread * nData) / nThreads; 
+                    idata < ((iThread + 1) * nData) / nThreads; 
+                    idata++) {
+                data = inField.getComponent(idata);
+                if (data == null)
+                    continue;
+                TimeData timeData = data.getTimeData();
+                int veclen = data.getVectorLength();
+                DataArray outDa = DataArray.create(data.getType(), n, veclen, data.getName(), data.getUnit(), data.getUserData());
+                for (int iStep = 0; iStep < timeData.getNSteps(); iStep++) {
+                    LargeArray inBData = timeData.getValue(timeData.getTime(iStep));
+                    LargeArray outBData = LargeArrayUtils.create(inBData.getType(), n * veclen, false);
+                    for (long i = 0, j = start; i < n; i++, j += step) {
+                        for (int k = 0; k < veclen; k++) {
+                            outBData.set(i * veclen + k, inBData.get(j * veclen + k));
+                        }
+                    }
+                    outDa.addRawArray(outBData, timeData.getTime(iStep));
+                }
+
+                if (outDa != null) {
+                    outDa.setPreferredRanges(data.getPreferredMinValue(), data.getPreferredMaxValue(), data.getPreferredPhysMinValue(), data.getPreferredPhysMaxValue());
+                    outRegularField.addComponent(outDa);
+                }
+            }
+        }
+    }
 
     @Override
     protected Parameter[] createDefaultParameters()
@@ -121,7 +170,6 @@ public class LineSlice extends OutFieldVisualizationModule
         int z = parameters.get(K_AXIS_VALUE);
 
         int dimNum = inField.getDimNum();
-        int[] dims = inField.getDims();
 
         //validate sliders
         boolean validSlice = true;
@@ -168,8 +216,8 @@ public class LineSlice extends OutFieldVisualizationModule
             // now we are rewriting values from input data to output array
             // input data is 1D even when there are many dimensions, therefore
             // step variable must be used
-            int n = dims[ax];
-            int start = 0, step = 1;
+            long n = dims[ax];
+            long start = 0, step = 1;
             if (inField.getDims().length == 2) {
                 if (ax == 0) {
                     start = y * dims[0];
@@ -190,40 +238,33 @@ public class LineSlice extends OutFieldVisualizationModule
             }
             if (inField.getCurrentCoords() != null) {
                 int veclen = inField.getNSpace();
-                float[] inCoords = inField.getCurrentCoords().getData();
-                float[] outCoords = new float[n * veclen];
-                for (int i = 0, j = start; i < n; i++, j += step) {
+                FloatLargeArray inCoords = inField.getCurrentCoords();
+                FloatLargeArray outCoords = new FloatLargeArray(n * veclen);
+                for (long i = 0, j = start; i < n; i++, j += step) {
                     for (int k = 0; k < veclen; k++) {
-                        outCoords[i * veclen + k] = inCoords[j * veclen + k];
+                        outCoords.set(i * veclen + k, inCoords.get(j * veclen + k));
                     }
                 }
-                outRegularField.setCurrentCoords(new FloatLargeArray(outCoords));
+                outRegularField.setCoords(outCoords, 0);
             }
-
-            for (int idata = 0; idata < inField.getNComponents(); idata++) {
-                data = inField.getComponent(idata);
-                if (data == null)
-                    continue;
-                TimeData timeData = data.getTimeData();
-                int veclen = data.getVectorLength();
-                DataArray outDa = DataArray.create(data.getType(), n, veclen, data.getName(), data.getUnit(), data.getUserData());
-                for (int iStep = 0; iStep < timeData.getNSteps(); iStep++) {
-                    LargeArray inBData = timeData.getValue(timeData.getTime(iStep));
-                    LargeArray outBData = LargeArrayUtils.create(inBData.getType(), n * veclen, false);
-                    for (int i = 0, j = start; i < n; i++, j += step) {
-                        for (int k = 0; k < veclen; k++) {
-                            outBData.set(i * veclen + k, inBData.get(j * veclen + k));
-                        }
-                    }
-                    outDa.addRawArray(outBData, timeData.getTime(iStep));
-                }
-
-                if (outDa != null) {
-                    outDa.setPreferredRanges(data.getPreferredMinValue(), data.getPreferredMaxValue(), data.getPreferredPhysMinValue(), data.getPreferredPhysMaxValue());
-                    outRegularField.addComponent(outDa);
-                }
-
+            
+            int nThreads = 
+                   pl.edu.icm.visnow.system.main.VisNow.availableProcessors();
+            if (nThreads > inField.getNComponents())
+                nThreads = inField.getNComponents();
+            Thread[] workThreads = new Thread[nThreads];
+            for (int iThread = 0; iThread < nThreads; iThread++) {
+                    workThreads[iThread] = 
+                            new Thread(new SliceArray(iThread, nThreads,
+                                                      n, start, step));
+                workThreads[iThread].start();
             }
+            for (Thread workThread : workThreads)
+                try {
+                    workThread.join();
+                } catch (InterruptedException e) {
+                }
+        
             updateMinMax();
             setOutputValue("outField", new VNRegularField(outRegularField));
         }

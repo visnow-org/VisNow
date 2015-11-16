@@ -53,6 +53,7 @@ import pl.edu.icm.jscic.cells.CellType;
 import pl.edu.icm.visnow.engine.core.Parameter;
 import pl.edu.icm.visnow.engine.core.ParameterChangeListener;
 import pl.edu.icm.visnow.engine.core.Parameters;
+import pl.edu.icm.visnow.geometries.objects.IrregularFieldGeometry;
 import static pl.edu.icm.visnow.lib.basic.testdata.VNLogo.VNLogoShared.*;
 
 /**
@@ -126,7 +127,7 @@ public class VNLogo extends OutFieldVisualizationModule
         float distance = p.get(DISTANCE);
 
         float d = (float) PI / level;
-        long k = 0;
+        int k = 0;
         for (int i = 0; i <= 2 * level; i++, k += 2) {
             float cosPsi = (float) cos(i * d);
             float sinPsi = (float) sin(i * d);
@@ -153,7 +154,7 @@ public class VNLogo extends OutFieldVisualizationModule
         }
     }
     
-    public void createMesh(Parameters p)
+    private void createMesh(Parameters p)
     {
         level = p.get(POINT_NUMBER) / 5;
 
@@ -229,6 +230,9 @@ public class VNLogo extends OutFieldVisualizationModule
     }
 
     @Override
+    /**
+     * Method called on module init and when output geometry object structure is changed
+     */
     public void onActive()
     {
         Parameters p;

@@ -349,7 +349,7 @@ public class InterpolatedSlice extends OutFieldVisualizationModule
             }catch (Exception e) {
             }
         }
-        outRegularField.setCurrentMask(valid);
+        outRegularField.setMask(valid, 0);
         outRegularField.setAffine(affine);
         if (regularFieldGeometry != null)
             ((RegularField2DGeometry) regularFieldGeometry).updateData();
@@ -363,7 +363,7 @@ public class InterpolatedSlice extends OutFieldVisualizationModule
         outRegularField.setNSpace(3);
         outRegularField.setAffine(affine);
         valid = new LogicLargeArray(outRegularField.getNNodes());
-        outRegularField.setCurrentMask(valid);
+        outRegularField.setMask(valid, 0);
         int nNumDArrays = 0;
         for (int i = 0; i < inField.getNComponents(); i++) {
             if (inField.getComponent(i).isNumeric())

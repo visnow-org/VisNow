@@ -56,7 +56,7 @@ public class HistogramGraphPanel extends javax.swing.JPanel
 {
 
     private float[] transp = new float[256];
-    private int bgrThreshold = 0;
+    private int[] bgrRange = {0, 255};
     private long[] bgHist = new long[256];
     private float scale = .5f;
     private int w = 200;
@@ -234,9 +234,9 @@ public class HistogramGraphPanel extends javax.swing.JPanel
         repaint();
     }
 
-    public void setBgrThreshold(int bgrThreshold)
+    public void setBgrRange(int[] bgrRange)
     {
-        this.bgrThreshold = bgrThreshold;
+        this.bgrRange = bgrRange;
         repaint();
     }
 
@@ -338,7 +338,7 @@ public class HistogramGraphPanel extends javax.swing.JPanel
     {
         w = getWidth();
         h = getHeight() - 10;
-        double maxHist = 1;
+        double maxHist;
         float dx = w / 255.f;
         Graphics2D gr = (Graphics2D) g;
 
@@ -367,18 +367,18 @@ public class HistogramGraphPanel extends javax.swing.JPanel
         }
         gr.setColor(Color.darkGray);
         gr.setFont(textFont);
-        gr.drawString("opacity", 1, 10);
+        gr.drawString(String.format("opacity (* %4.2f)", scale), 1, 10);
         gr.drawString(compName, w - fm.stringWidth(compName) - 3, h);
         float d = delta * w / (sMax - sMin);
         float off = (sMin - min) * w / (sMax - sMin);
         for (int i = 0; i + lScale <= u; i += ld) {
             gr.setColor(Color.darkGray);
             String s = String.format(lform, sMin + i * delta).trim();
-            int l = fm.stringWidth(s);
-            float x = i * d - l / 2 + off;
+            int labelLength = fm.stringWidth(s);
+            float x = i * d - labelLength / 2 + off;
             if (x < 0)
                 x = 0;
-            if (x > w - l)
+            if (x > w - labelLength)
                 continue;
             gr.drawString(s, x, h + 9);
             gr.setColor(new Color(240, 240, 240));
@@ -394,7 +394,7 @@ public class HistogramGraphPanel extends javax.swing.JPanel
         p = new GeneralPath();
         p.moveTo(0, h - h * transp[0]);
         for (int k = 1; k < transp.length; k++)
-            if (k > bgrThreshold)
+            if (k >= bgrRange[0] && k <= bgrRange[1])
                 p.lineTo(k * dx, h - h * scale * transp[k]);
             else
                 p.lineTo(k * dx, h);

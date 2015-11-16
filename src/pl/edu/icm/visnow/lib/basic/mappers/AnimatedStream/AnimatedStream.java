@@ -39,15 +39,11 @@
 
 package pl.edu.icm.visnow.lib.basic.mappers.AnimatedStream;
 
+import pl.edu.icm.visnow.lib.utils.flowAnimationUtils.AnimatedStreamCore;
+import pl.edu.icm.visnow.lib.utils.flowAnimationUtils.AnimatedStreamParams;
 import java.awt.Color;
-import java.util.Arrays;
-import javax.media.j3d.GeometryArray;
-import javax.media.j3d.LineStripArray;
-import javax.swing.event.ChangeEvent;
-import javax.swing.event.ChangeListener;
-import javax.vecmath.Color3f;
+import pl.edu.icm.jscic.DataContainerSchema;
 import pl.edu.icm.jscic.Field;
-import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.visnow.engine.core.InputEgg;
 import pl.edu.icm.visnow.engine.core.OutputEgg;
 import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.render.FrameRenderedEvent;
@@ -55,12 +51,8 @@ import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.render.FrameRendere
 import pl.edu.icm.visnow.lib.types.VNField;
 import pl.edu.icm.visnow.lib.utils.SwingInstancer;
 import pl.edu.icm.visnow.geometries.events.ColorListener;
-import pl.edu.icm.visnow.datamaps.ColorMapManager;
 import pl.edu.icm.visnow.geometries.events.ColorEvent;
-import pl.edu.icm.visnow.geometries.objects.generics.OpenAppearance;
 import pl.edu.icm.visnow.geometries.objects.generics.OpenBranchGroup;
-import pl.edu.icm.visnow.geometries.objects.generics.OpenLineAttributes;
-import pl.edu.icm.visnow.geometries.objects.generics.OpenShape3D;
 import pl.edu.icm.visnow.geometries.parameters.ComponentColorMap;
 import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.render.RenderEvent;
 import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.render.RenderEventListener;
@@ -79,149 +71,73 @@ public class AnimatedStream  extends VisualizationModule
     
     private OpenBranchGroup outGroup = new OpenBranchGroup();
     
-    private Params params ;
+    private AnimatedStreamParams params ;
     
     private Field inField = null;
     private ComponentColorMap colorMap;
     
-    private int nFrames = 1;
-    private int segmentLength = 2;
-    private int frame = 0;
-    private int nStreamlines = 0;
-    private int nSegments = 1;
-    private int segSkip = 1;
-    private int dir = 0;
-    private boolean animating = false;
-    private boolean renderDone = true;
-    private boolean fromGUI = false;
-    private boolean ignoreUI = false;
-    private int outNNodes;
-    
-    private float[] inCoordVals;
     private float[] outCoords;
-    
-    private float[] inColorVals;
     int vlen = 1;
-    private float minV = 0, dv = 1;
-    private byte[] cMap;
     private float[] bgr = new float[3];
-    private byte[] outColors = null;
-    private float lineWidth = 1;
     private Color lastBgrColor = Color.BLACK;
     
-    private LineStripArray lineStrips = null;
-    private OpenShape3D lineShape = new OpenShape3D();
-    private OpenAppearance appearance = new OpenAppearance();
-    private OpenLineAttributes lineAttributes = new OpenLineAttributes(1.f, OpenLineAttributes.PATTERN_SOLID, true);
-    
-    private GUI computeGUI = null;
+    private AnimatedStreamGUI gui = null;
+    protected AnimatedStreamCore core;
     
     public AnimatedStream()
     {
-        parameters = params = new Params();
-        colorMap = params.getMap();
+        parameters = params = new AnimatedStreamParams();
+        colorMap = dataMappingParams.getColorMap0();
         colorMap.getComponentRange().setAddNull(true);
-        colorMap.addRenderEventListener(new RenderEventListener() {
+        colorMap.addRenderEventListener(new RenderEventListener()
+        {
             @Override
             public void renderExtentChanged(RenderEvent e)
             {
-                updateColoring();
+                if (core != null)
+                core.updateColors();
             }
-            
+
         });
         outObj.setName("animated streamlines");
-        params.addChangeListener(new ChangeListener()
-        {
-            @Override
-            public void stateChanged(ChangeEvent evt)
-            {
-                if (ignoreUI)
-                    return;
-                fromGUI = true;
-                if (params.getAnimate() != Params.STOP) {
-                    dir = params.getAnimate();
-                    new Thread(new Animation()).start();
-                } else {
-                    if (params.getLineWidth() != lineWidth)
-                    {
-                        lineWidth = params.getLineWidth();
-                        lineAttributes.setLineWidth(lineWidth);
-                    }
-                    createOutput();
-                }
-            }
-        });
         SwingInstancer.swingRunAndWait(new Runnable()
         {
+            @Override
             public void run()
             {
-                computeGUI = new GUI();
+                gui = new AnimatedStreamGUI();
+                gui.setParams(params);
+                gui.setDataMappingParams(dataMappingParams);
+                setPanel(gui);
             }
         });
-        colorMap.addRenderEventListener(new RenderEventListener() {
-            @Override
-            public void renderExtentChanged(RenderEvent e) {
-                if (outCoords != null)
-                    updateColoring();
-            }
-        });
-        computeGUI.setParams(params);
-        setPanel(computeGUI);
     }
-
-    private FrameRenderedListener frameRenderedListener = new FrameRenderedListener()
-    {
-        @Override
-        public void frameRendered(FrameRenderedEvent e)
-        {
-            renderDone = true;
-        }
-    };
     
     @Override
-    public ColorListener getBackgroundColorListener()
+    public FrameRenderedListener getFrameRenderedListener()
     {
-        return new ColorListener(){
+        return new FrameRenderedListener()
+        {
             @Override
-            public void colorChoosen(ColorEvent e) {
-                bgrColor = e.getSelectedColor();
-                if (bgrColor.equals(lastBgrColor))
-                    return;
-//                System.out.println("bgr changed");
-                bgr = bgrColor.getRGBColorComponents(bgr);
-                lastBgrColor = bgrColor;
-                if (outCoords != null)
-                    updateColoring();
+            public void frameRendered(FrameRenderedEvent e)
+            {
+                if (core != null)
+                    core.setRenderDone(true);
             }
-            
         };
     }
 
-    private class Animation implements Runnable
+    @Override
+    public ColorListener getBackgroundColorListener()
     {
+        return new ColorListener() {
 
-        @Override
-        public synchronized void run()
-        {
-            if (animating)
-                return;
-            animating = true;
-            while (params.getAnimate() != Params.STOP) {
-                renderDone = false;
-                frame = (frame + dir) % segSkip;
-                update();
-                Thread.yield();
-                try {
-                    while (!renderDone) {
-                        wait(10);
-                    }
-                    wait(params.getDelay() + 1);
-                } catch (InterruptedException c) {
-                    System.out.println("interrupt");
-                }
+            @Override
+            public void colorChoosen(ColorEvent e) {
+                if (core != null)
+                    core.setBgrColor(e.getSelectedColor());
             }
-            animating = false;
-        }
+        };
     }
     
     @Override
@@ -230,158 +146,24 @@ public class AnimatedStream  extends VisualizationModule
         outObj.setCreator(this);
         setOutputValue("outObj", new VNGeometryObject(outObj));
     }
-
-
-    private void updateValues()
-    {
-        Color3f defaultColor = colorMap.getDefaultColor();
-        float[] c = new float[3];
-        defaultColor.get(c);
-        byte[] defColor = new byte[]{(byte)(0xff & (int)(c[0] * 255)), 
-                                     (byte)(0xff & (int)(c[1] * 255)), 
-                                     (byte)(0xff & (int)(c[2] * 255))};
-        for (int iStreamline = 0, l = 0; iStreamline < nStreamlines; iStreamline++) 
-            for (int iSegment = 0; iSegment < nSegments; iSegment++) {
-                int m = iStreamline + nStreamlines * (frame + iSegment * segSkip - segmentLength);
-                for (int i = 0; i <= segmentLength; i++, m += nStreamlines, l += 3) {
-                    int mm = m;
-                    if (mm < 0)
-                        mm = iStreamline;
-                    if (m < 0)
-                        System.arraycopy(inCoordVals, 3 * mm, outCoords, l, 3);
-                    else
-                        System.arraycopy(inCoordVals, 3 * mm, outCoords, l, 3);
-                    if (inColorVals != null) {
-                        float v = 0;
-                        if (vlen == 1)
-                            v = inColorVals[mm];
-                        else {
-                            for (int j = 0; j < vlen; j++) 
-                                v += inColorVals[vlen * mm + 1] * inColorVals[vlen * mm + 1];
-                            v = (float)Math.sqrt(v);
-                        }
-                        int cmapInd = (int)((v - minV) * dv);
-                        if (cmapInd < 0)    cmapInd = 0; 
-                        if (cmapInd >= ColorMapManager.SAMPLING_TABLE)    
-                            cmapInd =  ColorMapManager.SAMPLING_TABLE - 1; 
-                        if (params.isCometEffect())
-                            for (int j = 0; j < 3; j++) 
-                                outColors[l + j] = (byte)(0xff & 
-                                        (i * (0xff & cMap[3 * cmapInd + j])) / segmentLength);
-                        else
-                            System.arraycopy(cMap, 3 * cmapInd, outColors, l, 3);
-                    }
-                    else {
-                        if (params.isCometEffect()) {
-                            float t = i / (float)segmentLength;
-                            for (int j = 0; j < 3; j++) 
-                                outColors[l + j] = (byte)(0xff & (int)(255 * (t * c[j] + (1 -t) * bgr[j])));
-                        }
-                        else
-                            System.arraycopy(defColor, 0, outColors, l, 3);
-                        
-                    }
-                }
-            }
-    }
-
-    private void update()
-    {
-        updateValues();
-        lineStrips.setCoordRefFloat(outCoords);
-        lineStrips.setColorRefByte(outColors);
-    }
-    
-    private void updateColoring()
-    {
-        DataArray mapArray = inField.getComponent(colorMap.getDataComponentName());
-        if (mapArray != null) {
-            inColorVals = mapArray.getRawArray().getFloatData();
-            vlen = mapArray.getVectorLength();
-            minV = colorMap.getDataMin();
-            cMap = colorMap.getRGBByteColorTable();
-            dv = ColorMapManager.SAMPLING_TABLE / (colorMap.getDataMax() - minV);
-        }
-        else
-            inColorVals = null;
-        lineAttributes.setLineWidth(lineWidth);
-        update();
-    }
-    
-    private void createOutput()
-    {
-        segmentLength = params.getSegmentLength() - 1;
-        segSkip = segmentLength + params.getGap();
-        nSegments = nFrames / segSkip;
-        outNNodes = nStreamlines * (segmentLength + 1) * nSegments;
-        frame = 0;   
-        inCoordVals = inField.getCurrentCoords().getData();
-        outCoords = new float[3 * outNNodes];
-        outColors =new byte[3 * outNNodes];
-        int[] lineLengths = new int[nStreamlines * nSegments];
-        Arrays.fill(lineLengths, segmentLength + 1);
-        outObj.clearAllGeometry();
-        lineShape.removeAllGeometries();
-        lineStrips = new LineStripArray(outNNodes,
-                                        GeometryArray.COORDINATES | GeometryArray.COLOR_3 | GeometryArray.BY_REFERENCE,
-                                        lineLengths);    
-        lineStrips.setCapability(GeometryArray.ALLOW_REF_DATA_READ);
-        lineStrips.setCapability(GeometryArray.ALLOW_REF_DATA_WRITE);
-        lineStrips.setCoordRefFloat(outCoords);
-        lineStrips.setColorRefByte(outColors);
-        params.getMap().setContainerSchema(inField.getSchema());
-        updateColoring();
-        lineShape.addGeometry(lineStrips);
-        appearance.setLineAttributes(lineAttributes);
-        lineShape.setAppearance(appearance);
-        outGroup.removeAllChildren();
-        outGroup.addChild(lineShape);
-        outObj.addNode(outGroup);
-    }
     
     @Override
     public void onActive()
     {
-        if (!fromGUI) {
-            if (getInputFirstValue("inField") == null)
-                return;
-            ignoreUI = true;
-            VNField input = ((VNField) getInputFirstValue("inField"));
-            if (inField != input.getField()) {
-                Field in = input.getField();
-                if (in == null){
-                        computeGUI.setInText("<html>Empty input field");
-                        computeGUI.setNFrames(0);
-                        return;
-                    }
-                if (in.getUserData() != null && 
-                    in.getUserData().length > 0 && 
-                    in.getUserData()[0].startsWith("streamlines field: ")) {
-                    inField = in;
-                    computeGUI.setInText("");
-                    String[] items = in.getUserData()[0].split(" +");
-                    nStreamlines = Integer.parseInt(items[2]);
-                    nFrames = (int)(in.getNNodes() / nStreamlines);
-                    inField = in;
-                } else {
-                    computeGUI.setInText("<html>Bad input field:<p>must have \"streamlines field:\" annotation</html>");
-                    computeGUI.setNFrames(0);
-                    return;
-                }
-                computeGUI.setNFrames(nFrames);
-                outObj.setExtents(inField.getExtents());
-            }
-            ignoreUI = false;
-        }
-        if (inField == null)
+        if (getInputFirstValue("inField") == null)
             return;
-        createOutput();
-        
-        fromGUI = false;
+        Field inFld = ((VNField) getInputFirstValue("inField")).getField();
+        if (inFld == null || inFld == inField || 
+            inFld.getUserData() == null ||
+            inFld.getUserData().length == 0 ||
+            !inFld.getUserData()[0].startsWith("streamlines field: ")) 
+            return;
+        inField = inFld;
+        dataMappingParams.setInData(inField, (DataContainerSchema)null);
+        params.clearParameterChangeListeners();
+        core = new AnimatedStreamCore(inField,  params, dataMappingParams);
+        outObj.clearAllGeometry();
+        outObj.addNode(core.getGeometry());
     }
 
-    public FrameRenderedListener getFrameRenderedListener()
-    {
-        return frameRenderedListener;
-    }
 }

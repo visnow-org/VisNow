@@ -83,7 +83,7 @@ public class MaskCore
                 outField.setMask(null);
             }
             else {
-                outField.setCurrentMask(inField.getCurrentMask());
+                outField.setMask(inField.getMask());
             }
             return;
         }
@@ -173,7 +173,7 @@ public class MaskCore
                 }
             }
         }
-        outField.setCurrentMask(mask);
+        outField.setMask(mask, 0);
         if (params.get(RECOMPUTE_MIN_MAX))
             for (DataArray da : outField.getComponents()) {
                 ArrayList<Float> times = new ArrayList<>(1);

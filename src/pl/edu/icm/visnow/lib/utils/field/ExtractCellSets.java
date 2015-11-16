@@ -83,7 +83,10 @@ public class ExtractCellSets
             return null;
         IrregularField out = new IrregularField(nOut);
         out.setNSpace(in.getNSpace());
-        out.setCurrentCoords(new FloatLargeArray(floatArrayCompact(in.getCurrentCoords() == null ? null : in.getCurrentCoords().getData(), in.getNSpace(), nOut, vpts)));
+        out.setCurrentCoords(new FloatLargeArray(floatArrayCompact(in.getCurrentCoords() == null ? 
+                                                                   null : 
+                                                                   in.getCurrentCoords().getData(), 
+                                                                   in.getNSpace(), nOut, vpts)));
         for (DataArray da : in.getComponents())
             if (da.isNumeric())
                 switch (da.getType()) {

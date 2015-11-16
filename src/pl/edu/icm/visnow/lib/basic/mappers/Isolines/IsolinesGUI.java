@@ -44,8 +44,7 @@ import javax.swing.event.ChangeListener;
 import pl.edu.icm.jscic.Field;
 import pl.edu.icm.jscic.IrregularField;
 import pl.edu.icm.jscic.RegularField;
-import pl.edu.icm.visnow.geometries.parameters.DataMappingParams;
-import pl.edu.icm.visnow.geometries.parameters.ColorComponentParams;
+import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.visnow.lib.templates.visualization.guis.VariablePresentation;
 import pl.edu.icm.visnow.lib.types.VNField;
 import pl.edu.icm.visnow.gui.events.BooleanChangeListener;
@@ -57,14 +56,14 @@ import pl.edu.icm.visnow.gui.events.BooleanEvent;
  */
 public class IsolinesGUI extends JPanel implements VariablePresentation
 {
-
     private Field inField = null;
     private IsolinesParams params = new IsolinesParams();
-    private DataMappingParams dataMappingParams = null;
-    private ColorComponentParams map0Params = null;
+    private String oldComponentName = "";
     private boolean[] aCS = null;
-    private float vMin = 0, vMax = 255;
-    private float physMin = 0, physMax = 255;
+    private float vMin = 0, vMax = 255, 
+                  oldMin = Float.NEGATIVE_INFINITY, oldMax = Float.POSITIVE_INFINITY;
+    private float physMin = 0, physMax = 255,
+                  oldPhysMin = Float.NEGATIVE_INFINITY, oldPhysMax = Float.POSITIVE_INFINITY;
     private boolean syncing = false;
     private BooleanChangeListener presentationListener = new BooleanChangeListener()
     {
@@ -87,7 +86,7 @@ public class IsolinesGUI extends JPanel implements VariablePresentation
     {
         initComponents();
         isoComponentSelector.setTitle("isoline component");
-        thresholdsEditor.setMaxRangeCount(10);
+        thresholdsEditor.setMaxRangeCount(2);
         thresholdsEditor.setStartSingle(false);
         thresholdsEditor.setValuePreferred(false);
         thresholdsEditor.addChangeListener(new ChangeListener()
@@ -234,17 +233,27 @@ public class IsolinesGUI extends JPanel implements VariablePresentation
 
     private void setDataComponent(int k)
     {
-        vMin = (float)inField.getComponent(k).getMinValue();
-        vMax = (float)inField.getComponent(k).getMaxValue();
-        physMin = (float)inField.getComponent(k).getPhysMinValue();
-        physMax = (float)inField.getComponent(k).getPhysMaxValue();
+        DataArray da = inField.getComponent(k);
+        vMin = (float)da.getPreferredMinValue();
+        vMax = (float)da.getPreferredMaxValue();
+        physMin = (float)da.getPreferredPhysMinValue();
+        physMax = (float)da.getPreferredPhysMaxValue();
+        if (da.getName().equals(oldComponentName) &&
+            vMin    == oldMin     && vMax    == oldMax &&
+            physMin == oldPhysMin && physMax == oldPhysMax)
+            return;
+        oldMin = vMin;
+        oldMax = vMax;
+        oldPhysMin = physMin;
+        oldPhysMax = physMax;
+        oldComponentName = da.getName();
         thresholdsEditor.setMinMax(vMin, vMax, physMin, physMax);
     }
 
     /**
      * Setter for property inField.
      *
-     * @param inField New value of property inField.
+     * @param in New value of property inField.
      */
     public void setInField(VNField in)
     {

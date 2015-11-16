@@ -447,7 +447,7 @@ public class ASCIIReader extends Reader
                 outField.addCellSet(cs);
                 outField.addComponent(DataArray.create(parts, 1, "parts"));
             }
-            outField.setCurrentCoords(coords);
+            outField.setCoords(coords, 0);
             if (extents != null)
                 outField.setExtents(extents);
             reader.close();

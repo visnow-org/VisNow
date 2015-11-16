@@ -238,7 +238,7 @@ public class ReadSTL extends OutFieldVisualizationModule
 
         out = new IrregularField(nNodes);
         out.setNSpace(3);
-        out.setCurrentCoords(coords);
+        out.setCoords(coords, 0);
         byte[] dummy = new byte[nNodes];
         out.addComponent(DataArray.create(dummy, 1, "dummy"));
         for (int n = 0; n < nObjects; n++) {

@@ -460,10 +460,7 @@ public class VisNowRegularFieldWriterCore extends FieldWriterCore
                 da = regularInField.getComponent(i);
                 if (!da.isNumeric())
                     continue;
-                headerWriter.printf(Locale.US, 
-                             "component %" + maxCmpNameLen + "s %7s", 
-                             da.getName().replace(' ', '_').replace('.', '_'), 
-                             da.getType().toString());
+                headerWriter.printf(Locale.US, "component %" + maxCmpNameLen + "s %7s", da.getName().replace(' ', '_').replace('.', '_'), dataTypes[da.getType().getValue()]);
                 if (da.getVectorLength() > 1)
                     if (da.getMatrixDims()[0] != da.getVectorLength()) {
                         headerWriter.print(", array " + da.getMatrixDims()[0]);

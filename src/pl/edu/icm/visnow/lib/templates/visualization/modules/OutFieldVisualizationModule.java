@@ -78,6 +78,7 @@ public abstract class OutFieldVisualizationModule extends VisualizationModule
     protected FieldVisualizationGUI ui;
     protected OpenBranchGroup outGroup = null;
     protected LocalToWindow locToWin = null;
+    
 
     /**
      * Creates a new instance of VisualizationModule
@@ -104,6 +105,8 @@ public abstract class OutFieldVisualizationModule extends VisualizationModule
         });
         irregularFieldGeometry.setPresentationParams(presentationParams);
         timestamp = TimeStamper.getTimestamp();
+        outObj.setName("object" + timestamp);
+        
         projectionListener = new ProjectionListener()
         {
             @Override
@@ -114,9 +117,8 @@ public abstract class OutFieldVisualizationModule extends VisualizationModule
                     ((RegularField3DGeometry) fieldGeometry).updateProjection(locToWin);
             }
         };
-        outObj.setName("object" + timestamp);
     }
-
+    
     protected synchronized void show()
     {
         if (fieldGeometry == null)
@@ -145,14 +147,6 @@ public abstract class OutFieldVisualizationModule extends VisualizationModule
         if (parameters.getParameter(PresentationParams.VNA_PARAMETER_NAME.getName()) != null)
             presentationParamString = parameters.get(PresentationParams.VNA_PARAMETER_NAME);
 //        if (!presentationParamString.isEmpty()) {
-//            synchronized (parameters) {
-//                parameters.setParameterActive(false);
-//                parameters.set(PresentationParams.VNA_PARAMETER_NAME, "");
-//                parameters.setParameterActive(true);
-//            }
-//            presentationParams.restorePassivelyValuesFrom(presentationParamString);
-//        }
-
         outObj.clearAllGeometry();
         outObj.clearGeometries2D();
         if (outField == null)
@@ -173,19 +167,26 @@ public abstract class OutFieldVisualizationModule extends VisualizationModule
         }
 
         if (outField instanceof RegularField) {
+            boolean isVolumeRenderable = false;
             outIrregularField = null;
             outRegularField = (RegularField) outField;
             int dimCount = outRegularField.getDimNum();
-            if (dimCount == 3 && !outRegularField.hasCoords())
+            if (dimCount == 3 && !outRegularField.hasCoords()) {
                 dataMappingParams.getTransparencyParams().getComponentRange().setAddNull(false);
+                isVolumeRenderable = true;
+            }
             if (regularFieldGeometry == null || regularFieldGeometry.getDimension() != dimCount)
                 regularFieldGeometry = RegularFieldGeometry.create(outRegularField);
             regularFieldGeometry.setIgnoreUpdate(true);
             presentationParams.setInField(outRegularField);
-            if (!presentationParamString.isEmpty()) presentationParams.restorePassivelyValuesFrom(presentationParamString);
+            if (!presentationParamString.isEmpty()) 
+                presentationParams.restorePassivelyValuesFrom(presentationParamString);
             regularFieldGeometry.setFieldDisplayParams(presentationParams);
             regularFieldGeometry.setField(outRegularField);
             regularFieldGeometry.setIgnoreUpdate(false);
+            if (isVolumeRenderable && regularFieldGeometry instanceof RegularField3DGeometry)
+                lightDirectionListener = 
+                        ((RegularField3DGeometry)regularFieldGeometry).getLightDirectionListener();
             fieldGeometry = regularFieldGeometry;
         }
 //        if (!presentationParamString.isEmpty()) presentationParams.restorePassivelyValuesFrom(presentationParamString);

@@ -287,7 +287,7 @@ public class SplineInterpolation extends OutFieldVisualizationModule
                                 setProgress(e.getVal());
                             }
                         });
-                    outputField.setCurrentCoords(spUtil.splineInterpolate());
+                    outputField.setCoords(spUtil.splineInterpolate(), 0);
                 } else {
                     float[][] inAffine = inField.getAffine();
                     float[][] outAffine = new float[4][3];
@@ -335,7 +335,7 @@ public class SplineInterpolation extends OutFieldVisualizationModule
                                 setProgress(e.getVal());
                             }
                         });
-                    outputField.setCurrentCoords(spUtil.splineInterpolate());
+                    outputField.setCoords(spUtil.splineInterpolate(), 0);
                 } else {
                     float[][] inAffine = inField.getAffine();
                     float[][] outAffine = new float[4][3];

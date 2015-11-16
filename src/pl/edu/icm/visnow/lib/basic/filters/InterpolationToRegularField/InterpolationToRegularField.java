@@ -853,7 +853,7 @@ public class InterpolationToRegularField extends OutFieldVisualizationModule
             outDA.setPreferredRanges(da.getPreferredMinValue(), da.getPreferredMaxValue(), da.getPreferredPhysMinValue(), da.getPreferredPhysMaxValue());
             outRegularField.addComponent(outDA);
         }
-        outRegularField.setCurrentMask(valid);
+        outRegularField.setMask(valid, 0);
         outRegularField.setExtents(extents);
     }
 
@@ -986,7 +986,7 @@ public class InterpolationToRegularField extends OutFieldVisualizationModule
             outDA.setPreferredRanges(da.getPreferredMinValue(), da.getPreferredMaxValue(), da.getPreferredPhysMinValue(), da.getPreferredPhysMaxValue());
             outRegularField.addComponent(outDA);
         }
-        outRegularField.setCurrentMask(valid);
+        outRegularField.setMask(valid, 0);
         outRegularField.setExtents(boxExtents, false);
     }
 

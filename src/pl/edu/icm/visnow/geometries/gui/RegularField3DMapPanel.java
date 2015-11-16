@@ -37,6 +37,7 @@
  exception statement from your version.
  */
 //</editor-fold>
+
 package pl.edu.icm.visnow.geometries.gui;
 
 import pl.edu.icm.visnow.geometries.parameters.RegularField3DParams;
@@ -66,8 +67,7 @@ public class RegularField3DMapPanel extends javax.swing.JPanel
      */
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
-    private void initComponents()
-    {
+    private void initComponents() {
         java.awt.GridBagConstraints gridBagConstraints;
 
         dataPanel = new javax.swing.JPanel();
@@ -90,6 +90,8 @@ public class RegularField3DMapPanel extends javax.swing.JPanel
         gridDensityBox = new javax.swing.JComboBox();
         lineWidthSlider = new javax.swing.JSlider();
         outlineBox = new javax.swing.JCheckBox();
+        volumeShadingGUI = new pl.edu.icm.visnow.geometries.gui.VolumeShadingGUI();
+        jPanel1 = new javax.swing.JPanel();
 
         setBorder(javax.swing.BorderFactory.createEtchedBorder());
         setRequestFocusEnabled(false);
@@ -98,10 +100,8 @@ public class RegularField3DMapPanel extends javax.swing.JPanel
         dataPanel.setLayout(new java.awt.GridBagLayout());
 
         gridTypeCombo.setModel(new javax.swing.DefaultComboBoxModel(new String[] { "no grid", "point grid", "line grid", "volume rendering" }));
-        gridTypeCombo.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        gridTypeCombo.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 gridTypeComboActionPerformed(evt);
             }
         });
@@ -126,10 +126,8 @@ public class RegularField3DMapPanel extends javax.swing.JPanel
         showExternFacesPanel.setLayout(new java.awt.GridBagLayout());
 
         iMinSurfBox.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
-        iMinSurfBox.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        iMinSurfBox.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 iMinSurfBoxActionPerformed(evt);
             }
         });
@@ -141,10 +139,8 @@ public class RegularField3DMapPanel extends javax.swing.JPanel
         showExternFacesPanel.add(iMinSurfBox, gridBagConstraints);
 
         iMaxSurfBox.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
-        iMaxSurfBox.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        iMaxSurfBox.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 iMaxSurfBoxActionPerformed(evt);
             }
         });
@@ -156,10 +152,8 @@ public class RegularField3DMapPanel extends javax.swing.JPanel
         showExternFacesPanel.add(iMaxSurfBox, gridBagConstraints);
 
         jMinSurfBox.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
-        jMinSurfBox.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        jMinSurfBox.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 jMinSurfBoxActionPerformed(evt);
             }
         });
@@ -171,10 +165,8 @@ public class RegularField3DMapPanel extends javax.swing.JPanel
         showExternFacesPanel.add(jMinSurfBox, gridBagConstraints);
 
         jMaxSurfBox.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
-        jMaxSurfBox.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        jMaxSurfBox.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 jMaxSurfBoxActionPerformed(evt);
             }
         });
@@ -185,10 +177,8 @@ public class RegularField3DMapPanel extends javax.swing.JPanel
         showExternFacesPanel.add(jMaxSurfBox, gridBagConstraints);
 
         kMaxSurfBox.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
-        kMaxSurfBox.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        kMaxSurfBox.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 kMaxSurfBoxActionPerformed(evt);
             }
         });
@@ -199,10 +189,8 @@ public class RegularField3DMapPanel extends javax.swing.JPanel
         showExternFacesPanel.add(kMaxSurfBox, gridBagConstraints);
 
         kMinSurfBox.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
-        kMinSurfBox.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        kMinSurfBox.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 kMinSurfBoxActionPerformed(evt);
             }
         });
@@ -270,10 +258,8 @@ public class RegularField3DMapPanel extends javax.swing.JPanel
         faceMapCombo.setMinimumSize(new java.awt.Dimension(122, 40));
         faceMapCombo.setOpaque(false);
         faceMapCombo.setPreferredSize(new java.awt.Dimension(122, 40));
-        faceMapCombo.addItemListener(new java.awt.event.ItemListener()
-        {
-            public void itemStateChanged(java.awt.event.ItemEvent evt)
-            {
+        faceMapCombo.addItemListener(new java.awt.event.ItemListener() {
+            public void itemStateChanged(java.awt.event.ItemEvent evt) {
                 faceMapComboItemStateChanged(evt);
             }
         });
@@ -284,10 +270,8 @@ public class RegularField3DMapPanel extends javax.swing.JPanel
         add(faceMapCombo, gridBagConstraints);
 
         boxDisplayCombo.setModel(new javax.swing.DefaultComboBoxModel(new String[] { "no extern faces", "inside of box", "box", "selected faces" }));
-        boxDisplayCombo.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        boxDisplayCombo.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 boxDisplayComboActionPerformed(evt);
             }
         });
@@ -298,10 +282,8 @@ public class RegularField3DMapPanel extends javax.swing.JPanel
         gridBagConstraints.insets = new java.awt.Insets(4, 0, 0, 0);
         add(boxDisplayCombo, gridBagConstraints);
 
-        colorEditor.addChangeListener(new javax.swing.event.ChangeListener()
-        {
-            public void stateChanged(javax.swing.event.ChangeEvent evt)
-            {
+        colorEditor.addChangeListener(new javax.swing.event.ChangeListener() {
+            public void stateChanged(javax.swing.event.ChangeEvent evt) {
                 colorEditorStateChanged(evt);
             }
         });
@@ -313,10 +295,8 @@ public class RegularField3DMapPanel extends javax.swing.JPanel
         add(colorEditor, gridBagConstraints);
 
         gridDensityBox.setModel(new javax.swing.DefaultComboBoxModel(new String[] { "coarse", "fine", "very fine" }));
-        gridDensityBox.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        gridDensityBox.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 gridDensityBoxActionPerformed(evt);
             }
         });
@@ -331,10 +311,8 @@ public class RegularField3DMapPanel extends javax.swing.JPanel
         lineWidthSlider.setPaintTicks(true);
         lineWidthSlider.setValue(10);
         lineWidthSlider.setBorder(javax.swing.BorderFactory.createTitledBorder("line/point width"));
-        lineWidthSlider.addChangeListener(new javax.swing.event.ChangeListener()
-        {
-            public void stateChanged(javax.swing.event.ChangeEvent evt)
-            {
+        lineWidthSlider.addChangeListener(new javax.swing.event.ChangeListener() {
+            public void stateChanged(javax.swing.event.ChangeEvent evt) {
                 lineWidthSliderStateChanged(evt);
             }
         });
@@ -347,10 +325,8 @@ public class RegularField3DMapPanel extends javax.swing.JPanel
 
         outlineBox.setSelected(true);
         outlineBox.setText("show outline");
-        outlineBox.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        outlineBox.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 outlineBoxActionPerformed(evt);
             }
         });
@@ -359,6 +335,20 @@ public class RegularField3DMapPanel extends javax.swing.JPanel
         gridBagConstraints.gridy = 0;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         add(outlineBox, gridBagConstraints);
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 5;
+        gridBagConstraints.gridwidth = 2;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        add(volumeShadingGUI, gridBagConstraints);
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 6;
+        gridBagConstraints.gridwidth = 2;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
+        gridBagConstraints.weightx = 1.0;
+        gridBagConstraints.weighty = 1.0;
+        add(jPanel1, gridBagConstraints);
     }// </editor-fold>//GEN-END:initComponents
 
     private void iMinSurfBoxActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_iMinSurfBoxActionPerformed
@@ -401,7 +391,10 @@ public class RegularField3DMapPanel extends javax.swing.JPanel
     {//GEN-HEADEREND:event_gridTypeComboActionPerformed
         int k = gridTypeCombo.getSelectedIndex();
         params.setGridType(k);
-        gridDensityBox.setVisible(k == 1 || k == 2);
+        gridDensityBox.setVisible(k == RegularField3DParams.GRID_TYPE_POINTS || 
+                                  k == RegularField3DParams.GRID_TYPE_LINES);
+        volumeShadingGUI.setVisible(k == RegularField3DParams.RENDER_VOLUME &&
+                                    params.isVolumeRenderingPossible());
     }//GEN-LAST:event_gridTypeComboActionPerformed
 
     private void faceMapComboItemStateChanged(java.awt.event.ItemEvent evt)//GEN-FIRST:event_faceMapComboItemStateChanged
@@ -442,6 +435,7 @@ public class RegularField3DMapPanel extends javax.swing.JPanel
     public void setParams(RegularField3DParams params)
     {
         this.params = params;
+        volumeShadingGUI.setParams(params.getVolumeShadingParams());
         params.setGui(this);
     }
 
@@ -493,6 +487,10 @@ public class RegularField3DMapPanel extends javax.swing.JPanel
         
     }
 
+    public VolumeShadingGUI getVolumeShadingGUI() {
+        return volumeShadingGUI;
+    }
+    
     // Variables declaration - do not modify//GEN-BEGIN:variables
     protected javax.swing.JComboBox boxDisplayCombo;
     protected pl.edu.icm.visnow.gui.widgets.ColorEditor colorEditor;
@@ -509,11 +507,13 @@ public class RegularField3DMapPanel extends javax.swing.JPanel
     protected javax.swing.JLabel jLabel9;
     protected javax.swing.JCheckBox jMaxSurfBox;
     protected javax.swing.JCheckBox jMinSurfBox;
+    protected javax.swing.JPanel jPanel1;
     protected javax.swing.JCheckBox kMaxSurfBox;
     protected javax.swing.JCheckBox kMinSurfBox;
     protected javax.swing.JSlider lineWidthSlider;
     protected javax.swing.JCheckBox outlineBox;
     protected javax.swing.JPanel showExternFacesPanel;
+    protected pl.edu.icm.visnow.geometries.gui.VolumeShadingGUI volumeShadingGUI;
     // End of variables declaration//GEN-END:variables
 
 }

@@ -87,12 +87,6 @@ abstract public class FieldGeometry extends DataMappedGeometryObject
 
     abstract public void updateGeometry(Field inField);
 
-    abstract public void updateCoords(boolean force);
-
-    abstract public void updateCoords(float[] coords);
-
-    abstract public void updateCoords();
-
     abstract public void updateDataMap();
 
     abstract public OpenBranchGroup getGeometry();
@@ -116,4 +110,11 @@ abstract public class FieldGeometry extends DataMappedGeometryObject
     {
         this.ignoreUpdate = ignoreUpdate;
     }
+    
+    abstract public void updateCoords(boolean force);
+
+    abstract public void updateCoords(float[] coords);
+
+    abstract public void updateCoords();
+
 }

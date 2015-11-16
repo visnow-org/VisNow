@@ -208,7 +208,7 @@ public class CoordsFromDataCore
         if (inField instanceof RegularField)
             updateRegularField((RegularField) inField, (RegularField) outField);
         outField.setNSpace(3);
-        outField.setCurrentCoords(new FloatLargeArray(coords));
+        outField.setCoords(new FloatLargeArray(coords), 0);
         outField.setAxesNames(axesNames);
     }
 

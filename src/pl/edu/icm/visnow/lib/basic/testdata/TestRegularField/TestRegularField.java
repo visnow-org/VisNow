@@ -55,7 +55,7 @@ import pl.edu.icm.visnow.engine.core.Parameter;
 import pl.edu.icm.visnow.engine.core.ParameterChangeListener;
 import pl.edu.icm.visnow.engine.core.Parameters;
 import static pl.edu.icm.visnow.lib.basic.testdata.TestRegularField.TestRegularFieldShared.*;
-import static java.lang.Math.*;
+import static org.apache.commons.math3.util.FastMath.*;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
 import pl.edu.icm.visnow.geometries.parameters.RenderingParams;
 
@@ -170,13 +170,13 @@ public class TestRegularField extends OutFieldVisualizationModule
                 break;
             case 1:
                 dataArrays = TestRegularField1DCore.createDataArrays(resolution, components, randoms, progressAgent);
-                FloatLargeArray coords = new FloatLargeArray(3 * (long)resolution);
+                FloatLargeArray coords = new FloatLargeArray(3 * resolution);
                 for (long i = 0; i < resolution; i++) {
                     double s = 0;
-                    float dd = 1.f / resolution;
-                    coords.setFloat(3 * i, (float)(cos(3 * i * dd + s) + cos(10 * i * dd + s)));
-                    coords.setFloat(3 * i + 1, (float) sin(3 * i * dd + s));
-                    coords.setFloat(3 * i + 2, 2.5f * (float) sqrt(i * dd));
+                    float dd = 5.f / resolution;
+                    coords.set(3 * i, (float)(cos(3 * i * dd + s) + .1 * cos(10 * i * dd + s)));
+                    coords.set(3 * i + 1, (float) sin(3 * i * dd + s));
+                    coords.set(3 * i + 2, (float)(abs(i - resolution / 2) * dd) * (float)(abs(i - resolution / 2) * dd));
                 }
                 outRegularField.setCurrentCoords(coords);
                 break;

@@ -1,0 +1,349 @@
+//<editor-fold defaultstate="collapsed" desc=" COPYRIGHT AND LICENSE ">
+/* VisNow
+ Copyright (C) 2006-2014 University of Warsaw, ICM
+
+ This file is part of GNU Classpath.
+
+ GNU Classpath is free software; you can redistribute it and/or modify
+ it under the terms of the GNU General Public License as published by
+ the Free Software Foundation; either version 2, or (at your option)
+ any later version.
+
+ GNU Classpath is distributed in the hope that it will be useful, but
+ WITHOUT ANY WARRANTY; without even the implied warranty of
+ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+ General Public License for more details.
+
+ You should have received a copy of the GNU General Public License
+ along with GNU Classpath; see the file COPYING.  If not, write to the
+ University of Warsaw, Interdisciplinary Centre for Mathematical and
+ Computational Modelling, Pawinskiego 5a, 02-106 Warsaw, Poland.
+
+ Linking this library statically or dynamically with other modules is
+ making a combined work based on this library.  Thus, the terms and
+ conditions of the GNU General Public License cover the whole
+ combination.
+
+ As a special exception, the copyright holders of this library give you
+ permission to link this library with independent modules to produce an
+ executable, regardless of the license terms of these independent
+ modules, and to copy and distribute the resulting executable under
+ terms of your choice, provided that you also meet, for each linked
+ independent module, the terms and conditions of the license of that
+ module.  An independent module is a module which is not derived from
+ or based on this library.  If you modify this library, you may extend
+ this exception to your version of the library, but you are not
+ obligated to do so.  If you do not wish to do so, delete this
+ exception statement from your version.
+ */
+//</editor-fold>
+package pl.edu.icm.visnow.lib.basic.mappers.FlowVisualization;
+
+import java.awt.CardLayout;
+import pl.edu.icm.visnow.engine.core.ParameterProxy;
+import pl.edu.icm.visnow.geometries.parameters.DataMappingParams;
+import pl.edu.icm.visnow.gui.widgets.SectionHeader;
+import pl.edu.icm.visnow.lib.utils.flowAnimationUtils.AnimatedStreamParams;
+import static pl.edu.icm.visnow.lib.utils.flowAnimationUtils.StreamlinesShared.*;
+import pl.edu.icm.visnow.lib.utils.flowAnimationUtils.GlyphFlowParams;
+
+/**
+ *
+ * @author Krzysztof S. Nowinski, University of Warsaw ICM
+ * <p>
+ * Revisions above 564 modified by Szymon Jaranowski (s.jaranowski@icm.edu.pl),
+ * University of Warsaw, Interdisciplinary Centre for Mathematical and Computational Modelling
+ */
+public class GUI extends javax.swing.JPanel
+{
+    private ParameterProxy parameterProxy = null;
+    private DataMappingParams dataMappingParams;
+    private boolean streamlinesReady = false;
+
+    public GUI()
+    {
+        initComponents();
+        presentationChoicePanel.setVisible(streamlinesReady);
+        dynamicPresentationPanel.setVisible(streamlinesReady);
+    }
+
+    /**
+     * Bind parameterproxy to this gui
+     *
+     * @param targetParameterProxy proxy to target parameters
+     */
+    public void setParameterProxy(ParameterProxy targetParameterProxy)
+    {
+        streamlinesGUI.setParameterProxy(targetParameterProxy);
+        this.parameterProxy = targetParameterProxy;
+    }
+    
+    void update(ParameterProxy p, boolean setRunButtonPending)
+    {
+        streamlinesGUI.update(p, setRunButtonPending);
+        
+        switch (p.get(ANIMATION_TYPE)) {
+        case 0:
+            streamlinesButton.setSelected(true);
+            break;
+        case 1:
+            animatedStreamlinesButton.setSelected(true);
+            break;
+        case 2:
+            glyphFlowButton.setSelected(true);
+            break;
+        default:
+        }
+    }
+    
+    public void streamlinesStatus(boolean streamlinesReady) {
+        this.streamlinesReady = streamlinesReady;
+        presentationChoicePanel.setVisible(streamlinesReady);
+        streamlinesButton.setSelected(true);
+        colormapLegendGUI.setEnabled(streamlinesReady);
+        panelsUpdate();
+    }
+    
+    public void setFlowPresentationParams(AnimatedStreamParams animatedStreamParams,
+                                          GlyphFlowParams glyphFlowParams)
+    {
+        animatedStreamGUI.setParams(animatedStreamParams);
+        glyphFlowGUI.setParams(glyphFlowParams);
+    }
+    
+    public void setDataMappingParams(DataMappingParams dataMappingParams)
+    {
+        this.dataMappingParams = dataMappingParams;
+        colormapPanel.setMap(dataMappingParams.getColorMap0());
+        colormapLegendGUI.setParams(dataMappingParams.getColormapLegendParameters());
+    }
+
+    /**
+     * This method is called from within the constructor to
+     * initialize the form.
+     * WARNING: Do NOT modify this code. The content of this method is
+     * always regenerated by the Form Editor.
+     */
+    @SuppressWarnings("unchecked")
+    // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
+    private void initComponents() {
+        java.awt.GridBagConstraints gridBagConstraints;
+
+        buttonGroup1 = new javax.swing.ButtonGroup();
+        filler = new javax.swing.Box.Filler(new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 32767));
+        jTabbedPane1 = new javax.swing.JTabbedPane();
+        jPanel1 = new javax.swing.JPanel();
+        streamlinesGUI = new pl.edu.icm.visnow.lib.utils.flowAnimationUtils.StreamlinesGUI();
+        downsizePanel = new javax.swing.JPanel();
+        presentationChoicePanel = new javax.swing.JPanel();
+        streamlinesButton = new javax.swing.JRadioButton();
+        animatedStreamlinesButton = new javax.swing.JRadioButton();
+        glyphFlowButton = new javax.swing.JRadioButton();
+        dynamicPresentationPanel = new javax.swing.JPanel();
+        jPanel3 = new javax.swing.JPanel();
+        animatedStreamGUI = new pl.edu.icm.visnow.lib.basic.mappers.FlowVisualization.AnimatedStreamGUI();
+        jPanel4 = new javax.swing.JPanel();
+        glyphFlowGUI = new pl.edu.icm.visnow.lib.basic.mappers.FlowVisualization.GlyphFlowGUI();
+        jPanel2 = new javax.swing.JPanel();
+        colormapPanel = new pl.edu.icm.visnow.geometries.gui.ComponentColormappingPanel();
+        filler1 = new javax.swing.Box.Filler(new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 32767));
+        legendSectionHeader = new pl.edu.icm.visnow.gui.widgets.SectionHeader();
+        colormapLegendGUI = new pl.edu.icm.visnow.geometries.gui.ColormapLegendGUI();
+
+        setLayout(new java.awt.GridBagLayout());
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 8;
+        gridBagConstraints.weighty = 1.0;
+        add(filler, gridBagConstraints);
+
+        jPanel1.setLayout(new java.awt.GridBagLayout());
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 0;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
+        jPanel1.add(streamlinesGUI, gridBagConstraints);
+
+        downsizePanel.setMinimumSize(new java.awt.Dimension(10, 65));
+        downsizePanel.setOpaque(false);
+        downsizePanel.setLayout(new java.awt.CardLayout());
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
+        gridBagConstraints.weightx = 1.0;
+        jPanel1.add(downsizePanel, gridBagConstraints);
+
+        presentationChoicePanel.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "presentation", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Dialog", 0, 12))); // NOI18N
+        presentationChoicePanel.setLayout(new java.awt.GridLayout(3, 0));
+
+        buttonGroup1.add(streamlinesButton);
+        streamlinesButton.setSelected(true);
+        streamlinesButton.setText("static (streamlines)");
+        streamlinesButton.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                streamlinesButtonActionPerformed(evt);
+            }
+        });
+        presentationChoicePanel.add(streamlinesButton);
+
+        buttonGroup1.add(animatedStreamlinesButton);
+        animatedStreamlinesButton.setText("animated streamlines");
+        animatedStreamlinesButton.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                animatedStreamlinesButtonActionPerformed(evt);
+            }
+        });
+        presentationChoicePanel.add(animatedStreamlinesButton);
+
+        buttonGroup1.add(glyphFlowButton);
+        glyphFlowButton.setText("streamlines and glyph flow");
+        glyphFlowButton.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                glyphFlowButtonActionPerformed(evt);
+            }
+        });
+        presentationChoicePanel.add(glyphFlowButton);
+
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 6;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        jPanel1.add(presentationChoicePanel, gridBagConstraints);
+
+        dynamicPresentationPanel.setBorder(javax.swing.BorderFactory.createEtchedBorder());
+        dynamicPresentationPanel.setLayout(new java.awt.CardLayout());
+
+        jPanel3.setLayout(new java.awt.BorderLayout());
+        jPanel3.add(animatedStreamGUI, java.awt.BorderLayout.CENTER);
+
+        dynamicPresentationPanel.add(jPanel3, "animatedStreamPanel");
+
+        jPanel4.setLayout(new java.awt.BorderLayout());
+
+        glyphFlowGUI.setMinimumSize(new java.awt.Dimension(190, 430));
+        glyphFlowGUI.setPreferredSize(new java.awt.Dimension(200, 442));
+        jPanel4.add(glyphFlowGUI, java.awt.BorderLayout.CENTER);
+
+        dynamicPresentationPanel.add(jPanel4, "glyphFlowPanel");
+
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 7;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
+        jPanel1.add(dynamicPresentationPanel, gridBagConstraints);
+
+        jTabbedPane1.addTab("content", jPanel1);
+
+        jPanel2.setLayout(new java.awt.GridBagLayout());
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        gridBagConstraints.anchor = java.awt.GridBagConstraints.FIRST_LINE_START;
+        gridBagConstraints.weightx = 1.0;
+        jPanel2.add(colormapPanel, gridBagConstraints);
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 3;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.VERTICAL;
+        gridBagConstraints.weighty = 1.0;
+        jPanel2.add(filler1, gridBagConstraints);
+
+        legendSectionHeader.setExpanded(false);
+        legendSectionHeader.setText("Legend");
+        legendSectionHeader.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener() {
+            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt) {
+            }
+            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt) {
+                legendSectionHeaderUserChangeAction(evt);
+            }
+        });
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 1;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        gridBagConstraints.weightx = 1.0;
+        jPanel2.add(legendSectionHeader, gridBagConstraints);
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 2;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        gridBagConstraints.insets = new java.awt.Insets(0, 4, 0, 4);
+        jPanel2.add(colormapLegendGUI, gridBagConstraints);
+
+        jTabbedPane1.addTab("datamap", jPanel2);
+
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        gridBagConstraints.weightx = 1.0;
+        add(jTabbedPane1, gridBagConstraints);
+    }// </editor-fold>//GEN-END:initComponents
+
+    private void streamlinesButtonActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_streamlinesButtonActionPerformed
+    {//GEN-HEADEREND:event_streamlinesButtonActionPerformed
+        presentationSelected();
+        parameterProxy.set(ANIMATION_TYPE, NO_ANIMATION);
+    }//GEN-LAST:event_streamlinesButtonActionPerformed
+
+    private void animatedStreamlinesButtonActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_animatedStreamlinesButtonActionPerformed
+    {//GEN-HEADEREND:event_animatedStreamlinesButtonActionPerformed
+        presentationSelected();
+        parameterProxy.set(ANIMATION_TYPE, STREAM_ANIMATION);
+    }//GEN-LAST:event_animatedStreamlinesButtonActionPerformed
+
+    private void glyphFlowButtonActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_glyphFlowButtonActionPerformed
+    {//GEN-HEADEREND:event_glyphFlowButtonActionPerformed
+        presentationSelected();
+        parameterProxy.set(ANIMATION_TYPE, GLYPH_ANIMATION);
+    }//GEN-LAST:event_glyphFlowButtonActionPerformed
+
+    private void legendSectionHeaderUserChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt) {//GEN-FIRST:event_legendSectionHeaderUserChangeAction
+        panelsUpdate();
+        if (evt.getEventType() == SectionHeader.EVENT_CHECKBOX_SWITCHED)
+        colormapLegendGUI.processEnable(legendSectionHeader.isSelected());
+    }//GEN-LAST:event_legendSectionHeaderUserChangeAction
+
+    private void panelsUpdate()
+    {
+        colormapLegendGUI.setVisible(streamlinesReady && legendSectionHeader.isExpanded());
+        colormapLegendGUI.setEnabled(streamlinesReady && legendSectionHeader.isSelected());
+    }
+        
+    private void presentationSelected()
+    {
+        if (streamlinesButton.isSelected()) {
+            dynamicPresentationPanel.setVisible(false);
+        }
+        else {
+            CardLayout cl = (CardLayout)(dynamicPresentationPanel.getLayout());
+            cl.show(dynamicPresentationPanel, animatedStreamlinesButton.isSelected() ? "animatedStreamPanel" : "glyphFlowPanel");
+            dynamicPresentationPanel.setVisible(true);
+        }
+    }
+
+    public GlyphFlowGUI getGlyphFlowGUI() {
+        return glyphFlowGUI;
+    }
+    
+    
+    // Variables declaration - do not modify//GEN-BEGIN:variables
+    private pl.edu.icm.visnow.lib.basic.mappers.FlowVisualization.AnimatedStreamGUI animatedStreamGUI;
+    private javax.swing.JRadioButton animatedStreamlinesButton;
+    private javax.swing.ButtonGroup buttonGroup1;
+    private pl.edu.icm.visnow.geometries.gui.ColormapLegendGUI colormapLegendGUI;
+    private pl.edu.icm.visnow.geometries.gui.ComponentColormappingPanel colormapPanel;
+    private javax.swing.JPanel downsizePanel;
+    private javax.swing.JPanel dynamicPresentationPanel;
+    private javax.swing.Box.Filler filler;
+    private javax.swing.Box.Filler filler1;
+    private javax.swing.JRadioButton glyphFlowButton;
+    private pl.edu.icm.visnow.lib.basic.mappers.FlowVisualization.GlyphFlowGUI glyphFlowGUI;
+    private javax.swing.JPanel jPanel1;
+    private javax.swing.JPanel jPanel2;
+    private javax.swing.JPanel jPanel3;
+    private javax.swing.JPanel jPanel4;
+    private javax.swing.JTabbedPane jTabbedPane1;
+    private pl.edu.icm.visnow.gui.widgets.SectionHeader legendSectionHeader;
+    private javax.swing.JPanel presentationChoicePanel;
+    private javax.swing.JRadioButton streamlinesButton;
+    private pl.edu.icm.visnow.lib.utils.flowAnimationUtils.StreamlinesGUI streamlinesGUI;
+    // End of variables declaration//GEN-END:variables
+}

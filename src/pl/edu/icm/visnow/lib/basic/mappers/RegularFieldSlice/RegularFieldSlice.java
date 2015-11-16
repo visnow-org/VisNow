@@ -40,7 +40,6 @@
 package pl.edu.icm.visnow.lib.basic.mappers.RegularFieldSlice;
 
 import java.util.Arrays;
-import javax.media.j3d.J3DGraphics2D;
 import org.apache.log4j.Logger;
 import pl.edu.icm.jscic.RegularField;
 import pl.edu.icm.visnow.engine.core.InputEgg;
@@ -48,8 +47,6 @@ import pl.edu.icm.visnow.engine.core.OutputEgg;
 import pl.edu.icm.visnow.engine.core.Parameter;
 import pl.edu.icm.visnow.engine.core.ParameterChangeListener;
 import pl.edu.icm.visnow.engine.core.Parameters;
-import pl.edu.icm.visnow.geometries.objects.Geometry2D;
-import pl.edu.icm.visnow.geometries.utils.transform.LocalToWindow;
 import static pl.edu.icm.visnow.lib.basic.mappers.RegularFieldSlice.RegularFieldSliceShared.*;
 import pl.edu.icm.visnow.lib.templates.visualization.modules.OutFieldVisualizationModule;
 import pl.edu.icm.visnow.lib.types.VNRegularField;
@@ -111,23 +108,7 @@ public class RegularFieldSlice extends OutFieldVisualizationModule
         };
         
     }
-
-//    private void update()//boolean updateSlice)
-//    {
-////        if (updateSlice && !SliceRegularField.sliceUpdate(inField, params.getAxis(), params.getSlice(), outRegularField)) {
-////        int axis = parameters.get(SELECTED_AXIS) == Axis.I ? 0 : parameters.get(SELECTED_AXIS) == Axis.J ? 1 : 2;
-////
-////        if (updateSlice && !SliceRegularField.sliceUpdate(inField, axis, parameters.get(SLICE_INDEX), outRegularField)) {
-////            //reset out field if slice is incorrect (out of range)
-////            setOutputValue("outField", null);
-////            outField = null;
-////            outRegularField = null;
-////            outObj.clearAllGeometry();
-////        } else {
-//        updateMinMax();
-//        setOutputValue("outField", new VNRegularField(outRegularField));
-////        }
-//    }
+    
     private void validateParamsAndSetSmart(boolean resetParameters)
     {
         parameters.setParameterActive(false);
@@ -145,19 +126,20 @@ public class RegularFieldSlice extends OutFieldVisualizationModule
     {
         computeUI.updateGUI(clonedParameterProxy, resetFully);
     }
+    
+    private void updateMinMax()
+    {
+        if (parameters.get(RECALCULATE_MIN_MAX) && outField != null) {
+            for (int i = 0; i < outField.getNComponents(); i++) {
+                outField.getComponent(i).recomputeStatistics();
+            }
+            ui.getPresentationGUI().getDataMappingGUI().getMap0Panel().updateComponent();
+        }
+    }
 
     @Override
     public void onActive()
     {
-        //FIXME:apparently fromUI is not really a reliable flag. Integer counter and fromUI++ should be used instead.
-        //this is because startAction is called from Swing EDT while onActive within module thread.
-        //Invalid sequence is:
-        //1. EDT: fromUI = true, startAction
-        //2. EDT: fromUI = true, startAction
-        //3. Module thread: onActive, fromUI = false
-        //4. Module thread: onActive (fromUI == false !)
-        //Solution with integer counter works for startAction, but doesn't for startIfNotInQueue (as we don't know if onActive will be called)
-
         if (getInputFirstValue("inField") != null) {
             RegularField newInField = ((VNRegularField) getInputFirstValue("inField")).getField();
             boolean isDifferentField = !isFromVNA() && (inField == null || !Arrays.equals(inField.getDims(), newInField.getDims()));
@@ -171,29 +153,13 @@ public class RegularFieldSlice extends OutFieldVisualizationModule
             notifyGUIs(p, isFromVNA() || isDifferentField, false);
 
             int axis = parameters.get(SELECTED_AXIS);
-            outField = SliceRegularField.sliceField(inField, axis, parameters.get(SLICE_INDEX));
+            outField = outRegularField = SliceRegularField.sliceField(inField, axis, parameters.get(SLICE_INDEX));
             outField.setName(inField.getName());
-            outRegularField = (RegularField) outField;
             updateMinMax();
             setOutputValue("outField", new VNRegularField(outRegularField));
 //            update();//false);
             prepareOutputGeometry();
             show();
-        }
-    }
-
-//    @Override
-//    public void onInputDetach(LinkFace link)
-//    {
-//        inField = null;
-//    }
-    private void updateMinMax()
-    {
-        if (parameters.get(RECALCULATE_MIN_MAX) && outField != null) {
-            for (int i = 0; i < outField.getNComponents(); i++) {
-                outField.getComponent(i).recomputeStatistics();
-            }
-            ui.getPresentationGUI().getDataMappingGUI().getMap0Panel().updateComponent();
         }
     }
 }

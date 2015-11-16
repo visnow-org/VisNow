@@ -47,11 +47,6 @@ import java.util.regex.Pattern;
 import static pl.edu.icm.visnow.lib.utils.expressions.ExpressionOperators.*;
 import static org.apache.commons.math3.util.FastMath.*;
 import org.apache.log4j.Logger;
-import pl.edu.icm.jlargearrays.LargeArray;
-import pl.edu.icm.jlargearrays.LargeArrayUtils;
-import pl.edu.icm.jscic.TimeData;
-import pl.edu.icm.jscic.dataarrays.DataArray;
-import pl.edu.icm.jscic.dataarrays.DataArrayType;
 
 /**
  *
@@ -62,38 +57,45 @@ import pl.edu.icm.jscic.dataarrays.DataArrayType;
  */
 public class ArrayExpressionParser
 {
-
     private static final Logger LOGGER = Logger.getLogger(ArrayExpressionParser.class);
 
-    private final boolean doublePrecision;
-    private final Map<String, DataArray> VARIABLES = new HashMap<>();
-    private long dataSize;
+    public static final int PRECISION_SINGLE = 0;
+    public static final int PRECISION_DOUBLE = 1;
+    private int precision = PRECISION_SINGLE;
+    private Map<String, Object> VARIABLES = new HashMap<String, Object>();
+    private int dataSize = 1;
 
-    public ArrayExpressionParser(long dataSize, boolean doublePrecision, Map<String, DataArray> variables)
+    public ArrayExpressionParser(int dataSize, Map<String, Object> variables)
     {
         this.dataSize = dataSize;
-        this.doublePrecision = doublePrecision;
-        ArrayList<String> vars = new ArrayList<>();
+
+        ArrayList<String> vars = new ArrayList<String>();
         vars.addAll(variables.keySet());
-        if (!vars.isEmpty()) {
-            VARIABLES.put("PI", DataArray.createConstant(doublePrecision ? DataArrayType.FIELD_DATA_DOUBLE : DataArrayType.FIELD_DATA_FLOAT, dataSize, PI));
-            VARIABLES.put("E", DataArray.createConstant(doublePrecision ? DataArrayType.FIELD_DATA_DOUBLE : DataArrayType.FIELD_DATA_FLOAT, dataSize, E));
-        }
+        if (!vars.isEmpty())
+            if (variables.get(vars.get(0)) instanceof float[]) {
+                precision = PRECISION_SINGLE;
+                VARIABLES.put("PI", new float[]{(float) PI});
+                VARIABLES.put("E", new float[]{(float) E});
+            } else {
+                precision = PRECISION_DOUBLE;
+                VARIABLES.put("PI", new double[]{PI});
+                VARIABLES.put("E", new double[]{E});
+            }
         VARIABLES.putAll(variables);
     }
 
     public static String[] infixToRPN(String[] inputTokens)
     {
-        ArrayList<String> out = new ArrayList<>();
-        Stack<String> stack = new Stack<>();
+        ArrayList<String> out = new ArrayList<String>();
+        Stack<String> stack = new Stack<String>();
         Operator op;
         for (String token : inputTokens) {
             if (isOperator(token)) {
                 while (!stack.empty() && isOperator(stack.peek())) {
                     if ((isAssociative(token, LEFT_ASSOC) &&
-                        cmpPrecedence(token, stack.peek()) <= 0) ||
-                        (isAssociative(token, RIGHT_ASSOC) &&
-                        cmpPrecedence(token, stack.peek()) < 0)) {
+                            cmpPrecedence(token, stack.peek()) <= 0) ||
+                            (isAssociative(token, RIGHT_ASSOC) &&
+                            cmpPrecedence(token, stack.peek()) < 0)) {
                         out.add(stack.pop());
                         continue;
                     }
@@ -133,10 +135,76 @@ public class ArrayExpressionParser
         return VARIABLES.containsKey(token);
     }
 
-    public DataArray RPNtoDataArray(String[] tokens)
+    public double[] RPNtoDoubleArray(String[] tokens) throws Exception
     {
+        if (precision != PRECISION_DOUBLE) {
+            return null;
+        }
 
-        Stack<Object> stack = new Stack<>();
+        Stack<Object> stack = new Stack<Object>();
+
+        for (String token : tokens) {
+            if (!isOperator(token)) {
+                stack.push(token);
+            } else {
+                Operator op = getOperator(token);
+                double[][] args = new double[op.getNArgumetns()][];
+                Object tmp;
+                String var;
+                for (int i = 0; i < args.length; i++) {
+                    tmp = stack.pop();
+                    if (tmp instanceof String && isVariable((String) tmp)) {
+                        var = (String) tmp;
+                        args[i] = getDoubleVariable(var, true);
+                        if (args[i] == null)
+                            throw new Exception("ERROR evaluating expression");
+                    } else if (tmp instanceof double[]) {
+                        args[i] = (double[]) tmp;
+                    } else if (tmp instanceof String && isNumeric((String) tmp)) {
+                        args[i] = new double[]{Double.valueOf((String) tmp)};
+                    } else {
+                        throw new Exception("ERROR evaluating expression");
+                    }
+                }
+                double[] result = op.evaluateDouble(dataSize, args);
+                stack.push(result);
+            }
+        }
+
+        Object obj = stack.pop();
+        if (!stack.isEmpty()) {
+            throw new Exception("ERROR evaluating expression");
+        }
+        if (obj instanceof double[])
+            return (double[]) obj;
+        else if (obj instanceof String && isVariable((String) obj)) {
+            double[] out = getDoubleVariable((String) obj, true);
+            if (out != null)
+                return out;
+        } else if (obj instanceof String && isNumeric((String) obj)) {
+            double[] out = new double[dataSize];
+            double v = Double.valueOf((String) obj);
+            for (int i = 0; i < out.length; i++) {
+                out[i] = v;
+            }
+            return out;
+        }
+
+        //this is error code - you should not be here if everything is OK                
+        if (obj instanceof String) {
+            throw new Exception("ERROR evaluating expression - wrong variable: " + ((String) obj));
+        }
+
+        throw new Exception("ERROR evaluating expression");
+    }
+
+    public float[] RPNtoFloatArray(String[] tokens) throws Exception
+    {
+        if (precision != PRECISION_SINGLE) {
+            return null;
+        }
+
+        Stack<Object> stack = new Stack<Object>();
 
         //TODO introduce chunks
         for (String token : tokens) {
@@ -144,78 +212,134 @@ public class ArrayExpressionParser
                 stack.push(token);
             } else {
                 Operator op = getOperator(token);
-                DataArray[] args = new DataArray[op.getNArgumetns()];
+                float[][] args = new float[op.getNArgumetns()][];
                 Object tmp;
                 String var;
                 for (int i = 0; i < args.length; i++) {
                     tmp = stack.pop();
                     if (tmp instanceof String && isVariable((String) tmp)) {
                         var = (String) tmp;
-                        args[i] = getVariable(var, true);
+                        args[i] = getFloatVariable(var, true);
                         if (args[i] == null)
-                            throw new IllegalArgumentException("ERROR evaluating expression");
-                    } else if (tmp instanceof DataArray) {
-                        args[i] = (DataArray) tmp;
+                            throw new Exception("ERROR evaluating expression");
+                    } else if (tmp instanceof float[]) {
+                        args[i] = (float[]) tmp;
                     } else if (tmp instanceof String && isNumeric((String) tmp)) {
-                        args[i] = DataArray.createConstant(doublePrecision ? DataArrayType.FIELD_DATA_DOUBLE : DataArrayType.FIELD_DATA_FLOAT, dataSize, Double.valueOf((String) tmp));
+                        args[i] = new float[]{Float.valueOf((String) tmp)};
                     } else {
-                        throw new IllegalArgumentException("ERROR evaluating expression");
+                        throw new Exception("ERROR evaluating expression");
                     }
                 }
 
-                DataArray result = op.evaluate(dataSize, doublePrecision, args);
+                float[] result = op.evaluateFloat(dataSize, args);
                 stack.push(result);
             }
         }
 
         Object obj = stack.pop();
         if (!stack.isEmpty()) {
-            throw new IllegalArgumentException("ERROR evaluating expression");
+            throw new Exception("ERROR evaluating expression");
         }
-        if (obj instanceof DataArray)
-            return (DataArray) obj;
+        if (obj instanceof float[])
+            return (float[]) obj;
         else if (obj instanceof String && isVariable((String) obj)) {
-            DataArray out = getVariable((String) obj, true);
+            float[] out = getFloatVariable((String) obj, true);
             if (out != null)
                 return out;
         } else if (obj instanceof String && isNumeric((String) obj)) {
-            return DataArray.createConstant(doublePrecision ? DataArrayType.FIELD_DATA_DOUBLE : DataArrayType.FIELD_DATA_FLOAT, dataSize, Double.valueOf((String) obj));
+            float[] out = new float[dataSize];
+            float v = Float.valueOf((String) obj);
+            for (int i = 0; i < out.length; i++) {
+                out[i] = v;
+            }
+            return out;
         }
 
         //this is error code - you should not be here if everything is OK                
         if (obj instanceof String) {
-            throw new IllegalArgumentException("ERROR evaluating expression - wrong variable: " + ((String) obj));
+            throw new Exception("ERROR evaluating expression - wrong variable: " + ((String) obj));
         }
 
-        throw new IllegalArgumentException("ERROR evaluating expression");
+        throw new Exception("ERROR evaluating expression");
     }
 
-    private DataArray getVariable(String name, boolean remap) 
+    private double[] getDoubleVariable(String name, boolean remap) throws Exception
+    {
+        if (remap && name.contains(".")) {
+            double[] data;
+            if (VARIABLES.containsKey(name)) {
+                data = (double[]) VARIABLES.get(name);
+            } else {
+                throw new Exception("ERROR: No such variable " + name);
+            }
+            int veclen = data.length / dataSize;
+            int v = interpretVindex(name);
+            if (v == -1)
+                return null; //this should never happen
+            double[] out = new double[dataSize];
+            for (int i = 0; i < out.length; i++) {
+                out[i] = data[i * veclen + v];
+            }
+            return out;
+        } else {
+            if (VARIABLES.containsKey(name))
+                return (double[]) VARIABLES.get(name);
+            else
+                throw new Exception("ERROR: No such variable " + name);
+        }
+    }
+
+    private float[] getFloatVariable(String name, boolean remap) throws Exception
     {
         if (remap && (name.contains(".") || name.equals("x") || name.equals("y") || name.equals("z")) &&
-            !(name.equals("index.i") || name.equals("index.j") || name.equals("index.k"))) {
-            DataArray data;
+                !(name.equals("index.i") || name.equals("index.j") || name.equals("index.k"))) {
+            float[] data;
             if (VARIABLES.containsKey(name)) {
-                data = (DataArray) VARIABLES.get(name);
+                data = (float[]) VARIABLES.get(name);
             } else {
-                throw new IllegalArgumentException("ERROR: No such variable " + name);
+                throw new Exception("ERROR: No such variable " + name);
             }
-            int veclen = data.getVectorLength();
+            int veclen = data.length / dataSize;
             if (veclen == 1)
                 return data;
             int v = interpretVindex(name);
             if (v == -1)
                 return null; //this should never happen
-            return data.getSubcomponent(v);
-
-        } else if (VARIABLES.containsKey(name))
-            return (DataArray) VARIABLES.get(name);
-        else
-            throw new IllegalArgumentException("ERROR: No such variable " + name);
+            float[] out = new float[dataSize];
+            for (int i = 0; i < out.length; i++) {
+                out[i] = data[i * veclen + v];
+            }
+            return out;
+        } else {
+            if (VARIABLES.containsKey(name))
+                return (float[]) VARIABLES.get(name);
+            else
+                throw new Exception("ERROR: No such variable " + name);
+        }
     }
 
-    public DataArray evaluateExpr(String expr) 
+    public double[] evaluateDoubleExpr(String expr) throws Exception
     {
+        if (precision != PRECISION_DOUBLE) {
+            return null;
+        }
+
+        String str = preprocessExpr(expr);
+        LOGGER.debug(str);
+        String[] input = str.split(" ");
+        String[] output = infixToRPN(input);
+        for (String token : output) {
+            LOGGER.debug(token + " ");
+        }
+
+        return RPNtoDoubleArray(output);
+    }
+
+    public float[] evaluateFloatExpr(String expr) throws Exception
+    {
+        if (precision != PRECISION_SINGLE) {
+            return null;
+        }
 
         String str = preprocessExpr(expr);
         LOGGER.debug(str);
@@ -225,12 +349,35 @@ public class ArrayExpressionParser
         for (String token : output) {
             LOGGER.debug(token + " ");
         }
-        return RPNtoDataArray(output);
+        return RPNtoFloatArray(output);
     }
+
+    public static String[] mysplit(String text, String pattern)
+    {
+        List<String> s = new ArrayList<String>();
+        Matcher m = Pattern.compile(pattern).matcher(text);
+        while (m.find()) {
+            s.add(m.group());
+        }
+        return s.toArray(new String[s.size()]);
+    }
+
+//    private static String fixUnaryMinus(String input, String pattern)
+//    {
+//        String str = new String(input);
+//        String tmp2;
+//        Matcher m = Pattern.compile(pattern).matcher(str);
+//        while (m.find()) {
+//            tmp2 = m.group();
+//            tmp2 = tmp2.replaceFirst(pattern, pattern.substring(0, pattern.length() - 1) + "~");
+//            str = str.substring(0, m.start()) + tmp2 + str.substring(m.end(), str.length());
+//        }
+//        return str;
+//    }
 
     private String preprocessExpr(String input)
     {
-        String str = input;
+        String str = new String(input);
         str = str.replaceAll("\\s", "");
         //str = str.replaceAll(",", ".");
         LOGGER.debug(str);
@@ -261,18 +408,18 @@ public class ArrayExpressionParser
 //        str = fixUnaryMinus(str, "\\<=-");
 //        str = fixUnaryMinus(str, "\\==-");
 //        str = fixUnaryMinus(str, "\\!=-");
-        str = str.replaceAll("\\,-", "\\,~");
-        str = str.replaceAll("\\+-", "\\+~");
-        str = str.replaceAll("--", "-~");
-        str = str.replaceAll("\\*-", "\\*~");
-        str = str.replaceAll("/-", "/~");
-        str = str.replaceAll("\\^-", "\\^~");
-        str = str.replaceAll("\\>-", "\\>~");
-        str = str.replaceAll("\\<-", "\\<~");
-        str = str.replaceAll("\\>=-", "\\>=~");
-        str = str.replaceAll("\\<=-", "\\<=~");
-        str = str.replaceAll("\\==-", "\\==~");
-        str = str.replaceAll("\\!=-", "\\!=~");
+        str = str.replaceAll("\\,-","\\,~");
+        str = str.replaceAll("\\+-","\\+~");
+        str = str.replaceAll("--","-~");
+        str = str.replaceAll("\\*-","\\*~");
+        str = str.replaceAll("/-","/~");
+        str = str.replaceAll("\\^-","\\^~");
+        str = str.replaceAll("\\>-","\\>~");
+        str = str.replaceAll("\\<-","\\<~");
+        str = str.replaceAll("\\>=-","\\>=~");
+        str = str.replaceAll("\\<=-","\\<=~");
+        str = str.replaceAll("\\==-","\\==~");
+        str = str.replaceAll("\\!=-","\\!=~");
 
         //case #4 - plus at the beginning
         if (str.startsWith("+")) {
@@ -283,29 +430,30 @@ public class ArrayExpressionParser
         str = str.replaceAll("\\(+", "\\(");
 
         //case #6 - plus after operators
-        str = str.replaceAll("\\,\\+", "\\,");
-        str = str.replaceAll("\\+\\+", "\\+");
-        str = str.replaceAll("-\\+", "-");
-        str = str.replaceAll("\\*\\+", "\\*");
-        str = str.replaceAll("/\\+", "/");
-        str = str.replaceAll("\\^\\+", "\\^");
-        str = str.replaceAll("\\>\\+", "\\>");
-        str = str.replaceAll("\\<\\+", "\\<");
-        str = str.replaceAll("\\>=\\+", "\\>=");
-        str = str.replaceAll("\\<=\\+", "\\<=");
-        str = str.replaceAll("\\==\\+", "\\==");
-        str = str.replaceAll("\\!=\\+", "\\!=+");
-
+        str = str.replaceAll("\\,\\+","\\,");
+        str = str.replaceAll("\\+\\+","\\+");
+        str = str.replaceAll("-\\+","-");
+        str = str.replaceAll("\\*\\+","\\*");
+        str = str.replaceAll("/\\+","/");
+        str = str.replaceAll("\\^\\+","\\^");
+        str = str.replaceAll("\\>\\+","\\>");
+        str = str.replaceAll("\\<\\+","\\<");
+        str = str.replaceAll("\\>=\\+","\\>=");
+        str = str.replaceAll("\\<=\\+","\\<=");
+        str = str.replaceAll("\\==\\+","\\==");
+        str = str.replaceAll("\\!=\\+","\\!=+");
+        
+        
         LOGGER.debug(str);
 
-        ArrayList<String> ops = new ArrayList<>();
+        ArrayList<String> ops = new ArrayList<String>();
         Operator[] opsVals = Operator.values();
         for (int i = 0; i < opsVals.length; i++) {
             ops.add(opsVals[i].toString());
         }
         Collections.sort(ops, new StringLengthComparator());
 
-        ArrayList<String> vars = new ArrayList<>();
+        ArrayList<String> vars = new ArrayList<String>();
         vars.addAll(VARIABLES.keySet());
         Collections.sort(vars, new StringLengthComparator());
 
@@ -392,17 +540,76 @@ public class ArrayExpressionParser
         return str;
     }
 
-    private int interpretVindex(String var)
+    //    public static void main(String[] args) {
+    //
+    //        Map<String, double[]> vars = new HashMap<String, double[]>();
+    //        vars.put("a.x", new double[]{ 1.0,  2.0,  3.0});
+    //        vars.put("a.y", new double[]{-1.0, -2.0, -3.0});
+    //        String str = "0.1234 + log10(a.x) + abs(a.y)";
+    //        LOGGER.debug(str);
+    //
+    //        ArrayExpressionParser parser = new ArrayExpressionParser(3, vars, true);
+    //        double[] result = parser.evaluateExpr(str);
+    //
+    //        LOGGER.debug("result = [");
+    //        for (int i = 0; i < result.length-1; i++) {
+    //            LOGGER.debug(""+result[i]+", ");
+    //        }
+    //        LOGGER.debug(""+result[result.length-1]+"]");
+    //
+    //    }
+    public static void main(String[] args)
+    {
+        int N = 100;
+        double[] a = new double[N];
+        double[] b = new double[N];
+        double[] c = new double[N];
+        double[] res1 = new double[N];
+        for (int i = 0; i < N; i++) {
+            a[i] = random();
+            b[i] = random();
+            c[i] = random();
+
+            //res1[i] = sqrt(a[i]*a[i] + b[i]*b[i])/c[i];
+            res1[i] = -2 * log(c[i]) - (a[i] - (pow(b[i], -2)));
+        }
+
+        Map<String, Object> vars = new HashMap<String, Object>();
+        vars.put("a", a);
+        vars.put("b", b);
+        vars.put("c", c);
+        //String expr = "sqrt(a^2 + b^2)/c";  
+        String expr = "-2*log(c)-(a-(b^-2))";
+
+        ArrayExpressionParser parser = new ArrayExpressionParser(N, vars);
+        try {
+            double[] res2 = parser.evaluateDoubleExpr(expr);
+            boolean test = true;
+            LOGGER.debug("Test... ");
+            for (int i = 0; i < N; i++) {
+                if (res1[i] != res2[i]) {
+                    test = false;
+                    break;
+                }
+            }
+            LOGGER.debug(test ? "PASSED" : "FAILED");
+        } catch (Exception ex) {
+            ex.printStackTrace();
+        }
+
+    }
+
+    private int interpretVindex(String var) throws Exception
     {
         if (var.contains(".")) {
             String subVarName = var.substring(var.indexOf(".") + 1, var.length());
             try {
                 int out = Integer.parseInt(subVarName);
                 return out;
-            } catch (NumberFormatException ex) {
+            } catch(NumberFormatException ex){
                 return -1;
             }
-
+            
         } else {
             if (var.equals("x"))
                 return 0;
@@ -412,7 +619,6 @@ public class ArrayExpressionParser
                 return 2;
         }
         return -1;
-
     }
 
     private class StringLengthComparator implements java.util.Comparator<String>
@@ -435,18 +641,18 @@ public class ArrayExpressionParser
 
     public static String[] listVariablesInUse(String[] vars, String[] expressions)
     {
-        Map<String, DataArray> variables = new HashMap<>();
+        Map<String, Object> variables = new HashMap<String, Object>();
         for (int i = 0; i < vars.length; i++) {
             variables.put(vars[i], null);
         }
-        ArrayExpressionParser parser = new ArrayExpressionParser(1, false, variables);
+        ArrayExpressionParser parser = new ArrayExpressionParser(1, variables);
 
-        ArrayList<String> out = new ArrayList<>();
+        ArrayList<String> out = new ArrayList<String>();
         for (int n = 0; n < expressions.length; n++) {
             String expr = expressions[n];
             String str = parser.preprocessExpr(expr);
             String[] input = str.split(" ");
-            Map<String, DataArray> tokens = new HashMap<>();
+            Map<String, Object> tokens = new HashMap<String, Object>();
             for (int i = 0; i < input.length; i++) {
                 tokens.put(input[i], null);
             }

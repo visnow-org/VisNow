@@ -143,7 +143,7 @@ public class FieldAccumulator extends OutFieldVisualizationModule
                         return;
             }
             current += 1;
-            if (newInField != null && inField != newInField)
+            if (inField != newInField)
                 outIrregularField = MergeIrregularField.merge(outIrregularField, newInField, current, params.separateCellSets());
         }
         setOutputValue("outField", new VNIrregularField(outIrregularField));

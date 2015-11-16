@@ -40,6 +40,10 @@
 package pl.edu.icm.visnow.lib.basic.mappers.Streamlines;
 
 
+import pl.edu.icm.visnow.lib.utils.flowAnimationUtils.ComputeRegularFieldStreamlines;
+import pl.edu.icm.visnow.lib.utils.flowAnimationUtils.StreamlinesCore;
+import pl.edu.icm.visnow.lib.utils.flowAnimationUtils.StreamlinesGUI;
+import pl.edu.icm.visnow.lib.utils.flowAnimationUtils.ComputeIrregularFieldStreamlines;
 import org.apache.log4j.Logger;
 
 import java.awt.Color;
@@ -47,14 +51,7 @@ import java.awt.Graphics2D;
 import java.awt.geom.AffineTransform;
 import java.util.Arrays;
 import java.util.List;
-import pl.edu.icm.jlargearrays.FloatLargeArray;
-import pl.edu.icm.jlargearrays.LogicLargeArray;
-
-import pl.edu.icm.jscic.dataarrays.DataArray;
-
-import pl.edu.icm.jscic.CellSet;
 import pl.edu.icm.jscic.RegularField;
-import pl.edu.icm.jscic.CellArray;
 import pl.edu.icm.jscic.Field;
 import pl.edu.icm.jscic.IrregularField;
 
@@ -63,11 +60,9 @@ import pl.edu.icm.visnow.engine.core.OutputEgg;
 import pl.edu.icm.visnow.lib.templates.visualization.modules.OutFieldVisualizationModule;
 import pl.edu.icm.visnow.lib.types.VNIrregularField;
 import pl.edu.icm.visnow.lib.types.VNRegularField;
-import static pl.edu.icm.jscic.utils.CropDownUtils.*;
 import pl.edu.icm.visnow.lib.utils.SwingInstancer;
 import pl.edu.icm.visnow.lib.utils.geometry2D.GeometryObject2D;
 
-import pl.edu.icm.jscic.cells.CellType;
 
 import pl.edu.icm.visnow.engine.core.Parameter;
 import pl.edu.icm.visnow.engine.core.ParameterChangeListener;
@@ -77,7 +72,7 @@ import pl.edu.icm.visnow.engine.core.ProgressAgent;
 
 import static pl.edu.icm.visnow.gui.widgets.RunButton.RunState.*;
 
-import static pl.edu.icm.visnow.lib.basic.mappers.Streamlines.StreamlinesShared.*;
+import static pl.edu.icm.visnow.lib.utils.flowAnimationUtils.StreamlinesShared.*;
 import pl.edu.icm.visnow.lib.gui.DownsizeUIShared;
 
 import pl.edu.icm.visnow.lib.types.VNField;
@@ -102,17 +97,16 @@ public class Streamlines extends OutFieldVisualizationModule
     private IrregularField inIrregularField;
     private RegularField inRegularField;
 
-    GUI gui = null;
+    StreamlinesGUI gui = null;
 
     private Field inField = null;
     private Field flowField;
 
     private Field startPointsField;
-    private int[] startPointsFieldDims = null;
 
     private Field downsizedStartPointsField;
 
-    private ComputeStreamlines streamlines;
+    private StreamlinesCore streamlines;
 
     private static final int PREFERRED_NUMBER_OF_START_POINTS = 3000;
 
@@ -140,7 +134,7 @@ public class Streamlines extends OutFieldVisualizationModule
             public void run()
             {
                 try {
-                    gui = new GUI();
+                    gui = new StreamlinesGUI();
                     gui.setParameterProxy(parameters);
                     ui.addComputeGUI(gui);
                     setPanel(ui);
@@ -197,11 +191,12 @@ public class Streamlines extends OutFieldVisualizationModule
             new Parameter<>(COMPONENT, "--------"),
             new Parameter<>(DOWNSIZE_IRREGULAR, 1),
             new Parameter<>(STEP, 0.002f),
-            new Parameter<>(NUM_STEPS_FORWARD, 100),
-            new Parameter<>(NUM_STEPS_BACKWARD, 10),
+            new Parameter<>(FWD_STEPS, 200),
+            new Parameter<>(BCK_STEPS, 0),
             new Parameter<>(RUNNING_MESSAGE, RUN_DYNAMICALLY),
             new Parameter<>(META_IS_START_POINT_FIELD_REGULAR, true),
             new Parameter<>(META_VECTOR_COMPONENT_NAMES, new String[]{"--------"}),
+            new Parameter<>(COMPUTE_PERIODICITY, false),
             new Parameter<>(META_PREFERRED_STEPS, new float[]{1})
         }));
         return defaultParameters.toArray(new Parameter[]{});
@@ -235,8 +230,8 @@ public class Streamlines extends OutFieldVisualizationModule
 
             parameters.set(META_PREFERRED_STEPS, preferredSteps);
             parameters.set(STEP, preferredSteps[0]);
-            parameters.set(NUM_STEPS_FORWARD, 100);
-            parameters.set(NUM_STEPS_BACKWARD, 10);
+            parameters.set(FWD_STEPS, 100);
+            parameters.set(BCK_STEPS, 10);
         }
             
         if (resetAll || recalculateDownsize) {
@@ -255,227 +250,6 @@ public class Streamlines extends OutFieldVisualizationModule
     protected void notifySwingGUIs(ParameterProxy clonedParameterProxy, boolean resetFully, boolean setRunButtonPending)
     {
         gui.update(clonedParameterProxy, setRunButtonPending);
-    }
-
-    private void checkAndDownsizeStartPointsField(Parameters p)
-    {
-        int[] down = new int[3];
-        Arrays.fill(down, 1);
-        System.arraycopy(p.get(DownsizeUIShared.DOWNSIZE), 0, down, 0, p.get(DownsizeUIShared.DOWNSIZE).length);
-
-        if (startPointsField instanceof IrregularField) {
-            int downSize = p.get(DOWNSIZE_IRREGULAR);
-            if (downSize < 1)
-                downSize = 1;
-            if (downSize == 1) {
-                downsizedStartPointsField = startPointsField.cloneShallow();
-                for (CellSet cs : ((IrregularField) downsizedStartPointsField).getCellSets())
-                    cs.generateExternFaces();
-            } else {
-                downsizedStartPointsField = new IrregularField((int) startPointsField.getNNodes() / downSize);
-                downsizedStartPointsField.setNSpace(startPointsField.getNSpace());
-                int[] nodes = new int[(int) startPointsField.getNNodes() / downSize];
-                for (int i = 0; i < nodes.length; i++)
-                    nodes[i] = i;
-                CellArray nodesArray = new CellArray(CellType.POINT, nodes, null, nodes);
-                CellSet ptSet = new CellSet();
-                ptSet.setCellArray(nodesArray);
-                ptSet.setBoundaryCellArray(nodesArray);
-                ((IrregularField) downsizedStartPointsField).addCellSet(ptSet);
-                downsizedStartPointsField.addComponent(DataArray.create(nodes, 1, "dummy"));
-                byte[] startMask = null;
-                byte[] downsizedStartMask = null;
-                if (startPointsField.hasMask()) {
-                    startMask = startPointsField.getCurrentMask().getData();
-                    downsizedStartMask = new byte[(int)downsizedStartPointsField.getNNodes()];
-                }
-                float[] ptsCoords = startPointsField.getCurrentCoords() == null ? null : startPointsField.getCurrentCoords().getData();
-                float[] downsizedCoords = new float[downsizedStartPointsField.getNSpace() * (int) downsizedStartPointsField.getNNodes()];
-                for (int i = 0, j = 0, k = 0, m = 0; 
-                     i < downsizedStartPointsField.getNNodes(); 
-                     i++, m += downSize, k += downSize * downsizedStartPointsField.getNSpace()) {
-                    for (int l = 0; l < downsizedStartPointsField.getNSpace(); l++, j++)
-                        downsizedCoords[j] = ptsCoords[k + l];
-                    if (startMask != null)
-                        downsizedStartMask[i] = startMask[m];
-                }
-                downsizedStartPointsField.setCurrentCoords(new FloatLargeArray(downsizedCoords));
-                if (startMask != null)
-                    downsizedStartPointsField.setCurrentMask(new LogicLargeArray(downsizedStartMask));
-            }
-        } else {
-            boolean downsized = false;
-            startPointsFieldDims = ((RegularField) startPointsField).getDims();
-            for (int i = 0; i < startPointsFieldDims.length; i++)
-                if (down[i] > 1) {
-                    downsized = true;
-                    break;
-                }
-            if (!downsized)
-                downsizedStartPointsField = startPointsField.cloneShallow();
-            else {
-                int[] downsizedDims = new int[startPointsFieldDims.length];
-                for (int i = 0; i < downsizedDims.length; i++)
-                    downsizedDims[i] = (startPointsFieldDims[i] - 1) / down[i] + 1;
-                downsizedStartPointsField = new RegularField(downsizedDims);
-                downsizedStartPointsField.setNSpace(startPointsField.getNSpace());
-                int[] nodes = new int[(int) downsizedStartPointsField.getNNodes()];
-                for (int i = 0; i < nodes.length; i++)
-                    nodes[i] = i;
-                downsizedStartPointsField.addComponent(DataArray.create(nodes, 1, "dummy"));
-                if (startPointsField.hasMask())
-                    downsizedStartPointsField.setCurrentMask((LogicLargeArray)downArray(startPointsField.getCurrentMask(), 1, startPointsFieldDims, down));
-                if (null == startPointsField.getCurrentCoords()) {
-                    float[][] ptsAffine = ((RegularField) startPointsField).getAffine();
-                    float[][] downsizedPtsAffine = new float[4][3];
-                    for (int i = 0; i < 3; i++) {
-                        downsizedPtsAffine[3][i] = ptsAffine[3][i];
-                        for (int j = 0; j < 3; j++)
-                            downsizedPtsAffine[j][i] = down[j] * ptsAffine[j][i];
-                    }
-                    ((RegularField) downsizedStartPointsField).setAffine(downsizedPtsAffine);
-                } else 
-                    downsizedStartPointsField.setCurrentCoords((FloatLargeArray)downArray(startPointsField.getCurrentCoords(), startPointsField.getNSpace(), startPointsFieldDims, down));
-            }
-        }
-    }
-
-    private void computeFlowField(Parameters p)
-    {
-        float[] outCoords = outIrregularField.getCurrentCoords() == null ? null : outIrregularField.getCurrentCoords().getData();
-        flowField = downsizedStartPointsField.cloneShallow();
-        flowField.setCurrentCoords(new FloatLargeArray(outCoords));
-        int[] validStepRange = new int[2 * (int) flowField.getNNodes()];
-        int[] tmpfrom = streamlines.getFromSteps();
-        int[] tmpto = streamlines.getToSteps();
-        if (flowField instanceof RegularField) {
-            RegularField rfField = (RegularField) flowField;
-            int[] dims = rfField.getDims();
-            switch (dims.length) {
-                case 3:
-                    for (int k = 0, m = k * dims[0] * dims[1]; k < dims[2]; k++) {
-                        int k0 = k - 1;
-                        if (k0 < 0)
-                            k0 = 0;
-                        int k1 = k + 2;
-                        if (k1 > dims[2])
-                            k1 = dims[2];
-                        for (int j = 0; j < dims[1]; j++) {
-                            int j0 = j - 1;
-                            if (j0 < 0)
-                                j0 = 0;
-                            int j1 = j + 2;
-                            if (j1 > dims[1])
-                                j1 = dims[1];
-                            for (int i = 0; i < dims[0]; i++, m++) {
-                                int t = Integer.MAX_VALUE;
-                                int f = Integer.MIN_VALUE;
-                                int i0 = i - 1;
-                                if (i0 < 0)
-                                    i0 = 0;
-                                int i1 = i + 2;
-                                if (i1 > dims[0])
-                                    i1 = dims[0];
-                                for (int kk = k0, ks = k0 - k + 1; kk < k1; kk++, ks++)
-                                    for (int jj = j0, js = j0 - j + 1; jj < j1; jj++, js++)
-                                        for (int ii = i0, is = i0 - i + 1, l = (kk * dims[1] + jj) * dims[0] + i0; ii < i1; ii++, is++, l++) {
-                                            if (f < tmpfrom[l])
-                                                f = tmpfrom[l];
-                                            if (t > tmpto[l])
-                                                t = tmpto[l];
-                                        }
-                                validStepRange[2 * m] = f;
-                                validStepRange[2 * m + 1] = t;
-                            }
-                        }
-                    }
-                    break;
-                case 2:
-                    for (int j = 0, m = j * dims[0]; j < dims[1]; j++) {
-                        int j0 = j - 1;
-                        if (j0 < 0)
-                            j0 = 0;
-                        int j1 = j + 2;
-                        if (j1 > dims[1])
-                            j1 = dims[1];
-                        for (int i = 0; i < dims[0]; i++, m++) {
-                            int t = Integer.MAX_VALUE;
-                            int f = Integer.MIN_VALUE;
-                            int i0 = i - 1;
-                            if (i0 < 0)
-                                i0 = 0;
-                            int i1 = i + 2;
-                            if (i1 > dims[0])
-                                i1 = dims[0];
-                            for (int jj = j0, js = j0 - j + 1; jj < j1; jj++, js++)
-                                for (int ii = i0, is = i0 - i + 1, l = jj * dims[0] + i0; ii < i1; ii++, is++, l++) {
-                                    if (f < tmpfrom[l])
-                                        f = tmpfrom[l];
-                                    if (t > tmpto[l])
-                                        t = tmpto[l];
-                                }
-                            validStepRange[2 * m] = f;
-                            validStepRange[2 * m + 1] = t;
-                        }
-                    }
-                    break;
-                case 1:
-                    for (int i = 0; i < dims[0]; i++) {
-                        int t = Integer.MAX_VALUE;
-                        int f = Integer.MIN_VALUE;
-                        int i0 = i - 1;
-                        if (i0 < 0)
-                            i0 = 0;
-                        int i1 = i + 2;
-                        if (i1 > dims[0])
-                            i1 = dims[0];
-                        for (int ii = i0, is = i0 - i + 1, l = i0; ii < i1; ii++, is++, l++) {
-                            if (f < tmpfrom[l])
-                                f = tmpfrom[l];
-                            if (t > tmpto[l])
-                                t = tmpto[l];
-                        }
-                        validStepRange[2 * i] = f;
-                        validStepRange[2 * i + 1] = t;
-                    }
-                    break;
-            }
-        } else {
-            int n = (int) flowField.getNNodes();
-            IrregularField irfField = (IrregularField) flowField;
-            for (int i = 0; i < n; i++) {
-                validStepRange[2 * i] = Integer.MAX_VALUE;
-                validStepRange[2 * i + 1] = Integer.MIN_VALUE;
-            }
-            for (CellSet cs : irfField.getCellSets())
-                for (CellArray ca : cs.getCellArrays())
-                    if (ca != null) {
-                        int k = ca.getNCellNodes();
-                        int[] nodes = ca.getNodes();
-                        for (int i = 0; i < nodes.length; i += k) {
-                            int t = Integer.MAX_VALUE;
-                            int f = Integer.MIN_VALUE;
-                            for (int j = 0; j < k; j++) {
-                                int l = nodes[i + j];
-                                if (f < tmpfrom[l])
-                                    f = tmpfrom[l];
-                                if (t > tmpto[l])
-                                    t = tmpto[l];
-                            }
-                            for (int j = 0; j < k; j++) {
-                                int l = nodes[i + j];
-                                if (f > validStepRange[2 * l])
-                                    validStepRange[2 * l] = f;
-                                if (t < validStepRange[2 * l + 1])
-                                    validStepRange[2 * l] = t;
-                            }
-                        }
-                    }
-
-        }
-        DataArray da = DataArray.create(validStepRange, 2, "valid time range");
-        da.setUserData(new String[]{"valid time range"});
-        flowField.addComponent(da);
     }
 
     @Override
@@ -504,31 +278,31 @@ public class Streamlines extends OutFieldVisualizationModule
             startPointsField = newStartPointsField;
 
             // 2. Validate parameters.             
-            Parameters p;
+            Parameters paramsClone;
             synchronized (parameters) {
                 //XXX: this is not very "smart" - now downsize will be reset every time startpointfield is changed - as while manipulating regularfieldslice
                 //should be considering startpointfield type (regular/irregular) and dimensions (if they are the same as previously then downsize should stay the same)
                 validateParametersAndSetSmart(isDifferentField, isAnyFieldDifferent);
                 // 2b. Clone parameters (local read-only copy).
-                p = parameters.getReadOnlyClone();
+                paramsClone = parameters.getReadOnlyClone();
             }
 
             // 3. Update GUI (GUI doesn't change parameters! Assuming correct set of parameters).
-            notifyGUIs(p, isFromVNA() || isDifferentField, isFromVNA() || isAnyFieldDifferent);
+            notifyGUIs(paramsClone, isFromVNA() || isDifferentField, isFromVNA() || isAnyFieldDifferent);
 
-            if (runQueue > 0 || p.get(RUNNING_MESSAGE) == RUN_DYNAMICALLY) {
+            if (runQueue > 0 || paramsClone.get(RUNNING_MESSAGE) == RUN_DYNAMICALLY) {
 
                 // 4. Run computation and propagate.
-                checkAndDownsizeStartPointsField(p);
+                downsizedStartPointsField = StreamlinesCore.checkAndDownsizeStartPointsField(startPointsField, paramsClone);
                 progressAgent = getProgressAgent(downsizedStartPointsField.getNNodes());
                 if (inField instanceof RegularField) {
                     inIrregularField = null;
                     inRegularField = (RegularField) inField;
-                    streamlines = new ComputeRegularFieldStreamlines(inRegularField, p, progressAgent);
+                    streamlines = new ComputeRegularFieldStreamlines(inRegularField, paramsClone, progressAgent);
                 } else {
                     inRegularField = null;
                     inIrregularField = (IrregularField) inField;
-                    streamlines = new ComputeIrregularFieldStreamlines(inIrregularField, p, progressAgent);
+                    streamlines = new ComputeIrregularFieldStreamlines(inIrregularField, paramsClone, progressAgent);
                 }
                 streamlines.setStartPoints(downsizedStartPointsField);
                 streamlines.updateStreamlines();
@@ -537,10 +311,23 @@ public class Streamlines extends OutFieldVisualizationModule
                 else
                     outIrregularField = (IrregularField) new FieldInterpolateToMesh(inField, streamlines.getOutField()).interpolate();
                 if (outIrregularField != null) {
-                    outIrregularField.setUserData(new String[] {"streamlines field: " +
-                                                                downsizedStartPointsField.getNNodes() + " streamlines" });
+                    if (downsizedStartPointsField instanceof RegularField) {
+                        int[] downsizedStartPointsDims = ((RegularField)downsizedStartPointsField).getDims();
+                        StringBuilder d = new StringBuilder("[");
+                        for (int i = 0; i < downsizedStartPointsDims.length; i++) 
+                            d.append(String.format(" %d ", downsizedStartPointsDims[i]));
+                        d.append("]");
+                        outIrregularField.setUserData(new String[] {"streamlines field: " +
+                                                                    downsizedStartPointsField.getNNodes() + " streamlines",
+                                                                    d.toString()});
+                    }
+                    else
+                        outIrregularField.setUserData(new String[] {"streamlines field: " +
+                                                                    downsizedStartPointsField.getNNodes() + " streamlines" });
                     outIrregularField.getComponent("steps").setAutoResetMapRange(true);
-                    computeFlowField(p); 
+                    if (parameters.get(COMPUTE_PERIODICITY))
+                        outIrregularField.addComponent(streamlines.computeApproximatePeriodicity());
+                    flowField = streamlines.computeFlowField(outIrregularField, downsizedStartPointsField, paramsClone); 
                     setOutputValue("streamlinesField", new VNIrregularField(outIrregularField));
                 } else {
                     setOutputValue("streamlinesField", null);

@@ -129,7 +129,7 @@ public class SkeletonTree
             lengths[j] = l;
             diams[j]   = d / (seg[1] -seg[0] + 1);
         }
-        tree.setCurrentCoords(new FloatLargeArray(outCoords));
+        tree.setCoords(new FloatLargeArray(outCoords), 0);
         int[] cellDataIndices = new int[nNodes /2];
         for (int i = 0; i < cellDataIndices.length; i++) 
             cellDataIndices[i] = i;

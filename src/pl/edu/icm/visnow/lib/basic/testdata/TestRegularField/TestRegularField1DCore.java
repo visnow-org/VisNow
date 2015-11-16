@@ -88,10 +88,10 @@ public class TestRegularField1DCore
 
         // 20/150
         progressAgent.increase((int) resolution / 10);
-        float[] c = new float[(int)resolution / 10];
+        FloatLargeArray c = new FloatLargeArray((int)Math.sqrt(resolution));
         if (trigFunctionQ) 
-            for (int i = 0; i < c.length; i++) 
-                c[i] = (float)Math.random() - .5f;
+            for (long i = 0; i < c.length(); i++) 
+                c.set(i,(float)Math.random() - .5f);
         for (long i = 0; i < resolution; i++) {
             double u = (2. * i - resolution) / resolution;
             double s = 0;
@@ -104,8 +104,8 @@ public class TestRegularField1DCore
 
             if (trigFunctionQ) {
                 double d = 0;
-                for (int j = 0; j < c.length; j++) 
-                    d += c[j] * Math.cos((Math.PI * i * j) / resolution);
+                for (int j = 0; j < c.length(); j++) 
+                    d += c.get(j) * Math.cos((Math.PI * i * j) / resolution);
                 dataTrig.setFloat(i, (float) d);
             }
 

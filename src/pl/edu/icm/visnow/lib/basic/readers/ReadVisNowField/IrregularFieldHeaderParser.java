@@ -198,10 +198,10 @@ public class IrregularFieldHeaderParser extends HeaderParser
                             irregularField = new IrregularField(nnodes);
                             irregularField.setName(name);
                             irregularField.setNSpace(3);
-                            irregularField.setCurrentCoords(new FloatLargeArray(new float[irregularField.getNSpace() * (int) irregularField.getNNodes()]));
+                            irregularField.setCoords(new FloatLargeArray(new float[irregularField.getNSpace() * (int) irregularField.getNNodes()]), 0);
                         } else if (strings[0].startsWith("valid") || strings[0].startsWith("mask")) {
                             LogicLargeArray mask = new LogicLargeArray(irregularField.getNNodes(), true);
-                            irregularField.setCurrentMask(mask);
+                            irregularField.setMask(mask, 0);
                         } else  if (strings[0].startsWith("user:")) {
                             String[] userData = strings[0].substring(5).split(";");
                             for (int j = 0; j < userData.length; j++) {
@@ -358,9 +358,9 @@ public class IrregularFieldHeaderParser extends HeaderParser
             stride = cOffset;
         FileSectionSchema secSchema;
         if (compSchemas.isEmpty())
-            secSchema = new FileSectionSchema(stride, compSchemas, null, separator, (fileType == DataFileSchema.BINARY || fileType == DataFileSchema.BIG_ENDIAN || fileType == DataFileSchema.LITTLE_ENDIAN));
+            secSchema = new FileSectionSchema(stride, compSchemas, null, (fileType == DataFileSchema.BINARY || fileType == DataFileSchema.BIG_ENDIAN || fileType == DataFileSchema.LITTLE_ENDIAN));
         else
-            secSchema = new FileSectionSchema(stride, compSchemas, vlens, separator, (fileType == DataFileSchema.BINARY || fileType == DataFileSchema.BIG_ENDIAN || fileType == DataFileSchema.LITTLE_ENDIAN));
+            secSchema = new FileSectionSchema(stride, compSchemas, vlens, (fileType == DataFileSchema.BINARY || fileType == DataFileSchema.BIG_ENDIAN || fileType == DataFileSchema.LITTLE_ENDIAN));
         if (tile != null)
             secSchema.setTile(tile);
         return secSchema;

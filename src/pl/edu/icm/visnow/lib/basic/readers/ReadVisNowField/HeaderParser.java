@@ -424,12 +424,15 @@ abstract public class HeaderParser
     protected DataFileSchema parseFileEntry()
     {
         String[] fileTypeNames = new String[]{"bin", "asc"};
-        int[][] fileTypeInd = new int[][]{{DataFileSchema.BIG_ENDIAN, DataFileSchema.LITTLE_ENDIAN}, {DataFileSchema.ASCII, DataFileSchema.COLUMN, DataFileSchema.FIXED_COLUMN}};
-        String[][] fileSubTypes = new String[][]{{"b", "l"}, {"???", "col", "fix"}};
+        int[][] fileTypeInd = new int[][]{{DataFileSchema.BIG_ENDIAN, DataFileSchema.LITTLE_ENDIAN}, 
+                                          {DataFileSchema.ASCII, DataFileSchema.COLUMN, DataFileSchema.FIXED_COLUMN}};
+        String[][] fileSubTypes = new String[][]{{"b", "l"}, 
+                                                 {"???", "col", "fix"}};
         DataFileSchema fileSchema;
         String name = "";
         int type = DataFileSchema.COLUMN;
-        String decimalSeparator = null;
+        String decimalSeparator = "";
+        String entrySeparator = "";
         try {
             Vector<String[]> res = new Vector<String[]>();
             int result = processLine(line, new String[]{"file"}, new String[]{"end"}, res);
@@ -450,10 +453,15 @@ abstract public class HeaderParser
                         for (int j = 0; j < fileSubTypes[baseType].length; j++)
                             if (strings[3].toLowerCase().startsWith(fileSubTypes[baseType][j]))
                                 type = fileTypeInd[baseType][j];
-                    if (baseType == 1)
-                        for (int i = 3; i < strings.length; i++)
-                            if ((strings[i].startsWith("dec") || strings[i].startsWith("sep")) && strings.length > i + 1)
-                                decimalSeparator = strings[i + 1];
+                    if (baseType == 1) {
+                        for (int i = 1; i < res.size(); i++) {
+                            strings = res.get(i);
+                            if (strings[0].startsWith("dec") && strings.length > 1)
+                                decimalSeparator = strings[1];
+                            if (strings[0].startsWith("sep") && strings.length > 1)
+                                entrySeparator = strings[1];
+                        }
+                    }
                     break;
                 case EOF:
                     return null;
@@ -468,7 +476,7 @@ abstract public class HeaderParser
                 default:
                     break;
             }
-            fileSchema = new DataFileSchema(name, type, decimalSeparator);
+            fileSchema = new DataFileSchema(name, type, decimalSeparator, entrySeparator);
             fileSectionLoop:
             while (true) {
                 line = nextLine();

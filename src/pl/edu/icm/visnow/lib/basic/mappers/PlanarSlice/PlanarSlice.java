@@ -218,7 +218,7 @@ public class PlanarSlice extends OutFieldVisualizationModule
         for (CellSet cs : field.getCellSets())
             for (CellArray ca : cs.getCellArrays())
                 if (ca != null && ca.getCellRadii() == null) {
-                    cs.addGeometryData(VisNow.availableProcessors(), field.getCurrentCoords());
+                    cs.addGeometryData(VisNow.availableProcessors(), field.getCoords(0));
                     if (ca.getCellRadii() == null)
                         throw new RuntimeException("CellSet has not GeometryData. run addGeometryData() method");
                 }

@@ -1,1117 +1,794 @@
 <!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN">
-<html>
-<head>
-	<meta http-equiv="content-type" content="text/html; charset=utf-8"/>
-	<title>VN field file format</title>
-	<meta name="generator" content="LibreOffice 4.3.7.2 (Linux)"/>
-	<meta name="created" content="00:00:00"/>
-	<meta name="changed" content="2015-10-13T20:12:46.209968647"/>
-	<meta name="CHANGEDBY" content="Krzysztof Nowinski">
-	<meta name="CHANGEDBY" content="Krzysztof S. Nowiński">
-	<meta name="CHANGEDBY" content="Krzysztof Nowinski">
-	<meta name="CHANGEDBY" content="Krzysztof S. Nowiński">
-	<meta name="CHANGEDBY" content="Krzysztof S. Nowiński">
-	<meta name="CHANGEDBY" content="Krzysztof S. Nowiński">
-	<meta name="CHANGEDBY" content="Krzysztof S. Nowiński">
-	<meta name="CHANGEDBY" content="Krzysztof S. Nowiński">
-	<meta name="CHANGEDBY" content="Krzysztof Nowinski">
-	<meta name="CHANGEDBY" content="Krzysztof Nowinski">
-	<meta name="CHANGEDBY" content="Krzysztof S. Nowiński">
-	<meta name="CHANGEDBY" content="Krzysztof Nowinski">
-	<meta name="CHANGEDBY" content="Krzysztof S. Nowiński">
-	<meta name="CHANGEDBY" content="Krzysztof S. Nowiński">
-	<meta name="CHANGEDBY" content="Krzysztof Nowinski">
-	<meta name="CHANGEDBY" content="Krzysztof Nowinski">
-	<meta name="CHANGEDBY" content="Krzysztof Nowinski">
-	<meta name="CHANGEDBY" content="Krzysztof Nowinski">
-	<meta name="CHANGEDBY" content="Krzysztof S. Nowiński">
-	<meta name="CHANGEDBY" content="Krzysztof Nowinski">
-	<style type="text/css">
-		p { margin-bottom: 0.13cm; line-height: 100% }
-		p.western { font-family: "Liberation Sans", sans-serif }
-		p.cjk { font-weight: normal }
-		h1 { line-height: 100% }
-		h1.western { font-family: "Liberation Sans", sans-serif; font-size: 20pt }
-		h2 { line-height: 100% }
-		h2.western { font-family: "Liberation Sans", sans-serif }
-		h2.cjk { font-family: "WenQuanYi Zen Hei"; font-weight: normal }
-		h2.ctl { font-family: "Lohit Devanagari" }
-		h3 { line-height: 100% }
-		h3.western { font-family: "Liberation Sans", sans-serif; font-size: 16pt }
-		h3.cjk { font-family: "WenQuanYi Zen Hei"; font-weight: normal }
-		h3.ctl { font-family: "Lohit Devanagari" }
-		h4 { line-height: 100% }
-		h4.western { font-family: "Liberation Sans", sans-serif; font-size: 13pt }
-		h4.cjk { font-family: "WenQuanYi Zen Hei"; font-weight: normal }
-		h4.ctl { font-family: "Lohit Devanagari" }
-		code.cjk { font-family: "WenQuanYi Zen Hei", monospace }
-		code.ctl { font-family: "Lohit Devanagari", monospace }
-		tt.western { font-family: "Liberation Mono", monospace }
-		tt.cjk { font-family: "WenQuanYi Zen Hei", monospace; font-weight: normal }
-		tt.ctl { font-family: "Lohit Devanagari", monospace }
-	</style>
-</head>
-<body lang="en-US" dir="ltr" style="background: transparent">
-<h1 class="western"><font color="#000000">VN field file format:</font></h1>
-<h3 class="western"><font color="#000000"><b>Conventions</b>: </font>
-</h3>
-<ul>
-	<li/>
-<p class="western"><font color="#000000">A VN Field file is
-	line-oriented</font></p>
-	<li/>
-<p class="western"><font color="#000000">Lines consist of
-	<i><b>items</b></i> <span style="font-variant: normal"><span style="font-style: normal"><span style="font-weight: normal">separated
-	by commas;</span></span></span> <span style="font-variant: normal"><span style="font-style: normal"><span style="font-weight: normal">an
-	</span></span></span><i><b>item</b></i> <span style="font-variant: normal"><span style="font-style: normal"><span style="font-weight: normal">is
-	a </span></span></span><i><b>name</b></i> <span style="font-variant: normal"><span style="font-style: normal"><span style="font-weight: normal">(a
-	control word) followed by a (possibly empty) set of values separated
-	by spaces; the values can be separated from the name by space(s) or
-	equal sign</span></span></span></font></p>
-	<li/>
-<p class="western"><font color="#000000">In the description,
-	[.....] indicate optional data, &lt;...|...&gt; indicate
-	alternatives. </font>
-	</p>
-	<li/>
-<p class="western"><font color="#000000">Control words can be
-	abbreviated, minimal abbreviation is indicated in <b>bold</b>. </font>
-	</p>
-	<li/>
-<p class="western"><font color="#000000">Only string values
-	(names, file names) are case-sensitive.</font></p>
-	<li/>
-<p class="western"><font color="#000000">If a string contains
-	one of the following characters: ','(comma) ',' (blank) ':'(colon)
-	or '=' (equal sign or double underscore “__”) it must be
-	enclosed in “” (quotation marks); backslash and quotation mark
-	cannot be used in strings.</font></p>
-	<li/>
-<p class="western"><font color="#000000"># character begins a
-	comment (all characters up to the end of the line are ignored</font></p>
-</ul>
-<h2 class="western" style="page-break-before: always"><font color="#000000"><!-- To change this template, choose Tools | Templates
+<HTML>
+    <HEAD>
+        <META HTTP-EQUIV="CONTENT-TYPE" CONTENT="text/html; charset=utf-8">
+        <TITLE>VN field file format</TITLE>
+        <META NAME="GENERATOR" CONTENT="LibreOffice 4.1.3.2 (Linux)">
+        <META NAME="CREATED" CONTENT="0;0">
+        <META NAME="CHANGEDBY" CONTENT="Krzysztof Nowinski">
+        <META NAME="CHANGED" CONTENT="20131129;160005504115329">
+        <META NAME="CHANGEDBY" CONTENT="Krzysztof S. Nowiński">
+        <META NAME="CHANGEDBY" CONTENT="Krzysztof Nowinski">
+        <META NAME="CHANGEDBY" CONTENT="Krzysztof S. Nowiński">
+        <META NAME="CHANGEDBY" CONTENT="Krzysztof S. Nowiński">
+        <META NAME="CHANGEDBY" CONTENT="Krzysztof S. Nowiński">
+        <META NAME="CHANGEDBY" CONTENT="Krzysztof S. Nowiński">
+        <META NAME="CHANGEDBY" CONTENT="Krzysztof S. Nowiński">
+        <META NAME="CHANGEDBY" CONTENT="Krzysztof Nowinski">
+        <META NAME="CHANGEDBY" CONTENT="Krzysztof Nowinski">
+        <META NAME="CHANGEDBY" CONTENT="Krzysztof S. Nowiński">
+        <META NAME="CHANGEDBY" CONTENT="Krzysztof Nowinski">
+        <META NAME="CHANGEDBY" CONTENT="Krzysztof S. Nowiński">
+        <META NAME="CHANGEDBY" CONTENT="Krzysztof S. Nowiński">
+        <META NAME="CHANGEDBY" CONTENT="Krzysztof Nowinski">
+        <META NAME="CHANGEDBY" CONTENT="Krzysztof Nowinski">
+        <META NAME="CHANGEDBY" CONTENT="Krzysztof Nowinski">
+        <META NAME="CHANGEDBY" CONTENT="Krzysztof Nowinski">
+        <META NAME="CHANGEDBY" CONTENT="Krzysztof S. Nowiński">
+        <META NAME="CHANGEDBY" CONTENT="Krzysztof Nowinski">
+        <STYLE TYPE="text/css">
+            <!--
+            P { margin-bottom: 0.05in; line-height: 100% }
+            P.western { font-family: "Liberation Sans", sans-serif }
+            P.cjk { font-weight: normal }
+            H1 { line-height: 100% }
+            H1.western { font-family: "Liberation Sans", sans-serif; font-size: 20pt }
+            H2 { line-height: 100% }
+            H2.western { font-family: "Liberation Sans", sans-serif }
+            H2.cjk { font-family: "WenQuanYi Zen Hei"; font-weight: normal }
+            H2.ctl { font-family: "Lohit Devanagari" }
+            H3 { line-height: 100% }
+            H3.western { font-family: "Liberation Sans", sans-serif; font-size: 16pt }
+            H3.cjk { font-family: "WenQuanYi Zen Hei"; font-weight: normal }
+            H3.ctl { font-family: "Lohit Devanagari" }
+            H4 { line-height: 100% }
+            H4.western { font-family: "Liberation Sans", sans-serif; font-size: 13pt }
+            H4.cjk { font-family: "WenQuanYi Zen Hei"; font-weight: normal }
+            H4.ctl { font-family: "Lohit Devanagari" }
+            CODE.cjk { font-family: "WenQuanYi Zen Hei", monospace }
+            CODE.ctl { font-family: "Lohit Devanagari", monospace }
+            TT.western { font-family: "Liberation Mono", monospace }
+            TT.cjk { font-family: "WenQuanYi Zen Hei", monospace; font-weight: normal }
+            TT.ctl { font-family: "Lohit Devanagari", monospace }
+            -->
+        </STYLE>
+    </HEAD>
+    <BODY LANG="en-US" DIR="LTR">
+        <H1 CLASS="western">VN field file format:</H1>
+        <H3 CLASS="western"><B>Conventions</B>: 
+        </H3>
+        <UL>
+            <LI><P CLASS="western">A VN Field file is line-oriented</P>
+            <LI><P CLASS="western">Lines consist of <I><B>items</B></I>
+                    <SPAN STYLE="font-variant: normal"><SPAN STYLE="font-style: normal"><SPAN STYLE="font-weight: normal">separated
+                                by commas;</SPAN></SPAN></SPAN> <SPAN STYLE="font-variant: normal"><SPAN STYLE="font-style: normal"><SPAN STYLE="font-weight: normal">an
+                            </SPAN></SPAN></SPAN><I><B>item</B></I> <SPAN STYLE="font-variant: normal"><SPAN STYLE="font-style: normal"><SPAN STYLE="font-weight: normal">is
+                                a </SPAN></SPAN></SPAN><I><B>name</B></I> <SPAN STYLE="font-variant: normal"><SPAN STYLE="font-style: normal"><SPAN STYLE="font-weight: normal">(a
+                                control word) followed by a (possibly empty) set of values separated
+                                by spaces; the values can be separated from the name by space(s) or
+                                equal sign</SPAN></SPAN></SPAN></P>
+            <LI><P CLASS="western">In the description, [.....] indicate optional
+                    data, &lt;...|...&gt; indicate alternatives. 
+                </P>
+            <LI><P CLASS="western">Control words can be abbreviated, minimal
+                    abbreviation is indicated in <B>bold</B>. 
+                </P>
+            <LI><P CLASS="western">Only string values (names, file names) are
+                    case-sensitive.</P>
+            <LI><P CLASS="western">If a string contains one of the following
+                    characters: ','(comma) ',' (blank) ':'(colon) or '=' (equal sign or
+                    double underscore “__”) it must be enclosed in “” (quotation
+                    marks); backslash and quotation mark cannot be used in strings.</P>
+            <LI><P CLASS="western"># character begins a comment (all characters
+                    up to the end of the line are ignored</P>
+        </UL>
+        <H2 CLASS="western" STYLE="page-break-before: always"><!-- To change this template, choose Tools | Templates
         and open the template in the editor.
- --><b>VN
-regular field file format:</b></font></h2>
-<p class="western"><tt class="western"><font color="#000000"><b>#VisNow
-regular field</b></font></tt><font color="#000000"> (This is the
-obligatory first line)</font></p>
-<p class="western"><a href="#field description"><font color="#000000">Field
-description section</font></a></p>
-<p class="western"><a href="#component description"><font color="#000000">Data
-components description section</font></a></p>
-<p class="western"><a href="#File description section|outline"><font color="#000000">File
-description section</font></a></p>
-<h3 class="western"><a name="field description"></a><font color="#000000">Field
-description section:</font></h3>
-<p class="western"><br/>
-<br/>
-
-</p>
-<p class="western" style="margin-bottom: 0cm; line-height: 100%"><tt class="western"><font color="#000000"><font face="Liberation Serif, serif"><b>[</b></font></font></tt><tt class="western"><font color="#000000"><b>field</b></font></tt><tt class="western"><font color="#000000">
-</font></tt><tt class="western"><font color="#000000"><font face="Liberation Serif, serif">name,]
-</font></font></tt><tt class="western"><font color="#000000"><b>dim</b></font></tt><tt class="western"><font color="#000000">ensions</font></tt><font color="#000000">
-</font><font color="#000000"><font face="Liberation Serif, serif"><i>dim0
-</i></font></font><font color="#000000"><font face="Liberation Serif, serif">[</font></font><font color="#000000"><font face="Liberation Serif, serif"><i>dim1</i></font></font><font color="#000000">
-</font><font color="#000000"><font face="Liberation Serif, serif">[</font></font><font color="#000000"><font face="Liberation Serif, serif"><i>dim2</i></font></font><font color="#000000"><font face="Liberation Serif, serif">]]
-</font></font><tt class="western"><font color="#000000"><font face="Liberation Serif, serif">[</font></font></tt><tt class="western"><font color="#000000">,</font></tt><tt class="western"><font color="#000000"><b>coord</b></font></tt><tt class="western"><font color="#000000">inates</font></tt><tt class="western"><font color="#000000"><font face="Liberation Serif, serif">]
-[</font></font></tt><tt class="western"><font color="#000000">,</font></tt><tt class="western"><font color="#000000"><b>mask</b></font></tt><tt class="western"><font color="#000000"><font face="Liberation Serif, serif">]</font></font></tt></p>
-<p class="western" style="margin-bottom: 0cm; line-height: 100%"><tt class="western"><font color="#000000"><font face="Liberation Sans, sans-serif">[&lt;affine
-field description | extents description&gt;]</font></font></tt></p>
-<p class="western" style="margin-bottom: 0cm; line-height: 100%"><tt class="western"><font color="#000000"><font face="Liberation Sans, sans-serif">[tiling
-description]</font></font></tt></p>
-<p class="western" style="margin-bottom: 0cm; line-height: 100%"><br/>
-
-</p>
-<ul>
-	<li/>
-<p class="western"><font color="#000000">dim0,dim1 and dim2
-	are field dimensions (integers)</font></p>
-	<li/>
-<p class="western"><tt class="western"><font color="#000000"><b>coord</b></font></tt><tt class="western"><font color="#000000">inates
-	</font></tt><font color="#000000">indicates that node coordinates
-	will be read from a file (the field will be located in 3D space, the
-	coordinates not read will be set to 0)</font></p>
-	<li/>
-<p class="western"><font color="#000000">If neither
-	</font><tt class="western"><font color="#000000"><b>coord</b></font></tt><tt class="western"><font color="#000000">inates</font></tt><font color="#000000">
-	nor the affine/rectangular description section is present, node
-	indices will be used as coordinates </font>
-	</p>
-	<li/>
-<p class="western"><tt class="western"><font color="#000000"><b>mask</b></font></tt><font color="#000000">
-	indicates that a boolean array indicating which node data are valid
-	will be read</font></p>
-</ul>
-<h4 class="western"><font color="#000000">Affine section –
-optional, alternative to the </font><tt class="western"><font color="#000000"><b>coord
-</b></font></tt><font color="#000000">item</font></h4>
-<p class="western"><tt class="western"><font color="#000000"><b>orig</b></font></tt><tt class="western"><font color="#000000">in
-</font></tt><tt class="western"><font color="#000000"><i>x0 x1 x2
-</i></font></tt><font color="#000000">#float coordinates of the node
-with zero indices </font>
-</p>
-<p class="western"><tt class="western"><font color="#000000"><b>v0</b></font></tt><tt class="western"><font color="#000000">
-</font></tt><font color="#000000"><i>x0 x1 x2</i></font><font color="#000000">
-#float components of the first cell vector</font></p>
-<p class="western"><tt class="western"><font color="#000000">[</font></tt><tt class="western"><font color="#000000"><b>v1</b></font></tt><tt class="western"><font color="#000000">
-</font></tt><font color="#000000"><i>x0 x1 x2</i></font><font color="#000000">
-#float components of the second cell vector</font></p>
-<p class="western"><tt class="western"><font color="#000000">[</font></tt><tt class="western"><font color="#000000"><b>v2</b></font></tt><tt class="western"><font color="#000000">
-</font></tt><font color="#000000"><i>x0 x1 x2</i></font><tt class="western"><font color="#000000">]]
-</font></tt><font color="#000000">#float components of the third cell
-vector</font></p>
-<p class="western"><br/>
-<br/>
-
-</p>
-<p class="western"><font color="#000000"><b>Examples:</b></font></p>
-<p class="western"><a name="__DdeLink__4_855695781"></a><br/>
-<br/>
-
-</p>
-<p class="western"><tt class="western"><font color="#000000">#VisNow
-regular field</font></tt></p>
-<p class="western"><tt class="western"><font color="#000000">dim 65
-101 255</font></tt></p>
-<p class="western"><br/>
-<br/>
-
-</p>
-<p class="western"><tt class="western"><font color="#000000"><font face="Liberation Sans, sans-serif">Since
-no information about field coordinates is given, indices will be used
-as coordinates and thus this header describes a 65x101x255 field
-filling a box [0:64]x[0:100]x[0:254]</font></font></tt></p>
-<p class="western"><br/>
-<br/>
-
-</p>
-<p class="western"><tt class="western"><font color="#000000">#VisNow
-regular field</font></tt></p>
-<p class="western"><tt class="western"><font color="#000000">field
-test,dim 65 101 255, mask</font></tt></p>
-<p class="western"><tt class="western"><font color="#000000">orig -32
--25 -127</font></tt></p>
-<p class="western"><tt class="western"><font color="#000000">v0 1 0 0</font></tt></p>
-<p class="western"><tt class="western"><font color="#000000">v1 0 0.5
-0</font></tt></p>
-<p class="western"><tt class="western"><font color="#000000">v2 0 0
-0.5 </font></tt>
-</p>
-<p class="western"><br/>
-<br/>
-
-</p>
-<p class="western"><tt class="western"><font color="#000000"><font face="Liberation Sans, sans-serif">this
-header describes a 65x101x255 field filling a box
-[-32:32]x[-25:25]x[-127:0]</font></font></tt></p>
-<p class="western"><tt class="western"><font color="#000000"><font face="Liberation Sans, sans-serif">Alternative
-form of the affine section</font></font></tt></p>
-<p class="western"><tt class="western"><font color="#000000"><b>orig</b></font></tt><tt class="western"><font color="#000000">in
-</font></tt><tt class="western"><font color="#000000"><i>x0 x1 x2
-</i></font></tt><font color="#000000">#float coordinates of the node
-with zero indices </font>
-</p>
-<p class="western"><tt class="western"><font color="#000000"><b>r0</b></font></tt><tt class="western"><font color="#000000">
-</font></tt><font color="#000000"><i>x0 x1 x2</i></font><font color="#000000">
-#float components of the first box vector</font></p>
-<p class="western"><tt class="western"><font color="#000000">[</font></tt><tt class="western"><font color="#000000"><b>r1</b></font></tt><tt class="western"><font color="#000000">
-</font></tt><font color="#000000"><i>x0 x1 x2</i></font><font color="#000000">
-#float components of the second box vector</font></p>
-<p class="western"><tt class="western"><font color="#000000">[</font></tt><tt class="western"><font color="#000000"><b>r2</b></font></tt><tt class="western"><font color="#000000">
-</font></tt><tt class="western"><font color="#000000"><font face="Liberation Sans, sans-serif"><i>x0
-x1 x2</i></font></font></tt><tt class="western"><font color="#000000">]]
-</font></tt><tt class="western"><font color="#000000"><font face="Liberation Sans, sans-serif">#float
-components of the third box vector</font></font></tt></p>
-<p class="western"><br/>
-<br/>
-
-</p>
-<p class="western"><tt class="western"><font color="#000000"><font face="Liberation Sans, sans-serif">describes
-a box with the given origin and edge vectors and is equivalent to</font></font></tt></p>
-<p class="western"><tt class="western"><font color="#000000"><b>orig</b></font></tt><tt class="western"><font color="#000000">in
-</font></tt><tt class="western"><font color="#000000"><i>x0 x1 x2</i></font></tt></p>
-<p class="western"><tt class="western"><font color="#000000"><i><b>v0</b></i></font></tt><tt class="western"><font color="#000000">
-</font></tt><tt class="western"><font color="#000000"><i>x0/(dim0-1)
-x1/(dim0-1) x2/(dim0-1)</i></font></tt></p>
-<p class="western"><tt class="western"><font color="#000000"><i><b>v1</b></i></font></tt><tt class="western"><font color="#000000">
-</font></tt><tt class="western"><font color="#000000"><i>x0/(dim1-1)
-x1/(dim1-1) x2/(dim1-1)</i></font></tt></p>
-<p class="western"><tt class="western"><font color="#000000"><i><b>v2</b></i></font></tt><tt class="western"><font color="#000000">
-</font></tt><tt class="western"><font color="#000000"><i>x0/(dim2-1)
-x1/(dim2-1) x2/(dim2-1)</i></font></tt></p>
-<h4 class="western"><font color="#000000">Extents section - optional,
-alternative to </font><tt class="western"><font color="#000000"><b>coord
-</b></font></tt><font color="#000000"><b>and affine field description</b></font></h4>
-<p class="western"><tt class="western"><font color="#000000"><b>x</b></font></tt><font color="#000000">
-</font><font color="#000000"><i>x_min x_max</i></font><font color="#000000">
-#data box x range</font></p>
-<p class="western"><font color="#000000">[</font><tt class="western"><font color="#000000"><b>y</b></font></tt><font color="#000000">
-</font><font color="#000000"><i>y_min y_max</i></font><font color="#000000">
-#data box y range</font></p>
-<p class="western"><font color="#000000">[</font><tt class="western"><font color="#000000"><b>z</b></font></tt><font color="#000000">
-</font><font color="#000000"><i>z_min z_max</i></font><font color="#000000">]]
-#data box z range </font>
-</p>
-<ul>
-	<li/>
-<p class="western"></p>
-</ul>
-<p class="western"><font color="#000000"><b>Example:</b></font></p>
-<p class="western"><tt class="western"><font color="#000000">#VisNow
-regular field</font></tt></p>
-<p class="western"><tt class="western"><font color="#000000">field
-test,dim 65 101 255, mask</font></tt></p>
-<p class="western"><tt class="western"><font color="#000000">x -32 32</font></tt></p>
-<p class="western"><tt class="western"><font color="#000000">y -50 50</font></tt></p>
-<p class="western"><tt class="western"><font color="#000000">z -127
-127</font></tt></p>
-<h3 class="western"><a name="component description"></a><font color="#000000"><b>Data
-components description section</b></font></h3>
-<p class="western"><tt class="western"><font color="#000000"><b>comp</b></font></tt><tt class="western"><font color="#000000">onent
-</font></tt><font color="#000000"><i>name
-</i></font><tt class="western"><font color="#000000"><b>bool</b></font></tt><tt class="western"><font color="#000000"><span style="font-weight: normal">ean</span></font></tt><tt class="western"><font color="#000000"><b>|byte|short|int</b></font></tt><tt class="western"><font color="#000000"><span style="font-weight: normal">eger</span></font></tt><tt class="western"><font color="#000000"><b>|float|real|double|string,</b></font></tt><tt class="western"><font color="#000000">
-[</font></tt><tt class="western"><font color="#000000"><b>vector|veclen|vlen</b></font></tt><tt class="western"><font color="#000000">
-</font></tt><tt class="western"><font color="#000000"><i>veclen</i></font></tt><tt class="western"><font color="#000000">,]|[,
-</font></tt><tt class="western"><font color="#000000"><b>arr</b></font></tt><tt class="western"><font color="#000000"><span style="font-weight: normal">ay</span></font></tt><tt class="western"><font color="#000000">
-</font></tt><tt class="western"><font color="#000000"><i>d0 </i></font></tt><tt class="western"><span style="font-variant: normal"><font color="#000000"><span style="font-style: normal">[</span></font></span></tt><tt class="western"><font color="#000000"><i>d1
-...</i></font></tt><tt class="western"><span style="font-variant: normal"><font color="#000000"><span style="font-style: normal">]</span></font></span></tt><tt class="western"><font color="#000000">[,
-</font></tt><tt class="western"><font color="#000000"><b>sym</b></font></tt><tt class="western"><font color="#000000">metric]][,
-</font></tt><tt class="western"><font color="#000000"><b>unit</b></font></tt><tt class="western"><font color="#000000">
-</font></tt><font color="#000000"><i>unit</i></font><tt class="western"><font color="#000000">][,
-</font></tt><tt class="western"><font color="#000000"><b>min</b></font></tt><tt class="western"><font color="#000000">
-</font></tt><font color="#000000"><i>min</i></font><tt class="western"><font color="#000000">,
-</font></tt><tt class="western"><font color="#000000"><b>max</b></font></tt><tt class="western"><font color="#000000">
-</font></tt><tt class="western"><font color="#000000"><i>max</i></font></tt><tt class="western"><font color="#000000">][,</font></tt><tt class="western"><font color="#000000"><b>user
-</b></font></tt><font color="#000000"><i>user data</i></font><font color="#000000">]</font></p>
-<p class="western"><font color="#000000">...(for each component) </font>
-</p>
-<ul>
-	<li/>
-<p class="western"><font color="#000000">The name string can
-	not contain space, period or comma; </font>
-	</p>
-	<li/>
-<p class="western"><font color="#000000"><i>veclen</i> is the
-	number of data at each node, default 1; </font>
-	</p>
-	<li/>
-<p class="western"><tt class="western"><font color="#000000"><b>float</b></font></tt><font color="#000000">
-	and </font><tt class="western"><font color="#000000"><b>real</b></font></tt><font color="#000000">
-	are synonyms; </font>
-	</p>
-	<li/>
-<p class="western"><font color="#000000">if </font><code class="western"><font color="#000000">arr</font></code><font color="#000000">
-	field is present, data at each node will be interpreted as a matrix
-	of given dimensions (veclen will be d0 * d1 *... or d*(d+1)/2 if
-	</font><tt class="western"><font color="#000000"><b>sym</b></font></tt><tt class="western"><font color="#000000">metric</font></tt><font color="#000000">
-	is present);</font></p>
-	<li/>
-<p class="western"><font color="#000000">if </font><tt class="western"><font color="#000000"><b>sym</b></font></tt><tt class="western"><font color="#000000">metric</font></tt><font color="#000000">
-	is present, data at each node will be interpreted as the upper
-	triangle of a symmetric d0xd0 matrix stored in row order </font>
-	</p>
-	<li/>
-<p class="western"><font color="#000000"><i>unit</i> is a
-	string determining physical units units for this component, e.g.
-	m/sec, Mpa, etc.;</font></p>
-	<p class="western"><font color="#000000">it could be used for graph
-	or colormap legends and in the future could be used in vnScript
-	programs</font></p>
-	<li/>
-<p class="western"><font color="#000000"><i>min</i> and <i>max</i>
-	can be used in the case of byte or short data to indicate physical
-	data range compressed to unsigned byte 0:255 or short -32556:32555
-	range </font>
-	</p>
-	<li/>
-<p class="western"><font color="#000000"><i>user data</i> is a
-	sequence of space-separated strings that can be used as a comment or
-	for any user defined purposes</font></p>
-</ul>
-<h4 class="western"><font color="#000000">Examples:</font></h4>
-<p class="western"><tt class="western"><font color="#000000">component
-velocity float, vector 3, unit m/sec</font></tt></p>
-<p class="western"><tt class="western"><font color="#000000">component
-pressure float, unit PSI</font></tt></p>
-<p class="western"><tt class="western"><font color="#000000">component
-temperature byte, unit C, min -25, max 10</font></tt></p>
-<p class="western"><tt class="western"><font color="#000000">comp
-Hessian double, arr 3, symmetric, user “symmetric matrix of the
-second derivative of pressure”</font></tt></p>
-<p class="western" style="page-break-before: always"><br/>
-<br/>
-
-</p>
-<h3 class="western"><a name="file description"></a><a name="File description section|outline"></a>
-<font color="#000000">File description section</font></h3>
-<p class="western"><font color="#000000">VisNow can read both
-ASCII/UTF-8 and binary files.</font></p>
-<p class="western"><font color="#000000">The first line of a file
-description contains overall description of the file.</font></p>
-<p class="western"><font color="#000000">The following lines contain
-the information about subsequent file sections (parsing rules and the
-list of data contained in the file section).</font></p>
-<p class="western"><br/>
-<br/>
-
-</p>
-<p class="western" style="page-break-before: always"><br/>
-<br/>
-
-</p>
-<p class="western"><font color="#000000"><b>File section description:</b></font></p>
-<p class="western" style="font-weight: normal"><font color="#000000">section:
-skip section | component section | timestep section</font></p>
-<p class="western"><br/>
-<br/>
-
-</p>
-<p class="western"><font color="#000000"><b>skip section description:</b></font></p>
-<p class="western"><tt class="western"><font color="#000000"><span style="font-weight: normal">[</span></font></tt><tt class="western"><font color="#000000"><b>skip</b></font></tt><tt class="western"><font color="#000000">
-</font></tt><tt class="western"><font color="#000000"><i><span style="font-weight: normal">skip</span></i></font></tt><tt class="western"><span style="font-variant: normal"><font color="#000000"><span style="font-style: normal"><span style="font-weight: normal">]</span></span></font></span></tt></p>
-<p class="western"><tt class="western"><span style="font-variant: normal"><font color="#000000"><span style="font-style: normal"><span style="font-weight: normal">[</span></span></font></span></tt><tt class="western"><span style="font-variant: normal"><font color="#000000"><span style="font-style: normal"><b>skip
-to</b></span></font></span></tt><tt class="western"><font color="#000000"><span style="font-weight: normal">
-“</span></font></tt><tt class="western"><font color="#000000"><i><span style="font-weight: normal">regexp”</span></i></font></tt><tt class="western"><span style="font-variant: normal"><font color="#000000"><span style="font-style: normal"><span style="font-weight: normal">]</span></span></font></span></tt></p>
-<p class="western"><tt class="western"><span style="font-variant: normal"><font color="#000000"><span style="font-style: normal"><span style="font-weight: normal">[</span></span></font></span></tt><tt class="western"><span style="font-variant: normal"><font color="#000000"><span style="font-style: normal"><b>skip
-including</b></span></font></span></tt><tt class="western"><span style="font-variant: normal"><font color="#000000"><span style="font-weight: normal">
-“</span></font></span></tt><tt class="western"><span style="font-variant: normal"><font color="#000000"><i><span style="font-weight: normal">regexp”</span></i></font></span></tt><tt class="western"><span style="font-variant: normal"><font color="#000000"><span style="font-style: normal"><span style="font-weight: normal">]</span></span></font></span></tt></p>
-<ul>
-	<li/>
-<p class="western"><font color="#000000"><i><span style="font-weight: normal">skip
-	</span></i><span style="font-variant: normal"><span style="font-style: normal"><span style="font-weight: normal">is
-	the number of items (depending on the file type)</span></span></span><span style="font-variant: normal">
-	</span><span style="font-variant: normal"><span style="font-style: normal"><span style="font-weight: normal">to
-	be skipped from the current position (beginning of the file or from
-	the end of the previous section)</span></span></span></font></p>
-	<li/>
-<p class="western"><tt class="western"><span style="font-variant: normal"><font color="#000000"><font face="Liberation Sans, sans-serif"><span style="font-style: normal"><span style="font-weight: normal">the
-	line </span></span></font></font></span></tt><tt class="western"><span style="font-variant: normal"><font color="#000000"><span style="font-style: normal"><span style="font-weight: normal">skip
-	to</span></span></font></span></tt><tt class="western"><span style="font-variant: normal"><font color="#000000">
-	”</font></span></tt><tt class="western"><span style="font-variant: normal"><font color="#000000"><font face="Liberation Sans, sans-serif"><i><span style="font-weight: normal">regexp</span></i></font></font></span></tt><tt class="western"><span style="font-variant: normal"><font color="#000000">”
-	</font></span></tt><tt class="western"><span style="font-variant: normal"><font color="#000000"><font face="Liberation Sans, sans-serif"><span style="font-style: normal"><span style="font-weight: normal">causes
-	the module to skip all the data until a line matching the regular
-	expression regex</span></span></font></font></span></tt></p>
-	<li/>
-<p class="western"><tt class="western"><span style="font-variant: normal"><font color="#000000"><font face="Liberation Sans, sans-serif"><span style="font-style: normal"><span style="font-weight: normal">the
-	line </span></span></font></font></span></tt><tt class="western"><span style="font-variant: normal"><font color="#000000"><font face="Liberation Mono, monospace"><span style="font-style: normal"><span style="font-weight: normal">skip
-	including ”</span></span></font></font></span></tt><tt class="western"><span style="font-variant: normal"><font color="#000000"><font face="Liberation Mono, monospace"><i><span style="font-weight: normal">regexp</span></i></font></font></span></tt><tt class="western"><span style="font-variant: normal"><font color="#000000">”
-	</font></span></tt><tt class="western"><span style="font-variant: normal"><font color="#000000"><font face="Liberation Sans, sans-serif"><span style="font-style: normal"><span style="font-weight: normal">causes
-	the module to skip all the data in an ascii file up to and including
-	the first line matching the regular expression regexp.</span></span></font></font></span></tt></p>
-</ul>
-<p class="western"><br/>
-<br/>
-
-</p>
-<p class="western"><font color="#000000"><b>component section </b><span style="font-weight: normal">syntax
-depends on the file type and will be discussed in subsequent sections
-of the document</span></font></p>
-<p class="western"><br/>
-<br/>
-
-</p>
-<p class="western"><font color="#000000"><b>timestep section
-description:</b></font></p>
-<p class="western"><font color="#000000"><font face="Liberation Mono, monospace"><b>[timestep</b></font><b>
-</b><i><span style="font-weight: normal">t</span></i><span style="font-weight: normal">[
-</span><i><span style="font-weight: normal">dt</span></i><span style="font-weight: normal">]</span><b>]</b></font></p>
-<p class="western" style="font-weight: normal"><font color="#000000">section
-description</font></p>
-<p class="western"><font color="#000000">[section description]</font></p>
-<p class="western" style="font-weight: normal"><font color="#000000">.....</font></p>
-<p class="western" style="font-weight: normal"><font color="#000000">[<font face="Liberation Mono, monospace"><b>end|repeat</b></font>
-<i>n</i>]</font></p>
-<ul>
-	<li/>
-<p class="western" style="font-weight: normal"><font color="#000000"><font face="Liberation Mono, monospace">timestep</font>
-	<i>t </i><span style="font-variant: normal"><span style="font-style: normal">line
-	begins a timestep section and indicates that all subsequent sections
-	will cause reading data for a timestep </span></span><i>t; </i><span style="font-variant: normal"><span style="font-style: normal">if
-	</span></span><i>dt</i><span style="font-variant: normal"> </span><span style="font-variant: normal"><span style="font-style: normal">is
-	present and the timestep section is ended with the </span></span><span style="font-variant: normal"><font face="Liberation Mono, monospace"><span style="font-style: normal">repeat</span></font></span><span style="font-variant: normal">
-	</span><i>n</i><span style="font-variant: normal"> </span><span style="font-variant: normal"><span style="font-style: normal">line,
-	data for timesteps </span></span><i>t, t + dt, t + 2* dt,..., t +
-	(n-1)*dt</i><span style="font-variant: normal"> </span><span style="font-variant: normal"><span style="font-style: normal">will
-	be read.</span></span></font></p>
-	<li/>
-<p class="western"></p>
-</ul>
-<h4 class="western"><font color="#000000">Binary file description:</font></h4>
-<p class="western"><a name="__DdeLink__84_2109284323"></a><tt class="western"><font color="#000000"><b>file</b></font></tt><font color="#000000">
-</font><font color="#000000"><i>name</i></font><tt class="western"><font color="#000000">
-</font></tt><tt class="western"><font color="#000000"><b>bin</b></font></tt><tt class="western"><font color="#000000">ary
-[</font></tt><tt class="western"><font color="#000000"><b>l</b></font></tt><tt class="western"><font color="#000000"><span style="font-weight: normal">ittle|</span></font></tt><tt class="western"><font color="#000000"><b>b</b></font></tt><tt class="western"><font color="#000000"><span style="font-weight: normal">ig</span></font></tt><tt class="western"><font color="#000000">]
-</font></tt><font color="#000000">#file description</font></p>
-<p class="western"><font color="#000000">[section description]</font></p>
-<p class="western"><font color="#000000">[section description]</font></p>
-<p class="western"><font color="#000000">.....</font></p>
-<p class="western"><br/>
-<br/>
-
-</p>
-<ul>
-	<li/>
-<p class="western" style="font-weight: normal"><font color="#000000">The
-	file must conform to the IEEE 754 interchange standard for float (32
-	bit) or double (64 bit) data</font></p>
-	<li/>
-<p class="western" style="font-weight: normal"><font color="#000000">boolean
-	data are stored as zero (false) and non-zero (true) bytes</font></p>
-	<li/>
-<p class="western" style="font-weight: normal"><font color="#000000">strings
-	cannot be read from binary data files</font></p>
-	<li/>
-<p class="western"><tt class="western"><font color="#000000"><b>l</b></font></tt><tt class="western"><font color="#000000"><span style="font-weight: normal">ittle|</span></font></tt><tt class="western"><font color="#000000"><b>b</b></font></tt><tt class="western"><font color="#000000"><span style="font-weight: normal">ig
-	</span></font></tt><font color="#000000"><span style="font-weight: normal">indicates
-	endianness of the file; default – big endian</span></font></p>
-	<li/>
-<p class="western"><font color="#000000"><i><span style="font-weight: normal">skip</span></i>
-	<span style="font-weight: normal">denotes the number of bytes to be
-	skipped</span></font></p>
-	<li/>
-<p class="western"><font color="#000000"><i><span style="font-weight: normal">stride
-	</span></i><span style="font-variant: normal"><span style="font-style: normal"><span style="font-weight: normal">is
-	the number of bytes from the beginning of data for i-th node to the
-	beginning of data for the node i+1</span></span></span></font></p>
-</ul>
-<h4 class="western" style="font-variant: normal; font-style: normal"><font color="#000000"><b>Example:</b></font></h4>
-<p class="western"><tt class="western"><span style="font-variant: normal"><font color="#000000"><span style="font-style: normal"><span style="font-weight: normal">file
-../data/test.bin binary l, </span></span></font></span></tt>
-</p>
-<p class="western"><tt class="western"><span style="font-variant: normal"><font color="#000000"><span style="font-style: normal"><span style="font-weight: normal">skip
-1024, stride 13, mask 0, velocity.0 1, velocity.1 5, velocity.2 9</span></span></font></span></tt></p>
-<p class="western"><tt class="western"><span style="font-variant: normal"><font color="#000000"><span style="font-style: normal"><span style="font-weight: normal">skip
-0, stride 4, temperature 0</span></span></font></span></tt></p>
-<p class="western" style="font-variant: normal; font-style: normal; font-weight: normal">
-<font color="#000000">will describe a file written e.g. on an Intel
-computer with two data sections:</font></p>
-<p class="western" style="font-variant: normal; font-style: normal; font-weight: normal">
-<font color="#000000">the first section starts with 1024 irrelevant
-bytes and contains dim0*dim1*dim2 13-byte groups with mask[i] at the
-first byte followed by three float coordinates of the v[i] component;</font></p>
-<p class="western" style="font-variant: normal; font-style: normal; font-weight: normal">
-<font color="#000000">the second section contains dim0*dim1*dim2
-4-byte groups containing temperature data (one float per node)</font></p>
-<p class="western" style="font-variant: normal; font-style: normal"><font color="#000000"><b>Simplifications:</b></font></p>
-<ul>
-	<li/>
-<p class="western" style="font-variant: normal; font-style: normal; font-weight: normal">
-	<font color="#000000">skip = 0 can be omitted</font></p>
-	<li/>
-<p class="western" style="font-variant: normal; font-style: normal; font-weight: normal">
-	<font color="#000000">if the offset of the first item is 0 or if the
-	offset of the i-th item is equal to </font>
-	</p>
-	<p class="western" style="font-variant: normal; font-style: normal; font-weight: normal">
-	<font color="#000000">the offset of i-1-th item plus i-1-th item
-	length (in bytes) then this offset can be omitted</font></p>
-	<li/>
-<p class="western"><font color="#000000"><span style="font-variant: normal"><span style="font-style: normal"><span style="font-weight: normal">if
-	all coordinates of a component occupy a continuous chunk of bytes,
-	one can write simply </span></span></span><i><span style="font-weight: normal">component</span></i>
-	<span style="font-variant: normal"><span style="font-style: normal"><span style="font-weight: normal">[</span></span></span><i><span style="font-weight: normal">offset</span></i><span style="font-variant: normal"><span style="font-style: normal"><span style="font-weight: normal">];
-	</span></span></span></font>
-	</p>
-	<li/>
-<p class="western" style="font-variant: normal; font-style: normal; font-weight: normal">
-	<font color="#000000">if, in addition, last offset + last data
-	length = stride, stride can be omitted</font></p>
-	<p class="western" style="font-variant: normal; font-style: normal; font-weight: normal">
-	<font color="#000000">Therefore, our example can be abbreviated to</font></p>
-</ul>
-<p class="western" align="left"><tt class="western"><span style="font-variant: normal"><font color="#000000"><span style="font-style: normal"><span style="font-weight: normal">file
-../data/test.bin binary l </span></span></font></span></tt>
-</p>
-<p class="western" align="left"><tt class="western"><span style="font-variant: normal"><font color="#000000"><span style="font-style: normal"><span style="font-weight: normal">skip
-1024, mask, velocity</span></span></font></span></tt></p>
-<p class="western"><tt class="western"><span style="font-variant: normal"><font color="#000000"><span style="font-style: normal"><span style="font-weight: normal">temperature
-</span></span></font></span></tt>
-</p>
-<p class="western"><br/>
-<br/>
-
-</p>
-<p class="western" style="page-break-before: always"><br/>
-<br/>
-
-</p>
-<p class="western"><tt class="western"><span style="font-variant: normal"><font color="#000000"><font face="Liberation Sans, sans-serif"><span style="font-style: normal"><b>Tiled
-reading</b></span></font></font></span></tt></p>
-<p class="western" style="margin-bottom: 0cm; line-height: 100%"><br/>
-
-</p>
-<p class="western"><font color="#000000">It is possible to read in
-files that contain <b>tiles, </b><span style="font-weight: normal">that
-is sections (boxes) of data not equal to the full field extents.
-Examples of such tilings include:</span></font></p>
-<ul>
-	<li/>
-<p class="western" style="font-weight: normal"><font color="#000000">fields
-	that are composed by subareas coming from different nodes of a
-	parallel simulation, e.g. a 1024x1024x1024 field composed of 8
-	subboxes: [0:511]x[0:511]x[0:511], [0:511]x[0:511]x[512:1023], ... ,
-	[512:1023]x[512:1023]x[512:1023]</font></p>
-	<li/>
-<p class="western" style="font-weight: normal"><font color="#000000">fields
-	containing only a subbox of the data contained in a file, e.g. a
-	1201x1201 field containing the center of a large area of the
-	3601x3601 data from a NASA hipsometry file. In this case the tile
-	will actually contain the file area and will be specified as a tile
-	[-1200,2400]x[-1200,2400].</font></p>
-</ul>
-<p class="western" style="font-weight: normal"><font color="#000000">Note
-that:</font></p>
-<ul>
-	<li/>
-<p class="western" style="font-weight: normal"><font color="#000000">tile
-	ranges are inclusive, that is, e.g. a tile [0:511]x[0:511]x[0:511]
-	has 512x512x512 elements</font></p>
-	<li/>
-<p class="western" style="font-weight: normal"><font color="#000000">tiles
-	may overlap (in the area of overlap the data from the last file read
-	in will be used)</font></p>
-	<li/>
-<p class="western"><tt class="western"><span style="font-variant: normal"><font color="#000000"><font face="Liberation Sans, sans-serif"><span style="font-style: normal"><span style="font-weight: normal">tiles
-	need not fill the entire field area – zero values will be used for
-	the nodes that were not covered by any tile</span></span></font></font></span></tt><tt class="western"><span style="font-variant: normal"><font color="#000000"><font face="Liberation Sans, sans-serif"><span style="font-style: normal"><span style="font-weight: normal">
-	</span></span></font></font></span></tt>
-	</p>
-</ul>
-<p class="western"><tt class="western"><span style="font-variant: normal"><font color="#000000"><font face="Liberation Sans, sans-serif"><span style="font-style: normal"><span style="font-weight: normal">We
-use </span></span></font></font></span></tt><tt class="western"><span style="font-variant: normal"><font color="#000000"><font face="Liberation Sans, sans-serif"><span style="font-style: normal"><b>tile
-</b></span></font></font></span></tt><tt class="western"><span style="font-variant: normal"><font color="#000000"><font face="Liberation Sans, sans-serif"><span style="font-style: normal"><span style="font-weight: normal">keyword
-followed by tile description. The tile description contains one, two
-or three tile dimension descriptions (depending on the field
-dimensionality). Each tile dimension description has a form 
-</span></span></font></font></span></tt><tt class="western"><span style="font-variant: normal"><font color="#000000"><font face="Liberation Sans, sans-serif"><i><span style="font-weight: normal">low:up[:down]</span></i></font></font></span></tt><tt class="western"><span style="font-variant: normal"><font color="#000000"><font face="Liberation Sans, sans-serif"><span style="font-style: normal"><span style="font-weight: normal">,
-where low is the lowest index of the tile and up is the highest index
-of the tile.</span></span></font></font></span></tt></p>
-<h4 class="western" style="font-variant: normal; font-style: normal"><font color="#000000"><b>Tile
-file example:</b></font></h4>
-<p class="western"><font color="#000000">A simple example of a field
-composed of 4  quadrants:</font></p>
-<p class="western"><br/>
-<br/>
-
-</p>
-<p class="western"><tt class="western"><font color="#000000">#VisNow
-regular field</font></tt></p>
-<p class="western"><font color="#000000"><tt class="western">dim 64
-100</tt></font></p>
-<p class="western"><font color="#000000"><tt class="western">component
-temperature float</tt></font></p>
-<p class="western"><tt class="western"><span style="font-variant: normal"><font color="#000000"><span style="font-style: normal"><span style="font-weight: normal">file
-../data/test</span></span></font></span></tt><tt class="western"><span style="font-variant: normal"><font color="#000000"><span style="font-style: normal"><span style="font-weight: normal">00</span></span></font></span></tt><tt class="western"><span style="font-variant: normal"><font color="#000000"><span style="font-style: normal"><span style="font-weight: normal">.bin
-bin</span></span></font></span></tt></p>
-<p class="western"><tt class="western"><span style="font-variant: normal"><font color="#000000"><span style="font-style: normal"><span style="font-weight: normal">tile
-0:3</span></span></font></span></tt><tt class="western"><span style="font-variant: normal"><font color="#000000"><span style="font-style: normal"><span style="font-weight: normal">1</span></span></font></span></tt><tt class="western"><span style="font-variant: normal"><font color="#000000"><span style="font-style: normal"><span style="font-weight: normal">
-</span></span></font></span></tt><tt class="western"><span style="font-variant: normal"><font color="#000000"><span style="font-style: normal"><span style="font-weight: normal">0:49</span></span></font></span></tt><tt class="western"><span style="font-variant: normal"><font color="#000000"><span style="font-style: normal"><span style="font-weight: normal">,
-temperature</span></span></font></span></tt></p>
-<p class="western"><tt class="western"><span style="font-variant: normal"><font color="#000000"><span style="font-style: normal"><span style="font-weight: normal">file
-../data/test</span></span></font></span></tt><tt class="western"><span style="font-variant: normal"><font color="#000000"><span style="font-style: normal"><span style="font-weight: normal">01</span></span></font></span></tt><tt class="western"><span style="font-variant: normal"><font color="#000000"><span style="font-style: normal"><span style="font-weight: normal">.bin
-bin</span></span></font></span></tt></p>
-<p class="western"><tt class="western"><span style="font-variant: normal"><font color="#000000"><span style="font-style: normal"><span style="font-weight: normal">tile
-32:63 0:49, temperature</span></span></font></span></tt></p>
-<p class="western"><tt class="western"><span style="font-variant: normal"><font color="#000000"><span style="font-style: normal"><span style="font-weight: normal">file
-../data/test</span></span></font></span></tt><tt class="western"><span style="font-variant: normal"><font color="#000000"><span style="font-style: normal"><span style="font-weight: normal">10</span></span></font></span></tt><tt class="western"><span style="font-variant: normal"><font color="#000000"><span style="font-style: normal"><span style="font-weight: normal">.bin
-bin</span></span></font></span></tt></p>
-<p class="western"><tt class="western"><span style="font-variant: normal"><font color="#000000"><span style="font-style: normal"><span style="font-weight: normal">tile
-0:31 50:100, temperature</span></span></font></span></tt></p>
-<p class="western"><tt class="western"><span style="font-variant: normal"><font color="#000000"><span style="font-style: normal"><span style="font-weight: normal">file
-../data/test</span></span></font></span></tt><tt class="western"><span style="font-variant: normal"><font color="#000000"><span style="font-style: normal"><span style="font-weight: normal">11</span></span></font></span></tt><tt class="western"><span style="font-variant: normal"><font color="#000000"><span style="font-style: normal"><span style="font-weight: normal">.bin
-bin</span></span></font></span></tt></p>
-<p class="western"><tt class="western"><span style="font-variant: normal"><font color="#000000"><span style="font-style: normal"><span style="font-weight: normal">tile
-</span></span></font></span></tt><tt class="western"><span style="font-variant: normal"><font color="#000000"><span style="font-style: normal"><span style="font-weight: normal">32:63
-50:100</span></span></font></span></tt><tt class="western"><span style="font-variant: normal"><font color="#000000"><span style="font-style: normal"><span style="font-weight: normal">,
-temperature</span></span></font></span></tt></p>
-<p class="western"><font color="#000000">In this case, the tile has
-dimensions 32x50 (both lowest and highest index are cowered ny the
-tile.</font></p>
-<h4 class="western"><font color="#000000"><span style="font-variant: normal"><span style="font-style: normal"><b>Timestep/tile
-example:</b></span></span></font></h4>
-<p class="western"><tt class="western"><font color="#000000">#VisNow
-regular field</font></tt></p>
-<p class="western"><font color="#000000"><tt class="western">dim </tt><tt class="western"><span style="font-weight: normal">432
-600</span></tt></font></p>
-<p class="western" style="font-variant: normal; font-style: normal"><font color="#000000"><tt class="western"><span style="font-weight: normal">component
-temperature float</span></tt></font></p>
-<p class="western" style="font-variant: normal; font-style: normal; font-weight: normal">
-<font color="#000000"><font face="Liberation Mono, monospace">file
-2011Dec02_00/16222_2011120200+00250000C3sl000000000000000 binary</font></font></p>
-<p class="western" style="font-variant: normal; font-style: normal; font-weight: normal">
-<font color="#000000"><font face="Liberation Mono, monospace">timestep
-25</font></font></p>
-<p class="western" style="font-variant: normal; font-style: normal; font-weight: normal">
-<font color="#000000"><font face="Liberation Mono, monospace">tile
--8:439 -8:607, pressure_at_mean_sea_level</font></font></p>
-<p class="western"><tt class="western"><span style="font-variant: normal"><font color="#000000"><font face="Liberation Mono, monospace"><span style="font-style: normal"><span style="font-weight: normal">end</span></span></font></font></span></tt></p>
-<p class="western"><br/>
-<br/>
-
-</p>
-<p class="western"><tt class="western"><span style="font-variant: normal"><font color="#000000"><font face="Liberation Sans, sans-serif"><span style="font-style: normal"><span style="font-weight: normal">in
-this case, a tile of dimensions 448x616 covers all the field area and
-with thrown down margins of the width 8</span></span></font></font></span></tt></p>
-<p class="western"><tt class="western"><span style="font-variant: normal"><font color="#000000"><font face="Liberation Sans, sans-serif"><span style="font-style: normal"><b>Downsized
-tile reading</b></span></font></font></span></tt></p>
-<p class="western"><tt class="western"><span style="font-variant: normal"><font color="#000000"><font face="Liberation Sans, sans-serif"><span style="font-style: normal"><span style="font-weight: normal">A
-tile  description of the form 0:100:2 0:200:2 describes a tile
-cowering 101x201 rectangle downsized by a factor of 2 for each
-dimension – the resulting rectangle covers a field of dimensions
-51x101. Compare two .vnf files:</span></span></font></font></span></tt></p>
-<p class="western"><br/>
-<br/>
-
-</p>
-<p class="western"><tt class="western"><span style="font-variant: normal"><font color="#000000"><font face="Liberation Mono, monospace"><span style="font-style: normal"><span style="font-weight: normal">#VisNow
-regular field</span></span></font></font></span></tt></p>
-<p class="western"><tt class="western"><span style="font-variant: normal"><font color="#000000"><font face="Liberation Mono, monospace"><span style="font-style: normal"><span style="font-weight: normal">field
-&quot;Tatra Mountains 2 sec resolution&quot;, dims  1400 600</span></span></font></font></span></tt></p>
-<p class="western"><tt class="western"><span style="font-variant: normal"><font color="#000000"><font face="Liberation Mono, monospace"><span style="font-style: normal"><span style="font-weight: normal">component
-hgt   shor</span></span></font></font></span></tt></p>
-<p class="western"><tt class="western"><span style="font-variant: normal"><font color="#000000"><font face="Liberation Mono, monospace"><span style="font-style: normal"><span style="font-weight: normal">file
-tatra_west_down.vnd binary</span></span></font></font></span></tt></p>
-<p class="western"><tt class="western"><span style="font-variant: normal"><font color="#000000"><font face="Liberation Mono, monospace"><span style="font-style: normal"><span style="font-weight: normal">tile
--1000:800 -1000:800, hgt</span></span></font></font></span></tt></p>
-<p class="western"><tt class="western"><span style="font-variant: normal"><font color="#000000"><font face="Liberation Mono, monospace"><span style="font-style: normal"><span style="font-weight: normal">file
-tatra_east_down.vnd binary</span></span></font></font></span></tt></p>
-<p class="western"><tt class="western"><span style="font-variant: normal"><font color="#000000"><font face="Liberation Mono, monospace"><span style="font-style: normal"><span style="font-weight: normal">tile
-800:2600 -1000:800, hgt</span></span></font></font></span></tt></p>
-<p class="western"><br/>
-<br/>
-
-</p>
-<p class="western"><tt class="western"><span style="font-variant: normal"><font color="#000000"><font face="Liberation Sans, sans-serif"><span style="font-style: normal"><span style="font-weight: normal">and
-</span></span></font></font></span></tt>
-</p>
-<p class="western"><br/>
-<br/>
-
-</p>
-<p class="western"><tt class="western"><span style="font-variant: normal"><font color="#000000"><font face="Liberation Mono, monospace"><span style="font-style: normal"><span style="font-weight: normal">#VisNow
-regular field</span></span></font></font></span></tt></p>
-<p class="western"><tt class="western"><span style="font-variant: normal"><font color="#000000"><font face="Liberation Mono, monospace"><span style="font-style: normal"><span style="font-weight: normal">field
-&quot;Tatra Mountains 4 sec resolution&quot;, dims  700 300</span></span></font></font></span></tt></p>
-<p class="western"><tt class="western"><span style="font-variant: normal"><font color="#000000"><font face="Liberation Mono, monospace"><span style="font-style: normal"><span style="font-weight: normal">component
-hgt   short, preferred_min 0.0, preferred_max 2650.0,
-preferred_phys_min 0.0, preferred_phys_max 2650.0</span></span></font></font></span></tt></p>
-<p class="western"><tt class="western"><span style="font-variant: normal"><font color="#000000"><font face="Liberation Mono, monospace"><span style="font-style: normal"><span style="font-weight: normal">file
-tatra_west_down.vnd binary</span></span></font></font></span></tt></p>
-<p class="western"><tt class="western"><span style="font-variant: normal"><font color="#000000"><font face="Liberation Mono, monospace"><span style="font-style: normal"><span style="font-weight: normal">tile
--1000:800:2 -1000:800:2, hgt</span></span></font></font></span></tt></p>
-<p class="western"><tt class="western"><span style="font-variant: normal"><font color="#000000"><font face="Liberation Mono, monospace"><span style="font-style: normal"><span style="font-weight: normal">file
-tatra_east_down.vnd binary</span></span></font></font></span></tt></p>
-<p class="western"><tt class="western"><span style="font-variant: normal"><font color="#000000"><font face="Liberation Mono, monospace"><span style="font-style: normal"><span style="font-weight: normal">tile
-800:2600:2 -1000:800:2, hgt</span></span></font></font></span></tt></p>
-<p class="western"><br/>
-<br/>
-
-</p>
-<p class="western"><tt class="western"><span style="font-variant: normal"><font color="#000000"><font face="Liberation Sans, sans-serif"><span style="font-style: normal"><span style="font-weight: normal">both
-field files read the same pair of 1801x1801 grid files and cuts the
-same subarea from the resulting 3601x1801 grid. However, in the
-second example the area is downsized by a factor of 2 in each
-dimension.</span></span></font></font></span></tt></p>
-<p class="western"><br/>
-<br/>
-
-</p>
-<p class="western" style="page-break-before: always"><br/>
-<br/>
-
-</p>
-<h3 class="western"><font color="#000000">ASCII file types</font></h3>
-<p class="western"><font color="#000000">Three types of files are
-available.</font></p>
-<p class="western"><font color="#000000"><span style="font-weight: normal">Boolean
-values can be written as </span></font><tt class="western"><font color="#000000"><b>t</b></font></tt><tt class="western"><font color="#000000"><span style="font-weight: normal">rue/</span></font></tt><tt class="western"><font color="#000000"><b>f</b></font></tt><tt class="western"><font color="#000000"><span style="font-weight: normal">alse
-</span></font></tt><font color="#000000"><span style="font-weight: normal">or</span></font><tt class="western"><font color="#000000">
-</font></tt><tt class="western"><font color="#000000"><span style="font-weight: normal">1/0
-in ASCII/UTF-8</span></font></tt><font color="#000000"> </font><font color="#000000"><span style="font-weight: normal">files</span></font></p>
-<p class="western" style="font-weight: normal"><font color="#000000">Strings
-containing any separator character must be enclosed in “ “ to be
-read properly</font></p>
-<p class="western" style="font-variant: normal; font-style: normal"><font color="#000000"><font size="3" style="font-size: 13pt"><b>ASCII
-column file:</b></font></font></p>
-<p class="western"><br/>
-<br/>
-
-</p>
-<p class="western"><tt class="western"><font color="#000000"><b>file</b></font></tt><font color="#000000">
-</font><font color="#000000"><i>name</i></font><tt class="western"><font color="#000000">
-</font></tt><tt class="western"><font color="#000000"><b>col</b></font></tt><tt class="western"><font color="#000000">umn
-[,</font></tt><tt class="western"><font color="#000000"><b>dec</b></font></tt><tt class="western"><font color="#000000">imal
-</font></tt><font color="#000000"><i>decimal separator</i></font><tt class="western"><font color="#000000">]</font></tt></p>
-<p class="western"><font color="#000000">[section description]</font></p>
-<p class="western"><font color="#000000">[section description]</font></p>
-<p class="western"><tt class="western"><span style="font-variant: normal"><font color="#000000"><font size="3" style="font-size: 12pt"><span style="font-style: normal"><span style="font-weight: normal">.....</span></span></font></font></span></tt></p>
-<p class="western"><br/>
-<br/>
-
-</p>
-<ul>
-	<li/>
-<p class="western"><font color="#000000"><i><span style="font-weight: normal">name
-	</span></i><span style="font-variant: normal"><span style="font-style: normal"><span style="font-weight: normal">is
-	a valid file pathname (either absolute or relative to the field file
-	directory)</span></span></span></font></p>
-	<li/>
-<p class="western"><font color="#000000"><i><span style="font-weight: normal">skip
-	</span></i><span style="font-variant: normal"><span style="font-style: normal"><span style="font-weight: normal">is
-	the number of lines to be skipped from the current position
-	(beginning of the file or from the end of the previous section) </span></span></span></font>
-	</p>
-	<li/>
-<p class="western"><font color="#000000"><span style="font-variant: normal"><span style="font-style: normal"><span style="font-weight: normal">the
-	line </span></span></span><span style="font-variant: normal"><font face="Liberation Mono, monospace"><span style="font-style: normal"><span style="font-weight: normal">skip
-	to ”</span></span></font></span><font face="Liberation Mono, monospace"><i><span style="font-weight: normal">regexp</span></i></font>”
-	<span style="font-variant: normal"><span style="font-style: normal"><span style="font-weight: normal">causes
-	the module to skip all the data until a line matching the regular
-	expression regexp will be found; the file pointer will be positioned
-	at the beginning of the matching line</span></span></span></font></p>
-	<li/>
-<p class="western"><font color="#000000"><span style="font-variant: normal"><span style="font-style: normal"><span style="font-weight: normal">the
-	line </span></span></span><span style="font-variant: normal"><font face="Liberation Mono, monospace"><span style="font-style: normal"><span style="font-weight: normal">skip
-	including ”</span></span></font></span><font face="Liberation Mono, monospace"><i><span style="font-weight: normal">regexp</span></i></font>”
-	<span style="font-variant: normal"><span style="font-style: normal"><span style="font-weight: normal">causes
-	the module to skip all the data until a line matching the regular
-	expression regexp will be found; the file pointer will be positioned
-	after the matching line</span></span></span></font></p>
-	<li/>
-<p class="western"><font color="#000000"><i><span style="font-weight: normal">separator_string
-	</span></i><span style="font-variant: normal"><span style="font-style: normal"><span style="font-weight: normal">is
-	a string containing non-blank characters that can be used to
-	separate the columns (example: &quot;,;&quot; will indicate that the
-	columns can be separated by comma or semicolon in addition to blank
-	characters - empty columns can occur: e.g. in a line like 1,,2,,,5
-	the columns 1,3,4 are empty). Note: since the separator string can
-	contain a comma used as item separator, it has to be enclosed by “”)</span></span></span></font></p>
-	<li/>
-<p class="western"><tt class="western"><font color="#000000"><font face="Liberation Sans, sans-serif"><i><span style="font-weight: normal">x0:x1
-	</span></i></font></font></tt><tt class="western"><span style="font-variant: normal"><font color="#000000"><font face="Liberation Sans, sans-serif"><span style="font-style: normal"><span style="font-weight: normal">[</span></span></font></font></span></tt><tt class="western"><font color="#000000"><font face="Liberation Sans, sans-serif"><i><span style="font-weight: normal">y0:y1
-	</span></i></font></font></tt><tt class="western"><span style="font-variant: normal"><font color="#000000"><font face="Liberation Sans, sans-serif"><span style="font-style: normal"><span style="font-weight: normal">[</span></span></font></font></span></tt><tt class="western"><font color="#000000"><font face="Liberation Sans, sans-serif"><i><span style="font-weight: normal">z0:z1</span></i></font></font></tt><tt class="western"><span style="font-variant: normal"><font color="#000000"><font face="Liberation Sans, sans-serif"><span style="font-style: normal"><span style="font-weight: normal">]]</span></span></font></font></span></tt><tt class="western"><font color="#000000">
-	</font></tt><tt class="western"><span style="font-variant: normal"><font color="#000000"><font face="Liberation Sans, sans-serif"><span style="font-style: normal"><span style="font-weight: normal">are
-	boundaries of the tile to be read in from the current file section</span></span></font></font></span></tt><tt class="western"><font color="#000000"><font face="Liberation Sans, sans-serif"><i><span style="font-weight: normal">x
-	</span></i></font></font></tt>
-	</p>
-	<li/>
-<p class="western"><font color="#000000"><i><span style="font-weight: normal">component
-	</span></i></font><span style="font-variant: normal"><font color="#000000"><span style="font-style: normal"><span style="font-weight: normal">is
-	the name of currently read component, </span></span></font></span><tt class="western"><span style="font-variant: normal"><font color="#000000"><span style="font-style: normal"><span style="font-weight: normal">coords
-	</span></span></font></span></tt><span style="font-variant: normal"><font color="#000000"><span style="font-style: normal"><span style="font-weight: normal">when
-	coordinates are read in or</span></span></font></span><tt class="western"><font color="#000000">
-	</font></tt><tt class="western"><span style="font-variant: normal"><font color="#000000"><span style="font-style: normal"><span style="font-weight: normal">mask
-	</span></span></font></span></tt><span style="font-variant: normal"><font color="#000000"><span style="font-style: normal"><span style="font-weight: normal">when
-	the node validity mask is read</span></span></font></span></p>
-	<li/>
-<p class="western"><font color="#000000"><span style="font-variant: normal"><span style="font-style: normal"><span style="font-weight: normal">in
-	the case when the component is not scalar (veclen &gt; 1) </span></span></span><i><span style="font-weight: normal">coordinate
-	</span></i><span style="font-variant: normal"><span style="font-style: normal"><span style="font-weight: normal">is
-	a number of currently read coordinate of the component</span></span></span></font></p>
-	<li/>
-<p class="western"><font color="#000000"><i><span style="font-weight: normal">column
-	</span></i><span style="font-variant: normal"><span style="font-style: normal"><span style="font-weight: normal">indicates
-	the column holding the data (column numbers start from 0)</span></span></span></font></p>
-</ul>
-<h4 class="western" style="font-variant: normal; font-style: normal"><font color="#000000"><b>Example:</b></font></h4>
-<p class="western"><tt class="western"><span style="font-variant: normal"><font color="#000000"><span style="font-style: normal"><span style="font-weight: normal">file
-../data/test.txt column, </span></span></font></span></tt>
-</p>
-<p class="western"><tt class="western"><span style="font-variant: normal"><font color="#000000"><span style="font-style: normal"><span style="font-weight: normal">skip
-10, separator &quot;,&quot;, mask 0, v.0 1, v.1 2, v.2 3</span></span></font></span></tt></p>
-<p class="western"><tt class="western"><span style="font-variant: normal"><font color="#000000"><span style="font-style: normal"><span style="font-weight: normal">skip
-including “temperature”</span></span></font></span></tt></p>
-<p class="western"><tt class="western"><span style="font-variant: normal"><font color="#000000"><span style="font-style: normal"><span style="font-weight: normal">temperature
-0</span></span></font></span></tt></p>
-<p class="western" style="font-variant: normal; font-style: normal; font-weight: normal">
-<font color="#000000">will describe a file with 10 irrelevant lines,
-a section of text organized in 4 or more columns separated by commas
-or blanks with mask[i] at the first columns followed by three float
-coordinates of the v component. The next section contains the
-temperature data at the first column and begins after the line
-containing the word “temperature”</font></p>
-<p class="western"><br/>
-<br/>
-
-</p>
-<p class="western"><br/>
-<br/>
-
-</p>
-<p class="western" style="font-variant: normal; font-style: normal"><font color="#000000"><b>Simplifications:</b></font></p>
-<ul>
-	<li/>
-<p class="western" style="font-variant: normal; font-style: normal; font-weight: normal">
-	<font color="#000000">if the first item is read from the column 0 or
-	if the i-th item is next to the column of i-1-th item then this
-	column number can be omitted</font></p>
-	<li/>
-<p class="western"><font color="#000000"><span style="font-variant: normal"><span style="font-style: normal"><span style="font-weight: normal">if
-	all coordinates of a component occupy a continuous sequence, one can
-	write simply </span></span></span><i><span style="font-weight: normal">component</span></i>
-	<span style="font-variant: normal"><span style="font-style: normal"><span style="font-weight: normal">[</span></span></span><i><span style="font-weight: normal">column</span></i><span style="font-variant: normal"><span style="font-style: normal"><span style="font-weight: normal">];
-	</span></span></span></font>
-	</p>
-	<p class="western" style="font-variant: normal; font-style: normal; font-weight: normal">
-	<font color="#000000">Therefore, our example can be abbreviated to</font></p>
-	<p class="western"><tt class="western"><span style="font-variant: normal"><font color="#000000"><span style="font-style: normal"><span style="font-weight: normal">file
-	../data/test.bin col, </span></span></font></span></tt>
-	</p>
-	<p class="western"><tt class="western"><span style="font-variant: normal"><font color="#000000"><span style="font-style: normal"><span style="font-weight: normal">skip
-	10, separator &quot;,&quot;, mask, velocity</span></span></font></span></tt></p>
-	<p class="western"><tt class="western"><span style="font-variant: normal"><font color="#000000"><span style="font-style: normal"><span style="font-weight: normal">temperature</span></span></font></span></tt></p>
-</ul>
-<p class="western"><br/>
-<br/>
-
-</p>
-<p class="western" style="font-variant: normal; font-style: normal"><font color="#000000"><font size="3" style="font-size: 13pt"><b>ASCII
-character column file:</b></font></font></p>
-<p class="western"><br/>
-<br/>
-
-</p>
-<p class="western"><tt class="western"><font color="#000000"><b>file</b></font></tt><font color="#000000">
-</font><font color="#000000"><i>name</i></font><tt class="western"><font color="#000000">
-</font></tt><tt class="western"><font color="#000000"><b>fix</b></font></tt><tt class="western"><font color="#000000">ed
-column[,</font></tt><tt class="western"><font color="#000000"><b>skip</b></font></tt><tt class="western"><font color="#000000">
-</font></tt><tt class="western"><font color="#000000"><i><span style="font-weight: normal">skip</span></i></font></tt><tt class="western"><font color="#000000">][,</font></tt><tt class="western"><font color="#000000"><b>dec</b></font></tt><tt class="western"><font color="#000000">imal
-</font></tt><tt class="western"><font color="#000000"><i>decimal
-separator</i></font></tt><tt class="western"><font color="#000000">]</font></tt></p>
-<p class="western"><font color="#000000">[section description]</font></p>
-<p class="western"><font color="#000000">[section description]</font></p>
-<p class="western"><tt class="western"><span style="font-variant: normal"><font color="#000000"><font size="3" style="font-size: 12pt"><span style="font-style: normal"><span style="font-weight: normal">.....</span></span></font></font></span></tt></p>
-<p class="western"><br/>
-<br/>
-
-</p>
-<ul>
-	<li/>
-<p class="western"><font color="#000000"><i><span style="font-weight: normal">name
-	</span></i><span style="font-variant: normal"><span style="font-style: normal"><span style="font-weight: normal">is
-	a valid file pathname (either absolute or relative to the field file
-	directory)</span></span></span></font></p>
-	<li/>
-<p class="western"><font color="#000000"><i><span style="font-weight: normal">skip
-	</span></i><span style="font-variant: normal"><span style="font-style: normal"><span style="font-weight: normal">is
-	the number of lines to be skipped from the beginning of the file or
-	from the end of the previous section </span></span></span></font>
-	</p>
-	<li/>
-<p class="western"><font color="#000000"><span style="font-variant: normal"><span style="font-style: normal"><span style="font-weight: normal">the
-	line </span></span></span><span style="font-variant: normal"><font face="Liberation Mono, monospace"><span style="font-style: normal"><span style="font-weight: normal">skip
-	to ”</span></span></font></span><font face="Liberation Mono, monospace"><i><span style="font-weight: normal">regexp</span></i></font>”
-	<span style="font-variant: normal"><span style="font-style: normal"><span style="font-weight: normal">causes
-	the module to skip all the data until a line matching the regular
-	expression regexp will be found; the file pointer will be positioned
-	at the beginning of the matching line</span></span></span></font></p>
-	<li/>
-<p class="western"><font color="#000000"><span style="font-variant: normal"><span style="font-style: normal"><span style="font-weight: normal">the
-	line </span></span></span><span style="font-variant: normal"><font face="Liberation Mono, monospace"><span style="font-style: normal"><span style="font-weight: normal">skip
-	including ”</span></span></font></span><font face="Liberation Mono, monospace"><i><span style="font-weight: normal">regexp</span></i></font>”
-	<span style="font-variant: normal"><span style="font-style: normal"><span style="font-weight: normal">causes
-	the module to skip all the data until a line matching the regular
-	expression regexp will be found; the file pointer will be positioned
-	after the matching line</span></span></span></font></p>
-	<li/>
-<p class="western"><font color="#000000"><i><span style="font-weight: normal">component
-	</span></i></font><span style="font-variant: normal"><font color="#000000"><span style="font-style: normal"><span style="font-weight: normal">is
-	the name of currently read component, </span></span></font></span><tt class="western"><span style="font-variant: normal"><font color="#000000"><span style="font-style: normal"><b>coords</b></span></font></span></tt><tt class="western"><font color="#000000">
-	</font></tt><span style="font-variant: normal"><font color="#000000"><span style="font-style: normal"><span style="font-weight: normal">when
-	coordinates are read in or</span></span></font></span><tt class="western"><font color="#000000">
-	</font></tt><tt class="western"><span style="font-variant: normal"><font color="#000000"><span style="font-style: normal"><b>mask</b></span></font></span></tt><tt class="western"><font color="#000000">
-	</font></tt><span style="font-variant: normal"><font color="#000000"><span style="font-style: normal"><span style="font-weight: normal">when
-	the node validity mask is read</span></span></font></span></p>
-	<li/>
-<p class="western"><font color="#000000"><span style="font-variant: normal"><span style="font-style: normal"><span style="font-weight: normal">in
-	the case when the component is not scalar (veclen &gt; 1) </span></span></span><i><span style="font-weight: normal">coordinate
-	</span></i><span style="font-variant: normal"><span style="font-style: normal"><span style="font-weight: normal">is
-	a number of currently read coordinate of the component</span></span></span></font></p>
-	<li/>
-<p class="western" style="font-variant: normal; font-style: normal; font-weight: normal">
-	<font color="#000000">char-char is the range of character columns
-	holding the data for current item</font></p>
-	<li/>
-<p class="western"><tt class="western"><font color="#000000"><font face="Liberation Sans, sans-serif"><i><span style="font-weight: normal">x0:x1
-	</span></i></font></font></tt><tt class="western"><span style="font-variant: normal"><font color="#000000"><font face="Liberation Sans, sans-serif"><span style="font-style: normal"><span style="font-weight: normal">[</span></span></font></font></span></tt><tt class="western"><font color="#000000"><font face="Liberation Sans, sans-serif"><i><span style="font-weight: normal">y0:y1
-	</span></i></font></font></tt><tt class="western"><span style="font-variant: normal"><font color="#000000"><font face="Liberation Sans, sans-serif"><span style="font-style: normal"><span style="font-weight: normal">[</span></span></font></font></span></tt><tt class="western"><font color="#000000"><font face="Liberation Sans, sans-serif"><i><span style="font-weight: normal">z0:z1</span></i></font></font></tt><tt class="western"><span style="font-variant: normal"><font color="#000000"><font face="Liberation Sans, sans-serif"><span style="font-style: normal"><span style="font-weight: normal">]]</span></span></font></font></span></tt><tt class="western"><font color="#000000">
-	</font></tt><tt class="western"><span style="font-variant: normal"><font color="#000000"><font face="Liberation Sans, sans-serif"><span style="font-style: normal"><span style="font-weight: normal">are
-	boundaries of the tile to be read in from the current file section</span></span></font></font></span></tt></p>
-</ul>
-<h4 class="western" style="font-variant: normal; font-style: normal"><font color="#000000"><b>Example:</b></font></h4>
-<p class="western"><tt class="western"><span style="font-variant: normal"><font color="#000000"><span style="font-style: normal"><span style="font-weight: normal">file
-../data/test.txt fix</span></span></font></span></tt></p>
-<p class="western"><tt class="western"><span style="font-variant: normal"><font color="#000000"><span style="font-style: normal"><span style="font-weight: normal">skip
-10, mask 0-1, v.0 2-10, v.1 11-19, v.2 20-28</span></span></font></span></tt></p>
-<p class="western" style="font-variant: normal; font-style: normal; font-weight: normal">
-<font color="#000000">will describe a file with 10 irrelevant lines
-followed by a sequence of dim0*dim1*dim2 lines with mask[i] written
-at first 2 chars of the line and followed by three float coordinates
-of the velocity components at the node written at the subsequent
-9-char chunks.</font></p>
-<p class="western"><br/>
-<br/>
-
-</p>
-<p class="western" style="font-variant: normal; font-style: normal"><font color="#000000"><font size="3" style="font-size: 13pt"><b>ASCII
-continuous file:</b></font></font></p>
-<p class="western"><br/>
-<br/>
-
-</p>
-<p class="western" style="margin-bottom: 0cm; line-height: 100%"><tt class="western"><font color="#000000"><font face="Liberation Mono, monospace"><b>file</b></font></font></tt><tt class="western"><font color="#000000">
-</font></tt><font color="#000000"><font face="Liberation Sans, sans-serif"><i>name</i></font></font><tt class="western"><font color="#000000">
-</font></tt><tt class="western"><font color="#000000"><font face="Liberation Mono, monospace"><b>ASCII</b></font></font></tt><tt class="western"><span style="font-variant: normal"><font color="#000000"><font face="Liberation Sans, sans-serif"><span style="font-style: normal">[,</span></font></font></span></tt><tt class="western"><span style="font-variant: normal"><font color="#000000"><font face="Liberation Mono, monospace"><span style="font-style: normal"><b>sep</b></span></font></font></span></tt><tt class="western"><span style="font-variant: normal"><font color="#000000"><font face="Liberation Sans, sans-serif"><span style="font-style: normal">arator</span></font></font></span></tt><tt class="western"><font color="#000000">
-</font></tt><font color="#000000"><font face="Liberation Sans, sans-serif"><i><span style="font-weight: normal">separator_string</span></i></font></font><tt class="western"><span style="font-variant: normal"><font color="#000000"><font face="Liberation Sans, sans-serif"><span style="font-style: normal"><span style="font-weight: normal">][,</span></span></font></font></span></tt><tt class="western"><span style="font-variant: normal"><font color="#000000"><font face="Liberation Mono, monospace"><span style="font-style: normal"><b>len</b></span></font></font></span></tt><tt class="western"><span style="font-variant: normal"><font color="#000000"><font face="Liberation Sans, sans-serif"><span style="font-style: normal"><span style="font-weight: normal">gth
-</span></span></font></font></span></tt><tt class="western"><font color="#000000"><font face="Liberation Sans, sans-serif"><i><span style="font-weight: normal">length</span></i></font></font></tt><tt class="western"><span style="font-variant: normal"><font color="#000000"><font face="Liberation Sans, sans-serif"><span style="font-style: normal"><span style="font-weight: normal">][,</span></span></font></font></span></tt><tt class="western"><span style="font-variant: normal"><font color="#000000"><font face="Liberation Mono, monospace"><span style="font-style: normal"><b>dec</b></span></font></font></span></tt><tt class="western"><span style="font-variant: normal"><font color="#000000"><font face="Liberation Sans, sans-serif"><span style="font-style: normal"><span style="font-weight: normal">imal
-</span></span></font></font></span></tt><tt class="western"><font color="#000000"><font face="Liberation Sans, sans-serif"><i><span style="font-weight: normal">decimal
-separator</span></i></font></font></tt><tt class="western"><span style="font-variant: normal"><font color="#000000"><font face="Liberation Sans, sans-serif"><span style="font-style: normal"><span style="font-weight: normal">]</span></span></font></font></span></tt></p>
-<p class="western"><font color="#000000">[section description]</font></p>
-<p class="western"><font color="#000000">[section description]</font></p>
-<p class="western" style="margin-bottom: 0cm; line-height: 100%"><tt class="western"><span style="font-variant: normal"><font color="#000000"><font face="Liberation Sans, sans-serif"><span style="font-style: normal"><span style="font-weight: normal">.....</span></span></font></font></span></tt></p>
-<p class="western" style="margin-bottom: 0cm; line-height: 100%"><br/>
-
-</p>
-<p class="western"><font color="#000000">No line structure is assumed
-– data are read continuously from the file. If no separator string
-is given, data items are separated by any combination of white
-characters (spaces, tabs and newlines)</font></p>
-<ul>
-	<li/>
-<p class="western"><font color="#000000"><i><span style="font-weight: normal">name
-	</span></i><span style="font-variant: normal"><span style="font-style: normal"><span style="font-weight: normal">is
-	a valid file pathname (either absolute or relative to the field file
-	directory)</span></span></span></font></p>
-	<li/>
-<p class="western"><font color="#000000"><i><span style="font-weight: normal">skip
-	</span></i><span style="font-variant: normal"><span style="font-style: normal"><span style="font-weight: normal">is
-	the number of </span></span></span><span style="font-variant: normal"><span style="font-style: normal"><u><span style="font-weight: normal">items</span></u></span></span>
-	<span style="font-variant: normal"><span style="font-style: normal"><span style="font-weight: normal">from
-	the beginning of the file to be skipped (this is different from the
-	ascii column type input where skip denotes the number of lines to be
-	skipped)</span></span></span></font></p>
-	<li/>
-<p class="western"><font color="#000000"><span style="font-variant: normal"><span style="font-style: normal"><span style="font-weight: normal">the
-	line </span></span></span><span style="font-variant: normal"><font face="Liberation Mono, monospace"><span style="font-style: normal"><span style="font-weight: normal">skip
-	to ”</span></span></font></span><font face="Liberation Mono, monospace"><i><span style="font-weight: normal">regexp</span></i></font>”
-	<span style="font-variant: normal"><span style="font-style: normal"><span style="font-weight: normal">causes
-	the module to skip all the data until a line matching the regular
-	expression regexp will be found; the file pointer will be positioned
-	at the beginning of the matching line</span></span></span></font></p>
-	<li/>
-<p class="western"><font color="#000000"><span style="font-variant: normal"><span style="font-style: normal"><span style="font-weight: normal">the
-	line </span></span></span><span style="font-variant: normal"><font face="Liberation Mono, monospace"><span style="font-style: normal"><span style="font-weight: normal">skip
-	including ”</span></span></font></span><font face="Liberation Mono, monospace"><i><span style="font-weight: normal">regexp</span></i></font>”
-	<span style="font-variant: normal"><span style="font-style: normal"><span style="font-weight: normal">causes
-	the module to skip all the data until a line matching the regular
-	expression regexp will be found; the file pointer will be positioned
-	after the matching line</span></span></span></font></p>
-	<li/>
-<p class="western"><font color="#000000"><i><span style="font-weight: normal">component
-	</span></i></font><span style="font-variant: normal"><font color="#000000"><span style="font-style: normal"><span style="font-weight: normal">is
-	the name of currently read component, </span></span></font></span><tt class="western"><span style="font-variant: normal"><font color="#000000"><span style="font-style: normal"><b>coords</b></span></font></span></tt><tt class="western"><font color="#000000">
-	</font></tt><span style="font-variant: normal"><font color="#000000"><span style="font-style: normal"><span style="font-weight: normal">when
-	coordinates are read in or</span></span></font></span><tt class="western"><font color="#000000">
-	</font></tt><tt class="western"><span style="font-variant: normal"><font color="#000000"><span style="font-style: normal"><b>mask</b></span></font></span></tt><tt class="western"><font color="#000000">
-	</font></tt><span style="font-variant: normal"><font color="#000000"><span style="font-style: normal"><span style="font-weight: normal">when
-	the node validity mask is read</span></span></font></span></p>
-	<li/>
-<p class="western"><font color="#000000"><span style="font-variant: normal"><span style="font-style: normal"><span style="font-weight: normal">in
-	the case when the component is not scalar (veclen &gt; 1) </span></span></span><i><span style="font-weight: normal">coordinate
-	</span></i><span style="font-variant: normal"><span style="font-style: normal"><span style="font-weight: normal">is
-	a number of currently read coordinate of the component</span></span></span></font></p>
-	<li/>
-<p class="western"><font color="#000000"><i><span style="font-weight: normal">stride
-	</span></i><span style="font-variant: normal"><span style="font-style: normal"><span style="font-weight: normal">is
-	the number of items form the beginning of data for i-th node to the
-	beginning of data for the node i+1</span></span></span></font></p>
-	<li/>
-<p class="western"><font color="#000000"><i><span style="font-weight: normal">separator_string
-	</span></i><span style="font-variant: normal"><span style="font-style: normal"><span style="font-weight: normal">is
-	a string containing non-blank characters that can be used to
-	separate the data items</span></span></span></font></p>
-	<li/>
-<p class="western"><tt class="western"><span style="font-variant: normal"><font color="#000000"><span style="font-style: normal"><b>len</b></span></font></span></tt><tt class="western"><span style="font-variant: normal"><font color="#000000"><span style="font-style: normal"><span style="font-weight: normal">gth</span></span></font></span></tt><font color="#000000">
-	</font><font color="#000000"><i><span style="font-weight: normal">length</span></i></font><font color="#000000">
-	</font><span style="font-variant: normal"><font color="#000000"><span style="font-style: normal"><span style="font-weight: normal">can
-	be used when all data entries are of the same length and there are
-	no separators</span></span></font></span></p>
-	<li/>
-<p class="western"><tt class="western"><font color="#000000"><font face="Liberation Sans, sans-serif"><i><span style="font-weight: normal">x0:x1
-	</span></i></font></font></tt><tt class="western"><span style="font-variant: normal"><font color="#000000"><font face="Liberation Sans, sans-serif"><span style="font-style: normal"><span style="font-weight: normal">[</span></span></font></font></span></tt><tt class="western"><font color="#000000"><font face="Liberation Sans, sans-serif"><i><span style="font-weight: normal">y0:y1
-	</span></i></font></font></tt><tt class="western"><span style="font-variant: normal"><font color="#000000"><font face="Liberation Sans, sans-serif"><span style="font-style: normal"><span style="font-weight: normal">[</span></span></font></font></span></tt><tt class="western"><font color="#000000"><font face="Liberation Sans, sans-serif"><i><span style="font-weight: normal">z0:z1</span></i></font></font></tt><tt class="western"><span style="font-variant: normal"><font color="#000000"><font face="Liberation Sans, sans-serif"><span style="font-style: normal"><span style="font-weight: normal">]]</span></span></font></font></span></tt><tt class="western"><font color="#000000">
-	</font></tt><tt class="western"><span style="font-variant: normal"><font color="#000000"><font face="Liberation Sans, sans-serif"><span style="font-style: normal"><span style="font-weight: normal">are
-	boundaries of the tile to be read in from the current file section</span></span></font></font></span></tt></p>
-</ul>
-<p class="western" style="font-variant: normal; font-style: normal"><font color="#000000"><b>Example:</b></font></p>
-<p class="western" style="font-variant: normal; font-style: normal"><font color="#000000"><b>1:</b></font></p>
-<p class="western"><tt class="western"><span style="font-variant: normal"><font color="#000000"><span style="font-style: normal"><span style="font-weight: normal">file
-../data/test.txt ascii </span></span></font></span></tt>
-</p>
-<p class="western"><tt class="western"><span style="font-variant: normal"><font color="#000000"><span style="font-style: normal"><span style="font-weight: normal">skip
-1, stride 5, pressure 0, v.0 1, v.1 2, v.2 3</span></span></font></span></tt></p>
-<p class="western"><tt class="western"><span style="font-variant: normal"><font color="#000000"><span style="font-style: normal"><span style="font-weight: normal">skip
-1, stride 1, temperature 0</span></span></font></span></tt></p>
-<p class="western" style="font-variant: normal; font-style: normal; font-weight: normal">
-<font color="#000000">will describe a file with one header line
-followed by 5-element groups with pressure[i] at the first item
-followed by three float coordinates of the velocity components and
-one unread item at the i-th node for i = 0,...,dim0*dim1*dim2-1. The
-next section of the file starts with one header line and contains
-only temperature data.</font></p>
-<p class="western" style="font-variant: normal; font-style: normal"><font color="#000000"><b>2.</b></font></p>
-<p class="western"><tt class="western"><span style="font-variant: normal"><font color="#000000"><span style="font-style: normal"><span style="font-weight: normal">file
-../data/test.txt ascii, len 1 </span></span></font></span></tt>
-</p>
-<p class="western"><tt class="western"><span style="font-variant: normal"><font color="#000000"><span style="font-style: normal"><span style="font-weight: normal">skip
-1, stride 1, mask</span></span></font></span></tt></p>
-<p class="western" style="font-variant: normal; font-style: normal; font-weight: normal">
-<font color="#000000">will describe a file with one header line
-followed by mask data, one character per node e.g.</font></p>
-<p class="western"><tt class="western"><span style="font-variant: normal"><font color="#000000"><span style="font-style: normal"><span style="font-weight: normal">Mask</span></span></font></span></tt></p>
-<p class="western"><tt class="western"><span style="font-variant: normal"><font color="#000000"><span style="font-style: normal"><span style="font-weight: normal">00011111100111111</span></span></font></span></tt></p>
-<p class="western"><tt class="western"><span style="font-variant: normal"><font color="#000000"><span style="font-style: normal"><span style="font-weight: normal">00111111111111110</span></span></font></span></tt></p>
-<p class="western"><tt class="western"><span style="font-variant: normal"><font color="#000000"><span style="font-style: normal"><span style="font-weight: normal">00011111111111101</span></span></font></span></tt></p>
-<p class="western"><tt class="western"><span style="font-variant: normal"><font color="#000000"><span style="font-style: normal"><span style="font-weight: normal">...</span></span></font></span></tt></p>
-<p class="western"><br/>
-<br/>
-
-</p>
-<p class="western" style="font-variant: normal; font-style: normal"><font color="#000000"><b>Simplifications:</b></font></p>
-<ul>
-	<li/>
-<p class="western" style="font-variant: normal; font-style: normal; font-weight: normal">
-	<font color="#000000">if the offset of the first item is 0 or if the
-	offset of the i-th item is equal to the offset of i-1-th item plus
-	i-1-th item length (in bytes) then this offset can be omitted</font></p>
-	<li/>
-<p class="western"><font color="#000000"><span style="font-variant: normal"><span style="font-style: normal"><span style="font-weight: normal">if
-	all coordinates of a component occupy a continuous chunk of bytes,
-	one can write simply </span></span></span><i><span style="font-weight: normal">component</span></i>
-	<span style="font-variant: normal"><span style="font-style: normal"><span style="font-weight: normal">[</span></span></span><i><span style="font-weight: normal">offset</span></i><span style="font-variant: normal"><span style="font-style: normal"><span style="font-weight: normal">];
-	</span></span></span></font>
-	</p>
-	<li/>
-<p class="western"><span style="font-variant: normal"><font color="#000000"><span style="font-style: normal"><span style="font-weight: normal">if
-	</span></span></font></span><tt class="western"><span style="font-variant: normal"><font color="#000000"><span style="font-style: normal"><span style="font-weight: normal">stride
-	is equal to the number of data items, it can be omitted</span></span></font></span></tt></p>
-	<li/>
-<p class="western" style="font-variant: normal; font-style: normal; font-weight: normal">
-	<font color="#000000">Therefore, our first example can be
-	abbreviated to</font></p>
-	<p class="western" align="left"><tt class="western"><span style="font-variant: normal"><font color="#000000"><span style="font-style: normal"><span style="font-weight: normal">file
-	../data/test.txt ascii </span></span></font></span></tt>
-	</p>
-	<p class="western" align="left"><tt class="western"><span style="font-variant: normal"><font color="#000000"><span style="font-style: normal"><span style="font-weight: normal">skip
-	1, stride 5, pressure, velocity</span></span></font></span></tt></p>
-	<p class="western" align="left"><tt class="western"><span style="font-variant: normal"><font color="#000000"><span style="font-style: normal"><span style="font-weight: normal">skip
-	1, temperature</span></span></font></span></tt></p>
-</ul>
-<p class="western" align="left"><br/>
-<br/>
-
-</p>
-</body>
-</html>
+            --><B>VN
+                regular field file format:</B></H2>
+        <P CLASS="western"><TT CLASS="western"><B>#VisNow regular field</B></TT>
+            (This is the obligatory first line)</P>
+        <P CLASS="western"><A HREF="#field description">Field description
+                section</A></P>
+        <P CLASS="western"><A HREF="#component description">Data components
+                description section</A></P>
+        <P CLASS="western"><A HREF="#File description section|outline">File
+                description section</A></P>
+        <H3 CLASS="western"><A NAME="field description"></A>Field description
+            section:</H3>
+        <P CLASS="western"><BR><BR>
+        </P>
+        <P CLASS="western" STYLE="margin-bottom: 0in; line-height: 100%"><TT CLASS="western"><FONT FACE="Liberation Serif, serif"><B>[</B></FONT></TT><TT CLASS="western"><B>field</B></TT><TT CLASS="western">
+            </TT><TT CLASS="western"><FONT FACE="Liberation Serif, serif">name,]
+                </FONT></TT><TT CLASS="western"><B>dim</B></TT><TT CLASS="western">ensions</TT>
+            <FONT FACE="Liberation Serif, serif"><I>dim0 </I></FONT><FONT FACE="Liberation Serif, serif">[</FONT><FONT FACE="Liberation Serif, serif"><I>dim1</I></FONT>
+            <FONT FACE="Liberation Serif, serif">[</FONT><FONT FACE="Liberation Serif, serif"><I>dim2</I></FONT><FONT FACE="Liberation Serif, serif">]]
+            </FONT><TT CLASS="western"><FONT FACE="Liberation Serif, serif">[</FONT></TT><TT CLASS="western">,</TT><TT CLASS="western"><B>coord</B></TT><TT CLASS="western">inates</TT><TT CLASS="western"><FONT FACE="Liberation Serif, serif">]
+                    [</FONT></TT><TT CLASS="western">,</TT><TT CLASS="western"><B>mask</B></TT><TT CLASS="western"><FONT FACE="Liberation Serif, serif">]</FONT></TT></P>
+        <P CLASS="western" STYLE="margin-bottom: 0in; line-height: 100%"><TT CLASS="western"><FONT FACE="Liberation Sans, sans-serif">[&lt;affine
+                    field description | extents description&gt;]</FONT></TT></P>
+        <P CLASS="western" STYLE="margin-bottom: 0in; line-height: 100%"><TT CLASS="western"><FONT FACE="Liberation Sans, sans-serif">[tiling
+                    description]</FONT></TT></P>
+        <P CLASS="western" STYLE="margin-bottom: 0in; line-height: 100%"><BR>
+        </P>
+        <UL>
+            <LI><P CLASS="western">dim0,dim1 and dim2 are field dimensions
+                    (integers)</P>
+            <LI><P CLASS="western"><TT CLASS="western"><B>coord</B></TT><TT CLASS="western">inates
+                    </TT>indicates that node coordinates will be read from a file (the
+                    field will be located in 3D space, the coordinates not read will be
+                    set to 0)</P>
+            <LI><P CLASS="western">If neither <TT CLASS="western"><B>coord</B></TT><TT CLASS="western">inates</TT>
+                    nor the affine/rectangular description section is present, node
+                    indices will be used as coordinates 
+                </P>
+            <LI><P CLASS="western"><TT CLASS="western"><B>mask</B></TT>
+                    indicates that a boolean array indicating which node data are valid
+                    will be read</P>
+        </UL>
+        <H4 CLASS="western">Affine section – optional, alternative to the
+            <TT CLASS="western"><B>coord </B></TT>item</H4>
+        <P CLASS="western"><TT CLASS="western"><B>orig</B></TT><TT CLASS="western">in
+            </TT><TT CLASS="western"><I>x0 x1 x2 </I></TT>#float coordinates of
+            the node with zero indices 
+        </P>
+        <P CLASS="western"><TT CLASS="western"><B>v0</B></TT><TT CLASS="western">
+            </TT><I>x0 x1 x2</I> #float components of the first cell vector</P>
+        <P CLASS="western"><TT CLASS="western">[</TT><TT CLASS="western"><B>v1</B></TT><TT CLASS="western">
+            </TT><I>x0 x1 x2</I> #float components of the second cell vector</P>
+        <P CLASS="western"><TT CLASS="western">[</TT><TT CLASS="western"><B>v2</B></TT><TT CLASS="western">
+            </TT><I>x0 x1 x2</I><TT CLASS="western">]] </TT>#float components of
+            the third cell vector</P>
+        <P CLASS="western"><BR><BR>
+        </P>
+        <P CLASS="western"><B>Examples:</B></P>
+        <P CLASS="western"><BR><BR>
+        </P>
+        <P CLASS="western"><TT CLASS="western">#VisNow regular field</TT></P>
+        <P CLASS="western"><TT CLASS="western">dim 65 101 255</TT></P>
+        <P CLASS="western"><BR><BR>
+        </P>
+        <P CLASS="western"><TT CLASS="western"><FONT FACE="Liberation Sans, sans-serif">Since
+                    no information about field coordinates is given, indices will be used
+                    as coordinates and thus this header describes a 65x101x255 field
+                    filling a box [0:64]x[0:100]x[0:254]</FONT></TT></P>
+        <P CLASS="western"><BR><BR>
+        </P>
+        <P CLASS="western"><TT CLASS="western">#VisNow regular field</TT></P>
+        <P CLASS="western"><TT CLASS="western">field test,dim 65 101 255,
+                mask</TT></P>
+        <P CLASS="western"><TT CLASS="western">orig -32 -25 -127</TT></P>
+        <P CLASS="western"><TT CLASS="western">v0 1 0 0</TT></P>
+        <P CLASS="western"><TT CLASS="western">v1 0 0.5 0</TT></P>
+        <P CLASS="western"><TT CLASS="western">v2 0 0 0.5 </TT>
+        </P>
+        <P CLASS="western"><BR><BR>
+        </P>
+        <P CLASS="western"><TT CLASS="western"><FONT FACE="Liberation Sans, sans-serif">this
+                    header describes a 65x101x255 field filling a box
+                    [-32:32]x[-25:25]x[-127:0]</FONT></TT></P>
+        <P CLASS="western"><TT CLASS="western"><FONT FACE="Liberation Sans, sans-serif">Alternative
+                    form of the affine section</FONT></TT></P>
+        <P CLASS="western"><TT CLASS="western"><B>orig</B></TT><TT CLASS="western">in
+            </TT><TT CLASS="western"><I>x0 x1 x2 </I></TT>#float coordinates of
+            the node with zero indices 
+        </P>
+        <P CLASS="western"><TT CLASS="western"><B>r0</B></TT><TT CLASS="western">
+            </TT><I>x0 x1 x2</I> #float components of the first box vector</P>
+        <P CLASS="western"><TT CLASS="western">[</TT><TT CLASS="western"><B>r1</B></TT><TT CLASS="western">
+            </TT><I>x0 x1 x2</I> #float components of the second box vector</P>
+        <P CLASS="western"><TT CLASS="western">[</TT><TT CLASS="western"><B>r2</B></TT><TT CLASS="western">
+            </TT><TT CLASS="western"><FONT FACE="Liberation Sans, sans-serif"><I>x0
+                        x1 x2</I></FONT></TT><TT CLASS="western">]] </TT><TT CLASS="western"><FONT FACE="Liberation Sans, sans-serif">#float
+                    components of the third box vector</FONT></TT></P>
+        <P CLASS="western"><BR><BR>
+        </P>
+        <P CLASS="western"><TT CLASS="western"><FONT FACE="Liberation Sans, sans-serif">describes
+                    a box with the given origin and edge vectors and is equivalent to</FONT></TT></P>
+        <P CLASS="western"><TT CLASS="western"><B>orig</B></TT><TT CLASS="western">in
+            </TT><TT CLASS="western"><I>x0 x1 x2</I></TT></P>
+        <P CLASS="western"><TT CLASS="western"><I><B>v0</B></I></TT><TT CLASS="western">
+            </TT><TT CLASS="western"><I>x0/(dim0-1) x1/(dim0-1) x2/(dim0-1)</I></TT></P>
+        <P CLASS="western"><TT CLASS="western"><I><B>v1</B></I></TT><TT CLASS="western">
+            </TT><TT CLASS="western"><I>x0/(dim1-1) x1/(dim1-1) x2/(dim1-1)</I></TT></P>
+        <P CLASS="western"><TT CLASS="western"><I><B>v2</B></I></TT><TT CLASS="western">
+            </TT><TT CLASS="western"><I>x0/(dim2-1) x1/(dim2-1) x2/(dim2-1)</I></TT></P>
+        <H4 CLASS="western">Extents section - optional, alternative to <TT CLASS="western"><B>coord
+                </B></TT><B>and affine field description</B></H4>
+        <P CLASS="western"><TT CLASS="western"><B>x</B></TT> <I>x_min x_max</I>
+            #data box x range</P>
+        <P CLASS="western">[<TT CLASS="western"><B>y</B></TT> <I>y_min y_max</I>
+            #data box y range</P>
+        <P CLASS="western">[<TT CLASS="western"><B>z</B></TT> <I>z_min
+                z_max</I>]] #data box z range 
+        </P>
+        <UL>
+            <LI><P CLASS="western"></P>
+        </UL>
+        <P CLASS="western"><B>Example:</B></P>
+        <P CLASS="western"><TT CLASS="western">#VisNow regular field</TT></P>
+        <P CLASS="western"><TT CLASS="western">field test,dim 65 101 255,
+                mask</TT></P>
+        <P CLASS="western"><TT CLASS="western">x -32 32</TT></P>
+        <P CLASS="western"><TT CLASS="western">y -50 50</TT></P>
+        <P CLASS="western"><TT CLASS="western">z -127 127</TT></P>
+        <H3 CLASS="western"><A NAME="component description"></A><B>Data
+                components description section</B></H3>
+        <P CLASS="western"><TT CLASS="western"><B>comp</B></TT><TT CLASS="western">onent
+            </TT><I>name </I><TT CLASS="western"><B>bool</B></TT><TT CLASS="western"><SPAN STYLE="font-weight: normal">ean</SPAN></TT><TT CLASS="western"><B>|byte|short|int</B></TT><TT CLASS="western"><SPAN STYLE="font-weight: normal">eger</SPAN></TT><TT CLASS="western"><B>|float|real|double|string,</B></TT><TT CLASS="western">
+                [</TT><TT CLASS="western"><B>vector|veclen|vlen</B></TT><TT CLASS="western">
+            </TT><TT CLASS="western"><I>veclen</I></TT><TT CLASS="western">,]|[,
+            </TT><TT CLASS="western"><B>arr</B></TT><TT CLASS="western"><SPAN STYLE="font-weight: normal">ay</SPAN></TT><TT CLASS="western">
+            </TT><TT CLASS="western"><I>d0 </I></TT><TT CLASS="western"><SPAN STYLE="font-variant: normal"><SPAN STYLE="font-style: normal">[</SPAN></SPAN></TT><TT CLASS="western"><I>d1
+                    ...</I></TT><TT CLASS="western"><SPAN STYLE="font-variant: normal"><SPAN STYLE="font-style: normal">]</SPAN></SPAN></TT><TT CLASS="western">[,
+            </TT><TT CLASS="western"><B>sym</B></TT><TT CLASS="western">metric]][,
+            </TT><TT CLASS="western"><B>unit</B></TT><TT CLASS="western"> </TT><I>unit</I><TT CLASS="western">][,
+            </TT><TT CLASS="western"><B>min</B></TT><TT CLASS="western"> </TT><I>min</I><TT CLASS="western">,
+            </TT><TT CLASS="western"><B>max</B></TT><TT CLASS="western">
+            </TT><TT CLASS="western"><I>max</I></TT><TT CLASS="western">][,</TT><TT CLASS="western"><B>user
+                </B></TT><I>user data</I>]</P>
+        <P CLASS="western">...(for each component) 
+        </P>
+        <UL>
+            <LI><P CLASS="western">The name string can not contain space, period
+                    or comma; 
+                </P>
+            <LI><P CLASS="western"><I>veclen</I> is the number of data at each
+                    node, default 1; 
+                </P>
+            <LI><P CLASS="western"><TT CLASS="western"><B>float</B></TT> and
+                    <TT CLASS="western"><B>real</B></TT> are synonyms; 
+                </P>
+            <LI><P CLASS="western">if <CODE CLASS="western">arr</CODE> field is
+                    present, data at each node will be interpreted as a matrix of given
+                    dimensions (veclen will be d0 * d1 *... or d*(d+1)/2 if <TT CLASS="western"><B>sym</B></TT><TT CLASS="western">metric</TT>
+                    is present);</P>
+            <LI><P CLASS="western">if <TT CLASS="western"><B>sym</B></TT><TT CLASS="western">metric</TT>
+                    is present, data at each node will be interpreted as the upper
+                    triangle of a symmetric d0xd0 matrix stored in row order 
+                </P>
+            <LI><P CLASS="western"><I>unit</I> is a string determining physical
+                    units units for this component, e.g. m/sec, Mpa, etc.;</P>
+                <P CLASS="western">it could be used for graph or colormap legends
+                    and in the future could be used in vnScript programs</P>
+            <LI><P CLASS="western"><I>min</I> and <I>max</I> can be used in the
+                    case of byte or short data to indicate physical data range
+                    compressed to unsigned byte 0:255 or short -32556:32555 range 
+                </P>
+            <LI><P CLASS="western"><I>user data</I> is a sequence of
+                    space-separated strings that can be used as a comment or for any
+                    user defined purposes</P>
+        </UL>
+        <H4 CLASS="western">Examples:</H4>
+        <P CLASS="western"><TT CLASS="western">component velocity float,
+                vector 3, unit m/sec</TT></P>
+        <P CLASS="western"><TT CLASS="western">component pressure float, unit
+                PSI</TT></P>
+        <P CLASS="western"><TT CLASS="western">component temperature byte,
+                unit C, min -25, max 10</TT></P>
+        <P CLASS="western"><TT CLASS="western">comp Hessian double, arr 3,
+                symmetric, user “symmetric matrix of the second derivative of
+                pressure”</TT></P>
+        <P CLASS="western" STYLE="page-break-before: always"><BR><BR>
+        </P>
+        <H3 CLASS="western"><A NAME="file description"></A><A NAME="File description section|outline"></A>
+            File description section</H3>
+        <P CLASS="western">VisNow can read both ASCII/UTF-8 and binary files.</P>
+        <P CLASS="western">The first line of a file description contains
+            overall description of the file.</P>
+        <P CLASS="western">The following lines contain the information about
+            subsequent file sections (parsing rules and the list of data
+            contained in the file section).</P>
+        <P CLASS="western">It is possible to read in files that contain
+            <B>tiles, </B><SPAN STYLE="font-weight: normal">that is sections
+                (boxes) of data not equal to the full field extents. Examples of such
+                tilings include:</SPAN></P>
+        <UL>
+            <LI><P CLASS="western" STYLE="font-weight: normal">fields that are
+                    composed by subareas coming from different nodes of a parallel
+                    simulation, e.g. a 1024x1024x1024 field composed of 8 subboxes:
+                    [0:511]x[0:511]x[0:511], [0:511]x[0:511]x[512:1023], ... ,
+                    [512:1023]x[512:1023]x[512:1023]</P>
+            <LI><P CLASS="western" STYLE="font-weight: normal">fields containing
+                    only a subbox of the data contained in a file, e.g. a 1201x1201
+                    field containing the center of a large area of the 3601x3601 data
+                    from a NASA hipsometry file. In this case the tile will actually
+                    contain the file area and will be specified as a tile
+                    [-1200,2400]x[-1200,2400].</P>
+        </UL>
+        <P CLASS="western" STYLE="font-weight: normal">Note that:</P>
+        <UL>
+            <LI><P CLASS="western" STYLE="font-weight: normal">tile ranges are
+                    inclusive, that is, e.g. a tile [0:511]x[0:511]x[0:511] has
+                    512x512x512 elements</P>
+            <LI><P CLASS="western" STYLE="font-weight: normal">tiles may overlap
+                    (in the area of overlap the data from the last file read in will be
+                    used)</P>
+            <LI><P CLASS="western" STYLE="font-weight: normal">tiles need not
+                    fill the entire field area – zero values will be used for the
+                    nodes that were not covered by any tile</P>
+        </UL>
+        <P CLASS="western" STYLE="font-weight: normal"><BR><BR>
+        </P>
+        <P CLASS="western" STYLE="font-weight: normal; page-break-before: always">
+            <BR><BR>
+        </P>
+        <P CLASS="western"><B>File section description:</B></P>
+        <P CLASS="western" STYLE="font-weight: normal">section: skip section
+            | component section | timestep section</P>
+        <P CLASS="western" STYLE="font-weight: normal"><BR><BR>
+        </P>
+        <P CLASS="western"><B>skip section description:</B></P>
+        <P CLASS="western"><TT CLASS="western"><SPAN STYLE="font-weight: normal">[</SPAN></TT><TT CLASS="western"><B>skip</B></TT><TT CLASS="western">
+            </TT><TT CLASS="western"><I><SPAN STYLE="font-weight: normal">skip</SPAN></I></TT><TT CLASS="western"><SPAN STYLE="font-variant: normal"><SPAN STYLE="font-style: normal"><SPAN STYLE="font-weight: normal">]</SPAN></SPAN></SPAN></TT></P>
+        <P CLASS="western" STYLE="font-weight: normal"><TT CLASS="western"><SPAN STYLE="font-variant: normal"><SPAN STYLE="font-style: normal">[</SPAN></SPAN></TT><TT CLASS="western"><SPAN STYLE="font-variant: normal"><SPAN STYLE="font-style: normal"><B>skip
+                            to</B></SPAN></SPAN></TT><TT CLASS="western"> “</TT><TT CLASS="western"><I>regexp”</I></TT><TT CLASS="western"><SPAN STYLE="font-variant: normal"><SPAN STYLE="font-style: normal">]</SPAN></SPAN></TT></P>
+        <P CLASS="western" STYLE="font-weight: normal"><TT CLASS="western"><SPAN STYLE="font-variant: normal"><SPAN STYLE="font-style: normal">[</SPAN></SPAN></TT><TT CLASS="western"><SPAN STYLE="font-variant: normal"><SPAN STYLE="font-style: normal"><B>skip
+                            including</B></SPAN></SPAN></TT><TT CLASS="western"><SPAN STYLE="font-variant: normal"><SPAN STYLE="font-style: normal">
+                        “</SPAN></SPAN></TT><TT CLASS="western"><SPAN STYLE="font-variant: normal"><I>regexp”</I></SPAN></TT><TT CLASS="western"><SPAN STYLE="font-variant: normal"><SPAN STYLE="font-style: normal">]</SPAN></SPAN></TT></P>
+        <UL>
+            <LI><P CLASS="western"><I><SPAN STYLE="font-weight: normal">skip </SPAN></I><SPAN STYLE="font-variant: normal"><SPAN STYLE="font-style: normal"><SPAN STYLE="font-weight: normal">is
+                                the number of </SPAN></SPAN></SPAN><SPAN STYLE="font-variant: normal"><SPAN STYLE="font-style: normal"><SPAN STYLE="font-weight: normal">items
+                                (depending on the file type)</SPAN></SPAN></SPAN><SPAN STYLE="font-variant: normal"><SPAN STYLE="font-style: normal"><SPAN STYLE="font-weight: normal">
+                                to be skipped from the current position (beginning of the file or
+                                from the end of the previous section)</SPAN></SPAN></SPAN></P>
+            <LI><P CLASS="western"><TT CLASS="western"><SPAN STYLE="font-variant: normal"><FONT FACE="Liberation Sans, sans-serif"><SPAN STYLE="font-style: normal"><SPAN STYLE="font-weight: normal">the
+                                        line </SPAN></SPAN></FONT></SPAN></TT><TT CLASS="western"><SPAN STYLE="font-variant: normal"><SPAN STYLE="font-style: normal"><SPAN STYLE="font-weight: normal">skip
+                                    to</SPAN></SPAN></SPAN></TT><TT CLASS="western"><SPAN STYLE="font-variant: normal"><FONT FACE="Liberation Sans, sans-serif"><SPAN STYLE="font-style: normal"><SPAN STYLE="font-weight: normal">
+                                        ”</SPAN></SPAN></FONT></SPAN></TT><TT CLASS="western"><SPAN STYLE="font-variant: normal"><FONT FACE="Liberation Sans, sans-serif"><I><SPAN STYLE="font-weight: normal">regexp</SPAN></I></FONT></SPAN></TT><TT CLASS="western"><SPAN STYLE="font-variant: normal"><FONT FACE="Liberation Sans, sans-serif"><SPAN STYLE="font-style: normal"><SPAN STYLE="font-weight: normal">”
+                                        causes the module to skip all the data until a line matching the
+                                        regular expression regex</SPAN></SPAN></FONT></SPAN></TT></P>
+            <LI><P CLASS="western"><TT CLASS="western"><SPAN STYLE="font-variant: normal"><FONT FACE="Liberation Sans, sans-serif"><SPAN STYLE="font-style: normal"><SPAN STYLE="font-weight: normal">the
+                                        line </SPAN></SPAN></FONT></SPAN></TT><TT CLASS="western"><SPAN STYLE="font-variant: normal"><FONT FACE="Liberation Mono, monospace"><SPAN STYLE="font-style: normal"><SPAN STYLE="font-weight: normal">skip
+                                        including ”</SPAN></SPAN></FONT></SPAN></TT><TT CLASS="western"><SPAN STYLE="font-variant: normal"><FONT FACE="Liberation Mono, monospace"><I><SPAN STYLE="font-weight: normal">regexp</SPAN></I></FONT></SPAN></TT><TT CLASS="western"><SPAN STYLE="font-variant: normal"><FONT FACE="Liberation Sans, sans-serif"><SPAN STYLE="font-style: normal"><SPAN STYLE="font-weight: normal">”
+                                        causes the module to skip all the data in an ascii file up to and
+                                        including the first line matching the regular expression regexp.</SPAN></SPAN></FONT></SPAN></TT></P>
+        </UL>
+        <P CLASS="western"><BR><BR>
+        </P>
+        <P CLASS="western"><B>component section </B><SPAN STYLE="font-weight: normal">syntax
+                depends on the file type and will be discussed in subsequent sections
+                of the document</SPAN></P>
+        <P CLASS="western"><BR><BR>
+        </P>
+        <P CLASS="western"><B>timestep section description:</B></P>
+        <P CLASS="western"><B><FONT FACE="Liberation Mono, monospace">[timestep</FONT>
+            </B><I><SPAN STYLE="font-weight: normal">t</SPAN></I><SPAN STYLE="font-weight: normal">[
+            </SPAN><I><SPAN STYLE="font-weight: normal">dt</SPAN></I><SPAN STYLE="font-weight: normal">]</SPAN><B>]</B></P>
+        <P CLASS="western" STYLE="font-weight: normal">section description</P>
+        <P CLASS="western">[section description]</P>
+        <P CLASS="western" STYLE="font-weight: normal">.....</P>
+        <P CLASS="western" STYLE="font-weight: normal">[<FONT FACE="Liberation Mono, monospace"><B>end|repeat</B></FONT>
+            <I>n</I>]</P>
+        <UL>
+            <LI><P CLASS="western" STYLE="font-weight: normal"><FONT FACE="Liberation Mono, monospace">timestep</FONT>
+                    <I>t </I><SPAN STYLE="font-style: normal">line begins a timestep
+                        section and indicates that all subsequent sections will cause
+                        reading data for a timestep </SPAN><I>t; </I><SPAN STYLE="font-style: normal">if
+                    </SPAN><I>dt</I><SPAN STYLE="font-style: normal"> is present and the
+                        timestep section is ended with the </SPAN><FONT FACE="Liberation Mono, monospace"><SPAN STYLE="font-style: normal">repeat</SPAN></FONT><SPAN STYLE="font-style: normal">
+                    </SPAN><I>n</I><SPAN STYLE="font-style: normal"> </SPAN><SPAN STYLE="font-style: normal">line,
+                        data for timesteps </SPAN><I>t, t + dt, t + 2* dt,..., t + (n-1)*dt</I><SPAN STYLE="font-style: normal">
+                        will be read.</SPAN></P>
+            <LI><P CLASS="western" STYLE="font-weight: normal"></P>
+        </UL>
+        <H4 CLASS="western">Binary file description:</H4>
+        <P CLASS="western"><A NAME="__DdeLink__84_2109284323"></A><TT CLASS="western"><B>file</B></TT>
+            <I>name</I><TT CLASS="western"> </TT><TT CLASS="western"><B>bin</B></TT><TT CLASS="western">ary
+                [</TT><TT CLASS="western"><B>l</B></TT><TT CLASS="western"><SPAN STYLE="font-weight: normal">ittle|</SPAN></TT><TT CLASS="western"><B>b</B></TT><TT CLASS="western"><SPAN STYLE="font-weight: normal">ig</SPAN></TT><TT CLASS="western">]
+            </TT>#file description</P>
+        <P CLASS="western">[section description]</P>
+        <P CLASS="western">[section description]</P>
+        <P CLASS="western">.....</P>
+        <P CLASS="western"><BR><BR>
+        </P>
+        <UL>
+            <LI><P CLASS="western" STYLE="font-weight: normal">The file must
+                    conform to the IEEE 754 interchange standard for float (32 bit) or
+                    double (64 bit) data</P>
+            <LI><P CLASS="western" STYLE="font-weight: normal">boolean data are
+                    stored as zero (false) and non-zero (true) bytes</P>
+            <LI><P CLASS="western" STYLE="font-weight: normal">strings cannot be
+                    read from binary data files</P>
+            <LI><P CLASS="western"><TT CLASS="western"><B>l</B></TT><TT CLASS="western"><SPAN STYLE="font-weight: normal">ittle|</SPAN></TT><TT CLASS="western"><B>b</B></TT><TT CLASS="western"><SPAN STYLE="font-weight: normal">ig
+                        </SPAN></TT><SPAN STYLE="font-weight: normal">indicates endianness
+                        of the file; default – big endian</SPAN></P>
+            <LI><P CLASS="western"><I><SPAN STYLE="font-weight: normal">skip</SPAN></I><SPAN STYLE="font-weight: normal">
+                        denotes the number of bytes to be skipped</SPAN></P>
+            <LI><P CLASS="western"><I><SPAN STYLE="font-weight: normal">stride
+                        </SPAN></I><SPAN STYLE="font-variant: normal"><SPAN STYLE="font-style: normal"><SPAN STYLE="font-weight: normal">is
+                                the number of bytes from the beginning of data for i-th node to the
+                                beginning of data for the node i+1</SPAN></SPAN></SPAN></P>
+        </UL>
+        <H4 CLASS="western" STYLE="font-variant: normal; font-style: normal"><B>Example:</B></H4>
+        <P CLASS="western"><TT CLASS="western"><SPAN STYLE="font-variant: normal"><SPAN STYLE="font-style: normal"><SPAN STYLE="font-weight: normal">file
+                            ../data/test.bin binary l, </SPAN></SPAN></SPAN></TT>
+        </P>
+        <P CLASS="western"><TT CLASS="western"><SPAN STYLE="font-variant: normal"><SPAN STYLE="font-style: normal"><SPAN STYLE="font-weight: normal">skip
+                            1024, stride 13, mask 0, velocity.0 1, velocity.1 5, velocity.2 9</SPAN></SPAN></SPAN></TT></P>
+        <P CLASS="western"><TT CLASS="western"><SPAN STYLE="font-variant: normal"><SPAN STYLE="font-style: normal"><SPAN STYLE="font-weight: normal">skip
+                            0, stride 4, temperature 0</SPAN></SPAN></SPAN></TT></P>
+        <P CLASS="western" STYLE="font-variant: normal; font-style: normal; font-weight: normal">
+            will describe a file written e.g. on an Intel computer with two data
+            sections:</P>
+        <P CLASS="western" STYLE="font-variant: normal; font-style: normal; font-weight: normal">
+            the first section starts with 1024 irrelevant bytes and contains
+            dim0*dim1*dim2 13-byte groups with mask[i] at the first byte followed
+            by three float coordinates of the v[i] component;</P>
+        <P CLASS="western" STYLE="font-variant: normal; font-style: normal; font-weight: normal">
+            the second section contains dim0*dim1*dim2 4-byte groups containing
+            temperature data (one float per node)</P>
+        <P CLASS="western" STYLE="font-variant: normal; font-style: normal"><B>Simplifications:</B></P>
+        <UL>
+            <LI><P CLASS="western" STYLE="font-variant: normal; font-style: normal; font-weight: normal">
+                    skip = 0 can be omitted</P>
+            <LI><P CLASS="western" STYLE="font-variant: normal; font-style: normal; font-weight: normal">
+                    if the offset of the first item is 0 or if the offset of the i-th
+                    item is equal to 
+                </P>
+                <P CLASS="western" STYLE="font-variant: normal; font-style: normal; font-weight: normal">
+                    the offset of i-1-th item plus i-1-th item length (in bytes) then
+                    this offset can be omitted</P>
+            <LI><P CLASS="western"><SPAN STYLE="font-variant: normal"><SPAN STYLE="font-style: normal"><SPAN STYLE="font-weight: normal">if
+                                all coordinates of a component occupy a continuous chunk of bytes,
+                                one can write simply </SPAN></SPAN></SPAN><I><SPAN STYLE="font-weight: normal">component</SPAN></I>
+                    <SPAN STYLE="font-variant: normal"><SPAN STYLE="font-style: normal"><SPAN STYLE="font-weight: normal">[</SPAN></SPAN></SPAN><I><SPAN STYLE="font-weight: normal">offset</SPAN></I><SPAN STYLE="font-variant: normal"><SPAN STYLE="font-style: normal"><SPAN STYLE="font-weight: normal">];
+                            </SPAN></SPAN></SPAN>
+                </P>
+            <LI><P CLASS="western" STYLE="font-variant: normal; font-style: normal; font-weight: normal">
+                    if, in addition, last offset + last data length = stride, stride can
+                    be omitted</P>
+                <P CLASS="western" STYLE="font-variant: normal; font-style: normal; font-weight: normal">
+                    Therefore, our example can be abbreviated to</P>
+        </UL>
+        <P CLASS="western" ALIGN=LEFT><TT CLASS="western"><SPAN STYLE="font-variant: normal"><SPAN STYLE="font-style: normal"><SPAN STYLE="font-weight: normal">file
+                            ../data/test.bin binary l </SPAN></SPAN></SPAN></TT>
+        </P>
+        <P CLASS="western" ALIGN=LEFT><TT CLASS="western"><SPAN STYLE="font-variant: normal"><SPAN STYLE="font-style: normal"><SPAN STYLE="font-weight: normal">skip
+                            1024, mask, velocity</SPAN></SPAN></SPAN></TT></P>
+        <P CLASS="western"><TT CLASS="western"><SPAN STYLE="font-variant: normal"><SPAN STYLE="font-style: normal"><SPAN STYLE="font-weight: normal">temperature
+                        </SPAN></SPAN></SPAN></TT>
+        </P>
+        <H4 CLASS="western" STYLE="font-variant: normal; font-style: normal"><B>Tile
+                file example:</B></H4>
+        <P CLASS="western"><BR><BR>
+        </P>
+        <P CLASS="western"><TT CLASS="western"><SPAN STYLE="font-variant: normal"><SPAN STYLE="font-style: normal"><SPAN STYLE="font-weight: normal">file
+                            ../data/test.bin bin</SPAN></SPAN></SPAN></TT></P>
+        <P CLASS="western"><TT CLASS="western"><SPAN STYLE="font-variant: normal"><SPAN STYLE="font-style: normal"><SPAN STYLE="font-weight: normal">skip
+                            1024, tile 0:32 50:100 128:192, temperature</SPAN></SPAN></SPAN></TT></P>
+        <P CLASS="western"><BR><BR>
+        </P>
+        <H4 CLASS="western" STYLE="font-variant: normal; font-style: normal"><B>Timestep/tile
+                example:</B></H4>
+        <P CLASS="western" STYLE="font-variant: normal; font-style: normal; font-weight: normal">
+            <FONT FACE="Liberation Mono, monospace">file
+                2011Dec02_00/16222_2011120200+00250000C3sl000000000000000 binary</FONT></P>
+        <P CLASS="western" STYLE="font-variant: normal; font-style: normal; font-weight: normal">
+            <FONT FACE="Liberation Mono, monospace">timestep 25</FONT></P>
+        <P CLASS="western" STYLE="font-variant: normal; font-style: normal; font-weight: normal">
+            <FONT FACE="Liberation Mono, monospace">tile -8:439 -8:606,
+                pressure_at_mean_sea_level</FONT></P>
+        <P CLASS="western"><TT CLASS="western"><SPAN STYLE="font-variant: normal"><FONT FACE="Liberation Mono, monospace"><SPAN STYLE="font-style: normal"><SPAN STYLE="font-weight: normal">end</SPAN></SPAN></FONT></SPAN></TT></P>
+        <H3 CLASS="western">ASCII file types</H3>
+        <P CLASS="western">Three types of files are available.</P>
+        <P CLASS="western"><SPAN STYLE="font-weight: normal">Boolean values
+                can be written as </SPAN><TT CLASS="western"><B>t</B></TT><TT CLASS="western"><SPAN STYLE="font-weight: normal">rue/</SPAN></TT><TT CLASS="western"><B>f</B></TT><TT CLASS="western"><SPAN STYLE="font-weight: normal">alse
+                </SPAN></TT><SPAN STYLE="font-weight: normal">or</SPAN><TT CLASS="western">
+            </TT><TT CLASS="western"><SPAN STYLE="font-weight: normal">1/0 in
+                    ASCII/UTF-8</SPAN></TT> <SPAN STYLE="font-weight: normal">files</SPAN></P>
+        <P CLASS="western" STYLE="font-weight: normal">Strings containing any
+            separator character must be enclosed in “ “ to be read properly</P>
+        <P CLASS="western" STYLE="font-variant: normal; font-style: normal"><FONT SIZE=3 STYLE="font-size: 13pt"><B>ASCII
+                    column file:</B></FONT></P>
+        <P CLASS="western"><BR><BR>
+        </P>
+        <P CLASS="western"><TT CLASS="western"><B>file</B></TT> <I>name</I><TT CLASS="western">
+            </TT><TT CLASS="western"><B>col</B></TT><TT CLASS="western">umn
+                [,</TT><TT CLASS="western"><B>dec</B></TT><TT CLASS="western">imal
+            </TT><I>decimal separator</I><TT CLASS="western">]</TT></P>
+        <P CLASS="western">[section description]</P>
+        <P CLASS="western">[section description]</P>
+        <P CLASS="western"><TT CLASS="western"><SPAN STYLE="font-variant: normal"><FONT SIZE=3><SPAN STYLE="font-style: normal"><SPAN STYLE="font-weight: normal">.....</SPAN></SPAN></FONT></SPAN></TT></P>
+        <P CLASS="western"><BR><BR>
+        </P>
+        <UL>
+            <LI><P CLASS="western"><I><SPAN STYLE="font-weight: normal">name </SPAN></I><SPAN STYLE="font-variant: normal"><SPAN STYLE="font-style: normal"><SPAN STYLE="font-weight: normal">is
+                                a valid file pathname (either absolute or relative to the field file
+                                directory)</SPAN></SPAN></SPAN></P>
+            <LI><P CLASS="western"><I><SPAN STYLE="font-weight: normal">skip </SPAN></I><SPAN STYLE="font-variant: normal"><SPAN STYLE="font-style: normal"><SPAN STYLE="font-weight: normal">is
+                                the number of lines to be skipped from the current position
+                                (beginning of the file or from the end of the previous section) </SPAN></SPAN></SPAN>
+                </P>
+            <LI><P CLASS="western"><SPAN STYLE="font-variant: normal"><SPAN STYLE="font-style: normal"><SPAN STYLE="font-weight: normal">the
+                                line </SPAN></SPAN></SPAN><SPAN STYLE="font-variant: normal"><FONT FACE="Liberation Mono, monospace"><SPAN STYLE="font-style: normal"><SPAN STYLE="font-weight: normal">skip
+                                    to ”</SPAN></SPAN></FONT></SPAN><FONT FACE="Liberation Mono, monospace"><I><SPAN STYLE="font-weight: normal">regexp</SPAN></I></FONT>”
+                    <SPAN STYLE="font-variant: normal"><SPAN STYLE="font-style: normal"><SPAN STYLE="font-weight: normal">causes
+                                the module to skip all the data until a line matching the regular
+                                expression regexp will be found; the file pointer will be positioned
+                                at the beginning of the matching line</SPAN></SPAN></SPAN></P>
+            <LI><P CLASS="western"><SPAN STYLE="font-variant: normal"><SPAN STYLE="font-style: normal"><SPAN STYLE="font-weight: normal">the
+                                line </SPAN></SPAN></SPAN><SPAN STYLE="font-variant: normal"><FONT FACE="Liberation Mono, monospace"><SPAN STYLE="font-style: normal"><SPAN STYLE="font-weight: normal">skip
+                                    including ”</SPAN></SPAN></FONT></SPAN><FONT FACE="Liberation Mono, monospace"><I><SPAN STYLE="font-weight: normal">regexp</SPAN></I></FONT>”
+                    <SPAN STYLE="font-variant: normal"><SPAN STYLE="font-style: normal"><SPAN STYLE="font-weight: normal">causes
+                                the module to skip all the data until a line matching the regular
+                                expression regexp will be found; the file pointer will be positioned
+                                after the matching line</SPAN></SPAN></SPAN></P>
+            <LI><P CLASS="western"><I><SPAN STYLE="font-weight: normal">separator_string
+                        </SPAN></I><SPAN STYLE="font-variant: normal"><SPAN STYLE="font-style: normal"><SPAN STYLE="font-weight: normal">is
+                                a string containing non-blank characters that can be used to
+                                separate the columns (example: &quot;,;&quot; will indicate that the
+                                columns can be separated by comma or semicolon in addition to blank
+                                characters - empty columns can occur: e.g. in a line like 1,,2,,,5
+                                the columns 1,3,4 are empty). Note: since the separator string can
+                                contain a comma used as item separator, it has to be enclosed by “”)</SPAN></SPAN></SPAN></P>
+            <LI><P CLASS="western"><TT CLASS="western"><FONT FACE="Liberation Sans, sans-serif"><I><SPAN STYLE="font-weight: normal">x0:x1
+                                </SPAN></I></FONT></TT><TT CLASS="western"><SPAN STYLE="font-variant: normal"><FONT FACE="Liberation Sans, sans-serif"><SPAN STYLE="font-style: normal"><SPAN STYLE="font-weight: normal">[</SPAN></SPAN></FONT></SPAN></TT><TT CLASS="western"><FONT FACE="Liberation Sans, sans-serif"><I><SPAN STYLE="font-weight: normal">y0:y1
+                                </SPAN></I></FONT></TT><TT CLASS="western"><SPAN STYLE="font-variant: normal"><FONT FACE="Liberation Sans, sans-serif"><SPAN STYLE="font-style: normal"><SPAN STYLE="font-weight: normal">[</SPAN></SPAN></FONT></SPAN></TT><TT CLASS="western"><FONT FACE="Liberation Sans, sans-serif"><I><SPAN STYLE="font-weight: normal">z0:z1</SPAN></I></FONT></TT><TT CLASS="western"><SPAN STYLE="font-variant: normal"><FONT FACE="Liberation Sans, sans-serif"><SPAN STYLE="font-style: normal"><SPAN STYLE="font-weight: normal">]]</SPAN></SPAN></FONT></SPAN></TT><TT CLASS="western">
+                    </TT><TT CLASS="western"><SPAN STYLE="font-variant: normal"><FONT FACE="Liberation Sans, sans-serif"><SPAN STYLE="font-style: normal"><SPAN STYLE="font-weight: normal">are
+                                        boundaries of the tile to be read in from the current file section</SPAN></SPAN></FONT></SPAN></TT><TT CLASS="western"><FONT FACE="Liberation Sans, sans-serif"><I><SPAN STYLE="font-weight: normal">x
+                                </SPAN></I></FONT></TT>
+                </P>
+            <LI><P CLASS="western"><I><SPAN STYLE="font-weight: normal">component
+                        </SPAN></I><SPAN STYLE="font-variant: normal"><SPAN STYLE="font-style: normal"><SPAN STYLE="font-weight: normal">is
+                                the name of currently read component, </SPAN></SPAN></SPAN><TT CLASS="western"><SPAN STYLE="font-variant: normal"><SPAN STYLE="font-style: normal"><SPAN STYLE="font-weight: normal">coords
+                                </SPAN></SPAN></SPAN></TT><SPAN STYLE="font-variant: normal"><SPAN STYLE="font-style: normal"><SPAN STYLE="font-weight: normal">when
+                                coordinates are read in or</SPAN></SPAN></SPAN><TT CLASS="western">
+                    </TT><TT CLASS="western"><SPAN STYLE="font-variant: normal"><SPAN STYLE="font-style: normal"><SPAN STYLE="font-weight: normal">mask
+                                </SPAN></SPAN></SPAN></TT><SPAN STYLE="font-variant: normal"><SPAN STYLE="font-style: normal"><SPAN STYLE="font-weight: normal">when
+                                the node validity mask is read</SPAN></SPAN></SPAN></P>
+            <LI><P CLASS="western"><SPAN STYLE="font-variant: normal"><SPAN STYLE="font-style: normal"><SPAN STYLE="font-weight: normal">in
+                                the case when the component is not scalar (veclen &gt; 1) </SPAN></SPAN></SPAN><I><SPAN STYLE="font-weight: normal">coordinate
+                        </SPAN></I><SPAN STYLE="font-variant: normal"><SPAN STYLE="font-style: normal"><SPAN STYLE="font-weight: normal">is
+                                a number of currently read coordinate of the component</SPAN></SPAN></SPAN></P>
+            <LI><P CLASS="western"><I><SPAN STYLE="font-weight: normal">column
+                        </SPAN></I><SPAN STYLE="font-variant: normal"><SPAN STYLE="font-style: normal"><SPAN STYLE="font-weight: normal">indicates
+                                the column holding the data (column numbers start from 0)</SPAN></SPAN></SPAN></P>
+        </UL>
+        <H4 CLASS="western" STYLE="font-variant: normal; font-style: normal"><B>Example:</B></H4>
+        <P CLASS="western"><TT CLASS="western"><SPAN STYLE="font-variant: normal"><SPAN STYLE="font-style: normal"><SPAN STYLE="font-weight: normal">file
+                            ../data/test.txt column, </SPAN></SPAN></SPAN></TT>
+        </P>
+        <P CLASS="western"><TT CLASS="western"><SPAN STYLE="font-variant: normal"><SPAN STYLE="font-style: normal"><SPAN STYLE="font-weight: normal">skip
+                            10, separator &quot;,&quot;, mask 0, v.0 1, v.1 2, v.2 3</SPAN></SPAN></SPAN></TT></P>
+        <P CLASS="western"><TT CLASS="western"><SPAN STYLE="font-variant: normal"><SPAN STYLE="font-style: normal"><SPAN STYLE="font-weight: normal">skip
+                            including “temperature”</SPAN></SPAN></SPAN></TT></P>
+        <P CLASS="western"><TT CLASS="western"><SPAN STYLE="font-variant: normal"><SPAN STYLE="font-style: normal"><SPAN STYLE="font-weight: normal">temperature
+                            0</SPAN></SPAN></SPAN></TT></P>
+        <P CLASS="western" STYLE="font-variant: normal; font-style: normal; font-weight: normal">
+            will describe a file with 10 irrelevant lines, a section of text
+            organized in 4 or more columns separated by commas or blanks with
+            mask[i] at the first columns followed by three float coordinates of
+            the v component. The next section contains the temperature data at
+            the first column and begins after the line containing the word
+            “temperature”</P>
+        <P CLASS="western"><BR><BR>
+        </P>
+        <P CLASS="western"><BR><BR>
+        </P>
+        <P CLASS="western" STYLE="font-variant: normal; font-style: normal"><B>Simplifications:</B></P>
+        <UL>
+            <LI><P CLASS="western" STYLE="font-variant: normal; font-style: normal; font-weight: normal">
+                    if the first item is read from the column 0 or if the i-th item is
+                    next to the column of i-1-th item then this column number can be
+                    omitted</P>
+            <LI><P CLASS="western"><SPAN STYLE="font-variant: normal"><SPAN STYLE="font-style: normal"><SPAN STYLE="font-weight: normal">if
+                                all coordinates of a component occupy a continuous sequence, one can
+                                write simply </SPAN></SPAN></SPAN><I><SPAN STYLE="font-weight: normal">component</SPAN></I>
+                    <SPAN STYLE="font-variant: normal"><SPAN STYLE="font-style: normal"><SPAN STYLE="font-weight: normal">[</SPAN></SPAN></SPAN><I><SPAN STYLE="font-weight: normal">column</SPAN></I><SPAN STYLE="font-variant: normal"><SPAN STYLE="font-style: normal"><SPAN STYLE="font-weight: normal">];
+                            </SPAN></SPAN></SPAN>
+                </P>
+                <P CLASS="western" STYLE="font-variant: normal; font-style: normal; font-weight: normal">
+                    Therefore, our example can be abbreviated to</P>
+                <P CLASS="western"><TT CLASS="western"><SPAN STYLE="font-variant: normal"><SPAN STYLE="font-style: normal"><SPAN STYLE="font-weight: normal">file
+                                    ../data/test.bin col, </SPAN></SPAN></SPAN></TT>
+                </P>
+                <P CLASS="western"><TT CLASS="western"><SPAN STYLE="font-variant: normal"><SPAN STYLE="font-style: normal"><SPAN STYLE="font-weight: normal">skip
+                                    10, separator &quot;,&quot;, mask, velocity</SPAN></SPAN></SPAN></TT></P>
+                <P CLASS="western"><TT CLASS="western"><SPAN STYLE="font-variant: normal"><SPAN STYLE="font-style: normal"><SPAN STYLE="font-weight: normal">temperature</SPAN></SPAN></SPAN></TT></P>
+        </UL>
+        <P CLASS="western"><BR><BR>
+        </P>
+        <P CLASS="western" STYLE="font-variant: normal; font-style: normal"><FONT SIZE=3 STYLE="font-size: 13pt"><B>ASCII
+                    character column file:</B></FONT></P>
+        <P CLASS="western"><BR><BR>
+        </P>
+        <P CLASS="western"><TT CLASS="western"><B>file</B></TT> <I>name</I><TT CLASS="western">
+            </TT><TT CLASS="western"><B>fix</B></TT><TT CLASS="western">ed
+                column[,</TT><TT CLASS="western"><B>skip</B></TT><TT CLASS="western">
+            </TT><TT CLASS="western"><I><SPAN STYLE="font-weight: normal">skip</SPAN></I></TT><TT CLASS="western">][,</TT><TT CLASS="western"><B>dec</B></TT><TT CLASS="western">imal
+            </TT><TT CLASS="western"><I>decimal separator</I></TT><TT CLASS="western">]</TT></P>
+        <P CLASS="western">[section description]</P>
+        <P CLASS="western">[section description]</P>
+        <P CLASS="western"><TT CLASS="western"><SPAN STYLE="font-variant: normal"><FONT SIZE=3><SPAN STYLE="font-style: normal"><SPAN STYLE="font-weight: normal">.....</SPAN></SPAN></FONT></SPAN></TT></P>
+        <P CLASS="western"><BR><BR>
+        </P>
+        <UL>
+            <LI><P CLASS="western"><I><SPAN STYLE="font-weight: normal">name </SPAN></I><SPAN STYLE="font-variant: normal"><SPAN STYLE="font-style: normal"><SPAN STYLE="font-weight: normal">is
+                                a valid file pathname (either absolute or relative to the field file
+                                directory)</SPAN></SPAN></SPAN></P>
+            <LI><P CLASS="western"><I><SPAN STYLE="font-weight: normal">skip </SPAN></I><SPAN STYLE="font-variant: normal"><SPAN STYLE="font-style: normal"><SPAN STYLE="font-weight: normal">is
+                                the number of lines to be skipped from the beginning of the file or
+                                from the end of the previous section </SPAN></SPAN></SPAN>
+                </P>
+            <LI><P CLASS="western"><SPAN STYLE="font-variant: normal"><SPAN STYLE="font-style: normal"><SPAN STYLE="font-weight: normal">the
+                                line </SPAN></SPAN></SPAN><SPAN STYLE="font-variant: normal"><FONT FACE="Liberation Mono, monospace"><SPAN STYLE="font-style: normal"><SPAN STYLE="font-weight: normal">skip
+                                    to ”</SPAN></SPAN></FONT></SPAN><FONT FACE="Liberation Mono, monospace"><I><SPAN STYLE="font-weight: normal">regexp</SPAN></I></FONT>”
+                    <SPAN STYLE="font-variant: normal"><SPAN STYLE="font-style: normal"><SPAN STYLE="font-weight: normal">causes
+                                the module to skip all the data until a line matching the regular
+                                expression regexp will be found; the file pointer will be positioned
+                                at the beginning of the matching line</SPAN></SPAN></SPAN></P>
+            <LI><P CLASS="western"><SPAN STYLE="font-variant: normal"><SPAN STYLE="font-style: normal"><SPAN STYLE="font-weight: normal">the
+                                line </SPAN></SPAN></SPAN><SPAN STYLE="font-variant: normal"><FONT FACE="Liberation Mono, monospace"><SPAN STYLE="font-style: normal"><SPAN STYLE="font-weight: normal">skip
+                                    including ”</SPAN></SPAN></FONT></SPAN><FONT FACE="Liberation Mono, monospace"><I><SPAN STYLE="font-weight: normal">regexp</SPAN></I></FONT>”
+                    <SPAN STYLE="font-variant: normal"><SPAN STYLE="font-style: normal"><SPAN STYLE="font-weight: normal">causes
+                                the module to skip all the data until a line matching the regular
+                                expression regexp will be found; the file pointer will be positioned
+                                after the matching line</SPAN></SPAN></SPAN></P>
+            <LI><P CLASS="western"><I><SPAN STYLE="font-weight: normal">component
+                        </SPAN></I><SPAN STYLE="font-variant: normal"><SPAN STYLE="font-style: normal"><SPAN STYLE="font-weight: normal">is
+                                the name of currently read component, </SPAN></SPAN></SPAN><TT CLASS="western"><SPAN STYLE="font-variant: normal"><SPAN STYLE="font-style: normal"><B>coords</B></SPAN></SPAN></TT><TT CLASS="western">
+                    </TT><SPAN STYLE="font-variant: normal"><SPAN STYLE="font-style: normal"><SPAN STYLE="font-weight: normal">when
+                                coordinates are read in or</SPAN></SPAN></SPAN><TT CLASS="western">
+                    </TT><TT CLASS="western"><SPAN STYLE="font-variant: normal"><SPAN STYLE="font-style: normal"><B>mask</B></SPAN></SPAN></TT><TT CLASS="western">
+                    </TT><SPAN STYLE="font-variant: normal"><SPAN STYLE="font-style: normal"><SPAN STYLE="font-weight: normal">when
+                                the node validity mask is read</SPAN></SPAN></SPAN></P>
+            <LI><P CLASS="western"><SPAN STYLE="font-variant: normal"><SPAN STYLE="font-style: normal"><SPAN STYLE="font-weight: normal">in
+                                the case when the component is not scalar (veclen &gt; 1) </SPAN></SPAN></SPAN><I><SPAN STYLE="font-weight: normal">coordinate
+                        </SPAN></I><SPAN STYLE="font-variant: normal"><SPAN STYLE="font-style: normal"><SPAN STYLE="font-weight: normal">is
+                                a number of currently read coordinate of the component</SPAN></SPAN></SPAN></P>
+            <LI><P CLASS="western" STYLE="font-variant: normal; font-style: normal; font-weight: normal">
+                    char-char is the range of character columns holding the data for
+                    current item</P>
+            <LI><P CLASS="western"><TT CLASS="western"><FONT FACE="Liberation Sans, sans-serif"><I><SPAN STYLE="font-weight: normal">x0:x1
+                                </SPAN></I></FONT></TT><TT CLASS="western"><SPAN STYLE="font-variant: normal"><FONT FACE="Liberation Sans, sans-serif"><SPAN STYLE="font-style: normal"><SPAN STYLE="font-weight: normal">[</SPAN></SPAN></FONT></SPAN></TT><TT CLASS="western"><FONT FACE="Liberation Sans, sans-serif"><I><SPAN STYLE="font-weight: normal">y0:y1
+                                </SPAN></I></FONT></TT><TT CLASS="western"><SPAN STYLE="font-variant: normal"><FONT FACE="Liberation Sans, sans-serif"><SPAN STYLE="font-style: normal"><SPAN STYLE="font-weight: normal">[</SPAN></SPAN></FONT></SPAN></TT><TT CLASS="western"><FONT FACE="Liberation Sans, sans-serif"><I><SPAN STYLE="font-weight: normal">z0:z1</SPAN></I></FONT></TT><TT CLASS="western"><SPAN STYLE="font-variant: normal"><FONT FACE="Liberation Sans, sans-serif"><SPAN STYLE="font-style: normal"><SPAN STYLE="font-weight: normal">]]</SPAN></SPAN></FONT></SPAN></TT><TT CLASS="western">
+                    </TT><TT CLASS="western"><SPAN STYLE="font-variant: normal"><FONT FACE="Liberation Sans, sans-serif"><SPAN STYLE="font-style: normal"><SPAN STYLE="font-weight: normal">are
+                                        boundaries of the tile to be read in from the current file section</SPAN></SPAN></FONT></SPAN></TT></P>
+        </UL>
+        <H4 CLASS="western" STYLE="font-variant: normal; font-style: normal"><B>Example:</B></H4>
+        <P CLASS="western"><TT CLASS="western"><SPAN STYLE="font-variant: normal"><SPAN STYLE="font-style: normal"><SPAN STYLE="font-weight: normal">file
+                            ../data/test.txt fix</SPAN></SPAN></SPAN></TT></P>
+        <P CLASS="western"><TT CLASS="western"><SPAN STYLE="font-variant: normal"><SPAN STYLE="font-style: normal"><SPAN STYLE="font-weight: normal">skip
+                            10, mask 0-1, v.0 2-10, v.1 11-19, v.2 20-28</SPAN></SPAN></SPAN></TT></P>
+        <P CLASS="western" STYLE="font-variant: normal; font-style: normal; font-weight: normal">
+            will describe a file with 10 irrelevant lines followed by a sequence
+            of dim0*dim1*dim2 lines with mask[i] written at first 2 chars of the
+            line and followed by three float coordinates of the velocity
+            components at the node written at the subsequent 9-char chunks.</P>
+        <P CLASS="western"><BR><BR>
+        </P>
+        <P CLASS="western" STYLE="font-variant: normal; font-style: normal"><FONT SIZE=3 STYLE="font-size: 13pt"><B>ASCII
+                    continuous file:</B></FONT></P>
+        <P CLASS="western"><BR><BR>
+        </P>
+        <P CLASS="western" STYLE="margin-bottom: 0in; line-height: 100%"><TT CLASS="western"><FONT FACE="Liberation Mono, monospace"><B>file</B></FONT></TT><TT CLASS="western">
+            </TT><FONT FACE="Liberation Sans, sans-serif"><I>name</I></FONT><TT CLASS="western">
+            </TT><TT CLASS="western"><FONT FACE="Liberation Mono, monospace"><B>ASCII</B></FONT></TT><TT CLASS="western"><SPAN STYLE="font-variant: normal"><FONT FACE="Liberation Sans, sans-serif"><SPAN STYLE="font-style: normal">[,</SPAN></FONT></SPAN></TT><TT CLASS="western"><SPAN STYLE="font-variant: normal"><FONT FACE="Liberation Mono, monospace"><SPAN STYLE="font-style: normal"><B>sep</B></SPAN></FONT></SPAN></TT><TT CLASS="western"><SPAN STYLE="font-variant: normal"><FONT FACE="Liberation Sans, sans-serif"><SPAN STYLE="font-style: normal">arator</SPAN></FONT></SPAN></TT><TT CLASS="western">
+            </TT><FONT FACE="Liberation Sans, sans-serif"><I><SPAN STYLE="font-weight: normal">separator_string</SPAN></I></FONT><TT CLASS="western"><SPAN STYLE="font-variant: normal"><FONT FACE="Liberation Sans, sans-serif"><SPAN STYLE="font-style: normal"><SPAN STYLE="font-weight: normal">][,</SPAN></SPAN></FONT></SPAN></TT><TT CLASS="western"><SPAN STYLE="font-variant: normal"><FONT FACE="Liberation Mono, monospace"><SPAN STYLE="font-style: normal"><B>len</B></SPAN></FONT></SPAN></TT><TT CLASS="western"><SPAN STYLE="font-variant: normal"><FONT FACE="Liberation Sans, sans-serif"><SPAN STYLE="font-style: normal"><SPAN STYLE="font-weight: normal">gth
+                            </SPAN></SPAN></FONT></SPAN></TT><TT CLASS="western"><FONT FACE="Liberation Sans, sans-serif"><I><SPAN STYLE="font-weight: normal">length</SPAN></I></FONT></TT><TT CLASS="western"><SPAN STYLE="font-variant: normal"><FONT FACE="Liberation Sans, sans-serif"><SPAN STYLE="font-style: normal"><SPAN STYLE="font-weight: normal">][,</SPAN></SPAN></FONT></SPAN></TT><TT CLASS="western"><SPAN STYLE="font-variant: normal"><FONT FACE="Liberation Mono, monospace"><SPAN STYLE="font-style: normal"><B>dec</B></SPAN></FONT></SPAN></TT><TT CLASS="western"><SPAN STYLE="font-variant: normal"><FONT FACE="Liberation Sans, sans-serif"><SPAN STYLE="font-style: normal"><SPAN STYLE="font-weight: normal">imal
+                            </SPAN></SPAN></FONT></SPAN></TT><TT CLASS="western"><FONT FACE="Liberation Sans, sans-serif"><I><SPAN STYLE="font-weight: normal">decimal
+                            separator</SPAN></I></FONT></TT><TT CLASS="western"><SPAN STYLE="font-variant: normal"><FONT FACE="Liberation Sans, sans-serif"><SPAN STYLE="font-style: normal"><SPAN STYLE="font-weight: normal">]</SPAN></SPAN></FONT></SPAN></TT></P>
+        <P CLASS="western">[section description]</P>
+        <P CLASS="western">[section description]</P>
+        <P CLASS="western" STYLE="margin-bottom: 0in; line-height: 100%"><TT CLASS="western"><SPAN STYLE="font-variant: normal"><FONT FACE="Liberation Sans, sans-serif"><SPAN STYLE="font-style: normal"><SPAN STYLE="font-weight: normal">.....</SPAN></SPAN></FONT></SPAN></TT></P>
+        <P CLASS="western" STYLE="margin-bottom: 0in; line-height: 100%"><BR>
+        </P>
+        <P CLASS="western">No line structure is assumed – data are read
+            continuously from the file. If no separator string is given, data
+            items are separated by any combination of white characters (spaces,
+            tabs and newlines)</P>
+        <UL>
+            <LI><P CLASS="western"><I><SPAN STYLE="font-weight: normal">name </SPAN></I><SPAN STYLE="font-variant: normal"><SPAN STYLE="font-style: normal"><SPAN STYLE="font-weight: normal">is
+                                a valid file pathname (either absolute or relative to the field file
+                                directory)</SPAN></SPAN></SPAN></P>
+            <LI><P CLASS="western"><I><SPAN STYLE="font-weight: normal">skip </SPAN></I><SPAN STYLE="font-variant: normal"><SPAN STYLE="font-style: normal"><SPAN STYLE="font-weight: normal">is
+                                the number of </SPAN></SPAN></SPAN><SPAN STYLE="font-variant: normal"><SPAN STYLE="font-style: normal"><U><SPAN STYLE="font-weight: normal">items</SPAN></U></SPAN></SPAN>
+                    <SPAN STYLE="font-variant: normal"><SPAN STYLE="font-style: normal"><SPAN STYLE="font-weight: normal">from
+                                the beginning of the file to be skipped (this is different from the
+                                ascii column type input where skip denotes the number of lines to be
+                                skipped)</SPAN></SPAN></SPAN></P>
+            <LI><P CLASS="western"><SPAN STYLE="font-variant: normal"><SPAN STYLE="font-style: normal"><SPAN STYLE="font-weight: normal">the
+                                line </SPAN></SPAN></SPAN><SPAN STYLE="font-variant: normal"><FONT FACE="Liberation Mono, monospace"><SPAN STYLE="font-style: normal"><SPAN STYLE="font-weight: normal">skip
+                                    to ”</SPAN></SPAN></FONT></SPAN><FONT FACE="Liberation Mono, monospace"><I><SPAN STYLE="font-weight: normal">regexp</SPAN></I></FONT>”
+                    <SPAN STYLE="font-variant: normal"><SPAN STYLE="font-style: normal"><SPAN STYLE="font-weight: normal">causes
+                                the module to skip all the data until a line matching the regular
+                                expression regexp will be found; the file pointer will be positioned
+                                at the beginning of the matching line</SPAN></SPAN></SPAN></P>
+            <LI><P CLASS="western"><SPAN STYLE="font-variant: normal"><SPAN STYLE="font-style: normal"><SPAN STYLE="font-weight: normal">the
+                                line </SPAN></SPAN></SPAN><SPAN STYLE="font-variant: normal"><FONT FACE="Liberation Mono, monospace"><SPAN STYLE="font-style: normal"><SPAN STYLE="font-weight: normal">skip
+                                    including ”</SPAN></SPAN></FONT></SPAN><FONT FACE="Liberation Mono, monospace"><I><SPAN STYLE="font-weight: normal">regexp</SPAN></I></FONT>”
+                    <SPAN STYLE="font-variant: normal"><SPAN STYLE="font-style: normal"><SPAN STYLE="font-weight: normal">causes
+                                the module to skip all the data until a line matching the regular
+                                expression regexp will be found; the file pointer will be positioned
+                                after the matching line</SPAN></SPAN></SPAN></P>
+            <LI><P CLASS="western"><I><SPAN STYLE="font-weight: normal">component
+                        </SPAN></I><SPAN STYLE="font-variant: normal"><SPAN STYLE="font-style: normal"><SPAN STYLE="font-weight: normal">is
+                                the name of currently read component, </SPAN></SPAN></SPAN><TT CLASS="western"><SPAN STYLE="font-variant: normal"><SPAN STYLE="font-style: normal"><B>coords</B></SPAN></SPAN></TT><TT CLASS="western">
+                    </TT><SPAN STYLE="font-variant: normal"><SPAN STYLE="font-style: normal"><SPAN STYLE="font-weight: normal">when
+                                coordinates are read in or</SPAN></SPAN></SPAN><TT CLASS="western">
+                    </TT><TT CLASS="western"><SPAN STYLE="font-variant: normal"><SPAN STYLE="font-style: normal"><B>mask</B></SPAN></SPAN></TT><TT CLASS="western">
+                    </TT><SPAN STYLE="font-variant: normal"><SPAN STYLE="font-style: normal"><SPAN STYLE="font-weight: normal">when
+                                the node validity mask is read</SPAN></SPAN></SPAN></P>
+            <LI><P CLASS="western"><SPAN STYLE="font-variant: normal"><SPAN STYLE="font-style: normal"><SPAN STYLE="font-weight: normal">in
+                                the case when the component is not scalar (veclen &gt; 1) </SPAN></SPAN></SPAN><I><SPAN STYLE="font-weight: normal">coordinate
+                        </SPAN></I><SPAN STYLE="font-variant: normal"><SPAN STYLE="font-style: normal"><SPAN STYLE="font-weight: normal">is
+                                a number of currently read coordinate of the component</SPAN></SPAN></SPAN></P>
+            <LI><P CLASS="western"><I><SPAN STYLE="font-weight: normal">stride
+                        </SPAN></I><SPAN STYLE="font-variant: normal"><SPAN STYLE="font-style: normal"><SPAN STYLE="font-weight: normal">is
+                                the number of items form the beginning of data for i-th node to the
+                                beginning of data for the node i+1</SPAN></SPAN></SPAN></P>
+            <LI><P CLASS="western"><I><SPAN STYLE="font-weight: normal">separator_string
+                        </SPAN></I><SPAN STYLE="font-variant: normal"><SPAN STYLE="font-style: normal"><SPAN STYLE="font-weight: normal">is
+                                a string containing non-blank characters that can be used to
+                                separate the data items</SPAN></SPAN></SPAN></P>
+            <LI><P CLASS="western"><TT CLASS="western"><SPAN STYLE="font-variant: normal"><SPAN STYLE="font-style: normal"><B>len</B></SPAN></SPAN></TT><TT CLASS="western"><SPAN STYLE="font-variant: normal"><SPAN STYLE="font-style: normal"><SPAN STYLE="font-weight: normal">gth</SPAN></SPAN></SPAN></TT>
+                    <I><SPAN STYLE="font-weight: normal">length</SPAN></I> <SPAN STYLE="font-variant: normal"><SPAN STYLE="font-style: normal"><SPAN STYLE="font-weight: normal">can
+                                be used when all data entries are of the same length and there are
+                                no separators</SPAN></SPAN></SPAN></P>
+            <LI><P CLASS="western"><TT CLASS="western"><FONT FACE="Liberation Sans, sans-serif"><I><SPAN STYLE="font-weight: normal">x0:x1
+                                </SPAN></I></FONT></TT><TT CLASS="western"><SPAN STYLE="font-variant: normal"><FONT FACE="Liberation Sans, sans-serif"><SPAN STYLE="font-style: normal"><SPAN STYLE="font-weight: normal">[</SPAN></SPAN></FONT></SPAN></TT><TT CLASS="western"><FONT FACE="Liberation Sans, sans-serif"><I><SPAN STYLE="font-weight: normal">y0:y1
+                                </SPAN></I></FONT></TT><TT CLASS="western"><SPAN STYLE="font-variant: normal"><FONT FACE="Liberation Sans, sans-serif"><SPAN STYLE="font-style: normal"><SPAN STYLE="font-weight: normal">[</SPAN></SPAN></FONT></SPAN></TT><TT CLASS="western"><FONT FACE="Liberation Sans, sans-serif"><I><SPAN STYLE="font-weight: normal">z0:z1</SPAN></I></FONT></TT><TT CLASS="western"><SPAN STYLE="font-variant: normal"><FONT FACE="Liberation Sans, sans-serif"><SPAN STYLE="font-style: normal"><SPAN STYLE="font-weight: normal">]]</SPAN></SPAN></FONT></SPAN></TT><TT CLASS="western">
+                    </TT><TT CLASS="western"><SPAN STYLE="font-variant: normal"><FONT FACE="Liberation Sans, sans-serif"><SPAN STYLE="font-style: normal"><SPAN STYLE="font-weight: normal">are
+                                        boundaries of the tile to be read in from the current file section</SPAN></SPAN></FONT></SPAN></TT></P>
+        </UL>
+        <P CLASS="western" STYLE="font-variant: normal; font-style: normal"><B>Example:</B></P>
+        <P CLASS="western" STYLE="font-variant: normal; font-style: normal"><B>1:</B></P>
+        <P CLASS="western"><TT CLASS="western"><SPAN STYLE="font-variant: normal"><SPAN STYLE="font-style: normal"><SPAN STYLE="font-weight: normal">file
+                            ../data/test.txt ascii </SPAN></SPAN></SPAN></TT>
+        </P>
+        <P CLASS="western"><TT CLASS="western"><SPAN STYLE="font-variant: normal"><SPAN STYLE="font-style: normal"><SPAN STYLE="font-weight: normal">skip
+                            1, stride 5, pressure 0, v.0 1, v.1 2, v.2 3</SPAN></SPAN></SPAN></TT></P>
+        <P CLASS="western"><TT CLASS="western"><SPAN STYLE="font-variant: normal"><SPAN STYLE="font-style: normal"><SPAN STYLE="font-weight: normal">skip
+                            1, stride 1, temperature 0</SPAN></SPAN></SPAN></TT></P>
+        <P CLASS="western" STYLE="font-variant: normal; font-style: normal; font-weight: normal">
+            will describe a file with one header line followed by 5-element
+            groups with pressure[i] at the first item followed by three float
+            coordinates of the velocity components and one unread item at the
+            i-th node for i = 0,...,dim0*dim1*dim2-1. The next section of the
+            file starts with one header line and contains only temperature data.</P>
+        <P CLASS="western" STYLE="font-variant: normal; font-style: normal"><B>2.</B></P>
+        <P CLASS="western"><TT CLASS="western"><SPAN STYLE="font-variant: normal"><SPAN STYLE="font-style: normal"><SPAN STYLE="font-weight: normal">file
+                            ../data/test.txt ascii, len 1 </SPAN></SPAN></SPAN></TT>
+        </P>
+        <P CLASS="western"><TT CLASS="western"><SPAN STYLE="font-variant: normal"><SPAN STYLE="font-style: normal"><SPAN STYLE="font-weight: normal">skip
+                            1, stride 1, mask</SPAN></SPAN></SPAN></TT></P>
+        <P CLASS="western" STYLE="font-variant: normal; font-style: normal; font-weight: normal">
+            will describe a file with one header line followed by mask data, one
+            character per node e.g.</P>
+        <P CLASS="western"><TT CLASS="western"><SPAN STYLE="font-variant: normal"><SPAN STYLE="font-style: normal"><SPAN STYLE="font-weight: normal">Mask</SPAN></SPAN></SPAN></TT></P>
+        <P CLASS="western"><TT CLASS="western"><SPAN STYLE="font-variant: normal"><SPAN STYLE="font-style: normal"><SPAN STYLE="font-weight: normal">00011111100111111</SPAN></SPAN></SPAN></TT></P>
+        <P CLASS="western"><TT CLASS="western"><SPAN STYLE="font-variant: normal"><SPAN STYLE="font-style: normal"><SPAN STYLE="font-weight: normal">00111111111111110</SPAN></SPAN></SPAN></TT></P>
+        <P CLASS="western"><TT CLASS="western"><SPAN STYLE="font-variant: normal"><SPAN STYLE="font-style: normal"><SPAN STYLE="font-weight: normal">00011111111111101</SPAN></SPAN></SPAN></TT></P>
+        <P CLASS="western"><TT CLASS="western"><SPAN STYLE="font-variant: normal"><SPAN STYLE="font-style: normal"><SPAN STYLE="font-weight: normal">...</SPAN></SPAN></SPAN></TT></P>
+        <P CLASS="western"><BR><BR>
+        </P>
+        <P CLASS="western" STYLE="font-variant: normal; font-style: normal"><B>Simplifications:</B></P>
+        <UL>
+            <LI><P CLASS="western" STYLE="font-variant: normal; font-style: normal; font-weight: normal">
+                    if the offset of the first item is 0 or if the offset of the i-th
+                    item is equal to the offset of i-1-th item plus i-1-th item length
+                    (in bytes) then this offset can be omitted</P>
+            <LI><P CLASS="western"><SPAN STYLE="font-variant: normal"><SPAN STYLE="font-style: normal"><SPAN STYLE="font-weight: normal">if
+                                all coordinates of a component occupy a continuous chunk of bytes,
+                                one can write simply </SPAN></SPAN></SPAN><I><SPAN STYLE="font-weight: normal">component</SPAN></I>
+                    <SPAN STYLE="font-variant: normal"><SPAN STYLE="font-style: normal"><SPAN STYLE="font-weight: normal">[</SPAN></SPAN></SPAN><I><SPAN STYLE="font-weight: normal">offset</SPAN></I><SPAN STYLE="font-variant: normal"><SPAN STYLE="font-style: normal"><SPAN STYLE="font-weight: normal">];
+                            </SPAN></SPAN></SPAN>
+                </P>
+            <LI><P CLASS="western"><SPAN STYLE="font-variant: normal"><SPAN STYLE="font-style: normal"><SPAN STYLE="font-weight: normal">if
+                            </SPAN></SPAN></SPAN><TT CLASS="western"><SPAN STYLE="font-variant: normal"><SPAN STYLE="font-style: normal"><SPAN STYLE="font-weight: normal">stride
+                                    is equal to the number of data items, it can be omitted</SPAN></SPAN></SPAN></TT></P>
+            <LI><P CLASS="western" STYLE="font-variant: normal; font-style: normal; font-weight: normal">
+                    Therefore, our first example can be abbreviated to</P>
+                <P CLASS="western" ALIGN=LEFT><TT CLASS="western"><SPAN STYLE="font-variant: normal"><SPAN STYLE="font-style: normal"><SPAN STYLE="font-weight: normal">file
+                                    ../data/test.txt ascii </SPAN></SPAN></SPAN></TT>
+                </P>
+                <P CLASS="western" ALIGN=LEFT><TT CLASS="western"><SPAN STYLE="font-variant: normal"><SPAN STYLE="font-style: normal"><SPAN STYLE="font-weight: normal">skip
+                                    1, stride 5, pressure, velocity</SPAN></SPAN></SPAN></TT></P>
+                <P CLASS="western" ALIGN=LEFT><TT CLASS="western"><SPAN STYLE="font-variant: normal"><SPAN STYLE="font-style: normal"><SPAN STYLE="font-weight: normal">skip
+                                    1, temperature</SPAN></SPAN></SPAN></TT></P>
+        </UL>
+        <P CLASS="western" ALIGN=LEFT><BR><BR>
+        </P>
+    </BODY>
+</HTML>

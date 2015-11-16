@@ -40,15 +40,15 @@ package pl.edu.icm.visnow.lib.basic.testdata.TestRegularField;
 
 import java.util.ArrayList;
 import java.util.List;
-import static org.apache.commons.math3.util.FastMath.*;
+import static org.apache.commons.math3.util.FastMath.sqrt;
 import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.jlargearrays.LogicLargeArray;
+import pl.edu.icm.jlargearrays.UnsignedByteLargeArray;
 import pl.edu.icm.jlargearrays.ComplexFloatLargeArray;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
 import pl.edu.icm.jlargearrays.IntLargeArray;
 import pl.edu.icm.jlargearrays.ShortLargeArray;
 import pl.edu.icm.jlargearrays.StringLargeArray;
-import pl.edu.icm.jlargearrays.UnsignedByteLargeArray;
 import pl.edu.icm.visnow.engine.core.ProgressAgent;
 import static pl.edu.icm.visnow.lib.basic.testdata.TestRegularField.TestRegularFieldShared.*;
 
@@ -274,6 +274,7 @@ public class TestRegularField2DCore
 
         if (byteGaussiansQ) {
             DataArray bdta = DataArray.create(dataGaussians, 1, "gaussians");
+
             float min = (float) bdta.getPreferredMinValue();
             float max = (float) bdta.getPreferredMaxValue();
             float tmp = 255 / (max - min);

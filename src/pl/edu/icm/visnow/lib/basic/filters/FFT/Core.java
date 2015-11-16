@@ -63,7 +63,7 @@ public class Core
         if (inField.getCurrentCoords() == null) {
             outField.setAffine(inField.getAffine());
         } else {
-            outField.setCurrentCoords(inField.getCurrentCoords());
+            outField.setCoords(inField.getCoords());
         }
 
         fourier = FftCore.loadFftLibrary(outField.isLarge());

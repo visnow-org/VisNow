@@ -1432,14 +1432,14 @@ public class RegularFieldProjection
         if (inField.getCurrentCoords() == null)
             outField.setAffine(outAffine);
         else
-            outField.setCurrentCoords(outCoords);
+            outField.setCoords(outCoords, 0);
 
         if (inField.hasMask()) {
-            outField.setCurrentMask(computeMaskProjection(inField, axis));
+            outField.setMask(computeMaskProjection(inField, axis), 0);
             for (int n = 0; n < inField.getNComponents(); n++) {
                 DataArray dataArr = inField.getComponent(n);
                 if (dataArr.isNumeric())
-                    outField.addComponent(dataArrayProjection(dataArr, inField.getCurrentMask(), dims, axis, function));
+                    outField.addComponent(dataArrayProjection(dataArr, inField.getMask(0), dims, axis, function));
             }
         } else
             for (int n = 0; n < inField.getNComponents(); n++) {

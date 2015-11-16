@@ -164,7 +164,7 @@ public abstract class ConvolutionCore
     {
         if (done) {
             if (data.length == 1) {
-                return new FloatDataArray(data[0], new DataArraySchema(nameData + " convolved with " + nameKernel, DataArrayType.FIELD_DATA_FLOAT, data[0].length(), 1, false));
+                return new FloatDataArray(data[0], new DataArraySchema(nameData + " convolved with " + nameKernel, DataArrayType.FIELD_DATA_FLOAT, data[0].length(), 1));
             } else {
                 FloatDataArray res = new FloatDataArray(data[0].length(), 1);
                 res.setName(nameData + " convolved with " + nameKernel);

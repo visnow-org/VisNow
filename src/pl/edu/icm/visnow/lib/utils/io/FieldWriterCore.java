@@ -52,6 +52,10 @@ import pl.edu.icm.visnow.lib.basic.writers.FieldWriter.Params;
 public abstract class FieldWriterCore
 {
 
+    public static final String dataTypes[]
+        = {
+            "boolean", "byte", "short", "integer", "float", "double"
+        };
     protected Params params = new Params();
     protected Field inField = null;
     protected String fileName;

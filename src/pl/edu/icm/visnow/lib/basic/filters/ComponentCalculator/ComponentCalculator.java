@@ -43,11 +43,11 @@ import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 import org.apache.log4j.Logger;
-import pl.edu.icm.jlargearrays.FloatLargeArray;
 import pl.edu.icm.jscic.Field;
 import pl.edu.icm.jscic.IrregularField;
 import pl.edu.icm.jscic.RegularField;
 import pl.edu.icm.jscic.dataarrays.DataArray;
+import pl.edu.icm.jscic.utils.ConvertUtils;
 import pl.edu.icm.jlargearrays.LongLargeArray;
 import pl.edu.icm.visnow.engine.core.InputEgg;
 import pl.edu.icm.visnow.engine.core.OutputEgg;
@@ -76,7 +76,6 @@ import pl.edu.icm.visnow.system.utils.usermessage.Level;
  */
 public class ComponentCalculator extends OutFieldVisualizationModule
 {
-
     private static final Logger LOGGER = Logger.getLogger(ComponentCalculator.class);
 
     private GUI computeUI = null;
@@ -219,8 +218,8 @@ public class ComponentCalculator extends OutFieldVisualizationModule
     {
         //FIXME: there is a problem because here we don't know if input port is empty or incorrect (empty) field is connected - which makes difference for
         //ComponentCalculator as it works in two modes as a calculator and as a generator
-
-        LOGGER.debug(isFromVNA() + " inField: " + getInputFirstValue("inField"));
+        
+        LOGGER.debug(isFromVNA() + " inField: " + getInputFirstValue("inField") );
 
         boolean isDifferentField = false;
         boolean isNewField = false;
@@ -321,7 +320,7 @@ public class ComponentCalculator extends OutFieldVisualizationModule
 
         String[] fieldVariables = listAllFieldVariables(out, null);
         String[] variablesInUse = ArrayExpressionParser.listVariablesInUse(fieldVariables, exprExpr);
-        Map<String, DataArray> vars = prepareVariables(out, variablesInUse, p);
+        Map<String, Object> vars = prepareVariables(out, variablesInUse, p);
 
         for (int i = 0; i < expressions.size(); i++) {
             if (exprExpr[i] == null || exprNames[i] == null) {
@@ -334,16 +333,30 @@ public class ComponentCalculator extends OutFieldVisualizationModule
             if (out.getComponent(name) != null) {
                 throw new Exception("ERROR: wrong result variable name!");
             }
-            ArrayExpressionParser parser = new ArrayExpressionParser(nNodes, p.get(PRECISION) == Precision.DOUBLE, vars);
+            ArrayExpressionParser parser = new ArrayExpressionParser(nNodes, vars);
 
-            DataArray result = parser.evaluateExpr(expr);
-            if (result != null) {
-                result.setName(name);
-                out.addComponent(result);
-                vars.put(name, result);
-                if (result.getVectorLength() > 1) {
-                    for (int j = 0; j < result.getVectorLength(); j++) {
-                        vars.put(name + "." + j, result);
+            if (p.get(PRECISION) == Precision.SINGLE) {
+                float[] result = parser.evaluateFloatExpr(expr);
+                if (result != null) {
+                    DataArray da = DataArray.create(result, result.length / nNodes, name);
+                    out.addComponent(da);
+                    vars.put(name, result);
+                    if (da.getVectorLength() > 1) {
+                        for (int j = 0; j < da.getVectorLength(); j++) {
+                            vars.put(name + "."+j, result);                            
+                        }
+                    }
+                }
+            } else {
+                double[] result = parser.evaluateDoubleExpr(expr);
+                if (result != null) {
+                    DataArray da = DataArray.create(result, result.length / nNodes, name);
+                    out.addComponent(da);
+                    vars.put(name, result);
+                    if (da.getVectorLength() > 1) {
+                        for (int j = 0; j < da.getVectorLength(); j++) {
+                            vars.put(name + "."+j, result);                            
+                        }
                     }
                 }
             }
@@ -374,7 +387,7 @@ public class ComponentCalculator extends OutFieldVisualizationModule
             int nNodes = (int) inField.getNNodes();
             String[] fieldVariables = listAllFieldVariables(inField, p.get(INPUT_ALIASES));
             String[] variablesInUse = ArrayExpressionParser.listVariablesInUse(fieldVariables, exprExpr);
-            Map<String, DataArray> vars = prepareVariables(inField, variablesInUse, p);
+            Map<String, Object> vars = prepareVariables(inField, variablesInUse, p);
 
             for (int i = 0; i < expressions.size(); i++) {
                 if (exprExpr[i] == null || exprNames[i] == null) {
@@ -387,18 +400,29 @@ public class ComponentCalculator extends OutFieldVisualizationModule
                 if (inField.getComponent(name) != null) {
                     throw new Exception("ERROR: wrong result variable name!");
                 }
-                ArrayExpressionParser parser = new ArrayExpressionParser(nNodes, p.get(PRECISION) == Precision.DOUBLE, vars);
-                DataArray da = parser.evaluateExpr(expr);
-                if (da != null) {
-                    if(da.hasParent()) {
-                        da = da.cloneShallow();
+                ArrayExpressionParser parser = new ArrayExpressionParser(nNodes, vars);
+                if (p.get(PRECISION) == Precision.SINGLE) {
+                    float[] result = parser.evaluateFloatExpr(expr);
+                    if (result != null) {
+                        DataArray da = DataArray.create(result, result.length / nNodes, name);
+                        out.addComponent(da);
+                        vars.put(name, result);
+                        if (da.getVectorLength() > 1) {
+                            for (int j = 0; j < da.getVectorLength(); j++) {
+                                vars.put(name + "."+j, result);                            
+                            }
+                        }
                     }
-                    da.setName(name);
-                    out.addComponent(da);                        
-                    vars.put(name, da);
-                    if (da.getVectorLength() > 1) {
-                        for (int j = 0; j < da.getVectorLength(); j++) {
-                            vars.put(name + "." + j, da);
+                } else {
+                    double[] result = parser.evaluateDoubleExpr(expr);
+                    if (result != null) {
+                        DataArray da = DataArray.create(result, result.length / nNodes, name);
+                        out.addComponent(da);
+                        vars.put(name, result);
+                        if (da.getVectorLength() > 1) {
+                            for (int j = 0; j < da.getVectorLength(); j++) {
+                                vars.put(name + "."+j, result);                            
+                            }
                         }
                     }
                 }
@@ -412,319 +436,684 @@ public class ComponentCalculator extends OutFieldVisualizationModule
     {
         for (int i = 0; i < variablesInUse.length; i++) {
             if (variablesInUse[i].equals(var) ||
-                (variablesInUse[i].contains(".") && variablesInUse[i].subSequence(0, variablesInUse[i].indexOf(".")).equals(var))) {
+                    (variablesInUse[i].contains(".") && variablesInUse[i].subSequence(0, variablesInUse[i].indexOf(".")).equals(var))) {
                 return true;
             }
         }
         return false;
     }
 
-    private Map<String, DataArray> prepareVariables(Field field, String[] variablesInUse, Parameters p)
+    private Map<String, Object> prepareVariables(Field field, String[] variablesInUse, Parameters p)
     {
-        Map<String, DataArray> vars = new HashMap<>();
+        Map<String, Object> vars = new HashMap<String, Object>();
+//        String name, 
         String alias;
         int veclen;
         for (int i = 0; i < field.getNComponents(); i++) {
             alias = p.get(INPUT_ALIASES)[i];
             veclen = field.getComponent(i).getVectorLength();
             if (isVariableInUse(alias, variablesInUse) && !vars.containsKey(alias)) {
-                vars.put(alias, field.getComponent(i));
+                if (p.get(PRECISION) == Precision.SINGLE) {
+                    vars.put(alias, field.getComponent(i).getRawFloatArray().getData());
+                } else {
+                    vars.put(alias, field.getComponent(i).getRawDoubleArray().getData());
+                }
+                
                 if (veclen > 1) {
                     for (int j = 0; j < veclen; j++) {
-                        vars.put(alias + "." + j, vars.get(alias));
+                        vars.put(alias + "."+j, vars.get(alias));                            
                     }
                 }
-
+                
             }
         }
-
-        if (field.hasMask()) {
+        
+        if(field.hasMask()) {
             if (isVariableInUse("mask", variablesInUse) && !vars.containsKey("mask")) {
-                DataArray mask = DataArray.create(field.getCurrentMask(), 1, "mask");
-                vars.put("mask", mask);
+                if (p.get(PRECISION) == Precision.SINGLE) {
+                    float[] mask = field.getCurrentMask().getFloatData();
+                    vars.put("mask", mask);
+                } else {
+                    double[] mask = field.getCurrentMask().getDoubleData();
+                    vars.put("mask", mask);
+                }
             }
         }
+        
 
         if (field instanceof RegularField) {
 
             //indices
             if (isVariableInUse("index", variablesInUse) && !vars.containsKey("index")) {
-                int[] dims = ((RegularField) field).getDims();
-                LongLargeArray indices = new LongLargeArray(field.getNNodes() * dims.length);
-                for (int i = 0; i < dims.length; i++) {
-                    LongLargeArray ind = ((RegularField) field).getIndices(i);
-                    for (long j = 0; j < field.getNNodes(); j++) {
-                        indices.setLong(dims.length * j + i, ind.getLong(j));
-                    }
+                if (p.get(PRECISION) == Precision.SINGLE) {
+                    int[] dims = ((RegularField)field).getDims();
+                    float[] indices = new float[(int)field.getNNodes()*dims.length];
+                    for (int i = 0; i < dims.length; i++) {
+                        LongLargeArray ind = ((RegularField)field).getIndices(i);
+                        for (int j = 0; j < (int)field.getNNodes(); j++) {                            
+                            indices[dims.length*j + i] = (int)ind.getLong(j);
+                        }
+                    }                    
+                    vars.put("index", indices);
+                } else {
+                    int[] dims = ((RegularField)field).getDims();
+                    double[] indices = new double[(int)field.getNNodes()*dims.length];
+                    for (int i = 0; i < dims.length; i++) {
+                        LongLargeArray ind = ((RegularField)field).getIndices(i);
+                        for (int j = 0; j < (int)field.getNNodes(); j++) {                            
+                            indices[dims.length*j + i] = (double)ind.getLong(j);
+                        }
+                    }                    
+                    vars.put("index", indices);
                 }
-                vars.put("index", DataArray.create(indices, 1, "index"));
-
             }
             if (isVariableInUse("index.0", variablesInUse) && !vars.containsKey("index.0")) {
-                if (vars.containsKey("i"))
-                    vars.put("index.0", vars.get("i"));
-                else
-                    vars.put("index.0", DataArray.create(field.getIndices(0), 1, "index.0"));
-
+                if (p.get(PRECISION) == Precision.SINGLE) {
+                    if (vars.containsKey("i"))
+                        vars.put("index.0", vars.get("i"));
+                    else
+                        vars.put("index.0", field.getIndices(0).getFloatData());
+                } else {
+                    if (vars.containsKey("i"))
+                        vars.put("index.0", vars.get("i"));
+                    else
+                        vars.put("index.0", field.getIndices(0).getDoubleData());
+                }
             }
             if (isVariableInUse("i", variablesInUse) && !vars.containsKey("i")) {
-                if (vars.containsKey("index.0"))
-                    vars.put("i", vars.get("index.0"));
-                else
-                    vars.put("i", DataArray.create(field.getIndices(0), 1, "i"));
+                if (p.get(PRECISION) == Precision.SINGLE) {
+                    if (vars.containsKey("index.0"))
+                        vars.put("i", vars.get("index.0"));
+                    else
+                        vars.put("i", field.getIndices(0).getFloatData());
+                } else {
+                    if (vars.containsKey("index.0"))
+                        vars.put("i", vars.get("index.0"));
+                    else
+                        vars.put("i", field.getIndices(0).getDoubleData());
+                }
             }
 
             if (isVariableInUse("index.1", variablesInUse) && !vars.containsKey("index.1")) {
-                if (vars.containsKey("j"))
-                    vars.put("index.1", vars.get("j"));
-                else
-                    vars.put("index.1", DataArray.create(field.getIndices(1), 1, "index.1"));
+                if (p.get(PRECISION) == Precision.SINGLE) {
+                    if (vars.containsKey("j"))
+                        vars.put("index.1", vars.get("j"));
+                    else
+                        vars.put("index.1", field.getIndices(1).getFloatData());
+                } else {
+                    if (vars.containsKey("j"))
+                        vars.put("index.1", vars.get("j"));
+                    else
+                        vars.put("index.1", field.getIndices(1).getDoubleData());
+                }
             }
 
             if (isVariableInUse("j", variablesInUse) && !vars.containsKey("j")) {
-                if (vars.containsKey("index.1"))
-                    vars.put("j", vars.get("index.1"));
-                else
-                    vars.put("j", DataArray.create(field.getIndices(1), 1, "j"));
+                if (p.get(PRECISION) == Precision.SINGLE) {
+                    if (vars.containsKey("index.1"))
+                        vars.put("j", vars.get("index.1"));
+                    else
+                        vars.put("j", field.getIndices(1).getFloatData());
+                } else {
+                    if (vars.containsKey("index.1"))
+                        vars.put("j", vars.get("index.1"));
+                    else
+                        vars.put("j", field.getIndices(1).getDoubleData());
+                }
             }
 
             if (isVariableInUse("index.2", variablesInUse) && !vars.containsKey("index.2")) {
-                if (vars.containsKey("k"))
-                    vars.put("index.2", vars.get("k"));
-                else
-                    vars.put("index.2", DataArray.create(field.getIndices(2), 1, "index.2"));
+                if (p.get(PRECISION) == Precision.SINGLE) {
+                    if (vars.containsKey("k"))
+                        vars.put("index.2", vars.get("k"));
+                    else
+                        vars.put("index.2", field.getIndices(2).getFloatData());
+                } else {
+                    if (vars.containsKey("k"))
+                        vars.put("index.2", vars.get("k"));
+                    else
+                        vars.put("index.2", field.getIndices(2).getDoubleData());
+                }
             }
 
             if (isVariableInUse("k", variablesInUse) && !vars.containsKey("k")) {
-                if (vars.containsKey("index.2"))
-                    vars.put("k", vars.get("index.2"));
-                else
-                    vars.put("k", DataArray.create(field.getIndices(2), 1, "k"));
+                if (p.get(PRECISION) == Precision.SINGLE) {
+                    if (vars.containsKey("index.2"))
+                        vars.put("k", vars.get("index.2"));
+                    else
+                        vars.put("k", field.getIndices(2).getFloatData());
+                } else {
+                    if (vars.containsKey("index.2"))
+                        vars.put("k", vars.get("index.2"));
+                    else
+                        vars.put("k", field.getIndices(2).getDoubleData());
+                }
             }
 
             //coords
             if ((isVariableInUse("coords", variablesInUse) ||
-                isVariableInUse("coords.0", variablesInUse) ||
-                isVariableInUse("coords.1", variablesInUse) ||
-                isVariableInUse("coords.2", variablesInUse)) ||
-                isVariableInUse("x", variablesInUse) ||
-                isVariableInUse("y", variablesInUse) ||
-                isVariableInUse("z", variablesInUse)) {
-                if (field.getCoords() == null) {
-                    float[][] affine = ((RegularField) field).getAffine();
-                    long[] dims = ((RegularField) field).getLDims();
+                    isVariableInUse("coords.0", variablesInUse) ||
+                    isVariableInUse("coords.1", variablesInUse) ||
+                    isVariableInUse("coords.2", variablesInUse)) ||
+                    isVariableInUse("x", variablesInUse) ||
+                    isVariableInUse("y", variablesInUse) ||
+                    isVariableInUse("z", variablesInUse)) {
+                if (p.get(PRECISION) == Precision.SINGLE) {
+                    if (field.getCurrentCoords() == null) {
+                        float[][] affine = ((RegularField) field).getAffine();
+                        int[] dims = ((RegularField) field).getDims();
 
-                    if (isVariableInUse("coords", variablesInUse) && !vars.containsKey("coords")) {
-                        vars.put("coords", DataArray.create(((RegularField) field).getCoordsFromAffine(), 3, "coords"));
-                    }
-
-                    if (isVariableInUse("coords.0", variablesInUse) && !vars.containsKey("coords.0")) {
-                        if (vars.containsKey("x")) {
-                            vars.put("coords.0", vars.get("x"));
-                        } else {
-                            FloatLargeArray coordsx = new FloatLargeArray(field.getNNodes());
-                            switch (dims.length) {
-                                case 1:
-                                    for (long x = 0; x < dims[0]; x++) {
-                                        coordsx.setFloat(x, affine[3][0] + x * affine[0][0]);
-                                    }
-                                    break;
-                                case 2:
-                                    for (long y = 0, l = 0; y < dims[1]; y++) {
-                                        for (long x = 0; x < dims[0]; x++, l++) {
-                                            coordsx.setFloat(l, affine[3][0] + x * affine[0][0] + y * affine[1][0]);
+                        if (isVariableInUse("coords", variablesInUse) && !vars.containsKey("coords")) {
+                            vars.put("coords", ((RegularField)field).getCoordsFromAffine().getData());
+                        }
+                        
+                        if (isVariableInUse("coords.0", variablesInUse) && !vars.containsKey("coords.0")) {
+                            if (vars.containsKey("x")) {
+                                vars.put("coords.0", vars.get("x"));
+                            } else {
+                                float[] coordsx = new float[(int) field.getNNodes()];
+                                switch (dims.length) {
+                                    case 1:
+                                        for (int x = 0; x < dims[0]; x++) {
+                                            coordsx[x] = affine[3][0] + x * affine[0][0];
                                         }
-                                    }
-                                    break;
-                                case 3:
-                                    for (long z = 0, l = 0; z < dims[2]; z++) {
-                                        for (long y = 0; y < dims[1]; y++) {
-                                            for (long x = 0; x < dims[0]; x++, l++) {
-                                                coordsx.setFloat(l, affine[3][0] + x * affine[0][0] + y * affine[1][0] + z * affine[2][0]);
+                                        break;
+                                    case 2:
+                                        for (int y = 0, l = 0; y < dims[1]; y++) {
+                                            for (int x = 0; x < dims[0]; x++, l++) {
+                                                coordsx[l] = affine[3][0] + x * affine[0][0] + y * affine[1][0];
                                             }
                                         }
-                                    }
-                                    break;
-                            }
-                            vars.put("coords.0", DataArray.create(coordsx, 1, "coords.0"));
-                        }
-                    }
-
-                    if (isVariableInUse("x", variablesInUse) && !vars.containsKey("x")) {
-                        if (vars.containsKey("coords.0")) {
-                            vars.put("x", vars.get("coords.0"));
-                        } else {
-                            FloatLargeArray coordsx = new FloatLargeArray(field.getNNodes());
-                            switch (dims.length) {
-                                case 1:
-                                    for (long x = 0; x < dims[0]; x++) {
-                                        coordsx.setFloat(x, affine[3][0] + x * affine[0][0]);
-                                    }
-                                    break;
-                                case 2:
-                                    for (long y = 0, l = 0; y < dims[1]; y++) {
-                                        for (long x = 0; x < dims[0]; x++, l++) {
-                                            coordsx.setFloat(l, affine[3][0] + x * affine[0][0] + y * affine[1][0]);
-                                        }
-                                    }
-                                    break;
-                                case 3:
-                                    for (long z = 0, l = 0; z < dims[2]; z++) {
-                                        for (long y = 0; y < dims[1]; y++) {
-                                            for (long x = 0; x < dims[0]; x++, l++) {
-                                                coordsx.setFloat(l, affine[3][0] + x * affine[0][0] + y * affine[1][0] + z * affine[2][0]);
+                                        break;
+                                    case 3:
+                                        for (int z = 0, l = 0; z < dims[2]; z++) {
+                                            for (int y = 0; y < dims[1]; y++) {
+                                                for (int x = 0; x < dims[0]; x++, l++) {
+                                                    coordsx[l] = affine[3][0] + x * affine[0][0] + y * affine[1][0] + z * affine[2][0];
+                                                }
                                             }
                                         }
-                                    }
-                                    break;
+                                        break;
+                                }
+                                vars.put("coords.0", coordsx);
                             }
-                            vars.put("x", DataArray.create(coordsx, 1, "x"));
                         }
-                    }
 
-                    if (field.getNSpace() > 1 && isVariableInUse("coords.1", variablesInUse) && !vars.containsKey("coords.1")) {
-                        if (vars.containsKey("y")) {
-                            vars.put("coords.1", vars.get("y"));
-                        } else {
-                            FloatLargeArray coordsy = new FloatLargeArray(field.getNNodes());
-                            switch (dims.length) {
-                                case 1:
-                                    for (long x = 0; x < dims[0]; x++) {
-                                        coordsy.setFloat(x, affine[3][1] + x * affine[0][1]);
-                                    }
-                                    break;
-                                case 2:
-                                    for (long y = 0, l = 0; y < dims[1]; y++) {
-                                        for (long x = 0; x < dims[0]; x++, l++) {
-                                            coordsy.setFloat(l, affine[3][1] + x * affine[0][1] + y * affine[1][1]);
+                        if (isVariableInUse("x", variablesInUse) && !vars.containsKey("x")) {
+                            if (vars.containsKey("coords.0")) {
+                                vars.put("x", vars.get("coords.0"));
+                            } else {
+                                float[] coordsx = new float[(int) field.getNNodes()];
+                                switch (dims.length) {
+                                    case 1:
+                                        for (int x = 0; x < dims[0]; x++) {
+                                            coordsx[x] = affine[3][0] + x * affine[0][0];
                                         }
-                                    }
-                                    break;
-                                case 3:
-                                    for (long z = 0, l = 0; z < dims[2]; z++) {
-                                        for (long y = 0; y < dims[1]; y++) {
-                                            for (long x = 0; x < dims[0]; x++, l++) {
-                                                coordsy.set(l, affine[3][1] + x * affine[0][1] + y * affine[1][1] + z * affine[2][1]);
+                                        break;
+                                    case 2:
+                                        for (int y = 0, l = 0; y < dims[1]; y++) {
+                                            for (int x = 0; x < dims[0]; x++, l++) {
+                                                coordsx[l] = affine[3][0] + x * affine[0][0] + y * affine[1][0];
                                             }
                                         }
-                                    }
-                                    break;
-                            }
-                            vars.put("coords.1", DataArray.create(coordsy, 1, "coords.1"));
-                        }
-                    }
-
-                    if (field.getNSpace() > 1 && isVariableInUse("y", variablesInUse) && !vars.containsKey("y")) {
-                        if (vars.containsKey("coords.1")) {
-                            vars.put("y", vars.get("coords.1"));
-                        } else {
-                            FloatLargeArray coordsy = new FloatLargeArray(field.getNNodes());
-                            switch (dims.length) {
-                                case 1:
-                                    for (long x = 0; x < dims[0]; x++) {
-                                        coordsy.setFloat(x, affine[3][1] + x * affine[0][1]);
-                                    }
-                                    break;
-                                case 2:
-                                    for (long y = 0, l = 0; y < dims[1]; y++) {
-                                        for (long x = 0; x < dims[0]; x++, l++) {
-                                            coordsy.setFloat(l, affine[3][1] + x * affine[0][1] + y * affine[1][1]);
-                                        }
-                                    }
-                                    break;
-                                case 3:
-                                    for (long z = 0, l = 0; z < dims[2]; z++) {
-                                        for (long y = 0; y < dims[1]; y++) {
-                                            for (long x = 0; x < dims[0]; x++, l++) {
-                                                coordsy.setFloat(l, affine[3][1] + x * affine[0][1] + y * affine[1][1] + z * affine[2][1]);
+                                        break;
+                                    case 3:
+                                        for (int z = 0, l = 0; z < dims[2]; z++) {
+                                            for (int y = 0; y < dims[1]; y++) {
+                                                for (int x = 0; x < dims[0]; x++, l++) {
+                                                    coordsx[l] = affine[3][0] + x * affine[0][0] + y * affine[1][0] + z * affine[2][0];
+                                                }
                                             }
                                         }
-                                    }
-                                    break;
+                                        break;
+                                }
+                                vars.put("x", coordsx);
                             }
-                            vars.put("y", DataArray.create(coordsy, 1, "y"));
                         }
-                    }
 
-                    if (field.getNSpace() > 2 && isVariableInUse("coords.2", variablesInUse) && !vars.containsKey("coords.2")) {
-                        if (vars.containsKey("z")) {
-                            vars.put("coords.2", vars.get("z"));
-                        } else {
-                            FloatLargeArray coordsz = new FloatLargeArray(field.getNNodes());
-                            switch (dims.length) {
-                                case 1:
-                                    for (long x = 0; x < dims[0]; x++) {
-                                        coordsz.setFloat(x, affine[3][2] + x * affine[0][2]);
-                                    }
-                                    break;
-                                case 2:
-                                    for (long y = 0, l = 0; y < dims[1]; y++) {
-                                        for (long x = 0; x < dims[0]; x++, l++) {
-                                            coordsz.setFloat(l, affine[3][2] + x * affine[0][2] + y * affine[1][2]);
+                        if (field.getNSpace() > 1 && isVariableInUse("coords.1", variablesInUse) && !vars.containsKey("coords.1")) {
+                            if (vars.containsKey("y")) {
+                                vars.put("coords.1", vars.get("y"));
+                            } else {
+                                float[] coordsy = new float[(int) field.getNNodes()];
+                                switch (dims.length) {
+                                    case 1:
+                                        for (int x = 0; x < dims[0]; x++) {
+                                            coordsy[x] = affine[3][1] + x * affine[0][1];
                                         }
-                                    }
-                                    break;
-                                case 3:
-                                    for (long z = 0, l = 0; z < dims[2]; z++) {
-                                        for (long y = 0; y < dims[1]; y++) {
-                                            for (long x = 0; x < dims[0]; x++, l++) {
-                                                coordsz.setFloat(l, affine[3][2] + x * affine[0][2] + y * affine[1][2] + z * affine[2][2]);
+                                        break;
+                                    case 2:
+                                        for (int y = 0, l = 0; y < dims[1]; y++) {
+                                            for (int x = 0; x < dims[0]; x++, l++) {
+                                                coordsy[l] = affine[3][1] + x * affine[0][1] + y * affine[1][1];
                                             }
                                         }
-                                    }
-                                    break;
-                            }
-                            vars.put("coords.2", DataArray.create(coordsz, 1, "coords.2"));
-                        }
-                    }
-
-                    if (field.getNSpace() > 2 && isVariableInUse("z", variablesInUse) && !vars.containsKey("z")) {
-                        if (vars.containsKey("coords.2")) {
-                            vars.put("z", vars.get("coords.2"));
-                        } else {
-                            FloatLargeArray coordsz = new FloatLargeArray(field.getNNodes());
-                            switch (dims.length) {
-                                case 1:
-                                    for (long x = 0; x < dims[0]; x++) {
-                                        coordsz.setFloat(x, affine[3][2] + x * affine[0][2]);
-                                    }
-                                    break;
-                                case 2:
-                                    for (long y = 0, l = 0; y < dims[1]; y++) {
-                                        for (long x = 0; x < dims[0]; x++, l++) {
-                                            coordsz.setFloat(l, affine[3][2] + x * affine[0][2] + y * affine[1][2]);
-                                        }
-                                    }
-                                    break;
-                                case 3:
-                                    for (long z = 0, l = 0; z < dims[2]; z++) {
-                                        for (long y = 0; y < dims[1]; y++) {
-                                            for (long x = 0; x < dims[0]; x++, l++) {
-                                                coordsz.setFloat(l, affine[3][2] + x * affine[0][2] + y * affine[1][2] + z * affine[2][2]);
+                                        break;
+                                    case 3:
+                                        for (int z = 0, l = 0; z < dims[2]; z++) {
+                                            for (int y = 0; y < dims[1]; y++) {
+                                                for (int x = 0; x < dims[0]; x++, l++) {
+                                                    coordsy[l] = affine[3][1] + x * affine[0][1] + y * affine[1][1] + z * affine[2][1];
+                                                }
                                             }
                                         }
-                                    }
-                                    break;
+                                        break;
+                                }
+                                vars.put("coords.1", coordsy);
                             }
-                            vars.put("z", DataArray.create(coordsz, 1, "z"));
                         }
+
+                        if (field.getNSpace() > 1 && isVariableInUse("y", variablesInUse) && !vars.containsKey("y")) {
+                            if (vars.containsKey("coords.1")) {
+                                vars.put("y", vars.get("coords.1"));
+                            } else {
+                                float[] coordsy = new float[(int) field.getNNodes()];
+                                switch (dims.length) {
+                                    case 1:
+                                        for (int x = 0; x < dims[0]; x++) {
+                                            coordsy[x] = affine[3][1] + x * affine[0][1];
+                                        }
+                                        break;
+                                    case 2:
+                                        for (int y = 0, l = 0; y < dims[1]; y++) {
+                                            for (int x = 0; x < dims[0]; x++, l++) {
+                                                coordsy[l] = affine[3][1] + x * affine[0][1] + y * affine[1][1];
+                                            }
+                                        }
+                                        break;
+                                    case 3:
+                                        for (int z = 0, l = 0; z < dims[2]; z++) {
+                                            for (int y = 0; y < dims[1]; y++) {
+                                                for (int x = 0; x < dims[0]; x++, l++) {
+                                                    coordsy[l] = affine[3][1] + x * affine[0][1] + y * affine[1][1] + z * affine[2][1];
+                                                }
+                                            }
+                                        }
+                                        break;
+                                }
+                                vars.put("y", coordsy);
+                            }
+                        }
+
+                        if (field.getNSpace() > 2 && isVariableInUse("coords.2", variablesInUse) && !vars.containsKey("coords.2")) {
+                            if (vars.containsKey("z")) {
+                                vars.put("coords.2", vars.get("z"));
+                            } else {
+                                float[] coordsz = new float[(int) field.getNNodes()];
+                                switch (dims.length) {
+                                    case 1:
+                                        for (int x = 0; x < dims[0]; x++) {
+                                            coordsz[x] = affine[3][2] + x * affine[0][2];
+                                        }
+                                        break;
+                                    case 2:
+                                        for (int y = 0, l = 0; y < dims[1]; y++) {
+                                            for (int x = 0; x < dims[0]; x++, l++) {
+                                                coordsz[l] = affine[3][2] + x * affine[0][2] + y * affine[1][2];
+                                            }
+                                        }
+                                        break;
+                                    case 3:
+                                        for (int z = 0, l = 0; z < dims[2]; z++) {
+                                            for (int y = 0; y < dims[1]; y++) {
+                                                for (int x = 0; x < dims[0]; x++, l++) {
+                                                    coordsz[l] = affine[3][2] + x * affine[0][2] + y * affine[1][2] + z * affine[2][2];
+                                                }
+                                            }
+                                        }
+                                        break;
+                                }
+                                vars.put("coords.2", coordsz);
+                            }
+                        }
+
+                        if (field.getNSpace() > 2 && isVariableInUse("z", variablesInUse) && !vars.containsKey("z")) {
+                            if (vars.containsKey("coords.2")) {
+                                vars.put("z", vars.get("coords.2"));
+                            } else {
+                                float[] coordsz = new float[(int) field.getNNodes()];
+                                switch (dims.length) {
+                                    case 1:
+                                        for (int x = 0; x < dims[0]; x++) {
+                                            coordsz[x] = affine[3][2] + x * affine[0][2];
+                                        }
+                                        break;
+                                    case 2:
+                                        for (int y = 0, l = 0; y < dims[1]; y++) {
+                                            for (int x = 0; x < dims[0]; x++, l++) {
+                                                coordsz[l] = affine[3][2] + x * affine[0][2] + y * affine[1][2];
+                                            }
+                                        }
+                                        break;
+                                    case 3:
+                                        for (int z = 0, l = 0; z < dims[2]; z++) {
+                                            for (int y = 0; y < dims[1]; y++) {
+                                                for (int x = 0; x < dims[0]; x++, l++) {
+                                                    coordsz[l] = affine[3][2] + x * affine[0][2] + y * affine[1][2] + z * affine[2][2];
+                                                }
+                                            }
+                                        }
+                                        break;
+                                }
+                                vars.put("z", coordsz);
+                            }
+                        }
+
+                    } else {
+                        if (isVariableInUse("coords", variablesInUse) && !vars.containsKey("coords"))
+                            vars.put("coords", field.getCurrentCoords() == null ? null : field.getCurrentCoords().getData());
+                        if (isVariableInUse("coords.0", variablesInUse) && !vars.containsKey("coords.0"))
+                            vars.put("coords.0", field.getCurrentCoords() == null ? null : field.getCurrentCoords().getData());
+                        if (isVariableInUse("x", variablesInUse) && !vars.containsKey("x"))
+                            vars.put("x", field.getCurrentCoords() == null ? null : field.getCurrentCoords().getData());
+                        if (field.getNSpace() > 1 && isVariableInUse("coords.1", variablesInUse) && !vars.containsKey("coords.1"))
+                            vars.put("coords.1", field.getCurrentCoords() == null ? null : field.getCurrentCoords().getData());
+                        if (field.getNSpace() > 1 && isVariableInUse("y", variablesInUse) && !vars.containsKey("y"))
+                            vars.put("y", field.getCurrentCoords() == null ? null : field.getCurrentCoords().getData());
+                        if (field.getNSpace() > 2 && isVariableInUse("coords.2", variablesInUse) && !vars.containsKey("coords.2"))
+                            vars.put("coords.2", field.getCurrentCoords() == null ? null : field.getCurrentCoords().getData());
+                        if (field.getNSpace() > 2 && isVariableInUse("z", variablesInUse) && !vars.containsKey("z"))
+                            vars.put("z", field.getCurrentCoords() == null ? null : field.getCurrentCoords().getData());
                     }
 
-                } else {
-                    if (isVariableInUse("coords", variablesInUse) && !vars.containsKey("coords"))
-                        vars.put("coords", DataArray.create(((RegularField) field).getCoords(), 3, "coords"));
-                    if (isVariableInUse("coords.0", variablesInUse) && !vars.containsKey("coords.0"))
-                        vars.put("coords.0", DataArray.create(field.getCoords(), 3, "coords.0"));
-                    if (isVariableInUse("x", variablesInUse) && !vars.containsKey("x"))
-                        vars.put("x", DataArray.create(field.getCoords(), 3, "x"));
-                    if (field.getNSpace() > 1 && isVariableInUse("coords.1", variablesInUse) && !vars.containsKey("coords.1"))
-                        vars.put("coords.1", DataArray.create(field.getCoords(), 3, "coords.1"));
-                    if (field.getNSpace() > 1 && isVariableInUse("y", variablesInUse) && !vars.containsKey("y"))
-                        vars.put("y", DataArray.create(field.getCoords(), 3, "y"));
-                    if (field.getNSpace() > 2 && isVariableInUse("coords.2", variablesInUse) && !vars.containsKey("coords.2"))
-                        vars.put("coords.2", DataArray.create(field.getCoords(), 3, "coords.2"));
-                    if (field.getNSpace() > 2 && isVariableInUse("z", variablesInUse) && !vars.containsKey("z"))
-                        vars.put("z", DataArray.create(field.getCoords(), 3, "z"));
+                } else { //RF coords DP
+
+                    if (field.getCurrentCoords() == null || field.getCurrentCoords().getData() == null) {
+                        float[][] affine = ((RegularField) field).getAffine();
+                        int[] dims = ((RegularField) field).getDims();
+                        
+                        if (isVariableInUse("coords", variablesInUse) && !vars.containsKey("coords")) {
+                            vars.put("coords", ConvertUtils.convertToDoubleLargeArray(((RegularField)field).getCoordsFromAffine()).getData());
+                        }                        
+                        
+                        if (isVariableInUse("coords.0", variablesInUse) && !vars.containsKey("coords.0")) {
+                            if (vars.containsKey("x")) {
+                                vars.put("coords.0", vars.get("x"));
+                            } else {
+                                double[] coordsx = new double[(int) field.getNNodes()];
+                                switch (dims.length) {
+                                    case 1:
+                                        for (int x = 0; x < dims[0]; x++) {
+                                            coordsx[x] = affine[3][0] + x * affine[0][0];
+                                        }
+                                        break;
+                                    case 2:
+                                        for (int y = 0, l = 0; y < dims[1]; y++) {
+                                            for (int x = 0; x < dims[0]; x++, l++) {
+                                                coordsx[l] = affine[3][0] + x * affine[0][0] + y * affine[1][0];
+                                            }
+                                        }
+                                        break;
+                                    case 3:
+                                        for (int z = 0, l = 0; z < dims[2]; z++) {
+                                            for (int y = 0; y < dims[1]; y++) {
+                                                for (int x = 0; x < dims[0]; x++, l++) {
+                                                    coordsx[l] = affine[3][0] + x * affine[0][0] + y * affine[1][0] + z * affine[2][0];
+                                                }
+                                            }
+                                        }
+                                        break;
+                                }
+                                vars.put("coords.0", coordsx);
+                            }
+                        }
+
+                        if (isVariableInUse("x", variablesInUse) && !vars.containsKey("x")) {
+                            if (vars.containsKey("coords.0")) {
+                                vars.put("x", vars.get("coords.0"));
+                            } else {
+                                double[] coordsx = new double[(int) field.getNNodes()];
+                                switch (dims.length) {
+                                    case 1:
+                                        for (int x = 0; x < dims[0]; x++) {
+                                            coordsx[x] = affine[3][0] + x * affine[0][0];
+                                        }
+                                        break;
+                                    case 2:
+                                        for (int y = 0, l = 0; y < dims[1]; y++) {
+                                            for (int x = 0; x < dims[0]; x++, l++) {
+                                                coordsx[l] = affine[3][0] + x * affine[0][0] + y * affine[1][0];
+                                            }
+                                        }
+                                        break;
+                                    case 3:
+                                        for (int z = 0, l = 0; z < dims[2]; z++) {
+                                            for (int y = 0; y < dims[1]; y++) {
+                                                for (int x = 0; x < dims[0]; x++, l++) {
+                                                    coordsx[l] = affine[3][0] + x * affine[0][0] + y * affine[1][0] + z * affine[2][0];
+                                                }
+                                            }
+                                        }
+                                        break;
+                                }
+                                vars.put("x", coordsx);
+                            }
+                        }
+
+                        if (field.getNSpace() > 1 && isVariableInUse("coords.1", variablesInUse) && !vars.containsKey("coords.1")) {
+                            if (vars.containsKey("y")) {
+                                vars.put("coords.1", vars.get("y"));
+                            } else {
+                                double[] coordsy = new double[(int) field.getNNodes()];
+                                switch (dims.length) {
+                                    case 1:
+                                        for (int x = 0; x < dims[0]; x++) {
+                                            coordsy[x] = affine[3][1] + x * affine[0][1];
+                                        }
+                                        break;
+                                    case 2:
+                                        for (int y = 0, l = 0; y < dims[1]; y++) {
+                                            for (int x = 0; x < dims[0]; x++, l++) {
+                                                coordsy[l] = affine[3][1] + x * affine[0][1] + y * affine[1][1];
+                                            }
+                                        }
+                                        break;
+                                    case 3:
+                                        for (int z = 0, l = 0; z < dims[2]; z++) {
+                                            for (int y = 0; y < dims[1]; y++) {
+                                                for (int x = 0; x < dims[0]; x++, l++) {
+                                                    coordsy[l] = affine[3][1] + x * affine[0][1] + y * affine[1][1] + z * affine[2][1];
+                                                }
+                                            }
+                                        }
+                                        break;
+                                }
+                                vars.put("coords.1", coordsy);
+                            }
+                        }
+
+                        if (field.getNSpace() > 1 && isVariableInUse("y", variablesInUse) && !vars.containsKey("y")) {
+                            if (vars.containsKey("coords.1")) {
+                                vars.put("y", vars.get("coords.1"));
+                            } else {
+                                double[] coordsy = new double[(int) field.getNNodes()];
+                                switch (dims.length) {
+                                    case 1:
+                                        for (int x = 0; x < dims[0]; x++) {
+                                            coordsy[x] = affine[3][1] + x * affine[0][1];
+                                        }
+                                        break;
+                                    case 2:
+                                        for (int y = 0, l = 0; y < dims[1]; y++) {
+                                            for (int x = 0; x < dims[0]; x++, l++) {
+                                                coordsy[l] = affine[3][1] + x * affine[0][1] + y * affine[1][1];
+                                            }
+                                        }
+                                        break;
+                                    case 3:
+                                        for (int z = 0, l = 0; z < dims[2]; z++) {
+                                            for (int y = 0; y < dims[1]; y++) {
+                                                for (int x = 0; x < dims[0]; x++, l++) {
+                                                    coordsy[l] = affine[3][1] + x * affine[0][1] + y * affine[1][1] + z * affine[2][1];
+                                                }
+                                            }
+                                        }
+                                        break;
+                                }
+                                vars.put("y", coordsy);
+                            }
+                        }
+
+                        if (field.getNSpace() > 2 && isVariableInUse("coords.2", variablesInUse) && !vars.containsKey("coords.2")) {
+                            if (vars.containsKey("z")) {
+                                vars.put("coords.2", vars.get("z"));
+                            } else {
+                                double[] coordsz = new double[(int) field.getNNodes()];
+                                switch (dims.length) {
+                                    case 1:
+                                        for (int x = 0; x < dims[0]; x++) {
+                                            coordsz[x] = affine[3][2] + x * affine[0][2];
+                                        }
+                                        break;
+                                    case 2:
+                                        for (int y = 0, l = 0; y < dims[1]; y++) {
+                                            for (int x = 0; x < dims[0]; x++, l++) {
+                                                coordsz[l] = affine[3][2] + x * affine[0][2] + y * affine[1][2];
+                                            }
+                                        }
+                                        break;
+                                    case 3:
+                                        for (int z = 0, l = 0; z < dims[2]; z++) {
+                                            for (int y = 0; y < dims[1]; y++) {
+                                                for (int x = 0; x < dims[0]; x++, l++) {
+                                                    coordsz[l] = affine[3][2] + x * affine[0][2] + y * affine[1][2] + z * affine[2][2];
+                                                }
+                                            }
+                                        }
+                                        break;
+                                }
+                                vars.put("coords.2", coordsz);
+                            }
+                        }
+
+                        if (field.getNSpace() > 2 && isVariableInUse("z", variablesInUse) && !vars.containsKey("z")) {
+                            if (vars.containsKey("coords.2")) {
+                                vars.put("z", vars.get("coords.2"));
+                            } else {
+                                double[] coordsz = new double[(int) field.getNNodes()];
+                                switch (dims.length) {
+                                    case 1:
+                                        for (int x = 0; x < dims[0]; x++) {
+                                            coordsz[x] = affine[3][2] + x * affine[0][2];
+                                        }
+                                        break;
+                                    case 2:
+                                        for (int y = 0, l = 0; y < dims[1]; y++) {
+                                            for (int x = 0; x < dims[0]; x++, l++) {
+                                                coordsz[l] = affine[3][2] + x * affine[0][2] + y * affine[1][2];
+                                            }
+                                        }
+                                        break;
+                                    case 3:
+                                        for (int z = 0, l = 0; z < dims[2]; z++) {
+                                            for (int y = 0; y < dims[1]; y++) {
+                                                for (int x = 0; x < dims[0]; x++, l++) {
+                                                    coordsz[l] = affine[3][2] + x * affine[0][2] + y * affine[1][2] + z * affine[2][2];
+                                                }
+                                            }
+                                        }
+                                        break;
+                                }
+                                vars.put("z", coordsz);
+                            }
+                        }
+
+                    } else {
+                        if (isVariableInUse("coords", variablesInUse) && !vars.containsKey("coords")) {
+                            vars.put("coords", ConvertUtils.convertToDoubleLargeArray(field.getCurrentCoords()).getData());
+                        }
+
+                        if (isVariableInUse("coords.0", variablesInUse) && !vars.containsKey("coords.0")) {
+                            if (vars.containsKey("x"))
+                                vars.put("coords.0", vars.get("x"));
+                            else if (vars.containsKey("y"))
+                                vars.put("coords.0", vars.get("y"));
+                            else if (vars.containsKey("z"))
+                                vars.put("coords.0", vars.get("z"));
+                            else if (vars.containsKey("coords.1"))
+                                vars.put("coords.0", vars.get("coords.1"));
+                            else if (vars.containsKey("coords.2"))
+                                vars.put("coords.0", vars.get("coords.2"));
+                            else
+                                vars.put("coords.0", ConvertUtils.convertToDoubleLargeArray(field.getCurrentCoords()).getData());
+                        }
+
+                        if (isVariableInUse("x", variablesInUse) && !vars.containsKey("x")) {
+                            if (vars.containsKey("coords.0"))
+                                vars.put("x", vars.get("coords.0"));
+                            else if (vars.containsKey("y"))
+                                vars.put("x", vars.get("y"));
+                            else if (vars.containsKey("z"))
+                                vars.put("x", vars.get("z"));
+                            else if (vars.containsKey("coords.1"))
+                                vars.put("x", vars.get("coords.1"));
+                            else if (vars.containsKey("coords.2"))
+                                vars.put("x", vars.get("coords.2"));
+                            else
+                                vars.put("x", ConvertUtils.convertToDoubleLargeArray(field.getCurrentCoords()).getData());
+                        }
+
+                        if (field.getNSpace() > 1 && isVariableInUse("coords.1", variablesInUse) && !vars.containsKey("coords.1")) {
+                            if (vars.containsKey("x"))
+                                vars.put("coords.1", vars.get("x"));
+                            else if (vars.containsKey("y"))
+                                vars.put("coords.1", vars.get("y"));
+                            else if (vars.containsKey("z"))
+                                vars.put("coords.1", vars.get("z"));
+                            else if (vars.containsKey("coords.0"))
+                                vars.put("coords.1", vars.get("coords.0"));
+                            else if (vars.containsKey("coords.2"))
+                                vars.put("coords.1", vars.get("coords.2"));
+                            else
+                                vars.put("coords.1", ConvertUtils.convertToDoubleLargeArray(field.getCurrentCoords()).getData());
+                        }
+
+                        if (isVariableInUse("y", variablesInUse) && !vars.containsKey("y")) {
+                            if (vars.containsKey("coords.1"))
+                                vars.put("y", vars.get("coords.1"));
+                            else if (vars.containsKey("x"))
+                                vars.put("y", vars.get("x"));
+                            else if (vars.containsKey("z"))
+                                vars.put("y", vars.get("z"));
+                            else if (vars.containsKey("coords.0"))
+                                vars.put("y", vars.get("coords.0"));
+                            else if (vars.containsKey("coords.2"))
+                                vars.put("y", vars.get("coords.2"));
+                            else
+                                vars.put("y", ConvertUtils.convertToDoubleLargeArray(field.getCurrentCoords()).getData());
+                        }
+
+                        if (field.getNSpace() > 2 && isVariableInUse("coords.2", variablesInUse) && !vars.containsKey("coords.2")) {
+                            if (vars.containsKey("x"))
+                                vars.put("coords.2", vars.get("x"));
+                            else if (vars.containsKey("y"))
+                                vars.put("coords.2", vars.get("y"));
+                            else if (vars.containsKey("z"))
+                                vars.put("coords.2", vars.get("z"));
+                            else if (vars.containsKey("coords.0"))
+                                vars.put("coords.2", vars.get("coords.0"));
+                            else if (vars.containsKey("coords.1"))
+                                vars.put("coords.2", vars.get("coords.1"));
+                            else
+                                vars.put("coords.2", ConvertUtils.convertToDoubleLargeArray(field.getCurrentCoords()).getData());
+                        }
+
+                        if (field.getNSpace() > 2 && isVariableInUse("z", variablesInUse) && !vars.containsKey("z")) {
+                            if (vars.containsKey("coords.2"))
+                                vars.put("z", vars.get("coords.2"));
+                            else if (vars.containsKey("x"))
+                                vars.put("z", vars.get("x"));
+                            else if (vars.containsKey("y"))
+                                vars.put("z", vars.get("y"));
+                            else if (vars.containsKey("coords.0"))
+                                vars.put("z", vars.get("coords.0"));
+                            else if (vars.containsKey("coords.1"))
+                                vars.put("z", vars.get("coords.1"));
+                            else
+                                vars.put("z", ConvertUtils.convertToDoubleLargeArray(field.getCurrentCoords()).getData());
+                        }
+
+                    }
                 }
             }
 
@@ -732,46 +1121,160 @@ public class ComponentCalculator extends OutFieldVisualizationModule
 
         if (field instanceof IrregularField) {
             if (isVariableInUse("index", variablesInUse) && !vars.containsKey("index")) {
-                if (vars.containsKey("i"))
-                    vars.put("index", vars.get("i"));
-                else
-                    vars.put("index", DataArray.create(field.getIndices(0), 1, "index"));
+                if (p.get(PRECISION) == Precision.SINGLE) {
+                    if (vars.containsKey("i"))
+                        vars.put("index", vars.get("i"));
+                    else
+                        vars.put("index", ConvertUtils.convertToFloatLargeArray(field.getIndices(0)).getData());
+                } else {
+                    if (vars.containsKey("i"))
+                        vars.put("index", vars.get("i"));
+                    else
+                        vars.put("index", ConvertUtils.convertToDoubleLargeArray(field.getIndices(0)).getData());
+                }
             }
 
             if (isVariableInUse("i", variablesInUse) && !vars.containsKey("i")) {
-                if (vars.containsKey("index"))
-                    vars.put("i", vars.get("index"));
-                else
-                    vars.put("i", DataArray.create(field.getIndices(0), 1, "i"));
+                if (p.get(PRECISION) == Precision.SINGLE) {
+                    if (vars.containsKey("index"))
+                        vars.put("i", vars.get("index"));
+                    else
+                        vars.put("i", ConvertUtils.convertToFloatLargeArray(field.getIndices(0)).getData());
+                } else {
+                    if (vars.containsKey("index"))
+                        vars.put("i", vars.get("index"));
+                    else
+                        vars.put("i", ConvertUtils.convertToDoubleLargeArray(field.getIndices(0)).getData());
+                }
             }
 
             //coords
             if (isVariableInUse("coords", variablesInUse) && !vars.containsKey("coords")) {
-                vars.put("coords", DataArray.create(field.getCoords(), 3, "coords"));
+                if (p.get(PRECISION) == Precision.SINGLE) {
+                    vars.put("coords", field.getCurrentCoords().getData());
+                } else {
+                    vars.put("coords.0", ConvertUtils.convertToDoubleLargeArray(field.getCurrentCoords()).getData());
+                }
             }
-
+            
             if (isVariableInUse("coords.0", variablesInUse) && !vars.containsKey("coords.0")) {
-                vars.put("coords.0", DataArray.create(field.getCoords(), 3, "coords.0"));
+                if (p.get(PRECISION) == Precision.SINGLE) {
+                    vars.put("coords.0", field.getCurrentCoords().getData());
+                } else {
+                    if (vars.containsKey("coords.1")) {
+                        vars.put("coords.0", vars.get("coords.1"));
+                    } else if (vars.containsKey("coords.2")) {
+                        vars.put("coords.0", vars.get("coords.2"));
+                    } else if (vars.containsKey("x")) {
+                        vars.put("coords.0", vars.get("x"));
+                    } else if (vars.containsKey("y")) {
+                        vars.put("coords.0", vars.get("y"));
+                    } else if (vars.containsKey("z")) {
+                        vars.put("coords.0", vars.get("z"));
+                    } else {
+                        vars.put("coords.0", ConvertUtils.convertToDoubleLargeArray(field.getCurrentCoords()).getData());
+                    }
+                }
             }
 
             if (isVariableInUse("x", variablesInUse) && !vars.containsKey("x")) {
-                vars.put("x", DataArray.create(field.getCoords(), 3, "x"));
+                if (p.get(PRECISION) == Precision.SINGLE) {
+                    vars.put("x", field.getCurrentCoords().getData());
+                } else {
+                    if (vars.containsKey("coords.0")) {
+                        vars.put("x", vars.get("coords.0"));
+                    } else if (vars.containsKey("coords.1")) {
+                        vars.put("x", vars.get("coords.1"));
+                    } else if (vars.containsKey("coords.2")) {
+                        vars.put("x", vars.get("coords.2"));
+                    } else if (vars.containsKey("y")) {
+                        vars.put("x", vars.get("y"));
+                    } else if (vars.containsKey("z")) {
+                        vars.put("x", vars.get("z"));
+                    } else {
+                        vars.put("x", ConvertUtils.convertToDoubleLargeArray(field.getCurrentCoords()).getData());
+                    }
+                }
             }
 
             if (isVariableInUse("coords.1", variablesInUse) && !vars.containsKey("coords.1")) {
-                vars.put("coords.1", DataArray.create(field.getCoords(), 3, "coords.1"));
+                if (p.get(PRECISION) == Precision.SINGLE) {
+                    vars.put("coords.1", field.getCurrentCoords().getData());
+                } else {
+                    if (vars.containsKey("coords.0")) {
+                        vars.put("coords.1", vars.get("coords.0"));
+                    } else if (vars.containsKey("coords.2")) {
+                        vars.put("coords.1", vars.get("coords.2"));
+                    } else if (vars.containsKey("x")) {
+                        vars.put("coords.1", vars.get("x"));
+                    } else if (vars.containsKey("y")) {
+                        vars.put("coords.1", vars.get("y"));
+                    } else if (vars.containsKey("z")) {
+                        vars.put("coords.1", vars.get("z"));
+                    } else {
+                        vars.put("coords.1", ConvertUtils.convertToDoubleLargeArray(field.getCurrentCoords()).getData());
+                    }
+                }
             }
 
             if (isVariableInUse("y", variablesInUse) && !vars.containsKey("y")) {
-                vars.put("y", DataArray.create(field.getCoords(), 3, "y"));
+                if (p.get(PRECISION) == Precision.SINGLE) {
+                    vars.put("y", field.getCurrentCoords().getData());
+                } else {
+                    if (vars.containsKey("coords.0")) {
+                        vars.put("y", vars.get("coords.0"));
+                    } else if (vars.containsKey("coords.1")) {
+                        vars.put("y", vars.get("coords.1"));
+                    } else if (vars.containsKey("coords.2")) {
+                        vars.put("y", vars.get("coords.2"));
+                    } else if (vars.containsKey("x")) {
+                        vars.put("y", vars.get("x"));
+                    } else if (vars.containsKey("z")) {
+                        vars.put("y", vars.get("z"));
+                    } else {
+                        vars.put("y", ConvertUtils.convertToDoubleLargeArray(field.getCurrentCoords()).getData());
+                    }
+                }
             }
 
             if (isVariableInUse("coords.2", variablesInUse) && !vars.containsKey("coords.2")) {
-                vars.put("coords.2", DataArray.create(field.getCoords(), 3, "coords.2"));
+                if (p.get(PRECISION) == Precision.SINGLE) {
+                    vars.put("coords.2", field.getCurrentCoords().getData());
+                } else {
+                    if (vars.containsKey("coords.0")) {
+                        vars.put("coords.2", vars.get("coords.0"));
+                    } else if (vars.containsKey("coords.1")) {
+                        vars.put("coords.2", vars.get("coords.1"));
+                    } else if (vars.containsKey("x")) {
+                        vars.put("coords.2", vars.get("x"));
+                    } else if (vars.containsKey("y")) {
+                        vars.put("coords.2", vars.get("y"));
+                    } else if (vars.containsKey("z")) {
+                        vars.put("coords.2", vars.get("z"));
+                    } else {
+                        vars.put("coords.2", ConvertUtils.convertToDoubleLargeArray(field.getCurrentCoords()).getData());
+                    }
+                }
             }
 
             if (isVariableInUse("z", variablesInUse) && !vars.containsKey("z")) {
-                vars.put("z", DataArray.create(field.getCoords(), 3, "z"));
+                if (p.get(PRECISION) == Precision.SINGLE) {
+                    vars.put("z", field.getCurrentCoords().getData());
+                } else {
+                    if (vars.containsKey("coords.0")) {
+                        vars.put("z", vars.get("coords.0"));
+                    } else if (vars.containsKey("coords.1")) {
+                        vars.put("z", vars.get("coords.1"));
+                    } else if (vars.containsKey("coords.2")) {
+                        vars.put("z", vars.get("coords.2"));
+                    } else if (vars.containsKey("x")) {
+                        vars.put("z", vars.get("x"));
+                    } else if (vars.containsKey("y")) {
+                        vars.put("z", vars.get("y"));
+                    } else {
+                        vars.put("z", ConvertUtils.convertToDoubleLargeArray(field.getCurrentCoords()).getData());
+                    }
+                }
             }
 
         } //end irregular field
@@ -815,8 +1318,8 @@ public class ComponentCalculator extends OutFieldVisualizationModule
                 list.add("x");
                 list.add("coords");
         }
-
-        if (field.hasMask()) {
+        
+        if(field.hasMask()) {
             list.add("mask");
         }
 

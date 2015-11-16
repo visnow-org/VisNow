@@ -164,7 +164,7 @@ public class ScaleCells extends OutFieldVisualizationModule
         outIrregularField = new IrregularField(nNodes);
         outIrregularField.setNSpace(3);
         FloatLargeArray coords = new FloatLargeArray(3 * (long)nNodes, false);
-        outIrregularField.setCurrentCoords(coords);
+        outIrregularField.setCoords(coords, 0);
         if (inIrregularField.getCurrentMask() != null) {
             int n = 0;
             LogicLargeArray inMask = inIrregularField.getCurrentMask();
@@ -178,7 +178,7 @@ public class ScaleCells extends OutFieldVisualizationModule
                             mask.setByte(n, inMask.getByte(nodes[k]));
                     }
             }
-            outIrregularField.setCurrentMask(mask);
+            outIrregularField.setMask(mask, 0);
         }
         int n = 0;
         for (int i = 0; i < inIrregularField.getNCellSets(); i++) {
@@ -347,9 +347,9 @@ public class ScaleCells extends OutFieldVisualizationModule
                         break;
                 }
                 inIrregularField = new IrregularField(nNodes);
-                inIrregularField.setCurrentCoords(new FloatLargeArray(coords));
+                inIrregularField.setCoords(new FloatLargeArray(coords), 0);
                 if (regularInField.getCurrentMask() != null)
-                    inIrregularField.setCurrentMask(regularInField.getCurrentMask());
+                    inIrregularField.setMask(regularInField.getCurrentMask(), 0);
                 inIrregularField.addCellSet(cs);
                 for (DataArray da : inField.getComponents())
                     inIrregularField.addComponent(da.cloneShallow());

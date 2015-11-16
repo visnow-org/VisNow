@@ -532,6 +532,7 @@ public class PickObject implements PickTypeListener, PointerChangeListener
     protected void setPick(MyPoint3d point, Transform3D sensorInLocalCoords)
     {
         synchronized (pickLock) {
+//            System.out.printf("%8.3f %8.3f %8.3f%n", point.x, point.y, point.z);
             this.pickedPoint = new MyPoint3d(point);
             this.sensorInLocalCoords = sensorInLocalCoords;
             firePickChanged();

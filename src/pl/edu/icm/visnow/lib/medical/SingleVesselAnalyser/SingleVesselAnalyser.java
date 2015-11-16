@@ -315,7 +315,8 @@ public class SingleVesselAnalyser extends OutFieldVisualizationModule
                 params.setInterpolate(false);
                 InterpolateToMesh.updateOutField(inField, tubeField);
                 straightTubeField = tubeField.cloneShallow();
-                straightTubeField.removeCoords();
+                straightTubeField.setCoords((TimeData) null);
+                straightTubeField.setCurrentCoords((FloatLargeArray) null);
                 straightTubeField.setAffine(new float[][]{{dl, 0, 0}, {0, dl, 0}, {0, 0, dl}, {0, 0, 0}});
                 tubeField.updateExtents(true);
                 setOutputValue("straightTubeField", new VNRegularField(straightTubeField));

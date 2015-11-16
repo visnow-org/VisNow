@@ -85,6 +85,8 @@ public abstract class VisualizationModule extends ModuleCore implements RenderWi
     protected boolean uiOnFrame = false;
     protected ProjectionListener projectionListener = null;
     protected LightDirectionListener lightDirectionListener = null;
+    protected float[] lightDir = new float[3];
+    protected float[] lastLightDir = new float[3];
 
     public class ModuleIdData
     {

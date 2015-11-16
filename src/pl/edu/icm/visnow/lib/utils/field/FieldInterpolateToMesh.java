@@ -40,7 +40,7 @@
 
 package pl.edu.icm.visnow.lib.utils.field;
 
-import static org.apache.commons.math3.util.FastMath.*;
+import static org.apache.commons.math3.util.FastMath.min;
 import static org.ujmp.gui.util.TaskQueue.setProgress;
 import pl.edu.icm.jscic.Field;
 import pl.edu.icm.jscic.RegularField;

@@ -441,8 +441,8 @@ public class ExtendedReadGadgetData
         IrregularField outField = new IrregularField(nPartsMax);
 
         outField.setNSpace(3);
-        outField.setCurrentCoords(new FloatLargeArray(pos));
-        outField.setCurrentMask(valid);
+        outField.setCoords(new FloatLargeArray(pos), 0);
+        outField.setMask(valid, 0);
         if (readMask[0]) {
             outField.addComponent(DataArray.create(vel, 3, "velocity"));
         }
@@ -798,7 +798,7 @@ public class ExtendedReadGadgetData
             outField = new IrregularField(NumPart);
 
             outField.setNSpace(3);
-            outField.setCurrentCoords(new FloatLargeArray(pos));
+            outField.setCoords(new FloatLargeArray(pos), 0);
             if (readMask[0]) {
                 outField.addComponent(DataArray.create(vel, 3, "velocity"));
             }
@@ -1370,7 +1370,7 @@ public class ExtendedReadGadgetData
             outField = new IrregularField(dn_NumPart);
 
             outField.setNSpace(3);
-            outField.setCurrentCoords(new FloatLargeArray(pos));
+            outField.setCoords(new FloatLargeArray(pos), 0);
             if (readMask[0]) {
                 outField.addComponent(DataArray.create(vel, 3, "velocity"));
             }
@@ -2118,7 +2118,7 @@ public class ExtendedReadGadgetData
             outField = new IrregularField(dn_NumPartC);
 
             outField.setNSpace(3);
-            outField.setCurrentCoords(new FloatLargeArray(pos));
+            outField.setCoords(new FloatLargeArray(pos), 0);
             if (readMask[0]) {
                 outField.addComponent(DataArray.create(vel, 3, "velocity"));
             }

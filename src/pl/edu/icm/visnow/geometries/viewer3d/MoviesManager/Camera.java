@@ -1,35 +1,38 @@
 package pl.edu.icm.visnow.geometries.viewer3d.MoviesManager;
 
-import static java.lang.Math.PI;
+import java.awt.Dimension;
+import javax.media.j3d.BoundingSphere;
 import javax.media.j3d.BranchGroup;
+import javax.media.j3d.Canvas3D;
 import javax.media.j3d.PointLight;
 import javax.media.j3d.Transform3D;
+import javax.swing.JFrame;
 import javax.vecmath.Color3f;
 import javax.vecmath.Matrix3d;
+import javax.vecmath.Point3d;
+import javax.vecmath.Point3f;
 import javax.vecmath.Vector3d;
-import pl.edu.icm.jlargearrays.DoubleLargeArray;
+import javax.vecmath.Vector3f;
+import static org.apache.commons.math3.util.FastMath.PI;
 import pl.edu.icm.visnow.geometries.geometryTemplates.Reper;
 import pl.edu.icm.visnow.geometries.objects.generics.OpenBranchGroup;
+import pl.edu.icm.visnow.geometries.objects.generics.OpenTransformGroup;
+import pl.edu.icm.visnow.geometries.viewer3d.Display3DPanel;
 import pl.edu.icm.visnow.geometries.viewer3d.ObjRotate;
 
 /**
- * @author Norbert Kapiński (norkap@icm.edu.pl) University of Warsaw,
- * Interdisciplinary Centre for Mathematical and Computational Modelling
- * 
- * This class holds information about Camera parameters such as geometry, fov or light.
- * Information about scene and camera object transformations are provided through listeners mechanisms and are used to recalculate camera view, so it  remains invariant.
- * 
+ *
+ * @author norkap
  */
 
 
-public class Camera implements ObjRotate.Listener, TransformCameraGroup.Listener{
+public class Camera implements ObjRotate.Listener{
 
     
     private OpenBranchGroup geometryObject;
     private CameraView cameraView;
+    private OpenTransformGroup transformObject;
     private PointLight light;
-    private Transform3D sceneTransform;
-    private Transform3D cameraTransform;
     
     /**
      * init geometry object, camera view and camera light.
@@ -48,8 +51,6 @@ public class Camera implements ObjRotate.Listener, TransformCameraGroup.Listener
         light.setCapability(PointLight.ALLOW_ATTENUATION_WRITE);
         light.setCapability(PointLight.ALLOW_INFLUENCING_BOUNDS_WRITE);
         
-        sceneTransform = new Transform3D();
-        cameraTransform = new Transform3D();
     }
     
     /**
@@ -62,12 +63,12 @@ public class Camera implements ObjRotate.Listener, TransformCameraGroup.Listener
     }
     
     /**
-     * set camera transform 
-     * @param transform - new transform of the camera
+     * set initial camera transform object
+     * @param transformObjCamera 
      */
 
-    public void setCameraTransform(Transform3D transform) {
-        cameraTransform.set(transform);
+    public void setTransformObj(OpenTransformGroup transformObjCamera) {
+        this.transformObject = transformObjCamera;
     }
 
     /**
@@ -79,28 +80,16 @@ public class Camera implements ObjRotate.Listener, TransformCameraGroup.Listener
     }
     
     /**
-     * camera transform is multiplied by the new scene transform so the camera view can remain invariant
+     * initial transform is multiply by the new scene transform so the camera view can remain invariant
      * @param newTransform new transform of the scene
      */
 
     @Override
     public void sceneTransformChanged(Transform3D newTransform) {
-        sceneTransform.set(newTransform);
+        Transform3D transform = new Transform3D();
+        transformObject.getTransform(transform);
         Transform3D cameraViewTransform = new Transform3D();
-        cameraViewTransform.mul(newTransform, cameraTransform);
-        cameraView.sceneTransformChanged(cameraViewTransform);
-    }
-    
-    /**
-     * scene transform is multiplied by the new camera transform so the camera view can remain invariant
-     * @param newTransform new transform of the camera
-     */
-    
-    @Override
-    public void transformCameraGroupChanged(Transform3D newTransform) {
-        cameraTransform.set(newTransform);
-        Transform3D cameraViewTransform = new Transform3D();
-        cameraViewTransform.mul(sceneTransform, newTransform);
+        cameraViewTransform.mul(newTransform, transform);
         cameraView.sceneTransformChanged(cameraViewTransform);
     }
     
@@ -151,37 +140,5 @@ public class Camera implements ObjRotate.Listener, TransformCameraGroup.Listener
 
     public void addCameraWindowCloseListener(CameraWindowCloseListener listener) {
         cameraView.addWindowCloseListener(listener);
-    }
-    
-    /**
-     * returns current camera transform
-     * @return 
-     */
-    
-    public Transform3D getCameraTransform(){
-        Transform3D transform = new Transform3D();
-        cameraView.getViewPlatformTransformGroup().getTransform(transform);
-        return transform;
-    }
-    
-    /**
-     * This method returns camera rotation (idx - 0), position (idx - 1) and fov (idx - 2) as separate DoubleLargeArray. 
-     * @return 
-     */
-    
-    public DoubleLargeArray[] getCameraParamsAsTimeStepData(){
-        Transform3D t = getCameraTransform();
-        Matrix3d rot = new Matrix3d();
-        Vector3d pos = new Vector3d();
-        t.get(rot, pos);
-        
-        DoubleLargeArray rotation = new DoubleLargeArray(new double[]
-        {rot.m00, rot.m01, rot.m02, 
-         rot.m10, rot.m11, rot.m12, 
-         rot.m20, rot.m21, rot.m22});
-        DoubleLargeArray position = new DoubleLargeArray(new double[]{pos.x, pos.y, pos.z});
-        DoubleLargeArray fov = new DoubleLargeArray(new double[]{cameraView.getView().getFieldOfView()});
-        
-        return new DoubleLargeArray[]{rotation, position, fov};
     }
 }

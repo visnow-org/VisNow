@@ -49,9 +49,9 @@ public class ModuleTemplateStrings
         = "\n" +
         "package ___PACKAGE;\n" +
         "\n" +
-        "import pl.edu.icm.jscic.Field;\n" +
-        "import pl.edu.icm.jscic.IrregularField;\n" +
-        "import pl.edu.icm.jscic.RegularField;\n" +
+        "import pl.edu.icm.visnow.datasets.Field;\n" +
+        "import pl.edu.icm.visnow.datasets.IrregularField;\n" +
+        "import pl.edu.icm.visnow.datasets.RegularField;\n" +
         "import pl.edu.icm.visnow.engine.core.InputEgg;\n" +
         "import pl.edu.icm.visnow.engine.core.OutputEgg;\n" +
         "import pl.edu.icm.visnow.lib.templates.visualization.modules.OutFieldVisualizationModule;\n" +

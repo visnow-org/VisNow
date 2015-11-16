@@ -68,7 +68,7 @@ public class Viscript2
         = "import java.util.HashMap;\n" +
         "import java.util.Map;\n" +
         "import pl.edu.icm.visnow.viscript.ViscriptStandardMethods;" +
-        "import pl.edu.icm.jscic.dataarrays.DataArray;\n" +
+        "import pl.edu.icm.visnow.datasets.dataarrays.DataArray;\n" +
         "%s\n\n" +
         "public class %s extends  pl.edu.icm.visnow.viscript.CompiledViscript {\n\n" +
         "@Override\n" +

@@ -160,7 +160,7 @@ public class Mask extends ModuleCore
             outFld.addComponent(DataArray.create(data2, inField.getComponent(i).getVectorLength(), "mask_" + inField.getComponent(i).getName()));
         }
         if (inField.getCurrentCoords() != null) {
-            outFld.setCurrentCoords(inField.getCurrentCoords());
+            outFld.setCoords(inField.getCoords());
         } else {
             outFld.setAffine(inField.getAffine());
         }
