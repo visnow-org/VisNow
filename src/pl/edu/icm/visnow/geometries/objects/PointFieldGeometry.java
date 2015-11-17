@@ -174,7 +174,7 @@ public class PointFieldGeometry extends FieldGeometry
         generateNodeIndices();
         if (nNodePoints == 0)
             return;
-        nodeArr = new PointArray(nNodes,
+        nodeArr = new PointArray((int)nNodes,
                                  GeometryArray.COORDINATES |
             GeometryArray.COLOR_4 |
             GeometryArray.USE_COORD_INDEX_ONLY |
@@ -192,7 +192,7 @@ public class PointFieldGeometry extends FieldGeometry
         generateNodeIndices();
         if (nNodePoints == 0)
             return;
-        nodeArr = new PointArray(nNodes,
+        nodeArr = new PointArray((int)nNodes,
                                  GeometryArray.COORDINATES |
             GeometryArray.USE_COORD_INDEX_ONLY |
             GeometryArray.BY_REFERENCE);
@@ -216,22 +216,22 @@ public class PointFieldGeometry extends FieldGeometry
 
         //      coords = field.get3DCoords();
         if (nodeArr != null)
-            nodeArr.setCoordRefFloat(coords);
+            nodeArr.setCoordRefFloat(coords.getData());
         if (detach)
             geometry.postattach();
     }
 
     @Override
-    public void updateCoords(float[] newCoords)
+    public void updateCoords(FloatLargeArray newCoords)
     {
-        if (field == null || newCoords.length != 3 * field.getNNodes()) {
+        if (field == null || newCoords.length() != 3 * field.getNNodes()) {
             System.out.println("bad new coords");
             return;
         }
         boolean detach = geometry.postdetach();
         coords = newCoords;
         if (nodeArr != null)
-            nodeArr.setCoordRefFloat(coords);
+            nodeArr.setCoordRefFloat(coords.getData());
         if (detach)
             geometry.postattach();
     }
@@ -440,7 +440,7 @@ public class PointFieldGeometry extends FieldGeometry
     {
         if (ignoreUpdate)
             return;
-        dataMappingParams.setParentObjectSize(nNodes);
+        dataMappingParams.setParentObjectSize((int)nNodes);
         updateShapes();
     }
 

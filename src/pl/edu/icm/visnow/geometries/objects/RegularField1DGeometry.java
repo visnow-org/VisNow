@@ -46,6 +46,7 @@ import javax.media.j3d.IndexedPointArray;
 import javax.media.j3d.LineStripArray;
 import javax.vecmath.Color3f;
 import org.apache.log4j.Logger;
+import pl.edu.icm.jlargearrays.FloatLargeArray;
 import pl.edu.icm.jscic.Field;
 import pl.edu.icm.jscic.RegularField;
 import pl.edu.icm.jlargearrays.LogicLargeArray;
@@ -121,7 +122,7 @@ public class RegularField1DGeometry extends RegularFieldGeometry
     {
         if (inField == null || inField.getDims() == null || inField.getDims().length != 1)
             return false;
-        coords = inField.get3DCoords().getData();
+        coords = inField.get3DCoords();
         if (inField.getCurrentCoords() != null) {
             coordsChanged = this.regularField == null;
         } else {
@@ -141,7 +142,7 @@ public class RegularField1DGeometry extends RegularFieldGeometry
         lineStripCounts = new int[]{
             dims[0]
         };
-        polyline = new LineStripArray(nNodes, GeometryArray.COORDINATES | GeometryArray.BY_REFERENCE, lineStripCounts);
+        polyline = new LineStripArray((int)nNodes, GeometryArray.COORDINATES | GeometryArray.BY_REFERENCE, lineStripCounts);
         setStandardCapabilities(polyline);
         if (detach)
             geometry.postattach();
@@ -156,7 +157,7 @@ public class RegularField1DGeometry extends RegularFieldGeometry
         lineStripCounts = new int[]{
             dims[0]
         };
-        polyline = new LineStripArray(nNodes, GeometryArray.COORDINATES | GeometryArray.COLOR_4 | GeometryArray.BY_REFERENCE, lineStripCounts);
+        polyline = new LineStripArray((int)nNodes, GeometryArray.COORDINATES | GeometryArray.COLOR_4 | GeometryArray.BY_REFERENCE, lineStripCounts);
         setStandardCapabilities(polyline);
         if (detach)
             geometry.postattach();
@@ -195,7 +196,7 @@ public class RegularField1DGeometry extends RegularFieldGeometry
         generateNodeIndices();
         if (nNodePoints == 0)
             return;
-        nodeArr = new IndexedPointArray(nNodes,
+        nodeArr = new IndexedPointArray((int)nNodes,
                                         GeometryArray.COORDINATES |
             GeometryArray.COLOR_4 |
             GeometryArray.USE_COORD_INDEX_ONLY |
@@ -215,7 +216,7 @@ public class RegularField1DGeometry extends RegularFieldGeometry
         generateNodeIndices();
         if (nNodePoints == 0)
             return;
-        nodeArr = new IndexedPointArray(nNodes,
+        nodeArr = new IndexedPointArray((int)nNodes,
                                         GeometryArray.COORDINATES |
             GeometryArray.USE_COORD_INDEX_ONLY |
             GeometryArray.BY_REFERENCE,
@@ -239,29 +240,29 @@ public class RegularField1DGeometry extends RegularFieldGeometry
             return;
         boolean detach = geometry.postdetach();
 
-        coords = regularField.get3DCoords().getData();
+        coords = regularField.get3DCoords();
 
         if (polyline != null)
-            polyline.setCoordRefFloat(coords);
+            polyline.setCoordRefFloat(coords.getData());
         if (nodeArr != null)
-            nodeArr.setCoordRefFloat(coords);
+            nodeArr.setCoordRefFloat(coords.getData());
         if (detach)
             geometry.postattach();
     }
 
     @Override
-    public void updateCoords(float[] newCoords)
+    public void updateCoords(FloatLargeArray newCoords)
     {
-        if (regularField == null || regularField.getDims() == null || newCoords.length != 3 * regularField.getNNodes()) {
+        if (regularField == null || regularField.getDims() == null || newCoords.length() != 3 * regularField.getNNodes()) {
             System.out.println("bad new coords");
             return;
         }
         boolean detach = geometry.postdetach();
         coords = newCoords;
         if (polyline != null)
-            polyline.setCoordRefFloat(coords);
+            polyline.setCoordRefFloat(coords.getData());
         if (nodeArr != null)
-            nodeArr.setCoordRefFloat(coords);
+            nodeArr.setCoordRefFloat(coords.getData());
         if (detach)
             geometry.postattach();
     }
@@ -503,7 +504,7 @@ public class RegularField1DGeometry extends RegularFieldGeometry
     {
         if (ignoreUpdate)
             return;
-        dataMappingParams.setParentObjectSize(nNodes);
+        dataMappingParams.setParentObjectSize((int)nNodes);
         updateShapes();
     }
 }

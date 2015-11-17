@@ -59,6 +59,7 @@ import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.render.RenderEvent;
 import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.render.RenderEventListener;
 import pl.edu.icm.visnow.lib.utils.geometry2D.*;
 import static org.apache.commons.math3.util.FastMath.*;
+import pl.edu.icm.jlargearrays.FloatLargeArray;
 import pl.edu.icm.jscic.dataarrays.DataArraySchema;
 import pl.edu.icm.jlargearrays.LogicLargeArray;
 import pl.edu.icm.visnow.system.main.VisNow;
@@ -151,14 +152,14 @@ public class RegularField2DGeometry extends RegularFieldGeometry
         if (inField == null || inField.getDims() == null || inField.getDims().length != 2)
             return false;
         renderAs = SURFACE_RENDERED;
-        coords = inField.get3DCoords().getData();
+        coords = inField.get3DCoords();
         if (inField.hasCoords()) {
             coordsChanged = this.regularField == null;
         } else {
             coordsChanged = true;
         }
         super.setField(inField);
-        normals = inField.getNormals() == null ? null : inField.getNormals().getFloatData();
+        normals = inField.getNormals() == null ? null : inField.getNormals();
         return true;
     }
 
@@ -260,13 +261,13 @@ public class RegularField2DGeometry extends RegularFieldGeometry
         if (nTriangleStrips == 0)
             return;
         if (renderingParams.getDisplayMode() == RenderingParams.BACKGROUND || renderingParams.getDisplayMode() == RenderingParams.UNSHADED)
-            triangleArr = new IndexedTriangleStripArray(nNodes,
+            triangleArr = new IndexedTriangleStripArray((int)nNodes,
                                                         GeometryArray.COORDINATES |
                                                         GeometryArray.USE_COORD_INDEX_ONLY |
                                                         GeometryArray.BY_REFERENCE,
                                                         nTriangleIndices, triangleStripCounts);
         else
-            triangleArr = new IndexedTriangleStripArray(nNodes,
+            triangleArr = new IndexedTriangleStripArray((int)nNodes,
                                                         GeometryArray.COORDINATES |
                                                         GeometryArray.NORMALS |
                                                         GeometryArray.USE_COORD_INDEX_ONLY |
@@ -286,7 +287,7 @@ public class RegularField2DGeometry extends RegularFieldGeometry
         generateTriangleIndices();
         if (nTriangleStrips == 0)
             return;
-        triangleArr = new IndexedTriangleStripArray(nNodes,
+        triangleArr = new IndexedTriangleStripArray((int)nNodes,
                                                     GeometryArray.COORDINATES |
                                                     GeometryArray.NORMALS |
                                                     GeometryArray.COLOR_4 |
@@ -307,7 +308,7 @@ public class RegularField2DGeometry extends RegularFieldGeometry
         generateTriangleIndices();
         if (nTriangleStrips == 0)
             return;
-        triangleArr = new IndexedTriangleStripArray(nNodes,
+        triangleArr = new IndexedTriangleStripArray((int)nNodes,
                                                     GeometryArray.COORDINATES |
                                                     GeometryArray.NORMALS |
                                                     GeometryArray.TEXTURE_COORDINATE_2 |
@@ -413,7 +414,7 @@ public class RegularField2DGeometry extends RegularFieldGeometry
         generateEdgeIndices();
         if (nLineStrips == 0)
             return;
-        edgeArr = new IndexedLineStripArray(nNodes,
+        edgeArr = new IndexedLineStripArray((int)nNodes,
                                             GeometryArray.COORDINATES |
             GeometryArray.USE_COORD_INDEX_ONLY |
             GeometryArray.BY_REFERENCE,
@@ -433,7 +434,7 @@ public class RegularField2DGeometry extends RegularFieldGeometry
         if (nLineStrips == 0)
             return;
         if (renderingParams.isLineLighting())
-            edgeArr = new IndexedLineStripArray(nNodes,
+            edgeArr = new IndexedLineStripArray((int)nNodes,
                                                 GeometryArray.COORDINATES |
                 GeometryArray.NORMALS |
                 GeometryArray.COLOR_4 |
@@ -441,7 +442,7 @@ public class RegularField2DGeometry extends RegularFieldGeometry
                 GeometryArray.BY_REFERENCE,
                                                 nLineIndices, lineStripCounts);
         else
-            edgeArr = new IndexedLineStripArray(nNodes,
+            edgeArr = new IndexedLineStripArray((int)nNodes,
                                                 GeometryArray.COORDINATES |
                 GeometryArray.COLOR_4 |
                 GeometryArray.USE_COORD_INDEX_ONLY |
@@ -487,7 +488,7 @@ public class RegularField2DGeometry extends RegularFieldGeometry
         generateNodeIndices();
         if (nNodePoints == 0)
             return;
-        nodeArr = new IndexedPointArray(nNodes,
+        nodeArr = new IndexedPointArray((int)nNodes,
                                         GeometryArray.COORDINATES |
             GeometryArray.COLOR_4 |
             GeometryArray.USE_COORD_INDEX_ONLY |
@@ -507,7 +508,7 @@ public class RegularField2DGeometry extends RegularFieldGeometry
         generateNodeIndices();
         if (nNodePoints == 0)
             return;
-        nodeArr = new IndexedPointArray(nNodes,
+        nodeArr = new IndexedPointArray((int)nNodes,
                                         GeometryArray.COORDINATES |
             GeometryArray.USE_COORD_INDEX_ONLY |
             GeometryArray.BY_REFERENCE,
@@ -570,49 +571,49 @@ public class RegularField2DGeometry extends RegularFieldGeometry
 //        else
         {
             boolean detach = geometry.postdetach();
-            coords = regularField.get3DCoords().getData();
-            normals = regularField.getNormals() == null ? null : regularField.getNormals().getFloatData();
+            coords = regularField.get3DCoords();
+            normals = regularField.getNormals() == null ? null : regularField.getNormals();
             if (renderingParams.getSurfaceOrientation() != lastSurfaceOrientation)
-                for (int i = 0; i < normals.length; i++)
-                    normals[i] = -normals[i];
+                for (long i = 0; i < normals.length(); i++)
+                    normals.setFloat_safe(i, -normals.getFloat_safe(i));
             lastSurfaceOrientation = renderingParams.getSurfaceOrientation();
             if (triangleArr != null) {
-                triangleArr.setCoordRefFloat(coords);
+                triangleArr.setCoordRefFloat(coords.getData());
                 if ((triangleArr.getVertexFormat() & GeometryArray.NORMALS) != 0)
-                    triangleArr.setNormalRefFloat(normals);
+                    triangleArr.setNormalRefFloat(normals.getData());
             }
             if (edgeArr != null)
-                edgeArr.setCoordRefFloat(coords);
+                edgeArr.setCoordRefFloat(coords.getData());
             if (nodeArr != null)
-                nodeArr.setCoordRefFloat(coords);
+                nodeArr.setCoordRefFloat(coords.getData());
             if (detach)
                 geometry.postattach();
         }
     }
 
     @Override
-    public void updateCoords(float[] newCoords)
+    public void updateCoords(FloatLargeArray newCoords)
     {
-        if (regularField == null || regularField.getDims() == null || newCoords.length != 3 * regularField.getNNodes()) {
+        if (regularField == null || regularField.getDims() == null || newCoords.length() != 3 * regularField.getNNodes()) {
             System.out.println("bad new coords");
             return;
         }
         boolean detach = geometry.postdetach();
         coords = newCoords;
         if (normals == null)
-            normals = regularField.getNormals() == null ? null : regularField.getNormals().getData();
+            normals = regularField.getNormals() == null ? null : regularField.getNormals();
         if (renderingParams.getSurfaceOrientation() != lastSurfaceOrientation)
-            for (int i = 0; i < normals.length; i++)
-                normals[i] = -normals[i];
+            for (int i = 0; i < normals.length(); i++)
+                normals.setFloat_safe(i, -normals.getFloat_safe(i));
         lastSurfaceOrientation = renderingParams.getSurfaceOrientation();
         if (triangleArr != null) {
-            triangleArr.setCoordRefFloat(coords);
-            triangleArr.setNormalRefFloat(normals);
+            triangleArr.setCoordRefFloat(coords.getData());
+            triangleArr.setNormalRefFloat(normals.getData());
         }
         if (edgeArr != null)
-            edgeArr.setCoordRefFloat(coords);
+            edgeArr.setCoordRefFloat(coords.getData());
         if (nodeArr != null)
-            nodeArr.setCoordRefFloat(coords);
+            nodeArr.setCoordRefFloat(coords.getData());
         if (detach)
             geometry.postattach();
     }
@@ -621,15 +622,15 @@ public class RegularField2DGeometry extends RegularFieldGeometry
     {
         boolean detach = geometry.postdetach();
         int nSpace = regularField.getNSpace();
-        uvData = new float[2 * nNodes];
+        uvData = new FloatLargeArray(2 * nNodes, true);
         ColorComponentParams[] tParams = new ColorComponentParams[]{
             dataMappingParams.getUParams(), dataMappingParams.getVParams()
         };
         for (int i = 0; i < tParams.length; i++) 
             if (tParams[i].getDataComponentSchema() != null)
-                uvData = TextureMapper.map(regularField, tParams[i], uvData, i);
+                uvData = new FloatLargeArray(TextureMapper.map(regularField, tParams[i], uvData.getData(), i));
         if (triangleArr != null)
-            triangleArr.setTexCoordRefFloat(0, uvData);
+            triangleArr.setTexCoordRefFloat(0, uvData.getData());
         appearance.setTexture(dataMappingParams.getTexture());
         if (detach)
             geometry.postattach();

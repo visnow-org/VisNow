@@ -46,6 +46,7 @@ import javax.media.j3d.Transform3D;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
 import org.apache.log4j.Logger;
+import pl.edu.icm.jlargearrays.FloatLargeArray;
 import pl.edu.icm.jscic.CellSet;
 import pl.edu.icm.jscic.Field;
 import pl.edu.icm.jscic.IrregularField;
@@ -169,13 +170,13 @@ public class IrregularFieldGeometry extends FieldGeometry
     }
 
     @Override
-    public void updateCoords(float[] coords)
+    public void updateCoords(FloatLargeArray coords)
     {
         boolean detach = geometry.postdetach();
         this.coords = coords;
         if (field != null)
             for (int i = 0; i < field.getNCellSets(); i++)
-                cellSetGeometries.get(i).updateCoords(coords);
+                cellSetGeometries.get(i).updateCoords(coords.getData());
         if (detach)
             geometry.postattach();
     }
@@ -186,7 +187,7 @@ public class IrregularFieldGeometry extends FieldGeometry
         if (field == null || !force)
             return;
         boolean detach = geometry.postdetach();
-        coords = field.getCurrentCoords() == null ? null : field.getCurrentCoords().getData();
+        coords = field.getCurrentCoords() == null ? null : field.getCurrentCoords();
         for (CellSetGeometry cellSetGeometry : cellSetGeometries)
             cellSetGeometry.updateCoords(force);
         if (detach)
@@ -199,7 +200,7 @@ public class IrregularFieldGeometry extends FieldGeometry
         if (field == null || ignoreUpdate)
             return;
         boolean detach = geometry.postdetach();
-        coords = field.getCurrentCoords() == null ? null : field.getCurrentCoords().getData();
+        coords = field.getCurrentCoords() == null ? null : field.getCurrentCoords();
         for (CellSetGeometry cellSetGeometry : cellSetGeometries)
             cellSetGeometry.updateCoords();
         if (detach)

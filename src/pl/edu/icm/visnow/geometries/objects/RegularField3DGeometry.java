@@ -728,14 +728,9 @@ public class RegularField3DGeometry extends RegularFieldGeometry
     }
     
     
-    public void updateCoords(FloatLargeArray coords)
-    {
-        this.crds = coords;
-        updateCoords(true);
-    }
 
     @Override
-    public void updateCoords(float[] coords)
+    public void updateCoords(FloatLargeArray coords)
     {
         this.coords = coords;
         updateCoords(true);
