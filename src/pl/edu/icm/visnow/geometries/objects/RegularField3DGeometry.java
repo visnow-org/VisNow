@@ -250,7 +250,6 @@ public class RegularField3DGeometry extends RegularFieldGeometry
     }
 
     protected RegularField3DParams content3DParams = null;
-    protected FloatLargeArray crds = null;
     protected Face[][] faces = new Face[3][2];
     protected RegularField[][] faceFields = new RegularField[3][2];
     protected OpenLineAttributes boxLineAttr = new OpenLineAttributes();
@@ -360,7 +359,7 @@ public class RegularField3DGeometry extends RegularFieldGeometry
         super.setField(inField);
         dims = inField.getDims();
         nNodes = (int) inField.getNNodes();
-        crds = !inField.hasCoords() ? null : inField.getCurrentCoords();
+        coords = !inField.hasCoords() ? null : inField.getCurrentCoords();
         regularField = inField;
         field = regularField;
         fieldDisplayParams.updateFieldSchema(regularField.getSchema(), true);
@@ -372,7 +371,7 @@ public class RegularField3DGeometry extends RegularFieldGeometry
     private void updateBoxCoords()
     {
         boolean detach = geometry.postdetach();
-        if (crds == null) {
+        if (coords == null) {
             float[][] af = regularField.getAffine();
             for (int i = 0; i < 3; i++) {
                 boxVerts[i] = af[3][i];
@@ -390,57 +389,57 @@ public class RegularField3DGeometry extends RegularFieldGeometry
             int s = 3;
             for (int i = 0; i < dims[0]; i++, l += s)
                 for (int j = 0; j < 3; j++, k++)
-                    boxVerts[k] = crds.get(l + j);
+                    boxVerts[k] = coords.get(l + j);
             l = 3 * dims[0] * (dims[1] - 1);
             for (int i = 0; i < dims[0]; i++, l += s)
                 for (int j = 0; j < 3; j++, k++)
-                    boxVerts[k] = crds.get(l + j);
+                    boxVerts[k] = coords.get(l + j);
             l = 3 * dims[0] * dims[1] * (dims[2] - 1);
             for (int i = 0; i < dims[0]; i++, l += s)
                 for (int j = 0; j < 3; j++, k++)
-                    boxVerts[k] = crds.get(l + j);
+                    boxVerts[k] = coords.get(l + j);
             l = 3 * dims[0] * dims[1] * (dims[2] - 1) + 3 * dims[0] * (dims[1] - 1);
             for (int i = 0; i < dims[0]; i++, l += s)
                 for (int j = 0; j < 3; j++, k++)
-                    boxVerts[k] = crds.get(l + j);
+                    boxVerts[k] = coords.get(l + j);
 
             // i1 axis edges
             s = 3 * dims[0];
             l = 0;
             for (int i = 0; i < dims[1]; i++, l += s)
                 for (int j = 0; j < 3; j++, k++)
-                    boxVerts[k] = crds.get(l + j);
+                    boxVerts[k] = coords.get(l + j);
             l = 3 * (dims[0] - 1);
             for (int i = 0; i < dims[1]; i++, l += s)
                 for (int j = 0; j < 3; j++, k++)
-                    boxVerts[k] = crds.get(l + j);
+                    boxVerts[k] = coords.get(l + j);
             l = 3 * dims[0] * dims[1] * (dims[2] - 1);
             for (int i = 0; i < dims[1]; i++, l += s)
                 for (int j = 0; j < 3; j++, k++)
-                    boxVerts[k] = crds.get(l + j);
+                    boxVerts[k] = coords.get(l + j);
             l = 3 * dims[0] * dims[1] * (dims[2] - 1) + 3 * (dims[0] - 1);
             for (int i = 0; i < dims[1]; i++, l += s)
                 for (int j = 0; j < 3; j++, k++)
-                    boxVerts[k] = crds.get(l + j);
+                    boxVerts[k] = coords.get(l + j);
 
             // i2 axis edges
             s = 3 * dims[0] * dims[1];
             l = 0;
             for (int i = 0; i < dims[2]; i++, l += s)
                 for (int j = 0; j < 3; j++, k++)
-                    boxVerts[k] = crds.get(l + j);
+                    boxVerts[k] = coords.get(l + j);
             l = 3 * (dims[0] - 1);
             for (int i = 0; i < dims[2]; i++, l += s)
                 for (int j = 0; j < 3; j++, k++)
-                    boxVerts[k] = crds.get(l + j);
+                    boxVerts[k] = coords.get(l + j);
             l = 3 * dims[0] * (dims[1] - 1);
             for (int i = 0; i < dims[2]; i++, l += s)
                 for (int j = 0; j < 3; j++, k++)
-                    boxVerts[k] = crds.get(l + j);
+                    boxVerts[k] = coords.get(l + j);
             l = 3 * dims[0] * (dims[1] - 1) + 3 * (dims[0] - 1);
             for (int i = 0; i < dims[2]; i++, l += s)
                 for (int j = 0; j < 3; j++, k++)
-                    boxVerts[k] = crds.get(l + j);
+                    boxVerts[k] = coords.get(l + j);
         }
         box.setCoordinates(0, boxVerts);
         if (detach)
@@ -457,7 +456,7 @@ public class RegularField3DGeometry extends RegularFieldGeometry
             return;
         }
 
-        if (crds == null) {
+        if (coords == null) {
             boxVerts = new float[24];
             box = new IndexedLineStripArray(8, GeometryArray.COORDINATES, 24, new int[]{
                 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2
@@ -555,7 +554,7 @@ public class RegularField3DGeometry extends RegularFieldGeometry
     private void updateGridCoords()
     {
         boolean detach = geometry.postdetach();
-        if (crds == null) {
+        if (coords == null) {
             float[][] af = regularField.getAffine();
             int n = 0;
             for (int j = 0; j < nGridVerts; j++) {
@@ -572,7 +571,7 @@ public class RegularField3DGeometry extends RegularFieldGeometry
             for (int j = 0; j < nGridVerts; j++) {
                 long i = gridIndices[j];
                 for (int m = 0; m < 3; m++, n++)
-                    gridVerts[n] = crds.get(3 * i + m);
+                    gridVerts[n] = coords.get(3 * i + m);
             }
         }
         if (content3DParams.getGridType() == RegularField3DParams.GRID_TYPE_LINES)
@@ -749,7 +748,7 @@ public class RegularField3DGeometry extends RegularFieldGeometry
             return;
 
         boolean detach = geometry.postdetach();
-        crds = regularField.getCurrentCoords() == null ? null : regularField.getCurrentCoords();
+        coords = regularField.getCurrentCoords() == null ? null : regularField.getCurrentCoords();
         if (content3DParams.isOutline())
             makeOutlineBox();
         else
