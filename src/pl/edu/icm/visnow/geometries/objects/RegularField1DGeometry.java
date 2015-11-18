@@ -47,9 +47,11 @@ import javax.media.j3d.LineStripArray;
 import javax.vecmath.Color3f;
 import org.apache.log4j.Logger;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
+import pl.edu.icm.jlargearrays.IntLargeArray;
 import pl.edu.icm.jscic.Field;
 import pl.edu.icm.jscic.RegularField;
 import pl.edu.icm.jlargearrays.LogicLargeArray;
+import pl.edu.icm.jlargearrays.LongLargeArray;
 import static pl.edu.icm.visnow.geometries.objects.RegularFieldGeometry.resetGeometry;
 import pl.edu.icm.visnow.geometries.objects.generics.OpenBranchGroup;
 import pl.edu.icm.visnow.geometries.objects.generics.OpenShape3D;
@@ -167,10 +169,10 @@ public class RegularField1DGeometry extends RegularFieldGeometry
     {
         if (regularField.getCurrentMask() == null) {
             nNodePoints = dims[0];
-            coordIndices = new int[nNodePoints];
+            coordIndices = new IntLargeArray(nNodePoints, true);
             int k = 0;
             for (int j = 0; j < dims[0]; j++, k++) {
-                coordIndices[k] = j;
+                coordIndices.set_safe(k, j);
             }
         } else {
             LogicLargeArray mask = field.getCurrentMask();
@@ -179,11 +181,11 @@ public class RegularField1DGeometry extends RegularFieldGeometry
                 if (mask.getByte(i) == 1)
                     nNodePoints++;
             }
-            coordIndices = new int[nNodePoints];
+            coordIndices = new IntLargeArray(nNodePoints, true);
             int m = 0;
             for (int j = 0; j < dims[0]; j++) {
                 if (mask.getByte(j) == 1)
-                    coordIndices[m++] = j;
+                    coordIndices.set_safe(m++, j); 
             }
         }
     }
@@ -203,7 +205,7 @@ public class RegularField1DGeometry extends RegularFieldGeometry
             GeometryArray.BY_REFERENCE,
                                         nNodePoints);
         setStandardCapabilities(nodeArr);
-        nodeArr.setCoordinateIndices(0, coordIndices);
+        nodeArr.setCoordinateIndices(0, coordIndices.getData());
         if (detach)
             geometry.postattach();
     }
@@ -222,7 +224,7 @@ public class RegularField1DGeometry extends RegularFieldGeometry
             GeometryArray.BY_REFERENCE,
                                         nNodePoints);
         setStandardCapabilities(nodeArr);
-        nodeArr.setCoordinateIndices(0, coordIndices);
+        nodeArr.setCoordinateIndices(0, coordIndices.getData());
         if (detach)
             geometry.postattach();
     }

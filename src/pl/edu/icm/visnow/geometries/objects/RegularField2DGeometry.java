@@ -60,6 +60,7 @@ import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.render.RenderEventL
 import pl.edu.icm.visnow.lib.utils.geometry2D.*;
 import static org.apache.commons.math3.util.FastMath.*;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
+import pl.edu.icm.jlargearrays.IntLargeArray;
 import pl.edu.icm.jscic.dataarrays.DataArraySchema;
 import pl.edu.icm.jlargearrays.LogicLargeArray;
 import pl.edu.icm.visnow.system.main.VisNow;
@@ -176,25 +177,26 @@ public class RegularField2DGeometry extends RegularFieldGeometry
             for (int i = 0; i < nTriangleStrips; i++)
                 triangleStripCounts[i] = 2 * dims[0];
             nTriangleIndices = 2 * dims[0] * (dims[1] - 1);
-            coordIndices = new int[nTriangleIndices];
+            coordIndices = new IntLargeArray(nTriangleIndices,true);
             if (renderingParams.getSurfaceOrientation() == surfaceOrientation)
                 for (int i = 0, k = 0; i < dims[1] - 1; i++)
                     for (int j = 0; j < dims[0]; j++, k += 2) {
-                        coordIndices[k] = i * dims[0] + j;
-                        coordIndices[k + 1] = (i + 1) * dims[0] + j;
+                        coordIndices.set_safe(k, i * dims[0] + j);      //[k] = i * dims[0] + j;
+                        coordIndices.set_safe(k+1, (i + 1) * dims[0] + j); //[k + 1] = (i + 1) * dims[0] + j;
                     }
             else {
                 for (int i = 0, k = 0; i < dims[1] - 1; i++)
                     for (int j = 0; j < dims[0]; j++, k += 2) {
-                        coordIndices[k] = (i + 1) * dims[0] + j;
-                        coordIndices[k + 1] = i * dims[0] + j;
+                        coordIndices.set_safe(k, (i + 1) * dims[0] + j);  //[k] = (i + 1) * dims[0] + j;
+                        coordIndices.set_safe(k+1, i * dims[0] + j);      //[k + 1] = i * dims[0] + j;
                     }
             }
         } else {
             int[] ind = new int[2 * (dims[0] + 1) * (dims[1] + 1)];
             int[] stripInd = new int[2 * dims[0]];
             int cl = 0;
-            nTriangleStrips = nTriangleIndices = 0;
+            nTriangleStrips = 0;
+            nTriangleIndices = 0;
             LogicLargeArray mask = field.getCurrentMask();
 
             for (int i = 0; i < dims[1] - 1; i++) {
@@ -214,11 +216,11 @@ public class RegularField2DGeometry extends RegularFieldGeometry
                     int l = stripInd[j];
                     if (mask.getByte(l) == 1) {
                         if (cl == 0 && j % 2 == 1) {
-                            ind[nTriangleIndices + cl] = l;
+                            ind[(int)nTriangleIndices + cl] = l;
                             cl += 1;
                             fakeFirstTriangle = true;
                         }
-                        ind[nTriangleIndices + cl] = l;
+                        ind[(int)nTriangleIndices + cl] = l;
                         cl += 1;
                     } else {
                         if (cl < 3 || cl == 3 && fakeFirstTriangle)
@@ -246,8 +248,8 @@ public class RegularField2DGeometry extends RegularFieldGeometry
             triangleStripCounts = new int[nTriangleStrips];
             for (int i = 0; i < nTriangleStrips; i++)
                 triangleStripCounts[i] = ind[ind.length - i - 1];
-            coordIndices = new int[nTriangleIndices];
-            System.arraycopy(ind, 0, coordIndices, 0, nTriangleIndices);
+            coordIndices = new IntLargeArray(nTriangleIndices, true);
+            System.arraycopy(ind, 0, coordIndices.getData(), 0, (int)nTriangleIndices);
         }
     }
 
@@ -265,16 +267,16 @@ public class RegularField2DGeometry extends RegularFieldGeometry
                                                         GeometryArray.COORDINATES |
                                                         GeometryArray.USE_COORD_INDEX_ONLY |
                                                         GeometryArray.BY_REFERENCE,
-                                                        nTriangleIndices, triangleStripCounts);
+                                                        (int)nTriangleIndices, triangleStripCounts);
         else
             triangleArr = new IndexedTriangleStripArray((int)nNodes,
                                                         GeometryArray.COORDINATES |
                                                         GeometryArray.NORMALS |
                                                         GeometryArray.USE_COORD_INDEX_ONLY |
                                                         GeometryArray.BY_REFERENCE,
-                                                        nTriangleIndices, triangleStripCounts);
+                                                        (int)nTriangleIndices, triangleStripCounts);
         setStandardCapabilities(triangleArr);
-        triangleArr.setCoordinateIndices(0, coordIndices);
+        triangleArr.setCoordinateIndices(0, coordIndices.getData());
         if (detach)
             geometry.postattach();
     }
@@ -293,9 +295,9 @@ public class RegularField2DGeometry extends RegularFieldGeometry
                                                     GeometryArray.COLOR_4 |
                                                     GeometryArray.USE_COORD_INDEX_ONLY |
                                                     GeometryArray.BY_REFERENCE,
-                                                    nTriangleIndices, triangleStripCounts);
+                                                    (int)nTriangleIndices, triangleStripCounts);
         setStandardCapabilities(triangleArr);
-        triangleArr.setCoordinateIndices(0, coordIndices);
+        triangleArr.setCoordinateIndices(0, coordIndices.getData());
         if (detach)
             geometry.postattach();
     }
@@ -314,9 +316,9 @@ public class RegularField2DGeometry extends RegularFieldGeometry
                                                     GeometryArray.TEXTURE_COORDINATE_2 |
                                                     GeometryArray.USE_COORD_INDEX_ONLY |
                                                     GeometryArray.BY_REFERENCE,
-                                                    nTriangleIndices, triangleStripCounts);
+                                                    (int)nTriangleIndices, triangleStripCounts);
         setStandardCapabilities(triangleArr);
-        triangleArr.setCoordinateIndices(0, coordIndices);
+        triangleArr.setCoordinateIndices(0, coordIndices.getData());
         if (detach)
             geometry.postattach();
     }
@@ -331,24 +333,25 @@ public class RegularField2DGeometry extends RegularFieldGeometry
             for (int i = dims[1]; i < dims[1] + dims[0]; i++)
                 lineStripCounts[i] = dims[1];
             nLineIndices = 2 * dims[0] * dims[1];
-            coordIndices = new int[nLineIndices];
+            coordIndices = new IntLargeArray(nLineIndices, true);
             int k = 0;
             for (int i = 0; i < dims[1]; i++)
                 for (int j = 0; j < dims[0]; j++, k++)
-                    coordIndices[k] = i * dims[0] + j;
+                    coordIndices.set_safe(k, i * dims[0] + j); //[k] = i * dims[0] + j;
             for (int i = 0; i < dims[0]; i++)
                 for (int j = 0; j < dims[1]; j++, k++)
-                    coordIndices[k] = j * dims[0] + i;
+                    coordIndices.set_safe(k, j * dims[0] + i); //[k] = j * dims[0] + i;
         } else {
             int[] ind = new int[2 * dims[0] * dims[1] + dims[1] + dims[0]];
             int cl = 0;
-            nLineStrips = nLineIndices = 0;
+            nLineStrips = 0;
+            nLineIndices = 0;
             LogicLargeArray mask = field.getCurrentMask();
             for (int i = 0; i < dims[1]; i++) {
                 for (int j = 0; j < dims[0]; j++) {
                     int l = i * dims[0] + j;
                     if (mask.getByte(l) == 1) {
-                        ind[nLineIndices + cl] = l;
+                        ind[(int)nLineIndices + cl] = l;
                         cl += 1;
                     } else {
                         if (cl < 2)
@@ -374,7 +377,7 @@ public class RegularField2DGeometry extends RegularFieldGeometry
                 for (int i = 0; i < dims[1]; i++) {
                     int l = i * dims[0] + j;
                     if (mask.getByte(l) == 1) {
-                        ind[nLineIndices + cl] = l;
+                        ind[(int)nLineIndices + cl] = l;
                         cl += 1;
                     } else {
                         if (cl < 2)
@@ -401,8 +404,8 @@ public class RegularField2DGeometry extends RegularFieldGeometry
             lineStripCounts = new int[nLineStrips];
             for (int i = 0; i < nLineStrips; i++)
                 lineStripCounts[i] = ind[ind.length - i - 1];
-            coordIndices = new int[nLineIndices];
-            System.arraycopy(ind, 0, coordIndices, 0, nLineIndices);
+            coordIndices = new IntLargeArray(nLineIndices,true);
+            System.arraycopy(ind, 0, coordIndices.getData(), 0, (int)nLineIndices);
         }
     }
 
@@ -418,9 +421,9 @@ public class RegularField2DGeometry extends RegularFieldGeometry
                                             GeometryArray.COORDINATES |
             GeometryArray.USE_COORD_INDEX_ONLY |
             GeometryArray.BY_REFERENCE,
-                                            nLineIndices, lineStripCounts);
+                                            (int)nLineIndices, lineStripCounts);
         setStandardCapabilities(edgeArr);
-        edgeArr.setCoordinateIndices(0, coordIndices);
+        edgeArr.setCoordinateIndices(0, coordIndices.getData());
         if (detach)
             geometry.postattach();
     }
@@ -440,16 +443,16 @@ public class RegularField2DGeometry extends RegularFieldGeometry
                 GeometryArray.COLOR_4 |
                 GeometryArray.USE_COORD_INDEX_ONLY |
                 GeometryArray.BY_REFERENCE,
-                                                nLineIndices, lineStripCounts);
+                                                (int)nLineIndices, lineStripCounts);
         else
             edgeArr = new IndexedLineStripArray((int)nNodes,
                                                 GeometryArray.COORDINATES |
                 GeometryArray.COLOR_4 |
                 GeometryArray.USE_COORD_INDEX_ONLY |
                 GeometryArray.BY_REFERENCE,
-                                                nLineIndices, lineStripCounts);
+                                                (int)nLineIndices, lineStripCounts);
         setStandardCapabilities(edgeArr);
-        edgeArr.setCoordinateIndices(0, coordIndices);
+        edgeArr.setCoordinateIndices(0, coordIndices.getData());
         if (detach)
             geometry.postattach();
     }
@@ -458,11 +461,11 @@ public class RegularField2DGeometry extends RegularFieldGeometry
     {
         if (regularField.getCurrentMask() == null) {
             nNodePoints = dims[1] * dims[0];
-            coordIndices = new int[nNodePoints];
+            coordIndices = new IntLargeArray(nNodePoints, true);
             int k = 0;
             for (int i = 0; i < dims[1]; i++)
                 for (int j = 0; j < dims[0]; j++, k++)
-                    coordIndices[k] = i * dims[0] + j;
+                    coordIndices.set_safe(k, i * dims[0] + j);               //[k] = i * dims[0] + j;
         } else {
             LogicLargeArray mask = field.getCurrentMask();
             nNodePoints = 0;
@@ -470,13 +473,13 @@ public class RegularField2DGeometry extends RegularFieldGeometry
                 if (mask.getByte(i) == 1)
                     nNodePoints++;
             }
-            coordIndices = new int[nNodePoints];
+            coordIndices = new IntLargeArray(nNodePoints, true);
             int k = 0;
             int m = 0;
             for (int i = 0; i < dims[1]; i++)
                 for (int j = 0; j < dims[0]; j++, k++)
                     if (mask.getByte(k) == 1)
-                        coordIndices[m++] = i * dims[0] + j;
+                        coordIndices.set_safe(m++, i * dims[0] + j);    //[m++] = i * dims[0] + j;
         }
     }
 
@@ -495,7 +498,7 @@ public class RegularField2DGeometry extends RegularFieldGeometry
             GeometryArray.BY_REFERENCE,
                                         nNodePoints);
         setStandardCapabilities(nodeArr);
-        nodeArr.setCoordinateIndices(0, coordIndices);
+        nodeArr.setCoordinateIndices(0, coordIndices.getData());
         if (detach)
             geometry.postattach();
     }
@@ -514,7 +517,7 @@ public class RegularField2DGeometry extends RegularFieldGeometry
             GeometryArray.BY_REFERENCE,
                                         nNodePoints);
         setStandardCapabilities(nodeArr);
-        nodeArr.setCoordinateIndices(0, coordIndices);
+        nodeArr.setCoordinateIndices(0, coordIndices.getData());
         if (detach)
             geometry.postattach();
     }
