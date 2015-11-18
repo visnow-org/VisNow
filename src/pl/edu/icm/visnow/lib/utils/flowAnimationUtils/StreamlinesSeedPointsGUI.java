@@ -105,6 +105,8 @@ public class StreamlinesSeedPointsGUI extends javax.swing.JPanel
         GridBagConstraints gridBagConstraints;
 
         buttonGroup1 = new ButtonGroup();
+        buttonGroup2 = new ButtonGroup();
+        buttonGroup3 = new ButtonGroup();
         jPanel3 = new JPanel();
         lineSlicePanel = new JPanel();
         axisPanel = new JPanel();
@@ -113,11 +115,14 @@ public class StreamlinesSeedPointsGUI extends javax.swing.JPanel
         jRadioButton = new RadioButton();
         kRadioButton = new RadioButton();
         iPanel = new JPanel();
-        iLabel = new JLabel();
-        iEnhancedIntSlider = new EnhancedIntSlider();
+        iLineLabel = new JLabel();
+        iLineSlider = new EnhancedIntSlider();
         jPanel = new JPanel();
-        jLabel = new JLabel();
-        jEnhancedIntSlider = new EnhancedIntSlider();
+        jLineLabel = new JLabel();
+        jLineSlider = new EnhancedIntSlider();
+        jPanel2 = new JPanel();
+        kLineLabel = new JLabel();
+        kLineSlider = new EnhancedIntSlider();
         planeSlicePanel = new JPanel();
         axisPanel1 = new JPanel();
         jLabel1 = new JLabel();
@@ -125,14 +130,15 @@ public class StreamlinesSeedPointsGUI extends javax.swing.JPanel
         jRadioButton1 = new RadioButton();
         kRadioButton1 = new RadioButton();
         jLabel3 = new JLabel();
-        sliceSlider = new ExtendedSlider();
+        sliceSlider = new EnhancedIntSlider();
+        jPanel4 = new JPanel();
         pointPanel = new JPanel();
-        iSlider = new IntSlider();
-        jSlider = new IntSlider();
-        kSlider = new IntSlider();
         jLabel4 = new JLabel();
         jLabel5 = new JLabel();
         jLabel7 = new JLabel();
+        iPointSlider = new EnhancedIntSlider();
+        jPointSlider = new EnhancedIntSlider();
+        kPointSlider = new EnhancedIntSlider();
         nullPanel = new JPanel();
         downsizePanel = new JPanel();
         regularFieldDownsizeUI = new DownsizeUI();
@@ -150,82 +156,82 @@ public class StreamlinesSeedPointsGUI extends javax.swing.JPanel
 
         jPanel3.setLayout(new CardLayout());
 
-        lineSlicePanel.setBorder(BorderFactory.createEmptyBorder(4, 4, 4, 4));
+        lineSlicePanel.setBorder(BorderFactory.createEtchedBorder());
         lineSlicePanel.setLayout(new GridBagLayout());
 
         axisPanel.setLayout(new GridBagLayout());
 
         ResourceBundle bundle = ResourceBundle.getBundle("pl/edu/icm/visnow/lib/basic/mappers/LineSlice/Bundle"); // NOI18N
         jLabel2.setText(bundle.getString("LineSliceGUI.jLabel2.text")); // NOI18N
-        axisPanel.add(jLabel2, new GridBagConstraints());
+        gridBagConstraints = new GridBagConstraints();
+        gridBagConstraints.weightx = 0.4;
+        axisPanel.add(jLabel2, gridBagConstraints);
 
+        buttonGroup2.add(iRadioButton);
         iRadioButton.setSelected(true);
         iRadioButton.setText(bundle.getString("LineSliceGUI.iRadioButton.text")); // NOI18N
-        iRadioButton.addUserActionListener(new UserActionListener()
+        iRadioButton.addActionListener(new ActionListener()
         {
-            public void userAction(UserEvent evt)
+            public void actionPerformed(ActionEvent evt)
             {
-            }
-            public void userChangeAction(UserEvent evt)
-            {
-                iRadioButtonaxisChangeAction(evt);
+                iRadioButtonActionPerformed(evt);
             }
         });
         gridBagConstraints = new GridBagConstraints();
         gridBagConstraints.gridy = 0;
+        gridBagConstraints.weightx = 0.4;
         axisPanel.add(iRadioButton, gridBagConstraints);
 
+        buttonGroup2.add(jRadioButton);
         jRadioButton.setText(bundle.getString("LineSliceGUI.jRadioButton.text")); // NOI18N
-        jRadioButton.addUserActionListener(new UserActionListener()
+        jRadioButton.addActionListener(new ActionListener()
         {
-            public void userAction(UserEvent evt)
+            public void actionPerformed(ActionEvent evt)
             {
-            }
-            public void userChangeAction(UserEvent evt)
-            {
-                jRadioButtonaxisChangeAction(evt);
+                jRadioButtonActionPerformed(evt);
             }
         });
         gridBagConstraints = new GridBagConstraints();
         gridBagConstraints.gridy = 0;
+        gridBagConstraints.weightx = 0.4;
         axisPanel.add(jRadioButton, gridBagConstraints);
 
+        buttonGroup2.add(kRadioButton);
         kRadioButton.setText(bundle.getString("LineSliceGUI.kRadioButton.text")); // NOI18N
-        kRadioButton.addUserActionListener(new UserActionListener()
+        kRadioButton.addActionListener(new ActionListener()
         {
-            public void userAction(UserEvent evt)
+            public void actionPerformed(ActionEvent evt)
             {
-            }
-            public void userChangeAction(UserEvent evt)
-            {
-                kRadioButtonaxisChangeAction(evt);
+                kRadioButtonActionPerformed(evt);
             }
         });
         gridBagConstraints = new GridBagConstraints();
         gridBagConstraints.gridy = 0;
+        gridBagConstraints.weightx = 0.4;
         axisPanel.add(kRadioButton, gridBagConstraints);
 
         gridBagConstraints = new GridBagConstraints();
         gridBagConstraints.gridx = 0;
+        gridBagConstraints.fill = GridBagConstraints.HORIZONTAL;
         gridBagConstraints.anchor = GridBagConstraints.WEST;
         gridBagConstraints.weightx = 1.0;
         lineSlicePanel.add(axisPanel, gridBagConstraints);
 
         iPanel.setLayout(new BorderLayout());
 
-        iLabel.setText(bundle.getString("LineSliceGUI.iLabel.text")); // NOI18N
-        iLabel.setPreferredSize(new Dimension(20, 50));
-        iPanel.add(iLabel, BorderLayout.WEST);
+        iLineLabel.setText(bundle.getString("LineSliceGUI.iLabel.text")); // NOI18N
+        iLineLabel.setPreferredSize(new Dimension(20, 50));
+        iPanel.add(iLineLabel, BorderLayout.WEST);
 
-        iEnhancedIntSlider.setVal(20);
-        iEnhancedIntSlider.addChangeListener(new ChangeListener()
+        iLineSlider.setVal(20);
+        iLineSlider.addChangeListener(new ChangeListener()
         {
             public void stateChanged(ChangeEvent evt)
             {
-                iEnhancedIntSliderStateChanged(evt);
+                iLineSliderStateChanged(evt);
             }
         });
-        iPanel.add(iEnhancedIntSlider, BorderLayout.CENTER);
+        iPanel.add(iLineSlider, BorderLayout.CENTER);
 
         gridBagConstraints = new GridBagConstraints();
         gridBagConstraints.gridx = 0;
@@ -236,19 +242,19 @@ public class StreamlinesSeedPointsGUI extends javax.swing.JPanel
 
         jPanel.setLayout(new BorderLayout());
 
-        jLabel.setText(bundle.getString("LineSliceGUI.jLabel.text")); // NOI18N
-        jLabel.setPreferredSize(new Dimension(20, 50));
-        jPanel.add(jLabel, BorderLayout.WEST);
+        jLineLabel.setText(bundle.getString("LineSliceGUI.jLabel.text")); // NOI18N
+        jLineLabel.setPreferredSize(new Dimension(20, 50));
+        jPanel.add(jLineLabel, BorderLayout.WEST);
 
-        jEnhancedIntSlider.setVal(20);
-        jEnhancedIntSlider.addChangeListener(new ChangeListener()
+        jLineSlider.setVal(20);
+        jLineSlider.addChangeListener(new ChangeListener()
         {
             public void stateChanged(ChangeEvent evt)
             {
-                jEnhancedIntSliderStateChanged(evt);
+                jLineSliderStateChanged(evt);
             }
         });
-        jPanel.add(jEnhancedIntSlider, BorderLayout.CENTER);
+        jPanel.add(jLineSlider, BorderLayout.CENTER);
 
         gridBagConstraints = new GridBagConstraints();
         gridBagConstraints.gridx = 0;
@@ -257,61 +263,77 @@ public class StreamlinesSeedPointsGUI extends javax.swing.JPanel
         gridBagConstraints.insets = new Insets(4, 4, 4, 4);
         lineSlicePanel.add(jPanel, gridBagConstraints);
 
-        jPanel3.add(lineSlicePanel, "line slice card");
+        jPanel2.setLayout(new BorderLayout());
 
-        planeSlicePanel.setBorder(BorderFactory.createEmptyBorder(4, 4, 4, 4));
-        planeSlicePanel.setLayout(new GridBagLayout());
+        kLineLabel.setText(bundle.getString("LineSliceGUI.jLabel.text")); // NOI18N
+        kLineLabel.setPreferredSize(new Dimension(20, 50));
+        jPanel2.add(kLineLabel, BorderLayout.WEST);
 
-        axisPanel1.setLayout(new GridBagLayout());
-
-        jLabel1.setText("Axis:"); // NOI18N
-        gridBagConstraints = new GridBagConstraints();
-        gridBagConstraints.gridy = 0;
-        axisPanel1.add(jLabel1, gridBagConstraints);
-
-        iRadioButton1.setSelected(true);
-        iRadioButton1.setText("i"); // NOI18N
-        iRadioButton1.addUserActionListener(new UserActionListener()
+        kLineSlider.setVal(20);
+        kLineSlider.addChangeListener(new ChangeListener()
         {
-            public void userAction(UserEvent evt)
+            public void stateChanged(ChangeEvent evt)
             {
-            }
-            public void userChangeAction(UserEvent evt)
-            {
-                iRadioButton1axisRBActionPerformed(evt);
+                kLineSliderStateChanged(evt);
             }
         });
-        axisPanel1.add(iRadioButton1, new GridBagConstraints());
-
-        jRadioButton1.setText("j"); // NOI18N
-        jRadioButton1.addUserActionListener(new UserActionListener()
-        {
-            public void userAction(UserEvent evt)
-            {
-            }
-            public void userChangeAction(UserEvent evt)
-            {
-                jRadioButton1axisRBActionPerformed(evt);
-            }
-        });
-        axisPanel1.add(jRadioButton1, new GridBagConstraints());
-
-        kRadioButton1.setText("k");
-        kRadioButton1.addUserActionListener(new UserActionListener()
-        {
-            public void userAction(UserEvent evt)
-            {
-            }
-            public void userChangeAction(UserEvent evt)
-            {
-                kRadioButton1axisRBActionPerformed(evt);
-            }
-        });
-        axisPanel1.add(kRadioButton1, new GridBagConstraints());
+        jPanel2.add(kLineSlider, BorderLayout.CENTER);
 
         gridBagConstraints = new GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.anchor = GridBagConstraints.WEST;
+        gridBagConstraints.fill = GridBagConstraints.HORIZONTAL;
+        gridBagConstraints.weightx = 1.0;
+        gridBagConstraints.insets = new Insets(4, 4, 4, 4);
+        lineSlicePanel.add(jPanel2, gridBagConstraints);
+
+        jPanel3.add(lineSlicePanel, "line slice card");
+
+        planeSlicePanel.setBorder(BorderFactory.createEtchedBorder());
+        planeSlicePanel.setLayout(new GridBagLayout());
+
+        axisPanel1.setLayout(new GridLayout(1, 0));
+
+        jLabel1.setText("Axis:"); // NOI18N
+        axisPanel1.add(jLabel1);
+
+        buttonGroup3.add(iRadioButton1);
+        iRadioButton1.setSelected(true);
+        iRadioButton1.setText("i"); // NOI18N
+        iRadioButton1.addActionListener(new ActionListener()
+        {
+            public void actionPerformed(ActionEvent evt)
+            {
+                iRadioButton1ActionPerformed(evt);
+            }
+        });
+        axisPanel1.add(iRadioButton1);
+
+        buttonGroup3.add(jRadioButton1);
+        jRadioButton1.setText("j"); // NOI18N
+        jRadioButton1.addActionListener(new ActionListener()
+        {
+            public void actionPerformed(ActionEvent evt)
+            {
+                jRadioButton1ActionPerformed(evt);
+            }
+        });
+        axisPanel1.add(jRadioButton1);
+
+        buttonGroup3.add(kRadioButton1);
+        kRadioButton1.setText("k");
+        kRadioButton1.addActionListener(new ActionListener()
+        {
+            public void actionPerformed(ActionEvent evt)
+            {
+                kRadioButton1ActionPerformed(evt);
+            }
+        });
+        axisPanel1.add(kRadioButton1);
+
+        gridBagConstraints = new GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.fill = GridBagConstraints.HORIZONTAL;
+        gridBagConstraints.anchor = GridBagConstraints.NORTH;
         planeSlicePanel.add(axisPanel1, gridBagConstraints);
 
         jLabel3.setText("Slice:");
@@ -320,45 +342,31 @@ public class StreamlinesSeedPointsGUI extends javax.swing.JPanel
         gridBagConstraints.fill = GridBagConstraints.HORIZONTAL;
         gridBagConstraints.weightx = 1.0;
         planeSlicePanel.add(jLabel3, gridBagConstraints);
-
-        sliceSlider.setFieldType(NumericTextField.FieldType.INT);
-        sliceSlider.setGlobalMin(0);
-        sliceSlider.setShowingFields(true);
-        sliceSlider.addUserActionListener(new UserActionListener()
-        {
-            public void userChangeAction(UserEvent evt)
-            {
-            }
-            public void userAction(UserEvent evt)
-            {
-                sliceSliderUserAction(evt);
-            }
-        });
         gridBagConstraints = new GridBagConstraints();
         gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 2;
         gridBagConstraints.fill = GridBagConstraints.HORIZONTAL;
-        gridBagConstraints.weightx = 1.0;
         planeSlicePanel.add(sliceSlider, gridBagConstraints);
+
+        GroupLayout jPanel4Layout = new GroupLayout(jPanel4);
+        jPanel4.setLayout(jPanel4Layout);
+        jPanel4Layout.setHorizontalGroup(jPanel4Layout.createParallelGroup(GroupLayout.Alignment.LEADING)
+            .addGap(0, 0, Short.MAX_VALUE)
+        );
+        jPanel4Layout.setVerticalGroup(jPanel4Layout.createParallelGroup(GroupLayout.Alignment.LEADING)
+            .addGap(0, 0, Short.MAX_VALUE)
+        );
+
+        gridBagConstraints = new GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 3;
+        gridBagConstraints.fill = GridBagConstraints.BOTH;
+        gridBagConstraints.weighty = 1.1;
+        planeSlicePanel.add(jPanel4, gridBagConstraints);
 
         jPanel3.add(planeSlicePanel, "plane slice card");
 
         pointPanel.setLayout(new GridBagLayout());
-        gridBagConstraints = new GridBagConstraints();
-        gridBagConstraints.gridx = 1;
-        gridBagConstraints.gridy = 0;
-        gridBagConstraints.fill = GridBagConstraints.HORIZONTAL;
-        gridBagConstraints.weightx = 0.4;
-        pointPanel.add(iSlider, gridBagConstraints);
-        gridBagConstraints = new GridBagConstraints();
-        gridBagConstraints.gridx = 1;
-        gridBagConstraints.gridy = 1;
-        gridBagConstraints.fill = GridBagConstraints.HORIZONTAL;
-        pointPanel.add(jSlider, gridBagConstraints);
-        gridBagConstraints = new GridBagConstraints();
-        gridBagConstraints.gridx = 1;
-        gridBagConstraints.gridy = 2;
-        gridBagConstraints.fill = GridBagConstraints.HORIZONTAL;
-        pointPanel.add(kSlider, gridBagConstraints);
 
         jLabel4.setText("i");
         gridBagConstraints = new GridBagConstraints();
@@ -378,16 +386,30 @@ public class StreamlinesSeedPointsGUI extends javax.swing.JPanel
         gridBagConstraints.gridx = 0;
         gridBagConstraints.gridy = 2;
         pointPanel.add(jLabel7, gridBagConstraints);
+        gridBagConstraints = new GridBagConstraints();
+        gridBagConstraints.fill = GridBagConstraints.HORIZONTAL;
+        gridBagConstraints.weightx = 1.0;
+        pointPanel.add(iPointSlider, gridBagConstraints);
+        gridBagConstraints = new GridBagConstraints();
+        gridBagConstraints.gridx = 1;
+        gridBagConstraints.gridy = 1;
+        gridBagConstraints.fill = GridBagConstraints.HORIZONTAL;
+        pointPanel.add(jPointSlider, gridBagConstraints);
+        gridBagConstraints = new GridBagConstraints();
+        gridBagConstraints.gridx = 1;
+        gridBagConstraints.gridy = 2;
+        gridBagConstraints.fill = GridBagConstraints.HORIZONTAL;
+        pointPanel.add(kPointSlider, gridBagConstraints);
 
         jPanel3.add(pointPanel, "point card");
 
         GroupLayout nullPanelLayout = new GroupLayout(nullPanel);
         nullPanel.setLayout(nullPanelLayout);
         nullPanelLayout.setHorizontalGroup(nullPanelLayout.createParallelGroup(GroupLayout.Alignment.LEADING)
-            .addGap(0, 251, Short.MAX_VALUE)
+            .addGap(0, 354, Short.MAX_VALUE)
         );
         nullPanelLayout.setVerticalGroup(nullPanelLayout.createParallelGroup(GroupLayout.Alignment.LEADING)
-            .addGap(0, 131, Short.MAX_VALUE)
+            .addGap(0, 177, Short.MAX_VALUE)
         );
 
         jPanel3.add(nullPanel, "null");
@@ -500,10 +522,10 @@ public class StreamlinesSeedPointsGUI extends javax.swing.JPanel
         GroupLayout jPanel5Layout = new GroupLayout(jPanel5);
         jPanel5.setLayout(jPanel5Layout);
         jPanel5Layout.setHorizontalGroup(jPanel5Layout.createParallelGroup(GroupLayout.Alignment.LEADING)
-            .addGap(0, 251, Short.MAX_VALUE)
+            .addGap(0, 354, Short.MAX_VALUE)
         );
         jPanel5Layout.setVerticalGroup(jPanel5Layout.createParallelGroup(GroupLayout.Alignment.LEADING)
-            .addGap(0, 100, Short.MAX_VALUE)
+            .addGap(0, 54, Short.MAX_VALUE)
         );
 
         gridBagConstraints = new GridBagConstraints();
@@ -514,104 +536,21 @@ public class StreamlinesSeedPointsGUI extends javax.swing.JPanel
         add(jPanel5, gridBagConstraints);
     }// </editor-fold>//GEN-END:initComponents
 
-    private void iRadioButtonaxisChangeAction(UserEvent evt)//GEN-FIRST:event_iRadioButtonaxisChangeAction
-    {//GEN-HEADEREND:event_iRadioButtonaxisChangeAction
-//        updateSliderEnabledState();
-//        parameters.set(SELECTED_AXIS, iRadioButton.isSelected() ? Axis.I : jRadioButton.isSelected() ? Axis.J : Axis.K);
-    }//GEN-LAST:event_iRadioButtonaxisChangeAction
+    private void iLineSliderStateChanged(ChangeEvent evt)//GEN-FIRST:event_iLineSliderStateChanged
+    {//GEN-HEADEREND:event_iLineSliderStateChanged
+         if (seedParams != null && !iLineSlider.isAdjusting())
+             seedParams.getLineCoords()[0] = iLineSlider.getVal();
+    }//GEN-LAST:event_iLineSliderStateChanged
 
-    private void jRadioButtonaxisChangeAction(UserEvent evt)//GEN-FIRST:event_jRadioButtonaxisChangeAction
-    {//GEN-HEADEREND:event_jRadioButtonaxisChangeAction
-//        updateSliderEnabledState();
-//        parameters.set(SELECTED_AXIS, iRadioButton.isSelected() ? Axis.I : jRadioButton.isSelected() ? Axis.J : Axis.K);
-    }//GEN-LAST:event_jRadioButtonaxisChangeAction
-
-    private void kRadioButtonaxisChangeAction(UserEvent evt)//GEN-FIRST:event_kRadioButtonaxisChangeAction
-    {//GEN-HEADEREND:event_kRadioButtonaxisChangeAction
-//        updateSliderEnabledState();
-//        parameters.set(SELECTED_AXIS, iRadioButton.isSelected() ? Axis.I : jRadioButton.isSelected() ? Axis.J : Axis.K);
-    }//GEN-LAST:event_kRadioButtonaxisChangeAction
-
-    private void iEnhancedIntSliderStateChanged(ChangeEvent evt)//GEN-FIRST:event_iEnhancedIntSliderStateChanged
-    {//GEN-HEADEREND:event_iEnhancedIntSliderStateChanged
-//        parameters.set(I_AXIS_VALUE, iEnhancedIntSlider.getVal());
-    }//GEN-LAST:event_iEnhancedIntSliderStateChanged
-
-    private void jEnhancedIntSliderStateChanged(ChangeEvent evt)//GEN-FIRST:event_jEnhancedIntSliderStateChanged
-    {//GEN-HEADEREND:event_jEnhancedIntSliderStateChanged
-//        parameters.set(J_AXIS_VALUE, jEnhancedIntSlider.getVal());
-    }//GEN-LAST:event_jEnhancedIntSliderStateChanged
-
-    private void iRadioButton1axisRBActionPerformed(UserEvent evt)//GEN-FIRST:event_iRadioButton1axisRBActionPerformed
-    {//GEN-HEADEREND:event_iRadioButton1axisRBActionPerformed
-//        int axis = evt.getSource() == iRadioButton ? 0 : evt.getSource() == jRadioButton ? 1 : 2;
-//        int dimLength = parameters.get(META_FIELD_DIMENSION_LENGTHS)[axis];
-//        int sliceIndex = parameters.get(SLICE_INDEX);
-//
-//        parameters.setParameterActive(false);
-//        sliceSlider.setGlobalMax(dimLength - 1);
-//        sliceSlider.setMax(dimLength - 1);
-//        sliceSlider.setMin(0);
-//        parameters.setParameterActive(true);
-//
-//        if (sliceIndex > dimLength)
-//        {
-//            parameters.set(SELECTED_AXIS, axis,
-//                SLICE_INDEX, getSmartSlice(dimLength));
-//        } else
-//        parameters.set(SELECTED_AXIS, axis);
-    }//GEN-LAST:event_iRadioButton1axisRBActionPerformed
-
-    private void jRadioButton1axisRBActionPerformed(UserEvent evt)//GEN-FIRST:event_jRadioButton1axisRBActionPerformed
-    {//GEN-HEADEREND:event_jRadioButton1axisRBActionPerformed
-//        int axis = evt.getSource() == iRadioButton ? 0 : evt.getSource() == jRadioButton ? 1 : 2;
-//        int dimLength = parameters.get(META_FIELD_DIMENSION_LENGTHS)[axis];
-//        int sliceIndex = parameters.get(SLICE_INDEX);
-//
-//        parameters.setParameterActive(false);
-//        sliceSlider.setGlobalMax(dimLength - 1);
-//        sliceSlider.setMax(dimLength - 1);
-//        sliceSlider.setMin(0);
-//        parameters.setParameterActive(true);
-//
-//        if (sliceIndex > dimLength)
-//        {
-//            parameters.set(SELECTED_AXIS, axis,
-//                SLICE_INDEX, getSmartSlice(dimLength));
-//        } else
-//        parameters.set(SELECTED_AXIS, axis);
-    }//GEN-LAST:event_jRadioButton1axisRBActionPerformed
-
-    private void kRadioButton1axisRBActionPerformed(UserEvent evt)//GEN-FIRST:event_kRadioButton1axisRBActionPerformed
-    {//GEN-HEADEREND:event_kRadioButton1axisRBActionPerformed
-//        int axis = evt.getSource() == iRadioButton ? 0 : evt.getSource() == jRadioButton ? 1 : 2;
-//        int dimLength = parameters.get(META_FIELD_DIMENSION_LENGTHS)[axis];
-//        int sliceIndex = parameters.get(SLICE_INDEX);
-//
-//        parameters.setParameterActive(false);
-//        sliceSlider.setGlobalMax(dimLength - 1);
-//        sliceSlider.setMax(dimLength - 1);
-//        sliceSlider.setMin(0);
-//        parameters.setParameterActive(true);
-//
-//        if (sliceIndex > dimLength)
-//        {
-//            parameters.set(SELECTED_AXIS, axis,
-//                SLICE_INDEX, getSmartSlice(dimLength));
-//        } else
-//        parameters.set(SELECTED_AXIS, axis);
-    }//GEN-LAST:event_kRadioButton1axisRBActionPerformed
-
-    private void sliceSliderUserAction(UserEvent evt)//GEN-FIRST:event_sliceSliderUserAction
-    {//GEN-HEADEREND:event_sliceSliderUserAction
-//        //        if (!sliceSlider.isAdjusting())
-//        parameters.set(SLICE_INDEX, (Integer) sliceSlider.getValue(),
-//            ADJUSTING, sliceSlider.isAdjusting());
-    }//GEN-LAST:event_sliceSliderUserAction
+    private void jLineSliderStateChanged(ChangeEvent evt)//GEN-FIRST:event_jLineSliderStateChanged
+    {//GEN-HEADEREND:event_jLineSliderStateChanged
+         if (seedParams != null && !jLineSlider.isAdjusting())
+             seedParams.getLineCoords()[1] = jLineSlider.getVal();
+    }//GEN-LAST:event_jLineSliderStateChanged
 
     private void downsizeSliderUserChangeAction(UserEvent evt)//GEN-FIRST:event_downsizeSliderUserChangeAction
     {//GEN-HEADEREND:event_downsizeSliderUserChangeAction
-//        parameterProxy.set(DOWNSIZE_IRREGULAR, (Integer) downsizeSlider.getValue());
+
     }//GEN-LAST:event_downsizeSliderUserChangeAction
 
     private void pointButtonActionPerformed(ActionEvent evt)//GEN-FIRST:event_pointButtonActionPerformed
@@ -639,6 +578,42 @@ public class StreamlinesSeedPointsGUI extends javax.swing.JPanel
         seedTypeChanged();
     }//GEN-LAST:event_auxFieldButtonActionPerformed
 
+    private void iRadioButton1ActionPerformed(ActionEvent evt)//GEN-FIRST:event_iRadioButton1ActionPerformed
+    {//GEN-HEADEREND:event_iRadioButton1ActionPerformed
+        axisChanged();
+    }//GEN-LAST:event_iRadioButton1ActionPerformed
+
+    private void kLineSliderStateChanged(ChangeEvent evt)//GEN-FIRST:event_kLineSliderStateChanged
+    {//GEN-HEADEREND:event_kLineSliderStateChanged
+       if (seedParams != null && !kLineSlider.isAdjusting())
+             seedParams.getLineCoords()[2] = kLineSlider.getVal();    
+    }//GEN-LAST:event_kLineSliderStateChanged
+
+    private void jRadioButton1ActionPerformed(ActionEvent evt)//GEN-FIRST:event_jRadioButton1ActionPerformed
+    {//GEN-HEADEREND:event_jRadioButton1ActionPerformed
+        axisChanged();
+    }//GEN-LAST:event_jRadioButton1ActionPerformed
+
+    private void kRadioButton1ActionPerformed(ActionEvent evt)//GEN-FIRST:event_kRadioButton1ActionPerformed
+    {//GEN-HEADEREND:event_kRadioButton1ActionPerformed
+        axisChanged();
+    }//GEN-LAST:event_kRadioButton1ActionPerformed
+
+    private void iRadioButtonActionPerformed(ActionEvent evt)//GEN-FIRST:event_iRadioButtonActionPerformed
+    {//GEN-HEADEREND:event_iRadioButtonActionPerformed
+        lineAxisChanged();
+    }//GEN-LAST:event_iRadioButtonActionPerformed
+
+    private void jRadioButtonActionPerformed(ActionEvent evt)//GEN-FIRST:event_jRadioButtonActionPerformed
+    {//GEN-HEADEREND:event_jRadioButtonActionPerformed
+        lineAxisChanged();
+    }//GEN-LAST:event_jRadioButtonActionPerformed
+
+    private void kRadioButtonActionPerformed(ActionEvent evt)//GEN-FIRST:event_kRadioButtonActionPerformed
+    {//GEN-HEADEREND:event_kRadioButtonActionPerformed
+        lineAxisChanged();
+    }//GEN-LAST:event_kRadioButtonActionPerformed
+
     public void setSeedParams(SeedPointParams seedParams)
     {
         this.seedParams = seedParams;
@@ -652,6 +627,19 @@ public class StreamlinesSeedPointsGUI extends javax.swing.JPanel
         planeButton.setEnabled(regularInField);
         lineSlicePanel.setVisible(regularInField);
         planeSlicePanel.setVisible(regularInField);
+        if (regularInField) {
+            boolean is3Dim = ((RegularField)inField).getDimNum() > 2;
+            kLineLabel.setVisible(is3Dim);
+            kLineSlider.setVisible(is3Dim);
+            kRadioButton.setVisible(is3Dim);
+            if (!is3Dim && kRadioButton.isSelected())
+                iRadioButton.setSelected(true);
+            kPointSlider.setVisible(is3Dim);
+            kRadioButton1.setVisible(is3Dim);
+            if (!is3Dim && kRadioButton1.isSelected())
+                iRadioButton1.setSelected(true);
+        }
+        jPanel3.setVisible(regularInField);
     }
     
     public void setAuxField (Field auxField)
@@ -684,22 +672,42 @@ public class StreamlinesSeedPointsGUI extends javax.swing.JPanel
         }
     }
     
+    private void lineAxisChanged()
+    {
+        if (iRadioButton.isSelected() && seedParams != null)
+            seedParams.setLineAxis(0);
+        if (jRadioButton.isSelected() && seedParams != null)
+            seedParams.setLineAxis(1);
+        if (kRadioButton.isSelected() && seedParams != null)
+            seedParams.setLineAxis(2);
+    }
+    
+    private void axisChanged()
+    {
+        if (iRadioButton1.isSelected() && seedParams != null)
+            seedParams.setAxis(0);
+        if (jRadioButton1.isSelected() && seedParams != null)
+            seedParams.setAxis(1);
+        if (kRadioButton1.isSelected() && seedParams != null)
+            seedParams.setAxis(2);
+    }
+    
     // Variables declaration - do not modify//GEN-BEGIN:variables
     protected JRadioButton auxFieldButton;
     protected JPanel axisPanel;
     protected JPanel axisPanel1;
     protected ButtonGroup buttonGroup1;
+    protected ButtonGroup buttonGroup2;
+    protected ButtonGroup buttonGroup3;
     protected JPanel downsizePanel;
     protected ExtendedSlider downsizeSlider;
-    protected EnhancedIntSlider iEnhancedIntSlider;
-    protected JLabel iLabel;
+    protected JLabel iLineLabel;
+    protected EnhancedIntSlider iLineSlider;
     protected JPanel iPanel;
+    protected EnhancedIntSlider iPointSlider;
     protected RadioButton iRadioButton;
     protected RadioButton iRadioButton1;
-    protected IntSlider iSlider;
     protected JRadioButton inFieldButton;
-    protected EnhancedIntSlider jEnhancedIntSlider;
-    protected JLabel jLabel;
     protected JLabel jLabel1;
     protected JLabel jLabel2;
     protected JLabel jLabel3;
@@ -707,15 +715,21 @@ public class StreamlinesSeedPointsGUI extends javax.swing.JPanel
     protected JLabel jLabel5;
     protected JLabel jLabel6;
     protected JLabel jLabel7;
+    protected JLabel jLineLabel;
+    protected EnhancedIntSlider jLineSlider;
     protected JPanel jPanel;
+    protected JPanel jPanel2;
     protected JPanel jPanel3;
+    protected JPanel jPanel4;
     protected JPanel jPanel5;
+    protected EnhancedIntSlider jPointSlider;
     protected RadioButton jRadioButton;
     protected RadioButton jRadioButton1;
-    protected IntSlider jSlider;
+    protected JLabel kLineLabel;
+    protected EnhancedIntSlider kLineSlider;
+    protected EnhancedIntSlider kPointSlider;
     protected RadioButton kRadioButton;
     protected RadioButton kRadioButton1;
-    protected IntSlider kSlider;
     protected JRadioButton lineButton;
     protected JPanel lineSlicePanel;
     protected JPanel nullPanel;
@@ -724,7 +738,7 @@ public class StreamlinesSeedPointsGUI extends javax.swing.JPanel
     protected JRadioButton pointButton;
     protected JPanel pointPanel;
     protected DownsizeUI regularFieldDownsizeUI;
-    protected ExtendedSlider sliceSlider;
+    protected EnhancedIntSlider sliceSlider;
     protected JPanel typePanel;
     // End of variables declaration//GEN-END:variables
  

@@ -113,7 +113,7 @@ public class StreamlinesGUI extends javax.swing.JPanel
         jLabel2 = new javax.swing.JLabel();
         bckStepsCombo = new javax.swing.JComboBox();
         filler = new javax.swing.Box.Filler(new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 32767));
-        streamlinesSeedPointsGUI1 = new pl.edu.icm.visnow.lib.utils.flowAnimationUtils.StreamlinesSeedPointsGUI();
+        seedPointsGUI = new pl.edu.icm.visnow.lib.utils.flowAnimationUtils.StreamlinesSeedPointsGUI();
 
         setMinimumSize(new java.awt.Dimension(200, 480));
         setPreferredSize(new java.awt.Dimension(220, 500));
@@ -232,12 +232,12 @@ public class StreamlinesGUI extends javax.swing.JPanel
         gridBagConstraints.weighty = 1.0;
         add(filler, gridBagConstraints);
 
-        streamlinesSeedPointsGUI1.setBorder(javax.swing.BorderFactory.createEtchedBorder());
+        seedPointsGUI.setBorder(javax.swing.BorderFactory.createEtchedBorder());
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
         gridBagConstraints.gridy = 1;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        add(streamlinesSeedPointsGUI1, gridBagConstraints);
+        add(seedPointsGUI, gridBagConstraints);
     }// </editor-fold>//GEN-END:initComponents
 
     private void stepSliderUserChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_stepSliderUserChangeAction
@@ -282,6 +282,11 @@ public class StreamlinesGUI extends javax.swing.JPanel
         } 
     }//GEN-LAST:event_bckStepsComboActionPerformed
 
+    public StreamlinesSeedPointsGUI getSeedPointsGUI()
+    {
+        return seedPointsGUI;
+    }
+    
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JComboBox bckStepsCombo;
     private javax.swing.Box.Filler filler;
@@ -291,8 +296,8 @@ public class StreamlinesGUI extends javax.swing.JPanel
     private javax.swing.JPanel jPanel1;
     private javax.swing.JCheckBox periodicityBox;
     private pl.edu.icm.visnow.gui.widgets.RunButton runButton;
+    private pl.edu.icm.visnow.lib.utils.flowAnimationUtils.StreamlinesSeedPointsGUI seedPointsGUI;
     private pl.edu.icm.visnow.gui.widgets.ExtendedSlider stepSlider;
-    private pl.edu.icm.visnow.lib.utils.flowAnimationUtils.StreamlinesSeedPointsGUI streamlinesSeedPointsGUI1;
     private pl.edu.icm.visnow.gui.widgets.WidePopupComboBox vectorComponentSelector;
     // End of variables declaration//GEN-END:variables
 }

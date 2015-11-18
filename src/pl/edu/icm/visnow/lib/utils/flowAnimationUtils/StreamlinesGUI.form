@@ -180,7 +180,7 @@
         </Constraint>
       </Constraints>
     </Component>
-    <Component class="pl.edu.icm.visnow.lib.utils.flowAnimationUtils.StreamlinesSeedPointsGUI" name="streamlinesSeedPointsGUI1">
+    <Component class="pl.edu.icm.visnow.lib.utils.flowAnimationUtils.StreamlinesSeedPointsGUI" name="seedPointsGUI">
       <Properties>
         <Property name="border" type="javax.swing.border.Border" editor="org.netbeans.modules.form.editors2.BorderEditor">
           <Border info="org.netbeans.modules.form.compat2.border.EtchedBorderInfo">

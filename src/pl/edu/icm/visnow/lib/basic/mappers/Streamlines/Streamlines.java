@@ -289,6 +289,7 @@ public class Streamlines extends OutFieldVisualizationModule
 
             // 3. Update GUI (GUI doesn't change parameters! Assuming correct set of parameters).
             notifyGUIs(paramsClone, isFromVNA() || isDifferentField, isFromVNA() || isAnyFieldDifferent);
+            gui.getSeedPointsGUI().setInField(inField);
 
             if (runQueue > 0 || paramsClone.get(RUNNING_MESSAGE) == RUN_DYNAMICALLY) {
 
