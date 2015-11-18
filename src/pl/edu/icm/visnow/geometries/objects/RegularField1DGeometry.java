@@ -46,6 +46,7 @@ import javax.media.j3d.IndexedPointArray;
 import javax.media.j3d.LineStripArray;
 import javax.vecmath.Color3f;
 import org.apache.log4j.Logger;
+import pl.edu.icm.jlargearrays.ByteLargeArray;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
 import pl.edu.icm.jlargearrays.IntLargeArray;
 import pl.edu.icm.jscic.Field;
@@ -272,14 +273,14 @@ public class RegularField1DGeometry extends RegularFieldGeometry
     public void updateColors()
     {
         boolean detach = geometry.postdetach();
-        if (colors == null || colors.length != 4 * regularField.getNNodes())
-            colors = new byte[4 * (int) regularField.getNNodes()];
-        ColorMapper.map(regularField, dataMappingParams, renderingParams.getDiffuseColor(), colors);
-        ColorMapper.mapTransparency(regularField, dataMappingParams.getTransparencyParams(), colors);
+        if (colors == null || colors.length() != 4 * regularField.getNNodes())
+            colors = new ByteLargeArray(4 * (int) regularField.getNNodes(), true);
+        ColorMapper.map(regularField, dataMappingParams, renderingParams.getDiffuseColor(), colors.getData());
+        ColorMapper.mapTransparency(regularField, dataMappingParams.getTransparencyParams(), colors.getData());
         if (polyline != null)
-            polyline.setColorRefByte(colors);
+            polyline.setColorRefByte(colors.getData());
         if (nodeArr != null)
-            nodeArr.setColorRefByte(colors);
+            nodeArr.setColorRefByte(colors.getData());
         if (detach)
             geometry.postattach();
     }

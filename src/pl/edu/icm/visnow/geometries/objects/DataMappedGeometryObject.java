@@ -38,6 +38,7 @@
 //</editor-fold>
 package pl.edu.icm.visnow.geometries.objects;
 
+import pl.edu.icm.jlargearrays.ByteLargeArray;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
 import pl.edu.icm.jlargearrays.IntLargeArray;
 import pl.edu.icm.visnow.datamaps.colormap1d.DefaultColorMap1D;
@@ -73,7 +74,7 @@ public class DataMappedGeometryObject extends GeometryObject
     protected FloatLargeArray coords = null;
     protected FloatLargeArray normals = null;
     protected FloatLargeArray uvData = null;
-    protected byte[] colors = null;
+    protected ByteLargeArray colors = null;
     protected DefaultColorMap1D colorMap = null;
     protected DataMappingParams dataMappingParams = new DataMappingParams();
     protected ColormapLegend colormapLegend = new ColormapLegend();

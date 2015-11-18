@@ -43,6 +43,7 @@ import javax.media.j3d.GeometryArray;
 import javax.media.j3d.IndexedLineStripArray;
 import javax.media.j3d.PointArray;
 import org.apache.log4j.Logger;
+import pl.edu.icm.jlargearrays.ByteLargeArray;
 import pl.edu.icm.jscic.Field;
 import pl.edu.icm.jscic.RegularField;
 import pl.edu.icm.jlargearrays.LogicLargeArray;
@@ -241,12 +242,12 @@ public class PointFieldGeometry extends FieldGeometry
     public void updateColors()
     {
         boolean detach = geometry.postdetach();
-        if (colors == null || colors.length != 4 * field.getNNodes())
-            colors = new byte[4 * (int) field.getNNodes()];
-        ColorMapper.map(field, dataMappingParams, renderingParams.getDiffuseColor(), colors);
-        ColorMapper.mapTransparency(field, dataMappingParams.getTransparencyParams(), colors);
+        if (colors == null || colors.length() != 4 * field.getNNodes())
+            colors = new ByteLargeArray(4 * (int) field.getNNodes(), true);
+        ColorMapper.map(field, dataMappingParams, renderingParams.getDiffuseColor(), colors.getData());
+        ColorMapper.mapTransparency(field, dataMappingParams.getTransparencyParams(), colors.getData());
         if (nodeArr != null)
-            nodeArr.setColorRefByte(colors);
+            nodeArr.setColorRefByte(colors.getData());
         if (detach)
             geometry.postattach();
     }

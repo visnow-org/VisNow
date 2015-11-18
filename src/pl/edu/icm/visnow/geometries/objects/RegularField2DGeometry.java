@@ -59,6 +59,7 @@ import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.render.RenderEvent;
 import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.render.RenderEventListener;
 import pl.edu.icm.visnow.lib.utils.geometry2D.*;
 import static org.apache.commons.math3.util.FastMath.*;
+import pl.edu.icm.jlargearrays.ByteLargeArray;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
 import pl.edu.icm.jlargearrays.IntLargeArray;
 import pl.edu.icm.jscic.dataarrays.DataArraySchema;
@@ -660,12 +661,12 @@ public class RegularField2DGeometry extends RegularFieldGeometry
             if (iThread == 0) {
                 int a = 1;
             }
-            ColorMapper.map(regularField, dataMappingParams, kstart, kend, kstart, dataMappingParams.getDefaultColor(), colors);
-            ColorMapper.mapTransparency(regularField, dataMappingParams.getTransparencyParams(), kstart, kend, colors);
+            ColorMapper.map(regularField, dataMappingParams, kstart, kend, kstart, dataMappingParams.getDefaultColor(), colors.getData());
+            ColorMapper.mapTransparency(regularField, dataMappingParams.getTransparencyParams(), kstart, kend, colors.getData());
             if (timeRange != null)
-                ColorMapper.mapTimeValidityTransparency(timeRange, currentT, kstart, kend, kstart, colors);
+                ColorMapper.mapTimeValidityTransparency(timeRange, currentT, kstart, kend, kstart, colors.getData());
             if (renderingParams.isTransparentlyRenderedMaskedNodes() && regularField.hasMask())
-                ColorMapper.setTransparencyMask(colors, regularField.getCurrentMask(), kstart, kend);
+                ColorMapper.setTransparencyMask(colors.getData(), regularField.getCurrentMask(), kstart, kend);
 
         }
     }
@@ -695,8 +696,8 @@ public class RegularField2DGeometry extends RegularFieldGeometry
 //        else
         {
             boolean detach = geometry.postdetach();
-            if (colors == null || colors.length != 4 * regularField.getNNodes())
-                colors = new byte[4 * (int) regularField.getNNodes()];
+            if (colors == null || colors.length()!= 4 * regularField.getNNodes())
+                colors = new ByteLargeArray(4 * (int) regularField.getNNodes(), true);
             timeRange = null;
             for (DataArray da : regularField.getComponents())
                 if (da.getUserData() != null &&
@@ -718,20 +719,20 @@ public class RegularField2DGeometry extends RegularFieldGeometry
 
                 }
             if (triangleArr != null && (triangleArr.getVertexFormat() & GeometryArray.COLOR_4) != 0)
-                triangleArr.setColorRefByte(colors);
+                triangleArr.setColorRefByte(colors.getData());
             if (edgeArr != null)
-                edgeArr.setColorRefByte(colors);
+                edgeArr.setColorRefByte(colors.getData());
             if (nodeArr != null)
-                nodeArr.setColorRefByte(colors);
+                nodeArr.setColorRefByte(colors.getData());
 
             if (image2D != null) {
-                image2D.setColors(colors);
+                image2D.setColors(colors.getData());
             }
             if (edges2D != null) {
-                edges2D.setColors(colors);
+                edges2D.setColors(colors.getData());
             }
             if (points2D != null) {
-                points2D.setColors(colors);
+                points2D.setColors(colors.getData());
             }
             if (detach)
                 geometry.postattach();
