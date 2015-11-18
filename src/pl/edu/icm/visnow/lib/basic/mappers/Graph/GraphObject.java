@@ -92,6 +92,14 @@ public class GraphObject extends VisualizationModule
                                         e.getScreenPickCoordinates()[1]);
                 outObj.clearGeometries2D();
                 outObj.getRenderingWindow().refresh();
+//                ui.clearBottomLeftButton();
+            }
+            if (params.updateTop()) {
+                graphWorld.setOrigShift(e.getScreenPickCoordinates()[0], 
+                                        e.getScreenPickCoordinates()[1]);
+                outObj.clearGeometries2D();
+                outObj.getRenderingWindow().refresh();
+                ui.clearTopRightButton();
             }
         }
     };

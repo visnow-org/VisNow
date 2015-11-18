@@ -39,7 +39,6 @@
 //</editor-fold>
 package pl.edu.icm.visnow.lib.utils.flowAnimationUtils;
 
-import java.awt.CardLayout;
 import pl.edu.icm.visnow.engine.core.ParameterProxy;
 import pl.edu.icm.visnow.gui.widgets.RunButton;
 import static pl.edu.icm.visnow.lib.utils.flowAnimationUtils.StreamlinesShared.*;
@@ -68,20 +67,20 @@ public class StreamlinesGUI extends javax.swing.JPanel
     public void setParameterProxy(ParameterProxy targetParameterProxy)
     {
         this.parameterProxy = runButton.getPlainProxy(targetParameterProxy, RUNNING_MESSAGE);
-        regularFieldDownsizeUI.setParameterProxy(parameterProxy);
+//        regularFieldDownsizeUI.setParameterProxy(parameterProxy);
     }
 
     public void update(ParameterProxy p, boolean setRunButtonPending)
     {
-        regularFieldDownsizeUI.updateGUI(p);
+//        regularFieldDownsizeUI.updateGUI(p);
         
         vectorComponentSelector.setListData(p.get(META_VECTOR_COMPONENT_NAMES));
         vectorComponentSelector.setSelectedItem(p.get(COMPONENT));
 
         stepSlider.setValue(parameterProxy.get(STEP));
 
-        downsizeSlider.setValue(parameterProxy.get(DOWNSIZE_IRREGULAR) + 1);
-        ((CardLayout) (downsizePanel.getLayout())).show(downsizePanel, parameterProxy.get(META_IS_START_POINT_FIELD_REGULAR) ? "regular" : "irregular");
+//        downsizeSlider.setValue(parameterProxy.get(DOWNSIZE_IRREGULAR) + 1);
+//        ((CardLayout) (downsizePanel.getLayout())).show(downsizePanel, parameterProxy.get(META_IS_START_POINT_FIELD_REGULAR) ? "regular" : "irregular");
         
         String s = String.format("%d", parameterProxy.get(FWD_STEPS));
         fwdStepsCombo.setSelectedItem(s);
@@ -106,18 +105,18 @@ public class StreamlinesGUI extends javax.swing.JPanel
 
         vectorComponentSelector = new pl.edu.icm.visnow.gui.widgets.WidePopupComboBox();
         stepSlider = new pl.edu.icm.visnow.gui.widgets.ExtendedSlider();
-        downsizePanel = new javax.swing.JPanel();
-        regularFieldDownsizeUI = new pl.edu.icm.visnow.lib.gui.DownsizeUI();
-        downsizeSlider = new pl.edu.icm.visnow.gui.widgets.ExtendedSlider();
         runButton = new pl.edu.icm.visnow.gui.widgets.RunButton();
         periodicityBox = new javax.swing.JCheckBox();
-        filler = new javax.swing.Box.Filler(new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 32767));
         jPanel1 = new javax.swing.JPanel();
         jLabel1 = new javax.swing.JLabel();
         fwdStepsCombo = new javax.swing.JComboBox();
         jLabel2 = new javax.swing.JLabel();
         bckStepsCombo = new javax.swing.JComboBox();
+        filler = new javax.swing.Box.Filler(new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 32767));
+        streamlinesSeedPointsGUI1 = new pl.edu.icm.visnow.lib.utils.flowAnimationUtils.StreamlinesSeedPointsGUI();
 
+        setMinimumSize(new java.awt.Dimension(200, 480));
+        setPreferredSize(new java.awt.Dimension(220, 500));
         setLayout(new java.awt.GridBagLayout());
 
         vectorComponentSelector.setBorder(javax.swing.BorderFactory.createTitledBorder("Vector component"));
@@ -155,42 +154,10 @@ public class StreamlinesGUI extends javax.swing.JPanel
         });
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 2;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         gridBagConstraints.weightx = 1.0;
         add(stepSlider, gridBagConstraints);
-
-        downsizePanel.setMinimumSize(new java.awt.Dimension(10, 65));
-        downsizePanel.setOpaque(false);
-        downsizePanel.setLayout(new java.awt.CardLayout());
-
-        regularFieldDownsizeUI.setDynamicButtonVisible(false);
-        downsizePanel.add(regularFieldDownsizeUI, "regular");
-
-        downsizeSlider.setFieldType(pl.edu.icm.visnow.gui.components.NumericTextField.FieldType.INT);
-        downsizeSlider.setGlobalMin(1);
-        downsizeSlider.setMax(100000);
-        downsizeSlider.setMin(1);
-        downsizeSlider.setScaleType(pl.edu.icm.visnow.gui.widgets.ExtendedSlider.ScaleType.LOGARITHMIC);
-        downsizeSlider.setSubmitOnAdjusting(false);
-        downsizeSlider.setBorder(javax.swing.BorderFactory.createTitledBorder("Downsize init points set"));
-        downsizeSlider.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener()
-        {
-            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
-            {
-                downsizeSliderUserChangeAction(evt);
-            }
-            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
-            {
-            }
-        });
-        downsizePanel.add(downsizeSlider, "irregular");
-
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 2;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
-        gridBagConstraints.weightx = 1.0;
-        add(downsizePanel, gridBagConstraints);
 
         runButton.setAutoCB(true);
         runButton.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener()
@@ -224,11 +191,6 @@ public class StreamlinesGUI extends javax.swing.JPanel
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         gridBagConstraints.insets = new java.awt.Insets(0, 3, 0, 0);
         add(periodicityBox, gridBagConstraints);
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 6;
-        gridBagConstraints.weighty = 1.0;
-        add(filler, gridBagConstraints);
 
         jPanel1.setLayout(new java.awt.GridLayout(2, 2));
 
@@ -264,6 +226,18 @@ public class StreamlinesGUI extends javax.swing.JPanel
         gridBagConstraints.gridy = 3;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         add(jPanel1, gridBagConstraints);
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 6;
+        gridBagConstraints.weighty = 1.0;
+        add(filler, gridBagConstraints);
+
+        streamlinesSeedPointsGUI1.setBorder(javax.swing.BorderFactory.createEtchedBorder());
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 1;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        add(streamlinesSeedPointsGUI1, gridBagConstraints);
     }// </editor-fold>//GEN-END:initComponents
 
     private void stepSliderUserChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_stepSliderUserChangeAction
@@ -275,11 +249,6 @@ public class StreamlinesGUI extends javax.swing.JPanel
     {//GEN-HEADEREND:event_runButtonUserChangeAction
         parameterProxy.set(RUNNING_MESSAGE, (RunButton.RunState) evt.getEventData());
     }//GEN-LAST:event_runButtonUserChangeAction
-
-    private void downsizeSliderUserChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_downsizeSliderUserChangeAction
-    {//GEN-HEADEREND:event_downsizeSliderUserChangeAction
-        parameterProxy.set(DOWNSIZE_IRREGULAR, (Integer) downsizeSlider.getValue());
-    }//GEN-LAST:event_downsizeSliderUserChangeAction
 
     private void vectorComponentSelectorUserChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_vectorComponentSelectorUserChangeAction
     {//GEN-HEADEREND:event_vectorComponentSelectorUserChangeAction
@@ -315,17 +284,15 @@ public class StreamlinesGUI extends javax.swing.JPanel
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JComboBox bckStepsCombo;
-    private javax.swing.JPanel downsizePanel;
-    private pl.edu.icm.visnow.gui.widgets.ExtendedSlider downsizeSlider;
     private javax.swing.Box.Filler filler;
     private javax.swing.JComboBox fwdStepsCombo;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel2;
     private javax.swing.JPanel jPanel1;
     private javax.swing.JCheckBox periodicityBox;
-    private pl.edu.icm.visnow.lib.gui.DownsizeUI regularFieldDownsizeUI;
     private pl.edu.icm.visnow.gui.widgets.RunButton runButton;
     private pl.edu.icm.visnow.gui.widgets.ExtendedSlider stepSlider;
+    private pl.edu.icm.visnow.lib.utils.flowAnimationUtils.StreamlinesSeedPointsGUI streamlinesSeedPointsGUI1;
     private pl.edu.icm.visnow.gui.widgets.WidePopupComboBox vectorComponentSelector;
     // End of variables declaration//GEN-END:variables
 }

@@ -41,13 +41,10 @@ package pl.edu.icm.visnow.geometries.viewer3d;
 import com.sun.j3d.utils.behaviors.mouse.MouseRotate;
 import com.sun.j3d.utils.behaviors.mouse.MouseTranslate;
 import com.sun.j3d.utils.behaviors.mouse.MouseZoom;
-import com.sun.j3d.utils.geometry.Cone;
-import com.sun.j3d.utils.geometry.Primitive;
 import com.sun.j3d.utils.scenegraph.io.SceneGraphFileReader;
 import com.sun.j3d.utils.scenegraph.io.SceneGraphFileWriter;
 import com.sun.j3d.utils.scenegraph.io.UnsupportedUniverseException;
 import com.sun.j3d.utils.universe.SimpleUniverse;
-import com.sun.j3d.utils.universe.ViewerAvatar;
 import java.awt.*;
 import java.awt.event.KeyEvent;
 import java.awt.event.MouseAdapter;
@@ -62,7 +59,6 @@ import java.util.SortedSet;
 import java.util.logging.Level;
 import javax.media.j3d.*;
 import javax.swing.JFrame;
-import javax.swing.JPanel;
 import javax.swing.ToolTipManager;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
@@ -97,9 +93,7 @@ import pl.edu.icm.visnow.lib.utils.events.MouseRestingEvent;
 import pl.edu.icm.visnow.lib.utils.events.MouseRestingListener;
 import pl.edu.icm.visnow.system.main.VisNow;
 import static org.apache.commons.math3.util.FastMath.*;
-import pl.edu.icm.jlargearrays.FloatLargeArray;
 import pl.edu.icm.visnow.geometries.viewer3d.MoviesManager.Camera;
-import pl.edu.icm.visnow.geometries.viewer3d.MoviesManager.CameraView;
 import pl.edu.icm.visnow.geometries.viewer3d.MoviesManager.CameraWindowCloseListener;
 import pl.edu.icm.visnow.geometries.viewer3d.MoviesManager.MovieFrame;
 import pl.edu.icm.visnow.geometries.viewer3d.MoviesManager.MoviesManager;
@@ -432,15 +426,11 @@ public class Display3DPanel
             public void mouseClicked(MouseEvent evt)
             {
                 if (evt.getButton() == MouseEvent.BUTTON1) {
-                    if (evt.getClickCount() > 1) {
+                    if (evt.getClickCount() > 1) 
                         reset();
-                    } else if (pickObject.consumeEmulated3DPick(evt.getX(),
-                                                                evt.getY())) {
-                        /* Nothing must be done - everything was done in consumeEmulated3DPick() */
-                    } else {
+                    else if ((evt.getModifiers() & MouseEvent.CTRL_MASK) != 0)
                         pickObject.consume2DSelectModule(evt.getX(),
                                                          evt.getY());
-                    }
                     rootObject.firePickChanged(evt, locToWin);
                 }
                 if (evt.getButton() == MouseEvent.BUTTON3) {
@@ -482,8 +472,8 @@ public class Display3DPanel
             @Override
             public void mouseDragged(MouseEvent e)
             {
-                //              if (e.isShiftDown())
-                //                 System.out.println(""+e.getX() + " " + e.getY());
+//                              if (e.isShiftDown())
+//                                 System.out.println(""+e.getX() + " " + e.getY());
             }
 
             @Override

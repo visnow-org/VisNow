@@ -58,7 +58,7 @@ import pl.edu.icm.visnow.geometries.objects.DataMappedGeometryObject;
 public class GraphWorld  extends DataMappedGeometryObject{
 
     private int origX = 0, 
-                  origY = 0; // window coords in 
+                origY = 0; // window coords in 
     private int origShiftX = 100, origShiftY = 220;
     private int graphWidth, graphHeight, lastw = -1, lasth = -1;
     private int graphAreaWidth, graphAreaHeight;

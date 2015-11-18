@@ -136,6 +136,11 @@ public class ComputeRegularFieldStreamlines extends StreamlinesCore
         this(inField, parameters);
         this.progressAgent = progressAgent;
     }
+    
+    public void setStartPoints(int type, int axis, int position)
+    {
+        
+    }
 
     @Override
     public void setStartPoints(Field startPoints)

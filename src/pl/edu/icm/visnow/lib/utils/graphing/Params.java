@@ -71,6 +71,7 @@ public class Params extends Parameters
     public static final String BGR_COLOR = "background color";
     public static final String AUTO_BACKGROUND = "background color from window";
     public static final String UPDATE_ORIGIN = "update origin";
+    public static final String UPDATE_TOP = "update top";
 
     protected static ParameterEgg[] eggs = new ParameterEgg[]{
         new ParameterEgg<int[]>(HORIZONTAL_EXTENTS, ParameterType.dependent, null),
@@ -91,7 +92,8 @@ public class Params extends Parameters
         new ParameterEgg<Boolean>(REFRESH, ParameterType.independent, false),
         new ParameterEgg<Boolean>(DRAW_FRAME, ParameterType.independent, false),
         new ParameterEgg<Boolean>(FILL_RECT, ParameterType.independent, false),
-        new ParameterEgg<Boolean>(UPDATE_ORIGIN, ParameterType.independent, false)};
+        new ParameterEgg<Boolean>(UPDATE_ORIGIN, ParameterType.independent, false),
+        new ParameterEgg<Boolean>(UPDATE_TOP, ParameterType.independent, false)};
 
     public Params()
     {
@@ -320,14 +322,24 @@ public class Params extends Parameters
     
     public boolean updateOrigin()
     {
-        boolean r = (Boolean) getValue(UPDATE_ORIGIN);
-        return r;
+        return (Boolean) getValue(UPDATE_ORIGIN);
     }
 
     public void setUpdateOrigin(boolean r)
     {
         setValue(UPDATE_ORIGIN, r);
         fireParameterChanged(UPDATE_ORIGIN);
+    }
+
+    public boolean updateTop()
+    {
+        return (Boolean) getValue(UPDATE_TOP);
+    }
+
+    public void setUpdateTop(boolean r)
+    {
+        setValue(UPDATE_TOP, r);
+        fireParameterChanged(UPDATE_TOP);
     }
 
 }

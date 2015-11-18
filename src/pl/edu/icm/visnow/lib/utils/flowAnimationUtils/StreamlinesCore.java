@@ -233,7 +233,17 @@ abstract public class StreamlinesCore
         float[] outCoords = outIrregularField.getCurrentCoords() == null ? 
                             null : outIrregularField.getCurrentCoords().getData();
         Field flowField = downsizedStartPointsField.cloneShallow();
-        flowField.setCoords(new FloatLargeArray(outCoords), 0);
+        if (outIrregularField.getNElements() % flowField.getNElements() != 0)
+            return null;
+        int nFrames = (int)(outIrregularField.getNElements() / flowField.getNElements());
+        
+        for (int i = 0, l = 0; i < nFrames; i++) {
+            float[] crds = new float[3 * (int)flowField.getNElements()];
+            for (int j = 0; j < crds.length; j++, l++) 
+                crds[j] = outCoords[l];
+            flowField.setCoords(new FloatLargeArray(crds), i);
+        }
+        
         int[] validStepRange = new int[2 * (int) flowField.getNNodes()];
         if (flowField instanceof RegularField) {
             RegularField rfField = (RegularField) flowField;
