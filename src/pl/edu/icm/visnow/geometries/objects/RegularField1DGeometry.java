@@ -142,10 +142,12 @@ public class RegularField1DGeometry extends RegularFieldGeometry
             return;
         boolean detach = geometry.postdetach();
         nNodes = dims[0];
-        lineStripCounts = new int[]{
-            dims[0]
-        };
-        polyline = new LineStripArray((int)nNodes, GeometryArray.COORDINATES | GeometryArray.BY_REFERENCE, lineStripCounts);
+//        lineStripCounts = new int[]{
+//            dims[0]
+//        };
+        lineStripCounts = new IntLargeArray(1);
+        lineStripCounts.setInt_safe(0,dims[0]);
+        polyline = new LineStripArray((int)nNodes, GeometryArray.COORDINATES | GeometryArray.BY_REFERENCE, lineStripCounts.getData());
         setStandardCapabilities(polyline);
         if (detach)
             geometry.postattach();
@@ -157,10 +159,13 @@ public class RegularField1DGeometry extends RegularFieldGeometry
             return;
         boolean detach = geometry.postdetach();
         nNodes = dims[0];
-        lineStripCounts = new int[]{
-            dims[0]
-        };
-        polyline = new LineStripArray((int)nNodes, GeometryArray.COORDINATES | GeometryArray.COLOR_4 | GeometryArray.BY_REFERENCE, lineStripCounts);
+//        lineStripCounts = new int[]{
+//            dims[0]
+//        };
+        lineStripCounts = new IntLargeArray(1);
+        lineStripCounts.setInt_safe(0,dims[0]);
+        
+        polyline = new LineStripArray((int)nNodes, GeometryArray.COORDINATES | GeometryArray.COLOR_4 | GeometryArray.BY_REFERENCE, lineStripCounts.getData());
         setStandardCapabilities(polyline);
         if (detach)
             geometry.postattach();

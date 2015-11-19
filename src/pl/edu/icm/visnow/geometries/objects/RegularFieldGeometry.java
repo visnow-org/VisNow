@@ -70,7 +70,7 @@ public abstract class RegularFieldGeometry extends FieldGeometry
     protected int nLineStrips = 0;
     protected int nNodePoints = 0;
     protected int[] dims = null;
-    protected int[] lineStripCounts = null;
+    protected IntLargeArray lineStripCounts = null;
     protected IntLargeArray triangleStripCounts = null;
     protected IndexedTriangleStripArray triangleArr = null;
     protected IndexedLineStripArray edgeArr = null;
