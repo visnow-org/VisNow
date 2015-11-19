@@ -274,7 +274,7 @@ public class RegularField1DGeometry extends RegularFieldGeometry
     {
         boolean detach = geometry.postdetach();
         if (colors == null || colors.length() != 4 * regularField.getNNodes())
-            colors = new ByteLargeArray(4 * (int) regularField.getNNodes(), true);
+            colors = new ByteLargeArray(4 * regularField.getNNodes(), true);
         ColorMapper.map(regularField, dataMappingParams, renderingParams.getDiffuseColor(), colors.getData());
         ColorMapper.mapTransparency(regularField, dataMappingParams.getTransparencyParams(), colors.getData());
         if (polyline != null)

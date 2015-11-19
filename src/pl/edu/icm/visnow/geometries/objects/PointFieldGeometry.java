@@ -243,7 +243,7 @@ public class PointFieldGeometry extends FieldGeometry
     {
         boolean detach = geometry.postdetach();
         if (colors == null || colors.length() != 4 * field.getNNodes())
-            colors = new ByteLargeArray(4 * (int) field.getNNodes(), true);
+            colors = new ByteLargeArray(4 * field.getNNodes(), true);
         ColorMapper.map(field, dataMappingParams, renderingParams.getDiffuseColor(), colors.getData());
         ColorMapper.mapTransparency(field, dataMappingParams.getTransparencyParams(), colors.getData());
         if (nodeArr != null)
