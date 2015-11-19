@@ -39,7 +39,6 @@
 package pl.edu.icm.visnow.lib.utils.flowAnimationUtils;
 
 import java.awt.BorderLayout;
-import javax.swing.GroupLayout;
 import javax.swing.WindowConstants;
 
 /**

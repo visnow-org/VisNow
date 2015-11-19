@@ -88,6 +88,7 @@ abstract public class StreamlinesCore
     protected int nvert = 0;
     protected int[] lines = null;
     protected Parameters parameters = null;
+    protected SeedPointParams seedPointParams = null;
     protected int nForward = 0;
     protected int nBackward = 0;
     protected int nSrc;
@@ -110,9 +111,10 @@ abstract public class StreamlinesCore
     protected OpenLineAttributes lineAttributes = new OpenLineAttributes(1.f, OpenLineAttributes.PATTERN_SOLID, true);
     protected OpenBranchGroup streamlines = new OpenBranchGroup();
     
-    public StreamlinesCore(Field inField, Parameters parameters)
+    public StreamlinesCore(Field inField, Parameters parameters, SeedPointParams seedPointParams)
     {
         this.parameters = parameters;
+        this.seedPointParams = seedPointParams;
         nForward = parameters.get(FWD_STEPS);
         nBackward = parameters.get(BCK_STEPS);
         trueDim = inField.getTrueNSpace();
@@ -120,10 +122,20 @@ abstract public class StreamlinesCore
         vlen = inField.getComponent(parameters.get(COMPONENT)).getVectorLength();
     }
     
+    public StreamlinesCore(Field inField, Parameters parameters)
+    {
+        this(inField, parameters, (SeedPointParams)null);
+    }
+    
+    public StreamlinesCore(Field inField, Parameters parameters, SeedPointParams seedPointParams, ProgressAgent progressAgent)
+    {
+        this(inField, parameters, seedPointParams);
+        this.progressAgent = progressAgent;
+    }
+
     public StreamlinesCore(Field inField, Parameters parameters, ProgressAgent progressAgent)
     {
-        this(inField, parameters);
-        this.progressAgent = progressAgent;
+        this(inField, parameters, (SeedPointParams)null, progressAgent);
     }
 
     public abstract void updateStreamlines();

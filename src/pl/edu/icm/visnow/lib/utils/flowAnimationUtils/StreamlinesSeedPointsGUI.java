@@ -144,12 +144,12 @@ public class StreamlinesSeedPointsGUI extends javax.swing.JPanel
         regularFieldDownsizeUI = new DownsizeUI();
         downsizeSlider = new ExtendedSlider();
         typePanel = new JPanel();
+        inFieldButton = new JRadioButton();
+        auxFieldButton = new JRadioButton();
         pointButton = new JRadioButton();
         lineButton = new JRadioButton();
         planeButton = new JRadioButton();
         jLabel6 = new JLabel();
-        inFieldButton = new JRadioButton();
-        auxFieldButton = new JRadioButton();
         jPanel5 = new JPanel();
 
         setLayout(new GridBagLayout());
@@ -456,6 +456,29 @@ public class StreamlinesSeedPointsGUI extends javax.swing.JPanel
 
         typePanel.setLayout(new GridLayout(3, 0));
 
+        buttonGroup1.add(inFieldButton);
+        inFieldButton.setSelected(true);
+        inFieldButton.setText("input field");
+        inFieldButton.addActionListener(new ActionListener()
+        {
+            public void actionPerformed(ActionEvent evt)
+            {
+                inFieldButtonActionPerformed(evt);
+            }
+        });
+        typePanel.add(inFieldButton);
+
+        buttonGroup1.add(auxFieldButton);
+        auxFieldButton.setText("aux field");
+        auxFieldButton.addActionListener(new ActionListener()
+        {
+            public void actionPerformed(ActionEvent evt)
+            {
+                auxFieldButtonActionPerformed(evt);
+            }
+        });
+        typePanel.add(auxFieldButton);
+
         buttonGroup1.add(pointButton);
         pointButton.setText("point");
         pointButton.addActionListener(new ActionListener()
@@ -491,29 +514,6 @@ public class StreamlinesSeedPointsGUI extends javax.swing.JPanel
 
         jLabel6.setText(" ");
         typePanel.add(jLabel6);
-
-        buttonGroup1.add(inFieldButton);
-        inFieldButton.setSelected(true);
-        inFieldButton.setText("input field");
-        inFieldButton.addActionListener(new ActionListener()
-        {
-            public void actionPerformed(ActionEvent evt)
-            {
-                inFieldButtonActionPerformed(evt);
-            }
-        });
-        typePanel.add(inFieldButton);
-
-        buttonGroup1.add(auxFieldButton);
-        auxFieldButton.setText("aux field");
-        auxFieldButton.addActionListener(new ActionListener()
-        {
-            public void actionPerformed(ActionEvent evt)
-            {
-                auxFieldButtonActionPerformed(evt);
-            }
-        });
-        typePanel.add(auxFieldButton);
 
         gridBagConstraints = new GridBagConstraints();
         gridBagConstraints.fill = GridBagConstraints.BOTH;
@@ -622,13 +622,15 @@ public class StreamlinesSeedPointsGUI extends javax.swing.JPanel
     public void setInField (Field inField)
     {
         this.inField = inField;
-        regularInField = inField instanceof RegularField;
+        regularInField = inField != null && inField instanceof RegularField;
         lineButton.setEnabled(regularInField);
         planeButton.setEnabled(regularInField);
         lineSlicePanel.setVisible(regularInField);
         planeSlicePanel.setVisible(regularInField);
         if (regularInField) {
             boolean is3Dim = ((RegularField)inField).getDimNum() > 2;
+            planeSlicePanel.setVisible(is3Dim);
+            planeButton.setVisible(is3Dim);
             kLineLabel.setVisible(is3Dim);
             kLineSlider.setVisible(is3Dim);
             kRadioButton.setVisible(is3Dim);
@@ -638,6 +640,15 @@ public class StreamlinesSeedPointsGUI extends javax.swing.JPanel
             kRadioButton1.setVisible(is3Dim);
             if (!is3Dim && kRadioButton1.isSelected())
                 iRadioButton1.setSelected(true);
+            int[] dims = ((RegularField)inField).getDims();
+            iLineSlider.setMinMax(0, dims[0]);
+            iPointSlider.setMinMax(0, dims[0]);
+            jLineSlider.setMinMax(0, dims[1]);
+            jPointSlider.setMinMax(0, dims[1]);
+            if (is3Dim) {
+                kLineSlider.setMinMax(0, dims[2]);
+                kPointSlider.setMinMax(0, dims[2]);
+            } 
         }
         jPanel3.setVisible(regularInField);
     }

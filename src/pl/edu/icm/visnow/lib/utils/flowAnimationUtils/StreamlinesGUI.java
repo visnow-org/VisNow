@@ -115,8 +115,8 @@ public class StreamlinesGUI extends javax.swing.JPanel
         filler = new javax.swing.Box.Filler(new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 32767));
         seedPointsGUI = new pl.edu.icm.visnow.lib.utils.flowAnimationUtils.StreamlinesSeedPointsGUI();
 
-        setMinimumSize(new java.awt.Dimension(200, 480));
-        setPreferredSize(new java.awt.Dimension(220, 500));
+        setMinimumSize(new java.awt.Dimension(200, 530));
+        setPreferredSize(new java.awt.Dimension(220, 530));
         setLayout(new java.awt.GridBagLayout());
 
         vectorComponentSelector.setBorder(javax.swing.BorderFactory.createTitledBorder("Vector component"));
