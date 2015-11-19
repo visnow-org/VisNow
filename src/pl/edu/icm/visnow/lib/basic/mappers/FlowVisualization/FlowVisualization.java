@@ -84,6 +84,7 @@ import pl.edu.icm.visnow.lib.types.VNField;
 import pl.edu.icm.visnow.lib.utils.field.AverageVectorLength;
 
 import pl.edu.icm.visnow.lib.utils.field.FieldInterpolateToMesh;
+import pl.edu.icm.visnow.lib.utils.flowAnimationUtils.SeedPointParams;
 
 /**
  * @author Krzysztof S. Nowinski (know@icm.edu.pl)
@@ -105,10 +106,9 @@ public class FlowVisualization extends VisualizationModule
     GUI gui = null;
 
     private Field inField = null;
-    private Field flowField;
 
     private Field startPointsField;
-
+    protected SeedPointParams seedPointParams = new SeedPointParams();
     private Field downsizedStartPointsField;
 
     private StreamlinesCore streamlines;
@@ -147,6 +147,23 @@ public class FlowVisualization extends VisualizationModule
                 }
             }
         });
+        
+        seedPointParams.addParameterChangelistener(new ParameterChangeListener()
+        {
+            @Override
+            public void parameterChanged(String name) {
+                if (name != null) {
+                    if (parameters.get(RUNNING_MESSAGE) == RUN_DYNAMICALLY) 
+                        startAction();
+                    else if (name.equals(RUNNING_MESSAGE.getName()) && 
+                             parameters.get(RUNNING_MESSAGE) == RUN_ONCE) {
+                        runQueue++;
+                        startAction();
+                    }
+                }
+            }
+        });
+        
         SwingInstancer.swingRunAndWait(new Runnable()
         {
             @Override
@@ -162,8 +179,6 @@ public class FlowVisualization extends VisualizationModule
                 }
             }
         });
-        
-        
         
         ColormapLegendParameters legendParams = dataMappingParams.getColormapLegendParameters();
         legendParams.setEnabled(false);

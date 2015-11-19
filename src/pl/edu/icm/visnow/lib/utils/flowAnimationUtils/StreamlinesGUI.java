@@ -67,7 +67,6 @@ public class StreamlinesGUI extends javax.swing.JPanel
     public void setParameterProxy(ParameterProxy targetParameterProxy)
     {
         this.parameterProxy = runButton.getPlainProxy(targetParameterProxy, RUNNING_MESSAGE);
-//        regularFieldDownsizeUI.setParameterProxy(parameterProxy);
     }
 
     public void update(ParameterProxy p, boolean setRunButtonPending)
@@ -79,9 +78,6 @@ public class StreamlinesGUI extends javax.swing.JPanel
 
         stepSlider.setValue(parameterProxy.get(STEP));
 
-//        downsizeSlider.setValue(parameterProxy.get(DOWNSIZE_IRREGULAR) + 1);
-//        ((CardLayout) (downsizePanel.getLayout())).show(downsizePanel, parameterProxy.get(META_IS_START_POINT_FIELD_REGULAR) ? "regular" : "irregular");
-        
         String s = String.format("%d", parameterProxy.get(FWD_STEPS));
         fwdStepsCombo.setSelectedItem(s);
         s = String.format("%d", parameterProxy.get(BCK_STEPS));

@@ -703,6 +703,13 @@ public class StreamlinesSeedPointsGUI extends javax.swing.JPanel
             seedParams.setAxis(2);
     }
     
+//        ((CardLayout) (downsizePanel.getLayout())).show(downsizePanel, parameterProxy.get(META_IS_START_POINT_FIELD_REGULAR) ? "regular" : "irregular");
+    
+//        downsizeSlider.setValue(parameterProxy.get(DOWNSIZE_IRREGULAR) + 1);
+//        regularFieldDownsizeUI.setParameterProxy(parameterProxy);
+        
+//        regularFieldDownsizeUI.updateGUI(p);
+    
     // Variables declaration - do not modify//GEN-BEGIN:variables
     protected JRadioButton auxFieldButton;
     protected JPanel axisPanel;
