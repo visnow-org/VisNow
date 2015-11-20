@@ -83,7 +83,7 @@ import static pl.edu.icm.visnow.geometries.objects.generics.ObjectCapabilities.*
 public class RegularField3DGeometry extends RegularFieldGeometry
 {
 
-    public class Face
+    private class Face
     {
         private RegularField fld = null;
         
@@ -389,57 +389,57 @@ public class RegularField3DGeometry extends RegularFieldGeometry
             int s = 3;
             for (int i = 0; i < dims[0]; i++, l += s)
                 for (int j = 0; j < 3; j++, k++)
-                    boxVerts[k] = coords.get(l + j);
+                    boxVerts[k] = coords.getFloat(l + j);
             l = 3 * dims[0] * (dims[1] - 1);
             for (int i = 0; i < dims[0]; i++, l += s)
                 for (int j = 0; j < 3; j++, k++)
-                    boxVerts[k] = coords.get(l + j);
+                    boxVerts[k] = coords.getFloat(l + j);
             l = 3 * dims[0] * dims[1] * (dims[2] - 1);
             for (int i = 0; i < dims[0]; i++, l += s)
                 for (int j = 0; j < 3; j++, k++)
-                    boxVerts[k] = coords.get(l + j);
+                    boxVerts[k] = coords.getFloat(l + j);
             l = 3 * dims[0] * dims[1] * (dims[2] - 1) + 3 * dims[0] * (dims[1] - 1);
             for (int i = 0; i < dims[0]; i++, l += s)
                 for (int j = 0; j < 3; j++, k++)
-                    boxVerts[k] = coords.get(l + j);
+                    boxVerts[k] = coords.getFloat(l + j);
 
             // i1 axis edges
             s = 3 * dims[0];
             l = 0;
             for (int i = 0; i < dims[1]; i++, l += s)
                 for (int j = 0; j < 3; j++, k++)
-                    boxVerts[k] = coords.get(l + j);
+                    boxVerts[k] = coords.getFloat(l + j);
             l = 3 * (dims[0] - 1);
             for (int i = 0; i < dims[1]; i++, l += s)
                 for (int j = 0; j < 3; j++, k++)
-                    boxVerts[k] = coords.get(l + j);
+                    boxVerts[k] = coords.getFloat(l + j);
             l = 3 * dims[0] * dims[1] * (dims[2] - 1);
             for (int i = 0; i < dims[1]; i++, l += s)
                 for (int j = 0; j < 3; j++, k++)
-                    boxVerts[k] = coords.get(l + j);
+                    boxVerts[k] = coords.getFloat(l + j);
             l = 3 * dims[0] * dims[1] * (dims[2] - 1) + 3 * (dims[0] - 1);
             for (int i = 0; i < dims[1]; i++, l += s)
                 for (int j = 0; j < 3; j++, k++)
-                    boxVerts[k] = coords.get(l + j);
+                    boxVerts[k] = coords.getFloat(l + j);
 
             // i2 axis edges
             s = 3 * dims[0] * dims[1];
             l = 0;
             for (int i = 0; i < dims[2]; i++, l += s)
                 for (int j = 0; j < 3; j++, k++)
-                    boxVerts[k] = coords.get(l + j);
+                    boxVerts[k] = coords.getFloat(l + j);
             l = 3 * (dims[0] - 1);
             for (int i = 0; i < dims[2]; i++, l += s)
                 for (int j = 0; j < 3; j++, k++)
-                    boxVerts[k] = coords.get(l + j);
+                    boxVerts[k] = coords.getFloat(l + j);
             l = 3 * dims[0] * (dims[1] - 1);
             for (int i = 0; i < dims[2]; i++, l += s)
                 for (int j = 0; j < 3; j++, k++)
-                    boxVerts[k] = coords.get(l + j);
+                    boxVerts[k] = coords.getFloat(l + j);
             l = 3 * dims[0] * (dims[1] - 1) + 3 * (dims[0] - 1);
             for (int i = 0; i < dims[2]; i++, l += s)
                 for (int j = 0; j < 3; j++, k++)
-                    boxVerts[k] = coords.get(l + j);
+                    boxVerts[k] = coords.getFloat(l + j);
         }
         box.setCoordinates(0, boxVerts);
         if (detach)
@@ -571,7 +571,7 @@ public class RegularField3DGeometry extends RegularFieldGeometry
             for (int j = 0; j < nGridVerts; j++) {
                 long i = gridIndices[j];
                 for (int m = 0; m < 3; m++, n++)
-                    gridVerts[n] = coords.get(3 * i + m);
+                    gridVerts[n] = coords.getFloat(3 * i + m);
             }
         }
         if (content3DParams.getGridType() == RegularField3DParams.GRID_TYPE_LINES)
