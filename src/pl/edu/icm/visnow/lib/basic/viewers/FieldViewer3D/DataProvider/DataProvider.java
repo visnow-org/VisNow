@@ -245,7 +245,7 @@ public class DataProvider implements DataProviderParamsListener
                 }
             }
 
-            FloatLargeArray fData = auxField.get2DFloatSlice(0, axis, params.getOrthosliceNumber(axis));
+            FloatLargeArray fData = auxField.getCurrent2DFloatSlice(0, axis, params.getOrthosliceNumber(axis));
             if (fData == null)
                 return;
             int[] dd = new int[2];
@@ -274,7 +274,7 @@ public class DataProvider implements DataProviderParamsListener
         if (inField != null && inField.getDims().length == 3) {
             int[] dims = inField.getDims();
 
-            FloatLargeArray fData = inField.get2DFloatSlice(0, axis, params.getOrthosliceNumber(axis));
+            FloatLargeArray fData = inField.getCurrent2DFloatSlice(0, axis, params.getOrthosliceNumber(axis));
             int[] dd = new int[2];
             switch (axis) {
                 case 0:
