@@ -98,28 +98,28 @@ public class VisNowIrregularFieldWriterCore extends FieldWriterCore
                     if (!da.isNumeric()) {
                         continue;
                     }
-                    headerWriter.println(da.getName().replaceAll("\\s", "_").replaceAll(",","").replaceAll("\\.","").replaceAll("=","").replaceAll(":",""));
+                    headerWriter.println(da.getName().replaceAll("\\s", "_").replaceAll(",", "").replaceAll("\\.", "").replaceAll("=", "").replaceAll(":", ""));
                     switch (da.getType()) {
                         case FIELD_DATA_BYTE:
-                            outBinary.write((byte[])da.getRawArray().getData(), 0, ((byte[])da.getRawArray().getData()).length);
+                            outBinary.write((byte[]) da.getRawArray().getData(), 0, ((byte[]) da.getRawArray().getData()).length);
                             break;
                         case FIELD_DATA_SHORT:
-                            short[] sdata = (short[])da.getRawArray().getData();
+                            short[] sdata = (short[]) da.getRawArray().getData();
                             for (int j = 0; j < sdata.length; j++)
                                 outBinary.writeShort(sdata[j]);
                             break;
                         case FIELD_DATA_INT:
-                            int[] idata = (int[])da.getRawArray().getData();
+                            int[] idata = (int[]) da.getRawArray().getData();
                             for (int j = 0; j < idata.length; j++)
                                 outBinary.writeInt(idata[j]);
                             break;
                         case FIELD_DATA_FLOAT:
-                            float[] fdata = (float[])da.getRawArray().getData();
+                            float[] fdata = (float[]) da.getRawArray().getData();
                             for (int j = 0; j < fdata.length; j++)
                                 outBinary.writeFloat(fdata[j]);
                             break;
                         case FIELD_DATA_DOUBLE:
-                            double[] ddata = (double[])da.getRawArray().getData();
+                            double[] ddata = (double[]) da.getRawArray().getData();
                             for (int j = 0; j < ddata.length; j++)
                                 outBinary.writeDouble(ddata[j]);
                             break;
@@ -150,37 +150,37 @@ public class VisNowIrregularFieldWriterCore extends FieldWriterCore
                         }
                         switch (da.getType()) {
                             case FIELD_DATA_BYTE:
-                                outBinary.write((byte[])da.getRawArray(t).getData(), 0, ((short[])da.getRawArray(t).getData()).length);
+                                outBinary.write((byte[]) da.getRawArray(t).getData(), 0, ((short[]) da.getRawArray(t).getData()).length);
                                 break;
                             case FIELD_DATA_SHORT:
-                                short[] sdata = (short[])da.getRawArray(t).getData();
+                                short[] sdata = (short[]) da.getRawArray(t).getData();
                                 for (int j = 0; j < sdata.length; j++)
                                     outBinary.writeShort(sdata[j]);
                                 break;
                             case FIELD_DATA_INT:
-                                int[] idata = (int[])da.getRawArray(t).getData();
+                                int[] idata = (int[]) da.getRawArray(t).getData();
                                 for (int j = 0; j < idata.length; j++)
                                     outBinary.writeInt(idata[j]);
                                 break;
                             case FIELD_DATA_FLOAT:
-                                float[] fdata = (float[])da.getRawArray(t).getData();
+                                float[] fdata = (float[]) da.getRawArray(t).getData();
                                 for (int j = 0; j < fdata.length; j++)
                                     outBinary.writeFloat(fdata[j]);
                                 break;
                             case FIELD_DATA_DOUBLE:
-                                double[] ddata = (double[])da.getRawArray(t).getData();
+                                double[] ddata = (double[]) da.getRawArray(t).getData();
                                 for (int j = 0; j < ddata.length; j++)
                                     outBinary.writeDouble(ddata[j]);
                                 break;
                         }
-                        headerWriter.println(da.getName().replaceAll("\\s", "_").replaceAll(",","").replaceAll("\\.","").replaceAll("=","").replaceAll(":",""));
+                        headerWriter.println(da.getName().replaceAll("\\s", "_").replaceAll(",", "").replaceAll("\\.", "").replaceAll("=", "").replaceAll(":", ""));
                     }
                     headerWriter.println("end");
                 }
             }
             for (CellSet cellSet : irregularInField.getCellSets()) {
-                String setName = cellSet.getName().replaceAll("\\s", "_").replaceAll(",","").replaceAll("\\.","").replaceAll("=","").replaceAll(":","");
-                System.out.println("writing description of "+setName);
+                String setName = cellSet.getName().replaceAll("\\s", "_").replaceAll(",", "").replaceAll("\\.", "").replaceAll("=", "").replaceAll(":", "");
+                System.out.println("writing description of " + setName);
                 CellType[] cellTypes = Cell.getProperCellTypes();
                 for (CellType cellType : cellTypes) {
                     if (cellSet.getCellArray(cellType) != null) {
@@ -205,7 +205,7 @@ public class VisNowIrregularFieldWriterCore extends FieldWriterCore
                 for (int i = 0; i < cellSet.getNComponents(); i++) {
                     DataArray da = cellSet.getComponent(i);
                     if (da.isNumeric()) {
-                        headerWriter.println(setName + ":" + da.getName().replaceAll("\\s", "_").replaceAll(",","").replaceAll("\\.","").replaceAll("=","").replaceAll(":",""));
+                        headerWriter.println(setName + ":" + da.getName().replaceAll("\\s", "_").replaceAll(",", "").replaceAll("\\.", "").replaceAll("=", "").replaceAll(":", ""));
                         float[] fdata = da.getRawFloatArray().getData();
                         for (int j = 0; j < fdata.length; j++)
                             outBinary.writeFloat(fdata[j]);
@@ -222,10 +222,10 @@ public class VisNowIrregularFieldWriterCore extends FieldWriterCore
     int iCol = 0;
 
     private void prepareColumns(DataArray da,
-            LogicLargeArray[] boolArrs, byte[][] byteArrs,
-            short[][] shortArrs, int[][] intArrs,
-            float[][] floatArrs, double[][] dblArrs,
-            DataArrayType[] types, int[] vlens, int[] ind)
+                                LogicLargeArray[] boolArrs, byte[][] byteArrs,
+                                short[][] shortArrs, int[][] intArrs,
+                                float[][] floatArrs, double[][] dblArrs,
+                                DataArrayType[] types, int[] vlens, int[] ind)
     {
         for (int j = 0; j < da.getVectorLength(); j++, iCol++) {
             types[iCol] = da.getType();
@@ -233,21 +233,21 @@ public class VisNowIrregularFieldWriterCore extends FieldWriterCore
             vlens[iCol] = da.getVectorLength();
             switch (types[iCol]) {
                 case FIELD_DATA_LOGIC:
-                    boolArrs[iCol] = (LogicLargeArray)da.getRawArray();
+                    boolArrs[iCol] = (LogicLargeArray) da.getRawArray();
                 case FIELD_DATA_BYTE:
-                    byteArrs[iCol] = (byte[])da.getRawArray().getData();
+                    byteArrs[iCol] = (byte[]) da.getRawArray().getData();
                     break;
                 case FIELD_DATA_SHORT:
-                    shortArrs[iCol] = (short[])da.getRawArray().getData();
+                    shortArrs[iCol] = (short[]) da.getRawArray().getData();
                     break;
                 case FIELD_DATA_INT:
-                    intArrs[iCol] = (int[])da.getRawArray().getData();
+                    intArrs[iCol] = (int[]) da.getRawArray().getData();
                     break;
                 case FIELD_DATA_FLOAT:
-                    floatArrs[iCol] = (float[])da.getRawArray().getData();
+                    floatArrs[iCol] = (float[]) da.getRawArray().getData();
                     break;
                 case FIELD_DATA_DOUBLE:
-                    dblArrs[iCol] = (double[])da.getRawArray().getData();
+                    dblArrs[iCol] = (double[]) da.getRawArray().getData();
                     break;
             }
         }
@@ -255,10 +255,10 @@ public class VisNowIrregularFieldWriterCore extends FieldWriterCore
     }
 
     private void printColumns(PrintWriter outA, int nCols,
-            LogicLargeArray[] boolArrs, byte[][] byteArrs,
-            short[][] shortArrs, int[][] intArrs,
-            float[][] floatArrs, double[][] dblArrs,
-            DataArrayType[] types, int[] vlens, int[] ind)
+                              LogicLargeArray[] boolArrs, byte[][] byteArrs,
+                              short[][] shortArrs, int[][] intArrs,
+                              float[][] floatArrs, double[][] dblArrs,
+                              DataArrayType[] types, int[] vlens, int[] ind)
     {
         for (int l = 0; l < nCols; l++) {
             switch (types[l]) {
@@ -313,8 +313,8 @@ public class VisNowIrregularFieldWriterCore extends FieldWriterCore
                     if (!da.isNumeric())
                         continue;
                     nCols += da.getVectorLength();
-                    headerWriter.print(da.getName().replaceAll("\\s", "_").replaceAll(",","").replaceAll("\\.","").replaceAll("=","").replaceAll(":","") + ", ");
-                    outA.print(""+da.getName()+"\t");
+                    headerWriter.print(da.getName().replaceAll("\\s", "_").replaceAll(",", "").replaceAll("\\.", "").replaceAll("=", "").replaceAll(":", "") + ", ");
+                    outA.print("" + da.getName() + "\t");
                 }
                 if (irregularInField.getCurrentMask() != null) {
                     outA.printf("mask");
@@ -350,13 +350,13 @@ public class VisNowIrregularFieldWriterCore extends FieldWriterCore
                     da = irregularInField.getComponent(i);
                     if (da.isNumeric())
                         prepareColumns(da,
-                                boolArrs, byteArrs, shortArrs, intArrs, floatArrs, dblArrs,
-                                types, vlens, ind);
+                                       boolArrs, byteArrs, shortArrs, intArrs, floatArrs, dblArrs,
+                                       types, vlens, ind);
                 }
                 for (int k = 0; k < irregularInField.getNNodes(); k++)
                     printColumns(outA, nCols,
-                            boolArrs, byteArrs, shortArrs, intArrs, floatArrs, dblArrs,
-                            types, vlens, ind);
+                                 boolArrs, byteArrs, shortArrs, intArrs, floatArrs, dblArrs,
+                                 types, vlens, ind);
 
             } else {
                 for (int step = 0; step < timeSteps.length; step++) {
@@ -382,11 +382,11 @@ public class VisNowIrregularFieldWriterCore extends FieldWriterCore
                         if (k > 0)
                             headerWriter.print(", ");
                         headerWriter.print(da.getName().replaceAll("\\s", "_").
-                                                        replaceAll(",","").
-                                                        replaceAll("\\.","").
-                                                        replaceAll("=","").
-                                                        replaceAll(":",""));
-                        outA.print(""+da.getName()+"\t");
+                            replaceAll(",", "").
+                            replaceAll("\\.", "").
+                            replaceAll("=", "").
+                            replaceAll(":", ""));
+                        outA.print("" + da.getName() + "\t");
                     }
                     outA.println();
                     headerWriter.println();
@@ -422,21 +422,21 @@ public class VisNowIrregularFieldWriterCore extends FieldWriterCore
                         if (!da.isNumeric() || !da.isTimestep(t))
                             continue;
                         prepareColumns(da,
-                                boolArrs, byteArrs, shortArrs, intArrs, floatArrs, dblArrs,
-                                types, vlens, ind);
+                                       boolArrs, byteArrs, shortArrs, intArrs, floatArrs, dblArrs,
+                                       types, vlens, ind);
                     }
                     for (int k = 0; k < irregularInField.getNNodes(); k++)
                         printColumns(outA, nCols,
-                                boolArrs, byteArrs, shortArrs, intArrs, floatArrs, dblArrs,
-                                types, vlens, ind);
+                                     boolArrs, byteArrs, shortArrs, intArrs, floatArrs, dblArrs,
+                                     types, vlens, ind);
                 }
             }
             for (CellSet cellSet : irregularInField.getCellSets()) {
                 String setName = cellSet.getName().replaceAll("\\s", "_").
-                                                   replaceAll(",","").
-                                                   replaceAll("\\.","").
-                                                   replaceAll("=","").
-                                                   replaceAll(":","");
+                    replaceAll(",", "").
+                    replaceAll("\\.", "").
+                    replaceAll("=", "").
+                    replaceAll(":", "");
                 headerWriter.println("skip 1");
                 outA.println(setName);
                 CellType[] cellTypes = Cell.getProperCellTypes();
@@ -479,13 +479,13 @@ public class VisNowIrregularFieldWriterCore extends FieldWriterCore
                         if (da.isNumeric()) {
                             if (k > 0)
                                 headerWriter.print(", ");
-                            headerWriter.print(setName + ":" + 
-                                               da.getName().replaceAll("\\s", "_").
-                                                            replaceAll(",","").
-                                                            replaceAll("\\.","").
-                                                            replaceAll("=","").
-                                                            replaceAll(":",""));
-                            outA.print(""+da.getName()+"\t");                            
+                            headerWriter.print(setName + ":" +
+                                da.getName().replaceAll("\\s", "_").
+                                replaceAll(",", "").
+                                replaceAll("\\.", "").
+                                replaceAll("=", "").
+                                replaceAll(":", ""));
+                            outA.print("" + da.getName() + "\t");
                             nCols += da.getVectorLength();
                             k += 1;
                         }
@@ -505,14 +505,14 @@ public class VisNowIrregularFieldWriterCore extends FieldWriterCore
                         da = cellSet.getComponent(i);
                         if (da.isNumeric())
                             prepareColumns(da,
-                                    boolArrs, byteArrs, shortArrs, intArrs, floatArrs, dblArrs,
-                                    types, vlens, ind);
+                                           boolArrs, byteArrs, shortArrs, intArrs, floatArrs, dblArrs,
+                                           types, vlens, ind);
                     }
 
                     for (int j = 0; j < cellSet.getComponent(0).getNElements(); j++)
                         printColumns(outA, nCols,
-                                boolArrs, byteArrs, shortArrs, intArrs, floatArrs, dblArrs,
-                                types, vlens, ind);
+                                     boolArrs, byteArrs, shortArrs, intArrs, floatArrs, dblArrs,
+                                     types, vlens, ind);
                 }
             }
             outA.close();
@@ -530,8 +530,8 @@ public class VisNowIrregularFieldWriterCore extends FieldWriterCore
     private void writeDataArrayDescription(String prefix, int maxCmpNameLen, DataArray da)
     {
         headerWriter.printf(Locale.US, "component %" + (maxCmpNameLen + prefix.length()) + "s %7s",
-                prefix + da.getName().replaceAll("\\s", "_").replaceAll(",","").replaceAll("\\.","").replaceAll("=","").replaceAll(":",""), 
-                dataTypes[da.getType().getValue()]);
+                            prefix + da.getName().replaceAll("\\s", "_").replaceAll(",", "").replaceAll("\\.", "").replaceAll("=", "").replaceAll(":", ""),
+                            dataTypes[da.getType().getValue()]);
         if (da.getVectorLength() > 1) {
             if (da.getMatrixDims()[0] != da.getVectorLength()) {
                 headerWriter.print(", array " + da.getMatrixDims()[0]);
@@ -541,11 +541,11 @@ public class VisNowIrregularFieldWriterCore extends FieldWriterCore
                 headerWriter.print(", vector " + da.getVectorLength());
         }
         if (da.getUnit() != null && !da.getUnit().isEmpty())
-            headerWriter.print(", unit " + da.getUnit());   
-        headerWriter.printf(", preferred_min " + EngineeringFormattingUtils.format(da.getPreferredMinValue()));
-        headerWriter.printf(", preferred_max " + EngineeringFormattingUtils.format(da.getPreferredMaxValue()));
-        headerWriter.printf(", preferred_phys_min " + EngineeringFormattingUtils.format(da.getPreferredPhysMinValue()));
-        headerWriter.printf(", preferred_phys_max " + EngineeringFormattingUtils.format(da.getPreferredPhysMaxValue()));
+            headerWriter.print(", unit " + da.getUnit());
+        headerWriter.print(", preferred_min " + da.getPreferredMinValue());
+        headerWriter.print(", preferred_max " + da.getPreferredMaxValue());
+        headerWriter.print(", preferred_phys_min " + da.getPreferredPhysMinValue());
+        headerWriter.print(", preferred_phys_max " + da.getPreferredPhysMaxValue());
         if (da.getUserData() != null) {
             headerWriter.print(", user:");
             String[] udata = da.getUserData();
@@ -577,7 +577,7 @@ public class VisNowIrregularFieldWriterCore extends FieldWriterCore
         }
         if (new File(outFileName).exists()) {
             Object ans = JOptionPane.showConfirmDialog(null,
-                    "File exists. Owerwrite?");
+                                                       "File exists. Owerwrite?");
             if (ans instanceof Integer && (Integer) ans == JOptionPane.NO_OPTION)
                 return false;
         }
@@ -606,16 +606,15 @@ public class VisNowIrregularFieldWriterCore extends FieldWriterCore
                 headerWriter.printf(Locale.US, "user extent x %10.4e %10.4e %s%n", userExtents[0][0], userExtents[1][0], cu[0]);
                 headerWriter.printf(Locale.US, "user extent y %10.4e %10.4e %s%n", userExtents[0][1], userExtents[1][1], cu[1]);
                 headerWriter.printf(Locale.US, "user extent z %10.4e %10.4e %s%n", userExtents[0][2], userExtents[1][2], cu[2]);
-            }
-            else {
+            } else {
                 headerWriter.printf(Locale.US, "user extent x %10.4e %10.4e%n", userExtents[0][0], userExtents[1][0]);
                 headerWriter.printf(Locale.US, "user extent y %10.4e %10.4e%n", userExtents[0][1], userExtents[1][1]);
                 headerWriter.printf(Locale.US, "user extent z %10.4e %10.4e%n", userExtents[0][2], userExtents[1][2]);
             }
             int maxCmpNameLen = 0;
             for (int i = 0; i < irregularInField.getNComponents(); i++)
-                if (irregularInField.getComponent(i).isNumeric()
-                        && irregularInField.getComponent(i).getName().length() > maxCmpNameLen)
+                if (irregularInField.getComponent(i).isNumeric() &&
+                     irregularInField.getComponent(i).getName().length() > maxCmpNameLen)
                     maxCmpNameLen = irregularInField.getComponent(i).getName().length();
             for (int i = 0; i < irregularInField.getNComponents(); i++) {
                 da = irregularInField.getComponent(i);
@@ -631,7 +630,7 @@ public class VisNowIrregularFieldWriterCore extends FieldWriterCore
                         if (cellSet.getComponent(i).getName().length() > maxCmpNameLen)
                             maxCmpNameLen = cellSet.getComponent(i).getName().length();
                     }
-                headerWriter.print("CellSet " + cellSet.getName().replaceAll("\\s", "_").replaceAll(",","").replaceAll("\\.","").replaceAll("=","").replaceAll(":",""));
+                headerWriter.print("CellSet " + cellSet.getName().replaceAll("\\s", "_").replaceAll(",", "").replaceAll("\\.", "").replaceAll("=", "").replaceAll(":", ""));
                 if (nData > 0)
                     headerWriter.println(", nData " + cellSet.getComponent(0).getNElements());
                 else
@@ -643,12 +642,12 @@ public class VisNowIrregularFieldWriterCore extends FieldWriterCore
                         CellArray cellArray = cellSet.getCellArray(cellType);
                         if (cellArray.getNCells() > 1)
                             headerWriter.printf("%s%s%7d%n", cellType.getPluralName(),
-                                    filler.substring(0, 12 - cellType.getPluralName().length()),
-                                    cellArray.getNCells());
+                                                filler.substring(0, 12 - cellType.getPluralName().length()),
+                                                cellArray.getNCells());
                         else
                             headerWriter.printf("%s%s%7d%n", cellType.getName(),
-                                    filler.substring(0, 12 - cellType.getName().length()),
-                                    cellArray.getNCells());
+                                                filler.substring(0, 12 - cellType.getName().length()),
+                                                cellArray.getNCells());
                     }
                 }
                 for (int i = 0; i < cellSet.getNComponents(); i++) {
