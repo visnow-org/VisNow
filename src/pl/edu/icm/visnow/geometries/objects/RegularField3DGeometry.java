@@ -118,20 +118,20 @@ public class RegularField3DGeometry extends RegularFieldGeometry
             nTriangleStrips = dims[1] - 1;
             triangleStripCounts = new IntLargeArray(nTriangleStrips,false);
             for (long i = 0; i < nTriangleStrips; i++)
-                triangleStripCounts.setInt_safe(i, 2 * dims[0]);//[i] = 2 * dims[0];
+                triangleStripCounts.setInt_safe(i, 2 * dims[0]);
             nTriangleIndices = 2 * dims[0] * (dims[1] - 1);
             triangleCoordIndices = new IntLargeArray(nTriangleIndices, false);
             if (surfaceOrientation)
                 for (long i = 0, k = 0; i < dims[1] - 1; i++)
                     for (long j = 0; j < dims[0]; j++, k += 2) {
-                        triangleCoordIndices.setLong_safe(k, i * dims[0] + j);   //[k] = i * dims[0] + j;
-                        triangleCoordIndices.setLong_safe(k+1, (i + 1) * dims[0] + j);  //[k + 1] = (i + 1) * dims[0] + j;
+                        triangleCoordIndices.setLong_safe(k, i * dims[0] + j);   
+                        triangleCoordIndices.setLong_safe(k+1, (i + 1) * dims[0] + j);  
                     }
             else {
                 for (int i = 0, k = 0; i < dims[1] - 1; i++)
                     for (int j = 0; j < dims[0]; j++, k += 2) {
-                        triangleCoordIndices.setLong_safe(k, (i + 1) * dims[0] + j);//[k] = (i + 1) * dims[0] + j;
-                        triangleCoordIndices.setLong_safe(k+1, i * dims[0] + j);//[k + 1] = i * dims[0] + j;
+                        triangleCoordIndices.setLong_safe(k, (i + 1) * dims[0] + j);
+                        triangleCoordIndices.setLong_safe(k+1, i * dims[0] + j);
                     }
             }
         }
@@ -181,7 +181,7 @@ public class RegularField3DGeometry extends RegularFieldGeometry
             }
             if (!surfaceOrientation)
                 for (long i = 0; i < normals.length(); i++)
-                    normals.setFloat_safe(i, - normals.getFloat_safe(i));//[i] = -normals[i];
+                    normals.setFloat_safe(i, - normals.getFloat_safe(i));
             if (triangleArr != null) {
                 triangleArr.setCoordRefFloat(coords.getData());
                 triangleArr.setNormalRefFloat(normals.getData());

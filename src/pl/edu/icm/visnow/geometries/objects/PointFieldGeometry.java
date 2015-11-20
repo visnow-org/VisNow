@@ -139,7 +139,6 @@ public class PointFieldGeometry extends FieldGeometry
     {
         if (inField == null)
             return false;
-        FloatLargeArray fldCoords = inField.getCurrentCoords();
         field = inField;
         return true;
     }
@@ -164,7 +163,7 @@ public class PointFieldGeometry extends FieldGeometry
             long m = 0;
             for (long j = 0; j < dims[0]; j++) {
                 if (mask.getByte(j) == 1)
-                    coordIndices.set_safe(m++, j);           //[m++] = j;
+                    coordIndices.set_safe(m++, j);           
             }
         }
     }
