@@ -167,8 +167,8 @@ public class VisNowRegularFieldWriterCore extends FieldWriterCore
                     //String entry = da.getName().replace(' ', '_').replace('.', '_') +
                     //    "                                                                         ";
                     //contentWriter.print(" " + (entry).substring(0, da.getVectorLength() * dataFormLengths[da.getType().getValue()] - 1));
-                    
-                    contentWriter.print(""+da.getName()+"\t");
+
+                    contentWriter.print("" + da.getName() + "\t");
                 }
                 contentWriter.println();
                 headerWriter.println();
@@ -207,19 +207,19 @@ public class VisNowRegularFieldWriterCore extends FieldWriterCore
                         vlens[iCol] = da.getVectorLength();
                         switch (types[iCol]) {
                             case FIELD_DATA_BYTE:
-                                byteArrs[iCol] = (byte[])regularInField.getComponent(i).getRawArray().getData();
+                                byteArrs[iCol] = (byte[]) regularInField.getComponent(i).getRawArray().getData();
                                 break;
                             case FIELD_DATA_SHORT:
-                                shortArrs[iCol] = (short[])regularInField.getComponent(i).getRawArray().getData();
+                                shortArrs[iCol] = (short[]) regularInField.getComponent(i).getRawArray().getData();
                                 break;
                             case FIELD_DATA_INT:
-                                intArrs[iCol] = (int[])regularInField.getComponent(i).getRawArray().getData();
+                                intArrs[iCol] = (int[]) regularInField.getComponent(i).getRawArray().getData();
                                 break;
                             case FIELD_DATA_FLOAT:
-                                floatArrs[iCol] = (float[])regularInField.getComponent(i).getRawArray().getData();
+                                floatArrs[iCol] = (float[]) regularInField.getComponent(i).getRawArray().getData();
                                 break;
                             case FIELD_DATA_DOUBLE:
-                                dblArrs[iCol] = (double[])regularInField.getComponent(i).getRawArray().getData();
+                                dblArrs[iCol] = (double[]) regularInField.getComponent(i).getRawArray().getData();
                                 break;
                         }
                     }
@@ -279,8 +279,8 @@ public class VisNowRegularFieldWriterCore extends FieldWriterCore
 //                        String entry = da.getName().replace(' ', '_').replace('.', '_') +
 //                            "                                                                         ";
 //                        contentWriter.print(" " + (entry).substring(0, da.getVectorLength() * dataFormLengths[da.getType().getValue()] - 1));
-                        
-                        contentWriter.print(""+da.getName()+"\t");
+
+                        contentWriter.print("" + da.getName() + "\t");
                     }
                     contentWriter.println();
                     headerWriter.println();
@@ -446,8 +446,7 @@ public class VisNowRegularFieldWriterCore extends FieldWriterCore
                 headerWriter.printf(Locale.US, "user extent x %10.4e %10.4e %s%n", userExtents[0][0], userExtents[1][0], cu[0]);
                 headerWriter.printf(Locale.US, "user extent y %10.4e %10.4e %s%n", userExtents[0][1], userExtents[1][1], cu[1]);
                 headerWriter.printf(Locale.US, "user extent z %10.4e %10.4e %s%n", userExtents[0][2], userExtents[1][2], cu[2]);
-            }
-            else {
+            } else {
                 headerWriter.printf(Locale.US, "user extent x %10.4e %10.4e%n", userExtents[0][0], userExtents[1][0]);
                 headerWriter.printf(Locale.US, "user extent y %10.4e %10.4e%n", userExtents[0][1], userExtents[1][1]);
                 headerWriter.printf(Locale.US, "user extent z %10.4e %10.4e%n", userExtents[0][2], userExtents[1][2]);
@@ -469,11 +468,11 @@ public class VisNowRegularFieldWriterCore extends FieldWriterCore
                     } else
                         headerWriter.print(", vector " + da.getVectorLength());
                 if (da.getUnit() != null && !da.getUnit().isEmpty())
-                    headerWriter.print(", unit " + da.getUnit());   
-                headerWriter.printf(", preferred_min " + EngineeringFormattingUtils.format(da.getPreferredMinValue()));
-                headerWriter.printf(", preferred_max " + EngineeringFormattingUtils.format(da.getPreferredMaxValue()));
-                headerWriter.printf(", preferred_phys_min " + EngineeringFormattingUtils.format(da.getPreferredPhysMinValue()));
-                headerWriter.printf(", preferred_phys_max " + EngineeringFormattingUtils.format(da.getPreferredPhysMaxValue()));
+                    headerWriter.print(", unit " + da.getUnit());
+                headerWriter.print(", preferred_min " + da.getPreferredMinValue());
+                headerWriter.print(", preferred_max " + da.getPreferredMaxValue());
+                headerWriter.print(", preferred_phys_min " + da.getPreferredPhysMinValue());
+                headerWriter.print(", preferred_phys_max " + da.getPreferredPhysMaxValue());
                 if (da.getUserData() != null) {
                     headerWriter.print(", user:");
                     String[] udata = da.getUserData();
