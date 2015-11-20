@@ -142,11 +142,7 @@ public class RegularField1DGeometry extends RegularFieldGeometry
             return;
         boolean detach = geometry.postdetach();
         nNodes = dims[0];
-//        lineStripCounts = new int[]{
-//            dims[0]
-//        };
-        lineStripCounts = new IntLargeArray(1);
-        lineStripCounts.setInt_safe(0,dims[0]);
+        lineStripCounts = new IntLargeArray(new int[]{dims[0]});
         polyline = new LineStripArray((int)nNodes, GeometryArray.COORDINATES | GeometryArray.BY_REFERENCE, lineStripCounts.getData());
         setStandardCapabilities(polyline);
         if (detach)
@@ -159,12 +155,7 @@ public class RegularField1DGeometry extends RegularFieldGeometry
             return;
         boolean detach = geometry.postdetach();
         nNodes = dims[0];
-//        lineStripCounts = new int[]{
-//            dims[0]
-//        };
-        lineStripCounts = new IntLargeArray(1);
-        lineStripCounts.setInt_safe(0,dims[0]);
-        
+        lineStripCounts = new IntLargeArray(new int[]{dims[0]});        
         polyline = new LineStripArray((int)nNodes, GeometryArray.COORDINATES | GeometryArray.COLOR_4 | GeometryArray.BY_REFERENCE, lineStripCounts.getData());
         setStandardCapabilities(polyline);
         if (detach)
@@ -175,23 +166,23 @@ public class RegularField1DGeometry extends RegularFieldGeometry
     {
         if (regularField.getCurrentMask() == null) {
             nNodePoints = dims[0];
-            coordIndices = new IntLargeArray(nNodePoints, true);
-            int k = 0;
-            for (int j = 0; j < dims[0]; j++, k++) {
-                coordIndices.set_safe(k, j);
+            coordIndices = new IntLargeArray(nNodePoints, false);
+            long k = 0;
+            for (long j = 0; j < dims[0]; j++, k++) {
+                coordIndices.setLong_safe(k, j);
             }
         } else {
             LogicLargeArray mask = field.getCurrentMask();
             nNodePoints = 0;
-            for (int i = 0; i < mask.length(); i++) {
+            for (long i = 0; i < mask.length(); i++) {
                 if (mask.getByte(i) == 1)
                     nNodePoints++;
             }
             coordIndices = new IntLargeArray(nNodePoints, true);
-            int m = 0;
-            for (int j = 0; j < dims[0]; j++) {
+            long m = 0;
+            for (long j = 0; j < dims[0]; j++) {
                 if (mask.getByte(j) == 1)
-                    coordIndices.set_safe(m++, j); 
+                    coordIndices.setLong_safe(m++, j); 
             }
         }
     }

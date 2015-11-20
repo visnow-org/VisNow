@@ -148,21 +148,21 @@ public class PointFieldGeometry extends FieldGeometry
     {
         if (field.getCurrentMask() == null) {
             nNodePoints = dims[0];
-            coordIndices = new IntLargeArray(nNodePoints, true);
-            int k = 0;
-            for (int j = 0; j < dims[0]; j++, k++) {
-                coordIndices.set_safe(k, j);    
+            coordIndices = new IntLargeArray(nNodePoints, false);
+            long k = 0;
+            for (long j = 0; j < dims[0]; j++, k++) {
+                coordIndices.setLong_safe(k, j);    
             }
         } else {
             LogicLargeArray mask = field.getCurrentMask();
             nNodePoints = 0;
-            for (int i = 0; i < mask.length(); i++) {
+            for (long i = 0; i < mask.length(); i++) {
                 if (mask.getByte(i) == 1)
                     nNodePoints++;
             }
             coordIndices = new IntLargeArray(nNodePoints, true);
-            int m = 0;
-            for (int j = 0; j < dims[0]; j++) {
+            long m = 0;
+            for (long j = 0; j < dims[0]; j++) {
                 if (mask.getByte(j) == 1)
                     coordIndices.set_safe(m++, j);           //[m++] = j;
             }
