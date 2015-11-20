@@ -577,7 +577,7 @@ public class RegularField2DGeometry extends RegularFieldGeometry
         {
             boolean detach = geometry.postdetach();
             coords = regularField.get3DCoords();
-            normals = regularField.getNormals() == null ? null : regularField.getNormals();
+            normals = regularField.getNormals() == null ? null : regularField.getNormals().clone();
             if (renderingParams.getSurfaceOrientation() != lastSurfaceOrientation)
                 for (long i = 0; i < normals.length(); i++)
                     normals.setFloat_safe(i, -normals.getFloat_safe(i));

@@ -55,6 +55,8 @@ import pl.edu.icm.jscic.Field;
 import pl.edu.icm.jscic.RegularField;
 import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
+import pl.edu.icm.jlargearrays.IntLargeArray;
+import static pl.edu.icm.jlargearrays.LargeArrayUtils.arraycopy;
 import pl.edu.icm.jlargearrays.LogicLargeArray;
 import pl.edu.icm.visnow.geometries.objects.generics.OpenAppearance;
 import pl.edu.icm.visnow.geometries.objects.generics.OpenBranchGroup;
@@ -87,12 +89,12 @@ public class RegularField3DGeometry extends RegularFieldGeometry
     {
         private RegularField fld = null;
         
-        private float[] coords = null;
-        private float[] normals = null;
+        private FloatLargeArray coords = null;
+        private FloatLargeArray normals = null;
         private int[] dims;
-        private int nNodes;
-        private int nTriangleStrips, nTriangleIndices;
-        private int[] triangleStripCounts, triangleCoordIndices;
+        private long nNodes;
+        private long nTriangleStrips, nTriangleIndices;
+        private IntLargeArray triangleStripCounts, triangleCoordIndices;
         private boolean surfaceOrientation = true;
         private IndexedTriangleStripArray triangleArr = null;
         private byte[] colors = null;
@@ -102,7 +104,7 @@ public class RegularField3DGeometry extends RegularFieldGeometry
             fld = inField;
             dims = fld.getDims();
             nNodes = dims[0] * dims[1];
-            coords = fld.get3DCoords().getData();
+            coords = fld.get3DCoords();
             updateGeometry();
         }
 
@@ -114,22 +116,22 @@ public class RegularField3DGeometry extends RegularFieldGeometry
         private void generateTriangleIndices()
         {
             nTriangleStrips = dims[1] - 1;
-            triangleStripCounts = new int[nTriangleStrips];
-            for (int i = 0; i < nTriangleStrips; i++)
-                triangleStripCounts[i] = 2 * dims[0];
+            triangleStripCounts = new IntLargeArray(nTriangleStrips,false);
+            for (long i = 0; i < nTriangleStrips; i++)
+                triangleStripCounts.setInt_safe(i, 2 * dims[0]);//[i] = 2 * dims[0];
             nTriangleIndices = 2 * dims[0] * (dims[1] - 1);
-            triangleCoordIndices = new int[nTriangleIndices];
+            triangleCoordIndices = new IntLargeArray(nTriangleIndices, false);
             if (surfaceOrientation)
-                for (int i = 0, k = 0; i < dims[1] - 1; i++)
-                    for (int j = 0; j < dims[0]; j++, k += 2) {
-                        triangleCoordIndices[k] = i * dims[0] + j;
-                        triangleCoordIndices[k + 1] = (i + 1) * dims[0] + j;
+                for (long i = 0, k = 0; i < dims[1] - 1; i++)
+                    for (long j = 0; j < dims[0]; j++, k += 2) {
+                        triangleCoordIndices.setLong_safe(k, i * dims[0] + j);   //[k] = i * dims[0] + j;
+                        triangleCoordIndices.setLong_safe(k+1, (i + 1) * dims[0] + j);  //[k + 1] = (i + 1) * dims[0] + j;
                     }
             else {
                 for (int i = 0, k = 0; i < dims[1] - 1; i++)
                     for (int j = 0; j < dims[0]; j++, k += 2) {
-                        triangleCoordIndices[k] = (i + 1) * dims[0] + j;
-                        triangleCoordIndices[k + 1] = i * dims[0] + j;
+                        triangleCoordIndices.setLong_safe(k, (i + 1) * dims[0] + j);//[k] = (i + 1) * dims[0] + j;
+                        triangleCoordIndices.setLong_safe(k+1, i * dims[0] + j);//[k + 1] = i * dims[0] + j;
                     }
             }
         }
@@ -141,32 +143,32 @@ public class RegularField3DGeometry extends RegularFieldGeometry
             generateTriangleIndices();
             if (nTriangleStrips == 0)
                 return;
-            triangleArr = new IndexedTriangleStripArray(nNodes,
+            triangleArr = new IndexedTriangleStripArray((int)nNodes,
                     GeometryArray.COORDINATES |
                     GeometryArray.NORMALS |
                     GeometryArray.COLOR_4 |
                     GeometryArray.USE_COORD_INDEX_ONLY |
                     GeometryArray.BY_REFERENCE,
-                    nTriangleIndices, triangleStripCounts);
+                    (int)nTriangleIndices, triangleStripCounts.getData());
             setIndexingCapabilities(triangleArr);
             setStandardCapabilities(triangleArr);
-            triangleArr.setCoordinateIndices(0, triangleCoordIndices);
+            triangleArr.setCoordinateIndices(0, triangleCoordIndices.getData());
         }
 
         public void updateCoords()
         {
             if (fld == null)
                 return;
-            coords = fld.get3DCoords().getData();
-            normals = fld.getNormals() == null ? null : fld.getNormals().getFloatData();
+            coords = fld.get3DCoords();
+            normals = fld.getNormals() == null ? null : fld.getNormals().clone();
             if (normals == null) {
-                normals = new float[coords.length];
+                normals = new FloatLargeArray(coords.length(),true);
                 float[] v = new float[3];
                 float[] v0 = new float[3];
                 float[] v1 = new float[3];
                 for (int i = 0; i < v1.length; i++) {
-                    v1[i] = coords[6 + i] - coords[i];
-                    v0[i] = coords[3 + i] - coords[i];
+                    v1[i] = coords.getFloat_safe(6 + i) - coords.getFloat_safe(i);
+                    v0[i] = coords.getFloat_safe(3 + i) - coords.getFloat_safe(i);
                 }
                 v[0] = v0[1] * v1[2] - v0[2] * v0[1];
                 v[1] = v0[2] * v1[0] - v0[0] * v0[2];
@@ -174,15 +176,15 @@ public class RegularField3DGeometry extends RegularFieldGeometry
                 float vn = (float)Math.sqrt(v[0] * v[0] + v[1] * v[1] + v[2] * v[2]);
                 for (int i = 0; i < v.length; i++)
                     v[i] /= vn;
-                for (int i = 0; i < normals.length; i += 3) 
-                    System.arraycopy(v, 0, normals, i, 3);
+                for (long i = 0; i < normals.length(); i += 3) 
+                    arraycopy(v, 0, normals, i, 3);
             }
             if (!surfaceOrientation)
-                for (int i = 0; i < normals.length; i++)
-                    normals[i] = -normals[i];
+                for (long i = 0; i < normals.length(); i++)
+                    normals.setFloat_safe(i, - normals.getFloat_safe(i));//[i] = -normals[i];
             if (triangleArr != null) {
-                triangleArr.setCoordRefFloat(coords);
-                triangleArr.setNormalRefFloat(normals);
+                triangleArr.setCoordRefFloat(coords.getData());
+                triangleArr.setNormalRefFloat(normals.getData());
             }
         }
 
