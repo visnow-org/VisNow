@@ -176,7 +176,7 @@ public class IrregularFieldGeometry extends FieldGeometry
         this.coords = coords;
         if (field != null)
             for (int i = 0; i < field.getNCellSets(); i++)
-                cellSetGeometries.get(i).updateCoords(coords.getData());
+                cellSetGeometries.get(i).updateCoords(coords);
         if (detach)
             geometry.postattach();
     }
