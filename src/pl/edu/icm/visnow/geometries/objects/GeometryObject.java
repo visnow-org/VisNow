@@ -472,7 +472,7 @@ public class GeometryObject implements GeometryParent, Comparable
         drawLocal2D(vGraphics, localToWindow, w, h);
         for (Geometry2D geometry2D : geometries2D)
             if (geometry2D != null)
-                geometry2D.draw2D(vGraphics, localToWindow, h, w);
+                geometry2D.draw2D(vGraphics, localToWindow, w, h);
         vGraphics.setColor(c);
         vGraphics.setFont(f);
     }

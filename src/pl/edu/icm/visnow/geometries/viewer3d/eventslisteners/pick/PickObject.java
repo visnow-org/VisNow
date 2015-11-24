@@ -183,8 +183,7 @@ public class PickObject implements PickTypeListener, PointerChangeListener
 
         this.pickCanvas = new PickCanvas(canvas, objScene);
         this.pickCanvas.setMode(PickInfo.PICK_GEOMETRY);
-        this.pickCanvas.setFlags(PickInfo.NODE | PickInfo.CLOSEST_INTERSECTION_POINT);
-
+        this.pickCanvas.setFlags(PickInfo.NODE | PickInfo.CLOSEST_INTERSECTION_POINT | PickInfo.CLOSEST_GEOM_INFO);
         this.canvas = canvas;
         this.rootGeomObject = rootGeomObject;
         this.objRotate = objRotate;
@@ -360,13 +359,15 @@ public class PickObject implements PickTypeListener, PointerChangeListener
     public void consume2DSelectModule(int X, int Y)
     {
         pickCanvas.setShapeLocation(X, Y);
-        handleSelectModule();
+        handleSelectModule(X, Y);
     }
 
     /**
      * SHOULD BE CALLED ONLY BY consume2DSelectModule and consume3DSelectModule.
+     * @param X screen location of pick
+     * @param Y screen location of pick
      */
-    protected void handleSelectModule()
+    protected void handleSelectModule(int X, int Y)
     {
         PickInfo[] pickInfos = pickCanvas.pickAllSorted();
         if (pickInfos != null) {
@@ -390,7 +391,7 @@ public class PickObject implements PickTypeListener, PointerChangeListener
                             VisualizationModule vm = vmId.getModule();
                             if (application != null)
                                 application.getFrames().getGuiPanel().selectModule(vmId.getModuleId());
-                            vm.processPickInfo(pickedCSName, pickInfo);
+                            vm.processPickInfo(pickedCSName, pickInfo, X, Y);
                             currentObj = vm.getOutObject();
                         }
                         break pickCheck;
@@ -441,7 +442,7 @@ public class PickObject implements PickTypeListener, PointerChangeListener
             break;
 
         }
-        handleSelectModule();
+        handleSelectModule(-1, -1);
     }
 
     protected int moduleMode = 2;

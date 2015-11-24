@@ -416,7 +416,7 @@ public class Display3DPanel
         };
         canvas.setStereoEnable(false);
         add("Center", canvas);
-
+     
         pickObject = new PickObject(canvas, objScene,
                                     rootObject.getGeometryObj(), objRotate);
 
@@ -428,7 +428,7 @@ public class Display3DPanel
                 if (evt.getButton() == MouseEvent.BUTTON1) {
                     if (evt.getClickCount() > 1) 
                         reset();
-                    else if ((evt.getModifiers() & MouseEvent.CTRL_MASK) != 0)
+                    else if ((evt.getModifiers() & MouseEvent.CTRL_MASK) != 0) 
                         pickObject.consume2DSelectModule(evt.getX(),
                                                          evt.getY());
                     rootObject.firePickChanged(evt, locToWin);
@@ -911,7 +911,8 @@ public class Display3DPanel
 
     private void formKeyTyped(KeyEvent evt)
     {
-        if (evt.getKeyChar() == ' ') {
+        switch (evt.getKeyChar()) {
+        case ' ':
             if (controlsFrame != null) {
                 controlsFrame.setBounds(30, 30, 260, 540);
                 controlsFrame.setVisible(true);
@@ -922,28 +923,41 @@ public class Display3DPanel
                 transientControlsFrame.setExtendedState(Frame.NORMAL);
             } else if (application != null) {
                 application.getFrames().getGuiPanel().selectModule(name);
-            }
-        } else if (evt.getKeyChar() == 'c') {
+            }   break;
+        case 'c':
             moveCamera();
-        } else if (evt.getKeyChar() == 'o') {
+            break;
+        case 'o':
             moveScene();
-        } else if (evt.getKeyChar() == 'p') {
-            boolean p = perspective;
-            controlsPanel.togglePerspective();
-            setDisplayMode(!p);
-        } else if (evt.getKeyChar() == 's') {
-            boolean p = stereoActive;
-            controlsPanel.toggleStereo();
-            setStereoEnable(!p);
-        } else if (evt.getKeyChar() == 'f') {
-            controlsPanel.fullScreenToggle();            
-        } else if (evt.getKeyChar() == '.') {
+            break;
+        case 'p':
+            {
+                boolean p = perspective;
+                controlsPanel.togglePerspective();
+                setDisplayMode(!p);
+                break;
+            }
+        case 's':
+            {
+                boolean p = stereoActive;
+                controlsPanel.toggleStereo();
+                setStereoEnable(!p);
+                break;
+            }
+        case 'f':
+            controlsPanel.fullScreenToggle();
+            break;
+        case '.':
             controlsPanel.togglePick3D();
             setPick3DActive(!pickObject.isActive());
             if (pickObject.isActive())
                 pickObject.setExtents(rootExtents);
-        } else if (evt.getKeyChar() == 'm') {
+            break;
+        case 'm':
             moveCurrentObject();
+            break;
+        default:
+            break;
         }
     }
 
@@ -965,50 +979,47 @@ public class Display3DPanel
 
         if (evt.getModifiers() == 0) {
             switch (evt.getKeyCode()) {
-                case CAMERA_UP_KEY:
-                    cameraUpKeyPressed = false;
-                    processCameraKeys(evt);
-                    break;
-                case CAMERA_DOWN_KEY:
-                    cameraDownKeyPressed = false;
-                    processCameraKeys(evt);
-                    break;
-                case CAMERA_LEFT_KEY:
-                    cameraLeftKeyPressed = false;
-                    processCameraKeys(evt);
-                    break;
-                case CAMERA_RIGHT_KEY:
-                    cameraRightKeyPressed = false;
-                    processCameraKeys(evt);
-                    break;
-                case CAMERA_FORWARD_KEY:
-                    cameraForwardKeyPressed = false;
-                    processCameraKeys(evt);
-                    break;
-                case CAMERA_BACKWARD_KEY:
-                    cameraBackwardKeyPressed = false;
-                    processCameraKeys(evt);
-                    break;
-                case KeyEvent.VK_BACK_SPACE:
-                    reset();
-                    break;
-                default:
-                    break;
+            case CAMERA_UP_KEY:
+                cameraUpKeyPressed = false;
+                processCameraKeys(evt);
+                break;
+            case CAMERA_DOWN_KEY:
+                cameraDownKeyPressed = false;
+                processCameraKeys(evt);
+                break;
+            case CAMERA_LEFT_KEY:
+                cameraLeftKeyPressed = false;
+                processCameraKeys(evt);
+                break;
+            case CAMERA_RIGHT_KEY:
+                cameraRightKeyPressed = false;
+                processCameraKeys(evt);
+                break;
+            case CAMERA_FORWARD_KEY:
+                cameraForwardKeyPressed = false;
+                processCameraKeys(evt);
+                break;
+            case CAMERA_BACKWARD_KEY:
+                cameraBackwardKeyPressed = false;
+                processCameraKeys(evt);
+                break;
+            case KeyEvent.VK_BACK_SPACE:
+                reset();
+                break;
+            default:
+                break;
             }
-        } else {
-            if((evt.getModifiers() & KeyEvent.CTRL_MASK) != 0) {
-                switch (evt.getKeyCode()) {
-                    case KeyEvent.VK_F:
-                        showFPS = !showFPS;
-                        forceRender();
-                        break;
-                    case KeyEvent.VK_I:
-                        showRendererInfo = !showRendererInfo;
-                        forceRender();
-                        break;
-                }            
+        } else if ((evt.getModifiers() & KeyEvent.CTRL_MASK) != 0)
+            switch (evt.getKeyCode()) {
+            case KeyEvent.VK_F:
+                showFPS = !showFPS;
+                forceRender();
+                break;
+            case KeyEvent.VK_I:
+                showRendererInfo = !showRendererInfo;
+                forceRender();
+                break;
             }
-        }
 
     }
 
@@ -1034,82 +1045,82 @@ public class Display3DPanel
         Transform3D rot = new Transform3D();
         if (isMoveCameraMode()) {
             switch (evt.getKeyCode()) {
-                case CAMERA_UP_KEY:
-                case KeyEvent.VK_UP:
-                case KeyEvent.VK_KP_UP:
-                case KeyEvent.VK_NUMPAD8:
-                    cameraUpKeyPressed = true;
-                    processCameraKeys(evt);
-                    break;
-                case CAMERA_DOWN_KEY:
-                case KeyEvent.VK_DOWN:
-                case KeyEvent.VK_KP_DOWN:
-                case KeyEvent.VK_NUMPAD2:
-                    cameraDownKeyPressed = true;
-                    processCameraKeys(evt);
-                    break;
-                case CAMERA_LEFT_KEY:
-                case KeyEvent.VK_LEFT:
-                case KeyEvent.VK_KP_LEFT:
-                case KeyEvent.VK_NUMPAD4:
-                    cameraLeftKeyPressed = true;
-                    processCameraKeys(evt);
-                    break;
-                case CAMERA_RIGHT_KEY:
-                case KeyEvent.VK_RIGHT:
-                case KeyEvent.VK_KP_RIGHT:
-                case KeyEvent.VK_NUMPAD6:
-                    cameraRightKeyPressed = true;
-                    processCameraKeys(evt);
-                    break;
-                case CAMERA_FORWARD_KEY:
-                case KeyEvent.VK_PAGE_UP:
-                case KeyEvent.VK_NUMPAD9:
-                    cameraForwardKeyPressed = true;
-                    processCameraKeys(evt);
-                    break;
-                case CAMERA_BACKWARD_KEY:
-                case KeyEvent.VK_PAGE_DOWN:
-                case KeyEvent.VK_NUMPAD3:
-                    cameraBackwardKeyPressed = true;
-                    processCameraKeys(evt);
-                    break;
-                default:
-                    break;
+            case CAMERA_UP_KEY:
+            case KeyEvent.VK_UP:
+            case KeyEvent.VK_KP_UP:
+            case KeyEvent.VK_NUMPAD8:
+                cameraUpKeyPressed = true;
+                processCameraKeys(evt);
+                break;
+            case CAMERA_DOWN_KEY:
+            case KeyEvent.VK_DOWN:
+            case KeyEvent.VK_KP_DOWN:
+            case KeyEvent.VK_NUMPAD2:
+                cameraDownKeyPressed = true;
+                processCameraKeys(evt);
+                break;
+            case CAMERA_LEFT_KEY:
+            case KeyEvent.VK_LEFT:
+            case KeyEvent.VK_KP_LEFT:
+            case KeyEvent.VK_NUMPAD4:
+                cameraLeftKeyPressed = true;
+                processCameraKeys(evt);
+                break;
+            case CAMERA_RIGHT_KEY:
+            case KeyEvent.VK_RIGHT:
+            case KeyEvent.VK_KP_RIGHT:
+            case KeyEvent.VK_NUMPAD6:
+                cameraRightKeyPressed = true;
+                processCameraKeys(evt);
+                break;
+            case CAMERA_FORWARD_KEY:
+            case KeyEvent.VK_PAGE_UP:
+            case KeyEvent.VK_NUMPAD9:
+                cameraForwardKeyPressed = true;
+                processCameraKeys(evt);
+                break;
+            case CAMERA_BACKWARD_KEY:
+            case KeyEvent.VK_PAGE_DOWN:
+            case KeyEvent.VK_NUMPAD3:
+                cameraBackwardKeyPressed = true;
+                processCameraKeys(evt);
+                break;
+            default:
+                break;
             }
         } else {
             switch (evt.getKeyCode()) {
-                case KeyEvent.VK_NUMPAD5:
-                    reset();
-                    break;
-                case KeyEvent.VK_DOWN:
-                case KeyEvent.VK_KP_DOWN:
-                case KeyEvent.VK_NUMPAD2:
-                    rot.rotX(dAngle);
-                    break;
-                case KeyEvent.VK_UP:
-                case KeyEvent.VK_KP_UP:
-                case KeyEvent.VK_NUMPAD8:
-                    rot.rotX(-dAngle);
-                    break;
-                case KeyEvent.VK_LEFT:
-                case KeyEvent.VK_KP_LEFT:
-                case KeyEvent.VK_NUMPAD4:
-                    rot.rotY(-dAngle);
-                    break;
-                case KeyEvent.VK_RIGHT:
-                case KeyEvent.VK_KP_RIGHT:
-                case KeyEvent.VK_NUMPAD6:
-                    rot.rotY(dAngle);
-                    break;
-                case KeyEvent.VK_PAGE_UP:
-                case KeyEvent.VK_NUMPAD9:
-                    rot.rotZ(dAngle);
-                    break;
-                case KeyEvent.VK_PAGE_DOWN:
-                case KeyEvent.VK_NUMPAD3:
-                    rot.rotZ(-dAngle);
-                    break;
+            case KeyEvent.VK_NUMPAD5:
+                reset();
+                break;
+            case KeyEvent.VK_DOWN:
+            case KeyEvent.VK_KP_DOWN:
+            case KeyEvent.VK_NUMPAD2:
+                rot.rotX(dAngle);
+                break;
+            case KeyEvent.VK_UP:
+            case KeyEvent.VK_KP_UP:
+            case KeyEvent.VK_NUMPAD8:
+                rot.rotX(-dAngle);
+                break;
+            case KeyEvent.VK_LEFT:
+            case KeyEvent.VK_KP_LEFT:
+            case KeyEvent.VK_NUMPAD4:
+                rot.rotY(-dAngle);
+                break;
+            case KeyEvent.VK_RIGHT:
+            case KeyEvent.VK_KP_RIGHT:
+            case KeyEvent.VK_NUMPAD6:
+                rot.rotY(dAngle);
+                break;
+            case KeyEvent.VK_PAGE_UP:
+            case KeyEvent.VK_NUMPAD9:
+                rot.rotZ(dAngle);
+                break;
+            case KeyEvent.VK_PAGE_DOWN:
+            case KeyEvent.VK_NUMPAD3:
+                rot.rotZ(-dAngle);
+                break;
             }
             rot.mul(tempTransform);
             objRotate.setTransform(rot);

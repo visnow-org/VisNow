@@ -470,10 +470,10 @@ public class VisNowRegularFieldWriterCore extends FieldWriterCore
                         headerWriter.print(", vector " + da.getVectorLength());
                 if (da.getUnit() != null && !da.getUnit().isEmpty())
                     headerWriter.print(", unit " + da.getUnit());   
-                headerWriter.printf(", preferred_min " + EngineeringFormattingUtils.format(da.getPreferredMinValue()));
-                headerWriter.printf(", preferred_max " + EngineeringFormattingUtils.format(da.getPreferredMaxValue()));
-                headerWriter.printf(", preferred_phys_min " + EngineeringFormattingUtils.format(da.getPreferredPhysMinValue()));
-                headerWriter.printf(", preferred_phys_max " + EngineeringFormattingUtils.format(da.getPreferredPhysMaxValue()));
+                headerWriter.print(", preferred_min " + da.getPreferredMinValue());
+                headerWriter.print(", preferred_max " + da.getPreferredMaxValue());
+                headerWriter.print(", preferred_phys_min " + da.getPreferredPhysMinValue());
+                headerWriter.print(", preferred_phys_max " + da.getPreferredPhysMaxValue());
                 if (da.getUserData() != null) {
                     headerWriter.print(", user:");
                     String[] udata = da.getUserData();

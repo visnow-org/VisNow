@@ -100,6 +100,7 @@ public class ComputeRegularFieldStreamlines extends StreamlinesCore
     private FloatLargeArray fldCoords = null;
     private FloatLargeArray pullVects = null;
     private float indexRadius = 1;
+    private boolean isAffineTrivial = false;
 
     /**
      * Creates a new instance of ComputeRegularFieldStreamlines
@@ -118,7 +119,7 @@ public class ComputeRegularFieldStreamlines extends StreamlinesCore
         indexRadius = (float) sqrt(indexRadius);
         affine = inField.getAffine();
         fldCoords = inField.getCurrentCoords() == null ? null : inField.getCurrentCoords();
-        if (fldCoords == null)
+        if (fldCoords == null) 
             invAffine = inField.getInvAffine();
         else {
             invAffine = new float[4][3];
@@ -128,6 +129,7 @@ public class ComputeRegularFieldStreamlines extends StreamlinesCore
                 invAffine[i][i] = 1;
             }
         }
+        isAffineTrivial = fldCoords != null;
         nThreads = pl.edu.icm.visnow.system.main.VisNow.availableProcessors();
     }
     
@@ -678,20 +680,22 @@ public class ComputeRegularFieldStreamlines extends StreamlinesCore
 
     private class RegularVectInterpolate implements Deriv
     {
-
         @Override
         public float[] derivn(float[] y) throws Exception
         {
             float[] p = new float[y.length];
             float[] q = new float[3];
-            for (int i = 0; i < y.length; i++)
-                p[i] = y[i] - affine[3][i];
-            for (int i = 0; i < dims.length; i++) {
-                q[i] = 0;
-                for (int j = 0; j < p.length; j++)
-                    q[i] += invAffine[j][i] * p[j];
-                if (q[i] < 0 || q[i] >= dims[i])
-                    return null;
+            System.arraycopy(y, 0, p, 0, y.length);
+            if (!isAffineTrivial) {
+                for (int i = 0; i < y.length; i++)
+                    p[i] = y[i] - affine[3][i];
+                for (int i = 0; i < dims.length; i++) {
+                    q[i] = 0;
+                    for (int j = 0; j < p.length; j++)
+                        q[i] += invAffine[j][i] * p[j];
+                    if (q[i] < 0 || q[i] >= dims[i])
+                        return null;
+                }
             }
             p = inField.getInterpolatedData(pullVects, q[0], q[1], q[2]);
             return p;

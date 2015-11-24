@@ -230,7 +230,7 @@ public abstract class VisualizationModule extends ModuleCore implements RenderWi
         System.out.println(pickedItemName + " " + info);
     }
 
-    public void processPickInfo(String pickedItemName, PickInfo info)
+    public void processPickInfo(String pickedItemName, PickInfo info, int screenX, int screenY)
     {
 
     }
