@@ -176,18 +176,18 @@ public class RegularFieldIsosurface extends IsosurfaceEngine
             l = low[2] + ll * d[2];
             if (ll == 0) {
                 if (data.getVectorLength() > 1)
-                    inDataOrig[0] = in.get2DNormSlice(comp, 2, l).getData();
+                    inDataOrig[0] = in.getCurrent2DNormSlice(comp, 2, l).getData();
                 else
-                    inDataOrig[0] = in.get2DFloatSlice(comp, 2, l).getData();
+                    inDataOrig[0] = in.getCurrent2DFloatSlice(comp, 2, l).getData();
                 for (j = k = 0; j < reducedDims[1]; j++)
                     for (i = 0, m = (int) ((j * d[1] + low[1]) * inDims[0] + low[0]); i < reducedDims[0]; i++, k++, m += d[0])
                         currentLayer[0][k] = inDataOrig[0][m];
             } else
                 System.arraycopy(currentLayer[1], 0, currentLayer[0], 0, layerSize);
             if (data.getVectorLength() > 1)
-                inDataOrig[1] = in.get2DNormSlice(comp, 2, l + d[2]).getData();
+                inDataOrig[1] = in.getCurrent2DNormSlice(comp, 2, l + d[2]).getData();
             else
-                inDataOrig[1] = in.get2DFloatSlice(comp, 2, l + d[2]).getData();
+                inDataOrig[1] = in.getCurrent2DFloatSlice(comp, 2, l + d[2]).getData();
             for (j = k = 0; j < reducedDims[1]; j++)
                 for (i = 0, m = (int) ((j * d[1] + low[1]) * inDims[0] + low[0]); i < reducedDims[0]; i++, k++, m += d[0])
                     currentLayer[1][k] = inDataOrig[1][m];

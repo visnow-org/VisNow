@@ -139,7 +139,7 @@ public class SliceImage
 
         if (multiselImage) {
             int component = components[0];
-            FloatLargeArray data = inField.get2DFloatSlice(component, axis, slice);
+            FloatLargeArray data = inField.getCurrent2DFloatSlice(component, axis, slice);
             cMap = ColorMapManager.getInstance().getColorMap1D(ColorMapManager.COLORMAP1D_RAINBOW);
             colorMapLUT = cMap.getRGBByteColorTable();
             float low = 1;
@@ -176,7 +176,7 @@ public class SliceImage
             float s = (float) colorMapSize / (up - low);
             int c;
             float d;
-            FloatLargeArray data = inField.get2DFloatSlice(component, axis, slice);
+            FloatLargeArray data = inField.getCurrent2DFloatSlice(component, axis, slice);
             for (i1 = 0; i1 < n1; i1++) {
                 for (i0 = 0; i0 < n0; i0++) {
                     d = data.getFloat(i1 * n0 + i0);
@@ -200,7 +200,7 @@ public class SliceImage
             float[] up = new float[3];
             for (int j = 0; j < components.length; j++) {
                 int component = components[j];
-                data[j] = inField.get2DFloatSlice(component, axis, slice);
+                data[j] = inField.getCurrent2DFloatSlice(component, axis, slice);
                 low[j] = (float)inField.getComponent(component).getPreferredMinValue();
                 up[j] = (float)inField.getComponent(component).getPreferredMaxValue();
             }
