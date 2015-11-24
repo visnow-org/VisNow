@@ -163,7 +163,7 @@ public class PointFieldGeometry extends FieldGeometry
             long m = 0;
             for (long j = 0; j < dims[0]; j++) {
                 if (mask.getByte(j) == 1)
-                    coordIndices.set_safe(m++, j);           
+                    coordIndices.setLong(m++, j);           
             }
         }
     }

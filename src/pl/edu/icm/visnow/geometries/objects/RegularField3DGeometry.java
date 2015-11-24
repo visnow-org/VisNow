@@ -118,20 +118,20 @@ public class RegularField3DGeometry extends RegularFieldGeometry
             nTriangleStrips = dims[1] - 1;
             triangleStripCounts = new IntLargeArray(nTriangleStrips,false);
             for (long i = 0; i < nTriangleStrips; i++)
-                triangleStripCounts.setInt_safe(i, 2 * dims[0]);
-            nTriangleIndices = 2 * dims[0] * (dims[1] - 1);
+                triangleStripCounts.setInt(i, 2 * dims[0]);
+            nTriangleIndices = 2l * (long)dims[0] * (long)(dims[1] - 1);
             triangleCoordIndices = new IntLargeArray(nTriangleIndices, false);
             if (surfaceOrientation)
                 for (long i = 0, k = 0; i < dims[1] - 1; i++)
                     for (long j = 0; j < dims[0]; j++, k += 2) {
-                        triangleCoordIndices.setLong_safe(k, i * dims[0] + j);   
-                        triangleCoordIndices.setLong_safe(k+1, (i + 1) * dims[0] + j);  
+                        triangleCoordIndices.setLong(k, i * dims[0] + j);   
+                        triangleCoordIndices.setLong(k+1, (i + 1) * dims[0] + j);  
                     }
             else {
                 for (int i = 0, k = 0; i < dims[1] - 1; i++)
                     for (int j = 0; j < dims[0]; j++, k += 2) {
-                        triangleCoordIndices.setLong_safe(k, (i + 1) * dims[0] + j);
-                        triangleCoordIndices.setLong_safe(k+1, i * dims[0] + j);
+                        triangleCoordIndices.setLong(k, (i + 1) * dims[0] + j);
+                        triangleCoordIndices.setLong(k+1, i * dims[0] + j);
                     }
             }
         }
@@ -167,8 +167,8 @@ public class RegularField3DGeometry extends RegularFieldGeometry
                 float[] v0 = new float[3];
                 float[] v1 = new float[3];
                 for (int i = 0; i < v1.length; i++) {
-                    v1[i] = coords.getFloat_safe(6 + i) - coords.getFloat_safe(i);
-                    v0[i] = coords.getFloat_safe(3 + i) - coords.getFloat_safe(i);
+                    v1[i] = coords.getFloat(6 + i) - coords.getFloat(i);
+                    v0[i] = coords.getFloat(3 + i) - coords.getFloat(i);
                 }
                 v[0] = v0[1] * v1[2] - v0[2] * v0[1];
                 v[1] = v0[2] * v1[0] - v0[0] * v0[2];
@@ -181,7 +181,7 @@ public class RegularField3DGeometry extends RegularFieldGeometry
             }
             if (!surfaceOrientation)
                 for (long i = 0; i < normals.length(); i++)
-                    normals.setFloat_safe(i, - normals.getFloat_safe(i));
+                    normals.setFloat(i, - normals.getFloat(i));
             if (triangleArr != null) {
                 triangleArr.setCoordRefFloat(coords.getData());
                 triangleArr.setNormalRefFloat(normals.getData());

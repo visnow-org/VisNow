@@ -68,7 +68,7 @@ public abstract class RegularFieldGeometry extends FieldGeometry
     protected int currentColorMode = -1;
     protected long nTriangleStrips = 0;
     protected int nLineStrips = 0;
-    protected int nNodePoints = 0;
+    protected long nNodePoints = 0;
     protected int[] dims = null;
     protected IntLargeArray lineStripCounts = null;
     protected IntLargeArray triangleStripCounts = null;

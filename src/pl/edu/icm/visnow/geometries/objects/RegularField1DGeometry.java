@@ -169,7 +169,7 @@ public class RegularField1DGeometry extends RegularFieldGeometry
             coordIndices = new IntLargeArray(nNodePoints, false);
             long k = 0;
             for (long j = 0; j < dims[0]; j++, k++) {
-                coordIndices.setLong_safe(k, j);
+                coordIndices.setLong(k, j);
             }
         } else {
             LogicLargeArray mask = field.getCurrentMask();
@@ -182,7 +182,7 @@ public class RegularField1DGeometry extends RegularFieldGeometry
             long m = 0;
             for (long j = 0; j < dims[0]; j++) {
                 if (mask.getByte(j) == 1)
-                    coordIndices.setLong_safe(m++, j); 
+                    coordIndices.setLong(m++, j); 
             }
         }
     }
@@ -200,7 +200,7 @@ public class RegularField1DGeometry extends RegularFieldGeometry
             GeometryArray.COLOR_4 |
             GeometryArray.USE_COORD_INDEX_ONLY |
             GeometryArray.BY_REFERENCE,
-                                        nNodePoints);
+                                        (int)nNodePoints);
         setStandardCapabilities(nodeArr);
         nodeArr.setCoordinateIndices(0, coordIndices.getData());
         if (detach)
@@ -219,7 +219,7 @@ public class RegularField1DGeometry extends RegularFieldGeometry
                                         GeometryArray.COORDINATES |
             GeometryArray.USE_COORD_INDEX_ONLY |
             GeometryArray.BY_REFERENCE,
-                                        nNodePoints);
+                                        (int)nNodePoints);
         setStandardCapabilities(nodeArr);
         nodeArr.setCoordinateIndices(0, coordIndices.getData());
         if (detach)
