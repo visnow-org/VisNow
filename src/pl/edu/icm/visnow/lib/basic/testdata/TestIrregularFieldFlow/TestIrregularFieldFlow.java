@@ -45,6 +45,8 @@ import pl.edu.icm.jscic.cells.CellType;
 import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.jlargearrays.LogicLargeArray;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
+import pl.edu.icm.jscic.TimeData;
+import pl.edu.icm.jscic.dataarrays.DataArrayType;
 import pl.edu.icm.visnow.engine.core.OutputEgg;
 import pl.edu.icm.visnow.engine.core.Parameter;
 import pl.edu.icm.visnow.engine.core.ParameterChangeListener;
@@ -122,7 +124,8 @@ public class TestIrregularFieldFlow extends OutFieldVisualizationModule
         outIrregularField = new IrregularField(nnPoints);
         outIrregularField.setNSpace(3);
 
-        float[] coords = new float[3 * nnPoints * nTimeFrames];
+        TimeData timeCoords = new TimeData(DataArrayType.FIELD_DATA_FLOAT);
+        FloatLargeArray coords = new FloatLargeArray(3 * nnPoints);
         int[] data = new int[nnPoints];
         String[] texts = new String[nnPoints];
         int[] cells = new int[nnPoints];
@@ -135,70 +138,70 @@ public class TestIrregularFieldFlow extends OutFieldVisualizationModule
         }
 
         //random inital positions
-        for (int i = 0; i < nnPoints; i++) {
+        for (long i = 0; i < nnPoints; i++) {
             if (i % 2 == 1) {
-                for (int m = 0; m < 3; m++) {
-                    coords[3 * i + m] = (float) random();
+                for (long m = 0; m < 3; m++) {
+                    coords.setFloat(3 * i + m, (float) random());
                 }
             }
         }
-        for (int i = 0; i < nnPoints; i++) {
+        for (long i = 0; i < nnPoints; i++) {
             if (i % 2 == 0) {
-                for (int m = 0; m < 3; m++) {
-                    coords[3 * i + m] = 0;
+                for (long m = 0; m < 3; m++) {
+                    coords.setFloat(3 * i + m, 0);
                 }
             }
-            //coords[3*i + m] = coords[3*(i+1) + m];
         }
 
         int nSplit = nTimeFrames / 3;
 
+        timeCoords.setValue(coords, 0);
+        
         for (int n = 1; n < nTimeFrames; n++) {
-
-            for (int i = 0; i < nnPoints; i++) {
+            
+            FloatLargeArray tmp = new FloatLargeArray(3 * nnPoints);
+            for (long i = 0; i < nnPoints; i++) {
                 if (i % 2 == 1) {
-                    coords[n * nnPoints * 3 + i * 3] = coords[i * 3] + (float) sin(14.0f * i * n / (nTimeFrames * nnPoints));
-                    coords[n * nnPoints * 3 + i * 3 + 1] = coords[(n - 1) * nnPoints * 3 + i * 3 + 1] + 1.0f / nnPoints;
-                    coords[n * nnPoints * 3 + i * 3 + 2] = coords[i * 3 + 2] + (float) sin(7.0f * i * n / (nTimeFrames * nnPoints));
+                    tmp.setFloat(i * 3, coords.getFloat(i * 3) + (float) sin(14.0f * i * n / (nTimeFrames * nnPoints)));
+                    tmp.setFloat(i * 3 + 1, coords.getFloat(i * 3 + 1) + 1.0f / nnPoints);
+                    tmp.setFloat(i * 3 + 2, coords.getFloat(i * 3 + 2) + (float) sin(7.0f * i * n / (nTimeFrames * nnPoints)));
                 }
             }
 
-            for (int i = 0; i < nnPoints; i++) {
+            for (long i = 0; i < nnPoints; i++) {
                 if (i % 2 == 0) {
                     if (n < nSplit) {
-                        coords[n * nnPoints * 3 + i * 3] = 0;
-                        coords[n * nnPoints * 3 + i * 3 + 1] = 0;
-                        coords[n * nnPoints * 3 + i * 3 + 2] = 0;
-
-                        //                        coords[n * nnPoints * 3 + i*3    ] = coords[n * nnPoints * 3 + (i+1)*3    ];
-                        //                        coords[n * nnPoints * 3 + i*3 + 1] = coords[n * nnPoints * 3 + (i+1)*3 + 1];
-                        //                        coords[n * nnPoints * 3 + i*3 + 2] = coords[n * nnPoints * 3 + (i+1)*3 + 2];
-                    } else {
-                        int l = (nSplit) * nnPoints * 3 + (i + 1) * 3;
-                        //int l = (nSplit - 1)*nnPoints*3 + i*3;
-                        coords[n * nnPoints * 3 + i * 3] = coords[l] + (float) sin(14.0f * i * (n - nSplit) / (nTimeFrames * nnPoints));
-                        coords[n * nnPoints * 3 + i * 3 + 1] = coords[l + 1] + (n - nSplit) * 0.5f / nnPoints;
-                        coords[n * nnPoints * 3 + i * 3 + 2] = coords[l + 2] + (float) sin(7.0f * i * (n - nSplit) / (nTimeFrames * nnPoints));
+                        tmp.setFloat(i * 3, 0);
+                        tmp.setFloat(i * 3 + 1, 0);
+                        tmp.setFloat(i * 3 + 2, 0);
+                 } else {
+                        long l = (i + 1) * 3;
+                        tmp.setFloat(i * 3, coords.getFloat(l) + (float) sin(14.0f * i * (n - nSplit) / (nTimeFrames * nnPoints)));
+                        tmp.setFloat(i * 3 + 1, coords.getFloat(l + 1) + (n - nSplit) * 0.5f / nnPoints);
+                        tmp.setFloat(i * 3 + 2, coords.getFloat(l + 2) + (float) sin(7.0f * i * (n - nSplit) / (nTimeFrames * nnPoints)));
                     }
                 }
             }
+            timeCoords.setValue(tmp, n);
 
         }
         CellArray ca = new CellArray(CellType.POINT, cells, orient, null);
         CellSet cs = new CellSet();
         cs.setCellArray(ca);
         outIrregularField.addCellSet(cs);
-        outIrregularField.setCurrentCoords(new FloatLargeArray(coords));
+        outIrregularField.setCoords(timeCoords);
         outIrregularField.addComponent(DataArray.create(data, 1, "points"));
         outIrregularField.addComponent(DataArray.create(texts, 1, "texts"));
 
-        LogicLargeArray valid = new LogicLargeArray(nnPoints * nTimeFrames);
-        for (int n = 0, l = 0; n < nTimeFrames; n++) {
-            for (int i = 0; i < nnPoints; i++, l++) {
-                valid.setBoolean(l, (n >= nSplit || i % 2 == 1));
+        TimeData timeMask = new TimeData(DataArrayType.FIELD_DATA_LOGIC); 
+        for (int n = 0; n < nTimeFrames; n++) {
+            LogicLargeArray valid = new LogicLargeArray(nnPoints);
+            for (int i = 0; i < nnPoints; i++) {
+                valid.setBoolean(i, (n >= nSplit || i % 2 == 1));
             }
+            timeMask.setValue(valid, n);
         }
-        outIrregularField.setCurrentMask(valid);
+        outIrregularField.setMask(timeMask);
 
     }
 

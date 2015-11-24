@@ -232,9 +232,9 @@ abstract public class HeaderParser
         int[] dims = new int[]{1};
         boolean symmetric = false;
         boolean isPreferredPhysMin = false, isPreferredPhysMax = false;
-        float preferredPhysMin = 0, preferredPhysMax = 1;
+        double preferredPhysMin = 0, preferredPhysMax = 1;
         boolean isPreferredMin = false, isPreferredMax = false;
-        float preferredMin = 0, preferredMax = 1;
+        double preferredMin = 0, preferredMax = 1;
         String[] userData = null;
         for (int i = 1; i < res.size(); i++) {
             String[] strings = res.get(i);
@@ -286,19 +286,19 @@ abstract public class HeaderParser
                 }
                 if ((strings[0].startsWith("preferred_phys_min") || strings[0].startsWith("phys_min")) && strings.length > 1) {
                     isPreferredPhysMin = true;
-                    preferredPhysMin = Float.parseFloat(strings[1]);
+                    preferredPhysMin = Double.parseDouble(strings[1]);
                 }
                 if ((strings[0].startsWith("preferred_phys_max") || strings[0].startsWith("phys_max")) && strings.length > 1) {
                     isPreferredPhysMax = true;
-                    preferredPhysMax = Float.parseFloat(strings[1]);
+                    preferredPhysMax = Double.parseDouble(strings[1]);
                 }
                 if ((strings[0].startsWith("preferred_min") || strings[0].startsWith("min")) && strings.length > 1) {
                     isPreferredMin = true;
-                    preferredMin = Float.parseFloat(strings[1]);
+                    preferredMin = Double.parseDouble(strings[1]);
                 }
                 if ((strings[0].startsWith("preferred_max") || strings[0].startsWith("max"))&& strings.length > 1) {
                     isPreferredMax = true;
-                    preferredMax = Float.parseFloat(strings[1]);
+                    preferredMax = Double.parseDouble(strings[1]);
                 }
             } catch (NumberFormatException e) {
                 outputError("bad number in ", fileName, lineNumber, null);

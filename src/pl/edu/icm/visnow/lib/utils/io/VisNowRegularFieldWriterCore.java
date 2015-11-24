@@ -163,12 +163,12 @@ public class VisNowRegularFieldWriterCore extends FieldWriterCore
                     if (!da.isNumeric())
                         continue;
                     nCols += da.getVectorLength();
-                    headerWriter.print(da.getName().replace(' ', '_').replace('.', '_') + ", ");
+                    headerWriter.println(da.getName().replace(' ', '_').replace('.', '_'));
                     //String entry = da.getName().replace(' ', '_').replace('.', '_') +
                     //    "                                                                         ";
                     //contentWriter.print(" " + (entry).substring(0, da.getVectorLength() * dataFormLengths[da.getType().getValue()] - 1));
 
-                    contentWriter.print("" + da.getName() + "\t");
+                    contentWriter.print("" + da.getName().replace(' ', '_').replace('.', '_') + "\t");
                 }
                 contentWriter.println();
                 headerWriter.println();
@@ -270,17 +270,18 @@ public class VisNowRegularFieldWriterCore extends FieldWriterCore
                         contentWriter.printf(Locale.US, "%" + (10 * regularInField.getNSpace() - 2) + "s  ", "coordinates");
                         nCols += regularInField.getNSpace();
                     }
+                    
                     for (int i = 0; i < regularInField.getNComponents(); i++) {
                         da = regularInField.getComponent(i);
                         if (!da.isNumeric() || !da.isTimestep(t))
                             continue;
                         nCols += da.getVectorLength();
-                        headerWriter.print(da.getName().replace(' ', '_').replace('.', '_') + ", ");
+                        headerWriter.println(da.getName().replace(' ', '_').replace('.', '_'));
 //                        String entry = da.getName().replace(' ', '_').replace('.', '_') +
 //                            "                                                                         ";
 //                        contentWriter.print(" " + (entry).substring(0, da.getVectorLength() * dataFormLengths[da.getType().getValue()] - 1));
 
-                        contentWriter.print("" + da.getName() + "\t");
+                        contentWriter.print("" + da.getName().replace(' ', '_').replace('.', '_') + "\t");
                     }
                     contentWriter.println();
                     headerWriter.println();
