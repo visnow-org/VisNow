@@ -401,13 +401,13 @@ public class CellSetGeometry extends OpenBranchGroup
             orientations = new ByteLargeArray(triangleCellArray.getOrientations());
             for (long i = 0; i < triangleCellArray.getNCells(); i++) {
                 try {
-                    coordIndices.setInt(k, nodes.getInt(3 * i));//[k] = nodes[3 * i];
+                    coordIndices.setInt(k, nodes.getInt(3 * i));
                     if (orientations.getByte(i) == surfaceOrientation) {
-                        coordIndices.setInt(k + 1, nodes.getInt(3 * i + 1));//[k + 1] = nodes[3 * i + 1];
-                        coordIndices.setInt(k + 2, nodes.getInt(3 * i + 2));//[k + 2] = nodes[3 * i + 2];
+                        coordIndices.setInt(k + 1, nodes.getInt(3 * i + 1));
+                        coordIndices.setInt(k + 2, nodes.getInt(3 * i + 2));
                     } else {
-                        coordIndices.setInt(k + 1, nodes.getInt(3 * i + 2));//[k + 1] = nodes[3 * i + 2];
-                        coordIndices.setInt(k + 2, nodes.getInt(3 * i + 1));//[k + 2] = nodes[3 * i + 1];
+                        coordIndices.setInt(k + 1, nodes.getInt(3 * i + 2));
+                        coordIndices.setInt(k + 2, nodes.getInt(3 * i + 1));
                     }
                     k += 3;
                 } catch (Exception e) {
@@ -422,15 +422,15 @@ public class CellSetGeometry extends OpenBranchGroup
                 coordIndices.setInt(k, nodes.getInt(4 * i));
                 coordIndices.setInt(k + 3, nodes.getInt(4 * i));
                 if (orientations.getByte(i) == surfaceOrientation) {
-                    coordIndices.setInt(k + 1, nodes.getInt(4 * i + 1));//[k + 1] = nodes[4 * i + 1];
-                    coordIndices.setInt(k + 2, nodes.getInt(4 * i + 2));//[k + 2] = nodes[4 * i + 2];
-                    coordIndices.setInt(k + 4, nodes.getInt(4 * i + 2));//[k + 4] = nodes[4 * i + 2];
-                    coordIndices.setInt(k + 5, nodes.getInt(4 * i + 3));//[k + 5] = nodes[4 * i + 3];
+                    coordIndices.setInt(k + 1, nodes.getInt(4 * i + 1));
+                    coordIndices.setInt(k + 2, nodes.getInt(4 * i + 2));
+                    coordIndices.setInt(k + 4, nodes.getInt(4 * i + 2));
+                    coordIndices.setInt(k + 5, nodes.getInt(4 * i + 3));
                 } else {
-                    coordIndices.setInt(k + 1, nodes.getInt(4 * i + 2));//[k + 1] = nodes[4 * i + 2];
-                    coordIndices.setInt(k + 2, nodes.getInt(4 * i + 1));//[k + 2] = nodes[4 * i + 1];
-                    coordIndices.setInt(k + 4, nodes.getInt(4 * i + 3));//[k + 4] = nodes[4 * i + 3];
-                    coordIndices.setInt(k + 5, nodes.getInt(4 * i + 2));//[k + 5] = nodes[4 * i + 2];
+                    coordIndices.setInt(k + 1, nodes.getInt(4 * i + 2));
+                    coordIndices.setInt(k + 2, nodes.getInt(4 * i + 1));
+                    coordIndices.setInt(k + 4, nodes.getInt(4 * i + 3));
+                    coordIndices.setInt(k + 5, nodes.getInt(4 * i + 2));
                 }
                 k += 6;
             }
