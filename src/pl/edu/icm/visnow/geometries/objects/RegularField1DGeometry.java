@@ -143,7 +143,7 @@ public class RegularField1DGeometry extends RegularFieldGeometry
         boolean detach = geometry.postdetach();
         nNodes = dims[0];
         lineStripCounts = new IntLargeArray(new int[]{dims[0]});
-        polyline = new LineStripArray((int)nNodes, GeometryArray.COORDINATES | GeometryArray.BY_REFERENCE, lineStripCounts.getData());
+        polyline = new LineStripArray((int) nNodes, GeometryArray.COORDINATES | GeometryArray.BY_REFERENCE, lineStripCounts.getData());
         setStandardCapabilities(polyline);
         if (detach)
             geometry.postattach();
@@ -155,8 +155,8 @@ public class RegularField1DGeometry extends RegularFieldGeometry
             return;
         boolean detach = geometry.postdetach();
         nNodes = dims[0];
-        lineStripCounts = new IntLargeArray(new int[]{dims[0]});        
-        polyline = new LineStripArray((int)nNodes, GeometryArray.COORDINATES | GeometryArray.COLOR_4 | GeometryArray.BY_REFERENCE, lineStripCounts.getData());
+        lineStripCounts = new IntLargeArray(new int[]{dims[0]});
+        polyline = new LineStripArray((int) nNodes, GeometryArray.COORDINATES | GeometryArray.COLOR_4 | GeometryArray.BY_REFERENCE, lineStripCounts.getData());
         setStandardCapabilities(polyline);
         if (detach)
             geometry.postattach();
@@ -182,7 +182,7 @@ public class RegularField1DGeometry extends RegularFieldGeometry
             long m = 0;
             for (long j = 0; j < dims[0]; j++) {
                 if (mask.getByte(j) == 1)
-                    coordIndices.setLong(m++, j); 
+                    coordIndices.setLong(m++, j);
             }
         }
     }
@@ -195,12 +195,12 @@ public class RegularField1DGeometry extends RegularFieldGeometry
         generateNodeIndices();
         if (nNodePoints == 0)
             return;
-        nodeArr = new IndexedPointArray((int)nNodes,
+        nodeArr = new IndexedPointArray((int) nNodes,
                                         GeometryArray.COORDINATES |
-            GeometryArray.COLOR_4 |
-            GeometryArray.USE_COORD_INDEX_ONLY |
-            GeometryArray.BY_REFERENCE,
-                                        (int)nNodePoints);
+                                        GeometryArray.COLOR_4 |
+                                        GeometryArray.USE_COORD_INDEX_ONLY |
+                                        GeometryArray.BY_REFERENCE,
+                                        (int) nNodePoints);
         setStandardCapabilities(nodeArr);
         nodeArr.setCoordinateIndices(0, coordIndices.getData());
         if (detach)
@@ -215,11 +215,11 @@ public class RegularField1DGeometry extends RegularFieldGeometry
         generateNodeIndices();
         if (nNodePoints == 0)
             return;
-        nodeArr = new IndexedPointArray((int)nNodes,
+        nodeArr = new IndexedPointArray((int) nNodes,
                                         GeometryArray.COORDINATES |
-            GeometryArray.USE_COORD_INDEX_ONLY |
-            GeometryArray.BY_REFERENCE,
-                                        (int)nNodePoints);
+                                        GeometryArray.USE_COORD_INDEX_ONLY |
+                                        GeometryArray.BY_REFERENCE,
+                                        (int) nNodePoints);
         setStandardCapabilities(nodeArr);
         nodeArr.setCoordinateIndices(0, coordIndices.getData());
         if (detach)
@@ -286,8 +286,8 @@ public class RegularField1DGeometry extends RegularFieldGeometry
     {
         boolean detach = geometry.postdetach();
         if (dataMappingParams.getColorMode() == DataMappingParams.COLORMAPPED ||
-            dataMappingParams.getColorMode() == DataMappingParams.COLORMAPPED2D ||
-            dataMappingParams.getColorMode() == DataMappingParams.COLORED)
+                dataMappingParams.getColorMode() == DataMappingParams.COLORMAPPED2D ||
+                dataMappingParams.getColorMode() == DataMappingParams.COLORED)
             updateColors();
         if (detach)
             geometry.postattach();
@@ -488,8 +488,8 @@ public class RegularField1DGeometry extends RegularFieldGeometry
                 break;
             case DataMappingParams.RGB:
                 if (regularField.getComponent(dataMappingParams.getRedParams().getDataComponentName()) != null ||
-                    regularField.getComponent(dataMappingParams.getGreenParams().getDataComponentName()) != null ||
-                    regularField.getComponent(dataMappingParams.getBlueParams().getDataComponentName()) != null)
+                        regularField.getComponent(dataMappingParams.getGreenParams().getDataComponentName()) != null ||
+                        regularField.getComponent(dataMappingParams.getBlueParams().getDataComponentName()) != null)
                     return;
                 break;
             case DataMappingParams.UVTEXTURED:
@@ -503,7 +503,7 @@ public class RegularField1DGeometry extends RegularFieldGeometry
     {
         if (ignoreUpdate)
             return;
-        dataMappingParams.setParentObjectSize((int)nNodes);
+        dataMappingParams.setParentObjectSize((int) nNodes);
         updateShapes();
     }
 }

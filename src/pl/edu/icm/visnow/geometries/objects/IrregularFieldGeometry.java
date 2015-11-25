@@ -36,7 +36,6 @@
  obligated to do so.  If you do not wish to do so, delete this
  exception statement from your version. */
 //</editor-fold>
-
 package pl.edu.icm.visnow.geometries.objects;
 
 import java.util.ArrayList;
@@ -81,7 +80,7 @@ public class IrregularFieldGeometry extends FieldGeometry
         transformedGeometries.addChild(geometries);
         geometry.addChild(transformedGeometries);
     }
-    
+
     public void setPresentationParams(PresentationParams params)
     {
         this.presentationParams = params;
@@ -108,11 +107,12 @@ public class IrregularFieldGeometry extends FieldGeometry
         if (detach)
             geometry.postattach();
     }
-    
-    public void setData(IrregularField inField) {
+
+    public void setData(IrregularField inField)
+    {
         setData(inField, "");
     }
-    
+
     public void setData(IrregularField inField, String presentationParamString)
     {
         if (inField == null || (int) inField.getNNodes() < 1)
@@ -126,8 +126,8 @@ public class IrregularFieldGeometry extends FieldGeometry
         this.field = inField;
         name = field.getName();
         if (cellSetGeometries != null) {
-                for (CellSetGeometry cellSetGeometry : cellSetGeometries)
-                   cellSetGeometry.getDataMappingParams().clearRenderEventListeners();
+            for (CellSetGeometry cellSetGeometry : cellSetGeometries)
+                cellSetGeometry.getDataMappingParams().clearRenderEventListeners();
             updateCellSetGeometries();
             transformParams = presentationParams.getTransformParams();
             colormapLegend.setParams(dataMappingParams.getColormapLegendParameters());
@@ -147,7 +147,6 @@ public class IrregularFieldGeometry extends FieldGeometry
         }
         setIgnoreUpdate(false);
     }
-    
 
     @Override
     public void setIgnoreUpdate(boolean ignoreUpdate)
@@ -161,7 +160,7 @@ public class IrregularFieldGeometry extends FieldGeometry
     {
         return cellSetGeometries;
     }
-    
+
     public CellSetGeometry getCellSetGeometry(int i)
     {
         if (cellSetGeometries != null && i >= 0 && i < cellSetGeometries.size())
@@ -279,12 +278,12 @@ public class IrregularFieldGeometry extends FieldGeometry
         if (detach)
             geometry.postattach();
     }
-    
+
     @Override
     public void drawLocal2D(J3DGraphics2D vGraphics, LocalToWindow ltw, int w, int h)
     {
 //        System.out.println("IF drawLocal2D");
-        for (CellSetGeometry cellSetGeom : cellSetGeometries) 
+        for (CellSetGeometry cellSetGeom : cellSetGeometries)
             cellSetGeom.draw2D(vGraphics, ltw, w, h);
     }
 
@@ -307,9 +306,9 @@ public class IrregularFieldGeometry extends FieldGeometry
 
     public ColormapLegend getColormapLegend(int i)
     {
-        if (cellSetGeometries == null || i < 0 || 
-            i >= cellSetGeometries.size() || 
-            cellSetGeometries.get(i) == null)
+        if (cellSetGeometries == null || i < 0 ||
+                i >= cellSetGeometries.size() ||
+                cellSetGeometries.get(i) == null)
             return null;
         return cellSetGeometries.get(i).getColormapLegend();
     }

@@ -115,6 +115,7 @@ public class DataMappedGeometryObject extends GeometryObject
     {
         return dataMappingParams;
     }
+
     public ColormapLegend getColormapLegend()
     {
         return colormapLegend;
