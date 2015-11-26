@@ -623,7 +623,6 @@ public final class TextureVolumeRenderer extends OpenBranchGroup
     public void updateTextureColors()
     {
         checkTexImages();
-        ConcurrencyUtils.setNumberOfThreads(nThreads);
         Future<?>[] futures = new Future<?>[nThreads];
         for (int iThread = 0; iThread < nThreads; iThread++) {
             futures[iThread] = ConcurrencyUtils.submit(new MapColors(nThreads, iThread));
@@ -719,7 +718,6 @@ public final class TextureVolumeRenderer extends OpenBranchGroup
     public void updateTextureTransparency()
     {
         checkTexImages();
-        ConcurrencyUtils.setNumberOfThreads(nThreads);
         Future<?>[] futures = new Future<?>[nThreads];
         for (int iThread = 0; iThread < nThreads; iThread++) {
             futures[iThread] = ConcurrencyUtils.submit(new MapTransparency(nThreads, iThread));
