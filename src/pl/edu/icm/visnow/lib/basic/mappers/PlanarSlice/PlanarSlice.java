@@ -234,7 +234,7 @@ public class PlanarSlice extends OutFieldVisualizationModule
                     continue;
 
                 CellArray ca = trCS.getCellArray(CellType.getType(iCellArray));
-                boolean isTriangulated = ca.isTriangulation();
+                boolean isTriangulated = ca.isSimplicesArray();
 
                 splitter.initCellArraySplit(ca);
                 int nCellNodes = ca.getNCellNodes();

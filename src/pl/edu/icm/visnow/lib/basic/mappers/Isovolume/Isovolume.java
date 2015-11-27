@@ -272,7 +272,7 @@ public class Isovolume extends OutFieldVisualizationModule
                         if (trCS.getCellArray(CellType.getType(iCellArray)) == null)
                             continue;
                         CellArray ca = trCS.getCellArray(CellType.getType(iCellArray));
-                        boolean isTriangulated = ca.isTriangulation();
+                        boolean isTriangulated = ca.isSimplicesArray();
                         if (debug) {
                             int[] indices = new int[ca.getNCells()];
                             for (int i = 0; i < indices.length; i++, iC++)
@@ -282,8 +282,8 @@ public class Isovolume extends OutFieldVisualizationModule
 
                         splitter.initCellArraySplit(ca);
                         int nCellNodes = ca.getNCellNodes();
-                        float[] cellLow = ca.getCellLow();
-                        float[] cellUp = ca.getCellUp();
+                        float[] cellLow = ca.getCellMinCoords();
+                        float[] cellUp = ca.getCellMaxCoords();
                         float[] vals = new float[nCellNodes];
                         int[] indices = ca.getDataIndices();
                         int[] nodes = ca.getNodes();
