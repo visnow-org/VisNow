@@ -103,7 +103,7 @@ public class RegularField3DGeometry extends RegularFieldGeometry
         {
             fld = inField;
             dims = fld.getDims();
-            nNodes = dims[0] * dims[1];
+            nNodes = (long)dims[0] * (long)dims[1];
             coords = fld.get3DCoords();
             updateGeometry();
         }
@@ -619,7 +619,7 @@ public class RegularField3DGeometry extends RegularFieldGeometry
                 for (int j = 0; j < gridCrds[0].length; j++, m++) {
                     gridPolylines[m] = dims[2];
                     long l = (long) gridCrds[1][i] * dims[0] + gridCrds[0][j];
-                    for (int k = 0; k < dims[2]; k++, l += dims[0] * dims[1], n++)
+                    for (int k = 0; k < dims[2]; k++, l += (long)dims[0] * (long)dims[1], n++)
                         gridIndices[n] = l;
                 }
             for (int i = 0; i < gridCrds[2].length; i++)

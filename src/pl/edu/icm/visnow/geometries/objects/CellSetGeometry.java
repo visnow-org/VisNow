@@ -723,7 +723,7 @@ public class CellSetGeometry extends OpenBranchGroup
         else {
             int nSp = (int) (crds.length() / nNodes);
             coords = new FloatLargeArray(3 * inField.getNNodes(), true);
-            for (int i = 0; i < inField.getNNodes(); i++)
+            for (long i = 0; i < inField.getNNodes(); i++)
                 for (int j = 0; j < nSp; j++)
                     coords.setFloat(3 * i + j, crds.getFloat(nSp * i + j));
         }

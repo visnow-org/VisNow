@@ -343,7 +343,7 @@ public class RegularField2DGeometry extends RegularFieldGeometry
                 for (long j = 0; j < dims[1]; j++, k++)
                     coordIndices.setLong(k, j * dims[0] + i);
         } else {
-            IntLargeArray ind = new IntLargeArray(2 * dims[0] * dims[1] + dims[1] + dims[0], true);
+            IntLargeArray ind = new IntLargeArray(2 * (long)dims[0] * (long)dims[1] + (long)dims[1] + (long)dims[0], true);
             long cl = 0;
             nLineStrips = 0;
             nLineIndices = 0;
@@ -478,7 +478,7 @@ public class RegularField2DGeometry extends RegularFieldGeometry
             long k = 0;
             long m = 0;
             for (long i = 0; i < dims[1]; i++)
-                for (int j = 0; j < dims[0]; j++, k++)
+                for (long j = 0; j < dims[0]; j++, k++)
                     if (mask.getByte(k) == 1)
                         coordIndices.setLong(m++, i * dims[0] + j);
         }
@@ -607,7 +607,7 @@ public class RegularField2DGeometry extends RegularFieldGeometry
         if (normals == null)
             normals = regularField.getNormals() == null ? null : regularField.getNormals();
         if (renderingParams.getSurfaceOrientation() != lastSurfaceOrientation)
-            for (int i = 0; i < normals.length(); i++)
+            for (long i = 0; i < normals.length(); i++)
                 normals.setFloat(i, -normals.getFloat(i));
         lastSurfaceOrientation = renderingParams.getSurfaceOrientation();
         if (triangleArr != null) {
