@@ -96,7 +96,7 @@ public class ObjectFlow extends OutFieldVisualizationModule
                     show();
                 } else {
                     if (outField.getCurrentCoords() != null) {
-                        fieldGeometry.updateCoords(outField.getCurrentCoords().getData());
+                        fieldGeometry.updateCoords(outField.getCurrentCoords());
                     }
                     fieldGeometry.updateDataMap();
                 }
@@ -258,7 +258,7 @@ public class ObjectFlow extends OutFieldVisualizationModule
                         show();
                     } else {
                         if (outField.getCurrentCoords() != null) {
-                            fieldGeometry.updateCoords(outField.getCurrentCoords().getData());
+                            fieldGeometry.updateCoords(outField.getCurrentCoords());
                         }
                         fieldGeometry.updateDataMap();
                     }
