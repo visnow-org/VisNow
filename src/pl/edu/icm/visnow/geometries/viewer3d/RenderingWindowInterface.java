@@ -39,6 +39,7 @@
 
 package pl.edu.icm.visnow.geometries.viewer3d;
 
+import javax.media.j3d.Canvas3D;
 import pl.edu.icm.visnow.geometries.events.ColorListener;
 import pl.edu.icm.visnow.geometries.events.LightDirectionListener;
 import pl.edu.icm.visnow.geometries.events.ProjectionListener;
@@ -77,6 +78,8 @@ public interface RenderingWindowInterface
     int getWidth();
 
     int getHeight();
+    
+    Canvas3D getCanvas();
 
     void refresh();
 

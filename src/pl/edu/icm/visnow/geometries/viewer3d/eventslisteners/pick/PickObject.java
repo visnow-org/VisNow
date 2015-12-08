@@ -356,18 +356,18 @@ public class PickObject implements PickTypeListener, PointerChangeListener
         }
     };
 
-    public void consume2DSelectModule(int X, int Y)
+    public void consume2DSelectModule(int screenX, int screenY)
     {
-        pickCanvas.setShapeLocation(X, Y);
-        handleSelectModule(X, Y);
+        pickCanvas.setShapeLocation(screenX, screenY);
+        handleSelectModule(screenX, screenY);
     }
 
     /**
      * SHOULD BE CALLED ONLY BY consume2DSelectModule and consume3DSelectModule.
-     * @param X screen location of pick
-     * @param Y screen location of pick
+     * @param screenX screen location of pick
+     * @param screenY screen location of pick
      */
-    protected void handleSelectModule(int X, int Y)
+    protected void handleSelectModule(int screenX, int screenY)
     {
         PickInfo[] pickInfos = pickCanvas.pickAllSorted();
         if (pickInfos != null) {
@@ -391,7 +391,7 @@ public class PickObject implements PickTypeListener, PointerChangeListener
                             VisualizationModule vm = vmId.getModule();
                             if (application != null)
                                 application.getFrames().getGuiPanel().selectModule(vmId.getModuleId());
-                            vm.processPickInfo(pickedCSName, pickInfo, X, Y);
+                            vm.processPickInfo(pickedCSName, pickInfo, screenX, screenY);
                             currentObj = vm.getOutObject();
                         }
                         break pickCheck;
