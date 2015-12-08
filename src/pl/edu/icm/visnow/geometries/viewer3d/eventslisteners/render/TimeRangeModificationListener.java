@@ -34,69 +34,23 @@
  this exception to your version of the library, but you are not
  obligated to do so.  If you do not wish to do so, delete this
  exception statement from your version. */
-package pl.edu.icm.visnow.lib.basic.mappers.ObjectFlow;
+package pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.render;
 
-import pl.edu.icm.visnow.engine.core.ParameterEgg;
-import pl.edu.icm.visnow.engine.core.ParameterType;
-import pl.edu.icm.visnow.engine.core.Parameters;
+import java.util.*;
 
 /**
- *
- ** @author Krzysztof S. Nowinski, University of Warsaw ICM
+ * This is event listener interface for the TimeRangeModificationEvent object fired
+ * from the AnimationPanel class when the time range is changed by the slider
+ * <p>
+ * @author Jędrzej M. Nowosielski (jnow@icm.edu.pl), University of Warsaw ICM
  */
-public class Params extends Parameters
+public interface TimeRangeModificationListener extends EventListener
 {
-
-    private static ParameterEgg[] eggs = new ParameterEgg[]{
-        new ParameterEgg<Integer>("frame", ParameterType.dependent, 0),
-        new ParameterEgg<Float>("timeFrame", ParameterType.dependent, 0.f),
-        new ParameterEgg<Boolean>("adjusting", ParameterType.independent, false),
-        new ParameterEgg<Boolean>("continuous update", ParameterType.independent, false),};
-
-    public Params()
-    {
-        super(eggs);
-    }
-
-    public int getFrame()
-    {
-        return (Integer) getValue("frame");
-    }
-
-    public void setFrame(int frame)
-    {
-        setValue("frame", frame);
-    }
-
-    public float getTimeFrame()
-    {
-        return (Float) getValue("timeFrame");
-    }
-
-    public void setTimeFrame(float frame)
-    {
-        setValue("timeFrame", frame);
-        fireStateChanged();
-    }
-
-    public boolean isAdjusting()
-    {
-        return (Boolean) getValue("adjusting");
-    }
-
-    public void setAdjusting(boolean adjusting)
-    {
-        setValue("adjusting", adjusting);
-    }
-
-    public boolean isContinuousUpdate()
-    {
-        return (Boolean) getValue("continuous update");
-    }
-
-    public void setContinuousUpdate(boolean continuousUpdate)
-    {
-        setValue("continuous update", continuousUpdate);
-        fireStateChanged();
-    }
+    /**
+     * Executed when TimeRangeModificationEvent object is fired
+     * <p>
+     * @param e event of TimeRangeModificationEvent class fired
+     *          from the AnimationPanel class when the time range is changed by the slider
+     */
+    void timeRangeChanged(TimeRangeModificationEvent e);
 }

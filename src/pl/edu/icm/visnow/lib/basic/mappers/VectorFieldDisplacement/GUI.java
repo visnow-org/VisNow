@@ -69,7 +69,7 @@ public class GUI extends javax.swing.JPanel
             public void frameChanged(FrameModificationEvent e)
             {
                 params.setAdjusting(animationPanel.isAdjusting());
-                params.setScale(animationPanel.getCurrentVal());
+                params.setScale(animationPanel.getCurrentTime());
             }
         });
     }
@@ -154,7 +154,7 @@ public class GUI extends javax.swing.JPanel
         int n = (int) (999.9 + log10(r / vr)) - 1000;
         float maxv = (float) pow(10, n);
         animationPanel.setTimeRange(-maxv, maxv);
-        animationPanel.setTime(0);
+        animationPanel.setFrame(0);
         params.setScale(0);
     }
 

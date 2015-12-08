@@ -38,19 +38,38 @@
 //</editor-fold>
 package pl.edu.icm.visnow.lib.basic.mappers.ObjectFlow;
 
+import java.awt.Component;
+import java.beans.PropertyChangeEvent;
+import java.beans.PropertyChangeListener;
+
+import javax.swing.event.ChangeEvent;
+import javax.swing.event.ChangeListener;
 import pl.edu.icm.jscic.Field;
+import org.apache.log4j.Logger;
 import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.render.FrameModificationEvent;
 import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.render.FrameModificationListener;
 import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.render.FrameRenderedListener;
+import pl.edu.icm.visnow.engine.core.ParameterProxy;
+import pl.edu.icm.visnow.engine.core.Parameters;
+import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.render.TimeRangeModificationEvent;
+import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.render.TimeRangeModificationListener;
+import pl.edu.icm.visnow.gui.widgets.FloatSubRangeSlider.ExtendedFloatSubRangeSlider;
+import static pl.edu.icm.visnow.lib.basic.mappers.ObjectFlow.ObjectFlowShared.*;
 
+/**
+ * GUI class of time select/animate module (main module class is ObjectFlow)
+ * <p>
+ * @author Krzysztof S. Nowinski (know@icm.edu.pl), University of Warsaw ICM
+ * @author Jędrzej M. Nowosielski (jnow@icm.edu.pl), University of Warsaw ICM
+ */
 public class GUI extends javax.swing.JPanel
 {
 
-    protected Params params = null;
-    protected Field field = null;
+    private static final Logger LOGGER = Logger.getLogger(GUI.class);
+    private Parameters parameters;
 
     /**
-     * Creates new form EmptyVisnowModuleGUI
+     * Creates new form GUI
      */
     public GUI()
     {
@@ -59,11 +78,20 @@ public class GUI extends javax.swing.JPanel
         {
             public void frameChanged(FrameModificationEvent e)
             {
-                params.setAdjusting(animationPanel.isAdjusting());
-                params.setFrame(e.getFrame());
-                params.setTimeFrame(e.getTimeFrame());
+                parameters.set(NUMBER_OF_FRAMES, animationPanel.getLastFrame() + 1, ADJUSTING, animationPanel.isAdjusting(), FRAME, e.getFrame(), TIME_FRAME, e.getTimeFrame());
             }
         });
+
+        animationPanel.addTimeRangeModificationListener(new TimeRangeModificationListener()
+        {
+
+            @Override
+            public void timeRangeChanged(TimeRangeModificationEvent e)
+            {
+                parameters.set(START_TIME, e.getTLow(), END_TIME, e.getTHigh());
+            }
+        });
+
     }
 
     /**
@@ -120,7 +148,7 @@ public class GUI extends javax.swing.JPanel
     private void continuousUpdateBoxActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_continuousUpdateBoxActionPerformed
     {//GEN-HEADEREND:event_continuousUpdateBoxActionPerformed
         animationPanel.setFrameSliderEnabled(!continuousUpdateBox.isSelected());
-        params.setContinuousUpdate(continuousUpdateBox.isSelected());
+        parameters.set(CONTINUOUS_UPDATE, continuousUpdateBox.isSelected());
     }//GEN-LAST:event_continuousUpdateBoxActionPerformed
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
@@ -129,18 +157,31 @@ public class GUI extends javax.swing.JPanel
     private javax.swing.JPanel jPanel1;
 
     // End of variables declaration//GEN-END:variables
-    public void setParams(Params params)
+    /**
+     * Sets new value of parameters
+     * <p>
+     * @param parameters module parameters
+     */
+    public void setParameters(Parameters parameters)
     {
-        this.params = params;
+        this.parameters = parameters;
     }
 
-    public void setInData(Field field)
+    /**
+     * Updates GUI to represent current status of field/params
+     * <p>
+     * @param p
+     * @param resetGUIControls
+     */
+    public void updateGUI(ParameterProxy p, boolean resetGUIControls)
     {
-        this.field = field;
-        animationPanel.setNFrames(field.getNFrames());
-        animationPanel.setTimeRange(field.getStartTime(), field.getEndTime());
-        animationPanel.setTimeUnit(field.getTimeUnit());
-        animationPanel.setFrame(0);
+        animationPanel.setTimeRange(p.get(META_START_TIME), p.get(META_END_TIME), p.get(START_TIME), p.get(END_TIME));
+        animationPanel.setTimeUnit(p.get(META_TIME_UNIT));
+        animationPanel.setNFrames(p.get(NUMBER_OF_FRAMES));
+        animationPanel.setFrame(p.get(FRAME), true); //sets also currentTime in animationPanel using set time range
+
+        continuousUpdateBox.setSelected(p.get(CONTINUOUS_UPDATE));
+
     }
 
     public FrameRenderedListener getFrameRenderedListener()
