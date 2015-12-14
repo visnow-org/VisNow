@@ -80,8 +80,6 @@ public interface RenderingWindowInterface
     int getWidth();
 
     int getHeight();
-    
-    Canvas3D getCanvas();
 
     void refresh();
 
