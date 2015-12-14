@@ -428,9 +428,9 @@ public class RegularFieldIsosurface extends IsosurfaceEngine
             int l = low[2] + zIndex * d[2];
             if (zIndex == 0) {
                 if (data.getVectorLength() > 1)
-                    originalDataSlice = inField.get2DNormSlice(comp, 2, l).getData();
+                    originalDataSlice = inField.getCurrent2DNormSlice(comp, 2, l).getData();
                 else
-                    originalDataSlice = inField.get2DFloatSlice(comp, 2, l).getData();
+                    originalDataSlice = inField.getCurrent2DFloatSlice(comp, 2, l).getData();
                 // downsizing lowest original slice to obtain 0-th slice of 0-th slab
                 for (int yIndex = 0, k = 0; yIndex < reducedDims[1]; yIndex++)
                     for (int xIndex = 0, m = (int) ((yIndex * d[1] + low[1]) * inDims[0] + low[0]); 
@@ -442,9 +442,9 @@ public class RegularFieldIsosurface extends IsosurfaceEngine
                 System.arraycopy(currentLayer[1], 0, currentLayer[0], 0, zSliceSize);
             
             if (data.getVectorLength() > 1)
-                originalDataSlice = inField.get2DNormSlice(comp, 2, l + d[2]).getData();
+                originalDataSlice = inField.getCurrent2DNormSlice(comp, 2, l + d[2]).getData();
             else
-                originalDataSlice = inField.get2DFloatSlice(comp, 2, l + d[2]).getData();
+                originalDataSlice = inField.getCurrent2DFloatSlice(comp, 2, l + d[2]).getData();
             for (int yIndex = 0, k = 0; yIndex < reducedDims[1]; yIndex++)
                 for (int xIndex = 0, m = (int) ((yIndex * d[1] + low[1]) * inDims[0] + low[0]); 
                          xIndex < reducedDims[0]; 

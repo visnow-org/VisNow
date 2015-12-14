@@ -101,7 +101,7 @@ public class SliceRegularField
             }
             outField.setAffine(outAffine);
         } else {
-            outField.setCoords(inField.getCoords().get2DTimeDataSlice(inField.getDims(), axis, slice, inField.getNSpace()));
+            outField.setCoords(inField.getCoords().get2DSlice(inField.getLDims(), axis, slice, inField.getNSpace()));
         }
     }
 
@@ -120,6 +120,7 @@ public class SliceRegularField
             return false;
         }
         int[] dims = inField.getDims();
+        long[] ldims = inField.getLDims();
         int[] outDims = outField.getDims();
         if (outDims == null || outDims.length != 2 || outDims[0] * outDims[1] * dims[axis] != (int) inField.getNNodes())
             return false;
@@ -144,13 +145,13 @@ public class SliceRegularField
         sliceCoordsUpdate(inField, axis, slice, outField);
         for (int n = 0; n < inField.getNComponents(); n++) {
             DataArray inDataArr = inField.getComponent(n);
-            DataArray outDataArr = inDataArr.get2DSlice(dims, axis, slice); 
+            DataArray outDataArr = inDataArr.get2DSlice(ldims, axis, slice); 
             outDataArr.setPreferredRanges(inDataArr.getPreferredMinValue(), 
                                           inDataArr.getPreferredMaxValue(), 
                                           inDataArr.getPreferredPhysMinValue(), 
                                           inDataArr.getPreferredPhysMaxValue());
             outDataArr.setCurrentTime(inField.getCurrentTime());
-            outField.setComponent(n, outDataArr);
+            outField.setComponent(outDataArr, n);
         }
 
         return true;
@@ -181,7 +182,7 @@ public class SliceRegularField
         RegularField outField = new RegularField(outDims);
         outField.setNSpace(3);
         sliceUpdate(inField, axis, slice, outField);
-        outField.forceCurrentTime(inField.getCurrentTime());
+        outField.setCurrentTime(inField.getCurrentTime());
         return outField;
     }
 }

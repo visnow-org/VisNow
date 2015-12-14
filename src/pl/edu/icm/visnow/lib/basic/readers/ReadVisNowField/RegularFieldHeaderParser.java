@@ -335,7 +335,7 @@ public class RegularFieldHeaderParser extends HeaderParser
                 }
         }
         if (cmp == -1) {
-            System.out.println("warning: no proper component name in line: ");
+            System.out.println("warning: no proper component name in line: " + r.getLineNumber());
             return cOffset;
         }
         int[] offsets = {-1, -1};

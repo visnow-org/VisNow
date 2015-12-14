@@ -166,7 +166,7 @@ public class ReadVisNowField extends OutFieldVisualizationModule
                 rf.run();
                 setProgress((float) i / schema.getFileSchemas().size());
             }
-            outField.forceCurrentTime(0);
+            outField.setCurrentTime(0);
             if (outField.hasCoords())
                 outField.updateExtents();
             
@@ -237,7 +237,7 @@ public class ReadVisNowField extends OutFieldVisualizationModule
                 return null;
             rf.run();
         }
-        outField.forceCurrentTime(0);
+        outField.setCurrentTime(0);
         if (outField.getCurrentCoords() != null)
             outField.updateExtents();
 
@@ -276,7 +276,7 @@ public class ReadVisNowField extends OutFieldVisualizationModule
                 return null;
             rf.run();
         }
-        outField.forceCurrentTime(0);
+        outField.setCurrentTime(0);
         if (outField.getCurrentCoords() != null)
             outField.updateExtents();
 

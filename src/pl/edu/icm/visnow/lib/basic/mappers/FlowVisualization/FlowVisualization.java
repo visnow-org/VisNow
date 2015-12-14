@@ -81,7 +81,6 @@ import pl.edu.icm.visnow.lib.gui.DownsizeUIShared;
 import pl.edu.icm.visnow.lib.templates.visualization.modules.VisualizationModule;
 
 import pl.edu.icm.visnow.lib.types.VNField;
-import pl.edu.icm.visnow.lib.utils.field.AverageVectorLength;
 
 import pl.edu.icm.visnow.lib.utils.field.FieldInterpolateToMesh;
 import pl.edu.icm.visnow.lib.utils.flowAnimationUtils.SeedPointParams;
@@ -274,7 +273,7 @@ public class FlowVisualization extends VisualizationModule
             float[] preferredSteps = new float[vectorComponentNames.length];
             int stepIndex = 0;
             for (String componentName : vectorComponentNames) {
-                double vNorm = AverageVectorLength.compute(inField.getComponent(componentName));
+                double vNorm = inField.getComponent(componentName).getMeanSquaredValue();
                 if (vNorm == 0.0) vNorm = 1.0; //this is to overcome divide by 0 for constant=0 fields
                 preferredSteps[stepIndex++] = (float) (.0002 * Math.sqrt(fieldExtent) / vNorm);
             }
