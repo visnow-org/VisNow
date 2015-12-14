@@ -39,6 +39,7 @@
 package pl.edu.icm.visnow.geometries.objects;
 
 import java.awt.Color;
+import pl.edu.icm.jlargearrays.FloatLargeArray;
 import pl.edu.icm.jscic.Field;
 import pl.edu.icm.visnow.geometries.events.ColorEvent;
 import pl.edu.icm.visnow.geometries.events.ColorListener;
@@ -87,6 +88,12 @@ abstract public class FieldGeometry extends DataMappedGeometryObject
 
     abstract public void updateGeometry(Field inField);
 
+    abstract public void updateCoords(boolean force);
+
+    abstract public void updateCoords(FloatLargeArray coords);
+
+    abstract public void updateCoords();
+
     abstract public void updateDataMap();
 
     abstract public OpenBranchGroup getGeometry();
@@ -110,11 +117,4 @@ abstract public class FieldGeometry extends DataMappedGeometryObject
     {
         this.ignoreUpdate = ignoreUpdate;
     }
-    
-    abstract public void updateCoords(boolean force);
-
-    abstract public void updateCoords(float[] coords);
-
-    abstract public void updateCoords();
-
 }

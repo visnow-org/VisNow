@@ -129,7 +129,7 @@ public class Graph3D extends OutFieldVisualizationModule
             coords = outRegularField.getCurrentCoords() == null ? null : outRegularField.getCurrentCoords().getData();
         for (int i = 0; i < inField.getNComponents(); i++)
             outRegularField.setComponent(inField.getComponent(i).cloneShallow(), i);
-        outRegularField.setMask(inField.getMask());
+        outRegularField.setCurrentMask(inField.getCurrentMask());
         if (inField.getCurrentCoords() == null) {
             float[] h = new float[3];
             float[][] affine = inField.getAffine();
@@ -140,8 +140,7 @@ public class Graph3D extends OutFieldVisualizationModule
             for (int i = 0; i < h.length; i++)
                 h[i] *= params.getScale() / r;
             for (int i = 0, k = 0; i < dims[1]; i++) {
-                float[] d = inField.getComponent(mapComponent).get1DFloatSlice(i * dims[0], dims[0], 1).
-                        getRawFloatArray().getData();
+                float[] d = inField.getComponent(mapComponent).getCurrent1DFloatSlice(i * dims[0], dims[0], 1).getData();
                 for (int j = 0; j < dims[0]; j++)
                     for (int l = 0; l < 3; l++, k++)
                         coords[k] = affine[3][l] + i * affine[1][l] + j * affine[0][l] + h[l] * d[j];
@@ -150,8 +149,7 @@ public class Graph3D extends OutFieldVisualizationModule
             float[] c = inField.getCurrentCoords() == null ? null : inField.getCurrentCoords().getData();
             float[] z = inField.getNormals() == null ? null : inField.getNormals().getData();
             for (int i = 0, k = 0; i < dims[1]; i++) {
-                float[] d = inField.getComponent(mapComponent).get1DFloatSlice(i * dims[0], dims[0], 1).
-                        getRawFloatArray().getData();
+                float[] d = inField.getComponent(mapComponent).getCurrent1DFloatSlice(i * dims[0], dims[0], 1).getData();
                 for (int j = 0; j < dims[0]; j++)
                     for (int l = 0; l < 3; l++, k++)
                         coords[k] = c[k] + params.getScale() * z[k] * d[j];

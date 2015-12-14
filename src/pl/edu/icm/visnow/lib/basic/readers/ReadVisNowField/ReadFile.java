@@ -59,7 +59,8 @@ import pl.edu.icm.visnow.lib.basic.readers.ReadVisNowField.utils.ErrorMessage;
 import pl.edu.icm.visnow.lib.basic.readers.ReadVisNowField.utils.FieldIOSchema;
 
 /**
- *
+ * VisNow field format file parser.
+ * 
  * @author Krzysztof S. Nowinski, University of Warsaw ICM
  */
 public class ReadFile implements Runnable
@@ -82,6 +83,18 @@ public class ReadFile implements Runnable
     protected int file = 0;
     protected int nFiles = 1;
     
+   /**
+     * Parse VNF file.
+     * Creates object that represents a VNF file.
+     * 
+     * @param outField output field
+     * @param schema creates schema of the output field
+     * @param file iterates through files in a VNF
+     * @param nFiles number of files in VNF file
+     * @param isURL true if a file is given via URL
+     * @param errorFrame error handling
+     * @param progressAgent progress bar handling agent
+     */
     public ReadFile(Field outField, FieldIOSchema schema, int file, int nFiles, boolean isURL,
                     FileErrorFrame errorFrame, ProgressAgent progressAgent)
     {
@@ -194,8 +207,7 @@ public class ReadFile implements Runnable
                 if (partSchema instanceof SkipSchema)
                     Skip.skip((SkipSchema) partSchema, input);
                 else if (partSchema instanceof FileSectionSchema) {
-                    sectionReader.setSectionSchema((FileSectionSchema) partSchema, 0, 
-                                                   fileSchema.getDecimalSeparator(), fileSchema.getEntrySeparator());
+                    sectionReader.setSectionSchema((FileSectionSchema) partSchema, 0, fileSchema.getDecimalSeparator(), fileSchema.getEntrySeparator());
                     if (sectionReader.readSection() > 1)
                         return;
                     fileSchema.setLastRead(0);
@@ -215,8 +227,7 @@ public class ReadFile implements Runnable
                             if (fps instanceof SkipSchema)
                                 Skip.skip((SkipSchema) fps, input);
                             if (fps instanceof FileSectionSchema)
-                                sectionReader.setSectionSchema((FileSectionSchema) fps, stime + iStep * dt, 
-                                                               fileSchema.getDecimalSeparator(), fileSchema.getEntrySeparator());
+                                sectionReader.setSectionSchema((FileSectionSchema) fps, stime + iStep * dt, fileSchema.getDecimalSeparator(), fileSchema.getEntrySeparator());
                             if (sectionReader.readSection() > 1)
                                 break time_loop;
                             currentPart += 1;
@@ -241,6 +252,11 @@ public class ReadFile implements Runnable
         }
     }
 
+    /**
+     * Checks if given VNF is a valid one.
+     * 
+     * @return the result
+     */
     public boolean isCorrect()
     {
         return correct;

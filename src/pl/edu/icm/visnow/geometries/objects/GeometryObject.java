@@ -782,6 +782,10 @@ public class GeometryObject implements GeometryParent, Comparable
         return geometries2D;
     }
 
+    public void setGeometries2D(Vector<Geometry2D> geometries2D)
+    {this.geometries2D = geometries2D;
+    }
+
     public ColorListener getBackgroundColorListener()
     {
         return backgroundColorListener;

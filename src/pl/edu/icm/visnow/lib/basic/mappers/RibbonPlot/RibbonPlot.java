@@ -226,8 +226,7 @@ public class RibbonPlot extends OutFieldVisualizationModule
                 transverseDir = affine[0];
             
             for (int i = 0, m = 0; i < inDims[1]; i++) {
-                dataRow = inField.getComponent(params.getComponent()).get1DFloatSlice(i * inDims[0], inDims[0], 1).
-                        getRawFloatArray().getData();
+                dataRow = inField.getComponent(params.getComponent()).getCurrent1DFloatSlice(i * inDims[0], inDims[0], 1).getData();
                 for (int j = 0, k = 0; j < inDims[0]; j++)
                     for (int l = 0; l < 3; l++, k++) {
                         baseCoords[k] = affine[3][l] + i * affine[1][l] + j * affine[0][l];
@@ -264,8 +263,8 @@ public class RibbonPlot extends OutFieldVisualizationModule
                         scale = 1;
                     }
                 }
-                dataRow = inField.getComponent(params.getComponent()).get1DFloatSlice(i * inDims[0], inDims[0], 1).
-                        getRawFloatArray().getData();
+                dataRow = inField.getComponent(params.getComponent()).getCurrent1DFloatSlice(i * inDims[0], inDims[0], 1).
+                                  getData();
                 for (int j = 0; j < inDims[0]; j++) {
                     if (axis == 1) {
                         plusOff = 3;

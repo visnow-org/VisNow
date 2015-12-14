@@ -60,7 +60,8 @@ import pl.edu.icm.visnow.lib.types.VNIrregularField;
 import pl.edu.icm.visnow.system.main.VisNow;
 
 /**
- *
+ * VisNow field (VNF) format handling.
+ * 
  * @author Krzysztof Nowinski, University of Warsaw, ICM
  */
 public class ReadVisNowField extends OutFieldVisualizationModule
@@ -135,6 +136,8 @@ public class ReadVisNowField extends OutFieldVisualizationModule
     @Override
     public void onActive()
     {
+        long startTime = System.nanoTime();
+        
         LOGGER.debug("isFromVNA: " + isFromVNA());
         Parameters parametersClone = parameters.getReadOnlyClone();
         notifyGUIs(parametersClone, false, false);
@@ -196,6 +199,10 @@ public class ReadVisNowField extends OutFieldVisualizationModule
             prepareOutputGeometry();
             show();
         }
+        
+        long endTime = System.nanoTime();
+        long duration = (endTime - startTime);
+        LOGGER.info("duration (s): " + (double) duration / 1000000000.0);
     }
 
     @Override
@@ -212,6 +219,13 @@ public class ReadVisNowField extends OutFieldVisualizationModule
             });
     }
 
+    /**
+     * Reads a file in VisNow field format from given URL.
+     *
+     * @param url URL to file
+     * 
+     * @return Field stored in a given file
+     */ 
     public Field readVnfFromURL(String url)
     {
         FieldIOSchema schema;
@@ -246,7 +260,14 @@ public class ReadVisNowField extends OutFieldVisualizationModule
 
         return outField;
     }
-
+    
+    /**
+     * Reads a file in VisNow field format.
+     *
+     * @param filePath path to file
+     * 
+     * @return Field stored in a given file
+     */ 
     public Field readVnf(String filePath)
     {
         FieldIOSchema schema;

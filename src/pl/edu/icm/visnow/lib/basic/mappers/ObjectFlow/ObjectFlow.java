@@ -46,7 +46,11 @@ import pl.edu.icm.jscic.RegularField;
 import pl.edu.icm.jlargearrays.LogicLargeArray;
 import pl.edu.icm.visnow.engine.core.InputEgg;
 import pl.edu.icm.visnow.engine.core.OutputEgg;
+import pl.edu.icm.visnow.engine.core.Parameter;
+import pl.edu.icm.visnow.engine.core.ParameterChangeListener;
+import pl.edu.icm.visnow.engine.core.Parameters;
 import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.render.FrameRenderedListener;
+import static pl.edu.icm.visnow.lib.basic.mappers.ObjectFlow.ObjectFlowShared.*;
 import pl.edu.icm.visnow.lib.templates.visualization.modules.OutFieldVisualizationModule;
 import pl.edu.icm.visnow.lib.types.VNField;
 import pl.edu.icm.visnow.lib.types.VNGeometryObject;
@@ -55,61 +59,53 @@ import pl.edu.icm.visnow.lib.types.VNRegularField;
 import pl.edu.icm.visnow.lib.utils.SwingInstancer;
 
 /**
- * @author Krzysztof S. Nowinski (know@icm.edu.pl)
- * Warsaw University, Interdisciplinary Centre
- * for Mathematical and Computational Modelling
+ * Main class of time select/animate module
+ * <p>
+ * @author Krzysztof S. Nowinski (know@icm.edu.pl), University of Warsaw ICM
+ * @author Jędrzej M. Nowosielski (jnow@icm.edu.pl), University of Warsaw ICM
  */
 public class ObjectFlow extends OutFieldVisualizationModule
 {
 
+    public static InputEgg[] inputEggs = null;
+    public static OutputEgg[] outputEggs = null;
     protected Field inField;
     protected GUI computeUI = null;
-    protected Params params;
-    protected boolean fromGUI = false;
+    protected ObjectFlowShared params;
     protected RegularField inRegularField = null;
     protected IrregularField inIrregularField = null;
-    protected boolean ignoreUI = false;
-    protected boolean isTransparencyMask = false;
-    protected LogicLargeArray transparencyMask;
-    protected int[] from;
-    protected int[] to;
 
+    /**
+     * Creates a new instance of the module main class
+     */
     public ObjectFlow()
     {
-        parameters = params = new Params();
+
         outObj.setName("displacement");
-        params.addChangeListener(new ChangeListener()
+        parameters.addParameterChangelistener(new ParameterChangeListener()
         {
             @Override
-            public void stateChanged(ChangeEvent evt)
+            public void parameterChanged(String name)
             {
-                if (ignoreUI) {
-                    ignoreUI = false;
-                    return;
-                }
+
                 if (outField == null)
                     return;
-                outField.setCurrentTime(params.getTimeFrame());
-                updateMask(transparencyMask);
+                outField.setCurrentTime(parameters.get(TIME_FRAME));
                 if (outField.hasMask()) {
                     show();
                 } else {
-                    if (outField.getCurrentCoords() != null)
-                        fieldGeometry.updateCoords(outField.getCurrentCoords().getData());
+                    if (outField.getCurrentCoords() != null) {
+                        fieldGeometry.updateCoords(outField.getCurrentCoords());
+                    }
                     fieldGeometry.updateDataMap();
                 }
 
-                if (outObj.getCurrentViewer() != null)
-                    outObj.getCurrentViewer().setWaitForExternalTrigger(params.isContinuousUpdate());
+                if (outObj.getCurrentViewer() != null) {
+                    outObj.getCurrentViewer().setWaitForExternalTrigger(parameters.get(CONTINUOUS_UPDATE));
+                }
 
-                //if(outObj.getCurrentViewer() != null && !params.isContinuousUpdate()) {
-                //    outObj.getCurrentViewer().setWaitForExternalTrigger(false);
-                //}
-                if (!params.isAdjusting() || params.isContinuousUpdate()) {
-                    fromGUI = true;
-                    //if(outObj.getCurrentViewer() != null && params.isContinuousUpdate()) {
-                    //    outObj.getCurrentViewer().setWaitForExternalTrigger(true);
-                    //}
+                if (!parameters.get(ADJUSTING) || parameters.get(CONTINUOUS_UPDATE)) {
+
                     startAction();
                 }
             }
@@ -120,15 +116,99 @@ public class ObjectFlow extends OutFieldVisualizationModule
             public void run()
             {
                 computeUI = new GUI();
+                ui.addComputeGUI(computeUI);
+                setPanel(ui);
+                computeUI.setParameters(parameters);
             }
         });
-        computeUI.setParams(params);
-        ui.addComputeGUI(computeUI);
-        setPanel(ui);
+
     }
 
-    public static InputEgg[] inputEggs = null;
-    public static OutputEgg[] outputEggs = null;
+    @Override
+    protected Parameter[] createDefaultParameters()
+    {
+        return new Parameter[]{
+            new Parameter<>(NUMBER_OF_FRAMES, 2),
+            new Parameter<>(START_TIME, 0.0f),
+            new Parameter<>(END_TIME, 1.0f),
+            new Parameter<>(FRAME, 0),
+            new Parameter<>(TIME_FRAME, 0.0f),
+            new Parameter<>(CONTINUOUS_UPDATE, false),
+            new Parameter<>(ADJUSTING, false),
+            new Parameter<>(META_START_TIME, 0.0f),
+            new Parameter<>(META_END_TIME, 1.0f),
+            new Parameter<>(META_TIME_UNIT, "")
+
+        };
+    }
+
+    private void validateParamsAndSetSmart(boolean resetParameters)
+    {
+        parameters.setParameterActive(false);
+
+        int nFrames = parameters.get(NUMBER_OF_FRAMES);
+        int frame = parameters.get(FRAME);
+        float startTime = parameters.get(START_TIME);
+        float endTime = parameters.get(END_TIME);
+        float timeFrame = parameters.get(TIME_FRAME);
+
+        // 1.  validate parameters
+        parameters.set(META_TIME_UNIT, inField.getTimeUnit());
+        parameters.set(META_START_TIME, inField.getStartTime());
+        parameters.set(META_END_TIME, inField.getEndTime());
+
+        if (startTime < inField.getStartTime()) {
+            parameters.set(START_TIME, inField.getStartTime());
+        }
+        if (endTime > inField.getEndTime()) {
+            parameters.set(END_TIME, inField.getEndTime());
+        }
+
+        if (getInputFirstValue("frame") != null) {
+            int frameFromModulePort = (Integer) getInputFirstValue("frame");
+            if (frameFromModulePort != frame) {
+                frame = frameFromModulePort;
+                parameters.set(FRAME, frame);
+                float dt = (parameters.get(END_TIME) - parameters.get(START_TIME)) / (nFrames - 1);
+                timeFrame = parameters.get(START_TIME) + frame * dt;
+                parameters.set(TIME_FRAME, timeFrame);
+            }
+        }
+
+        if (frame >= nFrames || timeFrame >= parameters.get(END_TIME)) {
+            parameters.set(FRAME, nFrames - 1);
+            parameters.set(TIME_FRAME, parameters.get(END_TIME));
+        }
+
+        if (frame < 0 || timeFrame < parameters.get(START_TIME)) {
+            parameters.set(FRAME, 0);
+            parameters.set(TIME_FRAME, parameters.get(START_TIME));
+        }
+
+        // 2. reset parameters / set smart values
+        if (resetParameters) {
+            parameters.set(NUMBER_OF_FRAMES, inField.getNFrames());
+            parameters.set(START_TIME, inField.getStartTime());
+            parameters.set(END_TIME, inField.getEndTime());
+            parameters.set(TIME_FRAME, inField.getCurrentTime());
+            parameters.set(FRAME, inField.getCurrentFrame());
+
+            if (getInputFirstValue("frame") != null && (Integer) getInputFirstValue("frame") < parameters.get(NUMBER_OF_FRAMES)) {
+                int frameFromModulePort = (Integer) getInputFirstValue("frame");
+                if (frameFromModulePort != parameters.get(FRAME)) {
+                    frame = frameFromModulePort;
+                    parameters.set(FRAME, frame);
+                    float dt = (parameters.get(END_TIME) - parameters.get(START_TIME)) / (parameters.get(NUMBER_OF_FRAMES) - 1);
+                    parameters.set(TIME_FRAME, parameters.get(START_TIME) + frame * dt);
+                }
+
+            }
+
+        }
+
+        parameters.setParameterActive(true);
+
+    }
 
     @Override
     public void onInitFinishedLocal()
@@ -137,64 +217,83 @@ public class ObjectFlow extends OutFieldVisualizationModule
         setOutputValue("outObj", new VNGeometryObject(outObj));
     }
 
-    private void updateMask(LogicLargeArray outMask)
+    @Override
+    protected void notifySwingGUIs(pl.edu.icm.visnow.engine.core.ParameterProxy clonedParameterProxy, boolean resetFully, boolean setRunButtonPending)
     {
-        if (isTransparencyMask) {
-            int frame = params.getFrame();
-            LogicLargeArray inMask = inField.getMask(frame);
-            if (inMask != null)
-                for (int i = 0; i < inMask.length(); i++) {
-                    outMask.setByte(i, inMask.getByte(i));
-                }
-            for (int i = 0; i < outField.getNNodes(); i++)
-                transparencyMask.setBoolean(i, (frame >= from[i] - 1) && (frame <= to[i] + 1));
-        }
-    }
-
-    private void updateUI()
-    {
-        ignoreUI = true;
-        computeUI.setInData(inField);
-        ignoreUI = false;
+        computeUI.updateGUI(clonedParameterProxy, resetFully);
     }
 
     @Override
     public void onActive()
     {
-        if (getInputFirstValue("inField") == null)
-            return;
-        if (!fromGUI) {
-            VNField input = ((VNField) getInputFirstValue("inField"));
-            if (getInputFirstValue("frame") != null) {
-                int frame = (Integer) getInputFirstValue("frame");
-                if (frame != params.getFrame()) {
-                    ignoreUI = true;
-                    params.setFrame(frame);
-                    ignoreUI = false;
+        if (getInputFirstValue("inField") != null) {
+
+            //1. get new field
+            Field newInField = ((VNField) getInputFirstValue("inField")).getField();
+
+            //1a. set "different Field" flag
+            boolean isDifferentField = !isFromVNA() && (inField == null || newInField != inField);
+            boolean isNewField = (newInField != inField);
+            inField = newInField;
+
+            Parameters p;
+            synchronized (parameters) {
+                //2. validate params             
+                validateParamsAndSetSmart(isDifferentField);
+                //2b. clone param (local read-only copy)
+                p = parameters.getReadOnlyClone();
+            }
+
+            //3. update gui (GUI doesn't change parameters !!!!!!!!!!!!! - assuming correct set of parameters)
+            notifyGUIs(p, isDifferentField || isFromVNA(), false);
+
+            //4. run computation and propagate
+            if (inField != null) {
+
+                if (getInputFirstValue("frame") != null && outField != null) {
+
+                    outField.setCurrentTime(parameters.get(TIME_FRAME));
+                    if (outField.hasMask()) {
+                        show();
+                    } else {
+                        if (outField.getCurrentCoords() != null) {
+                            fieldGeometry.updateCoords(outField.getCurrentCoords());
+                        }
+                        fieldGeometry.updateDataMap();
+                    }
+
+                    if (outObj.getCurrentViewer() != null) {
+                        outObj.getCurrentViewer().setWaitForExternalTrigger(false);
+                    }
                 }
+
+                if (isNewField || isFromVNA() || outField == null) {
+                    outField = inField.cloneShallow();
+                    prepareOutputGeometry();
+                }
+                outField.setCurrentTime(parameters.get(TIME_FRAME));
+
+                if (outField instanceof RegularField) {
+                    setOutputValue("outRegularField", new VNRegularField((RegularField) outField));
+                    setOutputValue("outIrregularField", null);
+                } else {
+                    setOutputValue("outRegularField", null);
+                    setOutputValue("outIrregularField", new VNIrregularField((IrregularField) outField));
+                }
+
+            } else {
+                outField = null;
+                setOutputValue("outRegularField", null);
+                setOutputValue("outIrregularField", null);
             }
-            if (inField != input.getField()) {
-                inField = input.getField();
-                ignoreUI = true;
-                updateUI();
-                ignoreUI = false;
-                outField = inField.cloneShallow();
-                prepareOutputGeometry();
-            }
-        }
-        outField.setCurrentTime(params.getTimeFrame());
-        if (outField != null && outField instanceof RegularField) {
-            setOutputValue("outRegularField", new VNRegularField((RegularField) outField));
-            setOutputValue("outIrregularField", null);
-        } else if (outField != null && outField instanceof IrregularField) {
-            setOutputValue("outRegularField", null);
-            setOutputValue("outIrregularField", new VNIrregularField((IrregularField) outField));
+
+            //create default presentation of outField
+            show(); //and send it to output 
+
         } else {
-            setOutputValue("outRegularField", null);
-            setOutputValue("outIrregularField", null);
+            this.switchPanelToDummy();
         }
-        show();
-        fromGUI = false;
+
     }
 
     @Override

@@ -650,7 +650,7 @@ public class RegularFieldIsosurface extends IsosurfaceEngine
                 edges[l] = ed[j];
             }
         }
-        Arrays.fill(orientations, (byte)1);
+        java.util.Arrays.fill(orientations, (byte)1);
         CellArray edgeArray = new CellArray(CellType.SEGMENT, edges, edgeOrientations, edgeDataIndices);
         isosurfaceCellSet.setCellArray(edgeArray);
 

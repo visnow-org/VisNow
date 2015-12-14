@@ -101,13 +101,14 @@ public class SliceRegularField
             }
             outField.setAffine(outAffine);
         } else {
-            outField.setCoords(inField.getCoords().get2DSlice(inField.getLDims(), axis, slice, inField.getNSpace()));
+            outField.setCoords(inField.getCoords().get2DSlice(inField.getLDims(), axis, (long)slice, inField.getNSpace()));
         }
     }
 
     
     /**
      * @param inField
+     * @param axis
      * @param slice
      * @param outField
      * @return false if slice is empty (empty outField should be set)
@@ -119,15 +120,14 @@ public class SliceRegularField
             slice < 0 || slice >= inField.getDims()[axis] || outField == null) {
             return false;
         }
-        int[] dims = inField.getDims();
-        long[] ldims = inField.getLDims();
-        int[] outDims = outField.getDims();
+        long[] dims = inField.getLDims();
+        long[] outDims = outField.getLDims();
         if (outDims == null || outDims.length != 2 || outDims[0] * outDims[1] * dims[axis] != (int) inField.getNNodes())
             return false;
         LogicLargeArray validOut = null;
         if (inField.hasMask()) {
-            int m = dims[0] * dims[1];
-            int l = dims[0];
+            long m = dims[0] * dims[1];
+            long l = dims[0];
             LogicLargeArray mask = inField.getCurrentMask();
             switch (axis) {
                 case 0:
@@ -145,7 +145,7 @@ public class SliceRegularField
         sliceCoordsUpdate(inField, axis, slice, outField);
         for (int n = 0; n < inField.getNComponents(); n++) {
             DataArray inDataArr = inField.getComponent(n);
-            DataArray outDataArr = inDataArr.get2DSlice(ldims, axis, slice); 
+            DataArray outDataArr = inDataArr.get2DSlice(dims, axis, slice); 
             outDataArr.setPreferredRanges(inDataArr.getPreferredMinValue(), 
                                           inDataArr.getPreferredMaxValue(), 
                                           inDataArr.getPreferredPhysMinValue(), 
