@@ -251,7 +251,7 @@ public class CellSetGeometry extends OpenBranchGroup
             return;
         for (CellArray ar : cellSet.getBoundaryCellArrays())
             if (ar != null && ar.getNCells() > 0 && ar.getDim() == 2)
-                ar.computeCellNormals(coords.getData());
+                ar.computeCellNormals(coords);
     }
 
     protected void createBoundaryNodeNormals()
