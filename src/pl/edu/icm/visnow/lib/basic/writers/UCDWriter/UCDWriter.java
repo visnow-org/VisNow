@@ -91,6 +91,59 @@ public class UCDWriter extends ModuleCore
         ui.setParams(params);
         setPanel(ui);
     }
+    
+    /**
+     * Reorders cell nodes.
+     * 
+     * @param type        cell type
+     * @param nodes       cell nodes
+     * @param orientation orientation
+     */
+    private static void reorder(CellType type, int[] nodes, byte orientation)
+    {
+        if (nodes.length == type.getNVertices() && orientation == 0) {
+            int t;
+            switch (type) {
+                case TRIANGLE:
+                    t = nodes[1];
+                    nodes[1] = nodes[2];
+                    nodes[2] = t;
+                    break;
+                case QUAD:
+                    t = nodes[1];
+                    nodes[1] = nodes[3];
+                    nodes[3] = t;
+                    break;
+                case TETRA:
+                    t = nodes[2];
+                    nodes[2] = nodes[3];
+                    nodes[3] = t;
+                    break;
+                case PYRAMID:
+                    t = nodes[1];
+                    nodes[1] = nodes[3];
+                    nodes[3] = t;
+                    break;
+                case PRISM:
+                    t = nodes[1];
+                    nodes[1] = nodes[2];
+                    nodes[2] = t;
+                    t = nodes[4];
+                    nodes[4] = nodes[5];
+                    nodes[5] = t;
+                    break;
+                case HEXAHEDRON:
+                    t = nodes[1];
+                    nodes[1] = nodes[3];
+                    nodes[3] = t;
+                    t = nodes[7];
+                    nodes[7] = nodes[5];
+                    nodes[5] = t;
+                    break;
+                default:
+            }
+        }
+    }
 
     public void update()
     {
@@ -141,7 +194,7 @@ public class UCDWriter extends ModuleCore
                         for (int cell = 0; cell < ca.getNCells(); cell++, n++) {
                             outFile.printf("%6d %3d %8s ", n, iCellSet, ca.getType().getUCDName());
                             int[] nds = ca.getNodes(cell);
-                            Cell.reorder(ca.getType(), nds, ca.getOrientations()[cell]);
+                            reorder(ca.getType(), nds, ca.getOrientations()[cell]);
                             if (ca.getType() == CellType.PYRAMID)
                                 outFile.printf("%6d %6d %6d %6d %6d", nds[4] + 1, nds[0] + 1, nds[1] + 1, nds[2] + 1, nds[3] + 1);
                             else

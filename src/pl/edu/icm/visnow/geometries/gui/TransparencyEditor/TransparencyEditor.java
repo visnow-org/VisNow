@@ -489,7 +489,7 @@ public class TransparencyEditor extends javax.swing.JPanel implements Serializab
                 (daSchema.getPreferredPhysMaxValue() - daSchema.getPreferredPhysMinValue()) + daSchema.getPreferredMinValue());
 
         DataArray da = container.getComponent(daSchema.getName());
-        histo = da.getHistogram(dlow, dup, HISTO_LENGTH, false);  
+        histo = da.getCurrentHistogram(dlow, dup, HISTO_LENGTH);  
         histogramGraphPanel.setBgHist(histo);
         //System.out.println("histogram time = " + (System.nanoTime() - t)/1e9);
     }

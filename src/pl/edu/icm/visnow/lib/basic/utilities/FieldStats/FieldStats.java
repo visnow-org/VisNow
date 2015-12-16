@@ -177,9 +177,6 @@ public class FieldStats extends ModuleCore
                         inField.getComponent(i).recomputeStatistics();
                     }
                 }
-                if (inField instanceof RegularField) {
-                    ((RegularField) inField).createStatistics();
-                }
             }
 
             Parameters p;

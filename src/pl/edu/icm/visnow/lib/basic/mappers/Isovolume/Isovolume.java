@@ -38,8 +38,12 @@
 //</editor-fold>
 package pl.edu.icm.visnow.lib.basic.mappers.Isovolume;
 
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.Future;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
+import static org.apache.commons.math3.util.FastMath.sqrt;
+import pl.edu.icm.jlargearrays.ConcurrencyUtils;
 import pl.edu.icm.jscic.CellArray;
 import pl.edu.icm.jscic.CellSet;
 import pl.edu.icm.jscic.Field;
@@ -58,22 +62,21 @@ import pl.edu.icm.visnow.lib.types.VNIrregularField;
 import pl.edu.icm.visnow.lib.utils.SwingInstancer;
 import pl.edu.icm.visnow.lib.utils.numeric.IrregularFieldSplitter;
 import pl.edu.icm.visnow.lib.utils.numeric.RegularFieldSplitter;
+import pl.edu.icm.visnow.system.main.VisNow;
 
 /**
- * @author Krzysztof S. Nowinski (know@icm.edu.pl)
- * Warsaw University, Interdisciplinary Centre
- * for Mathematical and Computational Modelling
+ * @author Krzysztof S. Nowinski (know@icm.edu.pl) Warsaw University,
+ * Interdisciplinary Centre for Mathematical and Computational Modelling
  */
-public class Isovolume extends OutFieldVisualizationModule
-{
+public class Isovolume extends OutFieldVisualizationModule {
 
     /**
      *
-     * inField - a 3D field to create isovolume;
-     * at least one scalar data component must be present.
+     * inField - a 3D field to create isovolume; at least one scalar data
+     * component must be present.
      * <p>
-     * outField - isovolume field will be created by update method -
-     * can be void, can contain no node data (geometry only)
+     * outField - isovolume field will be created by update method - can be
+     * void, can contain no node data (geometry only)
      *
      */
     public static final int HISTOGRAM_BUCKETS_NUMBER = 1048576;
@@ -104,26 +107,21 @@ public class Isovolume extends OutFieldVisualizationModule
     protected boolean ignoreUI = false;
     private long lastRecompute;
 
-    public Isovolume()
-    {
+    public Isovolume() {
         parameters = params = new Params();
-        SwingInstancer.swingRunAndWait(new Runnable()
-        {
+        SwingInstancer.swingRunAndWait(new Runnable() {
 
             @Override
-            public void run()
-            {
+            public void run() {
                 computeUI = new GUI();
             }
         });
         computeUI.setParams(params);
         ui.addComputeGUI(computeUI);
         outObj.setName("isosurface");
-        params.addChangeListener(new ChangeListener()
-        {
+        params.addChangeListener(new ChangeListener() {
             @Override
-            public void stateChanged(ChangeEvent evt)
-            {
+            public void stateChanged(ChangeEvent evt) {
                 if (ignoreUI) {
                     ignoreUI = false;
                     return;
@@ -135,23 +133,93 @@ public class Isovolume extends OutFieldVisualizationModule
         setPanel(ui);
     }
 
-    protected FloatValueModificationListener progressListener = new FloatValueModificationListener()
-    {
+    protected FloatValueModificationListener progressListener = new FloatValueModificationListener() {
         @Override
-        public void floatValueChanged(FloatValueModificationEvent e)
-        {
+        public void floatValueChanged(FloatValueModificationEvent e) {
             setProgress(e.getVal());
         }
     };
 
-    private void updateUI()
-    {
+    private void updateUI() {
         computeUI.setInField(inField);
     }
 
+    private static class ComputeComponentData implements Runnable {
+
+        int nThreads = 1;
+        int iThread = 0;
+        int veclen = 1;
+        float[] data;
+        int[] nodes;
+        int nCellNodes;
+        int nCells;
+        float[] cellMinCoords;
+        float[] cellMaxCoords;
+
+        public ComputeComponentData(int nThreads, int iThread, DataArray da, CellArray ca, float[] cellMinCoords, float[] cellMaxCoords) {
+            this.nThreads = nThreads;
+            this.iThread = iThread;
+            this.data = da.getRawFloatArray().getData();
+            this.veclen = da.getVectorLength();
+            this.nodes = ca.getNodes();
+            this.nCellNodes = ca.getNCellNodes();
+            this.nCells = ca.getNCells();
+            this.cellMinCoords = cellMinCoords;
+            this.cellMaxCoords = cellMaxCoords;
+        }
+
+        @Override
+        public void run() {
+            for (int k = iThread; k < nCells; k += nThreads) {
+                float low = Float.MAX_VALUE;
+                float up = -Float.MAX_VALUE;
+                for (int l = 0; l < nCellNodes; l++) {
+                    if (veclen == 1) {
+                        float f = data[nodes[k * nCellNodes + l]];
+                        if (f > up) {
+                            up = f;
+                        }
+                        if (f < low) {
+                            low = f;
+                        }
+                    } else {
+                        int cStart = veclen * nodes[k * nCellNodes + l];
+                        float f = 0;
+                        for (int m = 0; m < veclen; m++) {
+                            f += data[cStart + m] * data[cStart + m];
+                        }
+                        f = (float) sqrt(f);
+                        if (f > up) {
+                            up = f;
+                        }
+                        if (f < low) {
+                            low = f;
+                        }
+                    }
+                }
+                cellMinCoords[k] = low;
+                cellMaxCoords[k] = up;
+            }
+        }
+    }
+
+    private static float[][] computeDataMinMax(int nThreads, DataArray da, CellArray ca) {
+        float[] cellMinCoords = new float[ca.getNCells()];
+        float[] cellMaxCoords = new float[ca.getNCells()];
+        Future[] futures = new Future[nThreads];
+        for (int iThread = 0; iThread < nThreads; iThread++) {
+            futures[iThread] = ConcurrencyUtils.submit(new ComputeComponentData(nThreads, iThread, da, ca, cellMinCoords, cellMaxCoords));
+        }
+        try {
+            ConcurrencyUtils.waitForCompletion(futures);
+        } catch (InterruptedException | ExecutionException ex) {
+            throw new IllegalStateException();
+        }
+        return new float[][]{cellMinCoords, cellMaxCoords};
+    }
+
     @Override
-    public void onActive()
-    {
+    public void onActive() {
 
         if (getInputFirstValue("inField") != null) {
             boolean newField = false;
@@ -160,18 +228,18 @@ public class Isovolume extends OutFieldVisualizationModule
                 VNField inFld = (VNField) getInputFirstValue("inField");
                 if (inFld != null) {
                     Field newInField = inFld.getField();
-                    if (newInField == null ||
-                        newInField.getNSpace() != 3 ||
-                        newInField.getNComponents() < 1) {
+                    if (newInField == null
+                            || newInField.getNSpace() != 3
+                            || newInField.getNComponents() < 1) {
                         ignoreUI = false;
                         return;
                     }
                     newField = true;
                     if (inField == null || inField != newInField) {
                         inField = newInField;
-                        if (inField instanceof IrregularField)
+                        if (inField instanceof IrregularField) {
                             irregularInField = (IrregularField) inField;
-                        else {
+                        } else {
                             regularInField = (RegularField) inField;
                             dims = regularInField.getDims();
                             nDims = dims.length;
@@ -194,12 +262,7 @@ public class Isovolume extends OutFieldVisualizationModule
                 componentNumber = params.getIsoComponent();
                 DataArray isoDataArray = inField.getComponent(params.getIsoComponent());
                 isoData = isoDataArray.getRawFloatArray().getData();
-                if (inField instanceof IrregularField) {
-                    for (CellSet cs : irregularInField.getCellSets())
-                        for (int i = 0; i < Cell.getNProperCellTypes(); i++)
-                            if (cs.getCellArray(CellType.getType(i)) != null)
-                                cs.getCellArray(CellType.getType(i)).addComponentData(1, isoDataArray);
-                } else {
+                if (inField instanceof RegularField) {
                     cellNodeOffsets = regularInField.getCellNodeOffsets();
                     switch (nDims) {
                         case 1:
@@ -208,44 +271,53 @@ public class Isovolume extends OutFieldVisualizationModule
                             regularCellUpData = new float[nCells];
                             for (int i0 = 0; i0 < dims[0] - 1; i0++) {
                                 regularCellLowData[i0] = regularCellUpData[i0] = isoData[i0];
-                                if (isoData[i0 + 1] < regularCellLowData[i0])
+                                if (isoData[i0 + 1] < regularCellLowData[i0]) {
                                     regularCellLowData[i0] = isoData[i0 + 1];
-                                if (isoData[i0 + 1] > regularCellUpData[i0])
+                                }
+                                if (isoData[i0 + 1] > regularCellUpData[i0]) {
                                     regularCellUpData[i0] = isoData[i0 + 1];
+                                }
                             }
                             break;
                         case 2:
                             nCells = (dims[0] - 1) * (dims[1] - 1);
                             regularCellLowData = new float[nCells];
                             regularCellUpData = new float[nCells];
-                            for (int i1 = 0, k = 0; i1 < dims[1] - 1; i1++)
+                            for (int i1 = 0, k = 0; i1 < dims[1] - 1; i1++) {
                                 for (int i0 = 0, l = i1 * dims[0]; i0 < dims[0] - 1; i0++, k++, l++) {
                                     regularCellLowData[k] = regularCellUpData[k] = isoData[l];
                                     for (int i = 1; i < cellNodeOffsets.length; i++) {
                                         int j = l + cellNodeOffsets[i];
-                                        if (isoData[j] < regularCellLowData[k])
+                                        if (isoData[j] < regularCellLowData[k]) {
                                             regularCellLowData[k] = isoData[j];
-                                        if (isoData[j] > regularCellUpData[k])
+                                        }
+                                        if (isoData[j] > regularCellUpData[k]) {
                                             regularCellUpData[k] = isoData[j];
+                                        }
                                     }
                                 }
+                            }
                             break;
                         case 3:
                             nCells = (dims[0] - 1) * (dims[1] - 1) * (dims[2] - 1);
                             regularCellLowData = new float[nCells];
                             regularCellUpData = new float[nCells];
-                            for (int i2 = 0, k = 0; i2 < dims[2] - 1; i2++)
-                                for (int i1 = 0; i1 < dims[1] - 1; i1++)
+                            for (int i2 = 0, k = 0; i2 < dims[2] - 1; i2++) {
+                                for (int i1 = 0; i1 < dims[1] - 1; i1++) {
                                     for (int i0 = 0, l = (dims[1] * i2 + i1) * dims[0]; i0 < dims[0] - 1; i0++, k++, l++) {
                                         regularCellLowData[k] = regularCellUpData[k] = isoData[l];
                                         for (int i = 1; i < cellNodeOffsets.length; i++) {
                                             int j = l + cellNodeOffsets[i];
-                                            if (isoData[j] < regularCellLowData[k])
+                                            if (isoData[j] < regularCellLowData[k]) {
                                                 regularCellLowData[k] = isoData[j];
-                                            if (isoData[j] > regularCellUpData[k])
+                                            }
+                                            if (isoData[j] > regularCellUpData[k]) {
                                                 regularCellUpData[k] = isoData[j];
+                                            }
                                         }
                                     }
+                                }
+                            }
                             break;
                     }
                 }
@@ -260,30 +332,35 @@ public class Isovolume extends OutFieldVisualizationModule
                     CellSet trCS = irregularInField.getCellSet(nSet);
                     if (debug) {
                         int nC = 0;
-                        for (int iCellArray = 0; iCellArray < trCS.getCellArrays().length; iCellArray++)
-                            if (trCS.getCellArray(CellType.getType(iCellArray)) != null)
+                        for (int iCellArray = 0; iCellArray < trCS.getCellArrays().length; iCellArray++) {
+                            if (trCS.getCellArray(CellType.getType(iCellArray)) != null) {
                                 nC += trCS.getCellArray(CellType.getType(iCellArray)).getNCells();
+                            }
+                        }
                         cellTypes = new CellType[nC];
                     }
 
                     int iC = 0;
                     splitter.initCellSetSplit(trCS);
                     for (int iCellArray = 0; iCellArray < trCS.getCellArrays().length; iCellArray++) {
-                        if (trCS.getCellArray(CellType.getType(iCellArray)) == null)
+                        if (trCS.getCellArray(CellType.getType(iCellArray)) == null) {
                             continue;
+                        }
                         CellArray ca = trCS.getCellArray(CellType.getType(iCellArray));
-                        boolean isTriangulated = ca.isTriangulation();
+                        boolean isTriangulated = ca.isSimplicesArray();
                         if (debug) {
                             int[] indices = new int[ca.getNCells()];
-                            for (int i = 0; i < indices.length; i++, iC++)
+                            for (int i = 0; i < indices.length; i++, iC++) {
                                 indices[i] = iC;
+                            }
                             ca.setDataIndices(indices);
                         }
 
                         splitter.initCellArraySplit(ca);
                         int nCellNodes = ca.getNCellNodes();
-                        float[] cellLow = ca.getCellLow();
-                        float[] cellUp = ca.getCellUp();
+                        float[][] minMax = computeDataMinMax(VisNow.availableProcessors(), inField.getComponent(params.getIsoComponent()), ca);
+                        float[] cellLow = minMax[0];
+                        float[] cellUp = minMax[1];
                         float[] vals = new float[nCellNodes];
                         int[] indices = ca.getDataIndices();
                         int[] nodes = ca.getNodes();
@@ -291,27 +368,32 @@ public class Isovolume extends OutFieldVisualizationModule
                         int m;
                         for (int iCell = 0; iCell < ca.getNCells(); iCell++) {
                             int index = -1;
-                            if (indices != null)
+                            if (indices != null) {
                                 index = indices[iCell];
+                            }
                             if (cellLow[iCell] < threshold && threshold < cellUp[iCell]) {
                                 for (int i = 0; i < cellNodes.length; i++) {
                                     cellNodes[i] = m = nodes[nCellNodes * iCell + i];
                                     vals[i] = isoData[m] - threshold;
                                 }
                                 if (isTriangulated) {
-                                    if (debug)
+                                    if (debug) {
                                         cellTypes[indices[iCell]] = pl.edu.icm.visnow.lib.utils.numeric.SliceLookupTable.getSubcellType(ca.getType(), vals, params.getType() > 0);
+                                    }
                                     splitter.processSimplex(cellNodes, vals, index);
-                                } else
+                                } else {
                                     splitter.processCell(cellNodes, vals, index);
-                            } else if (params.getType() == -1 && cellUp[iCell] <= threshold ||
-                                params.getType() == 1 && cellLow[iCell] >= threshold) {
+                                }
+                            } else if (params.getType() == -1 && cellUp[iCell] <= threshold
+                                    || params.getType() == 1 && cellLow[iCell] >= threshold) {
                                 if (isTriangulated) {
-                                    if (debug)
+                                    if (debug) {
                                         cellTypes[indices[iCell]] = pl.edu.icm.visnow.lib.utils.numeric.SliceLookupTable.getSubcellType(ca.getType(), vals, params.getType() > 0);
+                                    }
                                     splitter.addSimplex(iCell);
-                                } else
+                                } else {
                                     splitter.addCellTriangulation(iCell);
+                                }
                             }
                         }
                     }
@@ -334,50 +416,56 @@ public class Isovolume extends OutFieldVisualizationModule
                     case 1:
                         vals = new float[2];
                         splicedCell = new int[4];
-                        for (int i0 = 0; i0 < dims[0] - 1; i0++)
+                        for (int i0 = 0; i0 < dims[0] - 1; i0++) {
                             if (regularCellLowData[i0] < threshold && threshold < regularCellUpData[i0]) {
                                 for (int i = 0; i < 2; i++) {
                                     splicedCell[i] = i0 + cellNodeOffsets[i];
                                     vals[i] = isoData[splicedCell[i]] - threshold;
                                 }
                                 splitter.processCell(splicedCell, vals, i0 % 2 == 0);
-                            } else if (params.getType() == -1 && regularCellUpData[i0] < threshold ||
-                                params.getType() == 1 && regularCellLowData[i0] > threshold) {
+                            } else if (params.getType() == -1 && regularCellUpData[i0] < threshold
+                                    || params.getType() == 1 && regularCellLowData[i0] > threshold) {
                                 splitter.addCellTriangulation(i0);
                             }
+                        }
                         break;
                     case 2:
                         vals = new float[4];
                         splicedCell = new int[4];
-                        for (int i1 = 0, iCell = 0; i1 < dims[1] - 1; i1++)
-                            for (int i0 = 0, l = i1 * dims[0]; i0 < dims[0] - 1; i0++, iCell++, l++)
+                        for (int i1 = 0, iCell = 0; i1 < dims[1] - 1; i1++) {
+                            for (int i0 = 0, l = i1 * dims[0]; i0 < dims[0] - 1; i0++, iCell++, l++) {
                                 if (regularCellLowData[iCell] < threshold && threshold < regularCellUpData[iCell]) {
                                     for (int i = 0; i < 4; i++) {
                                         splicedCell[i] = l + cellNodeOffsets[i];
                                         vals[i] = isoData[splicedCell[i]] - threshold;
                                     }
                                     splitter.processCell(splicedCell, vals, (i0 + i1) % 2 == 0);
-                                } else if (params.getType() == -1 && regularCellUpData[iCell] < threshold ||
-                                    params.getType() == 1 && regularCellLowData[iCell] > threshold) {
+                                } else if (params.getType() == -1 && regularCellUpData[iCell] < threshold
+                                        || params.getType() == 1 && regularCellLowData[iCell] > threshold) {
                                     splitter.addCellTriangulation(i0, i1);
                                 }
+                            }
+                        }
                         break;
                     case 3:
                         vals = new float[8];
                         splicedCell = new int[8];
-                        for (int i2 = 0, iCell = 0; i2 < dims[2] - 1; i2++)
-                            for (int i1 = 0; i1 < dims[1] - 1; i1++)
-                                for (int i0 = 0, l = (dims[1] * i2 + i1) * dims[0]; i0 < dims[0] - 1; i0++, iCell++, l++)
+                        for (int i2 = 0, iCell = 0; i2 < dims[2] - 1; i2++) {
+                            for (int i1 = 0; i1 < dims[1] - 1; i1++) {
+                                for (int i0 = 0, l = (dims[1] * i2 + i1) * dims[0]; i0 < dims[0] - 1; i0++, iCell++, l++) {
                                     if (regularCellLowData[iCell] < threshold && threshold < regularCellUpData[iCell]) {
                                         for (int i = 0; i < 8; i++) {
                                             splicedCell[i] = l + cellNodeOffsets[i];
                                             vals[i] = isoData[splicedCell[i]] - threshold;
                                         }
                                         splitter.processCell(splicedCell, vals, (i0 + i1 + i2) % 2 == 0);
-                                    } else if (params.getType() == -1 && regularCellUpData[iCell] < threshold ||
-                                        params.getType() == 1 && regularCellLowData[iCell] > threshold) {
+                                    } else if (params.getType() == -1 && regularCellUpData[iCell] < threshold
+                                            || params.getType() == 1 && regularCellLowData[iCell] > threshold) {
                                         splitter.addCellTriangulation(i0, i1, i2);
                                     }
+                                }
+                            }
+                        }
                         break;
                 }
                 outIrregularField = splitter.createOutField(null);
@@ -395,13 +483,11 @@ public class Isovolume extends OutFieldVisualizationModule
 
     private transient FloatValueModificationListener statusListener = null;
 
-    public void clearFloatValueModificationListener()
-    {
+    public void clearFloatValueModificationListener() {
         statusListener = null;
     }
 
-    public void addFloatValueModificationListener(FloatValueModificationListener listener)
-    {
+    public void addFloatValueModificationListener(FloatValueModificationListener listener) {
         if (statusListener == null) {
             this.statusListener = listener;
         } else {
@@ -409,8 +495,7 @@ public class Isovolume extends OutFieldVisualizationModule
         }
     }
 
-    protected void fireStatusChanged(float status)
-    {
+    protected void fireStatusChanged(float status) {
         if (statusListener != null) {
             FloatValueModificationEvent e = new FloatValueModificationEvent(this, status, true);
             statusListener.floatValueChanged(e);

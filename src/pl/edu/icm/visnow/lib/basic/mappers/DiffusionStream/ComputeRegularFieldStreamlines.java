@@ -124,7 +124,7 @@ public class ComputeRegularFieldStreamlines extends ComputeStreamlines
                         pullVects[i + k] += iaf[k][l] * vects[i + l];
                 }
         } else
-            pullVects = MatrixMath.pullVectorField(dims, fldCoords, vects, nThreads);
+            pullVects = MatrixMath.pullVectorField(dims, fldCoords, vects);
     }
 
     @Override

@@ -218,7 +218,7 @@ public class PlanarSlice extends OutFieldVisualizationModule
         for (CellSet cs : field.getCellSets())
             for (CellArray ca : cs.getCellArrays())
                 if (ca != null && ca.getCellRadii() == null) {
-                    cs.addGeometryData(VisNow.availableProcessors(), field.getCurrentCoords());
+                    cs.addGeometryData(field.getCurrentCoords());
                     if (ca.getCellRadii() == null)
                         throw new RuntimeException("CellSet has not GeometryData. run addGeometryData() method");
                 }
@@ -234,7 +234,7 @@ public class PlanarSlice extends OutFieldVisualizationModule
                     continue;
 
                 CellArray ca = trCS.getCellArray(CellType.getType(iCellArray));
-                boolean isTriangulated = ca.isTriangulation();
+                boolean isTriangulated = ca.isSimplicesArray();
 
                 splitter.initCellArraySplit(ca);
                 int nCellNodes = ca.getNCellNodes();
@@ -316,7 +316,7 @@ public class PlanarSlice extends OutFieldVisualizationModule
                 lastAxis = 2;
 
                 for (CellSet cs : slicedField.getCellSets()) {
-                    cs.addGeometryData(VisNow.availableProcessors(), coords);
+                    cs.addGeometryData(coords);
                 }
                 updateInitSlicePosition();
             }

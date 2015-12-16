@@ -143,7 +143,7 @@ public class CellSetGeometry extends OpenBranchGroup
     protected float[] cellCoords = null;
     protected float[] cellEdgeCoords = null;
     protected FloatLargeArray normals = null;
-    protected float[] cellNormals = null;
+    protected FloatLargeArray cellNormals = null;
     protected FloatLargeArray uvData = null;
     protected byte[] colors = null;
     protected float[] cellColors = null;
@@ -251,7 +251,7 @@ public class CellSetGeometry extends OpenBranchGroup
             return;
         for (CellArray ar : cellSet.getBoundaryCellArrays())
             if (ar != null && ar.getNCells() > 0 && ar.getDim() == 2)
-                ar.computeCellNormals(VisNow.availableProcessors(), coords.getData());
+                ar.computeCellNormals(coords);
     }
 
     protected void createBoundaryNodeNormals()
@@ -262,7 +262,7 @@ public class CellSetGeometry extends OpenBranchGroup
             CellArray ar = cellSet.getBoundaryCellArray(CellType.getType(m));
             if (ar == null)
                 continue;
-            FloatLargeArray cNormals = new FloatLargeArray(ar.getCellNormals());
+            FloatLargeArray cNormals = ar.getCellNormals();
             for (long i = 0; i < ar.getNCells(); i++) {
                 try {
                     int[] cellNodes = ar.getNodes((int) i);
@@ -487,7 +487,7 @@ public class CellSetGeometry extends OpenBranchGroup
                         cellNormalsIndices[k] = ni;
             }
         }
-        cellNormals = new float[3 * n2DCells];
+        cellNormals = new FloatLargeArray(3 * (long)n2DCells);
     }
 
     protected void generate1DNodeIndices()
@@ -744,8 +744,8 @@ public class CellSetGeometry extends OpenBranchGroup
             triangleArr.setCoordRefFloat(coords.getData());
             if ((triangleArr.getVertexFormat() & GeometryArray.NORMALS) != 0) {
                 if (renderingParams.getShadingMode() == RenderingParams.FLAT_SHADED) {
-                    float[] cNormals;
-                    int k = 0;
+                    FloatLargeArray cNormals;
+                    long k = 0;
                     if (triangleCellArray != null) {
                         cNormals = triangleCellArray.getCellNormals();
                         if (cNormals == null) {
@@ -755,7 +755,7 @@ public class CellSetGeometry extends OpenBranchGroup
                         for (int i = 0; i < triangleCellArray.getNCells(); i++)
                             if (!cellSelectionActive || shownTriangles[i])
                                 for (int l = 0; l < 3; l++, k++)
-                                    cellNormals[k] = cNormals[3 * i + l];
+                                    cellNormals.setFloat(k, cNormals.getFloat(3 * (long)i + l));
                     }
                     if (quadCellArray != null) {
                         cNormals = quadCellArray.getCellNormals();
@@ -766,9 +766,9 @@ public class CellSetGeometry extends OpenBranchGroup
                         for (int i = 0; i < quadCellArray.getNCells(); i++)
                             if (!cellSelectionActive || shownQuads[i])
                                 for (int l = 0; l < 3; l++, k++)
-                                    cellNormals[k] = cNormals[3 * i + l];
+                                    cellNormals.setFloat(k, cNormals.getFloat(3 * (long)i + l));
                     }
-                    triangleArr.setNormalRefFloat(cellNormals);
+                    triangleArr.setNormalRefFloat(cellNormals.getData());
                 } else
                     triangleArr.setNormalRefFloat(normals.getData());
             }
@@ -1035,8 +1035,8 @@ public class CellSetGeometry extends OpenBranchGroup
         if (nIndices != 0) {
             if (surfaceOrientation != lastSurfaceOrientation) {
                 if (cellNormals != null)
-                    for (int i = 0; i < cellNormals.length; i++)
-                        cellNormals[i] = -cellNormals[i];
+                    for (long i = 0; i < cellNormals.length(); i++)
+                        cellNormals.setFloat(i, -cellNormals.getFloat(i));
                 if (normals != null)
                     for (long i = 0; i < normals.length(); i++)
                         normals.setFloat(i, -normals.getFloat(i));
