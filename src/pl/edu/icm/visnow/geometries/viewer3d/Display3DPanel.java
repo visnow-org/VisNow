@@ -313,6 +313,7 @@ public class Display3DPanel
 
     protected final ArrayList<FrameRenderedListener> frameRenderedListeners = new ArrayList<>();
     protected PickObject pickObject;
+    protected boolean pick3DActive = false;
     protected ArrayList<ColorListener> bgrColorListeners = new ArrayList<>();
     protected ArrayList<LightDirectionListener> lightDirectionListeners = new ArrayList<>();
     /*
@@ -430,6 +431,9 @@ public class Display3DPanel
                         reset();
                     else if ((evt.getModifiers() & MouseEvent.CTRL_MASK) != 0) 
                         pickObject.consume2DSelectModule(evt.getX(),
+                                                         evt.getY());
+                    if (pick3DActive)
+                        pickObject.consumeEmulated3DPick(evt.getX(),
                                                          evt.getY());
                     rootObject.firePickChanged(evt, locToWin);
                 }
@@ -2421,7 +2425,7 @@ public class Display3DPanel
 
     public void setPick3DActive(boolean pick3DActive)
     {
-
+        this.pick3DActive = pick3DActive;
         if (!pick3DActive) {
             this.removeChild(pickObject.getOutObject());
             setCursor(new Cursor(Cursor.DEFAULT_CURSOR));
