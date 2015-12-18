@@ -326,7 +326,7 @@ public class Isolines extends OutFieldVisualizationModule
         float d = (THR_QUALITY_PRECISION - 1) / (up - low);
 
         int[] nbhrs = RegularFieldNeighbors.symmetricNeighbors(dims)[0];
-        float[] weights = RegularFieldNeighbors.symmetricWeights2D[0];
+        float[] weights = RegularFieldNeighbors.SYMMETRIC_WEIGHTS2D[0];
         for (int i = 1; i < dims[1] - 1; i++) 
             for (int j = 1, k = i * dims[0]; j < dims[0] - 1; j++, k++)
                 for (int l = 0; l < nbhrs.length; l++) 

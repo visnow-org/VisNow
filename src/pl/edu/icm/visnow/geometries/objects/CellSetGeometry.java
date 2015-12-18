@@ -251,7 +251,7 @@ public class CellSetGeometry extends OpenBranchGroup
             return;
         for (CellArray ar : cellSet.getBoundaryCellArrays())
             if (ar != null && ar.getNCells() > 0 && ar.getDim() == 2)
-                ar.computeCellNormals(VisNow.availableProcessors(), coords.getData());
+                ar.computeCellNormals(coords);
     }
 
     protected void createBoundaryNodeNormals()
@@ -262,7 +262,7 @@ public class CellSetGeometry extends OpenBranchGroup
             CellArray ar = cellSet.getBoundaryCellArray(CellType.getType(m));
             if (ar == null)
                 continue;
-            FloatLargeArray cNormals = new FloatLargeArray(ar.getCellNormals());
+            FloatLargeArray cNormals = ar.getCellNormals();
             for (long i = 0; i < ar.getNCells(); i++) {
                 try {
                     int[] cellNodes = ar.getNodes((int) i);
@@ -747,10 +747,10 @@ public class CellSetGeometry extends OpenBranchGroup
                     float[] cNormals;
                     int k = 0;
                     if (triangleCellArray != null) {
-                        cNormals = triangleCellArray.getCellNormals();
+                        cNormals = triangleCellArray.getCellNormals().getData();
                         if (cNormals == null) {
                             createBoundaryCellNormals();
-                            cNormals = triangleCellArray.getCellNormals();
+                            cNormals = triangleCellArray.getCellNormals().getData();
                         }
                         for (int i = 0; i < triangleCellArray.getNCells(); i++)
                             if (!cellSelectionActive || shownTriangles[i])
@@ -758,10 +758,10 @@ public class CellSetGeometry extends OpenBranchGroup
                                     cellNormals[k] = cNormals[3 * i + l];
                     }
                     if (quadCellArray != null) {
-                        cNormals = quadCellArray.getCellNormals();
+                        cNormals = quadCellArray.getCellNormals().getData();
                         if (cNormals == null) {
                             createBoundaryCellNormals();
-                            cNormals = quadCellArray.getCellNormals();
+                            cNormals = quadCellArray.getCellNormals().getData();
                         }
                         for (int i = 0; i < quadCellArray.getNCells(); i++)
                             if (!cellSelectionActive || shownQuads[i])

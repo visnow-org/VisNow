@@ -196,9 +196,10 @@ public class Isovolume extends OutFieldVisualizationModule
                 isoData = isoDataArray.getRawFloatArray().getData();
                 if (inField instanceof IrregularField) {
                     for (CellSet cs : irregularInField.getCellSets())
-                        for (int i = 0; i < Cell.getNProperCellTypes(); i++)
-                            if (cs.getCellArray(CellType.getType(i)) != null)
-                                cs.getCellArray(CellType.getType(i)).addComponentData(1, isoDataArray);
+                        cs.addComponent(isoDataArray, 0);
+//                        for (int i = 0; i < Cell.getNProperCellTypes(); i++)
+//                            if (cs.getCellArray(CellType.getType(i)) != null)
+//                                cs.getCellArray(CellType.getType(i)).addComponent(1, isoDataArray);
                 } else {
                     cellNodeOffsets = regularInField.getCellNodeOffsets();
                     switch (nDims) {
@@ -272,7 +273,9 @@ public class Isovolume extends OutFieldVisualizationModule
                         if (trCS.getCellArray(CellType.getType(iCellArray)) == null)
                             continue;
                         CellArray ca = trCS.getCellArray(CellType.getType(iCellArray));
-                        boolean isTriangulated = ca.isTriangulation();
+                        CellType caType = ca.getType();
+                        boolean isTriangulated = caType == CellType.POINT    || caType == CellType.SEGMENT || 
+                                                 caType == CellType.TRIANGLE || caType == CellType.TETRA;
                         if (debug) {
                             int[] indices = new int[ca.getNCells()];
                             for (int i = 0; i < indices.length; i++, iC++)
@@ -282,8 +285,8 @@ public class Isovolume extends OutFieldVisualizationModule
 
                         splitter.initCellArraySplit(ca);
                         int nCellNodes = ca.getNCellNodes();
-                        float[] cellLow = ca.getCellLow();
-                        float[] cellUp = ca.getCellUp();
+                        float[] cellLow = ca.getCellMinCoords();
+                        float[] cellUp = ca.getCellMaxCoords();
                         float[] vals = new float[nCellNodes];
                         int[] indices = ca.getDataIndices();
                         int[] nodes = ca.getNodes();

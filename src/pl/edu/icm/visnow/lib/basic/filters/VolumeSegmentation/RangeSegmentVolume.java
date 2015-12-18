@@ -45,6 +45,7 @@ import java.util.Stack;
 import javax.swing.ProgressMonitor;
 import pl.edu.icm.jscic.RegularField;
 import pl.edu.icm.visnow.lib.utils.FastIntQueue;
+import pl.edu.icm.visnow.lib.utils.field.RegularFieldNeighborDists;
 
 /**
  *
@@ -82,7 +83,7 @@ public class RangeSegmentVolume extends SegmentVolume
     {
         dims = inField.getDims();
         off = inField.getPartNeighbOffsets();
-        ndist = RegularField.partNeighbDist[dims.length];
+        ndist = RegularFieldNeighborDists.PART_NEIGHBOR_DISTS[dims.length];
         ndata = (int) inField.getNNodes();
         data = inField.getComponent(0).getRawShortArray().getData();
         this.inField = inField;

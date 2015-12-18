@@ -431,7 +431,7 @@ public class IrregularFieldHeaderParser extends HeaderParser
                             DataArray da = cs.getComponent(i);
                             cmp = i;
                             ComponentIOSchema cmpSchema = new ComponentIOSchema(cs, cmp, crd, da.getType(),
-                                                                                da.getVectorLength(), (int) cs.getNCellDataElements(), offsets[0], offsets[1]);
+                                                                                da.getVectorLength(), (int) cs.getNDataValues(), offsets[0], offsets[1]);
                             cmpSchema.setCmpName(da.getName());
                             compSchemas.add(cmpSchema);
                             int offUnit = 1;

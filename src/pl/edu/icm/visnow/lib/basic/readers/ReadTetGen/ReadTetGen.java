@@ -214,7 +214,7 @@ public class ReadTetGen extends OutFieldVisualizationModule
                     for (int i = 0; i < nCellData; i++)
                         cs.addComponent(DataArray.create(cellData[i], 1, "cell data" + i));
                 cs.generateDisplayData(coords);
-                cs.addGeometryData(1, coords);
+                cs.addGeometryData(coords);
                 outIrregularField.addCellSet(cs);
                 r.close();
             } catch (Exception e) {

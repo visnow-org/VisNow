@@ -48,7 +48,9 @@ public class InterpolationToRegularFieldShared
 {
     //Parameter names + specification. SPECIFICATION CONSTRAINTS ARE NOT TESTED IN LOGIC!
 
-    static final ParameterName<Integer> RESOLUTION = new ParameterName("Resolution");
+    static final ParameterName<Integer> RESOLUTION0 = new ParameterName("Resolution 0");
+    static final ParameterName<Integer> RESOLUTION1 = new ParameterName("Resolution 1");
+    static final ParameterName<Integer> RESOLUTION2 = new ParameterName("Resolution 2");
     static final ParameterName<Boolean> IS_OUTPUT = new ParameterName("Output");
     static final ParameterName<double[]> TRANSFORM_MATRIX = new ParameterName("Transform matrix");
     static final ParameterName<Boolean> ADJUSTING = new ParameterName("Adjusting");

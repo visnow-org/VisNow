@@ -40,11 +40,11 @@
 
 package pl.edu.icm.visnow.lib.basic.filters.ExtendedVolumeSegmentation;
 
-import pl.edu.icm.visnow.lib.basic.filters.VolumeSegmentation.*;
 import java.util.ArrayList;
 import java.util.Stack;
 import javax.swing.ProgressMonitor;
 import pl.edu.icm.jscic.RegularField;
+import pl.edu.icm.visnow.lib.utils.field.RegularFieldNeighborDists;
 
 /**
  *
@@ -84,7 +84,7 @@ public class RangeSegmentVolume extends SegmentVolume
     {
         dims = inField.getDims();
         off = inField.getPartNeighbOffsets();
-        ndist = RegularField.partNeighbDist[dims.length];
+        ndist = RegularFieldNeighborDists.PART_NEIGHBOR_DISTS[dims.length];
         ndata = (int) inField.getNNodes();
 
         this.inField = inField;
