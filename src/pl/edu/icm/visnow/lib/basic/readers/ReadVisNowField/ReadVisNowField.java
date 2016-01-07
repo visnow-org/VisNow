@@ -218,6 +218,17 @@ public class ReadVisNowField extends OutFieldVisualizationModule
                 }
             });
     }
+    
+    /**
+     * Compute interface getter.
+     * 
+     * @return Compute UI
+     */
+    public GUI getGUI()
+    {
+        return computeUI;
+    }
+    
 
     /**
      * Reads a file in VisNow field format from given URL.
