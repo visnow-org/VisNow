@@ -47,5 +47,5 @@ import pl.edu.icm.visnow.engine.core.ParameterName;
 public class ReadVisNowFieldShared
 {
      //not null (may be empty)
-    static final ParameterName<String> FILENAME = new ParameterName("File name");    
+    public static final ParameterName<String> FILENAME = new ParameterName("File name");    
 }
