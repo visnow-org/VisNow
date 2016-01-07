@@ -162,7 +162,7 @@ public class Streamlines extends OutFieldVisualizationModule
         startPts.setNSpace(3);
         for (int i = 0; i < multiplicity; i++)
             System.arraycopy(downsizedCoords, 0, startCoords, i * downsizedCoords.length, downsizedCoords.length);
-        startPts.setCoords(new FloatLargeArray(startCoords), 0);
+        startPts.setCurrentCoords(new FloatLargeArray(startCoords));
         int[] nodes = new int[nStartNodes];
         for (int i = 0; i < nodes.length; i++)
             nodes[i] = i;

@@ -40,6 +40,7 @@ package pl.edu.icm.visnow.lib.basic.mappers.ObjectFlow;
 
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
+import pl.edu.icm.jlargearrays.LargeArray;
 import pl.edu.icm.jscic.Field;
 import pl.edu.icm.jscic.IrregularField;
 import pl.edu.icm.jscic.RegularField;

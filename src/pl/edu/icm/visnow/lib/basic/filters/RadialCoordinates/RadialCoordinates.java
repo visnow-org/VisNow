@@ -552,7 +552,7 @@ public class RadialCoordinates extends OutFieldVisualizationModule
             }
         }
         outRegularField.setNSpace(3);
-        outRegularField.setCoords(new FloatLargeArray(coords), 0);
+        outRegularField.setCurrentCoords(new FloatLargeArray(coords));
         
         if (transformVectors) {
             float[][] invAffine = inField.getInvAffine();

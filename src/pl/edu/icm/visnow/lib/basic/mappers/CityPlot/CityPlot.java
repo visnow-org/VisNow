@@ -313,7 +313,7 @@ public class CityPlot extends OutFieldVisualizationModule
                     outIrregularField = new IrregularField(8 * (int) inField.getNNodes());
                     outIrregularField.setNSpace(3);
                     coords = new float[3 * (int) outIrregularField.getNNodes()];
-                    outIrregularField.setCoords(new FloatLargeArray(coords), 0);
+                    outIrregularField.setCurrentCoords(new FloatLargeArray(coords));
                     updateCells();
                     CellArray boxes = new CellArray(CellType.HEXAHEDRON, cells, orientations, null);
                     CellSet cs = new CellSet();

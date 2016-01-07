@@ -174,7 +174,7 @@ public class Boundaries extends OutFieldVisualizationModule
         }
             
 
-        outIrregularField.setCoords(new FloatLargeArray(bCoords), 0);
+        outIrregularField.setCurrentCoords(new FloatLargeArray(bCoords));
         for (CellSet cellSet : inField.getCellSets()) {
             CellSet outCellSet = new CellSet(cellSet.getName() + "_boundary");
             for (int i = 0; i < cellSet.getBoundaryCellArrays().length; i++) {

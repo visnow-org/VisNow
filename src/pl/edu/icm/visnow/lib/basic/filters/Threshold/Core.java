@@ -89,7 +89,7 @@ public class Core
                 if (mask.getBoolean(i) && data[i] < params.getLowerThreshold() || data[i] > params.getUpperThreshold())
                     mask.setBoolean(i, false);
             }
-            outField.setMask(mask, 0);
+            outField.setCurrentMask(mask);
         }
     }
 

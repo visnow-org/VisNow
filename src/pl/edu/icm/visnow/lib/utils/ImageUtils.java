@@ -1142,7 +1142,7 @@ public class ImageUtils
                         if (j == nimages - 1) {
                             {
                                 TimeData timeData = new TimeData(timeSeries, timeValuesb, 0);
-                                field.addComponent(new ByteDataArray(timeData, new DataArraySchema("image_data_gray", DataArrayType.FIELD_DATA_BYTE, timeData.length(), 1)));
+                                field.addComponent(new ByteDataArray(timeData, new DataArraySchema("image_data_gray", DataArrayType.FIELD_DATA_BYTE, timeData.length(), 1, false)));
                             }
                         }
                     } else {
@@ -1191,7 +1191,7 @@ public class ImageUtils
                         if (j == nimages - 1) {
                             {
                                 TimeData timeData = new TimeData(timeSeries, timeValuesi, 0);
-                                field.addComponent(new IntDataArray(timeData, new DataArraySchema("image_data_gray", DataArrayType.FIELD_DATA_INT, timeData.length(), 1)));
+                                field.addComponent(new IntDataArray(timeData, new DataArraySchema("image_data_gray", DataArrayType.FIELD_DATA_INT, timeData.length(), 1, false)));
                             }
                         }
                     } else {
@@ -1259,9 +1259,9 @@ public class ImageUtils
                             TimeData timeDataRed = new TimeData(timeSeries, timeValuesRed, 0);
                             TimeData timeDataGreen = new TimeData(timeSeries, timeValuesGreen, 0);
                             TimeData timeDataBlue = new TimeData(timeSeries, timeValuesBlue, 0);
-                            field.addComponent(new ByteDataArray(timeDataRed, new DataArraySchema("image_data_red", DataArrayType.FIELD_DATA_BYTE, timeDataRed.length(), 1)));
-                            field.addComponent(new ByteDataArray(timeDataGreen, new DataArraySchema("image_data_green", DataArrayType.FIELD_DATA_BYTE, timeDataGreen.length(), 1)));
-                            field.addComponent(new ByteDataArray(timeDataBlue, new DataArraySchema("image_data_blue", DataArrayType.FIELD_DATA_BYTE, timeDataBlue.length(), 1)));
+                            field.addComponent(new ByteDataArray(timeDataRed, new DataArraySchema("image_data_red", DataArrayType.FIELD_DATA_BYTE, timeDataRed.length(), 1, false)));
+                            field.addComponent(new ByteDataArray(timeDataGreen, new DataArraySchema("image_data_green", DataArrayType.FIELD_DATA_BYTE, timeDataGreen.length(), 1, false)));
+                            field.addComponent(new ByteDataArray(timeDataBlue, new DataArraySchema("image_data_blue", DataArrayType.FIELD_DATA_BYTE, timeDataBlue.length(), 1, false)));
                         }
                     } else {
                         if (j == nimages - 1) {
@@ -1343,10 +1343,10 @@ public class ImageUtils
                             TimeData timeDataRed = new TimeData(timeSeries, timeValuesRed, 0);
                             TimeData timeDataGreen = new TimeData(timeSeries, timeValuesGreen, 0);
                             TimeData timeDataBlue = new TimeData(timeSeries, timeValuesBlue, 0);
-                            field.addComponent(new ByteDataArray(timeDataRed, new DataArraySchema("image_data_red", DataArrayType.FIELD_DATA_BYTE, timeDataRed.length(), 1)));
-                            field.addComponent(new ByteDataArray(timeDataGreen, new DataArraySchema("image_data_green", DataArrayType.FIELD_DATA_BYTE, timeDataGreen.length(), 1)));
-                            field.addComponent(new ByteDataArray(timeDataBlue, new DataArraySchema("image_data_blue", DataArrayType.FIELD_DATA_BYTE, timeDataBlue.length(), 1)));
-                            field.addComponent(new ByteDataArray(timeDataAlpha, new DataArraySchema("image_data_alpha", DataArrayType.FIELD_DATA_BYTE, timeDataAlpha.length(), 1)));
+                            field.addComponent(new ByteDataArray(timeDataRed, new DataArraySchema("image_data_red", DataArrayType.FIELD_DATA_BYTE, timeDataRed.length(), 1, false)));
+                            field.addComponent(new ByteDataArray(timeDataGreen, new DataArraySchema("image_data_green", DataArrayType.FIELD_DATA_BYTE, timeDataGreen.length(), 1, false)));
+                            field.addComponent(new ByteDataArray(timeDataBlue, new DataArraySchema("image_data_blue", DataArrayType.FIELD_DATA_BYTE, timeDataBlue.length(), 1, false)));
+                            field.addComponent(new ByteDataArray(timeDataAlpha, new DataArraySchema("image_data_alpha", DataArrayType.FIELD_DATA_BYTE, timeDataAlpha.length(), 1, false)));
                         }
                     } else {
                         if (j == nimages - 1) {

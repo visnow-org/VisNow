@@ -63,7 +63,7 @@ public class CropDownCore
                     outField.setCoords((FloatLargeArray)cropDownArray(oldTimeCoordsSeries.get(i), inField.getNSpace(), dims, low, up, down),
                                        oldTimeCoordsTimes[i]);
                 }
-                outField.setCoords((FloatLargeArray)cropDownArray(inField.getCurrentCoords(), inField.getNSpace(), dims, low, up, down), inField.getCurrentTime());
+                outField.setCurrentCoords((FloatLargeArray)cropDownArray(inField.getCurrentCoords(), inField.getNSpace(), dims, low, up, down));
             } else {
                 float[][] outAffine = new float[4][3];
                 float[][] affine = inField.getAffine();
@@ -77,7 +77,7 @@ public class CropDownCore
                 outField.setAffine(outAffine);
             }
             if (inField.hasMask()) {
-                outField.setMask((LogicLargeArray)cropDownArray(inField.getCurrentMask(), 1, dims, low, up, down), 0);
+                outField.setCurrentMask((LogicLargeArray)cropDownArray(inField.getCurrentMask(), 1, dims, low, up, down));
             }
 
             for (int i = 0; i < inField.getNComponents(); i++) {

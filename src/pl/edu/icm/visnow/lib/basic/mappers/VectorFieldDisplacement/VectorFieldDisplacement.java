@@ -167,9 +167,10 @@ public class VectorFieldDisplacement extends OutFieldVisualizationModule
                     outIrregularField = (IrregularField) outField;
                     inCoords = inField.getCurrentCoords() == null ? null : inField.getCurrentCoords().getData();
                 }
+                outField.removeCoords();
                 coords = new float[3 * (int) outField.getNNodes()];
                 System.arraycopy(inCoords, 0, coords, 0, inCoords.length);
-                outField.setCoords(new FloatLargeArray(coords), 0);
+                outField.setCurrentCoords(new FloatLargeArray(coords));
                 prepareOutputGeometry();
             }
         }

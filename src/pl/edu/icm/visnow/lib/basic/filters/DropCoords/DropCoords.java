@@ -128,8 +128,7 @@ public class DropCoords extends OutFieldVisualizationModule
             notifyGUIs(p, false, false);
 
             outRegularField = inField.cloneShallow();
-            outRegularField.setCoords((TimeData) null);
-            outRegularField.setCoords((FloatLargeArray) null, 0);
+            outRegularField.removeCoords();
             outField = outRegularField;
 
             float[][] affine = new float[4][3];

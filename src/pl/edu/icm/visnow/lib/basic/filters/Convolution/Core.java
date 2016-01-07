@@ -75,7 +75,7 @@ public class Core
         if (inFieldData.getCurrentCoords() == null) {
             outField.setAffine(inFieldData.getAffine());
         } else {
-            outField.setCoords(inFieldData.getCoords());
+            outField.setCurrentCoords(inFieldData.getCurrentCoords());
         }
         
         conv = ConvolutionCore.loadConvolutionLibrary(outField.isLarge());
@@ -91,7 +91,7 @@ public class Core
             for (long i = 0; i < kdata.length(); i++) {
                 kdata.setFloat(i, (float)(kdata.getFloat(i) / sum));
             }
-            kernel = new FloatDataArray(kdata, new DataArraySchema(kernel.getName(), DataArrayType.FIELD_DATA_FLOAT, kdata.length(), 1));
+            kernel = new FloatDataArray(kdata, new DataArraySchema(kernel.getName(), DataArrayType.FIELD_DATA_FLOAT, kdata.length(), 1, false));
         }
 
         for (int n = 0; n < components.length; n++) {

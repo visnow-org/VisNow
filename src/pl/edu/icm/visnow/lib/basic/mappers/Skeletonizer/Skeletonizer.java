@@ -167,7 +167,7 @@ public class Skeletonizer extends OutFieldVisualizationModule
             ((VNField)getInputFirstValue("start points")).getField() != null) {
             Field startPointsField = ((VNField)getInputFirstValue("start points")).getField();
             startPoints = new int[(int)startPointsField.getNNodes()][3];
-            float[] c = startPointsField.getCoords(0).getData();
+            float[] c = startPointsField.getCurrentCoords().getData();
             for (int i = 0, k = 0; i < startPointsField.getNNodes(); i++) 
                 for (int j = 0; j < 3; j++, k++) 
                     startPoints[i][j] = (int)c[k];
@@ -280,7 +280,7 @@ public class Skeletonizer extends OutFieldVisualizationModule
                 edgeOrientations[i] = 1;
             outIrregularField = new IrregularField(nVerts);
             outIrregularField.setNSpace(3);
-            outIrregularField.setCoords(new FloatLargeArray(crds), 0);
+            outIrregularField.setCurrentCoords(new FloatLargeArray(crds));
             CellSet cellSet = new CellSet(inField.getName() + "skeleton");
             DataArray da = DataArray.create(rData, 1, "radii");
             outIrregularField.addComponent(da);
@@ -309,7 +309,7 @@ public class Skeletonizer extends OutFieldVisualizationModule
                     short[] segRData = new short[n];
                     System.arraycopy(crds, 3 * low, segCoords, 0, 3 * n);
                     System.arraycopy(rData, low, segRData, 0, n);
-                    segmentField.setCoords(new FloatLargeArray(segCoords), 0);
+                    segmentField.setCurrentCoords(new FloatLargeArray(segCoords));
                     segmentField.addComponent(DataArray.create(segRData, 1, "radii"));
                     setOutputValue("segmentField", new VNRegularField(segmentField));
                     

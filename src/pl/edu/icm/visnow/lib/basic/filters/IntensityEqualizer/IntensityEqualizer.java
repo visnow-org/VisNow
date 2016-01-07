@@ -37,7 +37,6 @@
 package pl.edu.icm.visnow.lib.basic.filters.IntensityEqualizer;
 
 import java.util.Arrays;
-import static org.apache.commons.math3.util.FastMath.min;
 import pl.edu.icm.jscic.RegularField;
 import pl.edu.icm.visnow.engine.core.InputEgg;
 import pl.edu.icm.visnow.engine.core.OutputEgg;
@@ -51,6 +50,7 @@ import pl.edu.icm.visnow.lib.templates.visualization.modules.OutFieldVisualizati
 import pl.edu.icm.visnow.lib.types.VNRegularField;
 import pl.edu.icm.visnow.lib.utils.SwingInstancer;
 import pl.edu.icm.jscic.utils.ScalarMath;
+import static org.apache.commons.math3.util.FastMath.*;
 
 /**
  *

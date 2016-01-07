@@ -84,7 +84,7 @@ public class ClearMaskedOutNodes extends OutFieldVisualizationModule
             int nNodes = (int)inField.getNNodes();
             int nOutNodes = 0;
             int[] reindex = new int[nNodes];
-            byte[] mask = inField.getMask(0).getData();
+            byte[] mask = inField.getCurrentMask().getData();
             for (int i = 0; i < mask.length; i++) {
                 if (mask[i] == 0)
                     reindex[i] = -1;
@@ -94,12 +94,12 @@ public class ClearMaskedOutNodes extends OutFieldVisualizationModule
                 }
             }
             outIrregularField = new IrregularField(nOutNodes);
-            float[] coords = inField.getCoords(0).getData();
+            float[] coords = inField.getCurrentCoords().getData();
             float[] outCoords = new float[3 * nOutNodes];
             for (int i = 0; i < nNodes; i++) 
                 if (reindex[i] >= 0)
                     System.arraycopy(coords, 3 * i, outCoords, 3 * reindex[i], 3);
-            outIrregularField.setCoords(new FloatLargeArray(outCoords), 0);
+            outIrregularField.setCurrentCoords(new FloatLargeArray(outCoords));
             for (DataArray inDa : inField.getComponents()) {
                 int vlen = inDa.getVectorLength();
                 switch (inDa.getType()) {

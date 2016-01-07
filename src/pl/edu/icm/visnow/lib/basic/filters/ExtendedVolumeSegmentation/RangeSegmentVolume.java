@@ -44,7 +44,6 @@ import java.util.ArrayList;
 import java.util.Stack;
 import javax.swing.ProgressMonitor;
 import pl.edu.icm.jscic.RegularField;
-import pl.edu.icm.visnow.lib.utils.field.RegularFieldNeighborDists;
 
 /**
  *

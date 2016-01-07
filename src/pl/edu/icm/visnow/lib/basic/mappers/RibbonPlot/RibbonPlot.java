@@ -337,7 +337,7 @@ public class RibbonPlot extends OutFieldVisualizationModule
         coords = new float[3 * (int) outIrregularField.getNNodes()];
         updateCoords();
         FloatLargeArray lCoords = new FloatLargeArray(coords);
-        outIrregularField.setCoords(lCoords, 0);
+        outIrregularField.setCurrentCoords(lCoords);
         updateCells();
         CellArray ribbons = new CellArray(CellType.QUAD, cells, orientations, null);
         CellArray ribbonEdges = new CellArray(CellType.SEGMENT, edges, edgeOrientations, null);

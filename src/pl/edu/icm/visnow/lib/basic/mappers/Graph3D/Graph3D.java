@@ -124,7 +124,7 @@ public class Graph3D extends OutFieldVisualizationModule
             outRegularField = new RegularField(dims);
             outRegularField.setNSpace(3);
             coords = new float[3 * dims[0] * dims[1]];
-            outRegularField.setCoords(new FloatLargeArray(coords), 0);
+            outRegularField.setCurrentCoords(new FloatLargeArray(coords));
         } else
             coords = outRegularField.getCurrentCoords() == null ? null : outRegularField.getCurrentCoords().getData();
         for (int i = 0; i < inField.getNComponents(); i++)
@@ -182,10 +182,16 @@ public class Graph3D extends OutFieldVisualizationModule
             
             
             int axis3 = 2;
-            if(ax < ay && ax < az) 
+            if(ax < ay && ax < az) {
                 axis3 = 0;
-            else if(ay < ax && ay < az) 
+            } else if(ay < ax && ay < az) {
                 axis3 = 1;
+            }
+            
+            
+            
+            
+            
             float[][] phExts = new float[2][3];
             float[][] exts = outRegularField.getExtents();
             for (int i = 0; i < 2; i++)

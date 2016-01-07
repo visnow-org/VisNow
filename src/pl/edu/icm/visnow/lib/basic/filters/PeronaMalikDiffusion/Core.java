@@ -98,7 +98,7 @@ public class Core
                     //inDataArray = new FloatDataArray(tmpDataArray.getFData().getData().clone(), 1, tmpDataArray.getName());
                     break;
                 default:
-                    inDataArray = new FloatDataArray(tmpDataArray.getRawFloatArray(), new DataArraySchema(tmpDataArray.getName(), DataArrayType.FIELD_DATA_FLOAT, tmpDataArray.getNElements(), tmpDataArray.getVectorLength()));
+                    inDataArray = new FloatDataArray(tmpDataArray.getRawFloatArray(), new DataArraySchema(tmpDataArray.getName(), DataArrayType.FIELD_DATA_FLOAT, tmpDataArray.getNElements(), tmpDataArray.getVectorLength(), false));
                     break;
             }
 
