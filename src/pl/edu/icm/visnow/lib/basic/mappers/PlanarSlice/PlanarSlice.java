@@ -218,7 +218,7 @@ public class PlanarSlice extends OutFieldVisualizationModule
         for (CellSet cs : field.getCellSets())
             for (CellArray ca : cs.getCellArrays())
                 if (ca != null && ca.getCellRadii() == null) {
-                    cs.addGeometryData(field.getCoords(0));
+                    cs.addGeometryData(field.getCurrentCoords());
                     if (ca.getCellRadii() == null)
                         throw new RuntimeException("CellSet has not GeometryData. run addGeometryData() method");
                 }
@@ -234,9 +234,7 @@ public class PlanarSlice extends OutFieldVisualizationModule
                     continue;
 
                 CellArray ca = trCS.getCellArray(CellType.getType(iCellArray));
-                CellType caType = ca.getType();
-                boolean isTriangulated = caType == CellType.POINT    || caType == CellType.SEGMENT || 
-                                         caType == CellType.TRIANGLE || caType == CellType.TETRA;
+                boolean isTriangulated = ca.isSimplicesArray();
 
                 splitter.initCellArraySplit(ca);
                 int nCellNodes = ca.getNCellNodes();

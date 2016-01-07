@@ -70,6 +70,12 @@ public class RangeSegmentVolume extends SegmentVolume
     protected int[][] framePoints = null;
     protected int segIndex = 2;
     protected short[] ndist;
+    
+    private static final short[][] partNeighbDist
+            = {{}, {3, 3}, {4, 3, 4, 3, 3, 4, 3, 4},
+            {4, 4, 3, 4, 4,
+                4, 3, 4, 3, 3, 4, 3, 4,
+                4, 4, 3, 4, 4}};
 
     /**
      * Holds value of property backgroundThreshold.
@@ -83,7 +89,7 @@ public class RangeSegmentVolume extends SegmentVolume
     {
         dims = inField.getDims();
         off = inField.getPartNeighbOffsets();
-        ndist = RegularFieldNeighborDists.PART_NEIGHBOR_DISTS[dims.length];
+        ndist = partNeighbDist[dims.length];
         ndata = (int) inField.getNNodes();
         data = inField.getComponent(0).getRawShortArray().getData();
         this.inField = inField;
