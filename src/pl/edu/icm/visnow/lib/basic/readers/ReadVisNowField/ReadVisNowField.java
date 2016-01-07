@@ -218,6 +218,17 @@ public class ReadVisNowField extends OutFieldVisualizationModule
                 }
             });
     }
+    
+    /**
+     * Compute interface getter.
+     * 
+     * @return Compute UI
+     */
+    public GUI getGUI()
+    {
+        return computeUI;
+    }
+    
 
     public GUI getGUI()
     {
