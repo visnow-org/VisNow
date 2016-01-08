@@ -92,7 +92,7 @@ import pl.edu.icm.visnow.lib.basic.filters.MulticomponentHistogram.Multicomponen
 import pl.edu.icm.visnow.lib.basic.filters.PeronaMalikDiffusion.PeronaMalikDiffusion;
 import pl.edu.icm.visnow.lib.basic.filters.RadialCoordinates.RadialCoordinates;
 import pl.edu.icm.visnow.lib.basic.filters.RegionComponents.RegionComponents;
-import pl.edu.icm.visnow.lib.basic.filters.DifferentialOperations.DifferentialOperations;
+import pl.edu.icm.visnow.lib.basic.filters.RegularFieldDifferentialOperations.RegularFieldDifferentialOperations;
 import pl.edu.icm.visnow.lib.basic.filters.RegularToIrregularField.RegularToIrregularField;
 import pl.edu.icm.visnow.lib.basic.filters.SimpleProjection.SimpleProjection;
 import pl.edu.icm.visnow.lib.basic.filters.SmoothDown.SmoothDown;
@@ -205,8 +205,8 @@ public class GenericFilterTest
             {new Argument(RegionComponents.class, "inField", FieldType.FIELD_REGULAR, 1)},
             {new Argument(RegionComponents.class, "inField", FieldType.FIELD_REGULAR, 2)},
             {new Argument(RegionComponents.class, "inField", FieldType.FIELD_REGULAR, 3)},
-            {new Argument(DifferentialOperations.class, "inField", FieldType.FIELD_REGULAR, 2)},
-            {new Argument(DifferentialOperations.class, "inField", FieldType.FIELD_REGULAR, 3)},
+            {new Argument(RegularFieldDifferentialOperations.class, "inField", FieldType.FIELD_REGULAR, 2)},
+            {new Argument(RegularFieldDifferentialOperations.class, "inField", FieldType.FIELD_REGULAR, 3)},
             {new Argument(RegularToIrregularField.class, "inField", FieldType.FIELD_REGULAR, 1)},
             {new Argument(RegularToIrregularField.class, "inField", FieldType.FIELD_REGULAR, 2)},
             {new Argument(RegularToIrregularField.class, "inField", FieldType.FIELD_REGULAR, 3)},
