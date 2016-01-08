@@ -177,7 +177,7 @@ public class FluentReader
                 coords.setFloat(i, coords.get(i)*coordsRescale);            
             }
         }        
-        outField.setCoords(coords, 0);
+        outField.setCurrentCoords(coords);
 
         CellSet[] cellSets = new CellSet[this.cellZones.size()];
         int zone = 0;

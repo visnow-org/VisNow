@@ -173,7 +173,7 @@ public class ReadTetGen extends OutFieldVisualizationModule
                 if (r1 != null)
                     r1.close();
                 outIrregularField = new IrregularField(nNodes);
-                outIrregularField.setCoords(coords, 0);
+                outIrregularField.setCurrentCoords(coords);
                 if (nData > 0)
                     for (int i = 0; i < nData; i++)
                         outIrregularField.addComponent(DataArray.create(data[i], 1, "data" + i));

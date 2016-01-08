@@ -643,7 +643,7 @@ public class Core
                         for (int i = 0; i < nspace; i++)
                             for (int j = 0; j < size; j++)
                                 coord[i + nspace * j] = inStream.readFloat();
-                        outField.setCoords(new FloatLargeArray(coord), 0);
+                        outField.setCurrentCoords(new FloatLargeArray(coord));
                     } else if (geometry == GeometryType.RECTILINEAR) {
                         float[] x;
                         float[] y;
@@ -679,7 +679,7 @@ public class Core
                                         }
                                 break;
                         }
-                        outField.setCoords(new FloatLargeArray(coord), 0);
+                        outField.setCurrentCoords(new FloatLargeArray(coord));
                     }
                 }
                 inStream.close();
@@ -720,7 +720,7 @@ public class Core
                     for (int i = 0; i < c.length; i++)
                         coord[nspace * i + coordinate] = c[i];
                 }
-                outField.setCoords(new FloatLargeArray(coord), 0);
+                outField.setCurrentCoords(new FloatLargeArray(coord));
             }
         }
         return outField;
