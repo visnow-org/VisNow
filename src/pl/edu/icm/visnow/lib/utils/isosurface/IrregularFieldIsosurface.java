@@ -86,6 +86,11 @@ public class IrregularFieldIsosurface extends IsosurfaceEngine
     private CellCache cellCache;
     private IrregularField out;
 
+    /**
+     * Instantiates isosurface.
+     * 
+     * @param inField Input field to compute isosurface on
+     */
     public IrregularFieldIsosurface(IrregularField inField)
     {
         if (inField == null) {
@@ -219,6 +224,15 @@ public class IrregularFieldIsosurface extends IsosurfaceEngine
         orientations[k] = det > 0 ? 1 : (byte)0;
     }
 
+    /**
+     * Makes isosurface.
+     * 
+     * @param p Isosurface core parameters
+     * @param threshold Threshold
+     * 
+     * @return Computed isosurface as IrregularField
+     */
+    @Override
     public IrregularField makeIsosurface(IsosurfaceEngineParams p, float threshold)
     {
         fireStatusChanged(0);

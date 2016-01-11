@@ -113,6 +113,9 @@ public class Isosurface extends OutFieldVisualizationModule
 
     private int runQueue = 0;
 
+    /**
+     * Instantiates Isosurface module.
+     */
     public Isosurface()
     {
         parameters.addParameterChangelistener(new ParameterChangeListener()
@@ -173,6 +176,12 @@ public class Isosurface extends OutFieldVisualizationModule
         }
     };
 
+    /**
+     * Updates module state.
+     * 
+     * @param parameterProxy ParameterProxy object
+     * @param updateRenderingParams true if rendering parameters should be updated
+     */
     public void update(ParameterProxy parameterProxy, boolean updateRenderingParams)
     {
         ParameterProxy p = parameterProxy;
