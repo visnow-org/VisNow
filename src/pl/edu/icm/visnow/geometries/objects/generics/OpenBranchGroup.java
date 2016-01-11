@@ -70,7 +70,6 @@ public class OpenBranchGroup extends BranchGroup
         setCapability(BranchGroup.ALLOW_CHILDREN_READ);
         setCapability(BranchGroup.ALLOW_CHILDREN_WRITE);
         setCapability(BranchGroup.ALLOW_DETACH);
-        setCapability(BranchGroup.ENABLE_PICK_REPORTING);
         setCapability(BranchGroup.ALLOW_LOCAL_TO_VWORLD_READ);
     }
 

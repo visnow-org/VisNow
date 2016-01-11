@@ -46,8 +46,6 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Arrays;
 
-import org.apache.commons.math3.util.FastMath;
-
 import pl.edu.icm.jscic.RegularField;
 import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.visnow.gui.events.FloatValueModificationEvent;
@@ -859,7 +857,7 @@ public class ReadDICOMCore
                 daffine[2][1] = daffine[0][2] * daffine[1][0] - daffine[0][0] * daffine[1][2];
                 daffine[2][2] = daffine[0][0] * daffine[1][1] - daffine[0][1] * daffine[1][0];
                 if (attSpacingBetweenSlices != null) {
-                    double norm = FastMath.sqrt(daffine[2][0] * daffine[2][0] + daffine[2][1] * daffine[2][1] + daffine[2][2] * daffine[2][2]);
+                    double norm = sqrt(daffine[2][0] * daffine[2][0] + daffine[2][1] * daffine[2][1] + daffine[2][2] * daffine[2][2]);
                     double spacing = attSpacingBetweenSlices.getSingleDoubleValueOrDefault(1.0f);
                     daffine[2][0] = spacing * daffine[2][0] / norm;
                     daffine[2][1] = spacing * daffine[2][1] / norm;

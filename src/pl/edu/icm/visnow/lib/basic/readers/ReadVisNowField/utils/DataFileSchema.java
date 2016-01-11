@@ -64,17 +64,15 @@ public class DataFileSchema
                                                           "fixed column ascii"};
     protected String name;
     protected int type;
-    private String decimalSeparator;
-    private String entrySeparator;
+    private String decimalSep;
     protected Vector<FilePartSchema> sections = new Vector<FilePartSchema>();
     protected int lastRead = -1;
 
-    public DataFileSchema(String name, int type, String decimalSeparator, String entrySeparator)
+    public DataFileSchema(String name, int type, String decimalSep)
     {
         this.name = name;
         this.type = type;
-        this.decimalSeparator = decimalSeparator;
-        this.entrySeparator = entrySeparator;
+        this.decimalSep = decimalSep;
     }
 
     public int getNSections()
@@ -118,8 +116,8 @@ public class DataFileSchema
         if (type == BIG_ENDIAN || type == LITTLE_ENDIAN)
             return typeName + " file " + name;
         else {
-            if (decimalSeparator != null)
-                return typeName + " file " + name + " decimal separator = " + decimalSeparator;
+            if (decimalSep != null)
+                return typeName + " file " + name + " decimal separator = " + decimalSep;
             else
                 return typeName + " file " + name;
         }
@@ -148,7 +146,7 @@ public class DataFileSchema
     }
 
     /**
-     * Get file type
+     * Get the value of type
      *
      * @return the value of type
      */
@@ -158,7 +156,7 @@ public class DataFileSchema
     }
 
     /**
-     * Set file type
+     * Set the value of type
      *
      * @param type new value of type
      */
@@ -168,9 +166,9 @@ public class DataFileSchema
     }
 
     /**
-     * Get file name
+     * Get the value of name
      *
-     * @return file name
+     * @return the value of name
      */
     public String getName()
     {
@@ -178,7 +176,7 @@ public class DataFileSchema
     }
 
     /**
-     * Set file name
+     * Set the value of name
      *
      * @param name new value of name
      */
@@ -188,18 +186,11 @@ public class DataFileSchema
     }
 
     /**
-     * @return decimal separator string
+     * @return the decimalSep
      */
     public String getDecimalSeparator()
     {
-        return decimalSeparator;
+        return decimalSep;
     }
 
-    /**
-     * @return entry separator string (regular expression)
-     */
-    public String getEntrySeparator()
-    {
-        return entrySeparator;
-    }
 }

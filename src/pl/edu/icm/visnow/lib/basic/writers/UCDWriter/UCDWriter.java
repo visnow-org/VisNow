@@ -194,7 +194,7 @@ public class UCDWriter extends ModuleCore
                         for (int cell = 0; cell < ca.getNCells(); cell++, n++) {
                             outFile.printf("%6d %3d %8s ", n, iCellSet, ca.getType().getUCDName());
                             int[] nds = ca.getNodes(cell);
-//                            Cell.reorder(ca.getType(), nds, ca.getOrientations()[cell]);
+                            reorder(ca.getType(), nds, ca.getOrientations()[cell]);
                             if (ca.getType() == CellType.PYRAMID)
                                 outFile.printf("%6d %6d %6d %6d %6d", nds[4] + 1, nds[0] + 1, nds[1] + 1, nds[2] + 1, nds[3] + 1);
                             else

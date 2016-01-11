@@ -36,239 +36,272 @@
  obligated to do so.  If you do not wish to do so, delete this
  exception statement from your version. */
 //</editor-fold>
-
 package pl.edu.icm.visnow.lib.basic.mappers.Graph;
 
-import pl.edu.icm.visnow.lib.utils.graphing.DisplayedData;
-import pl.edu.icm.visnow.lib.utils.graphing.Params;
+import java.awt.BasicStroke;
 import java.awt.Color;
+import java.awt.FontMetrics;
+import java.awt.geom.GeneralPath;
+import java.util.Vector;
+import javax.media.j3d.J3DGraphics2D;
+import javax.swing.event.ChangeEvent;
+import javax.swing.event.ChangeListener;
 import pl.edu.icm.jscic.RegularField;
 import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.visnow.engine.core.InputEgg;
 import pl.edu.icm.visnow.engine.core.OutputEgg;
+import pl.edu.icm.visnow.geometries.objects.DataMappedGeometryObject;
+import pl.edu.icm.visnow.geometries.utils.transform.LocalToWindow;
 import pl.edu.icm.visnow.lib.templates.visualization.modules.VisualizationModule;
 import pl.edu.icm.visnow.lib.types.VNGeometryObject;
 import pl.edu.icm.visnow.lib.types.VNRegularField;
+import pl.edu.icm.visnow.lib.utils.AxisLabelItem;
+import pl.edu.icm.visnow.lib.utils.Range;
 import pl.edu.icm.visnow.lib.utils.SwingInstancer;
-import pl.edu.icm.visnow.engine.core.ParameterChangeListener;
-import pl.edu.icm.visnow.geometries.events.ColorEvent;
-import pl.edu.icm.visnow.geometries.events.ColorListener;
-import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.pick.PickEvent;
-import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.pick.PickListener;
+import static org.apache.commons.math3.util.FastMath.*;
 
 /**
- * @author know (Krzysztof S. Nowinski (know@icm.edu.pl)
- * Warsaw University, Interdisciplinary Centre
- * for Mathematical and Computational Modelling)
+ *
+ ** @author Krzysztof S. Nowinski, University of Warsaw ICM
  */
 public class GraphObject extends VisualizationModule
 
 {
-    protected pl.edu.icm.visnow.lib.utils.graphing.GraphWorld graphWorld;
+    protected GraphWorld graphWorld;
     public static InputEgg[] inputEggs = null;
     public static OutputEgg[] outputEggs = null;
     private GUI ui = null;
     protected Params params;
-    
     protected RegularField inField = null;
     protected int dim;
-    
-    protected DataArray argData;
-    
+    protected float dx = 1.f;
+    protected float deltax = 1.f;
     protected int nComps;
     protected boolean fromInput = true;
     protected boolean fromParams = false;
+    protected Vector<DataArray> data = new Vector<>();
+    protected Vector<Color> graphColors = new Vector<>();
     protected String[] axDesc = null;
     protected int fontHeight = 15;
-    protected Color backgroundColor = Color.BLACK;
-    protected String longestCmpName = "";
-    
-    protected PickListener pickListener = new PickListener(){
-        @Override
-        public void pickChanged(PickEvent e)
-        {
-            if (params.updateOrigin()) {
-                graphWorld.setOrigShift(e.getScreenPickCoordinates()[0], 
-                                        e.getScreenPickCoordinates()[1]);
-                outObj.clearGeometries2D();
-                outObj.getRenderingWindow().refresh();
-//                ui.clearBottomLeftButton();
-            }
-            if (params.updateTop()) {
-                graphWorld.setOrigShift(e.getScreenPickCoordinates()[0], 
-                                        e.getScreenPickCoordinates()[1]);
-                outObj.clearGeometries2D();
-                outObj.getRenderingWindow().refresh();
-                ui.clearTopRightButton();
-            }
-        }
-    };
 
     public GraphObject()
     {
         parameters = params = new Params();
-        graphWorld = new pl.edu.icm.visnow.lib.utils.graphing.GraphWorld(params);
-        params.addParameterChangelistener(new ParameterChangeListener()
+        graphWorld = new GraphWorld(params);
+        params.addChangeListener(new ChangeListener()
         {
             @Override
-            public void parameterChanged(String name)
+            public void stateChanged(ChangeEvent evt)
             {
-                if (inField == null || dim <= 0)
+                if (fromInput)
                     return;
-                switch (name) {
-                case Params.ARGUMENT:
-                    updateDisplayedArguments();
-                    break;
-                case Params.DATA:
-                    updateDisplayedValues();
-                    break;
-                default:
-                }
-                outObj.clearGeometries2D();
-                if (outObj.getRenderingWindow() != null) 
-                    outObj.getRenderingWindow().refresh();
+                fromParams = true;
+                if (params.isRefresh())
+                    startAction();
+                else
+                    update();
             }
         });
-        
         SwingInstancer.swingRunAndWait(new Runnable()
         {
             @Override
             public void run()
             {
                 ui = new GUI();
-                ui.setParams(params);
-                setPanel(ui);
             }
         });
+        ui.setParams(params);
+        setPanel(ui);
     }
-    
-    @Override
-    public ColorListener getBackgroundColorListener()
-    {
-        return new ColorListener() {
 
-            @Override
-            public void colorChoosen(ColorEvent e) {
-                backgroundColor = e.getSelectedColor();
-            outObj.clearGeometries2D();
-            if (outObj.getRenderingWindow() != null) 
-                outObj.getRenderingWindow().refresh();
-            }
-        };
-    }
-    
-    protected void updateDisplayedArguments()
+    public class GraphWorld extends DataMappedGeometryObject
     {
-        float[] inCoords;
-        float physXMin, physXMax;
-        float xMin, xMax, d;
-        if (inField == null || dim <= 0)
-            return;
-        float[] args = new float[dim];
-        switch (params.getArgument()) {
-        case "index":
-            for (int i = 0; i < dim; i++) 
-                args[i] = i;
-            break;
-        case "x":
-            if (inField.hasCoords())
-                inCoords = inField.getCoords(0).getData();
-            else
-                inCoords = inField.getCoordsFromAffine().getData();
-            for (int i = 0; i < dim; i++) 
-                args[i] = inCoords[3 * i];
-            break;
-        case "y":
-            if (inField.hasCoords())
-                inCoords = inField.getCoords(0).getData();
-            else
-                inCoords = inField.getCoordsFromAffine().getData();
-            for (int i = 0; i < dim; i++) 
-                args[i] = inCoords[3 * i + 1];
-            break;
-        case "z":
-            if (inField.hasCoords())
-                inCoords = inField.getCoords(0).getData();
-            else
-                inCoords = inField.getCoordsFromAffine().getData();
-            for (int i = 0; i < dim; i++) 
-                args[i] = inCoords[3 * i + 2];
-            break;
-        default:
-            argData = inField.getComponent(params.getArgument());
-            if (argData == null || !argData.isNumeric() || argData.getVectorLength() != 1)
+
+        protected int origX = 0, endX = 200, origY = 0, endY = 200;
+        protected int w, h, lastw = -1, lasth = -1;
+        protected int n0 = 0, n1 = 10;
+        protected float xmin = 0, xmax = 10, ymin = 0, ymax = 1;
+        protected int x0, y0;
+        protected float dx, dy;
+        protected Range xRange, xLegendRange, yRange;
+        protected AxisLabelItem[] xLabels = null;
+        protected AxisLabelItem[] yLabels = null;
+        protected int frame;
+        protected Params params;
+
+        public GraphWorld(Params params)
+        {
+            super();
+            this.params = params;
+            name = "graph world";
+        }
+
+        float[] toScr(float x, float y)
+        {
+            float[] p = new float[2];
+            p[0] = x0 + (x - xmin) * dx;
+            p[1] = y0 - (y - ymin) * dy;
+            return p;
+        }
+
+        @Override
+        public void drawLocal2D(J3DGraphics2D gr, LocalToWindow ltw, int width, int height)
+        {
+            if (renderingWindow == null ||
+                params == null ||
+                params.getDisplayedData() == null || params.getDisplayedData().length < 1)
                 return;
-            physXMin = (float)argData.getPreferredPhysMinValue();
-            physXMax = (float)argData.getPreferredPhysMaxValue();
-            xMin = (float)argData.getPreferredMinValue();
-            xMax = (float)argData.getPreferredMaxValue();
-            d = 1;
-            if (xMax > xMin)
-                d = (physXMax - physXMin) / (xMax - xMin);
-            for (int i = 0; i < dim; i++) 
-                args[i] = physXMin + d * (argData.getRawArray().getFloat(i) - xMin);
+            fontHeight = (int) (height * params.getFontSize());
+            gr.setFont(new java.awt.Font("Dialog", 0, fontHeight));
+            FontMetrics fm = gr.getFontMetrics();
+            axDesc = params.getAxesLabels();
+            String xf, yf;
+
+            int yMargin = fontHeight + 2;
+            if (data == null || data.size() < 1) {
+                ymin = 0;
+                ymax = 1;
+                return;
+            }
+            ymin = (float)data.get(0).getPreferredMinValue();
+            ymax = (float)data.get(0).getPreferredMaxValue();
+            for (int i = 1; i < data.size(); i++) {
+                if (ymin > data.get(i).getPreferredMinValue())
+                    ymin = (float)data.get(i).getPreferredMinValue();
+                if (ymax < data.get(i).getPreferredMaxValue())
+                    ymax = (float)data.get(i).getPreferredMaxValue();
+            }
+            origY = (int) (height * params.getVerticalExtents()[0] / 100.f);
+            endY = (int) (height * params.getVerticalExtents()[1] / 100.f);
+            h = endY - origY;
+            if (h < 2 * yMargin + 100)
+                h = 2 * yMargin + 100;
+            yRange = new Range((h - 2 * yMargin) / (5 * fontHeight), ymin, ymax, false);
+            ymax = yRange.getUp();
+            ymin = yRange.getLow();
+            dy = (h - 2 * yMargin) / (ymax - ymin);
+            y0 = endY - yMargin;
+            int yk = (int) (log10(yRange.getStep()));
+            if (yk > 0)
+                yf = "%" + (yk + 2) + ".0f";
+            else
+                yf = "%" + (4 - yk) + "." + (2 - yk) + "f";
+
+            int xll = yk + 2;
+            if (yk < 0)
+                xll = 4 - yk;
+            xll = fm.stringWidth(("12345678901234567890").substring(0, xll));
+            int xMargin = fm.stringWidth(axDesc[1]);
+            if (xll > xMargin)
+                xMargin = xll;
+            int xrMargin = fm.stringWidth(axDesc[0]);
+            xMargin += xrMargin;
+
+            origX = (int) (width * params.getHorizontalExtents()[0] / 100.f);
+            endX = (int) (width * params.getHorizontalExtents()[1] / 100.f);
+            w = endX - origX;
+            xRange = new Range(max(w - xMargin, 200) / (3 * xll), 0.f, (float)dim, false);
+            xLegendRange = new Range(max(w - xMargin, 200) / (3 * xll), 0.f, deltax * dim, false);
+            xmax = xRange.getUp();
+            xmin = 0;
+            dx = (w - xMargin) / xmax;
+            x0 = origX + xMargin - xrMargin;
+
+            float[] urCorner = toScr(xmax, ymax);
+
+            if (inField == null)
+                return;
+            int xk = (int) (log10(xRange.getStep()));
+            if (xk >= 0)
+                xf = "%" + (xk + 2) + ".0f";
+            else
+                xf = "%" + (2 - xk) + "." + (-xk) + "f";
+
+            GeneralPath axes = new GeneralPath();
+            gr.setStroke(new BasicStroke(params.getLineWidth()));
+
+            float[] xr = xRange.getRange();
+            float[] yr = yRange.getRange();
+            gr.setColor(params.getColor());
+            axes.moveTo(x0, urCorner[1]);
+            axes.lineTo(x0, y0);
+            axes.lineTo(urCorner[0], y0);
+            gr.draw(axes);
+
+            GeneralPath ticklines = new GeneralPath();
+            gr.setStroke(new BasicStroke(1.f, BasicStroke.CAP_ROUND,
+                                         BasicStroke.JOIN_ROUND, 1.0f, new float[]{1, 3}, 0));
+            for (float xt = xLegendRange.getRange()[0]; xt <= xLegendRange.getRange()[1]; xt += xLegendRange.getStep()) {
+//            for (float xt = xRange.getRange()[0]; xt <= xRange.getRange()[1]; xt += xRange.getStep()) {
+                float xs = toScr(xt / deltax, yr[1])[0];
+                ticklines.moveTo(xs, y0);
+                ticklines.lineTo(xs, urCorner[1]);
+                gr.drawString(String.format(xf, xt), xs - 5, y0 + 3 + fontHeight);
+            }
+            for (float yt = yRange.getRange()[0]; yt <= yRange.getRange()[1]; yt += yRange.getStep()) {
+                float ys = toScr(xr[0], yt)[1];
+                ticklines.moveTo(x0, ys);
+                ticklines.lineTo(urCorner[0], ys);
+                String l = String.format(yf, yt);
+                gr.drawString(l, x0 - fm.stringWidth(l) - 3, ys + fontHeight / 2.f);
+            }
+            gr.draw(ticklines);
+
+            fontHeight = (int) (1.5 * height * params.getFontSize());
+
+            gr.setFont(new java.awt.Font("Dialog", 0, fontHeight));
+            if (axDesc != null && axDesc.length >= 2) {
+                gr.drawString(axDesc[0], urCorner[0] + 3, y0);
+                gr.drawString(axDesc[1], x0 - 10, urCorner[1] - fontHeight);
+            }
+
+            fontHeight = (int) (2 * height * params.getFontSize());
+
+            if (params.getTitle() != null && !params.getTitle().isEmpty()) {
+                gr.setFont(new java.awt.Font("Dialog", 0, fontHeight));
+                fm = gr.getFontMetrics();
+                int titleWidth = fm.stringWidth(params.getTitle());
+                gr.drawString(params.getTitle(), (origX + endX - titleWidth) / 2, origY - fontHeight);
+            }
+
+            fontHeight = (int) (height * params.getFontSize());
+
+            gr.setFont(new java.awt.Font("Dialog", 0, fontHeight));
+            for (int i = 0; i < data.size(); i++) {
+                gr.setColor(graphColors.get(i));
+                GeneralPath graph = new GeneralPath();
+                gr.setStroke(new BasicStroke(params.getLineWidth()));
+                float[] grData = data.get(i).getRawFloatArray().getData();
+                float[] p = toScr(0, grData[0]);
+                graph.moveTo(p[0], p[1]);
+                for (int j = 0; j < grData.length; j++) {
+                    p = toScr(j, grData[j]);
+                    graph.lineTo(p[0], p[1]);
+                }
+                gr.draw(graph);
+                if (!params.isColorLegend())
+                    continue;
+                gr.drawString(data.get(i).getName(), urCorner[0] + 2, origY + i * (3 + fontHeight));
+            }
         }
-        physXMin = physXMax = args[0];
-        for (int i = 1; i < args.length; i++) {
-            if (physXMax < args[i])
-                physXMax = args[i];
-            if (physXMin > args[i])
-                physXMin = args[i];
-        }
-        graphWorld.setArgName(params.getArgument());
-        graphWorld.setArgs(args);
-        graphWorld.setPhysXExtents(physXMin, physXMax);
     }
 
-    protected void updateDisplayedValues()
+    protected void update()
     {
-        float yMin, yMax, d;
-        float physYMin = Float.MAX_VALUE;
-        float physYMax = -Float.MAX_VALUE;
-        int maxCmpNameLen = 0;
-        DisplayedData[] displayedData = params.getDisplayedData();
-        int nData = 0;
-        for (DisplayedData displayedData1 : displayedData)
-            if (displayedData1.isDisplayed())
-                nData += 1; 
-        float[][] values = new float[nData][dim];
-        float[] physMins = new float[nData];
-        float[] physMaxs = new float[nData];
-        String[] valueNames = new String[nData];
-        Color[] graphColors = new Color[nData];
-        for (int i = 0, j = 0; i < displayedData.length; i++) 
-            if (displayedData[i].isDisplayed()) {
-                
-                argData = inField.getComponent(displayedData[i].getIndex());
-                if (maxCmpNameLen < argData.getName().length()) {
-                    maxCmpNameLen = argData.getName().length();
-                    longestCmpName  = argData.getName();
-                }
-                graphColors[j] = displayedData[i].getColor();
-                valueNames[j] = argData.getName();
-                physMins[j] = (float)argData.getPreferredPhysMinValue();
-                physMaxs[j] = (float)argData.getPreferredPhysMaxValue();
-                yMin = (float)argData.getPreferredMinValue();
-                yMax = (float)argData.getPreferredMaxValue();
-                d = 1;
-                if (yMax > yMin)
-                    d = (physMaxs[j] - physMins[j]) / (yMax - yMin);
-                if (argData.getVectorLength() == 1)
-                    for (int k = 0; k < dim; k++) 
-                        values[j][k] = physMins[j] + d * (argData.getRawArray().getFloat(k) - yMin);
-                else
-                    for (int k = 0; k < dim; k++) 
-                        values[j][k] = physMins[j] + d * (argData.getVectorNorms().get(k) - yMin);
-                if (physMins[j] < physYMin)
-                    physYMin = physMins[j];
-                if (physMaxs[j] > physYMax)
-                    physYMax = physMaxs[j];
-                j += 1;
+        dim = inField.getDims()[0];
+        if (inField.getTrueNSpace() == 1)
+            deltax = inField.getAffine()[0][0];
+        else 
+            deltax = 1;
+        data.clear();
+        graphColors.clear();
+        DisplayedData[] disp = params.getDisplayedData();
+        for (DisplayedData displayedData : disp) {
+            if (displayedData.isDisplayed()) {
+                data.add(inField.getComponent(displayedData.getIndex()));
+                graphColors.add(displayedData.getColor());
             }
-        graphWorld.setValues(values);
-        graphWorld.setValueNames(valueNames);
-        graphWorld.setPhysYExtents(physYMin, physYMax);
-        graphWorld.setGraphColors(graphColors);
+        }
         outObj.clearGeometries2D();
         if (outObj.getRenderingWindow() != null)
             outObj.getRenderingWindow().refresh();
@@ -278,7 +311,6 @@ public class GraphObject extends VisualizationModule
     public void onInitFinishedLocal()
     {
         outObj = graphWorld;
-        outObj.addPickListener(pickListener);
         setOutputValue("outObj", new VNGeometryObject(outObj));
     }
 
@@ -287,6 +319,7 @@ public class GraphObject extends VisualizationModule
     {
         if (!fromParams) {
             fromInput = true;
+            boolean newField = false;
             RegularField in;
             if (getInputFirstValue("inField") == null)
                 return;
@@ -295,13 +328,11 @@ public class GraphObject extends VisualizationModule
                 return;
             boolean updateUI = inField == null || !in.isDataCompatibleWith(inField);
             inField = in;
-            dim = inField.getDims()[0];
             if (updateUI)
                 ui.setInField(inField);
             fromInput = false;
         }
         fromParams = false;
-        updateDisplayedArguments();
-        updateDisplayedValues();
+        update();
     }
 }

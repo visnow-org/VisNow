@@ -132,7 +132,6 @@ public class RegularField1DGeometry extends RegularFieldGeometry
             coordsChanged = true;
         }
         super.setField(inField);
-        renderingParams.setDisplayMode(RenderingParams.EDGES);
         //normals = inField.getNormals() == null ? null : inField.getNormals().getData();
         return true;
     }

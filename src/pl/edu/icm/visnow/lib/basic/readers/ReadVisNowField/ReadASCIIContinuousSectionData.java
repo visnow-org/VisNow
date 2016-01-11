@@ -56,7 +56,7 @@ import pl.edu.icm.visnow.lib.basic.readers.ReadVisNowField.utils.FileSectionSche
 public class ReadASCIIContinuousSectionData
 {
 
-    public static int readSectionData(SectionModel model, Scanner scanner, String filePath, String decimalSep, String entrySep)
+    public static int readSectionData(SectionModel model, Scanner scanner, String filePath, String decimalSep)
     {
         int nComps = model.nItems;
         int nNodes = (int)model.nData;
@@ -80,9 +80,9 @@ public class ReadASCIIContinuousSectionData
             if (schema.getComponents().isEmpty()) {
                 return 0;
             }
-            String entrySeparator = entrySep;
-            if (entrySeparator != null && !entrySeparator.isEmpty()) {
-                scanner.useDelimiter("\\s*" + entrySeparator + "\\s*");
+            String sep = schema.getSeparator();
+            if (sep != null && !sep.isEmpty()) {
+                scanner.useDelimiter("\\s*" + sep + "\\s*");
             }
             for (int k = 0; k < nNodes; k++) {
                 int cPos = 0;

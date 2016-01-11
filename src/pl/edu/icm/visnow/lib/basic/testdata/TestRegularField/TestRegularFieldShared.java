@@ -74,7 +74,7 @@ public class TestRegularFieldShared
 
     //outfield component names (2D)
     public final static String GAUSSIANS1 = "Gaussians 1";
-    public final static String GAUSSIANS_SWIRLS = "Gaussians swirls";
+    public final static String GAUSSIANS2 = "Gaussians 2";
     public final static String GAUSSIANS_GRADIENT = "Gaussians gradient";
     public final static String BYTE_GAUSSIANS = "Byte gaussians";
     public final static String SHORT_GAUSSIANS = "Short gaussians";
@@ -101,7 +101,7 @@ public class TestRegularFieldShared
     public static final String[] FIELD_NAMES_2D = {
         GAUSSIANS,
         GAUSSIANS1,
-        GAUSSIANS_SWIRLS,
+        GAUSSIANS2,
         GAUSSIANS_GRADIENT,
         BYTE_GAUSSIANS,
         SHORT_GAUSSIANS,
@@ -109,7 +109,6 @@ public class TestRegularFieldShared
         COMPLEX_GAUSSIANS,
         STRING_GAUSSIANS,
         LOGIC_GAUSSIANS,
-        TIME_VECTOR_FIELD,
         TIME_FIELD
     };
 

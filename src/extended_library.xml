@@ -1,3 +1,4 @@
+
 <library name="internal">
     <!--
     This library contains internal VisNow modules for acquiring,
@@ -8,26 +9,31 @@
     <core package="pl.edu.icm.visnow.lib.basic.viewers.FieldViewer3D"/>
     <core package="pl.edu.icm.visnow.lib.basic.viewers.FieldViewer1DNew"/>
     <folder name="readers" autohelpfile="pl.edu.icm.visnow.lib.basic.readers.help_folder.html">
-         <core package="pl.edu.icm.visnow.lib.basic.readers.ReadVisNowField"/>
-         <core package="pl.edu.icm.visnow.lib.basic.readers.ReadVTK"/>
         <folder name="regular data readers" autohelpfile="pl.edu.icm.visnow.lib.basic.readers.help_folder.html" open="yes">
+            <core package="pl.edu.icm.visnow.lib.basic.readers.ReadVisNowField"/>
             <core package="pl.edu.icm.visnow.lib.basic.readers.medreaders.ReadDICOM"/>
             <core package="pl.edu.icm.visnow.lib.basic.readers.ReadAVSField"/>
+            <core package="pl.edu.icm.visnow.lib.basic.readers.ReadVTK"/>
             <core package="pl.edu.icm.visnow.lib.basic.readers.ReadCSV"/>
             <core package="pl.edu.icm.visnow.lib.basic.readers.ReadImage"/>
             <core package="pl.edu.icm.visnow.lib.basic.readers.VolumeReader"/>
             <core package="pl.edu.icm.visnow.lib.basic.readers.ReadUnknownVolume"/>
             <core package="pl.edu.icm.visnow.lib.basic.readers.readRaw"/>
-            <core package="pl.edu.icm.visnow.lib.basic.readers.GaussianCubeReader"/>         
+            <core package="pl.edu.icm.visnow.lib.basic.readers.GaussianCubeReader"/>
+            <core package="pl.edu.icm.visnow.lib.basic.readers.material_science.ReadVASP"/>            
         </folder>
         <folder name="irregular data readers" autohelpfile="pl.edu.icm.visnow.lib.basic.readers.help_folder.html" open="yes">
+            <core package="pl.edu.icm.visnow.lib.basic.readers.ReadVisNowField"/>
             <core package="pl.edu.icm.visnow.lib.basic.readers.ReadUCD"/>
+            <core package="pl.edu.icm.visnow.lib.basic.readers.ReadVTK"/>
             <core package="pl.edu.icm.visnow.lib.basic.readers.ReadOBJ"/>
             <core package="pl.edu.icm.visnow.lib.basic.readers.ExtendedReadGADGET2"/>
             <core package="pl.edu.icm.visnow.lib.basic.readers.ReadEnSightGoldCase"/>
             <core package="pl.edu.icm.visnow.lib.basic.readers.ReadFluent"/>            
             <core package="pl.edu.icm.visnow.lib.basic.readers.ReadTetGen"/>
             <core package="pl.edu.icm.visnow.lib.basic.readers.ReadSTL"/>
+            <core package="pl.edu.icm.visnow.lib.basic.readers.material_science.ReadVASP"/>   
+            <core package="pl.edu.icm.visnow.lib.basic.readers.GoogleEarthReader"/>         
         </folder>
     </folder>
     <folder name="test objects" autohelpfile="pl.edu.icm.visnow.lib.basic.testdata.help_folder.html" autosort="yes">
@@ -80,7 +86,6 @@
         <core package="pl.edu.icm.visnow.lib.basic.filters.CellToNode"/>
         <core package="pl.edu.icm.visnow.lib.basic.filters.Canny"/>
         <core package="pl.edu.icm.visnow.lib.basic.filters.InterpolateToMesh"/>
-        <core package="pl.edu.icm.visnow.lib.basic.filters.TimeToCoordinate"/>
     </folder>
     <folder name="smoothing and denoising" autohelpfile="pl.edu.icm.visnow.lib.basic.filters.help_folder_smoothing.html" autosort="yes">
         <core package="pl.edu.icm.visnow.lib.basic.filters.SplineInterpolation"/>
@@ -95,8 +100,6 @@
         <core package="pl.edu.icm.visnow.lib.basic.mappers.FieldMapper"/>
         <core package="pl.edu.icm.visnow.lib.basic.mappers.Axes3D"/>
         <core package="pl.edu.icm.visnow.lib.basic.mappers.Glyphs"/>
-        <core package="pl.edu.icm.visnow.lib.basic.mappers.GlyphFlow"/>
-        <core package="pl.edu.icm.visnow.lib.basic.mappers.FlowVisualization"/>
         <core package="pl.edu.icm.visnow.lib.basic.mappers.TextGlyphs"/>
         <core package="pl.edu.icm.visnow.lib.basic.mappers.TubeGlyphs"/>
         <core package="pl.edu.icm.visnow.lib.basic.mappers.Isosurface"/>

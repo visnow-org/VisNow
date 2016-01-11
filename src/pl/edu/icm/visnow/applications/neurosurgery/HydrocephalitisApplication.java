@@ -190,24 +190,24 @@ public class HydrocephalitisApplication
                         public void renderVolume(int vol)
                         {
                             switch (vol) {
-                            case 0:
-                                if (inField != null)
-                                    volRender.setInField(inField);
-                                volRender.getDataMappingParams().getTransparencyParams().setPrototypeMap(dataTransparencyMap);
-                                break;
-                            case 1:
-                                if (distField != null)
-                                    volRender.setInField(distField);
-                                break;
-                            case 2:
-                                if (outField != null)
-                                    volRender.setInField(outField);
-                                volRender.getDataMappingParams().getTransparencyParams().setPrototypeMap(segTransparencyMap);
-                                break;
-                            default:
-                                if (inField != null)
-                                    volRender.setInField(inField);
-                                volRender.getDataMappingParams().getTransparencyParams().setPrototypeMap(dataTransparencyMap);
+                                case 0:
+                                    if (inField != null)
+                                        volRender.setInField(inField);
+                                    volRender.getParams().getDataMappingParams().getTransparencyParams().setPrototypeMap(dataTransparencyMap);
+                                    break;
+                                case 1:
+                                    if (distField != null)
+                                        volRender.setInField(distField);
+                                    break;
+                                case 2:
+                                    if (outField != null)
+                                        volRender.setInField(outField);
+                                    volRender.getParams().getDataMappingParams().getTransparencyParams().setPrototypeMap(segTransparencyMap);
+                                    break;
+                                default:
+                                    if (inField != null)
+                                        volRender.setInField(inField);
+                                    volRender.getParams().getDataMappingParams().getTransparencyParams().setPrototypeMap(dataTransparencyMap);
                             }
                         }
                     };
@@ -218,7 +218,7 @@ public class HydrocephalitisApplication
                     workPanel.addChangeListener(workListener);
                     display3DFrame.getOperationPanel().add(workPanel, BorderLayout.CENTER);
                     volumeRenderer = volumeSegmentation.getVolRender();
-                    volumeRenderer.getDataMappingParams().getTransparencyParams().setPrototypeMap(dataTransparencyMap);
+                    volumeRenderer.getParams().getDataMappingParams().getTransparencyParams().setPrototypeMap(dataTransparencyMap);
                     dataProvider = volumeSegmentation.getDp();
                     volumeSegmentation.getSegUI().addSelectionDoneListener(selectionDoneListener);
                     volumeSegmentation.getSegUI().setDenoise(1);

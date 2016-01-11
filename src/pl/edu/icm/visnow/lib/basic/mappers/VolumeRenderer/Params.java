@@ -41,7 +41,7 @@ package pl.edu.icm.visnow.lib.basic.mappers.VolumeRenderer;
 import pl.edu.icm.visnow.engine.core.ParameterEgg;
 import pl.edu.icm.visnow.engine.core.ParameterType;
 import pl.edu.icm.visnow.engine.core.Parameters;
-import pl.edu.icm.visnow.geometries.parameters.VolumeShadingParams;
+import pl.edu.icm.visnow.geometries.parameters.DataMappingParams;
 
 /**
  *
@@ -50,8 +50,13 @@ import pl.edu.icm.visnow.geometries.parameters.VolumeShadingParams;
 public class Params extends Parameters
 {
 
-    public static final String OUTPUT           = "output";
-    private VolumeShadingParams shadingParams   = new VolumeShadingParams();
+    public static enum ShadingType {NO_SHADOW, TRANSPARENCY_GRADIENT, COMPONENT_GRADIENT};
+    public static final String SHADING_TYPE      = "shading type";
+    public static final String SHADING_COMPONENT = "shading component";
+    public static final String SHADING_RANGE     = "shading range";
+    public static final String SHADING_INTENSITY = "shading intensity";
+    public static final String OUTPUT            = "output";
+    private DataMappingParams dataMappingParams = null;
 
     @SuppressWarnings("unchecked")
     public Params()
@@ -60,6 +65,10 @@ public class Params extends Parameters
     }
 
     private static ParameterEgg[] eggs = new ParameterEgg[]{
+        new ParameterEgg<ShadingType>(SHADING_TYPE, ParameterType.dependent, ShadingType.NO_SHADOW),
+        new ParameterEgg<String>(SHADING_COMPONENT, ParameterType.dependent, ""),
+        new ParameterEgg<Integer>(SHADING_RANGE, ParameterType.dependent, 50),
+        new ParameterEgg<Integer>(SHADING_INTENSITY, ParameterType.dependent, 50),
         new ParameterEgg<Boolean>(OUTPUT, ParameterType.dependent, false)};
 
 
@@ -68,8 +77,58 @@ public class Params extends Parameters
         fireParameterChanged(OUTPUT);
     }
 
-    public VolumeShadingParams getShadingParams() {
-        return shadingParams;
+    public DataMappingParams getDataMappingParams()
+    {
+        return dataMappingParams;
     }
 
+    public void setDataMappingParams(DataMappingParams dataMappingParams)
+    {
+        this.dataMappingParams = dataMappingParams;
+        dataMappingParams.getTransparencyParams().getComponentRange().setPrefereNull(false);
+    }
+
+    public ShadingType getShadingType()
+    {
+        return (ShadingType) getValue(SHADING_TYPE);
+    }
+
+    public void setShadingType(ShadingType shadow)
+    {
+        setValue(SHADING_TYPE, shadow);
+        fireParameterChanged(SHADING_TYPE);
+    }
+
+    public String getShadingComponent()
+    {
+        return (String) getValue(SHADING_COMPONENT);
+    }
+
+    public void setShadingComponent(String shadow)
+    {
+        setValue(SHADING_COMPONENT, shadow);
+        fireParameterChanged(SHADING_COMPONENT);
+    }
+
+    public int getShadingRange()
+    {
+        return (Integer) getValue(SHADING_RANGE);
+    }
+
+    public void setShadingRange(int shadowRange)
+    {
+        setValue(SHADING_RANGE, shadowRange);
+        fireParameterChanged(SHADING_RANGE);
+    }
+    
+    public int getShadingIntensity()
+    {
+        return (Integer) getValue(SHADING_INTENSITY);
+    }
+
+    public void setShadingIntensity(int shadowIntensity)
+    {
+        setValue(SHADING_INTENSITY, shadowIntensity);
+        fireParameterChanged(SHADING_INTENSITY);
+    }
 }

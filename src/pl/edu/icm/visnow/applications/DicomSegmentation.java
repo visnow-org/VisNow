@@ -143,7 +143,7 @@ public class DicomSegmentation
                                 case 0:
                                     if (inField != null)
                                         volRender.setInField(inField);
-                                    volRender.getDataMappingParams().getTransparencyParams().setPrototypeMap(dataTransparencyMap);
+                                    volRender.getParams().getDataMappingParams().getTransparencyParams().setPrototypeMap(dataTransparencyMap);
                                     break;
                                 case 1:
                                     if (distField != null)
@@ -152,19 +152,19 @@ public class DicomSegmentation
                                 case 2:
                                     if (outField != null)
                                         volRender.setInField(outField);
-                                    volRender.getDataMappingParams().getTransparencyParams().setPrototypeMap(segTransparencyMap);
+                                    volRender.getParams().getDataMappingParams().getTransparencyParams().setPrototypeMap(segTransparencyMap);
                                     break;
                                 default:
                                     if (inField != null)
                                         volRender.setInField(inField);
-                                    volRender.getDataMappingParams().getTransparencyParams().setPrototypeMap(dataTransparencyMap);
+                                    volRender.getParams().getDataMappingParams().getTransparencyParams().setPrototypeMap(dataTransparencyMap);
                             }
                         }
 
                     };
                     _display3DFrame = _volumeSegmentation.getDisplay3DFrame();
                     volumeRenderer = _volumeSegmentation.getVolRender();
-                    volumeRenderer.getDataMappingParams().getTransparencyParams().setPrototypeMap(dataTransparencyMap);
+                    volumeRenderer.getParams().getDataMappingParams().getTransparencyParams().setPrototypeMap(dataTransparencyMap);
                     dataProvider = _volumeSegmentation.getDp();
                     _volumeSegmentation.getSegUI().setPresentation(true);
                     _gparams = _volumeSegmentation.getGparams();

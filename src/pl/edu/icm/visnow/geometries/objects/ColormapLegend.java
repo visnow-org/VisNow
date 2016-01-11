@@ -40,6 +40,7 @@
 package pl.edu.icm.visnow.geometries.objects;
 
 import java.awt.*;
+import java.awt.geom.AffineTransform;
 import java.awt.geom.GeneralPath;
 import java.awt.image.BufferedImage;
 import java.text.DecimalFormat;
@@ -214,41 +215,40 @@ public class ColormapLegend extends Geometry2D
 
     public void draw(Graphics2D g, int windowHeight, int windowWidth)
     {
-        if (params.isEnabled()) {
-            int l = 100, w = 20;
-            int x = 10, y = 20;
-            g.setColor(Color.black);
-            g.fillRect(0, 0, windowWidth, windowHeight);
-            int fontSize = 10;
-            int titleFontSize = 10;
-            String title = params.getName();
-            if (params.getUnit() != null && !params.getUnit().isEmpty())
-                title = params.getName() + " (" + params.getUnit() + ")";
-            colormap = params.getColormap();
+        int l = 100, w = 20;
+        int x = 10, y = 20;
+        g.setColor(Color.black);
+        g.fillRect(0, 0, windowWidth, windowHeight);
+        int fontSize = 10;
+        int titleFontSize = 10;
+        String title = params.getName();
+        if (params.getUnit() != null && !params.getUnit().isEmpty())
+            title = params.getName() + " (" + params.getUnit() + ")";
+        colormap = params.getColormap();
 
-            //        System.out.println("drawing legend with params "+params+" "+params.getColormap());
-            gr = (Graphics2D) g;
-            if (colormap == null || params.getPosition() == NONE)
-                return;
-
-            clow = colormap.getComponentRange().getPhysicalLow();
-            cup  = colormap.getComponentRange().getPhysicalUp();
-            if (thrTable == null) {
-                low = clow;
-                up = cup;
-            } else {
-                low = Float.MAX_VALUE;
-                up = -clow;
-                for (int i = 0; i < thrTable.length; i++) {
-                    if (up < thrTable[i])
-                        up = thrTable[i];
-                    if (low > thrTable[i])
-                        low = thrTable[i];
-                }
+        //        System.out.println("drawing legend with params "+params+" "+params.getColormap());
+        gr = (Graphics2D) g;
+        if (colormap == null || params.getPosition() == NONE)
+            return;
+        
+        clow = colormap.getComponentRange().getPhysicalLow();
+        cup  = colormap.getComponentRange().getPhysicalUp();
+        if (thrTable == null) {
+            low = clow;
+            up = cup;
+        } else {
+            low = Float.MAX_VALUE;
+            up = -clow;
+            for (int i = 0; i < thrTable.length; i++) {
+                if (up < thrTable[i])
+                    up = thrTable[i];
+                if (low > thrTable[i])
+                    low = thrTable[i];
             }
-            if (low == up || clow == cup)
-                return;
-            switch (params.getPosition()) {
+        }
+        if (low == up || clow == cup)
+            return;
+        switch (params.getPosition()) {
             case SOUTH:
             case NORTH:
                 x = (int) (windowWidth * params.getX());
@@ -263,33 +263,33 @@ public class ColormapLegend extends Geometry2D
                 l = (int) (windowHeight * params.getL());
                 w = (int) (windowWidth * params.getW());
                 break;
-            }
-            range = new Range((int) (l / (float) params.getFontSize() / 3), low, up);
-            int k = (int) (-log10(range.getStep())) + 1; //TODO know: what "1. " is for?? and why not to use log10()??
-            fontSize = params.getFontSize();
-            titleFontSize = (int) (1.25 * fontSize);
-            font = new java.awt.Font(Font.DIALOG, Font.BOLD, fontSize);
-            titleFont = new java.awt.Font(Font.DIALOG, Font.BOLD, titleFontSize);
-            fm = new JLabel().getFontMetrics(font);
-            String fString = "####";
-            if (k > 0) {
-                fString = fString += ".";
-                for (int i = 0; i < k; i++)
-                    fString = fString += "#";
-            }
+        }
+        range = new Range((int) (l / (float) params.getFontSize() / 3), low, up);
+        int k = (int) (-log10(range.getStep())) + 1; //TODO know: what "1. " is for?? and why not to use log10()??
+        fontSize = params.getFontSize();
+        titleFontSize = (int) (1.25 * fontSize);
+        font = new java.awt.Font(Font.DIALOG, Font.BOLD, fontSize);
+        titleFont = new java.awt.Font(Font.DIALOG, Font.BOLD, titleFontSize);
+        fm = new JLabel().getFontMetrics(font);
+        String fString = "####";
+        if (k > 0) {
+            fString = fString += ".";
+            for (int i = 0; i < k; i++)
+                fString = fString += "#";
+        }
 
-            if (params.getPosition() == NORTH || params.getPosition() == SOUTH)
-                range = new Range(low, up, (int) (40 * l / (float) fm.stringWidth(fString)));
+        if (params.getPosition() == NORTH || params.getPosition() == SOUTH)
+            range = new Range(low, up, (int) (40 * l / (float) fm.stringWidth(fString)));
 
-            intf = new DecimalFormat(fString);
-            gr.setColor(params.getColor());
-            gr.setFont(font);
-            if (fm == null)
-                return;
+        intf = new DecimalFormat(fString);
+        gr.setColor(params.getColor());
+        gr.setFont(font);
+        if (fm == null)
+            return;
 
-            // title
-            fm = new JLabel().getFontMetrics(titleFont);
-            switch (params.getPosition()) {
+        // title
+        fm = new JLabel().getFontMetrics(titleFont);
+        switch (params.getPosition()) {
             case SOUTH:
                 drawHorizontalLegendRectangle(x, windowHeight - y - w, l, w);
                 drawHorizontalLegendLabels(x, windowHeight - y - w - 3, l);
@@ -308,7 +308,7 @@ public class ColormapLegend extends Geometry2D
                 gr.setFont(titleFont);
                 gr.drawString(title, x, y - (int) (1.3 * params.getFontSize()));
                 break;
-            case EAST: 
+            case EAST: {
                 // calculating maximum width of a legend's values string
                 int maxLabelWidth = 0;
                 for (float t = range.getLow(); t <= up; t += range.getStep()) { //previously here was: t <= up - was that a mistake?
@@ -329,39 +329,40 @@ public class ColormapLegend extends Geometry2D
     @Override
     public void draw2D(J3DGraphics2D g, LocalToWindow ltw, int windowHeight, int windowWidth)
     {
-        if (params.isEnabled()) {
-            int l = 100, w = 20;
-            int x = 10, y = 20;
-            int fontSize = 10;
-            int titleFontSize = 10;
+        if (!params.isEnabled())
+            return;
+        int l = 100, w = 20;
+        int x = 10, y = 20;
+        int fontSize = 10;
+        int titleFontSize = 10;
 
-            String title = params.getName();
-            if (params.getUnit() != null && !params.getUnit().isEmpty())
-                title = params.getName() + " (" + params.getUnit() + ")";
-            colormap = params.getColormap();
+        String title = params.getName();
+        if (params.getUnit() != null && !params.getUnit().isEmpty())
+            title = params.getName() + " (" + params.getUnit() + ")";
+        colormap = params.getColormap();
 
-            //        System.out.println("drawing legend with params "+params+" "+params.getColormap());
-            gr = (Graphics2D) g;
-            if (colormap == null || params.getPosition() == NONE)
-                return;
-            clow = colormap.getComponentRange().getPhysicalLow();
-            cup  = colormap.getComponentRange().getPhysicalUp();
-            if (thrTable == null) {
-                low = clow;
-                up = cup;
-            } else {
-                low = Float.MAX_VALUE;
-                up = -clow;
-                for (int i = 0; i < thrTable.length; i++) {
-                    if (up < thrTable[i])
-                        up = thrTable[i];
-                    if (low > thrTable[i])
-                        low = thrTable[i];
-                }
+        //        System.out.println("drawing legend with params "+params+" "+params.getColormap());
+        gr = (Graphics2D) g;
+        if (colormap == null || params.getPosition() == NONE)
+            return;
+        clow = colormap.getComponentRange().getPhysicalLow();
+        cup  = colormap.getComponentRange().getPhysicalUp();
+        if (thrTable == null) {
+            low = clow;
+            up = cup;
+        } else {
+            low = Float.MAX_VALUE;
+            up = -clow;
+            for (int i = 0; i < thrTable.length; i++) {
+                if (up < thrTable[i])
+                    up = thrTable[i];
+                if (low > thrTable[i])
+                    low = thrTable[i];
             }
-            if (low == up || clow == cup)
-                return;
-            switch (params.getPosition()) {
+        }
+        if (low == up || clow == cup)
+            return;
+        switch (params.getPosition()) {
             case SOUTH:
             case NORTH:
                 x = (int) (windowWidth * params.getX());
@@ -376,33 +377,33 @@ public class ColormapLegend extends Geometry2D
                 l = (int) (windowHeight * params.getL());
                 w = (int) (windowWidth * params.getW());
                 break;
-            }
-            range = new Range((int) (l / (float) params.getFontSize() / 3), low, up);
-            int k = (int) (-log10(range.getStep())) + 1; //TODO know: what "1. " is for?? and why not to use log10()??
-            fontSize = params.getFontSize();
-            titleFontSize = (int) (1.25 * fontSize);
-            font = new java.awt.Font("Dialog", 0, fontSize);
-            titleFont = new java.awt.Font("Dialog", 0, titleFontSize);
-            fm = new JLabel().getFontMetrics(font);
-            String fString = "####";
-            if (k > 0) {
-                fString = fString += ".";
-                for (int i = 0; i < k; i++)
-                    fString = fString += "#";
-            }
+        }
+        range = new Range((int) (l / (float) params.getFontSize() / 3), low, up);
+        int k = (int) (-log10(range.getStep())) + 1; //TODO know: what "1. " is for?? and why not to use log10()??
+        fontSize = params.getFontSize();
+        titleFontSize = (int) (1.25 * fontSize);
+        font = new java.awt.Font("Dialog", 0, fontSize);
+        titleFont = new java.awt.Font("Dialog", 0, titleFontSize);
+        fm = new JLabel().getFontMetrics(font);
+        String fString = "####";
+        if (k > 0) {
+            fString = fString += ".";
+            for (int i = 0; i < k; i++)
+                fString = fString += "#";
+        }
 
-            if (params.getPosition() == NORTH || params.getPosition() == SOUTH)
-                range = new Range(low, up, (int) (40 * l / (float) fm.stringWidth(fString)));
+        if (params.getPosition() == NORTH || params.getPosition() == SOUTH)
+            range = new Range(low, up, (int) (40 * l / (float) fm.stringWidth(fString)));
 
-            intf = new DecimalFormat(fString);
-            gr.setColor(params.getColor());
-            gr.setFont(font);
-            if (fm == null)
-                return;
+        intf = new DecimalFormat(fString);
+        gr.setColor(params.getColor());
+        gr.setFont(font);
+        if (fm == null)
+            return;
 
-            // title
-            fm = new JLabel().getFontMetrics(titleFont);
-            switch (params.getPosition()) {
+        // title
+        fm = new JLabel().getFontMetrics(titleFont);
+        switch (params.getPosition()) {
             case SOUTH:
                 drawHorizontalLegendRectangle(x, windowHeight - y - w, l, w);
                 drawHorizontalLegendLabels(x, windowHeight - y - w - 3, l);
@@ -421,7 +422,7 @@ public class ColormapLegend extends Geometry2D
                 gr.setFont(titleFont);
                 gr.drawString(title, x, y - (int) (1.3 * params.getFontSize()));
                 break;
-            case EAST: 
+            case EAST: {
                 // calculating maximum width of a legend's values string
                 int maxLabelWidth = 0;
                 for (float t = range.getLow(); t <= up; t += range.getStep()) { //previously here was: t <= up - was that a mistake?

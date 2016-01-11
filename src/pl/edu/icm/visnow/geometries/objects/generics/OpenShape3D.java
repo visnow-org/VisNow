@@ -57,7 +57,6 @@ public class OpenShape3D extends Shape3D
         setCapability(Shape3D.ALLOW_APPEARANCE_WRITE);
         setCapability(Shape3D.ALLOW_GEOMETRY_READ);
         setCapability(Shape3D.ALLOW_GEOMETRY_WRITE);
-        setCapability(Shape3D.ENABLE_PICK_REPORTING);
         setCapability(Node.ALLOW_LOCAL_TO_VWORLD_READ);
     }
 

@@ -44,9 +44,12 @@ import java.awt.GraphicsEnvironment;
 import java.awt.GridBagConstraints;
 import java.io.File;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Enumeration;
+import java.util.List;
 import javax.media.j3d.Group;
 import javax.media.j3d.Node;
+import javax.swing.DefaultListModel;
 import javax.swing.JFileChooser;
 import javax.swing.JFrame;
 import javax.swing.JTree;
@@ -65,6 +68,7 @@ import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.render.FrameRendere
 import pl.edu.icm.visnow.geometries.viewer3d.lights.EditableAmbientLight;
 import pl.edu.icm.visnow.system.main.VisNow;
 import pl.edu.icm.visnow.system.swing.filechooser.VNFileChooser;
+import pl.edu.icm.visnow.geometries.viewer3d.MoviesManager.MovieFrame;
 import static org.apache.commons.math3.util.FastMath.*;
 import pl.edu.icm.visnow.geometries.viewer3d.UnitVect;
 
@@ -252,6 +256,12 @@ public class Display3DControlsPanel extends javax.swing.JPanel
         cameraFoVSlider = new pl.edu.icm.visnow.gui.widgets.EnhancedIntSlider();
         cameraLight = new javax.swing.JCheckBox();
         grabFrameButton = new javax.swing.JButton();
+        jScrollPane2 = new javax.swing.JScrollPane();
+        keyFrameList = new javax.swing.JList();
+        removeSelectedFramesButton = new javax.swing.JButton();
+        createCameraTrajectorieButton = new javax.swing.JButton();
+        isTrajectoryClosedCheckbox = new javax.swing.JCheckBox();
+        knotsNumberSlider = new pl.edu.icm.visnow.gui.widgets.EnhancedIntSlider();
 
         setMinimumSize(new java.awt.Dimension(220, 500));
         setOpaque(false);
@@ -304,9 +314,7 @@ public class Display3DControlsPanel extends javax.swing.JPanel
         });
         jPanel5.add(mouseTranslationSensitivitySlider);
 
-        mouseWheelSensitivitySlider.setMajorTickSpacing(20);
-        mouseWheelSensitivitySlider.setMinimum(-100);
-        mouseWheelSensitivitySlider.setMinorTickSpacing(5);
+        mouseWheelSensitivitySlider.setMajorTickSpacing(30);
         mouseWheelSensitivitySlider.setPaintTicks(true);
         mouseWheelSensitivitySlider.setValue(30);
         mouseWheelSensitivitySlider.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "mouse wheel sensitivity", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Dialog", 0, 10))); // NOI18N
@@ -1130,7 +1138,7 @@ public class Display3DControlsPanel extends javax.swing.JPanel
         jPanel1.setName("jPanel1"); // NOI18N
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 4;
+        gridBagConstraints.gridy = 9;
         gridBagConstraints.fill = java.awt.GridBagConstraints.VERTICAL;
         gridBagConstraints.weighty = 1.0;
         cameraPathControlPanel.add(jPanel1, gridBagConstraints);
@@ -1161,7 +1169,7 @@ public class Display3DControlsPanel extends javax.swing.JPanel
         });
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 2;
+        gridBagConstraints.gridy = 7;
         gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
         gridBagConstraints.weightx = 1.0;
         gridBagConstraints.insets = new java.awt.Insets(17, 0, 17, 0);
@@ -1177,7 +1185,7 @@ public class Display3DControlsPanel extends javax.swing.JPanel
         });
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 3;
+        gridBagConstraints.gridy = 8;
         gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
         cameraPathControlPanel.add(cameraLight, gridBagConstraints);
 
@@ -1194,6 +1202,71 @@ public class Display3DControlsPanel extends javax.swing.JPanel
         gridBagConstraints.gridy = 1;
         gridBagConstraints.insets = new java.awt.Insets(10, 0, 10, 0);
         cameraPathControlPanel.add(grabFrameButton, gridBagConstraints);
+
+        jScrollPane2.setName("jScrollPane2"); // NOI18N
+
+        keyFrameList.setModel(new javax.swing.AbstractListModel() {
+            String[] strings = { "none" };
+            public int getSize() { return strings.length; }
+            public Object getElementAt(int i) { return strings[i]; }
+        });
+        keyFrameList.setEnabled(false);
+        keyFrameList.setName("keyFrameList"); // NOI18N
+        jScrollPane2.setViewportView(keyFrameList);
+
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 2;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        gridBagConstraints.weightx = 1.0;
+        gridBagConstraints.insets = new java.awt.Insets(5, 5, 5, 5);
+        cameraPathControlPanel.add(jScrollPane2, gridBagConstraints);
+
+        removeSelectedFramesButton.setText("Remove selected frames ");
+        removeSelectedFramesButton.setName("removeSelectedFramesButton"); // NOI18N
+        removeSelectedFramesButton.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                removeSelectedFramesButtonActionPerformed(evt);
+            }
+        });
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 3;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        gridBagConstraints.insets = new java.awt.Insets(0, 5, 0, 5);
+        cameraPathControlPanel.add(removeSelectedFramesButton, gridBagConstraints);
+
+        createCameraTrajectorieButton.setText("Create camera trajectorie");
+        createCameraTrajectorieButton.setName("createCameraTrajectorieButton"); // NOI18N
+        createCameraTrajectorieButton.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                createCameraTrajectorieButtonActionPerformed(evt);
+            }
+        });
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 6;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        gridBagConstraints.insets = new java.awt.Insets(5, 5, 5, 5);
+        cameraPathControlPanel.add(createCameraTrajectorieButton, gridBagConstraints);
+
+        isTrajectoryClosedCheckbox.setText("closed trajectory");
+        isTrajectoryClosedCheckbox.setName("isTrajectoryClosedCheckbox"); // NOI18N
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 4;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        gridBagConstraints.insets = new java.awt.Insets(5, 5, 5, 5);
+        cameraPathControlPanel.add(isTrajectoryClosedCheckbox, gridBagConstraints);
+
+        knotsNumberSlider.setBorder(javax.swing.BorderFactory.createTitledBorder("Knots number"));
+        knotsNumberSlider.setName("knotsNumberSlider"); // NOI18N
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 5;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        gridBagConstraints.insets = new java.awt.Insets(5, 5, 5, 5);
+        cameraPathControlPanel.add(knotsNumberSlider, gridBagConstraints);
 
         editorsPane.addTab("camera", cameraPathControlPanel);
 
@@ -1575,16 +1648,19 @@ public class Display3DControlsPanel extends javax.swing.JPanel
     }//GEN-LAST:event_createCameraButtonActionPerformed
 
     /**
-     * enables internal camera parameters and disables camera create button or opposite. 
+     * enables internal camera parameters and disables camera create button (or opposite). 
      * @param enable 
      */
     public void enableCameraCreateButton(boolean enable)
     {
         createCameraButton.setEnabled(enable);
         grabFrameButton.setEnabled(!enable);
+        createCameraTrajectorieButton.setEnabled(!enable);
+        removeSelectedFramesButton.setEnabled(!enable);
         cameraFoVSlider.setEnabled(!enable);
         cameraLight.setEnabled(!enable);
         cameraLight.setSelected(false);
+        keyFrameList.setEnabled(!enable);
     }
     
     private void cameraFoVSliderStateChanged(javax.swing.event.ChangeEvent evt) {//GEN-FIRST:event_cameraFoVSliderStateChanged
@@ -1602,6 +1678,36 @@ public class Display3DControlsPanel extends javax.swing.JPanel
             display3DPanel.addKeyFrame();
     }//GEN-LAST:event_grabFrameButtonActionPerformed
 
+    private void removeSelectedFramesButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_removeSelectedFramesButtonActionPerformed
+        List<Object> selectedKeyFrames = keyFrameList.getSelectedValuesList();
+        if(display3DPanel!=null && !selectedKeyFrames.isEmpty()){
+            Object[] objectArray = selectedKeyFrames.toArray();
+            String[] names = Arrays.copyOf(objectArray, objectArray.length, String[].class);
+            display3DPanel.removeKeyFrames(names);
+        }
+    }//GEN-LAST:event_removeSelectedFramesButtonActionPerformed
+
+    private void createCameraTrajectorieButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_createCameraTrajectorieButtonActionPerformed
+        if(display3DPanel!=null)
+            display3DPanel.createTrajectorie(isTrajectoryClosedCheckbox.isSelected(), knotsNumberSlider.getVal());
+    }//GEN-LAST:event_createCameraTrajectorieButtonActionPerformed
+
+    /**
+     * updates the display of the key frames list
+     * @param keyFrames key frames list to be displayed
+     */
+    public void updateKeyFrameList(ArrayList<MovieFrame> keyFrames){
+        DefaultListModel model = new DefaultListModel();
+        if(keyFrames.isEmpty()){
+            model.addElement("none");
+        }else{
+            for (MovieFrame keyFrame : keyFrames) {
+                model.addElement(keyFrame.toString());
+            }
+        }
+        keyFrameList.setModel(model);
+    }
+    
     private void cameraPositionChanged()
     {
         /*UnitVect u = new UnitVect();
@@ -1680,6 +1786,7 @@ public class Display3DControlsPanel extends javax.swing.JPanel
     private pl.edu.icm.visnow.geometries.viewer3d.controls.clip_editor.ClipPlanesUI clipPlanesUI;
     private pl.edu.icm.visnow.gui.widgets.FloatSubRangeSlider.ExtendedFloatSubRangeSlider clipRangeSlider;
     private javax.swing.JButton createCameraButton;
+    private javax.swing.JButton createCameraTrajectorieButton;
     private javax.swing.JCheckBox depthCueBox;
     private pl.edu.icm.visnow.geometries.viewer3d.controls.light_editor.DirectionalLightsEditorPanel directionalLightsEditorPanel;
     private javax.swing.JToggleButton dispToggle;
@@ -1691,6 +1798,7 @@ public class Display3DControlsPanel extends javax.swing.JPanel
     private javax.swing.JLabel heightLabel;
     private javax.swing.JTextField heightTF;
     private javax.swing.JPanel imageMoviePanel;
+    private javax.swing.JCheckBox isTrajectoryClosedCheckbox;
     private javax.swing.JPanel j3dDebugPanel;
     private javax.swing.JTree j3dTree;
     private javax.swing.JLabel jLabel1;
@@ -1709,6 +1817,9 @@ public class Display3DControlsPanel extends javax.swing.JPanel
     private javax.swing.JPanel jPanel8;
     private javax.swing.JPanel jPanel9;
     private javax.swing.JScrollPane jScrollPane1;
+    private javax.swing.JScrollPane jScrollPane2;
+    private javax.swing.JList keyFrameList;
+    private pl.edu.icm.visnow.gui.widgets.EnhancedIntSlider knotsNumberSlider;
     private javax.swing.JPanel lightEditorPanel;
     private javax.swing.JToggleButton lockViewButton;
     private javax.swing.JSlider mouseRotationSensitivitySlider;
@@ -1719,6 +1830,7 @@ public class Display3DControlsPanel extends javax.swing.JPanel
     private javax.swing.JComboBox orientGlyphType;
     private javax.swing.JCheckBox pick3DBox;
     private pl.edu.icm.visnow.geometries.viewer3d.controls.light_editor.PointLightsEditorPanel pointLightsEditorPanel;
+    private javax.swing.JButton removeSelectedFramesButton;
     private javax.swing.JButton resetButton;
     private javax.swing.JButton resetRotationButton;
     private javax.swing.JButton resetTranslationButton;

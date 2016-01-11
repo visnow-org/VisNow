@@ -39,6 +39,7 @@ package pl.edu.icm.visnow.lib.basic.mappers.Isolines;
 import pl.edu.icm.jscic.CellArray;
 import pl.edu.icm.jscic.CellSet;
 import pl.edu.icm.jscic.IrregularField;
+import pl.edu.icm.jscic.cells.Cell;
 import pl.edu.icm.jscic.cells.CellType;
 import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
@@ -100,13 +101,10 @@ public class IrregularFieldIsolines
         }
         outField = new IrregularField(nVerts);
         outField.setNSpace(3);
-        outField.setCoords(new FloatLargeArray(coords), 0);
+        outField.setCurrentCoords(new FloatLargeArray(coords));
         CellSet cellSet = new CellSet("Isolines");
-        DataArray da = inField.getComponent(component);
-        DataArray outDA = DataArray.create(fData, 1, da.getName()).
-                                           preferredRanges(da.getPreferredMinValue(), da.getPreferredMaxValue(), 
-                                           da.getPreferredPhysMinValue(), da.getPreferredPhysMaxValue());
-        outField.addComponent(outDA);
+        DataArray da = DataArray.create(fData, 1, inField.getComponent(component).getName());
+        outField.addComponent(da);
         CellArray skeletonSegments = new CellArray(CellType.SEGMENT, cells, orientations, null);
         cellSet.setBoundaryCellArray(skeletonSegments);
         cellSet.setCellArray(skeletonSegments);

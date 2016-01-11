@@ -1,26 +1,33 @@
 package pl.edu.icm.visnow.geometries.viewer3d.MoviesManager;
 
+import java.text.DecimalFormat;
 import javax.media.j3d.GeometryArray;
 import javax.media.j3d.IndexedLineStripArray;
+import javax.media.j3d.Transform3D;
 import javax.vecmath.Point3d;
-import static org.apache.commons.math3.util.FastMath.sqrt;
+import javax.vecmath.Vector3d;
 import pl.edu.icm.visnow.geometries.geometryTemplates.Glyph;
 import pl.edu.icm.visnow.geometries.geometryTemplates.Templates;
 import pl.edu.icm.visnow.geometries.objects.GeometryObject;
 import pl.edu.icm.visnow.geometries.objects.generics.OpenBranchGroup;
 import pl.edu.icm.visnow.geometries.objects.generics.OpenShape3D;
-import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.pick.MyPoint3d;
 
 /**
- *
- * @author norkap
+ * 
+ * This class holds information about a single movie frame.
+ * 
+ * @author Norbert Kapiński (norkap@icm.edu.pl) University of Warsaw,
+ * Interdisciplinary Centre for Mathematical and Computational Modelling
+ * 
  */
 
 
 public class MovieFrame {
 
-    private Point3d cameraPosition;
-    private GeometryObject marker = new GeometryObject("frame marker");
+    private final Point3d cameraPosition;
+    private final Transform3D cameraTransform;
+    private final GeometryObject marker;
+    private final String name;
     protected Glyph gt = new Templates.DiamondTemplate(0);
     protected int nvertl, nvertp, nindl, nindp;
     protected int[] stripsl, stripsp, pIndexl, pIndexp, cIndexl, cIndexp;
@@ -28,18 +35,33 @@ public class MovieFrame {
     protected float scale = .1f;
     protected float[] resultColors = {.3f, .6f, 1.f};
     
-    public MovieFrame(Point3d cameraPosition){
+    
+    /**
+     * creates movie frame
+     * @param cameraTransform camera position and rotation in a current frame
+     */
+    public MovieFrame(Transform3D cameraTransform){
         initArrays();
-        setCameraPosition(cameraPosition);
+        Vector3d p = new Vector3d();
+        cameraTransform.get(p);
+        DecimalFormat df = new DecimalFormat("0.00##");
+        String resultX = df.format(p.x);
+        String resultY = df.format(p.y);
+        String resultZ = df.format(p.z);
+        name = "("+resultX+", "+resultY+", "+resultZ+")";
+        marker = new GeometryObject("frame marker - "+name);
+        this.cameraPosition = new Point3d(p.x, p.y, p.z);
+        this.cameraTransform = cameraTransform;
+        createPickPointGeometry();
     }
+    
+    /**
+     * Camera position.
+     * @return camera position
+     */
 
     public Point3d getCameraPosition() {
         return cameraPosition;
-    }
-
-    public void setCameraPosition(Point3d cameraPosition) {
-        this.cameraPosition = cameraPosition;
-        createPickPointGeometry();
     }
     
     protected void createPickPointGeometry()
@@ -103,8 +125,22 @@ public class MovieFrame {
         vertsp = new double[3 * nvertp];
     }
     
+    /**
+     * Geometry object to mark camera position in the current frame.
+     * @return geometry object that represents camera position in the scene 
+     */
+    
     public GeometryObject getOutObject()
     {
         return marker;
+    }
+    
+    /**
+     * Overrides the toString method.
+     * @return camera position in 3D coords.
+     */
+    @Override
+    public String toString(){
+        return name;
     }
 }

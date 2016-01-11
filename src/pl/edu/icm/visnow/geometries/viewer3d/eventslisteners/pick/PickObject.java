@@ -183,7 +183,8 @@ public class PickObject implements PickTypeListener, PointerChangeListener
 
         this.pickCanvas = new PickCanvas(canvas, objScene);
         this.pickCanvas.setMode(PickInfo.PICK_GEOMETRY);
-        this.pickCanvas.setFlags(PickInfo.NODE | PickInfo.CLOSEST_INTERSECTION_POINT | PickInfo.CLOSEST_GEOM_INFO);
+        this.pickCanvas.setFlags(PickInfo.NODE | PickInfo.CLOSEST_INTERSECTION_POINT);
+
         this.canvas = canvas;
         this.rootGeomObject = rootGeomObject;
         this.objRotate = objRotate;
@@ -356,18 +357,16 @@ public class PickObject implements PickTypeListener, PointerChangeListener
         }
     };
 
-    public void consume2DSelectModule(int screenX, int screenY)
+    public void consume2DSelectModule(int X, int Y)
     {
-        pickCanvas.setShapeLocation(screenX, screenY);
-        handleSelectModule(screenX, screenY);
+        pickCanvas.setShapeLocation(X, Y);
+        handleSelectModule();
     }
 
     /**
      * SHOULD BE CALLED ONLY BY consume2DSelectModule and consume3DSelectModule.
-     * @param screenX screen location of pick
-     * @param screenY screen location of pick
      */
-    protected void handleSelectModule(int screenX, int screenY)
+    protected void handleSelectModule()
     {
         PickInfo[] pickInfos = pickCanvas.pickAllSorted();
         if (pickInfos != null) {
@@ -391,7 +390,7 @@ public class PickObject implements PickTypeListener, PointerChangeListener
                             VisualizationModule vm = vmId.getModule();
                             if (application != null)
                                 application.getFrames().getGuiPanel().selectModule(vmId.getModuleId());
-                            vm.processPickInfo(pickedCSName, pickInfo, screenX, screenY);
+                            vm.processPickInfo(pickedCSName, pickInfo);
                             currentObj = vm.getOutObject();
                         }
                         break pickCheck;
@@ -442,7 +441,7 @@ public class PickObject implements PickTypeListener, PointerChangeListener
             break;
 
         }
-        handleSelectModule(-1, -1);
+        handleSelectModule();
     }
 
     protected int moduleMode = 2;
@@ -533,7 +532,6 @@ public class PickObject implements PickTypeListener, PointerChangeListener
     protected void setPick(MyPoint3d point, Transform3D sensorInLocalCoords)
     {
         synchronized (pickLock) {
-//            System.out.printf("%8.3f %8.3f %8.3f%n", point.x, point.y, point.z);
             this.pickedPoint = new MyPoint3d(point);
             this.sensorInLocalCoords = sensorInLocalCoords;
             firePickChanged();

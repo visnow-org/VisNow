@@ -58,7 +58,19 @@ public class ColormapLegendParameters
     protected float w = .3f, l = .08f, x = .16f, y = .16f;
     protected Color color = Color.GRAY;
     protected int fontSize = 14;
-    
+    private boolean displayable = true;
+
+    public boolean isDisplayable()
+    {
+        return displayable;
+    }
+
+    public void setDisplayable(boolean displayable)
+    {
+        this.displayable = displayable;
+        fireStateChanged();
+    }
+
     public ColormapLegendParameters()
     {
 

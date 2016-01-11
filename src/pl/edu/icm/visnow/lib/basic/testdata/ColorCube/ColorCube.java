@@ -102,7 +102,7 @@ public class ColorCube extends OutFieldVisualizationModule
             255, 255, 255,
             0, 255, 255
         };
-        outIrregularField.setCoords(new FloatLargeArray(coords), 0);
+        outIrregularField.setCurrentCoords(new FloatLargeArray(coords));
         byte[] bColors = new byte[24];
         for (int i = 0; i < bColors.length; i++)
             bColors[i] = (byte) (0xff & colors[i]);

@@ -105,7 +105,6 @@ public class SliceRegularField
         }
     }
 
-    
     /**
      * @param inField
      * @param axis
@@ -131,25 +130,24 @@ public class SliceRegularField
             LogicLargeArray mask = inField.getCurrentMask();
             switch (axis) {
                 case 0:
-                    validOut = (LogicLargeArray)SliceUtils.get2DSlice(mask, slice, dims[1], l, dims[2], m, 1); 
+                    validOut = (LogicLargeArray) SliceUtils.get2DSlice(mask, slice, dims[1], l, dims[2], m, 1);
                     break;
                 case 1:
-                    validOut = (LogicLargeArray)SliceUtils.get2DSlice(mask, slice * l, dims[0], 1, dims[2], m,  1);  
+                    validOut = (LogicLargeArray) SliceUtils.get2DSlice(mask, slice * l, dims[0], 1, dims[2], m, 1);
                     break;
                 case 2:
-                    validOut = (LogicLargeArray)SliceUtils.get2DSlice(mask, slice * m, dims[0], 1, dims[1], l,  1);
+                    validOut = (LogicLargeArray) SliceUtils.get2DSlice(mask, slice * m, dims[0], 1, dims[1], l, 1);
                     break;
+                default:
+                    throw new IllegalArgumentException("axis has to be 0, 1, or 2");
             }
+            outField.setCurrentMask(validOut);
         }
-        outField.setCurrentMask(validOut);
         sliceCoordsUpdate(inField, axis, slice, outField);
         for (int n = 0; n < inField.getNComponents(); n++) {
             DataArray inDataArr = inField.getComponent(n);
-            DataArray outDataArr = inDataArr.get2DSlice(dims, axis, slice); 
-            outDataArr.setPreferredRanges(inDataArr.getPreferredMinValue(), 
-                                          inDataArr.getPreferredMaxValue(), 
-                                          inDataArr.getPreferredPhysMinValue(), 
-                                          inDataArr.getPreferredPhysMaxValue());
+            DataArray outDataArr = inDataArr.get2DSlice(dims, axis, slice);
+            outDataArr.setPreferredRanges(inDataArr.getPreferredMinValue(), inDataArr.getPreferredMaxValue(), inDataArr.getPreferredPhysMinValue(), inDataArr.getPreferredPhysMaxValue());
             outDataArr.setCurrentTime(inField.getCurrentTime());
             outField.setComponent(outDataArr, n);
         }
@@ -165,19 +163,15 @@ public class SliceRegularField
             return null;
         int[] dims = inField.getDims();
         int[] outDims = new int[2];
-        switch (axis) {
-        case 0:
+        if (axis == 0) {
             outDims[0] = dims[1];
             outDims[1] = dims[2];
-            break;
-        case 1:
+        } else if (axis == 1) {
             outDims[0] = dims[0];
             outDims[1] = dims[2];
-            break;
-        default:
+        } else {
             outDims[0] = dims[0];
             outDims[1] = dims[1];
-            break;
         }
         RegularField outField = new RegularField(outDims);
         outField.setNSpace(3);

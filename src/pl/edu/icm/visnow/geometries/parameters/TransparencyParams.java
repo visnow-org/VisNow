@@ -77,7 +77,7 @@ public class TransparencyParams implements Cloneable
     private int nPeriods = 3;
     private float[] prototypeMap = new float[256];
     private float multiplier = .5f;
-    private int[] bgrRange = new int[]{0, 255};
+    private int threshold = 0;
     private int[] map = new int[HISTO_LENGTH];
     protected boolean active = true;
     protected boolean lastActive = true;
@@ -105,7 +105,7 @@ public class TransparencyParams implements Cloneable
         exponent = src.exponent;
         nPeriods = src.nPeriods;
         multiplier = src.multiplier;
-        bgrRange = src.bgrRange.clone();
+        threshold = src.threshold;
         System.arraycopy(src.getPrototypeMap(), 0, prototypeMap, 0, prototypeMap.length);
         componentRange.copyValuesFrom(src.getComponentRange());
         if (ui != null)
@@ -125,7 +125,7 @@ public class TransparencyParams implements Cloneable
         res.add("exponent: " + exponent);
         res.add("nPeriods: " + nPeriods);
         res.add("multiplier: " + multiplier);
-        res.add("range: " + bgrRange[0] + " " + bgrRange[1]);
+        res.add("threshold: " + threshold);
         if (transparencyManuallyEdited) {
             res.add("raw_transparency {");
             for (int i = 0, k = 0; i < (prototypeMap.length + 15) / 16; i++) {
@@ -146,6 +146,7 @@ public class TransparencyParams implements Cloneable
     public void restoreValuesFrom(String[] saved)
     {
         LOGGER.debug("restoring transparencyParams");
+        itemLoop:
         for (int i = 0; i < saved.length; i++) {
             if (saved[i].trim().equals("componentRange {")) {
                 String[] currentBlock = StringUtils.findBlock(saved, i);
@@ -185,11 +186,9 @@ public class TransparencyParams implements Cloneable
                 }
                 continue;
             }
-            if (saved[i].trim().startsWith("range:")) {
+            if (saved[i].trim().startsWith("threshold:")) {
                 try {
-                    String[] sp = saved[i].trim().split(" *:* +");
-                    bgrRange[0] = Integer.parseInt(sp[1]);
-                    bgrRange[1] = Integer.parseInt(sp[2]);
+                    threshold = Integer.parseInt(saved[i].trim().split(" *:* +")[1]);
                     updateMap();
                 } catch (Exception e) {
                 }
@@ -203,6 +202,7 @@ public class TransparencyParams implements Cloneable
                         prototypeMap[l] = Float.parseFloat(items[m]);
                 }
                 i += currentBlock.length + 1;
+                continue itemLoop;
             }
         }
         if (ui != null)
@@ -232,24 +232,17 @@ public class TransparencyParams implements Cloneable
         createPrototypeMap();
     }
 
-    public int[] getBgrRange()
+    public int getThreshold()
     {
-        return bgrRange;
+        return threshold;
     }
 
-    public void setBgrRange(int[] bgrRange)
+    public void setThreshold(int thr)
     {
-        this.bgrRange = bgrRange;
-        bgrRange[0] = Math.max(0, bgrRange[0]);
-        bgrRange[1] = Math.min(255, bgrRange[1]);
-        if (bgrRange[0] >= bgrRange[1]) {
-            int t = (bgrRange[0] + bgrRange[1]) / 2;
-            bgrRange[0] = Math.max(0,   t - 1);
-            bgrRange[1] = Math.min(255, t + 1);
-        }
+        this.threshold = thr;
         updateMap();
     }
-    
+
     public float getExponent()
     {
         return exponent;
@@ -339,7 +332,7 @@ public class TransparencyParams implements Cloneable
     private void updateMap()
     {
         Arrays.fill(map, (byte)0);
-        for (int i = bgrRange[0]; i <= bgrRange[1]; i++) 
+        for (int i = threshold; i < map.length; i++) 
             map[i] = (int)(255 * multiplier * prototypeMap[i]);
         if (ui != null)
             ui.updateDataValuesFromParams();
@@ -359,7 +352,9 @@ public class TransparencyParams implements Cloneable
     public void setContainer(DataContainer container)
     {
         if (ui != null)
+        {
             ui.setDataContainer(container);
+        }
         setContainerSchema(container.getSchema());
     }
     
@@ -411,7 +406,7 @@ public class TransparencyParams implements Cloneable
      * Utility field holding list of RenderEventListeners.
      */
     private transient ArrayList<RenderEventListener> renderEventListenerList
-        = new ArrayList<>();
+        = new ArrayList<RenderEventListener>();
 
     /**
      * Registers RenderEventListener to receive events.

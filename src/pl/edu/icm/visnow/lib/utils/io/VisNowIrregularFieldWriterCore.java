@@ -541,7 +541,7 @@ public class VisNowIrregularFieldWriterCore extends FieldWriterCore
                 headerWriter.print(", vector " + da.getVectorLength());
         }
         if (da.getUnit() != null && !da.getUnit().isEmpty())
-            headerWriter.print(", unit " + da.getUnit());   
+            headerWriter.print(", unit " + da.getUnit());
         headerWriter.print(", preferred_min " + da.getPreferredMinValue());
         headerWriter.print(", preferred_max " + da.getPreferredMaxValue());
         headerWriter.print(", preferred_phys_min " + da.getPreferredPhysMinValue());

@@ -566,14 +566,14 @@ public final class DevelopmentTestRegularField extends OutFieldVisualizationModu
 
         if (explicit) {
             float[] coords = geometryInstance.getCoords();
-            returnField.setCoords(new FloatLargeArray(coords), 0);
+            returnField.setCurrentCoords(new FloatLargeArray(coords));
         } else {
             float[][] affine = geometryInstance.getAffine();
             ((RegularField) returnField).setAffine(affine);
         }
 
         if (params.getMaskSetting()) {
-            returnField.setMask(getConstantMask(dims), 0);
+            returnField.setCurrentMask(getConstantMask(dims));
         }
 
         return returnField;

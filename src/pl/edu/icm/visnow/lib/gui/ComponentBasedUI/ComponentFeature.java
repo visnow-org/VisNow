@@ -331,11 +331,6 @@ public class ComponentFeature implements Cloneable
                (!scalarsOnly || da.getVectorLength() == 1) &&
                (!vectorsOnly || da.getVectorLength() != 1);
     }
-
-    public DataContainerSchema getContainerSchema()
-    {
-        return containerSchema;
-    }
     
     public void setContainerSchema(DataContainerSchema containerSchema)
     {

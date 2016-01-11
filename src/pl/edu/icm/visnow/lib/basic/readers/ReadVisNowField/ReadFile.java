@@ -207,7 +207,7 @@ public class ReadFile implements Runnable
                 if (partSchema instanceof SkipSchema)
                     Skip.skip((SkipSchema) partSchema, input);
                 else if (partSchema instanceof FileSectionSchema) {
-                    sectionReader.setSectionSchema((FileSectionSchema) partSchema, 0, fileSchema.getDecimalSeparator(), fileSchema.getEntrySeparator());
+                    sectionReader.setSectionSchema((FileSectionSchema) partSchema, 0, fileSchema.getDecimalSeparator());
                     if (sectionReader.readSection() > 1)
                         return;
                     fileSchema.setLastRead(0);
@@ -227,7 +227,7 @@ public class ReadFile implements Runnable
                             if (fps instanceof SkipSchema)
                                 Skip.skip((SkipSchema) fps, input);
                             if (fps instanceof FileSectionSchema)
-                                sectionReader.setSectionSchema((FileSectionSchema) fps, stime + iStep * dt, fileSchema.getDecimalSeparator(), fileSchema.getEntrySeparator());
+                                sectionReader.setSectionSchema((FileSectionSchema) fps, stime + iStep * dt, fileSchema.getDecimalSeparator());
                             if (sectionReader.readSection() > 1)
                                 break time_loop;
                             currentPart += 1;

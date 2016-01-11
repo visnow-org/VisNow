@@ -92,7 +92,6 @@ public class FileSectionReader
     protected boolean streamRead = false;
     protected boolean continuingRead = false;
     protected String decimalSeparator = null;
-    protected String entrySeparator = null;
 
     public FileSectionReader(Field outField, FieldIOSchema schema,
                              LineNumberReader reader, ImageInputStream inStream, Scanner scanner, int fileType, String filePath)
@@ -107,7 +106,7 @@ public class FileSectionReader
         this.filePath = filePath;
     }
 
-    public void setSectionSchema(FileSectionSchema sectionSchema, float time, String decimalSeparator, String entrySeparator)
+    public void setSectionSchema(FileSectionSchema sectionSchema, float time, String decimalSeparator)
     {
         this.sectionSchema = sectionSchema;
         model = new SectionModel(sectionSchema, outField, time);
@@ -129,7 +128,6 @@ public class FileSectionReader
             else
                 this.decimalSeparator = tmp;
         }
-        this.entrySeparator = entrySeparator;
     }
 
     protected void outputError(String text, String fname, int lineNumber, Exception e)
@@ -166,10 +164,10 @@ public class FileSectionReader
                 ReadBinarySectionData.readSectionData(model, inStream, filePath);
                 break;
             case DataFileSchema.ASCII:
-                ReadASCIIContinuousSectionData.readSectionData(model, scanner, filePath, decimalSeparator, entrySeparator);
+                ReadASCIIContinuousSectionData.readSectionData(model, scanner, filePath, decimalSeparator);
                 break;
             case DataFileSchema.COLUMN:
-                ReadASCIIColumnSectionData.readSectionData(model, reader, filePath, decimalSeparator, entrySeparator);
+                ReadASCIIColumnSectionData.readSectionData(model, reader, filePath, decimalSeparator);
                 break;
             case DataFileSchema.FIXED_COLUMN:
                 ReadASCIIFixedColumnSectionData.readSectionData(model, reader, filePath, decimalSeparator);

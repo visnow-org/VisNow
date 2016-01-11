@@ -53,7 +53,6 @@ import pl.edu.icm.jscic.cells.CellType;
 import pl.edu.icm.visnow.engine.core.Parameter;
 import pl.edu.icm.visnow.engine.core.ParameterChangeListener;
 import pl.edu.icm.visnow.engine.core.Parameters;
-import pl.edu.icm.visnow.geometries.objects.IrregularFieldGeometry;
 import static pl.edu.icm.visnow.lib.basic.testdata.VNLogo.VNLogoShared.*;
 
 /**
@@ -84,10 +83,8 @@ public class VNLogo extends OutFieldVisualizationModule
             @Override
             public void parameterChanged(String name)
             {
-                if (name.equalsIgnoreCase("Number of points"))
-                    startAction();
-                else
-                    updateCoords(parameters);
+                updateCoords(parameters);
+//                startAction();
             }
         });
         SwingInstancer.swingRunAndWait(new Runnable()
@@ -148,13 +145,17 @@ public class VNLogo extends OutFieldVisualizationModule
             coords.setFloat(3 * k + 2, sinPsi);
             coords.setFloat(3 * k + 5, sinPsi);
         }
-        if (outIrregularField != null && irregularFieldGeometry != null) {
-            outIrregularField.setCurrentCoords(coords);
-            irregularFieldGeometry.updateCoords();
-        }
+        outIrregularField.setCurrentCoords(coords);
     }
-    
-    private void createMesh(Parameters p)
+
+//    @Override
+//    public void onInitFinishedLocal()
+//    {
+//        irregularFieldGeometry = new IrregularFieldGeometry();
+//        outObj.addBgrColorListener(irregularFieldGeometry.getBackgroundColorListener());
+//        onActive();
+//    }
+    public void createVNMesh(Parameters p)
     {
         level = p.get(POINT_NUMBER) / 5;
 
@@ -230,17 +231,17 @@ public class VNLogo extends OutFieldVisualizationModule
     }
 
     @Override
-    /**
-     * Method called on module init and when output geometry object structure is changed
-     */
     public void onActive()
     {
+        LOGGER.debug(isFromVNA());
+
         Parameters p;
         synchronized (parameters) {
             p = parameters.getReadOnlyClone();
         }
         notifyGUIs(p, false, false);
-        createMesh(p);
+
+        createVNMesh(p);
         setOutputValue("outField", new VNIrregularField(outIrregularField));
         outField = outIrregularField;
         prepareOutputGeometry();

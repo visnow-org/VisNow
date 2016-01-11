@@ -234,8 +234,6 @@ public class PresentationParams
         dataMappingParams.getTransparencyParams().getComponentRange().addNull(true).prefereNull(dim != 3 || field.hasCoords());
         content3DEnabled = (dim == 3);
         content3DParams.setVolumeRenderingPossible(field.getDimNum() == 3 && !field.hasCoords());
-        if (content3DParams.volumeRenderingPossible)
-            content3DParams.getVolumeShadingParams().setInDataSchema(field.getSchema());
         dataMappingParams.setInData(field, (DataContainerSchema) null);
         renderingParams.setObjectCharacteristics(field);
 
@@ -253,8 +251,6 @@ public class PresentationParams
                 }
             });
         }
-        if (field.isAffine() && field.getDimNum() == 3)
-            content3DParams.setInFieldSchema(field.getSchema());
         active = oldActive;
         renderingParams.setActive(active);
         dataMappingParams.setActive(active);

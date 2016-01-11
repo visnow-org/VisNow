@@ -76,6 +76,7 @@ public class DataMappedGeometryObject extends GeometryObject
     protected FloatLargeArray uvData = null;
     protected ByteLargeArray colors = null;
     protected DefaultColorMap1D colorMap = null;
+    protected DataMappingParams dataMappingParams = new DataMappingParams();
     protected ColormapLegend colormapLegend = new ColormapLegend();
 
     /**
@@ -89,7 +90,6 @@ public class DataMappedGeometryObject extends GeometryObject
      */
     public DataMappedGeometryObject()
     {
-        dataMappingParams = new DataMappingParams();
         colormapLegend.setParams(dataMappingParams.getColormapLegendParameters());
         dataMappingParams.getTransparencyParams().addListener(renderingParams.getTransparencyChangeListener());
         addGeometry2D(colormapLegend);
@@ -98,7 +98,6 @@ public class DataMappedGeometryObject extends GeometryObject
     public DataMappedGeometryObject(String name)
     {
         super(name);
-        dataMappingParams = new DataMappingParams();
         colormapLegend.setParams(dataMappingParams.getColormapLegendParameters());
         dataMappingParams.getTransparencyParams().addListener(renderingParams.getTransparencyChangeListener());
         addGeometry2D(colormapLegend);
@@ -107,7 +106,6 @@ public class DataMappedGeometryObject extends GeometryObject
     public DataMappedGeometryObject(String name, int timestamp)
     {
         super(name, timestamp);
-        dataMappingParams = new DataMappingParams();
         colormapLegend.setParams(dataMappingParams.getColormapLegendParameters());
         dataMappingParams.getTransparencyParams().addListener(renderingParams.getTransparencyChangeListener());
         addGeometry2D(colormapLegend);

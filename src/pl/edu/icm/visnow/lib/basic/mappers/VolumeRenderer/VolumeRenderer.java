@@ -40,7 +40,6 @@
 
 package pl.edu.icm.visnow.lib.basic.mappers.VolumeRenderer;
 
-import pl.edu.icm.visnow.geometries.utils.TextureVolumeRenderer;
 import java.util.ArrayList;
 import javax.media.j3d.Transform3D;
 import javax.media.j3d.TransparencyAttributes;
@@ -63,6 +62,8 @@ import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.pick.Pick3DEvent;
 import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.pick.Pick3DListener;
 import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.pick.PickType;
 import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.render.FrameRenderedListener;
+import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.render.RenderEvent;
+import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.render.RenderEventListener;
 import pl.edu.icm.visnow.gui.events.FloatValueModificationEvent;
 import pl.edu.icm.visnow.gui.events.FloatValueModificationListener;
 import pl.edu.icm.visnow.lib.basic.mappers.VolumeRenderer.FieldPick.FieldPickEvent;
@@ -74,8 +75,6 @@ import pl.edu.icm.jlargearrays.FloatLargeArray;
 import pl.edu.icm.visnow.engine.core.ParameterChangeListener;
 import pl.edu.icm.visnow.geometries.events.LightDirectionEvent;
 import pl.edu.icm.visnow.geometries.events.LightDirectionListener;
-import pl.edu.icm.visnow.geometries.parameters.DataMappingParams;
-import pl.edu.icm.visnow.geometries.parameters.VolumeShadingParams;
 import pl.edu.icm.visnow.lib.utils.SwingInstancer;
 import pl.edu.icm.visnow.system.main.VisNow;
 
@@ -93,7 +92,6 @@ public class VolumeRenderer extends VisualizationModule
     protected TextureVolumeRenderer volRender;
     protected GUI ui = null;
     protected Params params = new Params();
-    private VolumeShadingParams shadingParams = params.getShadingParams();
     protected RegularField inField;
     
     protected int[] inDims = null;
@@ -108,6 +106,8 @@ public class VolumeRenderer extends VisualizationModule
     protected LocalToWindow locToWin = null;
     private boolean ignoreUI = false;
     
+    protected float[] lightDir = new float[3];
+    protected float[] lastLightDir = new float[3];
     
     protected float[] picked_world_coords = new float[3];
     protected int[] picked_index = null;
@@ -120,7 +120,6 @@ public class VolumeRenderer extends VisualizationModule
 
     public VolumeRenderer(boolean lendUI)
     {
-        super();
         parameters = params;
         SwingInstancer.swingRunAndWait(new Runnable()
         {
@@ -128,21 +127,58 @@ public class VolumeRenderer extends VisualizationModule
             public void run()
             {
                 ui = new GUI();
+                ui.setGUIPresentation();
             }
         });
         dataMappingParams.getTransparencyParams().getComponentRange().setAddNull(false);
+        params.setDataMappingParams(dataMappingParams);
         params.addParameterChangelistener(new ParameterChangeListener()
         {
+
             @Override
             public void parameterChanged(String name)
             {
-                outCroppedField = true;
-                startAction();
+                switch (name) {
+                case Params.OUTPUT:
+                    outCroppedField = true;
+                    startAction();
+                    break;
+                case Params.SHADING_TYPE:
+                    switch (params.getShadingType()) {
+                    case TRANSPARENCY_GRADIENT:
+                        if (volRender != null) {
+                            volRender.computeTransparencyGradient();
+                        }
+                        break;
+                    case COMPONENT_GRADIENT:
+                        if (volRender != null) {
+                            volRender.computeComponentGradient();
+                        }
+                        break;
+                    default:
+                    }
+                    if (volRender != null) {
+                        volRender.setShadingType(params.getShadingType());
+                    }
+                    
+                    break;
+                case Params.SHADING_COMPONENT:
+                    if (volRender != null) 
+                        volRender.computeComponentGradient();
+                    break;
+                case Params.SHADING_RANGE:
+                    if (volRender != null) 
+                        volRender.updateTextureShadow();
+                    break;
+                case Params.SHADING_INTENSITY:
+                    if (volRender != null) 
+                        volRender.updateTextureShadow();
+                    break;
+                }
             }
         });
 
         ui.setParams(params);
-        ui.setDataMappingParams(dataMappingParams);
         ui.getCropUI().addChangeListener(new ChangeListener()
         {
             @Override
@@ -157,6 +193,28 @@ public class VolumeRenderer extends VisualizationModule
             }
         });
 
+        dataMappingParams.addRenderEventListener(new RenderEventListener()
+        {
+            @Override
+            public void renderExtentChanged(RenderEvent e)
+            {
+                if (ignoreUI)
+                    return;
+                if (volRender == null)
+                    return;
+                if ((e.getUpdateExtent() & RenderEvent.COLORS) != 0) {
+                    colormapLegend.getParams().setColorMapLookup(dataMappingParams.getColorMap0().getARGBColorTable());
+                    volRender.updateTextureColors();
+                }
+                if ((e.getUpdateExtent() & RenderEvent.TEXTURE) != 0)
+                    volRender.updateTextureFromUV();
+                if ((e.getUpdateExtent() & RenderEvent.TRANSPARENCY) != 0)
+                    volRender.updateTextureTransparency();
+            }
+        });
+
+
+        ui.setDataMappingParams(dataMappingParams);
         if (lendUI)
             setPanel(ui);
 
@@ -172,28 +230,7 @@ public class VolumeRenderer extends VisualizationModule
             @Override
             public void projectionChanged(ProjectionEvent e)
             {
-                locToWin = e.getLocalToWindow();
-                if (volRender == null || locToWin == null)
-                    return;
-
-                int d;
-
-                if (volRender.getNormalVectors() != null) {
-                    Transform3D t3d = new Transform3D();
-                    volRender.getNormalVectors().getTransform(t3d);
-                    d = locToWin.getDir(t3d);
-                } else
-                    d = locToWin.getDir();
-
-                if (d != lastDir || 
-                   (d > 0 && volRender.getDir() != lastDir - 1) || 
-                   (d <= 0 && volRender.getDir() != -lastDir - 1)) {
-                    if (d > 0)
-                        volRender.setDir(d - 1, false);
-                    else
-                        volRender.setDir(-d - 1, true);
-                    lastDir = d;
-                }
+                updateProjection(e);
             }
         };
         
@@ -202,26 +239,7 @@ public class VolumeRenderer extends VisualizationModule
             @Override
             public void lightChanged(LightDirectionEvent e)
             {
-                Vector3f ld = new Vector3f(), tld = new Vector3f();
-                Transform3D ltr = new Transform3D();
-                e.getLight().getLocalToVworld(ltr);
-                e.getLight().getDirection(tld);
-                ltr.transform(tld, ld);
-                ld.get(lightDir);
-                boolean newLightDir = false;
-                float ldNorm = 0;
-                for (int i = 0; i < 3; i++) {
-                    if (lastLightDir[i] != lightDir[i])
-                        newLightDir = true;
-                    lastLightDir[i] = lightDir[i];
-                    ldNorm +=  lightDir[i] * lightDir[i];
-                }
-                ldNorm = 1 / (float)Math.sqrt(ldNorm);
-                for (int i = 0; i < 3; i++) 
-                    lightDir[i] *= ldNorm;
-                if (newLightDir && volRender != null) {
-                    volRender.setLightDir(lightDir);
-                }
+                updateShading(e);
             }
         };
     }
@@ -241,13 +259,13 @@ public class VolumeRenderer extends VisualizationModule
         outObj.clearAllGeometry();
         volRender = null;
         if (in == null) {
-            ui.setInField(null, dataMappingParams);
+            ui.setInField(null, params.getDataMappingParams());
             update();
             return;
         }
         int[] inD = in.getDims();
         if (inD.length != 3 || inD[0] < 2 || inD[1] < 2 || inD[2] < 2 || in.getNComponents() < 1) {
-            ui.setInField(null, dataMappingParams);
+            ui.setInField(null, params.getDataMappingParams());
             update();
             return;
         }
@@ -256,9 +274,9 @@ public class VolumeRenderer extends VisualizationModule
         af = inField.getAffine();
         ia = inField.getInvAffine();
         phys_exts = inField.getPhysExtents();
-        dataMappingParams.setInData(inField, (DataContainerSchema) null);
-        ui.setInField(this.inField, dataMappingParams);
-        volRender = new TextureVolumeRenderer(inField, dataMappingParams, params.getShadingParams(), needPowerOf2Textures);
+        params.getDataMappingParams().setInData(inField, (DataContainerSchema) null);
+        ui.setInField(this.inField, params.getDataMappingParams());
+        volRender = new TextureVolumeRenderer(inField, params, needPowerOf2Textures);
         outObj.addNode(volRender);
         outObj.setExtents(inField.getExtents());
         update();
@@ -269,13 +287,13 @@ public class VolumeRenderer extends VisualizationModule
         outObj.clearAllGeometry();
         volRender = null;
         if (in == null) {
-            ui.setInField(null, dataMappingParams);
+            ui.setInField(null, params.getDataMappingParams());
             update();
             return;
         }
         int[] inD = in.getDims();
         if (inD.length != 3 || inD[0] < 2 || inD[1] < 2 || inD[2] < 2 || in.getNComponents() < 1) {
-            ui.setInField(null, dataMappingParams);
+            ui.setInField(null, params.getDataMappingParams());
             update();
             return;
         }
@@ -284,12 +302,12 @@ public class VolumeRenderer extends VisualizationModule
         af = inField.getAffine();
         ia = inField.getInvAffine();
         phys_exts = inField.getPhysExtents();
-        dataMappingParams.setInData(inField, (DataContainerSchema) null);
-        dataMappingParams.getColorMap0().setMapIndex(mapType);
-        dataMappingParams.getColorMap0().getComponentRange().setLowUp(low, up);
-        dataMappingParams.getTransparencyParams().getComponentRange().setLowUp(low, up);
-        ui.setInField(this.inField, dataMappingParams);
-        volRender = new TextureVolumeRenderer(inField, dataMappingParams, params.getShadingParams(), needPowerOf2Textures);
+        params.getDataMappingParams().setInData(inField, (DataContainerSchema) null);
+        params.getDataMappingParams().getColorMap0().setMapIndex(mapType);
+        params.getDataMappingParams().getColorMap0().getComponentRange().setLowUp(low, up);
+        params.getDataMappingParams().getTransparencyParams().getComponentRange().setLowUp(low, up);
+        ui.setInField(this.inField, params.getDataMappingParams());
+        volRender = new TextureVolumeRenderer(inField, params.getDataMappingParams(), needPowerOf2Textures);
         outObj.addNode(volRender);
         outObj.setExtents(inField.getExtents());
         update();
@@ -337,7 +355,7 @@ public class VolumeRenderer extends VisualizationModule
             outField = new RegularField(outDims);
             outField.setNSpace(inField.getNSpace());
             if (inField.getCurrentCoords() != null)
-                outField.setCoords((FloatLargeArray) cropDownArray(inField.getCurrentCoords(), inField.getNSpace(), inDims, low, up, down), 0);
+                outField.setCurrentCoords((FloatLargeArray) cropDownArray(inField.getCurrentCoords(), inField.getNSpace(), inDims, low, up, down));
             else {
                 float[][] outAffine = new float[4][3];
                 float[][] affine = inField.getAffine();
@@ -426,12 +444,10 @@ public class VolumeRenderer extends VisualizationModule
             ia = inField.getInvAffine();
             phys_exts = inField.getPhysExtents();
             inField.setCurrentTime(cTime);
-            dataMappingParams.setInData(inField, (DataContainerSchema) null);
-            dataMappingParams.setParentObjectSize((int) inField.getNNodes());
-            if (volRender != null)
-                volRender.cleanOldListeners();
-            volRender = new TextureVolumeRenderer(inField, dataMappingParams, params.getShadingParams(), needPowerOf2Textures);
-            volRender.addStatusListener(
+            params.getDataMappingParams().setInData(inField, (DataContainerSchema) null);
+            params.getDataMappingParams().setParentObjectSize((int) inField.getNNodes());
+            volRender = new TextureVolumeRenderer(inField, params, needPowerOf2Textures);
+            volRender.addFloatValueModificationListener(
                 new FloatValueModificationListener()
                 {
                     @Override
@@ -440,7 +456,8 @@ public class VolumeRenderer extends VisualizationModule
                         setProgress(e.getVal());
                     }
                 });
-            ui.setInField(this.inField, dataMappingParams);
+            ui.setInField(this.inField, params.getDataMappingParams());
+            updateProjection(null);
             outObj.addNode(volRender);
             ignoreUI = false;
         }
@@ -458,9 +475,36 @@ public class VolumeRenderer extends VisualizationModule
     {
         return null;
     }
-    
+
+
     protected int lastDir = 0;
     
+   
+    protected void updateShading(LightDirectionEvent e)
+    {
+        Vector3f ld = new Vector3f(), tld = new Vector3f();
+        Transform3D ltr = new Transform3D();
+        e.getLight().getLocalToVworld(ltr);
+        e.getLight().getDirection(tld);
+        ltr.transform(tld, ld);
+        ld.get(lightDir);
+        boolean newLightDir = false;
+        float ldNorm = 0;
+        for (int i = 0; i < 3; i++) {
+            if (lastLightDir[i] != lightDir[i])
+                newLightDir = true;
+            lastLightDir[i] = lightDir[i];
+            ldNorm +=  lightDir[i] * lightDir[i];
+        }
+        ldNorm = 1 / (float)Math.sqrt(ldNorm);
+        for (int i = 0; i < 3; i++) 
+            lightDir[i] *= ldNorm;
+        if (newLightDir && volRender != null) {
+            volRender.updateTextureShadow(lightDir);
+            System.out.printf("light direction [%6.3f,%6.3f,%6.3f]%n", lightDir[0], lightDir[1], lightDir[2]);  
+        }
+    }
+
     protected void updateProjection(ProjectionEvent e)
     {
         if (e == null)
@@ -469,7 +513,7 @@ public class VolumeRenderer extends VisualizationModule
         if (volRender == null || locToWin == null)
             return;
 
-        int d;
+        int d = 0;
 
         if (volRender.getNormalVectors() != null) {
             Transform3D t3d = new Transform3D();
@@ -488,11 +532,6 @@ public class VolumeRenderer extends VisualizationModule
             lastDir = d;
         }
     }
-
-    public DataMappingParams getDataMappingParams() {
-        return dataMappingParams;
-    }
-    
 
     protected Pick3DListener pick3DListener = new Pick3DListener(PickType.POINT)
     {
@@ -551,7 +590,7 @@ public class VolumeRenderer extends VisualizationModule
     /**
      * Utility field holding list of FieldPickListeners.
      */
-    protected transient ArrayList<FieldPickListener> fieldPickListenerList = new ArrayList<>();
+    protected transient ArrayList<FieldPickListener> fieldPickListenerList = new ArrayList<FieldPickListener>();
 
     /**
      * Registers FieldPickListener to receive events.

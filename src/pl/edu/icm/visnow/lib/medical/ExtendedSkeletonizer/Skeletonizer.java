@@ -376,7 +376,7 @@ public class Skeletonizer extends OutFieldVisualizationModule
                 splData.setPreferredRanges(inField.getComponent(0).getPreferredMinValue(), inField.getComponent(0).getPreferredMaxValue(), inField.getComponent(0).getPreferredPhysMinValue(), inField.getComponent(0).getPreferredPhysMaxValue());
                 tubeField.addComponent(splData);
                 straightTubeField = tubeField.cloneShallow();
-                straightTubeField.setCoords((TimeData) null);
+                straightTubeField.removeCoords();
                 straightTubeField.setAffine(new float[][]{{dl, 0, 0}, {0, dl, 0}, {0, 0, dl}, {0, 0, 0}});
                 tubeField.updateExtents(true);
                 setOutputValue("straightTubeField", new VNRegularField(straightTubeField));

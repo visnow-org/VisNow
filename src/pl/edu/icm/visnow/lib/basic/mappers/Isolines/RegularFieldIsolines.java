@@ -41,7 +41,7 @@
 package pl.edu.icm.visnow.lib.basic.mappers.Isolines;
 
 import java.util.Arrays;
-import java.util.ArrayList;
+import java.util.Vector;
 import pl.edu.icm.jscic.CellArray;
 import pl.edu.icm.jscic.CellSet;
 import pl.edu.icm.jscic.IrregularField;
@@ -67,7 +67,7 @@ public class RegularFieldIsolines
     private float[] thresholds;
     private float threshold;
     private int npoint, midpoint;
-    private ArrayList<float[]>[] lines = null;
+    private Vector<float[]>[] lines = null;
     private float[] t_coords;
     private boolean[] done;
     private boolean isMask = false;
@@ -78,7 +78,6 @@ public class RegularFieldIsolines
     private int nNodes = 0;
     private int nPolys = 0;
     private float[] coords = null;
-    private DataArray inData = null;
     private DataArray[] outData = null;
 
     @SuppressWarnings("unchecked")
@@ -97,8 +96,8 @@ public class RegularFieldIsolines
         dims = inField.getDims();
         width = dims[0];
         height = dims[1];
-        inData = inField.getComponent(inComponent);
-        if (inData.getVectorLength() == 1)
+        DataArray inDA = inField.getComponent(inComponent);
+        if (inDA.getVectorLength() == 1)
             fData = inField.getComponent(inComponent).getRawFloatArray().getData();
         else
             fData = inField.getComponent(inComponent).getVectorNorms().getData();
@@ -107,10 +106,10 @@ public class RegularFieldIsolines
         int i, ii, j;
         i = ii = j = 0;
         done = new boolean[height * width * 2];
-        lines = (ArrayList<float[]>[]) new ArrayList[thresholds.length];
+        lines = (Vector<float[]>[]) new Vector[thresholds.length];
         for (int iv = 0; iv < thresholds.length; iv++) {
             threshold = thresholds[iv];
-            lines[iv] = new ArrayList<>();
+            lines[iv] = new Vector<float[]>();
             for (int iy = 0; iy < done.length; iy++)
                 done[iy] = false;
 
@@ -190,7 +189,7 @@ public class RegularFieldIsolines
         createOutField();
     }
 
-    public ArrayList<float[]>[] getLines()
+    public Vector<float[]>[] getLines()
     {
         return (lines);
     }
@@ -263,7 +262,7 @@ public class RegularFieldIsolines
             int is_up_out = 1 - is_up;
             int dirx, diry;
             done[2 * (iy * width + ix) + is_up] = true;
-            float u;
+            float u = .5f;
             dirx = diry = 0;
             switch (edge_in) {
                 case 0:
@@ -336,9 +335,9 @@ public class RegularFieldIsolines
     private void createOutField()
     {
         boolean[] mappedComponents = params.getMappedCompoents();
-        for (ArrayList<float[]> line1 : lines) {
-            nPolys += line1.size();
-            for (float[] line : line1)
+        for (int i = 0; i < lines.length; i++) {
+            nPolys += lines[i].size();
+            for (float[] line : lines[i])
                 nNodes += line.length / 2;
         }
         if (nNodes < 2 || nPolys < 1)
@@ -354,8 +353,7 @@ public class RegularFieldIsolines
         for (int i = 0, j = 0; i < inField.getNComponents(); i++)
             if (mappedComponents[i] && i != inComponent) {
                 DataArray inDA = inField.getComponent(i);
-                outData[j] = DataArray.create(inDA.getType(), nNodes, inDA.getVectorLength(), 
-                                              inDA.getName(), inDA.getUnit(), inDA.getUserData());
+                outData[j] = DataArray.create(inDA.getType(), nNodes, inDA.getVectorLength(), inDA.getName(), inDA.getUnit(), inDA.getUserData());
                 j += 1;
             }
         for (int n = 0, k = 0, l = 0; n < lines.length; n++) {
@@ -373,9 +371,7 @@ public class RegularFieldIsolines
                             if (mappedComponents[id] && id != inComponent) {
                                 DataArray da = inField.getComponent(id);
                                 int vl = da.getVectorLength();
-                                LargeArrayUtils.arraycopy(inField.getInterpolatedData(da.getRawArray(), line[i], line[i + 1], 0.f), 0, 
-                                                                                outData[iod].produceData(0), l * vl, vl);
-                                outData[iod].setPreferredRange(da.getPreferredMinValue(), da.getPreferredMaxValue());
+                                LargeArrayUtils.arraycopy(inField.getInterpolatedData(da.getRawArray(), line[i], line[i + 1], 0.f), 0, outData[iod].produceData(0), l * vl, vl);
                                 iod += 1;
                             }
                         }
@@ -402,17 +398,13 @@ public class RegularFieldIsolines
             Arrays.fill(outThr, k, k + l, thresholds[i]);
             k += l;
         }
-        DataArray da = inField.getComponent(inComponent);
-        DataArray outDA = DataArray.create(outThr, 1, da.getName()).
-                                           preferredRanges(da.getPreferredMinValue(), da.getPreferredMaxValue(), 
-                                           da.getPreferredPhysMinValue(), da.getPreferredPhysMaxValue());
-        outField.addComponent(outDA);
-        for (DataArray outData1 : outData) {
-            outData1.recomputeStatistics();
-            outField.addComponent(outData1);
+        outField.addComponent(DataArray.create(outThr, 1, inField.getComponent(inComponent).getName()));
+        for (int i = 0; i < outData.length; i++) {
+            outData[i].recomputeStatistics();
+            outField.addComponent(outData[i]);
         }
         outField.setNSpace(3);
-        outField.setCoords(new FloatLargeArray(coords), 0);
+        outField.setCurrentCoords(new FloatLargeArray(coords));
         CellSet cellSet = new CellSet("Isolines");
         byte[] orientations = new byte[edges.length / 2];
         for (int i = 0; i < orientations.length; i++)

@@ -43,7 +43,7 @@ import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.geom.AffineTransform;
 import java.util.Arrays;
-import java.util.ArrayList;
+import java.util.Vector;
 import javax.media.j3d.LineAttributes;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
@@ -125,7 +125,7 @@ public class Isolines extends OutFieldVisualizationModule
     public class Isolines2D extends GeometryObject2D implements Cloneable
     {
 
-        private ArrayList<float[]>[] data = null;
+        private Vector<float[]>[] data = null;
         private float[][] coords = null;
         private Color[] colors = null;
         private float lineWidth = 1;
@@ -136,7 +136,7 @@ public class Isolines extends OutFieldVisualizationModule
             super(name);
         }
 
-        public Isolines2D(String name, ArrayList<float[]>[] data, int[] dims)
+        public Isolines2D(String name, Vector<float[]>[] data, int[] dims)
         {
             super(name);
             if (regularFieldIsolines != null) {
@@ -168,7 +168,7 @@ public class Isolines extends OutFieldVisualizationModule
             this.lineStyle = lineStyle;
         }
 
-        public final void setData(ArrayList<float[]>[] data, int[] dims)
+        public final void setData(Vector<float[]>[] data, int[] dims)
         {
             this.data = data;
             this.width = dims[0];
@@ -229,7 +229,7 @@ public class Isolines extends OutFieldVisualizationModule
 
             for (int n = 0; n < data.length; n++) {
                 g.setColor(colors[n]);
-                ArrayList<float[]> vdata = data[n];
+                Vector<float[]> vdata = data[n];
                 for (int j = 0; j < vdata.size(); j++) {
                     float[] line = vdata.get(j);
                     int m = line.length / 2;
@@ -373,10 +373,8 @@ public class Isolines extends OutFieldVisualizationModule
             if (da.getPreferredMaxValue() < da.getPreferredMinValue() + 1e-6f) {
                 return;
             }
-            if (inField instanceof RegularField) 
-                update((RegularField) inField);
-            else 
-                update((IrregularField) inField);
+            if (inField instanceof RegularField) update((RegularField) inField);
+            else update((IrregularField) inField);
             
             if (outIrregularField == null || outIrregularField.getNNodes() < 2) {
                 outObj.clearAllGeometry();
@@ -392,6 +390,9 @@ public class Isolines extends OutFieldVisualizationModule
             irregularFieldGeometry.getCellSetGeometry(0).getDataMappingParams().addRenderEventListener(renderEventListener);
             irregularFieldGeometry.getCellSetGeometry(0).getParams().getRenderingParams().removeRenderEventListener(renderEventListener);
             irregularFieldGeometry.getCellSetGeometry(0).getParams().getRenderingParams().addRenderEventListener(renderEventListener);
+            
+            
+//            irregularFieldDisplayParams.getDataMappingParams().getTransparencyParams().getComponentRange().setPrefereNull(true);
             irregularFieldGeometry.getColormapLegend(0).setThrTable(params.getThresholds());
             GeometryObject2DStruct isolinesStruct = new GeometryObject2DStruct(out2D);
             irregularFieldGeometry.getGeometryObj2DStruct().removeAllChildren();
@@ -407,6 +408,7 @@ public class Isolines extends OutFieldVisualizationModule
         public void renderExtentChanged(RenderEvent e)
         {
             updateDisplay2DParams();
+//            System.out.println("dlaczego huhu 2 razy przy zmianie range?");
         }
     };
 

@@ -167,7 +167,7 @@ public class SurfaceComponents extends OutFieldVisualizationModule
     }
 
     @Override
-    public void processPickInfo(final String pickedItemName, PickInfo info, int screenX, int screenY)
+    public void processPickInfo(final String pickedItemName, PickInfo info)
     {
         parameters.setParameterActive(false);
         parameters.set(META_CELLSET_MODIFIED_NAME, pickedItemName, META_DIFFERENT_PARAMS, true);

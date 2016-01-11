@@ -74,15 +74,6 @@ abstract public class HeaderParser
     public static final int UNKNOWN = 2;
     public static final int EOF = 3;
     public static final int ERROR = 4;
-    public static final String[][] COMPONENT_TYPE_START_STRINGS = 
-       {{"bool", "log"},
-        {"byte", "char"},
-        {"short"},
-        {"int"},
-        {"float", "real"},
-        {"double", "dbl"},
-        {"complex"},
-        {"string"}};
     protected String[] entries;
     protected String line;
     String[] stringsInLine;
@@ -213,12 +204,20 @@ abstract public class HeaderParser
         }
         if (result != ACCEPTED)
             return null;
+        String[][] typeNames = {{"bool", "log"},
+        {"byte", "char", "unsigned char"},
+        {"short"},
+        {"int"},
+        {"float", "real"},
+        {"double"},
+        {"complex"},
+        {"string"}};
         String name = res.get(0)[1];
         DataArrayType type = DataArrayType.FIELD_DATA_UNKNOWN;
         if (res.get(0).length > 2) {
             parse_type:
-            for (int j = 0; j < COMPONENT_TYPE_START_STRINGS.length; j++)
-                for (String item : COMPONENT_TYPE_START_STRINGS[j])
+            for (int j = 0; j < typeNames.length; j++)
+                for (String item : typeNames[j])
                     if (res.get(0)[2].startsWith(item)) {
                         type = DataArrayType.getType(j);
                         break parse_type;
@@ -268,8 +267,8 @@ abstract public class HeaderParser
                 if (strings[0].startsWith("type") && strings.length > 1) {
                     String val = strings[1].toLowerCase();
                     parse:
-                    for (int j = 0; j < COMPONENT_TYPE_START_STRINGS.length; j++)
-                        for (String item : COMPONENT_TYPE_START_STRINGS[j])
+                    for (int j = 0; j < typeNames.length; j++)
+                        for (String item : typeNames[j])
                             if (val.startsWith(item)) {
                                 type = DataArrayType.getType(j);
                                 break parse;
@@ -424,15 +423,12 @@ abstract public class HeaderParser
     protected DataFileSchema parseFileEntry()
     {
         String[] fileTypeNames = new String[]{"bin", "asc"};
-        int[][] fileTypeInd = new int[][]{{DataFileSchema.BIG_ENDIAN, DataFileSchema.LITTLE_ENDIAN}, 
-                                          {DataFileSchema.ASCII, DataFileSchema.COLUMN, DataFileSchema.FIXED_COLUMN}};
-        String[][] fileSubTypes = new String[][]{{"b", "l"}, 
-                                                 {"???", "col", "fix"}};
+        int[][] fileTypeInd = new int[][]{{DataFileSchema.BIG_ENDIAN, DataFileSchema.LITTLE_ENDIAN}, {DataFileSchema.ASCII, DataFileSchema.COLUMN, DataFileSchema.FIXED_COLUMN}};
+        String[][] fileSubTypes = new String[][]{{"b", "l"}, {"???", "col", "fix"}};
         DataFileSchema fileSchema;
         String name = "";
         int type = DataFileSchema.COLUMN;
-        String decimalSeparator = "";
-        String entrySeparator = "";
+        String decimalSeparator = null;
         try {
             Vector<String[]> res = new Vector<String[]>();
             int result = processLine(line, new String[]{"file"}, new String[]{"end"}, res);
@@ -453,15 +449,10 @@ abstract public class HeaderParser
                         for (int j = 0; j < fileSubTypes[baseType].length; j++)
                             if (strings[3].toLowerCase().startsWith(fileSubTypes[baseType][j]))
                                 type = fileTypeInd[baseType][j];
-                    if (baseType == 1) {
-                        for (int i = 1; i < res.size(); i++) {
-                            strings = res.get(i);
-                            if (strings[0].startsWith("dec") && strings.length > 1)
-                                decimalSeparator = strings[1];
-                            if (strings[0].startsWith("sep") && strings.length > 1)
-                                entrySeparator = strings[1];
-                        }
-                    }
+                    if (baseType == 1)
+                        for (int i = 3; i < strings.length; i++)
+                            if ((strings[i].startsWith("dec") || strings[i].startsWith("sep")) && strings.length > i + 1)
+                                decimalSeparator = strings[i + 1];
                     break;
                 case EOF:
                     return null;
@@ -476,7 +467,7 @@ abstract public class HeaderParser
                 default:
                     break;
             }
-            fileSchema = new DataFileSchema(name, type, decimalSeparator, entrySeparator);
+            fileSchema = new DataFileSchema(name, type, decimalSeparator);
             fileSectionLoop:
             while (true) {
                 line = nextLine();

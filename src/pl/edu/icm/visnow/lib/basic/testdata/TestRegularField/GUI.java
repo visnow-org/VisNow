@@ -42,6 +42,7 @@ import javax.swing.JFrame;
 import javax.swing.WindowConstants;
 import org.apache.log4j.Logger;
 import pl.edu.icm.visnow.engine.core.ParameterProxy;
+import pl.edu.icm.visnow.engine.core.Parameters;
 import static pl.edu.icm.visnow.lib.basic.testdata.TestRegularField.TestRegularFieldShared.*;
 import pl.edu.icm.visnow.system.main.VisNow;
 import pl.edu.icm.visnow.system.swing.UIStyle;
@@ -73,17 +74,9 @@ public class GUI extends javax.swing.JPanel
 
     private void updateComponentList(int dim)
     {
-        switch (dim) {
-            case 3:
-                componentList.setListData(FIELD_NAMES_3D);
-                break;
-            case 2:
-                componentList.setListData(FIELD_NAMES_2D);
-                break;
-            default:
-                componentList.setListData(FIELD_NAMES_1D);
-                break;
-        }
+        if (dim == 3) componentList.setListData(FIELD_NAMES_3D);
+        else if (dim == 2) componentList.setListData(FIELD_NAMES_2D);
+        else componentList.setListData(FIELD_NAMES_1D);
     }
 
     void updateGUI(ParameterProxy p)
@@ -92,17 +85,9 @@ public class GUI extends javax.swing.JPanel
         final int dimLen = p.get(DIMENSION_LENGTH);
         final int[] selectedComponents = p.get(SELECTED_COMPONENTS);
 
-        switch (dimNum) {
-            case 3:
-                radioButton3.setSelected(true);
-                break;
-            case 2:
-                radioButton2.setSelected(true);
-                break;
-            default:
-                radioButton1.setSelected(true);
-                break;
-        }
+        if (dimNum == 3) radioButton3.setSelected(true);
+        else if (dimNum == 2) radioButton2.setSelected(true);
+        else radioButton1.setSelected(true);
 
         dimSlider.setValue(dimLen);
         updateComponentList(dimNum);
@@ -251,13 +236,13 @@ public class GUI extends javax.swing.JPanel
         componentListActive = true;
         switch (dimNum) {
             case 1:
-                dimSlider.setAll(100, 10000, 1000);
+                dimSlider.setAll(100, 3000, 200);
                 break;
             case 2:
-                dimSlider.setAll(50, 1000, 200);
+                dimSlider.setAll(100, 1000, 200);
                 break;
             case 3:
-                dimSlider.setAll(10, 300, 10);
+                dimSlider.setAll(50, 300, 100);
                 break;
         }
         parameterProxy.set(SELECTED_COMPONENTS, new int[]{0},

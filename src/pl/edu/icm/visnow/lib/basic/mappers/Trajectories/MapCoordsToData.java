@@ -73,8 +73,10 @@ public class MapCoordsToData
             }
         }
 
-        if (maskNeeded) 
-            mappedField.setMask(mask, 0);
+        if (maskNeeded) {
+            mappedField.setCurrentMask(mask);
+        }
+
         for (int d = 0; d < nSpace; d++) {
             for (int n = 0; n < nNodes; n++) {
                 for (int t = 0; t < nFrames; t++) {

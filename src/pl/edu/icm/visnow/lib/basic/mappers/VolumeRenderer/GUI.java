@@ -45,7 +45,9 @@ import pl.edu.icm.jscic.RegularField;
 import pl.edu.icm.visnow.geometries.events.ColorListener;
 import pl.edu.icm.visnow.geometries.gui.DataMappingGUI;
 import pl.edu.icm.visnow.geometries.parameters.DataMappingParams;
+import pl.edu.icm.visnow.gui.widgets.MultistateButton;
 import pl.edu.icm.visnow.lib.gui.cropUI.CropUI;
+import pl.edu.icm.visnow.system.main.VisNow;
 
 /**
  *
@@ -72,6 +74,9 @@ public class GUI extends JPanel
         dataMappingGUI.setStartNullTransparencyComponent(false);
         dataMappingGUI.setShowNodeCellPanel(false);
         dataMappingGUI.panelFold(DataMappingGUI.FoldablePanel.Transparency, true);
+        jLabel1.setVisible(false);
+        componentSelector.setVisible(false);
+        shadingIntensitySlider.setVisible(false);
     }
 
     /**
@@ -89,12 +94,19 @@ public class GUI extends JPanel
         jPanel1 = new javax.swing.JPanel();
         dataMappingGUI = new pl.edu.icm.visnow.geometries.gui.DataMappingGUI();
         jPanel2 = new javax.swing.JPanel();
-        volumeShadingPanel = new pl.edu.icm.visnow.geometries.gui.VolumeShadingGUI();
+        noShadingButton = new javax.swing.JRadioButton();
+        transparencyGradientShadingButton = new javax.swing.JRadioButton();
+        componentGradientShadingButton = new javax.swing.JRadioButton();
+        jLabel1 = new javax.swing.JLabel();
+        componentSelector = new pl.edu.icm.visnow.lib.gui.DataComponentSelector();
+        shadingRangeSlider = new javax.swing.JSlider();
+        shadingIntensitySlider = new javax.swing.JSlider();
         jPanel3 = new javax.swing.JPanel();
         cropPanel = new javax.swing.JPanel();
         cropUI = new pl.edu.icm.visnow.lib.gui.cropUI.CropUI();
         outButton = new javax.swing.JButton();
         filler = new javax.swing.Box.Filler(new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 32767));
+        guiPresentationButton = new MultistateButton(new String[]{"show simple GUI","show expert GUI"}, null);
 
         setLayout(new java.awt.GridBagLayout());
 
@@ -104,14 +116,101 @@ public class GUI extends JPanel
         mainPane.addTab("data mapping", jPanel1);
 
         jPanel2.setLayout(new java.awt.GridBagLayout());
+
+        buttonGroup1.add(noShadingButton);
+        noShadingButton.setSelected(true);
+        noShadingButton.setText("no shading");
+        noShadingButton.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                noShadingButtonActionPerformed(evt);
+            }
+        });
         gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        gridBagConstraints.anchor = java.awt.GridBagConstraints.FIRST_LINE_START;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
         gridBagConstraints.weightx = 1.0;
-        jPanel2.add(volumeShadingPanel, gridBagConstraints);
+        gridBagConstraints.insets = new java.awt.Insets(5, 6, 0, 0);
+        jPanel2.add(noShadingButton, gridBagConstraints);
+
+        buttonGroup1.add(transparencyGradientShadingButton);
+        transparencyGradientShadingButton.setText("transparency gradient shading");
+        transparencyGradientShadingButton.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                transparencyGradientShadingButtonActionPerformed(evt);
+            }
+        });
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
         gridBagConstraints.gridy = 1;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
+        gridBagConstraints.weightx = 1.0;
+        gridBagConstraints.insets = new java.awt.Insets(0, 6, 0, 0);
+        jPanel2.add(transparencyGradientShadingButton, gridBagConstraints);
+
+        buttonGroup1.add(componentGradientShadingButton);
+        componentGradientShadingButton.setText("component gradient shading");
+        componentGradientShadingButton.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                componentGradientShadingButtonActionPerformed(evt);
+            }
+        });
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 2;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        gridBagConstraints.weightx = 1.0;
+        gridBagConstraints.insets = new java.awt.Insets(0, 7, 0, 0);
+        jPanel2.add(componentGradientShadingButton, gridBagConstraints);
+
+        jLabel1.setText("shading by component");
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 3;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        gridBagConstraints.insets = new java.awt.Insets(11, 6, 0, 0);
+        jPanel2.add(jLabel1, gridBagConstraints);
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 4;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        gridBagConstraints.insets = new java.awt.Insets(0, 5, 9, 5);
+        jPanel2.add(componentSelector, gridBagConstraints);
+
+        shadingRangeSlider.setMajorTickSpacing(20);
+        shadingRangeSlider.setMinorTickSpacing(5);
+        shadingRangeSlider.setPaintTicks(true);
+        shadingRangeSlider.setBorder(javax.swing.BorderFactory.createTitledBorder("shading range"));
+        shadingRangeSlider.addChangeListener(new javax.swing.event.ChangeListener() {
+            public void stateChanged(javax.swing.event.ChangeEvent evt) {
+                shadingRangeSliderStateChanged(evt);
+            }
+        });
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 5;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
+        gridBagConstraints.weightx = 1.0;
+        gridBagConstraints.insets = new java.awt.Insets(0, 4, 0, 4);
+        jPanel2.add(shadingRangeSlider, gridBagConstraints);
+
+        shadingIntensitySlider.setMajorTickSpacing(20);
+        shadingIntensitySlider.setMinorTickSpacing(5);
+        shadingIntensitySlider.setPaintTicks(true);
+        shadingIntensitySlider.setBorder(javax.swing.BorderFactory.createTitledBorder("shading intensity"));
+        shadingIntensitySlider.addChangeListener(new javax.swing.event.ChangeListener() {
+            public void stateChanged(javax.swing.event.ChangeEvent evt) {
+                shadingIntensitySliderStateChanged(evt);
+            }
+        });
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 6;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
+        gridBagConstraints.weightx = 1.0;
+        gridBagConstraints.insets = new java.awt.Insets(0, 4, 0, 4);
+        jPanel2.add(shadingIntensitySlider, gridBagConstraints);
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 7;
         gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
         gridBagConstraints.weighty = 1.0;
         jPanel2.add(jPanel3, gridBagConstraints);
@@ -151,12 +250,71 @@ public class GUI extends JPanel
         gridBagConstraints.weightx = 1.0;
         gridBagConstraints.weighty = 1.0;
         add(mainPane, gridBagConstraints);
+
+        guiPresentationButton.setBackground(new java.awt.Color(204, 204, 204));
+        guiPresentationButton.setForeground(new java.awt.Color(0, 51, 153));
+        guiPresentationButton.setText("multistateButton1");
+        guiPresentationButton.setMaximumSize(new java.awt.Dimension(54, 24));
+        guiPresentationButton.setMinimumSize(new java.awt.Dimension(54, 24));
+        guiPresentationButton.setPreferredSize(new java.awt.Dimension(54, 24));
+        guiPresentationButton.addChangeListener(new javax.swing.event.ChangeListener() {
+            public void stateChanged(javax.swing.event.ChangeEvent evt) {
+                guiPresentationButtonStateChanged(evt);
+            }
+        });
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        add(guiPresentationButton, gridBagConstraints);
     }// </editor-fold>//GEN-END:initComponents
 
     private void outButtonActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_outButtonActionPerformed
     {//GEN-HEADEREND:event_outButtonActionPerformed
         params.setOutCroppedField();
     }//GEN-LAST:event_outButtonActionPerformed
+
+    private void guiPresentationButtonStateChanged(javax.swing.event.ChangeEvent evt)//GEN-FIRST:event_guiPresentationButtonStateChanged
+    {//GEN-HEADEREND:event_guiPresentationButtonStateChanged
+        setPresentation(guiPresentationButton.getState() == VisNow.SIMPLE_GUI);
+    }//GEN-LAST:event_guiPresentationButtonStateChanged
+
+    private void setShading()
+    {
+        if (noShadingButton.isSelected())
+            params.setShadingType(Params.ShadingType.NO_SHADOW);
+        if (transparencyGradientShadingButton.isSelected())
+            params.setShadingType(Params.ShadingType.TRANSPARENCY_GRADIENT);
+        if (componentGradientShadingButton.isSelected()) 
+            params.setShadingType(Params.ShadingType.COMPONENT_GRADIENT);
+        jLabel1.setVisible(componentGradientShadingButton.isSelected());
+        componentSelector.setVisible(componentGradientShadingButton.isSelected());
+        shadingIntensitySlider.setVisible(!noShadingButton.isSelected());
+    }
+    
+    private void noShadingButtonActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_noShadingButtonActionPerformed
+    {//GEN-HEADEREND:event_noShadingButtonActionPerformed
+        setShading();
+    }//GEN-LAST:event_noShadingButtonActionPerformed
+
+    private void transparencyGradientShadingButtonActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_transparencyGradientShadingButtonActionPerformed
+    {//GEN-HEADEREND:event_transparencyGradientShadingButtonActionPerformed
+        setShading();
+    }//GEN-LAST:event_transparencyGradientShadingButtonActionPerformed
+
+    private void componentGradientShadingButtonActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_componentGradientShadingButtonActionPerformed
+    {//GEN-HEADEREND:event_componentGradientShadingButtonActionPerformed
+        setShading();
+    }//GEN-LAST:event_componentGradientShadingButtonActionPerformed
+
+    private void shadingIntensitySliderStateChanged(javax.swing.event.ChangeEvent evt)//GEN-FIRST:event_shadingIntensitySliderStateChanged
+    {//GEN-HEADEREND:event_shadingIntensitySliderStateChanged
+        if (!shadingIntensitySlider.getValueIsAdjusting())
+            params.setShadingIntensity(shadingIntensitySlider.getValue());
+    }//GEN-LAST:event_shadingIntensitySliderStateChanged
+
+    private void shadingRangeSliderStateChanged(javax.swing.event.ChangeEvent evt) {//GEN-FIRST:event_shadingRangeSliderStateChanged
+        if (!shadingRangeSlider.getValueIsAdjusting())
+            params.setShadingRange(shadingRangeSlider.getValue());
+    }//GEN-LAST:event_shadingRangeSliderStateChanged
 
     boolean silent = false;
 
@@ -175,7 +333,68 @@ public class GUI extends JPanel
         cropUI.setNewExtents(inField.getDims());
         cropUI.setEnabled(true);
         dataMappingGUI.setInData(inField, mapParams);
+        componentSelector.setDataSchema(inField.getSchema());
         silent = false;
+    }
+
+    public void setPresentation(boolean simple)
+    {
+        //TODO: test this simple/advanced presentation (update dataMappingGUI presentation)
+            dataMappingGUI.setPresentation(simple);
+        
+//        GridBagConstraints gridBagConstraints;
+////        Dimension expertDim = new Dimension(200, 690);
+////        Dimension cropSimpleDim = new Dimension(200, 230);
+//        if (simple) {
+//            remove(mainPane);
+//            mainPane.removeAll();
+//            remove(filler);
+//            dataMappingGUI.setPresentation(simple);
+//            gridBagConstraints = new java.awt.GridBagConstraints();
+//            gridBagConstraints.gridx = 0;
+//            gridBagConstraints.gridy = 1;
+//            gridBagConstraints.weightx = 1.0;
+//            gridBagConstraints.weighty = 0.5;
+//            gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
+//            add(dataMappingGUI, gridBagConstraints);
+////            cropPanel.setMinimumSize(cropSimpleDim);
+////            cropPanel.setPreferredSize(cropSimpleDim);
+////            cropPanel.setMaximumSize(cropSimpleDim);
+//            gridBagConstraints = new java.awt.GridBagConstraints();
+//            gridBagConstraints.gridx = 0;
+//            gridBagConstraints.gridy = 2;
+//            gridBagConstraints.weightx = 1.0;
+//            gridBagConstraints.weighty = 0.0;
+//            gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
+//            add(cropPanel, gridBagConstraints);
+//            gridBagConstraints = new java.awt.GridBagConstraints();
+//            gridBagConstraints.gridx = 0;
+//            gridBagConstraints.gridy = 3;
+//            gridBagConstraints.weighty = 1.0;
+//            gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
+//            add(filler, gridBagConstraints);
+//        } else {
+//            remove(dataMappingGUI);
+////            setMinimumSize(expertDim);
+////            setPreferredSize(expertDim);
+////            setMaximumSize(expertDim);
+//            dataMappingGUI.setPresentation(simple);
+//            mainPane.addTab("datamap", dataMappingGUI);
+//            mainPane.addTab("crop", cropPanel);
+//            gridBagConstraints = new java.awt.GridBagConstraints();
+//            gridBagConstraints.gridx = 0;
+//            gridBagConstraints.gridy = 1;
+//            gridBagConstraints.weightx = 1.0;
+//            gridBagConstraints.weighty = 1.0;
+//            gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
+//            add(mainPane, gridBagConstraints);
+//        }
+//        validate();
+    }
+
+    public final void setDataMappingParams(DataMappingParams params)
+    {
+        dataMappingGUI.setInData(field, params);
     }
 
     public CropUI getCropUI()
@@ -191,27 +410,35 @@ public class GUI extends JPanel
     public void setParams(Params params)
     {
         this.params = params;
-        volumeShadingPanel.setParams(params.getShadingParams());
+        dataMappingParams = params.getDataMappingParams();
+        dataMappingGUI.setParams(dataMappingParams);
     }
 
-    public void setDataMappingParams(DataMappingParams params)
+    public void setGUIPresentation()
     {
-        dataMappingParams = params;
-        dataMappingGUI.setParams(dataMappingParams);
+        guiPresentationButton.setState(VisNow.guiLevel);
+        guiPresentationButton.setVisible(VisNow.allowGUISwitch);
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.ButtonGroup buttonGroup1;
+    private javax.swing.JRadioButton componentGradientShadingButton;
+    private pl.edu.icm.visnow.lib.gui.DataComponentSelector componentSelector;
     private javax.swing.JPanel cropPanel;
     private pl.edu.icm.visnow.lib.gui.cropUI.CropUI cropUI;
     private pl.edu.icm.visnow.geometries.gui.DataMappingGUI dataMappingGUI;
     private javax.swing.Box.Filler filler;
+    private pl.edu.icm.visnow.gui.widgets.MultistateButton guiPresentationButton;
+    private javax.swing.JLabel jLabel1;
     private javax.swing.JPanel jPanel1;
     private javax.swing.JPanel jPanel2;
     private javax.swing.JPanel jPanel3;
     private javax.swing.JTabbedPane mainPane;
+    private javax.swing.JRadioButton noShadingButton;
     private javax.swing.JButton outButton;
-    private pl.edu.icm.visnow.geometries.gui.VolumeShadingGUI volumeShadingPanel;
+    private javax.swing.JSlider shadingIntensitySlider;
+    private javax.swing.JSlider shadingRangeSlider;
+    private javax.swing.JRadioButton transparencyGradientShadingButton;
     // End of variables declaration//GEN-END:variables
 
 }

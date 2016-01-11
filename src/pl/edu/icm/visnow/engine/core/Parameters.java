@@ -459,39 +459,16 @@ public class Parameters implements Iterable<Parameter>, Cloneable, ParameterProx
 
     //</editor-fold>
     //<editor-fold defaultstate="collapsed" desc=" Parameter change listeners ">
-    
-    /**
-     * Utility field holding list of listeners of particular parameters change events
-     */
     private Vector<ParameterChangeListener> listeners = new Vector<ParameterChangeListener>();
-    
-    /**
-     * Registers parameter change listener to receive events.
-     * <p/>
-     * @param listener The listener to register.
-     */
+
     public synchronized void addParameterChangelistener(ParameterChangeListener listener)
     {
         listeners.add(listener);
     }
 
-    /**
-     * Removes parameter change listener from the list.
-     * <p/>
-     * @param listener The listener to remove.
-     */
     public synchronized void removeParameterChangeListener(ParameterChangeListener listener)
     {
         listeners.remove(listener);
-    }
-
-    /**
-     * Clears ChangeListenerList.
-     * <p/>
-     */
-    public synchronized void clearParameterChangeListeners()
-    {
-        listeners.clear();
     }
 
     public void fireParameterChanged(String parameter)
@@ -504,7 +481,7 @@ public class Parameters implements Iterable<Parameter>, Cloneable, ParameterProx
     //</editor-fold>
     //<editor-fold defaultstate="collapsed" desc=" Know Change listeners ">
     /**
-     * Utility field holding list of global ChangeListeners.
+     * Utility field holding list of ChangeListeners.
      */
     protected transient ArrayList<ChangeListener> changeListenerList = new ArrayList<ChangeListener>();
 
@@ -526,15 +503,6 @@ public class Parameters implements Iterable<Parameter>, Cloneable, ParameterProx
     public synchronized void removeChangeListener(ChangeListener listener)
     {
         changeListenerList.remove(listener);
-    }
-
-    /**
-     * Clears ChangeListenerList.
-     * <p/>
-     */
-    public synchronized void clearChangeListeners()
-    {
-        changeListenerList.clear();
     }
 
     /**

@@ -698,6 +698,7 @@ public class DataMappingParams
      * Utility field holding list of RenderEventListeners.
      */
     private transient List<RenderEventListener> renderEventListenerList = new ArrayList<>();
+//        = new CopyOnWriteArrayList<RenderEventListener>();
 
     /**
      * Registers RenderEventListener to receive events.
@@ -727,6 +728,7 @@ public class DataMappingParams
         renderEventListenerList.clear();
     }
 
+    
     public void fireStateChanged(int change)
     {
         if (!active)
@@ -744,12 +746,6 @@ public class DataMappingParams
         if (parentPresentationParams != null) {
             parentPresentationParams.spreadMappingParams();
         }
-    }
-    
-    public void printListeners()
-    {
-        for (RenderEventListener listener : renderEventListenerList)
-            System.out.println(listener);
     }
 
     /**
