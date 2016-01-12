@@ -50,7 +50,6 @@ package pl.edu.icm.visnow.lib.utils.isosurface;
  */
 import java.util.ArrayList;
 import static org.apache.commons.math3.util.FastMath.*;
-import org.bouncycastle.util.Arrays;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
 import pl.edu.icm.jlargearrays.LargeArray;
 import pl.edu.icm.jlargearrays.LogicLargeArray;
@@ -97,8 +96,8 @@ public class RegularFieldIsosurface extends IsosurfaceEngine
      * @param slice        0 or 1 for lower and upper slab plane
      * @param zIndex       index of slab
      * @param p            current index of isosurface point 
-     * @param pointsVect   vector (ArrayList) of point coordinates
-     * @param vertexNormalsVect vector (ArrayList) of normals
+     * @param pointsVect   ArrayList<float[]> of point coordinates (stored in float arrays)
+     * @param vertexNormalsVect ArrayList<float[]> of normals (stored in float arrays) 
      * @param hexEdgeIndices array of hexahedra edges in a slab: -1 indicates edge is not cut, otherwise - cutting node number
                              hex edges are ordered according to the hexTriangulationsEdges table in createLUT
      * @return last used index of isosurface point 
@@ -175,8 +174,8 @@ public class RegularFieldIsosurface extends IsosurfaceEngine
      * @param slice        0 or 1 for lower and upper slab plane
      * @param zIndex       index of slab
      * @param p            current index of isosurface point 
-     * @param pointsVect   vector (ArrayList) of point coordinates
-     * @param vertexNormalsVect vector (ArrayList) of normals
+     * @param pointsVect   ArrayList<float[]> of point coordinates (stored in float arrays)
+     * @param vertexNormalsVect ArrayList<float[]> of normals (stored in float arrays) 
      * @param hexEdgeIndices array of hexahedra edges in a slab: -1 indicates edge is not cut, otherwise - cutting node number
                              hex edges are ordered according to the hexTriangulationsEdges table in createLUT
      * @return last used index of isosurface point 
@@ -418,12 +417,7 @@ public class RegularFieldIsosurface extends IsosurfaceEngine
 
         //zrównoleglić?
         for (int zIndex = 0; zIndex < reducedDims[2] - 1; zIndex++) {
-            fireStatusChanged((.4f * zIndex) / (reducedDims[2] - 1));
-            
-//            // safety fill by -1 to detect errorneous triangle node at uncut edge
-//            for (int[][] lPt : hexEdgeIndices) 
-//                for (int[] is : lPt) 
-//                    Arrays.fill(is, -1);
+            fireStatusChanged((.4f * zIndex) / (reducedDims[2] - 1));            
             // layer index in original data
             int l = low[2] + zIndex * d[2];
             if (zIndex == 0) {

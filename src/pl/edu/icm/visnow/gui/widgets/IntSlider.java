@@ -45,9 +45,14 @@ import java.awt.event.MouseListener;
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.Hashtable;
+import java.util.Locale;
+import javax.swing.JFrame;
 import javax.swing.JLabel;
+import javax.swing.SwingUtilities;
+import javax.swing.WindowConstants;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
+import pl.edu.icm.visnow.system.main.VisNow;
 import static org.apache.commons.math3.util.FastMath.*;
 
 /**
@@ -93,7 +98,7 @@ public class IntSlider extends javax.swing.JPanel implements Serializable, Mouse
     private Hashtable<Integer, JLabel> labels = new Hashtable<Integer, JLabel>();
 
     /**
-     * Creates new form FloatSlider
+     * Creates a new instance of IntSlider
      */
     public IntSlider()
     {
@@ -897,53 +902,51 @@ public class IntSlider extends javax.swing.JPanel implements Serializable, Mouse
         showFieldsBox.setEnabled(enabled);
     }
 
-    //    
-    //    
-    //    public static void main(String[] a) {
-    //        VisNow.initLogging(true);
-    //        Locale.setDefault(VisNow.LOCALE);
-    ////       
-    ////               /* Set the Nimbus look and feel */
-    ////        //<editor-fold defaultstate="collapsed" desc=" Look and feel setting code (optional) ">
-    ////        /* If Nimbus (introduced in Java SE 6) is not available, stay with the default look and feel.
-    ////         * For details see http://download.oracle.com/javase/tutorial/uiswing/lookandfeel/plaf.html 
-    ////         */
-    ////        try {
-    ////            for (javax.swing.UIManager.LookAndFeelInfo info : javax.swing.UIManager.getInstalledLookAndFeels()) {
-    ////                if ("Nimbus".equals(info.getName())) {
-    ////                    javax.swing.UIManager.setLookAndFeel(info.getClassName());
-    ////                    break;
-    ////                }
-    ////            }
-    ////        } catch (ClassNotFoundException ex) {
-    ////            java.util.logging.Logger.getLogger(TestFrame.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
-    ////        } catch (InstantiationException ex) {
-    ////            java.util.logging.Logger.getLogger(TestFrame.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
-    ////        } catch (IllegalAccessException ex) {
-    ////            java.util.logging.Logger.getLogger(TestFrame.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
-    ////        } catch (javax.swing.UnsupportedLookAndFeelException ex) {
-    ////            java.util.logging.Logger.getLogger(TestFrame.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
-    ////        }
-    ////        //</editor-fold>
-    ////
-    ////       
-    //        final JFrame f = new JFrame();
-    //        final FloatSlider fs = new FloatSlider();
-    //        fs.addChangeListener(new ChangeListener() {
-    //            @Override
-    //            public void stateChanged(ChangeEvent e) {
-    //            }
-    //        });
-    //
-    //        SwingUtilities.invokeLater(new Runnable() {
-    //            @Override
-    //            public void run() {
-    //                f.add(fs);
-    //                f.setDefaultCloseOperation(WindowConstants.EXIT_ON_CLOSE);
-    //                f.setLocation(600, 300);
-    //                f.pack();
-    //                f.setVisible(true);
-    //            }
-    //        });
-    //    }
+    public static void main(String[] a) {
+        VisNow.initLogging(true);
+        Locale.setDefault(VisNow.LOCALE);
+        
+        /* Set the Nimbus look and feel */
+//        //<editor-fold defaultstate="collapsed" desc="        Look and feel setting code (optional) ">
+//        /* If Nimbus (introduced in Java SE 6) is not available, stay with the default look and feel.
+//         * For details see http://download.oracle.com/javase/tutorial/uiswing/lookandfeel/plaf.html 
+//         */
+//        try {
+//            for (javax.swing.UIManager.LookAndFeelInfo info : javax.swing.UIManager.getInstalledLookAndFeels()) {
+//                if ("Nimbus".equals(info.getName())) {
+//                    javax.swing.UIManager.setLookAndFeel(info.getClassName());
+//                    break;
+//                }
+//            }
+//        } catch (ClassNotFoundException ex) {
+//            java.util.logging.Logger.getLogger(TestFrame.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
+//        } catch (InstantiationException ex) {
+//            java.util.logging.Logger.getLogger(TestFrame.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
+//        } catch (IllegalAccessException ex) {
+//            java.util.logging.Logger.getLogger(TestFrame.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
+//        } catch (javax.swing.UnsupportedLookAndFeelException ex) {
+//            java.util.logging.Logger.getLogger(TestFrame.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
+//        }
+//        //</editor-fold>
+        
+        final JFrame f = new JFrame();
+        final FloatSlider fs = new FloatSlider();
+        
+        fs.addChangeListener(new ChangeListener() {
+            @Override
+            public void stateChanged(ChangeEvent e) {
+            }
+        });
+
+        SwingUtilities.invokeLater(new Runnable() {
+            @Override
+            public void run() {
+                f.add(fs);
+                f.setDefaultCloseOperation(WindowConstants.EXIT_ON_CLOSE);
+                f.setLocation(600, 300);
+                f.pack();
+                f.setVisible(true);
+            }
+        });
+    }
 }

@@ -38,7 +38,7 @@ package pl.edu.icm.visnow.lib.basic.mappers.SegmentedSurfaces;
 
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
-import static jline.ANSIBuffer.ANSICodes.up;
+import pl.edu.icm.jlargearrays.FloatLargeArray;
 import pl.edu.icm.jscic.CellArray;
 import pl.edu.icm.jscic.CellSet;
 import pl.edu.icm.jscic.dataarrays.DataArray;
@@ -46,20 +46,15 @@ import pl.edu.icm.jscic.IrregularField;
 import pl.edu.icm.jscic.RegularField;
 import pl.edu.icm.jscic.cells.CellType;
 import pl.edu.icm.jscic.dataarrays.DataArrayType;
-import pl.edu.icm.jlargearrays.FloatLargeArray;
 import pl.edu.icm.visnow.engine.core.InputEgg;
 import pl.edu.icm.visnow.engine.core.OutputEgg;
 import pl.edu.icm.visnow.gui.events.FloatValueModificationEvent;
 import pl.edu.icm.visnow.gui.events.FloatValueModificationListener;
-import static pl.edu.icm.visnow.lib.basic.utilities.FieldStats.FieldStatsShared.SELECTED_COMPONENT;
-import pl.edu.icm.visnow.lib.gui.DownsizeUIShared;
-import pl.edu.icm.visnow.lib.gui.cropUI.CropUIShared;
-import pl.edu.icm.visnow.lib.utils.field.SmoothTriangulation;
 import pl.edu.icm.visnow.lib.types.VNRegularField;
-import pl.edu.icm.visnow.lib.templates.visualization.modules.OutFieldVisualizationModule;
 import pl.edu.icm.visnow.lib.types.VNIrregularField;
 import pl.edu.icm.visnow.lib.utils.SwingInstancer;
-import pl.edu.icm.visnow.lib.utils.isosurface.IsosurfaceEngineParams;
+import pl.edu.icm.visnow.lib.utils.field.SmoothTriangulation;
+import pl.edu.icm.visnow.lib.templates.visualization.modules.OutFieldVisualizationModule;
 
 /**
  * @author Krzysztof S. Nowinski (know@icm.edu.pl) Warsaw University, Interdisciplinary Centre for
