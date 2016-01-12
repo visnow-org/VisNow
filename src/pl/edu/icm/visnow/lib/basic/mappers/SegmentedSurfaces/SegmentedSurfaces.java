@@ -38,6 +38,7 @@ package pl.edu.icm.visnow.lib.basic.mappers.SegmentedSurfaces;
 
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
+import org.apache.log4j.Logger;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
 import pl.edu.icm.jscic.CellArray;
 import pl.edu.icm.jscic.CellSet;
@@ -62,7 +63,9 @@ import pl.edu.icm.visnow.lib.templates.visualization.modules.OutFieldVisualizati
  */
 public class SegmentedSurfaces extends OutFieldVisualizationModule
 {
-
+    
+    private static final Logger LOGGER = Logger.getLogger(SegmentedSurfaces.class);
+    
     /**
      *
      * inField - a 3D field to create isosurface; currently only regular 3D fields are accepted. at
@@ -217,13 +220,13 @@ public class SegmentedSurfaces extends OutFieldVisualizationModule
                 try {
                     int k = Integer.parseInt(item[0]);
                     if (k < 0 || k >= names.length - 1) {
-                        System.out.println("bad item " + names[i] + " : " + item[0] + " out of range");
+                        LOGGER.info("bad item " + names[i] + " : " + item[0] + " out of range");
                         continue;
                     }
                     indices[i - 1] = k;
                     this.names[k] = item[1];
                 } catch (Exception e) {
-                    System.out.println("bad item " + names[i] + " : " + item[0] + " cannot be parsed as int");
+                    LOGGER.info("bad item " + names[i] + " : " + item[0] + " cannot be parsed as int");
                 }
         }
         byte[] bSegData = (byte[])segmentationData.getRawArray().getData();

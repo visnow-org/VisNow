@@ -48,8 +48,8 @@ package pl.edu.icm.visnow.lib.utils.isosurface;
  * Warsaw University, Interdisciplinary Centre
  * for Mathematical and Computational Modelling)
  */
+import org.apache.log4j.Logger;
 import java.util.ArrayList;
-import static org.apache.commons.math3.util.FastMath.*;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
 import pl.edu.icm.jlargearrays.LargeArray;
 import pl.edu.icm.jlargearrays.LogicLargeArray;
@@ -60,6 +60,7 @@ import pl.edu.icm.jscic.IrregularField;
 import pl.edu.icm.jscic.RegularField;
 import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.jscic.cells.CellType;
+import static org.apache.commons.math3.util.FastMath.*;
 import static pl.edu.icm.visnow.lib.utils.isosurface.IsosurfaceEngine.CELLSET_NAME;
 
 /**
@@ -69,6 +70,8 @@ import static pl.edu.icm.visnow.lib.utils.isosurface.IsosurfaceEngine.CELLSET_NA
  */
 public class RegularFieldIsosurface extends IsosurfaceEngine
 {
+    
+    private static final Logger LOGGER = Logger.getLogger(RegularFieldIsosurface.class);
     
     protected static final int CHUNK_SIZE = 4096;
     protected RegularField inField = null;
@@ -534,12 +537,12 @@ public class RegularFieldIsosurface extends IsosurfaceEngine
                             if (hexEdgeIndices[yIndex][xIndex][trIn[it][jt]] > -1)
                                 tr[3 * m + jt] = hexEdgeIndices[yIndex][xIndex][trIn[it][jt]];
                             else {
-                                System.out.printf("%3d  %3d %3d %3d     %2d %2d %2d    %2d%1s      ", 256 * parity + sign, 
+                                LOGGER.info(String.format("%3d  %3d %3d %3d     %2d %2d %2d    %2d%1s      ", 256 * parity + sign, 
                                                   xIndex, yIndex, zIndex, 
-                                                  trIn[it][0], trIn[it][1], trIn[it][2], trIn[it][jt], axNames[edgeAxis[trIn[it][jt]]]);
+                                                  trIn[it][0], trIn[it][1], trIn[it][2], trIn[it][jt], axNames[edgeAxis[trIn[it][jt]]]));
                                 for (int n = 0; n < 12; n++) 
-                                    System.out.printf("%5d ",hexEdgeIndices[yIndex][xIndex][n]); 
-                                System.out.println("");
+                                    LOGGER.info(String.format("%5d ",hexEdgeIndices[yIndex][xIndex][n])); 
+                                LOGGER.info("");
                             }
                         or[m] = (((xIndex + yIndex + l) % 2) << 16) | (sign << 8) | it;
                         nIsosurfaceTriangles += 1;
@@ -663,7 +666,7 @@ public class RegularFieldIsosurface extends IsosurfaceEngine
                 da.setPreferredRanges(data.getPreferredMinValue(), data.getPreferredMaxValue(), data.getPreferredPhysMinValue(), data.getPreferredPhysMaxValue());
                 out.addComponent(da);
             } catch (Exception e) {
-                System.out.println("could not create threshold data array");
+                LOGGER.error("could not create threshold data array");
             }
         }
         for (int n = 0; n < outComp.length; n++) {
@@ -704,7 +707,7 @@ public class RegularFieldIsosurface extends IsosurfaceEngine
                         throw new IllegalArgumentException("Unsupported data type");
                 }
             } catch (Exception e) {
-                System.out.println("could not interpolate " + da.getName());
+                LOGGER.error("could not interpolate " + da.getName());
             }
         }
         if (isUncert)
