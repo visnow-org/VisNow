@@ -58,14 +58,12 @@ public class FileSectionSchema extends FilePartSchema
     protected boolean simpleComponent = false;
     protected int component = -999;
     protected String cmpName = null;
-    protected String separator;
     protected int[][] tile;
     protected long tileSize = -1;
 
-    public FileSectionSchema(int stride, Vector<DataElementIOSchema> components, int[] vlens, String separator, boolean binary)
+    public FileSectionSchema(int stride, Vector<DataElementIOSchema> components, int[] vlens, boolean binary)
     {
         this.stride = stride;
-        this.separator = separator;
         this.components = components;
         if (components != null && !components.isEmpty()) {
             simpleComponent = true;
@@ -121,7 +119,7 @@ public class FileSectionSchema extends FilePartSchema
                     s.append(components.get(i).toString());
             return s.toString();
         }
-        StringBuilder s = new StringBuilder(String.format("stride = %5d, separator = \"%4s\",", stride, separator));
+        StringBuilder s = new StringBuilder(String.format("stride = %5d, ", stride));
         if (tile != null) {
             s.append("tile [");
             for (int i = 0; i < tile.length; i++)
@@ -168,26 +166,6 @@ public class FileSectionSchema extends FilePartSchema
     public long getTileSize()
     {
         return tileSize;
-    }
-
-    /**
-     * Get the value of separator
-     *
-     * @return the value of separator
-     */
-    public String getSeparator()
-    {
-        return separator;
-    }
-
-    /**
-     * Set the value of separator
-     *
-     * @param separator new value of separator
-     */
-    public void setSeparator(String separator)
-    {
-        this.separator = separator;
     }
 
     /**

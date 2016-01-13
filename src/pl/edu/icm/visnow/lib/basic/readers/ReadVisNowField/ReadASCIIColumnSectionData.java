@@ -58,7 +58,7 @@ import pl.edu.icm.visnow.lib.utils.io.FileIOUtils;
 public class ReadASCIIColumnSectionData
 {
 
-    public static int readSectionData(SectionModel model, LineNumberReader reader, String filePath, String decimalSep)
+    public static int readSectionData(SectionModel model, LineNumberReader reader, String filePath, String decimalSep, String entrySep)
     {
         int nComps = model.nItems;
         int nNodes = (int)model.nData;
@@ -66,7 +66,6 @@ public class ReadASCIIColumnSectionData
         DataArrayType[] types = model.types;
         int[] vlens = model.vlens;
         long[] ind = model.ind;
-        int[] coords = model.coords;
         LogicLargeArray[] boolArrs = model.boolArrs;
         UnsignedByteLargeArray[] byteArrs = model.byteArrs;
         ShortLargeArray[] shortArrs = model.shortArrs;
@@ -77,7 +76,7 @@ public class ReadASCIIColumnSectionData
         FileSectionSchema schema = model.sectionSchema;
         try {
             String line = "";
-            String sep = schema.getSeparator();
+            String sep = entrySep;
             if (sep == null || sep.isEmpty())
                 sep = "\\s+";
             else
@@ -93,7 +92,7 @@ public class ReadASCIIColumnSectionData
                 for (int l = 0; l < nComps; l++) {
                     int ll = offsets[l];
                     
-                    if (decimalSep != null) //decimalSep is null by default if not specified
+                    if (decimalSep != null && !decimalSep.isEmpty()) //decimalSep is null by default if not specified
                         items[ll] = items[ll].replaceAll(decimalSep, ".");
 
                     switch (types[l]) {
