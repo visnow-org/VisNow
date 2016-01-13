@@ -37,6 +37,8 @@
  exception statement from your version. */
 //</editor-fold>
 package pl.edu.icm.visnow.lib.basic.readers.ReadVisNowField;
+
+import org.apache.log4j.Logger;
 import pl.edu.icm.visnow.lib.basic.readers.ReadVisNowField.utils.RegularFieldIOSchema;
 import pl.edu.icm.visnow.lib.basic.readers.ReadVisNowField.utils.DataFileSchema;
 import pl.edu.icm.visnow.lib.basic.readers.ReadVisNowField.utils.FileSectionSchema;
@@ -62,6 +64,8 @@ import pl.edu.icm.jlargearrays.LogicLargeArray;
  */
 public class RegularFieldHeaderParser extends HeaderParser
 {
+    private static final Logger LOGGER = Logger.getLogger(RegularFieldHeaderParser.class);
+    
     private RegularField regularField;
     private boolean extentsRead = false, affineRead = false, userExtentsRead = false;
     public RegularFieldHeaderParser(LineNumberReader r, File headerFile, String fileName, FileErrorFrame errorFrame)
@@ -156,7 +160,7 @@ public class RegularFieldHeaderParser extends HeaderParser
             if (processLine(line, new String[]{"time"}, new String[]{"c", "f", "v", "o", "x", "y", "z"}, res) == ACCEPTED) {
                 if (res.get(0).length == 3 && res.get(0)[0].startsWith("time") && res.get(0)[1].startsWith("unit"))
                     regularField.setTimeUnit(res.get(0)[2]);
-                System.out.println("time unit " + res.get(0)[2]);
+                LOGGER.info("time unit " + res.get(0)[2]);
                 line = nextLine();
             }
             extent_loop:
@@ -335,7 +339,7 @@ public class RegularFieldHeaderParser extends HeaderParser
                 }
         }
         if (cmp == -1) {
-            System.out.println("warning: no proper component name in line: " + r.getLineNumber());
+            LOGGER.info("warning: no proper component name in line: " + r.getLineNumber());
             return cOffset;
         }
         int[] offsets = {-1, -1};
@@ -398,10 +402,10 @@ public class RegularFieldHeaderParser extends HeaderParser
                                 tile[j][2] = Integer.parseInt(tileSpecs[2]);
                         }
                 } catch (NumberFormatException e) {
-                    System.out.println("warning: bad tile boundary in line: ");
+                    LOGGER.info("warning: bad tile boundary in line: ");
                     return null;
                 } catch (ArrayIndexOutOfBoundsException e) {
-                    System.out.println("warning: bad tile boundaries in line: ");
+                    LOGGER.info("warning: bad tile boundaries in line: ");
                     return null;
                 }
             else

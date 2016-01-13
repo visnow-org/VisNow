@@ -39,6 +39,7 @@
 //</editor-fold>
 package pl.edu.icm.visnow.lib.basic.readers.ReadVisNowField;
 
+import org.apache.log4j.Logger;
 import java.io.File;
 import java.io.IOException;
 import java.io.LineNumberReader;
@@ -69,7 +70,8 @@ import pl.edu.icm.visnow.lib.basic.readers.ReadVisNowField.utils.IrregularFieldI
  */
 public class IrregularFieldHeaderParser extends HeaderParser
 {
-
+    private static final Logger LOGGER = Logger.getLogger(IrregularFieldHeaderParser.class);
+    
     public static final String[][] prefixes = {{"point", "pt"}, {"line", "seg"}, {"tri"}, {"quad"}, {"tet"}, {"pyr"}, {"prism"}, {"hex"}};
     public static final String[] cellNames = {"point", "pt", "line", "seg", "tri", "quad", "tet", "pyr", "prism", "hex"};
         
@@ -238,7 +240,7 @@ public class IrregularFieldHeaderParser extends HeaderParser
             if (processLine(line, new String[]{"time"}, new String[]{"c"}, res) == ACCEPTED) {
                 if (res.get(0).length == 3 && res.get(0)[0].startsWith("time") && res.get(0)[1].startsWith("unit"))
                     irregularField.setTimeUnit(res.get(0)[2]);
-                System.out.println("time unit " + res.get(0)[2]);
+                LOGGER.info("time unit " + res.get(0)[2]);
                 nextLine();
             }
             boolean isUserExtent = false;
@@ -323,7 +325,7 @@ public class IrregularFieldHeaderParser extends HeaderParser
                 vlens[i] = tVlens.get(i);
             DataFileSchema dataFileSchema;
             //         for (int i = 0; i < names.length; i++)
-            //            System.out.println(names[i]);
+            //            LOGGER.info(names[i]);
             file_loop:
             while ((dataFileSchema = parseFileEntry()) != null)
                 schema.addFileSchema(dataFileSchema);
@@ -473,7 +475,7 @@ public class IrregularFieldHeaderParser extends HeaderParser
                 }
             }
         }
-        System.out.println("warning: no proper component name in line: ");
+        LOGGER.info("warning: no proper component name in line: ");
         return cOffset;
     }
 
@@ -481,15 +483,15 @@ public class IrregularFieldHeaderParser extends HeaderParser
     {
         boolean[] x = new boolean[]{true,false,true,false};
         LogicLargeArray xx = new LogicLargeArray(x);
-        System.out.println("");
+        LOGGER.info("");
 //        FileErrorFrame errorFrame = new FileErrorFrame();
 //        try {
 //            BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
-//            System.out.println("Enter path");
+//            LOGGER.info("Enter path");
 //            String fName = br.readLine();
 //            Parser parser = new Parser(fName, false, errorFrame);
 //            IrregularFieldIOSchema schema = (IrregularFieldIOSchema) parser.parseFieldHeader();
-//            System.out.println("" + schema);
+//            LOGGER.info("" + schema);
 //        } catch (IOException ex) {
 //            Logger.getLogger(IrregularFieldHeaderParser.class.getName()).log(Level.SEVERE, null, ex);
 //        }
