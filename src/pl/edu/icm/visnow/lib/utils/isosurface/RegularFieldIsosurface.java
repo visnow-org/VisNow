@@ -48,8 +48,8 @@ package pl.edu.icm.visnow.lib.utils.isosurface;
  * Warsaw University, Interdisciplinary Centre
  * for Mathematical and Computational Modelling)
  */
-import org.apache.log4j.Logger;
 import java.util.ArrayList;
+import static org.apache.commons.math3.util.FastMath.*;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
 import pl.edu.icm.jlargearrays.LargeArray;
 import pl.edu.icm.jlargearrays.LogicLargeArray;
@@ -60,7 +60,6 @@ import pl.edu.icm.jscic.IrregularField;
 import pl.edu.icm.jscic.RegularField;
 import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.jscic.cells.CellType;
-import static org.apache.commons.math3.util.FastMath.*;
 import static pl.edu.icm.visnow.lib.utils.isosurface.IsosurfaceEngine.CELLSET_NAME;
 
 /**
@@ -70,8 +69,6 @@ import static pl.edu.icm.visnow.lib.utils.isosurface.IsosurfaceEngine.CELLSET_NA
  */
 public class RegularFieldIsosurface extends IsosurfaceEngine
 {
-    
-    private static final Logger LOGGER = Logger.getLogger(RegularFieldIsosurface.class);
     
     protected static final int CHUNK_SIZE = 4096;
     protected RegularField inField = null;
@@ -99,8 +96,8 @@ public class RegularFieldIsosurface extends IsosurfaceEngine
      * @param slice        0 or 1 for lower and upper slab plane
      * @param zIndex       index of slab
      * @param p            current index of isosurface point 
-     * @param pointsVect   ArrayList<float[]> of point coordinates (stored in float arrays)
-     * @param vertexNormalsVect ArrayList<float[]> of normals (stored in float arrays) 
+     * @param pointsVect   vector (ArrayList) of point coordinates
+     * @param vertexNormalsVect vector (ArrayList) of normals
      * @param hexEdgeIndices array of hexahedra edges in a slab: -1 indicates edge is not cut, otherwise - cutting node number
                              hex edges are ordered according to the hexTriangulationsEdges table in createLUT
      * @return last used index of isosurface point 
@@ -111,7 +108,7 @@ public class RegularFieldIsosurface extends IsosurfaceEngine
                                                     int[][][] hexEdgeIndices)
     {
         int yzSliceSize = reducedDims[0];
-        int z = low[2] + (zIndex + slice) * dind[1];
+        int z = low[2] + (zIndex + slice) * dind[2];
         float[] pt;
         float[] nv;
         for (int yIndex = 0; yIndex < reducedDims[1]; yIndex++) 
@@ -177,8 +174,8 @@ public class RegularFieldIsosurface extends IsosurfaceEngine
      * @param slice        0 or 1 for lower and upper slab plane
      * @param zIndex       index of slab
      * @param p            current index of isosurface point 
-     * @param pointsVect   ArrayList<float[]> of point coordinates (stored in float arrays)
-     * @param vertexNormalsVect ArrayList<float[]> of normals (stored in float arrays) 
+     * @param pointsVect   vector (ArrayList) of point coordinates
+     * @param vertexNormalsVect vector (ArrayList) of normals
      * @param hexEdgeIndices array of hexahedra edges in a slab: -1 indicates edge is not cut, otherwise - cutting node number
                              hex edges are ordered according to the hexTriangulationsEdges table in createLUT
      * @return last used index of isosurface point 
@@ -191,7 +188,7 @@ public class RegularFieldIsosurface extends IsosurfaceEngine
         int yzSliceSize = reducedDims[0];
         float[] pt;
         float[] nv;
-        int z = low[2] + (zIndex + slice) * dind[1];
+        int z = low[2] + (zIndex + slice) * dind[2];
         for (int j = 0; j < reducedDims[1] - 1; j++) //finding points in y lines
         {
             int y = low[1] + j * dind[1];
@@ -267,7 +264,7 @@ public class RegularFieldIsosurface extends IsosurfaceEngine
         int yzSliceSize = reducedDims[0];
         float[] pt;
         float[] nv;
-        int z = low[2] + zIndex * dind[1];
+        int z = low[2] + zIndex * dind[2];
         for (int j = 0; j < reducedDims[1]; j++) //finding points in z lines
         {
             float y = low[1] + j * dind[1];
@@ -420,7 +417,12 @@ public class RegularFieldIsosurface extends IsosurfaceEngine
 
         //zrównoleglić?
         for (int zIndex = 0; zIndex < reducedDims[2] - 1; zIndex++) {
-            fireStatusChanged((.4f * zIndex) / (reducedDims[2] - 1));            
+            fireStatusChanged((.4f * zIndex) / (reducedDims[2] - 1));
+            
+//            // safety fill by -1 to detect errorneous triangle node at uncut edge
+//            for (int[][] lPt : hexEdgeIndices) 
+//                for (int[] is : lPt) 
+//                    Arrays.fill(is, -1);
             // layer index in original data
             int l = low[2] + zIndex * d[2];
             if (zIndex == 0) {
@@ -537,12 +539,12 @@ public class RegularFieldIsosurface extends IsosurfaceEngine
                             if (hexEdgeIndices[yIndex][xIndex][trIn[it][jt]] > -1)
                                 tr[3 * m + jt] = hexEdgeIndices[yIndex][xIndex][trIn[it][jt]];
                             else {
-                                LOGGER.info(String.format("%3d  %3d %3d %3d     %2d %2d %2d    %2d%1s      ", 256 * parity + sign, 
+                                System.out.printf("%3d  %3d %3d %3d     %2d %2d %2d    %2d%1s      ", 256 * parity + sign, 
                                                   xIndex, yIndex, zIndex, 
-                                                  trIn[it][0], trIn[it][1], trIn[it][2], trIn[it][jt], axNames[edgeAxis[trIn[it][jt]]]));
+                                                  trIn[it][0], trIn[it][1], trIn[it][2], trIn[it][jt], axNames[edgeAxis[trIn[it][jt]]]);
                                 for (int n = 0; n < 12; n++) 
-                                    LOGGER.info(String.format("%5d ",hexEdgeIndices[yIndex][xIndex][n])); 
-                                LOGGER.info("");
+                                    System.out.printf("%5d ",hexEdgeIndices[yIndex][xIndex][n]); 
+                                System.out.println("");
                             }
                         or[m] = (((xIndex + yIndex + l) % 2) << 16) | (sign << 8) | it;
                         nIsosurfaceTriangles += 1;
@@ -666,7 +668,7 @@ public class RegularFieldIsosurface extends IsosurfaceEngine
                 da.setPreferredRanges(data.getPreferredMinValue(), data.getPreferredMaxValue(), data.getPreferredPhysMinValue(), data.getPreferredPhysMaxValue());
                 out.addComponent(da);
             } catch (Exception e) {
-                LOGGER.error("could not create threshold data array");
+                System.out.println("could not create threshold data array");
             }
         }
         for (int n = 0; n < outComp.length; n++) {
@@ -707,7 +709,7 @@ public class RegularFieldIsosurface extends IsosurfaceEngine
                         throw new IllegalArgumentException("Unsupported data type");
                 }
             } catch (Exception e) {
-                LOGGER.error("could not interpolate " + da.getName());
+                System.out.println("could not interpolate " + da.getName());
             }
         }
         if (isUncert)
