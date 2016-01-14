@@ -82,23 +82,23 @@ public class Derivatives
                 for (int j = 0, n = i * m; j < dims[1]; j++)
                     for (int k = 0; k < dims[0]; k++, n++) {
                         if (k == 0)
-                            v[0] = 0xff & data[n + 1] - 0xff & data[n];
+                            v[0] = (0xff & data[n + 1]) - (0xff & data[n]);
                         else if (k == dims[0] - 1)
-                            v[0] = 0xff & data[n] - 0xff & data[n - 1];
+                            v[0] = (0xff & data[n]) - (0xff & data[n - 1]);
                         else
-                            v[0] = .5f * (0xff & data[n + 1] - 0xff & data[n - 1]);
+                            v[0] = .5f * ((0xff & data[n + 1]) - (0xff & data[n - 1]));
                         if (j == 0)
-                            v[1] = 0xff & data[n + dims[0]] - 0xff & data[n];
+                            v[1] = (0xff & data[n + dims[0]]) - (0xff & data[n]);
                         else if (j == dims[1] - 1)
-                            v[1] = 0xff & data[n] - 0xff & data[n - dims[0]];
+                            v[1] = (0xff & data[n]) - (0xff & data[n - dims[0]]);
                         else
-                            v[1] = .5f * (0xff & data[n + dims[0]] - 0xff & data[n - dims[0]]);
+                            v[1] = .5f * ((0xff & data[n + dims[0]]) - (0xff & data[n - dims[0]]));
                         if (i == 0)
-                            v[2] = 0xff & data[n + m] - 0xff & data[n];
+                            v[2] = (0xff & data[n + m]) - (0xff & data[n]);
                         else if (i == dims[2] - 1)
-                            v[2] = 0xff & data[n] - 0xff & data[n - m];
+                            v[2] = (0xff & data[n]) - (0xff & data[n - m]);
                         else
-                            v[2] = .5f * (0xff & data[n + m] - 0xff & data[n - m]);
+                            v[2] = .5f * ((0xff & data[n + m]) - (0xff & data[n - m]));
                         int l = 0;
                         if (invJacobian.length > 9)
                             l = 9 * n;
@@ -111,6 +111,70 @@ public class Derivatives
                     }
         }
     }
+    
+    public static class ComputeIntArrayGradient implements Runnable
+    {
+
+        private int nThreads = 1;
+        private int iThread = 0;
+        private int[] dims;
+        private float[] invJacobian;
+        private int[] data = null;
+        private float[] gradient = null;
+
+        public ComputeIntArrayGradient(int nThreads, int iThread, int[] dims, float[] invJacobian, int[] data, float[] gradient)
+        {
+            this.nThreads = nThreads;
+            this.iThread = iThread;
+            this.dims = dims;
+            this.invJacobian = invJacobian;
+            this.data = data;
+            this.gradient = gradient;
+        }
+
+        public void run()
+        {
+            int m = dims[0] * dims[1];
+            float[] v = new float[3];
+            float[] w = new float[3];
+            int dk = dims[2] / nThreads;
+            int kstart = iThread * dk + Math.min(iThread, dims[2] % nThreads);
+            int kend = (iThread + 1) * dk + Math.min(iThread + 1, dims[2] % nThreads);
+            for (int i = kstart; i < kend; i++)
+                for (int j = 0, n = i * m; j < dims[1]; j++)
+                    for (int k = 0; k < dims[0]; k++, n++) {
+                        if (k == 0)
+                            v[0] = data[n + 1] - data[n];
+                        else if (k == dims[0] - 1)
+                            v[0] = data[n] - data[n - 1];
+                        else
+                            v[0] = .5f * (data[n + 1] - data[n - 1]);
+                        if (j == 0)
+                            v[1] = data[n + dims[0]] - data[n];
+                        else if (j == dims[1] - 1)
+                            v[1] = data[n] - data[n - dims[0]];
+                        else
+                            v[1] = .5f * (data[n + dims[0]] - data[n - dims[0]]);
+                        if (i == 0)
+                            v[2] = data[n + m] - data[n];
+                        else if (i == dims[2] - 1)
+                            v[2] = data[n] - data[n - m];
+                        else
+                            v[2] = .5f * (data[n + m] - data[n - m]);
+                        int l = 0;
+                        if (invJacobian.length > 9)
+                            l = 9 * n;
+                        for (int p = 0; p < 3; p++) {
+                            w[p] = 0;
+                            for (int q = 0; q < 3; q++)
+                                w[p] += invJacobian[l + 3 * p + q] * v[q];
+                        }
+                        System.arraycopy(w, 0, gradient, 3 * n, 3);
+                    }
+        }
+    }
+    
+    
     private static class Compute3DScalar implements Runnable
     {
 
