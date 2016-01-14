@@ -61,7 +61,6 @@ import pl.edu.icm.visnow.lib.types.VNRegularField;
 import pl.edu.icm.visnow.lib.utils.SwingInstancer;
 import static pl.edu.icm.visnow.lib.utils.numeric.SliceLookupTable.*;
 import static org.apache.commons.math3.util.FastMath.*;
-import pl.edu.icm.jscic.cells.Cell;
 import pl.edu.icm.jscic.cells.CellType;
 import pl.edu.icm.jlargearrays.LogicLargeArray;
 import pl.edu.icm.visnow.engine.core.Parameter;
@@ -98,6 +97,7 @@ public class InterpolationToRegularField extends OutFieldVisualizationModule
     protected int nThreads = Runtime.getRuntime().availableProcessors();
 
     protected int[] dims = new int[]{10, 10, 10};
+    protected int nNodes = 1000;
     protected float[][] outBaseAffine = new float[4][3];
     protected float[][] outAffine = new float[4][3];
     protected float[][] outInvAffine;
@@ -153,10 +153,14 @@ public class InterpolationToRegularField extends OutFieldVisualizationModule
                     float[][] ext = inField.getExtents();
                     for (int i = 0; i < trueDim; i++)
                         extsum += ext[1][i] - ext[0][i];
-                    float invDelta = trueDim * parameters.get(RESOLUTION) / extsum;
+                    float[] invDelta = new float[trueDim];
+                    invDelta[0] = parameters.get(RESOLUTION0) / ext[1][0] - ext[0][0];
+                    invDelta[1] = parameters.get(RESOLUTION1) / ext[1][1] - ext[0][1];
+                    if (trueDim > 2)
+                        invDelta[2] = parameters.get(RESOLUTION1) / ext[1][2] - ext[0][2];
                     int[] res = new int[trueDim];
                     for (int i = 0; i < trueDim; i++)
-                        res[i] = max(2, (int) (invDelta * (ext[1][i] - ext[0][i])));
+                        res[i] = max(2, (int) (invDelta[i] * (ext[1][i] - ext[0][i])));
 
                     for (int i = 0; i < trueDim; i++)
                         if (res[i] != dims[i] && change != DIMS)
@@ -200,7 +204,9 @@ public class InterpolationToRegularField extends OutFieldVisualizationModule
     protected Parameter[] createDefaultParameters()
     {
         return new Parameter[]{
-            new Parameter<>(RESOLUTION, 100),
+            new Parameter<>(RESOLUTION0, 100),
+            new Parameter<>(RESOLUTION1, 100),
+            new Parameter<>(RESOLUTION2, 100),
             new Parameter<>(IS_OUTPUT, false),
             new Parameter<>(TRANSFORM_MATRIX, new double[]{1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1}),
             new Parameter<>(ROTATION_VALUES, new float[3]),
@@ -220,7 +226,9 @@ public class InterpolationToRegularField extends OutFieldVisualizationModule
         parameters.set(META_TRUE_NSPACE, inField.getTrueNSpace());
         parameters.set(META_DIAMETER, inField.getDiameter());
         if (resetParameters) {
-            parameters.set(RESOLUTION, 100);
+            parameters.set(RESOLUTION0, 100);
+            parameters.set(RESOLUTION1, 100);
+            parameters.set(RESOLUTION2, 100);
             parameters.set(TRANSFORM_MATRIX, new double[]{1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1});
             parameters.set(ADJUSTING, false);
             parameters.set(START_ROTATED, false);
@@ -390,7 +398,7 @@ public class InterpolationToRegularField extends OutFieldVisualizationModule
     /**
      * The original field coordinates are recomputed to the index coordinates of the outfield
      */
-    class CoordinateRecomputation implements Runnable
+    private class CoordinateRecomputation implements Runnable
     {
 
         int nThreads = 1;
@@ -425,14 +433,15 @@ public class InterpolationToRegularField extends OutFieldVisualizationModule
 
     private void prepareInterpolation()
     {
-        float extsum = 0;
         float[][] ext = inField.getExtents();
-        for (int i = 0; i < trueDim; i++)
-            extsum += ext[1][i] - ext[0][i];
-        float invDelta = trueDim * parameters.get(RESOLUTION) / extsum;
+        float[] invDelta = new float[trueDim];
+        invDelta[0] = parameters.get(RESOLUTION0) / (ext[1][0] - ext[0][0]);
+        invDelta[1] = parameters.get(RESOLUTION1) / (ext[1][1] - ext[0][1]);
+        if (trueDim > 2)
+            invDelta[2] = parameters.get(RESOLUTION1) / (ext[1][2] - ext[0][2]);
         dims = new int[trueDim];
         for (int i = 0; i < trueDim; i++)
-            dims[i] = max(2, (int) (invDelta * (ext[1][i] - ext[0][i])));
+            dims[i] = max(2, (int) (invDelta[i] * (ext[1][i] - ext[0][i])));
         outRegularField = new RegularField(dims);
         for (float[] outAffine1 : outAffine)
             Arrays.fill(outAffine1, 0.f);
@@ -455,7 +464,7 @@ public class InterpolationToRegularField extends OutFieldVisualizationModule
                 workThread.join();
             } catch (InterruptedException e) {
             }
-        int nNodes = 1;
+        nNodes = 1;
         for (int i = 0; i < trueDim; i++)
             nNodes *= dims[i];
         valid = new LogicLargeArray(nNodes, false);
@@ -622,6 +631,11 @@ public class InterpolationToRegularField extends OutFieldVisualizationModule
                     if (d == Float.NaN || d == Float.NEGATIVE_INFINITY || d == Float.POSITIVE_INFINITY)
                         continue;
                     for (int ix = m0, iData = (dims[1] * iz + iy) * dims[0] + m0; ix <= min(xMax, dims[0] - 1); ix++, iData++) {
+                        if (iData < 0 || iData >= nNodes)
+                        {
+                            System.out.printf("%3d %3d %3d   %d %n", ix, iy, iz, iData);
+                            continue;
+                        }
                         if (valid.getBoolean(iData))
                             continue;
                         float t = d * (segmentVertsLineCoords[1] - ix);
@@ -633,8 +647,8 @@ public class InterpolationToRegularField extends OutFieldVisualizationModule
                         for (int i = 0; i < 4; i++)
                             for (int j = 0; j < 3; j++)
                                 err[j] += baryCoords[i] * tetraCoords[i][j];
-                        if (err[0] * err[0] + err[1] * err[1] + err[2] * err[2] > .00001)
-                            System.out.printf("%3d %3d %3d   %7.3f %7.3f %7.3f %n", ix, iy, iz, err[0], err[1], err[2]);
+//                        if (err[0] * err[0] + err[1] * err[1] + err[2] * err[2] > .00001)
+//                            System.out.printf("%3d %3d %3d   %7.3f %7.3f %7.3f %n", ix, iy, iz, err[0], err[1], err[2]);
                         valid.setByte(iData, (byte) 1);
                         for (int i = 0; i < nNumNodeDataArrays; i++) {
                             int vlen = vlens[i];
@@ -853,7 +867,7 @@ public class InterpolationToRegularField extends OutFieldVisualizationModule
             outDA.setPreferredRanges(da.getPreferredMinValue(), da.getPreferredMaxValue(), da.getPreferredPhysMinValue(), da.getPreferredPhysMaxValue());
             outRegularField.addComponent(outDA);
         }
-        outRegularField.setCurrentMask(valid);
+        outRegularField.setMask(valid, 0);
         outRegularField.setExtents(extents);
     }
 
@@ -916,7 +930,7 @@ public class InterpolationToRegularField extends OutFieldVisualizationModule
         indices = new int[nNumDArrays];
         vlens = new int[nNumDArrays];
         int iOutData = 0;
-        int nNodes = 1;
+        nNodes = 1;
         for (int j = 0; j < trueDim; j++)
             nNodes *= dims[j];
         for (int i = 0; i < inField.getNComponents(); i++)
@@ -986,7 +1000,7 @@ public class InterpolationToRegularField extends OutFieldVisualizationModule
             outDA.setPreferredRanges(da.getPreferredMinValue(), da.getPreferredMaxValue(), da.getPreferredPhysMinValue(), da.getPreferredPhysMaxValue());
             outRegularField.addComponent(outDA);
         }
-        outRegularField.setCurrentMask(valid);
+        outRegularField.setMask(valid, 0);
         outRegularField.setExtents(boxExtents, false);
     }
 
