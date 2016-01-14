@@ -41,6 +41,7 @@ package pl.edu.icm.visnow.lib.basic.readers.ReadVisNowField.utils;
 
 import java.io.File;
 import java.util.Vector;
+import org.apache.log4j.Logger;
 import pl.edu.icm.jscic.Field;
 import pl.edu.icm.jscic.FieldSchema;
 
@@ -50,7 +51,8 @@ import pl.edu.icm.jscic.FieldSchema;
  */
 public class FieldIOSchema
 {
-
+    private static final Logger LOGGER = Logger.getLogger(FieldIOSchema.class);
+    
     protected String headerURL;
     protected File headerFile;
     protected Field field = null;
@@ -153,7 +155,7 @@ public class FieldIOSchema
     {
         String[] des = getDescription();
         for (int i = 0; i < des.length; i++)
-            System.out.println(des[i]);
+            LOGGER.info(des[i]);
     }
 
 }

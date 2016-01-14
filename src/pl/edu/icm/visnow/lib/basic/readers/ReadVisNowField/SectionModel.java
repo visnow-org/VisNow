@@ -39,6 +39,7 @@
 //</editor-fold>
 package pl.edu.icm.visnow.lib.basic.readers.ReadVisNowField;
 
+import org.apache.log4j.Logger;
 import pl.edu.icm.jscic.DataContainer;
 import pl.edu.icm.jscic.Field;
 import pl.edu.icm.jscic.dataarrays.ByteDataArray;
@@ -77,7 +78,8 @@ import pl.edu.icm.visnow.lib.basic.readers.ReadVisNowField.utils.IntArrayIOSchem
  */
 class SectionModel
 {
-
+    private static final Logger LOGGER = Logger.getLogger(SectionModel.class);
+    
     public static int[] typeLengths = new int[]{
         1, 1, 2, 4, 4, 8, 8, 1
     };
@@ -131,7 +133,7 @@ class SectionModel
             if (nData == -1)
                 nData = k;
             if (nData != k) {
-                System.out.println("all data items in a file section must have the same number of items");
+                LOGGER.info("all data items in a file section must have the same number of items");
                 return;
             }
             if (sectionSchema.getComponent(sectionSchemaCompIndex) instanceof IntArrayIOSchema) {
