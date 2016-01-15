@@ -62,5 +62,5 @@ abstract public class Geometry2D
         this.name = name;
     }
 
-    abstract public void draw2D(J3DGraphics2D vGraphics, LocalToWindow ltw, int h, int w);
+    abstract public void draw2D(J3DGraphics2D vGraphics, LocalToWindow ltw, int w, int h);
 }

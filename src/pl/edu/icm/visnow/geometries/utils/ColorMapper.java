@@ -965,12 +965,18 @@ public class ColorMapper
         ComponentColorMap cMap = dataMappingParams.getColorMap0();
         ComponentColorMap modMap = dataMappingParams.getColorMap0();
         ColorComponentParams modParams = null;
-        if (dataMappingParams.getColorMapModification() == DataMappingParams.SAT_MAP_MODIFICATION)
+        switch (dataMappingParams.getColorMapModification()) {
+        case DataMappingParams.SAT_MAP_MODIFICATION:
             modParams = dataMappingParams.getSatParams();
-        else if (dataMappingParams.getColorMapModification() == DataMappingParams.VAL_MAP_MODIFICATION)
+            break;
+        case DataMappingParams.VAL_MAP_MODIFICATION:
             modParams = dataMappingParams.getValParams();
-        else if (dataMappingParams.getColorMapModification() == DataMappingParams.BLEND_MAP_MODIFICATION)
+            break;
+        case DataMappingParams.BLEND_MAP_MODIFICATION:
             modMap = dataMappingParams.getColorMap1();
+            break;
+        default:
+        }
         boolean wrapCMap = cMap.isWrap();
         DataArray colData = null;
         if (cMap.getDataComponentName() != null)
@@ -1064,8 +1070,7 @@ public class ColorMapper
             case FIELD_DATA_COMPLEX:
                 float[] reData = (float[]) ((ComplexDataArray) colData).getFloatRealArray().getData();
                 float[] imData = (float[]) ((ComplexDataArray) colData).getFloatImaginaryArray().getData();
-                float v1,
-                 v2;
+                float v1, v2;
                 if (reData.length < end * vl)
                     break;
                 for (int i = start, it = tStart; i < end; i++, it++) {

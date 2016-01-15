@@ -129,8 +129,7 @@ public class TestFrame extends javax.swing.JFrame
      */
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
-    private void initComponents()
-    {
+    private void initComponents() {
         GridBagConstraints gridBagConstraints;
 
         jToggleButton2 = new JToggleButton();
@@ -155,10 +154,8 @@ public class TestFrame extends javax.swing.JFrame
         getContentPane().setLayout(new GridBagLayout());
 
         jToggleButton2.setText("simple");
-        jToggleButton2.addActionListener(new ActionListener()
-        {
-            public void actionPerformed(ActionEvent evt)
-            {
+        jToggleButton2.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent evt) {
                 jToggleButton2ActionPerformed(evt);
             }
         });
@@ -169,10 +166,8 @@ public class TestFrame extends javax.swing.JFrame
         getContentPane().add(jToggleButton2, gridBagConstraints);
 
         switchButton.setText("multistateButton1");
-        switchButton.addChangeListener(new ChangeListener()
-        {
-            public void stateChanged(ChangeEvent evt)
-            {
+        switchButton.addChangeListener(new ChangeListener() {
+            public void stateChanged(ChangeEvent evt) {
                 switchButtonStateChanged(evt);
             }
         });
@@ -183,10 +178,8 @@ public class TestFrame extends javax.swing.JFrame
         getContentPane().add(switchButton, gridBagConstraints);
 
         jButton1.setText("next component");
-        jButton1.addActionListener(new ActionListener()
-        {
-            public void actionPerformed(ActionEvent evt)
-            {
+        jButton1.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent evt) {
                 jButton1ActionPerformed(evt);
             }
         });
@@ -204,10 +197,8 @@ public class TestFrame extends javax.swing.JFrame
         getContentPane().add(jPanel1, gridBagConstraints);
 
         dynamicBox.setText("dynamic update");
-        dynamicBox.addActionListener(new ActionListener()
-        {
-            public void actionPerformed(ActionEvent evt)
-            {
+        dynamicBox.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent evt) {
                 dynamicBoxActionPerformed(evt);
             }
         });
@@ -241,10 +232,8 @@ public class TestFrame extends javax.swing.JFrame
         jPanel2.add(jLabel1, gridBagConstraints);
 
         jTextField1.setText("5");
-        jTextField1.addActionListener(new ActionListener()
-        {
-            public void actionPerformed(ActionEvent evt)
-            {
+        jTextField1.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent evt) {
                 jTextField1ActionPerformed(evt);
             }
         });
@@ -270,20 +259,16 @@ public class TestFrame extends javax.swing.JFrame
         getContentPane().add(arrayUI, gridBagConstraints);
 
         saveButton.setText("save");
-        saveButton.addActionListener(new ActionListener()
-        {
-            public void actionPerformed(ActionEvent evt)
-            {
+        saveButton.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent evt) {
                 saveButtonActionPerformed(evt);
             }
         });
         jPanel3.add(saveButton);
 
         loadButton.setText("load");
-        loadButton.addActionListener(new ActionListener()
-        {
-            public void actionPerformed(ActionEvent evt)
-            {
+        loadButton.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent evt) {
                 loadButtonActionPerformed(evt);
             }
         });
