@@ -95,8 +95,7 @@ public class GUI extends javax.swing.JPanel
      */
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
-    private void initComponents()
-    {
+    private void initComponents() {
         java.awt.GridBagConstraints gridBagConstraints;
 
         sizeSlider = new pl.edu.icm.visnow.gui.widgets.ExtendedSlider();
@@ -107,21 +106,18 @@ public class GUI extends javax.swing.JPanel
 
         setLayout(new java.awt.GridBagLayout());
 
-        sizeSlider.setBorder(javax.swing.BorderFactory.createTitledBorder("detail level"));
         sizeSlider.setFieldType(pl.edu.icm.visnow.gui.components.NumericTextField.FieldType.INT);
         sizeSlider.setMax(1000);
         sizeSlider.setMin(10);
-        sizeSlider.setName("sizeSlider"); // NOI18N
         sizeSlider.setScaleType(pl.edu.icm.visnow.gui.widgets.ExtendedSlider.ScaleType.LOGARITHMIC);
+        sizeSlider.setBorder(javax.swing.BorderFactory.createTitledBorder("detail level"));
+        sizeSlider.setName("sizeSlider"); // NOI18N
         sizeSlider.setVerifyInputWhenFocusTarget(false);
-        sizeSlider.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener()
-        {
-            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
-            {
+        sizeSlider.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener() {
+            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt) {
             }
-            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
-            {
-                sizeSliderUserChangeAction(evt);
+            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt) {
+                sizeSliderUserAction(evt);
             }
         });
         gridBagConstraints = new java.awt.GridBagConstraints();
@@ -134,10 +130,8 @@ public class GUI extends javax.swing.JPanel
         aspectSlider.setBorder(javax.swing.BorderFactory.createTitledBorder("aspect"));
         aspectSlider.setName("aspectSlider"); // NOI18N
         aspectSlider.setShowingFields(false);
-        aspectSlider.addChangeListener(new javax.swing.event.ChangeListener()
-        {
-            public void stateChanged(javax.swing.event.ChangeEvent evt)
-            {
+        aspectSlider.addChangeListener(new javax.swing.event.ChangeListener() {
+            public void stateChanged(javax.swing.event.ChangeEvent evt) {
                 aspectSliderStateChanged(evt);
             }
         });
@@ -151,10 +145,8 @@ public class GUI extends javax.swing.JPanel
         widthSlider.setBorder(javax.swing.BorderFactory.createTitledBorder("ribbon width"));
         widthSlider.setName("widthSlider"); // NOI18N
         widthSlider.setShowingFields(false);
-        widthSlider.addChangeListener(new javax.swing.event.ChangeListener()
-        {
-            public void stateChanged(javax.swing.event.ChangeEvent evt)
-            {
+        widthSlider.addChangeListener(new javax.swing.event.ChangeListener() {
+            public void stateChanged(javax.swing.event.ChangeEvent evt) {
                 widthSliderStateChanged(evt);
             }
         });
@@ -168,10 +160,8 @@ public class GUI extends javax.swing.JPanel
         distanceSlider.setBorder(javax.swing.BorderFactory.createTitledBorder("ribbon distance"));
         distanceSlider.setName("distanceSlider"); // NOI18N
         distanceSlider.setShowingFields(false);
-        distanceSlider.addChangeListener(new javax.swing.event.ChangeListener()
-        {
-            public void stateChanged(javax.swing.event.ChangeEvent evt)
-            {
+        distanceSlider.addChangeListener(new javax.swing.event.ChangeListener() {
+            public void stateChanged(javax.swing.event.ChangeEvent evt) {
                 distanceSliderStateChanged(evt);
             }
         });
@@ -213,11 +203,10 @@ public class GUI extends javax.swing.JPanel
             parameters.set(MESH_WIDTH, widthSlider.getVal());
     }//GEN-LAST:event_widthSliderStateChanged
 
-    private void sizeSliderUserChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_sizeSliderUserChangeAction
-    {//GEN-HEADEREND:event_sizeSliderUserChangeAction
+    private void sizeSliderUserAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt) {//GEN-FIRST:event_sizeSliderUserAction
         if (!sizeSlider.isAdjusting())
-           parameters.set(POINT_NUMBER, (Integer) sizeSlider.getValue());
-    }//GEN-LAST:event_sizeSliderUserChangeAction
+           parameters.set(POINT_NUMBER, (Integer) sizeSlider.getValue());        // TODO add your handling code here:
+    }//GEN-LAST:event_sizeSliderUserAction
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private pl.edu.icm.visnow.gui.widgets.FloatSlider aspectSlider;
