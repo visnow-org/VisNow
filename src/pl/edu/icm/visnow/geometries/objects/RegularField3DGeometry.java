@@ -596,8 +596,8 @@ public class RegularField3DGeometry extends RegularFieldGeometry
                 faceFields[i][1].removeComponents();
                 if (regularField.hasMask()) {
                     LogicLargeArray outMask = RegularFieldProjection.computeMaskProjection(regularField, i);
-                    faceFields[i][0].setMask(outMask, 0);
-                    faceFields[i][1].setMask(outMask, 0);
+                    faceFields[i][0].setCurrentMask(outMask);
+                    faceFields[i][1].setCurrentMask(outMask);
                     for (int j = 0; j < regularField.getNComponents(); j++) {
                         DataArray da = RegularFieldProjection.dataArrayProjection(regularField.getComponent(j),
                                 regularField.getMask(0),

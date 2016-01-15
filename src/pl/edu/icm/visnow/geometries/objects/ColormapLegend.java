@@ -226,7 +226,6 @@ public class ColormapLegend extends Geometry2D
                 title = params.getName() + " (" + params.getUnit() + ")";
             colormap = params.getColormap();
 
-            //        System.out.println("drawing legend with params "+params+" "+params.getColormap());
             gr = (Graphics2D) g;
             if (colormap == null || params.getPosition() == NONE)
                 return;

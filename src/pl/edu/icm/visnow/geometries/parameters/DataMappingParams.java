@@ -419,7 +419,6 @@ public class DataMappingParams
     
     public void copyValuesFrom(DataMappingParams src)
     {
-//        System.out.println("copying from "+src.getName()+" to "+ name);
         setActive(false);
         int change = RenderEvent.DATA_MAP;
         if (src.cellDataMapped != cellDataMapped)
@@ -744,12 +743,6 @@ public class DataMappingParams
         if (parentPresentationParams != null) {
             parentPresentationParams.spreadMappingParams();
         }
-    }
-    
-    public void printListeners()
-    {
-        for (RenderEventListener listener : renderEventListenerList)
-            System.out.println(listener);
     }
 
     /**
