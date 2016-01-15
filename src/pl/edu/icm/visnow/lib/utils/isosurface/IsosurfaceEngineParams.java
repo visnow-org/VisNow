@@ -36,7 +36,8 @@
  obligated to do so.  If you do not wish to do so, delete this
  exception statement from your version. */
 //</editor-fold>
-package pl.edu.icm.visnow.lib.basic.mappers.Isosurface;
+
+package pl.edu.icm.visnow.lib.utils.isosurface;
 
 /**
  * @author Krzysztof S. Nowinski, University of Warsaw, ICM
@@ -54,7 +55,9 @@ public class IsosurfaceEngineParams
     final private boolean separate;
     final private float time;
 
-    public IsosurfaceEngineParams(int isoComponent, int[] downsize, int[] low, int[] up, int smoothSteps, boolean smoothing, boolean uncertainty, boolean separate, float time)
+    public IsosurfaceEngineParams(int isoComponent, int[] downsize, int[] low, int[] up, 
+                                  int smoothSteps, boolean smoothing, boolean uncertainty, 
+                                  boolean separate, float time)
     {
         this.isoComponent = isoComponent;
         this.downsize = downsize;

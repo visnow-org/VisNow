@@ -38,6 +38,10 @@
 //</editor-fold>
 package pl.edu.icm.visnow.lib.basic.mappers.Isosurface;
 
+import pl.edu.icm.visnow.lib.utils.isosurface.IrregularFieldIsosurface;
+import pl.edu.icm.visnow.lib.utils.isosurface.IsosurfaceEngine;
+import pl.edu.icm.visnow.lib.utils.isosurface.IsosurfaceEngineParams;
+import pl.edu.icm.visnow.lib.utils.isosurface.RegularFieldIsosurface;
 import java.util.Arrays;
 import java.util.List;
 import org.apache.log4j.Logger;
@@ -53,7 +57,6 @@ import pl.edu.icm.visnow.engine.core.Parameter;
 import pl.edu.icm.visnow.engine.core.ParameterChangeListener;
 import pl.edu.icm.visnow.engine.core.ParameterProxy;
 import pl.edu.icm.visnow.engine.core.Parameters;
-import pl.edu.icm.visnow.geometries.parameters.PresentationParams;
 import pl.edu.icm.visnow.geometries.parameters.RenderingParams;
 import pl.edu.icm.visnow.gui.events.FloatValueModificationEvent;
 import pl.edu.icm.visnow.gui.events.FloatValueModificationListener;
@@ -75,6 +78,21 @@ import pl.edu.icm.visnow.lib.utils.field.SmoothTriangulation;
  */
 public class Isosurface extends OutFieldVisualizationModule
 {
+    
+    class SliceRemap implements pl.edu.icm.visnow.lib.utils.isosurface.SliceRemap
+    {
+        @Override
+        public void remap(float[] slice, float val) 
+        {
+            for (int i = 0; i < slice.length; i++) {
+                slice[i] -= val;
+                if (slice[i] == 0)
+                    slice[i] += .001f;
+            }
+        }
+        
+    }
+    
     private static final Logger LOGGER = Logger.getLogger(Isosurface.class);
     /**
      *
@@ -95,6 +113,9 @@ public class Isosurface extends OutFieldVisualizationModule
 
     private int runQueue = 0;
 
+    /**
+     * Instantiates Isosurface module.
+     */
     public Isosurface()
     {
         parameters.addParameterChangelistener(new ParameterChangeListener()
@@ -155,6 +176,12 @@ public class Isosurface extends OutFieldVisualizationModule
         }
     };
 
+    /**
+     * Updates module state.
+     * 
+     * @param parameterProxy ParameterProxy object
+     * @param updateRenderingParams true if rendering parameters should be updated
+     */
     public void update(ParameterProxy parameterProxy, boolean updateRenderingParams)
     {
         ParameterProxy p = parameterProxy;
@@ -193,7 +220,7 @@ public class Isosurface extends OutFieldVisualizationModule
                 smoother.setInField(tmpField);
                 outField = tmpField.cloneShallow();
                 outIrregularField = (IrregularField) outField;
-                outIrregularField.setCurrentCoords(new FloatLargeArray(smoother.smoothCoords(p.get(SMOOTHING_STEP_COUNT), .5f)));
+                outIrregularField.setCoords(new FloatLargeArray(smoother.smoothCoords(p.get(SMOOTHING_STEP_COUNT), .5f)), 0);
                 if (tmpField.getNormals() != null)
                     outIrregularField.setNormals(new FloatLargeArray(smoother.smoothNormals(p.get(SMOOTHING_STEP_COUNT), .5f)));
             } else {
@@ -214,16 +241,6 @@ public class Isosurface extends OutFieldVisualizationModule
             if (inField.getCurrentTime() != dataCurrentTime)
                 inField.setCurrentTime(dataCurrentTime);
         }
-//        IrregularFieldGeometryStatistics isoStats = new IrregularFieldGeometryStatistics();
-//        isoStats.computeSegmentsStatistics(outIrregularField); 
-//        System.out.printf("segment length: min = %8.4f;   max = %8.4f   avg = %8.4f   stDev = %8.4f %n",
-//                isoStats.getMinSegmentLength(),isoStats.getMaxSegmentLength(),
-//                isoStats.getAvgSegmentLength(),isoStats.getSegmentLengthStdDev());
-//        isoStats.computeTrianglesStatistics(outIrregularField); 
-//        double mult = 180 / Math.PI;
-//        System.out.printf("minimal angle:  min = %8.4f;   max = %8.4f   avg = %8.4f   stDev = %8.4f %n",
-//                mult * isoStats.getMinMinimalAngle(),mult * isoStats.getMaxMinimalAngle(),
-//                mult * isoStats.getAvgMinimalAngle(),mult * isoStats.getMinimalAngleStdDev());
     }
 
     private void validateParamsAndSetSmart(boolean resetFully, boolean differentRegularDims)
@@ -289,7 +306,7 @@ public class Isosurface extends OutFieldVisualizationModule
     }
 
     @Override
-    protected void notifySwingGUIs(pl.edu.icm.visnow.engine.core.ParameterProxy clonedParameterProxy, boolean resetFully, boolean setRunButtonPending)
+    protected void notifySwingGUIs(ParameterProxy clonedParameterProxy, boolean resetFully, boolean setRunButtonPending)
     {
         computeUI.updateGUI(clonedParameterProxy, resetFully, setRunButtonPending);
     }
@@ -313,7 +330,8 @@ public class Isosurface extends OutFieldVisualizationModule
                     !Arrays.toString(((RegularField) inField).getDims()).equals(Arrays.toString(((RegularField) newInField).getDims()));
             inField = newInField;
 
-            LOGGER.debug(String.format("Flags isNewField: %b, isNonCompatibleField: %b, isNewIrregularField: %b, isDifferentRegularDims: %b", isNewField, isNonCompatibleField, isNewIrregularField, isDifferentRegularDims));
+            LOGGER.debug(String.format("Flags isNewField: %b, isNonCompatibleField: %b, isNewIrregularField: %b, isDifferentRegularDims: %b", 
+                                       isNewField, isNonCompatibleField, isNewIrregularField, isDifferentRegularDims));
             
             //2. validate params             
             Parameters p;
@@ -332,6 +350,7 @@ public class Isosurface extends OutFieldVisualizationModule
                 runQueue = Math.max(runQueue - 1, 0); //can be run (-> decreased) in run dynamically mode on input attach or new inField data
                 if (inField instanceof RegularField) {
                     isosurfaceEngine = new RegularFieldIsosurface((RegularField) inField);
+                    ((RegularFieldIsosurface)isosurfaceEngine).setSliceRemap(new SliceRemap());
                     isosurfaceEngine.addFloatValueModificationListener(progressListener);
                 } else {
                     isosurfaceEngine = new IrregularFieldIsosurface((IrregularField) inField);

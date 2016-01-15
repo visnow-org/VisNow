@@ -38,7 +38,8 @@ package pl.edu.icm.visnow.lib.basic.mappers.SegmentedSurfaces;
 
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
-import pl.edu.icm.jscic.cells.Cell;
+import org.apache.log4j.Logger;
+import pl.edu.icm.jlargearrays.FloatLargeArray;
 import pl.edu.icm.jscic.CellArray;
 import pl.edu.icm.jscic.CellSet;
 import pl.edu.icm.jscic.dataarrays.DataArray;
@@ -46,16 +47,15 @@ import pl.edu.icm.jscic.IrregularField;
 import pl.edu.icm.jscic.RegularField;
 import pl.edu.icm.jscic.cells.CellType;
 import pl.edu.icm.jscic.dataarrays.DataArrayType;
-import pl.edu.icm.jlargearrays.FloatLargeArray;
 import pl.edu.icm.visnow.engine.core.InputEgg;
 import pl.edu.icm.visnow.engine.core.OutputEgg;
 import pl.edu.icm.visnow.gui.events.FloatValueModificationEvent;
 import pl.edu.icm.visnow.gui.events.FloatValueModificationListener;
-import pl.edu.icm.visnow.lib.utils.field.SmoothTriangulation;
 import pl.edu.icm.visnow.lib.types.VNRegularField;
-import pl.edu.icm.visnow.lib.templates.visualization.modules.OutFieldVisualizationModule;
 import pl.edu.icm.visnow.lib.types.VNIrregularField;
 import pl.edu.icm.visnow.lib.utils.SwingInstancer;
+import pl.edu.icm.visnow.lib.utils.field.SmoothTriangulation;
+import pl.edu.icm.visnow.lib.templates.visualization.modules.OutFieldVisualizationModule;
 
 /**
  * @author Krzysztof S. Nowinski (know@icm.edu.pl) Warsaw University, Interdisciplinary Centre for
@@ -63,7 +63,9 @@ import pl.edu.icm.visnow.lib.utils.SwingInstancer;
  */
 public class SegmentedSurfaces extends OutFieldVisualizationModule
 {
-
+    
+    private static final Logger LOGGER = Logger.getLogger(SegmentedSurfaces.class);
+    
     /**
      *
      * inField - a 3D field to create isosurface; currently only regular 3D fields are accepted. at
@@ -87,6 +89,7 @@ public class SegmentedSurfaces extends OutFieldVisualizationModule
 
     public static InputEgg[] inputEggs = null;
     public static OutputEgg[] outputEggs = null;
+    
     
     public SegmentedSurfaces()
     {
@@ -149,8 +152,7 @@ public class SegmentedSurfaces extends OutFieldVisualizationModule
                 surfNormals[i] = smoother.smoothNormals(params.getSmoothSteps(), .3f);
             }
         else
-            for (int i = 0; i < outCoords.length; i++)
-                outCoords[i] = surfCoords[i];
+            System.arraycopy(surfCoords, 0, outCoords, 0, outCoords.length);
         params.setDimensionsChanged(false);
 
         int nNodes = 0;
@@ -158,14 +160,12 @@ public class SegmentedSurfaces extends OutFieldVisualizationModule
             nNodes += nSurfNodes[i];
         float[] coords = new float[3 * nNodes];
         float[] normals = new float[3 * nNodes];
-        for (int i = 0, k = 0; i < nSurfNodes.length; i++) {
-            if (surfCoords[i] == null || surfTriangles[i] == null)
-                continue;
-            for (int j = 0; j < surfCoords[i].length; j++, k++) {
-                coords[k] = outCoords[i][j];
-                normals[k] = surfNormals[i][j];
+        for (int i = 0, k = 0; i < nSurfNodes.length; i++)
+            if (surfCoords[i] != null && surfTriangles[i] != null) {
+                System.arraycopy(outCoords[i], 0, coords, k, surfCoords[i].length);
+                System.arraycopy(surfNormals[i], 0, normals, k, surfCoords[i].length);
+                k += surfCoords[i].length;
             }
-        }
         
         if(nNodes <= 0) {
             outIrregularField = null;
@@ -174,7 +174,7 @@ public class SegmentedSurfaces extends OutFieldVisualizationModule
         else {
             outIrregularField = new IrregularField(nNodes);
             outIrregularField.setNSpace(3);
-            outIrregularField.setCurrentCoords(new FloatLargeArray(coords));
+            outIrregularField.setCoords(new FloatLargeArray(coords), 0);
             outIrregularField.setNormals(new FloatLargeArray(normals));
 
             short[] sets = new short[nNodes];
@@ -220,13 +220,13 @@ public class SegmentedSurfaces extends OutFieldVisualizationModule
                 try {
                     int k = Integer.parseInt(item[0]);
                     if (k < 0 || k >= names.length - 1) {
-                        System.out.println("bad item " + names[i] + " : " + item[0] + " out of range");
+                        LOGGER.info("bad item " + names[i] + " : " + item[0] + " out of range");
                         continue;
                     }
                     indices[i - 1] = k;
                     this.names[k] = item[1];
                 } catch (Exception e) {
-                    System.out.println("bad item " + names[i] + " : " + item[0] + " cannot be parsed as int");
+                    LOGGER.info("bad item " + names[i] + " : " + item[0] + " cannot be parsed as int");
                 }
         }
         byte[] bSegData = (byte[])segmentationData.getRawArray().getData();

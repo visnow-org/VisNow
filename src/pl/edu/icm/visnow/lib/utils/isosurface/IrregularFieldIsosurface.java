@@ -36,7 +36,7 @@
  obligated to do so.  If you do not wish to do so, delete this
  exception statement from your version. */
 //</editor-fold>
-package pl.edu.icm.visnow.lib.basic.mappers.Isosurface;
+package pl.edu.icm.visnow.lib.utils.isosurface;
 
 import pl.edu.icm.jscic.CellArray;
 import pl.edu.icm.jscic.CellSet;
@@ -86,6 +86,11 @@ public class IrregularFieldIsosurface extends IsosurfaceEngine
     private CellCache cellCache;
     private IrregularField out;
 
+    /**
+     * Instantiates isosurface.
+     * 
+     * @param inField Input field to compute isosurface on
+     */
     public IrregularFieldIsosurface(IrregularField inField)
     {
         if (inField == null) {
@@ -219,6 +224,15 @@ public class IrregularFieldIsosurface extends IsosurfaceEngine
         orientations[k] = det > 0 ? 1 : (byte)0;
     }
 
+    /**
+     * Makes isosurface.
+     * 
+     * @param p Isosurface core parameters
+     * @param threshold Threshold
+     * 
+     * @return Computed isosurface as IrregularField
+     */
+    @Override
     public IrregularField makeIsosurface(IsosurfaceEngineParams p, float threshold)
     {
         fireStatusChanged(0);
@@ -301,7 +315,7 @@ public class IrregularFieldIsosurface extends IsosurfaceEngine
             for (int j = 0; j < 3; j++)
                 outCoords.setFloat(3 * (long)i + j, r * coords.getFloat(3 * e1 + j) + (1 - r) * coords.getFloat(3 * e0 + j));
         }
-        out.setCurrentCoords(outCoords);
+        out.setCoords(outCoords, 0);
         if (data.getVectorLength() == 1) {
             float[] thrData = new float[nIsoNodes];
             for (int i = 0; i < thrData.length; i++)

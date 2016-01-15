@@ -34,7 +34,7 @@
  this exception to your version of the library, but you are not
  obligated to do so.  If you do not wish to do so, delete this
  exception statement from your version. */
-package pl.edu.icm.visnow.lib.basic.mappers.Isosurface;
+package pl.edu.icm.visnow.lib.utils.isosurface;
 
 import pl.edu.icm.jscic.IrregularField;
 import pl.edu.icm.visnow.gui.events.FloatValueModificationEvent;
@@ -51,7 +51,7 @@ import pl.edu.icm.visnow.gui.events.FloatValueModificationListener;
  */
 public abstract class IsosurfaceEngine
 {
-    static final String CELLSET_NAME = "Isosurface";
+    public static final String CELLSET_NAME = "Isosurface";
     
     public abstract IrregularField makeIsosurface(IsosurfaceEngineParams params, float threshold);
 
