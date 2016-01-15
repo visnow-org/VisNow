@@ -44,8 +44,6 @@ import pl.edu.icm.jscic.IrregularField;
 import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.jscic.dataarrays.DataArrayType;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
-import pl.edu.icm.visnow.lib.utils.isosurface.CellCache;
-import pl.edu.icm.visnow.lib.utils.isosurface.EdgesCut;
 import static org.apache.commons.math3.util.FastMath.*;
 import pl.edu.icm.jscic.cells.CellType;
 import pl.edu.icm.jscic.dataarrays.ByteDataArray;
