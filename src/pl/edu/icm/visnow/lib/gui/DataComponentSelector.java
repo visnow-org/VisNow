@@ -300,7 +300,7 @@ public class DataComponentSelector extends javax.swing.JPanel
         if (k < 0 && extraIndices != null && extraNames != null) {
             for (int i = 0; i < extraIndices.length; i++) {
                 if(extraIndices[i] == k) {
-                    setComponent(extraNames[i]);
+                    setComponentName(extraNames[i]);
                     break;
                 } 
             }
@@ -312,8 +312,13 @@ public class DataComponentSelector extends javax.swing.JPanel
             }
         }
     }
+    
+    public String getComponentName()
+    {
+        return (String)cmpComboBox.getSelectedItem();
+    }
 
-    public void setComponent(String name)
+    public void setComponentName(String name)
     {
         cmpComboBox.setSelectedItem(name);
     }

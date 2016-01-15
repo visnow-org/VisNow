@@ -419,7 +419,6 @@ public class DataMappingParams
     
     public void copyValuesFrom(DataMappingParams src)
     {
-//        System.out.println("copying from "+src.getName()+" to "+ name);
         setActive(false);
         int change = RenderEvent.DATA_MAP;
         if (src.cellDataMapped != cellDataMapped)
@@ -698,7 +697,6 @@ public class DataMappingParams
      * Utility field holding list of RenderEventListeners.
      */
     private transient List<RenderEventListener> renderEventListenerList = new ArrayList<>();
-//        = new CopyOnWriteArrayList<RenderEventListener>();
 
     /**
      * Registers RenderEventListener to receive events.
@@ -728,7 +726,6 @@ public class DataMappingParams
         renderEventListenerList.clear();
     }
 
-    
     public void fireStateChanged(int change)
     {
         if (!active)

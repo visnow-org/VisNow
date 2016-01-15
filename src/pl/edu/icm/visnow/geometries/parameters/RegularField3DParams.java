@@ -45,6 +45,7 @@ import java.util.Vector;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
 import org.apache.log4j.Logger;
+import pl.edu.icm.jscic.RegularFieldSchema;
 import pl.edu.icm.visnow.geometries.gui.RegularField3DMapPanel;
 
 /**
@@ -67,6 +68,7 @@ public class RegularField3DParams
     public static final int INSIDE_BOX = 1;
     public static final int BOX = 2;
     public static final int SELECTED_FACES = 3;
+    protected RegularFieldSchema inFieldSchema;
     protected boolean outline = true;
     protected boolean active = true;
     protected int facesDisplay = NO_FACES;
@@ -78,8 +80,19 @@ public class RegularField3DParams
     protected int gridType = GRID_TYPE_NONE;
     protected boolean inside = true;
     protected boolean volumeRenderingPossible = false;
+    protected VolumeShadingParams volumeShadingParams = new VolumeShadingParams();
     protected RegularField3DMapPanel gui = null;
     private static final Logger LOGGER = Logger.getLogger(RegularField3DParams.class);
+
+    public RegularFieldSchema getInFieldSchema()
+    {
+        return inFieldSchema;
+    }
+
+    public void setInFieldSchema(RegularFieldSchema inFieldSchema) {
+        this.inFieldSchema = inFieldSchema;
+        volumeShadingParams.setInDataSchema(inFieldSchema);
+    }
 
     public void setGui(RegularField3DMapPanel gui)
     {
@@ -316,6 +329,7 @@ public class RegularField3DParams
         this.inside = inside;
     }
     
+    
     //<editor-fold defaultstate="collapsed" desc=" Change listeners ">
     /**
      * Utility field holding list of ChangeListeners.
@@ -355,7 +369,10 @@ public class RegularField3DParams
         }
     }
     //</editor-fold>
-    
+
+    public VolumeShadingParams getVolumeShadingParams() {
+        return volumeShadingParams;
+    }
     
     public String[] valuesToStringArray()
     {

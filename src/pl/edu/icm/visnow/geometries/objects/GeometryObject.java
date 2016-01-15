@@ -62,6 +62,7 @@ import javax.vecmath.Color3f;
 import javax.vecmath.Point3f;
 import pl.edu.icm.visnow.geometries.events.ColorEvent;
 import pl.edu.icm.visnow.geometries.events.ColorListener;
+import pl.edu.icm.visnow.geometries.events.LightDirectionListener;
 import pl.edu.icm.visnow.geometries.events.TransformEvent;
 import pl.edu.icm.visnow.geometries.events.TransformListener;
 import pl.edu.icm.visnow.geometries.objects.generics.OpenAppearance;
@@ -146,6 +147,7 @@ public class GeometryObject implements GeometryParent, Comparable
     protected SignalingTransform3D currentTransform = new SignalingTransform3D();
     protected LocalToWindow localToWindow = null;
     protected TransformListener currentTransformListener;
+    protected LightDirectionListener lightDirectionListener;
     
     protected ColorListener backgroundColorListener = new ColorListener()
         {
@@ -246,6 +248,8 @@ public class GeometryObject implements GeometryParent, Comparable
     /**
      * Notifies all registered listeners about the event.
      *
+     * @param evt
+     * @param localToWindow
      */
     public void firePickChanged(MouseEvent evt, LocalToWindow localToWindow)
     {
@@ -468,7 +472,7 @@ public class GeometryObject implements GeometryParent, Comparable
         drawLocal2D(vGraphics, localToWindow, w, h);
         for (Geometry2D geometry2D : geometries2D)
             if (geometry2D != null)
-                geometry2D.draw2D(vGraphics, localToWindow, h, w);
+                geometry2D.draw2D(vGraphics, localToWindow, w, h);
         vGraphics.setColor(c);
         vGraphics.setFont(f);
     }
@@ -630,7 +634,6 @@ public class GeometryObject implements GeometryParent, Comparable
     /**
      * Notifies this object about being removed from the scene tree or being
      * added to it.
-     * <p/>
      * @param renderingWindow
      * @param function        event, possible values: SCENE_TREE_ABOUT_TO_REMOVE,
      *                        SCENE_TREE_BEING_ADDED or SCENE_ADDED
@@ -779,6 +782,10 @@ public class GeometryObject implements GeometryParent, Comparable
         return geometries2D;
     }
 
+    public void setGeometries2D(Vector<Geometry2D> geometries2D)
+    {this.geometries2D = geometries2D;
+    }
+
     public ColorListener getBackgroundColorListener()
     {
         return backgroundColorListener;
@@ -797,10 +804,11 @@ public class GeometryObject implements GeometryParent, Comparable
     /**
      * Utility field holding list of RenderEventColorListeners.
      */
-    protected transient ArrayList<ColorListener> bgrColorListenerList = new ArrayList<ColorListener>();
+    protected transient ArrayList<ColorListener> bgrColorListenerList = new ArrayList<>();
 
     /**
      * Registers RenderEventColorListener to receive events.
+     * @param colorListener
      */
     public synchronized void addBgrColorListener(ColorListener colorListener)
     {
@@ -826,6 +834,7 @@ public class GeometryObject implements GeometryParent, Comparable
     /**
      * Notifies all registered ColorListeners about the event.
      *
+     * @param color
      */
     public void fireBgrChanged(Color color)
     {
