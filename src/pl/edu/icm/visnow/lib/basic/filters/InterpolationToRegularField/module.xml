@@ -15,8 +15,14 @@
                 <param name="COORDS" value="true"/>
             </acceptor>
             <acceptor>
-                <param name="NSPACE" value="3"/>
+                <param name="TRUENSPACE" value="3"/>
                 <param name="IRREGULAR" value="true"/>
+                <param name="CELLS_3D" value="true"/>
+            </acceptor>
+            <acceptor>
+                <param name="TRUENSPACE" value="2"/>
+                <param name="IRREGULAR" value="true"/>
+                <param name="CELLS_2D" value="true"/>
             </acceptor>
         </input>
     </inputs>
