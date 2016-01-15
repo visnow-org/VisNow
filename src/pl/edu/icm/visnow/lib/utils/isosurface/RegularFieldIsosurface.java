@@ -524,7 +524,7 @@ public class RegularFieldIsosurface extends IsosurfaceEngine
                     if (currentLayer[1][k + yzSliceSize + xyzSliceSize] > 0)
                         sign |= 1 << 7;
                     
-                    int parity = (xIndex + yIndex + l) % 2;
+                    int parity = (xIndex + yIndex + zIndex) % 2;
                     
                     int[][] trIn = ISOSURFACE_TRIANGLES[parity][sign];
                     for (int it = 0; it < trIn.length; it++) {
@@ -550,7 +550,7 @@ public class RegularFieldIsosurface extends IsosurfaceEngine
                         nIsosurfaceTriangles += 1;
                     }
                     
-                    int[][] edIn = ISOSURFACE_EDGES[(xIndex + yIndex + zIndex) % 2][sign];
+                    int[][] edIn = ISOSURFACE_EDGES[parity][sign];
                     
                     for (int it = 0; it < edIn.length; it++) {
                         int m = nIsosurfaceEdges % CHUNK_SIZE;
