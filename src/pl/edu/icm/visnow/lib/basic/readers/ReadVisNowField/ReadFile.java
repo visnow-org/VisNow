@@ -212,7 +212,7 @@ public class ReadFile implements Runnable
                         return;
                     fileSchema.setLastRead(0);
                     currentPart += 1;
-                    progressAgent.setProgress(((float)file + (float)currentPart / partCount)/ nFiles );
+                    if(progressAgent != null) progressAgent.setProgress(((float)file + (float)currentPart / partCount)/ nFiles );
                 } else if (partSchema instanceof TimestepSchema) {
                     TimestepSchema timestepSchema = (TimestepSchema) partSchema;
                     int repeat = timestepSchema.getRepeat();
@@ -231,7 +231,7 @@ public class ReadFile implements Runnable
                             if (sectionReader.readSection() > 1)
                                 break time_loop;
                             currentPart += 1;
-                            progressAgent.setProgress(((float)file + (float)currentPart / partCount)/ nFiles );
+                            if(progressAgent != null) progressAgent.setProgress(((float)file + (float)currentPart / partCount)/ nFiles );
                         }
                         fileSchema.setLastRead(iStep);
                     }
