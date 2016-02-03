@@ -48,28 +48,22 @@ import static org.apache.commons.math3.util.FastMath.*;
 
 /**
  *
- * @author Bartosz Borucki (babor@icm.edu.pl)
- * University of Warsaw, Interdisciplinary Centre
- * for Mathematical and Computational Modelling
+ * @author Bartosz Borucki (babor@icm.edu.pl) University of Warsaw,
+ * Interdisciplinary Centre for Mathematical and Computational Modelling
  */
-public abstract class DicomReaderCore
-{
+public abstract class DicomReaderCore {
 
     protected float progress = 0.0f;
 
-    public DicomReaderCore()
-    {
+    public DicomReaderCore() {
     }
 
     public abstract DataArray[] readDicomDataArray(ArrayList<DICOMSortingEntry> entries, int readAs, int lowCrop, int highCrop, int[] dims, int[] downsize, boolean interpolateMissingSlices, boolean withProgress, float progressModifier) throws IOException, DicomException;
 
     public abstract DataArray[] readDicomDataArrayFrames(DICOMSortingEntry entry, int readAs, int lowCrop, int highCrop, int[] dims, int[] downsize, boolean withProgress, float progressModifier, boolean framesAsDim, int framesRangeLow, int framesRangeUp) throws IOException, DicomException;
 
-    //public abstract boolean readDicomArrayOffset(DICOMSortingEntry entry, int[] iDataRed, int[] iDataGreen, int[] iDataBlue, int offset, int[] dims, int[] downsize) throws DicomException;
-    //public abstract boolean readDicomArrayFramesDim(DICOMSortingEntry entry, int[] iDataRed, int[] iDataGreen, int[] iDataBlue, int[] dims, int[] downsize) throws DicomException;
     @SuppressWarnings("unchecked")
-    public static ArrayList<DICOMSortingEntry> sortDicomFiles(ArrayList<AttributeList> atls, ArrayList<String> listToSort, boolean localizeSlices, boolean ignoreOrientation)
-    {
+    public static DICOMSortingEntry[][] sortDicomFiles(ArrayList<AttributeList> atls, ArrayList<String> listToSort, boolean localizeSlices, boolean ignoreOrientation) {
         if (atls == null || listToSort == null || atls.size() < 2 || listToSort.size() < 2 || listToSort.size() != atls.size()) {
             return null;
         }
@@ -123,8 +117,11 @@ public abstract class DicomReaderCore
         ArrayList<DICOMSortingEntry> entries = new ArrayList<DICOMSortingEntry>();
         double[] imagePositionTmp;
         double d;
-        double[] v = new double[3];
+        int[] en;
+        double[] v = new double[3];        
         for (int i = 0; i < listToSort.size(); i++) {
+            double[] comparisonValues = new double[]{0,0}; //this can be extended, now it is Distance,EchoNumbers
+            //first level sorting by slice position in space
             att = atls.get(i).get(TagFromName.ImagePositionPatient);
             if (att == null) {
                 return null;
@@ -147,47 +144,131 @@ public abstract class DicomReaderCore
             for (int j = 0; j < 3; j++) {
                 d += v[j] * n[j];
             } //n is normalized so we don't divide by |n|
+            comparisonValues[0] = d;
 
-            entries.add(new DICOMSortingEntry(listToSort.get(i), atls.get(i), d));
+            //second level sorting by EchoNumbers
+            //support for MR T2MAP where several slices are taken at the same position with different echo times
+            att = atls.get(i).get(TagFromName.EchoNumbers);
+            if (att != null) {
+                try {
+                    en = att.getIntegerValues();
+                } catch (DicomException ex) {
+                    en = null;
+                }
+                if(en != null)                                
+                    comparisonValues[1] = en[0];
+            }
+            entries.add(new DICOMSortingEntry(listToSort.get(i), atls.get(i), comparisonValues));
         }
 
-        if (entries instanceof List)
+        //do the sorting
+        if (entries instanceof List) {
             Collections.sort(entries);
+        }
 
-        if (localizeSlices && !ignoreOrientation && entries.size() > 1) {
-            double dFirst = entries.get(0).getDistance();
+        //extract subsorted parts
+        DICOMSortingEntry[][] tmpOut = extractStructure(entries);
+        int nVolumes = tmpOut.length;
+        int nSlicesPerVolume = tmpOut[0].length; 
+              
+        if (localizeSlices && !ignoreOrientation) {
+            double dFirst = tmpOut[0][0].getComparisonLevelValue(0);
             double minD = Double.POSITIVE_INFINITY;
             double tmpd;
-            for (int i = 1; i < entries.size(); i++) {
-                tmpd = entries.get(i).getDistance() - entries.get(i - 1).getDistance();
+            for (int i = 1; i < nSlicesPerVolume; i++) {
+                tmpd = tmpOut[0][i].getComparisonLevelValue(0) - tmpOut[0][i - 1].getComparisonLevelValue(0);
                 if (tmpd < minD) {
                     minD = tmpd;
                 }
             }
-
-            ArrayList<DICOMSortingEntry> localizedEntries = new ArrayList<DICOMSortingEntry>();
+            if (minD == 0) {
+                return tmpOut;
+            }
+            ArrayList<Integer> localizedEntriesIndices = new ArrayList<>();
             int c = 0, i = 0, tmpi;
-            if (minD == 0)
-                return entries;
-
-            while (c < entries.size()) {
-                tmpi = (int) round((entries.get(c).getDistance() - dFirst) / minD);
+            while (c < nSlicesPerVolume) {
+                tmpi = (int) round((tmpOut[0][c].getComparisonLevelValue(0) - dFirst) / minD);
                 if (tmpi == i) {
-                    localizedEntries.add(entries.get(c));
+                    localizedEntriesIndices.add(c);
                     c++;
                 } else {
-                    localizedEntries.add(null);
+                    localizedEntriesIndices.add(-1);
                 }
                 i++;
             }
-            return localizedEntries;
+
+            DICOMSortingEntry[][] out = new DICOMSortingEntry[nVolumes][localizedEntriesIndices.size()];
+            for (int j = 0; j < localizedEntriesIndices.size(); j++) {
+                c = localizedEntriesIndices.get(j);
+                for (int nv = 0; nv < nVolumes; nv++) {
+                    if(c == -1)
+                        out[nv][j] = null;
+                    else
+                        out[nv][j] = tmpOut[nv][c];
+                }
+            }
+            return out;
         } else {
-            return entries;
+            return tmpOut;
         }
     }
+    
+    private static DICOMSortingEntry[][] extractStructure(ArrayList<DICOMSortingEntry> entries) {
+        //check if we have structured repetitions for second level of sorting
+        int nVolumes = 1;
+        int nSlices = entries.size();
 
-    public static int[][] analyzeDicomTimeSteps(ArrayList<AttributeList> atls)
-    {
+        int firstCount = 1;
+        double d = entries.get(0).getComparisonLevelValue(0);
+        for (int i = 1; i < entries.size(); i++) {
+            if (entries.get(i).getComparisonLevelValue(0) == d) {
+                firstCount++;
+            } else {
+                break;
+            }
+        }
+
+        if (firstCount > 1) {
+            //we have repetitions, check structure
+            boolean structureOk = true;
+            if (entries.size() % firstCount != 0) {
+                structureOk = false;
+            }
+
+            if (structureOk) {
+                int j = firstCount; //skip first part, already counted
+                while (j < entries.size()) {
+                    d = entries.get(j).getComparisonLevelValue(0);
+                    for (int i = 0; i < firstCount; i++) {
+                        if (entries.get(j+i).getComparisonLevelValue(0) != d) {
+                            structureOk = false;
+                            break;
+                        }
+                    }
+                    if (!structureOk) {
+                        break;
+                    }
+                    j += firstCount;
+                }
+
+                if (structureOk) {
+                    //we have structure
+                    nVolumes = firstCount;
+                    nSlices = entries.size() / nVolumes;
+                }
+            }
+        }
+
+        DICOMSortingEntry[][] out = new DICOMSortingEntry[nVolumes][nSlices];
+        for (int j = 0, c = 0; j < nSlices; j++) {
+            for (int i = 0; i < nVolumes; i++, c++) {
+                out[i][j] = entries.get(c);
+            }
+        }
+        return out;        
+    }
+
+    public static int[][] analyzeDicomTimeSteps(ArrayList<AttributeList> atls) {
 
         //check if data is time dependant
         Attribute att1, att2, att;
@@ -331,8 +412,7 @@ public abstract class DicomReaderCore
     }
 
     @SuppressWarnings("unchecked")
-    public static ArrayList<DICOMSortingEntry>[] sortDicomFilesTimeSteps(ArrayList<AttributeList> atls, ArrayList<String> fileList, int[][] framesLists, boolean localizeSlices, boolean ignoreOrientation)
-    {
+    public static DICOMSortingEntry[][][] sortDicomFilesTimeSteps(ArrayList<AttributeList> atls, ArrayList<String> fileList, int[][] framesLists, boolean localizeSlices, boolean ignoreOrientation) {
         if (atls == null || fileList == null || framesLists == null || fileList.size() != atls.size()) {
             return null;
         }
@@ -343,10 +423,7 @@ public abstract class DicomReaderCore
             return null;
         }
 
-        ArrayList[] out = new ArrayList[nFrames];
-        for (int i = 0; i < out.length; i++) {
-            out[i] = new ArrayList<DICOMSortingEntry>();
-        }
+        DICOMSortingEntry[][][] out = new DICOMSortingEntry[nFrames][][];
 
         for (int i = 0; i < nFrames; i++) {
             ArrayList<AttributeList> tmpAtls = new ArrayList<AttributeList>();
@@ -365,8 +442,7 @@ public abstract class DicomReaderCore
 
     private transient FloatValueModificationListener statusListener = null;
 
-    public void addFloatValueModificationListener(FloatValueModificationListener listener)
-    {
+    public void addFloatValueModificationListener(FloatValueModificationListener listener) {
         if (statusListener == null) {
             this.statusListener = listener;
         } else {
@@ -374,71 +450,70 @@ public abstract class DicomReaderCore
         }
     }
 
-    protected void fireProgressChanged()
-    {
+    protected void fireProgressChanged() {
         FloatValueModificationEvent e = new FloatValueModificationEvent(this, progress, true);
         if (statusListener != null) {
             statusListener.floatValueChanged(e);
         }
     }
 
-    public static class DICOMSortingEntry implements Comparable
-    {
+    public static class DICOMSortingEntry implements Comparable {
+        private final String filePath;
+        private final AttributeList header;
+        private final double[] comparisonLevels;
 
-        private String filePath;
-        private AttributeList header;
-        private double distance;
-
-        public DICOMSortingEntry(String filePath, AttributeList header, double distance)
-        {
+        public DICOMSortingEntry(String filePath, AttributeList header, double[] comparisonLevels) {
             this.filePath = filePath;
-            this.distance = distance;
+            this.comparisonLevels = comparisonLevels;
             this.header = header;
         }
 
         @Override
-        public int compareTo(Object o)
-        {
+        public int compareTo(Object o) {
             if (!(o instanceof DICOMSortingEntry)) {
                 return 1;
             }
+            
+            double a,b;
+            int c = 0;
+            int l = 0;
+            while(c == 0 && l < comparisonLevels.length) {
+                a = comparisonLevels[l];
+                b = ((DICOMSortingEntry) o).getComparisonLevelValue(l);
+                c = compareValues(a, b);
+                l++;
+            }
+            return c;
+        }
 
-            double v = ((DICOMSortingEntry) o).getDistance();
-
-            if (distance == Double.NEGATIVE_INFINITY && v == Double.NEGATIVE_INFINITY) {
+        private int compareValues(double a, double b) {
+            if (a == Double.NEGATIVE_INFINITY && b == Double.NEGATIVE_INFINITY) {
                 return 0;
-            } else if (distance == Double.NEGATIVE_INFINITY && v != Double.NEGATIVE_INFINITY) {
+            } else if (a == Double.NEGATIVE_INFINITY && b != Double.NEGATIVE_INFINITY) {
                 return -1;
-            } else if (distance != Double.NEGATIVE_INFINITY && v == Double.NEGATIVE_INFINITY) {
+            } else if (a != Double.NEGATIVE_INFINITY && b == Double.NEGATIVE_INFINITY) {
                 return 1;
-            } else if (distance > v) {
+            } else if (a > b) {
                 return 1;
-            } else if (distance < v) {
+            } else if (a < b) {
                 return -1;
             } else {
                 return 0;
             }
-        }
-
-        public String getFilePath()
-        {
+        }               
+        
+        public String getFilePath() {
             return filePath;
         }
 
-        public double getDistance()
-        {
-            return distance;
+        public double getComparisonLevelValue(int level) {
+            return comparisonLevels[level];
         }
 
-        public AttributeList getHeader()
-        {
+        public AttributeList getHeader() {
             return header;
         }
 
-        public void setDistance(double distance)
-        {
-            this.distance = distance;
-        }
     }
 
 }

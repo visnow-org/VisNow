@@ -174,8 +174,14 @@ public class GUI extends javax.swing.JPanel
         if (p.get(DIR_PATH).length() > 0 && p.get(FILE_LIST).length > 0) {
             ArrayList<String> fileList = new ArrayList<>();
             String dirPath = p.get(DIR_PATH);
+            boolean dicomdirExists = true;
             File dicomdir = new File(dirPath + File.separator + "DICOMDIR");
-            if (dicomdir.exists()) {
+            if(!dicomdir.exists()) {
+                dicomdir = new File(dirPath + File.separator + "dicomdir");
+                if(!dicomdir.exists())
+                    dicomdirExists = false;                
+            }                        
+            if (dicomdirExists) {
                 fileName = dicomdir.getAbsolutePath();
                 AttributeList atl = new AttributeList();
                 DicomDirectory dd;
@@ -1029,7 +1035,7 @@ public class GUI extends javax.swing.JPanel
             }
         } else {
             fileName = "";
-            showDicomWindowButton.setEnabled(false);
+            //showDicomWindowButton.setEnabled(false);
         }
     }//GEN-LAST:event_openDICOMDIRButtonActionPerformed
 
