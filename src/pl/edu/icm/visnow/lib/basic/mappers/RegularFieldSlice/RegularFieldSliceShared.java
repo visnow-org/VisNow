@@ -61,7 +61,7 @@ public class RegularFieldSliceShared
     //not null array of integers, length = 3, values >=2
     public static final ParameterName<int[]> META_FIELD_DIMENSION_LENGTHS = new ParameterName("META dimension lengths");
 
-    static int getSmartSlice(int dimLength) {
+    public static int getSmartSlice(int dimLength) {
         return dimLength / 2;
     }
 }
