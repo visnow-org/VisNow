@@ -506,7 +506,7 @@ public class ReadDICOMCore
     public RegularField readSingleDicomFile(AttributeList atl, String filePath) throws DicomException, IOException
     {
         ArrayList<DICOMSortingEntry> entries = new ArrayList<DICOMSortingEntry>();
-        entries.add(new DICOMSortingEntry(filePath, atl, 0));
+        entries.add(new DICOMSortingEntry(filePath, atl, new double[]{0}));
 
         Attribute att;
         int cols, rows;
@@ -680,7 +680,7 @@ public class ReadDICOMCore
     public RegularField readSingleDicomFramesFile(AttributeList atl, String filePath) throws DicomException, IOException
     {
         ArrayList<DICOMSortingEntry> entries = new ArrayList<DICOMSortingEntry>();
-        entries.add(new DICOMSortingEntry(filePath, atl, 0));
+        entries.add(new DICOMSortingEntry(filePath, atl, new double[]{0}));
 
         Attribute att;
         int cols, rows;
@@ -716,7 +716,7 @@ public class ReadDICOMCore
 
     public RegularField readSingleDicomFramesFileAsDim(AttributeList atl, String filePath) throws DicomException, IOException
     {
-        DICOMSortingEntry entry = new DICOMSortingEntry(filePath, atl, 0);
+        DICOMSortingEntry entry = new DICOMSortingEntry(filePath, atl, new double[]{0});
 
         Attribute att;
         int cols, rows;
@@ -973,7 +973,7 @@ public class ReadDICOMCore
 
     public RegularField readSingleDicomFramesFileAsTime(AttributeList atl, String filePath) throws DicomException, IOException
     {
-        DICOMSortingEntry entry = new DICOMSortingEntry(filePath, atl, 0);
+        DICOMSortingEntry entry = new DICOMSortingEntry(filePath, atl, new double[]{0});
 
         Attribute att;
         int cols, rows;
@@ -1227,39 +1227,40 @@ public class ReadDICOMCore
 
         if (framesLists == null) {
             log.debug("DICOM file list does not contain time steps");
-            ArrayList<DICOMSortingEntry> sortedEntries = DicomReaderCore.sortDicomFiles(atls, fileListFiltered, true, params.get(IGNORE_ORIENTATION));
+            DICOMSortingEntry[][] sortedEntries = DicomReaderCore.sortDicomFiles(atls, fileListFiltered, true, params.get(IGNORE_ORIENTATION));
             if (sortedEntries == null) {
                 throw new ReadDICOMException("ERROR: cannot reconstruct volume due to sorting error!");
             }
-            return readDicomAsVolume(sortedEntries);
+            return readDicomAsVolumes(sortedEntries);
         } else {
             log.debug("DICOM file list contains " + framesLists.length + " time steps");
 
             //generate separate sorted lists
-            ArrayList<DICOMSortingEntry>[] sortedEntriesTimeSteps = DicomReaderCore.sortDicomFilesTimeSteps(atls, fileListFiltered, framesLists, true, params.get(IGNORE_ORIENTATION));
+            DICOMSortingEntry[][][] sortedEntriesTimeSteps = DicomReaderCore.sortDicomFilesTimeSteps(atls, fileListFiltered, framesLists, true, params.get(IGNORE_ORIENTATION));
             if (sortedEntriesTimeSteps == null) {
                 throw new ReadDICOMException("ERROR: cannot reconstruct volume due to sorting error!");
             }
-            return readDicomAsVolumeTimeSteps(sortedEntriesTimeSteps);
+            return readDicomAsVolumesTimeSteps(sortedEntriesTimeSteps);
         }
     }
 
-    private RegularField readDicomAsVolume(ArrayList<DICOMSortingEntry> sortedEntries) throws IOException, DicomException
+    private RegularField readDicomAsVolumes(DICOMSortingEntry[][] sortedEntriesV) throws IOException, DicomException
     {
-        if (sortedEntries == null || sortedEntries.size() < 2) {
+        if (sortedEntriesV == null || sortedEntriesV[0].length < 2) {
             return null;
         }
 
-        AttributeList atl = sortedEntries.get(0).getHeader();
-        AttributeList atlLast = sortedEntries.get(sortedEntries.size() - 1).getHeader();
+        AttributeList atl = sortedEntriesV[0][0].getHeader();
+        AttributeList atlLast = sortedEntriesV[0][sortedEntriesV[0].length - 1].getHeader();
 
         Attribute att;
-        int cols, rows, slices;
+        int cols, rows, slices, nVolumes;
         att = atl.get(TagFromName.Columns);
         cols = att.getSingleIntegerValueOrDefault(0);
         att = atl.get(TagFromName.Rows);
         rows = att.getSingleIntegerValueOrDefault(0);
-        slices = sortedEntries.size();
+        slices = sortedEntriesV[0].length;
+        nVolumes = sortedEntriesV.length;
 
         att = atl.get(TagFromName.PhotometricInterpretation);
         String photometricInterpretation = att.getSingleStringValueOrNull();
@@ -1290,13 +1291,13 @@ public class ReadDICOMCore
         }
 
         RegularField field = new RegularField(dims);
-        DataArray[] outDataArrays = null;
         DicomReaderCore drc = null;
 
         float progressModifier = 1.0f;
         if (params.get(INTERPOLATE_DATA)) {
             progressModifier = 0.5f;
         }
+        progressModifier /= (float)nVolumes;
 
         if (photometricInterpretation.equals("MONOCHROME1") || photometricInterpretation.equals("MONOCHROME2")) {
             drc = new DicomReaderCoreMonochrome(histoArea);
@@ -1326,19 +1327,27 @@ public class ReadDICOMCore
                 fireStatusChanged(progress);
             }
         });
-        outDataArrays = drc.readDicomDataArray(sortedEntries, params.get(READ_AS),
-                                               params.get(LOW), params.get(HIGH),
-                                               dims, downsize, params.get(INPAINT_MISSING_SLICES),
-                                               true, progressModifier);
-        if (outDataArrays == null) {
-            return null;
-        }
-
-        for (int i = 0; i < outDataArrays.length; i++) {
-            if (params.get(READ_AS) == ReadDICOMShared.READ_AS_BYTES) {
-                outDataArrays[i].setPreferredRanges(0, 255, params.get(LOW), params.get(HIGH));
+        for (int nv = 0; nv < nVolumes; nv++) {
+            ArrayList<DICOMSortingEntry> tmpEntries = new ArrayList<>();
+            for (int i = 0; i < slices; i++) {
+                tmpEntries.add(sortedEntriesV[nv][i]);
+            }            
+            DataArray[] tmpDataArrays = drc.readDicomDataArray(tmpEntries, params.get(READ_AS),
+                                                   params.get(LOW), params.get(HIGH),
+                                                   dims, downsize, params.get(INPAINT_MISSING_SLICES),
+                                                   true, progressModifier);
+            if (tmpDataArrays == null) {
+                return null;
             }
-            field.addComponent(outDataArrays[i]);
+
+            for (int i = 0; i < tmpDataArrays.length; i++) {
+                if (params.get(READ_AS) == ReadDICOMShared.READ_AS_BYTES) {
+                    tmpDataArrays[i].setPreferredRanges(0, 255, params.get(LOW), params.get(HIGH));
+                }
+                if(nVolumes > 1)
+                    tmpDataArrays[i].setName(tmpDataArrays[i].getName()+"_"+nv);
+                field.addComponent(tmpDataArrays[i]);
+            }
         }
 
         double w = dims[0], h = dims[1], d = dims[2];
@@ -1454,31 +1463,32 @@ public class ReadDICOMCore
         return field;
     }
 
-    private RegularField readDicomAsVolumeTimeSteps(ArrayList<DICOMSortingEntry>[] entriesFrames) throws IOException, DicomException
+    private RegularField readDicomAsVolumesTimeSteps(DICOMSortingEntry[][][] entriesFramesV) throws IOException, DicomException
     {
-        if (entriesFrames == null || entriesFrames.length < 1) {
+        if (entriesFramesV == null || entriesFramesV.length < 1) {
             return null;
         }
 
-        ArrayList<DICOMSortingEntry> entries = entriesFrames[0];
+        DICOMSortingEntry[][] entriesV = entriesFramesV[0];
 
-        DicomInputStream dis = new DicomInputStream(new File(entries.get(0).getFilePath()));
+        DicomInputStream dis = new DicomInputStream(new File(entriesV[0][0].getFilePath()));
         AttributeList atl = new AttributeList();
         atl.read(dis, TagFromName.PixelData);
         dis.close();
 
-        dis = new DicomInputStream(new File(entries.get(entries.size() - 1).getFilePath()));
+        dis = new DicomInputStream(new File(entriesV[0][entriesV[0].length - 1].getFilePath()));
         AttributeList atlLast = new AttributeList();
         atlLast.read(dis, TagFromName.PixelData);
         dis.close();
 
         Attribute att;
-        int cols, rows, slices;
+        int cols, rows, slices, nVolumes;
         att = atl.get(TagFromName.Columns);
         cols = att.getSingleIntegerValueOrDefault(0);
         att = atl.get(TagFromName.Rows);
         rows = att.getSingleIntegerValueOrDefault(0);
-        slices = entries.size();
+        slices = entriesV[0].length;
+        nVolumes = entriesV.length;
 
         att = atl.get(TagFromName.PhotometricInterpretation);
         String photometricInterpretation = att.getSingleStringValueOrNull();
@@ -1515,8 +1525,7 @@ public class ReadDICOMCore
             progressModifier = 0.5f;
         }
 
-        for (int i = 0; i < entriesFrames.length; i++) {
-            DataArray[] outDataArray = null;
+        for (int i = 0; i < entriesFramesV.length; i++) {
             if (photometricInterpretation.equals("MONOCHROME1") || photometricInterpretation.equals("MONOCHROME2")) {
                 drc = new DicomReaderCoreMonochrome(histoArea);
             } else if (photometricInterpretation.equals("PALETTE COLOR")) {
@@ -1541,22 +1550,31 @@ public class ReadDICOMCore
                     fireStatusChanged(progress);
                 }
             });
-            outDataArray = drc.readDicomDataArray(entriesFrames[i], params.get(READ_AS), params.get(LOW), params.get(HIGH), dims, downsize, params.get(INPAINT_MISSING_SLICES), true, progressModifier);
+            
+            for (int nv = 0; nv < nVolumes; nv++) {
+                ArrayList<DICOMSortingEntry> tmpEntries = new ArrayList<>();
+                for (int j = 0; j < slices; j++) {
+                    tmpEntries.add(entriesFramesV[i][nv][j]);
+                }                        
+                DataArray[] tmpDataArray = drc.readDicomDataArray(tmpEntries, params.get(READ_AS), params.get(LOW), params.get(HIGH), dims, downsize, params.get(INPAINT_MISSING_SLICES), true, progressModifier);
 
-            if (outDataArray != null) {
-                for (int j = 0; j < outDataArray.length; j++) {
-                    if (outDataArray[j] != null) {
-                        outDataArray[j].setName("frame" + i + "_" + outDataArray[j].getName());
-                        if (params.get(READ_AS) == ReadDICOMShared.READ_AS_BYTES) {
-                               outDataArray[i].setPreferredRanges(0, 255, params.get(LOW), params.get(HIGH));
+                if (tmpDataArray != null) {
+                    for (int j = 0; j < tmpDataArray.length; j++) {
+                        if (tmpDataArray[j] != null) {
+                            tmpDataArray[j].setName("frame" + i + "_" + tmpDataArray[j].getName());
+                            if (params.get(READ_AS) == ReadDICOMShared.READ_AS_BYTES) {
+                                   tmpDataArray[i].setPreferredRanges(0, 255, params.get(LOW), params.get(HIGH));
+                            }
+                            if(nVolumes > 1)
+                                tmpDataArray[j].setName(tmpDataArray[j].getName()+"_"+nv);                                
+                            field.addComponent(tmpDataArray[j]);
                         }
-                        field.addComponent(outDataArray[j]);
                     }
                 }
             }
         }
 
-        int N = entries.size();
+        int N = slices;
         double w = cols, h = rows;
 
         double[] pixelSpacing = {1.0, 1.0};
