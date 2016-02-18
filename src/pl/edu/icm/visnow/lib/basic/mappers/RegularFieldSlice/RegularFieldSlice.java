@@ -40,6 +40,7 @@
 package pl.edu.icm.visnow.lib.basic.mappers.RegularFieldSlice;
 
 import java.util.Arrays;
+import javax.swing.JPanel;
 import org.apache.log4j.Logger;
 import pl.edu.icm.jscic.RegularField;
 import pl.edu.icm.visnow.engine.core.InputEgg;
@@ -138,6 +139,16 @@ public class RegularFieldSlice extends OutFieldVisualizationModule
         }
     }
 
+    /**
+     * Computation GUI setter.
+     * Set of a panel displayed in the "Computation" tab.
+     * 
+     * @param computeUI alternative GUI (alternative to default one instantiated in constructor)
+     */
+    public void setComputeUI(RegularFieldSliceGUI computeUI) {
+        this.computeUI = computeUI;
+    }
+    
     @Override
     public void onActive()
     {
