@@ -49,13 +49,25 @@ public class RegularFieldSliceGUI extends javax.swing.JPanel
     protected int[] dims = null;
 
     /**
-     * Creates new form EmptyVisnowModuleGUI
+     * Default constructor.
+     * Creates new form RegularFieldSliceGUI.
      */
     public RegularFieldSliceGUI()
     {
         initComponents();
     }
 
+    /**
+     * Empty constructor.
+     * Used, when RegularFieldSliceGUI is extended to other alternative GUI class
+     * (all of the Swing components are replaced - no initComponents() method should be called here - it should be called in subclass).
+     * 
+     * @param overrideComponents Doesn't matter if it's true or false - parameter is used only to differ signature from default constructor
+     */
+    public RegularFieldSliceGUI(boolean overrideComponents)
+    {
+    }
+    
     public void updateGUI(ParameterProxy p, boolean resetGUIControls)
     {
 

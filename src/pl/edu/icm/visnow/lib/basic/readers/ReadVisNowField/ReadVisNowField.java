@@ -271,7 +271,7 @@ public class ReadVisNowField extends OutFieldVisualizationModule
 
         return outField;
     }
-    
+
     /**
      * Reads a file in VisNow field format.
      *
@@ -279,7 +279,21 @@ public class ReadVisNowField extends OutFieldVisualizationModule
      * 
      * @return Field stored in a given file
      */ 
-    public Field readVnf(String filePath)
+    public Field readVnf(String filePath) {
+        ProgressAgent progressAgent = getProgressAgent(100 * schema.getFileSchemas().size());
+        return readVnf(filePath, progressAgent);        
+    }
+    
+    
+    /**
+     * Reads a file in VisNow field format.
+     *
+     * @param filePath path to file
+     * @param progressAgent progress agent to monitor read progress
+     * 
+     * @return Field stored in a given file
+     */ 
+    public static Field readVnf(String filePath, ProgressAgent progressAgent)
     {
         FieldIOSchema schema;
         Field outField;
@@ -300,8 +314,7 @@ public class ReadVisNowField extends OutFieldVisualizationModule
             outField = schema.getField();
         } catch (IOException e) {
             return null;
-        }
-        ProgressAgent progressAgent = getProgressAgent(100 * schema.getFileSchemas().size());
+        }        
         for (int i = 0; i < schema.getFileSchemas().size(); i++) {
             ReadFile rf = new ReadFile(outField, schema, i, schema.getFileSchemas().size(), false, null, progressAgent);
             if (!rf.isCorrect())
