@@ -38,13 +38,6 @@
 //</editor-fold>
 package pl.edu.icm.visnow.lib.basic.mappers.ObjectFlow;
 
-import java.awt.Component;
-import java.beans.PropertyChangeEvent;
-import java.beans.PropertyChangeListener;
-
-import javax.swing.event.ChangeEvent;
-import javax.swing.event.ChangeListener;
-import pl.edu.icm.jscic.Field;
 import org.apache.log4j.Logger;
 import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.render.FrameModificationEvent;
 import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.render.FrameModificationListener;
@@ -53,25 +46,25 @@ import pl.edu.icm.visnow.engine.core.ParameterProxy;
 import pl.edu.icm.visnow.engine.core.Parameters;
 import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.render.TimeRangeModificationEvent;
 import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.render.TimeRangeModificationListener;
-import pl.edu.icm.visnow.gui.widgets.FloatSubRangeSlider.ExtendedFloatSubRangeSlider;
 import static pl.edu.icm.visnow.lib.basic.mappers.ObjectFlow.ObjectFlowShared.*;
 
 /**
- * GUI class of time select/animate module (main module class is ObjectFlow)
+ * ObjectFlowGUI class of time select/animate module (main module class is ObjectFlow)
  * <p>
  * @author Krzysztof S. Nowinski (know@icm.edu.pl), University of Warsaw ICM
  * @author Jędrzej M. Nowosielski (jnow@icm.edu.pl), University of Warsaw ICM
  */
-public class GUI extends javax.swing.JPanel
+public class ObjectFlowGUI extends javax.swing.JPanel
 {
 
-    private static final Logger LOGGER = Logger.getLogger(GUI.class);
+    private static final Logger LOGGER = Logger.getLogger(ObjectFlowGUI.class);
     private Parameters parameters;
 
     /**
-     * Creates new form GUI
+     * Default constructor.
+     * Creates new form GUI.
      */
-    public GUI()
+    public ObjectFlowGUI()
     {
         initComponents();
         animationPanel.addListener(new FrameModificationListener()
@@ -91,9 +84,19 @@ public class GUI extends javax.swing.JPanel
                 parameters.set(START_TIME, e.getTLow(), END_TIME, e.getTHigh());
             }
         });
-
     }
 
+    /**
+     * Empty constructor.
+     * Used, when RegularFieldSliceGUI is extended to other alternative GUI class
+     * (all of the Swing components are replaced - no initComponents() method should be called here - it should be called in subclass).
+     * 
+     * @param overrideComponents Doesn't matter if it's true or false - parameter is used only to differ signature from default constructor
+     */
+    public ObjectFlowGUI(boolean overrideComponents)
+    {
+    }
+    
     /**
      * This method is called from within the constructor to
      * initialize the form.
@@ -132,7 +135,7 @@ public class GUI extends javax.swing.JPanel
 
         continuousUpdateBox.setFont(new java.awt.Font("Dialog", 0, 12)); // NOI18N
         java.util.ResourceBundle bundle = java.util.ResourceBundle.getBundle("pl/edu/icm/visnow/lib/basic/mappers/ObjectFlow/Bundle"); // NOI18N
-        continuousUpdateBox.setText(bundle.getString("GUI.continuousUpdateBox.text")); // NOI18N
+        continuousUpdateBox.setText(bundle.getString("ObjectFlowGUI.continuousUpdateBox.text")); // NOI18N
         continuousUpdateBox.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 continuousUpdateBoxActionPerformed(evt);
@@ -155,7 +158,6 @@ public class GUI extends javax.swing.JPanel
     private pl.edu.icm.visnow.lib.gui.AnimationPanel animationPanel;
     private javax.swing.JCheckBox continuousUpdateBox;
     private javax.swing.JPanel jPanel1;
-
     // End of variables declaration//GEN-END:variables
     /**
      * Sets new value of parameters
@@ -168,7 +170,7 @@ public class GUI extends javax.swing.JPanel
     }
 
     /**
-     * Updates GUI to represent current status of field/params
+     * Updates ObjectFlowGUI to represent current status of field/params
      * <p>
      * @param p
      * @param resetGUIControls

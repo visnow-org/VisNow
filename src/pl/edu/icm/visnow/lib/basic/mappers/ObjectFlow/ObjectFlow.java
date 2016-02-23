@@ -71,7 +71,7 @@ public class ObjectFlow extends OutFieldVisualizationModule
     public static InputEgg[] inputEggs = null;
     public static OutputEgg[] outputEggs = null;
     protected Field inField;
-    protected GUI computeUI = null;
+    protected ObjectFlowGUI computeUI = null;
     protected ObjectFlowShared params;
     protected RegularField inRegularField = null;
     protected IrregularField inIrregularField = null;
@@ -116,7 +116,7 @@ public class ObjectFlow extends OutFieldVisualizationModule
             @Override
             public void run()
             {
-                computeUI = new GUI();
+                computeUI = new ObjectFlowGUI();
                 ui.addComputeGUI(computeUI);
                 setPanel(ui);
                 computeUI.setParameters(parameters);
@@ -245,7 +245,7 @@ public class ObjectFlow extends OutFieldVisualizationModule
                 p = parameters.getReadOnlyClone();
             }
 
-            //3. update gui (GUI doesn't change parameters !!!!!!!!!!!!! - assuming correct set of parameters)
+            //3. update gui (ObjectFlowGUI doesn't change parameters !!!!!!!!!!!!! - assuming correct set of parameters)
             notifyGUIs(p, isDifferentField || isFromVNA(), false);
 
             //4. run computation and propagate
@@ -309,4 +309,14 @@ public class ObjectFlow extends OutFieldVisualizationModule
 //        //      if (params.isAdjusting())
 //        //         computeUI.getFrameRenderedListener().frameRendered(null);
 //    }
+
+    /**
+     * Computation ObjectFlowGUI setter.
+     * Set of a panel displayed in the "Computation" tab.
+     * 
+     * @param computeUI alternative ObjectFlowGUI (alternative to default one instantiated in constructor)
+     */
+    public void setComputeUI(ObjectFlowGUI computeUI) {
+        this.computeUI = computeUI;
+    }
 }
