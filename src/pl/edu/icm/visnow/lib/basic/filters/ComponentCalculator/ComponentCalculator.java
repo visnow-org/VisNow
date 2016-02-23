@@ -123,6 +123,7 @@ public class ComponentCalculator extends OutFieldVisualizationModule
             new Parameter<>(META_IS_GENERATOR, true),
             //
             new Parameter<>(INPUT_ALIASES, new String[]{}),
+            new Parameter<>(IGNORE_UNITS, true),
             new Parameter<>(RETAIN, false),
             //            new Parameter<>(META_FIELD_DIMENSION_LENGTHS, new int[]{2, 2}),
             new Parameter<>(META_COMPONENT_NAMES, new String[]{}),
@@ -334,7 +335,7 @@ public class ComponentCalculator extends OutFieldVisualizationModule
             if (out.getComponent(name) != null) {
                 throw new Exception("ERROR: wrong result variable name!");
             }
-            ArrayExpressionParser parser = new ArrayExpressionParser(nNodes, p.get(PRECISION) == Precision.DOUBLE, vars);
+            ArrayExpressionParser parser = new ArrayExpressionParser(nNodes, p.get(PRECISION) == Precision.DOUBLE, p.get(IGNORE_UNITS), vars);
 
             DataArray result = parser.evaluateExpr(expr);
             if (result != null) {
@@ -387,7 +388,7 @@ public class ComponentCalculator extends OutFieldVisualizationModule
                 if (inField.getComponent(name) != null) {
                     throw new Exception("ERROR: wrong result variable name!");
                 }
-                ArrayExpressionParser parser = new ArrayExpressionParser(nNodes, p.get(PRECISION) == Precision.DOUBLE, vars);
+                ArrayExpressionParser parser = new ArrayExpressionParser(nNodes, p.get(PRECISION) == Precision.DOUBLE, p.get(IGNORE_UNITS), vars);
                 DataArray da = parser.evaluateExpr(expr);
                 if (da != null) {
                     if(da.hasParent()) {

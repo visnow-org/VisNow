@@ -214,7 +214,7 @@ public class ArrayExpressionParserTest
                 int veclen_b = b.getVectorLength();
                 vars.put("b", b.name("b"));
                 //double precision
-                parser = new ArrayExpressionParser(N, true, vars);
+                parser = new ArrayExpressionParser(N, true, true, vars);
                 DataArray da = parser.evaluateExpr(expr);
                 int veclen = da.getVectorLength();
                 assertEquals(veclen_a + veclen_b, veclen);
@@ -258,7 +258,7 @@ public class ArrayExpressionParserTest
                     }
                 }
                 //single precision
-                parser = new ArrayExpressionParser(N, false, vars);
+                parser = new ArrayExpressionParser(N, false, true, vars);
                 da = parser.evaluateExpr(expr);
                 veclen = da.getVectorLength();
                 assertEquals(veclen_a + veclen_b, veclen);
@@ -320,7 +320,7 @@ public class ArrayExpressionParserTest
                 int veclen_b = b.getVectorLength();
                 vars.put("b", b.name("b"));
                 //double precision
-                parser = new ArrayExpressionParser(N, true, vars);
+                parser = new ArrayExpressionParser(N, true, true, vars);
                 DataArray da = parser.evaluateExpr(expr);
                 int veclen = da.getVectorLength();
                 assertEquals(FastMath.max(veclen_a, veclen_b), veclen);
@@ -356,7 +356,7 @@ public class ArrayExpressionParserTest
                     }
                 }
                 //single precision
-                parser = new ArrayExpressionParser(N, false, vars);
+                parser = new ArrayExpressionParser(N, false, true, vars);
                 da = parser.evaluateExpr(expr);
                 veclen = da.getVectorLength();
                 assertEquals(FastMath.max(veclen_a, veclen_b), veclen);
@@ -410,7 +410,7 @@ public class ArrayExpressionParserTest
                 int veclen_b = b.getVectorLength();
                 vars.put("b", b.name("b"));
                 //double precision
-                parser = new ArrayExpressionParser(N, true, vars);
+                parser = new ArrayExpressionParser(N, true, true, vars);
                 DataArray da = parser.evaluateExpr(expr);
                 int veclen = da.getVectorLength();
                 assertEquals(FastMath.max(veclen_a, veclen_b), veclen);
@@ -446,7 +446,7 @@ public class ArrayExpressionParserTest
                     }
                 }
                 //single precision
-                parser = new ArrayExpressionParser(N, false, vars);
+                parser = new ArrayExpressionParser(N, false, true, vars);
                 da = parser.evaluateExpr(expr);
                 veclen = da.getVectorLength();
                 assertEquals(FastMath.max(veclen_a, veclen_b), veclen);
@@ -500,7 +500,7 @@ public class ArrayExpressionParserTest
                 int veclen_b = b.getVectorLength();
                 vars.put("b", b.name("b"));
                 //double precision
-                parser = new ArrayExpressionParser(N, true, vars);
+                parser = new ArrayExpressionParser(N, true, true, vars);
                 DataArray da = parser.evaluateExpr(expr);
                 int veclen = da.getVectorLength();
                 assertEquals(veclen_a == veclen_b ? 1 : FastMath.max(veclen_a, veclen_b), veclen);
@@ -556,7 +556,7 @@ public class ArrayExpressionParserTest
                     }
                 }
                 //single precision
-                parser = new ArrayExpressionParser(N, false, vars);
+                parser = new ArrayExpressionParser(N, false, true, vars);
                 da = parser.evaluateExpr(expr);
                 veclen = da.getVectorLength();
                 assertEquals(veclen_a == veclen_b ? 1 : FastMath.max(veclen_a, veclen_b), veclen);
@@ -630,7 +630,7 @@ public class ArrayExpressionParserTest
                 int veclen_b = b.getVectorLength();
                 vars.put("b", b.name("b"));
                 //double precision
-                parser = new ArrayExpressionParser(N, true, vars);
+                parser = new ArrayExpressionParser(N, true, true, vars);
                 DataArray da = parser.evaluateExpr(expr);
                 int veclen = da.getVectorLength();
                 assertEquals(FastMath.max(veclen_a, veclen_b), veclen);
@@ -666,7 +666,7 @@ public class ArrayExpressionParserTest
                     }
                 }
                 //single precision
-                parser = new ArrayExpressionParser(N, false, vars);
+                parser = new ArrayExpressionParser(N, false, true, vars);
                 da = parser.evaluateExpr(expr);
                 veclen = da.getVectorLength();
                 assertEquals(FastMath.max(veclen_a, veclen_b), veclen);
@@ -720,7 +720,7 @@ public class ArrayExpressionParserTest
                 int veclen_b = b.getVectorLength();
                 vars.put("b", b.name("b"));
                 //double precision
-                parser = new ArrayExpressionParser(N, true, vars);
+                parser = new ArrayExpressionParser(N, true, true, vars);
                 DataArray da = parser.evaluateExpr(expr);
                 int veclen = da.getVectorLength();
                 assertEquals(FastMath.max(veclen_a, veclen_b), veclen);
@@ -756,7 +756,7 @@ public class ArrayExpressionParserTest
                     }
                 }
                 //single precision
-                parser = new ArrayExpressionParser(N, false, vars);
+                parser = new ArrayExpressionParser(N, false, true, vars);
                 da = parser.evaluateExpr(expr);
                 veclen = da.getVectorLength();
                 assertEquals(FastMath.max(veclen_a, veclen_b), veclen);
@@ -806,7 +806,7 @@ public class ArrayExpressionParserTest
             int veclen = a.getVectorLength();
             vars.put("a", a.name("a"));
             //double precision
-            parser = new ArrayExpressionParser(N, true, vars);
+            parser = new ArrayExpressionParser(N, true, true, vars);
             DataArray da = parser.evaluateExpr(expr);
             assertEquals(veclen, da.getVectorLength());
             assertTrue(da.getType() == DataArrayType.FIELD_DATA_DOUBLE || da.getType() == DataArrayType.FIELD_DATA_COMPLEX);
@@ -840,7 +840,7 @@ public class ArrayExpressionParserTest
                 }
             }
             //single precision
-            parser = new ArrayExpressionParser(N, false, vars);
+            parser = new ArrayExpressionParser(N, false, true, vars);
             da = parser.evaluateExpr(expr);
             assertEquals(veclen, da.getVectorLength());
             assertTrue(da.getType() == DataArrayType.FIELD_DATA_FLOAT || da.getType() == DataArrayType.FIELD_DATA_COMPLEX);
@@ -887,7 +887,7 @@ public class ArrayExpressionParserTest
             int veclen = a.getVectorLength();
             vars.put("a", a.name("a"));
             //double precision
-            parser = new ArrayExpressionParser(N, true, vars);
+            parser = new ArrayExpressionParser(N, true, true, vars);
             DataArray da = parser.evaluateExpr(expr);
             assertEquals(veclen, da.getVectorLength());
             assertTrue(da.getType() == DataArrayType.FIELD_DATA_DOUBLE || da.getType() == DataArrayType.FIELD_DATA_COMPLEX);
@@ -918,7 +918,7 @@ public class ArrayExpressionParserTest
                 }
             }
             //single precision
-            parser = new ArrayExpressionParser(N, false, vars);
+            parser = new ArrayExpressionParser(N, false, true, vars);
             da = parser.evaluateExpr(expr);
             assertEquals(veclen, da.getVectorLength());
             assertTrue(da.getType() == DataArrayType.FIELD_DATA_FLOAT || da.getType() == DataArrayType.FIELD_DATA_COMPLEX);
@@ -962,7 +962,7 @@ public class ArrayExpressionParserTest
             int veclen = a.getVectorLength();
             vars.put("a", a.name("a"));
             //double precision
-            parser = new ArrayExpressionParser(N, true, vars);
+            parser = new ArrayExpressionParser(N, true, true, vars);
             DataArray da = parser.evaluateExpr(expr);
             assertEquals(veclen, da.getVectorLength());
             assertTrue(da.getType() == DataArrayType.FIELD_DATA_DOUBLE || da.getType() == DataArrayType.FIELD_DATA_COMPLEX);
@@ -993,7 +993,7 @@ public class ArrayExpressionParserTest
                 }
             }
             //single precision
-            parser = new ArrayExpressionParser(N, false, vars);
+            parser = new ArrayExpressionParser(N, false, true, vars);
             da = parser.evaluateExpr(expr);
             assertEquals(veclen, da.getVectorLength());
             assertTrue(da.getType() == DataArrayType.FIELD_DATA_FLOAT || da.getType() == DataArrayType.FIELD_DATA_COMPLEX);
@@ -1037,7 +1037,7 @@ public class ArrayExpressionParserTest
             int veclen = a.getVectorLength();
             vars.put("a", a.name("a"));
             //double precision
-            parser = new ArrayExpressionParser(N, true, vars);
+            parser = new ArrayExpressionParser(N, true, true, vars);
             DataArray da = parser.evaluateExpr(expr);
             assertEquals(veclen, da.getVectorLength());
             assertTrue(da.getType() == DataArrayType.FIELD_DATA_DOUBLE || da.getType() == DataArrayType.FIELD_DATA_COMPLEX);
@@ -1068,7 +1068,7 @@ public class ArrayExpressionParserTest
                 }
             }
             //single precision
-            parser = new ArrayExpressionParser(N, false, vars);
+            parser = new ArrayExpressionParser(N, false, true, vars);
             da = parser.evaluateExpr(expr);
             assertEquals(veclen, da.getVectorLength());
             assertTrue(da.getType() == DataArrayType.FIELD_DATA_FLOAT || da.getType() == DataArrayType.FIELD_DATA_COMPLEX);
@@ -1112,7 +1112,7 @@ public class ArrayExpressionParserTest
             int veclen = a.getVectorLength();
             vars.put("a", a.name("a"));
             //double precision
-            parser = new ArrayExpressionParser(N, true, vars);
+            parser = new ArrayExpressionParser(N, true, true, vars);
             DataArray da = parser.evaluateExpr(expr);
             assertEquals(veclen, da.getVectorLength());
             assertTrue(da.getType() == DataArrayType.FIELD_DATA_DOUBLE || da.getType() == DataArrayType.FIELD_DATA_COMPLEX);
@@ -1143,7 +1143,7 @@ public class ArrayExpressionParserTest
                 }
             }
             //single precision
-            parser = new ArrayExpressionParser(N, false, vars);
+            parser = new ArrayExpressionParser(N, false, true, vars);
             da = parser.evaluateExpr(expr);
             assertEquals(veclen, da.getVectorLength());
             assertTrue(da.getType() == DataArrayType.FIELD_DATA_FLOAT || da.getType() == DataArrayType.FIELD_DATA_COMPLEX);
@@ -1187,7 +1187,7 @@ public class ArrayExpressionParserTest
             int veclen = a.getVectorLength();
             vars.put("a", a.name("a"));
             //double precision
-            parser = new ArrayExpressionParser(N, true, vars);
+            parser = new ArrayExpressionParser(N, true, true, vars);
             DataArray da = parser.evaluateExpr(expr);
             assertEquals(1, da.getVectorLength());
             assertTrue(da.getType() == DataArrayType.FIELD_DATA_DOUBLE);
@@ -1223,7 +1223,7 @@ public class ArrayExpressionParserTest
                 }
             }
             //single precision
-            parser = new ArrayExpressionParser(N, false, vars);
+            parser = new ArrayExpressionParser(N, false, true, vars);
             da = parser.evaluateExpr(expr);
             assertEquals(1, da.getVectorLength());
             assertTrue(da.getType() == DataArrayType.FIELD_DATA_FLOAT);
@@ -1272,7 +1272,7 @@ public class ArrayExpressionParserTest
             int veclen = a.getVectorLength();
             vars.put("a", a.name("a"));
             //double precision
-            parser = new ArrayExpressionParser(N, true, vars);
+            parser = new ArrayExpressionParser(N, true, true, vars);
             DataArray da = parser.evaluateExpr(expr);
             assertEquals(veclen, da.getVectorLength());
             assertTrue(da.getType() == DataArrayType.FIELD_DATA_DOUBLE || da.getType() == DataArrayType.FIELD_DATA_COMPLEX);
@@ -1303,7 +1303,7 @@ public class ArrayExpressionParserTest
                 }
             }
             //single precision
-            parser = new ArrayExpressionParser(N, false, vars);
+            parser = new ArrayExpressionParser(N, false, true, vars);
             da = parser.evaluateExpr(expr);
             assertEquals(veclen, da.getVectorLength());
             assertTrue(da.getType() == DataArrayType.FIELD_DATA_FLOAT || da.getType() == DataArrayType.FIELD_DATA_COMPLEX);
@@ -1347,7 +1347,7 @@ public class ArrayExpressionParserTest
             int veclen = a.getVectorLength();
             vars.put("a", a.name("a"));
             //double precision
-            parser = new ArrayExpressionParser(N, true, vars);
+            parser = new ArrayExpressionParser(N, true, true, vars);
             DataArray da = parser.evaluateExpr(expr);
             assertEquals(veclen, da.getVectorLength());
             assertTrue(da.getType() == DataArrayType.FIELD_DATA_DOUBLE || da.getType() == DataArrayType.FIELD_DATA_COMPLEX);
@@ -1378,7 +1378,7 @@ public class ArrayExpressionParserTest
                 }
             }
             //single precision
-            parser = new ArrayExpressionParser(N, false, vars);
+            parser = new ArrayExpressionParser(N, false, true, vars);
             da = parser.evaluateExpr(expr);
             assertEquals(veclen, da.getVectorLength());
             assertTrue(da.getType() == DataArrayType.FIELD_DATA_FLOAT || da.getType() == DataArrayType.FIELD_DATA_COMPLEX);
@@ -1422,7 +1422,7 @@ public class ArrayExpressionParserTest
             int veclen = a.getVectorLength();
             vars.put("a", a.name("a"));
             //double precision
-            parser = new ArrayExpressionParser(N, true, vars);
+            parser = new ArrayExpressionParser(N, true, true, vars);
             DataArray da = parser.evaluateExpr(expr);
             assertEquals(veclen, da.getVectorLength());
             assertTrue(da.getType() == DataArrayType.FIELD_DATA_DOUBLE || da.getType() == DataArrayType.FIELD_DATA_COMPLEX);
@@ -1453,7 +1453,7 @@ public class ArrayExpressionParserTest
                 }
             }
             //single precision
-            parser = new ArrayExpressionParser(N, false, vars);
+            parser = new ArrayExpressionParser(N, false, true, vars);
             da = parser.evaluateExpr(expr);
             assertEquals(veclen, da.getVectorLength());
             assertTrue(da.getType() == DataArrayType.FIELD_DATA_FLOAT || da.getType() == DataArrayType.FIELD_DATA_COMPLEX);
@@ -1497,7 +1497,7 @@ public class ArrayExpressionParserTest
             int veclen = a.getVectorLength();
             vars.put("a", a.name("a"));
             //double precision
-            parser = new ArrayExpressionParser(N, true, vars);
+            parser = new ArrayExpressionParser(N, true, true, vars);
             DataArray da = parser.evaluateExpr(expr);
             assertEquals(veclen, da.getVectorLength());
             assertTrue(da.getType() == DataArrayType.FIELD_DATA_DOUBLE || da.getType() == DataArrayType.FIELD_DATA_COMPLEX);
@@ -1528,7 +1528,7 @@ public class ArrayExpressionParserTest
                 }
             }
             //single precision
-            parser = new ArrayExpressionParser(N, false, vars);
+            parser = new ArrayExpressionParser(N, false, true, vars);
             da = parser.evaluateExpr(expr);
             assertEquals(veclen, da.getVectorLength());
             assertTrue(da.getType() == DataArrayType.FIELD_DATA_FLOAT || da.getType() == DataArrayType.FIELD_DATA_COMPLEX);
@@ -1572,7 +1572,7 @@ public class ArrayExpressionParserTest
             int veclen = a.getVectorLength();
             vars.put("a", a.name("a"));
             //double precision
-            parser = new ArrayExpressionParser(N, true, vars);
+            parser = new ArrayExpressionParser(N, true, true, vars);
             DataArray da = parser.evaluateExpr(expr);
             assertEquals(veclen, da.getVectorLength());
             assertTrue(da.getType() == DataArrayType.FIELD_DATA_DOUBLE || da.getType() == DataArrayType.FIELD_DATA_COMPLEX);
@@ -1603,7 +1603,7 @@ public class ArrayExpressionParserTest
                 }
             }
             //single precision
-            parser = new ArrayExpressionParser(N, false, vars);
+            parser = new ArrayExpressionParser(N, false, true, vars);
             da = parser.evaluateExpr(expr);
             assertEquals(veclen, da.getVectorLength());
             assertTrue(da.getType() == DataArrayType.FIELD_DATA_FLOAT || da.getType() == DataArrayType.FIELD_DATA_COMPLEX);
@@ -1647,7 +1647,7 @@ public class ArrayExpressionParserTest
             int veclen = a.getVectorLength();
             vars.put("a", a.name("a"));
             //double precision
-            parser = new ArrayExpressionParser(N, true, vars);
+            parser = new ArrayExpressionParser(N, true, true, vars);
             DataArray da = parser.evaluateExpr(expr);
             assertEquals(veclen, da.getVectorLength());
             assertTrue(da.getType() == DataArrayType.FIELD_DATA_DOUBLE || da.getType() == DataArrayType.FIELD_DATA_COMPLEX);
@@ -1678,7 +1678,7 @@ public class ArrayExpressionParserTest
                 }
             }
             //single precision
-            parser = new ArrayExpressionParser(N, false, vars);
+            parser = new ArrayExpressionParser(N, false, true, vars);
             da = parser.evaluateExpr(expr);
             assertEquals(veclen, da.getVectorLength());
             assertTrue(da.getType() == DataArrayType.FIELD_DATA_FLOAT || da.getType() == DataArrayType.FIELD_DATA_COMPLEX);
@@ -1725,7 +1725,7 @@ public class ArrayExpressionParserTest
             int veclen_a = a.getVectorLength();
             vars.put("a", a.name("a"));
             //double precision
-            parser = new ArrayExpressionParser(N, true, vars);
+            parser = new ArrayExpressionParser(N, true, true, vars);
             DataArray da = parser.evaluateExpr(expr);
             int veclen = a.getVectorLength();
             assertEquals(veclen, da.getVectorLength());
@@ -1744,7 +1744,7 @@ public class ArrayExpressionParserTest
                 }
             }
             //single precision
-            parser = new ArrayExpressionParser(N, false, vars);
+            parser = new ArrayExpressionParser(N, false, true, vars);
             da = parser.evaluateExpr(expr);
             veclen = a.getVectorLength();
             assertEquals(veclen, da.getVectorLength());
@@ -1786,7 +1786,7 @@ public class ArrayExpressionParserTest
                 int veclen_b = b.getVectorLength();
                 vars.put("b", b.name("b"));
                 //double precision
-                parser = new ArrayExpressionParser(N, true, vars);
+                parser = new ArrayExpressionParser(N, true, true, vars);
                 DataArray da = parser.evaluateExpr(expr);
                 int veclen = da.getVectorLength();
                 assertEquals(FastMath.max(veclen_a, veclen_b), veclen);
@@ -1807,7 +1807,7 @@ public class ArrayExpressionParserTest
                     }
                 }
                 //single precision
-                parser = new ArrayExpressionParser(N, false, vars);
+                parser = new ArrayExpressionParser(N, false, true, vars);
                 da = parser.evaluateExpr(expr);
                 veclen = da.getVectorLength();
                 assertEquals(FastMath.max(veclen_a, veclen_b), veclen);
@@ -1852,7 +1852,7 @@ public class ArrayExpressionParserTest
                 int veclen_b = b.getVectorLength();
                 vars.put("b", b.name("b"));
                 //double precision
-                parser = new ArrayExpressionParser(N, true, vars);
+                parser = new ArrayExpressionParser(N, true, true, vars);
                 DataArray da = parser.evaluateExpr(expr);
                 int veclen = da.getVectorLength();
                 assertEquals(FastMath.max(veclen_a, veclen_b), veclen);
@@ -1873,7 +1873,7 @@ public class ArrayExpressionParserTest
                     }
                 }
                 //single precision
-                parser = new ArrayExpressionParser(N, false, vars);
+                parser = new ArrayExpressionParser(N, false, true, vars);
                 da = parser.evaluateExpr(expr);
                 veclen = da.getVectorLength();
                 assertEquals(FastMath.max(veclen_a, veclen_b), veclen);
@@ -1918,7 +1918,7 @@ public class ArrayExpressionParserTest
                 int veclen_b = b.getVectorLength();
                 vars.put("b", b.name("b"));
                 //double precision
-                parser = new ArrayExpressionParser(N, true, vars);
+                parser = new ArrayExpressionParser(N, true, true, vars);
                 DataArray da = parser.evaluateExpr(expr);
                 int veclen = da.getVectorLength();
                 assertEquals(FastMath.max(veclen_a, veclen_b), veclen);
@@ -1939,7 +1939,7 @@ public class ArrayExpressionParserTest
                     }
                 }
                 //single precision
-                parser = new ArrayExpressionParser(N, false, vars);
+                parser = new ArrayExpressionParser(N, false, true, vars);
                 da = parser.evaluateExpr(expr);
                 veclen = da.getVectorLength();
                 assertEquals(FastMath.max(veclen_a, veclen_b), veclen);
@@ -1984,7 +1984,7 @@ public class ArrayExpressionParserTest
                 int veclen_b = b.getVectorLength();
                 vars.put("b", b.name("b"));
                 //double precision
-                parser = new ArrayExpressionParser(N, true, vars);
+                parser = new ArrayExpressionParser(N, true, true, vars);
                 DataArray da = parser.evaluateExpr(expr);
                 int veclen = da.getVectorLength();
                 assertEquals(FastMath.max(veclen_a, veclen_b), veclen);
@@ -2005,7 +2005,7 @@ public class ArrayExpressionParserTest
                     }
                 }
                 //single precision
-                parser = new ArrayExpressionParser(N, false, vars);
+                parser = new ArrayExpressionParser(N, false, true, vars);
                 da = parser.evaluateExpr(expr);
                 veclen = da.getVectorLength();
                 assertEquals(FastMath.max(veclen_a, veclen_b), veclen);
@@ -2050,7 +2050,7 @@ public class ArrayExpressionParserTest
                 int veclen_b = b.getVectorLength();
                 vars.put("b", b.name("b"));
                 //double precision
-                parser = new ArrayExpressionParser(N, true, vars);
+                parser = new ArrayExpressionParser(N, true, true, vars);
                 DataArray da = parser.evaluateExpr(expr);
                 int veclen = da.getVectorLength();
                 assertEquals(FastMath.max(veclen_a, veclen_b), veclen);
@@ -2086,7 +2086,7 @@ public class ArrayExpressionParserTest
                     }
                 }
                 //single precision
-                parser = new ArrayExpressionParser(N, false, vars);
+                parser = new ArrayExpressionParser(N, false, true, vars);
                 da = parser.evaluateExpr(expr);
                 veclen = da.getVectorLength();
                 assertEquals(FastMath.max(veclen_a, veclen_b), veclen);
@@ -2140,7 +2140,7 @@ public class ArrayExpressionParserTest
                 int veclen_b = b.getVectorLength();
                 vars.put("b", b.name("b"));
                 //double precision
-                parser = new ArrayExpressionParser(N, true, vars);
+                parser = new ArrayExpressionParser(N, true, true, vars);
                 DataArray da = parser.evaluateExpr(expr);
                 int veclen = da.getVectorLength();
                 assertEquals(FastMath.max(veclen_a, veclen_b), veclen);
@@ -2176,7 +2176,7 @@ public class ArrayExpressionParserTest
                     }
                 }
                 //single precision
-                parser = new ArrayExpressionParser(N, false, vars);
+                parser = new ArrayExpressionParser(N, false, true, vars);
                 da = parser.evaluateExpr(expr);
                 veclen = da.getVectorLength();
                 assertEquals(FastMath.max(veclen_a, veclen_b), veclen);
@@ -2228,7 +2228,7 @@ public class ArrayExpressionParserTest
             }
             vars.put("a", a.name("a"));
             //double precision
-            parser = new ArrayExpressionParser(N, true, vars);
+            parser = new ArrayExpressionParser(N, true, true, vars);
             DataArray da = parser.evaluateExpr(expr);
             int veclen = a.getVectorLength();
             assertEquals(veclen, da.getVectorLength());
@@ -2253,7 +2253,7 @@ public class ArrayExpressionParserTest
                 }
             }
             //single precision
-            parser = new ArrayExpressionParser(N, false, vars);
+            parser = new ArrayExpressionParser(N, false, true, vars);
             da = parser.evaluateExpr(expr);
             veclen = a.getVectorLength();
             assertEquals(veclen, da.getVectorLength());
@@ -2293,7 +2293,7 @@ public class ArrayExpressionParserTest
             }
             vars.put("a", a.name("a"));
             //double precision
-            parser = new ArrayExpressionParser(N, true, vars);
+            parser = new ArrayExpressionParser(N, true, true, vars);
             DataArray da = parser.evaluateExpr(expr);
             int veclen = a.getVectorLength();
             assertEquals(veclen, da.getVectorLength());
@@ -2310,7 +2310,7 @@ public class ArrayExpressionParserTest
                 }
             }
             //single precision
-            parser = new ArrayExpressionParser(N, false, vars);
+            parser = new ArrayExpressionParser(N, false, true, vars);
             da = parser.evaluateExpr(expr);
             veclen = a.getVectorLength();
             assertEquals(veclen, da.getVectorLength());

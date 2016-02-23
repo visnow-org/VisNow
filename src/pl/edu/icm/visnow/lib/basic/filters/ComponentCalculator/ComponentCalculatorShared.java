@@ -62,6 +62,8 @@ public class ComponentCalculatorShared
     //length = 
     static final ParameterName<String[]> INPUT_ALIASES = new ParameterName("Input field component aliases");
 
+    static final ParameterName<Boolean> IGNORE_UNITS = new ParameterName("Ignore units");
+
     static final ParameterName<Boolean> RETAIN = new ParameterName("Retain");
     //not-null, length = 1, 2 or 3
 //    static final ParameterName<int[]> META_FIELD_DIMENSION_LENGTHS = new ParameterName("META dimension lengths");

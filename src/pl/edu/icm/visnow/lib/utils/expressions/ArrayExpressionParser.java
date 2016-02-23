@@ -66,13 +66,15 @@ public class ArrayExpressionParser
     private static final Logger LOGGER = Logger.getLogger(ArrayExpressionParser.class);
 
     private final boolean doublePrecision;
+    private final boolean ignoreUnits;
     private final Map<String, DataArray> VARIABLES = new HashMap<>();
     private long dataSize;
 
-    public ArrayExpressionParser(long dataSize, boolean doublePrecision, Map<String, DataArray> variables)
+    public ArrayExpressionParser(long dataSize, boolean doublePrecision, boolean ignoreUnits, Map<String, DataArray> variables)
     {
         this.dataSize = dataSize;
         this.doublePrecision = doublePrecision;
+        this.ignoreUnits = ignoreUnits;
         ArrayList<String> vars = new ArrayList<>();
         vars.addAll(variables.keySet());
         if (!vars.isEmpty()) {
@@ -163,7 +165,7 @@ public class ArrayExpressionParser
                     }
                 }
 
-                DataArray result = op.evaluate(dataSize, doublePrecision, args);
+                DataArray result = op.evaluate(dataSize, doublePrecision, ignoreUnits, args);
                 stack.push(result);
             }
         }
@@ -439,7 +441,7 @@ public class ArrayExpressionParser
         for (int i = 0; i < vars.length; i++) {
             variables.put(vars[i], null);
         }
-        ArrayExpressionParser parser = new ArrayExpressionParser(1, false, variables);
+        ArrayExpressionParser parser = new ArrayExpressionParser(1, false, true, variables);
 
         ArrayList<String> out = new ArrayList<>();
         for (int n = 0; n < expressions.length; n++) {
