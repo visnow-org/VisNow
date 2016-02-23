@@ -161,14 +161,12 @@ public class ExpressionOperators
                             throw new IllegalArgumentException("Incompatible or invalid units: " + da1.getUnit() + " and " + da2.getUnit());
                         }
                         outUnit = UnitUtils.getDerivedUnit(da1.getUnit());
-                        if (!UnitUtils.areSameUnits(da1.getUnit(), da2.getUnit())) {
-                            if (doublePrecision) {
-                                da1 = UnitUtils.deepUnitConvertD(da1, outUnit);
-                                da2 = UnitUtils.deepUnitConvertD(da2, outUnit);
-                            } else {
-                                da1 = UnitUtils.deepUnitConvertF(da1, outUnit);
-                                da2 = UnitUtils.deepUnitConvertF(da2, outUnit);
-                            }
+                        if (doublePrecision) {
+                            da1 = UnitUtils.deepUnitConvertD(da1, outUnit);
+                            da2 = UnitUtils.deepUnitConvertD(da2, outUnit);
+                        } else {
+                            da1 = UnitUtils.deepUnitConvertF(da1, outUnit);
+                            da2 = UnitUtils.deepUnitConvertF(da2, outUnit);
                         }
                     } else if (!(da1.isUnitless() && da2.isUnitless())) {
                         throw new IllegalArgumentException("Incompatible or invalid units: " + da1.getUnit() + " and " + da2.getUnit());
@@ -470,10 +468,19 @@ public class ExpressionOperators
             @Override
             public DataArray evaluate(long length, boolean doublePrecision, boolean ignoreUnits, DataArray[] args)
             {
-                if (doublePrecision) {
-                    return DataArrayArithmetics.powD(args[1], args[0], ignoreUnits);
-                } else {
-                    return DataArrayArithmetics.powF(args[1], args[0], ignoreUnits);
+                if(args[0].isConstant() && (ignoreUnits || args[0].isUnitless())) {
+                    if (doublePrecision) {
+                        return DataArrayArithmetics.powD(args[1], args[0].getDoubleElement(0)[0], ignoreUnits);
+                    } else {
+                        return DataArrayArithmetics.powF(args[1], args[0].getFloatElement(0)[0], ignoreUnits);
+                    }
+                }
+                else {
+                    if (doublePrecision) {
+                        return DataArrayArithmetics.powD(args[1], args[0], ignoreUnits);
+                    } else {
+                        return DataArrayArithmetics.powF(args[1], args[0], ignoreUnits);
+                    }
                 }
             }
             //</editor-fold>
@@ -817,14 +824,12 @@ public class ExpressionOperators
                                 throw new IllegalArgumentException("Incompatible or invalid units: " + da1.getUnit() + " and " + da2.getUnit());
                             }
                             outUnit = UnitUtils.getDerivedUnit(da1.getUnit());
-                            if (!UnitUtils.areSameUnits(da1.getUnit(), da2.getUnit())) {
-                                if (doublePrecision) {
-                                    da1 = UnitUtils.deepUnitConvertD(da1, outUnit);
-                                    da2 = UnitUtils.deepUnitConvertD(da2, outUnit);
-                                } else {
-                                    da1 = UnitUtils.deepUnitConvertF(da1, outUnit);
-                                    da2 = UnitUtils.deepUnitConvertF(da2, outUnit);
-                                }
+                            if (doublePrecision) {
+                                da1 = UnitUtils.deepUnitConvertD(da1, outUnit);
+                                da2 = UnitUtils.deepUnitConvertD(da2, outUnit);
+                            } else {
+                                da1 = UnitUtils.deepUnitConvertF(da1, outUnit);
+                                da2 = UnitUtils.deepUnitConvertF(da2, outUnit);
                             }
                         } else if (!(da1.isUnitless() && da2.isUnitless())) {
                             throw new IllegalArgumentException("Incompatible or invalid units: " + da1.getUnit() + " and " + da2.getUnit());
@@ -1092,14 +1097,12 @@ public class ExpressionOperators
                                 throw new IllegalArgumentException("Incompatible or invalid units: " + da1.getUnit() + " and " + da2.getUnit());
                             }
                             outUnit = UnitUtils.getDerivedUnit(da1.getUnit());
-                            if (!UnitUtils.areSameUnits(da1.getUnit(), da2.getUnit())) {
-                                if (doublePrecision) {
-                                    da1 = UnitUtils.deepUnitConvertD(da1, outUnit);
-                                    da2 = UnitUtils.deepUnitConvertD(da2, outUnit);
-                                } else {
-                                    da1 = UnitUtils.deepUnitConvertF(da1, outUnit);
-                                    da2 = UnitUtils.deepUnitConvertF(da2, outUnit);
-                                }
+                            if (doublePrecision) {
+                                da1 = UnitUtils.deepUnitConvertD(da1, outUnit);
+                                da2 = UnitUtils.deepUnitConvertD(da2, outUnit);
+                            } else {
+                                da1 = UnitUtils.deepUnitConvertF(da1, outUnit);
+                                da2 = UnitUtils.deepUnitConvertF(da2, outUnit);
                             }
                         } else if (!(da1.isUnitless() && da2.isUnitless())) {
                             throw new IllegalArgumentException("Incompatible or invalid units: " + da1.getUnit() + " and " + da2.getUnit());
@@ -1367,14 +1370,12 @@ public class ExpressionOperators
                                 throw new IllegalArgumentException("Incompatible or invalid units: " + da1.getUnit() + " and " + da2.getUnit());
                             }
                             outUnit = UnitUtils.getDerivedUnit(da1.getUnit());
-                            if (!UnitUtils.areSameUnits(da1.getUnit(), da2.getUnit())) {
-                                if (doublePrecision) {
-                                    da1 = UnitUtils.deepUnitConvertD(da1, outUnit);
-                                    da2 = UnitUtils.deepUnitConvertD(da2, outUnit);
-                                } else {
-                                    da1 = UnitUtils.deepUnitConvertF(da1, outUnit);
-                                    da2 = UnitUtils.deepUnitConvertF(da2, outUnit);
-                                }
+                            if (doublePrecision) {
+                                da1 = UnitUtils.deepUnitConvertD(da1, outUnit);
+                                da2 = UnitUtils.deepUnitConvertD(da2, outUnit);
+                            } else {
+                                da1 = UnitUtils.deepUnitConvertF(da1, outUnit);
+                                da2 = UnitUtils.deepUnitConvertF(da2, outUnit);
                             }
                         } else if (!(da1.isUnitless() && da2.isUnitless())) {
                             throw new IllegalArgumentException("Incompatible or invalid units: " + da1.getUnit() + " and " + da2.getUnit());
@@ -1641,19 +1642,18 @@ public class ExpressionOperators
                                 throw new IllegalArgumentException("Incompatible or invalid units: " + da1.getUnit() + " and " + da2.getUnit());
                             }
                             outUnit = UnitUtils.getDerivedUnit(da1.getUnit());
-                            if (!UnitUtils.areSameUnits(da1.getUnit(), da2.getUnit())) {
-                                if (doublePrecision) {
-                                    da1 = UnitUtils.deepUnitConvertD(da1, outUnit);
-                                    da2 = UnitUtils.deepUnitConvertD(da2, outUnit);
-                                } else {
-                                    da1 = UnitUtils.deepUnitConvertF(da1, outUnit);
-                                    da2 = UnitUtils.deepUnitConvertF(da2, outUnit);
-                                }
+                            if (doublePrecision) {
+                                da1 = UnitUtils.deepUnitConvertD(da1, outUnit);
+                                da2 = UnitUtils.deepUnitConvertD(da2, outUnit);
+                            } else {
+                                da1 = UnitUtils.deepUnitConvertF(da1, outUnit);
+                                da2 = UnitUtils.deepUnitConvertF(da2, outUnit);
                             }
                         } else if (!(da1.isUnitless() && da2.isUnitless())) {
                             throw new IllegalArgumentException("Incompatible or invalid units: " + da1.getUnit() + " and " + da2.getUnit());
                         }
                     }
+
                     td1 = da1.getTimeData();
                     td2 = da2.getTimeData();
                     out_type = doublePrecision ? LargeArrayType.DOUBLE : LargeArrayType.FLOAT;
@@ -1904,7 +1904,6 @@ public class ExpressionOperators
                 final int veclen1 = da1.getVectorLength();
                 final int veclen2 = da2.getVectorLength();
                 long len = da1.getNElements();
-
                 String outUnit = "1";
                 if (!ignoreUnits) {
                     if (!da1.isUnitless() && !da2.isUnitless()) {
@@ -1912,14 +1911,12 @@ public class ExpressionOperators
                             throw new IllegalArgumentException("Incompatible or invalid units: " + da1.getUnit() + " and " + da2.getUnit());
                         }
                         outUnit = UnitUtils.getDerivedUnit(da1.getUnit());
-                        if (!UnitUtils.areSameUnits(da1.getUnit(), da2.getUnit())) {
-                            if (doublePrecision) {
-                                da1 = UnitUtils.deepUnitConvertD(da1, outUnit);
-                                da2 = UnitUtils.deepUnitConvertD(da2, outUnit);
-                            } else {
-                                da1 = UnitUtils.deepUnitConvertF(da1, outUnit);
-                                da2 = UnitUtils.deepUnitConvertF(da2, outUnit);
-                            }
+                        if (doublePrecision) {
+                            da1 = UnitUtils.deepUnitConvertD(da1, outUnit);
+                            da2 = UnitUtils.deepUnitConvertD(da2, outUnit);
+                        } else {
+                            da1 = UnitUtils.deepUnitConvertF(da1, outUnit);
+                            da2 = UnitUtils.deepUnitConvertF(da2, outUnit);
                         }
                     } else if (!(da1.isUnitless() && da2.isUnitless())) {
                         throw new IllegalArgumentException("Incompatible or invalid units: " + da1.getUnit() + " and " + da2.getUnit());
@@ -2319,14 +2316,12 @@ public class ExpressionOperators
                             throw new IllegalArgumentException("Incompatible or invalid units: " + da1.getUnit() + " and " + da2.getUnit());
                         }
                         outUnit = UnitUtils.getDerivedUnit(da1.getUnit());
-                        if (!UnitUtils.areSameUnits(da1.getUnit(), da2.getUnit())) {
-                            if (doublePrecision) {
-                                da1 = UnitUtils.deepUnitConvertD(da1, outUnit);
-                                da2 = UnitUtils.deepUnitConvertD(da2, outUnit);
-                            } else {
-                                da1 = UnitUtils.deepUnitConvertF(da1, outUnit);
-                                da2 = UnitUtils.deepUnitConvertF(da2, outUnit);
-                            }
+                        if (doublePrecision) {
+                            da1 = UnitUtils.deepUnitConvertD(da1, outUnit);
+                            da2 = UnitUtils.deepUnitConvertD(da2, outUnit);
+                        } else {
+                            da1 = UnitUtils.deepUnitConvertF(da1, outUnit);
+                            da2 = UnitUtils.deepUnitConvertF(da2, outUnit);
                         }
                     } else if (!(da1.isUnitless() && da2.isUnitless())) {
                         throw new IllegalArgumentException("Incompatible or invalid units: " + da1.getUnit() + " and " + da2.getUnit());
