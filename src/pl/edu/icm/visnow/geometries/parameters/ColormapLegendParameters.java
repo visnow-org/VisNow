@@ -57,7 +57,7 @@ public class ColormapLegendParameters
     protected int Position = ColormapLegend.NONE;
     protected float w = .3f, l = .08f, x = .16f, y = .16f;
     protected Color color = Color.GRAY;
-    protected int fontSize = 14;
+    protected int fontSize = 16;
     
     public ColormapLegendParameters()
     {
