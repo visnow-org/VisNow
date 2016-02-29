@@ -39,7 +39,6 @@ package pl.edu.icm.visnow.lib.utils.expressions;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 import java.util.Stack;
 import java.util.regex.Matcher;
@@ -47,11 +46,9 @@ import java.util.regex.Pattern;
 import static pl.edu.icm.visnow.lib.utils.expressions.ExpressionOperators.*;
 import static org.apache.commons.math3.util.FastMath.*;
 import org.apache.log4j.Logger;
-import pl.edu.icm.jlargearrays.LargeArray;
-import pl.edu.icm.jlargearrays.LargeArrayUtils;
-import pl.edu.icm.jscic.TimeData;
 import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.jscic.dataarrays.DataArrayType;
+import pl.edu.icm.jscic.utils.PhysicalConstants;
 
 /**
  *
@@ -77,9 +74,10 @@ public class ArrayExpressionParser
         this.ignoreUnits = ignoreUnits;
         ArrayList<String> vars = new ArrayList<>();
         vars.addAll(variables.keySet());
-        if (!vars.isEmpty()) {
-            VARIABLES.put("PI", DataArray.createConstant(doublePrecision ? DataArrayType.FIELD_DATA_DOUBLE : DataArrayType.FIELD_DATA_FLOAT, dataSize, PI));
-            VARIABLES.put("E", DataArray.createConstant(doublePrecision ? DataArrayType.FIELD_DATA_DOUBLE : DataArrayType.FIELD_DATA_FLOAT, dataSize, E));
+        VARIABLES.put("PI", DataArray.createConstant(doublePrecision ? DataArrayType.FIELD_DATA_DOUBLE : DataArrayType.FIELD_DATA_FLOAT, dataSize, PI));
+        VARIABLES.put("E", DataArray.createConstant(doublePrecision ? DataArrayType.FIELD_DATA_DOUBLE : DataArrayType.FIELD_DATA_FLOAT, dataSize, E));
+        for (PhysicalConstants var : PhysicalConstants.values()) {
+            VARIABLES.put(var.getSymbol(), DataArray.createConstant(doublePrecision ? DataArrayType.FIELD_DATA_DOUBLE : DataArrayType.FIELD_DATA_FLOAT, dataSize, var.getValue(), var.getSymbol(), var.getUnit(), null));
         }
         VARIABLES.putAll(variables);
     }
@@ -192,7 +190,7 @@ public class ArrayExpressionParser
         throw new IllegalArgumentException("ERROR evaluating expression");
     }
 
-    private DataArray getVariable(String name, boolean remap) 
+    private DataArray getVariable(String name, boolean remap)
     {
         if (remap && (name.contains(".") || name.equals("x") || name.equals("y") || name.equals("z")) &&
             !(name.equals("index.i") || name.equals("index.j") || name.equals("index.k"))) {
@@ -216,7 +214,7 @@ public class ArrayExpressionParser
             throw new IllegalArgumentException("ERROR: No such variable " + name);
     }
 
-    public DataArray evaluateExpr(String expr) 
+    public DataArray evaluateExpr(String expr)
     {
 
         String str = preprocessExpr(expr);
