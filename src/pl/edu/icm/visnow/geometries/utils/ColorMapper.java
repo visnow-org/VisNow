@@ -110,7 +110,7 @@ public class ColorMapper
             }
         }
     }
-    
+
     public static byte[] mapColorsIndexed(DataContainer data, DataMappingParams dataMappingParams,
                                           long[] indices, Color3f col, byte[] colors)
     {
@@ -171,8 +171,8 @@ public class ColorMapper
             return colors;
         }
         if (colData.getUserData(0).equalsIgnoreCase("colors") &&
-                colData.getType() == DataArrayType.FIELD_DATA_BYTE &&
-                colData.getVectorLength() >= 3) {
+            colData.getType() == DataArrayType.FIELD_DATA_BYTE &&
+            colData.getVectorLength() >= 3) {
             int vlen = colData.getVectorLength();
             for (int i = 0; i < nInd; i++) {
                 float[] lc = colData.getFloatElement(indices[i]);
@@ -216,7 +216,7 @@ public class ColorMapper
             colors[i] = (byte) 255;
 
         if (dataMappingParams.getColorMapModification() == DataMappingParams.SAT_MAP_MODIFICATION ||
-                dataMappingParams.getColorMapModification() == DataMappingParams.VAL_MAP_MODIFICATION) {
+            dataMappingParams.getColorMapModification() == DataMappingParams.VAL_MAP_MODIFICATION) {
             boolean modSat = (dataMappingParams.getColorMapModification() == DataMappingParams.SAT_MAP_MODIFICATION);
             colData = data.getComponent(modParams.getDataComponentName());
             if (colData == null)
@@ -295,7 +295,7 @@ public class ColorMapper
                         cIndex = 3 * (((int) (d * (v - low) + 1000 * nColors)) % nColors);
                 for (int j = 0, l = 4 * i; j < 3; j++, l++)
                     colors[l] = (byte) (0xff & (int) ((1 - blendRatio) * (0xff & colors[l]) +
-                            blendRatio * (0xff & colorMapLUT[cIndex + j])));
+                        blendRatio * (0xff & colorMapLUT[cIndex + j])));
             }
         }
         for (int i = 3; i < colors.length; i += 4)
@@ -363,8 +363,8 @@ public class ColorMapper
             return colors;
         }
         if (colData.getUserData(0).equalsIgnoreCase("colors") &&
-                colData.getType() == DataArrayType.FIELD_DATA_BYTE &&
-                colData.getVectorLength() >= 3) {
+            colData.getType() == DataArrayType.FIELD_DATA_BYTE &&
+            colData.getVectorLength() >= 3) {
             byte[] cData = (byte[]) colData.getRawArray().getData();
             int vlen = colData.getVectorLength();
             for (int i = 0; i < nInd; i++)
@@ -406,6 +406,7 @@ public class ColorMapper
             case FIELD_DATA_LOGIC:
             case FIELD_DATA_SHORT:
             case FIELD_DATA_INT:
+            case FIELD_DATA_LONG:
             case FIELD_DATA_FLOAT:
             case FIELD_DATA_DOUBLE:
             case FIELD_DATA_STRING:
@@ -489,7 +490,7 @@ public class ColorMapper
             colors[i] = (byte) 255;
 
         if ((dataMappingParams.getColorMapModification() == DataMappingParams.SAT_MAP_MODIFICATION ||
-                dataMappingParams.getColorMapModification() == DataMappingParams.VAL_MAP_MODIFICATION) && modParams != null) {
+            dataMappingParams.getColorMapModification() == DataMappingParams.VAL_MAP_MODIFICATION) && modParams != null) {
             boolean modSat = (dataMappingParams.getColorMapModification() == DataMappingParams.SAT_MAP_MODIFICATION);
             colData = data.getComponent(modParams.getDataComponentName());
             if (colData == null)
@@ -545,6 +546,7 @@ public class ColorMapper
                 case FIELD_DATA_LOGIC:
                 case FIELD_DATA_SHORT:
                 case FIELD_DATA_INT:
+                case FIELD_DATA_LONG:
                 case FIELD_DATA_FLOAT:
                 case FIELD_DATA_DOUBLE:
                 case FIELD_DATA_STRING:
@@ -706,12 +708,13 @@ public class ColorMapper
                             cIndex = 3 * (((int) (d * (v - low) + 1000 * nColors)) % nColors);
                         for (int j = 0, l = 4 * i; j < 3; j++, l++)
                             colors[l] = (byte) (0xff & (int) ((1 - blendRatio) * (0xff & colors[l]) +
-                                    blendRatio * (0xff & colorMapLUT[cIndex + j])));
+                                blendRatio * (0xff & colorMapLUT[cIndex + j])));
                     }
                     break;
                 case FIELD_DATA_LOGIC:
                 case FIELD_DATA_SHORT:
                 case FIELD_DATA_INT:
+                case FIELD_DATA_LONG:
                 case FIELD_DATA_FLOAT:
                 case FIELD_DATA_DOUBLE:
                 case FIELD_DATA_STRING:
@@ -731,7 +734,7 @@ public class ColorMapper
                             cIndex = 3 * (((int) (d * (v - low) + 1000 * nColors)) % nColors);
                         for (int j = 0, l = 4 * i; j < 3; j++, l++)
                             colors[l] = (byte) (0xff & (int) ((1 - blendRatio) * (0xff & colors[l]) +
-                                    blendRatio * (0xff & colorMapLUT[cIndex + j])));
+                                blendRatio * (0xff & colorMapLUT[cIndex + j])));
                     }
                     break;
                 case FIELD_DATA_COMPLEX:
@@ -756,7 +759,7 @@ public class ColorMapper
                             cIndex = 3 * (((int) (d * (v - low) + 1000 * nColors)) % nColors);
                         for (int j = 0, l = 4 * i; j < 3; j++, l++)
                             colors[l] = (byte) (0xff & (int) ((1 - blendRatio) * (0xff & colors[l]) +
-                                    blendRatio * (0xff & colorMapLUT[cIndex + j])));
+                                blendRatio * (0xff & colorMapLUT[cIndex + j])));
                     }
                     break;
                 case FIELD_DATA_OBJECT:
@@ -778,7 +781,7 @@ public class ColorMapper
                             cIndex = 3 * (((int) (d * (v - low) + 1000 * nColors)) % nColors);
                         for (int j = 0, l = 4 * i; j < 3; j++, l++)
                             colors[l] = (byte) (0xff & (int) ((1 - blendRatio) * (0xff & colors[l]) +
-                                    blendRatio * (0xff & colorMapLUT[cIndex + j])));
+                                blendRatio * (0xff & colorMapLUT[cIndex + j])));
                     }
                     break;
                 default:
@@ -806,8 +809,8 @@ public class ColorMapper
         for (int i = 0; i < rgbParams.length; i++)
             components[i] = data.getComponent(rgbParams[i].getDataComponentName());
         if ((components[0] == null || !components[0].isNumeric()) &&
-                (components[1] == null || !components[1].isNumeric()) &&
-                (components[1] == null || !components[1].isNumeric())) {
+            (components[1] == null || !components[1].isNumeric()) &&
+            (components[1] == null || !components[1].isNumeric())) {
             byte[] bc = new byte[]{
                 (byte) (0xff & col.get().getRed()),
                 (byte) (0xff & col.get().getGreen()),
@@ -857,6 +860,7 @@ public class ColorMapper
                 case FIELD_DATA_LOGIC:
                 case FIELD_DATA_SHORT:
                 case FIELD_DATA_INT:
+                case FIELD_DATA_LONG:
                 case FIELD_DATA_FLOAT:
                 case FIELD_DATA_DOUBLE:
                 case FIELD_DATA_STRING:
@@ -966,16 +970,16 @@ public class ColorMapper
         ComponentColorMap modMap = dataMappingParams.getColorMap0();
         ColorComponentParams modParams = null;
         switch (dataMappingParams.getColorMapModification()) {
-        case DataMappingParams.SAT_MAP_MODIFICATION:
-            modParams = dataMappingParams.getSatParams();
-            break;
-        case DataMappingParams.VAL_MAP_MODIFICATION:
-            modParams = dataMappingParams.getValParams();
-            break;
-        case DataMappingParams.BLEND_MAP_MODIFICATION:
-            modMap = dataMappingParams.getColorMap1();
-            break;
-        default:
+            case DataMappingParams.SAT_MAP_MODIFICATION:
+                modParams = dataMappingParams.getSatParams();
+                break;
+            case DataMappingParams.VAL_MAP_MODIFICATION:
+                modParams = dataMappingParams.getValParams();
+                break;
+            case DataMappingParams.BLEND_MAP_MODIFICATION:
+                modMap = dataMappingParams.getColorMap1();
+                break;
+            default:
         }
         boolean wrapCMap = cMap.isWrap();
         DataArray colData = null;
@@ -994,8 +998,8 @@ public class ColorMapper
             return colors;
         }
         if (colData.getUserData(0).equalsIgnoreCase("colors") &&
-                colData.getType() == DataArrayType.FIELD_DATA_BYTE &&
-                colData.getVectorLength() == 3) {
+            colData.getType() == DataArrayType.FIELD_DATA_BYTE &&
+            colData.getVectorLength() == 3) {
             byte[] cData = (byte[]) colData.getRawArray().getData();
             for (int i = start, k = 4 * tStart, l = 3 * start; i < end; i++) {
                 for (int j = 0; j < 3; j++, k++, l++)
@@ -1006,8 +1010,8 @@ public class ColorMapper
             return colors;
         }
         if (colData.getUserData(0).equalsIgnoreCase("colors") &&
-                colData.getType() == DataArrayType.FIELD_DATA_BYTE &&
-                colData.getVectorLength() == 4) {
+            colData.getType() == DataArrayType.FIELD_DATA_BYTE &&
+            colData.getVectorLength() == 4) {
             byte[] cData = (byte[]) colData.getRawArray().getData();
             System.arraycopy(cData, 4 * start, colors, 4 * tStart, 4 * (end - start));
             return colors;
@@ -1044,6 +1048,7 @@ public class ColorMapper
             case FIELD_DATA_LOGIC:
             case FIELD_DATA_SHORT:
             case FIELD_DATA_INT:
+            case FIELD_DATA_LONG:
             case FIELD_DATA_FLOAT:
             case FIELD_DATA_DOUBLE:
             case FIELD_DATA_STRING:
@@ -1070,7 +1075,8 @@ public class ColorMapper
             case FIELD_DATA_COMPLEX:
                 float[] reData = (float[]) ((ComplexDataArray) colData).getFloatRealArray().getData();
                 float[] imData = (float[]) ((ComplexDataArray) colData).getFloatImaginaryArray().getData();
-                float v1, v2;
+                float v1,
+                 v2;
                 if (reData.length < end * vl)
                     break;
                 for (int i = start, it = tStart; i < end; i++, it++) {
@@ -1123,7 +1129,7 @@ public class ColorMapper
             colors[i] = (byte) 255;
 
         if (dataMappingParams.getColorMapModification() == DataMappingParams.SAT_MAP_MODIFICATION ||
-                dataMappingParams.getColorMapModification() == DataMappingParams.VAL_MAP_MODIFICATION) {
+            dataMappingParams.getColorMapModification() == DataMappingParams.VAL_MAP_MODIFICATION) {
             boolean modSat = (dataMappingParams.getColorMapModification() == DataMappingParams.SAT_MAP_MODIFICATION);
             DataArray modData = null;
             if (modParams != null && modParams.getDataComponentName() != null)
@@ -1175,6 +1181,7 @@ public class ColorMapper
                 case FIELD_DATA_LOGIC:
                 case FIELD_DATA_SHORT:
                 case FIELD_DATA_INT:
+                case FIELD_DATA_LONG:
                 case FIELD_DATA_FLOAT:
                 case FIELD_DATA_DOUBLE:
                 case FIELD_DATA_STRING:
@@ -1318,13 +1325,14 @@ public class ColorMapper
                                 cIndex = 3 * (((int) (d * (v - low) + 1000 * nColors)) % nColors);
                             for (int j = 0; j < 3; j++, l++)
                                 colors[l] = (byte) (0xff & (int) ((1 - blendRatio) * (0xff & colors[l]) +
-                                        blendRatio * (0xff & colorMapLUT[cIndex + j])));
+                                    blendRatio * (0xff & colorMapLUT[cIndex + j])));
                         }
                         break;
 
                     case FIELD_DATA_LOGIC:
                     case FIELD_DATA_SHORT:
                     case FIELD_DATA_INT:
+                    case FIELD_DATA_LONG:
                     case FIELD_DATA_FLOAT:
                     case FIELD_DATA_DOUBLE:
                     case FIELD_DATA_STRING:
@@ -1348,7 +1356,7 @@ public class ColorMapper
                                 cIndex = 3 * (((int) (d * (v - low) + 1000 * nColors)) % nColors);
                             for (int j = 0; j < 3; j++, l++)
                                 colors[l] = (byte) (0xff & (int) ((1 - blendRatio) * (0xff & colors[l]) +
-                                        blendRatio * (0xff & colorMapLUT[cIndex + j])));
+                                    blendRatio * (0xff & colorMapLUT[cIndex + j])));
                         }
                         break;
                     case FIELD_DATA_COMPLEX:
@@ -1377,7 +1385,7 @@ public class ColorMapper
                                 cIndex = 3 * (((int) (d * (v - low) + 1000 * nColors)) % nColors);
                             for (int j = 0; j < 3; j++, l++)
                                 colors[l] = (byte) (0xff & (int) ((1 - blendRatio) * (0xff & colors[l]) +
-                                        blendRatio * (0xff & colorMapLUT[cIndex + j])));
+                                    blendRatio * (0xff & colorMapLUT[cIndex + j])));
                         }
                         break;
                     case FIELD_DATA_OBJECT:
@@ -1403,7 +1411,7 @@ public class ColorMapper
                                 cIndex = 3 * (((int) (d * (v - low) + 1000 * nColors)) % nColors);
                             for (int j = 0; j < 3; j++, l++)
                                 colors[l] = (byte) (0xff & (int) ((1 - blendRatio) * (0xff & colors[l]) +
-                                        blendRatio * (0xff & colorMapLUT[cIndex + j])));
+                                    blendRatio * (0xff & colorMapLUT[cIndex + j])));
                         }
                         break;
                     default:
@@ -1430,8 +1438,8 @@ public class ColorMapper
         for (int i = 0; i < rgbParams.length; i++)
             components[i] = data.getComponent(rgbParams[i].getDataComponentName());
         if ((components[0] == null || !components[0].isNumeric()) &&
-                (components[1] == null || !components[1].isNumeric()) &&
-                (components[1] == null || !components[1].isNumeric())) {
+            (components[1] == null || !components[1].isNumeric()) &&
+            (components[1] == null || !components[1].isNumeric())) {
             byte[] bc = new byte[]{
                 (byte) (0xff & col.get().getRed()),
                 (byte) (0xff & col.get().getGreen()),
@@ -1479,6 +1487,7 @@ public class ColorMapper
                 case FIELD_DATA_LOGIC:
                 case FIELD_DATA_SHORT:
                 case FIELD_DATA_INT:
+                case FIELD_DATA_LONG:
                 case FIELD_DATA_FLOAT:
                 case FIELD_DATA_DOUBLE:
                 case FIELD_DATA_STRING:
@@ -1597,9 +1606,9 @@ public class ColorMapper
         if (b > m)
             m = b;
         int res = (0xff << 24) |
-                ((0xff & (int) (m - saturation * (m - r))) << 16) |
-                ((0xff & (int) (m - saturation * (m - g))) << 8) |
-                (0xff & (int) (m - saturation * (m - b)));
+            ((0xff & (int) (m - saturation * (m - r))) << 16) |
+            ((0xff & (int) (m - saturation * (m - g))) << 8) |
+            (0xff & (int) (m - saturation * (m - b)));
         return res;
     }
 
@@ -1614,9 +1623,9 @@ public class ColorMapper
         if (b > m)
             m = b;
         int res = (0xff << 24) |
-                ((0xff & (int) (value * r)) << 16) |
-                ((0xff & (int) (value * g)) << 8) |
-                (0xff & (int) (value * b));
+            ((0xff & (int) (value * r)) << 16) |
+            ((0xff & (int) (value * g)) << 8) |
+            (0xff & (int) (value * b));
         return res;
     }
 
@@ -1659,6 +1668,7 @@ public class ColorMapper
             case FIELD_DATA_LOGIC:
             case FIELD_DATA_SHORT:
             case FIELD_DATA_INT:
+            case FIELD_DATA_LONG:
             case FIELD_DATA_FLOAT:
             case FIELD_DATA_DOUBLE:
             case FIELD_DATA_STRING:
@@ -1741,9 +1751,9 @@ public class ColorMapper
         int g1 = 0xff & (c1 >> 8);
         int b1 = 0xff & c1;
         int res = (0xff << 24) |
-                ((0xff & (int) ((1 - value) * r0 + value * r1)) << 16) |
-                ((0xff & (int) ((1 - value) * g0 + value * g1)) << 8) |
-                (0xff & (int) ((1 - value) * b0 + value * b1));
+            ((0xff & (int) ((1 - value) * r0 + value * r1)) << 16) |
+            ((0xff & (int) ((1 - value) * g0 + value * g1)) << 8) |
+            (0xff & (int) ((1 - value) * b0 + value * b1));
         return res;
     }
 
@@ -1788,6 +1798,7 @@ public class ColorMapper
             case FIELD_DATA_LOGIC:
             case FIELD_DATA_SHORT:
             case FIELD_DATA_INT:
+            case FIELD_DATA_LONG:
             case FIELD_DATA_FLOAT:
             case FIELD_DATA_DOUBLE:
             case FIELD_DATA_STRING:
@@ -1874,27 +1885,27 @@ public class ColorMapper
         if (colData == null) {
             for (int i = 0; i < n; i++)
                 colors[i] = 0xff << 24 |
-                        ((0xff & col.get().getRed()) << 16) |
-                        ((0xff & col.get().getGreen()) << 8) |
-                        (0xff & col.get().getBlue());
+                    ((0xff & col.get().getRed()) << 16) |
+                    ((0xff & col.get().getGreen()) << 8) |
+                    (0xff & col.get().getBlue());
             return colors;
         }
         if (colData.getUserData(0).equalsIgnoreCase("colors") &&
-                colData.getType() == DataArrayType.FIELD_DATA_BYTE) {
+            colData.getType() == DataArrayType.FIELD_DATA_BYTE) {
             byte[] cData = (byte[]) colData.getRawArray().getData();
             if (colData.getVectorLength() == 3) {
                 for (int i = 0; i < n; i++)
                     colors[i] = 0xff << 24 |
-                            ((0xff & cData[3 * i + 2]) << 16) |
-                            ((0xff & cData[3 * i + 1]) << 8) |
-                            (0xff & cData[3 * i]);
+                        ((0xff & cData[3 * i + 2]) << 16) |
+                        ((0xff & cData[3 * i + 1]) << 8) |
+                        (0xff & cData[3 * i]);
                 return colors;
             } else if (colData.getVectorLength() == 4) {
                 for (int i = 0; i < n; i++)
                     colors[i] = ((0xff & cData[4 * i + 3]) << 24) |
-                            ((0xff & cData[4 * i + 2]) << 16) |
-                            ((0xff & cData[4 * i + 1]) << 8) |
-                            (0xff & cData[4 * i]);
+                        ((0xff & cData[4 * i + 2]) << 16) |
+                        ((0xff & cData[4 * i + 1]) << 8) |
+                        (0xff & cData[4 * i]);
                 return colors;
             }
         }
@@ -1929,6 +1940,7 @@ public class ColorMapper
             case FIELD_DATA_LOGIC:
             case FIELD_DATA_SHORT:
             case FIELD_DATA_INT:
+            case FIELD_DATA_LONG:
             case FIELD_DATA_FLOAT:
             case FIELD_DATA_DOUBLE:
             case FIELD_DATA_STRING:
@@ -2043,12 +2055,12 @@ public class ColorMapper
             components[i] = data.getComponent(rgbParams[i].getDataComponentName());
 
         if ((components[0] == null || !components[0].isNumeric()) &&
-                (components[1] == null || !components[1].isNumeric()) &&
-                (components[1] == null || !components[1].isNumeric())) {
+            (components[1] == null || !components[1].isNumeric()) &&
+            (components[1] == null || !components[1].isNumeric())) {
             int bc = (0xff << 24) |
-                    ((0xff & col.get().getRed()) << 16) |
-                    ((0xff & col.get().getGreen()) << 8) |
-                    ((0xff & col.get().getBlue()));
+                ((0xff & col.get().getRed()) << 16) |
+                ((0xff & col.get().getGreen()) << 8) |
+                ((0xff & col.get().getBlue()));
             for (int i = 0; i < colors.length; i++)
                 colors[i] = bc;
             return colors;
@@ -2097,6 +2109,7 @@ public class ColorMapper
                 case FIELD_DATA_LOGIC:
                 case FIELD_DATA_SHORT:
                 case FIELD_DATA_INT:
+                case FIELD_DATA_LONG:
                 case FIELD_DATA_FLOAT:
                 case FIELD_DATA_DOUBLE:
                 case FIELD_DATA_STRING:
@@ -2213,6 +2226,7 @@ public class ColorMapper
             case FIELD_DATA_LOGIC:
             case FIELD_DATA_SHORT:
             case FIELD_DATA_INT:
+            case FIELD_DATA_LONG:
             case FIELD_DATA_FLOAT:
             case FIELD_DATA_DOUBLE:
             case FIELD_DATA_STRING:
@@ -2332,6 +2346,7 @@ public class ColorMapper
             case FIELD_DATA_LOGIC:
             case FIELD_DATA_SHORT:
             case FIELD_DATA_INT:
+            case FIELD_DATA_LONG:
             case FIELD_DATA_FLOAT:
             case FIELD_DATA_DOUBLE:
             case FIELD_DATA_STRING:
