@@ -53,6 +53,7 @@ import pl.edu.icm.visnow.engine.core.Parameters;
 import static pl.edu.icm.visnow.lib.basic.utilities.FieldStats.FieldStatsShared.*;
 import pl.edu.icm.visnow.lib.types.VNField;
 import pl.edu.icm.visnow.lib.utils.SwingInstancer;
+import pl.edu.icm.jscic.utils.DataArrayStatistics;
 
 /**
  * @author Krzysztof S. Nowinski (know@icm.edu.pl)
@@ -123,7 +124,8 @@ public class FieldStats extends ModuleCore
         parameters.set(META_SCHEMA, inField.getSchema());
         long[][] histograms = new long[inField.getNComponents()][];
         for (int i = 0; i < inField.getNComponents(); i++) {
-            histograms[i] = inField.getComponent(i).getHistogram();
+            //histograms[i] = inField.getComponent(i).getHistogram();
+            histograms[i] = DataArrayStatistics.histogram(inField.getComponent(i), inField.getMask(), inField.getComponent(i).getMinValue(), inField.getComponent(i).getMaxValue(), 256, true, false);
         }
         parameters.set(META_HISTOGRAM, histograms);
         if (inField instanceof RegularField) {
