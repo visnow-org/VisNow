@@ -45,6 +45,7 @@ import pl.edu.icm.jscic.DataContainerSchema;
 import pl.edu.icm.jscic.Field;
 import pl.edu.icm.jscic.IrregularField;
 import pl.edu.icm.jscic.RegularField;
+import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.visnow.engine.core.InputEgg;
 import pl.edu.icm.visnow.engine.core.ModuleCore;
 import pl.edu.icm.visnow.engine.core.Parameter;
@@ -124,8 +125,8 @@ public class FieldStats extends ModuleCore
         parameters.set(META_SCHEMA, inField.getSchema());
         long[][] histograms = new long[inField.getNComponents()][];
         for (int i = 0; i < inField.getNComponents(); i++) {
-            //histograms[i] = inField.getComponent(i).getHistogram();
-            histograms[i] = DataArrayStatistics.histogram(inField.getComponent(i), inField.getMask(), inField.getComponent(i).getMinValue(), inField.getComponent(i).getMaxValue(), 256, true, false);
+            DataArray comp = inField.getComponent(i);
+            histograms[i] = inField.getComponent(i).getHistogram(comp.getMinValue(), comp.getMaxValue(), 256, false, inField.getMask());
         }
         parameters.set(META_HISTOGRAM, histograms);
         if (inField instanceof RegularField) {
