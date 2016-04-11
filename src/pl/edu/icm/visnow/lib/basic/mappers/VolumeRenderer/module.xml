@@ -5,7 +5,6 @@
         <input name="inField" type="pl.edu.icm.visnow.lib.types.VNRegularField" modifiers="NECESSARY:TRIGGERING">
             <description value="Input for volume data to render"/>
             <acceptor>
-                <param name="NSPACE" value="3"/>
                 <param name="NDIMS" value="3"/>
                 <param name="AFFINE" value="true"/>
                 <param name="LARGE" value="true"/>
@@ -16,7 +15,6 @@
         <output name="croppedField" type="pl.edu.icm.visnow.lib.types.VNRegularField">
             <description value="Output of cropped field"/>
             <schema>
-                <param name="NSPACE" value="3"/>
                 <param name="NDIMS" value="3"/>
                 <param name="AFFINE" value="true"/>
             </schema>

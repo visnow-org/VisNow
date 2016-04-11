@@ -42,7 +42,6 @@ import pl.edu.icm.jscic.CellArray;
 import pl.edu.icm.jscic.CellSet;
 import pl.edu.icm.jscic.Field;
 import pl.edu.icm.jscic.IrregularField;
-import pl.edu.icm.jscic.cells.Cell;
 import pl.edu.icm.jscic.cells.TetrahedronPosition;
 import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
@@ -82,7 +81,6 @@ public class ComputeIrregularFieldStreamlines extends ComputeStreamlines
     public synchronized void updateStreamlines()
     {
         nForward = params.getNForwardSteps();
-        nSpace = inField.getNSpace();
 
         streamlineCoords = new float[nSrc][3 * nForward];
         velocityVectors = new float[nSrc][3 * nForward];
@@ -111,8 +109,8 @@ public class ComputeIrregularFieldStreamlines extends ComputeStreamlines
         for (int i = 0; i < nSrc; i++) {
             int j = i;
             for (int k = 0; k < nForward; k++, j += nSrc) {
-                for (int l = 0; l < nSpace; l++) {
-                    coords[3 * j + l] = streamlineCoords[i][nSpace * k + l];
+                for (int l = 0; l < 3; l++) {
+                    coords[3 * j + l] = streamlineCoords[i][3 * k + l];
                     vectors[j] = velocityVectors[i][k];
                 }
                 indices[j] = k;
@@ -130,7 +128,6 @@ public class ComputeIrregularFieldStreamlines extends ComputeStreamlines
         for (int i = 0; i < edgeOrientations.length; i++)
             edgeOrientations[i] = 1;
         outField = new IrregularField(nvert);
-        outField.setNSpace(3);
         outField.setCurrentCoords(new FloatLargeArray(coords));
         DataArray da = DataArray.create(indices, 1, "steps");
         da.setPreferredRange(0, nForward);

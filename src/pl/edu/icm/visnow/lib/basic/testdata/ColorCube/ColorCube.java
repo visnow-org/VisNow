@@ -81,7 +81,6 @@ public class ColorCube extends OutFieldVisualizationModule
     {
         int nPoints = 8;
         outIrregularField = new IrregularField(nPoints);
-        outIrregularField.setNSpace(3);
         float[] coords = new float[]{
             -1, -1, -1,
             1, -1, -1,

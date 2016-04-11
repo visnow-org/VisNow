@@ -159,7 +159,6 @@ public class AddMargins extends OutFieldVisualizationModule
             return;
         }
         outRegularField = new RegularField(outDims);
-        outRegularField.setNSpace(inField.getNSpace());
 
         float[][] inAffine = inField.getAffine();
         float[][] outAffine = new float[4][3];

@@ -113,7 +113,7 @@ public class RegularField3DGeometry extends RegularFieldGeometry
             fld = inField;
             dims = fld.getDims();
             nNodes = (long)dims[0] * (long)dims[1];
-            coords = fld.get3DCoords();
+            coords = fld.getCurrentCoords();
             updateGeometry();
         }
 
@@ -168,7 +168,10 @@ public class RegularField3DGeometry extends RegularFieldGeometry
         {
             if (fld == null)
                 return;
-            coords = fld.get3DCoords();
+            coords = fld.getCurrentCoords();
+            if(coords == null) {
+                coords = fld.getCoordsFromAffine();
+            }
             normals = fld.getNormals() == null ? null : fld.getNormals().clone();
             if (normals == null) {
                 normals = new FloatLargeArray(coords.length(), true);

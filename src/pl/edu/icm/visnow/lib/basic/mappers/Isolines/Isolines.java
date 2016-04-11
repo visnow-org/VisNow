@@ -144,10 +144,10 @@ public class Isolines extends OutFieldVisualizationModule
             }
         }
 
-        public Isolines2D(String name, float[][] coords, int nSpace)
+        public Isolines2D(String name, float[][] coords)
         {
             super(name);
-            if (regularFieldIsolines == null || nSpace != 2) {
+            if (regularFieldIsolines == null) {
                 return;
             }
             this.coords = coords;

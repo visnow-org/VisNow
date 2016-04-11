@@ -165,9 +165,8 @@ public class MaskCore
                 }
             } else {
                 float[] coords = inField.getCurrentCoords() == null ? null : inField.getCurrentCoords().getData();
-                int nSpace = inField.getNSpace();
                 for (int j = 0; j < n; j++) {
-                    if (coords[nSpace * j + dim] < low || coords[nSpace * j + dim] > up) {
+                    if (coords[3 * j + dim] < low || coords[3 * j + dim] > up) {
                         mask.setByte(j, (byte) 0);
                     }
                 }

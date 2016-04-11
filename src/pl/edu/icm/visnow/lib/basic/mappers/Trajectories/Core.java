@@ -123,7 +123,6 @@ public class Core
         int inNNodes = (int) inField.getNNodes();
         int outNNodes = nFrames * inNNodes;
         int outNCells = (nFrames - 1) * inNNodes;
-        int inNSpace = inField.getNSpace();
 
         ArrayList<DataArray> comps = new ArrayList<DataArray>();
 
@@ -152,18 +151,15 @@ public class Core
 
             float[] trj = inField.getTrajectory(i).getData();
 
-            if (inNSpace == 3 && nFrames == inNFrames) {
+            if (nFrames == inNFrames) {
 
                 System.arraycopy(trj, 0, coords, nFrames * 3 * i, trj.length);
 
             } else {
 
                 for (int n = 0; n < nFrames; n++) {
-                    for (int m = 0; m < inNSpace; m++) {
-                        coords[i * nFrames * 3 + 3 * n + m] = trj[(n + startFrame - 1) * inNSpace + m];
-                    }
-                    for (int m = inNSpace; m < 3; m++) {
-                        coords[i * nFrames * 3 + 3 * n + m] = 0;
+                    for (int m = 0; m < 3; m++) {
+                        coords[i * nFrames * 3 + 3 * n + m] = trj[(n + startFrame - 1) * 3 + m];
                     }
                 }
             }
@@ -179,7 +175,6 @@ public class Core
         }
 
         outField = new IrregularField(outNNodes);
-        outField.setNSpace(3);
         outField.setCurrentCoords(new FloatLargeArray(coords));
         CellSet cellSet = new CellSet(inField.getName() + "_trajectories");
         for (int i = 0; i < comps.size(); i++) {

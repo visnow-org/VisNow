@@ -58,8 +58,7 @@ public class GUI extends javax.swing.JPanel
 {
     private Params params;
 
-    /* Local copies of "params" members "dims" array and "nSpace" value. */
-    private int nSpace;
+    /* Local copies of "params" members "dims" array value. */
     private int dims[];
 
     /**
@@ -81,7 +80,6 @@ public class GUI extends javax.swing.JPanel
         this();
         this.params = params;
 
-        nSpace = params.getNSpace();
         dims = params.getDims();
 
         switch (dims.length) {
@@ -104,27 +102,12 @@ public class GUI extends javax.swing.JPanel
                 throw new RuntimeException("Unrecognized \"dims\" array. Length of 1, 2 or 3 is supported.");
         }
 
-        if (params.getNSpace() < params.getDims().length) {
-            throw new RuntimeException("Length of \"dims\" array must not be less than declared \"nSpace\".");
-        }
 
         //firstComponentChooser.setModel(new javax.swing.DefaultComboBoxModel(DevelopmentTestRegularField.getComponentsNames()));
         firstComponentChooser.setListData(DevelopmentTestRegularField.getComponentsNames());
         
-        switch (nSpace) {
-            case 1:
-                geometryChoose1DRadioButton.setSelected(true);
-                break;
-            case 2:
-                geometryChoose2DRadioButton.setSelected(true);
-                break;
-            case 3:
-                geometryChoose3DRadioButton.setSelected(true);
-                break;
-            default:
-                throw new RuntimeException("Unrecognized \"nSpace\", values of 1, 2 or 3 are supported.");
-        }
-
+        geometryChoose3DRadioButton.setSelected(true);
+       
         if (params.getMaskSetting()) {
             maskCheckBox.setSelected(true);
         } else {
@@ -413,7 +396,6 @@ public class GUI extends javax.swing.JPanel
 
     private void runButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_runButtonActionPerformed
         params.setDims(dims);
-        params.setNSpace(nSpace);
         params.setGeometryClassName(DevelopmentTestRegularField.getGeometryClassName((String) geometryChooser.getSelectedItem()));
 
         String[] componentsClassNames = DevelopmentTestRegularField.getComponentsClassNames();
@@ -485,7 +467,6 @@ public class GUI extends javax.swing.JPanel
 
     private void geometryChoose3DRadioButtonStateChanged(javax.swing.event.ChangeEvent evt) {//GEN-FIRST:event_geometryChoose3DRadioButtonStateChanged
         if (geometryChoose3DRadioButton.isSelected()) {
-            nSpace = 3;
             //geometryChooser.setModel(new javax.swing.DefaultComboBoxModel(DevelopmentTestRegularField.getGeometries3DNames()));
             geometryChooser.setListData(DevelopmentTestRegularField.getGeometries3DNames());
         }
@@ -493,7 +474,6 @@ public class GUI extends javax.swing.JPanel
 
     private void geometryChoose2DRadioButtonStateChanged(javax.swing.event.ChangeEvent evt) {//GEN-FIRST:event_geometryChoose2DRadioButtonStateChanged
         if (geometryChoose2DRadioButton.isSelected()) {
-            nSpace = 2;
             //geometryChooser.setModel(new javax.swing.DefaultComboBoxModel(DevelopmentTestRegularField.getGeometries2DNames()));
             geometryChooser.setListData(DevelopmentTestRegularField.getGeometries2DNames());
         }
@@ -501,7 +481,6 @@ public class GUI extends javax.swing.JPanel
 
     private void geometryChoose1DRadioButtonStateChanged(javax.swing.event.ChangeEvent evt) {//GEN-FIRST:event_geometryChoose1DRadioButtonStateChanged
         if (geometryChoose1DRadioButton.isSelected()) {
-            nSpace = 1;
             //geometryChooser.setModel(new javax.swing.DefaultComboBoxModel(DevelopmentTestRegularField.getGeometries1DNames()));
             geometryChooser.setListData(DevelopmentTestRegularField.getGeometries1DNames());
         }

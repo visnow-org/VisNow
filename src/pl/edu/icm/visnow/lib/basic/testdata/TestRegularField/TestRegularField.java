@@ -150,7 +150,6 @@ public class TestRegularField extends OutFieldVisualizationModule
 
         outField = outRegularField = new RegularField(dims);
         outRegularField.setName("Test regular field");
-        outRegularField.setNSpace(3);
         if (dimNum > 1) {
             for (int i = 0; i < dimNum; i++) {
                 extents[0][i] = (-.5f * dims[i]) / resolution;

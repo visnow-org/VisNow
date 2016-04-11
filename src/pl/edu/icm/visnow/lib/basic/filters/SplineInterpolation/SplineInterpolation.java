@@ -279,7 +279,7 @@ public class SplineInterpolation extends OutFieldVisualizationModule
                     outDims[i] = density * (dims[i] - 1) + 1;
                 outputField = new RegularField(outDims);
                 if (inField.getCurrentCoords() != null) {
-                    spUtil = new SplineUtils(dims, inField.getNSpace(), density, inField.getCurrentCoords(), numThreads);
+                    spUtil = new SplineUtils(dims, 3, density, inField.getCurrentCoords(), numThreads);
                     spUtil.addFloatValueModificationListener(
                         new FloatValueModificationListener()
                         {
@@ -325,7 +325,7 @@ public class SplineInterpolation extends OutFieldVisualizationModule
                 outputField = new RegularField(outDims);
                 
                 if (inField.getCurrentCoords() != null) {
-                    spUtil = new SplineUtils(dims, inField.getNSpace(), outDims, inField.getCurrentCoords(), numThreads);
+                    spUtil = new SplineUtils(dims, 3, outDims, inField.getCurrentCoords(), numThreads);
                     spUtil.addFloatValueModificationListener(
                         new FloatValueModificationListener()
                         {

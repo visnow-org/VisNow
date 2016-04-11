@@ -110,7 +110,6 @@ public class TestPoints extends OutFieldVisualizationModule
         int nPoints = p.get(POINT_COUNT);
         outField = new IrregularField(nPoints);
         outIrregularField = (IrregularField) outField;
-        outIrregularField.setNSpace(3);
         FloatLargeArray coords = new FloatLargeArray((long) nPoints * 3, false);
         IntLargeArray data = new IntLargeArray(nPoints, false);
         FloatLargeArray vData = new FloatLargeArray((long) nPoints * 3, false);

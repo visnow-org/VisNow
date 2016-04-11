@@ -589,7 +589,6 @@ public class ComputeRegularFieldStreamlines extends ComputeStreamlines
         for (int i = 0; i < edgeOrientations.length; i++)
             edgeOrientations[i] = 1;
         outField = new IrregularField(nvert);
-        outField.setNSpace(3);
         outField.setCurrentCoords(new FloatLargeArray(coords));
         DataArray da = DataArray.create(indices, 1, "steps");
         da.recomputeStatistics(true);
@@ -632,7 +631,7 @@ public class ComputeRegularFieldStreamlines extends ComputeStreamlines
                     continue;
                 }
                 try {
-                    System.arraycopy(startCoords, nSpace * n, fs, 0, fs.length);
+                    System.arraycopy(startCoords, 3 * n, fs, 0, fs.length);
                     fromSteps[n] = RungeKutta.fourthOrderRK(vInt, fs, effectiveScale, nBackward, -1, downCoords[n], downVectors[n]);
                     toSteps[n] = RungeKutta.fourthOrderRK(vInt, fs, effectiveScale, nForward, 1, upCoords[n], upVectors[n]);
                 } catch (Exception e) {

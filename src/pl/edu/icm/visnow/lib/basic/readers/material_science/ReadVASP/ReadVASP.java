@@ -196,7 +196,6 @@ public class ReadVASP extends OutFieldVisualizationModule
             }
 
             atomicStructure = new IrregularField(gMult * nAtoms);
-            atomicStructure.setNSpace(3);
 
             int[] typesInCell = new int[nAtoms];
             if (atomNames == null || atomNames.length != nAtomsOfType.length)

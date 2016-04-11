@@ -104,7 +104,6 @@ public class SimpleProjection2D
         }
         outDims[0] = inDims[u];
         outField = new RegularField(outDims);
-        outField.setNSpace(inField.getNSpace());
 
         float[][] inAffine = inField.getAffine();
         float[][] outAffine = new float[4][3];
