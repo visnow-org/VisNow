@@ -95,7 +95,7 @@ public class AnisotropicWeightedAverageCompute extends AbstractAnisotropicWeight
             outNdata *= dims[i];
         RegularField outField = new RegularField(dims);
         outField.setAffine(inField.getAffine());
-        outField.setPhysExtents(inField.getPhysExtents().clone());
+        outField.setPreferredExtents(inField.getPreferredExtents(), inField.getPreferredPhysicalExtents());
         for (int nComponent = 0; nComponent < params.getComponentsNumber(); nComponent++) {
             int component = params.getComponent(nComponent);
             int anisotropyComponent = params.getAnisotropyComponent(nComponent);

@@ -198,7 +198,7 @@ public class Graph3D extends OutFieldVisualizationModule
                 System.arraycopy(exts[i], 0, phExts[i], 0, 3);
             phExts[0][axis3] = (float)inField.getComponent(mapComponent).getPreferredPhysMinValue();
             phExts[1][axis3] = (float)inField.getComponent(mapComponent).getPreferredPhysMaxValue();
-            outRegularField.setPhysExtents(phExts);
+            outRegularField.setPreferredExtents(exts, phExts);
             String[] inCoordNames  = inField.getAxesNames();
             String[] outCoordNames = new String[3];
             
@@ -231,9 +231,9 @@ public class Graph3D extends OutFieldVisualizationModule
         float max = (float)field.getComponent(componentNumber).getPreferredMaxValue();
         if (max <= min)
             max = min + .001f;
-        float ext = field.getExtents()[1][0] - field.getExtents()[0][0];
+        float ext = field.getPreferredExtents()[1][0] - field.getPreferredExtents()[0][0];
         for (int i = 1; i < field.getNSpace(); i++)
-            ext = max(ext, field.getExtents()[1][i] - field.getExtents()[0][i]);
+            ext = max(ext, field.getPreferredExtents()[1][i] - field.getPreferredExtents()[0][i]);
         int k = (int) round(log10(ext / (max - min)));
         float smax = (float) pow(10., k);
         return new float[]{-smax, 0.2f * smax, smax};

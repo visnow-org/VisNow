@@ -383,7 +383,7 @@ public class Isolines extends OutFieldVisualizationModule
                 return;
             }
             outGroup = null;
-            outIrregularField.setExtents(inField.getExtents());
+            outIrregularField.setPreferredExtents(inField.getPreferredExtents(), inField.getPreferredPhysicalExtents());
             setOutputValue("outField", new VNIrregularField(outIrregularField));
             outField = outIrregularField;
             outField.setName(inField.getName());

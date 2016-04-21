@@ -122,7 +122,7 @@ public class AnisotropicWeightedAverageComputeWithCuda extends AbstractAnisotrop
 
         RegularField outField = new RegularField(dims);
         outField.setAffine(inField.getAffine().clone());
-        outField.setPhysExtents(inField.getPhysExtents().clone());
+        outField.setPreferredExtents(inField.getPreferredExtents(), inField.getPreferredPhysicalExtents());
 
         for (int iComponent = 0; iComponent < params.getComponentsNumber(); iComponent++) {
             // Get raw float[] arrays (stored in host memory).

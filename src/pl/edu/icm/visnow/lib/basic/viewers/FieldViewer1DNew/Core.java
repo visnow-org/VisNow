@@ -145,8 +145,8 @@ public class Core
             
         }else if(affine1D[0]!=0 && affine1D[1]==0 && affine1D[2]==0){
             
-            physCoeff = new float[]{inFld.getPhysExtents()[0][0], inFld.getPhysExtents()[1][0]};
-            geomCoeff = new float[]{inFld.getExtents()[0][0], inFld.getExtents()[1][0]};
+            physCoeff = new float[]{inFld.getPreferredPhysicalExtents()[0][0], inFld.getPreferredPhysicalExtents()[1][0]};
+            geomCoeff = new float[]{inFld.getPreferredExtents()[0][0], inFld.getPreferredExtents()[1][0]};
             sCoeff = new double[]{(physCoeff[1] - physCoeff[0])/(geomCoeff[1] - geomCoeff[0]), physCoeff[0] - ((physCoeff[1] - physCoeff[0])/(geomCoeff[1] - geomCoeff[0]))*geomCoeff[0]};
                                     
             for (long k = 0; k < da.getNElements(); k++) {
@@ -159,8 +159,8 @@ public class Core
             serie.setDescription(desc);
             
         }else if(affine1D[0]==0 && affine1D[1]!=0 && affine1D[2]==0){
-            physCoeff = new float[]{inFld.getPhysExtents()[0][1], inFld.getPhysExtents()[1][1]};
-            geomCoeff = new float[]{inFld.getExtents()[0][1], inFld.getExtents()[1][1]};
+            physCoeff = new float[]{inFld.getPreferredPhysicalExtents()[0][1], inFld.getPreferredPhysicalExtents()[1][1]};
+            geomCoeff = new float[]{inFld.getPreferredExtents()[0][1], inFld.getPreferredExtents()[1][1]};
             sCoeff = new double[]{(physCoeff[1] - physCoeff[0])/(geomCoeff[1] - geomCoeff[0]), physCoeff[0] - ((physCoeff[1] - physCoeff[0])/(geomCoeff[1] - geomCoeff[0]))*geomCoeff[0]};
                                     
             for (long k = 0; k < da.getNElements(); k++) {
@@ -173,8 +173,8 @@ public class Core
             serie.setDescription(desc);
             
         }else if(affine1D[0]==0 && affine1D[1]==0 && affine1D[2]!=0){
-            physCoeff = new float[]{inFld.getPhysExtents()[0][2], inFld.getPhysExtents()[1][2]};
-            geomCoeff = new float[]{inFld.getExtents()[0][2], inFld.getExtents()[1][2]};
+            physCoeff = new float[]{inFld.getPreferredPhysicalExtents()[0][2], inFld.getPreferredPhysicalExtents()[1][2]};
+            geomCoeff = new float[]{inFld.getPreferredExtents()[0][2], inFld.getPreferredExtents()[1][2]};
             sCoeff = new double[]{(physCoeff[1] - physCoeff[0])/(geomCoeff[1] - geomCoeff[0]), physCoeff[0] - ((physCoeff[1] - physCoeff[0])/(geomCoeff[1] - geomCoeff[0]))*geomCoeff[0]};
                                                   
             for (long k = 0; k < da.getNElements(); k++) {

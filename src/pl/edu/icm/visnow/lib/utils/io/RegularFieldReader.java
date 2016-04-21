@@ -124,7 +124,7 @@ public class RegularFieldReader
                 if (type == FROM_FILE)
                     outField.setAffine(affine);
             } catch (EOFException e) {
-                outField.setExtents(pts);
+                outField.setPreferredExtents(pts);
                 if (scale == null || scale.length != 3) {
                     float[] sc
                         = {
@@ -171,7 +171,7 @@ public class RegularFieldReader
                 pts[0][i] = -(dims[i] - 1.f) / (dmax - 1.f);
                 pts[0][i] = (dims[i] - 1.f) / (dmax - 1.f);
             }
-            outField.setExtents(pts);
+            outField.setPreferredExtents(pts);
         }
 
         if (type == USER_AFFINE) {
@@ -237,7 +237,7 @@ public class RegularFieldReader
                 if (type == FROM_FILE)
                     outField.setAffine(affine);
             } catch (EOFException e) {
-                outField.setExtents(pts);
+                outField.setPreferredExtents(pts);
                 if (scale == null || scale.length != 3) {
                     float[] sc
                         = {
@@ -284,7 +284,7 @@ public class RegularFieldReader
                 pts[0][i] = -(dims[i] - 1.f) / (dmax - 1.f);
                 pts[1][i] = (dims[i] - 1.f) / (dmax - 1.f);
             }
-            outField.setExtents(pts);
+            outField.setPreferredExtents(pts);
         }
 
         if (type == USER_AFFINE) {
@@ -351,7 +351,7 @@ public class RegularFieldReader
             if (componentName == null || componentName.length() < 1)
                 componentName = "data";
             outField = new RegularField(dims);
-            outField.setExtents(pts);
+            outField.setPreferredExtents(pts);
             outField.setAffine(affine);
             outField.addComponent(DataArray.create(data0, 1, componentName));
         } catch (Exception e) {
@@ -424,7 +424,7 @@ public class RegularFieldReader
                 in.close();
             }
             outField = new RegularField(dims);
-            outField.setExtents(pts);
+            outField.setPreferredExtents(pts);
             outField.setScale(params.getScale());
             outField.addComponent(DataArray.create(data0, 1, componentName));
         } catch (Exception e) {

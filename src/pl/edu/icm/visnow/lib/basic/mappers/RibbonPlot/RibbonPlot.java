@@ -304,9 +304,7 @@ public class RibbonPlot extends OutFieldVisualizationModule
         }
 
         outIrregularField.updateExtents();
-        outIrregularField.setExtents(extents);
-        outIrregularField.setPhysExtents(physExtents);
-
+        outIrregularField.setPreferredExtents(extents, physExtents);
     }
 
     @Override
@@ -373,7 +371,7 @@ public class RibbonPlot extends OutFieldVisualizationModule
             System.arraycopy(exts[i], 0, phExts[i], 0, 2);
         phExts[0][2] = (float) inField.getComponent(params.getComponent()).getPreferredPhysMinValue();
         phExts[1][2] = (float) inField.getComponent(params.getComponent()).getPreferredPhysMaxValue();
-        outBox.setPhysExtents(phExts);
+        outBox.setPreferredExtents(outBox.getPreferredExtents(), phExts);
         outBox.addComponent(DataArray.create(new int[]{0, 1, 2, 3, 4, 5, 6, 7}, 1, "dummy"));
         setOutputValue("outField", new VNRegularField(outBox));
         axesObj.update(outBox, axesParams);

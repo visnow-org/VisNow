@@ -91,7 +91,7 @@ public class LocalOps2D implements LocalOps
         int nThreads = VisNow.availableProcessors();
         Thread[] workThreads = new Thread[nThreads];
 
-        RegularField outField = new RegularField(dims, inField.getExtents());
+        RegularField outField = new RegularField(dims, inField.getPreferredExtents());
         outField.setAffine(inField.getAffine());
         for (n = 0; n < inField.getNComponents(); n++) {
             DataArray dataArr = inField.getComponent(n);

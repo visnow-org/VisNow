@@ -196,7 +196,7 @@ public class ReadUnknownVolume extends OutFieldVisualizationModule
         pts[1][2] = dims[2] - 1.f;
         pts[0][0] = pts[0][1] = pts[0][2] = 0.f;
         //outRegularField.setDims(dims);
-        outRegularField.setExtents(pts);
+        outRegularField.setPreferredExtents(pts);
         if (finder.getScale() == null || finder.getScale().length != 3) {
             float[] sc
                 = {

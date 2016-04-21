@@ -145,7 +145,7 @@ public class Canny extends OutFieldVisualizationModule
                 if (dims.length < 2 || dims.length > 3) {
                     outRegularField = inField.cloneShallow();
                 } else {
-                    outRegularField = new RegularField(dims, inField.getExtents());
+                    outRegularField = new RegularField(dims, inField.getPreferredExtents());
                     for (int i = 0; i < inField.getNComponents(); i++) {
                         CoreBase cannyCore = null;
                         DataArray datain = inField.getComponent(i);

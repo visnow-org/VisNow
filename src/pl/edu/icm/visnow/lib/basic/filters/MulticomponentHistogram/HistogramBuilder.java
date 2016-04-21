@@ -695,7 +695,7 @@ public class HistogramBuilder
 
         int nNodes = (int) field.getNNodes();
         float[] coords = field.getCurrentCoords() == null ? null : field.getCurrentCoords().getData();
-        float[][] extents = field.getExtents();
+        float[][] extents = field.getPreferredExtents();
         float[] scales = new float[nOutDims];
         float v;
         for (int i = 0; i < nOutDims; i++) {
@@ -1126,7 +1126,7 @@ public class HistogramBuilder
 
         int nNodes = (int) field.getNNodes();
         float[] coords = field.getCurrentCoords() == null ? null : field.getCurrentCoords().getData();
-        float[][] extents = field.getExtents();
+        float[][] extents = field.getPreferredExtents();
         float[] scales = new float[nOutDims];
         float v;
         int vv = veclen * veclen;

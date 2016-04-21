@@ -286,7 +286,7 @@ public class SingleVesselAnalyser extends OutFieldVisualizationModule
             cellSet.setBoundaryCellArray(skeletonSegments);
             cellSet.setCellArray(skeletonSegments);
             outIrregularField.addCellSet(cellSet);
-            outIrregularField.setExtents(inField.getExtents());
+            outIrregularField.setPreferredExtents(inField.getPreferredExtents(), inField.getPreferredPhysicalExtents());
             outField = outIrregularField;
             prepareOutputGeometry();
             outObj.addNode(tubeOutline);

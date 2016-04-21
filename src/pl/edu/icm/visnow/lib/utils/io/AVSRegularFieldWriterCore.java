@@ -193,11 +193,11 @@ public class AVSRegularFieldWriterCore extends FieldWriterCore
                 headerWriter.println("field = uniform");
                 headerWriter.print("min_ext = ");
                 for (int i = 0; i < regularInField.getNSpace(); i++)
-                    headerWriter.print("" + regularInField.getExtents()[0][i] + " ");
+                    headerWriter.print("" + regularInField.getPreferredExtents()[0][i] + " ");
                 headerWriter.println();
                 headerWriter.print("max_ext = ");
                 for (int i = 0; i < regularInField.getNSpace(); i++)
-                    headerWriter.print("" + regularInField.getExtents()[1][i] + " ");
+                    headerWriter.print("" + regularInField.getPreferredExtents()[1][i] + " ");
                 headerWriter.println();
                 printAVSLabelsUnits(headerWriter, regularInField);
             } else {

@@ -139,7 +139,7 @@ public class MulticomponentHistogramCore
                         ext[1][i] = (float)data[i].getPreferredMaxValue();
                     }
                 }
-                outField.setPhysExtents(ext);
+                outField.setPreferredExtents(ext);
 
                 String[] axesNames = new String[nDims];
                 for (int i = 0; i < nDims; i++) {
@@ -205,7 +205,7 @@ public class MulticomponentHistogramCore
 
                 //calculate outField geometry
                 affine = new float[4][3];
-                ext = inField.getExtents();
+                ext = inField.getPreferredExtents();
                 for (int i = 0; i < 3; i++) {
                     affine[0][i] = 0.0f;
                     affine[1][i] = 0.0f;
@@ -216,7 +216,6 @@ public class MulticomponentHistogramCore
                     affine[i][i] = (ext[1][histCoords[i]] - ext[0][histCoords[i]]) / (histDims[i] - 1);
                 }
                 outField.setAffine(affine);
-                outField.setPhysExtents(outField.getExtents());
                 break;
         }
 

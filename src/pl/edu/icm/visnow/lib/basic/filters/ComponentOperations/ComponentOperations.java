@@ -193,7 +193,7 @@ public class ComponentOperations extends OutFieldVisualizationModule
             parameters.set(META_COMPONENT_TYPES, types);
             parameters.set(MIN, min);
             parameters.set(MAX, max);
-            parameters.set(META_EXTENDS, inField.getExtents());
+            parameters.set(META_EXTENDS, inField.getPreferredExtents());
             parameters.set(META_NSPACE, inField.getNSpace());
             //inField.createStatistics();
             parameters.set(META_SCHEMA, inField.getSchema());

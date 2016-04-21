@@ -156,7 +156,7 @@ public class TestRegularField extends OutFieldVisualizationModule
                 extents[0][i] = (-.5f * dims[i]) / resolution;
                 extents[1][i] = (.5f * dims[i]) / resolution;
             }
-            outRegularField.setExtents(extents);
+            outRegularField.setPreferredExtents(extents);
         }
 
         List<DataArray> dataArrays = null;

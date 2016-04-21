@@ -304,7 +304,7 @@ public class CellSetGeometry extends OpenBranchGroup
                 for (int j = 0; j < nSp; j++)
                     coords.setFloat(3 * i + j, crds.getFloat(nSp * i + j));
         }
-        extents = inField.getExtents();
+        extents = inField.getPreferredExtents();
         this.inField = inField;
         structureChanged = (this.cellSet == null || !cellSet.isStructCompatibleWith(this.cellSet));
         if (structureChanged) {

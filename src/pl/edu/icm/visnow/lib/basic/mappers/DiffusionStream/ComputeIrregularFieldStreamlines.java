@@ -86,7 +86,7 @@ public class ComputeIrregularFieldStreamlines extends ComputeStreamlines
 
         streamlineCoords = new float[nSrc][3 * nForward];
         velocityVectors = new float[nSrc][3 * nForward];
-        float[][] xt = inField.getExtents();
+        float[][] xt = inField.getPreferredExtents();
         nThreads = params.getNThreads();
         Thread[] workThreads = new Thread[nThreads];
         threadProgress = new int[nThreads];
@@ -142,7 +142,7 @@ public class ComputeIrregularFieldStreamlines extends ComputeStreamlines
         cellSet.setBoundaryCellArray(streamLines);
         cellSet.setCellArray(streamLines);
         outField.addCellSet(cellSet);
-        outField.setExtents(inField.getExtents());
+        outField.setPreferredExtents(inField.getPreferredExtents(), inField.getPreferredPhysicalExtents());
     }
 
     private class Streamline implements Runnable

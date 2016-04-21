@@ -84,7 +84,7 @@ public class AnisotropicWeightedMedianCompute extends AbstractAnisotropicWeighte
         slope1 *= slope1;
         dims = inField.getDims();
         int[] outDims = new int[dims.length];
-        float[][] inPts = inField.getExtents();
+        float[][] inPts = inField.getPreferredExtents();
         float[][] outPts = new float[2][3];
         int outNdata = 1;
         int vlen;

@@ -132,7 +132,7 @@ public class CannyMaskedGradients extends ModuleCore
 
         /*RegularField outField = new RegularFld(dims, inField.getPts());*/
         /*RegularField outField= inField.clone();*/
-        RegularField outField = new RegularField(dims, inField.getExtents());
+        RegularField outField = new RegularField(dims, inField.getPreferredExtents());
         for (int i = 0; i < inField.getNComponents(); i++) {
             CoreBase cannyCore = null;
             DataArray datain = inField.getComponent(i);

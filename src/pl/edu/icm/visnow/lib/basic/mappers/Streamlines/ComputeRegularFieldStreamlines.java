@@ -37,7 +37,6 @@
  exception statement from your version.
  */
 //</editor-fold>
-
 package pl.edu.icm.visnow.lib.basic.mappers.Streamlines;
 
 import pl.edu.icm.jscic.Field;
@@ -63,14 +62,15 @@ import static pl.edu.icm.visnow.lib.basic.mappers.Streamlines.StreamlinesShared.
 /**
  *
  * @author Krzysztof S. Nowinski, University of Warsaw, ICM
- * 
+ *
  * Revisions above 564 modified by Szymon Jaranowski (s.jaranowski@icm.edu.pl),
  * University of Warsaw, Interdisciplinary Centre for Mathematical and Computational Modelling
  */
 public class ComputeRegularFieldStreamlines extends ComputeStreamlines
 {
+
     private static final Logger LOGGER = Logger.getLogger(ComputeRegularFieldStreamlines.class);
-    
+
     private RegularField inField = null;
     private int[] dims = null;
     private float[][] affine = null;
@@ -82,8 +82,8 @@ public class ComputeRegularFieldStreamlines extends ComputeStreamlines
     /**
      * Creates a new instance of ComputeRegularFieldStreamlines
      * <p>
-     * @param inField field containing a vector component to be mapped with streamlines
-     * @param parameters  streamlines module parameters
+     * @param inField    field containing a vector component to be mapped with streamlines
+     * @param parameters streamlines module parameters
      */
     public ComputeRegularFieldStreamlines(RegularField inField, Parameters parameters)
     {
@@ -108,7 +108,7 @@ public class ComputeRegularFieldStreamlines extends ComputeStreamlines
         }
         nThreads = pl.edu.icm.visnow.system.main.VisNow.availableProcessors();
     }
-    
+
     public ComputeRegularFieldStreamlines(RegularField inField, Parameters parameters, ProgressAgent progressAgent)
     {
         this(inField, parameters);
@@ -139,7 +139,7 @@ public class ComputeRegularFieldStreamlines extends ComputeStreamlines
         if (startPoints.hasMask())
             mask = startPoints.getCurrentMask().getData();
     }
-    
+
     public synchronized void pullVectors()
     {
         vects = inField.getComponent(parameters.get(COMPONENT)).getRawFloatArray().getData();
@@ -160,18 +160,17 @@ public class ComputeRegularFieldStreamlines extends ComputeStreamlines
             avgVector += pullVects[i] * pullVects[i];
         avgVector = (float) sqrt(avgVector / inField.getNNodes());
     }
-    
-    
-    
+
     public static class InterpolateTo3DLines implements Runnable
     {
+
         int iThread;
         int nThreads;
         int[] dims;
         int nSrc;
         int nBackward;
         int nForward;
-        float[][] upCoords; 
+        float[][] upCoords;
         float[][] downCoords;
         int nData;
         int[] indices;
@@ -179,17 +178,18 @@ public class ComputeRegularFieldStreamlines extends ComputeStreamlines
         int[] inVlens;
         float[][] outData;
 
-        public InterpolateTo3DLines(int iThread, int nThreads, int[] dims, 
-                                  int nSrc, int nBackward, int nForward, 
-                                  float[][] upCoords, float[][] downCoords, int[] indices,
-                                  float[][] inData, int[] inVlens, float[][] outData) {
-            this.iThread  = iThread;
+        public InterpolateTo3DLines(int iThread, int nThreads, int[] dims,
+                                    int nSrc, int nBackward, int nForward,
+                                    float[][] upCoords, float[][] downCoords, int[] indices,
+                                    float[][] inData, int[] inVlens, float[][] outData)
+        {
+            this.iThread = iThread;
             this.nThreads = nThreads;
-            this.dims      = dims;
-            this.nSrc      = nSrc;
-            this.nBackward  = nBackward;
-            this.nForward   = nForward;
-            this.upCoords   = upCoords;
+            this.dims = dims;
+            this.nSrc = nSrc;
+            this.nBackward = nBackward;
+            this.nForward = nForward;
+            this.upCoords = upCoords;
             this.downCoords = downCoords;
             this.indices = indices;
             this.inData = inData;
@@ -198,10 +198,9 @@ public class ComputeRegularFieldStreamlines extends ComputeStreamlines
             nData = inData.length;
         }
 
-        
-
         @Override
-        public void run() {
+        public void run()
+        {
             for (int n = (iThread * nSrc) / nThreads; n < ((iThread + 1) * nSrc) / nThreads; n++) {
                 int nn = n;
                 for (int k = nBackward - 1; k >= 0; k--, nn += nSrc) {
@@ -214,7 +213,7 @@ public class ComputeRegularFieldStreamlines extends ComputeStreamlines
                 }
             }
         }
-        
+
         private void computeAtPoint(float u, float v, float w, int nn)
         {
             int n0 = dims[0];
@@ -244,106 +243,106 @@ public class ComputeRegularFieldStreamlines extends ComputeStreamlines
             w -= k;
             if (w != 0 && k < dims[2] - 1)
                 inexact += 4;
-            int m = (dims[1] * k + j) * dims[0] + i;            
+            int m = (dims[1] * k + j) * dims[0] + i;
             switch (inexact) {
                 case 0:
                     for (int var = 0; var < nData; var++) {
                         int vlen = inVlens[var];
-                        for (int cmp = 0; cmp < vlen; cmp++) 
+                        for (int cmp = 0; cmp < vlen; cmp++)
                             outData[var][vlen * nn + cmp] = inData[var][vlen * m + cmp];
                     }
                     break;
                 case 1:
                     for (int var = 0; var < nData; var++) {
                         int vlen = inVlens[var];
-                        for (int cmp = 0; cmp < vlen; cmp++) 
-                            outData[var][vlen * nn + cmp] = 
-                                    u *       inData[var][vlen * (m + 1) + cmp] +
-                                    (1 - u) * inData[var][vlen *  m +      cmp];
+                        for (int cmp = 0; cmp < vlen; cmp++)
+                            outData[var][vlen * nn + cmp]
+                                = u * inData[var][vlen * (m + 1) + cmp] +
+                                (1 - u) * inData[var][vlen * m + cmp];
                     }
                     break;
                 case 2:
                     for (int var = 0; var < nData; var++) {
                         int vlen = inVlens[var];
-                        for (int cmp = 0; cmp < vlen; cmp++) 
-                            outData[var][vlen * nn + cmp] = 
-                                    v *       inData[var][vlen * (m + n0) + cmp] +
-                                    (1 - v) * inData[var][vlen *  m +       cmp];
+                        for (int cmp = 0; cmp < vlen; cmp++)
+                            outData[var][vlen * nn + cmp]
+                                = v * inData[var][vlen * (m + n0) + cmp] +
+                                (1 - v) * inData[var][vlen * m + cmp];
                     }
                     break;
                 case 3:
                     for (int var = 0; var < nData; var++) {
                         int vlen = inVlens[var];
-                        for (int cmp = 0; cmp < vlen; cmp++) 
-                            outData[var][vlen * nn + cmp] = 
-                                    v *       (u *      inData[var][vlen * (m + n0 + 1) + cmp] +
-                                              (1 - u) * inData[var][vlen * (m + n0) +     cmp]) + 
-                                    (1 - v) * (u *      inData[var][vlen * (m +      1) + cmp] +
-                                              (1 - u) * inData[var][vlen *  m +           cmp]);
+                        for (int cmp = 0; cmp < vlen; cmp++)
+                            outData[var][vlen * nn + cmp]
+                                = v * (u * inData[var][vlen * (m + n0 + 1) + cmp] +
+                                (1 - u) * inData[var][vlen * (m + n0) + cmp]) +
+                                (1 - v) * (u * inData[var][vlen * (m + 1) + cmp] +
+                                (1 - u) * inData[var][vlen * m + cmp]);
                     }
                     break;
                 case 4:
                     for (int var = 0; var < nData; var++) {
                         int vlen = inVlens[var];
-                        for (int cmp = 0; cmp < vlen; cmp++) 
-                            outData[var][vlen * nn + cmp] = 
-                                    w *       inData[var][vlen * (m + n1) + cmp] +
-                                    (1 - w) * inData[var][vlen *  m +       cmp];
+                        for (int cmp = 0; cmp < vlen; cmp++)
+                            outData[var][vlen * nn + cmp]
+                                = w * inData[var][vlen * (m + n1) + cmp] +
+                                (1 - w) * inData[var][vlen * m + cmp];
                     }
                     break;
                 case 5:
                     for (int var = 0; var < nData; var++) {
                         int vlen = inVlens[var];
-                        for (int cmp = 0; cmp < vlen; cmp++) 
-                            outData[var][vlen * nn + cmp] = 
-                                    w *       (u *      inData[var][vlen * (m + n1 + 1) + cmp] +
-                                              (1 - u) * inData[var][vlen * (m + n1) +     cmp]) + 
-                                    (1 - w) * (u *      inData[var][vlen * (m +      1) + cmp] +
-                                              (1 - u) * inData[var][vlen *  m +           cmp]);
+                        for (int cmp = 0; cmp < vlen; cmp++)
+                            outData[var][vlen * nn + cmp]
+                                = w * (u * inData[var][vlen * (m + n1 + 1) + cmp] +
+                                (1 - u) * inData[var][vlen * (m + n1) + cmp]) +
+                                (1 - w) * (u * inData[var][vlen * (m + 1) + cmp] +
+                                (1 - u) * inData[var][vlen * m + cmp]);
                     }
                     break;
                 case 6:
                     for (int var = 0; var < nData; var++) {
                         int vlen = inVlens[var];
-                        for (int cmp = 0; cmp < vlen; cmp++) 
-                            outData[var][vlen * nn + cmp] = 
-                                    w *       (v *      inData[var][vlen * (m + n1 + n0) + cmp] +
-                                              (1 - v) * inData[var][vlen * (m + n1) +      cmp]) + 
-                                    (1 - w) * (v *      inData[var][vlen * (m +      n0) + cmp] +
-                                              (1 - v) * inData[var][vlen *  m +            cmp]);
+                        for (int cmp = 0; cmp < vlen; cmp++)
+                            outData[var][vlen * nn + cmp]
+                                = w * (v * inData[var][vlen * (m + n1 + n0) + cmp] +
+                                (1 - v) * inData[var][vlen * (m + n1) + cmp]) +
+                                (1 - w) * (v * inData[var][vlen * (m + n0) + cmp] +
+                                (1 - v) * inData[var][vlen * m + cmp]);
                     }
                     break;
                 case 7:
                     for (int var = 0; var < nData; var++) {
                         int vlen = inVlens[var];
-                        for (int cmp = 0; cmp < vlen; cmp++) 
-                            outData[var][vlen * nn + cmp] = 
-                                    w *       (v *      (u *      inData[var][vlen * (m + n1 + n0 + 1) + cmp] +
-                                                        (1 - u) * inData[var][vlen * (m + n1 + n0) +     cmp]) +
-                                              (1 - v) * (u *      inData[var][vlen * (m + n1 +      1) + cmp] +
-                                                        (1 - u) * inData[var][vlen * (m + n1) +          cmp])) +
-                                    (1 - w) * (v *      (u *      inData[var][vlen * (m +      n0 + 1) + cmp] +
-                                                        (1 - u) * inData[var][vlen * (m +      n0) +     cmp]) +
-                                              (1 - v) * (u *      inData[var][vlen * (m +           1) + cmp] +
-                                                        (1 - u) * inData[var][vlen *  m +                cmp]));
+                        for (int cmp = 0; cmp < vlen; cmp++)
+                            outData[var][vlen * nn + cmp]
+                                = w * (v * (u * inData[var][vlen * (m + n1 + n0 + 1) + cmp] +
+                                (1 - u) * inData[var][vlen * (m + n1 + n0) + cmp]) +
+                                (1 - v) * (u * inData[var][vlen * (m + n1 + 1) + cmp] +
+                                (1 - u) * inData[var][vlen * (m + n1) + cmp])) +
+                                (1 - w) * (v * (u * inData[var][vlen * (m + n0 + 1) + cmp] +
+                                (1 - u) * inData[var][vlen * (m + n0) + cmp]) +
+                                (1 - v) * (u * inData[var][vlen * (m + 1) + cmp] +
+                                (1 - u) * inData[var][vlen * m + cmp]));
                     }
                     break;
-            }  
-            
+            }
+
         }
-        
+
     }
 
-    
     private static class InterpolateTo2DLines implements Runnable
     {
+
         int iThread;
         int nThreads;
         int[] dims;
         int nSrc;
         int nBackward;
         int nForward;
-        float[][] upCoords; 
+        float[][] upCoords;
         float[][] downCoords;
         int nData;
         int[] indices;
@@ -351,17 +350,18 @@ public class ComputeRegularFieldStreamlines extends ComputeStreamlines
         int[] inVlens;
         float[][] outData;
 
-        public InterpolateTo2DLines(int iThread, int nThreads, int[] dims, 
-                                  int nSrc, int nBackward, int nForward, 
-                                  float[][] upCoords, float[][] downCoords, int[] indices,
-                                  float[][] inData, int[] inVlens, float[][] outData) {
-            this.iThread  = iThread;
+        public InterpolateTo2DLines(int iThread, int nThreads, int[] dims,
+                                    int nSrc, int nBackward, int nForward,
+                                    float[][] upCoords, float[][] downCoords, int[] indices,
+                                    float[][] inData, int[] inVlens, float[][] outData)
+        {
+            this.iThread = iThread;
             this.nThreads = nThreads;
-            this.dims      = dims;
-            this.nSrc      = nSrc;
-            this.nBackward  = nBackward;
-            this.nForward   = nForward;
-            this.upCoords   = upCoords;
+            this.dims = dims;
+            this.nSrc = nSrc;
+            this.nBackward = nBackward;
+            this.nForward = nForward;
+            this.upCoords = upCoords;
             this.downCoords = downCoords;
             this.indices = indices;
             this.inData = inData;
@@ -370,10 +370,9 @@ public class ComputeRegularFieldStreamlines extends ComputeStreamlines
             nData = inData.length;
         }
 
-        
-
         @Override
-        public void run() {
+        public void run()
+        {
             for (int n = (iThread * nSrc) / nThreads; n < ((iThread + 1) * nSrc) / nThreads; n++) {
                 int nn = n;
                 for (int k = nBackward - 1; k >= 0; k--, nn += nSrc) {
@@ -386,7 +385,7 @@ public class ComputeRegularFieldStreamlines extends ComputeStreamlines
                 }
             }
         }
-        
+
         private void computeAtPoint(float u, float v, int nn)
         {
             int n0 = dims[0];
@@ -407,45 +406,45 @@ public class ComputeRegularFieldStreamlines extends ComputeStreamlines
             v -= j;
             if (v != 0 && j < dims[1] - 1)
                 inexact += 2;
-            int m = j * dims[0] + i;            
+            int m = j * dims[0] + i;
             switch (inexact) {
                 case 0:
                     for (int var = 0; var < nData; var++) {
                         int vlen = inVlens[var];
-                        for (int cmp = 0; cmp < vlen; cmp++) 
+                        for (int cmp = 0; cmp < vlen; cmp++)
                             outData[var][vlen * nn + cmp] = inData[var][vlen * m + cmp];
                     }
                     break;
                 case 1:
                     for (int var = 0; var < nData; var++) {
                         int vlen = inVlens[var];
-                        for (int cmp = 0; cmp < vlen; cmp++) 
-                            outData[var][vlen * nn + cmp] = 
-                                    u *       inData[var][vlen * (m + 1) + cmp] +
-                                    (1 - u) * inData[var][vlen *  m +      cmp];
+                        for (int cmp = 0; cmp < vlen; cmp++)
+                            outData[var][vlen * nn + cmp]
+                                = u * inData[var][vlen * (m + 1) + cmp] +
+                                (1 - u) * inData[var][vlen * m + cmp];
                     }
                     break;
                 case 2:
                     for (int var = 0; var < nData; var++) {
                         int vlen = inVlens[var];
-                        for (int cmp = 0; cmp < vlen; cmp++) 
-                            outData[var][vlen * nn + cmp] = 
-                                    v *       inData[var][vlen * (m + n0) + cmp] +
-                                    (1 - v) * inData[var][vlen *  m +       cmp];
+                        for (int cmp = 0; cmp < vlen; cmp++)
+                            outData[var][vlen * nn + cmp]
+                                = v * inData[var][vlen * (m + n0) + cmp] +
+                                (1 - v) * inData[var][vlen * m + cmp];
                     }
                     break;
                 case 3:
                     for (int var = 0; var < nData; var++) {
                         int vlen = inVlens[var];
-                        for (int cmp = 0; cmp < vlen; cmp++) 
-                            outData[var][vlen * nn + cmp] = 
-                                    v *       (u *      inData[var][vlen * (m + n0 + 1) + cmp] +
-                                              (1 - u) * inData[var][vlen * (m + n0) +     cmp]) + 
-                                    (1 - v) * (u *      inData[var][vlen * (m +      1) + cmp] +
-                                              (1 - u) * inData[var][vlen *  m +           cmp]);
+                        for (int cmp = 0; cmp < vlen; cmp++)
+                            outData[var][vlen * nn + cmp]
+                                = v * (u * inData[var][vlen * (m + n0 + 1) + cmp] +
+                                (1 - u) * inData[var][vlen * (m + n0) + cmp]) +
+                                (1 - v) * (u * inData[var][vlen * (m + 1) + cmp] +
+                                (1 - u) * inData[var][vlen * m + cmp]);
                     }
                     break;
-            }  
+            }
         }
     }
 
@@ -481,14 +480,13 @@ public class ComputeRegularFieldStreamlines extends ComputeStreamlines
         int[] inVlens = new int[nComp + 1];
         float[][] outData = new float[nComp + 1][];
         int nInterpolated = 0, nInterpolatedComponents = 0;
-        for (int i = 0; i < inField.getNComponents(); i++) 
+        for (int i = 0; i < inField.getNComponents(); i++)
             if (inField.getComponent(i).isNumeric()) {
                 interpolatedComponents[nInterpolated] = inField.getComponent(i);
                 inVlens[nInterpolated] = inField.getComponent(i).getVectorLength();
-                if(inField.getComponent(i).getType() == DataArrayType.FIELD_DATA_FLOAT) {
-                    inData[nInterpolated] = (float[])inField.getComponent(i).getRawArray().getData();
-                }
-                else {
+                if (inField.getComponent(i).getType() == DataArrayType.FIELD_DATA_FLOAT) {
+                    inData[nInterpolated] = (float[]) inField.getComponent(i).getRawArray().getData();
+                } else {
                     inData[nInterpolated] = inField.getComponent(i).getRawArray().getFloatData();
                 }
                 outData[nInterpolated] = new float[inVlens[nInterpolated] * nvert];
@@ -535,15 +533,15 @@ public class ComputeRegularFieldStreamlines extends ComputeStreamlines
             workThreads = new Thread[nThreads];
             for (int n = 0; n < nThreads; n++) {
                 if (dims.length == 3)
-                    workThreads[n] = new Thread(new InterpolateTo3DLines(n, nThreads, 
-                                          dims, nSrc, nBackward, nForward, 
-                                          upCoords, downCoords, indices,
-                                          inData, inVlens, outData));
+                    workThreads[n] = new Thread(new InterpolateTo3DLines(n, nThreads,
+                                                                         dims, nSrc, nBackward, nForward,
+                                                                         upCoords, downCoords, indices,
+                                                                         inData, inVlens, outData));
                 else
-                    workThreads[n] = new Thread(new InterpolateTo2DLines(n, nThreads, 
-                                          dims, nSrc, nBackward, nForward, 
-                                          upCoords, downCoords, indices,
-                                          inData, inVlens, outData));
+                    workThreads[n] = new Thread(new InterpolateTo2DLines(n, nThreads,
+                                                                         dims, nSrc, nBackward, nForward,
+                                                                         upCoords, downCoords, indices,
+                                                                         inData, inVlens, outData));
                 workThreads[n].start();
             }
             for (Thread workThread : workThreads)
@@ -559,15 +557,15 @@ public class ComputeRegularFieldStreamlines extends ComputeStreamlines
             workThreads = new Thread[nThreads];
             for (int n = 0; n < nThreads; n++) {
                 if (dims.length == 3)
-                    workThreads[n] = new Thread(new InterpolateTo3DLines(n, nThreads, 
-                                          dims, nSrc, nBackward, nForward, 
-                                          upCoords, downCoords, indices,
-                                          inData, inVlens, outData));
+                    workThreads[n] = new Thread(new InterpolateTo3DLines(n, nThreads,
+                                                                         dims, nSrc, nBackward, nForward,
+                                                                         upCoords, downCoords, indices,
+                                                                         inData, inVlens, outData));
                 else
-                    workThreads[n] = new Thread(new InterpolateTo2DLines(n, nThreads, 
-                                          dims, nSrc, nBackward, nForward, 
-                                          upCoords, downCoords, indices,
-                                          inData, inVlens, outData));
+                    workThreads[n] = new Thread(new InterpolateTo2DLines(n, nThreads,
+                                                                         dims, nSrc, nBackward, nForward,
+                                                                         upCoords, downCoords, indices,
+                                                                         inData, inVlens, outData));
                 workThreads[n].start();
             }
             for (Thread workThread : workThreads)
@@ -599,10 +597,10 @@ public class ComputeRegularFieldStreamlines extends ComputeStreamlines
         cellSet.setBoundaryCellArray(streamLines);
         cellSet.setCellArray(streamLines);
         outField.addCellSet(cellSet);
-        outField.setExtents(inField.getExtents());
-        for (int i = 0; i < nInterpolatedComponents; i++) 
-            outField.addComponent(DataArray.create(outData[i], inVlens[i], 
-                                                   interpolatedComponents[i].getName(), 
+        outField.setPreferredExtents(inField.getPreferredExtents(), inField.getPreferredPhysicalExtents());
+        for (int i = 0; i < nInterpolatedComponents; i++)
+            outField.addComponent(DataArray.create(outData[i], inVlens[i],
+                                                   interpolatedComponents[i].getName(),
                                                    interpolatedComponents[i].getUnit(),
                                                    interpolatedComponents[i].getUserData()));
     }
@@ -625,9 +623,9 @@ public class ComputeRegularFieldStreamlines extends ComputeStreamlines
             for (int n = nThread; n < nSrc; n += nThreads) {
                 progressAgent.increase();
                 if (mask != null && mask[n] == 0) {
-                    for (int i = 0; i < downCoords[n].length; i += trueDim) 
+                    for (int i = 0; i < downCoords[n].length; i += trueDim)
                         System.arraycopy(startCoords, 0, downCoords[n], i, trueDim);
-                    for (int i = 0; i < upCoords[n].length; i += trueDim) 
+                    for (int i = 0; i < upCoords[n].length; i += trueDim)
                         System.arraycopy(startCoords, 0, upCoords[n], i, trueDim);
                     continue;
                 }

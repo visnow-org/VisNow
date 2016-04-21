@@ -573,7 +573,7 @@ public class Core
             System.out.println("bad min/max_ext line");
         }
 
-        outField.setExtents(pts);
+        outField.setPreferredExtents(pts);
         if (char12present && !variablesDefined) {
             int b;
             try {
@@ -631,7 +631,7 @@ public class Core
                         for (int i = 0; i < nspace; i++)
                             for (int j = 0; j < 2; j++)
                                 pts[j][i] = inStream.readFloat();
-                        outField.setExtents(pts);
+                        outField.setPreferredExtents(pts);
                         return outField;
                     } catch (EOFException ex) {
                         System.out.println("no field extents data in  binary section of " + path +

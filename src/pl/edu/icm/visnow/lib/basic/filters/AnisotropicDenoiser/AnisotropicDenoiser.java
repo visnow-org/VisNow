@@ -401,7 +401,7 @@ public class AnisotropicDenoiser extends OutFieldVisualizationModule
 
         int[] dims = inField.getDims();
 
-        float[][] inPts = inField.getExtents();
+        float[][] inPts = inField.getPreferredExtents();
 
         for (int i = 0; i < dims.length; i++)
             if (dims[i] < 2 * radius + 2)

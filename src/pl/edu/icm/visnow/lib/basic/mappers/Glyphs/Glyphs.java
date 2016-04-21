@@ -480,7 +480,7 @@ public class Glyphs extends VisualizationModule
             cMode = DataMappingParams.UNCOLORED;
         generateGlyphs(cMode);
         surfaces.addGeometry(surf);
-        outObj.setExtents(inField.getExtents());
+        outObj.setExtents(inField.getPreferredExtents());
 
         appearance.setUserData(this);
         appearance.getColoringAttributes().setColor(renderingParams.getDiffuseColor());
@@ -708,7 +708,7 @@ public class Glyphs extends VisualizationModule
 
         outObj.clearAllGeometry();
         outObj.addNode(outGroup);
-        outObj.setExtents(inField.getExtents());
+        outObj.setExtents(inField.getPreferredExtents());
     }
 
     protected void makeIndices()
@@ -738,7 +738,7 @@ public class Glyphs extends VisualizationModule
                 return;
             if (inField != inFld) {
                 inField = inFld;
-                outObj.setExtents(inField.getExtents());
+                outObj.setExtents(inField.getPreferredExtents());
                 lastTime = inField.getCurrentTime();
                 dataMappingParams.setInData(inFld, (DataContainerSchema)null);
                 gui.setInData(inField, dataMappingParams);

@@ -600,7 +600,7 @@ public class VisNowIrregularFieldWriterCore extends FieldWriterCore
                 }
             }
             headerWriter.println();
-            float[][] userExtents = irregularInField.getPhysExtents();
+            float[][] userExtents = irregularInField.getPreferredPhysicalExtents();
             if (inField.getCoordsUnits() != null && inField.getCoordsUnits().length == 3) {
                 String[] cu = inField.getCoordsUnits();
                 headerWriter.printf(Locale.US, "user extent x %10.4e %10.4e %s%n", userExtents[0][0], userExtents[1][0], cu[0]);

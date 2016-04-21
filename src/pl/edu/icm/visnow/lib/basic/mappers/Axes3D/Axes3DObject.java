@@ -128,13 +128,13 @@ public class Axes3DObject extends DataMappedGeometryObject
         axFormats = params.getAxFormats();
         axPos = params.getAxPos();
         grid = params.getGridLines().clone();
-        ext = field.getExtents();
-        this.setExtents(field.getExtents());
+        ext = field.getPreferredExtents();
+        this.setExtents(field.getPreferredExtents());
         showBox = params.isBox();
         showAxes = params.isAxes();
         float[][] physExts = ext;
-        if (field.getPhysExtents() != null) {
-            physExts = field.getPhysExtents();
+        if (field.getPreferredPhysicalExtents() != null) {
+            physExts = field.getPreferredPhysicalExtents();
         }
         float r = 0;
         x0 = ext[0][0];

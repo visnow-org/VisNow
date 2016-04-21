@@ -447,7 +447,7 @@ public class InterpolatedSlice extends OutFieldVisualizationModule
             boolean isDifferentField = (inField == null || !Arrays.equals(inField.getComponentNames(), newField.getComponentNames()));
             boolean isNewField = newField != inField;
             inField = newField;
-            extents = inField.getExtents();
+            extents = inField.getPreferredExtents();
 
             Parameters p;
 
