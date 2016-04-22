@@ -303,7 +303,7 @@ public class RibbonPlot extends OutFieldVisualizationModule
                     System.arraycopy(baseCoords, i, coords, 2 * i, 3);
         }
 
-        outIrregularField.updateExtents();
+        //outIrregularField.updatePreferredExtents();
         outIrregularField.setPreferredExtents(extents, physExtents);
     }
 
@@ -357,7 +357,7 @@ public class RibbonPlot extends OutFieldVisualizationModule
         }
         outField = outIrregularField;
         float[][] phExts = new float[2][3];
-        float[][] exts = outField.getExtents();
+        float[][] exts = outField.getPreferredExtents();
         float[][] boxAffine = new float[4][3];
         for (int i = 0; i < 3; i++) {
             boxAffine[3][i] = exts[0][i];

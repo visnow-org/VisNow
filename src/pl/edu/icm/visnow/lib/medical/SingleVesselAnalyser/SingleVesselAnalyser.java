@@ -317,7 +317,7 @@ public class SingleVesselAnalyser extends OutFieldVisualizationModule
                 straightTubeField = tubeField.cloneShallow();
                 straightTubeField.removeCoords();
                 straightTubeField.setAffine(new float[][]{{dl, 0, 0}, {0, dl, 0}, {0, 0, dl}, {0, 0, 0}});
-                tubeField.updateExtents(true);
+                tubeField.updatePreferredExtents(true);
                 setOutputValue("straightTubeField", new VNRegularField(straightTubeField));
                 setOutputValue("tubeField", new VNRegularField(tubeField));
             } else

@@ -278,7 +278,7 @@ public class CityPlot extends OutFieldVisualizationModule
                     }
                 break;
         }
-        outIrregularField.updateExtents();
+        outIrregularField.updatePreferredExtents();
         outIrregularField.setPreferredExtents(extents, physExtents);
     }
 

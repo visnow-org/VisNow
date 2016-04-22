@@ -227,7 +227,7 @@ public class RegularMeshExtrusion
 
         out.setCurrentCoords(new FloatLargeArray(smoothMesh(tmpCoords, dims, smoothing)));
         
-        out.updateExtents(true);
+        out.updatePreferredExtents(true);
         return out;
     }
 

@@ -155,7 +155,7 @@ public class Graph3D extends OutFieldVisualizationModule
                         coords[k] = c[k] + params.getScale() * z[k] * d[j];
             }
         }
-        outRegularField.updateExtents();
+        outRegularField.updatePreferredExtents();
         
         if (params.isZFromData() && inField.isAffineXYZ(false)) {
             //find which axis is "3D"?
@@ -193,7 +193,7 @@ public class Graph3D extends OutFieldVisualizationModule
             
             
             float[][] phExts = new float[2][3];
-            float[][] exts = outRegularField.getExtents();
+            float[][] exts = outRegularField.getPreferredExtents();
             for (int i = 0; i < 2; i++)
                 System.arraycopy(exts[i], 0, phExts[i], 0, 3);
             phExts[0][axis3] = (float)inField.getComponent(mapComponent).getPreferredPhysMinValue();
