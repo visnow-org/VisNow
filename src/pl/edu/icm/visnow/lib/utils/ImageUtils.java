@@ -68,7 +68,7 @@ import org.apache.commons.imaging.ImagingConstants;
 import org.apache.commons.imaging.formats.tiff.constants.TiffConstants;
 import static org.apache.commons.math3.util.FastMath.*;
 import org.apache.commons.imaging.ImageInfo;
-import static org.apache.commons.imaging.ImageInfo.ColorType.*;
+import static org.apache.commons.imaging.ImageInfo.*;
 import org.apache.log4j.Logger;
 import pl.edu.icm.jscic.TimeData;
 import pl.edu.icm.jscic.dataarrays.ByteDataArray;
@@ -155,23 +155,23 @@ public class ImageUtils
             ImageInfo info = Imaging.getImageInfo(new File(path));
             if (info == null) return -1;
             switch (info.getColorType()) {
-                case BW:
+                case COLOR_TYPE_BW:
                     return BufferedImage.TYPE_BYTE_BINARY;
-                case GRAYSCALE:
+                case COLOR_TYPE_GRAYSCALE:
                     return info.getBitsPerPixel() == 8 ? BufferedImage.TYPE_BYTE_GRAY : BufferedImage.TYPE_USHORT_GRAY;
-                case RGB:
+                case COLOR_TYPE_RGB:
                     return BufferedImage.TYPE_INT_RGB;
-                case CMYK:
+                case COLOR_TYPE_CMYK:
                     return BufferedImage.TYPE_INT_RGB;
-                case YCbCr:
+                case COLOR_TYPE_YCbCr:
                     return BufferedImage.TYPE_INT_RGB;
-                case YCCK:
+                case COLOR_TYPE_YCCK:
                     return BufferedImage.TYPE_INT_RGB;
-                case YCC:
+                case COLOR_TYPE_YCC:
                     return BufferedImage.TYPE_INT_RGB;
-                case OTHER:
+                case COLOR_TYPE_OTHER:
                     return BufferedImage.TYPE_INT_RGB;
-                case UNKNOWN:
+                case COLOR_TYPE_UNKNOWN:
                     return -1;
                 default:
                     return -1;
