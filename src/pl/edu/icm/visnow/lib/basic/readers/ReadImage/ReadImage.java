@@ -40,6 +40,7 @@ import java.awt.image.BufferedImage;
 import java.io.File;
 import java.util.Arrays;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import javax.swing.SwingUtilities;
 import org.apache.log4j.Logger;
@@ -48,6 +49,9 @@ import pl.edu.icm.visnow.engine.core.OutputEgg;
 import pl.edu.icm.visnow.engine.core.Parameter;
 import pl.edu.icm.visnow.engine.core.ParameterChangeListener;
 import pl.edu.icm.visnow.engine.core.Parameters;
+import pl.edu.icm.visnow.geometries.parameters.DataMappingParams;
+import pl.edu.icm.visnow.geometries.parameters.PresentationParams;
+import pl.edu.icm.visnow.geometries.parameters.RenderingParams;
 import static pl.edu.icm.visnow.lib.basic.readers.ReadImage.ReadImageShared.*;
 import pl.edu.icm.visnow.lib.templates.visualization.modules.OutFieldVisualizationModule;
 import pl.edu.icm.visnow.lib.types.VNRegularField;
@@ -65,6 +69,7 @@ import pl.edu.icm.visnow.system.utils.usermessage.Level;
  */
 public class ReadImage extends OutFieldVisualizationModule
 {
+
     private static final Logger LOGGER = Logger.getLogger(ReadImage.class);
     private ReadImageComputeUI computeUI = null;
     public static OutputEgg[] outputEggs = null;
@@ -95,7 +100,7 @@ public class ReadImage extends OutFieldVisualizationModule
             }
         });
     }
-    
+
     @Override
     protected Parameter[] createDefaultParameters()
     {
@@ -106,31 +111,31 @@ public class ReadImage extends OutFieldVisualizationModule
             new Parameter<>(LAYERING_MODE, ReadImage.LayeringMode.IMAGES_AS_3RD_DIMENSION)
         };
     }
-    
+
     @Override
     protected void notifySwingGUIs(final pl.edu.icm.visnow.engine.core.ParameterProxy clonedParameterProxy, boolean resetFully, boolean setRunButtonPending)
     {
         computeUI.updateGUI(clonedParameterProxy);
     }
-    
+
     @Override
-    
+
     public void onActive()
     {
         LOGGER.debug("fromVNA: " + isFromVNA());
-        
+
         Parameters p;
         synchronized (parameters) {
             p = parameters.getReadOnlyClone();
         }
         notifyGUIs(p, false, false);
-        
+
         if (p.get(FILENAMES).length == 0) {
             outField = null;
             show();
             setOutputValue("outRegularField", null);
         } else {
-            
+
             int nfiles = p.get(FILENAMES).length;
             BufferedImage[] images = new BufferedImage[nfiles];
             String[] imageNames = new String[nfiles];
@@ -138,7 +143,7 @@ public class ReadImage extends OutFieldVisualizationModule
             int[] imageColorspaces = new int[nfiles];
             boolean equalDimensions = true;
             boolean equalColorspaces = true;
-            
+
             for (int i = 0; i < nfiles; i++) {
                 String path = p.get(FILENAMES)[i];
                 File file = new File(path);
@@ -169,7 +174,7 @@ public class ReadImage extends OutFieldVisualizationModule
                     }
                 }
             }
-            
+
             if (!equalDimensions) {
                 VisNow.get().userMessageSend(this, "Error loading image(s): unequal dimensions.", generateTable(imageNames, imageDimensions, imageColorspaces), Level.ERROR);
                 outField = null;
@@ -183,7 +188,7 @@ public class ReadImage extends OutFieldVisualizationModule
                 setOutputValue("outRegularField", null);
                 return;
             }
-            
+
             for (int i = 0; i < nfiles; i++) {
                 String path = p.get(FILENAMES)[i];
                 BufferedImage tmp_img = ImageUtils.loadImage(path);
@@ -216,7 +221,7 @@ public class ReadImage extends OutFieldVisualizationModule
                     }
                 }
             }
-            
+
             outField = ImageUtils.bufferedImages2RegularField(images, imageNames, true, p.get(LAYERING_MODE) == ReadImage.LayeringMode.IMAGES_AS_TIMEDATA);
             outRegularField = (RegularField) outField;
             setOutputValue("outRegularField", new VNRegularField(outRegularField));
@@ -224,11 +229,35 @@ public class ReadImage extends OutFieldVisualizationModule
                 outField.setName(imageNames[0] + (imageNames.length > 1 ? "+" : ""));
                 VisNow.get().userMessageSend(this, "<html>Image(s) successfully loaded", outRegularField != null ? outRegularField.toMultilineString() : "", Level.INFO);
             }
+
+            prepareOutputGeometry();
+            renderingParams.setShadingMode(RenderingParams.UNSHADED);
+            for (PresentationParams csParams : presentationParams.getChildrenParams()) {
+                csParams.getRenderingParams().setShadingMode(RenderingParams.UNSHADED);
+            }
+            List names = Arrays.asList(outField.getComponentNames());
+            if(names.indexOf("image_data_red") >= 0 && names.indexOf("image_data_green") >= 0 && names.indexOf("image_data_blue") >= 0) {
+                dataMappingParams.setColorMode(DataMappingParams.RGB);
+                dataMappingParams.getRedParams().setDataComponent(names.indexOf("image_data_red"), 0, 255);
+                dataMappingParams.getGreenParams().setDataComponent(names.indexOf("image_data_green"), 0, 255);
+                dataMappingParams.getBlueParams().setDataComponent(names.indexOf("image_data_blue"), 0, 255);
+            }
+            else if(names.indexOf("image_data_gray") >= 0) {
+                dataMappingParams.setColorMode(DataMappingParams.RGB);
+                dataMappingParams.getRedParams().setDataComponent(names.indexOf("image_data_gray"), 0, 255);
+                dataMappingParams.getGreenParams().setDataComponent(names.indexOf("image_data_gray"), 0, 255);
+                dataMappingParams.getBlueParams().setDataComponent(names.indexOf("image_data_gray"), 0, 255);
+            }
+            else {
+                dataMappingParams.setColorMode(DataMappingParams.COLORMAPPED);              
+            }
+            ui.getPresentationGUI().getRenderingGUI().updateDataValuesFromParams();
+            ui.getPresentationGUI().getDataMappingGUI().updateDataValuesFromParams();
+            ui.getPresentationGUI().getDataMappingGUI().setPresentation(false);
+            show();
         }
-        prepareOutputGeometry();
-        show();
     }
-    
+
     private final static Map<Integer, String> colorSpaceNames = new HashMap<Integer, String>()
     {
         {
@@ -237,7 +266,7 @@ public class ReadImage extends OutFieldVisualizationModule
             put(BufferedImage.TYPE_USHORT_GRAY, "USHORT GRAY");
         }
     };
-    
+
     private static String generateTable(String[] imageNames, int[][] imageDimensions, int[] imageColorspaces)
     {
         StringBuilder s = new StringBuilder();
@@ -251,32 +280,32 @@ public class ReadImage extends OutFieldVisualizationModule
         }
         return s.toString() + "</table></html>";
     }
-    
+
     @Override
     public boolean isGenerator()
     {
         return true;
     }
-    
+
     static enum LayeringMode
     {
         IMAGES_AS_3RD_DIMENSION("As 3rd dimension"),
         IMAGES_AS_TIMEDATA("As timedata");
-        
+
         final String text;
-        
+
         private LayeringMode(String text)
         {
             this.text = text;
         }
-        
+
         @Override
         public String toString()
         {
             return text;
         }
     }
-    
+
     @Override
     public void onInitFinishedLocal()
     {
