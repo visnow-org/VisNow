@@ -1001,7 +1001,7 @@ public class ImageUtils
         return out;
     }
 
-    public static RegularField bufferedImages2RegularField(BufferedImage[] inImages, String[] imageNames, boolean vFlip, boolean asTimeData)
+    public static RegularField bufferedImages2RegularField(BufferedImage[] inImages, boolean vFlip, boolean asTimeData)
     {
         if (inImages == null) {
             return null;

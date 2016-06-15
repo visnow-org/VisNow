@@ -44,7 +44,9 @@ import java.util.List;
 import java.util.Map;
 import javax.swing.SwingUtilities;
 import org.apache.log4j.Logger;
+import pl.edu.icm.jscic.Field;
 import pl.edu.icm.jscic.RegularField;
+import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.visnow.engine.core.OutputEgg;
 import pl.edu.icm.visnow.engine.core.Parameter;
 import pl.edu.icm.visnow.engine.core.ParameterChangeListener;
@@ -107,6 +109,7 @@ public class ReadImage extends OutFieldVisualizationModule
         return new Parameter[]{
             new Parameter<>(FILENAMES, new String[]{}),
             new Parameter<>(CONVERT_TO_GRAYSCALE, false),
+            new Parameter<>(RETAIN_ORIGINAL, false),
             new Parameter<>(RGB_WEIGHTS, ColorMode.getWeights(ColorMode.BT709)),
             new Parameter<>(LAYERING_MODE, ReadImage.LayeringMode.IMAGES_AS_3RD_DIMENSION)
         };
@@ -138,6 +141,7 @@ public class ReadImage extends OutFieldVisualizationModule
 
             int nfiles = p.get(FILENAMES).length;
             BufferedImage[] images = new BufferedImage[nfiles];
+            BufferedImage[] originalImages = new BufferedImage[nfiles];
             String[] imageNames = new String[nfiles];
             int[][] imageDimensions = new int[nfiles][];
             int[] imageColorspaces = new int[nfiles];
@@ -201,6 +205,25 @@ public class ReadImage extends OutFieldVisualizationModule
                 }
                 if (p.get(CONVERT_TO_GRAYSCALE)) {
                     images[i] = ImageUtils.convertColorspaceToGray(tmp_img, p.get(RGB_WEIGHTS), false);
+                    if (p.get(RETAIN_ORIGINAL)) {
+                        switch (imageColorspaces[0]) {
+                            case BufferedImage.TYPE_BYTE_GRAY:
+                                originalImages[i] = ImageUtils.convertColorspaceToGray(tmp_img, null, false);
+                                break;
+                            case BufferedImage.TYPE_USHORT_GRAY:
+                                originalImages[i] = ImageUtils.convertColorspaceToGray(tmp_img, null, true);
+                                break;
+                            case BufferedImage.TYPE_INT_RGB:
+                                originalImages[i] = ImageUtils.convertColorspaceToRGB(tmp_img);
+                                break;
+                            default:
+                                VisNow.get().userMessageSend(this, "Error loading image(s)", "Unsupported colorspace " + imageColorspaces[0] + ".", Level.ERROR);
+                                outField = null;
+                                show();
+                                setOutputValue("outRegularField", null);
+                                return;
+                        }
+                    }
                 } else {
                     switch (imageColorspaces[0]) {
                         case BufferedImage.TYPE_BYTE_GRAY:
@@ -222,7 +245,14 @@ public class ReadImage extends OutFieldVisualizationModule
                 }
             }
 
-            outField = ImageUtils.bufferedImages2RegularField(images, imageNames, true, p.get(LAYERING_MODE) == ReadImage.LayeringMode.IMAGES_AS_TIMEDATA);
+            outField = ImageUtils.bufferedImages2RegularField(images, true, p.get(LAYERING_MODE) == ReadImage.LayeringMode.IMAGES_AS_TIMEDATA);
+            if (p.get(RETAIN_ORIGINAL)) {
+                Field outFieldOriginal = ImageUtils.bufferedImages2RegularField(originalImages, true, p.get(LAYERING_MODE) == ReadImage.LayeringMode.IMAGES_AS_TIMEDATA);
+                for(DataArray comp : outFieldOriginal.getComponents()) {
+                    comp.setHasParent(false);
+                    outField.addComponent(comp);
+                }
+            }
             outRegularField = (RegularField) outField;
             setOutputValue("outRegularField", new VNRegularField(outRegularField));
             if (outRegularField != null) {
@@ -236,20 +266,19 @@ public class ReadImage extends OutFieldVisualizationModule
                 csParams.getRenderingParams().setShadingMode(RenderingParams.UNSHADED);
             }
             List names = Arrays.asList(outField.getComponentNames());
-            if(names.indexOf("image_data_red") >= 0 && names.indexOf("image_data_green") >= 0 && names.indexOf("image_data_blue") >= 0) {
-                dataMappingParams.setColorMode(DataMappingParams.RGB);
-                dataMappingParams.getRedParams().setDataComponent(names.indexOf("image_data_red"), 0, 255);
-                dataMappingParams.getGreenParams().setDataComponent(names.indexOf("image_data_green"), 0, 255);
-                dataMappingParams.getBlueParams().setDataComponent(names.indexOf("image_data_blue"), 0, 255);
-            }
-            else if(names.indexOf("image_data_gray") >= 0) {
+            if (names.indexOf("image_data_gray") == 0) {
                 dataMappingParams.setColorMode(DataMappingParams.RGB);
                 dataMappingParams.getRedParams().setDataComponent(names.indexOf("image_data_gray"), 0, 255);
                 dataMappingParams.getGreenParams().setDataComponent(names.indexOf("image_data_gray"), 0, 255);
                 dataMappingParams.getBlueParams().setDataComponent(names.indexOf("image_data_gray"), 0, 255);
             }
-            else {
-                dataMappingParams.setColorMode(DataMappingParams.COLORMAPPED);              
+            else if (names.indexOf("image_data_red") == 0 && names.indexOf("image_data_green") > 0 && names.indexOf("image_data_blue") > 0) {
+                dataMappingParams.setColorMode(DataMappingParams.RGB);
+                dataMappingParams.getRedParams().setDataComponent(names.indexOf("image_data_red"), 0, 255);
+                dataMappingParams.getGreenParams().setDataComponent(names.indexOf("image_data_green"), 0, 255);
+                dataMappingParams.getBlueParams().setDataComponent(names.indexOf("image_data_blue"), 0, 255);
+            } else {
+                dataMappingParams.setColorMode(DataMappingParams.COLORMAPPED);
             }
             ui.getPresentationGUI().getRenderingGUI().updateDataValuesFromParams();
             ui.getPresentationGUI().getDataMappingGUI().updateDataValuesFromParams();

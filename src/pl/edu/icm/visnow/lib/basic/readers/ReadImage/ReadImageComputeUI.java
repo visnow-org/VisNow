@@ -150,6 +150,7 @@ public class ReadImageComputeUI extends FixedGridBagLayoutPanel
         jLabel6 = new javax.swing.JLabel();
         blueNTF = new pl.edu.icm.visnow.gui.components.NumericTextField();
         hideRGBPanel = new javax.swing.JPanel();
+        retainOriginal = new javax.swing.JCheckBox();
         titledSeparator2 = new pl.edu.icm.visnow.gui.widgets.SectionHeader();
         readOptionsPanel = new javax.swing.JPanel();
         jLabel4 = new javax.swing.JLabel();
@@ -249,16 +250,16 @@ public class ReadImageComputeUI extends FixedGridBagLayoutPanel
         jLabel1.setText("R:");
         rgbRatioPanel.add(jLabel1, new java.awt.GridBagConstraints());
 
-        redNTF.setHorizontalAlignment(javax.swing.JTextField.RIGHT);
+        redNTF.setHorizontalAlignment(4);
         redNTF.setFieldType(pl.edu.icm.visnow.gui.components.NumericTextField.FieldType.FLOAT);
         redNTF.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener()
         {
-            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
-            {
-            }
             public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
             {
                 ratiosUserChangeAction(evt);
+            }
+            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            {
             }
         });
         gridBagConstraints = new java.awt.GridBagConstraints();
@@ -272,17 +273,17 @@ public class ReadImageComputeUI extends FixedGridBagLayoutPanel
         gridBagConstraints.insets = new java.awt.Insets(0, 8, 0, 0);
         rgbRatioPanel.add(jLabel5, gridBagConstraints);
 
-        greenNTF.setHorizontalAlignment(javax.swing.JTextField.RIGHT);
+        greenNTF.setHorizontalAlignment(4);
         greenNTF.setText("1.0");
         greenNTF.setFieldType(pl.edu.icm.visnow.gui.components.NumericTextField.FieldType.FLOAT);
         greenNTF.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener()
         {
-            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
-            {
-            }
             public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
             {
                 ratiosUserChangeAction(evt);
+            }
+            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            {
             }
         });
         gridBagConstraints = new java.awt.GridBagConstraints();
@@ -296,16 +297,16 @@ public class ReadImageComputeUI extends FixedGridBagLayoutPanel
         gridBagConstraints.insets = new java.awt.Insets(0, 8, 0, 0);
         rgbRatioPanel.add(jLabel6, gridBagConstraints);
 
-        blueNTF.setHorizontalAlignment(javax.swing.JTextField.RIGHT);
+        blueNTF.setHorizontalAlignment(4);
         blueNTF.setFieldType(pl.edu.icm.visnow.gui.components.NumericTextField.FieldType.FLOAT);
         blueNTF.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener()
         {
-            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
-            {
-            }
             public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
             {
                 ratiosUserChangeAction(evt);
+            }
+            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            {
             }
         });
         gridBagConstraints = new java.awt.GridBagConstraints();
@@ -323,6 +324,17 @@ public class ReadImageComputeUI extends FixedGridBagLayoutPanel
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         gridBagConstraints.insets = new java.awt.Insets(4, 8, 0, 0);
         colorOptionsPanel1.add(rgbRatiosCards, gridBagConstraints);
+
+        retainOriginal.setText("Retain original");
+        retainOriginal.setEnabled(false);
+        retainOriginal.addActionListener(new java.awt.event.ActionListener()
+        {
+            public void actionPerformed(java.awt.event.ActionEvent evt)
+            {
+                retainOriginalActionPerformed(evt);
+            }
+        });
+        colorOptionsPanel1.add(retainOriginal, new java.awt.GridBagConstraints());
 
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
@@ -438,10 +450,15 @@ public class ReadImageComputeUI extends FixedGridBagLayoutPanel
         //flow is: get colorMode from ComboBox -> set red/green/blue TextFields -> getValue -> pass to param
         updateRatioPanel();
         boolean original = ((ColorMode)colorMode.getSelectedItem()).equals(ColorMode.ORIGINAL);
-        if (!original) parameters.set(RGB_WEIGHTS, new float[]{(float) redNTF.getValue(), (float) greenNTF.getValue(), (float) blueNTF.getValue()},
+        if (!original) {
+            parameters.set(RGB_WEIGHTS, new float[]{(float) redNTF.getValue(), (float) greenNTF.getValue(), (float) blueNTF.getValue()},
                                       CONVERT_TO_GRAYSCALE, !original);
-        else
+            retainOriginal.setEnabled(true);
+        }
+        else {
+            retainOriginal.setEnabled(false);
             parameters.set(CONVERT_TO_GRAYSCALE, !original);
+        }
     }//GEN-LAST:event_colorModeUserChangeAction
 
     private void ratiosUserChangeAction(java.util.EventObject evt)//GEN-FIRST:event_ratiosUserChangeAction
@@ -473,6 +490,11 @@ public class ReadImageComputeUI extends FixedGridBagLayoutPanel
         }
     }//GEN-LAST:event_filenameTFUserChangeAction
 
+    private void retainOriginalActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_retainOriginalActionPerformed
+    {//GEN-HEADEREND:event_retainOriginalActionPerformed
+        parameters.set(RETAIN_ORIGINAL, retainOriginal.isSelected());
+    }//GEN-LAST:event_retainOriginalActionPerformed
+
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private pl.edu.icm.visnow.gui.components.NumericTextField blueNTF;
@@ -493,6 +515,7 @@ public class ReadImageComputeUI extends FixedGridBagLayoutPanel
     private pl.edu.icm.visnow.gui.widgets.WidePopupComboBox layeringMode;
     private javax.swing.JPanel readOptionsPanel;
     private pl.edu.icm.visnow.gui.components.NumericTextField redNTF;
+    private javax.swing.JCheckBox retainOriginal;
     private javax.swing.JPanel rgbRatioPanel;
     private javax.swing.JPanel rgbRatiosCards;
     private pl.edu.icm.visnow.gui.widgets.SectionHeader titledSeparator1;

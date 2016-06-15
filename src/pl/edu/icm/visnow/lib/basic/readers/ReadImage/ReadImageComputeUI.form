@@ -100,7 +100,7 @@
         <Component class="pl.edu.icm.visnow.gui.widgets.WidePopupComboBox" name="colorMode">
           <Properties>
             <Property name="toolTipText" type="java.lang.String" value="&lt;html&gt;Keep original color or convert color to grayscale according to specified luminance coefficients."/>
-            <Property name="listData" type="[Ljava.lang.String;" editor="org.netbeans.modules.form.RADConnectionPropertyEditor">
+            <Property name="listData" type="[Ljava.lang.Object;" editor="org.netbeans.modules.form.RADConnectionPropertyEditor">
               <Connection code="ColorMode.values()" type="code"/>
             </Property>
           </Properties>
@@ -223,6 +223,20 @@
             </Container>
           </SubComponents>
         </Container>
+        <Component class="javax.swing.JCheckBox" name="retainOriginal">
+          <Properties>
+            <Property name="text" type="java.lang.String" value="Retain original"/>
+            <Property name="enabled" type="boolean" value="false"/>
+          </Properties>
+          <Events>
+            <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="retainOriginalActionPerformed"/>
+          </Events>
+          <Constraints>
+            <Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignGridBagLayout" value="org.netbeans.modules.form.compat2.layouts.DesignGridBagLayout$GridBagConstraintsDescription">
+              <GridBagConstraints gridX="-1" gridY="-1" gridWidth="1" gridHeight="1" fill="0" ipadX="0" ipadY="0" insetsTop="0" insetsLeft="0" insetsBottom="0" insetsRight="0" anchor="10" weightX="0.0" weightY="0.0"/>
+            </Constraint>
+          </Constraints>
+        </Component>
       </SubComponents>
     </Container>
     <Component class="pl.edu.icm.visnow.gui.widgets.SectionHeader" name="titledSeparator2">
@@ -262,7 +276,7 @@
         </Component>
         <Component class="pl.edu.icm.visnow.gui.widgets.WidePopupComboBox" name="layeringMode">
           <Properties>
-            <Property name="listData" type="[Ljava.lang.String;" editor="org.netbeans.modules.form.RADConnectionPropertyEditor">
+            <Property name="listData" type="[Ljava.lang.Object;" editor="org.netbeans.modules.form.RADConnectionPropertyEditor">
               <Connection code="LayeringMode.values()" type="code"/>
             </Property>
           </Properties>
