@@ -45,6 +45,7 @@ import java.awt.Graphics2D;
 import java.awt.Rectangle;
 import java.awt.image.AffineTransformOp;
 import java.awt.image.BufferedImage;
+import java.io.IOException;
 import javax.swing.JPanel;
 import static org.apache.commons.math3.util.FastMath.*;
 
@@ -142,7 +143,11 @@ public class ImagePanel extends JPanel
 
     public void setImage(String path)
     {
-        this.setImage(ImageUtils.loadImage(path));
+        try {
+            this.setImage(ImageUtils.readImage(path));
+        } catch (IOException ex) {
+            throw new IllegalArgumentException(ex);
+        }
     }
 
     public BufferedImage getImage()

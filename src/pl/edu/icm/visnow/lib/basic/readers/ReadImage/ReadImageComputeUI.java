@@ -32,26 +32,26 @@ public class ReadImageComputeUI extends FixedGridBagLayoutPanel
     private String lastPath = null;
 
     private final FileNameExtensionFilter allImagesFilter = new FileNameExtensionFilter("All image files",
-                                                                                        "bmp", "BMP", "gif", "GIF", "jpg", "jpeg", "JPG", "JPEG", "icns", "ICNS",
-                                                                                        "ico", "ICO", "cur", "CUR", "pcx", "PCX", "dcx", "DCX", "pnm", "PNM", "pgm",
-                                                                                        "PGM", "pbm", "PBM", "ppm", "PPM", "pam", "PAM", "png", "PNG", "psd", "PSD",
-                                                                                        "hdr", "HDR", "tif", "TIF", "tiff", "TIFF", "wbmp", "WBMP", "xbm", "XBM",
-                                                                                        "xpm", "XPM", "raw", "dat", "RAW", "DAT");
+                                                                                        "bmp", "BMP", "gif", "GIF", "iff", "IFF", "jpg", "jpeg", "JPG", "JPEG", "icns", "ICNS",
+                                                                                        "ico", "ICO", "cur", "CUR", "pnm", "PNM", "pgm",
+                                                                                        "PGM", "pbm", "PBM", "ppm", "PPM", "pam", "PAM", "pcx", "PCX", "pict", "PICT", "pct", "PCT", "png", "PNG", "psd", "PSD",
+                                                                                        "hdr", "HDR", "sgi", "SGI", "tga", "TGA", "tif", "TIF", "tiff", "TIFF");
     private final FileNameExtensionFilter bmpImagesFilter = new FileNameExtensionFilter("BMP images (*.bmp)", "bmp", "BMP");
     private final FileNameExtensionFilter gifImagesFilter = new FileNameExtensionFilter("GIF images (*.gif)", "gif", "GIF");
+    private final FileNameExtensionFilter iffImagesFilter = new FileNameExtensionFilter("IFF images (*.iff)", "iff", "IFF");
     private final FileNameExtensionFilter jpegImagesFilter = new FileNameExtensionFilter("JPEG images (*.jpg, *.jpeg)", "jpg", "jpeg", "JPG", "JPEG");
     private final FileNameExtensionFilter icnsImagesFilter = new FileNameExtensionFilter("ICNS images (*.icns)", "icns", "ICNS");
     private final FileNameExtensionFilter icoImagesFilter = new FileNameExtensionFilter("ICO images (*.ico, *.cur)", "ico", "ICO", "cur", "CUR");
-    private final FileNameExtensionFilter pcxImagesFilter = new FileNameExtensionFilter("PCX images (*.pcx, *.dcx)", "pcx", "PCX", "dcx", "DCX");
+    private final FileNameExtensionFilter pcxImagesFilter = new FileNameExtensionFilter("PCX images (*.pcx)", "pcx", "PCX");
+    private final FileNameExtensionFilter pictImagesFilter = new FileNameExtensionFilter("PICT images (*.pict)", "pict", "PICT", "pct", "PCT");
     private final FileNameExtensionFilter pnmImagesFilter = new FileNameExtensionFilter("PNM images (*.pnm, *.pgm, *.pbm, *.ppm, *.pam)", "pnm", "PNM", "pgm", "PGM",
                                                                                         "pbm", "PBM", "ppm", "PPM", "pam", "PAM");
     private final FileNameExtensionFilter pngImagesFilter = new FileNameExtensionFilter("PNG images (*.png)", "png", "PNG");
     private final FileNameExtensionFilter psdImagesFilter = new FileNameExtensionFilter("PSD images (*.psd)", "psd", "PSD");
     private final FileNameExtensionFilter rgbeImagesFilter = new FileNameExtensionFilter("RGBE images (*.hdr)", "hdr", "HDR");
+    private final FileNameExtensionFilter sgiImagesFilter = new FileNameExtensionFilter("SGI images (*.sgi)", "sgi", "SGI");
+    private final FileNameExtensionFilter tgaImagesFilter = new FileNameExtensionFilter("TGA images (*.tga)", "tha", "TGA");
     private final FileNameExtensionFilter tiffImagesFilter = new FileNameExtensionFilter("TIFF images (*.tif, *.tiff)", "tif", "TIF", "tiff", "TIFF");
-    private final FileNameExtensionFilter wbmpImagesFilter = new FileNameExtensionFilter("WBMP images (*.wbmp)", "wbmp", "WBMP");
-    private final FileNameExtensionFilter xbmImagesFilter = new FileNameExtensionFilter("XBM images (*.xbm)", "xbm", "XBM");
-    private final FileNameExtensionFilter xpmImagesFilter = new FileNameExtensionFilter("XPM  images (*.xpm)", "xpm", "XPM");
 
     /**
      * Creates new form ReadImageComputeUI
@@ -65,19 +65,20 @@ public class ReadImageComputeUI extends FixedGridBagLayoutPanel
         fileChooser.addChoosableFileFilter(allImagesFilter);
         fileChooser.addChoosableFileFilter(bmpImagesFilter);
         fileChooser.addChoosableFileFilter(gifImagesFilter);
+        fileChooser.addChoosableFileFilter(iffImagesFilter);
         fileChooser.addChoosableFileFilter(jpegImagesFilter);
         fileChooser.addChoosableFileFilter(icnsImagesFilter);
         fileChooser.addChoosableFileFilter(icoImagesFilter);
         fileChooser.addChoosableFileFilter(pcxImagesFilter);
+        fileChooser.addChoosableFileFilter(pictImagesFilter);
         fileChooser.addChoosableFileFilter(pnmImagesFilter);
         fileChooser.addChoosableFileFilter(pngImagesFilter);
         fileChooser.addChoosableFileFilter(psdImagesFilter);
         fileChooser.addChoosableFileFilter(rgbeImagesFilter);
+        fileChooser.addChoosableFileFilter(sgiImagesFilter);
+        fileChooser.addChoosableFileFilter(tgaImagesFilter);
         fileChooser.addChoosableFileFilter(tiffImagesFilter);
-        fileChooser.addChoosableFileFilter(wbmpImagesFilter);
-        fileChooser.addChoosableFileFilter(xbmImagesFilter);
-        fileChooser.addChoosableFileFilter(xpmImagesFilter);
-
+      
         fileChooser.setLocation(0, 0);
         fileChooser.setFileSelectionMode(JFileChooser.FILES_ONLY);
         fileChooser.setFileFilter(allImagesFilter);
@@ -108,7 +109,7 @@ public class ReadImageComputeUI extends FixedGridBagLayoutPanel
         else {
             for (ColorMode c : ColorMode.values())
                 if (c != ColorMode.ORIGINAL && c != ColorMode.CUSTOM &&
-                        Arrays.toString(ratios).equals(Arrays.toString(ColorMode.getWeights(c)))) {
+                    Arrays.toString(ratios).equals(Arrays.toString(ColorMode.getWeights(c)))) {
                     cm = c;
                     break;
                 }
@@ -449,14 +450,16 @@ public class ReadImageComputeUI extends FixedGridBagLayoutPanel
     {//GEN-HEADEREND:event_colorModeUserChangeAction
         //flow is: get colorMode from ComboBox -> set red/green/blue TextFields -> getValue -> pass to param
         updateRatioPanel();
-        boolean original = ((ColorMode)colorMode.getSelectedItem()).equals(ColorMode.ORIGINAL);
+        boolean original = ((ColorMode) colorMode.getSelectedItem()).equals(ColorMode.ORIGINAL);
         if (!original) {
             parameters.set(RGB_WEIGHTS, new float[]{(float) redNTF.getValue(), (float) greenNTF.getValue(), (float) blueNTF.getValue()},
-                                      CONVERT_TO_GRAYSCALE, !original);
+                           CONVERT_TO_GRAYSCALE, !original);
             retainOriginal.setEnabled(true);
-        }
-        else {
+            parameters.set(RETAIN_ORIGINAL, retainOriginal.isSelected());
+        } else {
+            retainOriginal.setSelected(false);
             retainOriginal.setEnabled(false);
+            parameters.set(RETAIN_ORIGINAL, false);
             parameters.set(CONVERT_TO_GRAYSCALE, !original);
         }
     }//GEN-LAST:event_colorModeUserChangeAction
@@ -475,7 +478,7 @@ public class ReadImageComputeUI extends FixedGridBagLayoutPanel
 
     private void layeringModeUserChangeAction(java.util.EventObject evt)//GEN-FIRST:event_layeringModeUserChangeAction
     {//GEN-HEADEREND:event_layeringModeUserChangeAction
-        parameters.set(LAYERING_MODE, (LayeringMode)layeringMode.getSelectedItem());
+        parameters.set(LAYERING_MODE, (LayeringMode) layeringMode.getSelectedItem());
     }//GEN-LAST:event_layeringModeUserChangeAction
 
     private void filenameTFUserChangeAction(java.util.EventObject evt)//GEN-FIRST:event_filenameTFUserChangeAction

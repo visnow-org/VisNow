@@ -45,30 +45,24 @@ import java.awt.image.*;
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.OutputStream;
 import java.net.URL;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.Iterator;
-import java.util.Map;
 import javax.imageio.IIOImage;
 import javax.imageio.ImageIO;
+import javax.imageio.ImageReadParam;
+import javax.imageio.ImageReader;
+import javax.imageio.ImageTypeSpecifier;
 import javax.imageio.ImageWriteParam;
 import javax.imageio.ImageWriter;
-import javax.imageio.stream.FileImageOutputStream;
-import org.apache.commons.imaging.ImageFormat;
-import org.apache.commons.imaging.ImageFormats;
+import javax.imageio.stream.ImageInputStream;
+import javax.imageio.stream.ImageOutputStream;
 import pl.edu.icm.visnow.datamaps.colormap1d.DefaultColorMap1D;
 import pl.edu.icm.jscic.RegularField;
 import pl.edu.icm.jscic.dataarrays.DataArray;
 
-import org.apache.commons.imaging.ImageReadException;
-import org.apache.commons.imaging.ImageWriteException;
-import org.apache.commons.imaging.Imaging;
-import org.apache.commons.imaging.ImagingConstants;
-import org.apache.commons.imaging.formats.tiff.constants.TiffConstants;
 import static org.apache.commons.math3.util.FastMath.*;
-import org.apache.commons.imaging.ImageInfo;
-import static org.apache.commons.imaging.ImageInfo.*;
 import org.apache.log4j.Logger;
 import pl.edu.icm.jscic.TimeData;
 import pl.edu.icm.jscic.dataarrays.ByteDataArray;
@@ -79,111 +73,355 @@ import pl.edu.icm.jlargearrays.UnsignedByteLargeArray;
 import pl.edu.icm.jlargearrays.IntLargeArray;
 import pl.edu.icm.jlargearrays.LargeArray;
 
-
 public class ImageUtils
 {
 
-     private static final Logger LOGGER = Logger.getLogger(ImageUtils.class);
+    private static final Logger LOGGER = Logger.getLogger(ImageUtils.class);
+
+    private ImageUtils()
+    {
+    }
+
+    public static BufferedImage readImage(final String path) throws IOException
+    {
+        ImageInputStream input = ImageIO.createImageInputStream(new File(path));
+        return readImage(input);
+    }
+
+    public static BufferedImage readImage(final File file) throws IOException
+    {
+        ImageInputStream input = ImageIO.createImageInputStream(file);
+        return readImage(input);
+    }
+
+    public static BufferedImage readImage(final URL url) throws IOException
+    {
+        ImageInputStream input = ImageIO.createImageInputStream(url);
+        return readImage(input);
+    }
+
+    public static BufferedImage readImage(final InputStream is) throws IOException
+    {
+        ImageInputStream input = ImageIO.createImageInputStream(is);
+        return readImage(input);
+    }
+
+    public static BufferedImage readImage(final ImageInputStream input) throws IOException
+    {
+
+        BufferedImage res;
+        Iterator<ImageReader> readers = ImageIO.getImageReaders(input);
+
+        if (!readers.hasNext()) {
+            input.close();
+            throw new IllegalArgumentException("No reader for: " + input);
+        }
+
+        ImageReader reader = readers.next();
+
+        try {
+            reader.setInput(input);
+            ImageReadParam param = reader.getDefaultReadParam();
+            res = reader.read(0, param);
+        } finally {
+            input.close();
+            reader.dispose();
+        }
+        return res;
+    }
+
+    public static BufferedImage[] readImageList(final String path) throws IOException
+    {
+        ImageInputStream input = ImageIO.createImageInputStream(new File(path));
+        return readImageList(input);
+    }
+
+    public static BufferedImage[] readImageList(final File file) throws IOException
+    {
+        ImageInputStream input = ImageIO.createImageInputStream(file);
+        return readImageList(input);
+    }
+
+    public static BufferedImage[] readImageList(final URL url) throws IOException
+    {
+        ImageInputStream input = ImageIO.createImageInputStream(url);
+        return readImageList(input);
+    }
+
+    public static BufferedImage[] readImageList(final InputStream is) throws IOException
+    {
+        ImageInputStream input = ImageIO.createImageInputStream(is);
+        return readImageList(input);
+    }
+
+    public static BufferedImage[] readImageList(final ImageInputStream input) throws IOException
+    {
+
+        BufferedImage[] res;
+        Iterator<ImageReader> readers = ImageIO.getImageReaders(input);
+
+        if (!readers.hasNext()) {
+            input.close();
+            throw new IllegalArgumentException("No reader for: " + input);
+        }
+
+        ImageReader reader = readers.next();
+
+        try {
+            reader.setInput(input);
+            int numImages = reader.getNumImages(true);
+            res = new BufferedImage[numImages];
+            ImageReadParam param = reader.getDefaultReadParam();
+            for (int i = 0; i < numImages; i++) {
+                res[i] = reader.read(i, param);
+            }
+
+        } finally {
+            input.close();
+            reader.dispose();
+        }
+        return res;
+    }
     
-    private static BufferedImage imageRead(final File file) throws ImageReadException, IOException
+    
+    public static int readNumImages(final String path) throws IOException
     {
-        return Imaging.getBufferedImage(file, null);
+        ImageInputStream input = ImageIO.createImageInputStream(new File(path));
+        return readNumImages(input);
     }
 
-    private static BufferedImage imageRead(final InputStream is) throws ImageReadException, IOException
+    public static int readNumImages(final File file) throws IOException
     {
-        return Imaging.getBufferedImage(is, null);
+        ImageInputStream input = ImageIO.createImageInputStream(file);
+        return readNumImages(input);
     }
 
-    public static BufferedImage loadImage(String path)
+    public static int readNumImages(final URL url) throws IOException
+    {
+        ImageInputStream input = ImageIO.createImageInputStream(url);
+        return readNumImages(input);
+    }
+
+    public static int readNumImages(final InputStream is) throws IOException
+    {
+        ImageInputStream input = ImageIO.createImageInputStream(is);
+        return readNumImages(input);
+    }
+
+    public static int readNumImages(final ImageInputStream input) throws IOException
     {
 
-        BufferedImage image;
+        int res;
+        Iterator<ImageReader> readers = ImageIO.getImageReaders(input);
+
+        if (!readers.hasNext()) {
+            input.close();
+            throw new IllegalArgumentException("No reader for: " + input);
+        }
+
+        ImageReader reader = readers.next();
+
         try {
-            image = imageRead(new File(path));
-        } catch (Exception ex) {
-            try {
-                image = ImageIO.read(new File(path));
-            } catch (Exception ex1) {
-                LOGGER.error("Exception occured in ImageIO.read(): "  + ex1.toString());
-                return null;
+            reader.setInput(input);
+            res = reader.getNumImages(true);
+        } finally {
+            input.close();
+            reader.dispose();
+        }
+        return res;
+    }
+
+    public static int[] readImageDimensions(final String path) throws IOException
+    {
+        ImageInputStream input = ImageIO.createImageInputStream(new File(path));
+        return readImageDimensions(input);
+    }
+
+    public static int[] readImageDimensions(final File file) throws IOException
+    {
+        ImageInputStream input = ImageIO.createImageInputStream(file);
+        return readImageDimensions(input);
+    }
+
+    public static int[] readImageDimensions(final URL url) throws IOException
+    {
+        ImageInputStream input = ImageIO.createImageInputStream(url);
+        return readImageDimensions(input);
+    }
+
+    public static int[] readImageDimensions(final InputStream is) throws IOException
+    {
+        ImageInputStream input = ImageIO.createImageInputStream(is);
+        return readImageDimensions(input);
+    }
+
+    public static int[] readImageDimensions(final ImageInputStream input) throws IOException
+    {
+
+        int[] res;
+        Iterator<ImageReader> readers = ImageIO.getImageReaders(input);
+
+        if (!readers.hasNext()) {
+            throw new IllegalArgumentException("No reader for: " + input);
+        }
+        ImageReader reader = readers.next();
+
+        try {
+            reader.setInput(input);
+            res = new int[]{reader.getHeight(0), reader.getWidth(0)};
+        } finally {
+            input.close();
+            reader.dispose();
+        }
+        return res;
+    }
+    
+    public static int[][] readImageListDimensions(final String path) throws IOException
+    {
+        ImageInputStream input = ImageIO.createImageInputStream(new File(path));
+        return readImageListDimensions(input);
+    }
+
+    public static int[][] readImageListDimensions(final File file) throws IOException
+    {
+        ImageInputStream input = ImageIO.createImageInputStream(file);
+        return readImageListDimensions(input);
+    }
+
+    public static int[][] readImageListDimensions(final URL url) throws IOException
+    {
+        ImageInputStream input = ImageIO.createImageInputStream(url);
+        return readImageListDimensions(input);
+    }
+
+    public static int[][] readImageListDimensions(final InputStream is) throws IOException
+    {
+        ImageInputStream input = ImageIO.createImageInputStream(is);
+        return readImageListDimensions(input);
+    }
+
+    public static int[][] readImageListDimensions(final ImageInputStream input) throws IOException
+    {
+
+        int[][] res;
+        Iterator<ImageReader> readers = ImageIO.getImageReaders(input);
+
+        if (!readers.hasNext()) {
+            throw new IllegalArgumentException("No reader for: " + input);
+        }
+        ImageReader reader = readers.next();
+
+        try {
+            reader.setInput(input);
+            int numImages = reader.getNumImages(true);
+            res = new int[numImages][2];
+            for (int i = 0; i < numImages; i++) {
+                res[i] = new int[]{reader.getHeight(i), reader.getWidth(i)};
             }
-        } 
-        return image;
+
+        } finally {
+            input.close();
+            reader.dispose();
+        }
+        return res;
     }
 
-    public static BufferedImage loadImage(URL url)
+    public static ImageTypeSpecifier readImageType(final String path) throws IOException
     {
-        final InputStream is;
-        try {
-            is = url.openStream();
-        } catch (IOException ex) {
-            return null;
+        ImageInputStream input = ImageIO.createImageInputStream(new File(path));
+        return readImageType(input);
+    }
+
+    public static ImageTypeSpecifier readImageType(final File file) throws IOException
+    {
+        ImageInputStream input = ImageIO.createImageInputStream(file);
+        return readImageType(input);
+    }
+
+    public static ImageTypeSpecifier readImageType(final URL url) throws IOException
+    {
+        ImageInputStream input = ImageIO.createImageInputStream(url);
+        return readImageType(input);
+    }
+
+    public static ImageTypeSpecifier readImageType(final InputStream is) throws IOException
+    {
+        ImageInputStream input = ImageIO.createImageInputStream(is);
+        return readImageType(input);
+    }
+
+    public static ImageTypeSpecifier readImageType(final ImageInputStream input) throws IOException
+    {
+
+        ImageTypeSpecifier res;
+        Iterator<ImageReader> readers = ImageIO.getImageReaders(input);
+
+        if (!readers.hasNext()) {
+            throw new IllegalArgumentException("No reader for: " + input);
         }
-        BufferedImage image;
+
+        ImageReader reader = readers.next();
         try {
-            image = imageRead(is);
-        } catch (ImageReadException ex) {
-            try {
-                image = ImageIO.read(url);
-            } catch (IOException ex1) {
-                return null;
+            reader.setInput(input);
+            res = reader.getImageTypes(0).next();
+        } finally {
+            input.close();
+            reader.dispose();
+        }
+        return res;
+    }
+
+    public static ImageTypeSpecifier[] readImageListType(final String path) throws IOException
+    {
+        ImageInputStream input = ImageIO.createImageInputStream(new File(path));
+        return readImageListType(input);
+    }
+
+    public static ImageTypeSpecifier[] readImageListType(final File file) throws IOException
+    {
+        ImageInputStream input = ImageIO.createImageInputStream(file);
+        return readImageListType(input);
+    }
+
+    public static ImageTypeSpecifier[] readImageListType(final URL url) throws IOException
+    {
+        ImageInputStream input = ImageIO.createImageInputStream(url);
+        return readImageListType(input);
+    }
+
+    public static ImageTypeSpecifier[] readImageListType(final InputStream is) throws IOException
+    {
+        ImageInputStream input = ImageIO.createImageInputStream(is);
+        return readImageListType(input);
+    }
+
+    public static ImageTypeSpecifier[] readImageListType(final ImageInputStream input) throws IOException
+    {
+
+        ImageTypeSpecifier[] res;
+        Iterator<ImageReader> readers = ImageIO.getImageReaders(input);
+
+        if (!readers.hasNext()) {
+            throw new IllegalArgumentException("No reader for: " + input);
+        }
+
+        ImageReader reader = readers.next();
+        try {
+            reader.setInput(input);
+            int numImages = reader.getNumImages(true);
+            res = new ImageTypeSpecifier[numImages];
+            for (int i = 0; i < numImages; i++) {
+                res[i] = reader.getImageTypes(0).next();
             }
-        } catch (IOException ex) {
-            return null;
+
+        } finally {
+            input.close();
+            reader.dispose();
         }
-
-        return image;
+        return res;
     }
-
-    public static int[] readImageDimensions(String path)
-    {
-        try {
-            Dimension dims = Imaging.getImageSize(new File(path));
-            if (dims == null) return null;
-            return new int[]{dims.height, dims.width};
-        } catch (ImageReadException ex) {
-            return null;
-        } catch (IOException ex) {
-            return null;
-        }
-    }
-
-    public static int readImageColorspace(String path)
-    {
-        try {
-            ImageInfo info = Imaging.getImageInfo(new File(path));
-            if (info == null) return -1;
-            switch (info.getColorType()) {
-                case COLOR_TYPE_BW:
-                    return BufferedImage.TYPE_BYTE_BINARY;
-                case COLOR_TYPE_GRAYSCALE:
-                    return info.getBitsPerPixel() == 8 ? BufferedImage.TYPE_BYTE_GRAY : BufferedImage.TYPE_USHORT_GRAY;
-                case COLOR_TYPE_RGB:
-                    return BufferedImage.TYPE_INT_RGB;
-                case COLOR_TYPE_CMYK:
-                    return BufferedImage.TYPE_INT_RGB;
-                case COLOR_TYPE_YCbCr:
-                    return BufferedImage.TYPE_INT_RGB;
-                case COLOR_TYPE_YCCK:
-                    return BufferedImage.TYPE_INT_RGB;
-                case COLOR_TYPE_YCC:
-                    return BufferedImage.TYPE_INT_RGB;
-                case COLOR_TYPE_OTHER:
-                    return BufferedImage.TYPE_INT_RGB;
-                case COLOR_TYPE_UNKNOWN:
-                    return -1;
-                default:
-                    return -1;
-            }
-
-        } catch (ImageReadException ex) {
-            return -1;
-        } catch (IOException ex) {
-            return -1;
-        }
-    }
-
+    
+    
     public static Frame getNonClearingFrame(String name, Component c)
     {
         final Frame f = new Frame(name)
@@ -257,12 +495,16 @@ public class ImageUtils
     public static BufferedImage convertColorspaceToRGB(BufferedImage img)
     {
         int imageType = img.getType();
-        if (imageType == BufferedImage.TYPE_INT_RGB || imageType == BufferedImage.TYPE_INT_ARGB) {
-            return img;
-        } else if (imageType == BufferedImage.TYPE_4BYTE_ABGR || imageType == BufferedImage.TYPE_4BYTE_ABGR_PRE || imageType == BufferedImage.TYPE_INT_ARGB_PRE) {
-            return convertColorspace(img, BufferedImage.TYPE_INT_ARGB);
-        } else {
-            return convertColorspace(img, BufferedImage.TYPE_INT_RGB);
+        switch (imageType) {
+            case BufferedImage.TYPE_INT_RGB:
+            case BufferedImage.TYPE_INT_ARGB:
+                return img;
+            case BufferedImage.TYPE_4BYTE_ABGR:
+            case BufferedImage.TYPE_4BYTE_ABGR_PRE:
+            case BufferedImage.TYPE_INT_ARGB_PRE:
+                return convertColorspace(img, BufferedImage.TYPE_INT_ARGB);
+            default:
+                return convertColorspace(img, BufferedImage.TYPE_INT_RGB);
         }
     }
 
@@ -284,7 +526,7 @@ public class ImageUtils
         }
 
         BufferedImage imgRGB;
-        if (!(img.getType() != BufferedImage.TYPE_INT_ARGB || img.getType() != BufferedImage.TYPE_INT_RGB)) {
+        if (!(img.getType() == BufferedImage.TYPE_INT_ARGB || img.getType() == BufferedImage.TYPE_INT_RGB)) {
             imgRGB = convertColorspace(img, BufferedImage.TYPE_INT_RGB);
         } else {
             imgRGB = img;
@@ -303,7 +545,7 @@ public class ImageUtils
         for (int y = 0; y < h; y++) {
             for (int x = 0; x < w; x++) {
                 rasterGray.setSample(x, y, 0, weights[0] * rasterRGB.getSampleFloat(x, y, 0) + weights[1] * rasterRGB.getSampleFloat(x, y, 1) +
-                    weights[2] * rasterRGB.getSampleFloat(x, y, 2));
+                                     weights[2] * rasterRGB.getSampleFloat(x, y, 2));
             }
         }
         return out;
@@ -621,7 +863,7 @@ public class ImageUtils
          BufferedImageOp op = new AffineTransformOp(tr, type);
          BufferedImage out = op.filter(img,null);
          */
-        /*
+ /*
          AffineTransform tr = new AffineTransform();
          tr.rotate(theta, w/2.0, h/2.0);
          AffineTransform translationTransform = findTranslation(tr, img);
@@ -1054,39 +1296,37 @@ public class ImageUtils
                     timeValuesBlue = new ArrayList<>(nTimeData);
                 }
             }
+        } else if (asTimeData == false) {
+            dims = new int[3];
+            dims[0] = inImages[0].getWidth();
+            dims[1] = inImages[0].getHeight();
+            dims[2] = nimages;
+            affine[3][0] = -(float) dims[0] / 2.0f;
+            affine[3][1] = -(float) dims[1] / 2.0f;
+            affine[3][2] = -(float) dims[2] / 2.0f;
         } else {
-            if (asTimeData == false) {
-                dims = new int[3];
-                dims[0] = inImages[0].getWidth();
-                dims[1] = inImages[0].getHeight();
-                dims[2] = nimages;
-                affine[3][0] = -(float) dims[0] / 2.0f;
-                affine[3][1] = -(float) dims[1] / 2.0f;
-                affine[3][2] = -(float) dims[2] / 2.0f;
-            } else {
-                dims = new int[2];
-                dims[0] = inImages[0].getWidth();
-                dims[1] = inImages[0].getHeight();
-                affine[3][0] = -(float) dims[0] / 2.0f;
-                affine[3][1] = -(float) dims[1] / 2.0f;
-                affine[3][2] = 0.0f;
+            dims = new int[2];
+            dims[0] = inImages[0].getWidth();
+            dims[1] = inImages[0].getHeight();
+            affine[3][0] = -(float) dims[0] / 2.0f;
+            affine[3][1] = -(float) dims[1] / 2.0f;
+            affine[3][2] = 0.0f;
 
-                nTimeData = nimages;
-                timeSeries = new ArrayList<>(nTimeData);
-                if (imageType == BufferedImage.TYPE_USHORT_GRAY) {
-                    timeValuesi = new ArrayList<>(nTimeData);
-                } else if (imageType == BufferedImage.TYPE_BYTE_GRAY) {
-                    timeValuesb = new ArrayList<>(nTimeData);
-                } else if (imageType == BufferedImage.TYPE_INT_RGB) {
-                    timeValuesRed = new ArrayList<>(nTimeData);
-                    timeValuesGreen = new ArrayList<>(nTimeData);
-                    timeValuesBlue = new ArrayList<>(nTimeData);
-                } else if (imageType == BufferedImage.TYPE_INT_ARGB) {
-                    timeValuesAlpha = new ArrayList<>(nTimeData);
-                    timeValuesRed = new ArrayList<>(nTimeData);
-                    timeValuesGreen = new ArrayList<>(nTimeData);
-                    timeValuesBlue = new ArrayList<>(nTimeData);
-                }
+            nTimeData = nimages;
+            timeSeries = new ArrayList<>(nTimeData);
+            if (imageType == BufferedImage.TYPE_USHORT_GRAY) {
+                timeValuesi = new ArrayList<>(nTimeData);
+            } else if (imageType == BufferedImage.TYPE_BYTE_GRAY) {
+                timeValuesb = new ArrayList<>(nTimeData);
+            } else if (imageType == BufferedImage.TYPE_INT_RGB) {
+                timeValuesRed = new ArrayList<>(nTimeData);
+                timeValuesGreen = new ArrayList<>(nTimeData);
+                timeValuesBlue = new ArrayList<>(nTimeData);
+            } else if (imageType == BufferedImage.TYPE_INT_ARGB) {
+                timeValuesAlpha = new ArrayList<>(nTimeData);
+                timeValuesRed = new ArrayList<>(nTimeData);
+                timeValuesGreen = new ArrayList<>(nTimeData);
+                timeValuesBlue = new ArrayList<>(nTimeData);
             }
         }
 
@@ -1145,10 +1385,8 @@ public class ImageUtils
                                 field.addComponent(new ByteDataArray(timeData, new DataArraySchema("image_data_gray", DataArrayType.FIELD_DATA_BYTE, timeData.length(), 1, false)));
                             }
                         }
-                    } else {
-                        if (j == nimages - 1) {
-                            field.addComponent(DataArray.create(datab, 1, "image_data_gray"));
-                        }
+                    } else if (j == nimages - 1) {
+                        field.addComponent(DataArray.create(datab, 1, "image_data_gray"));
                     }
                     break;
                 case BufferedImage.TYPE_USHORT_GRAY:
@@ -1194,10 +1432,8 @@ public class ImageUtils
                                 field.addComponent(new IntDataArray(timeData, new DataArraySchema("image_data_gray", DataArrayType.FIELD_DATA_INT, timeData.length(), 1, false)));
                             }
                         }
-                    } else {
-                        if (j == nimages - 1) {
-                            field.addComponent(DataArray.create(datai, 1, "image_data_gray"));
-                        }
+                    } else if (j == nimages - 1) {
+                        field.addComponent(DataArray.create(datai, 1, "image_data_gray"));
                     }
                     break;
                 case BufferedImage.TYPE_INT_RGB:
@@ -1263,12 +1499,10 @@ public class ImageUtils
                             field.addComponent(new ByteDataArray(timeDataGreen, new DataArraySchema("image_data_green", DataArrayType.FIELD_DATA_BYTE, timeDataGreen.length(), 1, false)));
                             field.addComponent(new ByteDataArray(timeDataBlue, new DataArraySchema("image_data_blue", DataArrayType.FIELD_DATA_BYTE, timeDataBlue.length(), 1, false)));
                         }
-                    } else {
-                        if (j == nimages - 1) {
-                            field.addComponent(DataArray.create(datab2[0], 1, "image_data_red"));
-                            field.addComponent(DataArray.create(datab2[1], 1, "image_data_green"));
-                            field.addComponent(DataArray.create(datab2[2], 1, "image_data_blue"));
-                        }
+                    } else if (j == nimages - 1) {
+                        field.addComponent(DataArray.create(datab2[0], 1, "image_data_red"));
+                        field.addComponent(DataArray.create(datab2[1], 1, "image_data_green"));
+                        field.addComponent(DataArray.create(datab2[2], 1, "image_data_blue"));
                     }
                     break;
                 case BufferedImage.TYPE_INT_ARGB:
@@ -1348,18 +1582,16 @@ public class ImageUtils
                             field.addComponent(new ByteDataArray(timeDataBlue, new DataArraySchema("image_data_blue", DataArrayType.FIELD_DATA_BYTE, timeDataBlue.length(), 1, false)));
                             field.addComponent(new ByteDataArray(timeDataAlpha, new DataArraySchema("image_data_alpha", DataArrayType.FIELD_DATA_BYTE, timeDataAlpha.length(), 1, false)));
                         }
-                    } else {
-                        if (j == nimages - 1) {
-                            /*field.addComponent(DataArray.create(datab2[1], 1, imageNames[0] + "_red"));
+                    } else if (j == nimages - 1) {
+                        /*field.addComponent(DataArray.create(datab2[1], 1, imageNames[0] + "_red"));
                             field.addComponent(DataArray.create(datab2[2], 1, imageNames[0] + "_green"));
                             field.addComponent(DataArray.create(datab2[3], 1, imageNames[0] + "_blue"));
                             field.addComponent(DataArray.create(datab2[0], 1, imageNames[0] + "_alpha"));*/
-                            //The above four lines are correct, but we there is a bug in Commons Imaging (RGBA is interpreted as ARGB).
-                            field.addComponent(DataArray.create(datab2[0], 1, "image_data_red"));
-                            field.addComponent(DataArray.create(datab2[1], 1, "image_data_green"));
-                            field.addComponent(DataArray.create(datab2[2], 1, "image_data_blue"));
-                            field.addComponent(DataArray.create(datab2[3], 1, "image_data_alpha"));
-                        }
+                        //The above four lines are correct, but we there is a bug in Commons Imaging (RGBA is interpreted as ARGB).
+                        field.addComponent(DataArray.create(datab2[0], 1, "image_data_red"));
+                        field.addComponent(DataArray.create(datab2[1], 1, "image_data_green"));
+                        field.addComponent(DataArray.create(datab2[2], 1, "image_data_blue"));
+                        field.addComponent(DataArray.create(datab2[3], 1, "image_data_alpha"));
                     }
                     break;
                 default:
@@ -1758,119 +1990,214 @@ public class ImageUtils
         return out;
     }
 
-    private ImageUtils()
+    public static void writeImagePNG(BufferedImage img, String path) throws IOException
     {
+        ImageOutputStream output = ImageIO.createImageOutputStream(new File(path));
+        writeCommonSingle(img, output, "PNG", null, 0);
     }
 
-    public static void writePng(BufferedImage img, File file) throws IOException
+    public static void writeImagePNG(BufferedImage img, File file) throws IOException
     {
-        if (img == null) {
-            return;
-        }
-        final ImageFormat format = ImageFormats.PNG;
-        try {
-            Imaging.writeImage(img, file, format, null);
-        } catch (ImageWriteException ex) {
-            throw new IOException(ex);
-        }
+        ImageOutputStream output = ImageIO.createImageOutputStream(file);
+        writeCommonSingle(img, output, "PNG", null, 0);
     }
 
-    public static void writeBmp(BufferedImage img, File file) throws IOException
+    public static void writeImagePNG(BufferedImage img, OutputStream os) throws IOException
     {
-        if (img == null) {
-            return;
-        }
-        final ImageFormat format = ImageFormats.BMP;
-        try {
-            Imaging.writeImage(img, file, format, null);
-        } catch (ImageWriteException ex) {
-            throw new IOException(ex);
-        }
+        ImageOutputStream output = ImageIO.createImageOutputStream(os);
+        writeCommonSingle(img, output, "PNG", null, 0);
     }
 
-    public static void writePcx(BufferedImage img, File file) throws IOException
+    public static void writeImageBMP(BufferedImage img, String path) throws IOException
     {
-        if (img == null) {
-            return;
-        }
-        final ImageFormat format = ImageFormats.PCX;
-        try {
-            Imaging.writeImage(img, file, format, null);
-        } catch (ImageWriteException ex) {
-            throw new IOException(ex);
-        }
+        ImageOutputStream output = ImageIO.createImageOutputStream(new File(path));
+        writeCommonSingle(img, output, "BMP", null, 0);
     }
 
-    public static void writeGif(BufferedImage img, File file) throws IOException
+    public static void writeImageBMP(BufferedImage img, File file) throws IOException
     {
-        if (img == null) {
-            return;
-        }
-        final ImageFormat format = ImageFormats.GIF;
-        try {
-            Imaging.writeImage(img, file, format, null);
-        } catch (ImageWriteException ex) {
-            throw new IOException(ex);
-        }
+        ImageOutputStream output = ImageIO.createImageOutputStream(file);
+        writeCommonSingle(img, output, "BMP", null, 0);
     }
 
-    public static void writeTiff(BufferedImage img, int compression, File file) throws IOException
+    public static void writeImageBMP(BufferedImage img, OutputStream os) throws IOException
     {
-        if (img == null) {
-            return;
-        }
-        final ImageFormat format = ImageFormats.TIFF;
-        final Map<String, Object> params = new HashMap<String, Object>();
-
-        switch (compression) {
-            case TiffConstants.TIFF_COMPRESSION_UNCOMPRESSED:
-            case TiffConstants.TIFF_COMPRESSION_CCITT_1D:
-            case TiffConstants.TIFF_COMPRESSION_CCITT_GROUP_3:
-            case TiffConstants.TIFF_COMPRESSION_CCITT_GROUP_4:
-            case TiffConstants.TIFF_COMPRESSION_LZW:
-            case TiffConstants.TIFF_COMPRESSION_PACKBITS:
-                //case TiffConstants.TIFF_COMPRESSION_JPEG:
-                break;
-            default:
-                compression = TiffConstants.TIFF_COMPRESSION_UNCOMPRESSED;
-        }
-        ;
-
-        params.put(ImagingConstants.PARAM_KEY_COMPRESSION, new Integer(compression));
-
-        try {
-            Imaging.writeImage(img, file, format, params);
-        } catch (ImageWriteException ex) {
-            throw new IOException(ex);
-        }
+        ImageOutputStream output = ImageIO.createImageOutputStream(os);
+        writeCommonSingle(img, output, "BMP", null, 0);
     }
 
-    public static void writeJpeg(BufferedImage img, float quality, File file) throws IOException
+    public static void writeImageGIF(BufferedImage img, String path) throws IOException
+    {
+        ImageOutputStream output = ImageIO.createImageOutputStream(new File(path));
+        writeCommonSingle(img, output, "GIF", null, 0);
+    }
+
+    public static void writeImageGIF(BufferedImage img, File file) throws IOException
+    {
+        ImageOutputStream output = ImageIO.createImageOutputStream(file);
+        writeCommonSingle(img, output, "GIF", null, 0);
+    }
+
+    public static void writeImageGIF(BufferedImage img, OutputStream os) throws IOException
+    {
+        ImageOutputStream output = ImageIO.createImageOutputStream(os);
+        writeCommonSingle(img, output, "GIF", null, 0);
+    }
+
+    public static void writeImageJPEG(BufferedImage img, String path, float quality) throws IOException
+    {
+        ImageOutputStream output = ImageIO.createImageOutputStream(new File(path));
+        writeCommonSingle(img, output, "JPEG", null, quality);
+    }
+
+    public static void writeImageJPEG(BufferedImage img, File file, float quality) throws IOException
+    {
+        ImageOutputStream output = ImageIO.createImageOutputStream(file);
+        writeCommonSingle(img, output, "JPEG", null, quality);
+    }
+
+    public static void writeImageJPEG(BufferedImage img, OutputStream os, float quality) throws IOException
+    {
+        ImageOutputStream output = ImageIO.createImageOutputStream(os);
+        writeCommonSingle(img, output, "JPEG", null, quality);
+    }
+
+    public static void writeImageTIFF(BufferedImage img, String path, String compressionType) throws IOException
+    {
+        ImageOutputStream output = ImageIO.createImageOutputStream(new File(path));
+        writeCommonSingle(img, output, "TIFF", compressionType, 0);
+    }
+
+    public static void writeImageTIFF(BufferedImage img, File file, String compressionType) throws IOException
+    {
+        ImageOutputStream output = ImageIO.createImageOutputStream(file);
+        writeCommonSingle(img, output, "TIFF", compressionType, 0);
+    }
+
+    public static void writeImageTIFF(BufferedImage img, OutputStream os, String compressionType) throws IOException
+    {
+        ImageOutputStream output = ImageIO.createImageOutputStream(os);
+        writeCommonSingle(img, output, "TIFF", compressionType, 0);
+    }
+
+    public static void writeImageListGIF(BufferedImage[] imgs, String path) throws IOException
+    {
+        ImageOutputStream output = ImageIO.createImageOutputStream(new File(path));
+        writeCommonList(imgs, output, "GIF", null);
+    }
+
+    public static void writeImageListGIF(BufferedImage[] imgs, File file) throws IOException
+    {
+        ImageOutputStream output = ImageIO.createImageOutputStream(file);
+        writeCommonList(imgs, output, "GIF", null);
+    }
+
+    public static void writeImageListGIF(BufferedImage[] imgs, OutputStream os) throws IOException
+    {
+        ImageOutputStream output = ImageIO.createImageOutputStream(os);
+        writeCommonList(imgs, output, "GIF", null);
+    }
+
+    public static void writeImageListTIFF(BufferedImage[] imgs, String path) throws IOException
+    {
+        ImageOutputStream output = ImageIO.createImageOutputStream(new File(path));
+        writeCommonList(imgs, output, "TIFF", null);
+    }
+
+    public static void writeImageListTIFF(BufferedImage[] imgs, File file) throws IOException
+    {
+        ImageOutputStream output = ImageIO.createImageOutputStream(file);
+        writeCommonList(imgs, output, "TIFF", null);
+    }
+
+    public static void writeImageListTIFF(BufferedImage[] imgs, OutputStream os) throws IOException
+    {
+        ImageOutputStream output = ImageIO.createImageOutputStream(os);
+        writeCommonList(imgs, output, "TIFF", null);
+    }
+
+    private static void writeCommonSingle(BufferedImage img, ImageOutputStream output, String format, String tiffCompression, float jpegQuality) throws IOException
     {
         if (img == null) {
+            output.close();
             return;
         }
 
-        float q = quality;
-        if (q < 0) {
-            q = 0;
-        }
-        if (q > 1) {
-            q = 1;
+        Iterator<ImageWriter> writers = ImageIO.getImageWritersByFormatName(format);
+
+        if (!writers.hasNext()) {
+            output.close();
+            throw new IllegalArgumentException("No writer for: " + format);
         }
 
-        Iterator iter = ImageIO.getImageWritersByFormatName("jpeg");
-        ImageWriter writer = (ImageWriter) iter.next();
-        ImageWriteParam iwp = writer.getDefaultWriteParam();
-        iwp.setCompressionMode(ImageWriteParam.MODE_EXPLICIT);
-        iwp.setCompressionQuality(q); // float between 0 and 1
-        // 1 specifies minimum compression and maximum quality
-
-        FileImageOutputStream output = new FileImageOutputStream(file);
+        ImageWriter writer = writers.next();
         writer.setOutput(output);
-        IIOImage image = new IIOImage(img, null, null);
-        writer.write(null, image, iwp);
-        writer.dispose();
+        ImageWriteParam param = writer.getDefaultWriteParam();
+
+        if (format.compareToIgnoreCase("JPEG") == 0) {
+            float q = jpegQuality;
+            if (q < 0) {
+                q = 0;
+            }
+            if (q > 1) {
+                q = 1;
+            }
+            param.setCompressionMode(ImageWriteParam.MODE_EXPLICIT);
+            param.setCompressionQuality(q); // float between 0 and 1
+        } else if (format.compareToIgnoreCase("TIFF") == 0) {
+            param.setCompressionMode(ImageWriteParam.MODE_EXPLICIT);
+            //supported compression types: "None", "CCITT RLE", "CCITT T.4", "CCITT T.6", "LZW", "JPEG", "ZLib", "PackBits", "Deflate"
+            param.setCompressionType(tiffCompression);
+        }
+        try {
+            writer.write(null, new IIOImage(img, null, null), param);
+        } finally {
+            // Close stream and dispose writer
+            output.close();
+            writer.dispose();
+        }
     }
 
+    private static void writeCommonList(BufferedImage[] imgs, ImageOutputStream output, String format, String tiffCompression) throws IOException
+    {
+        if (imgs == null) {
+            output.close();
+            return;
+        }
+
+        Iterator<ImageWriter> writers = ImageIO.getImageWritersByFormatName(format);
+
+        if (!writers.hasNext()) {
+            output.close();
+            throw new IllegalArgumentException("No writer for: " + format);
+        }
+
+        ImageWriter writer = writers.next();
+        writer.setOutput(output);
+
+        if (!writer.canWriteSequence()) {
+            output.close();
+            writer.dispose();
+            throw new IllegalArgumentException("Cannot write image sequence to " + format);
+        }
+
+        ImageWriteParam param = writer.getDefaultWriteParam();
+
+        if (format.compareToIgnoreCase("TIFF") == 0) {
+            param.setCompressionMode(ImageWriteParam.MODE_EXPLICIT);
+            //supported compression types: "None", "CCITT RLE", "CCITT T.4", "CCITT T.6", "LZW", "JPEG", "ZLib", "PackBits", "Deflate"
+            param.setCompressionType(tiffCompression);
+        } else {
+            try {
+                writer.prepareWriteSequence(null);
+                for (BufferedImage img : imgs) {
+                    writer.writeToSequence(new IIOImage(img, null, null), param);
+                }
+            } finally {
+                // Close stream and dispose writer
+                output.close();
+                writer.dispose();
+            }
+        }
+    }
 }
