@@ -49,6 +49,7 @@ import org.apache.log4j.Logger;
 import pl.edu.icm.jscic.Field;
 import pl.edu.icm.jscic.RegularField;
 import pl.edu.icm.jscic.dataarrays.DataArray;
+import pl.edu.icm.visnow.datamaps.ColorMapManager;
 import pl.edu.icm.visnow.engine.core.OutputEgg;
 import pl.edu.icm.visnow.engine.core.Parameter;
 import pl.edu.icm.visnow.engine.core.ParameterChangeListener;
@@ -346,10 +347,8 @@ public class ReadImage extends OutFieldVisualizationModule
             }
             List names = Arrays.asList(outField.getComponentNames());
             if (names.indexOf("image_data_gray") == 0) {
-                dataMappingParams.setColorMode(DataMappingParams.RGB);
-                dataMappingParams.getRedParams().setDataComponent(names.indexOf("image_data_gray"), 0, 255);
-                dataMappingParams.getGreenParams().setDataComponent(names.indexOf("image_data_gray"), 0, 255);
-                dataMappingParams.getBlueParams().setDataComponent(names.indexOf("image_data_gray"), 0, 255);
+                dataMappingParams.setColorMode(DataMappingParams.COLORMAPPED);
+                dataMappingParams.getColorMap0().setMapIndex(ColorMapManager.COLORMAP1D_GRAY);
             } else if (names.indexOf("image_data_red") == 0 && names.indexOf("image_data_green") > 0 && names.indexOf("image_data_blue") > 0) {
                 dataMappingParams.setColorMode(DataMappingParams.RGB);
                 dataMappingParams.getRedParams().setDataComponent(names.indexOf("image_data_red"), 0, 255);
