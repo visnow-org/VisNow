@@ -451,6 +451,7 @@ public class ReadImageComputeUI extends FixedGridBagLayoutPanel
         //flow is: get colorMode from ComboBox -> set red/green/blue TextFields -> getValue -> pass to param
         updateRatioPanel();
         boolean original = ((ColorMode) colorMode.getSelectedItem()).equals(ColorMode.ORIGINAL);
+        parameters.setParameterActive(false);
         if (!original) {
             parameters.set(RGB_WEIGHTS, new float[]{(float) redNTF.getValue(), (float) greenNTF.getValue(), (float) blueNTF.getValue()},
                            CONVERT_TO_GRAYSCALE, !original);
@@ -462,6 +463,8 @@ public class ReadImageComputeUI extends FixedGridBagLayoutPanel
             parameters.set(RETAIN_ORIGINAL, false);
             parameters.set(CONVERT_TO_GRAYSCALE, !original);
         }
+        parameters.setParameterActive(true);
+        parameters.fireParameterChanged(null);
     }//GEN-LAST:event_colorModeUserChangeAction
 
     private void ratiosUserChangeAction(java.util.EventObject evt)//GEN-FIRST:event_ratiosUserChangeAction
