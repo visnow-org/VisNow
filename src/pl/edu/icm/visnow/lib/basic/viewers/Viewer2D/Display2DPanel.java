@@ -49,7 +49,6 @@ import javax.imageio.ImageIO;
 import javax.swing.ToolTipManager;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
-import org.apache.commons.imaging.formats.tiff.constants.TiffConstants;
 import org.apache.commons.io.FilenameUtils;
 import pl.edu.icm.visnow.lib.basic.viewers.Viewer2D.Display2DControlsFrame.ImageFormat;
 import pl.edu.icm.visnow.lib.utils.ImageUtils;
@@ -569,18 +568,16 @@ public class Display2DPanel extends javax.swing.JPanel
         String ext = FilenameUtils.getExtension(file.getAbsolutePath()).toLowerCase();
 
         try {
-            if (ext.equals("jpg") || ext.equals("jpeg")) {
-                ImageUtils.writeJpeg(img, 1.0f, file);
-            } else if (ext.equals("png")) {
-                ImageUtils.writePng(img, file);
-            } else if (ext.equals("gif")) {
-                ImageUtils.writeGif(img, file);
-            } else if (ext.equals("tif") || ext.equals("tiff")) {
-                ImageUtils.writeTiff(img, TiffConstants.TIFF_COMPRESSION_UNCOMPRESSED, file);
-            } else if (ext.equals("bmp")) {
-                ImageUtils.writeBmp(img, file);
-            } else if (ext.equals("pcx")) {
-                ImageUtils.writePcx(img, file);
+            if (ext.equalsIgnoreCase("jpg") || ext.equalsIgnoreCase("jpeg")) {
+                ImageUtils.writeImageJPEG(img, file, 1.0f);
+            } else if (ext.equalsIgnoreCase("png")) {
+                ImageUtils.writeImagePNG(img, file);
+            } else if (ext.equalsIgnoreCase("gif")) {
+                ImageUtils.writeImageGIF(img, file);
+            } else if (ext.equalsIgnoreCase("tif") || ext.equalsIgnoreCase("tiff")) {
+                ImageUtils.writeImageTIFF(img, file, "None");
+            } else if (ext.equalsIgnoreCase("bmp")) {
+                ImageUtils.writeImageBMP(img, file);
             } else {
                 throw new IllegalArgumentException("Invalid file extension " + ext);
             }
@@ -602,7 +599,7 @@ public class Display2DPanel extends javax.swing.JPanel
             File file = new File(fileName);
             switch (format) {
                 case FORMAT_PNG:
-                    ImageUtils.writePng(img, file);
+                    ImageUtils.writeImagePNG(img, file);
                     break;
                 case FORMAT_YUV:
                     int[] content = null;

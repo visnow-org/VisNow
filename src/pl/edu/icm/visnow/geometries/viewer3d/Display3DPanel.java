@@ -63,7 +63,6 @@ import javax.swing.ToolTipManager;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
 import javax.vecmath.*;
-import org.apache.commons.imaging.formats.tiff.constants.TiffConstants;
 import org.apache.commons.io.FilenameUtils;
 import org.apache.log4j.Logger;
 import pl.edu.icm.visnow.application.application.Application;
@@ -1369,7 +1368,11 @@ public class Display3DPanel
 
     public void setBackgroundImage(String imageFileName)
     {
-        baseBgrImage = ImageUtils.loadImage(imageFileName);
+        try {
+            baseBgrImage = ImageUtils.readImage(imageFileName);
+        } catch (IOException ex) {
+            throw new IllegalArgumentException(ex);
+        }
         setBgrImageBrightness(1.f);
     }
 
@@ -1597,17 +1600,15 @@ public class Display3DPanel
             BufferedImage img = new BufferedImage(im.getWidth(), im.getHeight(), BufferedImage.TYPE_INT_RGB);
             img.createGraphics().drawImage(im, null, null);
             if (ext.equals("jpg") || ext.equals("jpeg"))
-                ImageUtils.writeJpeg(img, 1.0f, file);
+                ImageUtils.writeImageJPEG(img, file, 1.0f);
             else if (ext.equals("png"))
-                ImageUtils.writePng(img, file);
+                ImageUtils.writeImagePNG(img, file);
             else if (ext.equals("gif"))
-                ImageUtils.writeGif(img, file);
+                ImageUtils.writeImageGIF(img, file);
             else if (ext.equals("tif") || ext.equals("tiff"))
-                ImageUtils.writeTiff(img, TiffConstants.TIFF_COMPRESSION_UNCOMPRESSED, file);
+                ImageUtils.writeImageTIFF(img, file, "None");
             else if (ext.equals("bmp"))
-                ImageUtils.writeBmp(img, file);
-            else if (ext.equals("pcx"))
-                ImageUtils.writePcx(img, file);
+                ImageUtils.writeImageBMP(img, file);
             else
                 throw new IllegalArgumentException("Invalid file extension " + ext);
         } catch (IOException e) {

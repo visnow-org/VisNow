@@ -35,6 +35,7 @@ import java.beans.*;
 import java.awt.*;
 import java.awt.image.BufferedImage;
 import java.io.File;
+import java.io.IOException;
 import pl.edu.icm.visnow.lib.utils.ImageUtils;
 
 public class ImagePreview extends JComponent implements PropertyChangeListener
@@ -61,7 +62,13 @@ public class ImagePreview extends JComponent implements PropertyChangeListener
         //Don't use createImageIcon (which is a wrapper for getResource)
         //because the image we're trying to load is probably not one
         //of this program's own resources.
-        BufferedImage tmpImage = ImageUtils.loadImage(file.getPath());
+        BufferedImage tmpImage;
+        try {
+            tmpImage = ImageUtils.readImage(file);
+        } catch (IOException ex) {
+            thumbnail = null;
+            return;
+        }
         if (tmpImage != null) {
             if (tmpImage.getWidth() >= tmpImage.getHeight()) {
                 if (tmpImage.getWidth() > 200) {

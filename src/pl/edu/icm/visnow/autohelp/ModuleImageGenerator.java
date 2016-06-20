@@ -112,7 +112,7 @@ public class ModuleImageGenerator
                             dir.mkdirs();
                         }
                         File imgFile = new File(location + File.separator + imageFileName);
-                        ImageUtils.writePng(img, imgFile);
+                        ImageUtils.writeImagePNG(img, imgFile);
                         System.out.println("   written image " + (i + 1) + " of " + modules.size() + ": " + imageFileName);
                     } catch (IOException ex) {
                         ex.printStackTrace();
