@@ -42,8 +42,10 @@ package pl.edu.icm.visnow.geometries.parameters;
 import static com.pixelmed.dicom.DicomDirectoryRecordType.image;
 import com.sun.j3d.utils.image.TextureLoader;
 import java.awt.image.BufferedImage;
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.logging.Level;
 import javax.media.j3d.ImageComponent2D;
 import javax.media.j3d.Texture;
 import javax.media.j3d.Texture2D;
@@ -615,7 +617,11 @@ public class DataMappingParams
     public void setTextureFileName(String textureFileName)
     {
         this.textureFileName = textureFileName;
-        textureImage = ImageUtils.loadImage(textureFileName);
+        try {
+            textureImage = ImageUtils.readImage(textureFileName);
+        } catch (IOException ex) {
+            throw new IllegalArgumentException(ex);
+        }
         if (image == null) {
             texture = null;
             textureImage = null;

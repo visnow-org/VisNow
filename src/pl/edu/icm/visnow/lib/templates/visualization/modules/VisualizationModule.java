@@ -251,6 +251,28 @@ public abstract class VisualizationModule extends ModuleCore implements RenderWi
 //        presentationParams.restorePassivelyValuesFrom(parameterString);
 //    }
 
+    /**
+     * Presentation parameters setter.
+     * Needed in user-defined (alternative to VisNow default) Presentation GUI.
+     *
+     * @param p PresentationParams object
+     */
+    public void setPresentationParams(PresentationParams p)
+    {
+        presentationParams = p;
+    }
+    
+    /**
+     * Presentation parameters getter.
+     * Needed in user-defined (alternative to VisNow default) Presentation GUI.
+     * 
+     * @return PresentationParams object
+     */
+    public PresentationParams getPresentationParams()
+    {
+        return presentationParams;
+    }
+    
     @Override
     public void onLocalSaturationChange(ModuleSaturation mSaturation)
     {
