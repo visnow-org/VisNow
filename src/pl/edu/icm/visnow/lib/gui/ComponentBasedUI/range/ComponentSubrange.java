@@ -140,12 +140,9 @@ public class ComponentSubrange extends ComponentFeature implements Cloneable
             return;
         this.low = low;
         this.up = up;
-        physLow = (float)(componentSchema.getPreferredPhysMinValue() +
-            (componentSchema.getPreferredPhysMaxValue() - componentSchema.getPreferredPhysMinValue()) *
-            (low - componentSchema.getPreferredMinValue()) / (componentSchema.getPreferredMaxValue() - componentSchema.getPreferredMinValue()));
-        physUp = (float)(componentSchema.getPreferredPhysMinValue() +
-            (componentSchema.getPreferredPhysMaxValue() - componentSchema.getPreferredPhysMinValue()) *
-            (low - componentSchema.getPreferredMinValue()) / (componentSchema.getPreferredMaxValue() - componentSchema.getPreferredMinValue()));
+        physLow = (float) componentSchema.dataRawToPhys(low);
+        physUp = (float) componentSchema.dataRawToPhys(up);
+        
         if (rangeUI != null)
             rangeUI.updateSubrange();
         fireStateChanged();
@@ -157,33 +154,9 @@ public class ComponentSubrange extends ComponentFeature implements Cloneable
             return;
         this.physLow = physLow;
         this.physUp = physUp;
-        low = (float)(componentSchema.getPreferredMinValue() +
-            (componentSchema.getPreferredMaxValue() - componentSchema.getPreferredMinValue()) *
-            (physLow - componentSchema.getPreferredPhysMinValue()) /
-            (componentSchema.getPreferredPhysMaxValue() - componentSchema.getPreferredPhysMinValue()));
-        up = (float)(componentSchema.getPreferredMinValue() +
-            (componentSchema.getPreferredMaxValue() - componentSchema.getPreferredMinValue()) *
-            (physUp - componentSchema.getPreferredPhysMinValue()) /
-            (componentSchema.getPreferredPhysMaxValue() - componentSchema.getPreferredPhysMinValue()));
-        if (rangeUI != null)
-            rangeUI.updateSubrange();
-        fireStateChanged();
-    }
+        low = (float) componentSchema.dataPhysToRaw(physLow);
+        up = (float) componentSchema.dataPhysToRaw(physUp);
 
-    void setPhysicalLowUpFromUI(float physLow, float physUp)
-    {
-        if (componentSchema == null)
-            return;
-        this.physLow = physLow;
-        this.physUp = physUp;
-        low = (float)(componentSchema.getPreferredMinValue() +
-            (componentSchema.getPreferredMaxValue() - componentSchema.getPreferredMinValue()) *
-            (physLow - componentSchema.getPreferredPhysMinValue()) /
-            (componentSchema.getPreferredPhysMaxValue() - componentSchema.getPreferredPhysMinValue()));
-        up = (float)(componentSchema.getPreferredMinValue() +
-            (componentSchema.getPreferredMaxValue() - componentSchema.getPreferredMinValue()) *
-            (physUp - componentSchema.getPreferredPhysMinValue()) /
-            (componentSchema.getPreferredPhysMaxValue() - componentSchema.getPreferredPhysMinValue()));
         if (rangeUI != null)
             rangeUI.updateSubrange();
         fireStateChanged();

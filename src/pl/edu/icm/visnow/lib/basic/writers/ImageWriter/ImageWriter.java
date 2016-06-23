@@ -132,9 +132,9 @@ public class ImageWriter extends OutFieldVisualizationModule
         if (outImage != null) {
             try {
                 if (params.getFormat().equals("JPEG")) {
-                    ImageUtils.writeJpeg(outImage, 0.9f, new File(params.getFileName()));
+                    ImageUtils.writeImageJPEG(outImage, new File(params.getFileName()), 0.9f);
                 } else {
-                    ImageUtils.writePng(outImage, new File(params.getFileName()));
+                    ImageUtils.writeImagePNG(outImage, new File(params.getFileName()));
                 }
             } catch (IOException ex) {
                 LOGGER.error("Cannot write image to file " + params.getFileName());
