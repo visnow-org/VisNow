@@ -38,16 +38,25 @@ package pl.edu.icm.visnow.lib.basic.readers.ReadImage;
 
 import java.awt.image.BufferedImage;
 import java.io.File;
+import java.io.IOException;
 import java.util.Arrays;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
+import javax.imageio.ImageTypeSpecifier;
 import javax.swing.SwingUtilities;
 import org.apache.log4j.Logger;
+import pl.edu.icm.jscic.Field;
 import pl.edu.icm.jscic.RegularField;
+import pl.edu.icm.jscic.dataarrays.DataArray;
+import pl.edu.icm.visnow.datamaps.ColorMapManager;
 import pl.edu.icm.visnow.engine.core.OutputEgg;
 import pl.edu.icm.visnow.engine.core.Parameter;
 import pl.edu.icm.visnow.engine.core.ParameterChangeListener;
 import pl.edu.icm.visnow.engine.core.Parameters;
+import pl.edu.icm.visnow.geometries.parameters.DataMappingParams;
+import pl.edu.icm.visnow.geometries.parameters.PresentationParams;
+import pl.edu.icm.visnow.geometries.parameters.RenderingParams;
 import static pl.edu.icm.visnow.lib.basic.readers.ReadImage.ReadImageShared.*;
 import pl.edu.icm.visnow.lib.templates.visualization.modules.OutFieldVisualizationModule;
 import pl.edu.icm.visnow.lib.types.VNRegularField;
@@ -65,6 +74,7 @@ import pl.edu.icm.visnow.system.utils.usermessage.Level;
  */
 public class ReadImage extends OutFieldVisualizationModule
 {
+
     private static final Logger LOGGER = Logger.getLogger(ReadImage.class);
     private ReadImageComputeUI computeUI = null;
     public static OutputEgg[] outputEggs = null;
@@ -95,188 +105,324 @@ public class ReadImage extends OutFieldVisualizationModule
             }
         });
     }
-    
+
     @Override
     protected Parameter[] createDefaultParameters()
     {
         return new Parameter[]{
             new Parameter<>(FILENAMES, new String[]{}),
             new Parameter<>(CONVERT_TO_GRAYSCALE, false),
+            new Parameter<>(RETAIN_ORIGINAL, false),
             new Parameter<>(RGB_WEIGHTS, ColorMode.getWeights(ColorMode.BT709)),
             new Parameter<>(LAYERING_MODE, ReadImage.LayeringMode.IMAGES_AS_3RD_DIMENSION)
         };
     }
-    
+
     @Override
     protected void notifySwingGUIs(final pl.edu.icm.visnow.engine.core.ParameterProxy clonedParameterProxy, boolean resetFully, boolean setRunButtonPending)
     {
         computeUI.updateGUI(clonedParameterProxy);
     }
-    
+
     @Override
-    
+
     public void onActive()
     {
+        BufferedImage[] images = null;
+        BufferedImage[] originalImages = null;
+        String[] imageNames = null;
+        int[][] imageDimensions = null;
+        ImageTypeSpecifier[] imageTypes = null;
+
         LOGGER.debug("fromVNA: " + isFromVNA());
-        
+
         Parameters p;
         synchronized (parameters) {
             p = parameters.getReadOnlyClone();
         }
         notifyGUIs(p, false, false);
-        
+
         if (p.get(FILENAMES).length == 0) {
             outField = null;
             show();
             setOutputValue("outRegularField", null);
         } else {
-            
             int nfiles = p.get(FILENAMES).length;
-            BufferedImage[] images = new BufferedImage[nfiles];
-            String[] imageNames = new String[nfiles];
-            int[][] imageDimensions = new int[nfiles][];
-            int[] imageColorspaces = new int[nfiles];
-            boolean equalDimensions = true;
-            boolean equalColorspaces = true;
-            
-            for (int i = 0; i < nfiles; i++) {
-                String path = p.get(FILENAMES)[i];
-                File file = new File(path);
-                if (!file.exists()) {
-                    VisNow.get().userMessageSend(this, "Error loading image(s)", "File " + path + " does not exist.", Level.ERROR);
-                    outField = null;
-                    show();
-                    setOutputValue("outRegularField", null);
-                    return;
-                }
-                imageDimensions[i] = ImageUtils.readImageDimensions(path);
-                imageColorspaces[i] = ImageUtils.readImageColorspace(path);
-                imageNames[i] = file.getName();
-                if (i == 0) {
-                    if (imageDimensions == null || imageColorspaces[0] == -1) {
-                        VisNow.get().userMessageSend(this, "Error loading image(s)", "Cannot read file " + path, Level.ERROR);
+            try {
+                if (nfiles == 1 && ImageUtils.readNumImages(p.get(FILENAMES)[0]) > 1) {
+                    String path = p.get(FILENAMES)[0];
+                    File file = new File(path);
+                    nfiles = ImageUtils.readNumImages(file);
+                    imageDimensions = ImageUtils.readImageListDimensions(file);
+                    imageTypes = ImageUtils.readImageListType(file);
+                    imageNames = new String[nfiles];
+                    for (int i = 0; i < nfiles; i++) {
+                        if (!Arrays.equals(imageDimensions[0], imageDimensions[i])) {
+                            VisNow.get().userMessageSend(this, "Error loading image(s): unequal dimensions.", generateTable(imageNames, imageDimensions, imageTypes), Level.ERROR);
+                            outField = null;
+                            show();
+                            setOutputValue("outRegularField", null);
+                            return;
+                        }
+                        if (!p.get(CONVERT_TO_GRAYSCALE) && !imageTypes[0].equals(imageTypes[i])) {
+                            VisNow.get().userMessageSend(this, "Error loading image(s): unequal colorspaces.", generateTable(imageNames, imageDimensions, imageTypes), Level.ERROR);
+                            outField = null;
+                            show();
+                            setOutputValue("outRegularField", null);
+                            return;
+                        }
+                        imageNames[i] = file.getName();
+                    }
+                    images = ImageUtils.readImageList(file);
+                    if (p.get(CONVERT_TO_GRAYSCALE)  && p.get(RETAIN_ORIGINAL)) {
+                        originalImages = new BufferedImage[nfiles];
+                    }
+                    for (int i = 0; i < nfiles; i++) {    
+                        if (p.get(CONVERT_TO_GRAYSCALE)) {
+                            images[i] = ImageUtils.convertColorspaceToGray(images[i], p.get(RGB_WEIGHTS), false);
+                            if (p.get(RETAIN_ORIGINAL)) {
+                                switch (imageTypes[0].getBufferedImageType()) {
+                                    case BufferedImage.TYPE_BYTE_GRAY:
+                                        originalImages[i] = ImageUtils.convertColorspaceToGray(images[i], null, false);
+                                        break;
+                                    case BufferedImage.TYPE_USHORT_GRAY:
+                                        originalImages[i] = ImageUtils.convertColorspaceToGray(images[i], null, true);
+                                        break;
+                                    default:
+                                        originalImages[i] = ImageUtils.convertColorspaceToRGB(images[i]);
+                                        break;
+                                }
+                            }
+                        } else {
+                            switch (imageTypes[0].getBufferedImageType()) {
+                                case BufferedImage.TYPE_BYTE_GRAY:
+                                    images[i] = ImageUtils.convertColorspaceToGray(images[i], null, false);
+                                    break;
+                                case BufferedImage.TYPE_USHORT_GRAY:
+                                    images[i] = ImageUtils.convertColorspaceToGray(images[i], null, true);
+                                    break;
+                                default:
+                                    images[i] = ImageUtils.convertColorspaceToRGB(images[i]);
+                                    break;
+                            }
+                        }
+                    }
+                } else {
+                    images = new BufferedImage[nfiles];
+                    originalImages = new BufferedImage[nfiles];
+                    imageNames = new String[nfiles];
+                    imageDimensions = new int[nfiles][];
+                    imageTypes = new ImageTypeSpecifier[nfiles];
+                    boolean equalDimensions = true;
+                    boolean equalColorspaces = true;
+
+                    for (int i = 0; i < nfiles; i++) {
+                        String path = p.get(FILENAMES)[i];
+                        File file = new File(path);
+                        if (!file.exists()) {
+                            VisNow.get().userMessageSend(this, "Error loading image(s)", "File " + path + " does not exist.", Level.ERROR);
+                            outField = null;
+                            show();
+                            setOutputValue("outRegularField", null);
+                            return;
+                        }
+                        try {
+                            imageDimensions[i] = ImageUtils.readImageDimensions(path);
+                            imageTypes[i] = ImageUtils.readImageType(path);
+                        } catch (IOException ex) {
+                            VisNow.get().userMessageSend(this, "Error loading image(s)", "Cannot read file " + path, Level.ERROR);
+                            outField = null;
+                            show();
+                            setOutputValue("outRegularField", null);
+                            return;
+                        }
+                        imageNames[i] = file.getName();
+                        if (i == 0) {
+                            if (imageDimensions[0] == null || imageTypes[0] == null) {
+                                VisNow.get().userMessageSend(this, "Error loading image(s)", "Cannot read file " + path, Level.ERROR);
+                                outField = null;
+                                show();
+                                setOutputValue("outRegularField", null);
+                                return;
+                            }
+                        } else {
+                            if (!Arrays.equals(imageDimensions[0], imageDimensions[i])) {
+                                equalDimensions = false;
+                            }
+                            if (!imageTypes[0].equals(imageTypes[i])) {
+                                equalColorspaces = false;
+                            }
+                        }
+                    }
+
+                    if (!equalDimensions) {
+                        VisNow.get().userMessageSend(this, "Error loading image(s): unequal dimensions.", generateTable(imageNames, imageDimensions, imageTypes), Level.ERROR);
+                        outField = null;
+                        show();
+                        setOutputValue("outRegularField", null);
+                        return;
+                    } else if ((!p.get(CONVERT_TO_GRAYSCALE) && !equalColorspaces) || (p.get(CONVERT_TO_GRAYSCALE) && p.get(RETAIN_ORIGINAL) && !equalColorspaces)) {
+                        VisNow.get().userMessageSend(this, "Error loading image(s): unequal colorspaces.", generateTable(imageNames, imageDimensions, imageTypes), Level.ERROR);
                         outField = null;
                         show();
                         setOutputValue("outRegularField", null);
                         return;
                     }
-                } else {
-                    if (!Arrays.equals(imageDimensions[0], imageDimensions[i])) {
-                        equalDimensions = false;
-                    }
-                    if (imageColorspaces[0] != imageColorspaces[i]) {
-                        equalColorspaces = false;
-                    }
-                }
-            }
-            
-            if (!equalDimensions) {
-                VisNow.get().userMessageSend(this, "Error loading image(s): unequal dimensions.", generateTable(imageNames, imageDimensions, imageColorspaces), Level.ERROR);
-                outField = null;
-                show();
-                setOutputValue("outRegularField", null);
-                return;
-            } else if (!p.get(CONVERT_TO_GRAYSCALE) && !equalColorspaces) {
-                VisNow.get().userMessageSend(this, "Error loading image(s): unequal colorspaces.", generateTable(imageNames, imageDimensions, imageColorspaces), Level.ERROR);
-                outField = null;
-                show();
-                setOutputValue("outRegularField", null);
-                return;
-            }
-            
-            for (int i = 0; i < nfiles; i++) {
-                String path = p.get(FILENAMES)[i];
-                BufferedImage tmp_img = ImageUtils.loadImage(path);
-                if (tmp_img == null) {
-                    VisNow.get().userMessageSend(this, "Error loading image(s)", "Cannot read file " + path, Level.ERROR);
-                    outField = null;
-                    show();
-                    setOutputValue("outRegularField", null);
-                    return;
-                }
-                if (p.get(CONVERT_TO_GRAYSCALE)) {
-                    images[i] = ImageUtils.convertColorspaceToGray(tmp_img, p.get(RGB_WEIGHTS), false);
-                } else {
-                    switch (imageColorspaces[0]) {
-                        case BufferedImage.TYPE_BYTE_GRAY:
-                            images[i] = ImageUtils.convertColorspaceToGray(tmp_img, null, false);
-                            break;
-                        case BufferedImage.TYPE_USHORT_GRAY:
-                            images[i] = ImageUtils.convertColorspaceToGray(tmp_img, null, true);
-                            break;
-                        case BufferedImage.TYPE_INT_RGB:
-                            images[i] = ImageUtils.convertColorspaceToRGB(tmp_img);
-                            break;
-                        default:
-                            VisNow.get().userMessageSend(this, "Error loading image(s)", "Unsupported colorspace " + imageColorspaces[0] + ".", Level.ERROR);
+
+                    for (int i = 0; i < nfiles; i++) {
+                        String path = p.get(FILENAMES)[i];
+                        BufferedImage tmp_img;
+                        try {
+                            tmp_img = ImageUtils.readImage(path);
+                        } catch (IOException ex) {
+                            VisNow.get().userMessageSend(this, "Error loading image(s)", "Cannot read file " + path, Level.ERROR);
                             outField = null;
                             show();
                             setOutputValue("outRegularField", null);
                             return;
+                        }
+                        if (tmp_img == null) {
+                            VisNow.get().userMessageSend(this, "Error loading image(s)", "Cannot read file " + path, Level.ERROR);
+                            outField = null;
+                            show();
+                            setOutputValue("outRegularField", null);
+                            return;
+                        }
+                        if (p.get(CONVERT_TO_GRAYSCALE)) {
+                            images[i] = ImageUtils.convertColorspaceToGray(tmp_img, p.get(RGB_WEIGHTS), false);
+                            if (p.get(RETAIN_ORIGINAL)) {
+                                switch (imageTypes[0].getBufferedImageType()) {
+                                    case BufferedImage.TYPE_BYTE_GRAY:
+                                        originalImages[i] = ImageUtils.convertColorspaceToGray(tmp_img, null, false);
+                                        break;
+                                    case BufferedImage.TYPE_USHORT_GRAY:
+                                        originalImages[i] = ImageUtils.convertColorspaceToGray(tmp_img, null, true);
+                                        break;
+                                    default:
+                                        originalImages[i] = ImageUtils.convertColorspaceToRGB(tmp_img);
+                                        break;
+                                }
+                            }
+                        } else {
+                            switch (imageTypes[0].getBufferedImageType()) {
+                                case BufferedImage.TYPE_BYTE_GRAY:
+                                    images[i] = ImageUtils.convertColorspaceToGray(tmp_img, null, false);
+                                    break;
+                                case BufferedImage.TYPE_USHORT_GRAY:
+                                    images[i] = ImageUtils.convertColorspaceToGray(tmp_img, null, true);
+                                    break;
+                                default:
+                                    images[i] = ImageUtils.convertColorspaceToRGB(tmp_img);
+                                    break;
+                            }
+                        }
                     }
                 }
+            } catch (IOException ex) {
+                VisNow.get().userMessageSend(this, "Error loading image(s)", "Cannot read file " + p.get(FILENAMES)[0], Level.ERROR);
+                outField = null;
+                show();
+                setOutputValue("outRegularField", null);
+                return;
             }
-            
-            outField = ImageUtils.bufferedImages2RegularField(images, imageNames, true, p.get(LAYERING_MODE) == ReadImage.LayeringMode.IMAGES_AS_TIMEDATA);
+            outField = ImageUtils.bufferedImages2RegularField(images, true, p.get(LAYERING_MODE) == ReadImage.LayeringMode.IMAGES_AS_TIMEDATA);
+            if (p.get(RETAIN_ORIGINAL)) {
+                Field outFieldOriginal = ImageUtils.bufferedImages2RegularField(originalImages, true, p.get(LAYERING_MODE) == ReadImage.LayeringMode.IMAGES_AS_TIMEDATA);
+                for (DataArray comp : outFieldOriginal.getComponents()) {
+                    comp.setHasParent(false);
+                    outField.addComponent(comp);
+                }
+            }
             outRegularField = (RegularField) outField;
             setOutputValue("outRegularField", new VNRegularField(outRegularField));
             if (outRegularField != null) {
                 outField.setName(imageNames[0] + (imageNames.length > 1 ? "+" : ""));
                 VisNow.get().userMessageSend(this, "<html>Image(s) successfully loaded", outRegularField != null ? outRegularField.toMultilineString() : "", Level.INFO);
             }
+
+            prepareOutputGeometry();
+            renderingParams.setShadingMode(RenderingParams.UNSHADED);
+            for (PresentationParams csParams : presentationParams.getChildrenParams()) {
+                csParams.getRenderingParams().setShadingMode(RenderingParams.UNSHADED);
+            }
+            List names = Arrays.asList(outField.getComponentNames());
+            if (names.indexOf("image_data_gray") == 0) {
+                dataMappingParams.setColorMode(DataMappingParams.COLORMAPPED);
+                dataMappingParams.getColorMap0().setMapIndex(ColorMapManager.COLORMAP1D_GRAY);
+            } else if (names.indexOf("image_data_red") == 0 && names.indexOf("image_data_green") > 0 && names.indexOf("image_data_blue") > 0) {
+                dataMappingParams.setColorMode(DataMappingParams.RGB);
+                dataMappingParams.getRedParams().setDataComponent(names.indexOf("image_data_red"), 0, 255);
+                dataMappingParams.getGreenParams().setDataComponent(names.indexOf("image_data_green"), 0, 255);
+                dataMappingParams.getBlueParams().setDataComponent(names.indexOf("image_data_blue"), 0, 255);
+            } else {
+                dataMappingParams.setColorMode(DataMappingParams.COLORMAPPED);
+            }
+            ui.getPresentationGUI().getRenderingGUI().updateDataValuesFromParams();
+            ui.getPresentationGUI().getDataMappingGUI().updateDataValuesFromParams();
+            ui.getPresentationGUI().getDataMappingGUI().setPresentation(false);
+            show();
         }
-        prepareOutputGeometry();
-        show();
     }
-    
+
     private final static Map<Integer, String> colorSpaceNames = new HashMap<Integer, String>()
     {
         {
+            put(BufferedImage.TYPE_CUSTOM, "CUSTOM");
             put(BufferedImage.TYPE_INT_RGB, "INT RGB");
+            put(BufferedImage.TYPE_INT_ARGB, "INT ARGB");
+            put(BufferedImage.TYPE_INT_ARGB_PRE, "INT ARGB PRE");
+            put(BufferedImage.TYPE_INT_BGR, "INT BGR");
+            put(BufferedImage.TYPE_3BYTE_BGR, "3BYTE BGR");
+            put(BufferedImage.TYPE_4BYTE_ABGR, "4BYTE ABGR");
+            put(BufferedImage.TYPE_4BYTE_ABGR_PRE, "4BYTE ABGR PRE");
+            put(BufferedImage.TYPE_USHORT_565_RGB, "USHORT 565 RGB");
+            put(BufferedImage.TYPE_USHORT_555_RGB, "USHORT 555 RGB");
             put(BufferedImage.TYPE_BYTE_GRAY, "BYTE GRAY");
             put(BufferedImage.TYPE_USHORT_GRAY, "USHORT GRAY");
+            put(BufferedImage.TYPE_BYTE_BINARY, "BYTE BINARY");
+            put(BufferedImage.TYPE_BYTE_INDEXED, "BYTE INDEXED");
         }
     };
-    
-    private static String generateTable(String[] imageNames, int[][] imageDimensions, int[] imageColorspaces)
+
+    private static String generateTable(String[] imageNames, int[][] imageDimensions, ImageTypeSpecifier[] imageColorspaces)
     {
         StringBuilder s = new StringBuilder();
         s.append("<html><table><tr>");
         s.append("<td><b>File name</b></td><td><b>Dimensions</b></td><td><b>Color space</b></td></tr>");
         for (int i = 0; i < imageNames.length; i++) {
-            String colorSpaceName = colorSpaceNames.get(imageColorspaces[i]);
+            String colorSpaceName = colorSpaceNames.get(imageColorspaces[i].getBufferedImageType());
             s.append("<tr>");
             s.append("<td>").append(imageNames[i]).append("</td><td>").append(imageDimensions[i][0]).append("x").append(imageDimensions[i][1]).append("</td><td>").append(colorSpaceName).append("</td><br>");
             s.append("</tr>");
         }
         return s.toString() + "</table></html>";
     }
-    
+
     @Override
     public boolean isGenerator()
     {
         return true;
     }
-    
+
     static enum LayeringMode
     {
         IMAGES_AS_3RD_DIMENSION("As 3rd dimension"),
         IMAGES_AS_TIMEDATA("As timedata");
-        
+
         final String text;
-        
+
         private LayeringMode(String text)
         {
             this.text = text;
         }
-        
+
         @Override
         public String toString()
         {
             return text;
         }
     }
-    
+
     @Override
     public void onInitFinishedLocal()
     {
