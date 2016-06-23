@@ -51,7 +51,9 @@ public class ReadImageShared
 
     static final ParameterName<Boolean> CONVERT_TO_GRAYSCALE = new ParameterName("Convert to grayscale");
        
-    //TODO: solve problem with not normalized weights (not summing to 1) - this is important for custom weights. 
+    static final ParameterName<Boolean> RETAIN_ORIGINAL = new ParameterName("Retain original");
+    
+//TODO: solve problem with not normalized weights (not summing to 1) - this is important for custom weights. 
     //Probably it might be normalized in logic (be aware of 0,0,0 weights though)
     //length = 3
     static final ParameterName<float[]> RGB_WEIGHTS = new ParameterName("RGB weights");
