@@ -48,7 +48,7 @@ import pl.edu.icm.visnow.engine.core.InputEgg;
 import pl.edu.icm.visnow.engine.core.LinkFace;
 import pl.edu.icm.visnow.engine.core.OutputEgg;
 import pl.edu.icm.visnow.geometries.parameters.DataMappingParams;
-import pl.edu.icm.visnow.geometries.parameters.PresentationParams;
+import pl.edu.icm.visnow.geometries.parameters.TransparencyParams;
 import pl.edu.icm.visnow.geometries.utils.ColorMapper;
 import pl.edu.icm.visnow.lib.templates.visualization.modules.OutFieldVisualizationModule;
 import pl.edu.icm.visnow.lib.types.VNRegularField;
@@ -133,8 +133,12 @@ public class ImageWriter extends OutFieldVisualizationModule
             try {
                 if (params.getFormat().equals("JPEG")) {
                     ImageUtils.writeImageJPEG(outImage, new File(params.getFileName()), 0.9f);
-                } else {
+                } else if (params.getFormat().equals("PNG")) {
                     ImageUtils.writeImagePNG(outImage, new File(params.getFileName()));
+                } else if (params.getFormat().equals("GIF")) {
+                    ImageUtils.writeImageGIF(outImage, new File(params.getFileName()));
+                } else if (params.getFormat().equals("TIFF")) {
+                    ImageUtils.writeImageTIFF(outImage, new File(params.getFileName()), "LZW");
                 }
             } catch (IOException ex) {
                 LOGGER.error("Cannot write image to file " + params.getFileName());
@@ -150,19 +154,49 @@ public class ImageWriter extends OutFieldVisualizationModule
         }
 
         int[] dims = field.getDims();
-        int w = dims[0];
-        int h = dims[1];
-        BufferedImage image = new BufferedImage(w, h, BufferedImage.TYPE_INT_RGB);
+        int w = 0, h = 0;
+        int imageType;
+       
+        switch(dims.length) {
+            case 1:
+                w = dims[0];
+                h = 1;
+                break;
+            default:
+                w = dims[0];
+                h = dims[1];
+        }
+
+        TransparencyParams transparencyParams = mappingParams.getTransparencyParams();
+        if (field.getComponent(transparencyParams.getComponentRange().getComponentName()) != null) {
+            imageType = BufferedImage.TYPE_INT_ARGB;
+        } else {
+            imageType = BufferedImage.TYPE_INT_RGB;
+        }
+        BufferedImage image = new BufferedImage(w, h, imageType);
         WritableRaster raster = image.getRaster();
         byte[] colors = null;
         colors = ColorMapper.map(field, mappingParams, colors);
-        for (int j = 0, l = 0; j < h; j++) {
-            for (int i = 0; i < w; i++, l++) {
-                raster.setSample(i, j, 0, (int) (colors[4 * l] & 0xff));
-                raster.setSample(i, j, 1, (int) (colors[4 * l + 1] & 0xff));
-                raster.setSample(i, j, 2, (int) (colors[4 * l + 2] & 0xff));
+        if (imageType == BufferedImage.TYPE_INT_ARGB) {
+            colors = ColorMapper.mapTransparency(field, mappingParams.getTransparencyParams(), colors);
+            for (int j = 0, l = 0; j < h; j++) {
+                for (int i = 0; i < w; i++, l++) {
+                    raster.setSample(i, j, 0, (int) (colors[4 * l + 3] & 0xff));
+                    raster.setSample(i, j, 1, (int) (colors[4 * l] & 0xff));
+                    raster.setSample(i, j, 2, (int) (colors[4 * l + 1] & 0xff));
+                    raster.setSample(i, j, 3, (int) (colors[4 * l + 2] & 0xff));
+                }
+            }
+        } else {
+            for (int j = 0, l = 0; j < h; j++) {
+                for (int i = 0; i < w; i++, l++) {
+                    raster.setSample(i, j, 0, (int) (colors[4 * l] & 0xff));
+                    raster.setSample(i, j, 1, (int) (colors[4 * l + 1] & 0xff));
+                    raster.setSample(i, j, 2, (int) (colors[4 * l + 2] & 0xff));
+                }
             }
         }
+
         return image;
     }
 }

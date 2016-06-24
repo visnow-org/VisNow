@@ -54,7 +54,7 @@ public class ImageWriterGUI extends javax.swing.JPanel
     public ImageWriterGUI()
     {
         initComponents();
-        FileNameExtensionFilter imageFilter = new FileNameExtensionFilter("Image files", "jpg", "jpeg", "JPG", "JPEG", "png", "PNG");
+        FileNameExtensionFilter imageFilter = new FileNameExtensionFilter("Image files", "jpg", "jpeg", "JPG", "JPEG", "gif", "GIF", "png", "PNG", "tif", "TIF", "tiff", "TIFF");
         fileChooser.setFileFilter(imageFilter);
 
     }
@@ -77,7 +77,8 @@ public class ImageWriterGUI extends javax.swing.JPanel
      */
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
-    private void initComponents() {
+    private void initComponents()
+    {
         java.awt.GridBagConstraints gridBagConstraints;
 
         fileChooser = new javax.swing.JFileChooser();
@@ -86,8 +87,7 @@ public class ImageWriterGUI extends javax.swing.JPanel
         flipHCB = new javax.swing.JCheckBox();
         flipVCB = new javax.swing.JCheckBox();
         jPanel1 = new javax.swing.JPanel();
-        jpegRB = new javax.swing.JRadioButton();
-        pngRB = new javax.swing.JRadioButton();
+        formatCB = new javax.swing.JComboBox<>();
         writeButton = new javax.swing.JButton();
         jPanel2 = new javax.swing.JPanel();
 
@@ -101,8 +101,10 @@ public class ImageWriterGUI extends javax.swing.JPanel
 
         flipHCB.setFont(new java.awt.Font("Dialog", 0, 11)); // NOI18N
         flipHCB.setText(bundle.getString("ImageWriterGUI.flipHCB.text")); // NOI18N
-        flipHCB.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
+        flipHCB.addActionListener(new java.awt.event.ActionListener()
+        {
+            public void actionPerformed(java.awt.event.ActionEvent evt)
+            {
                 flipHCBActionPerformed(evt);
             }
         });
@@ -113,8 +115,10 @@ public class ImageWriterGUI extends javax.swing.JPanel
 
         flipVCB.setFont(new java.awt.Font("Dialog", 0, 11)); // NOI18N
         flipVCB.setText(bundle.getString("ImageWriterGUI.flipVCB.text")); // NOI18N
-        flipVCB.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
+        flipVCB.addActionListener(new java.awt.event.ActionListener()
+        {
+            public void actionPerformed(java.awt.event.ActionEvent evt)
+            {
                 flipVCBActionPerformed(evt);
             }
         });
@@ -135,35 +139,17 @@ public class ImageWriterGUI extends javax.swing.JPanel
         jPanel1.setBorder(javax.swing.BorderFactory.createTitledBorder(bundle.getString("ImageWriterGUI.jPanel1.border.title"))); // NOI18N
         jPanel1.setLayout(new java.awt.GridBagLayout());
 
-        buttonGroup1.add(jpegRB);
-        jpegRB.setFont(new java.awt.Font("Dialog", 0, 11)); // NOI18N
-        jpegRB.setSelected(true);
-        jpegRB.setText(bundle.getString("ImageWriterGUI.jpegRB.text")); // NOI18N
-        jpegRB.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                jpegRBActionPerformed(evt);
+        formatCB.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "JPEG", "PNG", "TIFF", "GIF" }));
+        formatCB.addActionListener(new java.awt.event.ActionListener()
+        {
+            public void actionPerformed(java.awt.event.ActionEvent evt)
+            {
+                formatCBActionPerformed(evt);
             }
         });
         gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.anchor = java.awt.GridBagConstraints.FIRST_LINE_START;
-        gridBagConstraints.weightx = 1.0;
-        jPanel1.add(jpegRB, gridBagConstraints);
-
-        buttonGroup1.add(pngRB);
-        pngRB.setFont(new java.awt.Font("Dialog", 0, 11)); // NOI18N
-        pngRB.setText(bundle.getString("ImageWriterGUI.pngRB.text")); // NOI18N
-        pngRB.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                pngRBActionPerformed(evt);
-            }
-        });
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 1;
-        gridBagConstraints.anchor = java.awt.GridBagConstraints.FIRST_LINE_START;
-        gridBagConstraints.weightx = 1.0;
-        gridBagConstraints.weighty = 1.0;
-        jPanel1.add(pngRB, gridBagConstraints);
+        gridBagConstraints.anchor = java.awt.GridBagConstraints.LINE_START;
+        jPanel1.add(formatCB, gridBagConstraints);
 
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
@@ -174,8 +160,10 @@ public class ImageWriterGUI extends javax.swing.JPanel
         add(jPanel1, gridBagConstraints);
 
         writeButton.setText(bundle.getString("ImageWriterGUI.writeButton.text")); // NOI18N
-        writeButton.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
+        writeButton.addActionListener(new java.awt.event.ActionListener()
+        {
+            public void actionPerformed(java.awt.event.ActionEvent evt)
+            {
                 writeButtonActionPerformed(evt);
             }
         });
@@ -194,7 +182,7 @@ public class ImageWriterGUI extends javax.swing.JPanel
         );
         jPanel2Layout.setVerticalGroup(
             jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 337, Short.MAX_VALUE)
+            .addGap(0, 363, Short.MAX_VALUE)
         );
 
         gridBagConstraints = new java.awt.GridBagConstraints();
@@ -207,14 +195,6 @@ public class ImageWriterGUI extends javax.swing.JPanel
         add(jPanel2, gridBagConstraints);
     }// </editor-fold>//GEN-END:initComponents
 
-    private void jpegRBActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jpegRBActionPerformed
-        updateFormat();
-    }//GEN-LAST:event_jpegRBActionPerformed
-
-    private void pngRBActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_pngRBActionPerformed
-        updateFormat();
-    }//GEN-LAST:event_pngRBActionPerformed
-
     private void writeButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_writeButtonActionPerformed
         if (lastPath == null) {
             fileChooser.setCurrentDirectory(new File(VisNow.get().getMainConfig().getLastDataPath(ImageWriter.class)));
@@ -225,10 +205,20 @@ public class ImageWriterGUI extends javax.swing.JPanel
         int returnVal = fileChooser.showSaveDialog(this);
         if (returnVal == JFileChooser.APPROVE_OPTION) {
             FileNameExtensionFilter ext;
-            if (pngRB.isSelected()) {
-                ext = new FileNameExtensionFilter("", "png", "PNG");
-            } else {
-                ext = new FileNameExtensionFilter("", "jpg", "JPG");
+            if (formatCB.getSelectedItem().equals("PNG")) {
+                ext = new FileNameExtensionFilter("PNG images", "png", "PNG");
+            } 
+            else if (formatCB.getSelectedItem().equals("JPEG")) {
+                ext = new FileNameExtensionFilter("JPEG images", "jpg", "jpeg", "JPG", "JPEG");
+            }
+            else if (formatCB.getSelectedItem().equals("GIF")) {
+                ext = new FileNameExtensionFilter("GIF images", "gif", "GIF");
+            }
+            else if (formatCB.getSelectedItem().equals("TIFF")) {
+                ext = new FileNameExtensionFilter("TIFF images", "tif", "TIF", "tiff", "TIFF");
+            }
+            else {
+                ext = new FileNameExtensionFilter("Image files", "jpg", "jpeg", "JPG", "JPEG", "gif", "GIF", "png", "PNG", "tif", "TIF", "tiff", "TIFF");
             }
 
             String path = VNFileChooser.filenameWithExtenstionAddedIfNecessary(fileChooser.getSelectedFile(), ext);
@@ -246,24 +236,35 @@ public class ImageWriterGUI extends javax.swing.JPanel
         params.setFlipVertical(flipVCB.isSelected());
     }//GEN-LAST:event_flipVCBActionPerformed
 
+    private void formatCBActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_formatCBActionPerformed
+    {//GEN-HEADEREND:event_formatCBActionPerformed
+        updateFormat();
+    }//GEN-LAST:event_formatCBActionPerformed
+
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.ButtonGroup buttonGroup1;
     private javax.swing.JFileChooser fileChooser;
     private javax.swing.JCheckBox flipHCB;
     private javax.swing.JCheckBox flipVCB;
+    private javax.swing.JComboBox<String> formatCB;
     private javax.swing.JPanel jPanel1;
     private javax.swing.JPanel jPanel2;
     private javax.swing.JPanel jPanel3;
-    private javax.swing.JRadioButton jpegRB;
-    private javax.swing.JRadioButton pngRB;
     private javax.swing.JButton writeButton;
     // End of variables declaration//GEN-END:variables
     private void updateFormat()
     {
-        if (jpegRB.isSelected()) {
+        if (formatCB.getSelectedItem().equals("JPEG")) {
             params.setFormat("JPEG");
-        } else if (pngRB.isSelected()) {
+        } 
+        else if (formatCB.getSelectedItem().equals("PNG")) {
             params.setFormat("PNG");
+        }
+        else if (formatCB.getSelectedItem().equals("GIF")) {
+            params.setFormat("GIF");
+        }
+        else if (formatCB.getSelectedItem().equals("TIFF")) {
+            params.setFormat("TIFF");
         }
     }
 
@@ -271,8 +272,7 @@ public class ImageWriterGUI extends javax.swing.JPanel
         if(params == null) {
             flipHCB.setEnabled(false);
             flipVCB.setEnabled(false);
-            jpegRB.setEnabled(false);
-            pngRB.setEnabled(false);
+            formatCB.setEnabled(false);
             writeButton.setEnabled(false);            
             return;
         }
@@ -281,10 +281,8 @@ public class ImageWriterGUI extends javax.swing.JPanel
         flipHCB.setSelected(params.isFlipHorizontal());
         flipVCB.setEnabled(true);
         flipVCB.setSelected(params.isFlipVertical());
-        jpegRB.setEnabled(true);
-        jpegRB.setSelected("JPEG".equals(params.getFormat()));
-        pngRB.setEnabled(true);
-        pngRB.setSelected("PNG".equals(params.getFormat()));
+        formatCB.setEnabled(true);
+        formatCB.setSelectedItem(params.getFormat());
         writeButton.setEnabled(true);            
     }
 }
