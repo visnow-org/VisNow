@@ -54,7 +54,7 @@ public class ImageWriterGUI extends javax.swing.JPanel
     public ImageWriterGUI()
     {
         initComponents();
-        FileNameExtensionFilter imageFilter = new FileNameExtensionFilter("Image files", "jpg", "jpeg", "JPG", "JPEG", "gif", "GIF", "png", "PNG", "tif", "TIF", "tiff", "TIFF");
+        FileNameExtensionFilter imageFilter = new FileNameExtensionFilter("Image files", "jpg", "jpeg", "JPG", "JPEG", "gif", "GIF", "png", "PNG", "tif", "TIF", "tiff", "TIFF", "bmp", "BMP");
         fileChooser.setFileFilter(imageFilter);
 
     }
@@ -139,7 +139,7 @@ public class ImageWriterGUI extends javax.swing.JPanel
         jPanel1.setBorder(javax.swing.BorderFactory.createTitledBorder(bundle.getString("ImageWriterGUI.jPanel1.border.title"))); // NOI18N
         jPanel1.setLayout(new java.awt.GridBagLayout());
 
-        formatCB.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "JPEG", "PNG", "TIFF", "GIF" }));
+        formatCB.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "JPEG", "PNG", "GIF", "BMP", "TIFF" }));
         formatCB.addActionListener(new java.awt.event.ActionListener()
         {
             public void actionPerformed(java.awt.event.ActionEvent evt)
@@ -217,8 +217,11 @@ public class ImageWriterGUI extends javax.swing.JPanel
             else if (formatCB.getSelectedItem().equals("TIFF")) {
                 ext = new FileNameExtensionFilter("TIFF images", "tif", "TIF", "tiff", "TIFF");
             }
+            else if (formatCB.getSelectedItem().equals("BMP")) {
+                ext = new FileNameExtensionFilter("BMP images", "bmp", "BMP");
+            }
             else {
-                ext = new FileNameExtensionFilter("Image files", "jpg", "jpeg", "JPG", "JPEG", "gif", "GIF", "png", "PNG", "tif", "TIF", "tiff", "TIFF");
+                ext = new FileNameExtensionFilter("Image files", "jpg", "jpeg", "JPG", "JPEG", "gif", "GIF", "png", "PNG", "tif", "TIF", "tiff", "TIFF", "bmp", "BMP");
             }
 
             String path = VNFileChooser.filenameWithExtenstionAddedIfNecessary(fileChooser.getSelectedFile(), ext);
@@ -265,6 +268,9 @@ public class ImageWriterGUI extends javax.swing.JPanel
         }
         else if (formatCB.getSelectedItem().equals("TIFF")) {
             params.setFormat("TIFF");
+        }
+        else if (formatCB.getSelectedItem().equals("BMP")) {
+            params.setFormat("BMP");
         }
     }
 

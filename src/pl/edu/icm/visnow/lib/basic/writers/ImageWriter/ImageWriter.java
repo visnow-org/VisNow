@@ -121,7 +121,7 @@ public class ImageWriter extends OutFieldVisualizationModule
             return;
         }
 
-        BufferedImage outImage = mapFieldToImage(outRegularField, presentationParams.getDataMappingParams());
+        BufferedImage outImage = mapFieldToImage(outRegularField, presentationParams.getDataMappingParams(), params.getFormat());
         if (params.isFlipHorizontal()) {
             outImage = ImageUtils.flipImageHorizontal(outImage);
         }
@@ -139,6 +139,8 @@ public class ImageWriter extends OutFieldVisualizationModule
                     ImageUtils.writeImageGIF(outImage, new File(params.getFileName()));
                 } else if (params.getFormat().equals("TIFF")) {
                     ImageUtils.writeImageTIFF(outImage, new File(params.getFileName()), "LZW");
+                } else if (params.getFormat().equals("BMP")) {
+                    ImageUtils.writeImageBMP(outImage, new File(params.getFileName()));
                 }
             } catch (IOException ex) {
                 LOGGER.error("Cannot write image to file " + params.getFileName());
@@ -147,7 +149,7 @@ public class ImageWriter extends OutFieldVisualizationModule
 
     }
 
-    private static BufferedImage mapFieldToImage(RegularField field, DataMappingParams mappingParams)
+    private static BufferedImage mapFieldToImage(RegularField field, DataMappingParams mappingParams, String format)
     {
         if (field == null) {
             return null;
@@ -181,10 +183,10 @@ public class ImageWriter extends OutFieldVisualizationModule
             colors = ColorMapper.mapTransparency(field, mappingParams.getTransparencyParams(), colors);
             for (int j = 0, l = 0; j < h; j++) {
                 for (int i = 0; i < w; i++, l++) {
-                    raster.setSample(i, j, 0, (int) (colors[4 * l + 3] & 0xff));
-                    raster.setSample(i, j, 1, (int) (colors[4 * l] & 0xff));
-                    raster.setSample(i, j, 2, (int) (colors[4 * l + 1] & 0xff));
-                    raster.setSample(i, j, 3, (int) (colors[4 * l + 2] & 0xff));
+                    raster.setSample(i, j, 0, (int) (colors[4 * l] & 0xff));
+                    raster.setSample(i, j, 1, (int) (colors[4 * l + 1] & 0xff));
+                    raster.setSample(i, j, 2, (int) (colors[4 * l + 2] & 0xff));
+                    raster.setSample(i, j, 3, (int) (colors[4 * l + 3] & 0xff));
                 }
             }
         } else {
@@ -195,6 +197,10 @@ public class ImageWriter extends OutFieldVisualizationModule
                     raster.setSample(i, j, 2, (int) (colors[4 * l + 2] & 0xff));
                 }
             }
+        }
+        
+        if(!(format.equals("PNG") || format.equals("TIFF")) &&  imageType == BufferedImage.TYPE_INT_ARGB) {
+            image = ImageUtils.convertColorspace(image, BufferedImage.TYPE_INT_RGB);
         }
 
         return image;
