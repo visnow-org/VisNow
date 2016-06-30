@@ -137,7 +137,7 @@ public class ImageWriterGUI extends javax.swing.JPanel
         add(jPanel3, gridBagConstraints);
 
         jPanel1.setBorder(javax.swing.BorderFactory.createTitledBorder(bundle.getString("ImageWriterGUI.jPanel1.border.title"))); // NOI18N
-        jPanel1.setLayout(new java.awt.GridBagLayout());
+        jPanel1.setLayout(new java.awt.BorderLayout());
 
         formatCB.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "JPEG", "PNG", "GIF", "BMP", "TIFF" }));
         formatCB.addActionListener(new java.awt.event.ActionListener()
@@ -147,9 +147,7 @@ public class ImageWriterGUI extends javax.swing.JPanel
                 formatCBActionPerformed(evt);
             }
         });
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.anchor = java.awt.GridBagConstraints.LINE_START;
-        jPanel1.add(formatCB, gridBagConstraints);
+        jPanel1.add(formatCB, java.awt.BorderLayout.CENTER);
 
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;

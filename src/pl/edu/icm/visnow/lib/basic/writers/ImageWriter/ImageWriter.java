@@ -40,8 +40,10 @@ import java.awt.image.BufferedImage;
 import java.awt.image.WritableRaster;
 import java.io.File;
 import java.io.IOException;
+import java.text.DecimalFormat;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
+import org.apache.commons.io.FilenameUtils;
 import org.apache.log4j.Logger;
 import pl.edu.icm.jscic.RegularField;
 import pl.edu.icm.visnow.engine.core.InputEgg;
@@ -121,52 +123,79 @@ public class ImageWriter extends OutFieldVisualizationModule
             return;
         }
 
-        BufferedImage outImage = mapFieldToImage(outRegularField, presentationParams.getDataMappingParams(), params.getFormat());
+        BufferedImage[] outImages = mapFieldToImages(outRegularField, presentationParams.getDataMappingParams(), params.getFormat());
+        if (outImages == null) {
+            return;
+        }
+        int n = outImages.length;
         if (params.isFlipHorizontal()) {
-            outImage = ImageUtils.flipImageHorizontal(outImage);
-        }
-        if (!params.isFlipVertical()) {
-            outImage = ImageUtils.flipImageVertical(outImage);
-        }
-
-        if (outImage != null) {
-            try {
-                if (params.getFormat().equals("JPEG")) {
-                    ImageUtils.writeImageJPEG(outImage, new File(params.getFileName()), 0.9f);
-                } else if (params.getFormat().equals("PNG")) {
-                    ImageUtils.writeImagePNG(outImage, new File(params.getFileName()));
-                } else if (params.getFormat().equals("GIF")) {
-                    ImageUtils.writeImageGIF(outImage, new File(params.getFileName()));
-                } else if (params.getFormat().equals("TIFF")) {
-                    ImageUtils.writeImageTIFF(outImage, new File(params.getFileName()), "LZW");
-                } else if (params.getFormat().equals("BMP")) {
-                    ImageUtils.writeImageBMP(outImage, new File(params.getFileName()));
-                }
-            } catch (IOException ex) {
-                LOGGER.error("Cannot write image to file " + params.getFileName());
+            for (int s = 0; s < n; s++) {
+                outImages[s] = ImageUtils.flipImageHorizontal(outImages[s]);
             }
         }
-
+        if (!params.isFlipVertical()) {
+            for (int s = 0; s < n; s++) {
+                outImages[s] = ImageUtils.flipImageVertical(outImages[s]);
+            }
+        }
+        try {
+            DecimalFormat intf = new DecimalFormat("000000");
+            if (params.getFormat().equals("JPEG")) {
+                for (int s = 0; s < n; s++) {
+                    String name = FilenameUtils.removeExtension(params.getFileName());
+                    String ext = FilenameUtils.getExtension(params.getFileName());
+                    String fname = n == 1 ? params.getFileName() : (name + intf.format((long) s) + ext);
+                    ImageUtils.writeImageJPEG(outImages[s], new File(fname), 0.9f);
+                }
+            } else if (params.getFormat().equals("PNG")) {
+                for (int s = 0; s < n; s++) {
+                    String name = FilenameUtils.removeExtension(params.getFileName());
+                    String ext = FilenameUtils.getExtension(params.getFileName());
+                    String fname = n == 1 ? params.getFileName() : (name + intf.format((long) s) + ext);
+                    ImageUtils.writeImagePNG(outImages[s], new File(fname));
+                }
+            } else if (params.getFormat().equals("BMP")) {
+                for (int s = 0; s < n; s++) {
+                    String name = FilenameUtils.removeExtension(params.getFileName());
+                    String ext = FilenameUtils.getExtension(params.getFileName());
+                    String fname = n == 1 ? params.getFileName() : (name + intf.format((long) s) + ext);
+                    ImageUtils.writeImageBMP(outImages[s], new File(fname));
+                }
+            } else if (params.getFormat().equals("GIF")) {
+                String fname = params.getFileName();
+                ImageUtils.writeImageListGIF(outImages, new File(fname));
+            } else if (params.getFormat().equals("TIFF")) {
+                String fname = params.getFileName();
+                ImageUtils.writeImageListTIFF(outImages, new File(fname), "LZW");
+            }
+        } catch (IOException ex) {
+            LOGGER.error("Cannot write image to file " + params.getFileName());
+        }
     }
 
-    private static BufferedImage mapFieldToImage(RegularField field, DataMappingParams mappingParams, String format)
+    private static BufferedImage[] mapFieldToImages(RegularField field, DataMappingParams mappingParams, String format)
     {
         if (field == null) {
             return null;
         }
 
         int[] dims = field.getDims();
-        int w = 0, h = 0;
+        int w = 0, h = 0, n = 1;
         int imageType;
-       
-        switch(dims.length) {
+
+        switch (dims.length) {
             case 1:
                 w = dims[0];
                 h = 1;
                 break;
+            case 2:
+                w = dims[0];
+                h = dims[1];
+                break;
             default:
                 w = dims[0];
                 h = dims[1];
+                n = dims[2];
         }
 
         TransparencyParams transparencyParams = mappingParams.getTransparencyParams();
@@ -175,34 +204,42 @@ public class ImageWriter extends OutFieldVisualizationModule
         } else {
             imageType = BufferedImage.TYPE_INT_RGB;
         }
-        BufferedImage image = new BufferedImage(w, h, imageType);
-        WritableRaster raster = image.getRaster();
+        BufferedImage[] images = new BufferedImage[n];
         byte[] colors = null;
         colors = ColorMapper.map(field, mappingParams, colors);
         if (imageType == BufferedImage.TYPE_INT_ARGB) {
             colors = ColorMapper.mapTransparency(field, mappingParams.getTransparencyParams(), colors);
-            for (int j = 0, l = 0; j < h; j++) {
-                for (int i = 0; i < w; i++, l++) {
-                    raster.setSample(i, j, 0, (int) (colors[4 * l] & 0xff));
-                    raster.setSample(i, j, 1, (int) (colors[4 * l + 1] & 0xff));
-                    raster.setSample(i, j, 2, (int) (colors[4 * l + 2] & 0xff));
-                    raster.setSample(i, j, 3, (int) (colors[4 * l + 3] & 0xff));
+            for (int s = 0; s < n; s++) {
+                images[s] = new BufferedImage(w, h, imageType);
+                WritableRaster raster = images[s].getRaster();
+                for (int j = 0, l = 0; j < h; j++) {
+                    for (int i = 0; i < w; i++, l++) {
+                        raster.setSample(i, j, 0, (int) (colors[s * 4 * w * h + 4 * l] & 0xff));
+                        raster.setSample(i, j, 1, (int) (colors[s * 4 * w * h + 4 * l + 1] & 0xff));
+                        raster.setSample(i, j, 2, (int) (colors[4 * l + 2] & 0xff));
+                        raster.setSample(i, j, 3, (int) (colors[4 * l + 3] & 0xff));
+                    }
                 }
             }
         } else {
-            for (int j = 0, l = 0; j < h; j++) {
-                for (int i = 0; i < w; i++, l++) {
-                    raster.setSample(i, j, 0, (int) (colors[4 * l] & 0xff));
-                    raster.setSample(i, j, 1, (int) (colors[4 * l + 1] & 0xff));
-                    raster.setSample(i, j, 2, (int) (colors[4 * l + 2] & 0xff));
+            for (int s = 0; s < n; s++) {
+                images[s] = new BufferedImage(w, h, imageType);
+                WritableRaster raster = images[s].getRaster();
+                for (int j = 0, l = 0; j < h; j++) {
+                    for (int i = 0; i < w; i++, l++) {
+                        raster.setSample(i, j, 0, (int) (colors[4 * l] & 0xff));
+                        raster.setSample(i, j, 1, (int) (colors[4 * l + 1] & 0xff));
+                        raster.setSample(i, j, 2, (int) (colors[4 * l + 2] & 0xff));
+                    }
                 }
             }
         }
-        
-        if(!(format.equals("PNG") || format.equals("TIFF")) &&  imageType == BufferedImage.TYPE_INT_ARGB) {
-            image = ImageUtils.convertColorspace(image, BufferedImage.TYPE_INT_RGB);
+        if (!(format.equals("PNG") || format.equals("TIFF")) && imageType == BufferedImage.TYPE_INT_ARGB) {
+            for (int s = 0; s < n; s++) {
+                images[s] = ImageUtils.convertColorspace(images[s], BufferedImage.TYPE_INT_RGB);
+            }
         }
 
-        return image;
+        return images;
     }
 }
