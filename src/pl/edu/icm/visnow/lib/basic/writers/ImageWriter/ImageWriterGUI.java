@@ -39,14 +39,17 @@ package pl.edu.icm.visnow.lib.basic.writers.ImageWriter;
 import java.io.File;
 import javax.swing.JFileChooser;
 import javax.swing.filechooser.FileNameExtensionFilter;
+import pl.edu.icm.visnow.engine.core.ParameterProxy;
+import pl.edu.icm.visnow.engine.core.Parameters;
 import pl.edu.icm.visnow.system.main.VisNow;
 import pl.edu.icm.visnow.system.swing.filechooser.VNFileChooser;
+import static pl.edu.icm.visnow.lib.basic.writers.ImageWriter.ImageWriterShared.*;
 
 public class ImageWriterGUI extends javax.swing.JPanel
 {
 
-    protected ImageWriterParams params = new ImageWriterParams();
     private String lastPath = null;
+    private Parameters parameters;
 
     /**
      * Creates new form EmptyVisnowModuleGUI
@@ -59,15 +62,29 @@ public class ImageWriterGUI extends javax.swing.JPanel
 
     }
 
-    /**
-     * Set the value of params
-     *
-     * @param params new value of params
-     */
-    public void setParams(ImageWriterParams params)
+    void setParameters(Parameters parameters)
     {
-        this.params = params;
-        updateGUI();
+        this.parameters = parameters;
+    }
+
+    protected void updateGUI(final ParameterProxy p)
+    {
+        
+        if (parameters == null) {
+            flipHCB.setEnabled(false);
+            flipVCB.setEnabled(false);
+            formatCB.setEnabled(false);
+            writeButton.setEnabled(false);
+            return;
+        }
+
+        flipHCB.setEnabled(true);
+        flipHCB.setSelected(parameters.get(FLIP_HORIZONTAL));
+        flipVCB.setEnabled(true);
+        flipVCB.setSelected(parameters.get(FLIP_VERTICAL));
+        formatCB.setEnabled(true);
+        formatCB.setSelectedItem(parameters.get(FORMAT));
+        writeButton.setEnabled(true);
     }
 
     /**
@@ -205,36 +222,31 @@ public class ImageWriterGUI extends javax.swing.JPanel
             FileNameExtensionFilter ext;
             if (formatCB.getSelectedItem().equals("PNG")) {
                 ext = new FileNameExtensionFilter("PNG images", "png", "PNG");
-            } 
-            else if (formatCB.getSelectedItem().equals("JPEG")) {
+            } else if (formatCB.getSelectedItem().equals("JPEG")) {
                 ext = new FileNameExtensionFilter("JPEG images", "jpg", "jpeg", "JPG", "JPEG");
-            }
-            else if (formatCB.getSelectedItem().equals("GIF")) {
+            } else if (formatCB.getSelectedItem().equals("GIF")) {
                 ext = new FileNameExtensionFilter("GIF images", "gif", "GIF");
-            }
-            else if (formatCB.getSelectedItem().equals("TIFF")) {
+            } else if (formatCB.getSelectedItem().equals("TIFF")) {
                 ext = new FileNameExtensionFilter("TIFF images", "tif", "TIF", "tiff", "TIFF");
-            }
-            else if (formatCB.getSelectedItem().equals("BMP")) {
+            } else if (formatCB.getSelectedItem().equals("BMP")) {
                 ext = new FileNameExtensionFilter("BMP images", "bmp", "BMP");
-            }
-            else {
+            } else {
                 ext = new FileNameExtensionFilter("Image files", "jpg", "jpeg", "JPG", "JPEG", "gif", "GIF", "png", "PNG", "tif", "TIF", "tiff", "TIFF", "bmp", "BMP");
             }
 
             String path = VNFileChooser.filenameWithExtenstionAddedIfNecessary(fileChooser.getSelectedFile(), ext);
             lastPath = path.substring(0, path.lastIndexOf(File.separator));
-            params.setFileName(path);
+            parameters.set(FILENAME, path);
         }
 
     }//GEN-LAST:event_writeButtonActionPerformed
 
     private void flipHCBActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_flipHCBActionPerformed
-        params.setFlipHorizontal(flipHCB.isSelected());
+        parameters.set(FLIP_HORIZONTAL, flipHCB.isSelected());
     }//GEN-LAST:event_flipHCBActionPerformed
 
     private void flipVCBActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_flipVCBActionPerformed
-        params.setFlipVertical(flipVCB.isSelected());
+        parameters.set(FLIP_VERTICAL, flipVCB.isSelected());
     }//GEN-LAST:event_flipVCBActionPerformed
 
     private void formatCBActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_formatCBActionPerformed
@@ -256,37 +268,15 @@ public class ImageWriterGUI extends javax.swing.JPanel
     private void updateFormat()
     {
         if (formatCB.getSelectedItem().equals("JPEG")) {
-            params.setFormat("JPEG");
-        } 
-        else if (formatCB.getSelectedItem().equals("PNG")) {
-            params.setFormat("PNG");
+            parameters.set(FORMAT, "JPEG");
+        } else if (formatCB.getSelectedItem().equals("PNG")) {
+            parameters.set(FORMAT, "PNG");
+        } else if (formatCB.getSelectedItem().equals("GIF")) {
+            parameters.set(FORMAT, "GIF");
+        } else if (formatCB.getSelectedItem().equals("TIFF")) {
+            parameters.set(FORMAT, "TIFF");
+        } else if (formatCB.getSelectedItem().equals("BMP")) {
+            parameters.set(FORMAT, "BMP");
         }
-        else if (formatCB.getSelectedItem().equals("GIF")) {
-            params.setFormat("GIF");
-        }
-        else if (formatCB.getSelectedItem().equals("TIFF")) {
-            params.setFormat("TIFF");
-        }
-        else if (formatCB.getSelectedItem().equals("BMP")) {
-            params.setFormat("BMP");
-        }
-    }
-
-    private void updateGUI() {
-        if(params == null) {
-            flipHCB.setEnabled(false);
-            flipVCB.setEnabled(false);
-            formatCB.setEnabled(false);
-            writeButton.setEnabled(false);            
-            return;
-        }
-        
-        flipHCB.setEnabled(true);
-        flipHCB.setSelected(params.isFlipHorizontal());
-        flipVCB.setEnabled(true);
-        flipVCB.setSelected(params.isFlipVertical());
-        formatCB.setEnabled(true);
-        formatCB.setSelectedItem(params.getFormat());
-        writeButton.setEnabled(true);            
     }
 }

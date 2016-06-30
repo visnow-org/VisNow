@@ -36,19 +36,21 @@
  exception statement from your version. */
 package pl.edu.icm.visnow.lib.basic.writers.ImageWriter;
 
+import java.util.Arrays;
 import java.awt.image.BufferedImage;
 import java.awt.image.WritableRaster;
 import java.io.File;
 import java.io.IOException;
 import java.text.DecimalFormat;
-import javax.swing.event.ChangeEvent;
-import javax.swing.event.ChangeListener;
 import org.apache.commons.io.FilenameUtils;
 import org.apache.log4j.Logger;
 import pl.edu.icm.jscic.RegularField;
 import pl.edu.icm.visnow.engine.core.InputEgg;
 import pl.edu.icm.visnow.engine.core.LinkFace;
 import pl.edu.icm.visnow.engine.core.OutputEgg;
+import pl.edu.icm.visnow.engine.core.Parameter;
+import pl.edu.icm.visnow.engine.core.ParameterChangeListener;
+import pl.edu.icm.visnow.engine.core.Parameters;
 import pl.edu.icm.visnow.geometries.parameters.DataMappingParams;
 import pl.edu.icm.visnow.geometries.parameters.TransparencyParams;
 import pl.edu.icm.visnow.geometries.utils.ColorMapper;
@@ -56,6 +58,7 @@ import pl.edu.icm.visnow.lib.templates.visualization.modules.OutFieldVisualizati
 import pl.edu.icm.visnow.lib.types.VNRegularField;
 import pl.edu.icm.visnow.lib.utils.ImageUtils;
 import pl.edu.icm.visnow.lib.utils.SwingInstancer;
+import static pl.edu.icm.visnow.lib.basic.writers.ImageWriter.ImageWriterShared.*;
 
 /**
  *
@@ -71,106 +74,149 @@ public class ImageWriter extends OutFieldVisualizationModule
 
     private static final Logger LOGGER = Logger.getLogger(ImageWriter.class);
     private ImageWriterGUI computeUI = null;
-    protected ImageWriterParams params;
+    private RegularField inField = null;
 
     public ImageWriter()
     {
-        parameters = params = new ImageWriterParams();
-        params.addChangeListener(new ChangeListener()
+        parameters.addParameterChangelistener(new ParameterChangeListener()
         {
             @Override
-            public void stateChanged(ChangeEvent evt)
+            public void parameterChanged(String name)
             {
-                writeImage();
+                startAction();
             }
         });
-
         SwingInstancer.swingRunAndWait(new Runnable()
         {
             @Override
             public void run()
             {
                 computeUI = new ImageWriterGUI();
-                computeUI.setParams(params);
                 ui.addComputeGUI(computeUI);
                 setPanel(ui);
+                computeUI.setParameters(parameters);
             }
         });
     }
 
     @Override
+    protected Parameter[] createDefaultParameters()
+    {
+        return new Parameter[]{
+            new Parameter<>(FORMAT, "JPEG"),
+            new Parameter<>(FILENAME, ""),
+            new Parameter<>(FLIP_HORIZONTAL, false),
+            new Parameter<>(FLIP_VERTICAL, false),
+            new Parameter<>(META_FIELD_DIMENSION_LENGTH, 3)
+        };
+    }
+
+    private void validateParamsAndSetSmart(boolean resetParameters)
+    {
+        parameters.setParameterActive(false);
+        int dims = inField.getDimNum();
+        parameters.set(META_FIELD_DIMENSION_LENGTH, dims);
+        parameters.setParameterActive(true);
+    }
+
+    @Override
+    protected void notifySwingGUIs(final pl.edu.icm.visnow.engine.core.ParameterProxy clonedParameterProxy, boolean resetFully, boolean setRunButtonPending)
+    {
+        computeUI.updateGUI(clonedParameterProxy);
+    }
+
+    @Override
     public void onActive()
     {
-        if (getInputFirstValue("inField") == null) {
-            return;
-        }
 
-        outRegularField = ((VNRegularField) getInputFirstValue("inField")).getField();
-        outField = outRegularField;
-        prepareOutputGeometry();
-        show();
+        if (getInputFirstValue("inField") != null) {
+            Parameters p;
+            RegularField newInField = ((VNRegularField) getInputFirstValue("inField")).getField();
+            if (newInField == null) {
+                show();
+                setOutputValue("outRegularField", null);
+                return;
+            }
+            boolean isDifferentField = !isFromVNA() && (inField == null || !Arrays.equals(inField.getDims(), newInField.getDims()));
+            inField = newInField;
+            outField = outRegularField = inField;
+
+            synchronized (parameters) {
+                validateParamsAndSetSmart(isDifferentField);
+                p = parameters.getReadOnlyClone();
+            }
+            notifyGUIs(p, isFromVNA() || isDifferentField, false);
+
+            if (p.get(FILENAME).isEmpty()) {
+                outField = null;
+                show();
+                setOutputValue("outRegularField", null);
+                return;
+            } else {
+                BufferedImage[] outImages = mapFieldToImages(inField, presentationParams.getDataMappingParams(), p.get(FORMAT));
+                if (outImages == null) {
+                    show();
+                    setOutputValue("outRegularField", null);
+                    return;
+                }
+                int n = outImages.length;
+                if (p.get(FLIP_HORIZONTAL)) {
+                    for (int s = 0; s < n; s++) {
+                        outImages[s] = ImageUtils.flipImageHorizontal(outImages[s]);
+                    }
+                }
+                if (p.get(FLIP_VERTICAL)) {
+                    for (int s = 0; s < n; s++) {
+                        outImages[s] = ImageUtils.flipImageVertical(outImages[s]);
+                    }
+                }
+                try {
+                    DecimalFormat intf = new DecimalFormat("000000");
+                    if (p.get(FORMAT).equals("JPEG")) {
+                        for (int s = 0; s < n; s++) {
+                            String name = FilenameUtils.removeExtension(p.get(FILENAME));
+                            String ext = FilenameUtils.getExtension(p.get(FILENAME));
+                            String fname = n == 1 ? p.get(FILENAME) : (name + intf.format((long) s) + ext);
+                            ImageUtils.writeImageJPEG(outImages[s], new File(fname), 0.9f);
+                        }
+                    } else if (p.get(FORMAT).equals("PNG")) {
+                        for (int s = 0; s < n; s++) {
+                            String name = FilenameUtils.removeExtension(p.get(FILENAME));
+                            String ext = FilenameUtils.getExtension(p.get(FILENAME));
+                            String fname = n == 1 ? p.get(FILENAME) : (name + intf.format((long) s) + ext);
+                            ImageUtils.writeImagePNG(outImages[s], new File(fname));
+                        }
+                    } else if (p.get(FORMAT).equals("BMP")) {
+                        for (int s = 0; s < n; s++) {
+                            String name = FilenameUtils.removeExtension(p.get(FILENAME));
+                            String ext = FilenameUtils.getExtension(p.get(FILENAME));
+                            String fname = n == 1 ? p.get(FILENAME) : (name + intf.format((long) s) + ext);
+                            ImageUtils.writeImageBMP(outImages[s], new File(fname));
+                        }
+                    } else if (p.get(FORMAT).equals("GIF")) {
+                        String fname = p.get(FILENAME);
+                        ImageUtils.writeImageListGIF(outImages, new File(fname));
+                    } else if (p.get(FORMAT).equals("TIFF")) {
+                        String fname = p.get(FILENAME);
+                        ImageUtils.writeImageListTIFF(outImages, new File(fname), "LZW");
+                    }
+                } catch (IOException ex) {
+                    LOGGER.error("Cannot write image to file " + p.get(FILENAME));
+                    show();
+                    setOutputValue("outRegularField", null);
+                    return;
+
+                }
+                prepareOutputGeometry();
+                show();
+            }
+        }
     }
 
     @Override
     public void onInputAttach(LinkFace link)
     {
         onActive();
-    }
-
-    private void writeImage()
-    {
-        if (outRegularField == null || params.getFileName() == null) {
-            return;
-        }
-
-        BufferedImage[] outImages = mapFieldToImages(outRegularField, presentationParams.getDataMappingParams(), params.getFormat());
-        if (outImages == null) {
-            return;
-        }
-        int n = outImages.length;
-        if (params.isFlipHorizontal()) {
-            for (int s = 0; s < n; s++) {
-                outImages[s] = ImageUtils.flipImageHorizontal(outImages[s]);
-            }
-        }
-        if (!params.isFlipVertical()) {
-            for (int s = 0; s < n; s++) {
-                outImages[s] = ImageUtils.flipImageVertical(outImages[s]);
-            }
-        }
-        try {
-            DecimalFormat intf = new DecimalFormat("000000");
-            if (params.getFormat().equals("JPEG")) {
-                for (int s = 0; s < n; s++) {
-                    String name = FilenameUtils.removeExtension(params.getFileName());
-                    String ext = FilenameUtils.getExtension(params.getFileName());
-                    String fname = n == 1 ? params.getFileName() : (name + intf.format((long) s) + ext);
-                    ImageUtils.writeImageJPEG(outImages[s], new File(fname), 0.9f);
-                }
-            } else if (params.getFormat().equals("PNG")) {
-                for (int s = 0; s < n; s++) {
-                    String name = FilenameUtils.removeExtension(params.getFileName());
-                    String ext = FilenameUtils.getExtension(params.getFileName());
-                    String fname = n == 1 ? params.getFileName() : (name + intf.format((long) s) + ext);
-                    ImageUtils.writeImagePNG(outImages[s], new File(fname));
-                }
-            } else if (params.getFormat().equals("BMP")) {
-                for (int s = 0; s < n; s++) {
-                    String name = FilenameUtils.removeExtension(params.getFileName());
-                    String ext = FilenameUtils.getExtension(params.getFileName());
-                    String fname = n == 1 ? params.getFileName() : (name + intf.format((long) s) + ext);
-                    ImageUtils.writeImageBMP(outImages[s], new File(fname));
-                }
-            } else if (params.getFormat().equals("GIF")) {
-                String fname = params.getFileName();
-                ImageUtils.writeImageListGIF(outImages, new File(fname));
-            } else if (params.getFormat().equals("TIFF")) {
-                String fname = params.getFileName();
-                ImageUtils.writeImageListTIFF(outImages, new File(fname), "LZW");
-            }
-        } catch (IOException ex) {
-            LOGGER.error("Cannot write image to file " + params.getFileName());
-        }
     }
 
     private static BufferedImage[] mapFieldToImages(RegularField field, DataMappingParams mappingParams, String format)
