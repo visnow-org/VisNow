@@ -49,8 +49,10 @@ public class ImageWriterShared
 
     public static final ParameterName<String> FORMAT = new ParameterName("Format");
     public static final ParameterName<String> FILENAME = new ParameterName("File name");
-    public static final ParameterName<Boolean> FLIP_HORIZONTAL = new ParameterName("Flip horizontal");
-    public static final ParameterName<Boolean> FLIP_VERTICAL = new ParameterName("Flip vertical");
+    public static final ParameterName<Boolean> FLIP_I = new ParameterName("Flip I");
+    public static final ParameterName<Boolean> FLIP_J = new ParameterName("Flip J");
+    public static final ParameterName<Boolean> FLIP_K = new ParameterName("Flip K");
+    public static final ParameterName<Integer> SLICE_AXIS = new ParameterName("Slice axis");
 
     public static final ParameterName<Integer> META_FIELD_DIMENSION_LENGTH = new ParameterName("META dimension length");
 
