@@ -184,21 +184,21 @@ public class ImageWriter extends OutFieldVisualizationModule
                         for (int s = 0; s < n; s++) {
                             String name = FilenameUtils.removeExtension(p.get(FILENAME));
                             String ext = FilenameUtils.getExtension(p.get(FILENAME));
-                            String fname = n == 1 ? p.get(FILENAME) : (name + intf.format((long) s) + ext);
+                            String fname = n == 1 ? p.get(FILENAME) : (name + intf.format((long) s) + "." + ext);
                             ImageUtils.writeImageJPEG(outImages[s], new File(fname), 0.9f);
                         }
                     } else if (p.get(FORMAT).equals("PNG")) {
                         for (int s = 0; s < n; s++) {
                             String name = FilenameUtils.removeExtension(p.get(FILENAME));
                             String ext = FilenameUtils.getExtension(p.get(FILENAME));
-                            String fname = n == 1 ? p.get(FILENAME) : (name + intf.format((long) s) + ext);
+                            String fname = n == 1 ? p.get(FILENAME) : (name + intf.format((long) s) + "." + ext);
                             ImageUtils.writeImagePNG(outImages[s], new File(fname));
                         }
                     } else if (p.get(FORMAT).equals("BMP")) {
                         for (int s = 0; s < n; s++) {
                             String name = FilenameUtils.removeExtension(p.get(FILENAME));
                             String ext = FilenameUtils.getExtension(p.get(FILENAME));
-                            String fname = n == 1 ? p.get(FILENAME) : (name + intf.format((long) s) + ext);
+                            String fname = n == 1 ? p.get(FILENAME) : (name + intf.format((long) s) + "." + ext);
                             ImageUtils.writeImageBMP(outImages[s], new File(fname));
                         }
                     } else if (p.get(FORMAT).equals("GIF")) {
