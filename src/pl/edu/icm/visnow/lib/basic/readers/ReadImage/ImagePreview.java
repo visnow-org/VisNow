@@ -54,7 +54,7 @@ public class ImagePreview extends JComponent implements PropertyChangeListener
 
     public void loadImage()
     {
-        if (file == null) {
+        if (file == null || !file.exists()) {
             thumbnail = null;
             return;
         }
