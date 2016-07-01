@@ -140,7 +140,7 @@ public class ImageWriterGUI extends javax.swing.JPanel
         flipKCB = new javax.swing.JCheckBox();
         jPanel4 = new javax.swing.JPanel();
         jPanel1 = new javax.swing.JPanel();
-        formatCB = new javax.swing.JComboBox<>();
+        formatCB = new javax.swing.JComboBox<String>();
         writeButton = new javax.swing.JButton();
         jPanel2 = new javax.swing.JPanel();
         slicePanel = new javax.swing.JPanel();
@@ -222,7 +222,7 @@ public class ImageWriterGUI extends javax.swing.JPanel
         jPanel1.setBorder(javax.swing.BorderFactory.createTitledBorder(bundle.getString("ImageWriterGUI.jPanel1.border.title"))); // NOI18N
         jPanel1.setLayout(new java.awt.BorderLayout());
 
-        formatCB.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "JPEG", "PNG", "GIF", "BMP", "TIFF" }));
+        formatCB.setModel(new javax.swing.DefaultComboBoxModel(new String[] { "JPEG", "PNG", "GIF", "BMP", "TIFF" }));
         formatCB.addActionListener(new java.awt.event.ActionListener()
         {
             public void actionPerformed(java.awt.event.ActionEvent evt)
@@ -280,6 +280,13 @@ public class ImageWriterGUI extends javax.swing.JPanel
 
         buttonGroup1.add(sliceJRB);
         sliceJRB.setText(bundle.getString("ImageWriterGUI.sliceJRB.text")); // NOI18N
+        sliceJRB.addActionListener(new java.awt.event.ActionListener()
+        {
+            public void actionPerformed(java.awt.event.ActionEvent evt)
+            {
+                sliceJRBActionPerformed(evt);
+            }
+        });
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 1;
         gridBagConstraints.gridy = 0;
@@ -290,6 +297,13 @@ public class ImageWriterGUI extends javax.swing.JPanel
 
         buttonGroup1.add(sliceKRB);
         sliceKRB.setText(bundle.getString("ImageWriterGUI.sliceKRB.text")); // NOI18N
+        sliceKRB.addActionListener(new java.awt.event.ActionListener()
+        {
+            public void actionPerformed(java.awt.event.ActionEvent evt)
+            {
+                sliceKRBActionPerformed(evt);
+            }
+        });
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 2;
         gridBagConstraints.gridy = 0;
@@ -300,6 +314,13 @@ public class ImageWriterGUI extends javax.swing.JPanel
 
         buttonGroup1.add(sliceIRB);
         sliceIRB.setText(bundle.getString("ImageWriterGUI.sliceIRB.text")); // NOI18N
+        sliceIRB.addActionListener(new java.awt.event.ActionListener()
+        {
+            public void actionPerformed(java.awt.event.ActionEvent evt)
+            {
+                sliceIRBActionPerformed(evt);
+            }
+        });
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
         gridBagConstraints.gridy = 0;
@@ -346,22 +367,61 @@ public class ImageWriterGUI extends javax.swing.JPanel
     }//GEN-LAST:event_writeButtonActionPerformed
 
     private void flipICBActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_flipICBActionPerformed
+        parameters.setParameterActive(false);
         parameters.set(FLIP_I, flipICB.isSelected());
+        parameters.setParameterActive(true);
     }//GEN-LAST:event_flipICBActionPerformed
 
     private void flipJCBActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_flipJCBActionPerformed
+        parameters.setParameterActive(false);
         parameters.set(FLIP_J, flipJCB.isSelected());
+        parameters.setParameterActive(true);
     }//GEN-LAST:event_flipJCBActionPerformed
 
     private void formatCBActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_formatCBActionPerformed
     {//GEN-HEADEREND:event_formatCBActionPerformed
-        updateFormat();
+        parameters.setParameterActive(false);
+        if (formatCB.getSelectedItem().equals("JPEG")) {
+            parameters.set(FORMAT, "JPEG");
+        } else if (formatCB.getSelectedItem().equals("PNG")) {
+            parameters.set(FORMAT, "PNG");
+        } else if (formatCB.getSelectedItem().equals("GIF")) {
+            parameters.set(FORMAT, "GIF");
+        } else if (formatCB.getSelectedItem().equals("TIFF")) {
+            parameters.set(FORMAT, "TIFF");
+        } else if (formatCB.getSelectedItem().equals("BMP")) {
+            parameters.set(FORMAT, "BMP");
+        }
+        parameters.setParameterActive(true);
     }//GEN-LAST:event_formatCBActionPerformed
 
     private void flipKCBActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_flipKCBActionPerformed
     {//GEN-HEADEREND:event_flipKCBActionPerformed
+        parameters.setParameterActive(false);
         parameters.set(FLIP_K, flipJCB.isSelected());
+        parameters.setParameterActive(true);
     }//GEN-LAST:event_flipKCBActionPerformed
+
+    private void sliceJRBActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_sliceJRBActionPerformed
+    {//GEN-HEADEREND:event_sliceJRBActionPerformed
+        parameters.setParameterActive(false);
+        parameters.set(SLICE_AXIS, 1);
+        parameters.setParameterActive(true);
+    }//GEN-LAST:event_sliceJRBActionPerformed
+
+    private void sliceIRBActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_sliceIRBActionPerformed
+    {//GEN-HEADEREND:event_sliceIRBActionPerformed
+        parameters.setParameterActive(false);
+        parameters.set(SLICE_AXIS, 0);
+        parameters.setParameterActive(true);
+    }//GEN-LAST:event_sliceIRBActionPerformed
+
+    private void sliceKRBActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_sliceKRBActionPerformed
+    {//GEN-HEADEREND:event_sliceKRBActionPerformed
+        parameters.setParameterActive(false);
+        parameters.set(SLICE_AXIS, 2);
+        parameters.setParameterActive(true);
+    }//GEN-LAST:event_sliceKRBActionPerformed
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.ButtonGroup buttonGroup1;
@@ -380,18 +440,5 @@ public class ImageWriterGUI extends javax.swing.JPanel
     private javax.swing.JPanel slicePanel;
     private javax.swing.JButton writeButton;
     // End of variables declaration//GEN-END:variables
-    private void updateFormat()
-    {
-        if (formatCB.getSelectedItem().equals("JPEG")) {
-            parameters.set(FORMAT, "JPEG");
-        } else if (formatCB.getSelectedItem().equals("PNG")) {
-            parameters.set(FORMAT, "PNG");
-        } else if (formatCB.getSelectedItem().equals("GIF")) {
-            parameters.set(FORMAT, "GIF");
-        } else if (formatCB.getSelectedItem().equals("TIFF")) {
-            parameters.set(FORMAT, "TIFF");
-        } else if (formatCB.getSelectedItem().equals("BMP")) {
-            parameters.set(FORMAT, "BMP");
-        }
-    }
+
 }
