@@ -320,7 +320,7 @@ public class ComponentCalculator extends OutFieldVisualizationModule
             exprExpr[i] = tmp.substring(eqpos + 1).trim();
         }
 
-        String[] fieldVariables = listAllFieldVariables(out, null);
+        String[] fieldVariables = listAllFieldVariables(out, null, p.get(IGNORE_UNITS));
         String[] variablesInUse = ArrayExpressionParser.listVariablesInUse(fieldVariables, exprExpr);
         Map<String, DataArray> vars = prepareVariables(out, variablesInUse, p);
 
@@ -373,7 +373,7 @@ public class ComponentCalculator extends OutFieldVisualizationModule
             }
 
             int nNodes = (int) inField.getNNodes();
-            String[] fieldVariables = listAllFieldVariables(inField, p.get(INPUT_ALIASES));
+            String[] fieldVariables = listAllFieldVariables(inField, p.get(INPUT_ALIASES), p.get(IGNORE_UNITS));
             String[] variablesInUse = ArrayExpressionParser.listVariablesInUse(fieldVariables, exprExpr);
             Map<String, DataArray> vars = prepareVariables(inField, variablesInUse, p);
 
@@ -761,7 +761,7 @@ public class ComponentCalculator extends OutFieldVisualizationModule
         return vars;
     }
 
-    private static String[] listAllFieldVariables(Field field, String[] aliases)
+    private static String[] listAllFieldVariables(Field field, String[] aliases, boolean ignoreUnits)
     {
         if (field == null)
             return null;
@@ -785,7 +785,7 @@ public class ComponentCalculator extends OutFieldVisualizationModule
             list.add("i");
         }
 
-        if (field.hasCoordsUnitsEqual()) {
+        if (ignoreUnits || field.hasCoordsUnitsEqual()) {
             switch (field.getNSpace()) {
                 case 3:
                     list.add("coords.2");
