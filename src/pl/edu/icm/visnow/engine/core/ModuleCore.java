@@ -1055,4 +1055,42 @@ public abstract class ModuleCore implements ModuleBoxFace.ModuleBoxFaceNameChang
         if (isStartAction) startAction();
         onInitFinished();
     }
+
+    private boolean selected = false;
+    
+    /**
+     * <p>
+     * Provides information if module is in slected status.
+     * <p>
+     * @return returns true if module is selcted or false when is unselected
+     */
+    public boolean isSelected() {
+        return selected;
+    }
+    
+    /**
+     * <p>
+     * Sets selection state of the module.
+     * If selection state changes onSelectedChanged() is executed, otherwise nothing happens.
+     * <p>
+     * @param selected boolean flag if module status is set to selected (true) or unselected (false)
+     */
+    public void setSelected(boolean selected) {
+        if(selected == this.selected)
+            return;
+        
+        this.selected = selected;
+        onSelectedChanged();        
+    }
+    
+    /**
+     * <p>
+     * Method that can be overriden by subclasses. It is executed when module selection state changes.
+     * This method is called in Swing EDT thread.
+     * <p>
+     */
+    public void onSelectedChanged()
+    {
+    }
+    
 }
