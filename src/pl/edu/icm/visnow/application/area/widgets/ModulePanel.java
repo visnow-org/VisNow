@@ -45,6 +45,7 @@ import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JProgressBar;
+import javax.swing.SwingUtilities;
 
 import pl.edu.icm.visnow.application.area.AreaPanel;
 import pl.edu.icm.visnow.application.area.Quad;
@@ -514,7 +515,6 @@ public class ModulePanel extends JPanel implements SelectableAreaItem
     @Override
     public void setSelected(boolean b)
     {
-        module.getCore().setSelected(b);
         this.selected = b;
         if (b) {
             layeredPane.remove(glow);
@@ -523,6 +523,9 @@ public class ModulePanel extends JPanel implements SelectableAreaItem
             layeredPane.remove(glow);
         }
         repaint();
+        
+        if(module != null && module.getCore() != null)
+            module.getCore().setSelected(b);
     }
 
     //</editor-fold>
