@@ -170,19 +170,26 @@ public class ArrayExpressionParser
         }
 
         Object obj = stack.pop();
+        DataArray out = null;
         if (!stack.isEmpty()) {
             throw new IllegalArgumentException("ERROR evaluating expression");
         }
-        if (obj instanceof DataArray)
-            return (DataArray) obj;
-        else if (obj instanceof String && isVariable((String) obj)) {
-            DataArray out = getVariable((String) obj, true);
-            if (out != null)
-                return out;
-        } else if (obj instanceof String && isNumeric((String) obj)) {
-            return DataArray.createConstant(doublePrecision ? DataArrayType.FIELD_DATA_DOUBLE : DataArrayType.FIELD_DATA_FLOAT, dataSize, Double.valueOf((String) obj));
+        if (obj instanceof DataArray) {
+            out = (DataArray) obj;
         }
+        else if (obj instanceof String && isVariable((String) obj)) {
+            out = getVariable((String) obj, true);
 
+        } else if (obj instanceof String && isNumeric((String) obj)) {
+            out = DataArray.createConstant(doublePrecision ? DataArrayType.FIELD_DATA_DOUBLE : DataArrayType.FIELD_DATA_FLOAT, dataSize, Double.valueOf((String) obj));
+        }
+        
+        if (out instanceof DataArray) {
+            if(ignoreUnits) {
+                out.setUnit("1");
+            }
+            return out;
+        }
         //this is error code - you should not be here if everything is OK                
         if (obj instanceof String) {
             throw new IllegalArgumentException("ERROR evaluating expression - wrong variable: " + ((String) obj));

@@ -358,7 +358,16 @@ public class ComponentCalculator extends OutFieldVisualizationModule
             return null;
         else {
             Field out = inField.cloneShallow();
-            if (!p.get(RETAIN)) out.removeComponents();
+            if (!p.get(RETAIN)) {
+                out.removeComponents();
+            }
+            else if(p.get(IGNORE_UNITS)) {
+                for (int i = 0; i < out.getNComponents(); i++) {
+                    out.getComponent(i).setUnit("1");
+                }
+                out.setCoordsUnit("1");
+                out.setTimeUnit("1");
+            }
 
             String[] exprNames = new String[expressions.size()];
             String[] exprExpr = new String[expressions.size()];
@@ -429,7 +438,7 @@ public class ComponentCalculator extends OutFieldVisualizationModule
             alias = p.get(INPUT_ALIASES)[i];
             veclen = field.getComponent(i).getVectorLength();
             if (isVariableInUse(alias, variablesInUse) && !vars.containsKey(alias)) {
-                vars.put(alias, field.getComponent(i));
+                vars.put(alias, field.getComponent(i).cloneShallow());
                 if (veclen > 1) {
                     for (int j = 0; j < veclen; j++) {
                         vars.put(alias + "." + j, vars.get(alias));
