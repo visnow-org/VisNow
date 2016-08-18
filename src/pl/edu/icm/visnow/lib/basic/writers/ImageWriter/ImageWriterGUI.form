@@ -144,12 +144,14 @@
         <Component class="javax.swing.JComboBox" name="formatCB">
           <Properties>
             <Property name="model" type="javax.swing.ComboBoxModel" editor="org.netbeans.modules.form.editors2.ComboBoxModelEditor">
-              <StringArray count="5">
+              <StringArray count="7">
                 <StringItem index="0" value="JPEG"/>
                 <StringItem index="1" value="PNG"/>
-                <StringItem index="2" value="GIF"/>
-                <StringItem index="3" value="BMP"/>
-                <StringItem index="4" value="TIFF"/>
+                <StringItem index="2" value="BMP"/>
+                <StringItem index="3" value="GIF"/>
+                <StringItem index="4" value="Animated GIF"/>
+                <StringItem index="5" value="TIFF"/>
+                <StringItem index="6" value="3D TIFF"/>
               </StringArray>
             </Property>
           </Properties>

@@ -45,7 +45,6 @@ import java.text.DecimalFormat;
 import org.apache.commons.io.FilenameUtils;
 import org.apache.log4j.Logger;
 import pl.edu.icm.jscic.RegularField;
-import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.visnow.engine.core.InputEgg;
 import pl.edu.icm.visnow.engine.core.LinkFace;
 import pl.edu.icm.visnow.engine.core.OutputEgg;
@@ -155,58 +154,156 @@ public class ImageWriter extends OutFieldVisualizationModule
                 outField = null;
                 show();
                 setOutputValue("outRegularField", null);
-                return;
             } else {
-                BufferedImage[] outImages = mapFieldToImages(inField, presentationParams.getDataMappingParams(), p.get(FORMAT), p.get(SLICE_AXIS));
+                BufferedImage[][] outImages = mapFieldToImages(inField, presentationParams.getDataMappingParams(), p.get(FORMAT), p.get(SLICE_AXIS));
                 if (outImages == null) {
                     show();
                     setOutputValue("outRegularField", null);
                     return;
                 }
-                int n = outImages.length;
+                int ts = outImages.length;
+                int n = outImages[0].length;
                 if (p.get(FLIP_I)) {
-                    for (int s = 0; s < n; s++) {
-                        outImages[s] = ImageUtils.flipImageHorizontal(outImages[s]);
+                    for (int t = 0; t < ts; t++) {
+                        for (int s = 0; s < n; s++) {
+                            outImages[t][s] = ImageUtils.flipImageHorizontal(outImages[t][s]);
+                        }
                     }
                 }
                 if (p.get(FLIP_J)) {
-                    for (int s = 0; s < n; s++) {
-                        outImages[s] = ImageUtils.flipImageVertical(outImages[s]);
+                    for (int t = 0; t < ts; t++) {
+                        for (int s = 0; s < n; s++) {
+                            outImages[t][s] = ImageUtils.flipImageVertical(outImages[t][s]);
+                        }
                     }
                 }
                 if (p.get(FLIP_K)) {
-                    org.apache.commons.lang.ArrayUtils.reverse(outImages);
+                    for (int t = 0; t < ts; t++) {
+                        org.apache.commons.lang.ArrayUtils.reverse(outImages[t]);
+                    }
                 }
 
                 try {
-                    DecimalFormat intf = new DecimalFormat("000000");
+                    DecimalFormat timeFormat = new DecimalFormat("000000");
+                    DecimalFormat sliceFormat = new DecimalFormat("000000");
+                    String name = FilenameUtils.removeExtension(p.get(FILENAME));
+                    String ext = FilenameUtils.getExtension(p.get(FILENAME));
+                    String fname;
                     if (p.get(FORMAT).equals("JPEG")) {
-                        for (int s = 0; s < n; s++) {
-                            String name = FilenameUtils.removeExtension(p.get(FILENAME));
-                            String ext = FilenameUtils.getExtension(p.get(FILENAME));
-                            String fname = n == 1 ? p.get(FILENAME) : (name + intf.format((long) s) + "." + ext);
-                            ImageUtils.writeImageJPEG(outImages[s], new File(fname), 0.9f);
+                        for (int t = 0; t < ts; t++) {
+                            for (int s = 0; s < n; s++) {
+                                if (ts == 1 && n == 1) {
+                                    fname = p.get(FILENAME);
+                                } else if (ts > 1 && n == 1) {
+                                    fname = name + "_time_" + timeFormat.format((long) t) + "." + ext;
+                                } else if (ts == 1 && n > 1) {
+                                    fname = name + "_slice_" + sliceFormat.format((long) s) + "." + ext;
+                                } else {
+                                    fname = name + "_time_" + timeFormat.format((long) t) + "_slice_" + sliceFormat.format((long) s) + "." + ext;
+                                }
+                                ImageUtils.writeImageJPEG(outImages[t][s], new File(fname), 0.9f);
+                            }
                         }
                     } else if (p.get(FORMAT).equals("PNG")) {
-                        for (int s = 0; s < n; s++) {
-                            String name = FilenameUtils.removeExtension(p.get(FILENAME));
-                            String ext = FilenameUtils.getExtension(p.get(FILENAME));
-                            String fname = n == 1 ? p.get(FILENAME) : (name + intf.format((long) s) + "." + ext);
-                            ImageUtils.writeImagePNG(outImages[s], new File(fname));
+                        for (int t = 0; t < ts; t++) {
+                            for (int s = 0; s < n; s++) {
+                                if (ts == 1 && n == 1) {
+                                    fname = p.get(FILENAME);
+                                } else if (ts > 1 && n == 1) {
+                                    fname = name + "_time_" + timeFormat.format((long) t) + "." + ext;
+                                } else if (ts == 1 && n > 1) {
+                                    fname = name + "_slice_" + sliceFormat.format((long) s) + "." + ext;
+                                } else {
+                                    fname = name + "_time_" + timeFormat.format((long) t) + "_slice_" + sliceFormat.format((long) s) + "." + ext;
+                                }
+                                ImageUtils.writeImagePNG(outImages[t][s], new File(fname));
+                            }
                         }
                     } else if (p.get(FORMAT).equals("BMP")) {
-                        for (int s = 0; s < n; s++) {
-                            String name = FilenameUtils.removeExtension(p.get(FILENAME));
-                            String ext = FilenameUtils.getExtension(p.get(FILENAME));
-                            String fname = n == 1 ? p.get(FILENAME) : (name + intf.format((long) s) + "." + ext);
-                            ImageUtils.writeImageBMP(outImages[s], new File(fname));
+                        for (int t = 0; t < ts; t++) {
+                            for (int s = 0; s < n; s++) {
+                                if (ts == 1 && n == 1) {
+                                    fname = p.get(FILENAME);
+                                } else if (ts > 1 && n == 1) {
+                                    fname = name + "_time_" + timeFormat.format((long) t) + "." + ext;
+                                } else if (ts == 1 && n > 1) {
+                                    fname = name + "_slice_" + sliceFormat.format((long) s) + "." + ext;
+                                } else {
+                                    fname = name + "_time_" + timeFormat.format((long) t) + "_slice_" + sliceFormat.format((long) s) + "." + ext;
+                                }
+                                ImageUtils.writeImageBMP(outImages[t][s], new File(fname));
+                            }
                         }
                     } else if (p.get(FORMAT).equals("GIF")) {
-                        String fname = p.get(FILENAME);
-                        ImageUtils.writeImageListGIF(outImages, new File(fname));
+                        for (int t = 0; t < ts; t++) {
+                            for (int s = 0; s < n; s++) {
+                                if (ts == 1 && n == 1) {
+                                    fname = p.get(FILENAME);
+                                } else if (ts > 1 && n == 1) {
+                                    fname = name + "_time_" + timeFormat.format((long) t) + "." + ext;
+                                } else if (ts == 1 && n > 1) {
+                                    fname = name + "_slice_" + sliceFormat.format((long) s) + "." + ext;
+                                } else {
+                                    fname = name + "_time_" + timeFormat.format((long) t) + "_slice_" + sliceFormat.format((long) s) + "." + ext;
+                                }
+                                ImageUtils.writeImageGIF(outImages[t][s], new File(fname));
+                            }
+                        }
+                    } else if (p.get(FORMAT).equals("Animated GIF")) {
+                        if (ts == 1 && n == 1) {
+                            fname = p.get(FILENAME);
+                            ImageUtils.writeImageGIF(outImages[0][0], new File(fname));
+                        } else if (ts > 1 && n == 1) {
+                            fname = p.get(FILENAME);
+                            BufferedImage[] tempList = new BufferedImage[ts];
+                            for (int t = 0; t < ts; t++) {
+                                tempList[t] = outImages[t][0];
+                            }
+                            ImageUtils.writeImageListGIF(tempList, new File(fname));
+                        } else if (ts == 1 && n > 1) {
+                            fname = p.get(FILENAME);
+                            ImageUtils.writeImageListGIF(outImages[0], new File(fname));
+                        } else {
+                            for (int t = 0; t < ts; t++) {
+                                fname = name + "_time_" + timeFormat.format((long) t) + "." + ext;
+                                ImageUtils.writeImageListGIF(outImages[t], new File(fname));
+                            }
+                        }
                     } else if (p.get(FORMAT).equals("TIFF")) {
-                        String fname = p.get(FILENAME);
-                        ImageUtils.writeImageListTIFF(outImages, new File(fname), "LZW");
+                        for (int t = 0; t < ts; t++) {
+                            for (int s = 0; s < n; s++) {
+                                if (ts == 1 && n == 1) {
+                                    fname = p.get(FILENAME);
+                                } else if (ts > 1 && n == 1) {
+                                    fname = name + "_time_" + timeFormat.format((long) t) + "." + ext;
+                                } else if (ts == 1 && n > 1) {
+                                    fname = name + "_slice_" + sliceFormat.format((long) s) + "." + ext;
+                                } else {
+                                    fname = name + "_time_" + timeFormat.format((long) t) + "_slice_" + sliceFormat.format((long) s) + "." + ext;
+                                }
+                                ImageUtils.writeImageTIFF(outImages[t][s], new File(fname), "LZW");
+                            }
+                        }
+                    } else if (p.get(FORMAT).equals("3D TIFF")) {
+                        if (ts == 1 && n == 1) {
+                            fname = p.get(FILENAME);
+                            ImageUtils.writeImageTIFF(outImages[0][0], new File(fname), "LZW");
+                        } else if (ts > 1 && n == 1) {
+                            fname = p.get(FILENAME);
+                            BufferedImage[] tempList = new BufferedImage[ts];
+                            for (int t = 0; t < ts; t++) {
+                                tempList[t] = outImages[t][0];
+                            }
+                            ImageUtils.writeImageListTIFF(tempList, new File(fname), "LZW");
+                        } else if (ts == 1 && n > 1) {
+                            fname = p.get(FILENAME);
+                            ImageUtils.writeImageListTIFF(outImages[0], new File(fname), "LZW");
+                        } else {
+                            for (int t = 0; t < ts; t++) {
+                                fname = name + "_time_" + timeFormat.format((long) t) + "." + ext;
+                                ImageUtils.writeImageListTIFF(outImages[t], new File(fname), "LZW");
+                            }
+                        }
                     }
                 } catch (IOException ex) {
                     LOGGER.error("Cannot write image to file " + p.get(FILENAME));
@@ -221,20 +318,18 @@ public class ImageWriter extends OutFieldVisualizationModule
         }
     }
 
-    @Override
-    public void onInputAttach(LinkFace link)
-    {
-        onActive();
-    }
-
-    private static BufferedImage[] mapFieldToImages(RegularField field, DataMappingParams mappingParams, String format, int sliceAxis)
+    private static BufferedImage[][] mapFieldToImages(RegularField field, DataMappingParams mappingParams, String format, int sliceAxis)
     {
         if (field == null) {
             return null;
         }
 
+        BufferedImage[][] images = null;
+        byte[] colors = null;
         int[] dims = field.getDims();
-        int w = 0, h = 0, n = 1;
+        int w = 0, h = 0, n = 1, ts = field.getNFrames();
+        float[] timeMoments = field.getTimesteps();
+        float currentTime = field.getCurrentTime();
         int imageType;
 
         switch (dims.length) {
@@ -272,75 +367,80 @@ public class ImageWriter extends OutFieldVisualizationModule
             imageType = BufferedImage.TYPE_INT_RGB;
         }
 
-        BufferedImage[] images = new BufferedImage[n];
-        byte[] colors = null;
-
+        images = new BufferedImage[ts][n];
         if (dims.length == 3 && sliceAxis != 2) {
             RegularField[] rf = new RegularField[n];
             for (int s = 0; s < n; s++) {
                 rf[s] = SliceRegularField.sliceField(field, sliceAxis, s);
-                colors = ColorMapper.map(rf[s], mappingParams, colors);
-                if (imageType == BufferedImage.TYPE_INT_ARGB) {
-                    colors = ColorMapper.mapTransparency(rf[s], mappingParams.getTransparencyParams(), colors);
-                    images[s] = new BufferedImage(w, h, imageType);
-                    WritableRaster raster = images[s].getRaster();
-                    for (int j = 0, l = 0; j < h; j++) {
-                        for (int i = 0; i < w; i++, l++) {
-                            raster.setSample(i, j, 0, (int) (colors[4 * l] & 0xff));
-                            raster.setSample(i, j, 1, (int) (colors[4 * l + 1] & 0xff));
-                            raster.setSample(i, j, 2, (int) (colors[4 * l + 2] & 0xff));
-                            raster.setSample(i, j, 3, (int) (colors[4 * l + 3] & 0xff));
+                for (int t = 0; t < ts; t++) {
+                    rf[s].setCurrentTime(timeMoments[t]);
+                    colors = ColorMapper.map(rf[s], mappingParams, colors);
+                    if (imageType == BufferedImage.TYPE_INT_ARGB) {
+                        colors = ColorMapper.mapTransparency(rf[s], mappingParams.getTransparencyParams(), colors);
+                        images[t][s] = new BufferedImage(w, h, imageType);
+                        WritableRaster raster = images[t][s].getRaster();
+                        for (int j = 0, l = 0; j < h; j++) {
+                            for (int i = 0; i < w; i++, l++) {
+                                raster.setSample(i, j, 0, (int) (colors[4 * l] & 0xff));
+                                raster.setSample(i, j, 1, (int) (colors[4 * l + 1] & 0xff));
+                                raster.setSample(i, j, 2, (int) (colors[4 * l + 2] & 0xff));
+                                raster.setSample(i, j, 3, (int) (colors[4 * l + 3] & 0xff));
+                            }
+                        }
+                    } else {
+                        images[t][s] = new BufferedImage(w, h, imageType);
+                        WritableRaster raster = images[t][s].getRaster();
+                        for (int j = 0, l = 0; j < h; j++) {
+                            for (int i = 0; i < w; i++, l++) {
+                                raster.setSample(i, j, 0, (int) (colors[4 * l] & 0xff));
+                                raster.setSample(i, j, 1, (int) (colors[4 * l + 1] & 0xff));
+                                raster.setSample(i, j, 2, (int) (colors[4 * l + 2] & 0xff));
+                            }
                         }
                     }
-                } else {
-                    images[s] = new BufferedImage(w, h, imageType);
-                    WritableRaster raster = images[s].getRaster();
-                    for (int j = 0, l = 0; j < h; j++) {
-                        for (int i = 0; i < w; i++, l++) {
-                            raster.setSample(i, j, 0, (int) (colors[4 * l] & 0xff));
-                            raster.setSample(i, j, 1, (int) (colors[4 * l + 1] & 0xff));
-                            raster.setSample(i, j, 2, (int) (colors[4 * l + 2] & 0xff));
-                        }
+                    if (!(format.equals("PNG") || format.equals("TIFF")) && imageType == BufferedImage.TYPE_INT_ARGB) {
+                        images[t][s] = ImageUtils.convertColorspace(images[t][s], BufferedImage.TYPE_INT_RGB);
                     }
-                }
-                if (!(format.equals("PNG") || format.equals("TIFF")) && imageType == BufferedImage.TYPE_INT_ARGB) {
-                    images[s] = ImageUtils.convertColorspace(images[s], BufferedImage.TYPE_INT_RGB);
                 }
             }
         } else {
             colors = ColorMapper.map(field, mappingParams, colors);
-            if (imageType == BufferedImage.TYPE_INT_ARGB) {
-                colors = ColorMapper.mapTransparency(field, mappingParams.getTransparencyParams(), colors);
-                for (int s = 0; s < n; s++) {
-                    images[s] = new BufferedImage(w, h, imageType);
-                    WritableRaster raster = images[s].getRaster();
-                    for (int j = 0, l = 0; j < h; j++) {
-                        for (int i = 0; i < w; i++, l++) {
-                            raster.setSample(i, j, 0, (int) (colors[s * 4 * w * h + 4 * l] & 0xff));
-                            raster.setSample(i, j, 1, (int) (colors[s * 4 * w * h + 4 * l + 1] & 0xff));
-                            raster.setSample(i, j, 2, (int) (colors[s * 4 * w * h + 4 * l + 2] & 0xff));
-                            raster.setSample(i, j, 3, (int) (colors[s * 4 * w * h + 4 * l + 3] & 0xff));
+            for (int t = 0; t < ts; t++) {
+                field.setCurrentTime(timeMoments[t]);
+                if (imageType == BufferedImage.TYPE_INT_ARGB) {
+                    colors = ColorMapper.mapTransparency(field, mappingParams.getTransparencyParams(), colors);
+                    for (int s = 0; s < n; s++) {
+                        images[t][s] = new BufferedImage(w, h, imageType);
+                        WritableRaster raster = images[t][s].getRaster();
+                        for (int j = 0, l = 0; j < h; j++) {
+                            for (int i = 0; i < w; i++, l++) {
+                                raster.setSample(i, j, 0, (int) (colors[s * 4 * w * h + 4 * l] & 0xff));
+                                raster.setSample(i, j, 1, (int) (colors[s * 4 * w * h + 4 * l + 1] & 0xff));
+                                raster.setSample(i, j, 2, (int) (colors[s * 4 * w * h + 4 * l + 2] & 0xff));
+                                raster.setSample(i, j, 3, (int) (colors[s * 4 * w * h + 4 * l + 3] & 0xff));
+                            }
+                        }
+                    }
+                } else {
+                    for (int s = 0; s < n; s++) {
+                        images[t][s] = new BufferedImage(w, h, imageType);
+                        WritableRaster raster = images[t][s].getRaster();
+                        for (int j = 0, l = 0; j < h; j++) {
+                            for (int i = 0; i < w; i++, l++) {
+                                raster.setSample(i, j, 0, (int) (colors[s * 4 * w * h + 4 * l] & 0xff));
+                                raster.setSample(i, j, 1, (int) (colors[s * 4 * w * h + 4 * l + 1] & 0xff));
+                                raster.setSample(i, j, 2, (int) (colors[s * 4 * w * h + 4 * l + 2] & 0xff));
+                            }
                         }
                     }
                 }
-            } else {
-                for (int s = 0; s < n; s++) {
-                    images[s] = new BufferedImage(w, h, imageType);
-                    WritableRaster raster = images[s].getRaster();
-                    for (int j = 0, l = 0; j < h; j++) {
-                        for (int i = 0; i < w; i++, l++) {
-                            raster.setSample(i, j, 0, (int) (colors[s * 4 * w * h + 4 * l] & 0xff));
-                            raster.setSample(i, j, 1, (int) (colors[s * 4 * w * h + 4 * l + 1] & 0xff));
-                            raster.setSample(i, j, 2, (int) (colors[s * 4 * w * h + 4 * l + 2] & 0xff));
-                        }
+                if (!(format.equals("PNG") || format.equals("TIFF")) && imageType == BufferedImage.TYPE_INT_ARGB) {
+                    for (int s = 0; s < n; s++) {
+                        images[t][s] = ImageUtils.convertColorspace(images[t][s], BufferedImage.TYPE_INT_RGB);
                     }
                 }
             }
-            if (!(format.equals("PNG") || format.equals("TIFF")) && imageType == BufferedImage.TYPE_INT_ARGB) {
-                for (int s = 0; s < n; s++) {
-                    images[s] = ImageUtils.convertColorspace(images[s], BufferedImage.TYPE_INT_RGB);
-                }
-            }
+            field.setCurrentTime(currentTime);
         }
         return images;
     }

@@ -140,7 +140,7 @@ public class ImageWriterGUI extends javax.swing.JPanel
         flipKCB = new javax.swing.JCheckBox();
         jPanel4 = new javax.swing.JPanel();
         jPanel1 = new javax.swing.JPanel();
-        formatCB = new javax.swing.JComboBox<String>();
+        formatCB = new javax.swing.JComboBox<>();
         writeButton = new javax.swing.JButton();
         jPanel2 = new javax.swing.JPanel();
         slicePanel = new javax.swing.JPanel();
@@ -222,7 +222,7 @@ public class ImageWriterGUI extends javax.swing.JPanel
         jPanel1.setBorder(javax.swing.BorderFactory.createTitledBorder(bundle.getString("ImageWriterGUI.jPanel1.border.title"))); // NOI18N
         jPanel1.setLayout(new java.awt.BorderLayout());
 
-        formatCB.setModel(new javax.swing.DefaultComboBoxModel(new String[] { "JPEG", "PNG", "GIF", "BMP", "TIFF" }));
+        formatCB.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "JPEG", "PNG", "BMP", "GIF", "Animated GIF", "TIFF", "3D TIFF" }));
         formatCB.addActionListener(new java.awt.event.ActionListener()
         {
             public void actionPerformed(java.awt.event.ActionEvent evt)
@@ -349,12 +349,12 @@ public class ImageWriterGUI extends javax.swing.JPanel
                 ext = new FileNameExtensionFilter("PNG images", "png", "PNG");
             } else if (formatCB.getSelectedItem().equals("JPEG")) {
                 ext = new FileNameExtensionFilter("JPEG images", "jpg", "jpeg", "JPG", "JPEG");
-            } else if (formatCB.getSelectedItem().equals("GIF")) {
-                ext = new FileNameExtensionFilter("GIF images", "gif", "GIF");
-            } else if (formatCB.getSelectedItem().equals("TIFF")) {
-                ext = new FileNameExtensionFilter("TIFF images", "tif", "TIF", "tiff", "TIFF");
             } else if (formatCB.getSelectedItem().equals("BMP")) {
                 ext = new FileNameExtensionFilter("BMP images", "bmp", "BMP");
+            } else if (formatCB.getSelectedItem().equals("GIF") || formatCB.getSelectedItem().equals("Animated GIF")) {
+                ext = new FileNameExtensionFilter("GIF images", "gif", "GIF");
+            } else if (formatCB.getSelectedItem().equals("TIFF") || formatCB.getSelectedItem().equals("3D TIFF")) {
+                ext = new FileNameExtensionFilter("TIFF images", "tif", "TIF", "tiff", "TIFF");
             } else {
                 ext = new FileNameExtensionFilter("Image files", "jpg", "jpeg", "JPG", "JPEG", "gif", "GIF", "png", "PNG", "tif", "TIF", "tiff", "TIFF", "bmp", "BMP");
             }
@@ -363,7 +363,7 @@ public class ImageWriterGUI extends javax.swing.JPanel
             lastPath = path.substring(0, path.lastIndexOf(File.separator));
             parameters.set(FILENAME, path);
         }
-
+        
     }//GEN-LAST:event_writeButtonActionPerformed
 
     private void flipICBActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_flipICBActionPerformed
@@ -381,17 +381,7 @@ public class ImageWriterGUI extends javax.swing.JPanel
     private void formatCBActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_formatCBActionPerformed
     {//GEN-HEADEREND:event_formatCBActionPerformed
         parameters.setParameterActive(false);
-        if (formatCB.getSelectedItem().equals("JPEG")) {
-            parameters.set(FORMAT, "JPEG");
-        } else if (formatCB.getSelectedItem().equals("PNG")) {
-            parameters.set(FORMAT, "PNG");
-        } else if (formatCB.getSelectedItem().equals("GIF")) {
-            parameters.set(FORMAT, "GIF");
-        } else if (formatCB.getSelectedItem().equals("TIFF")) {
-            parameters.set(FORMAT, "TIFF");
-        } else if (formatCB.getSelectedItem().equals("BMP")) {
-            parameters.set(FORMAT, "BMP");
-        }
+        parameters.set(FORMAT,(String)formatCB.getSelectedItem());
         parameters.setParameterActive(true);
     }//GEN-LAST:event_formatCBActionPerformed
 
