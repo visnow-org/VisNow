@@ -36,6 +36,7 @@
  exception statement from your version. */
 package pl.edu.icm.visnow.lib.basic.writers.ImageWriter;
 
+import java.awt.Color;
 import java.util.Arrays;
 import java.awt.image.BufferedImage;
 import java.awt.image.WritableRaster;
@@ -96,6 +97,7 @@ public class ImageWriter extends OutFieldVisualizationModule
                 ui.addComputeGUI(computeUI);
                 setPanel(ui);
                 computeUI.setParameters(parameters);
+                ui.showPresentation();
             }
         });
     }
@@ -136,8 +138,9 @@ public class ImageWriter extends OutFieldVisualizationModule
             Parameters p;
             RegularField newInField = ((VNRegularField) getInputFirstValue("inField")).getField();
             if (newInField == null) {
+                outField = null;
+                prepareOutputGeometry();
                 show();
-                setOutputValue("outRegularField", null);
                 return;
             }
             boolean isDifferentField = !isFromVNA() && (inField == null || !Arrays.equals(inField.getDims(), newInField.getDims()));
@@ -152,13 +155,14 @@ public class ImageWriter extends OutFieldVisualizationModule
 
             if (p.get(FILENAME).isEmpty()) {
                 outField = null;
+                prepareOutputGeometry();
                 show();
-                setOutputValue("outRegularField", null);
             } else {
-                BufferedImage[][] outImages = mapFieldToImages(inField, presentationParams.getDataMappingParams(), p.get(FORMAT), p.get(SLICE_AXIS));
+                BufferedImage[][] outImages = mapFieldToImages(inField, presentationParams.getDataMappingParams(), p.get(FORMAT), p.get(SLICE_AXIS), outObj.getGeometryObj().getCurrentViewer().getBackgroundColor());
                 if (outImages == null) {
+                    outField = null;
+                    prepareOutputGeometry();
                     show();
-                    setOutputValue("outRegularField", null);
                     return;
                 }
                 int ts = outImages.length;
@@ -318,7 +322,7 @@ public class ImageWriter extends OutFieldVisualizationModule
         }
     }
 
-    private static BufferedImage[][] mapFieldToImages(RegularField field, DataMappingParams mappingParams, String format, int sliceAxis)
+    private static BufferedImage[][] mapFieldToImages(RegularField field, DataMappingParams mappingParams, String format, int sliceAxis, Color bgcolor)
     {
         if (field == null) {
             return null;
@@ -381,10 +385,10 @@ public class ImageWriter extends OutFieldVisualizationModule
                         WritableRaster raster = images[t][s].getRaster();
                         for (int j = 0, l = 0; j < h; j++) {
                             for (int i = 0; i < w; i++, l++) {
-                                raster.setSample(i, j, 0, (int) (colors[4 * l] & 0xff));
-                                raster.setSample(i, j, 1, (int) (colors[4 * l + 1] & 0xff));
-                                raster.setSample(i, j, 2, (int) (colors[4 * l + 2] & 0xff));
-                                raster.setSample(i, j, 3, (int) (colors[4 * l + 3] & 0xff));
+                                raster.setSample(i, h - j - 1, 0, (int) (colors[4 * l] & 0xff));
+                                raster.setSample(i, h - j - 1, 1, (int) (colors[4 * l + 1] & 0xff));
+                                raster.setSample(i, h - j - 1, 2, (int) (colors[4 * l + 2] & 0xff));
+                                raster.setSample(i, h - j - 1, 3, (int) (colors[4 * l + 3] & 0xff));
                             }
                         }
                     } else {
@@ -392,14 +396,14 @@ public class ImageWriter extends OutFieldVisualizationModule
                         WritableRaster raster = images[t][s].getRaster();
                         for (int j = 0, l = 0; j < h; j++) {
                             for (int i = 0; i < w; i++, l++) {
-                                raster.setSample(i, j, 0, (int) (colors[4 * l] & 0xff));
-                                raster.setSample(i, j, 1, (int) (colors[4 * l + 1] & 0xff));
-                                raster.setSample(i, j, 2, (int) (colors[4 * l + 2] & 0xff));
+                                raster.setSample(i, h - j - 1, 0, (int) (colors[4 * l] & 0xff));
+                                raster.setSample(i, h - j - 1, 1, (int) (colors[4 * l + 1] & 0xff));
+                                raster.setSample(i, h - j - 1, 2, (int) (colors[4 * l + 2] & 0xff));
                             }
                         }
                     }
                     if (!(format.equals("PNG") || format.equals("TIFF")) && imageType == BufferedImage.TYPE_INT_ARGB) {
-                        images[t][s] = ImageUtils.convertColorspace(images[t][s], BufferedImage.TYPE_INT_RGB);
+                        images[t][s] = ImageUtils.removeAlpha(images[t][s], bgcolor);
                     }
                 }
             }
@@ -414,10 +418,10 @@ public class ImageWriter extends OutFieldVisualizationModule
                         WritableRaster raster = images[t][s].getRaster();
                         for (int j = 0, l = 0; j < h; j++) {
                             for (int i = 0; i < w; i++, l++) {
-                                raster.setSample(i, j, 0, (int) (colors[s * 4 * w * h + 4 * l] & 0xff));
-                                raster.setSample(i, j, 1, (int) (colors[s * 4 * w * h + 4 * l + 1] & 0xff));
-                                raster.setSample(i, j, 2, (int) (colors[s * 4 * w * h + 4 * l + 2] & 0xff));
-                                raster.setSample(i, j, 3, (int) (colors[s * 4 * w * h + 4 * l + 3] & 0xff));
+                                raster.setSample(i, h - j - 1, 0, (int) (colors[s * 4 * w * h + 4 * l] & 0xff));
+                                raster.setSample(i, h - j - 1, 1, (int) (colors[s * 4 * w * h + 4 * l + 1] & 0xff));
+                                raster.setSample(i, h - j - 1, 2, (int) (colors[s * 4 * w * h + 4 * l + 2] & 0xff));
+                                raster.setSample(i, h - j - 1, 3, (int) (colors[s * 4 * w * h + 4 * l + 3] & 0xff));
                             }
                         }
                     }
@@ -427,21 +431,27 @@ public class ImageWriter extends OutFieldVisualizationModule
                         WritableRaster raster = images[t][s].getRaster();
                         for (int j = 0, l = 0; j < h; j++) {
                             for (int i = 0; i < w; i++, l++) {
-                                raster.setSample(i, j, 0, (int) (colors[s * 4 * w * h + 4 * l] & 0xff));
-                                raster.setSample(i, j, 1, (int) (colors[s * 4 * w * h + 4 * l + 1] & 0xff));
-                                raster.setSample(i, j, 2, (int) (colors[s * 4 * w * h + 4 * l + 2] & 0xff));
+                                raster.setSample(i, h - j - 1, 0, (int) (colors[s * 4 * w * h + 4 * l] & 0xff));
+                                raster.setSample(i, h - j - 1, 1, (int) (colors[s * 4 * w * h + 4 * l + 1] & 0xff));
+                                raster.setSample(i, h - j - 1, 2, (int) (colors[s * 4 * w * h + 4 * l + 2] & 0xff));
                             }
                         }
                     }
                 }
                 if (!(format.equals("PNG") || format.equals("TIFF")) && imageType == BufferedImage.TYPE_INT_ARGB) {
                     for (int s = 0; s < n; s++) {
-                        images[t][s] = ImageUtils.convertColorspace(images[t][s], BufferedImage.TYPE_INT_RGB);
+                        images[t][s] = ImageUtils.removeAlpha(images[t][s], bgcolor);
                     }
                 }
             }
             field.setCurrentTime(currentTime);
         }
         return images;
+    }
+
+    @Override
+    public void onInputAttach(LinkFace link)
+    {
+        onActive();
     }
 }
