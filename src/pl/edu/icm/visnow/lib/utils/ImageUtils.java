@@ -498,10 +498,9 @@ public class ImageUtils
             case BufferedImage.TYPE_INT_ARGB:
                 return img;
             default:
-                if(img.getColorModel().hasAlpha()) {
-                    return convertColorspace(img, BufferedImage.TYPE_INT_ARGB);                   
-                }
-                else {
+                if (img.getColorModel().hasAlpha()) {
+                    return convertColorspace(img, BufferedImage.TYPE_INT_ARGB);
+                } else {
                     return convertColorspace(img, BufferedImage.TYPE_INT_RGB);
                 }
         }
@@ -1841,6 +1840,21 @@ public class ImageUtils
         return bi;
     }
 
+    public static BufferedImage removeAlpha(BufferedImage src, Color color)
+    {
+        int w = src.getWidth();
+        int h = src.getHeight();
+
+        BufferedImage newImage = new BufferedImage(w, h, BufferedImage.TYPE_INT_RGB);
+
+        Graphics2D g = newImage.createGraphics();
+        g.setComposite(AlphaComposite.Src);
+        g.drawImage(src, 0, 0, color, null);
+        g.dispose();
+
+        return newImage;
+    }
+
     public static BufferedImage transparentColor(BufferedImage src, Color trColor)
     {
         int w = src.getWidth();
@@ -2163,8 +2177,8 @@ public class ImageUtils
             output.close();
             return;
         }
-        
-        if(imgs.length == 1) {
+
+        if (imgs.length == 1) {
             writeCommonSingle(imgs[0], output, format, tiffCompression, 1);
             return;
         }
