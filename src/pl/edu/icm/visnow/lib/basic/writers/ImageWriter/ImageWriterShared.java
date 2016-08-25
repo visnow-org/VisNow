@@ -53,6 +53,7 @@ public class ImageWriterShared
     public static final ParameterName<Boolean> FLIP_J = new ParameterName("Flip J");
     public static final ParameterName<Boolean> FLIP_K = new ParameterName("Flip K");
     public static final ParameterName<Integer> SLICE_AXIS = new ParameterName("Slice axis");
+    public static final ParameterName<Boolean> WRITE = new ParameterName("Write");
 
     public static final ParameterName<Integer> META_FIELD_DIMENSION_LENGTH = new ParameterName("META dimension length");
 

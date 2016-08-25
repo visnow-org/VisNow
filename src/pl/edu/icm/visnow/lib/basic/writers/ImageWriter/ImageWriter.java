@@ -85,7 +85,10 @@ public class ImageWriter extends OutFieldVisualizationModule
             @Override
             public void parameterChanged(String name)
             {
-                startAction();
+                if (!parameters.get(FILENAME).isEmpty() && parameters.get(WRITE)) {
+                    onActive();
+                    parameters.set(WRITE, false);
+                }
             }
         });
         SwingInstancer.swingRunAndWait(new Runnable()
@@ -112,6 +115,7 @@ public class ImageWriter extends OutFieldVisualizationModule
             new Parameter<>(FLIP_J, false),
             new Parameter<>(FLIP_K, false),
             new Parameter<>(SLICE_AXIS, 2),
+            new Parameter<>(WRITE, false),
             new Parameter<>(META_FIELD_DIMENSION_LENGTH, 3)
         };
     }
@@ -153,14 +157,12 @@ public class ImageWriter extends OutFieldVisualizationModule
             }
             notifyGUIs(p, isFromVNA() || isDifferentField, false);
 
-            if (p.get(FILENAME).isEmpty()) {
-                outField = null;
+            if (p.get(FILENAME).isEmpty() || p.get(WRITE) == false) {
                 prepareOutputGeometry();
                 show();
             } else {
                 BufferedImage[][] outImages = mapFieldToImages(inField, presentationParams.getDataMappingParams(), p.get(FORMAT), p.get(SLICE_AXIS), outObj.getGeometryObj().getCurrentViewer().getBackgroundColor());
                 if (outImages == null) {
-                    outField = null;
                     prepareOutputGeometry();
                     show();
                     return;
@@ -449,9 +451,4 @@ public class ImageWriter extends OutFieldVisualizationModule
         return images;
     }
 
-    @Override
-    public void onInputAttach(LinkFace link)
-    {
-        onActive();
-    }
 }

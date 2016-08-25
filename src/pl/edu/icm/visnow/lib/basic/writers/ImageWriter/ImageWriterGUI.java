@@ -361,6 +361,9 @@ public class ImageWriterGUI extends javax.swing.JPanel
 
             String path = VNFileChooser.filenameWithExtenstionAddedIfNecessary(fileChooser.getSelectedFile(), ext);
             lastPath = path.substring(0, path.lastIndexOf(File.separator));
+            parameters.setParameterActive(false);
+            parameters.set(WRITE, true);
+            parameters.setParameterActive(true);
             parameters.set(FILENAME, path);
         }
         
