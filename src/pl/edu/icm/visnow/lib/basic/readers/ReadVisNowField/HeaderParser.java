@@ -308,7 +308,7 @@ abstract public class HeaderParser
             }
         }
 
-        DataArraySchema schema = new DataArraySchema(name, unit, userData, type, nNodes, veclen, false);
+        DataArraySchema schema = new DataArraySchema(name, unit, userData, null, type, nNodes, veclen, false);
         
 
         switch (type) {

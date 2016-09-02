@@ -89,23 +89,23 @@ public class ExtractCellSets
                 switch (da.getType()) {
                     case FIELD_DATA_BYTE:
                         out.addComponent(DataArray.create(byteArrayCompact((byte[])da.getRawArray().getData(), da.getVectorLength(), nOut, vpts),
-                                                     da.getVectorLength(), da.getName(), da.getUnit(), da.getUserData()));
+                                                     da.getVectorLength(), da.getName(), da.getUnit(), da.getUserData(), da.getUserProperties()));
                         break;
                     case FIELD_DATA_SHORT:
                         out.addComponent(DataArray.create(shortArrayCompact((short[])da.getRawArray().getData(), da.getVectorLength(), nOut, vpts),
-                                                     da.getVectorLength(), da.getName(), da.getUnit(), da.getUserData()));
+                                                     da.getVectorLength(), da.getName(), da.getUnit(), da.getUserData(), da.getUserProperties()));
                         break;
                     case FIELD_DATA_INT:
                         out.addComponent(DataArray.create(intArrayCompact((int[])da.getRawArray().getData(), da.getVectorLength(), nOut, vpts),
-                                                     da.getVectorLength(), da.getName(), da.getUnit(), da.getUserData()));
+                                                     da.getVectorLength(), da.getName(), da.getUnit(), da.getUserData(), da.getUserProperties()));
                         break;
                     case FIELD_DATA_FLOAT:
                         out.addComponent(DataArray.create(floatArrayCompact((float[])da.getRawArray().getData(), da.getVectorLength(), nOut, vpts),
-                                                     da.getVectorLength(), da.getName(), da.getUnit(), da.getUserData()));
+                                                     da.getVectorLength(), da.getName(), da.getUnit(), da.getUserData(), da.getUserProperties()));
                         break;
                     case FIELD_DATA_DOUBLE:
                         out.addComponent(DataArray.create(doubleArrayCompact((double[])da.getRawArray().getData(), da.getVectorLength(), nOut, vpts),
-                                                     da.getVectorLength(), da.getName(), da.getUnit(), da.getUserData()));
+                                                     da.getVectorLength(), da.getName(), da.getUnit(), da.getUserData(), da.getUserProperties()));
                         break;
                 }
         for (CellSet s : in.getCellSets())

@@ -81,7 +81,7 @@ public class BinaryReader extends Reader
             }
 
             for (int i = 0; i < nDataArrays; i++)
-                dataArrays[i] = DataArray.create(arrays[i], vlens[i], labels[i], units[i], null);
+                dataArrays[i] = DataArray.create(arrays[i], vlens[i], labels[i], units[i], null, null);
             return dataArrays;
         } catch (IOException iOException) {
             iOException.printStackTrace();

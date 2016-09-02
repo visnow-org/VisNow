@@ -353,7 +353,7 @@ public class VolumeRenderer extends VisualizationModule
             for (int i = 0; i < inField.getNComponents(); i++) {
                 DataArray dta = inField.getComponent(i);
                 Object data = cropDownArray(dta.getRawArray(), dta.getVectorLength(), inDims, low, up, down).getData();
-                outField.addComponent(DataArray.create(data, dta.getVectorLength(), dta.getName(), dta.getUnit(), dta.getUserData()));
+                outField.addComponent(DataArray.create(data, dta.getVectorLength(), dta.getName(), dta.getUnit(), dta.getUserData(), dta.getUserProperties()));
             }
             setOutputValue("croppedField", new VNRegularField(outField));
             return;

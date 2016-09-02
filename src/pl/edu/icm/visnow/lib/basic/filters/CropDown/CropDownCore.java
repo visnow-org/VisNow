@@ -86,7 +86,7 @@ public class CropDownCore
                     continue;
                 }
                 int outNData = (int) outField.getNNodes();
-                DataArray outDta = DataArray.create(dta.getType(), outNData, dta.getVectorLength(), dta.getName(), dta.getUnit(), dta.getUserData());
+                DataArray outDta = DataArray.create(dta.getType(), outNData, dta.getVectorLength(), dta.getName(), dta.getUnit(), dta.getUserData(), dta.getUserProperties());
                 outDta.setPreferredRanges(dta.getPreferredMinValue(), dta.getPreferredMaxValue(), dta.getPreferredPhysMinValue(),dta.getPreferredPhysMaxValue());
                 outDta.setTimeData(dta.getTimeData().cropDown(dta.getVectorLength(), dims, low, up, down));
                 outField.addComponent(outDta);

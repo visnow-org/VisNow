@@ -355,7 +355,7 @@ public class RegularFieldIsolines
             if (mappedComponents[i] && i != inComponent) {
                 DataArray inDA = inField.getComponent(i);
                 outData[j] = DataArray.create(inDA.getType(), nNodes, inDA.getVectorLength(), 
-                                              inDA.getName(), inDA.getUnit(), inDA.getUserData());
+                                              inDA.getName(), inDA.getUnit(), inDA.getUserData(), inDA.getUserProperties());
                 j += 1;
             }
         for (int n = 0, k = 0, l = 0; n < lines.length; n++) {

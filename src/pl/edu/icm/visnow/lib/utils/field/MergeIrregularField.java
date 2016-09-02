@@ -204,7 +204,7 @@ public class MergeIrregularField
             LargeArray outB = LargeArrayUtils.create(inDA.getRawArray().getType(), vlen * nNodes, false);
             LargeArrayUtils.arraycopy(outDA.getRawArray(), 0, outB, 0, vlen * nNodes0);
             LargeArrayUtils.arraycopy(inDA.getRawArray(), 0, outB, vlen * nNodes0, vlen * nNodes1);
-            outField.addComponent(DataArray.create(outB, vlen, outDA.getName(), outDA.getUnit(), outDA.getUserData()));
+            outField.addComponent(DataArray.create(outB, vlen, outDA.getName(), outDA.getUnit(), outDA.getUserData(), outDA.getUserProperties()));
         }
         boolean sep = separate;
         if (inField0.getNCellSets() != inField1.getNCellSets())

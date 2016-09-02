@@ -604,7 +604,7 @@ public class ComputeRegularFieldStreamlines extends ComputeStreamlines
             outField.addComponent(DataArray.create(outData[i], inVlens[i], 
                                                    interpolatedComponents[i].getName(), 
                                                    interpolatedComponents[i].getUnit(),
-                                                   interpolatedComponents[i].getUserData()));
+                                                   interpolatedComponents[i].getUserData(), interpolatedComponents[i].getUserProperties()));
     }
 
     private class Streamline implements Runnable

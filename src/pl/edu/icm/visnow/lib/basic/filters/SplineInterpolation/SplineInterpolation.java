@@ -454,7 +454,7 @@ public class SplineInterpolation extends OutFieldVisualizationModule
         for (long i = 0; i < data.length(); i++)
             outLData.setByte(i, (byte)(data.get(i) < 0.5 ? 0 : 1));
 
-        return new LogicDataArray(outLData, new DataArraySchema(name, units, userData, DataArrayType.FIELD_DATA_LOGIC, outLData.length()/veclen, veclen, false));
+        return new LogicDataArray(outLData, new DataArraySchema(name, units, userData, null, DataArrayType.FIELD_DATA_LOGIC, outLData.length()/veclen, veclen, false));
     }
     
     @Override

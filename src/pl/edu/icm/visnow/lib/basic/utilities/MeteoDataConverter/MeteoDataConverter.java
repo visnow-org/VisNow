@@ -99,7 +99,7 @@ public class MeteoDataConverter extends ModuleCore
                     outdta.setValue(new FloatLargeArray(out), da.getTime(i));
                 }
                 da.setCurrentTime(inCTime);
-                DataArray outda = DataArray.create(DataArrayType.FIELD_DATA_FLOAT, da.getNElements(), da.getVectorLength(), da.getName(), "C", da.getUserData());
+                DataArray outda = DataArray.create(DataArrayType.FIELD_DATA_FLOAT, da.getNElements(), da.getVectorLength(), da.getName(), "C", da.getUserData(), da.getUserProperties());
                 outda.setTimeData(outdta);
                 outda.setCurrentTime(inCTime);
                 outda.setPreferredRange(-50, 50);
@@ -117,7 +117,7 @@ public class MeteoDataConverter extends ModuleCore
                     outdta.setValue(new FloatLargeArray(out), da.getTime(i));
                 }
                 da.setCurrentTime(inCTime);
-                DataArray outda = DataArray.create(DataArrayType.FIELD_DATA_FLOAT, da.getNElements(), da.getVectorLength(), da.getName(), "hPa", da.getUserData());
+                DataArray outda = DataArray.create(DataArrayType.FIELD_DATA_FLOAT, da.getNElements(), da.getVectorLength(), da.getName(), "hPa", da.getUserData(), da.getUserProperties());
                 outda.setTimeData(outdta);
                 outda.setCurrentTime(inCTime);
                 outda.setPreferredRange(950, 1050);

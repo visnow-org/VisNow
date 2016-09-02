@@ -91,7 +91,7 @@ public class ComplexCore
         if (nNonComplexComps > 0) {
             Vector<ComplexComponent> cc = params.get(COMPLEX_COMBINE_COMPONENTS);
             for (int i = 0; i < cc.size(); i++) {
-                outField.addComponent(DataArray.create(new ComplexFloatLargeArray(inField.getComponent(cc.get(i).getRealComponent()).getRawFloatArray(), inField.getComponent(cc.get(i).getImagComponent()).getRawFloatArray()), 1, cc.get(i).getName(), null, null));
+                outField.addComponent(DataArray.create(new ComplexFloatLargeArray(inField.getComponent(cc.get(i).getRealComponent()).getRawFloatArray(), inField.getComponent(cc.get(i).getImagComponent()).getRawFloatArray()), 1, cc.get(i).getName(), null, null, null));
             }
         }
 

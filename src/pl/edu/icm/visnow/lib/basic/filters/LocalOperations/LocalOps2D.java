@@ -189,19 +189,19 @@ public class LocalOps2D implements LocalOps
                 }
             switch (dataArr.getType()) {
                 case FIELD_DATA_BYTE:
-                    outField.addComponent(DataArray.create(outBData, 1, dataArr.getName() + sequence, dataArr.getUnit(), dataArr.getUserData()));
+                    outField.addComponent(DataArray.create(outBData, 1, dataArr.getName() + sequence, dataArr.getUnit(), dataArr.getUserData(), dataArr.getUserProperties()));
                     break;
                 case FIELD_DATA_SHORT:
-                    outField.addComponent(DataArray.create(outSData, 1, dataArr.getName() + sequence, dataArr.getUnit(), dataArr.getUserData()));
+                    outField.addComponent(DataArray.create(outSData, 1, dataArr.getName() + sequence, dataArr.getUnit(), dataArr.getUserData(), dataArr.getUserProperties()));
                     break;
                 case FIELD_DATA_INT:
-                    outField.addComponent(DataArray.create(outIData, 1, dataArr.getName() + sequence, dataArr.getUnit(), dataArr.getUserData()));
+                    outField.addComponent(DataArray.create(outIData, 1, dataArr.getName() + sequence, dataArr.getUnit(), dataArr.getUserData(), dataArr.getUserProperties()));
                     break;
                 case FIELD_DATA_FLOAT:
-                    outField.addComponent(DataArray.create(outFData, 1, dataArr.getName() + sequence, dataArr.getUnit(), dataArr.getUserData()));
+                    outField.addComponent(DataArray.create(outFData, 1, dataArr.getName() + sequence, dataArr.getUnit(), dataArr.getUserData(), dataArr.getUserProperties()));
                     break;
                 case FIELD_DATA_DOUBLE:
-                    outField.addComponent(DataArray.create(outDData, 1, dataArr.getName() + sequence, dataArr.getUnit(), dataArr.getUserData()));
+                    outField.addComponent(DataArray.create(outDData, 1, dataArr.getName() + sequence, dataArr.getUnit(), dataArr.getUserData(), dataArr.getUserProperties()));
                     break;
             }
         }
