@@ -106,13 +106,12 @@ public class GUI extends javax.swing.JPanel
         //firstComponentChooser.setModel(new javax.swing.DefaultComboBoxModel(DevelopmentTestRegularField.getComponentsNames()));
         firstComponentChooser.setListData(DevelopmentTestRegularField.getComponentsNames());
         
-        geometryChoose3DRadioButton.setSelected(true);
-       
         if (params.getMaskSetting()) {
             maskCheckBox.setSelected(true);
         } else {
             maskCheckBox.setSelected(false);
         }
+        geometryChooser.setListData(DevelopmentTestRegularField.getGeometries3DNames());
     }
 
     /**
@@ -122,7 +121,8 @@ public class GUI extends javax.swing.JPanel
      */
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
-    private void initComponents() {
+    private void initComponents()
+    {
         java.awt.GridBagConstraints gridBagConstraints;
 
         myUIStyleFakeInitializer = new pl.edu.icm.visnow.system.swing.UIStyleFakeInitializer();
@@ -140,10 +140,6 @@ public class GUI extends javax.swing.JPanel
         firstComponentChoosePanel = new javax.swing.JPanel();
         firstComponentChooser = new pl.edu.icm.visnow.gui.widgets.WidePopupComboBox();
         geometryOptionsPanel = new javax.swing.JPanel();
-        geometryDimChoosingPanel = new javax.swing.JPanel();
-        geometryChoose1DRadioButton = new javax.swing.JRadioButton();
-        geometryChoose2DRadioButton = new javax.swing.JRadioButton();
-        geometryChoose3DRadioButton = new javax.swing.JRadioButton();
         geometryChoosingPanel = new javax.swing.JPanel();
         geometryChooser = new pl.edu.icm.visnow.gui.widgets.WidePopupComboBox();
         maskCheckBox = new javax.swing.JCheckBox();
@@ -163,8 +159,10 @@ public class GUI extends javax.swing.JPanel
         dataDimChoosingGroup.add(dataChoose1DRadioButton);
         dataChoose1DRadioButton.setText("1D");
         dataChoose1DRadioButton.setMargin(new java.awt.Insets(2, 2, 5, 2));
-        dataChoose1DRadioButton.addItemListener(new java.awt.event.ItemListener() {
-            public void itemStateChanged(java.awt.event.ItemEvent evt) {
+        dataChoose1DRadioButton.addItemListener(new java.awt.event.ItemListener()
+        {
+            public void itemStateChanged(java.awt.event.ItemEvent evt)
+            {
                 dataChoose1DRadioButtonItemStateChanged(evt);
             }
         });
@@ -176,8 +174,10 @@ public class GUI extends javax.swing.JPanel
         dataDimChoosingGroup.add(dataChoose2DRadioButton);
         dataChoose2DRadioButton.setText("2D");
         dataChoose2DRadioButton.setMargin(new java.awt.Insets(2, 2, 5, 2));
-        dataChoose2DRadioButton.addItemListener(new java.awt.event.ItemListener() {
-            public void itemStateChanged(java.awt.event.ItemEvent evt) {
+        dataChoose2DRadioButton.addItemListener(new java.awt.event.ItemListener()
+        {
+            public void itemStateChanged(java.awt.event.ItemEvent evt)
+            {
                 dataChoose2DRadioButtonItemStateChanged(evt);
             }
         });
@@ -189,8 +189,10 @@ public class GUI extends javax.swing.JPanel
         dataDimChoosingGroup.add(dataChoose3DRadioButton);
         dataChoose3DRadioButton.setText("3D");
         dataChoose3DRadioButton.setMargin(new java.awt.Insets(2, 2, 5, 2));
-        dataChoose3DRadioButton.addItemListener(new java.awt.event.ItemListener() {
-            public void itemStateChanged(java.awt.event.ItemEvent evt) {
+        dataChoose3DRadioButton.addItemListener(new java.awt.event.ItemListener()
+        {
+            public void itemStateChanged(java.awt.event.ItemEvent evt)
+            {
                 dataChoose3DRadioButtonItemStateChanged(evt);
             }
         });
@@ -212,8 +214,10 @@ public class GUI extends javax.swing.JPanel
         xDimSlider.setMax(50000);
         xDimSlider.setMin(2);
         xDimSlider.setVal(40);
-        xDimSlider.addChangeListener(new javax.swing.event.ChangeListener() {
-            public void stateChanged(javax.swing.event.ChangeEvent evt) {
+        xDimSlider.addChangeListener(new javax.swing.event.ChangeListener()
+        {
+            public void stateChanged(javax.swing.event.ChangeEvent evt)
+            {
                 xDimSliderStateChanged(evt);
             }
         });
@@ -228,8 +232,10 @@ public class GUI extends javax.swing.JPanel
         yDimSlider.setMax(50000);
         yDimSlider.setMin(2);
         yDimSlider.setVal(70);
-        yDimSlider.addChangeListener(new javax.swing.event.ChangeListener() {
-            public void stateChanged(javax.swing.event.ChangeEvent evt) {
+        yDimSlider.addChangeListener(new javax.swing.event.ChangeListener()
+        {
+            public void stateChanged(javax.swing.event.ChangeEvent evt)
+            {
                 yDimSliderStateChanged(evt);
             }
         });
@@ -243,8 +249,10 @@ public class GUI extends javax.swing.JPanel
         zDimSlider.setMax(50000);
         zDimSlider.setMin(2);
         zDimSlider.setVal(35);
-        zDimSlider.addChangeListener(new javax.swing.event.ChangeListener() {
-            public void stateChanged(javax.swing.event.ChangeEvent evt) {
+        zDimSlider.addChangeListener(new javax.swing.event.ChangeListener()
+        {
+            public void stateChanged(javax.swing.event.ChangeEvent evt)
+            {
                 zDimSliderStateChanged(evt);
             }
         });
@@ -289,55 +297,6 @@ public class GUI extends javax.swing.JPanel
         geometryOptionsPanel.setBorder(javax.swing.BorderFactory.createTitledBorder("Geometry options"));
         geometryOptionsPanel.setLayout(new java.awt.GridBagLayout());
 
-        geometryDimChoosingPanel.setBorder(javax.swing.BorderFactory.createTitledBorder("Outer space dimension (nSpace)"));
-        geometryDimChoosingPanel.setLayout(new java.awt.GridBagLayout());
-
-        geometryDimChoosingGroup.add(geometryChoose1DRadioButton);
-        geometryChoose1DRadioButton.setText("1D");
-        geometryChoose1DRadioButton.addChangeListener(new javax.swing.event.ChangeListener() {
-            public void stateChanged(javax.swing.event.ChangeEvent evt) {
-                geometryChoose1DRadioButtonStateChanged(evt);
-            }
-        });
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 0;
-        gridBagConstraints.weightx = 0.33;
-        geometryDimChoosingPanel.add(geometryChoose1DRadioButton, gridBagConstraints);
-
-        geometryDimChoosingGroup.add(geometryChoose2DRadioButton);
-        geometryChoose2DRadioButton.setText("2D");
-        geometryChoose2DRadioButton.addChangeListener(new javax.swing.event.ChangeListener() {
-            public void stateChanged(javax.swing.event.ChangeEvent evt) {
-                geometryChoose2DRadioButtonStateChanged(evt);
-            }
-        });
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 1;
-        gridBagConstraints.gridy = 0;
-        gridBagConstraints.weightx = 0.33;
-        geometryDimChoosingPanel.add(geometryChoose2DRadioButton, gridBagConstraints);
-
-        geometryDimChoosingGroup.add(geometryChoose3DRadioButton);
-        geometryChoose3DRadioButton.setText("3D");
-        geometryChoose3DRadioButton.addChangeListener(new javax.swing.event.ChangeListener() {
-            public void stateChanged(javax.swing.event.ChangeEvent evt) {
-                geometryChoose3DRadioButtonStateChanged(evt);
-            }
-        });
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 2;
-        gridBagConstraints.gridy = 0;
-        gridBagConstraints.weightx = 0.33;
-        geometryDimChoosingPanel.add(geometryChoose3DRadioButton, gridBagConstraints);
-
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridwidth = 3;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        gridBagConstraints.weightx = 1.0;
-        geometryOptionsPanel.add(geometryDimChoosingPanel, gridBagConstraints);
-
         geometryChoosingPanel.setBorder(javax.swing.BorderFactory.createTitledBorder("Available geometries"));
         geometryChoosingPanel.setLayout(new java.awt.GridBagLayout());
 
@@ -374,8 +333,10 @@ public class GUI extends javax.swing.JPanel
         add(maskCheckBox, gridBagConstraints);
 
         runButton.setText("Run");
-        runButton.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
+        runButton.addActionListener(new java.awt.event.ActionListener()
+        {
+            public void actionPerformed(java.awt.event.ActionEvent evt)
+            {
                 runButtonActionPerformed(evt);
             }
         });
@@ -415,12 +376,6 @@ public class GUI extends javax.swing.JPanel
         if (evt.getStateChange() == ItemEvent.SELECTED) {
             yDimSlider.setEnabled(true);
             zDimSlider.setEnabled(true);
-
-            geometryChoose3DRadioButton.setSelected(true);
-
-            geometryChoose1DRadioButton.setEnabled(false);
-            geometryChoose2DRadioButton.setEnabled(false);
-
             dims = new int[]{xDimSlider.getVal(), yDimSlider.getVal(), zDimSlider.getVal()};
         }
     }//GEN-LAST:event_dataChoose3DRadioButtonItemStateChanged
@@ -429,14 +384,6 @@ public class GUI extends javax.swing.JPanel
         if (evt.getStateChange() == ItemEvent.SELECTED) {
             yDimSlider.setEnabled(true);
             zDimSlider.setEnabled(false);
-
-            if (geometryChoose1DRadioButton.isSelected()) {
-                geometryChoose2DRadioButton.setSelected(true);
-            }
-
-            geometryChoose1DRadioButton.setEnabled(false);
-            geometryChoose2DRadioButton.setEnabled(true);
-
             dims = new int[]{xDimSlider.getVal(), yDimSlider.getVal()};
         }
     }//GEN-LAST:event_dataChoose2DRadioButtonItemStateChanged
@@ -445,10 +392,6 @@ public class GUI extends javax.swing.JPanel
         if (evt.getStateChange() == ItemEvent.SELECTED) {
             yDimSlider.setEnabled(false);
             zDimSlider.setEnabled(false);
-
-            geometryChoose1DRadioButton.setEnabled(true);
-            geometryChoose2DRadioButton.setEnabled(true);
-
             dims = new int[]{xDimSlider.getVal()};
         }
     }//GEN-LAST:event_dataChoose1DRadioButtonItemStateChanged
@@ -464,27 +407,6 @@ public class GUI extends javax.swing.JPanel
     private void zDimSliderStateChanged(javax.swing.event.ChangeEvent evt) {//GEN-FIRST:event_zDimSliderStateChanged
         dims[2] = zDimSlider.getVal();
     }//GEN-LAST:event_zDimSliderStateChanged
-
-    private void geometryChoose3DRadioButtonStateChanged(javax.swing.event.ChangeEvent evt) {//GEN-FIRST:event_geometryChoose3DRadioButtonStateChanged
-        if (geometryChoose3DRadioButton.isSelected()) {
-            //geometryChooser.setModel(new javax.swing.DefaultComboBoxModel(DevelopmentTestRegularField.getGeometries3DNames()));
-            geometryChooser.setListData(DevelopmentTestRegularField.getGeometries3DNames());
-        }
-    }//GEN-LAST:event_geometryChoose3DRadioButtonStateChanged
-
-    private void geometryChoose2DRadioButtonStateChanged(javax.swing.event.ChangeEvent evt) {//GEN-FIRST:event_geometryChoose2DRadioButtonStateChanged
-        if (geometryChoose2DRadioButton.isSelected()) {
-            //geometryChooser.setModel(new javax.swing.DefaultComboBoxModel(DevelopmentTestRegularField.getGeometries2DNames()));
-            geometryChooser.setListData(DevelopmentTestRegularField.getGeometries2DNames());
-        }
-    }//GEN-LAST:event_geometryChoose2DRadioButtonStateChanged
-
-    private void geometryChoose1DRadioButtonStateChanged(javax.swing.event.ChangeEvent evt) {//GEN-FIRST:event_geometryChoose1DRadioButtonStateChanged
-        if (geometryChoose1DRadioButton.isSelected()) {
-            //geometryChooser.setModel(new javax.swing.DefaultComboBoxModel(DevelopmentTestRegularField.getGeometries1DNames()));
-            geometryChooser.setListData(DevelopmentTestRegularField.getGeometries1DNames());
-        }
-    }//GEN-LAST:event_geometryChoose1DRadioButtonStateChanged
 
     private final boolean checkResultWillBeJLargeArray()
     {
@@ -556,13 +478,9 @@ public class GUI extends javax.swing.JPanel
     private javax.swing.JPanel dimSlidersPanel;
     private javax.swing.JPanel firstComponentChoosePanel;
     private pl.edu.icm.visnow.gui.widgets.WidePopupComboBox firstComponentChooser;
-    private javax.swing.JRadioButton geometryChoose1DRadioButton;
-    private javax.swing.JRadioButton geometryChoose2DRadioButton;
-    private javax.swing.JRadioButton geometryChoose3DRadioButton;
     private pl.edu.icm.visnow.gui.widgets.WidePopupComboBox geometryChooser;
     private javax.swing.JPanel geometryChoosingPanel;
     private javax.swing.ButtonGroup geometryDimChoosingGroup;
-    private javax.swing.JPanel geometryDimChoosingPanel;
     private javax.swing.JPanel geometryOptionsPanel;
     private javax.swing.JCheckBox maskCheckBox;
     private pl.edu.icm.visnow.system.swing.UIStyleFakeInitializer myUIStyleFakeInitializer;
