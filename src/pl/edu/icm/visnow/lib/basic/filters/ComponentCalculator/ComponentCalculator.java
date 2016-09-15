@@ -123,6 +123,7 @@ public class ComponentCalculator extends OutFieldVisualizationModule
             new Parameter<>(META_IS_GENERATOR, true),
             //
             new Parameter<>(INPUT_ALIASES, new String[]{}),
+            new Parameter<>(IGNORE_UNITS, true),
             new Parameter<>(RETAIN, false),
             //            new Parameter<>(META_FIELD_DIMENSION_LENGTHS, new int[]{2, 2}),
             new Parameter<>(META_COMPONENT_NAMES, new String[]{}),
@@ -319,7 +320,7 @@ public class ComponentCalculator extends OutFieldVisualizationModule
             exprExpr[i] = tmp.substring(eqpos + 1).trim();
         }
 
-        String[] fieldVariables = listAllFieldVariables(out, null);
+        String[] fieldVariables = listAllFieldVariables(out, null, p.get(IGNORE_UNITS));
         String[] variablesInUse = ArrayExpressionParser.listVariablesInUse(fieldVariables, exprExpr);
         Map<String, DataArray> vars = prepareVariables(out, variablesInUse, p);
 
@@ -334,7 +335,7 @@ public class ComponentCalculator extends OutFieldVisualizationModule
             if (out.getComponent(name) != null) {
                 throw new Exception("ERROR: wrong result variable name!");
             }
-            ArrayExpressionParser parser = new ArrayExpressionParser(nNodes, p.get(PRECISION) == Precision.DOUBLE, vars);
+            ArrayExpressionParser parser = new ArrayExpressionParser(nNodes, p.get(PRECISION) == Precision.DOUBLE, p.get(IGNORE_UNITS), vars);
 
             DataArray result = parser.evaluateExpr(expr);
             if (result != null) {
@@ -357,7 +358,15 @@ public class ComponentCalculator extends OutFieldVisualizationModule
             return null;
         else {
             Field out = inField.cloneShallow();
-            if (!p.get(RETAIN)) out.removeComponents();
+            if (!p.get(RETAIN)) {
+                out.removeComponents();
+            } else if (p.get(IGNORE_UNITS)) {
+                for (int i = 0; i < out.getNComponents(); i++) {
+                    out.getComponent(i).setUnit("1");
+                }
+                out.setCoordsUnit("1");
+                out.setTimeUnit("1");
+            }
 
             String[] exprNames = new String[expressions.size()];
             String[] exprExpr = new String[expressions.size()];
@@ -372,7 +381,7 @@ public class ComponentCalculator extends OutFieldVisualizationModule
             }
 
             int nNodes = (int) inField.getNNodes();
-            String[] fieldVariables = listAllFieldVariables(inField, p.get(INPUT_ALIASES));
+            String[] fieldVariables = listAllFieldVariables(inField, p.get(INPUT_ALIASES), p.get(IGNORE_UNITS));
             String[] variablesInUse = ArrayExpressionParser.listVariablesInUse(fieldVariables, exprExpr);
             Map<String, DataArray> vars = prepareVariables(inField, variablesInUse, p);
 
@@ -387,14 +396,14 @@ public class ComponentCalculator extends OutFieldVisualizationModule
                 if (inField.getComponent(name) != null) {
                     throw new Exception("ERROR: wrong result variable name!");
                 }
-                ArrayExpressionParser parser = new ArrayExpressionParser(nNodes, p.get(PRECISION) == Precision.DOUBLE, vars);
+                ArrayExpressionParser parser = new ArrayExpressionParser(nNodes, p.get(PRECISION) == Precision.DOUBLE, p.get(IGNORE_UNITS), vars);
                 DataArray da = parser.evaluateExpr(expr);
                 if (da != null) {
-                    if(da.hasParent()) {
+                    if (da.hasParent()) {
                         da = da.cloneShallow();
                     }
                     da.setName(name);
-                    out.addComponent(da);                        
+                    out.addComponent(da);
                     vars.put(name, da);
                     if (da.getVectorLength() > 1) {
                         for (int j = 0; j < da.getVectorLength(); j++) {
@@ -428,7 +437,7 @@ public class ComponentCalculator extends OutFieldVisualizationModule
             alias = p.get(INPUT_ALIASES)[i];
             veclen = field.getComponent(i).getVectorLength();
             if (isVariableInUse(alias, variablesInUse) && !vars.containsKey(alias)) {
-                vars.put(alias, field.getComponent(i));
+                vars.put(alias, field.getComponent(i).cloneShallow());
                 if (veclen > 1) {
                     for (int j = 0; j < veclen; j++) {
                         vars.put(alias + "." + j, vars.get(alias));
@@ -515,7 +524,7 @@ public class ComponentCalculator extends OutFieldVisualizationModule
                     long[] dims = ((RegularField) field).getLDims();
 
                     if (isVariableInUse("coords", variablesInUse) && !vars.containsKey("coords")) {
-                        vars.put("coords", DataArray.create(((RegularField) field).getCoordsFromAffine(), 3, "coords"));
+                        vars.put("coords", DataArray.create(((RegularField) field).getCoordsFromAffine(), 3, "coords", field.getCoordsUnit(0), null));
                     }
 
                     if (isVariableInUse("coords.0", variablesInUse) && !vars.containsKey("coords.0")) {
@@ -546,7 +555,7 @@ public class ComponentCalculator extends OutFieldVisualizationModule
                                     }
                                     break;
                             }
-                            vars.put("coords.0", DataArray.create(coordsx, 1, "coords.0"));
+                            vars.put("coords.0", DataArray.create(coordsx, 1, "coords.0", field.getCoordsUnits()[0], null));
                         }
                     }
 
@@ -578,7 +587,7 @@ public class ComponentCalculator extends OutFieldVisualizationModule
                                     }
                                     break;
                             }
-                            vars.put("x", DataArray.create(coordsx, 1, "x"));
+                            vars.put("x", DataArray.create(coordsx, 1, "x", field.getCoordsUnit(0), null));
                         }
                     }
 
@@ -610,7 +619,7 @@ public class ComponentCalculator extends OutFieldVisualizationModule
                                     }
                                     break;
                             }
-                            vars.put("coords.1", DataArray.create(coordsy, 1, "coords.1"));
+                            vars.put("coords.1", DataArray.create(coordsy, 1, "coords.1", field.getCoordsUnit(1), null));
                         }
                     }
 
@@ -642,7 +651,7 @@ public class ComponentCalculator extends OutFieldVisualizationModule
                                     }
                                     break;
                             }
-                            vars.put("y", DataArray.create(coordsy, 1, "y"));
+                            vars.put("y", DataArray.create(coordsy, 1, "y", field.getCoordsUnit(1), null));
                         }
                     }
 
@@ -674,7 +683,7 @@ public class ComponentCalculator extends OutFieldVisualizationModule
                                     }
                                     break;
                             }
-                            vars.put("coords.2", DataArray.create(coordsz, 1, "coords.2"));
+                            vars.put("coords.2", DataArray.create(coordsz, 1, "coords.2", field.getCoordsUnit(2), null));
                         }
                     }
 
@@ -706,7 +715,7 @@ public class ComponentCalculator extends OutFieldVisualizationModule
                                     }
                                     break;
                             }
-                            vars.put("z", DataArray.create(coordsz, 1, "z"));
+                            vars.put("z", DataArray.create(coordsz, 1, "z", field.getCoordsUnit(2), null));
                         }
                     }
 
@@ -719,7 +728,7 @@ public class ComponentCalculator extends OutFieldVisualizationModule
                         vars.put("x", DataArray.create(field.getCoords(), 3, "x"));
                     if (isVariableInUse("coords.1", variablesInUse) && !vars.containsKey("coords.1"))
                         vars.put("coords.1", DataArray.create(field.getCoords(), 3, "coords.1"));
-                    if ( isVariableInUse("y", variablesInUse) && !vars.containsKey("y"))
+                    if (isVariableInUse("y", variablesInUse) && !vars.containsKey("y"))
                         vars.put("y", DataArray.create(field.getCoords(), 3, "y"));
                     if (isVariableInUse("coords.2", variablesInUse) && !vars.containsKey("coords.2"))
                         vars.put("coords.2", DataArray.create(field.getCoords(), 3, "coords.2"));
@@ -744,7 +753,7 @@ public class ComponentCalculator extends OutFieldVisualizationModule
                 else
                     vars.put("i", DataArray.create(field.getIndices(0), 1, "i"));
             }
-
+            
             //coords
             if (isVariableInUse("coords", variablesInUse) && !vars.containsKey("coords")) {
                 vars.put("coords", DataArray.create(field.getCoords(), 3, "coords"));
@@ -773,13 +782,12 @@ public class ComponentCalculator extends OutFieldVisualizationModule
             if (isVariableInUse("z", variablesInUse) && !vars.containsKey("z")) {
                 vars.put("z", DataArray.create(field.getCoords(), 3, "z"));
             }
-
         } //end irregular field
 
         return vars;
     }
 
-    private static String[] listAllFieldVariables(Field field, String[] aliases)
+    private static String[] listAllFieldVariables(Field field, String[] aliases, boolean ignoreUnits)
     {
         if (field == null)
             return null;
@@ -803,15 +811,19 @@ public class ComponentCalculator extends OutFieldVisualizationModule
             list.add("i");
         }
 
-
-        list.add("coords.2");
-        list.add("z");
-        list.add("coords.1");
-        list.add("y");
-        list.add("coords.0");
-        list.add("x");
-        list.add("coords");
-
+        if (ignoreUnits || field.hasCoordsUnitsEqual()) {
+            list.add("coords.2");
+            list.add("z");
+            list.add("coords.1");
+            list.add("y");
+            list.add("coords.0");
+            list.add("x");
+            list.add("coords");
+        } else {
+            list.add("z");
+            list.add("y");
+            list.add("x");
+        }
         if (field.hasMask()) {
             list.add("mask");
         }
