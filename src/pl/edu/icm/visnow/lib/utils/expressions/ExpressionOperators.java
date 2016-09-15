@@ -55,6 +55,7 @@ import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.jscic.dataarrays.DataArrayType;
 import pl.edu.icm.jscic.utils.DataArrayArithmetics;
 import pl.edu.icm.jscic.utils.DataArrayStatistics;
+import pl.edu.icm.jscic.utils.UnitUtils;
 
 /**
  *
@@ -147,12 +148,31 @@ public class ExpressionOperators
             }
 
             @Override
-            public DataArray evaluate(long length, boolean doublePrecision, DataArray[] args)
+            public DataArray evaluate(long length, boolean doublePrecision, boolean ignoreUnits, DataArray[] args)
             {
                 DataArray da1 = args[0], da2 = args[1];
                 if (da1 == null || !da1.isNumeric() || da2 == null || !da2.isNumeric() || da1.getNElements() != da2.getNElements()) {
                     throw new IllegalArgumentException("da1 == null || !da1.isNumeric() || da2 == null || !da2.isNumeric() || da1.getNElements() != da2.getNElements()");
                 }
+                String outUnit = "1";
+                if (!ignoreUnits) {
+                    if (!da1.isUnitless() && !da2.isUnitless()) {
+                        if (!UnitUtils.areValidAndCompatibleUnits(da1.getUnit(), da2.getUnit())) {
+                            throw new IllegalArgumentException("Incompatible or invalid units: " + da1.getUnit() + " and " + da2.getUnit());
+                        }
+                        outUnit = UnitUtils.getDerivedUnit(da1.getUnit());
+                        if (doublePrecision) {
+                            da1 = UnitUtils.deepUnitConvertD(da1, outUnit);
+                            da2 = UnitUtils.deepUnitConvertD(da2, outUnit);
+                        } else {
+                            da1 = UnitUtils.deepUnitConvertF(da1, outUnit);
+                            da2 = UnitUtils.deepUnitConvertF(da2, outUnit);
+                        }
+                    } else if (!(da1.isUnitless() && da2.isUnitless())) {
+                        throw new IllegalArgumentException("Incompatible or invalid units: " + da1.getUnit() + " and " + da2.getUnit());
+                    }
+                }
+
                 TimeData td1, td2;
                 LargeArrayType out_type;
                 final int veclen1 = da1.getVectorLength();
@@ -277,7 +297,7 @@ public class ExpressionOperators
                     }
                     dataSeries.add(res);
                 }
-                return DataArray.create(new TimeData(timeSeries, dataSeries, timeSeries.get(0)), veclen, "result");
+                return DataArray.create(new TimeData(timeSeries, dataSeries, timeSeries.get(0)), veclen, "result", outUnit, null);
             }
 
             //</editor-fold>
@@ -305,12 +325,12 @@ public class ExpressionOperators
             }
 
             @Override
-            public DataArray evaluate(long length, boolean doublePrecision, DataArray[] args)
+            public DataArray evaluate(long length, boolean doublePrecision, boolean ignoreUnits, DataArray[] args)
             {
                 if (doublePrecision) {
-                    return DataArrayArithmetics.addD(args[1], args[0]);
+                    return DataArrayArithmetics.addD(args[1], args[0], ignoreUnits);
                 } else {
-                    return DataArrayArithmetics.addF(args[1], args[0]);
+                    return DataArrayArithmetics.addF(args[1], args[0], ignoreUnits);
                 }
             }
 
@@ -339,12 +359,12 @@ public class ExpressionOperators
             }
 
             @Override
-            public DataArray evaluate(long length, boolean doublePrecision, DataArray[] args)
+            public DataArray evaluate(long length, boolean doublePrecision, boolean ignoreUnits, DataArray[] args)
             {
                 if (doublePrecision) {
-                    return DataArrayArithmetics.diffD(args[1], args[0]);
+                    return DataArrayArithmetics.diffD(args[1], args[0], ignoreUnits);
                 } else {
-                    return DataArrayArithmetics.diffF(args[1], args[0]);
+                    return DataArrayArithmetics.diffF(args[1], args[0], ignoreUnits);
                 }
             }
             //</editor-fold>
@@ -372,12 +392,12 @@ public class ExpressionOperators
             }
 
             @Override
-            public DataArray evaluate(long length, boolean doublePrecision, DataArray[] args)
+            public DataArray evaluate(long length, boolean doublePrecision, boolean ignoreUnits, DataArray[] args)
             {
                 if (doublePrecision) {
-                    return DataArrayArithmetics.multD(args[1], args[0]);
+                    return DataArrayArithmetics.multD(args[1], args[0], ignoreUnits);
                 } else {
-                    return DataArrayArithmetics.multF(args[1], args[0]);
+                    return DataArrayArithmetics.multF(args[1], args[0], ignoreUnits);
                 }
             }
 
@@ -406,12 +426,12 @@ public class ExpressionOperators
             }
 
             @Override
-            public DataArray evaluate(long length, boolean doublePrecision, DataArray[] args)
+            public DataArray evaluate(long length, boolean doublePrecision, boolean ignoreUnits, DataArray[] args)
             {
                 if (doublePrecision) {
-                    return DataArrayArithmetics.divD(args[1], args[0]);
+                    return DataArrayArithmetics.divD(args[1], args[0], ignoreUnits);
                 } else {
-                    return DataArrayArithmetics.divF(args[1], args[0]);
+                    return DataArrayArithmetics.divF(args[1], args[0], ignoreUnits);
                 }
             }
 
@@ -446,12 +466,21 @@ public class ExpressionOperators
             }
 
             @Override
-            public DataArray evaluate(long length, boolean doublePrecision, DataArray[] args)
+            public DataArray evaluate(long length, boolean doublePrecision, boolean ignoreUnits, DataArray[] args)
             {
-                if (doublePrecision) {
-                    return DataArrayArithmetics.powD(args[1], args[0]);
-                } else {
-                    return DataArrayArithmetics.powF(args[1], args[0]);
+                if(args[0].isConstant() && (ignoreUnits || args[0].isUnitless())) {
+                    if (doublePrecision) {
+                        return DataArrayArithmetics.powD(args[1], args[0].getDoubleElement(0)[0], ignoreUnits);
+                    } else {
+                        return DataArrayArithmetics.powF(args[1], args[0].getFloatElement(0)[0], ignoreUnits);
+                    }
+                }
+                else {
+                    if (doublePrecision) {
+                        return DataArrayArithmetics.powD(args[1], args[0], ignoreUnits);
+                    } else {
+                        return DataArrayArithmetics.powF(args[1], args[0], ignoreUnits);
+                    }
                 }
             }
             //</editor-fold>
@@ -473,7 +502,7 @@ public class ExpressionOperators
             }
 
             @Override
-            public DataArray evaluate(long length, boolean doublePrecision, DataArray[] args)
+            public DataArray evaluate(long length, boolean doublePrecision, boolean ignoreUnits, DataArray[] args)
             {
                 if (doublePrecision) {
                     return DataArrayArithmetics.negD(args[0]);
@@ -494,12 +523,12 @@ public class ExpressionOperators
             }
 
             @Override
-            public DataArray evaluate(long length, boolean doublePrecision, DataArray[] args)
+            public DataArray evaluate(long length, boolean doublePrecision, boolean ignoreUnits, DataArray[] args)
             {
                 if (doublePrecision) {
-                    return DataArrayArithmetics.sqrtD(args[0]);
+                    return DataArrayArithmetics.sqrtD(args[0], ignoreUnits);
                 } else {
-                    return DataArrayArithmetics.sqrtF(args[0]);
+                    return DataArrayArithmetics.sqrtF(args[0], ignoreUnits);
                 }
             }
 
@@ -516,12 +545,12 @@ public class ExpressionOperators
             }
 
             @Override
-            public DataArray evaluate(long length, boolean doublePrecision, DataArray[] args)
+            public DataArray evaluate(long length, boolean doublePrecision, boolean ignoreUnits, DataArray[] args)
             {
                 if (doublePrecision) {
-                    return DataArrayArithmetics.logD(args[0]);
+                    return DataArrayArithmetics.logD(args[0], ignoreUnits);
                 } else {
-                    return DataArrayArithmetics.logF(args[0]);
+                    return DataArrayArithmetics.logF(args[0], ignoreUnits);
                 }
             }
 
@@ -538,12 +567,12 @@ public class ExpressionOperators
             }
 
             @Override
-            public DataArray evaluate(long length, boolean doublePrecision, DataArray[] args)
+            public DataArray evaluate(long length, boolean doublePrecision, boolean ignoreUnits, DataArray[] args)
             {
                 if (doublePrecision) {
-                    return DataArrayArithmetics.log10D(args[0]);
+                    return DataArrayArithmetics.log10D(args[0], ignoreUnits);
                 } else {
-                    return DataArrayArithmetics.log10F(args[0]);
+                    return DataArrayArithmetics.log10F(args[0], ignoreUnits);
                 }
             }
 
@@ -560,12 +589,12 @@ public class ExpressionOperators
             }
 
             @Override
-            public DataArray evaluate(long length, boolean doublePrecision, DataArray[] args)
+            public DataArray evaluate(long length, boolean doublePrecision, boolean ignoreUnits, DataArray[] args)
             {
                 if (doublePrecision) {
-                    return DataArrayArithmetics.expD(args[0]);
+                    return DataArrayArithmetics.expD(args[0], ignoreUnits);
                 } else {
-                    return DataArrayArithmetics.expF(args[0]);
+                    return DataArrayArithmetics.expF(args[0], ignoreUnits);
                 }
             }
 
@@ -582,7 +611,7 @@ public class ExpressionOperators
             }
 
             @Override
-            public DataArray evaluate(long length, boolean doublePrecision, DataArray[] args)
+            public DataArray evaluate(long length, boolean doublePrecision, boolean ignoreUnits, DataArray[] args)
             {
                 if (doublePrecision) {
                     return DataArrayArithmetics.absD(args[0]);
@@ -603,12 +632,12 @@ public class ExpressionOperators
             }
 
             @Override
-            public DataArray evaluate(long length, boolean doublePrecision, DataArray[] args)
+            public DataArray evaluate(long length, boolean doublePrecision, boolean ignoreUnits, DataArray[] args)
             {
                 if (doublePrecision) {
-                    return DataArrayArithmetics.sinD(args[0]);
+                    return DataArrayArithmetics.sinD(args[0], ignoreUnits);
                 } else {
-                    return DataArrayArithmetics.sinF(args[0]);
+                    return DataArrayArithmetics.sinF(args[0], ignoreUnits);
                 }
             }
 
@@ -625,12 +654,12 @@ public class ExpressionOperators
             }
 
             @Override
-            public DataArray evaluate(long length, boolean doublePrecision, DataArray[] args)
+            public DataArray evaluate(long length, boolean doublePrecision, boolean ignoreUnits, DataArray[] args)
             {
                 if (doublePrecision) {
-                    return DataArrayArithmetics.cosD(args[0]);
+                    return DataArrayArithmetics.cosD(args[0], ignoreUnits);
                 } else {
-                    return DataArrayArithmetics.cosF(args[0]);
+                    return DataArrayArithmetics.cosF(args[0], ignoreUnits);
                 }
             }
 
@@ -647,12 +676,12 @@ public class ExpressionOperators
             }
 
             @Override
-            public DataArray evaluate(long length, boolean doublePrecision, DataArray[] args)
+            public DataArray evaluate(long length, boolean doublePrecision, boolean ignoreUnits, DataArray[] args)
             {
                 if (doublePrecision) {
-                    return DataArrayArithmetics.tanD(args[0]);
+                    return DataArrayArithmetics.tanD(args[0], ignoreUnits);
                 } else {
-                    return DataArrayArithmetics.tanF(args[0]);
+                    return DataArrayArithmetics.tanF(args[0], ignoreUnits);
                 }
             }
 
@@ -670,12 +699,12 @@ public class ExpressionOperators
             }
 
             @Override
-            public DataArray evaluate(long length, boolean doublePrecision, DataArray[] args)
+            public DataArray evaluate(long length, boolean doublePrecision, boolean ignoreUnits, DataArray[] args)
             {
                 if (doublePrecision) {
-                    return DataArrayArithmetics.asinD(args[0]);
+                    return DataArrayArithmetics.asinD(args[0], ignoreUnits);
                 } else {
-                    return DataArrayArithmetics.asinF(args[0]);
+                    return DataArrayArithmetics.asinF(args[0], ignoreUnits);
                 }
             }
 
@@ -693,12 +722,12 @@ public class ExpressionOperators
             }
 
             @Override
-            public DataArray evaluate(long length, boolean doublePrecision, DataArray[] args)
+            public DataArray evaluate(long length, boolean doublePrecision, boolean ignoreUnits, DataArray[] args)
             {
                 if (doublePrecision) {
-                    return DataArrayArithmetics.acosD(args[0]);
+                    return DataArrayArithmetics.acosD(args[0], ignoreUnits);
                 } else {
-                    return DataArrayArithmetics.acosF(args[0]);
+                    return DataArrayArithmetics.acosF(args[0], ignoreUnits);
                 }
             }
 
@@ -716,12 +745,12 @@ public class ExpressionOperators
             }
 
             @Override
-            public DataArray evaluate(long length, boolean doublePrecision, DataArray[] args)
+            public DataArray evaluate(long length, boolean doublePrecision, boolean ignoreUnits, DataArray[] args)
             {
                 if (doublePrecision) {
-                    return DataArrayArithmetics.atanD(args[0]);
+                    return DataArrayArithmetics.atanD(args[0], ignoreUnits);
                 } else {
-                    return DataArrayArithmetics.atanF(args[0]);
+                    return DataArrayArithmetics.atanF(args[0], ignoreUnits);
                 }
             }
 
@@ -739,12 +768,12 @@ public class ExpressionOperators
             }
 
             @Override
-            public DataArray evaluate(long length, boolean doublePrecision, DataArray[] args)
+            public DataArray evaluate(long length, boolean doublePrecision, boolean ignoreUnits, DataArray[] args)
             {
                 if (doublePrecision) {
-                    return DataArrayArithmetics.signumD(args[0]);
+                    return DataArrayArithmetics.signumD(args[0], ignoreUnits);
                 } else {
-                    return DataArrayArithmetics.signumF(args[0]);
+                    return DataArrayArithmetics.signumF(args[0], ignoreUnits);
                 }
             }
 
@@ -773,7 +802,7 @@ public class ExpressionOperators
             }
 
             @Override
-            public DataArray evaluate(long length, final boolean doublePrecision, DataArray[] args)
+            public DataArray evaluate(long length, final boolean doublePrecision, boolean ignoreUnits, DataArray[] args)
             {
                 DataArray da1 = args[0], da2 = args[1];
                 if (da1 == null || !da1.isNumeric() || da2 == null || !da2.isNumeric() || da1.getNElements() != da2.getNElements()) {
@@ -788,6 +817,24 @@ public class ExpressionOperators
                 if (da1.getType() == DataArrayType.FIELD_DATA_COMPLEX || da2.getType() == DataArrayType.FIELD_DATA_COMPLEX) {
                     throw new IllegalArgumentException("Cannot apply logic operation to complex arrays");
                 } else {
+                    String outUnit = "1";
+                    if (!ignoreUnits) {
+                        if (!da1.isUnitless() && !da2.isUnitless()) {
+                            if (!UnitUtils.areValidAndCompatibleUnits(da1.getUnit(), da2.getUnit())) {
+                                throw new IllegalArgumentException("Incompatible or invalid units: " + da1.getUnit() + " and " + da2.getUnit());
+                            }
+                            outUnit = UnitUtils.getDerivedUnit(da1.getUnit());
+                            if (doublePrecision) {
+                                da1 = UnitUtils.deepUnitConvertD(da1, outUnit);
+                                da2 = UnitUtils.deepUnitConvertD(da2, outUnit);
+                            } else {
+                                da1 = UnitUtils.deepUnitConvertF(da1, outUnit);
+                                da2 = UnitUtils.deepUnitConvertF(da2, outUnit);
+                            }
+                        } else if (!(da1.isUnitless() && da2.isUnitless())) {
+                            throw new IllegalArgumentException("Incompatible or invalid units: " + da1.getUnit() + " and " + da2.getUnit());
+                        }
+                    }
                     td1 = da1.getTimeData();
                     td2 = da2.getTimeData();
                     out_type = doublePrecision ? LargeArrayType.DOUBLE : LargeArrayType.FLOAT;
@@ -1000,7 +1047,7 @@ public class ExpressionOperators
                 } else {
                     throw new IllegalArgumentException("Cannot apply logic operation to vectors of different length");
                 }
-                return DataArray.create(new TimeData(timeSeries, dataSeries, timeSeries.get(0)), FastMath.max(veclen1, veclen2), "result");
+                return DataArray.create(new TimeData(timeSeries, dataSeries, timeSeries.get(0)), FastMath.max(veclen1, veclen2), "result", "1", null);
             }
 
             //</editor-fold>
@@ -1028,7 +1075,7 @@ public class ExpressionOperators
             }
 
             @Override
-            public DataArray evaluate(long length, final boolean doublePrecision, DataArray[] args)
+            public DataArray evaluate(long length, final boolean doublePrecision, boolean ignoreUnits, DataArray[] args)
             {
                 DataArray da1 = args[0], da2 = args[1];
                 if (da1 == null || !da1.isNumeric() || da2 == null || !da2.isNumeric() || da1.getNElements() != da2.getNElements()) {
@@ -1043,6 +1090,24 @@ public class ExpressionOperators
                 if (da1.getType() == DataArrayType.FIELD_DATA_COMPLEX || da2.getType() == DataArrayType.FIELD_DATA_COMPLEX) {
                     throw new IllegalArgumentException("Cannot apply logic operation to complex arrays");
                 } else {
+                    String outUnit = "1";
+                    if (!ignoreUnits) {
+                        if (!da1.isUnitless() && !da2.isUnitless()) {
+                            if (!UnitUtils.areValidAndCompatibleUnits(da1.getUnit(), da2.getUnit())) {
+                                throw new IllegalArgumentException("Incompatible or invalid units: " + da1.getUnit() + " and " + da2.getUnit());
+                            }
+                            outUnit = UnitUtils.getDerivedUnit(da1.getUnit());
+                            if (doublePrecision) {
+                                da1 = UnitUtils.deepUnitConvertD(da1, outUnit);
+                                da2 = UnitUtils.deepUnitConvertD(da2, outUnit);
+                            } else {
+                                da1 = UnitUtils.deepUnitConvertF(da1, outUnit);
+                                da2 = UnitUtils.deepUnitConvertF(da2, outUnit);
+                            }
+                        } else if (!(da1.isUnitless() && da2.isUnitless())) {
+                            throw new IllegalArgumentException("Incompatible or invalid units: " + da1.getUnit() + " and " + da2.getUnit());
+                        }
+                    }
                     td1 = da1.getTimeData();
                     td2 = da2.getTimeData();
                     out_type = doublePrecision ? LargeArrayType.DOUBLE : LargeArrayType.FLOAT;
@@ -1255,7 +1320,7 @@ public class ExpressionOperators
                 } else {
                     throw new IllegalArgumentException("Cannot apply logic operation to vectors of different length");
                 }
-                return DataArray.create(new TimeData(timeSeries, dataSeries, timeSeries.get(0)), FastMath.max(veclen1, veclen2), "result");
+                return DataArray.create(new TimeData(timeSeries, dataSeries, timeSeries.get(0)), FastMath.max(veclen1, veclen2), "result", "1", null);
             }
 
             //</editor-fold>
@@ -1283,7 +1348,7 @@ public class ExpressionOperators
             }
 
             @Override
-            public DataArray evaluate(long length, final boolean doublePrecision, DataArray[] args)
+            public DataArray evaluate(long length, final boolean doublePrecision, boolean ignoreUnits, DataArray[] args)
             {
                 DataArray da1 = args[0], da2 = args[1];
                 if (da1 == null || !da1.isNumeric() || da2 == null || !da2.isNumeric() || da1.getNElements() != da2.getNElements()) {
@@ -1298,6 +1363,24 @@ public class ExpressionOperators
                 if (da1.getType() == DataArrayType.FIELD_DATA_COMPLEX || da2.getType() == DataArrayType.FIELD_DATA_COMPLEX) {
                     throw new IllegalArgumentException("Cannot apply logic operation to complex arrays");
                 } else {
+                    String outUnit = "1";
+                    if (!ignoreUnits) {
+                        if (!da1.isUnitless() && !da2.isUnitless()) {
+                            if (!UnitUtils.areValidAndCompatibleUnits(da1.getUnit(), da2.getUnit())) {
+                                throw new IllegalArgumentException("Incompatible or invalid units: " + da1.getUnit() + " and " + da2.getUnit());
+                            }
+                            outUnit = UnitUtils.getDerivedUnit(da1.getUnit());
+                            if (doublePrecision) {
+                                da1 = UnitUtils.deepUnitConvertD(da1, outUnit);
+                                da2 = UnitUtils.deepUnitConvertD(da2, outUnit);
+                            } else {
+                                da1 = UnitUtils.deepUnitConvertF(da1, outUnit);
+                                da2 = UnitUtils.deepUnitConvertF(da2, outUnit);
+                            }
+                        } else if (!(da1.isUnitless() && da2.isUnitless())) {
+                            throw new IllegalArgumentException("Incompatible or invalid units: " + da1.getUnit() + " and " + da2.getUnit());
+                        }
+                    }
                     td1 = da1.getTimeData();
                     td2 = da2.getTimeData();
                     out_type = doublePrecision ? LargeArrayType.DOUBLE : LargeArrayType.FLOAT;
@@ -1510,7 +1593,7 @@ public class ExpressionOperators
                 } else {
                     throw new IllegalArgumentException("Cannot apply logic operation to vectors of different length");
                 }
-                return DataArray.create(new TimeData(timeSeries, dataSeries, timeSeries.get(0)), FastMath.max(veclen1, veclen2), "result");
+                return DataArray.create(new TimeData(timeSeries, dataSeries, timeSeries.get(0)), FastMath.max(veclen1, veclen2), "result", "1", null);
             }
             //</editor-fold>
         },
@@ -1537,7 +1620,7 @@ public class ExpressionOperators
             }
 
             @Override
-            public DataArray evaluate(long length, final boolean doublePrecision, DataArray[] args)
+            public DataArray evaluate(long length, final boolean doublePrecision, boolean ignoreUnits, DataArray[] args)
             {
                 DataArray da1 = args[0], da2 = args[1];
                 if (da1 == null || !da1.isNumeric() || da2 == null || !da2.isNumeric() || da1.getNElements() != da2.getNElements()) {
@@ -1552,6 +1635,25 @@ public class ExpressionOperators
                 if (da1.getType() == DataArrayType.FIELD_DATA_COMPLEX || da2.getType() == DataArrayType.FIELD_DATA_COMPLEX) {
                     throw new IllegalArgumentException("Cannot apply logic operation to complex arrays");
                 } else {
+                    String outUnit = "1";
+                    if (!ignoreUnits) {
+                        if (!da1.isUnitless() && !da2.isUnitless()) {
+                            if (!UnitUtils.areValidAndCompatibleUnits(da1.getUnit(), da2.getUnit())) {
+                                throw new IllegalArgumentException("Incompatible or invalid units: " + da1.getUnit() + " and " + da2.getUnit());
+                            }
+                            outUnit = UnitUtils.getDerivedUnit(da1.getUnit());
+                            if (doublePrecision) {
+                                da1 = UnitUtils.deepUnitConvertD(da1, outUnit);
+                                da2 = UnitUtils.deepUnitConvertD(da2, outUnit);
+                            } else {
+                                da1 = UnitUtils.deepUnitConvertF(da1, outUnit);
+                                da2 = UnitUtils.deepUnitConvertF(da2, outUnit);
+                            }
+                        } else if (!(da1.isUnitless() && da2.isUnitless())) {
+                            throw new IllegalArgumentException("Incompatible or invalid units: " + da1.getUnit() + " and " + da2.getUnit());
+                        }
+                    }
+
                     td1 = da1.getTimeData();
                     td2 = da2.getTimeData();
                     out_type = doublePrecision ? LargeArrayType.DOUBLE : LargeArrayType.FLOAT;
@@ -1764,7 +1866,7 @@ public class ExpressionOperators
                 } else {
                     throw new IllegalArgumentException("Cannot apply logic operation to vectors of different length");
                 }
-                return DataArray.create(new TimeData(timeSeries, dataSeries, timeSeries.get(0)), FastMath.max(veclen1, veclen2), "result");
+                return DataArray.create(new TimeData(timeSeries, dataSeries, timeSeries.get(0)), FastMath.max(veclen1, veclen2), "result", "1", null);
             }
             //</editor-fold>
         },
@@ -1791,7 +1893,7 @@ public class ExpressionOperators
             }
 
             @Override
-            public DataArray evaluate(long length, final boolean doublePrecision, DataArray[] args)
+            public DataArray evaluate(long length, final boolean doublePrecision, boolean ignoreUnits, DataArray[] args)
             {
                 DataArray da1 = args[0], da2 = args[1];
                 if (da1 == null || !da1.isNumeric() || da2 == null || !da2.isNumeric() || da1.getNElements() != da2.getNElements()) {
@@ -1802,6 +1904,24 @@ public class ExpressionOperators
                 final int veclen1 = da1.getVectorLength();
                 final int veclen2 = da2.getVectorLength();
                 long len = da1.getNElements();
+                String outUnit = "1";
+                if (!ignoreUnits) {
+                    if (!da1.isUnitless() && !da2.isUnitless()) {
+                        if (!UnitUtils.areValidAndCompatibleUnits(da1.getUnit(), da2.getUnit())) {
+                            throw new IllegalArgumentException("Incompatible or invalid units: " + da1.getUnit() + " and " + da2.getUnit());
+                        }
+                        outUnit = UnitUtils.getDerivedUnit(da1.getUnit());
+                        if (doublePrecision) {
+                            da1 = UnitUtils.deepUnitConvertD(da1, outUnit);
+                            da2 = UnitUtils.deepUnitConvertD(da2, outUnit);
+                        } else {
+                            da1 = UnitUtils.deepUnitConvertF(da1, outUnit);
+                            da2 = UnitUtils.deepUnitConvertF(da2, outUnit);
+                        }
+                    } else if (!(da1.isUnitless() && da2.isUnitless())) {
+                        throw new IllegalArgumentException("Incompatible or invalid units: " + da1.getUnit() + " and " + da2.getUnit());
+                    }
+                }
 
                 if (da1.getType() == DataArrayType.FIELD_DATA_COMPLEX || da2.getType() == DataArrayType.FIELD_DATA_COMPLEX) {
                     td1 = da1.getTimeData().convertToComplex();
@@ -2151,7 +2271,7 @@ public class ExpressionOperators
                 } else {
                     throw new IllegalArgumentException("Cannot apply logic operation to vectors of different length");
                 }
-                return DataArray.create(new TimeData(timeSeries, dataSeries, timeSeries.get(0)), FastMath.max(veclen1, veclen2), "result");
+                return DataArray.create(new TimeData(timeSeries, dataSeries, timeSeries.get(0)), FastMath.max(veclen1, veclen2), "result", "1", null);
             }
             //</editor-fold>
         },
@@ -2178,7 +2298,7 @@ public class ExpressionOperators
             }
 
             @Override
-            public DataArray evaluate(long length, final boolean doublePrecision, DataArray[] args)
+            public DataArray evaluate(long length, final boolean doublePrecision, boolean ignoreUnits, DataArray[] args)
             {
                 DataArray da1 = args[0], da2 = args[1];
                 if (da1 == null || !da1.isNumeric() || da2 == null || !da2.isNumeric() || da1.getNElements() != da2.getNElements()) {
@@ -2189,6 +2309,24 @@ public class ExpressionOperators
                 final int veclen1 = da1.getVectorLength();
                 final int veclen2 = da2.getVectorLength();
                 long len = da1.getNElements();
+                String outUnit = "1";
+                if (!ignoreUnits) {
+                    if (!da1.isUnitless() && !da2.isUnitless()) {
+                        if (!UnitUtils.areValidAndCompatibleUnits(da1.getUnit(), da2.getUnit())) {
+                            throw new IllegalArgumentException("Incompatible or invalid units: " + da1.getUnit() + " and " + da2.getUnit());
+                        }
+                        outUnit = UnitUtils.getDerivedUnit(da1.getUnit());
+                        if (doublePrecision) {
+                            da1 = UnitUtils.deepUnitConvertD(da1, outUnit);
+                            da2 = UnitUtils.deepUnitConvertD(da2, outUnit);
+                        } else {
+                            da1 = UnitUtils.deepUnitConvertF(da1, outUnit);
+                            da2 = UnitUtils.deepUnitConvertF(da2, outUnit);
+                        }
+                    } else if (!(da1.isUnitless() && da2.isUnitless())) {
+                        throw new IllegalArgumentException("Incompatible or invalid units: " + da1.getUnit() + " and " + da2.getUnit());
+                    }
+                }
 
                 if (da1.getType() == DataArrayType.FIELD_DATA_COMPLEX || da2.getType() == DataArrayType.FIELD_DATA_COMPLEX) {
                     td1 = da1.getTimeData().convertToComplex();
@@ -2538,7 +2676,7 @@ public class ExpressionOperators
                 } else {
                     throw new IllegalArgumentException("Cannot apply logic operation to vectors of different length");
                 }
-                return DataArray.create(new TimeData(timeSeries, dataSeries, timeSeries.get(0)), FastMath.max(veclen1, veclen2), "result");
+                return DataArray.create(new TimeData(timeSeries, dataSeries, timeSeries.get(0)), FastMath.max(veclen1, veclen2), "result", "1", null);
             }
             //</editor-fold>
         },
@@ -2554,7 +2692,7 @@ public class ExpressionOperators
             }
 
             @Override
-            public DataArray evaluate(long length, boolean doublePrecision, DataArray[] args)
+            public DataArray evaluate(long length, boolean doublePrecision, boolean ignoreUnits, DataArray[] args)
             {
                 double[][] avg = DataArrayStatistics.avg(args[0]);
                 ArrayList<Float> timeSeries = (ArrayList<Float>) args[0].getTimeData().getTimesAsList();
@@ -2613,7 +2751,7 @@ public class ExpressionOperators
             }
 
             @Override
-            public DataArray evaluate(long length, boolean doublePrecision, DataArray[] args)
+            public DataArray evaluate(long length, boolean doublePrecision, boolean ignoreUnits, DataArray[] args)
             {
                 double[][] std = DataArrayStatistics.std(args[0]);
                 ArrayList<Float> timeSeries = (ArrayList<Float>) args[0].getTimeData().getTimesAsList();
@@ -2684,7 +2822,7 @@ public class ExpressionOperators
             }
 
             @Override
-            public DataArray evaluate(long length, boolean doublePrecision, DataArray[] args)
+            public DataArray evaluate(long length, boolean doublePrecision, boolean ignoreUnits, DataArray[] args)
             {
                 LargeArray da;
                 if (doublePrecision) {
@@ -2714,7 +2852,7 @@ public class ExpressionOperators
             return 1;
         }
 
-        public abstract DataArray evaluate(long length, boolean doublePresion, DataArray[] args);
+        public abstract DataArray evaluate(long length, boolean doublePresion, boolean ignoreUnits, DataArray[] args);
 
     }
 
