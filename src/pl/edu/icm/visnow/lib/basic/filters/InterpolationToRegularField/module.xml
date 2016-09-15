@@ -9,12 +9,6 @@
                 <param name="COORDS" value="true"/>
             </acceptor>
             <acceptor>
-                <param name="TRUENSPACE" value="2"/>
-                <param name="REGULAR" value="true"/>
-                <param name="NDIMS" value="2"/>
-                <param name="COORDS" value="true"/>
-            </acceptor>
-            <acceptor>
                 <param name="TRUENSPACE" value="3"/>
                 <param name="IRREGULAR" value="true"/>
                 <param name="CELLS_3D" value="true"/>
