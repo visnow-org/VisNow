@@ -161,7 +161,6 @@ public class TestCells extends OutFieldVisualizationModule
                                                          CellType.PYRAMID.getValue(), 
                                                          CellType.TETRA.getValue()}, 1, "c"));
             cs.addComponent(DataArray.create(new float[]{4, 0, 1, 2}, 1, "a"));
-            cs.addComponent(DataArray.create(new float[]{4, 0, 1, 2}, 1, "a"));
             for (DataArray da: cs.getComponents()) 
                 da.recomputeStatistics();
             for (DataArray da: cs.getComponents()) 
