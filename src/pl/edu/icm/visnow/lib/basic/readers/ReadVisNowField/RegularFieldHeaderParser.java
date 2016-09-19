@@ -58,6 +58,7 @@ import static pl.edu.icm.visnow.lib.basic.readers.ReadVisNowField.SectionModel.t
 import static org.apache.commons.math3.util.FastMath.*;
 import pl.edu.icm.jscic.dataarrays.DataArraySchema;
 import pl.edu.icm.jlargearrays.LogicLargeArray;
+import pl.edu.icm.jscic.utils.MatrixMath;
 /**
  *
  * @author Krzysztof S. Nowinski, University of Warsaw ICM
@@ -253,7 +254,7 @@ public class RegularFieldHeaderParser extends HeaderParser
                 line = nextLine();
             }
             if (extentsRead)
-                regularField.setPreferredExtents(extents);
+                regularField.setAffine(MatrixMath.computeAffineFromExtents(regularField.getDims(), extents));
             else if (affineRead)
                 regularField.setAffine(affine);
             if (userExtentsRead)

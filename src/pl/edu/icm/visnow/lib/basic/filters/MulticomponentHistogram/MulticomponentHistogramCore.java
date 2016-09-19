@@ -42,6 +42,7 @@ import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.jscic.Field;
 import pl.edu.icm.jscic.RegularField;
 import pl.edu.icm.jscic.dataarrays.DataArrayType;
+import pl.edu.icm.jscic.utils.MatrixMath;
 import pl.edu.icm.visnow.gui.events.FloatValueModificationEvent;
 import pl.edu.icm.visnow.gui.events.FloatValueModificationListener;
 
@@ -139,7 +140,7 @@ public class MulticomponentHistogramCore
                         ext[1][i] = (float)data[i].getPreferredMaxValue();
                     }
                 }
-                outField.setPreferredExtents(ext);
+                outField.setAffine(MatrixMath.computeAffineFromExtents(histDims, ext));
 
                 String[] axesNames = new String[nDims];
                 for (int i = 0; i < nDims; i++) {

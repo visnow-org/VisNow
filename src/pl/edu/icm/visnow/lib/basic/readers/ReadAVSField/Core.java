@@ -56,6 +56,7 @@ import pl.edu.icm.jscic.RegularField;
 import pl.edu.icm.jscic.RegularFieldSchema;
 import pl.edu.icm.jscic.dataarrays.DataArrayType;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
+import pl.edu.icm.jscic.utils.MatrixMath;
 
 class AVSFieldVariable
 {
@@ -573,7 +574,7 @@ public class Core
             System.out.println("bad min/max_ext line");
         }
 
-        outField.setPreferredExtents(pts);
+        outField.setAffine(MatrixMath.computeAffineFromExtents(dims, pts));
         if (char12present && !variablesDefined) {
             int b;
             try {

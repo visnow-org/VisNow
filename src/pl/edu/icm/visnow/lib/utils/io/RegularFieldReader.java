@@ -56,6 +56,7 @@ import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
 import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.jscic.RegularField;
+import pl.edu.icm.jscic.utils.MatrixMath;
 import static pl.edu.icm.visnow.lib.basic.readers.VolumeReader.VolumeReaderShared.*;
 
 /**
@@ -124,7 +125,7 @@ public class RegularFieldReader
                 if (type == FROM_FILE)
                     outField.setAffine(affine);
             } catch (EOFException e) {
-                outField.setPreferredExtents(pts);
+                outField.setAffine(MatrixMath.computeAffineFromExtents(dims, pts));
                 if (scale == null || scale.length != 3) {
                     float[] sc
                         = {
@@ -171,7 +172,7 @@ public class RegularFieldReader
                 pts[0][i] = -(dims[i] - 1.f) / (dmax - 1.f);
                 pts[0][i] = (dims[i] - 1.f) / (dmax - 1.f);
             }
-            outField.setPreferredExtents(pts);
+            outField.setAffine(MatrixMath.computeAffineFromExtents(dims, pts));
         }
 
         if (type == USER_AFFINE) {
@@ -237,7 +238,7 @@ public class RegularFieldReader
                 if (type == FROM_FILE)
                     outField.setAffine(affine);
             } catch (EOFException e) {
-                outField.setPreferredExtents(pts);
+                outField.setAffine(MatrixMath.computeAffineFromExtents(dims, pts));
                 if (scale == null || scale.length != 3) {
                     float[] sc
                         = {
@@ -284,7 +285,7 @@ public class RegularFieldReader
                 pts[0][i] = -(dims[i] - 1.f) / (dmax - 1.f);
                 pts[1][i] = (dims[i] - 1.f) / (dmax - 1.f);
             }
-            outField.setPreferredExtents(pts);
+            outField.setAffine(MatrixMath.computeAffineFromExtents(dims, pts));
         }
 
         if (type == USER_AFFINE) {
@@ -351,7 +352,6 @@ public class RegularFieldReader
             if (componentName == null || componentName.length() < 1)
                 componentName = "data";
             outField = new RegularField(dims);
-            outField.setPreferredExtents(pts);
             outField.setAffine(affine);
             outField.addComponent(DataArray.create(data0, 1, componentName));
         } catch (Exception e) {
@@ -424,7 +424,7 @@ public class RegularFieldReader
                 in.close();
             }
             outField = new RegularField(dims);
-            outField.setPreferredExtents(pts);
+            outField.setAffine(MatrixMath.computeAffineFromExtents(dims, pts));
             outField.setScale(params.getScale());
             outField.addComponent(DataArray.create(data0, 1, componentName));
         } catch (Exception e) {
