@@ -589,7 +589,9 @@ public class RadialCoordinates extends OutFieldVisualizationModule
     public void updateField()
     {
         dims = inField.getDims();
-        outRegularField = new RegularField(dims, inField.getPreferredExtents());
+        outRegularField = new RegularField(dims);
+        outRegularField.setAffine(inField.getAffine());
+        outRegularField.setPreferredExtents(inField.getPreferredExtents(), inField.getPreferredPhysicalExtents());
         outField = outRegularField;
    
         int nNodes = 1;

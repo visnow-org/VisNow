@@ -45,6 +45,7 @@ import pl.edu.icm.visnow.lib.utils.numeric.HeapSort;
 import pl.edu.icm.visnow.system.main.VisNow;
 import static org.apache.commons.math3.util.FastMath.*;
 import org.apache.log4j.Logger;
+import pl.edu.icm.jscic.utils.MatrixMath;
 import pl.edu.icm.visnow.engine.core.ProgressAgent;
 
 /**
@@ -96,7 +97,9 @@ public class AnisotropicWeightedMedianCompute extends AbstractAnisotropicWeighte
             outPts[0][i] = inPts[0][i];
             outPts[1][i] = inPts[1][i];
         }
-        RegularField outField = new RegularField(outDims, outPts);
+        RegularField outField = new RegularField(outDims);
+        outField.setAffine(MatrixMath.computeAffineFromExtents(outDims, outPts));
+        outField.setPreferredExtents(inField.getPreferredExtents(), inField.getPreferredPhysicalExtents());
         for (int nComponent = 0; nComponent < params.getComponentsNumber(); nComponent++) {
             int component = params.getComponent(nComponent);
             int anisotropyComponent = params.getAnisotropyComponent(nComponent);
