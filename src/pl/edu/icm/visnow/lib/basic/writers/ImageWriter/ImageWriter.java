@@ -404,7 +404,7 @@ public class ImageWriter extends OutFieldVisualizationModule
                             }
                         }
                     }
-                    if (!(format.equals("PNG") || format.equals("TIFF")) && imageType == BufferedImage.TYPE_INT_ARGB) {
+                    if (!(format.equals("PNG") || format.equals("TIFF") || format.equals("3D TIFF")) && imageType == BufferedImage.TYPE_INT_ARGB) {
                         images[t][s] = ImageUtils.removeAlpha(images[t][s], bgcolor);
                     }
                 }
@@ -440,7 +440,7 @@ public class ImageWriter extends OutFieldVisualizationModule
                         }
                     }
                 }
-                if (!(format.equals("PNG") || format.equals("TIFF")) && imageType == BufferedImage.TYPE_INT_ARGB) {
+                if (!(format.equals("PNG") || format.equals("TIFF") || format.equals("3D TIFF")) && imageType == BufferedImage.TYPE_INT_ARGB) {
                     for (int s = 0; s < n; s++) {
                         images[t][s] = ImageUtils.removeAlpha(images[t][s], bgcolor);
                     }
