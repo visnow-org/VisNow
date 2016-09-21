@@ -54,7 +54,6 @@ import pl.edu.icm.jscic.IrregularField;
 import pl.edu.icm.jscic.cells.Cell;
 import pl.edu.icm.jscic.cells.CellType;
 import pl.edu.icm.jscic.dataarrays.DataArrayType;
-import pl.edu.icm.jscic.utils.EngineeringFormattingUtils;
 import pl.edu.icm.jlargearrays.LogicLargeArray;
 import pl.edu.icm.visnow.lib.basic.writers.FieldWriter.Params;
 
@@ -571,15 +570,14 @@ public class VisNowIrregularFieldWriterCore extends FieldWriterCore
         else
             outFileName = genFileName + ".vnf";
         File outFile = new File(outFileName);
-        if (outFile.exists() && !outFile.canWrite()) {
+        if (outFile.exists()) {
+            Object ans = JOptionPane.showConfirmDialog(null, "File exists. Owerwrite?", "", JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
+            if (ans instanceof Integer && (Integer) ans != JOptionPane.YES_OPTION)
+                return false;
+        }
+        if (!outFile.canWrite()) {
             JOptionPane.showMessageDialog(null, "Cannot write file");
             return false;
-        }
-        if (new File(outFileName).exists()) {
-            Object ans = JOptionPane.showConfirmDialog(null,
-                                                       "File exists. Owerwrite?");
-            if (ans instanceof Integer && (Integer) ans == JOptionPane.NO_OPTION)
-                return false;
         }
 
         try {

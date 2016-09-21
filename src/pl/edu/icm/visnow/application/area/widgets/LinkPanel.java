@@ -48,14 +48,15 @@ import java.util.Vector;
 import javax.swing.JComponent;
 import javax.swing.JFileChooser;
 import javax.swing.JLabel;
+import javax.swing.JOptionPane;
 import javax.swing.JPopupMenu;
 import javax.swing.filechooser.FileNameExtensionFilter;
 import pl.edu.icm.visnow.application.area.Quad;
 import pl.edu.icm.visnow.application.area.SelectableAreaItem;
 import pl.edu.icm.visnow.engine.core.Link;
 import pl.edu.icm.visnow.lib.basic.writers.FieldWriter.FieldWriter;
-import pl.edu.icm.visnow.lib.types.VNRegularField;
-import pl.edu.icm.visnow.lib.utils.io.VisNowRegularFieldWriterCore;
+import pl.edu.icm.visnow.lib.types.VNField;
+import pl.edu.icm.visnow.lib.utils.io.VisNowFieldWriter;
 import pl.edu.icm.visnow.system.framework.MainWindow;
 import pl.edu.icm.visnow.system.main.VisNow;
 import pl.edu.icm.visnow.system.swing.VNSwingUtils;
@@ -125,7 +126,8 @@ public class LinkPanel extends JComponent implements SelectableAreaItem
     private javax.swing.JMenuItem mbRemove;
     private javax.swing.JMenuItem mbShowContent;
     private javax.swing.JPopupMenu popupMenu;
-    private javax.swing.JMenuItem mbSaveData;
+    private javax.swing.JMenuItem mbSaveDataBinary;
+    private javax.swing.JMenuItem mbSaveDataAscii;
 
     //</editor-fold>
     //<editor-fold defaultstate="collapsed" desc=" Painting, Collision ">
@@ -243,18 +245,30 @@ public class LinkPanel extends JComponent implements SelectableAreaItem
         popupMenu.add(mbShowContent);
 
         popupMenu.add(new JPopupMenu.Separator());
-        mbSaveData = new javax.swing.JMenuItem();
-        mbSaveData.setText("Write field...");
-        mbSaveData.addActionListener(new java.awt.event.ActionListener()
+        mbSaveDataBinary = new javax.swing.JMenuItem();
+        mbSaveDataBinary.setText("Write field (binary)...");
+        mbSaveDataBinary.addActionListener(new java.awt.event.ActionListener()
         {
             @Override
             public void actionPerformed(java.awt.event.ActionEvent evt)
             {
-                menuSaveData();
+                menuSaveField(false);
             }
         });
-        popupMenu.add(mbSaveData);
+        popupMenu.add(mbSaveDataBinary);
 
+        mbSaveDataAscii = new javax.swing.JMenuItem();
+        mbSaveDataAscii.setText("Write field (ascii)...");
+        mbSaveDataAscii.addActionListener(new java.awt.event.ActionListener()
+        {
+            @Override
+            public void actionPerformed(java.awt.event.ActionEvent evt)
+            {
+                menuSaveField(true);
+            }
+        });
+        popupMenu.add(mbSaveDataAscii);
+        
         this.add(new JLabel("INIT"));
     }
 
@@ -263,7 +277,7 @@ public class LinkPanel extends JComponent implements SelectableAreaItem
     public void showMenu(Point p)
     {
         Object obj = getLink().getOutput().getValue();
-        mbSaveData.setEnabled(obj != null && obj instanceof VNRegularField);
+        mbSaveDataBinary.setEnabled(obj != null && obj instanceof VNField);
         popupMenu.show(this, (int) p.getX(), (int) p.getY());
     }
 
@@ -286,11 +300,20 @@ public class LinkPanel extends JComponent implements SelectableAreaItem
         MainWindow.getInfoFrame().showRefreshingContent(getLocationOnScreen().x, getLocationOnScreen().y, getLink().getOutput());
     }
 
-    private void menuSaveData()
+    private void menuSaveField(boolean asAscii)
     {
         Object obj = getLink().getOutput().getValue();
-        if (!(obj instanceof VNRegularField)) {
+        if (!(obj instanceof VNField)) {
             return;
+        }
+
+        if (asAscii && ((VNField) obj).getField().getNNodes() > 10000) {
+            if (JOptionPane.showConfirmDialog(null,
+                    "Writing large field in ASCII form is not particularly efficient. "
+                    + "Proceed anyway?",
+                    "choose one", JOptionPane.YES_NO_OPTION) == JOptionPane.NO_OPTION) {
+                return;
+            }
         }
 
         JFileChooser fileChooser = new JFileChooser();
@@ -302,12 +325,11 @@ public class LinkPanel extends JComponent implements SelectableAreaItem
         if (returnVal == JFileChooser.APPROVE_OPTION) {
             String path = VNFileChooser.filenameWithExtenstionAddedIfNecessary(fileChooser.getSelectedFile(), new FileNameExtensionFilter("", "vnf", "VNF"));
             VisNow.get().getMainConfig().setLastDataPath(path, FieldWriter.class);
-            boolean result = new VisNowRegularFieldWriterCore(((VNRegularField) obj).getField(),
-                                                              new pl.edu.icm.visnow.lib.basic.writers.FieldWriter.Params(path, false, false)).writeField();
-            if (result)
+            if (VisNowFieldWriter.writeField(((VNField) obj).getField(), path, asAscii, false)) {
                 VisNow.get().userMessageSend(new UserMessage("VisNow", "", "Field successfully written", "", Level.INFO));
-            else
+            } else {
                 VisNow.get().userMessageSend(new UserMessage("VisNow", "", "Error writing field", "", Level.ERROR));
+            }
         }
     }
 }

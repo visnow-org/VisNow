@@ -55,7 +55,6 @@ import pl.edu.icm.jscic.dataarrays.DoubleDataArray;
 import pl.edu.icm.jscic.dataarrays.FloatDataArray;
 import pl.edu.icm.jscic.dataarrays.IntDataArray;
 import pl.edu.icm.jscic.dataarrays.ShortDataArray;
-import pl.edu.icm.jscic.utils.EngineeringFormattingUtils;
 import pl.edu.icm.jlargearrays.LogicLargeArray;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
 import pl.edu.icm.visnow.lib.basic.writers.FieldWriter.Params;
@@ -394,27 +393,20 @@ public class VisNowRegularFieldWriterCore extends FieldWriterCore
             genFileName = outFileName.substring(0, outFileName.lastIndexOf(".vnf"));
         else
             outFileName = genFileName + ".vnf";
-        String headerFileName = fileName;
-        outFileName = fileName;
 
-        if (outFileName.endsWith(".vnf"))
-            outFileName = outFileName.substring(0, outFileName.lastIndexOf(".vnf"));
-
-        headerFileName = outFileName + ".vnf";
-        File headerFile = new File(headerFileName);
-        if (headerFile.exists() && !headerFile.canWrite()) {
+        File outFile = new File(outFileName);
+        if (outFile.exists()) {
+            Object ans = JOptionPane.showConfirmDialog(null, "File exists. Owerwrite?", "", JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
+            if (ans instanceof Integer && (Integer) ans != JOptionPane.YES_OPTION)
+                return false;
+        }
+        if (!outFile.canWrite()) {
             JOptionPane.showMessageDialog(null, "Cannot write file");
             return false;
         }
-        if (new File(outFileName).exists()) {
-            Object ans = JOptionPane.showConfirmDialog(null,
-                                                       "File exists. Owerwrite?");
-            if (ans instanceof Integer && (Integer) ans == JOptionPane.NO_OPTION)
-                return false;
-        }
 
         try {
-            headerWriter = new PrintWriter(new FileOutputStream(headerFile));
+            headerWriter = new PrintWriter(new FileOutputStream(outFile));
             headerWriter.println("#VisNow regular field");
             if (regularInField.getName() != null && !regularInField.getName().trim().isEmpty())
                 headerWriter.print("field \"" + regularInField.getName() + "\",");
