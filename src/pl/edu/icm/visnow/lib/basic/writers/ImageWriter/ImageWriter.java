@@ -53,6 +53,8 @@ import pl.edu.icm.visnow.engine.core.Parameter;
 import pl.edu.icm.visnow.engine.core.ParameterChangeListener;
 import pl.edu.icm.visnow.engine.core.Parameters;
 import pl.edu.icm.visnow.geometries.parameters.DataMappingParams;
+import pl.edu.icm.visnow.geometries.parameters.RegularField3DParams;
+import pl.edu.icm.visnow.geometries.parameters.RenderingParams;
 import pl.edu.icm.visnow.geometries.parameters.TransparencyParams;
 import pl.edu.icm.visnow.geometries.utils.ColorMapper;
 import pl.edu.icm.visnow.lib.templates.visualization.modules.OutFieldVisualizationModule;
@@ -124,6 +126,13 @@ public class ImageWriter extends OutFieldVisualizationModule
     {
         parameters.setParameterActive(false);
         int dims = inField.getDimNum();
+        if(dims == 2) {
+            renderingParams.setShadingMode(RenderingParams.UNSHADED);
+            presentationParams.getContent3DParams().setGridType(RegularField3DParams.GRID_TYPE_NONE);
+        } else {
+            renderingParams.setShadingMode(RenderingParams.GOURAUD_SHADED);        
+            presentationParams.getContent3DParams().setGridType(RegularField3DParams.RENDER_VOLUME);
+        }
         parameters.set(META_FIELD_DIMENSION_LENGTH, dims);
         parameters.setParameterActive(true);
     }
