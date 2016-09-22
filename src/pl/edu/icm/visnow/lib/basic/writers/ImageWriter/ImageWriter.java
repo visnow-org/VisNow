@@ -391,7 +391,7 @@ public class ImageWriter extends OutFieldVisualizationModule
                 for (int t = 0; t < ts; t++) {
                     rf[s].setCurrentTime(timeMoments[t]);
                     colors = ColorMapper.map(rf[s], mappingParams, colors);
-                    if (imageType == BufferedImage.TYPE_INT_ARGB && !field.hasMask()) {
+                    if (imageType == BufferedImage.TYPE_INT_ARGB && field.getComponent(transparencyParams.getComponentRange().getComponentName()) != null && !field.hasMask()) {
                         colors = ColorMapper.mapTransparency(rf[s], mappingParams.getTransparencyParams(), colors);
                         images[t][s] = new BufferedImage(w, h, imageType);
                         WritableRaster raster = images[t][s].getRaster();
@@ -403,7 +403,7 @@ public class ImageWriter extends OutFieldVisualizationModule
                                 raster.setSample(i, h - j - 1, 3, (int) (colors[4 * l + 3] & 0xff));
                             }
                         }
-                    } else if (imageType == BufferedImage.TYPE_INT_ARGB && field.hasMask()) {
+                    } else if (imageType == BufferedImage.TYPE_INT_ARGB && field.getComponent(transparencyParams.getComponentRange().getComponentName()) == null && field.hasMask()) {
                         LogicLargeArray mask = rf[s].getCurrentMask();
                         images[t][s] = new BufferedImage(w, h, imageType);
                         WritableRaster raster = images[t][s].getRaster();
@@ -413,6 +413,18 @@ public class ImageWriter extends OutFieldVisualizationModule
                                 raster.setSample(i, h - j - 1, 1, (int) (colors[4 * l + 1] & 0xff));
                                 raster.setSample(i, h - j - 1, 2, (int) (colors[4 * l + 2] & 0xff));
                                 raster.setSample(i, h - j - 1, 3, mask.getByte(j * w + i) == 1 ? 255 : 0);
+                            }
+                        }
+                    } else if (imageType == BufferedImage.TYPE_INT_ARGB && field.getComponent(transparencyParams.getComponentRange().getComponentName()) != null && field.hasMask()) {
+                        LogicLargeArray mask = rf[s].getCurrentMask();
+                        images[t][s] = new BufferedImage(w, h, imageType);
+                        WritableRaster raster = images[t][s].getRaster();
+                        for (int j = 0, l = 0; j < h; j++) {
+                            for (int i = 0; i < w; i++, l++) {
+                                raster.setSample(i, h - j - 1, 0, (int) (colors[4 * l] & 0xff));
+                                raster.setSample(i, h - j - 1, 1, (int) (colors[4 * l + 1] & 0xff));
+                                raster.setSample(i, h - j - 1, 2, (int) (colors[4 * l + 2] & 0xff));
+                                raster.setSample(i, h - j - 1, 3, mask.getByte(j * w + i) == 1 ? 255 : (int) (colors[4 * l + 3] & 0xff));
                             }
                         }
                     } else {
@@ -435,7 +447,7 @@ public class ImageWriter extends OutFieldVisualizationModule
             colors = ColorMapper.map(field, mappingParams, colors);
             for (int t = 0; t < ts; t++) {
                 field.setCurrentTime(timeMoments[t]);
-                if (imageType == BufferedImage.TYPE_INT_ARGB && !field.hasMask()) {
+                if (imageType == BufferedImage.TYPE_INT_ARGB && field.getComponent(transparencyParams.getComponentRange().getComponentName()) != null && !field.hasMask()) {
                     colors = ColorMapper.mapTransparency(field, mappingParams.getTransparencyParams(), colors);
                     for (int s = 0; s < n; s++) {
                         images[t][s] = new BufferedImage(w, h, imageType);
@@ -449,7 +461,7 @@ public class ImageWriter extends OutFieldVisualizationModule
                             }
                         }
                     }
-                } else if (imageType == BufferedImage.TYPE_INT_ARGB && field.hasMask()) {
+                } else if (imageType == BufferedImage.TYPE_INT_ARGB && field.getComponent(transparencyParams.getComponentRange().getComponentName()) == null && field.hasMask()) {
                     LogicLargeArray mask = field.getCurrentMask();
                     for (int s = 0; s < n; s++) {
                         images[t][s] = new BufferedImage(w, h, imageType);
@@ -460,6 +472,20 @@ public class ImageWriter extends OutFieldVisualizationModule
                                 raster.setSample(i, h - j - 1, 1, (int) (colors[s * 4 * w * h + 4 * l + 1] & 0xff));
                                 raster.setSample(i, h - j - 1, 2, (int) (colors[s * 4 * w * h + 4 * l + 2] & 0xff));
                                 raster.setSample(i, h - j - 1, 3, mask.getByte(j * w + i) == 1 ? 255 : 0);
+                            }
+                        }
+                    }
+                } else if (imageType == BufferedImage.TYPE_INT_ARGB && field.getComponent(transparencyParams.getComponentRange().getComponentName()) != null && field.hasMask()) {
+                    LogicLargeArray mask = field.getCurrentMask();
+                    for (int s = 0; s < n; s++) {
+                        images[t][s] = new BufferedImage(w, h, imageType);
+                        WritableRaster raster = images[t][s].getRaster();
+                        for (int j = 0, l = 0; j < h; j++) {
+                            for (int i = 0; i < w; i++, l++) {
+                                raster.setSample(i, h - j - 1, 0, (int) (colors[s * 4 * w * h + 4 * l] & 0xff));
+                                raster.setSample(i, h - j - 1, 1, (int) (colors[s * 4 * w * h + 4 * l + 1] & 0xff));
+                                raster.setSample(i, h - j - 1, 2, (int) (colors[s * 4 * w * h + 4 * l + 2] & 0xff));
+                                raster.setSample(i, h - j - 1, 3, mask.getByte(j * w + i) == 1 ? 255 : (int) (colors[s * 4 * w * h + 4 * l + 3] & 0xff));
                             }
                         }
                     }
