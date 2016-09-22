@@ -416,6 +416,7 @@ public class ImageWriter extends OutFieldVisualizationModule
                             }
                         }
                     } else if (imageType == BufferedImage.TYPE_INT_ARGB && field.getComponent(transparencyParams.getComponentRange().getComponentName()) != null && field.hasMask()) {
+                        colors = ColorMapper.mapTransparency(rf[s], mappingParams.getTransparencyParams(), colors);
                         LogicLargeArray mask = rf[s].getCurrentMask();
                         images[t][s] = new BufferedImage(w, h, imageType);
                         WritableRaster raster = images[t][s].getRaster();
@@ -476,6 +477,7 @@ public class ImageWriter extends OutFieldVisualizationModule
                         }
                     }
                 } else if (imageType == BufferedImage.TYPE_INT_ARGB && field.getComponent(transparencyParams.getComponentRange().getComponentName()) != null && field.hasMask()) {
+                    colors = ColorMapper.mapTransparency(field, mappingParams.getTransparencyParams(), colors);
                     LogicLargeArray mask = field.getCurrentMask();
                     for (int s = 0; s < n; s++) {
                         images[t][s] = new BufferedImage(w, h, imageType);
