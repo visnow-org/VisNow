@@ -113,7 +113,6 @@ public class RegularField3DGeometry extends RegularFieldGeometry
             fld = inField;
             dims = fld.getDims();
             nNodes = (long)dims[0] * (long)dims[1];
-            coords = fld.getCurrentCoords();
             updateGeometry();
         }
 
