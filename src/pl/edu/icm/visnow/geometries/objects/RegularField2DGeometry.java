@@ -969,7 +969,7 @@ public class RegularField2DGeometry extends RegularFieldGeometry
         }
         if (showBox) {
             //updateExtents();
-            float[][] ext = regularField.getPreferredExtents();
+            float[][] ext = regularField.getExtents();
             float[] boxVerts = new float[24];
             boxArr = new IndexedLineStripArray(8, GeometryArray.COORDINATES, 24, new int[]{
                 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2
