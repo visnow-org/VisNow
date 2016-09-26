@@ -55,11 +55,11 @@ import javax.swing.table.DefaultTableCellRenderer;
 import pl.edu.icm.visnow.engine.core.ParameterProxy;
 
 import pl.edu.icm.visnow.system.main.VisNow;
-import pl.edu.icm.visnow.engine.core.Parameters;
 import pl.edu.icm.visnow.gui.widgets.RunButton;
 import pl.edu.icm.visnow.gui.widgets.SteppedComboBox;
 
 import static pl.edu.icm.visnow.lib.basic.filters.AnisotropicDenoiser.AnisotropicDenoiserShared.*;
+import static pl.edu.icm.visnow.lib.basic.filters.AnisotropicDenoiser.AnisotropicDenoiserShared.Method.*;
 
 /**
  *
@@ -176,11 +176,15 @@ public class GUI extends JPanel
     {
         java.awt.GridBagConstraints gridBagConstraints;
 
+        buttonGroup1 = new javax.swing.ButtonGroup();
         anisotropyPanel = new javax.swing.JPanel();
         presmoothIndicator = new javax.swing.JLabel();
         presmoothDiameterSpinner = new javax.swing.JSpinner();
         componentChooserPanel = new javax.swing.JPanel();
         componentChooserTable = new javax.swing.JTable();
+        jPanel1 = new javax.swing.JPanel();
+        averagePresmoothButton = new javax.swing.JRadioButton();
+        medianPresmoothButton = new javax.swing.JRadioButton();
         algorithmPanel = new javax.swing.JPanel();
         radiusSlider = new pl.edu.icm.visnow.gui.widgets.ExtendedSlider();
         slopeSlider = new pl.edu.icm.visnow.gui.widgets.ExtendedSlider();
@@ -195,13 +199,14 @@ public class GUI extends JPanel
         resourceSelector = new pl.edu.icm.visnow.gui.widgets.WidePopupComboBox();
         runButton = new pl.edu.icm.visnow.gui.widgets.RunButton();
         filler = new javax.swing.Box.Filler(new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 32767));
+        smoothBySlicesBox = new javax.swing.JCheckBox();
 
         setLayout(new java.awt.GridBagLayout());
 
         anisotropyPanel.setBorder(javax.swing.BorderFactory.createTitledBorder("Anisotropy field"));
         anisotropyPanel.setLayout(new java.awt.GridBagLayout());
 
-        presmoothIndicator.setText("presmoothing radius");
+        presmoothIndicator.setText("presmoothing: radius");
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
@@ -252,13 +257,47 @@ public class GUI extends JPanel
 
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 2;
         gridBagConstraints.gridwidth = 2;
         gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
         gridBagConstraints.insets = new java.awt.Insets(5, 0, 4, 0);
         anisotropyPanel.add(componentChooserPanel, gridBagConstraints);
 
+        jPanel1.setLayout(new java.awt.GridLayout(2, 1));
+
+        buttonGroup1.add(averagePresmoothButton);
+        averagePresmoothButton.setSelected(true);
+        averagePresmoothButton.setText("gauss weighted average");
+        averagePresmoothButton.addActionListener(new java.awt.event.ActionListener()
+        {
+            public void actionPerformed(java.awt.event.ActionEvent evt)
+            {
+                averagePresmoothButtonActionPerformed(evt);
+            }
+        });
+        jPanel1.add(averagePresmoothButton);
+
+        buttonGroup1.add(medianPresmoothButton);
+        medianPresmoothButton.setText("gauss weighted median");
+        medianPresmoothButton.addActionListener(new java.awt.event.ActionListener()
+        {
+            public void actionPerformed(java.awt.event.ActionEvent evt)
+            {
+                medianPresmoothButtonActionPerformed(evt);
+            }
+        });
+        jPanel1.add(medianPresmoothButton);
+
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 1;
+        gridBagConstraints.gridwidth = 2;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
+        anisotropyPanel.add(jPanel1, gridBagConstraints);
+
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 1;
         gridBagConstraints.gridwidth = 2;
         gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
         gridBagConstraints.weightx = 1.0;
@@ -286,6 +325,7 @@ public class GUI extends JPanel
         });
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 1;
         gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
         gridBagConstraints.weightx = 1.0;
         algorithmPanel.add(radiusSlider, gridBagConstraints);
@@ -309,6 +349,7 @@ public class GUI extends JPanel
         });
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 2;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         algorithmPanel.add(slopeSlider, gridBagConstraints);
 
@@ -331,6 +372,7 @@ public class GUI extends JPanel
         });
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 3;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         algorithmPanel.add(gradientSlopeSlider, gridBagConstraints);
 
@@ -344,6 +386,7 @@ public class GUI extends JPanel
         });
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 4;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         gridBagConstraints.insets = new java.awt.Insets(3, 0, 3, 0);
         algorithmPanel.add(methodSelector, gridBagConstraints);
@@ -382,6 +425,7 @@ public class GUI extends JPanel
 
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 5;
         gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
         algorithmPanel.add(iterationsPanel, gridBagConstraints);
 
@@ -416,11 +460,13 @@ public class GUI extends JPanel
 
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 6;
         gridBagConstraints.anchor = java.awt.GridBagConstraints.WEST;
         algorithmPanel.add(weightsPanel, gridBagConstraints);
 
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 2;
         gridBagConstraints.gridwidth = 2;
         gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
         gridBagConstraints.weightx = 1.0;
@@ -430,39 +476,57 @@ public class GUI extends JPanel
         resourceSelector.setListData(Resource.values());
         resourceSelector.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener()
         {
+            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            {
+            }
             public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
             {
                 resourceSelectorUserChangeAction(evt);
             }
-            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
-            {
-            }
         });
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 3;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         gridBagConstraints.anchor = java.awt.GridBagConstraints.NORTH;
-        gridBagConstraints.insets = new java.awt.Insets(2, 5, 0, 0);
+        gridBagConstraints.insets = new java.awt.Insets(2, 12, 0, 7);
         add(resourceSelector, gridBagConstraints);
 
         runButton.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener()
         {
+            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            {
+            }
             public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
             {
                 runButtonUserChangeAction(evt);
             }
-            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
-            {
-            }
         });
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 1;
+        gridBagConstraints.gridy = 3;
         gridBagConstraints.anchor = java.awt.GridBagConstraints.EAST;
-        gridBagConstraints.insets = new java.awt.Insets(0, 0, 0, 5);
+        gridBagConstraints.insets = new java.awt.Insets(3, 3, 3, 8);
         add(runButton, gridBagConstraints);
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 4;
         gridBagConstraints.weighty = 1.0;
         add(filler, gridBagConstraints);
+
+        smoothBySlicesBox.setText("smooth by slices");
+        smoothBySlicesBox.addActionListener(new java.awt.event.ActionListener()
+        {
+            public void actionPerformed(java.awt.event.ActionEvent evt)
+            {
+                smoothBySlicesBoxActionPerformed(evt);
+            }
+        });
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 0;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        add(smoothBySlicesBox, gridBagConstraints);
     }// </editor-fold>//GEN-END:initComponents
 
     private void presmoothDiameterSpinnerStateChanged(javax.swing.event.ChangeEvent evt)//GEN-FIRST:event_presmoothDiameterSpinnerStateChanged
@@ -520,6 +584,26 @@ public class GUI extends JPanel
         }
     }//GEN-LAST:event_weightsOnlyCheckBoxActionPerformed
 
+    private void smoothBySlicesBoxActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_smoothBySlicesBoxActionPerformed
+    {//GEN-HEADEREND:event_smoothBySlicesBoxActionPerformed
+        parameterProxy.set(BY_SLICE, smoothBySlicesBox.isSelected());
+    }//GEN-LAST:event_smoothBySlicesBoxActionPerformed
+
+    private void averagePresmoothButtonActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_averagePresmoothButtonActionPerformed
+    {//GEN-HEADEREND:event_averagePresmoothButtonActionPerformed
+        presmoothMethod();
+    }//GEN-LAST:event_averagePresmoothButtonActionPerformed
+
+    private void medianPresmoothButtonActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_medianPresmoothButtonActionPerformed
+    {//GEN-HEADEREND:event_medianPresmoothButtonActionPerformed
+        presmoothMethod();
+    }//GEN-LAST:event_medianPresmoothButtonActionPerformed
+
+    private void presmoothMethod()
+    {
+        parameterProxy.set(PRESMOOTH_METHOD, averagePresmoothButton.isSelected() ? AVERAGE : MEDIAN);
+    }
+    
     void update(ParameterProxy p, boolean resetFully, boolean setRunButtonPending)
     {
         // No full resets should be needed.
@@ -601,6 +685,8 @@ public class GUI extends JPanel
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JPanel algorithmPanel;
     private javax.swing.JPanel anisotropyPanel;
+    private javax.swing.JRadioButton averagePresmoothButton;
+    private javax.swing.ButtonGroup buttonGroup1;
     private javax.swing.JPanel componentChooserPanel;
     private javax.swing.JTable componentChooserTable;
     private javax.swing.Box.Filler filler;
@@ -608,6 +694,8 @@ public class GUI extends JPanel
     private pl.edu.icm.visnow.gui.components.NumericTextField iterationsField;
     private javax.swing.JLabel iterationsLabel;
     private javax.swing.JPanel iterationsPanel;
+    private javax.swing.JPanel jPanel1;
+    private javax.swing.JRadioButton medianPresmoothButton;
     private javax.swing.JComboBox methodSelector;
     private javax.swing.JSpinner presmoothDiameterSpinner;
     private javax.swing.JLabel presmoothIndicator;
@@ -615,6 +703,7 @@ public class GUI extends JPanel
     private pl.edu.icm.visnow.gui.widgets.WidePopupComboBox resourceSelector;
     private pl.edu.icm.visnow.gui.widgets.RunButton runButton;
     private pl.edu.icm.visnow.gui.widgets.ExtendedSlider slopeSlider;
+    private javax.swing.JCheckBox smoothBySlicesBox;
     private javax.swing.JCheckBox weightsCheckBox;
     private javax.swing.JCheckBox weightsOnlyCheckBox;
     private javax.swing.JPanel weightsPanel;
