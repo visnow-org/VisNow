@@ -1,3 +1,4 @@
+//<editor-fold defaultstate="collapsed" desc=" License ">
 /* VisNow
  Copyright (C) 2006-2013 University of Warsaw, ICM
 
@@ -34,69 +35,26 @@
  this exception to your version of the library, but you are not
  obligated to do so.  If you do not wish to do so, delete this
  exception statement from your version. */
+//</editor-fold>
 package pl.edu.icm.visnow.lib.basic.writers.ImageWriter;
 
-import pl.edu.icm.visnow.engine.core.ParameterEgg;
-import pl.edu.icm.visnow.engine.core.ParameterType;
-import pl.edu.icm.visnow.engine.core.Parameters;
+import pl.edu.icm.visnow.engine.core.ParameterName;
 
 /**
  *
- ** @author Krzysztof S. Nowinski, University of Warsaw ICM
+ * @author Piotr Wendykier, University of Warsaw, ICM
  */
-public class ImageWriterParams extends Parameters
+public class ImageWriterShared
 {
 
-    private static ParameterEgg[] eggs = new ParameterEgg[]{
-        new ParameterEgg<String>("format", ParameterType.independent, "JPEG"),
-        new ParameterEgg<String>("fileName", ParameterType.independent, ""),
-        new ParameterEgg<Boolean>("flipHorizontal", ParameterType.independent, false),
-        new ParameterEgg<Boolean>("flipVertical", ParameterType.independent, false),};
+    public static final ParameterName<String> FORMAT = new ParameterName("Format");
+    public static final ParameterName<String> FILENAME = new ParameterName("File name");
+    public static final ParameterName<Boolean> FLIP_I = new ParameterName("Flip I");
+    public static final ParameterName<Boolean> FLIP_J = new ParameterName("Flip J");
+    public static final ParameterName<Boolean> FLIP_K = new ParameterName("Flip K");
+    public static final ParameterName<Integer> SLICE_AXIS = new ParameterName("Slice axis");
+    public static final ParameterName<Boolean> WRITE = new ParameterName("Write");
 
-    public ImageWriterParams()
-    {
-        super(eggs);
-    }
-
-    public String getFileName()
-    {
-        return (String) getValue("fileName");
-    }
-
-    public void setFileName(String fileName)
-    {
-        setValue("fileName", fileName);
-        fireStateChanged();
-    }
-
-    public String getFormat()
-    {
-        return (String) getValue("format");
-    }
-
-    public void setFormat(String format)
-    {
-        setValue("format", format);
-    }
-
-    public boolean isFlipHorizontal()
-    {
-        return (Boolean) getValue("flipHorizontal");
-    }
-
-    public void setFlipHorizontal(boolean flip)
-    {
-        setValue("flipHorizontal", flip);
-    }
-
-    public boolean isFlipVertical()
-    {
-        return (Boolean) getValue("flipVertical");
-    }
-
-    public void setFlipVertical(boolean flip)
-    {
-        setValue("flipVertical", flip);
-    }
+    public static final ParameterName<Integer> META_FIELD_DIMENSION_LENGTH = new ParameterName("META dimension length");
 
 }
