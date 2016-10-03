@@ -258,7 +258,7 @@ public class LinkPanel extends JComponent implements SelectableAreaItem
         popupMenu.add(mbSaveDataBinary);
 
         mbSaveDataAscii = new javax.swing.JMenuItem();
-        mbSaveDataAscii.setText("Write field (ascii)...");
+        mbSaveDataAscii.setText("Write field (ASCII)...");
         mbSaveDataAscii.addActionListener(new java.awt.event.ActionListener()
         {
             @Override

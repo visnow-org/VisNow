@@ -575,8 +575,8 @@ public class VisNowIrregularFieldWriterCore extends FieldWriterCore
             if (ans instanceof Integer && (Integer) ans != JOptionPane.YES_OPTION)
                 return false;
         }
-        if (!outFile.canWrite()) {
-            JOptionPane.showMessageDialog(null, "Cannot write file");
+        if (!outFile.getParentFile().canWrite()) {
+            JOptionPane.showMessageDialog(null, "Cannot write file (check write permissions)");
             return false;
         }
 
