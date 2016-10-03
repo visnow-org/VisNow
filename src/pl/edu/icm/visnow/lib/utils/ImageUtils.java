@@ -182,8 +182,7 @@ public class ImageUtils
         }
         return res;
     }
-    
-    
+
     public static int readNumImages(final String path) throws IOException
     {
         ImageInputStream input = ImageIO.createImageInputStream(new File(path));
@@ -275,7 +274,7 @@ public class ImageUtils
         }
         return res;
     }
-    
+
     public static int[][] readImageListDimensions(final String path) throws IOException
     {
         ImageInputStream input = ImageIO.createImageInputStream(new File(path));
@@ -420,8 +419,7 @@ public class ImageUtils
         }
         return res;
     }
-    
-    
+
     public static Frame getNonClearingFrame(String name, Component c)
     {
         final Frame f = new Frame(name)
@@ -499,12 +497,12 @@ public class ImageUtils
             case BufferedImage.TYPE_INT_RGB:
             case BufferedImage.TYPE_INT_ARGB:
                 return img;
-            case BufferedImage.TYPE_4BYTE_ABGR:
-            case BufferedImage.TYPE_4BYTE_ABGR_PRE:
-            case BufferedImage.TYPE_INT_ARGB_PRE:
-                return convertColorspace(img, BufferedImage.TYPE_INT_ARGB);
             default:
-                return convertColorspace(img, BufferedImage.TYPE_INT_RGB);
+                if (img.getColorModel().hasAlpha()) {
+                    return convertColorspace(img, BufferedImage.TYPE_INT_ARGB);
+                } else {
+                    return convertColorspace(img, BufferedImage.TYPE_INT_RGB);
+                }
         }
     }
 
@@ -1842,6 +1840,21 @@ public class ImageUtils
         return bi;
     }
 
+    public static BufferedImage removeAlpha(BufferedImage src, Color color)
+    {
+        int w = src.getWidth();
+        int h = src.getHeight();
+
+        BufferedImage newImage = new BufferedImage(w, h, BufferedImage.TYPE_INT_RGB);
+
+        Graphics2D g = newImage.createGraphics();
+        g.setComposite(AlphaComposite.Src);
+        g.drawImage(src, 0, 0, color, null);
+        g.dispose();
+
+        return newImage;
+    }
+
     public static BufferedImage transparentColor(BufferedImage src, Color trColor)
     {
         int w = src.getWidth();
@@ -2098,22 +2111,22 @@ public class ImageUtils
         writeCommonList(imgs, output, "GIF", null);
     }
 
-    public static void writeImageListTIFF(BufferedImage[] imgs, String path) throws IOException
+    public static void writeImageListTIFF(BufferedImage[] imgs, String path, String compressionType) throws IOException
     {
         ImageOutputStream output = ImageIO.createImageOutputStream(new File(path));
-        writeCommonList(imgs, output, "TIFF", null);
+        writeCommonList(imgs, output, "TIFF", compressionType);
     }
 
-    public static void writeImageListTIFF(BufferedImage[] imgs, File file) throws IOException
+    public static void writeImageListTIFF(BufferedImage[] imgs, File file, String compressionType) throws IOException
     {
         ImageOutputStream output = ImageIO.createImageOutputStream(file);
-        writeCommonList(imgs, output, "TIFF", null);
+        writeCommonList(imgs, output, "TIFF", compressionType);
     }
 
-    public static void writeImageListTIFF(BufferedImage[] imgs, OutputStream os) throws IOException
+    public static void writeImageListTIFF(BufferedImage[] imgs, OutputStream os, String compressionType) throws IOException
     {
         ImageOutputStream output = ImageIO.createImageOutputStream(os);
-        writeCommonList(imgs, output, "TIFF", null);
+        writeCommonList(imgs, output, "TIFF", compressionType);
     }
 
     private static void writeCommonSingle(BufferedImage img, ImageOutputStream output, String format, String tiffCompression, float jpegQuality) throws IOException
@@ -2165,6 +2178,11 @@ public class ImageUtils
             return;
         }
 
+        if (imgs.length == 1) {
+            writeCommonSingle(imgs[0], output, format, tiffCompression, 1);
+            return;
+        }
+
         Iterator<ImageWriter> writers = ImageIO.getImageWritersByFormatName(format);
 
         if (!writers.hasNext()) {
@@ -2175,29 +2193,28 @@ public class ImageUtils
         ImageWriter writer = writers.next();
         writer.setOutput(output);
 
-        if (!writer.canWriteSequence()) {
+        if (format.compareToIgnoreCase("TIFF") != 0 && format.compareToIgnoreCase("GIF") != 0) {
             output.close();
             writer.dispose();
             throw new IllegalArgumentException("Cannot write image sequence to " + format);
         }
-
         ImageWriteParam param = writer.getDefaultWriteParam();
 
         if (format.compareToIgnoreCase("TIFF") == 0) {
             param.setCompressionMode(ImageWriteParam.MODE_EXPLICIT);
             //supported compression types: "None", "CCITT RLE", "CCITT T.4", "CCITT T.6", "LZW", "JPEG", "ZLib", "PackBits", "Deflate"
             param.setCompressionType(tiffCompression);
-        } else {
-            try {
-                writer.prepareWriteSequence(null);
-                for (BufferedImage img : imgs) {
-                    writer.writeToSequence(new IIOImage(img, null, null), param);
-                }
-            } finally {
-                // Close stream and dispose writer
-                output.close();
-                writer.dispose();
+        }
+        try {
+            writer.prepareWriteSequence(null);
+            for (BufferedImage img : imgs) {
+                writer.writeToSequence(new IIOImage(img, null, null), param);
             }
+            writer.endWriteSequence();
+        } finally {
+            // Close stream and dispose writer
+            output.close();
+            writer.dispose();
         }
     }
 }
