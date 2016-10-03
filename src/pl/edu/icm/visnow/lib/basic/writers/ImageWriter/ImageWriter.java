@@ -412,7 +412,7 @@ public class ImageWriter extends OutFieldVisualizationModule
                                 raster.setSample(i, h - j - 1, 0, (int) (colors[4 * l] & 0xff));
                                 raster.setSample(i, h - j - 1, 1, (int) (colors[4 * l + 1] & 0xff));
                                 raster.setSample(i, h - j - 1, 2, (int) (colors[4 * l + 2] & 0xff));
-                                raster.setSample(i, h - j - 1, 3, mask.getByte(j * w + i) == 1 ? 255 : 0);
+                                raster.setSample(i, h - j - 1, 3, mask.getByte(j * w + i) == 0 ? 0 : 255);
                             }
                         }
                     } else if (imageType == BufferedImage.TYPE_INT_ARGB && field.getComponent(transparencyParams.getComponentRange().getComponentName()) != null && field.hasMask()) {
@@ -425,7 +425,7 @@ public class ImageWriter extends OutFieldVisualizationModule
                                 raster.setSample(i, h - j - 1, 0, (int) (colors[4 * l] & 0xff));
                                 raster.setSample(i, h - j - 1, 1, (int) (colors[4 * l + 1] & 0xff));
                                 raster.setSample(i, h - j - 1, 2, (int) (colors[4 * l + 2] & 0xff));
-                                raster.setSample(i, h - j - 1, 3, mask.getByte(j * w + i) == 1 ? 255 : (int) (colors[4 * l + 3] & 0xff));
+                                raster.setSample(i, h - j - 1, 3, mask.getByte(j * w + i) == 0 ? 0 : (int) (colors[4 * l + 3] & 0xff));
                             }
                         }
                     } else {
@@ -472,7 +472,7 @@ public class ImageWriter extends OutFieldVisualizationModule
                                 raster.setSample(i, h - j - 1, 0, (int) (colors[s * 4 * w * h + 4 * l] & 0xff));
                                 raster.setSample(i, h - j - 1, 1, (int) (colors[s * 4 * w * h + 4 * l + 1] & 0xff));
                                 raster.setSample(i, h - j - 1, 2, (int) (colors[s * 4 * w * h + 4 * l + 2] & 0xff));
-                                raster.setSample(i, h - j - 1, 3, mask.getByte(j * w + i) == 1 ? 255 : 0);
+                                raster.setSample(i, h - j - 1, 3, mask.getByte(j * w + i) == 0 ? 0 : 255);
                             }
                         }
                     }
@@ -487,7 +487,7 @@ public class ImageWriter extends OutFieldVisualizationModule
                                 raster.setSample(i, h - j - 1, 0, (int) (colors[s * 4 * w * h + 4 * l] & 0xff));
                                 raster.setSample(i, h - j - 1, 1, (int) (colors[s * 4 * w * h + 4 * l + 1] & 0xff));
                                 raster.setSample(i, h - j - 1, 2, (int) (colors[s * 4 * w * h + 4 * l + 2] & 0xff));
-                                raster.setSample(i, h - j - 1, 3, mask.getByte(j * w + i) == 1 ? 255 : (int) (colors[s * 4 * w * h + 4 * l + 3] & 0xff));
+                                raster.setSample(i, h - j - 1, 3, mask.getByte(j * w + i) == 0 ? 0 : (int) (colors[s * 4 * w * h + 4 * l + 3] & 0xff));
                             }
                         }
                     }
