@@ -570,15 +570,29 @@ public class VisNowIrregularFieldWriterCore extends FieldWriterCore
         else
             outFileName = genFileName + ".vnf";
         File outFile = new File(outFileName);
-        if (outFile.exists()) {
-            Object ans = JOptionPane.showConfirmDialog(null, "File exists. Owerwrite?", "", JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
-            if (ans instanceof Integer && (Integer) ans != JOptionPane.YES_OPTION)
-                return false;
-        }
+        
         if (!outFile.getParentFile().canWrite()) {
             JOptionPane.showMessageDialog(null, "Cannot write file (check write permissions)");
             return false;
+        }       
+        if (outFile.exists()) {
+            Object ans = JOptionPane.showConfirmDialog(null, "File "+outFile.getName()+" exists.\nOwerwrite?", "", JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
+            if (ans instanceof Integer && (Integer) ans != JOptionPane.YES_OPTION)
+                return false;
         }
+        
+        File outDataFile;
+        if (ascii) {
+            outDataFile = new File(genFileName + ".txt");
+        } else {
+            outDataFile = new File(genFileName + ".vnd");
+        }
+        if (outDataFile.exists()) {
+            Object ans = JOptionPane.showConfirmDialog(null, "Data file "+outDataFile.getName()+" exists in the selected target directory\nand may be referenced by other VNF files.\nThis operation will overwrite this data file.\nContinue?", "", JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
+            if (ans instanceof Integer && (Integer) ans != JOptionPane.YES_OPTION)
+                return false;
+        }   
+        
 
         try {
             headerWriter = new PrintWriter(new FileOutputStream(outFile));

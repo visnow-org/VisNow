@@ -256,7 +256,7 @@ public class PortPanel extends javax.swing.JComponent
         int returnVal = fileChooser.showSaveDialog(null);
         if (returnVal == JFileChooser.APPROVE_OPTION) {
             String path = VNFileChooser.filenameWithExtenstionAddedIfNecessary(fileChooser.getSelectedFile(), new FileNameExtensionFilter("", "vnf", "VNF"));
-            VisNow.get().getMainConfig().setLastDataPath(path, FieldWriter.class);
+            VisNow.get().getMainConfig().setLastDataPath(path.substring(0,path.lastIndexOf(File.separator)), FieldWriter.class);
             if (VisNowFieldWriter.writeField(((VNField) obj).getField(), path, asAscii, false)) {
                 VisNow.get().userMessageSend(new UserMessage("VisNow", "", "Field successfully written", "", Level.INFO));
             } else {
