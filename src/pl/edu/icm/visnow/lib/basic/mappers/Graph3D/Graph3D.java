@@ -106,7 +106,7 @@ public class Graph3D extends OutFieldVisualizationModule
     {
         return new Parameter[]{
             new Parameter<>(COMPONENT, 0),
-            new Parameter<>(SCALE, new float[] {-1f, 0f, 1f}),
+            new Parameter<>(SCALE, new float[]{-1f, 0f, 1f}),
             new Parameter<>(Z_FROM_DATA, false),
             new Parameter<>(ADJUSTING, false),
             new Parameter<>(META_FIELD_IS_AFFINE_XYZ, false),
@@ -205,7 +205,7 @@ public class Graph3D extends OutFieldVisualizationModule
             }
         }
         outRegularField.setCurrentCoords(coords);
-     
+        outRegularField.setPreferredExtents(outRegularField.getExtents());
         if (p.get(Z_FROM_DATA) && inField.isAffineXYZ(false)) {
             //find which axis is "3D"?
             float[] v0 = inField.getAffine()[0];
