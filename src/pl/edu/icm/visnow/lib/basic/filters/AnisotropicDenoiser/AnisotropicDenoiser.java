@@ -38,6 +38,7 @@
 //</editor-fold>
 package pl.edu.icm.visnow.lib.basic.filters.AnisotropicDenoiser;
 
+import java.util.ArrayList;
 import static org.apache.commons.math3.util.FastMath.*;
 
 import java.util.Arrays;
@@ -162,13 +163,10 @@ public class AnisotropicDenoiser extends OutFieldVisualizationModule
             new Parameter<>(COMPUTE_WEIGHTS, false),
             new Parameter<>(COMPUTE_ONLY_WEIGHTS, false),
             new Parameter<>(RUNNING_MESSAGE, NO_RUN),
-            
             new Parameter<>(META_INPUT_FIELD_COMPONENT_NAMES, new String[]{"component1"}),
             new Parameter<>(META_ANISOTROPY_FIELD_COMPONENT_NAMES, new String[]{"anisotropy1"}),
-            
             new Parameter<>(META_INPUT_FIELD_SCALAR_COMPONENT_NAMES, new String[]{"component1"}),
             new Parameter<>(META_ANISOTROPY_FIELD_SCALAR_COMPONENT_NAMES, new String[]{"anisotropy1"}),
-            
             new Parameter<>(META_COMPONENT_EXTENTS, new double[][]{{1.0, 0.0}})
         };
     }
@@ -193,7 +191,7 @@ public class AnisotropicDenoiser extends OutFieldVisualizationModule
     private void resetParameters()
     {
         // Be sure parameters are not active!
-        
+
         parameters.set(PRESMOOTH, getInputFirstValue("anisotropyField") == null);
 
         // Smart initialize "components" array.
@@ -228,8 +226,7 @@ public class AnisotropicDenoiser extends OutFieldVisualizationModule
         if (anisotropyField != null) {
             parameters.set(META_ANISOTROPY_FIELD_COMPONENT_NAMES, Arrays.copyOf(anisotropyField.getComponentNames(), anisotropyField.getComponentNames().length));
             parameters.set(META_ANISOTROPY_FIELD_SCALAR_COMPONENT_NAMES, Arrays.copyOf(anisotropyField.getScalarComponentNames(), anisotropyField.getScalarComponentNames().length));
-        }
-        else {
+        } else {
             parameters.set(META_ANISOTROPY_FIELD_COMPONENT_NAMES, Arrays.copyOf(inField.getComponentNames(), inField.getComponentNames().length));
             parameters.set(META_ANISOTROPY_FIELD_SCALAR_COMPONENT_NAMES, Arrays.copyOf(inField.getScalarComponentNames(), inField.getScalarComponentNames().length));
         }
@@ -239,7 +236,7 @@ public class AnisotropicDenoiser extends OutFieldVisualizationModule
         parameters.set(SLOPE1, inField != null ? (float) (inField.getComponent(components[0][0]).getPreferredMaxValue() - inField.getComponent(components[0][1]).getPreferredMinValue()) : 1.0f);
 
     }
-    
+
     private void validateParametersAndSetSmart(boolean resetParameters, boolean inFieldIsNew)
     {
         parameters.setParameterActive(false);
@@ -282,7 +279,7 @@ public class AnisotropicDenoiser extends OutFieldVisualizationModule
                 components = parameters.get(COMPONENTS);
                 parameters.set(SLOPE1, inField != null ? (float) (inField.getComponent(components[0][0]).getPreferredMaxValue() - inField.getComponent(components[0][1]).getPreferredMinValue()) : 1.0f);
             }
-            
+
             if (resetAnyway)
                 resetParameters();
         }
@@ -305,7 +302,7 @@ public class AnisotropicDenoiser extends OutFieldVisualizationModule
 //                anisotropyFieldComponentNames[i] += " (presmoothed)";
             parameters.set(META_ANISOTROPY_FIELD_COMPONENT_NAMES, inField.getComponentNames());
         }
-        
+
         parameters.set(META_ANISOTROPY_FIELD_SCALAR_COMPONENT_NAMES, anisotropyFieldComponentNames);
         double[][] componentsExtents = new double[inField.getNComponents()][2];
         for (int i = 0; i < inField.getNComponents(); ++i) {
@@ -313,7 +310,7 @@ public class AnisotropicDenoiser extends OutFieldVisualizationModule
             componentsExtents[i][1] = inField.getComponent(i).getPreferredMinValue();
         }
         parameters.set(META_COMPONENT_EXTENTS, componentsExtents);
-       
+
         parameters.setParameterActive(true);
     }
 
@@ -334,7 +331,7 @@ public class AnisotropicDenoiser extends OutFieldVisualizationModule
 
     private int nNumericComponents = 0;
     int[][] presmoothedComponents = {{0, 0}};
-    
+
     private RegularField presmooth(Parameters p)
     {
         nNumericComponents = 0;
@@ -352,8 +349,8 @@ public class AnisotropicDenoiser extends OutFieldVisualizationModule
         FloatLargeArray[] outArrays = new FloatLargeArray[nNumericComponents];
         for (int l = 0; l < inField.getNComponents(); l++)
             outArrays[l] = new FloatLargeArray(inField.getComponent(presmoothedComponents[l][0]).getRawArray().length());
-        AnisotropicDenoisingParams pp = new AnisotropicDenoisingParams(AnisotropicDenoisingParams.MEDIAN, (int)(1.5 * r), r, 1, presmoothedComponents);
-        
+        AnisotropicDenoisingParams pp = new AnisotropicDenoisingParams(AnisotropicDenoisingParams.MEDIAN, (int) (1.5 * r), r, 1, presmoothedComponents);
+
         RegularField presmoothedField = null;
         if (p.get(BY_SLICE)) {
             int[] dims = inField.getDims();
@@ -361,55 +358,52 @@ public class AnisotropicDenoiser extends OutFieldVisualizationModule
             int nSlices = dims[dims.length - 1];
             for (int sl = 0; sl < nSlices; sl++) {
                 RegularField slice = SliceRegularField.sliceField(inField, dims.length - 1, sl);
-                RegularField presmoothedSlice = 
-                        p.get(PRESMOOTH_METHOD) == MEDIAN ?
-                        medianCompute.computePresmoothing(slice, pp) :
-                        FieldSmoothDown.smoothDownToFloat(slice, 1, r, VisNow.availableProcessors()) ;
+                RegularField presmoothedSlice
+                        = p.get(PRESMOOTH_METHOD) == MEDIAN
+                        ? medianCompute.computePresmoothing(slice, pp)
+                        : FieldSmoothDown.smoothDownToFloat(slice, 1, r, VisNow.availableProcessors());
                 for (int l = 0; l < nNumericComponents; l++) {
-                        long len = presmoothedSlice.getComponent(l).getRawArray().length();
-                        LargeArrayUtils.arraycopy(presmoothedSlice.getComponent(l).getRawFloatArray(), 0, outArrays[l], sl * len, len);
+                    long len = presmoothedSlice.getComponent(l).getRawArray().length();
+                    LargeArrayUtils.arraycopy(presmoothedSlice.getComponent(l).getRawFloatArray(), 0, outArrays[l], sl * len, len);
                 }
             }
             for (int l = 0; l < inField.getNComponents(); l++) {
                 int component = presmoothedComponents[l][0];
-                presmoothedField.addComponent(DataArray.create(outArrays[l], 
+                presmoothedField.addComponent(DataArray.create(outArrays[l],
                                                                inField.getComponent(component).getVectorLength(),
                                                                inField.getComponent(component).getName()));
             }
-        }
-        else {
-            if (p.get(PRESMOOTH_METHOD) == MEDIAN)
-                presmoothedField = medianCompute.computePresmoothing(inField, pp);
-            else
-                presmoothedField = FieldSmoothDown.smoothDownToFloat(inField, 1, (float) parameters.get(PRESMOOTH_RADIUS), VisNow.availableProcessors());
-        }
+        } else if (p.get(PRESMOOTH_METHOD) == MEDIAN)
+            presmoothedField = medianCompute.computePresmoothing(inField, pp);
+        else
+            presmoothedField = FieldSmoothDown.smoothDownToFloat(inField, 1, (float) parameters.get(PRESMOOTH_RADIUS), VisNow.availableProcessors());
         return presmoothedField;
     }
-    
-    
+
     private RegularField anisotropicallySmooth(Parameters clonedParameters, RegularField inField, RegularField anisotropyField, ProgressAgent progressAgent)
     {
         RegularField outField = null;
         RegularField tmpField = null;
         RegularField tmpAnisotropy = anisotropyField;
         switch (clonedParameters.get(METHOD)) {
-        case AVERAGE:
-            if (clonedParameters.get(RESOURCE) == CPU || !VisNow.hasCudaDevice()) {
+            case AVERAGE:
+                if (clonedParameters.get(RESOURCE) == CPU || !VisNow.hasCudaDevice()) {
+                    for (int i = 0; i < clonedParameters.get(ITERATIONS); i++) {
+                        tmpField = averageCompute.compute(inField, tmpAnisotropy, currentParameters, progressAgent);
+                        tmpAnisotropy = tmpField;
+                    }
+                    outField = tmpField;
+                } else
+                    /* Number of iterations is passed via "currentParams" here. */
+                    outField = averageComputeWithCuda.compute(inField, anisotropyField, currentParameters, progressAgent);
+                break;
+            case MEDIAN:
                 for (int i = 0; i < clonedParameters.get(ITERATIONS); i++) {
-                    tmpField = averageCompute.compute(inField, tmpAnisotropy, currentParameters, progressAgent);
+                    tmpField = medianCompute.compute(inField, tmpAnisotropy, currentParameters, progressAgent);
                     tmpAnisotropy = tmpField;
                 }
                 outField = tmpField;
-            } else
-                /* Number of iterations is passed via "currentParams" here. */
-                outField = averageComputeWithCuda.compute(tmpField, anisotropyField, currentParameters, progressAgent);
-            break;
-        case MEDIAN:
-            for (int i = 0; i < clonedParameters.get(ITERATIONS); i++) {
-                tmpField = medianCompute.compute(inField, tmpAnisotropy, currentParameters, progressAgent);
-                tmpAnisotropy = tmpField;
-                }
-            break;
+                break;
         }
         return outField;
     }
@@ -430,62 +424,65 @@ public class AnisotropicDenoiser extends OutFieldVisualizationModule
 
         // Start the timer.
         long t0 = System.currentTimeMillis();
-        
+
         long lastDimensionLength = inField.getDims()[inField.getDimNum() - 1];
         ProgressAgent progressAgent = getProgressAgent(lastDimensionLength * clonedParameters.get(ITERATIONS) * currentParameters.getComponentsNumber());
-                
-        
+
+        ArrayList<DataArray> components = new ArrayList<>();
+        for (int[] getter : clonedParameters.get(COMPONENTS)) {
+            components.add(inField.getComponent(getter[0]));
+        }
+
         if (clonedParameters.get(BY_SLICE)) {
             int[] dims = inField.getDims();
-                outField = new RegularField(dims);
+            outField = new RegularField(dims);
             int nSlices = dims[dims.length - 1];
-            LargeArray[] outArrays = new LargeArray[inField.getNComponents()];
-            for (int component = 0; component < inField.getNComponents(); component++)
+            LargeArray[] outArrays = new LargeArray[components.size()];
+            for (int component = 0; component < components.size(); component++)
                 if (inField.getComponent(component).isNumeric()) {
                     LargeArray in = inField.getComponent(component).getRawArray();
                     outArrays[component] = LargeArrayUtils.create(in.getType(), inField.getComponent(component).getRawArray().length());
                 }
             for (int sl = 0; sl < nSlices; sl++) {
                 RegularField slice = SliceRegularField.sliceField(inField, dims.length - 1, sl);
-                RegularField anisoSlice  = SliceRegularField.sliceField(anisotropyField, dims.length - 1, sl);
+                RegularField anisoSlice = SliceRegularField.sliceField(anisotropyField, dims.length - 1, sl);
                 RegularField smoothedSlice = anisotropicallySmooth(clonedParameters, slice, anisoSlice, progressAgent);
-                for (int component = 0, cmp = 0; component < inField.getNComponents(); component++) {
-                    if (inField.getComponent(component).isNumeric()) {
-                        
+                for (int component = 0, cmp = 0; component < components.size(); component++) {
+                    if (inField.getComponent(component).isNumeric() && smoothedSlice != null) {
+
                         long l = smoothedSlice.getComponent(cmp).getRawArray().length();
                         switch (inField.getComponent(component).getType()) {
-                        case FIELD_DATA_BYTE:
-                            LargeArrayUtils.arraycopy((UnsignedByteLargeArray)smoothedSlice.getComponent(cmp).getRawArray(), 0, 
-                                                      (UnsignedByteLargeArray)outArrays[component], sl * l, l);
-                            break;
-                        case FIELD_DATA_SHORT:
-                            LargeArrayUtils.arraycopy((ShortLargeArray)smoothedSlice.getComponent(cmp).getRawArray(), 0, 
-                                                      (ShortLargeArray)outArrays[component], sl * l, l);
-                            break;
-                        case FIELD_DATA_INT:
-                            LargeArrayUtils.arraycopy((IntLargeArray)smoothedSlice.getComponent(cmp).getRawArray(), 0, 
-                                                      (IntLargeArray)outArrays[component], sl * l, l);
-                            break;
-                        case FIELD_DATA_FLOAT:
-                            LargeArrayUtils.arraycopy((FloatLargeArray)smoothedSlice.getComponent(cmp).getRawArray(), 0, 
-                                                      (FloatLargeArray)outArrays[component], sl * l, l);
-                            break;
-                        case FIELD_DATA_DOUBLE:
-                            LargeArrayUtils.arraycopy((DoubleLargeArray)smoothedSlice.getComponent(cmp).getRawArray(), 0, 
-                                                      (DoubleLargeArray)outArrays[component], sl * l, l);
-                            break;
+                            case FIELD_DATA_BYTE:
+                                LargeArrayUtils.arraycopy((UnsignedByteLargeArray) smoothedSlice.getComponent(cmp).getRawArray(), 0,
+                                                          (UnsignedByteLargeArray) outArrays[component], sl * l, l);
+                                break;
+                            case FIELD_DATA_SHORT:
+                                LargeArrayUtils.arraycopy((ShortLargeArray) smoothedSlice.getComponent(cmp).getRawArray(), 0,
+                                                          (ShortLargeArray) outArrays[component], sl * l, l);
+                                break;
+                            case FIELD_DATA_INT:
+                                LargeArrayUtils.arraycopy((IntLargeArray) smoothedSlice.getComponent(cmp).getRawArray(), 0,
+                                                          (IntLargeArray) outArrays[component], sl * l, l);
+                                break;
+                            case FIELD_DATA_FLOAT:
+                                LargeArrayUtils.arraycopy((FloatLargeArray) smoothedSlice.getComponent(cmp).getRawArray(), 0,
+                                                          (FloatLargeArray) outArrays[component], sl * l, l);
+                                break;
+                            case FIELD_DATA_DOUBLE:
+                                LargeArrayUtils.arraycopy((DoubleLargeArray) smoothedSlice.getComponent(cmp).getRawArray(), 0,
+                                                          (DoubleLargeArray) outArrays[component], sl * l, l);
+                                break;
                         }
                         cmp += 1;
                     }
                 }
             }
-            for (int component = 0; component < inField.getNComponents(); component++)
+            for (int component = 0; component < components.size(); component++)
                 if (inField.getComponent(component).isNumeric())
-                    outField.addComponent(DataArray.create(outArrays[component], 
-                                          inField.getComponent(component).getVectorLength(),
-                                          inField.getComponent(component).getName()));
-        }
-        else
+                    outField.addComponent(DataArray.create(outArrays[component],
+                                                           inField.getComponent(component).getVectorLength(),
+                                                           inField.getComponent(component).getName()));
+        } else
             outField = anisotropicallySmooth(clonedParameters, inField, anisotropyField, progressAgent);
 
         // Log the time of computation.
@@ -530,7 +527,7 @@ public class AnisotropicDenoiser extends OutFieldVisualizationModule
                 DataArray anisoArr = anisotropyField.getComponent(anisotropyComponent);
                 anisoVlen = anisoArr.getVectorLength();
                 if (anisoVlen == 1 || anisoVlen == dims.length)
-                    aniso = (float[])anisoArr.getRawArray().getData();
+                    aniso = (float[]) anisoArr.getRawArray().getData();
             }
             float[] data = new float[(int) inField.getNNodes()];
             for (int i = 0; i < data.length; i++)
@@ -606,7 +603,6 @@ public class AnisotropicDenoiser extends OutFieldVisualizationModule
             this.switchPanelToGUI();
 
             // 1. Get input fields from ports, and check, whether parameters or GUI should reset.
-
             RegularField newInField = ((VNRegularField) getInputFirstValue("inField")).getField();
             RegularField newAnisotropyField = null;
 
@@ -626,10 +622,10 @@ public class AnisotropicDenoiser extends OutFieldVisualizationModule
                 if (anisotropyField != null)
                     isDifferentAnisotropyField = !Arrays.equals(newInField.getDims(), newAnisotropyField.getDims());
             }
-            
+
             isDifferentAnisotropyInputField = newAnisotropyField != anisotropyInputField;
             anisotropyInputField = newAnisotropyField;
-                    
+
             boolean isDifferentInField = false;
 
             // Reset due to "dims", if not using "anisotropyField" at all.
@@ -641,15 +637,14 @@ public class AnisotropicDenoiser extends OutFieldVisualizationModule
 
             // Needed by "RunButton" to know, whether to set itself to pending state.
             boolean isNewInputOrAnisotropyField = !isFromVNA() && (newInField != inField || isDifferentAnisotropyField || isDifferentAnisotropyInputField);
-            
+
             // Needed to reset some parameters.
             boolean isNewInputField = !isFromVNA() && newInField != inField;
-            
+
             inField = newInField;
             anisotropyField = newAnisotropyField;
 
             // 2. Validate parameters.
-            
             Parameters p;
             synchronized (parameters) {
                 validateParametersAndSetSmart(isDifferentField, isNewInputField);
@@ -658,7 +653,6 @@ public class AnisotropicDenoiser extends OutFieldVisualizationModule
             }
 
             // 3. Update GUI (GUI doesn't change clonedParameters! Assuming correct set of clonedParameters).
-
             notifyGUIs(p, isFromVNA() || isDifferentField, isFromVNA() || isNewInputOrAnisotropyField);
 
             RegularField outWeights = null;
@@ -668,16 +662,15 @@ public class AnisotropicDenoiser extends OutFieldVisualizationModule
                 runQueue = Math.max(runQueue - 1, 0); // Can run (-> decreased) in "run dynamically" mode on input attach or new inField data.
 
                 // 4. Run computation and propagate.
-
                 if (p.get(PRESMOOTH))
                     anisotropyField = presmooth(p);
-                    
+
                 if (p.get(COMPUTE_WEIGHTS))
                     outWeights = computeWeights(p);
-                
+
                 if (!p.get(COMPUTE_ONLY_WEIGHTS))
                     outRegularField = computeOutField(p);
-                
+
                 // Set both output fields.
                 // Main output field.
                 if (outRegularField == null)

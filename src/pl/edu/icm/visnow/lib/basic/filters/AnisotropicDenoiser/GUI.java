@@ -82,6 +82,7 @@ public class GUI extends JPanel
 
     boolean slopeSliderActive = true;
     boolean weightsOnlyActive = true;
+    private boolean isGradientChangeByUser = false;
 
     /*
      * Creates new form InterpolateFieldUI
@@ -133,7 +134,8 @@ public class GUI extends JPanel
                     //parameters.set(COMPONENTS, components);
 
                     double[][] componentExtents = parameterProxy.get(META_COMPONENT_EXTENTS);
-                    gradientSlopeSlider.setValue(componentExtents[components[0][0]][0] - componentExtents[components[0][0]][1]);
+                    if (!isGradientChangeByUser)
+                        gradientSlopeSlider.setValue(componentExtents[components[0][0]][0] - componentExtents[components[0][0]][1]);
                     parameterProxy.set(COMPONENTS, components, SLOPE1, (float) gradientSlopeSlider.getValue());
 
                     componentChooserTableActive = true;
@@ -545,6 +547,7 @@ public class GUI extends JPanel
 
     private void gradientSlopeSliderUserChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt) {//GEN-FIRST:event_gradientSlopeSliderUserChangeAction
         parameterProxy.set(SLOPE1, (Float) gradientSlopeSlider.getValue());
+        isGradientChangeByUser = true;
     }//GEN-LAST:event_gradientSlopeSliderUserChangeAction
 
     private void radiusSliderUserChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt) {//GEN-FIRST:event_radiusSliderUserChangeAction
@@ -603,7 +606,7 @@ public class GUI extends JPanel
     {
         parameterProxy.set(PRESMOOTH_METHOD, averagePresmoothButton.isSelected() ? AVERAGE : MEDIAN);
     }
-    
+
     void update(ParameterProxy p, boolean resetFully, boolean setRunButtonPending)
     {
         // No full resets should be needed.
@@ -621,6 +624,8 @@ public class GUI extends JPanel
             presmoothIndicator.setEnabled(false);
             presmoothDiameterSpinner.setEnabled(false);
         }
+        if(resetFully)
+            isGradientChangeByUser = false;
 
         radiusSlider.setValue(p.get(RADIUS));
         slopeSlider.setValue(p.get(SLOPE));

@@ -64,7 +64,7 @@ public class AnisotropicWeightedAverageCompute extends AbstractAnisotropicWeight
     private float[] anisotropy;
 
     private int anisotropyVlen;
-    
+
     private ProgressAgent progressAgent;
 
     @Override
@@ -101,14 +101,17 @@ public class AnisotropicWeightedAverageCompute extends AbstractAnisotropicWeight
             int anisotropyComponent = params.getAnisotropyComponent(nComponent);
             DataArray dataArr = inField.getComponent(component);
             LOGGER.info("averaging component " + component + "(" + dataArr.getName() + ")");
-            if (anisotropyComponent < 0 || anisotropyField  == null || anisotropyField.getComponent(anisotropyComponent) == null) {
+            if (anisotropyComponent < 0 || anisotropyField == null || anisotropyField.getComponent(anisotropyComponent) == null) {
                 anisotropy = null;
             } else {
                 DataArray anisotropyArr = anisotropyField.getComponent(anisotropyComponent);
                 anisotropyVlen = anisotropyArr.getVectorLength();
                 if (anisotropyVlen != 1 && anisotropyVlen != dims.length)
                     return null;
-                anisotropy = (float[])anisotropyArr.getRawArray().getData();
+                if (anisotropyArr.getType() == DataArrayType.FIELD_DATA_FLOAT)
+                    anisotropy = (float[]) anisotropyArr.getRawArray().getData();
+                else
+                    anisotropy = anisotropyArr.getRawFloatArray().getData(); //copy of data
                 LOGGER.info(" with anisotropy component " + anisotropyComponent + "(" + anisotropyArr.getName() + ")");
             }
             vlen = dataArr.getVectorLength();
@@ -116,7 +119,7 @@ public class AnisotropicWeightedAverageCompute extends AbstractAnisotropicWeight
             DataArray typedOutput = null;
             switch (dataArr.getType()) {
                 case FIELD_DATA_BYTE:
-                    byte[] inBData = (byte[])dataArr.getRawArray().getData();
+                    byte[] inBData = (byte[]) dataArr.getRawArray().getData();
                     byte[] outBData = new byte[outNdata * vlen];
                     for (int i = 0; i < workThreads.length; i++) {
                         workThreads[i] = new Thread(new FilterArray(vlen, nThreads, i,
@@ -129,14 +132,14 @@ public class AnisotropicWeightedAverageCompute extends AbstractAnisotropicWeight
                         } catch (InterruptedException e) {
                         }
                     typedOutput = DataArray.create(outBData, vlen, dataArr.getName());
-                    typedOutput.setPreferredRanges(dataArr.getPreferredMinValue(), 
-                                                   dataArr.getPreferredMaxValue(), 
-                                                   dataArr.getPreferredPhysMinValue(), 
+                    typedOutput.setPreferredRanges(dataArr.getPreferredMinValue(),
+                                                   dataArr.getPreferredMaxValue(),
+                                                   dataArr.getPreferredPhysMinValue(),
                                                    dataArr.getPreferredPhysMaxValue());
                     outField.addComponent(typedOutput);
                     break;
                 case FIELD_DATA_SHORT:
-                    short[] inSData = (short[])dataArr.getRawArray().getData();
+                    short[] inSData = (short[]) dataArr.getRawArray().getData();
                     short[] outSData = new short[outNdata * vlen];
                     for (int i = 0; i < workThreads.length; i++) {
                         workThreads[i] = new Thread(new FilterArray(vlen, nThreads, i,
@@ -149,14 +152,14 @@ public class AnisotropicWeightedAverageCompute extends AbstractAnisotropicWeight
                         } catch (InterruptedException e) {
                         }
                     typedOutput = DataArray.create(outSData, vlen, dataArr.getName());
-                    typedOutput.setPreferredRanges(dataArr.getPreferredMinValue(), 
-                                                   dataArr.getPreferredMaxValue(), 
-                                                   dataArr.getPreferredPhysMinValue(), 
+                    typedOutput.setPreferredRanges(dataArr.getPreferredMinValue(),
+                                                   dataArr.getPreferredMaxValue(),
+                                                   dataArr.getPreferredPhysMinValue(),
                                                    dataArr.getPreferredPhysMaxValue());
                     outField.addComponent(typedOutput);
                     break;
                 case FIELD_DATA_INT:
-                    int[] inIData = (int[])dataArr.getRawArray().getData();
+                    int[] inIData = (int[]) dataArr.getRawArray().getData();
                     int[] outIData = new int[outNdata * vlen];
                     for (int i = 0; i < workThreads.length; i++) {
                         workThreads[i] = new Thread(new FilterArray(vlen, nThreads, i,
@@ -169,14 +172,14 @@ public class AnisotropicWeightedAverageCompute extends AbstractAnisotropicWeight
                         } catch (InterruptedException e) {
                         }
                     typedOutput = DataArray.create(outIData, vlen, dataArr.getName());
-                    typedOutput.setPreferredRanges(dataArr.getPreferredMinValue(), 
-                                                   dataArr.getPreferredMaxValue(), 
-                                                   dataArr.getPreferredPhysMinValue(), 
+                    typedOutput.setPreferredRanges(dataArr.getPreferredMinValue(),
+                                                   dataArr.getPreferredMaxValue(),
+                                                   dataArr.getPreferredPhysMinValue(),
                                                    dataArr.getPreferredPhysMaxValue());
                     outField.addComponent(typedOutput);
                     break;
                 case FIELD_DATA_FLOAT:
-                    float[] inFData = (float[])dataArr.getRawArray().getData();
+                    float[] inFData = (float[]) dataArr.getRawArray().getData();
                     float[] outFData = new float[outNdata * vlen];
                     for (int i = 0; i < workThreads.length; i++) {
                         workThreads[i] = new Thread(new FilterArray(vlen, nThreads, i,
@@ -189,14 +192,14 @@ public class AnisotropicWeightedAverageCompute extends AbstractAnisotropicWeight
                         } catch (InterruptedException e) {
                         }
                     typedOutput = DataArray.create(outFData, vlen, dataArr.getName());
-                    typedOutput.setPreferredRanges(dataArr.getPreferredMinValue(), 
-                                                   dataArr.getPreferredMaxValue(), 
-                                                   dataArr.getPreferredPhysMinValue(), 
+                    typedOutput.setPreferredRanges(dataArr.getPreferredMinValue(),
+                                                   dataArr.getPreferredMaxValue(),
+                                                   dataArr.getPreferredPhysMinValue(),
                                                    dataArr.getPreferredPhysMaxValue());
                     outField.addComponent(typedOutput);
                     break;
                 case FIELD_DATA_DOUBLE:
-                    double[] inDData = (double[])dataArr.getRawArray().getData();
+                    double[] inDData = (double[]) dataArr.getRawArray().getData();
                     double[] outDData = new double[outNdata * vlen];
                     for (int i = 0; i < workThreads.length; i++) {
                         workThreads[i] = new Thread(new FilterArray(vlen, nThreads, i,
@@ -209,9 +212,9 @@ public class AnisotropicWeightedAverageCompute extends AbstractAnisotropicWeight
                         } catch (InterruptedException e) {
                         }
                     typedOutput = DataArray.create(outDData, vlen, dataArr.getName());
-                    typedOutput.setPreferredRanges(dataArr.getPreferredMinValue(), 
-                                                   dataArr.getPreferredMaxValue(), 
-                                                   dataArr.getPreferredPhysMinValue(), 
+                    typedOutput.setPreferredRanges(dataArr.getPreferredMinValue(),
+                                                   dataArr.getPreferredMaxValue(),
+                                                   dataArr.getPreferredPhysMinValue(),
                                                    dataArr.getPreferredPhysMaxValue());
                     outField.addComponent(typedOutput);
                     break;
@@ -333,22 +336,22 @@ public class AnisotropicWeightedAverageCompute extends AbstractAnisotropicWeight
                                     // r = sw = s = 0.f;
                                     r = sw = 0.f;
                                     switch (type) {
-                                    case FIELD_DATA_BYTE:
-                                        for (int k = kl; k <= ku; k++)
-                                            for (int j = jl; j <= ju; j++)
-                                                for (int i = il, 
-                                                         n = ((k0 + k) * dims[1] + j + j0) * dims[0] + i0 + il, 
-                                                         p = k * k + j * j; 
-                                                     i <= iu; 
-                                                     i++, n++) {
-                                                    rr = inBData[n * vlen + v] & 0xff;
-                                                    w = exp( -(p + i * i) / slope);
-                                                    double av = 0;
-                                                    for (int l = 0; l < anisotropyVlen; l++) {
-                                                        float avl = anisotropy[n0 * anisotropyVlen + l] - anisotropy[n * anisotropyVlen + l];
-                                                        av += avl * avl;
-                                                    }
-                                                    w *= exp(-av / slope1);
+                                        case FIELD_DATA_BYTE:
+                                            for (int k = kl; k <= ku; k++)
+                                                for (int j = jl; j <= ju; j++)
+                                                    for (int i = il,
+                                                            n = ((k0 + k) * dims[1] + j + j0) * dims[0] + i0 + il,
+                                                            p = k * k + j * j;
+                                                            i <= iu;
+                                                            i++, n++) {
+                                                        rr = inBData[n * vlen + v] & 0xff;
+                                                        w = exp(-(p + i * i) / slope);
+                                                        double av = 0;
+                                                        for (int l = 0; l < anisotropyVlen; l++) {
+                                                            float avl = anisotropy[n0 * anisotropyVlen + l] - anisotropy[n * anisotropyVlen + l];
+                                                            av += avl * avl;
+                                                        }
+                                                        w *= exp(-av / slope1);
 //                                                    w = 0;
 //                                                    if (anisotropy != null) {
 //                                                        if (anisotropyVlen > 1)
@@ -359,107 +362,107 @@ public class AnisotropicWeightedAverageCompute extends AbstractAnisotropicWeight
 //                                                            w = anisotropy[n0] - anisotropy[n];
 //                                                    }
 //                                                    w = (float) (exp(-w * w / slope1 - (p + i * i) / slope));
-                                                    r += rr * w;
-                                                    sw += w;
-                                                }
-                                        outBData[m] = (byte) ((int)(r / sw) & 0xff);
-                                        break;
-                                    case FIELD_DATA_SHORT:
-                                        for (int k = kl; k <= ku; k++)
-                                            for (int j = jl; j <= ju; j++)
-                                                for (int i = il, 
-                                                         n = ((k0 + k) * dims[1] + j + j0) * dims[0] + i0 + il, 
-                                                         p = k * k + j * j; 
-                                                     i <= iu; 
-                                                     i++, n++) {
-                                                    w = 0;
-                                                    if (anisotropy != null) {
-                                                        if (anisotropyVlen > 1)
-                                                            w = k * anisotropy[n0 * anisotropyVlen + 2] +
-                                                                    j * anisotropy[n0 * anisotropyVlen + 1] +
-                                                                    i * anisotropy[n0 * anisotropyVlen];
-                                                        else
-                                                            w = anisotropy[n0] - anisotropy[n];
+                                                        r += rr * w;
+                                                        sw += w;
                                                     }
-                                                    w = (float) (exp(-w * w / slope1 - (p + i * i) / slope));
-                                                    r += inSData[n * vlen + v] * w;
-                                                    // s += inSData[n * vlen + v] * inSData[n * vlen + v] * w;
-                                                    sw += w;
-                                                }
-                                        outSData[m] = (short) (r / sw);
-                                        break;
-                                    case FIELD_DATA_INT:
-                                        for (int k = kl; k <= ku; k++)
-                                            for (int j = jl; j <= ju; j++)
-                                                for (int i = il, 
-                                                         n = ((k0 + k) * dims[1] + j + j0) * dims[0] + i0 + il, 
-                                                         p = k * k + j * j; 
-                                                     i <= iu; 
-                                                     i++, n++) {
-                                                    w = 0;
-                                                    if (anisotropy != null) {
-                                                        if (anisotropyVlen > 1)
-                                                            w = k * anisotropy[n0 * anisotropyVlen + 2] +
-                                                                    j * anisotropy[n0 * anisotropyVlen + 1] +
-                                                                    i * anisotropy[n0 * anisotropyVlen];
-                                                        else
-                                                            w = anisotropy[n0] - anisotropy[n];
+                                            outBData[m] = (byte) ((int) (r / sw) & 0xff);
+                                            break;
+                                        case FIELD_DATA_SHORT:
+                                            for (int k = kl; k <= ku; k++)
+                                                for (int j = jl; j <= ju; j++)
+                                                    for (int i = il,
+                                                            n = ((k0 + k) * dims[1] + j + j0) * dims[0] + i0 + il,
+                                                            p = k * k + j * j;
+                                                            i <= iu;
+                                                            i++, n++) {
+                                                        w = 0;
+                                                        if (anisotropy != null) {
+                                                            if (anisotropyVlen > 1)
+                                                                w = k * anisotropy[n0 * anisotropyVlen + 2] +
+                                                                        j * anisotropy[n0 * anisotropyVlen + 1] +
+                                                                        i * anisotropy[n0 * anisotropyVlen];
+                                                            else
+                                                                w = anisotropy[n0] - anisotropy[n];
+                                                        }
+                                                        w = (float) (exp(-w * w / slope1 - (p + i * i) / slope));
+                                                        r += inSData[n * vlen + v] * w;
+                                                        // s += inSData[n * vlen + v] * inSData[n * vlen + v] * w;
+                                                        sw += w;
                                                     }
-                                                    w = (float) (exp(-w * w / slope1 - (p + i * i) / slope));
-                                                    r += inIData[n * vlen + v] * w;
-                                                    // s += inIData[n * vlen + v] * inIData[n * vlen + v] * w;
-                                                    sw += w;
-                                                }
-                                        outIData[m] = (int) (r / sw);
-                                        break;
-                                    case FIELD_DATA_FLOAT:
-                                        for (int k = kl; k <= ku; k++)
-                                            for (int j = jl; j <= ju; j++)
-                                                for (int i = il, 
-                                                         n = ((k0 + k) * dims[1] + j + j0) * dims[0] + i0 + il, 
-                                                         p = k * k + j * j; 
-                                                     i <= iu; 
-                                                     i++, n++) {
-                                                    w = 0;
-                                                    if (anisotropy != null) {
-                                                        if (anisotropyVlen > 1)
-                                                            w = k * anisotropy[n0 * anisotropyVlen + 2] +
-                                                                    j * anisotropy[n0 * anisotropyVlen + 1] +
-                                                                    i * anisotropy[n0 * anisotropyVlen];
-                                                        else
-                                                            w = anisotropy[n0] - anisotropy[n];
+                                            outSData[m] = (short) (r / sw);
+                                            break;
+                                        case FIELD_DATA_INT:
+                                            for (int k = kl; k <= ku; k++)
+                                                for (int j = jl; j <= ju; j++)
+                                                    for (int i = il,
+                                                            n = ((k0 + k) * dims[1] + j + j0) * dims[0] + i0 + il,
+                                                            p = k * k + j * j;
+                                                            i <= iu;
+                                                            i++, n++) {
+                                                        w = 0;
+                                                        if (anisotropy != null) {
+                                                            if (anisotropyVlen > 1)
+                                                                w = k * anisotropy[n0 * anisotropyVlen + 2] +
+                                                                        j * anisotropy[n0 * anisotropyVlen + 1] +
+                                                                        i * anisotropy[n0 * anisotropyVlen];
+                                                            else
+                                                                w = anisotropy[n0] - anisotropy[n];
+                                                        }
+                                                        w = (float) (exp(-w * w / slope1 - (p + i * i) / slope));
+                                                        r += inIData[n * vlen + v] * w;
+                                                        // s += inIData[n * vlen + v] * inIData[n * vlen + v] * w;
+                                                        sw += w;
                                                     }
-                                                    w = (float) (exp(-w * w / slope1 - (p + i * i) / slope));
-                                                    r += inFData[n * vlen + v] * w;
-                                                    // s += inFData[n * vlen + v] * inFData[n * vlen + v] * w;
-                                                    sw += w;
-                                                }
-                                        outFData[m] = (float)(r / sw);
-                                        break;
-                                    case FIELD_DATA_DOUBLE:
-                                        for (int k = kl; k <= ku; k++)
-                                            for (int j = jl; j <= ju; j++)
-                                                for (int i = il, 
-                                                         n = ((k0 + k) * dims[1] + j + j0) * dims[0] + i0 + il, 
-                                                         p = k * k + j * j; 
-                                                     i <= iu; 
-                                                     i++, n++) {
-                                                    w = 0;
-                                                    if (anisotropy != null) {
-                                                        if (anisotropyVlen > 1)
-                                                            w = k * anisotropy[n0 * anisotropyVlen + 2] +
-                                                                    j * anisotropy[n0 * anisotropyVlen + 1] +
-                                                                    i * anisotropy[n0 * anisotropyVlen];
-                                                        else
-                                                            w = anisotropy[n0] - anisotropy[n];
+                                            outIData[m] = (int) (r / sw);
+                                            break;
+                                        case FIELD_DATA_FLOAT:
+                                            for (int k = kl; k <= ku; k++)
+                                                for (int j = jl; j <= ju; j++)
+                                                    for (int i = il,
+                                                            n = ((k0 + k) * dims[1] + j + j0) * dims[0] + i0 + il,
+                                                            p = k * k + j * j;
+                                                            i <= iu;
+                                                            i++, n++) {
+                                                        w = 0;
+                                                        if (anisotropy != null) {
+                                                            if (anisotropyVlen > 1)
+                                                                w = k * anisotropy[n0 * anisotropyVlen + 2] +
+                                                                        j * anisotropy[n0 * anisotropyVlen + 1] +
+                                                                        i * anisotropy[n0 * anisotropyVlen];
+                                                            else
+                                                                w = anisotropy[n0] - anisotropy[n];
+                                                        }
+                                                        w = (float) (exp(-w * w / slope1 - (p + i * i) / slope));
+                                                        r += inFData[n * vlen + v] * w;
+                                                        // s += inFData[n * vlen + v] * inFData[n * vlen + v] * w;
+                                                        sw += w;
                                                     }
-                                                    w = (float) (exp(-w * w / slope1 - (p + i * i) / slope));
-                                                    r += inDData[n * vlen + v] * w;
-                                                    // s += inDData[n * vlen + v] * inDData[n * vlen + v] * w;
-                                                    sw += w;
-                                                }
-                                        outDData[m] = r / sw;
-                                        break;
+                                            outFData[m] = (float) (r / sw);
+                                            break;
+                                        case FIELD_DATA_DOUBLE:
+                                            for (int k = kl; k <= ku; k++)
+                                                for (int j = jl; j <= ju; j++)
+                                                    for (int i = il,
+                                                            n = ((k0 + k) * dims[1] + j + j0) * dims[0] + i0 + il,
+                                                            p = k * k + j * j;
+                                                            i <= iu;
+                                                            i++, n++) {
+                                                        w = 0;
+                                                        if (anisotropy != null) {
+                                                            if (anisotropyVlen > 1)
+                                                                w = k * anisotropy[n0 * anisotropyVlen + 2] +
+                                                                        j * anisotropy[n0 * anisotropyVlen + 1] +
+                                                                        i * anisotropy[n0 * anisotropyVlen];
+                                                            else
+                                                                w = anisotropy[n0] - anisotropy[n];
+                                                        }
+                                                        w = (float) (exp(-w * w / slope1 - (p + i * i) / slope));
+                                                        r += inDData[n * vlen + v] * w;
+                                                        // s += inDData[n * vlen + v] * inDData[n * vlen + v] * w;
+                                                        sw += w;
+                                                    }
+                                            outDData[m] = r / sw;
+                                            break;
                                     }
                                 }
                             }
@@ -489,11 +492,11 @@ public class AnisotropicWeightedAverageCompute extends AbstractAnisotropicWeight
                                 switch (type) {
                                     case FIELD_DATA_BYTE:
                                         for (int j = jl; j <= ju; j++)
-                                            for (int i = il, 
-                                                     n = (j + j0) * dims[0] + i0 + il, 
-                                                     p = j * j; 
-                                                 i <= iu; 
-                                                 i++, n++) {
+                                            for (int i = il,
+                                                    n = (j + j0) * dims[0] + i0 + il,
+                                                    p = j * j;
+                                                    i <= iu;
+                                                    i++, n++) {
                                                 rr = inBData[n * vlen + v] & 0xff;
                                                 w = 0;
                                                 if (anisotropy != null) {
@@ -508,15 +511,15 @@ public class AnisotropicWeightedAverageCompute extends AbstractAnisotropicWeight
                                                 // s += rr * rr * w;
                                                 sw += w;
                                             }
-                                        outBData[m] = (byte) ((int)(r / sw) & 0xff);
+                                        outBData[m] = (byte) ((int) (r / sw) & 0xff);
                                         break;
                                     case FIELD_DATA_SHORT:
                                         for (int j = jl; j <= ju; j++)
-                                            for (int i = il, 
-                                                     n = (j + j0) * dims[0] + i0 + il, 
-                                                     p = j * j; 
-                                                 i <= iu; 
-                                                 i++, n++) {
+                                            for (int i = il,
+                                                    n = (j + j0) * dims[0] + i0 + il,
+                                                    p = j * j;
+                                                    i <= iu;
+                                                    i++, n++) {
                                                 w = 0;
                                                 if (anisotropy != null) {
                                                     if (anisotropyVlen > 1)
@@ -534,11 +537,11 @@ public class AnisotropicWeightedAverageCompute extends AbstractAnisotropicWeight
                                         break;
                                     case FIELD_DATA_INT:
                                         for (int j = jl; j <= ju; j++)
-                                            for (int i = il, 
-                                                     n = (j + j0) * dims[0] + i0 + il, 
-                                                     p = j * j; 
-                                                 i <= iu; 
-                                                 i++, n++) {
+                                            for (int i = il,
+                                                    n = (j + j0) * dims[0] + i0 + il,
+                                                    p = j * j;
+                                                    i <= iu;
+                                                    i++, n++) {
                                                 w = 0;
                                                 if (anisotropy != null) {
                                                     if (anisotropyVlen > 1)
@@ -556,11 +559,11 @@ public class AnisotropicWeightedAverageCompute extends AbstractAnisotropicWeight
                                         break;
                                     case FIELD_DATA_FLOAT:
                                         for (int j = jl; j <= ju; j++)
-                                            for (int i = il, 
-                                                     n = (j + j0) * dims[0] + i0 + il, 
-                                                     p = j * j; 
-                                                 i <= iu; 
-                                                 i++, n++) {
+                                            for (int i = il,
+                                                    n = (j + j0) * dims[0] + i0 + il,
+                                                    p = j * j;
+                                                    i <= iu;
+                                                    i++, n++) {
                                                 w = 0;
                                                 if (anisotropy != null) {
                                                     if (anisotropyVlen > 1)
@@ -574,15 +577,15 @@ public class AnisotropicWeightedAverageCompute extends AbstractAnisotropicWeight
                                                 r += inFData[n * vlen + v] * w;
                                                 sw += w;
                                             }
-                                        outFData[m] = (float)(r / sw);
+                                        outFData[m] = (float) (r / sw);
                                         break;
                                     case FIELD_DATA_DOUBLE:
                                         for (int j = jl; j <= ju; j++)
-                                            for (int i = il, 
-                                                     n = (j + j0) * dims[0] + i0 + il, 
-                                                     p = j * j; 
-                                                 i <= iu; 
-                                                 i++, n++) {
+                                            for (int i = il,
+                                                    n = (j + j0) * dims[0] + i0 + il,
+                                                    p = j * j;
+                                                    i <= iu;
+                                                    i++, n++) {
                                                 w = 0;
                                                 if (anisotropy != null) {
                                                     if (anisotropyVlen > 1)
@@ -631,7 +634,7 @@ public class AnisotropicWeightedAverageCompute extends AbstractAnisotropicWeight
                                         // s += rr * rr * w;
                                         sw += w;
                                     }
-                                    outBData[m] = (byte) ((int)(r / sw) & 0xff);
+                                    outBData[m] = (byte) ((int) (r / sw) & 0xff);
                                     break;
                                 case FIELD_DATA_SHORT:
                                     for (int i = il; i <= iu; i++) {
@@ -667,7 +670,7 @@ public class AnisotropicWeightedAverageCompute extends AbstractAnisotropicWeight
                                         r += inFData[i * vlen + v] * w;
                                         sw += w;
                                     }
-                                    outFData[m] = (float)(r / sw);
+                                    outFData[m] = (float) (r / sw);
                                     break;
                                 case FIELD_DATA_DOUBLE:
                                     for (int i = il; i <= iu; i++) {

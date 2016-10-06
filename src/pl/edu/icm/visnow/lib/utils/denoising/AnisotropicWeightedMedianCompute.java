@@ -110,8 +110,7 @@ public class AnisotropicWeightedMedianCompute extends AbstractAnisotropicWeighte
                 if (anisotropyVlen != 1 && anisotropyVlen != dims.length)
                     return null;
                 anisotropy = anisotropyArr.getRawFloatArray().getData();
-                LOGGER.info(" with anisotropy component " + anisotropyComponent + "(" +
-                    anisotropyArr.getName() + ")");
+                LOGGER.info(" with anisotropy component " + anisotropyComponent + "(" + anisotropyArr.getName() + ")");
             }
             vlen = dataArr.getVectorLength();
             
