@@ -113,7 +113,7 @@ public class AnisotropicDenoiser extends OutFieldVisualizationModule
     protected AbstractAnisotropicWeightedAverageCompute averageCompute = new AnisotropicWeightedAverageCompute();
     protected AbstractAnisotropicWeightedAverageCompute averageComputeWithCuda = new AnisotropicWeightedAverageComputeWithCuda();
 
-    protected float[] aniso = null;
+    protected FloatLargeArray aniso = null;
 
     private int runQueue = 0;
 
@@ -404,6 +404,8 @@ public class AnisotropicDenoiser extends OutFieldVisualizationModule
                 }
                 outField = tmpField;
                 break;
+            default: 
+                LOGGER.info("Smoothing method was not selected");
         }
         return outField;
     }
@@ -441,7 +443,7 @@ public class AnisotropicDenoiser extends OutFieldVisualizationModule
             for (int component = 0; component < components.size(); component++)
                 if (inField.getComponent(component).isNumeric()) {
                     LargeArray in = inField.getComponent(component).getRawArray();
-                    outArrays[component] = LargeArrayUtils.create(in.getType(), inField.getComponent(component).getRawArray().length());
+                    outArrays[component] = LargeArrayUtils.create(in.getType(), inField.getComponent(component).getRawArray().length(), false);
                 }
             for (int sl = 0; sl < nSlices; sl++) {
                 RegularField slice = SliceRegularField.sliceField(inField, dims.length - 1, sl);
@@ -449,30 +451,8 @@ public class AnisotropicDenoiser extends OutFieldVisualizationModule
                 RegularField smoothedSlice = anisotropicallySmooth(clonedParameters, slice, anisoSlice, progressAgent);
                 for (int component = 0, cmp = 0; component < components.size(); component++) {
                     if (inField.getComponent(component).isNumeric() && smoothedSlice != null) {
-
                         long l = smoothedSlice.getComponent(cmp).getRawArray().length();
-                        switch (inField.getComponent(component).getType()) {
-                            case FIELD_DATA_BYTE:
-                                LargeArrayUtils.arraycopy((UnsignedByteLargeArray) smoothedSlice.getComponent(cmp).getRawArray(), 0,
-                                                          (UnsignedByteLargeArray) outArrays[component], sl * l, l);
-                                break;
-                            case FIELD_DATA_SHORT:
-                                LargeArrayUtils.arraycopy((ShortLargeArray) smoothedSlice.getComponent(cmp).getRawArray(), 0,
-                                                          (ShortLargeArray) outArrays[component], sl * l, l);
-                                break;
-                            case FIELD_DATA_INT:
-                                LargeArrayUtils.arraycopy((IntLargeArray) smoothedSlice.getComponent(cmp).getRawArray(), 0,
-                                                          (IntLargeArray) outArrays[component], sl * l, l);
-                                break;
-                            case FIELD_DATA_FLOAT:
-                                LargeArrayUtils.arraycopy((FloatLargeArray) smoothedSlice.getComponent(cmp).getRawArray(), 0,
-                                                          (FloatLargeArray) outArrays[component], sl * l, l);
-                                break;
-                            case FIELD_DATA_DOUBLE:
-                                LargeArrayUtils.arraycopy((DoubleLargeArray) smoothedSlice.getComponent(cmp).getRawArray(), 0,
-                                                          (DoubleLargeArray) outArrays[component], sl * l, l);
-                                break;
-                        }
+                        LargeArrayUtils.arraycopy(smoothedSlice.getComponent(cmp).getRawArray(), 0, outArrays[component], sl * l, l);
                         cmp += 1;
                     }
                 }
@@ -527,11 +507,9 @@ public class AnisotropicDenoiser extends OutFieldVisualizationModule
                 DataArray anisoArr = anisotropyField.getComponent(anisotropyComponent);
                 anisoVlen = anisoArr.getVectorLength();
                 if (anisoVlen == 1 || anisoVlen == dims.length)
-                    aniso = (float[]) anisoArr.getRawArray().getData();
+                    aniso =  (FloatLargeArray) anisoArr.getRawArray();
             }
-            float[] data = new float[(int) inField.getNNodes()];
-            for (int i = 0; i < data.length; i++)
-                data[i] = 0;
+            FloatLargeArray data = new FloatLargeArray(inField.getNNodes());
             switch (dims.length) {
                 case 3:
                     for (int k0 = radius; k0 < dims[2] - radius; k0 += 2 * radius + 3) {
@@ -544,23 +522,23 @@ public class AnisotropicDenoiser extends OutFieldVisualizationModule
                                         for (int k = -radius; k <= radius; k++)
                                             for (int j = -radius; j <= radius; j++)
                                                 for (int i = -radius, n = ((k + k0) * dims[1] + j + j0) * dims[0] + i0 - radius, p = k * k + j * j; i <= radius; i++, n++) {
-                                                    float s = k * aniso[n0 * anisoVlen + 2] +
-                                                            j * aniso[n0 * anisoVlen + 1] +
-                                                            i * aniso[n0 * anisoVlen];
-                                                    data[n] = (float) (exp(-s * s / slope1 - (p + i * i) / slope));
+                                                    float s = k * aniso.getFloat(n0 * anisoVlen + 2) +
+                                                            j * aniso.getFloat(n0 * anisoVlen + 1) +
+                                                            i * aniso.getFloat(n0 * anisoVlen);
+                                                    data.setFloat(n, (float) (exp(-s * s / slope1 - (p + i * i) / slope)));
                                                 }
                                     else
                                         for (int k = -radius; k <= radius; k++)
                                             for (int j = -radius; j <= radius; j++)
                                                 for (int i = -radius, n = ((k + k0) * dims[1] + j + j0) * dims[0] + i0 - radius, p = k * k + j * j; i <= radius; i++, n++) {
-                                                    float s = aniso[n0] - aniso[n];
-                                                    data[n] = (float) (exp(-s * s / slope1 - (p + i * i) / slope));
+                                                    float s = aniso.getFloat(n0) - aniso.getFloat(n);
+                                                    data.setFloat(n,(float) (exp(-s * s / slope1 - (p + i * i) / slope)));
                                                 }
                                 else
                                     for (int k = -radius; k <= radius; k++)
                                         for (int j = -radius; j <= radius; j++)
                                             for (int i = -radius, n = ((k + k0) * dims[1] + j + j0) * dims[0] + i0 - radius, p = k * k + j * j; i <= radius; i++, n++)
-                                                data[n] = (float) (exp(-(p + i * i) / slope));
+                                                data.setFloat(n, (float) (exp(-(p + i * i) / slope)));
                             }
                     }
                     break;
@@ -572,20 +550,20 @@ public class AnisotropicDenoiser extends OutFieldVisualizationModule
                                 if (anisoVlen > 1)
                                     for (int j = -radius; j <= radius; j++)
                                         for (int i = -radius, n = (j + j0) * dims[0] + i0 - radius, p = j * j; i <= radius; i++, n++) {
-                                            float s = j * aniso[n0 * anisoVlen + 1] +
-                                                    i * aniso[n0 * anisoVlen];
-                                            data[n] = (float) (exp(-s * s / slope1 - (p + i * i) / slope));
+                                            float s = j * aniso.getFloat(n0 * anisoVlen + 1) +
+                                                    i * aniso.getFloat(n0 * anisoVlen);
+                                            data.setFloat(n, (float) (exp(-s * s / slope1 - (p + i * i) / slope)));
                                         }
                                 else
                                     for (int j = -radius; j <= radius; j++)
                                         for (int i = -radius, n = (j + j0) * dims[0] + i0 - radius, p = j * j; i <= radius; i++, n++) {
-                                            float s = aniso[n0] - aniso[n];
-                                            data[n] = (float) (exp(-s * s / slope1 - (p + i * i) / slope));
+                                            float s = aniso.getFloat(n0) - aniso.getFloat(n);
+                                            data.setFloat(n,(float) (exp(-s * s / slope1 - (p + i * i) / slope)));
                                         }
                             else
                                 for (int j = -radius; j <= radius; j++)
                                     for (int i = -radius, n = (j + j0) * dims[0] + i0 - radius, p = j * j; i <= radius; i++, n++)
-                                        data[n] = (float) (exp(-(p + i * i) / slope));
+                                        data.setFloat(n,(float) (exp(-(p + i * i) / slope)));
                         }
                     break;
             }
