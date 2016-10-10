@@ -149,6 +149,13 @@ public class ReadImage extends OutFieldVisualizationModule
         } else {
             int nfiles = p.get(FILENAMES).length;
             try {
+                if (!(new File(p.get(FILENAMES)[0]).exists())) {
+                    VisNow.get().userMessageSend(this, "Error loading image(s)", "File " + p.get(FILENAMES)[0] + " does not exist.", Level.ERROR);
+                    outField = null;
+                    show();
+                    setOutputValue("outRegularField", null);
+                    return;
+                }
                 if (nfiles == 1 && ImageUtils.readNumImages(p.get(FILENAMES)[0]) > 1) {
                     String path = p.get(FILENAMES)[0];
                     File file = new File(path);
@@ -174,10 +181,10 @@ public class ReadImage extends OutFieldVisualizationModule
                         imageNames[i] = file.getName();
                     }
                     images = ImageUtils.readImageList(file);
-                    if (p.get(CONVERT_TO_GRAYSCALE)  && p.get(RETAIN_ORIGINAL)) {
+                    if (p.get(CONVERT_TO_GRAYSCALE) && p.get(RETAIN_ORIGINAL)) {
                         originalImages = new BufferedImage[nfiles];
                     }
-                    for (int i = 0; i < nfiles; i++) {    
+                    for (int i = 0; i < nfiles; i++) {
                         if (p.get(CONVERT_TO_GRAYSCALE)) {
                             images[i] = ImageUtils.convertColorspaceToGray(images[i], p.get(RGB_WEIGHTS), false);
                             if (p.get(RETAIN_ORIGINAL)) {
@@ -406,6 +413,7 @@ public class ReadImage extends OutFieldVisualizationModule
 
     static enum LayeringMode
     {
+
         IMAGES_AS_3RD_DIMENSION("As 3rd dimension"),
         IMAGES_AS_TIMEDATA("As timedata");
 

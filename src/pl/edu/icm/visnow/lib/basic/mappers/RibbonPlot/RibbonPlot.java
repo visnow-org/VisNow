@@ -374,7 +374,9 @@ public class RibbonPlot extends OutFieldVisualizationModule
         phExts[0][2] = (float) inField.getComponent(params.getComponent()).getPreferredPhysMinValue();
         phExts[1][2] = (float) inField.getComponent(params.getComponent()).getPreferredPhysMaxValue();
         outBox.setPhysExtents(phExts);
-        outBox.addComponent(DataArray.create(new int[]{0, 1, 2, 3, 4, 5, 6, 7}, 1, "dummy"));
+        if (outBox.getNComponents() == 0) {
+            outBox.addComponent(DataArray.create(new int[]{0, 1, 2, 3, 4, 5, 6, 7}, 1, "dummy"));
+        } 
         setOutputValue("outField", new VNRegularField(outBox));
         axesObj.update(outBox, axesParams);
         computeUI.getAxesGUI().setInfield(outBox);
