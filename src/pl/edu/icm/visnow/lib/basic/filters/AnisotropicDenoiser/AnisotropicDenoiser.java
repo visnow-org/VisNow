@@ -44,13 +44,9 @@ import static org.apache.commons.math3.util.FastMath.*;
 import java.util.Arrays;
 
 import org.apache.log4j.Logger;
-import pl.edu.icm.jlargearrays.DoubleLargeArray;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
-import pl.edu.icm.jlargearrays.IntLargeArray;
 import pl.edu.icm.jlargearrays.LargeArray;
 import pl.edu.icm.jlargearrays.LargeArrayUtils;
-import pl.edu.icm.jlargearrays.ShortLargeArray;
-import pl.edu.icm.jlargearrays.UnsignedByteLargeArray;
 
 import pl.edu.icm.visnow.system.main.VisNow;
 
