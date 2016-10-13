@@ -562,6 +562,8 @@ public class AnisotropicDenoiser extends OutFieldVisualizationModule
                                         data.setFloat(n,(float) (exp(-(p + i * i) / slope)));
                         }
                     break;
+                    default:
+                        LOGGER.info("1D data is not supported in Anisotropic Denoiser");
             }
             weights.addComponent(DataArray.create(data, 1, dataArr.getName()));
         }
