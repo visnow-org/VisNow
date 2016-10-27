@@ -236,8 +236,7 @@ public class VolumeRenderer extends VisualizationModule
 
     public void setInField(RegularField in)
     {
-        outObj.clearAllGeometry();
-        volRender = null;
+        clearAll();
         if (in == null) {
             ui.setInField(null, dataMappingParams);
             update();
@@ -264,8 +263,7 @@ public class VolumeRenderer extends VisualizationModule
 
     public void setInData(RegularField in, int mapType, float low, float up)
     {
-        outObj.clearAllGeometry();
-        volRender = null;
+        clearAll();
         if (in == null) {
             ui.setInField(null, dataMappingParams);
             update();
