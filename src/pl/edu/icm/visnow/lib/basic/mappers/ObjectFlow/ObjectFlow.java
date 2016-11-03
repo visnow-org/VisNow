@@ -132,7 +132,6 @@ public class ObjectFlow extends OutFieldVisualizationModule
             new Parameter<>(NUMBER_OF_FRAMES, 2),
             new Parameter<>(START_TIME, 0.0f),
             new Parameter<>(END_TIME, 1.0f),
-            new Parameter<>(FRAME, 0),
             new Parameter<>(TIME_FRAME, 0.0f),
             new Parameter<>(CONTINUOUS_UPDATE, false),
             new Parameter<>(ADJUSTING, false),
@@ -148,7 +147,6 @@ public class ObjectFlow extends OutFieldVisualizationModule
         parameters.setParameterActive(false);
 
         int nFrames = parameters.get(NUMBER_OF_FRAMES);
-        int frame = parameters.get(FRAME);
         float startTime = parameters.get(START_TIME);
         float endTime = parameters.get(END_TIME);
         float timeFrame = parameters.get(TIME_FRAME);
@@ -166,23 +164,18 @@ public class ObjectFlow extends OutFieldVisualizationModule
         }
 
         if (getInputFirstValue("frame") != null) {
-            int frameFromModulePort = (Integer) getInputFirstValue("frame");
-            if (frameFromModulePort != frame) {
-                frame = frameFromModulePort;
-                parameters.set(FRAME, frame);
-                float dt = (parameters.get(END_TIME) - parameters.get(START_TIME)) / (nFrames - 1);
-                timeFrame = parameters.get(START_TIME) + frame * dt;
+            float frameFromModulePort = (Float) getInputFirstValue("frame");
+            if (frameFromModulePort != timeFrame) {
+                timeFrame = frameFromModulePort;
                 parameters.set(TIME_FRAME, timeFrame);
             }
         }
 
-        if (frame >= nFrames || timeFrame >= parameters.get(END_TIME)) {
-            parameters.set(FRAME, nFrames - 1);
+        if (timeFrame >= parameters.get(END_TIME)) {
             parameters.set(TIME_FRAME, parameters.get(END_TIME));
         }
 
-        if (frame < 0 || timeFrame < parameters.get(START_TIME)) {
-            parameters.set(FRAME, 0);
+        if (timeFrame < parameters.get(START_TIME)) {
             parameters.set(TIME_FRAME, parameters.get(START_TIME));
         }
 
@@ -192,19 +185,13 @@ public class ObjectFlow extends OutFieldVisualizationModule
             parameters.set(START_TIME, inField.getStartTime());
             parameters.set(END_TIME, inField.getEndTime());
             parameters.set(TIME_FRAME, inField.getCurrentTime());
-            parameters.set(FRAME, inField.getCurrentFrame());
-
-            if (getInputFirstValue("frame") != null && (Integer) getInputFirstValue("frame") < parameters.get(NUMBER_OF_FRAMES)) {
-                int frameFromModulePort = (Integer) getInputFirstValue("frame");
-                if (frameFromModulePort != parameters.get(FRAME)) {
-                    frame = frameFromModulePort;
-                    parameters.set(FRAME, frame);
-                    float dt = (parameters.get(END_TIME) - parameters.get(START_TIME)) / (parameters.get(NUMBER_OF_FRAMES) - 1);
-                    parameters.set(TIME_FRAME, parameters.get(START_TIME) + frame * dt);
+            
+            if (getInputFirstValue("frame") != null) {
+                float frameFromModulePort = (Float) getInputFirstValue("frame");
+                if (frameFromModulePort != parameters.get(TIME_FRAME) && frameFromModulePort >= parameters.get(START_TIME) && frameFromModulePort < parameters.get(END_TIME)) {
+                    parameters.set(TIME_FRAME, frameFromModulePort);
                 }
-
             }
-
         }
 
         parameters.setParameterActive(true);
@@ -270,7 +257,6 @@ public class ObjectFlow extends OutFieldVisualizationModule
 
                 if (isNewField || isFromVNA() || outField == null) {
                     outField = inField.cloneShallow();
-                    prepareOutputGeometry();
                 }
                 outField.setCurrentTime(parameters.get(TIME_FRAME));
 
@@ -289,6 +275,7 @@ public class ObjectFlow extends OutFieldVisualizationModule
             }
 
             //create default presentation of outField
+            prepareOutputGeometry();
             show(); //and send it to output 
 
         } else {
@@ -303,20 +290,14 @@ public class ObjectFlow extends OutFieldVisualizationModule
         return computeUI.getFrameRenderedListener();
     }
 
-//    @Override
-//    public void onWaveFinalizing()
-//    {
-//        //      if (params.isAdjusting())
-//        //         computeUI.getFrameRenderedListener().frameRendered(null);
-//    }
-
     /**
      * Computation ObjectFlowGUI setter.
      * Set of a panel displayed in the "Computation" tab.
-     * 
+     *
      * @param computeUI alternative ObjectFlowGUI (alternative to default one instantiated in constructor)
      */
-    public void setComputeUI(ObjectFlowGUI computeUI) {
+    public void setComputeUI(ObjectFlowGUI computeUI)
+    {
         this.computeUI = computeUI;
     }
 }
