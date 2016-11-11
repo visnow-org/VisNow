@@ -38,13 +38,9 @@
 //</editor-fold>
 package pl.edu.icm.visnow.lib.basic.mappers.ObjectFlow;
 
-import javax.swing.event.ChangeEvent;
-import javax.swing.event.ChangeListener;
-import pl.edu.icm.jlargearrays.LargeArray;
 import pl.edu.icm.jscic.Field;
 import pl.edu.icm.jscic.IrregularField;
 import pl.edu.icm.jscic.RegularField;
-import pl.edu.icm.jlargearrays.LogicLargeArray;
 import pl.edu.icm.visnow.engine.core.InputEgg;
 import pl.edu.icm.visnow.engine.core.OutputEgg;
 import pl.edu.icm.visnow.engine.core.Parameter;
@@ -82,7 +78,7 @@ public class ObjectFlow extends OutFieldVisualizationModule
     public ObjectFlow()
     {
 
-        outObj.setName("displacement");
+        outObj.setName("time select/animate");
         parameters.addParameterChangelistener(new ParameterChangeListener()
         {
             @Override
@@ -91,6 +87,9 @@ public class ObjectFlow extends OutFieldVisualizationModule
 
                 if (outField == null)
                     return;
+                if(parameters.get(EXTRACT_FRAME)) {
+                    outField = inField.cloneShallow();
+                }
                 outField.setCurrentTime(parameters.get(TIME_FRAME));
                 if (outField.hasMask()) {
                     show();
@@ -106,7 +105,6 @@ public class ObjectFlow extends OutFieldVisualizationModule
                 }
 
                 if (!parameters.get(ADJUSTING) || parameters.get(CONTINUOUS_UPDATE)) {
-
                     startAction();
                 }
             }
@@ -134,6 +132,7 @@ public class ObjectFlow extends OutFieldVisualizationModule
             new Parameter<>(END_TIME, 1.0f),
             new Parameter<>(TIME_FRAME, 0.0f),
             new Parameter<>(CONTINUOUS_UPDATE, false),
+            new Parameter<>(EXTRACT_FRAME, false),
             new Parameter<>(ADJUSTING, false),
             new Parameter<>(META_START_TIME, 0.0f),
             new Parameter<>(META_END_TIME, 1.0f),
@@ -178,6 +177,9 @@ public class ObjectFlow extends OutFieldVisualizationModule
         if (timeFrame < parameters.get(START_TIME)) {
             parameters.set(TIME_FRAME, parameters.get(START_TIME));
         }
+        
+        if(parameters.get(EXTRACT_FRAME) && !parameters.get(CONTINUOUS_UPDATE))
+            parameters.set(EXTRACT_FRAME, false);
 
         // 2. reset parameters / set smart values
         if (resetParameters) {
@@ -259,6 +261,9 @@ public class ObjectFlow extends OutFieldVisualizationModule
                     outField = inField.cloneShallow();
                 }
                 outField.setCurrentTime(parameters.get(TIME_FRAME));
+                if(p.get(EXTRACT_FRAME) && p.get(CONTINUOUS_UPDATE)) {
+                    outField.dropTime();
+                }
 
                 if (outField instanceof RegularField) {
                     setOutputValue("outRegularField", new VNRegularField((RegularField) outField));

@@ -52,6 +52,7 @@ public class ObjectFlowShared
     public static final ParameterName<Float> TIME_FRAME = new ParameterName("timeFrame");
     public static final ParameterName<Boolean> ADJUSTING = new ParameterName("adjusting");
     public static final ParameterName<Boolean> CONTINUOUS_UPDATE = new ParameterName("continuous update");
+    public static final ParameterName<Boolean> EXTRACT_FRAME = new ParameterName("extract frame");
 
     //META PARAMETERS: (data that should be not set in GUI nor passed from GUI to logic)    
     static final ParameterName<String> META_TIME_UNIT = new ParameterName("META timeUnit");

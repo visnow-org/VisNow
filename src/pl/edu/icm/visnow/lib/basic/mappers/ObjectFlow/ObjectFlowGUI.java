@@ -109,8 +109,9 @@ public class ObjectFlowGUI extends javax.swing.JPanel
         java.awt.GridBagConstraints gridBagConstraints;
 
         animationPanel = new pl.edu.icm.visnow.lib.gui.AnimationPanel();
-        jPanel1 = new javax.swing.JPanel();
         continuousUpdateBox = new javax.swing.JCheckBox();
+        extractFrameCB = new javax.swing.JCheckBox();
+        jPanel1 = new javax.swing.JPanel();
 
         setPreferredSize(new java.awt.Dimension(220, 300));
         setLayout(new java.awt.GridBagLayout());
@@ -122,16 +123,6 @@ public class ObjectFlowGUI extends javax.swing.JPanel
         gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
         gridBagConstraints.weightx = 1.0;
         add(animationPanel, gridBagConstraints);
-
-        jPanel1.setMinimumSize(new java.awt.Dimension(170, 20));
-        jPanel1.setPreferredSize(new java.awt.Dimension(200, 120));
-        jPanel1.setLayout(new java.awt.BorderLayout());
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 2;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
-        gridBagConstraints.weighty = 1.0;
-        add(jPanel1, gridBagConstraints);
 
         continuousUpdateBox.setFont(new java.awt.Font("Dialog", 0, 12)); // NOI18N
         java.util.ResourceBundle bundle = java.util.ResourceBundle.getBundle("pl/edu/icm/visnow/lib/basic/mappers/ObjectFlow/Bundle"); // NOI18N
@@ -146,6 +137,30 @@ public class ObjectFlowGUI extends javax.swing.JPanel
         gridBagConstraints.gridy = 1;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         add(continuousUpdateBox, gridBagConstraints);
+
+        extractFrameCB.setFont(new java.awt.Font("Dialog", 0, 12)); // NOI18N
+        extractFrameCB.setText(bundle.getString("ObjectFlowGUI.extractFrameCB.text")); // NOI18N
+        extractFrameCB.setEnabled(false);
+        extractFrameCB.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                extractFrameCBActionPerformed(evt);
+            }
+        });
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 2;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        add(extractFrameCB, gridBagConstraints);
+
+        jPanel1.setMinimumSize(new java.awt.Dimension(170, 20));
+        jPanel1.setPreferredSize(new java.awt.Dimension(200, 120));
+        jPanel1.setLayout(new java.awt.BorderLayout());
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 3;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
+        gridBagConstraints.weighty = 1.0;
+        add(jPanel1, gridBagConstraints);
     }// </editor-fold>//GEN-END:initComponents
 
     private void continuousUpdateBoxActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_continuousUpdateBoxActionPerformed
@@ -154,9 +169,14 @@ public class ObjectFlowGUI extends javax.swing.JPanel
         parameters.set(CONTINUOUS_UPDATE, continuousUpdateBox.isSelected());
     }//GEN-LAST:event_continuousUpdateBoxActionPerformed
 
+    private void extractFrameCBActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_extractFrameCBActionPerformed
+        parameters.set(EXTRACT_FRAME, extractFrameCB.isSelected());
+    }//GEN-LAST:event_extractFrameCBActionPerformed
+
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private pl.edu.icm.visnow.lib.gui.AnimationPanel animationPanel;
     private javax.swing.JCheckBox continuousUpdateBox;
+    private javax.swing.JCheckBox extractFrameCB;
     private javax.swing.JPanel jPanel1;
     // End of variables declaration//GEN-END:variables
     /**
@@ -183,6 +203,8 @@ public class ObjectFlowGUI extends javax.swing.JPanel
         animationPanel.setFrame(p.get(TIME_FRAME)); 
 
         continuousUpdateBox.setSelected(p.get(CONTINUOUS_UPDATE));
+        extractFrameCB.setEnabled(p.get(CONTINUOUS_UPDATE));
+        extractFrameCB.setSelected(p.get(EXTRACT_FRAME));
 
     }
 
