@@ -101,7 +101,7 @@ public class VisNow
     public static final int SIMPLE_GUI = 1;
     public final static String MAIN_CLASS_NAME = "pl.edu.icm.visnow.system.main.VisNow";
     public final static String TITLE = "VisNow";
-    private final static String VERSION_BASE = "1.2";
+    private final static String VERSION_BASE = "1.3-beta";
     public final static String CONFIG_DIR = ".visnow";
     public final static String CONFIG_VERSION = "0.74";
     public final static String PROJECT_NAME = "VisNow";
