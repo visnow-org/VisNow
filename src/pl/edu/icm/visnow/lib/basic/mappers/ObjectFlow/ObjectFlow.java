@@ -257,6 +257,7 @@ public class ObjectFlow extends OutFieldVisualizationModule
 
                 if (isNewField || isFromVNA() || outField == null) {
                     outField = inField.cloneShallow();
+                    prepareOutputGeometry();
                 }
                 outField.setCurrentTime(parameters.get(TIME_FRAME));
 
@@ -275,7 +276,6 @@ public class ObjectFlow extends OutFieldVisualizationModule
             }
 
             //create default presentation of outField
-            prepareOutputGeometry();
             show(); //and send it to output 
 
         } else {
