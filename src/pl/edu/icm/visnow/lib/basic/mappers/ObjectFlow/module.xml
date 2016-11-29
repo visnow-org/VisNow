@@ -8,7 +8,7 @@
                 <param name="TIME" value="true"/>
             </acceptor>
         </input>
-        <input name="frame" type="java.lang.Float" modifiers="TRIGGERING">
+        <input name="timeMoment" type="java.lang.Float" modifiers="TRIGGERING">
         </input>
     </inputs>
     <outputs>

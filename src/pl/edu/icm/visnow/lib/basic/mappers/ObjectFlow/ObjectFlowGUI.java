@@ -180,7 +180,7 @@ public class ObjectFlowGUI extends javax.swing.JPanel
         animationPanel.setTimeRange(p.get(META_START_TIME), p.get(META_END_TIME), p.get(START_TIME), p.get(END_TIME));
         animationPanel.setTimeUnit(p.get(META_TIME_UNIT));
         animationPanel.setNFrames(p.get(NUMBER_OF_FRAMES));
-        animationPanel.setFrame(p.get(TIME_FRAME)); 
+        animationPanel.setFrame(p.get(TIME_FRAME), true); 
 
         continuousUpdateBox.setSelected(p.get(CONTINUOUS_UPDATE));
 

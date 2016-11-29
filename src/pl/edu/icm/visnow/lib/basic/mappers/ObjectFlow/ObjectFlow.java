@@ -38,13 +38,9 @@
 //</editor-fold>
 package pl.edu.icm.visnow.lib.basic.mappers.ObjectFlow;
 
-import javax.swing.event.ChangeEvent;
-import javax.swing.event.ChangeListener;
-import pl.edu.icm.jlargearrays.LargeArray;
 import pl.edu.icm.jscic.Field;
 import pl.edu.icm.jscic.IrregularField;
 import pl.edu.icm.jscic.RegularField;
-import pl.edu.icm.jlargearrays.LogicLargeArray;
 import pl.edu.icm.visnow.engine.core.InputEgg;
 import pl.edu.icm.visnow.engine.core.OutputEgg;
 import pl.edu.icm.visnow.engine.core.Parameter;
@@ -163,8 +159,8 @@ public class ObjectFlow extends OutFieldVisualizationModule
             parameters.set(END_TIME, inField.getEndTime());
         }
 
-        if (getInputFirstValue("frame") != null) {
-            float frameFromModulePort = (Float) getInputFirstValue("frame");
+        if (getInputFirstValue("timeMoment") != null) {
+            float frameFromModulePort = (Float) getInputFirstValue("timeMoment");
             if (frameFromModulePort != timeFrame) {
                 timeFrame = frameFromModulePort;
                 parameters.set(TIME_FRAME, timeFrame);
@@ -186,8 +182,8 @@ public class ObjectFlow extends OutFieldVisualizationModule
             parameters.set(END_TIME, inField.getEndTime());
             parameters.set(TIME_FRAME, inField.getCurrentTime());
             
-            if (getInputFirstValue("frame") != null) {
-                float frameFromModulePort = (Float) getInputFirstValue("frame");
+            if (getInputFirstValue("timeMoment") != null) {
+                float frameFromModulePort = (Float) getInputFirstValue("timeMoment");
                 if (frameFromModulePort != parameters.get(TIME_FRAME) && frameFromModulePort >= parameters.get(START_TIME) && frameFromModulePort < parameters.get(END_TIME)) {
                     parameters.set(TIME_FRAME, frameFromModulePort);
                 }
@@ -238,7 +234,7 @@ public class ObjectFlow extends OutFieldVisualizationModule
             //4. run computation and propagate
             if (inField != null) {
 
-                if (getInputFirstValue("frame") != null && outField != null) {
+                if (getInputFirstValue("timeMoment") != null && outField != null) {
 
                     outField.setCurrentTime(parameters.get(TIME_FRAME));
                     if (outField.hasMask()) {
