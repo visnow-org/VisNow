@@ -249,17 +249,17 @@ public final class TextureVolumeRenderer extends OpenBranchGroup
         this.volumeShadingParams.addParameterChangelistener(volumeShadingParamsListener);
     }
 
-    protected void setInfield(RegularField inField)
+   protected void setInfield(RegularField inField)
     {
         this.inField = inField;
 
         dims = inField.getDims();
-        if (inField.isLarge()) {
+        if (inField.isLarge() || 3 * inField.getNNodes() > LargeArray.getMaxSizeOf32bitArray()) {
             int[] down = new int[]{1, 1, 1};
             boolean downsample = false;
             for (int i = 0; i < dims.length; i++) {
-                if (dims[i] > 1000) {
-                    down[i] = (int) Math.ceil(dims[i] / 1000.);
+                if (dims[i] > 600) {
+                    down[i] = (int) Math.ceil(dims[i] / 600.);
                     if (down[i] > 1) {
                         downsample = true;
                     }
@@ -272,10 +272,10 @@ public final class TextureVolumeRenderer extends OpenBranchGroup
         } else {
             this.inField = inField;
         }
-        if (!inField.isLarge()) {
-            gradient = new float[3 * (int)inField.getNNodes()];
-            transparency = new int[(int)inField.getNNodes()];
-            float[][] iA = inField.getInvAffine();
+        if (!this.inField.isLarge()) {
+            gradient = new float[3 * (int)this.inField.getNNodes()];
+            transparency = new int[(int)this.inField.getNNodes()];
+            float[][] iA = this.inField.getInvAffine();
             for (int i = 0, k = 0; i < 3; i++)
                 for (int j = 0; j < 3; j++, k++)
                     invJacobian[k] = iA[i][j];
@@ -301,7 +301,7 @@ public final class TextureVolumeRenderer extends OpenBranchGroup
         maxZ = n2 - 1;
 
         //updateMesh();
-        float[][] sourceAffine = inField.getAffine();
+        float[][] sourceAffine = this.inField.getAffine();
         float[] matrix = new float[16];
         for (int l = 0; l < 3; l++) {
             for (int j = 0; j < 4; j++) {
