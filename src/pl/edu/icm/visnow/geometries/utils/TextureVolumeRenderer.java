@@ -254,7 +254,7 @@ public final class TextureVolumeRenderer extends OpenBranchGroup
         this.inField = inField;
 
         dims = inField.getDims();
-        if (inField.isLarge() || 3 * inField.getNNodes() > LargeArray.getMaxSizeOf32bitArray()) {
+        if (3 * inField.getNNodes() > LargeArray.getMaxSizeOf32bitArray()) {
             int[] down = new int[]{1, 1, 1};
             boolean downsample = false;
             for (int i = 0; i < dims.length; i++) {
@@ -272,13 +272,16 @@ public final class TextureVolumeRenderer extends OpenBranchGroup
         } else {
             this.inField = inField;
         }
-        if (!this.inField.isLarge()) {
+        if (3 * this.inField.getNNodes() <= LargeArray.getMaxSizeOf32bitArray()) {
             gradient = new float[3 * (int)this.inField.getNNodes()];
             transparency = new int[(int)this.inField.getNNodes()];
             float[][] iA = this.inField.getInvAffine();
             for (int i = 0, k = 0; i < 3; i++)
                 for (int j = 0; j < 3; j++, k++)
                     invJacobian[k] = iA[i][j];
+        }
+        else {
+            throw new IllegalArgumentException("Input field is too large.");
         }
         int i, k;
         nn2 = n2 = dims[2];
