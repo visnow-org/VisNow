@@ -154,7 +154,7 @@ public class GUI extends javax.swing.JPanel
         int n = (int) (999.9 + log10(r / vr)) - 1000;
         float maxv = (float) pow(10, n);
         animationPanel.setTimeRange(-maxv, maxv);
-        animationPanel.setFrame(0);
+        animationPanel.setFrame(0, false);
         params.setScale(0);
     }
 

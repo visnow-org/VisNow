@@ -40,11 +40,14 @@ package pl.edu.icm.visnow.lib.utils.denoising;
 
 import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.jscic.RegularField;
-import pl.edu.icm.jscic.dataarrays.DataArrayType;
 import pl.edu.icm.visnow.lib.utils.numeric.HeapSort;
 import pl.edu.icm.visnow.system.main.VisNow;
 import static org.apache.commons.math3.util.FastMath.*;
 import org.apache.log4j.Logger;
+import pl.edu.icm.jlargearrays.FloatLargeArray;
+import pl.edu.icm.jlargearrays.LargeArray;
+import pl.edu.icm.jlargearrays.LargeArrayType;
+import pl.edu.icm.jlargearrays.LargeArrayUtils;
 import pl.edu.icm.visnow.engine.core.ProgressAgent;
 
 /**
@@ -54,29 +57,29 @@ import pl.edu.icm.visnow.engine.core.ProgressAgent;
 public class AnisotropicWeightedMedianCompute extends AbstractAnisotropicWeightedMedianCompute
 {
     private static final Logger LOGGER = Logger.getLogger(AnisotropicWeightedMedianCompute.class);
-    
+
     private int[] dims;
     private int radius;
     private int anisotropyVlen;
     private float slope, slope1;
     private float[] anisotropy;
-    
+
     ProgressAgent progressAgent;
-    
+
     @Override
     public synchronized RegularField compute(RegularField inField, RegularField anisotropyField, AnisotropicDenoisingParams params)
     {
         return compute(inField, anisotropyField, params, ProgressAgent.getDummyAgent());
     }
-    
+
     @Override
     public synchronized RegularField compute(RegularField inField, RegularField anisotropyField, AnisotropicDenoisingParams params, ProgressAgent progressAgent)
     {
         if (inField == null)
             return null;
-        
+
         this.progressAgent = progressAgent;
-        
+
         radius = params.getRadius();
         slope = params.getSlope();
         slope *= slope;
@@ -102,7 +105,7 @@ public class AnisotropicWeightedMedianCompute extends AbstractAnisotropicWeighte
             int anisotropyComponent = params.getAnisotropyComponent(nComponent);
             DataArray dataArr = inField.getComponent(component);
             LOGGER.info("averaging component " + component + "(" + dataArr.getName() + ")");
-            if (anisotropyComponent < 0) {
+            if (anisotropyField == null || anisotropyComponent < 0 || anisotropyField.getComponent(anisotropyComponent) == null) {
                 anisotropy = null;
             } else {
                 DataArray anisotropyArr = anisotropyField.getComponent(anisotropyComponent);
@@ -110,100 +113,91 @@ public class AnisotropicWeightedMedianCompute extends AbstractAnisotropicWeighte
                 if (anisotropyVlen != 1 && anisotropyVlen != dims.length)
                     return null;
                 anisotropy = anisotropyArr.getRawFloatArray().getData();
-                LOGGER.info(" with anisotropy component " + anisotropyComponent + "(" +
-                    anisotropyArr.getName() + ")");
+                LOGGER.info(" with anisotropy component " + anisotropyComponent + "(" + anisotropyArr.getName() + ")");
             }
             vlen = dataArr.getVectorLength();
-            
+
             long t0 = System.currentTimeMillis();
-            
-            DataArray typedOutput = null;
-            switch (dataArr.getType()) {
-                case FIELD_DATA_BYTE:
-                    byte[] inBData = (byte[])dataArr.getRawArray().getData();
-                    byte[] outBData = new byte[outNdata * vlen];
-                    for (int i = 0; i < workThreads.length; i++) {
-                        workThreads[i] = new Thread(new FilterArray(vlen, nThreads, i, inBData, outBData));
-                        workThreads[i].start();
-                    }
-                    for (Thread workThread : workThreads)
-                        try {
-                            workThread.join();
-                        } catch (InterruptedException e) {
-                        }
-                    typedOutput = DataArray.create(outBData, vlen, dataArr.getName());
-                    typedOutput.setPreferredRanges(inField.getComponent(params.getComponent(nComponent)).getPreferredMinValue(), inField.getComponent(params.getComponent(nComponent)).getPreferredMaxValue(), inField.getComponent(params.getComponent(nComponent)).getPreferredPhysMinValue(), inField.getComponent(params.getComponent(nComponent)).getPreferredPhysMaxValue());
-                    outField.addComponent(typedOutput);
-                    break;
-                case FIELD_DATA_SHORT:
-                    short[] inSData = (short[])dataArr.getRawArray().getData();
-                    short[] outSData = new short[outNdata * vlen];
-                    for (int i = 0; i < workThreads.length; i++) {
-                        workThreads[i] = new Thread(new FilterArray(vlen, nThreads, i, inSData, outSData));
-                        workThreads[i].start();
-                    }
-                    for (Thread workThread : workThreads)
-                        try {
-                            workThread.join();
-                        } catch (InterruptedException e) {
-                        }
-                    typedOutput = DataArray.create(outSData, vlen, dataArr.getName());
-                    typedOutput.setPreferredRanges(inField.getComponent(params.getComponent(nComponent)).getPreferredMinValue(), inField.getComponent(params.getComponent(nComponent)).getPreferredMaxValue(), inField.getComponent(params.getComponent(nComponent)).getPreferredPhysMinValue(), inField.getComponent(params.getComponent(nComponent)).getPreferredPhysMaxValue());
-                    outField.addComponent(typedOutput);
-                    break;
-                case FIELD_DATA_INT:
-                    int[] inIData = (int[])dataArr.getRawArray().getData();
-                    int[] outIData = new int[outNdata * vlen];
-                    for (int i = 0; i < workThreads.length; i++) {
-                        workThreads[i] = new Thread(new FilterArray(vlen, nThreads, i, inIData, outIData));
-                        workThreads[i].start();
-                    }
-                    for (Thread workThread : workThreads)
-                        try {
-                            workThread.join();
-                        } catch (InterruptedException e) {
-                        }
-                    typedOutput = DataArray.create(outIData, vlen, dataArr.getName());
-                    typedOutput.setPreferredRanges(inField.getComponent(params.getComponent(nComponent)).getPreferredMinValue(), inField.getComponent(params.getComponent(nComponent)).getPreferredMaxValue(), inField.getComponent(params.getComponent(nComponent)).getPreferredPhysMinValue(), inField.getComponent(params.getComponent(nComponent)).getPreferredPhysMaxValue());
-                    outField.addComponent(typedOutput);
-                    break;
-                case FIELD_DATA_FLOAT:
-                    float[] inFData = (float[])dataArr.getRawArray().getData();
-                    float[] outFData = new float[outNdata * vlen];
-                    for (int i = 0; i < workThreads.length; i++) {
-                        workThreads[i] = new Thread(new FilterArray(vlen, nThreads, i, inFData, outFData));
-                        workThreads[i].start();
-                    }
-                    for (Thread workThread : workThreads)
-                        try {
-                            workThread.join();
-                        } catch (InterruptedException e) {
-                        }
-                    typedOutput = DataArray.create(outFData, vlen, dataArr.getName());
-                    typedOutput.setPreferredRanges(inField.getComponent(params.getComponent(nComponent)).getPreferredMinValue(), inField.getComponent(params.getComponent(nComponent)).getPreferredMaxValue(), inField.getComponent(params.getComponent(nComponent)).getPreferredPhysMinValue(), inField.getComponent(params.getComponent(nComponent)).getPreferredPhysMaxValue());
-                    outField.addComponent(typedOutput);
-                    break;
-                case FIELD_DATA_DOUBLE:
-                    double[] inDData = (double[])dataArr.getRawArray().getData();
-                    double[] outDData = new double[outNdata * vlen];
-                    for (int i = 0; i < workThreads.length; i++) {
-                        workThreads[i] = new Thread(new FilterArray(vlen, nThreads, i, inDData, outDData));
-                        workThreads[i].start();
-                    }
-                    for (Thread workThread : workThreads)
-                        try {
-                            workThread.join();
-                        } catch (InterruptedException e) {
-                        }
-                    typedOutput = DataArray.create(outDData, vlen, dataArr.getName());
-                    typedOutput.setPreferredRanges(inField.getComponent(params.getComponent(nComponent)).getPreferredMinValue(), inField.getComponent(params.getComponent(nComponent)).getPreferredMaxValue(), inField.getComponent(params.getComponent(nComponent)).getPreferredPhysMinValue(), inField.getComponent(params.getComponent(nComponent)).getPreferredPhysMaxValue());
-                    outField.addComponent(typedOutput);
-                    break;
-                default:
-                    throw new IllegalArgumentException("Unsupported array type");
+
+            LargeArray inData = dataArr.getRawArray();
+            LargeArray outData = LargeArrayUtils.create(dataArr.getType().toLargeArrayType(), (long) outNdata * vlen);
+            for (int i = 0; i < workThreads.length; i++) {
+                workThreads[i] = new Thread(new FilterArray(vlen, nThreads, i, inData, outData));
+                workThreads[i].start();
             }
+            for (Thread workThread : workThreads)
+                try {
+                    workThread.join();
+                } catch (InterruptedException e) {
+                }
+            outField.addComponent(DataArray.create(outData, vlen, dataArr.getName()).
+                    preferredRanges(inField.getComponent(params.getComponent(nComponent)).getPreferredMinValue(),
+                                    inField.getComponent(params.getComponent(nComponent)).getPreferredMaxValue(),
+                                    inField.getComponent(params.getComponent(nComponent)).getPreferredPhysMinValue(),
+                                    inField.getComponent(params.getComponent(nComponent)).getPreferredPhysMaxValue()));
             LOGGER.info("elapsed time " + (System.currentTimeMillis() - t0) / (1000.f));
-            LOGGER.info("average slice time using " + nThreads + " thread(s): " + ((System.currentTimeMillis() - t0) / (1000.f * (dims[dims.length - 1] - 2 * radius + 1))));
+            LOGGER.info("average slice time using " + nThreads + " thread(s): " +
+                    ((System.currentTimeMillis() - t0) / (1000.f * (dims[dims.length - 1] - 2 * radius + 1))));
+        }
+        if (outField.getNComponents() > 0)
+            return outField;
+        else
+            return null;
+    }
+
+    @Override
+    public synchronized RegularField computePresmoothing(RegularField inField, AnisotropicDenoisingParams params)
+    {
+        if (inField == null)
+            return null;
+        long t = System.currentTimeMillis();
+        radius = params.getRadius();
+        slope = params.getSlope();
+        slope *= slope;
+        slope1 = params.getSlope1();
+        slope1 *= slope1;
+        dims = inField.getDims();
+        int[] outDims = new int[dims.length];
+        float[][] inPts = inField.getExtents();
+        float[][] outPts = new float[2][3];
+        int outNdata = 1;
+        int vlen;
+        int nThreads = VisNow.availableProcessors();
+        Thread[] workThreads = new Thread[nThreads];
+        for (int i = 0; i < dims.length; i++) {
+            outDims[i] = dims[i];
+            outNdata *= outDims[i];
+            outPts[0][i] = inPts[0][i];
+            outPts[1][i] = inPts[1][i];
+        }
+        RegularField outField = new RegularField(outDims, outPts);
+        for (int nComponent = 0; nComponent < params.getComponentsNumber(); nComponent++) {
+            int component = params.getComponent(nComponent);
+            DataArray dataArr = inField.getComponent(component);
+            LOGGER.info("averaging component " + component + "(" + dataArr.getName() + ")");
+            vlen = dataArr.getVectorLength();
+
+            long t0 = System.currentTimeMillis();
+            LargeArray inData = dataArr.getRawArray();
+            LargeArray outData = new FloatLargeArray(outNdata * vlen);
+            for (int i = 0; i < workThreads.length; i++) {
+                workThreads[i] = new Thread(new FilterArray(vlen, nThreads, i, inData, outData));
+                workThreads[i].start();
+            }
+            for (Thread workThread : workThreads)
+                try {
+                    workThread.join();
+                } catch (InterruptedException e) {
+                    LOGGER.info(e.toString());
+                }
+            outField.addComponent(DataArray.create(outData, vlen, dataArr.getName()).
+                    preferredRanges(inField.getComponent(params.getComponent(nComponent)).getPreferredMinValue(),
+                                    inField.getComponent(params.getComponent(nComponent)).getPreferredMaxValue(),
+                                    inField.getComponent(params.getComponent(nComponent)).getPreferredPhysMinValue(),
+                                    inField.getComponent(params.getComponent(nComponent)).getPreferredPhysMaxValue()));
+            LOGGER.info("elapsed time " + (System.currentTimeMillis() - t0) / (1000.f));
+            LOGGER.info("average slice time using " + nThreads + " thread(s): " +
+                    ((System.currentTimeMillis() - t0) / (1000.f * (dims[dims.length - 1] - 2 * radius + 1))));
         }
         if (outField.getNComponents() > 0)
             return outField;
@@ -213,71 +207,21 @@ public class AnisotropicWeightedMedianCompute extends AbstractAnisotropicWeighte
 
     class FilterArray implements Runnable
     {
-
-        DataArrayType type;
+        LargeArrayType type;
         int vlen;
         int nThreads;
         int iThread;
-        byte[] inBData, outBData;
-        short[] inSData, outSData;
-        int[] inIData, outIData;
-        float[] inFData, outFData;
-        double[] inDData, outDData;
-
-       
+        LargeArray inData, outData;
+        
         public FilterArray(int vlen, int nThreads, int iThread,
-                           byte[] inData, byte[] outData)
+                           LargeArray inData, LargeArray outData)
         {
-            type = DataArrayType.FIELD_DATA_BYTE;
+            type = inData.getType();
             this.nThreads = nThreads;
             this.iThread = iThread;
             this.vlen = vlen;
-            this.inBData = inData;
-            this.outBData = outData;
-        }
-
-        public FilterArray(int vlen, int nThreads, int iThread,
-                           short[] inData, short[] outData)
-        {
-            type = DataArrayType.FIELD_DATA_SHORT;
-            this.nThreads = nThreads;
-            this.iThread = iThread;
-            this.vlen = vlen;
-            this.inSData = inData;
-            this.outSData = outData;
-        }
-
-        public FilterArray(int vlen, int nThreads, int iThread,
-                           int[] inData, int[] outData)
-        {
-            type = DataArrayType.FIELD_DATA_INT;
-            this.nThreads = nThreads;
-            this.iThread = iThread;
-            this.vlen = vlen;
-            this.inIData = inData;
-            this.outIData = outData;
-        }
-
-        public FilterArray(int vlen, int nThreads, int iThread,
-                           float[] inData, float[] outData)
-        {
-            type = DataArrayType.FIELD_DATA_FLOAT;
-            this.nThreads = nThreads;
-            this.iThread = iThread;
-            this.vlen = vlen;
-            this.inFData = inData;
-            this.outFData = outData;
-        }
-
-        public FilterArray(int vlen, int nThreads, int iThread,
-                           double[] inData, double[] outData)
-        {
-            type = DataArrayType.FIELD_DATA_DOUBLE;
-            this.nThreads = nThreads;
-            this.iThread = iThread;
-            this.vlen = vlen;
-            this.inDData = inData;
-            this.outDData = outData;
+            this.inData = inData;
+            this.outData = outData;
         }
 
         @Override
@@ -293,7 +237,7 @@ public class AnisotropicWeightedMedianCompute extends AbstractAnisotropicWeighte
                 switch (dims.length) {
                     case 3:
                         for (int k0 = iThread; k0 < dims[2]; k0 += nThreads) {
-                            progressAgent.increase();
+//                        progressAgent.increase();
                             int m = k0 * dims[0] * dims[1] * vlen + v;
                             kl = -radius;
                             if (k0 < radius)
@@ -317,121 +261,31 @@ public class AnisotropicWeightedMedianCompute extends AbstractAnisotropicWeighte
                                         iu = dims[0] - i0 - 1;
                                     sw = 0.f;
                                     int l = 0;
-                                    switch (type) {
-                                        case FIELD_DATA_BYTE:
-                                            for (int k = kl; k <= ku; k++)
-                                                for (int j = jl; j <= ju; j++)
-                                                    for (int i = il, n = ((k0 + k) * dims[1] + j + j0) * dims[0] + i0 + il, p = k * k + j * j; i <= iu; i++, n++, l++) {
-                                                        w = 0;
-                                                        if (anisotropy != null) {
-                                                            if (anisotropyVlen > 1)
-                                                                w = k * anisotropy[n0 * anisotropyVlen + 2] +
-                                                                    j * anisotropy[n0 * anisotropyVlen + 1] +
-                                                                    i * anisotropy[n0 * anisotropyVlen];
-                                                            else
-                                                                w = anisotropy[n0] - anisotropy[n];
-                                                        }
-                                                        w = (float) (exp(-w * w / slope1 - (p + i * i) / slope));
-                                                        r[2 * l] = inBData[n * vlen + v];
-                                                        if (r[2 * l] < 0)
-                                                            r[2 * l] += 256;
-                                                        r[2 * l + 1] = w;
-                                                        sw += w;
-                                                    }
-                                            rr = (int) getMedian(r, l, sw);
-                                            if (rr > 127)
-                                                outBData[m] = (byte) (rr - 256);
-                                            else
-                                                outBData[m] = (byte) rr;
-                                            break;
-                                        case FIELD_DATA_SHORT:
-                                            for (int k = kl; k <= ku; k++)
-                                                for (int j = jl; j <= ju; j++)
-                                                    for (int i = il, n = ((k0 + k) * dims[1] + j + j0) * dims[0] + i0 + il, p = k * k + j * j; i <= iu; i++, n++, l++) {
-                                                        w = 0;
-                                                        if (anisotropy != null) {
-                                                            if (anisotropyVlen > 1)
-                                                                w = k * anisotropy[n0 * anisotropyVlen + 2] +
-                                                                    j * anisotropy[n0 * anisotropyVlen + 1] +
-                                                                    i * anisotropy[n0 * anisotropyVlen];
-                                                            else
-                                                                w = anisotropy[n0] - anisotropy[n];
-                                                        }
-                                                        w = (float) (exp(-w * w / slope1 - (p + i * i) / slope));
-                                                        r[2 * l] = inSData[n * vlen + v];
-                                                        r[2 * l + 1] = w;
-                                                        sw += w;
-                                                    }
-                                            outSData[m] = (short) getMedian(r, l, sw);
-                                            break;
-                                        case FIELD_DATA_INT:
-                                            for (int k = kl; k <= ku; k++)
-                                                for (int j = jl; j <= ju; j++)
-                                                    for (int i = il, n = ((k0 + k) * dims[1] + j + j0) * dims[0] + i0 + il, p = k * k + j * j; i <= iu; i++, n++, l++) {
-                                                        w = 0;
-                                                        if (anisotropy != null) {
-                                                            if (anisotropyVlen > 1)
-                                                                w = k * anisotropy[n0 * anisotropyVlen + 2] +
-                                                                    j * anisotropy[n0 * anisotropyVlen + 1] +
-                                                                    i * anisotropy[n0 * anisotropyVlen];
-                                                            else
-                                                                w = anisotropy[n0] - anisotropy[n];
-                                                        }
-                                                        w = (float) (exp(-w * w / slope1 - (p + i * i) / slope));
-                                                        r[2 * l] = inIData[n * vlen + v];
-                                                        r[2 * l + 1] = w;
-                                                        sw += w;
-                                                    }
-                                            outIData[m] = (int) getMedian(r, l, sw);
-                                            break;
-                                        case FIELD_DATA_FLOAT:
-                                            for (int k = kl; k <= ku; k++)
-                                                for (int j = jl; j <= ju; j++)
-                                                    for (int i = il, n = ((k0 + k) * dims[1] + j + j0) * dims[0] + i0 + il, p = k * k + j * j; i <= iu; i++, n++, l++) {
-                                                        w = 0;
-                                                        if (anisotropy != null) {
-                                                            if (anisotropyVlen > 1)
-                                                                w = k * anisotropy[n0 * anisotropyVlen + 2] +
-                                                                    j * anisotropy[n0 * anisotropyVlen + 1] +
-                                                                    i * anisotropy[n0 * anisotropyVlen];
-                                                            else
-                                                                w = anisotropy[n0] - anisotropy[n];
-                                                        }
-                                                        w = (float) (exp(-w * w / slope1 - (p + i * i) / slope));
-                                                        r[2 * l] = inFData[n * vlen + v];
-                                                        r[2 * l + 1] = w;
-                                                        sw += w;
-                                                    }
-                                            outFData[m] = getMedian(r, l, sw);
-                                            break;
-                                        case FIELD_DATA_DOUBLE:
-                                            for (int k = kl; k <= ku; k++)
-                                                for (int j = jl; j <= ju; j++)
-                                                    for (int i = il, n = ((k0 + k) * dims[1] + j + j0) * dims[0] + i0 + il, p = k * k + j * j; i <= iu; i++, n++, l++) {
-                                                        w = 0;
-                                                        if (anisotropy != null) {
-                                                            if (anisotropyVlen > 1)
-                                                                w = k * anisotropy[n0 * anisotropyVlen + 2] +
-                                                                    j * anisotropy[n0 * anisotropyVlen + 1] +
-                                                                    i * anisotropy[n0 * anisotropyVlen];
-                                                            else
-                                                                w = anisotropy[n0] - anisotropy[n];
-                                                        }
-                                                        w = (float) (exp(-w * w / slope1 - (p + i * i) / slope));
-                                                        r[2 * l] = (float) inDData[n * vlen + v];
-                                                        r[2 * l + 1] = w;
-                                                        sw += w;
-                                                    }
-                                            outDData[m] = getMedian(r, l, sw);
-                                            break;
-                                    }
+                                    for (int k = kl; k <= ku; k++)
+                                        for (int j = jl; j <= ju; j++)
+                                            for (int i = il, n = ((k0 + k) * dims[1] + j + j0) * dims[0] + i0 + il, p = k * k + j * j; i <= iu; i++, n++, l++) {
+                                                w = 0;
+                                                if (anisotropy != null) {
+                                                    if (anisotropyVlen > 1)
+                                                        w = k * anisotropy[n0 * anisotropyVlen + 2] +
+                                                                j * anisotropy[n0 * anisotropyVlen + 1] +
+                                                                i * anisotropy[n0 * anisotropyVlen];
+                                                    else
+                                                        w = anisotropy[n0] - anisotropy[n];
+                                                }
+                                                w = (float) (exp(-w * w / slope1 - (p + i * i) / slope));
+                                                r[2 * l] = inData.getFloat(n * vlen + v);
+                                                r[2 * l + 1] = w;
+                                                sw += w;
+                                            }
+                                    outData.setFloat(m, getMedian(r, l, sw));
                                 }
                             }
                         }
                         break;
                     case 2:
                         for (int j0 = iThread; j0 < dims[1]; j0 += nThreads) {
-                            progressAgent.increase();
+//                        progressAgent.increase();
                             jl = -radius;
                             if (j0 < radius)
                                 jl = -j0;
@@ -447,110 +301,28 @@ public class AnisotropicWeightedMedianCompute extends AbstractAnisotropicWeighte
                                     iu = dims[0] - i0 - 1;
                                 sw = 0.f;
                                 int l = 0;
-                                switch (type) {
-                                    case FIELD_DATA_BYTE:
-                                        for (int j = jl; j <= ju; j++)
-                                            for (int i = il, n = (j + j0) * dims[0] + i0 + il, p = j * j; i <= iu; i++, n++, l++) {
-                                                w = 0;
-                                                if (anisotropy != null) {
-                                                    if (anisotropyVlen > 1)
-                                                        w = j * anisotropy[n0 * anisotropyVlen + 1] +
-                                                            i * anisotropy[n0 * anisotropyVlen];
-                                                    else
-                                                        w = anisotropy[n0] - anisotropy[n];
-                                                }
-                                                w = (float) (exp(-w * w / slope1 - (p + i * i) / slope));
-                                                r[2 * l] = inBData[n * vlen + v];
-                                                if (r[2 * l] < 0)
-                                                    r[2 * l] += 256;
-                                                r[2 * l + 1] = w;
-                                                sw += w;
-                                            }
-                                        rr = (int) getMedian(r, l, sw);
-                                        if (rr > 127)
-                                            outBData[m] = (byte) (rr - 256);
-                                        else
-                                            outBData[m] = (byte) rr;
-                                        break;
-                                    case FIELD_DATA_SHORT:
-                                        for (int j = jl; j <= ju; j++)
-                                            for (int i = il, n = (j + j0) * dims[0] + i0 + il, p = j * j; i <= iu; i++, n++, l++) {
-                                                w = 0;
-                                                if (anisotropy != null) {
-                                                    if (anisotropyVlen > 1)
-                                                        w = j * anisotropy[n0 * anisotropyVlen + 1] +
-                                                            i * anisotropy[n0 * anisotropyVlen];
-                                                    else
-                                                        w = anisotropy[n0] - anisotropy[n];
-                                                }
-                                                w = (float) (exp(-w * w / slope1 - (p + i * i) / slope));
-                                                r[2 * l] = inSData[n * vlen + v];
-                                                r[2 * l + 1] = w;
-                                                sw += w;
-                                            }
-                                        outSData[m] = (short) getMedian(r, l, sw);
-                                        break;
-                                    case FIELD_DATA_INT:
-                                        for (int j = jl; j <= ju; j++)
-                                            for (int i = il, n = (j + j0) * dims[0] + i0 + il, p = j * j; i <= iu; i++, n++, l++) {
-                                                w = 0;
-                                                if (anisotropy != null) {
-                                                    if (anisotropyVlen > 1)
-                                                        w = j * anisotropy[n0 * anisotropyVlen + 1] +
-                                                            i * anisotropy[n0 * anisotropyVlen];
-                                                    else
-                                                        w = anisotropy[n0] - anisotropy[n];
-                                                }
-                                                w = (float) (exp(-w * w / slope1 - (p + i * i) / slope));
-                                                r[2 * l] = inIData[n * vlen + v];
-                                                r[2 * l + 1] = w;
-                                                sw += w;
-                                            }
-                                        outIData[m] = (int) getMedian(r, l, sw);
-                                        break;
-                                    case FIELD_DATA_FLOAT:
-                                        for (int j = jl; j <= ju; j++)
-                                            for (int i = il, n = (j + j0) * dims[0] + i0 + il, p = j * j; i <= iu; i++, n++, l++) {
-                                                w = 0;
-                                                if (anisotropy != null) {
-                                                    if (anisotropyVlen > 1)
-                                                        w = j * anisotropy[n0 * anisotropyVlen + 1] +
-                                                            i * anisotropy[n0 * anisotropyVlen];
-                                                    else
-                                                        w = anisotropy[n0] - anisotropy[n];
-                                                }
-                                                w = (float) (exp(-w * w / slope1 - (p + i * i) / slope));
-                                                r[2 * l] = inFData[n * vlen + v];
-                                                r[2 * l + 1] = w;
-                                                sw += w;
-                                            }
-                                        outFData[m] = getMedian(r, l, sw);
-                                        break;
-                                    case FIELD_DATA_DOUBLE:
-                                        for (int j = jl; j <= ju; j++)
-                                            for (int i = il, n = (j + j0) * dims[0] + i0 + il, p = j * j; i <= iu; i++, n++, l++) {
-                                                w = 0;
-                                                if (anisotropy != null) {
-                                                    if (anisotropyVlen > 1)
-                                                        w = j * anisotropy[n0 * anisotropyVlen + 1] +
-                                                            i * anisotropy[n0 * anisotropyVlen];
-                                                    else
-                                                        w = anisotropy[n0] - anisotropy[n];
-                                                }
-                                                w = (float) (exp(-w * w / slope1 - (p + i * i) / slope));
-                                                r[2 * l] = (float) inDData[n * vlen + v];
-                                                r[2 * l + 1] = w;
-                                                sw += w;
-                                            }
-                                        outDData[m] = getMedian(r, l, sw);
-                                        break;
-                                }
+                                for (int j = jl; j <= ju; j++)
+                                    for (int i = il, n = (j + j0) * dims[0] + i0 + il, p = j * j; i <= iu; i++, n++, l++) {
+                                        w = 0;
+                                        if (anisotropy != null) {
+                                            if (anisotropyVlen > 1)
+                                                w = j * anisotropy[n0 * anisotropyVlen + 1] +
+                                                        i * anisotropy[n0 * anisotropyVlen];
+                                            else
+                                                w = anisotropy[n0] - anisotropy[n];
+                                        }
+                                        w = (float) (exp(-w * w / slope1 - (p + i * i) / slope));
+                                        r[2 * l] = inData.getFloat(n * vlen + v);
+                                        r[2 * l + 1] = w;
+                                        sw += w;
+                                    }
+                                outData.setFloat(m, getMedian(r, l, sw));
                             }
                         }
                         break;
                     case 1:
                         for (int i0 = iThread, m = iThread; i0 < dims[0]; i0 += nThreads, m += nThreads) {
-                            progressAgent.increase();
+//                        progressAgent.increase();
                             il = i0 - radius;
                             if (il < 0)
                                 il = 0;
@@ -559,74 +331,16 @@ public class AnisotropicWeightedMedianCompute extends AbstractAnisotropicWeighte
                                 iu = dims[0] - 1;
                             sw = 0.f;
                             int l = 0;
-                            switch (type) {
-                                case FIELD_DATA_BYTE:
-                                    for (int i = il; i <= iu; i++, l++) {
-                                        w = 0;
-                                        if (anisotropy != null)
-                                            w = anisotropy[i] - anisotropy[i0];
-                                        w = (float) (exp(w * w / slope1 - (i - i0) * (i - i0) / slope));
-                                        r[2 * l] = inBData[i * vlen + v];
-                                        if (r[2 * l] < 0)
-                                            r[2 * l] += 256;
-                                        r[2 * l + 1] = w;
-                                        sw += w;
-                                    }
-                                    rr = (int) getMedian(r, l, sw);
-                                    if (rr > 127)
-                                        outBData[m] = (byte) (rr - 256);
-                                    else
-                                        outBData[m] = (byte) rr;
-                                    break;
-                                case FIELD_DATA_SHORT:
-                                    for (int i = il; i <= iu; i++) {
-                                        w = 0;
-                                        if (anisotropy != null)
-                                            w = anisotropy[i] - anisotropy[i0];
-                                        w = (float) (exp(w * w / slope1 - (i - i0) * (i - i0) / slope));
-                                        r[2 * l] = inSData[i * vlen + v];
-                                        r[2 * l + 1] = w;
-                                        sw += w;
-                                    }
-                                    outSData[m] = (short) getMedian(r, l, sw);
-                                    break;
-                                case FIELD_DATA_INT:
-                                    for (int i = il; i <= iu; i++) {
-                                        w = 0;
-                                        if (anisotropy != null)
-                                            w = anisotropy[i] - anisotropy[i0];
-                                        w = (float) (exp(w * w / slope1 - (i - i0) * (i - i0) / slope));
-                                        r[2 * l] = inIData[i * vlen + v];
-                                        r[2 * l + 1] = w;
-                                        sw += w;
-                                    }
-                                    outIData[m] = (int) getMedian(r, l, sw);
-                                    break;
-                                case FIELD_DATA_FLOAT:
-                                    for (int i = il; i <= iu; i++) {
-                                        w = 0;
-                                        if (anisotropy != null)
-                                            w = anisotropy[i] - anisotropy[i0];
-                                        w = (float) (exp(w * w / slope1 - (i - i0) * (i - i0) / slope));
-                                        r[2 * l] = inFData[i * vlen + v];
-                                        r[2 * l + 1] = w;
-                                        sw += w;
-                                    }
-                                    outFData[m] = getMedian(r, l, sw);
-                                    break;
-                                case FIELD_DATA_DOUBLE:
-                                    for (int i = il; i <= iu; i++) {
-                                        w = 0;
-                                        if (anisotropy != null)
-                                            w = anisotropy[i] - anisotropy[i0];
-                                        w = (float) (exp(w * w / slope1 - (i - i0) * (i - i0) / slope));
-                                        r[2 * l] = (float) inDData[i * vlen + v];
-                                        r[2 * l + 1] = w;
-                                        sw += w;
-                                    }
-                                    outDData[m] = getMedian(r, l, sw);
-                                    break;
+                            for (int i = il; i <= iu; i++) {
+                                w = 0;
+                                if (anisotropy != null)
+                                    w = anisotropy[i] - anisotropy[i0];
+                                w = (float) (exp(w * w / slope1 - (i - i0) * (i - i0) / slope));
+                                r[2 * l] = inData.getFloat(i * vlen + v);
+                                r[2 * l + 1] = w;
+                                sw += w;
                             }
+                            outData.setFloat(m, getMedian(r, l, sw));
                         }
                         break;
                 }
