@@ -95,11 +95,13 @@ public class AnisotropicWeightedAverageComputeWithCuda extends AbstractAnisotrop
             return computeMultipleKernel(inField, anisotropyField, params);
         } catch (IOException ex) {
             LOGGER.error("Could not compute the result on the GPU.");
+        } catch (RuntimeException ex) {
+            LOGGER.info(ex);
         }
         return null;
     }
 
-    private RegularField computeMultipleKernel(RegularField inField, RegularField anisotropyField, AnisotropicDenoisingParams params) throws IOException
+    private RegularField computeMultipleKernel(RegularField inField, RegularField anisotropyField, AnisotropicDenoisingParams params) throws IOException, RuntimeException
     {
         if (inField == null)
             return null;
