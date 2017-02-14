@@ -55,7 +55,6 @@ import pl.edu.icm.jscic.dataarrays.DoubleDataArray;
 import pl.edu.icm.jscic.dataarrays.FloatDataArray;
 import pl.edu.icm.jscic.dataarrays.IntDataArray;
 import pl.edu.icm.jscic.dataarrays.ShortDataArray;
-import pl.edu.icm.jscic.utils.EngineeringFormattingUtils;
 import pl.edu.icm.jlargearrays.LogicLargeArray;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
 import pl.edu.icm.visnow.lib.basic.writers.FieldWriter.Params;
@@ -158,17 +157,17 @@ public class VisNowRegularFieldWriterCore extends FieldWriterCore
                     contentWriter.printf(Locale.US, "%" + (10 * 3 - 2) + "s  ", "coordinates");
                     nCols += 3;
                 }
+                int iOut = 0;
                 for (int i = 0; i < regularInField.getNComponents(); i++) {
                     da = regularInField.getComponent(i);
                     if (!da.isNumeric())
                         continue;
                     nCols += da.getVectorLength();
-                    headerWriter.println(da.getName().replace(' ', '_').replace('.', '_'));
-                    //String entry = da.getName().replace(' ', '_').replace('.', '_') +
-                    //    "                                                                         ";
-                    //contentWriter.print(" " + (entry).substring(0, da.getVectorLength() * dataFormLengths[da.getType().getValue()] - 1));
-
+                    if (iOut > 0)
+                        headerWriter.print(", ");
+                    headerWriter.print(da.getName().replace(' ', '_').replace('.', '_'));
                     contentWriter.print("" + da.getName().replace(' ', '_').replace('.', '_') + "\t");
+                    iOut += 1;
                 }
                 contentWriter.println();
                 headerWriter.println();
@@ -187,8 +186,8 @@ public class VisNowRegularFieldWriterCore extends FieldWriterCore
                     types[iCol] = DataArrayType.FIELD_DATA_LOGIC;
                     ind[iCol] = 0;
                     vlens[iCol] = 1;
-                    iCol += 1;
                     boolArrs[iCol] = regularInField.getCurrentMask();
+                    iCol += 1;
                 }
                 if (regularInField.getCurrentCoords() != null)
                     for (int j = 0; j < 3; j++, iCol++) {
