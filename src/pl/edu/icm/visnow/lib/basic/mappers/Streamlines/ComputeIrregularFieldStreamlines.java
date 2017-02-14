@@ -47,7 +47,7 @@ import pl.edu.icm.visnow.lib.utils.numeric.ODE.RungeKutta;
 import pl.edu.icm.jscic.CellArray;
 import pl.edu.icm.jscic.CellSet;
 import pl.edu.icm.jscic.IrregularField;
-import pl.edu.icm.jscic.cells.TetrahedronPosition;
+import pl.edu.icm.jscic.cells.SimplexPosition;
 import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
 import pl.edu.icm.jscic.cells.CellType;
@@ -179,7 +179,7 @@ public class ComputeIrregularFieldStreamlines extends ComputeStreamlines
     private class Streamline implements Runnable
     {
         private int iThread;
-        private TetrahedronPosition interp = new TetrahedronPosition(new int[4], new float[4], null);
+        private SimplexPosition interp = new SimplexPosition(new int[4], new float[4], null);
         private IrregularVectInterpolate vInt = new IrregularVectInterpolate(inField, interp);
 
         public Streamline(int iThread)
@@ -218,9 +218,9 @@ public class ComputeIrregularFieldStreamlines extends ComputeStreamlines
     private class IrregularVectInterpolate implements Deriv
     {
         private IrregularField fld;
-        private TetrahedronPosition interp;
+        private SimplexPosition interp;
 
-        public IrregularVectInterpolate(IrregularField fld, TetrahedronPosition interp)
+        public IrregularVectInterpolate(IrregularField fld, SimplexPosition interp)
         {
             this.fld = fld;
             this.interp = interp;

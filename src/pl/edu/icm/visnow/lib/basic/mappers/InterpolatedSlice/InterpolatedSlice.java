@@ -42,7 +42,7 @@ package pl.edu.icm.visnow.lib.basic.mappers.InterpolatedSlice;
 import java.util.Arrays;
 import pl.edu.icm.jscic.Field;
 import pl.edu.icm.jscic.RegularField;
-import pl.edu.icm.jscic.cells.TetrahedronPosition;
+import pl.edu.icm.jscic.cells.SimplexPosition;
 import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.jlargearrays.LogicLargeArray;
 import pl.edu.icm.visnow.engine.core.InputEgg;
@@ -221,7 +221,7 @@ public class InterpolatedSlice extends OutFieldVisualizationModule
                     for (int k = 0; k < 3; k++) {
                         p[k] = affine[3][k] + i * affine[1][k] + j * affine[0][k];
                     }
-                    TetrahedronPosition tCoords = inField.getFieldCoords(p);
+                    SimplexPosition tCoords = inField.getFieldCoords(p);
                     valid.setBoolean(l, tCoords != null);
                     if (tCoords != null) {
                         boolean isValid = true;
