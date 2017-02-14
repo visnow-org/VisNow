@@ -44,7 +44,7 @@ import static org.apache.commons.math3.util.FastMath.*;
 import static org.ujmp.gui.util.TaskQueue.setProgress;
 import pl.edu.icm.jscic.Field;
 import pl.edu.icm.jscic.RegularField;
-import pl.edu.icm.jscic.cells.TetrahedronPosition;
+import pl.edu.icm.jscic.cells.SimplexPosition;
 import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.jlargearrays.LogicLargeArray;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
@@ -78,7 +78,7 @@ public class FieldInterpolateToMesh
     {
 
         private int iThread;
-        private TetrahedronPosition interp = new TetrahedronPosition(new int[4], new float[4], null);
+        private SimplexPosition interp = new SimplexPosition(new int[4], new float[4], null);
 
         public PartialInterpolation(int iThread)
         {
