@@ -362,7 +362,6 @@ public class ASCIIReader extends Reader
             coords = new FloatLargeArray(3 * (long)nNodes, false);
             outField = new IrregularField(nNodes);
             outField.setName("case " + inFile.getName().split("\\\\|/|[.]")[0]);
-            outField.setNSpace(3);
             float[][] extents = null;
             switch (params.get(INPUT_SOURCE)) {
                 case InputSource.FILE:

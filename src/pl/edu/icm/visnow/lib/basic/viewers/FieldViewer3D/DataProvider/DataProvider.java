@@ -2470,7 +2470,6 @@ public class DataProvider implements DataProviderParamsListener
         }
 
         RegularField out = new RegularField(outDims);
-        out.setNSpace(3);
         out.setAffine(outAffine);
         out.addComponent(DataArray.create(outData, 1, "slice_" + field.getComponent(component).getName()));
         return out;

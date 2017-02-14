@@ -38,7 +38,6 @@ package pl.edu.icm.visnow.lib.types;
 
 import java.util.ArrayList;
 import java.util.HashMap;
-import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.jscic.dataarrays.DataArrayType;
 
 /**
@@ -55,9 +54,7 @@ public class VNDataSchema implements VNDataSchemaInterface
     private boolean vnDataTypeSet = false;
     private boolean isField = false;
     private boolean isFieldSet = false;
-    private int nSpace = -1;
     private int trueNSpace = -1;
-    private boolean nSpaceSet = false;
     private boolean trueNSpaceSet = false;
     private boolean isRegular = false;
     private boolean isRegularSet = false;
@@ -127,7 +124,6 @@ public class VNDataSchema implements VNDataSchemaInterface
     public String[] keys = new String[]{
         "VNDataType",
         "FIELD",
-        "NSPACE",
         "TRUENSPACE",
         "REGULAR",
         "NDIMS",
@@ -244,11 +240,6 @@ public class VNDataSchema implements VNDataSchemaInterface
         if (isLargeSet) {
             out.add(new String[]{
                 "LARGE", isLarge ? "true" : "false"
-            });
-        }
-        if (nSpaceSet) {
-            out.add(new String[]{
-                "NSPACE", ("" + nSpace)
             });
         }
         if (trueNSpaceSet) {
@@ -519,19 +510,6 @@ public class VNDataSchema implements VNDataSchemaInterface
                     setIsField(true);
                 } else {
                     setIsField(false);
-                }
-            }
-            return;
-        }
-
-        if (key.equals("NSPACE")) {
-            if (value != null) {
-                try {
-                    int n = Integer.parseInt(value);
-                    setNSpace(n);
-                    setIsField(true);
-                } catch (NumberFormatException ex) {
-                    setNSpace(-1);
                 }
             }
             return;
@@ -1103,12 +1081,6 @@ public class VNDataSchema implements VNDataSchemaInterface
     }
 
     @Override
-    public int getNSpace()
-    {
-        return nSpace;
-    }
-
-    @Override
     public int getTrueNSpace()
     {
         return trueNSpace;
@@ -1211,15 +1183,6 @@ public class VNDataSchema implements VNDataSchemaInterface
     {
         this.isField = isField;
         this.isFieldSet = true;
-    }
-
-    /**
-     * @param nSpace the nSpace to set
-     */
-    private void setNSpace(int nSpace)
-    {
-        this.nSpace = nSpace;
-        this.nSpaceSet = true;
     }
 
     private void setTrueNSpace(int trueNSpace)
@@ -1365,10 +1328,6 @@ public class VNDataSchema implements VNDataSchemaInterface
                 str += "Field ";
             }
 
-            if (nSpaceSet) {
-                str += "" + nSpace + "-space ";
-            }
-
             if (isTimeSet && isTime) {
                 str += "with time frames ";
             }
@@ -1389,10 +1348,6 @@ public class VNDataSchema implements VNDataSchemaInterface
 
             if (nDimsSet) {
                 str += "" + nDims + "D ";
-            }
-
-            if (nSpaceSet) {
-                str += "" + nSpace + "-space ";
             }
 
             if (dimsSet && dims != null) {
@@ -1431,10 +1386,6 @@ public class VNDataSchema implements VNDataSchemaInterface
                 str += "Large Irregular Field ";
             } else {
                 str += "Irregular Field ";
-            }
-
-            if (nSpaceSet) {
-                str += "" + nSpace + "-space";
             }
 
             if (isTimeSet && isTime) {

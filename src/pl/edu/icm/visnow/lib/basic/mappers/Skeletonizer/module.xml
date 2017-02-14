@@ -11,9 +11,6 @@
             </acceptor>
         </input>
         <input name="start points" type="pl.edu.icm.visnow.lib.types.VNField" modifiers="TRIGGERING">
-            <acceptor>
-                <param name="NSPACE" value="3"/>
-            </acceptor>
         </input>
     </inputs>
     <outputs>
@@ -26,7 +23,6 @@
         <output name="segmentField" type="pl.edu.icm.visnow.lib.types.VNRegularField">
             <schema>
                 <param name="NDIMS" value="1"/>
-                <param name="NSPACE" value="3"/>
             </schema>
         </output>
         <geometryOutput/>

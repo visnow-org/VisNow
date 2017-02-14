@@ -65,10 +65,9 @@ public abstract class AbstractGeometry
      *
      * @param dims   An array containing the dimensions of the grid. Can be ignored
      *               (i.e. set <tt>null</tt> for affine geometries.
-     * @param nSpace Number of coordinates of points in geometry structure.
      * @see pl.edu.icm.jscic.RegularField
      */
-    public abstract void compute(int[] dims, int nSpace);
+    public abstract void compute(int[] dims);
 
     public void setAffine(float[][] affine)
     {

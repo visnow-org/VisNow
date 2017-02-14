@@ -535,13 +535,11 @@ public final class DevelopmentTestRegularField extends OutFieldVisualizationModu
     public static final Field create(Params params) throws ClassNotFoundException
     {
         final int[] dims = params.getDims();
-        final int nSpace = params.getNSpace();
 
         final String[] componentNames = params.getComponentsClassNames();
         final String geometryName = params.getGeometryClassName();
 
         Field returnField = new RegularField(dims);
-        returnField.setNSpace(nSpace);
 
         for (String componentName : componentNames) {
             LOGGER.info("Creating component " + componentName + "...");
@@ -562,7 +560,7 @@ public final class DevelopmentTestRegularField extends OutFieldVisualizationModu
 
         boolean explicit = isGeometryExplicit(geometryClass); // No need for an instance..
         AbstractGeometry geometryInstance = createGeometry(geometryClass);
-        geometryInstance.compute(dims, nSpace); // Compute values also!
+        geometryInstance.compute(dims); // Compute values also!
 
         if (explicit) {
             float[] coords = geometryInstance.getCoords();

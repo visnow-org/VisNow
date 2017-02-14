@@ -111,7 +111,6 @@ public class TestLineMesh extends OutFieldVisualizationModule
             level = 2;
         int nPoints = 2 + 2 * (level - 1) * level;
         outIrregularField = new IrregularField(nPoints);
-        outIrregularField.setNSpace(3);
         FloatLargeArray coords = new FloatLargeArray((long) nPoints * 3, false);
         int nSegments = 2 * (2 * (level - 1) + 1) * level;
         FloatLargeArray data = new FloatLargeArray(nPoints, false);

@@ -344,7 +344,7 @@ public class RegularFieldSplitter
                 case 1:
                     for (int i0 = 0; i0 < dims[0]; i0++)
                         if (usedNodes[i0]) {
-                            for (int i = 0; i < inField.getNSpace(); i++)
+                            for (int i = 0; i < 3; i++)
                                 outCoords.setFloat(k + i, affine[3][i] + i0 * affine[0][i]);
                             k += 3;
                         }
@@ -353,7 +353,7 @@ public class RegularFieldSplitter
                     for (int i1 = 0, l = 0; i1 < dims[1]; i1++)
                         for (int i0 = 0; i0 < dims[0]; i0++, l++)
                             if (usedNodes[l]) {
-                                for (int i = 0; i < inField.getNSpace(); i++)
+                                for (int i = 0; i < 3; i++)
                                     outCoords.setFloat(k + i, affine[3][i] + i1 * affine[1][i] + i0 * affine[0][i]);
                                 k += 3;
                             }
@@ -363,7 +363,7 @@ public class RegularFieldSplitter
                         for (int i1 = 0; i1 < dims[1]; i1++)
                             for (int i0 = 0; i0 < dims[0]; i0++, l++)
                                 if (usedNodes[l]) {
-                                    for (int i = 0; i < inField.getNSpace(); i++)
+                                    for (int i = 0; i < 3; i++)
                                         outCoords.setFloat(k + i, affine[3][i] + i2 * affine[2][i] + i1 * affine[1][i] + i0 * affine[0][i]);
                                     //                        System.out.printf("x%2d =         p%1d [%5.3f %5.3f %5.3f]%n",k/3, l, outCoords[k], outCoords[k+1], outCoords[k+2]);
                                     k += 3;
@@ -379,7 +379,7 @@ public class RegularFieldSplitter
                 int i00, i01, i02, i10, i11, i12;
                 switch (dims.length) {
                     case 1:
-                        for (int i = 0; i < inField.getNSpace(); i++) {
+                        for (int i = 0; i < 3; i++) {
                             c0[i] = affine[3][i] + k0 * affine[0][i];
                             c1[i] = affine[3][i] + k1 * affine[0][i];
                         }
@@ -389,7 +389,7 @@ public class RegularFieldSplitter
                         i01 = k0 / dims[0];
                         i10 = k1 % dims[0];
                         i11 = k1 / dims[0];
-                        for (int i = 0; i < inField.getNSpace(); i++) {
+                        for (int i = 0; i < 3; i++) {
                             c0[i] = affine[3][i] + i01 * affine[1][i] + i00 * affine[0][i];
                             c1[i] = affine[3][i] + i11 * affine[1][i] + i10 * affine[0][i];
                         }
@@ -403,7 +403,7 @@ public class RegularFieldSplitter
                         i11 = k1 / dims[0];
                         i12 = i11 / dims[1];
                         i11 %= dims[1];
-                        for (int i = 0; i < inField.getNSpace(); i++) {
+                        for (int i = 0; i < 3; i++) {
                             c0[i] = affine[3][i] + i02 * affine[2][i] + i01 * affine[1][i] + i00 * affine[0][i];
                             c1[i] = affine[3][i] + i12 * affine[2][i] + i11 * affine[1][i] + i10 * affine[0][i];
                         }

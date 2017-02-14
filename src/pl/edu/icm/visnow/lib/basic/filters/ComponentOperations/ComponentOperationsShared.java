@@ -110,7 +110,6 @@ public class ComponentOperationsShared
     static final ParameterName<DataArrayType[]> META_COMPONENT_TYPES = new ParameterName("META component types");
     static final ParameterName<DataContainerSchema> META_SCHEMA = new ParameterName("META field schema");
     static final ParameterName<float[][]> META_EXTENDS = new ParameterName("META field extends");
-    static final ParameterName<Integer> META_NSPACE = new ParameterName("META field nspace");
     static final ParameterName<Boolean> META_IS_REGULAR_FIELD = new ParameterName("META is regular field");
 
 }

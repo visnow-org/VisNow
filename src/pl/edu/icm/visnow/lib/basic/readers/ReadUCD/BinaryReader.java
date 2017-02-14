@@ -106,7 +106,6 @@ public class BinaryReader extends Reader
             int ncelldata = inStream.readInt();
             int nListNodes = inStream.readInt();
             outField = new IrregularField(nnodes);
-            outField.setNSpace(3);
 
             int[] cellids = new int[ncells];
             int[] cellmats = new int[ncells];

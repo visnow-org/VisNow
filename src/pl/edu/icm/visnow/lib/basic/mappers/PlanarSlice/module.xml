@@ -9,16 +9,12 @@
                 <param name="COORDS" value="true"/>
             </acceptor>
             <acceptor>
-                <param name="NSPACE" value="3"/>
                 <param name="IRREGULAR" value="true"/>
             </acceptor>
         </input>
     </inputs>
     <outputs>
         <output name="outField" type="pl.edu.icm.visnow.lib.types.VNIrregularField">
-            <schema>
-                <param name="NSPACE" value="3"/>
-            </schema>
         </output>
         <geometryOutput/>
     </outputs>    

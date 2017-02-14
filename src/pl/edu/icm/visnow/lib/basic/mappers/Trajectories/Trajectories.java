@@ -123,7 +123,7 @@ public class Trajectories extends OutFieldVisualizationModule
                 Field newInField = inFld.getField();
                 if (newInField != null && inField != newInField) {
                     inField = newInField;
-                    if (inField.getNSpace() != 3 || inField.getNFrames() < 2) {
+                    if (inField.getNFrames() < 2) {
                         return;
                     }
                     computeUI.setInField(inField);

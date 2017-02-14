@@ -41,7 +41,7 @@ package pl.edu.icm.visnow.lib.basic.testdata.DevelopmentTestRegularField.Compone
 /**
  * All components must extend this class. Obligatory user defined methods include
  * getName() method for human-readable name of the data component.
- * nSpace not important here.
+ * 
  *
  * @author Szymon Jaranowski (s.jaranowski@icm.edu.pl), Warsaw University, ICM
  */

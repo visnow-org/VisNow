@@ -120,7 +120,6 @@ public class ASCIIReader extends Reader
             int nnodedata = Integer.parseInt(tokens[2]);
             int ncelldata = Integer.parseInt(tokens[3]);
             outField = new IrregularField(nnodes);
-            outField.setNSpace(3);
             int[] ind = new int[nnodes];
             FloatLargeArray coords = new FloatLargeArray(3 * (long) nnodes, false);
             int maxNode = 0;

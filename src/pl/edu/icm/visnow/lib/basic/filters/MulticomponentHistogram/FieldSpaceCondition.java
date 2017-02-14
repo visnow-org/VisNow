@@ -52,61 +52,61 @@ public class FieldSpaceCondition extends Condition
     {
 
         NODE
+        {
+            @Override
+            public String toString()
             {
-                @Override
-                public String toString()
-                {
-                    return "n";
-                }
-            },
-        INDEX0
-            {
-                @Override
-                public String toString()
-                {
-                    return "i";
-                }
-            },
-        INDEX1
-            {
-                @Override
-                public String toString()
-                {
-                    return "j";
-                }
-            },
-        INDEX2
-            {
-                @Override
-                public String toString()
-                {
-                    return "k";
-                }
-            },
-        SPACEX
-            {
-                @Override
-                public String toString()
-                {
-                    return "x";
-                }
-            },
-        SPACEY
-            {
-                @Override
-                public String toString()
-                {
-                    return "y";
-                }
-            },
-        SPACEZ
-            {
-                @Override
-                public String toString()
-                {
-                    return "z";
-                }
+                return "n";
             }
+        },
+        INDEX0
+        {
+            @Override
+            public String toString()
+            {
+                return "i";
+            }
+        },
+        INDEX1
+        {
+            @Override
+            public String toString()
+            {
+                return "j";
+            }
+        },
+        INDEX2
+        {
+            @Override
+            public String toString()
+            {
+                return "k";
+            }
+        },
+        SPACEX
+        {
+            @Override
+            public String toString()
+            {
+                return "x";
+            }
+        },
+        SPACEY
+        {
+            @Override
+            public String toString()
+            {
+                return "y";
+            }
+        },
+        SPACEZ
+        {
+            @Override
+            public String toString()
+            {
+                return "z";
+            }
+        }
     };
 
     protected Field field;
@@ -242,22 +242,10 @@ public class FieldSpaceCondition extends Condition
         } else if (field instanceof IrregularField) {
             float[] coords = field.getCurrentCoords() == null ? null : field.getCurrentCoords().getData();
             float[] p = {0, 0, 0};
-            int nSpace = field.getNSpace();
 
-            switch (nSpace) {
-                case 1:
-                    p[0] = coords[n];
-                    break;
-                case 2:
-                    p[0] = coords[2 * n];
-                    p[1] = coords[2 * n + 1];
-                    break;
-                case 3:
-                    p[0] = coords[3 * n];
-                    p[1] = coords[3 * n + 1];
-                    p[2] = coords[3 * n + 2];
-                    break;
-            }
+            p[0] = coords[3 * n];
+            p[1] = coords[3 * n + 1];
+            p[2] = coords[3 * n + 2];
 
             switch (spComponent) {
                 case NODE:
@@ -266,12 +254,8 @@ public class FieldSpaceCondition extends Condition
                 case SPACEX:
                     return decide(p[0], spValue);
                 case SPACEY:
-                    if (nSpace < 2)
-                        return false;
                     return decide(p[1], spValue);
                 case SPACEZ:
-                    if (nSpace < 3)
-                        return false;
                     return decide(p[2], spValue);
             }
         }

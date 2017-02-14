@@ -164,7 +164,7 @@ class SectionModel
                     if (comp.getComponent() < outField.getNComponents())
                         nItems += outField.getComponent(comp.getComponent()).getVectorLength();
                     else if (comp.getCmpName().startsWith("coord"))
-                        nItems += outField.getNSpace();
+                        nItems += 3;
                     else
                         nItems += 1; // whole component read
                 }

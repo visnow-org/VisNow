@@ -101,7 +101,7 @@ public class SliceRegularField
             }
             outField.setAffine(outAffine);
         } else {
-            outField.setCoords(inField.getCoords().get2DSlice(inField.getLDims(), axis, (long)slice, inField.getNSpace()));
+            outField.setCoords(inField.getCoords().get2DSlice(inField.getLDims(), axis, (long)slice, 3));
         }
     }
 
@@ -174,7 +174,6 @@ public class SliceRegularField
             outDims[1] = dims[1];
         }
         RegularField outField = new RegularField(outDims);
-        outField.setNSpace(3);
         sliceUpdate(inField, axis, slice, outField);
         outField.setCurrentTime(inField.getCurrentTime());
         return outField;

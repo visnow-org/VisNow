@@ -279,7 +279,6 @@ public class Skeletonizer extends OutFieldVisualizationModule
             for (int i = 0; i < edgeOrientations.length; i++)
                 edgeOrientations[i] = 1;
             outIrregularField = new IrregularField(nVerts);
-            outIrregularField.setNSpace(3);
             outIrregularField.setCurrentCoords(new FloatLargeArray(crds));
             CellSet cellSet = new CellSet(inField.getName() + "skeleton");
             DataArray da = DataArray.create(rData, 1, "radii");
@@ -304,7 +303,6 @@ public class Skeletonizer extends OutFieldVisualizationModule
                     System.out.printf("%5d < %5d < %5d%n", low, pickedNode, up);
                     int[] segDims = new int[]{n};
                     segmentField = new RegularField(segDims);
-                    segmentField.setNSpace(3);
                     float[] segCoords = new float[3 * n];
                     short[] segRData = new short[n];
                     System.arraycopy(crds, 3 * low, segCoords, 0, 3 * n);

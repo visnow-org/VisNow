@@ -51,7 +51,6 @@ public interface VNDataSchemaInterface
 
     public abstract boolean isField();
 
-    public abstract int getNSpace();
 
     public abstract int getTrueNSpace();
 

@@ -296,7 +296,6 @@ public class GenericMapperTest
                             ex.printStackTrace();
                             fail(currentArgument.getModuleSimpleName() + ": " + ex.toString());
                         }
-                        p.setValue("nSpace", (Integer) 3);
                         p.setValue("geometryClassName", AffineOrthogonal.class.getSimpleName());
                     }
                 });
