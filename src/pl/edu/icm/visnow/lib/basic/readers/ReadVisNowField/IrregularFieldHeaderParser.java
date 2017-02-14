@@ -199,8 +199,7 @@ public class IrregularFieldHeaderParser extends HeaderParser
                             }
                             irregularField = new IrregularField(nnodes);
                             irregularField.setName(name);
-                            irregularField.setNSpace(3);
-                            irregularField.setCurrentCoords(new FloatLargeArray(new float[irregularField.getNSpace() * (int) irregularField.getNNodes()]));
+                            irregularField.setCurrentCoords(new FloatLargeArray(new float[3 * (int) irregularField.getNNodes()]));
                         } else if (strings[0].startsWith("valid") || strings[0].startsWith("mask")) {
                             LogicLargeArray mask = new LogicLargeArray(irregularField.getNNodes(), true);
                             irregularField.setCurrentMask(mask);
@@ -299,7 +298,7 @@ public class IrregularFieldHeaderParser extends HeaderParser
 
             tNames.add("coord");
             tTypes.add(DataArrayType.FIELD_DATA_FLOAT);
-            tVlens.add(irregularField.getNSpace());
+            tVlens.add(3);
 
             tNames.add("mask");
             tTypes.add(DataArrayType.FIELD_DATA_LOGIC);
@@ -404,7 +403,7 @@ public class IrregularFieldHeaderParser extends HeaderParser
         if (elementName.startsWith("coord")) {
             cmp = irregularField.getNComponents();
             ComponentIOSchema cmpSchema = new ComponentIOSchema(irregularField, cmp, crd, DataArrayType.FIELD_DATA_FLOAT,
-                                                                irregularField.getNSpace(), (int) irregularField.getNNodes(), offsets[0], offsets[1]);
+                                                                3, (int) irregularField.getNNodes(), offsets[0], offsets[1]);
             cmpSchema.setCmpName("coords");
             compSchemas.add(cmpSchema);
             int offUnit = 1;

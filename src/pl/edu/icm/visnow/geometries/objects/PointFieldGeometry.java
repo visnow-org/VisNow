@@ -216,7 +216,7 @@ public class PointFieldGeometry extends FieldGeometry
             return;
         boolean detach = geometry.postdetach();
 
-        //      coords = field.get3DCoords();
+        //      coords = field.getCurrentCoords();
         if (nodeArr != null)
             nodeArr.setCoordRefFloat(coords.getData());
         if (detach)

@@ -162,7 +162,6 @@ public class ScaleCells extends OutFieldVisualizationModule
                     nNodes += CellType.getType(j).getNVertices() * cs.getCellArray(CellType.getType(j)).getNCells();
         }
         outIrregularField = new IrregularField(nNodes);
-        outIrregularField.setNSpace(3);
         FloatLargeArray coords = new FloatLargeArray(3 * (long)nNodes, false);
         outIrregularField.setCurrentCoords(coords);
         if (inIrregularField.getCurrentMask() != null) {

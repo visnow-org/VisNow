@@ -177,17 +177,17 @@ public class ComputeRegularFieldStreamlines extends ComputeStreamlines
 
                 for (int kk = 0; kk < nForward; kk++, nn += nSrc) {
                     inexact = 0;
-                    u = streamlineCoords[n][nSpace * kk];
+                    u = streamlineCoords[n][3 * kk];
                     if (u < 0)
                         u = 0;
                     if (u >= dims[0])
                         u = dims[0] - 1;
-                    v = streamlineCoords[n][nSpace * kk + 1];
+                    v = streamlineCoords[n][3 * kk + 1];
                     if (v < 0)
                         v = 0;
                     if (v >= dims[1])
                         v = dims[1] - 1;
-                    w = streamlineCoords[n][nSpace * kk + 2];
+                    w = streamlineCoords[n][3 * kk + 2];
                     if (w < 0)
                         w = 0;
                     if (w >= dims[2])
@@ -282,7 +282,6 @@ public class ComputeRegularFieldStreamlines extends ComputeStreamlines
         for (int i = 0; i < edgeOrientations.length; i++)
             edgeOrientations[i] = 1;
         outField = new IrregularField(nvert);
-        outField.setNSpace(3);
         outField.setCurrentCoords(new FloatLargeArray(coords));
         DataArray da = DataArray.create(indices, 1, "steps");
         da.setPreferredRange(0, nForward);
@@ -317,7 +316,7 @@ public class ComputeRegularFieldStreamlines extends ComputeStreamlines
                 if (nThread == 0)
                     fireStatusChanged((float) n / nSrc);
                 try {
-                    System.arraycopy(startCoords, nSpace * n, fs, 0, fs.length);
+                    System.arraycopy(startCoords, 3 * n, fs, 0, fs.length);
                     toSteps[n] = RandomizedRungeKutta.fourthOrderRK(vInt, fs, params.getDiffCoeff(), params.getStep(), nForward, streamlineCoords[n], velocityVectors[n]);
 
                 } catch (Exception e) {

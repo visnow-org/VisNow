@@ -112,15 +112,6 @@ public class VNField implements VNDataSchemaInterface
     }
 
     @Override
-    public int getNSpace()
-    {
-        if (field == null) {
-            return -1;
-        }
-        return field.getNSpace();
-    }
-
-    @Override
     public boolean isRegular()
     {
         return (field != null && field instanceof RegularField);

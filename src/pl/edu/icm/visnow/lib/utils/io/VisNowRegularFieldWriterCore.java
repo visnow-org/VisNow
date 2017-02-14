@@ -155,8 +155,8 @@ public class VisNowRegularFieldWriterCore extends FieldWriterCore
                 }
                 if (regularInField.getCurrentCoords() != null) {
                     headerWriter.print("coords, ");
-                    contentWriter.printf(Locale.US, "%" + (10 * regularInField.getNSpace() - 2) + "s  ", "coordinates");
-                    nCols += regularInField.getNSpace();
+                    contentWriter.printf(Locale.US, "%" + (10 * 3 - 2) + "s  ", "coordinates");
+                    nCols += 3;
                 }
                 for (int i = 0; i < regularInField.getNComponents(); i++) {
                     da = regularInField.getComponent(i);
@@ -191,10 +191,10 @@ public class VisNowRegularFieldWriterCore extends FieldWriterCore
                     boolArrs[iCol] = regularInField.getCurrentMask();
                 }
                 if (regularInField.getCurrentCoords() != null)
-                    for (int j = 0; j < regularInField.getNSpace(); j++, iCol++) {
+                    for (int j = 0; j < 3; j++, iCol++) {
                         types[iCol] = DataArrayType.FIELD_DATA_FLOAT;
                         ind[iCol] = j;
-                        vlens[iCol] = regularInField.getNSpace();
+                        vlens[iCol] = 3;
                         floatArrs[iCol] = regularInField.getCurrentCoords() == null ? null : regularInField.getCurrentCoords().getData();
                     }
                 for (int i = 0; i < regularInField.getNComponents(); i++) {
@@ -267,8 +267,8 @@ public class VisNowRegularFieldWriterCore extends FieldWriterCore
                     }
                     if (regularInField.isCoordTimestep(t)) {
                         headerWriter.print("coords, ");
-                        contentWriter.printf(Locale.US, "%" + (10 * regularInField.getNSpace() - 2) + "s  ", "coordinates");
-                        nCols += regularInField.getNSpace();
+                        contentWriter.printf(Locale.US, "%" + (10 * 3 - 2) + "s  ", "coordinates");
+                        nCols += 3;
                     }
                     
                     for (int i = 0; i < regularInField.getNComponents(); i++) {
@@ -306,10 +306,10 @@ public class VisNowRegularFieldWriterCore extends FieldWriterCore
                         boolArrs[iCol] = regularInField.getCurrentMask();
                     }
                     if (regularInField.isCoordTimestep(t))
-                        for (int j = 0; j < regularInField.getNSpace(); j++, iCol++) {
+                        for (int j = 0; j < 3; j++, iCol++) {
                             types[iCol] = DataArrayType.FIELD_DATA_FLOAT;
                             ind[iCol] = j;
-                            vlens[iCol] = regularInField.getNSpace();
+                            vlens[iCol] = 3;
                             floatArrs[iCol] = regularInField.getCurrentCoords() == null ? null : regularInField.getCurrentCoords().getData();
                         }
                     for (int i = 0; i < regularInField.getNComponents(); i++) {

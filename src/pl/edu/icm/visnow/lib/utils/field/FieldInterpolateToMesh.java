@@ -59,7 +59,6 @@ public class FieldInterpolateToMesh
     protected Field inMesh = null;
     protected Field outField = null;
     protected int trueDim;
-    protected int nSpace;
     protected int nThreads = 1;
     protected int nMeshNodes = 0;
     protected float[] meshCoords;

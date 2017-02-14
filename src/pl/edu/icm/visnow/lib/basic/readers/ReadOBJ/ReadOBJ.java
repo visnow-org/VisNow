@@ -182,7 +182,6 @@ public class ReadOBJ extends OutFieldVisualizationModule
 
         int n = ita.getVertexCount();
         IrregularField outFld = new IrregularField(n);
-        outFld.setNSpace(3);
         int count = ita.getIndexCount();
         int[] cells = new int[count];
         float[] coord = new float[n * 3];

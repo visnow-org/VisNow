@@ -210,7 +210,6 @@ public class CellCenters extends OutFieldVisualizationModule
         }
         outIrregularField = new IrregularField(nNodes);
 
-        int inSpace = inField.getNSpace();
         float[] inCoords = inField.getCurrentCoords() == null ? null : inField.getCurrentCoords().getData();
         float[] coords = new float[3 * nNodes];
         float[] u = new float[3];
@@ -226,15 +225,15 @@ public class CellCenters extends OutFieldVisualizationModule
                     int[] nodes = inCA.getNodes();
                     int nv = CellType.getType(j).getNVertices();
                     for (int k = 0; k < inCA.getNCells(); k++, iout++, csCell++) {
-                        for (int l = 0; l < inSpace; l++) {
+                        for (int l = 0; l < 3; l++) {
                             u[l] = 0;
                             for (int p = 0; p < nv; p++) {
                                 int ip = nodes[k * nv + p];
-                                u[l] += inCoords[inSpace * ip + l];
+                                u[l] += inCoords[3 * ip + l];
                             }
                             u[l] /= nv;
                         }
-                        System.arraycopy(u, 0, coords, 3 * iout, inSpace);
+                        System.arraycopy(u, 0, coords, 3 * iout, 3);
                         outNodes[csCell] = iout;
                         orientations[csCell] = 1;
                     }

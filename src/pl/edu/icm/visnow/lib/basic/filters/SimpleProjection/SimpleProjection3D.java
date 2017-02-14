@@ -126,7 +126,6 @@ public class SimpleProjection3D
         outDims[0] = inDims[u];
         outDims[1] = inDims[v];
         outField = new RegularField(outDims);
-        outField.setNSpace(3);
 
         float[][] inAffine = inField.getAffine();
         float[][] outAffine = new float[4][3];

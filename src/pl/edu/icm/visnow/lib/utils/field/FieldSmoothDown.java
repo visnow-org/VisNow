@@ -120,7 +120,6 @@ public class FieldSmoothDown
             for (int j = 0; j < dim; j++)
                 outAffine[j][i] = inAffine[j][i] * down[i];
         }
-        outField.setNSpace(inField.getNSpace());
         outField.setAffine(outAffine);
         if (inField.getCurrentCoords() != null)
             outField.setCurrentCoords(smoothDownArray(inField.getCurrentCoords(), inDims, down, sigma, nThreads));
@@ -160,7 +159,6 @@ public class FieldSmoothDown
             for (int j = 0; j < 3; j++)
                 outAffine[j][i] = inAffine[j][i] * down[i];
         }
-        outField.setNSpace(inField.getNSpace());
         outField.setAffine(outAffine);
         if (inField.getCurrentCoords() != null)
             outField.setCurrentCoords(smoothDownArray(inField.getCurrentCoords(), inDims, down, sigma, nThreads));

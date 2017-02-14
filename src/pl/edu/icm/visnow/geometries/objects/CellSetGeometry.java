@@ -293,17 +293,7 @@ public class CellSetGeometry extends OpenBranchGroup
         if (inField == null || cellSet == null)
             return;
         coordsChanged = this.inField == null;
-        if (inField.getNSpace() == 3)
-            coords = inField.getCurrentCoords();
-        else {
-            int nSp = inField.getNSpace();
-            FloatLargeArray crds = inField.getCurrentCoords();
-            coords = new FloatLargeArray(3 * inField.getNNodes(), true);
-
-            for (long i = 0; i < inField.getNNodes(); i++)
-                for (int j = 0; j < nSp; j++)
-                    coords.setFloat(3 * i + j, crds.getFloat(nSp * i + j));
-        }
+        coords = inField.getCurrentCoords();
         extents = inField.getPreferredExtents();
         this.inField = inField;
         structureChanged = (this.cellSet == null || !cellSet.isStructCompatibleWith(this.cellSet));

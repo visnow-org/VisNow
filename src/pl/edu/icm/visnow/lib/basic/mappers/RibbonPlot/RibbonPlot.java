@@ -326,7 +326,6 @@ public class RibbonPlot extends OutFieldVisualizationModule
         }
         axis = params.getAxis();
         outIrregularField = new IrregularField(2 * (int) inField.getNNodes());
-        outIrregularField.setNSpace(3);
         coords = new float[3 * (int) outIrregularField.getNNodes()];
         updateCoords();
         FloatLargeArray lCoords = new FloatLargeArray(coords);

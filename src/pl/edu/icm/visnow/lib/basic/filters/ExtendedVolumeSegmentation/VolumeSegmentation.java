@@ -612,7 +612,7 @@ public class VolumeSegmentation extends ModuleCore
         }
         RegularField tmpField = new RegularField(outDims);
         if (inField.getCurrentCoords() != null) {
-            tmpField.setCurrentCoords((FloatLargeArray)cropDownArray(inField.getCurrentCoords(), inField.getNSpace(), dims, low, up, down));
+            tmpField.setCurrentCoords((FloatLargeArray)cropDownArray(inField.getCurrentCoords(), 3, dims, low, up, down));
         } else {
             float[][] outAffine = new float[4][3];
             float[][] affine = inField.getAffine();

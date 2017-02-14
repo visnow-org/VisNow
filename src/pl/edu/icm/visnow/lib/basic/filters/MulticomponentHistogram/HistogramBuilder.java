@@ -639,9 +639,8 @@ public class HistogramBuilder
         }
 
         int nOutDims = histDims.length;
-        int nSpace = field.getNSpace();
         for (int i = 0; i < histCoords.length; i++) {
-            if (histCoords[i] > nSpace)
+            if (histCoords[i] > 3)
                 return null;
         }
 
@@ -940,7 +939,7 @@ public class HistogramBuilder
 
                 int m = 0;
                 for (int j = nOutDims - 1; j >= 0; j--) {
-                    int k = (int) (scales[j] * (coords[nSpace * i + histCoords[j]] - extents[0][histCoords[j]]));
+                    int k = (int) (scales[j] * (coords[3 * i + histCoords[j]] - extents[0][histCoords[j]]));
                     if (k < 0) {
                         k = 0;
                     }
@@ -1044,9 +1043,8 @@ public class HistogramBuilder
         }
 
         int nOutDims = histDims.length;
-        int nSpace = field.getNSpace();
         for (int i = 0; i < histCoords.length; i++) {
-            if (histCoords[i] > nSpace)
+            if (histCoords[i] > 3)
                 return null;
         }
 
@@ -1585,7 +1583,7 @@ public class HistogramBuilder
 
                 int m = 0;
                 for (int j = nOutDims - 1; j >= 0; j--) {
-                    int k = (int) (scales[j] * (coords[nSpace * i + histCoords[j]] - extents[0][histCoords[j]]));
+                    int k = (int) (scales[j] * (coords[3 * i + histCoords[j]] - extents[0][histCoords[j]]));
                     if (k < 0) {
                         k = 0;
                     }
@@ -1670,7 +1668,7 @@ public class HistogramBuilder
 
                     int m = 0;
                     for (int j = nOutDims - 1; j >= 0; j--) {
-                        int k = (int) (scales[j] * (coords[nSpace * i + histCoords[j]] - extents[0][histCoords[j]]));
+                        int k = (int) (scales[j] * (coords[3 * i + histCoords[j]] - extents[0][histCoords[j]]));
                         if (k < 0) {
                             k = 0;
                         }

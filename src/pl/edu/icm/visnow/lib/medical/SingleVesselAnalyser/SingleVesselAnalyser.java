@@ -277,7 +277,6 @@ public class SingleVesselAnalyser extends OutFieldVisualizationModule
             for (int i = 0; i < edgeOrientations.length; i++)
                 edgeOrientations[i] = 1;
             outIrregularField = new IrregularField(nVerts);
-            outIrregularField.setNSpace(3);
             outIrregularField.setCurrentCoords(new FloatLargeArray(crds));
             CellSet cellSet = new CellSet(inField.getName() + "skeleton");
             DataArray da = DataArray.create(rData, 1, "radii");

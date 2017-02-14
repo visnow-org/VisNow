@@ -80,7 +80,6 @@ public class GeometryFieldConverter
         }
 
         IrregularField field = new IrregularField(nPoints);
-        field.setNSpace(3);
 
         int[] cells = new int[nPoints];
         FloatLargeArray coords = new FloatLargeArray((long)nPoints * 3, false);

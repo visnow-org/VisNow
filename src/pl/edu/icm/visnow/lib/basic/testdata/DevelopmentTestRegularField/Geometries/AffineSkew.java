@@ -169,22 +169,15 @@ public final class AffineSkew extends AbstractGeometry
      *
      * @param dims   An array containing the dimensions of the grid. Can be ignored
      *               (i.e. set <tt>null</tt> for affine geometries.
-     * @param nSpace Number of coordinates of points in geometry structure.
      * @see pl.edu.icm.jscic.RegularField
      */
     @Override
-    public void compute(int[] dims, int nSpace)
+    public void compute(int[] dims)
     {
         affine[3] = new float[]{-0.4f, -3.112f, 3.97f};
 
-        //        if (nSpace >= 1) {
         affine[0] = new float[]{1.24f, 5.12f, -1.11f};
-        //        }
-        //        if (nSpace >= 2) {
         affine[1] = new float[]{4.87f, -1.331f, -1.12f};
-        //        }
-        //        if 4(nSpace >= 3) {
         affine[2] = new float[]{-0.74f, -1.21f, 4.43f};
-        //        }
     }
 }

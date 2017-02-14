@@ -360,7 +360,6 @@ public class InterpolatedSlice extends OutFieldVisualizationModule
         dims = parameters.get(RESOLUTION);
         System.arraycopy(dims, 0, lastDimensions, 0, dims.length);
         outRegularField = new RegularField(dims);
-        outRegularField.setNSpace(3);
         outRegularField.setAffine(affine);
         valid = new LogicLargeArray(outRegularField.getNNodes());
         outRegularField.setCurrentMask(valid);

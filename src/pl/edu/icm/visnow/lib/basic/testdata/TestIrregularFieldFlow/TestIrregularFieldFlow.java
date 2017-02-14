@@ -122,7 +122,6 @@ public class TestIrregularFieldFlow extends OutFieldVisualizationModule
         int nnPoints = nPoints;
 
         outIrregularField = new IrregularField(nnPoints);
-        outIrregularField.setNSpace(3);
 
         TimeData timeCoords = new TimeData(DataArrayType.FIELD_DATA_FLOAT);
         FloatLargeArray coords = new FloatLargeArray(3 * nnPoints);

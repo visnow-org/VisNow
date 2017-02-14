@@ -125,7 +125,6 @@ public class Streamlines extends OutFieldVisualizationModule
         int downsize = 1;
         int nDownsizedNodes = 1;
         int nStartNodes;
-        int nSpace = pts.getNSpace();
 
         if (pts instanceof IrregularField) {
             int dSize = params.getDownsize();
@@ -144,22 +143,21 @@ public class Streamlines extends OutFieldVisualizationModule
         if (!params.computeDiffusion())
             multiplicity = 1;
         nStartNodes = nDownsizedNodes * multiplicity;
-        float[] downsizedCoords = new float[nSpace * nDownsizedNodes];
+        float[] downsizedCoords = new float[3 * nDownsizedNodes];
         if (pts instanceof IrregularField) {
             float[] ptsCoords = pts.getCurrentCoords() == null ? null : pts.getCurrentCoords().getData();
-            for (int i = 0, j = 0, k = 0; i < nDownsizedNodes; i++, k += downsize * pts.getNSpace())
-                for (int l = 0; l < nSpace; l++, j++)
+            for (int i = 0, j = 0, k = 0; i < nDownsizedNodes; i++, k += downsize * 3)
+                for (int l = 0; l < 3; l++, j++)
                     downsizedCoords[j] = ptsCoords[k + l];
         } else {
             if (pts.getCurrentCoords() != null)
-                downsizedCoords = ((FloatLargeArray)downArray(pts.getCurrentCoords(), pts.getNSpace(), ptsDims, down)).getData();
+                downsizedCoords = ((FloatLargeArray)downArray(pts.getCurrentCoords(), 3, ptsDims, down)).getData();
             else {
-                downsizedCoords = ((FloatLargeArray)downArray(((RegularField) pts).getCoordsFromAffine(), pts.getNSpace(), ptsDims, down)).getData();
+                downsizedCoords = ((FloatLargeArray)downArray(((RegularField) pts).getCoordsFromAffine(), 3, ptsDims, down)).getData();
             }
         }
-        float[] startCoords = new float[nSpace * nStartNodes];
+        float[] startCoords = new float[3 * nStartNodes];
         startPts = new IrregularField(nStartNodes);
-        startPts.setNSpace(3);
         for (int i = 0; i < multiplicity; i++)
             System.arraycopy(downsizedCoords, 0, startCoords, i * downsizedCoords.length, downsizedCoords.length);
         startPts.setCurrentCoords(new FloatLargeArray(startCoords));
@@ -253,7 +251,7 @@ public class Streamlines extends OutFieldVisualizationModule
             params.setVectorComponent(-1);
             for (int i = 0; i < inField.getNComponents(); i++)
                 if (inField.getComponent(i).isNumeric() &&
-                    (inField.getComponent(i).getVectorLength() == inField.getNSpace() ||
+                    (inField.getComponent(i).getVectorLength() == 3 ||
                     (inField instanceof RegularField &&
                     inField.getComponent(i).getVectorLength() == ((RegularField) inField).getDims().length))) {
                     params.setVectorComponent(i);
@@ -293,10 +291,8 @@ public class Streamlines extends OutFieldVisualizationModule
             streamlines.updateStreamlines();
             if (params.computeDiffusion()) {
                 int nFlowNodes = (int) startPts.getNNodes();
-                int nSp = startPts.getNSpace();
-                nSteps = params.getNThreads() * (params.getNForwardSteps() / params.getNThreads());
+                 nSteps = params.getNThreads() * (params.getNForwardSteps() / params.getNThreads());
                 flowField = new IrregularField(nFlowNodes);
-                flowField.setNSpace(nSp);
                 float[][] flowCoords = new float[nSteps][];
                 for (int i = 0; i < nSteps; i++)
                     flowCoords[i] = flowField.produceCoords(i).getData();
@@ -304,7 +300,7 @@ public class Streamlines extends OutFieldVisualizationModule
 
                 Thread[] workThreads = new Thread[params.getNThreads()];
                 for (int iThread = 0; iThread < params.getNThreads(); iThread++) {
-                    workThreads[iThread] = new Thread(new Remap(nFlowNodes, nSp, iThread, streamlinesCoords, flowCoords));
+                    workThreads[iThread] = new Thread(new Remap(nFlowNodes, 3, iThread, streamlinesCoords, flowCoords));
                     workThreads[iThread].start();
                 }
                 for (Thread workThread : workThreads)

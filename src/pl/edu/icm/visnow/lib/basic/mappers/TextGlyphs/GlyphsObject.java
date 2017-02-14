@@ -134,11 +134,10 @@ public class GlyphsObject extends DataMappedGeometryObject
         for (int i = 0; i < baseCoords.length; i++)
             baseCoords[i] = 0;
         if (inField.getCurrentCoords() != null) {
-            int nSp = inField.getNSpace();
             FloatLargeArray inCoords = inField.getCurrentCoords();
-            float[] p = new float[nSp];
+            float[] p = new float[3];
             for (int i = 0; i < nGlyphs; i++)
-                System.arraycopy(inCoords.getFloatData(p, nSp * glyphIn[i], nSp * glyphIn[i] + nSp, 1), 0, baseCoords, 3 * i, nSp);
+                System.arraycopy(inCoords.getFloatData(p, 3 * glyphIn[i], 3 * glyphIn[i] + 3, 1), 0, baseCoords, 3 * i, 3);
             //            for (int j = 0; j < nSp; j++)
             //               baseCoords[3 * i + j] = fldCoords[nSp * glyphIn[i] + j];
         } else if (inField instanceof RegularField) {

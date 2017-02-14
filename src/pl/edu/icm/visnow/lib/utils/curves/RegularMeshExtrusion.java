@@ -176,7 +176,6 @@ public class RegularMeshExtrusion
         int length = path.length / 3;
         int[] dims = new int[]{2 * r + 1, 2 * r + 1, length};
         RegularField out = new RegularField(dims);
-        out.setNSpace(3);
 
         float[][] tmpCoords = new float[5][3 * length];
 
