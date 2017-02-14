@@ -190,7 +190,6 @@ public class VTKNativeCore extends VTKCore
         LOGGER.info("[points]");
         LOGGER.info("number of points: " + nPoints);
 
-        field.setNSpace(noDims);
         float[] coords = new float[nPoints * noDims];
         for (int n = 0; n < nPoints; n++) {
             double[] p = points.GetPoint(n);

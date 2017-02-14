@@ -173,7 +173,6 @@ public class SegmentedSurfaces extends OutFieldVisualizationModule
         }
         else {
             outIrregularField = new IrregularField(nNodes);
-            outIrregularField.setNSpace(3);
             outIrregularField.setCoords(new FloatLargeArray(coords), 0);
             outIrregularField.setNormals(new FloatLargeArray(normals));
 

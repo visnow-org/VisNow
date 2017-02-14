@@ -311,7 +311,6 @@ public class CityPlot extends OutFieldVisualizationModule
                     return;
                 if (newField) {
                     outIrregularField = new IrregularField(8 * (int) inField.getNNodes());
-                    outIrregularField.setNSpace(3);
                     coords = new float[3 * (int) outIrregularField.getNNodes()];
                     outIrregularField.setCurrentCoords(new FloatLargeArray(coords));
                     updateCells();

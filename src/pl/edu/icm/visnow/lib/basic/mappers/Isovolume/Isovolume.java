@@ -229,7 +229,6 @@ public class Isovolume extends OutFieldVisualizationModule {
                 if (inFld != null) {
                     Field newInField = inFld.getField();
                     if (newInField == null
-                            || newInField.getNSpace() != 3
                             || newInField.getNComponents() < 1) {
                         ignoreUI = false;
                         return;

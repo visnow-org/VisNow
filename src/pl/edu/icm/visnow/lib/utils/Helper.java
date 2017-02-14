@@ -47,12 +47,10 @@ public class Helper
     private int[] dims;
     private float[] nX, nY, nZ;
     private int x, y, z;
-    private int nSpace;
 
-    public Helper(float[] offset, int[] size, float[] coords, int nSpace, int[] dims)
+    public Helper(float[] offset, int[] size, float[] coords, int[] dims)
     {
         this.coords = coords;
-        this.nSpace = nSpace;
         switch (dims.length) {
             case 1:
                 this.dims = new int[]{dims[0], 0, 0};

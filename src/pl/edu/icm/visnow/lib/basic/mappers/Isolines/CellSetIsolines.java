@@ -56,7 +56,6 @@ public class CellSetIsolines
     protected int[] triangles = null;
     protected int[] quads = null;
     protected float[] fData;
-    protected int nSpace;
     protected float[][] coords;
     protected int[] inds;
     protected int[] maxinds;
@@ -75,7 +74,6 @@ public class CellSetIsolines
         else
             fData = inField.getComponent(inComponent).getVectorNorms().getData();
         inCoords = inField.getCurrentCoords() == null ? null : inField.getCurrentCoords().getData();
-        nSpace = inField.getNSpace();
         thresholds = thr;
         CellArray triangleCellArray = cellSet.getBoundaryCellArray(CellType.TRIANGLE);
         CellArray quadCellArray = cellSet.getBoundaryCellArray(CellType.QUAD);
@@ -84,7 +82,7 @@ public class CellSetIsolines
         maxinds = new int[thresholds.length];
         inds = new int[thresholds.length];
         for (int i = 0; i < thresholds.length; i++) {
-            coords[i] = new float[2 * nSpace * CHUNK];
+            coords[i] = new float[2 * 3 * CHUNK];
             maxinds[i] = CHUNK;
             inds[i] = 0;
         }
@@ -100,12 +98,12 @@ public class CellSetIsolines
                 processTriangle(quads[i], quads[i + 2], quads[i + 3]);
             }
         }
-        outCoords = new float[2 * nSegs * nSpace];
+        outCoords = new float[2 * nSegs * 3];
         outData = new float[2 * nSegs];
         int lc = 0, le = 0;
         for (int i = 0; i < coords.length; i++) {
             float[] tcoords = coords[i];
-            for (int j = 0; j < 2 * nSpace * inds[i]; j++, lc++)
+            for (int j = 0; j < 2 * 3 * inds[i]; j++, lc++)
                 outCoords[lc] = tcoords[j];
             for (int j = 0; j < 2 * inds[i]; j++, le++)
                 outData[le] = thresholds[i];
@@ -146,7 +144,7 @@ public class CellSetIsolines
             int n = inds[j];
             if (n >= maxinds[j]) {
                 tcoords = coords[j];
-                coords[j] = new float[2 * nSpace * (maxinds[j] + CHUNK)];
+                coords[j] = new float[2 * 3 * (maxinds[j] + CHUNK)];
                 for (int k = 0; k < tcoords.length; k++)
                     coords[j][k] = tcoords[k];
                 maxinds[j] += CHUNK;
@@ -155,16 +153,16 @@ public class CellSetIsolines
             if (t <= v1 && t > v0) {
                 float u = (t - v0) / (v1 - v0);
                 float v = (t - v0) / (v2 - v0);
-                for (int k = 0; k < nSpace; k++) {
-                    tcoords[2 * nSpace * n + k] = u * inCoords[nSpace * p1 + k] + (1 - u) * inCoords[nSpace * p0 + k];
-                    tcoords[2 * nSpace * n + nSpace + k] = v * inCoords[nSpace * p2 + k] + (1 - v) * inCoords[nSpace * p0 + k];
+                for (int k = 0; k < 3; k++) {
+                    tcoords[2 * 3 * n + k] = u * inCoords[3 * p1 + k] + (1 - u) * inCoords[3 * p0 + k];
+                    tcoords[2 * 3 * n + 3 + k] = v * inCoords[3 * p2 + k] + (1 - v) * inCoords[3 * p0 + k];
                 }
             } else if (t > v1 && t < v2) {
                 float u = (t - v1) / (v2 - v1);
                 float v = (t - v0) / (v2 - v0);
-                for (int k = 0; k < nSpace; k++) {
-                    tcoords[2 * nSpace * n + k] = u * inCoords[nSpace * p2 + k] + (1 - u) * inCoords[nSpace * p1 + k];
-                    tcoords[2 * nSpace * n + nSpace + k] = v * inCoords[nSpace * p2 + k] + (1 - v) * inCoords[nSpace * p0 + k];
+                for (int k = 0; k < 3; k++) {
+                    tcoords[2 * 3 * n + k] = u * inCoords[3 * p2 + k] + (1 - u) * inCoords[3 * p1 + k];
+                    tcoords[2 * 3 * n + 3 + k] = v * inCoords[3 * p2 + k] + (1 - v) * inCoords[3 * p0 + k];
                 }
             }
             inds[j] += 1;

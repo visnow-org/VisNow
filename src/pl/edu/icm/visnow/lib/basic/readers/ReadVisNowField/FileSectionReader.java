@@ -215,7 +215,7 @@ public class FileSectionReader
                 } else if (cmp == regularField.getNComponents()) {
                     TileUtils.putTile(tileBds, regularField.getDims(),
                                  regularField.produceCoords(time), floatArrs[iComp],
-                                 regularField.getNSpace(), coord);
+                                 3, coord);
                 } else if (cmp == regularField.getNComponents() + 1) {
                     TileUtils.putTile(tileBds, regularField.getDims(),
                                  regularField.produceMask(time), byteArrs[iComp],

@@ -52,13 +52,12 @@ public class MapCoordsToData
     {
         final int nNodes = (int) field.getNNodes();
         final int nFrames = field.getNFrames();
-        final int nSpace = field.getNSpace();
         int[] dims = new int[]{nFrames, nNodes};
         //		float[][] points = {{-.5f, -.5f, 0}, {.5f, .5f, 0}};
         //		RegularField mappedField = new RegularField(dims, points);
         RegularField mappedField = new RegularField(dims);
 
-        float[][] mappedCoords = new float[nSpace][nNodes * nFrames];
+        float[][] mappedCoords = new float[3][nNodes * nFrames];
         LogicLargeArray mask = new LogicLargeArray(nNodes * nFrames);
         boolean maskNeeded = false;
 
@@ -77,10 +76,10 @@ public class MapCoordsToData
             mappedField.setCurrentMask(mask);
         }
 
-        for (int d = 0; d < nSpace; d++) {
+        for (int d = 0; d < 3; d++) {
             for (int n = 0; n < nNodes; n++) {
                 for (int t = 0; t < nFrames; t++) {
-                    float val = field.getCoords(t).getFloat(nSpace * n + d);
+                    float val = field.getCoords(t).getFloat(3 * n + d);
                     mappedCoords[d][n * nFrames + t] = val;
                     //                  mappedCoords[d][ t * nNodes + n] = val;
                 }
@@ -88,8 +87,8 @@ public class MapCoordsToData
         }
 
         String[] coordsDesc = new String[]{"x", "y", "z"};
-        assert (nSpace <= coordsDesc.length);
-        for (int d = 0; d < nSpace; d++) {
+        assert (3 <= coordsDesc.length);
+        for (int d = 0; d < 3; d++) {
             DataArray da = DataArray.create(mappedCoords[d], 1, coordsDesc[d]);
             mappedField.addComponent(da);
         }

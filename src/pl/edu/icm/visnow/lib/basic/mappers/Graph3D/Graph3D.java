@@ -122,7 +122,6 @@ public class Graph3D extends OutFieldVisualizationModule
                 }
         if (outRegularField == null || outRegularField.getCurrentCoords() == null || newCoords) {
             outRegularField = new RegularField(dims);
-            outRegularField.setNSpace(3);
             coords = new float[3 * dims[0] * dims[1]];
             outRegularField.setCurrentCoords(new FloatLargeArray(coords));
         } else
@@ -232,7 +231,7 @@ public class Graph3D extends OutFieldVisualizationModule
         if (max <= min)
             max = min + .001f;
         float ext = field.getExtents()[1][0] - field.getExtents()[0][0];
-        for (int i = 1; i < field.getNSpace(); i++)
+        for (int i = 1; i < 3; i++)
             ext = max(ext, field.getExtents()[1][i] - field.getExtents()[0][i]);
         int k = (int) round(log10(ext / (max - min)));
         float smax = (float) pow(10., k);

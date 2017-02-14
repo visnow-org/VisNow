@@ -99,7 +99,6 @@ public class ComputeIrregularFieldStreamlines extends ComputeStreamlines
     {
         nForward = parameters.get(NUM_STEPS_FORWARD);
         nBackward = parameters.get(NUM_STEPS_BACKWARD);
-        nSpace = inField.getNSpace();
 
         downCoords = new float[nSrc][trueDim * nBackward];
         upCoords = new float[nSrc][trueDim * nForward];
@@ -165,7 +164,6 @@ public class ComputeIrregularFieldStreamlines extends ComputeStreamlines
         for (int i = 0; i < edgeOrientations.length; i++)
             edgeOrientations[i] = 1;
         outField = new IrregularField(nvert);
-        outField.setNSpace(3);
         outField.setCurrentCoords(new FloatLargeArray(coords));
         DataArray da = DataArray.create(indices, 1, "steps");
         da.recomputeStatistics(true);

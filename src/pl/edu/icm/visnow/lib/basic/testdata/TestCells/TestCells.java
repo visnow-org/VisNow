@@ -107,7 +107,6 @@ public class TestCells extends OutFieldVisualizationModule
     {
         int nPoints = 15;
         outIrregularField = new IrregularField(nPoints);
-        outIrregularField.setNSpace(3);
         float[] coords = new float[]{
             -1, -1, -1,
             1, -1, -1,
@@ -160,7 +159,6 @@ public class TestCells extends OutFieldVisualizationModule
                                                          CellType.PRISM.getValue(), 
                                                          CellType.PYRAMID.getValue(), 
                                                          CellType.TETRA.getValue()}, 1, "c"));
-            cs.addComponent(DataArray.create(new float[]{4, 0, 1, 2}, 1, "a"));
             cs.addComponent(DataArray.create(new float[]{4, 0, 1, 2}, 1, "a"));
             for (DataArray da: cs.getComponents()) 
                 da.recomputeStatistics();

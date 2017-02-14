@@ -299,6 +299,7 @@ public class GUI extends javax.swing.JPanel
         jLabel3 = new javax.swing.JLabel();
         singlePrecisionRB = new pl.edu.icm.visnow.gui.swingwrappers.RadioButton();
         doublePrecisionRB = new pl.edu.icm.visnow.gui.swingwrappers.RadioButton();
+        ignoreUnitsCB = new javax.swing.JCheckBox();
         runButton = new pl.edu.icm.visnow.gui.widgets.RunButton();
         filler1 = new javax.swing.Box.Filler(new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 32767));
 
@@ -543,9 +544,22 @@ public class GUI extends javax.swing.JPanel
 
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridwidth = 2;
         gridBagConstraints.anchor = java.awt.GridBagConstraints.EAST;
         exprPanel.add(precisionPanel, gridBagConstraints);
+
+        ignoreUnitsCB.setSelected(true);
+        ignoreUnitsCB.setText("ignore units");
+        ignoreUnitsCB.addActionListener(new java.awt.event.ActionListener()
+        {
+            public void actionPerformed(java.awt.event.ActionEvent evt)
+            {
+                ignoreUnitsCBActionPerformed(evt);
+            }
+        });
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.anchor = java.awt.GridBagConstraints.EAST;
+        exprPanel.add(ignoreUnitsCB, gridBagConstraints);
 
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
@@ -606,6 +620,11 @@ public class GUI extends javax.swing.JPanel
                        GENERATOR_EXTENTS, extents);
     }//GEN-LAST:event_generatorDimRBUserChangeAction
 
+    private void ignoreUnitsCBActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_ignoreUnitsCBActionPerformed
+    {//GEN-HEADEREND:event_ignoreUnitsCBActionPerformed
+         parameterProxy.set(IGNORE_UNITS, ignoreUnitsCB.isSelected());
+    }//GEN-LAST:event_ignoreUnitsCBActionPerformed
+
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JLabel calculatorLabel;
     private javax.swing.JPanel calculatorPanel;
@@ -623,6 +642,7 @@ public class GUI extends javax.swing.JPanel
     private javax.swing.ButtonGroup generatorRBG;
     private javax.swing.JTable generatorTable;
     private javax.swing.JPanel generatorTablePanel;
+    private javax.swing.JCheckBox ignoreUnitsCB;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel3;
     private javax.swing.JScrollPane jScrollPane1;

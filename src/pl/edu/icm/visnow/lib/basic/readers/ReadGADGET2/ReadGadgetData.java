@@ -438,7 +438,6 @@ class ReadGadgetData
             //create cells
             //create cellsets
 
-            outField.setNSpace(3);
             outField.setCurrentCoords(new FloatLargeArray(pos));
             if (params.isReadVelocity()) {
                 outField.addComponent(DataArray.create(vel, 3, "velocity"));
@@ -888,7 +887,6 @@ class ReadGadgetData
             //create cells
             //create cellsets
 
-            outField.setNSpace(3);
             outField.setCurrentCoords(new FloatLargeArray(pos));
             if (params.isReadVelocity()) {
                 outField.addComponent(DataArray.create(vel, 3, "velocity"));
@@ -1286,7 +1284,6 @@ class ReadGadgetData
         System.out.print("creating field...");
         IrregularField outField = new IrregularField(nPartsMax);
 
-        outField.setNSpace(3);
         outField.setCurrentCoords(new FloatLargeArray(pos));
         outField.setCurrentMask(valid);
         if (params.isReadVelocity())
@@ -1701,7 +1698,6 @@ class ReadGadgetData
         System.out.print("creating field...");
         IrregularField outField = new IrregularField(nPartsMax);
 
-        outField.setNSpace(3);
         outField.setCurrentCoords(new FloatLargeArray(pos));
         outField.setCurrentMask(valid);
         if (params.isReadVelocity()) {

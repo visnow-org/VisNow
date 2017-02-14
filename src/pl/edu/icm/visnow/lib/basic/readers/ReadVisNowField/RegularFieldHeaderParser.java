@@ -111,21 +111,13 @@ public class RegularFieldHeaderParser extends HeaderParser
                             if (name.isEmpty())
                                 name = "Field name";
                             regularField.setName(name);
-                            regularField.setNSpace(3);
                         }
                         if (strings[0].startsWith("valid") || strings[0].startsWith("mask")) {
                             LogicLargeArray mask = new LogicLargeArray(regularField.getNNodes(), true);
                             regularField.setCurrentMask(mask);
                         }
-                        if (strings[0].startsWith("nspace"))
-                            try {
-                                int k = Integer.parseInt(strings[1]);
-                                regularField.setNSpace(k);
-                            } catch (NumberFormatException e) {
-                                outputError(strings[1] + " is not integer ", fileName, r.getLineNumber(), null);
-                            }
                         if (strings[0].startsWith("coord"))
-                            regularField.setCurrentCoords(new FloatLargeArray(new float[regularField.getNSpace() * (int) regularField.getNNodes()]));
+                            regularField.setCurrentCoords(new FloatLargeArray(new float[3 * (int) regularField.getNNodes()]));
                         if (strings[0].startsWith("user:")) {
                             String[] userData = strings[0].substring(5).split(";");
                             for (int j = 0; j < userData.length; j++)
@@ -281,7 +273,7 @@ public class RegularFieldHeaderParser extends HeaderParser
 
             tNames.add("coord");
             tTypes.add(DataArrayType.FIELD_DATA_FLOAT);
-            tVlens.add(regularField.getNSpace());
+            tVlens.add(3);
 
             tNames.add("mask");
             tTypes.add(DataArrayType.FIELD_DATA_LOGIC);
@@ -352,7 +344,7 @@ public class RegularFieldHeaderParser extends HeaderParser
             cmpSchema.setCmpName(da.getName());
         } else if (cmp == regularField.getNComponents()) {
             cmpSchema = new ComponentIOSchema(regularField, cmp, crd, DataArrayType.FIELD_DATA_FLOAT,
-                    regularField.getNSpace(), (int) regularField.getNNodes(), offsets[0], offsets[1]);
+                    3, (int) regularField.getNNodes(), offsets[0], offsets[1]);
             cmpSchema.setCmpName(names[cmp]);
         } else {
             cmpSchema = new ComponentIOSchema(regularField, cmp, crd, DataArrayType.FIELD_DATA_LOGIC,

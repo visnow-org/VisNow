@@ -49,44 +49,43 @@ public class VNDataSchemaComparator
 {
 
     public static final long FIELD = 1;
-    public static final long NSPACE = 1 << 1;
-    public static final long REGULAR = 1 << 2;
-    public static final long NDIMS = 1 << 3;
-    public static final long DIMS = 1 << 4;
-    public static final long AFFINE = 1 << 5;
-    public static final long COORDS = 1 << 6;
-    public static final long NDATA = 1 << 7;
-    public static final long DATA_VECLEN = 1 << 8;
-    public static final long DATA_VECLENS = 1 << 9;
-    public static final long DATA_TYPE = 1 << 10;
-    public static final long DATA_TYPES = 1 << 11;
-    public static final long DATA_NAME = 1 << 12;
-    public static final long DATA_NAMES = 1 << 13;
-    public static final long IRREGULAR = 1 << 14;
-    public static final long CELLSETS = 1 << 15;
-    public static final long NCELLSETS = 1 << 16;
-    public static final long NCELLDATA = 1 << 17;
-    public static final long CELLDATA_VECLEN = 1 << 18;
-    public static final long CELLDATA_VECLENS = 1 << 19;
-    public static final long CELLDATA_TYPE = 1 << 20;
-    public static final long CELLDATA_TYPES = 1 << 21;
-    public static final long CELLDATA_NAME = 1 << 22;
-    public static final long CELLDATA_NAMES = 1 << 23;
-    public static final long CELLSET_NAME = 1 << 24;
-    public static final long CELLSET_NAMES = 1 << 25;
-    public static final long CELLS_POINT = 1 << 26;
-    public static final long CELLS_SEGMENT = 1 << 27;
-    public static final long CELLS_TRIANGLE = 1 << 28;
-    public static final long CELLS_QUAD = 1 << 29;
-    public static final long CELLS_TETRA = 1 << 30;
-    public static final long CELLS_PYRAMID = 1 << 31;
-    public static final long CELLS_PRISM = ((long) 1) << 32;
-    public static final long CELLS_HEXAHEDRON = ((long) 1) << 33;
-    public static final long TIME = ((long) 1) << 34;
-    public static final long CELLS_2D = ((long) 1) << 35;
-    public static final long CELLS_3D = ((long) 1) << 36;
-    public static final long LARGE = ((long) 1) << 37;
-    public static final long TRUENSPACE = ((long) 1) << 38;
+    public static final long REGULAR = 1 << 1;
+    public static final long NDIMS = 1 << 2;
+    public static final long DIMS = 1 << 3;
+    public static final long AFFINE = 1 << 4;
+    public static final long COORDS = 1 << 5;
+    public static final long NDATA = 1 << 6;
+    public static final long DATA_VECLEN = 1 << 7;
+    public static final long DATA_VECLENS = 1 << 8;
+    public static final long DATA_TYPE = 1 << 9;
+    public static final long DATA_TYPES = 1 << 10;
+    public static final long DATA_NAME = 1 << 11;
+    public static final long DATA_NAMES = 1 << 12;
+    public static final long IRREGULAR = 1 << 13;
+    public static final long CELLSETS = 1 << 14;
+    public static final long NCELLSETS = 1 << 15;
+    public static final long NCELLDATA = 1 << 16;
+    public static final long CELLDATA_VECLEN = 1 << 17;
+    public static final long CELLDATA_VECLENS = 1 << 18;
+    public static final long CELLDATA_TYPE = 1 << 19;
+    public static final long CELLDATA_TYPES = 1 << 20;
+    public static final long CELLDATA_NAME = 1 << 21;
+    public static final long CELLDATA_NAMES = 1 << 22;
+    public static final long CELLSET_NAME = 1 << 23;
+    public static final long CELLSET_NAMES = 1 << 24;
+    public static final long CELLS_POINT = 1 << 25;
+    public static final long CELLS_SEGMENT = 1 << 26;
+    public static final long CELLS_TRIANGLE = 1 << 27;
+    public static final long CELLS_QUAD = 1 << 28;
+    public static final long CELLS_TETRA = 1 << 29;
+    public static final long CELLS_PYRAMID = 1 << 30;
+    public static final long CELLS_PRISM = ((long) 1) << 31;
+    public static final long CELLS_HEXAHEDRON = ((long) 1) << 32;
+    public static final long TIME = ((long) 1) << 33;
+    public static final long CELLS_2D = ((long) 1) << 34;
+    public static final long CELLS_3D = ((long) 1) << 35;
+    public static final long LARGE = ((long) 1) << 36;
+    public static final long TRUENSPACE = ((long) 1) << 37;
     public static final long IRREGULAR_FIELD = IRREGULAR | FIELD;
     public static final long MASK_NULL = 0;
     public static final long MASK_ALL_REGULAR = FIELD | REGULAR | NDIMS | DIMS | AFFINE | COORDS;
@@ -104,10 +103,6 @@ public class VNDataSchemaComparator
 
         if ((outMask & NDIMS) == NDIMS) {
             outMask = outMask | REGULAR | FIELD;
-        }
-
-        if ((outMask & NSPACE) == NSPACE) {
-            outMask = outMask | FIELD;
         }
 
         if ((outMask & TRUENSPACE) == TRUENSPACE) {
@@ -285,12 +280,6 @@ public class VNDataSchemaComparator
 
             if ((ccm & NDIMS) == NDIMS) {
                 if (data1.getNDims() != data2.getNDims()) {
-                    return false;
-                }
-            }
-
-            if ((ccm & NSPACE) == NSPACE) {
-                if (data1.getNSpace() != data2.getNSpace()) {
                     return false;
                 }
             }
@@ -947,10 +936,6 @@ public class VNDataSchemaComparator
             return FIELD;
         }
 
-        if (str.equals("NSPACE")) {
-            return NSPACE;
-        }
-
         if (str.equals("TRUENSPACE")) {
             return TRUENSPACE;
         }
@@ -1130,10 +1115,6 @@ public class VNDataSchemaComparator
                 str += "" + vndsi.getNDims() + "D ";
             }
 
-            if ((ccm & NSPACE) == NSPACE) {
-                str += "" + vndsi.getNSpace() + "-space ";
-            }
-
             if ((ccm & TRUENSPACE) == TRUENSPACE) {
                 str += "true " + vndsi.getTrueNSpace() + "-space ";
             }
@@ -1166,13 +1147,8 @@ public class VNDataSchemaComparator
             } else {
                 str += "Irregular Field ";
             }
-
-            if ((ccm & NSPACE) == NSPACE) {
-                str += "" + vndsi.getNSpace() + "-space ";
-            }
-
             if ((ccm & TRUENSPACE) == TRUENSPACE) {
-                str += "true " + vndsi.getNSpace() + "-space ";
+                str += "true " + vndsi.getTrueNSpace() + "-space ";
             }
             
         }

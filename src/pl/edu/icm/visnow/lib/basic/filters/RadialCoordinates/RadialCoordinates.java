@@ -551,7 +551,6 @@ public class RadialCoordinates extends OutFieldVisualizationModule
                     break;
             }
         }
-        outRegularField.setNSpace(3);
         outRegularField.setCurrentCoords(new FloatLargeArray(coords));
         
         if (transformVectors) {

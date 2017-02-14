@@ -160,7 +160,6 @@ public class VNLogo extends OutFieldVisualizationModule
 
         nPoints = 4 + 10 * level;
         outIrregularField = new IrregularField(nPoints);
-        outIrregularField.setNSpace(3);
         coords = new FloatLargeArray((long)nPoints * 3, false);
         v = new float[nPoints * 3];
         data = new float[nPoints];

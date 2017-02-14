@@ -333,7 +333,6 @@ public class RibbonPlot extends OutFieldVisualizationModule
         }
         axis = params.getAxis();
         outIrregularField = new IrregularField(2 * (int) inField.getNNodes());
-        outIrregularField.setNSpace(3);
         coords = new float[3 * (int) outIrregularField.getNNodes()];
         updateCoords();
         FloatLargeArray lCoords = new FloatLargeArray(coords);
@@ -374,7 +373,9 @@ public class RibbonPlot extends OutFieldVisualizationModule
         phExts[0][2] = (float) inField.getComponent(params.getComponent()).getPreferredPhysMinValue();
         phExts[1][2] = (float) inField.getComponent(params.getComponent()).getPreferredPhysMaxValue();
         outBox.setPhysExtents(phExts);
-        outBox.addComponent(DataArray.create(new int[]{0, 1, 2, 3, 4, 5, 6, 7}, 1, "dummy"));
+        if (outBox.getNComponents() == 0) {
+            outBox.addComponent(DataArray.create(new int[]{0, 1, 2, 3, 4, 5, 6, 7}, 1, "dummy"));
+        } 
         setOutputValue("outField", new VNRegularField(outBox));
         axesObj.update(outBox, axesParams);
         computeUI.getAxesGUI().setInfield(outBox);
