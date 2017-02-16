@@ -64,6 +64,7 @@ public class Plane3D
     private float[] vect = new float[3];
 
     private float[][] base = new float[2][3];
+    private int currentBase0ReferenceAxis = -1;
 
     private float[][] extents = new float[2][3];
 
@@ -146,6 +147,80 @@ public class Plane3D
 
     private void calculateBase()
     {
+//        float[][] tmp = new float[3][3];
+//        float[] tmpNorm = new float[3];
+//
+//        float[][] cartBase = {{1.0f, 0.0f, 0.0f},
+//                              {0.0f, 1.0f, 0.0f},
+//                              {0.0f, 0.0f, 1.0f}
+//        };
+//        float c;
+//
+//        for (int i = 0; i < 3; i++) {
+//            c = (vect[0] * cartBase[i][0] + vect[1] * cartBase[i][1] + vect[2] * cartBase[i][2]) / (vect[0] * vect[0] + vect[1] * vect[1] + vect[2] * vect[2]);
+//            tmpNorm[i] = 0.0f;
+//            for (int j = 0; j < 3; j++) {
+//                tmp[i][j] = cartBase[i][j] - vect[j] * c;
+//                tmpNorm[i] += tmp[i][j] * tmp[i][j];
+//            }
+//            tmpNorm[i] = (float) sqrt(tmpNorm[i]);
+//        }
+//
+//        float max = max(tmpNorm[0], max(tmpNorm[1], tmpNorm[2]));
+//        int maxi = 0;
+//        for (int i = 0; i < 3; i++) {
+//            if (tmpNorm[i] == max) {
+//                maxi = i;
+//                break;
+//            }
+//        }
+//
+//        base[0] = tmp[maxi];
+//        base[1][0] = vect[2] * base[0][1] - vect[1] * base[0][2];
+//        base[1][1] = vect[0] * base[0][2] - vect[2] * base[0][0];
+//        base[1][2] = vect[1] * base[0][0] - vect[0] * base[0][1];
+
+        
+        
+//        float s ,v1norm, v2norm;        
+//        s = 0;
+//        v1norm = 0;
+//        v2norm = 0;
+//        for (int i = 0; i < 3; i++) {
+//            s += base[0][i] * tmp[maxi][i];
+//            v1norm +=  base[0][i] *  base[0][i];
+//            v2norm += tmp[maxi][i] * tmp[maxi][i];
+//        }
+//        v1norm = (float) sqrt(v1norm);
+//        v2norm = (float) sqrt(v2norm);
+//        float angle1 = (float) acos(s / (v1norm * v2norm));
+//        System.err.println(""+this.toString()+":  b0: s="+s+" angle="+angle1);
+//        
+//        s = 0;
+//        v1norm = 0;
+//        v2norm = 0;
+//        for (int i = 0; i < 3; i++) {
+//            s += base[0][i] * -tmp[maxi][i];
+//            v1norm +=  base[0][i] *  base[0][i];
+//            v2norm += tmp[maxi][i] * tmp[maxi][i];
+//        }
+//        v1norm = (float) sqrt(v1norm);
+//        v2norm = (float) sqrt(v2norm);
+//        float angle2 = (float) acos(s / (v1norm * v2norm));
+//        System.err.println(""+this.toString()+": -b0: s="+s+" angle="+angle2);
+//        
+        
+        
+        
+        
+        
+        
+//        //PROBLEM: płaszczyzna jest opisana przez punkt i wektor normalny, w efekcie nie ma ona informacji o orientacji
+//        //WNIOSEK: przeskoki o 90 stopni biora się z rzutowania wektora normalnego na kierunki kartezjańskie a następnie wybór maksymalnego rzutu jako 0 wektora bazowego płaszczyzny
+//        //ROZWIĄZANIE? albo potrzebna jest płaszczyźnie pełna informacja o bazie 3D, albo trzeba inaczej "znormalizować" rozwiązanie, albo trzeba sprawdzać stan przed i po, aby zminimalizować różnicę
+//        
+
+
         float[][] tmp = new float[3][3];
         float[] tmpNorm = new float[3];
 
@@ -165,20 +240,71 @@ public class Plane3D
             tmpNorm[i] = (float) sqrt(tmpNorm[i]);
         }
 
-        float max = max(tmpNorm[0], max(tmpNorm[1], tmpNorm[2]));
-        int maxi = 0;
-        for (int i = 0; i < 3; i++) {
-            if (tmpNorm[i] == max) {
-                maxi = i;
-                break;
+        if(currentBase0ReferenceAxis == -1) {
+            float max = max(tmpNorm[0], max(tmpNorm[1], tmpNorm[2]));
+            int maxi = 0;
+            for (int i = 0; i < 3; i++) {
+                if (tmpNorm[i] == max) {
+                    maxi = i;
+                    break;
+                }
+            }
+            currentBase0ReferenceAxis = maxi;
+        } else {
+            //policzyć kąty między starym base[0] a tmp[i] i wybrać najmniejszy z przedziału 0-90            
+            //PRAWIE... :(
+            //nie działa :(
+            
+            //a może tylko liczyć kąt między nowym a starym i go obracać o 90/180?
+            
+            float minAngle = Float.MAX_VALUE;
+            float angle, s, v1norm, v2norm;
+            for (int j = 0; j < 3; j++) {
+                s = 0;
+                v1norm = 0;
+                v2norm = 0;
+                for (int i = 0; i < 3; i++) {
+                    s += base[0][i] * tmp[j][i];
+                    v1norm +=  base[0][i] *  base[0][i];
+                    v2norm += tmp[j][i] * tmp[j][i];
+                }
+                v1norm = (float) sqrt(v1norm);
+                v2norm = (float) sqrt(v2norm);
+                angle = (float) acos(s / (v1norm * v2norm));
+                if(s<0)
+                    angle = -angle;                
+                System.err.println(""+this.toString()+": s="+s+" angle_to_axis_"+j+"="+angle);
+                if(angle > -Math.PI/2 && angle < Math.PI/2 && abs(angle) < minAngle) {
+                    minAngle = abs(angle);
+                    currentBase0ReferenceAxis = j;
+                }                               
+            }
+            
+            if(currentBase0ReferenceAxis == -1) {
+                System.err.println("ERROR in evaluating plane base. This should not happen. Fallback to default.");
+                currentBase0ReferenceAxis = 0;
             }
         }
+        
 
-        base[0] = tmp[maxi];
+        base[0] = tmp[currentBase0ReferenceAxis];
         base[1][0] = vect[2] * base[0][1] - vect[1] * base[0][2];
         base[1][1] = vect[0] * base[0][2] - vect[2] * base[0][0];
         base[1][2] = vect[1] * base[0][0] - vect[0] * base[0][1];
+        
+        //normalize base
+        for (int j = 0; j < 2; j++) {
+            float norm = 0;
+            for (int i = 0; i < 3; i++) {
+                norm += base[j][i]*base[j][i];                
+            }
+            norm = (float) sqrt(norm);
+            for (int i = 0; i < 3; i++) {
+                base[j][i] = base[j][i]/norm;                
+            }
+        }
 
+        
     }
 
     public float[][] getBase()

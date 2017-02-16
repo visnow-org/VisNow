@@ -1771,9 +1771,26 @@ public class DataProvider implements DataProviderParamsListener
         if (inField == null || inField.getDims().length != 3) {
             return;
         }
+        
+                
+        float[][] tmp = customOrthoPlanes[axis].getBase();
+        if(axis == 0) {            
+            System.err.println("axis:"+axis + "object:"+customOrthoPlanes[axis].toString());
+            System.err.println("start base0: "+tmp[0][0]+", "+tmp[0][1]+", "+tmp[0][2]);
+            System.err.println("start base1: "+tmp[1][0]+", "+tmp[1][1]+", "+tmp[1][2]);
+        }
+        
 
         customOrthoPlanes[axis].setPlaneParams(params.getCustomOrthoPlanesPoint(), params.getCustomOrthoPlanesVector(axis));
 
+        tmp = customOrthoPlanes[axis].getBase();
+        if(axis == 0) {
+            System.err.println("end base0: "+tmp[0][0]+", "+tmp[0][1]+", "+tmp[0][2]);
+            System.err.println("end base1: "+tmp[1][0]+", "+tmp[1][1]+", "+tmp[1][2]);
+            System.err.println("");
+        }
+        
+        
         float[][] affine = inField.getAffine();
 
         float[][] base = customOrthoPlanes[axis].getBase();

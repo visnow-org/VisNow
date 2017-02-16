@@ -1272,7 +1272,7 @@ public class CustomOrthosliceViewPanel extends ViewPanel implements ComponentLis
             case 2:
                 for (int i = 0; i < 3; i++) {
                     s += v3[i] * originalVectors[2][i];
-                }
+                }                
                 if (s < 0) {
                     angle = -angle;
                 }
@@ -1287,6 +1287,24 @@ public class CustomOrthosliceViewPanel extends ViewPanel implements ComponentLis
                 break;
         }
 
+//        for (int j = 0; j < 3; j++) {
+//                s = 0;
+//                v1norm = 0;
+//                v2norm = 0;
+//                for (int i = 0; i < 3; i++) {
+//                    s += originalVectors[j][i] * out[j][i];
+//                    v1norm += originalVectors[j][i] * originalVectors[j][i];
+//                    v2norm += out[j][i] * out[j][i];
+//                }
+//                v1norm = (float) sqrt(v1norm);
+//                v2norm = (float) sqrt(v2norm);
+//                float angle2 = (float) acos(s / (v1norm * v2norm));
+//                System.err.println("axis:"+j+" s="+s+" angle2="+angle2);
+//        }
+//        System.err.println("");
+//        
+//        
+//        
         //secure check
         double s01 = 0, s02 = 0, s12 = 0;
         double l0 = 0, l1 = 0, l2 = 0;
