@@ -308,7 +308,7 @@ public class Streamlines extends OutFieldVisualizationModule
                         workThread.join();
                     }catch (Exception e) {
                     }
-                flowField.setExtents(inField.getExtents());
+                flowField.setPreferredExtents(inField.getPreferredExtents(), inField.getPreferredPhysicalExtents());
                 int[] nodes = new int[(int) startPts.getNNodes()];
                 for (int i = 0; i < nodes.length; i++)
                     nodes[i] = i;

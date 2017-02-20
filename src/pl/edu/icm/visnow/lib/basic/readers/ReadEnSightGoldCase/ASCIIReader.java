@@ -448,7 +448,7 @@ public class ASCIIReader extends Reader
             }
             outField.setCurrentCoords(coords);
             if (extents != null)
-                outField.setExtents(extents);
+                outField.setPreferredExtents(extents);
             reader.close();
         } catch (FileNotFoundException e) {
             System.out.println("could not open file " + filename);

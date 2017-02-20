@@ -164,7 +164,7 @@ public class InterpolatedSlice extends OutFieldVisualizationModule
             parameters.set(TRANSFORM_MATRIX, new double[]{1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1});
             parameters.set(ADJUSTING, false);
             parameters.set(ROTATION_VALUES, new float[3]);
-//            extents = inField.getExtents();
+//            extents = inField.getPreferredExtents();
 //            parameters.set(TRANSLATION_VALUES, new float[] {(extents[0][0] + extents[1][0]) / 2, 
 //                                                            (extents[0][1] + extents[1][1]) / 2, 
 //                                                            (extents[0][2] + extents[1][2]) / 2});
@@ -446,7 +446,7 @@ public class InterpolatedSlice extends OutFieldVisualizationModule
             boolean isDifferentField = (inField == null || !Arrays.equals(inField.getComponentNames(), newField.getComponentNames()));
             boolean isNewField = newField != inField;
             inField = newField;
-            extents = inField.getExtents();
+            extents = inField.getPreferredExtents();
 
             Parameters p;
 

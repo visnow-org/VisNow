@@ -252,12 +252,12 @@ public class VolumeRenderer extends VisualizationModule
         inDims = inD;
         af = inField.getAffine();
         ia = inField.getInvAffine();
-        phys_exts = inField.getPhysExtents();
+        phys_exts = inField.getPreferredPhysicalExtents();
         dataMappingParams.setInData(inField, (DataContainerSchema) null);
         ui.setInField(this.inField, dataMappingParams);
         volRender = new TextureVolumeRenderer(inField, dataMappingParams, params.getShadingParams(), needPowerOf2Textures);
         outObj.addNode(volRender);
-        outObj.setExtents(inField.getExtents());
+        outObj.setExtents(inField.getPreferredExtents());
         update();
     }
 
@@ -279,7 +279,7 @@ public class VolumeRenderer extends VisualizationModule
         inDims = inD;
         af = inField.getAffine();
         ia = inField.getInvAffine();
-        phys_exts = inField.getPhysExtents();
+        phys_exts = inField.getPreferredPhysicalExtents();
         dataMappingParams.setInData(inField, (DataContainerSchema) null);
         dataMappingParams.getColorMap0().setMapIndex(mapType);
         dataMappingParams.getColorMap0().getComponentRange().setLowUp(low, up);
@@ -287,7 +287,7 @@ public class VolumeRenderer extends VisualizationModule
         ui.setInField(this.inField, dataMappingParams);
         volRender = new TextureVolumeRenderer(inField, dataMappingParams, params.getShadingParams(), needPowerOf2Textures);
         outObj.addNode(volRender);
-        outObj.setExtents(inField.getExtents());
+        outObj.setExtents(inField.getPreferredExtents());
         update();
     }
 
@@ -301,7 +301,7 @@ public class VolumeRenderer extends VisualizationModule
             outObj.clearAllGeometry();
 
         if (inField != null) {
-            outObj.setExtents(inField.getExtents());
+            outObj.setExtents(inField.getPreferredExtents());
             if (det)
                 outObj.attach();
         }
@@ -406,7 +406,7 @@ public class VolumeRenderer extends VisualizationModule
             inDims = inD;
             af = inField.getAffine();
             ia = inField.getInvAffine();
-            phys_exts = inField.getPhysExtents();
+            phys_exts = inField.getPreferredPhysicalExtents();
             inField.setCurrentTime(cTime);
             dataMappingParams.setInData(inField, (DataContainerSchema) null);
             dataMappingParams.setParentObjectSize((int) inField.getNNodes());

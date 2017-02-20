@@ -103,6 +103,7 @@ public class SliceRegularField
         } else {
             outField.setCoords(inField.getCoords().get2DSlice(inField.getLDims(), axis, (long)slice, 3));
         }
+        outField.setPreferredExtents(inField.getPreferredExtents(), inField.getPreferredPhysicalExtents());
     }
 
     /**

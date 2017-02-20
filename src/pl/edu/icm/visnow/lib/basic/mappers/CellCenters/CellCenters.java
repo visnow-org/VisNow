@@ -317,7 +317,7 @@ public class CellCenters extends OutFieldVisualizationModule
             outGroup = null;
             outObj.setName(inField.getName());
             createOutField();
-            outIrregularField.setExtents(inField.getExtents());
+            outIrregularField.setPreferredExtents(inField.getPreferredExtents(), inField.getPreferredPhysicalExtents());
             outField = outIrregularField;
             prepareOutputGeometry();
             show();

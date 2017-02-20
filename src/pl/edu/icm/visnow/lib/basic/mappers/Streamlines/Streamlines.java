@@ -221,7 +221,7 @@ public class Streamlines extends OutFieldVisualizationModule
             parameters.set(COMPONENT, vectorComponentNames[0]);
             //calculate preferred steps
             double fieldExtent = 0;
-            float[][] ext = inField.getExtents(); //powinno być z phys extents?
+            float[][] ext = inField.getPreferredExtents(); //powinno być z phys extents?
             for (int i = 0; i < 3; i++)
                 fieldExtent += (ext[0][i] - ext[1][i]) * (ext[0][i] - ext[1][i]);
 

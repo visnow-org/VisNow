@@ -874,7 +874,7 @@ public class ExtendedReadGadgetData
                     affine[j][j] = binSize[j];
                 }
             } else {
-                float[][] ext = outField.getExtents();
+                float[][] ext = outField.getPreferredExtents();
                 for (int j = 0; j < 3; j++) {
                     binSize[j] = (float) (ext[1][j] - ext[0][j]) / (float) (densityFieldDims[j] - 1);
                     affine[j][j] = binSize[j];
@@ -1445,7 +1445,7 @@ public class ExtendedReadGadgetData
                     affine[j][j] = binSize[j];
                 }
             } else {
-                float[][] ext = outField.getExtents();
+                float[][] ext = outField.getPreferredExtents();
                 for (int j = 0; j < 3; j++) {
                     binSize[j] = (float) (ext[1][j] - ext[0][j]) / (float) (densityFieldDims[j] - 1);
                     affine[j][j] = binSize[j];
@@ -2192,7 +2192,7 @@ public class ExtendedReadGadgetData
                     affine[j][j] = binSize[j];
                 }
             } else {
-                float[][] ext = outField.getExtents();
+                float[][] ext = outField.getPreferredExtents();
                 for (int j = 0; j < 3; j++) {
                     binSize[j] = (float) (ext[1][j] - ext[0][j]) / (float) (densityFieldDims[j] - 1);
                     affine[j][j] = binSize[j];

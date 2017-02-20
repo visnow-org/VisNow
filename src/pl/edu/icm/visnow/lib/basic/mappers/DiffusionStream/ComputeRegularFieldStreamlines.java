@@ -37,7 +37,6 @@
  exception statement from your version.
  */
 //</editor-fold>
-
 package pl.edu.icm.visnow.lib.basic.mappers.DiffusionStream;
 
 import pl.edu.icm.jscic.CellArray;
@@ -68,6 +67,7 @@ public class ComputeRegularFieldStreamlines extends ComputeStreamlines
 
     /**
      * Creates a new instance of TextureVolRender
+     *
      * @param inField: a field containing a suitable vector component
      * @param params
      */
@@ -146,7 +146,7 @@ public class ComputeRegularFieldStreamlines extends ComputeStreamlines
         for (Thread workThread : workThreads)
             try {
                 workThread.join();
-            }catch (Exception e) {
+            } catch (Exception e) {
             }
         if (params.computeDiffusion())
             return;
@@ -293,7 +293,7 @@ public class ComputeRegularFieldStreamlines extends ComputeStreamlines
         cellSet.setBoundaryCellArray(streamLines);
         cellSet.setCellArray(streamLines);
         outField.addCellSet(cellSet);
-        outField.setExtents(inField.getExtents());
+        outField.setPreferredExtents(inField.getPreferredExtents(), inField.getPreferredPhysicalExtents());
     }
 
     private class Streamline implements Runnable

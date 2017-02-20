@@ -57,8 +57,9 @@ import static pl.edu.icm.visnow.lib.basic.filters.Canny.CannyShared.*;
  */
 public class Canny extends OutFieldVisualizationModule
 {
+
     private static final Logger LOGGER = Logger.getLogger(Canny.class);
-    
+
     private int runQueue = 0;
 
     private GUI cannyPanel;
@@ -124,7 +125,7 @@ public class Canny extends OutFieldVisualizationModule
     public void onActive()
     {
         LOGGER.debug("");
-        
+
         if (getInputFirstValue("inField") != null) {
             //1. get new field
             RegularField newField = ((VNRegularField) getInputFirstValue("inField")).getField();
@@ -145,7 +146,9 @@ public class Canny extends OutFieldVisualizationModule
                 if (dims.length < 2 || dims.length > 3) {
                     outRegularField = inField.cloneShallow();
                 } else {
-                    outRegularField = new RegularField(dims, inField.getExtents());
+                    outRegularField = new RegularField(dims);
+                    outRegularField.setAffine(inField.getAffine());
+                    outRegularField.setPreferredExtents(inField.getPreferredExtents(), inField.getPreferredPhysicalExtents());
                     for (int i = 0; i < inField.getNComponents(); i++) {
                         CoreBase cannyCore = null;
                         DataArray datain = inField.getComponent(i);

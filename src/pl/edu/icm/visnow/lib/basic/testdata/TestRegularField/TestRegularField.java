@@ -57,6 +57,7 @@ import pl.edu.icm.visnow.engine.core.Parameters;
 import static pl.edu.icm.visnow.lib.basic.testdata.TestRegularField.TestRegularFieldShared.*;
 import static org.apache.commons.math3.util.FastMath.*;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
+import pl.edu.icm.jscic.utils.MatrixMath;
 import pl.edu.icm.visnow.geometries.parameters.RenderingParams;
 
 /**
@@ -155,7 +156,7 @@ public class TestRegularField extends OutFieldVisualizationModule
                 extents[0][i] = (-.5f * dims[i]) / resolution;
                 extents[1][i] = (.5f * dims[i]) / resolution;
             }
-            outRegularField.setExtents(extents);
+            outRegularField.setAffine(MatrixMath.computeAffineFromExtents(dims, extents));
         }
 
         List<DataArray> dataArrays = null;

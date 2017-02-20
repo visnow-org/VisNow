@@ -288,7 +288,7 @@ public class GlyphsObject extends DataMappedGeometryObject
             glyphs = null;
             outGroup = new Texts3D(baseCoords, texts, fontParams);
             addNode(outGroup);
-            setExtents(inField.getExtents());
+            setExtents(inField.getPreferredExtents());
         } else {
             Texts2D texts2D = new Texts2D(baseCoords, texts, fontParams);
             glyphs = texts2D.getGlyphs();

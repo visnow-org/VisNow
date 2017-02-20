@@ -294,7 +294,7 @@ public class CellSetGeometry extends OpenBranchGroup
             return;
         coordsChanged = this.inField == null;
         coords = inField.getCurrentCoords();
-        extents = inField.getExtents();
+        extents = inField.getPreferredExtents();
         this.inField = inField;
         structureChanged = (this.cellSet == null || !cellSet.isStructCompatibleWith(this.cellSet));
         if (structureChanged) {

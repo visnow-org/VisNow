@@ -80,8 +80,6 @@ public class RibbonPlot extends OutFieldVisualizationModule
     protected byte[] orientations = null;
     protected int[] edges = null;
     protected byte[] edgeOrientations = null;
-    protected float[][] extents = new float[2][3];
-    protected float[][] physExtents = new float[2][3];
     protected boolean ribbon = true;
     protected RegularField outBox = new RegularField(new int[]{2, 2, 2});
     protected pl.edu.icm.visnow.lib.basic.mappers.Axes3D.Axes3DObject axesObj = null;
@@ -302,11 +300,6 @@ public class RibbonPlot extends OutFieldVisualizationModule
                 for (int i = 0; i < baseCoords.length; i += 3)
                     System.arraycopy(baseCoords, i, coords, 2 * i, 3);
         }
-
-        outIrregularField.updateExtents();
-        outIrregularField.setExtents(extents);
-        outIrregularField.setPhysExtents(physExtents);
-
     }
 
     @Override
@@ -358,7 +351,7 @@ public class RibbonPlot extends OutFieldVisualizationModule
         }
         outField = outIrregularField;
         float[][] phExts = new float[2][3];
-        float[][] exts = outField.getExtents();
+        float[][] exts = outField.getPreferredExtents();
         float[][] boxAffine = new float[4][3];
         for (int i = 0; i < 3; i++) {
             boxAffine[3][i] = exts[0][i];
@@ -368,14 +361,15 @@ public class RibbonPlot extends OutFieldVisualizationModule
             }
         }
         outBox.setAffine(boxAffine);
+        
         for (int i = 0; i < 2; i++)
             System.arraycopy(exts[i], 0, phExts[i], 0, 2);
         phExts[0][2] = (float) inField.getComponent(params.getComponent()).getPreferredPhysMinValue();
         phExts[1][2] = (float) inField.getComponent(params.getComponent()).getPreferredPhysMaxValue();
-        outBox.setPhysExtents(phExts);
+        outBox.setPreferredExtents(outBox.getPreferredExtents(), phExts);
         if (outBox.getNComponents() == 0) {
             outBox.addComponent(DataArray.create(new int[]{0, 1, 2, 3, 4, 5, 6, 7}, 1, "dummy"));
-        } 
+        }
         setOutputValue("outField", new VNRegularField(outBox));
         axesObj.update(outBox, axesParams);
         computeUI.getAxesGUI().setInfield(outBox);

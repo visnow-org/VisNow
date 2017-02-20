@@ -440,7 +440,7 @@ public class VisNowRegularFieldWriterCore extends FieldWriterCore
                 for (int i = 0; i < 3; i++)
                     headerWriter.printf(Locale.US, "    v%d %10.4e %10.4e %10.4e %n", i, af[i][0], af[i][1], af[i][2]);
             }
-            float[][] userExtents = regularInField.getPhysExtents();
+            float[][] userExtents = regularInField.getPreferredPhysicalExtents();
             if (inField.getCoordsUnits() != null && inField.getCoordsUnits().length == 3) {
                 String[] cu = inField.getCoordsUnits();
                 headerWriter.printf(Locale.US, "user extent x %10.4e %10.4e %s%n", userExtents[0][0], userExtents[1][0], cu[0]);

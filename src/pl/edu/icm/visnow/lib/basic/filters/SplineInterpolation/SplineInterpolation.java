@@ -200,7 +200,7 @@ public class SplineInterpolation extends OutFieldVisualizationModule
         parameters.set(META_INPUT_FIELD_IS_GEOMETRY_AFFINE, isGeometryAffine);
         parameters.set(META_COMPONENTS_NAMES, Arrays.copyOf(inField.getComponentNames(), inField.getComponentNames().length));
         parameters.set(META_INPUT_FIELD_DIMS, Arrays.copyOf(inField.getDims(), inField.getDims().length));
-        parameters.set(META_MAX_CELL_SIZE, getMaxCellSize(inField.getExtents()));
+        parameters.set(META_MAX_CELL_SIZE, getMaxCellSize(inField.getPreferredExtents()));
         
         if (parameters.get(NEW_CELL_SIZE_TYPE_PARAMETER) > parameters.get(META_MAX_CELL_SIZE))
             parameters.set(NEW_CELL_SIZE_TYPE_PARAMETER, parameters.get(META_MAX_CELL_SIZE));
