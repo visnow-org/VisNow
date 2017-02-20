@@ -62,7 +62,6 @@ public class EuclideanDistanceMap extends OutFieldVisualizationModule
     protected RegularField inRegularField = null;
     protected Field inMesh = null;
     protected int trueDim;
-    protected int nSpace;
     protected int nThreads = 1;
     protected int nMeshNodes = 0;
     protected float[] meshCoords;

@@ -125,7 +125,7 @@ public class RegularField1DGeometry extends RegularFieldGeometry
     {
         if (inField == null || inField.getDims() == null || inField.getDims().length != 1)
             return false;
-        coords = inField.get3DCoords();
+        coords = inField.getCurrentCoords();
         if (inField.getCurrentCoords() != null) {
             coordsChanged = this.regularField == null;
         } else {
@@ -240,7 +240,10 @@ public class RegularField1DGeometry extends RegularFieldGeometry
             return;
         boolean detach = geometry.postdetach();
 
-        coords = regularField.get3DCoords();
+        coords = regularField.getCurrentCoords();
+        if (coords == null) {
+            coords = regularField.getCoordsFromAffine();
+        }
 
         if (polyline != null)
             polyline.setCoordRefFloat(coords.getData());
@@ -287,8 +290,8 @@ public class RegularField1DGeometry extends RegularFieldGeometry
     {
         boolean detach = geometry.postdetach();
         if (dataMappingParams.getColorMode() == DataMappingParams.COLORMAPPED ||
-                dataMappingParams.getColorMode() == DataMappingParams.COLORMAPPED2D ||
-                dataMappingParams.getColorMode() == DataMappingParams.COLORED)
+            dataMappingParams.getColorMode() == DataMappingParams.COLORMAPPED2D ||
+            dataMappingParams.getColorMode() == DataMappingParams.COLORED)
             updateColors();
         if (detach)
             geometry.postattach();
@@ -489,8 +492,8 @@ public class RegularField1DGeometry extends RegularFieldGeometry
                 break;
             case DataMappingParams.RGB:
                 if (regularField.getComponent(dataMappingParams.getRedParams().getDataComponentName()) != null ||
-                        regularField.getComponent(dataMappingParams.getGreenParams().getDataComponentName()) != null ||
-                        regularField.getComponent(dataMappingParams.getBlueParams().getDataComponentName()) != null)
+                    regularField.getComponent(dataMappingParams.getGreenParams().getDataComponentName()) != null ||
+                    regularField.getComponent(dataMappingParams.getBlueParams().getDataComponentName()) != null)
                     return;
                 break;
             case DataMappingParams.UVTEXTURED:

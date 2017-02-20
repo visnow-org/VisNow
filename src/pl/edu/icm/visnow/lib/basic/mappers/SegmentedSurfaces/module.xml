@@ -3,7 +3,6 @@
     <inputs>
         <input name="inField" type="pl.edu.icm.visnow.lib.types.VNField" modifiers="NECESSARY:TRIGGERING">
             <acceptor>
-                <param name="NSPACE" value="3"/>
                 <param name="REGULAR" value="true"/>
                 <param name="NDIMS" value="3"/>
                 <param name="DATA_VECLEN" value="1"/>
@@ -14,9 +13,6 @@
 
     <outputs>
         <output name="isosurfaceField" type="pl.edu.icm.visnow.lib.types.VNIrregularField">
-            <schema>
-                <param name="NSPACE" value="3"/>
-            </schema>
         </output>
         <geometryOutput/>
     </outputs>

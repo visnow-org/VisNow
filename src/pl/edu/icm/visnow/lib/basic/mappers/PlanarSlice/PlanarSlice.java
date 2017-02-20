@@ -305,7 +305,7 @@ public class PlanarSlice extends OutFieldVisualizationModule
             notifyGUIs(p, isFromVNA() || isDifferentField, isFromVNA() || isNewField);
 
             if (isDifferentField) {
-                float[][] extents = inField.getExtents();
+                float[][] extents = inField.getPreferredExtents();
                 for (int i = 0; i < 3; i++)
                     center[i] = .5f * (extents[0][i] + extents[1][i]);
                 if (inField instanceof IrregularField)

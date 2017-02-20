@@ -801,11 +801,12 @@ public class AnimationPanel extends javax.swing.JPanel
     /**
      * Sets current frame using a given time step
      * <p>
-     * @param t new value of current time (time step) with the precision of dt/2
+     * @param t        new value of current time (time step) with the precision of dt/2
+     * @param isSilent if true then FrameModificationEvent object is not fired
      */
-    public void setFrame(float t)
+    public void setFrame(float t, boolean isSilent)
     {
-        setFrame((int) ((t - tLow) / dt + .5f), false);
+        setFrame((int) ((t - tLow) / dt + .5f), isSilent);
     }
 
     /**
@@ -858,7 +859,7 @@ public class AnimationPanel extends javax.swing.JPanel
     public void setTimeUnit(String timeUnit)
     {
         this.timeUnit = timeUnit;
-        if (timeUnit.equals("")){
+        if (timeUnit.equals("")) {
             return;
         }
         ((TitledBorder) timeRangeSlider.getBorder()).setTitle("time range (" + timeUnit + ")");

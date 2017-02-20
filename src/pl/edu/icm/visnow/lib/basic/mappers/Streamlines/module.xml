@@ -15,9 +15,6 @@
         </input>
         <input name="startPoints" type="pl.edu.icm.visnow.lib.types.VNField" modifiers="TRIGGERING">
             <description value="input field for streamlines starting points"/>
-            <acceptor>
-                <param name="NSPACE" value="3"/>
-            </acceptor>
         </input>
     </inputs>
     <outputs>

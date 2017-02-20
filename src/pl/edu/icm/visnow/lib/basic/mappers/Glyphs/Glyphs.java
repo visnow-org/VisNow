@@ -432,11 +432,10 @@ public class Glyphs extends VisualizationModule
         for (int i = 0; i < baseCoords.length; i++)
             baseCoords[i] = 0;
         if (inField.getCurrentCoords() != null) {
-            int nSp = inField.getNSpace();
             FloatLargeArray fldCoords = inField.getCurrentCoords();
             for (int i = 0; i < nGlyphs; i++)
-                for (int j = 0; j < nSp; j++)
-                    baseCoords[3 * i + j] = fldCoords.get(nSp * glyphIn[i] + j);
+                for (int j = 0; j < 3; j++)
+                    baseCoords[3 * i + j] = fldCoords.get(3 * glyphIn[i] + j);
         } else if (inField instanceof RegularField) {
             float[][] inAff = ((RegularField) inField).getAffine();
             long[] dims = ((RegularField) inField).getLDims();
@@ -480,7 +479,7 @@ public class Glyphs extends VisualizationModule
             cMode = DataMappingParams.UNCOLORED;
         generateGlyphs(cMode);
         surfaces.addGeometry(surf);
-        outObj.setExtents(inField.getExtents());
+        outObj.setExtents(inField.getPreferredExtents());
 
         appearance.setUserData(this);
         appearance.getColoringAttributes().setColor(renderingParams.getDiffuseColor());
@@ -708,7 +707,7 @@ public class Glyphs extends VisualizationModule
 
         outObj.clearAllGeometry();
         outObj.addNode(outGroup);
-        outObj.setExtents(inField.getExtents());
+        outObj.setExtents(inField.getPreferredExtents());
     }
 
     protected void makeIndices()
@@ -738,7 +737,7 @@ public class Glyphs extends VisualizationModule
                 return;
             if (inField != inFld) {
                 inField = inFld;
-                outObj.setExtents(inField.getExtents());
+                outObj.setExtents(inField.getPreferredExtents());
                 lastTime = inField.getCurrentTime();
                 dataMappingParams.setInData(inFld, (DataContainerSchema)null);
                 gui.setInData(inField, dataMappingParams);

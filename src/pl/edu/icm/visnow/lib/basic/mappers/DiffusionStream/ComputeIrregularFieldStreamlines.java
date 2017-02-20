@@ -42,8 +42,7 @@ import pl.edu.icm.jscic.CellArray;
 import pl.edu.icm.jscic.CellSet;
 import pl.edu.icm.jscic.Field;
 import pl.edu.icm.jscic.IrregularField;
-import pl.edu.icm.jscic.cells.Cell;
-import pl.edu.icm.jscic.cells.TetrahedronPosition;
+import pl.edu.icm.jscic.cells.SimplexPosition;
 import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
 import static org.apache.commons.math3.util.FastMath.*;
@@ -82,11 +81,10 @@ public class ComputeIrregularFieldStreamlines extends ComputeStreamlines
     public synchronized void updateStreamlines()
     {
         nForward = params.getNForwardSteps();
-        nSpace = inField.getNSpace();
 
         streamlineCoords = new float[nSrc][3 * nForward];
         velocityVectors = new float[nSrc][3 * nForward];
-        float[][] xt = inField.getExtents();
+        float[][] xt = inField.getPreferredExtents();
         nThreads = params.getNThreads();
         Thread[] workThreads = new Thread[nThreads];
         threadProgress = new int[nThreads];
@@ -111,8 +109,8 @@ public class ComputeIrregularFieldStreamlines extends ComputeStreamlines
         for (int i = 0; i < nSrc; i++) {
             int j = i;
             for (int k = 0; k < nForward; k++, j += nSrc) {
-                for (int l = 0; l < nSpace; l++) {
-                    coords[3 * j + l] = streamlineCoords[i][nSpace * k + l];
+                for (int l = 0; l < 3; l++) {
+                    coords[3 * j + l] = streamlineCoords[i][3 * k + l];
                     vectors[j] = velocityVectors[i][k];
                 }
                 indices[j] = k;
@@ -130,7 +128,6 @@ public class ComputeIrregularFieldStreamlines extends ComputeStreamlines
         for (int i = 0; i < edgeOrientations.length; i++)
             edgeOrientations[i] = 1;
         outField = new IrregularField(nvert);
-        outField.setNSpace(3);
         outField.setCurrentCoords(new FloatLargeArray(coords));
         DataArray da = DataArray.create(indices, 1, "steps");
         da.setPreferredRange(0, nForward);
@@ -142,14 +139,14 @@ public class ComputeIrregularFieldStreamlines extends ComputeStreamlines
         cellSet.setBoundaryCellArray(streamLines);
         cellSet.setCellArray(streamLines);
         outField.addCellSet(cellSet);
-        outField.setExtents(inField.getExtents());
+        outField.setPreferredExtents(inField.getPreferredExtents(), inField.getPreferredPhysicalExtents());
     }
 
     private class Streamline implements Runnable
     {
 
         private int iThread;
-        private TetrahedronPosition interp = new TetrahedronPosition(new int[4], new float[4], null);
+        private SimplexPosition interp = new SimplexPosition(new int[4], new float[4], null);
         private IrregularVectInterpolate vInt = new IrregularVectInterpolate(inField, interp);
 
         public Streamline(int iThread)
@@ -181,9 +178,9 @@ public class ComputeIrregularFieldStreamlines extends ComputeStreamlines
     {
 
         private IrregularField fld;
-        private TetrahedronPosition interp;
+        private SimplexPosition interp;
 
-        public IrregularVectInterpolate(IrregularField fld, TetrahedronPosition interp)
+        public IrregularVectInterpolate(IrregularField fld, SimplexPosition interp)
         {
             this.fld = fld;
             this.interp = interp;

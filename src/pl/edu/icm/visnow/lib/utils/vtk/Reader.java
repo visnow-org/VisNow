@@ -394,7 +394,6 @@ abstract public class Reader
                     length *= dims[i];
                 }
                 outField = new RegularField(dims);
-                outField.setNSpace(3);
             } else {
                 dims = new int[3];
                 for (int i = 0; i < dims.length; i++) {
@@ -425,11 +424,6 @@ abstract public class Reader
                 case STRUCTURED_GRID:
                     float[] coords = readCoords(length);
                     outField.setCurrentCoords(new FloatLargeArray(coords));
-                    //             float[][] affine = coordsToAffine(dims, nSpace, coords);
-                    //             if(affine == null)
-                    //                    outField.setTimeCoords(new FloatLargeArray(coords));
-                    //             else
-                    //                    outField.setAffine(affine);
                     break;
                 case RECTILINEAR_GRID:
                     addRectilinearCoords(outField);
@@ -474,7 +468,6 @@ abstract public class Reader
     {
         float[] coords = (readCoords(-1));
         IrregularField outField = new IrregularField(nNodes);
-        outField.setNSpace(3);
         outField.setCurrentCoords(new FloatLargeArray(coords));
         String line = nextLine(new String[]{"CELL"});
         String[] tokens = line.split(" +");
@@ -625,7 +618,6 @@ abstract public class Reader
         String[] tokens;
         float[] coords = (readCoords(-1));
         IrregularField outField = new IrregularField(nNodes);
-        outField.setNSpace(3);
         outField.setCurrentCoords(new FloatLargeArray(coords));
         CellSet cs = new CellSet();
 

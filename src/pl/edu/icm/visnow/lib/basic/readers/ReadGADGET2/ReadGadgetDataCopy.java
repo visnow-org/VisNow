@@ -397,7 +397,6 @@ class ReadGadgetDataCopy
             //create cells
             //create cellsets
 
-            outField.setNSpace(3);
             outField.setCurrentCoords(new FloatLargeArray(pos));
             if (params.isReadVelocity())
                 outField.addComponent(DataArray.create(vel, 3, "velocity"));
@@ -823,7 +822,6 @@ class ReadGadgetDataCopy
             //create cells
             //create cellsets
 
-            outField.setNSpace(3);
             outField.setCurrentCoords(new FloatLargeArray(pos));
             if (params.isReadVelocity())
                 outField.addComponent(DataArray.create(vel, 3, "velocity"));
@@ -1208,7 +1206,6 @@ class ReadGadgetDataCopy
         System.out.print("creating field...");
         IrregularField outField = new IrregularField(nPartsMax);
 
-        outField.setNSpace(3);
         outField.setCurrentCoords(new FloatLargeArray(pos));
         outField.setCurrentMask(valid);
         if (params.isReadVelocity())

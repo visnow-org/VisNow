@@ -95,11 +95,13 @@ public class AnisotropicWeightedAverageComputeWithCuda extends AbstractAnisotrop
             return computeMultipleKernel(inField, anisotropyField, params);
         } catch (IOException ex) {
             LOGGER.error("Could not compute the result on the GPU.");
+        } catch (RuntimeException ex) {
+            LOGGER.info(ex);
         }
         return null;
     }
 
-    private RegularField computeMultipleKernel(RegularField inField, RegularField anisotropyField, AnisotropicDenoisingParams params) throws IOException
+    private RegularField computeMultipleKernel(RegularField inField, RegularField anisotropyField, AnisotropicDenoisingParams params) throws IOException, RuntimeException
     {
         if (inField == null)
             return null;
@@ -122,7 +124,7 @@ public class AnisotropicWeightedAverageComputeWithCuda extends AbstractAnisotrop
 
         RegularField outField = new RegularField(dims);
         outField.setAffine(inField.getAffine().clone());
-        outField.setPhysExtents(inField.getPhysExtents().clone());
+        outField.setPreferredExtents(inField.getPreferredExtents(), inField.getPreferredPhysicalExtents());
 
         for (int iComponent = 0; iComponent < params.getComponentsNumber(); iComponent++) {
             // Get raw float[] arrays (stored in host memory).

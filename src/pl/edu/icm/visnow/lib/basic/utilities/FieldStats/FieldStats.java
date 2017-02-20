@@ -119,8 +119,8 @@ public class FieldStats extends ModuleCore
         parameters.setParameterActive(false);
         parameters.set(META_COMPONENT_NAMES, inField.getComponentNames());
         parameters.set(META_NAME, inField.getName());
-        parameters.set(META_EXTENDS, inField.getExtents());
-        parameters.set(META_PHYS_EXTENDS, inField.getPhysExtents());
+        parameters.set(META_EXTENDS, inField.getPreferredExtents());
+        parameters.set(META_PHYS_EXTENDS, inField.getPreferredPhysicalExtents());
         parameters.set(META_COMPONENT_NAMES, inField.getComponentNames());
         parameters.set(META_SCHEMA, inField.getSchema());
         long[][] histograms = new long[inField.getNComponents()][];

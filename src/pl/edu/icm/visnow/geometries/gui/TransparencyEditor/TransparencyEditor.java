@@ -567,7 +567,7 @@ public class TransparencyEditor extends javax.swing.JPanel implements Serializab
         histogramGraphPanel.repaint();
         active = true;
         params.setActive(oldActive);
-        params.fireStateChanged();
+        //params.fireStateChanged();
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables

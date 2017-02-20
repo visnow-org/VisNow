@@ -91,8 +91,9 @@ public class LocalOps3D implements LocalOps
         int nThreads = VisNow.availableProcessors();
         Thread[] workThreads = new Thread[nThreads];
 
-        RegularField outField = new RegularField(dims, inField.getExtents());
+        RegularField outField = new RegularField(dims);
         outField.setAffine(inField.getAffine());
+        outField.setPreferredExtents(inField.getPreferredExtents(), inField.getPreferredPhysicalExtents());
         for (n = 0; n < inField.getNComponents(); n++) {
             DataArray dataArr = inField.getComponent(n);
             if (dataArr.getVectorLength() != 1)

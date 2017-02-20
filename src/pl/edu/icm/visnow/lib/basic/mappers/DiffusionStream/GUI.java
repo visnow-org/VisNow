@@ -132,7 +132,7 @@ public class GUI extends javax.swing.JPanel
         float max = 1;
         if (inField.getComponent(params.getVectorComponent()) != null)
             max = (float)inField.getComponent(params.getVectorComponent()).getPreferredMaxValue();
-        float[][] ext = inField.getExtents();
+        float[][] ext = inField.getPreferredExtents();
         double diam = 0;
         for (int i = 0; i < 3; i++)
             diam += (ext[1][i] - ext[0][i]) * (ext[1][i] - ext[0][i]);

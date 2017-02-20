@@ -362,7 +362,6 @@ public class ASCIIReader extends Reader
             coords = new FloatLargeArray(3 * (long)nNodes, false);
             outField = new IrregularField(nNodes);
             outField.setName("case " + inFile.getName().split("\\\\|/|[.]")[0]);
-            outField.setNSpace(3);
             float[][] extents = null;
             switch (params.get(INPUT_SOURCE)) {
                 case InputSource.FILE:
@@ -449,7 +448,7 @@ public class ASCIIReader extends Reader
             }
             outField.setCurrentCoords(coords);
             if (extents != null)
-                outField.setExtents(extents);
+                outField.setPreferredExtents(extents);
             reader.close();
         } catch (FileNotFoundException e) {
             System.out.println("could not open file " + filename);

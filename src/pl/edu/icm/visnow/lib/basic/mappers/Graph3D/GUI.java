@@ -36,7 +36,9 @@
  exception statement from your version. */
 package pl.edu.icm.visnow.lib.basic.mappers.Graph3D;
 
-import pl.edu.icm.jscic.RegularField;
+import pl.edu.icm.visnow.engine.core.ParameterProxy;
+import pl.edu.icm.visnow.engine.core.Parameters;
+import static pl.edu.icm.visnow.lib.basic.mappers.Graph3D.Graph3DShared.*;
 
 /**
  *
@@ -45,10 +47,7 @@ import pl.edu.icm.jscic.RegularField;
 public class GUI extends javax.swing.JPanel
 {
 
-    private RegularField inField = null;
-    private Params params = new Params();
-
-    private Object parentModule = null;
+    protected Parameters parameters = null;
 
     private boolean dataComponentSelectorActive = true;
 
@@ -59,6 +58,17 @@ public class GUI extends javax.swing.JPanel
     {
         initComponents();
         dataComponentSelector.setScalarComponentsOnly(true);
+    }
+
+    public void updateGUI(ParameterProxy p, boolean resetGUIControls)
+    {
+        dataComponentSelectorActive = false;
+        dataComponentSelector.setDataSchema(p.get(META_FIELD_SCHEMA));
+        dataComponentSelector.setComponent(p.get(COMPONENT));
+        fieldZBox.setEnabled(p.get(META_FIELD_IS_AFFINE_XYZ));
+        float[] scale = p.get(SCALE);
+        scaleSlider.setAll(scale[0], scale[2], scale[1]);
+        dataComponentSelectorActive = true;
     }
 
     /**
@@ -128,67 +138,56 @@ public class GUI extends javax.swing.JPanel
     }// </editor-fold>//GEN-END:initComponents
 
     private void fieldZBoxActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_fieldZBoxActionPerformed
-        params.setZFromData(fieldZBox.isSelected());
-        params.fireStateChanged();
+        parameters.set(Z_FROM_DATA, fieldZBox.isSelected());
     }//GEN-LAST:event_fieldZBoxActionPerformed
 
     private void dataComponentSelectorStateChanged(javax.swing.event.ChangeEvent evt)//GEN-FIRST:event_dataComponentSelectorStateChanged
     {//GEN-HEADEREND:event_dataComponentSelectorStateChanged
         if (dataComponentSelectorActive) {
-            params.setComponent(dataComponentSelector.getComponent());
+            parameters.set(COMPONENT, dataComponentSelector.getComponent());
             setSmartScaleParam();
             refreshScale(true);
-            params.fireStateChanged();
         }
     }//GEN-LAST:event_dataComponentSelectorStateChanged
 
     private void scaleSliderUserChangeAction(java.util.EventObject evt)//GEN-FIRST:event_scaleSliderUserChangeAction
     {//GEN-HEADEREND:event_scaleSliderUserChangeAction
-        params.setAdjusting(scaleSlider.isAdjusting());
-        params.setScale((Float)scaleSlider.getValue());
-        params.fireStateChanged();
+        parameters.set(SCALE, new float[] {(float)scaleSlider.getMin(), (float)scaleSlider.getValue(), (float)scaleSlider.getMax()}, ADJUSTING, scaleSlider.isAdjusting());
     }//GEN-LAST:event_scaleSliderUserChangeAction
-
-    //TODO: this should be rather based on cloned field schema / field meta data (such parameter can be easily transferred by network)
-    public void setInField(RegularField inField)
-    {
-        params.setActive(false);
-        dataComponentSelectorActive = false;
-        this.inField = inField;
-        dataComponentSelector.setDataSchema(inField.getSchema());
-        dataComponentSelector.setComponent(params.getComponent());
-        refreshScale(true);
-        fieldZBox.setEnabled(inField.isAffineXYZ(false));
-        dataComponentSelectorActive = true;
-        params.setActive(true);
-    }
 
     private void setSmartScaleParam()
     {
-        float[] smartValues = Graph3D.getSmartScale(inField, params.getComponent());
-        params.setScale(smartValues[1]);
+        float[] smartValues = Graph3D.getSmartScale(parameters.get(META_FIELD_SCHEMA), parameters.get(COMPONENT));
+        parameters.set(SCALE, smartValues);
     }
 
     private void refreshScale(boolean setSmartRange)
     {
-        float scale = params.getScale();
+        float[] scale = parameters.get(SCALE);
         if (setSmartRange) {
-            float[] smartValues = Graph3D.getSmartScale(inField, params.getComponent());
-            scaleSlider.setMin(Math.min(smartValues[0], scale));
-            scaleSlider.setMax(Math.max(smartValues[2], scale));
+            float[] smartValues = Graph3D.getSmartScale(parameters.get(META_FIELD_SCHEMA), parameters.get(COMPONENT));
+            if (smartValues != null && smartValues.length == 3) {
+                scaleSlider.setMin(Math.min(smartValues[0], scale[0]));
+                scaleSlider.setMax(Math.max(smartValues[2], scale[2]));
+            }
         }
-        scaleSlider.setValue(scale);
+        scaleSlider.setValue(scale[1]);
     }
 
-    public void setParams(Params params)
+    /**
+     * Set the value of parameters
+     *
+     * @param parameters new value of parameters
+     */
+    public void setParameters(Parameters parameters)
     {
-        this.params = params;
+        this.parameters = parameters;
     }
 
     public void updateGUI()
     {
         dataComponentSelectorActive = false;
-        dataComponentSelector.setComponent(params.getComponent());
+        dataComponentSelector.setComponent(parameters.get(COMPONENT));
         dataComponentSelectorActive = true;
         refreshScale(false);
     }

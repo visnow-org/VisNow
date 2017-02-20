@@ -141,7 +141,7 @@ public class GUI extends javax.swing.JPanel
         if (field.getComponent(selComp) == null)
             return;
         DataArray va = field.getComponent(selComp);
-        float[][] ext = field.getExtents();
+        float[][] ext = field.getPreferredExtents();
         double r = 0, vr = 0;
         for (int i = 0; i < 3; i++) {
             r += (ext[1][i] - ext[0][i]) * (ext[1][i] - ext[0][i]);
@@ -154,7 +154,7 @@ public class GUI extends javax.swing.JPanel
         int n = (int) (999.9 + log10(r / vr)) - 1000;
         float maxv = (float) pow(10, n);
         animationPanel.setTimeRange(-maxv, maxv);
-        animationPanel.setFrame(0);
+        animationPanel.setFrame(0, false);
         params.setScale(0);
     }
 

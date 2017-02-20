@@ -1,3 +1,4 @@
+//<editor-fold defaultstate="collapsed" desc=" License ">
 /* VisNow
  Copyright (C) 2006-2013 University of Warsaw, ICM
 
@@ -34,69 +35,27 @@
  this exception to your version of the library, but you are not
  obligated to do so.  If you do not wish to do so, delete this
  exception statement from your version. */
-package pl.edu.icm.visnow.lib.basic.writers.ImageWriter;
+//</editor-fold>
+package pl.edu.icm.visnow.lib.basic.mappers.Graph3D;
 
-import pl.edu.icm.visnow.engine.core.ParameterEgg;
-import pl.edu.icm.visnow.engine.core.ParameterType;
-import pl.edu.icm.visnow.engine.core.Parameters;
+import pl.edu.icm.jscic.RegularFieldSchema;
+import pl.edu.icm.visnow.engine.core.ParameterName;
 
 /**
  *
- ** @author Krzysztof S. Nowinski, University of Warsaw ICM
+ * @author Piotr Wendykier, University of Warsaw, ICM
  */
-public class ImageWriterParams extends Parameters
+public class Graph3DShared
 {
-
-    private static ParameterEgg[] eggs = new ParameterEgg[]{
-        new ParameterEgg<String>("format", ParameterType.independent, "JPEG"),
-        new ParameterEgg<String>("fileName", ParameterType.independent, ""),
-        new ParameterEgg<Boolean>("flipHorizontal", ParameterType.independent, false),
-        new ParameterEgg<Boolean>("flipVertical", ParameterType.independent, false),};
-
-    public ImageWriterParams()
-    {
-        super(eggs);
-    }
-
-    public String getFileName()
-    {
-        return (String) getValue("fileName");
-    }
-
-    public void setFileName(String fileName)
-    {
-        setValue("fileName", fileName);
-        fireStateChanged();
-    }
-
-    public String getFormat()
-    {
-        return (String) getValue("format");
-    }
-
-    public void setFormat(String format)
-    {
-        setValue("format", format);
-    }
-
-    public boolean isFlipHorizontal()
-    {
-        return (Boolean) getValue("flipHorizontal");
-    }
-
-    public void setFlipHorizontal(boolean flip)
-    {
-        setValue("flipHorizontal", flip);
-    }
-
-    public boolean isFlipVertical()
-    {
-        return (Boolean) getValue("flipVertical");
-    }
-
-    public void setFlipVertical(boolean flip)
-    {
-        setValue("flipVertical", flip);
-    }
+    //Parameter names + specification. SPECIFICATION CONSTRAINTS ARE NOT TESTED IN LOGIC!
+    //
+    //Specification:
+    public static final ParameterName<Integer> COMPONENT = new ParameterName<>("Component");
+    public static final ParameterName<float[]> SCALE = new ParameterName<>("Scale");
+    public static final ParameterName<Boolean> Z_FROM_DATA = new ParameterName<>("Z from data");
+    public static final ParameterName<Boolean> ADJUSTING = new ParameterName<>("Adjusting");
+    
+    public static final ParameterName<Boolean> META_FIELD_IS_AFFINE_XYZ = new ParameterName("META is affine XYZ");
+    public static final ParameterName<RegularFieldSchema> META_FIELD_SCHEMA = new ParameterName("META field schema");
 
 }

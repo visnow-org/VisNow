@@ -150,7 +150,6 @@ public class ComponentOperations extends OutFieldVisualizationModule
             new Parameter<>(RUNNING_MESSAGE, NO_RUN),
             new Parameter<>(META_SCHEMA, null),
             new Parameter<>(META_EXTENDS, new float[0][0]),
-            new Parameter<>(META_NSPACE, 3),
             new Parameter<>(META_IS_REGULAR_FIELD, false),
             new Parameter<>(META_COMPONENT_NAMES, new String[]{}),
             new Parameter<>(META_COMPONENT_VECLEN, new int[]{}),
@@ -193,8 +192,7 @@ public class ComponentOperations extends OutFieldVisualizationModule
             parameters.set(META_COMPONENT_TYPES, types);
             parameters.set(MIN, min);
             parameters.set(MAX, max);
-            parameters.set(META_EXTENDS, inField.getExtents());
-            parameters.set(META_NSPACE, inField.getNSpace());
+            parameters.set(META_EXTENDS, inField.getPreferredExtents());
             //inField.createStatistics();
             parameters.set(META_SCHEMA, inField.getSchema());
             parameters.set(META_IS_REGULAR_FIELD, inField instanceof RegularField);

@@ -189,7 +189,6 @@ public class LineSlice extends OutFieldVisualizationModule
             outDims[0] = dims[ax];
             outField = new RegularField(outDims);
             outRegularField = (RegularField) outField;
-            outRegularField.setNSpace(inField.getNSpace());
             float[][] affine = inField.getAffine();
             float[][] sliceAffine = new float[4][3];
             for (int i = 0; i < 4; i++) {
@@ -237,12 +236,11 @@ public class LineSlice extends OutFieldVisualizationModule
                 step = dims[0] * dims[1];
             }
             if (inField.getCurrentCoords() != null) {
-                int veclen = inField.getNSpace();
                 FloatLargeArray inCoords = inField.getCurrentCoords();
-                FloatLargeArray outCoords = new FloatLargeArray(n * veclen);
+                FloatLargeArray outCoords = new FloatLargeArray(n * 3);
                 for (long i = 0, j = start; i < n; i++, j += step) {
-                    for (int k = 0; k < veclen; k++) {
-                        outCoords.set(i * veclen + k, inCoords.get(j * veclen + k));
+                    for (int k = 0; k < 3; k++) {
+                        outCoords.set(i * 3 + k, inCoords.get(j * 3 + k));
                     }
                 }
                 outRegularField.setCoords(outCoords, 0);

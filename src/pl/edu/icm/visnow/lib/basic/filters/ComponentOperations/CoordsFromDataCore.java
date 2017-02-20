@@ -145,7 +145,6 @@ public class CoordsFromDataCore
             return;
         int nFieldData = inField.getNComponents();
         inCoords = inField.getCurrentCoords() == null ? null : inField.getCurrentCoords().getData();
-        int inNSpace = inField.getNSpace();
         if (inCoords == null && inField instanceof RegularField)
             inCoords = ((RegularField) inField).getCoordsFromAffine().getData();
         coords = new float[3 * (int) inField.getNNodes()];
@@ -190,15 +189,15 @@ public class CoordsFromDataCore
             } else if (comp == -10) {
                 axesNames[iCoord] = "x";
                 for (int i = 0; i < nData; i++)
-                    coords[3 * i + iCoord] = scale * (inCoords[inNSpace * i] - varShift) + shift;
-            } else if (comp == -11 && inNSpace >= 2) {
+                    coords[3 * i + iCoord] = scale * (inCoords[3 * i] - varShift) + shift;
+            } else if (comp == -11) {
                 axesNames[iCoord] = "y";
                 for (int i = 0; i < nData; i++)
-                    coords[3 * i + iCoord] = scale * (inCoords[inNSpace * i + 1] - varShift) + shift;
-            } else if (comp == -12 && inNSpace >= 3) {
+                    coords[3 * i + iCoord] = scale * (inCoords[3 * i + 1] - varShift) + shift;
+            } else if (comp == -12) {
                 axesNames[iCoord] = "z";
                 for (int i = 0; i < nData; i++)
-                    coords[3 * i + iCoord] = scale * (inCoords[inNSpace * i + 2] - varShift) + shift;
+                    coords[3 * i + iCoord] = scale * (inCoords[3 * i + 2] - varShift) + shift;
             } else if (comp == -100) {
                 axesNames[iCoord] = "";
                 for (int i = 0; i < nData; i++)
@@ -207,7 +206,6 @@ public class CoordsFromDataCore
         }
         if (inField instanceof RegularField)
             updateRegularField((RegularField) inField, (RegularField) outField);
-        outField.setNSpace(3);
         outField.setCurrentCoords(new FloatLargeArray(coords));
         outField.setAxesNames(axesNames);
     }

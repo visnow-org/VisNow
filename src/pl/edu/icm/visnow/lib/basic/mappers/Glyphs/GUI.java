@@ -847,7 +847,7 @@ public class GUI extends javax.swing.JPanel
                 max = -min;
         } else
             max -= min;
-        float[][] ext = inField.getExtents();
+        float[][] ext = inField.getPreferredExtents();
         double diam = 0;
         for (int i = 0; i < 3; i++)
             diam += (ext[1][i] - ext[0][i]) * (ext[1][i] - ext[0][i]);
@@ -866,7 +866,7 @@ public class GUI extends javax.swing.JPanel
 
     private void setThicknessMinMax()
     {
-        float[][] ext = inField.getExtents();
+        float[][] ext = inField.getPreferredExtents();
         double diam = 0;
         for (int i = 0; i < 3; i++)
             diam += (ext[1][i] - ext[0][i]) * (ext[1][i] - ext[0][i]);
