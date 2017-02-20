@@ -444,6 +444,7 @@ public class Range
     
     public static String formatString(double low, double up, int nIntervals, boolean engineering)
     {
+        if(up == low) return "%1.1f";
         double d = roundD((up - low) / nIntervals);
         int m = (int)floor(log10(max(abs(low), abs(up)))) + 1;
         int n = (int)floor(log10(d));

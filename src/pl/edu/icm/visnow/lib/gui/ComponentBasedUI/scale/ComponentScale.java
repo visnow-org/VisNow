@@ -237,7 +237,7 @@ public class ComponentScale extends ComponentFeature
         super.setContainerSchema(containerSchema);
         if (containerSchema instanceof FieldSchema)
         {
-            float[][] extents = ((FieldSchema)containerSchema).getExtents();
+            float[][] extents = ((FieldSchema)containerSchema).getPreferredExtents();
             double s = 0;
             for (int i = 0; i < extents[0].length; i++)
                 s += (extents[1][i] - extents[0][i]) * (extents[1][i] - extents[0][i]);

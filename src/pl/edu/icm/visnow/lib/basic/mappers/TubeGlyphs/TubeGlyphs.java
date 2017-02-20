@@ -195,7 +195,7 @@ public class TubeGlyphs extends VisualizationModule
         surfaces.addGeometry(surf);
         outGroup.addChild(surfaces);
         outObj.addNode(outGroup);
-        outObj.setExtents(inField.getExtents());
+        outObj.setExtents(inField.getPreferredExtents());
     }
 
     private void updateCoords(Parameters pc)
@@ -341,7 +341,7 @@ public class TubeGlyphs extends VisualizationModule
         float max = 1;
         if (inField.getComponent(parameters.get(SELECTED_COMPONENT)) != null)
             max = (float) inField.getComponent(parameters.get(SELECTED_COMPONENT)).getPreferredMaxValue();
-        float[][] ext = inField.getExtents();
+        float[][] ext = inField.getPreferredExtents();
         double diam = 0;
         for (int i = 0; i < 3; i++)
             diam += (ext[1][i] - ext[0][i]) * (ext[1][i] - ext[0][i]);

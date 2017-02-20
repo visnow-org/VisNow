@@ -153,7 +153,6 @@ public class VectorFieldDisplacement extends OutFieldVisualizationModule
                     return;
                 updateUI();
                 outField = inField.cloneShallow();
-                outField.setNSpace(3);
                 if (inField instanceof RegularField) {
                     inRegularField = (RegularField) inField;
                     outRegularField = (RegularField) outField;

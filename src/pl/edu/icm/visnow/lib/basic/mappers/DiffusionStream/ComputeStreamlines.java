@@ -50,7 +50,6 @@ abstract public class ComputeStreamlines
 {
 
     protected IrregularField outField = null;
-    protected int nSpace = 3;
     protected int nSp = 3;
     protected float[] startCoords = null;
     protected float[] coords = null;

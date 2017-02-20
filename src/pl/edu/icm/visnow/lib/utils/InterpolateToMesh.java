@@ -97,7 +97,6 @@ public class InterpolateToMesh
 
     public static void updateOutField(RegularField inField, Field outField)
     {
-        int nSpace = 3;
         int trueNSpace = inField.getTrueNSpace();
         if (trueNSpace < 0) {
             System.out.println("input field has improper true space field");
@@ -127,7 +126,7 @@ public class InterpolateToMesh
                 LargeArray outBD = LargeArrayUtils.create(inBD.getType(), vlen * (int) outField.getNNodes(), false);
                 for (int i = 0; i < outField.getNNodes(); i++) {
                     for (int j = 0; j < trueNSpace; j++)
-                        p[j] = coords[nSpace * i + j] - origin[j];
+                        p[j] = coords[3 * i + j] - origin[j];
                     for (int j = 0; j < trueNSpace; j++) {
                         q[j] = 0;
                         for (int k = 0; k < trueNSpace; k++)
@@ -142,7 +141,7 @@ public class InterpolateToMesh
             for (int i = 0; i < outField.getNNodes(); i++) {
                 valid.setBoolean(i, true);
                 for (int j = 0; j < trueNSpace; j++)
-                    p[j] = coords[nSpace * i + j] - origin[j];
+                    p[j] = coords[3 * i + j] - origin[j];
                 for (int j = 0; j < trueNSpace; j++) {
                     q[j] = 0;
                     for (int k = 0; k < trueNSpace; k++)

@@ -326,7 +326,6 @@ public class Skeletonizer extends OutFieldVisualizationModule
             for (int i = 0; i < edgeOrientations.length; i++)
                 edgeOrientations[i] = 1;
             outIrregularField = new IrregularField(nVerts);
-            outIrregularField.setNSpace(3);
             outIrregularField.setCurrentCoords(new FloatLargeArray(crds));
             CellSet cellSet = new CellSet(inField.getName() + "skeleton");
             DataArray da = DataArray.create(rData, 1, "radii");
@@ -335,7 +334,7 @@ public class Skeletonizer extends OutFieldVisualizationModule
             cellSet.setBoundaryCellArray(skeletonSegments);
             cellSet.setCellArray(skeletonSegments);
             outIrregularField.addCellSet(cellSet);
-            outIrregularField.setExtents(inField.getExtents());
+            outIrregularField.setPreferredExtents(inField.getPreferredExtents(), inField.getPreferredPhysicalExtents());
             outField = outIrregularField;
             prepareOutputGeometry();
             outObj.addNode(tubeOutline);
@@ -378,7 +377,7 @@ public class Skeletonizer extends OutFieldVisualizationModule
                 straightTubeField = tubeField.cloneShallow();
                 straightTubeField.removeCoords();
                 straightTubeField.setAffine(new float[][]{{dl, 0, 0}, {0, dl, 0}, {0, 0, dl}, {0, 0, 0}});
-                tubeField.updateExtents(true);
+                tubeField.updatePreferredExtents(true);
                 setOutputValue("straightTubeField", new VNRegularField(straightTubeField));
                 setOutputValue("tubeField", new VNRegularField(tubeField));
             } else

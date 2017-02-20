@@ -166,7 +166,6 @@ public class TransformGeometry extends ModuleCore
                             }
                         }
                     }
-                    outRegularField.setNSpace(3);
                     outRegularField.addCoords(outCoords);
                 }
             }
@@ -176,7 +175,6 @@ public class TransformGeometry extends ModuleCore
         } else {
             outIrregularField = inIrregularField.cloneShallow();
             outIrregularField.setCoords(new TimeData(DataArrayType.FIELD_DATA_FLOAT));
-            outIrregularField.setNSpace(3);
             int nframes = inField.getCoords().getNSteps();
             ArrayList<LargeArray> series = inField.getCoords().getValues();
             for (int frame = 0; frame < nframes; frame++) {

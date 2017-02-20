@@ -440,7 +440,6 @@ public class ExtendedReadGadgetData
         System.out.print("creating field...");
         IrregularField outField = new IrregularField(nPartsMax);
 
-        outField.setNSpace(3);
         outField.setCurrentCoords(new FloatLargeArray(pos));
         outField.setCurrentMask(valid);
         if (readMask[0]) {
@@ -797,7 +796,6 @@ public class ExtendedReadGadgetData
 
             outField = new IrregularField(NumPart);
 
-            outField.setNSpace(3);
             outField.setCurrentCoords(new FloatLargeArray(pos));
             if (readMask[0]) {
                 outField.addComponent(DataArray.create(vel, 3, "velocity"));
@@ -876,7 +874,7 @@ public class ExtendedReadGadgetData
                     affine[j][j] = binSize[j];
                 }
             } else {
-                float[][] ext = outField.getExtents();
+                float[][] ext = outField.getPreferredExtents();
                 for (int j = 0; j < 3; j++) {
                     binSize[j] = (float) (ext[1][j] - ext[0][j]) / (float) (densityFieldDims[j] - 1);
                     affine[j][j] = binSize[j];
@@ -1369,7 +1367,6 @@ public class ExtendedReadGadgetData
 
             outField = new IrregularField(dn_NumPart);
 
-            outField.setNSpace(3);
             outField.setCurrentCoords(new FloatLargeArray(pos));
             if (readMask[0]) {
                 outField.addComponent(DataArray.create(vel, 3, "velocity"));
@@ -1448,7 +1445,7 @@ public class ExtendedReadGadgetData
                     affine[j][j] = binSize[j];
                 }
             } else {
-                float[][] ext = outField.getExtents();
+                float[][] ext = outField.getPreferredExtents();
                 for (int j = 0; j < 3; j++) {
                     binSize[j] = (float) (ext[1][j] - ext[0][j]) / (float) (densityFieldDims[j] - 1);
                     affine[j][j] = binSize[j];
@@ -2117,7 +2114,6 @@ public class ExtendedReadGadgetData
 
             outField = new IrregularField(dn_NumPartC);
 
-            outField.setNSpace(3);
             outField.setCurrentCoords(new FloatLargeArray(pos));
             if (readMask[0]) {
                 outField.addComponent(DataArray.create(vel, 3, "velocity"));
@@ -2196,7 +2192,7 @@ public class ExtendedReadGadgetData
                     affine[j][j] = binSize[j];
                 }
             } else {
-                float[][] ext = outField.getExtents();
+                float[][] ext = outField.getPreferredExtents();
                 for (int j = 0; j < 3; j++) {
                     binSize[j] = (float) (ext[1][j] - ext[0][j]) / (float) (densityFieldDims[j] - 1);
                     affine[j][j] = binSize[j];

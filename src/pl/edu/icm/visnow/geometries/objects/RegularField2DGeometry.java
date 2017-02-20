@@ -154,7 +154,7 @@ public class RegularField2DGeometry extends RegularFieldGeometry
         if (inField == null || inField.getDims() == null || inField.getDims().length != 2)
             return false;
         renderAs = SURFACE_RENDERED;
-        coords = inField.get3DCoords();
+        coords = inField.getCurrentCoords();
         if (inField.hasCoords()) {
             coordsChanged = this.regularField == null;
         } else {
@@ -575,7 +575,10 @@ public class RegularField2DGeometry extends RegularFieldGeometry
 //        else
         {
             boolean detach = geometry.postdetach();
-            coords = regularField.get3DCoords();
+            coords = regularField.getCurrentCoords();
+            if(coords == null) {
+                coords = regularField.getCoordsFromAffine();
+            }
             normals = regularField.getNormals() == null ? null : regularField.getNormals().clone();
             if (renderingParams.getSurfaceOrientation() != lastSurfaceOrientation)
                 for (long i = 0; i < normals.length(); i++)
@@ -625,7 +628,6 @@ public class RegularField2DGeometry extends RegularFieldGeometry
     private void updateTextureCoords()
     {
         boolean detach = geometry.postdetach();
-        int nSpace = regularField.getNSpace();
         uvData = new FloatLargeArray(2 * nNodes, true);
         ColorComponentParams[] tParams = new ColorComponentParams[]{
             dataMappingParams.getUParams(), dataMappingParams.getVParams()

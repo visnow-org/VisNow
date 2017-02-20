@@ -304,8 +304,8 @@ public class VisNowIrregularFieldWriterCore extends FieldWriterCore
                 headerWriter.println("skip 1");
                 headerWriter.print("coords, ");
                 int nCols = 0;
-                outA.printf("%" + (10 * irregularInField.getNSpace() - 2) + "s  ", "coordinates");
-                nCols += irregularInField.getNSpace();
+                outA.printf("%" + (10 * 3 - 2) + "s  ", "coordinates");
+                nCols += 3;
                 if (irregularInField.getCurrentMask() != null)
                     headerWriter.print("mask, ");
                 for (int i = 0; i < irregularInField.getNComponents(); i++) {
@@ -340,10 +340,10 @@ public class VisNowIrregularFieldWriterCore extends FieldWriterCore
                     iCol += 1;
                     boolArrs[iCol] = irregularInField.getCurrentMask();
                 }
-                for (int j = 0; j < irregularInField.getNSpace(); j++, iCol++) {
+                for (int j = 0; j < 3; j++, iCol++) {
                     types[iCol] = DataArrayType.FIELD_DATA_FLOAT;
                     ind[iCol] = j;
-                    vlens[iCol] = irregularInField.getNSpace();
+                    vlens[iCol] = 3;
                     floatArrs[iCol] = irregularInField.getCurrentCoords() == null ? null : irregularInField.getCurrentCoords().getData();
                 }
                 for (int i = 0; i < irregularInField.getNComponents(); i++) {
@@ -371,8 +371,8 @@ public class VisNowIrregularFieldWriterCore extends FieldWriterCore
                     }
                     if (irregularInField.isCoordTimestep(t)) {
                         headerWriter.print("coords, ");
-                        outA.printf("%" + (10 * irregularInField.getNSpace() - 2) + "s  ", "coordinates");
-                        nCols += irregularInField.getNSpace();
+                        outA.printf("%" + (10 * 3 - 2) + "s  ", "coordinates");
+                        nCols += 3;
                     }
                     for (int i = 0, k = 0; i < irregularInField.getNComponents(); i++) {
                         da = irregularInField.getComponent(i);
@@ -411,10 +411,10 @@ public class VisNowIrregularFieldWriterCore extends FieldWriterCore
                         boolArrs[iCol] = irregularInField.getCurrentMask();
                     }
                     if (irregularInField.isCoordTimestep(t))
-                        for (int j = 0; j < irregularInField.getNSpace(); j++, iCol++) {
+                        for (int j = 0; j < 3; j++, iCol++) {
                             types[iCol] = DataArrayType.FIELD_DATA_FLOAT;
                             ind[iCol] = j;
-                            vlens[iCol] = irregularInField.getNSpace();
+                            vlens[iCol] = 3;
                             floatArrs[iCol] = irregularInField.getCurrentCoords() == null ? null : irregularInField.getCurrentCoords().getData();
                         }
                     for (int i = 0; i < irregularInField.getNComponents(); i++) {
@@ -600,7 +600,7 @@ public class VisNowIrregularFieldWriterCore extends FieldWriterCore
                 }
             }
             headerWriter.println();
-            float[][] userExtents = irregularInField.getPhysExtents();
+            float[][] userExtents = irregularInField.getPreferredPhysicalExtents();
             if (inField.getCoordsUnits() != null && inField.getCoordsUnits().length == 3) {
                 String[] cu = inField.getCoordsUnits();
                 headerWriter.printf(Locale.US, "user extent x %10.4e %10.4e %s%n", userExtents[0][0], userExtents[1][0], cu[0]);

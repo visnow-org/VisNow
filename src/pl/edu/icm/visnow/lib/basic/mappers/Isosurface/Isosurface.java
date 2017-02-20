@@ -227,7 +227,7 @@ public class Isosurface extends OutFieldVisualizationModule
                 outField = tmpField;
                 outIrregularField = (IrregularField) outField;
             }
-            outIrregularField.setExtents(inField.getExtents());
+            outIrregularField.setPreferredExtents(inField.getPreferredExtents(), inField.getPreferredPhysicalExtents());
             outIrregularField.setName(inField.getName());
             prepareOutputGeometry();
             if (updateRenderingParams) {

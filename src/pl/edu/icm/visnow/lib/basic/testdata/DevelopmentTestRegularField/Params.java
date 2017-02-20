@@ -44,7 +44,6 @@ import pl.edu.icm.visnow.engine.core.ParameterType;
 import pl.edu.icm.visnow.lib.basic.testdata.DevelopmentTestRegularField.Geometries.AffineOrthogonal;
 
 /* Default geometry */
-import pl.edu.icm.visnow.lib.basic.testdata.DevelopmentTestRegularField.Geometries.ExplicitToroidal;
 
 /**
  *
@@ -56,8 +55,6 @@ public final class Params extends Parameters
     private static final ParameterEgg[] eggs = new ParameterEgg[]{
         /* "dimensions" parameter is used to pass dims[]. */
         new ParameterEgg<int[]>("dims", ParameterType.independent, null),
-        /* "geometryDimension" parameter is used to pass nSpace. */
-        new ParameterEgg<Integer>("nSpace", ParameterType.independent, null),
         /* Order of components will be important in the resulting field. */
         new ParameterEgg<String[]>("componentsClassNames", ParameterType.independent, null),
         new ParameterEgg<String>("geometryClassName", ParameterType.independent, null),
@@ -70,7 +67,6 @@ public final class Params extends Parameters
 
         /* Default values. */
         this.setValue("dims", new int[]{120, 95, 135});
-        this.setValue("nSpace", (Integer) 3);
 
         this.setValue("componentsClassNames", DevelopmentTestRegularField.getComponentsClassNames());
         this.setValue("geometryClassName", AffineOrthogonal.class.getSimpleName());
@@ -86,16 +82,6 @@ public final class Params extends Parameters
     public int[] getDims()
     {
         return (int[]) this.getValue("dims");
-    }
-
-    public void setNSpace(int geometryDimension)
-    {
-        this.setValue("nSpace", (Integer) geometryDimension);
-    }
-
-    public int getNSpace()
-    {
-        return ((Integer) this.getValue("nSpace")).intValue();
     }
 
     public void setComponentsClassNames(String[] dataComponentClassNames)

@@ -49,7 +49,6 @@ public class ObjectFlowShared
     public static final ParameterName<Integer> NUMBER_OF_FRAMES = new ParameterName("Number of frames");
     public static final ParameterName<Float> START_TIME = new ParameterName("startTime");
     public static final ParameterName<Float> END_TIME = new ParameterName("endTime");
-    public static final ParameterName<Integer> FRAME = new ParameterName("frame");
     public static final ParameterName<Float> TIME_FRAME = new ParameterName("timeFrame");
     public static final ParameterName<Boolean> ADJUSTING = new ParameterName("adjusting");
     public static final ParameterName<Boolean> CONTINUOUS_UPDATE = new ParameterName("continuous update");

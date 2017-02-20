@@ -173,7 +173,6 @@ public class SegmentedSurfaces extends OutFieldVisualizationModule
         }
         else {
             outIrregularField = new IrregularField(nNodes);
-            outIrregularField.setNSpace(3);
             outIrregularField.setCoords(new FloatLargeArray(coords), 0);
             outIrregularField.setNormals(new FloatLargeArray(normals));
 
@@ -199,7 +198,7 @@ public class SegmentedSurfaces extends OutFieldVisualizationModule
 
             DataArray da = DataArray.create(sets, 1, "sets");
             outIrregularField.addComponent(da);
-            outIrregularField.setExtents(inField.getExtents());
+            outIrregularField.setPreferredExtents(inField.getPreferredExtents(), inField.getPreferredPhysicalExtents());
             setOutputValue("surfacesField", new VNIrregularField(outIrregularField));
         }
         outField = outIrregularField;

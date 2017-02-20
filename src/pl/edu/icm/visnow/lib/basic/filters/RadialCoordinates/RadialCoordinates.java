@@ -551,7 +551,6 @@ public class RadialCoordinates extends OutFieldVisualizationModule
                     break;
             }
         }
-        outRegularField.setNSpace(3);
         outRegularField.setCurrentCoords(new FloatLargeArray(coords));
         
         if (transformVectors) {
@@ -590,8 +589,10 @@ public class RadialCoordinates extends OutFieldVisualizationModule
     {
         dims = inField.getDims();
         outRegularField = new RegularField(dims);
+        outRegularField.setAffine(inField.getAffine());
+        outRegularField.setPreferredExtents(inField.getPreferredExtents(), inField.getPreferredPhysicalExtents());
         outField = outRegularField;
-
+   
         int nNodes = 1;
         for (int i = 0; i < dims.length; i++)
             nNodes *= dims[i];

@@ -159,7 +159,7 @@ public class Streamlines extends OutFieldVisualizationModule
         private float[] coords = null;
         private float[] colors = null;
 
-        public Streamlines2D(String name, int nvert, int nSpace, int[] lines, float[] c, float[] colors)
+        public Streamlines2D(String name, int nvert, int[] lines, float[] c, float[] colors)
         {
             super(name);
             this.lines = lines;
@@ -221,7 +221,7 @@ public class Streamlines extends OutFieldVisualizationModule
             parameters.set(COMPONENT, vectorComponentNames[0]);
             //calculate preferred steps
             double fieldExtent = 0;
-            float[][] ext = inField.getExtents(); //powinno być z phys extents?
+            float[][] ext = inField.getPreferredExtents(); //powinno być z phys extents?
             for (int i = 0; i < 3; i++)
                 fieldExtent += (ext[0][i] - ext[1][i]) * (ext[0][i] - ext[1][i]);
 
@@ -273,7 +273,6 @@ public class Streamlines extends OutFieldVisualizationModule
                     cs.generateExternFaces();
             } else {
                 downsizedStartPointsField = new IrregularField((int) startPointsField.getNNodes() / downSize);
-                downsizedStartPointsField.setNSpace(startPointsField.getNSpace());
                 int[] nodes = new int[(int) startPointsField.getNNodes() / downSize];
                 for (int i = 0; i < nodes.length; i++)
                     nodes[i] = i;
@@ -290,11 +289,11 @@ public class Streamlines extends OutFieldVisualizationModule
                     downsizedStartMask = new byte[(int)downsizedStartPointsField.getNNodes()];
                 }
                 float[] ptsCoords = startPointsField.getCurrentCoords() == null ? null : startPointsField.getCurrentCoords().getData();
-                float[] downsizedCoords = new float[downsizedStartPointsField.getNSpace() * (int) downsizedStartPointsField.getNNodes()];
+                float[] downsizedCoords = new float[3 * (int) downsizedStartPointsField.getNNodes()];
                 for (int i = 0, j = 0, k = 0, m = 0; 
                      i < downsizedStartPointsField.getNNodes(); 
-                     i++, m += downSize, k += downSize * downsizedStartPointsField.getNSpace()) {
-                    for (int l = 0; l < downsizedStartPointsField.getNSpace(); l++, j++)
+                     i++, m += downSize, k += downSize * 3) {
+                    for (int l = 0; l < 3; l++, j++)
                         downsizedCoords[j] = ptsCoords[k + l];
                     if (startMask != null)
                         downsizedStartMask[i] = startMask[m];
@@ -318,7 +317,6 @@ public class Streamlines extends OutFieldVisualizationModule
                 for (int i = 0; i < downsizedDims.length; i++)
                     downsizedDims[i] = (startPointsFieldDims[i] - 1) / down[i] + 1;
                 downsizedStartPointsField = new RegularField(downsizedDims);
-                downsizedStartPointsField.setNSpace(startPointsField.getNSpace());
                 int[] nodes = new int[(int) downsizedStartPointsField.getNNodes()];
                 for (int i = 0; i < nodes.length; i++)
                     nodes[i] = i;
@@ -335,7 +333,7 @@ public class Streamlines extends OutFieldVisualizationModule
                     }
                     ((RegularField) downsizedStartPointsField).setAffine(downsizedPtsAffine);
                 } else 
-                    downsizedStartPointsField.setCurrentCoords((FloatLargeArray)downArray(startPointsField.getCurrentCoords(), startPointsField.getNSpace(), startPointsFieldDims, down));
+                    downsizedStartPointsField.setCurrentCoords((FloatLargeArray)downArray(startPointsField.getCurrentCoords(), 3, startPointsFieldDims, down));
             }
         }
     }

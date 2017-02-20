@@ -170,7 +170,7 @@ public class VolumeReader extends OutFieldVisualizationModule
                 if (type == FROM_FILE)
                     outRegularField.setAffine(affine);
             } catch (EOFException e) {
-                outRegularField.setExtents(pts);
+                outRegularField.setPreferredExtents(pts);
             }
             try {
                 String name = in.readUTF();
@@ -208,7 +208,7 @@ public class VolumeReader extends OutFieldVisualizationModule
                 pts[0][i] = -(dims[i] - 1.f) / (dmax - 1.f);
                 pts[1][i] = (dims[i] - 1.f) / (dmax - 1.f);
             }
-            outRegularField.setExtents(pts);
+            outRegularField.setPreferredExtents(pts);
         }
 
         if (type == USER_AFFINE) {
@@ -223,7 +223,7 @@ public class VolumeReader extends OutFieldVisualizationModule
 
         if (type == USER_EXTENTS) {
 
-            outRegularField.setExtents(new float[][]{parameters.get(MIN), parameters.get(MAX)});
+            outRegularField.setPreferredExtents(new float[][]{parameters.get(MIN), parameters.get(MAX)});
         }
 
         return outRegularField;

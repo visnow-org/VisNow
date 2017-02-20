@@ -382,7 +382,6 @@ public class TestFrame extends javax.swing.JFrame
         int nPoints = 100;
         int[] dims = {10,10};
         outField0 = new RegularField(dims);
-        outField0.setNSpace(3);
         float[] coords = new float[nPoints * 3];
         int[] data = new int[nPoints];
         float[] vData = new float[nPoints * 3];
@@ -413,7 +412,6 @@ public class TestFrame extends javax.swing.JFrame
         int nPoints = 90;
         int[] dims = {9,10};
         outField1 = new RegularField(dims);
-        outField1.setNSpace(3);
         float[] coords = new float[nPoints * 3];
         int[] data = new int[nPoints];
         float[] vData = new float[nPoints * 3];
@@ -446,7 +444,6 @@ public class TestFrame extends javax.swing.JFrame
         int nPoints = 99;
         int[] dims = {9,11};
         outField2 = new RegularField(dims);
-        outField2.setNSpace(3);
         float[] coords = new float[nPoints * 3];
         int[] data = new int[nPoints];
         float[] vData = new float[nPoints * 3];
