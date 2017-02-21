@@ -54,7 +54,6 @@ import pl.edu.icm.jscic.IrregularField;
 import pl.edu.icm.jscic.cells.Cell;
 import pl.edu.icm.jscic.cells.CellType;
 import pl.edu.icm.jscic.dataarrays.DataArrayType;
-import pl.edu.icm.jscic.utils.EngineeringFormattingUtils;
 import pl.edu.icm.jlargearrays.LogicLargeArray;
 import pl.edu.icm.visnow.lib.basic.writers.FieldWriter.Params;
 
@@ -571,16 +570,29 @@ public class VisNowIrregularFieldWriterCore extends FieldWriterCore
         else
             outFileName = genFileName + ".vnf";
         File outFile = new File(outFileName);
-        if (outFile.exists() && !outFile.canWrite()) {
-            JOptionPane.showMessageDialog(null, "Cannot write file");
+        
+        if (!outFile.getParentFile().canWrite()) {
+            JOptionPane.showMessageDialog(null, "Cannot write file (check write permissions)");
             return false;
-        }
-        if (new File(outFileName).exists()) {
-            Object ans = JOptionPane.showConfirmDialog(null,
-                                                       "File exists. Owerwrite?");
-            if (ans instanceof Integer && (Integer) ans == JOptionPane.NO_OPTION)
+        }       
+        if (outFile.exists()) {
+            Object ans = JOptionPane.showConfirmDialog(null, "File "+outFile.getName()+" exists.\nOwerwrite?", "", JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
+            if (ans instanceof Integer && (Integer) ans != JOptionPane.YES_OPTION)
                 return false;
         }
+        
+        File outDataFile;
+        if (ascii) {
+            outDataFile = new File(genFileName + ".txt");
+        } else {
+            outDataFile = new File(genFileName + ".vnd");
+        }
+        if (outDataFile.exists()) {
+            Object ans = JOptionPane.showConfirmDialog(null, "Data file "+outDataFile.getName()+" exists in the selected target directory\nand may be referenced by other VNF files.\nThis operation will overwrite this data file.\nContinue?", "", JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
+            if (ans instanceof Integer && (Integer) ans != JOptionPane.YES_OPTION)
+                return false;
+        }   
+        
 
         try {
             headerWriter = new PrintWriter(new FileOutputStream(outFile));

@@ -393,27 +393,33 @@ public class VisNowRegularFieldWriterCore extends FieldWriterCore
             genFileName = outFileName.substring(0, outFileName.lastIndexOf(".vnf"));
         else
             outFileName = genFileName + ".vnf";
-        String headerFileName = fileName;
-        outFileName = fileName;
 
-        if (outFileName.endsWith(".vnf"))
-            outFileName = outFileName.substring(0, outFileName.lastIndexOf(".vnf"));
-
-        headerFileName = outFileName + ".vnf";
-        File headerFile = new File(headerFileName);
-        if (headerFile.exists() && !headerFile.canWrite()) {
-            JOptionPane.showMessageDialog(null, "Cannot write file");
+        File outFile = new File(outFileName); //vnf file
+        
+        if (!outFile.getParentFile().canWrite()) {
+            JOptionPane.showMessageDialog(null, "Cannot write file (check write permissions)");
             return false;
-        }
-        if (new File(outFileName).exists()) {
-            Object ans = JOptionPane.showConfirmDialog(null,
-                                                       "File exists. Owerwrite?");
-            if (ans instanceof Integer && (Integer) ans == JOptionPane.NO_OPTION)
+        }        
+        if (outFile.exists()) {
+            Object ans = JOptionPane.showConfirmDialog(null, "File "+outFile.getName()+" exists.\nOwerwrite?", "", JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
+            if (ans instanceof Integer && (Integer) ans != JOptionPane.YES_OPTION)
                 return false;
+        }   
+        
+        File outDataFile;
+        if (ascii) {
+            outDataFile = new File(genFileName + ".txt");
+        } else {
+            outDataFile = new File(genFileName + ".vnd");
         }
+        if (outDataFile.exists()) {
+            Object ans = JOptionPane.showConfirmDialog(null, "Data file "+outDataFile.getName()+" exists in the selected target directory\nand may be referenced by other VNF files.\nThis operation will overwrite this data file.\nContinue?", "", JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
+            if (ans instanceof Integer && (Integer) ans != JOptionPane.YES_OPTION)
+                return false;
+        }   
 
         try {
-            headerWriter = new PrintWriter(new FileOutputStream(headerFile));
+            headerWriter = new PrintWriter(new FileOutputStream(outFile));
             headerWriter.println("#VisNow regular field");
             if (regularInField.getName() != null && !regularInField.getName().trim().isEmpty())
                 headerWriter.print("field \"" + regularInField.getName() + "\",");
