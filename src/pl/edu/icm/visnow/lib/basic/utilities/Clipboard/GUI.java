@@ -73,6 +73,7 @@ public class GUI extends javax.swing.JPanel
         contentList = new javax.swing.JList<>();
         removeButton = new javax.swing.JButton();
         clearButton = new javax.swing.JButton();
+        geomCheckBox = new javax.swing.JCheckBox();
 
         setMinimumSize(new java.awt.Dimension(184, 155));
         setPreferredSize(new java.awt.Dimension(224, 241));
@@ -101,7 +102,7 @@ public class GUI extends javax.swing.JPanel
         jScrollPane1.setMinimumSize(new java.awt.Dimension(200, 300));
         jScrollPane1.setPreferredSize(new java.awt.Dimension(259, 500));
 
-        contentList.setFont(new java.awt.Font("Dialog", 0, 14)); // NOI18N
+        contentList.setFont(new java.awt.Font("Dialog", 0, 12)); // NOI18N
         contentList.setSelectionMode(javax.swing.ListSelectionModel.SINGLE_SELECTION);
         contentList.addListSelectionListener(new javax.swing.event.ListSelectionListener()
         {
@@ -128,7 +129,7 @@ public class GUI extends javax.swing.JPanel
         });
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 2;
+        gridBagConstraints.gridy = 1;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         add(removeButton, gridBagConstraints);
 
@@ -143,15 +144,31 @@ public class GUI extends javax.swing.JPanel
         });
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 3;
+        gridBagConstraints.gridy = 2;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         add(clearButton, gridBagConstraints);
+
+        geomCheckBox.setSelected(true);
+        geomCheckBox.setText("  create geometries");
+        geomCheckBox.addActionListener(new java.awt.event.ActionListener()
+        {
+            public void actionPerformed(java.awt.event.ActionEvent evt)
+            {
+                geomCheckBoxActionPerformed(evt);
+            }
+        });
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 3;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        add(geomCheckBox, gridBagConstraints);
     }// </editor-fold>//GEN-END:initComponents
 
     private void contentListValueChanged(javax.swing.event.ListSelectionEvent evt)//GEN-FIRST:event_contentListValueChanged
     {//GEN-HEADEREND:event_contentListValueChanged
-        if (active)
-            params.setField(contentList.getSelectedValue());
+        if (active) {
+            params.setFieldName(contentList.getSelectedValue().split(":")[0]);
+        }
     }//GEN-LAST:event_contentListValueChanged
 
     private void removeButtonActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_removeButtonActionPerformed
@@ -164,9 +181,15 @@ public class GUI extends javax.swing.JPanel
         params.setClear(true);
     }//GEN-LAST:event_clearButtonActionPerformed
 
+    private void geomCheckBoxActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_geomCheckBoxActionPerformed
+    {//GEN-HEADEREND:event_geomCheckBoxActionPerformed
+        params.setShowGeom(geomCheckBox.isSelected());
+    }//GEN-LAST:event_geomCheckBoxActionPerformed
+
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton clearButton;
     private javax.swing.JList<String> contentList;
+    private javax.swing.JCheckBox geomCheckBox;
     private javax.swing.JPanel jPanel1;
     private javax.swing.JScrollPane jScrollPane1;
     private javax.swing.JButton removeButton;
@@ -188,7 +211,7 @@ public class GUI extends javax.swing.JPanel
         Object[] keys = clipboard.keySet().toArray();
         String[] names = new String[keys.length];
         for (int i = 0; i < names.length; i++) 
-            names[i] = (String)keys[i];
+            names[i] = (String)keys[i]+":   " + clipboard.get(keys[i]);
         contentList.setListData(names);
         active = true;
     }
