@@ -1060,9 +1060,9 @@ public abstract class ModuleCore implements ModuleBoxFace.ModuleBoxFaceNameChang
     
     /**
      * <p>
-     * Provides information if module is in slected status.
+     * Provides information if module is in selected status.
      * <p>
-     * @return returns true if module is selcted or false when is unselected
+     * @return returns true if module is selected or false when is unselected
      */
     public boolean isSelected() {
         return selected;
@@ -1085,7 +1085,7 @@ public abstract class ModuleCore implements ModuleBoxFace.ModuleBoxFaceNameChang
     
     /**
      * <p>
-     * Method that can be overriden by subclasses. It is executed when module selection state changes.
+     * Method that can be overridden by subclasses. It is executed when module selection state changes.
      * This method is called in Swing EDT thread.
      * <p>
      */
