@@ -12,6 +12,6 @@
                 <param name="IRREGULAR" value="true"/>
             </schema>
         </output>
+        <geometryOutput/>
     </outputs>
-    
 </module>

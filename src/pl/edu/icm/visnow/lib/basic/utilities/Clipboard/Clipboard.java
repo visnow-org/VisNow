@@ -45,24 +45,24 @@ import pl.edu.icm.jscic.IrregularField;
 import pl.edu.icm.jscic.RegularField;
 import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.visnow.engine.core.InputEgg;
-import pl.edu.icm.visnow.engine.core.ModuleCore;
 import pl.edu.icm.visnow.engine.core.OutputEgg;
 import pl.edu.icm.visnow.engine.core.ParameterChangeListener;
+import pl.edu.icm.visnow.lib.templates.visualization.modules.OutFieldVisualizationModule;
 import pl.edu.icm.visnow.lib.types.VNIrregularField;
 import pl.edu.icm.visnow.lib.types.VNRegularField;
 import pl.edu.icm.visnow.lib.utils.SwingInstancer;
-import pl.edu.icm.visnow.lib.utils.VisNowCallTrace;
 
 /**
  *
  ** @author Krzysztof S. Nowinski, University of Warsaw ICM
  */
-public class Clipboard extends ModuleCore
+public class Clipboard extends OutFieldVisualizationModule
 {
     private static final Map<String, Field> clipboard = new HashMap<>();
     private static Vector<GUI> guis = new Vector<>();
     private GUI ui = null;
-    protected Params params;
+    private Params params;
+    private String lastSel = null;
 
     public Clipboard()
     {
@@ -71,18 +71,20 @@ public class Clipboard extends ModuleCore
         {
             @Override
             public void parameterChanged(String name)
-            {
+            { 
+                String sel = params.getFieldName();
                 switch (name) {
                 case "selected field":
-        VisNowCallTrace.trace();
-                    startAction();
+                    if (sel != null && !sel.isEmpty() && !sel.equals(lastSel)) {
+                        lastSel = sel;
+                        startAction();
+                    }
                     break;
                 case "remove":
-                    if (params.getField() == null || params.getField().isEmpty())
-                        return;
-                    String s = params.getField();
-                    clipboard.remove(s);
-                    updateGUIs();
+                    if (sel != null) {
+                        clipboard.remove(sel);
+                        updateGUIs();
+                    }
                     break;
                 case "clear":
                     clipboard.clear();
@@ -96,12 +98,12 @@ public class Clipboard extends ModuleCore
             public void run()
             {
                 ui = new GUI();
+                guis.add(ui);
+                ui.setParams(params);
+                ui.setClipboard(clipboard);
+                setPanel(ui);
             }
         });
-        guis.add(ui);
-        ui.setParams(params);
-        ui.setClipboard(clipboard);
-        setPanel(ui);
     }
     
     @Override
@@ -199,8 +201,7 @@ public class Clipboard extends ModuleCore
     @Override
     public void onActive()
     {
-        Field outField = get(params.getField());
-        System.out.println(""+outField);
+        outField = get(params.getFieldName());
         if (outField == null || outField.getNComponents() < 1) {
             setOutputValue("outRegularField", null);
             setOutputValue("outIrregularField", null);
@@ -212,6 +213,10 @@ public class Clipboard extends ModuleCore
         } else if (outField instanceof IrregularField) {
             setOutputValue("outRegularField", null);
             setOutputValue("outIrregularField", new VNIrregularField((IrregularField) outField));
+        }
+        if (params.showGeom()) {
+            prepareOutputGeometry();
+            show();
         }
     }
 

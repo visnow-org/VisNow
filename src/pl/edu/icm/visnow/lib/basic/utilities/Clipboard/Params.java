@@ -49,7 +49,8 @@ public class Params extends Parameters
     private static ParameterEgg[] eggs = new ParameterEgg[]{
         new ParameterEgg<String>("selected field", ParameterType.dependent, ""),
         new ParameterEgg<Boolean>("remove", ParameterType.dependent, false),
-        new ParameterEgg<Boolean>("clear", ParameterType.dependent, false)
+        new ParameterEgg<Boolean>("clear", ParameterType.dependent, false),
+        new ParameterEgg<Boolean>("show geom", ParameterType.dependent, true)
     };
 
     public Params()
@@ -57,15 +58,14 @@ public class Params extends Parameters
         super(eggs);
     }
 
-    public String getField()
+    public String getFieldName()
     {
         return (String) getValue("selected field");
     }
 
-    public void setField(String name)
+    public void setFieldName(String name)
     {
         setValue("selected field", name);
-        fireParameterChanged("selected field");
     }
 
     public boolean remove()
@@ -76,7 +76,6 @@ public class Params extends Parameters
     public void setRemove(boolean remove)
     {
         setValue("remove", remove);
-        fireParameterChanged("remove");
     }
 
     public boolean clear()
@@ -87,6 +86,15 @@ public class Params extends Parameters
     public void setClear(boolean clear)
     {
         setValue("clear", clear);
-        fireParameterChanged("clear");
+    }
+
+    public boolean showGeom()
+    {
+        return (Boolean) getValue("show geom");
+    }
+
+    public void setShowGeom(boolean showGeom)
+    {
+        setValue("show geom", showGeom);
     }
 }
