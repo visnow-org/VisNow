@@ -255,6 +255,7 @@ public class LinkPanel extends JComponent implements SelectableAreaItem
                 menuSaveField(false);
             }
         });
+        mbSaveDataBinary.setEnabled(false);
         popupMenu.add(mbSaveDataBinary);
 
         mbSaveDataAscii = new javax.swing.JMenuItem();
@@ -267,6 +268,7 @@ public class LinkPanel extends JComponent implements SelectableAreaItem
                 menuSaveField(true);
             }
         });
+        mbSaveDataAscii.setEnabled(false);
         popupMenu.add(mbSaveDataAscii);
         
         this.add(new JLabel("INIT"));
@@ -278,6 +280,7 @@ public class LinkPanel extends JComponent implements SelectableAreaItem
     {
         Object obj = getLink().getOutput().getValue();
         mbSaveDataBinary.setEnabled(obj != null && obj instanceof VNField);
+        mbSaveDataAscii.setEnabled(obj != null && obj instanceof VNField);
         popupMenu.show(this, (int) p.getX(), (int) p.getY());
     }
 

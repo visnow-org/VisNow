@@ -125,6 +125,11 @@ public class PortPanel extends javax.swing.JComponent
                     port instanceof Output &&
                     ((Output) port).getData() != null &&
                     ((Output) port).getValue() instanceof VNField);
+        if (mbSaveASCIIData != null)
+            mbSaveASCIIData.setEnabled(port != null &&
+                    port instanceof Output &&
+                    ((Output) port).getData() != null &&
+                    ((Output) port).getValue() instanceof VNField);
         popupMenu.show(this, 10, 10);
     }
 
@@ -191,6 +196,7 @@ public class PortPanel extends javax.swing.JComponent
                     }
                 }
             });
+            mbSaveBinaryData.setEnabled(false);
             popupMenu.add(mbSaveBinaryData);
 
             mbSaveASCIIData = new javax.swing.JMenuItem();
@@ -205,6 +211,7 @@ public class PortPanel extends javax.swing.JComponent
                     }
                 }
             });
+            mbSaveASCIIData.setEnabled(false);
             popupMenu.add(mbSaveASCIIData);
 
         }
