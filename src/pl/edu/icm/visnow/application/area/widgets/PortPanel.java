@@ -62,6 +62,7 @@ import pl.edu.icm.visnow.system.swing.VNSwingUtils;
 import pl.edu.icm.visnow.system.swing.filechooser.VNFileChooser;
 import pl.edu.icm.visnow.system.utils.usermessage.Level;
 import pl.edu.icm.visnow.system.utils.usermessage.UserMessage;
+import pl.edu.icm.visnow.lib.basic.utilities.Clipboard.Clipboard;
 
 /**
  *
@@ -73,6 +74,7 @@ public class PortPanel extends javax.swing.JComponent
     //<editor-fold defaultstate="collapsed" desc=" PopupMenu ">
     private javax.swing.JMenuItem mbShowFullInfo;
     private javax.swing.JMenuItem mbShowContent;
+    private javax.swing.JMenuItem mbCopyToClipboard;
     private javax.swing.JMenuItem mbSaveBinaryData;
     private javax.swing.JMenuItem mbSaveASCIIData;
     private javax.swing.JPopupMenu popupMenu;
@@ -120,16 +122,21 @@ public class PortPanel extends javax.swing.JComponent
     //<editor-fold defaultstate="collapsed" desc=" ShowMenu ">
     public void showMenu()
     {
+        if (mbCopyToClipboard != null)
+            mbCopyToClipboard.setEnabled(port != null &&
+                port instanceof Output &&
+                ((Output) port).getData() != null &&
+                ((Output) port).getValue() instanceof VNField);
         if (mbSaveBinaryData != null)
             mbSaveBinaryData.setEnabled(port != null &&
-                    port instanceof Output &&
-                    ((Output) port).getData() != null &&
-                    ((Output) port).getValue() instanceof VNField);
+                port instanceof Output &&
+                ((Output) port).getData() != null &&
+                ((Output) port).getValue() instanceof VNField);
         if (mbSaveASCIIData != null)
             mbSaveASCIIData.setEnabled(port != null &&
-                    port instanceof Output &&
-                    ((Output) port).getData() != null &&
-                    ((Output) port).getValue() instanceof VNField);
+                port instanceof Output &&
+                ((Output) port).getData() != null &&
+                ((Output) port).getValue() instanceof VNField);
         popupMenu.show(this, 10, 10);
     }
 
@@ -181,6 +188,26 @@ public class PortPanel extends javax.swing.JComponent
                 }
             });
             popupMenu.add(mbShowContent);
+
+            popupMenu.add(new Separator());
+            
+            mbCopyToClipboard = new javax.swing.JMenuItem();
+            mbCopyToClipboard.setText("Copy to clipboard");
+            mbCopyToClipboard.addActionListener(new java.awt.event.ActionListener()
+            {
+                @Override
+                public void actionPerformed(java.awt.event.ActionEvent evt)
+                {
+                    if (getPort() instanceof Output) {
+                        Object obj = ((Output) getPort()).getValue();
+                        if (!(obj instanceof VNField)) 
+                            return;
+                        Clipboard.add((String)JOptionPane.showInputDialog(null, "Copy to clipboard as", ((VNField)obj).getField().getName()), 
+                                     ((VNField)obj).getField() );
+                    }
+                }
+            });
+            popupMenu.add(mbCopyToClipboard);
 
             popupMenu.add(new Separator());
 
@@ -240,7 +267,8 @@ public class PortPanel extends javax.swing.JComponent
         });
     }
 
-    private void menuSaveField(boolean asAscii) {
+    private void menuSaveField(boolean asAscii)
+    {
         Object obj = ((Output) getPort()).getValue();
         if (!(obj instanceof VNField)) {
             return;
@@ -248,9 +276,9 @@ public class PortPanel extends javax.swing.JComponent
 
         if (asAscii && ((VNField) obj).getField().getNNodes() > 10000) {
             if (JOptionPane.showConfirmDialog(null,
-                    "Writing large field in ASCII form is not particularly efficient. "
-                    + "Proceed anyway?",
-                    "choose one", JOptionPane.YES_NO_OPTION) == JOptionPane.NO_OPTION) {
+                                              "Writing large field in ASCII form is not particularly efficient. " +
+                                               "Proceed anyway?",
+                                              "choose one", JOptionPane.YES_NO_OPTION) == JOptionPane.NO_OPTION) {
                 return;
             }
         }
@@ -263,7 +291,7 @@ public class PortPanel extends javax.swing.JComponent
         int returnVal = fileChooser.showSaveDialog(null);
         if (returnVal == JFileChooser.APPROVE_OPTION) {
             String path = VNFileChooser.filenameWithExtenstionAddedIfNecessary(fileChooser.getSelectedFile(), new FileNameExtensionFilter("", "vnf", "VNF"));
-            VisNow.get().getMainConfig().setLastDataPath(path.substring(0,path.lastIndexOf(File.separator)), FieldWriter.class);
+            VisNow.get().getMainConfig().setLastDataPath(path.substring(0, path.lastIndexOf(File.separator)), FieldWriter.class);
             if (VisNowFieldWriter.writeField(((VNField) obj).getField(), path, asAscii, false)) {
                 VisNow.get().userMessageSend(new UserMessage("VisNow", "", "Field successfully written", "", Level.INFO));
             } else {
