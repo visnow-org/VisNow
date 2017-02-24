@@ -58,6 +58,7 @@ import pl.edu.icm.visnow.lib.utils.SwingInstancer;
  */
 public class Clipboard extends OutFieldVisualizationModule
 {
+
     private static final Map<String, Field> clipboard = new HashMap<>();
     private static Vector<GUI> guis = new Vector<>();
     private GUI ui = null;
@@ -71,25 +72,25 @@ public class Clipboard extends OutFieldVisualizationModule
         {
             @Override
             public void parameterChanged(String name)
-            { 
+            {
                 String sel = params.getFieldName();
                 switch (name) {
-                case "selected field":
-                    if (sel != null && !sel.isEmpty() && !sel.equals(lastSel)) {
-                        lastSel = sel;
-                        startAction();
-                    }
-                    break;
-                case "remove":
-                    if (sel != null) {
-                        clipboard.remove(sel);
+                    case "selected field":
+                        if (sel != null && !sel.isEmpty() && !sel.equals(lastSel)) {
+                            lastSel = sel;
+                            startAction();
+                        }
+                        break;
+                    case "remove":
+                        if (sel != null) {
+                            clipboard.remove(sel);
+                            updateGUIs();
+                        }
+                        break;
+                    case "clear":
+                        clipboard.clear();
                         updateGUIs();
-                    }
-                    break;
-                case "clear":
-                    clipboard.clear();
-                    updateGUIs();
-                    break;
+                        break;
                 }
             }
         });
@@ -105,57 +106,58 @@ public class Clipboard extends OutFieldVisualizationModule
             }
         });
     }
-    
+
     @Override
     public void onDelete()
     {
         guis.remove(ui);
     }
-    
+
     private static void updateGUIs()
     {
-        for (GUI gui : guis) 
+        for (GUI gui : guis)
             gui.updateList();
     }
-    
+
     public static final void add(String name, Field field)
     {
-        clipboard.put(name, field.cloneShallow());
+        int i = 0;
+        String fieldname = name;
+        while (clipboard.containsKey(fieldname)) {
+            i++;
+            fieldname = name + "(" + Integer.toString(i) + ")";
+        }
+        clipboard.put(fieldname, field.cloneShallow());
         updateGUIs();
     }
-    
+
     public static final void add(String name, Object array, int[] dims, int vlen)
     {
         int n = vlen;
-        for (int dim : dims) 
+        for (int dim : dims)
             n *= dim;
         DataArray da = null;
         if (array instanceof byte[]) {
             byte[] arr = (byte[]) array;
             if (n == arr.length)
-               da = DataArray.create(arr, vlen, name, "", null);
-        }
-        else if (array instanceof short[]) {
+                da = DataArray.create(arr, vlen, name, "", null);
+        } else if (array instanceof short[]) {
             short[] arr = (short[]) array;
             if (n == arr.length)
-               da = DataArray.create(arr, vlen, name, "", null);
-        }
-        else if (array instanceof int[]) {
+                da = DataArray.create(arr, vlen, name, "", null);
+        } else if (array instanceof int[]) {
             int[] arr = (int[]) array;
             if (n == arr.length)
-               da = DataArray.create(arr, vlen, name, "", null);
-        }
-        else if (array instanceof float[]) {
+                da = DataArray.create(arr, vlen, name, "", null);
+        } else if (array instanceof float[]) {
             float[] arr = (float[]) array;
             if (n == arr.length)
-               da = DataArray.create(arr, vlen, name, "", null);
-        }
-        else if (array instanceof double[]) {
+                da = DataArray.create(arr, vlen, name, "", null);
+        } else if (array instanceof double[]) {
             double[] arr = (double[]) array;
             if (n == arr.length)
-               da = DataArray.create(arr, vlen, name, "", null);
-        }
-        else if (array instanceof LargeArray && ((LargeArray)array).length() == n)
+                da = DataArray.create(arr, vlen, name, "", null);
+        } else if (array instanceof LargeArray && ((LargeArray) array).length() == n)
             da = DataArray.create(array, vlen, name, "", null);
         if (da != null) {
             RegularField field = new RegularField(dims);
@@ -163,36 +165,36 @@ public class Clipboard extends OutFieldVisualizationModule
             add(name, field);
         }
     }
-    
+
     public static final void add(String name, Object array, int vlen)
     {
         int[] dims = {0};
         if (array instanceof byte[])
             dims[0] = ((byte[]) array).length;
-        else if (array instanceof short[]) 
+        else if (array instanceof short[])
             dims[0] = ((short[]) array).length;
-        else if (array instanceof int[]) 
+        else if (array instanceof int[])
             dims[0] = ((int[]) array).length;
-        else if (array instanceof float[]) 
+        else if (array instanceof float[])
             dims[0] = ((float[]) array).length;
-        else if (array instanceof double[]) 
-            dims[0] = ((double []) array).length;
+        else if (array instanceof double[])
+            dims[0] = ((double[]) array).length;
         if (dims[0] > 0 && dims[0] % vlen == 0) {
             dims[0] /= vlen;
             add(name, array, dims, vlen);
         }
     }
-    
+
     public static final void add(String name, Object array)
     {
         add(name, array, 1);
     }
-    
+
     public static final void add(String name, Object array, int[] dims)
     {
         add(name, array, dims, 1);
     }
-    
+
     public static final Field get(String name)
     {
         return clipboard.get(name);
