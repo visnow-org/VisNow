@@ -155,54 +155,13 @@ public class Clipboard extends OutFieldVisualizationModule
 
     public static final void add(String name, Object array, long[] dims, int vlen)
     {
-        long n = vlen;
-        DataArray da = null;
-
         if (dims == null || dims.length < 1 || dims.length > 3 || vlen < 1) {
             throw new IllegalArgumentException("dims == null || dims.length < 1 || dims.length > 3 || vlen < 1");
         }
-        for (long dim : dims)
-            n *= dim;
-        if (n <= 0) {
-            throw new IllegalArgumentException("All dimensions must be positive");
-        }
-        if (array instanceof byte[]) {
-            byte[] arr = (byte[]) array;
-            if (n == arr.length)
-                da = DataArray.create(arr, vlen, name, "", null);
-        } else if (array instanceof short[]) {
-            short[] arr = (short[]) array;
-            if (n == arr.length)
-                da = DataArray.create(arr, vlen, name, "", null);
-        } else if (array instanceof int[]) {
-            int[] arr = (int[]) array;
-            if (n == arr.length)
-                da = DataArray.create(arr, vlen, name, "", null);
-        } else if (array instanceof long[]) {
-            long[] arr = (long[]) array;
-            if (n == arr.length)
-                da = DataArray.create(arr, vlen, name, "", null);
-        } else if (array instanceof float[]) {
-            float[] arr = (float[]) array;
-            if (n == arr.length)
-                da = DataArray.create(arr, vlen, name, "", null);
-        } else if (array instanceof double[]) {
-            double[] arr = (double[]) array;
-            if (n == arr.length)
-                da = DataArray.create(arr, vlen, name, "", null);
-        } else if (array instanceof String[]) {
-            String[] arr = (String[]) array;
-            if (n == arr.length)
-                da = DataArray.create(arr, vlen, name, "", null);
-        } else if (array instanceof LargeArray && ((LargeArray) array).length() == n)
-            da = DataArray.create(array, vlen, name, "", null);
-        if (da != null) {
-            RegularField field = new RegularField(dims);
-            field.addComponent(da);
-            add(name, field);
-        } else {
-            throw new IllegalArgumentException("Invalid array type.");
-        }
+        RegularField field = new RegularField(dims);
+        DataArray da = DataArray.create(array, vlen, name, "", null);
+        field.addComponent(da);
+        add(name, field);
     }
 
     public static final void add(String name, Object array, int vlen)
