@@ -250,7 +250,7 @@ public class RegularFieldHeaderParser extends HeaderParser
             else if (affineRead)
                 regularField.setAffine(affine);
             if (userExtentsRead)
-                regularField.setPreferredExtents(user_extents);
+                regularField.setPreferredExtents(regularField.getPreferredExtents(), user_extents);
             Vector<String> tNames = new Vector<>();
             Vector<DataArrayType> tTypes = new Vector<>();
             Vector<Integer> tVlens = new Vector<>();
