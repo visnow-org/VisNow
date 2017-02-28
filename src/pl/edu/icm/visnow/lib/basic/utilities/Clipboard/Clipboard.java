@@ -81,7 +81,7 @@ public class Clipboard extends OutFieldVisualizationModule
                     startAction();
                 } else if (name.equals(REMOVE.getName()) && sel != null && !sel.isEmpty()) {
                     clipboard.remove(sel);
-                    if(sel.equals(lastSel)) {
+                    if (sel.equals(lastSel)) {
                         lastSel = null;
                     }
                     updateGUIs();
@@ -153,12 +153,19 @@ public class Clipboard extends OutFieldVisualizationModule
         updateGUIs();
     }
 
-    public static final void add(String name, Object array, int[] dims, int vlen)
+    public static final void add(String name, Object array, long[] dims, int vlen)
     {
-        int n = vlen;
-        for (int dim : dims)
-            n *= dim;
+        long n = vlen;
         DataArray da = null;
+
+        if (dims == null || dims.length < 1 || dims.length > 3 || vlen < 1) {
+            throw new IllegalArgumentException("dims == null || dims.length < 1 || dims.length > 3 || vlen < 1");
+        }
+        for (long dim : dims)
+            n *= dim;
+        if (n <= 0) {
+            throw new IllegalArgumentException("All dimensions must be positive");
+        }
         if (array instanceof byte[]) {
             byte[] arr = (byte[]) array;
             if (n == arr.length)
@@ -171,6 +178,10 @@ public class Clipboard extends OutFieldVisualizationModule
             int[] arr = (int[]) array;
             if (n == arr.length)
                 da = DataArray.create(arr, vlen, name, "", null);
+        } else if (array instanceof long[]) {
+            long[] arr = (long[]) array;
+            if (n == arr.length)
+                da = DataArray.create(arr, vlen, name, "", null);
         } else if (array instanceof float[]) {
             float[] arr = (float[]) array;
             if (n == arr.length)
@@ -179,31 +190,46 @@ public class Clipboard extends OutFieldVisualizationModule
             double[] arr = (double[]) array;
             if (n == arr.length)
                 da = DataArray.create(arr, vlen, name, "", null);
+        } else if (array instanceof String[]) {
+            String[] arr = (String[]) array;
+            if (n == arr.length)
+                da = DataArray.create(arr, vlen, name, "", null);
         } else if (array instanceof LargeArray && ((LargeArray) array).length() == n)
             da = DataArray.create(array, vlen, name, "", null);
         if (da != null) {
             RegularField field = new RegularField(dims);
             field.addComponent(da);
             add(name, field);
+        } else {
+            throw new IllegalArgumentException("Invalid array type.");
         }
     }
 
     public static final void add(String name, Object array, int vlen)
     {
-        int[] dims = {0};
+        long[] dims = {0};
         if (array instanceof byte[])
             dims[0] = ((byte[]) array).length;
         else if (array instanceof short[])
             dims[0] = ((short[]) array).length;
         else if (array instanceof int[])
             dims[0] = ((int[]) array).length;
+        else if (array instanceof long[])
+            dims[0] = ((long[]) array).length;
         else if (array instanceof float[])
             dims[0] = ((float[]) array).length;
         else if (array instanceof double[])
             dims[0] = ((double[]) array).length;
+        else if (array instanceof String[])
+            dims[0] = ((String[]) array).length;
+        else if (array instanceof LargeArray)
+            dims[0] = ((LargeArray) array).length();
+
         if (dims[0] > 0 && dims[0] % vlen == 0) {
             dims[0] /= vlen;
             add(name, array, dims, vlen);
+        } else {
+            throw new IllegalArgumentException("Invalid array type.");
         }
     }
 
@@ -212,7 +238,7 @@ public class Clipboard extends OutFieldVisualizationModule
         add(name, array, 1);
     }
 
-    public static final void add(String name, Object array, int[] dims)
+    public static final void add(String name, Object array, long[] dims)
     {
         add(name, array, dims, 1);
     }
