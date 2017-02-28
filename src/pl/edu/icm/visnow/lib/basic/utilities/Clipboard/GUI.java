@@ -37,6 +37,9 @@
 package pl.edu.icm.visnow.lib.basic.utilities.Clipboard;
 
 import java.util.Map;
+import pl.edu.icm.visnow.engine.core.ParameterProxy;
+import pl.edu.icm.visnow.engine.core.Parameters;
+import static pl.edu.icm.visnow.lib.basic.utilities.Clipboard.ClipboardShared.*;
 
 /**
  * @author Krzysztof Nowinski (know)
@@ -46,15 +49,40 @@ import java.util.Map;
 public class GUI extends javax.swing.JPanel
 {
 
-    private Params params = new Params();
-    private Map clipboard = null;
+    private Map clipboard;
+    private Parameters parameters;
     private boolean active = true;
+
     /**
      * Creates new form GUI
      */
     public GUI()
     {
         initComponents();
+    }
+
+    void setParameters(Parameters parameters)
+    {
+        this.parameters = parameters;
+    }
+
+    void updateGUI(ParameterProxy p)
+    {
+        if (clipboard != null) {
+            Object[] keys = clipboard.keySet().toArray();
+            String[] names = new String[keys.length];
+            for (int i = 0; i < names.length; i++)
+                names[i] = (String) keys[i] + ":   " + clipboard.get(keys[i]);
+            contentList.setListData(names);
+            String selectedFieldName = p.get(SELECTED_FIELD_NAME);
+            boolean createGeometries = p.get(CREATE_GEOMETRIES);
+            contentList.setSelectedValue(selectedFieldName, true);
+            if (createGeometries) {
+                geomCheckBox.setSelected(true);
+            } else {
+                geomCheckBox.setSelected(false);
+            }
+        }
     }
 
     /**
@@ -167,23 +195,26 @@ public class GUI extends javax.swing.JPanel
     private void contentListValueChanged(javax.swing.event.ListSelectionEvent evt)//GEN-FIRST:event_contentListValueChanged
     {//GEN-HEADEREND:event_contentListValueChanged
         if (active) {
-            params.setFieldName(contentList.getSelectedValue().split(":")[0]);
+            String value = contentList.getSelectedValue();
+            if(value != null && !value.isEmpty()) {
+                parameters.set(SELECTED_FIELD_NAME, value.split(":")[0]);
+            }
         }
     }//GEN-LAST:event_contentListValueChanged
 
     private void removeButtonActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_removeButtonActionPerformed
     {//GEN-HEADEREND:event_removeButtonActionPerformed
-        params.setRemove(true);
+        parameters.set(REMOVE, true);
     }//GEN-LAST:event_removeButtonActionPerformed
 
     private void clearButtonActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_clearButtonActionPerformed
     {//GEN-HEADEREND:event_clearButtonActionPerformed
-        params.setClear(true);
+        parameters.set(CLEAR, true);
     }//GEN-LAST:event_clearButtonActionPerformed
 
     private void geomCheckBoxActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_geomCheckBoxActionPerformed
     {//GEN-HEADEREND:event_geomCheckBoxActionPerformed
-        params.setShowGeom(geomCheckBox.isSelected());
+        parameters.set(CREATE_GEOMETRIES, geomCheckBox.isSelected());
     }//GEN-LAST:event_geomCheckBoxActionPerformed
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
@@ -194,10 +225,6 @@ public class GUI extends javax.swing.JPanel
     private javax.swing.JScrollPane jScrollPane1;
     private javax.swing.JButton removeButton;
     // End of variables declaration//GEN-END:variables
-    public void setParams(Params params)
-    {
-        this.params = params;
-    }
 
     public void setClipboard(Map clipboard)
     {
@@ -210,12 +237,11 @@ public class GUI extends javax.swing.JPanel
         active = false;
         Object[] keys = clipboard.keySet().toArray();
         String[] names = new String[keys.length];
-        for (int i = 0; i < names.length; i++) 
-            names[i] = (String)keys[i]+":   " + clipboard.get(keys[i]);
+        for (int i = 0; i < names.length; i++)
+            names[i] = (String) keys[i] + ":   " + clipboard.get(keys[i]);
         contentList.setListData(names);
+        contentList.clearSelection();
+        parameters.set(SELECTED_FIELD_NAME, "");
         active = true;
     }
-
-    
-
 }

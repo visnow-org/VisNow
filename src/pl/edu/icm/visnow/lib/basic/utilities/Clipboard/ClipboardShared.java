@@ -1,3 +1,4 @@
+//<editor-fold defaultstate="collapsed" desc=" License ">
 /* VisNow
  Copyright (C) 2006-2013 University of Warsaw, ICM
 
@@ -34,67 +35,26 @@
  this exception to your version of the library, but you are not
  obligated to do so.  If you do not wish to do so, delete this
  exception statement from your version. */
+//</editor-fold>
 package pl.edu.icm.visnow.lib.basic.utilities.Clipboard;
 
-import pl.edu.icm.visnow.engine.core.ParameterEgg;
-import pl.edu.icm.visnow.engine.core.ParameterType;
-import pl.edu.icm.visnow.engine.core.Parameters;
+import pl.edu.icm.visnow.engine.core.ParameterName;
 
 /**
  *
- ** @author Krzysztof S. Nowinski, University of Warsaw ICM
+ * @author Piotr Wendykier, University of Warsaw, ICM
  */
-public class Params extends Parameters
+public class ClipboardShared
 {
-    private static ParameterEgg[] eggs = new ParameterEgg[]{
-        new ParameterEgg<String>("selected field", ParameterType.dependent, ""),
-        new ParameterEgg<Boolean>("remove", ParameterType.dependent, false),
-        new ParameterEgg<Boolean>("clear", ParameterType.dependent, false),
-        new ParameterEgg<Boolean>("show geom", ParameterType.dependent, true)
-    };
 
-    public Params()
-    {
-        super(eggs);
-    }
+    static final ParameterName<String> SELECTED_FIELD_NAME = new ParameterName("Selected field name");
 
-    public String getFieldName()
-    {
-        return (String) getValue("selected field");
-    }
+    static final ParameterName<Boolean> REMOVE = new ParameterName("Remove");
 
-    public void setFieldName(String name)
-    {
-        setValue("selected field", name);
-    }
+    static final ParameterName<Boolean> CLEAR = new ParameterName("Clear");
 
-    public boolean remove()
-    {
-        return (Boolean) getValue("remove");
-    }
+    static final ParameterName<Boolean> CREATE_GEOMETRIES = new ParameterName("Create geometries");
 
-    public void setRemove(boolean remove)
-    {
-        setValue("remove", remove);
-    }
-
-    public boolean clear()
-    {
-        return (Boolean) getValue("clear");
-    }
-
-    public void setClear(boolean clear)
-    {
-        setValue("clear", clear);
-    }
-
-    public boolean showGeom()
-    {
-        return (Boolean) getValue("show geom");
-    }
-
-    public void setShowGeom(boolean showGeom)
-    {
-        setValue("show geom", showGeom);
-    }
 }
+
+

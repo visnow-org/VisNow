@@ -36,9 +36,10 @@
  exception statement from your version. */
 package pl.edu.icm.visnow.lib.basic.utilities.Clipboard;
 
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
-import java.util.Vector;
 import pl.edu.icm.jlargearrays.LargeArray;
 import pl.edu.icm.jscic.Field;
 import pl.edu.icm.jscic.IrregularField;
@@ -46,11 +47,14 @@ import pl.edu.icm.jscic.RegularField;
 import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.visnow.engine.core.InputEgg;
 import pl.edu.icm.visnow.engine.core.OutputEgg;
+import pl.edu.icm.visnow.engine.core.Parameter;
 import pl.edu.icm.visnow.engine.core.ParameterChangeListener;
+import pl.edu.icm.visnow.engine.core.Parameters;
 import pl.edu.icm.visnow.lib.templates.visualization.modules.OutFieldVisualizationModule;
 import pl.edu.icm.visnow.lib.types.VNIrregularField;
 import pl.edu.icm.visnow.lib.types.VNRegularField;
 import pl.edu.icm.visnow.lib.utils.SwingInstancer;
+import static pl.edu.icm.visnow.lib.basic.utilities.Clipboard.ClipboardShared.*;
 
 /**
  *
@@ -60,49 +64,49 @@ public class Clipboard extends OutFieldVisualizationModule
 {
 
     private static final Map<String, Field> clipboard = new HashMap<>();
-    private static Vector<GUI> guis = new Vector<>();
-    private GUI ui = null;
-    private Params params;
+    private static List<GUI> guis = new ArrayList<>();
+    private GUI computeUI = null;
     private String lastSel = null;
 
     public Clipboard()
     {
-        parameters = params = new Params();
-        params.addParameterChangelistener(new ParameterChangeListener()
+        parameters.addParameterChangelistener(new ParameterChangeListener()
         {
             @Override
             public void parameterChanged(String name)
             {
-                String sel = params.getFieldName();
-                switch (name) {
-                    case "selected field":
-                        if (sel != null && !sel.isEmpty() && !sel.equals(lastSel)) {
-                            lastSel = sel;
-                            startAction();
-                        }
-                        break;
-                    case "remove":
-                        if (sel != null) {
-                            clipboard.remove(sel);
-                            updateGUIs();
-                        }
-                        break;
-                    case "clear":
-                        clipboard.clear();
-                        updateGUIs();
-                        break;
+                String sel = parameters.get(SELECTED_FIELD_NAME);
+                if (name.equals(SELECTED_FIELD_NAME.getName()) && sel != null && !sel.isEmpty() && !sel.equals(lastSel)) {
+                    lastSel = sel;
+                    startAction();
+                } else if (name.equals(REMOVE.getName()) && sel != null && !sel.isEmpty()) {
+                    clipboard.remove(sel);
+                    if(sel.equals(lastSel)) {
+                        lastSel = null;
+                    }
+                    updateGUIs();
+                    startAction();
+                } else if (name.equals(CLEAR.getName())) {
+                    clipboard.clear();
+                    lastSel = null;
+                    updateGUIs();
+                    startAction();
+                } else if (name.equals(CREATE_GEOMETRIES.getName())) {
+                    startAction();
                 }
             }
         });
         SwingInstancer.swingRunAndWait(new Runnable()
         {
+            @Override
             public void run()
             {
-                ui = new GUI();
-                guis.add(ui);
-                ui.setParams(params);
-                ui.setClipboard(clipboard);
+                computeUI = new GUI();
+                guis.add(computeUI);
+                ui.addComputeGUI(computeUI);
                 setPanel(ui);
+                computeUI.setParameters(parameters);
+                computeUI.setClipboard(clipboard);
             }
         });
     }
@@ -110,13 +114,29 @@ public class Clipboard extends OutFieldVisualizationModule
     @Override
     public void onDelete()
     {
-        guis.remove(ui);
+        guis.remove(computeUI);
     }
 
     private static void updateGUIs()
     {
         for (GUI gui : guis)
             gui.updateList();
+    }
+
+    @Override
+    protected Parameter[] createDefaultParameters()
+    {
+        return new Parameter[]{
+            new Parameter<>(SELECTED_FIELD_NAME, ""),
+            new Parameter<>(REMOVE, false),
+            new Parameter<>(CLEAR, false),
+            new Parameter<>(CREATE_GEOMETRIES, true)};
+    }
+
+    @Override
+    protected void notifySwingGUIs(pl.edu.icm.visnow.engine.core.ParameterProxy clonedParameterProxy, boolean resetFully, boolean setRunButtonPending)
+    {
+        computeUI.updateGUI(clonedParameterProxy);
     }
 
     public static final void add(String name, Field field)
@@ -127,7 +147,9 @@ public class Clipboard extends OutFieldVisualizationModule
             i++;
             fieldname = name + "(" + Integer.toString(i) + ")";
         }
-        clipboard.put(fieldname, field.cloneShallow());
+        Field shallowCopy = field.cloneShallow();
+        shallowCopy.setName(fieldname);
+        clipboard.put(fieldname, shallowCopy);
         updateGUIs();
     }
 
@@ -203,22 +225,29 @@ public class Clipboard extends OutFieldVisualizationModule
     @Override
     public void onActive()
     {
-        outField = get(params.getFieldName());
+        Parameters p = parameters.getReadOnlyClone();
+        notifyGUIs(p, false, false);
+        outField = get(p.get(SELECTED_FIELD_NAME));
         if (outField == null || outField.getNComponents() < 1) {
             setOutputValue("outRegularField", null);
             setOutputValue("outIrregularField", null);
-            return;
-        }
-        if (outField instanceof RegularField) {
-            setOutputValue("outRegularField", new VNRegularField((RegularField) outField));
-            setOutputValue("outIrregularField", null);
-        } else if (outField instanceof IrregularField) {
-            setOutputValue("outRegularField", null);
-            setOutputValue("outIrregularField", new VNIrregularField((IrregularField) outField));
-        }
-        if (params.showGeom()) {
-            prepareOutputGeometry();
-            show();
+            outObj.clearAllGeometry();
+            outObj.clearGeometries2D();
+        } else {
+            if (outField instanceof RegularField) {
+                setOutputValue("outRegularField", new VNRegularField((RegularField) outField));
+                setOutputValue("outIrregularField", null);
+            } else if (outField instanceof IrregularField) {
+                setOutputValue("outRegularField", null);
+                setOutputValue("outIrregularField", new VNIrregularField((IrregularField) outField));
+            }
+            if (p.get(CREATE_GEOMETRIES)) {
+                prepareOutputGeometry();
+                show();
+            } else {
+                outObj.clearAllGeometry();
+                outObj.clearGeometries2D();
+            }
         }
     }
 
