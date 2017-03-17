@@ -83,6 +83,9 @@ public class CsvFieldReader
      */
     public static RegularField readCsvField1D(String filepath, String fieldDelimiter, boolean headersLine, int linesToSkip, int linesToSkipAtTheEnd, boolean allowStrings, boolean doublePrecision)
     {
+        if(filepath == null)
+            return null;
+        
         RegularField field = null;
         String modifiedFieldDelimiter = new String(fieldDelimiter);
 
@@ -196,7 +199,8 @@ public class CsvFieldReader
                             float[] fData = new float[nLines];
                             data.add(fData);
                         }
-                    }
+                        dataVeclens.add(1);
+                    }                    
                 } else {
                     for (int i = 0; i < nFields; i++) {
                         if (tmp[i].startsWith("[") && tmp[i].endsWith("]")) {
