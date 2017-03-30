@@ -37,7 +37,7 @@
  exception statement from your version.
  */
 //</editor-fold>
-package pl.edu.icm.visnow.lib.basic.testdata.TestRegularField;
+package pl.edu.icm.visnow.lib.basic.testdata.TestField;
 
 import pl.edu.icm.visnow.engine.core.ProgressAgent;
 import java.util.Arrays;
@@ -54,11 +54,14 @@ import pl.edu.icm.visnow.system.main.VisNow;
 import pl.edu.icm.visnow.engine.core.Parameter;
 import pl.edu.icm.visnow.engine.core.ParameterChangeListener;
 import pl.edu.icm.visnow.engine.core.Parameters;
-import static pl.edu.icm.visnow.lib.basic.testdata.TestRegularField.TestRegularFieldShared.*;
+import static pl.edu.icm.visnow.lib.basic.testdata.TestField.TestRegularFieldShared.*;
 import static org.apache.commons.math3.util.FastMath.*;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
-import pl.edu.icm.jscic.utils.MatrixMath;
 import pl.edu.icm.visnow.geometries.parameters.RenderingParams;
+import static pl.edu.icm.visnow.lib.basic.testdata.TestField.TestRegularFieldShared.GeometryType.*;
+import pl.edu.icm.visnow.lib.types.VNIrregularField;
+import pl.edu.icm.visnow.lib.utils.RegularFieldToIrregularField;
+import pl.edu.icm.visnow.lib.utils.field.CellToNode;
 
 /**
  * @author Krzysztof S. Nowinski (know@icm.edu.pl)
@@ -114,8 +117,11 @@ public class TestRegularField extends OutFieldVisualizationModule
     {
         return new Parameter[]{
             new Parameter<>(NUMBER_OF_DIMENSIONS, 2),
+            new Parameter<>(STRUCT_TYPE, StructureType.REGULAR),
             new Parameter<>(DIMENSION_LENGTH, 50),
-            new Parameter<>(SELECTED_COMPONENTS, new int[]{0}),
+            new Parameter<>(SELECTED_COMPONENTS, new int[]{0, 1}),
+            new Parameter<>(GEOMETRY, GeometryType.UNIFORM_RECT_GEOM),
+            new Parameter<>(CREATE_COORDS, false),
             new Parameter<>(META_RANDOM_SEED, System.currentTimeMillis())
         };
     }
@@ -126,9 +132,8 @@ public class TestRegularField extends OutFieldVisualizationModule
         return true;
     }
 
-    private void createTestRegularField(int dimNum, int resolution, int[] components, int nThreads, long randomSeed, ProgressAgent progressAgent)
+    private void createTestRegularField(int dimNum, int resolution, int[] components, int nThreads, ProgressAgent progressAgent)
     {
-        float[][] extents = {{0, 0, 0}, {0, 0, 0}};
         int[] dims = new int[dimNum];
         switch (dimNum) {
             case 1:
@@ -148,16 +153,57 @@ public class TestRegularField extends OutFieldVisualizationModule
                 Arrays.fill(dims, resolution);
                 break;
         }
-
         outField = outRegularField = new RegularField(dims);
         outRegularField.setName("Test regular field");
-        if (dimNum > 1) {
-            for (int i = 0; i < dimNum; i++) {
-                extents[0][i] = (-.5f * dims[i]) / resolution;
-                extents[1][i] = (.5f * dims[i]) / resolution;
+        GeometryType geometryType = parameters.get(GEOMETRY);
+        if (geometryType == CURVILINEAR_GEOM && dimNum == 3) 
+            outRegularField.setCoords(
+                    new FloatLargeArray(
+                            TestRegularField3DCore.createCurvilinearCoords(resolution, dims)), 0);
+        else if (geometryType == RADIAL_GEOM && dimNum == 2)
+            outRegularField.setCoords(
+                    new FloatLargeArray(
+                            TestRegularField2DCore.createRadialCoords(resolution, dims)), 0);
+        else if (geometryType == SPHERICAL_GEOM && dimNum == 2)
+            outRegularField.setCoords(
+                    new FloatLargeArray(
+                            TestRegularField2DCore.createSphericalCoords(resolution, dims)), 0);
+        else {
+            float[][] affine = new float[4][3];
+            for (float[] aff : affine)
+                Arrays.fill(aff, 0);
+            switch (geometryType) {
+            case TRIVIAL_GEOM:
+                for (int i = 0; i < dimNum; i++) 
+                    affine[i][i] = 1;
+                break;
+            case UNIFORM_RECT_GEOM:
+                for (int i = 0; i < dimNum; i++) {
+                    affine[i][i] = 1.f / (resolution - 1);
+                    affine[3][i] = (-.5f * (dims[i] - 1)) / (resolution - 1);
+                }
+                break;    
+            case RECTANGULAR_GEOM:
+                for (int i = 0; i < dimNum; i++) {
+                    affine[i][i] = 1.f / (dims[i] - 1);
+                    affine[3][i] = -.5f * (dims[i] - 1);
+                }
+                break;  
+            case AFFINE_GEOM:
+                for (int i = 0; i < dimNum; i++) {
+                    for (int j = 0; j <= i; j++)
+                        affine[i][j] = 1.f / (dims[i] - 1);
+                    affine[3][i] = -.5f * (dims[i] - 1);
+                }
+                break;  
             }
-            outRegularField.setAffine(MatrixMath.computeAffineFromExtents(dims, extents));
+            outRegularField.setAffine(affine);
+            if (parameters.get(CREATE_COORDS)) {
+                FloatLargeArray crds = outRegularField.getCoordsFromAffine();
+                outRegularField.setCoords(crds, 0);
+            }
         }
+        outRegularField.checkTrueNSpace();
 
         List<DataArray> dataArrays = null;
         switch (dimNum) {
@@ -222,15 +268,29 @@ public class TestRegularField extends OutFieldVisualizationModule
         if (selectedComponents.length == 0) {
             setOutputValue("outField", null);
             outRegularField = null;
+            outIrregularField = null;
             outField = null;
         } else {
             createTestRegularField(p.get(NUMBER_OF_DIMENSIONS), resolution, selectedComponents,
-                                   VisNow.availableProcessors(), 0, progressAgent);
-            setOutputValue("outField", new VNRegularField(outRegularField));
+                                   VisNow.availableProcessors(), progressAgent);
+            setOutputValue("outRegularField", new VNRegularField(outRegularField));
+            if (p.get(STRUCT_TYPE) == StructureType.IRREGULAR) {
+                outIrregularField = RegularFieldToIrregularField.createIrregular(outRegularField);
+                CellToNode.convertNodeDataToCellData(outIrregularField, outIrregularField);
+                setOutputValue("outIrregularField", new VNIrregularField(outIrregularField));
+            }
+            if (p.get(STRUCT_TYPE) == StructureType.TRIANGULATED) {
+                outIrregularField = outRegularField.getTriangulated();
+                CellToNode.convertNodeDataToCellData(outIrregularField, outIrregularField);
+                setOutputValue("outIrregularField", new VNIrregularField(outIrregularField));
+            }
         }
-        if (p.get(NUMBER_OF_DIMENSIONS) == 2)
+        if (p.get(NUMBER_OF_DIMENSIONS) == 2) {
             presentationParams.getRenderingParams().setShadingMode(RenderingParams.UNSHADED);
-        presentationParams.getRenderingParams().setDisplayMode(RenderingParams.SURFACE | RenderingParams.IMAGE);
+            presentationParams.getRenderingParams().setDisplayMode(RenderingParams.SURFACE | RenderingParams.IMAGE);
+        }
+        if (p.get(NUMBER_OF_DIMENSIONS) == 1)
+            presentationParams.getRenderingParams().setDisplayMode(RenderingParams.EDGES);
         prepareOutputGeometry();
         progressAgent.increase(resolution / 5);
         show();

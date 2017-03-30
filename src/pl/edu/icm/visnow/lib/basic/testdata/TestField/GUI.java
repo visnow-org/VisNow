@@ -36,13 +36,14 @@
  obligated to do so.  If you do not wish to do so, delete this
  exception statement from your version. */
 //</editor-fold>
-package pl.edu.icm.visnow.lib.basic.testdata.TestRegularField;
+package pl.edu.icm.visnow.lib.basic.testdata.TestField;
 
+import javax.swing.DefaultComboBoxModel;
 import javax.swing.JFrame;
 import javax.swing.WindowConstants;
 import org.apache.log4j.Logger;
 import pl.edu.icm.visnow.engine.core.ParameterProxy;
-import static pl.edu.icm.visnow.lib.basic.testdata.TestRegularField.TestRegularFieldShared.*;
+import static pl.edu.icm.visnow.lib.basic.testdata.TestField.TestRegularFieldShared.*;
 import pl.edu.icm.visnow.system.main.VisNow;
 import pl.edu.icm.visnow.system.swing.UIStyle;
 
@@ -57,6 +58,9 @@ public class GUI extends javax.swing.JPanel
 
     //Unfortunately this flag is necessary for JList :/
     private boolean componentListActive = true;
+    private String[] geoms3D = { TRIVIAL, UNIFORM_RECT, RECTANGULAR, AFFINE, CURVILINEAR };
+    private String[] geoms2D = { TRIVIAL, UNIFORM_RECT, RECTANGULAR, AFFINE, RADIAL, SPHERICAL };
+    private String[] geoms1D = { TRIVIAL, UNIFORM_RECT, AFFINE, CURVILINEAR };
 
     /**
      * Creates new form SliceUI
@@ -121,6 +125,7 @@ public class GUI extends javax.swing.JPanel
         java.awt.GridBagConstraints gridBagConstraints;
 
         buttonGroup1 = new javax.swing.ButtonGroup();
+        buttonGroup2 = new javax.swing.ButtonGroup();
         jPanel1 = new javax.swing.JPanel();
         jLabel1 = new javax.swing.JLabel();
         radioButton1 = new pl.edu.icm.visnow.gui.swingwrappers.RadioButton();
@@ -130,13 +135,22 @@ public class GUI extends javax.swing.JPanel
         dimSlider = new pl.edu.icm.visnow.gui.widgets.ExtendedSlider();
         jScrollPane1 = new javax.swing.JScrollPane();
         componentList = new javax.swing.JList();
+        geometryPanel = new javax.swing.JPanel();
+        jLabel3 = new javax.swing.JLabel();
+        generateCoordsBox = new javax.swing.JCheckBox();
+        geometryTypeCombo = new javax.swing.JComboBox<>();
+        jLabel4 = new javax.swing.JLabel();
+        structTypeCombo = new javax.swing.JComboBox<>();
 
         setLayout(new java.awt.GridBagLayout());
 
         jPanel1.setLayout(new java.awt.GridBagLayout());
 
         jLabel1.setText("Dimensions: ");
-        jPanel1.add(jLabel1, new java.awt.GridBagConstraints());
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        gridBagConstraints.weightx = 1.0;
+        jPanel1.add(jLabel1, gridBagConstraints);
 
         buttonGroup1.add(radioButton1);
         radioButton1.setText("1D");
@@ -183,6 +197,7 @@ public class GUI extends javax.swing.JPanel
 
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         gridBagConstraints.anchor = java.awt.GridBagConstraints.WEST;
         gridBagConstraints.insets = new java.awt.Insets(4, 8, 0, 4);
         add(jPanel1, gridBagConstraints);
@@ -190,6 +205,7 @@ public class GUI extends javax.swing.JPanel
         jLabel2.setText("Resolution:");
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 2;
         gridBagConstraints.anchor = java.awt.GridBagConstraints.WEST;
         gridBagConstraints.insets = new java.awt.Insets(4, 8, 0, 4);
         add(jLabel2, gridBagConstraints);
@@ -201,16 +217,17 @@ public class GUI extends javax.swing.JPanel
         dimSlider.setSubmitOnAdjusting(false);
         dimSlider.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener()
         {
-            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
-            {
-            }
             public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
             {
                 dimSliderUserChangeAction(evt);
             }
+            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            {
+            }
         });
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 3;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         gridBagConstraints.insets = new java.awt.Insets(2, 4, 2, 4);
         add(dimSlider, gridBagConstraints);
@@ -227,11 +244,73 @@ public class GUI extends javax.swing.JPanel
 
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 4;
         gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
         gridBagConstraints.weightx = 1.0;
         gridBagConstraints.weighty = 1.0;
         gridBagConstraints.insets = new java.awt.Insets(4, 4, 4, 4);
         add(jScrollPane1, gridBagConstraints);
+
+        geometryPanel.setLayout(new java.awt.GridBagLayout());
+
+        jLabel3.setText("Geometry:");
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        gridBagConstraints.insets = new java.awt.Insets(0, 8, 0, 14);
+        geometryPanel.add(jLabel3, gridBagConstraints);
+
+        generateCoordsBox.setText("generate coords");
+        generateCoordsBox.addActionListener(new java.awt.event.ActionListener()
+        {
+            public void actionPerformed(java.awt.event.ActionEvent evt)
+            {
+                generateCoordsBoxActionPerformed(evt);
+            }
+        });
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 1;
+        gridBagConstraints.gridy = 1;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        geometryPanel.add(generateCoordsBox, gridBagConstraints);
+
+        geometryTypeCombo.setModel(new DefaultComboBoxModel(geoms2D));
+        geometryTypeCombo.addActionListener(new java.awt.event.ActionListener()
+        {
+            public void actionPerformed(java.awt.event.ActionEvent evt)
+            {
+                geometryTypeComboActionPerformed(evt);
+            }
+        });
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        gridBagConstraints.weightx = 1.0;
+        geometryPanel.add(geometryTypeCombo, gridBagConstraints);
+
+        jLabel4.setText("Structure:");
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 2;
+        geometryPanel.add(jLabel4, gridBagConstraints);
+
+        structTypeCombo.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "regular", "irregular (box)", "triangulated" }));
+        structTypeCombo.addActionListener(new java.awt.event.ActionListener()
+        {
+            public void actionPerformed(java.awt.event.ActionEvent evt)
+            {
+                structTypeComboActionPerformed(evt);
+            }
+        });
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 1;
+        gridBagConstraints.gridy = 2;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        geometryPanel.add(structTypeCombo, gridBagConstraints);
+
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 1;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
+        add(geometryPanel, gridBagConstraints);
     }// </editor-fold>//GEN-END:initComponents
 
     private void componentListValueChanged(javax.swing.event.ListSelectionEvent evt)//GEN-FIRST:event_componentListValueChanged
@@ -252,14 +331,21 @@ public class GUI extends javax.swing.JPanel
         switch (dimNum) {
             case 1:
                 dimSlider.setAll(100, 10000, 1000);
+                geometryTypeCombo.setModel(new DefaultComboBoxModel(geoms1D));
+                geometryTypeCombo.setSelectedIndex(1);
                 break;
             case 2:
                 dimSlider.setAll(50, 1000, 200);
+                geometryTypeCombo.setModel(new DefaultComboBoxModel(geoms2D));
+                geometryTypeCombo.setSelectedIndex(1);
                 break;
             case 3:
                 dimSlider.setAll(10, 300, 10);
+                geometryTypeCombo.setModel(new DefaultComboBoxModel(geoms3D));
+                geometryTypeCombo.setSelectedIndex(1);
                 break;
         }
+        geometryPanel.setVisible(dimNum > 1);
         parameterProxy.set(SELECTED_COMPONENTS, new int[]{0},
                            NUMBER_OF_DIMENSIONS, dimNum,
                            DIMENSION_LENGTH, (Integer) dimSlider.getValue());
@@ -270,18 +356,73 @@ public class GUI extends javax.swing.JPanel
         parameterProxy.set(DIMENSION_LENGTH, (Integer) dimSlider.getValue());
     }//GEN-LAST:event_dimSliderUserChangeAction
 
+    private void generateCoordsBoxActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_generateCoordsBoxActionPerformed
+    {//GEN-HEADEREND:event_generateCoordsBoxActionPerformed
+        parameterProxy.set(CREATE_COORDS, generateCoordsBox.isSelected());
+    }//GEN-LAST:event_generateCoordsBoxActionPerformed
+
+    private void geometryTypeComboActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_geometryTypeComboActionPerformed
+    {//GEN-HEADEREND:event_geometryTypeComboActionPerformed
+        switch ((String) geometryTypeCombo.getSelectedItem()) {
+        case TRIVIAL:
+            parameterProxy.set(GEOMETRY, GeometryType.TRIVIAL_GEOM);
+            break;
+        case UNIFORM_RECT:
+            parameterProxy.set(GEOMETRY, GeometryType.UNIFORM_RECT_GEOM);
+            break;
+        case RECTANGULAR:
+            parameterProxy.set(GEOMETRY, GeometryType.RECTANGULAR_GEOM);
+            break;
+        case AFFINE:
+            parameterProxy.set(GEOMETRY, GeometryType.AFFINE_GEOM);
+            break;
+        case CURVILINEAR:
+            parameterProxy.set(GEOMETRY, GeometryType.CURVILINEAR_GEOM);
+            break;
+        case RADIAL:
+            parameterProxy.set(GEOMETRY, GeometryType.RADIAL_GEOM);
+            break;
+        case SPHERICAL:
+            parameterProxy.set(GEOMETRY, GeometryType.SPHERICAL_GEOM);
+            break;
+        }
+    }//GEN-LAST:event_geometryTypeComboActionPerformed
+
+    private void structTypeComboActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_structTypeComboActionPerformed
+    {//GEN-HEADEREND:event_structTypeComboActionPerformed
+         switch ((String) structTypeCombo.getSelectedItem()) {
+        case REGULAR:
+            parameterProxy.set(STRUCT_TYPE, StructureType.REGULAR);
+            break;
+        case IRREGULAR:
+            parameterProxy.set(STRUCT_TYPE, StructureType.IRREGULAR);
+            break;
+        case TRIANGULATED:
+            parameterProxy.set(STRUCT_TYPE, StructureType.TRIANGULATED);
+            break;
+        }
+       
+    }//GEN-LAST:event_structTypeComboActionPerformed
+
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.ButtonGroup buttonGroup1;
+    private javax.swing.ButtonGroup buttonGroup2;
     private javax.swing.JList componentList;
     private pl.edu.icm.visnow.gui.widgets.ExtendedSlider dimSlider;
+    private javax.swing.JCheckBox generateCoordsBox;
+    private javax.swing.JPanel geometryPanel;
+    private javax.swing.JComboBox<String> geometryTypeCombo;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel2;
+    private javax.swing.JLabel jLabel3;
+    private javax.swing.JLabel jLabel4;
     private javax.swing.JPanel jPanel1;
     private javax.swing.JScrollPane jScrollPane1;
     private pl.edu.icm.visnow.gui.swingwrappers.RadioButton radioButton1;
     private pl.edu.icm.visnow.gui.swingwrappers.RadioButton radioButton2;
     private pl.edu.icm.visnow.gui.swingwrappers.RadioButton radioButton3;
+    private javax.swing.JComboBox<String> structTypeCombo;
     // End of variables declaration//GEN-END:variables
 
     public static void main(String[] args)
