@@ -1536,6 +1536,22 @@ public class DataProvider implements DataProviderParamsListener
         params.setCustomPlaneParams(p0.clone(), v);
 
         float[][] v0 = {{1.0f, 0.0f, 0.0f}, {0.0f, -1.0f, 0.0f}, {0.0f, 0.0f, -1.0f}};
+        float[][][] b0
+            = {
+                {
+                    {0.0f, 1.0f, 0.0f},
+                    {0.0f, 0.0f, -1.0f}
+                },
+                {
+                    {1.0f, 0.0f, 0.0f},
+                    {0.0f, 0.0f, -1.0f}
+                },
+                {
+                    {1.0f, 0.0f, 0.0f},
+                    {0.0f, 1.0f, 0.0f}
+                }
+            };
+        params.setCustomOrthoPlanesBase(b0);
         params.setCustomOrthoPlanesParams(p0.clone(), v0);
     }
 
@@ -1770,17 +1786,6 @@ public class DataProvider implements DataProviderParamsListener
             return;
         }
 
-        float[][] tmp = customOrthoPlanes[axis].getBase();
-        float[] val = new float[3];
-        if (axis == 0) {
-//            System.err.println("axis:" + axis + "\t object:" + customOrthoPlanes[axis].toString());
-//            System.err.println("start base0: " + tmp[0][0] + ", " + tmp[0][1] + ", " + tmp[0][2]);
-//            System.err.println("start base1: " + tmp[1][0] + ", " + tmp[1][1] + ", " + tmp[1][2]);
-            val[0] = tmp[0][0];
-            val[1] = tmp[0][1];
-            val[2] = tmp[0][2];
-        }
-
         float[][] affine = inField.getAffine();
         float[] norm = new float[2];
         norm[0] = 0;
@@ -1794,14 +1799,7 @@ public class DataProvider implements DataProviderParamsListener
         }
         customOrthoPlanes[axis].setPlaneParams(params.getCustomOrthoPlanesPoint(), params.getCustomOrthoPlanesVectors(), axis, upp);
 //        customOrthoPlanes[axis].setPlaneParams(params.getCustomOrthoPlanesPoint(), params.getCustomOrthoPlanesVector(axis), axis, upp);
-        customOrthoPlanes[axis].setBase(params.getCustomOrthoPlanesBase(axis));
-        
-        tmp = customOrthoPlanes[axis].getBase();
-//        if (axis == 0) {
-//            System.err.println("end base0: " + tmp[0][0] + ", " + tmp[0][1] + ", " + tmp[0][2]);
-//            System.err.println("end base1: " + tmp[1][0] + ", " + tmp[1][1] + ", " + tmp[1][2]);
-//            System.err.println("");
-//        }
+        customOrthoPlanes[axis].setNormBase(params.getCustomOrthoPlanesBase(axis));
 
         float[][] base = customOrthoPlanes[axis].getBase();
         float[][] extents = customOrthoPlanes[axis].getBaseExtents();
@@ -1819,18 +1817,6 @@ public class DataProvider implements DataProviderParamsListener
             base[0][i] = base[0][i] / norm[0];
             base[1][i] = base[1][i] / norm[1];
         }
-
-        for (int i = 0; i < 3; i++) {
-            if (abs(base[0][i] - val[i]) > abs(base[0][i])) {
-                System.out.println("zmiana");
-//                base[0][i] = -base[0][i];
-            }
-        }
-//        if (axis == 0) {
-//            System.err.println("end base0: " + base[0][0] + ", " + base[0][1] + ", " + base[0][2]);
-//            System.err.println("end base1: " + base[1][0] + ", " + base[1][1] + ", " + base[1][2]);
-//            System.err.println("");
-//        }
 
         float[] baseResolution = new float[2];
         for (int i = 0; i < 2; i++) {

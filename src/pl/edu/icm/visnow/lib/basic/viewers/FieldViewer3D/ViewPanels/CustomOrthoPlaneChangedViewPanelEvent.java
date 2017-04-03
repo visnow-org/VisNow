@@ -101,6 +101,9 @@ public class CustomOrthoPlaneChangedViewPanelEvent extends ViewPanelEvent
         }
     }
     
+    /**
+     * @return the base 
+     */
     public float[][][] getBase()
     {
         return base;

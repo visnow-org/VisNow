@@ -850,7 +850,7 @@ public class Plane3D
 
     }
     
-    public void setBase(float[][] base){
+    public void setNormBase(float[][] base){
         this.base = base;
         for (int j = 0; j < 2; j++) {
             float norm = 0;
