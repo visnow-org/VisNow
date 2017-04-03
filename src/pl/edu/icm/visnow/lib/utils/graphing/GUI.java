@@ -142,6 +142,7 @@ public class GUI extends javax.swing.JPanel
         timeSlider = new pl.edu.icm.visnow.gui.widgets.FloatSlider();
         argumentRangeSlider = new pl.edu.icm.visnow.gui.widgets.FloatSubRangeSlider.FloatSubRangeSlider();
         valueRangeSlider = new pl.edu.icm.visnow.gui.widgets.FloatSubRangeSlider.FloatSubRangeSlider();
+        commonRangeBox = new javax.swing.JCheckBox();
         jPanel4 = new javax.swing.JPanel();
         bottomLeftBox = new javax.swing.JCheckBox();
         orientationCheckBox = new javax.swing.JCheckBox();
@@ -236,7 +237,7 @@ public class GUI extends javax.swing.JPanel
         });
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 4;
+        gridBagConstraints.gridy = 5;
         gridBagConstraints.gridwidth = 2;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         jPanel5.add(timeSlider, gridBagConstraints);
@@ -269,10 +270,22 @@ public class GUI extends javax.swing.JPanel
         });
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 3;
+        gridBagConstraints.gridy = 4;
         gridBagConstraints.gridwidth = 2;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         jPanel5.add(valueRangeSlider, gridBagConstraints);
+
+        commonRangeBox.setText("common range for all values");
+        commonRangeBox.setName("commonRangeBox"); // NOI18N
+        commonRangeBox.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                commonRangeBoxActionPerformed(evt);
+            }
+        });
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 3;
+        jPanel5.add(commonRangeBox, gridBagConstraints);
 
         jTabbedPane1.addTab("Data", jPanel5);
 
@@ -765,7 +778,7 @@ public class GUI extends javax.swing.JPanel
         );
         jPanel9Layout.setVerticalGroup(
             jPanel9Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 353, Short.MAX_VALUE)
+            .addGap(0, 346, Short.MAX_VALUE)
         );
 
         gridBagConstraints = new java.awt.GridBagConstraints();
@@ -934,6 +947,11 @@ public class GUI extends javax.swing.JPanel
             params.setDrawPointCloud(pointCloudsBox.isSelected());
     }//GEN-LAST:event_pointCloudsBoxActionPerformed
 
+    private void commonRangeBoxActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_commonRangeBoxActionPerformed
+        if (params != null)
+            params.setCommonRange(commonRangeBox.isSelected());
+    }//GEN-LAST:event_commonRangeBoxActionPerformed
+
     public void clearBottomLeftButton()
     {
         bottomLeftBox.setSelected(false);
@@ -964,6 +982,7 @@ public class GUI extends javax.swing.JPanel
     private javax.swing.JSlider bgrTransparencySlider;
     private javax.swing.JCheckBox bottomLeftBox;
     private javax.swing.ButtonGroup buttonGroup1;
+    private javax.swing.JCheckBox commonRangeBox;
     private pl.edu.icm.visnow.lib.utils.graphing.ComponentDisplayController componentDisplayController;
     private pl.edu.icm.visnow.gui.widgets.ColorEditor fgrColorEditor;
     private javax.swing.JCheckBox fillBox;

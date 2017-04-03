@@ -50,10 +50,10 @@ public class DisplayedData
     private int index = 0;
     private Color color = Color.WHITE;
     private boolean displayed = false;
+    private int exponent = 0;
 
     public DisplayedData()
     {
-
     }
 
     public DisplayedData(int index, boolean displayed, Color color)
@@ -91,5 +91,13 @@ public class DisplayedData
     public void setDisplayed(boolean displayed)
     {
         this.displayed = displayed;
+    }
+
+    public int getExponent() {
+        return exponent;
+    }
+
+    public void setExponent(int exponent) {
+        this.exponent = exponent;
     }
 }

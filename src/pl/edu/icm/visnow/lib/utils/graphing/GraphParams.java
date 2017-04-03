@@ -68,6 +68,7 @@ public class GraphParams extends Parameters
     public static final String LABELS = "axes labels";
     public static final String TITLE = "title";
     public static final String DATA = "data";
+    public static final String COMMON_RANGE = "common range";
     public static final String LEGEND ="color legend";
     public static final String REFRESH = "refresh";
     public static final String ORIENTATION = "orientation";
@@ -106,6 +107,7 @@ public class GraphParams extends Parameters
         new ParameterEgg<String>(ARGUMENT,         ParameterType.independent, ""),
         new ParameterEgg<float[]>(ARGUMENT_RANGE,  ParameterType.dependent, null),
         new ParameterEgg<DisplayedData[]>(DATA,    ParameterType.independent, null),
+        new ParameterEgg<Boolean>(COMMON_RANGE,    ParameterType.dependent, false),
         new ParameterEgg<float[]>(VALUE_RANGE,     ParameterType.dependent, null),
         new ParameterEgg<Float>(TIME,              ParameterType.dependent, DEFAULT_T),
         new ParameterEgg<Boolean>(POINT_CLOUD,     ParameterType.independent, false),
@@ -125,6 +127,8 @@ public class GraphParams extends Parameters
         setValue(ARGUMENT, "index");
         setValue(LABELS, new String[]{"x", "y"});
         setValue(ARGUMENT_RANGE, new float[]{0, 100});
+        
+        setValue(COMMON_RANGE, false);
         setValue(VALUE_RANGE, new float[]{0, 100});
     }
     
@@ -357,6 +361,17 @@ public class GraphParams extends Parameters
     public float[] getValueRange()
     {
         return (float[]) getValue(VALUE_RANGE);
+    }
+
+    public void setCommonRange(boolean cl)
+    {
+        setValue(COMMON_RANGE, cl);
+        fireParameterChanged(COMMON_RANGE);
+    }
+
+    public boolean isCommonRange()
+    {
+        return (Boolean) getValue(COMMON_RANGE);
     }
 
     public void setValueRange(float low, float up)
