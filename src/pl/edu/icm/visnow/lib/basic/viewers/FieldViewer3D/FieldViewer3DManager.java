@@ -889,6 +889,8 @@ public class FieldViewer3DManager implements DataProviderListener, GlobalParamsL
 
             float[] p = ((CustomOrthoPlaneChangedViewPanelEvent) e).getPoint();
             float[][] vv = ((CustomOrthoPlaneChangedViewPanelEvent) e).getVectors();
+            float[][][] b = ((CustomOrthoPlaneChangedViewPanelEvent) e).getBase();
+            dataProviderParams.setCustomOrthoPlanesBase(b);
             dataProviderParams.setCustomOrthoPlanesParams(p, vv);
 //            if (geometryParams.getInField() != null) {
 //                int[] p0 = geometryParams.getInField().getIndices(p[0], p[1], p[2]);
@@ -1323,7 +1325,7 @@ public class FieldViewer3DManager implements DataProviderListener, GlobalParamsL
                     dataProviderParams.getCustomOrthoPlanesPoint(),
                     dataProviderParams.getCustomOrthoPlanesVectors(),
                     dataProviderParams.getCustomOrthoPlanesExtents(a),
-                    dataProviderParams.getCustomOrthoPlanesBase(a)
+                    dataProviderParams.getCustomOrthoPlanesBase()
                 );
             }
 

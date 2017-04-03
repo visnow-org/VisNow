@@ -46,8 +46,9 @@ public class CustomOrthoPlaneChangedViewPanelEvent extends ViewPanelEvent
     private int axis = 0;
     private float[] point = new float[3];
     private float[][] vectors = new float[3][3];
+    private float[][][] base = new float[3][2][3];
 
-    public CustomOrthoPlaneChangedViewPanelEvent(Object source, int axis, float[] point, float[][] vectors)
+    public CustomOrthoPlaneChangedViewPanelEvent(Object source, int axis, float[] point, float[][] vectors, float[][][] base)
     {
         super(source);
         this.axis = axis;
@@ -55,6 +56,9 @@ public class CustomOrthoPlaneChangedViewPanelEvent extends ViewPanelEvent
             this.point[i] = point[i];
             for (int j = 0; j < 3; j++) {
                 this.vectors[i][j] = vectors[i][j];
+                for (int k = 0; k < 2; k++) {
+                    this.base[i][k][j] = base[i][k][j];
+                }
             }
         }
     }
@@ -86,7 +90,7 @@ public class CustomOrthoPlaneChangedViewPanelEvent extends ViewPanelEvent
     }
 
     /**
-     * @param vector the vector to set
+     * @param vectors the vector to set
      */
     public void setVectors(float[][] vectors)
     {
@@ -96,7 +100,12 @@ public class CustomOrthoPlaneChangedViewPanelEvent extends ViewPanelEvent
             }
         }
     }
-
+    
+    public float[][][] getBase()
+    {
+        return base;
+    }
+    
     /**
      * @return the axis
      */

@@ -1792,8 +1792,10 @@ public class DataProvider implements DataProviderParamsListener
                 upp[i] += affine[i][j] * affine[i][j];
             }
         }
-        customOrthoPlanes[axis].setPlaneParams(params.getCustomOrthoPlanesPoint(), params.getCustomOrthoPlanesVector(axis), axis, upp);
-
+        customOrthoPlanes[axis].setPlaneParams(params.getCustomOrthoPlanesPoint(), params.getCustomOrthoPlanesVectors(), axis, upp);
+//        customOrthoPlanes[axis].setPlaneParams(params.getCustomOrthoPlanesPoint(), params.getCustomOrthoPlanesVector(axis), axis, upp);
+        customOrthoPlanes[axis].setBase(params.getCustomOrthoPlanesBase(axis));
+        
         tmp = customOrthoPlanes[axis].getBase();
 //        if (axis == 0) {
 //            System.err.println("end base0: " + tmp[0][0] + ", " + tmp[0][1] + ", " + tmp[0][2]);
@@ -2013,8 +2015,8 @@ public class DataProvider implements DataProviderParamsListener
 
         }
         if (selector) {
-            System.out.println("xxxxxxxxxxxxxxxxxxxxxxx\t" + axis + ":\t" + b0[0][0] + "\t" + b0[0][1] + "\t" + b0[0][2] + ":\t" + lastB0[axis][0][0] + "\t" + lastB0[axis][0][1] + "\t" + lastB0[axis][0][2]);
-            System.out.println("xxxxxxxxxxxxxxxxxxxxxxx\t" + axis + ":\t" + b0[1][0] + "\t" + b0[1][1] + "\t" + b0[1][2] + ":\t" + lastB0[axis][1][0] + "\t" + lastB0[axis][1][1] + "\t" + lastB0[axis][1][2]);
+            System.err.println("xxxxxxxxxxxxxxxxxxxxxxx\t" + axis + ":\t" + b0[0][0] + "\t" + b0[0][1] + "\t" + b0[0][2] + ":\t" + lastB0[axis][0][0] + "\t" + lastB0[axis][0][1] + "\t" + lastB0[axis][0][2]);
+            System.err.println("xxxxxxxxxxxxxxxxxxxxxxx\t" + axis + ":\t" + b0[1][0] + "\t" + b0[1][1] + "\t" + b0[1][2] + ":\t" + lastB0[axis][1][0] + "\t" + lastB0[axis][1][1] + "\t" + lastB0[axis][1][2]);
         }
 
         isUsed[axis] = true;

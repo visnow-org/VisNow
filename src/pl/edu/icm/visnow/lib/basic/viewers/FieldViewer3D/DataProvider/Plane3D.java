@@ -130,11 +130,20 @@ public class Plane3D
         setPlaneParams(p, v, 0, new float[]{1, 1, 1});
     }
 
+    float[] lastPoint = new float[3];
+
     public void setPlaneParams(float[] p, float[] v, int axis, float[] upp)
     {
         for (int i = 0; i < 3; i++) {
             vect[i] = v[i];
             point[i] = p[i];
+//            System.out.print(axis + ":\t"+v[i] + "\t");
+        }
+        System.out.println("");
+        if (currentBase0ReferenceAxis == -1) {
+            for (int i = 0; i < 3; i++) {
+                lastPoint[i] = point[i];
+            }
         }
         float vLen = 0;
         for (int i = 0; i < 3; i++) {
@@ -145,9 +154,187 @@ public class Plane3D
             vect[i] /= vLen;
         }
 
-        calculateBase(axis, upp);
+        boolean isPointChanged = false;
+        for (int i = 0; i < 3; i++) {
+            if (lastPoint[i] != point[i]) {
+                isPointChanged = true;
+                break;
+            }
+        }
+        if (!isPointChanged) {
+            calculateBase(axis, upp);
+        } else {
+            for (int i = 0; i < 3; i++) {
+                lastPoint[i] = point[i];
+            }
+        }
         calculateBaseExtents();
         update3DObject();
+    }
+
+    public float[][] vectors = new float[3][3];
+
+    public void setPlaneParams(float[] p, float[][] v, int axis, float[] upp)
+    {
+        for (int i = 0; i < 3; i++) {
+            for (int j = 0; j < 3; j++) {
+                vectors[i][j] = v[i][j];
+            }
+//            System.out.print(axis + ":\t" + v[axis][i] + "\t");
+            vect[i] = v[axis][i];
+            point[i] = p[i];
+        }
+//        System.out.println("");
+        if (currentBase0ReferenceAxis == -1) {
+            for (int i = 0; i < 3; i++) {
+                lastPoint[i] = point[i];
+            }
+        }
+        float vLen = 0;
+        for (int i = 0; i < 3; i++) {
+            vLen += vect[i] * vect[i];
+        }
+        vLen = (float) sqrt(vLen);
+        for (int i = 0; i < 3; i++) {
+            vect[i] /= vLen;
+        }
+
+        boolean isPointChanged = false;
+        for (int i = 0; i < 3; i++) {
+            if (lastPoint[i] != point[i]) {
+                isPointChanged = true;
+                break;
+            }
+        }
+        if (!isPointChanged) {
+//            calculateBase2(axis, upp);
+        } else {
+            for (int i = 0; i < 3; i++) {
+                lastPoint[i] = point[i];
+            }
+        }
+        calculateBaseExtents();
+        update3DObject();
+    }
+
+    float[][] lastVectors = new float[3][3];
+
+    private void calculateBase2(int axis, float[] upp)
+    {
+        int stationaryAxis = 0;
+        for (int i = 0; i < 3; i++) {
+            float sum = 0;
+            for (int j = 0; j < 3; j++) {
+                sum += abs(lastVectors[i][j] - vectors[i][j]);
+            }
+            if (sum < 0.00001) {
+                stationaryAxis = i;
+                System.out.println("stationary axis is " + i);
+            }
+
+        }
+        calculateBase(axis, upp);
+        /*
+        for (int i = 0; i < 3; i++) {
+            for (int j = 0; j < 3; j++) {
+                lastVectors[i][j] = vectors[i][j];
+
+            }
+        }
+
+        if (stationaryAxis == 0) {
+            if (axis == 1) {
+                for (int i = 0; i < 3; i++) {
+                    base[0][i] = vectors[0][i];
+                    base[1][i] = vectors[2][i];
+                }
+            } else if (axis == 2) {
+                for (int i = 0; i < 3; i++) {
+                    base[0][i] = vectors[0][i];
+                    base[1][i] = vectors[1][i];
+                }
+            }
+            currentBase0ReferenceAxis = 2;
+        } else if (stationaryAxis == 1) {
+            if (axis == 0) {
+                for (int i = 0; i < 3; i++) {
+                    base[0][i] = vectors[1][i];
+                    base[1][i] = vectors[2][i];
+                }
+            } else if (axis == 2) {
+                for (int i = 0; i < 3; i++) {
+                    base[0][i] = vectors[0][i];
+                    base[1][i] = vectors[1][i];
+                }
+            }
+            currentBase0ReferenceAxis = 0;
+        } else { //stat == 2
+            if (axis == 0) {
+                for (int i = 0; i < 3; i++) {
+                    base[0][i] = vectors[1][i];
+                    base[1][i] = vectors[2][i];
+                }
+            } else if (axis == 1) {
+                for (int i = 0; i < 3; i++) {
+                    base[0][i] = vectors[0][i];
+                    base[1][i] = vectors[2][i];
+                }
+            }
+            currentBase0ReferenceAxis = 1;
+        }
+        for (int i = 0; i < 2; i++) {
+            System.out.println("axis\t" + axis + ":\t" + base[i][0] + "\t" + base[i][1] + "\t" + base[i][2]);
+        }
+//        System.out.println();
+        for (int j = 0; j < 2; j++) {
+            float norm = 0;
+            for (int i = 0; i < 3; i++) {
+                norm += base[j][i] * base[j][i];
+            }
+            norm = (float) sqrt(norm);
+            for (int i = 0; i < 3; i++) {
+                base[j][i] = base[j][i] / norm;
+            }
+        }
+        /*
+        float[][] cartBase = {{1.0f, 0.0f, 0.0f},
+                              {0.0f, 1.0f, 0.0f},
+                              {0.0f, 0.0f, 1.0f}
+        };
+        if (axis == 0) {
+            for (int i = 0; i < 3; i++) {
+                base[0][i] = vectors[1][i];
+                base[1][i] = vectors[0][i];
+                currentBase0ReferenceAxis = 2;
+            }
+        } else if (axis == 1) {
+            for (int i = 0; i < 3; i++) {
+                base[0][i] = vectors[2][i];
+                base[1][i] = vectors[0][i];
+                currentBase0ReferenceAxis = 2;
+            }
+        } else {
+            for (int i = 0; i < 3; i++) {
+                base[0][i] = vectors[1][i];
+                base[1][i] = vectors[2][i];
+                currentBase0ReferenceAxis = 0;
+            }
+        }
+
+        float c;
+        for (int i = 0; i < 3; i++) {
+            //iloczyn skalarny cosinus
+//            c = (vect[0] * cartBase[i][0] + vect[1] * cartBase[i][1] + vect[2] * cartBase[i][2]) / (float) sqrt(vect[0] * vect[0] + vect[1] * vect[1] + vect[2] * vect[2]);
+            c = (vect[0] * cartBase[i][0] + vect[1] * cartBase[i][1] + vect[2] * cartBase[i][2]) / (vect[0] * vect[0] + vect[1] * vect[1] + vect[2] * vect[2]);
+            for (int j = 0; j < 3; j++) {
+//                tmp[i][j] = cartBase[i][j] - vect[j] * c;
+//                tmpNorm[i] += tmp[i][j] * tmp[i][j];
+            }
+//            tmpNorm[i] = (float) sqrt(tmpNorm[i]);
+//            System.out.println(tmpNorm[i]);
+        }
+         */
+
     }
 
     private void calculateBase()
@@ -157,6 +344,7 @@ public class Plane3D
 
     float[] lastBase0 = new float[3];
     float[] lastBase1 = new float[3];
+    float[] lastVect = new float[3];
 
     private void calculateBase(int axis, float[] upp)
     {
@@ -226,26 +414,108 @@ public class Plane3D
 //        
         float[][] tmp = new float[3][3];
         float[] tmpNorm = new float[3];
+//        float[][] cast = new float[3][3];
+//        float[] castNorm = new float[3];
+//        float vectNorm = 1;
+        int[] orientation = new int[3];
 
         float[][] cartBase = {{1.0f, 0.0f, 0.0f},
                               {0.0f, 1.0f, 0.0f},
                               {0.0f, 0.0f, 1.0f}
         };
         float c;
+        float lastC;
+        float angleC;
+        float angleLastC;
 
+//        float[] cosn =  new float[3];
+        System.out.println(axis + ":");
+//        System.out.println(axis + ":\tvector\t" + vect[0] + "\t" + vect[1] + "\t" + vect[2]);
         for (int i = 0; i < 3; i++) {
             //iloczyn skalarny cosinus
-//            c = (vect[0] * cartBase[i][0] + vect[1] * cartBase[i][1] + vect[2] * cartBase[i][2]) / (float) sqrt(vect[0] * vect[0] + vect[1] * vect[1] + vect[2] * vect[2]);
+//            cosn[i] = (vect[0] * cartBase[i][0] + vect[1] * cartBase[i][1] + vect[2] * cartBase[i][2]) / (float) sqrt(vect[0] * vect[0] + vect[1] * vect[1] + vect[2] * vect[2]);
             c = (vect[0] * cartBase[i][0] + vect[1] * cartBase[i][1] + vect[2] * cartBase[i][2]) / (vect[0] * vect[0] + vect[1] * vect[1] + vect[2] * vect[2]);
+            lastC = (lastVect[0] * cartBase[i][0] + lastVect[1] * cartBase[i][1] + lastVect[2] * cartBase[i][2]) / (lastVect[0] * lastVect[0] + lastVect[1] * lastVect[1] + lastVect[2] * lastVect[2]);
             tmpNorm[i] = 0.0f;
             for (int j = 0; j < 3; j++) {
                 tmp[i][j] = cartBase[i][j] - vect[j] * c;
                 tmpNorm[i] += tmp[i][j] * tmp[i][j];
+
+//                cast[i][j] = vect[j] * c;
+//                castNorm[i] += cast[i][j] * cast[i][j];
+//                vectNorm += vect[j] * vect[j];
+//                System.out.print(cast[i][j] + "\t" + vect[j] + "\t");
             }
+//            cosn[i] = c / 
+//            System.out.println("");
             tmpNorm[i] = (float) sqrt(tmpNorm[i]);
-//            System.out.println(tmpNorm[i]);
+            orientation[i] = (int) Math.signum(c);
+//            System.out.print(orientation[i] + "\t");
+
+            angleC = (float) (acos(c / (vect[0] * vect[0] + vect[1] * vect[1] + vect[2] * vect[2])) * 180.0 / PI);
+            angleLastC = (float) (acos(lastC / (lastVect[0] * lastVect[0] + lastVect[1] * lastVect[1] + lastVect[2] * lastVect[2])) * 180.0 / PI);
+//            System.out.println("angles\t" + i + ":\t" + angleC + "\t" + angleLastC);
+//            castNorm[i] = (float) sqrt(castNorm[i]);
+//            vectNorm = (float) sqrt(vectNorm);
+//            System.out.println("orient "+ axis + ":\t"  + i);
+//            for (int j = 0; j < 3; j++) {
+//                orientation[i][j] = (cast[i][j] / castNorm[i]) / (vect[j] / vectNorm);
+//                System.out.print(orientation[i][j] + "\t");
+//            }
+
+//            System.out.println(tmp[i][0] + "\t" + tmp[i][1] + "\t" + tmp[i][2]);
+        }
+        System.out.println("");
+
+        for (int i = 0; i < 3; i++) {
+            lastVect[i] = vect[i];
         }
 
+        float[] sinn = new float[3];
+        float veclen = (float) sqrt(vect[0] * vect[0] + vect[1] * vect[1] + vect[2] * vect[2]);
+
+        float maxval = -Float.MAX_VALUE;
+        int maxii = 0;
+
+        System.out.print("cosn\t");
+        for (int i = 0; i < sinn.length; i++) {
+//            sinn[i] = vect[i] / veclen;
+//            sinn[i] = (float) Math.asin(sinn[i]);
+            if (vect[i] > maxval) {
+                maxii = i;
+                maxval = vect[i];
+            }
+
+//            System.out.print(sinn[i] * 180 / PI + "\t");
+
+        }
+//        if (maxii == 0)
+//            System.out.print("x");
+//        else if (maxii == 1)
+//            System.out.print("y");
+//        else if (maxii == 2)
+//            System.out.print("z");
+
+//            System.out.print("z");
+//        if(abs(sinn[0]) < PI / 4 && abs(sinn[2]) < PI / 4 && abs(sinn[1]) > PI / 4)
+//            System.out.print("y");
+//        if(abs(sinn[1]) < PI / 4 && abs(sinn[2]) < PI / 4 && abs(sinn[0]) > PI / 4)
+//            System.out.print("x");
+//        else
+//            System.out.print("other");
+//        if(sinn[2] < PI / 4 || sinn[2] > 3 * PI / 4)
+//            System.out.print("z");
+//        else if(sinn[1] < PI / 4 || sinn[1] > 3 * PI / 4)
+//            System.out.print("y");
+//        else if(sinn[0] < PI / 4 || sinn[0] > 3 * PI / 4)
+//            System.out.print("x");
+//        else
+//            System.out.print("other");
+        System.out.println();
+        // TODO: trzeba ocenić zgodność kierunku vect z rzutów kierunków kartezjańskich na vect v i porównać jako osobne casy. W każdym z tych przypadków wektory bazowe powinny się inaczej liczyć
+
+//        if(orientation[0]){
+//        }
         float[] normm = new float[3];
 
         for (int i = 0; i < 3; i++) {
@@ -263,8 +533,7 @@ public class Plane3D
 //        if(axis == 0)
 //        System.out.println(asin(rr));
 
-        boolean[] minus = new boolean[]{false, false, false};
-
+//        boolean[] minus = new boolean[]{false, false, false};
         if (currentBase0ReferenceAxis == -1) {
 //            float max = min(tmpNorm[0], min(tmpNorm[1], tmpNorm[2]));
             float max = max(tmpNorm[0], max(tmpNorm[1], tmpNorm[2]));
@@ -277,10 +546,11 @@ public class Plane3D
             }
             currentBase0ReferenceAxis = maxi;
             for (int i = 0; i < 3; i++) {
-                lastBase1[i] = base[0][i];
+                lastBase0[i] = base[0][i];
                 lastBase1[i] = base[1][i];
             }
-        } else {
+
+        } else if (true) {
             //policzyć kąty między starym base[0] a tmp[i] i wybrać najmniejszy z przedziału 0-90            
             //PRAWIE... :(
             //nie działa :(
@@ -307,189 +577,150 @@ public class Plane3D
                 angle = (float) acos(s / (v1norm * v2norm));
                 w = (float) sqrt(w);
                 angle2 = (float) asin(w / (v1norm * v2norm));
-//                if (s < 0)
-//angle=-angle;
-//                    angle = (float) PI -angle;
-//                if (angle > PI / 2.0 && angle < PI)
-//                    angle = (float) PI - angle;
 
-                if (angle < 0) { // kąt jest zawsze nieujemny - cos mówi że wektor jest w pierwszej lub czwartej ćwiertce
-                    System.out.println("MINUSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSs");
+                if (s < 0 && w < 0) {
+//                    for (int i = 0; i < 3; i++) {
+//                        tmp[j][i] = -tmp[j][i];
+//                    }
                 }
-//                    if(s > 0 && w > 0)
-//                        System.out.println(axis + "\t" + j + "\t" + "I");
-//                    else if(s > 0 && w < 0)
-//                        System.out.println(axis + "\t" + j + "\t" + "II");
-//                    else if(s < 0 && w < 0)
-//                        System.out.println(axis + "\t" + j + "\t" + "III");
-//                    else
-//                        System.out.println(axis + "\t" + j + "\t" + "IV");
-//                    System.out.println(axis+"\t"+j+"\t"+w+"\t" + s);
+//                    angle -= Math.PI;
+//                    angle -= Math.PI / 2;
+//                if (angle < 0) { // kąt jest zawsze nieujemny - cos mówi że wektor jest w pierwszej lub czwartej ćwiertce
+//                    System.out.println("MINUSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSs");
+//                }
 
-                if (/*angle > -Math.PI / 2 &&*/(angle < Math.PI / 2 /*- 0.001 || angle > Math.PI/2 + 0.001*/) && (abs(angle) < minAngle /*|| PI - abs(angle) < minAngle*/)) {
+                if (s < 0)
+                    angle = -angle;
+                if (angle > -Math.PI / 2 && (angle < Math.PI / 2 /*- 0.001 || angle > Math.PI/2 + 0.001*/) && (abs(angle) < minAngle /*|| PI - abs(angle) < minAngle*/)) {
 //                if (/*angle > -Math.PI / 2 &&*/(angle < Math.PI / 2 /*- 0.001 || angle > Math.PI/2 + 0.001*/) && (abs(angle) < minAngle /*|| PI - abs(angle) < minAngle*/)) {
                     minAngle = abs(angle);
-//                if (angle2 < Math.PI / 2 &&abs(angle2) < minAngle) {
-//                    minAngle = abs(angle2);
-//                    if( PI - abs(angle) < minAngle)
-//                        minAngle = 2 * (float) PI - abs(angle);
-//                     if(currentBase0ReferenceAxis != j){
-//                         System.out.println(axis + "\tdifferent axxixxxxss \t" + currentBase0ReferenceAxis + " \t" + j);
-//                     }
                     currentBase0ReferenceAxis = j;
                 }
                 if (angle > Math.PI / 2 + 0.01) {
-                    minus[j] = true;
+//                    minus[j] = true;
                 }
-//                if (minus[j])
-//                    System.err.println(axis + "\t" + j + ":\t------");
-//                else
-//                    System.err.println(axis + "\t" + j + ":\t++++++++");
-//                    if(j == 0)
-//                        currentBase0ReferenceAxis = 1;
-//                    else
-//                        currentBase0ReferenceAxis = 0;
-//                }
 
                 if (axis == 0) {
-                    System.err.println("" + this.toString() + "\t axis " + axis + ": s=" + s + " angle_to_axis_" + j + "=" + angle + "\t\t angle2=  " + angle2 + "\t base" + currentBase0ReferenceAxis + "\t" + minus);
+                    System.err.println("" + this.toString() + "\t axis " + axis + ": s=" + s + " angle_to_axis_" + j + "=" + angle + "\t\t angle2=  " + angle2 + "\t base" + currentBase0ReferenceAxis + "\t");
                 }
             }
-
-//            float minDist = Float.MAX_VALUE;
-//            boolean minus = false;
-//            int newCurrentBase0ReferenceAxis = currentBase0ReferenceAxis;
-//            float dist = 0.0f;
-//            for (int j = 0; j < 3; j++) {
-//                for (int i = 0; i < 3; i++) {
-//                    dist+= pow(base[0][i] - tmp[j][i],2);
-//                }
-//                dist = (float) sqrt(dist);
-//                if (/*j != axis &&*/ dist < minDist){
-//                    minDist = dist;
-//                    newCurrentBase0ReferenceAxis = j;
-//                }
-//                for (int i = 0; i < 3; i++) {
-//                    dist+= pow(base[0][i] + tmp[j][i],2);
-//                }
-//                dist = (float) sqrt(dist);
-//                if (/*j != axis &&*/ dist < minDist){
-//                    minDist = dist;
-//                    newCurrentBase0ReferenceAxis = j;
-//                    minus = true;
-//                }
-//            }
-//            currentBase0ReferenceAxis = newCurrentBase0ReferenceAxis;
-//            
-//            System.out.println(newCurrentBase0ReferenceAxis);
             if (currentBase0ReferenceAxis == -1) {
                 System.err.println("ERROR in evaluating plane base. This should not happen. Fallback to default.");
                 currentBase0ReferenceAxis = 0;
             }
-        }
-//                currentBase0ReferenceAxis = 1;
+        } else {
+            float a01 = 0, a02 = 0, a12 = 0;
+            float a0N = 0, a1N = 0, a2N = 0;
+            for (int i = 0; i < 3; i++) {
+                a01 += tmp[0][i] * tmp[1][i];
+                a02 += tmp[0][i] * tmp[2][i];
+                a12 += tmp[1][i] * tmp[2][i];
+                a0N += tmp[0][i] * tmp[0][i];
+                a1N += tmp[1][i] * tmp[1][i];
+                a2N += tmp[2][i] * tmp[2][i];
+            }
+            a0N = (float) sqrt(a0N);
+            a1N = (float) sqrt(a1N);
+            a2N = (float) sqrt(a2N);
+            a01 = (float) (acos(a01 / (a0N * a1N)) * 180 / Math.PI);
+            a02 = (float) (acos(a02 / (a0N * a2N)) * 180 / Math.PI);
+            a12 = (float) (acos(a12 / (a1N * a2N)) * 180 / Math.PI);
+            System.out.println("a01\t" + a01 + "\ta02\t" + a02 + "\ta12\t" + a12);
+            //ttt
+            if (orientation[0] == 1 && orientation[1] == 0 && orientation[2] == 0) {
+                currentBase0ReferenceAxis = 0;
+            } else if (orientation[0] == 0 && orientation[1] == 1 && orientation[2] == 0) {
+                currentBase0ReferenceAxis = 1;
+            } else if (orientation[0] == 0 && orientation[1] == 0 && orientation[2] == 1) {
+                currentBase0ReferenceAxis = 2;
+            } else if (orientation[0] >= 0 && orientation[1] >= 0 && orientation[2] >= 0) {
+                float maxx = max(tmpNorm[0], max(tmpNorm[1], tmpNorm[2]));
+//                int maxxi = 0;
+//                for (int i = 0; i < 3; i++) {
+//                    if (tmpNorm[i] == maxx && i!= 1) {
+//                        maxxi = i;
+//                        break;
+//                    }
+//                }
 
-//        if(axis == 0)
-//        System.out.println(currentBase0ReferenceAxis);
+//                currentBase0ReferenceAxis = maxxi;               
+                currentBase0ReferenceAxis = 0;
+//                currentBase0ReferenceAxis = 2;               
+
+            } else if (orientation[0] >= 0 && orientation[1] < 0 && orientation[2] >= 0) {
+                for (int i = 0; i < 3; i++) {
+                    for (int j = 0; j < 3; j++) {
+                        tmp[i][j] = -tmp[i][j];
+                    }
+                }
+                currentBase0ReferenceAxis = 1;
+
+            } else if (orientation[0] < 0 && orientation[1] >= 0 && orientation[2] >= 0) { //-1,1,1
+                currentBase0ReferenceAxis = 1;
+            } else if (orientation[0] < 0 && orientation[1] < 0 && orientation[2] >= 0) {
+                currentBase0ReferenceAxis = 0;
 //                currentBase0ReferenceAxis = 1;
-//        float[][] newBase = new float[2][3];
-//
-//        float minAngle = Float.MAX_VALUE;
-//        float angle, s, v1norm, v2norm;
-//        for (int i = 0; i < 3; i++) {
-//            newBase[0] = tmp[i];
-//            newBase[1][0] = vect[2] * base[0][1] - vect[1] * base[0][2];
-//            newBase[1][1] = vect[0] * base[0][2] - vect[2] * base[0][0];
-//            newBase[1][2] = vect[1] * base[0][0] - vect[0] * base[0][1];
-//
-//            s = 0;
-//            v1norm = 0;
-//            v2norm = 0;
-//            float ss = (base[0][0] * newBase[0][0] + base[0][1] * newBase[0][1] + base[0][2] * newBase[0][2]);
-//            ss /= (base[0][0] * base[0][0] + base[0][1] * base[0][1] + base[0][2] + base[0][2]) * (newBase[0][0] * newBase[0][0] + newBase[0][1] * newBase[0][1] + newBase[0][2] + newBase[0][2]);
-////            for (int k = 0; k < 2; k++) {
-////                s += base[k][i] * newBase[k][i];
-//////                    s += vect[i] * tmp[j][i];
-////                v1norm += base[k][i] * base[k][i];
-////                v2norm += newBase[k][i] * newBase[k][i];
-////            }
-////            v1norm = (float) sqrt(v1norm);
-////            v2norm = (float) sqrt(v2norm);
-//            angle = (float) acos(ss);
-//            if (ss < 0)
-//                angle = -angle;
-////            System.err.println("" + this.toString() + ": s=" + ss + " angle_to_axis_" + i + "=" + angle);
-//            if (angle > -Math.PI / 2 && angle < Math.PI / 2 && abs(angle) < minAngle) {
-//                minAngle = abs(angle);
-////                currentBase0ReferenceAxis = i;
-//            }
-//        }
-//        for (int i = 0; i < 3; i++) {
-//            base[0] = tmp[i];
-//            base[1][0] = vect[2] * base[0][1] - vect[1] * base[0][2];
-//            base[1][1] = vect[0] * base[0][2] - vect[2] * base[0][0];
-//            base[1][2] = vect[1] * base[0][0] - vect[0] * base[0][1];
-//        }
-//        System.out.println(axis + ":\t" + base[0][0] + "\t" + base[0][1] + "\t" + base[0][2] + "\t" + base[1][0] + "\t" + base[1][1] + "\t" + base[1][2]);
-//        base[0] = tmp[currentBase0ReferenceAxis];
-//        if (axis == 0 || axis == 1) {
-//            System.out.println("BASEEEEEE" + axis + ":\t" + base[0][0] + "\t" + base[0][1] + "\t" + base[0][2] + "\t" + base[1][0] + "\t" + base[1][1] + "\t" + base[1][2]);
-////            System.out.println("LASTBASEE" + axis + ":\t" + lastBase[]);
-//            System.out.println("TMPPPPPPP" + axis + ":\t" + tmp[0][0] + "\t" + tmp[0][1] + "\t" + tmp[0][2] + "\t" + tmp[1][0] + "\t" + tmp[1][1] + "\t" + tmp[1][2]);
-//        }
+            } else if (orientation[0] >= 0 && orientation[1] >= 0 && orientation[2] < 0) {
+                currentBase0ReferenceAxis = 0;
+            } else if (orientation[0] >= 0 && orientation[1] < 0 && orientation[2] < 0) {
+                for (int i = 0; i < 3; i++) {
+                    for (int j = 0; j < 3; j++) {
+                        tmp[i][j] = -tmp[i][j];
+                    }
+                }
+                currentBase0ReferenceAxis = 1;
+            } else if (orientation[0] < 0 && orientation[1] >= 0 && orientation[2] < 0) {
+                currentBase0ReferenceAxis = 1;
+            } else if (orientation[0] < 0 && orientation[1] < 0 && orientation[2] < 0) {
+                currentBase0ReferenceAxis = 1;
+            }
+
+        }
+
         for (int i = 0; i < 3; i++) {
             base[0][i] = tmp[currentBase0ReferenceAxis][i];
         }
+
+//        int cur = -100;
+//        float minDist = Float.MAX_VALUE;
+//        float sign = 1.0f;
 //        for (int i = 0; i < 3; i++) {
-//            if (abs(base[0][i] - tmp[currentBase0ReferenceAxis][i]) > abs(base[0][i])) {
-//                base[0][i] = -base[0][i];
+//            float distu = 0;
+//            float distl = 0;
+//            for (int j = 0; j < 3; j++) {
+//                distu += (tmp[i][j] - lastBase0[j]) * (tmp[i][j] - lastBase0[j]);
+//                distl += (-tmp[i][j] - lastBase0[j]) * (-tmp[i][j] - lastBase0[j]);
+//            }
+//            if (distu < minDist) {
+//                minDist = distu;
+//                cur = i;
+//                sign = 1.0f;
+//            }
+//            if (distl < minDist) {
+//                minDist = distl;
+//                cur = i;
+//                sign = -1.0f;
 //            }
 //        }
-
-//        if (minus) {
-//            base[0][0] = -base[0][0];
-//            if (axis == 0) {
-//                base[0][1] = -base[0][1];
-//                base[0][2] = -base[0][2];
-//            }
-//            if (axis == 1) {
-//                base[0][0] = -base[0][0];
-//            base[0][2] = -base[0][2];
+//
+//        if (cur != -100) {
+//            currentBase0ReferenceAxis = cur;
+//            for (int i = 0; i < 3; i++) {
+//                base[0][i] = sign * tmp[cur][i];
 //            }
 //        }
-        if (minus[0]) {
-//            base[0][0] = -base[0][0];
-//            base[0][1] = -base[0][1];
-//            base[0][2] = -base[0][2];
-            if (currentBase0ReferenceAxis == 0) {
-//                base[0] = tmp[1];
-            } else {
-//                base[0] = tmp[0];
-            }
-        }
-        if (minus[1]) {
-//            base[0][0] = -base[0][0];
-//            base[0][1] = -base[0][1];
-//            base[0][2] = -base[0][2];
-            if (currentBase0ReferenceAxis == 0) {
-//                base[0] = tmp[1];
-            } else {
-//                base[0] = tmp[0];
-            }
-        }
-
-//        if(abs(vect[2]) > 0.00011f)
-//            System.out.println("not ze");
         base[1][0] = vect[2] * base[0][1] - vect[1] * base[0][2];
         base[1][1] = vect[0] * base[0][2] - vect[2] * base[0][0];
 ////        base[1][1] = -base[1][1];
         base[1][2] = vect[1] * base[0][0] - vect[0] * base[0][1];
 
-        
+        float MIN = 0.001f;
         boolean isChanged0 = false, isChanged1 = false;
         for (int i = 0; i < 3; i++) {
-            if (abs(base[0][i] - lastBase0[i]) > abs(base[0][i]) + .001) {
+            if (abs(base[0][i] - lastBase0[i]) > MIN && ((base[0][i] > 0 && lastBase0[i] < 0) || (base[0][i] < 0 && lastBase0[i] > 0))) {
+//            if (abs(base[0][i] - lastBase0[i]) > abs(base[0][i]) + MIN && abs(base[0][i] - lastBase0[i]) > abs(lastBase0[i]) + MIN) {
 //                base[0][i] = -base[0][i];
+
                 isChanged0 = true;
             }
 //            lastBase0[i] = base[0][i];
@@ -540,6 +771,10 @@ public class Plane3D
                 v2norm = (float) sqrt(v2norm);
                 angle = (float) acos(s / (v1norm * v2norm));
                 w = (float) sqrt(w);
+
+//                if (s < 0)
+//                    angle -= Math.PI / 2;
+//                    angle = -angle;
                 angle2 = (float) asin(w / (v1norm * v2norm));
                 if (/*angle > -Math.PI / 2 &&*/(angle < Math.PI / 2 /*- 0.001 || angle > Math.PI/2 + 0.001*/) && (abs(angle) < minAngle /*|| PI - abs(angle) < minAngle*/)) {
 //                if (/*angle > -Math.PI / 2 &&*/(angle < Math.PI / 2 /*- 0.001 || angle > Math.PI/2 + 0.001*/) && (abs(angle) < minAngle /*|| PI - abs(angle) < minAngle*/)) {
@@ -561,9 +796,11 @@ public class Plane3D
         }
 
         for (int i = 0; i < 3; i++) {
-            if (abs(base[1][i] - lastBase1[i]) > abs(base[1][i]) + .001) { //todo: trzeba pomyśleć jeszcze nad warunkiem
+            if (abs(base[1][i] - lastBase1[i]) > MIN && ((base[1][i] > 0 && lastBase1[i] < 0) || (base[1][i] < 0 && lastBase1[i] > 0))) { //todo: trzeba pomyśleć jeszcze nad warunkiem
+//            if (abs(base[1][i] - lastBase1[i]) > abs(base[1][i]) + MIN && abs(base[1][i] - lastBase1[i]) > abs(lastBase1[i]) + MIN) { //todo: trzeba pomyśleć jeszcze nad warunkiem
 //                base[1][i] = -base[1][i];
-                isChanged1 = true;
+
+//                isChanged1 = true;
             }
 //            lastBase0[i] = base[0][i];
 
@@ -579,10 +816,20 @@ public class Plane3D
         }
 
 //        if (axis == 0 || axis == 1) {
-            System.out.println("BASEEEEEE" + axis + ":\t" + base[0][0] + "\t" + base[0][1] + "\t" + base[0][2] + "\t" + base[1][0] + "\t" + base[1][1] + "\t" + base[1][2]);
-            System.out.println("LASTBASEE" + axis + ":\t" + lastBase0[0] + "\t" + lastBase0[1] + "\t" + lastBase0[2] + "\t" + lastBase1[0] + "\t" + lastBase1[1] + "\t" + lastBase1[2]);
+        System.out.println("BASEEEEEE" + axis + ":\t" + base[0][0] + "\t" + base[0][1] + "\t" + base[0][2] + "\t" + base[1][0] + "\t" + base[1][1] + "\t" + base[1][2] + "\t" + currentBase0ReferenceAxis);
+        System.out.println("LASTBASEE" + axis + ":\t" + lastBase0[0] + "\t" + lastBase0[1] + "\t" + lastBase0[2] + "\t" + lastBase1[0] + "\t" + lastBase1[1] + "\t" + lastBase1[2]);
 //            System.out.println("TMPPPPPPP" + axis + ":\t" + tmp[0][0] + "\t" + tmp[0][1] + "\t" + tmp[0][2] + "\t" + tmp[1][0] + "\t" + tmp[1][1] + "\t" + tmp[1][2]);
 //        }
+//        for (int i = 0; i < 3; i++) {//lastBase
+//            float dist = 0;
+//            for (int j = 0; j < 3; j++) {
+//                for (int k = 0; k < 3; k++) {
+//                dist += lastBase0[i] 
+//                    
+//                }
+//            }
+//        }
+
         for (int i = 0; i < 3; i++) {
             lastBase0[i] = base[0][i];
             lastBase1[i] = base[1][i];
@@ -601,6 +848,20 @@ public class Plane3D
             }
         }
 
+    }
+    
+    public void setBase(float[][] base){
+        this.base = base;
+        for (int j = 0; j < 2; j++) {
+            float norm = 0;
+            for (int i = 0; i < 3; i++) {
+                norm += base[j][i] * base[j][i];
+            }
+            norm = (float) sqrt(norm);
+            for (int i = 0; i < 3; i++) {
+                base[j][i] = base[j][i] / norm;
+            }
+        }
     }
 
     public float[][] getBase()
