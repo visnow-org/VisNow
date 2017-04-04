@@ -41,7 +41,6 @@ package pl.edu.icm.visnow.lib.basic.writers.FieldWriter;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
 import pl.edu.icm.jscic.Field;
-import pl.edu.icm.jscic.RegularField;
 import pl.edu.icm.visnow.engine.core.InputEgg;
 import pl.edu.icm.visnow.engine.core.LinkFace;
 import pl.edu.icm.visnow.engine.core.ModuleCore;
@@ -98,16 +97,15 @@ public class FieldWriter extends ModuleCore
         if (fromParams) {
             if (getInputFirstValue("inField") != null) {
                 Field inField = ((VNField) getInputFirstValue("inField")).getField();
-                if (inField instanceof RegularField) {
-                    core.setInField((RegularField) inField);
-                    core.recalculate();
-                    //TODO: show result message
-                    //                    if (result) {
-                    //                        VisNow.get().userMessageSend(FieldWriter.this, "Field successfully written", "", Level.INFO);
-                    //                    } else {
-                    //                        VisNow.get().userMessageSend(FieldWriter.this, "Error writing field", "", Level.ERROR);
-                    //                    }
-                }
+                core.setInField(inField);
+                core.recalculate();
+                //TODO: show result message
+                //                    if (result) {
+                //                        VisNow.get().userMessageSend(FieldWriter.this, "Field successfully written", "", Level.INFO);
+                //                    } else {
+                //                        VisNow.get().userMessageSend(FieldWriter.this, "Error writing field", "", Level.ERROR);
+                //                    }
+
             }
         }
         fromParams = false;

@@ -56,10 +56,10 @@ public class VisNowFieldWriter
 
     public static boolean writeField(Field field, String path)
     {
-        return writeField(field, path, false, false, false);
+        return writeField(field, path, false, false);
     }
 
-    public static boolean writeField(Field field, String path, boolean serialized, boolean ascii, boolean avs)
+    public static boolean writeField(Field field, String path, boolean serialized, boolean ascii)
     {
         if (serialized) {
             try (BufferedOutputStream bout = new BufferedOutputStream(new FileOutputStream(path)); ObjectOutputStream o = new ObjectOutputStream(bout)) {
@@ -71,9 +71,9 @@ public class VisNowFieldWriter
             }
         } else {
             if (field instanceof RegularField)
-                return new VisNowRegularFieldWriterCore((RegularField) field, new pl.edu.icm.visnow.lib.basic.writers.FieldWriter.Params(path, serialized, ascii, avs)).writeField();
+                return new VisNowRegularFieldWriterCore((RegularField) field, new pl.edu.icm.visnow.lib.basic.writers.FieldWriter.Params(path, serialized, ascii)).writeField();
             else if (field instanceof IrregularField)
-                return new VisNowIrregularFieldWriterCore((IrregularField) field, new pl.edu.icm.visnow.lib.basic.writers.FieldWriter.Params(path, serialized, ascii, avs)).writeField();
+                return new VisNowIrregularFieldWriterCore((IrregularField) field, new pl.edu.icm.visnow.lib.basic.writers.FieldWriter.Params(path, serialized, ascii)).writeField();
         }
         return false;
     }

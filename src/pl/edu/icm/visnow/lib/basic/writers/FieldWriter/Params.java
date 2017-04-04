@@ -51,21 +51,20 @@ public class Params extends Parameters
         new ParameterEgg<String>(String.class, "fileName", ParameterType.dependent, ""),
         new ParameterEgg<Boolean>(Boolean.class, "serialized", ParameterType.dependent, true),
         new ParameterEgg<Boolean>(Boolean.class, "ascii", ParameterType.dependent, false),
-        new ParameterEgg<Boolean>(Boolean.class, "singleFile", ParameterType.dependent, false),
-        new ParameterEgg<Boolean>(Boolean.class, "AVS", ParameterType.dependent, false),};
+        new ParameterEgg<Boolean>(Boolean.class, "singleFile", ParameterType.dependent, false)
+    };
 
     public Params()
     {
         super(eggs);
     }
 
-    public Params(String path, boolean serialized, boolean ascii, boolean avsFormat)
+    public Params(String path, boolean serialized, boolean ascii)
     {
         super(eggs);
         setFileName(path);
         setSerialized(serialized);
         setAscii(ascii);
-        setAVS(avsFormat);
     }
 
     public String getFileName()
@@ -108,13 +107,4 @@ public class Params extends Parameters
         setValue("singleFile", singleFile);
     }
 
-    public boolean isAVS()
-    {
-        return (Boolean) getValue("AVS");
-    }
-
-    public void setAVS(boolean AVS)
-    {
-        setValue("AVS", AVS);
-    }
 }

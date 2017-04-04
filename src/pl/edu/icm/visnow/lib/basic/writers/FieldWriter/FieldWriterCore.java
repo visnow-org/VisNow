@@ -5,8 +5,9 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.ObjectOutputStream;
 import pl.edu.icm.jscic.Field;
+import pl.edu.icm.jscic.IrregularField;
 import pl.edu.icm.jscic.RegularField;
-import pl.edu.icm.visnow.lib.utils.io.AVSRegularFieldWriterCore;
+import pl.edu.icm.visnow.lib.utils.io.VisNowIrregularFieldWriterCore;
 import pl.edu.icm.visnow.lib.utils.io.VisNowRegularFieldWriterCore;
 
 /**
@@ -18,7 +19,7 @@ public class FieldWriterCore
 
     private final Params params;
 
-    private RegularField inField;
+    private Field inField;
 
     //FIXME: no field schema testing ... modules may be incorrectly connected now (in Unicore wizard).
     //TODO: inField is of type Field in module.xml - fix it!
@@ -48,7 +49,7 @@ public class FieldWriterCore
         return params;
     }
 
-    public void setInField(RegularField inField)
+    public void setInField(Field inField)
     {
         this.inField = inField;
     }
@@ -57,7 +58,7 @@ public class FieldWriterCore
     {
         boolean result;
         if (params.isSerialized()) {
-                try (BufferedOutputStream bout = new BufferedOutputStream(new FileOutputStream(params.getFileName())); ObjectOutputStream o = new ObjectOutputStream(bout)) {
+            try (BufferedOutputStream bout = new BufferedOutputStream(new FileOutputStream(params.getFileName())); ObjectOutputStream o = new ObjectOutputStream(bout)) {
                 o.writeObject(inField);
                 o.close();
                 result = true;
@@ -65,11 +66,10 @@ public class FieldWriterCore
                 result = false;
             }
         } else {
-            if (params.isAVS()) {
-                result = new AVSRegularFieldWriterCore((RegularField) inField, params).writeField();
-            } else {
+            if (inField instanceof RegularField)
                 result = new VisNowRegularFieldWriterCore((RegularField) inField, params).writeField();
-            }
+            else if (inField instanceof IrregularField)
+                result = new VisNowIrregularFieldWriterCore((IrregularField) inField, params).writeField();
         }
 
         //TODO: return result by exception, by inner status, by return value
