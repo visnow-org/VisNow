@@ -49,6 +49,7 @@ public class Params extends Parameters
 
     private static ParameterEgg[] eggs = new ParameterEgg[]{
         new ParameterEgg<String>(String.class, "fileName", ParameterType.dependent, ""),
+        new ParameterEgg<Boolean>(Boolean.class, "serialized", ParameterType.dependent, true),
         new ParameterEgg<Boolean>(Boolean.class, "ascii", ParameterType.dependent, false),
         new ParameterEgg<Boolean>(Boolean.class, "singleFile", ParameterType.dependent, false),
         new ParameterEgg<Boolean>(Boolean.class, "AVS", ParameterType.dependent, false),};
@@ -58,10 +59,11 @@ public class Params extends Parameters
         super(eggs);
     }
 
-    public Params(String path, boolean ascii, boolean avsFormat)
+    public Params(String path, boolean serialized, boolean ascii, boolean avsFormat)
     {
         super(eggs);
         setFileName(path);
+        setSerialized(serialized);
         setAscii(ascii);
         setAVS(avsFormat);
     }
@@ -74,6 +76,16 @@ public class Params extends Parameters
     public void setFileName(String fileName)
     {
         setValue("fileName", fileName);
+    }
+    
+    public boolean isSerialized()
+    {
+        return (Boolean) getValue("serialized");
+    }
+
+    public void setSerialized(boolean serialized)
+    {
+        setValue("serialized", serialized);
     }
 
     public boolean isAscii()

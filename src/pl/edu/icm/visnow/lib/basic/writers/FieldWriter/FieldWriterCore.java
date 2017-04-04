@@ -1,5 +1,9 @@
 package pl.edu.icm.visnow.lib.basic.writers.FieldWriter;
 
+import java.io.BufferedOutputStream;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.ObjectOutputStream;
 import pl.edu.icm.jscic.Field;
 import pl.edu.icm.jscic.RegularField;
 import pl.edu.icm.visnow.lib.utils.io.AVSRegularFieldWriterCore;
@@ -52,10 +56,20 @@ public class FieldWriterCore
     public void recalculate()
     {
         boolean result;
-        if (params.isAVS()) {
-            result = new AVSRegularFieldWriterCore((RegularField) inField, params).writeField();
+        if (params.isSerialized()) {
+                try (BufferedOutputStream bout = new BufferedOutputStream(new FileOutputStream(params.getFileName())); ObjectOutputStream o = new ObjectOutputStream(bout)) {
+                o.writeObject(inField);
+                o.close();
+                result = true;
+            } catch (IOException ex) {
+                result = false;
+            }
         } else {
-            result = new VisNowRegularFieldWriterCore((RegularField) inField, params).writeField();
+            if (params.isAVS()) {
+                result = new AVSRegularFieldWriterCore((RegularField) inField, params).writeField();
+            } else {
+                result = new VisNowRegularFieldWriterCore((RegularField) inField, params).writeField();
+            }
         }
 
         //TODO: return result by exception, by inner status, by return value

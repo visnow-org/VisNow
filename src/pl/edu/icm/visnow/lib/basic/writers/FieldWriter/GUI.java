@@ -75,13 +75,15 @@ public class GUI extends javax.swing.JPanel
      */
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
-    private void initComponents() {
+    private void initComponents()
+    {
         java.awt.GridBagConstraints gridBagConstraints;
 
         formatGroup = new javax.swing.ButtonGroup();
         fileChooser = new javax.swing.JFileChooser();
         selectButton = new javax.swing.JButton();
         tfFileName = new javax.swing.JTextField();
+        serializedButton = new javax.swing.JRadioButton();
         asciiButton = new javax.swing.JRadioButton();
         binaryButton = new javax.swing.JRadioButton();
         avsBox = new javax.swing.JCheckBox();
@@ -95,8 +97,10 @@ public class GUI extends javax.swing.JPanel
 
         java.util.ResourceBundle bundle = java.util.ResourceBundle.getBundle("pl/edu/icm/visnow/lib/basic/writers/FieldWriter/Bundle"); // NOI18N
         selectButton.setText(bundle.getString("GUI.selectButton.text")); // NOI18N
-        selectButton.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
+        selectButton.addActionListener(new java.awt.event.ActionListener()
+        {
+            public void actionPerformed(java.awt.event.ActionEvent evt)
+            {
                 selectButtonActionPerformed(evt);
             }
         });
@@ -110,8 +114,10 @@ public class GUI extends javax.swing.JPanel
         tfFileName.setText(bundle.getString("GUI.tfFileName.text")); // NOI18N
         tfFileName.setMinimumSize(new java.awt.Dimension(4, 22));
         tfFileName.setPreferredSize(new java.awt.Dimension(78, 22));
-        tfFileName.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
+        tfFileName.addActionListener(new java.awt.event.ActionListener()
+        {
+            public void actionPerformed(java.awt.event.ActionEvent evt)
+            {
                 tfFileNameActionPerformed(evt);
             }
         });
@@ -123,46 +129,81 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.insets = new java.awt.Insets(2, 0, 2, 0);
         add(tfFileName, gridBagConstraints);
 
-        formatGroup.add(asciiButton);
-        asciiButton.setText(bundle.getString("GUI.asciiButton.text")); // NOI18N
+        formatGroup.add(serializedButton);
+        serializedButton.setSelected(true);
+        serializedButton.setText(bundle.getString("GUI.serializedButton.text")); // NOI18N
+        serializedButton.addActionListener(new java.awt.event.ActionListener()
+        {
+            public void actionPerformed(java.awt.event.ActionEvent evt)
+            {
+                serializedButtonActionPerformed(evt);
+            }
+        });
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
         gridBagConstraints.gridy = 2;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        add(serializedButton, gridBagConstraints);
+
+        formatGroup.add(asciiButton);
+        asciiButton.setLabel(bundle.getString("GUI.asciiButton.label")); // NOI18N
+        asciiButton.addActionListener(new java.awt.event.ActionListener()
+        {
+            public void actionPerformed(java.awt.event.ActionEvent evt)
+            {
+                asciiButtonActionPerformed(evt);
+            }
+        });
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 3;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         gridBagConstraints.weightx = 1.0;
         add(asciiButton, gridBagConstraints);
 
         formatGroup.add(binaryButton);
-        binaryButton.setSelected(true);
-        binaryButton.setText(bundle.getString("GUI.binaryButton.text")); // NOI18N
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 3;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        add(binaryButton, gridBagConstraints);
-
-        avsBox.setText(bundle.getString("GUI.avsBox.text")); // NOI18N
-        avsBox.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                avsBoxActionPerformed(evt);
-            }
-        });
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 1;
-        gridBagConstraints.gridy = 2;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        gridBagConstraints.weightx = 1.0;
-        add(avsBox, gridBagConstraints);
-
-        writeButton.setText(bundle.getString("GUI.writeButton.text")); // NOI18N
-        writeButton.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                writeButtonActionPerformed(evt);
+        binaryButton.setActionCommand(bundle.getString("GUI.binaryButton.actionCommand")); // NOI18N
+        binaryButton.setLabel(bundle.getString("GUI.binaryButton.label")); // NOI18N
+        binaryButton.addActionListener(new java.awt.event.ActionListener()
+        {
+            public void actionPerformed(java.awt.event.ActionEvent evt)
+            {
+                binaryButtonActionPerformed(evt);
             }
         });
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
         gridBagConstraints.gridy = 4;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        add(binaryButton, gridBagConstraints);
+
+        avsBox.setText(bundle.getString("GUI.avsBox.text")); // NOI18N
+        avsBox.setEnabled(false);
+        avsBox.addActionListener(new java.awt.event.ActionListener()
+        {
+            public void actionPerformed(java.awt.event.ActionEvent evt)
+            {
+                avsBoxActionPerformed(evt);
+            }
+        });
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 1;
+        gridBagConstraints.gridy = 3;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        gridBagConstraints.weightx = 1.0;
+        add(avsBox, gridBagConstraints);
+
+        writeButton.setText(bundle.getString("GUI.writeButton.text")); // NOI18N
+        writeButton.addActionListener(new java.awt.event.ActionListener()
+        {
+            public void actionPerformed(java.awt.event.ActionEvent evt)
+            {
+                writeButtonActionPerformed(evt);
+            }
+        });
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 5;
         gridBagConstraints.gridwidth = 2;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         gridBagConstraints.insets = new java.awt.Insets(0, 0, 0, 1);
@@ -171,17 +212,17 @@ public class GUI extends javax.swing.JPanel
         javax.swing.GroupLayout jPanel1Layout = new javax.swing.GroupLayout(jPanel1);
         jPanel1.setLayout(jPanel1Layout);
         jPanel1Layout.setHorizontalGroup(
-                jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                        .addGap(0, 179, Short.MAX_VALUE)
-                );
+            jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGap(0, 179, Short.MAX_VALUE)
+        );
         jPanel1Layout.setVerticalGroup(
-                jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                        .addGap(0, 252, Short.MAX_VALUE)
-                );
+            jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGap(0, 225, Short.MAX_VALUE)
+        );
 
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 5;
+        gridBagConstraints.gridy = 6;
         gridBagConstraints.gridwidth = 2;
         gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
         gridBagConstraints.weighty = 1.0;
@@ -192,6 +233,7 @@ public class GUI extends javax.swing.JPanel
     {//GEN-HEADEREND:event_tfFileNameActionPerformed
         path = tfFileName.getText();
         params.setAVS(avsBox.isSelected());
+        params.setSerialized(serializedButton.isSelected());
         params.setAscii(asciiButton.isSelected());
         params.setFileName(path);
         params.fireStateChanged();
@@ -201,6 +243,7 @@ public class GUI extends javax.swing.JPanel
     {//GEN-HEADEREND:event_writeButtonActionPerformed
         if (path != null && path.length() > 4 && VNFileChooser.checkForOverwrite(path)) {
             params.setAVS(avsBox.isSelected());
+            params.setSerialized(serializedButton.isSelected());
             params.setAscii(asciiButton.isSelected());
             params.setFileName(path);
             params.fireStateChanged();
@@ -213,15 +256,31 @@ public class GUI extends javax.swing.JPanel
             fileChooser.setCurrentDirectory(new File(VisNow.get().getMainConfig().getUsableDataPath(FieldWriter.class)));
         else
             fileChooser.setCurrentDirectory(new File(lastPath));
-        FileNameExtensionFilter fieldFilter = new FileNameExtensionFilter("Field files", "vnf", "fld", "FLD", "VNF");
+        FileNameExtensionFilter fieldFilter;
+        if(serializedButton.isSelected()) {
+            fieldFilter = new FileNameExtensionFilter("Field files", "ser", "SER");
+        }
+        else {
+            if(avsBox.isSelected()) {
+                fieldFilter = new FileNameExtensionFilter("Field files", "fld", "FLD");
+            }
+            else {
+                fieldFilter = new FileNameExtensionFilter("Field files", "vnf", "VNF");
+            }
+        }
         fileChooser.setFileFilter(fieldFilter);
 
         int returnVal = fileChooser.showDialog(this, "Select");
         if (returnVal == JFileChooser.APPROVE_OPTION) {
-            if (avsBox.isSelected())
-                path = VNFileChooser.filenameWithExtenstionAddedIfNecessary(fileChooser.getSelectedFile(), new FileNameExtensionFilter("", "fld", "FLD"));
-            else
-                path = VNFileChooser.filenameWithExtenstionAddedIfNecessary(fileChooser.getSelectedFile(), new FileNameExtensionFilter("", "vnf", "VNF"));
+            if (!serializedButton.isSelected()) {
+                if (avsBox.isSelected()) {
+                    path = VNFileChooser.filenameWithExtenstionAddedIfNecessary(fileChooser.getSelectedFile(), new FileNameExtensionFilter("", "fld", "FLD"));
+                } else {
+                    path = VNFileChooser.filenameWithExtenstionAddedIfNecessary(fileChooser.getSelectedFile(), new FileNameExtensionFilter("", "vnf", "VNF"));
+                }
+            } else {
+                path = VNFileChooser.filenameWithExtenstionAddedIfNecessary(fileChooser.getSelectedFile(), new FileNameExtensionFilter("", "ser", "SER"));
+            }
             tfFileName.setText(path);
             lastPath = path.substring(0, path.lastIndexOf(File.separator));
             VisNow.get().getMainConfig().setLastDataPath(lastPath, FieldWriter.class);
@@ -234,6 +293,27 @@ public class GUI extends javax.swing.JPanel
 
     }//GEN-LAST:event_avsBoxActionPerformed
 
+    private void asciiButtonActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_asciiButtonActionPerformed
+    {//GEN-HEADEREND:event_asciiButtonActionPerformed
+        if (asciiButton.isSelected()) {
+            avsBox.setEnabled(true);
+        }
+    }//GEN-LAST:event_asciiButtonActionPerformed
+
+    private void serializedButtonActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_serializedButtonActionPerformed
+    {//GEN-HEADEREND:event_serializedButtonActionPerformed
+        if (serializedButton.isSelected()) {
+            avsBox.setEnabled(false);
+        }
+    }//GEN-LAST:event_serializedButtonActionPerformed
+
+    private void binaryButtonActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_binaryButtonActionPerformed
+    {//GEN-HEADEREND:event_binaryButtonActionPerformed
+        if (binaryButton.isSelected()) {
+            avsBox.setEnabled(true);
+        }
+    }//GEN-LAST:event_binaryButtonActionPerformed
+
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JRadioButton asciiButton;
     private javax.swing.JCheckBox avsBox;
@@ -242,6 +322,7 @@ public class GUI extends javax.swing.JPanel
     private javax.swing.ButtonGroup formatGroup;
     private javax.swing.JPanel jPanel1;
     private javax.swing.JButton selectButton;
+    private javax.swing.JRadioButton serializedButton;
     private javax.swing.JTextField tfFileName;
     private javax.swing.JButton writeButton;
     // End of variables declaration//GEN-END:variables
