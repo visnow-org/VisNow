@@ -121,7 +121,7 @@ public class LineSlice extends OutFieldVisualizationModule
             for (int idata =  (iThread * nData) / nThreads; 
                      idata < ((iThread + 1) * nData) / nThreads; 
                      idata++) {
-                data = inField.getComponent(idata);
+                DataArray data = inField.getComponent(idata);
                 if (data == null)
                     continue;
                 TimeData timeData = data.getTimeData();
@@ -130,14 +130,14 @@ public class LineSlice extends OutFieldVisualizationModule
                                                    data.getName(), data.getUnit(), 
                                                    data.getUserData());
                 for (int iStep = 0; iStep < timeData.getNSteps(); iStep++) {
-                    LargeArray inBData = timeData.getValue(timeData.getTime(iStep));
-                    LargeArray outBData = LargeArrayUtils.create(inBData.getType(), n * veclen, false);
+                    LargeArray inData = timeData.getValue(timeData.getTime(iStep));
+                    LargeArray outData = LargeArrayUtils.create(inData.getType(), n * veclen, false);
                     for (long i = 0, j = start; i < n; i++, j += step) {
                         for (int k = 0; k < veclen; k++) {
-                            outBData.set(i * veclen + k, inBData.get(j * veclen + k));
+                            outData.set(i * veclen + k, inData.get(j * veclen + k));
                         }
                     }
-                    outDa.addRawArray(outBData, timeData.getTime(iStep));
+                    outDa.addRawArray(outData, timeData.getTime(iStep));
                 }
 
                 if (outDa != null) {
@@ -266,6 +266,7 @@ public class LineSlice extends OutFieldVisualizationModule
                     workThread.join();
                 } catch (InterruptedException e) {
                 }
+//            new Thread(new SliceArray(0, 1, n, start, step)).run();
             for (DataArray outDa : slicedData)
                 outRegularField.addComponent(outDa);
             updateMinMax();

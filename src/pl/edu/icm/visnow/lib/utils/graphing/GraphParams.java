@@ -366,7 +366,7 @@ public class GraphParams extends Parameters
     public void setCommonRange(boolean cl)
     {
         setValue(COMMON_RANGE, cl);
-        fireParameterChanged(COMMON_RANGE);
+        fireParameterChanged(DATA);
     }
 
     public boolean isCommonRange()

@@ -948,8 +948,10 @@ public class GUI extends javax.swing.JPanel
     }//GEN-LAST:event_pointCloudsBoxActionPerformed
 
     private void commonRangeBoxActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_commonRangeBoxActionPerformed
-        if (params != null)
+        valueRangeSlider.setValues(0, 0, 100, 100);
+        if (params != null) {
             params.setCommonRange(commonRangeBox.isSelected());
+        }
     }//GEN-LAST:event_commonRangeBoxActionPerformed
 
     public void clearBottomLeftButton()

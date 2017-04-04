@@ -45,7 +45,6 @@ import java.awt.FontMetrics;
 import java.awt.RenderingHints;
 import java.awt.geom.GeneralPath;
 import javax.media.j3d.J3DGraphics2D;
-import static org.apache.commons.math3.util.FastMath.log10;
 import org.bouncycastle.util.Arrays;
 import pl.edu.icm.jlargearrays.LargeArray;
 import pl.edu.icm.jscic.CellSet;
@@ -238,22 +237,25 @@ public class GraphWorld  extends Geometry2D {
         for (int i = 0, j = 0; i < displayedData.length; i++) 
             if (displayedData[i].isDisplayed()) {
                 argData = inField.getComponent(displayedData[i].getIndex());
-                if (maxCmpNameLen < argData.getName().length()) {
-                    maxCmpNameLen = argData.getName().length();
-                    longestCmpName  = argData.getName();
-                }
                 graphColors[j] = displayedData[i].getColor();
                 valueNames[j] = argData.getName();
                 valueUnits[j] = argData.getUnit();
                 physMins[j] = (float)argData.getPreferredPhysMinValue();
                 physMaxs[j] = (float)argData.getPreferredPhysMaxValue();
                 float scale = 1;
+                int factorLength = 0;
                 if (params.isCommonRange()) {
                     double r = Math.log10(Math.max(Math.abs(physMins[j]), physMaxs[j]));
                     valueExponents[j] = (int)Math.floor(r);
                     scale = (float)Math.pow(10, -valueExponents[j]);
                     physMins[j] *= scale;
                     physMaxs[j] *= scale;
+                    factorLength = Math.max(5, 1 + Math.abs(valueExponents[j]));
+                }
+                int varDescLength = argData.getName().length() + factorLength + argData.getUnit().length();
+                if (maxCmpNameLen < varDescLength) {
+                    maxCmpNameLen = varDescLength;
+                    longestCmpName  = argData.getName();
                 }
                 yMin = (float)argData.getPreferredMinValue();
                 yMax = (float)argData.getPreferredMaxValue();
@@ -267,7 +269,7 @@ public class GraphWorld  extends Geometry2D {
                 else
                     data = argData.getVectorNorms();
                 for (int k = 0; k < dim; k++) 
-                    values[j][k] = scale * (physMins[j] + d * (data.getFloat(k) - yMin));
+                    values[j][k] = physMins[j] + d * (data.getFloat(k) - yMin);
                 j += 1;
             }
         updateMinMax(physMins, physMaxs);
