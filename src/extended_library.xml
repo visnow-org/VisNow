@@ -100,6 +100,7 @@
         <core package="pl.edu.icm.visnow.lib.basic.mappers.Isosurface"/>
         <core package="pl.edu.icm.visnow.lib.basic.mappers.Isovolume"/>
         <core package="pl.edu.icm.visnow.lib.basic.mappers.LineSlice"/>
+        <core package="pl.edu.icm.visnow.lib.basic.mappers.LineProbe"/>
         <core package="pl.edu.icm.visnow.lib.basic.mappers.SurfaceComponents"/>
         <core package="pl.edu.icm.visnow.lib.basic.mappers.VolumeRenderer"/>
         <core package="pl.edu.icm.visnow.lib.basic.mappers.PlanarSlice"/>
@@ -119,6 +120,7 @@
         <core package="pl.edu.icm.visnow.lib.basic.mappers.FieldMapper"/>
         <core package="pl.edu.icm.visnow.lib.basic.mappers.Glyphs"/>
         <core package="pl.edu.icm.visnow.lib.basic.mappers.LineSlice"/>
+        <core package="pl.edu.icm.visnow.lib.basic.mappers.LineProbe"/>
         <core package="pl.edu.icm.visnow.lib.basic.mappers.Isolines"/>
         <core package="pl.edu.icm.visnow.lib.basic.mappers.Graph3D"/>
         <core package="pl.edu.icm.visnow.lib.basic.mappers.RibbonPlot"/>

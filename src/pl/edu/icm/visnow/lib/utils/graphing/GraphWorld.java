@@ -634,6 +634,26 @@ public class GraphWorld  extends Geometry2D {
     {
         return graphAreaHeight;
     }
+
+    public int getLeftMargin()
+    {
+        return leftMargin;
+    }
+
+    public int getRightMargin()
+    {
+        return rightMargin;
+    }
+
+    public int getTopMargin()
+    {
+        return topMargin;
+    }
+
+    public int getBottomMargin()
+    {
+        return bottomMargin;
+    }
     
     public void setOrig(int origX, int origY)
     {
