@@ -40,7 +40,6 @@ import java.awt.BorderLayout;
 import pl.edu.icm.jscic.Field;
 import pl.edu.icm.visnow.engine.core.ParameterProxy;
 import pl.edu.icm.visnow.engine.core.Parameters;
-import pl.edu.icm.visnow.gui.widgets.SectionHeader;
 import static pl.edu.icm.visnow.lib.basic.mappers.LineProbe.LineProbeShared.*;
 import static pl.edu.icm.visnow.lib.basic.mappers.LineProbe.LineProbeShared.GraphPosition.*;
 import pl.edu.icm.visnow.lib.utils.graphing.GraphParams;
@@ -56,8 +55,7 @@ public class GUI extends javax.swing.JPanel
     public GUI()
     {
         initComponents();
-        planeSlicesPanel.setVisible(planeSlicesHeader.isExpanded());
-        positionCombo.setSelectedIndex(2);
+        positionCombo.setSelectedIndex(1);
         graphGUI.setMultiGraphGUI();
     }
     
@@ -93,19 +91,20 @@ public class GUI extends javax.swing.JPanel
 
         buttonGroup = new javax.swing.ButtonGroup();
         filler1 = new javax.swing.Box.Filler(new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 32767));
+        jTabbedPane1 = new javax.swing.JTabbedPane();
+        probePane = new javax.swing.JPanel();
+        glyphControlPanel = new javax.swing.JPanel();
         jPanel5 = new javax.swing.JPanel();
         sliceAddButton = new javax.swing.JButton();
         sliceRemoveButton = new javax.swing.JButton();
         slicesClearButton = new javax.swing.JButton();
         showAccumulatedBox = new javax.swing.JCheckBox();
-        planeSlicesHeader = new pl.edu.icm.visnow.gui.widgets.SectionHeader();
-        planeSlicesPanel = new javax.swing.JPanel();
+        probeGraphsPanel = new javax.swing.JPanel();
         positionCombo = new javax.swing.JComboBox<>();
         pointerLinesButton = new javax.swing.JRadioButton();
         sliceNumbersButton = new javax.swing.JRadioButton();
         jLabel1 = new javax.swing.JLabel();
         graphGUI = new pl.edu.icm.visnow.lib.utils.graphing.GUI();
-        glyphControlPanel = new javax.swing.JPanel();
 
         setLayout(new java.awt.GridBagLayout());
         gridBagConstraints = new java.awt.GridBagConstraints();
@@ -114,6 +113,16 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
         gridBagConstraints.weighty = 1.0;
         add(filler1, gridBagConstraints);
+
+        probePane.setLayout(new java.awt.GridBagLayout());
+
+        glyphControlPanel.setMinimumSize(new java.awt.Dimension(180, 290));
+        glyphControlPanel.setPreferredSize(new java.awt.Dimension(250, 320));
+        glyphControlPanel.setLayout(new java.awt.BorderLayout());
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
+        gridBagConstraints.weightx = 1.0;
+        probePane.add(glyphControlPanel, gridBagConstraints);
 
         jPanel5.setLayout(new java.awt.GridLayout(4, 0));
 
@@ -152,31 +161,17 @@ public class GUI extends javax.swing.JPanel
 
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 2;
+        gridBagConstraints.gridy = 1;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         gridBagConstraints.insets = new java.awt.Insets(0, 0, 27, 0);
-        add(jPanel5, gridBagConstraints);
+        probePane.add(jPanel5, gridBagConstraints);
 
-        planeSlicesHeader.setExpanded(false);
-        planeSlicesHeader.setText("graphs"); // NOI18N
-        planeSlicesHeader.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener() {
-            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt) {
-            }
-            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt) {
-                planeSlicesHeaderUserChangeAction(evt);
-            }
-        });
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 3;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        gridBagConstraints.weightx = 1.0;
-        add(planeSlicesHeader, gridBagConstraints);
+        jTabbedPane1.addTab("probe controls", probePane); // NOI18N
 
-        planeSlicesPanel.setLayout(new java.awt.GridBagLayout());
+        probeGraphsPanel.setLayout(new java.awt.GridBagLayout());
 
-        positionCombo.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "at point", "top", "right", "bottom", "left" }));
-        positionCombo.setSelectedIndex(2);
+        positionCombo.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "top", "right", "bottom", "left", "at point", "none" }));
+        positionCombo.setSelectedIndex(1);
         positionCombo.addItemListener(new java.awt.event.ItemListener() {
             public void itemStateChanged(java.awt.event.ItemEvent evt) {
                 positionComboItemStateChanged(evt);
@@ -186,7 +181,7 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.gridx = 1;
         gridBagConstraints.gridy = 0;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        planeSlicesPanel.add(positionCombo, gridBagConstraints);
+        probeGraphsPanel.add(positionCombo, gridBagConstraints);
 
         buttonGroup.add(pointerLinesButton);
         pointerLinesButton.setSelected(true);
@@ -199,7 +194,7 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
         gridBagConstraints.gridy = 1;
-        planeSlicesPanel.add(pointerLinesButton, gridBagConstraints);
+        probeGraphsPanel.add(pointerLinesButton, gridBagConstraints);
 
         buttonGroup.add(sliceNumbersButton);
         sliceNumbersButton.setText("probe numbers"); // NOI18N
@@ -211,35 +206,28 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 1;
         gridBagConstraints.gridy = 1;
-        planeSlicesPanel.add(sliceNumbersButton, gridBagConstraints);
+        probeGraphsPanel.add(sliceNumbersButton, gridBagConstraints);
 
         jLabel1.setText("graphs position"); // NOI18N
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
         gridBagConstraints.gridy = 0;
         gridBagConstraints.insets = new java.awt.Insets(0, 3, 0, 3);
-        planeSlicesPanel.add(jLabel1, gridBagConstraints);
+        probeGraphsPanel.add(jLabel1, gridBagConstraints);
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 3;
+        gridBagConstraints.gridy = 2;
         gridBagConstraints.gridwidth = 2;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         gridBagConstraints.weightx = 1.0;
-        planeSlicesPanel.add(graphGUI, gridBagConstraints);
+        probeGraphsPanel.add(graphGUI, gridBagConstraints);
+
+        jTabbedPane1.addTab("graph controls", probeGraphsPanel); // NOI18N
 
         gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 4;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        add(planeSlicesPanel, gridBagConstraints);
-
-        glyphControlPanel.setMinimumSize(new java.awt.Dimension(180, 290));
-        glyphControlPanel.setPreferredSize(new java.awt.Dimension(250, 320));
-        glyphControlPanel.setLayout(new java.awt.BorderLayout());
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
         gridBagConstraints.weightx = 1.0;
-        add(glyphControlPanel, gridBagConstraints);
+        add(jTabbedPane1, gridBagConstraints);
     }// </editor-fold>//GEN-END:initComponents
 
     
@@ -253,35 +241,26 @@ public class GUI extends javax.swing.JPanel
         parameters.set(CLEAR_SLICES, true);
     }//GEN-LAST:event_slicesClearButtonActionPerformed
 
-    private void planeSlicesHeaderUserChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_planeSlicesHeaderUserChangeAction
-    {//GEN-HEADEREND:event_planeSlicesHeaderUserChangeAction
-        if (evt.getEventType() == SectionHeader.EVENT_TOGGLE_EXPANDED)
-            planeSlicesPanel.setVisible(planeSlicesHeader.isExpanded());
-        else if (evt.getEventType() == SectionHeader.EVENT_CHECKBOX_SWITCHED)
-        {
-            parameters.set(SHOW_GRAPHS, planeSlicesHeader.isSelected());
-        }
-    }//GEN-LAST:event_planeSlicesHeaderUserChangeAction
-
     private void positionComboItemStateChanged(java.awt.event.ItemEvent evt)//GEN-FIRST:event_positionComboItemStateChanged
     {//GEN-HEADEREND:event_positionComboItemStateChanged
         switch (positionCombo.getSelectedIndex()) {
             case 0:
-                parameters.set(GRAPHS_POSITION, AT_POINT);
-                break;
-            case 1:
                 parameters.set(GRAPHS_POSITION, TOP);
                 break;
-            case 2:
+            case 1:
                 parameters.set(GRAPHS_POSITION, RIGHT);
                 break;
-            case 3:
+            case 2:
                 parameters.set(GRAPHS_POSITION, BOTTOM);
                 break;
-            case 4:
+            case 3:
                 parameters.set(GRAPHS_POSITION, LEFT);
                 break;
+            case 4:
+                parameters.set(GRAPHS_POSITION, AT_POINT);
+                break;
         }
+        parameters.set(SHOW_GRAPHS, positionCombo.getSelectedIndex() < 5);
     }//GEN-LAST:event_positionComboItemStateChanged
 
     private void sliceRemoveButtonActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_sliceRemoveButtonActionPerformed
@@ -314,10 +293,11 @@ public class GUI extends javax.swing.JPanel
     private pl.edu.icm.visnow.lib.utils.graphing.GUI graphGUI;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JPanel jPanel5;
-    private pl.edu.icm.visnow.gui.widgets.SectionHeader planeSlicesHeader;
-    private javax.swing.JPanel planeSlicesPanel;
+    private javax.swing.JTabbedPane jTabbedPane1;
     private javax.swing.JRadioButton pointerLinesButton;
     private javax.swing.JComboBox<String> positionCombo;
+    private javax.swing.JPanel probeGraphsPanel;
+    private javax.swing.JPanel probePane;
     private javax.swing.JCheckBox showAccumulatedBox;
     private javax.swing.JButton sliceAddButton;
     private javax.swing.JRadioButton sliceNumbersButton;

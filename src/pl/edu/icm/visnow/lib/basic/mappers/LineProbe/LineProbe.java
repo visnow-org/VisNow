@@ -198,7 +198,7 @@ public class LineProbe extends OutFieldVisualizationModule
             new Parameter<>(DEL_SLICE, false),
             new Parameter<>(CLEAR_SLICES, false),
             new Parameter<>(SHOW_ACCUMULATED, false),
-            new Parameter<>(SHOW_GRAPHS, false),
+            new Parameter<>(SHOW_GRAPHS, true),
             new Parameter<>(GRAPHS_POSITION, RIGHT),
             new Parameter<>(POINTER_LINE, false)
         };
@@ -212,10 +212,9 @@ public class LineProbe extends OutFieldVisualizationModule
             parameters.set(DEL_SLICE, false);
             parameters.set(CLEAR_SLICES, false);
             parameters.set(SHOW_ACCUMULATED, false);
-            parameters.set(SHOW_GRAPHS, false);
+            parameters.set(SHOW_GRAPHS, true);
             parameters.set(GRAPHS_POSITION, RIGHT);
             parameters.set(POINTER_LINE, false);
-            float[][] xt = inField.getExtents();
             
             float[] crds = inField.getCurrentCoords() == null ? null : inField.getCurrentCoords().getData();
             float[] planeX = linearProbeUtils.getPlaneX();
