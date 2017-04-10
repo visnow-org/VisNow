@@ -46,7 +46,7 @@ import pl.edu.icm.visnow.lib.basic.readers.ReaderParams;
 import pl.edu.icm.visnow.lib.templates.visualization.modules.OutFieldVisualizationModule;
 import pl.edu.icm.visnow.lib.types.VNRegularField;
 import pl.edu.icm.visnow.lib.utils.SwingInstancer;
-import pl.edu.icm.visnow.lib.utils.io.RegularFieldReader;
+import pl.edu.icm.visnow.lib.utils.io.VolumeReader;
 
 /**
  * @author Krzysztof S. Nowinski (know@icm.edu.pl)
@@ -119,7 +119,7 @@ public class GaussianCubeReader extends OutFieldVisualizationModule
         
          if (p.get(FILENAME).isEmpty()) outRegularField = null;
          else{
-            outRegularField = RegularFieldReader.readGaussianCube(p.get(FILENAME));
+            outRegularField = VolumeReader.readGaussianCube(p.get(FILENAME));
          }
          if (outRegularField == null)
             return;

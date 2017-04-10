@@ -41,35 +41,34 @@ package pl.edu.icm.visnow.lib.utils.io;
 
 import java.io.File;
 import java.io.FileOutputStream;
+import java.io.IOException;
 import java.io.PrintWriter;
 import javax.imageio.stream.FileImageOutputStream;
 import pl.edu.icm.jscic.RegularField;
 import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.jscic.dataarrays.DataArrayType;
-import pl.edu.icm.visnow.lib.basic.writers.FieldWriter.FieldWriterFileFormat;
 import static pl.edu.icm.visnow.lib.utils.io.FieldWriterCore.LOGGER;
 
 /**
  *
  * @author Krzysztof S. Nowinski, University of Warsaw ICM
  */
-public class AVSRegularFieldWriterCore extends FieldWriterCore
+public class AVSRegularFieldWriter
 {
 
-    RegularField regularInField;
-    boolean isSingleFile;
-    
-    
-    public AVSRegularFieldWriterCore(RegularField regularInField, String fileName, FieldWriterFileFormat format, boolean isSingleFile)
-    {
-        super(regularInField, fileName, format);
-        this.regularInField = regularInField;
-        this.isSingleFile = isSingleFile;
-    }
+    private final RegularField regularInField;
+    private final boolean isSingleFile;
+    private final String fileName;
+    private final boolean asciiFormat;
+    private PrintWriter headerWriter;
+    private PrintWriter contentWriter;
 
-    private void printASCIIColumns(String genFileName)
+    public AVSRegularFieldWriter(RegularField regularInField, String fileName, boolean asciiFormat, boolean isSingleFile)
     {
-        printASCIIColumns(genFileName, regularInField);
+        this.regularInField = regularInField;
+        this.fileName = fileName;
+        this.asciiFormat = asciiFormat;
+        this.isSingleFile = isSingleFile;
     }
 
     private static void printASCIIColumns(String genFileName, RegularField regularInField)
@@ -151,15 +150,10 @@ public class AVSRegularFieldWriterCore extends FieldWriterCore
         }
     }
 
-    @Override
     public boolean writeField()
     {
-        return writeField(regularInField, fileName, format, isSingleFile);
-    }
-
-    public boolean writeField(RegularField regularInField, String fileName, FieldWriterFileFormat format, boolean isSingleFile)
-    {
-        outFileName = fileName;
+        String outFileName = fileName;
+        String genFileName = fileName;
         boolean allByte;
         DataArray da;
         byte[] bData;
@@ -206,7 +200,7 @@ public class AVSRegularFieldWriterCore extends FieldWriterCore
             } else {
                 headerWriter.println("field = irregular");
                 printAVSLabelsUnits(headerWriter, regularInField);
-                if (format == FieldWriterFileFormat.VNF_ASCII) {
+                if (asciiFormat) {
                     for (int i = 0; i < 3; i++) {
                         headerWriter.print("coord " + (i + 1) + " file=" + genFileName + ".coord filetype=ASCII ");
                         headerWriter.print("stride=" + 3);
@@ -214,14 +208,16 @@ public class AVSRegularFieldWriterCore extends FieldWriterCore
                             headerWriter.print(" offset=" + i);
                         headerWriter.println();
                     }
-                    contentWriter = new PrintWriter(new FileOutputStream(genFileName + ".coord"));
                     float[] coord = regularInField.getCurrentCoords() == null ? null : regularInField.getCurrentCoords().getData();
-                    for (int i = 0; i < coord.length; i += 3) {
-                        for (int j = 0; j < 3; j++)
-                            contentWriter.printf("%7f ", coord[i + j]);
-                        contentWriter.println();
+                    if (coord != null) {
+                        contentWriter = new PrintWriter(new FileOutputStream(genFileName + ".coord"));
+                        for (int i = 0; i < coord.length; i += 3) {
+                            for (int j = 0; j < 3; j++)
+                                contentWriter.printf("%7f ", coord[i + j]);
+                            contentWriter.println();
+                        }
+                        contentWriter.close();
                     }
-                    contentWriter.close();
                 } else {
                     for (int i = 0; i < 3; i++) {
                         headerWriter.print("coord " + (i + 1) + " file=" + genFileName + ".coord filetype=binary ");
@@ -236,7 +232,7 @@ public class AVSRegularFieldWriterCore extends FieldWriterCore
                     out.close();
                 }
             }
-            if (format == FieldWriterFileFormat.VNF_ASCII) {
+            if (asciiFormat) {
                 for (int i = 0, k = 0; i < regularInField.getNComponents(); i++) {
                     da = regularInField.getComponent(i);
                     for (int j = 0; j < da.getVectorLength(); j++, k++) {
@@ -296,7 +292,7 @@ public class AVSRegularFieldWriterCore extends FieldWriterCore
             }
             headerWriter.close();
             return true;
-        } catch (Exception e) {
+        } catch (IOException e) {
             LOGGER.error("Error writing field", e);
             return false;
         }
