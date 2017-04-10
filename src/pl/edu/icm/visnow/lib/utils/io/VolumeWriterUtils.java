@@ -46,13 +46,10 @@ import pl.edu.icm.jscic.dataarrays.DataArrayType;
  *
  * @author Krzysztof S. Nowinski, University of Warsaw, ICM
  */
-public class FieldWriter
+public class VolumeWriterUtils
 {
 
-    /**
-     * Creates a new instance of FieldWriter
-     */
-    public FieldWriter()
+    private VolumeWriterUtils()
     {
     }
 
@@ -77,7 +74,6 @@ public class FieldWriter
                 out.writeInt(dims[0]);
             out.write(data);
         } catch (Exception e) {
-            System.out.println("" + e);
             e.printStackTrace();
         }
     }
@@ -92,10 +88,9 @@ public class FieldWriter
                 out = new DataOutputStream(new GZIPOutputStream(new FileOutputStream(filePath)));
             else
                 out = new DataOutputStream(new FileOutputStream(filePath));
-            if(inField.getComponent(0).getType() == DataArrayType.FIELD_DATA_BYTE) {
-                writeVolume(out, inField.getDims(), (byte[])inField.getComponent(0).getRawArray().getData());               
-            }
-            else {
+            if (inField.getComponent(0).getType() == DataArrayType.FIELD_DATA_BYTE) {
+                writeVolume(out, inField.getDims(), (byte[]) inField.getComponent(0).getRawArray().getData());
+            } else {
                 writeVolume(out, inField.getDims(), inField.getComponent(0).getRawByteArray().getData());
             }
             float[][] affine = inField.getAffine();
@@ -108,8 +103,6 @@ public class FieldWriter
                     out.writeUTF(inField.getComponent(0).getUserData()[i]);
             out.close();
         } catch (Exception e) {
-            System.out.println("could not write " + filePath);
-            System.out.println("" + e);
             e.printStackTrace();
         }
 
