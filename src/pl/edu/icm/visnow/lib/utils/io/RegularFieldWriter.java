@@ -47,6 +47,7 @@ import java.io.PrintWriter;
 import java.io.RandomAccessFile;
 import java.util.Locale;
 import javax.swing.JOptionPane;
+import org.apache.log4j.Logger;
 import pl.edu.icm.jscic.RegularField;
 import pl.edu.icm.jscic.dataarrays.ByteDataArray;
 import pl.edu.icm.jscic.dataarrays.DataArray;
@@ -63,23 +64,21 @@ import pl.edu.icm.visnow.lib.basic.writers.FieldWriter.FieldWriterFileFormat;
  * @author Bartosz Borucki (babor@icm.edu.pl) University of Warsaw,
  * Interdisciplinary Centre for Mathematical and Computational Modelling
  */
-public class VisNowRegularFieldWriterCore extends FieldWriterCore
+public class RegularFieldWriter extends FieldWriter
 {
-
-    public static final int MAXLEN = 268435455; //2^28 - 1;
     RegularField regularInField;
+    protected static final Logger LOGGER = Logger.getLogger(RegularFieldWriter.class);
 
-    public VisNowRegularFieldWriterCore(RegularField regularInField, String fileName, FieldWriterFileFormat format)
+    public RegularFieldWriter(RegularField regularInField, String fileName, FieldWriterFileFormat format)
     {
         super(regularInField, fileName, format);
         this.regularInField = regularInField;
     }
 
-    private void writeBinary()
+    private boolean writeBinary()
     {
         try {
             File outFile = new File(genFileName + ".vnd");
-            //System.out.println("writing " + outFile.getName());
             headerWriter.println("file \"" + outFile.getName() + "\" binary");
             largeContentOutput = new MemoryMappedFileWriter(new RandomAccessFile(outFile, "rw"));
             float[] timeSteps = regularInField.getTimesteps();
@@ -128,19 +127,26 @@ public class VisNowRegularFieldWriterCore extends FieldWriterCore
                 }
             largeContentOutput.close();
         } catch (IOException e) {
+            if (headerWriter != null) {
+                headerWriter.close();
+            }
+            if (largeContentOutput != null) {
+                try {
+                    largeContentOutput.close();
+                } catch (IOException ex) {
+                }
+            }
+            LOGGER.error("Error writing field", e);
+            return false;
         }
+        return true;
     }
 
-    private void writeASCII()
+    private boolean writeASCII()
     {
         DataArray da;
-        int[] dataFormLengths
-            = {
-                4, 4, 5, 7, 10, 14
-            };
         try {
             File outFile = new File(genFileName + ".txt");
-            //System.out.println("writing " + outFile.getName());
             headerWriter.println("file \"" + outFile.getName() + "\" ascii col");
             contentWriter = new PrintWriter(new FileOutputStream(outFile));
             float[] timeSteps = regularInField.getTimesteps();
@@ -220,6 +226,15 @@ public class VisNowRegularFieldWriterCore extends FieldWriterCore
                             case FIELD_DATA_DOUBLE:
                                 dblArrs[iCol] = (double[]) regularInField.getComponent(i).getRawArray().getData();
                                 break;
+                            default:
+                                if (headerWriter != null) {
+                                    headerWriter.close();
+                                }
+                                if (contentWriter != null) {
+                                    contentWriter.close();
+                                }
+                                LOGGER.error("Error writing field: invalid field type");
+                                return false;
                         }
                     }
                 }
@@ -250,6 +265,15 @@ public class VisNowRegularFieldWriterCore extends FieldWriterCore
                                 contentWriter.printf(Locale.US, "%13.6f\t", dblArrs[l][ind[l]]);
                                 ind[l] += vlens[l];
                                 break;
+                            default:
+                                if (headerWriter != null) {
+                                    headerWriter.close();
+                                }
+                                if (contentWriter != null) {
+                                    contentWriter.close();
+                                }
+                                LOGGER.error("Error writing field: invalid field type");
+                                return false;
                         }
                     contentWriter.println();
                 }
@@ -335,6 +359,15 @@ public class VisNowRegularFieldWriterCore extends FieldWriterCore
                                 case FIELD_DATA_DOUBLE:
                                     dblArrs[iCol] = ((DoubleDataArray) da).getRawArray(t).getDoubleData();
                                     break;
+                                default:
+                                    if (headerWriter != null) {
+                                        headerWriter.close();
+                                    }
+                                    if (contentWriter != null) {
+                                        contentWriter.close();
+                                    }
+                                    LOGGER.error("Error writing field: invalid field type");
+                                    return false;
                             }
                         }
                     }
@@ -365,23 +398,35 @@ public class VisNowRegularFieldWriterCore extends FieldWriterCore
                                     contentWriter.printf(Locale.US, "%13.6f\t", dblArrs[l][ind[l]]);
                                     ind[l] += vlens[l];
                                     break;
+                                default:
+                                    if (headerWriter != null) {
+                                        headerWriter.close();
+                                    }
+                                    if (contentWriter != null) {
+                                        contentWriter.close();
+                                    }
+                                    LOGGER.error("Error writing field: invalid field type");
+                                    return false;
                             }
                         contentWriter.println();
                     }
                 }
             contentWriter.close();
         } catch (FileNotFoundException e) {
-            e.printStackTrace();
+            if (headerWriter != null) {
+                headerWriter.close();
+            }
+            if (contentWriter != null) {
+                contentWriter.close();
+            }
+            LOGGER.error("Error writing field", e);
+            return false;
         }
+        return true;
     }
 
     @Override
     public boolean writeField()
-    {
-        return writeField(regularInField, fileName, format);
-    }
-
-    private boolean writeField(RegularField regularInField, String fileName, FieldWriterFileFormat format)
     {
         if (regularInField == null)
             return false;
@@ -402,8 +447,9 @@ public class VisNowRegularFieldWriterCore extends FieldWriterCore
         }
         if (outFile.exists()) {
             Object ans = JOptionPane.showConfirmDialog(null, "File " + outFile.getName() + " exists.\nOwerwrite?", "", JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
-            if (ans instanceof Integer && (Integer) ans != JOptionPane.YES_OPTION)
+            if (ans instanceof Integer && (Integer) ans != JOptionPane.YES_OPTION) {
                 return false;
+            }
         }
 
         File outDataFile;
@@ -412,12 +458,14 @@ public class VisNowRegularFieldWriterCore extends FieldWriterCore
         } else if (format == FieldWriterFileFormat.VNF_BINARY) {
             outDataFile = new File(genFileName + ".vnd");
         } else {
+            LOGGER.error("Error writing field: invalid format");
             return false;
         }
         if (outDataFile.exists()) {
             Object ans = JOptionPane.showConfirmDialog(null, "Data file " + outDataFile.getName() + " exists in the selected target directory\nand may be referenced by other VNF files.\nThis operation will overwrite this data file.\nContinue?", "", JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
-            if (ans instanceof Integer && (Integer) ans != JOptionPane.YES_OPTION)
+            if (ans instanceof Integer && (Integer) ans != JOptionPane.YES_OPTION) {
                 return false;
+            }
         }
 
         try {
@@ -492,15 +540,31 @@ public class VisNowRegularFieldWriterCore extends FieldWriterCore
                 }
                 headerWriter.println();
             }
-            if (format == FieldWriterFileFormat.VNF_ASCII)
-                writeASCII();
-            else
-                writeBinary();
-            headerWriter.close();
-            return true;
+            if (format == FieldWriterFileFormat.VNF_ASCII) {
+                if (!writeASCII()) {
+                    if (headerWriter != null) {
+                        headerWriter.close();
+                    }
+                    return false;
+                }
+            } else {
+                if (!writeBinary()) {
+                    if (headerWriter != null) {
+                        headerWriter.close();
+                    }
+                    return false;
+                }
+            }
         } catch (FileNotFoundException e) {
+            if (headerWriter != null) {
+                headerWriter.close();
+            }
             LOGGER.error("Error writing field", e);
             return false;
         }
+        if (headerWriter != null) {
+            headerWriter.close();
+        }
+        return true;
     }
 }

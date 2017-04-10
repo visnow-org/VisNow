@@ -67,9 +67,9 @@ public class VisNowFieldWriter
             }
         } else {
             if (field instanceof RegularField)
-                return new VisNowRegularFieldWriterCore((RegularField) field, path, format).writeField();
+                return new RegularFieldWriter((RegularField) field, path, format).writeField();
             else if (field instanceof IrregularField)
-                return new VisNowIrregularFieldWriterCore((IrregularField) field, path, format).writeField();
+                return new IrregularFieldWriter((IrregularField) field, path, format).writeField();
         }
         return false;
     }

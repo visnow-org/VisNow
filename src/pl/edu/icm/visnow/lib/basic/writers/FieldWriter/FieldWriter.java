@@ -55,8 +55,8 @@ import pl.edu.icm.visnow.engine.core.Parameters;
 import static pl.edu.icm.visnow.lib.basic.writers.FieldWriter.FieldWriterShared.*;
 import pl.edu.icm.visnow.lib.types.VNField;
 import pl.edu.icm.visnow.lib.utils.SwingInstancer;
-import pl.edu.icm.visnow.lib.utils.io.VisNowIrregularFieldWriterCore;
-import pl.edu.icm.visnow.lib.utils.io.VisNowRegularFieldWriterCore;
+import pl.edu.icm.visnow.lib.utils.io.IrregularFieldWriter;
+import pl.edu.icm.visnow.lib.utils.io.RegularFieldWriter;
 
 /**
  *
@@ -131,9 +131,9 @@ public class FieldWriter extends ModuleCore
             } else {
                 boolean result;
                 if (inField instanceof RegularField) {
-                    result = new VisNowRegularFieldWriterCore((RegularField) inField, p.get(FILENAME), p.get(FIELDFORMAT)).writeField();
+                    result = new RegularFieldWriter((RegularField) inField, p.get(FILENAME), p.get(FIELDFORMAT)).writeField();
                 } else if (inField instanceof IrregularField) {
-                    result = new VisNowIrregularFieldWriterCore((IrregularField) inField, p.get(FILENAME), p.get(FIELDFORMAT)).writeField();
+                    result = new IrregularFieldWriter((IrregularField) inField, p.get(FILENAME), p.get(FIELDFORMAT)).writeField();
                 }
             }
         }

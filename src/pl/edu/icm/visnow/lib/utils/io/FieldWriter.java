@@ -41,7 +41,6 @@ package pl.edu.icm.visnow.lib.utils.io;
 
 import java.io.PrintWriter;
 import javax.imageio.stream.FileImageOutputStream;
-import org.apache.log4j.Logger;
 import pl.edu.icm.jscic.Field;
 import pl.edu.icm.visnow.lib.basic.writers.FieldWriter.FieldWriterFileFormat;
 
@@ -49,7 +48,7 @@ import pl.edu.icm.visnow.lib.basic.writers.FieldWriter.FieldWriterFileFormat;
  *
  * @author Krzysztof S. Nowinski, University of Warsaw ICM
  */
-public abstract class FieldWriterCore
+public abstract class FieldWriter
 {
 
     public static final String dataTypes[]
@@ -61,17 +60,12 @@ public abstract class FieldWriterCore
     protected FieldWriterFileFormat format;
     protected String genFileName;
     protected String outFileName;
-    protected static final Logger LOGGER = Logger.getLogger(FieldWriterCore.class);
     protected PrintWriter headerWriter;
     protected PrintWriter contentWriter;
     protected FileImageOutputStream contentOutput;
     protected MemoryMappedFileWriter largeContentOutput;
 
-    public FieldWriterCore()
-    {
-    }
-
-    public FieldWriterCore(Field inField, String fileName, FieldWriterFileFormat format)
+    public FieldWriter(Field inField, String fileName, FieldWriterFileFormat format)
     {
         this.inField = inField;
         this.fileName = fileName;

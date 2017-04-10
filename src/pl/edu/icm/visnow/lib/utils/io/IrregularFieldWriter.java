@@ -48,6 +48,7 @@ import java.io.IOException;
 import java.io.PrintWriter;
 import java.util.Locale;
 import javax.swing.JOptionPane;
+import org.apache.log4j.Logger;
 import pl.edu.icm.jscic.CellArray;
 import pl.edu.icm.jscic.CellSet;
 import pl.edu.icm.jscic.IrregularField;
@@ -61,24 +62,24 @@ import pl.edu.icm.visnow.lib.basic.writers.FieldWriter.FieldWriterFileFormat;
  * @author Krzysztof Nowinski (know@icm.edu.pl) University of Warsaw,
  * Interdisciplinary Centre for Mathematical and Computational Modelling
  */
-public class VisNowIrregularFieldWriterCore extends FieldWriterCore
+public class IrregularFieldWriter extends FieldWriter
 {
 
-    public static final int MAXLEN = 268435455; //2^28 - 1;
     IrregularField irregularInField;
+    protected static final Logger LOGGER = Logger.getLogger(IrregularFieldWriter.class);
+    int iCol = 0;
 
-    public VisNowIrregularFieldWriterCore(IrregularField irregularInField, String fileName, FieldWriterFileFormat format)
+    public IrregularFieldWriter(IrregularField irregularInField, String fileName, FieldWriterFileFormat format)
     {
         super(irregularInField, fileName, format);
         this.irregularInField = irregularInField;
     }
 
-    private void writeBinary(IrregularField irregularInField, String genFileName, PrintWriter headerWriter, String sName)
+    private boolean writeBinary()
     {
-        try {
-            File outFile = new File(genFileName + ".vnd");
+        File outFile = new File(genFileName + ".vnd");
+        try (DataOutputStream outBinary = new DataOutputStream(new FileOutputStream(outFile))) {
             headerWriter.println("file \"" + outFile.getName() + "\" binary");
-            DataOutputStream outBinary = new DataOutputStream(new FileOutputStream(outFile));
             float[] timeSteps = irregularInField.getTimesteps();
             if (timeSteps.length == 1) {
                 if (irregularInField.getCurrentMask() != null) {
@@ -87,10 +88,12 @@ public class VisNowIrregularFieldWriterCore extends FieldWriterCore
                     for (int i = 0; i < mask.length(); i++)
                         outBinary.writeBoolean(mask.getBoolean(i));
                 }
-                headerWriter.println("coords");
                 float[] coords = irregularInField.getCurrentCoords() == null ? null : irregularInField.getCurrentCoords().getData();
-                for (int i = 0; i < coords.length; i++)
-                    outBinary.writeFloat(coords[i]);
+                if (coords != null) {
+                    headerWriter.println("coords");
+                    for (int i = 0; i < coords.length; i++)
+                        outBinary.writeFloat(coords[i]);
+                }
                 for (int i = 0; i < irregularInField.getNComponents(); i++) {
                     DataArray da = irregularInField.getComponent(i);
                     if (!da.isNumeric()) {
@@ -121,6 +124,12 @@ public class VisNowIrregularFieldWriterCore extends FieldWriterCore
                             for (int j = 0; j < ddata.length; j++)
                                 outBinary.writeDouble(ddata[j]);
                             break;
+                        default:
+                            if (headerWriter != null) {
+                                headerWriter.close();
+                            }
+                            LOGGER.error("Error writing field: invalid field type");
+                            return false;
                     }
 
                 }
@@ -136,10 +145,12 @@ public class VisNowIrregularFieldWriterCore extends FieldWriterCore
                         }
                     }
                     if (irregularInField.isCoordTimestep(t)) {
-                        headerWriter.println("coords");
-                        float[] coords = irregularInField.getCoords(t).getData();
-                        for (int i = 0; i < coords.length; i++)
-                            outBinary.writeFloat(coords[i]);
+                        float[] coords = irregularInField.getCoords(t) == null ? null : irregularInField.getCoords(t).getData();
+                        if (coords != null) {
+                            headerWriter.println("coords");
+                            for (int i = 0; i < coords.length; i++)
+                                outBinary.writeFloat(coords[i]);
+                        }
                     }
                     for (int i = 0; i < irregularInField.getNComponents(); i++) {
                         DataArray da = irregularInField.getComponent(i);
@@ -170,6 +181,12 @@ public class VisNowIrregularFieldWriterCore extends FieldWriterCore
                                 for (int j = 0; j < ddata.length; j++)
                                     outBinary.writeDouble(ddata[j]);
                                 break;
+                            default:
+                                if (headerWriter != null) {
+                                    headerWriter.close();
+                                }
+                                LOGGER.error("Error writing field: invalid field type");
+                                return false;
                         }
                         headerWriter.println(da.getName().replaceAll("\\s", "_").replaceAll(",", "").replaceAll("\\.", "").replaceAll("=", "").replaceAll(":", ""));
                     }
@@ -212,17 +229,20 @@ public class VisNowIrregularFieldWriterCore extends FieldWriterCore
             }
             outBinary.close();
         } catch (IOException e) {
-            e.printStackTrace();
+            if (headerWriter != null) {
+                headerWriter.close();
+            }
+            LOGGER.error("Error writing field", e);
+            return false;
         }
+        return true;
     }
 
-    int iCol = 0;
-
-    private void prepareColumns(DataArray da,
-                                LogicLargeArray[] boolArrs, byte[][] byteArrs,
-                                short[][] shortArrs, int[][] intArrs,
-                                float[][] floatArrs, double[][] dblArrs,
-                                DataArrayType[] types, int[] vlens, int[] ind)
+    private boolean prepareColumns(DataArray da,
+                                   LogicLargeArray[] boolArrs, byte[][] byteArrs,
+                                   short[][] shortArrs, int[][] intArrs,
+                                   float[][] floatArrs, double[][] dblArrs,
+                                   DataArrayType[] types, int[] vlens, int[] ind)
     {
         for (int j = 0; j < da.getVectorLength(); j++, iCol++) {
             types[iCol] = da.getType();
@@ -246,16 +266,19 @@ public class VisNowIrregularFieldWriterCore extends FieldWriterCore
                 case FIELD_DATA_DOUBLE:
                     dblArrs[iCol] = (double[]) da.getRawArray().getData();
                     break;
+                default:
+                    LOGGER.error("Error writing field: invalid field type");
+                    return false;
             }
         }
-
+        return true;
     }
 
-    private void printColumns(PrintWriter outA, int nCols,
-                              LogicLargeArray[] boolArrs, byte[][] byteArrs,
-                              short[][] shortArrs, int[][] intArrs,
-                              float[][] floatArrs, double[][] dblArrs,
-                              DataArrayType[] types, int[] vlens, int[] ind)
+    private boolean printColumns(PrintWriter outA, int nCols,
+                                 LogicLargeArray[] boolArrs, byte[][] byteArrs,
+                                 short[][] shortArrs, int[][] intArrs,
+                                 float[][] floatArrs, double[][] dblArrs,
+                                 DataArrayType[] types, int[] vlens, int[] ind)
     {
         for (int l = 0; l < nCols; l++) {
             switch (types[l]) {
@@ -283,18 +306,21 @@ public class VisNowIrregularFieldWriterCore extends FieldWriterCore
                     outA.printf(Locale.US, "%13.6f ", dblArrs[l][ind[l]]);
                     ind[l] += vlens[l];
                     break;
+                default:
+                    LOGGER.error("Error writing field: invalid field type");
+                    return false;
             }
         }
         outA.println();
+        return true;
     }
 
-    private void writeASCII(IrregularField irregularInField, String genFileName, PrintWriter headerWriter, String sName)
+    private boolean writeASCII()
     {
         DataArray da;
-        try {
-            File outFile = new File(genFileName + ".txt");
+        File outFile = new File(genFileName + ".txt");
+        try (PrintWriter outA = new PrintWriter(new FileOutputStream(outFile))) {
             headerWriter.println("file \"" + outFile.getName() + "\" ascii col");
-            PrintWriter outA = new PrintWriter(new FileOutputStream(outFile));
             float[] timeSteps = irregularInField.getTimesteps();
             if (timeSteps.length == 1) {
                 headerWriter.println("skip 1");
@@ -344,15 +370,22 @@ public class VisNowIrregularFieldWriterCore extends FieldWriterCore
                 }
                 for (int i = 0; i < irregularInField.getNComponents(); i++) {
                     da = irregularInField.getComponent(i);
-                    if (da.isNumeric())
-                        prepareColumns(da,
-                                       boolArrs, byteArrs, shortArrs, intArrs, floatArrs, dblArrs,
-                                       types, vlens, ind);
+                    if (da.isNumeric()) {
+                        if (!prepareColumns(da, boolArrs, byteArrs, shortArrs, intArrs, floatArrs, dblArrs, types, vlens, ind)) {
+                            if (headerWriter != null) {
+                                headerWriter.close();
+                            }
+                            return false;
+                        }
+                    }
                 }
                 for (int k = 0; k < irregularInField.getNNodes(); k++)
-                    printColumns(outA, nCols,
-                                 boolArrs, byteArrs, shortArrs, intArrs, floatArrs, dblArrs,
-                                 types, vlens, ind);
+                    if (!printColumns(outA, nCols, boolArrs, byteArrs, shortArrs, intArrs, floatArrs, dblArrs, types, vlens, ind)) {
+                        if (headerWriter != null) {
+                            headerWriter.close();
+                        }
+                        return false;
+                    }
 
             } else {
                 for (int step = 0; step < timeSteps.length; step++) {
@@ -417,14 +450,21 @@ public class VisNowIrregularFieldWriterCore extends FieldWriterCore
                         da = irregularInField.getComponent(i);
                         if (!da.isNumeric() || !da.isTimestep(t))
                             continue;
-                        prepareColumns(da,
-                                       boolArrs, byteArrs, shortArrs, intArrs, floatArrs, dblArrs,
-                                       types, vlens, ind);
+                        if (!prepareColumns(da, boolArrs, byteArrs, shortArrs, intArrs, floatArrs, dblArrs, types, vlens, ind)) {
+                            if (headerWriter != null) {
+                                headerWriter.close();
+                            }
+                            return false;
+                        }
                     }
-                    for (int k = 0; k < irregularInField.getNNodes(); k++)
-                        printColumns(outA, nCols,
-                                     boolArrs, byteArrs, shortArrs, intArrs, floatArrs, dblArrs,
-                                     types, vlens, ind);
+                    for (int k = 0; k < irregularInField.getNNodes(); k++) {
+                        if (!printColumns(outA, nCols, boolArrs, byteArrs, shortArrs, intArrs, floatArrs, dblArrs, types, vlens, ind)) {
+                            if (headerWriter != null) {
+                                headerWriter.close();
+                            }
+                            return false;
+                        }
+                    }
                 }
             }
             for (CellSet cellSet : irregularInField.getCellSets()) {
@@ -477,10 +517,10 @@ public class VisNowIrregularFieldWriterCore extends FieldWriterCore
                                 headerWriter.print(", ");
                             headerWriter.print(setName + ":" +
                                 da.getName().replaceAll("\\s", "_").
-                                replaceAll(",", "").
-                                replaceAll("\\.", "").
-                                replaceAll("=", "").
-                                replaceAll(":", ""));
+                                    replaceAll(",", "").
+                                    replaceAll("\\.", "").
+                                    replaceAll("=", "").
+                                    replaceAll(":", ""));
                             outA.print("" + da.getName() + "\t");
                             nCols += da.getVectorLength();
                             k += 1;
@@ -499,28 +539,35 @@ public class VisNowIrregularFieldWriterCore extends FieldWriterCore
                     int[] ind = new int[nCols];
                     for (int i = 0; i < cellSet.getNComponents(); i++) {
                         da = cellSet.getComponent(i);
-                        if (da.isNumeric())
-                            prepareColumns(da,
-                                           boolArrs, byteArrs, shortArrs, intArrs, floatArrs, dblArrs,
-                                           types, vlens, ind);
+                        if (da.isNumeric()) {
+                            if (!prepareColumns(da, boolArrs, byteArrs, shortArrs, intArrs, floatArrs, dblArrs, types, vlens, ind)) {
+                                if (headerWriter != null) {
+                                    headerWriter.close();
+                                }
+                                return false;
+                            }
+                        }
                     }
 
-                    for (int j = 0; j < cellSet.getComponent(0).getNElements(); j++)
-                        printColumns(outA, nCols,
-                                     boolArrs, byteArrs, shortArrs, intArrs, floatArrs, dblArrs,
-                                     types, vlens, ind);
+                    for (int j = 0; j < cellSet.getComponent(0).getNElements(); j++) {
+                        if (!printColumns(outA, nCols, boolArrs, byteArrs, shortArrs, intArrs, floatArrs, dblArrs, types, vlens, ind)) {
+                            if (headerWriter != null) {
+                                headerWriter.close();
+                            }
+                            return false;
+                        }
+                    }
                 }
             }
             outA.close();
-        } catch (FileNotFoundException e) {
-            e.printStackTrace();
+        } catch (IOException e) {
+            if (headerWriter != null) {
+                headerWriter.close();
+            }
+            LOGGER.error("Error writing field", e);
+            return false;
         }
-    }
-
-    @Override
-    public boolean writeField()
-    {
-        return writeField(irregularInField, fileName, format);
+        return true;
     }
 
     private void writeDataArrayDescription(String prefix, int maxCmpNameLen, DataArray da)
@@ -554,7 +601,8 @@ public class VisNowIrregularFieldWriterCore extends FieldWriterCore
         headerWriter.println();
     }
 
-    private boolean writeField(IrregularField irregularInField, String fileName, FieldWriterFileFormat format)
+    @Override
+    public boolean writeField()
     {
         if (irregularInField == null)
             return false;
@@ -567,32 +615,31 @@ public class VisNowIrregularFieldWriterCore extends FieldWriterCore
         else
             outFileName = genFileName + ".vnf";
         File outFile = new File(outFileName);
-        
+
         if (!outFile.getParentFile().canWrite()) {
             JOptionPane.showMessageDialog(null, "Cannot write file (check write permissions)");
             return false;
-        }       
+        }
         if (outFile.exists()) {
-            Object ans = JOptionPane.showConfirmDialog(null, "File "+outFile.getName()+" exists.\nOwerwrite?", "", JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
+            Object ans = JOptionPane.showConfirmDialog(null, "File " + outFile.getName() + " exists.\nOwerwrite?", "", JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
             if (ans instanceof Integer && (Integer) ans != JOptionPane.YES_OPTION)
                 return false;
         }
-        
+
         File outDataFile;
         if (format == FieldWriterFileFormat.VNF_ASCII) {
             outDataFile = new File(genFileName + ".txt");
-        } else if (format == FieldWriterFileFormat.VNF_BINARY){
+        } else if (format == FieldWriterFileFormat.VNF_BINARY) {
             outDataFile = new File(genFileName + ".vnd");
-        }
-        else {
+        } else {
+            LOGGER.error("Error writing field: invalid format");
             return false;
         }
         if (outDataFile.exists()) {
-            Object ans = JOptionPane.showConfirmDialog(null, "Data file "+outDataFile.getName()+" exists in the selected target directory\nand may be referenced by other VNF files.\nThis operation will overwrite this data file.\nContinue?", "", JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
+            Object ans = JOptionPane.showConfirmDialog(null, "Data file " + outDataFile.getName() + " exists in the selected target directory\nand may be referenced by other VNF files.\nThis operation will overwrite this data file.\nContinue?", "", JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
             if (ans instanceof Integer && (Integer) ans != JOptionPane.YES_OPTION)
                 return false;
-        }   
-        
+        }
 
         try {
             headerWriter = new PrintWriter(new FileOutputStream(outFile));
@@ -626,7 +673,7 @@ public class VisNowIrregularFieldWriterCore extends FieldWriterCore
             int maxCmpNameLen = 0;
             for (int i = 0; i < irregularInField.getNComponents(); i++)
                 if (irregularInField.getComponent(i).isNumeric() &&
-                     irregularInField.getComponent(i).getName().length() > maxCmpNameLen)
+                    irregularInField.getComponent(i).getName().length() > maxCmpNameLen)
                     maxCmpNameLen = irregularInField.getComponent(i).getName().length();
             for (int i = 0; i < irregularInField.getNComponents(); i++) {
                 da = irregularInField.getComponent(i);
@@ -668,14 +715,27 @@ public class VisNowIrregularFieldWriterCore extends FieldWriterCore
                         writeDataArrayDescription("", maxCmpNameLen, da);
                 }
             }
-            String sName = outFile.getName();
-            if (irregularInField.getNNodes() < 500 || format == FieldWriterFileFormat.VNF_ASCII)
-                writeASCII(irregularInField, genFileName, headerWriter, sName);
-            else
-                writeBinary(irregularInField, genFileName, headerWriter, sName);
+            if (irregularInField.getNNodes() < 500 || format == FieldWriterFileFormat.VNF_ASCII) {
+                if (!writeASCII()) {
+                    if (headerWriter != null) {
+                        headerWriter.close();
+                    }
+                    return false;
+                }
+            } else {
+                if (!writeBinary()) {
+                    if (headerWriter != null) {
+                        headerWriter.close();
+                    }
+                    return false;
+                }
+            }
             headerWriter.close();
             return true;
-        } catch (FileNotFoundException e) {
+        } catch (IOException e) {
+            if (headerWriter != null) {
+                headerWriter.close();
+            }
             LOGGER.error("Error writing field", e);
             return false;
         }

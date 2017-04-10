@@ -44,10 +44,10 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.PrintWriter;
 import javax.imageio.stream.FileImageOutputStream;
+import org.apache.log4j.Logger;
 import pl.edu.icm.jscic.RegularField;
 import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.jscic.dataarrays.DataArrayType;
-import static pl.edu.icm.visnow.lib.utils.io.FieldWriterCore.LOGGER;
 
 /**
  *
@@ -62,6 +62,8 @@ public class AVSRegularFieldWriter
     private final boolean asciiFormat;
     private PrintWriter headerWriter;
     private PrintWriter contentWriter;
+    protected static final Logger LOGGER = Logger.getLogger(AVSRegularFieldWriter.class);
+    
 
     public AVSRegularFieldWriter(RegularField regularInField, String fileName, boolean asciiFormat, boolean isSingleFile)
     {
