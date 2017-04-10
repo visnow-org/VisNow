@@ -57,7 +57,7 @@ import pl.edu.icm.jscic.dataarrays.IntDataArray;
 import pl.edu.icm.jscic.dataarrays.ShortDataArray;
 import pl.edu.icm.jlargearrays.LogicLargeArray;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
-import pl.edu.icm.visnow.lib.basic.writers.FieldWriter.Params;
+import pl.edu.icm.visnow.lib.basic.writers.FieldWriter.FieldWriterFileFormat;
 
 /**
  * @author Bartosz Borucki (babor@icm.edu.pl) University of Warsaw,
@@ -69,9 +69,9 @@ public class VisNowRegularFieldWriterCore extends FieldWriterCore
     public static final int MAXLEN = 268435455; //2^28 - 1;
     RegularField regularInField;
 
-    public VisNowRegularFieldWriterCore(RegularField regularInField, Params params)
+    public VisNowRegularFieldWriterCore(RegularField regularInField, String fileName, FieldWriterFileFormat format)
     {
-        super(regularInField, params);
+        super(regularInField, fileName, format);
         this.regularInField = regularInField;
     }
 
@@ -269,7 +269,7 @@ public class VisNowRegularFieldWriterCore extends FieldWriterCore
                         contentWriter.printf(Locale.US, "%" + (10 * 3 - 2) + "s  ", "coordinates");
                         nCols += 3;
                     }
-                    
+
                     for (int i = 0; i < regularInField.getNComponents(); i++) {
                         da = regularInField.getComponent(i);
                         if (!da.isNumeric() || !da.isTimestep(t))
@@ -378,10 +378,10 @@ public class VisNowRegularFieldWriterCore extends FieldWriterCore
     @Override
     public boolean writeField()
     {
-        return writeField(regularInField, params.getFileName(), params.isAscii(), params.isSingleFile());
+        return writeField(regularInField, fileName, format);
     }
 
-    public boolean writeField(RegularField regularInField, String fileName, boolean ascii, boolean single)
+    private boolean writeField(RegularField regularInField, String fileName, FieldWriterFileFormat format)
     {
         if (regularInField == null)
             return false;
@@ -395,28 +395,30 @@ public class VisNowRegularFieldWriterCore extends FieldWriterCore
             outFileName = genFileName + ".vnf";
 
         File outFile = new File(outFileName); //vnf file
-        
+
         if (!outFile.getParentFile().canWrite()) {
             JOptionPane.showMessageDialog(null, "Cannot write file (check write permissions)");
             return false;
-        }        
+        }
         if (outFile.exists()) {
-            Object ans = JOptionPane.showConfirmDialog(null, "File "+outFile.getName()+" exists.\nOwerwrite?", "", JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
+            Object ans = JOptionPane.showConfirmDialog(null, "File " + outFile.getName() + " exists.\nOwerwrite?", "", JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
             if (ans instanceof Integer && (Integer) ans != JOptionPane.YES_OPTION)
                 return false;
-        }   
-        
+        }
+
         File outDataFile;
-        if (ascii) {
+        if (format == FieldWriterFileFormat.VNF_ASCII) {
             outDataFile = new File(genFileName + ".txt");
-        } else {
+        } else if (format == FieldWriterFileFormat.VNF_BINARY) {
             outDataFile = new File(genFileName + ".vnd");
+        } else {
+            return false;
         }
         if (outDataFile.exists()) {
-            Object ans = JOptionPane.showConfirmDialog(null, "Data file "+outDataFile.getName()+" exists in the selected target directory\nand may be referenced by other VNF files.\nThis operation will overwrite this data file.\nContinue?", "", JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
+            Object ans = JOptionPane.showConfirmDialog(null, "Data file " + outDataFile.getName() + " exists in the selected target directory\nand may be referenced by other VNF files.\nThis operation will overwrite this data file.\nContinue?", "", JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
             if (ans instanceof Integer && (Integer) ans != JOptionPane.YES_OPTION)
                 return false;
-        }   
+        }
 
         try {
             headerWriter = new PrintWriter(new FileOutputStream(outFile));
@@ -490,7 +492,7 @@ public class VisNowRegularFieldWriterCore extends FieldWriterCore
                 }
                 headerWriter.println();
             }
-            if (ascii)
+            if (format == FieldWriterFileFormat.VNF_ASCII)
                 writeASCII();
             else
                 writeBinary();

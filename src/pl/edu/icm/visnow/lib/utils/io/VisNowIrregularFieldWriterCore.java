@@ -55,7 +55,7 @@ import pl.edu.icm.jscic.cells.Cell;
 import pl.edu.icm.jscic.cells.CellType;
 import pl.edu.icm.jscic.dataarrays.DataArrayType;
 import pl.edu.icm.jlargearrays.LogicLargeArray;
-import pl.edu.icm.visnow.lib.basic.writers.FieldWriter.Params;
+import pl.edu.icm.visnow.lib.basic.writers.FieldWriter.FieldWriterFileFormat;
 
 /**
  * @author Krzysztof Nowinski (know@icm.edu.pl) University of Warsaw,
@@ -67,9 +67,9 @@ public class VisNowIrregularFieldWriterCore extends FieldWriterCore
     public static final int MAXLEN = 268435455; //2^28 - 1;
     IrregularField irregularInField;
 
-    public VisNowIrregularFieldWriterCore(IrregularField irregularInField, Params params)
+    public VisNowIrregularFieldWriterCore(IrregularField irregularInField, String fileName, FieldWriterFileFormat format)
     {
-        super(irregularInField, params);
+        super(irregularInField, fileName, format);
         this.irregularInField = irregularInField;
     }
 
@@ -77,7 +77,6 @@ public class VisNowIrregularFieldWriterCore extends FieldWriterCore
     {
         try {
             File outFile = new File(genFileName + ".vnd");
-            System.out.println("writing " + outFile.getName());
             headerWriter.println("file \"" + outFile.getName() + "\" binary");
             DataOutputStream outBinary = new DataOutputStream(new FileOutputStream(outFile));
             float[] timeSteps = irregularInField.getTimesteps();
@@ -179,7 +178,6 @@ public class VisNowIrregularFieldWriterCore extends FieldWriterCore
             }
             for (CellSet cellSet : irregularInField.getCellSets()) {
                 String setName = cellSet.getName().replaceAll("\\s", "_").replaceAll(",", "").replaceAll("\\.", "").replaceAll("=", "").replaceAll(":", "");
-                System.out.println("writing description of " + setName);
                 CellType[] cellTypes = Cell.getProperCellTypes();
                 for (CellType cellType : cellTypes) {
                     if (cellSet.getCellArray(cellType) != null) {
@@ -295,7 +293,6 @@ public class VisNowIrregularFieldWriterCore extends FieldWriterCore
         DataArray da;
         try {
             File outFile = new File(genFileName + ".txt");
-            System.out.println("writing " + outFile.getName());
             headerWriter.println("file \"" + outFile.getName() + "\" ascii col");
             PrintWriter outA = new PrintWriter(new FileOutputStream(outFile));
             float[] timeSteps = irregularInField.getTimesteps();
@@ -523,7 +520,7 @@ public class VisNowIrregularFieldWriterCore extends FieldWriterCore
     @Override
     public boolean writeField()
     {
-        return writeField(irregularInField, params.getFileName(), params.isAscii(), params.isSingleFile());
+        return writeField(irregularInField, fileName, format);
     }
 
     private void writeDataArrayDescription(String prefix, int maxCmpNameLen, DataArray da)
@@ -557,7 +554,7 @@ public class VisNowIrregularFieldWriterCore extends FieldWriterCore
         headerWriter.println();
     }
 
-    public boolean writeField(IrregularField irregularInField, String fileName, boolean ascii, boolean single)
+    private boolean writeField(IrregularField irregularInField, String fileName, FieldWriterFileFormat format)
     {
         if (irregularInField == null)
             return false;
@@ -582,10 +579,13 @@ public class VisNowIrregularFieldWriterCore extends FieldWriterCore
         }
         
         File outDataFile;
-        if (ascii) {
+        if (format == FieldWriterFileFormat.VNF_ASCII) {
             outDataFile = new File(genFileName + ".txt");
-        } else {
+        } else if (format == FieldWriterFileFormat.VNF_BINARY){
             outDataFile = new File(genFileName + ".vnd");
+        }
+        else {
+            return false;
         }
         if (outDataFile.exists()) {
             Object ans = JOptionPane.showConfirmDialog(null, "Data file "+outDataFile.getName()+" exists in the selected target directory\nand may be referenced by other VNF files.\nThis operation will overwrite this data file.\nContinue?", "", JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
@@ -669,7 +669,7 @@ public class VisNowIrregularFieldWriterCore extends FieldWriterCore
                 }
             }
             String sName = outFile.getName();
-            if (irregularInField.getNNodes() < 500 || ascii)
+            if (irregularInField.getNNodes() < 500 || format == FieldWriterFileFormat.VNF_ASCII)
                 writeASCII(irregularInField, genFileName, headerWriter, sName);
             else
                 writeBinary(irregularInField, genFileName, headerWriter, sName);

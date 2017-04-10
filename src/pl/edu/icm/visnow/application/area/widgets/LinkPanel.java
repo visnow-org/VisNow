@@ -55,6 +55,7 @@ import pl.edu.icm.visnow.application.area.Quad;
 import pl.edu.icm.visnow.application.area.SelectableAreaItem;
 import pl.edu.icm.visnow.engine.core.Link;
 import pl.edu.icm.visnow.lib.basic.writers.FieldWriter.FieldWriter;
+import pl.edu.icm.visnow.lib.basic.writers.FieldWriter.FieldWriterFileFormat;
 import pl.edu.icm.visnow.lib.types.VNField;
 import pl.edu.icm.visnow.lib.utils.io.VisNowFieldWriter;
 import pl.edu.icm.visnow.system.framework.MainWindow;
@@ -351,7 +352,8 @@ public class LinkPanel extends JComponent implements SelectableAreaItem
                 path = VNFileChooser.filenameWithExtenstionAddedIfNecessary(fileChooser.getSelectedFile(), new FileNameExtensionFilter("", "vnf", "VNF"));
             }
             VisNow.get().getMainConfig().setLastDataPath(path.substring(0, path.lastIndexOf(File.separator)), FieldWriter.class);
-            if (VisNowFieldWriter.writeField(((VNField) obj).getField(), path, asSerialized, asAscii)) {
+            FieldWriterFileFormat format = asSerialized ? FieldWriterFileFormat.SERIALIZED : (asAscii ? FieldWriterFileFormat.VNF_ASCII : FieldWriterFileFormat.VNF_BINARY);
+            if (VisNowFieldWriter.writeField(((VNField) obj).getField(), path, format)) {
                 VisNow.get().userMessageSend(new UserMessage("VisNow", "", "Field successfully written", "", Level.INFO));
             } else {
                 VisNow.get().userMessageSend(new UserMessage("VisNow", "", "Error writing field", "", Level.ERROR));

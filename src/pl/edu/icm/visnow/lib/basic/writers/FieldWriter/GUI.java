@@ -39,15 +39,17 @@ package pl.edu.icm.visnow.lib.basic.writers.FieldWriter;
 import java.io.File;
 import javax.swing.JFileChooser;
 import javax.swing.filechooser.FileNameExtensionFilter;
+import pl.edu.icm.visnow.engine.core.ParameterProxy;
+import pl.edu.icm.visnow.engine.core.Parameters;
+import static pl.edu.icm.visnow.lib.basic.writers.FieldWriter.FieldWriterShared.*;
 import pl.edu.icm.visnow.system.main.VisNow;
 import pl.edu.icm.visnow.system.swing.filechooser.VNFileChooser;
 
 public class GUI extends javax.swing.JPanel
 {
 
-    private String path = null;
     private String lastPath = null;
-    protected Params params = new Params();
+    private Parameters parameters;
 
     /**
      * Creates new form EmptyVisnowModuleGUI
@@ -57,14 +59,28 @@ public class GUI extends javax.swing.JPanel
         initComponents();
     }
 
-    /**
-     * Set the value of params
-     *
-     * @param params new value of params
-     */
-    public void setParams(Params params)
+    void setParameters(Parameters parameters)
     {
-        this.params = params;
+        this.parameters = parameters;
+    }
+
+    void updateGUI(ParameterProxy p)
+    {
+        switch (p.get(FIELDFORMAT)) {
+            case SERIALIZED:
+                serializedButton.setSelected(true);
+                break;
+            case VNF_ASCII:
+                asciiButton.setSelected(true);
+                break;
+            case VNF_BINARY:
+                binaryButton.setSelected(true);
+                break;
+            default:
+                serializedButton.setSelected(true);
+                break;
+        }
+        tfFileName.setText(p.get(FILENAME));
     }
 
     /**
@@ -131,13 +147,6 @@ public class GUI extends javax.swing.JPanel
         formatGroup.add(serializedButton);
         serializedButton.setSelected(true);
         serializedButton.setText(bundle.getString("GUI.serializedButton.text")); // NOI18N
-        serializedButton.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
-                serializedButtonActionPerformed(evt);
-            }
-        });
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
         gridBagConstraints.gridy = 2;
@@ -146,13 +155,6 @@ public class GUI extends javax.swing.JPanel
 
         formatGroup.add(asciiButton);
         asciiButton.setLabel(bundle.getString("GUI.asciiButton.label")); // NOI18N
-        asciiButton.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
-                asciiButtonActionPerformed(evt);
-            }
-        });
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
         gridBagConstraints.gridy = 3;
@@ -163,13 +165,6 @@ public class GUI extends javax.swing.JPanel
         formatGroup.add(binaryButton);
         binaryButton.setActionCommand(bundle.getString("GUI.binaryButton.actionCommand")); // NOI18N
         binaryButton.setLabel(bundle.getString("GUI.binaryButton.label")); // NOI18N
-        binaryButton.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
-                binaryButtonActionPerformed(evt);
-            }
-        });
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
         gridBagConstraints.gridy = 4;
@@ -214,38 +209,35 @@ public class GUI extends javax.swing.JPanel
 
     private void tfFileNameActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_tfFileNameActionPerformed
     {//GEN-HEADEREND:event_tfFileNameActionPerformed
-        path = tfFileName.getText();
-        params.setSerialized(serializedButton.isSelected());
-        params.setAscii(asciiButton.isSelected());
-        params.setFileName(path);
-        params.fireStateChanged();
+        parameters.setParameterActive(false);
+        parameters.set(FILENAME, tfFileName.getText());
+        parameters.setParameterActive(true);
     }//GEN-LAST:event_tfFileNameActionPerformed
 
     private void writeButtonActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_writeButtonActionPerformed
     {//GEN-HEADEREND:event_writeButtonActionPerformed
-        if (path != null && path.length() > 4 && VNFileChooser.checkForOverwrite(path)) {
-            params.setSerialized(serializedButton.isSelected());
-            params.setAscii(asciiButton.isSelected());
-            params.setFileName(path);
-            params.fireStateChanged();
+        String path = parameters.get(FILENAME);
+        if (path != null && VNFileChooser.checkForOverwrite(path)) {
+            parameters.set(FIELDFORMAT, serializedButton.isSelected() ? FieldWriterFileFormat.SERIALIZED : (asciiButton.isSelected() ? FieldWriterFileFormat.VNF_ASCII : FieldWriterFileFormat.VNF_BINARY));
+
         }
     }//GEN-LAST:event_writeButtonActionPerformed
 
     private void selectButtonActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_selectButtonActionPerformed
     {//GEN-HEADEREND:event_selectButtonActionPerformed
         if (lastPath == null)
-            fileChooser.setCurrentDirectory(new File(VisNow.get().getMainConfig().getUsableDataPath(FieldWriter.class)));
+            fileChooser.setCurrentDirectory(new File(VisNow.get().getMainConfig().getUsableDataPath(FieldWriter.class
+            )));
         else
             fileChooser.setCurrentDirectory(new File(lastPath));
         FileNameExtensionFilter fieldFilter;
-        if(serializedButton.isSelected()) {
+        if (serializedButton.isSelected()) {
             fieldFilter = new FileNameExtensionFilter("Field files", "ser", "SER");
-        }
-        else {
+        } else {
             fieldFilter = new FileNameExtensionFilter("Field files", "vnf", "VNF");
         }
         fileChooser.setFileFilter(fieldFilter);
-
+        String path;
         int returnVal = fileChooser.showDialog(this, "Select");
         if (returnVal == JFileChooser.APPROVE_OPTION) {
             if (!serializedButton.isSelected()) {
@@ -255,22 +247,14 @@ public class GUI extends javax.swing.JPanel
             }
             tfFileName.setText(path);
             lastPath = path.substring(0, path.lastIndexOf(File.separator));
-            VisNow.get().getMainConfig().setLastDataPath(lastPath, FieldWriter.class);
-            params.setFileName(path);
+            VisNow
+                .get().getMainConfig().setLastDataPath(lastPath, FieldWriter.class
+                );
+            parameters.setParameterActive(false);
+            parameters.set(FILENAME, path);
+            parameters.setParameterActive(true);
         }
     }//GEN-LAST:event_selectButtonActionPerformed
-
-    private void asciiButtonActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_asciiButtonActionPerformed
-    {//GEN-HEADEREND:event_asciiButtonActionPerformed
-    }//GEN-LAST:event_asciiButtonActionPerformed
-
-    private void serializedButtonActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_serializedButtonActionPerformed
-    {//GEN-HEADEREND:event_serializedButtonActionPerformed
-    }//GEN-LAST:event_serializedButtonActionPerformed
-
-    private void binaryButtonActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_binaryButtonActionPerformed
-    {//GEN-HEADEREND:event_binaryButtonActionPerformed
-    }//GEN-LAST:event_binaryButtonActionPerformed
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JRadioButton asciiButton;

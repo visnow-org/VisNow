@@ -46,6 +46,7 @@ import java.io.ObjectOutputStream;
 import pl.edu.icm.jscic.Field;
 import pl.edu.icm.jscic.IrregularField;
 import pl.edu.icm.jscic.RegularField;
+import pl.edu.icm.visnow.lib.basic.writers.FieldWriter.FieldWriterFileFormat;
 
 /**
  * @author Bartosz Borucki (babor@icm.edu.pl) University of Warsaw,
@@ -54,14 +55,9 @@ import pl.edu.icm.jscic.RegularField;
 public class VisNowFieldWriter
 {
 
-    public static boolean writeField(Field field, String path)
+    public static boolean writeField(Field field, String path, FieldWriterFileFormat format)
     {
-        return writeField(field, path, false, false);
-    }
-
-    public static boolean writeField(Field field, String path, boolean serialized, boolean ascii)
-    {
-        if (serialized) {
+        if (format == FieldWriterFileFormat.SERIALIZED) {
             try (BufferedOutputStream bout = new BufferedOutputStream(new FileOutputStream(path)); ObjectOutputStream o = new ObjectOutputStream(bout)) {
                 o.writeObject(field);
                 o.close();
@@ -71,9 +67,9 @@ public class VisNowFieldWriter
             }
         } else {
             if (field instanceof RegularField)
-                return new VisNowRegularFieldWriterCore((RegularField) field, new pl.edu.icm.visnow.lib.basic.writers.FieldWriter.Params(path, serialized, ascii)).writeField();
+                return new VisNowRegularFieldWriterCore((RegularField) field, path, format).writeField();
             else if (field instanceof IrregularField)
-                return new VisNowIrregularFieldWriterCore((IrregularField) field, new pl.edu.icm.visnow.lib.basic.writers.FieldWriter.Params(path, serialized, ascii)).writeField();
+                return new VisNowIrregularFieldWriterCore((IrregularField) field, path, format).writeField();
         }
         return false;
     }

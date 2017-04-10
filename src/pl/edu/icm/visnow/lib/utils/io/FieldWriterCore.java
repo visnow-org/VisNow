@@ -43,7 +43,7 @@ import java.io.PrintWriter;
 import javax.imageio.stream.FileImageOutputStream;
 import org.apache.log4j.Logger;
 import pl.edu.icm.jscic.Field;
-import pl.edu.icm.visnow.lib.basic.writers.FieldWriter.Params;
+import pl.edu.icm.visnow.lib.basic.writers.FieldWriter.FieldWriterFileFormat;
 
 /**
  *
@@ -56,9 +56,9 @@ public abstract class FieldWriterCore
         = {
             "boolean", "byte", "short", "integer", "float", "double"
         };
-    protected Params params = new Params();
     protected Field inField = null;
     protected String fileName;
+    protected FieldWriterFileFormat format;
     protected String genFileName;
     protected String outFileName;
     protected static final Logger LOGGER = Logger.getLogger(FieldWriterCore.class);
@@ -71,11 +71,11 @@ public abstract class FieldWriterCore
     {
     }
 
-    public FieldWriterCore(Field inField, Params params)
+    public FieldWriterCore(Field inField, String fileName, FieldWriterFileFormat format)
     {
         this.inField = inField;
-        this.params = params;
-        fileName = params.getFileName();
+        this.fileName = fileName;
+        this.format = format;
     }
 
     public abstract boolean writeField();
