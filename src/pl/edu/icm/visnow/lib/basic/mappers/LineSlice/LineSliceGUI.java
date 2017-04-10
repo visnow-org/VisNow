@@ -93,13 +93,12 @@ public class LineSliceGUI extends javax.swing.JPanel
 
         axisPanel.setLayout(new java.awt.GridBagLayout());
 
-        java.util.ResourceBundle bundle = java.util.ResourceBundle.getBundle("pl/edu/icm/visnow/lib/basic/mappers/LineSlice/Bundle"); // NOI18N
-        jLabel2.setText(bundle.getString("LineSliceGUI.jLabel2.text")); // NOI18N
+        jLabel2.setText("Line axis:"); // NOI18N
         axisPanel.add(jLabel2, new java.awt.GridBagConstraints());
 
         axisGroup.add(iRadioButton);
         iRadioButton.setSelected(true);
-        iRadioButton.setText(bundle.getString("LineSliceGUI.iRadioButton.text")); // NOI18N
+        iRadioButton.setText("i"); // NOI18N
         iRadioButton.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener()
         {
             public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
@@ -115,7 +114,7 @@ public class LineSliceGUI extends javax.swing.JPanel
         axisPanel.add(iRadioButton, gridBagConstraints);
 
         axisGroup.add(jRadioButton);
-        jRadioButton.setText(bundle.getString("LineSliceGUI.jRadioButton.text")); // NOI18N
+        jRadioButton.setText("j");
         jRadioButton.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener()
         {
             public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
@@ -131,7 +130,7 @@ public class LineSliceGUI extends javax.swing.JPanel
         axisPanel.add(jRadioButton, gridBagConstraints);
 
         axisGroup.add(kRadioButton);
-        kRadioButton.setText(bundle.getString("LineSliceGUI.kRadioButton.text")); // NOI18N
+        kRadioButton.setText("k"); // NOI18N
         kRadioButton.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener()
         {
             public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
@@ -154,7 +153,7 @@ public class LineSliceGUI extends javax.swing.JPanel
 
         iPanel.setLayout(new java.awt.BorderLayout());
 
-        iLabel.setText(bundle.getString("LineSliceGUI.iLabel.text")); // NOI18N
+        iLabel.setText("I:"); // NOI18N
         iLabel.setPreferredSize(new java.awt.Dimension(20, 50));
         iPanel.add(iLabel, java.awt.BorderLayout.WEST);
 
@@ -177,7 +176,7 @@ public class LineSliceGUI extends javax.swing.JPanel
 
         jPanel.setLayout(new java.awt.BorderLayout());
 
-        jLabel.setText(bundle.getString("LineSliceGUI.jLabel.text")); // NOI18N
+        jLabel.setText("j:"); // NOI18N
         jLabel.setPreferredSize(new java.awt.Dimension(20, 50));
         jPanel.add(jLabel, java.awt.BorderLayout.WEST);
 
@@ -200,7 +199,7 @@ public class LineSliceGUI extends javax.swing.JPanel
 
         kPanel.setLayout(new java.awt.BorderLayout());
 
-        kLabel.setText(bundle.getString("LineSliceGUI.kLabel.text")); // NOI18N
+        kLabel.setText("k:"); // NOI18N
         kLabel.setPreferredSize(new java.awt.Dimension(20, 50));
         kPanel.add(kLabel, java.awt.BorderLayout.WEST);
 
@@ -221,7 +220,7 @@ public class LineSliceGUI extends javax.swing.JPanel
         gridBagConstraints.insets = new java.awt.Insets(4, 4, 4, 4);
         add(kPanel, gridBagConstraints);
 
-        recomputeMinMaxCB.setText(bundle.getString("LineSliceGUI.recomputeMinMaxCB.text")); // NOI18N
+        recomputeMinMaxCB.setText("recompute min/max"); // NOI18N
         recomputeMinMaxCB.addActionListener(new java.awt.event.ActionListener()
         {
             public void actionPerformed(java.awt.event.ActionEvent evt)

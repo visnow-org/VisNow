@@ -47,11 +47,10 @@ import pl.edu.icm.visnow.engine.core.ParameterName;
 public class ReadFluentShared
 {
     static final ParameterName<String> CAS_FILE_PATH = new ParameterName("CAS file path");
-
     static final ParameterName<String[]> DAT_FILE_PATHS = new ParameterName("DAT file paths");
-       
     static final ParameterName<Boolean> SHOW = new ParameterName("Show");
-
     static final ParameterName<Float> SCALE = new ParameterName("Scale");
+    static final ParameterName<Boolean> CELL_TO_NODE = new ParameterName("Cell to node");
+    static final ParameterName<Boolean> DROP_CELL_DATA = new ParameterName("Drop cell data");
     
 }

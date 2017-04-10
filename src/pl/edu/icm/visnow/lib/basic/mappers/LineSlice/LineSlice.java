@@ -266,7 +266,6 @@ public class LineSlice extends OutFieldVisualizationModule
                     workThread.join();
                 } catch (InterruptedException e) {
                 }
-//            new Thread(new SliceArray(0, 1, n, start, step)).run();
             for (DataArray outDa : slicedData)
                 outRegularField.addComponent(outDa);
             updateMinMax();

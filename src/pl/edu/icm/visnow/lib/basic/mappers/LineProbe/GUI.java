@@ -86,7 +86,8 @@ public class GUI extends javax.swing.JPanel
      */
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
-    private void initComponents() {
+    private void initComponents()
+    {
         java.awt.GridBagConstraints gridBagConstraints;
 
         buttonGroup = new javax.swing.ButtonGroup();
@@ -99,6 +100,7 @@ public class GUI extends javax.swing.JPanel
         sliceRemoveButton = new javax.swing.JButton();
         slicesClearButton = new javax.swing.JButton();
         showAccumulatedBox = new javax.swing.JCheckBox();
+        jPanel1 = new javax.swing.JPanel();
         probeGraphsPanel = new javax.swing.JPanel();
         positionCombo = new javax.swing.JComboBox<>();
         pointerLinesButton = new javax.swing.JRadioButton();
@@ -127,24 +129,30 @@ public class GUI extends javax.swing.JPanel
         jPanel5.setLayout(new java.awt.GridLayout(4, 0));
 
         sliceAddButton.setText("add current probe"); // NOI18N
-        sliceAddButton.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
+        sliceAddButton.addActionListener(new java.awt.event.ActionListener()
+        {
+            public void actionPerformed(java.awt.event.ActionEvent evt)
+            {
                 sliceAddButtonActionPerformed(evt);
             }
         });
         jPanel5.add(sliceAddButton);
 
         sliceRemoveButton.setText("remove current probe"); // NOI18N
-        sliceRemoveButton.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
+        sliceRemoveButton.addActionListener(new java.awt.event.ActionListener()
+        {
+            public void actionPerformed(java.awt.event.ActionEvent evt)
+            {
                 sliceRemoveButtonActionPerformed(evt);
             }
         });
         jPanel5.add(sliceRemoveButton);
 
         slicesClearButton.setText("clear accumulated probe"); // NOI18N
-        slicesClearButton.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
+        slicesClearButton.addActionListener(new java.awt.event.ActionListener()
+        {
+            public void actionPerformed(java.awt.event.ActionEvent evt)
+            {
                 slicesClearButtonActionPerformed(evt);
             }
         });
@@ -152,8 +160,10 @@ public class GUI extends javax.swing.JPanel
 
         showAccumulatedBox.setText("show accumulated probes"); // NOI18N
         showAccumulatedBox.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
-        showAccumulatedBox.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
+        showAccumulatedBox.addActionListener(new java.awt.event.ActionListener()
+        {
+            public void actionPerformed(java.awt.event.ActionEvent evt)
+            {
                 showAccumulatedBoxActionPerformed(evt);
             }
         });
@@ -165,15 +175,23 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         gridBagConstraints.insets = new java.awt.Insets(0, 0, 27, 0);
         probePane.add(jPanel5, gridBagConstraints);
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 2;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
+        gridBagConstraints.weighty = 1.0;
+        probePane.add(jPanel1, gridBagConstraints);
 
-        jTabbedPane1.addTab("probe controls", probePane); // NOI18N
+        jTabbedPane1.addTab("probe controls", probePane);
 
         probeGraphsPanel.setLayout(new java.awt.GridBagLayout());
 
         positionCombo.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "top", "right", "bottom", "left", "at point", "none" }));
         positionCombo.setSelectedIndex(1);
-        positionCombo.addItemListener(new java.awt.event.ItemListener() {
-            public void itemStateChanged(java.awt.event.ItemEvent evt) {
+        positionCombo.addItemListener(new java.awt.event.ItemListener()
+        {
+            public void itemStateChanged(java.awt.event.ItemEvent evt)
+            {
                 positionComboItemStateChanged(evt);
             }
         });
@@ -186,8 +204,10 @@ public class GUI extends javax.swing.JPanel
         buttonGroup.add(pointerLinesButton);
         pointerLinesButton.setSelected(true);
         pointerLinesButton.setText("pointer lines"); // NOI18N
-        pointerLinesButton.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
+        pointerLinesButton.addActionListener(new java.awt.event.ActionListener()
+        {
+            public void actionPerformed(java.awt.event.ActionEvent evt)
+            {
                 pointerLinesButtonActionPerformed(evt);
             }
         });
@@ -198,8 +218,10 @@ public class GUI extends javax.swing.JPanel
 
         buttonGroup.add(sliceNumbersButton);
         sliceNumbersButton.setText("probe numbers"); // NOI18N
-        sliceNumbersButton.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
+        sliceNumbersButton.addActionListener(new java.awt.event.ActionListener()
+        {
+            public void actionPerformed(java.awt.event.ActionEvent evt)
+            {
                 sliceNumbersButtonActionPerformed(evt);
             }
         });
@@ -222,7 +244,7 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.weightx = 1.0;
         probeGraphsPanel.add(graphGUI, gridBagConstraints);
 
-        jTabbedPane1.addTab("graph controls", probeGraphsPanel); // NOI18N
+        jTabbedPane1.addTab("graph controls", probeGraphsPanel);
 
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
@@ -292,6 +314,7 @@ public class GUI extends javax.swing.JPanel
     private javax.swing.JPanel glyphControlPanel;
     private pl.edu.icm.visnow.lib.utils.graphing.GUI graphGUI;
     private javax.swing.JLabel jLabel1;
+    private javax.swing.JPanel jPanel1;
     private javax.swing.JPanel jPanel5;
     private javax.swing.JTabbedPane jTabbedPane1;
     private javax.swing.JRadioButton pointerLinesButton;
