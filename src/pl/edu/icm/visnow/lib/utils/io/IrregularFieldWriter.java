@@ -42,7 +42,6 @@ package pl.edu.icm.visnow.lib.utils.io;
 import pl.edu.icm.jscic.dataarrays.DataArray;
 import java.io.DataOutputStream;
 import java.io.File;
-import java.io.FileNotFoundException;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.PrintWriter;
@@ -56,7 +55,6 @@ import pl.edu.icm.jscic.cells.Cell;
 import pl.edu.icm.jscic.cells.CellType;
 import pl.edu.icm.jscic.dataarrays.DataArrayType;
 import pl.edu.icm.jlargearrays.LogicLargeArray;
-import pl.edu.icm.visnow.lib.basic.writers.FieldWriter.FieldWriterFileFormat;
 
 /**
  * @author Krzysztof Nowinski (know@icm.edu.pl) University of Warsaw,
@@ -65,14 +63,16 @@ import pl.edu.icm.visnow.lib.basic.writers.FieldWriter.FieldWriterFileFormat;
 public class IrregularFieldWriter extends FieldWriter
 {
 
-    IrregularField irregularInField;
-    protected static final Logger LOGGER = Logger.getLogger(IrregularFieldWriter.class);
-    int iCol = 0;
+    private final IrregularField irregularInField;
+    private static final Logger LOGGER = Logger.getLogger(IrregularFieldWriter.class);
+    private int iCol = 0;
+    private boolean asciiFormat;
 
-    public IrregularFieldWriter(IrregularField irregularInField, String fileName, FieldWriterFileFormat format)
+    public IrregularFieldWriter(IrregularField irregularInField, String fileName, boolean asciiFormat)
     {
-        super(irregularInField, fileName, format);
+        super(irregularInField, fileName);
         this.irregularInField = irregularInField;
+        this.asciiFormat = asciiFormat;
     }
 
     private boolean writeBinary()
@@ -627,14 +627,11 @@ public class IrregularFieldWriter extends FieldWriter
         }
 
         File outDataFile;
-        if (format == FieldWriterFileFormat.VNF_ASCII) {
+        if (asciiFormat) {
             outDataFile = new File(genFileName + ".txt");
-        } else if (format == FieldWriterFileFormat.VNF_BINARY) {
-            outDataFile = new File(genFileName + ".vnd");
         } else {
-            LOGGER.error("Error writing field: invalid format");
-            return false;
-        }
+            outDataFile = new File(genFileName + ".vnd");
+        } 
         if (outDataFile.exists()) {
             Object ans = JOptionPane.showConfirmDialog(null, "Data file " + outDataFile.getName() + " exists in the selected target directory\nand may be referenced by other VNF files.\nThis operation will overwrite this data file.\nContinue?", "", JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
             if (ans instanceof Integer && (Integer) ans != JOptionPane.YES_OPTION)
@@ -715,7 +712,7 @@ public class IrregularFieldWriter extends FieldWriter
                         writeDataArrayDescription("", maxCmpNameLen, da);
                 }
             }
-            if (irregularInField.getNNodes() < 500 || format == FieldWriterFileFormat.VNF_ASCII) {
+            if (irregularInField.getNNodes() < 500 || asciiFormat) {
                 if (!writeASCII()) {
                     if (headerWriter != null) {
                         headerWriter.close();

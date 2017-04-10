@@ -39,10 +39,6 @@
 //</editor-fold>
 package pl.edu.icm.visnow.lib.utils.io;
 
-import java.io.BufferedOutputStream;
-import java.io.FileOutputStream;
-import java.io.IOException;
-import java.io.ObjectOutputStream;
 import pl.edu.icm.jscic.Field;
 import pl.edu.icm.jscic.IrregularField;
 import pl.edu.icm.jscic.RegularField;
@@ -58,18 +54,12 @@ public class VisNowFieldWriter
     public static boolean writeField(Field field, String path, FieldWriterFileFormat format)
     {
         if (format == FieldWriterFileFormat.SERIALIZED) {
-            try (BufferedOutputStream bout = new BufferedOutputStream(new FileOutputStream(path)); ObjectOutputStream o = new ObjectOutputStream(bout)) {
-                o.writeObject(field);
-                o.close();
-                return true;
-            } catch (IOException ex) {
-                return false;
-            }
+            return new SerializedFieldWriter((RegularField) field, path).writeField();
         } else {
             if (field instanceof RegularField)
-                return new RegularFieldWriter((RegularField) field, path, format).writeField();
+                return new RegularFieldWriter((RegularField) field, path, format == FieldWriterFileFormat.VNF_ASCII).writeField();
             else if (field instanceof IrregularField)
-                return new IrregularFieldWriter((IrregularField) field, path, format).writeField();
+                return new IrregularFieldWriter((IrregularField) field, path, format == FieldWriterFileFormat.VNF_ASCII).writeField();
         }
         return false;
     }

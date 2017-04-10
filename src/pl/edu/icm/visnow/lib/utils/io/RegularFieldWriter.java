@@ -58,7 +58,6 @@ import pl.edu.icm.jscic.dataarrays.IntDataArray;
 import pl.edu.icm.jscic.dataarrays.ShortDataArray;
 import pl.edu.icm.jlargearrays.LogicLargeArray;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
-import pl.edu.icm.visnow.lib.basic.writers.FieldWriter.FieldWriterFileFormat;
 
 /**
  * @author Bartosz Borucki (babor@icm.edu.pl) University of Warsaw,
@@ -66,13 +65,16 @@ import pl.edu.icm.visnow.lib.basic.writers.FieldWriter.FieldWriterFileFormat;
  */
 public class RegularFieldWriter extends FieldWriter
 {
-    RegularField regularInField;
-    protected static final Logger LOGGER = Logger.getLogger(RegularFieldWriter.class);
 
-    public RegularFieldWriter(RegularField regularInField, String fileName, FieldWriterFileFormat format)
+    private final RegularField regularInField;
+    private static final Logger LOGGER = Logger.getLogger(RegularFieldWriter.class);
+    private final boolean asciiFormat;
+    
+    public RegularFieldWriter(RegularField regularInField, String fileName, boolean asciiFormat)
     {
-        super(regularInField, fileName, format);
+        super(regularInField, fileName);
         this.regularInField = regularInField;
+        this.asciiFormat = asciiFormat;
     }
 
     private boolean writeBinary()
@@ -453,13 +455,10 @@ public class RegularFieldWriter extends FieldWriter
         }
 
         File outDataFile;
-        if (format == FieldWriterFileFormat.VNF_ASCII) {
+        if (asciiFormat) {
             outDataFile = new File(genFileName + ".txt");
-        } else if (format == FieldWriterFileFormat.VNF_BINARY) {
-            outDataFile = new File(genFileName + ".vnd");
         } else {
-            LOGGER.error("Error writing field: invalid format");
-            return false;
+            outDataFile = new File(genFileName + ".vnd");
         }
         if (outDataFile.exists()) {
             Object ans = JOptionPane.showConfirmDialog(null, "Data file " + outDataFile.getName() + " exists in the selected target directory\nand may be referenced by other VNF files.\nThis operation will overwrite this data file.\nContinue?", "", JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
@@ -540,7 +539,7 @@ public class RegularFieldWriter extends FieldWriter
                 }
                 headerWriter.println();
             }
-            if (format == FieldWriterFileFormat.VNF_ASCII) {
+            if (asciiFormat) {
                 if (!writeASCII()) {
                     if (headerWriter != null) {
                         headerWriter.close();

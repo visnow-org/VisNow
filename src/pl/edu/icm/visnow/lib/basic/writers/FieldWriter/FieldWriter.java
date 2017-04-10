@@ -38,13 +38,7 @@
 //</editor-fold>
 package pl.edu.icm.visnow.lib.basic.writers.FieldWriter;
 
-import java.io.BufferedOutputStream;
-import java.io.FileOutputStream;
-import java.io.IOException;
-import java.io.ObjectOutputStream;
 import pl.edu.icm.jscic.Field;
-import pl.edu.icm.jscic.IrregularField;
-import pl.edu.icm.jscic.RegularField;
 import pl.edu.icm.visnow.engine.core.InputEgg;
 import pl.edu.icm.visnow.engine.core.LinkFace;
 import pl.edu.icm.visnow.engine.core.ModuleCore;
@@ -55,8 +49,7 @@ import pl.edu.icm.visnow.engine.core.Parameters;
 import static pl.edu.icm.visnow.lib.basic.writers.FieldWriter.FieldWriterShared.*;
 import pl.edu.icm.visnow.lib.types.VNField;
 import pl.edu.icm.visnow.lib.utils.SwingInstancer;
-import pl.edu.icm.visnow.lib.utils.io.IrregularFieldWriter;
-import pl.edu.icm.visnow.lib.utils.io.RegularFieldWriter;
+import pl.edu.icm.visnow.lib.utils.io.VisNowFieldWriter;
 
 /**
  *
@@ -120,22 +113,8 @@ public class FieldWriter extends ModuleCore
             Parameters p = parameters.getReadOnlyClone();
 
             notifyGUIs(p, isFromVNA() || isDifferentField, true);
-
-            if (p.get(FIELDFORMAT) == FieldWriterFileFormat.SERIALIZED) {
-                try (BufferedOutputStream bout = new BufferedOutputStream(new FileOutputStream(p.get(FILENAME))); ObjectOutputStream o = new ObjectOutputStream(bout)) {
-                    o.writeObject(inField);
-                    o.close();
-                } catch (IOException ex) {
-                    return; //TODO: add error message
-                }
-            } else {
-                boolean result;
-                if (inField instanceof RegularField) {
-                    result = new RegularFieldWriter((RegularField) inField, p.get(FILENAME), p.get(FIELDFORMAT)).writeField();
-                } else if (inField instanceof IrregularField) {
-                    result = new IrregularFieldWriter((IrregularField) inField, p.get(FILENAME), p.get(FIELDFORMAT)).writeField();
-                }
-            }
+            
+            VisNowFieldWriter.writeField(inField, p.get(FILENAME), p.get(FIELDFORMAT));
         }
     }
 

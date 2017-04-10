@@ -57,7 +57,6 @@ public abstract class FieldWriter
         };
     protected Field inField = null;
     protected String fileName;
-    protected FieldWriterFileFormat format;
     protected String genFileName;
     protected String outFileName;
     protected PrintWriter headerWriter;
@@ -65,11 +64,10 @@ public abstract class FieldWriter
     protected FileImageOutputStream contentOutput;
     protected MemoryMappedFileWriter largeContentOutput;
 
-    public FieldWriter(Field inField, String fileName, FieldWriterFileFormat format)
+    public FieldWriter(Field inField, String fileName)
     {
         this.inField = inField;
         this.fileName = fileName;
-        this.format = format;
     }
 
     public abstract boolean writeField();
