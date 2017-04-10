@@ -39,10 +39,12 @@
 //</editor-fold>
 package pl.edu.icm.visnow.lib.utils.io;
 
+import java.io.File;
 import java.io.PrintWriter;
+import java.nio.file.FileAlreadyExistsException;
+import java.nio.file.FileSystemException;
 import javax.imageio.stream.FileImageOutputStream;
 import pl.edu.icm.jscic.Field;
-import pl.edu.icm.visnow.lib.basic.writers.FieldWriter.FieldWriterFileFormat;
 
 /**
  *
@@ -51,25 +53,62 @@ import pl.edu.icm.visnow.lib.basic.writers.FieldWriter.FieldWriterFileFormat;
 public abstract class FieldWriter
 {
 
-    public static final String dataTypes[]
-        = {
-            "boolean", "byte", "short", "integer", "float", "double"
-        };
+    protected static final String dataTypes[] = {"boolean", "byte", "short", "integer", "float", "double"};
     protected Field inField = null;
-    protected String fileName;
-    protected String genFileName;
-    protected String outFileName;
+    protected final File headerFile;
+    protected final File dataFile;
+    protected boolean overwrite;
     protected PrintWriter headerWriter;
     protected PrintWriter contentWriter;
     protected FileImageOutputStream contentOutput;
     protected MemoryMappedFileWriter largeContentOutput;
 
-    public FieldWriter(Field inField, String fileName)
+    /**
+     * Creates a new instance of FieldWriter.
+     *
+     * @param field    field
+     * @param headerFile header file
+     * @param dataFile   data file
+     * @param overwrite  if true, then existing header and data files will be overwritten
+     *
+     * @throws FileAlreadyExistsException if overwrite == false and output files already exist.
+     * @throws FileSystemException        if cannot write to output files.
+     */
+    public FieldWriter(Field field, File headerFile, File dataFile, boolean overwrite) throws FileSystemException
     {
-        this.inField = inField;
-        this.fileName = fileName;
+        this.inField = field;
+        this.overwrite = overwrite;
+        this.headerFile = headerFile;
+        this.dataFile = dataFile;
+        if (this.headerFile != null) {
+            if (this.headerFile.isDirectory()) {
+                throw new IllegalArgumentException("Expected file instead of directory.");
+            }
+            if (!this.headerFile.getParentFile().canWrite()) {
+                throw new FileSystemException("cannot write to file " + this.headerFile.getAbsolutePath());
+            }
+            if (this.overwrite == false && this.headerFile.exists()) {
+                throw new FileAlreadyExistsException(this.headerFile.getAbsolutePath());
+            }
+
+        }
+        if (this.dataFile.isDirectory()) {
+            throw new IllegalArgumentException("Expected file instead of directory.");
+        }
+        if (!this.dataFile.getParentFile().canWrite()) {
+            throw new FileSystemException("cannot write to file " + this.dataFile.getAbsolutePath());
+        }
+        if (this.overwrite == false && this.dataFile.exists()) {
+            throw new FileAlreadyExistsException(this.dataFile.getAbsolutePath());
+        }
+
     }
 
+    /**
+     * Writes a field to file(s).
+     *
+     * @return true if the operation was successful, false otherwise
+     */
     public abstract boolean writeField();
 
 }

@@ -44,6 +44,7 @@ import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.Point;
 import java.io.File;
+import java.nio.file.FileSystemException;
 import java.util.Vector;
 import javax.swing.JComponent;
 import javax.swing.JFileChooser;
@@ -270,7 +271,7 @@ public class LinkPanel extends JComponent implements SelectableAreaItem
                 menuSaveField(false, false);
             }
         });
-        
+
         popupMenu.add(mbSaveDataBinary);
         mbSaveDataAscii = new javax.swing.JMenuItem();
         mbSaveDataAscii.setEnabled(false);
@@ -337,9 +338,9 @@ public class LinkPanel extends JComponent implements SelectableAreaItem
         fileChooser.setCurrentDirectory(new File(VisNow.get().getMainConfig().getUsableDataPath(FieldWriter.class)));
         FileNameExtensionFilter fieldFilter;
         if (asSerialized) {
-            fieldFilter = new FileNameExtensionFilter("VisNow Field files", "ser", "SER");
+            fieldFilter = new FileNameExtensionFilter("VisNow Field files (serialized)", "ser", "SER");
         } else {
-            fieldFilter = new FileNameExtensionFilter("VisNow Field files", "vnf", "VNF");
+            fieldFilter = new FileNameExtensionFilter("VisNow Field files (VNF)", "vnf", "VNF");
         }
         fileChooser.setFileFilter(fieldFilter);
 
@@ -353,8 +354,13 @@ public class LinkPanel extends JComponent implements SelectableAreaItem
             }
             VisNow.get().getMainConfig().setLastDataPath(path.substring(0, path.lastIndexOf(File.separator)), FieldWriter.class);
             FieldWriterFileFormat format = asSerialized ? FieldWriterFileFormat.SERIALIZED : (asAscii ? FieldWriterFileFormat.VNF_ASCII : FieldWriterFileFormat.VNF_BINARY);
-            if (VisNowFieldWriter.writeField(((VNField) obj).getField(), path, format)) {
-                VisNow.get().userMessageSend(new UserMessage("VisNow", "", "Field successfully written", "", Level.INFO));
+            if (VisNowFieldWriter.canWriteToOutputFile(path, format)) {
+                try {
+                    VisNowFieldWriter.writeField(((VNField) obj).getField(), path, format, true);
+                    VisNow.get().userMessageSend(new UserMessage("VisNow", "", "Field successfully written", "", Level.INFO));
+                } catch (FileSystemException ex) {
+                    VisNow.get().userMessageSend(new UserMessage("VisNow", "", "Error writing field", "", Level.ERROR));
+                }
             } else {
                 VisNow.get().userMessageSend(new UserMessage("VisNow", "", "Error writing field", "", Level.ERROR));
             }

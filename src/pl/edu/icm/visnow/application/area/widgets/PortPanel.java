@@ -42,6 +42,7 @@ package pl.edu.icm.visnow.application.area.widgets;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.io.File;
+import java.nio.file.FileSystemException;
 import javax.swing.JFileChooser;
 import javax.swing.JMenu;
 import javax.swing.JOptionPane;
@@ -282,9 +283,9 @@ public class PortPanel extends javax.swing.JComponent
         fileChooser.setCurrentDirectory(new File(VisNow.get().getMainConfig().getUsableDataPath(FieldWriter.class)));
         FileNameExtensionFilter fieldFilter;
         if (asSerialized) {
-            fieldFilter = new FileNameExtensionFilter("VisNow Field files", "ser", "SER");
+            fieldFilter = new FileNameExtensionFilter("VisNow Field files (serialized)", "ser", "SER");
         } else {
-            fieldFilter = new FileNameExtensionFilter("VisNow Field files", "vnf", "VNF");
+            fieldFilter = new FileNameExtensionFilter("VisNow Field files (VNF)", "vnf", "VNF");
         }
         fileChooser.setFileFilter(fieldFilter);
 
@@ -298,8 +299,13 @@ public class PortPanel extends javax.swing.JComponent
             }
             VisNow.get().getMainConfig().setLastDataPath(path.substring(0, path.lastIndexOf(File.separator)), FieldWriter.class);
             FieldWriterFileFormat format = asSerialized ? FieldWriterFileFormat.SERIALIZED : (asAscii ? FieldWriterFileFormat.VNF_ASCII : FieldWriterFileFormat.VNF_BINARY);
-            if (VisNowFieldWriter.writeField(((VNField) obj).getField(), path, format)) {
-                VisNow.get().userMessageSend(new UserMessage("VisNow", "", "Field successfully written", "", Level.INFO));
+            if (VisNowFieldWriter.canWriteToOutputFile(path, format)) {
+                try {
+                    VisNowFieldWriter.writeField(((VNField) obj).getField(), path, format, true);
+                    VisNow.get().userMessageSend(new UserMessage("VisNow", "", "Field successfully written", "", Level.INFO));
+                } catch (FileSystemException ex) {
+                    VisNow.get().userMessageSend(new UserMessage("VisNow", "", "Error writing field", "", Level.ERROR));
+                }
             } else {
                 VisNow.get().userMessageSend(new UserMessage("VisNow", "", "Error writing field", "", Level.ERROR));
             }

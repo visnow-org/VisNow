@@ -232,9 +232,9 @@ public class GUI extends javax.swing.JPanel
             fileChooser.setCurrentDirectory(new File(lastPath));
         FileNameExtensionFilter fieldFilter;
         if (serializedButton.isSelected()) {
-            fieldFilter = new FileNameExtensionFilter("Field files", "ser", "SER");
+            fieldFilter = new FileNameExtensionFilter("VisNow Field files (serialized)", "ser", "SER");
         } else {
-            fieldFilter = new FileNameExtensionFilter("Field files", "vnf", "VNF");
+            fieldFilter = new FileNameExtensionFilter("VisNow Field files (VNF)", "vnf", "VNF");
         }
         fileChooser.setFileFilter(fieldFilter);
         String path;

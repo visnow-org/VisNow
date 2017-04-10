@@ -40,9 +40,11 @@
 package pl.edu.icm.visnow.lib.utils.io;
 
 import java.io.BufferedOutputStream;
+import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.ObjectOutputStream;
+import java.nio.file.FileSystemException;
 import org.apache.log4j.Logger;
 import pl.edu.icm.jscic.Field;
 
@@ -54,15 +56,25 @@ public class SerializedFieldWriter extends FieldWriter
 
     protected static final Logger LOGGER = Logger.getLogger(SerializedFieldWriter.class);
 
-    public SerializedFieldWriter(Field inField, String fileName)
+    /**
+     * Creates a new instance of SerializedFieldWriter.
+     *
+     * @param inField   input field
+     * @param dataFile  data file
+     * @param overwrite if true, then existing data file will be overwritten
+     *
+     * @throws FileAlreadyExistsException if overwrite == false and output file already exists.
+     * @throws FileSystemException        if cannot write to output files.
+     */
+    public SerializedFieldWriter(Field inField, File dataFile, boolean overwrite) throws FileSystemException
     {
-        super(inField, fileName);
+        super(inField, null, dataFile, overwrite);
     }
 
     @Override
     public boolean writeField()
     {
-        try (BufferedOutputStream bout = new BufferedOutputStream(new FileOutputStream(fileName)); ObjectOutputStream o = new ObjectOutputStream(bout)) {
+        try (BufferedOutputStream bout = new BufferedOutputStream(new FileOutputStream(dataFile)); ObjectOutputStream o = new ObjectOutputStream(bout)) {
             o.writeObject(inField);
             o.close();
             return true;

@@ -38,6 +38,7 @@
 //</editor-fold>
 package pl.edu.icm.visnow.lib.basic.writers.FieldWriter;
 
+import java.nio.file.FileSystemException;
 import pl.edu.icm.jscic.Field;
 import pl.edu.icm.visnow.engine.core.InputEgg;
 import pl.edu.icm.visnow.engine.core.LinkFace;
@@ -50,6 +51,9 @@ import static pl.edu.icm.visnow.lib.basic.writers.FieldWriter.FieldWriterShared.
 import pl.edu.icm.visnow.lib.types.VNField;
 import pl.edu.icm.visnow.lib.utils.SwingInstancer;
 import pl.edu.icm.visnow.lib.utils.io.VisNowFieldWriter;
+import pl.edu.icm.visnow.system.main.VisNow;
+import pl.edu.icm.visnow.system.utils.usermessage.Level;
+import pl.edu.icm.visnow.system.utils.usermessage.UserMessage;
 
 /**
  *
@@ -113,13 +117,26 @@ public class FieldWriter extends ModuleCore
             Parameters p = parameters.getReadOnlyClone();
 
             notifyGUIs(p, isFromVNA() || isDifferentField, true);
-            
-            VisNowFieldWriter.writeField(inField, p.get(FILENAME), p.get(FIELDFORMAT));
+
+            String outFileName = p.get(FILENAME);
+            FieldWriterFileFormat format = p.get(FIELDFORMAT);
+            if (VisNowFieldWriter.canWriteToOutputFile(outFileName, format)) {
+                try {
+                    VisNowFieldWriter.writeField(inField, p.get(FILENAME), p.get(FIELDFORMAT), true);
+                    VisNow.get().userMessageSend(new UserMessage("VisNow", "", "Field successfully written", "", Level.INFO));
+                } catch (FileSystemException ex) {
+                    VisNow.get().userMessageSend(new UserMessage("VisNow", "", "Error writing field", "", Level.ERROR));
+                }
+            }
+            else {
+                VisNow.get().userMessageSend(new UserMessage("VisNow", "", "Error writing field", "", Level.ERROR));
+            }
         }
     }
 
     @Override
-    public void onInputAttach(LinkFace link)
+    public void onInputAttach(LinkFace link
+    )
     {
         onActive();
     }
