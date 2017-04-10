@@ -40,14 +40,66 @@
 package pl.edu.icm.visnow.lib.basic.writers.FieldWriter;
 
 /**
- *
+ * File formats supported by field writer.
+ * 
  * @author Piotr Wendykier, University of Warsaw, ICM
  */
-
-
 public enum FieldWriterFileFormat
 {
-    SERIALIZED,
-    VNF_BINARY,
-    VNF_ASCII
+    SERIALIZED
+    {
+        @Override
+        public String getDataFileExtension()
+        {
+            return "ser";
+        }
+    },
+    VNF_BINARY
+    {
+        @Override
+        public String getHeaderFileExtension()
+        {
+            return "vnf";
+        }
+        
+        @Override
+        public String getDataFileExtension()
+        {
+            return "vnd";
+        }
+    },
+    VNF_ASCII {
+        @Override
+        public String getHeaderFileExtension()
+        {
+            return "vnf";
+        }
+        
+        @Override
+        public String getDataFileExtension()
+        {
+            return "txt";
+        }
+    };
+
+    /**
+     * Returns the extension of a header file.
+     *
+     * @return the extension of a header file.
+     */
+    public String getHeaderFileExtension()
+    {
+        return "";
+    }
+
+    /**
+     * Returns the extension of a data file.
+     *
+     * @return the extension of a data file.
+     */
+    public String getDataFileExtension()
+    {
+        return "";
+    }
+
 }
