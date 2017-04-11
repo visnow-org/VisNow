@@ -243,19 +243,17 @@ public class GraphWorld  extends Geometry2D {
                 physMins[j] = (float)argData.getPreferredPhysMinValue();
                 physMaxs[j] = (float)argData.getPreferredPhysMaxValue();
                 float scale = 1;
-                int factorLength = 0;
                 if (params.isCommonRange()) {
                     double r = Math.log10(Math.max(Math.abs(physMins[j]), physMaxs[j]));
                     valueExponents[j] = (int)Math.floor(r);
                     scale = (float)Math.pow(10, -valueExponents[j]);
                     physMins[j] *= scale;
                     physMaxs[j] *= scale;
-                    factorLength = Math.max(5, 1 + Math.abs(valueExponents[j]));
                 }
-                int varDescLength = argData.getName().length() + factorLength + argData.getUnit().length();
-                if (maxCmpNameLen < varDescLength) {
-                    maxCmpNameLen = varDescLength;
-                    longestCmpName  = argData.getName();
+                String ls = legendString(j);
+                if (maxCmpNameLen < ls.length()) {
+                    maxCmpNameLen = ls.length();
+                    longestCmpName  = ls;
                 }
                 yMin = (float)argData.getPreferredMinValue();
                 yMax = (float)argData.getPreferredMaxValue();
@@ -394,6 +392,46 @@ public class GraphWorld  extends Geometry2D {
             drawColorLegend(graphAreaX  + graphWidth + leftMargin + 2 , graphAreaY);
     }
     
+    private String legendString(int i)
+    {
+        String decimal = "";
+        switch (valueExponents[i]) {
+            case 0: 
+                break;
+            case 1:
+                decimal = "*10";
+                break;
+            case 2:
+                decimal = "*100";
+                break;
+            case 3:
+                decimal = "*1000";
+                break;
+            case -1:
+                decimal = "/10";
+                break;
+            case -2:
+                decimal = "/100";
+                break;
+            case -3:
+                decimal = "/1000";
+                break;
+            default:
+                if (valueExponents[i] < 0)
+                    decimal = "/10^" + Math.abs(valueExponents[i]);
+                else
+                    decimal = "*10^" + Math.abs(valueExponents[i]);
+        }
+        if (valueUnits[i] != null && 
+           !valueUnits[i].isEmpty() && 
+           !valueUnits[i].equals("1"))
+            return valueNames[i] + "(" + decimal + valueUnits[i] + ")";
+        else if (!decimal.isEmpty())
+            return valueNames[i] + "(" + decimal + ")";
+        else
+            return valueNames[i];
+    }
+    
     public void drawColorLegend(int ix, int iy)
     {
         if (params.fillRect()) {
@@ -410,49 +448,7 @@ public class GraphWorld  extends Geometry2D {
         }
         for (int i = 0; i < values.length; i++) {
             gr.setColor(graphColors[i]);
-            String decimal = "";
-            switch (valueExponents[i]) {
-                case 0: 
-                    break;
-                case 1:
-                    decimal = "*10";
-                    break;
-                case 2:
-                    decimal = "*100";
-                    break;
-                case 3:
-                    decimal = "*1000";
-                    break;
-                case -1:
-                    decimal = "/10";
-                    break;
-                case -2:
-                    decimal = "/100";
-                    break;
-                case -3:
-                    decimal = "/1000";
-                    break;
-                default:
-                    if (valueExponents[i] < 0)
-                        decimal = "/10^" + Math.abs(valueExponents[i]);
-                    else
-                        decimal = "*10^" + Math.abs(valueExponents[i]);
-            }
-            if (valueUnits[i] != null && 
-               !valueUnits[i].isEmpty() && 
-               !valueUnits[i].equals("1") && 
-                decimal.isEmpty())
-                gr.drawString(valueNames[i] + "(" + decimal + valueUnits[i] + ")", 
-                              ix + 2 , 
-                              iy + (i + 1) * (3 + fontHeight));
-            else if (decimal.isEmpty())
-                gr.drawString(valueNames[i], 
-                              ix + 2 , 
-                              iy + (i + 1) * (3 + fontHeight));
-            else
-                gr.drawString(valueNames[i] + "(" + decimal + ")", 
-                              ix + 2 , 
-                              iy + (i + 1) * (3 + fontHeight));
+            gr.drawString(legendString(i), ix + 2, iy + (i + 1) * (3 + fontHeight));
         }
     }
 

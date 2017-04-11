@@ -447,7 +447,6 @@ public class BasicLineProbe
         return createOutField(nodes);
     }
     
-    
     private IrregularField createOutField(ArrayList<FieldPosition> nodes)
     {
         if (nodes.isEmpty())
