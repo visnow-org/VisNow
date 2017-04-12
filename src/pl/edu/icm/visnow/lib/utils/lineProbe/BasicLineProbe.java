@@ -89,8 +89,6 @@ public class BasicLineProbe
 
         @Override
         public void run() {
-            try {
-                
             float[] crds = coords.getData();
             switch (dims.length) {
             case 3:
@@ -150,9 +148,6 @@ public class BasicLineProbe
                     }
                 }
                 break;
-            }
-            } catch (Exception e) {
-                e.printStackTrace();
             }
         }
     }

@@ -51,7 +51,6 @@ import pl.edu.icm.visnow.gui.swingwrappers.RadioButton;
 import pl.edu.icm.visnow.gui.swingwrappers.UserActionListener;
 import pl.edu.icm.visnow.gui.swingwrappers.UserEvent;
 import pl.edu.icm.visnow.gui.widgets.FloatSlider;
-import static pl.edu.icm.visnow.lib.basic.mappers.RegularFieldSlice.RegularFieldSliceShared.SELECTED_AXIS;
 
 /**
  *

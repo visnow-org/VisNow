@@ -345,7 +345,8 @@ public class GraphWorld  extends Geometry2D {
         */
         hRange       = new Range(graphWidth , graphHMin, graphHMax, false);
         hFormat = Range.formatString(graphHMin, graphHMax, graphWidth / (10 * fm.getHeight()), false);
-        int xll = 3 * fm.stringWidth(String.format(hFormat, graphHMax));
+        int xll = fm.stringWidth("##.###      ");
+//        int xll = 3 * fm.stringWidth(String.format(hFormat, graphHMax));
         hFormat = Range.formatString(graphHMin, graphHMax, graphWidth / xll, false);
         hLegendRange = new Range(graphWidth / xll , graphHMin, graphHMax, false);
         graphAreaWidth = graphWidth + leftMargin + rightMargin;
@@ -532,7 +533,7 @@ public class GraphWorld  extends Geometry2D {
                 for (int i = 0; i < grData.length; i++) {
                     if (drawnNodes[i] == (byte) 0) {
                         int[] p = verticalPlot ? toScr(grData[i], args[i]) : toScr(args[i], grData[i]);
-                        gr.drawLine(p[0], p[1], p[0], p[1] + 1);
+                        gr.drawLine(p[0], p[1], p[0], p[1]);
                     }
                 }
             }
