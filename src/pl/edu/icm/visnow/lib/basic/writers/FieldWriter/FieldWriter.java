@@ -119,17 +119,19 @@ public class FieldWriter extends ModuleCore
             notifyGUIs(p, isFromVNA() || isDifferentField, true);
 
             String outFileName = p.get(FILENAME);
-            FieldWriterFileFormat format = p.get(FIELDFORMAT);
-            if (VisNowFieldWriter.canWriteToOutputFile(outFileName, format)) {
-                try {
-                    VisNowFieldWriter.writeField(inField, p.get(FILENAME), p.get(FIELDFORMAT), true);
-                    VisNow.get().userMessageSend(new UserMessage("VisNow", "", "Field successfully written", "", Level.INFO));
-                } catch (FileSystemException ex) {
+            if (outFileName != null && !outFileName.isEmpty()) {
+
+                FieldWriterFileFormat format = p.get(FIELDFORMAT);
+                if (VisNowFieldWriter.canWriteToOutputFile(outFileName, format)) {
+                    try {
+                        VisNowFieldWriter.writeField(inField, p.get(FILENAME), p.get(FIELDFORMAT), true);
+                        VisNow.get().userMessageSend(new UserMessage("VisNow", "", "Field successfully written", "", Level.INFO));
+                    } catch (FileSystemException ex) {
+                        VisNow.get().userMessageSend(new UserMessage("VisNow", "", "Error writing field", "", Level.ERROR));
+                    }
+                } else {
                     VisNow.get().userMessageSend(new UserMessage("VisNow", "", "Error writing field", "", Level.ERROR));
                 }
-            }
-            else {
-                VisNow.get().userMessageSend(new UserMessage("VisNow", "", "Error writing field", "", Level.ERROR));
             }
         }
     }
