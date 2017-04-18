@@ -106,6 +106,8 @@ public class GraphWorld  extends Geometry2D {
     protected String argName = "";
 
     protected float[][] values;
+    protected float[] physMins;
+    protected float[] physMaxs;
     protected float physYMin = 0, physYMax = 10;
     protected Color[] graphColors;
     protected String[] valueNames = {""};
@@ -228,8 +230,8 @@ public class GraphWorld  extends Geometry2D {
             if (displayedData1.isDisplayed())
                 nData += 1; 
         values = new float[nData][dim];
-        float[] physMins = new float[nData];
-        float[] physMaxs = new float[nData];
+        physMins = new float[nData];
+        physMaxs = new float[nData];
         valueNames = new String[nData];
         valueUnits = new String[nData];
         valueExponents = new int[nData];
@@ -345,8 +347,7 @@ public class GraphWorld  extends Geometry2D {
         */
         hRange       = new Range(graphWidth , graphHMin, graphHMax, false);
         hFormat = Range.formatString(graphHMin, graphHMax, graphWidth / (10 * fm.getHeight()), false);
-        int xll = fm.stringWidth("##.###      ");
-//        int xll = 3 * fm.stringWidth(String.format(hFormat, graphHMax));
+        int xll = fm.stringWidth("##.###    ");
         hFormat = Range.formatString(graphHMin, graphHMax, graphWidth / xll, false);
         hLegendRange = new Range(graphWidth / xll , graphHMin, graphHMax, false);
         graphAreaWidth = graphWidth + leftMargin + rightMargin;
@@ -586,6 +587,8 @@ public class GraphWorld  extends Geometry2D {
                 physXMin = args[i];
         }               
     }
+    
+    
 
     public void updateMinMax(float[] mins, float[] maxs)
     {

@@ -80,32 +80,32 @@
         <core package="pl.edu.icm.visnow.lib.basic.mappers.TextGlyphs"/>
         <core package="pl.edu.icm.visnow.lib.basic.mappers.TubeGlyphs"/>
         <core package="pl.edu.icm.visnow.lib.basic.mappers.LineSlice"/>
-        <core package="pl.edu.icm.visnow.lib.basic.mappers.ObjectFlow"/>
         <core package="pl.edu.icm.visnow.lib.basic.mappers.ScaleCells"/>
         <core package="pl.edu.icm.visnow.lib.basic.mappers.CellCenters"/>
-        <core package="pl.edu.icm.visnow.lib.basic.mappers.Trajectories"/>
         <core package="pl.edu.icm.visnow.lib.basic.utilities.Annotations"/>
     </folder>
     <folder name="3D field mappers" autohelpfile="pl.edu.icm.visnow.lib.basic.mappers.help_folder_3d.html" autosort="yes">
         <core package="pl.edu.icm.visnow.lib.basic.mappers.Isosurface"/>
         <core package="pl.edu.icm.visnow.lib.basic.mappers.Isovolume"/>
         <core package="pl.edu.icm.visnow.lib.basic.mappers.LineSlice"/>
+        <core package="pl.edu.icm.visnow.lib.basic.mappers.LineProbe"/>
         <core package="pl.edu.icm.visnow.lib.basic.mappers.SurfaceComponents"/>
         <core package="pl.edu.icm.visnow.lib.basic.mappers.VolumeRenderer"/>
         <core package="pl.edu.icm.visnow.lib.basic.mappers.PlanarSlice"/>
         <core package="pl.edu.icm.visnow.lib.basic.mappers.RegularFieldSlice"/>
-        <core package="pl.edu.icm.visnow.lib.basic.mappers.InterpolatedSlice"/>
-        <core package="pl.edu.icm.visnow.lib.basic.mappers.Streamlines"/>
+        <core package="pl.edu.icm.visnow.lib.basic.mappers.FlowVisualization"/>
         <core package="pl.edu.icm.visnow.lib.basic.mappers.VectorFieldDisplacement"/>
         <core package="pl.edu.icm.visnow.lib.basic.mappers.ObjectFlow"/>
         <core package="pl.edu.icm.visnow.lib.basic.mappers.AnimatedStream"/>
     </folder>
     <folder name="2D field mappers" autohelpfile="pl.edu.icm.visnow.lib.basic.mappers.help_folder_2d.html" autosort="yes">
         <core package="pl.edu.icm.visnow.lib.basic.mappers.LineSlice"/>
+        <core package="pl.edu.icm.visnow.lib.basic.mappers.LineProbe"/>
         <core package="pl.edu.icm.visnow.lib.basic.mappers.Isolines"/>
         <core package="pl.edu.icm.visnow.lib.basic.mappers.Graph3D"/>
         <core package="pl.edu.icm.visnow.lib.basic.mappers.RibbonPlot"/>
         <core package="pl.edu.icm.visnow.lib.basic.mappers.CityPlot"/>
+        <core package="pl.edu.icm.visnow.lib.basic.mappers.FlowVisualization"/>
         <core package="pl.edu.icm.visnow.lib.basic.mappers.Graph"/>
     </folder>
     <folder name="writers" autohelpfile="pl.edu.icm.visnow.lib.basic.writers.help_folder.html">

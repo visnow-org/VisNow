@@ -39,6 +39,7 @@
 package pl.edu.icm.visnow.lib.basic.mappers.PlanarSlice;
 
 import pl.edu.icm.visnow.engine.core.ParameterName;
+import static pl.edu.icm.visnow.lib.utils.slicing.PlaneSliceUtils.SliceOperation;
 
 /**
  *
@@ -46,14 +47,24 @@ import pl.edu.icm.visnow.engine.core.ParameterName;
  */
 public class PlanarSliceShared
 {
-    //Parameter names + specification. SPECIFICATION CONSTRAINTS ARE NOT TESTED IN LOGIC!
-
-    static final ParameterName<Float> RIGHT_SIDE = new ParameterName("Right side");
-    static final ParameterName<Integer> AXIS = new ParameterName("Axis");
-    static final ParameterName<Integer> TYPE = new ParameterName("Type"); 
-    static final ParameterName<float[]> ORIGIN_MIN_MAX = new ParameterName("Origin min, max");
-    static final ParameterName<Boolean> ADJUSTING = new ParameterName("Adjusting");
-    static final ParameterName<float[]> ROTATION_VALUES = new ParameterName("Rotation values");
-    static final ParameterName<float[]> COEFFS = new ParameterName("Coeffs");
     
+    public static enum PlanarSlicePosition {AT_POINT, TOP, RIGHT, BOTTOM, LEFT};
+    public static final String TYPE = "Type"; 
+    public static final String ADD_SLICE = "Add slice";
+    public static final String DEL_SLICE = "Remove slice";
+    public static final String CLEAR_SLICES = "Clear slices";
+    public static final String SLICE_RESOLUTION = "resolution";
+    public static final String SLICES_AS_BANNERS = "show slices as banners";
+    public static final String SLICE_BANNERS_SCALE = "slice banners scale";
+    public static final String SLICE_POSITION = "slice position";
+    public static final String POINTER_LINE = "pointer line";
+    static final ParameterName<SliceOperation>       _TYPE = new ParameterName(TYPE); 
+    static final ParameterName<Boolean>              _ADD_SLICE = new ParameterName(ADD_SLICE);
+    static final ParameterName<Boolean>              _DEL_SLICE = new ParameterName(DEL_SLICE);
+    static final ParameterName<Boolean>              _CLEAR_SLICES = new ParameterName(CLEAR_SLICES);
+    static final ParameterName<Float>                _SLICE_RESOLUTION = new ParameterName(SLICE_RESOLUTION);
+    static final ParameterName<Boolean>              _SLICES_AS_BANNERS = new ParameterName(SLICES_AS_BANNERS);
+    static final ParameterName<Float>                _SLICE_BANNERS_SCALE = new ParameterName(SLICE_BANNERS_SCALE);
+    static final ParameterName<PlanarSlicePosition>  _SLICE_POSITION = new ParameterName(SLICE_POSITION);
+    static final ParameterName<Boolean>              _POINTER_LINE = new ParameterName(POINTER_LINE);
 }

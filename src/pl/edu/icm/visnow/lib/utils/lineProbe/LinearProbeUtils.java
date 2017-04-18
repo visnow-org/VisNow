@@ -67,6 +67,7 @@ public class LinearProbeUtils extends BasicLineProbe {
     
     public class GraphDisplay implements Comparable
     {
+        private final IrregularField fld;
         private final GraphWorld graph;
         private final OpenAppearance lineAppearance        = new OpenAppearance();
         private final int[] screenHandle                   = new int[2];
@@ -88,7 +89,7 @@ public class LinearProbeUtils extends BasicLineProbe {
             probeLine.addGeometry(probeLineGeometry);
             probeLine.setAppearance(lineAppearance);
             probeLineGroup.addChild(probeLine);
-            
+            this.fld = fld;
             graph = new GraphWorld(graphParams);
             graph.setComputeOrig(false);
             graph.setInField(fld);
@@ -225,6 +226,16 @@ public class LinearProbeUtils extends BasicLineProbe {
             }
         }
 
+        public GraphWorld getGraph()
+        {
+            return graph;
+        }
+        
+        public IrregularField getField()
+        {
+            return fld;
+        }
+
     }
     
     protected OpenBranchGroup slicesGroup    = new OpenBranchGroup();
@@ -268,10 +279,15 @@ public class LinearProbeUtils extends BasicLineProbe {
     }
     
     protected int[] probeOffset = {30, 60};
+    protected float relMargin = .025f;
 
     public void setProbesPosition(GraphPosition probePosition)
     {
         this.probesPosition = probePosition;
+    }
+
+    public void setRelMargin(float relMargin) {
+        this.relMargin = relMargin;
     }
 
     public void setPointerLine(boolean pointerLine) {
@@ -299,9 +315,9 @@ public class LinearProbeUtils extends BasicLineProbe {
                 slice.updateScreenCoords(ltw);
             xSort = probesPosition == TOP || probesPosition == BOTTOM;
             Collections.sort(graphs);
-            int topMargin    = graphs.get(0).graph.getTopMargin();
+            int topMargin    = (int)(height * relMargin) + graphs.get(0).graph.getTopMargin();
             int bottomMargin = graphs.get(0).graph.getBottomMargin();
-            int leftMargin   = graphs.get(0).graph.getLeftMargin();
+            int leftMargin   = (int)(width * relMargin) + graphs.get(0).graph.getLeftMargin();
             int rightMargin  = graphs.get(0).graph.getRightMargin();
             int graphAreaWidth  = graphs.get(0).graph.getGraphAreaWidth();
             int graphAreaHeight = graphs.get(0).graph.getGraphAreaHeight() + 5;
@@ -344,6 +360,11 @@ public class LinearProbeUtils extends BasicLineProbe {
     
     public GraphParams getGraphParams() {
         return graphParams;
+    }
+
+    public ArrayList<GraphDisplay> getGraphs()
+    {
+        return graphs;
     }
     
     

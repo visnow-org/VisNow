@@ -235,45 +235,53 @@ public class IndexSlice1DGUI extends javax.swing.JPanel
     private void iRadioButtonaxisChangeAction(UserEvent evt)//GEN-FIRST:event_iRadioButtonaxisChangeAction
     {//GEN-HEADEREND:event_iRadioButtonaxisChangeAction
         updateSliderEnabledState();
-        params.setAxis(iRadioButton.isSelected() ? 0 : jRadioButton.isSelected() ? 1 : 2);
+        if (params != null)
+            params.setAxis(iRadioButton.isSelected() ? 0 : jRadioButton.isSelected() ? 1 : 2);
     }//GEN-LAST:event_iRadioButtonaxisChangeAction
 
     private void jRadioButtonaxisChangeAction(UserEvent evt)//GEN-FIRST:event_jRadioButtonaxisChangeAction
     {//GEN-HEADEREND:event_jRadioButtonaxisChangeAction
         updateSliderEnabledState();
-        params.setAxis(iRadioButton.isSelected() ? 0 : jRadioButton.isSelected() ? 1 : 2);
+        if (params != null)
+            params.setAxis(iRadioButton.isSelected() ? 0 : jRadioButton.isSelected() ? 1 : 2);
     }//GEN-LAST:event_jRadioButtonaxisChangeAction
 
     private void kRadioButtonaxisChangeAction(UserEvent evt)//GEN-FIRST:event_kRadioButtonaxisChangeAction
     {//GEN-HEADEREND:event_kRadioButtonaxisChangeAction
         updateSliderEnabledState();
-        params.setAxis(iRadioButton.isSelected() ? 0 : jRadioButton.isSelected() ? 1 : 2);
+        if (params != null)
+            params.setAxis(iRadioButton.isSelected() ? 0 : jRadioButton.isSelected() ? 1 : 2);
     }//GEN-LAST:event_kRadioButtonaxisChangeAction
 
     private void iSliderStateChanged(ChangeEvent evt)//GEN-FIRST:event_iSliderStateChanged
     {//GEN-HEADEREND:event_iSliderStateChanged
-        params.getPosition()[0] = iSlider.getVal();
+        if (params != null)
+            params.getPosition()[0] = iSlider.getVal();
     }//GEN-LAST:event_iSliderStateChanged
 
     private void jSliderStateChanged(ChangeEvent evt)//GEN-FIRST:event_jSliderStateChanged
     {//GEN-HEADEREND:event_jSliderStateChanged
-        params.getPosition()[1] = jSlider.getVal();
+        if (params != null)
+            params.getPosition()[1] = jSlider.getVal();
     }//GEN-LAST:event_jSliderStateChanged
 
     private void kSliderStateChanged(ChangeEvent evt)//GEN-FIRST:event_kSliderStateChanged
     {//GEN-HEADEREND:event_kSliderStateChanged
-        params.getPosition()[2] = kSlider.getVal();
+        if (params != null)
+            params.getPosition()[2] = kSlider.getVal();
     }//GEN-LAST:event_kSliderStateChanged
 
 
     public void update(int[] dims)
     {
-        if (iSlider.getMax() > dims[0] - 1) iSlider.setMax(dims[0] - 1);
-        if (jSlider.getMax() > dims[1] - 1) jSlider.setMax(dims[1] - 1);
+        iSlider.setMax(dims[0] - 1);
+        jSlider.setMax(dims[1] - 1);
         kSlider.setEnabled(dims.length > 2);
-        if (dims.length > 2 && kSlider.getMax() > dims[2] - 1) 
+        if (dims.length > 2) {
+            if (kSlider.getMax() > dims[2] - 1) 
                 kSlider.setMax(dims[2] - 1);
-        kRadioButton.setEnabled(dims.length > 2);
+            kRadioButton.setEnabled(dims.length > 2);
+        }
     }
 
     private void updateSliderEnabledState()

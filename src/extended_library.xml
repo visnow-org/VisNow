@@ -46,9 +46,7 @@
         <core package="pl.edu.icm.visnow.lib.basic.utilities.FieldStats"/>
         <core package="pl.edu.icm.visnow.lib.basic.utilities.Integration"/>        
         <core package="pl.edu.icm.visnow.lib.basic.utilities.Loop"/>
-        <core package="pl.edu.icm.visnow.lib.basic.utilities.VNScript"/>
         <core package="pl.edu.icm.visnow.lib.basic.filters.AccumulateIrregularFields"/>
-        <core package="pl.edu.icm.visnow.lib.basic.utilities.MeteoDataConverter"/>
         <core package="pl.edu.icm.visnow.lib.basic.filters.DropCoords"/>
         <core package="pl.edu.icm.visnow.lib.basic.filters.AccumulateTimesteps"/>
         <core package="pl.edu.icm.visnow.lib.basic.utilities.KernelEditor"/>
@@ -106,10 +104,8 @@
         <core package="pl.edu.icm.visnow.lib.basic.mappers.PlanarSlice"/>
         <core package="pl.edu.icm.visnow.lib.basic.mappers.RegularFieldSlice"/>
         <core package="pl.edu.icm.visnow.lib.basic.mappers.InterpolatedSlice"/>
-        <core package="pl.edu.icm.visnow.lib.basic.mappers.Streamlines"/>
         <core package="pl.edu.icm.visnow.lib.basic.mappers.VectorFieldDisplacement"/>
-        <core package="pl.edu.icm.visnow.lib.basic.mappers.ObjectFlow"/>
-        <core package="pl.edu.icm.visnow.lib.basic.mappers.AnimatedStream"/>
+        <core package="pl.edu.icm.visnow.lib.basic.mappers.FlowVisualization"/>
         <core package="pl.edu.icm.visnow.lib.basic.mappers.ScaleCells"/>
         <core package="pl.edu.icm.visnow.lib.basic.mappers.CellCenters"/>
         <core package="pl.edu.icm.visnow.lib.basic.mappers.Trajectories"/>
@@ -125,6 +121,7 @@
         <core package="pl.edu.icm.visnow.lib.basic.mappers.Graph3D"/>
         <core package="pl.edu.icm.visnow.lib.basic.mappers.RibbonPlot"/>
         <core package="pl.edu.icm.visnow.lib.basic.mappers.CityPlot"/>
+        <core package="pl.edu.icm.visnow.lib.basic.mappers.FlowVisualization"/>
         <core package="pl.edu.icm.visnow.lib.basic.mappers.ParallelCoordinates"/>
     </folder>
     <folder name="1D field mappers" autohelpfile="pl.edu.icm.visnow.lib.basic.mappers.help_folder_1d.html" autosort="yes">

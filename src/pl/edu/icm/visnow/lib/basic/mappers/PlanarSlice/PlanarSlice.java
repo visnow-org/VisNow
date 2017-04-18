@@ -39,7 +39,9 @@
 package pl.edu.icm.visnow.lib.basic.mappers.PlanarSlice;
 
 import java.util.Arrays;
-import pl.edu.icm.jscic.CellArray;
+import javax.media.j3d.J3DGraphics2D;
+import javax.swing.event.ChangeEvent;
+import javax.swing.event.ChangeListener;
 import pl.edu.icm.jscic.CellSet;
 import pl.edu.icm.jscic.Field;
 import pl.edu.icm.jscic.IrregularField;
@@ -51,15 +53,21 @@ import pl.edu.icm.visnow.lib.templates.visualization.modules.OutFieldVisualizati
 import pl.edu.icm.visnow.lib.types.VNField;
 import pl.edu.icm.visnow.lib.types.VNIrregularField;
 import pl.edu.icm.visnow.lib.utils.SwingInstancer;
-import pl.edu.icm.visnow.lib.utils.numeric.IrregularFieldSplitter;
-import static org.apache.commons.math3.util.FastMath.*;
-import pl.edu.icm.jscic.cells.CellType;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
 import pl.edu.icm.visnow.engine.core.Parameter;
 import pl.edu.icm.visnow.engine.core.ParameterChangeListener;
-import pl.edu.icm.visnow.engine.core.Parameters;
+import pl.edu.icm.visnow.geometries.objects.Geometry2D;
+import pl.edu.icm.visnow.geometries.utils.transform.LocalToWindow;
+import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.pick.Pick3DListener;
+import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.render.RenderEvent;
+import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.render.RenderEventListener;
+import static pl.edu.icm.visnow.lib.utils.slicing.PlaneSliceUtils.SliceOperation.*;
 import static pl.edu.icm.visnow.lib.basic.mappers.PlanarSlice.PlanarSliceShared.*;
-import pl.edu.icm.visnow.system.main.VisNow;
+import static pl.edu.icm.visnow.lib.basic.mappers.PlanarSlice.PlanarSliceShared.PlanarSlicePosition.*;
+import pl.edu.icm.visnow.lib.types.VNRegularField;
+import pl.edu.icm.visnow.lib.utils.field.MergeIrregularField;
+import pl.edu.icm.visnow.lib.utils.slicing.BasicPlanarSliceParams;
+import pl.edu.icm.visnow.lib.utils.slicing.PlaneSliceUtils;
 
 /**
  *
@@ -68,46 +76,98 @@ import pl.edu.icm.visnow.system.main.VisNow;
 public class PlanarSlice extends OutFieldVisualizationModule
 {
 
-    protected static final int TRANSFORM = 0;
-    protected static final int AXS = 1;
-    protected static final int DIMS = 2;
+    protected static final int TRANSFORM         = 0;
+    protected static final int AXIS_CHANGE       = 1;
+    protected static final int DIMS              = 2;
+    protected static final int ADD_OUT           = 3;
+    protected static final int DEL_OUT           = 4;
+    protected static final int CLEAR_CUMMULATION = 5;
+    
+    protected BasicPlanarSliceParams basicParams = new BasicPlanarSliceParams();
+    
     protected int change = TRANSFORM;
+    
     public static InputEgg[] inputEggs = null;
     public static OutputEgg[] outputEggs = null;
-    protected IrregularField slicedField = null;
-    protected GUI computeUI = null;
+    
     protected Field inField = null;
+    
+    protected int mergeCounter = 0;
+    protected IrregularField accumulatedOutField = null;
+    protected IrregularField lastAddedField = null;
+    
+    protected IrregularField planeSliceField = null;
+    
+    protected GUI computeUI = null;
     protected int lastAxis = 2;
     protected FloatLargeArray coords;
-    protected float[] center
-        = {
-            0, 0, 0
-        }; // geometric center of the box surrounding the input field used as origin 
-    // of the coordinate system for computing slices
-    protected float[] coeffs
-        = {
-            0, 0, 1
-        }; // normalized coefficients of the slice plane equation
-    protected float fieldCenterRHS = 0; // rhs for the equation of the slice plane passing through the center point
-    protected float rhs = 0;
+    
+    protected boolean[] adjusting = new boolean[4];
+    protected boolean updatingSlice = false;
+
+    protected PlaneSliceUtils planeSliceUtils = new PlaneSliceUtils(basicParams);
+    
+    Geometry2D slicesGeometry = new Geometry2D()
+        {
+            @Override
+            public void draw2D(J3DGraphics2D vGraphics, LocalToWindow ltw, int w, int h)
+            {
+                if (parameters.get(_SLICES_AS_BANNERS))
+                    planeSliceUtils.draw2D(vGraphics, ltw, w, h);
+            }
+        };
 
     public PlanarSlice()
     {
-
+        planeSliceUtils.addChangeListener(new ChangeListener()
+        {
+            @Override
+            public void stateChanged(ChangeEvent e)
+            { 
+                if (planeSliceUtils.getSliceField() != null) {
+                    updatingSlice = true;
+                    startAction();
+                }
+            }
+        });
         parameters.addParameterChangelistener(new ParameterChangeListener()
         {
             @Override
             public void parameterChanged(String name)
             {
-                if (parameters.get(ADJUSTING)) {
-                    if (inField == null)
-                        return;
-                    transformSlice();
-                } else {
-                    change = TRANSFORM;
-                    if (parameters.get(AXIS) != lastAxis)
-                        change = AXS;
+                if (name == null)
+                    return;
+                switch (name) {
+                case TYPE:
                     startAction();
+                    break;
+                case ADD_SLICE:
+                    change = ADD_OUT;
+                    startAction();
+                    break;
+                case DEL_SLICE:
+                    change = DEL_OUT;
+                    startAction();
+                    break;
+                case CLEAR_SLICES:
+                    change = CLEAR_CUMMULATION;
+                    startAction();
+                    break;   
+                case SLICE_BANNERS_SCALE:
+                    planeSliceUtils.setSlice2DScale(parameters.get(_SLICE_BANNERS_SCALE));
+                    if (outObj.getRenderingWindow() != null)
+                        outObj.getRenderingWindow().refresh();
+                    break;   
+                case SLICE_POSITION:
+                    planeSliceUtils.setPlanarSlicesPosition(parameters.get(_SLICE_POSITION));
+                    if (outObj.getRenderingWindow() != null)
+                        outObj.getRenderingWindow().refresh();
+                    break;
+                case POINTER_LINE:
+                    planeSliceUtils.setPointerLine(parameters.get(_POINTER_LINE));
+                    if (outObj.getRenderingWindow() != null)
+                        outObj.getRenderingWindow().refresh();
+                default:
                 }
             }
         });
@@ -121,21 +181,41 @@ public class PlanarSlice extends OutFieldVisualizationModule
                 ui.addComputeGUI(computeUI);
                 setPanel(ui);
                 computeUI.setParameters(parameters);
+                computeUI.addGlyphControlPanel(planeSliceUtils.getGlyphGUI());
+                computeUI.setDataMappingParams(planeSliceUtils.getDataMappingParams());
+                planeSliceUtils.getDataMappingParams().addRenderEventListener(new RenderEventListener() {
+                    @Override
+                    public void renderExtentChanged(RenderEvent e)
+                    {
+                        if (outObj.getRenderingWindow() != null)
+                            outObj.getRenderingWindow().refresh();
+                    }
+                    
+                });
             }
         });
-    }
+        outObj.addNode(planeSliceUtils.getGlyph());
+        outObj.addNode(planeSliceUtils.getSlicesGroup());
+        outObj.addGeometry2D(slicesGeometry);
+    }   
 
+    @Override
+    public Pick3DListener getPick3DListener() {
+        return planeSliceUtils.getGlyph().getPick3DListener();
+    }
     @Override
     protected Parameter[] createDefaultParameters()
     {
         return new Parameter[]{
-            new Parameter<>(TYPE, 0),
-            new Parameter<>(AXIS, 2),
-            new Parameter<>(RIGHT_SIDE, 0f),
-            new Parameter<>(ORIGIN_MIN_MAX, new float[]{-1, 1}),
-            new Parameter<>(ROTATION_VALUES, new float[3]),
-            new Parameter<>(COEFFS, new float[] {0, 0, 1}),
-            new Parameter<>(ADJUSTING, false)
+            new Parameter<>(_TYPE, SLICE),
+            new Parameter<>(_ADD_SLICE, false),
+            new Parameter<>(_DEL_SLICE, false),
+            new Parameter<>(_CLEAR_SLICES, false),
+            new Parameter<>(_SLICE_RESOLUTION, 1f),
+            new Parameter<>(_SLICES_AS_BANNERS, false),
+            new Parameter<>(_SLICE_BANNERS_SCALE, 1.f),
+            new Parameter<>(_SLICE_POSITION, RIGHT),
+            new Parameter<>(_POINTER_LINE, false)
         };
     }
 
@@ -143,30 +223,34 @@ public class PlanarSlice extends OutFieldVisualizationModule
     {
         parameters.setParameterActive(false);
         if (resetParameters) {
-            parameters.set(TYPE, 0);
-            parameters.set(AXIS, 2);
-            parameters.set(ORIGIN_MIN_MAX, new float[]{-1, 1});
-            parameters.set(ADJUSTING, false);
-            parameters.set(ROTATION_VALUES, new float[3]);
-            parameters.set(COEFFS, new float[] {0, 0, 1});
-            parameters.set(RIGHT_SIDE, 0f);
-        
+            parameters.set(_TYPE, SLICE);
+            parameters.set(_ADD_SLICE, false);
+            parameters.set(_DEL_SLICE, false);
+            parameters.set(_CLEAR_SLICES, false);
+            parameters.set(_SLICES_AS_BANNERS, false);
+            parameters.set(_SLICE_BANNERS_SCALE, 1.f);
+            parameters.set(_SLICE_POSITION, RIGHT);
+            parameters.set(_POINTER_LINE, false);
+            float[][] xt = inField.getExtents();
+            float extent = 0;
+            for (int i = 0; i < 3; i++)
+                extent += (xt[1][i] - xt[0][i]) * (xt[1][i] - xt[0][i]);
+            parameters.set(_SLICE_RESOLUTION, (float)Math.sqrt(extent) / 300);
+            
             float[] crds = inField.getCurrentCoords() == null ? null : inField.getCurrentCoords().getData();
+            float[] coeffs = planeSliceUtils.getCoeffs();
             if (crds != null) {
-                float[] c = parameters.get(COEFFS);
                 float rmin = Float.MAX_VALUE;
                 float rmax = -Float.MAX_VALUE;
                 for (int i = 0; i < (int) inField.getNNodes(); i++) {
-                    float f = c[0] * crds[3 * i] +
-                              c[1] * crds[3 * i + 1] +
-                              c[2] * crds[3 * i + 2];
+                    float f = coeffs[0] * crds[3 * i] +
+                              coeffs[1] * crds[3 * i + 1] +
+                              coeffs[2] * crds[3 * i + 2];
                     if (f < rmin)
                         rmin = f;
                     if (f > rmax)
                         rmax = f;
                 }
-                parameters.set(ORIGIN_MIN_MAX, new float[]{rmin, rmax});
-                parameters.set(RIGHT_SIDE, (rmin + rmax) / 2);
             }
         }
         parameters.setParameterActive(true);
@@ -178,105 +262,6 @@ public class PlanarSlice extends OutFieldVisualizationModule
         computeUI.updateGUI(clonedParameterProxy, resetFully, setRunButtonPending);
     }
 
-    private void transformSlice()
-    {
-        coeffs = parameters.get(COEFFS);
-        fieldCenterRHS = 0;
-        for (int i = 0; i < 3; i++)
-            fieldCenterRHS += coeffs[i] * center[i];
-    }
-
-    private void updateInitSlicePosition()
-    {
-
-        for (int i = 0; i < 3; i++)
-            coeffs[i] = 0;
-        coeffs[parameters.get(AXIS)] = 1;
-        lastAxis = parameters.get(AXIS);
-        float[] crds = inField.getCurrentCoords() == null ? null : inField.getCurrentCoords().getData();
-        if (crds != null) {
-            float[] c = parameters.get(COEFFS);
-            float rmin = Float.MAX_VALUE;
-            float rmax = -Float.MAX_VALUE;
-            for (int i = 0; i < (int) inField.getNNodes(); i++) {
-                float f = c[0] * crds[3 * i] +
-                          c[1] * crds[3 * i + 1] +
-                          c[2] * crds[3 * i + 2];
-                if (f < rmin)
-                    rmin = f;
-                if (f > rmax)
-                    rmax = f;
-            }
-            parameters.set(ORIGIN_MIN_MAX, new float[]{rmin, rmax});
-            if (parameters.get(RIGHT_SIDE) < rmin || parameters.get(RIGHT_SIDE) > rmax)
-                parameters.set(RIGHT_SIDE, (rmin + rmax) / 2);
-        }
-    }
-
-    static public IrregularField sliceField(IrregularField field, int type, final float[] coeffs, final float rhs)
-    {
-        for (CellSet cs : field.getCellSets())
-            for (CellArray ca : cs.getCellArrays())
-                if (ca != null && ca.getCellRadii() == null) {
-                    cs.addGeometryData(field.getCurrentCoords());
-                    if (ca.getCellRadii() == null)
-                        throw new RuntimeException("CellSet has not GeometryData. run addGeometryData() method");
-                }
-
-        IrregularFieldSplitter splitter = new IrregularFieldSplitter(field, type);
-        float[] coords = field.getCurrentCoords() == null ? null : field.getCurrentCoords().getData();
-
-        for (int nSet = 0; nSet < field.getNCellSets(); nSet++) {
-            CellSet trCS = field.getCellSet(nSet);
-            splitter.initCellSetSplit(trCS);
-            for (int iCellArray = 0; iCellArray < trCS.getCellArrays().length; iCellArray++) {
-                if (trCS.getCellArray(CellType.getType(iCellArray)) == null)
-                    continue;
-
-                CellArray ca = trCS.getCellArray(CellType.getType(iCellArray));
-                boolean isTriangulated = ca.isSimplicesArray();
-
-                splitter.initCellArraySplit(ca);
-                int nCellNodes = ca.getNCellNodes();
-                float[] vals = new float[nCellNodes];
-                int[] indices = ca.getDataIndices();
-                float[] cellCenters = ca.getCellCenters();
-                float[] cellRadii = ca.getCellRadii();
-                int[] nodes = ca.getNodes();
-                int[] cellNodes = new int[ca.getNCellNodes()];
-                int m;
-                for (int iCell = 0; iCell < ca.getNCells(); iCell++) {
-                    int index = -1;
-                    if (indices != null)
-                        index = indices[iCell];
-
-                    float t = coeffs[0] * cellCenters[3 * iCell] +
-                              coeffs[1] * cellCenters[3 * iCell + 1] +
-                              coeffs[2] * cellCenters[3 * iCell + 2] - rhs;
-                    if (abs(t) <= cellRadii[iCell]) {
-                        for (int l = 0; l < nCellNodes; l++) {
-                            cellNodes[l] = m = nodes[nCellNodes * iCell + l];
-                            vals[l] = (coeffs[0] * coords[3 * m] +
-                                coeffs[1] * coords[3 * m + 1] +
-                                coeffs[2] * coords[3 * m + 2] - rhs);
-                        }
-                        if (isTriangulated)
-                            splitter.processSimplex(cellNodes, vals, index);
-                        else
-                            splitter.processCell(cellNodes, vals, index);
-                    } else if (type == -1 && t < -cellRadii[iCell] ||
-                        type == 1 && t > cellRadii[iCell])
-                        if (isTriangulated)
-                            splitter.addSimplex(iCell);
-                        else
-                            splitter.addCellTriangulation(iCell);
-                }
-
-            }
-        }
-        return splitter.createOutField(coeffs);
-    }
-
     FloatValueModificationListener progressListener = new FloatValueModificationListener()
     {
         @Override
@@ -285,59 +270,99 @@ public class PlanarSlice extends OutFieldVisualizationModule
             setProgress(e.getVal());
         }
     };
+    
 
     @Override
     public void onActive()
     {
-        if (getInputFirstValue("inField") != null) {
-            Field newField = ((VNField) getInputFirstValue("inField")).getField();
-            boolean isDifferentField = (inField == null || !Arrays.equals(inField.getComponentNames(), newField.getComponentNames()));
-            boolean isNewField = newField != inField;
-            inField = newField;
-
-            Parameters p;
-
-            synchronized (parameters) {
-                validateParamsAndSetSmart(isDifferentField && !isFromVNA());
-                p = parameters.getReadOnlyClone();
-            }
-
-            notifyGUIs(p, isFromVNA() || isDifferentField, isFromVNA() || isNewField);
-
-            if (isDifferentField) {
-                float[][] extents = inField.getPreferredExtents();
-                for (int i = 0; i < 3; i++)
-                    center[i] = .5f * (extents[0][i] + extents[1][i]);
-                if (inField instanceof IrregularField)
-                    slicedField = (IrregularField) inField;
-                else
-                    slicedField = inField.getTriangulated();
-                coords = slicedField.getCurrentCoords();
-                lastAxis = 2;
-
-                for (CellSet cs : slicedField.getCellSets()) {
-                    cs.addGeometryData(coords);
-                }
-                updateInitSlicePosition();
-            }
-
-            if (change == AXS)
-                updateInitSlicePosition();
+        if (change == CLEAR_CUMMULATION) {
+            accumulatedOutField = null;
+            setOutputValue("accumulatedOutField", null);
+            planeSliceUtils.clearBillboards();
+            lastAddedField = null;
             change = TRANSFORM;
-            transformSlice();
+            mergeCounter = 0;
+            return;
+        } 
+        if (change == ADD_OUT) {
+            accumulatedOutField = MergeIrregularField.merge(accumulatedOutField, outIrregularField, mergeCounter, false);
+            mergeCounter += 1;
+            setOutputValue("accumulatedOutField", new VNIrregularField(accumulatedOutField));
+            planeSliceUtils.addBillboard();
+            lastAddedField = outIrregularField;
+            change = TRANSFORM;
+            return;
+        } 
+        if (change == DEL_OUT && lastAddedField != null) {
+            accumulatedOutField = PlaneSliceUtils.remove(accumulatedOutField, lastAddedField, false);
+            mergeCounter -= 1;
+            if (accumulatedOutField != null)
+                setOutputValue("accumulatedOutField", new VNIrregularField(accumulatedOutField));
+            planeSliceUtils.removeBillboard();
+            lastAddedField = null;
+            change = TRANSFORM;
+            return;
+        } 
+        
+        if (getInputFirstValue("inField") != null) {
+            if (!updatingSlice) {
+                Field newField = ((VNField) getInputFirstValue("inField")).getField();
+                boolean isDifferentField = (inField == null || !Arrays.equals(inField.getComponentNames(), newField.getComponentNames()));
+                boolean isNewField = newField != inField;
+                inField = newField;
+                planeSliceUtils.getDataMappingParams().setNodeDataSchema(inField.getSchema());
+                validateParamsAndSetSmart(isDifferentField && !isFromVNA());
+                notifyGUIs(parameters, isFromVNA() || isDifferentField, isFromVNA() || isNewField);
 
-            rhs = parameters.get(RIGHT_SIDE);
-            coeffs = parameters.get(COEFFS);
-
-            outIrregularField = sliceField(slicedField, parameters.get(TYPE), coeffs, rhs);
-
-            if (outIrregularField != null)
-                setOutputValue("outField", new VNIrregularField(outIrregularField));
+                if (isNewField) {
+                    planeSliceUtils.setInField(inField);
+                    coords = inField.getCurrentCoords();
+                    lastAxis = 2;
+                    if (inField instanceof IrregularField)
+                        for (CellSet cs : ((IrregularField)inField).getCellSets()) 
+                            cs.addGeometryData(coords);
+                    accumulatedOutField = null;
+                    setOutputValue("accumulatedOutField", null);
+                    planeSliceUtils.clearBillboards();
+                    lastAddedField = null;
+                    change = TRANSFORM;
+                    mergeCounter = 0;
+                }
+            }
+            
+            change = TRANSFORM;
+            updatingSlice = false;
+            if (inField instanceof IrregularField)
+                outField = outIrregularField = 
+                           planeSliceUtils.sliceIrregularField(parameters.get(_TYPE));
+            else if (inField.hasCoords())
+                outField = outIrregularField = 
+                           planeSliceUtils.sliceRegularField(parameters.get(_TYPE));
             else
+                outField = outIrregularField = 
+                           planeSliceUtils.sliceAffineField(parameters.get(_TYPE));
+                
+            
+            if (outField == null) {
                 setOutputValue("outField", null);
-            outField = outIrregularField;
+                return;
+            }
+            
+            setOutputValue("outField", new VNIrregularField(outIrregularField));
+            
+            planeSliceUtils.computePlaneSlice();
+            if (outIrregularField.hasCells2D())
+                setOutputValue("interpolatedSliceField", 
+                               new VNRegularField(planeSliceUtils.computeInterpolatedSlice
+                                     (parameters.get(_SLICE_RESOLUTION))));
+            else
+                setOutputValue("interpolatedSliceField", null);
+            
             prepareOutputGeometry();
+            outObj.addNode(planeSliceUtils.getGlyph());
+            outObj.addNode(planeSliceUtils.getSlicesGroup());
             show();
+            outObj.addGeometry2D(slicesGeometry);
         }
     }
 }

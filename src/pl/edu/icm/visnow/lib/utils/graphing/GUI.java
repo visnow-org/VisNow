@@ -41,12 +41,15 @@
 package pl.edu.icm.visnow.lib.utils.graphing;
 
 import java.awt.Color;
+import java.awt.GridBagConstraints;
 import java.util.ArrayList;
 import javax.swing.DefaultComboBoxModel;
+import javax.swing.JPanel;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
+import pl.edu.icm.jscic.DataContainerSchema;
 import pl.edu.icm.jscic.Field;
-import pl.edu.icm.jscic.dataarrays.DataArray;
+import pl.edu.icm.jscic.dataarrays.DataArraySchema;
 
 /**
  * @author know (Krzysztof S. Nowinski (know@icm.edu.pl) Warsaw University,
@@ -54,7 +57,7 @@ import pl.edu.icm.jscic.dataarrays.DataArray;
  */
 public class GUI extends javax.swing.JPanel
 {
-    protected Field inData = null;
+    protected DataContainerSchema inFieldSchema = null;
     protected GraphParams params = null;
     protected int[] indices = null;
     protected Color[] defaultColors = new Color[]{
@@ -80,7 +83,7 @@ public class GUI extends javax.swing.JPanel
 
     public void setInField(Field inField)
     {
-        inData = inField;
+        inFieldSchema = inField.getSchema();
         ArrayList<String> argNames = new ArrayList<>();
         argNames.add("index");
         if (inField.hasCoords()) {
@@ -88,8 +91,8 @@ public class GUI extends javax.swing.JPanel
             argNames.add("y");
             argNames.add("z");
         }
-        for (int i = 0; i < inData.getNComponents(); i++) {
-            DataArray dta = inData.getComponent(i);
+        for (int i = 0; i < inFieldSchema.getNComponents(); i++) {
+            DataArraySchema dta = inFieldSchema.getComponentSchema(i);
             if (dta.isNumeric() && dta.getVectorLength() == 1)
                 argNames.add(dta.getName());
         }
@@ -112,10 +115,17 @@ public class GUI extends javax.swing.JPanel
         componentDisplayController.setParams(params);
     }
 
-    public void setMultiGraphGUI()
+    public void setMultiGraphGUI(JPanel multiGraphPostionPanel)
     {
-        bottomLeftBox.setVisible(false);
-        topRightBox.setVisible(false);
+        singleGraphPositionPanel.setVisible(false);
+        GridBagConstraints gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 0;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        gridBagConstraints.anchor = java.awt.GridBagConstraints.NORTHWEST;
+        gridBagConstraints.weightx = 1.0;
+        jPanel4.add(multiGraphPostionPanel, gridBagConstraints);
+        
         widthSlider.setMax(.4f);
         widthSlider.setVal(.2f);
         heightSlider.setMax(.2f);
@@ -144,13 +154,14 @@ public class GUI extends javax.swing.JPanel
         valueRangeSlider = new pl.edu.icm.visnow.gui.widgets.FloatSubRangeSlider.FloatSubRangeSlider();
         commonRangeBox = new javax.swing.JCheckBox();
         jPanel4 = new javax.swing.JPanel();
-        bottomLeftBox = new javax.swing.JCheckBox();
         orientationCheckBox = new javax.swing.JCheckBox();
-        topRightBox = new javax.swing.JCheckBox();
         jPanel7 = new javax.swing.JPanel();
         widthSlider = new pl.edu.icm.visnow.gui.widgets.FloatSlider();
         heightSlider = new pl.edu.icm.visnow.gui.widgets.FloatSlider();
         resetButton = new javax.swing.JButton();
+        singleGraphPositionPanel = new javax.swing.JPanel();
+        bottomLeftBox = new javax.swing.JCheckBox();
+        topRightBox = new javax.swing.JCheckBox();
         jPanel3 = new javax.swing.JPanel();
         frameBox = new javax.swing.JCheckBox();
         fillBox = new javax.swing.JCheckBox();
@@ -294,21 +305,6 @@ public class GUI extends javax.swing.JPanel
         jPanel4.setPreferredSize(new java.awt.Dimension(288, 505));
         jPanel4.setLayout(new java.awt.GridBagLayout());
 
-        bottomLeftBox.setText("set bottom left corner");
-        bottomLeftBox.setToolTipText("click in 3D window to position graph origin");
-        bottomLeftBox.setName("bottomLeftBox"); // NOI18N
-        bottomLeftBox.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                bottomLeftBoxActionPerformed(evt);
-            }
-        });
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 0;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        gridBagConstraints.weightx = 1.0;
-        jPanel4.add(bottomLeftBox, gridBagConstraints);
-
         orientationCheckBox.setText("vertical orientation");
         orientationCheckBox.setName("orientationCheckBox"); // NOI18N
         orientationCheckBox.addActionListener(new java.awt.event.ActionListener() {
@@ -324,20 +320,6 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.anchor = java.awt.GridBagConstraints.NORTHWEST;
         jPanel4.add(orientationCheckBox, gridBagConstraints);
 
-        topRightBox.setText("set top right corner");
-        topRightBox.setToolTipText("click in 3D window to position top right graph corner");
-        topRightBox.setName("topRightBox"); // NOI18N
-        topRightBox.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                topRightBoxActionPerformed(evt);
-            }
-        });
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 1;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        jPanel4.add(topRightBox, gridBagConstraints);
-
         jPanel7.setName("jPanel7"); // NOI18N
 
         javax.swing.GroupLayout jPanel7Layout = new javax.swing.GroupLayout(jPanel7);
@@ -348,7 +330,7 @@ public class GUI extends javax.swing.JPanel
         );
         jPanel7Layout.setVerticalGroup(
             jPanel7Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 265, Short.MAX_VALUE)
+            .addGap(0, 251, Short.MAX_VALUE)
         );
 
         gridBagConstraints = new java.awt.GridBagConstraints();
@@ -401,6 +383,33 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.gridy = 5;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         jPanel4.add(resetButton, gridBagConstraints);
+
+        singleGraphPositionPanel.setName("singleGraphPositionPanel"); // NOI18N
+        singleGraphPositionPanel.setLayout(new java.awt.GridLayout(2, 0));
+
+        bottomLeftBox.setText("set bottom left corner");
+        bottomLeftBox.setToolTipText("click in 3D window to position graph origin");
+        bottomLeftBox.setName("bottomLeftBox"); // NOI18N
+        bottomLeftBox.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                bottomLeftBoxActionPerformed(evt);
+            }
+        });
+        singleGraphPositionPanel.add(bottomLeftBox);
+
+        topRightBox.setText("set top right corner");
+        topRightBox.setToolTipText("click in 3D window to position top right graph corner");
+        topRightBox.setName("topRightBox"); // NOI18N
+        topRightBox.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                topRightBoxActionPerformed(evt);
+            }
+        });
+        singleGraphPositionPanel.add(topRightBox);
+
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        jPanel4.add(singleGraphPositionPanel, gridBagConstraints);
 
         jTabbedPane1.addTab("Position", jPanel4);
 
@@ -1012,6 +1021,7 @@ public class GUI extends javax.swing.JPanel
     private javax.swing.JCheckBox pointCloudsBox;
     private javax.swing.JButton refreshButton;
     private javax.swing.JButton resetButton;
+    private javax.swing.JPanel singleGraphPositionPanel;
     private pl.edu.icm.visnow.gui.widgets.FloatSlider timeSlider;
     private javax.swing.JTextField titleField;
     private javax.swing.JCheckBox topRightBox;

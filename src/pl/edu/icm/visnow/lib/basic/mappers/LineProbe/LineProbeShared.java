@@ -49,6 +49,7 @@ public class LineProbeShared
 {
     
     public static enum GraphPosition {AT_POINT, TOP, RIGHT, BOTTOM, LEFT, NONE};
+    public static enum ProbeType {GEOMETRIC, INDEX};
     //Parameter names + specification. SPECIFICATION CONSTRAINTS ARE NOT TESTED IN LOGIC!
     public static final String SHOW_ACCUMULATED_STRING = "Output accumulated";
     public static final String ADD_SLICE_STRING = "Add slice";
@@ -57,6 +58,8 @@ public class LineProbeShared
     public static final String SHOW_GRAPHS_STRING = "show slices as banners";
     public static final String GRAPH_POSITION_STRING = "slice position";
     public static final String POINTER_LINE_STRING = "pointer line";
+    public static final String PROBE_TYPE_STRING = "probe type";
+    public static final String INIT_MARGIN_STRING = "init margin";
 
     static final ParameterName<Boolean>        SHOW_ACCUMULATED = new ParameterName(SHOW_ACCUMULATED_STRING);
     static final ParameterName<Boolean>        ADD_SLICE = new ParameterName(ADD_SLICE_STRING);
@@ -65,4 +68,6 @@ public class LineProbeShared
     static final ParameterName<Boolean>        SHOW_GRAPHS = new ParameterName(SHOW_GRAPHS_STRING);
     static final ParameterName<GraphPosition>  GRAPHS_POSITION = new ParameterName(GRAPH_POSITION_STRING);
     static final ParameterName<Boolean>        POINTER_LINE = new ParameterName(POINTER_LINE_STRING);
+    static final ParameterName<ProbeType>      PROBE_TYPE = new ParameterName(PROBE_TYPE_STRING);
+    static final ParameterName<Integer>        INIT_MARGIN = new ParameterName(INIT_MARGIN_STRING);
 }

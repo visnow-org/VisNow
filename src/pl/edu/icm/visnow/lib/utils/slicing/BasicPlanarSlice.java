@@ -1,0 +1,478 @@
+//<editor-fold defaultstate="collapsed" desc=" COPYRIGHT AND LICENSE ">
+/* VisNow
+ Copyright (C) 2006-2013 University of Warsaw, ICM
+
+ This file is part of GNU Classpath.
+
+ GNU Classpath is free software; you can redistribute it and/or modify
+ it under the terms of the GNU General Public License as published by
+ the Free Software Foundation; either version 2, or (at your option)
+ any later version.
+
+ GNU Classpath is distributed in the hope that it will be useful, but
+ WITHOUT ANY WARRANTY; without even the implied warranty of
+ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+ General Public License for more details.
+
+ You should have received a copy of the GNU General Public License
+ along with GNU Classpath; see the file COPYING.  If not, write to the
+ University of Warsaw, Interdisciplinary Centre for Mathematical and
+ Computational Modelling, Pawinskiego 5a, 02-106 Warsaw, Poland.
+
+ Linking this library statically or dynamically with other modules is
+ making a combined work based on this library.  Thus, the terms and
+ conditions of the GNU General Public License cover the whole
+ combination.
+
+ As a special exception, the copyright holders of this library give you
+ permission to link this library with independent modules to produce an
+ executable, regardless of the license terms of these independent
+ modules, and to copy and distribute the resulting executable under
+ terms of your choice, provided that you also meet, for each linked
+ independent module, the terms and conditions of the license of that
+ module.  An independent module is a module which is not derived from
+ or based on this library.  If you modify this library, you may extend
+ this exception to your version of the library, but you are not
+ obligated to do so.  If you do not wish to do so, delete this
+ exception statement from your version. */
+//</editor-fold>
+
+
+package pl.edu.icm.visnow.lib.utils.slicing;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import javax.swing.event.ChangeEvent;
+import javax.swing.event.ChangeListener;
+import pl.edu.icm.jlargearrays.FloatLargeArray;
+import pl.edu.icm.jscic.CellArray;
+import pl.edu.icm.jscic.CellSet;
+import pl.edu.icm.jscic.Field;
+import pl.edu.icm.jscic.IrregularField;
+import pl.edu.icm.jscic.cells.CellType;
+import static org.apache.commons.math3.util.FastMath.sqrt;
+import pl.edu.icm.jscic.RegularField;
+import pl.edu.icm.jscic.dataarrays.DataArray;
+import pl.edu.icm.jlargearrays.ObjectLargeArray;
+import static org.apache.commons.math3.util.FastMath.abs;
+import pl.edu.icm.visnow.engine.core.ParameterChangeListener;
+import pl.edu.icm.visnow.geometries.interactiveGlyphs.InteractiveGlyph;
+import static pl.edu.icm.visnow.geometries.interactiveGlyphs.InteractiveGlyph.GlyphType.PLANE;
+import pl.edu.icm.visnow.geometries.interactiveGlyphs.InteractiveGlyphGUI;
+import pl.edu.icm.visnow.geometries.interactiveGlyphs.InteractiveGlyphParams;
+import pl.edu.icm.visnow.lib.utils.field.subsetting.FieldSubset;
+import pl.edu.icm.visnow.lib.utils.slicing.PlaneSliceUtils.SliceOperation;
+/**
+ *
+ * @author know (Krzysztof S. Nowinski (know@icm.edu.pl)
+ * Warsaw University, Interdisciplinary Centre
+ * for Mathematical and Computational Modelling)
+ */
+public class BasicPlanarSlice {
+    
+    protected Field inField = null;
+    protected RegularField regularInField = null;
+    protected IrregularField irregularInField = null;
+    protected int[] dims;
+    protected int nCells;
+    protected float[] cellRadii;
+    protected float[] cellCenters;
+    protected boolean regularInFieldHasCoords = true;
+    protected IrregularField sliceField = null;
+    
+    protected int lastAxis = 2;
+    protected FloatLargeArray coords;
+    
+    protected InteractiveGlyph       glyph       = new InteractiveGlyph(PLANE);
+    protected InteractiveGlyphParams glyphParams = glyph.getParams();
+    protected InteractiveGlyphGUI    glyphGUI    = glyph.getComputeUI();
+    protected float[]                center      = glyphParams.getCenter(); 
+    protected float[]                coeffs      = glyphParams.getW();
+    
+    protected float[] centerShiftBounds = new float[] {-1, 1};
+
+    public BasicPlanarSlice()
+    {
+        glyph.addParameterChangelistener(new ParameterChangeListener()
+        {
+            @Override
+            public void parameterChanged(String name)
+            {
+                updateSlice();
+            }
+        });
+    }
+    
+    protected final void updateSlice()
+    {
+        if (inField instanceof IrregularField) sliceIrregularField();
+        else if (inField.hasCoords()) sliceRegularField();
+        else sliceAffineField();
+        fireStateChanged();
+    }
+    
+    public IrregularField sliceIrregularField()
+    {
+        return sliceIrregularField(SliceOperation.SLICE);
+    }
+ 
+    public IrregularField sliceIrregularField(SliceOperation type)
+    {
+        float rhs = coeffs[0] * center[0] + coeffs[1] * center[1] + coeffs[2] * center[2];
+        for (CellSet cs : irregularInField.getCellSets())
+            for (CellArray ca : cs.getCellArrays())
+                if (ca != null && ca.getCellRadii() == null) 
+                    cs.addGeometryData(irregularInField.getCurrentCoords());
+        IrregularFieldSplitter splitter = new IrregularFieldSplitter(irregularInField, type);
+        float[] crds = irregularInField.getCoords(0).getData();
+
+        for (int nSet = 0; nSet < irregularInField.getNCellSets(); nSet++) {
+            CellSet trCS = irregularInField.getCellSet(nSet);
+            splitter.initCellSetSplit(trCS);
+            for (int iCellArray = 0; iCellArray < trCS.getCellArrays().length; iCellArray++) {
+                if (trCS.getCellArray(CellType.getType(iCellArray)) == null)
+                    continue;
+
+                CellArray ca = trCS.getCellArray(CellType.getType(iCellArray));
+                boolean isTriangulated = ca.isSimplicesArray();
+
+                splitter.initCellArraySplit(ca);
+                int nCellNodes = ca.getNCellNodes();
+                float[] vals = new float[nCellNodes];
+                int[] indices = ca.getDataIndices();
+                cellCenters = ca.getCellCenters();
+                cellRadii = ca.getCellRadii();
+                if (cellCenters.length != 3 * ca.getNCellNodes() || cellRadii.length != nCellNodes) {
+                    ca.computeCellGeometryData(irregularInField.getCoords(0));
+                    cellCenters = ca.getCellCenters();
+                    cellRadii = ca.getCellRadii();
+                }
+                int[] nodes = ca.getNodes();
+                int[] cellNodes = new int[ca.getNCellNodes()];
+                int m;
+                for (int iCell = 0; iCell < ca.getNCells(); iCell++) {
+                    int index = -1;
+                    if (indices != null)
+                        index = indices[iCell];
+
+                    float t = coeffs[0] * cellCenters[3 * iCell] +
+                              coeffs[1] * cellCenters[3 * iCell + 1] +
+                              coeffs[2] * cellCenters[3 * iCell + 2] - rhs;
+                    if (abs(t) <= cellRadii[iCell]) {
+                        for (int l = 0; l < nCellNodes; l++) {
+                            cellNodes[l] = m = nodes[nCellNodes * iCell + l];
+                            vals[l] = (coeffs[0] * crds[3 * m] +
+                                       coeffs[1] * crds[3 * m + 1] +
+                                       coeffs[2] * crds[3 * m + 2] - rhs);
+                        }
+                        if (isTriangulated)
+                            splitter.processSimplex(cellNodes, vals, index);
+                        else
+                            splitter.processCell(cellNodes, vals, index);
+                    } else if (type == SliceOperation.BELOW && t < -cellRadii[iCell] ||
+                        type == SliceOperation.ABOVE && t > cellRadii[iCell])
+                        if (isTriangulated)
+                            splitter.addSimplex(iCell);
+                        else
+                            splitter.addCellTriangulation(iCell);
+                }
+            }
+        }
+        IrregularField tmpField = splitter.createOutField(coeffs);
+        if (tmpField == null || tmpField.getNNodes() == 0)
+            return null;
+        sliceField = FieldSubset.cleanField(tmpField);
+        for (CellSet cs : sliceField.getCellSets())
+            cs.generateDisplayData(sliceField.getCurrentCoords());
+        return sliceField;
+    }
+    
+    
+    private class ComputeGeometryData implements Runnable {
+
+        int nThreads = 1;
+        int iThread = 0;
+        FloatLargeArray coords;
+
+        public ComputeGeometryData(int nThreads, int iThread, FloatLargeArray coords) {
+            this.nThreads = nThreads;
+            this.iThread = iThread;
+            this.coords = coords;
+        }
+
+        @Override
+        public void run() {
+            float[] d = new float[7];
+            int off0 = 3 * dims[0];
+            int off1 = 3 * dims[1] * dims[0];
+            for (int i = (iThread  * (dims[2] - 1)) / nThreads, p = i * (dims[1] - 1) * (dims[0] - 1); 
+                     i < ((iThread + 1) * (dims[2] - 1)) / nThreads; 
+                     i++) 
+                for (int j = 0; j < dims[1] - 1; j++) 
+                    for (int k = 0; k < dims[0] - 1; k++, p++) {
+                        int l = 3 * ((i * dims[1] + j) * dims[0] + k);
+                        Arrays.fill(d, 0);
+                        try {
+                            for (int m = 0; m < 3; m++) {
+                            float v = coords.getFloat(l +                   m);
+                            d[0]  += (coords.getFloat(l +               3 + m) - v) * 
+                                     (coords.getFloat(l +               3 + m) - v);
+                            d[1]  += (coords.getFloat(l +        off0 +     m) - v) * 
+                                     (coords.getFloat(l +        off0 +     m) - v);
+                            d[2]  += (coords.getFloat(l +        off0 + 3 + m) - v) * 
+                                     (coords.getFloat(l +        off0 + 3 + m) - v);
+                            d[3]  += (coords.getFloat(l + off1 +            m) - v) * 
+                                     (coords.getFloat(l + off1 +            m) - v);
+                            d[4]  += (coords.getFloat(l + off1 +        3 + m) - v) * 
+                                     (coords.getFloat(l + off1 +        3 + m) - v);
+                            d[5]  += (coords.getFloat(l + off1 + off0 +     m) - v) * 
+                                     (coords.getFloat(l + off1 + off0 +     m) - v);
+                            d[6]  += (coords.getFloat(l + off1 + off0 + 3 + m) - v) * 
+                                     (coords.getFloat(l + off1 + off0 + 3 + m) - v);
+                            } 
+                            float r = 0;
+                            for (int m = 0; m < d.length; m++) 
+                                if (r < d[m])
+                                    r = d[m];
+                            cellRadii[p] = (float) sqrt(r);
+                        } catch (Exception e) {
+                        }
+                    }
+        }
+    }
+    
+/**
+ * computes array of diameters of cells
+ * Slicer uses these diameters to test if a cell can be nontrivially sliced
+ */    
+    public void computeCellGeometryData() {
+        dims = regularInField.getDims();
+        if (!regularInFieldHasCoords)
+            return;
+        coords = regularInField.getCoords(0);
+        nCells = 1;
+        for (int i = 0; i < dims.length; i++) 
+            nCells *= dims[i] - 1;
+        cellRadii = new float[nCells];
+        int nThreads = pl.edu.icm.visnow.system.main.VisNow.availableProcessors();
+        Thread[] workThreads = new Thread[nThreads];
+        for (int iThread = 0; iThread < nThreads; iThread++) {
+            workThreads[iThread] = new Thread(new ComputeGeometryData(nThreads, iThread, coords));
+            workThreads[iThread].start();
+        }
+        for (Thread workThread : workThreads)
+            try {
+                workThread.join();
+            } catch (InterruptedException e) {
+                e.printStackTrace();
+            }
+    }
+    
+    public IrregularField sliceRegularField()
+    {
+        return sliceRegularField(SliceOperation.SLICE);
+    }
+    
+    public IrregularField sliceRegularField(SliceOperation type)
+    {
+        int[] offsets = new int[] {
+                                      0,                               1, 
+                                dims[0] + 1,                     dims[0],
+            dims[0] * dims[1],           dims[0] * dims[1]           + 1, 
+            dims[0] * dims[1] + dims[0] + 1, dims[0] * dims[1] + dims[0], 
+        };
+        RegularFieldSplitter splitter = new RegularFieldSplitter(regularInField, type);
+        float[] vals = new float[8];
+        int[] splicedCell = new int[8];
+        float[] crds = regularInField.getCoords(0).getData();
+        for (int i2 = 0, iCell = 0; i2 < dims[2] - 1; i2++) {
+            for (int i1 = 0; i1 < dims[1] - 1; i1++) {
+                for (int i0 = 0, l = (dims[1] * i2 + i1) * dims[0]; i0 < dims[0] - 1; i0++, iCell++, l++) {
+                    float vl = coeffs[0] * (crds[3 * l    ] - center[0]) +
+                               coeffs[1] * (crds[3 * l + 1] - center[1]) +
+                               coeffs[2] * (crds[3 * l + 2] - center[2]);
+                    if (Math.abs(vl) > cellRadii[iCell]) 
+                        continue;
+                    for (int i = 0; i < offsets.length; i++) {
+                        int q = l + offsets[i];
+                        vals[i] = coeffs[0] * (crds[3 * q    ] - center[0]) +
+                                  coeffs[1] * (crds[3 * q + 1] - center[1]) +
+                                  coeffs[2] * (crds[3 * q + 2] - center[2]);
+                        splicedCell[i] = q;
+                    }
+                    splitter.processCell(splicedCell, vals, (i0 + i1 + i2) % 2 == 0);
+                }
+            }
+        }
+        
+        IrregularField tmpField = splitter.createOutField(coeffs);
+        if (tmpField == null || tmpField.getNNodes() == 0)
+            return null;
+        sliceField = FieldSubset.cleanField(tmpField);
+        if (sliceField == null || sliceField.getNNodes() == 0)
+            return null;
+        sliceField.addComponent(DataArray.create(new ObjectLargeArray(splitter.getNewNodesArray()), 1, "node positions", "", null));
+            for (CellSet cs : sliceField.getCellSets())
+                cs.generateDisplayData(sliceField.getCurrentCoords());
+        return sliceField;
+    }
+    
+    public IrregularField sliceAffineField()
+    {
+        return sliceAffineField(SliceOperation.SLICE);
+    }
+   
+    public IrregularField sliceAffineField(SliceOperation type)
+    {
+        int[] offsets = new int[] {
+                                      0,                               1, 
+                                dims[0] + 1,                     dims[0],
+            dims[0] * dims[1],           dims[0] * dims[1]           + 1, 
+            dims[0] * dims[1] + dims[0] + 1, dims[0] * dims[1] + dims[0], 
+        };
+        float[][] offCoeffs = {{0, 0, 0}, {1, 0, 0}, {1, 1, 0}, {0, 1, 0},
+                               {0, 0, 1}, {1, 0, 1}, {1, 1, 1}, {0, 1, 1}};
+        RegularFieldSplitter splitter = new RegularFieldSplitter(regularInField, type);
+        float[][] affine = regularInField.getAffine();
+        float origRHS = 0;
+        float[] deltas = new float[] {0, 0, 0};
+        for (int i = 0; i < 3; i++) {
+            origRHS += coeffs[i] * (affine[3][i] - center[i]);
+            for (int j = 0; j < deltas.length; j++) 
+                deltas[j] += coeffs[i] * affine[j][i];
+        }
+        float cellRadius = Math.abs(deltas[0]) + Math.abs(deltas[1]) + Math.abs(deltas[2]) / 2;
+        float[] vals = new float[8];
+        int[] splicedCell = new int[8];
+        for (int i2 = 0; i2 < dims[2] - 1; i2++) 
+            for (int i1 = 0; i1 < dims[1] - 1; i1++) 
+                for (int i0 = 0, l = (dims[1] * i2 + i1) * dims[0]; i0 < dims[0] - 1; i0++, l++) {
+                    if (Math.abs(origRHS + (i2 + .5f) * deltas[2] + (i1 + .5f) * deltas[1] + (i0 + .5f) * deltas[0]) > cellRadius)
+                        continue;   
+                    for (int i = 0; i < offsets.length; i++) {
+                        int q = l + offsets[i];
+                        vals[i] = (i0 + offCoeffs[i][0]) * deltas[0] +
+                                  (i1 + offCoeffs[i][1]) * deltas[1] +
+                                  (i2 + offCoeffs[i][2]) * deltas[2] + origRHS;
+                        splicedCell[i] = q;
+                    }
+                    splitter.processCell(splicedCell, vals, (i0 + i1 + i2) % 2 == 0); 
+                }
+        IrregularField tmpField = splitter.createOutField(coeffs);
+        if (tmpField == null || tmpField.getNNodes() == 0)
+            return null;
+        sliceField = FieldSubset.cleanField(tmpField);
+            for (CellSet cs : sliceField.getCellSets())
+                cs.generateDisplayData(sliceField.getCurrentCoords());
+        return sliceField;
+    }
+    
+    public void setInField(Field inField)
+    {
+        if (this.inField == inField)
+            return;
+        this.inField = inField;
+        coords = null;
+        if (inField instanceof RegularField) {
+            regularInField = (RegularField)inField;
+            dims = regularInField.getDims();
+            regularInFieldHasCoords = regularInField.hasCoords();
+            if (regularInFieldHasCoords) {
+                computeCellGeometryData();
+                coords = inField.getCoords(0);
+            }
+            irregularInField = null;
+        }
+        else {
+            irregularInField = (IrregularField)inField;
+            coords = inField.getCoords(0);
+            regularInField = null;
+        }
+        glyph.setField(inField);
+        glyph.getParams().setAxis(2);
+    }
+
+    public IrregularField getSliceField()
+    {
+        return sliceField;
+    }
+    
+    public float[] getCoeffs()
+    {
+        return glyphParams.getW();
+    }
+
+    public float[] getCenter()
+    {
+        return glyphParams.getCenter();
+    }
+
+    public float[] getPlaneX()
+    {
+        return glyphParams.getU();
+    }
+
+    public float[] getPlaneY()
+    {
+        return glyphParams.getV();
+    }
+
+    public float[] getCenterShiftBounds()
+    {
+        return centerShiftBounds;
+    }
+
+    public InteractiveGlyphGUI getGlyphGUI()
+    {
+        return glyphGUI;
+    }
+
+    public InteractiveGlyph getGlyph()
+    {
+        return glyph;
+    }
+
+    /**
+     * Utility field holding list of global ChangeListeners.
+     */
+    protected transient ArrayList<ChangeListener> changeListenerList = new ArrayList<ChangeListener>();
+
+    /**
+     * Registers ChangeListener to receive events.
+     * @param listener The listener to register.
+     */
+    public synchronized void addChangeListener(ChangeListener listener)
+    {
+        changeListenerList.add(listener);
+    }
+
+    /**
+     * Removes ChangeListener from the list of listeners.
+     * @param listener The listener to remove.
+     */
+    public synchronized void removeChangeListener(ChangeListener listener)
+    {
+        changeListenerList.remove(listener);
+    }
+
+    /**
+     * Clears ChangeListenerList.
+     */
+    public synchronized void clearChangeListeners()
+    {
+        changeListenerList.clear();
+    }
+
+    /**
+     * Notifies all registered listeners about the event (calls
+     * <code>stateChanged()</code> on each listener in
+     * <code>changeListenerList</code>).
+     */
+    public void fireStateChanged()
+    {
+        ChangeEvent e = new ChangeEvent(this);
+        for (int i = 0; i < changeListenerList.size(); i++) 
+            changeListenerList.get(i).stateChanged(e);
+    }
+
+}

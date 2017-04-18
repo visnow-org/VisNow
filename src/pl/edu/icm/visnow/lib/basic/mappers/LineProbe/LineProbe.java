@@ -36,15 +36,19 @@
  obligated to do so.  If you do not wish to do so, delete this
  exception statement from your version. */
 //</editor-fold>
+
 package pl.edu.icm.visnow.lib.basic.mappers.LineProbe;
 
 import java.util.Arrays;
 import javax.media.j3d.J3DGraphics2D;
+import javax.swing.JPanel;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
 import pl.edu.icm.jscic.CellSet;
 import pl.edu.icm.jscic.Field;
 import pl.edu.icm.jscic.IrregularField;
+import pl.edu.icm.jscic.RegularField;
+import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.visnow.engine.core.InputEgg;
 import pl.edu.icm.visnow.engine.core.OutputEgg;
 import pl.edu.icm.visnow.lib.templates.visualization.modules.OutFieldVisualizationModule;
@@ -57,9 +61,11 @@ import pl.edu.icm.visnow.geometries.objects.Geometry2D;
 import pl.edu.icm.visnow.geometries.utils.transform.LocalToWindow;
 import static pl.edu.icm.visnow.lib.basic.mappers.LineProbe.LineProbeShared.*;
 import static pl.edu.icm.visnow.lib.basic.mappers.LineProbe.LineProbeShared.GraphPosition.*;
+import static pl.edu.icm.visnow.lib.basic.mappers.LineProbe.LineProbeShared.ProbeType.GEOMETRIC;
 import pl.edu.icm.visnow.lib.types.VNIrregularField;
 import pl.edu.icm.visnow.lib.utils.field.MergeIrregularField;
 import pl.edu.icm.visnow.lib.utils.lineProbe.LinearProbeUtils;
+import pl.edu.icm.visnow.lib.utils.lineProbe.LinearProbeUtils.GraphDisplay;
 
 /**
  *
@@ -143,7 +149,9 @@ public class LineProbe extends OutFieldVisualizationModule
                     startAction();
                     break;   
                 case GRAPH_POSITION_STRING:
+                case INIT_MARGIN_STRING:
                     linearProbeUtils.setProbesPosition(parameters.get(GRAPHS_POSITION));
+                    linearProbeUtils.setRelMargin(parameters.get(INIT_MARGIN) / (float)200);
                     if (outObj.getRenderingWindow() != null)
                         outObj.getRenderingWindow().refresh();
                     break;
@@ -181,7 +189,10 @@ public class LineProbe extends OutFieldVisualizationModule
                 computeUI = new GUI();
                 computeUI.addGlyphControlPanel(linearProbeUtils.getGlyphGUI());
                 computeUI.setGraphParams(linearProbeUtils.getGraphParams());
-                ui.addComputeGUI(computeUI);
+                JPanel probeGraphPanel = computeUI.getProbeGraphsPanel();
+                computeUI.remove(probeGraphPanel);
+                ui.addComputeGUI(computeUI, "Probe");
+                ui.insertAdditionalGUI(probeGraphPanel, "Graphs");
                 setPanel(ui);
                 computeUI.setParameters(parameters);
             }
@@ -200,7 +211,9 @@ public class LineProbe extends OutFieldVisualizationModule
             new Parameter<>(SHOW_ACCUMULATED, false),
             new Parameter<>(SHOW_GRAPHS, true),
             new Parameter<>(GRAPHS_POSITION, RIGHT),
-            new Parameter<>(POINTER_LINE, false)
+            new Parameter<>(POINTER_LINE, false),
+            new Parameter<>(INIT_MARGIN, 5),
+            new Parameter<>(PROBE_TYPE, GEOMETRIC)
         };
     }
 
@@ -215,6 +228,8 @@ public class LineProbe extends OutFieldVisualizationModule
             parameters.set(SHOW_GRAPHS, true);
             parameters.set(GRAPHS_POSITION, RIGHT);
             parameters.set(POINTER_LINE, false);
+            parameters.set(PROBE_TYPE, GEOMETRIC);
+            parameters.set(INIT_MARGIN, 5);
             
             float[] crds = inField.getCurrentCoords() == null ? null : inField.getCurrentCoords().getData();
             float[] planeX = linearProbeUtils.getPlaneX();
@@ -269,6 +284,23 @@ public class LineProbe extends OutFieldVisualizationModule
         show();
         outObj.addGeometry2D(slicesGeometry);
     }
+    
+    private void updateValueRanges()
+    {
+        for (int i = 0; i < accumulatedOutField.getNComponents(); i++) {
+            DataArray accumulatedDA = accumulatedOutField.getComponent(i);
+            if (!accumulatedDA.isNumeric())
+                continue;
+            double rMin = accumulatedDA.getMinValue();
+            double rMax = accumulatedDA.getMaxValue();
+            for (GraphDisplay  grDisp : linearProbeUtils.getGraphs()) {
+                Field grField = grDisp.getField();
+                grField.getComponent(i).setPreferredRange(rMin, rMax);
+            }
+        }
+        for (GraphDisplay  grDisp : linearProbeUtils.getGraphs())
+            grDisp.getGraph().updateGraph();
+    }
 
     @Override
     public void onActive()
@@ -286,6 +318,7 @@ public class LineProbe extends OutFieldVisualizationModule
             accumulatedOutField = MergeIrregularField.merge(accumulatedOutField, probeField, mergeCounter, false);
             mergeCounter += 1;
             linearProbeUtils.addBillboard();
+//            updateValueRanges();
             lastAddedField = probeField;
             change = TRANSFORM;
             doOutput();
@@ -295,6 +328,7 @@ public class LineProbe extends OutFieldVisualizationModule
             accumulatedOutField = LinearProbeUtils.remove(accumulatedOutField, lastAddedField, false);
             mergeCounter -= 1;
             linearProbeUtils.removeBillboard();
+//            updateValueRanges();
             lastAddedField = null;
             change = TRANSFORM;
             doOutput();
@@ -315,7 +349,8 @@ public class LineProbe extends OutFieldVisualizationModule
                 if (inField instanceof IrregularField)
                     for (CellSet cs : ((IrregularField)inField).getCellSets()) 
                         cs.addGeometryData(inField.getCoords(0));
-                
+                if (inField instanceof RegularField)
+                    computeUI.getIndexSlice1DGUI().update(((RegularField)inField).getDims());
                 outObj.addNode(linearProbeUtils.getGlyph());
                 accumulatedOutField = null;
                 mergeCounter = 0;
