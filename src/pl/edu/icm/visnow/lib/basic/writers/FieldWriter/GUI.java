@@ -217,7 +217,7 @@ public class GUI extends javax.swing.JPanel
     private void writeButtonActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_writeButtonActionPerformed
     {//GEN-HEADEREND:event_writeButtonActionPerformed
         String path = parameters.get(FILENAME);
-        if (path != null && VNFileChooser.checkForOverwrite(path)) {
+        if (path != null) {
             parameters.set(FIELDFORMAT, serializedButton.isSelected() ? FieldWriterFileFormat.SERIALIZED : (asciiButton.isSelected() ? FieldWriterFileFormat.VNF_ASCII : FieldWriterFileFormat.VNF_BINARY));
 
         }
