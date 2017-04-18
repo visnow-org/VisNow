@@ -36,10 +36,11 @@
  obligated to do so.  If you do not wish to do so, delete this
  exception statement from your version. */
 //</editor-fold>
-package pl.edu.icm.visnow.lib.basic.testdata.TestRegularField;
+package pl.edu.icm.visnow.lib.basic.testdata.TestField;
 
 import java.util.ArrayList;
 import java.util.List;
+import static org.apache.commons.math3.util.FastMath.PI;
 import static org.apache.commons.math3.util.FastMath.sqrt;
 import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.jlargearrays.LogicLargeArray;
@@ -47,17 +48,19 @@ import pl.edu.icm.jlargearrays.UnsignedByteLargeArray;
 import pl.edu.icm.jlargearrays.ComplexFloatLargeArray;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
 import pl.edu.icm.jlargearrays.IntLargeArray;
+import pl.edu.icm.jlargearrays.LargeArray;
 import pl.edu.icm.jlargearrays.ShortLargeArray;
 import pl.edu.icm.jlargearrays.StringLargeArray;
+import pl.edu.icm.jscic.TimeData;
 import pl.edu.icm.visnow.engine.core.ProgressAgent;
-import static pl.edu.icm.visnow.lib.basic.testdata.TestRegularField.TestRegularFieldShared.*;
+import static pl.edu.icm.visnow.lib.basic.testdata.TestField.TestFieldShared.*;
 
 /**
  * 2D data components computational core.
  * <p>
  * @author Marcin Szpak, University of Warsaw, ICM
  */
-public class TestRegularField2DCore
+public class TestField2DCore
 {
     private final ProgressAgent progressAgent;
 
@@ -85,7 +88,7 @@ public class TestRegularField2DCore
     private boolean timeFieldQ;
     private boolean vectorTimeFieldQ;
 
-    private TestRegularField2DCore(ProgressAgent progressAgent)
+    private TestField2DCore(ProgressAgent progressAgent)
     {
         this.progressAgent = progressAgent;
     }
@@ -141,23 +144,6 @@ public class TestRegularField2DCore
                         dataGaussiansSwirls.setFloat(2 * l, (float) sr[0]);
                         dataGaussiansSwirls.setFloat(2 * l + 1, (float) sr[1]);
                     }
-                    if (vectorTimeFieldQ){
-                        int p = vectorDataTime.length / 2;
-                        for (int k = 0; k < vectorDataTime.length; k++) {
-                            double x;
-                            if (k < p) {
-                                x = (double) k / p;
-                                x = Math.PI * (3 * x * x - 2 * x * x * x);
-                            } else {
-                                x = (double) (k - p) / p;
-                                x = Math.PI * (1 + 3 * x * x - 2 * x * x * x);
-                            }
-                            vectorDataTime[k].setFloat(2 * l, (float) (Math.cos(x) * sr[0] +
-                                                                       Math.sin(x) * sg[0]));
-                            vectorDataTime[k].setFloat(2 * l + 1, (float) (Math.cos(x) * sr[1] +
-                                                                           Math.sin(x) * sg[1]));
-                        }
-                    }
                     if (gaussiansGradientQ) {
                         dataGaussiansGradient.setFloat(2 * l, (float) sg[0]);
                         dataGaussiansGradient.setFloat(2 * l + 1, (float) sg[1]);
@@ -197,7 +183,7 @@ public class TestRegularField2DCore
 
     static List<DataArray> createDataArrays(int nThreads, int[] dims, int[] components, double[][] randoms, ProgressAgent progressAgent)
     {
-        return new TestRegularField2DCore(progressAgent).createDataArrays(nThreads, dims, components, randoms);
+        return new TestField2DCore(progressAgent).createDataArrays(nThreads, dims, components, randoms);
     }
 
     private List<DataArray> createDataArrays(int nThreads, int[] dims, int[] components, double[][] randoms)
@@ -208,19 +194,46 @@ public class TestRegularField2DCore
 
         for (int i = 0; i < components.length; i++) {
             String componentName = FIELD_NAMES_2D[components[i]];
-            if (componentName.equals(GAUSSIANS)) gaussiansQ = true;
-            else if (componentName.equals(GAUSSIANS1)) gaussians1Q = true;
-            else if (componentName.equals(GAUSSIANS_SWIRLS)) gaussiansSwirls = true;
-            else if (componentName.equals(GAUSSIANS_GRADIENT)) gaussiansGradientQ = true;
-            else if (componentName.equals(BYTE_GAUSSIANS)) byteGaussiansQ = true;
-            else if (componentName.equals(SHORT_GAUSSIANS)) shortGaussiansQ = true;
-            else if (componentName.equals(INT_GAUSSIANS)) intGaussiansQ = true;
-            else if (componentName.equals(COMPLEX_GAUSSIANS)) complexGaussiansQ = true;
-            else if (componentName.equals(STRING_GAUSSIANS)) stringGaussiansQ = true;
-            else if (componentName.equals(LOGIC_GAUSSIANS)) logicGaussiansQ = true;
-            else if (componentName.equals(TIME_FIELD)) timeFieldQ = true;
-            else if (componentName.equals(TIME_VECTOR_FIELD)) vectorTimeFieldQ = true;
-            else throw new IllegalStateException("Incorrect field component: " + componentName);
+            switch (componentName) {
+                case GAUSSIANS:
+                    gaussiansQ = true;
+                    break;
+                case GAUSSIANS1:
+                    gaussians1Q = true;
+                    break;
+                case GAUSSIANS_SWIRLS:
+                    gaussiansSwirls = true;
+                    break;
+                case GAUSSIANS_GRADIENT:
+                    gaussiansGradientQ = true;
+                    break;
+                case BYTE_GAUSSIANS:
+                    byteGaussiansQ = true;
+                    break;
+                case SHORT_GAUSSIANS:
+                    shortGaussiansQ = true;
+                    break;
+                case INT_GAUSSIANS:
+                    intGaussiansQ = true;
+                    break;
+                case COMPLEX_GAUSSIANS:
+                    complexGaussiansQ = true;
+                    break;
+                case STRING_GAUSSIANS:
+                    stringGaussiansQ = true;
+                    break;
+                case LOGIC_GAUSSIANS:
+                    logicGaussiansQ = true;
+                    break;
+                case TIME_FIELD:
+                    timeFieldQ = true;
+                    break;
+                case TIME_VECTOR_FIELD:
+                    vectorTimeFieldQ = true;
+                    break;
+                default:
+                    throw new IllegalStateException("Incorrect field component: " + componentName);
+            }
         }
 
         if (gaussiansQ) dataGaussians = new FloatLargeArray(n, false);
@@ -268,6 +281,7 @@ public class TestRegularField2DCore
         List<DataArray> dataArrays = new ArrayList<>();
 
         if (gaussiansQ) dataArrays.add(DataArray.create(dataGaussians, 1, GAUSSIANS));
+
         if (gaussians1Q) dataArrays.add(DataArray.create(dataGaussians1, 1, GAUSSIANS1));
         if (gaussiansSwirls) dataArrays.add(DataArray.create(dataGaussiansSwirls, 2, GAUSSIANS_SWIRLS));
         if (gaussiansGradientQ) dataArrays.add(DataArray.create(dataGaussiansGradient, 2, GAUSSIANS_GRADIENT));
@@ -301,13 +315,61 @@ public class TestRegularField2DCore
             dataArrays.add(da);
         }
         if (vectorTimeFieldQ) {
-            DataArray da = DataArray.create(vectorDataTime[0], 2, "time vector field");
-            for (int i = 1; i < vectorDataTime.length; i++) 
-                da.addRawArray(vectorDataTime[i], i);
-            dataArrays.add(da);
+            int nTimesteps = 300;
+            ArrayList<Float> timeSeries = new ArrayList<>();
+            ArrayList<LargeArray> dataSeries = new ArrayList<>();
+            for (int tStep = 0; tStep < nTimesteps; tStep++) {
+                timeSeries.add(new Float(tStep));
+                float x0 = .5f * dims[0] + .25f * dims[0] * (float)Math.cos(tStep / 10.);
+                float y0 = .5f * dims[1] + dims[0] * (.6f * tStep / (float)nTimesteps  + .25f * (float)Math.sin(tStep / 10.) - .3f);
+                float[] vect = new float[2 * n];
+                for (int i = 0, l = 0; i < dims[1]; i++)
+                    for (int j = 0; j < dims[0]; j++, l += 2) {
+                            float u = j - x0;
+                            float v = i - y0;
+                            float w = .05f / ((float)Math.sqrt(u * u + v * v) + 13);
+                            vect[l    ] =  w * (v - u) ;
+                            vect[l + 1] = -w * (v + u);
+                        }
+                dataSeries.add(new FloatLargeArray(vect));
+            }
+            TimeData vf = new TimeData(timeSeries, dataSeries, 0);
+            dataArrays.add(DataArray.create(vf, 2, "nonstationary_vector_field"));
         }
-
+        
         return dataArrays;
+    }
+    
+    public static float[] createRadialCoords(int resolution, int[] dims)
+    {
+        float[] crds = new float[3 * dims[0] * dims[1]];
+        for (int i = 0, l = 0; i < dims[1]; i++) {
+            float s = (float)Math.sin(PI * i / (4 * resolution));
+            float c = (float)Math.cos(PI * i / (4 * resolution));
+            for (int j = 0; j < dims[0]; j++, l += 3) {
+                float r = (j * .7f) / (resolution - 1.f) + .3f;
+                crds[l]     = c * r;
+                crds[l + 1] = s * r;
+                crds[l + 2] = 0;
+            }
+        }
+        return crds;
+    }
+    public static float[] createSphericalCoords(int resolution, int[] dims)
+    {
+        float[] crds = new float[3 * dims[0] * dims[1]];
+        for (int i = 0, l = 0; i < dims[1]; i ++) {
+            float s0 = (float)Math.sin(PI * i / (2 * resolution) - PI / 4);
+            float c0 = (float)Math.cos(PI * i / (2 * resolution) - PI / 4);
+            for (int j = 0; j < dims[0]; j++, l += 3) {
+                float s = (float)Math.sin(PI * j / (2 * resolution));
+                float c = (float)Math.cos(PI * j / (2 * resolution));
+                    crds[l]     = c0 * c;
+                    crds[l + 1] = c0 * s;
+                    crds[l + 2] = s0 ;
+                }
+            }
+        return crds;
     }
 
 }
