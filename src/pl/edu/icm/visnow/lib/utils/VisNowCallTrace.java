@@ -81,6 +81,33 @@ public class VisNowCallTrace
         }
     }
 
+    public static void trace(boolean traceApp, boolean traceEngine)
+    {
+        //      if (VisNow.isDebug())
+        try {
+            StringWriter sw = new StringWriter();
+            PrintWriter w = new PrintWriter(sw);
+            new Exception().printStackTrace(w);
+            String s = sw.toString();
+            BufferedReader r = new BufferedReader(new StringReader(s));
+            String line = " ";
+            do {
+                line = r.readLine();
+                if (line == null)
+                    break;
+                if (line.indexOf("VisNowCallTrace") >= 0)
+                    continue;
+                int k = line.indexOf("visnow");
+                if (k >= 0 && 
+                   (traceApp || !line.contains("application")) && 
+                   (traceEngine || !line.contains("engine")))
+                    System.out.println(line.substring(k));
+            } while (line != null);
+            System.out.println("");
+        } catch (Exception e) {
+        }
+    }
+
     public static void traceLog(int level)
     {
         if (VisNow.isDebug())

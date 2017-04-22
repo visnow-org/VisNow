@@ -58,12 +58,14 @@ public class PlanarSliceShared
     public static final String SLICE_BANNERS_SCALE = "slice banners scale";
     public static final String SLICE_POSITION = "slice position";
     public static final String POINTER_LINE = "pointer line";
+    public static final String ORDER_SLICES = "order slices";
     static final ParameterName<SliceOperation>       _TYPE = new ParameterName(TYPE); 
     static final ParameterName<Boolean>              _ADD_SLICE = new ParameterName(ADD_SLICE);
     static final ParameterName<Boolean>              _DEL_SLICE = new ParameterName(DEL_SLICE);
     static final ParameterName<Boolean>              _CLEAR_SLICES = new ParameterName(CLEAR_SLICES);
     static final ParameterName<Float>                _SLICE_RESOLUTION = new ParameterName(SLICE_RESOLUTION);
     static final ParameterName<Boolean>              _SLICES_AS_BANNERS = new ParameterName(SLICES_AS_BANNERS);
+    static final ParameterName<Boolean>              _ORDER_SLICES = new ParameterName(ORDER_SLICES);
     static final ParameterName<Float>                _SLICE_BANNERS_SCALE = new ParameterName(SLICE_BANNERS_SCALE);
     static final ParameterName<PlanarSlicePosition>  _SLICE_POSITION = new ParameterName(SLICE_POSITION);
     static final ParameterName<Boolean>              _POINTER_LINE = new ParameterName(POINTER_LINE);

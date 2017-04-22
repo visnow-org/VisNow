@@ -44,8 +44,8 @@ import java.awt.Color;
 import java.awt.Font;
 import java.awt.geom.AffineTransform;
 import java.awt.image.BufferedImage;
-import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Vector;
 import javax.media.j3d.GeometryArray;
 import javax.media.j3d.IndexedLineArray;
 import javax.media.j3d.J3DGraphics2D;
@@ -92,8 +92,8 @@ public class PlaneSliceUtils extends BasicPlanarSlice {
 
         public SliceDisplay2D()
         {
-            fld = planarInterpolatedSliceField;
-            updateImage(dataMappingParams);
+             fld = planarInterpolatedSliceField;
+           updateImage(dataMappingParams);
             int[] d = interpolatedSliceField.getDims();
             float[][] af = interpolatedSliceField.getAffine();
             
@@ -361,31 +361,40 @@ public class PlaneSliceUtils extends BasicPlanarSlice {
     protected RegularField interpolatedSliceField = null;
     protected RegularField planarInterpolatedSliceField = null;
     protected OpenBranchGroup slicesGroup            = new OpenBranchGroup();
-    protected DataMappingParams dataMappingParams = new DataMappingParams();
+    protected DataMappingParams dataMappingParams;
     protected LocalToWindow ltw;
-    protected ArrayList<SliceDisplay2D> slices2D = new ArrayList<>();
+    protected Vector<SliceDisplay2D> slices2D = new Vector<>();
     protected boolean xSort = false;
     protected boolean pointerLine = true;
     protected PlanarSlicePosition planarSlicesPosition = RIGHT;
-
-    public PlaneSliceUtils(BasicPlanarSliceParams parameters)
-    {
-        super();
-        dataMappingParams.addRenderEventListener(new RenderEventListener()
+    
+    protected RenderEventListener dataMappingListener = new RenderEventListener()
         {
             @Override
             public void renderExtentChanged(RenderEvent e)
             {
                 updateSlices2DDataMaps();
             }
-        });
+        };
+
+    public PlaneSliceUtils(BasicPlanarSliceParams parameters)
+    {
+        super();
     }
     
     float[][] planeSliceExtents = new float[2][2];
     
+    public void setDataMappingParams(DataMappingParams dataMappingParams)
+    {
+        if (this.dataMappingParams != null)
+            dataMappingParams.removeRenderEventListener(dataMappingListener);
+        this.dataMappingParams = dataMappingParams;
+        dataMappingParams.addRenderEventListener(dataMappingListener);
+    }
+    
     public IrregularField computePlaneSlice()
     {            
-        float[] center = glyphParams.getCenter();
+        float[] planeCenter = glyphParams.getCenter();
         float[] planeX = glyphParams.getU();
         float[] planeY = glyphParams.getV();
         planeSliceExtents = new float[][] 
@@ -402,8 +411,8 @@ public class PlaneSliceUtils extends BasicPlanarSlice {
         for (int i = 0; i < crds.length; i += 3) {
             float u = 0, v = 0;
             for (int j = 0; j < 3; j++) {
-                u += planeX[j] * (crds[i + j] - center[j]);
-                v += planeY[j] * (crds[i + j] - center[j]);
+                u += planeX[j] * (crds[i + j] - planeCenter[j]);
+                v += planeY[j] * (crds[i + j] - planeCenter[j]);
             }
             planeCrds[i]     = u;
             planeCrds[i + 1] = v;
@@ -427,7 +436,7 @@ public class PlaneSliceUtils extends BasicPlanarSlice {
     
     public RegularField computeInterpolatedSlice(float resolution)
     {
-        float[] center = glyphParams.getCenter();
+        float[] planeCenter = glyphParams.getCenter();
         float[] planeX = glyphParams.getU();
         float[] planeY = glyphParams.getV();
         if (planeSliceField == null || !planeSliceField.hasCells2D())
@@ -447,7 +456,7 @@ public class PlaneSliceUtils extends BasicPlanarSlice {
                 outInterpolatedAf1[i] = 0;
             outInterpolatedAf[0][i] += planeAf[0][0] * planeX[i];
             outInterpolatedAf[1][i] += planeAf[1][1] * planeY[i];
-            outInterpolatedAf[3][i] += center[i] + planeAf[3][0] * planeX[i] + planeAf[3][1] * planeY[i];
+            outInterpolatedAf[3][i] += planeCenter[i] + planeAf[3][0] * planeX[i] + planeAf[3][1] * planeY[i];
         }
         interpolatedSliceField.setAffine(outInterpolatedAf);
         return interpolatedSliceField;
@@ -539,13 +548,6 @@ public class PlaneSliceUtils extends BasicPlanarSlice {
             regularInField = null;
         }
     }
-    
-
-
-    public DataMappingParams getDataMappingParams()
-    {
-        return dataMappingParams;
-    }
 
     public void clearBillboards()
     {
@@ -596,6 +598,11 @@ public class PlaneSliceUtils extends BasicPlanarSlice {
             slice.updateImage(dataMappingParams);
     }
     
+    public void sortSlices()
+    {
+        Collections.sort(slices2D);
+    }
+    
     protected int currentPosition = 0;
     
     public void draw2D(J3DGraphics2D gr, LocalToWindow ltw, int width, int height)
@@ -620,7 +627,6 @@ public class PlaneSliceUtils extends BasicPlanarSlice {
             for (SliceDisplay2D slice: slices2D) 
                 slice.updateScreenCoords(ltw);
             xSort = planarSlicesPosition == TOP || planarSlicesPosition == BOTTOM;
-            Collections.sort(slices2D);
             currentPosition = 5;
             for (int i = 0; i < slices2D.size(); i++) 
                 slices2D.get(i).drawOnMargin(gr, ltw, s0, width, height, i);  

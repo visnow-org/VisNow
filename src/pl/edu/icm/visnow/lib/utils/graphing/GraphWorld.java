@@ -275,6 +275,67 @@ public class GraphWorld  extends Geometry2D {
         updateMinMax(physMins, physMaxs);
     }
     
+    public void updateDisplayedValues(float[] minima, float[] maxima)
+    {
+        if (params.getDisplayedData() == null || params.getDisplayedData().length < 1 ||
+            minima == null || minima.length != inField.getNComponents() ||
+            maxima == null || maxima.length != inField.getNComponents())
+            return;
+        float yMin, yMax, d;
+        int maxCmpNameLen = 0;
+        DisplayedData[] displayedData = params.getDisplayedData();
+        int nData = 0;
+        for (DisplayedData displayedData1 : displayedData)
+            if (displayedData1.isDisplayed())
+                nData += 1; 
+        values = new float[nData][dim];
+        physMins = new float[nData];
+        physMaxs = new float[nData];
+        valueNames = new String[nData];
+        valueUnits = new String[nData];
+        valueExponents = new int[nData];
+        graphColors = new Color[nData];
+        for (int i = 0, j = 0; i < displayedData.length; i++) 
+            if (displayedData[i].isDisplayed()) {
+                int iData = displayedData[i].getIndex();
+                argData = inField.getComponent(iData).cloneShallow();
+                graphColors[j] = displayedData[i].getColor();
+                valueNames[j] = argData.getName();
+                valueUnits[j] = argData.getUnit();
+                argData.setPreferredRange(minima[iData], maxima[iData]);
+                physMins[j] = (float)argData.getPreferredPhysMinValue();
+                physMaxs[j] = (float)argData.getPreferredPhysMaxValue();
+                float scale = 1;
+                if (params.isCommonRange()) {
+                    double r = Math.log10(Math.max(Math.abs(physMins[j]), physMaxs[j]));
+                    valueExponents[j] = (int)Math.floor(r);
+                    scale = (float)Math.pow(10, -valueExponents[j]);
+                    physMins[j] *= scale;
+                    physMaxs[j] *= scale;
+                }
+                String ls = legendString(j);
+                if (maxCmpNameLen < ls.length()) {
+                    maxCmpNameLen = ls.length();
+                    longestCmpName  = ls;
+                }
+                yMin = (float)argData.getPreferredMinValue();
+                yMax = (float)argData.getPreferredMaxValue();
+                d = 1;
+                if (yMax > yMin)
+                    d = (physMaxs[j] - physMins[j]) / (yMax - yMin);
+                argData.setCurrentTime(params.getTime());
+                LargeArray data;
+                if (argData.getVectorLength() == 1)
+                    data = argData.getRawArray(params.getTime());
+                else
+                    data = argData.getVectorNorms();
+                for (int k = 0; k < dim; k++) 
+                    values[j][k] = physMins[j] + d * (data.getFloat(k) - yMin);
+                j += 1;
+            }
+        updateMinMax(physMins, physMaxs);
+    }
+    
     public int[] computeLegendArea()
     {
         

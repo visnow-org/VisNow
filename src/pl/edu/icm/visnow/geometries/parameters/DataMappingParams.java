@@ -60,6 +60,7 @@ import pl.edu.icm.visnow.geometries.gui.DataMappingGUI;
 import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.render.RenderEvent;
 import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.render.RenderEventListener;
 import pl.edu.icm.visnow.lib.utils.ImageUtils;
+import pl.edu.icm.visnow.lib.utils.VisNowCallTrace;
 import pl.edu.icm.visnow.lib.utils.io.StringUtils;
 import pl.edu.icm.visnow.system.main.VisNow;
 
@@ -144,6 +145,10 @@ public class DataMappingParams
         {
             if (!active)
                 return;
+//            
+//            System.out.println("gui   "+this);
+//            VisNowCallTrace.trace(false, false);
+//            
             colormapLegendParameters.setEnabled(colorMode == COLORMAPPED &&
                 colorMapModification == NO_MAP_MODIFICATION &&
                 colorMap0.getDataComponentIndex() >= 0);
@@ -172,6 +177,8 @@ public class DataMappingParams
 
     public DataMappingParams()
     {
+//        System.out.println("" + this);
+//        VisNowCallTrace.trace(false, false);
         if (VisNow.get() != null)
             continuousColorAdjustingLimit = Integer.parseInt(VisNow.get().getMainConfig().
                                                     getProperty("visnow.continuousColorAdjustingLimit"));

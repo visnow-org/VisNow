@@ -60,6 +60,8 @@ public class GraphParams extends Parameters
     
     public static final String X_POS = "x position";
     public static final String Y_POS = "y position";
+    public static final String LEGEND_X_POS = "legend x position";
+    public static final String LEGEND_Y_POS = "legend y position";
     public static final String GRAPH_WIDTH = "graph width";
     public static final String GRAPH_HEIGHT = "graph height";
     public static final String COLOR = "color";
@@ -90,11 +92,12 @@ public class GraphParams extends Parameters
     private static final float DEFAULT_WIDTH =  .2f;
     private static final float DEFAULT_HEIGHT = .2f;
     private static final float DEFAULT_T =  0.f;
-    
 
     protected static ParameterEgg[] eggs = new ParameterEgg[]{
         new ParameterEgg<Float>(X_POS,             ParameterType.dependent, DEFAULT_X),
         new ParameterEgg<Float>(Y_POS,             ParameterType.dependent, DEFAULT_Y),
+        new ParameterEgg<Float>(LEGEND_X_POS,      ParameterType.dependent, 1f),
+        new ParameterEgg<Float>(LEGEND_Y_POS,      ParameterType.dependent, 1f),
         new ParameterEgg<Float>(GRAPH_WIDTH,       ParameterType.dependent, DEFAULT_WIDTH),
         new ParameterEgg<Float>(GRAPH_HEIGHT,      ParameterType.dependent, DEFAULT_HEIGHT),
         new ParameterEgg<Color>(COLOR,             ParameterType.independent, Color.WHITE),
@@ -167,6 +170,45 @@ public class GraphParams extends Parameters
     public void setYPosition(float y)
     {
         setValue(Y_POS, y);
+        fireParameterChanged(EXTENTS);
+    }
+    
+    
+/**
+ * x coordinate of lower left graph legend area corner relative to the window 
+ * @return x coordinate of lower left graph legend area corner
+ */
+    public float getLegendXPosition()
+    {
+        return (Float) getValue(LEGEND_X_POS);
+    }
+    
+/**
+ * Setter for graph legend area position
+ * @param x new x coordinate of lower left graph legend area corner relative to the window
+ */
+    public void setLegendXPosition(float x)
+    {
+        setValue(LEGEND_X_POS, x);
+        fireParameterChanged(EXTENTS);
+    }
+    
+/**
+ * y coordinate of lower left graph  legend area corner relative to the window 
+ * @return y coordinate of lower left graph legend area corner
+ */
+    public float getLegendYPosition()
+    {
+        return (Float) getValue(LEGEND_Y_POS);
+    }
+
+/**
+ * Setter for graph legend area position
+ * @param y new y coordinate of lower left legend graph area corner relative to the window
+ */
+    public void setLegendYPosition(float y)
+    {
+        setValue(LEGEND_Y_POS, y);
         fireParameterChanged(EXTENTS);
     }
     

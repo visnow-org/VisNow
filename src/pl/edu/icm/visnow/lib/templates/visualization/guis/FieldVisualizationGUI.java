@@ -47,7 +47,6 @@ import javax.swing.UIManager;
 import javax.swing.WindowConstants;
 import pl.edu.icm.jscic.Field;
 import pl.edu.icm.visnow.geometries.gui.PresentationGUI;
-import pl.edu.icm.visnow.geometries.parameters.PresentationParams;
 import pl.edu.icm.visnow.gui.events.BooleanChangeListener;
 import pl.edu.icm.visnow.gui.events.BooleanEvent;
 import pl.edu.icm.visnow.gui.widgets.MultistateButton;
@@ -64,7 +63,6 @@ public class FieldVisualizationGUI extends javax.swing.JPanel
 
     protected Field inField;
     protected CardLayout cL;
-    protected PresentationParams presentationParams = null;
     protected boolean simpleGUI = true;
 
     /**
@@ -143,12 +141,6 @@ public class FieldVisualizationGUI extends javax.swing.JPanel
         presentationGUI.setPresentation(simpleGUI);
         fireStateChanged();
     }//GEN-LAST:event_guiPresentationButtonStateChanged
-
-    
-    public PresentationParams getPresentationParams()
-    {
-        return presentationParams;
-    }
 
     public void addComputeGUI(JPanel gui, String title)
     {

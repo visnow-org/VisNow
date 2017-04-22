@@ -344,16 +344,10 @@ public class LinearProbeUtils extends BasicLineProbe {
         }
         if (graphParams.isColorLegend()) {
             int[] colorLegendArea = graphs.get(0).graph.computeLegendArea();
-            int colorLegendX = width - colorLegendArea[0] - 10;
-            int colorLegendY = height - colorLegendArea[1] - 10;
-            if (graphParams.isColorLegend()) {
-                if (probesPosition == AT_POINT) {
-
-                }
-                else {
-
-                }
-            }
+                int colorLegendX = width - colorLegendArea[0] - 10;
+                int colorLegendY = height - colorLegendArea[1] - 10;
+            colorLegendX = (int)(colorLegendX * graphParams.getLegendXPosition());
+            colorLegendY = (int)(colorLegendY * graphParams.getLegendYPosition());
             graphs.get(0).graph.drawColorLegend(colorLegendX, colorLegendY);
         }
     }

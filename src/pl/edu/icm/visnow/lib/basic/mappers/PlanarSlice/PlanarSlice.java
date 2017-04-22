@@ -59,8 +59,6 @@ import pl.edu.icm.visnow.engine.core.ParameterChangeListener;
 import pl.edu.icm.visnow.geometries.objects.Geometry2D;
 import pl.edu.icm.visnow.geometries.utils.transform.LocalToWindow;
 import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.pick.Pick3DListener;
-import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.render.RenderEvent;
-import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.render.RenderEventListener;
 import static pl.edu.icm.visnow.lib.utils.slicing.PlaneSliceUtils.SliceOperation.*;
 import static pl.edu.icm.visnow.lib.basic.mappers.PlanarSlice.PlanarSliceShared.*;
 import static pl.edu.icm.visnow.lib.basic.mappers.PlanarSlice.PlanarSliceShared.PlanarSlicePosition.*;
@@ -153,6 +151,14 @@ public class PlanarSlice extends OutFieldVisualizationModule
                     change = CLEAR_CUMMULATION;
                     startAction();
                     break;   
+                case ORDER_SLICES:
+                    if (parameters.get(_ORDER_SLICES)) {
+                        planeSliceUtils.sortSlices();
+                        if (outObj.getRenderingWindow() != null)
+                            outObj.getRenderingWindow().refresh();                                                                  
+                        parameters.set(_ORDER_SLICES, false);
+                    }
+                    break;   
                 case SLICE_BANNERS_SCALE:
                     planeSliceUtils.setSlice2DScale(parameters.get(_SLICE_BANNERS_SCALE));
                     if (outObj.getRenderingWindow() != null)
@@ -182,22 +188,19 @@ public class PlanarSlice extends OutFieldVisualizationModule
                 setPanel(ui);
                 computeUI.setParameters(parameters);
                 computeUI.addGlyphControlPanel(planeSliceUtils.getGlyphGUI());
-                computeUI.setDataMappingParams(planeSliceUtils.getDataMappingParams());
-                planeSliceUtils.getDataMappingParams().addRenderEventListener(new RenderEventListener() {
-                    @Override
-                    public void renderExtentChanged(RenderEvent e)
-                    {
-                        if (outObj.getRenderingWindow() != null)
-                            outObj.getRenderingWindow().refresh();
-                    }
-                    
-                });
             }
         });
         outObj.addNode(planeSliceUtils.getGlyph());
         outObj.addNode(planeSliceUtils.getSlicesGroup());
         outObj.addGeometry2D(slicesGeometry);
     }   
+
+    @Override
+    public void onInitFinishedLocal() {
+         planeSliceUtils.setDataMappingParams(ui.getPresentationGUI().getDataMappingGUI().getDataMappingParams());
+    }
+    
+    
 
     @Override
     public Pick3DListener getPick3DListener() {
@@ -215,7 +218,8 @@ public class PlanarSlice extends OutFieldVisualizationModule
             new Parameter<>(_SLICES_AS_BANNERS, false),
             new Parameter<>(_SLICE_BANNERS_SCALE, 1.f),
             new Parameter<>(_SLICE_POSITION, RIGHT),
-            new Parameter<>(_POINTER_LINE, false)
+            new Parameter<>(_POINTER_LINE, false),
+            new Parameter<>(_ORDER_SLICES, false)
         };
     }
 
@@ -310,7 +314,7 @@ public class PlanarSlice extends OutFieldVisualizationModule
                 boolean isDifferentField = (inField == null || !Arrays.equals(inField.getComponentNames(), newField.getComponentNames()));
                 boolean isNewField = newField != inField;
                 inField = newField;
-                planeSliceUtils.getDataMappingParams().setNodeDataSchema(inField.getSchema());
+                dataMappingParams.setNodeDataSchema(inField.getSchema());
                 validateParamsAndSetSmart(isDifferentField && !isFromVNA());
                 notifyGUIs(parameters, isFromVNA() || isDifferentField, isFromVNA() || isNewField);
 
@@ -350,6 +354,12 @@ public class PlanarSlice extends OutFieldVisualizationModule
             
             setOutputValue("outField", new VNIrregularField(outIrregularField));
             
+            prepareOutputGeometry();
+//            planeSliceUtils.setDataMappingParams(outObj.getDataMappingParams());
+            planeSliceUtils.setDataMappingParams(ui.getPresentationGUI().getDataMappingGUI().getDataMappingParams());
+            outObj.addNode(planeSliceUtils.getGlyph());
+            outObj.addNode(planeSliceUtils.getSlicesGroup());
+            show();
             planeSliceUtils.computePlaneSlice();
             if (outIrregularField.hasCells2D())
                 setOutputValue("interpolatedSliceField", 
@@ -358,10 +368,6 @@ public class PlanarSlice extends OutFieldVisualizationModule
             else
                 setOutputValue("interpolatedSliceField", null);
             
-            prepareOutputGeometry();
-            outObj.addNode(planeSliceUtils.getGlyph());
-            outObj.addNode(planeSliceUtils.getSlicesGroup());
-            show();
             outObj.addGeometry2D(slicesGeometry);
         }
     }

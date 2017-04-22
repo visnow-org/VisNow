@@ -79,6 +79,7 @@ public class GUI extends javax.swing.JPanel
             }
         });
         bgrColorEditor.setVisible(false);
+        legendPositionPanel.setVisible(false);
     }
 
     public void setInField(Field inField)
@@ -124,8 +125,7 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         gridBagConstraints.anchor = java.awt.GridBagConstraints.NORTHWEST;
         gridBagConstraints.weightx = 1.0;
-        jPanel4.add(multiGraphPostionPanel, gridBagConstraints);
-        
+        legendPositionPanel.setVisible(true);
         widthSlider.setMax(.4f);
         widthSlider.setVal(.2f);
         heightSlider.setMax(.2f);
@@ -144,7 +144,7 @@ public class GUI extends javax.swing.JPanel
 
         buttonGroup1 = new javax.swing.ButtonGroup();
         jTabbedPane1 = new javax.swing.JTabbedPane();
-        jPanel5 = new javax.swing.JPanel();
+        dataPanel = new javax.swing.JPanel();
         jScrollPane1 = new javax.swing.JScrollPane();
         componentDisplayController = new pl.edu.icm.visnow.lib.utils.graphing.ComponentDisplayController();
         argumentSelector = new javax.swing.JComboBox();
@@ -153,7 +153,7 @@ public class GUI extends javax.swing.JPanel
         argumentRangeSlider = new pl.edu.icm.visnow.gui.widgets.FloatSubRangeSlider.FloatSubRangeSlider();
         valueRangeSlider = new pl.edu.icm.visnow.gui.widgets.FloatSubRangeSlider.FloatSubRangeSlider();
         commonRangeBox = new javax.swing.JCheckBox();
-        jPanel4 = new javax.swing.JPanel();
+        positionPanel = new javax.swing.JPanel();
         orientationCheckBox = new javax.swing.JCheckBox();
         jPanel7 = new javax.swing.JPanel();
         widthSlider = new pl.edu.icm.visnow.gui.widgets.FloatSlider();
@@ -162,7 +162,12 @@ public class GUI extends javax.swing.JPanel
         singleGraphPositionPanel = new javax.swing.JPanel();
         bottomLeftBox = new javax.swing.JCheckBox();
         topRightBox = new javax.swing.JCheckBox();
-        jPanel3 = new javax.swing.JPanel();
+        legendPositionPanel = new javax.swing.JPanel();
+        jLabel7 = new javax.swing.JLabel();
+        colorLegendXSlider = new javax.swing.JSlider();
+        jLabel8 = new javax.swing.JLabel();
+        colorLegendYSlider = new javax.swing.JSlider();
+        presentationPanel = new javax.swing.JPanel();
         frameBox = new javax.swing.JCheckBox();
         fillBox = new javax.swing.JCheckBox();
         pointCloudsBox = new javax.swing.JCheckBox();
@@ -197,9 +202,9 @@ public class GUI extends javax.swing.JPanel
         jTabbedPane1.setName("jTabbedPane1"); // NOI18N
         jTabbedPane1.setPreferredSize(new java.awt.Dimension(225, 509));
 
-        jPanel5.setName("jPanel5"); // NOI18N
-        jPanel5.setPreferredSize(new java.awt.Dimension(220, 503));
-        jPanel5.setLayout(new java.awt.GridBagLayout());
+        dataPanel.setName("dataPanel"); // NOI18N
+        dataPanel.setPreferredSize(new java.awt.Dimension(220, 503));
+        dataPanel.setLayout(new java.awt.GridBagLayout());
 
         jScrollPane1.setMinimumSize(new java.awt.Dimension(180, 100));
         jScrollPane1.setName("jScrollPane1"); // NOI18N
@@ -215,7 +220,7 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
         gridBagConstraints.weightx = 1.0;
         gridBagConstraints.weighty = 0.8;
-        jPanel5.add(jScrollPane1, gridBagConstraints);
+        dataPanel.add(jScrollPane1, gridBagConstraints);
 
         argumentSelector.setModel(new javax.swing.DefaultComboBoxModel(new String[] { "index", "x", "y", "z" }));
         argumentSelector.setName("argumentSelector"); // NOI18N
@@ -228,7 +233,7 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.gridx = 1;
         gridBagConstraints.gridy = 0;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        jPanel5.add(argumentSelector, gridBagConstraints);
+        dataPanel.add(argumentSelector, gridBagConstraints);
 
         jLabel3.setText("argument axis");
         jLabel3.setName("jLabel3"); // NOI18N
@@ -236,7 +241,7 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.gridx = 0;
         gridBagConstraints.gridy = 0;
         gridBagConstraints.insets = new java.awt.Insets(0, 2, 0, 14);
-        jPanel5.add(jLabel3, gridBagConstraints);
+        dataPanel.add(jLabel3, gridBagConstraints);
 
         timeSlider.setBorder(javax.swing.BorderFactory.createTitledBorder("time"));
         timeSlider.setName("timeSlider"); // NOI18N
@@ -251,7 +256,7 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.gridy = 5;
         gridBagConstraints.gridwidth = 2;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        jPanel5.add(timeSlider, gridBagConstraints);
+        dataPanel.add(timeSlider, gridBagConstraints);
 
         argumentRangeSlider.setBorder(javax.swing.BorderFactory.createTitledBorder("argument range"));
         argumentRangeSlider.setName("argumentRangeSlider"); // NOI18N
@@ -268,7 +273,7 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.gridwidth = 2;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         gridBagConstraints.weightx = 1.0;
-        jPanel5.add(argumentRangeSlider, gridBagConstraints);
+        dataPanel.add(argumentRangeSlider, gridBagConstraints);
 
         valueRangeSlider.setBorder(javax.swing.BorderFactory.createTitledBorder("value range"));
         valueRangeSlider.setName("valueRangeSlider"); // NOI18N
@@ -284,7 +289,7 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.gridy = 4;
         gridBagConstraints.gridwidth = 2;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        jPanel5.add(valueRangeSlider, gridBagConstraints);
+        dataPanel.add(valueRangeSlider, gridBagConstraints);
 
         commonRangeBox.setText("common range for all values");
         commonRangeBox.setName("commonRangeBox"); // NOI18N
@@ -296,14 +301,14 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
         gridBagConstraints.gridy = 3;
-        jPanel5.add(commonRangeBox, gridBagConstraints);
+        dataPanel.add(commonRangeBox, gridBagConstraints);
 
-        jTabbedPane1.addTab("Data", jPanel5);
+        jTabbedPane1.addTab("Data", dataPanel);
 
-        jPanel4.setBorder(javax.swing.BorderFactory.createEmptyBorder(1, 1, 1, 1));
-        jPanel4.setName("jPanel4"); // NOI18N
-        jPanel4.setPreferredSize(new java.awt.Dimension(288, 505));
-        jPanel4.setLayout(new java.awt.GridBagLayout());
+        positionPanel.setBorder(javax.swing.BorderFactory.createEmptyBorder(1, 1, 1, 1));
+        positionPanel.setName("positionPanel"); // NOI18N
+        positionPanel.setPreferredSize(new java.awt.Dimension(288, 505));
+        positionPanel.setLayout(new java.awt.GridBagLayout());
 
         orientationCheckBox.setText("vertical orientation");
         orientationCheckBox.setName("orientationCheckBox"); // NOI18N
@@ -318,7 +323,7 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         gridBagConstraints.ipadx = -53;
         gridBagConstraints.anchor = java.awt.GridBagConstraints.NORTHWEST;
-        jPanel4.add(orientationCheckBox, gridBagConstraints);
+        positionPanel.add(orientationCheckBox, gridBagConstraints);
 
         jPanel7.setName("jPanel7"); // NOI18N
 
@@ -330,15 +335,15 @@ public class GUI extends javax.swing.JPanel
         );
         jPanel7Layout.setVerticalGroup(
             jPanel7Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 251, Short.MAX_VALUE)
+            .addGap(0, 186, Short.MAX_VALUE)
         );
 
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 6;
+        gridBagConstraints.gridy = 7;
         gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
         gridBagConstraints.weighty = 1.0;
-        jPanel4.add(jPanel7, gridBagConstraints);
+        positionPanel.add(jPanel7, gridBagConstraints);
 
         widthSlider.setBorder(javax.swing.BorderFactory.createTitledBorder("relative graph area width"));
         widthSlider.setName("graph area width"); // NOI18N
@@ -353,7 +358,7 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.gridy = 3;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         gridBagConstraints.weightx = 1.0;
-        jPanel4.add(widthSlider, gridBagConstraints);
+        positionPanel.add(widthSlider, gridBagConstraints);
 
         heightSlider.setBorder(javax.swing.BorderFactory.createTitledBorder("relative graph area height"));
         heightSlider.setName("graph area height"); // NOI18N
@@ -369,7 +374,7 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.gridy = 4;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         gridBagConstraints.weightx = 1.0;
-        jPanel4.add(heightSlider, gridBagConstraints);
+        positionPanel.add(heightSlider, gridBagConstraints);
 
         resetButton.setText("reset graph area");
         resetButton.setName("resetButton"); // NOI18N
@@ -380,9 +385,9 @@ public class GUI extends javax.swing.JPanel
         });
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 5;
+        gridBagConstraints.gridy = 6;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        jPanel4.add(resetButton, gridBagConstraints);
+        positionPanel.add(resetButton, gridBagConstraints);
 
         singleGraphPositionPanel.setName("singleGraphPositionPanel"); // NOI18N
         singleGraphPositionPanel.setLayout(new java.awt.GridLayout(2, 0));
@@ -409,12 +414,63 @@ public class GUI extends javax.swing.JPanel
 
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        jPanel4.add(singleGraphPositionPanel, gridBagConstraints);
+        positionPanel.add(singleGraphPositionPanel, gridBagConstraints);
 
-        jTabbedPane1.addTab("Position", jPanel4);
+        legendPositionPanel.setName("legendPositionPanel"); // NOI18N
+        legendPositionPanel.setLayout(new java.awt.GridBagLayout());
 
-        jPanel3.setName("jPanel3"); // NOI18N
-        jPanel3.setLayout(new java.awt.GridBagLayout());
+        jLabel7.setText("color legend x");
+        jLabel7.setName("jLabel7"); // NOI18N
+        legendPositionPanel.add(jLabel7, new java.awt.GridBagConstraints());
+
+        colorLegendXSlider.setMajorTickSpacing(5);
+        colorLegendXSlider.setPaintTicks(true);
+        colorLegendXSlider.setValue(100);
+        colorLegendXSlider.setName("colorLegendXSlider"); // NOI18N
+        colorLegendXSlider.addChangeListener(new javax.swing.event.ChangeListener() {
+            public void stateChanged(javax.swing.event.ChangeEvent evt) {
+                colorLegendXSliderStateChanged(evt);
+            }
+        });
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        gridBagConstraints.insets = new java.awt.Insets(8, 8, 8, 8);
+        legendPositionPanel.add(colorLegendXSlider, gridBagConstraints);
+
+        jLabel8.setText("color legend y");
+        jLabel8.setName("jLabel8"); // NOI18N
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 1;
+        legendPositionPanel.add(jLabel8, gridBagConstraints);
+
+        colorLegendYSlider.setMajorTickSpacing(5);
+        colorLegendYSlider.setPaintTicks(true);
+        colorLegendYSlider.setValue(100);
+        colorLegendYSlider.setName("colorLegendYSlider"); // NOI18N
+        colorLegendYSlider.addChangeListener(new javax.swing.event.ChangeListener() {
+            public void stateChanged(javax.swing.event.ChangeEvent evt) {
+                colorLegendYSliderStateChanged(evt);
+            }
+        });
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 1;
+        gridBagConstraints.gridy = 1;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        gridBagConstraints.weightx = 1.0;
+        gridBagConstraints.insets = new java.awt.Insets(8, 8, 8, 8);
+        legendPositionPanel.add(colorLegendYSlider, gridBagConstraints);
+
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 5;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
+        positionPanel.add(legendPositionPanel, gridBagConstraints);
+
+        jTabbedPane1.addTab("Position", positionPanel);
+
+        presentationPanel.setName("presentationPanel"); // NOI18N
+        presentationPanel.setLayout(new java.awt.GridBagLayout());
 
         frameBox.setText("draw frame");
         frameBox.setName("frameBox"); // NOI18N
@@ -429,7 +485,7 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         gridBagConstraints.anchor = java.awt.GridBagConstraints.NORTHWEST;
         gridBagConstraints.weightx = 1.0;
-        jPanel3.add(frameBox, gridBagConstraints);
+        presentationPanel.add(frameBox, gridBagConstraints);
 
         fillBox.setText("fill area");
         fillBox.setName("fillBox"); // NOI18N
@@ -444,7 +500,7 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         gridBagConstraints.anchor = java.awt.GridBagConstraints.NORTHWEST;
         gridBagConstraints.weightx = 1.0;
-        jPanel3.add(fillBox, gridBagConstraints);
+        presentationPanel.add(fillBox, gridBagConstraints);
 
         pointCloudsBox.setText("show data as point clouds");
         pointCloudsBox.setName("pointCloudsBox"); // NOI18N
@@ -459,7 +515,7 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.gridwidth = 2;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         gridBagConstraints.insets = new java.awt.Insets(0, 1, 0, 0);
-        jPanel3.add(pointCloudsBox, gridBagConstraints);
+        presentationPanel.add(pointCloudsBox, gridBagConstraints);
 
         fontSizeSlider.setFont(new java.awt.Font("Dialog", 0, 10)); // NOI18N
         fontSizeSlider.setMajorTickSpacing(5);
@@ -482,7 +538,7 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         gridBagConstraints.anchor = java.awt.GridBagConstraints.NORTHWEST;
         gridBagConstraints.insets = new java.awt.Insets(2, 3, 2, 3);
-        jPanel3.add(fontSizeSlider, gridBagConstraints);
+        presentationPanel.add(fontSizeSlider, gridBagConstraints);
 
         lineWidthSlider.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "line width", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Dialog", 0, 12))); // NOI18N
         lineWidthSlider.setMax(6.0F);
@@ -503,7 +559,7 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.anchor = java.awt.GridBagConstraints.NORTHWEST;
         gridBagConstraints.weightx = 1.0;
         gridBagConstraints.insets = new java.awt.Insets(2, 4, 2, 4);
-        jPanel3.add(lineWidthSlider, gridBagConstraints);
+        presentationPanel.add(lineWidthSlider, gridBagConstraints);
 
         jLabel6.setText("axes labels");
         jLabel6.setName("jLabel6"); // NOI18N
@@ -512,7 +568,7 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.gridy = 5;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         gridBagConstraints.insets = new java.awt.Insets(0, 8, 0, 0);
-        jPanel3.add(jLabel6, gridBagConstraints);
+        presentationPanel.add(jLabel6, gridBagConstraints);
 
         jPanel2.setName("jPanel2"); // NOI18N
         jPanel2.setLayout(new java.awt.GridBagLayout());
@@ -548,7 +604,7 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.gridy = 4;
         gridBagConstraints.gridwidth = 2;
         gridBagConstraints.insets = new java.awt.Insets(2, 0, 2, 9);
-        jPanel3.add(jPanel2, gridBagConstraints);
+        presentationPanel.add(jPanel2, gridBagConstraints);
 
         jLabel1.setText("x axis label");
         jLabel1.setName("jLabel1"); // NOI18N
@@ -558,7 +614,7 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.ipadx = -68;
         gridBagConstraints.ipady = -15;
         gridBagConstraints.anchor = java.awt.GridBagConstraints.NORTHWEST;
-        jPanel3.add(jLabel1, gridBagConstraints);
+        presentationPanel.add(jLabel1, gridBagConstraints);
 
         xLabelField.setFont(new java.awt.Font("Dialog", 0, 14)); // NOI18N
         xLabelField.setText("x");
@@ -575,7 +631,7 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         gridBagConstraints.anchor = java.awt.GridBagConstraints.NORTHWEST;
         gridBagConstraints.insets = new java.awt.Insets(2, 8, 2, 8);
-        jPanel3.add(xLabelField, gridBagConstraints);
+        presentationPanel.add(xLabelField, gridBagConstraints);
 
         jLabel2.setText("y axis label");
         jLabel2.setName("jLabel2"); // NOI18N
@@ -585,7 +641,7 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.ipadx = -68;
         gridBagConstraints.ipady = -15;
         gridBagConstraints.anchor = java.awt.GridBagConstraints.NORTHWEST;
-        jPanel3.add(jLabel2, gridBagConstraints);
+        presentationPanel.add(jLabel2, gridBagConstraints);
 
         yLabelField.setFont(new java.awt.Font("Dialog", 0, 14)); // NOI18N
         yLabelField.setText("y");
@@ -602,7 +658,7 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         gridBagConstraints.anchor = java.awt.GridBagConstraints.NORTHWEST;
         gridBagConstraints.insets = new java.awt.Insets(3, 9, 3, 9);
-        jPanel3.add(yLabelField, gridBagConstraints);
+        presentationPanel.add(yLabelField, gridBagConstraints);
 
         jLabel4.setText("<html>foreground color</html>");
         jLabel4.setName("jLabel4"); // NOI18N
@@ -611,7 +667,7 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.gridy = 8;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         gridBagConstraints.insets = new java.awt.Insets(7, 8, 7, 0);
-        jPanel3.add(jLabel4, gridBagConstraints);
+        presentationPanel.add(jLabel4, gridBagConstraints);
 
         buttonGroup1.add(windowBbgrButton);
         windowBbgrButton.setSelected(true);
@@ -627,7 +683,7 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.gridy = 10;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         gridBagConstraints.insets = new java.awt.Insets(0, 5, 0, 0);
-        jPanel3.add(windowBbgrButton, gridBagConstraints);
+        presentationPanel.add(windowBbgrButton, gridBagConstraints);
 
         buttonGroup1.add(userBgrButton);
         userBgrButton.setText("background color");
@@ -642,7 +698,7 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.gridy = 9;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         gridBagConstraints.insets = new java.awt.Insets(0, 5, 0, 0);
-        jPanel3.add(userBgrButton, gridBagConstraints);
+        presentationPanel.add(userBgrButton, gridBagConstraints);
 
         fgrColorEditor.setBorder(javax.swing.BorderFactory.createEmptyBorder(1, 1, 1, 1));
         fgrColorEditor.setBrightness(100);
@@ -670,7 +726,7 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
         gridBagConstraints.weightx = 1.0;
         gridBagConstraints.insets = new java.awt.Insets(9, 0, 9, 11);
-        jPanel3.add(fgrColorEditor, gridBagConstraints);
+        presentationPanel.add(fgrColorEditor, gridBagConstraints);
 
         bgrColorEditor.setBorder(javax.swing.BorderFactory.createEmptyBorder(1, 1, 1, 1));
         bgrColorEditor.setBrightness(0);
@@ -697,7 +753,7 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.gridy = 9;
         gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
         gridBagConstraints.insets = new java.awt.Insets(2, 0, 2, 8);
-        jPanel3.add(bgrColorEditor, gridBagConstraints);
+        presentationPanel.add(bgrColorEditor, gridBagConstraints);
 
         bgrTransparencySlider.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "background opacity", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Dialog.plain", 0, 12))); // NOI18N
         bgrTransparencySlider.setName("bgrTransparencySlider"); // NOI18N
@@ -712,7 +768,7 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.gridwidth = 2;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         gridBagConstraints.insets = new java.awt.Insets(6, 6, 6, 6);
-        jPanel3.add(bgrTransparencySlider, gridBagConstraints);
+        presentationPanel.add(bgrTransparencySlider, gridBagConstraints);
 
         legendBox.setText("show color legend");
         legendBox.setName("legendBox"); // NOI18N
@@ -728,7 +784,7 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         gridBagConstraints.anchor = java.awt.GridBagConstraints.NORTHWEST;
         gridBagConstraints.insets = new java.awt.Insets(0, 6, 0, 0);
-        jPanel3.add(legendBox, gridBagConstraints);
+        presentationPanel.add(legendBox, gridBagConstraints);
 
         jPanel1.setName("jPanel1"); // NOI18N
 
@@ -749,9 +805,9 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.gridwidth = 2;
         gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
         gridBagConstraints.weighty = 1.0;
-        jPanel3.add(jPanel1, gridBagConstraints);
+        presentationPanel.add(jPanel1, gridBagConstraints);
 
-        jTabbedPane1.addTab("Presentation", jPanel3);
+        jTabbedPane1.addTab("Presentation", presentationPanel);
 
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
@@ -963,6 +1019,16 @@ public class GUI extends javax.swing.JPanel
         }
     }//GEN-LAST:event_commonRangeBoxActionPerformed
 
+    private void colorLegendXSliderStateChanged(javax.swing.event.ChangeEvent evt) {//GEN-FIRST:event_colorLegendXSliderStateChanged
+        if (params != null && !colorLegendXSlider.getValueIsAdjusting())
+            params.setLegendXPosition(colorLegendXSlider.getValue() /100f);
+    }//GEN-LAST:event_colorLegendXSliderStateChanged
+
+    private void colorLegendYSliderStateChanged(javax.swing.event.ChangeEvent evt) {//GEN-FIRST:event_colorLegendYSliderStateChanged
+        if (params != null && !colorLegendYSlider.getValueIsAdjusting())
+            params.setLegendYPosition(colorLegendYSlider.getValue() /100f);
+    }//GEN-LAST:event_colorLegendYSliderStateChanged
+
     public void clearBottomLeftButton()
     {
         bottomLeftBox.setSelected(false);
@@ -993,8 +1059,11 @@ public class GUI extends javax.swing.JPanel
     private javax.swing.JSlider bgrTransparencySlider;
     private javax.swing.JCheckBox bottomLeftBox;
     private javax.swing.ButtonGroup buttonGroup1;
+    private javax.swing.JSlider colorLegendXSlider;
+    private javax.swing.JSlider colorLegendYSlider;
     private javax.swing.JCheckBox commonRangeBox;
     private pl.edu.icm.visnow.lib.utils.graphing.ComponentDisplayController componentDisplayController;
+    private javax.swing.JPanel dataPanel;
     private pl.edu.icm.visnow.gui.widgets.ColorEditor fgrColorEditor;
     private javax.swing.JCheckBox fillBox;
     private javax.swing.JSlider fontSizeSlider;
@@ -1006,19 +1075,21 @@ public class GUI extends javax.swing.JPanel
     private javax.swing.JLabel jLabel4;
     private javax.swing.JLabel jLabel5;
     private javax.swing.JLabel jLabel6;
+    private javax.swing.JLabel jLabel7;
+    private javax.swing.JLabel jLabel8;
     private javax.swing.JPanel jPanel1;
     private javax.swing.JPanel jPanel2;
-    private javax.swing.JPanel jPanel3;
-    private javax.swing.JPanel jPanel4;
-    private javax.swing.JPanel jPanel5;
     private javax.swing.JPanel jPanel7;
     private javax.swing.JPanel jPanel9;
     private javax.swing.JScrollPane jScrollPane1;
     private javax.swing.JTabbedPane jTabbedPane1;
     private javax.swing.JCheckBox legendBox;
+    private javax.swing.JPanel legendPositionPanel;
     private pl.edu.icm.visnow.gui.widgets.FloatSlider lineWidthSlider;
     private javax.swing.JCheckBox orientationCheckBox;
     private javax.swing.JCheckBox pointCloudsBox;
+    private javax.swing.JPanel positionPanel;
+    private javax.swing.JPanel presentationPanel;
     private javax.swing.JButton refreshButton;
     private javax.swing.JButton resetButton;
     private javax.swing.JPanel singleGraphPositionPanel;
