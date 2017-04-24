@@ -979,9 +979,11 @@ public class CustomOrthosliceViewPanel extends ViewPanel implements ComponentLis
         }
 
         if (mouseOver) {
-            //currentMousePosition[0] = panelToRealImageCoordsHorizontal(x);
-            //currentMousePosition[1] = panelToRealImageCoordsVertical(y);            
-            //fireMouseLocationChanged(currentMousePosition);
+            
+//            currentMousePosition[0] = panelToRealImageCoordsHorizontal(x);
+//            currentMousePosition[1] = panelToRealImageCoordsVertical(y);            
+//            fireMouseLocationChanged(currentMousePosition);
+            fireMouseLocationChanged(panelToRealCoords(x, y));
         } else {
             fireMouseLocationChanged(null);
         }
@@ -1262,7 +1264,6 @@ public class CustomOrthosliceViewPanel extends ViewPanel implements ComponentLis
                 }
             }
         }
-        System.out.println("points\t" + p1[0] + "\t" + p1[1] + "\t" + p1[2] + "\t" + p2[0] + "\t" + p2[1] + "\t" + p2[2] + "\t" + angle * 180.f / (float) PI);
 
         switch (axis) {
             case 0:

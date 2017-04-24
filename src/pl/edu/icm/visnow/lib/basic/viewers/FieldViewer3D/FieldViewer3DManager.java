@@ -36,7 +36,6 @@
  obligated to do so.  If you do not wish to do so, delete this
  exception statement from your version. */
 //</editor-fold>
-
 package pl.edu.icm.visnow.lib.basic.viewers.FieldViewer3D;
 
 import java.awt.Dimension;
@@ -499,9 +498,9 @@ public class FieldViewer3DManager implements DataProviderListener, GlobalParamsL
                 }
             }
         }
-        
+
         dataProvider.getUI().setMode(viewsStorage.getParams().getMode());
-        
+
         switch (viewsStorage.getParams().getMode()) {
             case GlobalParams.MODE_INDEXEDSLICES:
             case GlobalParams.MODE_CUSTOMSLICE:
@@ -678,10 +677,10 @@ public class FieldViewer3DManager implements DataProviderListener, GlobalParamsL
                 ((OrthosliceViewPanel) views[i]).setCustomPlaneParams(dataProviderParams.getCustomPlanePoint(), dataProviderParams.getCustomPlaneVector());
             if (views[i] instanceof CustomSliceViewPanel)
                 ((CustomSliceViewPanel) views[i]).setCustomPlaneParams(
-                    dataProviderParams.getCustomPlanePoint(),
-                    dataProviderParams.getCustomPlaneVector(),
-                    dataProviderParams.getCustomPlaneExtents(),
-                    dataProviderParams.getCustomPlaneBase()
+                        dataProviderParams.getCustomPlanePoint(),
+                        dataProviderParams.getCustomPlaneVector(),
+                        dataProviderParams.getCustomPlaneExtents(),
+                        dataProviderParams.getCustomPlaneBase()
                 );
 
         }
@@ -825,7 +824,7 @@ public class FieldViewer3DManager implements DataProviderListener, GlobalParamsL
 
             geometryParams.addPoint(((GeometryPointAddedCustomPanelEvent) e).getPoint());
 
-        }  else if (e instanceof MappingRangeChangedOrthoPanelEvent) {
+        } else if (e instanceof MappingRangeChangedOrthoPanelEvent) {
 //
 //            float newLow, newUp;
 //            if (dataProvider.getInField() == null)
@@ -943,11 +942,11 @@ public class FieldViewer3DManager implements DataProviderListener, GlobalParamsL
                     float minval = 0;
                     float maxval = 255;
                     if (dataProvider.getInField().getNComponents() == 1 &&
-                        dataProvider.getInField().getComponent(0).getType() == DataArrayType.FIELD_DATA_BYTE) {
-                        minval = (float)dataProvider.getInField().getComponent(0).getPreferredPhysMinValue();
-                        maxval = (float)dataProvider.getInField().getComponent(0).getPreferredPhysMaxValue();
+                            dataProvider.getInField().getComponent(0).getType() == DataArrayType.FIELD_DATA_BYTE) {
+                        minval = (float) dataProvider.getInField().getComponent(0).getPreferredPhysMinValue();
+                        maxval = (float) dataProvider.getInField().getComponent(0).getPreferredPhysMaxValue();
                     }
-                    float dv = (maxval - minval) / 255;
+
                     int[] ind = dataProvider.getInField().getIndices(p3d[0], p3d[1], p3d[2]);
                     if (ind == null) {
                         frame.setRightStatusText("  ");
@@ -955,88 +954,7 @@ public class FieldViewer3DManager implements DataProviderListener, GlobalParamsL
                     }
                     int[] rgb = dataProvider.getOrthoSliceRGB(axis, ind[horizAxis], ind[vertAxis]);
                     Object vObj = dataProvider.getFieldValue(ind[0], ind[1], ind[2]);
-                    String vStr = null;
-
-                    //parse vObj to vStr
-                    if (vObj != null) {
-                        if (vObj instanceof Byte) {
-                            int val = ((Byte) vObj) & 0xFF;
-                            float fVal = minval + val * dv;
-                            vStr = String.format("%4.1f", fVal);
-                        } else if (vObj instanceof byte[]) {
-                            byte[] tmp = (byte[]) vObj;
-                            vStr = "[" + (tmp[0] & 0xFF);
-                            for (int i = 1; i < tmp.length; i++) {
-                                vStr += "," + (tmp[i] & 0xFF);
-                            }
-                            vStr += "]";
-                        } else if (vObj instanceof Short) {
-                            vStr = "" + ((Short) vObj);
-                        } else if (vObj instanceof short[]) {
-                            short[] tmp = (short[]) vObj;
-                            vStr = "[" + tmp[0];
-                            for (int i = 1; i < tmp.length; i++) {
-                                vStr += "," + tmp[i];
-                            }
-                            vStr += "]";
-                        } else if (vObj instanceof Integer) {
-                            vStr = "" + ((Integer) vObj);
-                        } else if (vObj instanceof int[]) {
-                            int[] tmp = (int[]) vObj;
-                            vStr = "[" + tmp[0];
-                            for (int i = 1; i < tmp.length; i++) {
-                                vStr += "," + tmp[i];
-                            }
-                            vStr += "]";
-                        } else if (vObj instanceof Float || vObj instanceof Double) {
-                            vStr = "" + df.format(vObj);
-                        } else if (vObj instanceof float[]) {
-                            float[] tmp = (float[]) vObj;
-                            vStr = "[" + df.format(tmp[0]);
-                            for (int i = 1; i < tmp.length; i++) {
-                                vStr += "," + df.format(tmp[i]);
-                            }
-                            vStr += "]";
-                        } else if (vObj instanceof double[]) {
-                            double[] tmp = (double[]) vObj;
-                            vStr = "[" + df.format(tmp[0]);
-                            for (int i = 1; i < tmp.length; i++) {
-                                vStr += "," + df.format(tmp[i]);
-                            }
-                            vStr += "]";
-                        } else if (vObj instanceof String) {
-                            vStr = (String) vObj;
-                        } else if (vObj instanceof String[]) {
-                            String[] tmp = (String[]) vObj;
-                            vStr = "[" + tmp[0];
-                            for (int i = 1; i < tmp.length; i++) {
-                                vStr += "," + tmp[i];
-                            }
-                            vStr += "]";
-                        } else if (vObj instanceof Boolean) {
-                            vStr = ((Boolean) vObj) ? "true" : "false";
-                        } else if (vObj instanceof boolean[]) {
-                            boolean[] tmp = (boolean[]) vObj;
-                            vStr = "[" + (tmp[0] ? "true" : "false");
-                            for (int i = 1; i < tmp.length; i++) {
-                                vStr += "," + (tmp[i] ? "true" : "false");
-                            }
-                            vStr += "]";
-                        } else if (vObj instanceof float[][]) {
-                            float[][] tmp = (float[][]) vObj;
-                            int vlen = tmp.length;
-                            if (vlen == 1) {
-                                vStr = "" + df.format(tmp[0][0]) + " + i*" + df.format(tmp[0][1]);
-                            } else {
-                                vStr = "[" + df.format(tmp[0][0]) + " + i*" + df.format(tmp[0][1]);
-                                for (int i = 1; i < tmp.length; i++) {
-                                    vStr += "," + df.format(tmp[i][0]) + " + i*" + df.format(tmp[i][1]);
-                                }
-                                vStr += "]";
-                            }
-                        }
-
-                    }
+                    String vStr = parsevObjTovStr(vObj, minval, maxval);
 
                     if (vStr == null) {
                         frame.setRightStatusText("  [" + df.format(p3d[0]) + "," + df.format(p3d[1]) + "," + df.format(p3d[2]) + "], [" + ind[0] + "," + ind[1] + "," + ind[2] + "]  ");
@@ -1054,6 +972,27 @@ public class FieldViewer3DManager implements DataProviderListener, GlobalParamsL
                             rgbString = "V=" + rgb[0];
                         }
                         frame.setRightStatusText("  [" + df.format(p3d[0]) + "," + df.format(p3d[1]) + "," + df.format(p3d[2]) + "], [" + ind[0] + "," + ind[1] + "," + ind[2] + "], " + rgbString + ", data=" + vStr + "  ");
+                    }
+                } else if (panel instanceof CustomOrthosliceViewPanel) {
+                    float minval = 0;
+                    float maxval = 255;
+                    if (dataProvider.getInField().getNComponents() == 1 &&
+                            dataProvider.getInField().getComponent(0).getType() == DataArrayType.FIELD_DATA_BYTE) {
+                        minval = (float) dataProvider.getInField().getComponent(0).getPreferredPhysMinValue();
+                        maxval = (float) dataProvider.getInField().getComponent(0).getPreferredPhysMaxValue();
+                    }
+                    int[] ind = dataProvider.getInField().getIndices(p[0], p[1], p[2]);
+                    Object vObj = dataProvider.getFieldValue(ind[0], ind[1], ind[2]);
+                    String vStr = parsevObjTovStr(vObj, minval, maxval);
+                    
+                    if (ind == null) {
+                        frame.setRightStatusText("  ");
+                        return;
+                    }
+                    if (vStr == null) {
+                        frame.setRightStatusText("  [" + df.format(p[0]) + "," + df.format(p[1]) + "," + df.format(p[2]) + "], [" + ind[0] + "," + ind[1] + "," + ind[2] + "]  ");
+                    } else {
+                        frame.setRightStatusText("  [" + df.format(p[0]) + "," + df.format(p[1]) + "," + df.format(p[2]) + "], [" + ind[0] + "," + ind[1] + "," + ind[2] + "], data=" + vStr + "  ");
                     }
                 } else {
                     frame.setRightStatusText("");
@@ -1108,7 +1047,7 @@ public class FieldViewer3DManager implements DataProviderListener, GlobalParamsL
                         ((BasicViewPanel) views[j]).setPaintCalculableValues(calculableParams.isPaintCalculable2D());
                     }
                 }
-
+                           
             }
         });
         if (geometryParams != null)
@@ -1281,8 +1220,7 @@ public class FieldViewer3DManager implements DataProviderListener, GlobalParamsL
                 v[i] = v[i] / len;
             }
             dataProviderParams.setCustomPlaneParams(p, v);
-            
-            
+
 //            //-----------------------------              
 //            float[] pOld = dataProviderParams.getCustomOrthoPlanesPoint().clone();
 //            float[][] vvOld = dataProviderParams.getCustomOrthoPlanesVectors().clone();            
@@ -1299,10 +1237,6 @@ public class FieldViewer3DManager implements DataProviderListener, GlobalParamsL
 //                int[] p0ind = geometryParams.getInField().getIndices(pNew[0], pNew[1], pNew[2]);
 //                geometryParams.setIntersectionPoint(p0ind);                
 //            }
-            
-            
-            
-
         }
     }
 
@@ -1322,10 +1256,10 @@ public class FieldViewer3DManager implements DataProviderListener, GlobalParamsL
             if (views[i] instanceof CustomOrthosliceViewPanel) {
                 int a = ((CustomOrthosliceViewPanel) views[i]).getAxis();
                 ((CustomOrthosliceViewPanel) views[i]).setCustomOrthoPlanesParams(
-                    dataProviderParams.getCustomOrthoPlanesPoint(),
-                    dataProviderParams.getCustomOrthoPlanesVectors(),
-                    dataProviderParams.getCustomOrthoPlanesExtents(a),
-                    dataProviderParams.getCustomOrthoPlanesBase()
+                        dataProviderParams.getCustomOrthoPlanesPoint(),
+                        dataProviderParams.getCustomOrthoPlanesVectors(),
+                        dataProviderParams.getCustomOrthoPlanesExtents(a),
+                        dataProviderParams.getCustomOrthoPlanesBase()
                 );
             }
 
@@ -1357,6 +1291,92 @@ public class FieldViewer3DManager implements DataProviderListener, GlobalParamsL
         for (int i = 0; i < views.length; i++) {
             views[i].setGeometryTool(GeometryToolsStorage.getGeometryTool(viewsStorage.getParams().getSelectedGeometryTool()));
         }
+    }
+
+    private String parsevObjTovStr(Object vObj, float minval, float maxval)
+    {
+        //parse vObj to vStr
+        String vStr = null;
+        float dv = (maxval - minval) / 255;
+        if (vObj != null) {
+            if (vObj instanceof Byte) {
+                int val = ((Byte) vObj) & 0xFF;
+                float fVal = minval + val * dv;
+                vStr = String.format("%4.1f", fVal);
+            } else if (vObj instanceof byte[]) {
+                byte[] tmp = (byte[]) vObj;
+                vStr = "[" + (tmp[0] & 0xFF);
+                for (int i = 1; i < tmp.length; i++) {
+                    vStr += "," + (tmp[i] & 0xFF);
+                }
+                vStr += "]";
+            } else if (vObj instanceof Short) {
+                vStr = "" + ((Short) vObj);
+            } else if (vObj instanceof short[]) {
+                short[] tmp = (short[]) vObj;
+                vStr = "[" + tmp[0];
+                for (int i = 1; i < tmp.length; i++) {
+                    vStr += "," + tmp[i];
+                }
+                vStr += "]";
+            } else if (vObj instanceof Integer) {
+                vStr = "" + ((Integer) vObj);
+            } else if (vObj instanceof int[]) {
+                int[] tmp = (int[]) vObj;
+                vStr = "[" + tmp[0];
+                for (int i = 1; i < tmp.length; i++) {
+                    vStr += "," + tmp[i];
+                }
+                vStr += "]";
+            } else if (vObj instanceof Float || vObj instanceof Double) {
+                vStr = "" + df.format(vObj);
+            } else if (vObj instanceof float[]) {
+                float[] tmp = (float[]) vObj;
+                vStr = "[" + df.format(tmp[0]);
+                for (int i = 1; i < tmp.length; i++) {
+                    vStr += "," + df.format(tmp[i]);
+                }
+                vStr += "]";
+            } else if (vObj instanceof double[]) {
+                double[] tmp = (double[]) vObj;
+                vStr = "[" + df.format(tmp[0]);
+                for (int i = 1; i < tmp.length; i++) {
+                    vStr += "," + df.format(tmp[i]);
+                }
+                vStr += "]";
+            } else if (vObj instanceof String) {
+                vStr = (String) vObj;
+            } else if (vObj instanceof String[]) {
+                String[] tmp = (String[]) vObj;
+                vStr = "[" + tmp[0];
+                for (int i = 1; i < tmp.length; i++) {
+                    vStr += "," + tmp[i];
+                }
+                vStr += "]";
+            } else if (vObj instanceof Boolean) {
+                vStr = ((Boolean) vObj) ? "true" : "false";
+            } else if (vObj instanceof boolean[]) {
+                boolean[] tmp = (boolean[]) vObj;
+                vStr = "[" + (tmp[0] ? "true" : "false");
+                for (int i = 1; i < tmp.length; i++) {
+                    vStr += "," + (tmp[i] ? "true" : "false");
+                }
+                vStr += "]";
+            } else if (vObj instanceof float[][]) {
+                float[][] tmp = (float[][]) vObj;
+                int vlen = tmp.length;
+                if (vlen == 1) {
+                    vStr = "" + df.format(tmp[0][0]) + " + i*" + df.format(tmp[0][1]);
+                } else {
+                    vStr = "[" + df.format(tmp[0][0]) + " + i*" + df.format(tmp[0][1]);
+                    for (int i = 1; i < tmp.length; i++) {
+                        vStr += "," + df.format(tmp[i][0]) + " + i*" + df.format(tmp[i][1]);
+                    }
+                    vStr += "]";
+                }
+            }
+        }
+        return vStr;
     }
 
 }
