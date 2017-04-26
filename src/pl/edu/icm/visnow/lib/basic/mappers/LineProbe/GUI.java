@@ -387,6 +387,11 @@ public class GUI extends javax.swing.JPanel
         return probeGraphsPanel;
     }
 
+    public void setRegularField(boolean regular)
+    {
+        indexSlice1DGUI.setVisible(regular);
+        jPanel2.setVisible(regular);
+    }
  
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.ButtonGroup buttonGroup;

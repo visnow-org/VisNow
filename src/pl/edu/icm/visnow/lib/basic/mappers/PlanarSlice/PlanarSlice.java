@@ -54,6 +54,7 @@ import pl.edu.icm.visnow.lib.types.VNField;
 import pl.edu.icm.visnow.lib.types.VNIrregularField;
 import pl.edu.icm.visnow.lib.utils.SwingInstancer;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
+import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.visnow.engine.core.Parameter;
 import pl.edu.icm.visnow.engine.core.ParameterChangeListener;
 import pl.edu.icm.visnow.geometries.objects.Geometry2D;
@@ -275,7 +276,6 @@ public class PlanarSlice extends OutFieldVisualizationModule
         }
     };
     
-
     @Override
     public void onActive()
     {

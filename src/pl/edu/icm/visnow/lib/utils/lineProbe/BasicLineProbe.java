@@ -35,7 +35,7 @@ import pl.edu.icm.visnow.lib.utils.interpolation.FieldPosition;
  * Warsaw University, Interdisciplinary Centre
  * for Mathematical and Computational Modelling)
  */
-public class BasicLineProbe 
+public class BasicLineProbe implements LineProbeInterface 
 {
     
     public static enum SliceOperation {SLICE, BELOW, ABOVE};
@@ -356,7 +356,6 @@ public class BasicLineProbe
         return createOutField(nodes);  
     }
     
-    
     public IrregularField probeAffineField2D()
     {
         int off0 = dims[0];
@@ -570,7 +569,6 @@ public class BasicLineProbe
         return sliceField;
     }
     
-    
     protected final void updateSlice()
     {
         if (inField instanceof IrregularField) 
@@ -582,7 +580,6 @@ public class BasicLineProbe
         
         fireStateChanged();
     }
-
     
     public static IrregularField remove(IrregularField accumulatedField, IrregularField removedField, boolean separate)
     {
@@ -651,6 +648,7 @@ public class BasicLineProbe
         return outField;
     }
     
+    @Override
     public void setInField(Field inField)
     {
         this.inField = inField;
@@ -683,27 +681,6 @@ public class BasicLineProbe
             glyph.getParams().setAxis(2);
             glyph.setType(LINE);
         }
-        
-    }
-    
-    public float[] getCoeffs()
-    {
-        return direction;
-    }
-
-    public float[] getCenter()
-    {
-        return center;
-    }
-
-    public float[] getPlaneX()
-    {
-        return orthoU;
-    }
-
-    public float[] getPlaneY()
-    {
-        return orthoV;
     }
 
     public OpenBranchGroup getGlyphGroup()
@@ -711,11 +688,11 @@ public class BasicLineProbe
         return glyph;
     }
 
+    @Override
     public IrregularField getSliceField() {
         return sliceField;
     }
 
-    
     /**
      * Utility field holding list of global ChangeListeners.
      */
@@ -725,6 +702,7 @@ public class BasicLineProbe
      * Registers ChangeListener to receive events.
      * @param listener The listener to register.
      */
+    @Override
     public synchronized void addChangeListener(ChangeListener listener)
     {
         changeListenerList.add(listener);
@@ -734,6 +712,7 @@ public class BasicLineProbe
      * Removes ChangeListener from the list of listeners.
      * @param listener The listener to remove.
      */
+    @Override
     public synchronized void removeChangeListener(ChangeListener listener)
     {
         changeListenerList.remove(listener);
@@ -742,15 +721,18 @@ public class BasicLineProbe
     /**
      * Clears ChangeListenerList.
      */
+    @Override
     public synchronized void clearChangeListeners()
     {
         changeListenerList.clear();
     }
 
+    @Override
     public InteractiveGlyph getGlyph() {
         return glyph;
     }
 
+    @Override
     public InteractiveGlyphGUI getGlyphGUI()
     {
         return glyphGUI;

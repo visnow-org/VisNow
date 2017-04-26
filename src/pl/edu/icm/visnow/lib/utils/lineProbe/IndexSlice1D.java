@@ -42,10 +42,12 @@ package pl.edu.icm.visnow.lib.utils.lineProbe;
 import pl.edu.icm.jlargearrays.LargeArray;
 import pl.edu.icm.jlargearrays.LargeArrayType;
 import pl.edu.icm.jlargearrays.LargeArrayUtils;
+import pl.edu.icm.jscic.IrregularField;
 import pl.edu.icm.jscic.RegularField;
 import pl.edu.icm.jscic.TimeData;
 import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.jscic.dataarrays.DataArrayType;
+import pl.edu.icm.visnow.lib.utils.RegularFieldToIrregularField;
 
 /**
  *
@@ -371,8 +373,12 @@ public class IndexSlice1D {
             }
             outField.setAffine(sliceAffine);
         }
-        
         return outField;
+    }
+    
+    public static IrregularField irregularSlice(RegularField inField, int axis, float[] sliceCrds) 
+    {
+         return RegularFieldToIrregularField.createIrregular(slice(inField, axis, sliceCrds));
     }
 
 }

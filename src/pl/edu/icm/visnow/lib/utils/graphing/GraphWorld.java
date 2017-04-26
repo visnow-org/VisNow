@@ -108,6 +108,9 @@ public class GraphWorld  extends Geometry2D {
     protected float[][] values;
     protected float[] physMins;
     protected float[] physMaxs;
+    protected float[] minima;
+    protected float[] maxima;
+    
     protected float physYMin = 0, physYMax = 10;
     protected Color[] graphColors;
     protected String[] valueNames = {""};
@@ -119,6 +122,9 @@ public class GraphWorld  extends Geometry2D {
     protected Color backgroundColor = Color.BLACK;
     protected String longestCmpName = "";
     protected int[] graphLegendArea = new int[2];
+    
+    protected boolean isMulti = false;
+    
     public GraphWorld(GraphParams params)
     {
         super();
@@ -159,6 +165,21 @@ public class GraphWorld  extends Geometry2D {
         dim = (int)inField.getNNodes();
         updateDisplayedArguments();
         updateDisplayedValues();
+    }
+    
+    public void setExtremeValues(float[] minima, float[] maxima)
+    {
+        if (minima == null || minima.length != inField.getNComponents() || 
+            maxima == null || maxima.length != inField.getNComponents()) {
+            this.minima = null;
+            this.maxima = null;
+            isMulti = false;
+        }
+        else {
+            this.minima = minima;
+            this.maxima = maxima;
+            isMulti = true;
+        }
     }
     
     public  void updateDisplayedArguments()
@@ -238,10 +259,13 @@ public class GraphWorld  extends Geometry2D {
         graphColors = new Color[nData];
         for (int i = 0, j = 0; i < displayedData.length; i++) 
             if (displayedData[i].isDisplayed()) {
-                argData = inField.getComponent(displayedData[i].getIndex());
+                int iData = displayedData[i].getIndex();
+                argData = inField.getComponent(iData);
                 graphColors[j] = displayedData[i].getColor();
                 valueNames[j] = argData.getName();
                 valueUnits[j] = argData.getUnit();
+                if (isMulti)
+                    argData.setPreferredRange(minima[iData], maxima[iData]);
                 physMins[j] = (float)argData.getPreferredPhysMinValue();
                 physMaxs[j] = (float)argData.getPreferredPhysMaxValue();
                 float scale = 1;
@@ -649,8 +673,6 @@ public class GraphWorld  extends Geometry2D {
         }               
     }
     
-    
-
     public void updateMinMax(float[] mins, float[] maxs)
     {
         physYMin = Float.MAX_VALUE;
