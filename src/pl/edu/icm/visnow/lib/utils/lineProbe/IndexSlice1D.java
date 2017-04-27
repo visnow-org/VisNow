@@ -59,14 +59,16 @@ public class IndexSlice1D {
     
     private static class SliceArray implements Runnable
     {
-        private int iThread;
-        private int nThreads;
-        private long n, start, step;
-        private int[] off;
-        private float[] w;
-        private LargeArray[] inData;
-        private LargeArray[] outData;
-        private int[] vlens;
+        private final int iThread;
+        private final int nThreads;
+        private final long n;
+        private final long start;
+        private final long step;
+        private final int[] off;
+        private final float[] w;
+        private final LargeArray[] inData;
+        private final LargeArray[] outData;
+        private final int[] vlens;
                 
         public SliceArray(int iThread, int nThreads, 
                           long n, long start, long step,
@@ -95,7 +97,7 @@ public class IndexSlice1D {
                      idata++) {
                 int veclen = vlens[idata];
                 LargeArray in  = inData[idata];
-                LargeArray out = outData[idata] = LargeArrayUtils.create(LargeArrayType.FLOAT, n);
+                LargeArray out = outData[idata] = LargeArrayUtils.create(LargeArrayType.FLOAT, n * veclen);
                 switch (off.length) {
                 case 0:
                     for (long i = 0, j = start; i < n; i++, j += step) 
@@ -316,6 +318,7 @@ public class IndexSlice1D {
         
         int nThreads = 
                pl.edu.icm.visnow.system.main.VisNow.availableProcessors();
+//        new SliceArray(0, 1, n, 0, step,  off, t, inData, outData, vlens).run();
         if (nThreads > inField.getNComponents())
             nThreads = inField.getNComponents();
         Thread[] workThreads = new Thread[nThreads];
@@ -347,6 +350,7 @@ public class IndexSlice1D {
             TimeData outTimeCoords = new TimeData(DataArrayType.FIELD_DATA_FLOAT);
             for (int i = 0; i < inField.getCoords().getNSteps(); i++, idata++) {
                 outTimeCoords.setValue(outData[idata], inField.getCoords().getTime(i));
+                outField.setCoords(outTimeCoords);
             }
         }
         else {

@@ -40,6 +40,10 @@
 
 package pl.edu.icm.visnow.lib.utils.lineProbe;
 
+import java.util.ArrayList;
+import javax.swing.event.ChangeEvent;
+import javax.swing.event.ChangeListener;
+
 /**
  *
  * @author know (Krzysztof S. Nowinski (know@icm.edu.pl)
@@ -50,6 +54,7 @@ public class IndexSlice1DParams
 {
     private float[] position = {0, 0, 0};
     private int axis = 0;
+    private boolean active = false;
 
     /**
      * Get the value of axis
@@ -90,6 +95,54 @@ public class IndexSlice1DParams
     {
         this.position = position;
     }
+
+    public void setActive(boolean active) {
+        this.active = active;
+    }
  
+    /**
+     * Utility field holding list of global ChangeListeners.
+     */
+    protected transient ArrayList<ChangeListener> changeListenerList = new ArrayList<ChangeListener>();
+
+    /**
+     * Registers ChangeListener to receive events.
+     * @param listener The listener to register.
+     */
+    public synchronized void addChangeListener(ChangeListener listener)
+    {
+        changeListenerList.add(listener);
+    }
+
+    /**
+     * Removes ChangeListener from the list of listeners.
+     * @param listener The listener to remove.
+     */
+    public synchronized void removeChangeListener(ChangeListener listener)
+    {
+        changeListenerList.remove(listener);
+    }
+
+    /**
+     * Clears ChangeListenerList.
+     */
+    public synchronized void clearChangeListeners()
+    {
+        changeListenerList.clear();
+    }
+
+    /**
+     * Notifies all registered listeners about the event (calls
+     * <code>stateChanged()</code> on each listener in
+     * <code>changeListenerList</code>).
+     */
+    public void fireStateChanged()
+    {
+        if (active) {
+            ChangeEvent e = new ChangeEvent(this);
+            for (int i = 0; i < changeListenerList.size(); i++) 
+                changeListenerList.get(i).stateChanged(e);
+        }
+    }
 
 }

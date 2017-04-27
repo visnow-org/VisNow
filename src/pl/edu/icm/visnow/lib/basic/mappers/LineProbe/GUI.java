@@ -362,11 +362,13 @@ public class GUI extends javax.swing.JPanel
     private void indexProbeSelectorActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_indexProbeSelectorActionPerformed
         glyphControlPanel.setVisible(geomProbeSelector.isSelected());                                             
         indexSlice1DGUI.setVisible(indexProbeSelector.isSelected());
+        parameters.set(PROBE_TYPE, indexProbeSelector.isSelected() ? ProbeType.INDEX : ProbeType.GEOMETRIC);
     }//GEN-LAST:event_indexProbeSelectorActionPerformed
 
     private void geomProbeSelectorActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_geomProbeSelectorActionPerformed
         indexSlice1DGUI.setVisible(indexProbeSelector.isSelected());                                               
-        glyphControlPanel.setVisible(geomProbeSelector.isSelected());                  
+        glyphControlPanel.setVisible(geomProbeSelector.isSelected());      
+        parameters.set(PROBE_TYPE, geomProbeSelector.isSelected() ? ProbeType.GEOMETRIC : ProbeType.INDEX);
     }//GEN-LAST:event_geomProbeSelectorActionPerformed
 
     private void initMarginSliderStateChanged(javax.swing.event.ChangeEvent evt) {//GEN-FIRST:event_initMarginSliderStateChanged

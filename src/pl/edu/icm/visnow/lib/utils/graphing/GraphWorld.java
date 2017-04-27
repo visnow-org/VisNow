@@ -268,11 +268,10 @@ public class GraphWorld  extends Geometry2D {
                     argData.setPreferredRange(minima[iData], maxima[iData]);
                 physMins[j] = (float)argData.getPreferredPhysMinValue();
                 physMaxs[j] = (float)argData.getPreferredPhysMaxValue();
-                float scale = 1;
                 if (params.isCommonRange()) {
                     double r = Math.log10(Math.max(Math.abs(physMins[j]), physMaxs[j]));
                     valueExponents[j] = (int)Math.floor(r);
-                    scale = (float)Math.pow(10, -valueExponents[j]);
+                    float scale = (float)Math.pow(10, -valueExponents[j]);
                     physMins[j] *= scale;
                     physMaxs[j] *= scale;
                 }
@@ -329,11 +328,10 @@ public class GraphWorld  extends Geometry2D {
                 argData.setPreferredRange(minima[iData], maxima[iData]);
                 physMins[j] = (float)argData.getPreferredPhysMinValue();
                 physMaxs[j] = (float)argData.getPreferredPhysMaxValue();
-                float scale = 1;
                 if (params.isCommonRange()) {
                     double r = Math.log10(Math.max(Math.abs(physMins[j]), physMaxs[j]));
                     valueExponents[j] = (int)Math.floor(r);
-                    scale = (float)Math.pow(10, -valueExponents[j]);
+                    float scale = (float)Math.pow(10, -valueExponents[j]);
                     physMins[j] *= scale;
                     physMaxs[j] *= scale;
                 }
