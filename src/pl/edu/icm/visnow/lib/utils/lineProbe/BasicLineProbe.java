@@ -648,6 +648,18 @@ public class BasicLineProbe implements LineProbeInterface
         return outField;
     }
     
+    public IrregularField probeField()
+    {
+        if (inField instanceof IrregularField) 
+            sliceField = probeIrregularField();
+        else if (inField.hasCoords()) 
+            sliceField = probeRegularField();
+        else 
+            sliceField = probeAffineField();
+        return sliceField;
+    }
+    
+    
     @Override
     public void setInField(Field inField)
     {

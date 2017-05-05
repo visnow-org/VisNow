@@ -380,7 +380,7 @@ public class GUI extends javax.swing.JPanel
     {
         glyphControlPanel.add(panel, BorderLayout.CENTER);
     }
-
+    
     public IndexSlice1DGUI getIndexSlice1DGUI() {
         return indexSlice1DGUI;
     }
@@ -389,10 +389,11 @@ public class GUI extends javax.swing.JPanel
         return probeGraphsPanel;
     }
 
-    public void setRegularField(boolean regular)
+    public void setFieldType(boolean regular, boolean spaceCorrect)
     {
         indexSlice1DGUI.setVisible(regular);
-        jPanel2.setVisible(regular);
+        glyphControlPanel.setVisible(spaceCorrect);
+        jPanel2.setVisible(regular && spaceCorrect);
     }
  
     // Variables declaration - do not modify//GEN-BEGIN:variables

@@ -9,6 +9,11 @@
             <acceptor>
                 <param name="TRUENSPACE" value="2"/>
             </acceptor>
+            <acceptor>
+                <param name="REGULAR" value="true"/>
+                <param name="NDIMS" value="2"/>
+                <param name="LARGE" value="true"/>
+            </acceptor>
         </input>
     </inputs>
     <outputs>

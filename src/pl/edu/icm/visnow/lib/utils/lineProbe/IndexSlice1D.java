@@ -39,6 +39,7 @@
 
 package pl.edu.icm.visnow.lib.utils.lineProbe;
 
+import pl.edu.icm.jlargearrays.FloatLargeArray;
 import pl.edu.icm.jlargearrays.LargeArray;
 import pl.edu.icm.jlargearrays.LargeArrayType;
 import pl.edu.icm.jlargearrays.LargeArrayUtils;
@@ -318,7 +319,6 @@ public class IndexSlice1D {
         
         int nThreads = 
                pl.edu.icm.visnow.system.main.VisNow.availableProcessors();
-//        new SliceArray(0, 1, n, 0, step,  off, t, inData, outData, vlens).run();
         if (nThreads > inField.getNComponents())
             nThreads = inField.getNComponents();
         Thread[] workThreads = new Thread[nThreads];
@@ -332,8 +332,8 @@ public class IndexSlice1D {
                 workThread.join();
             } catch (InterruptedException e) {
             }
-        
-        RegularField outField = new RegularField(new int[] {inField.getDims()[axis]});
+        int nOutNodes = inField.getDims()[axis];
+        RegularField outField = new RegularField(new int[] {nOutNodes});
         int idata = 0;
         for (int i =  0, iOutdata =  0; i < nData; i++) {
             DataArray data = inField.getComponent(i);
@@ -376,7 +376,16 @@ public class IndexSlice1D {
                     sliceAffine[3][i] = affine[3][i] + sliceCrds[0] * affine[0][i] + sliceCrds[1] * affine[1][i];
             }
             outField.setAffine(sliceAffine);
+            outField.setCoords(outField.getCoordsFromAffine(), 0);
         }
+        float[] outT = new float[nOutNodes];
+        float[] outC = outField.getCoords(0).getFloatData();
+        outT[0] = 0;
+        for (int i = 1; i < nOutNodes; i++) 
+            outT[i] = (float)Math.sqrt((outC[3 * i]     - outC[3 * i - 3]) * (outC[3 * i]     - outC[3 * i - 3]) +
+                                       (outC[3 * i + 1] - outC[3 * i - 2]) * (outC[3 * i + 1] - outC[3 * i - 2]) +
+                                       (outC[3 * i + 2] - outC[3 * i - 1]) * (outC[3 * i + 2] - outC[3 * i - 1]));
+        outField.addComponent(DataArray.create(outT, 1, "t"));
         return outField;
     }
     

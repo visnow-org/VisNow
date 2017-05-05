@@ -580,6 +580,7 @@ public class GraphWorld  extends Geometry2D {
     private void drawGraphs()
     {
         boolean verticalPlot = params.vertical();
+//        gr.setClip(origX - 3 , origY - graphHeight - 3, graphWidth + 6, graphHeight + 6);
         gr.setClip(origX - 3 , origY - graphHeight - 3, graphWidth + 6, graphHeight + 6);
         for (int drawable = 0; drawable < values.length; drawable++) {
             gr.setColor(graphColors[drawable]);

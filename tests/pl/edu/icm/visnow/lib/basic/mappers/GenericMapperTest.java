@@ -66,7 +66,7 @@ import pl.edu.icm.visnow.lib.basic.mappers.AnimatedStream.AnimatedStream;
 import pl.edu.icm.visnow.lib.basic.mappers.Axes3D.Axes3D;
 import pl.edu.icm.visnow.lib.basic.mappers.CellCenters.CellCenters;
 import pl.edu.icm.visnow.lib.basic.mappers.CityPlot.CityPlot;
-import pl.edu.icm.visnow.lib.basic.mappers.DiffusionStream.Streamlines;
+//import pl.edu.icm.visnow.lib.basic.mappers.DiffusionStream.Streamlines;
 // import pl.edu.icm.visnow.lib.basic.mappers.DitheredGlyphs.DitheredGlyphs; // Moved to experimental projects (common subdirectory) as of 2015/01/15
 import pl.edu.icm.visnow.lib.basic.mappers.FieldMapper.FieldMapper;
 import pl.edu.icm.visnow.lib.basic.mappers.Glyphs.Glyphs;
@@ -193,8 +193,8 @@ public class GenericMapperTest
             {new Argument(SegmentedSurfaces.class, "inField", FieldType.FIELD_REGULAR, 3)},
             {new Argument(Skeletonizer.class, "inField", FieldType.FIELD_REGULAR, 2)},
             {new Argument(Skeletonizer.class, "inField", FieldType.FIELD_REGULAR, 3)},
-            {new Argument(Streamlines.class, "inField", FieldType.FIELD_REGULAR, 2)},
-            {new Argument(Streamlines.class, "inField", FieldType.FIELD_REGULAR, 3)},
+//            {new Argument(Streamlines.class, "inField", FieldType.FIELD_REGULAR, 2)},
+//            {new Argument(Streamlines.class, "inField", FieldType.FIELD_REGULAR, 3)},
             {new Argument(SurfaceComponents.class, "inField", FieldType.FIELD_IRREGULAR, 3, VNLogo.class.getName())},
             // {new Argument(TensorGlyphs.class, "inField", FieldType.FIELD_REGULAR, 3)},  // Moved to experimental projects (common subdirectory) as of 2015/01/15
             {new Argument(TextGlyphs.class, "inField", FieldType.FIELD_REGULAR, 1)},

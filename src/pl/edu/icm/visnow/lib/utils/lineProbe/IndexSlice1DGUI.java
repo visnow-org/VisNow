@@ -261,7 +261,7 @@ public class IndexSlice1DGUI extends javax.swing.JPanel
 
     private void iSliderStateChanged(ChangeEvent evt)//GEN-FIRST:event_iSliderStateChanged
     {//GEN-HEADEREND:event_iSliderStateChanged
-        if (params != null && !iSlider.isAdjusting()) {
+        if (params != null) {
             params.getPosition()[0] = iSlider.getVal();
             params.fireStateChanged();
         }
@@ -269,7 +269,7 @@ public class IndexSlice1DGUI extends javax.swing.JPanel
 
     private void jSliderStateChanged(ChangeEvent evt)//GEN-FIRST:event_jSliderStateChanged
     {//GEN-HEADEREND:event_jSliderStateChanged
-        if (params != null && !jSlider.isAdjusting()) {
+        if (params != null) {
             params.getPosition()[1] = jSlider.getVal();
             params.fireStateChanged();
         }
@@ -277,7 +277,7 @@ public class IndexSlice1DGUI extends javax.swing.JPanel
 
     private void kSliderStateChanged(ChangeEvent evt)//GEN-FIRST:event_kSliderStateChanged
     {//GEN-HEADEREND:event_kSliderStateChanged
-        if (params != null && !kSlider.isAdjusting()) {
+        if (params != null) {
             params.getPosition()[2] = kSlider.getVal();
             params.fireStateChanged();
         }
