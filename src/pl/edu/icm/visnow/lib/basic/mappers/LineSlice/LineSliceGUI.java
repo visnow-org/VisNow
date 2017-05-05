@@ -78,13 +78,13 @@ public class LineSliceGUI extends javax.swing.JPanel
         kRadioButton = new pl.edu.icm.visnow.gui.swingwrappers.RadioButton();
         iPanel = new javax.swing.JPanel();
         iLabel = new javax.swing.JLabel();
-        iEnhancedIntSlider = new pl.edu.icm.visnow.gui.widgets.EnhancedIntSlider();
+        iSlider = new pl.edu.icm.visnow.gui.widgets.EnhancedIntSlider();
         jPanel = new javax.swing.JPanel();
         jLabel = new javax.swing.JLabel();
-        jEnhancedIntSlider = new pl.edu.icm.visnow.gui.widgets.EnhancedIntSlider();
+        jSlider = new pl.edu.icm.visnow.gui.widgets.EnhancedIntSlider();
         kPanel = new javax.swing.JPanel();
         kLabel = new javax.swing.JLabel();
-        kEnhancedIntSlider = new pl.edu.icm.visnow.gui.widgets.EnhancedIntSlider();
+        kSlider = new pl.edu.icm.visnow.gui.widgets.EnhancedIntSlider();
         recomputeMinMaxCB = new javax.swing.JCheckBox();
         filler1 = new javax.swing.Box.Filler(new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 32767));
 
@@ -93,13 +93,12 @@ public class LineSliceGUI extends javax.swing.JPanel
 
         axisPanel.setLayout(new java.awt.GridBagLayout());
 
-        java.util.ResourceBundle bundle = java.util.ResourceBundle.getBundle("pl/edu/icm/visnow/lib/basic/mappers/LineSlice/Bundle"); // NOI18N
-        jLabel2.setText(bundle.getString("LineSliceGUI.jLabel2.text")); // NOI18N
+        jLabel2.setText("Line axis:"); // NOI18N
         axisPanel.add(jLabel2, new java.awt.GridBagConstraints());
 
         axisGroup.add(iRadioButton);
         iRadioButton.setSelected(true);
-        iRadioButton.setText(bundle.getString("LineSliceGUI.iRadioButton.text")); // NOI18N
+        iRadioButton.setText("i"); // NOI18N
         iRadioButton.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener()
         {
             public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
@@ -115,7 +114,7 @@ public class LineSliceGUI extends javax.swing.JPanel
         axisPanel.add(iRadioButton, gridBagConstraints);
 
         axisGroup.add(jRadioButton);
-        jRadioButton.setText(bundle.getString("LineSliceGUI.jRadioButton.text")); // NOI18N
+        jRadioButton.setText("j");
         jRadioButton.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener()
         {
             public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
@@ -131,7 +130,7 @@ public class LineSliceGUI extends javax.swing.JPanel
         axisPanel.add(jRadioButton, gridBagConstraints);
 
         axisGroup.add(kRadioButton);
-        kRadioButton.setText(bundle.getString("LineSliceGUI.kRadioButton.text")); // NOI18N
+        kRadioButton.setText("k"); // NOI18N
         kRadioButton.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener()
         {
             public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
@@ -154,19 +153,19 @@ public class LineSliceGUI extends javax.swing.JPanel
 
         iPanel.setLayout(new java.awt.BorderLayout());
 
-        iLabel.setText(bundle.getString("LineSliceGUI.iLabel.text")); // NOI18N
+        iLabel.setText("I:"); // NOI18N
         iLabel.setPreferredSize(new java.awt.Dimension(20, 50));
         iPanel.add(iLabel, java.awt.BorderLayout.WEST);
 
-        iEnhancedIntSlider.setVal(20);
-        iEnhancedIntSlider.addChangeListener(new javax.swing.event.ChangeListener()
+        iSlider.setVal(20);
+        iSlider.addChangeListener(new javax.swing.event.ChangeListener()
         {
             public void stateChanged(javax.swing.event.ChangeEvent evt)
             {
-                iEnhancedIntSliderStateChanged(evt);
+                iSliderStateChanged(evt);
             }
         });
-        iPanel.add(iEnhancedIntSlider, java.awt.BorderLayout.CENTER);
+        iPanel.add(iSlider, java.awt.BorderLayout.CENTER);
 
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
@@ -177,19 +176,19 @@ public class LineSliceGUI extends javax.swing.JPanel
 
         jPanel.setLayout(new java.awt.BorderLayout());
 
-        jLabel.setText(bundle.getString("LineSliceGUI.jLabel.text")); // NOI18N
+        jLabel.setText("j:"); // NOI18N
         jLabel.setPreferredSize(new java.awt.Dimension(20, 50));
         jPanel.add(jLabel, java.awt.BorderLayout.WEST);
 
-        jEnhancedIntSlider.setVal(20);
-        jEnhancedIntSlider.addChangeListener(new javax.swing.event.ChangeListener()
+        jSlider.setVal(20);
+        jSlider.addChangeListener(new javax.swing.event.ChangeListener()
         {
             public void stateChanged(javax.swing.event.ChangeEvent evt)
             {
-                jEnhancedIntSliderStateChanged(evt);
+                jSliderStateChanged(evt);
             }
         });
-        jPanel.add(jEnhancedIntSlider, java.awt.BorderLayout.CENTER);
+        jPanel.add(jSlider, java.awt.BorderLayout.CENTER);
 
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
@@ -200,19 +199,19 @@ public class LineSliceGUI extends javax.swing.JPanel
 
         kPanel.setLayout(new java.awt.BorderLayout());
 
-        kLabel.setText(bundle.getString("LineSliceGUI.kLabel.text")); // NOI18N
+        kLabel.setText("k:"); // NOI18N
         kLabel.setPreferredSize(new java.awt.Dimension(20, 50));
         kPanel.add(kLabel, java.awt.BorderLayout.WEST);
 
-        kEnhancedIntSlider.setVal(20);
-        kEnhancedIntSlider.addChangeListener(new javax.swing.event.ChangeListener()
+        kSlider.setVal(20);
+        kSlider.addChangeListener(new javax.swing.event.ChangeListener()
         {
             public void stateChanged(javax.swing.event.ChangeEvent evt)
             {
-                kEnhancedIntSliderStateChanged(evt);
+                kSliderStateChanged(evt);
             }
         });
-        kPanel.add(kEnhancedIntSlider, java.awt.BorderLayout.CENTER);
+        kPanel.add(kSlider, java.awt.BorderLayout.CENTER);
 
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
@@ -221,7 +220,7 @@ public class LineSliceGUI extends javax.swing.JPanel
         gridBagConstraints.insets = new java.awt.Insets(4, 4, 4, 4);
         add(kPanel, gridBagConstraints);
 
-        recomputeMinMaxCB.setText(bundle.getString("LineSliceGUI.recomputeMinMaxCB.text")); // NOI18N
+        recomputeMinMaxCB.setText("recompute min/max"); // NOI18N
         recomputeMinMaxCB.addActionListener(new java.awt.event.ActionListener()
         {
             public void actionPerformed(java.awt.event.ActionEvent evt)
@@ -252,10 +251,10 @@ public class LineSliceGUI extends javax.swing.JPanel
 
         updateSliderRange(dims, values, resetRange ? UpdateMode.RESET : UpdateMode.VALIDATE);
 
-        iEnhancedIntSlider.setVal(values[0]);
-        jEnhancedIntSlider.setVal(values[1]);
+        iSlider.setVal(values[0]);
+        jSlider.setVal(values[1]);
         if (dims.length > 2)
-            kEnhancedIntSlider.setVal(values[2]);
+            kSlider.setVal(values[2]);
 
         updateSliderEnabledState();
 
@@ -272,20 +271,20 @@ public class LineSliceGUI extends javax.swing.JPanel
         parameters.set(SELECTED_AXIS, iRadioButton.isSelected() ? Axis.I : jRadioButton.isSelected() ? Axis.J : Axis.K);
     }//GEN-LAST:event_axisChangeAction
 
-    private void iEnhancedIntSliderStateChanged(javax.swing.event.ChangeEvent evt)//GEN-FIRST:event_iEnhancedIntSliderStateChanged
-    {//GEN-HEADEREND:event_iEnhancedIntSliderStateChanged
-        parameters.set(I_AXIS_VALUE, iEnhancedIntSlider.getVal());
-    }//GEN-LAST:event_iEnhancedIntSliderStateChanged
+    private void iSliderStateChanged(javax.swing.event.ChangeEvent evt)//GEN-FIRST:event_iSliderStateChanged
+    {//GEN-HEADEREND:event_iSliderStateChanged
+        parameters.set(I_AXIS_VALUE, iSlider.getVal());
+    }//GEN-LAST:event_iSliderStateChanged
 
-    private void jEnhancedIntSliderStateChanged(javax.swing.event.ChangeEvent evt)//GEN-FIRST:event_jEnhancedIntSliderStateChanged
-    {//GEN-HEADEREND:event_jEnhancedIntSliderStateChanged
-        parameters.set(J_AXIS_VALUE, jEnhancedIntSlider.getVal());
-    }//GEN-LAST:event_jEnhancedIntSliderStateChanged
+    private void jSliderStateChanged(javax.swing.event.ChangeEvent evt)//GEN-FIRST:event_jSliderStateChanged
+    {//GEN-HEADEREND:event_jSliderStateChanged
+        parameters.set(J_AXIS_VALUE, jSlider.getVal());
+    }//GEN-LAST:event_jSliderStateChanged
 
-    private void kEnhancedIntSliderStateChanged(javax.swing.event.ChangeEvent evt)//GEN-FIRST:event_kEnhancedIntSliderStateChanged
-    {//GEN-HEADEREND:event_kEnhancedIntSliderStateChanged
-        parameters.set(K_AXIS_VALUE, kEnhancedIntSlider.getVal());
-    }//GEN-LAST:event_kEnhancedIntSliderStateChanged
+    private void kSliderStateChanged(javax.swing.event.ChangeEvent evt)//GEN-FIRST:event_kSliderStateChanged
+    {//GEN-HEADEREND:event_kSliderStateChanged
+        parameters.set(K_AXIS_VALUE, kSlider.getVal());
+    }//GEN-LAST:event_kSliderStateChanged
 
     private enum UpdateMode
     {
@@ -294,22 +293,22 @@ public class LineSliceGUI extends javax.swing.JPanel
 
     private void updateSliderRange(int[] dims, int values[], UpdateMode updateMode)
     {
-        if (updateMode == UpdateMode.RESET || iEnhancedIntSlider.getMax() > dims[0] - 1) iEnhancedIntSlider.setMax(dims[0] - 1);
-        if (updateMode == UpdateMode.RESET || jEnhancedIntSlider.getMax() > dims[1] - 1) jEnhancedIntSlider.setMax(dims[1] - 1);
+        if (updateMode == UpdateMode.RESET || iSlider.getMax() > dims[0] - 1) iSlider.setMax(dims[0] - 1);
+        if (updateMode == UpdateMode.RESET || jSlider.getMax() > dims[1] - 1) jSlider.setMax(dims[1] - 1);
         if (dims.length > 2)
-            if (updateMode == UpdateMode.RESET || kEnhancedIntSlider.getMax() > dims[2] - 1) kEnhancedIntSlider.setMax(dims[2] - 1);
+            if (updateMode == UpdateMode.RESET || kSlider.getMax() > dims[2] - 1) kSlider.setMax(dims[2] - 1);
 
-        if (iEnhancedIntSlider.getMax() < values[0]) iEnhancedIntSlider.setMax(values[0]);
-        if (jEnhancedIntSlider.getMax() < values[1]) jEnhancedIntSlider.setMax(values[1]);
+        if (iSlider.getMax() < values[0]) iSlider.setMax(values[0]);
+        if (jSlider.getMax() < values[1]) jSlider.setMax(values[1]);
         if (dims.length > 2)
-            if (kEnhancedIntSlider.getMax() < values[2]) kEnhancedIntSlider.setMax(values[2]);
+            if (kSlider.getMax() < values[2]) kSlider.setMax(values[2]);
     }
 
     private void updateSliderEnabledState()
     {
-        iEnhancedIntSlider.setEnabled(!iRadioButton.isSelected());
-        jEnhancedIntSlider.setEnabled(!jRadioButton.isSelected());
-        kEnhancedIntSlider.setEnabled(!kRadioButton.isSelected());
+        iSlider.setEnabled(!iRadioButton.isSelected());
+        jSlider.setEnabled(!jRadioButton.isSelected());
+        kSlider.setEnabled(!kRadioButton.isSelected());
     }
 
     public void setParameters(Parameters parameters)
@@ -321,19 +320,19 @@ public class LineSliceGUI extends javax.swing.JPanel
     private javax.swing.ButtonGroup axisGroup;
     private javax.swing.JPanel axisPanel;
     private javax.swing.Box.Filler filler1;
-    private pl.edu.icm.visnow.gui.widgets.EnhancedIntSlider iEnhancedIntSlider;
     private javax.swing.JLabel iLabel;
     private javax.swing.JPanel iPanel;
     private pl.edu.icm.visnow.gui.swingwrappers.RadioButton iRadioButton;
-    private pl.edu.icm.visnow.gui.widgets.EnhancedIntSlider jEnhancedIntSlider;
+    private pl.edu.icm.visnow.gui.widgets.EnhancedIntSlider iSlider;
     private javax.swing.JLabel jLabel;
     private javax.swing.JLabel jLabel2;
     private javax.swing.JPanel jPanel;
     private pl.edu.icm.visnow.gui.swingwrappers.RadioButton jRadioButton;
-    private pl.edu.icm.visnow.gui.widgets.EnhancedIntSlider kEnhancedIntSlider;
+    private pl.edu.icm.visnow.gui.widgets.EnhancedIntSlider jSlider;
     private javax.swing.JLabel kLabel;
     private javax.swing.JPanel kPanel;
     private pl.edu.icm.visnow.gui.swingwrappers.RadioButton kRadioButton;
+    private pl.edu.icm.visnow.gui.widgets.EnhancedIntSlider kSlider;
     private javax.swing.JCheckBox recomputeMinMaxCB;
     // End of variables declaration//GEN-END:variables
     public static void main(String[] args)
