@@ -294,6 +294,7 @@ public class LinkPanel extends JComponent implements SelectableAreaItem
     public void showMenu(Point p)
     {
         Object obj = getLink().getOutput().getValue();
+        mbSaveDataSerialized.setEnabled(obj != null && obj instanceof VNField);
         mbSaveDataBinary.setEnabled(obj != null && obj instanceof VNField);
         mbSaveDataAscii.setEnabled(obj != null && obj instanceof VNField);
         popupMenu.show(this, (int) p.getX(), (int) p.getY());
