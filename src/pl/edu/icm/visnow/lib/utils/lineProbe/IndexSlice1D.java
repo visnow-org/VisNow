@@ -384,7 +384,8 @@ public class IndexSlice1D {
         for (int i = 1; i < nOutNodes; i++) 
             outT[i] = (float)Math.sqrt((outC[3 * i]     - outC[3 * i - 3]) * (outC[3 * i]     - outC[3 * i - 3]) +
                                        (outC[3 * i + 1] - outC[3 * i - 2]) * (outC[3 * i + 1] - outC[3 * i - 2]) +
-                                       (outC[3 * i + 2] - outC[3 * i - 1]) * (outC[3 * i + 2] - outC[3 * i - 1]));
+                                       (outC[3 * i + 2] - outC[3 * i - 1]) * (outC[3 * i + 2] - outC[3 * i - 1])) +
+                                       outT[i - 1];
         outField.addComponent(DataArray.create(outT, 1, "t"));
         return outField;
     }

@@ -261,6 +261,8 @@ public class GraphWorld  extends Geometry2D {
             if (displayedData[i].isDisplayed()) {
                 int iData = displayedData[i].getIndex();
                 argData = inField.getComponent(iData);
+                if (argData == null)
+                    continue;
                 graphColors[j] = displayedData[i].getColor();
                 valueNames[j] = argData.getName();
                 valueUnits[j] = argData.getUnit();

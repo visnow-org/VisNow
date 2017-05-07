@@ -193,17 +193,16 @@ public class MergeIrregularField
         IrregularField outField = new IrregularField(nNodes);
         outField.setCurrentCoords(new FloatLargeArray(coords));
         for (int i = 0; i < inField0.getNComponents(); i++) {
-            DataArray inDA = inField1.getComponent(i);
-            if (!inDA.isNumeric())
+            DataArray inDA0 = inField0.getComponent(i);
+            int vlen = inDA0.getVectorLength();
+            String name = inDA0.getName();
+            DataArray inDA1 = inField1.getComponent(name);
+            if (inDA1 == null || inDA1.getType() != inDA0.getType() || inDA1.getVectorLength() != vlen)
                 continue;
-            DataArray outDA = inField0.getComponent(i);
-            if (inDA.getType() != outDA.getType())
-                continue;
-            int vlen = inDA.getVectorLength();
-            LargeArray outB = LargeArrayUtils.create(inDA.getRawArray().getType(), vlen * nNodes, false);
-            LargeArrayUtils.arraycopy(outDA.getRawArray(), 0, outB, 0, vlen * nNodes0);
-            LargeArrayUtils.arraycopy(inDA.getRawArray(), 0, outB, vlen * nNodes0, vlen * nNodes1);
-            outField.addComponent(DataArray.create(outB, vlen, outDA.getName(), outDA.getUnit(), outDA.getUserData()));
+            LargeArray outB = LargeArrayUtils.create(inDA1.getRawArray().getType(), vlen * nNodes, false);
+            LargeArrayUtils.arraycopy(inDA0.getRawArray(), 0, outB, 0, vlen * nNodes0);
+            LargeArrayUtils.arraycopy(inDA1.getRawArray(), 0, outB, vlen * nNodes0, vlen * nNodes1);
+            outField.addComponent(DataArray.create(outB, vlen, inDA0.getName(), inDA0.getUnit(), inDA0.getUserData()));
         }
         boolean sep = separate;
         if (inField0.getNCellSets() != inField1.getNCellSets())

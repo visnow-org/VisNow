@@ -12,7 +12,6 @@
             <acceptor>
                 <param name="REGULAR" value="true"/>
                 <param name="NDIMS" value="2"/>
-                <param name="LARGE" value="true"/>
             </acceptor>
         </input>
     </inputs>

@@ -320,6 +320,8 @@ public class LineProbe extends OutFieldVisualizationModule
     @Override
     public void onActive()
     {
+        if (getInputFirstValue("inField") == null) 
+            return;
         if (change == CLEAR_CUMMULATION) {
             accumulatedOutField = null;
             graphs.clearGraphs();
@@ -349,57 +351,53 @@ public class LineProbe extends OutFieldVisualizationModule
             doOutput();
             return;
         } 
-        
-        if (getInputFirstValue("inField") != null) {
-            Field newField = ((VNField) getInputFirstValue("inField")).getField();
-            boolean isDifferentField = (inField == null || !Arrays.equals(inField.getComponentNames(), newField.getComponentNames()));
-            boolean isNewField = newField != inField;
-            inField = newField;
-            validateParamsAndSetSmart(isDifferentField && !isFromVNA());
-            notifyGUIs(parameters, isFromVNA() || isDifferentField, isFromVNA() || isNewField);
+        Field newField = ((VNField) getInputFirstValue("inField")).getField();
+        boolean isDifferentField = (inField == null || !Arrays.equals(inField.getComponentNames(), newField.getComponentNames()));
+        boolean isNewField = newField != inField;
+        inField = newField;
+        validateParamsAndSetSmart(isDifferentField && !isFromVNA());
+        notifyGUIs(parameters, isFromVNA() || isDifferentField, isFromVNA() || isNewField);
 
-            if (isNewField) {
-                outObj.removeNode(linearProbe.getGlyph());
-                if (inField.getTrueNSpace() >= 2)
-                    linearProbe.setInField(inField);
-                if (inField instanceof IrregularField) 
-                    for (CellSet cs : ((IrregularField)inField).getCellSets()) 
-                        cs.addGeometryData(inField.getCoords(0));
-                if (inField instanceof RegularField)
-                    computeUI.getIndexSlice1DGUI().update(((RegularField)inField).getDims());
-                computeUI.setFieldType(inField instanceof RegularField, inField.getTrueNSpace() >= 2);
-                accumulatedOutField = null;
-                mergeCounter = 0;
-                setOutputValue("accumulatedOutField", null);
-                graphs.clearGraphs();
-                lastAddedField = null;
-                change = TRANSFORM;
-                newGraphedFieldSet = false;
-            }
-            
-            if (inField instanceof IrregularField)
-                probeField = linearProbe.probeIrregularField();
-            else {
-                regularInField = (RegularField)inField;
-                indexProbeParams.setActive(false);
-                indexProbeParams.setAxis(regularInField.getDimNum() - 1);
-                float[] pos = indexProbeParams.getPosition();
-                for (int i = 0; i < regularInField.getDimNum(); i++) 
-                    pos[i] = regularInField.getDims()[i] / 2.f;
-                indexProbeParams.setActive(true);
-                if (parameters.get(PROBE_TYPE) == INDEX)
-                    probeField = IndexSlice1D.irregularSlice((RegularField)inField, 
-                                                             indexProbeParams.getAxis(), 
-                                                             indexProbeParams.getPosition());
-                else
-                    probeField = linearProbe.getSliceField();
-            }
-                
-            if (!newGraphedFieldSet && probeField != null) {
-                computeUI.setGraphedField(probeField);
-                newGraphedFieldSet = true;
-            }
-            doOutput();
+        if (isNewField) {
+            outObj.removeNode(linearProbe.getGlyph());
+            if (inField.getTrueNSpace() >= 2)
+                linearProbe.setInField(inField);
+            if (inField instanceof IrregularField) 
+                for (CellSet cs : ((IrregularField)inField).getCellSets()) 
+                    cs.addGeometryData(inField.getCoords(0));
+            if (inField instanceof RegularField)
+                computeUI.getIndexSlice1DGUI().update(((RegularField)inField).getDims());
+            computeUI.setFieldType(inField instanceof RegularField, inField.getTrueNSpace() >= 2);
+            accumulatedOutField = null;
+            mergeCounter = 0;
+            setOutputValue("accumulatedOutField", null);
+            graphs.clearGraphs();
+            lastAddedField = null;
+            change = TRANSFORM;
+            newGraphedFieldSet = false;
         }
+        if (inField instanceof IrregularField)
+            probeField = linearProbe.probeIrregularField();
+        else {
+            regularInField = (RegularField)inField;
+            indexProbeParams.setActive(false);
+            indexProbeParams.setAxis(regularInField.getDimNum() - 1);
+            float[] pos = indexProbeParams.getPosition();
+            for (int i = 0; i < regularInField.getDimNum(); i++) 
+                pos[i] = regularInField.getDims()[i] / 2.f;
+            indexProbeParams.setActive(true);
+            if (parameters.get(PROBE_TYPE) == INDEX)
+                probeField = IndexSlice1D.irregularSlice((RegularField)inField, 
+                                                         indexProbeParams.getAxis(), 
+                                                         indexProbeParams.getPosition());
+            else
+                probeField = linearProbe.getSliceField();
+        }
+
+        if (!newGraphedFieldSet && probeField != null) {
+            computeUI.setGraphedField(probeField);
+            newGraphedFieldSet = true;
+        }
+        doOutput();
     }
 }

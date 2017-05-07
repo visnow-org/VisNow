@@ -100,22 +100,22 @@ public class GUI extends javax.swing.JPanel
         jLabel1 = new javax.swing.JLabel();
         initMarginSlider = new javax.swing.JSlider();
         jLabel2 = new javax.swing.JLabel();
-        filler1 = new javax.swing.Box.Filler(new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 32767));
         jTabbedPane1 = new javax.swing.JTabbedPane();
         probePane = new javax.swing.JPanel();
         glyphControlPanel = new javax.swing.JPanel();
+        jPanel2 = new javax.swing.JPanel();
+        geomProbeSelector = new javax.swing.JRadioButton();
+        indexProbeSelector = new javax.swing.JRadioButton();
+        indexSlice1DGUI = new pl.edu.icm.visnow.lib.utils.lineProbe.IndexSlice1DGUI();
         jPanel5 = new javax.swing.JPanel();
         sliceAddButton = new javax.swing.JButton();
         sliceRemoveButton = new javax.swing.JButton();
         slicesClearButton = new javax.swing.JButton();
         showAccumulatedBox = new javax.swing.JCheckBox();
         jPanel1 = new javax.swing.JPanel();
-        jPanel2 = new javax.swing.JPanel();
-        geomProbeSelector = new javax.swing.JRadioButton();
-        indexProbeSelector = new javax.swing.JRadioButton();
-        indexSlice1DGUI = new pl.edu.icm.visnow.lib.utils.lineProbe.IndexSlice1DGUI();
         probeGraphsPanel = new javax.swing.JPanel();
         graphGUI = new pl.edu.icm.visnow.lib.utils.graphing.GUI();
+        filler1 = new javax.swing.Box.Filler(new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 32767));
 
         multiGraphPanel.setLayout(new java.awt.GridBagLayout());
 
@@ -189,12 +189,6 @@ public class GUI extends javax.swing.JPanel
         multiGraphPanel.add(jLabel2, gridBagConstraints);
 
         setLayout(new java.awt.GridBagLayout());
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 5;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
-        gridBagConstraints.weighty = 1.0;
-        add(filler1, gridBagConstraints);
 
         probePane.setLayout(new java.awt.GridBagLayout());
 
@@ -207,6 +201,40 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
         gridBagConstraints.weightx = 1.0;
         probePane.add(glyphControlPanel, gridBagConstraints);
+
+        jPanel2.setLayout(new java.awt.GridLayout(1, 0));
+
+        buttonGroup1.add(geomProbeSelector);
+        geomProbeSelector.setSelected(true);
+        geomProbeSelector.setText("geometric"); // NOI18N
+        geomProbeSelector.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                geomProbeSelectorActionPerformed(evt);
+            }
+        });
+        jPanel2.add(geomProbeSelector);
+
+        buttonGroup1.add(indexProbeSelector);
+        indexProbeSelector.setText("by index"); // NOI18N
+        indexProbeSelector.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                indexProbeSelectorActionPerformed(evt);
+            }
+        });
+        jPanel2.add(indexProbeSelector);
+
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 0;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
+        gridBagConstraints.weightx = 1.0;
+        probePane.add(jPanel2, gridBagConstraints);
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 1;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
+        gridBagConstraints.weightx = 1.0;
+        probePane.add(indexSlice1DGUI, gridBagConstraints);
 
         jPanel5.setLayout(new java.awt.GridLayout(4, 0));
 
@@ -256,39 +284,6 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.weighty = 1.0;
         probePane.add(jPanel1, gridBagConstraints);
 
-        jPanel2.setLayout(new java.awt.GridLayout(1, 0));
-
-        buttonGroup1.add(geomProbeSelector);
-        geomProbeSelector.setSelected(true);
-        geomProbeSelector.setText("geometric"); // NOI18N
-        geomProbeSelector.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                geomProbeSelectorActionPerformed(evt);
-            }
-        });
-        jPanel2.add(geomProbeSelector);
-
-        buttonGroup1.add(indexProbeSelector);
-        indexProbeSelector.setText("by index"); // NOI18N
-        indexProbeSelector.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                indexProbeSelectorActionPerformed(evt);
-            }
-        });
-        jPanel2.add(indexProbeSelector);
-
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 0;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
-        gridBagConstraints.weightx = 1.0;
-        probePane.add(jPanel2, gridBagConstraints);
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 1;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
-        probePane.add(indexSlice1DGUI, gridBagConstraints);
-
         jTabbedPane1.addTab("probe controls", probePane);
 
         probeGraphsPanel.setLayout(new java.awt.GridBagLayout());
@@ -306,6 +301,12 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         gridBagConstraints.weightx = 1.0;
         add(jTabbedPane1, gridBagConstraints);
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 5;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
+        gridBagConstraints.weighty = 1.0;
+        add(filler1, gridBagConstraints);
     }// </editor-fold>//GEN-END:initComponents
 
     
