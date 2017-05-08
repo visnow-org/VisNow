@@ -136,9 +136,6 @@ public class IrregularFieldWriter extends FieldWriter
                                 outBinary.writeDouble(ddata[j]);
                             break;
                         default:
-                            if (headerWriter != null) {
-                                headerWriter.close();
-                            }
                             LOGGER.error("Error writing field: invalid field type");
                             return false;
                     }
@@ -193,9 +190,6 @@ public class IrregularFieldWriter extends FieldWriter
                                     outBinary.writeDouble(ddata[j]);
                                 break;
                             default:
-                                if (headerWriter != null) {
-                                    headerWriter.close();
-                                }
                                 LOGGER.error("Error writing field: invalid field type");
                                 return false;
                         }
@@ -240,9 +234,6 @@ public class IrregularFieldWriter extends FieldWriter
             }
             outBinary.close();
         } catch (IOException e) {
-            if (headerWriter != null) {
-                headerWriter.close();
-            }
             LOGGER.error("Error writing field", e);
             return false;
         }
@@ -382,18 +373,12 @@ public class IrregularFieldWriter extends FieldWriter
                     da = irregularField.getComponent(i);
                     if (da.isNumeric()) {
                         if (!prepareColumns(da, boolArrs, byteArrs, shortArrs, intArrs, floatArrs, dblArrs, types, vlens, ind)) {
-                            if (headerWriter != null) {
-                                headerWriter.close();
-                            }
                             return false;
                         }
                     }
                 }
                 for (int k = 0; k < irregularField.getNNodes(); k++)
                     if (!printColumns(outA, nCols, boolArrs, byteArrs, shortArrs, intArrs, floatArrs, dblArrs, types, vlens, ind)) {
-                        if (headerWriter != null) {
-                            headerWriter.close();
-                        }
                         return false;
                     }
 
@@ -461,17 +446,11 @@ public class IrregularFieldWriter extends FieldWriter
                         if (!da.isNumeric() || !da.isTimestep(t))
                             continue;
                         if (!prepareColumns(da, boolArrs, byteArrs, shortArrs, intArrs, floatArrs, dblArrs, types, vlens, ind)) {
-                            if (headerWriter != null) {
-                                headerWriter.close();
-                            }
                             return false;
                         }
                     }
                     for (int k = 0; k < irregularField.getNNodes(); k++) {
                         if (!printColumns(outA, nCols, boolArrs, byteArrs, shortArrs, intArrs, floatArrs, dblArrs, types, vlens, ind)) {
-                            if (headerWriter != null) {
-                                headerWriter.close();
-                            }
                             return false;
                         }
                     }
@@ -551,9 +530,6 @@ public class IrregularFieldWriter extends FieldWriter
                         da = cellSet.getComponent(i);
                         if (da.isNumeric()) {
                             if (!prepareColumns(da, boolArrs, byteArrs, shortArrs, intArrs, floatArrs, dblArrs, types, vlens, ind)) {
-                                if (headerWriter != null) {
-                                    headerWriter.close();
-                                }
                                 return false;
                             }
                         }
@@ -561,9 +537,6 @@ public class IrregularFieldWriter extends FieldWriter
 
                     for (int j = 0; j < cellSet.getComponent(0).getNElements(); j++) {
                         if (!printColumns(outA, nCols, boolArrs, byteArrs, shortArrs, intArrs, floatArrs, dblArrs, types, vlens, ind)) {
-                            if (headerWriter != null) {
-                                headerWriter.close();
-                            }
                             return false;
                         }
                     }
@@ -571,9 +544,6 @@ public class IrregularFieldWriter extends FieldWriter
             }
             outA.close();
         } catch (IOException e) {
-            if (headerWriter != null) {
-                headerWriter.close();
-            }
             LOGGER.error("Error writing field", e);
             return false;
         }

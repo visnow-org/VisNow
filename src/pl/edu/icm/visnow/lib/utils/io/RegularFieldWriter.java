@@ -75,10 +75,10 @@ public class RegularFieldWriter extends FieldWriter
      * Creates a new instance of RegularFieldWriter.
      *
      * @param regularField input field
-     * @param headerFile     header file
-     * @param dataFile       data file
-     * @param asciiFormat    if true, then an ASCII file format is used  
-     * @param overwrite      if true, then existing header and data files will be overwritten
+     * @param headerFile   header file
+     * @param dataFile     data file
+     * @param asciiFormat  if true, then an ASCII file format is used
+     * @param overwrite    if true, then existing header and data files will be overwritten
      *
      * @throws FileAlreadyExistsException if overwrite == false and output files already exist.
      * @throws FileSystemException        if cannot write to output files.
@@ -115,7 +115,7 @@ public class RegularFieldWriter extends FieldWriter
                     long length = da.getNElements() * da.getVectorLength();
                     largeContentOutput.writeLargeArray(da.getRawArray(), 0, length);
                 }
-            } else
+            } else {
                 for (int step = 0; step < timeSteps.length; step++) {
                     float t = timeSteps[step];
                     headerWriter.println("timestep " + t);
@@ -139,11 +139,9 @@ public class RegularFieldWriter extends FieldWriter
                     }
                     headerWriter.println("end");
                 }
+            }
             largeContentOutput.close();
         } catch (IOException e) {
-            if (headerWriter != null) {
-                headerWriter.close();
-            }
             if (largeContentOutput != null) {
                 try {
                     largeContentOutput.close();
@@ -240,9 +238,6 @@ public class RegularFieldWriter extends FieldWriter
                                 dblArrs[iCol] = (double[]) regularField.getComponent(i).getRawArray().getData();
                                 break;
                             default:
-                                if (headerWriter != null) {
-                                    headerWriter.close();
-                                }
                                 if (contentWriter != null) {
                                     contentWriter.close();
                                 }
@@ -279,9 +274,6 @@ public class RegularFieldWriter extends FieldWriter
                                 ind[l] += vlens[l];
                                 break;
                             default:
-                                if (headerWriter != null) {
-                                    headerWriter.close();
-                                }
                                 if (contentWriter != null) {
                                     contentWriter.close();
                                 }
@@ -290,7 +282,7 @@ public class RegularFieldWriter extends FieldWriter
                         }
                     contentWriter.println();
                 }
-            } else
+            } else {
                 for (int step = 0; step < timeSteps.length; step++) {
                     float t = timeSteps[step];
                     headerWriter.println("timestep " + t);
@@ -373,9 +365,6 @@ public class RegularFieldWriter extends FieldWriter
                                     dblArrs[iCol] = ((DoubleDataArray) da).getRawArray(t).getDoubleData();
                                     break;
                                 default:
-                                    if (headerWriter != null) {
-                                        headerWriter.close();
-                                    }
                                     if (contentWriter != null) {
                                         contentWriter.close();
                                     }
@@ -412,9 +401,6 @@ public class RegularFieldWriter extends FieldWriter
                                     ind[l] += vlens[l];
                                     break;
                                 default:
-                                    if (headerWriter != null) {
-                                        headerWriter.close();
-                                    }
                                     if (contentWriter != null) {
                                         contentWriter.close();
                                     }
@@ -424,11 +410,9 @@ public class RegularFieldWriter extends FieldWriter
                         contentWriter.println();
                     }
                 }
+            }
             contentWriter.close();
         } catch (FileNotFoundException e) {
-            if (headerWriter != null) {
-                headerWriter.close();
-            }
             if (contentWriter != null) {
                 contentWriter.close();
             }
