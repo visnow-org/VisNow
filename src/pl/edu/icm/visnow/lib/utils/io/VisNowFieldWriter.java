@@ -91,7 +91,7 @@ public class VisNowFieldWriter
      * @param path   file path
      * @param format file format
      *
-     * @return true if the application can modify the file denoted by path and the user confirmed the existing file can be overwritten, false othereise.
+     * @return true if the application can modify the file denoted by path and the user confirmed the existing file can be overwritten, false otherwise.
      */
     public static boolean canWriteToOutputFile(String path, FieldWriterFileFormat format)
     {
