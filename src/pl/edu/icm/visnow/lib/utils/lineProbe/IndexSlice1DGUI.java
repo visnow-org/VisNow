@@ -295,8 +295,11 @@ public class IndexSlice1DGUI extends javax.swing.JPanel
         if (dims.length > 2) {
             kSlider.setMax(dims[2] - 1);
             kSlider.setVal(.5f * (dims[2] - 1));
-            kRadioButton.setEnabled(dims.length > 2);
         }
+        kRadioButton.setEnabled(dims.length > 2);
+        kSlider.setVisible(dims.length > 2);
+        iRadioButton.setSelected(true);
+        iSlider.setEnabled(false);
         params.setActive(true);
     }
 

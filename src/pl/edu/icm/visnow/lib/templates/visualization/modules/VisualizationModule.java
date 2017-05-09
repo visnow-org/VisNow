@@ -58,6 +58,7 @@ import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.pick.Pick3DListener
 import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.render.FrameRenderedListener;
 import pl.edu.icm.visnow.lib.types.VNGeometryObject;
 import pl.edu.icm.visnow.lib.utils.TimeStamper;
+import pl.edu.icm.visnow.lib.utils.events.MouseRestingListener;
 import pl.edu.icm.visnow.lib.utils.geometry2D.GeometryObject2DStruct;
 
 /**
@@ -220,6 +221,12 @@ public abstract class VisualizationModule extends ModuleCore implements RenderWi
         return parameters.getPick3DListener();
     }
 
+    @Override
+    public MouseRestingListener getMouseRestingListener()
+    {
+        return null;
+    }
+    
     public GeometryObject getOutObject()
     {
         return outObj;
@@ -237,6 +244,7 @@ public abstract class VisualizationModule extends ModuleCore implements RenderWi
 
     /**
      * Serializes parameters into one string.
+     * @return string containing values of presentation parameters
      */
     public String getPresentationParameterString()
     {

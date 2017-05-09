@@ -77,6 +77,8 @@ import pl.edu.icm.visnow.geometries.viewer3d.RenderingWindowInterface;
 import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.pick.PickEvent;
 import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.pick.PickListener;
 import pl.edu.icm.visnow.lib.templates.visualization.modules.RenderWindowListeningModule;
+import pl.edu.icm.visnow.lib.utils.events.MouseRestingEvent;
+import pl.edu.icm.visnow.lib.utils.events.MouseRestingListener;
 import pl.edu.icm.visnow.lib.utils.geometry2D.GeometryObject2DStruct;
 
 /**
@@ -652,6 +654,8 @@ public class GeometryObject implements GeometryParent, Comparable
                     renderingWindow.removeProjectionListener(creator.getProjectionListener());
                 if (creator.getFrameRenderedListener() != null)
                     renderingWindow.removeFrameRenderedListener(creator.getFrameRenderedListener());
+                if (creator.getMouseRestingListener() != null)
+                    renderingWindow.removeMouseRestingListener(creator.getMouseRestingListener());
                 this.renderingWindow = null;
             }
             if (renderingWindow != null)
@@ -663,6 +667,7 @@ public class GeometryObject implements GeometryParent, Comparable
                 renderingWindow.addLightDirectionListener(creator.getLightDirectionListener());
                 renderingWindow.addProjectionListener(creator.getProjectionListener());
                 renderingWindow.addFrameRenderedListener(creator.getFrameRenderedListener());
+                renderingWindow.addMouseRestingListener(creator.getMouseRestingListener());
             }
         } catch (Exception e) {
         }

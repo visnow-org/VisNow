@@ -578,4 +578,5 @@ public class VolumeRenderer extends VisualizationModule
         for (FieldPickListener listener : fieldPickListenerList)
             listener.pick3DChanged(e);
     }
+
 }

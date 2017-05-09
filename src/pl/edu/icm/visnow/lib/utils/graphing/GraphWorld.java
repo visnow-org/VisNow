@@ -125,6 +125,8 @@ public class GraphWorld  extends Geometry2D {
     
     protected boolean isMulti = false;
     
+    protected int sortedArgs = 0;
+    
     public GraphWorld(GraphParams params)
     {
         super();
@@ -236,6 +238,12 @@ public class GraphWorld  extends Geometry2D {
             for (int i = 0; i < dim; i++) 
                 args[i] = physXMin + d * (data.getFloat(i) - xMin);
         }
+        sortedArgs = (int)Math.signum(args[dim - 1] - args[0]);
+        for (int i = 1; i < dim; i++) 
+            if ((int)Math.signum(args[i] - args[i - 1]) != sortedArgs) {
+                sortedArgs = 0;
+                break;
+            }
         setArgData(params.getArgument(), args);
     }
 
@@ -362,13 +370,49 @@ public class GraphWorld  extends Geometry2D {
     
     public int[] computeLegendArea()
     {
-        
         fontHeight = (int) (height * params.getFontSize());
         gr.setFont(new java.awt.Font("Dialog", 0, fontHeight));
         FontMetrics fm = gr.getFontMetrics();
         graphLegendArea[0] = 2 * fontHeight + fm.stringWidth(longestCmpName);
         graphLegendArea[1] = values.length * (fontHeight + 3) + 10;
         return graphLegendArea;
+    }
+    
+    private int lastIX = -1, lastIY = -1;
+    
+    public void showTooltip(int ix, int iy)
+    {
+        if (ix < origX || ix > origX + graphWidth ||
+            iy < origY - graphHeight || iy > origY ||
+            ix == lastIX && iy == lastIY)
+            return;
+        lastIX = ix;
+        lastIY = iy;
+        float[] v = fromScr(ix, iy);
+        System.out.printf("at [%4d %4d] val = [%5.2f, %5.2f]%n", ix, iy, v[0], v[1]);
+        if (sortedArgs == 0)
+            return;
+        float arg = params.vertical() ? v[1] : v[0];
+        int index = java.util.Arrays.binarySearch(args, arg);
+        if (index >= 0)
+            for (int i = 0; i < values.length; i++) 
+                System.out.println(valueNames[i] + " = " + values[i][index]);
+        else {
+            int k = -(index + 1);
+            float t = 0;
+            if (k >= args.length - 1) 
+                k -= 1;
+            else if (k > 0) {
+                t = (arg - args[k - 1]) / (args[k] - args[k - 1]);
+            }
+            if (k == 0) 
+                for (int i = 0; i < values.length; i++) 
+                    System.out.println(valueNames[i] + " = " + values[i][k] + ", ");
+            else
+                for (int i = 0; i < values.length; i++) 
+                    System.out.println(valueNames[i] + " = " + (t * values[i][k] + (1 - t) * values[i][k - 1]) + ", ");
+        }
+            
     }
 
     private void prepareGraph()
@@ -577,6 +621,11 @@ public class GraphWorld  extends Geometry2D {
     private int[] toScr(float x, float y)
     {
         return new int[] {(int)(origX + (x - graphHMin) * dh), (int)(origY - (y - graphVMin) * dv)};
+    }
+    
+    private float[] fromScr(int ix, int iy)
+    {
+        return new float[] {(ix - origX) / dh + graphHMin, (origY - iy) / dv + graphVMin};
     }
 
     private void drawGraphs()

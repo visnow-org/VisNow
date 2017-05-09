@@ -39,7 +39,6 @@
 package pl.edu.icm.visnow.lib.basic.mappers.Graph;
 
 import javax.swing.event.ChangeEvent;
-import javax.swing.event.ChangeListener;
 import pl.edu.icm.jscic.Field;
 import pl.edu.icm.jscic.RegularField;
 import pl.edu.icm.visnow.engine.core.InputEgg;
@@ -51,6 +50,8 @@ import pl.edu.icm.visnow.lib.templates.visualization.modules.VisualizationModule
 import pl.edu.icm.visnow.lib.types.VNField;
 import pl.edu.icm.visnow.lib.types.VNGeometryObject;
 import pl.edu.icm.visnow.lib.utils.SwingInstancer;
+import pl.edu.icm.visnow.lib.utils.events.MouseRestingEvent;
+import pl.edu.icm.visnow.lib.utils.events.MouseRestingListener;
 import pl.edu.icm.visnow.lib.utils.graphing.*;
 
 /**
@@ -88,7 +89,26 @@ public class GraphObject extends VisualizationModule
             }
         }
     };
+    
+    protected MouseRestingListener toolTipListener = new MouseRestingListener(){
+        @Override
+        public void mouseResting(MouseRestingEvent e)
+        {
+            graphWorld.showTooltip(e.getX(), e.getY());
+        }
 
+        @Override
+        public void stateChanged(ChangeEvent e)
+        {
+        }
+    };
+
+    @Override
+    public MouseRestingListener getMouseRestingListener()
+    {
+        return toolTipListener;
+    }
+    
     public GraphObject()
     {
         parameters = params = new GraphParams();
