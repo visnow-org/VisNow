@@ -40,6 +40,7 @@
 package pl.edu.icm.visnow.lib.wavelets.MexicanHat;
 
 import javax.swing.JFrame;
+import javax.swing.SpinnerNumberModel;
 import javax.swing.SwingUtilities;
 import javax.swing.WindowConstants;
 import pl.edu.icm.visnow.engine.core.ParameterProxy;
@@ -71,7 +72,7 @@ public class GUI extends javax.swing.JPanel
 
     void updateGUI(ParameterProxy p)
     {
-        sizeSlider.setValue(p.get(SIZE));
+        sizeSpinner.setValue(p.get(SIZE));
     }
 
     /**
@@ -82,12 +83,12 @@ public class GUI extends javax.swing.JPanel
      */
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
-    private void initComponents() {
+    private void initComponents()
+    {
         java.awt.GridBagConstraints gridBagConstraints;
 
         jLabel1 = new javax.swing.JLabel();
         filler1 = new javax.swing.Box.Filler(new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 32767));
-        sizeSlider = new javax.swing.JSlider();
         jLabel2 = new javax.swing.JLabel();
         scaleSlider = new javax.swing.JSlider();
         shiftSlider = new pl.edu.icm.visnow.gui.widgets.FloatSlider();
@@ -95,11 +96,12 @@ public class GUI extends javax.swing.JPanel
         jCheckBox1 = new javax.swing.JCheckBox();
         jPanel1 = new javax.swing.JPanel();
         jLabel4 = new javax.swing.JLabel();
-        sizeSlider1 = new javax.swing.JSlider();
         jLabel5 = new javax.swing.JLabel();
         scaleSlider1 = new javax.swing.JSlider();
         shiftSlider1 = new pl.edu.icm.visnow.gui.widgets.FloatSlider();
         jLabel6 = new javax.swing.JLabel();
+        sizeSpinner1 = new javax.swing.JSpinner();
+        sizeSpinner = new javax.swing.JSpinner();
 
         setBorder(javax.swing.BorderFactory.createEmptyBorder(4, 4, 4, 4));
         setLayout(new java.awt.GridBagLayout());
@@ -120,28 +122,6 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.weighty = 1.0;
         add(filler1, gridBagConstraints);
 
-        sizeSlider.setMajorTickSpacing(500);
-        sizeSlider.setMaximum(4000);
-        sizeSlider.setMinimum(500);
-        sizeSlider.setMinorTickSpacing(200);
-        sizeSlider.setPaintLabels(true);
-        sizeSlider.setPaintTicks(true);
-        sizeSlider.setSnapToTicks(true);
-        sizeSlider.setValue(3000);
-        sizeSlider.setName("sizeSlider"); // NOI18N
-        sizeSlider.addChangeListener(new javax.swing.event.ChangeListener() {
-            public void stateChanged(javax.swing.event.ChangeEvent evt) {
-                sizeSliderStateChanged(evt);
-            }
-        });
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 1;
-        gridBagConstraints.gridy = 0;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        gridBagConstraints.weightx = 0.7;
-        gridBagConstraints.insets = new java.awt.Insets(0, 1, 0, 0);
-        add(sizeSlider, gridBagConstraints);
-
         jLabel2.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
         jLabel2.setText("scale:");
         jLabel2.setName("jLabel2"); // NOI18N
@@ -157,8 +137,10 @@ public class GUI extends javax.swing.JPanel
         scaleSlider.setPaintTicks(true);
         scaleSlider.setValue(0);
         scaleSlider.setName("scaleSlider"); // NOI18N
-        scaleSlider.addChangeListener(new javax.swing.event.ChangeListener() {
-            public void stateChanged(javax.swing.event.ChangeEvent evt) {
+        scaleSlider.addChangeListener(new javax.swing.event.ChangeListener()
+        {
+            public void stateChanged(javax.swing.event.ChangeEvent evt)
+            {
                 scaleSliderStateChanged(evt);
             }
         });
@@ -173,8 +155,10 @@ public class GUI extends javax.swing.JPanel
         shiftSlider.setMin(-3.0F);
         shiftSlider.setName("shiftSlider"); // NOI18N
         shiftSlider.setVal(0.0F);
-        shiftSlider.addChangeListener(new javax.swing.event.ChangeListener() {
-            public void stateChanged(javax.swing.event.ChangeEvent evt) {
+        shiftSlider.addChangeListener(new javax.swing.event.ChangeListener()
+        {
+            public void stateChanged(javax.swing.event.ChangeEvent evt)
+            {
                 shiftSliderStateChanged(evt);
             }
         });
@@ -194,8 +178,10 @@ public class GUI extends javax.swing.JPanel
 
         jCheckBox1.setText("2D");
         jCheckBox1.setName("jCheckBox1"); // NOI18N
-        jCheckBox1.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
+        jCheckBox1.addActionListener(new java.awt.event.ActionListener()
+        {
+            public void actionPerformed(java.awt.event.ActionEvent evt)
+            {
                 jCheckBox1ActionPerformed(evt);
             }
         });
@@ -217,28 +203,6 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         jPanel1.add(jLabel4, gridBagConstraints);
 
-        sizeSlider1.setMajorTickSpacing(500);
-        sizeSlider1.setMaximum(4000);
-        sizeSlider1.setMinimum(500);
-        sizeSlider1.setMinorTickSpacing(200);
-        sizeSlider1.setPaintLabels(true);
-        sizeSlider1.setPaintTicks(true);
-        sizeSlider1.setSnapToTicks(true);
-        sizeSlider1.setValue(500);
-        sizeSlider1.setName("sizeSlider1"); // NOI18N
-        sizeSlider1.addChangeListener(new javax.swing.event.ChangeListener() {
-            public void stateChanged(javax.swing.event.ChangeEvent evt) {
-                sizeSlider1StateChanged(evt);
-            }
-        });
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 1;
-        gridBagConstraints.gridy = 0;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        gridBagConstraints.weightx = 0.7;
-        gridBagConstraints.insets = new java.awt.Insets(9, 1, 0, 0);
-        jPanel1.add(sizeSlider1, gridBagConstraints);
-
         jLabel5.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
         jLabel5.setText("scale:");
         jLabel5.setName("jLabel5"); // NOI18N
@@ -254,8 +218,10 @@ public class GUI extends javax.swing.JPanel
         scaleSlider1.setPaintTicks(true);
         scaleSlider1.setValue(0);
         scaleSlider1.setName("scaleSlider1"); // NOI18N
-        scaleSlider1.addChangeListener(new javax.swing.event.ChangeListener() {
-            public void stateChanged(javax.swing.event.ChangeEvent evt) {
+        scaleSlider1.addChangeListener(new javax.swing.event.ChangeListener()
+        {
+            public void stateChanged(javax.swing.event.ChangeEvent evt)
+            {
                 scaleSlider1StateChanged(evt);
             }
         });
@@ -270,8 +236,10 @@ public class GUI extends javax.swing.JPanel
         shiftSlider1.setMin(-3.0F);
         shiftSlider1.setName("shiftSlider1"); // NOI18N
         shiftSlider1.setVal(0.0F);
-        shiftSlider1.addChangeListener(new javax.swing.event.ChangeListener() {
-            public void stateChanged(javax.swing.event.ChangeEvent evt) {
+        shiftSlider1.addChangeListener(new javax.swing.event.ChangeListener()
+        {
+            public void stateChanged(javax.swing.event.ChangeEvent evt)
+            {
                 shiftSlider1StateChanged(evt);
             }
         });
@@ -289,23 +257,56 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.gridy = 2;
         jPanel1.add(jLabel6, gridBagConstraints);
 
+        sizeSpinner1.setModel(new SpinnerNumberModel(500, 100, 2000, 100));
+        sizeSpinner1.setMinimumSize(new java.awt.Dimension(27, 22));
+        sizeSpinner1.setName("sizeSpinner1"); // NOI18N
+        sizeSpinner1.setPreferredSize(new java.awt.Dimension(27, 24));
+        sizeSpinner1.addChangeListener(new javax.swing.event.ChangeListener()
+        {
+            public void stateChanged(javax.swing.event.ChangeEvent evt)
+            {
+                sizeSpinner1StateChanged(evt);
+            }
+        });
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 1;
+        gridBagConstraints.gridy = 0;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        gridBagConstraints.weightx = 1.0;
+        gridBagConstraints.insets = new java.awt.Insets(7, 7, 7, 7);
+        jPanel1.add(sizeSpinner1, gridBagConstraints);
+
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
         gridBagConstraints.gridy = 4;
         gridBagConstraints.gridwidth = 2;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         add(jPanel1, gridBagConstraints);
+
+        sizeSpinner.setModel(new SpinnerNumberModel(3000, 1000, 10000, 500));
+        sizeSpinner.setMinimumSize(new java.awt.Dimension(27, 22));
+        sizeSpinner.setName("sizeSpinner"); // NOI18N
+        sizeSpinner.setPreferredSize(new java.awt.Dimension(27, 24));
+        sizeSpinner.addChangeListener(new javax.swing.event.ChangeListener()
+        {
+            public void stateChanged(javax.swing.event.ChangeEvent evt)
+            {
+                sizeSpinnerStateChanged(evt);
+            }
+        });
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 1;
+        gridBagConstraints.gridy = 0;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        gridBagConstraints.weightx = 1.0;
+        gridBagConstraints.insets = new java.awt.Insets(7, 7, 7, 7);
+        add(sizeSpinner, gridBagConstraints);
     }// </editor-fold>//GEN-END:initComponents
 
     private void sizeSliderUserChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_sizeSliderUserChangeAction
     {//GEN-HEADEREND:event_sizeSliderUserChangeAction
-        parameters.set(SIZE, (Integer) sizeSlider.getValue());
+        
     }//GEN-LAST:event_sizeSliderUserChangeAction
-
-    private void sizeSliderStateChanged(javax.swing.event.ChangeEvent evt) {//GEN-FIRST:event_sizeSliderStateChanged
-        if (parameters != null && !sizeSlider.getValueIsAdjusting())
-            parameters.set(SIZE, sizeSlider.getValue());
-    }//GEN-LAST:event_sizeSliderStateChanged
 
     private void scaleSliderStateChanged(javax.swing.event.ChangeEvent evt) {//GEN-FIRST:event_scaleSliderStateChanged
         if (parameters != null && !scaleSlider.getValueIsAdjusting())
@@ -316,11 +317,6 @@ public class GUI extends javax.swing.JPanel
         if (parameters != null && !shiftSlider.isAdjusting())
             parameters.set(SHIFT, shiftSlider.getVal()); 
     }//GEN-LAST:event_shiftSliderStateChanged
-
-    private void sizeSlider1StateChanged(javax.swing.event.ChangeEvent evt) {//GEN-FIRST:event_sizeSlider1StateChanged
-        if (parameters != null && !sizeSlider1.getValueIsAdjusting())
-            parameters.set(SIZE1, sizeSlider1.getValue());
-    }//GEN-LAST:event_sizeSlider1StateChanged
 
     private void scaleSlider1StateChanged(javax.swing.event.ChangeEvent evt) {//GEN-FIRST:event_scaleSlider1StateChanged
         if (parameters != null && !scaleSlider1.getValueIsAdjusting())
@@ -336,12 +332,22 @@ public class GUI extends javax.swing.JPanel
         jPanel1.setVisible(jCheckBox1.isSelected());
         if (parameters != null) {
             if (jCheckBox1.isSelected()) {
-                sizeSlider.setValue(500);
-                sizeSlider1.setValue(500);
+                sizeSpinner.setValue(500);
+                sizeSpinner1.setValue(500);
             }
             parameters.set(TWODIM, jCheckBox1.isSelected());
         }
     }//GEN-LAST:event_jCheckBox1ActionPerformed
+
+    private void sizeSpinnerStateChanged(javax.swing.event.ChangeEvent evt)//GEN-FIRST:event_sizeSpinnerStateChanged
+    {//GEN-HEADEREND:event_sizeSpinnerStateChanged
+        parameters.set(SIZE, (Integer) sizeSpinner.getValue());
+    }//GEN-LAST:event_sizeSpinnerStateChanged
+
+    private void sizeSpinner1StateChanged(javax.swing.event.ChangeEvent evt)//GEN-FIRST:event_sizeSpinner1StateChanged
+    {//GEN-HEADEREND:event_sizeSpinner1StateChanged
+        parameters.set(SIZE1, (Integer) sizeSpinner.getValue());
+    }//GEN-LAST:event_sizeSpinner1StateChanged
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.Box.Filler filler1;
@@ -357,8 +363,8 @@ public class GUI extends javax.swing.JPanel
     private javax.swing.JSlider scaleSlider1;
     private pl.edu.icm.visnow.gui.widgets.FloatSlider shiftSlider;
     private pl.edu.icm.visnow.gui.widgets.FloatSlider shiftSlider1;
-    private javax.swing.JSlider sizeSlider;
-    private javax.swing.JSlider sizeSlider1;
+    private javax.swing.JSpinner sizeSpinner;
+    private javax.swing.JSpinner sizeSpinner1;
     // End of variables declaration//GEN-END:variables
     public static void main(String[] args)
     {

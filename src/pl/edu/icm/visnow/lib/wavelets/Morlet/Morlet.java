@@ -137,22 +137,44 @@ public class Morlet extends OutFieldVisualizationModule
             if (parameters.get(COMPLEX)) {
                 float[] v = new float[3 * n];
                 Arrays.fill(v, 0);
+                double norm = 0;
                 for (int i = 0; i < n; i++) {
                     float x = crds[3 * i] = -5 + i * dx;
                     float u = (x - shift) * scale;
                     v[3 * i + 1] = (float)(Math.cos(2 * Math.PI * freq * u) * Math.exp(- u * u / (2 * s * s)));
                     v[3 * i + 2] = (float)(Math.sin(2 * Math.PI * freq * u) * Math.exp(- u * u / (2 * s * s)));
+                    norm += Math.exp(- u * u / (s * s));
+                }
+                float fnorm = 1 / (float)Math.sqrt(norm * dx);
+                float min = Float.MAX_VALUE;
+                float max = -Float.MAX_VALUE;
+                
+                for (int i = 0; i < 3 * n; i++) {
+                    v[i] *= fnorm;
+                    if (v[i] > max) max = v[i];
+                    if (v[i] < min) min = v[i];
                 }
                 outRegularField.addComponent(DataArray.create(v, 3, "Complex_Morlet").preferredRange(0, 1));
             } else { 
                 float[] v = new float[n];
                 Arrays.fill(v, 0);
+                double norm = 0;
                 for (int i = 0; i < n; i++) {
                     float x = crds[3 * i] = -5 + i * dx;
                     float u = (x - shift) * scale;
                     v[i] = (float)(Math.cos(2 * Math.PI * freq * u) * Math.exp(- u * u / (2 * s * s)));
+                    norm += v[i] * v[i];
                 }
-                outRegularField.addComponent(DataArray.create(v, 1, "Real_Morlet").preferredRange(0, 1));
+                float fnorm = 1 / (float)Math.sqrt(norm * dx);
+                float min = Float.MAX_VALUE;
+                float max = -Float.MAX_VALUE;
+                
+                for (int i = 0; i < n; i++) {
+                    v[i] *= fnorm;
+                    if (v[i] > max) max = v[i];
+                    if (v[i] < min) min = v[i];
+                }
+                outRegularField.addComponent(DataArray.create(v, 1, "Real_Morlet").preferredRange(min, max));
             }
             outRegularField.setCoords(new FloatLargeArray(crds), 0);
             setOutputValue("outField", new VNRegularField(outRegularField));

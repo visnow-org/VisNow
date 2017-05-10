@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<module name="wavelet spectrum" class="Spectrum">
+    <inputs>
+        <input name="inField" type="pl.edu.icm.visnow.lib.types.VNRegularField" modifiers="NECESSARY:TRIGGERING">
+            <acceptor>
+                <param name="NDIMS" value="1"/>
+            </acceptor>
+        </input>
+    </inputs>
+    <outputs>
+        <output name="outField" type="pl.edu.icm.visnow.lib.types.VNRegularField">
+            <schema>
+                <param name="NDIMS" value="2"/>
+                <param name="AFFINE" value="true"/>
+            </schema>
+        </output>
+        <geometryOutput/>
+    </outputs>
+    <description value="computes spectrum of 1D function with test wavelets"/>
+</module>
+

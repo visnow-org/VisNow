@@ -142,7 +142,7 @@ public class MexicanHat extends OutFieldVisualizationModule
                 v[i] = (float)(Math.exp(- u * u / 2) * (1 - u * u) * Math.sqrt(scale));
             }
             outRegularField.setCoords(new FloatLargeArray(crds), 0);
-            outRegularField.addComponent(DataArray.create(v, 1, "hat"));
+            outRegularField.addComponent(DataArray.create(v, 1, String.format("Mexican_Hat__scale_%d__shift_%3.1f", scale, shift)));
             setOutputValue("outField", new VNRegularField(outRegularField));
             outField = outRegularField;
         }
@@ -169,7 +169,6 @@ public class MexicanHat extends OutFieldVisualizationModule
                     val[l] = (float)(Math.exp(- (u * u + v * v) / 2) * (1 - u * u - v * v) * Math.sqrt(scale * scale1));
                 }
             outRegularField.setCoords(new FloatLargeArray(crds), 0);
-            outRegularField.addComponent(DataArray.create(val, 1, "hat"));
             setOutputValue("outField", new VNRegularField(outRegularField));
             outField = outRegularField;
         }
