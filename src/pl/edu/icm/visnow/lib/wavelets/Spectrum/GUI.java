@@ -83,8 +83,7 @@ public class GUI extends javax.swing.JPanel
      */
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
-    private void initComponents()
-    {
+    private void initComponents() {
         java.awt.GridBagConstraints gridBagConstraints;
 
         jLabel1 = new javax.swing.JLabel();
@@ -139,10 +138,8 @@ public class GUI extends javax.swing.JPanel
         sizeSpinner.setMinimumSize(new java.awt.Dimension(27, 22));
         sizeSpinner.setName("sizeSpinner"); // NOI18N
         sizeSpinner.setPreferredSize(new java.awt.Dimension(27, 24));
-        sizeSpinner.addChangeListener(new javax.swing.event.ChangeListener()
-        {
-            public void stateChanged(javax.swing.event.ChangeEvent evt)
-            {
+        sizeSpinner.addChangeListener(new javax.swing.event.ChangeListener() {
+            public void stateChanged(javax.swing.event.ChangeEvent evt) {
                 sizeSpinnerStateChanged(evt);
             }
         });
@@ -155,19 +152,17 @@ public class GUI extends javax.swing.JPanel
         add(sizeSpinner, gridBagConstraints);
 
         minFreqSlider.setFieldType(pl.edu.icm.visnow.gui.components.NumericTextField.FieldType.FLOAT);
-        minFreqSlider.setGlobalMax(10);
-        minFreqSlider.setGlobalMin(.01);
-        minFreqSlider.setMax(10);
-        minFreqSlider.setMin(.01);
-        minFreqSlider.setValue(1);
+        minFreqSlider.setGlobalMax(1);
+        minFreqSlider.setGlobalMin(.001);
+        minFreqSlider.setMax(1);
+        minFreqSlider.setMin(.001);
+        minFreqSlider.setScaleType(pl.edu.icm.visnow.gui.widgets.ExtendedSlider.ScaleType.LOGARITHMIC);
+        minFreqSlider.setValue(.01);
         minFreqSlider.setName("minFreqSlider"); // NOI18N
-        minFreqSlider.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener()
-        {
-            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
-            {
+        minFreqSlider.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener() {
+            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt) {
             }
-            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
-            {
+            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt) {
                 minFreqSliderUserAction(evt);
             }
         });
@@ -179,20 +174,17 @@ public class GUI extends javax.swing.JPanel
         add(minFreqSlider, gridBagConstraints);
 
         maxFreqSlider.setFieldType(pl.edu.icm.visnow.gui.components.NumericTextField.FieldType.FLOAT);
-        maxFreqSlider.setGlobalMax(10000);
-        maxFreqSlider.setGlobalMin(10);
-        maxFreqSlider.setMax(10000);
-        maxFreqSlider.setMin(10
-        );
-        maxFreqSlider.setValue(100);
+        maxFreqSlider.setGlobalMax(100);
+        maxFreqSlider.setGlobalMin(1);
+        maxFreqSlider.setMax(100);
+        maxFreqSlider.setMin(1);
+        maxFreqSlider.setScaleType(pl.edu.icm.visnow.gui.widgets.ExtendedSlider.ScaleType.LOGARITHMIC);
+        maxFreqSlider.setValue(10);
         maxFreqSlider.setName("maxFreqSlider"); // NOI18N
-        maxFreqSlider.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener()
-        {
-            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
-            {
+        maxFreqSlider.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener() {
+            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt) {
             }
-            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
-            {
+            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt) {
                 maxFreqSliderUserAction(evt);
             }
         });
@@ -212,10 +204,8 @@ public class GUI extends javax.swing.JPanel
 
         typeCombo.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Haar", "Morlet", "MexicanHat" }));
         typeCombo.setName("typeCombo"); // NOI18N
-        typeCombo.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        typeCombo.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 typeComboActionPerformed(evt);
             }
         });
@@ -240,10 +230,8 @@ public class GUI extends javax.swing.JPanel
         freqSlider.setPaintTicks(true);
         freqSlider.setValue(1);
         freqSlider.setName("freqSlider"); // NOI18N
-        freqSlider.addChangeListener(new javax.swing.event.ChangeListener()
-        {
-            public void stateChanged(javax.swing.event.ChangeEvent evt)
-            {
+        freqSlider.addChangeListener(new javax.swing.event.ChangeListener() {
+            public void stateChanged(javax.swing.event.ChangeEvent evt) {
                 freqSliderStateChanged(evt);
             }
         });

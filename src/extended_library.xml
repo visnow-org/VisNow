@@ -157,5 +157,6 @@
         <core package="pl.edu.icm.visnow.lib.wavelets.Morlet"/>
         <core package="pl.edu.icm.visnow.lib.wavelets.Test1D"/>
         <core package="pl.edu.icm.visnow.lib.wavelets.Spectrum"/>
+        <core package="pl.edu.icm.visnow.lib.wavelets.HaarSpectrum"/>
     </folder>
 </library>

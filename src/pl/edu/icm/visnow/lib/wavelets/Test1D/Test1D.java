@@ -94,7 +94,8 @@ public class Test1D extends OutFieldVisualizationModule
     protected Parameter[] createDefaultParameters()
     {
         return new Parameter[]{
-            new Parameter<>(SIZE, 3000)};
+            new Parameter<>(SIZE, 3000),
+            new Parameter<>(TYPE, 0)};
     }
 
     @Override
@@ -102,17 +103,7 @@ public class Test1D extends OutFieldVisualizationModule
     {
         return true;
     }
-
-    public void createTestPoints(Parameters p)
-    {
-    }
-
-    @Override
-    protected void notifySwingGUIs(pl.edu.icm.visnow.engine.core.ParameterProxy clonedParameterProxy, boolean resetFully, boolean setRunButtonPending)
-    {
-        computeUI.updateGUI(clonedParameterProxy);
-    }
-
+    
     @Override
     public void onActive()
     {
@@ -128,22 +119,31 @@ public class Test1D extends OutFieldVisualizationModule
             float[] v =new float[n];
             float[] crds = new float[3 * n];
             Arrays.fill(crds, 0);
-            for (int i = 0; i < n; i++) {
-                float u = crds[3 * i] = -4 + i * dx;
-//                if (u < 0)
-//                    v[i] = 4 * (float)(-Math.cos(u * u * u) + (6 + u) * Math.cos(Math.PI * u * u) + Math.random());
-//                else
-//                    v[i] = 4 * (float)(Math.sin(Math.PI * u) + (1 - u * u / 30) * Math.sin(Math.PI * u * u) + Math.random() - 2);
-                if (u < 2.f/61)
-                    v[i] = 0;
-                else if (u < 2)
-                    v[i] = (float)Math.sin(Math.PI / u);
-                else if (u < 3)
-                    v[i] = 1;
-                else if (u < 4)
-                    v[i] = .5f + (float)(Math.cos((u - 3) * Math.PI) / 2);
-                else 
-                    v[i] = 0;
+            switch (parameters.get(TYPE)) {
+                case 0:
+                    for (int i = 0; i < n; i++) {
+                        float u = crds[3 * i] = -4 + i * dx;
+                        if (u < 2.f/61)
+                            v[i] = 0;
+                        else if (u < 2)
+                            v[i] = (float)Math.sin(Math.PI / u);
+                        else if (u < 3)
+                            v[i] = 1;
+                        else if (u < 4)
+                            v[i] = .5f + (float)(Math.cos((u - 3) * Math.PI) / 2);
+                        else 
+                            v[i] = 0;
+                    }
+                    break;
+                case 1:
+                    for (int i = 0; i < n; i++) {
+                        float u = crds[3 * i] = -4 + i * dx;
+                        if (u < 0)
+                            v[i] = 4 * (float)(-Math.cos(u * u * u) + (6 + u) * Math.cos(Math.PI * u * u));
+                        else
+                            v[i] = 4 * (float)(Math.sin(Math.PI * u) + (1 - u * u / 30) * Math.sin(Math.PI * u * u) - 2);
+                    }
+                    break;
             }
             outRegularField.setCoords(new FloatLargeArray(crds), 0);
             outRegularField.addComponent(DataArray.create(v, 1, "hat"));

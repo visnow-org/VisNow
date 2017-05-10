@@ -109,17 +109,18 @@ public class Spectrum extends OutFieldVisualizationModule
         float[][] outAffine = new float[4][3];
         for (int i = 0; i < outAffine.length; i++)
             System.arraycopy(inAffine[i], 0, outAffine[i], 0, 3);
-        outAffine[1][1] = outAffine[0][0];
+        outAffine[1][1] = outAffine[0][0] * n / (2.f * nFreq);
         double dx = outAffine[0][0];
         outRegularField.setAffine(outAffine);
         float[] inVal = inField.getComponent(0).getRawArray().getFloatData();
         float[] outVal = new float[n * nFreq];
         double[] kernel = new double[2 * n];
-        for (int ifr = 0, l = 0; ifr < parameters.get(SIZE); ifr++) {
+        for (int ifr = 0, l = 0; ifr < nFreq; ifr++) {
             double scale = Math.exp(ifr / (nFreq - 1.) * 
                                    (Math.log(parameters.get(FMAX)) - Math.log(parameters.get(FMIN))))* 
-                                    parameters.get(FMIN);       
-            System.out.printf("%3d %7.4f%n", ifr, scale);
+                                    parameters.get(FMIN);  
+            if (ifr % 10 == 0)
+                System.out.printf("%3d %7.4f%n", ifr, scale);
             switch (parameters.get(TYPE)) {
                 case HAAR:
                     for (int i = 0; i < n; i++) {
@@ -194,7 +195,7 @@ public class Spectrum extends OutFieldVisualizationModule
         }
 
         update();
-            
+        setOutputValue("outField", new VNRegularField(outRegularField));
         prepareOutputGeometry();
         show();
     }

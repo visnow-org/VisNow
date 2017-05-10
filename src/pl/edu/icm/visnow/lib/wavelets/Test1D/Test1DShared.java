@@ -47,5 +47,6 @@ import pl.edu.icm.visnow.engine.core.ParameterName;
  */
 public class Test1DShared
 {
+    static final ParameterName<Integer> TYPE = new ParameterName("type");
     static final ParameterName<Integer> SIZE = new ParameterName("size");
 }

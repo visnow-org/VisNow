@@ -42,7 +42,6 @@ package pl.edu.icm.visnow.lib.wavelets.Test1D;
 import javax.swing.JFrame;
 import javax.swing.SwingUtilities;
 import javax.swing.WindowConstants;
-import pl.edu.icm.visnow.engine.core.ParameterProxy;
 import pl.edu.icm.visnow.engine.core.Parameters;
 import static pl.edu.icm.visnow.lib.wavelets.Test1D.Test1DShared.*;
 import pl.edu.icm.visnow.system.main.VisNow;
@@ -69,11 +68,6 @@ public class GUI extends javax.swing.JPanel
         this.parameters = parameters;
     }
 
-    void updateGUI(ParameterProxy p)
-    {
-        sizeSlider.setValue(p.get(SIZE));
-    }
-
     /**
      * This method is called from within the constructor to
      * initialize the form.
@@ -87,8 +81,10 @@ public class GUI extends javax.swing.JPanel
 
         jLabel1 = new javax.swing.JLabel();
         filler1 = new javax.swing.Box.Filler(new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 32767));
-        sizeSlider = new javax.swing.JSlider();
         jLabel3 = new javax.swing.JLabel();
+        sizeSpinner = new javax.swing.JSpinner();
+        typeCombo = new javax.swing.JComboBox<>();
+        jLabel2 = new javax.swing.JLabel();
 
         setBorder(javax.swing.BorderFactory.createEmptyBorder(4, 4, 4, 4));
         setLayout(new java.awt.GridBagLayout());
@@ -98,8 +94,9 @@ public class GUI extends javax.swing.JPanel
         jLabel1.setName("jLabel1"); // NOI18N
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 0;
+        gridBagConstraints.gridy = 1;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        gridBagConstraints.weightx = 0.3;
         add(jLabel1, gridBagConstraints);
 
         filler1.setName("filler1"); // NOI18N
@@ -109,53 +106,68 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.weighty = 1.0;
         add(filler1, gridBagConstraints);
 
-        sizeSlider.setMajorTickSpacing(2000);
-        sizeSlider.setMaximum(20000);
-        sizeSlider.setMinimum(2000);
-        sizeSlider.setMinorTickSpacing(500);
-        sizeSlider.setPaintLabels(true);
-        sizeSlider.setPaintTicks(true);
-        sizeSlider.setSnapToTicks(true);
-        sizeSlider.setValue(3000);
-        sizeSlider.setMaximumSize(new java.awt.Dimension(32767, 47));
-        sizeSlider.setMinimumSize(new java.awt.Dimension(36, 47));
-        sizeSlider.setName("sizeSlider"); // NOI18N
-        sizeSlider.setPreferredSize(new java.awt.Dimension(200, 47));
-        sizeSlider.addChangeListener(new javax.swing.event.ChangeListener() {
+        jLabel3.setName("jLabel3"); // NOI18N
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 2;
+        add(jLabel3, gridBagConstraints);
+
+        sizeSpinner.setModel(new javax.swing.SpinnerNumberModel(2000, 500, 10000, 1000));
+        sizeSpinner.setName("sizeSpinner"); // NOI18N
+        sizeSpinner.addChangeListener(new javax.swing.event.ChangeListener() {
             public void stateChanged(javax.swing.event.ChangeEvent evt) {
-                sizeSliderStateChanged(evt);
+                sizeSpinnerStateChanged(evt);
+            }
+        });
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 1;
+        gridBagConstraints.gridy = 1;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        gridBagConstraints.weightx = 1.0;
+        add(sizeSpinner, gridBagConstraints);
+
+        typeCombo.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "type0", "type1" }));
+        typeCombo.setName("typeCombo"); // NOI18N
+        typeCombo.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                typeComboActionPerformed(evt);
             }
         });
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 1;
         gridBagConstraints.gridy = 0;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        gridBagConstraints.weightx = 0.7;
-        gridBagConstraints.insets = new java.awt.Insets(0, 1, 0, 0);
-        add(sizeSlider, gridBagConstraints);
+        add(typeCombo, gridBagConstraints);
 
-        jLabel3.setName("jLabel3"); // NOI18N
+        jLabel2.setText("type");
+        jLabel2.setName("jLabel2"); // NOI18N
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 2;
-        add(jLabel3, gridBagConstraints);
+        gridBagConstraints.gridy = 0;
+        gridBagConstraints.anchor = java.awt.GridBagConstraints.LINE_START;
+        add(jLabel2, gridBagConstraints);
     }// </editor-fold>//GEN-END:initComponents
 
     private void sizeSliderUserChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_sizeSliderUserChangeAction
     {//GEN-HEADEREND:event_sizeSliderUserChangeAction
-        parameters.set(SIZE, (Integer) sizeSlider.getValue());
+        
     }//GEN-LAST:event_sizeSliderUserChangeAction
 
-    private void sizeSliderStateChanged(javax.swing.event.ChangeEvent evt) {//GEN-FIRST:event_sizeSliderStateChanged
-        if (parameters != null && !sizeSlider.getValueIsAdjusting())
-            parameters.set(SIZE, sizeSlider.getValue());
-    }//GEN-LAST:event_sizeSliderStateChanged
+    private void sizeSpinnerStateChanged(javax.swing.event.ChangeEvent evt) {//GEN-FIRST:event_sizeSpinnerStateChanged
+        parameters.set(SIZE, (Integer) sizeSpinner.getValue());
+    }//GEN-LAST:event_sizeSpinnerStateChanged
+
+    private void typeComboActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_typeComboActionPerformed
+        parameters.set(TYPE, typeCombo.getSelectedIndex());
+    }//GEN-LAST:event_typeComboActionPerformed
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.Box.Filler filler1;
     private javax.swing.JLabel jLabel1;
+    private javax.swing.JLabel jLabel2;
     private javax.swing.JLabel jLabel3;
-    private javax.swing.JSlider sizeSlider;
+    private javax.swing.JSpinner sizeSpinner;
+    private javax.swing.JComboBox<String> typeCombo;
     // End of variables declaration//GEN-END:variables
     public static void main(String[] args)
     {
