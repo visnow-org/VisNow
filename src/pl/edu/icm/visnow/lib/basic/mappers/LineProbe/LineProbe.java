@@ -64,6 +64,8 @@ import static pl.edu.icm.visnow.lib.basic.mappers.LineProbe.LineProbeShared.Grap
 import static pl.edu.icm.visnow.lib.basic.mappers.LineProbe.LineProbeShared.ProbeType.GEOMETRIC;
 import static pl.edu.icm.visnow.lib.basic.mappers.LineProbe.LineProbeShared.ProbeType.INDEX;
 import pl.edu.icm.visnow.lib.types.VNIrregularField;
+import pl.edu.icm.visnow.lib.utils.events.MouseRestingEvent;
+import pl.edu.icm.visnow.lib.utils.events.MouseRestingListener;
 import pl.edu.icm.visnow.lib.utils.field.MergeIrregularField;
 import pl.edu.icm.visnow.lib.utils.lineProbe.BasicLineProbe;
 import pl.edu.icm.visnow.lib.utils.graphing.GraphDisplay;
@@ -122,6 +124,25 @@ public class LineProbe extends OutFieldVisualizationModule
                     graphs.draw2D(vGraphics, ltw, w, h);
             }
         };
+    
+    protected MouseRestingListener toolTipListener = new MouseRestingListener(){
+        @Override
+        public void mouseResting(MouseRestingEvent e)
+        {
+            graphs.showTooltip(e.getX(), e.getY());
+        }
+
+        @Override
+        public void stateChanged(ChangeEvent e)
+        {
+        }
+    };
+
+    @Override
+    public MouseRestingListener getMouseRestingListener()
+    {
+        return toolTipListener;
+    }
 
     public LineProbe()
     {

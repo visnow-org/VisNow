@@ -125,6 +125,7 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         gridBagConstraints.anchor = java.awt.GridBagConstraints.NORTHWEST;
         gridBagConstraints.weightx = 1.0;
+        positionPanel.add(multiGraphPostionPanel, gridBagConstraints);
         legendPositionPanel.setVisible(true);
         widthSlider.setMax(.4f);
         widthSlider.setVal(.2f);

@@ -40,9 +40,12 @@
 package pl.edu.icm.visnow.lib.utils.graphing;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import javax.media.j3d.J3DGraphics2D;
+import pl.edu.icm.jscic.Field;
 import pl.edu.icm.jscic.IrregularField;
+import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.visnow.geometries.utils.transform.LocalToWindow;
 import pl.edu.icm.visnow.lib.basic.mappers.LineProbe.LineProbeShared.GraphPosition;
 import static pl.edu.icm.visnow.lib.basic.mappers.LineProbe.LineProbeShared.GraphPosition.*;
@@ -62,9 +65,67 @@ public class MultiGraphs
     protected GraphParams graphParams = new GraphParams();
 
 
+    private float[] minima, maxima;
+    private  String[] names;
+            
+    private void updateValueRanges(Field fld)
+    {
+        if (names == null) 
+            initValueRanges(fld);
+        int nNodes = (int)fld.getNNodes();
+        for (DataArray da : fld.getComponents()) 
+            if (da.isNumeric()) {
+                String name = da.getName();
+                for (int i = 0; i < names.length; i++) 
+                    if (name.equals(names[i])) {
+                        float ct = da.getCurrentTime();
+                        for (float time : da.getTimeSeries()) {
+                            da.setCurrentTime(time);
+                            if (da.getVectorLength() == 1)
+                                for (int j = 0; j < nNodes; j++) {
+                                    float v = da.getFloatElement(j)[0];
+                                    if (maxima[i] < v)
+                                        maxima[i] = v;
+                                    if (minima[i] > v)
+                                        minima[i] = v;
+                                }
+                            else {
+                                float[] vns = da.getVectorNorms().getData();
+                                for (int j = 0; j < nNodes; j++) {
+                                    float v = vns[j];
+                                    if (maxima[i] < v)
+                                        maxima[i] = v;
+                                    if (minima[i] > v)
+                                        minima[i] = v;
+                                }
+                            }
+                        }
+                        da.setCurrentTime(ct);
+                        break;
+                    }
+        }
+    }
+    
+    private void initValueRanges(Field fld)
+    {
+        int nCmp = fld.getNComponents();
+        minima = new float[nCmp];
+        maxima = new float[nCmp];
+        names = new String[nCmp];
+        for (int i = 0; i < nCmp; i++) {
+            DataArray da = fld.getComponent(i);
+            names[i] = da.getName();
+        }
+        Arrays.fill(minima, Float.MAX_VALUE);
+        Arrays.fill(maxima, -Float.MAX_VALUE);
+    }
+
     public void clearGraphs()
     {
         graphs.clear();
+        minima = null;
+        maxima = null;
+        names = null;
     }
     
     public void addGraph(IrregularField field)
@@ -74,13 +135,34 @@ public class MultiGraphs
             grDisp.setProbesPosition(probesPosition);
             grDisp.setPointerLine(pointerLine);
             graphs.add(grDisp);
+            updateValueRanges(field);
         }
+        for (GraphDisplay  grDisp : graphs)
+            grDisp.getGraph().setExtremeValues(minima, maxima);
     }
     
     public void removeLastGraph()
     {
         int k = graphs.size() - 1;
         graphs.remove(k);
+        if (k == 0)
+            return;
+        Arrays.fill(minima, Float.MAX_VALUE);
+        Arrays.fill(maxima, -Float.MAX_VALUE);
+        for (GraphDisplay graph : graphs) 
+            updateValueRanges(graph.getField());
+    }
+    
+    private int lastIX = -1, lastIY = -1;
+    
+    public void showTooltip(int ix, int iy)
+    {
+        if (ix == lastIX && iy == lastIY)
+            return;
+        lastIX = ix;
+        lastIY = iy;
+        for (GraphDisplay graph : graphs) 
+            graph.getGraph().showTooltip(ix, iy);
     }
     
     protected int[] probeOffset = {30, 60};
