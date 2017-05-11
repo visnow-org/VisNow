@@ -679,7 +679,7 @@ public class IrregularFieldWriter extends FieldWriter
             }
             headerWriter.close();
             return true;
-        } catch (IOException e) {
+        } catch (FileNotFoundException e) {
             if (headerWriter != null) {
                 headerWriter.close();
             }
