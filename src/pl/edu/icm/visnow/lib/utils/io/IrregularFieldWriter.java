@@ -42,6 +42,7 @@ package pl.edu.icm.visnow.lib.utils.io;
 import pl.edu.icm.jscic.dataarrays.DataArray;
 import java.io.DataOutputStream;
 import java.io.File;
+import java.io.FileNotFoundException;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.PrintWriter;
@@ -542,8 +543,7 @@ public class IrregularFieldWriter extends FieldWriter
                     }
                 }
             }
-            outA.close();
-        } catch (IOException e) {
+        } catch (FileNotFoundException e) {
             LOGGER.error("Error writing field", e);
             return false;
         }
