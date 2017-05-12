@@ -134,10 +134,11 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.anchor = java.awt.GridBagConstraints.LINE_START;
         add(jLabel3, gridBagConstraints);
 
-        sizeSpinner.setModel(new SpinnerNumberModel(3000, 1000, 10000, 500));
+        sizeSpinner.setModel(new SpinnerNumberModel(100,50,500,50));
         sizeSpinner.setMinimumSize(new java.awt.Dimension(27, 22));
         sizeSpinner.setName("sizeSpinner"); // NOI18N
         sizeSpinner.setPreferredSize(new java.awt.Dimension(27, 24));
+        sizeSpinner.setValue(100);
         sizeSpinner.addChangeListener(new javax.swing.event.ChangeListener() {
             public void stateChanged(javax.swing.event.ChangeEvent evt) {
                 sizeSpinnerStateChanged(evt);
@@ -175,7 +176,7 @@ public class GUI extends javax.swing.JPanel
 
         maxFreqSlider.setFieldType(pl.edu.icm.visnow.gui.components.NumericTextField.FieldType.FLOAT);
         maxFreqSlider.setGlobalMax(100);
-        maxFreqSlider.setGlobalMin(1);
+        maxFreqSlider.setGlobalMin(.1);
         maxFreqSlider.setMax(100);
         maxFreqSlider.setMin(1);
         maxFreqSlider.setScaleType(pl.edu.icm.visnow.gui.widgets.ExtendedSlider.ScaleType.LOGARITHMIC);
@@ -202,7 +203,7 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.gridy = 0;
         add(jLabel4, gridBagConstraints);
 
-        typeCombo.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Haar", "Morlet", "MexicanHat" }));
+        typeCombo.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "MexicanHat", "Haar", "Morlet" }));
         typeCombo.setName("typeCombo"); // NOI18N
         typeCombo.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
@@ -273,6 +274,7 @@ public class GUI extends javax.swing.JPanel
                 parameters.set(TYPE, WaveletType.MEX_HAT);
             case "Morlet":
                 parameters.set(TYPE, WaveletType.MORLET);
+                
         }
     }//GEN-LAST:event_typeComboActionPerformed
 

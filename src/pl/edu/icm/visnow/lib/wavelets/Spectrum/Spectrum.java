@@ -94,7 +94,7 @@ public class Spectrum extends OutFieldVisualizationModule
     protected Parameter[] createDefaultParameters()
     {
         return new Parameter[]{
-            new Parameter<>(SIZE, 500),
+            new Parameter<>(SIZE, 100),
             new Parameter<>(FMAX, 100f),
             new Parameter<>(FMIN, 1f),
             new Parameter<>(TYPE, WaveletType.MEX_HAT),

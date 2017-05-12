@@ -39,14 +39,18 @@
 
 package pl.edu.icm.visnow.lib.wavelets.HaarSpectrum;
 
-import pl.edu.icm.visnow.lib.wavelets.Spectrum.*;
 import pl.edu.icm.jscic.RegularField;
 import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.visnow.engine.core.InputEgg;
 import pl.edu.icm.visnow.engine.core.OutputEgg;
+import pl.edu.icm.visnow.engine.core.Parameter;
+import pl.edu.icm.visnow.engine.core.ParameterChangeListener;
 import pl.edu.icm.visnow.lib.templates.visualization.modules.OutFieldVisualizationModule;
 import pl.edu.icm.visnow.lib.types.VNField;
 import pl.edu.icm.visnow.lib.types.VNRegularField;
+import pl.edu.icm.visnow.lib.utils.SwingInstancer;
+import static pl.edu.icm.visnow.lib.wavelets.HaarSpectrum.HaarShared.DIRECTION;
+import pl.edu.icm.visnow.lib.wavelets.HaarSpectrum.HaarShared.Direction;
 
 /**
  * @author Krzysztof Nowinski (know@icm.edu.pl) University of Warsaw,
@@ -66,14 +70,39 @@ public class HaarSpectrum extends OutFieldVisualizationModule
      */
     public HaarSpectrum()
     {
+        parameters.addParameterChangelistener(new ParameterChangeListener()
+        {
+            @Override
+            public void parameterChanged(String name)
+            {
+                startAction();
+            }
+        });
+        SwingInstancer.swingRunAndWait(new Runnable()
+        {
+            @Override
+            public void run()
+            {
+                computeUI = new GUI();
+                ui.addComputeGUI(computeUI);
+                setPanel(ui);
+                computeUI.setParameters(parameters);
+            }
+        });
     }
-
+    
+    @Override
+    protected Parameter[] createDefaultParameters()
+    {
+        return new Parameter[]{
+            new Parameter<>(DIRECTION, Direction.FORWARD)};
+    }
     
     public void update()
     {
         int n = inField.getDims()[0];
         int nRed = 1;
-        for (int k = 1; k < n; k *= 2) 
+        for (int k = 1; k <= n; k *= 2) 
             nRed = k;
         outRegularField = new RegularField(new int[] {nRed});
         float[][] inAffine = inField.getAffine();
@@ -82,7 +111,7 @@ public class HaarSpectrum extends OutFieldVisualizationModule
         float[] tmpVal = new float[nRed];
         float[] outVal = new float[nRed];
         System.arraycopy(inVal, 0, tmpVal, 0, nRed);
-        for (int kRed = nRed / 2; kRed > 1; kRed /= 2) {
+        for (int kRed = nRed / 2; kRed >= 1; kRed /= 2) {
             for (int it = 0; it < kRed; it++) {
                 float t0 = tmpVal[2 * it];
                 float t1 = tmpVal[2 * it + 1];
@@ -96,8 +125,43 @@ public class HaarSpectrum extends OutFieldVisualizationModule
         outRegularField.addComponent(DataArray.create(outVal, 1, "Haar_transform"));
         outField = outRegularField;
     }
-
-
+    
+    public void updateInverse()
+    {
+        int n = inField.getDims()[0];
+        int nRed = 1;
+        for (int k = 1; k <= n; k *= 2) 
+            nRed = k;
+        outRegularField = new RegularField(new int[] {nRed});
+        float[][] inAffine = inField.getAffine();
+        outRegularField.setAffine(inAffine);
+        float[] inVal = null;
+        for (DataArray da : inField.getComponents()) 
+            if (da.getName().startsWith("Haar"))
+                inVal = da.getRawArray().getFloatData();
+        if (inVal == null)
+            return;
+        float[] tmpVal = new float[nRed];
+        float[] outVal = new float[nRed];
+        System.arraycopy(inVal, 0, tmpVal, 0, nRed);
+        for (int kRed = 1; kRed < nRed; kRed *= 2) {
+            for (int it = 0; it < kRed; it++) {
+                float t0 = tmpVal[it];
+                float t1 = tmpVal[it + kRed];
+                outVal[2 * it]     = t0 + t1;
+                outVal[2 * it + 1] = t0 - t1;
+            }
+            System.arraycopy(outVal, 0, tmpVal, 0, 2 * kRed);
+        }
+        for (DataArray da : inField.getComponents()) {
+            tmpVal = new float[nRed];
+            System.arraycopy(da.getRawArray().getFloatData(), 0, tmpVal, 0, nRed);
+            outRegularField.addComponent(DataArray.create(tmpVal, 1, da.getName()));
+        }
+        outRegularField.addComponent(DataArray.create(outVal, 1, "Inverse_Haar_transform"));
+        outField = outRegularField;
+    }
+    
     @Override
     public void onActive()
     {
@@ -116,7 +180,10 @@ public class HaarSpectrum extends OutFieldVisualizationModule
             return;
         }
 
-        update();
+        if (parameters.get(DIRECTION) == Direction.FORWARD)
+             update();
+        else
+            updateInverse();
         setOutputValue("outField", new VNRegularField(outRegularField));
         prepareOutputGeometry();
         show();

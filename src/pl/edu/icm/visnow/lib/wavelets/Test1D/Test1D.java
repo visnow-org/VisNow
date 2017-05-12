@@ -146,7 +146,7 @@ public class Test1D extends OutFieldVisualizationModule
                     break;
             }
             outRegularField.setCoords(new FloatLargeArray(crds), 0);
-            outRegularField.addComponent(DataArray.create(v, 1, "hat"));
+            outRegularField.addComponent(DataArray.create(v, 1, "test_data"));
             setOutputValue("outField", new VNRegularField(outRegularField));
             outField = outRegularField;
             
