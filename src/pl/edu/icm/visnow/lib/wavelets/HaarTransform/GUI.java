@@ -34,15 +34,16 @@
  this exception to your version of the library, but you are not
  obligated to do so.  If you do not wish to do so, delete this
  exception statement from your version. */
-package pl.edu.icm.visnow.lib.wavelets.HaarSpectrum;
+package pl.edu.icm.visnow.lib.wavelets.HaarTransform;
 
 
 import pl.edu.icm.visnow.engine.core.ParameterProxy;
 import pl.edu.icm.visnow.engine.core.Parameters;
-import static pl.edu.icm.visnow.lib.wavelets.HaarSpectrum.HaarShared.DIRECTION;
-import pl.edu.icm.visnow.lib.wavelets.HaarSpectrum.HaarShared.Direction;
-import static pl.edu.icm.visnow.lib.wavelets.HaarSpectrum.HaarShared.Direction.FORWARD;
-import static pl.edu.icm.visnow.lib.wavelets.HaarSpectrum.HaarShared.Direction.INVERSE;
+import static pl.edu.icm.visnow.lib.wavelets.HaarTransform.HaarTransformShared.COMPRESSION;
+import static pl.edu.icm.visnow.lib.wavelets.HaarTransform.HaarTransformShared.DIRECTION;
+import pl.edu.icm.visnow.lib.wavelets.HaarTransform.HaarTransformShared.Direction;
+import static pl.edu.icm.visnow.lib.wavelets.HaarTransform.HaarTransformShared.Direction.FORWARD;
+import static pl.edu.icm.visnow.lib.wavelets.HaarTransform.HaarTransformShared.Direction.INVERSE;
 
 /**
  * @author Bartosz Borucki (babor@icm.edu.pl)
@@ -96,6 +97,9 @@ public class GUI extends javax.swing.JPanel
         jLabel1 = new javax.swing.JLabel();
         dirCB = new javax.swing.JComboBox();
         jPanel1 = new javax.swing.JPanel();
+        jLabel2 = new javax.swing.JLabel();
+        compressionSlider = new pl.edu.icm.visnow.gui.widgets.ExtendedSlider();
+        compressionPrecisionLabel = new javax.swing.JLabel();
 
         setLayout(new java.awt.GridBagLayout());
 
@@ -124,17 +128,45 @@ public class GUI extends javax.swing.JPanel
         add(dirCB, gridBagConstraints);
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 2;
+        gridBagConstraints.gridy = 5;
         gridBagConstraints.anchor = java.awt.GridBagConstraints.FIRST_LINE_START;
         gridBagConstraints.weightx = 1.0;
         gridBagConstraints.weighty = 1.0;
         add(jPanel1, gridBagConstraints);
+
+        jLabel2.setText("compression:");
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 2;
+        gridBagConstraints.anchor = java.awt.GridBagConstraints.LINE_START;
+        gridBagConstraints.insets = new java.awt.Insets(7, 7, 7, 7);
+        add(jLabel2, gridBagConstraints);
+
+        compressionSlider.setMax(100);
+        compressionSlider.setMin(.1);
+        compressionSlider.setScaleType(pl.edu.icm.visnow.gui.widgets.ExtendedSlider.ScaleType.LOGARITHMIC);
+        compressionSlider.setValue(100);
+        compressionSlider.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener() {
+            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt) {
+            }
+            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt) {
+                compressionSliderUserAction(evt);
+            }
+        });
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 3;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        add(compressionSlider, gridBagConstraints);
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 4;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
+        gridBagConstraints.weightx = 0.5;
+        add(compressionPrecisionLabel, gridBagConstraints);
     }// </editor-fold>//GEN-END:initComponents
 
     private void dirCBActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_dirCBActionPerformed
-        //        if(silent)
-        //            return;
-
         Direction dir;
         switch (dirCB.getSelectedIndex()) {
             case 0:
@@ -151,11 +183,23 @@ public class GUI extends javax.swing.JPanel
             parameters.set(DIRECTION, dir);
     }//GEN-LAST:event_dirCBActionPerformed
 
+    private void compressionSliderUserAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt) {//GEN-FIRST:event_compressionSliderUserAction
+        if (!compressionSlider.isAdjusting())
+            parameters.set(COMPRESSION, (double)compressionSlider.getValue() / 100);
+    }//GEN-LAST:event_compressionSliderUserAction
+
+    public void showPrecision(double precision)
+    {
+        compressionPrecisionLabel.setText(String.format("compression error %6.4f", precision));
+    }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.ButtonGroup buttonGroup1;
+    private javax.swing.JLabel compressionPrecisionLabel;
+    private pl.edu.icm.visnow.gui.widgets.ExtendedSlider compressionSlider;
     private javax.swing.JComboBox dirCB;
     private javax.swing.JLabel jLabel1;
+    private javax.swing.JLabel jLabel2;
     private javax.swing.JPanel jPanel1;
     // End of variables declaration//GEN-END:variables
 }

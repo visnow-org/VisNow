@@ -36,7 +36,7 @@
  obligated to do so.  If you do not wish to do so, delete this
  exception statement from your version. */
 //</editor-fold>
-package pl.edu.icm.visnow.lib.wavelets.HaarSpectrum;
+package pl.edu.icm.visnow.lib.wavelets.HaarTransform;
 
 
 import pl.edu.icm.visnow.engine.core.ParameterName;
@@ -45,7 +45,7 @@ import pl.edu.icm.visnow.engine.core.ParameterName;
  *
  * @author Piotr Wendykier, University of Warsaw, ICM
  */
-public class HaarShared
+public class HaarTransformShared
 {
     public enum Direction {
         FORWARD,
@@ -57,5 +57,6 @@ public class HaarShared
     //Specification:
     //enum: {FORWARD, INVERSE}
     static final ParameterName<Direction> DIRECTION = new ParameterName("Direction");
+    static final ParameterName<Double> COMPRESSION = new ParameterName("Compression");
     
 }

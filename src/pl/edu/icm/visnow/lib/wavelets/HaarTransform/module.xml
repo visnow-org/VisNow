@@ -1,22 +1,24 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<module name="Haar spectrum" class="HaarSpectrum">
+<module name="Haar transform" class="HaarTransform">
     <inputs>
         <input name="inField" type="pl.edu.icm.visnow.lib.types.VNRegularField" modifiers="NECESSARY:TRIGGERING">
             <acceptor>
                 <param name="NDIMS" value="1"/>
+            </acceptor>
+            <acceptor>
+                <param name="NDIMS" value="2"/>
             </acceptor>
         </input>
     </inputs>
     <outputs>
         <output name="outField" type="pl.edu.icm.visnow.lib.types.VNRegularField">
             <schema>
-                <param name="NDIMS" value="1"/>
                 <param name="AFFINE" value="true"/>
             </schema>
         </output>
         <geometryOutput/>
     </outputs>
-    <description value="computes Haar spectrum of 1D function with test wavelets"/>
+    <description value="computes forward and inverse Haar transform of 1D and 2D fields"/>
 </module>
 
