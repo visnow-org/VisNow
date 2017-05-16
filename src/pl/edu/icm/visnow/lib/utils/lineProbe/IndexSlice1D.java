@@ -39,7 +39,6 @@
 
 package pl.edu.icm.visnow.lib.utils.lineProbe;
 
-import pl.edu.icm.jlargearrays.FloatLargeArray;
 import pl.edu.icm.jlargearrays.LargeArray;
 import pl.edu.icm.jlargearrays.LargeArrayType;
 import pl.edu.icm.jlargearrays.LargeArrayUtils;
@@ -343,6 +342,8 @@ public class IndexSlice1D {
             int nTimeSteps = timeData.getNSteps();
             for (int j = 0; j < nTimeSteps; j++, idata++) 
                 outDataArrs[iOutdata].getTimeData().setValue(outData[idata], data.getTime(j));
+            outDataArrs[iOutdata].setPreferredRanges(data.getPreferredMinValue(), data.getPreferredMaxValue(), 
+                                                     data.getPreferredPhysMinValue(), data.getPreferredPhysMaxValue());
             outField.addComponent(outDataArrs[iOutdata]);
             iOutdata += 1;
         }

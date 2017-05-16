@@ -151,12 +151,4 @@
         <core package="pl.edu.icm.visnow.lib.basic.mappers.SegmentedSurfaces"/>
         <core package="pl.edu.icm.visnow.lib.basic.mappers.Skeletonizer"/>
     </folder>
-    <folder name="wavelets">
-        <core package="pl.edu.icm.visnow.lib.wavelets.MexicanHat"/>
-        <core package="pl.edu.icm.visnow.lib.wavelets.Haar"/>
-        <core package="pl.edu.icm.visnow.lib.wavelets.Morlet"/>
-        <core package="pl.edu.icm.visnow.lib.wavelets.Test1D"/>
-        <core package="pl.edu.icm.visnow.lib.wavelets.Spectrum"/>
-        <core package="pl.edu.icm.visnow.lib.wavelets.HaarTransform"/>
-    </folder>
 </library>

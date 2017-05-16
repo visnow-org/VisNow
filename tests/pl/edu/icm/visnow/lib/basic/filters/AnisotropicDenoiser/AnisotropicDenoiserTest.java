@@ -56,7 +56,6 @@ import pl.edu.icm.visnow.lib.basic.filters.ComponentOperations.ComponentOperatio
 import pl.edu.icm.visnow.lib.basic.filters.ComponentOperations.ComponentOperationsShared;
 import pl.edu.icm.visnow.lib.basic.testdata.TestField.TestRegularField;
 import pl.edu.icm.visnow.lib.basic.testdata.TestField.TestRegularFieldShared;
-import pl.edu.icm.visnow.lib.basic.viewers.Viewer3D.Viewer3D;
 import pl.edu.icm.visnow.lib.types.VNRegularField;
 import pl.edu.icm.visnow.lib.utils.tests.application.SimpleApplication;
 import pl.edu.icm.visnow.system.main.VisNow;
@@ -309,7 +308,7 @@ public class AnisotropicDenoiserTest
                 Thread.sleep(SLEEP_TIME);
 
             }
-            String viewerModuleVNName = SimpleApplication.addModule(application, Viewer3D.class.getName(), 160);
+            String viewerModuleVNName = SimpleApplication.addModule(application, pl.edu.icm.visnow.lib.basic.viewers.Viewer3D.Viewer3D.class.getName(), 160);
             while (application.isLockupBusy()) {
                 Thread.sleep(SLEEP_TIME);
             }
