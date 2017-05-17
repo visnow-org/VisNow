@@ -165,7 +165,9 @@ public class LineProbe extends OutFieldVisualizationModule
                     probeField = IndexSlice1D.irregularSlice(regularInField, 
                                                              indexProbeParams.getAxis(), 
                                                              indexProbeParams.getPosition());
-                    doOutput();
+                    updatingSlice = true;
+                    startAction();
+//                    doOutput();
                 }
             }
         });

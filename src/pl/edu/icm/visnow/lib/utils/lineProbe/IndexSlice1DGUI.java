@@ -263,6 +263,7 @@ public class IndexSlice1DGUI extends javax.swing.JPanel
     {//GEN-HEADEREND:event_iSliderStateChanged
         if (params != null) {
             params.getPosition()[0] = iSlider.getVal();
+            params.setAdjusting(iSlider.isAdjusting());
             params.fireStateChanged();
         }
     }//GEN-LAST:event_iSliderStateChanged
@@ -271,6 +272,7 @@ public class IndexSlice1DGUI extends javax.swing.JPanel
     {//GEN-HEADEREND:event_jSliderStateChanged
         if (params != null) {
             params.getPosition()[1] = jSlider.getVal();
+            params.setAdjusting(jSlider.isAdjusting());
             params.fireStateChanged();
         }
     }//GEN-LAST:event_jSliderStateChanged
@@ -279,6 +281,7 @@ public class IndexSlice1DGUI extends javax.swing.JPanel
     {//GEN-HEADEREND:event_kSliderStateChanged
         if (params != null) {
             params.getPosition()[2] = kSlider.getVal();
+            params.setAdjusting(kSlider.isAdjusting());
             params.fireStateChanged();
         }
     }//GEN-LAST:event_kSliderStateChanged

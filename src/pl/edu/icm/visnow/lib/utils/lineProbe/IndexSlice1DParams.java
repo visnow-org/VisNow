@@ -55,6 +55,7 @@ public class IndexSlice1DParams
     private float[] position = {0, 0, 0};
     private int axis = 0;
     private boolean active = false;
+    private boolean adjusting = false;
 
     /**
      * Get the value of axis
@@ -94,6 +95,26 @@ public class IndexSlice1DParams
     public void setPosition(float[] position)
     {
         this.position = position;
+    }
+
+    /**
+     * Get the value of adjusting
+     *
+     * @return the value of adjusting
+     */
+    public boolean isAdjusting()
+    {
+        return adjusting;
+    }
+
+    /**
+     * Set the value of adjusting
+     *
+     * @param adjusting new value of adjusting
+     */
+    public void setAdjusting(boolean adjusting)
+    {
+        this.adjusting = adjusting;
     }
 
     public void setActive(boolean active) {
