@@ -41,8 +41,6 @@ package pl.edu.icm.visnow.lib.utils.lineProbe;
 
 import javax.media.j3d.GeometryArray;
 import javax.media.j3d.IndexedLineArray;
-import javax.media.j3d.IndexedQuadArray;
-import static org.globus.gsi.util.Oid.O;
 import pl.edu.icm.jlargearrays.LargeArray;
 import pl.edu.icm.jlargearrays.LargeArrayType;
 import pl.edu.icm.jlargearrays.LargeArrayUtils;
@@ -138,7 +136,132 @@ public class IndexSlice1D {
         }
     }
     
-    
+    private static void computeIndices(int[] dims, int axis, float[] sliceCrds, int[] toff, float[] tt, int[] startstep)
+    {
+        int k0, k1, k2;
+        if (dims.length == 3)
+            switch (axis) {
+            case 0:
+               k1 = (int)Math.floor(sliceCrds[1]);
+               toff[0] = 0;
+               if (k1 < 0) {
+                   k1 = 0; tt[0] = 0;
+               }
+               else if (k1 >= dims[1] - 1) {
+                   k1 = dims[1] - 1; tt[0] = 0;
+               }
+               else {
+                   tt[0] = sliceCrds[1] - k1;
+                   toff[0] = dims[0];
+               }
+               k2 = (int)Math.floor(sliceCrds[2]);
+               toff[0] = 0;
+               if (k2 < 0) {
+                   k2 = 0; tt[1] = 0;
+               }
+               else if (k2 >= dims[2] - 1) {
+                   k2 = dims[2] - 1; tt[1] = 0;
+               }
+               else {
+                   tt[1] = sliceCrds[2] - k2;
+                   toff[1] = dims[0] * dims[1];
+               }
+               startstep[0] = (k2 * dims[1] + k1) * dims[0];
+               startstep[1] = 1;
+               break;
+            case 1:
+               k0 = (int)Math.floor(sliceCrds[0]);
+               toff[0] = 0;
+               if (k0 < 0) {
+                   k0 = 0; tt[0] = 0;
+               }
+               else if (k0 >= dims[0] - 1) {
+                   k0 = dims[0] - 1; tt[0] = 0;
+               }
+               else {
+                   tt[0] = sliceCrds[0] - k0;
+                   toff[0] = 1;
+               }
+               k2 = (int)Math.floor(sliceCrds[2]);
+               toff[1] = 0;
+               if (k2 < 0) {
+                   k2 = 0; tt[1] = 0;
+               }
+               else if (k2 >= dims[2] - 1) {
+                   k2 = dims[2] - 1; tt[1] = 0;
+               }
+               else {
+                   tt[1] = sliceCrds[2] - k2;
+                   toff[1] = dims[0] * dims[1];
+               }
+               startstep[0] = k2 * dims[1] * dims[0] + k0;
+               startstep[1] = dims[0];
+               break;
+            case 2:
+               k0 = (int)Math.floor(sliceCrds[0]);
+               toff[0] = 0;
+               if (k0 < 0) {
+                   k0 = 0; tt[0] = 0;
+               }
+               else if (k0 >= dims[0] - 1) {
+                   k0 = dims[0] - 1; tt[0] = 0;
+               }
+               else {
+                   tt[0] = sliceCrds[0] - k0;
+                   toff[0] = 1;
+               }
+               k1 = (int)Math.floor(sliceCrds[1]);
+               toff[1] = 0;
+               if (k1 < 0) {
+                   k1 = 0; tt[1] = 0;
+               }
+               else if (k1 >= dims[1] - 1) {
+                   k1 = dims[1] - 1; tt[1] = 0;
+               }
+               else {
+                   tt[1] = sliceCrds[1] - k1;
+                   toff[1] = dims[0];
+               }
+               startstep[0] = k1 * dims[0] + k0;
+               startstep[1] = dims[0] * dims[1];
+               break;
+            }
+        else if (dims.length == 2)
+            switch (axis) {
+            case 0:
+               k1 = (int)Math.floor(sliceCrds[1]);
+               toff[0] = 0;
+               if (k1 < 0) {
+                   k1 = 0; tt[0] = 0;
+               }
+               else if (k1 >= dims[1] - 1) {
+                   k1 = dims[1] - 1; tt[0] = 0;
+               }
+               else {
+                   tt[0] = sliceCrds[1] - k1;
+                   toff[0] = dims[0];
+               }
+               startstep[0] = + k1 * dims[0];
+               startstep[1] = 1;
+               break;
+            case 1:
+               k0 = (int)Math.floor(sliceCrds[0]);
+               toff[0] = 0;
+               if (k0 < 0) {
+                   k0 = 0; tt[0] = 0;
+               }
+               else if (k0 >= dims[0] - 1) {
+                   k0 = dims[0] - 1; tt[0] = 0;
+               }
+               else {
+                   tt[0] = sliceCrds[0] - k0;
+                   toff[0] = 1;
+               }
+               startstep[0] = k0;
+               startstep[1] = dims[0];
+               break;
+            }
+    }
     
     public static RegularField slice(RegularField inField, int axis, float[] sliceCrds) 
     {
@@ -185,134 +308,13 @@ public class IndexSlice1D {
                 iDataItem += 1;
             }
         }
-        int k0, k1, k2;
-        int start = 0, step = 1;
-        
+        int[] startstep = new int[2];
         int[] toff = new int[dims.length - 1];
         float[] tt = new float[dims.length - 1];
         
-        if (dims.length == 3)
-            switch (axis) {
-            case 0:
-               k1 = (int)Math.floor(sliceCrds[1]);
-               toff[0] = 0;
-               if (k1 < 0) {
-                   k1 = 0; tt[0] = 0;
-               }
-               else if (k1 >= dims[1] - 1) {
-                   k1 = dims[1] - 1; tt[0] = 0;
-               }
-               else {
-                   tt[0] = sliceCrds[1] - k1;
-                   toff[0] = dims[0];
-               }
-               k2 = (int)Math.floor(sliceCrds[2]);
-               toff[0] = 0;
-               if (k2 < 0) {
-                   k2 = 0; tt[1] = 0;
-               }
-               else if (k2 >= dims[2] - 1) {
-                   k2 = dims[2] - 1; tt[1] = 0;
-               }
-               else {
-                   tt[1] = sliceCrds[2] - k2;
-                   toff[1] = dims[0] * dims[1];
-               }
-               start = (k2 * dims[1] + k1) * dims[0];
-               step = 1;
-               break;
-            case 1:
-               k0 = (int)Math.floor(sliceCrds[0]);
-               toff[0] = 0;
-               if (k0 < 0) {
-                   k0 = 0; tt[0] = 0;
-               }
-               else if (k0 >= dims[0] - 1) {
-                   k0 = dims[0] - 1; tt[0] = 0;
-               }
-               else {
-                   tt[0] = sliceCrds[0] - k0;
-                   toff[0] = 1;
-               }
-               k2 = (int)Math.floor(sliceCrds[2]);
-               toff[1] = 0;
-               if (k2 < 0) {
-                   k2 = 0; tt[1] = 0;
-               }
-               else if (k2 >= dims[2] - 1) {
-                   k2 = dims[2] - 1; tt[1] = 0;
-               }
-               else {
-                   tt[1] = sliceCrds[2] - k2;
-                   toff[1] = dims[0] * dims[1];
-               }
-               start = k2 * dims[1] * dims[0] + k0;
-               step = dims[0];
-               break;
-            case 2:
-               k0 = (int)Math.floor(sliceCrds[0]);
-               toff[0] = 0;
-               if (k0 < 0) {
-                   k0 = 0; tt[0] = 0;
-               }
-               else if (k0 >= dims[0] - 1) {
-                   k0 = dims[0] - 1; tt[0] = 0;
-               }
-               else {
-                   tt[0] = sliceCrds[0] - k0;
-                   toff[0] = 1;
-               }
-               k1 = (int)Math.floor(sliceCrds[1]);
-               toff[1] = 0;
-               if (k1 < 0) {
-                   k1 = 0; tt[1] = 0;
-               }
-               else if (k1 >= dims[1] - 1) {
-                   k1 = dims[1] - 1; tt[1] = 0;
-               }
-               else {
-                   tt[1] = sliceCrds[1] - k1;
-                   toff[1] = dims[0];
-               }
-               start = k1 * dims[0] + k0;
-               step = dims[0] * dims[1];
-               break;
-            }
-        else if (dims.length == 2)
-            switch (axis) {
-            case 0:
-               k1 = (int)Math.floor(sliceCrds[1]);
-               toff[0] = 0;
-               if (k1 < 0) {
-                   k1 = 0; tt[0] = 0;
-               }
-               else if (k1 >= dims[1] - 1) {
-                   k1 = dims[1] - 1; tt[0] = 0;
-               }
-               else {
-                   tt[0] = sliceCrds[1] - k1;
-                   toff[0] = dims[0];
-               }
-               start = + k1 * dims[0];
-               step = 1;
-               break;
-            case 1:
-               k0 = (int)Math.floor(sliceCrds[0]);
-               toff[0] = 0;
-               if (k0 < 0) {
-                   k0 = 0; tt[0] = 0;
-               }
-               else if (k0 >= dims[0] - 1) {
-                   k0 = dims[0] - 1; tt[0] = 0;
-               }
-               else {
-                   tt[0] = sliceCrds[0] - k0;
-                   toff[0] = 1;
-               }
-               start = k0;
-               step = dims[0];
-               break;
-            }
+        computeIndices(dims, axis, sliceCrds, toff, tt, startstep);
+        int start = startstep[0], step = startstep[1];  // a crude method to return a tuple
+        
         int noff = 0;
         for (int i = 0; i < toff.length; i++)
             if (toff[i] > 0)
@@ -413,134 +415,14 @@ public class IndexSlice1D {
         float[] inCoords = null;
         if (inField.hasCoords()) {
             inCoords = inField.getCurrentCoords().getData();
-            int k0, k1, k2;
-            int start = 0, step = 1;
-
-            int[] toff = new int[dims.length - 1];
-            float[] tt = new float[dims.length - 1];
-
-            if (dims.length == 3)
-                switch (axis) {
-                case 0:
-                   k1 = (int)Math.floor(sliceCrds[1]);
-                   toff[0] = 0;
-                   if (k1 < 0) {
-                       k1 = 0; tt[0] = 0;
-                   }
-                   else if (k1 >= dims[1] - 1) {
-                       k1 = dims[1] - 1; tt[0] = 0;
-                   }
-                   else {
-                       tt[0] = sliceCrds[1] - k1;
-                       toff[0] = dims[0];
-                   }
-                   k2 = (int)Math.floor(sliceCrds[2]);
-                   toff[0] = 0;
-                   if (k2 < 0) {
-                       k2 = 0; tt[1] = 0;
-                   }
-                   else if (k2 >= dims[2] - 1) {
-                       k2 = dims[2] - 1; tt[1] = 0;
-                   }
-                   else {
-                       tt[1] = sliceCrds[2] - k2;
-                       toff[1] = dims[0] * dims[1];
-                   }
-                   start = (k2 * dims[1] + k1) * dims[0];
-                   step = 1;
-                   break;
-                case 1:
-                   k0 = (int)Math.floor(sliceCrds[0]);
-                   toff[0] = 0;
-                   if (k0 < 0) {
-                       k0 = 0; tt[0] = 0;
-                   }
-                   else if (k0 >= dims[0] - 1) {
-                       k0 = dims[0] - 1; tt[0] = 0;
-                   }
-                   else {
-                       tt[0] = sliceCrds[0] - k0;
-                       toff[0] = 1;
-                   }
-                   k2 = (int)Math.floor(sliceCrds[2]);
-                   toff[1] = 0;
-                   if (k2 < 0) {
-                       k2 = 0; tt[1] = 0;
-                   }
-                   else if (k2 >= dims[2] - 1) {
-                       k2 = dims[2] - 1; tt[1] = 0;
-                   }
-                   else {
-                       tt[1] = sliceCrds[2] - k2;
-                       toff[1] = dims[0] * dims[1];
-                   }
-                   start = k2 * dims[1] * dims[0] + k0;
-                   step = dims[0];
-                   break;
-                case 2:
-                   k0 = (int)Math.floor(sliceCrds[0]);
-                   toff[0] = 0;
-                   if (k0 < 0) {
-                       k0 = 0; tt[0] = 0;
-                   }
-                   else if (k0 >= dims[0] - 1) {
-                       k0 = dims[0] - 1; tt[0] = 0;
-                   }
-                   else {
-                       tt[0] = sliceCrds[0] - k0;
-                       toff[0] = 1;
-                   }
-                   k1 = (int)Math.floor(sliceCrds[1]);
-                   toff[1] = 0;
-                   if (k1 < 0) {
-                       k1 = 0; tt[1] = 0;
-                   }
-                   else if (k1 >= dims[1] - 1) {
-                       k1 = dims[1] - 1; tt[1] = 0;
-                   }
-                   else {
-                       tt[1] = sliceCrds[1] - k1;
-                       toff[1] = dims[0];
-                   }
-                   start = k1 * dims[0] + k0;
-                   step = dims[0] * dims[1];
-                   break;
-                }
-            else if (dims.length == 2)
-                switch (axis) {
-                case 0:
-                   k1 = (int)Math.floor(sliceCrds[1]);
-                   toff[0] = 0;
-                   if (k1 < 0) {
-                       k1 = 0; tt[0] = 0;
-                   }
-                   else if (k1 >= dims[1] - 1) {
-                       k1 = dims[1] - 1; tt[0] = 0;
-                   }
-                   else {
-                       tt[0] = sliceCrds[1] - k1;
-                       toff[0] = dims[0];
-                   }
-                   start = + k1 * dims[0];
-                   step = 1;
-                   break;
-                case 1:
-                   k0 = (int)Math.floor(sliceCrds[0]);
-                   toff[0] = 0;
-                   if (k0 < 0) {
-                       k0 = 0; tt[0] = 0;
-                   }
-                   else if (k0 >= dims[0] - 1) {
-                       k0 = dims[0] - 1; tt[0] = 0;
-                   }
-                   else {
-                       tt[0] = sliceCrds[0] - k0;
-                       toff[0] = 1;
-                   }
-                   start = k0;
-                   step = dims[0];
-                   break;
-                }
+            
+        int[] startstep = new int[2];
+        int[] toff = new int[dims.length - 1];
+        float[] tt = new float[dims.length - 1];
+        
+        computeIndices(dims, axis, sliceCrds, toff, tt, startstep);
+        int start = startstep[0], step = startstep[1];  // a crude method to return a tuple
+        
             int noff = 0;
             for (int i = 0; i < toff.length; i++)
                 if (toff[i] > 0)
@@ -586,7 +468,7 @@ public class IndexSlice1D {
             outT[i] = (float)Math.sqrt((outC[3 * i]     - outC[3 * i - 3]) * (outC[3 * i]     - outC[3 * i - 3]) +
                                        (outC[3 * i + 1] - outC[3 * i - 2]) * (outC[3 * i + 1] - outC[3 * i - 2]) +
                                        (outC[3 * i + 2] - outC[3 * i - 1]) * (outC[3 * i + 2] - outC[3 * i - 1])) +
-                                       outT[i - 1];
+                      outT[i - 1];
         outField.addComponent(DataArray.create(outT, 1, "t"));
         return outField;
     }
