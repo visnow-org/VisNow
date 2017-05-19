@@ -47,8 +47,8 @@ import pl.edu.icm.jscic.Field;
 import pl.edu.icm.jscic.IrregularField;
 import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.visnow.geometries.utils.transform.LocalToWindow;
-import pl.edu.icm.visnow.lib.basic.mappers.LineProbe.LineProbeShared.GraphPosition;
-import static pl.edu.icm.visnow.lib.basic.mappers.LineProbe.LineProbeShared.GraphPosition.*;
+import pl.edu.icm.visnow.lib.utils.graphing.GraphParams.GraphPosition;
+import static pl.edu.icm.visnow.lib.utils.graphing.GraphParams.GraphPosition.*;
 /**
  *
  * @author know (Krzysztof S. Nowinski (know@icm.edu.pl)

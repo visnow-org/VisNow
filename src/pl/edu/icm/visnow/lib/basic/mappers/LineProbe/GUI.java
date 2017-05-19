@@ -41,8 +41,8 @@ import javax.swing.JPanel;
 import pl.edu.icm.jscic.Field;
 import pl.edu.icm.visnow.engine.core.ParameterProxy;
 import pl.edu.icm.visnow.engine.core.Parameters;
+import static pl.edu.icm.visnow.lib.utils.graphing.GraphParams.GraphPosition.*;
 import static pl.edu.icm.visnow.lib.basic.mappers.LineProbe.LineProbeShared.*;
-import static pl.edu.icm.visnow.lib.basic.mappers.LineProbe.LineProbeShared.GraphPosition.*;
 import pl.edu.icm.visnow.lib.utils.graphing.GraphParams;
 import pl.edu.icm.visnow.lib.utils.lineProbe.IndexSlice1DGUI;
 

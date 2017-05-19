@@ -40,6 +40,7 @@ package pl.edu.icm.visnow.lib.basic.mappers.LineProbe;
 
 
 import pl.edu.icm.visnow.engine.core.ParameterName;
+import pl.edu.icm.visnow.lib.utils.graphing.GraphParams.GraphPosition;
 
 /**
  *
@@ -48,7 +49,6 @@ import pl.edu.icm.visnow.engine.core.ParameterName;
 public class LineProbeShared
 {
     
-    public static enum GraphPosition {AT_POINT, TOP, RIGHT, BOTTOM, LEFT, NONE};
     public static enum ProbeType {GEOMETRIC, INDEX};
     //Parameter names + specification. SPECIFICATION CONSTRAINTS ARE NOT TESTED IN LOGIC!
     public static final String SHOW_ACCUMULATED_STRING = "Output accumulated";

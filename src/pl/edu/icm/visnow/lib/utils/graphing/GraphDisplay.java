@@ -14,8 +14,8 @@ import pl.edu.icm.visnow.geometries.objects.generics.OpenAppearance;
 import pl.edu.icm.visnow.geometries.objects.generics.OpenBranchGroup;
 import pl.edu.icm.visnow.geometries.objects.generics.OpenShape3D;
 import pl.edu.icm.visnow.geometries.utils.transform.LocalToWindow;
-import pl.edu.icm.visnow.lib.basic.mappers.LineProbe.LineProbeShared.GraphPosition;
-import static pl.edu.icm.visnow.lib.basic.mappers.LineProbe.LineProbeShared.GraphPosition.*;
+import pl.edu.icm.visnow.lib.utils.graphing.GraphParams.GraphPosition;
+import static pl.edu.icm.visnow.lib.utils.graphing.GraphParams.GraphPosition.*;
 
 /**
  *

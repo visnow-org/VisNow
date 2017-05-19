@@ -51,6 +51,7 @@ import pl.edu.icm.visnow.engine.core.Parameters;
 public class GraphParams extends Parameters
 {
     
+    public static enum GraphPosition {AT_POINT, TOP, RIGHT, BOTTOM, LEFT, NONE};
     public static final  Color[] DEFAULT_COLORS = new Color[]{
         new Color(1.f, .5f, .5f), new Color(1.f, 1.f, .5f), new Color(.5f, 1.f, .5f),
         new Color(.5f, 1.f, 1.f), new Color(.5f, .5f, 1.f), new Color(1.f, .5f, 1.f),
