@@ -63,7 +63,7 @@ import pl.edu.icm.visnow.geometries.parameters.TransparencyParams;
 public class ColorMapper
 {
 
-    private static void hsvtorgb(byte[] colors)
+    public static void hsvtorgb(byte[] colors)
     {
         float hue, sat, val, f, p, q, t;
         int m;
@@ -110,7 +110,132 @@ public class ColorMapper
             }
         }
     }
-
+    
+    public static byte[] mapByteColor(float[] data, ComponentColorMap cMap)
+    {
+        byte[] colorMapLUT = cMap.getRGBByteColorTable();
+        int nColors = ColorMapManager.SAMPLING_TABLE - 1;
+        float low = cMap.getDataMin();
+        float d = nColors / (cMap.getDataMax() - low);
+        byte[] colors = new byte[4];
+        colors[3] = (byte)0xff;
+        double v = 0;
+        int cIndex = 0;
+        if (data.length == 1)
+            v = data[0];
+        else {
+            v = 0;
+            for (int j = 0; j < data.length; j++)
+                v += data[j] * data[j];
+            v = sqrt(v);
+        }
+        if (!cMap.isWrap())
+            cIndex = max(0, min(3 * nColors, 3 * (int) (d * (v - low))));
+        else
+            cIndex = 3 * (((int) (d * (v - low) + 1000 * nColors)) % nColors);
+        for (int j = 0; j < 3; j++)
+            colors[j] = colorMapLUT[cIndex + j];
+        return colors;
+    }
+    
+    public static int mapIntColor(float[] data, ComponentColorMap cMap)
+    {
+        byte[] bc = mapByteColor(data, cMap);
+        return bc[0] << 16 | bc[1] << 8 | bc[2] | 0x7f << 24;
+    }
+    
+    public static byte[] modByteColorSaturationValue(float[] data, float mlow, float mup, float d, boolean modSat, byte[] col)
+    {
+        byte[] colors = new byte[4];
+        colors[3] = (byte)0xff;
+        int r, g, b;
+        double u;
+        int vl = data.length;
+        if (vl == 1)
+            u = data[0];
+        else {
+            u = 0;
+            for (int j = 0; j < vl; j++)
+                u += data[j] * data[j];
+            u = mlow + d * sqrt(u);
+        }
+        u = max(mlow, min(mup, u));
+        r = 0xff & col[0];
+        g = 0xff & col[1];
+        b = 0xff & col[2];
+        for (int j = 0; j < 3; j++)
+            if (modSat) {
+                int m = Math.max(Math.max(r, g), b);
+                colors[0] = (byte) (0xff & (int) (m - u * (m - r)));
+                colors[1] = (byte) (0xff & (int) (m - u * (m - g)));
+                colors[2] = (byte) (0xff & (int) (m - u * (m - b)));
+            } else if (u <= 1) {
+                colors[0] = (byte) (0xff & (int) (u * r));
+                colors[1] = (byte) (0xff & (int) (u * g));
+                colors[2] = (byte) (0xff & (int) (u * b));
+            } else {
+                double w = Math.min(1, Math.max(0, 2 - u));
+                colors[0] = (byte) (0xff & (int) (255 - w * (255 - r)));
+                colors[1] = (byte) (0xff & (int) (255 - w * (255 - g)));
+                colors[2] = (byte) (0xff & (int) (255 - w * (255 - b)));
+            }
+        return colors;
+    }
+    
+    public static int modIntColorSaturationValue(float[] data, float mlow, float mup, float d, boolean modSat, int c0)
+    {
+        byte[] bc0 = new byte[] {(byte)(0xff & (c0 >> 16)), (byte)(0xff & (c0 >> 8)), (byte)(0xff & c0), (byte)0xff};
+        byte[] bc = modByteColorSaturationValue(data, mlow, mup, d, modSat, bc0);
+        return bc[0] << 16 | bc[1] << 8 | bc[2] | 0x7f << 24;
+    }
+    
+    public static byte[] blendColors(float[] data, ComponentColorMap cMap, byte[] col, float blendRatio)
+    {
+        byte[] colorMapLUT = cMap.getRGBByteColorTable();
+        int nColors = ColorMapManager.SAMPLING_TABLE - 1;
+        float low = cMap.getDataMin();
+        float d = nColors / (cMap.getDataMax() - low);
+        double v = 0;
+        int cIndex = 0;
+            if (data.length == 1)
+                v = data[0];
+            else {
+                v = 0;
+                for (int j = 0; j < data.length; j++)
+                    v += data[j] * data[j];
+                v = sqrt(v);
+            }
+            if (!cMap.isWrap())
+                cIndex = max(0, min(3 * nColors, 3 * (int) (d * (v - low))));
+            else
+                cIndex = 3 * (((int) (d * (v - low) + 1000 * nColors)) % nColors);
+        byte[] colors = new byte[4];
+        for (int j = 0; j < 3; j++)
+            colors[j] = (byte) (0xff & (int) ((1 - blendRatio) * (0xff & col[j]) +
+                                                    blendRatio * (0xff & colorMapLUT[cIndex + j])));
+        colors[3] = (byte)0xff;
+        return colors;
+    }
+    
+    public static byte mapTransparency (float[] data, float d, float low, byte[] tMap)
+    {
+        double v = 0;
+        if (data.length == 1)
+            v = data[0];
+        else {
+            v = 0;
+            for (int j = 0; j < data.length; j++)
+                v += data[j] * data[j];
+            v = sqrt(v);
+        }
+        int tIndex = (int) (d * (v - low));
+        if (tIndex < 0)
+            tIndex = 0;
+        if (tIndex > 255)
+            tIndex = 255;
+        return tMap[tIndex];
+    }
+    
     public static byte[] mapColorsIndexed(DataContainer data, DataMappingParams dataMappingParams,
                                           long[] indices, Color3f col, byte[] colors)
     {
@@ -150,13 +275,11 @@ public class ColorMapper
     {
         int nInd = indices.length;
         ComponentColorMap cMap = dataMappingParams.getColorMap0();
-        ComponentColorMap modMap = null;
         ColorComponentParams modParams = null;
         if (dataMappingParams.getColorMapModification() == DataMappingParams.SAT_MAP_MODIFICATION)
             modParams = dataMappingParams.getSatParams();
         else if (dataMappingParams.getColorMapModification() == DataMappingParams.VAL_MAP_MODIFICATION)
             modParams = dataMappingParams.getValParams();
-        boolean wrapCMap = cMap.isWrap();
         DataArray colData = data.getComponent(cMap.getDataComponentName());
         if (colData == null || !colData.isNumeric()) {
             byte[] bc = new byte[]{
@@ -171,8 +294,8 @@ public class ColorMapper
             return colors;
         }
         if (colData.getUserData(0).equalsIgnoreCase("colors") &&
-            colData.getType() == DataArrayType.FIELD_DATA_BYTE &&
-            colData.getVectorLength() >= 3) {
+                colData.getType() == DataArrayType.FIELD_DATA_BYTE &&
+                colData.getVectorLength() >= 3) {
             int vlen = colData.getVectorLength();
             for (int i = 0; i < nInd; i++) {
                 float[] lc = colData.getFloatElement(indices[i]);
@@ -185,35 +308,12 @@ public class ColorMapper
             return colors;
         }
 
-        byte[] colorMapLUT = cMap.getRGBByteColorTable();
         int nColors = ColorMapManager.SAMPLING_TABLE - 1;
         float low = cMap.getDataMin();
         float d = nColors / (cMap.getDataMax() - low);
-        int cIndex;
-        double v;
-        int vl = colData.getVectorLength();
 
-        for (int i = 0; i < nInd; i++) {
-            float[] lc = colData.getFloatElement(indices[i]);
-            if (vl == 1)
-                v = lc[0];
-            else {
-                v = 0;
-                for (int j = 0; j < vl; j++)
-                    v += lc[j] * lc[j];
-                v = sqrt(v);
-            }
-            if (!wrapCMap)
-                cIndex = max(0, min(3 * nColors, 3 * (int) (d * (v - low))));
-            else
-                cIndex = 3 * (((int) (d * (v - low) + 1000 * nColors)) % nColors);
-            for (int j = 0, l = 4 * i; j < 3; j++, l++)
-                colors[l] = colorMapLUT[cIndex + j];
-            for (int j = 0, l = 4 * i; j < 3; j++, l++)
-                colors[l] = colorMapLUT[cIndex + j];
-        }
-        for (int i = 3; i < colors.length; i += 4)
-            colors[i] = (byte) 255;
+        for (int i = 0; i < nInd; i++)
+            System.arraycopy(mapByteColor(colData.getFloatElement(indices[i]), cMap), 0, colors, 4 * i, 4);
 
         if (dataMappingParams.getColorMapModification() == DataMappingParams.SAT_MAP_MODIFICATION ||
             dataMappingParams.getColorMapModification() == DataMappingParams.VAL_MAP_MODIFICATION) {
@@ -221,81 +321,30 @@ public class ColorMapper
             colData = data.getComponent(modParams.getDataComponentName());
             if (colData == null)
                 return colors;
-            vl = colData.getVectorLength();
-            if (vl == 1)
+            if (colData.getVectorLength() == 1)
                 low = modParams.getDataMin();
             else
                 low = 0;
             float mlow = modParams.getColorComponentMin();
             float mup = modSat ? 1 : modParams.getColorComponentMax();
             d = (mup - mlow) / (modParams.getDataMax() - low);
-            int r, g, b;
-            double u;
             for (int i = 0, l = 0; i < nInd; i++, l += 4) {
-                float[] lc = colData.getFloatElement(indices[i]);
-                if (vl == 1)
-                    u = lc[0];
-                else {
-                    u = 0;
-                    for (int j = 0; j < vl; j++)
-                        u += lc[j] * lc[j];
-                    u = mlow + d * sqrt(u);
-                }
-                u = max(mlow, min(mup, u));
-                r = 0xff & colors[l];
-                g = 0xff & colors[l + 1];
-                b = 0xff & colors[l + 2];
-                for (int j = 0; j < 3; j++)
-                    if (modSat) {
-                        int m = r;
-                        if (g > m)
-                            m = g;
-                        if (b > m)
-                            m = b;
-                        colors[l] = (byte) (0xff & (int) (m - u * (m - r)));
-                        colors[l + 1] = (byte) (0xff & (int) (m - u * (m - g)));
-                        colors[l + 2] = (byte) (0xff & (int) (m - u * (m - b)));
-                    } else if (u <= 1) {
-                        colors[l] = (byte) (0xff & (int) (u * r));
-                        colors[l + 1] = (byte) (0xff & (int) (u * g));
-                        colors[l + 2] = (byte) (0xff & (int) (u * b));
-                    } else {
-                        double w = 2 - u;
-                        colors[l] = (byte) (0xff & (int) (255 - u * (255 - r)));
-                        colors[l + 1] = (byte) (0xff & (int) (255 - u * (255 - g)));
-                        colors[l + 2] = (byte) (0xff & (int) (255 - u * (255 - b)));
-                    }
+                byte[] old = new byte[4];
+                System.arraycopy(colors, 4 * i, old, 0, 4);
+                System.arraycopy(modByteColorSaturationValue(colData.getFloatElement(indices[i]), mlow, mup, d, modSat, old), 0,
+                        colors, 4 * i, 4);
             }
         }
         if (dataMappingParams.getColorMapModification() == DataMappingParams.BLEND_MAP_MODIFICATION) {
             float blendRatio = dataMappingParams.getBlendRatio();
             cMap = dataMappingParams.getColorMap1();
             colData = data.getComponent(cMap.getDataComponentName());
-            wrapCMap = cMap.isWrap();
-            colorMapLUT = cMap.getRGBByteColorTable();
             nColors = ColorMapManager.SAMPLING_TABLE - 1;
-            low = cMap.getDataMin();
-            d = nColors / (cMap.getDataMax() - low);
-            cIndex = 0;
-            vl = colData.getVectorLength();
             for (int i = 0; i < nInd; i++) {
-                float[] lc = colData.getFloatElement(indices[i]);
-                if (vl == 1)
-                    v = lc[0];
-                else {
-                    v = 0;
-                    for (int j = 0; j < vl; j++)
-                        v += lc[j] * lc[j];
-                    v = sqrt(v);
-                }
-                if (!wrapCMap)
-                    if (!wrapCMap)
-                        cIndex = max(0, min(3 * nColors, 3 * (int) (d * (v - low))));
-                    else
-                        cIndex = 3 * (((int) (d * (v - low) + 1000 * nColors)) % nColors);
-                for (int j = 0, l = 4 * i; j < 3; j++, l++)
-                    colors[l] = (byte) (0xff & (int) ((1 - blendRatio) * (0xff & colors[l]) +
-                        blendRatio * (0xff & colorMapLUT[cIndex + j])));
+                byte[] old = new byte[4];
+                System.arraycopy(colors, 4 * i, old, 0, 4);
+                System.arraycopy(blendColors(colData.getFloatElement(indices[i]), cMap, old, blendRatio), 0,
+                        colors, 4 * i, 4);
             }
         }
         for (int i = 3; i < colors.length; i += 4)
@@ -342,13 +391,11 @@ public class ColorMapper
     {
         int nInd = indices.length;
         ComponentColorMap cMap = dataMappingParams.getColorMap0();
-        ComponentColorMap modMap = null;
         ColorComponentParams modParams = null;
         if (dataMappingParams.getColorMapModification() == DataMappingParams.SAT_MAP_MODIFICATION)
             modParams = dataMappingParams.getSatParams();
         else if (dataMappingParams.getColorMapModification() == DataMappingParams.VAL_MAP_MODIFICATION)
             modParams = dataMappingParams.getValParams();
-        boolean wrapCMap = cMap.isWrap();
         DataArray colData = data.getComponent(cMap.getDataComponentName());
         if (colData == null || !colData.isNumeric()) {
             byte[] bc = new byte[]{
@@ -363,8 +410,8 @@ public class ColorMapper
             return colors;
         }
         if (colData.getUserData(0).equalsIgnoreCase("colors") &&
-            colData.getType() == DataArrayType.FIELD_DATA_BYTE &&
-            colData.getVectorLength() >= 3) {
+                colData.getType() == DataArrayType.FIELD_DATA_BYTE &&
+                colData.getVectorLength() >= 3) {
             byte[] cData = (byte[]) colData.getRawArray().getData();
             int vlen = colData.getVectorLength();
             for (int i = 0; i < nInd; i++)
@@ -375,127 +422,49 @@ public class ColorMapper
                     colors[i] = (byte) 255;
             return colors;
         }
-
-        byte[] colorMapLUT = cMap.getRGBByteColorTable();
-        int nColors = ColorMapManager.SAMPLING_TABLE - 1;
-        float low = cMap.getDataMin();
-        float d = nColors / (cMap.getDataMax() - low);
-        int cIndex;
-        double v;
-        int vl = colData.getVectorLength();
         switch (colData.getType()) {
-            case FIELD_DATA_BYTE:
-                byte[] bData = ((ByteDataArray) colData).getRawArray().getData();
-                for (int i = 0; i < nInd; i++) {
-                    if (vl == 1)
-                        v = 0xff & bData[indices[i]];
-                    else {
-                        v = 0;
-                        for (int j = 0, k = vl * indices[i]; j < vl; j++, k++)
-                            v += (0xff & bData[k]) * (0xff & bData[k]);
-                        v = sqrt(v);
-                    }
-                    if (!wrapCMap)
-                        cIndex = max(0, min(3 * nColors, 3 * (int) (d * (v - low))));
-                    else
-                        cIndex = 3 * (int) (d * (v - low));
-                    for (int j = 0, l = 4 * i; j < 3; j++, l++)
-                        colors[l] = colorMapLUT[cIndex + j];
-                }
-                break;
-            case FIELD_DATA_LOGIC:
-            case FIELD_DATA_SHORT:
-            case FIELD_DATA_INT:
-            case FIELD_DATA_LONG:
-            case FIELD_DATA_FLOAT:
-            case FIELD_DATA_DOUBLE:
-            case FIELD_DATA_STRING:
-                LargeArray dData = colData.getRawArray();
-                for (int i = 0; i < nInd; i++) {
-                    if (vl == 1)
-                        v = dData.getDouble(indices[i]);
-                    else {
-                        v = 0;
-                        for (int j = 0, k = vl * indices[i]; j < vl; j++, k++)
-                            v += dData.getDouble(k) * dData.getDouble(k);
-                        v = sqrt(v);
-                    }
-                    if (!wrapCMap)
-                        cIndex = max(0, min(3 * nColors, 3 * (int) (d * (v - low))));
-                    else
-                        cIndex = 3 * (((int) (d * (v - low) + 1000 * nColors)) % nColors);
-                    for (int j = 0, l = 4 * i; j < 3; j++, l++)
-                        colors[l] = colorMapLUT[cIndex + j];
-                    for (int j = 0, l = 4 * i; j < 3; j++, l++)
-                        colors[l] = colorMapLUT[cIndex + j];
-                }
-                break;
-            case FIELD_DATA_COMPLEX:
-                float[] reData = (float[]) ((ComplexDataArray) colData).getFloatRealArray().getData();
-                float[] imData = (float[]) ((ComplexDataArray) colData).getFloatImaginaryArray().getData();
-                float v1,
-                 v2;
-                for (int i = 0; i < nInd; i++) {
-                    if (vl == 1) {
-                        v1 = reData[indices[i]];
-                        v2 = imData[indices[i]];
-                        v = sqrt(v1 * v1 + v2 * v2);
-                    } else {
-                        v = 0;
-                        for (int j = 0, k = vl * indices[i]; j < vl; j++, k++) {
-                            v1 = reData[k];
-                            v2 = imData[k];
-                            v += sqrt(v1 * v2 + v1 * v2);
-                        }
-                        v = sqrt(v);
-                    }
-                    if (!wrapCMap)
-                        cIndex = max(0, min(3 * nColors, 3 * (int) (d * (v - low))));
-                    else
-                        cIndex = 3 * (((int) (d * (v - low) + 1000 * nColors)) % nColors);
-                    for (int j = 0, l = 4 * i; j < 3; j++, l++)
-                        colors[l] = colorMapLUT[cIndex + j];
-                    for (int j = 0, l = 4 * i; j < 3; j++, l++)
-                        colors[l] = colorMapLUT[cIndex + j];
-                }
-                break;
-            case FIELD_DATA_OBJECT:
-                ObjectLargeArray oData = (ObjectLargeArray) colData.getRawArray();
-                for (int i = 0; i < nInd; i++) {
-                    if (vl == 1)
-                        v = ((DataObjectInterface) oData.get(indices[i])).toFloat();
-                    else {
-                        v = 0;
-                        for (int j = 0, k = vl * indices[i]; j < vl; j++, k++) {
-                            double tmp = ((DataObjectInterface) oData.get(k)).toFloat();
-                            v += tmp * tmp;
-                        }
-                        v = sqrt(v);
-                    }
-                    if (!wrapCMap)
-                        cIndex = max(0, min(3 * nColors, 3 * (int) (d * (v - low))));
-                    else
-                        cIndex = 3 * (((int) (d * (v - low) + 1000 * nColors)) % nColors);
-                    for (int j = 0, l = 4 * i; j < 3; j++, l++)
-                        colors[l] = colorMapLUT[cIndex + j];
-                    for (int j = 0, l = 4 * i; j < 3; j++, l++)
-                        colors[l] = colorMapLUT[cIndex + j];
-                }
-                break;
-            default:
-                throw new IllegalArgumentException("Unsupported array type");
+        case FIELD_DATA_BYTE:
+        case FIELD_DATA_LOGIC:
+        case FIELD_DATA_SHORT:
+        case FIELD_DATA_INT:
+        case FIELD_DATA_FLOAT:
+        case FIELD_DATA_DOUBLE:
+        case FIELD_DATA_STRING:
+            for (int i = 0; i < nInd; i++) 
+                System.arraycopy(mapByteColor(colData.getFloatElement(indices[i]), cMap), 0, colors, 4 * i, 4);
+            break;
+        case FIELD_DATA_COMPLEX:
+            float[] reData = (float[]) ((ComplexDataArray) colData).getFloatRealArray().getData();
+            float[] imData = (float[]) ((ComplexDataArray) colData).getFloatImaginaryArray().getData();
+            for (int i = 0; i < nInd; i++) {
+                float[] cplx = new float[]{reData[indices[i]], imData[indices[i]]};
+                System.arraycopy(mapByteColor(cplx, cMap), 0, colors, 4 * i, 4);
+            }
+            break;
+        case FIELD_DATA_OBJECT:
+            ObjectLargeArray oData = (ObjectLargeArray) colData.getRawArray();
+            for (int i = 0; i < nInd; i++) {
+                float[] objvals = new float[colData.getVectorLength()];
+                for (int j = 0; j < objvals.length; j++)
+                    objvals[j] = ((DataObjectInterface) oData.get(objvals.length * indices[i] + j)).toFloat();
+                System.arraycopy(mapByteColor(objvals, cMap), 0, colors, 4 * i, 4);
+            }
+            break;
+        default:
+            throw new IllegalArgumentException("Unsupported array type");
 
         }
         for (int i = 3; i < colors.length; i += 4)
             colors[i] = (byte) 255;
 
         if ((dataMappingParams.getColorMapModification() == DataMappingParams.SAT_MAP_MODIFICATION ||
-            dataMappingParams.getColorMapModification() == DataMappingParams.VAL_MAP_MODIFICATION) && modParams != null) {
+             dataMappingParams.getColorMapModification() == DataMappingParams.VAL_MAP_MODIFICATION) && modParams != null) {
             boolean modSat = (dataMappingParams.getColorMapModification() == DataMappingParams.SAT_MAP_MODIFICATION);
             colData = data.getComponent(modParams.getDataComponentName());
             if (colData == null)
                 return colors;
-            vl = colData.getVectorLength();
+            int vl = colData.getVectorLength();
+            float low, d;
             if (vl == 1)
                 low = modParams.getDataMin();
             else
@@ -505,175 +474,44 @@ public class ColorMapper
             d = (mup - mlow) / (modParams.getDataMax() - low);
             int r, g, b;
             double u;
+            byte[] old = new byte[4];
             switch (colData.getType()) {
-                case FIELD_DATA_BYTE:
-                    byte[] bData = ((ByteDataArray) colData).getRawArray().getData();
-                    for (int i = 0, l = 0; i < nInd; i++, l += 4) {
-                        if (vl == 1)
-                            u = mlow + d * ((0xff & bData[indices[i]]) - low);
-                        else {
-                            u = 0;
-                            for (int j = 0, k = vl * indices[i]; j < vl; j++, k++)
-                                u += (0xff & bData[k]) * (0xff & bData[k]);
-                            u = mlow + d * sqrt(u);
-                        }
-                        u = max(mlow, min(mup, u));
-                        r = 0xff & colors[l];
-                        g = 0xff & colors[l + 1];
-                        b = 0xff & colors[l + 2];
-                        for (int j = 0; j < 3; j++)
-                            if (modSat) {
-                                int m = r;
-                                if (g > m)
-                                    m = g;
-                                if (b > m)
-                                    m = b;
-                                colors[l] = (byte) (0xff & (int) (m - u * (m - r)));
-                                colors[l + 1] = (byte) (0xff & (int) (m - u * (m - g)));
-                                colors[l + 2] = (byte) (0xff & (int) (m - u * (m - b)));
-                            } else if (u <= 1) {
-                                colors[l] = (byte) (0xff & (int) (u * r));
-                                colors[l + 1] = (byte) (0xff & (int) (u * g));
-                                colors[l + 2] = (byte) (0xff & (int) (u * b));
-                            } else {
-                                double w = 2 - u;
-                                colors[l] = (byte) (0xff & (int) (255 - u * (255 - r)));
-                                colors[l + 1] = (byte) (0xff & (int) (255 - u * (255 - g)));
-                                colors[l + 2] = (byte) (0xff & (int) (255 - u * (255 - b)));
-                            }
-                    }
-                    break;
-                case FIELD_DATA_LOGIC:
-                case FIELD_DATA_SHORT:
-                case FIELD_DATA_INT:
-                case FIELD_DATA_LONG:
-                case FIELD_DATA_FLOAT:
-                case FIELD_DATA_DOUBLE:
-                case FIELD_DATA_STRING:
-                    LargeArray dData = colData.getRawArray();
-                    for (int i = 0, l = 0; i < nInd; i++, l += 4) {
-                        if (vl == 1)
-                            u = mlow + d * (dData.getDouble(indices[i]) - low);
-                        else {
-                            u = 0;
-                            for (int j = 0, k = vl * indices[i]; j < vl; j++, k++)
-                                u += dData.getDouble(k) * dData.getDouble(k);
-                            u = mlow + d * sqrt(u);
-                        }
-                        u = max(mlow, min(mup, u));
-                        r = 0xff & colors[l];
-                        g = 0xff & colors[l + 1];
-                        b = 0xff & colors[l + 2];
-                        for (int j = 0; j < 3; j++)
-                            if (modSat) {
-                                int m = r;
-                                if (g > m)
-                                    m = g;
-                                if (b > m)
-                                    m = b;
-                                colors[l] = (byte) (0xff & (int) (m - u * (m - r)));
-                                colors[l + 1] = (byte) (0xff & (int) (m - u * (m - g)));
-                                colors[l + 2] = (byte) (0xff & (int) (m - u * (m - b)));
-                            } else if (u <= 1) {
-                                colors[l] = (byte) (0xff & (int) (u * r));
-                                colors[l + 1] = (byte) (0xff & (int) (u * g));
-                                colors[l + 2] = (byte) (0xff & (int) (u * b));
-                            } else {
-                                double w = 2 - u;
-                                colors[l] = (byte) (0xff & (int) (255 - u * (255 - r)));
-                                colors[l + 1] = (byte) (0xff & (int) (255 - u * (255 - g)));
-                                colors[l + 2] = (byte) (0xff & (int) (255 - u * (255 - b)));
-                            }
-                    }
-                    break;
-                case FIELD_DATA_COMPLEX:
-                    float[] reData = (float[]) ((ComplexDataArray) colData).getFloatRealArray().getData();
-                    float[] imData = (float[]) ((ComplexDataArray) colData).getFloatImaginaryArray().getData();
-                    float v1,
-                     v2;
-                    for (int i = 0, l = 0; i < nInd; i++, l += 4) {
-                        if (vl == 1) {
-                            v1 = reData[indices[i]];
-                            v2 = imData[indices[i]];
-                            v = sqrt(v1 * v1 + v2 * v2);
-                            u = mlow + d * (v - low);
-                        } else {
-                            u = 0;
-                            for (int j = 0, k = vl * indices[i]; j < vl; j++, k++) {
-                                v1 = reData[k];
-                                v2 = imData[k];
-                                u += sqrt(v1 * v1 + v2 * v2);
-                            }
-                            u = mlow + d * sqrt(u);
-                        }
-                        u = max(mlow, min(mup, u));
-                        r = 0xff & colors[l];
-                        g = 0xff & colors[l + 1];
-                        b = 0xff & colors[l + 2];
-                        for (int j = 0; j < 3; j++)
-                            if (modSat) {
-                                int m = r;
-                                if (g > m)
-                                    m = g;
-                                if (b > m)
-                                    m = b;
-                                colors[l] = (byte) (0xff & (int) (m - u * (m - r)));
-                                colors[l + 1] = (byte) (0xff & (int) (m - u * (m - g)));
-                                colors[l + 2] = (byte) (0xff & (int) (m - u * (m - b)));
-                            } else if (u <= 1) {
-                                colors[l] = (byte) (0xff & (int) (u * r));
-                                colors[l + 1] = (byte) (0xff & (int) (u * g));
-                                colors[l + 2] = (byte) (0xff & (int) (u * b));
-                            } else {
-                                double w = 2 - u;
-                                colors[l] = (byte) (0xff & (int) (255 - u * (255 - r)));
-                                colors[l + 1] = (byte) (0xff & (int) (255 - u * (255 - g)));
-                                colors[l + 2] = (byte) (0xff & (int) (255 - u * (255 - b)));
-                            }
-                    }
-                    break;
-                case FIELD_DATA_OBJECT:
-                    ObjectLargeArray oData = (ObjectLargeArray) colData.getRawArray();
-                    for (int i = 0, l = 0; i < nInd; i++, l += 4) {
-                        if (vl == 1)
-                            u = mlow + d * (((DataObjectInterface) oData.get(indices[i])).toFloat() - low);
-                        else {
-                            u = 0;
-                            for (int j = 0, k = vl * indices[i]; j < vl; j++, k++) {
-                                double tmp = ((DataObjectInterface) oData.get(k)).toFloat();
-                                u += tmp + tmp;
-                            }
-                            u = mlow + d * sqrt(u);
-                        }
-                        u = max(mlow, min(mup, u));
-                        r = 0xff & colors[l];
-                        g = 0xff & colors[l + 1];
-                        b = 0xff & colors[l + 2];
-                        for (int j = 0; j < 3; j++)
-                            if (modSat) {
-                                int m = r;
-                                if (g > m)
-                                    m = g;
-                                if (b > m)
-                                    m = b;
-                                colors[l] = (byte) (0xff & (int) (m - u * (m - r)));
-                                colors[l + 1] = (byte) (0xff & (int) (m - u * (m - g)));
-                                colors[l + 2] = (byte) (0xff & (int) (m - u * (m - b)));
-                            } else if (u <= 1) {
-                                colors[l] = (byte) (0xff & (int) (u * r));
-                                colors[l + 1] = (byte) (0xff & (int) (u * g));
-                                colors[l + 2] = (byte) (0xff & (int) (u * b));
-                            } else {
-                                double w = 2 - u;
-                                colors[l] = (byte) (0xff & (int) (255 - u * (255 - r)));
-                                colors[l + 1] = (byte) (0xff & (int) (255 - u * (255 - g)));
-                                colors[l + 2] = (byte) (0xff & (int) (255 - u * (255 - b)));
-                            }
-                    }
-                    break;
-                default:
-                    throw new IllegalArgumentException("Unsupported array type");
-
+            case FIELD_DATA_BYTE:
+            case FIELD_DATA_LOGIC:
+            case FIELD_DATA_SHORT:
+            case FIELD_DATA_INT:
+            case FIELD_DATA_FLOAT:
+            case FIELD_DATA_DOUBLE:
+            case FIELD_DATA_STRING:
+                for (int i = 0; i < nInd; i++) {
+                System.arraycopy(colors, 4 * i, old, 0, 4);
+                System.arraycopy(modByteColorSaturationValue(colData.getFloatElement(indices[i]), mlow, mup, d, modSat, old), 0,
+                        colors, 4 * i, 4);
+                }
+                break;
+            case FIELD_DATA_COMPLEX:
+                float[] reData = (float[]) ((ComplexDataArray) colData).getFloatRealArray().getData();
+                float[] imData = (float[]) ((ComplexDataArray) colData).getFloatImaginaryArray().getData();
+                for (int i = 0; i < nInd; i++) {
+                    float[] cplx = new float[]{reData[indices[i]], imData[indices[i]]};
+                    System.arraycopy(colors, 4 * i, old, 0, 4);
+                    System.arraycopy(modByteColorSaturationValue(cplx, mlow, mup, d, modSat, old), 0,
+                            colors, 4 * i, 4);
+                }
+                break;
+            case FIELD_DATA_OBJECT:
+                ObjectLargeArray oData = (ObjectLargeArray) colData.getRawArray();
+                for (int i = 0; i < nInd; i++) {
+                    float[] objvals = new float[vl];
+                    for (int j = 0; j < vl; j++)
+                        objvals[j] = ((DataObjectInterface) oData.get(vl * indices[i] + j)).toFloat();
+                    System.arraycopy(colors, 4 * i, old, 0, 4);
+                    System.arraycopy(modByteColorSaturationValue(objvals, mlow, mup, d, modSat, old), 0,
+                            colors, 4 * i, 4);
+                }
+                break;
+            default:
+                throw new IllegalArgumentException("Unsupported array type");
             }
         }
         for (int i = 3; i < colors.length; i += 4)
@@ -683,110 +521,44 @@ public class ColorMapper
             cMap = dataMappingParams.getColorMap1();
             colData = data.getComponent(cMap.getDataComponentName());
             if (colData == null) colData = data.getComponent(0);
-            wrapCMap = cMap.isWrap();
-            colorMapLUT = cMap.getRGBByteColorTable();
-            nColors = ColorMapManager.SAMPLING_TABLE - 1;
-            low = cMap.getDataMin();
-            d = nColors / (cMap.getDataMax() - low);
-            cIndex = 0;
-            vl = colData.getVectorLength();
+            byte[] old = new byte[4];
             switch (colData.getType()) {
-                case FIELD_DATA_BYTE:
-                    byte[] bData = ((ByteDataArray) colData).getRawArray().getData();
-                    for (int i = 0; i < nInd; i++) {
-                        if (vl == 1)
-                            v = 0xff & bData[indices[i]];
-                        else {
-                            v = 0;
-                            for (int j = 0, k = vl * indices[i]; j < vl; j++, k++)
-                                v += (0xff & bData[k]) * (0xff & bData[k]);
-                            v = sqrt(v);
-                        }
-                        if (!wrapCMap)
-                            cIndex = max(0, min(3 * nColors, 3 * (int) (d * (v - low))));
-                        else
-                            cIndex = 3 * (((int) (d * (v - low) + 1000 * nColors)) % nColors);
-                        for (int j = 0, l = 4 * i; j < 3; j++, l++)
-                            colors[l] = (byte) (0xff & (int) ((1 - blendRatio) * (0xff & colors[l]) +
-                                blendRatio * (0xff & colorMapLUT[cIndex + j])));
-                    }
-                    break;
-                case FIELD_DATA_LOGIC:
-                case FIELD_DATA_SHORT:
-                case FIELD_DATA_INT:
-                case FIELD_DATA_LONG:
-                case FIELD_DATA_FLOAT:
-                case FIELD_DATA_DOUBLE:
-                case FIELD_DATA_STRING:
-                    LargeArray dData = colData.getRawArray();
-                    for (int i = 0; i < nInd; i++) {
-                        if (vl == 1)
-                            v = dData.getDouble(indices[i]);
-                        else {
-                            v = 0;
-                            for (int j = 0, k = vl * indices[i]; j < vl; j++, k++)
-                                v += dData.getDouble(k) * dData.getDouble(k);
-                            v = sqrt(v);
-                        }
-                        if (!wrapCMap)
-                            cIndex = max(0, min(3 * nColors, 3 * (int) (d * (v - low))));
-                        else
-                            cIndex = 3 * (((int) (d * (v - low) + 1000 * nColors)) % nColors);
-                        for (int j = 0, l = 4 * i; j < 3; j++, l++)
-                            colors[l] = (byte) (0xff & (int) ((1 - blendRatio) * (0xff & colors[l]) +
-                                blendRatio * (0xff & colorMapLUT[cIndex + j])));
-                    }
-                    break;
-                case FIELD_DATA_COMPLEX:
-                    float[] reData = (float[]) ((ComplexDataArray) colData).getFloatRealArray().getData();
-                    float[] imData = (float[]) ((ComplexDataArray) colData).getFloatImaginaryArray().getData();
-                    float v1,
-                     v2;
-                    for (int i = 0; i < nInd; i++) {
-                        if (vl == 1) {
-                            v1 = reData[indices[i]];
-                            v2 = imData[indices[i]];
-                            v = sqrt(v1 * v1 + v2 * v2);
-                        } else {
-                            v = 0;
-                            for (int j = 0, k = vl * indices[i]; j < vl; j++, k++)
-                                v += sqrt(reData[k] * reData[k] + imData[k] * imData[k]);
-                            v = sqrt(v);
-                        }
-                        if (!wrapCMap)
-                            cIndex = max(0, min(3 * nColors, 3 * (int) (d * (v - low))));
-                        else
-                            cIndex = 3 * (((int) (d * (v - low) + 1000 * nColors)) % nColors);
-                        for (int j = 0, l = 4 * i; j < 3; j++, l++)
-                            colors[l] = (byte) (0xff & (int) ((1 - blendRatio) * (0xff & colors[l]) +
-                                blendRatio * (0xff & colorMapLUT[cIndex + j])));
-                    }
-                    break;
-                case FIELD_DATA_OBJECT:
-                    ObjectLargeArray oData = (ObjectLargeArray) colData.getRawArray();
-                    for (int i = 0; i < nInd; i++) {
-                        if (vl == 1)
-                            v = ((DataObjectInterface) oData.get(indices[i])).toFloat();
-                        else {
-                            v = 0;
-                            for (int j = 0, k = vl * indices[i]; j < vl; j++, k++) {
-                                double tmp = ((DataObjectInterface) oData.get(k)).toFloat();
-                                v += tmp * tmp;
-                            }
-                            v = sqrt(v);
-                        }
-                        if (!wrapCMap)
-                            cIndex = max(0, min(3 * nColors, 3 * (int) (d * (v - low))));
-                        else
-                            cIndex = 3 * (((int) (d * (v - low) + 1000 * nColors)) % nColors);
-                        for (int j = 0, l = 4 * i; j < 3; j++, l++)
-                            colors[l] = (byte) (0xff & (int) ((1 - blendRatio) * (0xff & colors[l]) +
-                                blendRatio * (0xff & colorMapLUT[cIndex + j])));
-                    }
-                    break;
-                default:
-                    throw new IllegalArgumentException("Unsupported array type");
-
+            case FIELD_DATA_BYTE:
+            case FIELD_DATA_LOGIC:
+            case FIELD_DATA_SHORT:
+            case FIELD_DATA_INT:
+            case FIELD_DATA_FLOAT:
+            case FIELD_DATA_DOUBLE:
+            case FIELD_DATA_STRING:
+                for (int i = 0; i < nInd; i++) {
+                    System.arraycopy(colors, 4 * i, old, 0, 4);
+                    System.arraycopy(blendColors(colData.getFloatElement(indices[i]), cMap, old, blendRatio), 0,
+                            colors, 4 * i, 4);
+                }
+            break;
+            case FIELD_DATA_COMPLEX:
+                float[] reData = (float[]) ((ComplexDataArray) colData).getFloatRealArray().getData();
+                float[] imData = (float[]) ((ComplexDataArray) colData).getFloatImaginaryArray().getData();
+                for (int i = 0; i < nInd; i++) {
+                    float[] cplx = new float[]{reData[indices[i]], imData[indices[i]]};
+                    System.arraycopy(colors, 4 * i, old, 0, 4);
+                    System.arraycopy(blendColors(cplx, cMap, old, blendRatio), 0,
+                            colors, 4 * i, 4);
+                }
+                break;
+            case FIELD_DATA_OBJECT:
+                ObjectLargeArray oData = (ObjectLargeArray) colData.getRawArray();
+                for (int i = 0; i < nInd; i++) {
+                    float[] objvals = new float[colData.getVectorLength()];
+                    for (int j = 0; j < objvals.length; j++)
+                        objvals[j] = ((DataObjectInterface) oData.get(objvals.length * indices[i] + j)).toFloat();
+                    System.arraycopy(colors, 4 * i, old, 0, 4);
+                    System.arraycopy(blendColors(objvals, cMap, old, blendRatio), 0,
+                            colors, 4 * i, 4);
+                }
+                break;
+            default:
+                throw new IllegalArgumentException("Unsupported array type");
             }
         }
         return colors;
@@ -809,8 +581,8 @@ public class ColorMapper
         for (int i = 0; i < rgbParams.length; i++)
             components[i] = data.getComponent(rgbParams[i].getDataComponentName());
         if ((components[0] == null || !components[0].isNumeric()) &&
-            (components[1] == null || !components[1].isNumeric()) &&
-            (components[1] == null || !components[1].isNumeric())) {
+                (components[1] == null || !components[1].isNumeric()) &&
+                (components[1] == null || !components[1].isNumeric())) {
             byte[] bc = new byte[]{
                 (byte) (0xff & col.get().getRed()),
                 (byte) (0xff & col.get().getGreen()),
@@ -860,7 +632,6 @@ public class ColorMapper
                 case FIELD_DATA_LOGIC:
                 case FIELD_DATA_SHORT:
                 case FIELD_DATA_INT:
-                case FIELD_DATA_LONG:
                 case FIELD_DATA_FLOAT:
                 case FIELD_DATA_DOUBLE:
                 case FIELD_DATA_STRING:
@@ -963,25 +734,106 @@ public class ColorMapper
         }
         return colors;
     }
-
-    private static byte[] mapColormapped(DataContainer data, DataMappingParams dataMappingParams, int start, int end, int tStart, Color3f col, byte[] colors)
+    
+    public static byte[] mapColormapped(LargeArray colData, int colVlen, 
+                                        LargeArray modData, int modVlen, 
+                                        DataMappingParams dataMappingParams, 
+                                        Color3f col, byte[] colors)
     {
+        return mapColormapped(colData, colVlen, modData, modVlen, 
+                              dataMappingParams, 
+                              0, (int)colData.length(), 0, col, colors);
+    }
+    
+    public static byte[] mapColormapped(LargeArray colData, int colVlen,
+                                        LargeArray modData,  int modVlen, 
+                                        DataMappingParams dataMappingParams, 
+                                        int start, int end, int tStart, 
+                                        Color3f col, byte[] colors)
+    {
+        if (colors == null || colors.length < 4 * (tStart + end - start))
+            colors = new byte[4 * (tStart + end - start)];
         ComponentColorMap cMap = dataMappingParams.getColorMap0();
-        ComponentColorMap modMap = dataMappingParams.getColorMap0();
         ColorComponentParams modParams = null;
         switch (dataMappingParams.getColorMapModification()) {
-            case DataMappingParams.SAT_MAP_MODIFICATION:
-                modParams = dataMappingParams.getSatParams();
-                break;
-            case DataMappingParams.VAL_MAP_MODIFICATION:
-                modParams = dataMappingParams.getValParams();
-                break;
-            case DataMappingParams.BLEND_MAP_MODIFICATION:
-                modMap = dataMappingParams.getColorMap1();
-                break;
-            default:
+        case DataMappingParams.SAT_MAP_MODIFICATION:
+            modParams = dataMappingParams.getSatParams();
+            break;
+        case DataMappingParams.VAL_MAP_MODIFICATION:
+            modParams = dataMappingParams.getValParams();
+            break;
+        case DataMappingParams.BLEND_MAP_MODIFICATION:
+            break;
+        default:
         }
-        boolean wrapCMap = cMap.isWrap();
+        if (colData == null) {
+            byte[] bc = new byte[]{
+                (byte) (0xff & col.get().getRed()),
+                (byte) (0xff & col.get().getGreen()),
+                (byte) (0xff & col.get().getBlue()),
+                (byte) 255
+            };
+            for (int i = 4 * tStart; i < 4 * (tStart + end - start);)
+                for (int j = 0; j < bc.length; j++, i++)
+                    colors[i] = bc[j];
+            return colors;
+        }
+        int nColors = ColorMapManager.SAMPLING_TABLE - 1;
+        float low = cMap.getDataMin();
+        float d = nColors / (cMap.getDataMax() - low);
+        int vl = colVlen;
+        float[] v = new float[vl];
+        switch (colData.getType()) {
+        case UNSIGNED_BYTE:
+        case LOGIC:
+        case SHORT:
+        case INT:
+        case FLOAT:
+        case DOUBLE:
+        case STRING:
+            for (int i = start, it = tStart; i < end; i++, it++)
+                System.arraycopy(mapByteColor(colData.getFloatData(v, vl * i, vl * (i + 1), 1), cMap), 0, colors, 4 * it, 4);
+            break;
+//        case FIELD_DATA_COMPLEX:
+//            float[] reData = (float[]) ((ComplexDataArray) colData).getFloatRealArray().getData();
+//            float[] imData = (float[]) ((ComplexDataArray) colData).getFloatImaginaryArray().getData();
+//            for (int i = start, it = tStart; i < end; i++, it++) {
+//                float[] cplx = new float[]{reData[i], imData[i]};
+//                System.arraycopy(mapByteColor(cplx, cMap), 0, colors, 4 * it, 4);
+//            }
+//            break;
+        case OBJECT:
+            for (int i = start, it = tStart; i < end; i++, it++) {
+                for (int j = 0; j < vl; j++)
+                    v[j] = ((DataObjectInterface)colData.get(vl * i + j)).toFloat();
+                System.arraycopy(mapByteColor(v, cMap), 0, colors, 4 * it, 4);
+            }
+            break;
+        default:
+            throw new IllegalArgumentException("Unsupported array type");
+        }
+
+        return colors;
+    }
+
+    private static byte[] mapColormapped(DataContainer data, 
+                                         DataMappingParams dataMappingParams, 
+                                         int start, int end, int tStart, 
+                                         Color3f col, byte[] colors)
+    {
+        ComponentColorMap cMap = dataMappingParams.getColorMap0();
+        ColorComponentParams modParams = null;
+        switch (dataMappingParams.getColorMapModification()) {
+        case DataMappingParams.SAT_MAP_MODIFICATION:
+            modParams = dataMappingParams.getSatParams();
+            break;
+        case DataMappingParams.VAL_MAP_MODIFICATION:
+            modParams = dataMappingParams.getValParams();
+            break;
+        case DataMappingParams.BLEND_MAP_MODIFICATION:
+            break;
+        default:
+        }
         DataArray colData = null;
         if (cMap.getDataComponentName() != null)
             colData = data.getComponent(cMap.getDataComponentName());
@@ -998,8 +850,8 @@ public class ColorMapper
             return colors;
         }
         if (colData.getUserData(0).equalsIgnoreCase("colors") &&
-            colData.getType() == DataArrayType.FIELD_DATA_BYTE &&
-            colData.getVectorLength() == 3) {
+                colData.getType() == DataArrayType.FIELD_DATA_BYTE &&
+                colData.getVectorLength() == 3) {
             byte[] cData = (byte[]) colData.getRawArray().getData();
             for (int i = start, k = 4 * tStart, l = 3 * start; i < end; i++) {
                 for (int j = 0; j < 3; j++, k++, l++)
@@ -1010,126 +862,50 @@ public class ColorMapper
             return colors;
         }
         if (colData.getUserData(0).equalsIgnoreCase("colors") &&
-            colData.getType() == DataArrayType.FIELD_DATA_BYTE &&
-            colData.getVectorLength() == 4) {
+                colData.getType() == DataArrayType.FIELD_DATA_BYTE &&
+                colData.getVectorLength() == 4) {
             byte[] cData = (byte[]) colData.getRawArray().getData();
             System.arraycopy(cData, 4 * start, colors, 4 * tStart, 4 * (end - start));
             return colors;
         }
-        byte[] colorMapLUT = cMap.getRGBByteColorTable();
         int nColors = ColorMapManager.SAMPLING_TABLE - 1;
         float low = cMap.getDataMin();
         float d = nColors / (cMap.getDataMax() - low);
-        int cIndex = 0;
-        double v;
         int vl = colData.getVectorLength();
         switch (colData.getType()) {
-            case FIELD_DATA_BYTE:
-                byte[] bData = ((ByteDataArray) colData).getRawArray().getData();
-                if (bData.length < end * vl)
-                    break;
-                for (int i = start, it = tStart; i < end; i++, it++) {
-                    if (vl == 1)
-                        v = 0xff & bData[i];
-                    else {
-                        v = 0;
-                        for (int j = 0, k = vl * i; j < vl; j++, k++)
-                            v += (0xff & bData[k]) * (0xff & bData[k]);
-                        v = sqrt(v);
-                    }
-                    if (!wrapCMap)
-                        cIndex = max(0, min(3 * nColors, 3 * (int) (d * (v - low))));
-                    else
-                        cIndex = 3 * (((int) (d * (v - low) + 1000 * nColors)) % nColors);
-                    for (int j = 0, l = 4 * it; j < 3; j++, l++)
-                        colors[l] = colorMapLUT[cIndex + j];
-                }
-                break;
-            case FIELD_DATA_LOGIC:
-            case FIELD_DATA_SHORT:
-            case FIELD_DATA_INT:
-            case FIELD_DATA_LONG:
-            case FIELD_DATA_FLOAT:
-            case FIELD_DATA_DOUBLE:
-            case FIELD_DATA_STRING:
-                LargeArray dData = colData.getRawArray();
-                if (dData.length() < end * vl)
-                    break;
-                for (int i = start, it = tStart; i < end; i++, it++) {
-                    if (vl == 1)
-                        v = dData.getDouble(i);
-                    else {
-                        v = 0;
-                        for (int j = 0, k = vl * i; j < vl; j++, k++)
-                            v += dData.getDouble(k) * dData.getDouble(k);
-                        v = sqrt(v);
-                    }
-                    if (!wrapCMap)
-                        cIndex = max(0, min(3 * nColors, 3 * (int) (d * (v - low))));
-                    else
-                        cIndex = 3 * (((int) (d * (v - low) + 1000 * nColors)) % nColors);
-                    for (int j = 0, l = 4 * it; j < 3; j++, l++)
-                        colors[l] = colorMapLUT[cIndex + j];
-                }
-                break;
-            case FIELD_DATA_COMPLEX:
-                float[] reData = (float[]) ((ComplexDataArray) colData).getFloatRealArray().getData();
-                float[] imData = (float[]) ((ComplexDataArray) colData).getFloatImaginaryArray().getData();
-                float v1,
-                 v2;
-                if (reData.length < end * vl)
-                    break;
-                for (int i = start, it = tStart; i < end; i++, it++) {
-                    if (vl == 1) {
-                        v1 = reData[i];
-                        v2 = imData[i];
-                        v = sqrt(v1 * v1 + v2 * v2);
-                    } else {
-                        v = 0;
-                        for (int j = 0, k = vl * i; j < vl; j++, k++)
-                            v += sqrt(reData[k] * reData[k] + imData[k] * imData[k]);
-                        v = sqrt(v);
-                    }
-                    if (!wrapCMap)
-                        cIndex = max(0, min(3 * nColors, 3 * (int) (d * (v - low))));
-                    else
-                        cIndex = 3 * (((int) (d * (v - low) + 1000 * nColors)) % nColors);
-                    for (int j = 0, l = 4 * it; j < 3; j++, l++)
-                        colors[l] = colorMapLUT[cIndex + j];
-                }
-                break;
-            case FIELD_DATA_OBJECT:
-                ObjectLargeArray oData = (ObjectLargeArray) colData.getRawArray();
-                if (oData.length() < end * vl)
-                    break;
-                for (int i = start, it = tStart; i < end; i++, it++) {
-                    if (vl == 1)
-                        v = ((DataObjectInterface) oData.get(i)).toFloat();
-                    else {
-                        v = 0;
-                        for (int j = 0, k = vl * i; j < vl; j++, k++) {
-                            double tmp = ((DataObjectInterface) oData.get(k)).toFloat();
-                            v += tmp * tmp;
-                        }
-                        v = sqrt(v);
-                    }
-                    if (!wrapCMap)
-                        cIndex = max(0, min(3 * nColors, 3 * (int) (d * (v - low))));
-                    else
-                        cIndex = 3 * (((int) (d * (v - low) + 1000 * nColors)) % nColors);
-                    for (int j = 0, l = 4 * it; j < 3; j++, l++)
-                        colors[l] = colorMapLUT[cIndex + j];
-                }
-                break;
-            default:
-                throw new IllegalArgumentException("Unsupported array type");
-
+        case FIELD_DATA_BYTE:
+        case FIELD_DATA_LOGIC:
+        case FIELD_DATA_SHORT:
+        case FIELD_DATA_INT:
+        case FIELD_DATA_FLOAT:
+        case FIELD_DATA_DOUBLE:
+        case FIELD_DATA_STRING:
+            for (int i = start, it = tStart; i < end; i++, it++)
+                System.arraycopy(mapByteColor(colData.getFloatElement(i), cMap), 0, colors, 4 * it, 4);
+            break;
+        case FIELD_DATA_COMPLEX:
+            float[] reData = (float[]) ((ComplexDataArray) colData).getFloatRealArray().getData();
+            float[] imData = (float[]) ((ComplexDataArray) colData).getFloatImaginaryArray().getData();
+            for (int i = start, it = tStart; i < end; i++, it++) {
+                float[] cplx = new float[]{reData[i], imData[i]};
+                System.arraycopy(mapByteColor(cplx, cMap), 0, colors, 4 * it, 4);
+            }
+            break;
+        case FIELD_DATA_OBJECT:
+            ObjectLargeArray oData = (ObjectLargeArray) colData.getRawArray();
+            for (int i = start, it = tStart; i < end; i++, it++) {
+                float[] objvals = new float[colData.getVectorLength()];
+                for (int j = 0; j < objvals.length; j++)
+                    objvals[j] = ((DataObjectInterface) oData.get(objvals.length * i)).toFloat();
+                System.arraycopy(mapByteColor(objvals, cMap), 0, colors, 4 * it, 4);
+            }
+            break;
+        default:
+            throw new IllegalArgumentException("Unsupported array type");
         }
-        for (int i = 4 * tStart + 3; i < 4 * (tStart + end - start); i += 4)
-            colors[i] = (byte) 255;
 
         if (dataMappingParams.getColorMapModification() == DataMappingParams.SAT_MAP_MODIFICATION ||
-            dataMappingParams.getColorMapModification() == DataMappingParams.VAL_MAP_MODIFICATION) {
+                dataMappingParams.getColorMapModification() == DataMappingParams.VAL_MAP_MODIFICATION) {
             boolean modSat = (dataMappingParams.getColorMapModification() == DataMappingParams.SAT_MAP_MODIFICATION);
             DataArray modData = null;
             if (modParams != null && modParams.getDataComponentName() != null)
@@ -1142,284 +918,93 @@ public class ColorMapper
             else
                 low = 0;
             float mlow = modParams.getColorComponentMin();
+            float mup = modParams.getColorComponentMin();
             d = (1 - mlow) / (modParams.getDataMax() - low);
-            int r, g, b;
-            double u;
+            byte[] old = new byte[4];
             switch (modData.getType()) {
-                case FIELD_DATA_BYTE:
-                    byte[] bData = ((ByteDataArray) modData).getRawArray().getData();
-                    for (int i = start, l = 4 * tStart; i < end; i++, l += 4) {
-                        if (vl == 1)
-                            u = mlow + d * ((0xff & bData[i]) - low);
-                        else {
-                            u = 0;
-                            for (int j = 0, k = vl * i; j < vl; j++, k++)
-                                u += (0xff & bData[k]) * (0xff & bData[k]);
-                            u = mlow + d * sqrt(u);
-                        }
-                        u = max(mlow, min(1, u));
-                        r = 0xff & colors[l];
-                        g = 0xff & colors[l + 1];
-                        b = 0xff & colors[l + 2];
-                        if (modSat) {
-                            int m = r;
-                            if (g > m)
-                                m = g;
-                            if (b > m)
-                                m = b;
-                            colors[l] = (byte) (0xff & (int) (m - u * (m - r)));
-                            colors[l + 1] = (byte) (0xff & (int) (m - u * (m - g)));
-                            colors[l + 2] = (byte) (0xff & (int) (m - u * (m - b)));
-                        } else {
-                            colors[l] = (byte) (0xff & (int) (u * r));
-                            colors[l + 1] = (byte) (0xff & (int) (u * g));
-                            colors[l + 2] = (byte) (0xff & (int) (u * b));
-                        }
-                    }
-                    break;
-
-                case FIELD_DATA_LOGIC:
-                case FIELD_DATA_SHORT:
-                case FIELD_DATA_INT:
-                case FIELD_DATA_LONG:
-                case FIELD_DATA_FLOAT:
-                case FIELD_DATA_DOUBLE:
-                case FIELD_DATA_STRING:
-                    LargeArray dData = modData.getRawArray();
-                    for (int i = start, l = 4 * tStart; i < end; i++, l += 4) {
-                        if (vl == 1)
-                            u = mlow + d * (dData.getDouble(i) - low);
-                        else {
-                            u = 0;
-                            for (int j = 0, k = vl * i; j < vl; j++, k++)
-                                u += dData.getDouble(k) * dData.getDouble(k);
-                            u = mlow + d * sqrt(u);
-                        }
-                        u = max(mlow, min(1, u));
-                        r = 0xff & colors[l];
-                        g = 0xff & colors[l + 1];
-                        b = 0xff & colors[l + 2];
-                        if (modSat) {
-                            int m = r;
-                            if (g > m)
-                                m = g;
-                            if (b > m)
-                                m = b;
-                            colors[l] = (byte) (0xff & (int) (m - u * (m - r)));
-                            colors[l + 1] = (byte) (0xff & (int) (m - u * (m - g)));
-                            colors[l + 2] = (byte) (0xff & (int) (m - u * (m - b)));
-                        } else {
-                            colors[l] = (byte) (0xff & (int) (u * r));
-                            colors[l + 1] = (byte) (0xff & (int) (u * g));
-                            colors[l + 2] = (byte) (0xff & (int) (u * b));
-                        }
-                    }
-                    break;
-                case FIELD_DATA_COMPLEX:
-                    float[] reData = (float[]) ((ComplexDataArray) colData).getFloatRealArray().getData();
-                    float[] imData = (float[]) ((ComplexDataArray) colData).getFloatImaginaryArray().getData();
-                    float v1,
-                     v2;
-                    for (int i = start, l = 4 * tStart; i < end; i++, l += 4) {
-                        if (vl == 1) {
-                            v1 = reData[i];
-                            v2 = imData[i];
-                            v = sqrt(v1 * v1 + v2 * v2);
-                            u = mlow + d * (v - low);
-                        } else {
-                            u = 0;
-                            for (int j = 0, k = vl * i; j < vl; j++, k++)
-                                u += sqrt(reData[k] * reData[k] + imData[k] * imData[k]);
-                            u = mlow + d * sqrt(u);
-                        }
-                        u = max(mlow, min(1, u));
-                        r = 0xff & colors[l];
-                        g = 0xff & colors[l + 1];
-                        b = 0xff & colors[l + 2];
-                        if (modSat) {
-                            int m = r;
-                            if (g > m)
-                                m = g;
-                            if (b > m)
-                                m = b;
-                            colors[l] = (byte) (0xff & (int) (m - u * (m - r)));
-                            colors[l + 1] = (byte) (0xff & (int) (m - u * (m - g)));
-                            colors[l + 2] = (byte) (0xff & (int) (m - u * (m - b)));
-                        } else {
-                            colors[l] = (byte) (0xff & (int) (u * r));
-                            colors[l + 1] = (byte) (0xff & (int) (u * g));
-                            colors[l + 2] = (byte) (0xff & (int) (u * b));
-                        }
-                    }
-                    break;
-                case FIELD_DATA_OBJECT:
-                    ObjectLargeArray oData = (ObjectLargeArray) modData.getRawArray();
-                    for (int i = start, l = 4 * tStart; i < end; i++, l += 4) {
-                        if (vl == 1)
-                            u = mlow + d * (((DataObjectInterface) oData.get(i)).toFloat() - low);
-                        else {
-                            u = 0;
-                            for (int j = 0, k = vl * i; j < vl; j++, k++) {
-                                double tmp = ((DataObjectInterface) oData.get(k)).toFloat();
-                                u += tmp * tmp;
-                            }
-                            u = mlow + d * sqrt(u);
-                        }
-                        u = max(mlow, min(1, u));
-                        r = 0xff & colors[l];
-                        g = 0xff & colors[l + 1];
-                        b = 0xff & colors[l + 2];
-                        if (modSat) {
-                            int m = r;
-                            if (g > m)
-                                m = g;
-                            if (b > m)
-                                m = b;
-                            colors[l] = (byte) (0xff & (int) (m - u * (m - r)));
-                            colors[l + 1] = (byte) (0xff & (int) (m - u * (m - g)));
-                            colors[l + 2] = (byte) (0xff & (int) (m - u * (m - b)));
-                        } else {
-                            colors[l] = (byte) (0xff & (int) (u * r));
-                            colors[l + 1] = (byte) (0xff & (int) (u * g));
-                            colors[l + 2] = (byte) (0xff & (int) (u * b));
-                        }
-                    }
-                    break;
-                default:
-                    throw new IllegalArgumentException("Unsupported array type");
-
+            case FIELD_DATA_BYTE:
+            case FIELD_DATA_LOGIC:
+            case FIELD_DATA_SHORT:
+            case FIELD_DATA_INT:
+            case FIELD_DATA_FLOAT:
+            case FIELD_DATA_DOUBLE:
+            case FIELD_DATA_STRING:
+                for (int i = start, l = 4 * tStart; i < end; i++, l += 4) {
+                System.arraycopy(colors, 4 * i, old, 0, 4);
+                System.arraycopy(modByteColorSaturationValue(colData.getFloatElement(i), mlow, mup, d, modSat, old), 0,
+                        colors, l, 4);
+                }
+                break;
+            case FIELD_DATA_COMPLEX:
+                float[] reData = (float[]) ((ComplexDataArray) colData).getFloatRealArray().getData();
+                float[] imData = (float[]) ((ComplexDataArray) colData).getFloatImaginaryArray().getData();
+                for (int i = start, l = 4 * tStart; i < end; i++, l += 4) {
+                    float[] cplx = new float[]{reData[i], imData[i]};
+                    System.arraycopy(colors, 4 * i, old, 0, 4);
+                    System.arraycopy(modByteColorSaturationValue(cplx, mlow, mup, d, modSat, old), 0,
+                            colors, l, 4);
+                }
+                break;
+            case FIELD_DATA_OBJECT:
+                ObjectLargeArray oData = (ObjectLargeArray) colData.getRawArray();
+                for (int i = start, l = 4 * tStart; i < end; i++, l += 4) {
+                    float[] objvals = new float[vl];
+                    for (int j = 0; j < vl; j++)
+                        objvals[j] = ((DataObjectInterface) oData.get(vl * i + j)).toFloat();
+                    System.arraycopy(colors, 4 * i, old, 0, 4);
+                    System.arraycopy(modByteColorSaturationValue(objvals, mlow, mup, d, modSat, old), 0,
+                            colors, l, 4);
+                }
+                break;
+            default:
+                throw new IllegalArgumentException("Unsupported array type");
             }
         }
         if (dataMappingParams.getColorMapModification() == DataMappingParams.BLEND_MAP_MODIFICATION) {
             float blendRatio = dataMappingParams.getBlendRatio();
             cMap = dataMappingParams.getColorMap1();
             colData = data.getComponent(cMap.getDataComponentName());
-            if (colData != null) {
-                wrapCMap = cMap.isWrap();
-                colorMapLUT = cMap.getRGBByteColorTable();
-                nColors = ColorMapManager.SAMPLING_TABLE - 1;
-                low = cMap.getDataMin();
-                d = nColors / (cMap.getDataMax() - low);
-                cIndex = 0;
-                vl = colData.getVectorLength();
+            byte[] old = new byte[4];
+            if (colData != null) 
                 switch (colData.getType()) {
-                    case FIELD_DATA_BYTE:
-                        byte[] bData = ((ByteDataArray) colData).getRawArray().getData();
-                        for (int i = start, l = 4 * tStart; i < end; i++, l++) //l is incrementad here to skip alpha entry
-                        {
-                            if (vl == 1)
-                                v = 0xff & bData[i];
-                            else {
-                                v = 0;
-                                for (int j = 0, k = vl * i; j < vl; j++, k++)
-                                    v += (0xff & bData[k]) * (0xff & bData[k]);
-                                v = sqrt(v);
-                            }
-                            if (!wrapCMap) {
-                                cIndex = 3 * (int) (d * (v - low));
-                                if (cIndex < 0)
-                                    cIndex = 0;
-                                if (cIndex > 3 * nColors)
-                                    cIndex = 3 * nColors;
-                            } else
-                                cIndex = 3 * (((int) (d * (v - low) + 1000 * nColors)) % nColors);
-                            for (int j = 0; j < 3; j++, l++)
-                                colors[l] = (byte) (0xff & (int) ((1 - blendRatio) * (0xff & colors[l]) +
-                                    blendRatio * (0xff & colorMapLUT[cIndex + j])));
-                        }
-                        break;
-
-                    case FIELD_DATA_LOGIC:
-                    case FIELD_DATA_SHORT:
-                    case FIELD_DATA_INT:
-                    case FIELD_DATA_LONG:
-                    case FIELD_DATA_FLOAT:
-                    case FIELD_DATA_DOUBLE:
-                    case FIELD_DATA_STRING:
-                        LargeArray dData = colData.getRawArray();
-                        for (int i = start, l = 4 * tStart; i < end; i++, l++) {
-                            if (vl == 1)
-                                v = dData.getDouble(i);
-                            else {
-                                v = 0;
-                                for (int j = 0, k = vl * i; j < vl; j++, k++)
-                                    v += dData.getDouble(k) * dData.getDouble(k);
-                                v = sqrt(v);
-                            }
-                            if (!wrapCMap) {
-                                cIndex = 3 * (int) (d * (v - low));
-                                if (cIndex < 0)
-                                    cIndex = 0;
-                                if (cIndex > 3 * nColors)
-                                    cIndex = 3 * nColors;
-                            } else
-                                cIndex = 3 * (((int) (d * (v - low) + 1000 * nColors)) % nColors);
-                            for (int j = 0; j < 3; j++, l++)
-                                colors[l] = (byte) (0xff & (int) ((1 - blendRatio) * (0xff & colors[l]) +
-                                    blendRatio * (0xff & colorMapLUT[cIndex + j])));
-                        }
-                        break;
-                    case FIELD_DATA_COMPLEX:
-                        float[] reData = (float[]) ((ComplexDataArray) colData).getFloatRealArray().getData();
-                        float[] imData = (float[]) ((ComplexDataArray) colData).getFloatImaginaryArray().getData();
-                        float v1,
-                         v2;
-                        for (int i = start, l = 4 * tStart; i < end; i++, l++) {
-                            if (vl == 1) {
-                                v1 = reData[i];
-                                v2 = imData[i];
-                                v = sqrt(v1 * v1 + v2 * v2);
-                            } else {
-                                v = 0;
-                                for (int j = 0, k = vl * i; j < vl; j++, k++)
-                                    v += sqrt(reData[k] * reData[k] + imData[k] * imData[k]);
-                                v = sqrt(v);
-                            }
-                            if (!wrapCMap) {
-                                cIndex = 3 * (int) (d * (v - low));
-                                if (cIndex < 0)
-                                    cIndex = 0;
-                                if (cIndex > 3 * nColors)
-                                    cIndex = 3 * nColors;
-                            } else
-                                cIndex = 3 * (((int) (d * (v - low) + 1000 * nColors)) % nColors);
-                            for (int j = 0; j < 3; j++, l++)
-                                colors[l] = (byte) (0xff & (int) ((1 - blendRatio) * (0xff & colors[l]) +
-                                    blendRatio * (0xff & colorMapLUT[cIndex + j])));
-                        }
-                        break;
-                    case FIELD_DATA_OBJECT:
-                        ObjectLargeArray oData = (ObjectLargeArray) colData.getRawArray();
-                        for (int i = start, l = 4 * tStart; i < end; i++, l++) {
-                            if (vl == 1)
-                                v = ((DataObjectInterface) oData.get(i)).toFloat();
-                            else {
-                                v = 0;
-                                for (int j = 0, k = vl * i; j < vl; j++, k++) {
-                                    double tmp = ((DataObjectInterface) oData.get(k)).toFloat();;
-                                    v += tmp * tmp;
-                                }
-                                v = sqrt(v);
-                            }
-                            if (!wrapCMap) {
-                                cIndex = 3 * (int) (d * (v - low));
-                                if (cIndex < 0)
-                                    cIndex = 0;
-                                if (cIndex > 3 * nColors)
-                                    cIndex = 3 * nColors;
-                            } else
-                                cIndex = 3 * (((int) (d * (v - low) + 1000 * nColors)) % nColors);
-                            for (int j = 0; j < 3; j++, l++)
-                                colors[l] = (byte) (0xff & (int) ((1 - blendRatio) * (0xff & colors[l]) +
-                                    blendRatio * (0xff & colorMapLUT[cIndex + j])));
-                        }
-                        break;
-                    default:
-                        throw new IllegalArgumentException("Unsupported array type");
-
+                case FIELD_DATA_BYTE:
+                case FIELD_DATA_LOGIC:
+                case FIELD_DATA_SHORT:
+                case FIELD_DATA_INT:
+                case FIELD_DATA_FLOAT:
+                case FIELD_DATA_DOUBLE:
+                case FIELD_DATA_STRING:
+                    for (int i = start, l = 4 * tStart; i < end; i++, l += 4) {
+                        System.arraycopy(colors, 4 * i, old, 0, 4);
+                        System.arraycopy(blendColors(colData.getFloatElement(i), cMap, old, blendRatio), 0,
+                                colors, l, 4);
+                    }
+                break;
+                case FIELD_DATA_COMPLEX:
+                    float[] reData = (float[]) ((ComplexDataArray) colData).getFloatRealArray().getData();
+                    float[] imData = (float[]) ((ComplexDataArray) colData).getFloatImaginaryArray().getData();
+                    for (int i = start, l = 4 * tStart; i < end; i++, l += 4) {
+                        float[] cplx = new float[]{reData[i], imData[i]};
+                        System.arraycopy(colors, 4 * i, old, 0, 4);
+                        System.arraycopy(blendColors(cplx, cMap, old, blendRatio), 0,
+                                colors, l, 4);
+                    }
+                    break;
+                case FIELD_DATA_OBJECT:
+                    ObjectLargeArray oData = (ObjectLargeArray) colData.getRawArray();
+                    for (int i = start, l = 4 * tStart; i < end; i++, l += 4) {
+                        float[] objvals = new float[colData.getVectorLength()];
+                        for (int j = 0; j < objvals.length; j++)
+                            objvals[j] = ((DataObjectInterface) oData.get(objvals.length * i + j)).toFloat();
+                        System.arraycopy(colors, 4 * i, old, 0, 4);
+                        System.arraycopy(blendColors(objvals, cMap, old, blendRatio), 0,
+                                colors, l, 4);
+                    }
+                    break;
+                default:
+                    throw new IllegalArgumentException("Unsupported array type");
                 }
             }
-        }
         return colors;
     }
 
@@ -1438,8 +1023,8 @@ public class ColorMapper
         for (int i = 0; i < rgbParams.length; i++)
             components[i] = data.getComponent(rgbParams[i].getDataComponentName());
         if ((components[0] == null || !components[0].isNumeric()) &&
-            (components[1] == null || !components[1].isNumeric()) &&
-            (components[1] == null || !components[1].isNumeric())) {
+                (components[1] == null || !components[1].isNumeric()) &&
+                (components[1] == null || !components[1].isNumeric())) {
             byte[] bc = new byte[]{
                 (byte) (0xff & col.get().getRed()),
                 (byte) (0xff & col.get().getGreen()),
@@ -1487,7 +1072,6 @@ public class ColorMapper
                 case FIELD_DATA_LOGIC:
                 case FIELD_DATA_SHORT:
                 case FIELD_DATA_INT:
-                case FIELD_DATA_LONG:
                 case FIELD_DATA_FLOAT:
                 case FIELD_DATA_DOUBLE:
                 case FIELD_DATA_STRING:
@@ -1606,9 +1190,9 @@ public class ColorMapper
         if (b > m)
             m = b;
         int res = (0xff << 24) |
-            ((0xff & (int) (m - saturation * (m - r))) << 16) |
-            ((0xff & (int) (m - saturation * (m - g))) << 8) |
-            (0xff & (int) (m - saturation * (m - b)));
+                ((0xff & (int) (m - saturation * (m - r))) << 16) |
+                ((0xff & (int) (m - saturation * (m - g))) << 8) |
+                (0xff & (int) (m - saturation * (m - b)));
         return res;
     }
 
@@ -1623,9 +1207,9 @@ public class ColorMapper
         if (b > m)
             m = b;
         int res = (0xff << 24) |
-            ((0xff & (int) (value * r)) << 16) |
-            ((0xff & (int) (value * g)) << 8) |
-            (0xff & (int) (value * b));
+                ((0xff & (int) (value * r)) << 16) |
+                ((0xff & (int) (value * g)) << 8) |
+                 (0xff & (int) (value * b));
         return res;
     }
 
@@ -1644,42 +1228,23 @@ public class ColorMapper
             low = modMapParams.getDataMin();
         float mlow = modMapParams.getColorComponentMin();
         float d = (1 - mlow) / (modMapParams.getDataMax() - low);
-        int r, g, b;
         double u;
         switch (modData.getType()) {
             case FIELD_DATA_BYTE:
-                byte[] bData = ((ByteDataArray) modData).getRawArray().getData();
-                for (int i = 0, l = 0; i < n; i++, l++) {
-                    if (vl == 1)
-                        u = mlow + d * ((0xff & bData[i]) - low);
-                    else {
-                        u = 0;
-                        for (int j = 0, k = vl * i; j < vl; j++, k++)
-                            u += (0xff & bData[k]) * (0xff & bData[k]);
-                        u = mlow + d * sqrt(u);
-                    }
-                    u = max(mlow, min(1, u));
-                    if (modVal)
-                        colors[l] = intModifyValue(colors[l], u);
-                    else
-                        colors[l] = intModifySaturation(colors[l], u);
-                }
-                break;
             case FIELD_DATA_LOGIC:
             case FIELD_DATA_SHORT:
             case FIELD_DATA_INT:
-            case FIELD_DATA_LONG:
             case FIELD_DATA_FLOAT:
             case FIELD_DATA_DOUBLE:
             case FIELD_DATA_STRING:
-                LargeArray dData = modData.getRawArray();
                 for (int i = 0, l = 0; i < n; i++, l++) {
+                    float[] val = modData.getFloatElement(i);
                     if (vl == 1)
-                        u = mlow + d * (dData.getDouble(i) - low);
+                        u = mlow + d * (val[0] - low);
                     else {
                         u = 0;
-                        for (int j = 0, k = vl * i; j < vl; j++, k++)
-                            u += dData.getDouble(k) * dData.getDouble(k);
+                        for (int j = 0; j < vl; j++)
+                            u += val[j] * val[j];
                         u = mlow + d * sqrt(u);
                     }
                     u = max(mlow, min(1, u));
@@ -1706,9 +1271,6 @@ public class ColorMapper
                         u = mlow + d * sqrt(u);
                     }
                     u = max(mlow, min(1, u));
-                    r = 0xff & (colors[l] >> 16);
-                    g = 0xff & (colors[l] >> 9);
-                    b = 0xff & colors[l];
                     colors[l] &= 0xff << 24;
                     if (modVal)
                         colors[l] = intModifyValue(colors[l], u);
@@ -1751,9 +1313,9 @@ public class ColorMapper
         int g1 = 0xff & (c1 >> 8);
         int b1 = 0xff & c1;
         int res = (0xff << 24) |
-            ((0xff & (int) ((1 - value) * r0 + value * r1)) << 16) |
-            ((0xff & (int) ((1 - value) * g0 + value * g1)) << 8) |
-            (0xff & (int) ((1 - value) * b0 + value * b1));
+                ((0xff & (int) ((1 - value) * r0 + value * r1)) << 16) |
+                ((0xff & (int) ((1 - value) * g0 + value * g1)) << 8) |
+                (0xff & (int) ((1 - value) * b0 + value * b1));
         return res;
     }
 
@@ -1776,42 +1338,20 @@ public class ColorMapper
         int vl = colData.getVectorLength();
         switch (colData.getType()) {
             case FIELD_DATA_BYTE:
-                byte[] bData = ((ByteDataArray) colData).getRawArray().getData();
-                if (bData.length < n * vl)
-                    break;
-                for (int i = 0, it = 0; i < n; i++, it++) {
-                    if (vl == 1)
-                        v = 0xff & bData[i];
-                    else {
-                        v = 0;
-                        for (int j = 0, k = vl * i; j < vl; j++, k++)
-                            v += (0xff & bData[k]) * (0xff & bData[k]);
-                        v = sqrt(v);
-                    }
-                    if (!wrapCMap)
-                        cIndex = max(0, min(nColors, (int) (d * (v - low))));
-                    else
-                        cIndex = (((int) (d * (v - low) + 1000 * nColors)) % nColors);
-                    colors[it] = intBlend(colors[it], colorMapILUT[cIndex], blendRatio);
-                }
-                break;
             case FIELD_DATA_LOGIC:
             case FIELD_DATA_SHORT:
             case FIELD_DATA_INT:
-            case FIELD_DATA_LONG:
             case FIELD_DATA_FLOAT:
             case FIELD_DATA_DOUBLE:
             case FIELD_DATA_STRING:
-                LargeArray dData = colData.getRawArray();
-                if (dData.length() < n * vl)
-                    break;
                 for (int i = 0, it = 0; i < n; i++, it++) {
+                    float[] val = colData.getFloatElement(i);
                     if (vl == 1)
-                        v = dData.getDouble(i);
+                        v = val[0];
                     else {
                         v = 0;
                         for (int j = 0, k = vl * i; j < vl; j++, k++)
-                            v += dData.getDouble(k) * dData.getDouble(k);
+                            v += val[j] * val[j];
                         v = sqrt(v);
                     }
                     if (!wrapCMap)
@@ -1885,27 +1425,27 @@ public class ColorMapper
         if (colData == null) {
             for (int i = 0; i < n; i++)
                 colors[i] = 0xff << 24 |
-                    ((0xff & col.get().getRed()) << 16) |
-                    ((0xff & col.get().getGreen()) << 8) |
-                    (0xff & col.get().getBlue());
+                        ((0xff & col.get().getRed()) << 16) |
+                        ((0xff & col.get().getGreen()) << 8) |
+                         (0xff & col.get().getBlue());
             return colors;
         }
         if (colData.getUserData(0).equalsIgnoreCase("colors") &&
-            colData.getType() == DataArrayType.FIELD_DATA_BYTE) {
+                colData.getType() == DataArrayType.FIELD_DATA_BYTE) {
             byte[] cData = (byte[]) colData.getRawArray().getData();
             if (colData.getVectorLength() == 3) {
                 for (int i = 0; i < n; i++)
                     colors[i] = 0xff << 24 |
-                        ((0xff & cData[3 * i + 2]) << 16) |
-                        ((0xff & cData[3 * i + 1]) << 8) |
-                        (0xff & cData[3 * i]);
+                            ((0xff & cData[3 * i + 2]) << 16) |
+                            ((0xff & cData[3 * i + 1]) << 8) |
+                            (0xff & cData[3 * i]);
                 return colors;
             } else if (colData.getVectorLength() == 4) {
                 for (int i = 0; i < n; i++)
                     colors[i] = ((0xff & cData[4 * i + 3]) << 24) |
-                        ((0xff & cData[4 * i + 2]) << 16) |
-                        ((0xff & cData[4 * i + 1]) << 8) |
-                        (0xff & cData[4 * i]);
+                            ((0xff & cData[4 * i + 2]) << 16) |
+                            ((0xff & cData[4 * i + 1]) << 8) |
+                            (0xff & cData[4 * i]);
                 return colors;
             }
         }
@@ -1940,7 +1480,6 @@ public class ColorMapper
             case FIELD_DATA_LOGIC:
             case FIELD_DATA_SHORT:
             case FIELD_DATA_INT:
-            case FIELD_DATA_LONG:
             case FIELD_DATA_FLOAT:
             case FIELD_DATA_DOUBLE:
             case FIELD_DATA_STRING:
@@ -2055,12 +1594,12 @@ public class ColorMapper
             components[i] = data.getComponent(rgbParams[i].getDataComponentName());
 
         if ((components[0] == null || !components[0].isNumeric()) &&
-            (components[1] == null || !components[1].isNumeric()) &&
-            (components[1] == null || !components[1].isNumeric())) {
+                (components[1] == null || !components[1].isNumeric()) &&
+                (components[1] == null || !components[1].isNumeric())) {
             int bc = (0xff << 24) |
-                ((0xff & col.get().getRed()) << 16) |
-                ((0xff & col.get().getGreen()) << 8) |
-                ((0xff & col.get().getBlue()));
+                    ((0xff & col.get().getRed()) << 16) |
+                    ((0xff & col.get().getGreen()) << 8) |
+                    ((0xff & col.get().getBlue()));
             for (int i = 0; i < colors.length; i++)
                 colors[i] = bc;
             return colors;
@@ -2109,7 +1648,6 @@ public class ColorMapper
                 case FIELD_DATA_LOGIC:
                 case FIELD_DATA_SHORT:
                 case FIELD_DATA_INT:
-                case FIELD_DATA_LONG:
                 case FIELD_DATA_FLOAT:
                 case FIELD_DATA_DOUBLE:
                 case FIELD_DATA_STRING:
@@ -2200,109 +1738,42 @@ public class ColorMapper
         float low = params.getComponentRange().getLow();
         float up = params.getComponentRange().getUp();
         float d = 255 / (up - low);
-        int tIndex;
-        int vl = trData.getVectorLength();
-        double v;
         switch (trData.getType()) {
-            case FIELD_DATA_BYTE:
-                byte[] bData = ((ByteDataArray) trData).getRawArray().getData();
-                for (int i = 0; i < nInd; i++) {
-                    if (vl == 1)
-                        v = 0xff & bData[indices[i]];
-                    else {
-                        v = 0;
-                        for (int j = 0, k = vl * indices[i]; j < vl; j++, k++)
-                            v += (0xff & bData[k]) * (0xff & bData[k]);
-                        v = sqrt(v);
-                    }
-                    tIndex = (int) (d * (v - low));
-                    if (tIndex < 0)
-                        tIndex = 0;
-                    if (tIndex > 255)
-                        tIndex = 255;
-                    colors[4 * i + 3] = tMap[tIndex];
-                }
-                break;
-            case FIELD_DATA_LOGIC:
-            case FIELD_DATA_SHORT:
-            case FIELD_DATA_INT:
-            case FIELD_DATA_LONG:
-            case FIELD_DATA_FLOAT:
-            case FIELD_DATA_DOUBLE:
-            case FIELD_DATA_STRING:
-                LargeArray dData = trData.getRawArray();
-                for (int i = 0; i < nInd; i++) {
-                    if (vl == 1)
-                        v = dData.getDouble(indices[i]);
-                    else {
-                        v = 0;
-                        for (int j = 0, k = vl * indices[i]; j < vl; j++, k++)
-                            v += dData.getDouble(k) * dData.getDouble(k);
-                        v = sqrt(v);
-                    }
-                    tIndex = (int) (d * (v - low));
-                    if (tIndex < 0)
-                        tIndex = 0;
-                    if (tIndex > 255)
-                        tIndex = 255;
-                    colors[4 * i + 3] = tMap[tIndex];
-                }
-                break;
-            case FIELD_DATA_COMPLEX:
-                float[] reData = (float[]) ((ComplexDataArray) trData).getFloatRealArray().getData();
-                float[] imData = (float[]) ((ComplexDataArray) trData).getFloatImaginaryArray().getData();
-                float v1,
-                 v2;
-                for (int i = 0; i < nInd; i++) {
-                    if (vl == 1) {
-                        v1 = reData[indices[i]];
-                        v2 = imData[indices[i]];
-                        v = sqrt(v1 * v1 + v2 * v2);
-                    } else {
-                        v = 0;
-                        for (int j = 0, k = vl * indices[i]; j < vl; j++, k++)
-                            v += sqrt(reData[k] * reData[k] + imData[k] * imData[k]);
-                        v = sqrt(v);
-                    }
-                    tIndex = (int) (d * (v - low));
-                    if (tIndex < 0)
-                        tIndex = 0;
-                    if (tIndex > 255)
-                        tIndex = 255;
-                    colors[4 * i + 3] = tMap[tIndex];
-                }
-                break;
-            case FIELD_DATA_OBJECT:
-                ObjectLargeArray oData = (ObjectLargeArray) trData.getRawArray();
-                for (int i = 0; i < nInd; i++) {
-                    if (vl == 1)
-                        v = ((DataObjectInterface) oData.get(indices[i])).toFloat();
-                    else {
-                        v = 0;
-                        for (int j = 0, k = vl * indices[i]; j < vl; j++, k++) {
-                            double tmp = ((DataObjectInterface) oData.get(k)).toFloat();
-                            v += tmp * tmp;
-                        }
-                        v = sqrt(v);
-                    }
-                    tIndex = (int) (d * (v - low));
-                    if (tIndex < 0)
-                        tIndex = 0;
-                    if (tIndex > 255)
-                        tIndex = 255;
-                    colors[4 * i + 3] = tMap[tIndex];
-                }
-                break;
-            default:
-                throw new IllegalArgumentException("Unsupported array type");
-
+        case FIELD_DATA_BYTE:
+        case FIELD_DATA_LOGIC:
+        case FIELD_DATA_SHORT:
+        case FIELD_DATA_INT:
+        case FIELD_DATA_FLOAT:
+        case FIELD_DATA_DOUBLE:
+        case FIELD_DATA_STRING:
+            for (int i = 0; i < nInd; i++) 
+                colors[4 * i + 3] = mapTransparency (trData.getFloatElement(indices[i]), d, low, tMap);
+            break;
+        case FIELD_DATA_COMPLEX:
+            float[] reData = (float[]) ((ComplexDataArray) trData).getFloatRealArray().getData();
+            float[] imData = (float[]) ((ComplexDataArray) trData).getFloatImaginaryArray().getData();
+            for (int i = 0; i < nInd; i++) {
+                float[] cplx = new float[]{reData[indices[i]], imData[indices[i]]};
+                colors[4 * i + 3] = mapTransparency (cplx, d, low, tMap);
+            }
+            break;
+        case FIELD_DATA_OBJECT:
+            ObjectLargeArray oData = (ObjectLargeArray) trData.getRawArray();
+            for (int i = 0; i < nInd; i++) {
+                float[] objvals = new float[trData.getVectorLength()];
+                for (int j = 0; j < objvals.length; j++)
+                    objvals[j] = ((DataObjectInterface) oData.get(objvals.length * indices[i] + j)).toFloat();
+                colors[4 * i + 3] = mapTransparency (objvals, d, low, tMap);
+            }
+            break;
+        default:
+            throw new IllegalArgumentException("Unsupported array type");
         }
         return colors;
     }
 
     public static byte[] mapTransparency(DataContainer data, TransparencyParams params, int start, int end, int tStart, byte[] colors)
     {
-//        VisNowCallTrace.trace();
         if (start < 0 || start >= end || end > data.getNElements() || colors == null || colors.length < 4 * end)
             return null;
         DataArray trData = data.getComponent(params.getComponentRange().getComponentName());
@@ -2346,7 +1817,6 @@ public class ColorMapper
             case FIELD_DATA_LOGIC:
             case FIELD_DATA_SHORT:
             case FIELD_DATA_INT:
-            case FIELD_DATA_LONG:
             case FIELD_DATA_FLOAT:
             case FIELD_DATA_DOUBLE:
             case FIELD_DATA_STRING:
