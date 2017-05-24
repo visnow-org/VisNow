@@ -45,6 +45,7 @@ import java.awt.print.PageFormat;
 import java.awt.print.PrinterException;
 import java.awt.print.PrinterJob;
 import java.io.File;
+import java.io.FileNotFoundException;
 import java.io.PrintWriter;
 import java.text.DecimalFormat;
 import java.util.Hashtable;
@@ -141,7 +142,7 @@ public class CorrelationDisplayFrame extends javax.swing.JFrame
                                    21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 40, 50, 60, 80, 100, 120};
     private int column = 4;
     private int sampleSize = 100;
-    private Hashtable<Integer, JLabel> labels = new Hashtable<Integer, JLabel>();
+    private Hashtable<Integer, JLabel> labels = new Hashtable<>();
     private String[] ls = new String[]{"", ".5", ".2", ".1", ".05", ".02", ".01"};
 
     private JPanel corelPanel = new JPanel()
@@ -316,6 +317,7 @@ public class CorrelationDisplayFrame extends javax.swing.JFrame
         colormapPanel.add(cmapPanel, BorderLayout.CENTER);
         corelPanel.addMouseWheelListener(new MouseWheelListener()
         {
+            @Override
             public void mouseWheelMoved(MouseWheelEvent evt)
             {
                 int notches = evt.getWheelRotation();
@@ -332,12 +334,14 @@ public class CorrelationDisplayFrame extends javax.swing.JFrame
 
         corelPanel.addMouseListener(new MouseListener()
         {
+            @Override
             public void mousePressed(MouseEvent e)
             {
                 lastX = e.getX();
                 lastY = e.getY();
             }
 
+            @Override
             public void mouseClicked(MouseEvent e)
             {
                 if (e.getButton() == MouseEvent.BUTTON1) {
@@ -353,14 +357,17 @@ public class CorrelationDisplayFrame extends javax.swing.JFrame
                 }
             }
 
+            @Override
             public void mouseReleased(MouseEvent e)
             {
             }
 
+            @Override
             public void mouseEntered(MouseEvent e)
             {
             }
 
+            @Override
             public void mouseExited(MouseEvent e)
             {
             }
@@ -368,6 +375,7 @@ public class CorrelationDisplayFrame extends javax.swing.JFrame
 
         corelPanel.addMouseMotionListener(new MouseMotionListener()
         {
+            @Override
             public void mouseDragged(MouseEvent evt)
             {
                 if (lastX == -1) {
@@ -388,6 +396,7 @@ public class CorrelationDisplayFrame extends javax.swing.JFrame
                 repaint();
             }
 
+            @Override
             public void mouseMoved(MouseEvent e)
             {
                 int var0 = (int) ((e.getX() - imageX) / scale);
@@ -406,11 +415,13 @@ public class CorrelationDisplayFrame extends javax.swing.JFrame
 
         hLegend.addMouseListener(new MouseListener()
         {
+            @Override
             public void mousePressed(MouseEvent e)
             {
                 lastX = e.getX();
             }
 
+            @Override
             public void mouseClicked(MouseEvent e)
             {
                 imageX = 0;
@@ -419,14 +430,17 @@ public class CorrelationDisplayFrame extends javax.swing.JFrame
                 repaint();
             }
 
+            @Override
             public void mouseReleased(MouseEvent e)
             {
             }
 
+            @Override
             public void mouseEntered(MouseEvent e)
             {
             }
 
+            @Override
             public void mouseExited(MouseEvent e)
             {
             }
@@ -435,6 +449,7 @@ public class CorrelationDisplayFrame extends javax.swing.JFrame
         hLegend.addMouseMotionListener(new MouseMotionListener()
         {
 
+            @Override
             public void mouseDragged(MouseEvent evt)
             {
                 if (lastX == -1) {
@@ -457,11 +472,13 @@ public class CorrelationDisplayFrame extends javax.swing.JFrame
 
         vLegend.addMouseListener(new MouseListener()
         {
+            @Override
             public void mousePressed(MouseEvent e)
             {
                 lastY = e.getY();
             }
 
+            @Override
             public void mouseClicked(MouseEvent e)
             {
                 imageY = 0;
@@ -470,14 +487,17 @@ public class CorrelationDisplayFrame extends javax.swing.JFrame
                 repaint();
             }
 
+            @Override
             public void mouseReleased(MouseEvent e)
             {
             }
 
+            @Override
             public void mouseEntered(MouseEvent e)
             {
             }
 
+            @Override
             public void mouseExited(MouseEvent e)
             {
             }
@@ -486,6 +506,7 @@ public class CorrelationDisplayFrame extends javax.swing.JFrame
         vLegend.addMouseMotionListener(new MouseMotionListener()
         {
 
+            @Override
             public void mouseDragged(MouseEvent evt)
             {
                 if (lastX == -1) {
@@ -501,6 +522,7 @@ public class CorrelationDisplayFrame extends javax.swing.JFrame
                 repaint();
             }
 
+            @Override
             public void mouseMoved(MouseEvent e)
             {
             }
@@ -597,9 +619,9 @@ public class CorrelationDisplayFrame extends javax.swing.JFrame
             if (cIndex > nColors)
                 cIndex = nColors;
             if (whiteRadioButton.isSelected())
-                pix[i] = lut[cIndex];
-            else
                 pix[i] = lut1[cIndex];
+            else
+                pix[i] = lut[cIndex];
             if (column != -1) {
                 r = sqrt(r * r * (sampleSize - 2) / (1 - r * r));
                 if (r < tvals[dof][column])
@@ -625,6 +647,7 @@ public class CorrelationDisplayFrame extends javax.swing.JFrame
         buttonGroup1 = new javax.swing.ButtonGroup();
         buttonGroup2 = new javax.swing.ButtonGroup();
         buttonGroup3 = new javax.swing.ButtonGroup();
+        cloudFrame = new javax.swing.JFrame();
         correlationDisplayPanel = new javax.swing.JPanel();
         jPanel2 = new javax.swing.JPanel();
         sigSlider = new javax.swing.JSlider();
@@ -646,6 +669,8 @@ public class CorrelationDisplayFrame extends javax.swing.JFrame
         csvItem = new javax.swing.JMenuItem();
         textItem = new javax.swing.JMenuItem();
         printItem = new javax.swing.JMenuItem();
+        jMenu2 = new javax.swing.JMenu();
+        separateFrameBox = new javax.swing.JCheckBoxMenuItem();
 
         getContentPane().setLayout(new java.awt.GridBagLayout());
 
@@ -691,7 +716,6 @@ public class CorrelationDisplayFrame extends javax.swing.JFrame
         jPanel2.add(sigSlider, gridBagConstraints);
 
         buttonGroup1.add(cmpButton);
-        cmpButton.setFont(new java.awt.Font("Dialog", 0, 12)); // NOI18N
         cmpButton.setSelected(true);
         cmpButton.setText("components as vars");
         cmpButton.setMaximumSize(new java.awt.Dimension(162, 16));
@@ -712,7 +736,6 @@ public class CorrelationDisplayFrame extends javax.swing.JFrame
         jPanel2.add(cmpButton, gridBagConstraints);
 
         buttonGroup1.add(rowButton);
-        rowButton.setFont(new java.awt.Font("Dialog", 0, 12)); // NOI18N
         rowButton.setText("rows as vars");
         rowButton.setMaximumSize(new java.awt.Dimension(133, 16));
         rowButton.setMinimumSize(new java.awt.Dimension(133, 16));
@@ -732,7 +755,6 @@ public class CorrelationDisplayFrame extends javax.swing.JFrame
         jPanel2.add(rowButton, gridBagConstraints);
 
         buttonGroup1.add(colButton);
-        colButton.setFont(new java.awt.Font("Dialog", 0, 12)); // NOI18N
         colButton.setText("columns as vars");
         colButton.setMaximumSize(new java.awt.Dimension(156, 16));
         colButton.setMinimumSize(new java.awt.Dimension(156, 16));
@@ -778,7 +800,6 @@ public class CorrelationDisplayFrame extends javax.swing.JFrame
         jPanel2.add(jPanel1, gridBagConstraints);
 
         buttonGroup2.add(covarianceButton);
-        covarianceButton.setFont(new java.awt.Font("Dialog", 0, 12)); // NOI18N
         covarianceButton.setText("covariance ");
         covarianceButton.setMinimumSize(new java.awt.Dimension(97, 16));
         covarianceButton.setPreferredSize(new java.awt.Dimension(97, 16));
@@ -796,7 +817,6 @@ public class CorrelationDisplayFrame extends javax.swing.JFrame
         jPanel2.add(covarianceButton, gridBagConstraints);
 
         buttonGroup2.add(correlationButton);
-        correlationButton.setFont(new java.awt.Font("Dialog", 0, 12)); // NOI18N
         correlationButton.setSelected(true);
         correlationButton.setText("correlation");
         correlationButton.setMinimumSize(new java.awt.Dimension(93, 16));
@@ -815,7 +835,6 @@ public class CorrelationDisplayFrame extends javax.swing.JFrame
         jPanel2.add(correlationButton, gridBagConstraints);
 
         buttonGroup3.add(whiteRadioButton);
-        whiteRadioButton.setFont(new java.awt.Font("Dialog", 0, 12)); // NOI18N
         whiteRadioButton.setSelected(true);
         whiteRadioButton.setText("blue-white-red");
         whiteRadioButton.addActionListener(new java.awt.event.ActionListener()
@@ -832,7 +851,6 @@ public class CorrelationDisplayFrame extends javax.swing.JFrame
         jPanel2.add(whiteRadioButton, gridBagConstraints);
 
         buttonGroup3.add(blackRadioButton);
-        blackRadioButton.setFont(new java.awt.Font("Dialog", 0, 12)); // NOI18N
         blackRadioButton.setText("blue-black-red");
         blackRadioButton.addActionListener(new java.awt.event.ActionListener()
         {
@@ -934,6 +952,20 @@ public class CorrelationDisplayFrame extends javax.swing.JFrame
 
         jMenuBar1.add(jMenu1);
 
+        jMenu2.setText("view");
+
+        separateFrameBox.setText("View cloud in separate frame");
+        separateFrameBox.addActionListener(new java.awt.event.ActionListener()
+        {
+            public void actionPerformed(java.awt.event.ActionEvent evt)
+            {
+                separateFrameBoxActionPerformed(evt);
+            }
+        });
+        jMenu2.add(separateFrameBox);
+
+        jMenuBar1.add(jMenu2);
+
         setJMenuBar(jMenuBar1);
 
         setSize(new java.awt.Dimension(836, 636));
@@ -985,7 +1017,7 @@ public class CorrelationDisplayFrame extends javax.swing.JFrame
                     writer.println();
                 }
                 writer.close();
-            } catch (Exception e) {
+            } catch (FileNotFoundException e) {
                 System.out.println("could not print to " + path);
             }
         }
@@ -1022,7 +1054,7 @@ public class CorrelationDisplayFrame extends javax.swing.JFrame
                     writer.println();
                 }
                 writer.close();
-            } catch (Exception e) {
+            } catch (FileNotFoundException e) {
                 System.out.println("could not print to " + path);
             }
         }
@@ -1098,11 +1130,40 @@ public class CorrelationDisplayFrame extends javax.swing.JFrame
         corelPanel.repaint();
     }//GEN-LAST:event_whiteRadioButtonActionPerformed
 
+    private void separateFrameBoxActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_separateFrameBoxActionPerformed
+    {//GEN-HEADEREND:event_separateFrameBoxActionPerformed
+        if (separateFrameBox.isSelected()) {
+            getContentPane().remove(cloudPanel);
+            Container c = cloudFrame.getContentPane();
+            Dimension d = new Dimension(800, 800);
+            c.setPreferredSize(d);
+            cloudFrame.getContentPane().add(cloudPanel, BorderLayout.CENTER);
+            cloudFrame.pack();
+            cloudFrame.setVisible(true);
+        }
+        else {
+            cloudFrame.getContentPane().remove(cloudPanel);
+            cloudPanel.setMaximumSize(new java.awt.Dimension(150, 150));
+            cloudPanel.setMinimumSize(new java.awt.Dimension(150, 150));
+            cloudPanel.setPreferredSize(new java.awt.Dimension(150, 150));
+            GridBagConstraints gridBagConstraints = new java.awt.GridBagConstraints();
+            gridBagConstraints.gridx = 0;
+            gridBagConstraints.gridy = 0;
+            gridBagConstraints.gridwidth = 2;
+            gridBagConstraints.gridheight = 2;
+            gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
+            getContentPane().add(cloudPanel, gridBagConstraints);
+            cloudFrame.setVisible(false);
+            getContentPane().repaint();
+        }
+    }//GEN-LAST:event_separateFrameBoxActionPerformed
+
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JRadioButton blackRadioButton;
     private javax.swing.ButtonGroup buttonGroup1;
     private javax.swing.ButtonGroup buttonGroup2;
     private javax.swing.ButtonGroup buttonGroup3;
+    private javax.swing.JFrame cloudFrame;
     private javax.swing.JPanel cloudPanel;
     private javax.swing.JRadioButton cmpButton;
     private javax.swing.JRadioButton colButton;
@@ -1115,11 +1176,13 @@ public class CorrelationDisplayFrame extends javax.swing.JFrame
     private javax.swing.JFileChooser fileChooser;
     private javax.swing.JPanel hMargin;
     private javax.swing.JMenu jMenu1;
+    private javax.swing.JMenu jMenu2;
     private javax.swing.JMenuBar jMenuBar1;
     private javax.swing.JPanel jPanel1;
     private javax.swing.JPanel jPanel2;
     private javax.swing.JMenuItem printItem;
     private javax.swing.JRadioButton rowButton;
+    private javax.swing.JCheckBoxMenuItem separateFrameBox;
     private javax.swing.JSlider sigSlider;
     private javax.swing.JMenuItem textItem;
     private javax.swing.JPanel vMargin;

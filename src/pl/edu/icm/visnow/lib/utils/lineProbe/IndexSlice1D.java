@@ -50,6 +50,7 @@ import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.jscic.dataarrays.DataArrayType;
 import pl.edu.icm.visnow.geometries.objects.generics.OpenBranchGroup;
 import pl.edu.icm.visnow.geometries.objects.generics.OpenShape3D;
+import pl.edu.icm.visnow.geometries.parameters.ComponentColorMap;
 import pl.edu.icm.visnow.geometries.utils.ColorMapper;
 import pl.edu.icm.visnow.lib.utils.RegularFieldToIrregularField;
 
@@ -60,6 +61,16 @@ import pl.edu.icm.visnow.lib.utils.RegularFieldToIrregularField;
 
 
 public class IndexSlice1D {
+    
+    protected RegularField inField = null;
+    protected int lastAxis = -1;
+    protected ComponentColorMap componentColorMap = null;
+    
+    public IndexSlice1D(RegularField inField)
+    {
+        this.inField = inField;
+        lastAxis = -1;
+    }
     
     private static void slice(LargeArray in, LargeArray out, long n, long start, long step,
                               int[] off, float[] w, int veclen)
@@ -266,7 +277,7 @@ public class IndexSlice1D {
             }
     }
     
-    public static RegularField slice(RegularField inField, int axis, float[] sliceCrds) 
+    public RegularField slice(int axis, float[] sliceCrds) 
     {
         int[] dims = inField.getDims();
         int n = dims[axis];
@@ -405,101 +416,40 @@ public class IndexSlice1D {
         return outField;
     }
     
-    public static IrregularField irregularSlice(RegularField inField, int axis, float[] sliceCrds) 
+    public IrregularField irregularSlice(int axis, float[] sliceCrds) 
     {
-         return RegularFieldToIrregularField.createIrregular(slice(inField, axis, sliceCrds));
+         return RegularFieldToIrregularField.createIrregular(slice(axis, sliceCrds));
     }
     
-    public static RegularField probeGlyph(RegularField inField, int axis, float[] sliceCrds) 
+    private void updateCoords()
     {
-        int[] dims = inField.getDims();
-        int nOutNodes = dims[axis];
-        RegularField outField = new RegularField(new int[] {nOutNodes});
-        if (inField.hasCoords()) {
-            FloatLargeArray outCoords = new FloatLargeArray(3 * nOutNodes);
-            
-            int[] startstep = new int[2];
-            int[] toff = new int[dims.length - 1];
-            float[] tt = new float[dims.length - 1];
-
-            computeIndices(dims, axis, sliceCrds, toff, tt, startstep);
-
-            int noff = 0;
-            for (int i = 0; i < toff.length; i++)
-                if (toff[i] > 0)
-                    noff += 1;
-            int[] off = new int[noff];
-            float[] w = new float[noff];
-            for (int i = 0, l = 0; i < toff.length; i++)
-                if (toff[i] > 0) {
-                    off[l] = toff[i];
-                    w[l]   = tt[i];
-                }
-            slice(inField.getCurrentCoords(), outCoords, nOutNodes, startstep[0], startstep[1], off, w, 3);
-            outField.setCoords(outCoords, 0);
-        }
-        else {
-            float[][] affine = inField.getAffine();
-            float[][] sliceAffine = new float[4][3];
-            for (int i = 0; i < 4; i++) {
-                for (int j = 0; j < 3; j++) {
-                    sliceAffine[i][j] = 0;
-                }
-            }
-            for (int i = 0; i < 3; i++) {
-                sliceAffine[0][i] = affine[axis][i];
-                if (inField.getDims().length == 2)
-                    if (axis == 0)
-                        sliceAffine[3][i] = affine[3][i] + sliceCrds[1] * affine[1][i];
-                    else
-                        sliceAffine[3][i] = affine[3][i] + sliceCrds[0] * affine[0][i];
-                else if (axis == 0)
-                    sliceAffine[3][i] = affine[3][i] + sliceCrds[1] * affine[1][i] + sliceCrds[2] * affine[2][i];
-                else if (axis == 1)
-                    sliceAffine[3][i] = affine[3][i] + sliceCrds[0] * affine[0][i] + sliceCrds[2] * affine[2][i];
-                else
-                    sliceAffine[3][i] = affine[3][i] + sliceCrds[0] * affine[0][i] + sliceCrds[1] * affine[1][i];
-            }
-            outField.setAffine(sliceAffine);
-            outField.setCoords(outField.getCoordsFromAffine(), 0);
-            
-        }
-        float[] outT = new float[nOutNodes];
-        float[] outC = outField.getCoords(0).getFloatData();
-        outT[0] = 0;
-        for (int i = 1; i < nOutNodes; i++) 
-            outT[i] = (float)Math.sqrt((outC[3 * i]     - outC[3 * i - 3]) * (outC[3 * i]     - outC[3 * i - 3]) +
-                                       (outC[3 * i + 1] - outC[3 * i - 2]) * (outC[3 * i + 1] - outC[3 * i - 2]) +
-                                       (outC[3 * i + 2] - outC[3 * i - 1]) * (outC[3 * i + 2] - outC[3 * i - 1])) +
-                      outT[i - 1];
-        outField.addComponent(DataArray.create(outT, 1, "t"));
-        return outField;
+        
     }
     
-    public static OpenBranchGroup getGlyph(RegularField inField, int axis, float[] sliceCrds)
+    public OpenBranchGroup getGlyph(int axis, float[] sliceCrds)
     {
         int[] dims = inField.getDims();
         int nOutNodes = dims[axis];
         FloatLargeArray outCoords = new FloatLargeArray(3 * nOutNodes);
+        int[] startstep = new int[2];
+        int[] toff = new int[dims.length - 1];
+        float[] tt = new float[dims.length - 1];
+
+        computeIndices(dims, axis, sliceCrds, toff, tt, startstep);
+
+        int noff = 0;
+        for (int i = 0; i < toff.length; i++)
+            if (toff[i] > 0)
+                noff += 1;
+        int[] off = new int[noff];
+        float[] w = new float[noff];
+        for (int i = 0, l = 0; i < toff.length; i++)
+            if (toff[i] > 0) {
+                off[l] = toff[i];
+                w[l]   = tt[i];
+            }
         if (inField.hasCoords()) {
             
-            int[] startstep = new int[2];
-            int[] toff = new int[dims.length - 1];
-            float[] tt = new float[dims.length - 1];
-
-            computeIndices(dims, axis, sliceCrds, toff, tt, startstep);
-
-            int noff = 0;
-            for (int i = 0; i < toff.length; i++)
-                if (toff[i] > 0)
-                    noff += 1;
-            int[] off = new int[noff];
-            float[] w = new float[noff];
-            for (int i = 0, l = 0; i < toff.length; i++)
-                if (toff[i] > 0) {
-                    off[l] = toff[i];
-                    w[l]   = tt[i];
-                }
             slice(inField.getCurrentCoords(), outCoords, nOutNodes, startstep[0], startstep[1], off, w, 3);
         }
         else {
@@ -536,6 +486,21 @@ public class IndexSlice1D {
                                        (outC[3 * i + 1] - outC[3 * i - 2]) * (outC[3 * i + 1] - outC[3 * i - 2]) +
                                        (outC[3 * i + 2] - outC[3 * i - 1]) * (outC[3 * i + 2] - outC[3 * i - 1])) +
                       outT[i - 1];
+        byte[] colors = new byte[3 * nOutNodes];
+        DataArray da =  inField.getComponent(componentColorMap.getDataComponentIndex());
+        if (da != null && da.isNumeric()) {
+            FloatLargeArray outDa = new FloatLargeArray(da.getVectorLength() * nOutNodes);
+            slice(da.getRawArray(), outDa, nOutNodes, startstep[0], startstep[1], off, w, da.getVectorLength());
+            
+        }
+        else {
+            for (int i = 0; i < nOutNodes; i++) {
+                colors[3 * i]     = (byte)(0xff & (int)((255. * i) / nOutNodes));
+                colors[3 * i + 1] = (byte)(0xff & 255);
+                colors[3 * i + 2] = (byte)(0xff & 255);
+            }
+            ColorMapper.hsvtorgb(colors);
+        }
         OpenShape3D lineShape = new OpenShape3D();
         OpenBranchGroup  glyphGroup = new OpenBranchGroup();
         LineStripArray glyphLines = new LineStripArray(nOutNodes,  GeometryArray.COORDINATES | GeometryArray.COLOR_3, new int[]{nOutNodes});
@@ -544,18 +509,15 @@ public class IndexSlice1D {
         glyphLines.setCapability(GeometryArray.ALLOW_COLOR_READ);
         glyphLines.setCapability(GeometryArray.ALLOW_COLOR_WRITE);
         glyphLines.setCoordinates(0, outCoords.getData());
-        byte[] colors = new byte[3 * nOutNodes];
-        for (int i = 0; i < nOutNodes; i++) {
-            colors[3 * i]     = (byte)(0xff & (int)((255. * i) / nOutNodes));
-            colors[3 * i + 1] = (byte)(0xff & 255);
-            colors[3 * i + 2] = (byte)(0xff & 255);
-        }
-        ColorMapper.hsvtorgb(colors);
         glyphLines.setColors(0, colors);
         lineShape.addGeometry(glyphLines);
         glyphGroup.addChild(lineShape);
         return glyphGroup;
     }
     
+    public void updateGlyph()
+    {
+        
+    }
 
 }

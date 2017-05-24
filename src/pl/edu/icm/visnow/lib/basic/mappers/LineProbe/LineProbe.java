@@ -112,6 +112,7 @@ public class LineProbe extends OutFieldVisualizationModule
     protected InteractiveGlyph glyph = linearProbe.getGlyph();
     
     protected IndexSlice1DParams indexProbeParams = new IndexSlice1DParams();
+    protected IndexSlice1D indexSlice = null;
     
     protected MultiGraphs graphs = new MultiGraphs();
     
@@ -161,13 +162,12 @@ public class LineProbe extends OutFieldVisualizationModule
         indexProbeParams.addChangeListener(new ChangeListener() {
             @Override
             public void stateChanged(ChangeEvent e) {
-                if (regularInField != null) {
-                    probeField = IndexSlice1D.irregularSlice(regularInField, 
-                                                             indexProbeParams.getAxis(), 
-                                                             indexProbeParams.getPosition());
+                if (indexSlice != null) {
+                    probeField = indexSlice.irregularSlice(indexProbeParams.getAxis(), 
+                                                           indexProbeParams.getPosition());
                     updatingSlice = true;
                     startAction();
-//                    doOutput();
+                    doOutput();
                 }
             }
         });
@@ -403,6 +403,7 @@ public class LineProbe extends OutFieldVisualizationModule
             probeField = linearProbe.probeIrregularField();
         else {
             regularInField = (RegularField)inField;
+            indexSlice = new IndexSlice1D(regularInField);
             indexProbeParams.setActive(false);
             indexProbeParams.setAxis(regularInField.getDimNum() - 1);
             float[] pos = indexProbeParams.getPosition();
@@ -410,9 +411,8 @@ public class LineProbe extends OutFieldVisualizationModule
                 pos[i] = regularInField.getDims()[i] / 2.f;
             indexProbeParams.setActive(true);
             if (parameters.get(PROBE_TYPE) == INDEX)
-                probeField = IndexSlice1D.irregularSlice((RegularField)inField, 
-                                                         indexProbeParams.getAxis(), 
-                                                         indexProbeParams.getPosition());
+                probeField = indexSlice.irregularSlice(indexProbeParams.getAxis(), 
+                                                       indexProbeParams.getPosition());
             else
                 probeField = linearProbe.getSliceField();
         }

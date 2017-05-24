@@ -43,7 +43,6 @@ package pl.edu.icm.visnow.geometries.interactiveGlyphs;
 import javax.media.j3d.IndexedLineArray;
 import javax.media.j3d.IndexedQuadArray;
 import javax.media.j3d.TransparencyAttributes;
-import pl.edu.icm.visnow.engine.core.ParameterChangeListener;
 import pl.edu.icm.visnow.geometries.interactiveGlyphs.InteractiveGlyph.GlyphType;
 import static pl.edu.icm.visnow.geometries.interactiveGlyphs.InteractiveGlyph.GlyphType.*;
 import pl.edu.icm.visnow.geometries.objects.generics.OpenAppearance;
