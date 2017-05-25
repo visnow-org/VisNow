@@ -63,12 +63,16 @@ import pl.edu.icm.visnow.lib.utils.RegularFieldToIrregularField;
 public class IndexSlice1D {
     
     protected RegularField inField = null;
+    protected IndexSlice1DParams params;
     protected int lastAxis = -1;
-    protected ComponentColorMap componentColorMap = null;
+    protected ComponentColorMap componentColorMap;
+
     
-    public IndexSlice1D(RegularField inField)
+    public IndexSlice1D(RegularField inField, IndexSlice1DParams params, ComponentColorMap componentColorMap)
     {
         this.inField = inField;
+        this.params = params;
+        this.componentColorMap = componentColorMap;
         lastAxis = -1;
     }
     
@@ -311,6 +315,7 @@ public class IndexSlice1D {
             for (int i = 0; i < timeData.getNSteps(); i++) {
                 vlens[iDataItem]  = vlen;
                 inData[iDataItem] = timeData.getValue(i);
+                outData[iDataItem] = new FloatLargeArray(vlen * n);
                 iDataItem += 1;
             }
         }
@@ -319,6 +324,7 @@ public class IndexSlice1D {
             for (int i = 0; i < timeData.getNSteps(); i++) {
                 vlens[iDataItem]  = 3;
                 inData[iDataItem] = timeData.getValue(i);
+                outData[iDataItem] = new FloatLargeArray(3 * n);
                 iDataItem += 1;
             }
         }

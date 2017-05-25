@@ -212,7 +212,7 @@ public class CorrelationDisplayFrame extends javax.swing.JFrame
         @Override
         public void paint(Graphics g)
         {
-            int fontSize = 12;
+            int fontSize = getHeight() / 60 + 10;
             if (correlationField == null)
                 return;
             Graphics2D gr = (Graphics2D) g;
@@ -242,8 +242,8 @@ public class CorrelationDisplayFrame extends javax.swing.JFrame
             float d1 = (h - 2 * fontSize - 4) / (max1 - min1);
             gr.setColor(Color.DARK_GRAY);
             for (int i = 0; i < sampleSize; i++)
-                gr.drawLine(13 + (int) ((v0[i] - min0) * d0), h - 11 - (int) ((v1[i] - min1) * d1),
-                            13 + (int) ((v0[i] - min0) * d0), h - 11 - (int) ((v1[i] - min1) * d1));
+                gr.drawLine(13 + (int) ((v0[i] - min0) * d0), h - fontSize - (int) ((v1[i] - min1) * d1),
+                            13 + (int) ((v0[i] - min0) * d0), h - fontSize - (int) ((v1[i] - min1) * d1));
             Font font = new Font("DialogInput", 0, fontSize);
             FontMetrics fm = new JLabel().getFontMetrics(font);
             gr.setFont(font);

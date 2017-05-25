@@ -166,6 +166,8 @@ public class LineProbe extends OutFieldVisualizationModule
                     probeField = indexSlice.irregularSlice(indexProbeParams.getAxis(), 
                                                            indexProbeParams.getPosition());
                     updatingSlice = true;
+                    if (indexProbeParams.isAdjusting())
+                        return;
                     startAction();
                     doOutput();
                 }
@@ -403,7 +405,7 @@ public class LineProbe extends OutFieldVisualizationModule
             probeField = linearProbe.probeIrregularField();
         else {
             regularInField = (RegularField)inField;
-            indexSlice = new IndexSlice1D(regularInField);
+            indexSlice = new IndexSlice1D(regularInField, indexProbeParams, dataMappingParams.getColorMap0());
             indexProbeParams.setActive(false);
             indexProbeParams.setAxis(regularInField.getDimNum() - 1);
             float[] pos = indexProbeParams.getPosition();
