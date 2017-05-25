@@ -101,6 +101,7 @@ public class DataProvider implements DataProviderParamsListener
     private ColorMap colorMap = null;
     private ColorMap1D overlayColorMap = ColorMapManager.getInstance().getColorMap1D(ColorMapManager.COLORMAP1D_RAINBOW);
     private int[] colorMapLUT = null;
+    private int colormapIndex = -1;
     private int[] overlayColorMapLUT = overlayColorMap.getRGBColorTable();
 
     public DataProvider()
@@ -1466,6 +1467,7 @@ public class DataProvider implements DataProviderParamsListener
     @Override
     public void onColormapChanged(ColormapChangedEvent evt)
     {
+        colormapIndex++;
         updateColorMap();
         updateOrthosliceImages();
         updateCustomPlaneImage();
@@ -2350,7 +2352,7 @@ public class DataProvider implements DataProviderParamsListener
     private void updateColorMap()
     {
         this.colorMap = params.getDataMappingParams().getColorMap0().getMap();
-        this.colorMapLUT = colorMap.getRGBColorTable();
+        this.colorMapLUT = params.getDataMappingParams().getColorMap0().getRGBColorTable();
     }
 
     public static RegularField createCustomSliceField(float[] p, float[] v, RegularField field, int component)

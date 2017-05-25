@@ -38,6 +38,7 @@
 //</editor-fold>
 package pl.edu.icm.visnow.lib.basic.viewers.FieldViewer3D;
 
+import Jama.*;
 import java.awt.Dimension;
 import java.awt.event.ComponentEvent;
 import java.awt.event.ComponentListener;
@@ -52,6 +53,8 @@ import pl.edu.icm.visnow.lib.basic.viewers.FieldViewer3D.DataProvider.DataProvid
 import pl.edu.icm.visnow.lib.basic.viewers.FieldViewer3D.Geometry.*;
 import pl.edu.icm.visnow.lib.basic.viewers.FieldViewer3D.ViewPanels.*;
 import static org.apache.commons.math3.util.FastMath.*;
+import pl.edu.icm.jscic.RegularField;
+import pl.edu.icm.jscic.utils.MatrixMath;
 
 /**
  * @author Bartosz Borucki (babor@icm.edu.pl)
@@ -974,17 +977,20 @@ public class FieldViewer3DManager implements DataProviderListener, GlobalParamsL
                         frame.setRightStatusText("  [" + df.format(p3d[0]) + "," + df.format(p3d[1]) + "," + df.format(p3d[2]) + "], [" + ind[0] + "," + ind[1] + "," + ind[2] + "], " + rgbString + ", data=" + vStr + "  ");
                     }
                 } else if (panel instanceof CustomOrthosliceViewPanel) {
-                    float minval = 0;
-                    float maxval = 255;
-                    if (dataProvider.getInField().getNComponents() == 1 &&
-                            dataProvider.getInField().getComponent(0).getType() == DataArrayType.FIELD_DATA_BYTE) {
-                        minval = (float) dataProvider.getInField().getComponent(0).getPreferredPhysMinValue();
-                        maxval = (float) dataProvider.getInField().getComponent(0).getPreferredPhysMaxValue();
-                    }
+                    String vStr = null;
                     int[] ind = dataProvider.getInField().getIndices(p[0], p[1], p[2]);
-                    Object vObj = dataProvider.getFieldValue(ind[0], ind[1], ind[2]);
-                    String vStr = parsevObjTovStr(vObj, minval, maxval);
-                    
+                    if (isInsideField(p, dataProvider.getInField())) {
+                        float minval = 0;
+                        float maxval = 255;
+                        if (dataProvider.getInField().getNComponents() == 1 &&
+                                dataProvider.getInField().getComponent(0).getType() == DataArrayType.FIELD_DATA_BYTE) {
+                            minval = (float) dataProvider.getInField().getComponent(0).getPreferredPhysMinValue();
+                            maxval = (float) dataProvider.getInField().getComponent(0).getPreferredPhysMaxValue();
+                        }
+                        Object vObj = dataProvider.getFieldValue(ind[0], ind[1], ind[2]);
+                        vStr = parsevObjTovStr(vObj, minval, maxval);
+                    }
+
                     if (ind == null) {
                         frame.setRightStatusText("  ");
                         return;
@@ -1001,6 +1007,78 @@ public class FieldViewer3DManager implements DataProviderListener, GlobalParamsL
 
         }
 
+    }
+
+    public static boolean isInsideField(float[] point, RegularField field)
+    {
+        float[][] affine = field.getAffine();
+        int[] dims = field.getDims();
+        double[][] vertices = new double[8][3];
+        vertices[0] = matrixMultVector(affine, new int[]{-1, -1, -1, 1});
+        vertices[1] = matrixMultVector(affine, new int[]{dims[0], -1, -1, 1});
+        vertices[2] = matrixMultVector(affine, new int[]{dims[0], dims[1], -1, 1});
+        vertices[3] = matrixMultVector(affine, new int[]{-1, dims[1], -1, 1});
+        vertices[4] = matrixMultVector(affine, new int[]{-1, -1, dims[2], 1});
+        vertices[5] = matrixMultVector(affine, new int[]{dims[0], -1, dims[2], 1});
+        vertices[6] = matrixMultVector(affine, new int[]{dims[0], dims[1], dims[2], 1});
+        vertices[7] = matrixMultVector(affine, new int[]{0, dims[1], dims[2], 1});
+        try {
+            if (isInsideTetrahedron(point, vertices[0], vertices[1], vertices[3], vertices[4]) ||
+                    isInsideTetrahedron(point, vertices[1], vertices[2], vertices[3], vertices[6]) ||
+                    isInsideTetrahedron(point, vertices[1], vertices[3], vertices[4], vertices[6]) ||
+                    isInsideTetrahedron(point, vertices[3], vertices[4], vertices[6], vertices[7]) ||
+                    isInsideTetrahedron(point, vertices[1], vertices[4], vertices[5], vertices[6]))
+                return true;
+        } catch (ArithmeticException | AssertionError e) {
+            e.printStackTrace();
+        }
+        return false;
+    }
+
+    private static double[] matrixMultVector(float[][] A, int[] B)
+    {
+        int N = A.length;
+        int M = A[0].length;
+        double[] out = new double[3];
+        for (int i = 0; i < M; i++) {
+            out[i] = 0;
+            for (int j = 0; j < N; j++) {
+                out[i] += A[j][i] * (double) B[j];
+            }
+        }
+        return out;
+    }
+
+    public static boolean isInsideTetrahedron(float[] point, double[] v0, double[] v1, double[] v2, double[] v3)
+    {
+        double[][] vertices = new double[4][3];
+        vertices[0] = v0;
+        vertices[1] = v1;
+        vertices[2] = v2;
+        vertices[3] = v3;
+        Jama.Matrix M = new Matrix(4, 4);
+        M.setMatrix(new int[]{0, 1, 2, 3}, new int[]{0, 1, 2}, new Matrix(vertices));
+        M.setMatrix(0, 3, new int[]{3}, new Matrix(4, 1, 1));
+        Jama.LUDecomposition lud = new LUDecomposition(M);
+        if (lud == null || !lud.isNonsingular())
+            throw new ArithmeticException("matrix is signular");
+
+        double det = lud.det();
+        double sig = Math.signum(det);
+        double checksum = 0;
+
+        for (int i = 0; i < 4; i++) {
+            Matrix C = M.copy();
+            for (int j = 0; j < 3; j++) {
+                C.set(i, j, (double) point[j]);
+            }
+            double val = C.det();
+            if (val * sig < 0)
+                return false;
+            checksum += val;
+        }
+        assert abs(checksum - det) < 0.000001 : "checksum is incorrect";
+        return true;
     }
 
     private DecimalFormat df = new DecimalFormat("###.###");
@@ -1047,7 +1125,7 @@ public class FieldViewer3DManager implements DataProviderListener, GlobalParamsL
                         ((BasicViewPanel) views[j]).setPaintCalculableValues(calculableParams.isPaintCalculable2D());
                     }
                 }
-                           
+
             }
         });
         if (geometryParams != null)
