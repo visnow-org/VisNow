@@ -4,3 +4,6 @@
 /izpack/IzPackConditions/nbproject/private/
 /izpack/IzPackConditions/build/
 /izpack/IzPackConditions/dist/
+/nbproject/
+/target/
+/nbactions.xml
