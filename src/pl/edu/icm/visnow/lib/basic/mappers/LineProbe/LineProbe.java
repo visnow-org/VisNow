@@ -58,8 +58,8 @@ import pl.edu.icm.visnow.engine.core.Parameter;
 import pl.edu.icm.visnow.engine.core.ParameterChangeListener;
 import pl.edu.icm.visnow.geometries.interactiveGlyphs.InteractiveGlyph;
 import pl.edu.icm.visnow.geometries.objects.Geometry2D;
+import pl.edu.icm.visnow.geometries.objects.generics.OpenBranchGroup;
 import pl.edu.icm.visnow.geometries.utils.transform.LocalToWindow;
-import pl.edu.icm.visnow.lib.utils.graphing.GraphParams.GraphPosition;
 import static pl.edu.icm.visnow.lib.utils.graphing.GraphParams.GraphPosition.*;
 import static pl.edu.icm.visnow.lib.basic.mappers.LineProbe.LineProbeShared.*;
 import static pl.edu.icm.visnow.lib.basic.mappers.LineProbe.LineProbeShared.ProbeType.*;
@@ -110,6 +110,7 @@ public class LineProbe extends OutFieldVisualizationModule
 
     protected BasicLineProbe linearProbe = new BasicLineProbe();
     protected InteractiveGlyph glyph = linearProbe.getGlyph();
+    protected OpenBranchGroup sliceGlyph = null;
     
     protected IndexSlice1DParams indexProbeParams = new IndexSlice1DParams();
     protected IndexSlice1D indexSlice = null;
@@ -166,8 +167,10 @@ public class LineProbe extends OutFieldVisualizationModule
                     probeField = indexSlice.irregularSlice(indexProbeParams.getAxis(), 
                                                            indexProbeParams.getPosition());
                     updatingSlice = true;
-                    if (indexProbeParams.isAdjusting())
+                    if (indexProbeParams.isAdjusting()) {
+                        indexSlice.updateGlyph();
                         return;
+                    }
                     startAction();
                     doOutput();
                 }
@@ -208,9 +211,12 @@ public class LineProbe extends OutFieldVisualizationModule
                 case PROBE_TYPE_STRING:
                     if (parameters.get(PROBE_TYPE) == INDEX && inField instanceof RegularField) {
                         glyph.hide();
+                        sliceGlyph = indexSlice.getGlyph();
+                        indexSlice.show();
                         indexProbeParams.setActive(true);
                     }
                     else {
+                        indexSlice.hide();
                         glyph.show();
                         indexProbeParams.setActive(false);
                     }
@@ -406,6 +412,7 @@ public class LineProbe extends OutFieldVisualizationModule
         else {
             regularInField = (RegularField)inField;
             indexSlice = new IndexSlice1D(regularInField, indexProbeParams, dataMappingParams.getColorMap0());
+            indexSlice.updateGlyph();
             indexProbeParams.setActive(false);
             indexProbeParams.setAxis(regularInField.getDimNum() - 1);
             float[] pos = indexProbeParams.getPosition();

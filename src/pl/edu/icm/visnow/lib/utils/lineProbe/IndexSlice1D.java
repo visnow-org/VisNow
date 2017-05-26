@@ -427,33 +427,32 @@ public class IndexSlice1D {
          return RegularFieldToIrregularField.createIrregular(slice(axis, sliceCrds));
     }
     
-    private void updateCoords()
+    // glyph used for interactive display (continuously updated when position slider is adjusting)
+    protected OpenShape3D lineShape = new OpenShape3D();
+    protected OpenBranchGroup  glyphGroup = new OpenBranchGroup();
+    protected LineStripArray glyphLines;
+    
+    protected int nOutNodes = 0;
+    protected FloatLargeArray outCoords;
+    protected byte[] colors;
+    
+    protected int[] startstep = new int[2];
+    protected int[] off;
+    protected float[] w;
+
+    
+    public OpenBranchGroup getGlyph()
     {
-        
+        return glyphGroup;
     }
     
-    public OpenBranchGroup getGlyph(int axis, float[] sliceCrds)
+    protected void updateCoords()
     {
         int[] dims = inField.getDims();
-        int nOutNodes = dims[axis];
-        FloatLargeArray outCoords = new FloatLargeArray(3 * nOutNodes);
-        int[] startstep = new int[2];
-        int[] toff = new int[dims.length - 1];
-        float[] tt = new float[dims.length - 1];
-
-        computeIndices(dims, axis, sliceCrds, toff, tt, startstep);
-
-        int noff = 0;
-        for (int i = 0; i < toff.length; i++)
-            if (toff[i] > 0)
-                noff += 1;
-        int[] off = new int[noff];
-        float[] w = new float[noff];
-        for (int i = 0, l = 0; i < toff.length; i++)
-            if (toff[i] > 0) {
-                off[l] = toff[i];
-                w[l]   = tt[i];
-            }
+        int axis = params.getAxis();
+        float[] sliceCrds = params.getPosition();
+        nOutNodes = dims[axis];
+        outCoords = new FloatLargeArray(3 * nOutNodes);
         if (inField.hasCoords()) {
             
             slice(inField.getCurrentCoords(), outCoords, nOutNodes, startstep[0], startstep[1], off, w, 3);
@@ -484,6 +483,10 @@ public class IndexSlice1D {
                 for (int j = 0; j < 3; j++) 
                     outCoords.setFloat(3 * i + j, sliceAffine[3][j] + i * sliceAffine[1][j]);
         }
+    }
+    
+    protected void updateColors()
+    {
         float[] outT = new float[nOutNodes];
         float[] outC = outCoords.getData();
         outT[0] = 0;
@@ -492,7 +495,7 @@ public class IndexSlice1D {
                                        (outC[3 * i + 1] - outC[3 * i - 2]) * (outC[3 * i + 1] - outC[3 * i - 2]) +
                                        (outC[3 * i + 2] - outC[3 * i - 1]) * (outC[3 * i + 2] - outC[3 * i - 1])) +
                       outT[i - 1];
-        byte[] colors = new byte[3 * nOutNodes];
+        colors = new byte[3 * nOutNodes];
         DataArray da =  inField.getComponent(componentColorMap.getDataComponentIndex());
         if (da != null && da.isNumeric()) {
             FloatLargeArray outDa = new FloatLargeArray(da.getVectorLength() * nOutNodes);
@@ -507,23 +510,59 @@ public class IndexSlice1D {
             }
             ColorMapper.hsvtorgb(colors);
         }
-        OpenShape3D lineShape = new OpenShape3D();
-        OpenBranchGroup  glyphGroup = new OpenBranchGroup();
-        LineStripArray glyphLines = new LineStripArray(nOutNodes,  GeometryArray.COORDINATES | GeometryArray.COLOR_3, new int[]{nOutNodes});
-        glyphLines.setCapability(GeometryArray.ALLOW_COORDINATE_READ);
-        glyphLines.setCapability(GeometryArray.ALLOW_COORDINATE_WRITE);
-        glyphLines.setCapability(GeometryArray.ALLOW_COLOR_READ);
-        glyphLines.setCapability(GeometryArray.ALLOW_COLOR_WRITE);
-        glyphLines.setCoordinates(0, outCoords.getData());
-        glyphLines.setColors(0, colors);
-        lineShape.addGeometry(glyphLines);
-        glyphGroup.addChild(lineShape);
-        return glyphGroup;
     }
     
     public void updateGlyph()
     {
-        
+        int[] dims = inField.getDims();
+        int axis = params.getAxis();
+        nOutNodes = dims[axis];
+        float[] sliceCrds = params.getPosition();
+        int[] toff = new int[dims.length - 1];
+        float[] tt = new float[dims.length - 1];
+
+        computeIndices(dims, axis, sliceCrds, toff, tt, startstep);
+
+        int noff = 0;
+        for (int i = 0; i < toff.length; i++)
+            if (toff[i] > 0)
+                noff += 1;
+        off = new int[noff];
+        w = new float[noff];
+        for (int i = 0, l = 0; i < toff.length; i++)
+            if (toff[i] > 0) {
+                off[l] = toff[i];
+                w[l]   = tt[i];
+            }
+        if (axis != lastAxis) {
+            glyphGroup.removeAllChildren();
+            glyphLines = new LineStripArray(nOutNodes,  GeometryArray.COORDINATES | GeometryArray.COLOR_3, new int[]{nOutNodes});
+            glyphLines.setCapability(GeometryArray.ALLOW_COORDINATE_READ);
+            glyphLines.setCapability(GeometryArray.ALLOW_COORDINATE_WRITE);
+            glyphLines.setCapability(GeometryArray.ALLOW_COLOR_READ);
+            glyphLines.setCapability(GeometryArray.ALLOW_COLOR_WRITE);
+            updateCoords();
+            updateColors();
+            glyphLines.setCoordinates(0, outCoords.getData());
+            glyphLines.setColors(0, colors);
+            lineShape.addGeometry(glyphLines);
+        }
+        else {
+            updateCoords();
+            updateColors();
+        }
     }
+    
+    public void hide()
+    {
+        glyphGroup.removeAllChildren();
+    }
+    
+    public void show()
+    {
+        if (glyphGroup.numChildren() < 1)
+            glyphGroup.addChild(lineShape);
+    }
+    
 
 }
