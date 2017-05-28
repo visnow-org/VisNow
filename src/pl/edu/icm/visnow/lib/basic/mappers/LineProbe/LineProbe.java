@@ -113,7 +113,8 @@ public class LineProbe extends OutFieldVisualizationModule
     protected OpenBranchGroup sliceGlyph = null;
     
     protected IndexSlice1DParams indexProbeParams = new IndexSlice1DParams();
-    protected IndexSlice1D indexSlice = null;
+    protected IndexSlice1D indexSlice = new IndexSlice1D(indexProbeParams, 
+                                   dataMappingParams.getColorMap0());
     
     protected MultiGraphs graphs = new MultiGraphs();
     
@@ -163,16 +164,14 @@ public class LineProbe extends OutFieldVisualizationModule
         indexProbeParams.addChangeListener(new ChangeListener() {
             @Override
             public void stateChanged(ChangeEvent e) {
-                if (indexSlice != null) {
-                    probeField = indexSlice.irregularSlice(indexProbeParams.getAxis(), 
-                                                           indexProbeParams.getPosition());
+                if (indexSlice == null)
+                    return;
+                if (indexProbeParams.isAdjusting())
+                    indexSlice.updateGlyph();
+                else {
+                    probeField = indexSlice.irregularSlice();
                     updatingSlice = true;
-                    if (indexProbeParams.isAdjusting()) {
-                        indexSlice.updateGlyph();
-                        return;
-                    }
                     startAction();
-                    doOutput();
                 }
             }
         });
@@ -261,6 +260,7 @@ public class LineProbe extends OutFieldVisualizationModule
             }
         });
         outObj.addNode(linearProbe.getGlyph());
+        outObj.addNode(indexSlice.getGlyph());
         outObj.addGeometry2D(slicesGeometry);
     }   
 
@@ -321,6 +321,8 @@ public class LineProbe extends OutFieldVisualizationModule
         prepareOutputGeometry();
         if (parameters.get(PROBE_TYPE) == GEOMETRIC)
             outObj.addNode(linearProbe.getGlyph());
+        else
+            outObj.addNode(indexSlice.getGlyph());
         show();
         outObj.addGeometry2D(slicesGeometry);
     }
@@ -411,8 +413,7 @@ public class LineProbe extends OutFieldVisualizationModule
             probeField = linearProbe.probeIrregularField();
         else {
             regularInField = (RegularField)inField;
-            indexSlice = new IndexSlice1D(regularInField, indexProbeParams, dataMappingParams.getColorMap0());
-            indexSlice.updateGlyph();
+            indexSlice.updateInField(regularInField);
             indexProbeParams.setActive(false);
             indexProbeParams.setAxis(regularInField.getDimNum() - 1);
             float[] pos = indexProbeParams.getPosition();
@@ -420,8 +421,7 @@ public class LineProbe extends OutFieldVisualizationModule
                 pos[i] = regularInField.getDims()[i] / 2.f;
             indexProbeParams.setActive(true);
             if (parameters.get(PROBE_TYPE) == INDEX)
-                probeField = indexSlice.irregularSlice(indexProbeParams.getAxis(), 
-                                                       indexProbeParams.getPosition());
+                probeField = indexSlice.irregularSlice();
             else
                 probeField = linearProbe.getSliceField();
         }

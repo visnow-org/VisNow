@@ -39,6 +39,7 @@
 
 package pl.edu.icm.visnow.lib.utils.lineProbe;
 
+import javax.media.j3d.BranchGroup;
 import javax.media.j3d.GeometryArray;
 import javax.media.j3d.LineStripArray;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
@@ -53,6 +54,7 @@ import pl.edu.icm.visnow.geometries.objects.generics.OpenShape3D;
 import pl.edu.icm.visnow.geometries.parameters.ComponentColorMap;
 import pl.edu.icm.visnow.geometries.utils.ColorMapper;
 import pl.edu.icm.visnow.lib.utils.RegularFieldToIrregularField;
+import pl.edu.icm.visnow.lib.utils.VisNowCallTrace;
 
 /**
  *
@@ -67,13 +69,25 @@ public class IndexSlice1D {
     protected int lastAxis = -1;
     protected ComponentColorMap componentColorMap;
 
+    public IndexSlice1D(IndexSlice1DParams params, ComponentColorMap componentColorMap)
+    {
+        this.params = params;
+        this.componentColorMap = componentColorMap;
+    }
     
     public IndexSlice1D(RegularField inField, IndexSlice1DParams params, ComponentColorMap componentColorMap)
     {
+        this(params, componentColorMap);
+        updateInField(inField);
+    }
+    
+    public final void updateInField(RegularField inField)
+    {
         this.inField = inField;
-        this.params = params;
-        this.componentColorMap = componentColorMap;
-        lastAxis = -1;
+        if (params.getAxis() >= inField.getDimNum()) 
+            lastAxis = -1;
+        else
+            updateGlyph();
     }
     
     private static void slice(LargeArray in, LargeArray out, long n, long start, long step,
@@ -281,10 +295,15 @@ public class IndexSlice1D {
             }
     }
     
-    public RegularField slice(int axis, float[] sliceCrds) 
+    public RegularField slice() 
     {
+        int axis = params.getAxis();
+        float[] sliceCrds = params.getPosition();
         int[] dims = inField.getDims();
         int n = dims[axis];
+        System.out.println("slice");
+        System.out.printf("%5b %1d %5.2f %5.2f %5.2f%n",params.isAdjusting(), axis, sliceCrds[0], sliceCrds[1], sliceCrds[2]);
+        VisNowCallTrace.trace();
         
         int nData = inField.getNComponents();
         DataArray[] outDataArrs = new DataArray[nData];
@@ -422,15 +441,16 @@ public class IndexSlice1D {
         return outField;
     }
     
-    public IrregularField irregularSlice(int axis, float[] sliceCrds) 
+    public IrregularField irregularSlice() 
     {
-         return RegularFieldToIrregularField.createIrregular(slice(axis, sliceCrds));
+         return RegularFieldToIrregularField.createIrregular(slice());
     }
     
     // glyph used for interactive display (continuously updated when position slider is adjusting)
     protected OpenShape3D lineShape = new OpenShape3D();
     protected OpenBranchGroup  glyphGroup = new OpenBranchGroup();
     protected LineStripArray glyphLines;
+    protected BranchGroup parent = null;
     
     protected int nOutNodes = 0;
     protected FloatLargeArray outCoords;
@@ -518,6 +538,11 @@ public class IndexSlice1D {
         int axis = params.getAxis();
         nOutNodes = dims[axis];
         float[] sliceCrds = params.getPosition();
+        if (!params.isAdjusting()) {
+            System.out.println("up glyph");
+            VisNowCallTrace.trace();
+        }
+        System.out.printf("%5b %1d %5.2f %5.2f %5.2f%n",params.isAdjusting(), axis, sliceCrds[0], sliceCrds[1], sliceCrds[2]);
         int[] toff = new int[dims.length - 1];
         float[] tt = new float[dims.length - 1];
 
@@ -535,33 +560,46 @@ public class IndexSlice1D {
                 w[l]   = tt[i];
             }
         if (axis != lastAxis) {
-            glyphGroup.removeAllChildren();
-            glyphLines = new LineStripArray(nOutNodes,  GeometryArray.COORDINATES | GeometryArray.COLOR_3, new int[]{nOutNodes});
-            glyphLines.setCapability(GeometryArray.ALLOW_COORDINATE_READ);
-            glyphLines.setCapability(GeometryArray.ALLOW_COORDINATE_WRITE);
-            glyphLines.setCapability(GeometryArray.ALLOW_COLOR_READ);
-            glyphLines.setCapability(GeometryArray.ALLOW_COLOR_WRITE);
-            updateCoords();
-            updateColors();
-            glyphLines.setCoordinates(0, outCoords.getData());
-            glyphLines.setColors(0, colors);
-            lineShape.addGeometry(glyphLines);
+            if (glyphGroup != null) {
+                parent = (BranchGroup)glyphGroup.getParent();
+                if (parent != null)
+                    glyphGroup.detach();
+                glyphGroup.removeAllChildren();
+                glyphLines = new LineStripArray(nOutNodes,  GeometryArray.COORDINATES | GeometryArray.COLOR_3, new int[]{nOutNodes});
+                glyphLines.setCapability(GeometryArray.ALLOW_COORDINATE_READ);
+                glyphLines.setCapability(GeometryArray.ALLOW_COORDINATE_WRITE);
+                glyphLines.setCapability(GeometryArray.ALLOW_COLOR_READ);
+                glyphLines.setCapability(GeometryArray.ALLOW_COLOR_WRITE);
+                updateCoords();
+                updateColors();
+                glyphLines.setCoordinates(0, outCoords.getData());
+                glyphLines.setColors(0, colors);
+                lineShape.addGeometry(glyphLines);
+                glyphGroup.addChild(lineShape);
+                if (parent != null)
+                    parent.addChild(glyphGroup);
+            }
         }
         else {
             updateCoords();
             updateColors();
         }
+        lastAxis = axis;
     }
     
     public void hide()
     {
-        glyphGroup.removeAllChildren();
+        if (glyphGroup != null) {
+            parent = (BranchGroup)glyphGroup.getParent();
+            if (parent != null)
+                glyphGroup.detach();
+        }
     }
     
     public void show()
     {
-        if (glyphGroup.numChildren() < 1)
-            glyphGroup.addChild(lineShape);
+    if (parent != null)
+        parent.addChild(glyphGroup);
     }
     
 

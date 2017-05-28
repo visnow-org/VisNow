@@ -157,9 +157,9 @@ public class UCDWriter extends ModuleCore
                 for (DataArray dta : inField.getComponents()) {
                     nComponents += dta.getVectorLength();
                 }
-                for (DataArraySchema dta : inField.getCellDataSchema().getComponentSchemas()) {
-                    nCellComponents += dta.getVectorLength();
-                }
+                if (inField.getCellDataSchema() != null)
+                    for (DataArraySchema dta : inField.getCellDataSchema().getComponentSchemas()) 
+                        nCellComponents += dta.getVectorLength();
                 int nCellSets = inField.getNCellSets();
                 int nCells = 0;
                 for (int i = 0; i < nCellSets; i++) {
