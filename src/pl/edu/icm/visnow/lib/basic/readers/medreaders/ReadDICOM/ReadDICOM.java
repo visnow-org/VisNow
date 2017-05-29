@@ -139,25 +139,6 @@ public class ReadDICOM extends OutFieldVisualizationModule
             outRegularField = core.getOutField();
             if(outRegularField == null)
                 throw new ReadDICOMException("");
-            
-            float[][] affine = outRegularField.getAffine();
-            switch (p.get(LENGTH_UNIT)) {
-                case ReadDICOMShared.UNIT_M:
-                    //normalize affine to m
-                    for (int i = 0; i < 4; i++)
-                        for (int j = 0; j < 3; j++)
-                            affine[i][j] /= 1000.0;
-                    break;
-                case ReadDICOMShared.UNIT_CM:
-                    //normalize affine to cm
-                    for (int i = 0; i < 4; i++)
-                        for (int j = 0; j < 3; j++)
-                            affine[i][j] /= 10.0;
-                    break;
-                default:
-            }
-            //outRegularField.updateExtents(true);
-            outRegularField.setAffine(affine);
             setOutputValue("outField", new VNRegularField(outRegularField));
         } catch (ReadDICOMException ex) {
             //ex.printStackTrace();

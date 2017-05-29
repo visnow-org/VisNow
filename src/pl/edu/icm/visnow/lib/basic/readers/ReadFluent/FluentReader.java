@@ -170,7 +170,6 @@ public class FluentReader
         fireProgressChanged(0.0f);
 
         IrregularField outField = new IrregularField(nNodes);
-        outField.setNSpace(3);
         
         if(coordsRescale > 0.0f && coordsRescale != 1.0f) {
             for (int i = 0; i < coords.length(); i++) {

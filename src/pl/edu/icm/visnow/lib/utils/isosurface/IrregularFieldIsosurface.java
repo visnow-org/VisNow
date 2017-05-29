@@ -303,7 +303,6 @@ public class IrregularFieldIsosurface extends IsosurfaceEngine
         }
 
         out = new IrregularField(nIsoNodes);
-        out.setNSpace(3);
 
         FloatLargeArray outCoords = new FloatLargeArray(3 * (long)nIsoNodes, false);
         for (int i = 0; i < nIsoNodes; i++) {

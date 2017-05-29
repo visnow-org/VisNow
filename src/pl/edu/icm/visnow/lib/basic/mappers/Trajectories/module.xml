@@ -4,7 +4,6 @@
         <input name="inField" type="pl.edu.icm.visnow.lib.types.VNField" modifiers="NECESSARY:TRIGGERING">
             <acceptor>
             <param name="TIME" value="true"/>
-            <param name="NSPACE" value="3"/>
             <param name="DATA_VECLEN" value="1"/>
             </acceptor>
         </input>
@@ -13,15 +12,10 @@
     <outputs>
         <output name="trajectoriesField" type="pl.edu.icm.visnow.lib.types.VNIrregularField">
             <acceptor>
-                <param name="NSPACE" value="3"/>
                 <param name="DATA_VECLEN" value="1"/>
             </acceptor>
         </output>
         <output name="mappedTrajectoriesField" type="pl.edu.icm.visnow.lib.types.VNRegularField">
-            <acceptor>
-                <param name="NSPACE" value="2"/>
-                <!--                <param name="DATA_VECLEN" value="1"/>-->
-            </acceptor>
         </output>
         <geometryOutput/>
     </outputs>

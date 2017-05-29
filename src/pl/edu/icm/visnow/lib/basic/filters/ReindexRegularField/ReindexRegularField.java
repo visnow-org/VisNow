@@ -292,9 +292,8 @@ public class ReindexRegularField extends ModuleCore
                 }
             }
             outField = new RegularField(outDims);
-            outField.setNSpace(inField.getNSpace());
             if (inField.getCurrentCoords() != null)
-                outField.setCurrentCoords(new FloatLargeArray(reorderArray(inField.getCurrentCoords().getData(), inField.getNSpace())));
+                outField.setCurrentCoords(new FloatLargeArray(reorderArray(inField.getCurrentCoords().getData(), 3)));
             else {
                 float[][] outAffine = new float[4][3];
                 float[][] affine = inField.getAffine();

@@ -1428,7 +1428,6 @@ public class RegularFieldProjection
                 break;
         }
         RegularField outField = new RegularField(outDims);
-        outField.setNSpace(3);
         if (inField.getCurrentCoords() == null)
             outField.setAffine(outAffine);
         else

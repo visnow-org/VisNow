@@ -137,7 +137,7 @@ public abstract class OutFieldVisualizationModule extends VisualizationModule
                 : ((IrregularFieldGeometry) fieldGeometry).getCellSetGeometries())
                 outObj.addGeometry2D(csGeometry.getColormapLegend());
 
-        outObj.setExtents(outField.getExtents());
+        outObj.setExtents(outField.getPreferredExtents());
     }
 
     protected synchronized void prepareOutputGeometry()

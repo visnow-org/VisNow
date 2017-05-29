@@ -1329,7 +1329,6 @@ public class ImageUtils
         }
 
         RegularField field = new RegularField(dims);
-        field.setNSpace(dims.length);
         field.setAffine(affine);
 
         for (int j = 0; j < nimages; j++) {

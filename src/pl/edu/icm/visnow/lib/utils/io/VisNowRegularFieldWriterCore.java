@@ -55,7 +55,6 @@ import pl.edu.icm.jscic.dataarrays.DoubleDataArray;
 import pl.edu.icm.jscic.dataarrays.FloatDataArray;
 import pl.edu.icm.jscic.dataarrays.IntDataArray;
 import pl.edu.icm.jscic.dataarrays.ShortDataArray;
-import pl.edu.icm.jscic.utils.EngineeringFormattingUtils;
 import pl.edu.icm.jlargearrays.LogicLargeArray;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
 import pl.edu.icm.visnow.lib.basic.writers.FieldWriter.Params;
@@ -155,20 +154,20 @@ public class VisNowRegularFieldWriterCore extends FieldWriterCore
                 }
                 if (regularInField.getCurrentCoords() != null) {
                     headerWriter.print("coords, ");
-                    contentWriter.printf(Locale.US, "%" + (10 * regularInField.getNSpace() - 2) + "s  ", "coordinates");
-                    nCols += regularInField.getNSpace();
+                    contentWriter.printf(Locale.US, "%" + (10 * 3 - 2) + "s  ", "coordinates");
+                    nCols += 3;
                 }
+                int iOut = 0;
                 for (int i = 0; i < regularInField.getNComponents(); i++) {
                     da = regularInField.getComponent(i);
                     if (!da.isNumeric())
                         continue;
                     nCols += da.getVectorLength();
-                    headerWriter.println(da.getName().replace(' ', '_').replace('.', '_'));
-                    //String entry = da.getName().replace(' ', '_').replace('.', '_') +
-                    //    "                                                                         ";
-                    //contentWriter.print(" " + (entry).substring(0, da.getVectorLength() * dataFormLengths[da.getType().getValue()] - 1));
-
+                    if (iOut > 0)
+                        headerWriter.print(", ");
+                    headerWriter.print(da.getName().replace(' ', '_').replace('.', '_'));
                     contentWriter.print("" + da.getName().replace(' ', '_').replace('.', '_') + "\t");
+                    iOut += 1;
                 }
                 contentWriter.println();
                 headerWriter.println();
@@ -187,14 +186,14 @@ public class VisNowRegularFieldWriterCore extends FieldWriterCore
                     types[iCol] = DataArrayType.FIELD_DATA_LOGIC;
                     ind[iCol] = 0;
                     vlens[iCol] = 1;
-                    iCol += 1;
                     boolArrs[iCol] = regularInField.getCurrentMask();
+                    iCol += 1;
                 }
                 if (regularInField.getCurrentCoords() != null)
-                    for (int j = 0; j < regularInField.getNSpace(); j++, iCol++) {
+                    for (int j = 0; j < 3; j++, iCol++) {
                         types[iCol] = DataArrayType.FIELD_DATA_FLOAT;
                         ind[iCol] = j;
-                        vlens[iCol] = regularInField.getNSpace();
+                        vlens[iCol] = 3;
                         floatArrs[iCol] = regularInField.getCurrentCoords() == null ? null : regularInField.getCurrentCoords().getData();
                     }
                 for (int i = 0; i < regularInField.getNComponents(); i++) {
@@ -267,8 +266,8 @@ public class VisNowRegularFieldWriterCore extends FieldWriterCore
                     }
                     if (regularInField.isCoordTimestep(t)) {
                         headerWriter.print("coords, ");
-                        contentWriter.printf(Locale.US, "%" + (10 * regularInField.getNSpace() - 2) + "s  ", "coordinates");
-                        nCols += regularInField.getNSpace();
+                        contentWriter.printf(Locale.US, "%" + (10 * 3 - 2) + "s  ", "coordinates");
+                        nCols += 3;
                     }
                     
                     for (int i = 0; i < regularInField.getNComponents(); i++) {
@@ -306,10 +305,10 @@ public class VisNowRegularFieldWriterCore extends FieldWriterCore
                         boolArrs[iCol] = regularInField.getCurrentMask();
                     }
                     if (regularInField.isCoordTimestep(t))
-                        for (int j = 0; j < regularInField.getNSpace(); j++, iCol++) {
+                        for (int j = 0; j < 3; j++, iCol++) {
                             types[iCol] = DataArrayType.FIELD_DATA_FLOAT;
                             ind[iCol] = j;
-                            vlens[iCol] = regularInField.getNSpace();
+                            vlens[iCol] = 3;
                             floatArrs[iCol] = regularInField.getCurrentCoords() == null ? null : regularInField.getCurrentCoords().getData();
                         }
                     for (int i = 0; i < regularInField.getNComponents(); i++) {
@@ -394,27 +393,33 @@ public class VisNowRegularFieldWriterCore extends FieldWriterCore
             genFileName = outFileName.substring(0, outFileName.lastIndexOf(".vnf"));
         else
             outFileName = genFileName + ".vnf";
-        String headerFileName = fileName;
-        outFileName = fileName;
 
-        if (outFileName.endsWith(".vnf"))
-            outFileName = outFileName.substring(0, outFileName.lastIndexOf(".vnf"));
-
-        headerFileName = outFileName + ".vnf";
-        File headerFile = new File(headerFileName);
-        if (headerFile.exists() && !headerFile.canWrite()) {
-            JOptionPane.showMessageDialog(null, "Cannot write file");
+        File outFile = new File(outFileName); //vnf file
+        
+        if (!outFile.getParentFile().canWrite()) {
+            JOptionPane.showMessageDialog(null, "Cannot write file (check write permissions)");
             return false;
-        }
-        if (new File(outFileName).exists()) {
-            Object ans = JOptionPane.showConfirmDialog(null,
-                                                       "File exists. Owerwrite?");
-            if (ans instanceof Integer && (Integer) ans == JOptionPane.NO_OPTION)
+        }        
+        if (outFile.exists()) {
+            Object ans = JOptionPane.showConfirmDialog(null, "File "+outFile.getName()+" exists.\nOwerwrite?", "", JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
+            if (ans instanceof Integer && (Integer) ans != JOptionPane.YES_OPTION)
                 return false;
+        }   
+        
+        File outDataFile;
+        if (ascii) {
+            outDataFile = new File(genFileName + ".txt");
+        } else {
+            outDataFile = new File(genFileName + ".vnd");
         }
+        if (outDataFile.exists()) {
+            Object ans = JOptionPane.showConfirmDialog(null, "Data file "+outDataFile.getName()+" exists in the selected target directory\nand may be referenced by other VNF files.\nThis operation will overwrite this data file.\nContinue?", "", JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
+            if (ans instanceof Integer && (Integer) ans != JOptionPane.YES_OPTION)
+                return false;
+        }   
 
         try {
-            headerWriter = new PrintWriter(new FileOutputStream(headerFile));
+            headerWriter = new PrintWriter(new FileOutputStream(outFile));
             headerWriter.println("#VisNow regular field");
             if (regularInField.getName() != null && !regularInField.getName().trim().isEmpty())
                 headerWriter.print("field \"" + regularInField.getName() + "\",");
@@ -441,7 +446,7 @@ public class VisNowRegularFieldWriterCore extends FieldWriterCore
                 for (int i = 0; i < 3; i++)
                     headerWriter.printf(Locale.US, "    v%d %10.4e %10.4e %10.4e %n", i, af[i][0], af[i][1], af[i][2]);
             }
-            float[][] userExtents = regularInField.getPhysExtents();
+            float[][] userExtents = regularInField.getPreferredPhysicalExtents();
             if (inField.getCoordsUnits() != null && inField.getCoordsUnits().length == 3) {
                 String[] cu = inField.getCoordsUnits();
                 headerWriter.printf(Locale.US, "user extent x %10.4e %10.4e %s%n", userExtents[0][0], userExtents[1][0], cu[0]);

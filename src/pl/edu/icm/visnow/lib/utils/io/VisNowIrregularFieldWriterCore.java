@@ -54,7 +54,6 @@ import pl.edu.icm.jscic.IrregularField;
 import pl.edu.icm.jscic.cells.Cell;
 import pl.edu.icm.jscic.cells.CellType;
 import pl.edu.icm.jscic.dataarrays.DataArrayType;
-import pl.edu.icm.jscic.utils.EngineeringFormattingUtils;
 import pl.edu.icm.jlargearrays.LogicLargeArray;
 import pl.edu.icm.visnow.lib.basic.writers.FieldWriter.Params;
 
@@ -304,8 +303,8 @@ public class VisNowIrregularFieldWriterCore extends FieldWriterCore
                 headerWriter.println("skip 1");
                 headerWriter.print("coords, ");
                 int nCols = 0;
-                outA.printf("%" + (10 * irregularInField.getNSpace() - 2) + "s  ", "coordinates");
-                nCols += irregularInField.getNSpace();
+                outA.printf("%" + (10 * 3 - 2) + "s  ", "coordinates");
+                nCols += 3;
                 if (irregularInField.getCurrentMask() != null)
                     headerWriter.print("mask, ");
                 for (int i = 0; i < irregularInField.getNComponents(); i++) {
@@ -340,10 +339,10 @@ public class VisNowIrregularFieldWriterCore extends FieldWriterCore
                     iCol += 1;
                     boolArrs[iCol] = irregularInField.getCurrentMask();
                 }
-                for (int j = 0; j < irregularInField.getNSpace(); j++, iCol++) {
+                for (int j = 0; j < 3; j++, iCol++) {
                     types[iCol] = DataArrayType.FIELD_DATA_FLOAT;
                     ind[iCol] = j;
-                    vlens[iCol] = irregularInField.getNSpace();
+                    vlens[iCol] = 3;
                     floatArrs[iCol] = irregularInField.getCurrentCoords() == null ? null : irregularInField.getCurrentCoords().getData();
                 }
                 for (int i = 0; i < irregularInField.getNComponents(); i++) {
@@ -371,8 +370,8 @@ public class VisNowIrregularFieldWriterCore extends FieldWriterCore
                     }
                     if (irregularInField.isCoordTimestep(t)) {
                         headerWriter.print("coords, ");
-                        outA.printf("%" + (10 * irregularInField.getNSpace() - 2) + "s  ", "coordinates");
-                        nCols += irregularInField.getNSpace();
+                        outA.printf("%" + (10 * 3 - 2) + "s  ", "coordinates");
+                        nCols += 3;
                     }
                     for (int i = 0, k = 0; i < irregularInField.getNComponents(); i++) {
                         da = irregularInField.getComponent(i);
@@ -411,10 +410,10 @@ public class VisNowIrregularFieldWriterCore extends FieldWriterCore
                         boolArrs[iCol] = irregularInField.getCurrentMask();
                     }
                     if (irregularInField.isCoordTimestep(t))
-                        for (int j = 0; j < irregularInField.getNSpace(); j++, iCol++) {
+                        for (int j = 0; j < 3; j++, iCol++) {
                             types[iCol] = DataArrayType.FIELD_DATA_FLOAT;
                             ind[iCol] = j;
-                            vlens[iCol] = irregularInField.getNSpace();
+                            vlens[iCol] = 3;
                             floatArrs[iCol] = irregularInField.getCurrentCoords() == null ? null : irregularInField.getCurrentCoords().getData();
                         }
                     for (int i = 0; i < irregularInField.getNComponents(); i++) {
@@ -571,16 +570,29 @@ public class VisNowIrregularFieldWriterCore extends FieldWriterCore
         else
             outFileName = genFileName + ".vnf";
         File outFile = new File(outFileName);
-        if (outFile.exists() && !outFile.canWrite()) {
-            JOptionPane.showMessageDialog(null, "Cannot write file");
+        
+        if (!outFile.getParentFile().canWrite()) {
+            JOptionPane.showMessageDialog(null, "Cannot write file (check write permissions)");
             return false;
-        }
-        if (new File(outFileName).exists()) {
-            Object ans = JOptionPane.showConfirmDialog(null,
-                                                       "File exists. Owerwrite?");
-            if (ans instanceof Integer && (Integer) ans == JOptionPane.NO_OPTION)
+        }       
+        if (outFile.exists()) {
+            Object ans = JOptionPane.showConfirmDialog(null, "File "+outFile.getName()+" exists.\nOwerwrite?", "", JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
+            if (ans instanceof Integer && (Integer) ans != JOptionPane.YES_OPTION)
                 return false;
         }
+        
+        File outDataFile;
+        if (ascii) {
+            outDataFile = new File(genFileName + ".txt");
+        } else {
+            outDataFile = new File(genFileName + ".vnd");
+        }
+        if (outDataFile.exists()) {
+            Object ans = JOptionPane.showConfirmDialog(null, "Data file "+outDataFile.getName()+" exists in the selected target directory\nand may be referenced by other VNF files.\nThis operation will overwrite this data file.\nContinue?", "", JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
+            if (ans instanceof Integer && (Integer) ans != JOptionPane.YES_OPTION)
+                return false;
+        }   
+        
 
         try {
             headerWriter = new PrintWriter(new FileOutputStream(outFile));
@@ -600,7 +612,7 @@ public class VisNowIrregularFieldWriterCore extends FieldWriterCore
                 }
             }
             headerWriter.println();
-            float[][] userExtents = irregularInField.getPhysExtents();
+            float[][] userExtents = irregularInField.getPreferredPhysicalExtents();
             if (inField.getCoordsUnits() != null && inField.getCoordsUnits().length == 3) {
                 String[] cu = inField.getCoordsUnits();
                 headerWriter.printf(Locale.US, "user extent x %10.4e %10.4e %s%n", userExtents[0][0], userExtents[1][0], cu[0]);

@@ -105,7 +105,7 @@ public class Regularizator
         if (voxelSize <= 0)
             return null;
 
-        float[][] inExtents = inField.getExtents();
+        float[][] inExtents = inField.getPreferredExtents();
         float dx = voxelSize;
 
         int[] outDims = new int[3];
@@ -129,7 +129,7 @@ public class Regularizator
 
         RegularField outField = new RegularField(outDims);
         outField.setAffine(outAffine);
-        outField.setPhysExtents(inField.getPhysExtents());
+        outField.setPreferredExtents(inField.getPreferredExtents(), inField.getPreferredPhysicalExtents());
 
         WorkerThread[] workers = new WorkerThread[nThreads];
 

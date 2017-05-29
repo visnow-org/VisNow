@@ -1082,6 +1082,10 @@ public class MainConfig
         }
     }
 
+    public Properties getProperties() {
+        return props;
+    }
+    
     public String getProperty(String name)
     {
         return props.getProperty(name);
@@ -1092,6 +1096,11 @@ public class MainConfig
         props.setProperty(name, value);
     }
 
+    public void removeProperty(String name)
+    {
+        props.remove(name);
+    }
+    
     public ArrayList<VNPlugin> getPlugins()
     {
         return plugins;

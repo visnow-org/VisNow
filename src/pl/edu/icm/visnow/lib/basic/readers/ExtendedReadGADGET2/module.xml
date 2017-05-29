@@ -7,22 +7,17 @@
         <!--
         <input name="inRangeField" type="pl.edu.icm.visnow.lib.types.VNField">
             <description value="Input for range field for reader cropping"/>
-            <acceptor>
-                <param name="NSPACE" value="3"/>
-            </acceptor>
         </input>
         -->
     </inputs>
     <outputs>
         <output name="outField" type="pl.edu.icm.visnow.lib.types.VNIrregularField">
             <schema>
-                <param name="NSPACE" value="3"/>
                 <param name="IRREGULAR" value="true"/>
             </schema>
         </output>
         <output name="outDensityField" type="pl.edu.icm.visnow.lib.types.VNRegularField">
             <schema>
-                <param name="NSPACE" value="3"/>
                 <param name="REGULAR" value="true"/>
                 <param name="NDIMS" value="3"/>
                 <param name="AFFINE" value="true"/>

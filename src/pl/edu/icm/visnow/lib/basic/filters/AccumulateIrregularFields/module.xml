@@ -11,7 +11,6 @@
         <output name="outField" type="pl.edu.icm.visnow.lib.types.VNIrregularField">
             <schema>
                 <param name="IRREGULAR" value="true"/>
-                <param name="NSPACE" value="3"/>
             </schema>
         </output>
         <geometryOutput/>

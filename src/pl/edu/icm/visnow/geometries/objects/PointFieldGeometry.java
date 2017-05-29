@@ -216,7 +216,7 @@ public class PointFieldGeometry extends FieldGeometry
             return;
         boolean detach = geometry.postdetach();
 
-        //      coords = field.get3DCoords();
+        //      coords = field.getCurrentCoords();
         if (nodeArr != null)
             nodeArr.setCoordRefFloat(coords.getData());
         if (detach)
@@ -329,7 +329,7 @@ public class PointFieldGeometry extends FieldGeometry
         }
         if (showBox) {
             //updateExtents();
-            float[][] ext = field.getExtents();
+            float[][] ext = field.getPreferredExtents();
             float[] boxVerts = new float[24];
             boxArr = new IndexedLineStripArray(8, GeometryArray.COORDINATES, 24, new int[]{
                 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2

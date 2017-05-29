@@ -176,7 +176,7 @@ public class AVSRegularFieldWriterCore extends FieldWriterCore
             for (int i = 0; i < regularInField.getDims().length; i++) {
                 headerWriter.println("dim" + (i + 1) + " = " + regularInField.getDims()[i]);
             }
-            headerWriter.println("nspace = " + regularInField.getNSpace());
+            headerWriter.println("nspace = " + 3);
             allByte = true;
             scalars = 0;
             for (int i = 0; i < regularInField.getNComponents(); i++) {
@@ -192,37 +192,37 @@ public class AVSRegularFieldWriterCore extends FieldWriterCore
             if (regularInField.getCurrentCoords() == null) {
                 headerWriter.println("field = uniform");
                 headerWriter.print("min_ext = ");
-                for (int i = 0; i < regularInField.getNSpace(); i++)
-                    headerWriter.print("" + regularInField.getExtents()[0][i] + " ");
+                for (int i = 0; i < 3; i++)
+                    headerWriter.print("" + regularInField.getPreferredExtents()[0][i] + " ");
                 headerWriter.println();
                 headerWriter.print("max_ext = ");
-                for (int i = 0; i < regularInField.getNSpace(); i++)
-                    headerWriter.print("" + regularInField.getExtents()[1][i] + " ");
+                for (int i = 0; i < 3; i++)
+                    headerWriter.print("" + regularInField.getPreferredExtents()[1][i] + " ");
                 headerWriter.println();
                 printAVSLabelsUnits(headerWriter, regularInField);
             } else {
                 headerWriter.println("field = irregular");
                 printAVSLabelsUnits(headerWriter, regularInField);
                 if (ascii) {
-                    for (int i = 0; i < regularInField.getNSpace(); i++) {
+                    for (int i = 0; i < 3; i++) {
                         headerWriter.print("coord " + (i + 1) + " file=" + genFileName + ".coord filetype=ASCII ");
-                        headerWriter.print("stride=" + regularInField.getNSpace());
+                        headerWriter.print("stride=" + 3);
                         if (i > 0)
                             headerWriter.print(" offset=" + i);
                         headerWriter.println();
                     }
                     contentWriter = new PrintWriter(new FileOutputStream(genFileName + ".coord"));
                     float[] coord = regularInField.getCurrentCoords() == null ? null : regularInField.getCurrentCoords().getData();
-                    for (int i = 0; i < coord.length; i += regularInField.getNSpace()) {
-                        for (int j = 0; j < regularInField.getNSpace(); j++)
+                    for (int i = 0; i < coord.length; i += 3) {
+                        for (int j = 0; j < 3; j++)
                             contentWriter.printf("%7f ", coord[i + j]);
                         contentWriter.println();
                     }
                     contentWriter.close();
                 } else {
-                    for (int i = 0; i < regularInField.getNSpace(); i++) {
+                    for (int i = 0; i < 3; i++) {
                         headerWriter.print("coord " + (i + 1) + " file=" + genFileName + ".coord filetype=binary ");
-                        headerWriter.print("stride=" + regularInField.getNSpace());
+                        headerWriter.print("stride=" + 3);
                         if (i > 0)
                             headerWriter.print(" skip=" + (4 * i));
                         headerWriter.println();

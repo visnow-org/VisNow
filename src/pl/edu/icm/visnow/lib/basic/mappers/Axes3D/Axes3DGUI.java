@@ -675,7 +675,7 @@ public class Axes3DGUI extends javax.swing.JPanel
                 setZLabel("z");
             }
         }
-        float[][] extents = inField.getPhysExtents();
+        float[][] extents = inField.getPreferredPhysicalExtents();
         String xFormat = Range.formatString(extents[0][0], extents[1][0], 10, true);
         String yFormat = Range.formatString(extents[0][1], extents[1][1], 10, true);
         String zFormat = Range.formatString(extents[0][2], extents[1][2], 10, true);
@@ -765,10 +765,10 @@ public class Axes3DGUI extends javax.swing.JPanel
 
     private boolean check1D(Field field)
     {
-        float[][] ext = field.getExtents();
+        float[][] ext = field.getPreferredExtents();
         float[][] physExts = ext;
-        if (field.getPhysExtents() != null) {
-            physExts = field.getPhysExtents();
+        if (field.getPreferredPhysicalExtents() != null) {
+            physExts = field.getPreferredPhysicalExtents();
         }
         float r = 0;
         float x0 = ext[0][0];

@@ -369,7 +369,7 @@ public class AnimatedStream  extends VisualizationModule
                     return;
                 }
                 computeGUI.setNFrames(nFrames);
-                outObj.setExtents(inField.getExtents());
+                outObj.setExtents(inField.getPreferredExtents());
             }
             ignoreUI = false;
         }

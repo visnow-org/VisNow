@@ -567,7 +567,6 @@ public class RegularFieldIsosurface extends IsosurfaceEngine
         if (nIsosurfaceNodes <= 0)
             return null;
         IrregularField out = new IrregularField(nIsosurfaceNodes);
-        out.setNSpace(3);
         CellSet isosurfaceCellSet = new CellSet(CELLSET_NAME);
         out.addCellSet(isosurfaceCellSet);
         if (nIsosurfaceNodes == 0 || nIsosurfaceTriangles == 0)

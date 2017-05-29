@@ -1565,7 +1565,7 @@ public class DataProvider implements DataProviderParamsListener
             return;
         }
 
-        float[][] pts = inField.getExtents();
+        float[][] pts = inField.getPreferredExtents();
         float[] p = new float[3];
         p[0] = (pts[1][0] + pts[0][0]) / 2;
         p[1] = (pts[1][1] + pts[0][1]) / 2;
@@ -1580,7 +1580,7 @@ public class DataProvider implements DataProviderParamsListener
             return;
         }
 
-        float[][] pts = inField.getExtents();
+        float[][] pts = inField.getPreferredExtents();
         float[] p = new float[3];
         p[0] = (pts[1][0] + pts[0][0]) / 2;
         p[1] = (pts[1][1] + pts[0][1]) / 2;
@@ -2485,7 +2485,6 @@ public class DataProvider implements DataProviderParamsListener
         }
 
         RegularField out = new RegularField(outDims);
-        out.setNSpace(3);
         out.setAffine(outAffine);
         out.addComponent(DataArray.create(outData, 1, "slice_" + field.getComponent(component).getName()));
         return out;

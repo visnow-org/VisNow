@@ -37,7 +37,6 @@
 package pl.edu.icm.visnow.application.area.widgets;
 
 import java.awt.Color;
-import java.awt.event.MouseEvent;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.Iterator;
@@ -46,6 +45,7 @@ import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JProgressBar;
+import javax.swing.SwingUtilities;
 
 import pl.edu.icm.visnow.application.area.AreaPanel;
 import pl.edu.icm.visnow.application.area.Quad;
@@ -53,7 +53,6 @@ import pl.edu.icm.visnow.application.area.SelectableAreaItem;
 import pl.edu.icm.visnow.engine.element.ElementSaturationListener;
 import pl.edu.icm.visnow.engine.element.ElementState;
 import pl.edu.icm.visnow.engine.element.ElementStateListener;
-import pl.edu.icm.visnow.engine.error.Hubert;
 import pl.edu.icm.visnow.engine.core.Input;
 import pl.edu.icm.visnow.engine.core.ModuleCore;
 import pl.edu.icm.visnow.engine.main.ModuleBox;
@@ -507,11 +506,13 @@ public class ModulePanel extends JPanel implements SelectableAreaItem
 
     protected boolean selected;
 
+    @Override
     public boolean isSelected()
     {
         return selected;
     }
 
+    @Override
     public void setSelected(boolean b)
     {
         this.selected = b;
@@ -522,6 +523,9 @@ public class ModulePanel extends JPanel implements SelectableAreaItem
             layeredPane.remove(glow);
         }
         repaint();
+        
+        if(module != null && module.getCore() != null)
+            module.getCore().setSelected(b);
     }
 
     //</editor-fold>

@@ -345,20 +345,10 @@ public class GUI extends javax.swing.JPanel
 
         String[] coordItems = null;
         int[] coordIndices = null;
-        switch (p.get(META_NSPACE)) {
-            case 3:
-                coordItems = new String[]{"x coord", "y coord", "z coord"};
-                coordIndices = new int[]{nComps, nComps + 1, nComps + 2};
-                break;
-            case 2:
-                coordItems = new String[]{"x coord", "y coord"};
-                coordIndices = new int[]{nComps, nComps + 1};
-                break;
-            case 1:
-                coordItems = new String[]{"x coord"};
-                coordIndices = new int[]{nComps};
-                break;
-        }
+
+        coordItems = new String[]{"x coord", "y coord", "z coord"};
+        coordIndices = new int[]{nComps, nComps + 1, nComps + 2};
+            
         maskComponentSelector.addExtraItems(coordItems, coordIndices);
         maskComponentSelector.setComponent(p.get(MASK_COMPONENT));
         maskRangeSlider.setMinMax(p.get(MASK_MIN_MAX)[0], p.get(MASK_MIN_MAX)[1]);

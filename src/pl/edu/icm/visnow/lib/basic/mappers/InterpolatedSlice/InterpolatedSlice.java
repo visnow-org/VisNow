@@ -42,7 +42,7 @@ package pl.edu.icm.visnow.lib.basic.mappers.InterpolatedSlice;
 import java.util.Arrays;
 import pl.edu.icm.jscic.Field;
 import pl.edu.icm.jscic.RegularField;
-import pl.edu.icm.jscic.cells.TetrahedronPosition;
+import pl.edu.icm.jscic.cells.SimplexPosition;
 import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.jlargearrays.LogicLargeArray;
 import pl.edu.icm.visnow.engine.core.InputEgg;
@@ -164,7 +164,7 @@ public class InterpolatedSlice extends OutFieldVisualizationModule
             parameters.set(TRANSFORM_MATRIX, new double[]{1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1});
             parameters.set(ADJUSTING, false);
             parameters.set(ROTATION_VALUES, new float[3]);
-//            extents = inField.getExtents();
+//            extents = inField.getPreferredExtents();
 //            parameters.set(TRANSLATION_VALUES, new float[] {(extents[0][0] + extents[1][0]) / 2, 
 //                                                            (extents[0][1] + extents[1][1]) / 2, 
 //                                                            (extents[0][2] + extents[1][2]) / 2});
@@ -221,7 +221,7 @@ public class InterpolatedSlice extends OutFieldVisualizationModule
                     for (int k = 0; k < 3; k++) {
                         p[k] = affine[3][k] + i * affine[1][k] + j * affine[0][k];
                     }
-                    TetrahedronPosition tCoords = inField.getFieldCoords(p);
+                    SimplexPosition tCoords = inField.getFieldCoords(p);
                     valid.setBoolean(l, tCoords != null);
                     if (tCoords != null) {
                         boolean isValid = true;
@@ -360,7 +360,6 @@ public class InterpolatedSlice extends OutFieldVisualizationModule
         dims = parameters.get(RESOLUTION);
         System.arraycopy(dims, 0, lastDimensions, 0, dims.length);
         outRegularField = new RegularField(dims);
-        outRegularField.setNSpace(3);
         outRegularField.setAffine(affine);
         valid = new LogicLargeArray(outRegularField.getNNodes());
         outRegularField.setCurrentMask(valid);
@@ -447,7 +446,7 @@ public class InterpolatedSlice extends OutFieldVisualizationModule
             boolean isDifferentField = (inField == null || !Arrays.equals(inField.getComponentNames(), newField.getComponentNames()));
             boolean isNewField = newField != inField;
             inField = newField;
-            extents = inField.getExtents();
+            extents = inField.getPreferredExtents();
 
             Parameters p;
 

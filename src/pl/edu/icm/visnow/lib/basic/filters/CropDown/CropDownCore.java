@@ -55,15 +55,14 @@ public class CropDownCore
             }
             outField = new RegularField(outDims);
 
-            outField.setNSpace(inField.getNSpace());
-            if (inField.getCurrentCoords() != null) {
+            if (inField.getCoords() != null) {
                 ArrayList<LargeArray> oldTimeCoordsSeries = inField.getCoords().getValues();
                 float[] oldTimeCoordsTimes = inField.getCoords().getTimesAsArray();
                 for (int i = 0; i < oldTimeCoordsSeries.size(); i++) {
-                    outField.setCoords((FloatLargeArray)cropDownArray(oldTimeCoordsSeries.get(i), inField.getNSpace(), dims, low, up, down),
+                    outField.setCoords((FloatLargeArray)cropDownArray(oldTimeCoordsSeries.get(i), 3, dims, low, up, down),
                                        oldTimeCoordsTimes[i]);
                 }
-                outField.setCurrentCoords((FloatLargeArray)cropDownArray(inField.getCurrentCoords(), inField.getNSpace(), dims, low, up, down));
+                outField.setCurrentCoords((FloatLargeArray)cropDownArray(inField.getCurrentCoords(), 3, dims, low, up, down));
             } else {
                 float[][] outAffine = new float[4][3];
                 float[][] affine = inField.getAffine();

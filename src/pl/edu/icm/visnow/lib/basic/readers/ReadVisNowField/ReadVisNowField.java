@@ -171,7 +171,7 @@ public class ReadVisNowField extends OutFieldVisualizationModule
             }
             outField.setCurrentTime(0);
             if (outField.hasCoords())
-                outField.updateExtents();
+                outField.updatePreferredExtents();
             
             if (outField.hasMask()) 
                 for (DataArray da : outField.getComponents()) 
@@ -264,7 +264,7 @@ public class ReadVisNowField extends OutFieldVisualizationModule
         }
         outField.setCurrentTime(0);
         if (outField.getCurrentCoords() != null)
-            outField.updateExtents();
+            outField.updatePreferredExtents();
 
         for (DataArray da : outField.getComponents())
             da.recomputeStatistics();
@@ -323,7 +323,7 @@ public class ReadVisNowField extends OutFieldVisualizationModule
         }
         outField.setCurrentTime(0);
         if (outField.getCurrentCoords() != null)
-            outField.updateExtents();
+            outField.updatePreferredExtents();
 
         for (DataArray da : outField.getComponents())
             da.recomputeStatistics();

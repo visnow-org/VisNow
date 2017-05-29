@@ -139,7 +139,6 @@ public class GaussianFilter extends OutFieldVisualizationModule
         radius = (int) Math.ceil(3 * p.get(SIGMA));
         radius = Math.min(VectorMath.vectorMin(dims) - 1, radius * 2) / 2;
         outRegularField = new RegularField(dims);
-        outRegularField.setNSpace(inField.getNSpace());
         outRegularField.setAffine(inField.getAffine());
         if (inField.getCoords() != null)
             outRegularField.setCoords(inField.getCoords());

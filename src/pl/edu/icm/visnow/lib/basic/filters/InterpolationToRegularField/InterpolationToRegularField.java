@@ -89,7 +89,6 @@ public class InterpolationToRegularField extends OutFieldVisualizationModule
 
     protected Field inField = null;
     protected int trueDim;
-    protected int nSpace;
     protected float[][] extents = new float[][]{{0, 0, 0}, {1, 1, 1}};
     protected float[][] boxExtents;
     protected float[][] baseAffine = new float[4][3];
@@ -150,7 +149,7 @@ public class InterpolationToRegularField extends OutFieldVisualizationModule
                     }
                     change = TRANSFORM;
                     float extsum = 0;
-                    float[][] ext = inField.getExtents();
+                    float[][] ext = inField.getPreferredExtents();
                     for (int i = 0; i < trueDim; i++)
                         extsum += ext[1][i] - ext[0][i];
                     float[] invDelta = new float[trueDim];
@@ -370,7 +369,7 @@ public class InterpolationToRegularField extends OutFieldVisualizationModule
 
     private void initBaseAffine()
     {
-        extents = inField.getExtents();
+        extents = inField.getPreferredExtents();
         for (int i = 0; i < 3; i++) {
             for (int j = 0; j < 3; j++)
                 outBaseAffine[j][i] = baseAffine[j][i] = 0;
@@ -420,8 +419,8 @@ public class InterpolationToRegularField extends OutFieldVisualizationModule
             int kstart = iThread * dk + min(iThread, nInNodes % nThreads);
             int kend = (iThread + 1) * dk + min(iThread + 1, nInNodes % nThreads);
             for (int k = kstart; k < kend; k++) {
-                for (int i = 0; i < nSpace; i++)
-                    v[i] = inCoords[nSpace * k + i] - outAffine[3][i];
+                for (int i = 0; i < 3; i++)
+                    v[i] = inCoords[3 * k + i] - outAffine[3][i];
                 for (int i = 0; i < trueDim; i++) {
                     recomputedCoords[trueDim * k + i] = 0;
                     for (int j = 0; j < trueDim; j++)
@@ -433,7 +432,7 @@ public class InterpolationToRegularField extends OutFieldVisualizationModule
 
     private void prepareInterpolation()
     {
-        float[][] ext = inField.getExtents();
+        float[][] ext = inField.getPreferredExtents();
         float[] invDelta = new float[trueDim];
         invDelta[0] = parameters.get(RESOLUTION0) / (ext[1][0] - ext[0][0]);
         invDelta[1] = parameters.get(RESOLUTION1) / (ext[1][1] - ext[0][1]);
@@ -445,7 +444,6 @@ public class InterpolationToRegularField extends OutFieldVisualizationModule
         outRegularField = new RegularField(dims);
         for (float[] outAffine1 : outAffine)
             Arrays.fill(outAffine1, 0.f);
-        outRegularField.setNSpace(3);
         for (int i = 0; i < trueDim; i++) {
             for (int j = 0; j < trueDim; j++)
                 outAffine[j][i] = outBaseAffine[j][i] / (dims[j] - 1);
@@ -868,7 +866,7 @@ public class InterpolationToRegularField extends OutFieldVisualizationModule
             outRegularField.addComponent(outDA);
         }
         outRegularField.setMask(valid, 0);
-        outRegularField.setExtents(extents);
+        outRegularField.setPreferredExtents(extents);
     }
 
     class UpdateIrregularFieldPart implements Runnable
@@ -1001,7 +999,7 @@ public class InterpolationToRegularField extends OutFieldVisualizationModule
             outRegularField.addComponent(outDA);
         }
         outRegularField.setMask(valid, 0);
-        outRegularField.setExtents(boxExtents, false);
+        outRegularField.setPreferredExtents(boxExtents);
     }
 
     @Override
@@ -1029,7 +1027,7 @@ public class InterpolationToRegularField extends OutFieldVisualizationModule
                 extentsTest:
                 for (int i = 0; i < extents.length; i++)
                     for (int j = 0; j < extents[i].length; j++)
-                        if (extents[i][j] != inField.getExtents()[i][j]) {
+                        if (extents[i][j] != inField.getPreferredExtents()[i][j]) {
                             extentsChanged = true;
                             break extentsTest;
                         }
@@ -1038,7 +1036,7 @@ public class InterpolationToRegularField extends OutFieldVisualizationModule
                 trueDim = inField.getTrueNSpace();
                 if (trueDim < 2)
                     return;
-                extents = inField.getExtents();
+                extents = inField.getPreferredExtents();
                 initBaseAffine();
                 transformBox();
                 inCoords = inField.getCurrentCoords() == null ? null : inField.getCurrentCoords().getData();
@@ -1053,7 +1051,6 @@ public class InterpolationToRegularField extends OutFieldVisualizationModule
                 trueDim = inField.getTrueNSpace();
                 if (trueDim < 2)
                     return;
-                nSpace = inField.getNSpace();
                 prepareInterpolation();
                 if (inField instanceof IrregularField)
                     updateOutField((IrregularField) inField);
