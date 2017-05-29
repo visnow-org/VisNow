@@ -118,6 +118,7 @@ public class ReadSTL extends OutFieldVisualizationModule
                 ProgressAgent progressAgent = getProgressAgent(140); //20 for download from gsiftp, 100 for read, 20 for geometry
                 File f = GridFTPLocalUtils.getFileOrLocalGSIFTPCopy(path, progressAgent.getSubAgent(20));
                 outIrregularField = readSTL(f, progressAgent);
+                if(outIrregularField != null)
                 setOutputValue("outField", new VNIrregularField(outIrregularField));
                 VisNow.get().userMessageSend(this, "Successfully read: " + path, "", Level.INFO);
             } catch (IOException | GridFTPException ex) {
