@@ -41,6 +41,8 @@ package pl.edu.icm.visnow.lib.utils.lineProbe;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Insets;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
 import javax.swing.ButtonGroup;
 import javax.swing.GroupLayout;
 import javax.swing.JLabel;
@@ -157,14 +159,11 @@ public class IndexSlice1DGUI extends javax.swing.JPanel
         buttonGroup1.add(iRadioButton);
         iRadioButton.setSelected(true);
         iRadioButton.setText("i"); // NOI18N
-        iRadioButton.addUserActionListener(new UserActionListener()
+        iRadioButton.addActionListener(new ActionListener()
         {
-            public void userAction(UserEvent evt)
+            public void actionPerformed(ActionEvent evt)
             {
-            }
-            public void userChangeAction(UserEvent evt)
-            {
-                iRadioButtonaxisChangeAction(evt);
+                iRadioButtonActionPerformed(evt);
             }
         });
         gridBagConstraints = new GridBagConstraints();
@@ -174,14 +173,11 @@ public class IndexSlice1DGUI extends javax.swing.JPanel
 
         buttonGroup1.add(jRadioButton);
         jRadioButton.setText("j");
-        jRadioButton.addUserActionListener(new UserActionListener()
+        jRadioButton.addActionListener(new ActionListener()
         {
-            public void userAction(UserEvent evt)
+            public void actionPerformed(ActionEvent evt)
             {
-            }
-            public void userChangeAction(UserEvent evt)
-            {
-                jRadioButtonaxisChangeAction(evt);
+                jRadioButtonActionPerformed(evt);
             }
         });
         gridBagConstraints = new GridBagConstraints();
@@ -191,14 +187,11 @@ public class IndexSlice1DGUI extends javax.swing.JPanel
 
         buttonGroup1.add(kRadioButton);
         kRadioButton.setText("k"); // NOI18N
-        kRadioButton.addUserActionListener(new UserActionListener()
+        kRadioButton.addActionListener(new ActionListener()
         {
-            public void userAction(UserEvent evt)
+            public void actionPerformed(ActionEvent evt)
             {
-            }
-            public void userChangeAction(UserEvent evt)
-            {
-                kRadioButtonaxisChangeAction(evt);
+                kRadioButtonActionPerformed(evt);
             }
         });
         gridBagConstraints = new GridBagConstraints();
@@ -232,33 +225,15 @@ public class IndexSlice1DGUI extends javax.swing.JPanel
         add(jLabel4, gridBagConstraints);
     }// </editor-fold>//GEN-END:initComponents
 
-    private void iRadioButtonaxisChangeAction(UserEvent evt)//GEN-FIRST:event_iRadioButtonaxisChangeAction
-    {//GEN-HEADEREND:event_iRadioButtonaxisChangeAction
+    private void updateAxis()
+    {
         updateSliderEnabledState();
         if (params != null) {
             params.setAxis(iRadioButton.isSelected() ? 0 : jRadioButton.isSelected() ? 1 : 2);
             params.fireStateChanged();
         }
-    }//GEN-LAST:event_iRadioButtonaxisChangeAction
-
-    private void jRadioButtonaxisChangeAction(UserEvent evt)//GEN-FIRST:event_jRadioButtonaxisChangeAction
-    {//GEN-HEADEREND:event_jRadioButtonaxisChangeAction
-        updateSliderEnabledState();
-        if (params != null) {
-            params.setAxis(iRadioButton.isSelected() ? 0 : jRadioButton.isSelected() ? 1 : 2);
-            params.fireStateChanged();
-        }
-    }//GEN-LAST:event_jRadioButtonaxisChangeAction
-
-    private void kRadioButtonaxisChangeAction(UserEvent evt)//GEN-FIRST:event_kRadioButtonaxisChangeAction
-    {//GEN-HEADEREND:event_kRadioButtonaxisChangeAction
-        updateSliderEnabledState();
-        if (params != null) {
-            params.setAxis(iRadioButton.isSelected() ? 0 : jRadioButton.isSelected() ? 1 : 2);
-            params.fireStateChanged();
-        }
-    }//GEN-LAST:event_kRadioButtonaxisChangeAction
-
+    }
+    
     private void iSliderStateChanged(ChangeEvent evt)//GEN-FIRST:event_iSliderStateChanged
     {//GEN-HEADEREND:event_iSliderStateChanged
         if (params != null) {
@@ -285,6 +260,21 @@ public class IndexSlice1DGUI extends javax.swing.JPanel
             params.fireStateChanged();
         }
     }//GEN-LAST:event_kSliderStateChanged
+
+    private void iRadioButtonActionPerformed(ActionEvent evt)//GEN-FIRST:event_iRadioButtonActionPerformed
+    {//GEN-HEADEREND:event_iRadioButtonActionPerformed
+        updateAxis();
+    }//GEN-LAST:event_iRadioButtonActionPerformed
+
+    private void jRadioButtonActionPerformed(ActionEvent evt)//GEN-FIRST:event_jRadioButtonActionPerformed
+    {//GEN-HEADEREND:event_jRadioButtonActionPerformed
+        updateAxis();
+    }//GEN-LAST:event_jRadioButtonActionPerformed
+
+    private void kRadioButtonActionPerformed(ActionEvent evt)//GEN-FIRST:event_kRadioButtonActionPerformed
+    {//GEN-HEADEREND:event_kRadioButtonActionPerformed
+        updateAxis();
+    }//GEN-LAST:event_kRadioButtonActionPerformed
 
 
     public void update(int[] dims)

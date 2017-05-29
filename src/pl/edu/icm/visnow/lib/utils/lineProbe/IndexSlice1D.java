@@ -54,7 +54,6 @@ import pl.edu.icm.visnow.geometries.objects.generics.OpenShape3D;
 import pl.edu.icm.visnow.geometries.parameters.ComponentColorMap;
 import pl.edu.icm.visnow.geometries.utils.ColorMapper;
 import pl.edu.icm.visnow.lib.utils.RegularFieldToIrregularField;
-import pl.edu.icm.visnow.lib.utils.VisNowCallTrace;
 
 /**
  *
@@ -66,7 +65,7 @@ public class IndexSlice1D {
     
     protected RegularField inField = null;
     protected IndexSlice1DParams params;
-    protected int lastAxis = -1;
+    protected int lastNOutNodes = -1;
     protected ComponentColorMap componentColorMap;
 
     public IndexSlice1D(IndexSlice1DParams params, ComponentColorMap componentColorMap)
@@ -85,7 +84,7 @@ public class IndexSlice1D {
     {
         this.inField = inField;
         if (params.getAxis() >= inField.getDimNum()) 
-            lastAxis = -1;
+            params.setAxis(0);
         else
             updateGlyph();
     }
@@ -301,9 +300,9 @@ public class IndexSlice1D {
         float[] sliceCrds = params.getPosition();
         int[] dims = inField.getDims();
         int n = dims[axis];
-        System.out.println("slice");
-        System.out.printf("%5b %1d %5.2f %5.2f %5.2f%n",params.isAdjusting(), axis, sliceCrds[0], sliceCrds[1], sliceCrds[2]);
-        VisNowCallTrace.trace();
+//        System.out.println("slice " + params);
+//        System.out.printf("%5b %1d %5.2f %5.2f %5.2f%n",params.isAdjusting(), axis, sliceCrds[0], sliceCrds[1], sliceCrds[2]);
+//        VisNowCallTrace.trace();
         
         int nData = inField.getNComponents();
         DataArray[] outDataArrs = new DataArray[nData];
@@ -472,11 +471,10 @@ public class IndexSlice1D {
         int axis = params.getAxis();
         float[] sliceCrds = params.getPosition();
         nOutNodes = dims[axis];
-        outCoords = new FloatLargeArray(3 * nOutNodes);
-        if (inField.hasCoords()) {
-            
+        if (outCoords == null || outCoords.length() != 3 * nOutNodes)
+            outCoords = new FloatLargeArray(3 * nOutNodes);
+        if (inField.hasCoords()) 
             slice(inField.getCurrentCoords(), outCoords, nOutNodes, startstep[0], startstep[1], off, w, 3);
-        }
         else {
             float[][] affine = inField.getAffine();
             float[][] sliceAffine = new float[4][3];
@@ -515,7 +513,8 @@ public class IndexSlice1D {
                                        (outC[3 * i + 1] - outC[3 * i - 2]) * (outC[3 * i + 1] - outC[3 * i - 2]) +
                                        (outC[3 * i + 2] - outC[3 * i - 1]) * (outC[3 * i + 2] - outC[3 * i - 1])) +
                       outT[i - 1];
-        colors = new byte[3 * nOutNodes];
+        if (colors == null || colors.length != 3 * nOutNodes)
+            colors = new byte[3 * nOutNodes];
         DataArray da =  inField.getComponent(componentColorMap.getDataComponentIndex());
         if (da != null && da.isNumeric()) {
             FloatLargeArray outDa = new FloatLargeArray(da.getVectorLength() * nOutNodes);
@@ -532,16 +531,24 @@ public class IndexSlice1D {
         }
     }
     
+    public void updateGlyphData()
+    {
+        System.out.println("slice " + params);
+        System.out.printf("%5b %1d %5.2f %5.2f %5.2f%n",params.isAdjusting(), params.getAxis(), params.getPosition()[0], params.getPosition()[1], params.getPosition()[2]);
+//        VisNowCallTrace.trace();
+        updateCoords();
+        updateColors();
+        glyphLines.setCoordinates(0, outCoords.getData());
+        glyphLines.setColors(0, colors);
+    }
+    
     public void updateGlyph()
     {
         int[] dims = inField.getDims();
         int axis = params.getAxis();
         nOutNodes = dims[axis];
         float[] sliceCrds = params.getPosition();
-        if (!params.isAdjusting()) {
-            System.out.println("up glyph");
-            VisNowCallTrace.trace();
-        }
+       
         System.out.printf("%5b %1d %5.2f %5.2f %5.2f%n",params.isAdjusting(), axis, sliceCrds[0], sliceCrds[1], sliceCrds[2]);
         int[] toff = new int[dims.length - 1];
         float[] tt = new float[dims.length - 1];
@@ -559,7 +566,7 @@ public class IndexSlice1D {
                 off[l] = toff[i];
                 w[l]   = tt[i];
             }
-        if (axis != lastAxis) {
+        if (nOutNodes != lastNOutNodes) {
             if (glyphGroup != null) {
                 parent = (BranchGroup)glyphGroup.getParent();
                 if (parent != null)
@@ -570,21 +577,16 @@ public class IndexSlice1D {
                 glyphLines.setCapability(GeometryArray.ALLOW_COORDINATE_WRITE);
                 glyphLines.setCapability(GeometryArray.ALLOW_COLOR_READ);
                 glyphLines.setCapability(GeometryArray.ALLOW_COLOR_WRITE);
-                updateCoords();
-                updateColors();
-                glyphLines.setCoordinates(0, outCoords.getData());
-                glyphLines.setColors(0, colors);
+                updateGlyphData();
                 lineShape.addGeometry(glyphLines);
                 glyphGroup.addChild(lineShape);
                 if (parent != null)
                     parent.addChild(glyphGroup);
             }
         }
-        else {
-            updateCoords();
-            updateColors();
-        }
-        lastAxis = axis;
+        else 
+            updateGlyphData();
+        lastNOutNodes = nOutNodes;
     }
     
     public void hide()

@@ -167,7 +167,7 @@ public class LineProbe extends OutFieldVisualizationModule
                 if (indexSlice == null)
                     return;
                 if (indexProbeParams.isAdjusting())
-                    indexSlice.updateGlyph();
+                    indexSlice.updateGlyphData();
                 else {
                     probeField = indexSlice.irregularSlice();
                     updatingSlice = true;
@@ -398,8 +398,17 @@ public class LineProbe extends OutFieldVisualizationModule
             if (inField instanceof IrregularField) 
                 for (CellSet cs : ((IrregularField)inField).getCellSets()) 
                     cs.addGeometryData(inField.getCoords(0));
-            if (inField instanceof RegularField)
+            if (inField instanceof RegularField) {
                 computeUI.getIndexSlice1DGUI().update(((RegularField)inField).getDims());
+                regularInField = (RegularField)inField;
+                indexSlice.updateInField(regularInField);
+                indexProbeParams.setActive(false);
+                indexProbeParams.setAxis(regularInField.getDimNum() - 1);
+                float[] pos = indexProbeParams.getPosition();
+                for (int i = 0; i < regularInField.getDimNum(); i++) 
+                    pos[i] = regularInField.getDims()[i] / 2.f;
+                indexProbeParams.setActive(true);
+            }
             computeUI.setFieldType(inField instanceof RegularField, inField.getTrueNSpace() >= 2);
             accumulatedOutField = null;
             mergeCounter = 0;
@@ -412,14 +421,6 @@ public class LineProbe extends OutFieldVisualizationModule
         if (inField instanceof IrregularField)
             probeField = linearProbe.probeIrregularField();
         else {
-            regularInField = (RegularField)inField;
-            indexSlice.updateInField(regularInField);
-            indexProbeParams.setActive(false);
-            indexProbeParams.setAxis(regularInField.getDimNum() - 1);
-            float[] pos = indexProbeParams.getPosition();
-            for (int i = 0; i < regularInField.getDimNum(); i++) 
-                pos[i] = regularInField.getDims()[i] / 2.f;
-            indexProbeParams.setActive(true);
             if (parameters.get(PROBE_TYPE) == INDEX)
                 probeField = indexSlice.irregularSlice();
             else
