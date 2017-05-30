@@ -83,10 +83,9 @@ public class IndexSlice1D {
     public final void updateInField(RegularField inField)
     {
         this.inField = inField;
-        if (params.getAxis() >= inField.getDimNum()) 
+        if (params.getAxis() >= inField.getDimNum() || params.getAxis() < 0) 
             params.setAxis(0);
-        else
-            updateGlyph();
+        updateGlyph();
     }
     
     private static void slice(LargeArray in, LargeArray out, long n, long start, long step,
@@ -533,8 +532,8 @@ public class IndexSlice1D {
     
     public void updateGlyphData()
     {
-        System.out.println("slice " + params);
-        System.out.printf("%5b %1d %5.2f %5.2f %5.2f%n",params.isAdjusting(), params.getAxis(), params.getPosition()[0], params.getPosition()[1], params.getPosition()[2]);
+//        System.out.println("slice " + params);
+//        System.out.printf("%5b %1d %5.2f %5.2f %5.2f%n",params.isAdjusting(), params.getAxis(), params.getPosition()[0], params.getPosition()[1], params.getPosition()[2]);
 //        VisNowCallTrace.trace();
         updateCoords();
         updateColors();

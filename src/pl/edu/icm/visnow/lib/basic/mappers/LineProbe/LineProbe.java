@@ -319,11 +319,11 @@ public class LineProbe extends OutFieldVisualizationModule
         else
             setOutputValue("accumulatedOutField", new VNIrregularField(accumulatedOutField));
         prepareOutputGeometry();
+        show();
         if (parameters.get(PROBE_TYPE) == GEOMETRIC)
             outObj.addNode(linearProbe.getGlyph());
         else
             outObj.addNode(indexSlice.getGlyph());
-        show();
         outObj.addGeometry2D(slicesGeometry);
     }
     
