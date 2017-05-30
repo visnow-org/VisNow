@@ -59,6 +59,7 @@ import java.util.SortedSet;
 import java.util.logging.Level;
 import javax.media.j3d.*;
 import javax.swing.JFrame;
+import javax.swing.SwingUtilities;
 import javax.swing.ToolTipManager;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
@@ -2205,7 +2206,8 @@ public class Display3DPanel
      */
     private void fireMouseResting(int ix, int iy)
     {
-        MouseRestingEvent e = new MouseRestingEvent(this, ix, iy);
+        Point pt = getLocationOnScreen();
+        MouseRestingEvent e = new MouseRestingEvent(this, ix, iy, ix + pt.x, pt.y + iy);
         for (MouseRestingListener listener : mouseRestingListenerList) {
             listener.mouseResting(e);
         }

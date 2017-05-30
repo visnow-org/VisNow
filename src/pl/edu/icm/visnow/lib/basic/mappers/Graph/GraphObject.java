@@ -94,7 +94,7 @@ public class GraphObject extends VisualizationModule
         @Override
         public void mouseResting(MouseRestingEvent e)
         {
-            graphWorld.showTooltip(e.getX(), e.getY());
+            graphWorld.showTooltip(e.getX(), e.getY(), e.getScreenX(), e.getScreenY());
         }
 
         @Override

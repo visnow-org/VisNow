@@ -132,7 +132,7 @@ public class LineProbe extends OutFieldVisualizationModule
         @Override
         public void mouseResting(MouseRestingEvent e)
         {
-            graphs.showTooltip(e.getX(), e.getY());
+            graphs.showTooltip(e.getX(), e.getY(), e.getScreenX(), e.getScreenY());
         }
 
         @Override
@@ -262,6 +262,7 @@ public class LineProbe extends OutFieldVisualizationModule
         outObj.addNode(linearProbe.getGlyph());
         outObj.addNode(indexSlice.getGlyph());
         outObj.addGeometry2D(slicesGeometry);
+        
     }   
 
     @Override
@@ -320,11 +321,21 @@ public class LineProbe extends OutFieldVisualizationModule
             setOutputValue("accumulatedOutField", new VNIrregularField(accumulatedOutField));
         prepareOutputGeometry();
         show();
-        if (parameters.get(PROBE_TYPE) == GEOMETRIC)
-            outObj.addNode(linearProbe.getGlyph());
-        else
+        outObj.addNode(linearProbe.getGlyph());
+        if (indexSlice != null)
             outObj.addNode(indexSlice.getGlyph());
+        if (parameters.get(PROBE_TYPE) == GEOMETRIC) {
+            linearProbe.getGlyph().show();
+            if (indexSlice != null)
+                indexSlice.hide();
+        }
+        else {
+            linearProbe.getGlyph().hide();
+            if (indexSlice != null)
+                indexSlice.show();
+        }
         outObj.addGeometry2D(slicesGeometry);
+        outObj.printDebugInfo();
     }
     
     private float[] minima, maxima;
@@ -403,7 +414,6 @@ public class LineProbe extends OutFieldVisualizationModule
                 regularInField = (RegularField)inField;
                 indexSlice.updateInField(regularInField);
                 indexProbeParams.setActive(false);
-                indexProbeParams.setAxis(regularInField.getDimNum() - 1);
                 float[] pos = indexProbeParams.getPosition();
                 for (int i = 0; i < regularInField.getDimNum(); i++) 
                     pos[i] = regularInField.getDims()[i] / 2.f;

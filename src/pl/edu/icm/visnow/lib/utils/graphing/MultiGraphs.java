@@ -155,14 +155,14 @@ public class MultiGraphs
     
     private int lastIX = -1, lastIY = -1;
     
-    public void showTooltip(int ix, int iy)
+    public void showTooltip(int ix, int iy, int scrX, int scrY)
     {
         if (ix == lastIX && iy == lastIY)
             return;
         lastIX = ix;
         lastIY = iy;
         for (GraphDisplay graph : graphs) 
-            graph.getGraph().showTooltip(ix, iy);
+            graph.getGraph().showTooltip(ix, iy, scrX, scrY);
     }
     
     protected int[] probeOffset = {30, 60};

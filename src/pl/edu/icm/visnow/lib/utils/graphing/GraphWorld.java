@@ -57,6 +57,7 @@ import pl.edu.icm.visnow.engine.core.ParameterChangeListener;
 import pl.edu.icm.visnow.geometries.utils.transform.LocalToWindow;
 import pl.edu.icm.visnow.lib.utils.Range;
 import pl.edu.icm.visnow.geometries.objects.Geometry2D;
+import pl.edu.icm.visnow.gui.components.TransientInfoFrame;
 import static pl.edu.icm.visnow.lib.utils.graphing.GraphParams.ARGUMENT;
 import static pl.edu.icm.visnow.lib.utils.graphing.GraphParams.DATA;
 import static pl.edu.icm.visnow.lib.utils.graphing.GraphParams.TIME;
@@ -380,7 +381,7 @@ public class GraphWorld  extends Geometry2D {
     
     private int lastIX = -1, lastIY = -1;
     
-    public void showTooltip(int ix, int iy)
+    public void showTooltip(int ix, int iy, int scrX, int scrY)
     {
         if (ix < origX || ix > origX + graphWidth ||
             iy < origY - graphHeight || iy > origY ||
@@ -389,14 +390,15 @@ public class GraphWorld  extends Geometry2D {
         lastIX = ix;
         lastIY = iy;
         float[] v = fromScr(ix, iy);
-        System.out.printf("at [%4d %4d] val = [%5.2f, %5.2f]%n", ix, iy, v[0], v[1]);
         if (sortedArgs == 0)
             return;
         float arg = params.vertical() ? v[1] : v[0];
         int index = java.util.Arrays.binarySearch(args, arg);
+        StringBuilder strB = new StringBuilder("<html>");
+        strB.append(params.getArgument()).append(" = ").append(arg);
         if (index >= 0)
             for (int i = 0; i < values.length; i++) 
-                System.out.println(valueNames[i] + " = " + values[i][index]);
+                strB.append("<p>").append(valueNames[i]).append(" = ").append(values[i][index]);
         else {
             int k = -(index + 1);
             float t = 0;
@@ -407,12 +409,14 @@ public class GraphWorld  extends Geometry2D {
             }
             if (k == 0) 
                 for (int i = 0; i < values.length; i++) 
-                    System.out.println(valueNames[i] + " = " + values[i][k] + ", ");
+                    strB.append("<p>").append(valueNames[i]).append(" = ").append(values[i][k]);
             else
                 for (int i = 0; i < values.length; i++) 
-                    System.out.println(valueNames[i] + " = " + (t * values[i][k] + (1 - t) * values[i][k - 1]) + ", ");
+                    strB.append("<p>").append(valueNames[i]).append(" = ").
+                         append(String.format("%8.3f", t * values[i][k] + (1 - t) * values[i][k - 1]));
         }
-            
+        strB.append("</html>");
+        new TransientInfoFrame().show(scrX, scrY, 200, 1 + values.length, strB.toString());
     }
 
     private void prepareGraph()

@@ -77,8 +77,6 @@ import pl.edu.icm.visnow.geometries.viewer3d.RenderingWindowInterface;
 import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.pick.PickEvent;
 import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.pick.PickListener;
 import pl.edu.icm.visnow.lib.templates.visualization.modules.RenderWindowListeningModule;
-import pl.edu.icm.visnow.lib.utils.events.MouseRestingEvent;
-import pl.edu.icm.visnow.lib.utils.events.MouseRestingListener;
 import pl.edu.icm.visnow.lib.utils.geometry2D.GeometryObject2DStruct;
 
 /**

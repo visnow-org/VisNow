@@ -448,7 +448,7 @@ public class IndexSlice1D {
     protected OpenShape3D lineShape = new OpenShape3D();
     protected OpenBranchGroup  glyphGroup = new OpenBranchGroup();
     protected LineStripArray glyphLines;
-    protected BranchGroup parent = null;
+    protected OpenBranchGroup parent = new OpenBranchGroup();
     
     protected int nOutNodes = 0;
     protected FloatLargeArray outCoords;
@@ -461,7 +461,7 @@ public class IndexSlice1D {
     
     public OpenBranchGroup getGlyph()
     {
-        return glyphGroup;
+        return parent;
     }
     
     protected void updateCoords()
@@ -548,7 +548,6 @@ public class IndexSlice1D {
         nOutNodes = dims[axis];
         float[] sliceCrds = params.getPosition();
        
-        System.out.printf("%5b %1d %5.2f %5.2f %5.2f%n",params.isAdjusting(), axis, sliceCrds[0], sliceCrds[1], sliceCrds[2]);
         int[] toff = new int[dims.length - 1];
         float[] tt = new float[dims.length - 1];
 
@@ -567,9 +566,7 @@ public class IndexSlice1D {
             }
         if (nOutNodes != lastNOutNodes) {
             if (glyphGroup != null) {
-                parent = (BranchGroup)glyphGroup.getParent();
-                if (parent != null)
-                    glyphGroup.detach();
+                glyphGroup.detach();
                 glyphGroup.removeAllChildren();
                 glyphLines = new LineStripArray(nOutNodes,  GeometryArray.COORDINATES | GeometryArray.COLOR_3, new int[]{nOutNodes});
                 glyphLines.setCapability(GeometryArray.ALLOW_COORDINATE_READ);
@@ -579,8 +576,7 @@ public class IndexSlice1D {
                 updateGlyphData();
                 lineShape.addGeometry(glyphLines);
                 glyphGroup.addChild(lineShape);
-                if (parent != null)
-                    parent.addChild(glyphGroup);
+                parent.addChild(glyphGroup);
             }
         }
         else 
@@ -590,17 +586,14 @@ public class IndexSlice1D {
     
     public void hide()
     {
-        if (glyphGroup != null) {
-            parent = (BranchGroup)glyphGroup.getParent();
-            if (parent != null)
+        if (glyphGroup != null) 
                 glyphGroup.detach();
-        }
     }
     
     public void show()
     {
-    if (parent != null)
-        parent.addChild(glyphGroup);
+        if (glyphGroup.getParent() == null)
+            parent.addChild(glyphGroup);
     }
     
 
