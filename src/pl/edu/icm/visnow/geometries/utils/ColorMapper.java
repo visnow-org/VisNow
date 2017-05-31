@@ -67,7 +67,7 @@ public class ColorMapper
     {
         float hue, sat, val, f, p, q, t;
         int m;
-        for (int i = 0; i < colors.length; i += 4) {
+        for (int i = 0; i < colors.length; i += 3) {
             hue = (0xff & colors[i]) / 42.6f;
             sat = (0xff & colors[i + 1]) / 255f;
             val = (0xff & colors[i + 2]) / 255f;
