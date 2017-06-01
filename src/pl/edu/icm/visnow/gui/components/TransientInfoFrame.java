@@ -38,6 +38,8 @@
 //</editor-fold>
 package pl.edu.icm.visnow.gui.components;
 
+import java.awt.BorderLayout;
+import java.awt.Color;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.event.MouseAdapter;
@@ -70,7 +72,6 @@ public class TransientInfoFrame extends javax.swing.JFrame
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents()
     {
-        GridBagConstraints gridBagConstraints;
 
         jLabel1 = new JLabel();
 
@@ -83,16 +84,11 @@ public class TransientInfoFrame extends javax.swing.JFrame
                 formMouseExited(evt);
             }
         });
-        getContentPane().setLayout(new GridBagLayout());
 
         jLabel1.setHorizontalAlignment(SwingConstants.CENTER);
         jLabel1.setText("jLabel1");
         jLabel1.setOpaque(true);
-        gridBagConstraints = new GridBagConstraints();
-        gridBagConstraints.fill = GridBagConstraints.BOTH;
-        gridBagConstraints.weightx = 1.0;
-        gridBagConstraints.weighty = 1.0;
-        getContentPane().add(jLabel1, gridBagConstraints);
+        getContentPane().add(jLabel1, BorderLayout.CENTER);
 
         pack();
     }// </editor-fold>//GEN-END:initComponents
@@ -106,7 +102,7 @@ public class TransientInfoFrame extends javax.swing.JFrame
     {
         jLabel1.setSize(w, 16 * h);
         jLabel1.setText(text);
-        setLocation(ix - 20, iy + 16 * h - 10);
+        setLocation(ix - 8, iy - 16 * h + 12);
         pack();
         setVisible(true);
         try {

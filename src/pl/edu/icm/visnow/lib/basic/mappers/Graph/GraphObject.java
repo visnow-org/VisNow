@@ -80,12 +80,12 @@ public class GraphObject extends VisualizationModule
                                          e.getScreenPickCoordinates()[1] / (float)outObj.getRenderingWindow().getHeight());
                 outObj.getRenderingWindow().refresh();
                 ui.clearTopRightButton();
-                return;
             }
-            if (params.updateOrigin()) {
+            else if (params.updateOrigin()) {
                 params.setBottomLeftCorner(e.getScreenPickCoordinates()[0] / (float)outObj.getRenderingWindow().getWidth(),
                                            e.getScreenPickCoordinates()[1] / (float)outObj.getRenderingWindow().getHeight());
                 outObj.getRenderingWindow().refresh();
+                ui.clearBottomLeftButton();
             }
         }
     };
