@@ -274,11 +274,6 @@ public class Plane3D
             }
             currentBase0ReferenceAxis = maxi;
         } else {
-            //policzyć kąty między starym base[0] a tmp[i] i wybrać najmniejszy z przedziału 0-90            
-            //PRAWIE... :(
-            //nie działa :(
-
-            //a może tylko liczyć kąt między nowym a starym i go obracać o 90/180?
             float minAngle = Float.MAX_VALUE;
             float angle, s, v1norm, v2norm;
             for (int j = 0; j < 3; j++) {
