@@ -38,12 +38,10 @@
 //</editor-fold>
 package pl.edu.icm.visnow.gui.components;
 
-import java.awt.Dimension;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
-import javax.swing.GroupLayout;
 import javax.swing.JLabel;
 import javax.swing.SwingConstants;
 import javax.swing.WindowConstants;
@@ -108,9 +106,14 @@ public class TransientInfoFrame extends javax.swing.JFrame
     {
         jLabel1.setSize(w, 16 * h);
         jLabel1.setText(text);
-        setLocation(ix - 20, iy - 20);
+        setLocation(ix - 20, iy + 16 * h - 10);
         pack();
         setVisible(true);
+        try {
+            Thread.sleep(10000);
+        } catch (InterruptedException e) {
+        }
+        dispose();
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables

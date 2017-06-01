@@ -38,7 +38,9 @@ package pl.edu.icm.visnow.gui.widgets;
 
 import java.awt.BorderLayout;
 import java.awt.Color;
+import java.awt.Dimension;
 import java.awt.Graphics;
+import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.awt.image.BufferedImage;
 import java.util.ArrayList;
@@ -57,10 +59,91 @@ import static org.apache.commons.math3.util.FastMath.*;
  */
 public class ColorEditor extends JPanel
 {
+    class ColorSelectorFrame extends javax.swing.JFrame
+    {
+
+        protected BufferedImage img = IconsContainer.getLightColorTable();
+        protected int imgWidth = img.getWidth();
+        protected int imgHeight = img.getHeight();
+        protected JPanel colorSelector;
+        /**
+         * Creates new form TransientInfoFrame
+         */
+        public ColorSelectorFrame()
+        {
+            setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
+            setUndecorated(true);
+            setBackground(Color.LIGHT_GRAY);
+            colorSelector = new JPanel()
+            {
+                @Override
+                public void paint(Graphics g)
+                {
+                    g.drawImage(img, MARGIN, MARGIN, imgWidth, imgHeight, null);
+                }
+            };
+            Dimension dim = new Dimension(imgWidth + 2 * MARGIN, imgHeight + 2 * MARGIN);
+            colorSelector.setSize(dim);
+            colorSelector.setBackground(Color.DARK_GRAY);
+            colorSelector.setPreferredSize(dim);
+            colorSelector.addMouseListener(new MouseAdapter()
+            {
+                @Override
+                public void mouseExited(MouseEvent evt)
+                {
+                    formMouseExited(evt);
+                }
+                @Override
+                public void mouseClicked(java.awt.event.MouseEvent evt)
+                {
+                    formMouseClicked(evt);
+                }
+            });
+            
+            getContentPane().setLayout(new BorderLayout());
+            getContentPane().add(colorSelector, BorderLayout.CENTER);
+            pack();
+        }         
+
+        private void formMouseExited(MouseEvent evt)                                 
+        {                                     
+            dispose();
+        }                     
+        
+        private void formMouseClicked(MouseEvent evt)                                 
+        {     
+            int c = img.getRGB(Math.max(0, Math.min(evt.getX() - MARGIN, imgWidth - 1)), 
+                               Math.max(0, Math.min(evt.getY() - MARGIN, imgHeight - 1)));
+            setBasicColor(new Color((c & 0x00ff0000) >> 16, (c & 0x0000ff00) >> 8, c & 0x000000ff));
+            color3f = new Color3f();
+            fireStateChanged();
+            dispose();
+        }                                
+
+        public void show(int ix, int iy)
+        {
+            setLocation(ix - 20, iy + 10);
+            setVisible(true);
+            new Thread(new Runnable() {
+                @Override
+                public void run()
+                {
+                    try {
+                        Thread.sleep(10000);
+                    } catch (InterruptedException e) {
+                    }
+                    dispose();
+                }
+                
+            }).start();
+        }
+
+        // End of variables declaration                   
+    }
 
     private static final long serialVersionUID = -4924595748344960000L;
+    private static final int MARGIN = 20;
     protected Color basicColor = Color.WHITE;
-    protected BufferedImage img;
     protected int brightness = 50;
     protected int lastBrightness = 0;
     protected int lastHue = 300;
@@ -73,56 +156,14 @@ public class ColorEditor extends JPanel
     protected float hue = 3;
     protected float sat = 0;
     protected boolean adjusting = false;
-    protected JPanel colorSelector = new JPanel()
-    {
-        private static final long serialVersionUID = -8306101500602665597L;
-
-        @Override
-        public void paint(Graphics g)
-        {
-            g.drawImage(img, 0, 0, getWidth(), getHeight(), null);
-        }
-    };
-
+    
     /**
      * Creates new form ColorEditor
      */
     public ColorEditor()
     {
         initComponents();
-        img = IconsContainer.getLightColorTable();
         setBackground(color);
-        colorSelector.addMouseListener(new java.awt.event.MouseAdapter()
-        {
-            @Override
-            public void mouseClicked(java.awt.event.MouseEvent evt)
-            {
-                int x = (evt.getX() * img.getWidth()) / colorSelector.getWidth();
-                if (x >= img.getWidth())
-                    x = img.getWidth() - 1;
-                int y = (evt.getY() * img.getHeight()) / colorSelector.getHeight();
-                if (y >= img.getHeight())
-                    y = img.getHeight() - 1;
-                int c = img.getRGB(x, y);
-                basicColor = new Color((c & 0x00ff0000) >> 16, (c & 0x0000ff00) >> 8, c & 0x000000ff);
-                brightness = max(min(100, brightness), 0);
-                float b = (float) sqrt(brightness / 100.);
-                color = new Color(basicColor.getRed() * b / 255,
-                                  basicColor.getGreen() * b / 255,
-                                  basicColor.getBlue() * b / 255);
-                setBackground(color);
-                color3f = new Color3f();
-                fireStateChanged();
-                colorDialog.setVisible(false);
-            }
-
-            @Override
-            public void mouseExited(java.awt.event.MouseEvent evt)
-            {
-                colorDialog.setVisible(false);
-            }
-        });
-        jPanel1.add(colorSelector, BorderLayout.CENTER);
     }
 
     public void setTitle(String s)
@@ -177,57 +218,31 @@ public class ColorEditor extends JPanel
      */
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
-    private void initComponents() {
-        java.awt.GridBagConstraints gridBagConstraints;
-
-        colorDialog = new javax.swing.JFrame();
-        jPanel2 = new javax.swing.JPanel();
-        jPanel1 = new javax.swing.JPanel();
-
-        colorDialog.setBackground(new java.awt.Color(134, 147, 156));
-        colorDialog.setBounds(new java.awt.Rectangle(200, 200, 254, 154));
-        colorDialog.setCursor(new java.awt.Cursor(java.awt.Cursor.DEFAULT_CURSOR));
-        colorDialog.setName("colorDialog"); // NOI18N
-        colorDialog.setUndecorated(true);
-        colorDialog.setResizable(false);
-
-        jPanel2.setBorder(javax.swing.BorderFactory.createEtchedBorder());
-        jPanel2.setName("jPanel2"); // NOI18N
-        jPanel2.setLayout(new java.awt.GridBagLayout());
-
-        jPanel1.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0)));
-        jPanel1.setMinimumSize(new java.awt.Dimension(252, 152));
-        jPanel1.setName("jPanel1"); // NOI18N
-        jPanel1.setPreferredSize(new java.awt.Dimension(252, 152));
-        jPanel1.setLayout(new java.awt.BorderLayout());
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridwidth = 2;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
-        gridBagConstraints.weightx = 1.0;
-        gridBagConstraints.weighty = 1.0;
-        gridBagConstraints.insets = new java.awt.Insets(0, 0, 3, 0);
-        jPanel2.add(jPanel1, gridBagConstraints);
-
-        colorDialog.getContentPane().add(jPanel2, java.awt.BorderLayout.CENTER);
+    private void initComponents()
+    {
 
         setToolTipText("<html>drag left MB to change brightness<p>drag right MB to change hue and saturation<p>click to open color chooser"); // NOI18N
         setMinimumSize(new java.awt.Dimension(50, 21));
         setPreferredSize(new java.awt.Dimension(50, 21));
-        addMouseListener(new java.awt.event.MouseAdapter() {
-            public void mouseClicked(java.awt.event.MouseEvent evt) {
+        addMouseListener(new java.awt.event.MouseAdapter()
+        {
+            public void mouseClicked(java.awt.event.MouseEvent evt)
+            {
                 formMouseClicked(evt);
             }
-
-            public void mousePressed(java.awt.event.MouseEvent evt) {
+            public void mousePressed(java.awt.event.MouseEvent evt)
+            {
                 formMousePressed(evt);
             }
-
-            public void mouseReleased(java.awt.event.MouseEvent evt) {
+            public void mouseReleased(java.awt.event.MouseEvent evt)
+            {
                 formMouseReleased(evt);
             }
         });
-        addMouseMotionListener(new java.awt.event.MouseMotionAdapter() {
-            public void mouseDragged(java.awt.event.MouseEvent evt) {
+        addMouseMotionListener(new java.awt.event.MouseMotionAdapter()
+        {
+            public void mouseDragged(java.awt.event.MouseEvent evt)
+            {
                 formMouseDragged(evt);
             }
         });
@@ -271,18 +286,7 @@ public class ColorEditor extends JPanel
     private void formMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_formMouseClicked
         if (!enabled)
             return;
-        colorDialog.setBounds(new java.awt.Rectangle(evt.getXOnScreen(), evt.getYOnScreen(), 254, 154));
-        colorDialog.setVisible(true);
-        java.awt.EventQueue.invokeLater(new Runnable()
-        {
-            @Override
-            public void run()
-            {
-                colorDialog.toFront();
-                colorDialog.repaint();
-            }
-        });
-
+        new ColorSelectorFrame().show(evt.getXOnScreen(), evt.getYOnScreen());
     }//GEN-LAST:event_formMouseClicked
 
     private void formMousePressed(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_formMousePressed
@@ -323,18 +327,28 @@ public class ColorEditor extends JPanel
             float p = 1 - sat;
             float q = 1 - sat * f;
             float t = 1 - sat * (1 - f);
-            if (i == 0)
+            switch (i) {
+            case 0:
                 basicColor = new Color(1, t, p);
-            else if (i == 1)
+                break;
+            case 1:
                 basicColor = new Color(q, 1, p);
-            else if (i == 2)
+                break;
+            case 2:
                 basicColor = new Color(p, 1, t);
-            else if (i == 3)
+                break;
+            case 3:
                 basicColor = new Color(p, q, 1);
-            else if (i == 4)
+                break;
+            case 4:
                 basicColor = new Color(t, p, 1);
-            else if (i == 5)
+                break;
+            case 5:
                 basicColor = new Color(1, p, q);
+                break;
+            default:
+                break;
+            }
         }
         float b = (float) (brightness / 100.);
         //      float b = (float) sqrt(brightness / 100.);
@@ -355,10 +369,6 @@ public class ColorEditor extends JPanel
     }//GEN-LAST:event_formMouseReleased
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
-    protected javax.swing.JFrame colorDialog;
-    protected javax.swing.JPanel jPanel1;
-    protected javax.swing.JPanel jPanel2;
-
     // End of variables declaration//GEN-END:variables
     public Color getColor()
     {
@@ -406,6 +416,7 @@ public class ColorEditor extends JPanel
      */
     private void fireStateChanged()
     {
+        setBackground(color);
         this.repaint();
         ChangeEvent e = new ChangeEvent(this);
         for (ChangeListener l : listeners)
