@@ -474,7 +474,7 @@ public class BasicLineProbe implements LineProbeInterface
         for (DataArray inDA : inField.getComponents()) 
             if (inDA.isNumeric())
                outField.addComponent(FieldPosition.interpolate(nodePositions, inDA));
-        outField.addComponent(DataArray.create(outT, 1, "t"));
+        outField.addComponent(DataArray.create(outT, 1, "probe_line_coord"));
         outField.addComponent(DataArray.create(new ObjectLargeArray(nodePositions), 1, "node_positions", "", null));
         sliceField = outField;  
         return outField;  

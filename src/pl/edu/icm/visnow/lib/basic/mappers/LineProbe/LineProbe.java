@@ -167,7 +167,7 @@ public class LineProbe extends OutFieldVisualizationModule
                 if (indexSlice == null)
                     return;
                 if (indexProbeParams.isAdjusting())
-                    indexSlice.updateGlyphData();
+                    indexSlice.updateGlyph();
                 else {
                     probeField = indexSlice.irregularSlice();
                     updatingSlice = true;

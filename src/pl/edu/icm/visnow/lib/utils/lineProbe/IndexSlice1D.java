@@ -435,7 +435,7 @@ public class IndexSlice1D {
                                        (outC[3 * i + 1] - outC[3 * i - 2]) * (outC[3 * i + 1] - outC[3 * i - 2]) +
                                        (outC[3 * i + 2] - outC[3 * i - 1]) * (outC[3 * i + 2] - outC[3 * i - 1])) +
                                        outT[i - 1];
-        outField.addComponent(DataArray.create(outT, 1, "t"));
+        outField.addComponent(DataArray.create(outT, 1, "probe_line_coord"));
         return outField;
     }
     
@@ -532,9 +532,6 @@ public class IndexSlice1D {
     
     public void updateGlyphData()
     {
-//        System.out.println("slice " + params);
-//        System.out.printf("%5b %1d %5.2f %5.2f %5.2f%n",params.isAdjusting(), params.getAxis(), params.getPosition()[0], params.getPosition()[1], params.getPosition()[2]);
-//        VisNowCallTrace.trace();
         updateCoords();
         updateColors();
         glyphLines.setCoordinates(0, outCoords.getData());
