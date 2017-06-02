@@ -5,14 +5,8 @@ import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.Font;
 import java.awt.geom.AffineTransform;
-import javax.media.j3d.GeometryArray;
-import javax.media.j3d.IndexedLineArray;
 import javax.media.j3d.J3DGraphics2D;
-import javax.media.j3d.LineAttributes;
 import pl.edu.icm.jscic.IrregularField;
-import pl.edu.icm.visnow.geometries.objects.generics.OpenAppearance;
-import pl.edu.icm.visnow.geometries.objects.generics.OpenBranchGroup;
-import pl.edu.icm.visnow.geometries.objects.generics.OpenShape3D;
 import pl.edu.icm.visnow.geometries.utils.transform.LocalToWindow;
 import pl.edu.icm.visnow.lib.utils.graphing.GraphParams.GraphPosition;
 import static pl.edu.icm.visnow.lib.utils.graphing.GraphParams.GraphPosition.*;
@@ -26,11 +20,7 @@ public class GraphDisplay implements Comparable
 {
     private final IrregularField fld;
     private final GraphWorld graph;
-    private final OpenAppearance lineAppearance        = new OpenAppearance();
     private final int[] screenHandle                   = new int[2];
-    private final OpenShape3D probeLine                = new OpenShape3D();
-    private final OpenBranchGroup probeLineGroup       = new OpenBranchGroup();
-    private final IndexedLineArray probeLineGeometry   = new IndexedLineArray(2,  GeometryArray.COORDINATES, 2);
     private final float[] crds = new float[6];
     protected boolean xSort = false;
     protected boolean pointerLine = true;
@@ -41,16 +31,10 @@ public class GraphDisplay implements Comparable
     public GraphDisplay(IrregularField fld, GraphParams graphParams)
     {
         int nNodes = (int)fld.getNNodes();
-        probeLineGeometry.setCoordinateIndices(0, new int[]{0, 1});
         float[] c = fld.getCoords(0).getData();
 
         System.arraycopy(c, 0, crds, 0, 3);
         System.arraycopy(c, 3 * (nNodes -1), crds, 3, 3);
-        probeLineGeometry.setCoordinates(0, crds);
-        lineAppearance.setLineAttributes(new LineAttributes(2, LineAttributes.PATTERN_SOLID, true));
-        probeLine.addGeometry(probeLineGeometry);
-        probeLine.setAppearance(lineAppearance);
-        probeLineGroup.addChild(probeLine);
         this.fld = fld;
         graph = new GraphWorld(graphParams);
         graph.setComputeOrig(false);
@@ -82,12 +66,6 @@ public class GraphDisplay implements Comparable
             return p.screenHandle[0] > screenHandle[0] ? -1: 1;
         else
             return p.screenHandle[1] > screenHandle[1] ? -1: 1;
-    }
-
-
-    public OpenBranchGroup getProbeGroup()
-    {
-        return probeLineGroup;
     }
 
     public void updateScreenCoords(LocalToWindow ltw)

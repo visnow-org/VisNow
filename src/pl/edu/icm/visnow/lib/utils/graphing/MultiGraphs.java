@@ -192,13 +192,15 @@ public class MultiGraphs
     {   
         if (graphs == null || graphs.isEmpty())
             return;
+        ltw.update();
         GraphWorld graph = graphs.get(0).getGraph();
         int wmax = 0, hmax = 0;
-        float sw = (.2f * width) / wmax;
-        float sh = (.2f * height) / hmax;
+//        float sw = (.2f * width) / wmax;
+//        float sh = (.2f * height) / hmax;
+        float sw = (.2f * width);
+        float sh = (.2f * height);
         float s0 = sw;
         if (s0 > sh) s0 = sh;
-        ltw.update();
         if (probesPosition == AT_POINT)
             for (GraphDisplay slice: graphs) {
                 slice.updateScreenCoords(ltw);

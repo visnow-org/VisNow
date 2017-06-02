@@ -299,9 +299,6 @@ public class IndexSlice1D {
         float[] sliceCrds = params.getPosition();
         int[] dims = inField.getDims();
         int n = dims[axis];
-//        System.out.println("slice " + params);
-//        System.out.printf("%5b %1d %5.2f %5.2f %5.2f%n",params.isAdjusting(), axis, sliceCrds[0], sliceCrds[1], sliceCrds[2]);
-//        VisNowCallTrace.trace();
         
         int nData = inField.getNComponents();
         DataArray[] outDataArrs = new DataArray[nData];
@@ -504,25 +501,34 @@ public class IndexSlice1D {
     
     protected void updateColors()
     {
-        float[] outT = new float[nOutNodes];
-        float[] outC = outCoords.getData();
-        outT[0] = 0;
-        for (int i = 1; i < nOutNodes; i++) 
-            outT[i] = (float)Math.sqrt((outC[3 * i]     - outC[3 * i - 3]) * (outC[3 * i]     - outC[3 * i - 3]) +
-                                       (outC[3 * i + 1] - outC[3 * i - 2]) * (outC[3 * i + 1] - outC[3 * i - 2]) +
-                                       (outC[3 * i + 2] - outC[3 * i - 1]) * (outC[3 * i + 2] - outC[3 * i - 1])) +
-                      outT[i - 1];
+        
         if (colors == null || colors.length != 3 * nOutNodes)
             colors = new byte[3 * nOutNodes];
         DataArray da =  inField.getComponent(componentColorMap.getDataComponentIndex());
         if (da != null && da.isNumeric()) {
             FloatLargeArray outDa = new FloatLargeArray(da.getVectorLength() * nOutNodes);
             slice(da.getRawArray(), outDa, nOutNodes, startstep[0], startstep[1], off, w, da.getVectorLength());
-            
+            float[] fData = outDa.getData();
+            int vlen = da.getVectorLength();
+            float[] v = new float[vlen];
+            for (int i = 0; i < nOutNodes; i++) {
+                System.arraycopy(fData, i * vlen, v, 0, vlen);
+                byte[] pointColor = ColorMapper.mapByteColor(v, componentColorMap);
+                System.arraycopy(pointColor, 0, colors, 3 * i, 3);
+            }
         }
         else {
+            float[] outT = new float[nOutNodes];
+            float[] outC = outCoords.getData();
+            outT[0] = 0;
+            for (int i = 1; i < nOutNodes; i++) 
+                outT[i] = (float)Math.sqrt((outC[3 * i]     - outC[3 * i - 3]) * (outC[3 * i]     - outC[3 * i - 3]) +
+                                           (outC[3 * i + 1] - outC[3 * i - 2]) * (outC[3 * i + 1] - outC[3 * i - 2]) +
+                                           (outC[3 * i + 2] - outC[3 * i - 1]) * (outC[3 * i + 2] - outC[3 * i - 1])) +
+                          outT[i - 1];
+            float tMax = outT[nOutNodes - 1];
             for (int i = 0; i < nOutNodes; i++) {
-                colors[3 * i]     = (byte)(0xff & (int)((255. * i) / nOutNodes));
+                colors[3 * i]     = (byte)(0xff & (int)((255. * outT[i]) / tMax));
                 colors[3 * i + 1] = (byte)(0xff & 255);
                 colors[3 * i + 2] = (byte)(0xff & 255);
             }

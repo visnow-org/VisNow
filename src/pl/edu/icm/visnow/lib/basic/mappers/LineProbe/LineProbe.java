@@ -335,7 +335,6 @@ public class LineProbe extends OutFieldVisualizationModule
                 indexSlice.show();
         }
         outObj.addGeometry2D(slicesGeometry);
-        outObj.printDebugInfo();
     }
     
     private float[] minima, maxima;
