@@ -48,9 +48,7 @@ import pl.edu.icm.visnow.lib.utils.graphing.GraphParams.GraphPosition;
  */
 public class LineProbeShared
 {
-    
     public static enum ProbeType {GEOMETRIC, INDEX};
-    //Parameter names + specification. SPECIFICATION CONSTRAINTS ARE NOT TESTED IN LOGIC!
     public static final String SHOW_ACCUMULATED_STRING = "Output accumulated";
     public static final String ADD_SLICE_STRING = "Add slice";
     public static final String DEL_SLICE_STRING = "Remove slice";

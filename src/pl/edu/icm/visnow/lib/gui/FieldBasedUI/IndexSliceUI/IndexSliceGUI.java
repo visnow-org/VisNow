@@ -50,8 +50,6 @@ import javax.swing.JPanel;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
 import pl.edu.icm.visnow.gui.swingwrappers.RadioButton;
-import pl.edu.icm.visnow.gui.swingwrappers.UserActionListener;
-import pl.edu.icm.visnow.gui.swingwrappers.UserEvent;
 import pl.edu.icm.visnow.gui.widgets.FloatSlider;
 
 /**
@@ -285,9 +283,10 @@ public class IndexSliceGUI extends javax.swing.JPanel
 
     private void updateSliderEnabledState()
     {
-        iSlider.setEnabled(!iRadioButton.isSelected());
-        jSlider.setEnabled(!jRadioButton.isSelected());
-        kSlider.setEnabled(!kRadioButton.isSelected());
+        
+        iSlider.setEnabled(params.isOneAxis() == iRadioButton.isSelected());
+        jSlider.setEnabled(params.isOneAxis() == jRadioButton.isSelected());
+        kSlider.setEnabled(params.isOneAxis() == kRadioButton.isSelected());
     }
 
     public void setParams(IndexSliceParams params)

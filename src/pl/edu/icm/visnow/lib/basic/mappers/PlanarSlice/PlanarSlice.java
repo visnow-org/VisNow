@@ -54,19 +54,25 @@ import pl.edu.icm.visnow.lib.types.VNField;
 import pl.edu.icm.visnow.lib.types.VNIrregularField;
 import pl.edu.icm.visnow.lib.utils.SwingInstancer;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
-import pl.edu.icm.jscic.dataarrays.DataArray;
+import pl.edu.icm.jscic.RegularField;
 import pl.edu.icm.visnow.engine.core.Parameter;
 import pl.edu.icm.visnow.engine.core.ParameterChangeListener;
+import static pl.edu.icm.visnow.geometries.geometryTemplates.VectorGlyphTemplates.glyph;
+import pl.edu.icm.visnow.geometries.interactiveGlyphs.InteractiveGlyph;
 import pl.edu.icm.visnow.geometries.objects.Geometry2D;
+import pl.edu.icm.visnow.geometries.objects.generics.OpenBranchGroup;
 import pl.edu.icm.visnow.geometries.utils.transform.LocalToWindow;
 import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.pick.Pick3DListener;
 import static pl.edu.icm.visnow.lib.utils.slicing.PlaneSliceUtils.SliceOperation.*;
 import static pl.edu.icm.visnow.lib.basic.mappers.PlanarSlice.PlanarSliceShared.*;
 import static pl.edu.icm.visnow.lib.basic.mappers.PlanarSlice.PlanarSliceShared.PlanarSlicePosition.*;
+import static pl.edu.icm.visnow.lib.basic.mappers.PlanarSlice.PlanarSliceShared.ProbeType.INDEX;
 import pl.edu.icm.visnow.lib.types.VNRegularField;
 import pl.edu.icm.visnow.lib.utils.field.MergeIrregularField;
 import pl.edu.icm.visnow.lib.utils.slicing.BasicPlanarSliceParams;
+import pl.edu.icm.visnow.lib.utils.slicing.IndexSlice2D;
 import pl.edu.icm.visnow.lib.utils.slicing.PlaneSliceUtils;
+import pl.edu.icm.visnow.lib.gui.FieldBasedUI.IndexSliceUI.IndexSliceParams;
 
 /**
  *
@@ -103,15 +109,22 @@ public class PlanarSlice extends OutFieldVisualizationModule
     
     protected boolean[] adjusting = new boolean[4];
     protected boolean updatingSlice = false;
+    
+    protected IndexSliceParams indexSliceParams = new IndexSliceParams();
+    protected IndexSlice2D indexSlice = new IndexSlice2D(indexSliceParams, 
+                                   dataMappingParams.getColorMap0());
 
     protected PlaneSliceUtils planeSliceUtils = new PlaneSliceUtils(basicParams);
+    protected InteractiveGlyph glyph = planeSliceUtils.getGlyph();
+    protected OpenBranchGroup sliceGlyph = null;
+    
     
     Geometry2D slicesGeometry = new Geometry2D()
         {
             @Override
             public void draw2D(J3DGraphics2D vGraphics, LocalToWindow ltw, int w, int h)
             {
-                if (parameters.get(_SLICES_AS_BANNERS))
+                if (parameters.get(SLICES_AS_BANNERS))
                     planeSliceUtils.draw2D(vGraphics, ltw, w, h);
             }
         };
@@ -137,43 +150,56 @@ public class PlanarSlice extends OutFieldVisualizationModule
                 if (name == null)
                     return;
                 switch (name) {
-                case TYPE:
+                case TYPE_STRING:
                     startAction();
                     break;
-                case ADD_SLICE:
+                case ADD_SLICE_STRING:
                     change = ADD_OUT;
                     startAction();
                     break;
-                case DEL_SLICE:
+                case DEL_SLICE_STRING:
                     change = DEL_OUT;
                     startAction();
                     break;
-                case CLEAR_SLICES:
+                case CLEAR_SLICES_STRING:
                     change = CLEAR_CUMMULATION;
                     startAction();
                     break;   
-                case ORDER_SLICES:
-                    if (parameters.get(_ORDER_SLICES)) {
+                case ORDER_SLICES_STRING:
+                    if (parameters.get(ORDER_SLICES)) {
                         planeSliceUtils.sortSlices();
                         if (outObj.getRenderingWindow() != null)
                             outObj.getRenderingWindow().refresh();                                                                  
-                        parameters.set(_ORDER_SLICES, false);
+                        parameters.set(ORDER_SLICES, false);
                     }
                     break;   
-                case SLICE_BANNERS_SCALE:
-                    planeSliceUtils.setSlice2DScale(parameters.get(_SLICE_BANNERS_SCALE));
+                case SLICE_BANNERS_SCALE_STRING:
+                    planeSliceUtils.setSlice2DScale(parameters.get(SLICE_BANNERS_SCALE));
                     if (outObj.getRenderingWindow() != null)
                         outObj.getRenderingWindow().refresh();
                     break;   
-                case SLICE_POSITION:
-                    planeSliceUtils.setPlanarSlicesPosition(parameters.get(_SLICE_POSITION));
+                case SLICE_POSITION_STRING:
+                    planeSliceUtils.setPlanarSlicesPosition(parameters.get(SLICE_POSITION));
                     if (outObj.getRenderingWindow() != null)
                         outObj.getRenderingWindow().refresh();
                     break;
-                case POINTER_LINE:
-                    planeSliceUtils.setPointerLine(parameters.get(_POINTER_LINE));
+                case POINTER_LINE_STRING:
+                    planeSliceUtils.setPointerLine(parameters.get(POINTER_LINE));
                     if (outObj.getRenderingWindow() != null)
                         outObj.getRenderingWindow().refresh();
+                case PROBE_TYPE_STRING:
+                    if (parameters.get(PROBE_TYPE) == INDEX && inField instanceof RegularField) {
+                        glyph.hide();
+                        sliceGlyph = indexSlice.getGlyph();
+                        indexSlice.show();
+                        indexSliceParams.setActive(true);
+                    }
+                    else {
+                        indexSlice.hide();
+                        glyph.show();
+                        indexSliceParams.setActive(false);
+                    }
+                    break;
                 default:
                 }
             }
@@ -211,16 +237,16 @@ public class PlanarSlice extends OutFieldVisualizationModule
     protected Parameter[] createDefaultParameters()
     {
         return new Parameter[]{
-            new Parameter<>(_TYPE, SLICE),
-            new Parameter<>(_ADD_SLICE, false),
-            new Parameter<>(_DEL_SLICE, false),
-            new Parameter<>(_CLEAR_SLICES, false),
-            new Parameter<>(_SLICE_RESOLUTION, 1f),
-            new Parameter<>(_SLICES_AS_BANNERS, false),
-            new Parameter<>(_SLICE_BANNERS_SCALE, 1.f),
-            new Parameter<>(_SLICE_POSITION, RIGHT),
-            new Parameter<>(_POINTER_LINE, false),
-            new Parameter<>(_ORDER_SLICES, false)
+            new Parameter<>(TYPE, SLICE),
+            new Parameter<>(ADD_SLICE, false),
+            new Parameter<>(DEL_SLICE, false),
+            new Parameter<>(CLEAR_SLICES, false),
+            new Parameter<>(SLICE_RESOLUTION, 1f),
+            new Parameter<>(SLICES_AS_BANNERS, false),
+            new Parameter<>(SLICE_BANNERS_SCALE, 1.f),
+            new Parameter<>(SLICE_POSITION, RIGHT),
+            new Parameter<>(POINTER_LINE, false),
+            new Parameter<>(ORDER_SLICES, false)
         };
     }
 
@@ -228,19 +254,19 @@ public class PlanarSlice extends OutFieldVisualizationModule
     {
         parameters.setParameterActive(false);
         if (resetParameters) {
-            parameters.set(_TYPE, SLICE);
-            parameters.set(_ADD_SLICE, false);
-            parameters.set(_DEL_SLICE, false);
-            parameters.set(_CLEAR_SLICES, false);
-            parameters.set(_SLICES_AS_BANNERS, false);
-            parameters.set(_SLICE_BANNERS_SCALE, 1.f);
-            parameters.set(_SLICE_POSITION, RIGHT);
-            parameters.set(_POINTER_LINE, false);
+            parameters.set(TYPE, SLICE);
+            parameters.set(ADD_SLICE, false);
+            parameters.set(DEL_SLICE, false);
+            parameters.set(CLEAR_SLICES, false);
+            parameters.set(SLICES_AS_BANNERS, false);
+            parameters.set(SLICE_BANNERS_SCALE, 1.f);
+            parameters.set(SLICE_POSITION, RIGHT);
+            parameters.set(POINTER_LINE, false);
             float[][] xt = inField.getExtents();
             float extent = 0;
             for (int i = 0; i < 3; i++)
                 extent += (xt[1][i] - xt[0][i]) * (xt[1][i] - xt[0][i]);
-            parameters.set(_SLICE_RESOLUTION, (float)Math.sqrt(extent) / 300);
+            parameters.set(SLICE_RESOLUTION, (float)Math.sqrt(extent) / 300);
             
             float[] crds = inField.getCurrentCoords() == null ? null : inField.getCurrentCoords().getData();
             float[] coeffs = planeSliceUtils.getCoeffs();
@@ -338,13 +364,13 @@ public class PlanarSlice extends OutFieldVisualizationModule
             updatingSlice = false;
             if (inField instanceof IrregularField)
                 outField = outIrregularField = 
-                           planeSliceUtils.sliceIrregularField(parameters.get(_TYPE));
+                           planeSliceUtils.sliceIrregularField(parameters.get(TYPE));
             else if (inField.hasCoords())
                 outField = outIrregularField = 
-                           planeSliceUtils.sliceRegularField(parameters.get(_TYPE));
+                           planeSliceUtils.sliceRegularField(parameters.get(TYPE));
             else
                 outField = outIrregularField = 
-                           planeSliceUtils.sliceAffineField(parameters.get(_TYPE));
+                           planeSliceUtils.sliceAffineField(parameters.get(TYPE));
                 
             
             if (outField == null) {
@@ -364,7 +390,7 @@ public class PlanarSlice extends OutFieldVisualizationModule
             if (outIrregularField.hasCells2D())
                 setOutputValue("interpolatedSliceField", 
                                new VNRegularField(planeSliceUtils.computeInterpolatedSlice
-                                     (parameters.get(_SLICE_RESOLUTION))));
+                                     (parameters.get(SLICE_RESOLUTION))));
             else
                 setOutputValue("interpolatedSliceField", null);
             

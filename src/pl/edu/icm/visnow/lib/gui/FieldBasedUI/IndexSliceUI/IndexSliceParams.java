@@ -54,6 +54,7 @@ public class IndexSliceParams
 {
     private float[] position = {0, 0, 0};
     private int axis = 0;
+    private boolean oneAxis = false;
     private boolean active = false;
     private boolean adjusting = false;
 
@@ -119,6 +120,16 @@ public class IndexSliceParams
 
     public void setActive(boolean active) {
         this.active = active;
+    }
+
+    public boolean isOneAxis()
+    {
+        return oneAxis;
+    }
+
+    public void setOneAxis(boolean oneAxis)
+    {
+        this.oneAxis = oneAxis;
     }
  
     /**
