@@ -71,7 +71,7 @@ import pl.edu.icm.visnow.lib.utils.lineProbe.BasicLineProbe;
 import pl.edu.icm.visnow.lib.utils.graphing.GraphDisplay;
 import pl.edu.icm.visnow.lib.utils.graphing.MultiGraphs;
 import pl.edu.icm.visnow.lib.utils.lineProbe.IndexSlice1D;
-import pl.edu.icm.visnow.lib.utils.lineProbe.IndexSlice1DParams;
+import pl.edu.icm.visnow.lib.gui.FieldBasedUI.IndexSliceUI.IndexSliceParams;
 
 /**
  *
@@ -112,7 +112,7 @@ public class LineProbe extends OutFieldVisualizationModule
     protected InteractiveGlyph glyph = linearProbe.getGlyph();
     protected OpenBranchGroup sliceGlyph = null;
     
-    protected IndexSlice1DParams indexProbeParams = new IndexSlice1DParams();
+    protected IndexSliceParams indexProbeParams = new IndexSliceParams();
     protected IndexSlice1D indexSlice = new IndexSlice1D(indexProbeParams, 
                                    dataMappingParams.getColorMap0());
     

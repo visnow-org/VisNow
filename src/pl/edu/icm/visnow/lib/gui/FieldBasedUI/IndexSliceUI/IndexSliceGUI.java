@@ -36,7 +36,7 @@
  obligated to do so.  If you do not wish to do so, delete this
  exception statement from your version. */
 //</editor-fold>
-package pl.edu.icm.visnow.lib.utils.lineProbe;
+package pl.edu.icm.visnow.lib.gui.FieldBasedUI.IndexSliceUI;
 
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
@@ -58,13 +58,13 @@ import pl.edu.icm.visnow.gui.widgets.FloatSlider;
  *
  * @author know
  */
-public class IndexSlice1DGUI extends javax.swing.JPanel
+public class IndexSliceGUI extends javax.swing.JPanel
 {
-    private IndexSlice1DParams params;
+    private IndexSliceParams params;
     /**
      * Creates new form IndexSlice1DGUI
      */
-    public IndexSlice1DGUI()
+    public IndexSliceGUI()
     {
         initComponents();
     }
@@ -76,8 +76,7 @@ public class IndexSlice1DGUI extends javax.swing.JPanel
      */
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
-    private void initComponents()
-    {
+    private void initComponents() {
         GridBagConstraints gridBagConstraints;
 
         buttonGroup1 = new ButtonGroup();
@@ -96,10 +95,8 @@ public class IndexSlice1DGUI extends javax.swing.JPanel
 
         setLayout(new GridBagLayout());
 
-        iSlider.addChangeListener(new ChangeListener()
-        {
-            public void stateChanged(ChangeEvent evt)
-            {
+        iSlider.addChangeListener(new ChangeListener() {
+            public void stateChanged(ChangeEvent evt) {
                 iSliderStateChanged(evt);
             }
         });
@@ -109,10 +106,8 @@ public class IndexSlice1DGUI extends javax.swing.JPanel
         gridBagConstraints.fill = GridBagConstraints.HORIZONTAL;
         add(iSlider, gridBagConstraints);
 
-        jSlider.addChangeListener(new ChangeListener()
-        {
-            public void stateChanged(ChangeEvent evt)
-            {
+        jSlider.addChangeListener(new ChangeListener() {
+            public void stateChanged(ChangeEvent evt) {
                 jSliderStateChanged(evt);
             }
         });
@@ -122,10 +117,8 @@ public class IndexSlice1DGUI extends javax.swing.JPanel
         gridBagConstraints.fill = GridBagConstraints.HORIZONTAL;
         add(jSlider, gridBagConstraints);
 
-        kSlider.addChangeListener(new ChangeListener()
-        {
-            public void stateChanged(ChangeEvent evt)
-            {
+        kSlider.addChangeListener(new ChangeListener() {
+            public void stateChanged(ChangeEvent evt) {
                 kSliderStateChanged(evt);
             }
         });
@@ -159,10 +152,8 @@ public class IndexSlice1DGUI extends javax.swing.JPanel
         buttonGroup1.add(iRadioButton);
         iRadioButton.setSelected(true);
         iRadioButton.setText("i"); // NOI18N
-        iRadioButton.addActionListener(new ActionListener()
-        {
-            public void actionPerformed(ActionEvent evt)
-            {
+        iRadioButton.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent evt) {
                 iRadioButtonActionPerformed(evt);
             }
         });
@@ -173,10 +164,8 @@ public class IndexSlice1DGUI extends javax.swing.JPanel
 
         buttonGroup1.add(jRadioButton);
         jRadioButton.setText("j");
-        jRadioButton.addActionListener(new ActionListener()
-        {
-            public void actionPerformed(ActionEvent evt)
-            {
+        jRadioButton.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent evt) {
                 jRadioButtonActionPerformed(evt);
             }
         });
@@ -187,10 +176,8 @@ public class IndexSlice1DGUI extends javax.swing.JPanel
 
         buttonGroup1.add(kRadioButton);
         kRadioButton.setText("k"); // NOI18N
-        kRadioButton.addActionListener(new ActionListener()
-        {
-            public void actionPerformed(ActionEvent evt)
-            {
+        kRadioButton.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent evt) {
                 kRadioButtonActionPerformed(evt);
             }
         });
@@ -303,7 +290,7 @@ public class IndexSlice1DGUI extends javax.swing.JPanel
         kSlider.setEnabled(!kRadioButton.isSelected());
     }
 
-    public void setParams(IndexSlice1DParams params)
+    public void setParams(IndexSliceParams params)
     {
         this.params = params;
     }

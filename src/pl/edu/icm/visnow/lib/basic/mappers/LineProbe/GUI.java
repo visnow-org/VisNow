@@ -44,7 +44,7 @@ import pl.edu.icm.visnow.engine.core.Parameters;
 import static pl.edu.icm.visnow.lib.utils.graphing.GraphParams.GraphPosition.*;
 import static pl.edu.icm.visnow.lib.basic.mappers.LineProbe.LineProbeShared.*;
 import pl.edu.icm.visnow.lib.utils.graphing.GraphParams;
-import pl.edu.icm.visnow.lib.utils.lineProbe.IndexSlice1DGUI;
+import pl.edu.icm.visnow.lib.gui.FieldBasedUI.IndexSliceUI.IndexSliceGUI;
 
 public class GUI extends javax.swing.JPanel
 {
@@ -106,7 +106,7 @@ public class GUI extends javax.swing.JPanel
         jPanel2 = new javax.swing.JPanel();
         geomProbeSelector = new javax.swing.JRadioButton();
         indexProbeSelector = new javax.swing.JRadioButton();
-        indexSlice1DGUI = new pl.edu.icm.visnow.lib.utils.lineProbe.IndexSlice1DGUI();
+        indexSlice1DGUI = new pl.edu.icm.visnow.lib.gui.FieldBasedUI.IndexSliceUI.IndexSliceGUI();
         jPanel5 = new javax.swing.JPanel();
         sliceAddButton = new javax.swing.JButton();
         sliceRemoveButton = new javax.swing.JButton();
@@ -382,7 +382,7 @@ public class GUI extends javax.swing.JPanel
         glyphControlPanel.add(panel, BorderLayout.CENTER);
     }
     
-    public IndexSlice1DGUI getIndexSlice1DGUI() {
+    public IndexSliceGUI getIndexSlice1DGUI() {
         return indexSlice1DGUI;
     }
 
@@ -405,7 +405,7 @@ public class GUI extends javax.swing.JPanel
     private javax.swing.JPanel glyphControlPanel;
     private pl.edu.icm.visnow.lib.utils.graphing.GUI graphGUI;
     private javax.swing.JRadioButton indexProbeSelector;
-    private pl.edu.icm.visnow.lib.utils.lineProbe.IndexSlice1DGUI indexSlice1DGUI;
+    private pl.edu.icm.visnow.lib.gui.FieldBasedUI.IndexSliceUI.IndexSliceGUI indexSlice1DGUI;
     private javax.swing.JSlider initMarginSlider;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel2;

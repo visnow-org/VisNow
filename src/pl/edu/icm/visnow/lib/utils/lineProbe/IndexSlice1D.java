@@ -39,6 +39,7 @@
 
 package pl.edu.icm.visnow.lib.utils.lineProbe;
 
+import pl.edu.icm.visnow.lib.gui.FieldBasedUI.IndexSliceUI.IndexSliceParams;
 import javax.media.j3d.BranchGroup;
 import javax.media.j3d.GeometryArray;
 import javax.media.j3d.LineStripArray;
@@ -64,17 +65,17 @@ import pl.edu.icm.visnow.lib.utils.RegularFieldToIrregularField;
 public class IndexSlice1D {
     
     protected RegularField inField = null;
-    protected IndexSlice1DParams params;
+    protected IndexSliceParams params;
     protected int lastNOutNodes = -1;
     protected ComponentColorMap componentColorMap;
 
-    public IndexSlice1D(IndexSlice1DParams params, ComponentColorMap componentColorMap)
+    public IndexSlice1D(IndexSliceParams params, ComponentColorMap componentColorMap)
     {
         this.params = params;
         this.componentColorMap = componentColorMap;
     }
     
-    public IndexSlice1D(RegularField inField, IndexSlice1DParams params, ComponentColorMap componentColorMap)
+    public IndexSlice1D(RegularField inField, IndexSliceParams params, ComponentColorMap componentColorMap)
     {
         this(params, componentColorMap);
         updateInField(inField);

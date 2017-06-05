@@ -38,7 +38,7 @@
 //</editor-fold>
 
 
-package pl.edu.icm.visnow.lib.utils.lineProbe;
+package pl.edu.icm.visnow.lib.gui.FieldBasedUI.IndexSliceUI;
 
 import java.util.ArrayList;
 import javax.swing.event.ChangeEvent;
@@ -50,7 +50,7 @@ import javax.swing.event.ChangeListener;
  * Warsaw University, Interdisciplinary Centre
  * for Mathematical and Computational Modelling)
  */
-public class IndexSlice1DParams 
+public class IndexSliceParams 
 {
     private float[] position = {0, 0, 0};
     private int axis = 0;

@@ -1,0 +1,462 @@
+//<editor-fold defaultstate="collapsed" desc=" COPYRIGHT AND LICENSE ">
+/* VisNow
+ Copyright (C) 2006-2013 University of Warsaw, ICM
+
+ This file is part of GNU Classpath.
+
+ GNU Classpath is free software; you can redistribute it and/or modify
+ it under the terms of the GNU General Public License as published by
+ the Free Software Foundation; either version 2, or (at your option)
+ any later version.
+
+ GNU Classpath is distributed in the hope that it will be useful, but
+ WITHOUT ANY WARRANTY; without even the implied warranty of
+ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+ General Public License for more details.
+
+ You should have received a copy of the GNU General Public License
+ along with GNU Classpath; see the file COPYING.  If not, write to the
+ University of Warsaw, Interdisciplinary Centre for Mathematical and
+ Computational Modelling, Pawinskiego 5a, 02-106 Warsaw, Poland.
+
+ Linking this library statically or dynamically with other modules is
+ making a combined work based on this library.  Thus, the terms and
+ conditions of the GNU General Public License cover the whole
+ combination.
+
+ As a special exception, the copyright holders of this library give you
+ permission to link this library with independent modules to produce an
+ executable, regardless of the license terms of these independent
+ modules, and to copy and distribute the resulting executable under
+ terms of your choice, provided that you also meet, for each linked
+ independent module, the terms and conditions of the license of that
+ module.  An independent module is a module which is not derived from
+ or based on this library.  If you modify this library, you may extend
+ this exception to your version of the library, but you are not
+ obligated to do so.  If you do not wish to do so, delete this
+ exception statement from your version. */
+//</editor-fold>
+
+package pl.edu.icm.visnow.lib.utils.slicing;
+
+import pl.edu.icm.visnow.lib.gui.FieldBasedUI.IndexSliceUI.IndexSliceParams;
+import javax.media.j3d.GeometryArray;
+import javax.media.j3d.LineStripArray;
+import pl.edu.icm.jlargearrays.FloatLargeArray;
+import pl.edu.icm.jlargearrays.LargeArray;
+import pl.edu.icm.jscic.IrregularField;
+import pl.edu.icm.jscic.RegularField;
+import pl.edu.icm.jscic.TimeData;
+import pl.edu.icm.jscic.dataarrays.DataArray;
+import pl.edu.icm.jscic.dataarrays.DataArrayType;
+import pl.edu.icm.jscic.utils.SliceUtils;
+import pl.edu.icm.visnow.geometries.objects.generics.OpenBranchGroup;
+import pl.edu.icm.visnow.geometries.objects.generics.OpenShape3D;
+import pl.edu.icm.visnow.geometries.parameters.ComponentColorMap;
+import pl.edu.icm.visnow.geometries.utils.ColorMapper;
+import pl.edu.icm.visnow.lib.utils.RegularFieldToIrregularField;
+
+/**
+ *
+ * @author know
+ */
+
+
+public class IndexSlice2D {
+    
+    protected RegularField inField = null;
+    protected IndexSliceParams params;
+    protected int[] lastDims = null;
+    protected long[] dims = null;
+    protected int axis;
+    protected float fSlice;
+    protected ComponentColorMap componentColorMap;
+
+    public IndexSlice2D(IndexSliceParams params, ComponentColorMap componentColorMap)
+    {
+        this.params = params;
+        this.componentColorMap = componentColorMap;
+    }
+    
+    public IndexSlice2D(RegularField inField, IndexSliceParams params, ComponentColorMap componentColorMap)
+    {
+        this(params, componentColorMap);
+        updateInField(inField);
+    }
+    
+    public final void updateInField(RegularField inField)
+    {
+        if (inField.getDimNum() != 3)
+            return;
+        this.inField = inField;
+        dims = inField.getLDims();
+        updateGlyph();
+    }
+    
+    private static void slice(LargeArray in, LargeArray out, long n, long start, long step,
+                              int[] off, float[] w, int veclen)
+    {
+        switch (off.length) {
+        case 0:
+            for (long i = 0, j = start; i < n; i++, j += step) 
+                for (int k = 0; k < veclen; k++) 
+                    out.set(i * veclen + k, in.getFloat(j * veclen + k));
+            break;
+        case 1:
+            int of = off[0];
+            float t = w[0];
+            for (long i = 0, j = start; i < n; i++, j += step) 
+                for (int k = 0; k < veclen; k++) 
+                    out.set(i * veclen + k, (float)((1 - t) * in.getFloat( j       * veclen + k) +
+                                                         t  * in.getFloat((j + of) * veclen + k)));
+            break;
+        case 2:
+            int of0 = off[0];
+            float t0 = w[0];
+            int of1 = off[1];
+            float t1 = w[1];
+            for (long i = 0, j = start; i < n; i++, j += step) 
+                for (int k = 0; k < veclen; k++) 
+                    out.set(i * veclen + k, 
+                            (float)((1 - t0) * (1 - t1) * in.getFloat( j              * veclen + k) +
+                                         t0  * (1 - t1) * in.getFloat((j + of0)       * veclen + k) +
+                                    (1 - t0) *      t1  * in.getFloat((j + of1)       * veclen + k) +
+                                         t0  *      t1  * in.getFloat((j + of0 + of1) * veclen + k)));
+            break;
+        }
+        
+    }
+    
+    private class SliceArray implements Runnable
+    {
+        private final int iThread;
+        private final int nThreads;
+        
+        private final LargeArray[] inData;
+        private final LargeArray[] outData;
+        private final int[] vlens;
+                
+        public SliceArray(int iThread, int nThreads, 
+                          LargeArray[] inData, LargeArray[] outData,            
+                          int[] vlens) 
+        {
+            this.iThread  = iThread;
+            this.nThreads = nThreads;
+            this.inData   = inData;
+            this.outData  = outData;
+            this.vlens    = vlens;
+        }
+        
+        @Override
+        public void run() 
+        {
+            int slice = (int)fSlice;
+            int nData = inData.length;
+            for (int idata =  (iThread * nData) / nThreads; 
+                     idata < ((iThread + 1) * nData) / nThreads; 
+                     idata++) {
+                int veclen = vlens[idata];
+                if (slice == fSlice)
+                    outData[idata] = SliceUtils.get2DSlice(inData[idata], dims, axis, slice, (long) veclen);
+                else {
+                    float t = fSlice - slice;
+                    LargeArray d0 = SliceUtils.get2DSlice(inData[idata], dims, axis, slice, (long) veclen);
+                    LargeArray d1 = SliceUtils.get2DSlice(inData[idata], dims, axis, slice + 1, (long) veclen);
+                    for (long i = 0; i < outData[idata].length(); i++)
+                        outData[idata].setFloat(i, t * d1.getFloat(i) + (1 - t) * d0.getFloat(i));
+                }
+                    
+            }
+        }
+    }
+    
+    
+    public RegularField slice() 
+    {
+        int axis = params.getAxis();
+        float[] sliceCrds = params.getPosition();
+        int[] dims = inField.getDims();
+        int n = dims[axis];
+        
+        int nData = inField.getNComponents();
+        DataArray[] outDataArrs = new DataArray[nData];
+        int nDataItems = 0;
+        for (int i =  0, idata =  0 ; i < nData; i++) {
+            DataArray data = inField.getComponent(i);
+            if (data == null || !data.isNumeric())
+                continue;
+            TimeData timeData = data.getTimeData();
+            nDataItems += timeData.getNSteps();
+            outDataArrs[idata] = DataArray.create(DataArrayType.FIELD_DATA_FLOAT, n, data.getVectorLength(), 
+                                                  data.getName(), data.getUnit(), 
+                                                  data.getUserData());
+            idata += 1;
+        }
+        if (inField.hasCoords())
+            nDataItems += inField.getCoords().getNSteps();
+        LargeArray[] inData  = new LargeArray[nDataItems];
+        FloatLargeArray[] outData = new FloatLargeArray[nDataItems];
+        int[] vlens          = new int[nDataItems];
+        int iDataItem = 0;
+        for (int idata =  0;  idata < nData; idata++) {
+            DataArray data = inField.getComponent(idata);
+            if (data == null || !data.isNumeric())
+                continue;
+            int vlen = data.getVectorLength();
+            TimeData timeData = data.getTimeData();
+            for (int i = 0; i < timeData.getNSteps(); i++) {
+                vlens[iDataItem]  = vlen;
+                inData[iDataItem] = timeData.getValue(i);
+                outData[iDataItem] = new FloatLargeArray(vlen * n);
+                iDataItem += 1;
+            }
+        }
+        if (inField.hasCoords()) {
+            TimeData timeData = inField.getCoords();
+            for (int i = 0; i < timeData.getNSteps(); i++) {
+                vlens[iDataItem]  = 3;
+                inData[iDataItem] = timeData.getValue(i);
+                outData[iDataItem] = new FloatLargeArray(3 * n);
+                iDataItem += 1;
+            }
+        }
+        int[] startstep = new int[2];
+        int[] toff = new int[dims.length - 1];
+        float[] tt = new float[dims.length - 1];
+        
+        int nThreads = 
+               pl.edu.icm.visnow.system.main.VisNow.availableProcessors();
+        if (nThreads > inField.getNComponents())
+            nThreads = inField.getNComponents();
+        Thread[] workThreads = new Thread[nThreads];
+        for (int iThread = 0; iThread < nThreads; iThread++) {
+            workThreads[iThread] =  new Thread(new SliceArray(iThread, nThreads, inData, outData, vlens));
+            workThreads[iThread].start();
+        }
+        for (Thread workThread : workThreads)
+            try {
+                workThread.join();
+            } catch (InterruptedException e) {
+            }
+        int nOutNodes = inField.getDims()[axis];
+        RegularField outField = new RegularField(new int[] {nOutNodes});
+        int idata = 0;
+        for (int i =  0, iOutdata =  0; i < nData; i++) {
+            DataArray data = inField.getComponent(i);
+            if (data == null || !data.isNumeric())
+                continue;
+            TimeData timeData = data.getTimeData();
+            int nTimeSteps = timeData.getNSteps();
+            for (int j = 0; j < nTimeSteps; j++, idata++) 
+                outDataArrs[iOutdata].getTimeData().setValue(outData[idata], data.getTime(j));
+            outDataArrs[iOutdata].setPreferredRanges(data.getPreferredMinValue(), data.getPreferredMaxValue(), 
+                                                     data.getPreferredPhysMinValue(), data.getPreferredPhysMaxValue());
+            outField.addComponent(outDataArrs[iOutdata]);
+            iOutdata += 1;
+        }
+        if (inField.hasCoords()) {
+            TimeData outTimeCoords = new TimeData(DataArrayType.FIELD_DATA_FLOAT);
+            for (int i = 0; i < inField.getCoords().getNSteps(); i++, idata++) {
+                outTimeCoords.setValue(outData[idata], inField.getCoords().getTime(i));
+                outField.setCoords(outTimeCoords);
+            }
+        }
+        else {
+            float[][] affine = inField.getAffine();
+            float[][] sliceAffine = new float[4][3];
+            for (int i = 0; i < 4; i++) {
+                for (int j = 0; j < 3; j++) {
+                    sliceAffine[i][j] = 0;
+                }
+            }
+            for (int i = 0; i < 3; i++) {
+                sliceAffine[0][i] = affine[axis][i];
+                if (inField.getDims().length == 2)
+                    if (axis == 0)
+                        sliceAffine[3][i] = affine[3][i] + sliceCrds[1] * affine[1][i];
+                    else
+                        sliceAffine[3][i] = affine[3][i] + sliceCrds[0] * affine[0][i];
+                else if (axis == 0)
+                    sliceAffine[3][i] = affine[3][i] + sliceCrds[1] * affine[1][i] + sliceCrds[2] * affine[2][i];
+                else if (axis == 1)
+                    sliceAffine[3][i] = affine[3][i] + sliceCrds[0] * affine[0][i] + sliceCrds[2] * affine[2][i];
+                else
+                    sliceAffine[3][i] = affine[3][i] + sliceCrds[0] * affine[0][i] + sliceCrds[1] * affine[1][i];
+            }
+            outField.setAffine(sliceAffine);
+            outField.setCoords(outField.getCoordsFromAffine(), 0);
+        }
+        float[] outT = new float[nOutNodes];
+        float[] outC = outField.getCoords(0).getFloatData();
+        outT[0] = 0;
+        for (int i = 1; i < nOutNodes; i++) 
+            outT[i] = (float)Math.sqrt((outC[3 * i]     - outC[3 * i - 3]) * (outC[3 * i]     - outC[3 * i - 3]) +
+                                       (outC[3 * i + 1] - outC[3 * i - 2]) * (outC[3 * i + 1] - outC[3 * i - 2]) +
+                                       (outC[3 * i + 2] - outC[3 * i - 1]) * (outC[3 * i + 2] - outC[3 * i - 1])) +
+                                       outT[i - 1];
+        outField.addComponent(DataArray.create(outT, 1, "probe_line_coord"));
+        return outField;
+    }
+    
+    public IrregularField irregularSlice() 
+    {
+         return RegularFieldToIrregularField.createIrregular(slice());
+    }
+    
+    // glyph used for interactive display (continuously updated when position slider is adjusting)
+    protected OpenShape3D lineShape = new OpenShape3D();
+    protected OpenBranchGroup  glyphGroup = new OpenBranchGroup();
+    protected LineStripArray glyphLines;
+    protected OpenBranchGroup parent = new OpenBranchGroup();
+    
+    protected int nOutNodes = 0;
+    protected FloatLargeArray outCoords;
+    protected byte[] colors;
+    
+    protected int[] startstep = new int[2];
+    protected int[] off;
+    protected float[] w;
+
+    
+    public OpenBranchGroup getGlyph()
+    {
+        return parent;
+    }
+    
+    protected void updateCoords()
+    {
+        int[] dims = inField.getDims();
+        int axis = params.getAxis();
+        float[] sliceCrds = params.getPosition();
+        nOutNodes = dims[axis];
+        if (outCoords == null || outCoords.length() != 3 * nOutNodes)
+            outCoords = new FloatLargeArray(3 * nOutNodes);
+        if (inField.hasCoords()) 
+            slice(inField.getCurrentCoords(), outCoords, nOutNodes, startstep[0], startstep[1], off, w, 3);
+        else {
+            float[][] affine = inField.getAffine();
+            float[][] sliceAffine = new float[4][3];
+            for (int i = 0; i < 4; i++) {
+                for (int j = 0; j < 3; j++) {
+                    sliceAffine[i][j] = 0;
+                }
+            }
+            for (int i = 0; i < 3; i++) {
+                sliceAffine[0][i] = affine[axis][i];
+                if (inField.getDims().length == 2)
+                    if (axis == 0)
+                        sliceAffine[3][i] = affine[3][i] + sliceCrds[1] * affine[1][i];
+                    else
+                        sliceAffine[3][i] = affine[3][i] + sliceCrds[0] * affine[0][i];
+                else if (axis == 0)
+                    sliceAffine[3][i] = affine[3][i] + sliceCrds[1] * affine[1][i] + sliceCrds[2] * affine[2][i];
+                else if (axis == 1)
+                    sliceAffine[3][i] = affine[3][i] + sliceCrds[0] * affine[0][i] + sliceCrds[2] * affine[2][i];
+                else
+                    sliceAffine[3][i] = affine[3][i] + sliceCrds[0] * affine[0][i] + sliceCrds[1] * affine[1][i];
+            }
+            for (int i = 0; i < nOutNodes; i++)
+                for (int j = 0; j < 3; j++) 
+                    outCoords.setFloat(3 * i + j, sliceAffine[3][j] + i * sliceAffine[1][j]);
+        }
+    }
+    
+    protected void updateColors()
+    {
+        
+        if (colors == null || colors.length != 3 * nOutNodes)
+            colors = new byte[3 * nOutNodes];
+        DataArray da =  inField.getComponent(componentColorMap.getDataComponentIndex());
+        if (da != null && da.isNumeric()) {
+            FloatLargeArray outDa = new FloatLargeArray(da.getVectorLength() * nOutNodes);
+            slice(da.getRawArray(), outDa, nOutNodes, startstep[0], startstep[1], off, w, da.getVectorLength());
+            float[] fData = outDa.getData();
+            int vlen = da.getVectorLength();
+            float[] v = new float[vlen];
+            for (int i = 0; i < nOutNodes; i++) {
+                System.arraycopy(fData, i * vlen, v, 0, vlen);
+                byte[] pointColor = ColorMapper.mapByteColor(v, componentColorMap);
+                System.arraycopy(pointColor, 0, colors, 3 * i, 3);
+            }
+        }
+        else {
+            float[] outT = new float[nOutNodes];
+            float[] outC = outCoords.getData();
+            outT[0] = 0;
+            for (int i = 1; i < nOutNodes; i++) 
+                outT[i] = (float)Math.sqrt((outC[3 * i]     - outC[3 * i - 3]) * (outC[3 * i]     - outC[3 * i - 3]) +
+                                           (outC[3 * i + 1] - outC[3 * i - 2]) * (outC[3 * i + 1] - outC[3 * i - 2]) +
+                                           (outC[3 * i + 2] - outC[3 * i - 1]) * (outC[3 * i + 2] - outC[3 * i - 1])) +
+                          outT[i - 1];
+            float tMax = outT[nOutNodes - 1];
+            for (int i = 0; i < nOutNodes; i++) {
+                colors[3 * i]     = (byte)(0xff & (int)((255. * outT[i]) / tMax));
+                colors[3 * i + 1] = (byte)(0xff & 255);
+                colors[3 * i + 2] = (byte)(0xff & 255);
+            }
+            ColorMapper.hsvtorgb(colors);
+        }
+    }
+    
+    public void updateGlyphData()
+    {
+        updateCoords();
+        updateColors();
+        glyphLines.setCoordinates(0, outCoords.getData());
+        glyphLines.setColors(0, colors);
+    }
+    
+    public void updateGlyph()
+    {
+        int[] dims = inField.getDims();
+        int axis = params.getAxis();
+        nOutNodes = dims[axis];
+        float[] sliceCrds = params.getPosition();
+       
+        int[] toff = new int[dims.length - 1];
+        float[] tt = new float[dims.length - 1];
+        int noff = 0;
+        for (int i = 0; i < toff.length; i++)
+            if (toff[i] > 0)
+                noff += 1;
+        off = new int[noff];
+        w = new float[noff];
+        for (int i = 0, l = 0; i < toff.length; i++)
+            if (toff[i] > 0) {
+                off[l] = toff[i];
+                w[l]   = tt[i];
+            }
+//        if (nOutNodes != lastNOutNodes) {
+//            if (glyphGroup != null) {
+//                glyphGroup.detach();
+//                glyphGroup.removeAllChildren();
+//                glyphLines = new LineStripArray(nOutNodes,  GeometryArray.COORDINATES | GeometryArray.COLOR_3, new int[]{nOutNodes});
+//                glyphLines.setCapability(GeometryArray.ALLOW_COORDINATE_READ);
+//                glyphLines.setCapability(GeometryArray.ALLOW_COORDINATE_WRITE);
+//                glyphLines.setCapability(GeometryArray.ALLOW_COLOR_READ);
+//                glyphLines.setCapability(GeometryArray.ALLOW_COLOR_WRITE);
+//                updateGlyphData();
+//                lineShape.addGeometry(glyphLines);
+//                glyphGroup.addChild(lineShape);
+//                parent.addChild(glyphGroup);
+//            }
+//        }
+//        else 
+//            updateGlyphData();
+//        lastNOutNodes = nOutNodes;
+    }
+    
+    public void hide()
+    {
+        if (glyphGroup != null) 
+                glyphGroup.detach();
+    }
+    
+    public void show()
+    {
+        if (glyphGroup.getParent() == null)
+            parent.addChild(glyphGroup);
+    }
+    
+
+}
