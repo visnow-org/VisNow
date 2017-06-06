@@ -57,7 +57,6 @@ import pl.edu.icm.jlargearrays.FloatLargeArray;
 import pl.edu.icm.jscic.RegularField;
 import pl.edu.icm.visnow.engine.core.Parameter;
 import pl.edu.icm.visnow.engine.core.ParameterChangeListener;
-import static pl.edu.icm.visnow.geometries.geometryTemplates.VectorGlyphTemplates.glyph;
 import pl.edu.icm.visnow.geometries.interactiveGlyphs.InteractiveGlyph;
 import pl.edu.icm.visnow.geometries.objects.Geometry2D;
 import pl.edu.icm.visnow.geometries.objects.generics.OpenBranchGroup;
@@ -66,6 +65,7 @@ import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.pick.Pick3DListener
 import static pl.edu.icm.visnow.lib.utils.slicing.PlaneSliceUtils.SliceOperation.*;
 import static pl.edu.icm.visnow.lib.basic.mappers.PlanarSlice.PlanarSliceShared.*;
 import static pl.edu.icm.visnow.lib.basic.mappers.PlanarSlice.PlanarSliceShared.PlanarSlicePosition.*;
+import static pl.edu.icm.visnow.lib.basic.mappers.PlanarSlice.PlanarSliceShared.ProbeType.GEOMETRIC;
 import static pl.edu.icm.visnow.lib.basic.mappers.PlanarSlice.PlanarSliceShared.ProbeType.INDEX;
 import pl.edu.icm.visnow.lib.types.VNRegularField;
 import pl.edu.icm.visnow.lib.utils.field.MergeIrregularField;
@@ -246,6 +246,7 @@ public class PlanarSlice extends OutFieldVisualizationModule
             new Parameter<>(SLICE_BANNERS_SCALE, 1.f),
             new Parameter<>(SLICE_POSITION, RIGHT),
             new Parameter<>(POINTER_LINE, false),
+            new Parameter<>(PROBE_TYPE, GEOMETRIC),
             new Parameter<>(ORDER_SLICES, false)
         };
     }
@@ -262,6 +263,7 @@ public class PlanarSlice extends OutFieldVisualizationModule
             parameters.set(SLICE_BANNERS_SCALE, 1.f);
             parameters.set(SLICE_POSITION, RIGHT);
             parameters.set(POINTER_LINE, false);
+            parameters.set(PROBE_TYPE, GEOMETRIC);
             float[][] xt = inField.getExtents();
             float extent = 0;
             for (int i = 0; i < 3; i++)
