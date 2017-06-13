@@ -387,7 +387,9 @@ public class PlanarSlice extends OutFieldVisualizationModule
             
             change = TRANSFORM;
             updatingSlice = false;
-            if (inField instanceof IrregularField)
+            if (parameters.get(PROBE_TYPE) == INDEX)
+                outField = outIrregularField = indexSlice.irregularSlice();
+            else if (inField instanceof IrregularField)
                 outField = outIrregularField = 
                            planeSliceUtils.sliceIrregularField(parameters.get(TYPE));
             else if (inField.hasCoords())
