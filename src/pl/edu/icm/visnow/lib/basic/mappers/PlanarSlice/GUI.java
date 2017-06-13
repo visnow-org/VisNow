@@ -39,10 +39,9 @@ package pl.edu.icm.visnow.lib.basic.mappers.PlanarSlice;
 import java.awt.BorderLayout;
 import pl.edu.icm.visnow.engine.core.ParameterProxy;
 import pl.edu.icm.visnow.engine.core.Parameters;
-import pl.edu.icm.visnow.geometries.parameters.DataMappingParams;
-import pl.edu.icm.visnow.gui.widgets.SectionHeader;
 import static pl.edu.icm.visnow.lib.basic.mappers.PlanarSlice.PlanarSliceShared.*;
 import static pl.edu.icm.visnow.lib.basic.mappers.PlanarSlice.PlanarSliceShared.PlanarSlicePosition.*;
+import pl.edu.icm.visnow.lib.gui.FieldBasedUI.IndexSliceUI.IndexSliceGUI;
 import static pl.edu.icm.visnow.lib.utils.slicing.PlaneSliceUtils.SliceOperation.*;
 
 public class GUI extends javax.swing.JPanel
@@ -81,10 +80,9 @@ public class GUI extends javax.swing.JPanel
     private void initComponents() {
         java.awt.GridBagConstraints gridBagConstraints;
 
-        buttonGroup1 = new javax.swing.ButtonGroup();
-        buttonGroup2 = new javax.swing.ButtonGroup();
         buttonGroup3 = new javax.swing.ButtonGroup();
         buttonGroup4 = new javax.swing.ButtonGroup();
+        buttonGroup2 = new javax.swing.ButtonGroup();
         jPanel3 = new javax.swing.JPanel();
         belowButton = new javax.swing.JRadioButton();
         sliceButton = new javax.swing.JRadioButton();
@@ -108,6 +106,7 @@ public class GUI extends javax.swing.JPanel
         geomProbeSelector = new javax.swing.JRadioButton();
         indexProbeSelector = new javax.swing.JRadioButton();
         indexSliceGUI = new pl.edu.icm.visnow.lib.gui.FieldBasedUI.IndexSliceUI.IndexSliceGUI();
+        glyphControlContainer = new javax.swing.JPanel();
 
         setLayout(new java.awt.GridBagLayout());
 
@@ -302,7 +301,7 @@ public class GUI extends javax.swing.JPanel
 
         glyphControlPanel.setMinimumSize(new java.awt.Dimension(300, 300));
         glyphControlPanel.setPreferredSize(new java.awt.Dimension(100, 330));
-        glyphControlPanel.setLayout(new java.awt.BorderLayout());
+        glyphControlPanel.setLayout(new java.awt.GridBagLayout());
 
         jPanel2.setLayout(new java.awt.GridLayout(1, 0));
 
@@ -325,8 +324,25 @@ public class GUI extends javax.swing.JPanel
         });
         jPanel2.add(indexProbeSelector);
 
-        glyphControlPanel.add(jPanel2, java.awt.BorderLayout.NORTH);
-        glyphControlPanel.add(indexSliceGUI, java.awt.BorderLayout.CENTER);
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        glyphControlPanel.add(jPanel2, gridBagConstraints);
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 1;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
+        gridBagConstraints.weightx = 1.0;
+        gridBagConstraints.weighty = 1.0;
+        glyphControlPanel.add(indexSliceGUI, gridBagConstraints);
+
+        glyphControlContainer.setLayout(new java.awt.BorderLayout());
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 1;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
+        gridBagConstraints.weightx = 1.0;
+        gridBagConstraints.weighty = 1.0;
+        glyphControlPanel.add(glyphControlContainer, gridBagConstraints);
 
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
@@ -435,25 +451,29 @@ public class GUI extends javax.swing.JPanel
 
     public void addGlyphControlPanel(javax.swing.JPanel panel)
     {
-        glyphControlPanel.add(panel, BorderLayout.CENTER);
+        glyphControlContainer.add(panel, BorderLayout.CENTER);
     }
 
     private void selectSliceType()
     {
-        glyphControlPanel.setVisible(geomProbeSelector.isSelected());
-        indexSliceGUI.setVisible(indexProbeSelector.isSelected());
+        glyphControlContainer.setVisible(geomProbeSelector.isSelected());
+        indexSliceGUI.setVisible(!geomProbeSelector.isSelected());
         parameters.set(PROBE_TYPE, indexProbeSelector.isSelected() ? ProbeType.INDEX : ProbeType.GEOMETRIC);
+    }
+
+    public IndexSliceGUI getIndexSliceGUI() {
+        return indexSliceGUI;
     }
     
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JRadioButton aboveButton;
     private javax.swing.JRadioButton belowButton;
-    private javax.swing.ButtonGroup buttonGroup1;
     private javax.swing.ButtonGroup buttonGroup2;
     private javax.swing.ButtonGroup buttonGroup3;
     private javax.swing.ButtonGroup buttonGroup4;
     private javax.swing.Box.Filler filler1;
     private javax.swing.JRadioButton geomProbeSelector;
+    private javax.swing.JPanel glyphControlContainer;
     private javax.swing.JPanel glyphControlPanel;
     private javax.swing.JRadioButton indexProbeSelector;
     private pl.edu.icm.visnow.lib.gui.FieldBasedUI.IndexSliceUI.IndexSliceGUI indexSliceGUI;

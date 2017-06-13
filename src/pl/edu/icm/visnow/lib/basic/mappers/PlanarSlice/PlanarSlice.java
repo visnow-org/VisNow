@@ -215,6 +215,8 @@ public class PlanarSlice extends OutFieldVisualizationModule
                 setPanel(ui);
                 computeUI.setParameters(parameters);
                 computeUI.addGlyphControlPanel(planeSliceUtils.getGlyphGUI());
+                indexSliceParams.setOneAxis(true);
+                computeUI.getIndexSliceGUI().setParams(indexSliceParams);
             }
         });
         outObj.addNode(planeSliceUtils.getGlyph());
