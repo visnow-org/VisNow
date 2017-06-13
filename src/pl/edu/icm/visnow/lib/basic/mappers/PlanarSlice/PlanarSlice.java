@@ -136,12 +136,29 @@ public class PlanarSlice extends OutFieldVisualizationModule
             @Override
             public void stateChanged(ChangeEvent e)
             { 
-                if (planeSliceUtils.getSliceField() != null) {
+                if (planeSliceUtils.getSliceField() != null && 
+                    parameters.get(PROBE_TYPE) == GEOMETRIC) {
                     updatingSlice = true;
                     startAction();
                 }
             }
         });
+        
+        indexSliceParams.addChangeListener(new ChangeListener() {
+            @Override
+            public void stateChanged(ChangeEvent e) {
+                if (indexSlice == null || !(parameters.get(PROBE_TYPE) == INDEX))
+                    return;
+                if (indexSliceParams.isAdjusting())
+                    indexSlice.updateGlyph();
+                else {
+                    planeSliceField = indexSlice.irregularSlice();
+                    updatingSlice = true;
+                    startAction();
+                }
+            }
+        });
+        
         parameters.addParameterChangelistener(new ParameterChangeListener()
         {
             @Override
@@ -350,6 +367,10 @@ public class PlanarSlice extends OutFieldVisualizationModule
 
                 if (isNewField) {
                     planeSliceUtils.setInField(inField);
+                    if (inField instanceof RegularField) {
+                        indexSlice.updateInField((RegularField)inField);
+                        computeUI.getIndexSliceGUI().update(((RegularField)inField).getDims());
+                    }
                     coords = inField.getCurrentCoords();
                     lastAxis = 2;
                     if (inField instanceof IrregularField)

@@ -139,10 +139,17 @@ public class IndexSlice2D {
     
     public RegularField slice() 
     {
-        int axis = params.getAxis();
+        axis = params.getAxis();
         float[] sliceCrds = params.getPosition();
-        int[] dims = inField.getDims();
-        int n = dims[axis];
+        dims = inField.getLDims();
+        int[] outDims = new int[2];
+        nOutNodes = 1;
+        for (int i = 0, j = 0; i < dims.length; i++)
+            if (i != axis) {
+                outDims[j] = (int)dims[i];
+                nOutNodes *= outDims[j];
+                j += 1;
+            }
         
         int nData = inField.getNComponents();
         DataArray[] outDataArrs = new DataArray[nData];
@@ -153,7 +160,7 @@ public class IndexSlice2D {
                 continue;
             TimeData timeData = data.getTimeData();
             nDataItems += timeData.getNSteps();
-            outDataArrs[idata] = DataArray.create(DataArrayType.FIELD_DATA_FLOAT, n, data.getVectorLength(), 
+            outDataArrs[idata] = DataArray.create(DataArrayType.FIELD_DATA_FLOAT, nOutNodes, data.getVectorLength(), 
                                                   data.getName(), data.getUnit(), 
                                                   data.getUserData());
             idata += 1;
@@ -173,7 +180,7 @@ public class IndexSlice2D {
             for (int i = 0; i < timeData.getNSteps(); i++) {
                 vlens[iDataItem]  = vlen;
                 inData[iDataItem] = timeData.getValue(i);
-                outData[iDataItem] = new FloatLargeArray(vlen * n);
+                outData[iDataItem] = new FloatLargeArray(vlen * nOutNodes);
                 iDataItem += 1;
             }
         }
@@ -182,13 +189,10 @@ public class IndexSlice2D {
             for (int i = 0; i < timeData.getNSteps(); i++) {
                 vlens[iDataItem]  = 3;
                 inData[iDataItem] = timeData.getValue(i);
-                outData[iDataItem] = new FloatLargeArray(3 * n);
+                outData[iDataItem] = new FloatLargeArray(3 * nOutNodes);
                 iDataItem += 1;
             }
         }
-        int[] startstep = new int[2];
-        int[] toff = new int[dims.length - 1];
-        float[] tt = new float[dims.length - 1];
         
         int nThreads = 
                pl.edu.icm.visnow.system.main.VisNow.availableProcessors();
@@ -204,8 +208,8 @@ public class IndexSlice2D {
                 workThread.join();
             } catch (InterruptedException e) {
             }
-        int nOutNodes = inField.getDims()[axis];
-        RegularField outField = new RegularField(new int[] {nOutNodes});
+        
+        RegularField outField = new RegularField(outDims);
         int idata = 0;
         for (int i =  0, iOutdata =  0; i < nData; i++) {
             DataArray data = inField.getComponent(i);
