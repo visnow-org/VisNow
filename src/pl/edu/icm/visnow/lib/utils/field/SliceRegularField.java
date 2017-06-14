@@ -36,10 +36,14 @@
  exception statement from your version. */
 package pl.edu.icm.visnow.lib.utils.field;
 
+import pl.edu.icm.jlargearrays.FloatLargeArray;
+import pl.edu.icm.jlargearrays.LargeArray;
+import pl.edu.icm.jlargearrays.LargeArrayUtils;
 import pl.edu.icm.jscic.RegularField;
 import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.jscic.utils.SliceUtils;
 import pl.edu.icm.jlargearrays.LogicLargeArray;
+import pl.edu.icm.jscic.dataarrays.DataArrayType;
 
 /**
  *
@@ -59,6 +63,95 @@ public class SliceRegularField
     public SliceRegularField()
     {
     }
+    
+    public static void singleSliceCoordsUpdate(RegularField inField, int axis, float fSlice, RegularField outField)
+    {
+        if (inField == null || inField.getDims() == null || inField.getDims().length != 3 ||
+            axis < 0 || axis >= 3 ||
+            fSlice < 0 || fSlice > inField.getDims()[axis] - 1)
+            return;
+        int slice = (int)fSlice;
+        long[] dims = inField.getLDims();
+        LargeArray outCoords = outField.getCurrentCoords();
+        if (inField.hasCoords()) {
+            if (slice == fSlice)
+                outCoords = SliceUtils.get2DFloatSlice(inField.getCurrentCoords(), dims, axis, slice, 3);
+            else {
+                float t = fSlice - slice;
+                LargeArray d0 = SliceUtils.get2DFloatSlice(inField.getCoords(0), dims, axis, slice, 3);
+                LargeArray d1 = SliceUtils.get2DFloatSlice(inField.getCoords(0), dims, axis, slice + 1, 3);
+                for (long i = 0; i < outCoords.length(); i++)
+                    outCoords.setFloat(i, t * d1.getFloat(i) + (1 - t) * d0.getFloat(i));
+            }
+        }
+        else {
+            float[][] affine = inField.getAffine();
+            switch (axis) {
+            case 0:
+                for (int i = 0, l = 0; i < dims[2]; i++)
+                    for (int j = 0; j < dims[1]; j++) 
+                        for (int k = 0; k < 3; k++, l++) 
+                            outCoords.setFloat(3 * l + k, affine[3][k] + i * affine[2][k] + 
+                                                                         j * affine[1][k] + 
+                                                                    fSlice * affine[0][k]);
+                break;
+            case 1:
+                for (int i = 0, l = 0; i < dims[2]; i++)
+                    for (int j = 0; j < dims[0]; j++) 
+                        for (int k = 0; k < 3; k++, l++) 
+                            outCoords.setFloat(3 * l + k, affine[3][k] + i * affine[2][k] + 
+                                                                    fSlice * affine[1][k] + 
+                                                                         j * affine[0][k]);
+                break;
+            case 2:
+                for (int i = 0, l = 0; i < dims[1]; i++)
+                    for (int j = 0; j < dims[0]; j++) 
+                        for (int k = 0; k < 3; k++, l++) 
+                            outCoords.setFloat(3 * l + k, affine[3][k] + fSlice * affine[2][k] +
+                                                                              i * affine[1][k] + 
+                                                                              j * affine[0][k]);
+                break;
+            }
+        }
+    }
+    
+    public static void singleSliceComponentUpdate(RegularField inField, int cmp, int axis, float fSlice, RegularField outField)
+    {
+        if (inField == null || inField.getDims() == null || inField.getDims().length != 3 ||
+            axis < 0 || axis >= 3 ||
+            fSlice < 0 || fSlice > inField.getDims()[axis] - 1)
+            return;
+        long[] dims = inField.getLDims();
+        int[] outDims = outField.getDims();
+        if (outDims == null || outDims.length != 2 || outDims[0] * outDims[1] * dims[axis] != (int) inField.getNNodes())
+            return;
+        
+        DataArray da =  inField.getComponent(cmp);
+        if (da != null && da.isNumeric()) {
+            FloatLargeArray outDa = null;
+            if (outField.getComponent(0) != null &&
+                outField.getComponent(0).getVectorLength() ==  da.getVectorLength() &&
+                outField.getComponent(0).getType() == DataArrayType.FIELD_DATA_FLOAT)
+                outDa = (FloatLargeArray)outField.getComponent(0).getTimeData().getCurrentValue();
+            else {
+                outDa = new FloatLargeArray(da.getVectorLength() * outField.getNNodes());
+                outField.setComponent(DataArray.create(outDa, da.getVectorLength(), da.getName()), 0);
+            }
+            int slice = (int)fSlice;
+            if (slice == fSlice) {
+                FloatLargeArray tmpDa = SliceUtils.get2DFloatSlice(da.getRawFloatArray(), dims, axis, slice, da.getVectorLength());
+                LargeArrayUtils.arraycopy(tmpDa, 0, outDa, 0, tmpDa.length());
+            }
+            else {
+                float t = fSlice - slice;
+                FloatLargeArray d0 = SliceUtils.get2DFloatSlice(da.getRawFloatArray(), dims, axis, slice, da.getVectorLength());
+                FloatLargeArray d1 = SliceUtils.get2DFloatSlice(da.getRawFloatArray(), dims, axis, slice + 1, da.getVectorLength());
+                for (long i = 0; i < outDa.length(); i++)
+                    outDa.setFloat(i, t * d1.getFloat(i) + (1 - t) * d0.getFloat(i));
+            }
+        }
+    }
+
 
     public static void sliceCoordsUpdate(RegularField inField, int axis, int slice, RegularField outField)
     {

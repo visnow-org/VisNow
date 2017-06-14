@@ -39,9 +39,7 @@
 
 package pl.edu.icm.visnow.lib.utils.slicing;
 
-import java.util.Arrays;
 import pl.edu.icm.visnow.lib.gui.FieldBasedUI.IndexSliceUI.IndexSliceParams;
-import javax.media.j3d.LineStripArray;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
 import pl.edu.icm.jlargearrays.LargeArray;
 import pl.edu.icm.jscic.IrregularField;
@@ -51,9 +49,7 @@ import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.jscic.dataarrays.DataArrayType;
 import pl.edu.icm.jscic.utils.SliceUtils;
 import pl.edu.icm.visnow.geometries.objects.generics.OpenBranchGroup;
-import pl.edu.icm.visnow.geometries.objects.generics.OpenShape3D;
 import pl.edu.icm.visnow.geometries.parameters.ComponentColorMap;
-import pl.edu.icm.visnow.geometries.utils.ColorMapper;
 import pl.edu.icm.visnow.lib.utils.RegularFieldToIrregularField;
 
 /**
@@ -68,9 +64,11 @@ public class IndexSlice2D {
     protected IndexSliceParams params;
     protected int[] lastDims = null;
     protected long[] dims = null;
+    protected long nOutNodes = 1;
     protected int axis;
     protected float fSlice;
     protected ComponentColorMap componentColorMap;
+    protected OpenBranchGroup parent = new OpenBranchGroup();
 
     public IndexSlice2D(IndexSliceParams params, ComponentColorMap componentColorMap)
     {
@@ -131,11 +129,9 @@ public class IndexSlice2D {
                     for (long i = 0; i < outData[idata].length(); i++)
                         outData[idata].setFloat(i, t * d1.getFloat(i) + (1 - t) * d0.getFloat(i));
                 }
-                    
             }
         }
     }
-    
     
     public RegularField slice() 
     {
@@ -256,15 +252,6 @@ public class IndexSlice2D {
             outField.setAffine(sliceAffine);
             outField.setCoords(outField.getCoordsFromAffine(), 0);
         }
-        float[] outT = new float[nOutNodes];
-        float[] outC = outField.getCoords(0).getFloatData();
-        outT[0] = 0;
-        for (int i = 1; i < nOutNodes; i++) 
-            outT[i] = (float)Math.sqrt((outC[3 * i]     - outC[3 * i - 3]) * (outC[3 * i]     - outC[3 * i - 3]) +
-                                       (outC[3 * i + 1] - outC[3 * i - 2]) * (outC[3 * i + 1] - outC[3 * i - 2]) +
-                                       (outC[3 * i + 2] - outC[3 * i - 1]) * (outC[3 * i + 2] - outC[3 * i - 1])) +
-                                       outT[i - 1];
-        outField.addComponent(DataArray.create(outT, 1, "probe_line_coord"));
         return outField;
     }
     
@@ -273,105 +260,9 @@ public class IndexSlice2D {
          return RegularFieldToIrregularField.createIrregular(slice());
     }
     
-    // glyph used for interactive display (continuously updated when position slider is adjusting)
-    protected OpenShape3D lineShape = new OpenShape3D();
-    protected OpenBranchGroup  glyphGroup = new OpenBranchGroup();
-    protected LineStripArray glyphLines;
-    protected OpenBranchGroup parent = new OpenBranchGroup();
-    
-    protected int nOutNodes = 0;
-    protected FloatLargeArray outCoords;
-    protected byte[] colors;
-    
-    protected int[] startstep = new int[2];
-    protected int[] off;
-    protected float[] w;
-
-    
     public OpenBranchGroup getGlyph()
     {
         return parent;
-    }
-    
-    protected void updateCoords()
-    {
-        int axis = params.getAxis();
-        int slice = (int)fSlice;
-        float[] sliceCrds = params.getPosition();
-        if (inField.hasCoords()) {
-            if (slice == fSlice)
-                outCoords = SliceUtils.get2DFloatSlice(inField.getCoords(0), dims, axis, slice, 3);
-            else {
-                float t = fSlice - slice;
-                LargeArray d0 = SliceUtils.get2DFloatSlice(inField.getCoords(0), dims, axis, slice, 3);
-                LargeArray d1 = SliceUtils.get2DFloatSlice(inField.getCoords(0), dims, axis, slice + 1, 3);
-                if (outCoords == null || outCoords.length() != 3 * nOutNodes)
-                    outCoords = new FloatLargeArray(3 * nOutNodes);
-                for (long i = 0; i < outCoords.length(); i++)
-                    outCoords.setFloat(i, t * d1.getFloat(i) + (1 - t) * d0.getFloat(i));
-            }
-        }
-        else {
-            if (outCoords == null || outCoords.length() != 3 * nOutNodes)
-                outCoords = new FloatLargeArray(3 * nOutNodes);
-            float[][] affine = inField.getAffine();
-            switch (axis) {
-            case 0:
-                for (int i = 0, l = 0; i < dims[2]; i++)
-                    for (int j = 0; j < dims[1]; j++) 
-                        for (int k = 0; k < 3; k++, l++) 
-                            outCoords.setFloat(3 * l + k, affine[3][k] + i * affine[2][k] + 
-                                                                         j * affine[1][k] + 
-                                                              sliceCrds[0] * affine[0][k]);
-                break;
-            case 1:
-                for (int i = 0, l = 0; i < dims[2]; i++)
-                    for (int j = 0; j < dims[0]; j++) 
-                        for (int k = 0; k < 3; k++, l++) 
-                            outCoords.setFloat(3 * l + k, affine[3][k] + i * affine[2][k] + 
-                                                              sliceCrds[1] * affine[1][k] + 
-                                                                         j * affine[0][k]);
-                break;
-            case 2:
-                for (int i = 0, l = 0; i < dims[1]; i++)
-                    for (int j = 0; j < dims[0]; j++) 
-                        for (int k = 0; k < 3; k++, l++) 
-                            outCoords.setFloat(3 * l + k, affine[3][k] + sliceCrds[2] * affine[2][k] +
-                                                                                    i * affine[1][k] + 
-                                                                                    j * affine[0][k]);
-                break;
-            }
-        }
-    }
-    
-    protected void updateColors()
-    {
-        if (colors == null || colors.length != 3 * nOutNodes)
-            colors = new byte[3 * nOutNodes];
-        DataArray da =  inField.getComponent(componentColorMap.getDataComponentIndex());
-        if (da != null && da.isNumeric()) {
-            FloatLargeArray outDa = new FloatLargeArray(da.getVectorLength() * nOutNodes);
-            int slice = (int)fSlice;
-            if (slice == fSlice)
-                outDa = SliceUtils.get2DFloatSlice(da.getRawFloatArray(), dims, axis, slice, da.getVectorLength());
-            else {
-                float t = fSlice - slice;
-                FloatLargeArray d0 = SliceUtils.get2DFloatSlice(da.getRawFloatArray(), dims, axis, slice, da.getVectorLength());
-                FloatLargeArray d1 = SliceUtils.get2DFloatSlice(da.getRawFloatArray(), dims, axis, slice + 1, da.getVectorLength());
-                for (long i = 0; i < outDa.length(); i++)
-                    outDa.setFloat(i, t * d1.getFloat(i) + (1 - t) * d0.getFloat(i));
-            }
-            float[] fData = outDa.getData();
-            int vlen = da.getVectorLength();
-            float[] v = new float[vlen];
-            for (int i = 0; i < nOutNodes; i++) {
-                System.arraycopy(fData, i * vlen, v, 0, vlen);
-                byte[] pointColor = ColorMapper.mapByteColor(v, componentColorMap);
-                System.arraycopy(pointColor, 0, colors, 3 * i, 3);
-            }
-        }
-        else
-            Arrays.fill(colors, (byte)0xff);
     }
     
     public void updateGlyphData()
