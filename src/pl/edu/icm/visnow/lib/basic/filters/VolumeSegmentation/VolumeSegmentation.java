@@ -348,19 +348,27 @@ public class VolumeSegmentation extends ModuleCore
                 for (int i = 0; i < dataMap.length - 1; i++) {
                     dataMap[i + 1] = "" + i + ":" + names.get(i);
                 }
-                outField.getComponent(0).setUserData(dataMap);
-                outField.getComponent(0).setPreferredRanges(0, dataMap.length - 1, 0, dataMap.length - 1);
-                extendMargins((byte[])outField.getComponent(0).getRawArray().getData());
+                DataArray segDa = outField.getComponent(0);
+                segDa.setUserData(dataMap);
+                segDa.setPreferredRanges(0, dataMap.length - 1, 0, dataMap.length - 1);
+                byte[] segData = (byte[])segDa.getRawArray().getData();
+                extendMargins(segData);
                 outField.setAffine(inField.getAffine());
-                short[] inData = (short[])inField.getComponent(0).getRawShortArray().getData();
+                DataArray inDa = inField.getComponent(0);
+                short[] inData = (short[])inDa.getRawShortArray().getData();
                 short[] visData = new short[outData.length];
-                double minVal = inField.getComponent(0).getMinValue();
+                double minVal = inDa.getPreferredMinValue();
+                double maxVal = inDa.getPreferredMaxValue();
                 double d = Short.MAX_VALUE / dataMap.length;
-                double s = (Short.MAX_VALUE / dataMap.length) / 
-                        (inField.getComponent(0).getMaxValue() - inField.getComponent(0).getMinValue());
-                for (int i = 0; i < visData.length; i++) {
-                    visData[i] = (short) (d * visData[i] * s * (inData[i] - minVal)) ;
+                double s = .8 * d / (maxVal - minVal);
+                if (.8 * d > maxVal - minVal) {
+                     d = (maxVal - minVal) / .8;
+                     s = 1;
                 }
+                for (int i = 0; i < visData.length; i++) {
+                    visData[i] = (short) (s * (inData[i] - minVal) + d * (0xff & segData[i])) ;
+                }
+                
                 outField.addComponent(DataArray.create(visData, 1, "vis data"));
                 setOutputValue("outField", new VNRegularField(outField));
             }
@@ -399,10 +407,6 @@ public class VolumeSegmentation extends ModuleCore
     public void renderVolume(int vol)
     {
         switch (vol) {
-            case 0:
-                if (inField != null)
-                    volRender.setInField(inField);
-                break;
             case 1:
                 if (distField != null)
                     volRender.setInField(distField);

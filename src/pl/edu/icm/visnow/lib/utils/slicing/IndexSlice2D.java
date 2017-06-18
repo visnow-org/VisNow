@@ -267,10 +267,10 @@ public class IndexSlice2D {
     
     public void updateGlyphData()
     {
-        updateCoords();
-        updateColors();
-        glyphLines.setCoordinates(0, outCoords.getData());
-        glyphLines.setColors(0, colors);
+//        updateCoords();
+//        updateColors();
+//        glyphLines.setCoordinates(0, outCoords.getData());
+//        glyphLines.setColors(0, colors);
     }
     
     public void updateGlyph()
@@ -301,14 +301,14 @@ public class IndexSlice2D {
     
     public void hide()
     {
-        if (glyphGroup != null) 
-                glyphGroup.detach();
+//        if (glyphGroup != null) 
+//                glyphGroup.detach();
     }
     
     public void show()
     {
-        if (glyphGroup.getParent() == null)
-            parent.addChild(glyphGroup);
+//        if (glyphGroup.getParent() == null)
+//            parent.addChild(glyphGroup);
     }
     
 

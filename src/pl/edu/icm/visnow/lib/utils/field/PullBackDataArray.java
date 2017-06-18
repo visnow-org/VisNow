@@ -44,7 +44,7 @@ import pl.edu.icm.jlargearrays.LargeArrayUtils;
  *
  ** @author Krzysztof S. Nowinski, University of Warsaw ICM
  */
-public class PullBackArray2D
+public class PullBackDataArray
 {
 
     /**
@@ -60,26 +60,27 @@ public class PullBackArray2D
     public static DataArray pullBack3D(DataArray targetArray, int[] targetDims, float[] coords)
     {
         int n = coords.length / 3;
-        LargeArray tData = targetArray.getRawArray();
-        LargeArray outBData = LargeArrayUtils.create(tData.getType(), n, false);
+        LargeArray fData = targetArray.getRawArray();
+        LargeArray outFData = LargeArrayUtils.create(fData.getType(), n, false);
         for (int i = 0; i < n; i++) {
-            int i0 = (int) (.5 + coords[3 * i]);
+            long i0 = (long) (.5 + coords[3 * i]);
             if (i0 < 0)
                 i0 = 0;
             if (i0 >= targetDims[0])
                 i0 = targetDims[0] - 1;
-            int i1 = (int) (.5 + coords[3 * i + 1]);
+            long i1 = (long) (.5 + coords[3 * i + 1]);
             if (i1 < 0)
                 i1 = 0;
             if (i1 >= targetDims[1])
                 i1 = targetDims[1] - 1;
-            outBData.set(i, tData.get(i1 * targetDims[0] + i0));
+            long  i2 = (long) (.5 + coords[3 * i + 2]);
+            if (i2 < 0)
+                i2 = 0;
+            if (i2 >= targetDims[2])
+                i2 = targetDims[2] - 1;
+            outFData.set(i, fData.get((i2 * targetDims[1] + i1) * targetDims[0] + i0));
         }
-        return (DataArray.create(outBData, 1, "" + targetArray.getName() + " pullback"));
-    }
-
-    private PullBackArray2D()
-    {
+        return (DataArray.create(outFData, 1, "" + targetArray.getName() + " pullback"));
     }
 
     /**
@@ -96,7 +97,7 @@ public class PullBackArray2D
     {
         int n = coords.length / 2;
         LargeArray tData = targetArray.getRawArray();
-        LargeArray outBData = LargeArrayUtils.create(tData.getType(), n, false);
+        LargeArray outData = LargeArrayUtils.create(tData.getType(), n, false);
         for (int i = 0; i < n; i++) {
             int i0 = (int) (.5 + coords[2 * i]);
             if (i0 < 0)
@@ -108,9 +109,37 @@ public class PullBackArray2D
                 i1 = 0;
             if (i1 >= targetDims[1])
                 i1 = targetDims[1] - 1;
-            outBData.set(i, tData.get(i1 * targetDims[0] + i0));
+            outData.set(i, tData.get(i1 * targetDims[0] + i0));
         }
-        return (DataArray.create(outBData, 1, "" + targetArray.getName() + " pullback"));
+        return (DataArray.create(outData, 1, "" + targetArray.getName() + " pullback"));
     }
 
+    /**
+     * computes pull-back of data array from a trivially regular field by a mapping
+     * defined by node coordinates using nearest neighbor interpolation
+     * <p>
+     * @param targetArray data array pulled back
+     * @param targetDims  coordinates of mapped nodes (in index space of mapping target field)
+     * @param coords      coordinates of mapped nodes
+     * <p>
+     * @return
+     */
+    public static DataArray pullBack1D(DataArray targetArray, int[] targetDims, float[] coords)
+    {
+        int n = coords.length;
+        LargeArray tData = targetArray.getRawArray();
+        LargeArray outData = LargeArrayUtils.create(tData.getType(), n, false);
+        for (int i = 0; i < n; i++) {
+            int i0 = (int) (.5 + coords[i]);
+            if (i0 < 0)
+                i0 = 0;
+            if (i0 >= targetDims[0])
+                i0 = targetDims[0] - 1;
+            outData.set(i, tData.get(i0));
+        }
+        return (DataArray.create(outData, 1, "" + targetArray.getName() + " pullback"));
+    }
+    private PullBackDataArray()
+    {
+    }
 }
