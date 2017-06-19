@@ -36,6 +36,7 @@
  exception statement from your version. */
 package pl.edu.icm.visnow.lib.utils.numeric.fieldFitting;
 
+import java.util.Arrays;
 import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.visnow.lib.utils.numeric.splines.SplineValueGradientDP;
 import static org.apache.commons.math3.util.FastMath.*;
@@ -75,11 +76,15 @@ public class SplineFieldFitting3DDP implements FieldFittingDP
     protected float[] spatialWeights = null;
 
     /**
-     * @param ctrlDims - dimensions of control points grid - ctrlDims.length must be 3
+     * @param ctrlDims - dimensions of control points grid - must be of length 3
+     * @param srcDims  - dimensions of source grid - must be of length 3
      * @param source   - scalar source data array
-     * @param tDims    - dimensions of target grid - tDims.length must be 3
-     * @param tArr     - target scalar data array
-     * @param
+     * @param tDims    - dimensions of target grid - must be of length 
+     * @param target   - target scalar data array
+     * @param mask     - mask array for invalid source data
+     * @param nThreads - number of available threads
+     * @param deformationWeight - weight for D2Phi == 0 regularization term
+     * @param volumeWeight      - weight for DPhi.DPhiT = I regularization term
      */
     public SplineFieldFitting3DDP(int[] ctrlDims,
                                   int[] srcDims, double[] source,
@@ -141,6 +146,18 @@ public class SplineFieldFitting3DDP implements FieldFittingDP
         this.volumeWeight = volumeWeight;
     }
 
+    /**
+     * @param ctrlDims - dimensions of control points grid - must be of length 3
+     * @param srcDims  - dimensions of source grid - must be of length 3
+     * @param source   - scalar source data array
+     * @param tDims    - dimensions of target grid - must be of length 
+     * @param target   - target scalar data array
+     * @param mask     - mask array for invalid source data
+     * @param nThreads - number of available threads
+     * @param deformationWeight - weight for D2Phi == 0 regularization term
+     * @param volumeWeight      - weight for DPhi.DPhiT = I regularization term
+     * @param vol0              - init volume factor
+     */
     public SplineFieldFitting3DDP(int[] ctrlDims,
                                   int[] srcDims, double[] source,
                                   int[] tDims, double[] target,
@@ -471,47 +488,44 @@ public class SplineFieldFitting3DDP implements FieldFittingDP
     public double[] getDisplacedCoords(double[] ctrlCoords)
     {
         double[] dispCoords = new double[3 * source.length];
-        for (int i = 0; i < dispCoords.length; i++)
-            dispCoords[i] = 0;
+        Arrays.fill(dispCoords, 0);
         double[] pcoord = new double[3];
         for (int i = 0; i < ctrlDims[2] - 1; i++)
             for (int j = 0; j < ctrlDims[1] - 1; j++)
-                for (int k = 0; k < ctrlDims[0] - 1; k++) {
-                    int px = density;
-                    if (i == ctrlDims[2] - 2)
-                        px = density + 1;
-                    int qx = density;
-                    if (j == ctrlDims[1] - 2)
-                        qx = density + 1;
-                    int rx = density;
-                    if (k == ctrlDims[0] - 2)
-                        rx = density + 1;
+                for (int k = 0; k < ctrlDims[0] - 1; k++) {      // filling dispCoords in the (i:i+1)(j:j+1)(k:k+1) box
+                    int px = i == ctrlDims[2] - 2 ? density + 1 : density;
+                    int qx = j == ctrlDims[1] - 2 ? density + 1 : density;
+                    int rx = k == ctrlDims[0] - 2 ? density + 1 : density;   // max indices within the box
                     for (int p = 0; p < px; p++)
                         for (int q = 0; q < qx; q++)
                             for (int r = 0, l = ((density * i + p) * srcDims[1] + density * j + q) * srcDims[0] + density * k; r < rx; r++, l++) {
-                                for (int m = 0; m < pcoord.length; m++)
-                                    pcoord[m] = 0;
-                                for (int ii = 0; ii < 4; ii++) {
+                                Arrays.fill(pcoord, 0);
+                                for (int ii = 0; ii < 4; ii++) {  //neighboor z control points
                                     int ix = i + ii - 1;
                                     if (ix < 0)
                                         ix = 0;
                                     if (ix >= ctrlDims[2])
                                         ix = ctrlDims[2] - 1;
-                                    for (int jj = 0; jj < 4; jj++) {
+                                    for (int jj = 0; jj < 4; jj++) {  //neighboor y control points
                                         int jx = j + jj - 1;
                                         if (jx < 0)
                                             jx = 0;
                                         if (jx >= ctrlDims[1])
                                             jx = ctrlDims[1] - 1;
-                                        int isrc = (ix * ctrlDims[1] + jx) * ctrlDims[0];
-                                        for (int kk = 0; kk < 4; kk++) {
+                                        int iCtrlPoint = (ix * ctrlDims[1] + jx) * ctrlDims[0];
+                                        for (int kk = 0; kk < 4; kk++) {  //neighboor x control points
                                             for (int v = 0; v < 3; v++) {
                                                 int kx = k + kk - 1;
                                                 if (kx < 0)
                                                     kx = 0;
                                                 if (kx >= ctrlDims[0])
                                                     kx = ctrlDims[0] - 1;
-                                                pcoord[v] += ctrlCoords[3 * (isrc + kx) + v] * coeffs[ii][p] * coeffs[jj][q] * coeffs[kk][r];
+                                                try {
+                                                    pcoord[v] += ctrlCoords[3 * (iCtrlPoint + kx) + v] * coeffs[ii][p] * coeffs[jj][q] * coeffs[kk][r];
+                                                } catch (Exception e) {
+                                                    System.out.printf("%3d %3d %3d %6d %6d%n",ix, jx, kx, iCtrlPoint + kx, ctrlCoords.length / 3);
+                                                }
+                                                
                                             }
                                         }
                                     }
