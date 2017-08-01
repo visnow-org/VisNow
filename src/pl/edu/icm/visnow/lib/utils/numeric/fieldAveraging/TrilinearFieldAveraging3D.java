@@ -45,62 +45,40 @@ import pl.edu.icm.visnow.lib.utils.numeric.splines.SplineValueGradient;
  * @author Krzysztof S. Nowinski
  * University of Warsaw, ICM
  */
-public class TrilinearFieldAveraging3D implements FieldAveraging
+public class TrilinearFieldAveraging3D extends FieldAveraging
 {
 
-    protected int[][] tDims;
-    protected DataArray[] tArr;
-    protected int nThreads = 2;
-    protected float deformationWeight = 10;
-    protected float volumeWeight = 0;
-    protected float objectVolumeWeight = 0;
-    protected float objectVolumeThreshold = 128;
-    protected int nCtrls = 8, nAvgs;
-    protected float[] matchGradient;
-    protected float[] deformationGradient;
-    protected double matchEnergy, deformationEnergy, volumeEnergy, objectVolumeEnergy;
-    protected long totalMillis = 0;
-    protected int evaluations = 0;
-    protected float[] spatialWeights = null;
-    protected double[] vol0 = null;
-
-    protected int N = 0;
-    protected int[] avgDims;
-    protected float[] avgData;
     protected float[] nrgData;
 
     public TrilinearFieldAveraging3D(int[] avgDims,
-                                     int[][] tDims, DataArray[] tArr,
-                                     int nThreads,
-                                     float deformationWeight,
-                                     float volumeWeight, double[] vol0)
+                                       int[][] trgDims, float[][] targets,
+                                       int nThreads,
+                                       float deformationWeight,
+                                       float volumeWeight, float[] vol0)
     {
 
+        super(3, new int[]{2, 2, 2}, avgDims, trgDims, targets, nThreads, 
+                 deformationWeight, volumeWeight);
         if (avgDims == null) {
             return;
         }
 
-        if (tDims == null || tArr == null) {
+        if (trgDims == null || targets == null) {
             return;
         }
 
-        N = tArr.length;
-        this.tDims = tDims;
-        this.tArr = tArr;
+        N = targets.length;
+        this.trgDims = trgDims;
+        this.targets = targets;
 
         for (int n = 0; n < N; n++) {
-            if (tDims[n] == null || tDims[n].length != 3 || tArr[n] == null ||
-                !tArr[n].isNumeric() || tArr[n].getNElements() != tDims[n][0] * tDims[n][1] * tDims[n][2] || tArr[n].getVectorLength() != 1) {
+            if (trgDims[n] == null || trgDims[n].length != 3 || targets[n] == null ||
+                targets[n].length != trgDims[n][0] * trgDims[n][1] * trgDims[n][2]) {
                 return;
             }
         }
 
-        int gradSize = 3 * 8 * N;
-        matchGradient = new float[gradSize];
-        deformationGradient = new float[gradSize];
-
         this.deformationWeight = deformationWeight;
-
         this.volumeWeight = volumeWeight;
         this.vol0 = vol0;
 
@@ -109,7 +87,6 @@ public class TrilinearFieldAveraging3D implements FieldAveraging
         nAvgs = avgDims[0] * avgDims[1] * avgDims[2];
         avgData = new float[nAvgs];
         nrgData = new float[nAvgs];
-
     }
 
     public float[] getFullDisplacedCoords(float[] coords)
@@ -162,25 +139,6 @@ public class TrilinearFieldAveraging3D implements FieldAveraging
         return dispCoords;
     }
 
-    public float[] getAverageData()
-    {
-        return avgData;
-    }
-
-    public float[] getEnergyData()
-    {
-        return nrgData;
-    }
-
-    public DataArray getTargetData(int n)
-    {
-        return tArr[n];
-    }
-
-    public int[] getTargetDataDims(int n)
-    {
-        return tDims[n];
-    }
 
     private class ComputeValGrad implements Runnable
     {
@@ -188,7 +146,7 @@ public class TrilinearFieldAveraging3D implements FieldAveraging
         private float[] coords;
         private float[] matchGradient;
         private int iThread = 0;
-        private double matchValue;
+        private float matchValue;
 
         ComputeValGrad(float[] coords, int nThreads, int iThread)
         {
@@ -202,7 +160,7 @@ public class TrilinearFieldAveraging3D implements FieldAveraging
             return matchGradient;
         }
 
-        public double getMatchValue()
+        public float getMatchValue()
         {
             return matchValue;
         }
@@ -210,8 +168,8 @@ public class TrilinearFieldAveraging3D implements FieldAveraging
         public void run()
         {
             float[] pcoord = new float[3];
-            double[] splineVals = new double[N];
-            double meanVal = 0;
+            float[] splineVals = new float[N];
+            float meanVal = 0;
             float[][] splineGrads = new float[N][3];
 
             matchValue = 0;
@@ -219,10 +177,10 @@ public class TrilinearFieldAveraging3D implements FieldAveraging
                 matchGradient[i] = 0;
             }
 
-            int dk = (avgDims[2] - 1) / nThreads;
-            int kstart = iThread * dk + Math.min(iThread, (avgDims[2] - 1) % nThreads);
-            int kend = (iThread + 1) * dk + Math.min(iThread + 1, (avgDims[2] - 1) % nThreads);
-            for (int i = kstart; i < kend; i++) {
+            int di = (avgDims[2] - 1) / nThreads;
+            int istart = iThread * di + Math.min(iThread, (avgDims[2] - 1) % nThreads);
+            int iend = (iThread + 1) * di + Math.min(iThread + 1, (avgDims[2] - 1) % nThreads);
+            for (int i = istart; i < iend; i++) {
                 float t = i / (avgDims[2] - 1.f);
                 for (int j = 0; j < avgDims[1]; j++) {
                     float u = j / (avgDims[1] - 1.f);
@@ -239,19 +197,18 @@ public class TrilinearFieldAveraging3D implements FieldAveraging
                                     u * ((1 - v) * coords[nOff + 18 + m] + v * coords[nOff + 21 + m]));
                             }
 
-                            //splineVals[n] = getSplineValueGradient(n, pcoord, splineGrads[n]);
-                            splineVals[n] = SplineValueGradient.getSplineValueGradient(tArr[n], tDims[n][0], tDims[n][1], tDims[n][2], pcoord, splineGrads[n]);
+                            splineVals[n] = SplineValueGradient.getSplineValueGradient(targets[n], trgDims[n], pcoord, splineGrads[n]);
                             meanVal += splineVals[n];
                         }
-                        meanVal /= (double) N;
-                        avgData[i * avgDims[0] * avgDims[1] + j * avgDims[0] + k] = (float) meanVal;
+                        meanVal /= (float) N;
+                        avgData[i * avgDims[0] * avgDims[1] + j * avgDims[0] + k] = meanVal;
 
-                        double nrg = 0;
+                        float nrg = 0;
                         for (int n = 0, nOff = 0; n < N; n++, nOff += 24) {
-                            nrg += (splineVals[n] - meanVal) * (splineVals[n] - meanVal) / (double) N;
+                            nrg += (splineVals[n] - meanVal) * (splineVals[n] - meanVal) / (float) N;
                             for (int m = 0; m < 3; m++) {
-                                //double s = 2 * (splineVals[n] - meanVal) * splineGrads[n][m] / (double)(N);
-                                double s = (splineVals[n] - meanVal) * splineGrads[n][m] / (double) (N);
+                                //float s = 2 * (splineVals[n] - meanVal) * splineGrads[n][m] / (float)(N);
+                                float s = (splineVals[n] - meanVal) * splineGrads[n][m] / (float) (N);
                                 matchGradient[nOff + m] += (1 - t) * (1 - u) * (1 - v) * s;
                                 matchGradient[nOff + m + 3] += (1 - t) * (1 - u) * v * s;
                                 matchGradient[nOff + m + 6] += (1 - t) * u * (1 - v) * s;
@@ -262,7 +219,7 @@ public class TrilinearFieldAveraging3D implements FieldAveraging
                                 matchGradient[nOff + m + 21] += t * u * v * s;
                             }
                         }
-                        nrgData[i * avgDims[0] * avgDims[1] + j * avgDims[0] + k] = (float) nrg;
+                        nrgData[i * avgDims[0] * avgDims[1] + j * avgDims[0] + k] = nrg;
                         matchValue += nrg;
                     }
                 }
@@ -270,22 +227,21 @@ public class TrilinearFieldAveraging3D implements FieldAveraging
         }
     }
 
-    private double computeDeformationValGrad(float[] point, float[] gradient)
+    private float computeDeformationValGrad(float[] point, float[] gradient)
     {
         if (deformationWeight == 0) {
             return 0;
         }
-        float[] u = new float[3];
-        float[] v = new float[3];
         float[] w = new float[3];
         float sw;
-        double[] smoothEnergy = new double[N];
+        float dw = deformationWeight / (float) nCtrl;
+        float[] smoothEnergy = new float[N];
 
         for (int n = 0, cnOff = 0; n < N; n++, cnOff += 24) {
             smoothEnergy[n] = 0;
 
             for (int i = 0; i < 24; i += 12) {
-                double wnorm = 0;
+                float wnorm = 0;
                 /*          -======+
                  *        //|    //|
                  *      + ======-  |
@@ -305,10 +261,10 @@ public class TrilinearFieldAveraging3D implements FieldAveraging
                 smoothEnergy[n] += sw * wnorm;
                 sw *= 2;
                 for (int j = 0; j < 3; j++) {
-                    gradient[cnOff + i + 9 + j] += sw * w[j];
-                    gradient[cnOff + i + 6 + j] -= sw * w[j];
-                    gradient[cnOff + i + 3 + j] -= sw * w[j];
-                    gradient[cnOff + i + j] += sw * w[j];
+                    gradient[cnOff + i + 9 + j] += sw * w[j] * dw;
+                    gradient[cnOff + i + 6 + j] -= sw * w[j] * dw;
+                    gradient[cnOff + i + 3 + j] -= sw * w[j] * dw;
+                    gradient[cnOff + i + j] += sw * w[j] * dw;
                 }
             }
             /*         -======+
@@ -320,7 +276,7 @@ public class TrilinearFieldAveraging3D implements FieldAveraging
              *      +=======-
              */
             for (int i = 0; i < 12; i += 6) {
-                double wnorm = 0;
+                float wnorm = 0;
                 for (int j = 0; j < 3; j++) {
                     w[j] = point[cnOff + i + 15 + j] - point[cnOff + i + 12 + j] - point[cnOff + i + 3 + j] + point[cnOff + i + j];
                     wnorm += w[j] * w[j];
@@ -332,10 +288,10 @@ public class TrilinearFieldAveraging3D implements FieldAveraging
                 smoothEnergy[n] += sw * wnorm;
                 sw *= 2;
                 for (int j = 0; j < 3; j++) {
-                    gradient[cnOff + i + 15 + j] += sw * w[j];
-                    gradient[cnOff + i + 12 + j] -= sw * w[j];
-                    gradient[cnOff + i + 3 + j] -= sw * w[j];
-                    gradient[cnOff + i + j] += sw * w[j];
+                    gradient[cnOff + i + 15 + j] += sw * w[j] * dw;
+                    gradient[cnOff + i + 12 + j] -= sw * w[j] * dw;
+                    gradient[cnOff + i + 3 + j] -= sw * w[j] * dw;
+                    gradient[cnOff + i + j] += sw * w[j] * dw;
                 }
                 /*         + ---- +
                  *       //||    //||
@@ -347,7 +303,7 @@ public class TrilinearFieldAveraging3D implements FieldAveraging
                  */
             }
             for (int i = 0; i < 6; i += 3) {
-                double wnorm = 0;
+                float wnorm = 0;
                 for (int j = 0; j < 3; j++) {
                     w[j] = point[cnOff + i + 18 + j] - point[cnOff + i + 12 + j] - point[cnOff + i + 6 + j] + point[cnOff + i + j];
                     wnorm += w[j] * w[j];
@@ -359,47 +315,41 @@ public class TrilinearFieldAveraging3D implements FieldAveraging
                 smoothEnergy[n] += sw * wnorm;
                 sw *= 2;
                 for (int j = 0; j < 3; j++) {
-                    gradient[cnOff + i + 18 + j] += sw * w[j];
-                    gradient[cnOff + i + 12 + j] -= sw * w[j];
-                    gradient[cnOff + i + 6 + j] -= sw * w[j];
-                    gradient[cnOff + i + j] += sw * w[j];
+                    gradient[cnOff + i + 18 + j] += sw * w[j] * dw;
+                    gradient[cnOff + i + 12 + j] -= sw * w[j] * dw;
+                    gradient[cnOff + i + 6 + j] -= sw * w[j] * dw;
+                    gradient[cnOff + i + j] += sw * w[j] * dw;
                 }
             }
 
-            smoothEnergy[n] *= deformationWeight / nCtrls;
+            smoothEnergy[n] *= dw;
         }
 
-        for (int i = 0; i < gradient.length; i++) {
-            gradient[i] *= deformationWeight / nCtrls;
-        }
-
-        double outSmoothEnergy = 0;
+        float outSmoothEnergy = 0;
         for (int n = 0; n < N; n++) {
             outSmoothEnergy += smoothEnergy[n];
         }
-        //outSmoothEnergy /= (double)N;
-
         return outSmoothEnergy;
     }
 
-    private double computeVolumeDeformationValGrad(float[] point, float[] gradient)
+    private float computeVolumeDeformationValGrad(float[] point, float[] gradient)
     {
         if (volumeWeight == 0) {
             return 0;
         }
-        double[] en = new double[N];
-        double v;
-        double[] x70 = new double[3];
-        double[] x10 = new double[3];
-        double[] x35 = new double[3];
-        double[] x40 = new double[3];
-        double[] x56 = new double[3];
-        double[] x20 = new double[3];
-        double[] x63 = new double[3];
-        double[] dA0, dA1, dA2, dB0, dB1, dB2, dC0, dC1, dC2;
-        double c;
+        float[] en = new float[N];
+        float v;
+        float[] x70 = new float[3];
+        float[] x10 = new float[3];
+        float[] x35 = new float[3];
+        float[] x40 = new float[3];
+        float[] x56 = new float[3];
+        float[] x20 = new float[3];
+        float[] x63 = new float[3];
+        float[] dA0, dA1, dA2, dB0, dB1, dB2, dC0, dC1, dC2;
+        float c;
 
-        for (int n = 0, nOff = 0; n < N; n++, nOff += 3 * nCtrls) {
+        for (int n = 0, nOff = 0; n < N; n++, nOff += 3 * nCtrl) {
             v = computeTrilinearVolume(n, point);
             en[n] = (v - vol0[n]) * (v - vol0[n]) / nAvgs;
 
@@ -426,29 +376,33 @@ public class TrilinearFieldAveraging3D implements FieldAveraging
             dC1 = dTripleProduct(x70, x20, x63, 1);
             dC2 = dTripleProduct(x70, x20, x63, 2);
 
-            c = volumeWeight * 2 * (v - vol0[n]) / (6.0 * nAvgs);
+            c = volumeWeight * 2 * (v - vol0[n]) / (6.0f * nAvgs);
             for (int m = 0; m < 3; m++) {
-                gradient[nOff + 3 * 0 + m] += (float) (c * (-dA0[m] - dA1[m] - dB0[m] - dB1[m] - dC0[m] - dC1[m]));
-                gradient[nOff + 3 * 1 + m] += (float) (c * (dA1[m]));
-                gradient[nOff + 3 * 2 + m] += (float) (c * (dC1[m]));
-                gradient[nOff + 3 * 3 + m] += (float) (c * (dA2[m] - dC2[m]));
-                gradient[nOff + 3 * 4 + m] += (float) (c * (dB1[m]));
-                gradient[nOff + 3 * 5 + m] += (float) (c * (-dA2[m] + dB2[m]));
-                gradient[nOff + 3 * 6 + m] += (float) (c * (-dB2[m] + dC2[m]));
-                gradient[nOff + 3 * 7 + m] += (float) (c * (dA0[m] + dB0[m] + dC0[m]));
+                gradient[nOff + 3 * 0 + m] += c * (-dA0[m] - dA1[m] - dB0[m] - dB1[m] - dC0[m] - dC1[m]);
+                gradient[nOff + 3 * 1 + m] += c * (dA1[m]);
+                gradient[nOff + 3 * 2 + m] += c * (dC1[m]);
+                gradient[nOff + 3 * 3 + m] += c * (dA2[m] - dC2[m]);
+                gradient[nOff + 3 * 4 + m] += c * (dB1[m]);
+                gradient[nOff + 3 * 5 + m] += c * (-dA2[m] + dB2[m]);
+                gradient[nOff + 3 * 6 + m] += c * (-dB2[m] + dC2[m]);
+                gradient[nOff + 3 * 7 + m] += c * (dA0[m] + dB0[m] + dC0[m]);
             }
         }
 
-        double outEn = 0;
+        float outEn = 0;
         for (int n = 0; n < N; n++) {
             outEn += en[n];
         }
         return volumeWeight * outEn;
     }
 
-    private double computeMatchValGrad(float[] point, float[] gradient)
+    private float computeMatchValGrad(float[] point, float[] gradient)
     {
-        double en = 0;
+        float en = 0;
+        for (int i = 0; i < gradient.length; i++) {
+            gradient[i] = 0;
+        }
+
         ComputeValGrad[] computeThreads = new ComputeValGrad[nThreads];
         Thread[] workThreads = new Thread[nThreads];
         for (int iThread = 0; iThread < nThreads; iThread++) {
@@ -484,18 +438,10 @@ public class TrilinearFieldAveraging3D implements FieldAveraging
         matchEnergy = 0;
         deformationEnergy = 0;
         volumeEnergy = 0;
-        objectVolumeEnergy = 0;
-        for (int i = 0; i < gradient.length; i++) {
-            gradient[i] = matchGradient[i] = deformationGradient[i] = 0;
-        }
 
-        matchEnergy = computeMatchValGrad(point, matchGradient);
-        deformationEnergy = computeDeformationValGrad(point, deformationGradient);
-        volumeEnergy = computeVolumeDeformationValGrad(point, deformationGradient);
-
-        for (int i = 0; i < gradient.length; i++) {
-            gradient[i] = deformationGradient[i] + matchGradient[i];
-        }
+        matchEnergy = computeMatchValGrad(point, gradient);
+        deformationEnergy = computeDeformationValGrad(point, gradient);
+        volumeEnergy = computeVolumeDeformationValGrad(point, gradient);
 
         //        System.out.printf("  matchEnergy = %8.3f   deformationEnergy = %8.3f    volumeEnergy = %8.3f     total energy = %8.3f%n",
         //                         matchEnergy, deformationEnergy, volumeEnergy, matchEnergy + deformationEnergy + volumeEnergy);
@@ -505,70 +451,25 @@ public class TrilinearFieldAveraging3D implements FieldAveraging
         return matchEnergy + deformationEnergy + volumeEnergy;
     }
 
-    public void setDeformationWeight(float deformationWeight)
-    {
-        this.deformationWeight = deformationWeight;
-    }
-
-    public void setVolumeWeight(float volumeWeight)
-    {
-        this.volumeWeight = volumeWeight;
-    }
-
-    public void setNThreads(int nThreads)
-    {
-        this.nThreads = nThreads;
-    }
-
-    public double getDeformationEnergy()
-    {
-        return deformationEnergy;
-    }
-
-    public float[] getDeformationGradient()
-    {
-        return deformationGradient;
-    }
-
-    public double getVolumeEnergy()
-    {
-        return volumeEnergy;
-    }
-
-    public double getMatchEnergy()
-    {
-        return matchEnergy;
-    }
-
-    public int getEvaluations()
-    {
-        return evaluations;
-    }
-
-    public long getTotalMillis()
-    {
-        return totalMillis;
-    }
-
     public void resetTimer()
     {
         totalMillis = 0;
         evaluations = 0;
     }
 
-    public static double computeTrilinearVolume(int n, float[] coords)
+    public static float computeTrilinearVolume(int n, float[] coords)
     {
         float[] tmp = new float[24];
         int nOff = n * 24;
         for (int i = 0; i < tmp.length; i++) {
             tmp[i] = coords[nOff + i];
         }
-        return GeometricVolumes.hexahedronVolume(tmp);
+        return (float)GeometricVolumes.hexahedronVolume(tmp);
     }
 
-    private double[] dTripleProduct(double[] a, double[] b, double[] c, int k)
+    private float[] dTripleProduct(float[] a, float[] b, float[] c, int k)
     {
-        double[] out = new double[3];
+        float[] out = new float[3];
         switch (k) {
             case 0:
                 out[0] = b[1] * c[2] - c[1] * b[2];
@@ -588,15 +489,4 @@ public class TrilinearFieldAveraging3D implements FieldAveraging
         }
         return out;
     }
-
-    public String[] getVarNames()
-    {
-        return new String[]{"matchEnergy", "deformationEnergy", "volumeEnergy"};
-    }
-
-    public double[] getVariables()
-    {
-        return new double[]{matchEnergy, deformationEnergy, volumeEnergy};
-    }
-
 }

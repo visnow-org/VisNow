@@ -189,17 +189,19 @@ public class SplineValueGradient
         return vals;
     }
     
-    public static float[] getSplineValues(DataArray tArr, int[] dims, float[] origin, float[][] invAffine, int veclen, float[] coords)
+    public static float[] getSplineValues(DataArray tArr, int[] dims, float[] origin, 
+                                          float[][] invAffine, int veclen, float[] coords)
     {
         return getSplineValues(tArr.getRawFloatArray().getData(), dims, origin, invAffine, veclen, coords);
     }
 
-    public static double getSplineValueGradient(DataArray tArr, int d0, int d1, int d2, float[] coords, float[] gradient)
+    public static float getSplineValueGradient(DataArray tArr, int d0, int d1, int d2, 
+                                                float[] coords, float[] gradient)
     {
         float u = coords[0];
         float v = coords[1];
         float w = coords[2];
-        double val = 0;
+        float val = 0;
         for (int i = 0; i < gradient.length; i++)
             gradient[i] = 0;
         int off1 = d0;
@@ -282,6 +284,210 @@ public class SplineValueGradient
                     gradient[2] += 2 * t * vu * vv * dw;
                 }
             }
+        }
+        return val;
+    }
+
+    public static float getSplineValueGradient(float[] target, int[] tDims, 
+                                               float[] coords, float[] gradient)
+    {
+        float u = coords[0];
+        float v = coords[1];
+        float w = coords[2];
+        float val = 0;
+        for (int i = 0; i < gradient.length; i++) {
+            gradient[i] = 0;
+        }
+        int off1 = tDims[0];
+        int off2 = tDims[0] * tDims[1];
+        int i = min(max((int) u, 0), tDims[0] - 1);
+        u -= i;
+        int j = min(max((int) v, 0), tDims[1] - 1);
+        v -= j;
+        int k = min(max((int) w, 0), tDims[2] - 1);
+        w -= k;
+        int il = -1;// if (i == 0) il = 0;
+        int jl = -1;// if (j == 0) jl = 0;
+        int kl = -1;// if (k == 0) kl = 0;
+        int iu = 3;// if (i + iu > tDims[0])  iu = tDims[0] - i;
+        int ju = 3;// if (j + ju > tDims[1])  ju = tDims[1] - j;
+        int ku = 3;// if (k + ku > tDims[2])  ku = tDims[2] - k;
+        float vu = 0, vv = 0, vw = 0;
+        float du = 0, dv = 0, dw = 0;
+        for (int k1 = kl; k1 < ku; k1++) {
+            switch (k1) {
+                case -1:
+                    vw = ((-.5f * w + 1.0f) * w - .5f) * w;
+                    dw = (-1.5f * w + 2.0f) * w - .5f;
+                    break;
+                case 0:
+                    vw = (1.5f * w - 2.5f) * w * w + 1.f;
+                    dw = (4.5f * w - 5.0f) * w;
+                    break;
+                case 1:
+                    vw = ((-1.5f * w + 2.f) * w + .5f) * w;
+                    dw = (-4.5f * w + 4.f) * w + .5f;
+                    break;
+                case 2:
+                    vw = (.5f * w - .5f) * w * w;
+                    dw = (1.5f * w - 1.f) * w;
+                    break;
+            }
+            for (int j1 = jl; j1 < ju; j1++) {
+                switch (j1) {
+                    case -1:
+                        vv = ((-.5f * v + 1.0f) * v - .5f) * v;
+                        dv = (-1.5f * v + 2.0f) * v - .5f;
+                        break;
+                    case 0:
+                        vv = (1.5f * v - 2.5f) * v * v + 1.f;
+                        dv = (4.5f * v - 5.0f) * v;
+                        break;
+                    case 1:
+                        vv = ((-1.5f * v + 2.f) * v + .5f) * v;
+                        dv = (-4.5f * v + 4.f) * v + .5f;
+                        break;
+                    case 2:
+                        vv = (.5f * v - .5f) * v * v;
+                        dv = (1.5f * v - 1.f) * v;
+                        break;
+                }
+                for (int i1 = il; i1 < iu; i1++) {
+                    switch (i1) {
+                        case -1:
+                            vu = ((-.5f * u + 1.0f) * u - .5f) * u;
+                            du = (-1.5f * u + 2.0f) * u - .5f;
+                            break;
+                        case 0:
+                            vu = (1.5f * u - 2.5f) * u * u + 1.f;
+                            du = (4.5f * u - 5.0f) * u;
+                            break;
+                        case 1:
+                            vu = ((-1.5f * u + 2.f) * u + .5f) * u;
+                            du = (-4.5f * u + 4.f) * u + .5f;
+                            break;
+                        case 2:
+                            vu = (.5f * u - .5f) * u * u;
+                            du = (1.5f * u - 1.f) * u;
+                            break;
+                    }
+                    float t = target[max(0, min(k + k1, tDims[2] - 1)) * off2 + 
+                                      max(0, min(j + j1, tDims[1] - 1)) * off1 +
+                                      max(0, min(i + i1, tDims[0] - 1))];
+                    val += (t * (vu * (vv * vw)));
+                    gradient[0] += (2.0 * (t * (du * (vv * vw))));
+                    gradient[1] += (2.0 * (t * (vu * (dv * vw))));
+                    gradient[2] += (2.0 * (t * (vu * (vv * dw))));
+                }
+            }
+        }
+        return val;
+    }
+
+    public static float getSplineValueGradient2D(float[] target, int[] tDims, 
+                                                  float[] coords, float[] gradient)
+    {
+        float u = coords[0];
+        float v = coords[1];
+        float val = 0;
+        for (int i = 0; i < gradient.length; i++) {
+            gradient[i] = 0;
+        }
+        int off1 = tDims[0];
+        int i = min(max((int) u, 0), tDims[0] - 1);
+        u -= i;
+        int j = min(max((int) v, 0), tDims[1] - 1);
+        v -= j;
+        int il = -1;// if (i == 0) il = 0;
+        int jl = -1;// if (j == 0) jl = 0;
+        int iu = 3;// if (i + iu > tDims[0])  iu = tDims[0] - i;
+        int ju = 3;// if (j + ju > tDims[1])  ju = tDims[1] - j;
+        float vu = 0, vv = 0;
+        float du = 0, dv = 0;
+        for (int j1 = jl; j1 < ju; j1++) {
+            switch (j1) {
+                case -1:
+                    vv = ((-.5f * v + 1.0f) * v - .5f) * v;
+                    dv = (-1.5f * v + 2.0f) * v - .5f;
+                    break;
+                case 0:
+                    vv = (1.5f * v - 2.5f) * v * v + 1.f;
+                    dv = (4.5f * v - 5.0f) * v;
+                    break;
+                case 1:
+                    vv = ((-1.5f * v + 2.f) * v + .5f) * v;
+                    dv = (-4.5f * v + 4.f) * v + .5f;
+                    break;
+                case 2:
+                    vv = (.5f * v - .5f) * v * v;
+                    dv = (1.5f * v - 1.f) * v;
+                    break;
+            }
+            for (int i1 = il; i1 < iu; i1++) {
+                switch (i1) {
+                    case -1:
+                        vu = ((-.5f * u + 1.0f) * u - .5f) * u;
+                        du = (-1.5f * u + 2.0f) * u - .5f;
+                        break;
+                    case 0:
+                        vu = (1.5f * u - 2.5f) * u * u + 1.f;
+                        du = (4.5f * u - 5.0f) * u;
+                        break;
+                    case 1:
+                        vu = ((-1.5f * u + 2.f) * u + .5f) * u;
+                        du = (-4.5f * u + 4.f) * u + .5f;
+                        break;
+                    case 2:
+                        vu = (.5f * u - .5f) * u * u;
+                        du = (1.5f * u - 1.f) * u;
+                        break;
+                }
+                float t = target[max(0, min(j + j1, tDims[1] - 1)) * off1 + 
+                                  max(0, min(i + i1, tDims[0] - 1))];
+                val += (t * (vu * vv));
+                gradient[0] += (2.0 * (t * (du * vv)));
+                gradient[1] += (2.0 * (t * (vu * dv)));
+            }
+        }
+        return val;
+    }
+
+    public static float getSplineValueGradient1D(float[] target, int[] tDims, 
+                                                  float coord, float[] gradient)
+    {
+        float u = coord;
+        float val = 0;
+        for (int i = 0; i < gradient.length; i++) {
+            gradient[i] = 0;
+        }
+        int i = min(max((int) u, 0), tDims[0] - 1);
+        u -= i;
+        int il = -1;// if (i == 0) il = 0;
+        int iu = 3;// if (i + iu > tDims[0])  iu = tDims[0] - i;
+        float vu = 0;
+        float du = 0;
+        for (int i1 = il; i1 < iu; i1++) {
+            switch (i1) {
+                case -1:
+                    vu = ((-.5f * u + 1.0f) * u - .5f) * u;
+                    du = (-1.5f * u + 2.0f) * u - .5f;
+                    break;
+                case 0:
+                    vu = (1.5f * u - 2.5f) * u * u + 1.f;
+                    du = (4.5f * u - 5.0f) * u;
+                    break;
+                case 1:
+                    vu = ((-1.5f * u + 2.f) * u + .5f) * u;
+                    du = (-4.5f * u + 4.f) * u + .5f;
+                    break;
+                case 2:
+                    vu = (.5f * u - .5f) * u * u;
+                    du = (1.5f * u - 1.f) * u;
+                    break;
+            }
+            float t = target[max(0, min(i + i1, tDims[0] - 1))];
+            val += t * vu;
+            gradient[0] += (2.0 * (t * du));
         }
         return val;
     }

@@ -50,7 +50,7 @@ import pl.edu.icm.jscic.dataarrays.DataArrayType;
 import pl.edu.icm.jscic.utils.SliceUtils;
 import pl.edu.icm.visnow.geometries.objects.generics.OpenBranchGroup;
 import pl.edu.icm.visnow.geometries.parameters.ComponentColorMap;
-import pl.edu.icm.visnow.lib.utils.RegularFieldToIrregularField;
+import pl.edu.icm.visnow.lib.utils.field.RegularFieldToIrregularField;
 
 /**
  *

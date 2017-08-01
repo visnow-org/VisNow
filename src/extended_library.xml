@@ -65,6 +65,7 @@
         <core package="pl.edu.icm.visnow.lib.basic.filters.Triangulation"/>
         <core package="pl.edu.icm.visnow.lib.basic.filters.Boundaries"/>
         <core package="pl.edu.icm.visnow.lib.basic.filters.ClearMaskedOutNodes"/>
+        <core package="pl.edu.icm.visnow.lib.basic.filters.GeometricCrop"/>
     </folder>
     <folder name="data filters" autohelpfile="pl.edu.icm.visnow.lib.basic.filters.help_folder_data.html" autosort="yes">
         <core package="pl.edu.icm.visnow.lib.basic.filters.ComponentCalculator"/>
@@ -88,6 +89,7 @@
         <core package="pl.edu.icm.visnow.lib.basic.filters.LocalOperations"/>
         <core package="pl.edu.icm.visnow.lib.basic.filters.IntensityEqualizer"/>
         <core package="pl.edu.icm.visnow.lib.basic.filters.SmoothDown"/>
+        <core package="pl.edu.icm.visnow.lib.basic.filters.GaussAverageDown"/>
         <core package="pl.edu.icm.visnow.lib.basic.filters.PeronaMalikDiffusion"/>
     </folder>
     <folder name="3D field mappers" autohelpfile="pl.edu.icm.visnow.lib.basic.mappers.help_folder_3d.html" autosort="yes">
@@ -103,6 +105,7 @@
         <core package="pl.edu.icm.visnow.lib.basic.mappers.SurfaceComponents"/>
         <core package="pl.edu.icm.visnow.lib.basic.mappers.VolumeRenderer"/>
         <core package="pl.edu.icm.visnow.lib.basic.mappers.PlanarSlice"/>
+        <core package="pl.edu.icm.visnow.lib.basic.mappers.ObjectFlow"/>
         <core package="pl.edu.icm.visnow.lib.basic.mappers.RegularFieldSlice"/>
         <core package="pl.edu.icm.visnow.lib.basic.mappers.InterpolatedSlice"/>
         <core package="pl.edu.icm.visnow.lib.basic.mappers.VectorFieldDisplacement"/>

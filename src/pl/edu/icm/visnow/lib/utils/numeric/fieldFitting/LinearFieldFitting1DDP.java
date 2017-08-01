@@ -36,7 +36,6 @@
  exception statement from your version. */
 package pl.edu.icm.visnow.lib.utils.numeric.fieldFitting;
 
-import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.visnow.lib.utils.numeric.splines.SplineValueGradientDP;
 
 /**
@@ -44,48 +43,20 @@ import pl.edu.icm.visnow.lib.utils.numeric.splines.SplineValueGradientDP;
  * @author Krzysztof S. Nowinski
  * University of Warsaw, ICM
  */
-public class LinearFieldFitting1DDP implements FieldFittingDP
+public class LinearFieldFitting1DDP extends FieldFittingDP
 {
-    protected int nThreads = 1;
-    protected int[] srcDims;
-    protected double[] source;
-    protected int[] tDims;
-    protected double[] target;
-    protected double deformationWeight = 10;
-    protected double volumeWeight = .1f;
-    protected int nCtrls = 4, nSrcs;
-    protected double[] matchGradient;
-    protected double[] deformationGradient;
-    protected double matchEnergy, deformationEnergy, volumeEnergy;
-    protected boolean gdebug = false;
-    protected long totalMillis = 0;
-    protected int evaluations = 0;
-    protected int d0 = 0;
-    protected double[] spatialWeights = null;
 
-    public LinearFieldFitting1DDP(int[] srcDims, double[] source, int[] tDims, double[] target, int nThreads, double deformationWeight)
+    public LinearFieldFitting1DDP(int[] srcDims, double[] source, 
+                                  int[] trgDims, double[] target, 
+                                  int nThreads, double deformationWeight)
     {
-        if (srcDims == null || srcDims.length != 1 ||
-            source == null || source.length != srcDims[0]) {
-            return;
-        }
-        if (tDims == null || tDims.length != 1 ||
-            target == null || target.length != tDims[0]) {
-            return;
-        }
-        this.srcDims = srcDims;
-        nSrcs = srcDims[0];
-        this.source = source;
-        this.tDims = tDims;
-        this.target = target;
-        int gradSize = 2;
-        matchGradient = new double[gradSize];
-        deformationGradient = new double[gradSize];
-        d0 = tDims[0];
-        this.deformationWeight = deformationWeight;
-        this.nThreads = nThreads;
+        super(1, new int[]{2}, new double[2],
+                 srcDims, source, trgDims, target,
+                 null, nThreads, deformationWeight, 1, 1);
+        correctInput = true;
     }
 
+    @Override
     public double[] getDisplacedCoords(double[] coords)
     {
         double[] dispCoords = new double[source.length];
@@ -97,9 +68,6 @@ public class LinearFieldFitting1DDP implements FieldFittingDP
         return dispCoords;
     }
 
-    public void setSpatialWeights(float[] weights)
-    {
-    }
 
     private class ComputeValGrad implements Runnable
     {
@@ -126,6 +94,7 @@ public class LinearFieldFitting1DDP implements FieldFittingDP
             return matchValue;
         }
 
+        @Override
         public void run()
         {
             double pcoord;
@@ -139,7 +108,7 @@ public class LinearFieldFitting1DDP implements FieldFittingDP
             for (int k = 0; k < srcDims[0]; k++) {
                 double v = k / (srcDims[0] - 1.0);
                 pcoord = (1 - v) * coords[0] + v * coords[1];
-                double splineVal = SplineValueGradientDP.getSplineValueGradient1D(target, tDims, pcoord, splineGradient);
+                double splineVal = SplineValueGradientDP.getSplineValueGradient1D(target, trgDims, pcoord, splineGradient);
                 double srcVal = source[k];
                 matchValue += (splineVal - srcVal) * (splineVal - srcVal);
                 double s = splineGradient[0] * (splineVal - srcVal);
@@ -165,7 +134,7 @@ public class LinearFieldFitting1DDP implements FieldFittingDP
         }
         double w;
         double sw;
-        double dw = deformationWeight / (double) nCtrls;
+        double dw = deformationWeight / (double) nCtrl;
         double smoothEnergy = 0;
 
         double wnorm = 0;
@@ -189,8 +158,10 @@ public class LinearFieldFitting1DDP implements FieldFittingDP
         return smoothEnergy;
     }
 
+    @Override
     public double computeValGrad(double[] point, double[] gradient)
     {
+        ctrlCoords = point; 
         long t0 = System.currentTimeMillis();
         matchEnergy = 0;
         for (int i = 0; i < gradient.length; i++) {
@@ -204,10 +175,10 @@ public class LinearFieldFitting1DDP implements FieldFittingDP
             workThreads[iThread] = new Thread(computeThreads[iThread]);
             workThreads[iThread].start();
         }
-        for (int iThread = 0; iThread < workThreads.length; iThread++) {
+        for (Thread workThread : workThreads) {
             try {
-                workThreads[iThread].join();
-            } catch (Exception e) {
+                workThread.join();
+            }catch (InterruptedException e) {
             }
         }
         for (int iThread = 0; iThread < 1; iThread++) {
@@ -217,11 +188,11 @@ public class LinearFieldFitting1DDP implements FieldFittingDP
                 matchGradient[i] += thrGr[i];
             }
         }
-        matchEnergy /= nSrcs;
+        matchEnergy /= nSrc;
         deformationEnergy = computeDeformationValGrad(point, deformationGradient);
 
         for (int i = 0; i < gradient.length; i++) {
-            matchGradient[i] /= nSrcs;
+            matchGradient[i] /= nSrc;
             gradient[i] = deformationGradient[i] + matchGradient[i];
         }
 
@@ -231,65 +202,5 @@ public class LinearFieldFitting1DDP implements FieldFittingDP
         totalMillis += System.currentTimeMillis() - t0;
         return matchEnergy + deformationEnergy;
     }
-
-    public void setDeformationWeight(double deformationWeight)
-    {
-        this.deformationWeight = deformationWeight;
-    }
-
-    public void setVolumeWeight(double volumeWeight)
-    {
-        this.volumeWeight = volumeWeight;
-    }
-
-    public void setNThreads(int nThreads)
-    {
-        this.nThreads = nThreads;
-    }
-
-    public double getDeformationEnergy()
-    {
-        return deformationEnergy;
-    }
-
-    public double[] getDeformationGradient()
-    {
-        return deformationGradient;
-    }
-
-    public double getVolumeEnergy()
-    {
-        return volumeEnergy;
-    }
-
-    public double getMatchEnergy()
-    {
-        return matchEnergy;
-    }
-
-    public int getEvaluations()
-    {
-        return evaluations;
-    }
-
-    public long getTotalMillis()
-    {
-        return totalMillis;
-    }
-
-    public void resetTimer()
-    {
-        totalMillis = 0;
-        evaluations = 0;
-    }
-
-    public String[] getVarNames()
-    {
-        return new String[]{"matchEnergy", "deformationEnergy", "volumeEnergy"};
-    }
-
-    public double[] getVariables()
-    {
-        return new double[]{matchEnergy, deformationEnergy, volumeEnergy};
-    }
+    
 }

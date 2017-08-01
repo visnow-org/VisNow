@@ -44,37 +44,8 @@ import static org.apache.commons.math3.util.FastMath.*;
  * @author Krzysztof S. Nowinski
  * University of Warsaw, ICM
  */
-public class SplineFieldAveraging2DDP implements FieldAveragingDP
+public class SplineFieldAveraging2DDP extends FieldAveragingDP
 {
-
-    protected int[] ctrlDims;
-    protected int[] avgDims;
-    protected int density;
-    //protected short[] mask = null;
-    protected int[][] tDims;
-    protected double[][] targets;
-    protected double[][] coeffs = null;
-    protected double[][] dCoeffs = null;
-    protected double[][] d2Coeffs = null;
-    protected int nThreads = 2;
-    protected double deformationWeight = 10;
-    protected double volumeWeight = .1f;
-    protected int nCtrls, nCtrlsTotal;
-    protected int nAvgs;
-    protected double matchEnergy, deformationEnergy, volumeEnergy;
-    protected boolean gdebug = false;
-    protected long totalMillis = 0;
-    protected int evaluations = 0;
-    protected double shortNorm = 1.0 / Short.MAX_VALUE;
-    protected double[] vol0 = null;
-    protected int[][][] mBoxOff = new int[][][]{{{0, 2, 4, 6}, {1, 3, 5, 7}},
-                                                {{0, 1, 4, 5}, {2, 3, 6, 7}},
-                                                {{0, 1, 2, 3}, {4, 5, 6, 7}}};
-    protected int[][][] boxOff = new int[3][2][4];
-    protected double[] spatialWeights = null;
-    protected int N = 0;
-    protected double[] avgData;
-    protected double[] stddevData;
 
     /**
      * @param ctrlDims - dimensions of control points grid - ctrlDims.length must be 3
@@ -84,44 +55,13 @@ public class SplineFieldAveraging2DDP implements FieldAveragingDP
      * @param
      */
     public SplineFieldAveraging2DDP(int[] ctrlDims, int[] avgDims,
-                                    int[][] tDims, double[][] targets,
+                                    int[][] trgDims, double[][] targets,
                                     int nThreads,
                                     float deformationWeight, float volumeWeight)
     {
 
-        if (ctrlDims == null ||
-            avgDims == null || avgDims.length != 2 ||
-            tDims == null || targets == null ||
-            ctrlDims == null || ctrlDims.length != 2) {
-            return;
-        }
-        if (ceil((avgDims[0] - 1.) / (ctrlDims[0] - 1.)) != ceil((avgDims[1] - 1.) / (ctrlDims[1] - 1.))) {
-            return;
-        }
-
-        N = targets.length;
-
-        for (int n = 0; n < N; n++) {
-            if (tDims[n] == null || tDims[n].length != 2 || targets[n] == null || targets[n].length != tDims[n][0] * tDims[n][1]) {
-                return;
-            }
-        }
-
-        vol0 = new double[N];
-        for (int i = 0; i < N; i++) {
-            vol0[i] = 1;
-        }
-        this.ctrlDims = ctrlDims;
-        density = (int) (Math.ceil((avgDims[0] - 1.) / (ctrlDims[0] - 1.)));
-        nCtrls = ctrlDims[0] * ctrlDims[1];
-        nCtrlsTotal = N * nCtrls;
-        this.avgDims = avgDims;
-        nAvgs = avgDims[0] * avgDims[1];
-        avgData = new double[nAvgs];
-        stddevData = new double[nAvgs];
-
-        this.tDims = tDims;
-        this.targets = targets;
+        super(3, ctrlDims, avgDims, trgDims, targets, nThreads, 
+                 deformationWeight, volumeWeight);
         coeffs = new double[4][density + 1];
         dCoeffs = new double[4][density + 1];
         d2Coeffs = new double[4][density + 1];
@@ -157,10 +97,6 @@ public class SplineFieldAveraging2DDP implements FieldAveragingDP
                 }
             }
         }
-
-        this.nThreads = nThreads;
-        this.deformationWeight = deformationWeight;
-        this.volumeWeight = volumeWeight;
     }
 
     public SplineFieldAveraging2DDP(int[] ctrlDims,
@@ -187,10 +123,10 @@ public class SplineFieldAveraging2DDP implements FieldAveragingDP
             workThreads[iThread] = new Thread(computeThreads[iThread]);
             workThreads[iThread].start();
         }
-        for (int iThread = 0; iThread < workThreads.length; iThread++) {
+        for (Thread workThread : workThreads) {
             try {
-                workThreads[iThread].join();
-            } catch (Exception e) {
+                workThread.join();
+            }catch (InterruptedException e) {
             }
         }
         for (int iThread = 0; iThread < nThreads; iThread++) {
@@ -233,6 +169,7 @@ public class SplineFieldAveraging2DDP implements FieldAveragingDP
             return matchValue;
         }
 
+        @Override
         public void run()
         {
             double[] pcoord = new double[2];
@@ -263,7 +200,7 @@ public class SplineFieldAveraging2DDP implements FieldAveragingDP
                         for (int r = 0, l = (density * j + q) * avgDims[0] +
                             density * k; r < rx; r++, l++) {
                             meanVal = 0;
-                            for (int n = 0, nOff = 0; n < N; n++, nOff += 2 * nCtrls) {
+                            for (int n = 0, nOff = 0; n < N; n++, nOff += 2 * nCtrl) {
                                 for (int m = 0; m < pcoord.length; m++) {
                                     pcoord[m] = 0;
                                     for (int im = 0; im < 2; im++) {
@@ -299,13 +236,14 @@ public class SplineFieldAveraging2DDP implements FieldAveragingDP
                                         }
                                     }
                                 }
-                                splineVals[n] = SplineValueGradientDP.getSplineValueGradient2D(targets[n], tDims[n], pcoord, splineGrads[n]);
+                                splineVals[n] = SplineValueGradientDP.
+                                        getSplineValueGradient2D(targets[n], trgDims[n], pcoord, splineGrads[n]);
                                 meanVal += splineVals[n];
                             }
                             meanVal /= (double) N;
                             avgData[l] = meanVal;
                             double nrg = 0;
-                            for (int n = 0, nOff = 0; n < N; n++, nOff += 2 * nCtrls) {
+                            for (int n = 0, nOff = 0; n < N; n++, nOff += 2 * nCtrl) {
                                 nrg += (splineVals[n] - meanVal) * (splineVals[n] - meanVal) / (double) N;
                                 for (int jj = 0; jj < 4; jj++) {
                                     int jx = min(max(j + jj - 1, 0), ctrlDims[1] - 1);
@@ -348,10 +286,10 @@ public class SplineFieldAveraging2DDP implements FieldAveragingDP
         double[] w = new double[2];
         int s0 = 2 * ctrlDims[0];
         double sw;
-        double dw = deformationWeight / (double) nCtrls;
+        double dw = deformationWeight / (double) nCtrl;
         double[] smoothEnergy = new double[N];
 
-        for (int n = 0, cnOff = 0; n < N; n++, cnOff += 2 * nCtrls) {
+        for (int n = 0, cnOff = 0; n < N; n++, cnOff += 2 * nCtrl) {
             smoothEnergy[n] = 0;
 
             // d2v/dx2
@@ -594,7 +532,7 @@ public class SplineFieldAveraging2DDP implements FieldAveragingDP
         int l, l1, l2, l3;
         double[] w = new double[4];
 
-        for (int n = 0, nOff = 0; n < N; n++, nOff += 2 * nCtrls) {
+        for (int n = 0, nOff = 0; n < N; n++, nOff += 2 * nCtrl) {
             en[n] = 0;
             for (int j = 0; j < ctrlDims[1] - 1; j++) {
                 for (int k = 0; k < ctrlDims[0] - 1; k++) {
@@ -610,10 +548,10 @@ public class SplineFieldAveraging2DDP implements FieldAveragingDP
 
                     det = 0.5 * (w[0] * w[1] - w[2] * w[3]);
                     v = (det >= 0 ? det : (-det));
-                    en[n] += (v - vol0[n]) * (v - vol0[n]) / nCtrls;
+                    en[n] += (v - vol0[n]) * (v - vol0[n]) / nCtrl;
 
                     //grad
-                    dif = volumeWeight * (v - vol0[n]) / nCtrls;
+                    dif = volumeWeight * (v - vol0[n]) / nCtrl;
                     dif = (det >= 0 ? dif : (-dif));
 
                     gradient[nOff + l] -= dif * w[1];
@@ -644,7 +582,7 @@ public class SplineFieldAveraging2DDP implements FieldAveragingDP
         }
         double[] pcoord = new double[2];
 
-        for (int n = 0, nOff = 0, nOff2 = 0; n < N; n++, nOff += 2 * nCtrls, nOff2 += 2 * nData) {
+        for (int n = 0, nOff = 0, nOff2 = 0; n < N; n++, nOff += 2 * nCtrl, nOff2 += 2 * nData) {
             for (int j = 0; j < ctrlDims[1] - 1; j++) {
                 for (int k = 0; k < ctrlDims[0] - 1; k++) {
                     int qx = density;
@@ -698,7 +636,7 @@ public class SplineFieldAveraging2DDP implements FieldAveragingDP
         for (int i = 0; i < dispCoords.length; i++) {
             dispCoords[i] = 0;
         }
-        int nOff = 2 * n * nCtrls;
+        int nOff = 2 * n * nCtrl;
         double[] pcoord = new double[2];
         for (int j = 0; j < ctrlDims[1] - 1; j++) {
             for (int k = 0; k < ctrlDims[0] - 1; k++) {
@@ -745,94 +683,4 @@ public class SplineFieldAveraging2DDP implements FieldAveragingDP
         return dispCoords;
     }
 
-    public double[] getAverageData()
-    {
-        return avgData;
-    }
-
-    public double[] getEnergyData()
-    {
-        return stddevData;
-    }
-
-    public double[] getTargetData(int n)
-    {
-        return targets[n];
-    }
-
-    public int[] getTargetDataDims(int n)
-    {
-        return tDims[n];
-    }
-
-    public void setDeformationWeight(double deformationWeight)
-    {
-        this.deformationWeight = deformationWeight;
-    }
-
-    public void setVolumeWeight(double volumeWeight)
-    {
-        this.volumeWeight = volumeWeight;
-    }
-
-    public void setNThreads(int nThreads)
-    {
-        this.nThreads = nThreads;
-    }
-
-    public double getDeformationEnergy()
-    {
-        return deformationEnergy;
-    }
-
-    public double getVolumeEnergy()
-    {
-        return volumeEnergy;
-    }
-
-    public double getMatchEnergy()
-    {
-        return matchEnergy;
-    }
-
-    public void setGdebug(boolean gdebug)
-    {
-        this.gdebug = gdebug;
-    }
-
-    public int getEvaluations()
-    {
-        return evaluations;
-    }
-
-    public long getTotalMillis()
-    {
-        return totalMillis;
-    }
-
-    public void resetTimer()
-    {
-        totalMillis = 0;
-        evaluations = 0;
-    }
-
-    public void setSpatialWeights(double[] weights)
-    {
-        if (weights == null || weights.length != ctrlDims[0] * ctrlDims[1]) {
-            this.spatialWeights = null;
-            return;
-        }
-
-        this.spatialWeights = weights;
-    }
-
-    public String[] getVarNames()
-    {
-        return new String[]{"matchEnergy", "deformationEnergy", "volumeEnergy"};
-    }
-
-    public double[] getVariables()
-    {
-        return new double[]{matchEnergy, deformationEnergy, volumeEnergy};
-    }
 }

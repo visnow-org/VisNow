@@ -36,48 +36,169 @@
  exception statement from your version. */
 package pl.edu.icm.visnow.lib.utils.numeric.fieldAveraging;
 
-import pl.edu.icm.jscic.dataarrays.DataArray;
+import java.util.HashMap;
+import java.util.Map;
 import pl.edu.icm.visnow.lib.utils.numeric.minimization.GradVal;
 
 /**
  *
  ** @author Krzysztof S. Nowinski, University of Warsaw ICM
  */
-public interface FieldAveraging extends GradVal
+public abstract class FieldAveraging implements GradVal
 {
+    protected boolean     correctInput = false;
+    protected float       volumeWeight = .1f;
+    protected float       deformationWeight = 10;
+    protected float[]     spatialWeights;
+    protected boolean     gdebug = false;
+    protected int         nThreads = 1;
+    protected int[][]     trgDims;
+    protected float[][]   targets;
+    protected int[]       ctrlDims;
+    protected int[]       avgDims;
+    protected int         nAvg;
+    protected float[]     vol0 = null;
+    protected Map<String, Double> variables = new HashMap<>();
+    protected long        totalMillis = 0;
+    protected int         evaluations = 0;
+    protected int         nCtrl, nCtrlTotal;
+    protected int         density;
+    protected int         nAvgs;
+    protected float       matchEnergy, deformationEnergy, volumeEnergy;
 
-    double computeValGrad(float[] point, float[] gradient);
+    protected int N = 0;
+    protected float[]     avgData;
+    protected float[]     stddevData;
+    protected int[][][]   mBoxOff = new int[][][]{{{0, 2, 4, 6}, {1, 3, 5, 7}},
+                                                {{0, 1, 4, 5}, {2, 3, 6, 7}},
+                                                {{0, 1, 2, 3}, {4, 5, 6, 7}}};
+    protected int[][][]   boxOff = new int[3][2][4];
 
-    double getDeformationEnergy();
+    protected float[][]   coeffs = null;
+    protected float[][]   dCoeffs = null;
+    protected float[][]   d2Coeffs = null;
+    
+    
+    protected float     shortNorm = 1;
+    
+    public FieldAveraging(int       problemDim,
+                            int[]     ctrlDims, int[]      avgDims,
+                            int[][]   trgDims,  float[][] targets,
+                            int nThreads,
+                            float    deformationWeight, float volumeWeight)
+    {
+        if (ctrlDims == null || ctrlDims.length != problemDim)
+            return;
+        density = (int) (Math.ceil((avgDims[0] - 1.) / (ctrlDims[0] - 1.)));
+        shortNorm = (float)(Short.MAX_VALUE) / density;
+        for (int i = 1; i < problemDim; i++) 
+            if (Math.ceil((avgDims[0] - 1.) / (ctrlDims[0] - 1.)) != density)
+                return;
+        N = targets.length;
+        vol0 = new float[N];
+        for (int n = 0; n < N; n++) {
+            if (trgDims[n] == null || trgDims[n].length != problemDim)
+                return;
+            int nTrg = 1;
+            for (int i = 0; i < problemDim; i++)
+                nTrg *= trgDims[n][i];
+            if (targets[n] == null || targets[n].length != nTrg)
+                return;
+            vol0[n] = 1;
+        }
+        
+        this.ctrlDims = ctrlDims;
+        this.avgDims = avgDims;
+        nCtrl = 1;
+        for (int i = 0; i < problemDim; i++) {
+            nCtrl *= ctrlDims[i];
+            nAvg *= avgDims[i];
+        }
+        nCtrlTotal = N * nCtrl;
+        avgData = new float[nAvgs];
+        stddevData = new float[nAvgs];
+        this.trgDims = trgDims;
+        this.targets = targets;
+        this.nThreads = nThreads;
+        this.deformationWeight = deformationWeight;
+        this.volumeWeight = volumeWeight;
+        this.vol0 = vol0;
+    }
 
-    float[] getDeformationGradient();
+    public abstract double computeValGrad(float[] point, float[] gradient);
 
-    float[] getDisplacedCoords(int nn, float[] coords, int scale);
 
-    float[] getFullDisplacedCoords(float[] ctrlCoords);
+    public abstract float[] getDisplacedCoords(int nn, float[] coords, int scale);
 
-    int getEvaluations();
+    public abstract float[] getFullDisplacedCoords(float[] ctrlCoords);
 
-    double getMatchEnergy();
+    public float[] getAverageData()
+    {
+        return avgData;
+    }
 
-    long getTotalMillis();
+    public float[] getTargetData(int n)
+    {
+        return targets[n];
+    }
 
-    double getVolumeEnergy();
+    public int[] getTargetDataDims(int n)
+    {
+        return trgDims[n];
+    }
+    
+    @Override
+    public Map<String, Double> getVariables()
+    {
+        return variables;
+    }
+    
+    @Override
+    public void setNThreads(int nThreads)
+    {
+        this.nThreads = nThreads;
+    }
 
-    void resetTimer();
+    public float getVolumeEnergy()
+    {
+        return volumeEnergy;
+    }
+    public long getTotalMillis() {
+        return totalMillis;
+    }
 
-    void setDeformationWeight(float deformationWeight);
+    public int getEvaluations() {
+        return evaluations;
+    }
 
-    void setNThreads(int nThreads);
+    public void resetTimer()
+    {
+        totalMillis = 0;
+        evaluations = 0;
+    }
 
-    void setVolumeWeight(float volumeWeight);
+    public void setDeformationWeight(float deformationWeight) {
+        this.deformationWeight = deformationWeight;
+    }
 
-    float[] getAverageData();
+    public void setVolumeWeight(float volumeWeight)
+    {
+        this.volumeWeight = volumeWeight;
+    }
 
-    float[] getEnergyData();
+    public void setSpatialWeights(float[] weights) 
+    {
+        spatialWeights = weights;
+    }
 
-    DataArray getTargetData(int n);
+    public void setGdebug(boolean gdebug) {
+        this.gdebug = gdebug;
+    }
+    
 
-    int[] getTargetDataDims(int n);
+    public float getMatchEnergy()
+    {
+        return matchEnergy;
+    }
 
 }

@@ -36,6 +36,8 @@
  exception statement from your version. */
 package pl.edu.icm.visnow.lib.utils.numeric.minimization;
 
+import java.util.Map;
+
 /**
  *
  * @author know
@@ -55,7 +57,5 @@ public interface GradValDP
 
     public void setNThreads(int nThreads);
 
-    public String[] getVarNames();
-
-    public double[] getVariables();
+    public Map<String, Double> getVariables();
 }

@@ -61,8 +61,8 @@ import pl.edu.icm.jlargearrays.FloatLargeArray;
 import pl.edu.icm.visnow.geometries.parameters.RenderingParams;
 import static pl.edu.icm.visnow.lib.basic.testdata.TestField.TestRegularFieldShared.GeometryType.*;
 import pl.edu.icm.visnow.lib.types.VNIrregularField;
-import pl.edu.icm.visnow.lib.utils.RegularFieldToIrregularField;
 import pl.edu.icm.visnow.lib.utils.field.CellToNode;
+import pl.edu.icm.visnow.lib.utils.field.RegularFieldToIrregularField;
 
 /**
  * @author Krzysztof S. Nowinski (know@icm.edu.pl)

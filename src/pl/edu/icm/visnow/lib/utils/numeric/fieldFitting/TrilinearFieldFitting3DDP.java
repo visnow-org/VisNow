@@ -36,58 +36,33 @@
  exception statement from your version. */
 package pl.edu.icm.visnow.lib.utils.numeric.fieldFitting;
 
+import java.util.Arrays;
 import pl.edu.icm.visnow.lib.utils.numeric.splines.SplineValueGradientDP;
-import pl.edu.icm.visnow.lib.utils.numeric.fieldFitting.FieldFittingDP;
 
 /**
  *
  * @author Krzysztof S. Nowinski
  * University of Warsaw, ICM
  */
-public class TrilinearFieldFitting3DDP implements FieldFittingDP
+public class TrilinearFieldFitting3DDP extends FieldFittingDP
 {
-
-    protected int[] srcDims;
-    protected double[] source;
-    protected int[] tDims;
-    protected double[] target;
-    protected int nThreads = 2;
-    protected double deformationWeight = 10;
-    protected double volumeWeight = .1f;
-    protected int nCtrls = 8, nSrcs;
-    protected double[] matchGradient;
-    protected double[] deformationGradient;
-    protected double matchEnergy, deformationEnergy, volumeEnergy;
-    protected boolean gdebug = false;
-    protected long totalMillis = 0;
-    protected int evaluations = 0;
-    protected int d0 = 0, d1 = 0, d2 = 0;
-    protected double[] spatialWeights = null;
-
-    public TrilinearFieldFitting3DDP(int[] srcDims, double[] source, int[] tDims, double[] target, int nThreads, double deformationWeight)
+    public TrilinearFieldFitting3DDP(int[] srcDims, double[] source, 
+                                     int[] trgDims, double[] target, 
+                                     int nThreads, double deformationWeight)
     {
-        if (source == null || source.length != srcDims[0] * srcDims[1] * srcDims[2]) {
-            return;
-        }
-        if (tDims == null || tDims.length != 3 ||
-            target == null || target.length != tDims[0] * tDims[1] * tDims[2]) {
-            return;
-        }
-        this.srcDims = srcDims;
-        nSrcs = srcDims[0] * srcDims[1] * srcDims[2];
-        this.source = source;
-        this.tDims = tDims;
-        this.target = target;
-        int gradSize = 3 * 8;
-        matchGradient = new double[gradSize];
-        deformationGradient = new double[gradSize];
-        d0 = tDims[0];
-        d1 = tDims[1];
-        d2 = tDims[2];
-        this.deformationWeight = deformationWeight;
-        this.nThreads = nThreads;
+        super(3, new int[]{2, 2, 2}, new double[24],
+                 srcDims, source, trgDims, target,
+                 null, nThreads, deformationWeight, 1, 1);
+        
+        for (int i = 0; i < ctrlCoords.length; i++)
+            ctrlCoords[i] = 0;
+        ctrlCoords[3] = ctrlCoords[9] = ctrlCoords[15] = ctrlCoords[21] = trgDims[0] - 1;
+        ctrlCoords[7] = ctrlCoords[10] = ctrlCoords[19] = ctrlCoords[22] = trgDims[1] - 1;
+        ctrlCoords[14] = ctrlCoords[17] = ctrlCoords[20] = ctrlCoords[23] = trgDims[2] - 1;
+        correctInput = true;
     }
 
+    @Override
     public double[] getDisplacedCoords(double[] coords)
     {
         double[] dispCoords = new double[3 * source.length];
@@ -108,24 +83,16 @@ public class TrilinearFieldFitting3DDP implements FieldFittingDP
         }
         return dispCoords;
     }
-
-    public void setSpatialWeights(float[] weights)
-    {
-    }
-
+    
     private class ComputeValGrad implements Runnable
     {
 
-        private double[] coords;
-        private double[] matchGradient;
         private int iThread = 0;
         private double matchValue;
 
-        ComputeValGrad(double[] coords, int nThreads, int iThread)
+        ComputeValGrad(int iThread)
         {
-            this.coords = coords;
             this.iThread = iThread;
-            matchGradient = new double[coords.length];
         }
 
         public double[] getMatchGradient()
@@ -138,13 +105,14 @@ public class TrilinearFieldFitting3DDP implements FieldFittingDP
             return matchValue;
         }
 
+        @Override
         public void run()
         {
             double[] pcoord = new double[3];
             double[] splineGradient = new double[3];
 
             matchValue = 0;
-            for (int i = 0; i < coords.length; i++) {
+            for (int i = 0; i < ctrlCoords.length; i++) {
                 matchGradient[i] = 0;
             }
 
@@ -158,12 +126,13 @@ public class TrilinearFieldFitting3DDP implements FieldFittingDP
                     for (int k = 0; k < srcDims[0]; k++) {
                         double v = k / (srcDims[0] - 1.0);
                         for (int m = 0; m < 3; m++) {
-                            pcoord[m] = (1 - t) * ((1 - u) * ((1 - v) * coords[m] + v * coords[3 + m]) +
-                                u * ((1 - v) * coords[6 + m] + v * coords[9 + m])) +
-                                t * ((1 - u) * ((1 - v) * coords[12 + m] + v * coords[15 + m]) +
-                                u * ((1 - v) * coords[18 + m] + v * coords[21 + m]));
+                            pcoord[m] = (1 - t) * ((1 - u) * ((1 - v) * ctrlCoords[m] + v * ctrlCoords[3 + m]) +
+                                u * ((1 - v) * ctrlCoords[6 + m] + v * ctrlCoords[9 + m])) +
+                                t * ((1 - u) * ((1 - v) * ctrlCoords[12 + m] + v * ctrlCoords[15 + m]) +
+                                u * ((1 - v) * ctrlCoords[18 + m] + v * ctrlCoords[21 + m]));
                         }
-                        double splineVal = SplineValueGradientDP.getSplineValueGradient(target, tDims, pcoord, splineGradient);
+                        double splineVal = SplineValueGradientDP.
+                                getSplineValueGradient(target, trgDims, pcoord, splineGradient);
                         double srcVal = source[(i * srcDims[1] + j) * srcDims[0] + k];
                         matchValue += (splineVal - srcVal) * (splineVal - srcVal);
                         for (int m = 0; m < 3; m++) {
@@ -284,113 +253,68 @@ public class TrilinearFieldFitting3DDP implements FieldFittingDP
         }
 
         for (int i = 0; i < gradient.length; i++) {
-            gradient[i] *= deformationWeight / nCtrls;
+            gradient[i] *= deformationWeight / nCtrl;
         }
-        smoothEnergy *= deformationWeight / nCtrls;
+        smoothEnergy *= deformationWeight / nCtrl;
         return smoothEnergy;
     }
 
+    @Override
     public double computeValGrad(double[] point, double[] gradient)
     {
+        ctrlCoords = point;
         long t0 = System.currentTimeMillis();
         matchEnergy = 0;
-        for (int i = 0; i < gradient.length; i++) {
-            gradient[i] = matchGradient[i] = deformationGradient[i] = 0;
-        }
-
+        Arrays.fill(gradient,0);
+        Arrays.fill(matchGradient,0);
+        Arrays.fill(deformationGradient,0);
+//        ComputeValGrad computeThread = new ComputeValGrad(0);
+//        computeThread.run();
+//        matchEnergy = computeThread.getMatchValue();
+//        double[] thrG = computeThread.getMatchGradient();
+//        System.arraycopy(thrG, 0, matchGradient, 0, thrG.length);
+//        matchEnergy = computeThread.getMatchValue() /  nSrc;
         ComputeValGrad[] computeThreads = new ComputeValGrad[nThreads];
         Thread[] workThreads = new Thread[nThreads];
         for (int iThread = 0; iThread < nThreads; iThread++) {
-            computeThreads[iThread] = new ComputeValGrad(point, nThreads, iThread);
+            computeThreads[iThread] = new ComputeValGrad(iThread);
             workThreads[iThread] = new Thread(computeThreads[iThread]);
             workThreads[iThread].start();
         }
-        for (int iThread = 0; iThread < workThreads.length; iThread++) {
+        for (Thread workThread : workThreads) {
             try {
-                workThreads[iThread].join();
-            } catch (Exception e) {
+                workThread.join();
+            }catch (InterruptedException e) {
             }
         }
         for (int iThread = 0; iThread < nThreads; iThread++) {
             matchEnergy += computeThreads[iThread].getMatchValue();
             double[] thrGr = computeThreads[iThread].getMatchGradient();
-            for (int i = 0; i < thrGr.length; i++) {
+            for (int i = 0; i < thrGr.length; i++) 
                 matchGradient[i] += thrGr[i];
-            }
         }
-        matchEnergy /= nSrcs;
+        matchEnergy /= nSrc;
         deformationEnergy = computeDeformationValGrad(point, deformationGradient);
 
         for (int i = 0; i < gradient.length; i++) {
-            matchGradient[i] /= nSrcs;
+            matchGradient[i] /= nSrc;
             gradient[i] = deformationGradient[i] + matchGradient[i];
         }
 
-        //System.out.printf("  matchEnergy = %8.3f   deformationEnergy = %8.3f    volumeEnergy = %8.3f     total energy = %8.3f%n",
-        //                 matchEnergy, deformationEnergy, volumeEnergy, matchEnergy + deformationEnergy + volumeEnergy);
+//        System.out.printf("match %8.3f  def %8.3f tot %8.3f",
+//                         matchEnergy, deformationEnergy, matchEnergy + deformationEnergy + volumeEnergy);
+//        for (int i = 0; i < gradient.length; i++)
+//            System.out.printf(" %8.3f", matchGradient[i]);
+//        System.out.print("   ");
+//        for (int i = 0; i < gradient.length; i++)
+//            System.out.printf(" %8.3f", deformationGradient[i]);
+//        System.out.print("   ");
+//        for (int i = 0; i < gradient.length; i++)
+//            System.out.printf(" %8.3f", gradient[i]);
+//        System.out.println("");
         evaluations += 1;
         totalMillis += System.currentTimeMillis() - t0;
         return matchEnergy + deformationEnergy;
     }
 
-    public void setDeformationWeight(double deformationWeight)
-    {
-        this.deformationWeight = deformationWeight;
-    }
-
-    public void setVolumeWeight(double volumeWeight)
-    {
-        this.volumeWeight = volumeWeight;
-    }
-
-    public void setNThreads(int nThreads)
-    {
-        this.nThreads = nThreads;
-    }
-
-    public double getDeformationEnergy()
-    {
-        return deformationEnergy;
-    }
-
-    public double[] getDeformationGradient()
-    {
-        return deformationGradient;
-    }
-
-    public double getVolumeEnergy()
-    {
-        return volumeEnergy;
-    }
-
-    public double getMatchEnergy()
-    {
-        return matchEnergy;
-    }
-
-    public int getEvaluations()
-    {
-        return evaluations;
-    }
-
-    public long getTotalMillis()
-    {
-        return totalMillis;
-    }
-
-    public void resetTimer()
-    {
-        totalMillis = 0;
-        evaluations = 0;
-    }
-
-    public String[] getVarNames()
-    {
-        return new String[]{"matchEnergy", "deformationEnergy", "volumeEnergy"};
-    }
-
-    public double[] getVariables()
-    {
-        return new double[]{matchEnergy, deformationEnergy, volumeEnergy};
-    }
 }

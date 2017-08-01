@@ -36,7 +36,6 @@
  exception statement from your version. */
 package pl.edu.icm.visnow.lib.utils.numeric.fieldFitting;
 
-import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.visnow.lib.utils.numeric.splines.SplineValueGradientDP;
 
 /**
@@ -44,67 +43,27 @@ import pl.edu.icm.visnow.lib.utils.numeric.splines.SplineValueGradientDP;
  * @author Krzysztof S. Nowinski
  * University of Warsaw, ICM
  */
-public class BilinearFieldFitting2DDP implements FieldFittingDP
+public class BilinearFieldFitting2DDP extends FieldFittingDP
 {
 
-    protected int[] srcDims;
-    protected double[] source;
-    protected int[] tDims;
-    protected double[] target;
-    protected int nThreads = 2;
-    protected double deformationWeight = 10;
-    protected double volumeWeight = .1f;
-    protected int nCtrls = 4, nSrcs;
-    protected double[] matchGradient;
-    protected double[] deformationGradient;
-    protected double matchEnergy, deformationEnergy, volumeEnergy;
-    protected boolean gdebug = false;
-    protected long totalMillis = 0;
-    protected int evaluations = 0;
-    protected int d0 = 0, d1 = 0;
-    protected double[] spatialWeights = null;
-
-    public BilinearFieldFitting2DDP(int[] srcDims, double[] source, int[] tDims, double[] target, int nThreads, double deformationWeight)
+    public BilinearFieldFitting2DDP(int[] srcDims, double[] source, 
+                                    int[] trgDims, double[] target, 
+                                    int nThreads, double deformationWeight)
     {
-        if (srcDims == null || srcDims.length != 2 ||
-            source == null || source.length != srcDims[0] * srcDims[1]) {
-            return;
-        }
-        if (tDims == null || tDims.length != 2 ||
-            target == null || target.length != tDims[0] * tDims[1]) {
-            return;
-        }
-        this.srcDims = srcDims;
-        nSrcs = srcDims[0] * srcDims[1];
-        this.source = source;
-        this.tDims = tDims;
-        this.target = target;
-        int gradSize = 2 * 4;
-        matchGradient = new double[gradSize];
-        deformationGradient = new double[gradSize];
-        d0 = tDims[0];
-        d1 = tDims[1];
-        this.deformationWeight = deformationWeight;
-        this.nThreads = nThreads;
+        super(2, new int[]{2, 2}, new double[12],
+                 srcDims, source, trgDims, target,
+                 null, nThreads, deformationWeight, 1, 1);
+            for (int i = 0; i < ctrlCoords.length; i++) {
+                ctrlCoords[i] = 0;
+            }
+            ctrlCoords[2] = ctrlCoords[6] = trgDims[0] - 1;
+            ctrlCoords[5] = ctrlCoords[7] = trgDims[1] - 1;
+        correctInput = true;
     }
 
+    @Override
     public double[] getDisplacedCoords(double[] coords)
     {
-        //        double[] dispCoords = new double[3 * source.length];
-        //        
-        //        for (int j = 0, l = 0; j < srcDims[1]; j++) {
-        //            double u = j / (srcDims[1] - 1.0);
-        //            for (int k = 0; k < srcDims[0]; k++, l++) {
-        //                double v = k / (srcDims[0] - 1.0);
-        //                for (int m = 0; m < 3; m++) {
-        //                    if(m < 2)
-        //                        dispCoords[3 * l + m] = ((1 - u) * ((1 - v) * coords[m] + v * coords[ 2 + m])
-        //                            + u * ((1 - v) * coords[ 4 + m] + v * coords[ 6 + m]));
-        //                    else
-        //                        dispCoords[3 * l + m] = 0.0;
-        //                }
-        //            }
-        //        }
         double[] dispCoords = new double[2 * source.length];
 
         for (int j = 0, l = 0; j < srcDims[1]; j++) {
@@ -120,6 +79,7 @@ public class BilinearFieldFitting2DDP implements FieldFittingDP
         return dispCoords;
     }
 
+    @Override
     public void setSpatialWeights(float[] weights)
     {
     }
@@ -149,6 +109,7 @@ public class BilinearFieldFitting2DDP implements FieldFittingDP
             return matchValue;
         }
 
+        @Override
         public void run()
         {
             double[] pcoord = new double[2];
@@ -171,7 +132,8 @@ public class BilinearFieldFitting2DDP implements FieldFittingDP
                         pcoord[m] = ((1 - u) * ((1 - v) * coords[m] + v * coords[2 + m]) +
                             u * ((1 - v) * coords[4 + m] + v * coords[6 + m]));
                     }
-                    double splineVal = SplineValueGradientDP.getSplineValueGradient2D(target, tDims, pcoord, splineGradient);
+                    double splineVal = SplineValueGradientDP.getSplineValueGradient2D(
+                            target, trgDims, pcoord, splineGradient);
                     double srcVal = source[j * srcDims[0] + k];
                     matchValue += (splineVal - srcVal) * (splineVal - srcVal);
                     for (int m = 0; m < 2; m++) {
@@ -202,7 +164,7 @@ public class BilinearFieldFitting2DDP implements FieldFittingDP
         }
         double[] w = new double[2];
         double sw;
-        double dw = deformationWeight / (double) nCtrls;
+        double dw = deformationWeight / (double) nCtrl;
         double smoothEnergy = 0;
 
         double wnorm = 0;
@@ -235,8 +197,10 @@ public class BilinearFieldFitting2DDP implements FieldFittingDP
         return smoothEnergy;
     }
 
+    @Override
     public double computeValGrad(double[] point, double[] gradient)
     {
+        ctrlCoords = point; 
         long t0 = System.currentTimeMillis();
         matchEnergy = 0;
         for (int i = 0; i < gradient.length; i++) {
@@ -250,10 +214,10 @@ public class BilinearFieldFitting2DDP implements FieldFittingDP
             workThreads[iThread] = new Thread(computeThreads[iThread]);
             workThreads[iThread].start();
         }
-        for (int iThread = 0; iThread < workThreads.length; iThread++) {
+        for (Thread workThread : workThreads) {
             try {
-                workThreads[iThread].join();
-            } catch (Exception e) {
+                workThread.join();
+            }catch (InterruptedException e) {
             }
         }
         for (int iThread = 0; iThread < nThreads; iThread++) {
@@ -263,11 +227,11 @@ public class BilinearFieldFitting2DDP implements FieldFittingDP
                 matchGradient[i] += thrGr[i];
             }
         }
-        matchEnergy /= nSrcs;
+        matchEnergy /= nSrc;
         deformationEnergy = computeDeformationValGrad(point, deformationGradient);
 
         for (int i = 0; i < gradient.length; i++) {
-            matchGradient[i] /= nSrcs;
+            matchGradient[i] /= nSrc;
             gradient[i] = deformationGradient[i] + matchGradient[i];
         }
 
@@ -278,64 +242,4 @@ public class BilinearFieldFitting2DDP implements FieldFittingDP
         return matchEnergy + deformationEnergy;
     }
 
-    public void setDeformationWeight(double deformationWeight)
-    {
-        this.deformationWeight = deformationWeight;
-    }
-
-    public void setVolumeWeight(double volumeWeight)
-    {
-        this.volumeWeight = volumeWeight;
-    }
-
-    public void setNThreads(int nThreads)
-    {
-        this.nThreads = nThreads;
-    }
-
-    public double getDeformationEnergy()
-    {
-        return deformationEnergy;
-    }
-
-    public double[] getDeformationGradient()
-    {
-        return deformationGradient;
-    }
-
-    public double getVolumeEnergy()
-    {
-        return volumeEnergy;
-    }
-
-    public double getMatchEnergy()
-    {
-        return matchEnergy;
-    }
-
-    public int getEvaluations()
-    {
-        return evaluations;
-    }
-
-    public long getTotalMillis()
-    {
-        return totalMillis;
-    }
-
-    public void resetTimer()
-    {
-        totalMillis = 0;
-        evaluations = 0;
-    }
-
-    public String[] getVarNames()
-    {
-        return new String[]{"matchEnergy", "deformationEnergy", "volumeEnergy"};
-    }
-
-    public double[] getVariables()
-    {
-        return new double[]{matchEnergy, deformationEnergy, volumeEnergy};
-    }
 }

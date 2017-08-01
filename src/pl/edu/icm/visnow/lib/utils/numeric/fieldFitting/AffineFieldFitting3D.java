@@ -36,6 +36,8 @@
  exception statement from your version. */
 package pl.edu.icm.visnow.lib.utils.numeric.fieldFitting;
 
+import java.util.HashMap;
+import java.util.Map;
 import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.visnow.lib.utils.numeric.minimization.GradVal;
 import static org.apache.commons.math3.util.FastMath.*;
@@ -64,6 +66,7 @@ public class AffineFieldFitting3D implements GradVal
     protected float[] deformationGradient;
     protected double matchEnergy, deformationEnergy, volumeEnergy;
     protected boolean gdebug = false;
+    protected Map<String, Double> variables = new HashMap<>();
     protected long totalMillis = 0;
     protected int evaluations = 0;
     protected float shortNorm = 1.f / Short.MAX_VALUE;
@@ -859,10 +862,6 @@ public class AffineFieldFitting3D implements GradVal
         this.volumeWeight = volumeWeight;
     }
 
-    public void setNThreads(int nThreads)
-    {
-        this.nThreads = nThreads;
-    }
 
     public double getDeformationEnergy()
     {
@@ -920,14 +919,15 @@ public class AffineFieldFitting3D implements GradVal
         this.spatialWeights = weights;
     }
 
-    public String[] getVarNames()
+    @Override
+    public void setNThreads(int nThreads)
     {
-        return new String[]{"matchEnergy", "deformationEnergy", "volumeEnergy"};
+        this.nThreads = nThreads;
     }
 
-    public double[] getVariables()
+    @Override
+    public Map<String, Double> getVariables()
     {
-        return new double[]{matchEnergy, deformationEnergy, volumeEnergy};
+        return variables;
     }
-
 }

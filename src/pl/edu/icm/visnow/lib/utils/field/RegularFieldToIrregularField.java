@@ -38,7 +38,7 @@
 //</editor-fold>
 
 
-package pl.edu.icm.visnow.lib.utils;
+package pl.edu.icm.visnow.lib.utils.field;
 
 import java.util.Arrays;
 import pl.edu.icm.jlargearrays.FloatLargeArray;

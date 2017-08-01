@@ -45,78 +45,31 @@ import static org.apache.commons.math3.util.FastMath.*;
  * @author Krzysztof S. Nowinski
  * University of Warsaw, ICM
  */
-public class SplineFieldFitting2DDP implements FieldFittingDP
+public class SplineFieldFitting2DDP extends FieldFittingDP
 {
 
-    protected int[] ctrlDims;
-    protected int[] srcDims;
-    protected int density;
-    protected double[] source;
-    protected short[] mask = null;
-    protected int[] tDims;
-    protected double[] target;
-    protected double[][] coeffs = null;
-    protected int nThreads = 2;
-    protected double deformationWeight = 10;
-    protected double volumeWeight = .1f;
-    protected double cnfWeight = .1f;
-    protected double isoWeight = .1f;
-    protected int nCtrls, nSrcs;
-    protected double matchEnergy, deformationEnergy, volumeEnergy;
-    protected boolean gdebug = false;
-    protected long totalMillis = 0;
-    protected int evaluations = 0;
-    protected double shortNorm = 1.f / Short.MAX_VALUE;
-    protected double vol0 = 1;
-    protected int d0 = 0, d1 = 0;
-    protected float[] spatialWeights = null;
-
     /**
-     * @param ctrlDims - dimensions of control points grid - ctrlDims.length must be 3
+     * @param ctrlDims - dimensions of control points grid - length must be 2
+     * @param ctrlCoords - control points grid
+     * @param srcDims  - dimensions of source grid  - length must be 2
      * @param source   - scalar source data array
-     * @param tDims    - dimensions of target grid - tDims.length must be 3
-     * @param tArr     - target scalar data array
-     * @param
+     * @param trgDims  - dimensions of target grid  - length must be 2
+     * @param target   - target scalar data array
+     * @param mask     - mask indicating valid points
+     * @param nThreads - available thread pool size
+     * @param deformationWeight - weight of ||D2Phi|| as regularization factor
+     * @param volumeWeight      - weight of (det(DPhi) - vol0)^2 as regularization factor
+     * @param vol0     -          optimal volume scale
      */
-    public SplineFieldFitting2DDP(int[] ctrlDims,
-                                  int[] srcDims, double[] source,
-                                  int[] tDims, double[] target,
+    public SplineFieldFitting2DDP(int[] ctrlDims, double[] ctrlCoords,
+                                  int[] srcDims,  double[] source,
+                                  int[] trgDims,  double[] target,
                                   DataArray mask, int nThreads,
-                                  double deformationWeight, double volumeWeight)
+                                  double deformationWeight, double volumeWeight, double vol0)
     {
-        if (ctrlDims == null || ctrlDims.length != 2) {
-            return;
-        }
-        if (srcDims == null || srcDims.length != 2 ||
-            source == null || source.length != srcDims[0] * srcDims[1]) {
-            return;
-        }
-        if (tDims == null || tDims.length != 2 ||
-            target == null || target.length != tDims[0] * tDims[1]) {
-            return;
-        }
-        if (ceil((srcDims[0] - 1.) / (ctrlDims[0] - 1.)) != ceil((srcDims[1] - 1.) / (ctrlDims[1] - 1.))) {
-            return;
-        }
-        density = (int) (Math.ceil((srcDims[0] - 1.) / (ctrlDims[0] - 1.)));
-        this.ctrlDims = ctrlDims;
-        nCtrls = ctrlDims[0] * ctrlDims[1];
+        super(2, ctrlDims, ctrlCoords, srcDims, source, trgDims, target, mask, 
+                 nThreads, deformationWeight, volumeWeight, vol0);
 
-        this.srcDims = srcDims;
-        nSrcs = srcDims[0] * srcDims[1];
-        this.source = source;
-        if (mask == null) {
-            this.mask = new short[nSrcs];
-            for (int i = 0; i < nSrcs; i++) {
-                this.mask[i] = Short.MAX_VALUE;
-            }
-        } else {
-            this.mask = mask.getRawShortArray().getData();
-        }
-        this.tDims = tDims;
-        this.target = target;
-        d0 = tDims[0];
-        d1 = tDims[1];
         coeffs = new double[4][density + 1];
         for (int j = 0; j <= density; j++) {
             double x = (double) j / density;
@@ -125,37 +78,36 @@ public class SplineFieldFitting2DDP implements FieldFittingDP
             coeffs[1][j] = (1.5 * x - 2.5) * x * x + 1.;
             coeffs[0][j] = ((-.5 * x + 1.0) * x - .5) * x;
         }
-
-        this.nThreads = nThreads;
-        this.deformationWeight = deformationWeight;
-        this.volumeWeight = volumeWeight;
+        correctInput = true;
     }
-
-    public SplineFieldFitting2DDP(int[] ctrlDims,
-                                  int[] srcDims, double[] source,
-                                  int[] tDims, double[] target,
+    
+    /**
+     * @param ctrlDims - dimensions of control points grid - length must be 2
+     * @param ctrlCoords - control points grid
+     * @param srcDims  - dimensions of source grid  - length must be 2
+     * @param source   - scalar source data array
+     * @param trgDims  - dimensions of target grid  - length must be 3
+     * @param target   - target scalar data array
+     * @param mask     - mask indicating valid points
+     * @param nThreads - available thread pool size
+     * @param deformationWeight - weight of ||D2Phi|| as regularization factor
+     * @param volumeWeight      - weight of (det(DPhi) - 1)^2 as regularization factor
+     */
+    public SplineFieldFitting2DDP(int[] ctrlDims, double[] ctrlCoords,
+                                  int[] srcDims,  double[] source,
+                                  int[] trgDims,  double[] target,
                                   DataArray mask, int nThreads,
-                                  double deformationWeight, double volumeWeight, double vol0)
+                                  double deformationWeight, double volumeWeight)
     {
-        this(ctrlDims, srcDims, source, tDims, target, mask, nThreads, deformationWeight, volumeWeight);
-        this.vol0 = vol0;
+        this(ctrlDims, ctrlCoords, srcDims, source, trgDims, target, mask, 
+             nThreads, deformationWeight, volumeWeight, 1);
     }
-
-    public String[] getVarNames()
-    {
-        return new String[]{"matchEnergy", "deformationEnergy", "volumeEnergy"};
-    }
-
-    public double[] getVariables()
-    {
-        return new double[]{matchEnergy, deformationEnergy, volumeEnergy};
-    }
-
+    
     private class ComputeValGrad implements Runnable
     {
 
-        private double[] ctrlCoords;
-        private double[] matchGradient;
+        private final double[] ctrlCoords;
+        private final double[] matchGradient;
         private int iThread = 0;
         private double matchValue;
 
@@ -166,16 +118,17 @@ public class SplineFieldFitting2DDP implements FieldFittingDP
             matchGradient = new double[ctrlCoords.length];
         }
 
-        public double[] getMatchGradient()
+        double[] getMatchGradient()
         {
             return matchGradient;
         }
 
-        public double getMatchValue()
+        double getMatchValue()
         {
             return matchValue;
         }
 
+        @Override
         public void run()
         {
             double[] pcoord = new double[2];
@@ -230,7 +183,7 @@ public class SplineFieldFitting2DDP implements FieldFittingDP
                             }
                             double maskCoeff = mask[l] * shortNorm;
                             double[] splineGradient = new double[2];
-                            double splineVal = SplineValueGradientDP.getSplineValueGradient2D(target, tDims, pcoord, splineGradient);
+                            double splineVal = SplineValueGradientDP.getSplineValueGradient2D(target, trgDims, pcoord, splineGradient);
                             double sV = source[l];
                             matchValue += (splineVal - sV) * (splineVal - sV);
                             for (int jj = 0; jj < 4; jj++) {
@@ -269,7 +222,7 @@ public class SplineFieldFitting2DDP implements FieldFittingDP
         double[] v = new double[2];
         double[] w = new double[2];
         int s0 = 2 * ctrlDims[0];
-        double dw = deformationWeight / (double) nCtrls;
+        double dw = deformationWeight / (double) nCtrl;
         double sw;
         double smoothEnergy = 0;
 
@@ -366,18 +319,18 @@ public class SplineFieldFitting2DDP implements FieldFittingDP
 
     private double computeVolumeDeformationValGrad(double[] point, double[] gradient)
     {
-        //TODO
         return 0;
     }
 
+    @Override
     public double computeValGrad(double[] point, double[] gradient)
     {
+        ctrlCoords = point; 
         long t0 = System.currentTimeMillis();
         matchEnergy = 0;
         for (int i = 0; i < gradient.length; i++) {
             gradient[i] = 0;
         }
-
         ComputeValGrad[] computeThreads = new ComputeValGrad[nThreads];
         Thread[] workThreads = new Thread[nThreads];
         for (int iThread = 0; iThread < nThreads; iThread++) {
@@ -385,10 +338,10 @@ public class SplineFieldFitting2DDP implements FieldFittingDP
             workThreads[iThread] = new Thread(computeThreads[iThread]);
             workThreads[iThread].start();
         }
-        for (int iThread = 0; iThread < workThreads.length; iThread++) {
+        for (Thread workThread : workThreads) {
             try {
-                workThreads[iThread].join();
-            } catch (Exception e) {
+                workThread.join();
+            }catch (Exception e) {
             }
         }
         for (int iThread = 0; iThread < nThreads; iThread++) {
@@ -398,9 +351,9 @@ public class SplineFieldFitting2DDP implements FieldFittingDP
                 gradient[i] += thrGr[i];
             }
         }
-        matchEnergy /= nSrcs;
+        matchEnergy /= nSrc;
         for (int i = 0; i < gradient.length; i++) {
-            gradient[i] /= nSrcs;
+            gradient[i] /= nSrc;
         }
 
         deformationEnergy = computeDeformationValGrad(point, gradient);
@@ -408,11 +361,10 @@ public class SplineFieldFitting2DDP implements FieldFittingDP
 
         evaluations += 1;
         totalMillis += System.currentTimeMillis() - t0;
-        //      System.out.printf("  matchEnergy = %8.3f   deformationEnergy = %8.3f    volumeEnergy = %8.3f     total energy = %8.3f%n",
-        //                         matchEnergy, deformationEnergy, volumeEnergy, matchEnergy + deformationEnergy + volumeEnergy);
         return matchEnergy + deformationEnergy + volumeEnergy;
     }
 
+    @Override
     public double[] getDisplacedCoords(double[] ctrlCoords)
     {
         double[] dispCoords = new double[2 * source.length];
@@ -474,70 +426,9 @@ public class SplineFieldFitting2DDP implements FieldFittingDP
             for (int j = 0; j < 2; j++) {
                 pcoord[j] = ctrlCoords[2 * i + j];
             }
-            double tV = SplineValueGradientDP.getSplineValueGradient2D(target, tDims, pcoord, tGradient);
+            double tV = SplineValueGradientDP.getSplineValueGradient2D(target, trgDims, pcoord, tGradient);
             transTar[i] = (byte) ((int) tV & 0xff);
         }
         return transTar;
-    }
-
-    public void setDeformationWeight(double deformationWeight)
-    {
-        this.deformationWeight = deformationWeight;
-    }
-
-    public void setVolumeWeight(double volumeWeight)
-    {
-        this.volumeWeight = volumeWeight;
-    }
-
-    public void setNThreads(int nThreads)
-    {
-        this.nThreads = nThreads;
-    }
-
-    public double getDeformationEnergy()
-    {
-        return deformationEnergy;
-    }
-
-    public double getVolumeEnergy()
-    {
-        return volumeEnergy;
-    }
-
-    public double getMatchEnergy()
-    {
-        return matchEnergy;
-    }
-
-    public void setGdebug(boolean gdebug)
-    {
-        this.gdebug = gdebug;
-    }
-
-    public int getEvaluations()
-    {
-        return evaluations;
-    }
-
-    public long getTotalMillis()
-    {
-        return totalMillis;
-    }
-
-    public void resetTimer()
-    {
-        totalMillis = 0;
-        evaluations = 0;
-    }
-
-    public void setSpatialWeights(float[] weights)
-    {
-        if (weights == null || weights.length != ctrlDims[0] * ctrlDims[1]) {
-            this.spatialWeights = null;
-            return;
-        }
-
-        this.spatialWeights = weights;
     }
 }

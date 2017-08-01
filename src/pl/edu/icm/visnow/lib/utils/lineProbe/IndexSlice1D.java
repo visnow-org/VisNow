@@ -40,7 +40,6 @@
 package pl.edu.icm.visnow.lib.utils.lineProbe;
 
 import pl.edu.icm.visnow.lib.gui.FieldBasedUI.IndexSliceUI.IndexSliceParams;
-import javax.media.j3d.BranchGroup;
 import javax.media.j3d.GeometryArray;
 import javax.media.j3d.LineStripArray;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
@@ -54,7 +53,7 @@ import pl.edu.icm.visnow.geometries.objects.generics.OpenBranchGroup;
 import pl.edu.icm.visnow.geometries.objects.generics.OpenShape3D;
 import pl.edu.icm.visnow.geometries.parameters.ComponentColorMap;
 import pl.edu.icm.visnow.geometries.utils.ColorMapper;
-import pl.edu.icm.visnow.lib.utils.RegularFieldToIrregularField;
+import pl.edu.icm.visnow.lib.utils.field.RegularFieldToIrregularField;
 
 /**
  *

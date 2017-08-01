@@ -37,6 +37,7 @@
  exception statement from your version.
  */
 //</editor-fold>
+
 package pl.edu.icm.visnow.lib.utils.numeric.splines;
 
 import static org.apache.commons.math3.util.FastMath.*;
@@ -50,7 +51,8 @@ import static org.apache.commons.math3.util.FastMath.*;
 public class SplineValueGradientDP
 {
 
-    public static double getSplineValueGradient(double[] target, int[] tDims, double[] coords, double[] gradient)
+    public static double getSplineValueGradient(double[] target, int[] tDims, 
+                                                double[] coords, double[] gradient)
     {
         double u = coords[0];
         double v = coords[1];
@@ -132,7 +134,9 @@ public class SplineValueGradientDP
                             du = (1.5 * u - 1.) * u;
                             break;
                     }
-                    double t = target[max(0, min(k + k1, tDims[2] - 1)) * off2 + max(0, min(j + j1, tDims[1] - 1)) * off1 + max(0, min(i + i1, tDims[0] - 1))];
+                    double t = target[max(0, min(k + k1, tDims[2] - 1)) * off2 + 
+                                      max(0, min(j + j1, tDims[1] - 1)) * off1 +
+                                      max(0, min(i + i1, tDims[0] - 1))];
                     val += (t * (vu * (vv * vw)));
                     gradient[0] += (2.0 * (t * (du * (vv * vw))));
                     gradient[1] += (2.0 * (t * (vu * (dv * vw))));
@@ -143,7 +147,8 @@ public class SplineValueGradientDP
         return val;
     }
 
-    public static double getSplineValueGradient2D(double[] target, int[] tDims, double[] coords, double[] gradient)
+    public static double getSplineValueGradient2D(double[] target, int[] tDims, 
+                                                  double[] coords, double[] gradient)
     {
         double u = coords[0];
         double v = coords[1];
@@ -200,7 +205,8 @@ public class SplineValueGradientDP
                         du = (1.5 * u - 1.) * u;
                         break;
                 }
-                double t = target[max(0, min(j + j1, tDims[1] - 1)) * off1 + max(0, min(i + i1, tDims[0] - 1))];
+                double t = target[max(0, min(j + j1, tDims[1] - 1)) * off1 + 
+                                  max(0, min(i + i1, tDims[0] - 1))];
                 val += (t * (vu * vv));
                 gradient[0] += (2.0 * (t * (du * vv)));
                 gradient[1] += (2.0 * (t * (vu * dv)));
@@ -209,7 +215,8 @@ public class SplineValueGradientDP
         return val;
     }
 
-    public static double getSplineValueGradient1D(double[] target, int[] tDims, double coord, double[] gradient)
+    public static double getSplineValueGradient1D(double[] target, int[] tDims, 
+                                                  double coord, double[] gradient)
     {
         double u = coord;
         double val = 0;
@@ -248,101 +255,6 @@ public class SplineValueGradientDP
         return val;
     }
     
-    
-    //    public static double getSplineValueGradient(DataArray tArr, int d0, int d1, int d2, double[] coords, double[] gradient)
-    //   {
-    //      double u = coords[0];
-    //      double v = coords[1];
-    //      double w = coords[2];
-    //      double val = 0;
-    //      for (int i = 0; i < gradient.length; i++)
-    //         gradient[i] = 0;
-    //      int off1 = d0;
-    //      int off2 = d0 * d1;
-    //      int i = min(max((int) u, 0), d0 - 1); u -= i;
-    //      int j = min(max((int) v, 0), d1 - 1); v -= j;
-    //      int k = min(max((int) w, 0), d2 - 1); w -= k;
-    //      int il = -1;// if (i == 0) il = 0;
-    //      int jl = -1;// if (j == 0) jl = 0;
-    //      int kl = -1;// if (k == 0) kl = 0;
-    //      int iu =  3;// if (i + iu > tDims[0])  iu = tDims[0] - i;
-    //      int ju =  3;// if (j + ju > tDims[1])  ju = tDims[1] - j;
-    //      int ku =  3;// if (k + ku > tDims[2])  ku = tDims[2] - k;
-    //      double vu = 0, vv = 0, vw = 0;
-    //      double du = 0, dv = 0, dw = 0;
-    //      for (int k1 = kl; k1 < ku; k1++)
-    //      {
-    //         switch (k1)
-    //         {
-    //         case -1:
-    //            vw = (( -.5 * w + 1.0) * w - .5) * w;
-    //            dw =  (-1.5 * w + 2.0) * w - .5;
-    //            break;
-    //         case 0:
-    //            vw =  ( 1.5 * w - 2.5) * w * w + 1.;
-    //            dw =  ( 4.5 * w - 5.0) * w;
-    //            break;
-    //         case 1:
-    //            vw = ((-1.5 * w + 2. ) * w + .5) * w ;
-    //            dw =  (-4.5 * w + 4.)  * w + .5;
-    //            break;
-    //         case 2:
-    //            vw =  (  .5 * w -  .5) * w * w ;
-    //            dw =  ( 1.5 * w -  1.) * w;
-    //            break;
-    //         }
-    //         for (int j1 = jl; j1 < ju; j1++)
-    //         {
-    //            switch (j1)
-    //            {
-    //            case -1:
-    //               vv = (( -.5 * v + 1.0) * v - .5) * v;
-    //               dv =  (-1.5 * v + 2.0) * v - .5;
-    //               break;
-    //            case 0:
-    //               vv =  ( 1.5 * v - 2.5) * v * v + 1.;
-    //               dv =  ( 4.5 * v - 5.0) * v;
-    //               break;
-    //            case 1:
-    //               vv = ((-1.5 * v + 2. ) * v + .5) * v ;
-    //               dv =  (-4.5 * v + 4.)  * v + .5;
-    //               break;
-    //            case 2:
-    //               vv =  (  .5 * v -  .5) * v * v ;
-    //               dv =  ( 1.5 * v -  1.) * v;
-    //               break;
-    //            }
-    //            for (int i1 = il; i1 < iu; i1++)
-    //            {
-    //               switch (i1)
-    //               {
-    //               case -1:
-    //                  vu = (( -.5 * u + 1.0) * u - .5) * u;
-    //                  du =  (-1.5 * u + 2.0) * u - .5;
-    //                  break;
-    //               case 0:
-    //                  vu =  ( 1.5 * u - 2.5) * u * u + 1.;
-    //                  du =  ( 4.5 * u - 5.0) * u;
-    //                  break;
-    //               case 1:
-    //                  vu = ((-1.5 * u + 2. ) * u + .5) * u ;
-    //                  du =  (-4.5 * u + 4.)  * u + .5;
-    //                  break;
-    //               case 2:
-    //                  vu =  (  .5 * u -  .5) * u * u ;
-    //                  du =  ( 1.5 * u -  1.) * u;
-    //                  break;
-    //               }
-    //               double t = tArr.getData(max(0,min(k + k1, d2 - 1)) * off2 + max(0,min(j + j1, d1 - 1)) * off1 + max(0,min(i + i1, d0 - 1)));
-    //               val += t * vu * vv * vw;
-    //               gradient[0] += 2 * t * du * vv * vw;
-    //               gradient[1] += 2 * t * vu * dv * vw;
-    //               gradient[2] += 2 * t * vu * vv * dw;
-    //            }
-    //         }
-    //      }
-    //      return val;
-    //   }
     private SplineValueGradientDP()
     {
     }

@@ -45,73 +45,19 @@ import static org.apache.commons.math3.util.FastMath.*;
  * @author Krzysztof S. Nowinski
  * University of Warsaw, ICM
  */
-public class SplineFieldFitting1DDP implements FieldFittingDP
+public class SplineFieldFitting1DDP extends FieldFittingDP
 {
 
-    protected int[] ctrlDims;
-    protected int[] srcDims;
-    protected int density;
-    protected double[] source;
-    protected short[] mask = null;
-    protected int[] tDims;
-    protected double[] target;
-    protected double[][] coeffs = null;
-    protected double deformationWeight = 10;
-    protected double volumeWeight = .1f;
-    protected double cnfWeight = .1f;
-    protected double isoWeight = .1f;
-    protected int nCtrls, nSrcs;
-    protected double matchEnergy, deformationEnergy, volumeEnergy;
-    protected boolean gdebug = false;
-    protected long totalMillis = 0;
-    protected int evaluations = 0;
-    protected double shortNorm = 1.f / Short.MAX_VALUE;
-    protected double vol0 = 1;
-    protected int d0 = 0, d1 = 0;
-    protected float[] spatialWeights = null;
-
-    /**
-     * @param ctrlDims - dimensions of control points grid - ctrlDims.length must be 3
-     * @param source   - scalar source data array
-     * @param tDims    - dimensions of target grid - tDims.length must be 3
-     * @param tArr     - target scalar data array
-     * @param
-     */
-    public SplineFieldFitting1DDP(int[] ctrlDims,
+    public SplineFieldFitting1DDP(int[] ctrlDims,double[] ctrlCoords, 
                                   int[] srcDims, double[] source,
-                                  int[] tDims, double[] target,
+                                  int[] trgDims, double[] target,
                                   DataArray mask, 
-                                  double deformationWeight, double volumeWeight)
+                                  double deformationWeight, double volumeWeight, 
+                                  double vol0)
     {
-        if (ctrlDims == null || ctrlDims.length != 1) {
-            return;
-        }
-        if (srcDims == null || srcDims.length != 1 ||
-            source == null || source.length != srcDims[0]) {
-            return;
-        }
-        if (tDims == null || tDims.length != 1 ||
-            target == null || target.length != tDims[0]) {
-            return;
-        }
-        density = (int) (Math.ceil((srcDims[0] - 1.) / (ctrlDims[0] - 1.)));
-        this.ctrlDims = ctrlDims;
-        nCtrls = ctrlDims[0];
-
-        this.srcDims = srcDims;
-        nSrcs = srcDims[0];
-        this.source = source;
-        if (mask == null) {
-            this.mask = new short[nSrcs];
-            for (int i = 0; i < nSrcs; i++) {
-                this.mask[i] = Short.MAX_VALUE;
-            }
-        } else {
-            this.mask = mask.getRawShortArray().getData();
-        }
-        this.tDims = tDims;
-        this.target = target;
-        d0 = tDims[0];
+        super(1, ctrlDims, ctrlCoords, srcDims, source, trgDims, target, mask, 
+                 1, deformationWeight, volumeWeight, vol0);
+        
         coeffs = new double[4][density + 1];
         for (int j = 0; j <= density; j++) {
             double x = (double) j / density;
@@ -120,30 +66,19 @@ public class SplineFieldFitting1DDP implements FieldFittingDP
             coeffs[1][j] = (1.5 * x - 2.5) * x * x + 1.;
             coeffs[0][j] = ((-.5 * x + 1.0) * x - .5) * x;
         }
-
-        this.deformationWeight = deformationWeight;
-        this.volumeWeight = volumeWeight;
+        correctInput = true;
     }
 
-    public SplineFieldFitting1DDP(int[] ctrlDims,
+    public SplineFieldFitting1DDP(int[] ctrlDims,double[] ctrlCoords,
                                   int[] srcDims, double[] source,
-                                  int[] tDims, double[] target,
+                                  int[] trgDims, double[] target,
                                   DataArray mask,
-                                  double deformationWeight, double volumeWeight, double vol0)
+                                  double deformationWeight, double volumeWeight)
     {
-        this(ctrlDims, srcDims, source, tDims, target, mask, deformationWeight, volumeWeight);
-        this.vol0 = vol0;
+        this(ctrlDims, ctrlCoords, srcDims, source, trgDims, target, mask, 
+             deformationWeight, volumeWeight, 1);
     }
 
-    public String[] getVarNames()
-    {
-        return new String[]{"matchEnergy", "deformationEnergy", "volumeEnergy"};
-    }
-
-    public double[] getVariables()
-    {
-        return new double[]{matchEnergy, deformationEnergy, volumeEnergy};
-    }
 
     private class ComputeValGrad implements Runnable
     {
@@ -205,7 +140,7 @@ public class SplineFieldFitting1DDP implements FieldFittingDP
                     
                     double maskCoeff = mask[l] * shortNorm;
                     double[] splineGradient = new double[1];
-                    double splineVal = SplineValueGradientDP.getSplineValueGradient1D(target, tDims, pcoord, splineGradient);
+                    double splineVal = SplineValueGradientDP.getSplineValueGradient1D(target, trgDims, pcoord, splineGradient);
                     double sV = source[l];
                     matchValue += (splineVal - sV) * (splineVal - sV);
                     for (int kk = 0; kk < 4; kk++) {
@@ -235,7 +170,7 @@ public class SplineFieldFitting1DDP implements FieldFittingDP
         double u;
         double v;
         double w;
-        double dw = deformationWeight / (double) nCtrls;
+        double dw = deformationWeight / (double) nCtrl;
         double sw;
         double smoothEnergy = 0;
 
@@ -270,6 +205,7 @@ public class SplineFieldFitting1DDP implements FieldFittingDP
 
     public double computeValGrad(double[] point, double[] gradient)
     {
+        ctrlCoords = point; 
         long t0 = System.currentTimeMillis();
         matchEnergy = 0;
         for (int i = 0; i < gradient.length; i++) {
@@ -296,9 +232,9 @@ public class SplineFieldFitting1DDP implements FieldFittingDP
                 gradient[i] += thrGr[i];
             }
         }
-        matchEnergy /= nSrcs;
+        matchEnergy /= nSrc;
         for (int i = 0; i < gradient.length; i++) {
-            gradient[i] /= nSrcs;
+            gradient[i] /= nSrc;
         }
 
         deformationEnergy = computeDeformationValGrad(point, gradient);
@@ -351,69 +287,9 @@ public class SplineFieldFitting1DDP implements FieldFittingDP
         double[] tGradient = new double[1];
         for (int i = 0; i < transTar.length; i++) {
             pcoord = ctrlCoords[i];
-            double tV = SplineValueGradientDP.getSplineValueGradient1D(target, tDims, pcoord, tGradient);
+            double tV = SplineValueGradientDP.getSplineValueGradient1D(target, trgDims, pcoord, tGradient);
             transTar[i] = (byte) ((int) tV & 0xff);
         }
         return transTar;
-    }
-
-    public void setDeformationWeight(double deformationWeight)
-    {
-        this.deformationWeight = deformationWeight;
-    }
-
-    public void setVolumeWeight(double volumeWeight)
-    {
-        this.volumeWeight = volumeWeight;
-    }
-
-    public void setNThreads(int nThreads)
-    {
-    }
-
-    public double getDeformationEnergy()
-    {
-        return deformationEnergy;
-    }
-
-    public double getVolumeEnergy()
-    {
-        return volumeEnergy;
-    }
-
-    public double getMatchEnergy()
-    {
-        return matchEnergy;
-    }
-
-    public void setGdebug(boolean gdebug)
-    {
-        this.gdebug = gdebug;
-    }
-
-    public int getEvaluations()
-    {
-        return evaluations;
-    }
-
-    public long getTotalMillis()
-    {
-        return totalMillis;
-    }
-
-    public void resetTimer()
-    {
-        totalMillis = 0;
-        evaluations = 0;
-    }
-
-    public void setSpatialWeights(float[] weights)
-    {
-        if (weights == null || weights.length != ctrlDims[0] * ctrlDims[1]) {
-            this.spatialWeights = null;
-            return;
-        }
-
-        this.spatialWeights = weights;
     }
 }

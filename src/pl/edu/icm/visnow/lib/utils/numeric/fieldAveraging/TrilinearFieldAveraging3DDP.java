@@ -44,50 +44,35 @@ import pl.edu.icm.visnow.lib.utils.numeric.splines.SplineValueGradientDP;
  * @author Krzysztof S. Nowinski
  * University of Warsaw, ICM
  */
-public class TrilinearFieldAveraging3DDP implements FieldAveragingDP
+public class TrilinearFieldAveraging3DDP extends FieldAveragingDP
 {
 
-    protected int[][] tDims;
-    protected double[][] targets;
-    protected int nThreads = 2;
-    protected double deformationWeight = 10;
-    protected double volumeWeight = 0;
-    protected double objectVolumeWeight = 0;
-    protected double objectVolumeThreshold = 128;
-    protected int nCtrls = 8, nAvgs;
-    protected double matchEnergy, deformationEnergy, volumeEnergy, objectVolumeEnergy;
-    protected long totalMillis = 0;
-    protected int evaluations = 0;
-    protected double[] spatialWeights = null;
-    protected double[] vol0 = null;
-
-    protected int N = 0;
-    protected int[] avgDims;
-    protected double[] avgData;
     protected double[] nrgData;
 
     public TrilinearFieldAveraging3DDP(int[] avgDims,
-                                       int[][] tDims, double[][] targets,
+                                       int[][] trgDims, double[][] targets,
                                        int nThreads,
                                        float deformationWeight,
                                        float volumeWeight, double[] vol0)
     {
 
+        super(3, new int[]{2, 2, 2}, avgDims, trgDims, targets, nThreads, 
+                 deformationWeight, volumeWeight);
         if (avgDims == null) {
             return;
         }
 
-        if (tDims == null || targets == null) {
+        if (trgDims == null || targets == null) {
             return;
         }
 
         N = targets.length;
-        this.tDims = tDims;
+        this.trgDims = trgDims;
         this.targets = targets;
 
         for (int n = 0; n < N; n++) {
-            if (tDims[n] == null || tDims[n].length != 3 || targets[n] == null ||
-                targets[n].length != tDims[n][0] * tDims[n][1] * tDims[n][2]) {
+            if (trgDims[n] == null || trgDims[n].length != 3 || targets[n] == null ||
+                targets[n].length != trgDims[n][0] * trgDims[n][1] * trgDims[n][2]) {
                 return;
             }
         }
@@ -153,25 +138,6 @@ public class TrilinearFieldAveraging3DDP implements FieldAveragingDP
         return dispCoords;
     }
 
-    public double[] getAverageData()
-    {
-        return avgData;
-    }
-
-    public double[] getEnergyData()
-    {
-        return nrgData;
-    }
-
-    public double[] getTargetData(int n)
-    {
-        return targets[n];
-    }
-
-    public int[] getTargetDataDims(int n)
-    {
-        return tDims[n];
-    }
 
     private class ComputeValGrad implements Runnable
     {
@@ -230,7 +196,7 @@ public class TrilinearFieldAveraging3DDP implements FieldAveragingDP
                                     u * ((1 - v) * coords[nOff + 18 + m] + v * coords[nOff + 21 + m]));
                             }
 
-                            splineVals[n] = SplineValueGradientDP.getSplineValueGradient(targets[n], tDims[n], pcoord, splineGrads[n]);
+                            splineVals[n] = SplineValueGradientDP.getSplineValueGradient(targets[n], trgDims[n], pcoord, splineGrads[n]);
                             meanVal += splineVals[n];
                         }
                         meanVal /= (double) N;
@@ -267,7 +233,7 @@ public class TrilinearFieldAveraging3DDP implements FieldAveragingDP
         }
         double[] w = new double[3];
         double sw;
-        double dw = deformationWeight / (double) nCtrls;
+        double dw = deformationWeight / (double) nCtrl;
         double[] smoothEnergy = new double[N];
 
         for (int n = 0, cnOff = 0; n < N; n++, cnOff += 24) {
@@ -382,7 +348,7 @@ public class TrilinearFieldAveraging3DDP implements FieldAveragingDP
         double[] dA0, dA1, dA2, dB0, dB1, dB2, dC0, dC1, dC2;
         double c;
 
-        for (int n = 0, nOff = 0; n < N; n++, nOff += 3 * nCtrls) {
+        for (int n = 0, nOff = 0; n < N; n++, nOff += 3 * nCtrl) {
             v = computeTrilinearVolume(n, point);
             en[n] = (v - vol0[n]) * (v - vol0[n]) / nAvgs;
 
@@ -471,7 +437,6 @@ public class TrilinearFieldAveraging3DDP implements FieldAveragingDP
         matchEnergy = 0;
         deformationEnergy = 0;
         volumeEnergy = 0;
-        objectVolumeEnergy = 0;
 
         matchEnergy = computeMatchValGrad(point, gradient);
         deformationEnergy = computeDeformationValGrad(point, gradient);
@@ -483,46 +448,6 @@ public class TrilinearFieldAveraging3DDP implements FieldAveragingDP
         totalMillis += System.currentTimeMillis() - t0;
 
         return matchEnergy + deformationEnergy + volumeEnergy;
-    }
-
-    public void setDeformationWeight(double deformationWeight)
-    {
-        this.deformationWeight = deformationWeight;
-    }
-
-    public void setVolumeWeight(double volumeWeight)
-    {
-        this.volumeWeight = volumeWeight;
-    }
-
-    public void setNThreads(int nThreads)
-    {
-        this.nThreads = nThreads;
-    }
-
-    public double getDeformationEnergy()
-    {
-        return deformationEnergy;
-    }
-
-    public double getVolumeEnergy()
-    {
-        return volumeEnergy;
-    }
-
-    public double getMatchEnergy()
-    {
-        return matchEnergy;
-    }
-
-    public int getEvaluations()
-    {
-        return evaluations;
-    }
-
-    public long getTotalMillis()
-    {
-        return totalMillis;
     }
 
     public void resetTimer()
@@ -563,15 +488,4 @@ public class TrilinearFieldAveraging3DDP implements FieldAveragingDP
         }
         return out;
     }
-
-    public String[] getVarNames()
-    {
-        return new String[]{"matchEnergy", "deformationEnergy", "volumeEnergy"};
-    }
-
-    public double[] getVariables()
-    {
-        return new double[]{matchEnergy, deformationEnergy, volumeEnergy};
-    }
-
 }
