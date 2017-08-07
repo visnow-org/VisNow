@@ -39,15 +39,9 @@
 
 package pl.edu.icm.visnow.lib.utils.field;
 
-import java.io.DataOutputStream;
-import java.io.File;
-import java.io.FileOutputStream;
-import java.io.IOException;
-import java.io.PrintWriter;
 import static java.lang.Float.max;
 import static java.lang.Float.min;
 import java.util.Arrays;
-import static jline.ANSIBuffer.ANSICodes.down;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
 import pl.edu.icm.visnow.gui.events.FloatValueModificationEvent;
 import pl.edu.icm.visnow.gui.events.FloatValueModificationListener;
@@ -59,16 +53,7 @@ import pl.edu.icm.jscic.RegularField;
 import pl.edu.icm.jscic.TimeData;
 import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.jscic.dataarrays.DataArrayType;
-import static pl.edu.icm.jscic.dataarrays.DataArrayType.FIELD_DATA_BYTE;
-import static pl.edu.icm.jscic.dataarrays.DataArrayType.FIELD_DATA_COMPLEX;
-import static pl.edu.icm.jscic.dataarrays.DataArrayType.FIELD_DATA_DOUBLE;
-import static pl.edu.icm.jscic.dataarrays.DataArrayType.FIELD_DATA_FLOAT;
-import static pl.edu.icm.jscic.dataarrays.DataArrayType.FIELD_DATA_INT;
-import static pl.edu.icm.jscic.dataarrays.DataArrayType.FIELD_DATA_LOGIC;
-import static pl.edu.icm.jscic.dataarrays.DataArrayType.FIELD_DATA_SHORT;
-import static pl.edu.icm.jscic.dataarrays.DataArrayType.FIELD_DATA_STRING;
-import static pl.edu.icm.visnow.lib.utils.field.FieldSmoothDown.smoothDownArray;
-import pl.edu.icm.visnow.system.main.VisNow;
+import static pl.edu.icm.jscic.dataarrays.DataArrayType.*;
 
 /**
  *
@@ -375,7 +360,7 @@ public class GaussianDownSampling
         for (int i = 0; i < inField.getDims().length; i++) {
             outAffine[3][i] = inAffine[3][i];
             for (int j = 0; j < inField.getDims().length; j++)
-                outAffine[j][i] = (inAffine[j][i] * inDims[i]) / outDims[i];
+                outAffine[j][i] = (inAffine[j][i] * (inDims[i] - 1)) / (outDims[i] - 1);
         }
         outField.setAffine(outAffine);
         if (inField.getCoords() != null) {
@@ -387,24 +372,39 @@ public class GaussianDownSampling
                                                      inCoords.getValues().get(i), 
                                                      sigma, nThreads, null)), inCoords.getTime(i));
         }
+        long nData = outField.getNNodes();
         for (int component = 0; component < inField.getNComponents(); component++) {
             DataArray da = inField.getComponent(component);
+            DataArray outDA = DataArray.create(da.getType(), nData,        da.getVectorLength(), 
+                                               da.getName(), da.getUnit(), da.getUserData());
+            if (!da.isNumeric())
+                continue;
             int vlen = da.getVectorLength();
             FloatLargeArray outFData;
-            if (da.getType() == DataArrayType.FIELD_DATA_FLOAT) {
-                outFData = 
-                        new FloatLargeArray(
-                                doGaussianResampling(inDims, vlen, outDims, 
-                                                    (FloatLargeArray) da.getRawArray(), 
-                                                     sigma, nThreads, null));
-            } else {
-                outFData = 
-                        new FloatLargeArray(
-                                doGaussianResampling(inDims, vlen, outDims, 
-                                                     da.getRawFloatArray(), 
-                                                     sigma, nThreads, null));
-            }
-            if (da.isNumeric())
+            for (int iFrame = 0; iFrame < da.getNFrames(); iFrame++) {
+                float t = da.getTime(iFrame);
+                if (da.getType() == DataArrayType.FIELD_DATA_FLOAT) 
+                    outFData = 
+                            new FloatLargeArray(
+                                    doGaussianResampling(inDims, vlen, outDims, 
+                                                        (FloatLargeArray) da.getRawArray(t), 
+                                                         sigma, nThreads, null));
+                else if (da.getType() == DataArrayType.FIELD_DATA_BYTE) 
+                {
+                    FloatLargeArray inFD = new FloatLargeArray(vlen * inField.getNNodes());
+                    for (long i = 0; i < vlen * inField.getNNodes(); i++)
+                        inFD.setFloat(i, (float)(0xff & da.getTimeData().getValue(t).getByte(i)));
+                    outFData = 
+                            new FloatLargeArray(
+                                    doGaussianResampling(inDims, vlen, outDims, inFD, 
+                                                         sigma, nThreads, null));
+                }
+                else 
+                    outFData = 
+                            new FloatLargeArray(
+                                    doGaussianResampling(inDims, vlen, outDims, 
+                                                         da.getTimeData().getValue(t).getFloatData(), 
+                                                         sigma, nThreads, null));
                 switch (da.getType()) {
                     case FIELD_DATA_BYTE:
                         outData = new UnsignedByteLargeArray(outFData.length(), false);
@@ -431,128 +431,13 @@ public class GaussianDownSampling
                     default:
                         throw new IllegalArgumentException("Unsupported data type");
                 }
-            DataArray outDA = DataArray.create(outData, da.getVectorLength(), da.getName()).unit(da.getUnit()).userData(da.getUserData());
-//            if (retainMinMax)
+                outDA.addRawArray(outData, t);
                 outDA.setPreferredRanges(da.getPreferredMinValue(),     da.getPreferredMaxValue(), 
                                          da.getPreferredPhysMinValue(), da.getPreferredPhysMaxValue());
             outField.addComponent(outDA);
+            }
         }
         return outField;
     }
 
-    
-    public static void out(int[] dims, int[] range, float[] data, String name)
-    {
-        String[] coords = {"x 0 ", "y 0 ", "z 0 "};
-            try (PrintWriter pr = new PrintWriter(new File("/tmp/"+name+".vnf"))) {
-                pr.println("#VisNow regular field");
-                pr.print("dims: ");
-                for (int i = 0; i < dims.length; i++)
-                    pr.print(" " + dims[i]);
-                pr.println("");
-                if (range != null)
-                    for (int i = 0; i < range.length; i++)
-                        pr.println(coords[i] + (range[i] - 1));
-                pr.println("component energy  float");
-                pr.println("file "+name+" binary");
-                pr.println("energy");
-            } catch (IOException e) {
-            }
-            try (DataOutputStream outStr = new DataOutputStream(new FileOutputStream("/tmp/"+name))) {
-                byte buf[] = new byte[4*data.length];
-                for (int i=0; i<data.length; ++i)
-                {
-                    int val = Float.floatToRawIntBits(data[i]);
-                    buf[4 * i] = (byte) (val >> 24);
-                    buf[4 * i + 1] = (byte) (val >> 16) ;
-                    buf[4 * i + 2] = (byte) (val >> 8);
-                    buf[4 * i + 3] = (byte) (val);
-                }
-                outStr.write(buf);
-                outStr.close();
-            } catch (IOException e) {
-            }
-    }
-    
-    
-    private static class Test implements Runnable
-    {
-        private int[] dims;
-        private float[] in;
-        private int start, end;
-        private int n = 1;
-
-        public Test(int[] dims, float[] in, int start, int end)
-        {
-            this.dims = dims;
-            this.in = in;
-            this.start = start;
-            this.end = end;
-            for (int i = 0; i < dims.length; i++)
-                n *= dims[i];
-        }
-        
-        @Override
-        public void run()
-        {
-            
-            switch (dims.length)
-            {
-            case 1:
-                for (int j = start; j < end; j++) 
-                    in[j] = (float) (Math.sin(((float)j * j) / n));
-                break;
-            case 2:
-                for (int j = start, l = start * dims[0]; j < end; j++) 
-                    for (int k = 0; k < dims[0]; k++, l++)
-                    in[l] = (float) (Math.sin((300. * j * k) / n));
-                break;
-            case 3:
-                for (int i = start, l = start * dims[0] * dims[1]; i < end; i++)
-                    for (int j = 0; j < dims[1]; j++) 
-                        for (int k = 0; k < dims[0]; k++, l++)
-                            in[l] = (float) (Math.sin((300. * i * j * k) / n));
-                break;
-            }
-        }
-    
-    }
-    
-    private static void test(int[] dimsIn, int down)
-    {
-        int nThreads = 6;
-        float scale = 2.5f;
-        int[] dimsOut = new int[dimsIn.length];
-        int n = 1;
-        for (int i = 0; i < dimsOut.length; i++) {
-            dimsOut[i] = dimsIn[i] / down;
-            n *= dimsIn[i];
-        }
-        float[] in = new float[n];
-        long t = System.currentTimeMillis();
-        Thread[] threads = new Thread[nThreads];
-        for (int iThread = 0; iThread < nThreads; iThread++) {
-            int k = dimsIn[dimsIn.length - 1];
-            threads[iThread] = new Thread(new Test(dimsIn, in, (k * iThread) / nThreads, ((iThread + 1) * k) / nThreads));
-            threads[iThread].start();
-        }
-        for (Thread thread : threads)
-            try {
-                thread.join();
-            }catch (InterruptedException e) {
-            }
-        System.out.println("tinit = " + (System.currentTimeMillis() - t));
-        t = System.currentTimeMillis();
-        float[] out = doGaussianResampling(dimsIn, 1, dimsOut, in, scale, nThreads, null);
-        System.out.println("t = " + (System.currentTimeMillis() - t));
-        out(dimsIn,  null,    in, "in"+dimsIn.length);
-        out(dimsOut, dimsIn, out, "out"+dimsIn.length);
-    }
-    
-    public static void main(String[] args)
-    {
-//        test(new int[]{200000}, 100);
-        test(new int[]{10000, 20000}, 100);
-        test(new int[]{400, 600, 800}, 10);
-    }
 }

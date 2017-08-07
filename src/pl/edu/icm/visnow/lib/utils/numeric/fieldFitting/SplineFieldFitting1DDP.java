@@ -55,8 +55,8 @@ public class SplineFieldFitting1DDP extends FieldFittingDP
                                   double deformationWeight, double volumeWeight, 
                                   double vol0)
     {
-        super(1, ctrlDims, ctrlCoords, srcDims, source, trgDims, target, mask, 
-                 1, deformationWeight, volumeWeight, vol0);
+        super(ctrlDims, ctrlCoords, srcDims, source, trgDims, target, mask, 
+              1, deformationWeight, volumeWeight, vol0);
         
         coeffs = new double[4][density + 1];
         for (int j = 0; j <= density; j++) {

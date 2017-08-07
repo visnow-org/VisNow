@@ -75,8 +75,8 @@ public class SplineFieldFitting3DDP extends FieldFittingDP
                                   double deformationWeight, double volumeWeight, 
                                   double vol0, boolean useNative)
     {
-        super(3, ctrlDims, ctrlCoords, srcDims, source, trgDims, target, mask, 
-                 nThreads, deformationWeight, volumeWeight, vol0);
+        super(ctrlDims, ctrlCoords, srcDims, source, trgDims, target, mask, 
+              nThreads, deformationWeight, volumeWeight, vol0);
         coeffs = new double[4][density + 1];
         for (int j = 0; j <= density; j++) {
             double x = (double) j / density;

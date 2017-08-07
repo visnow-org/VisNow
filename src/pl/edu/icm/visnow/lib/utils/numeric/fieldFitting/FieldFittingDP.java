@@ -38,6 +38,7 @@ package pl.edu.icm.visnow.lib.utils.numeric.fieldFitting;
 
 import java.util.HashMap;
 import java.util.Map;
+import org.apache.log4j.Logger;
 import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.visnow.lib.utils.numeric.minimization.GradValDP;
 
@@ -74,29 +75,36 @@ public abstract class FieldFittingDP implements GradValDP
     protected Map<String, Double> variables = new HashMap<>();
     protected long    totalMillis = 0;
     protected int     evaluations = 0;
+    private static final Logger LOGGER = Logger.getLogger(FieldFittingDP.class);
     
-    public FieldFittingDP(int problemDim,
-                          int[] ctrlDims, double[] ctrlCoords,
+    public FieldFittingDP(int[] ctrlDims, double[] ctrlCoords,
                           int[] srcDims,  double[] source,
                           int[] trgDims,  double[] target,
                           DataArray mask, int nThreads,
                           double deformationWeight, double volumeWeight, 
                           double vol0)
     {
+        int problemDim = ctrlDims.length;
+        if (srcDims.length != problemDim || trgDims.length != problemDim){
+            LOGGER.error("bad FieldFittingDP argument dimensions", new IndexOutOfBoundsException());
+            return;
+        }
         nCtrl = nSrc = nTrg = 1;
         for (int i = 0; i < problemDim; i++) {
             nCtrl *= ctrlDims[i];
             nSrc  *= srcDims[i];
             nTrg  *= trgDims[i];
         }
-        if (3 * nCtrl != ctrlCoords.length ||
+        if (problemDim * nCtrl != ctrlCoords.length ||
             nSrc != source.length ||
-            nTrg != target.length)
+            nTrg != target.length) {
+            LOGGER.error("bad FieldFittingDP argument dimensions", new IndexOutOfBoundsException());
             return;
+        }
         this.ctrlDims   = ctrlDims;
         this.ctrlCoords = ctrlCoords;
         this.srcDims    = srcDims;
-        this.source = source;
+        this.source     = source;
         this.trgDims    = trgDims;
         this.target     = target;
         if (mask == null) {

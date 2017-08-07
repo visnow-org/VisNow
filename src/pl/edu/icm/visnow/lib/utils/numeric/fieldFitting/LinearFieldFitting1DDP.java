@@ -50,9 +50,9 @@ public class LinearFieldFitting1DDP extends FieldFittingDP
                                   int[] trgDims, double[] target, 
                                   int nThreads, double deformationWeight)
     {
-        super(1, new int[]{2}, new double[2],
-                 srcDims, source, trgDims, target,
-                 null, nThreads, deformationWeight, 1, 1);
+        super(new int[]{2}, new double[2],
+              srcDims, source, trgDims, target,
+              null, nThreads, deformationWeight, 1, 1);
         correctInput = true;
     }
 

@@ -67,8 +67,8 @@ public class SplineFieldFitting2DDP extends FieldFittingDP
                                   DataArray mask, int nThreads,
                                   double deformationWeight, double volumeWeight, double vol0)
     {
-        super(2, ctrlDims, ctrlCoords, srcDims, source, trgDims, target, mask, 
-                 nThreads, deformationWeight, volumeWeight, vol0);
+        super(ctrlDims, ctrlCoords, srcDims, source, trgDims, target, mask, 
+              nThreads, deformationWeight, volumeWeight, vol0);
 
         coeffs = new double[4][density + 1];
         for (int j = 0; j <= density; j++) {

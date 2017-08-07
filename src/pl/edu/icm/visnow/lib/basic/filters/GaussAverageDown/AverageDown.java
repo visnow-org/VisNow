@@ -100,8 +100,9 @@ public class AverageDown extends OutFieldVisualizationModule
     protected Parameter[] createDefaultParameters()
     {
         return new Parameter[]{
-            new Parameter<>(SMOOTHDOWN_SIGMA, 1.f),
+            new Parameter<>(SMOOTHDOWN_SIGMA, 2.5f),
             new Parameter<>(SMOOTHDOWN_DIMS, new int[]{100, 100, 100}),
+            new Parameter<>(META_SMOOTHDOWN_DIMS, new int[]{100, 100, 100}),
             new Parameter<>(SMOOTHDOWN_RUNNING_MESSAGE, NO_RUN)
         };
     }
@@ -116,6 +117,7 @@ public class AverageDown extends OutFieldVisualizationModule
     {
         parameters.setParameterActive(false);
         int[] dims = inField.getDims();
+        parameters.set(META_SMOOTHDOWN_DIMS, dims);
 
         int[] outDims = new int[dims.length];
         Arrays.fill(outDims, 100);

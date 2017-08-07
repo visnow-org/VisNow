@@ -48,8 +48,7 @@ import pl.edu.icm.visnow.gui.widgets.RunButton;
 public class AverageDownShared
 {
     public static final ParameterName<Float> SMOOTHDOWN_SIGMA = new ParameterName("SmoothDown.sigma");
-
     public static final ParameterName<int[]> SMOOTHDOWN_DIMS = new ParameterName("SmoothDown.dims");
-
+    public static final ParameterName<int[]> META_SMOOTHDOWN_DIMS = new ParameterName("SmoothDown.inDims");
     public static final ParameterName<RunButton.RunState> SMOOTHDOWN_RUNNING_MESSAGE = new ParameterName<>("SmoothDown.running_message");
 }

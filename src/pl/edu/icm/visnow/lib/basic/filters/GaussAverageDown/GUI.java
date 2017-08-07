@@ -45,6 +45,7 @@ public class GUI extends javax.swing.JPanel
 {
 
     private Parameters parameters;
+    private int[] inDims;
 
     /**
      * Creates new form EmptyVisnowModuleGUI
@@ -62,18 +63,22 @@ public class GUI extends javax.swing.JPanel
      */
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
-    private void initComponents() {
+    private void initComponents()
+    {
         java.awt.GridBagConstraints gridBagConstraints;
 
         sigmaSlider = new pl.edu.icm.visnow.gui.widgets.FloatSlider();
         runButton = new pl.edu.icm.visnow.gui.widgets.RunButton();
         filler1 = new javax.swing.Box.Filler(new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 32767));
-        iSpinner = new javax.swing.JSpinner();
-        jSpinner = new javax.swing.JSpinner();
-        kSpinner = new javax.swing.JSpinner();
-        jLabel1 = new javax.swing.JLabel();
-        jLabel2 = new javax.swing.JLabel();
-        jLabel3 = new javax.swing.JLabel();
+        globalDownSlider = new pl.edu.icm.visnow.gui.widgets.FloatSlider();
+        jPanel1 = new javax.swing.JPanel();
+        iDownSlider = new pl.edu.icm.visnow.gui.widgets.FloatSlider();
+        jDownSlider = new pl.edu.icm.visnow.gui.widgets.FloatSlider();
+        kDownSlider = new pl.edu.icm.visnow.gui.widgets.FloatSlider();
+        jPanel2 = new javax.swing.JPanel();
+        iDimSlider = new pl.edu.icm.visnow.gui.widgets.EnhancedIntSlider();
+        jDimSlider = new pl.edu.icm.visnow.gui.widgets.EnhancedIntSlider();
+        kDimSlider = new pl.edu.icm.visnow.gui.widgets.EnhancedIntSlider();
 
         setPreferredSize(new java.awt.Dimension(220, 320));
         setLayout(new java.awt.GridBagLayout());
@@ -84,100 +89,146 @@ public class GUI extends javax.swing.JPanel
         sigmaSlider.setMinimumSize(new java.awt.Dimension(90, 70));
         sigmaSlider.setPreferredSize(new java.awt.Dimension(200, 70));
         sigmaSlider.setVal(2.0F);
-        sigmaSlider.addChangeListener(new javax.swing.event.ChangeListener() {
-            public void stateChanged(javax.swing.event.ChangeEvent evt) {
+        sigmaSlider.addChangeListener(new javax.swing.event.ChangeListener()
+        {
+            public void stateChanged(javax.swing.event.ChangeEvent evt)
+            {
                 sigmaSliderStateChanged(evt);
             }
         });
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 3;
-        gridBagConstraints.gridwidth = 2;
+        gridBagConstraints.gridy = 6;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         gridBagConstraints.weightx = 1.0;
         add(sigmaSlider, gridBagConstraints);
 
-        runButton.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener() {
-            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt) {
+        runButton.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener()
+        {
+            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            {
             }
-            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt) {
+            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            {
                 runButtonUserChangeAction(evt);
             }
         });
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 4;
-        gridBagConstraints.gridwidth = 2;
+        gridBagConstraints.gridy = 7;
         gridBagConstraints.anchor = java.awt.GridBagConstraints.EAST;
         add(runButton, gridBagConstraints);
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 8;
         gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
         gridBagConstraints.weighty = 1.0;
         add(filler1, gridBagConstraints);
 
-        iSpinner.setModel(new javax.swing.SpinnerNumberModel(100, 10, 1000, 10));
-        iSpinner.addChangeListener(new javax.swing.event.ChangeListener() {
-            public void stateChanged(javax.swing.event.ChangeEvent evt) {
-                iSpinnerStateChanged(evt);
+        globalDownSlider.setBorder(javax.swing.BorderFactory.createTitledBorder("global downsize"));
+        globalDownSlider.setMax(100.0F);
+        globalDownSlider.setMin(1.0F);
+        globalDownSlider.setVal(10.0F);
+        globalDownSlider.addChangeListener(new javax.swing.event.ChangeListener()
+        {
+            public void stateChanged(javax.swing.event.ChangeEvent evt)
+            {
+                globalDownSliderStateChanged(evt);
             }
         });
         gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 1;
-        gridBagConstraints.gridy = 0;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        add(iSpinner, gridBagConstraints);
+        add(globalDownSlider, gridBagConstraints);
 
-        jSpinner.setModel(new javax.swing.SpinnerNumberModel(100, 10, 1000, 10));
-        jSpinner.addChangeListener(new javax.swing.event.ChangeListener() {
-            public void stateChanged(javax.swing.event.ChangeEvent evt) {
-                jSpinnerStateChanged(evt);
+        jPanel1.setBorder(javax.swing.BorderFactory.createEtchedBorder());
+        jPanel1.setLayout(new java.awt.GridLayout(3, 0));
+
+        iDownSlider.setBorder(javax.swing.BorderFactory.createTitledBorder("i downsize"));
+        iDownSlider.setMax(100.0F);
+        iDownSlider.setMin(1.0F);
+        iDownSlider.setVal(10.0F);
+        iDownSlider.addChangeListener(new javax.swing.event.ChangeListener()
+        {
+            public void stateChanged(javax.swing.event.ChangeEvent evt)
+            {
+                iDownSliderStateChanged(evt);
             }
         });
+        jPanel1.add(iDownSlider);
+
+        jDownSlider.setBorder(javax.swing.BorderFactory.createTitledBorder("j downsize"));
+        jDownSlider.setMax(100.0F);
+        jDownSlider.setMin(1.0F);
+        jDownSlider.setVal(10.0F);
+        jDownSlider.addChangeListener(new javax.swing.event.ChangeListener()
+        {
+            public void stateChanged(javax.swing.event.ChangeEvent evt)
+            {
+                jDownSliderStateChanged(evt);
+            }
+        });
+        jPanel1.add(jDownSlider);
+
+        kDownSlider.setBorder(javax.swing.BorderFactory.createTitledBorder("k downsize"));
+        kDownSlider.setMax(100.0F);
+        kDownSlider.setMin(1.0F);
+        kDownSlider.setVal(10.0F);
+        kDownSlider.addChangeListener(new javax.swing.event.ChangeListener()
+        {
+            public void stateChanged(javax.swing.event.ChangeEvent evt)
+            {
+                kDownSliderStateChanged(evt);
+            }
+        });
+        jPanel1.add(kDownSlider);
+
         gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 1;
+        gridBagConstraints.gridx = 0;
         gridBagConstraints.gridy = 1;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        add(jSpinner, gridBagConstraints);
+        add(jPanel1, gridBagConstraints);
 
-        kSpinner.setModel(new javax.swing.SpinnerNumberModel(100, 10, 1000, 10));
-        kSpinner.addChangeListener(new javax.swing.event.ChangeListener() {
-            public void stateChanged(javax.swing.event.ChangeEvent evt) {
-                kSpinnerStateChanged(evt);
+        jPanel2.setBorder(javax.swing.BorderFactory.createEtchedBorder());
+        jPanel2.setLayout(new java.awt.GridLayout(3, 0));
+
+        iDimSlider.setBorder(javax.swing.BorderFactory.createTitledBorder("new i dimension"));
+        iDimSlider.setMin(4);
+        iDimSlider.addChangeListener(new javax.swing.event.ChangeListener()
+        {
+            public void stateChanged(javax.swing.event.ChangeEvent evt)
+            {
+                iDimSliderStateChanged(evt);
             }
         });
+        jPanel2.add(iDimSlider);
+
+        jDimSlider.setBorder(javax.swing.BorderFactory.createTitledBorder("new j dimension"));
+        jDimSlider.setMin(4);
+        jDimSlider.addChangeListener(new javax.swing.event.ChangeListener()
+        {
+            public void stateChanged(javax.swing.event.ChangeEvent evt)
+            {
+                jDimSliderStateChanged(evt);
+            }
+        });
+        jPanel2.add(jDimSlider);
+
+        kDimSlider.setBorder(javax.swing.BorderFactory.createTitledBorder("new k dimension"));
+        kDimSlider.setMin(4);
+        kDimSlider.addChangeListener(new javax.swing.event.ChangeListener()
+        {
+            public void stateChanged(javax.swing.event.ChangeEvent evt)
+            {
+                kDimSliderStateChanged(evt);
+            }
+        });
+        jPanel2.add(kDimSlider);
+
         gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 1;
+        gridBagConstraints.gridx = 0;
         gridBagConstraints.gridy = 2;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        gridBagConstraints.weightx = 0.1;
-        add(kSpinner, gridBagConstraints);
-
-        jLabel1.setText("new i dimension");
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 0;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        gridBagConstraints.insets = new java.awt.Insets(0, 13, 0, 0);
-        add(jLabel1, gridBagConstraints);
-
-        jLabel2.setText("new j dimension");
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 1;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        gridBagConstraints.insets = new java.awt.Insets(0, 13, 0, 0);
-        add(jLabel2, gridBagConstraints);
-
-        jLabel3.setText("new k dimension");
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 2;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        gridBagConstraints.anchor = java.awt.GridBagConstraints.LINE_START;
-        gridBagConstraints.weightx = 0.2;
-        gridBagConstraints.insets = new java.awt.Insets(1, 13, 1, 0);
-        add(jLabel3, gridBagConstraints);
+        gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
+        add(jPanel2, gridBagConstraints);
     }// </editor-fold>//GEN-END:initComponents
 
     private void runButtonUserChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_runButtonUserChangeAction
@@ -194,28 +245,102 @@ public class GUI extends javax.swing.JPanel
         }
     }//GEN-LAST:event_sigmaSliderStateChanged
 
-    private void iSpinnerStateChanged(javax.swing.event.ChangeEvent evt) {//GEN-FIRST:event_iSpinnerStateChanged
-        parameters.get(SMOOTHDOWN_DIMS)[0] = (Integer)iSpinner.getValue();
-    }//GEN-LAST:event_iSpinnerStateChanged
+    private void globalDownSliderStateChanged(javax.swing.event.ChangeEvent evt)//GEN-FIRST:event_globalDownSliderStateChanged
+    {//GEN-HEADEREND:event_globalDownSliderStateChanged
+        if (globalDownSlider.isAdjusting())
+            return;
+        float s = globalDownSlider.getVal();
+        iDownSlider.setVal(s);
+        jDownSlider.setVal(s);
+        kDownSlider.setVal(s);
+        int[] dims = parameters.get(SMOOTHDOWN_DIMS);
+        int k = Math.max((int)(inDims[0] / s + .5), 4);
+        iDimSlider.setVal(k);
+        dims[0] = k;
+        if (parameters.get(SMOOTHDOWN_DIMS).length > 1) {
+            k = Math.max((int)(inDims[1] / s + .5), 4);
+            jDimSlider.setVal(k);
+            dims[1] = k;
+        }
+        if (parameters.get(SMOOTHDOWN_DIMS).length > 2) {
+            k = Math.max((int)(inDims[2] / s + .5), 4);
+            jDimSlider.setVal(k);
+            dims[2] = k;
+        }
+        parameters.set(SMOOTHDOWN_DIMS, dims);
+    }//GEN-LAST:event_globalDownSliderStateChanged
 
-    private void jSpinnerStateChanged(javax.swing.event.ChangeEvent evt) {//GEN-FIRST:event_jSpinnerStateChanged
-        if (parameters.get(SMOOTHDOWN_DIMS).length > 1)
-            parameters.get(SMOOTHDOWN_DIMS)[1] = (Integer)jSpinner.getValue();
-    }//GEN-LAST:event_jSpinnerStateChanged
+    private void iDimSliderStateChanged(javax.swing.event.ChangeEvent evt)//GEN-FIRST:event_iDimSliderStateChanged
+    {//GEN-HEADEREND:event_iDimSliderStateChanged
+        if (iDimSlider.isAdjusting())
+            return;
+        int[] dims = parameters.get(SMOOTHDOWN_DIMS);
+        dims[0] = iDimSlider.getVal();
+        parameters.set(SMOOTHDOWN_DIMS, dims);
+    }//GEN-LAST:event_iDimSliderStateChanged
 
-    private void kSpinnerStateChanged(javax.swing.event.ChangeEvent evt) {//GEN-FIRST:event_kSpinnerStateChanged
-        if (parameters.get(SMOOTHDOWN_DIMS).length > 2)
-            parameters.get(SMOOTHDOWN_DIMS)[2] = (Integer)kSpinner.getValue();// TODO add your handling code here:
-    }//GEN-LAST:event_kSpinnerStateChanged
+    private void jDimSliderStateChanged(javax.swing.event.ChangeEvent evt)//GEN-FIRST:event_jDimSliderStateChanged
+    {//GEN-HEADEREND:event_jDimSliderStateChanged
+        if (jDimSlider.isAdjusting() || parameters.get(SMOOTHDOWN_DIMS).length < 2)
+            return;
+        int[] dims = parameters.get(SMOOTHDOWN_DIMS);
+        dims[1] = jDimSlider.getVal();
+        parameters.set(SMOOTHDOWN_DIMS, dims);
+    }//GEN-LAST:event_jDimSliderStateChanged
+
+    private void kDimSliderStateChanged(javax.swing.event.ChangeEvent evt)//GEN-FIRST:event_kDimSliderStateChanged
+    {//GEN-HEADEREND:event_kDimSliderStateChanged
+        if (kDimSlider.isAdjusting() || parameters.get(SMOOTHDOWN_DIMS).length < 3)
+            return;
+        int[] dims = parameters.get(SMOOTHDOWN_DIMS);
+        dims[2] = kDimSlider.getVal();
+        parameters.set(SMOOTHDOWN_DIMS, dims);
+    }//GEN-LAST:event_kDimSliderStateChanged
+
+    private void iDownSliderStateChanged(javax.swing.event.ChangeEvent evt)//GEN-FIRST:event_iDownSliderStateChanged
+    {//GEN-HEADEREND:event_iDownSliderStateChanged
+        if (inDims == null || iDownSlider.isAdjusting())
+            return;
+        int k = Math.max((int)(inDims[0] / iDownSlider.getVal() + .5), 4);
+        iDimSlider.setVal(k);
+        int[] dims = parameters.get(SMOOTHDOWN_DIMS);
+        dims[0] = k;
+        parameters.set(SMOOTHDOWN_DIMS, dims);
+    }//GEN-LAST:event_iDownSliderStateChanged
+
+    private void jDownSliderStateChanged(javax.swing.event.ChangeEvent evt)//GEN-FIRST:event_jDownSliderStateChanged
+    {//GEN-HEADEREND:event_jDownSliderStateChanged
+        if (inDims == null || iDownSlider.isAdjusting() || parameters.get(SMOOTHDOWN_DIMS).length < 2)
+            return;
+        int k = Math.max((int)(inDims[1] / jDownSlider.getVal() + .5), 4);
+        jDimSlider.setVal(k);
+        int[] dims = parameters.get(SMOOTHDOWN_DIMS);
+        dims[1] = k;
+        parameters.set(SMOOTHDOWN_DIMS, dims);
+    }//GEN-LAST:event_jDownSliderStateChanged
+
+    private void kDownSliderStateChanged(javax.swing.event.ChangeEvent evt)//GEN-FIRST:event_kDownSliderStateChanged
+    {//GEN-HEADEREND:event_kDownSliderStateChanged
+        if (inDims == null || iDownSlider.isAdjusting() || parameters.get(SMOOTHDOWN_DIMS).length < 3)
+            return;
+        int k = Math.max((int)(inDims[2] / kDownSlider.getVal() + .5), 4);
+        kDimSlider.setVal(k);
+        int[] dims = parameters.get(SMOOTHDOWN_DIMS);
+        dims[2] = k;
+        parameters.set(SMOOTHDOWN_DIMS, dims); 
+    }//GEN-LAST:event_kDownSliderStateChanged
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.Box.Filler filler1;
-    private javax.swing.JSpinner iSpinner;
-    private javax.swing.JLabel jLabel1;
-    private javax.swing.JLabel jLabel2;
-    private javax.swing.JLabel jLabel3;
-    private javax.swing.JSpinner jSpinner;
-    private javax.swing.JSpinner kSpinner;
+    private pl.edu.icm.visnow.gui.widgets.FloatSlider globalDownSlider;
+    private pl.edu.icm.visnow.gui.widgets.EnhancedIntSlider iDimSlider;
+    private pl.edu.icm.visnow.gui.widgets.FloatSlider iDownSlider;
+    private pl.edu.icm.visnow.gui.widgets.EnhancedIntSlider jDimSlider;
+    private pl.edu.icm.visnow.gui.widgets.FloatSlider jDownSlider;
+    private javax.swing.JPanel jPanel1;
+    private javax.swing.JPanel jPanel2;
+    private pl.edu.icm.visnow.gui.widgets.EnhancedIntSlider kDimSlider;
+    private pl.edu.icm.visnow.gui.widgets.FloatSlider kDownSlider;
     private pl.edu.icm.visnow.gui.widgets.RunButton runButton;
     private pl.edu.icm.visnow.gui.widgets.FloatSlider sigmaSlider;
     // End of variables declaration//GEN-END:variables
@@ -223,15 +348,25 @@ public class GUI extends javax.swing.JPanel
     public void updateGUI(final ParameterProxy p, boolean resetFully, boolean setRunButtonPending)
     {
         parameters.setParameterActive(false);
+        inDims = parameters.get(META_SMOOTHDOWN_DIMS);
         int[] dims = parameters.get(SMOOTHDOWN_DIMS);
-        sigmaSlider.setVal(p.get(SMOOTHDOWN_SIGMA));
-        iSpinner.setValue(dims[0]);
-        jSpinner.setEnabled(dims.length > 1);
-        kSpinner.setEnabled(dims.length > 2);
-        if (dims.length > 1)
-            jSpinner.setValue(dims[1]);
-        if (dims.length > 2)
-            kSpinner.setValue(dims[2]);
+        if (dims != null && inDims != null) {
+            sigmaSlider.setVal(p.get(SMOOTHDOWN_SIGMA));
+            iDimSlider.setVal(dims[0]);
+            iDownSlider.setVal((float)inDims[0] / dims[0]);
+            jDownSlider.setEnabled(dims.length > 1);
+            jDimSlider.setEnabled(dims.length > 1);
+            kDownSlider.setEnabled(dims.length > 2);
+            kDimSlider.setEnabled(dims.length > 2);
+            if (dims.length > 1 && inDims.length > 1) {
+                jDimSlider.setVal(dims[1]);
+                jDownSlider.setVal((float)inDims[1] / dims[1]);
+            }
+            if (dims.length > 2 && inDims.length > 2) {
+                kDimSlider.setVal(dims[2]);
+                jDownSlider.setVal((float)inDims[2] / dims[2]);
+            }
+        }
         parameters.setParameterActive(true);
         runButton.updateAutoState(p.get(SMOOTHDOWN_RUNNING_MESSAGE));
         runButton.updatePendingState(setRunButtonPending);

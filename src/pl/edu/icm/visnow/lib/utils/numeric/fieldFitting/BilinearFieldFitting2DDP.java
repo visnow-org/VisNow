@@ -36,6 +36,7 @@
  exception statement from your version. */
 package pl.edu.icm.visnow.lib.utils.numeric.fieldFitting;
 
+import java.util.Arrays;
 import pl.edu.icm.visnow.lib.utils.numeric.splines.SplineValueGradientDP;
 
 /**
@@ -50,12 +51,10 @@ public class BilinearFieldFitting2DDP extends FieldFittingDP
                                     int[] trgDims, double[] target, 
                                     int nThreads, double deformationWeight)
     {
-        super(2, new int[]{2, 2}, new double[12],
-                 srcDims, source, trgDims, target,
-                 null, nThreads, deformationWeight, 1, 1);
-            for (int i = 0; i < ctrlCoords.length; i++) {
-                ctrlCoords[i] = 0;
-            }
+        super(new int[]{2, 2}, new double[8],
+              srcDims, source, trgDims, target,
+              null, nThreads, deformationWeight, 1, 1);
+        Arrays.fill(ctrlCoords, 0);
             ctrlCoords[2] = ctrlCoords[6] = trgDims[0] - 1;
             ctrlCoords[5] = ctrlCoords[7] = trgDims[1] - 1;
         correctInput = true;
@@ -90,13 +89,16 @@ public class BilinearFieldFitting2DDP extends FieldFittingDP
         private double[] coords;
         private double[] matchGradient;
         private int iThread = 0;
-        private double matchValue;
+        private int nThreads = 1;
+        private double matchValue = 0;
 
         ComputeValGrad(double[] coords, int nThreads, int iThread)
         {
             this.coords = coords;
             this.iThread = iThread;
+            this.nThreads = nThreads;
             matchGradient = new double[coords.length];
+            Arrays.fill(matchGradient, 0);
         }
 
         public double[] getMatchGradient()
@@ -115,33 +117,24 @@ public class BilinearFieldFitting2DDP extends FieldFittingDP
             double[] pcoord = new double[2];
             double[] splineGradient = new double[2];
 
-            matchValue = 0;
-            for (int i = 0; i < coords.length; i++) {
-                matchGradient[i] = 0;
-            }
-
-            int dj = (srcDims[1] - 1) / nThreads;
-            int jstart = iThread * dj + Math.min(iThread, (srcDims[1] - 1) % nThreads);
-            int jend = (iThread + 1) * dj + Math.min(iThread + 1, (srcDims[1] - 1) % nThreads);
-
-            for (int j = jstart; j < jend; j++) {
+            for (int j = (iThread * srcDims[1]) / nThreads; j < ((iThread + 1) * srcDims[1]) / nThreads; j++) {
                 double u = j / (srcDims[1] - 1.0);
                 for (int k = 0; k < srcDims[0]; k++) {
                     double v = k / (srcDims[0] - 1.0);
                     for (int m = 0; m < 2; m++) {
-                        pcoord[m] = ((1 - u) * ((1 - v) * coords[m] + v * coords[2 + m]) +
-                            u * ((1 - v) * coords[4 + m] + v * coords[6 + m]));
+                        pcoord[m] = ((1 - u) * ((1 - v) * coords[m]     + v * coords[2 + m]) +
+                                           u * ((1 - v) * coords[4 + m] + v * coords[6 + m]));
                     }
                     double splineVal = SplineValueGradientDP.getSplineValueGradient2D(
                             target, trgDims, pcoord, splineGradient);
-                    double srcVal = source[j * srcDims[0] + k];
-                    matchValue += (splineVal - srcVal) * (splineVal - srcVal);
+                    double dif = splineVal - source[j * srcDims[0] + k];
+                    matchValue += dif * dif;
                     for (int m = 0; m < 2; m++) {
-                        double s = splineGradient[m] * (splineVal - srcVal);
-                        matchGradient[m] += (1 - u) * (1 - v) * s;
-                        matchGradient[m + 2] += (1 - u) * v * s;
-                        matchGradient[m + 4] += u * (1 - v) * s;
-                        matchGradient[m + 6] += u * v * s;
+                        double s = splineGradient[m] * dif;
+                        matchGradient[m]     += (1 - u) * (1 - v) * s;
+                        matchGradient[m + 2] += (1 - u) *      v  * s;
+                        matchGradient[m + 4] +=      u  * (1 - v) * s;
+                        matchGradient[m + 6] +=      u  *      v  * s;
                     }
                 }
             }
@@ -203,10 +196,13 @@ public class BilinearFieldFitting2DDP extends FieldFittingDP
         ctrlCoords = point; 
         long t0 = System.currentTimeMillis();
         matchEnergy = 0;
-        for (int i = 0; i < gradient.length; i++) {
-            gradient[i] = matchGradient[i] = deformationGradient[i] = 0;
-        }
+        Arrays.fill(gradient,0);
+        Arrays.fill(deformationGradient,0);
 
+//        ComputeValGrad cVG = new ComputeValGrad(point, 1, 0);
+//        cVG.run();
+//        matchEnergy = cVG.getMatchValue() / nSrc;
+//        matchGradient = cVG.getMatchGradient();
         ComputeValGrad[] computeThreads = new ComputeValGrad[nThreads];
         Thread[] workThreads = new Thread[nThreads];
         for (int iThread = 0; iThread < nThreads; iThread++) {
@@ -214,6 +210,7 @@ public class BilinearFieldFitting2DDP extends FieldFittingDP
             workThreads[iThread] = new Thread(computeThreads[iThread]);
             workThreads[iThread].start();
         }
+        
         for (Thread workThread : workThreads) {
             try {
                 workThread.join();
