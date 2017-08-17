@@ -137,10 +137,10 @@ public class SplineValueGradientDP
                     double t = target[max(0, min(k + k1, tDims[2] - 1)) * off2 + 
                                       max(0, min(j + j1, tDims[1] - 1)) * off1 +
                                       max(0, min(i + i1, tDims[0] - 1))];
-                    val += (t * (vu * (vv * vw)));
-                    gradient[0] += (2.0 * (t * (du * (vv * vw))));
-                    gradient[1] += (2.0 * (t * (vu * (dv * vw))));
-                    gradient[2] += (2.0 * (t * (vu * (vv * dw))));
+                    val += t * vu * vv * vw;
+                    gradient[0] += 2.0 * t * du * vv * vw;
+                    gradient[1] += 2.0 * t * vu * dv * vw;
+                    gradient[2] += 2.0 * t * vu * vv * dw;
                 }
             }
         }
@@ -207,9 +207,9 @@ public class SplineValueGradientDP
                 }
                 double t = target[max(0, min(j + j1, tDims[1] - 1)) * off1 + 
                                   max(0, min(i + i1, tDims[0] - 1))];
-                val += (t * (vu * vv));
-                gradient[0] += (2.0 * (t * (du * vv)));
-                gradient[1] += (2.0 * (t * (vu * dv)));
+                val += t * vu * vv;
+                gradient[0] += 2.0 * t * du * vv;
+                gradient[1] += 2.0 * t * vu * dv;
             }
         }
         return val;
@@ -250,7 +250,7 @@ public class SplineValueGradientDP
             }
             double t = target[max(0, min(i + i1, tDims[0] - 1))];
             val += t * vu;
-            gradient[0] += (2.0 * (t * du));
+            gradient[0] += 2.0 * t * du;
         }
         return val;
     }
