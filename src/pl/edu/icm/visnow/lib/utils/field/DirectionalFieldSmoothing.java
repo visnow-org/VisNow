@@ -40,7 +40,6 @@ package pl.edu.icm.visnow.lib.utils.field;
 
 import pl.edu.icm.visnow.gui.events.FloatValueModificationEvent;
 import pl.edu.icm.visnow.gui.events.FloatValueModificationListener;
-import static org.apache.commons.math3.util.FastMath.*;
 
 /**
  *
@@ -56,7 +55,6 @@ public class DirectionalFieldSmoothing implements Runnable
     private float[] inData;
     private float[] outData;
     private float[] kernel;
-//    private float[] kernelPartialSums;
     private float[] kernelDistribution;
     private int direction = 0;
     private int nThreads = 1;
@@ -71,9 +69,6 @@ public class DirectionalFieldSmoothing implements Runnable
         this.inData = this.outData = data;
         this.kernel = kernel;
         this.kernelDistribution = kernelDistribution;
-//        kernelPartialSums = new float[kernel.length];
-//        kernelPartialSums[0] = kernel[0];
-//        for (int i = 1; i < kernel.length; i++) kernelPartialSums[i] = kernelPartialSums[i - 1] + kernel[i];
         this.direction = direction;
         this.nThreads = nThreads;
         this.iThread = iThread;

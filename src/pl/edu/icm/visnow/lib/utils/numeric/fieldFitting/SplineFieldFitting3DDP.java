@@ -253,7 +253,7 @@ public class SplineFieldFitting3DDP extends FieldFittingDP
                                     }
                                     double maskCoeff = mask[l] * shortNorm;
                                     double[] splineGradient = new double[3];
-                                    double splineVal = SplineValueGradientDP.getSplineValueGradient(target, trgDims, pcoord, splineGradient);
+                                    double splineVal = SplineValueGradientDP.getSplineValueGradient3D(target, trgDims, pcoord, splineGradient);
                                     double sV = source[l];
                                     matchValue += (splineVal - sV) * (splineVal - sV);
                                     for (int ii = 0; ii < 4; ii++) {
@@ -499,7 +499,7 @@ public class SplineFieldFitting3DDP extends FieldFittingDP
         for (int i = 0; i < transTar.length; i++) {
             for (int j = 0; j < 3; j++)
                 pcoord[j] = ctrlCoords[3 * i + j];
-            double tV = SplineValueGradientDP.getSplineValueGradient(target, trgDims, pcoord, tGradient);
+            double tV = SplineValueGradientDP.getSplineValueGradient3D(target, trgDims, pcoord, tGradient);
             transTar[i] = (byte) ((int) tV & 0xff);
         }
         return transTar;

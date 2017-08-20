@@ -1,5 +1,6 @@
+//<editor-fold defaultstate="collapsed" desc=" COPYRIGHT AND LICENSE ">
 /* VisNow
- Copyright (C) 2006-2013 University of Warsaw, ICM
+ Copyright (C) 2006-2014 University of Warsaw, ICM
 
  This file is part of GNU Classpath.
 
@@ -14,9 +15,9 @@
  General Public License for more details.
 
  You should have received a copy of the GNU General Public License
- along with GNU Classpath; see the file COPYING.  If not, write to the 
- University of Warsaw, Interdisciplinary Centre for Mathematical and 
- Computational Modelling, Pawinskiego 5a, 02-106 Warsaw, Poland. 
+ along with GNU Classpath; see the file COPYING.  If not, write to the
+ University of Warsaw, Interdisciplinary Centre for Mathematical and
+ Computational Modelling, Pawinskiego 5a, 02-106 Warsaw, Poland.
 
  Linking this library statically or dynamically with other modules is
  making a combined work based on this library.  Thus, the terms and
@@ -34,6 +35,8 @@
  this exception to your version of the library, but you are not
  obligated to do so.  If you do not wish to do so, delete this
  exception statement from your version. */
+//</editor-fold>
+
 package pl.edu.icm.visnow.lib.utils.numeric.fieldFitting;
 
 import java.util.Arrays;
@@ -128,7 +131,6 @@ public class TrilinearFieldFitting3DDP extends FieldFittingDP
         @Override
         public void run()
         {
-            double[] pcoord;
             double[] splineGradient = new double[3];
 
             for (int i = (iThread * srcDims[2]) / nThreads; i < ((iThread + 1) * srcDims[2]) / nThreads; i++) {
@@ -137,9 +139,8 @@ public class TrilinearFieldFitting3DDP extends FieldFittingDP
                     double u = j / (srcDims[1] - 1.0);
                     for (int k = 0; k < srcDims[0]; k++) {
                         double v = k / (srcDims[0] - 1.0);
-                        pcoord = getDisplacedCoords(ctrlCoords,t,u,v);
-                        double splineVal = SplineValueGradientDP.
-                                getSplineValueGradient(target, trgDims, pcoord, splineGradient);
+                        double[] pcoord = getDisplacedCoords(ctrlCoords,t,u,v);
+                        double splineVal = SplineValueGradientDP.getSplineValueGradient3D(target, trgDims, pcoord, splineGradient);
                         double dif = splineVal - source[(i * srcDims[1] + j) * srcDims[0] + k];
                         matchValue += dif * dif;
                         for (int m = 0; m < 3; m++) {
@@ -201,7 +202,7 @@ public class TrilinearFieldFitting3DDP extends FieldFittingDP
                 gradient[i + 9 + j] += sw * w[j];
                 gradient[i + 6 + j] -= sw * w[j];
                 gradient[i + 3 + j] -= sw * w[j];
-                gradient[i + j] += sw * w[j];
+                gradient[i + j]     += sw * w[j];
             }
         }
         /*         -======+
@@ -227,8 +228,8 @@ public class TrilinearFieldFitting3DDP extends FieldFittingDP
             for (int j = 0; j < 3; j++) {
                 gradient[i + 15 + j] += sw * w[j];
                 gradient[i + 12 + j] -= sw * w[j];
-                gradient[i + 3 + j] -= sw * w[j];
-                gradient[i + j] += sw * w[j];
+                gradient[i + 3 + j]  -= sw * w[j];
+                gradient[i + j]      += sw * w[j];
             }
             /*         + ---- +
              *       //||    //||
@@ -254,8 +255,8 @@ public class TrilinearFieldFitting3DDP extends FieldFittingDP
             for (int j = 0; j < 3; j++) {
                 gradient[i + 18 + j] += sw * w[j];
                 gradient[i + 12 + j] -= sw * w[j];
-                gradient[i + 6 + j] -= sw * w[j];
-                gradient[i + j] += sw * w[j];
+                gradient[i + 6 + j]  -= sw * w[j];
+                gradient[i + j]      += sw * w[j];
             }
         }
 
@@ -275,30 +276,30 @@ public class TrilinearFieldFitting3DDP extends FieldFittingDP
         Arrays.fill(gradient,0);
         Arrays.fill(matchGradient,0);
         Arrays.fill(deformationGradient,0);
-//        ComputeValGrad cVG = new ComputeValGrad(point, 1, 0);
-//        cVG.run();
-//        matchEnergy = cVG.getMatchValue() /  nSrc;
-//        matchGradient = cVG.getMatchGradient();
+        ComputeValGrad cVG = new ComputeValGrad(point, 1, 0);
+        cVG.run();
+        matchEnergy = cVG.getMatchValue() /  nSrc;
+        matchGradient = cVG.getMatchGradient();
         
-        ComputeValGrad[] computeThreads = new ComputeValGrad[nThreads];
-        Thread[] workThreads = new Thread[nThreads];
-        for (int iThread = 0; iThread < nThreads; iThread++) {
-            computeThreads[iThread] = new ComputeValGrad(point, nThreads, iThread);
-            workThreads[iThread] = new Thread(computeThreads[iThread]);
-            workThreads[iThread].start();
-        }
-        for (Thread workThread : workThreads) {
-            try {
-                workThread.join();
-            }catch (InterruptedException e) {
-            }
-        }
-        for (int iThread = 0; iThread < nThreads; iThread++) {
-            matchEnergy += computeThreads[iThread].getMatchValue();
-            double[] thrGr = computeThreads[iThread].getMatchGradient();
-            for (int i = 0; i < thrGr.length; i++) 
-                matchGradient[i] += thrGr[i];
-        }
+//        ComputeValGrad[] computeThreads = new ComputeValGrad[nThreads];
+//        Thread[] workThreads = new Thread[nThreads];
+//        for (int iThread = 0; iThread < nThreads; iThread++) {
+//            computeThreads[iThread] = new ComputeValGrad(point, nThreads, iThread);
+//            workThreads[iThread] = new Thread(computeThreads[iThread]);
+//            workThreads[iThread].start();
+//        }
+//        for (Thread workThread : workThreads) {
+//            try {
+//                workThread.join();
+//            }catch (InterruptedException e) {
+//            }
+//        }
+//        for (int iThread = 0; iThread < nThreads; iThread++) {
+//            matchEnergy += computeThreads[iThread].getMatchValue();
+//            double[] thrGr = computeThreads[iThread].getMatchGradient();
+//            for (int i = 0; i < thrGr.length; i++) 
+//                matchGradient[i] += thrGr[i];
+//        }
         matchEnergy /= nSrc;
         deformationEnergy = computeDeformationValGrad(point, deformationGradient);
 
