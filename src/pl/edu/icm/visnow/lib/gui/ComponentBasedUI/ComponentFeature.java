@@ -409,7 +409,7 @@ public class ComponentFeature implements Cloneable
         if (newName.equalsIgnoreCase("null"))
             setComponentSchema((DataArraySchema) null);
         else
-            setComponentSchema(newName);
+            setComponentSchema(containerSchema.getComponentSchema(newName));
 
         localUpdateComponent();
         if (ui != null) {

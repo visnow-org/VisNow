@@ -234,8 +234,7 @@ public class SplineFieldAveraging3DDP extends FieldAveragingDP
                                                     }
                                             }
                                         }
-                                        splineVals[n] = SplineValueGradientDP.
-                                                getSplineValueGradient(targets[n], trgDims[n], pcoord, splineGrads[n]);
+                                        splineVals[n] = SplineValueGradientDP.getSplineValueGradient3D(targets[n], trgDims[n], pcoord, splineGrads[n]);
                                         meanVal += splineVals[n];
                                     }
                                     meanVal /= (double) N;

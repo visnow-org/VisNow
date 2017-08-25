@@ -196,7 +196,7 @@ public class TrilinearFieldAveraging3DDP extends FieldAveragingDP
                                     u * ((1 - v) * coords[nOff + 18 + m] + v * coords[nOff + 21 + m]));
                             }
 
-                            splineVals[n] = SplineValueGradientDP.getSplineValueGradient(targets[n], trgDims[n], pcoord, splineGrads[n]);
+                            splineVals[n] = SplineValueGradientDP.getSplineValueGradient3D(targets[n], trgDims[n], pcoord, splineGrads[n]);
                             meanVal += splineVals[n];
                         }
                         meanVal /= (double) N;

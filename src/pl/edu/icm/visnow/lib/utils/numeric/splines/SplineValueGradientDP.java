@@ -39,9 +39,6 @@
 //</editor-fold>
 
 package pl.edu.icm.visnow.lib.utils.numeric.splines;
-
-import static org.apache.commons.math3.util.FastMath.*;
-
 /**
  *
  * @author Krzysztof S. Nowinski
@@ -51,9 +48,41 @@ import static org.apache.commons.math3.util.FastMath.*;
 public class SplineValueGradientDP
 {
 
-    public static double getSplineValueGradient(double[] target, int[] tDims, 
-                                                double[] coords, double[] gradient)
+    private static double vCoeff(int i, double x)
     {
+        switch (i) {
+        case -1:
+            return ((-.5 * x + 1.0) * x - .5) * x;
+        case 0:
+            return (1.5 * x - 2.5) * x * x + 1.;
+        case 1:
+            return ((-1.5 * x + 2.) * x + .5) * x;
+        case 2:
+            return (.5 * x - .5) * x * x;
+        }
+        return 0;
+    }
+    
+    private static double gCoeff(int i, double x)
+    {
+        switch (i) {
+        case -1:
+            return (-1.5 * x + 2.0) * x - .5;
+        case 0:
+            return (4.5 * x - 5.0) * x;
+        case 1:
+            return (-4.5 * x + 4.) * x + .5;
+        case 2:
+            return (1.5 * x - 1.) * x;
+        }
+        return 0;
+    }
+    
+    public static double getSplineValueGradient3D(double[] target, int[] tDims, 
+                                                  double[] coords, double[] gradient)
+    {
+        int off1 = tDims[0];
+        int off2 = tDims[0] * tDims[1];
         double u = coords[0];
         double v = coords[1];
         double w = coords[2];
@@ -61,82 +90,25 @@ public class SplineValueGradientDP
         for (int i = 0; i < gradient.length; i++) {
             gradient[i] = 0;
         }
-        int off1 = tDims[0];
-        int off2 = tDims[0] * tDims[1];
-        int i = min(max((int) u, 0), tDims[0] - 1);
+        int i = Math.min(Math.max((int) u, 0), tDims[0] - 1);
         u -= i;
-        int j = min(max((int) v, 0), tDims[1] - 1);
+        int j = Math.min(Math.max((int) v, 0), tDims[1] - 1);
         v -= j;
-        int k = min(max((int) w, 0), tDims[2] - 1);
+        int k = Math.min(Math.max((int) w, 0), tDims[2] - 1);
         w -= k;
-        int il = -1;// if (i == 0) il = 0;
-        int jl = -1;// if (j == 0) jl = 0;
-        int kl = -1;// if (k == 0) kl = 0;
-        int iu = 3;// if (i + iu > tDims[0])  iu = tDims[0] - i;
-        int ju = 3;// if (j + ju > tDims[1])  ju = tDims[1] - j;
-        int ku = 3;// if (k + ku > tDims[2])  ku = tDims[2] - k;
-        double vu = 0, vv = 0, vw = 0;
-        double du = 0, dv = 0, dw = 0;
-        for (int k1 = kl; k1 < ku; k1++) {
-            switch (k1) {
-                case -1:
-                    vw = ((-.5 * w + 1.0) * w - .5) * w;
-                    dw = (-1.5 * w + 2.0) * w - .5;
-                    break;
-                case 0:
-                    vw = (1.5 * w - 2.5) * w * w + 1.;
-                    dw = (4.5 * w - 5.0) * w;
-                    break;
-                case 1:
-                    vw = ((-1.5 * w + 2.) * w + .5) * w;
-                    dw = (-4.5 * w + 4.) * w + .5;
-                    break;
-                case 2:
-                    vw = (.5 * w - .5) * w * w;
-                    dw = (1.5 * w - 1.) * w;
-                    break;
-            }
-            for (int j1 = jl; j1 < ju; j1++) {
-                switch (j1) {
-                    case -1:
-                        vv = ((-.5 * v + 1.0) * v - .5) * v;
-                        dv = (-1.5 * v + 2.0) * v - .5;
-                        break;
-                    case 0:
-                        vv = (1.5 * v - 2.5) * v * v + 1.;
-                        dv = (4.5 * v - 5.0) * v;
-                        break;
-                    case 1:
-                        vv = ((-1.5 * v + 2.) * v + .5) * v;
-                        dv = (-4.5 * v + 4.) * v + .5;
-                        break;
-                    case 2:
-                        vv = (.5 * v - .5) * v * v;
-                        dv = (1.5 * v - 1.) * v;
-                        break;
-                }
-                for (int i1 = il; i1 < iu; i1++) {
-                    switch (i1) {
-                        case -1:
-                            vu = ((-.5 * u + 1.0) * u - .5) * u;
-                            du = (-1.5 * u + 2.0) * u - .5;
-                            break;
-                        case 0:
-                            vu = (1.5 * u - 2.5) * u * u + 1.;
-                            du = (4.5 * u - 5.0) * u;
-                            break;
-                        case 1:
-                            vu = ((-1.5 * u + 2.) * u + .5) * u;
-                            du = (-4.5 * u + 4.) * u + .5;
-                            break;
-                        case 2:
-                            vu = (.5 * u - .5) * u * u;
-                            du = (1.5 * u - 1.) * u;
-                            break;
-                    }
-                    double t = target[max(0, min(k + k1, tDims[2] - 1)) * off2 + 
-                                      max(0, min(j + j1, tDims[1] - 1)) * off1 +
-                                      max(0, min(i + i1, tDims[0] - 1))];
+        double vu, vv, vw, du, dv, dw;
+        for (int k1 = -1; k1 < 3; k1++) {
+            vw = vCoeff(k1, w);
+            dw = gCoeff(k1, w);
+            for (int j1 = -1; j1 < 3; j1++) {
+                vv = vCoeff(j1, v);
+                dv = gCoeff(j1, v);
+                for (int i1 = -1; i1 < 3; i1++) {
+                    vu = vCoeff(i1, u);
+                    du = gCoeff(i1, u);
+                    double t = target[Math.max(0, Math.min(k + k1, tDims[2] - 1)) * off2 + 
+                                      Math.max(0, Math.min(j + j1, tDims[1] - 1)) * off1 +
+                                      Math.max(0, Math.min(i + i1, tDims[0] - 1))];
                     val += t * vu * vv * vw;
                     gradient[0] += 2.0 * t * du * vv * vw;
                     gradient[1] += 2.0 * t * vu * dv * vw;
@@ -157,56 +129,19 @@ public class SplineValueGradientDP
             gradient[i] = 0;
         }
         int off1 = tDims[0];
-        int i = min(max((int) u, 0), tDims[0] - 1);
+        int i = Math.min(Math.max((int) u, 0), tDims[0] - 1);
         u -= i;
-        int j = min(max((int) v, 0), tDims[1] - 1);
+        int j = Math.min(Math.max((int) v, 0), tDims[1] - 1);
         v -= j;
-        int il = -1;// if (i == 0) il = 0;
-        int jl = -1;// if (j == 0) jl = 0;
-        int iu = 3;// if (i + iu > tDims[0])  iu = tDims[0] - i;
-        int ju = 3;// if (j + ju > tDims[1])  ju = tDims[1] - j;
-        double vu = 0, vv = 0;
-        double du = 0, dv = 0;
-        for (int j1 = jl; j1 < ju; j1++) {
-            switch (j1) {
-                case -1:
-                    vv = ((-.5 * v + 1.0) * v - .5) * v;
-                    dv = (-1.5 * v + 2.0) * v - .5;
-                    break;
-                case 0:
-                    vv = (1.5 * v - 2.5) * v * v + 1.;
-                    dv = (4.5 * v - 5.0) * v;
-                    break;
-                case 1:
-                    vv = ((-1.5 * v + 2.) * v + .5) * v;
-                    dv = (-4.5 * v + 4.) * v + .5;
-                    break;
-                case 2:
-                    vv = (.5 * v - .5) * v * v;
-                    dv = (1.5 * v - 1.) * v;
-                    break;
-            }
-            for (int i1 = il; i1 < iu; i1++) {
-                switch (i1) {
-                    case -1:
-                        vu = ((-.5 * u + 1.0) * u - .5) * u;
-                        du = (-1.5 * u + 2.0) * u - .5;
-                        break;
-                    case 0:
-                        vu = (1.5 * u - 2.5) * u * u + 1.;
-                        du = (4.5 * u - 5.0) * u;
-                        break;
-                    case 1:
-                        vu = ((-1.5 * u + 2.) * u + .5) * u;
-                        du = (-4.5 * u + 4.) * u + .5;
-                        break;
-                    case 2:
-                        vu = (.5 * u - .5) * u * u;
-                        du = (1.5 * u - 1.) * u;
-                        break;
-                }
-                double t = target[max(0, min(j + j1, tDims[1] - 1)) * off1 + 
-                                  max(0, min(i + i1, tDims[0] - 1))];
+        double vu, vv, du, dv;
+        for (int j1 = -1; j1 < 3; j1++) {
+            vv = vCoeff(j1, v);
+            dv = gCoeff(j1, v);
+            for (int i1 = -1; i1 < 3; i1++) {
+                vu = vCoeff(i1, u);
+                du = gCoeff(i1, u);
+                double t = target[Math.max(0, Math.min(j + j1, tDims[1] - 1)) * off1 + 
+                                  Math.max(0, Math.min(i + i1, tDims[0] - 1))];
                 val += t * vu * vv;
                 gradient[0] += 2.0 * t * du * vv;
                 gradient[1] += 2.0 * t * vu * dv;
@@ -223,32 +158,14 @@ public class SplineValueGradientDP
         for (int i = 0; i < gradient.length; i++) {
             gradient[i] = 0;
         }
-        int i = min(max((int) u, 0), tDims[0] - 1);
+        int i = Math.min(Math.max((int) u, 0), tDims[0] - 1);
         u -= i;
-        int il = -1;// if (i == 0) il = 0;
-        int iu = 3;// if (i + iu > tDims[0])  iu = tDims[0] - i;
         double vu = 0;
         double du = 0;
-        for (int i1 = il; i1 < iu; i1++) {
-            switch (i1) {
-                case -1:
-                    vu = ((-.5 * u + 1.0) * u - .5) * u;
-                    du = (-1.5 * u + 2.0) * u - .5;
-                    break;
-                case 0:
-                    vu = (1.5 * u - 2.5) * u * u + 1.;
-                    du = (4.5 * u - 5.0) * u;
-                    break;
-                case 1:
-                    vu = ((-1.5 * u + 2.) * u + .5) * u;
-                    du = (-4.5 * u + 4.) * u + .5;
-                    break;
-                case 2:
-                    vu = (.5 * u - .5) * u * u;
-                    du = (1.5 * u - 1.) * u;
-                    break;
-            }
-            double t = target[max(0, min(i + i1, tDims[0] - 1))];
+        for (int i1 = -1; i1 < 3; i1++) {
+            vu = vCoeff(i1, u);
+            du = gCoeff(i1, u);
+            double t = target[Math.max(0, Math.min(i + i1, tDims[0] - 1))];
             val += t * vu;
             gradient[0] += 2.0 * t * du;
         }

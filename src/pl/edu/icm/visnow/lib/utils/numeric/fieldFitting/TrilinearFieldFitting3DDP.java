@@ -1,5 +1,6 @@
+//<editor-fold defaultstate="collapsed" desc=" COPYRIGHT AND LICENSE ">
 /* VisNow
- Copyright (C) 2006-2013 University of Warsaw, ICM
+ Copyright (C) 2006-2014 University of Warsaw, ICM
 
  This file is part of GNU Classpath.
 
@@ -14,9 +15,9 @@
  General Public License for more details.
 
  You should have received a copy of the GNU General Public License
- along with GNU Classpath; see the file COPYING.  If not, write to the 
- University of Warsaw, Interdisciplinary Centre for Mathematical and 
- Computational Modelling, Pawinskiego 5a, 02-106 Warsaw, Poland. 
+ along with GNU Classpath; see the file COPYING.  If not, write to the
+ University of Warsaw, Interdisciplinary Centre for Mathematical and
+ Computational Modelling, Pawinskiego 5a, 02-106 Warsaw, Poland.
 
  Linking this library statically or dynamically with other modules is
  making a combined work based on this library.  Thus, the terms and
@@ -34,6 +35,8 @@
  this exception to your version of the library, but you are not
  obligated to do so.  If you do not wish to do so, delete this
  exception statement from your version. */
+//</editor-fold>
+
 package pl.edu.icm.visnow.lib.utils.numeric.fieldFitting;
 
 import java.util.Arrays;
@@ -62,20 +65,21 @@ public class TrilinearFieldFitting3DDP extends FieldFittingDP
         correctInput = true;
     }
     
-    private double[] interpolatedCoords(double[] coords, double t, double u, double v)
+    private double[] getDisplacedCoords(double[] coords, double t, double u, double v)
     {
-        return new double[] {(1 - t) * ((1 - u) * ((1 - v) * coords[0]  + v * coords[3]) +
-                                             u  * ((1 - v) * coords[6]  + v * coords[9])) +
-                                  t  * ((1 - u) * ((1 - v) * coords[12] + v * coords[15]) +
-                                              u * ((1 - v) * coords[18] + v * coords[21])),
-                             (1 - t) * ((1 - u) * ((1 - v) * coords[1]  + v * coords[4]) +
-                                             u  * ((1 - v) * coords[7]  + v * coords[10])) +
-                                  t  * ((1 - u) * ((1 - v) * coords[13] + v * coords[16]) +
-                                              u * ((1 - v) * coords[19] + v * coords[22])),
-                             (1 - t) * ((1 - u) * ((1 - v) * coords[2]  + v * coords[5]) +
-                                             u  * ((1 - v) * coords[8]  + v * coords[11])) +
-                                  t  * ((1 - u) * ((1 - v) * coords[14] + v * coords[17]) +
-                                              u * ((1 - v) * coords[20] + v * coords[23])),
+        return new double[] {
+            (1 - t) * ((1 - u) * ((1 - v) * coords[0]  + v * coords[3]) +
+                            u  * ((1 - v) * coords[6]  + v * coords[9])) +
+                 t  * ((1 - u) * ((1 - v) * coords[12] + v * coords[15]) +
+                            u  * ((1 - v) * coords[18] + v * coords[21])),
+            (1 - t) * ((1 - u) * ((1 - v) * coords[1]  + v * coords[4]) +
+                            u  * ((1 - v) * coords[7]  + v * coords[10])) +
+                 t  * ((1 - u) * ((1 - v) * coords[13] + v * coords[16]) +
+                            u  * ((1 - v) * coords[19] + v * coords[22])),
+            (1 - t) * ((1 - u) * ((1 - v) * coords[2]  + v * coords[5]) +
+                            u  * ((1 - v) * coords[8]  + v * coords[11])) +
+                 t  * ((1 - u) * ((1 - v) * coords[14] + v * coords[17]) +
+                            u  * ((1 - v) * coords[20] + v * coords[23]))
         };
     }
 
@@ -89,7 +93,7 @@ public class TrilinearFieldFitting3DDP extends FieldFittingDP
                 double u = j / (srcDims[1] - 1.0);
                 for (int k = 0; k < srcDims[0]; k++, l++) {
                     double v = k / (srcDims[0] - 1.0);
-                    System.arraycopy(interpolatedCoords(coords, t, u, v), 0, dispCoords, 3 * l, 3);
+                    System.arraycopy(getDisplacedCoords(coords,t,u,v), 0, dispCoords, 3 * l, 3);
                 }
             }
         }
@@ -135,9 +139,8 @@ public class TrilinearFieldFitting3DDP extends FieldFittingDP
                     double u = j / (srcDims[1] - 1.0);
                     for (int k = 0; k < srcDims[0]; k++) {
                         double v = k / (srcDims[0] - 1.0);
-                        double[] pcoord = interpolatedCoords(ctrlCoords, t, u, v);
-                        double splineVal = SplineValueGradientDP.
-                                getSplineValueGradient(target, trgDims, pcoord, splineGradient);
+                        double[] pcoord = getDisplacedCoords(ctrlCoords,t,u,v);
+                        double splineVal = SplineValueGradientDP.getSplineValueGradient3D(target, trgDims, pcoord, splineGradient);
                         double dif = splineVal - source[(i * srcDims[1] + j) * srcDims[0] + k];
                         matchValue += dif * dif;
                         for (int m = 0; m < 3; m++) {
@@ -199,7 +202,7 @@ public class TrilinearFieldFitting3DDP extends FieldFittingDP
                 gradient[i + 9 + j] += sw * w[j];
                 gradient[i + 6 + j] -= sw * w[j];
                 gradient[i + 3 + j] -= sw * w[j];
-                gradient[i + j] += sw * w[j];
+                gradient[i + j]     += sw * w[j];
             }
         }
         /*         -======+
@@ -225,8 +228,8 @@ public class TrilinearFieldFitting3DDP extends FieldFittingDP
             for (int j = 0; j < 3; j++) {
                 gradient[i + 15 + j] += sw * w[j];
                 gradient[i + 12 + j] -= sw * w[j];
-                gradient[i + 3 + j] -= sw * w[j];
-                gradient[i + j] += sw * w[j];
+                gradient[i + 3 + j]  -= sw * w[j];
+                gradient[i + j]      += sw * w[j];
             }
             /*         + ---- +
              *       //||    //||
@@ -252,8 +255,8 @@ public class TrilinearFieldFitting3DDP extends FieldFittingDP
             for (int j = 0; j < 3; j++) {
                 gradient[i + 18 + j] += sw * w[j];
                 gradient[i + 12 + j] -= sw * w[j];
-                gradient[i + 6 + j] -= sw * w[j];
-                gradient[i + j] += sw * w[j];
+                gradient[i + 6 + j]  -= sw * w[j];
+                gradient[i + j]      += sw * w[j];
             }
         }
 
@@ -271,6 +274,7 @@ public class TrilinearFieldFitting3DDP extends FieldFittingDP
         long t0 = System.currentTimeMillis();
         matchEnergy = 0;
         Arrays.fill(gradient,0);
+        Arrays.fill(matchGradient,0);
         Arrays.fill(deformationGradient,0);
         ComputeValGrad cVG = new ComputeValGrad(point, 1, 0);
         cVG.run();
@@ -299,15 +303,23 @@ public class TrilinearFieldFitting3DDP extends FieldFittingDP
         matchEnergy /= nSrc;
         deformationEnergy = computeDeformationValGrad(point, deformationGradient);
 
-        for (int i = 0; i < gradient.length; i++)
-            gradient[i] = deformationGradient[i] + matchGradient[i] / nSrc;
+        for (int i = 0; i < gradient.length; i++) {
+            matchGradient[i] /= nSrc;
+            gradient[i] = deformationGradient[i] + matchGradient[i];
+        }
 
-        for (int i = 0; i < gradient.length; i++)
-            System.out.printf(" %8.3f", point[i]);
-        System.out.print("   ");
-        for (int i = 0; i < gradient.length; i++)
-            System.out.printf(" %8.3f", gradient[i]);
-        System.out.println("");
+//        System.out.printf("%8.3f %8.3f %8.3f",
+//                         matchEnergy, deformationEnergy, matchEnergy + deformationEnergy + volumeEnergy);
+        for (int i = 0; i < 8; i++) {
+            System.out.printf(" %8.3f %8.3f %8.3f    ", 
+                    point[3 * i], point[3 * i + 1], point[3 * i + 2]);
+            System.out.printf(" %8.3f %8.3f %8.3f    ", 
+                    matchGradient[3 * i], matchGradient[3 * i + 1], matchGradient[3 * i + 2]);
+            System.out.printf(" %8.3f %8.3f %8.3f    ", 
+                    deformationGradient[3 * i], deformationGradient[3 * i + 1], deformationGradient[3 * i + 2]);
+            System.out.printf(" %8.3f %8.3f %8.3f %n", 
+                    gradient[3 * i], gradient[3 * i + 1], gradient[3 * i + 2]);
+        }
         evaluations += 1;
         totalMillis += System.currentTimeMillis() - t0;
         return matchEnergy + deformationEnergy;
