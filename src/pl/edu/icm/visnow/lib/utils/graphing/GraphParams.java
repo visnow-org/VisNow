@@ -127,7 +127,7 @@ public class GraphParams extends Parameters
     public GraphParams()
     {
         super(eggs);
-        setValue(DATA, new DisplayedData[]{new DisplayedData(0, true, Color.WHITE)});
+        setValue(DATA, new DisplayedData[]{new DisplayedData(0, Color.WHITE)});
         setValue(ARGUMENT, "index");
         setValue(LABELS, new String[]{"x", "y"});
         setValue(ARGUMENT_RANGE, new float[]{0, 100});

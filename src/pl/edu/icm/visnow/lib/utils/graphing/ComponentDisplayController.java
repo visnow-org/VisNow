@@ -52,8 +52,11 @@ import javax.swing.JButton;
 import javax.swing.JColorChooser;
 import javax.swing.JDialog;
 import javax.swing.JTable;
+import javax.swing.ListSelectionModel;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
+import javax.swing.event.ListSelectionEvent;
+import javax.swing.event.ListSelectionListener;
 import javax.swing.event.TableModelEvent;
 import javax.swing.event.TableModelListener;
 import javax.swing.table.DefaultTableCellRenderer;
@@ -83,7 +86,7 @@ public class ComponentDisplayController extends javax.swing.JPanel {
         public ComponentTableModel()
         {
             super(new String[]{
-                "component", "show", " ", "min", "avg", "max", "<html>\u03c3</html>"
+                "component", " ", "min", "avg", "max", "<html>\u03c3</html>"
             }, 0);
         }
 
@@ -94,8 +97,6 @@ public class ComponentDisplayController extends javax.swing.JPanel {
                 case 0:
                     return String.class;
                 case 1:
-                    return Boolean.class;
-                case 2:
                     return Color.class;
                 default:
                     return String.class;
@@ -105,7 +106,7 @@ public class ComponentDisplayController extends javax.swing.JPanel {
         @Override
         public boolean isCellEditable(int row, int col)
         {
-            return col == 2 || col == 1;
+            return col == 1;
         }
     }
 
@@ -168,7 +169,7 @@ public class ComponentDisplayController extends javax.swing.JPanel {
             super.getTableCellRendererComponent(table, value, isSelected, hasFocus, row, column);
             setHorizontalAlignment(LEFT);
             setVerticalAlignment(CENTER);
-            setForeground((Color) (table.getValueAt(row, column + 2)));
+            setForeground((Color) (table.getValueAt(row, 1)));
             setBackground(params.getBgrColor());
             setText(value.toString());
             return this;
@@ -257,7 +258,9 @@ public class ComponentDisplayController extends javax.swing.JPanel {
      */
     public ComponentDisplayController() {
         initComponents();
-        setTableLAF();        
+        setTableLAF();     
+        componentTable.setRowSelectionAllowed(true);
+        componentTable.setSelectionMode(ListSelectionModel.MULTIPLE_INTERVAL_SELECTION);
         componentTableModel.addTableModelListener(new TableModelListener()
         {
             @Override
@@ -266,7 +269,12 @@ public class ComponentDisplayController extends javax.swing.JPanel {
                 fire();
             }
         });
-
+        componentTable.getSelectionModel().addListSelectionListener(new ListSelectionListener() {
+            public void valueChanged(ListSelectionEvent lse) {
+                if (!lse.getValueIsAdjusting()) 
+                    fire();
+            }
+        });
     }
 
     private void setTableLAF()
@@ -278,14 +286,13 @@ public class ComponentDisplayController extends javax.swing.JPanel {
         colModel.getColumn(0).setCellRenderer(new ComponentRenderer());
         colModel.getColumn(0).setPreferredWidth(100);
         colModel.getColumn(1).setPreferredWidth(10);
-        colModel.getColumn(2).setPreferredWidth(10);
-        colModel.getColumn(2).setCellRenderer(new ColorRenderer());
-        colModel.getColumn(2).setCellEditor(new ColorEditor());
-        colModel.getColumn(2).setPreferredWidth(10);
+        colModel.getColumn(1).setCellRenderer(new ColorRenderer());
+        colModel.getColumn(1).setCellEditor(new ColorEditor());
+        colModel.getColumn(1).setPreferredWidth(10);
+        colModel.getColumn(2).setPreferredWidth(35);
         colModel.getColumn(3).setPreferredWidth(35);
         colModel.getColumn(4).setPreferredWidth(35);
         colModel.getColumn(5).setPreferredWidth(35);
-        colModel.getColumn(6).setPreferredWidth(35);
     }
     
     /**
@@ -357,7 +364,7 @@ public class ComponentDisplayController extends javax.swing.JPanel {
                 DataArray dta = inData.get(i);
                 if (!dta.isNumeric())
                     continue;
-                componentTableModel.addRow(new Object[]{dta.getName(), n == 0, defaultColors[n % defaultColors.length],
+                componentTableModel.addRow(new Object[]{dta.getName(), defaultColors[n % defaultColors.length],
                     String.format("%5.1f", dta.getPreferredPhysMinValue()),
                     String.format("%5.1f", cnvToPhysVal(dta, (float)dta.getMeanValue())),
                     String.format("%5.1f", dta.getPreferredPhysMaxValue()),
@@ -367,7 +374,7 @@ public class ComponentDisplayController extends javax.swing.JPanel {
         }
         data = new DisplayedData[n];
         for (int i = 0; i < n; i++) {
-            data[i] = new DisplayedData(indices[i], (Boolean)componentTableModel.getValueAt(i, 1), (Color)(componentTableModel.getValueAt(i, 2)));
+            data[i] = new DisplayedData(indices[i], (Color)(componentTableModel.getValueAt(i, 1)));
         }
         if (selectedComponents == null || selectedComponents.length == 0 && n > 0)
             data[0].setDisplayed(true);
@@ -394,8 +401,8 @@ public class ComponentDisplayController extends javax.swing.JPanel {
         if (params == null || !active) 
             return;
         for (int i = 0; i < componentTable.getRowCount(); i++) {
-            data[i].setColor((Color) componentTable.getValueAt(i, 2));
-            data[i].setDisplayed((Boolean) componentTable.getValueAt(i, 1));
+            data[i].setColor((Color) componentTable.getValueAt(i, 1));
+            data[i].setDisplayed(componentTable.isRowSelected(i));
         }
         params.updateTable();
     }
