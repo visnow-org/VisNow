@@ -41,12 +41,11 @@ package pl.edu.icm.visnow.lib.utils.graphing;
 
 import java.awt.Color;
 import java.awt.Component;
-import java.awt.Graphics;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
+import java.awt.event.MouseEvent;
 import java.util.ArrayList;
 import javax.swing.AbstractCellEditor;
-import javax.swing.Icon;
 import javax.swing.ImageIcon;
 import javax.swing.JButton;
 import javax.swing.JColorChooser;
@@ -86,77 +85,20 @@ public class ComponentDisplayController extends javax.swing.JPanel {
         public ComponentTableModel()
         {
             super(new String[]{
-                "component", " ", "min", "avg", "max", "<html>\u03c3</html>"
+                "component", "min", "avg", "max", "<html>\u03c3</html>"
             }, 0);
         }
 
         @Override
         public Class getColumnClass(int c)
         {
-            switch (c) {
-                case 0:
-                    return String.class;
-                case 1:
-                    return Color.class;
-                default:
-                    return String.class;
-            }
+            return String.class;
         }
 
         @Override
         public boolean isCellEditable(int row, int col)
         {
-            return col == 1;
-        }
-    }
-
-    class ColorIcon implements Icon
-    {
-        int w;
-        int h;
-        Color color;
-
-        public ColorIcon(int w, int h, Color color)
-        {
-            this.w = w;
-            this.h = h;
-            this.color = color;
-        }
-
-        @Override
-        public void paintIcon(Component c, Graphics g, int x, int y)
-        {
-            g.setColor(color);
-            g.fillRect(x, y, w, h);
-        }
-
-        @Override
-        public int getIconWidth()
-        {
-            return w;
-        }
-
-        @Override
-        public int getIconHeight()
-        {
-            return h;
-        }
-    }
-
-    class ColorRenderer extends DefaultTableCellRenderer
-    {
-        private static final long serialVersionUID = 1L;
-        @Override
-        public Component getTableCellRendererComponent(JTable table, Object value, boolean isSelected, boolean hasFocus, int row, int column)
-        {
-            super.getTableCellRendererComponent(table, value, isSelected, hasFocus, row, column);
-            setHorizontalAlignment(CENTER);
-            setVerticalAlignment(CENTER);
-            setText(null);
-            Color col = (Color) value;
-            setIcon(new ColorIcon(table.getColumnModel().getColumn(column).getWidth() - 6, table.getRowHeight(row) - 6, col));
-            setToolTipText("RGB value: " + col.getRed() + ", " + col.getGreen() + ", " + col.getBlue());
-            return this;
+            return false;
         }
     }
 
@@ -169,79 +111,13 @@ public class ComponentDisplayController extends javax.swing.JPanel {
             super.getTableCellRendererComponent(table, value, isSelected, hasFocus, row, column);
             setHorizontalAlignment(LEFT);
             setVerticalAlignment(CENTER);
-            setForeground((Color) (table.getValueAt(row, 1)));
+            setForeground(colors[row]);
             setBackground(params.getBgrColor());
             setText(value.toString());
             return this;
         }
     }
 
-    class ColorEditor
-            extends AbstractCellEditor
-            implements TableCellEditor,
-            ActionListener
-    {
-        private static final long serialVersionUID = 1L;
-        private int r = -1;
-        Color currentColor;
-        JButton button;
-        JColorChooser colorChooser;
-        JDialog dialog;
-        protected static final String EDIT = "edit";
-
-        public ColorEditor()
-        {
-            button = new JButton();
-            button.setActionCommand(EDIT);
-            button.addActionListener(this);
-            button.setBorderPainted(false);
-
-            //Set up the dialog that the button brings up.
-            colorChooser = new JColorChooser();
-            dialog = JColorChooser.createDialog(button, "Pick a Color", true,
-                    colorChooser, this, null);
-            dialog.getOwner().setIconImage(new ImageIcon(getClass().getResource(VisNow.getIconPath())).getImage());
-        }
-
-        /**
-         * Handles events from the editor button and from the dialog's OK
-         * button.
-         */
-        public void actionPerformed(ActionEvent e)
-        {
-            if (EDIT.equals(e.getActionCommand())) {
-                //The user has clicked the cell, so
-                //bring up the dialog.
-                button.setBackground(currentColor);
-                colorChooser.setColor(currentColor);
-                dialog.setVisible(true);
-                fireEditingStopped();
-            } else //User pressed dialog's "OK" button.
-
-                currentColor = colorChooser.getColor();
-        }
-
-        //Implement the one CellEditor method that AbstractCellEditor doesn't.
-        @Override
-        public Object getCellEditorValue()
-        {
-            return currentColor;
-        }
-
-        //Implement the one method defined by TableCellEditor.
-        @Override
-        public Component getTableCellEditorComponent(JTable table,
-                Object value,
-                boolean isSelected,
-                int row,
-                int column)
-        {
-            r = row;
-            currentColor = (Color) value;
-            return button;
-        }
-    }
-    
     protected ComponentTableModel componentTableModel = new ComponentTableModel();
     protected DataContainer inField = null;
     protected GraphParams params = null;
@@ -253,6 +129,20 @@ public class ComponentDisplayController extends javax.swing.JPanel {
     protected String[] selectedComponents = new String[] {};
     protected DisplayedData[] data;
     protected boolean active = true;
+    protected Color[] colors;
+    
+    
+    private JColorChooser colorChooser = new JColorChooser();
+    private int clickedRow = -1;
+    
+    ActionListener colorChangeListener = new ActionListener() {
+        @Override
+        public void actionPerformed(ActionEvent e)
+        {
+            colors[clickedRow] = colorChooser.getColor();
+            fire();
+        }
+    };
     /**
      * Creates new form componentDisplayController
      */
@@ -261,18 +151,23 @@ public class ComponentDisplayController extends javax.swing.JPanel {
         setTableLAF();     
         componentTable.setRowSelectionAllowed(true);
         componentTable.setSelectionMode(ListSelectionModel.MULTIPLE_INTERVAL_SELECTION);
-        componentTableModel.addTableModelListener(new TableModelListener()
-        {
-            @Override
-            public void tableChanged(TableModelEvent e)
-            {
-                fire();
-            }
-        });
         componentTable.getSelectionModel().addListSelectionListener(new ListSelectionListener() {
             public void valueChanged(ListSelectionEvent lse) {
                 if (!lse.getValueIsAdjusting()) 
                     fire();
+            }
+        });
+        componentTable.addMouseListener(new java.awt.event.MouseAdapter()
+        {
+            @Override
+            public void mouseClicked(java.awt.event.MouseEvent evt)
+            {
+                if (evt.getButton() != MouseEvent.BUTTON1) {
+                    clickedRow = componentTable.rowAtPoint(evt.getPoint());
+                    JDialog dialog = JColorChooser.createDialog(componentTable, "Pick a Color", true,
+                            colorChooser, colorChangeListener, null);
+                    dialog.setVisible(true);
+                }
             }
         });
     }
@@ -284,15 +179,11 @@ public class ComponentDisplayController extends javax.swing.JPanel {
         componentTable.setGridColor(new java.awt.Color(200, 200, 200));
         TableColumnModel colModel = componentTable.getColumnModel();
         colModel.getColumn(0).setCellRenderer(new ComponentRenderer());
-        colModel.getColumn(0).setPreferredWidth(100);
-        colModel.getColumn(1).setPreferredWidth(10);
-        colModel.getColumn(1).setCellRenderer(new ColorRenderer());
-        colModel.getColumn(1).setCellEditor(new ColorEditor());
-        colModel.getColumn(1).setPreferredWidth(10);
+        colModel.getColumn(0).setPreferredWidth(120);
+        colModel.getColumn(1).setPreferredWidth(35);
         colModel.getColumn(2).setPreferredWidth(35);
         colModel.getColumn(3).setPreferredWidth(35);
         colModel.getColumn(4).setPreferredWidth(35);
-        colModel.getColumn(5).setPreferredWidth(35);
     }
     
     /**
@@ -302,10 +193,12 @@ public class ComponentDisplayController extends javax.swing.JPanel {
      */
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
-    private void initComponents() {
+    private void initComponents()
+    {
 
         jScrollPane1 = new javax.swing.JScrollPane();
         componentTable = new javax.swing.JTable();
+        jLabel1 = new javax.swing.JLabel();
 
         setLayout(new java.awt.BorderLayout());
 
@@ -316,6 +209,9 @@ public class ComponentDisplayController extends javax.swing.JPanel {
         jScrollPane1.setViewportView(componentTable);
 
         add(jScrollPane1, java.awt.BorderLayout.CENTER);
+
+        jLabel1.setText("<html>select component(s) to graph<p>right click to change color</html>");
+        add(jLabel1, java.awt.BorderLayout.NORTH);
     }// </editor-fold>//GEN-END:initComponents
 
     private float cnvToPhysVal(DataArray da, float v)
@@ -339,6 +235,7 @@ public class ComponentDisplayController extends javax.swing.JPanel {
         this.inField = inField;
         ArrayList<DataArray> inData = inField.getComponents();
         indices = new int[inData.size()];
+        colors = new Color[inData.size()];
         componentTableModel.setRowCount(0);
         int n = 0;
         boolean initSel = false;
@@ -350,11 +247,12 @@ public class ComponentDisplayController extends javax.swing.JPanel {
             for (String selectedComponent : selectedComponents)
                 if (dta.getName().equalsIgnoreCase(selectedComponent))
                     initSel = true;
-            componentTableModel.addRow(new Object[]{dta.getName(), initSel, defaultColors[n % defaultColors.length],
-                String.format("%5.1f", dta.getPreferredPhysMinValue()),
-                String.format("%5.1f", cnvToPhysVal(dta, (float)dta.getMeanValue())),
-                String.format("%5.1f", dta.getPreferredPhysMaxValue()),
-                String.format("%5.1f", cnvToPhysVal(dta, (float)dta.getMeanSquaredValue()))});
+            colors[n] = defaultColors[n % defaultColors.length];
+            componentTableModel.addRow(new Object[]{dta.getName(), 
+                String.format("%7.3f", dta.getPreferredPhysMinValue()),
+                String.format("%7.3f", cnvToPhysVal(dta, (float)dta.getMeanValue())),
+                String.format("%7.3f", dta.getPreferredPhysMaxValue()),
+                String.format("%7.3f", cnvToPhysVal(dta, (float)dta.getMeanSquaredValue()))});
             n += 1;
         }
         if (n > 0 && !initSel) {
@@ -364,7 +262,8 @@ public class ComponentDisplayController extends javax.swing.JPanel {
                 DataArray dta = inData.get(i);
                 if (!dta.isNumeric())
                     continue;
-                componentTableModel.addRow(new Object[]{dta.getName(), defaultColors[n % defaultColors.length],
+                colors[n] = defaultColors[n % defaultColors.length];
+                componentTableModel.addRow(new Object[]{dta.getName(), 
                     String.format("%5.1f", dta.getPreferredPhysMinValue()),
                     String.format("%5.1f", cnvToPhysVal(dta, (float)dta.getMeanValue())),
                     String.format("%5.1f", dta.getPreferredPhysMaxValue()),
@@ -374,7 +273,7 @@ public class ComponentDisplayController extends javax.swing.JPanel {
         }
         data = new DisplayedData[n];
         for (int i = 0; i < n; i++) {
-            data[i] = new DisplayedData(indices[i], (Color)(componentTableModel.getValueAt(i, 1)));
+            data[i] = new DisplayedData(indices[i], colors[i]);
         }
         if (selectedComponents == null || selectedComponents.length == 0 && n > 0)
             data[0].setDisplayed(true);
@@ -401,7 +300,7 @@ public class ComponentDisplayController extends javax.swing.JPanel {
         if (params == null || !active) 
             return;
         for (int i = 0; i < componentTable.getRowCount(); i++) {
-            data[i].setColor((Color) componentTable.getValueAt(i, 1));
+            data[i].setColor(colors[i]);
             data[i].setDisplayed(componentTable.isRowSelected(i));
         }
         params.updateTable();
@@ -454,8 +353,8 @@ public class ComponentDisplayController extends javax.swing.JPanel {
     public void fireStateChanged()
     {
         for (int i = 0; i < componentTable.getRowCount(); i++) {
-            data[i].setColor((Color) componentTable.getValueAt(i, 2));
-            data[i].setDisplayed((Boolean) componentTable.getValueAt(i, 1));
+            data[i].setColor(colors[i]);
+            data[i].setDisplayed(componentTable.isRowSelected(i));
         }
         ChangeEvent e = new ChangeEvent(this);
         for (int i = 0; i < changeListenerList.size(); i++) {
@@ -464,6 +363,7 @@ public class ComponentDisplayController extends javax.swing.JPanel {
     }
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JTable componentTable;
+    private javax.swing.JLabel jLabel1;
     private javax.swing.JScrollPane jScrollPane1;
     // End of variables declaration//GEN-END:variables
 }
