@@ -144,7 +144,7 @@ public class MultiVolumeSegmentation extends OutFieldVisualizationModule
                 preferredRange(0, i).setUserData(dataMap);
             
         }
-        outRegularField.addComponent(inField.getComponent(params.getComponent()));
+        outRegularField.addComponent(inField.getComponent(params.getComponent()).cloneShallow());
         outField = outRegularField;
         setOutputValue("outField", new VNRegularField(outRegularField));
         prepareOutputGeometry();
