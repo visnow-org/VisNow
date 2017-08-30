@@ -7,14 +7,12 @@
             </acceptor>
         </input>
         <input name="startPoints" type="pl.edu.icm.visnow.lib.types.VNField" modifiers="NECESSARY:TRIGGERING">
-            <acceptor>
-                <param name="IRREGULAR" value="true"/>
-            </acceptor>
         </input>
     </inputs>
     <outputs>
         <output name="outField" type="pl.edu.icm.visnow.lib.types.VNRegularField">
         </output>
+        <geometryOutput/>  
     </outputs>
     <description value="extends cell set in the start points input field to the components selected from the input regular byte field by inteligent flooding algorithm"/>
 </module>

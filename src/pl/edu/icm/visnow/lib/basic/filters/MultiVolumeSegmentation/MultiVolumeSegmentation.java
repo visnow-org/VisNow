@@ -36,6 +36,7 @@
  exception statement from your version. */
 package pl.edu.icm.visnow.lib.basic.filters.MultiVolumeSegmentation;
 
+import java.util.Map;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
 import pl.edu.icm.jscic.dataarrays.DataArray;
@@ -43,10 +44,10 @@ import pl.edu.icm.jscic.Field;
 import pl.edu.icm.jscic.IrregularField;
 import pl.edu.icm.jscic.RegularField;
 import pl.edu.icm.visnow.engine.core.InputEgg;
-import pl.edu.icm.visnow.engine.core.ModuleCore;
 import pl.edu.icm.visnow.engine.core.OutputEgg;
 import pl.edu.icm.visnow.gui.events.FloatValueModificationEvent;
 import pl.edu.icm.visnow.gui.events.FloatValueModificationListener;
+import pl.edu.icm.visnow.lib.templates.visualization.modules.OutFieldVisualizationModule;
 import pl.edu.icm.visnow.lib.types.VNField;
 import pl.edu.icm.visnow.lib.types.VNRegularField;
 import pl.edu.icm.visnow.lib.utils.SwingInstancer;
@@ -56,16 +57,14 @@ import pl.edu.icm.visnow.lib.utils.SwingInstancer;
  * @author Krzysztof S. Nowinski
  * University of Warsaw, ICM
  */
-public class MultiVolumeSegmentation extends ModuleCore
+public class MultiVolumeSegmentation extends OutFieldVisualizationModule
 {
-
     public static InputEgg[] inputEggs = null;
     public static OutputEgg[] outputEggs = null;
-    protected GUI ui = new GUI();
+    protected GUI computeUI = new GUI();
     protected Params params;
     protected RegularField inField = null;
-    protected IrregularField inPts = null;
-    protected RegularField outField = null;
+    protected Field pts = null;
     protected Segmentation segmentation;
     protected boolean fromGUI = false;
 
@@ -76,7 +75,7 @@ public class MultiVolumeSegmentation extends ModuleCore
         {
             public void stateChanged(ChangeEvent evt)
             {
-                if (inField == null || inPts == null)
+                if (inField == null || pts == null)
                     return;
                 fromGUI = true;
                 startAction();
@@ -86,11 +85,12 @@ public class MultiVolumeSegmentation extends ModuleCore
         {
             public void run()
             {
-                ui = new GUI();
+                computeUI = new GUI();
+                computeUI.setParams(params);
+                ui.addComputeGUI(computeUI);
+                setPanel(ui);
             }
         });
-        ui.setParams(params);
-        setPanel(ui);
     }
 
     @Override
@@ -100,15 +100,14 @@ public class MultiVolumeSegmentation extends ModuleCore
             if (getInputFirstValue("inField") == null || getInputFirstValue("startPoints") == null)
                 return;
             inField = ((VNRegularField) getInputFirstValue("inField")).getField();
-            Field pts = ((VNField) getInputFirstValue("startPoints")).getField();
-            if (inField == null || pts == null || !(pts instanceof IrregularField))
-                return;
-            inPts = (IrregularField) pts;
+            pts = ((VNField) getInputFirstValue("startPoints")).getField();
+            computeUI.setSeedField(pts);
+            params.getThreshold().setContainer(inField);
             return;
         }
-        outField = inField.cloneShallow();
-        outField.removeComponents();
-        segmentation = new Segmentation(params, inField, inPts);
+        outRegularField = inField.cloneShallow();
+        outRegularField.removeComponents();
+        segmentation = new Segmentation(params, inField, pts);
         segmentation.addFloatValueModificationListener(
             new FloatValueModificationListener()
             {
@@ -118,15 +117,37 @@ public class MultiVolumeSegmentation extends ModuleCore
                 }
             });
         segmentation.compute();
-        outField.addComponent(DataArray.create(segmentation.getAreas(), 1, "areas"));
-        outField.addComponent(DataArray.create(segmentation.getBd(), 1, "data"));
-        String[] dataMap = new String[inPts.getNCellSets() + 3];
-        dataMap[0] = "MAP";
-        dataMap[1] = "0:background";
-        dataMap[2] = "1:unassigned";
-        for (int i = 0; i < inPts.getNCellSets(); i++)
-            dataMap[i + 3] = "" + (i + 2) + ":" + (inPts.getCellSet(i).getName() + 2);
-        outField.getComponent(0).setUserData(dataMap);
-        setOutputValue("outField", new VNRegularField(outField));
+        if (pts instanceof IrregularField && params.getLabelComponent() == -1)
+        {
+            IrregularField irregularPoints = (IrregularField)pts;
+            String[] dataMap = new String[irregularPoints.getNCellSets() + 3];
+            dataMap[0] = "MAP";
+            dataMap[1] = "0:background";
+            dataMap[2] = "1:unassigned";
+            for (int i = 0; i < irregularPoints.getNCellSets(); i++)
+                dataMap[i + 3] = "" + (i + 2) + ":" + irregularPoints.getCellSet(i).getName();
+            outRegularField.addComponent(DataArray.create(segmentation.getAreas(), 1, "areas")).
+                preferredRange(0, irregularPoints.getNCellSets()).setUserData(dataMap);
+        }
+        else {
+            Map<String, Integer> labelMap = segmentation.getLabelMap();
+            String[] dataMap = new String[labelMap.size() + 3];
+            dataMap[0] = "MAP";
+            dataMap[1] = "-1:background";
+            dataMap[2] = "0:unassigned";
+            int i = 3;
+            for (String string : labelMap.keySet()) {
+                dataMap[i] = "" + i + ":" + string;
+                i += 1;
+            }
+            outRegularField.addComponent(DataArray.create(segmentation.getAreas(), 1, "areas")).
+                preferredRange(0, i).setUserData(dataMap);
+            
+        }
+        outRegularField.addComponent(inField.getComponent(params.getComponent()));
+        outField = outRegularField;
+        setOutputValue("outField", new VNRegularField(outRegularField));
+        prepareOutputGeometry();
+        show();
     }
 }

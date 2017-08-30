@@ -56,10 +56,9 @@ public class DisplayedData
     {
     }
 
-    public DisplayedData(int index, boolean displayed, Color color)
+    public DisplayedData(int index, Color color)
     {
         this.index = index;
-        this.displayed = displayed;
         this.color = color;
     }
 

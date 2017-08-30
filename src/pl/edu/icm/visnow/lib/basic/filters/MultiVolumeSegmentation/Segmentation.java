@@ -36,14 +36,18 @@
  exception statement from your version. */
 package pl.edu.icm.visnow.lib.basic.filters.MultiVolumeSegmentation;
 
+import java.util.HashMap;
+import java.util.Map;
 import java.util.Stack;
 import pl.edu.icm.jscic.CellSet;
 import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.jscic.IrregularField;
 import pl.edu.icm.jscic.RegularField;
-import pl.edu.icm.jscic.cells.Cell;
 import pl.edu.icm.jscic.cells.CellType;
 import pl.edu.icm.jlargearrays.LargeArray;
+import pl.edu.icm.jscic.Field;
+import pl.edu.icm.jscic.dataarrays.DataArrayType;
+import pl.edu.icm.jscic.dataarrays.StringDataArray;
 import pl.edu.icm.visnow.gui.events.FloatValueModificationEvent;
 import pl.edu.icm.visnow.gui.events.FloatValueModificationListener;
 
@@ -59,7 +63,7 @@ public class Segmentation
     protected static final int SEGLEN = 1000;
     protected Params params;
     protected RegularField inField;
-    protected IrregularField inPts;
+    protected Field inPts;
     protected int[] dims;
     protected int nData;
     protected int[] offsets;
@@ -70,8 +74,14 @@ public class Segmentation
     protected Stack<int[]>[] queue = null;
     protected Stack<int[]> free = new Stack<int[]>();
     protected short[] outd = null;
+    protected float[][] af;
+    protected float[][] ia;
+    protected int[] off;
+    
+    protected Map<String, Integer> labelMap = new HashMap<>();
+    
 
-    public Segmentation(Params params, RegularField inField, IrregularField inPts)
+    public Segmentation(Params params, RegularField inField, Field inPts)
     {
         this.params = params;
         this.inField = inField;
@@ -81,9 +91,9 @@ public class Segmentation
         inAreas = new byte[nData];
         areas = new byte[nData];
         data = new byte[nData];
-        thr = params.getThreshold();
-        float[][] af = inField.getAffine();
-        float[][] ia = inField.getInvAffine();
+        thr = params.getThreshold().getValue();
+        af = inField.getAffine();
+        ia = inField.getInvAffine();
         DataArray da = inField.getComponent(params.getComponent());
         float minv = (float)da.getPreferredMinValue();
         float dv = 255 / ((float)da.getPreferredMaxValue() - minv);
@@ -104,44 +114,77 @@ public class Segmentation
                 }
                 break;
         }
-
         float[] startCoords = inPts.getCurrentCoords() == null ? null : inPts.getCurrentCoords().getData();
-        float[] x = new float[3];
+        if (inPts instanceof IrregularField && params.getLabelComponent() == -1) {
+            IrregularField irrPts = (IrregularField)inPts;
+            float[] x = new float[3];
+            for (int iset = 0; iset < irrPts.getNCellSets(); iset++) {
+                CellSet cs = irrPts.getCellSet(iset);
+                for (int iarr = 0; iarr < cs.getCellArrays().length; iarr++)
+                    if (cs.getCellArray(CellType.getType(iarr)) != null) {
+                        int[] nodes = cs.getCellArray(CellType.getType(iarr)).getNodes();
+                        for (int n = 0; n < nodes.length; n++) {
+                            int l = nodes[n];
+                            System.arraycopy(startCoords, 3 * l, x, 0, 3);
+                            updateAt(x, iset);
+                        }
+                    }
+            }
+        }
+        else {
+            DataArray labelDA = inPts.getComponent(params.getLabelComponent());
+            float[] x = new float[3];
+            if (startCoords == null && inPts instanceof RegularField)
+                startCoords = ((RegularField)inPts).getCoordsFromAffine().getData();
+            if (labelDA.isNumeric()) {
+                int[] labelData = labelDA.getRawIntArray().getData();
+                for (int i = 0; i < inPts.getNNodes(); i++)
+                    if (labelData[i] > 0) {
+                        System.arraycopy(startCoords, 3 * i, x, 0, 3);
+                        updateAt(x, labelData[i]);
+                    }
+            }
+            else if (labelDA.getType() == DataArrayType.FIELD_DATA_STRING) {
+                labelMap.clear();
+                for (int i = 0, l = 0; i < inPts.getNNodes(); i++) {
+                    System.arraycopy(startCoords, 3 * i, x, 0, 3);
+                    String s = ((StringDataArray)labelDA).getRawArray().get(i);
+                    if (labelMap.containsKey(s))
+                        updateAt(x, labelMap.get(s));
+                    else {
+                        labelMap.put(s, l);
+                        updateAt(x, l);
+                        l += 1;
+                    }
+                }
+            }
+        }
+    }
+    
+    protected final void updateAt(float[] x, int iset)
+    {
         float[] y = new float[3];
         float[] z = new float[3];
         int[] ix = new int[3];
-        int[] off = inField.getPartNeighbOffsets();
-        for (int iset = 0; iset < inPts.getNCellSets(); iset++) {
-            CellSet cs = inPts.getCellSet(iset);
-            for (int iarr = 0; iarr < cs.getCellArrays().length; iarr++)
-                if (cs.getCellArray(CellType.getType(iarr)) != null) {
-                    int[] nodes = cs.getCellArray(CellType.getType(iarr)).getNodes();
-                    for (int n = 0; n < nodes.length; n++) {
-                        int l = nodes[n];
-                        System.arraycopy(startCoords, 3 * l, x, 0, 3);
-                        for (int j = 0; j < 3; j++)
-                            y[j] = x[j] - af[3][j];
-                        for (int j = 0; j < 3; j++) {
-                            z[j] = 0;
-                            for (int k = 0; k < z.length; k++)
-                                z[k] += ia[j][k] * y[k];
-                        }
-                        ix = new int[]{
-                            (int) z[0], (int) z[1], (int) z[2]
-                        };
-                        if (ix[0] <= 0 || ix[0] >= dims[0] - 1 ||
-                            ix[1] <= 0 || ix[1] >= dims[1] - 1 ||
-                            ix[2] <= 0 || ix[2] >= dims[2] - 1)
-                            continue;
-                        int m = (dims[1] * ix[2] + ix[1]) * dims[0] + ix[0];
-                        if (inAreas[m] == 127)
-                            inAreas[m] = (byte) (iset + 1);
-                        for (int i = 0; i < off.length; i++)
-                            if (inAreas[m + off[i]] == 127)
-                                inAreas[m + off[i]] = (byte) (iset + 1);
-                    }
-                }
+        off = inField.getPartNeighbOffsets();
+        for (int j = 0; j < 3; j++)
+            y[j] = x[j] - af[3][j];
+        for (int j = 0; j < 3; j++) {
+            z[j] = 0;
+            for (int k = 0; k < z.length; k++)
+                z[k] += ia[j][k] * y[k];
         }
+        ix = new int[]{(int) z[0], (int) z[1], (int) z[2]};
+        if (ix[0] <= 0 || ix[0] >= dims[0] - 1 ||
+            ix[1] <= 0 || ix[1] >= dims[1] - 1 ||
+            ix[2] <= 0 || ix[2] >= dims[2] - 1)
+            return;
+        int m = (dims[1] * ix[2] + ix[1]) * dims[0] + ix[0];
+        if (inAreas[m] == 127)
+            inAreas[m] = (byte) (iset + 1);
+        for (int i = 0; i < off.length; i++)
+            if (inAreas[m + off[i]] == 127)
+                inAreas[m + off[i]] = (byte) (iset + 1);
     }
 
     protected void extendMargins()
@@ -261,6 +304,11 @@ public class Segmentation
         return areas;
     }
 
+    public Map<String, Integer> getLabelMap()
+    {
+        return labelMap;
+    }
+    
     private transient FloatValueModificationListener statusListener = null;
 
     public void addFloatValueModificationListener(FloatValueModificationListener listener)

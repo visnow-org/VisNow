@@ -36,9 +36,16 @@
  exception statement from your version. */
 package pl.edu.icm.visnow.lib.basic.filters.MultiVolumeSegmentation;
 
+import pl.edu.icm.jscic.Field;
+import pl.edu.icm.jscic.IrregularField;
+import pl.edu.icm.jscic.dataarrays.DataArraySchema;
+import pl.edu.icm.jscic.dataarrays.DataArrayType;
+
 public class GUI extends javax.swing.JPanel
 {
-
+    protected Field inField = null;
+    protected Integer[] labelComponentIndices = null;
+    protected String[] labelComponentNames = null;
     protected Params params;
 
     /**
@@ -49,6 +56,7 @@ public class GUI extends javax.swing.JPanel
     public void setParams(Params params)
     {
         this.params = params;
+        thresholdUI.setComponentValue(params.getThreshold());
     }
 
     /**
@@ -73,7 +81,8 @@ public class GUI extends javax.swing.JPanel
         buttonGroup1 = new javax.swing.ButtonGroup();
         runButton = new javax.swing.JButton();
         jPanel1 = new javax.swing.JPanel();
-        thrSlider = new pl.edu.icm.visnow.gui.widgets.FloatSlider();
+        labelComponentSelector = new pl.edu.icm.visnow.gui.widgets.WidePopupComboBox();
+        thresholdUI = new pl.edu.icm.visnow.lib.gui.ComponentBasedUI.value.ComponentValueUI();
 
         setMinimumSize(new java.awt.Dimension(180, 270));
         setPreferredSize(new java.awt.Dimension(220, 320));
@@ -97,13 +106,13 @@ public class GUI extends javax.swing.JPanel
         javax.swing.GroupLayout jPanel1Layout = new javax.swing.GroupLayout(jPanel1);
         jPanel1.setLayout(jPanel1Layout);
         jPanel1Layout.setHorizontalGroup(
-                jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                        .addGap(0, 243, Short.MAX_VALUE)
-                );
+            jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGap(0, 243, Short.MAX_VALUE)
+        );
         jPanel1Layout.setVerticalGroup(
-                jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                        .addGap(0, 247, Short.MAX_VALUE)
-                );
+            jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGap(0, 158, Short.MAX_VALUE)
+        );
 
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
@@ -112,27 +121,72 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.weighty = 1.0;
         add(jPanel1, gridBagConstraints);
 
-        thrSlider.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "segment above", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Dialog", 0, 10))); // NOI18N
-        thrSlider.setMax(255.0F);
-        thrSlider.setMinimumSize(new java.awt.Dimension(90, 65));
-        thrSlider.setPreferredSize(new java.awt.Dimension(200, 65));
+        labelComponentSelector.setBorder(javax.swing.BorderFactory.createTitledBorder("label component"));
+        labelComponentSelector.setMinimumSize(new java.awt.Dimension(50, 65));
+        labelComponentSelector.setPreferredSize(new java.awt.Dimension(50, 65));
         gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
-        gridBagConstraints.weightx = 1.0;
-        add(thrSlider, gridBagConstraints);
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        add(labelComponentSelector, gridBagConstraints);
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 1;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        gridBagConstraints.weightx = 0.4;
+        add(thresholdUI, gridBagConstraints);
     }// </editor-fold>//GEN-END:initComponents
 
     private void runButtonActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_runButtonActionPerformed
     {//GEN-HEADEREND:event_runButtonActionPerformed
-        params.setThreshold(thrSlider.getVal());
+        params.setLabelComponent(labelComponentIndices[labelComponentSelector.getSelectedIndex()]);
         params.fireStateChanged();
     }//GEN-LAST:event_runButtonActionPerformed
 
+    public void setSeedField(Field seedField)
+    {
+        this.inField = seedField;
+        int nLabelComponents = 0;
+        for (DataArraySchema componentSchema : seedField.getSchema().getComponentSchemas()) 
+            if ((componentSchema.getType() == DataArrayType.FIELD_DATA_INT || 
+                 componentSchema.getType() == DataArrayType.FIELD_DATA_SHORT || 
+                 componentSchema.getType() == DataArrayType.FIELD_DATA_BYTE || 
+                 componentSchema.getType() == DataArrayType.FIELD_DATA_STRING) &&
+                 componentSchema.getVectorLength() == 1 &&
+                 componentSchema.getMaxValue() > 0)
+                nLabelComponents += 1;
+        if (seedField instanceof IrregularField)
+                nLabelComponents += 1;
+        if (nLabelComponents == 0) {
+            labelComponentSelector.setEnabled(false);
+            return;
+        }
+        labelComponentIndices = new Integer[nLabelComponents];
+        labelComponentNames   = new String[nLabelComponents];
+        int k = 0;
+        for (int i = 0; i < seedField.getNComponents(); i++) {
+            DataArraySchema componentSchema = seedField.getSchema().getComponentSchema(i);
+            if ((componentSchema.getType() == DataArrayType.FIELD_DATA_INT || 
+                 componentSchema.getType() == DataArrayType.FIELD_DATA_SHORT || 
+                 componentSchema.getType() == DataArrayType.FIELD_DATA_BYTE || 
+                 componentSchema.getType() == DataArrayType.FIELD_DATA_STRING) &&
+                 componentSchema.getMaxValue() > 0) {
+                labelComponentIndices[k] = i;
+                labelComponentNames[k] = componentSchema.getName();
+                k += 1;
+            }
+        }
+        if (seedField instanceof IrregularField) {
+                labelComponentIndices[k] = -1;
+                labelComponentNames[k] = "cell sets";
+        }
+        labelComponentSelector.setListData(labelComponentIndices, labelComponentNames);
+    }
+    
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.ButtonGroup buttonGroup1;
     private javax.swing.JPanel jPanel1;
+    private pl.edu.icm.visnow.gui.widgets.WidePopupComboBox labelComponentSelector;
     private javax.swing.JButton runButton;
-    private pl.edu.icm.visnow.gui.widgets.FloatSlider thrSlider;
+    private pl.edu.icm.visnow.lib.gui.ComponentBasedUI.value.ComponentValueUI thresholdUI;
     // End of variables declaration//GEN-END:variables
 
 }

@@ -36,9 +36,11 @@
  exception statement from your version. */
 package pl.edu.icm.visnow.lib.basic.filters.MultiVolumeSegmentation;
 
+import pl.edu.icm.jscic.DataContainer;
 import pl.edu.icm.visnow.engine.core.ParameterEgg;
 import pl.edu.icm.visnow.engine.core.ParameterType;
 import pl.edu.icm.visnow.engine.core.Parameters;
+import pl.edu.icm.visnow.lib.gui.ComponentBasedUI.value.ComponentValue;
 
 /**
  *
@@ -47,33 +49,48 @@ import pl.edu.icm.visnow.engine.core.Parameters;
 public class Params extends Parameters
 {
 
+    protected ComponentValue threshold = new ComponentValue();
     private static ParameterEgg[] eggs = new ParameterEgg[]{
-        new ParameterEgg<Float>("threshold", ParameterType.dependent, 128.f),
-        new ParameterEgg<Integer>("component", ParameterType.dependent, 0)
+        new ParameterEgg<Integer>("label component", ParameterType.dependent, 0)
     };
+    
 
     public Params()
     {
         super(eggs);
+        threshold.addNull(false).
+                  numericsOnly(true).
+                  scalarsOnly(true).
+                  continuousUpdate(false);
     }
 
-    public float getThreshold()
+    public void setContainer(DataContainer inField)
     {
-        return (Float) getValue("threshold");
-    }
-
-    public void setThreshold(float threshold)
-    {
-        setValue("threshold", threshold);
+        threshold.setContainer(inField);
     }
 
     public int getComponent()
     {
-        return (Integer) getValue("component");
+        return threshold.getComponentIndex();
+    }
+    
+    public float getThr()
+    {
+        return threshold.getValue();
     }
 
-    public void setComponent(int component)
+    public ComponentValue getThreshold()
     {
-        setValue("component", component);
+        return threshold;
+    }
+    
+    public int getLabelComponent()
+    {
+        return (Integer) getValue("label component");
+    }
+
+    public void setLabelComponent(int component)
+    {
+        setValue("label component", component);
     }
 }
