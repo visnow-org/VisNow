@@ -72,7 +72,7 @@ public class RegionComponents extends OutFieldVisualizationModule
     private int xSize = 1;
     private int[] out = null;   // result array (-1 when out of region, otherwise the component number)
     private int[] xOut = null;                      // temporary result array with margins of the width 1
-    private boolean[] region = null;            // true if inside region (extended with margins of the width 1)
+    private byte[] region = null;            // true if inside region (extended with margins of the width 1)
     private int[] neighbors;
     private int[][] counts = null;
     private float[][] elongations = null;
@@ -136,7 +136,7 @@ public class RegionComponents extends OutFieldVisualizationModule
                         for (int k = 0,
                                 m = ((i + 1) * xDims[1] + j + 1) * xDims[0] + 1;
                                 k < dims[0]; k++, m++)
-                            if (region[m] && xOut[m] < 0) {
+                            if (region[m] != 0 && xOut[m] < 0) {
                                 FloodFill.fill(regionCount, region, new int[]{m}, false, dims, neighbors, xOut, counts, elongations);
                                 regionCount += 1;
                             }
@@ -147,14 +147,14 @@ public class RegionComponents extends OutFieldVisualizationModule
                     for (int k = 0,
                             m = (j + 1) * xDims[0] + 1;
                             k < dims[0]; k++, m++)
-                        if (region[m] && xOut[m] < 0) {
+                        if (region[m] != 0 && xOut[m] < 0) {
                             FloodFill.fill(regionCount, region, new int[]{m}, false, dims, neighbors, xOut, counts, elongations);
                             regionCount += 1;
                         }
                 break;
             case 1:
                 for (int k = 0; k < dims[0]; k++)
-                    if (region[k + 1] && xOut[k + 1] < 0) {
+                    if (region[k + 1] != 0 && xOut[k + 1] < 0) {
                         FloodFill.fill(regionCount, region, new int[]{k + 1}, false, dims, neighbors, xOut, counts, elongations);
                         regionCount += 1;
                     }
