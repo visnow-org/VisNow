@@ -65,6 +65,7 @@ public class Segmentation
     protected RegularField inField;
     protected Field inPts;
     protected int[] dims;
+    protected int nDims;
     protected int nData;
     protected int[] offsets;
     protected byte[] inAreas;
@@ -87,6 +88,7 @@ public class Segmentation
         this.inField = inField;
         this.inPts = inPts;
         dims = inField.getDims();
+        nDims = dims.length;
         nData = (int) inField.getNNodes();
         inAreas = new byte[nData];
         areas = new byte[nData];
@@ -126,7 +128,10 @@ public class Segmentation
                         for (int n = 0; n < nodes.length; n++) {
                             int l = nodes[n];
                             System.arraycopy(startCoords, 3 * l, x, 0, 3);
-                            updateAt(x, iset);
+                            if (nDims == 2)
+                                update2D(x, iset);
+                            else
+                                update3D(x, iset);
                         }
                     }
             }
@@ -141,7 +146,10 @@ public class Segmentation
                 for (int i = 0; i < inPts.getNNodes(); i++)
                     if (labelData[i] > 0) {
                         System.arraycopy(startCoords, 3 * i, x, 0, 3);
-                        updateAt(x, labelData[i]);
+                        if (nDims == 2)
+                            update2D(x, labelData[i]);
+                        else
+                            update3D(x, labelData[i]);
                     }
             }
             else if (labelDA.getType() == DataArrayType.FIELD_DATA_STRING) {
@@ -149,11 +157,19 @@ public class Segmentation
                 for (int i = 0, l = 0; i < inPts.getNNodes(); i++) {
                     System.arraycopy(startCoords, 3 * i, x, 0, 3);
                     String s = ((StringDataArray)labelDA).getRawArray().get(i);
-                    if (labelMap.containsKey(s))
-                        updateAt(x, labelMap.get(s));
+                    if (labelMap.containsKey(s)) {
+                        if (nDims == 2)
+                            update3D(x, labelMap.get(s));
+                        else
+                            update3D(x, labelMap.get(s));
+                    }
+                        
                     else {
                         labelMap.put(s, l);
-                        updateAt(x, l);
+                        if (nDims == 2)
+                            update3D(x, l);
+                        else
+                            update3D(x, l);
                         l += 1;
                     }
                 }
@@ -161,7 +177,7 @@ public class Segmentation
         }
     }
     
-    protected final void updateAt(float[] x, int iset)
+    protected final void update3D(float[] x, int iset)
     {
         float[] y = new float[3];
         float[] z = new float[3];
@@ -187,7 +203,7 @@ public class Segmentation
                 inAreas[m + off[i]] = (byte) (iset + 1);
     }
 
-    protected void extendMargins()
+    protected void extendMargins3D()
     {
         if (inAreas == null)
             return;
@@ -207,6 +223,42 @@ public class Segmentation
                 inAreas[i + j] = inAreas[i + j + k] = -128;
     }
 
+    protected final void update2D(float[] x, int iset)
+    {
+        float[] y = new float[3];
+        float[] z = new float[2];
+        int[] ix = new int[2];
+        off = inField.getPartNeighbOffsets();
+        for (int j = 0; j < 2; j++)
+            y[j] = x[j] - af[3][j];
+        for (int j = 0; j < 2; j++) {
+            z[j] = 0;
+            for (int k = 0; k < 2; k++)
+                z[k] += ia[j][k] * y[k];
+        }
+        ix = new int[]{(int) z[0], (int) z[1]};
+        if (ix[0] <= 0 || ix[0] >= dims[0] - 1 ||
+            ix[1] <= 0 || ix[1] >= dims[1] - 1)
+            return;
+        int m = ix[1] * dims[0] + ix[0];
+        if (inAreas[m] == 127)
+            inAreas[m] = (byte) (iset + 1);
+        for (int i = 0; i < off.length; i++)
+            if (inAreas[m + off[i]] == 127)
+                inAreas[m + off[i]] = (byte) (iset + 1);
+    }
+
+    protected void extendMargins2D()
+    {
+        if (inAreas == null)
+            return;
+        int k = dims[0] * (dims[1] - 1);
+        for (int i = 0; i < dims[0]; i++)
+            inAreas[i] = inAreas[i + k] = -128;
+        for (int i = 0; i < dims[0] * dims[1]; i += dims[0])
+            inAreas[i] = inAreas[i + dims[0] - 1] = -128;
+    }
+
     @SuppressWarnings("unchecked")
     public void compute()
     {
@@ -222,7 +274,10 @@ public class Segmentation
         for (int i = 0; i < nData; i++)
             outd[i] = tollerance;
         //set outd to 0 on boundary 
-        extendMargins();
+        if (nDims == 3)
+            extendMargins3D();
+        else
+            extendMargins2D();
         qSegment = new int[SEGLEN];
         //initializing queue to selected points and setting seed values at selected points        
         for (int k = 0, i = 0; k < inAreas.length; k++) {
@@ -293,6 +348,7 @@ public class Segmentation
             else
                 areas[i] = (byte) (inAreas[i] + 1);
     }
+
 
     public byte[] getBd()
     {
