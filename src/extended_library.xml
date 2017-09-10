@@ -103,6 +103,7 @@
         <core package="pl.edu.icm.visnow.lib.basic.mappers.LineSlice"/>
         <core package="pl.edu.icm.visnow.lib.basic.mappers.LineProbe"/>
         <core package="pl.edu.icm.visnow.lib.basic.mappers.SurfaceComponents"/>
+        <core package="pl.edu.icm.visnow.lib.basic.mappers.ConnectedComponents"/>
         <core package="pl.edu.icm.visnow.lib.basic.mappers.VolumeRenderer"/>
         <core package="pl.edu.icm.visnow.lib.basic.mappers.PlanarSlice"/>
         <core package="pl.edu.icm.visnow.lib.basic.mappers.ObjectFlow"/>
