@@ -38,16 +38,16 @@
 //</editor-fold>
 package pl.edu.icm.visnow.lib.basic.utilities.Annotations;
 
-import java.awt.Component;
-import java.awt.event.ComponentAdapter;
-import java.awt.event.ComponentEvent;
-import java.lang.reflect.InvocationTargetException;
 import java.util.ArrayList;
-import java.util.logging.Level;
-import javax.swing.SwingUtilities;
 import org.apache.log4j.Logger;
+import org.bouncycastle.util.Arrays;
+import pl.edu.icm.jlargearrays.FloatLargeArray;
+import pl.edu.icm.jscic.CellArray;
+import pl.edu.icm.jscic.CellSet;
+import pl.edu.icm.jscic.IrregularField;
+import pl.edu.icm.jscic.cells.CellType;
+import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.visnow.engine.core.InputEgg;
-import pl.edu.icm.visnow.engine.core.LinkFace;
 import pl.edu.icm.visnow.engine.core.OutputEgg;
 import pl.edu.icm.visnow.engine.core.Parameter;
 import pl.edu.icm.visnow.engine.core.ParameterChangeListener;
@@ -59,6 +59,7 @@ import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.pick.PickType;
 import static pl.edu.icm.visnow.lib.basic.utilities.Annotations.AnnotationsShared.*;
 import pl.edu.icm.visnow.lib.templates.visualization.modules.VisualizationModule;
 import pl.edu.icm.visnow.lib.types.VNGeometryObject;
+import pl.edu.icm.visnow.lib.types.VNIrregularField;
 import pl.edu.icm.visnow.lib.utils.SwingInstancer;
 
 /**
@@ -74,7 +75,10 @@ public class Annotations extends VisualizationModule
      */
     public static InputEgg[] inputEggs = null;
     public static OutputEgg[] outputEggs = null;
-    private GUI ui = null;
+    protected GUI ui = null;
+    protected String[] texts;
+    protected float[] coords;
+    
     private AnnotationsObject glyphObj = new AnnotationsObject();
 
     public Annotations()
@@ -116,6 +120,7 @@ public class Annotations extends VisualizationModule
         p.add(new Parameter<>(IS_ACTIVE, true));
         p.add(new Parameter<>(COORDS, new float[0]));
         p.add(new Parameter<>(TEXTS, new String[0]));
+        p.add(new Parameter<>(OUTPUT, false));
         p.addAll(FontParamsShared.createDefaultParametersAsList());
         
         return p.toArray(new Parameter[p.size()]);
@@ -136,6 +141,29 @@ public class Annotations extends VisualizationModule
         // (sometimes viewer does not exist when network is loaded)!!! To do - networ flow change. 
 
         glyphObj.update(p); 
+        if (parameters.get(OUTPUT)) {
+            IrregularField outField = new IrregularField(texts.length);
+            outField.setCoords(new FloatLargeArray(coords), 0);
+            outField.addComponent(DataArray.create(texts, 1, "texts"));
+            int[] pts = new int[texts.length];
+            int[] ind = new int[texts.length];
+            String[] uData = new String[pts.length + 1];
+            uData[0] = "MAP";
+            for (int i = 0; i < pts.length; i++) {
+                pts[i] = i;
+                ind[i] = i + 1;
+                uData[i] = "" + (i + 1) + ":" + texts[i];
+            }
+            outField.addComponent(DataArray.create(ind, 1, "points").userData(uData));
+            byte[] orientations = new byte[pts.length];
+            Arrays.fill(orientations, (byte)1);
+            CellArray ca = new CellArray(CellType.POINT, pts, orientations, null);
+            CellSet cs = new CellSet();
+            cs.addCells(ca);
+            outField.addCellSet(cs);
+            setOutputValue("annotationsField", new VNIrregularField(outField));
+            parameters.set(OUTPUT, false);
+        }
     } 
     
 
@@ -148,8 +176,8 @@ public class Annotations extends VisualizationModule
     {
         float[] oldCoords = parameters.get(COORDS);
         String[] oldTexts = parameters.get(TEXTS);
-        String[] texts = new String[oldTexts.length + 1];
-        float[] coords = new float[oldCoords.length + 3];
+        texts = new String[oldTexts.length + 1];
+        coords = new float[oldCoords.length + 3];
         System.arraycopy(oldTexts, 0, texts, 1, oldTexts.length);
         System.arraycopy(oldCoords, 0, coords, 3, oldCoords.length);
         texts[0] = String.format("[%.3f, %.3f, %.3f]", p[0], p[1], p[2]);
@@ -174,7 +202,6 @@ public class Annotations extends VisualizationModule
             x = e.getPoint(); // x will always be not-null
             if (!parameters.get(IS_ACTIVE))
                 return;
-            
             addPoint(x);
         }
     };

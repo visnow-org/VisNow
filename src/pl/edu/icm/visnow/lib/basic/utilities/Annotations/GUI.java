@@ -136,6 +136,7 @@ public class GUI extends javax.swing.JPanel
         clearButton = new javax.swing.JButton();
         fontGUI = new pl.edu.icm.visnow.geometries.gui.FontGUI();
         filler1 = new javax.swing.Box.Filler(new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 32767));
+        outButton = new javax.swing.JButton();
 
         setOpaque(false);
         setLayout(new java.awt.GridBagLayout());
@@ -151,10 +152,10 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         add(activateBox, gridBagConstraints);
 
-        infoLabel.setFont(new java.awt.Font("Dialog", 1, 10)); // NOI18N
+        infoLabel.setFont(new java.awt.Font("Dialog", 0, 12)); // NOI18N
         infoLabel.setForeground(new java.awt.Color(0, 0, 0));
         infoLabel.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
-        infoLabel.setText("Add points by clicking in the 3D viewer window");
+        infoLabel.setText("<html>click in the 3D viewer window<p>to add point,<p>edit labels in label table<p>click [output] <p>to generate outfield</html>");
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
         gridBagConstraints.gridy = 1;
@@ -240,8 +241,21 @@ public class GUI extends javax.swing.JPanel
         add(fontGUI, gridBagConstraints);
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 5;
         gridBagConstraints.weighty = 1.0;
         add(filler1, gridBagConstraints);
+
+        outButton.setText("output");
+        outButton.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                outButtonActionPerformed(evt);
+            }
+        });
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 4;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        add(outButton, gridBagConstraints);
     }// </editor-fold>//GEN-END:initComponents
 
     private void clearButtonActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_clearButtonActionPerformed
@@ -305,6 +319,10 @@ public class GUI extends javax.swing.JPanel
         }
     }//GEN-LAST:event_delButtonActionPerformed
 
+    private void outButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_outButtonActionPerformed
+        parameters.set(OUTPUT, true);
+    }//GEN-LAST:event_outButtonActionPerformed
+
     public void setParameters(Parameters p)
     {
         this.parameters = p;
@@ -364,5 +382,6 @@ public class GUI extends javax.swing.JPanel
     private javax.swing.JLabel infoLabel;
     private javax.swing.JPanel jPanel3;
     private javax.swing.JScrollPane jScrollPane1;
+    private javax.swing.JButton outButton;
     // End of variables declaration//GEN-END:variables
 }

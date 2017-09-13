@@ -15,4 +15,6 @@ public class AnnotationsShared {
     
     static final ParameterName<String[]> TEXTS = new ParameterName("texts");
     
+    static final ParameterName<Boolean> OUTPUT = new ParameterName("output");
+    
 }
