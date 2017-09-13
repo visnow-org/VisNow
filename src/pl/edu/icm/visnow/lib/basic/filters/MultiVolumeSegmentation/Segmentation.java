@@ -87,6 +87,7 @@ public class Segmentation
         this.params = params;
         this.inField = inField;
         this.inPts = inPts;
+        labelMap.clear();
         dims = inField.getDims();
         nDims = dims.length;
         nData = (int) inField.getNNodes();
@@ -134,43 +135,61 @@ public class Segmentation
                                 update3D(x, iset);
                         }
                     }
+                labelMap.put(cs.getName(), iset);
             }
         }
         else {
-            DataArray labelDA = inPts.getComponent(params.getLabelComponent());
             float[] x = new float[3];
-            if (startCoords == null && inPts instanceof RegularField)
-                startCoords = ((RegularField)inPts).getCoordsFromAffine().getData();
-            if (labelDA.isNumeric()) {
-                int[] labelData = labelDA.getRawIntArray().getData();
-                for (int i = 0; i < inPts.getNNodes(); i++)
-                    if (labelData[i] > 0) {
-                        System.arraycopy(startCoords, 3 * i, x, 0, 3);
-                        if (nDims == 2)
-                            update2D(x, labelData[i]);
-                        else
-                            update3D(x, labelData[i]);
-                    }
-            }
-            else if (labelDA.getType() == DataArrayType.FIELD_DATA_STRING) {
+            DataArray labelDA = inPts.getComponent(params.getLabelComponent());
+            if (labelDA.getType() == DataArrayType.FIELD_DATA_STRING) {
                 labelMap.clear();
                 for (int i = 0, l = 0; i < inPts.getNNodes(); i++) {
                     System.arraycopy(startCoords, 3 * i, x, 0, 3);
-                    String s = ((StringDataArray)labelDA).getRawArray().get(i);
+                    String s = ((StringDataArray) labelDA).getRawArray().get(i);
                     if (labelMap.containsKey(s)) {
-                        if (nDims == 2)
+                        if (nDims == 2) {
+                            update2D(x, labelMap.get(s));
+                        } else {
                             update3D(x, labelMap.get(s));
-                        else
-                            update3D(x, labelMap.get(s));
-                    }
-                        
-                    else {
+                        }
+                    } else {
                         labelMap.put(s, l);
-                        if (nDims == 2)
-                            update3D(x, l);
+                        if (nDims == 2) 
+                            update2D(x, l);
                         else
                             update3D(x, l);
                         l += 1;
+                    }
+                }
+            } else {
+                String[] uData = labelDA.getUserData();
+                if (uData == null || !uData[0].equalsIgnoreCase("MAP"))
+                    for (int i = 1; i < labelDA.getMaxValue(); i++)
+                            labelMap.put("component_"+i, i);
+                else
+                    for (int i = 0; i < uData.length; i++) {
+                        String[] items = uData[i].split(":");
+                        if (items.length < 2) {
+                            continue;
+                        }
+                        try {
+                            labelMap.put(items[1], Integer.parseInt(items[0]));
+                        } catch (Exception e) {
+                        }
+                    }
+                if (startCoords == null && inPts instanceof RegularField) {
+                    startCoords = ((RegularField) inPts).getCoordsFromAffine().getData();
+                }
+                if (labelDA.isNumeric()) {
+                    int[] labelData = labelDA.getRawIntArray().getData();
+                    for (int i = 0; i < inPts.getNNodes(); i++) {
+                        if (labelData[i] > 0) {
+                            System.arraycopy(startCoords, 3 * i, x, 0, 3);
+                            if (nDims == 2) 
+                                update2D(x, labelData[i]);
+                            else 
+                                update3D(x, labelData[i]);
+                        }
                     }
                 }
             }
@@ -197,10 +216,10 @@ public class Segmentation
             return;
         int m = (dims[1] * ix[2] + ix[1]) * dims[0] + ix[0];
         if (inAreas[m] == 127)
-            inAreas[m] = (byte) (iset + 1);
+            inAreas[m] = (byte)(0xff & iset);
         for (int i = 0; i < off.length; i++)
             if (inAreas[m + off[i]] == 127)
-                inAreas[m + off[i]] = (byte) (iset + 1);
+                inAreas[m + off[i]] = (byte)(0xff & iset);
     }
 
     protected void extendMargins3D()
@@ -242,10 +261,10 @@ public class Segmentation
             return;
         int m = ix[1] * dims[0] + ix[0];
         if (inAreas[m] == 127)
-            inAreas[m] = (byte) (iset + 1);
+            inAreas[m] = (byte)(0xff & iset);
         for (int i = 0; i < off.length; i++)
             if (inAreas[m + off[i]] == 127)
-                inAreas[m + off[i]] = (byte) (iset + 1);
+                inAreas[m + off[i]] = (byte)(0xff & iset);
     }
 
     protected void extendMargins2D()
@@ -341,12 +360,10 @@ public class Segmentation
         }
         free.clear();
         for (int i = 0; i < areas.length; i++)
-            if (inAreas[i] == -128)
+            if (inAreas[i] == -128 || inAreas[i] == 127)
                 areas[i] = 0;
-            else if (inAreas[i] == 127)
-                areas[i] = 1;
             else
-                areas[i] = (byte) (inAreas[i] + 1);
+                areas[i] = inAreas[i];
     }
 
 

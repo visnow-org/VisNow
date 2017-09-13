@@ -53,6 +53,7 @@
         <core package="pl.edu.icm.visnow.lib.basic.filters.Triangulation"/>
         <core package="pl.edu.icm.visnow.lib.basic.filters.Boundaries"/>
         <core package="pl.edu.icm.visnow.lib.basic.filters.GeometricCrop"/>
+        <core package="pl.edu.icm.visnow.lib.basic.filters.ConnectedComponents"/>
     </folder>
     <folder name="data filters" autohelpfile="pl.edu.icm.visnow.lib.basic.filters.help_folder_data.html" autosort="yes">
         <core package="pl.edu.icm.visnow.lib.basic.filters.ComponentCalculator"/>

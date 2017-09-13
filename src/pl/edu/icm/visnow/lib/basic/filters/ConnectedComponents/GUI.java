@@ -36,7 +36,7 @@
  obligated to do so.  If you do not wish to do so, delete this
  exception statement from your version. */
 //</editor-fold>
-package pl.edu.icm.visnow.lib.basic.mappers.ConnectedComponents;
+package pl.edu.icm.visnow.lib.basic.filters.ConnectedComponents;
 
 import java.awt.Container;
 import java.awt.Cursor;
@@ -56,7 +56,7 @@ import javax.swing.table.TableColumn;
 import pl.edu.icm.visnow.engine.core.ParameterProxy;
 import pl.edu.icm.visnow.engine.core.Parameters;
 import pl.edu.icm.visnow.gui.widgets.RunButton.RunState;
-import static pl.edu.icm.visnow.lib.basic.mappers.ConnectedComponents.ConnectedComponentsShared.*;
+import static pl.edu.icm.visnow.lib.basic.filters.ConnectedComponents.ConnectedComponentsShared.*;
 import static pl.edu.icm.visnow.lib.utils.flowVisualizationUtils.StreamlinesShared.RUNNING_MESSAGE;
 
 /**

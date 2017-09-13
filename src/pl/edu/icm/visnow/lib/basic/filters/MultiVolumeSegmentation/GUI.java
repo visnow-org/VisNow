@@ -141,17 +141,23 @@ public class GUI extends javax.swing.JPanel
         params.fireStateChanged();
     }//GEN-LAST:event_runButtonActionPerformed
 
+    private boolean accepComponent(DataArraySchema componentSchema)
+    {
+        return componentSchema.getType() == DataArrayType.FIELD_DATA_STRING ||
+               (componentSchema.getType() == DataArrayType.FIELD_DATA_INT || 
+                componentSchema.getType() == DataArrayType.FIELD_DATA_SHORT || 
+                componentSchema.getType() == DataArrayType.FIELD_DATA_BYTE) &&
+                componentSchema.getVectorLength() == 1 &&
+                componentSchema.getMaxValue() > 0 &&
+                componentSchema.getMaxValue() < 100;
+    }
+    
     public void setSeedField(Field seedField)
     {
         this.inField = seedField;
         int nLabelComponents = 0;
         for (DataArraySchema componentSchema : seedField.getSchema().getComponentSchemas()) 
-            if ((componentSchema.getType() == DataArrayType.FIELD_DATA_INT || 
-                 componentSchema.getType() == DataArrayType.FIELD_DATA_SHORT || 
-                 componentSchema.getType() == DataArrayType.FIELD_DATA_BYTE || 
-                 componentSchema.getType() == DataArrayType.FIELD_DATA_STRING) &&
-                 componentSchema.getVectorLength() == 1 &&
-                 componentSchema.getMaxValue() > 0)
+            if (accepComponent(componentSchema))
                 nLabelComponents += 1;
         if (seedField instanceof IrregularField)
                 nLabelComponents += 1;
@@ -164,11 +170,7 @@ public class GUI extends javax.swing.JPanel
         int k = 0;
         for (int i = 0; i < seedField.getNComponents(); i++) {
             DataArraySchema componentSchema = seedField.getSchema().getComponentSchema(i);
-            if ((componentSchema.getType() == DataArrayType.FIELD_DATA_INT || 
-                 componentSchema.getType() == DataArrayType.FIELD_DATA_SHORT || 
-                 componentSchema.getType() == DataArrayType.FIELD_DATA_BYTE || 
-                 componentSchema.getType() == DataArrayType.FIELD_DATA_STRING) &&
-                 componentSchema.getMaxValue() > 0) {
+            if (accepComponent(componentSchema)) {
                 labelComponentIndices[k] = i;
                 labelComponentNames[k] = componentSchema.getName();
                 k += 1;

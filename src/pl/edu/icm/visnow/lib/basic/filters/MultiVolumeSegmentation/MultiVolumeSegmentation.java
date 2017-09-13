@@ -41,7 +41,6 @@ import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
 import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.jscic.Field;
-import pl.edu.icm.jscic.IrregularField;
 import pl.edu.icm.jscic.RegularField;
 import pl.edu.icm.visnow.engine.core.InputEgg;
 import pl.edu.icm.visnow.engine.core.OutputEgg;
@@ -117,34 +116,19 @@ public class MultiVolumeSegmentation extends OutFieldVisualizationModule
                 }
             });
         segmentation.compute();
-        if (pts instanceof IrregularField && params.getLabelComponent() == -1)
-        {
-            IrregularField irregularPoints = (IrregularField)pts;
-            String[] dataMap = new String[irregularPoints.getNCellSets() + 3];
-            dataMap[0] = "MAP";
-            dataMap[1] = "0:background";
-            dataMap[2] = "1:unassigned";
-            for (int i = 0; i < irregularPoints.getNCellSets(); i++)
-                dataMap[i + 3] = "" + (i + 2) + ":" + irregularPoints.getCellSet(i).getName();
-            outRegularField.addComponent(DataArray.create(segmentation.getAreas(), 1, "areas")).
-                preferredRange(0, irregularPoints.getNCellSets()).setUserData(dataMap);
+        Map<String, Integer> labelMap = segmentation.getLabelMap();
+        String[] dataMap = new String[labelMap.size() + 2];
+        dataMap[0] = "MAP";
+        dataMap[1] = "0:unassigned";
+        int i = 0;
+        for (String string : labelMap.keySet()) {
+            dataMap[i + 2] = "" + labelMap.get(string) + ":" + string;
+            i += 1;
         }
-        else {
-            Map<String, Integer> labelMap = segmentation.getLabelMap();
-            String[] dataMap = new String[labelMap.size() + 3];
-            dataMap[0] = "MAP";
-            dataMap[1] = "-1:background";
-            dataMap[2] = "0:unassigned";
-            int i = 3;
-            for (String string : labelMap.keySet()) {
-                dataMap[i] = "" + i + ":" + string;
-                i += 1;
-            }
-            outRegularField.addComponent(DataArray.create(segmentation.getAreas(), 1, "areas")).
-                preferredRange(0, i).setUserData(dataMap);
-            
-        }
-        outRegularField.addComponent(inField.getComponent(params.getComponent()).cloneShallow());
+        outRegularField.addComponent(DataArray.create(segmentation.getAreas(), 1, "areas")).
+            preferredRange(0, i).setUserData(dataMap);
+        for (DataArray component : inField.getComponents())
+            outRegularField.addComponent(component.cloneShallow());
         outField = outRegularField;
         setOutputValue("outField", new VNRegularField(outRegularField));
         prepareOutputGeometry();

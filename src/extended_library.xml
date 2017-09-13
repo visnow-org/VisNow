@@ -66,6 +66,7 @@
         <core package="pl.edu.icm.visnow.lib.basic.filters.Boundaries"/>
         <core package="pl.edu.icm.visnow.lib.basic.filters.ClearMaskedOutNodes"/>
         <core package="pl.edu.icm.visnow.lib.basic.filters.GeometricCrop"/>
+        <core package="pl.edu.icm.visnow.lib.basic.filters.ConnectedComponents"/>
     </folder>
     <folder name="data filters" autohelpfile="pl.edu.icm.visnow.lib.basic.filters.help_folder_data.html" autosort="yes">
         <core package="pl.edu.icm.visnow.lib.basic.filters.ComponentCalculator"/>
@@ -103,7 +104,6 @@
         <core package="pl.edu.icm.visnow.lib.basic.mappers.LineSlice"/>
         <core package="pl.edu.icm.visnow.lib.basic.mappers.LineProbe"/>
         <core package="pl.edu.icm.visnow.lib.basic.mappers.SurfaceComponents"/>
-        <core package="pl.edu.icm.visnow.lib.basic.mappers.ConnectedComponents"/>
         <core package="pl.edu.icm.visnow.lib.basic.mappers.VolumeRenderer"/>
         <core package="pl.edu.icm.visnow.lib.basic.mappers.PlanarSlice"/>
         <core package="pl.edu.icm.visnow.lib.basic.mappers.ObjectFlow"/>

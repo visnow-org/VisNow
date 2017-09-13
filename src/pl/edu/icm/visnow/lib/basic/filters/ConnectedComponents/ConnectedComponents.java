@@ -1,3 +1,4 @@
+//<editor-fold defaultstate="collapsed" desc=" COPYRIGHT AND LICENSE ">
 /* VisNow
  Copyright (C) 2006-2013 University of Warsaw, ICM
 
@@ -14,9 +15,9 @@
  General Public License for more details.
 
  You should have received a copy of the GNU General Public License
- along with GNU Classpath; see the file COPYING.  If not, write to the 
- University of Warsaw, Interdisciplinary Centre for Mathematical and 
- Computational Modelling, Pawinskiego 5a, 02-106 Warsaw, Poland. 
+ along with GNU Classpath; see the file COPYING.  If not, write to the
+ University of Warsaw, Interdisciplinary Centre for Mathematical and
+ Computational Modelling, Pawinskiego 5a, 02-106 Warsaw, Poland.
 
  Linking this library statically or dynamically with other modules is
  making a combined work based on this library.  Thus, the terms and
@@ -33,8 +34,11 @@
  or based on this library.  If you modify this library, you may extend
  this exception to your version of the library, but you are not
  obligated to do so.  If you do not wish to do so, delete this
- exception statement from your version. */
-package pl.edu.icm.visnow.lib.basic.mappers.ConnectedComponents;
+ exception statement from your version.
+ */
+//</editor-fold>
+
+package pl.edu.icm.visnow.lib.basic.filters.ConnectedComponents;
 
 import javax.media.j3d.PickInfo;
 import pl.edu.icm.jscic.IrregularField;
@@ -45,14 +49,14 @@ import pl.edu.icm.visnow.engine.core.ParameterChangeListener;
 import pl.edu.icm.visnow.engine.core.Parameters;
 import static pl.edu.icm.visnow.gui.widgets.RunButton.RunState.RUN_DYNAMICALLY;
 import static pl.edu.icm.visnow.gui.widgets.RunButton.RunState.RUN_ONCE;
-import static pl.edu.icm.visnow.lib.basic.mappers.ConnectedComponents.ConnectedComponentsShared.COMPONENT_NAMES;
-import static pl.edu.icm.visnow.lib.basic.mappers.ConnectedComponents.ConnectedComponentsShared.META_CELLSET_COMPONENT_ACTIVE_N_NODES;
-import static pl.edu.icm.visnow.lib.basic.mappers.ConnectedComponents.ConnectedComponentsShared.META_CELLSET_MODIFIED_NAME;
-import static pl.edu.icm.visnow.lib.basic.mappers.ConnectedComponents.ConnectedComponentsShared.META_DIFFERENT_PARAMS;
-import static pl.edu.icm.visnow.lib.basic.mappers.ConnectedComponents.ConnectedComponentsShared.MIN_COMPONENT_SIZE;
-import static pl.edu.icm.visnow.lib.basic.mappers.ConnectedComponents.ConnectedComponentsShared.MODIFIED_COMPONENT;
-import static pl.edu.icm.visnow.lib.basic.mappers.ConnectedComponents.ConnectedComponentsShared.MODIFIED_SELECTION;
-import static pl.edu.icm.visnow.lib.basic.mappers.ConnectedComponents.ConnectedComponentsShared.SEPARATE_COMPONENTS;
+import static pl.edu.icm.visnow.lib.basic.filters.ConnectedComponents.ConnectedComponentsShared.COMPONENT_NAMES;
+import static pl.edu.icm.visnow.lib.basic.filters.ConnectedComponents.ConnectedComponentsShared.META_CELLSET_COMPONENT_ACTIVE_N_NODES;
+import static pl.edu.icm.visnow.lib.basic.filters.ConnectedComponents.ConnectedComponentsShared.META_CELLSET_MODIFIED_NAME;
+import static pl.edu.icm.visnow.lib.basic.filters.ConnectedComponents.ConnectedComponentsShared.META_DIFFERENT_PARAMS;
+import static pl.edu.icm.visnow.lib.basic.filters.ConnectedComponents.ConnectedComponentsShared.MIN_COMPONENT_SIZE;
+import static pl.edu.icm.visnow.lib.basic.filters.ConnectedComponents.ConnectedComponentsShared.MODIFIED_COMPONENT;
+import static pl.edu.icm.visnow.lib.basic.filters.ConnectedComponents.ConnectedComponentsShared.MODIFIED_SELECTION;
+import static pl.edu.icm.visnow.lib.basic.filters.ConnectedComponents.ConnectedComponentsShared.SEPARATE_COMPONENTS;
 import pl.edu.icm.visnow.lib.templates.visualization.modules.OutFieldVisualizationModule;
 import pl.edu.icm.visnow.lib.types.VNIrregularField;
 
@@ -68,16 +72,16 @@ import static pl.edu.icm.visnow.lib.utils.flowVisualizationUtils.StreamlinesShar
 public class ConnectedComponents extends OutFieldVisualizationModule
 {
 
-    private static InputEgg[] inputEggs = null;
-    private static OutputEgg[] outputEggs = null;
+    public static InputEgg[] inputEggs = null;
+    public static OutputEgg[] outputEggs = null;
 
-    public GUI computeUI = null;
-    private IrregularField inField = null;
-    private IrregularField midIrregularField = null;
+    protected GUI computeUI = null;
+    protected IrregularField inField = null;
+    protected IrregularField midIrregularField = null;
     protected boolean fromGUI = false;
-    private int lastMinComponentSize = 20, resetMinComponentSize = 20;
-    private int lastSeparateComponents = 20, resetSeparateComponents = 20;
-    private int runQueue = 0;
+    protected int lastMinComponentSize = 20, resetMinComponentSize = 20;
+    protected int lastSeparateComponents = 20, resetSeparateComponents = 20;
+    protected int runQueue = 0;
 
 
     public ConnectedComponents()
@@ -96,7 +100,6 @@ public class ConnectedComponents extends OutFieldVisualizationModule
         });
         SwingInstancer.swingRunAndWait(new Runnable()
         {
-
             @Override
             public void run()
             {

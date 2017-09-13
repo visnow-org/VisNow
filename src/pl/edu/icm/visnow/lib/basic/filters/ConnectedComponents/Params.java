@@ -34,7 +34,7 @@
  this exception to your version of the library, but you are not
  obligated to do so.  If you do not wish to do so, delete this
  exception statement from your version. */
-package pl.edu.icm.visnow.lib.basic.mappers.ConnectedComponents;
+package pl.edu.icm.visnow.lib.basic.filters.ConnectedComponents;
 
 import pl.edu.icm.visnow.engine.core.Parameter;
 import pl.edu.icm.visnow.engine.core.ParameterEgg;

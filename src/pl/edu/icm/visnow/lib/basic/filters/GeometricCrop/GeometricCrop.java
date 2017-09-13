@@ -41,6 +41,8 @@ package pl.edu.icm.visnow.lib.basic.filters.GeometricCrop;
 
 import pl.edu.icm.jlargearrays.FloatLargeArray;
 import pl.edu.icm.jscic.Field;
+import pl.edu.icm.jscic.IrregularField;
+import pl.edu.icm.jscic.RegularField;
 import pl.edu.icm.visnow.engine.core.InputEgg;
 import pl.edu.icm.visnow.engine.core.OutputEgg;
 import pl.edu.icm.visnow.engine.core.Parameter;
@@ -59,6 +61,8 @@ import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.pick.Pick3DListener
 import static pl.edu.icm.visnow.gui.widgets.RunButton.RunState.NO_RUN;
 import static pl.edu.icm.visnow.lib.basic.filters.GeometricCrop.GeometricCropShared.*;
 import pl.edu.icm.visnow.lib.gui.ComponentBasedUI.range.ComponentSubrange;
+import pl.edu.icm.visnow.lib.types.VNIrregularField;
+import pl.edu.icm.visnow.lib.types.VNRegularField;
 import pl.edu.icm.visnow.lib.utils.field.subsetting.FieldSubset;
 import pl.edu.icm.visnow.lib.utils.field.subsetting.GeometricSubsetParams;
 import static pl.edu.icm.visnow.lib.utils.field.subsetting.GeometricSubsetParams.Depth.*;
@@ -187,7 +191,10 @@ public class GeometricCrop extends OutFieldVisualizationModule
                         new GeometricSubsetParams(parameters.get(GEOMETRIC), glyphParams, subrange,
                                                   parameters.get(POSITION), parameters.get(DEPTH));
                 outField = FieldSubset.createSubset(inField, subsetParams);
-                setOutputValue("outField", new VNField(outField));
+                if (outField instanceof RegularField)
+                    setOutputValue("outRegularField", new VNRegularField((RegularField)outField));
+                else
+                    setOutputValue("outIrregularField", new VNIrregularField((IrregularField)outField));
             }
             
             prepareOutputGeometry();

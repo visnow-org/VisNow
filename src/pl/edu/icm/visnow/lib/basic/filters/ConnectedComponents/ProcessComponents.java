@@ -1,3 +1,4 @@
+//<editor-fold defaultstate="collapsed" desc=" COPYRIGHT AND LICENSE ">
 /* VisNow
  Copyright (C) 2006-2013 University of Warsaw, ICM
 
@@ -14,9 +15,9 @@
  General Public License for more details.
 
  You should have received a copy of the GNU General Public License
- along with GNU Classpath; see the file COPYING.  If not, write to the 
- University of Warsaw, Interdisciplinary Centre for Mathematical and 
- Computational Modelling, Pawinskiego 5a, 02-106 Warsaw, Poland. 
+ along with GNU Classpath; see the file COPYING.  If not, write to the
+ University of Warsaw, Interdisciplinary Centre for Mathematical and
+ Computational Modelling, Pawinskiego 5a, 02-106 Warsaw, Poland.
 
  Linking this library statically or dynamically with other modules is
  making a combined work based on this library.  Thus, the terms and
@@ -33,8 +34,11 @@
  or based on this library.  If you modify this library, you may extend
  this exception to your version of the library, but you are not
  obligated to do so.  If you do not wish to do so, delete this
- exception statement from your version. */
-package pl.edu.icm.visnow.lib.basic.mappers.ConnectedComponents;
+ exception statement from your version.
+ */
+//</editor-fold>
+
+package pl.edu.icm.visnow.lib.basic.filters.ConnectedComponents;
 
 import java.util.Arrays;
 import java.util.Vector;
@@ -43,6 +47,8 @@ import pl.edu.icm.jscic.CellSet;
 import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.jscic.IrregularField;
 import pl.edu.icm.jscic.cells.Cell;
+import pl.edu.icm.jscic.cells.CellType;
+import pl.edu.icm.visnow.lib.utils.numeric.IntVectorHeapSort;
 
 /**
  *
@@ -123,13 +129,13 @@ public class ProcessComponents
                     int[] outNodes         = new int[nOutCells * nCellNodes];
                     int[] outIndices       = new int[nOutCells];
                     byte[] outOrientations = new byte[nOutCells];
-                    for (int j = 0; j < cellArray.getNCells(); j++) 
+                    for (int j = 0, k = 0; j < cellArray.getNCells(); j++) 
                         if (indices[inNodes[j * nCellNodes]] == nComponents) {
-                            System.arraycopy(inNodes, j * nCellNodes, outNodes, nOutCells * nCellNodes, nCellNodes);
+                            System.arraycopy(inNodes, j * nCellNodes, outNodes, k * nCellNodes, nCellNodes);
                             if (inIndices != null)
-                                outIndices[nOutCells] = inIndices[j];
-                            outOrientations[nOutCells] = inOrientations[j];
-                            nOutCells += 1;
+                                outIndices[k] = inIndices[j];
+                            outOrientations[k] = inOrientations[j];
+                            k += 1;
                         }
                     component.setCellArray(new CellArray(cellArray.getType(), outNodes, outOrientations, outIndices));
                 }
@@ -146,16 +152,55 @@ public class ProcessComponents
     {
         if (inField == null)
             return null;
+        Vector<CellSet> allComponents = new Vector<>(); 
         IrregularField outField = new IrregularField(inField.getNNodes());
+        for (int iCellSet = 0; iCellSet < inField.getNCellSets(); iCellSet++) {
+            CellSet cellSet = inField.getCellSet(iCellSet);
+            Vector<CellSet> components = split((int)inField.getNNodes(), cellSet, 
+                                               iCellSet, nComponentNodes);
+            for (int i = 0; i < components.size(); i++) 
+                allComponents.add(components.get(i));
+        }
+        int totalComponents = allComponents.size();
+        int[] componentSizes   = new int[totalComponents];
+        int[] componentindices = new int[totalComponents];
+        for (int i = 0, l = 0; i < nComponentNodes.length; i++) {
+            for (int j = 0; j < nComponentNodes[i].length; j++, l++) {
+                componentindices[l] = l;
+                componentSizes[l] = nComponentNodes[i][j];
+            }
+        }
+        IntVectorHeapSort sort = new IntVectorHeapSort(componentSizes, componentindices, 1);
+        sort.sort();
         outField.setCoords(inField.getCoords().cloneShallow());
+        int[] componentNumber = new int[(int) inField.getNNodes()];
+        String[] uData = new String[totalComponents + 1];
+        uData[0] = "MAP";
+        for (int i = 0; i < componentNumber.length; i++)
+            componentNumber[i] = -1;
+        for (int i = totalComponents - 1; i >= 0; i--) {
+            CellSet cs = allComponents.get(componentindices[i]);
+            for (int j = 0; j < cs.getCellArrays().length; j++) {
+                CellArray cArr = cs.getCellArray(CellType.getType(j));
+                if (cArr != null && cArr.getNodes() != null) {
+                    int[] cN = cArr.getNodes();
+                    for (int k = 0; k < cN.length; k++)
+                        componentNumber[cN[k]] = i + 1;
+                }
+            }
+            String name = cs.getName();
+            int l = name.lastIndexOf("_");
+            if (l !=-1)
+                name = name.substring(0, l) + "_" + (i + 1);
+            uData[i + 1] = ""+ (i + 1) + ":" + name;
+            cs.setName(name);
+            outField.addCellSet(cs);
+            
+        }
+        outField.addComponent(DataArray.create(componentNumber, 1, "component index").
+                              preferredRange(-1, totalComponents).userData(uData));
         for (DataArray component : inField.getComponents())
             outField.addComponent(component.cloneShallow());
-        for (int i = 0; i < inField.getNCellSets(); i++) {
-            CellSet cellSet = inField.getCellSet(i);
-            Vector<CellSet> components = split((int)inField.getNNodes(), cellSet, i, nComponentNodes);
-            for (CellSet cellSetcomponent : components)
-                outField.addCellSet(cellSetcomponent);
-        }
         return outField;
     }
             

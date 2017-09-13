@@ -11,7 +11,9 @@
         </input>
     </inputs>
     <outputs>
-        <output name="outField" type="pl.edu.icm.visnow.lib.types.VNField">
+        <output name="outRegularField" type="pl.edu.icm.visnow.lib.types.VNRegularField">
+        </output>
+        <output name="outIrregularField" type="pl.edu.icm.visnow.lib.types.VNIrregularField">
         </output>
         <geometryOutput/>
     </outputs>    
