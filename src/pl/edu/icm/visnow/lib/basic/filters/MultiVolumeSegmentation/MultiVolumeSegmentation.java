@@ -36,6 +36,11 @@
  exception statement from your version. */
 package pl.edu.icm.visnow.lib.basic.filters.MultiVolumeSegmentation;
 
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.LinkedHashMap;
+import java.util.LinkedList;
+import java.util.List;
 import java.util.Map;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
@@ -90,6 +95,22 @@ public class MultiVolumeSegmentation extends OutFieldVisualizationModule
                 setPanel(ui);
             }
         });
+    }    
+    
+    public static <K, V extends Comparable<? super V>> Map<K, V> 
+        sortByValue(Map<K, V> map) {
+        List<Map.Entry<K, V>> list = new LinkedList<Map.Entry<K, V>>(map.entrySet());
+        Collections.sort( list, new Comparator<Map.Entry<K, V>>() {
+            public int compare(Map.Entry<K, V> o1, Map.Entry<K, V> o2) {
+                return (o1.getValue()).compareTo( o2.getValue() );
+            }
+        });
+
+        Map<K, V> result = new LinkedHashMap<K, V>();
+        for (Map.Entry<K, V> entry : list) {
+            result.put(entry.getKey(), entry.getValue());
+        }
+        return result;
     }
 
     @Override
@@ -116,7 +137,7 @@ public class MultiVolumeSegmentation extends OutFieldVisualizationModule
                 }
             });
         segmentation.compute();
-        Map<String, Integer> labelMap = segmentation.getLabelMap();
+        Map<String, Integer> labelMap = sortByValue(segmentation.getLabelMap());
         String[] dataMap = new String[labelMap.size() + 2];
         dataMap[0] = "MAP";
         dataMap[1] = "0:unassigned";

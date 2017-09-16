@@ -106,7 +106,7 @@ public class AnisotropicDenoiser extends OutFieldVisualizationModule
     protected AnisotropicDenoisingParams currentParameters;
 
     protected AbstractAnisotropicWeightedMedianCompute medianCompute = new AnisotropicWeightedMedianCompute();
-    protected AbstractAnisotropicWeightedAverageCompute averageCompute = new AnisotropicWeightedAverageCompute();
+//    protected AbstractAnisotropicWeightedAverageCompute averageCompute = new AnisotropicWeightedAverageCompute();
     protected AbstractAnisotropicWeightedAverageCompute averageComputeWithCuda = new AnisotropicWeightedAverageComputeWithCuda();
 
     protected FloatLargeArray aniso = null;
@@ -355,9 +355,7 @@ public class AnisotropicDenoiser extends OutFieldVisualizationModule
             for (int sl = 0; sl < nSlices; sl++) {
                 RegularField slice = SliceRegularField.sliceField(inField, dims.length - 1, sl);
                 RegularField presmoothedSlice
-                        = p.get(PRESMOOTH_METHOD) == MEDIAN
-                        ? medianCompute.computePresmoothing(slice, pp)
-                        : FieldSmoothDown.smoothDownToFloat(slice, 1, r, VisNow.availableProcessors());
+                        = FieldSmoothDown.smoothDownToFloat(slice, 1, r, VisNow.availableProcessors());
                 for (int l = 0; l < nNumericComponents; l++) {
                     long len = presmoothedSlice.getComponent(l).getRawArray().length();
                     LargeArrayUtils.arraycopy(presmoothedSlice.getComponent(l).getRawFloatArray(), 0, outArrays[l], sl * len, len);
@@ -369,9 +367,7 @@ public class AnisotropicDenoiser extends OutFieldVisualizationModule
                                                                inField.getComponent(component).getVectorLength(),
                                                                inField.getComponent(component).getName()));
             }
-        } else if (p.get(PRESMOOTH_METHOD) == MEDIAN)
-            presmoothedField = medianCompute.computePresmoothing(inField, pp);
-        else
+        } else 
             presmoothedField = FieldSmoothDown.smoothDownToFloat(inField, 1, (float) parameters.get(PRESMOOTH_RADIUS), VisNow.availableProcessors());
         return presmoothedField;
     }
@@ -383,9 +379,9 @@ public class AnisotropicDenoiser extends OutFieldVisualizationModule
         RegularField tmpAnisotropy = anisotropyField;
         switch (clonedParameters.get(METHOD)) {
             case AVERAGE:
-                if (clonedParameters.get(RESOURCE) == CPU || !VisNow.hasCudaDevice()) {
+                if (clonedParameters.get(RESOURCE) == CPU || inField.getDimNum() != 3 || !VisNow.hasCudaDevice()) {
                     for (int i = 0; i < clonedParameters.get(ITERATIONS); i++) {
-                        tmpField = averageCompute.compute(inField, tmpAnisotropy, currentParameters, progressAgent);
+                        tmpField = AnisotropicWeightedAverageCompute.computeStatic(inField, tmpAnisotropy, currentParameters, progressAgent);
                         tmpAnisotropy = tmpField;
                     }
                     outField = tmpField;

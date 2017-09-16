@@ -94,7 +94,7 @@ public class Params extends Parameters
     public void setComponent(int component)
     {
         setValue("component", component);
-        change = max(change, GLYPHS_CHANGED);
+        change = max(change, COUNT_CHANGED);
         fireStateChanged();
     }
 

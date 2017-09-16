@@ -38,8 +38,6 @@
 //</editor-fold>
 package pl.edu.icm.visnow.lib.utils.denoising;
 
-import org.apache.log4j.Logger;
-
 import pl.edu.icm.jscic.RegularField;
 import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.jscic.dataarrays.DataArrayType;
@@ -50,7 +48,6 @@ import pl.edu.icm.jlargearrays.LargeArrayType;
 import pl.edu.icm.jlargearrays.LargeArrayUtils;
 import pl.edu.icm.visnow.engine.core.ProgressAgent;
 
-import pl.edu.icm.visnow.lib.basic.filters.AnisotropicDenoiser.AnisotropicDenoiser;
 
 /**
  *
@@ -58,39 +55,38 @@ import pl.edu.icm.visnow.lib.basic.filters.AnisotropicDenoiser.AnisotropicDenois
  */
 public class AnisotropicWeightedAverageCompute extends AbstractAnisotropicWeightedAverageCompute
 {
-    private static final Logger LOGGER = Logger.getLogger(AnisotropicDenoiser.class);
-
-    private int[] dims;
-    private int radius;
-    private float slope, slope1;
-    private float[] anisotropy;
-
-    private int anisotropyVlen;
-
-    private ProgressAgent progressAgent;
-
+    
+    
     @Override
     public synchronized RegularField compute(RegularField inField, RegularField anisotropyField, AnisotropicDenoisingParams params)
     {
         return compute(inField, anisotropyField, params, ProgressAgent.getDummyAgent());
     }
-
+    
     @Override
     public synchronized RegularField compute(RegularField inField, RegularField anisotropyField, AnisotropicDenoisingParams params, ProgressAgent progressAgent)
+    {
+        return computeStatic(inField, anisotropyField, params, progressAgent);
+    }
+
+    public static RegularField computeStatic(RegularField inField, RegularField anisotropyField, AnisotropicDenoisingParams params)
+    {
+        return computeStatic(inField, anisotropyField, params, ProgressAgent.getDummyAgent());
+    }
+
+    
+    public static RegularField computeStatic(RegularField inField, RegularField anisotropyField, AnisotropicDenoisingParams params, ProgressAgent progressAgent)
     {
         if (inField == null)
             return null;
 
-        this.progressAgent = progressAgent;
-
-        radius = params.getRadius();
-        slope = params.getSlope();
-        slope *= slope;
-        slope1 = params.getSlope1();
-        slope1 *= slope1;
-        dims = inField.getDims();
+        int radius = params.getRadius();
+        float slope = params.getSlope() * params.getSlope();
+        float slope1 = params.getSlope1() * params.getSlope1();
+        float[] anisotropy;
+        int[] dims = inField.getDims();
         long outNdata = inField.getNNodes();
-        int vlen;
+        int vlen = 1, anisotropyVlen = 1;
         int nThreads = VisNow.availableProcessors();
         Thread[] workThreads = new Thread[nThreads];
         RegularField outField = new RegularField(dims);
@@ -100,7 +96,6 @@ public class AnisotropicWeightedAverageCompute extends AbstractAnisotropicWeight
             int component = params.getComponent(nComponent);
             int anisotropyComponent = params.getAnisotropyComponent(nComponent);
             DataArray dataArr = inField.getComponent(component);
-            LOGGER.info("averaging component " + component + "(" + dataArr.getName() + ")");
             if (anisotropyComponent < 0 || anisotropyField == null || anisotropyField.getComponent(anisotropyComponent) == null) {
                 anisotropy = null;
             } else {
@@ -112,16 +107,21 @@ public class AnisotropicWeightedAverageCompute extends AbstractAnisotropicWeight
                     anisotropy = (float[]) anisotropyArr.getRawArray().getData();
                 else
                     anisotropy = anisotropyArr.getRawFloatArray().getData(); //copy of data
-                LOGGER.info(" with anisotropy component " + anisotropyComponent + "(" + anisotropyArr.getName() + ")");
+                System.out.println(" with anisotropy component " + anisotropyComponent + "(" + anisotropyArr.getName() + ")");
             }
             vlen = dataArr.getVectorLength();
+            System.out.println("averaging component " + component + "(" + dataArr.getName() + ")");
 
             DataArray typedOutput = null;
             LargeArray inData = dataArr.getRawArray();
             LargeArray outData = LargeArrayUtils.create(dataArr.getType().toLargeArrayType(), (long) outNdata * vlen);
-            for (int i = 0; i < workThreads.length; i++) {
-                workThreads[i] = new Thread(new FilterArray(vlen, nThreads, i, inData, outData));
-                workThreads[i].start();
+            for (int iThread = 0; iThread < nThreads; iThread++) {
+                workThreads[iThread] = new Thread(new FilterArray(dims, vlen, anisotropyVlen, 
+                                                                  radius, slope, slope1, 
+                                                                  anisotropy, inData, outData, 
+                                                                  nThreads, iThread,
+                                                                  progressAgent));
+                workThreads[iThread].start();
             }
             for (Thread workThread : workThreads)
                 try {
@@ -142,26 +142,41 @@ public class AnisotropicWeightedAverageCompute extends AbstractAnisotropicWeight
             return null;
     }
 
-    class FilterArray implements Runnable
+    private static class FilterArray implements Runnable
     {
 
+        int[] dims;
+        int radius;
+        float slope, slope1;
+        float[] anisotropy;
         LargeArrayType type;
         int vlen;
+        int anisotropyVlen;
         int nThreads;
         int iThread;
         LargeArray inData, outData;
+        ProgressAgent progressAgent;
 
-
-        public FilterArray(int vlen, int nThreads, int iThread,
-                           LargeArray inData, LargeArray outData)
+        public FilterArray(int[] dims, int vlen, int anisotropyVlen, 
+                           int radius, float slope, float slope1, 
+                           float[] anisotropy, LargeArray inData, LargeArray outData, 
+                           int nThreads, int iThread,
+                           ProgressAgent progressAgent) 
         {
-            type = inData.getType();
+            this.dims = dims;
+            this.radius = radius;
+            this.slope = slope;
+            this.slope1 = slope1;
+            this.anisotropy = anisotropy;
+            this.vlen = vlen;
+            this.anisotropyVlen = anisotropyVlen;
             this.nThreads = nThreads;
             this.iThread = iThread;
-            this.vlen = vlen;
             this.inData = inData;
             this.outData = outData;
+            this.progressAgent = progressAgent;
         }
+
 
         @Override
         public void run()
@@ -176,7 +191,6 @@ public class AnisotropicWeightedAverageCompute extends AbstractAnisotropicWeight
                         kstart = iThread * dk + min(iThread, dims[2] % nThreads);
                         kend = (iThread + 1) * dk + min(iThread + 1, dims[2] % nThreads);
                         for (int k0 = kstart; k0 < kend; k0++) {
-                            progressAgent.increase();
                             int m = k0 * dims[0] * dims[1] * vlen + v;
                             kl = -radius;
                             if (k0 < radius)
@@ -289,7 +303,7 @@ public class AnisotropicWeightedAverageCompute extends AbstractAnisotropicWeight
                                 if (anisotropy != null)
                                     w = anisotropy[i] - anisotropy[i0];
                                 w = (float) (exp(w * w / slope1 - (i - i0) * (i - i0) / slope));
-                                // s += inFData[i * vlen + v] * inFData[i * vlen + v] * w;
+                                // s += inFData[iThread * vlen + v] * inFData[iThread * vlen + v] * w;
                                 r += inData.getFloat(i * vlen + v) * w;
                                 sw += w;
                             }

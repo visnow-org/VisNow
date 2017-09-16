@@ -47,16 +47,8 @@ import pl.edu.icm.visnow.engine.core.OutputEgg;
 import pl.edu.icm.visnow.engine.core.Parameter;
 import pl.edu.icm.visnow.engine.core.ParameterChangeListener;
 import pl.edu.icm.visnow.engine.core.Parameters;
-import static pl.edu.icm.visnow.gui.widgets.RunButton.RunState.RUN_DYNAMICALLY;
-import static pl.edu.icm.visnow.gui.widgets.RunButton.RunState.RUN_ONCE;
-import static pl.edu.icm.visnow.lib.basic.filters.ConnectedComponents.ConnectedComponentsShared.COMPONENT_NAMES;
-import static pl.edu.icm.visnow.lib.basic.filters.ConnectedComponents.ConnectedComponentsShared.META_CELLSET_COMPONENT_ACTIVE_N_NODES;
-import static pl.edu.icm.visnow.lib.basic.filters.ConnectedComponents.ConnectedComponentsShared.META_CELLSET_MODIFIED_NAME;
-import static pl.edu.icm.visnow.lib.basic.filters.ConnectedComponents.ConnectedComponentsShared.META_DIFFERENT_PARAMS;
-import static pl.edu.icm.visnow.lib.basic.filters.ConnectedComponents.ConnectedComponentsShared.MIN_COMPONENT_SIZE;
-import static pl.edu.icm.visnow.lib.basic.filters.ConnectedComponents.ConnectedComponentsShared.MODIFIED_COMPONENT;
-import static pl.edu.icm.visnow.lib.basic.filters.ConnectedComponents.ConnectedComponentsShared.MODIFIED_SELECTION;
-import static pl.edu.icm.visnow.lib.basic.filters.ConnectedComponents.ConnectedComponentsShared.SEPARATE_COMPONENTS;
+import static pl.edu.icm.visnow.gui.widgets.RunButton.RunState.*;
+import static pl.edu.icm.visnow.lib.basic.filters.ConnectedComponents.ConnectedComponentsShared.*;
 import pl.edu.icm.visnow.lib.templates.visualization.modules.OutFieldVisualizationModule;
 import pl.edu.icm.visnow.lib.types.VNIrregularField;
 
@@ -225,7 +217,6 @@ public class ConnectedComponents extends OutFieldVisualizationModule
  
                     int[][] nComponentNodes = new int[inField.getNCellSets()][];
                     midIrregularField = ProcessComponents.splitInConnectedComponents(inField, nComponentNodes);
-//                    computeUI.updateComponentTable(inField, nComponentNodes);
                    
                     if (isFromVNA) {
                         if (p.get(MODIFIED_SELECTION).length != midIrregularField.getNCellSets()) {

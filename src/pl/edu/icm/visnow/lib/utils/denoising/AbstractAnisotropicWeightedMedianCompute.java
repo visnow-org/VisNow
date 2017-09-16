@@ -51,5 +51,4 @@ abstract public class AbstractAnisotropicWeightedMedianCompute
 {
     abstract public RegularField compute(RegularField inField, RegularField anisotropyField, AnisotropicDenoisingParams params);
     abstract public RegularField compute(RegularField inField, RegularField anisotropyField, AnisotropicDenoisingParams params, ProgressAgent progressAgent);
-    abstract public RegularField computePresmoothing(RegularField inField, AnisotropicDenoisingParams params);
 }

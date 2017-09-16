@@ -59,39 +59,39 @@ public class AnisotropicWeightedMedianCompute extends AbstractAnisotropicWeighte
 {
     private static final Logger LOGGER = Logger.getLogger(AnisotropicWeightedMedianCompute.class);
 
-    private int[] dims;
-    private int radius;
-    private int anisotropyVlen;
-    private float slope, slope1;
-    private float[] anisotropy;
-
-    ProgressAgent progressAgent;
-
+ 
     @Override
     public synchronized RegularField compute(RegularField inField, RegularField anisotropyField, AnisotropicDenoisingParams params)
     {
         return compute(inField, anisotropyField, params, ProgressAgent.getDummyAgent());
     }
-
+    
     @Override
     public synchronized RegularField compute(RegularField inField, RegularField anisotropyField, AnisotropicDenoisingParams params, ProgressAgent progressAgent)
     {
-        if (inField == null)
+        return computeStatic(inField, anisotropyField, params, progressAgent);
+    }
+
+    public static RegularField computeStatic(RegularField inField, RegularField anisotropyField, AnisotropicDenoisingParams params)
+    {
+        return computeStatic(inField, anisotropyField, params, ProgressAgent.getDummyAgent());
+    }
+
+    
+    public static RegularField computeStatic(RegularField inField, RegularField anisotropyField, AnisotropicDenoisingParams params, ProgressAgent progressAgent)
+    {       if (inField == null)
             return null;
 
-        this.progressAgent = progressAgent;
-
-        radius = params.getRadius();
-        slope = params.getSlope();
-        slope *= slope;
-        slope1 = params.getSlope1();
-        slope1 *= slope1;
-        dims = inField.getDims();
+        int radius = params.getRadius();
+        float slope = params.getSlope() * params.getSlope();
+        float slope1 = params.getSlope1() * params.getSlope1();
+        float[] anisotropy;
+        int[] dims = inField.getDims();
         int[] outDims = new int[dims.length];
         float[][] inPts = inField.getPreferredExtents();
         float[][] outPts = new float[2][3];
         int outNdata = 1;
-        int vlen;
+        int vlen = 1, anisotropyVlen = 1;
         int nThreads = VisNow.availableProcessors();
         Thread[] workThreads = new Thread[nThreads];
         for (int i = 0; i < dims.length; i++) {
@@ -124,9 +124,13 @@ public class AnisotropicWeightedMedianCompute extends AbstractAnisotropicWeighte
 
             LargeArray inData = dataArr.getRawArray();
             LargeArray outData = LargeArrayUtils.create(dataArr.getType().toLargeArrayType(), (long) outNdata * vlen);
-            for (int i = 0; i < workThreads.length; i++) {
-                workThreads[i] = new Thread(new FilterArray(vlen, nThreads, i, inData, outData));
-                workThreads[i].start();
+            for (int iThread = 0; iThread < workThreads.length; iThread++) {
+                workThreads[iThread] = new Thread(new FilterArray(dims, vlen, anisotropyVlen, 
+                                                                  radius, slope, slope1, 
+                                                                  anisotropy, inData, outData, 
+                                                                  nThreads, iThread,
+                                                                  progressAgent));
+                workThreads[iThread].start();
             }
             for (Thread workThread : workThreads)
                 try {
@@ -147,86 +151,40 @@ public class AnisotropicWeightedMedianCompute extends AbstractAnisotropicWeighte
         else
             return null;
     }
-
-    @Override
-    public synchronized RegularField computePresmoothing(RegularField inField, AnisotropicDenoisingParams params)
+    
+    private static class FilterArray implements Runnable
     {
-        if (inField == null)
-            return null;
-        long t = System.currentTimeMillis();
-        radius = params.getRadius();
-        slope = params.getSlope();
-        slope *= slope;
-        slope1 = params.getSlope1();
-        slope1 *= slope1;
-        dims = inField.getDims();
-        int[] outDims = new int[dims.length];
-        float[][] inPts = inField.getExtents();
-        float[][] outPts = new float[2][3];
-        int outNdata = 1;
-        int vlen;
-        int nThreads = VisNow.availableProcessors();
-        Thread[] workThreads = new Thread[nThreads];
-        for (int i = 0; i < dims.length; i++) {
-            outDims[i] = dims[i];
-            outNdata *= outDims[i];
-            outPts[0][i] = inPts[0][i];
-            outPts[1][i] = inPts[1][i];
-        }
-        RegularField outField = new RegularField(outDims);
-        outField.setAffine(MatrixMath.computeAffineFromExtents(outDims, outPts));
-        outField.setPreferredExtents(inField.getPreferredExtents(), inField.getPreferredPhysicalExtents());
-        for (int nComponent = 0; nComponent < params.getComponentsNumber(); nComponent++) {
-            int component = params.getComponent(nComponent);
-            DataArray dataArr = inField.getComponent(component);
-            LOGGER.info("averaging component " + component + "(" + dataArr.getName() + ")");
-            vlen = dataArr.getVectorLength();
-
-            long t0 = System.currentTimeMillis();
-            LargeArray inData = dataArr.getRawArray();
-            LargeArray outData = new FloatLargeArray(outNdata * vlen);
-            for (int i = 0; i < workThreads.length; i++) {
-                workThreads[i] = new Thread(new FilterArray(vlen, nThreads, i, inData, outData));
-                workThreads[i].start();
-            }
-            for (Thread workThread : workThreads)
-                try {
-                    workThread.join();
-                } catch (InterruptedException e) {
-                    LOGGER.info(e.toString());
-                }
-            outField.addComponent(DataArray.create(outData, vlen, dataArr.getName()).
-                    preferredRanges(inField.getComponent(params.getComponent(nComponent)).getPreferredMinValue(),
-                                    inField.getComponent(params.getComponent(nComponent)).getPreferredMaxValue(),
-                                    inField.getComponent(params.getComponent(nComponent)).getPreferredPhysMinValue(),
-                                    inField.getComponent(params.getComponent(nComponent)).getPreferredPhysMaxValue()));
-            LOGGER.info("elapsed time " + (System.currentTimeMillis() - t0) / (1000.f));
-            LOGGER.info("average slice time using " + nThreads + " thread(s): " +
-                    ((System.currentTimeMillis() - t0) / (1000.f * (dims[dims.length - 1] - 2 * radius + 1))));
-        }
-        if (outField.getNComponents() > 0)
-            return outField;
-        else
-            return null;
-    }
-
-    class FilterArray implements Runnable
-    {
+       
+        int[] dims;
+        int radius;
+        float slope, slope1;
+        float[] anisotropy; 
         LargeArrayType type;
         int vlen;
+        int anisotropyVlen;
         int nThreads;
         int iThread;
         LargeArray inData, outData;
+        ProgressAgent progressAgent;
         
-        public FilterArray(int vlen, int nThreads, int iThread,
-                           LargeArray inData, LargeArray outData)
+        public FilterArray(int[] dims, int vlen, int anisotropyVlen, 
+                           int radius, float slope, float slope1, 
+                           float[] anisotropy, LargeArray inData, LargeArray outData, 
+                           int nThreads, int iThread,
+                           ProgressAgent progressAgent)
         {
-            type = inData.getType();
+            this.dims = dims;
+            this.radius = radius;
+            this.slope = slope;
+            this.slope1 = slope1;
+            this.anisotropy = anisotropy;
+            this.vlen = vlen;
+            this.anisotropyVlen = anisotropyVlen;
             this.nThreads = nThreads;
             this.iThread = iThread;
-            this.vlen = vlen;
             this.inData = inData;
             this.outData = outData;
+            this.progressAgent = progressAgent;
         }
 
         @Override
@@ -351,7 +309,7 @@ public class AnisotropicWeightedMedianCompute extends AbstractAnisotropicWeighte
                 }
         }
 
-        private float getMedian(float[] r, int n, float sw)
+        private static float getMedian(float[] r, int n, float sw)
         {
             if (n == 0)
                 return 0;
