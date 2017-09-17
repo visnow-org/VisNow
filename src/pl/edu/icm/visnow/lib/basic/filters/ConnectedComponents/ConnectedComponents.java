@@ -234,7 +234,6 @@ public class ConnectedComponents extends OutFieldVisualizationModule
                     }
                     
                 } else {
-                    int totalSteps = 2;
                     updateCellSetData(p.get(MODIFIED_COMPONENT), 
                                       p.get(COMPONENT_NAMES)[p.get(MODIFIED_COMPONENT)], 
                                       p.get(MODIFIED_SELECTION)[p.get(MODIFIED_COMPONENT)], 
@@ -244,8 +243,13 @@ public class ConnectedComponents extends OutFieldVisualizationModule
                 //5. second validation parameters
                 synchronized (parameters) {
                     isDifferentParameter = !isFromVNA &&
-                            (isDifferentField || (parameters.get(MIN_COMPONENT_SIZE) != lastMinComponentSize || parameters.get(SEPARATE_COMPONENTS) != lastSeparateComponents)) &&
-                            (isDifferentField || p.get(SEPARATE_COMPONENTS) == midIrregularField.getNCellSets() || (lastSeparateComponents < p.get(SEPARATE_COMPONENTS) && (lastSeparateComponents <= midIrregularField.getNCellSets())) || parameters.get(MIN_COMPONENT_SIZE) != lastMinComponentSize);
+                                          (isDifferentField || 
+                                                (parameters.get(MIN_COMPONENT_SIZE) != lastMinComponentSize || 
+                                                 parameters.get(SEPARATE_COMPONENTS) != lastSeparateComponents)) &&
+                                          (isDifferentField || p.get(SEPARATE_COMPONENTS) == midIrregularField.getNCellSets() || 
+                                                (lastSeparateComponents < p.get(SEPARATE_COMPONENTS) && 
+                                                (lastSeparateComponents <= midIrregularField.getNCellSets())) || 
+                                                 parameters.get(MIN_COMPONENT_SIZE) != lastMinComponentSize);
                     lastMinComponentSize = parameters.get(MIN_COMPONENT_SIZE);
                     lastSeparateComponents = parameters.get(SEPARATE_COMPONENTS);
                     validateParamsAndSetSmart(isFromVNA, isDifferentField, isDifferentParameter);

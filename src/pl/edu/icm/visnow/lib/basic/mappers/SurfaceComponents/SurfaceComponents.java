@@ -224,7 +224,8 @@ public class SurfaceComponents extends OutFieldVisualizationModule
                             isFromVNA = false;
                         } else {
                             for (int i = 0; i < midIrregularField.getNCellSets(); i++) {
-                                if (p.get(META_CELLSET_COMPONENT_ACTIVE_N_NODES)[i] != midIrregularField.getCellSet(i).getNActiveNodes()) {
+                                if (p.get(META_CELLSET_COMPONENT_ACTIVE_N_NODES)[i] != 
+                                    midIrregularField.getCellSet(i).getNActiveNodes()) {
                                     isDifferentField = true;
                                     isFromVNA = false;
                                     break;
@@ -243,8 +244,14 @@ public class SurfaceComponents extends OutFieldVisualizationModule
                 //5. second validation parameters
                 synchronized (parameters) {
                     isDifferentParameter = !isFromVNA &&
-                            (isDifferentField || (parameters.get(MIN_COMPONENT_SIZE) != lastMinComponentSize || parameters.get(SEPARATE_COMPONENTS) != lastSeparateComponents)) &&
-                            (isDifferentField || p.get(SEPARATE_COMPONENTS) == midIrregularField.getNCellSets() || (lastSeparateComponents < p.get(SEPARATE_COMPONENTS) && (lastSeparateComponents <= midIrregularField.getNCellSets())) || parameters.get(MIN_COMPONENT_SIZE) != lastMinComponentSize);
+                            (isDifferentField || 
+                            (parameters.get(MIN_COMPONENT_SIZE) != lastMinComponentSize || 
+                             parameters.get(SEPARATE_COMPONENTS) != lastSeparateComponents)) &&
+                            (isDifferentField || 
+                             p.get(SEPARATE_COMPONENTS) == midIrregularField.getNCellSets() || 
+                            (lastSeparateComponents < p.get(SEPARATE_COMPONENTS) && 
+                            (lastSeparateComponents <= midIrregularField.getNCellSets())) || 
+                             parameters.get(MIN_COMPONENT_SIZE) != lastMinComponentSize);
                     lastMinComponentSize = parameters.get(MIN_COMPONENT_SIZE);
                     lastSeparateComponents = parameters.get(SEPARATE_COMPONENTS);
                     validateParamsAndSetSmart(isFromVNA, isDifferentField, isDifferentParameter);

@@ -170,15 +170,14 @@ public class ProcessComponents
                 componentSizes[l] = nComponentNodes[i][j];
             }
         }
-        IntVectorHeapSort sort = new IntVectorHeapSort(componentSizes, componentindices, 1);
-        sort.sort();
+        IntVectorHeapSort.sort(componentSizes, componentindices, 1, false);
         outField.setCoords(inField.getCoords().cloneShallow());
         int[] componentNumber = new int[(int) inField.getNNodes()];
         String[] uData = new String[totalComponents + 1];
         uData[0] = "MAP";
         for (int i = 0; i < componentNumber.length; i++)
             componentNumber[i] = -1;
-        for (int i = totalComponents - 1; i >= 0; i--) {
+        for (int i = 0; i < totalComponents; i++) {
             CellSet cs = allComponents.get(componentindices[i]);
             for (int j = 0; j < cs.getCellArrays().length; j++) {
                 CellArray cArr = cs.getCellArray(CellType.getType(j));

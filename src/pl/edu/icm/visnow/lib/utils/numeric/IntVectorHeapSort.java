@@ -46,105 +46,136 @@ package pl.edu.icm.visnow.lib.utils.numeric;
 public class IntVectorHeapSort
 {
 
-    private int[] sortedItems;
-    private int[] indices;
-    private int len;
-    private int n;
-    private int veclen;
-    private int left;
-    private int right;
-    private int largest;
+    private IntVectorHeapSort()
+    {
+    }
 
-    public IntVectorHeapSort(int[] sortedItems, int[] indices, int veclen)
+    private static class Heap
+    {
+        private int[] sortedItems;
+        private int[] indices;
+        private int len;
+        private int n;
+        private int veclen;
+        private int left;
+        private int right;
+        private int largest;
+        private boolean increasing = true;
+    
+        public Heap(int[] sortedItems, int[] indices, int veclen)
+        {
+            this.sortedItems = sortedItems;
+            this.veclen = veclen;
+            this.indices = indices;
+            n = len = indices.length;
+        }
+        
+        public Heap(int[] sortedItems, int[] indices, int veclen, boolean increasing)
+        {
+            this.sortedItems = sortedItems;
+            this.veclen = veclen;
+            this.indices = indices;
+            this.increasing = increasing;
+            n = len = indices.length;
+        }
+        
+        private boolean gt(int i, int j)
+        {
+            for (int k = 0, k0 = veclen * i, k1 = veclen * j; k < veclen; k++, k0++, k1++)
+                if (sortedItems[k0] < sortedItems[k1])
+                    return !increasing;
+                else if (sortedItems[k0] > sortedItems[k1])
+                    return increasing;
+            return !increasing;
+        }
+
+        private void exchange(int i, int j)
+        {
+            int t;
+            for (int k = 0, k0 = veclen * i, k1 = veclen * j; k < veclen; k++, k0++, k1++) {
+                t = sortedItems[k0];
+                sortedItems[k0] = sortedItems[k1];
+                sortedItems[k1] = t;
+            }
+
+            t = indices[i];
+            indices[i] = indices[j];
+            indices[j] = t;
+        }
+
+        
+        private void maxheap(int[] a, int i)
+        {
+            left = 2 * i;
+            right = 2 * i + 1;
+            //      if (left <= n && sortedItems[left] > sortedItems[i])
+            if (left <= n && gt(left, i))
+                largest = left;
+            else
+                largest = i;
+
+            //      if (right <= n && sortedItems[right] > sortedItems[largest])
+            if (right <= n && gt(right, largest))
+                largest = right;
+            if (largest != i) {
+                exchange(i, largest);
+                maxheap(a, largest);
+            }
+        }
+        
+        private void buildheap(int[] a)
+        {
+            n = len - 1;
+            for (int i = n / 2; i >= 0; i--)
+                maxheap(a, i);
+        }
+        
+        public void sort()
+        {
+            buildheap(sortedItems);
+
+            for (int i = n; i > 0; i--) {
+                exchange(0, i);
+                n -= 1;
+                maxheap(sortedItems, 0);
+            }
+        }
+    }
+    
+    public static void sort(int[] sortedItems, int[] indices, int veclen, boolean increasing)
     {
         if (indices.length * veclen != sortedItems.length) {
             System.out.println("bad table lengths");
             return;
         }
-        this.sortedItems = sortedItems;
-        this.veclen = veclen;
-        this.indices = indices;
-        n = len = indices.length;
+        new Heap(sortedItems, indices, veclen, increasing).sort();
     }
 
-    private void buildheap(int[] a)
+    public static void sort(int[] sortedItems, int[] indices, int veclen)
     {
-        n = len - 1;
-        for (int i = n / 2; i >= 0; i--)
-            maxheap(a, i);
-    }
-
-    private boolean gt(int i, int j)
-    {
-        for (int k = 0, k0 = veclen * i, k1 = veclen * j; k < veclen; k++, k0++, k1++)
-            if (sortedItems[k0] < sortedItems[k1])
-                return false;
-            else if (sortedItems[k0] > sortedItems[k1])
-                return true;
-        return false;
-    }
-
-    private void maxheap(int[] a, int i)
-    {
-        left = 2 * i;
-        right = 2 * i + 1;
-        //      if (left <= n && sortedItems[left] > sortedItems[i])
-        if (left <= n && gt(left, i))
-            largest = left;
-        else
-            largest = i;
-
-        //      if (right <= n && sortedItems[right] > sortedItems[largest])
-        if (right <= n && gt(right, largest))
-            largest = right;
-        if (largest != i) {
-            exchange(i, largest);
-            maxheap(a, largest);
-        }
-    }
-
-    private void exchange(int i, int j)
-    {
-        int t;
-        for (int k = 0, k0 = veclen * i, k1 = veclen * j; k < veclen; k++, k0++, k1++) {
-            t = sortedItems[k0];
-            sortedItems[k0] = sortedItems[k1];
-            sortedItems[k1] = t;
-        }
-
-        t = indices[i];
-        indices[i] = indices[j];
-        indices[j] = t;
-
-    }
-
-    public void sort()
-    {
-        buildheap(sortedItems);
-
-        for (int i = n; i > 0; i--) {
-            exchange(0, i);
-            n -= 1;
-            maxheap(sortedItems, 0);
-        }
+        sort(sortedItems, indices, veclen, true);
     }
 
     public static void main(String[] args)
     {
-        for (int n = 100; n <= 10000000; n *= 2) {
+        for (int n = 30; n <= 10000000; n *= 2) {
             int[] t = new int[2 * n];
             int[] ind = new int[n];
             for (int i = 0; i < t.length; i++)
                 t[i] = (int) (n * Math.random());
             for (int i = 0; i < ind.length; i++)
                 ind[i] = i;
-            IntVectorHeapSort hs = new IntVectorHeapSort(t, ind, 2);
             long s = System.currentTimeMillis();
-            hs.sort();
-            System.out.printf("%6d %7d%n", n, System.currentTimeMillis() - s);
-            if (n == 100)
+            if (n == 30) {
+                sort(t, ind, 2, true);
                 for (int i = 0; i < n; i++)
                     System.out.printf("%3d %3d%n", t[2 * i], t[2 * i + 1]);
+                sort(t, ind, 2, false);
+                for (int i = 0; i < n; i++)
+                    System.out.printf("%3d %3d%n", t[2 * i], t[2 * i + 1]);
+            }
+            sort(t, ind, 2, true);
+            System.out.printf("%6d %7d%n", n, System.currentTimeMillis() - s);
         }
     }
 }
