@@ -216,7 +216,7 @@ public class ConnectedComponents extends OutFieldVisualizationModule
                     int totalSteps = p.get(SEPARATE_COMPONENTS) + 3;
  
                     int[][] nComponentNodes = new int[inField.getNCellSets()][];
-                    midIrregularField = ProcessComponents.splitInConnectedComponents(inField, nComponentNodes);
+                    midIrregularField = ProcessComponents.splitInConnectedComponents(inField, nComponentNodes, p.get(MIN_COMPONENT_SIZE));
                    
                     if (isFromVNA) {
                         if (p.get(MODIFIED_SELECTION).length != midIrregularField.getNCellSets()) {

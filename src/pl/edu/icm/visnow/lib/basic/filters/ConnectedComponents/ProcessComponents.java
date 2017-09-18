@@ -148,7 +148,7 @@ public class ProcessComponents
         return components;
     }
     
-    public static IrregularField splitInConnectedComponents(IrregularField inField, int[][] nComponentNodes)
+    public static IrregularField splitInConnectedComponents(IrregularField inField, int[][] nComponentNodes, int minComponentSize)
     {
         if (inField == null)
             return null;
@@ -173,31 +173,46 @@ public class ProcessComponents
         IntVectorHeapSort.sort(componentSizes, componentindices, 1, false);
         outField.setCoords(inField.getCoords().cloneShallow());
         int[] componentNumber = new int[(int) inField.getNNodes()];
-        String[] uData = new String[totalComponents + 1];
-        uData[0] = "MAP";
+        String[] tmpUData = new String[totalComponents + 1];
+        tmpUData[0] = "MAP";
         for (int i = 0; i < componentNumber.length; i++)
             componentNumber[i] = -1;
-        for (int i = 0; i < totalComponents; i++) {
-            CellSet cs = allComponents.get(componentindices[i]);
+        int effectiveComponents = 0;
+        for (int iCmp = 0; iCmp < totalComponents; iCmp++) {
+            CellSet cs = allComponents.get(componentindices[iCmp]);
             for (int j = 0; j < cs.getCellArrays().length; j++) {
                 CellArray cArr = cs.getCellArray(CellType.getType(j));
                 if (cArr != null && cArr.getNodes() != null) {
                     int[] cN = cArr.getNodes();
                     for (int k = 0; k < cN.length; k++)
-                        componentNumber[cN[k]] = i + 1;
+                        componentNumber[cN[k]] = iCmp + 1;
                 }
+            }
+            int componentSize = 0;
+            for (int i = 0; i < componentNumber.length; i++)
+                if (componentNumber[i] == iCmp + 1)
+                    componentSize += 1;
+            if (componentSize < minComponentSize) {
+                for (int i = 0; i < componentNumber.length; i++)
+                    if (componentNumber[i] == iCmp + 1)
+                        componentNumber[i] = -1;
+                continue;
             }
             String name = cs.getName();
             int l = name.lastIndexOf("_");
             if (l !=-1)
-                name = name.substring(0, l) + "_" + (i + 1);
-            uData[i + 1] = ""+ (i + 1) + ":" + name;
+                name = name.substring(0, l) + "_" + (iCmp + 1);
+            tmpUData[iCmp + 1] = ""+ (iCmp + 1) + ":" + name;
             cs.setName(name);
             outField.addCellSet(cs);
-            
+            effectiveComponents += 1;
+            if (effectiveComponents >= 200)
+                break;
         }
+        String[] uData = new String[effectiveComponents + 1];
+        System.arraycopy(tmpUData, 0, uData, 0, effectiveComponents + 1);
         outField.addComponent(DataArray.create(componentNumber, 1, "component index").
-                              preferredRange(-1, totalComponents).userData(uData));
+                              preferredRange(-1, totalComponents).userData(tmpUData));
         for (DataArray component : inField.getComponents())
             outField.addComponent(component.cloneShallow());
         return outField;

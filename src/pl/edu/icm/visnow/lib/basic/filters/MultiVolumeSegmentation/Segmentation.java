@@ -168,10 +168,11 @@ public class Segmentation
                             labelMap.put("component_"+i, i);
                 else
                     for (int i = 0; i < uData.length; i++) {
-                        String[] items = uData[i].split(":");
-                        if (items.length < 2) {
+                        if (uData[i] == null)
                             continue;
-                        }
+                        String[] items = uData[i].split(":");
+                        if (items.length < 2) 
+                            continue;
                         try {
                             labelMap.put(items[1], Integer.parseInt(items[0]));
                         } catch (Exception e) {

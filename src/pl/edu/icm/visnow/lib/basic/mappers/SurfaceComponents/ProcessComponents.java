@@ -75,7 +75,6 @@ public class ProcessComponents
         this.progressAgent = progressAgent;
         cellSetComponents = new int[inField.getNCellSets()][(int) inField.getNNodes()]; //holder for component indices: cellSetComponents[i][j] = k iff node j belongs to kth component of cell set i
         cellSetComponentSizes = new int[inField.getNCellSets()][]; //holder for component sizes:   cellSetComponentSizes[i][2*j] is number of vertices in jth component of cell set i,
-        //for sorting purposes:         cellSetComponentSizes[i][2*j+1] is component number
         cellSetNComponents = new int[inField.getNCellSets()]; //holder for component numbers: cellSetNComponents[i] is number of components of cell set i
         for (int i = 0; i < inField.getNCellSets(); i++)
             split(i);

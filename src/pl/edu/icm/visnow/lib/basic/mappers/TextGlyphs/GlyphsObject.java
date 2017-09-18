@@ -219,9 +219,28 @@ public class GlyphsObject extends DataMappedGeometryObject
     {
         String[] uData = glyphDataArray.getUserData();
         IntLargeArray inData = glyphDataArray.getRawIntArray();
+        int low = (int)glyphDataArray.getMinValue();
+        int up  = (int)glyphDataArray.getMaxValue();
+        int k = 0;
+        for (int i = 0; i < uData.length; i++) {
+            String[] items = uData[i].split(":");
+            if (items.length < 2 || 
+                items[1].equalsIgnoreCase("unassigned") || 
+                items[1].equalsIgnoreCase("background"))
+                continue;
+            try {
+                k = Integer.parseInt(items[0]);
+            } catch (NumberFormatException e) {
+                continue;
+            }
+            if (k < low)
+                low = k;
+            if (k > up)
+                up = k;
+        }
+        
         float[][] tmpCoords = centerCoords(inData, (int)glyphDataArray.getMinValue(), (int)glyphDataArray.getMaxValue());
         nGlyphs = 0;
-        int k = 0;
         for (int i = 0; i < uData.length; i++) {
             String[] items = uData[i].split(":");
             if (items.length < 2 || 
