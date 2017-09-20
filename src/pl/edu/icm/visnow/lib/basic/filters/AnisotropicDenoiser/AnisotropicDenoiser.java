@@ -178,7 +178,7 @@ public class AnisotropicDenoiser extends OutFieldVisualizationModule
     private int findMaxColumn(int[][] arr, int col)
     {
         int max = 0;
-        for (int i = 0; i < arr.length; ++i)
+        for (int i = 0; i < arr.length; i++)
             if (arr[i][col] > max)
                 max = arr[i][col];
         return max;
@@ -256,6 +256,7 @@ public class AnisotropicDenoiser extends OutFieldVisualizationModule
             int[][] components = parameters.get(COMPONENTS);
 
             boolean resetAnyway = false;
+            
 
             if (anisotropyField == null)
                 parameters.set(PRESMOOTH, true);
@@ -264,7 +265,9 @@ public class AnisotropicDenoiser extends OutFieldVisualizationModule
                     resetAnyway = true;
                     parameters.set(COMPONENTS, new int[][]{{inputFirstScalarComponent, anisotropyFirstScalarComponent}}); // Actual reset.
                     components = parameters.get(COMPONENTS);
-                    parameters.set(SLOPE1, inField != null ? (float) (inField.getComponent(components[0][0]).getPreferredMaxValue() - inField.getComponent(components[0][1]).getPreferredMinValue()) : 1.0f);
+                    parameters.set(SLOPE1, inField != null ? 
+                                           (float)Math.sqrt(inField.getComponent(components[0][1]).getPreferredMaxValue() - 
+                                                            inField.getComponent(components[0][1]).getPreferredMinValue()) : 1.0f);
 
                 }
 
@@ -273,7 +276,9 @@ public class AnisotropicDenoiser extends OutFieldVisualizationModule
                 resetAnyway = true;
                 parameters.set(COMPONENTS, new int[][]{{inputFirstScalarComponent, anisotropyFirstScalarComponent}}); // Actual reset.
                 components = parameters.get(COMPONENTS);
-                parameters.set(SLOPE1, inField != null ? (float) (inField.getComponent(components[0][0]).getPreferredMaxValue() - inField.getComponent(components[0][1]).getPreferredMinValue()) : 1.0f);
+                    parameters.set(SLOPE1, inField != null ? 
+                                           (float)Math.sqrt(inField.getComponent(components[0][1]).getPreferredMaxValue() - 
+                                                            inField.getComponent(components[0][1]).getPreferredMinValue()) : 1.0f);
             }
 
             if (resetAnyway)
@@ -282,7 +287,9 @@ public class AnisotropicDenoiser extends OutFieldVisualizationModule
 
         if (inFieldIsNew) {
             int[][] components = parameters.get(COMPONENTS);
-            parameters.set(SLOPE1, inField != null ? (float) (inField.getComponent(components[0][0]).getPreferredMaxValue() - inField.getComponent(components[0][1]).getPreferredMinValue()) : 1.0f);
+                    parameters.set(SLOPE1, inField != null ? 
+                                           (float)Math.sqrt(inField.getComponent(components[0][1]).getPreferredMaxValue() - 
+                                                            inField.getComponent(components[0][1]).getPreferredMinValue()) : 1.0f);
         }
 
         // Set up meta parameters. Always needed.

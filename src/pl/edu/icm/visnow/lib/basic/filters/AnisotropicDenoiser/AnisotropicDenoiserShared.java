@@ -41,6 +41,11 @@ package pl.edu.icm.visnow.lib.basic.filters.AnisotropicDenoiser;
 import pl.edu.icm.visnow.engine.core.ParameterName;
 
 import pl.edu.icm.visnow.gui.widgets.RunButton;
+import static pl.edu.icm.visnow.gui.widgets.RunButton.RunState.NO_RUN;
+import pl.edu.icm.visnow.engine.core.Parameter;
+import static pl.edu.icm.visnow.lib.basic.filters.AnisotropicDenoiser.AnisotropicDenoiserShared.Resource.*;
+import static pl.edu.icm.visnow.lib.basic.filters.AnisotropicDenoiser.AnisotropicDenoiserShared.Method.*;
+import pl.edu.icm.visnow.system.main.VisNow;
 
 /**
  * 
@@ -87,56 +92,60 @@ public class AnisotropicDenoiserShared
         }
     };
 
-    /* Old "Params" class featured following parameters: */
+    public static final ParameterName<Boolean>  BY_SLICE = new ParameterName<>("By slice");
     
-    //new ParameterEgg<Integer>(METHOD, ParameterType.dependent, AVERAGE)
-    //new ParameterEgg<CoreType>(CORE, ParameterType.independent, CoreType.CPU)
-    //new ParameterEgg<Integer>(NTHREADS, ParameterType.independent, null)           // Depracated.
-    //new ParameterEgg<int[][]>(COMPONENTS, ParameterType.dependent, new int[][]{{0, 0}})
-    //new ParameterEgg<Integer>(RADIUS, ParameterType.dependent, 2)
-    //new ParameterEgg<Float>(SLOPE, ParameterType.dependent, 2.f)
-    //new ParameterEgg<Float>(SLOPE1, ParameterType.dependent, 4.f)
-    //new ParameterEgg<Boolean>(NATIVE, ParameterType.independent, false)            // Not used.
-    //new ParameterEgg<Integer>(ITERATIONS, ParameterType.dependent, 1)
-    //new ParameterEgg<Integer>(PRESMOOTH_RADIUS, ParameterType.dependent, 5)    
-    //new ParameterEgg<Boolean>(COMPUTE_SIGMA, ParameterType.independent, false)     // Not used.
-    //new ParameterEgg<Boolean>(NORMALIZE_SIGMA, ParameterType.independent, false)   // Not used.
-    //new ParameterEgg<Boolean>(PRESMOOTH, ParameterType.independent, false)
-    //new ParameterEgg<Boolean>(COMPUTE_WEIGHTS, ParameterType.independent, false)
-    //new ParameterEgg<Boolean>(COMPUTE_BY_SLICE, ParameterType.independent, false)  // Not used.
-    //new ParameterEgg<Boolean>(COMPUTE, ParameterType.independent, false)           // Depracated, changed to RUNNING_MESSAGE.
+    public static final ParameterName<Resource> RESOURCE = new ParameterName<>("Resource");
+    public static final ParameterName<Method>   METHOD = new ParameterName<>("Method");
 
-    // New "Parameters":
-    
-    // Parameter names + specification. SPECIFICATION CONSTRAINTS ARE NOT TESTED IN LOGIC!
-    // Specification of a parameter above declaration.
-    static final ParameterName<Boolean>  BY_SLICE = new ParameterName<>("By slice");
-    
-    static final ParameterName<Resource> RESOURCE = new ParameterName<>("Resource");
-    static final ParameterName<Method>   METHOD = new ParameterName<>("Method");
+    public static final ParameterName<Boolean>  PRESMOOTH = new ParameterName<>("Presmooth");
+    public static final ParameterName<Method>   PRESMOOTH_METHOD = new ParameterName<>("Presmooth method");
+    public static final ParameterName<Integer>  PRESMOOTH_RADIUS = new ParameterName<>("Radius (presmooth)");
 
-    static final ParameterName<Boolean>  PRESMOOTH = new ParameterName<>("Presmooth");
-    static final ParameterName<Method>   PRESMOOTH_METHOD = new ParameterName<>("Presmooth method");
-    static final ParameterName<Integer>  PRESMOOTH_RADIUS = new ParameterName<>("Radius (presmooth)");
-
-    static final ParameterName<Integer>  RADIUS = new ParameterName<>("Radius (actual denoise)"); // TODO. Change to float.
-    static final ParameterName<Float>    SLOPE = new ParameterName<>("Slope (alpha)");
-    static final ParameterName<Float>    SLOPE1 = new ParameterName<>("Slope1 (beta)");
-    static final ParameterName<Integer>  ITERATIONS = new ParameterName<>("Iterations");
+    public static final ParameterName<Integer>  RADIUS = new ParameterName<>("Radius (actual denoise)"); // TODO. Change to float.
+    public static final ParameterName<Float>    SLOPE = new ParameterName<>("Slope (alpha)");
+    public static final ParameterName<Float>    SLOPE1 = new ParameterName<>("Slope1 (beta)");
+    public static final ParameterName<Integer>  ITERATIONS = new ParameterName<>("Iterations");
    
-    static final ParameterName<int[][]>  COMPONENTS = new ParameterName<>("Components (input and anisotropy)");
+    public static final ParameterName<int[][]>  COMPONENTS = new ParameterName<>("Components (input and anisotropy)");
 
-    static final ParameterName<Boolean>  COMPUTE_WEIGHTS = new ParameterName<>("Output weights");
-    static final ParameterName<Boolean>  COMPUTE_ONLY_WEIGHTS = new ParameterName<>("Output weights only");
+    public static final ParameterName<Boolean>  COMPUTE_WEIGHTS = new ParameterName<>("Output weights");
+    public static final ParameterName<Boolean>  COMPUTE_ONLY_WEIGHTS = new ParameterName<>("Output weights only");
     
-    static final ParameterName<RunButton.RunState> RUNNING_MESSAGE = new ParameterName<>("Running message");
+    public static final ParameterName<RunButton.RunState> RUNNING_MESSAGE = new ParameterName<>("Running message");
     
     // Meta-parameters, needed by GUI to set up.
-    static final ParameterName<String[]> META_INPUT_FIELD_COMPONENT_NAMES = new ParameterName<>("(META) Input component names (all)");
-    static final ParameterName<String[]> META_ANISOTROPY_FIELD_COMPONENT_NAMES = new ParameterName<>("(META) Anisotropy component names (all)");
+    public static final ParameterName<String[]> META_INPUT_FIELD_COMPONENT_NAMES = new ParameterName<>("(META) Input component names (all)");
+    public static final ParameterName<String[]> META_ANISOTROPY_FIELD_COMPONENT_NAMES = new ParameterName<>("(META) Anisotropy component names (all)");
     
-    static final ParameterName<String[]> META_INPUT_FIELD_SCALAR_COMPONENT_NAMES = new ParameterName<>("(META) Input scalar component names");
-    static final ParameterName<String[]> META_ANISOTROPY_FIELD_SCALAR_COMPONENT_NAMES = new ParameterName<>("(META) Anisotropy scalar component names");
+    public static final ParameterName<String[]> META_INPUT_FIELD_SCALAR_COMPONENT_NAMES = new ParameterName<>("(META) Input scalar component names");
+    public static final ParameterName<String[]> META_ANISOTROPY_FIELD_SCALAR_COMPONENT_NAMES = new ParameterName<>("(META) Anisotropy scalar component names");
     
-    static final ParameterName<double[][]> META_COMPONENT_EXTENTS = new ParameterName<>("(META) Components extents");
+    public static final ParameterName<double[][]> META_COMPONENT_EXTENTS = new ParameterName<>("(META) Components extents");
+    
+    
+    public static Parameter[] getDefaultParameters()
+    {
+        return new Parameter[]{
+            new Parameter<>(BY_SLICE, false),
+            new Parameter<>(RESOURCE, VisNow.hasCudaDevice() ? GPU_CUDA : CPU),
+            new Parameter<>(METHOD, AVERAGE),
+            new Parameter<>(PRESMOOTH, false),
+            new Parameter<>(PRESMOOTH_METHOD, AVERAGE),
+            new Parameter<>(PRESMOOTH_RADIUS, 5),
+            new Parameter<>(RADIUS, 3),
+            new Parameter<>(SLOPE, 3.0f),
+            new Parameter<>(SLOPE1, 1.0f),
+            new Parameter<>(ITERATIONS, 1),
+            new Parameter<>(COMPONENTS, new int[][]{{0, 0}}),
+            new Parameter<>(COMPUTE_WEIGHTS, false),
+            new Parameter<>(COMPUTE_ONLY_WEIGHTS, false),
+            new Parameter<>(RUNNING_MESSAGE, NO_RUN),
+            new Parameter<>(META_INPUT_FIELD_COMPONENT_NAMES, new String[]{"component1"}),
+            new Parameter<>(META_ANISOTROPY_FIELD_COMPONENT_NAMES, new String[]{"anisotropy1"}),
+            new Parameter<>(META_INPUT_FIELD_SCALAR_COMPONENT_NAMES, new String[]{"component1"}),
+            new Parameter<>(META_ANISOTROPY_FIELD_SCALAR_COMPONENT_NAMES, new String[]{"anisotropy1"}),
+            new Parameter<>(META_COMPONENT_EXTENTS, new double[][]{{1.0, 0.0}})
+        };
+    }
+    
 }

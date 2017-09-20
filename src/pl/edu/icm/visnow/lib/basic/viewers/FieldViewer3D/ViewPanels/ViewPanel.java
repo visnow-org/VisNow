@@ -36,7 +36,6 @@
  obligated to do so.  If you do not wish to do so, delete this
  exception statement from your version. */
 //</editor-fold>
-
 package pl.edu.icm.visnow.lib.basic.viewers.FieldViewer3D.ViewPanels;
 
 import java.awt.Dimension;
@@ -44,13 +43,16 @@ import java.util.Vector;
 import javax.swing.event.ChangeEvent;
 import pl.edu.icm.visnow.lib.basic.viewers.FieldViewer3D.GeometryTools.GeometryTool;
 import pl.edu.icm.visnow.lib.basic.viewers.FieldViewer3D.GeometryTools.GeometryToolListener;
+import pl.edu.icm.visnow.lib.utils.painting.PaintingDevice;
+import pl.edu.icm.visnow.lib.utils.painting.PaintingDeviceEvent;
+import pl.edu.icm.visnow.lib.utils.painting.PaintingDeviceListener;
 
 /**
  * @author Bartosz Borucki (babor@icm.edu.pl)
  * University of Warsaw, Interdisciplinary Centre
  * for Mathematical and Computational Modelling
  */
-public class ViewPanel extends javax.swing.JPanel implements GeometryToolListener
+public class ViewPanel extends javax.swing.JPanel implements GeometryToolListener, PaintingDeviceListener
 {
 
     public static final int VIEW_NONE = 0;
@@ -74,6 +76,7 @@ public class ViewPanel extends javax.swing.JPanel implements GeometryToolListene
     private boolean inUse = false;
 
     protected GeometryTool geomTool = null;
+    protected PaintingDevice paintingDevice = null;
 
     /**
      * Creates new form ViewPanel
@@ -244,11 +247,34 @@ public class ViewPanel extends javax.swing.JPanel implements GeometryToolListene
         repaint();
     }
 
-    public void onGeometryToolStateChanged(ChangeEvent e)
+    public PaintingDevice getPaintingDevice()
     {
+        return paintingDevice;
+    }
+
+    public void setPaintingDevice(PaintingDevice pd)
+    {
+        if (this.paintingDevice != null) {
+            this.paintingDevice.removeChangeListener(this);
+            this.paintingDevice = null;
+        }
+
+        this.paintingDevice = pd;
+
+        if (this.paintingDevice != null) {
+            this.paintingDevice.addChangeListener(this);
+        }
+
+        repaint();
 
     }
 
+    @Override
+    public void onGeometryToolStateChanged(ChangeEvent e)
+    {
+    }
+
+    @Override
     public void onGeometryToolRepaintNeeded()
     {
         repaint();
@@ -260,6 +286,25 @@ public class ViewPanel extends javax.swing.JPanel implements GeometryToolListene
 
     public void postAdd()
     {
+    }
+
+    @Override
+    public void onPaintingDeviceStateChanged(ChangeEvent e)
+//    public void onPaintingDeviceStateChanged(PaintingDeviceEvent e)
+    {
+//         repaint();
+    }
+
+    @Override
+    public void onPaintingDeviceRepaintNeeded()
+    {
+        repaint();
+    }
+
+    @Override
+    public void onPaintingDeviceDataProviderChanged()
+    {
+        
     }
 
 }

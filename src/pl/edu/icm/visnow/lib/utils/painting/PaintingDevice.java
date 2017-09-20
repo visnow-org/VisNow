@@ -40,6 +40,8 @@ import java.awt.Color;
 import java.awt.Cursor;
 import java.awt.Graphics;
 import java.awt.image.BufferedImage;
+import java.util.ArrayList;
+import javax.swing.event.ChangeEvent;
 import pl.edu.icm.visnow.lib.utils.ImageUtils;
 
 /**
@@ -51,10 +53,17 @@ public abstract class PaintingDevice
 {
 
     protected PaintingDeviceUI ui;
-    protected Cursor cursor;
+    protected Cursor cursor = null;
     protected Color color = Color.RED;
     protected Color cursorColor = Color.WHITE;
     protected Color bgTransparencyColor = Color.MAGENTA;
+    protected int[] point = new int[3];
+    protected float[] pointF = new float[3];
+    private int axis;
+    protected BufferedImage outImg;
+    private int sliceNumber = -1;
+    protected ArrayList<Class> sources = new ArrayList<>();
+    protected boolean isRubber = false;
 
     public PaintingDeviceUI getUI()
     {
@@ -76,6 +85,11 @@ public abstract class PaintingDevice
         return color;
     }
 
+    public BufferedImage getOutImg()
+    {
+        return outImg;
+    }
+
     public abstract BufferedImage onMouseClicked(int x, int y, int button, int nClicks, BufferedImage cursorLayer);
 
     public abstract void onMousePressed(int x, int y, int button, BufferedImage cursorLayer);
@@ -89,6 +103,64 @@ public abstract class PaintingDevice
     public void onMouseWheelMoved(int x, int y, BufferedImage cursorLayer)
     {
         onMouseMoved(x, y, cursorLayer);
+    }
+
+    public void onPointChanged(int x, int y, int z, int axis)
+    {
+        point[0] = x;
+        point[1] = y;
+        point[2] = z;
+        firePaintingDeviceStateChanged();
+    }
+
+    public void onPointChanged(int[] p, int axis, int sliceNumber)
+    {
+        point = p;
+        this.axis = axis;
+        this.sliceNumber = sliceNumber;
+        firePaintingDeviceStateChanged();
+    }
+    
+    public void onPointChanged(float[] p, int axis)
+    {
+        pointF = p;
+        this.axis = axis;
+//        this.sliceNumber = sliceNumber;
+//        firePaintingDeviceStateChanged();
+    }
+    
+    public void onPointChanged(int axis)
+    {
+        this.axis = axis;
+    }
+    
+    public void onPointChanged(int axis, int sliceNumber){
+        this.axis = axis;
+        this.sliceNumber = sliceNumber;
+    }
+
+    public float[] getPoint()
+    {
+        return pointF;
+    }
+
+    public int getAxis()
+    {
+        return axis;
+    }
+
+    public int getSliceNumber()
+    {
+        return sliceNumber;
+    }
+    
+    public void setRubber(boolean isRubber)
+    {
+        this.isRubber = isRubber;
+    }
+    
+    public boolean isRubber (){
+        return isRubber;
     }
 
     protected abstract void paintOn(int x, int y, BufferedImage layer, boolean inverse);
@@ -125,4 +197,65 @@ public abstract class PaintingDevice
         this.cursorColor = cursorColor;
     }
 
+    private transient ArrayList<PaintingDeviceListener> changeListenerList = new ArrayList<>();
+
+    /**
+     * Registers GeometryToolListener to receive events.
+     * <p>
+     * @param listener The listener to register.
+     */
+    public synchronized void addChangeListener(PaintingDeviceListener listener)
+    {
+        if (!changeListenerList.contains(listener)){
+            changeListenerList.add(listener);
+            sources.add(listener.getClass());
+        }
+    }
+
+    /**
+     * Removes GeometryToolListener from the list of listeners.
+     * <p>
+     * @param listener The listener to remove.
+     */
+    public synchronized void removeChangeListener(PaintingDeviceListener listener)
+    {
+        changeListenerList.remove(listener);
+        sources.remove(listener.getClass());
+    }
+
+    /**
+     * Removes all listeners
+     */
+    public synchronized void removeAllListeners()
+    {
+        changeListenerList.clear();
+        sources.clear();
+    }
+
+    /**
+     * Notifies all registered listeners about the event.
+     *
+     * @param object Parameter #1 of the <CODE>ChangeEvent<CODE> constructor.
+     */
+    protected void firePaintingDeviceStateChanged()
+    {
+        ChangeEvent e = new ChangeEvent(this);
+        for (int i = 0; i < changeListenerList.size(); i++) {
+            changeListenerList.get(i).onPaintingDeviceStateChanged(e);
+        }
+    }
+
+    protected void firePaintingDeviceRepaintNeeded()
+    {
+        for (PaintingDeviceListener listener : changeListenerList) {
+            listener.onPaintingDeviceRepaintNeeded();
+        }
+    }
+
+    protected void firePaintingDeviceDataProvicerOverlaysChanged()
+    {
+        for (PaintingDeviceListener listener : changeListenerList) {
+            listener.onPaintingDeviceDataProviderChanged();
+        }
+    }
 }

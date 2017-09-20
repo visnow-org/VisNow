@@ -58,6 +58,8 @@ public class CustomOrthosliceViewPanel extends ViewPanel implements ComponentLis
 
     private BufferedImage dataImage = null;
     private BufferedImage overlayImage = null;
+    private BufferedImage overlayCursorImage = null;
+
     private float overlayOpacity = 0.5f;
     private float imageScale = 1.0f;
     //private boolean autoScaling = true;
@@ -74,7 +76,7 @@ public class CustomOrthosliceViewPanel extends ViewPanel implements ComponentLis
     private float[][] customOrthoPlanesVectors = {{1.0f, 0.0f, 0.0f}, {0.0f, 1.0f, 0.0f}, {0.0f, 0.0f, 1.0f}};
     private int axis = 0;
     private float[][] extents = null;
-    private float[][] base = null;
+    private float[][][] base = null;
     private float[][] localBase = null;
     private float[] localPoint0 = {0.0f, 0.0f};
     private ArrayList<PointDescriptor> points = new ArrayList<PointDescriptor>();
@@ -106,6 +108,21 @@ public class CustomOrthosliceViewPanel extends ViewPanel implements ComponentLis
     private final int mouseOnmaskCtrl = MouseEvent.CTRL_DOWN_MASK;
     private final int wheelOnmaskShift = MouseWheelEvent.SHIFT_DOWN_MASK;
     private float[][] startingVectors = {{1.0f, 0.0f, 0.0f}, {0.0f, 1.0f, 0.0f}, {0.0f, 0.0f, 1.0f}};
+    private float[][][] startingBase
+            = {
+                {
+                    {0.0f, 1.0f, 0.0f},
+                    {0.0f, 0.0f, -1.0f}
+                },
+                {
+                    {1.0f, 0.0f, 0.0f},
+                    {0.0f, 0.0f, -1.0f}
+                },
+                {
+                    {1.0f, 0.0f, 0.0f},
+                    {0.0f, 1.0f, 0.0f}
+                }
+            };
     private float zoom = 1.0f;
     public static final int SCALING_AUTO = 1;
     public static final int SCALING_MANUAL = 2;
@@ -257,6 +274,12 @@ public class CustomOrthosliceViewPanel extends ViewPanel implements ComponentLis
             gr.setComposite(c);
         }
 
+        if (overlayCursorImage != null) {
+            AlphaComposite c = (AlphaComposite) gr.getComposite();
+            gr.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, overlayOpacity));
+            gr.drawImage(overlayCursorImage, 0, 0, w, h, null);
+            gr.setComposite(c);
+        }
         //--------paint points--------------------
         gr.setStroke(new BasicStroke());
         float jx, jy;
@@ -298,7 +321,7 @@ public class CustomOrthosliceViewPanel extends ViewPanel implements ComponentLis
                 path.moveTo(jx, jy - d);
                 path.lineTo(jx, jy + d);
                 if (paintPointLabels && d > 7) {
-                //if (paintPointLabels && isInPlane(p)) {
+                    //if (paintPointLabels && isInPlane(p)) {
                     gr.drawString(points.get(i).getName(), jx + 3, jy - 3);
                 }
             }
@@ -578,12 +601,18 @@ public class CustomOrthosliceViewPanel extends ViewPanel implements ComponentLis
     }
 
     /**
-     * @param dataImage the dataImage to set
+     * @param overlayImage
+     * @param overlayOpacity
      */
     public void setOverlayImage(BufferedImage overlayImage, float overlayOpacity)
     {
         this.overlayImage = overlayImage;
         this.overlayOpacity = overlayOpacity;
+        if (overlayImage != null)
+            if (overlayImage.getType() != 0)
+                this.overlayCursorImage = new BufferedImage(overlayImage.getWidth(), overlayImage.getHeight(), overlayImage.getType());
+            else
+                this.overlayCursorImage = new BufferedImage(overlayImage.getWidth(), overlayImage.getHeight(), BufferedImage.TYPE_INT_ARGB);
         repaint();
     }
 
@@ -644,7 +673,7 @@ public class CustomOrthosliceViewPanel extends ViewPanel implements ComponentLis
         y = panelToImageCoordsVertical(p[1]) - 0.5f;
 
         for (int i = 0; i < 3; i++) {
-            out[i] = extents[0][i] + x * base[0][i] + y * base[1][i];
+            out[i] = extents[0][i] + x * base[axis][0][i] + y * base[axis][1][i];
         }
         return out;
     }
@@ -660,7 +689,7 @@ public class CustomOrthosliceViewPanel extends ViewPanel implements ComponentLis
 
         float[] tmp0 = new float[3];
         for (int j = 0; j < 3; j++) {
-            tmp0[j] = abs(base[0][j] + base[1][j]);
+            tmp0[j] = abs(base[axis][0][j] + base[axis][1][j]);
         }
         float min = tmp0[0];
         int mini = 0;
@@ -674,6 +703,7 @@ public class CustomOrthosliceViewPanel extends ViewPanel implements ComponentLis
         }
 
         int i0 = 0, i1 = 1;
+//        switch (axis) {
         switch (mini) {
             case 0:
                 i0 = 1;
@@ -692,11 +722,11 @@ public class CustomOrthosliceViewPanel extends ViewPanel implements ComponentLis
         for (int j = 0; j < 3; j++) {
             tmp0[j] = p[j] - extents[0][j];
         }
-        float detA = base[0][i0] * base[1][i1] - base[1][i0] * base[0][i1];
+        float detA = base[axis][0][i0] * base[axis][1][i1] - base[axis][1][i0] * base[axis][0][i1];
 
         float x, y;
-        x = (tmp0[i0] * base[1][i1] - base[1][i0] * tmp0[i1]) / detA;
-        y = (tmp0[i1] * base[0][i0] - base[0][i1] * tmp0[i0]) / detA;
+        x = (tmp0[i0] * base[axis][1][i1] - base[axis][1][i0] * tmp0[i1]) / detA;
+        y = (tmp0[i1] * base[axis][0][i0] - base[axis][0][i1] * tmp0[i0]) / detA;
 
         out[0] = (int) round((float) x * dw + dw / 2.0f);
         out[1] = (int) round((float) y * dh + dh / 2.0f);
@@ -714,10 +744,14 @@ public class CustomOrthosliceViewPanel extends ViewPanel implements ComponentLis
         }
 
         if (e.getButton() == MouseEvent.BUTTON1) {
+            if (paintingDevice != null) {
+                paintingDevice.onMouseClicked((int) panelToImageCoordsHorizontal(x), (int) panelToImageCoordsVertical(y), 1, e.getClickCount(), overlayImage);
+                paintingDevice.onPointChanged(axis);
+            }
             if (e.getClickCount() > 1) {
                 float[] p = panelToRealCoords(x, y);
                 setCustomOrthoPlanesPoint(p);
-                fireCustomOrthoPlaneChanged(axis, customOrthoPlanesPoint, customOrthoPlanesVectors);
+                fireCustomOrthoPlaneChanged(axis, customOrthoPlanesPoint, customOrthoPlanesVectors, base);
             }
         } else if (e.getButton() == MouseEvent.BUTTON3) {
             if (geomTool != null) {
@@ -801,10 +835,20 @@ public class CustomOrthosliceViewPanel extends ViewPanel implements ComponentLis
                     for (int i = 0; i < 3; i++) {
                         System.arraycopy(customOrthoPlanesVectors[i], 0, startingVectors[i], 0, 3);
                     }
+                    for (int i = 0; i < 3; i++) {
+                        for (int j = 0; j < 2; j++) {
+                            System.arraycopy(base[i][j], 0, startingBase[i][j], 0, 3);
+                        }
+                    }
                     if (rotatingAxes) {
                         startPoint = panelToRealCoords(x, y);
                         repaint();
                     }
+                } else if (paintingDevice != null) {
+                    paintingDevice.onMousePressed((int) panelToImageCoordsHorizontal(x), (int) panelToImageCoordsVertical(y), 1, overlayImage);
+//                paintingDevice.onMouseMoved((int) panelToImageCoordsHorizontal(x), (int) panelToImageCoordsVertical(y), overlayCursorImage);
+//                    float[] p = panelToRealCoords(x, y);
+                    paintingDevice.onPointChanged(axis);
                 }
             }
         } else if (e.getButton() == MouseEvent.BUTTON2) {
@@ -834,7 +878,7 @@ public class CustomOrthosliceViewPanel extends ViewPanel implements ComponentLis
             if (holdingAxis0 || holdingAxis1) {
                 holdingAxis0 = false;
                 holdingAxis1 = false;
-                fireCustomOrthoPlaneChanged(axis, customOrthoPlanesPoint, customOrthoPlanesVectors);
+                fireCustomOrthoPlaneChanged(axis, customOrthoPlanesPoint, customOrthoPlanesVectors, base);
                 repaint();
             }
 
@@ -847,8 +891,15 @@ public class CustomOrthosliceViewPanel extends ViewPanel implements ComponentLis
             if (rotatingAxes) {
                 rotatingAxes = false;
                 endPoint = panelToRealCoords(e.getX() - imagePosX, e.getY() - imagePosY);
-                fireCustomOrthoPlaneChanged(axis, customOrthoPlanesPoint, calculateNewCustomOrthoPlaneVectors(startingVectors, customOrthoPlanesPoint, startPoint, endPoint));
+                float[][] tmp = calculateNewCustomOrthoPlaneVectors(startingVectors, customOrthoPlanesPoint, startPoint, endPoint);
+                float[][][] b = calulateCustomOrthoPlaneBaseVectors(startingVectors, startingBase, customOrthoPlanesPoint, startPoint, endPoint);//good
+                fireCustomOrthoPlaneChanged(axis, customOrthoPlanesPoint, tmp, b);
                 repaint();
+            } else if (paintingDevice != null) {
+                int x, y;
+                x = e.getX() - imagePosX;
+                y = e.getY() - imagePosY;
+                paintingDevice.onMouseReleased((int) panelToImageCoordsHorizontal(x), (int) panelToImageCoordsVertical(y), 1, overlayCursorImage);
             }
         } else if (e.getButton() == MouseEvent.BUTTON2) {
             holdingWindowRange = false;
@@ -871,6 +922,11 @@ public class CustomOrthosliceViewPanel extends ViewPanel implements ComponentLis
     public void mouseExited(MouseEvent e)
     {
         mouseOver = false;
+        
+        if (paintingDevice != null) {
+            overlayCursorImage = new BufferedImage(overlayCursorImage.getWidth(), overlayCursorImage.getHeight(), overlayCursorImage.getType());
+            repaint();
+        }
     }
 
     @Override
@@ -897,7 +953,7 @@ public class CustomOrthosliceViewPanel extends ViewPanel implements ComponentLis
             p[0] = x;
             p[1] = y;
             setCustomOrthoPlanesPoint(panelToRealCoords(p));
-            fireCustomOrthoPlaneChanged(axis, customOrthoPlanesPoint, customOrthoPlanesVectors);
+            fireCustomOrthoPlaneChanged(axis, customOrthoPlanesPoint, customOrthoPlanesVectors, base);
             repaint();
         } else if (holdingAxis0 && !holdingAxis1) {
             endPoint = panelToRealCoords((float) x, (float) y);
@@ -907,7 +963,7 @@ public class CustomOrthosliceViewPanel extends ViewPanel implements ComponentLis
                 startPoint[i] = endPoint[i];
             }
             translateCustomOrthoPlanesPointInAxis(v, 1);
-            fireCustomOrthoPlaneChanged(axis, customOrthoPlanesPoint, customOrthoPlanesVectors);
+            fireCustomOrthoPlaneChanged(axis, customOrthoPlanesPoint, customOrthoPlanesVectors, base);
             repaint();
         } else if (!holdingAxis0 && holdingAxis1) {
             endPoint = panelToRealCoords(x, y);
@@ -917,18 +973,14 @@ public class CustomOrthosliceViewPanel extends ViewPanel implements ComponentLis
                 startPoint[i] = endPoint[i];
             }
             translateCustomOrthoPlanesPointInAxis(v, 0);
-            fireCustomOrthoPlaneChanged(axis, customOrthoPlanesPoint, customOrthoPlanesVectors);
+            fireCustomOrthoPlaneChanged(axis, customOrthoPlanesPoint, customOrthoPlanesVectors, base);
             repaint();
         } else if (rotatingAxes) {
             endPoint = panelToRealCoords(x, y);
-            
-            //setCustomOrthoPlanesVectors(calculateNewCustomOrthoPlaneVectors(startingVectors, customOrthoPlanesPoint, startPoint, endPoint));
-            //fireCustomOrthoPlaneChanged(axis, customOrthoPlanesPoint, calculateNewCustomOrthoPlaneVectors(startingVectors, customOrthoPlanesPoint, startPoint, endPoint));
-            
             float[][] tmp = calculateNewCustomOrthoPlaneVectors(startingVectors, customOrthoPlanesPoint, startPoint, endPoint);
+            float[][][] b = calulateCustomOrthoPlaneBaseVectors(startingVectors, startingBase, customOrthoPlanesPoint, startPoint, endPoint); //good
             setCustomOrthoPlanesVectors(tmp);
-            fireCustomOrthoPlaneChanged(axis, customOrthoPlanesPoint, tmp);
-            
+            fireCustomOrthoPlaneChanged(axis, customOrthoPlanesPoint, tmp, b);
             repaint();
         } else if (holdingWindowRange) {
             float dx = (float) x - lastPoint[0];
@@ -936,10 +988,13 @@ public class CustomOrthosliceViewPanel extends ViewPanel implements ComponentLis
             lastPoint[0] = x;
             lastPoint[1] = y;
             fireMappingRangeChanged(dx, dy);
-        } else {
-            if (geomTool != null) {
-                geomTool.mouseDragged(e);
-            }
+        } else if (paintingDevice != null) {
+            paintingDevice.onMouseDragged((int) panelToImageCoordsHorizontal(x), (int) panelToImageCoordsVertical(y), 1, overlayImage);
+            paintingDevice.onMouseMoved((int) panelToImageCoordsHorizontal(x), (int) panelToImageCoordsVertical(y), overlayCursorImage);
+            float[] p = panelToRealCoords(x, y);
+            paintingDevice.onPointChanged(p, axis);
+        } else if (geomTool != null) {
+            geomTool.mouseDragged(e);
         }
     }
 
@@ -957,14 +1012,20 @@ public class CustomOrthosliceViewPanel extends ViewPanel implements ComponentLis
         y = e.getY() - imagePosY;
         if (x < 0 || y < 0 || x >= w || y >= h) {
             this.setCursor(Cursor.getDefaultCursor());
+            if (paintingDevice != null) {
+                overlayCursorImage = new BufferedImage(overlayCursorImage.getWidth(), overlayCursorImage.getHeight(), overlayCursorImage.getType());
+                repaint();
+            }
             fireMouseLocationChanged(null);
             return;
         }
 
         if (mouseOver) {
-            //currentMousePosition[0] = panelToRealImageCoordsHorizontal(x);
-            //currentMousePosition[1] = panelToRealImageCoordsVertical(y);            
-            //fireMouseLocationChanged(currentMousePosition);
+
+//            currentMousePosition[0] = panelToRealImageCoordsHorizontal(x);
+//            currentMousePosition[1] = panelToRealImageCoordsVertical(y);            
+//            fireMouseLocationChanged(currentMousePosition);
+            fireMouseLocationChanged(panelToRealCoords(x, y));
         } else {
             fireMouseLocationChanged(null);
         }
@@ -999,23 +1060,28 @@ public class CustomOrthosliceViewPanel extends ViewPanel implements ComponentLis
                     mouseOverTranslateAxis0 = false;
                     mouseOverTranslateAxis1 = false;
                 }
+            } else if (d <= point0CircleRadius * point0CircleRadius) {
+                this.setCursor(cp.getCustomMoveCursor());
+                mouseOverRotate = false;
+                mouseOverTranslateAxis0 = true;
+                mouseOverTranslateAxis1 = true;
             } else {
-                if (d <= point0CircleRadius * point0CircleRadius) {
-                    this.setCursor(cp.getCustomMoveCursor());
-                    mouseOverRotate = false;
-                    mouseOverTranslateAxis0 = true;
-                    mouseOverTranslateAxis1 = true;
+                //this.setCursor(Cursor.getDefaultCursor());
+                mouseOverRotate = false;
+                mouseOverTranslateAxis0 = false;
+                mouseOverTranslateAxis1 = false;
+                if (geomTool != null) {
+                    this.setCursor(geomTool.getCursor());
+                    geomTool.mouseMoved(e);
                 } else {
-                    //this.setCursor(Cursor.getDefaultCursor());
-                    mouseOverRotate = false;
-                    mouseOverTranslateAxis0 = false;
-                    mouseOverTranslateAxis1 = false;
-                    if (geomTool != null) {
-                        this.setCursor(geomTool.getCursor());
-                        geomTool.mouseMoved(e);
-                    } else {
-                        this.setCursor(Cursor.getDefaultCursor());
-                    }
+                    this.setCursor(Cursor.getDefaultCursor());
+                }
+            }
+            if (paintingDevice != null) {
+                paintingDevice.onMouseMoved((int) panelToImageCoordsHorizontal(x), (int) panelToImageCoordsVertical(y), overlayCursorImage);
+                Cursor cursor = paintingDevice.getCursor();
+                if (cursor != null) {
+                    this.setCursor(cursor);
                 }
             }
         } else {
@@ -1068,14 +1134,14 @@ public class CustomOrthosliceViewPanel extends ViewPanel implements ComponentLis
             for (int i = 0; i < 3; i++) {
                 p[i] = customOrthoPlanesPoint[i] + customOrthoPlanesVectors[axis][i] * e.getWheelRotation() * upp;
             }
-            fireCustomOrthoPlaneChanged(axis, p, customOrthoPlanesVectors);
+            fireCustomOrthoPlaneChanged(axis, p, customOrthoPlanesVectors, base);
         }
     }
 
-    private void fireCustomOrthoPlaneChanged(int axis, float[] p, float[][] vv)
+    private void fireCustomOrthoPlaneChanged(int axis, float[] p, float[][] vv, float[][][] b)
     {
         for (ViewPanelListener listener : viewPanelListeners) {
-            listener.onViewPanelEvent(new CustomOrthoPlaneChangedViewPanelEvent(this, axis, p, vv));
+            listener.onViewPanelEvent(new CustomOrthoPlaneChangedViewPanelEvent(this, axis, p, vv, b));
         }
     }
 
@@ -1209,6 +1275,123 @@ public class CustomOrthosliceViewPanel extends ViewPanel implements ComponentLis
         setCustomOrthoPlanesPoint(tmp);
     }
 
+    private float[][][] calulateCustomOrthoPlaneBaseVectors(float[][] originalPlaneVectors, float[][][] base, float[] p0, float[] p1, float[] p2)
+    {
+        float[] v1 = new float[3];
+        float[] v2 = new float[3];
+        float[] v3 = new float[3];
+        float s = 0, v1norm = 0, v2norm = 0;
+        for (int i = 0; i < 3; i++) {
+            v1[i] = p1[i] - p0[i];
+            v2[i] = p2[i] - p0[i];
+            s += v1[i] * v2[i];
+            v1norm += v1[i] * v1[i];
+            v2norm += v2[i] * v2[i];
+        }
+        v1norm = (float) sqrt(v1norm);
+        v2norm = (float) sqrt(v2norm);
+        float angle = (float) Math.acos(s / (v1norm * v2norm));
+
+        v3[0] = v1[1] * v2[2] - v1[2] * v2[1];
+        v3[1] = v1[2] * v2[0] - v1[0] * v2[2];
+        v3[2] = v1[0] * v2[1] - v1[1] * v2[0];
+
+        float orientation = 0;
+        for (int i = 0; i < 3; i++) {
+            orientation += v3[i] * originalPlaneVectors[axis][i];
+        }
+
+        if (orientation < 0)
+            angle = -angle;
+
+        float[][][] out = new float[3][2][3];
+
+        for (int i = 0; i < 3; i++) {
+            for (int j = 0; j < 2; j++) {
+                for (int k = 0; k < 3; k++) {
+                    out[i][j][k] = base[i][j][k];
+                }
+            }
+        }
+
+        switch (axis) {
+            case 0:
+                // base0 - does not change
+                // base1[1] - changes +
+                // base[2][1] - changes +
+                out[1][1] = rotatePointAroundVector(base[1][1], originalPlaneVectors[0], angle);
+                out[1][0] = rotatePointAroundVector(base[1][0], originalPlaneVectors[0], angle);
+                out[2][1] = rotatePointAroundVector(base[2][1], originalPlaneVectors[0], angle);
+                out[2][0] = rotatePointAroundVector(base[2][0], originalPlaneVectors[0], angle);
+                break;
+            case 1:
+                //base[0][1] - changes +
+                // base[1] - no changes
+                // base[2][0] - changes +
+                out[0][1] = rotatePointAroundVector(base[0][1], originalPlaneVectors[1], angle);
+                out[0][0] = rotatePointAroundVector(base[0][0], originalPlaneVectors[1], angle);
+                out[2][0] = rotatePointAroundVector(base[2][0], originalPlaneVectors[1], angle);
+                out[2][1] = rotatePointAroundVector(base[2][1], originalPlaneVectors[1], angle);
+                break;
+            case 2:
+                // base[0][0] - changes +
+                // base[1][0] - changes +
+                // base[2] - no changes
+                out[0][0] = rotatePointAroundVector(base[0][0], originalPlaneVectors[2], angle);
+                out[0][1] = rotatePointAroundVector(base[0][1], originalPlaneVectors[2], angle);
+                out[1][0] = rotatePointAroundVector(base[1][0], originalPlaneVectors[2], angle);
+                out[1][1] = rotatePointAroundVector(base[1][1], originalPlaneVectors[2], angle);
+                ;
+                break;
+        }
+        for (int i = 0; i < 3; i++) {
+            s = 0;
+            double o0 = 0, o1 = 0;
+
+            for (int k = 0; k < 3; k++) {
+                s += out[i][0][k] * out[i][1][k];
+                o0 += out[i][0][k] * out[i][0][k];
+                o1 += out[i][1][k] * out[i][1][k];
+            }
+            o0 = sqrt(o0);
+            o1 = sqrt(o1);
+            double eps = 0.001f;
+            if (o0 == 0.0 || o1 == 0.0 || abs(s / (o0 * o1)) > eps) {
+                System.err.println("error estimating new base vectors - reverting to previous");
+                return base;
+            }
+        }
+        return out;
+    }
+
+    private static float angleBetweenTwoVectors(float[] v1, float[] v2, float[] planeVector)
+    {
+        float s = 0, v1norm = 0, v2norm = 0;
+        float[] v3 = new float[3];
+        for (int i = 0; i < 3; i++) {
+            s += v1[i] * v2[i];
+            v1norm += v1[i] * v1[i];
+            v2norm += v2[i] * v2[i];
+        }
+        v1norm = (float) sqrt(v1norm);
+        v2norm = (float) sqrt(v2norm);
+        float angle = (float) acos(s / (v1norm * v2norm));
+
+        v3[0] = v1[1] * v2[2] - v1[2] * v2[1];
+        v3[1] = v1[2] * v2[0] - v1[0] * v2[2];
+        v3[2] = v1[0] * v2[1] - v1[1] * v2[0];
+
+        float orientation = 0;
+        for (int i = 0; i < 3; i++) {
+            orientation += v3[i] * planeVector[i];
+        }
+
+        if (orientation < 0)
+            angle = -angle;
+
+        return angle;
+    }
+
     private float[][] calculateNewCustomOrthoPlaneVectors(float[][] originalVectors, float[] p0, float[] p1, float[] p2)
     {
         float[] v1 = new float[3];
@@ -1244,13 +1427,7 @@ public class CustomOrthosliceViewPanel extends ViewPanel implements ComponentLis
                 }
                 System.arraycopy(originalVectors[0], 0, out[0], 0, 3);
                 out[1] = rotatePointAroundVector(originalVectors[1], originalVectors[0], angle);
-                //rzut
-                out[1] = castToPlane(out[1], originalVectors[0]);
-
-                //out[2] = rotatePointAroundVector(originalVectors[2], originalVectors[0], angle);
-                out[2][0] = out[0][1] * out[1][2] - out[0][2] * out[1][1];
-                out[2][1] = out[0][2] * out[1][0] - out[0][0] * out[1][2];
-                out[2][2] = out[0][0] * out[1][1] - out[0][1] * out[1][0];
+                out[2] = rotatePointAroundVector(originalVectors[2], originalVectors[0], angle);
                 break;
             case 1:
                 for (int i = 0; i < 3; i++) {
@@ -1261,13 +1438,7 @@ public class CustomOrthosliceViewPanel extends ViewPanel implements ComponentLis
                 }
                 System.arraycopy(originalVectors[1], 0, out[1], 0, 3);
                 out[0] = rotatePointAroundVector(originalVectors[0], originalVectors[1], angle);
-                out[0] = castToPlane(out[0], originalVectors[1]);
-
-                //out[2] = rotatePointAroundVector(originalVectors[2], originalVectors[1], angle);
-                out[2][0] = out[0][1] * out[1][2] - out[0][2] * out[1][1];
-                out[2][1] = out[0][2] * out[1][0] - out[0][0] * out[1][2];
-                out[2][2] = out[0][0] * out[1][1] - out[0][1] * out[1][0];
-
+                out[2] = rotatePointAroundVector(originalVectors[2], originalVectors[1], angle);
                 break;
             case 2:
                 for (int i = 0; i < 3; i++) {
@@ -1278,12 +1449,7 @@ public class CustomOrthosliceViewPanel extends ViewPanel implements ComponentLis
                 }
                 System.arraycopy(originalVectors[2], 0, out[2], 0, 3);
                 out[0] = rotatePointAroundVector(originalVectors[0], originalVectors[2], angle);
-                out[0] = castToPlane(out[0], originalVectors[2]);
-
-                //out[1] = rotatePointAroundVector(originalVectors[1], originalVectors[2], angle);
-                out[1][0] = out[2][1] * out[0][2] - out[2][2] * out[0][1];
-                out[1][1] = out[2][2] * out[0][0] - out[2][0] * out[0][2];
-                out[1][2] = out[2][0] * out[0][1] - out[2][1] * out[0][0];
+                out[1] = rotatePointAroundVector(originalVectors[1], originalVectors[2], angle);
                 break;
         }
 
@@ -1303,7 +1469,7 @@ public class CustomOrthosliceViewPanel extends ViewPanel implements ComponentLis
         l1 = sqrt(l1);
         l2 = sqrt(l2);
         if (l0 == 0.0 || l1 == 0.0 || l2 == 0.0) {
-            System.out.println("error estimating new base vectors - reverting to previous");
+            System.err.println("error estimating new normal vectors - reverting to previous");
             return originalVectors;
         }
 
@@ -1313,32 +1479,37 @@ public class CustomOrthosliceViewPanel extends ViewPanel implements ComponentLis
 
         double eps = 0.001f;
         if (s01 > eps || s02 > eps || s12 > eps) {
-            System.out.println("error estimating new base vectors - reverting to previous");
+            System.err.println("error estimating new normal vectors - reverting to previous");
             return originalVectors;
         }
 
         return out;
     }
 
-    private float[] rotatePointAroundVector(float[] p, float[] v, float angle)
+    private static float[] rotatePointAroundVector(float[] p, float[] v, float angle)
     {
+        float q0 = (float) cos(angle / 2);
+        float q1 = v[0] * (float) sin(angle / 2);
+        float q2 = v[1] * (float) sin(angle / 2);
+        float q3 = v[2] * (float) sin(angle / 2);
+        float n = q0 * q0 + q1 * q1 + q2 * q2 + q3 * q3;
+        if (n == 0) {
+            System.err.println("error rotating vectors - |n| = 0");
+            return new float[]{0, 0, 0};
+        }
+        float[][] Q = {{1 - 2.0f / n * (q2 * q2 + q3 * q3), 2.0f / n * q1 * q2 - 2.0f / n * q0 * q3, 2.0f / n * q1 * q3 + 2.0f / n * q0 * q2},
+                       {2.0f / n * q1 * q2 + 2.0f / n * q0 * q3, 1 - 2.0f / n * (q1 * q1 + q3 * q3), 2.0f / n * q2 * q3 - 2.0f / n * q0 * q1},
+                       {2.0f / n * q1 * q3 - 2.0f / n * q0 * q2, 2.0f / n * q2 * q3 + 2.0f / n * q0 * q1, 1 - 2.0f / n * (q1 * q1 + q2 * q2)}};
+
         float[] out = new float[3];
-        float ux, uy, uz, vx, vy, vz, wx, wy, wz, sa, ca;
-        ux = v[0] * p[0];
-        uy = v[0] * p[1];
-        uz = v[0] * p[2];
-        vx = v[1] * p[0];
-        vy = v[1] * p[1];
-        vz = v[1] * p[2];
-        wx = v[2] * p[0];
-        wy = v[2] * p[1];
-        wz = v[2] * p[2];
-        sa = (float) sin(angle);
-        ca = (float) cos(angle);
-        out[0] = v[0] * (ux + vy + wz) + (p[0] * (v[1] * v[1] + v[2] * v[2]) - v[0] * (vy + wz)) * ca + (-wy + vz) * sa;
-        out[1] = v[1] * (ux + vy + wz) + (p[1] * (v[0] * v[0] + v[2] * v[2]) - v[1] * (ux + wz)) * ca + (wx - uz) * sa;
-        out[2] = v[2] * (ux + vy + wz) + (p[2] * (v[0] * v[0] + v[1] * v[1]) - v[2] * (ux + vy)) * ca + (-vx + uy) * sa;
+        for (int i = 0; i < 3; i++) {
+            out[i] = 0;
+            for (int j = 0; j < 3; j++) {
+                out[i] += Q[i][j] * p[j];
+            }
+        }
         return out;
+
     }
 
     private void setCustomOrthoPlanesPoint(float[] customOrthoPlanesPoint)
@@ -1404,50 +1575,9 @@ public class CustomOrthosliceViewPanel extends ViewPanel implements ComponentLis
             localBase[1][i] = upp * localBase[1][i] / localBaseNorm[1];
         }
 
-        //updateLocalPanelBase();
     }
 
-    //    private float[][] localPanelBase = new float[2][2];
-    //    
-    //    private void updateLocalPanelBase() {
-    //        float[] p0 = realToPanelCoords(customOrthoPlanesPoint);        
-    //        float[] p1;
-    //        float[] tmp = new float[3];
-    //        
-    //        localPanelBase = new float[2][2];
-    //
-    //        System.arraycopy(customOrthoPlanesPoint, 0, tmp, 0, tmp.length);
-    //        for (int i = 0; i < tmp.length; i++) {
-    //            tmp[i] += localBase[0][i];
-    //        }
-    //        p1 = realToPanelCoords(tmp);        
-    //        float norm = 0;
-    //        for (int i = 0; i < 2; i++) {
-    //            localPanelBase[0][i] = p1[i]-p0[i];            
-    //            norm += localPanelBase[0][i]*localPanelBase[0][i];
-    //        }
-    //        norm = (float) sqrt(norm);
-    //        for (int i = 0; i < 2; i++) {
-    //            localPanelBase[0][i] /= norm;            
-    //        }
-    //        
-    //               
-    //        System.arraycopy(customOrthoPlanesPoint, 0, tmp, 0, tmp.length);
-    //        for (int i = 0; i < tmp.length; i++) {
-    //            tmp[i] += localBase[1][i];
-    //        }
-    //        p1 = realToPanelCoords(tmp);        
-    //        norm = 0;
-    //        for (int i = 0; i < 2; i++) {
-    //            localPanelBase[1][i] = p1[i]-p0[i];            
-    //            norm += localPanelBase[1][i]*localPanelBase[1][i];
-    //        }
-    //        norm = (float) sqrt(norm);
-    //        for (int i = 0; i < 2; i++) {
-    //            localPanelBase[1][i] /= norm;            
-    //        }
-    //    }
-    public void setCustomOrthoPlanesParams(float[] customOrthoPlanesPoint, float[][] customOrthoPlanesVectors, float[][] extents, float[][] base)
+    public void setCustomOrthoPlanesParams(float[] customOrthoPlanesPoint, float[][] customOrthoPlanesVectors, float[][] extents, float[][][] base)
     {
         this.customOrthoPlanesVectors = customOrthoPlanesVectors;
         this.customOrthoPlanesPoint = customOrthoPlanesPoint;
@@ -1563,7 +1693,7 @@ public class CustomOrthosliceViewPanel extends ViewPanel implements ComponentLis
     {
         this.sliceLinesMode = sliceLinesMode;
         this.sliceLineSize = sliceLineSize;
-        this.dash = new float[] {1.0f*sliceLineSize, 2.0f*sliceLineSize};
+        this.dash = new float[]{1.0f * sliceLineSize, 2.0f * sliceLineSize};
         this.dashedLine = new BasicStroke(sliceLineSize, BasicStroke.CAP_BUTT, BasicStroke.JOIN_BEVEL, 2.0f, dash, 0.f);
         this.solidLine = new BasicStroke(sliceLineSize, BasicStroke.CAP_BUTT, BasicStroke.JOIN_BEVEL, 2.0f);
         updateSliceLinesColors();

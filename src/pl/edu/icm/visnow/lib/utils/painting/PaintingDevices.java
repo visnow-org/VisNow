@@ -53,4 +53,33 @@ public class PaintingDevices
     {
     }
 
+    public static PaintingDevice getPaintingDevice(int n)
+    {
+        switch (n) {
+            case DEVICE_BRUSH:
+                return new Brush();
+            case DEVICE_FREEHAND:
+                return new Freehand();
+            case DEVICE_LINES:
+                return new Lines();
+
+        }
+        return null;
+    }
+
+    public static int getPaintingDeviceType(PaintingDevice pd)
+    {
+        if (pd == null)
+            return -1;
+
+        if (pd instanceof Brush)
+            return DEVICE_BRUSH;
+        if (pd instanceof Freehand)
+            return DEVICE_FREEHAND;
+        if (pd instanceof Lines)
+            return DEVICE_LINES;
+
+        return -1;
+    }
+
 }

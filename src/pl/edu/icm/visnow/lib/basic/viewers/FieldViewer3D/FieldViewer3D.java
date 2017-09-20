@@ -36,7 +36,6 @@
  obligated to do so.  If you do not wish to do so, delete this
  exception statement from your version. */
 //</editor-fold>
-
 package pl.edu.icm.visnow.lib.basic.viewers.FieldViewer3D;
 
 import java.awt.Frame;
@@ -65,6 +64,8 @@ import pl.edu.icm.visnow.lib.basic.viewers.FieldViewer3D.Geometry.GeometryParams
 import pl.edu.icm.visnow.lib.basic.viewers.FieldViewer3D.Geometry.GeometryUI;
 import pl.edu.icm.visnow.lib.basic.viewers.FieldViewer3D.Geometry.Glypher;
 import pl.edu.icm.visnow.lib.basic.viewers.FieldViewer3D.Geometry.PointDescriptor;
+import pl.edu.icm.visnow.lib.basic.viewers.FieldViewer3D.Segmentation.SegmentationProvider;
+import pl.edu.icm.visnow.lib.basic.viewers.FieldViewer3D.Segmentation.SegmentationUI;
 import pl.edu.icm.visnow.lib.types.VNGeometryObject;
 import pl.edu.icm.visnow.lib.types.VNIrregularField;
 import pl.edu.icm.visnow.lib.types.VNRegularField;
@@ -83,12 +84,15 @@ public class FieldViewer3D extends ModuleCore
     private RegularField currentField = null;
     private GUI ui = null;
     private DataProvider dp = null;
+    private SegmentationProvider sp = null;
     private GeometryUI geomUI = null;
+//    private SegmentationUI segmUI = null;
     private GeometryParams gparams = new GeometryParams();
     //private CalculableUI calcUI = null;
     private CalculableParams cparams = new CalculableParams();
     private Glypher glypher = new Glypher();
     private boolean fromGeomUI = false;
+    private boolean fromSegmUI = false;
     private Vector<GeometryObject> inObjects = new Vector<GeometryObject>();
 
     /**
@@ -99,6 +103,8 @@ public class FieldViewer3D extends ModuleCore
         volRender = new VolumeRenderer(false);
         dp = new DataProvider();
         dp.setGeometryParams(gparams);
+
+        sp = new SegmentationProvider(null, dp);
 
         glypher.setParams(gparams);
         glypher.addChangeListener(new ChangeListener()
@@ -131,15 +137,20 @@ public class FieldViewer3D extends ModuleCore
                 display3DFrame.setDataProvider(dp);
                 display3DFrame.getDisplay3DPanel().addChild(volRender.getOutObject());
                 display3DFrame.setGeometryParams(gparams);
+                display3DFrame.setSegmentationParams(sp.getParams());
                 display3DFrame.setCalculableParams(cparams);
                 display3DFrame.getDisplay3DPanel().addChild(glypher.getGlyphsObject());
                 geomUI = new GeometryUI(display3DFrame);
                 geomUI.setParams(gparams, cparams);
+//                segmUI = new SegmentationUI();
 
                 geomUI.addChangeListener(display3DFrame.getManager());
                 display3DFrame.addUI(dp.getUI(), "Slices");
                 display3DFrame.addUI(volRender.getVolRenderUI(), "3D View");
                 display3DFrame.addUI(geomUI, "Geometry");
+                display3DFrame.addUI(sp.getUI(), "ROI");
+
+                sp.setGlobalParams(display3DFrame.getParams());
 
                 ui.addChangeListener(new ChangeListener()
                 {
@@ -167,6 +178,15 @@ public class FieldViewer3D extends ModuleCore
                     }
                 });
 
+                sp.getUI().getOutputPointsButton().addActionListener(new ActionListener()
+                {
+                    @Override
+                    public void actionPerformed(ActionEvent e)
+                    {
+                        fromSegmUI = true;
+                        startAction();
+                    }
+                });
                 setPanel(ui);
                 display3DFrame.setVisible(true);
             }
@@ -197,17 +217,17 @@ public class FieldViewer3D extends ModuleCore
     @Override
     public void onActive()
     {
-        if (!fromGeomUI) {
+        if (!fromGeomUI || !fromSegmUI) {
             if (getInputFirstValue("inField") == null || ((VNRegularField) getInputFirstValue("inField")).getField() == null) {
                 dp.setInField(null);
+                sp.setInField(null);
                 volRender.setInField(null);
                 gparams.setInField(null);
                 currentField = null;
                 return;
             }
-            
-            
 
+//            sp.setDataProvider(dp);
             RegularField inField = ((VNRegularField) getInputFirstValue("inField")).getField();
             if (inField != currentField) {
                 currentField = inField;
@@ -216,14 +236,15 @@ public class FieldViewer3D extends ModuleCore
                 }
 
                 dp.setInField(inField);
+                sp.setInField(inField);
                 gparams.setInField(inField);
                 gparams.setIntersectionPoint(dp.getParams().getOrthosliceNumbers().clone());
-                if (inField != null && inField.getDimNum() == 3) 
+                if (inField != null && inField.getDimNum() == 3)
                     volRender.setInField(inField);
             }
 
             if (getInputFirstValue("inPointsGeometryField") != null &&
-                ((VNIrregularField) getInputFirstValue("inPointsGeometryField")).getField() != null) {
+                    ((VNIrregularField) getInputFirstValue("inPointsGeometryField")).getField() != null) {
                 IrregularField inPointsGeometryField = ((VNIrregularField) getInputFirstValue("inPointsGeometryField")).getField();
                 ArrayList<PointDescriptor> pointsDescriptors = new ArrayList<PointDescriptor>();
                 ArrayList<ConnectionDescriptor> connectionDescriptors = new ArrayList<ConnectionDescriptor>();
@@ -261,13 +282,24 @@ public class FieldViewer3D extends ModuleCore
                 display3DFrame.getDisplay3DPanel().repaint();
             }
         }
-        IrregularField outPoints = gparams.getPointsGeometryField(gparams.isAddFieldData());
-        if(outPoints != null)
-            setOutputValue("outPointsGeometryField", new VNIrregularField(outPoints));
-        else 
-            setOutputValue("outPointsGeometryField", null);
-        
-        fromGeomUI = false;
+        if (fromGeomUI) {
+            IrregularField outPoints = gparams.getPointsGeometryField(gparams.isAddFieldData());
+            if (outPoints != null)
+                setOutputValue("outPointsGeometryField", new VNIrregularField(outPoints));
+            else
+                setOutputValue("outPointsGeometryField", null);
+            fromGeomUI = false;
+        }
+        if (fromSegmUI) {
+//            RegularField outSegmentationField = dp.getOverlayField();
+            RegularField outSegmentationField = sp.getOutField();
+            if (outSegmentationField != null) {
+                setOutputValue("outSegmentationField", new VNRegularField(outSegmentationField));
+            } else {
+                setOutputValue("outSegmentationField", null);
+            }
+            fromSegmUI = false;
+        }
     }
 
     @Override
@@ -295,17 +327,17 @@ public class FieldViewer3D extends ModuleCore
     {
         updateFrameName();
     }
-    
+
     @Override
     public void onNameChanged()
     {
         updateFrameName();
     }
-    
-    private void updateFrameName() {
-        if(display3DFrame != null)
-            display3DFrame.setTitle("VisNow FieldViewer3D - " +  this.getApplication().getTitle()+ " - " + this.getName());        
+
+    private void updateFrameName()
+    {
+        if (display3DFrame != null)
+            display3DFrame.setTitle("VisNow FieldViewer3D - " + this.getApplication().getTitle() + " - " + this.getName());
     }
-    
 
 }

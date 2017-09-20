@@ -36,7 +36,6 @@
  obligated to do so.  If you do not wish to do so, delete this
  exception statement from your version. */
 //</editor-fold>
-
 package pl.edu.icm.visnow.lib.basic.viewers.FieldViewer3D.DataProvider;
 
 import java.awt.image.*;
@@ -58,6 +57,8 @@ public class SliceImage
     private int[] weights = {100, 100, 100};
     private boolean multiselImage = false;
     private byte[] colorMapLUT = null;
+    private float overlayLow;
+    private float overlayUp;
 
     /**
      * Creates a new instance of SliceImage
@@ -73,11 +74,17 @@ public class SliceImage
     public void setColorMap(DefaultColorMap1D cMap)
     {
         this.cMap = cMap;
+        if (cMap != null)
+            colorMapLUT = this.cMap.getRGBByteColorTable();
+//        colorMapLUT = this.cMap.getARGBByteColorTable();
     }
 
     public void setColorMap(int cMap)
     {
         this.cMap = ColorMapManager.getInstance().getColorMap1D(cMap);
+        if (this.cMap != null)
+            colorMapLUT = this.cMap.getRGBByteColorTable();
+//        colorMapLUT = this.cMap.getARGBByteColorTable();
 
     }
 
@@ -97,12 +104,38 @@ public class SliceImage
     public void selectComponents(int[] comp)
     {
         if (comp == null || comp.length != 3 ||
-            comp[0] < 0 || comp[0] >= inField.getNComponents() ||
-            comp[1] < 0 || comp[1] >= inField.getNComponents() ||
-            comp[2] < 0 || comp[2] >= inField.getNComponents()) {
+                comp[0] < 0 || comp[0] >= inField.getNComponents() ||
+                comp[1] < 0 || comp[1] >= inField.getNComponents() ||
+                comp[2] < 0 || comp[2] >= inField.getNComponents()) {
             return;
         }
         setComponents(comp);
+    }
+
+    public float getOverlayLow()
+    {
+        return overlayLow;
+    }
+
+    public float getOverlayUp()
+    {
+        return overlayUp;
+    }
+
+    public void setOverlayLow(float low)
+    {
+        this.overlayLow = low;
+    }
+
+    public void setOverlayUp(float up)
+    {
+        this.overlayUp = up;
+    }
+
+    public void setOverlayLowUp(float low, float up)
+    {
+        this.overlayLow = low;
+        this.overlayUp = up;
     }
 
     public BufferedImage getSlice(int axis, int slice)
@@ -139,14 +172,48 @@ public class SliceImage
 
         if (multiselImage) {
             int component = components[0];
-            FloatLargeArray data = inField.getCurrent2DFloatSlice(component, axis, slice);
-            cMap = ColorMapManager.getInstance().getColorMap1D(ColorMapManager.COLORMAP1D_RAINBOW);
-            colorMapLUT = cMap.getRGBByteColorTable();
-            float low = 1;
-            float up = (float)inField.getComponent(component).getPreferredMaxValue();
+                FloatLargeArray data = inField.getCurrent2DFloatSlice(component, axis, slice);
+//            cMap = ColorMapManager.getInstance().getColorMap1D(ColorMapManager.COLORMAP1D_RAINBOW);
+//            colorMapLUT = cMap.getRGBByteColorTable();
+            float low = overlayLow;
+            float up = overlayUp;
+//            float low = 1;
+//            float up = (float)inField.getComponent(component).getPreferredMaxValue();
+//            int colorMapSize = (colorMapLUT.length / 4);
+            if (colorMapLUT == null) {
+                cMap = ColorMapManager.getInstance().getColorMap1D(ColorMapManager.COLORMAP1D_RAINBOW);
+                colorMapLUT = cMap.getRGBByteColorTable();
+                low = 1;
+                up = (float) inField.getComponent(component).getPreferredMaxValue();
+            }
             int colorMapSize = (colorMapLUT.length / 3);
             float s = (float) colorMapSize / (up - low);
             int c;
+//            for (i1 = 0; i1 < n1; i1++) {
+//                for (i0 = 0; i0 < n0; i0++) {
+//                    float d = data.getFloat(i1 * n0 + i0);
+//                    c = (int) ((d - low) * s);
+//                    if (c < 0) {
+//                        c = 0;
+//                    }
+//                    if (c >= colorMapSize) {
+//                        c = colorMapSize - 1;
+//                    }
+////                    rgba[0] = (int) (colorMapLUT[4 * c + 1] & 0xff);
+////                    rgba[1] = (int) (colorMapLUT[4 * c + 2] & 0xff);
+////                    rgba[2] = (int) (colorMapLUT[4 * c + 3] & 0xff);
+////                    rgba[3] = (int) (colorMapLUT[4 * c] & 0xff);
+//                    for (int k = 0; k < 4; k++) {
+//                        rgba[k] = (int) (colorMapLUT[4 * c + k] & 0xff);
+//                    }
+////                    rgba[3] = 0x77;
+////                    if (d == 0) {
+////                        rgba[3] = 0;
+////                    }
+//                    raster.setPixel(i0, i1, rgba);
+////                    raster.setPixel(i0, i1, rgba);
+//                }
+//            }
             for (i1 = 0; i1 < n1; i1++) {
                 for (i0 = 0; i0 < n0; i0++) {
                     float d = data.getFloat(i1 * n0 + i0);
@@ -170,8 +237,10 @@ public class SliceImage
         } else if ((components[0] == components[1]) && (components[1] == components[2])) {
             colorMapLUT = cMap.getRGBByteColorTable();
             int component = components[0];
-            float low = (float)inField.getComponent(component).getPreferredMinValue();
-            float up = (float)inField.getComponent(component).getPreferredMaxValue();
+            float low = overlayLow;
+            float up = overlayUp;
+//            float low = (float)inField.getComponent(component).getPreferredMinValue();
+//            float up = (float)inField.getComponent(component).getPreferredMaxValue();
             int colorMapSize = colorMapLUT.length - 1;
             float s = (float) colorMapSize / (up - low);
             int c;
@@ -201,8 +270,8 @@ public class SliceImage
             for (int j = 0; j < components.length; j++) {
                 int component = components[j];
                 data[j] = inField.getCurrent2DFloatSlice(component, axis, slice);
-                low[j] = (float)inField.getComponent(component).getPreferredMinValue();
-                up[j] = (float)inField.getComponent(component).getPreferredMaxValue();
+                low[j] = (float) inField.getComponent(component).getPreferredMinValue();
+                up[j] = (float) inField.getComponent(component).getPreferredMaxValue();
             }
             for (i1 = 0; i1 < n1; i1++) {
                 for (i0 = 0; i0 < n0; i0++) {

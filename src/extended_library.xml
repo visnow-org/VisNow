@@ -80,6 +80,7 @@
         <core package="pl.edu.icm.visnow.lib.basic.filters.FFT"/>
         <core package="pl.edu.icm.visnow.lib.basic.filters.Convolution"/>
         <core package="pl.edu.icm.visnow.lib.basic.filters.CellToNode"/>
+        <core package="pl.edu.icm.visnow.lib.basic.filters.Threshold"/>
         <core package="pl.edu.icm.visnow.lib.basic.filters.Canny"/>
         <core package="pl.edu.icm.visnow.lib.basic.filters.InterpolateToMesh"/>
     </folder>

@@ -36,7 +36,6 @@
  obligated to do so.  If you do not wish to do so, delete this
  exception statement from your version. */
 //</editor-fold>
-
 package pl.edu.icm.visnow.lib.basic.viewers.FieldViewer3D.ViewPanels;
 
 import java.awt.*;
@@ -65,6 +64,7 @@ public class OrthosliceViewPanel extends ViewPanel implements ComponentListener,
 
     private BufferedImage dataImage = null;
     private BufferedImage overlayImage = null;
+    private BufferedImage overlayCursorImage = null;
 
     private float overlayImageOpacity = 0.5f;
 
@@ -150,16 +150,14 @@ public class OrthosliceViewPanel extends ViewPanel implements ComponentListener,
 
     private float sliceLineSize = 1.0f;
     float[] dash
-        = {
-            1.f, 2.f
-        };
+            = {
+                1.f, 2.f
+            };
     private BasicStroke dashedLine = new BasicStroke(sliceLineSize, BasicStroke.CAP_BUTT, BasicStroke.JOIN_BEVEL, 2.0f, dash, 0.f);
     private BasicStroke solidLine = new BasicStroke(sliceLineSize, BasicStroke.CAP_BUTT, BasicStroke.JOIN_BEVEL, 2.0f);
 
     private int customsliceCircleRadius = 10;
-    
-    
-    
+
     private CursorProvider cp = new CursorProvider();
 
     public OrthosliceViewPanel(int axis, boolean trans)
@@ -379,6 +377,13 @@ public class OrthosliceViewPanel extends ViewPanel implements ComponentListener,
             gr.setComposite(c);
         }
 
+        if (overlayCursorImage != null) {
+            AlphaComposite c = (AlphaComposite) gr.getComposite();
+            gr.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, overlayImageOpacity));
+            gr.drawImage(overlayCursorImage, 0, 0, w, h, null);
+            gr.setComposite(c);
+        }
+
         //--------paint isoline----------------------------
         if (isoline != null)
             paintIsoline(gr, isoline, Color.GREEN);
@@ -429,22 +434,22 @@ public class OrthosliceViewPanel extends ViewPanel implements ComponentListener,
                     customsliceCircleRadius = 3;
 
                 gr.drawOval(
-                    realImageCoordsToPanelHorizontal(customPlanePoint[horizAxis]) - customsliceCircleRadius,
-                    realImageCoordsToPanelVertical(customPlanePoint[vertAxis]) - customsliceCircleRadius,
-                    2 * customsliceCircleRadius,
-                    2 * customsliceCircleRadius
+                        realImageCoordsToPanelHorizontal(customPlanePoint[horizAxis]) - customsliceCircleRadius,
+                        realImageCoordsToPanelVertical(customPlanePoint[vertAxis]) - customsliceCircleRadius,
+                        2 * customsliceCircleRadius,
+                        2 * customsliceCircleRadius
                 );
                 gr.drawLine(
-                    realImageCoordsToPanelHorizontal(customPlanePoint[horizAxis]) - customsliceCircleRadius,
-                    realImageCoordsToPanelVertical(customPlanePoint[vertAxis]),
-                    realImageCoordsToPanelHorizontal(customPlanePoint[horizAxis]) + customsliceCircleRadius,
-                    realImageCoordsToPanelVertical(customPlanePoint[vertAxis])
+                        realImageCoordsToPanelHorizontal(customPlanePoint[horizAxis]) - customsliceCircleRadius,
+                        realImageCoordsToPanelVertical(customPlanePoint[vertAxis]),
+                        realImageCoordsToPanelHorizontal(customPlanePoint[horizAxis]) + customsliceCircleRadius,
+                        realImageCoordsToPanelVertical(customPlanePoint[vertAxis])
                 );
                 gr.drawLine(
-                    realImageCoordsToPanelHorizontal(customPlanePoint[horizAxis]),
-                    realImageCoordsToPanelVertical(customPlanePoint[vertAxis]) - customsliceCircleRadius,
-                    realImageCoordsToPanelHorizontal(customPlanePoint[horizAxis]),
-                    realImageCoordsToPanelVertical(customPlanePoint[vertAxis]) + customsliceCircleRadius
+                        realImageCoordsToPanelHorizontal(customPlanePoint[horizAxis]),
+                        realImageCoordsToPanelVertical(customPlanePoint[vertAxis]) - customsliceCircleRadius,
+                        realImageCoordsToPanelHorizontal(customPlanePoint[horizAxis]),
+                        realImageCoordsToPanelVertical(customPlanePoint[vertAxis]) + customsliceCircleRadius
                 );
 
                 if (customSlicePath != null) {
@@ -834,6 +839,23 @@ public class OrthosliceViewPanel extends ViewPanel implements ComponentListener,
         return (int) floor((float) p / dh);
     }
 
+    private int[] panelToImageIndices(int x, int y)
+    {
+        int[] out = new int[3];
+        switch (axis) {
+            case 0:
+                out = new int[]{sliceNumber, panelToImageCoordsHorizontal(x), panelToImageCoordsHorizontal(y)};
+                break;
+            case 1:
+                out = new int[]{panelToImageCoordsHorizontal(x), sliceNumber, panelToImageCoordsHorizontal(y)};
+                break;
+            case 2:
+                out = new int[]{panelToImageCoordsHorizontal(x), panelToImageCoordsHorizontal(y), sliceNumber};
+                break;
+        }
+        return out;
+    }
+
     private float panelToRealImageCoordsHorizontal(int p)
     {
         //return (float)p*upp/(zoom*imageScale) + sliceRealPoint0[horizAxis];
@@ -934,6 +956,11 @@ public class OrthosliceViewPanel extends ViewPanel implements ComponentListener,
                             fireOrthosliceNumberChanged(vertAxis, imgY);
                         }
                     }
+                    if (paintingDevice != null) {
+//                                                    System.out.println(sliceNumber);
+                        paintingDevice.onMouseClicked(panelToImageCoordsHorizontal(x), panelToImageCoordsVertical(y), 1, e.getClickCount(), overlayImage);
+                        paintingDevice.onPointChanged(axis, sliceNumber);
+                    }
                 } else if (e.getButton() == MouseEvent.BUTTON2) {
 
                 } else if (e.getButton() == MouseEvent.BUTTON3) {
@@ -1010,7 +1037,11 @@ public class OrthosliceViewPanel extends ViewPanel implements ComponentListener,
                         if (abs(y - scaledHorizontalSlicePosition) <= 2) {
                             holdingHorizontalSlice = true;
                         }
-
+                        if (paintingDevice != null) {
+                            paintingDevice.onMousePressed(panelToImageCoordsHorizontal(x), panelToImageCoordsVertical(y), 1, overlayImage);
+                            paintingDevice.onPointChanged(axis, sliceNumber);
+//                            paintingDevice.onPointChanged(panelToImageIndices(x, y), axis, sliceNumber);
+                        }
                     }
                 } else if (e.getButton() == MouseEvent.BUTTON2) {
                     holdingWindowRange = true;
@@ -1046,19 +1077,17 @@ public class OrthosliceViewPanel extends ViewPanel implements ComponentListener,
                                 break;
                             }
                         }
-                    } else {
-                        if (sqrt(pow(x - realImageCoordsToPanelHorizontal(customPlanePoint[horizAxis]), 2) + pow(y - realImageCoordsToPanelVertical(customPlanePoint[vertAxis]), 2)) <= customsliceCircleRadius) {
-                            translatingCustomSlice = true;
-                        } else if (customSlicePath != null && Path2D.intersects(customSlicePath.getPathIterator(null), x - 2, y - 2, 4, 4)) {
-                            rotatingCustomSlice = true;
-                            lastPoint[horizAxis] = panelToRealImageCoordsHorizontal(x);
-                            lastPoint[vertAxis] = panelToRealImageCoordsVertical(y);
-                            lastPoint[axis] = customPlanePoint[axis];
+                    } else if (sqrt(pow(x - realImageCoordsToPanelHorizontal(customPlanePoint[horizAxis]), 2) + pow(y - realImageCoordsToPanelVertical(customPlanePoint[vertAxis]), 2)) <= customsliceCircleRadius) {
+                        translatingCustomSlice = true;
+                    } else if (customSlicePath != null && Path2D.intersects(customSlicePath.getPathIterator(null), x - 2, y - 2, 4, 4)) {
+                        rotatingCustomSlice = true;
+                        lastPoint[horizAxis] = panelToRealImageCoordsHorizontal(x);
+                        lastPoint[vertAxis] = panelToRealImageCoordsVertical(y);
+                        lastPoint[axis] = customPlanePoint[axis];
 
-                            rotationPoint[horizAxis] = customPlanePoint[horizAxis];
-                            rotationPoint[vertAxis] = customPlanePoint[vertAxis];
-                            rotationPoint[axis] = sliceRealPoint0[axis];
-                        }
+                        rotationPoint[horizAxis] = customPlanePoint[horizAxis];
+                        rotationPoint[vertAxis] = customPlanePoint[vertAxis];
+                        rotationPoint[axis] = sliceRealPoint0[axis];
                     }
                 } else if (e.getButton() == MouseEvent.BUTTON2) {
                     holdingWindowRange = true;
@@ -1090,6 +1119,12 @@ public class OrthosliceViewPanel extends ViewPanel implements ComponentListener,
                         fireGeometryPointSelected(holdingPointIndex, false);
                         holdingPointIndex = -1;
                         //fireGeometryPointSelected(-1, false);
+                    }
+                    if (paintingDevice != null) {
+                        int x, y;
+                        x = e.getX() - imagePosX;
+                        y = e.getY() - imagePosY;
+                        paintingDevice.onMouseReleased(panelToImageCoordsHorizontal(x), panelToImageCoordsVertical(y), 1, overlayCursorImage);
                     }
                 } else if (e.getButton() == MouseEvent.BUTTON2) {
                     holdingWindowRange = false;
@@ -1152,6 +1187,11 @@ public class OrthosliceViewPanel extends ViewPanel implements ComponentListener,
             geomTool.mouseExited(e);
         }
 
+        if (paintingDevice != null) {
+            overlayCursorImage = new BufferedImage(overlayCursorImage.getWidth(), overlayCursorImage.getHeight(), overlayCursorImage.getType());
+            repaint();
+        }
+
         mouseOver = false;
         fireMouseLocationChanged(null);
     }
@@ -1195,43 +1235,44 @@ public class OrthosliceViewPanel extends ViewPanel implements ComponentListener,
                     clickedPoint[vertAxis] = imgY;
                     clickedPoint[axis] = sliceNumber;
                     fireSelectedPointMoved(holdingPointIndex, clickedPoint);
-                } else {
-                    if (holdingHorizontalSlice && !holdingVerticalSlice) {
-                        if (x < 0 || x >= w || y < 0 || y >= h)
-                            return;
-                        if (imgY != horizontalSlicePosition) {
-                            setHorizontalSlicePosition(imgY);
-                            fireOrthosliceNumberChanged(vertAxis, imgY);
-                        }
-                    } else if (holdingVerticalSlice && !holdingHorizontalSlice) {
-                        if (x < 0 || x >= w || y < 0 || y >= h)
-                            return;
-                        if (imgX != verticalSlicePosition) {
-                            setVerticalSlicePosition(imgX);
-                            fireOrthosliceNumberChanged(horizAxis, imgX);
-                        }
-                    } else if (holdingHorizontalSlice && holdingVerticalSlice) {
-                        if (x < 0 || x >= w || y < 0 || y >= h)
-                            return;
-                        if (imgX != verticalSlicePosition) {
-                            setVerticalSlicePosition(imgX);
-                            fireOrthosliceNumberChanged(horizAxis, imgX);
-                        }
-                        if (imgY != horizontalSlicePosition) {
-                            setHorizontalSlicePosition(imgY);
-                            fireOrthosliceNumberChanged(vertAxis, imgY);
-                        }
-                    } else if (holdingWindowRange) {
-                        float dx = (float) x - lastPoint[0];
-                        float dy = lastPoint[1] - (float) y;
-                        lastPoint[0] = x;
-                        lastPoint[1] = y;
-                        fireMappingRangeChanged(dx, dy);
-                    } else {
-                        if (geomTool != null) {
-                            geomTool.mouseDragged(e);
-                        }
+                } else if (holdingHorizontalSlice && !holdingVerticalSlice) {
+                    if (x < 0 || x >= w || y < 0 || y >= h)
+                        return;
+                    if (imgY != horizontalSlicePosition) {
+                        setHorizontalSlicePosition(imgY);
+                        fireOrthosliceNumberChanged(vertAxis, imgY);
                     }
+                } else if (holdingVerticalSlice && !holdingHorizontalSlice) {
+                    if (x < 0 || x >= w || y < 0 || y >= h)
+                        return;
+                    if (imgX != verticalSlicePosition) {
+                        setVerticalSlicePosition(imgX);
+                        fireOrthosliceNumberChanged(horizAxis, imgX);
+                    }
+                } else if (holdingHorizontalSlice && holdingVerticalSlice) {
+                    if (x < 0 || x >= w || y < 0 || y >= h)
+                        return;
+                    if (imgX != verticalSlicePosition) {
+                        setVerticalSlicePosition(imgX);
+                        fireOrthosliceNumberChanged(horizAxis, imgX);
+                    }
+                    if (imgY != horizontalSlicePosition) {
+                        setHorizontalSlicePosition(imgY);
+                        fireOrthosliceNumberChanged(vertAxis, imgY);
+                    }
+                } else if (holdingWindowRange) {
+                    float dx = (float) x - lastPoint[0];
+                    float dy = lastPoint[1] - (float) y;
+                    lastPoint[0] = x;
+                    lastPoint[1] = y;
+                    fireMappingRangeChanged(dx, dy);
+                } else if (paintingDevice != null) {
+                    paintingDevice.onMouseDragged(panelToImageCoordsHorizontal(x), panelToImageCoordsVertical(y), 1, overlayImage);
+                    paintingDevice.onMouseMoved(panelToImageCoordsHorizontal(x), panelToImageCoordsVertical(y), overlayCursorImage);
+                    paintingDevice.onPointChanged(axis, sliceNumber);
+//                    paintingDevice.onPointChanged(panelToImageIndices(x, y), axis, sliceNumber);
+                } else if (geomTool != null) {
+                    geomTool.mouseDragged(e);
                 }
                 break;
 
@@ -1277,10 +1318,8 @@ public class OrthosliceViewPanel extends ViewPanel implements ComponentListener,
                     lastPoint[0] = x;
                     lastPoint[1] = y;
                     fireMappingRangeChanged(dx, dy);
-                } else {
-                    if (geomTool != null) {
-                        geomTool.mouseDragged(e);
-                    }
+                } else if (geomTool != null) {
+                    geomTool.mouseDragged(e);
                 }
                 break;
         }
@@ -1320,6 +1359,10 @@ public class OrthosliceViewPanel extends ViewPanel implements ComponentListener,
         y = e.getY() - imagePosY;
         if (x < 0 || y < 0 || x >= w || y >= h) {
             this.setCursor(Cursor.getDefaultCursor());
+            if (paintingDevice != null) {
+                overlayCursorImage = new BufferedImage(overlayCursorImage.getWidth(), overlayCursorImage.getHeight(), overlayCursorImage.getType());
+                repaint();
+            }
             fireMouseLocationChanged(null);
             return;
         }
@@ -1341,35 +1384,35 @@ public class OrthosliceViewPanel extends ViewPanel implements ComponentListener,
                 } else if ((abs(x - scaledVerticalSlicePosition) > 2) && (abs(y - scaledHorizontalSlicePosition) <= 2)) {
                     this.setCursor(cp.getCustomMoveVertCursor());
                     //this.setCursor(cp.getCustomMoveVertCursorRotated(30.0f));
-                } else {
-                    if (geomTool != null) {
-                        this.setCursor(geomTool.getCursor());
-                        geomTool.mouseMoved(e);
-                    } else {
-                        this.setCursor(Cursor.getDefaultCursor());
+                } else if (paintingDevice != null) {
+                    paintingDevice.onMouseMoved(panelToImageCoordsHorizontal(x), panelToImageCoordsVertical(y), overlayCursorImage);
+                    Cursor cursor = paintingDevice.getCursor();
+                    if (cursor != null) {
+                        this.setCursor(cursor);
                     }
+                } else if (geomTool != null) {
+                    this.setCursor(geomTool.getCursor());
+                    geomTool.mouseMoved(e);
+                } else {
+                    this.setCursor(Cursor.getDefaultCursor());
                 }
             } else if (mode == MODE_CUSTOMSLICE) {
                 if (sqrt(pow(x - realImageCoordsToPanelHorizontal(customPlanePoint[horizAxis]), 2) + pow(y - realImageCoordsToPanelVertical(customPlanePoint[vertAxis]), 2)) <= customsliceCircleRadius) {
                     this.setCursor(cp.getCustomMoveCursor());
                 } else if (customSlicePath != null && Path2D.intersects(customSlicePath.getPathIterator(null), x - 2, y - 2, 4, 4)) {
                     this.setCursor(cp.getCustomRotateCursor());
+                } else if (geomTool != null) {
+                    this.setCursor(geomTool.getCursor());
+                    geomTool.mouseMoved(e);
                 } else {
-                    if (geomTool != null) {
-                        this.setCursor(geomTool.getCursor());
-                        geomTool.mouseMoved(e);
-                    } else {
-                        this.setCursor(Cursor.getDefaultCursor());
-                    }
+                    this.setCursor(Cursor.getDefaultCursor());
                 }
             }
+        } else if (geomTool != null) {
+            this.setCursor(geomTool.getCursor());
+            geomTool.mouseMoved(e);
         } else {
-            if (geomTool != null) {
-                this.setCursor(geomTool.getCursor());
-                geomTool.mouseMoved(e);
-            } else {
-                this.setCursor(Cursor.getDefaultCursor());
-            }
+            this.setCursor(Cursor.getDefaultCursor());
         }
     }
 
@@ -1640,6 +1683,8 @@ public class OrthosliceViewPanel extends ViewPanel implements ComponentListener,
     {
         this.overlayImage = image;
         this.overlayImageOpacity = opacity;
+        if (image != null)
+            this.overlayCursorImage = new BufferedImage(image.getWidth(), image.getHeight(), image.getType());
         repaint();
     }
 
@@ -1696,6 +1741,47 @@ public class OrthosliceViewPanel extends ViewPanel implements ComponentListener,
         }
     }
 
+//    @Override
+//    public void onPaintingDeviceStateChanged(ChangeEvent e)
+//    {
+//        Object src = e.getSource();
+//        if (src instanceof PaintingDevice) {
+////            System.out.println("painting device state changed todo:");
+//            repaint();
+////            PaintingDevice pd = (PaintingDevice) src;
+////            for (int i = 0; i < nPts; i++) {
+////                outPoints[i][horizAxis] = panelToImageCoordsHorizontal(gtPoints[i][0] - imagePosX);
+////                outPoints[i][vertAxis] = panelToImageCoordsVertical(gtPoints[i][1] - imagePosY);
+////                if (gtMetadata != null && gtMetadata.length == nPts && gtMetadata[i].getObject() instanceof Integer)
+////                    outPoints[i][axis] = (Integer) gtMetadata[i].getObject();
+////                else
+////                    outPoints[i][axis] = sliceNumber;
+////            }
+////            firePaintingDeviceChanged()
+//        }
+//    }
+//    @Override
+//    public void onPaintingDeviceRepaintNeeded()
+//    {
+//        repaint();
+//    }
+//    @Override
+//    public void setPaintingDevice(PaintingDevice pd)
+//    {
+//        if (this.paintingDevice != null) {
+//            this.paintingDevice.removeChangeListener(this);
+//            this.paintingDevice = null;
+//        }
+//
+//        this.paintingDevice = pd;
+//
+//        if (this.paintingDevice != null) {
+//            this.paintingDevice.addChangeListener(this);
+//        }
+//
+//        repaint();
+//
+//    }
     /**
      * @return the axis
      */
@@ -1743,7 +1829,7 @@ public class OrthosliceViewPanel extends ViewPanel implements ComponentListener,
     {
         this.sliceLinesMode = sliceLinesMode;
         this.sliceLineSize = sliceLineSize;
-        this.dash = new float[] {1.0f*sliceLineSize, 2.0f*sliceLineSize};
+        this.dash = new float[]{1.0f * sliceLineSize, 2.0f * sliceLineSize};
         this.dashedLine = new BasicStroke(sliceLineSize, BasicStroke.CAP_BUTT, BasicStroke.JOIN_BEVEL, 2.0f, dash, 0.f);
         this.solidLine = new BasicStroke(sliceLineSize, BasicStroke.CAP_BUTT, BasicStroke.JOIN_BEVEL, 2.0f);
         updateSliceLinesColors();

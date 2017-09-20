@@ -37,6 +37,7 @@
 package pl.edu.icm.visnow.lib.basic.viewers.FieldViewer3D.Geometry;
 
 import java.util.ArrayList;
+import org.apache.log4j.Logger;
 import pl.edu.icm.jscic.RegularField;
 
 /**
@@ -49,6 +50,7 @@ public class DependantPointDescriptor extends PointDescriptor
 
     private CalculablePoint cp = null;
     private RegularField field = null;
+    private static final Logger LOGGER = Logger.getLogger(DependantPointDescriptor.class);
 
     public DependantPointDescriptor(String s, CalculablePoint cp, RegularField field)
     {
@@ -67,12 +69,18 @@ public class DependantPointDescriptor extends PointDescriptor
     @Override
     public int[] getIndices()
     {
-        if (cp == null)
+        if (cp == null){
+            LOGGER.debug(getName() + " index cp is null");
             return null;
+        }
 
         float[] tmp = cp.getValue();
         if (tmp != null)
             return field.getIndices(tmp[0], tmp[1], tmp[2]);
+        else{
+            LOGGER.debug(getName() + " index cp.value is null");
+            float[] value = cp.getValue();
+        }
 
         return null;
     }
@@ -80,13 +88,18 @@ public class DependantPointDescriptor extends PointDescriptor
     @Override
     public void setIndices(int[] indices)
     {
+        LOGGER.debug("setting indices here is not recommended");
     }
 
     @Override
     public float[] getWorldCoords()
     {
-        if (cp == null)
+        if (cp == null){
+            System.out.println(getName() + " coords cp is null");
             return null;
+        }
+        if(cp.getValue() == null)
+        System.out.println(getName() + " coords cp.value is null");
 
         return cp.getValue();
     }
@@ -94,6 +107,7 @@ public class DependantPointDescriptor extends PointDescriptor
     @Override
     public void setWorldCoords(float[] coords)
     {
+        LOGGER.debug("setting coords here is not recommended");
     }
 
     @Override

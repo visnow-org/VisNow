@@ -36,6 +36,7 @@
  exception statement from your version. */
 package pl.edu.icm.visnow.lib.utils.painting;
 
+import java.awt.AlphaComposite;
 import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.event.MouseEvent;
@@ -50,8 +51,7 @@ import pl.edu.icm.visnow.lib.utils.ImageUtils;
 public class Brush extends PaintingDevice
 {
 
-    protected BufferedImage outImg;
-
+//    protected BufferedImage outImg;
     public static final int BRUSH_ROUND = 1;
     public static final int BRUSH_SQUARE = 2;
 
@@ -67,6 +67,7 @@ public class Brush extends PaintingDevice
     {
         ui = new BrushUI();
         this.type = type;
+//        this.size = size;
         this.size = size - 1;
     }
 
@@ -83,6 +84,7 @@ public class Brush extends PaintingDevice
     @Override
     public BufferedImage onMouseClicked(int x, int y, int button, int nClicks, BufferedImage cursorLayer)
     {
+//        firePaintingDeviceStateChanged();
         return null;
     }
 
@@ -91,43 +93,53 @@ public class Brush extends PaintingDevice
     {
         outImg = new BufferedImage(cursorLayer.getWidth(), cursorLayer.getHeight(), BufferedImage.TYPE_INT_ARGB);
         paintBackground(outImg);
-        if (button == MouseEvent.BUTTON1) {
+        if (button == MouseEvent.BUTTON1 && !isRubber) {
             paintOn(x, y, outImg, false);
             paintOn(x, y, cursorLayer, false);
-        } else if (button == MouseEvent.BUTTON3) {
+        } else if (button == MouseEvent.BUTTON3 || isRubber) {
             paintOn(x, y, outImg, true);
             paintOn(x, y, cursorLayer, true);
         }
+        firePaintingDeviceStateChanged();
+        firePaintingDeviceRepaintNeeded();
     }
 
     @Override
     public BufferedImage onMouseReleased(int x, int y, int button, BufferedImage cursorLayer)
     {
         paintCursorOn(x, y, cursorLayer);
+        firePaintingDeviceStateChanged();
+        firePaintingDeviceRepaintNeeded();
+        firePaintingDeviceDataProvicerOverlaysChanged();
         return outImg;
     }
 
     @Override
     public void onMouseDragged(int x, int y, int button, BufferedImage cursorLayer)
     {
-        if (button == MouseEvent.BUTTON1) {
+        if (button == MouseEvent.BUTTON1 && !isRubber) {
             paintOn(x, y, outImg, false);
             paintOn(x, y, cursorLayer, false);
-        } else if (button == MouseEvent.BUTTON3) {
+        } else if (button == MouseEvent.BUTTON3 || isRubber) {
             paintOn(x, y, outImg, true);
             paintOn(x, y, cursorLayer, true);
         }
+//        firePaintingDeviceStateChanged();
     }
 
     @Override
     public void onMouseMoved(int x, int y, BufferedImage cursorLayer)
     {
         paintCursorOn(x, y, cursorLayer);
+//        firePaintingDeviceStateChanged();
+        firePaintingDeviceRepaintNeeded();
     }
 
     @Override
     protected void paintOn(int x, int y, BufferedImage layer, boolean inverse)
     {
+        if (layer == null)
+            return;
         Graphics2D g = (Graphics2D) layer.getGraphics();
         Color oldColor = g.getColor();
 
@@ -157,11 +169,17 @@ public class Brush extends PaintingDevice
     @Override
     protected void paintCursorOn(int x, int y, BufferedImage layer)
     {
+        if (layer == null)
+            return;
         Graphics2D g = (Graphics2D) layer.getGraphics();
         Color oldColor = g.getColor();
+//        AlphaComposite c = (AlphaComposite) g.getComposite();
+//        g.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, 0.5f));
+//System.out.println("inBrush");
 
         g.setColor(getBgTransparencyColor());
         g.fillRect(0, 0, layer.getWidth(), layer.getHeight());
+//        g.drawImage(layer, x, y, null);
 
         int relx, rely;
         relx = x - (int) Math.floor((float) size / 2.0f);
@@ -178,6 +196,7 @@ public class Brush extends PaintingDevice
         }
         g.setColor(oldColor);
         ImageUtils.makeTransparent(layer, getBgTransparencyColor());
+//        g.setComposite(c);
     }
 
     public int getSize()
@@ -187,7 +206,9 @@ public class Brush extends PaintingDevice
 
     public void setSize(int size)
     {
+//        this.size = size;
         this.size = size - 1;
+        firePaintingDeviceRepaintNeeded();
     }
 
     public int getType()

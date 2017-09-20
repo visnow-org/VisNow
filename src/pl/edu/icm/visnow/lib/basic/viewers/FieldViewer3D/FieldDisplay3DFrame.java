@@ -49,6 +49,7 @@ import pl.edu.icm.visnow.geometries.viewer3d.Display3DPanel;
 import pl.edu.icm.visnow.lib.basic.viewers.FieldViewer3D.DataProvider.DataProvider;
 import pl.edu.icm.visnow.lib.basic.viewers.FieldViewer3D.Geometry.CalculableParams;
 import pl.edu.icm.visnow.lib.basic.viewers.FieldViewer3D.Geometry.GeometryParams;
+import pl.edu.icm.visnow.lib.basic.viewers.FieldViewer3D.Segmentation.SegmentationProviderParams;
 import pl.edu.icm.visnow.lib.basic.viewers.FieldViewer3D.TabbedUI.UITab;
 import pl.edu.icm.visnow.lib.basic.viewers.FieldViewer3D.ViewPanels.OrthosliceViewPanel;
 import pl.edu.icm.visnow.lib.basic.viewers.FieldViewer3D.ViewPanels.ViewPanel;
@@ -1347,6 +1348,15 @@ public final class FieldDisplay3DFrame extends javax.swing.JFrame {
         }
 
         viewsDataManager.setGeometryParams(gparams);
+    }
+    
+    public void setSegmentationParams(SegmentationProviderParams sparams)
+    {
+        if (viewsDataManager == null) {
+            return;
+        }
+
+        viewsDataManager.setSegmentationParams(sparams);
     }
 
     public void setCalculableParams(CalculableParams cparams) {

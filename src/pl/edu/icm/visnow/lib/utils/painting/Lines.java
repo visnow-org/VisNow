@@ -52,7 +52,6 @@ import pl.edu.icm.visnow.lib.utils.ImageUtils;
 public class Lines extends PaintingDevice
 {
 
-    protected BufferedImage outImg;
     Path2D.Float p = null;
     Path2D.Float oldp = null;
     Path2D.Float tmpp = null;
@@ -89,30 +88,38 @@ public class Lines extends PaintingDevice
                 p.moveTo(x, y);
                 start = false;
                 firstButton = button;
+            } else if (button == firstButton) {
+                oldp = (Path2D.Float) p.clone();
+                p.lineTo(x, y);
             } else {
-                if (button == firstButton) {
-                    oldp = (Path2D.Float) p.clone();
-                    p.lineTo(x, y);
-                } else {
-                    p = oldp;
-                    onMouseMoved(x, y, cursorLayer);
-                }
+                p = oldp;
+                onMouseMoved(x, y, cursorLayer);
             }
             return null;
 
         } else if (nClicks > 1) {
+//            outImg = new BufferedImage(cursorLayer.getWidth(), cursorLayer.getHeight(), BufferedImage.TYPE_INT_ARGB);
             start = true;
             firstButton = -1;
             p.closePath();
             paintBackground(cursorLayer);
-            if (button == MouseEvent.BUTTON1)
+            paintBackground(outImg);
+            if (button == MouseEvent.BUTTON1 && !isRubber) {
                 paintOn(x, y, outImg, false, true);
-            else if (button == MouseEvent.BUTTON3)
+//                if(sources.contains(SegmentationProvider.class))
+//                    paintOn(x, y, cursorLayer, false, true);
+            } else if (button == MouseEvent.BUTTON3 || isRubber) {
                 paintOn(x, y, outImg, true, true);
+//                if(sources.contains(SegmentationProvider.class))
+//                    paintOn(x, y, cursorLayer, true, true);
+            }
+            firePaintingDeviceStateChanged();
+            firePaintingDeviceDataProvicerOverlaysChanged();
 
             p = null;
             return outImg;
         }
+        firePaintingDeviceRepaintNeeded();
         return null;
     }
 
@@ -142,6 +149,7 @@ public class Lines extends PaintingDevice
         tmpp.lineTo(x, y);
         paintBackground(cursorLayer);
         paintCursorOn(x, y, cursorLayer);
+        firePaintingDeviceRepaintNeeded();
     }
 
     protected void paintOn(int x, int y, BufferedImage layer, boolean inverse, boolean fill)
@@ -169,7 +177,7 @@ public class Lines extends PaintingDevice
         Graphics2D g = (Graphics2D) layer.getGraphics();
         Color oldColor = g.getColor();
 
-        if (firstButton == MouseEvent.BUTTON3) {
+        if (firstButton == MouseEvent.BUTTON3 || isRubber) {
             g.setColor(Color.BLACK);
         } else if (firstButton == MouseEvent.BUTTON1) {
             g.setColor(color);

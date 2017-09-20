@@ -36,7 +36,6 @@
  obligated to do so.  If you do not wish to do so, delete this
  exception statement from your version. */
 //</editor-fold>
-
 package pl.edu.icm.visnow.lib.basic.viewers.FieldViewer3D.DataProvider;
 
 import java.awt.Color;
@@ -47,6 +46,7 @@ import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.render.RenderEventL
 import pl.edu.icm.visnow.lib.basic.viewers.FieldViewer3D.ViewPanels.OrthosliceNumberChangedEvent;
 import static org.apache.commons.math3.util.FastMath.*;
 import pl.edu.icm.visnow.datamaps.ColorMapManager;
+import pl.edu.icm.visnow.datamaps.colormap1d.DefaultColorMap1D;
 
 /**
  * @author Bartosz Borucki (babor@icm.edu.pl) University of Warsaw, Interdisciplinary Centre for
@@ -61,9 +61,9 @@ public class DataProviderParams
     private float[] upps = null;
     private float upp = 1.0f;
     private int[] orthosliceNumbers
-        = {
-            0, 0, 0
-        };
+            = {
+                0, 0, 0
+            };
     private int singleComponent = 0;
     private int sliceFillColor = (255 << 24);
     private float overlayOpacity = 0.5f;
@@ -75,48 +75,86 @@ public class DataProviderParams
     private boolean simpleOverlayInvert = false;
     private Color simpleOverlayColor = Color.RED;
     private float[] customPlanePoint
-        = {
-            0.0f, 0.0f, 0.0f
-        };
+            = {
+                0.0f, 0.0f, 0.0f
+            };
     private float[] customPlaneVector
-        = {
-            1.0f, 0.0f, 0.0f
-        };
+            = {
+                1.0f, 0.0f, 0.0f
+            };
     private float customPlaneUPPW = 1.0f;
     private float customPlaneUPPH = 1.0f;
     private boolean customPlaneInterpolation = true;
     private float[][] customPlaneExtents = null;
     private float[][] customPlaneBase = null;
     private float[] customOrthoPlanesPoint
-        = {
-            0.0f, 0.0f, 0.0f
-        };
+            = {
+                0.0f, 0.0f, 0.0f
+            };
     private float[][] customOrthoPlanesVectors
-        = {
-            {
-                1.0f, 0.0f, 0.0f
-            },
-            {
-                0.0f, -1.0f, 0.0f
-            },
-            {
-                0.0f, 0.0f, -1.0f
-            }
-        };
+            = {
+                {
+                    1.0f, 0.0f, 0.0f
+                },
+                {
+                    0.0f, -1.0f, 0.0f
+                },
+                {
+                    0.0f, 0.0f, -1.0f
+                }
+            };
+    private float[][] customOrthoPlaneBase0Vectors
+            = {
+                {0.0f, 1.0f, 0.0f},
+                {0.0f, 0.0f, -1.0f}
+            };
+    private float[][] customOrthoPlaneBase1Vectors
+            = {
+                {1.0f, 0.0f, 0.0f},
+                {0.0f, 0.0f, -1.0f}
+            };
+    private float[][] customOrthoPlaneBase2Vectors
+            = {
+                {1.0f, 0.0f, 0.0f},
+                {0.0f, 1.0f, 0.0f}
+            };
     private float[] customOrthoPlanesUPPWs
-        = {
-            1.0f, 1.0f, 1.0f
-        };
+            = {
+                1.0f, 1.0f, 1.0f
+            };
     private float[] customOrthoPlanesUPPHs
-        = {
-            1.0f, 1.0f, 1.0f
-        };
+            = {
+                1.0f, 1.0f, 1.0f
+            };
     private boolean customOrthoPlanesInterpolation = true;
     private float[][][] customOrthoPlanesExtents = new float[3][][];
-    private float[][][] customOrthoPlanesBase = new float[3][][];
+//    private float[][][] customOrthoPlanesBase = new float[3][][];
+    private float[][][] customOrthoPlanesBase
+            = {
+                {
+                    {0.0f, 1.0f, 0.0f},
+                    {0.0f, 0.0f, -1.0f}
+                },
+                {
+                    {1.0f, 0.0f, 0.0f},
+                    {0.0f, 0.0f, -1.0f}
+                },
+                {
+                    {1.0f, 0.0f, 0.0f},
+                    {0.0f, 1.0f, 0.0f}
+                }
+            };
     private DataMappingParams dmparams = new DataMappingParams();
     private float isolineThreshold = 0.5f;
     private float[] isolineThresholds = null;
+    private int overlayComponent = 0;
+    private boolean overlay;
+    private float overlayLow;
+    private float overlayUp;
+    private int overlayColorMapIndex = 0;
+    private DefaultColorMap1D overlayColorMap;
+    private float[][] customPlaneOrthoOrigin = new float[3][];
+    private float[][][] customOrthoPlaneBaseInField = new float[3][][];
 
     public DataProviderParams()
     {
@@ -157,9 +195,9 @@ public class DataProviderParams
     public float[] getOrthosliceRealPosition(int axis)
     {
         float[] out
-            = {
-                0.0f, 0.0f, 0.0f
-            };
+                = {
+                    0.0f, 0.0f, 0.0f
+                };
         if (dims == null)
             return out;
         if (axis < 0 || axis > 2)
@@ -669,9 +707,9 @@ public class DataProviderParams
     public void setCustomOrthoPlanesPoint(float[] point)
     {
         boolean[] changeMask
-            = {
-                false, false, false, false
-            };
+                = {
+                    false, false, false, false
+                };
         for (int i = 0; i < 3; i++) {
             if (point[i] != this.customOrthoPlanesPoint[i]) {
                 this.customOrthoPlanesPoint[i] = point[i];
@@ -696,9 +734,9 @@ public class DataProviderParams
     public void setCustomOrthoPlanesVector(int axis, float[] vector)
     {
         boolean[] changeMask
-            = {
-                false, false, false, false
-            };
+                = {
+                    false, false, false, false
+                };
         for (int i = 0; i < 3; i++) {
             if (this.customOrthoPlanesVectors[axis][i] != vector[i]) {
                 this.customOrthoPlanesVectors[axis][i] = vector[i];
@@ -712,12 +750,34 @@ public class DataProviderParams
         //        fireCustomOrthoPlaneChanged(axis, null);
     }
 
+    public void setCustomOrthoPlanesBase(float[][][] base)
+    {
+        boolean[] changeMask
+                = {
+                    false, false, false, false
+                };
+        for (int i = 0; i < 3; i++) {
+            for (int j = 0; j < 2; j++) {
+                for (int k = 0; k < 3; k++) {
+                    if (this.customOrthoPlanesBase[i][j][k] != base[i][j][k]) {
+                        this.customOrthoPlanesBase[i][j][k] = base[i][j][k];
+//                        changeMask[3] = true;
+                    }
+                }
+            }
+        }
+        //        changeMask[3] = true;
+        if (changeMask[3])
+            fireCustomOrthoPlaneChanged(-1, changeMask);
+        //        fireCustomOrthoPlaneChanged(axis, null);
+    }
+
     public void setCustomOrthoPlanesParams(float[] point, float[][] vectors)
     {
         boolean[] changeMask
-            = {
-                false, false, false, false
-            };
+                = {
+                    false, false, false, false
+                };
         for (int i = 0; i < 3; i++) {
             if (point[i] != this.customOrthoPlanesPoint[i]) {
                 this.customOrthoPlanesPoint[i] = point[i];
@@ -836,6 +896,40 @@ public class DataProviderParams
         this.simpleOverlayUp = up;
         fireOverlayChanged();
     }
+    public void setOverlay(boolean value)
+    {
+        this.overlay = value;
+        fireOverlayChanged();
+    }
+
+    public float getOverlayLow()
+    {
+        return overlayLow;
+    }
+
+    public float getOverlayUp()
+    {
+        return overlayUp;
+    }
+
+    public void setOverlayLow(float low)
+    {
+        this.overlayLow = low;
+        fireOverlayChanged();
+    }
+
+    public void setOverlayUp(float up)
+    {
+        this.overlayUp = up;
+        fireOverlayChanged();
+    }
+
+    public void setOverlayLowUp(float low, float up)
+    {
+        this.overlayLow = low;
+        this.overlayUp = up;
+        fireOverlayChanged();
+    }
 
     private void fireOverlayOpacityChanged()
     {
@@ -853,6 +947,35 @@ public class DataProviderParams
         for (DataProviderParamsListener listener : listeners) {
             listener.onOverlayChanged(new DataProviderParamsEvent(this));
         }
+    }
+
+    public void setOverlayComponent(int value)
+    {
+        this.overlayComponent = value;
+        fireOverlayChanged();
+    }
+
+    public int getOverlayComponent()
+    {
+        return overlayComponent;
+    }
+    
+    public void setOverlayColorMapIndex(int c)
+    {
+        this.overlayColorMapIndex = c;
+    }
+    
+    public int getOverlayColorMapIndex()
+    {
+        return overlayColorMapIndex;
+    }
+    
+    public void setOverlayColorMap(DefaultColorMap1D cm){
+        this.overlayColorMap = cm;
+    }
+ 
+    public DefaultColorMap1D getOverlayColorMap(){
+        return overlayColorMap;
     }
 
     public void setSimpleOverlayComponent(int value)
@@ -913,5 +1036,25 @@ public class DataProviderParams
     public void setDataMappingParams(DataMappingParams dmparams)
     {
         this.dmparams = dmparams;
+    }
+
+    public void setCustomOrthoPlaneOrigin(float[] tmp, int axis)
+    {
+        this.customPlaneOrthoOrigin[axis] = tmp;
+    }
+    
+    public float[] getCustomOrthoPlaneOrigin(int axis)
+    {
+        return customPlaneOrthoOrigin[axis];
+    }
+
+    public void setCustomOrthoPlaneBaseInField(float[][] b0, int axis)
+    {
+        this.customOrthoPlaneBaseInField[axis] = b0;
+    }
+    
+    public float[][] getCustomOrthoPlaneBaseInField(int axis)
+    {
+        return customOrthoPlaneBaseInField[axis];
     }
 }

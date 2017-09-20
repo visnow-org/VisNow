@@ -117,7 +117,7 @@ public abstract class CalculableParameter
 
     public PointDescriptor getLocationPoint()
     {
-        if (this.pointDescriptors == null || this.pointDescriptors.size() < getLocationPointIndex())
+        if (this.pointDescriptors == null || this.pointDescriptors.size() <= getLocationPointIndex())
             return null;
         return pointDescriptors.get(getLocationPointIndex());
     }

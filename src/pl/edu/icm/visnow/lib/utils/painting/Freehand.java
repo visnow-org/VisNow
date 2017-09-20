@@ -55,7 +55,7 @@ import pl.edu.icm.visnow.lib.utils.ImageUtils;
 public class Freehand extends PaintingDevice
 {
 
-    protected BufferedImage outImg;
+//    protected BufferedImage outImg;
     Path2D.Float p;
 
     public Freehand()
@@ -63,9 +63,9 @@ public class Freehand extends PaintingDevice
         ui = new FreehandUI();
         //cursor = new Cursor(Cursor.CROSSHAIR_CURSOR);
         cursor = Toolkit.getDefaultToolkit().createCustomCursor(
-            new ImageIcon(getClass().getResource("/pl/edu/icm/visnow/lib/utils/painting/crayon.gif")).getImage(),
-            new Point(0, 0),
-            "Crayon");
+                new ImageIcon(getClass().getResource("/pl/edu/icm/visnow/lib/utils/painting/crayon.gif")).getImage(),
+                new Point(0, 0),
+                "Crayon");
     }
 
     public Freehand(Color color, Color bgTranspColor, Color cursorColor)
@@ -73,9 +73,9 @@ public class Freehand extends PaintingDevice
         ui = new FreehandUI();
         //cursor = new Cursor(Cursor.CROSSHAIR_CURSOR);
         cursor = Toolkit.getDefaultToolkit().createCustomCursor(
-            new ImageIcon(getClass().getResource("/pl/edu/icm/visnow/lib/utils/painting/crayon.gif")).getImage(),
-            new Point(0, 0),
-            "Crayon");
+                new ImageIcon(getClass().getResource("/pl/edu/icm/visnow/lib/utils/painting/crayon.gif")).getImage(),
+                new Point(0, 0),
+                "Crayon");
         this.color = color;
         this.cursorColor = color;
         this.bgTransparencyColor = bgTranspColor;
@@ -94,13 +94,15 @@ public class Freehand extends PaintingDevice
         p = new Path2D.Float();
         p.moveTo(x, y);
         paintBackground(outImg);
-        if (button == MouseEvent.BUTTON1) {
+        if (button == MouseEvent.BUTTON1 && !isRubber) {
             paintOn(x, y, outImg, false, false);
             paintOn(x, y, cursorLayer, false, false);
-        } else if (button == MouseEvent.BUTTON3) {
+        } else if (button == MouseEvent.BUTTON3 || isRubber) {
             paintOn(x, y, outImg, true, false);
             paintOn(x, y, cursorLayer, true, false);
         }
+//        firePaintingDeviceStateChanged();
+        firePaintingDeviceRepaintNeeded();
     }
 
     @Override
@@ -108,12 +110,15 @@ public class Freehand extends PaintingDevice
     {
         p.lineTo(x, y);
         p.closePath();
-        if (button == MouseEvent.BUTTON1) {
+        if (button == MouseEvent.BUTTON1 && !isRubber) {
             paintOn(x, y, outImg, false, true);
-        } else if (button == MouseEvent.BUTTON3) {
+        } else if (button == MouseEvent.BUTTON3 || isRubber) {
             paintOn(x, y, outImg, true, true);
         }
         paintBackground(cursorLayer);
+        firePaintingDeviceStateChanged();
+        firePaintingDeviceRepaintNeeded();
+        firePaintingDeviceDataProvicerOverlaysChanged();
         return outImg;
     }
 
@@ -121,13 +126,15 @@ public class Freehand extends PaintingDevice
     public void onMouseDragged(int x, int y, int button, BufferedImage cursorLayer)
     {
         p.lineTo(x, y);
-        if (button == MouseEvent.BUTTON1) {
+        if (button == MouseEvent.BUTTON1 && !isRubber) {
             paintOn(x, y, outImg, false, false);
             paintOn(x, y, cursorLayer, false, false);
-        } else if (button == MouseEvent.BUTTON3) {
+        } else if (button == MouseEvent.BUTTON3 || isRubber) {
             paintOn(x, y, outImg, true, false);
             paintOn(x, y, cursorLayer, true, false);
         }
+        firePaintingDeviceRepaintNeeded();
+//        firePaintingDeviceStateChanged();
     }
 
     @Override

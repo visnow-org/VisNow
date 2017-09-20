@@ -44,6 +44,7 @@ import pl.edu.icm.jscic.RegularField;
 import pl.edu.icm.visnow.engine.core.InputEgg;
 import pl.edu.icm.visnow.engine.core.ModuleCore;
 import pl.edu.icm.visnow.engine.core.OutputEgg;
+import pl.edu.icm.visnow.lib.templates.visualization.modules.OutFieldVisualizationModule;
 import pl.edu.icm.visnow.lib.types.VNField;
 import pl.edu.icm.visnow.lib.types.VNIrregularField;
 import pl.edu.icm.visnow.lib.types.VNRegularField;
@@ -53,10 +54,10 @@ import pl.edu.icm.visnow.lib.utils.SwingInstancer;
  *
  ** @author Krzysztof S. Nowinski, University of Warsaw ICM
  */
-public class Threshold extends ModuleCore
+public class Threshold extends OutFieldVisualizationModule
 {
 
-    private GUI ui = null;
+    private GUI computeUI = null;
     private Core core = new Core();
     protected Params params;
     Field inField = null;
@@ -74,15 +75,14 @@ public class Threshold extends ModuleCore
                 startAction();
             }
         });
-        SwingInstancer.swingRunAndWait(new Runnable()
-        {
-            public void run()
-            {
-                ui = new GUI();
+        SwingInstancer.swingRunAndWait(new Runnable() {
+            public void run() {
+                computeUI = new GUI();
+                computeUI.setParams(params);
+                ui.addComputeGUI(computeUI);
+                setPanel(ui);
             }
         });
-        ui.setParams(params);
-        setPanel(ui);
     }
 
     @Override
@@ -96,12 +96,12 @@ public class Threshold extends ModuleCore
                 return;
             if (inFld != inField) {
                 inField = inFld;
-                ui.setInField(inField);
+                computeUI.setInField(inField);
                 core.setInField(inField);
             }
         } else {
             core.update();
-            Field outField = core.getOutField();
+            outField = core.getOutField();
             if (outField != null && outField instanceof RegularField) {
                 setOutputValue("outRegularField", new VNRegularField((RegularField) outField));
                 setOutputValue("outIrregularField", null);
@@ -112,6 +112,8 @@ public class Threshold extends ModuleCore
                 setOutputValue("outRegularField", null);
                 setOutputValue("outIrregularField", null);
             }
+            prepareOutputGeometry();
+            show();
         }
         fromGUI = false;
 
