@@ -212,28 +212,27 @@ public class Clipboard extends OutFieldVisualizationModule
     {
         Parameters p = parameters.getReadOnlyClone();
         notifyGUIs(p, false, false);
-        outField = get(p.get(SELECTED_FIELD_NAME));
-        if (outField == null || outField.getNComponents() < 1) {
+        Field tmpField = get(p.get(SELECTED_FIELD_NAME));
+        outField = null;
+        outRegularField = null;
+        outIrregularField = null;
+        if (tmpField == null || tmpField.getNComponents() < 1) {            
             setOutputValue("outRegularField", null);
             setOutputValue("outIrregularField", null);
-            outObj.clearAllGeometry();
-            outObj.clearGeometries2D();
         } else {
-            if (outField instanceof RegularField) {
-                setOutputValue("outRegularField", new VNRegularField((RegularField) outField));
-                setOutputValue("outIrregularField", null);
-            } else if (outField instanceof IrregularField) {
-                setOutputValue("outRegularField", null);
-                setOutputValue("outIrregularField", new VNIrregularField((IrregularField) outField));
-            }
             if (p.get(CREATE_GEOMETRIES)) {
-                prepareOutputGeometry();
-                show();
-            } else {
-                outObj.clearAllGeometry();
-                outObj.clearGeometries2D();
+                outField = tmpField;                
+            }
+            if (tmpField instanceof RegularField) {
+                setOutputValue("outRegularField", new VNRegularField((RegularField) tmpField));
+                setOutputValue("outIrregularField", null);
+            } else if (tmpField instanceof IrregularField) {
+                setOutputValue("outRegularField", null);
+                setOutputValue("outIrregularField", new VNIrregularField((IrregularField) tmpField));
             }
         }
+        prepareOutputGeometry();
+        show();
     }
 
     public static InputEgg[] inputEggs = null;
