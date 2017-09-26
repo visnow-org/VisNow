@@ -149,8 +149,19 @@ public abstract class OutFieldVisualizationModule extends VisualizationModule
 //        if (!presentationParamString.isEmpty()) {
         outObj.clearAllGeometry();
         outObj.clearGeometries2D();
-        if (outField == null)
+        if (outField == null) {
+            outRegularField = null;
+            outIrregularField = null;
+            SwingInstancer.swingRunAndWait(new Runnable()
+            {
+                @Override
+                public void run()
+                {
+                    ui.hidePresentation();
+                }
+            });
             return;
+        }
         if (irregularFieldGeometry != null)
             outObj.removeBgrColorListener(irregularFieldGeometry.getBackgroundColorListener());
         if (regularFieldGeometry != null)
