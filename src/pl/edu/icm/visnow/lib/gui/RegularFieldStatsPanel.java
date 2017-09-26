@@ -39,6 +39,8 @@ package pl.edu.icm.visnow.lib.gui;
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Graphics;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
 import javax.swing.JPanel;
 import static org.apache.commons.math3.util.FastMath.*;
 import org.apache.log4j.Logger;
@@ -59,8 +61,33 @@ public class RegularFieldStatsPanel extends javax.swing.JPanel
     {
 
         double[] histo = null;
+        double minValue, maxValue;
         boolean logScale = false;
+        int valueLinePosition = -1;
 
+        public GraphArea() {
+            //mouse listener for tooltip and line
+            addMouseMotionListener(new MouseAdapter()
+            {
+                @Override
+                public void mouseMoved(MouseEvent e)
+                {                    
+                    valueLinePosition = e.getX();
+                    repaint();
+                    //setToolTipText("<html>count: " + histogramValue + "<br/>at: [" + labels[0] + ", " + labels[1] + "]");
+                }
+            });        
+            
+            addMouseListener(new MouseAdapter() {
+                @Override
+                public void mouseExited(MouseEvent e) {
+                    valueLinePosition = -1;
+                    repaint();
+                }                                
+            });
+        }                
+
+        @Override
         public void paint(Graphics g)
         {
             if (histo != null) {
@@ -72,14 +99,18 @@ public class RegularFieldStatsPanel extends javax.swing.JPanel
                 g.setColor(Color.WHITE);
                 g.fillRect(0, 0, width, height);
                 double max = 0;
+                for (int i = 0; i < histo.length; i++) {
+                    if (max < histo[i])
+                        max = histo[i];
+                }
+                double norm = max/1000; //for log scale normalisation                
                 if (logScale) {
+                    max = 0;
                     for (int i = 0; i < histo.length; i++)
-                        if (max < log1p((double) histo[i]))
-                            max = log1p((double) histo[i]);
-                } else
-                    for (int i = 0; i < histo.length; i++)
-                        if (max < histo[i])
-                            max = histo[i];
+                        if (max < log1p((double) histo[i]/norm))
+                            max = log1p((double) histo[i]/norm);
+                } 
+                
                 max = (float) (height - 2 * margin) / (max + .01);
                 float d = (float) (width - 2 * margin) / histo.length;
                 g.setColor(Color.BLUE);
@@ -88,7 +119,7 @@ public class RegularFieldStatsPanel extends javax.swing.JPanel
                 if (logScale) {
                     for (int i = 0; i < histo.length; i++) {
                         xPoints[i] = (int) (i * d + margin);
-                        yPoints[i] = height - margin - (int) (max * log1p((double) histo[i]));
+                        yPoints[i] = height - margin - (int) (max * log1p((double) histo[i]/norm));
                     }
                 } else
                     for (int i = 0; i < histo.length; i++) {
@@ -96,13 +127,32 @@ public class RegularFieldStatsPanel extends javax.swing.JPanel
                         yPoints[i] = height - margin - (int) (max * histo[i]);
                     }
                 g.drawPolyline(xPoints, yPoints, histo.length);
+                
+                if(valueLinePosition > 0) {
+                    int dst,mdst=histo.length,mi=0;
+                    for (int i = 0; i < histo.length; i++) {
+                        dst = abs(valueLinePosition-xPoints[i]);
+                        if(dst < mdst) {
+                            mdst = dst;
+                            mi = i;
+                        }
+                    } 
+                    g.setColor(Color.RED);
+                    g.drawLine(xPoints[mi], height-margin, xPoints[mi], yPoints[mi]);
+                    g.fillOval(xPoints[mi]-3, yPoints[mi]-3, 6, 6);
+                    
+                    float xv = (float) (minValue+mi*(maxValue-minValue)/(binCount-1));
+                    setToolTipText("<html>at value: " + EngineeringFormattingUtils.format(xv) + "</html>");
+                }
             }
         }
 
-        public void setHisto(double[] histo, boolean logScale)
+        public void setHisto(double[] histo, boolean logScale, double minValue, double maxValue)
         {
             this.histo = histo;
             this.logScale = logScale;
+            this.minValue = minValue;
+            this.maxValue = maxValue;
             repaint();
         }
     }
@@ -192,7 +242,7 @@ public class RegularFieldStatsPanel extends javax.swing.JPanel
                 }
 
             valueHistogramPlot.setData(valueHistogramDownsized, logBox.isSelected(), schema.getComponentSchema(n).getMinValue(), schema.getComponentSchema(n).getMaxValue());
-            thrArea.setHisto(thrHistograms[n], logBox.isSelected());
+            thrArea.setHisto(thrHistograms[n], logBox.isSelected(), schema.getComponentSchema(n).getMinValue(), schema.getComponentSchema(n).getMaxValue());
             derivativeHistogramPlot.setData(derivHistogramDownsized, logBox.isSelected());
         }
     }

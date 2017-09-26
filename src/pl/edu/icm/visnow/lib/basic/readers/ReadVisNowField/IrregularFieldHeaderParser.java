@@ -274,7 +274,7 @@ public class IrregularFieldHeaderParser extends HeaderParser
                 line = nextLine();
             }
             if (isUserExtent)
-                irregularField.setPreferredExtents(user_extents);
+                irregularField.setPreferredExtents(irregularField.getPreferredExtents(), user_extents);
             Vector<String> tNames = new Vector<>();
             Vector<DataArrayType> tTypes = new Vector<>();
             Vector<Integer> tVlens = new Vector<>();
