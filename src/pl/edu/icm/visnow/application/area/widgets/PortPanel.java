@@ -64,6 +64,7 @@ import pl.edu.icm.visnow.system.swing.VNSwingUtils;
 import pl.edu.icm.visnow.system.swing.filechooser.VNFileChooser;
 import pl.edu.icm.visnow.system.utils.usermessage.Level;
 import pl.edu.icm.visnow.system.utils.usermessage.UserMessage;
+import pl.edu.icm.visnow.lib.basic.utilities.Clipboard.Clipboard;
 
 /**
  *
@@ -75,6 +76,7 @@ public class PortPanel extends javax.swing.JComponent
     //<editor-fold defaultstate="collapsed" desc=" PopupMenu ">
     private javax.swing.JMenuItem mbShowFullInfo;
     private javax.swing.JMenuItem mbShowContent;
+    private javax.swing.JMenuItem mbCopyToClipboard;
     private javax.swing.JMenuItem mbSaveBinaryData;
     private javax.swing.JMenuItem mbSaveASCIIData;
     private javax.swing.JMenuItem mbSaveSerializedData;
@@ -123,6 +125,11 @@ public class PortPanel extends javax.swing.JComponent
     //<editor-fold defaultstate="collapsed" desc=" ShowMenu ">
     public void showMenu()
     {
+       if (mbCopyToClipboard != null)
+            mbCopyToClipboard.setEnabled(port != null &&
+                port instanceof Output &&
+                ((Output) port).getData() != null &&
+                ((Output) port).getValue() instanceof VNField);
         if (mbSaveSerializedData != null)
             mbSaveSerializedData.setEnabled(port != null &&
                 port instanceof Output &&
@@ -189,6 +196,26 @@ public class PortPanel extends javax.swing.JComponent
                 }
             });
             popupMenu.add(mbShowContent);
+
+            popupMenu.add(new Separator());
+            
+            mbCopyToClipboard = new javax.swing.JMenuItem();
+            mbCopyToClipboard.setText("Copy to clipboard");
+            mbCopyToClipboard.addActionListener(new java.awt.event.ActionListener()
+            {
+                @Override
+                public void actionPerformed(java.awt.event.ActionEvent evt)
+                {
+                    if (getPort() instanceof Output) {
+                        Object obj = ((Output) getPort()).getValue();
+                        if (!(obj instanceof VNField)) 
+                            return;
+                        Clipboard.add((String)JOptionPane.showInputDialog(null, "Copy to clipboard as", ((VNField)obj).getField().getName()), 
+                                     ((VNField)obj).getField() );
+                    }
+                }
+            });
+            popupMenu.add(mbCopyToClipboard);
 
             popupMenu.add(new Separator());
 

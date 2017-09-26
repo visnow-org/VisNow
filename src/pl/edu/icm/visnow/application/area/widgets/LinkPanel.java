@@ -65,6 +65,7 @@ import pl.edu.icm.visnow.system.swing.VNSwingUtils;
 import pl.edu.icm.visnow.system.swing.filechooser.VNFileChooser;
 import pl.edu.icm.visnow.system.utils.usermessage.Level;
 import pl.edu.icm.visnow.system.utils.usermessage.UserMessage;
+import pl.edu.icm.visnow.lib.basic.utilities.Clipboard.Clipboard;
 
 /**
  *
@@ -130,6 +131,7 @@ public class LinkPanel extends JComponent implements SelectableAreaItem
     private javax.swing.JPopupMenu popupMenu;
     private javax.swing.JMenuItem mbSaveDataBinary;
     private javax.swing.JMenuItem mbSaveDataAscii;
+    private javax.swing.JMenuItem mbCopyToClipboard;
     private javax.swing.JMenuItem mbSaveDataSerialized;
 
     //</editor-fold>
@@ -235,6 +237,7 @@ public class LinkPanel extends JComponent implements SelectableAreaItem
         popupMenu.add(mbRemove);
 
         popupMenu.add(new JPopupMenu.Separator());
+
         mbShowContent = new javax.swing.JMenuItem();
         mbShowContent.setText("Show content");
         mbShowContent.addActionListener(new java.awt.event.ActionListener()
@@ -248,6 +251,25 @@ public class LinkPanel extends JComponent implements SelectableAreaItem
         popupMenu.add(mbShowContent);
 
         popupMenu.add(new JPopupMenu.Separator());
+
+        mbCopyToClipboard = new javax.swing.JMenuItem();
+        mbCopyToClipboard.setText("Copy to clipboard");
+        mbCopyToClipboard.addActionListener(new java.awt.event.ActionListener()
+        {
+            @Override
+            public void actionPerformed(java.awt.event.ActionEvent evt)
+            {
+                Object obj = getLink().getOutput().getValue();
+                if (obj == null || !(obj instanceof VNField))
+                    return;
+                Clipboard.add((String)JOptionPane.showInputDialog(null, "Copy to clipboard as", ((VNField)obj).getField().getName()), 
+                              ((VNField)obj).getField() );
+            }
+        });
+        popupMenu.add(mbCopyToClipboard);
+
+        popupMenu.add(new JPopupMenu.Separator());        
+        
         mbSaveDataSerialized = new javax.swing.JMenuItem();
         mbSaveDataSerialized.setEnabled(false);
         mbSaveDataSerialized.setText("Write field...");
@@ -260,6 +282,7 @@ public class LinkPanel extends JComponent implements SelectableAreaItem
             }
         });
         popupMenu.add(mbSaveDataSerialized);
+        
         mbSaveDataBinary = new javax.swing.JMenuItem();
         mbSaveDataBinary.setEnabled(false);
         mbSaveDataBinary.setText("Write VNF (binary)...");
@@ -294,7 +317,8 @@ public class LinkPanel extends JComponent implements SelectableAreaItem
     public void showMenu(Point p)
     {
         Object obj = getLink().getOutput().getValue();
-        mbSaveDataSerialized.setEnabled(obj != null && obj instanceof VNField);
+        mbCopyToClipboard.setEnabled(obj != null && obj instanceof VNField);
+        mbSaveDataSerialized.setEnabled(obj != null && obj instanceof VNField); 
         mbSaveDataBinary.setEnabled(obj != null && obj instanceof VNField);
         mbSaveDataAscii.setEnabled(obj != null && obj instanceof VNField);
         popupMenu.show(this, (int) p.getX(), (int) p.getY());
