@@ -55,6 +55,7 @@
         <core package="pl.edu.icm.visnow.lib.basic.utilities.Annotations"/>
         <core package="pl.edu.icm.visnow.lib.basic.filters.ComponentCalculator"/>
         <core package="pl.edu.icm.visnow.lib.basic.filters.CorrelationAnalysis"/>        
+        <core package="pl.edu.icm.visnow.lib.basic.utilities.Clipboard"/>        
     </folder>
     <folder name="geometry filters" autohelpfile="pl.edu.icm.visnow.lib.basic.filters.help_folder_geometry.html" autosort="yes">
         <core package="pl.edu.icm.visnow.lib.basic.filters.RadialCoordinates"/>
