@@ -51,7 +51,7 @@ public enum FieldWriterFileFormat
         @Override
         public String getDataFileExtension()
         {
-            return "ser";
+            return "vns";
         }
     },
     VNF_BINARY

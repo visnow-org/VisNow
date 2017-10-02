@@ -232,7 +232,7 @@ public class GUI extends javax.swing.JPanel
             fileChooser.setCurrentDirectory(new File(lastPath));
         FileNameExtensionFilter fieldFilter;
         if (serializedButton.isSelected()) {
-            fieldFilter = new FileNameExtensionFilter("VisNow Field files (serialized)", "ser", "SER");
+            fieldFilter = new FileNameExtensionFilter("VisNow Field files (serialized)", "vns", "VNS");
         } else {
             fieldFilter = new FileNameExtensionFilter("VisNow Field files (VNF)", "vnf", "VNF");
         }
@@ -243,7 +243,7 @@ public class GUI extends javax.swing.JPanel
             if (!serializedButton.isSelected()) {
                 path = VNFileChooser.filenameWithExtenstionAddedIfNecessary(fileChooser.getSelectedFile(), new FileNameExtensionFilter("", "vnf", "VNF"));
             } else {
-                path = VNFileChooser.filenameWithExtenstionAddedIfNecessary(fileChooser.getSelectedFile(), new FileNameExtensionFilter("", "ser", "SER"));
+                path = VNFileChooser.filenameWithExtenstionAddedIfNecessary(fileChooser.getSelectedFile(), new FileNameExtensionFilter("", "vns", "VNS"));
             }
             tfFileName.setText(path);
             lastPath = path.substring(0, path.lastIndexOf(File.separator));

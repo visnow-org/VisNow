@@ -363,7 +363,7 @@ public class LinkPanel extends JComponent implements SelectableAreaItem
         fileChooser.setCurrentDirectory(new File(VisNow.get().getMainConfig().getUsableDataPath(FieldWriter.class)));
         FileNameExtensionFilter fieldFilter;
         if (asSerialized) {
-            fieldFilter = new FileNameExtensionFilter("VisNow Field files (serialized)", "ser", "SER");
+            fieldFilter = new FileNameExtensionFilter("VisNow Field files (serialized)", "vns", "VNS");
         } else {
             fieldFilter = new FileNameExtensionFilter("VisNow Field files (VNF)", "vnf", "VNF");
         }
@@ -373,7 +373,7 @@ public class LinkPanel extends JComponent implements SelectableAreaItem
         if (returnVal == JFileChooser.APPROVE_OPTION) {
             String path;
             if (asSerialized) {
-                path = VNFileChooser.filenameWithExtenstionAddedIfNecessary(fileChooser.getSelectedFile(), new FileNameExtensionFilter("", "ser", "SER"));
+                path = VNFileChooser.filenameWithExtenstionAddedIfNecessary(fileChooser.getSelectedFile(), new FileNameExtensionFilter("", "vns", "VNS"));
             } else {
                 path = VNFileChooser.filenameWithExtenstionAddedIfNecessary(fileChooser.getSelectedFile(), new FileNameExtensionFilter("", "vnf", "VNF"));
             }
