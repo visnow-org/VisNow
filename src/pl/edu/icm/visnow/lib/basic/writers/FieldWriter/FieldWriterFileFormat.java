@@ -37,47 +37,69 @@
  exception statement from your version.
  */
 //</editor-fold>
-package pl.edu.icm.visnow.lib.utils.io;
-
-import java.io.PrintWriter;
-import javax.imageio.stream.FileImageOutputStream;
-import org.apache.log4j.Logger;
-import pl.edu.icm.jscic.Field;
-import pl.edu.icm.visnow.lib.basic.writers.FieldWriter.Params;
+package pl.edu.icm.visnow.lib.basic.writers.FieldWriter;
 
 /**
- *
- * @author Krzysztof S. Nowinski, University of Warsaw ICM
+ * File formats supported by field writer.
+ * 
+ * @author Piotr Wendykier, University of Warsaw, ICM
  */
-public abstract class FieldWriterCore
+public enum FieldWriterFileFormat
 {
-
-    public static final String dataTypes[]
-        = {
-            "boolean", "byte", "short", "integer", "float", "double"
-        };
-    protected Params params = new Params();
-    protected Field inField = null;
-    protected String fileName;
-    protected String genFileName;
-    protected String outFileName;
-    protected static final Logger LOGGER = Logger.getLogger(FieldWriterCore.class);
-    protected PrintWriter headerWriter;
-    protected PrintWriter contentWriter;
-    protected FileImageOutputStream contentOutput;
-    protected MemoryMappedFileWriter largeContentOutput;
-
-    public FieldWriterCore()
+    SERIALIZED
     {
+        @Override
+        public String getDataFileExtension()
+        {
+            return "vns";
+        }
+    },
+    VNF_BINARY
+    {
+        @Override
+        public String getHeaderFileExtension()
+        {
+            return "vnf";
+        }
+        
+        @Override
+        public String getDataFileExtension()
+        {
+            return "vnd";
+        }
+    },
+    VNF_ASCII {
+        @Override
+        public String getHeaderFileExtension()
+        {
+            return "vnf";
+        }
+        
+        @Override
+        public String getDataFileExtension()
+        {
+            return "txt";
+        }
+    };
+
+    /**
+     * Returns the extension of a header file.
+     *
+     * @return the extension of a header file.
+     */
+    public String getHeaderFileExtension()
+    {
+        return "";
     }
 
-    public FieldWriterCore(Field inField, Params params)
+    /**
+     * Returns the extension of a data file.
+     *
+     * @return the extension of a data file.
+     */
+    public String getDataFileExtension()
     {
-        this.inField = inField;
-        this.params = params;
-        fileName = params.getFileName();
+        return "";
     }
-
-    public abstract boolean writeField();
 
 }
