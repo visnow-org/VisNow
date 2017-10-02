@@ -122,25 +122,6 @@ public class MainMenu
         }
     };
 
-    private final static FileFilter vnsFilter = new FileFilter()
-    {
-        @Override
-        public boolean accept(File f)
-        {
-            if (f.isDirectory())
-                return true;
-            if (!f.isFile())
-                return false;
-            return (f.getName().toLowerCase().endsWith(".vns"));
-        }
-
-        @Override
-        public String getDescription()
-        {
-            return "VisNow application snapshot ( .vns)";
-        }
-    };
-
     private final static FileFilter vnFilter = new FileFilter()
     {
         @Override
@@ -182,7 +163,6 @@ public class MainMenu
         chooser.addFileFilter(vnFilter);
         chooser.addFileFilter(vnaFilter);
         chooser.addFileFilter(vnfFilter);
-        chooser.addFileFilter(vnsFilter);
         chooser.setFileFilter(vnFilter);
         //            chooser.setCurrentDirectory(new File(VisNow.get().getMainConfig().getVN2UserFolder()));
         boolean chosen = chooser.showDialog();//window);
@@ -231,7 +211,6 @@ public class MainMenu
         //        chooser.addChoosableFileFilter(vnFilter);
         //        chooser.addChoosableFileFilter(vnaFilter);
         //        chooser.addChoosableFileFilter(vnfFilter);
-        //        chooser.addChoosableFileFilter(vnsFilter);
         //        chooser.setFileFilter(vnFilter);
         //        chooser.setCurrentDirectory(new File(VisNow.get().getMainConfig().getVN2UserFolder()));
         //        int fileInt = chooser.showSaveDialog(window);
@@ -242,7 +221,6 @@ public class MainMenu
         chooser.addFileFilter(vnFilter);
         chooser.addFileFilter(vnaFilter);
         chooser.addFileFilter(vnfFilter);
-        chooser.addFileFilter(vnsFilter);
         chooser.setFileFilter(vnFilter);
         //chooser.setCurrentDirectory(new File(VisNow.get().getMainConfig().getVN2UserFolder()));
         boolean chosen = chooser.showDialog();

@@ -45,6 +45,7 @@ import java.io.EOFException;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileReader;
+import java.io.IOException;
 import java.net.URL;
 import java.net.URLConnection;
 import java.text.DecimalFormat;
@@ -54,6 +55,7 @@ import javax.imageio.stream.ImageInputStream;
 import javax.imageio.stream.MemoryCacheImageInputStream;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
+import org.apache.log4j.Logger;
 import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.jscic.RegularField;
 import pl.edu.icm.jscic.utils.MatrixMath;
@@ -63,19 +65,16 @@ import static pl.edu.icm.visnow.lib.basic.readers.VolumeReader.VolumeReaderShare
  *
  * @author Krzysztof S. Nowinski, University of Warsaw, ICM
  */
-public class RegularFieldReader
+public class VolumeReader
 {
 
     private float progress = 0;
+    protected static final Logger LOGGER = Logger.getLogger(VolumeReader.class);
 
-    /**
-     * Creates a new instance of VolumeReader
-     */
-    public RegularFieldReader()
+    public VolumeReader()
     {
     }
-   
-    
+
     public static RegularField readVolumefromURL(String fileName, int type, float[] origin, float[] scale)
     {
         URLConnection urlConnection;
@@ -85,8 +84,9 @@ public class RegularFieldReader
             url = new URL(fileName);
             urlConnection = url.openConnection();
             in = new MemoryCacheImageInputStream(urlConnection.getInputStream());
-        } catch (Exception e) {
-            System.out.println("could not open URL " + fileName);
+        } catch (IOException e) {
+            LOGGER.error("Error reading volume", e);
+            return null;
         }
         RegularField outField = null;
         int n = 0;
@@ -148,10 +148,10 @@ public class RegularFieldReader
                 }
             }
             in.close();
-        } catch (Exception e) {
-            System.out.println("could not read " + fileName);
-            System.out.println("" + e);
+        } catch (IOException e) {
+            LOGGER.error("Error reading volume", e);
             return null;
+
         }
         float[][] affine = new float[4][3];
         if (type == FROM_INDICES) {
@@ -196,10 +196,10 @@ public class RegularFieldReader
                 in = new DataInputStream(new GZIPInputStream(new FileInputStream(fileName)));
             else
                 in = new DataInputStream(new FileInputStream(fileName));
-        } catch (Exception e) {
-            System.out.println("could not read " + fileName);
-            System.out.println("" + e);
+        } catch (IOException e) {
+            LOGGER.error("Error reading volume", e);
             return null;
+
         }
         RegularField outField = null;
         int n = 0;
@@ -261,9 +261,8 @@ public class RegularFieldReader
                 }
             }
             in.close();
-        } catch (Exception e) {
-            System.out.println("could not read " + fileName);
-            System.out.println("" + e);
+        } catch (IOException e) {
+            LOGGER.error("Error reading volume", e);
             return null;
         }
         float[][] affine = new float[4][3];
@@ -354,10 +353,9 @@ public class RegularFieldReader
             outField = new RegularField(dims);
             outField.setAffine(affine);
             outField.addComponent(DataArray.create(data0, 1, componentName));
-        } catch (Exception e) {
-            System.out.println("could not read " + fileName);
-            System.out.println("" + e);
-            e.printStackTrace();
+        } catch (IOException e) {
+            LOGGER.error("Error reading volume", e);
+            return null;
         }
         return outField;
     }
@@ -374,9 +372,9 @@ public class RegularFieldReader
             in.read(data);
             outField = new RegularField(dims);
             outField.addComponent(DataArray.create(data, 1, "var"));
-        } catch (Exception e) {
-            System.out.println("could not read " + fileName);
-            System.out.println("" + e);
+        } catch (IOException e) {
+            LOGGER.error("Error reading volume", e);
+            return null;
         }
         return outField;
 
@@ -427,9 +425,9 @@ public class RegularFieldReader
             outField.setAffine(MatrixMath.computeAffineFromExtents(dims, pts));
             outField.setScale(params.getScale());
             outField.addComponent(DataArray.create(data0, 1, componentName));
-        } catch (Exception e) {
-            System.out.println("could not read " + fileName);
-            System.out.println("" + e);
+        } catch (IOException e) {
+            LOGGER.error("Error reading volume", e);
+            return null;
         }
         return outField;
     }

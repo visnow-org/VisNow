@@ -63,7 +63,7 @@ public class GUI extends JPanel //implements VariablePresentation
     public GUI()
     {
         initComponents();
-        fileChooser.setFileFilter(new FileNameExtensionFilter("Field reader", "Field file", "vnf", "VNF"));
+        fileChooser.setFileFilter(new FileNameExtensionFilter("VisNow Field files", "vns", "VNS", "vnf", "VNF"));
     }
 
     
