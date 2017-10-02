@@ -1,3 +1,4 @@
+//<editor-fold defaultstate="collapsed" desc=" License ">
 /* VisNow
  Copyright (C) 2006-2013 University of Warsaw, ICM
 
@@ -34,75 +35,18 @@
  this exception to your version of the library, but you are not
  obligated to do so.  If you do not wish to do so, delete this
  exception statement from your version. */
+//</editor-fold>
 package pl.edu.icm.visnow.lib.basic.writers.FieldWriter;
 
-import pl.edu.icm.visnow.engine.core.ParameterEgg;
-import pl.edu.icm.visnow.engine.core.ParameterType;
-import pl.edu.icm.visnow.engine.core.Parameters;
+import pl.edu.icm.visnow.engine.core.ParameterName;
 
 /**
  *
- ** @author Krzysztof S. Nowinski, University of Warsaw ICM
+ * @author Piotr Wendykier, University of Warsaw, ICM
  */
-public class Params extends Parameters
+public class FieldWriterShared
 {
-
-    private static ParameterEgg[] eggs = new ParameterEgg[]{
-        new ParameterEgg<String>(String.class, "fileName", ParameterType.dependent, ""),
-        new ParameterEgg<Boolean>(Boolean.class, "ascii", ParameterType.dependent, false),
-        new ParameterEgg<Boolean>(Boolean.class, "singleFile", ParameterType.dependent, false),
-        new ParameterEgg<Boolean>(Boolean.class, "AVS", ParameterType.dependent, false),};
-
-    public Params()
-    {
-        super(eggs);
-    }
-
-    public Params(String path, boolean ascii, boolean avsFormat)
-    {
-        super(eggs);
-        setFileName(path);
-        setAscii(ascii);
-        setAVS(avsFormat);
-    }
-
-    public String getFileName()
-    {
-        return (String) getValue("fileName");
-    }
-
-    public void setFileName(String fileName)
-    {
-        setValue("fileName", fileName);
-    }
-
-    public boolean isAscii()
-    {
-        return (Boolean) getValue("ascii");
-    }
-
-    public void setAscii(boolean ascii)
-    {
-        setValue("ascii", ascii);
-    }
-
-    public boolean isSingleFile()
-    {
-        return (Boolean) getValue("singleFile");
-    }
-
-    public void setSingleFile(boolean singleFile)
-    {
-        setValue("singleFile", singleFile);
-    }
-
-    public boolean isAVS()
-    {
-        return (Boolean) getValue("AVS");
-    }
-
-    public void setAVS(boolean AVS)
-    {
-        setValue("AVS", AVS);
-    }
+    public static final ParameterName<String> FILENAME = new ParameterName("File name");
+    public static final ParameterName<FieldWriterFileFormat> FIELDFORMAT = new ParameterName("Field format");
 }
+

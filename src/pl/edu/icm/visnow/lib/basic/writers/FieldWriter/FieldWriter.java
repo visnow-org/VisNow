@@ -38,16 +38,22 @@
 //</editor-fold>
 package pl.edu.icm.visnow.lib.basic.writers.FieldWriter;
 
-import javax.swing.event.ChangeEvent;
-import javax.swing.event.ChangeListener;
+import java.nio.file.FileSystemException;
 import pl.edu.icm.jscic.Field;
-import pl.edu.icm.jscic.RegularField;
 import pl.edu.icm.visnow.engine.core.InputEgg;
 import pl.edu.icm.visnow.engine.core.LinkFace;
 import pl.edu.icm.visnow.engine.core.ModuleCore;
 import pl.edu.icm.visnow.engine.core.OutputEgg;
+import pl.edu.icm.visnow.engine.core.Parameter;
+import pl.edu.icm.visnow.engine.core.ParameterChangeListener;
+import pl.edu.icm.visnow.engine.core.Parameters;
+import static pl.edu.icm.visnow.lib.basic.writers.FieldWriter.FieldWriterShared.*;
 import pl.edu.icm.visnow.lib.types.VNField;
 import pl.edu.icm.visnow.lib.utils.SwingInstancer;
+import pl.edu.icm.visnow.lib.utils.io.VisNowFieldWriter;
+import pl.edu.icm.visnow.system.main.VisNow;
+import pl.edu.icm.visnow.system.utils.usermessage.Level;
+import pl.edu.icm.visnow.system.utils.usermessage.UserMessage;
 
 /**
  *
@@ -58,63 +64,81 @@ public class FieldWriter extends ModuleCore
 
     public static InputEgg[] inputEggs = null;
     public static OutputEgg[] outputEggs = null;
-    private FieldWriterCore core;
-
     private GUI ui = null;
-    protected Params params;
-
-    private boolean fromParams = false;
+    protected Field inField;
 
     public FieldWriter()
     {
-        parameters = params = new Params();
-        core = new FieldWriterCore(params);
-
-        params.addChangeListener(new ChangeListener()
+        parameters.addParameterChangelistener(new ParameterChangeListener()
         {
             @Override
-            public void stateChanged(ChangeEvent evt)
+            public void parameterChanged(String name)
             {
-                fromParams = true;
                 startAction();
             }
         });
-
         SwingInstancer.swingRunAndWait(new Runnable()
         {
+
+            @Override
             public void run()
             {
                 ui = new GUI();
+                setPanel(ui);
+                ui.setParameters(parameters);
             }
         });
-        ui.setParams(params);
-        setPanel(ui);
+
+    }
+
+    @Override
+    protected Parameter[] createDefaultParameters()
+    {
+        return new Parameter[]{
+            new Parameter<>(FILENAME, ""),
+            new Parameter<>(FIELDFORMAT, FieldWriterFileFormat.SERIALIZED)
+        };
+    }
+
+    @Override
+    protected void notifySwingGUIs(pl.edu.icm.visnow.engine.core.ParameterProxy clonedParameterProxy, boolean resetFully, boolean setRunButtonPending)
+    {
+        ui.updateGUI(clonedParameterProxy);
     }
 
     @Override
     public void onActive()
     {
-        //processing only if triggered from gui
-        if (fromParams) {
-            if (getInputFirstValue("inField") != null) {
-                Field inField = ((VNField) getInputFirstValue("inField")).getField();
-                if (inField instanceof RegularField) {
-                    core.setInField((RegularField) inField);
-                    core.recalculate();
-                    //TODO: show result message
-                    //                    if (result) {
-                    //                        VisNow.get().userMessageSend(FieldWriter.this, "Field successfully written", "", Level.INFO);
-                    //                    } else {
-                    //                        VisNow.get().userMessageSend(FieldWriter.this, "Error writing field", "", Level.ERROR);
-                    //                    }
+        if (getInputFirstValue("inField") != null) {
+            Field newField = ((VNField) getInputFirstValue("inField")).getField();
+            boolean isDifferentField = !isFromVNA() && (inField == null || inField.getTimestamp() != newField.getTimestamp());
+            inField = newField;
+
+            Parameters p = parameters.getReadOnlyClone();
+
+            notifyGUIs(p, isFromVNA() || isDifferentField, true);
+
+            String outFileName = p.get(FILENAME);
+            if (outFileName != null && !outFileName.isEmpty()) {
+
+                FieldWriterFileFormat format = p.get(FIELDFORMAT);
+                if (VisNowFieldWriter.canWriteToOutputFile(outFileName, format)) {
+                    try {
+                        VisNowFieldWriter.writeField(inField, p.get(FILENAME), p.get(FIELDFORMAT), true);
+                        VisNow.get().userMessageSend(new UserMessage("VisNow", "", "Field successfully written", "", Level.INFO));
+                    } catch (FileSystemException ex) {
+                        VisNow.get().userMessageSend(new UserMessage("VisNow", "", "Error writing field", "", Level.ERROR));
+                    }
+                } else {
+                    VisNow.get().userMessageSend(new UserMessage("VisNow", "", "Error writing field", "", Level.ERROR));
                 }
             }
         }
-        fromParams = false;
     }
 
     @Override
-    public void onInputAttach(LinkFace link)
+    public void onInputAttach(LinkFace link
+    )
     {
         onActive();
     }

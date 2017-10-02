@@ -44,6 +44,7 @@ import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.Point;
 import java.io.File;
+import java.nio.file.FileSystemException;
 import java.util.Vector;
 import javax.swing.JComponent;
 import javax.swing.JFileChooser;
@@ -55,6 +56,7 @@ import pl.edu.icm.visnow.application.area.Quad;
 import pl.edu.icm.visnow.application.area.SelectableAreaItem;
 import pl.edu.icm.visnow.engine.core.Link;
 import pl.edu.icm.visnow.lib.basic.writers.FieldWriter.FieldWriter;
+import pl.edu.icm.visnow.lib.basic.writers.FieldWriter.FieldWriterFileFormat;
 import pl.edu.icm.visnow.lib.types.VNField;
 import pl.edu.icm.visnow.lib.utils.io.VisNowFieldWriter;
 import pl.edu.icm.visnow.system.framework.MainWindow;
@@ -130,6 +132,7 @@ public class LinkPanel extends JComponent implements SelectableAreaItem
     private javax.swing.JMenuItem mbSaveDataBinary;
     private javax.swing.JMenuItem mbSaveDataAscii;
     private javax.swing.JMenuItem mbCopyToClipboard;
+    private javax.swing.JMenuItem mbSaveDataSerialized;
 
     //</editor-fold>
     //<editor-fold defaultstate="collapsed" desc=" Painting, Collision ">
@@ -266,31 +269,44 @@ public class LinkPanel extends JComponent implements SelectableAreaItem
         popupMenu.add(mbCopyToClipboard);
 
         popupMenu.add(new JPopupMenu.Separator());        
-                
+        
+        mbSaveDataSerialized = new javax.swing.JMenuItem();
+        mbSaveDataSerialized.setEnabled(false);
+        mbSaveDataSerialized.setText("Write field...");
+        mbSaveDataSerialized.addActionListener(new java.awt.event.ActionListener()
+        {
+            @Override
+            public void actionPerformed(java.awt.event.ActionEvent evt)
+            {
+                menuSaveField(true, false);
+            }
+        });
+        popupMenu.add(mbSaveDataSerialized);
+        
         mbSaveDataBinary = new javax.swing.JMenuItem();
-        mbSaveDataBinary.setText("Write field (binary)...");
+        mbSaveDataBinary.setEnabled(false);
+        mbSaveDataBinary.setText("Write VNF (binary)...");
         mbSaveDataBinary.addActionListener(new java.awt.event.ActionListener()
         {
             @Override
             public void actionPerformed(java.awt.event.ActionEvent evt)
             {
-                menuSaveField(false);
+                menuSaveField(false, false);
             }
         });
-        mbSaveDataBinary.setEnabled(false);
-        popupMenu.add(mbSaveDataBinary);
 
+        popupMenu.add(mbSaveDataBinary);
         mbSaveDataAscii = new javax.swing.JMenuItem();
-        mbSaveDataAscii.setText("Write field (ASCII)...");
+        mbSaveDataAscii.setEnabled(false);
+        mbSaveDataAscii.setText("Write VNF (ASCII)...");
         mbSaveDataAscii.addActionListener(new java.awt.event.ActionListener()
         {
             @Override
             public void actionPerformed(java.awt.event.ActionEvent evt)
             {
-                menuSaveField(true);
+                menuSaveField(false, true);
             }
         });
-        mbSaveDataAscii.setEnabled(false);
         popupMenu.add(mbSaveDataAscii);
 
         this.add(new JLabel("INIT"));
@@ -302,6 +318,7 @@ public class LinkPanel extends JComponent implements SelectableAreaItem
     {
         Object obj = getLink().getOutput().getValue();
         mbCopyToClipboard.setEnabled(obj != null && obj instanceof VNField);
+        mbSaveDataSerialized.setEnabled(obj != null && obj instanceof VNField); 
         mbSaveDataBinary.setEnabled(obj != null && obj instanceof VNField);
         mbSaveDataAscii.setEnabled(obj != null && obj instanceof VNField);
         popupMenu.show(this, (int) p.getX(), (int) p.getY());
@@ -326,7 +343,7 @@ public class LinkPanel extends JComponent implements SelectableAreaItem
         MainWindow.getInfoFrame().showRefreshingContent(getLocationOnScreen().x, getLocationOnScreen().y, getLink().getOutput());
     }
 
-    private void menuSaveField(boolean asAscii)
+    private void menuSaveField(boolean asSerialized, boolean asAscii)
     {
         Object obj = getLink().getOutput().getValue();
         if (!(obj instanceof VNField)) {
@@ -336,7 +353,7 @@ public class LinkPanel extends JComponent implements SelectableAreaItem
         if (asAscii && ((VNField) obj).getField().getNNodes() > 10000) {
             if (JOptionPane.showConfirmDialog(null,
                                               "Writing large field in ASCII form is not particularly efficient. " +
-                                               "Proceed anyway?",
+                                              "Proceed anyway?",
                                               "choose one", JOptionPane.YES_NO_OPTION) == JOptionPane.NO_OPTION) {
                 return;
             }
@@ -344,15 +361,31 @@ public class LinkPanel extends JComponent implements SelectableAreaItem
 
         JFileChooser fileChooser = new JFileChooser();
         fileChooser.setCurrentDirectory(new File(VisNow.get().getMainConfig().getUsableDataPath(FieldWriter.class)));
-        FileNameExtensionFilter fieldFilter = new FileNameExtensionFilter("VisNow Field files", "vnf", "VNF");
+        FileNameExtensionFilter fieldFilter;
+        if (asSerialized) {
+            fieldFilter = new FileNameExtensionFilter("VisNow Field files (serialized)", "vns", "VNS");
+        } else {
+            fieldFilter = new FileNameExtensionFilter("VisNow Field files (VNF)", "vnf", "VNF");
+        }
         fileChooser.setFileFilter(fieldFilter);
 
         int returnVal = fileChooser.showSaveDialog(null);
         if (returnVal == JFileChooser.APPROVE_OPTION) {
-            String path = VNFileChooser.filenameWithExtenstionAddedIfNecessary(fileChooser.getSelectedFile(), new FileNameExtensionFilter("", "vnf", "VNF"));
+            String path;
+            if (asSerialized) {
+                path = VNFileChooser.filenameWithExtenstionAddedIfNecessary(fileChooser.getSelectedFile(), new FileNameExtensionFilter("", "vns", "VNS"));
+            } else {
+                path = VNFileChooser.filenameWithExtenstionAddedIfNecessary(fileChooser.getSelectedFile(), new FileNameExtensionFilter("", "vnf", "VNF"));
+            }
             VisNow.get().getMainConfig().setLastDataPath(path.substring(0, path.lastIndexOf(File.separator)), FieldWriter.class);
-            if (VisNowFieldWriter.writeField(((VNField) obj).getField(), path, asAscii, false)) {
-                VisNow.get().userMessageSend(new UserMessage("VisNow", "", "Field successfully written", "", Level.INFO));
+            FieldWriterFileFormat format = asSerialized ? FieldWriterFileFormat.SERIALIZED : (asAscii ? FieldWriterFileFormat.VNF_ASCII : FieldWriterFileFormat.VNF_BINARY);
+            if (VisNowFieldWriter.canWriteToOutputFile(path, format)) {
+                try {
+                    VisNowFieldWriter.writeField(((VNField) obj).getField(), path, format, true);
+                    VisNow.get().userMessageSend(new UserMessage("VisNow", "", "Field successfully written", "", Level.INFO));
+                } catch (FileSystemException ex) {
+                    VisNow.get().userMessageSend(new UserMessage("VisNow", "", "Error writing field", "", Level.ERROR));
+                }
             } else {
                 VisNow.get().userMessageSend(new UserMessage("VisNow", "", "Error writing field", "", Level.ERROR));
             }
