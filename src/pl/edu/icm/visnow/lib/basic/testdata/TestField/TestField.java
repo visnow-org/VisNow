@@ -37,6 +37,7 @@
  exception statement from your version.
  */
 //</editor-fold>
+
 package pl.edu.icm.visnow.lib.basic.testdata.TestField;
 
 import pl.edu.icm.visnow.engine.core.ProgressAgent;
@@ -57,10 +58,11 @@ import pl.edu.icm.visnow.engine.core.Parameters;
 import static pl.edu.icm.visnow.lib.basic.testdata.TestField.TestFieldShared.*;
 import static org.apache.commons.math3.util.FastMath.*;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
-import pl.edu.icm.jscic.utils.FieldUtils;
 import pl.edu.icm.visnow.geometries.parameters.RenderingParams;
 import static pl.edu.icm.visnow.lib.basic.testdata.TestField.TestFieldShared.GeometryType.*;
 import pl.edu.icm.visnow.lib.types.VNIrregularField;
+import pl.edu.icm.jscic.utils.FieldUtils;
+
 
 /**
  * @author Krzysztof S. Nowinski (know@icm.edu.pl)
@@ -272,21 +274,30 @@ public class TestField extends OutFieldVisualizationModule
         } else {
             createTestRegularField(p.get(NUMBER_OF_DIMENSIONS), resolution, selectedComponents,
                                    VisNow.availableProcessors(), progressAgent);
-            setOutputValue("outRegularField", new VNRegularField(outRegularField));
+            if (p.get(STRUCT_TYPE) == StructureType.REGULAR) {
+                outField = outRegularField;
+                setOutputValue("outRegularField", new VNRegularField(outRegularField));
+                setOutputValue("outIrregularField", null);
+            }
             if (p.get(STRUCT_TYPE) == StructureType.IRREGULAR) {
-                outIrregularField = FieldUtils.convertToIrregular(outRegularField);
+                outField = outIrregularField = FieldUtils.convertToIrregular(outRegularField);
                 FieldUtils.convertNodeDataToCellData(outIrregularField);
                 setOutputValue("outIrregularField", new VNIrregularField(outIrregularField));
+                setOutputValue("outRegularField", null);
             }
             if (p.get(STRUCT_TYPE) == StructureType.TRIANGULATED) {
-                outIrregularField = outRegularField.getTriangulated();
+                outField = outIrregularField = outRegularField.getTriangulated();
                 FieldUtils.convertNodeDataToCellData(outIrregularField);
                 setOutputValue("outIrregularField", new VNIrregularField(outIrregularField));
+                setOutputValue("outRegularField", null);
             }
         }
         if (p.get(NUMBER_OF_DIMENSIONS) == 2) {
-            presentationParams.getRenderingParams().setShadingMode(RenderingParams.UNSHADED);
             presentationParams.getRenderingParams().setDisplayMode(RenderingParams.SURFACE | RenderingParams.IMAGE);
+            if (parameters.get(GEOMETRY) != SPHERICAL_GEOM) 
+                presentationParams.getRenderingParams().setShadingMode(RenderingParams.UNSHADED);
+            else 
+                presentationParams.getRenderingParams().setShadingMode(RenderingParams.GOURAUD_SHADED);
         }
         if (p.get(NUMBER_OF_DIMENSIONS) == 1)
             presentationParams.getRenderingParams().setDisplayMode(RenderingParams.EDGES);
