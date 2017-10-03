@@ -39,6 +39,7 @@
 
 package pl.edu.icm.visnow.lib.basic.filters.GeometricCrop;
 
+import java.awt.Color;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
 import pl.edu.icm.jscic.Field;
 import pl.edu.icm.jscic.IrregularField;
@@ -47,6 +48,8 @@ import pl.edu.icm.visnow.engine.core.InputEgg;
 import pl.edu.icm.visnow.engine.core.OutputEgg;
 import pl.edu.icm.visnow.engine.core.Parameter;
 import pl.edu.icm.visnow.engine.core.ParameterChangeListener;
+import pl.edu.icm.visnow.geometries.events.ColorEvent;
+import pl.edu.icm.visnow.geometries.events.ColorListener;
 import pl.edu.icm.visnow.lib.templates.visualization.modules.OutFieldVisualizationModule;
 import pl.edu.icm.visnow.lib.types.VNField;
 import pl.edu.icm.visnow.lib.utils.SwingInstancer;
@@ -74,8 +77,6 @@ import static pl.edu.icm.visnow.lib.utils.field.subsetting.GeometricSubsetParams
  */
 public class GeometricCrop extends OutFieldVisualizationModule
 {
-
-    
     public static InputEgg[]  inputEggs = null;
     public static OutputEgg[] outputEggs = null;
     
@@ -93,6 +94,17 @@ public class GeometricCrop extends OutFieldVisualizationModule
     
     public GeometricCrop()
     {
+        backGroundColorListener = new ColorListener()
+        {
+            @Override
+            public void colorChoosen(ColorEvent e) {
+                Color bgr = e.getSelectedColor();
+                float[] bgrF = new float[4];
+                bgr.getColorComponents(bgrF);
+                if (glyph != null)
+                    glyph.setColors(bgrF[0] + bgrF[1] + bgrF[2] > 1.5);
+            }
+        };
         type        = BOX;
         glyph       = new InteractiveGlyph(type);
         glyphParams = glyph.getParams();
@@ -130,7 +142,6 @@ public class GeometricCrop extends OutFieldVisualizationModule
                 setPanel(ui);
             }
         });
-//        glyph.addParameterChangelistener(glyphListener);
         outObj.addNode(glyph);
     }   
 

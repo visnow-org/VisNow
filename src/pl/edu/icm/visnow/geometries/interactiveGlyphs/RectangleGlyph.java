@@ -74,6 +74,8 @@ public class RectangleGlyph extends Glyph
         lines.setColorIndices(0, new int[]      { 0,  0,  0,  0,  1,  1,  1,  1});
         lines.setCapability(GeometryArray.ALLOW_COORDINATE_READ);
         lines.setCapability(GeometryArray.ALLOW_COORDINATE_WRITE);
+        lines.setCapability(GeometryArray.ALLOW_COLOR_READ);
+        lines.setCapability(GeometryArray.ALLOW_COLOR_WRITE);
         lines.setCoordinates(0, glyphVerts);
         lines.setColors(0, lineColors);
         lineShape.addGeometry(lines);
@@ -83,6 +85,9 @@ public class RectangleGlyph extends Glyph
     @Override
     public void update()
     {
+        for (int i = 0; i < 2; i++) 
+            for (int j = 0; j < 3; j++) 
+                lineColors[3 * i + j] = currentColors[2 - i][j];
         for (int i = 0; i < 2; i++) {
             float c = params.center[i];
             float u = params.uScale * params.u[i];
@@ -96,5 +101,6 @@ public class RectangleGlyph extends Glyph
             
         }
         lines.setCoordinates(0, glyphVerts);
+        lines.setColors(0, lineColors);
     }
 }

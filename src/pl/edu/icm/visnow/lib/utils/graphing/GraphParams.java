@@ -80,6 +80,7 @@ public class GraphParams extends Parameters
     public static final String VALUE_RANGE = "value range";
     public static final String DRAW_FRAME = "draw frame";
     public static final String FILL_RECT = "fill rectangle";
+    public static final String EFFECTIVE_BGR_COLOR = "effective background color";
     public static final String BGR_COLOR = "background color";
     public static final String BGR_TRANSP = "background transparency";
     public static final String AUTO_BACKGROUND = "background color from window";
@@ -95,34 +96,35 @@ public class GraphParams extends Parameters
     private static final float DEFAULT_T =  0.f;
 
     protected static ParameterEgg[] eggs = new ParameterEgg[]{
-        new ParameterEgg<Float>(X_POS,             ParameterType.dependent, DEFAULT_X),
-        new ParameterEgg<Float>(Y_POS,             ParameterType.dependent, DEFAULT_Y),
-        new ParameterEgg<Float>(LEGEND_X_POS,      ParameterType.dependent, 1f),
-        new ParameterEgg<Float>(LEGEND_Y_POS,      ParameterType.dependent, 1f),
-        new ParameterEgg<Float>(GRAPH_WIDTH,       ParameterType.dependent, DEFAULT_WIDTH),
-        new ParameterEgg<Float>(GRAPH_HEIGHT,      ParameterType.dependent, DEFAULT_HEIGHT),
-        new ParameterEgg<Color>(COLOR,             ParameterType.independent, Color.WHITE),
-        new ParameterEgg<Color>(BGR_COLOR,         ParameterType.independent, Color.BLACK),
-        new ParameterEgg<Boolean>(AUTO_BACKGROUND, ParameterType.independent, true),
-        new ParameterEgg<Float>(FONT_SIZE,         ParameterType.independent, .014f),
-        new ParameterEgg<Float>(LINE_WIDTH,        ParameterType.independent, 1.f),
-        new ParameterEgg<String[]>(LABELS,         ParameterType.independent, null),
-        new ParameterEgg<String>(TITLE,            ParameterType.independent, ""),
-        new ParameterEgg<String>(ARGUMENT,         ParameterType.independent, ""),
-        new ParameterEgg<float[]>(ARGUMENT_RANGE,  ParameterType.dependent, null),
-        new ParameterEgg<DisplayedData[]>(DATA,    ParameterType.independent, null),
-        new ParameterEgg<Boolean>(COMMON_RANGE,    ParameterType.dependent, false),
-        new ParameterEgg<float[]>(VALUE_RANGE,     ParameterType.dependent, null),
-        new ParameterEgg<Float>(TIME,              ParameterType.dependent, DEFAULT_T),
-        new ParameterEgg<Boolean>(POINT_CLOUD,     ParameterType.independent, false),
-        new ParameterEgg<Boolean>(ORIENTATION,     ParameterType.independent, false),
-        new ParameterEgg<Boolean>(LEGEND,          ParameterType.independent, false),
-        new ParameterEgg<Boolean>(REFRESH,         ParameterType.independent, false),
-        new ParameterEgg<Boolean>(DRAW_FRAME,      ParameterType.independent, false),
-        new ParameterEgg<Boolean>(FILL_RECT,       ParameterType.independent, false),
-        new ParameterEgg<Float>(BGR_TRANSP,        ParameterType.dependent, .5f),
-        new ParameterEgg<Boolean>(UPDATE_ORIGIN,   ParameterType.independent, false),
-        new ParameterEgg<Boolean>(UPDATE_TOP,      ParameterType.independent, false)};
+        new ParameterEgg<Float>(X_POS,               ParameterType.dependent, DEFAULT_X),
+        new ParameterEgg<Float>(Y_POS,               ParameterType.dependent, DEFAULT_Y),
+        new ParameterEgg<Float>(LEGEND_X_POS,        ParameterType.dependent, 1f),
+        new ParameterEgg<Float>(LEGEND_Y_POS,        ParameterType.dependent, 1f),
+        new ParameterEgg<Float>(GRAPH_WIDTH,         ParameterType.dependent, DEFAULT_WIDTH),
+        new ParameterEgg<Float>(GRAPH_HEIGHT,        ParameterType.dependent, DEFAULT_HEIGHT),
+        new ParameterEgg<Color>(COLOR,               ParameterType.independent, Color.WHITE),
+        new ParameterEgg<Color>(EFFECTIVE_BGR_COLOR, ParameterType.independent, Color.BLACK),
+        new ParameterEgg<Color>(BGR_COLOR,           ParameterType.independent, Color.BLACK),
+        new ParameterEgg<Boolean>(AUTO_BACKGROUND,   ParameterType.independent, true),
+        new ParameterEgg<Float>(FONT_SIZE,           ParameterType.independent, .014f),
+        new ParameterEgg<Float>(LINE_WIDTH,          ParameterType.independent, 1.f),
+        new ParameterEgg<String[]>(LABELS,           ParameterType.independent, null),
+        new ParameterEgg<String>(TITLE,              ParameterType.independent, ""),
+        new ParameterEgg<String>(ARGUMENT,           ParameterType.independent, ""),
+        new ParameterEgg<float[]>(ARGUMENT_RANGE,    ParameterType.dependent, null),
+        new ParameterEgg<DisplayedData[]>(DATA,      ParameterType.independent, null),
+        new ParameterEgg<Boolean>(COMMON_RANGE,      ParameterType.dependent, false),
+        new ParameterEgg<float[]>(VALUE_RANGE,       ParameterType.dependent, null),
+        new ParameterEgg<Float>(TIME,                ParameterType.dependent, DEFAULT_T),
+        new ParameterEgg<Boolean>(POINT_CLOUD,       ParameterType.independent, false),
+        new ParameterEgg<Boolean>(ORIENTATION,       ParameterType.independent, false),
+        new ParameterEgg<Boolean>(LEGEND,            ParameterType.independent, false),
+        new ParameterEgg<Boolean>(REFRESH,           ParameterType.independent, false),
+        new ParameterEgg<Boolean>(DRAW_FRAME,        ParameterType.independent, false),
+        new ParameterEgg<Boolean>(FILL_RECT,         ParameterType.independent, false),
+        new ParameterEgg<Float>(BGR_TRANSP,          ParameterType.dependent, .5f),
+        new ParameterEgg<Boolean>(UPDATE_ORIGIN,     ParameterType.independent, false),
+        new ParameterEgg<Boolean>(UPDATE_TOP,        ParameterType.independent, false)};
 
     public GraphParams()
     {
@@ -267,6 +269,8 @@ public class GraphParams extends Parameters
         }
     }
     
+    
+    
  /**
   * resets graph area to default rectangle near lower left window area
   */   
@@ -298,6 +302,17 @@ public class GraphParams extends Parameters
     public void setBgrColor(Color color)
     {
         setValue(BGR_COLOR, color);
+        fireStateChanged();
+    }
+
+    public Color getEffectiveBgrColor()
+    {
+        return (Color) getValue(EFFECTIVE_BGR_COLOR);
+    }
+
+    public void setBgrEffectiveColor(Color color)
+    {
+        setValue(EFFECTIVE_BGR_COLOR, color);
         fireStateChanged();
     }
 

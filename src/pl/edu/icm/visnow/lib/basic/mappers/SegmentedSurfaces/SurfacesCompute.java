@@ -46,9 +46,7 @@ import pl.edu.icm.jscic.IrregularField;
 import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.jscic.RegularField;
 import pl.edu.icm.jscic.cells.CellType;
-import pl.edu.icm.visnow.gui.events.FloatValueModificationEvent;
 import pl.edu.icm.visnow.gui.events.FloatValueModificationListener;
-import pl.edu.icm.jscic.dataarrays.DataArrayType;
 import pl.edu.icm.visnow.lib.utils.isosurface.IsosurfaceEngineParams;
 import pl.edu.icm.visnow.lib.utils.isosurface.RegularFieldIsosurface;
 
@@ -151,7 +149,6 @@ public class SurfacesCompute
         public void run()
         {
             int start = 1;
-            int nRuns = (nSets + nThreads - start - 1) / nThreads;
             for (int nSet = iThread + start; nSet < nSets; nSet += nThreads) {
                 RegularFieldIsosurface isosurfaceEngine = new RegularFieldIsosurface(inField);
                 isosurfaceEngine.setSliceRemap(new SliceRemap());
@@ -161,6 +158,10 @@ public class SurfacesCompute
                                                    params.getSmoothSteps(), params.isSmoothing(),
                                                    false, false, 0);
                 IrregularField outFld = isosurfaceEngine.makeIsosurface(engineParams, nSet);
+                if (outFld == null) {
+                    nNodes[nSet] = 0;
+                    return;
+                }
                 nNodes[nSet] = (int)outFld.getNNodes();
                 nTriangles[nSet] = outFld.getCellSet(0).getCellArray(CellType.TRIANGLE).getNCells();
                 coords[nSet] = outFld.getCoords(0).getData();

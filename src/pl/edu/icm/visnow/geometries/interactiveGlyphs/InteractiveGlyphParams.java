@@ -77,6 +77,9 @@ public class InteractiveGlyphParams
     protected InteractiveGlyphGUI gui;
     protected int visibleWidgets = 0;
     protected FloatLargeArray coords;
+    public static final float[][] LIGHT_COLORS = {{0,  1,  1},   {1,  0,  1},   {1,  1,  0}};
+    public static final float[][] DARK_COLORS  = {{0,.6f,.6f}, {.6f,  0,.6f}, {.6f,.6f,  0}};
+    protected float[][] currentColors = LIGHT_COLORS;
     
     protected boolean active = true;
 
@@ -129,6 +132,21 @@ public class InteractiveGlyphParams
        return glyph.getGlyph().type; 
     }
 
+    public float[][] getCurrentColors() {
+        return currentColors;
+    }
+
+    public void setCurrentColors(float[][] currentColors) {
+        this.currentColors = currentColors;
+        if (glyph != null) 
+            glyph.update();
+    }
+    
+    public void darkColors(boolean dark)
+    {
+        setCurrentColors(dark ? DARK_COLORS : LIGHT_COLORS);
+    }
+
     public int getDimension() {
         return dimension;
     }
@@ -160,17 +178,27 @@ public class InteractiveGlyphParams
             minmax[d][0] = rmin;
             minmax[d][1] = rmax;
         }
-//        System.out.println("minmax");
-//        for (int d = 0; d < minmax.length; d++)
-//            System.out.printf("%8.3f %8.3f %n", minmax[d][0], minmax[d][1]);
         if (gui != null)
             gui.updateOrigSliderBounds(true);
     }
     
-    public void setCoords(FloatLargeArray coords) {
+    public void setCoords(FloatLargeArray coords) 
+    {
         this.coords = coords;
-        if (coords == null)
-            return;
+        if (coords != null)
+            resetPosition();
+    }
+    
+    public void reset()
+    {
+        for (int i = 0; i < 3; i++) 
+            baseU[i] = baseV[i] = baseW[i] = u[i] = v[i] = w[i] = 0;
+        baseU[0] = baseV[1] = baseW[2] = u[0] = v[1] = w[2] = 1;
+        resetPosition();
+    }
+    
+    public void resetPosition()
+    {
         long n = coords.length();
         float[][] dir = {u, v, w};
         float[][] minmax = {uMinMax, vMinMax, wMinMax};

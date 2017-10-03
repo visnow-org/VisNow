@@ -73,6 +73,8 @@ public class PlanarLineGlyph extends Glyph
         glyphLines.setColorIndices(0, new int[] {0, 0, 1, 1});
         glyphLines.setCapability(GeometryArray.ALLOW_COORDINATE_READ);
         glyphLines.setCapability(GeometryArray.ALLOW_COORDINATE_WRITE);
+        glyphLines.setCapability(GeometryArray.ALLOW_COLOR_READ);
+        glyphLines.setCapability(GeometryArray.ALLOW_COLOR_WRITE);
         glyphLines.setCoordinates(0, glyphVerts);
         glyphLines.setColors(0, lineColors);
         lineShape.setAppearance(lineApp);
@@ -84,6 +86,9 @@ public class PlanarLineGlyph extends Glyph
     @Override
     public void update()
     {
+        for (int i = 0; i < 2; i++) 
+            for (int j = 0; j < 3; j++) 
+                lineColors[3 * i + j] = currentColors[i + 1][j];
         for (int i = 0; i < 3; i++) {
             float c = params.center[i];
             float u = params.scale * params.u[i];
@@ -95,5 +100,6 @@ public class PlanarLineGlyph extends Glyph
             glyphVerts[9 + i]  = c + .3f * v;
         }
         glyphLines.setCoordinates(0, glyphVerts);
+        glyphLines.setColors(0, lineColors);
     }
 }

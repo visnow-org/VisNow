@@ -51,7 +51,9 @@ public class Params extends Parameters
 
     protected ComponentValue threshold = new ComponentValue();
     private static ParameterEgg[] eggs = new ParameterEgg[]{
-        new ParameterEgg<Integer>("label component", ParameterType.dependent, 0)
+        new ParameterEgg<Integer>("label component", ParameterType.dependent, 0),
+        new ParameterEgg<Integer>("min label", ParameterType.dependent, 0),
+        new ParameterEgg<Integer>("max label", ParameterType.dependent, 0)
     };
     
 
@@ -93,4 +95,25 @@ public class Params extends Parameters
     {
         setValue("label component", component);
     }
+    
+    public int getMinLabel()
+    {
+        return (Integer) getValue("min label");
+    }
+
+    public void setMinLabel(int m)
+    {
+        setValue("min label", m);
+    }
+    
+    public int getMaxLabel()
+    {
+        return (Integer) getValue("max label");
+    }
+
+    public void setMaxLabel(int m)
+    {
+        setValue("max label", m);
+    }
+    
 }

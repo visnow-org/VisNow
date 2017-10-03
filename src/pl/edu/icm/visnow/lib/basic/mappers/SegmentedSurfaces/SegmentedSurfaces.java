@@ -178,6 +178,8 @@ public class SegmentedSurfaces extends OutFieldVisualizationModule
 
             short[] sets = new short[nNodes];
             for (int n = 0, k = 0, p = 0; n < nSurfNodes.length; n++) {
+                if (names[n] == null || names[n].isEmpty())
+                    continue;
                 for (int i = 0; i < nSurfNodes[n]; i++, k++)
                     sets[k] = (short) n;
                 CellSet cellSet = new CellSet(names[n]);
@@ -208,9 +210,9 @@ public class SegmentedSurfaces extends OutFieldVisualizationModule
 
     public void setObjectData(String[] names)
     {
-        this.names = new String[names.length - 1];
-        int[] indices = new int[names.length - 1];
-        int[] counts = new int[names.length - 1];
+        this.names = new String[names.length];
+        int[] indices = new int[names.length];
+        int[] counts = new int[names.length];
         for (int i = 0; i < counts.length; i++)
             counts[i] = indices[i] = 0;
         for (int i = 1; i < names.length; i++) {

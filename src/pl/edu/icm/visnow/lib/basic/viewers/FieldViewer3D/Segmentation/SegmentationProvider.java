@@ -340,7 +340,8 @@ public class SegmentationProvider implements SegmentationProviderListener, Paint
         RGBChannelColorMap1D cm = new RGBChannelColorMap1D("test", false, pos, colors);
         dataProvider.getParams().setOverlayColorMap(cm);
         dataProvider.getParams().setOverlayLowUp(0.5f, 1f);
-        params.getPaintingDevice().setColor(params.getOverlayColor());
+        if (params.getPaintingDevice() != null)
+            params.getPaintingDevice().setColor(params.getOverlayColor());
     }
 
     @Override

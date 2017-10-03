@@ -36,7 +36,13 @@
  exception statement from your version. */
 package pl.edu.icm.visnow.lib.basic.filters.MultiVolumeSegmentation;
 
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.Comparator;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.LinkedList;
+import java.util.List;
 import java.util.Map;
 import java.util.Stack;
 import pl.edu.icm.jscic.CellSet;
@@ -69,15 +75,15 @@ public class Segmentation
     protected int nData;
     protected int[] offsets;
     protected byte[] inAreas;
-    protected byte[] areas;
     protected float thr;
     protected byte[] data;
     protected Stack<int[]>[] queue = null;
-    protected Stack<int[]> free = new Stack<int[]>();
+    protected Stack<int[]> free = new Stack<>();
     protected short[] outd = null;
     protected float[][] af;
     protected float[][] ia;
     protected int[] off;
+    protected int[] vols = new int[127];
     
     protected Map<String, Integer> labelMap = new HashMap<>();
     
@@ -92,7 +98,6 @@ public class Segmentation
         nDims = dims.length;
         nData = (int) inField.getNNodes();
         inAreas = new byte[nData];
-        areas = new byte[nData];
         data = new byte[nData];
         thr = params.getThreshold().getValue();
         af = inField.getAffine();
@@ -121,7 +126,7 @@ public class Segmentation
         if (inPts instanceof IrregularField && params.getLabelComponent() == -1) {
             IrregularField irrPts = (IrregularField)inPts;
             float[] x = new float[3];
-            for (int iset = 0; iset < irrPts.getNCellSets(); iset++) {
+            for (int iset = params.getMinLabel(); iset <= Math.min(params.getMaxLabel(), irrPts.getNCellSets() - 1); iset++) {
                 CellSet cs = irrPts.getCellSet(iset);
                 for (int iarr = 0; iarr < cs.getCellArrays().length; iarr++)
                     if (cs.getCellArray(CellType.getType(iarr)) != null) {
@@ -163,11 +168,8 @@ public class Segmentation
                 }
             } else {
                 String[] uData = labelDA.getUserData();
-                if (uData == null || !uData[0].equalsIgnoreCase("MAP"))
-                    for (int i = 1; i < labelDA.getMaxValue(); i++)
-                            labelMap.put("component_"+i, i);
-                else
-                    for (int i = 0; i < uData.length; i++) {
+                if (uData != null && uData[0].equalsIgnoreCase("MAP"))
+                    for (int i = 0; i <= Math.min(params.getMaxLabel(), uData.length - 1); i++) {
                         if (uData[i] == null)
                             continue;
                         String[] items = uData[i].split(":");
@@ -175,9 +177,12 @@ public class Segmentation
                             continue;
                         try {
                             labelMap.put(items[1], Integer.parseInt(items[0]));
-                        } catch (Exception e) {
+                        } catch (NumberFormatException e) {
                         }
                     }
+                else
+                    for (int i = (int)labelDA.getMinValue(); i <= labelDA.getMaxValue(); i++)
+                            labelMap.put("component_"+i, i);
                 if (startCoords == null && inPts instanceof RegularField) {
                     startCoords = ((RegularField) inPts).getCoordsFromAffine().getData();
                 }
@@ -201,7 +206,6 @@ public class Segmentation
     {
         float[] y = new float[3];
         float[] z = new float[3];
-        int[] ix = new int[3];
         off = inField.getPartNeighbOffsets();
         for (int j = 0; j < 3; j++)
             y[j] = x[j] - af[3][j];
@@ -210,12 +214,12 @@ public class Segmentation
             for (int k = 0; k < z.length; k++)
                 z[k] += ia[j][k] * y[k];
         }
-        ix = new int[]{(int) z[0], (int) z[1], (int) z[2]};
-        if (ix[0] <= 0 || ix[0] >= dims[0] - 1 ||
-            ix[1] <= 0 || ix[1] >= dims[1] - 1 ||
-            ix[2] <= 0 || ix[2] >= dims[2] - 1)
+        int ix = (int) z[0], iy = (int) z[1], iz = (int) z[2];
+        if (ix <= 0 || ix >= dims[0] - 1 ||
+            iy <= 0 || iy >= dims[1] - 1 ||
+            iz <= 0 || iz >= dims[2] - 1)
             return;
-        int m = (dims[1] * ix[2] + ix[1]) * dims[0] + ix[0];
+        int m = (dims[1] * iz + iy) * dims[0] + ix;
         if (inAreas[m] == 127)
             inAreas[m] = (byte)(0xff & iset);
         for (int i = 0; i < off.length; i++)
@@ -247,7 +251,6 @@ public class Segmentation
     {
         float[] y = new float[3];
         float[] z = new float[2];
-        int[] ix = new int[2];
         off = inField.getPartNeighbOffsets();
         for (int j = 0; j < 2; j++)
             y[j] = x[j] - af[3][j];
@@ -256,11 +259,11 @@ public class Segmentation
             for (int k = 0; k < 2; k++)
                 z[k] += ia[j][k] * y[k];
         }
-        ix = new int[]{(int) z[0], (int) z[1]};
-        if (ix[0] <= 0 || ix[0] >= dims[0] - 1 ||
-            ix[1] <= 0 || ix[1] >= dims[1] - 1)
+        int ix = (int) z[0], iy = (int) z[1];
+        if (ix <= 0 || ix >= dims[0] - 1 ||
+            iy <= 0 || iy >= dims[1] - 1)
             return;
-        int m = ix[1] * dims[0] + ix[0];
+        int m = iy * dims[0] + ix;
         if (inAreas[m] == 127)
             inAreas[m] = (byte)(0xff & iset);
         for (int i = 0; i < off.length; i++)
@@ -279,7 +282,6 @@ public class Segmentation
             inAreas[i] = inAreas[i + dims[0] - 1] = -128;
     }
 
-    @SuppressWarnings("unchecked")
     public void compute()
     {
         short cd, d;
@@ -287,10 +289,9 @@ public class Segmentation
         int[] qSegment;
         int[] qSeg = null;
         short tollerance = Short.MAX_VALUE;
-        int[] off = inField.getPartNeighbOffsets();
         queue = new Stack[tollerance];
         for (int i = 0; i < tollerance; i++)
-            queue[i] = new Stack<int[]>();
+            queue[i] = new Stack<>();
         for (int i = 0; i < nData; i++)
             outd[i] = tollerance;
         //set outd to 0 on boundary 
@@ -360,13 +361,13 @@ public class Segmentation
             }
         }
         free.clear();
-        for (int i = 0; i < areas.length; i++)
+        Arrays.fill(vols, 0);
+        for (int i = 0; i < inAreas.length; i++)
             if (inAreas[i] == -128 || inAreas[i] == 127)
-                areas[i] = 0;
+                inAreas[i] = 0;
             else
-                areas[i] = inAreas[i];
+                vols[inAreas[i] & 0xff] += 1;
     }
-
 
     public byte[] getBd()
     {
@@ -375,12 +376,17 @@ public class Segmentation
 
     public byte[] getAreas()
     {
-        return areas;
+        return inAreas;
     }
 
     public Map<String, Integer> getLabelMap()
     {
         return labelMap;
+    }
+
+    public int[] getVols()
+    {
+        return vols;
     }
     
     private transient FloatValueModificationListener statusListener = null;
@@ -398,6 +404,66 @@ public class Segmentation
         FloatValueModificationEvent e = new FloatValueModificationEvent(this, status, true);
         if (statusListener != null)
             statusListener.floatValueChanged(e);
+    }
+
+    public static RegularField computeSegmentation(Params params, RegularField inField, Field pts)
+    {
+        RegularField outRegularField = inField.cloneShallow();
+        outRegularField.removeComponents();
+        Segmentation segmentation = new Segmentation(params, inField, pts);
+        segmentation.compute();
+        Map<String, Integer> labelMap = sortByValue(segmentation.getLabelMap());
+        String[] tDataMap = new String[labelMap.size() + 2];
+        int[] vols = segmentation.getVols();
+        tDataMap[0] = "MAP";
+        tDataMap[1] = "0:unassigned";
+        int imapLen = 0;
+        for (String string : labelMap.keySet()) {
+            if (vols[labelMap.get(string)] == 0)
+                continue;
+            tDataMap[imapLen + 2] = "" + labelMap.get(string) + ":" + string;
+            imapLen += 1;
+        }
+        String[] dataMap = new String[imapLen + 2];
+        System.arraycopy(tDataMap, 0, dataMap, 0, dataMap.length);
+        outRegularField.addComponent(DataArray.create(segmentation.getAreas(), 1, "areas")).
+            preferredRange(0, imapLen).setUserData(dataMap);
+        for (DataArray component : inField.getComponents())
+            outRegularField.addComponent(component.cloneShallow());
+        return outRegularField;
+    }
+    
+    public static <K, V extends Comparable<? super V>> Map<K, V> 
+        sortByValue(Map<K, V> map) {
+        List<Map.Entry<K, V>> list = new LinkedList<Map.Entry<K, V>>(map.entrySet());
+        Collections.sort( list, new Comparator<Map.Entry<K, V>>() {
+            public int compare(Map.Entry<K, V> o1, Map.Entry<K, V> o2) {
+                return (o1.getValue()).compareTo( o2.getValue() );
+            }
+        });
+
+        Map<K, V> result = new LinkedHashMap<K, V>();
+        for (Map.Entry<K, V> entry : list) {
+            result.put(entry.getKey(), entry.getValue());
+        }
+        return result;
+    }
+    
+    public static <K, V extends Comparable<? super V>> Map<K, V> 
+        sortByValue(Map<K, V> map, boolean increasing) {
+        List<Map.Entry<K, V>> list = new LinkedList<Map.Entry<K, V>>(map.entrySet());
+        Collections.sort( list, new Comparator<Map.Entry<K, V>>() {
+            public int compare(Map.Entry<K, V> o1, Map.Entry<K, V> o2) {
+                int r = (o1.getValue()).compareTo(o2.getValue());
+                return (increasing ? r : -r);
+            }
+        });
+
+        Map<K, V> result = new LinkedHashMap<K, V>();
+        for (Map.Entry<K, V> entry : list) {
+            result.put(entry.getKey(), entry.getValue());
+        }
+        return result;
     }
 
 }

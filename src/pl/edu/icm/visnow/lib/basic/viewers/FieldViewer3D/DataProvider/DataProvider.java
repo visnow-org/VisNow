@@ -2337,9 +2337,11 @@ public class DataProvider implements DataProviderParamsListener
         tmp = MatrixMath.lsolve3x3(A, b);
         b0[0] = MatrixMath.lsolve3x3(A, base[0]);
         b0[1] = MatrixMath.lsolve3x3(A, base[1]);
-
-        DefaultColorMap1D cm = params.getOverlayColorMap();
-        overlayColorMapLUT = cm.getRGBColorTable();
+        try {
+            overlayColorMapLUT = params.getOverlayColorMap().getRGBColorTable();
+        } catch (Exception e) {
+            overlayColorMapLUT = ColorMapManager.getInstance().getColorMap1D(0).getRGBColorTable();
+        }
 //            overlayColorMapLUT = cm.getARGBColorTable();
 //            ColorSpace colorSpace = ColorSpace.getInstance(ColorSpace.CS_GRAY);
         ColorSpace colorSpace = ColorSpace.getInstance(ColorSpace.CS_sRGB);

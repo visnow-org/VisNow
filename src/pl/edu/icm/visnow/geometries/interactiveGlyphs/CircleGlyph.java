@@ -58,7 +58,7 @@ public class CircleGlyph extends Glyph
     private static final int LOD = 50;
     private static final int NVERTS = 4 * LOD + 5;
     protected float[] glyphVerts = new float[3 * NVERTS];
-    protected float[] lineColors = {.6f, .6f, .6f, .6f, 0, 0, 0, 0, .6f};
+//    protected float[] lineColors = {.6f, .6f, .6f, .6f, 0, 0, 0, 0, .6f};
     protected int[] colorIndices = new int[NVERTS];
     protected IndexedLineStripArray glyphLineStrips;
     protected int visibleWidgets = U_TRANS_VIS | V_TRANS_VIS | SCALE_VIS;
@@ -94,6 +94,8 @@ public class CircleGlyph extends Glyph
         glyphLineStrips.setColorIndices(0, colorIndices);
         glyphLineStrips.setCapability(GeometryArray.ALLOW_COORDINATE_READ);
         glyphLineStrips.setCapability(GeometryArray.ALLOW_COORDINATE_WRITE);
+        glyphLineStrips.setCapability(GeometryArray.ALLOW_COLOR_READ);
+        glyphLineStrips.setCapability(GeometryArray.ALLOW_COLOR_WRITE);
         glyphLineStrips.setCoordinates(0, glyphVerts);
         glyphLineStrips.setColors(0, lineColors);
         lineShape.setAppearance(lineApp);
@@ -117,5 +119,6 @@ public class CircleGlyph extends Glyph
         glyphVerts[12 * LOD + 9]  = glyphVerts[12 * LOD + 12] = params.center[0];
             
         glyphLineStrips.setCoordinates(0, glyphVerts);
+        glyphLineStrips.setColors(0, lineColors);
     }
 }

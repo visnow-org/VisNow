@@ -61,7 +61,6 @@ public class InteractiveGlyph extends OpenBranchGroup
     protected InteractiveGlyphParams params = new InteractiveGlyphParams(this);
     protected InteractiveGlyphGUI computeUI = new InteractiveGlyphGUI();
     
-    
     public InteractiveGlyph()
     {
         glyph = new SphereGlyph(params);
@@ -144,6 +143,13 @@ public class InteractiveGlyph extends OpenBranchGroup
         computeUI.updateWidgetVisibility();
     }
     
+    public void setColors(boolean dark)
+    {
+        params.darkColors(dark);
+        if (glyph != null) 
+            glyph.updateColors();
+    }
+    
     public void hide()
     {
         removeAllChildren();
@@ -180,7 +186,7 @@ public class InteractiveGlyph extends OpenBranchGroup
     
     public void update()
     {
-        if (glyph != null)
+        if (glyph != null) 
             glyph.update();
         if (params.isShow())
             show();

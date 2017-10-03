@@ -274,21 +274,30 @@ public class TestRegularField extends OutFieldVisualizationModule
         } else {
             createTestRegularField(p.get(NUMBER_OF_DIMENSIONS), resolution, selectedComponents,
                                    VisNow.availableProcessors(), progressAgent);
-            setOutputValue("outRegularField", new VNRegularField(outRegularField));
+            if (p.get(STRUCT_TYPE) == StructureType.REGULAR) {
+                outField = outRegularField;
+                setOutputValue("outRegularField", new VNRegularField(outRegularField));
+                setOutputValue("outIrregularField", null);
+            }
             if (p.get(STRUCT_TYPE) == StructureType.IRREGULAR) {
-                outIrregularField = RegularFieldToIrregularField.createIrregular(outRegularField);
+                outField = outIrregularField = RegularFieldToIrregularField.createIrregular(outRegularField);
                 CellToNode.convertNodeDataToCellData(outIrregularField, outIrregularField);
                 setOutputValue("outIrregularField", new VNIrregularField(outIrregularField));
+                setOutputValue("outRegularField", null);
             }
             if (p.get(STRUCT_TYPE) == StructureType.TRIANGULATED) {
-                outIrregularField = outRegularField.getTriangulated();
+                outField = outIrregularField = outRegularField.getTriangulated();
                 CellToNode.convertNodeDataToCellData(outIrregularField, outIrregularField);
                 setOutputValue("outIrregularField", new VNIrregularField(outIrregularField));
+                setOutputValue("outRegularField", null);
             }
         }
         if (p.get(NUMBER_OF_DIMENSIONS) == 2) {
-            presentationParams.getRenderingParams().setShadingMode(RenderingParams.UNSHADED);
             presentationParams.getRenderingParams().setDisplayMode(RenderingParams.SURFACE | RenderingParams.IMAGE);
+            if (parameters.get(GEOMETRY) != SPHERICAL_GEOM) 
+                presentationParams.getRenderingParams().setShadingMode(RenderingParams.UNSHADED);
+            else 
+                presentationParams.getRenderingParams().setShadingMode(RenderingParams.GOURAUD_SHADED);
         }
         if (p.get(NUMBER_OF_DIMENSIONS) == 1)
             presentationParams.getRenderingParams().setDisplayMode(RenderingParams.EDGES);

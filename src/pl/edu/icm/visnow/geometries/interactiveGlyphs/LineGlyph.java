@@ -59,7 +59,7 @@ public class LineGlyph extends Glyph
                                     -.3f,  .3f,  0,
                                        0,    0, -1,
                                        0,    0,  1};
-    protected float[] lineColors = {.6f, 0, 0, 0, 0, .6f, 0, 1, 0};
+//    protected float[] lineColors = {.6f, 0, 0, 0, 0, .6f, 0, 1, 0};
     protected int visibleWidgets = U_ROT_VIS   | V_ROT_VIS   | W_ROT_VIS |
                                    U_TRANS_VIS | V_TRANS_VIS | W_TRANS_VIS | 
                                    SCALE_VIS   | AXES_VIS;
@@ -75,6 +75,8 @@ public class LineGlyph extends Glyph
         glyphLines.setColorIndices(0, new int[] {0, 0, 1, 1, 2, 2});
         glyphLines.setCapability(GeometryArray.ALLOW_COORDINATE_READ);
         glyphLines.setCapability(GeometryArray.ALLOW_COORDINATE_WRITE);
+        glyphLines.setCapability(GeometryArray.ALLOW_COLOR_READ);
+        glyphLines.setCapability(GeometryArray.ALLOW_COLOR_WRITE);
         glyphLines.setCoordinates(0, glyphVerts);
         glyphLines.setColors(0, lineColors);
         lineShape.setAppearance(lineApp);
@@ -99,5 +101,6 @@ public class LineGlyph extends Glyph
             glyphVerts[9 + i]  = c + .3f * v;
         }
         glyphLines.setCoordinates(0, glyphVerts);
+        glyphLines.setColors(0, lineColors);
     }
 }

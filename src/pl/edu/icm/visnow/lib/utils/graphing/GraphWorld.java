@@ -596,7 +596,14 @@ public class GraphWorld  extends Geometry2D {
         axes.lineTo(origX, origY);
         axes.lineTo(origX + graphWidth, origY);
         gr.draw(axes);
-
+        if (params.vertical()) {
+            gr.drawString(params.getAxesLabels()[1], origX + graphWidth + 5,  origY + 5);
+            gr.drawString(params.getAxesLabels()[0], origX - 5, origY - graphHeight - 5);
+        }
+        else {
+            gr.drawString(params.getAxesLabels()[0], origX + graphWidth + 5,  origY + 5);
+            gr.drawString(params.getAxesLabels()[1], origX - 5, origY - graphHeight - 5);
+        }   
         GeneralPath ticklines = new GeneralPath();
         gr.setStroke(new BasicStroke(1.f, BasicStroke.CAP_ROUND,
                                      BasicStroke.JOIN_ROUND, 1.0f, new float[]{1, 3}, 0));
@@ -635,7 +642,6 @@ public class GraphWorld  extends Geometry2D {
     private void drawGraphs()
     {
         boolean verticalPlot = params.vertical();
-//        gr.setClip(origX - 3 , origY - graphHeight - 3, graphWidth + 6, graphHeight + 6);
         gr.setClip(origX - 3 , origY - graphHeight - 3, graphWidth + 6, graphHeight + 6);
         for (int drawable = 0; drawable < values.length; drawable++) {
             gr.setColor(graphColors[drawable]);
@@ -698,8 +704,7 @@ public class GraphWorld  extends Geometry2D {
         prepareGraph();
         drawBackground();
         if (values != null && values.length > 0 &&
-            args != null && args.length > 1)
-        {
+            args != null && args.length > 1) {
             drawAxes();
             drawGraphs();
         }
@@ -746,7 +751,7 @@ public class GraphWorld  extends Geometry2D {
     public void setArgName(String argName) {
         this.argName = argName;
     }
-
+    
     public void setBackgroundColor(Color backgroundColor)
     {
         this.backgroundColor = backgroundColor;

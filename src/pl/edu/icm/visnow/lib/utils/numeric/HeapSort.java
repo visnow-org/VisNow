@@ -39,6 +39,8 @@
 
 package pl.edu.icm.visnow.lib.utils.numeric;
 
+import org.apache.commons.lang.ArrayUtils;
+
 /**
  * Sorts in ascending order
  *
@@ -50,14 +52,8 @@ public class HeapSort
     public static void sort(int[] a0, boolean ascending)
     {
         heapsortInt(a0.length, 1, a0);
-        if (ascending)
-            return;
-        int n = a0.length - 1;
-        for (int i = 0; i < a0.length / 2; i++) {
-            int j = a0[i];
-            a0[i] = a0[n - i];
-            a0[n - i] = j;
-        }
+        if (!ascending)
+            ArrayUtils.reverse(a0);
     }
 
     public static void sort(int[] a0, int vl, boolean ascending)

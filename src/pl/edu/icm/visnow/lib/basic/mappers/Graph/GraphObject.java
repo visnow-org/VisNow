@@ -38,12 +38,15 @@
 //</editor-fold>
 package pl.edu.icm.visnow.lib.basic.mappers.Graph;
 
+import java.awt.Color;
 import javax.swing.event.ChangeEvent;
 import pl.edu.icm.jscic.Field;
 import pl.edu.icm.jscic.RegularField;
 import pl.edu.icm.visnow.engine.core.InputEgg;
 import pl.edu.icm.visnow.engine.core.OutputEgg;
 import pl.edu.icm.visnow.engine.core.ParameterChangeListener;
+import pl.edu.icm.visnow.geometries.events.ColorEvent;
+import pl.edu.icm.visnow.geometries.events.ColorListener;
 import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.pick.PickEvent;
 import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.pick.PickListener;
 import pl.edu.icm.visnow.lib.templates.visualization.modules.VisualizationModule;
@@ -76,16 +79,19 @@ public class GraphObject extends VisualizationModule
         public void pickChanged(PickEvent e)
         {
             if (params.updateTop()) {
+                
                 params.setTopRightCorner(e.getScreenPickCoordinates()[0] / (float)outObj.getRenderingWindow().getWidth(), 
                                          e.getScreenPickCoordinates()[1] / (float)outObj.getRenderingWindow().getHeight());
                 outObj.getRenderingWindow().refresh();
-                ui.clearTopRightButton();
+                ui.updatePositionSliders(params.getXPosition(), params.getGraphWidth(), params.getYPosition(), params.getGraphHeight());
+                params.setUpdateTop(false);
             }
             else if (params.updateOrigin()) {
                 params.setBottomLeftCorner(e.getScreenPickCoordinates()[0] / (float)outObj.getRenderingWindow().getWidth(),
                                            e.getScreenPickCoordinates()[1] / (float)outObj.getRenderingWindow().getHeight());
                 outObj.getRenderingWindow().refresh();
-                ui.clearBottomLeftButton();
+                ui.updatePositionSliders(params.getXPosition(), params.getGraphWidth(), params.getYPosition(), params.getGraphHeight());
+                params.setUpdateOrigin(false);
             }
         }
     };
@@ -113,6 +119,23 @@ public class GraphObject extends VisualizationModule
     {
         parameters = params = new GraphParams();
         graphWorld = new GraphWorld(params);
+        backGroundColorListener = new ColorListener()
+        {
+            @Override
+            public void colorChoosen(ColorEvent e) 
+            {
+                Color ownBgr = params.isAutoBgr() ? e.getSelectedColor() : params.getBgrColor();
+                float[] colCmp = new float[4];
+                ownBgr.getComponents(colCmp);
+                float[] winCmp = new float[4];
+                e.getSelectedColor().getComponents(winCmp);
+                float tr = params.getBgrTransparency();
+                for (int i = 0; i < 4; i++)
+                    colCmp[i] = (1 - tr) * winCmp[i] + tr * colCmp[i];
+                colCmp[3] = 1;
+                params.setBgrEffectiveColor(new Color(colCmp[0], colCmp[1], colCmp[2]));
+            }
+        };
         params.addParameterChangelistener(new ParameterChangeListener()
         {
             @Override

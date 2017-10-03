@@ -67,12 +67,10 @@ public class BoxGlyph extends Glyph
                                      1, -1, -1,    1,  1, -1,
                                      1, -1,  1,    1,  1,  1,
                                     -1, -1,  1,   -1,  1,  1};
-    protected float[] lineColors = { 0, 1, 0, 1, 0, 0, 0, 0, 1,};
 
     protected int visibleWidgets = U_ROT_VIS   | V_ROT_VIS   | W_ROT_VIS |
                                    U_TRANS_VIS | V_TRANS_VIS | W_TRANS_VIS | 
-                                   U_RAD_VIS   | V_RAD_VIS   | W_RAD_VIS |
-                                   U_RANGE_VIS | V_RANGE_VIS | W_RANGE_VIS;
+                                   U_RAD_VIS   | V_RAD_VIS   | W_RAD_VIS;
     
     
     public BoxGlyph(InteractiveGlyphParams params)
@@ -89,6 +87,8 @@ public class BoxGlyph extends Glyph
                                                   2,  2,  2,  2,  2,  2,  2,  2 });
         lines.setCapability(GeometryArray.ALLOW_COORDINATE_READ);
         lines.setCapability(GeometryArray.ALLOW_COORDINATE_WRITE);
+        lines.setCapability(GeometryArray.ALLOW_COLOR_READ);
+        lines.setCapability(GeometryArray.ALLOW_COLOR_WRITE);
         lines.setCoordinates(0, glyphVerts);
         lines.setColors(0, lineColors);
         lineShape.addGeometry(lines);
@@ -117,5 +117,6 @@ public class BoxGlyph extends Glyph
             glyphVerts[21 + i] = glyphVerts[36 + i] = glyphVerts[69 + i] = c - u + v + w;
         }
         lines.setCoordinates(0, glyphVerts);
+        lines.setColors(0, lineColors);
     }
 }

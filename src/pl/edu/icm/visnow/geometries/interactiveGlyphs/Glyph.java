@@ -60,7 +60,6 @@ import pl.edu.icm.visnow.geometries.objects.generics.OpenTransparencyAttributes;
  */
 abstract public class Glyph extends OpenBranchGroup
 {
-    
     protected InteractiveGlyphParams params          = null;
     protected OpenLineAttributes lineAttr            = new OpenLineAttributes();
     protected OpenColoringAttributes colorAttr       = new OpenColoringAttributes();
@@ -74,12 +73,28 @@ abstract public class Glyph extends OpenBranchGroup
     protected IndexedQuadArray glyphRects            = null;
     protected IndexedLineArray lines                 = null;
     protected GlyphType type                         = BOX;
+    protected float[][] currentColors = InteractiveGlyphParams.LIGHT_COLORS;
+    protected float[] lineColors = {0, .6f, .6f, .6f, .6f, 0, .6f, 0, .6f};
     
     abstract public void update();
+    
+    public void updateColors()
+    {
+        currentColors = params.getCurrentColors();
+        for (int i = 0; i < 3; i++)
+            for (int j = 0; j < 3; j++)
+                lineColors[3 * i + j] = currentColors[i][j];
+//                lineColors[3 * i + j] = currentColors[(i + 1) % 3][j];
+    }
 
     public Glyph(InteractiveGlyphParams params)
     {
         super();
+        currentColors = params.getCurrentColors();
+        for (int i = 0; i < 3; i++)
+            for (int j = 0; j < 3; j++)
+                lineColors[3 * i + j] = currentColors[i][j];
+//                lineColors[3 * i + j] = currentColors[(i + 1) % 3][j];
         this.params = params;
         lineAttr.setLineAntialiasingEnable(true);
         lineAttr.setLineWidth(1.5f);

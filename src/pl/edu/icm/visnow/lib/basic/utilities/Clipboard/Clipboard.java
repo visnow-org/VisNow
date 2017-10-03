@@ -63,7 +63,7 @@ import pl.edu.icm.visnow.lib.utils.io.VisNowFieldWriter;
 public class Clipboard extends OutFieldVisualizationModule
 {
     private static final Map<String, Field> clipboard = new HashMap<>();
-    private static Vector<GUI> gcomputeUIs = new Vector<>();
+    private static Vector<Clipboard> clipboardModules = new Vector<>();
     private GUI computeUI = null;
     private Params params;
     private String lastSel = null;
@@ -87,12 +87,13 @@ public class Clipboard extends OutFieldVisualizationModule
                 case "remove":
                     if (sel != null) {
                         clipboard.remove(sel);
-                        updateGUIs();
+                        updateClipboards();
                     }
                     break;
                 case "clear":
                     clipboard.clear();
-                    updateGUIs();
+                    outField = null;
+                    updateClipboards();
                     break;
                 case "selected directory":
                     for (String string : params.getFieldNames()) {
@@ -120,21 +121,42 @@ public class Clipboard extends OutFieldVisualizationModule
     }
     
     @Override
-    public void onDelete()
+    public void onInitFinishedLocal()
     {
-        gcomputeUIs.remove(computeUI);
+        clipboardModules.add(this);
     }
     
-    private static void updateGUIs()
+    @Override
+    public void onDelete()
     {
-        for (GUI gcomputeUI : gcomputeUIs) 
-            gcomputeUI.updateList();
+        super.onDelete();
+        clipboardModules.remove(this);
+    }
+    
+    private static void updateClipboards()
+    {
+        for (Clipboard clipboardModule : clipboardModules) {
+            clipboardModule.update();
+        }
+    }
+    
+    protected void update()
+    {
+        if (clipboard.isEmpty()) {
+            outField = null;
+            outRegularField = null;
+            outIrregularField = null;
+            startAction();
+        }
+        computeUI.updateList();
+        if (outField == null)
+            ui.getPresentationGUI().setVisible(false);
     }
     
     public static final void add(String name, Field field)
     {
         clipboard.put(name, field.cloneShallow());
-        updateGUIs();
+        updateClipboards();
     }
     
     public static final void add(String name, Object array, int[] dims, int vlen)
@@ -215,13 +237,18 @@ public class Clipboard extends OutFieldVisualizationModule
     @Override
     public void onActive()
     {
-        outField = get(params.getFieldName());
+        if (clipboard.isEmpty()){
+            outField = null;
+            outRegularField = null;
+            outIrregularField = null;
+        }
+        else
+            outField = get(params.getFieldName());
         if (outField == null || outField.getNComponents() < 1) {
             setOutputValue("outRegularField", null);
             setOutputValue("outIrregularField", null);
-            return;
         }
-        if (outField instanceof RegularField) {
+        else if (outField instanceof RegularField) {
             setOutputValue("outRegularField", new VNRegularField((RegularField) outField));
             setOutputValue("outIrregularField", null);
         } else if (outField instanceof IrregularField) {

@@ -252,7 +252,7 @@ public class GlyphsObject extends DataMappedGeometryObject
             } catch (NumberFormatException e) {
                 continue;
             }
-            if (tmpCoords[k] != null)
+            if (k < tmpCoords.length && tmpCoords[k] != null)
                 nGlyphs += 1;
         }
         String[] texts = new String[nGlyphs];
@@ -268,7 +268,7 @@ public class GlyphsObject extends DataMappedGeometryObject
             } catch (NumberFormatException e) {
                 continue;
             }
-            if (tmpCoords[k] != null) {
+            if (k < tmpCoords.length && tmpCoords[k] != null) {
                 System.arraycopy(tmpCoords[k], 0, baseCoords, 3 * l, 3);
                 texts[l] = items[1];
                 l += 1;

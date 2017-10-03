@@ -1,4 +1,4 @@
-//<editor-fold defaultstate="collapsed" desc=" COPYRIGHT AND LICENSE ">
+////<editor-fold defaultstate="collapsed" desc=" COPYRIGHT AND LICENSE ">
 /* VisNow
  Copyright (C) 2006-2013 University of Warsaw, ICM
 
@@ -55,7 +55,7 @@ public class PointGlyph extends Glyph
 {
     
     protected float[] glyphVerts;
-    protected float[] lineColors = { 0, 1, 0, 1f, 0, 0, 0, 0, 1f,};
+//    protected float[] lineColors = { 0, 1, 0, 1f, 0, 0, 0, 0, 1f,};
 
     protected int visibleWidgets = U_ROT_VIS   | V_ROT_VIS   | W_ROT_VIS |
                                    U_TRANS_VIS | V_TRANS_VIS | W_TRANS_VIS | SCALE_VIS;
@@ -76,6 +76,8 @@ public class PointGlyph extends Glyph
         glyphLines.setColorIndices(0, new int[] {1, 1, 2, 2, 0, 0});
         glyphLines.setCapability(GeometryArray.ALLOW_COORDINATE_READ);
         glyphLines.setCapability(GeometryArray.ALLOW_COORDINATE_WRITE);
+        glyphLines.setCapability(GeometryArray.ALLOW_COLOR_READ);
+        glyphLines.setCapability(GeometryArray.ALLOW_COLOR_WRITE);
         update();
         glyphLines.setColors(0, lineColors);
         lineShape.setAppearance(lineApp);
@@ -101,5 +103,6 @@ public class PointGlyph extends Glyph
             glyphVerts[9 + i]  = c + v;
         }
         glyphLines.setCoordinates(0, glyphVerts);
+        glyphLines.setColors(0, lineColors);
     }
 }

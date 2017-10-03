@@ -142,15 +142,24 @@ public abstract class OutFieldVisualizationModule extends VisualizationModule
 
     protected synchronized void prepareOutputGeometry()
     {
+        outObj.clearAllGeometry();
+        outObj.clearGeometries2D();
+        if (outField == null)
+        {
+            SwingInstancer.swingRunAndWait(new Runnable()
+            {
+                @Override
+                public void run()
+                {
+                    ui.hidePresentation();
+                }
+            });
+            return;
+        }
         presentationParams.setActive(false);
         String presentationParamString = "";
         if (parameters.getParameter(PresentationParams.VNA_PARAMETER_NAME.getName()) != null)
             presentationParamString = parameters.get(PresentationParams.VNA_PARAMETER_NAME);
-//        if (!presentationParamString.isEmpty()) {
-        outObj.clearAllGeometry();
-        outObj.clearGeometries2D();
-        if (outField == null)
-            return;
         if (irregularFieldGeometry != null)
             outObj.removeBgrColorListener(irregularFieldGeometry.getBackgroundColorListener());
         if (regularFieldGeometry != null)

@@ -86,6 +86,7 @@ public abstract class VisualizationModule extends ModuleCore implements RenderWi
     protected boolean uiOnFrame = false;
     protected ProjectionListener projectionListener = null;
     protected LightDirectionListener lightDirectionListener = null;
+    protected ColorListener backGroundColorListener = null;
     protected float[] lightDir = new float[3];
     protected float[] lastLightDir = new float[3];
 
@@ -190,7 +191,6 @@ public abstract class VisualizationModule extends ModuleCore implements RenderWi
         else
             outObj.detach();
     }
-
     @Override
     public ProjectionListener getProjectionListener()
     {
@@ -206,7 +206,7 @@ public abstract class VisualizationModule extends ModuleCore implements RenderWi
     @Override
     public ColorListener getBackgroundColorListener()
     {
-        return null;
+        return backGroundColorListener;
     }
 
     @Override

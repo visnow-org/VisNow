@@ -60,6 +60,7 @@ import pl.edu.icm.visnow.lib.basic.viewers.FieldViewer3D.Geometry.Glypher;
 import pl.edu.icm.visnow.lib.basic.viewers.FieldViewer3D.ViewPanels.OrthosliceNumberChangedEvent;
 import pl.edu.icm.visnow.lib.types.VNRegularField;
 import static pl.edu.icm.jscic.utils.CropDownUtils.*;
+import pl.edu.icm.visnow.lib.basic.viewers.FieldViewer3D.Segmentation.SegmentationProvider;
 import pl.edu.icm.visnow.lib.utils.SwingInstancer;
 import static pl.edu.icm.visnow.lib.utils.denoising.AnisotropicDenoisingParams.*;
 import pl.edu.icm.visnow.lib.utils.denoising.AbstractAnisotropicWeightedAverageCompute;
@@ -80,7 +81,8 @@ public class VolumeSegmentation extends ModuleCore
     protected FieldDisplay3DFrame display3DFrame = null;
     protected VolumeRenderer volRender = new VolumeRenderer(false);
     protected GUI ui = null;
-    protected DataProvider dp = new DataProvider();
+    protected DataProvider segmentationProvider;
+    protected SegmentationProvider roiProvider = null;
     protected GeometryParams gparams = new GeometryParams();
     protected CalculableParams cparams = new CalculableParams();
     protected GeometryUI geomUI = null;
@@ -88,6 +90,7 @@ public class VolumeSegmentation extends ModuleCore
     protected VolumeSegmentationUI segUI = new VolumeSegmentationUI();
     protected SegmentVolume segmentVolume;
     protected RegularField inField = null;
+    protected RegularField workField = null;
     protected RegularField distField = null;
     protected RegularField outField = null;
     protected int[] dims = null;
@@ -121,56 +124,58 @@ public class VolumeSegmentation extends ModuleCore
                 ui = new GUI();
                 display3DFrame = new FieldDisplay3DFrame();
                 geomUI = new GeometryUI(display3DFrame);
-            }
-        });
-        display3DFrame.setLocation(100, 100);
-        display3DFrame.setDataProvider(dp);
-        geomUI.addChangeListener(display3DFrame.getManager());
+                segmentationProvider = new DataProvider();
+                segmentationProvider.setGeometryParams(gparams);
+                display3DFrame.setLocation(100, 100);
+                display3DFrame.setDataProvider(segmentationProvider);
+                roiProvider = new SegmentationProvider(null, segmentationProvider);
+                roiProvider.setGlobalParams(display3DFrame.getParams());
+                geomUI.addChangeListener(display3DFrame.getManager());
 
-        display3DFrame.setVisible(true);
-        display3DFrame.getDisplay3DPanel().addChild(volRender.getOutObject());
-
-        dp.setGeometryParams(gparams);
-        glypher.setParams(gparams);
-        geomUI.setParams(gparams, cparams);
-        display3DFrame.setGeometryParams(gparams);
-        display3DFrame.getDisplay3DPanel().addChild(glypher.getGlyphsObject());
-        glypher.addChangeListener(new ChangeListener()
-        {
-            @Override
-            public void stateChanged(ChangeEvent e)
-            {
-                display3DFrame.getDisplay3DPanel().repaint();
-            }
-        });
-
-        volRender.addPick3DListener(new FieldPickListener()
-        {
-            @Override
-            public void handlePick3D(FieldPickEvent e)
-            {
-                gparams.addPoint(e.getIndices());
-            }
-        });
-
-        ui.addChangeListener(new ChangeListener()
-        {
-            @Override
-            public void stateChanged(ChangeEvent evt)
-            {
                 display3DFrame.setVisible(true);
+                display3DFrame.getDisplay3DPanel().addChild(volRender.getOutObject());
+
+                glypher.setParams(gparams);
+                geomUI.setParams(gparams, cparams);
+                display3DFrame.setGeometryParams(gparams);
+                display3DFrame.getDisplay3DPanel().addChild(glypher.getGlyphsObject());display3DFrame.addUIPage(segUI, "Segmentation");
+                display3DFrame.addUI(segmentationProvider.getUI(), "Slices");
+                display3DFrame.addUI(volRender.getVolRenderUI(), "3D View");
+                display3DFrame.setTitle("Segmentation");
+                display3DFrame.addUI(roiProvider.getUI(), "ROI");
+                display3DFrame.setSegmentationParams(roiProvider.getParams());
+                segUI.setParentModule(VolumeSegmentation.this);
+                glypher.addChangeListener(new ChangeListener()
+                {
+                    @Override
+                    public void stateChanged(ChangeEvent e)
+                    {
+                        display3DFrame.getDisplay3DPanel().repaint();
+                    }
+                });
+
+                volRender.addPick3DListener(new FieldPickListener()
+                {
+                    @Override
+                    public void handlePick3D(FieldPickEvent e)
+                    {
+                        gparams.addPoint(e.getIndices());
+                    }
+                });
+
+                ui.addChangeListener(new ChangeListener()
+                {
+                    @Override
+                    public void stateChanged(ChangeEvent evt)
+                    {
+                        display3DFrame.setVisible(true);
+                    }
+                });
             }
         });
         setPanel(ui);
 
-        display3DFrame.addUIPage(segUI, "Segmentation");
-        if (expert) {
-            display3DFrame.addUI(dp.getUI(), "Slices");
-            display3DFrame.addUI(volRender.getVolRenderUI(), "3D View");
-        }
-        display3DFrame.setTitle("Segmentation");
-        segUI.setParentModule(this);
-        dp.getParams().addDataProviderParamsListener(new DataProviderParamsListener()
+        segmentationProvider.getParams().addDataProviderParamsListener(new DataProviderParamsListener()
         {
             @Override
             public void onOrthosliceNumberChanged(OrthosliceNumberChangedEvent evt)
@@ -230,42 +235,38 @@ public class VolumeSegmentation extends ModuleCore
         display3DFrame.dispose();
         volRender = null;
         display3DFrame = null;
-        dp = null;
+        segmentationProvider = null;
     }
 
     private void prepareWorkObjects()
     {
-        distField = new RegularField(dims);
-        if (inField.getCurrentCoords() != null)
-            distField.setCurrentCoords(inField.getCurrentCoords());
-        else
-            distField.setAffine(inField.getAffine());
+        segData = new boolean[dims[0] * dims[1] * dims[2]];
+        distField = inField.cloneShallow();
+        distField.removeComponents();
         distData = new int[dims[0] * dims[1] * dims[2]];
         distField.addComponent(DataArray.create(distData, 1, "distances"));
+        workField = inField.cloneShallow();
+        segUI.setInfield(workField);
 
-        segUI.setInfield(inField);
+        segmentationProvider.setInField(workField);
+        segmentationProvider.setAuxField(distField);
+        roiProvider.setInField(workField);
 
-        dp.setInField(inField);
-        dp.setAuxField(distField);
-
-        dp.resetCustomPlane();
-        dp.updateOrthosliceImages();
-        dp.updateCustomPlane();
-        dp.centerSlices();
-        volRender.setInField(inField);
+        segmentationProvider.resetCustomPlane();
+        segmentationProvider.updateOrthosliceImages();
+        segmentationProvider.updateCustomPlane();
+        segmentationProvider.centerSlices();
         gparams.setInField(inField);
+        gparams.setIntersectionPoint(segmentationProvider.getParams().getOrthosliceNumbers().clone());
+        volRender.setInField(workField);
 
-        outField = new RegularField(dims);
-        if (inField.getCurrentCoords() != null)
-            outField.setCurrentCoords(inField.getCurrentCoords());
-        else
-            outField.setAffine(inField.getAffine());
+        outField = inField.cloneShallow();
+        outField.removeComponents();
         outData = new byte[dims[0] * dims[1] * dims[2]];
         DataArray outDa = DataArray.create(outData, 1, "segmented data");
         outDa.setPreferredRanges(0, 255, 0, 10);
         outField.addComponent(outDa);
-
-        dp.setOverlayField(outField);
+        segmentationProvider.setOverlayField(outField);
 
         segData = new boolean[dims[0] * dims[1] * dims[2]];
     }
@@ -328,8 +329,8 @@ public class VolumeSegmentation extends ModuleCore
     {
         if (!outputReady) {
             if (getInputFirstValue("inField") == null || ((VNRegularField) getInputFirstValue("inField")).getField() == null) {
-                dp.setInField(null);
-                dp.setAuxField(null);
+                segmentationProvider.setInField(null);
+                segmentationProvider.setAuxField(null);
                 volRender.setInField(null);
                 gparams.setInField(null);
                 setInField(null);
@@ -353,7 +354,6 @@ public class VolumeSegmentation extends ModuleCore
                 segDa.setPreferredRanges(0, dataMap.length - 1, 0, dataMap.length - 1);
                 byte[] segData = (byte[])segDa.getRawArray().getData();
                 extendMargins(segData);
-                outField.setAffine(inField.getAffine());
                 DataArray inDa = inField.getComponent(0);
                 short[] inData = (short[])inDa.getRawShortArray().getData();
                 short[] visData = new short[outData.length];
@@ -417,7 +417,7 @@ public class VolumeSegmentation extends ModuleCore
                 break;
             default:
                 if (inField != null)
-                    volRender.setInField(inField);
+                    volRender.setInField(workField);
         }
     }
 
@@ -425,7 +425,7 @@ public class VolumeSegmentation extends ModuleCore
     {
         this.low = low;
         this.up = up;
-        dp.getParams().setIsolineThresholds(new float[]{low, up});
+        segmentationProvider.getParams().setIsolineThresholds(new float[]{low, up});
     }
 
     public void clearLastPoint()
@@ -447,7 +447,7 @@ public class VolumeSegmentation extends ModuleCore
 
     public void addSelection()
     {
-        updateOutField(dp.getParams().getIsolineThreshold());
+        updateOutField(segmentationProvider.getParams().getIsolineThreshold());
         for (int i = 0; i < outData.length; i++) {
             if (segData[i]) {
                 outData[i] = (byte) segIndex;
@@ -457,13 +457,13 @@ public class VolumeSegmentation extends ModuleCore
         if (gparams != null) {
             gparams.clearPoints();
         }
-        dp.updateOrthosliceOverlays();
-        dp.updateCustomOrthoPlanesOverlays();
+        segmentationProvider.updateOrthosliceOverlays();
+        segmentationProvider.updateCustomOrthoPlanesOverlays();
     }
 
     public void subtractSelection()
     {
-        updateOutField(dp.getParams().getIsolineThreshold());
+        updateOutField(segmentationProvider.getParams().getIsolineThreshold());
         for (int i = 0; i < outData.length; i++) {
             if (segData[i] && outData[i] == segIndex) {
                 outData[i] = 0;
@@ -473,8 +473,8 @@ public class VolumeSegmentation extends ModuleCore
         if (gparams != null) {
             gparams.clearPoints();
         }
-        dp.updateOrthosliceOverlays();
-        dp.updateCustomOrthoPlanesOverlays();
+        segmentationProvider.updateOrthosliceOverlays();
+        segmentationProvider.updateCustomOrthoPlanesOverlays();
     }
 
     public int[] getVolumes()
@@ -511,8 +511,8 @@ public class VolumeSegmentation extends ModuleCore
             gparams.clearPoints();
         }
 
-        dp.resetIsolines();
-        dp.resetOverlays();
+        segmentationProvider.resetIsolines();
+        segmentationProvider.resetOverlays();
         prepareWorkObjects();
     }
 
@@ -537,10 +537,10 @@ public class VolumeSegmentation extends ModuleCore
             }
         outField.getComponent(0).setPreferredRange(0, maxSegNumber);
 
-        if (dp.getParams().isSimpleOverlay())
-            dp.getParams().setSimpleOverlay(false);
-        dp.updateOrthosliceOverlays();
-        dp.updateCustomOrthoPlanesOverlays();
+        if (segmentationProvider.getParams().isSimpleOverlay())
+            segmentationProvider.getParams().setSimpleOverlay(false);
+        segmentationProvider.updateOrthosliceOverlays();
+        segmentationProvider.updateCustomOrthoPlanesOverlays();
     }
 
     public void setBackgroundThresholdRange(float low, float up)
@@ -553,7 +553,7 @@ public class VolumeSegmentation extends ModuleCore
         if (inField == null || segmentVolume == null)
             return;
         float t = (threshold * tollerance) / 100.f;
-        dp.getParams().setIsolineThreshold(t);
+        segmentationProvider.getParams().setIsolineThreshold(t);
     }
 
     private void updateOutField(float threshold)
@@ -658,7 +658,7 @@ public class VolumeSegmentation extends ModuleCore
                 {
                     DataArray distDA = distField.getComponent(0);
                     distDA.setPreferredRange(0, segmentVolume.getLmax());
-                    dp.updateOrthosliceIsolines();
+                    segmentationProvider.updateOrthosliceIsolines();
                 }
             }
         };
@@ -669,6 +669,16 @@ public class VolumeSegmentation extends ModuleCore
         segmentVolume.setRange((int) low, (int) up);
         segmentVolume.setNoiseLevel(noiseLevel);
         segmentVolume.setContourLevel(contourLevel);
+        if (roiProvider != null &&
+            roiProvider.getOutField() != null &&
+            roiProvider.getOutField().getNComponents() > 1) {
+            int cmp = roiProvider.getOutField().getNComponents() - 1;
+            byte[] roi = roiProvider.getOutField().getComponent(cmp).getRawByteArray().getByteData();
+            byte[] mask = (byte[])outField.getComponent(0).getRawArray().getData();
+            for (int i = 0; i < roi.length; i++) 
+                if (roi[i] != 0)
+                    mask[i] = (byte)-1;
+        }
         segmentVolume.computeDistance(gparams.getPoints(), allowed);
     }
 
@@ -678,7 +688,7 @@ public class VolumeSegmentation extends ModuleCore
             segmentVolume.removeChangeListener(segmentVolumeChangeListener);
         }
 
-        segmentVolume = new RangeSegmentVolume(inField, distField, outField);
+        segmentVolume = new RangeSegmentVolume(inField, distField, workField);
         segmentVolumeChangeListener = new ChangeListener()
         {
             @Override
@@ -689,7 +699,7 @@ public class VolumeSegmentation extends ModuleCore
                     DataArray distDA = distField.getComponent(0);
                     tollerance = segmentVolume.getLmax();
                     distDA.setPreferredRange(0, tollerance);
-                    dp.updateOrthosliceIsolines();
+                    segmentationProvider.updateOrthosliceIsolines();
                 }
             }
         };
@@ -721,9 +731,9 @@ public class VolumeSegmentation extends ModuleCore
     void showDistFieldSlices(boolean showDist)
     {
         if (showDist && distField != null) {
-            dp.setInField(distField);
+            segmentationProvider.setInField(distField);
         } else {
-            dp.setInField(inField);
+            segmentationProvider.setInField(inField);
         }
     }
 
@@ -745,7 +755,7 @@ public class VolumeSegmentation extends ModuleCore
 
     public DataProvider getDp()
     {
-        return dp;
+        return segmentationProvider;
     }
 
     public VolumeSegmentationUI getSegUI()

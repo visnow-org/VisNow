@@ -45,9 +45,6 @@ import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.awt.event.MouseEvent;
 import java.util.ArrayList;
-import javax.swing.AbstractCellEditor;
-import javax.swing.ImageIcon;
-import javax.swing.JButton;
 import javax.swing.JColorChooser;
 import javax.swing.JDialog;
 import javax.swing.JTable;
@@ -56,15 +53,11 @@ import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
 import javax.swing.event.ListSelectionEvent;
 import javax.swing.event.ListSelectionListener;
-import javax.swing.event.TableModelEvent;
-import javax.swing.event.TableModelListener;
 import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.DefaultTableModel;
-import javax.swing.table.TableCellEditor;
 import javax.swing.table.TableColumnModel;
 import pl.edu.icm.jscic.DataContainer;
 import pl.edu.icm.jscic.dataarrays.DataArray;
-import pl.edu.icm.visnow.system.main.VisNow;
 
 /**
  *
@@ -112,7 +105,7 @@ public class ComponentDisplayController extends javax.swing.JPanel {
             setHorizontalAlignment(LEFT);
             setVerticalAlignment(CENTER);
             setForeground(colors[row]);
-            setBackground(params.getBgrColor());
+            setBackground(params.getEffectiveBgrColor());
             setText(value.toString());
             return this;
         }

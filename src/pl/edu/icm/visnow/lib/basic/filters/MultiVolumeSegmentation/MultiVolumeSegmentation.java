@@ -36,21 +36,12 @@
  exception statement from your version. */
 package pl.edu.icm.visnow.lib.basic.filters.MultiVolumeSegmentation;
 
-import java.util.Collections;
-import java.util.Comparator;
-import java.util.LinkedHashMap;
-import java.util.LinkedList;
-import java.util.List;
-import java.util.Map;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
-import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.jscic.Field;
 import pl.edu.icm.jscic.RegularField;
 import pl.edu.icm.visnow.engine.core.InputEgg;
 import pl.edu.icm.visnow.engine.core.OutputEgg;
-import pl.edu.icm.visnow.gui.events.FloatValueModificationEvent;
-import pl.edu.icm.visnow.gui.events.FloatValueModificationListener;
 import pl.edu.icm.visnow.lib.templates.visualization.modules.OutFieldVisualizationModule;
 import pl.edu.icm.visnow.lib.types.VNField;
 import pl.edu.icm.visnow.lib.types.VNRegularField;
@@ -69,7 +60,6 @@ public class MultiVolumeSegmentation extends OutFieldVisualizationModule
     protected Params params;
     protected RegularField inField = null;
     protected Field pts = null;
-    protected Segmentation segmentation;
     protected boolean fromGUI = false;
 
     public MultiVolumeSegmentation()
@@ -77,6 +67,7 @@ public class MultiVolumeSegmentation extends OutFieldVisualizationModule
         parameters = params = new Params();
         params.addChangeListener(new ChangeListener()
         {
+            @Override
             public void stateChanged(ChangeEvent evt)
             {
                 if (inField == null || pts == null)
@@ -87,6 +78,7 @@ public class MultiVolumeSegmentation extends OutFieldVisualizationModule
         });
         SwingInstancer.swingRunAndWait(new Runnable()
         {
+            @Override
             public void run()
             {
                 computeUI = new GUI();
@@ -97,39 +89,6 @@ public class MultiVolumeSegmentation extends OutFieldVisualizationModule
         });
     }    
     
-    public static <K, V extends Comparable<? super V>> Map<K, V> 
-        sortByValue(Map<K, V> map) {
-        List<Map.Entry<K, V>> list = new LinkedList<Map.Entry<K, V>>(map.entrySet());
-        Collections.sort( list, new Comparator<Map.Entry<K, V>>() {
-            public int compare(Map.Entry<K, V> o1, Map.Entry<K, V> o2) {
-                return (o1.getValue()).compareTo( o2.getValue() );
-            }
-        });
-
-        Map<K, V> result = new LinkedHashMap<K, V>();
-        for (Map.Entry<K, V> entry : list) {
-            result.put(entry.getKey(), entry.getValue());
-        }
-        return result;
-    }
-    
-    public static <K, V extends Comparable<? super V>> Map<K, V> 
-        sortByValue(Map<K, V> map, boolean increasing) {
-        List<Map.Entry<K, V>> list = new LinkedList<Map.Entry<K, V>>(map.entrySet());
-        Collections.sort( list, new Comparator<Map.Entry<K, V>>() {
-            public int compare(Map.Entry<K, V> o1, Map.Entry<K, V> o2) {
-                int r = (o1.getValue()).compareTo(o2.getValue());
-                return (increasing ? r : -r);
-            }
-        });
-
-        Map<K, V> result = new LinkedHashMap<K, V>();
-        for (Map.Entry<K, V> entry : list) {
-            result.put(entry.getKey(), entry.getValue());
-        }
-        return result;
-    }
-
     @Override
     public void onActive()
     {
@@ -142,32 +101,7 @@ public class MultiVolumeSegmentation extends OutFieldVisualizationModule
             params.getThreshold().setContainer(inField);
             return;
         }
-        outRegularField = inField.cloneShallow();
-        outRegularField.removeComponents();
-        segmentation = new Segmentation(params, inField, pts);
-        segmentation.addFloatValueModificationListener(
-            new FloatValueModificationListener()
-            {
-                public void floatValueChanged(FloatValueModificationEvent e)
-                {
-                    setProgress(e.getVal());
-                }
-            });
-        segmentation.compute();
-        Map<String, Integer> labelMap = sortByValue(segmentation.getLabelMap());
-        String[] dataMap = new String[labelMap.size() + 2];
-        dataMap[0] = "MAP";
-        dataMap[1] = "0:unassigned";
-        int i = 0;
-        for (String string : labelMap.keySet()) {
-            dataMap[i + 2] = "" + labelMap.get(string) + ":" + string;
-            i += 1;
-        }
-        outRegularField.addComponent(DataArray.create(segmentation.getAreas(), 1, "areas")).
-            preferredRange(0, i).setUserData(dataMap);
-        for (DataArray component : inField.getComponents())
-            outRegularField.addComponent(component.cloneShallow());
-        outField = outRegularField;
+        outField = outRegularField = Segmentation.computeSegmentation(params, inField, pts);
         setOutputValue("outField", new VNRegularField(outRegularField));
         prepareOutputGeometry();
         show();

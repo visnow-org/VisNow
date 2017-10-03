@@ -46,6 +46,7 @@ public class GUI extends javax.swing.JPanel
     protected Field inField = null;
     protected Integer[] labelComponentIndices = null;
     protected String[] labelComponentNames = null;
+    protected int[][] labelMinMax;
     protected Params params;
 
     /**
@@ -75,7 +76,8 @@ public class GUI extends javax.swing.JPanel
      */
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
-    private void initComponents() {
+    private void initComponents()
+    {
         java.awt.GridBagConstraints gridBagConstraints;
 
         buttonGroup1 = new javax.swing.ButtonGroup();
@@ -83,20 +85,23 @@ public class GUI extends javax.swing.JPanel
         jPanel1 = new javax.swing.JPanel();
         labelComponentSelector = new pl.edu.icm.visnow.gui.widgets.WidePopupComboBox();
         thresholdUI = new pl.edu.icm.visnow.lib.gui.ComponentBasedUI.value.ComponentValueUI();
+        labelRangeSlider = new pl.edu.icm.visnow.gui.widgets.SubRangeSlider.SubRangeSlider();
 
         setMinimumSize(new java.awt.Dimension(180, 270));
         setPreferredSize(new java.awt.Dimension(220, 320));
         setLayout(new java.awt.GridBagLayout());
 
         runButton.setText("run");
-        runButton.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
+        runButton.addActionListener(new java.awt.event.ActionListener()
+        {
+            public void actionPerformed(java.awt.event.ActionEvent evt)
+            {
                 runButtonActionPerformed(evt);
             }
         });
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 2;
+        gridBagConstraints.gridy = 3;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         gridBagConstraints.ipadx = 310;
         gridBagConstraints.anchor = java.awt.GridBagConstraints.NORTHWEST;
@@ -111,44 +116,86 @@ public class GUI extends javax.swing.JPanel
         );
         jPanel1Layout.setVerticalGroup(
             jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 158, Short.MAX_VALUE)
+            .addGap(0, 121, Short.MAX_VALUE)
         );
 
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 3;
+        gridBagConstraints.gridy = 4;
         gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
         gridBagConstraints.weighty = 1.0;
         add(jPanel1, gridBagConstraints);
 
         labelComponentSelector.setBorder(javax.swing.BorderFactory.createTitledBorder("label component"));
-        labelComponentSelector.setMinimumSize(new java.awt.Dimension(50, 65));
-        labelComponentSelector.setPreferredSize(new java.awt.Dimension(50, 65));
+        labelComponentSelector.setPreferredSize(new java.awt.Dimension(50, 50));
+        labelComponentSelector.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener()
+        {
+            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            {
+                labelComponentSelectorUserAction(evt);
+            }
+            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            {
+            }
+        });
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         add(labelComponentSelector, gridBagConstraints);
+
+        thresholdUI.setBorder(javax.swing.BorderFactory.createTitledBorder("min value of segmented component"));
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 2;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        gridBagConstraints.weightx = 0.4;
+        add(thresholdUI, gridBagConstraints);
+
+        labelRangeSlider.setBorder(javax.swing.BorderFactory.createTitledBorder("labels range"));
+        labelRangeSlider.setMinimumSize(new java.awt.Dimension(60, 55));
+        labelRangeSlider.setPaintLabels(true);
+        labelRangeSlider.setPaintTicks(true);
+        labelRangeSlider.addChangeListener(new javax.swing.event.ChangeListener()
+        {
+            public void stateChanged(javax.swing.event.ChangeEvent evt)
+            {
+                labelRangeSliderStateChanged(evt);
+            }
+        });
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
         gridBagConstraints.gridy = 1;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        gridBagConstraints.weightx = 0.4;
-        add(thresholdUI, gridBagConstraints);
+        add(labelRangeSlider, gridBagConstraints);
     }// </editor-fold>//GEN-END:initComponents
 
     private void runButtonActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_runButtonActionPerformed
     {//GEN-HEADEREND:event_runButtonActionPerformed
         params.setLabelComponent(labelComponentIndices[labelComponentSelector.getSelectedIndex()]);
+        params.setMinLabel(labelRangeSlider.getBottomValue());
+        params.setMaxLabel(labelRangeSlider.getTopValue());
         params.fireStateChanged();
     }//GEN-LAST:event_runButtonActionPerformed
 
-    private boolean accepComponent(DataArraySchema componentSchema)
+    private void labelComponentSelectorUserAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_labelComponentSelectorUserAction
+    {//GEN-HEADEREND:event_labelComponentSelectorUserAction
+        int k = labelComponentSelector.getSelectedIndex();
+        labelRangeSlider.setMinimum(labelMinMax[k][0]);
+        labelRangeSlider.setMaximum(labelMinMax[k][1]);
+    }//GEN-LAST:event_labelComponentSelectorUserAction
+
+    private void labelRangeSliderStateChanged(javax.swing.event.ChangeEvent evt)//GEN-FIRST:event_labelRangeSliderStateChanged
+    {//GEN-HEADEREND:event_labelRangeSliderStateChanged
+        // TODO add your handling code here:
+    }//GEN-LAST:event_labelRangeSliderStateChanged
+
+    private boolean acceptComponent(DataArraySchema componentSchema)
     {
         return componentSchema.getType() == DataArrayType.FIELD_DATA_STRING ||
                (componentSchema.getType() == DataArrayType.FIELD_DATA_INT || 
                 componentSchema.getType() == DataArrayType.FIELD_DATA_SHORT || 
                 componentSchema.getType() == DataArrayType.FIELD_DATA_BYTE) &&
                 componentSchema.getVectorLength() == 1 &&
-                componentSchema.getMaxValue() > 0 &&
+                componentSchema.getMinValue() >= 0 &&
                 componentSchema.getMaxValue() < 100;
     }
     
@@ -157,7 +204,7 @@ public class GUI extends javax.swing.JPanel
         this.inField = seedField;
         int nLabelComponents = 0;
         for (DataArraySchema componentSchema : seedField.getSchema().getComponentSchemas()) 
-            if (accepComponent(componentSchema))
+            if (acceptComponent(componentSchema))
                 nLabelComponents += 1;
         if (seedField instanceof IrregularField)
                 nLabelComponents += 1;
@@ -167,26 +214,34 @@ public class GUI extends javax.swing.JPanel
         }
         labelComponentIndices = new Integer[nLabelComponents];
         labelComponentNames   = new String[nLabelComponents];
+        labelMinMax = new int[nLabelComponents][2];
         int k = 0;
         for (int i = 0; i < seedField.getNComponents(); i++) {
             DataArraySchema componentSchema = seedField.getSchema().getComponentSchema(i);
-            if (accepComponent(componentSchema)) {
+            if (acceptComponent(componentSchema)) {
                 labelComponentIndices[k] = i;
                 labelComponentNames[k] = componentSchema.getName();
+                labelMinMax[k][0] = (int)componentSchema.getMinValue();
+                labelMinMax[k][1] = (int)componentSchema.getMaxValue();
                 k += 1;
             }
         }
         if (seedField instanceof IrregularField) {
                 labelComponentIndices[k] = -1;
                 labelComponentNames[k] = "cell sets";
+                labelMinMax[k][0] = 0;
+                labelMinMax[k][1] = ((IrregularField)seedField).getNCellSets() - 1;
         }
         labelComponentSelector.setListData(labelComponentIndices, labelComponentNames);
+        labelRangeSlider.setMinimum(labelMinMax[0][0]);
+        labelRangeSlider.setMaximum(labelMinMax[0][1]);
     }
     
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.ButtonGroup buttonGroup1;
     private javax.swing.JPanel jPanel1;
     private pl.edu.icm.visnow.gui.widgets.WidePopupComboBox labelComponentSelector;
+    private pl.edu.icm.visnow.gui.widgets.SubRangeSlider.SubRangeSlider labelRangeSlider;
     private javax.swing.JButton runButton;
     private pl.edu.icm.visnow.lib.gui.ComponentBasedUI.value.ComponentValueUI thresholdUI;
     // End of variables declaration//GEN-END:variables
