@@ -377,7 +377,7 @@ public class Isovolume extends OutFieldVisualizationModule {
                                 }
                                 if (isTriangulated) {
                                     if (debug) {
-                                        cellTypes[indices[iCell]] = pl.edu.icm.visnow.lib.utils.numeric.SliceLookupTable.getSubcellType(ca.getType(), vals, params.getType() > 0);
+                                        cellTypes[indices[iCell]] = pl.edu.icm.visnow.lib.utils.slicing.SliceLookupTable.getSubcellType(ca.getType(), vals, params.getType() > 0);
                                     }
                                     splitter.processSimplex(cellNodes, vals, index);
                                 } else {
@@ -387,7 +387,7 @@ public class Isovolume extends OutFieldVisualizationModule {
                                     || params.getType() == 1 && cellLow[iCell] >= threshold) {
                                 if (isTriangulated) {
                                     if (debug) {
-                                        cellTypes[indices[iCell]] = pl.edu.icm.visnow.lib.utils.numeric.SliceLookupTable.getSubcellType(ca.getType(), vals, params.getType() > 0);
+                                        cellTypes[indices[iCell]] = pl.edu.icm.visnow.lib.utils.slicing.SliceLookupTable.getSubcellType(ca.getType(), vals, params.getType() > 0);
                                     }
                                     splitter.addSimplex(iCell);
                                 } else {

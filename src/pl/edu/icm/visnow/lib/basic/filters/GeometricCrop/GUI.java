@@ -425,8 +425,6 @@ public class GUI extends javax.swing.JPanel
     {
         if (maskButton.isSelected())
            parameters.set(DEPTH, MASK); 
-//        if (cleanCellsButton.isSelected())
-//           parameters.set(DEPTH, CELLS); 
         if (fullyCleanButton.isSelected())
            parameters.set(DEPTH, FULL); 
     }
@@ -449,6 +447,8 @@ public class GUI extends javax.swing.JPanel
         this.trueNSpace = trueNSpace;
         glyph2DPanel.setVisible(trueNSpace == 2);
         glyph3DPanel.setVisible(trueNSpace != 2);
+        rectButton.setSelected(trueNSpace == 2);
+        boxButton.setSelected(trueNSpace != 2);
     }
     
     void addUI(JPanel ui)

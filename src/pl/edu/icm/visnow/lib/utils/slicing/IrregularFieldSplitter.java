@@ -59,9 +59,9 @@ import pl.edu.icm.jlargearrays.LargeArrayUtils;
 import pl.edu.icm.jlargearrays.ObjectLargeArray;
 import pl.edu.icm.jlargearrays.ShortLargeArray;
 import pl.edu.icm.visnow.lib.utils.interpolation.FieldPosition;
-import static pl.edu.icm.visnow.lib.utils.numeric.SliceLookupTable.*;
-import pl.edu.icm.visnow.lib.utils.slicing.PlaneSliceUtils.SliceOperation;
-import static pl.edu.icm.visnow.lib.utils.slicing.PlaneSliceUtils.SliceOperation.*;
+import static pl.edu.icm.visnow.lib.utils.slicing.SliceLookupTable.*;
+import pl.edu.icm.visnow.lib.utils.slicing.SliceOperation;
+import static pl.edu.icm.visnow.lib.utils.slicing.SliceOperation.*;
 
 /**
  *

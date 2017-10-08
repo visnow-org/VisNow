@@ -84,6 +84,7 @@ public class GeometricCrop extends OutFieldVisualizationModule
     protected FloatLargeArray fieldCoords = null;
     
     protected int mergeCounter = 0;
+    protected int oldTrueNSpace = -1;
     protected GlyphType type;
     protected InteractiveGlyph glyph;
     protected InteractiveGlyphParams glyphParams;
@@ -169,33 +170,36 @@ public class GeometricCrop extends OutFieldVisualizationModule
         if (getInputFirstValue("inField") != null) {
             Field newField = ((VNField) getInputFirstValue("inField")).getField();
             if (newField != inField) {
-                int trueNSpace = -1;
-                if (inField != null) 
-                    trueNSpace = inField.getTrueNSpace();
-                int newTrueNSpace = newField.getTrueNSpace();
-                if (newField != inField)
-                    subrange.setContainer(newField);
-                inField = newField;
-                if (trueNSpace != newTrueNSpace) {
-                    computeUI.setInFieldTrueNSpace(newTrueNSpace);
-                    parameters.set(TYPE, newTrueNSpace == 2 ? RECTANGLE : BOX);
-                }
-                if (inField.hasCoords())
-                    fieldCoords = inField.getCoords(0);
-                else
-                {
-                    float[][] xt = inField.getExtents();
-                    float[] coords = new float[24];
-                    for (int i = 0; i < 8; i++) {
-                        int l = i;
-                        for (int j = 0; j < 3; j++) {
-                            coords[3 * i + j] = xt[l%2][j];
-                            l /= 2;
-                        }
+                setOutputValue("outRegularField", null);
+                setOutputValue("outIrregularField", null);
+                outField = null;
+                if (newField != null) {
+                    if (newField != inField)
+                        subrange.setContainer(newField);
+                    inField = newField;
+                    int trueNSpace = inField.getTrueNSpace();
+                    if (trueNSpace != oldTrueNSpace) {
+                        parameters.set(TYPE, trueNSpace == 2 ? RECTANGLE : BOX);
+                        computeUI.setInFieldTrueNSpace(trueNSpace);
                     }
-                    fieldCoords = new FloatLargeArray(coords);
+                    oldTrueNSpace = trueNSpace;
+                    if (inField.hasCoords())
+                        fieldCoords = inField.getCoords(0);
+                    else
+                    {
+                        float[][] xt = inField.getExtents();
+                        float[] coords = new float[24];
+                        for (int i = 0; i < 8; i++) {
+                            int l = i;
+                            for (int j = 0; j < 3; j++) {
+                                coords[3 * i + j] = xt[l%2][j];
+                                l /= 2;
+                            }
+                        }
+                        fieldCoords = new FloatLargeArray(coords);
+                    }
+                    glyphParams.setCoords(fieldCoords);
                 }
-                glyphParams.setCoords(fieldCoords);
             }
             else {
                 GeometricSubsetParams subsetParams = 

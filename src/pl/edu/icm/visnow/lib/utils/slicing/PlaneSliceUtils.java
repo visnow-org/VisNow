@@ -206,41 +206,6 @@ public class PlaneSliceUtils extends BasicPlanarSlice {
                     break;
                 }
             }
-            for (int j = 0; j < 2; j++) {
-                screenAxes[0][j] = screenEndU[j] - screenOrigin[j];
-                screenAxes[1][j] = screenEndV[j] - screenOrigin[j];
-            }
-            int iMax = -1, jMax = -1;
-            float lMax = -1;
-            for (int i = 0; i < 2; i++) 
-                for (int j = 0; j < 2; j++) 
-                    if (Math.abs(screenAxes[i][j]) > lMax) {
-                        lMax = Math.abs(screenAxes[i][j]);
-                        iMax = i;
-                        jMax = j;
-                    }
-            float s = Math.signum((float)screenAxes[0][0] * (float)screenAxes[1][1] - 
-                                  (float)screenAxes[0][1] * (float)screenAxes[1][0]);
-            
-            float lc = Math.signum((float)screenAxes[iMax][jMax]);
-            if (lc == 0 || s == 0) 
-                tr = new float[][] {{1, 0},{0,-1}};
-            else {
-                switch (iMax) {
-                case 0:
-                    if (jMax == 0)
-                        tr = new float[][] {{lc, 0},{0, lc * s}};
-                    else
-                        tr = new float[][] {{0, -lc * s},{ lc, 0}};
-                    break;
-                case 1:
-                    if (jMax == 0)
-                        tr = new float[][] {{0, lc},{lc * s, 0}};
-                    else
-                        tr = new float[][] {{-lc * s, 0},{0, lc}};
-                    break;
-                }
-            }
         }
         
         public void draw(J3DGraphics2D gr, LocalToWindow ltw, float s0)
@@ -249,35 +214,22 @@ public class PlaneSliceUtils extends BasicPlanarSlice {
             int[] sDims = fld.getDims();
             int w = (int)(s0 * slice2DScale * sDims[0]);
             int h = (int)(s0 * slice2DScale * sDims[1]);
-            float[] src = {0, 0, w, 0, 0, h, w, h};
-            float[] trg = new float[8];
-            new AffineTransform(tr[0][0],  tr[1][0], 
-                               -tr[0][1], -tr[1][1], 
-                                      0 ,         0).transform(src, 0, trg, 0, 4);
-            float dx = trg[0];
-            float dy = trg[1];
-            for (int i = 2; i < trg.length; i += 2) {
-                if (trg[i]     < dx) dx = trg[i];
-                if (trg[i + 1] > dy) dy = trg[i + 1];
-            }
             gr.setColor(Color.WHITE);
             gr.setStroke(new BasicStroke(2));
             int ix = screenHandle[0] + slice2DOffset[0];
             int iy = screenHandle[1] - slice2DOffset[1];
             gr.drawLine(ix, iy, screenHandle[0], screenHandle[1]);
-            gr.setTransform(new AffineTransform(tr[0][0],  tr[1][0], 
-                                               -tr[0][1], -tr[1][1], 
-                                                ix - dx ,  iy - dy));
+            gr.drawImage(sliceImage, ix, iy - h, w, h, null);
+            gr.setStroke(new BasicStroke(3));
             gr.setColor(Color.RED);
-            gr.drawLine(0, h, w, h);
+            gr.drawLine(ix - 2, iy + 2, ix + w + 2, iy + 2);
             gr.setColor(Color.BLUE);
-            gr.drawLine(0, 0, 0, h);
+            gr.drawLine(ix - 2, iy + 2, ix - 2, iy - h - 2);
+            gr.setStroke(new BasicStroke(1));
             gr.setColor(Color.RED);
-            gr.drawLine(0, h, w, h);
+            gr.drawLine(ix - 2, iy - h - 2, ix + w + 2, iy - h - 2);
             gr.setColor(Color.BLUE);
-            gr.drawLine(0, 0, 0, h);
-            gr.drawImage(sliceImage, 0, 0, w, h, null);
-            gr.setTransform(new AffineTransform());
+            gr.drawLine(ix + w + 2, iy + 2, ix + w + 2, iy - h - 2);
         }
 
         public void drawOnMargin(J3DGraphics2D gr, LocalToWindow ltw, float s0, int width, int height, int index)
@@ -285,25 +237,8 @@ public class PlaneSliceUtils extends BasicPlanarSlice {
             int[] sDims = fld.getDims();
             int w = (int)(s0 * slice2DScale * sDims[0]);
             int h = (int)(s0 * slice2DScale * sDims[1]);
-            float[] src = {0, 0, w, 0, 0, h, w, h};
-            float[] trg = new float[8];
-            new AffineTransform(tr[0][0],  tr[1][0], 
-                               -tr[0][1], -tr[1][1], 
-                                      0 ,         0).transform(src, 0, trg, 0, 4);
-            float dx = trg[0];
-            float dy = trg[1];
-            for (int i = 2; i < trg.length; i += 2) {
-                if (trg[i]     < dx) dx = trg[i];
-                if (trg[i + 1] > dy) dy = trg[i + 1];
-            }
-            if (tr[0][0] != 0) {
                 graphWidth  = w + 10;
                 graphHeight = h + 10;
-            }
-            else {
-                graphWidth  = h + 10;
-                graphHeight = w + 10;
-            }
             int ix = 0, iy = 0;
             switch (planarSlicesPosition) {
                 case TOP:
@@ -331,31 +266,39 @@ public class PlaneSliceUtils extends BasicPlanarSlice {
             gr.setStroke(new BasicStroke(2));
             gr.setColor(new Color(.6f, .6f, .8f));
             if (pointerLine)
-                gr.drawLine(ix, iy, screenHandle[0], screenHandle[1]);
+                switch (planarSlicesPosition) {
+                case TOP:
+                    gr.drawLine(ix + w / 2, iy, screenHandle[0], screenHandle[1]);
+                    break;
+                case BOTTOM:
+                    gr.drawLine(ix + w / 2, iy  - h - 2, screenHandle[0], screenHandle[1]);
+                    break;
+                case LEFT:
+                    gr.drawLine(ix + w, iy - h / 2, screenHandle[0], screenHandle[1]);
+                    break;
+                case RIGHT:
+                    gr.drawLine(ix, iy - h / 2, screenHandle[0], screenHandle[1]);
+                    break;
+                }
             else {
                 gr.setFont(new Font(Font.DIALOG, Font.BOLD, 16));
                 gr.drawString(""+index, ix, iy+18);
                 gr.drawString(""+index, screenHandle[0], screenHandle[1]);
             }
-            gr.setTransform(new AffineTransform(tr[0][0],  tr[1][0], 
-                                               -tr[0][1], -tr[1][1], 
-                                                ix - dx ,  iy - dy));
-            gr.drawImage(sliceImage, 0, 0, w, h, null);
-            gr.setStroke(new BasicStroke(2));
+            gr.drawImage(sliceImage, ix, iy - h, w, h, null);
+            gr.setStroke(new BasicStroke(3));
             gr.setColor(Color.RED);
-            gr.drawLine(0, h, w, h);
+            gr.drawLine(ix - 2, iy + 2, ix + w + 2, iy + 2);
             gr.setColor(Color.BLUE);
-            gr.drawLine(0, 0, 0, h);
+            gr.drawLine(ix - 2, iy + 2, ix - 2, iy - h - 2);
             gr.setStroke(new BasicStroke(1));
             gr.setColor(Color.RED);
-            gr.drawLine(0, h, w, h);
+            gr.drawLine(ix - 2, iy - h - 2, ix + w + 2, iy - h - 2);
             gr.setColor(Color.BLUE);
-            gr.drawLine(0, 0, 0, h);
-            gr.setTransform(new AffineTransform());
+            gr.drawLine(ix + w + 2, iy + 2, ix + w + 2, iy - h - 2);
         }
     }
     
-    public static enum SliceOperation {SLICE, BELOW, ABOVE};
 
     protected IrregularField planeSliceField = null;
     protected RegularField interpolatedSliceField = null;
@@ -441,9 +384,11 @@ public class PlaneSliceUtils extends BasicPlanarSlice {
         float[] planeY = glyphParams.getV();
         if (planeSliceField == null || !planeSliceField.hasCells2D())
             return null;
+        float aspect = (planeSliceExtents[1][0] - planeSliceExtents[0][0]) /
+                       (planeSliceExtents[1][1] - planeSliceExtents[0][1]);
+        float asp = (float)Math.sqrt(aspect);
         RegularInterpolation interpolator = new RegularInterpolation(planeSliceField);
-        int[] res = new int[] {(int)((planeSliceExtents[1][0] - planeSliceExtents[0][0]) / resolution) + 1,
-                               (int)((planeSliceExtents[1][1] - planeSliceExtents[0][1]) / resolution) + 1};
+        int[] res = new int[] {(int)(resolution * asp) + 1, (int)(resolution / asp) + 1};
         interpolator.setResolution(res);
         interpolator.prepareInterpolation();
         interpolator.updateOutField();

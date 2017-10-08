@@ -120,6 +120,7 @@ public class StreamlinesGUI extends javax.swing.JPanel
         jLabel2 = new javax.swing.JLabel();
         bckStepsCombo = new javax.swing.JComboBox();
         seedPointsGUI = new pl.edu.icm.visnow.lib.utils.flowVisualizationUtils.SeedPointsGUI();
+        jPanel2 = new javax.swing.JPanel();
 
         setMinimumSize(new java.awt.Dimension(200, 860));
         setPreferredSize(new java.awt.Dimension(220, 870));
@@ -226,6 +227,12 @@ public class StreamlinesGUI extends javax.swing.JPanel
         gridBagConstraints.gridy = 1;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         add(seedPointsGUI, gridBagConstraints);
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 6;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
+        gridBagConstraints.weighty = 0.6;
+        add(jPanel2, gridBagConstraints);
     }// </editor-fold>//GEN-END:initComponents
 
     private void stepSliderUserChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_stepSliderUserChangeAction
@@ -281,6 +288,7 @@ public class StreamlinesGUI extends javax.swing.JPanel
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel2;
     private javax.swing.JPanel jPanel1;
+    private javax.swing.JPanel jPanel2;
     private javax.swing.JCheckBox periodicityBox;
     private pl.edu.icm.visnow.gui.widgets.RunButton runButton;
     private pl.edu.icm.visnow.lib.utils.flowVisualizationUtils.SeedPointsGUI seedPointsGUI;

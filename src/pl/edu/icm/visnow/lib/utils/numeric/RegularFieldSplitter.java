@@ -39,24 +39,20 @@ package pl.edu.icm.visnow.lib.utils.numeric;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
-import java.util.Vector;
 import pl.edu.icm.jscic.CellArray;
 import pl.edu.icm.jscic.CellSet;
 import pl.edu.icm.jscic.IrregularField;
 import pl.edu.icm.jscic.RegularField;
 import pl.edu.icm.jscic.cells.Cell;
 import pl.edu.icm.jscic.cells.CellType;
-import pl.edu.icm.jscic.cells.Hex;
 import pl.edu.icm.jscic.cells.Point;
-import pl.edu.icm.jscic.cells.Prism;
-import pl.edu.icm.jscic.cells.Pyramid;
 import pl.edu.icm.jscic.cells.Quad;
 import pl.edu.icm.jscic.cells.RegularHex;
 import pl.edu.icm.jscic.cells.Segment;
 import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
 import pl.edu.icm.jlargearrays.LargeArrayUtils;
-import static pl.edu.icm.visnow.lib.utils.numeric.SliceLookupTable.*;
+import static pl.edu.icm.visnow.lib.utils.slicing.SliceLookupTable.*;
 
 /**
  *

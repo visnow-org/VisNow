@@ -386,6 +386,8 @@ public class FieldSubset
         int[] dims = inField.getDims();
         int cellSize = 1 << dims.length;
         int[] offsets = inField.getCellNodeOffsets();
+        if (nOutNodes < 1)
+            return null;
         IrregularField out = new IrregularField(nOutNodes);
         if (inField.hasCoords()) 
             out.setCoords(select(inField.getCoords(), 3, nOutNodes, mask));
@@ -580,7 +582,7 @@ public class FieldSubset
             return outField;
         }
         IntLargeArray reindex = new IntLargeArray(nInNodes);
-        for (long i = 0; i < inField.getNNodes(); i++) 
+        for (long i = 0; i < reindex.length(); i++) 
             reindex.setInt(i, -1);
 
         for (CellSet cs : inField.getCellSets()) 
@@ -603,6 +605,8 @@ public class FieldSubset
             }
             else
                 mask.setBoolean(i, false);
+        if (nOutNodes < 1)
+            return null;
         IrregularField out = new IrregularField(nOutNodes);
         out.setCoords(select(inField.getCoords(), 3, nOutNodes, mask));
         for (DataArray dataArr : inField.getComponents()) 

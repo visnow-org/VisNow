@@ -62,7 +62,7 @@ import pl.edu.icm.visnow.geometries.objects.Geometry2D;
 import pl.edu.icm.visnow.geometries.objects.generics.OpenBranchGroup;
 import pl.edu.icm.visnow.geometries.utils.transform.LocalToWindow;
 import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.pick.Pick3DListener;
-import static pl.edu.icm.visnow.lib.utils.slicing.PlaneSliceUtils.SliceOperation.*;
+import static pl.edu.icm.visnow.lib.utils.slicing.SliceOperation.*;
 import static pl.edu.icm.visnow.lib.basic.mappers.PlanarSlice.PlanarSliceShared.*;
 import static pl.edu.icm.visnow.lib.basic.mappers.PlanarSlice.PlanarSliceShared.PlanarSlicePosition.*;
 import static pl.edu.icm.visnow.lib.basic.mappers.PlanarSlice.PlanarSliceShared.ProbeType.GEOMETRIC;
@@ -260,7 +260,7 @@ public class PlanarSlice extends OutFieldVisualizationModule
             new Parameter<>(ADD_SLICE, false),
             new Parameter<>(DEL_SLICE, false),
             new Parameter<>(CLEAR_SLICES, false),
-            new Parameter<>(SLICE_RESOLUTION, 1f),
+            new Parameter<>(SLICE_RESOLUTION, 200f),
             new Parameter<>(SLICES_AS_BANNERS, false),
             new Parameter<>(SLICE_BANNERS_SCALE, 1.f),
             new Parameter<>(SLICE_POSITION, RIGHT),
@@ -287,7 +287,7 @@ public class PlanarSlice extends OutFieldVisualizationModule
             float extent = 0;
             for (int i = 0; i < 3; i++)
                 extent += (xt[1][i] - xt[0][i]) * (xt[1][i] - xt[0][i]);
-            parameters.set(SLICE_RESOLUTION, (float)Math.sqrt(extent) / 300);
+            parameters.set(SLICE_RESOLUTION, 200f);
             
             float[] crds = inField.getCurrentCoords() == null ? null : inField.getCurrentCoords().getData();
             float[] coeffs = planeSliceUtils.getCoeffs();
@@ -308,11 +308,6 @@ public class PlanarSlice extends OutFieldVisualizationModule
         parameters.setParameterActive(true);
     }
 
-    @Override
-    protected void notifySwingGUIs(pl.edu.icm.visnow.engine.core.ParameterProxy clonedParameterProxy, boolean resetFully, boolean setRunButtonPending)
-    {
-        computeUI.updateGUI(clonedParameterProxy, resetFully, setRunButtonPending);
-    }
 
     FloatValueModificationListener progressListener = new FloatValueModificationListener()
     {

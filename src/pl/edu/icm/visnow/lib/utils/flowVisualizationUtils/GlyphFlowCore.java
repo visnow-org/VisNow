@@ -405,6 +405,7 @@ public class GlyphFlowCore {
         nGlyphs = 0;
         glyphs = null;
         int l;
+        int nDim = Math.min(startDims.length, down.length);
         switch (startDims.length) {
         case 3:
             for (int i = 0; i < startDims[2]; i += down[2])

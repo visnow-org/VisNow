@@ -139,8 +139,7 @@ public class GUI extends javax.swing.JPanel
      */
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
-    private void initComponents()
-    {
+    private void initComponents() {
         java.awt.GridBagConstraints gridBagConstraints;
 
         buttonGroup1 = new javax.swing.ButtonGroup();
@@ -149,6 +148,12 @@ public class GUI extends javax.swing.JPanel
         streamlineControlPanel = new javax.swing.JPanel();
         streamlinesGUI = new pl.edu.icm.visnow.lib.utils.flowVisualizationUtils.StreamlinesGUI();
         jPanel5 = new javax.swing.JPanel();
+        jTabbedPane1 = new javax.swing.JTabbedPane();
+        dataMappingPanel = new javax.swing.JPanel();
+        colormapPanel = new pl.edu.icm.visnow.geometries.gui.ComponentColormappingPanel();
+        filler1 = new javax.swing.Box.Filler(new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 32767));
+        legendSectionHeader = new pl.edu.icm.visnow.gui.widgets.SectionHeader();
+        colormapLegendGUI = new pl.edu.icm.visnow.geometries.gui.ColormapLegendGUI();
         presentationPanel = new javax.swing.JPanel();
         presentationChoicePanel = new javax.swing.JPanel();
         streamlinesButton = new javax.swing.JRadioButton();
@@ -162,11 +167,6 @@ public class GUI extends javax.swing.JPanel
         jPanel2 = new javax.swing.JPanel();
         streamlinePresentationGUI = new pl.edu.icm.visnow.lib.utils.flowVisualizationUtils.StreamlinePresentationGUI();
         jPanel1 = new javax.swing.JPanel();
-        dataMappingPanel = new javax.swing.JPanel();
-        colormapPanel = new pl.edu.icm.visnow.geometries.gui.ComponentColormappingPanel();
-        filler1 = new javax.swing.Box.Filler(new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 32767));
-        legendSectionHeader = new pl.edu.icm.visnow.gui.widgets.SectionHeader();
-        colormapLegendGUI = new pl.edu.icm.visnow.geometries.gui.ColormapLegendGUI();
 
         setMinimumSize(new java.awt.Dimension(900, 930));
         setName(""); // NOI18N
@@ -180,10 +180,8 @@ public class GUI extends javax.swing.JPanel
 
         controlsPane.setMinimumSize(new java.awt.Dimension(200, 900));
         controlsPane.setPreferredSize(new java.awt.Dimension(230, 950));
-        controlsPane.addChangeListener(new javax.swing.event.ChangeListener()
-        {
-            public void stateChanged(javax.swing.event.ChangeEvent evt)
-            {
+        controlsPane.addChangeListener(new javax.swing.event.ChangeListener() {
+            public void stateChanged(javax.swing.event.ChangeEvent evt) {
                 controlsPaneStateChanged(evt);
             }
         });
@@ -201,6 +199,7 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.gridx = 0;
         gridBagConstraints.gridy = 0;
         gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
+        gridBagConstraints.anchor = java.awt.GridBagConstraints.FIRST_LINE_START;
         gridBagConstraints.weightx = 1.0;
         streamlineControlPanel.add(streamlinesGUI, gridBagConstraints);
         gridBagConstraints = new java.awt.GridBagConstraints();
@@ -210,7 +209,44 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.weighty = 1.0;
         streamlineControlPanel.add(jPanel5, gridBagConstraints);
 
-        controlsPane.addTab("content", streamlineControlPanel);
+        controlsPane.addTab("Computation", streamlineControlPanel);
+
+        dataMappingPanel.setLayout(new java.awt.GridBagLayout());
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        gridBagConstraints.anchor = java.awt.GridBagConstraints.FIRST_LINE_START;
+        gridBagConstraints.weightx = 1.0;
+        dataMappingPanel.add(colormapPanel, gridBagConstraints);
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 3;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.VERTICAL;
+        gridBagConstraints.weighty = 1.0;
+        dataMappingPanel.add(filler1, gridBagConstraints);
+
+        legendSectionHeader.setExpanded(false);
+        legendSectionHeader.setText("Legend");
+        legendSectionHeader.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener() {
+            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt) {
+            }
+            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt) {
+                legendSectionHeaderUserChangeAction(evt);
+            }
+        });
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 1;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        gridBagConstraints.weightx = 1.0;
+        dataMappingPanel.add(legendSectionHeader, gridBagConstraints);
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 2;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        gridBagConstraints.insets = new java.awt.Insets(0, 4, 0, 4);
+        dataMappingPanel.add(colormapLegendGUI, gridBagConstraints);
+
+        jTabbedPane1.addTab("Datamap", dataMappingPanel);
 
         presentationPanel.setLayout(new java.awt.GridBagLayout());
 
@@ -220,10 +256,8 @@ public class GUI extends javax.swing.JPanel
         buttonGroup1.add(streamlinesButton);
         streamlinesButton.setSelected(true);
         streamlinesButton.setText("static (streamlines)");
-        streamlinesButton.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        streamlinesButton.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 streamlinesButtonActionPerformed(evt);
             }
         });
@@ -231,10 +265,8 @@ public class GUI extends javax.swing.JPanel
 
         buttonGroup1.add(animatedStreamlinesButton);
         animatedStreamlinesButton.setText("animated streamlines");
-        animatedStreamlinesButton.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        animatedStreamlinesButton.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 animatedStreamlinesButtonActionPerformed(evt);
             }
         });
@@ -242,10 +274,8 @@ public class GUI extends javax.swing.JPanel
 
         buttonGroup1.add(glyphFlowButton);
         glyphFlowButton.setText("streamlines and glyph flow");
-        glyphFlowButton.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        glyphFlowButton.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 glyphFlowButtonActionPerformed(evt);
             }
         });
@@ -293,47 +323,9 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.weighty = 1.0;
         presentationPanel.add(jPanel1, gridBagConstraints);
 
-        controlsPane.addTab("presentation", presentationPanel);
+        jTabbedPane1.addTab("Display", presentationPanel);
 
-        dataMappingPanel.setLayout(new java.awt.GridBagLayout());
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        gridBagConstraints.anchor = java.awt.GridBagConstraints.FIRST_LINE_START;
-        gridBagConstraints.weightx = 1.0;
-        dataMappingPanel.add(colormapPanel, gridBagConstraints);
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 3;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.VERTICAL;
-        gridBagConstraints.weighty = 1.0;
-        dataMappingPanel.add(filler1, gridBagConstraints);
-
-        legendSectionHeader.setExpanded(false);
-        legendSectionHeader.setText("Legend");
-        legendSectionHeader.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener()
-        {
-            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
-            {
-            }
-            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
-            {
-                legendSectionHeaderUserChangeAction(evt);
-            }
-        });
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 1;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        gridBagConstraints.weightx = 1.0;
-        dataMappingPanel.add(legendSectionHeader, gridBagConstraints);
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 2;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        gridBagConstraints.insets = new java.awt.Insets(0, 4, 0, 4);
-        dataMappingPanel.add(colormapLegendGUI, gridBagConstraints);
-
-        controlsPane.addTab("datamap", dataMappingPanel);
+        controlsPane.addTab("Presentation", jTabbedPane1);
 
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
@@ -417,6 +409,7 @@ public class GUI extends javax.swing.JPanel
     private javax.swing.JPanel jPanel3;
     private javax.swing.JPanel jPanel4;
     private javax.swing.JPanel jPanel5;
+    private javax.swing.JTabbedPane jTabbedPane1;
     private pl.edu.icm.visnow.gui.widgets.SectionHeader legendSectionHeader;
     private javax.swing.JPanel presentationChoicePanel;
     private javax.swing.JPanel presentationPanel;

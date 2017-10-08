@@ -94,6 +94,19 @@ public class PlaneGlyph extends Glyph
         surfShape.addGeometry(glyphRects);
         glyphGroup.addChild(surfShape);
         glyphGroup.addChild(lineShape);
+        currentColors = params.getCurrentColors();
+        for (int i = 0; i < 3; i++)
+            for (int j = 0; j < 3; j++)
+                lineColors[3 * i + j] = currentColors[(i + 1) % 3][j];
+    }
+    
+    @Override
+    public void updateColors()
+    {
+        currentColors = params.getCurrentColors();
+        for (int i = 0; i < 3; i++)
+            for (int j = 0; j < 3; j++)
+                lineColors[3 * i + j] = currentColors[(i + 1) % 3][j];
     }
     
     @Override

@@ -42,7 +42,7 @@ import pl.edu.icm.visnow.engine.core.Parameters;
 import static pl.edu.icm.visnow.lib.basic.mappers.PlanarSlice.PlanarSliceShared.*;
 import static pl.edu.icm.visnow.lib.basic.mappers.PlanarSlice.PlanarSliceShared.PlanarSlicePosition.*;
 import pl.edu.icm.visnow.lib.gui.FieldBasedUI.IndexSliceUI.IndexSliceGUI;
-import static pl.edu.icm.visnow.lib.utils.slicing.PlaneSliceUtils.SliceOperation.*;
+import static pl.edu.icm.visnow.lib.utils.slicing.SliceOperation.*;
 
 public class GUI extends javax.swing.JPanel
 {
@@ -55,18 +55,12 @@ public class GUI extends javax.swing.JPanel
     public GUI()
     {
         initComponents();
-        sliceResolutionSlider.setAll(.001, .01, 1);
         
     }
     
     void setParameters(Parameters parameters)
     {
         this.parameters = parameters;
-    }
-    void updateGUI(ParameterProxy p, boolean resetFully, boolean setRunButtonPending)
-    {
-        float r = p.get(SLICE_RESOLUTION);
-        sliceResolutionSlider.setAll(r / 300, 3 * r, .3f * r);
     }
 
     /**
@@ -92,7 +86,6 @@ public class GUI extends javax.swing.JPanel
         sliceAddButton = new javax.swing.JButton();
         sliceRemoveButton = new javax.swing.JButton();
         slicesClearButton = new javax.swing.JButton();
-        sliceResolutionSlider = new pl.edu.icm.visnow.gui.widgets.ExtendedSlider();
         planeSlicesPanel = new javax.swing.JPanel();
         sliceBannersScaleSlider = new javax.swing.JSlider();
         positionCombo = new javax.swing.JComboBox<>();
@@ -107,6 +100,7 @@ public class GUI extends javax.swing.JPanel
         indexProbeSelector = new javax.swing.JRadioButton();
         indexSliceGUI = new pl.edu.icm.visnow.lib.gui.FieldBasedUI.IndexSliceUI.IndexSliceGUI();
         glyphControlContainer = new javax.swing.JPanel();
+        slicesResolutionSlider = new javax.swing.JSlider();
 
         setLayout(new java.awt.GridBagLayout());
 
@@ -186,22 +180,6 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         gridBagConstraints.insets = new java.awt.Insets(0, 0, 27, 0);
         add(jPanel5, gridBagConstraints);
-
-        sliceResolutionSlider.setFieldType(pl.edu.icm.visnow.gui.components.NumericTextField.FieldType.FLOAT);
-        sliceResolutionSlider.setScaleType(pl.edu.icm.visnow.gui.widgets.ExtendedSlider.ScaleType.LOGARITHMIC);
-        sliceResolutionSlider.setBorder(javax.swing.BorderFactory.createTitledBorder("interpolated slice resolution"));
-        sliceResolutionSlider.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener() {
-            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt) {
-                sliceResolutionSliderUserChangeAction(evt);
-            }
-            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt) {
-            }
-        });
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 1;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        add(sliceResolutionSlider, gridBagConstraints);
 
         planeSlicesPanel.setLayout(new java.awt.GridBagLayout());
 
@@ -299,8 +277,10 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         add(planeSlicesPanel, gridBagConstraints);
 
-        glyphControlPanel.setMinimumSize(new java.awt.Dimension(300, 300));
-        glyphControlPanel.setPreferredSize(new java.awt.Dimension(100, 330));
+        glyphControlPanel.setMaximumSize(new java.awt.Dimension(2147483647, 420));
+        glyphControlPanel.setMinimumSize(new java.awt.Dimension(170, 370));
+        glyphControlPanel.setOpaque(false);
+        glyphControlPanel.setPreferredSize(new java.awt.Dimension(220, 380));
         glyphControlPanel.setLayout(new java.awt.GridBagLayout());
 
         jPanel2.setLayout(new java.awt.GridLayout(1, 0));
@@ -327,6 +307,11 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         glyphControlPanel.add(jPanel2, gridBagConstraints);
+
+        indexSliceGUI.setMaximumSize(new java.awt.Dimension(300, 400));
+        indexSliceGUI.setMinimumSize(new java.awt.Dimension(179, 370));
+        indexSliceGUI.setName(""); // NOI18N
+        indexSliceGUI.setPreferredSize(new java.awt.Dimension(179, 390));
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
         gridBagConstraints.gridy = 1;
@@ -348,6 +333,25 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
         gridBagConstraints.weighty = 0.1;
         add(glyphControlPanel, gridBagConstraints);
+
+        slicesResolutionSlider.setMajorTickSpacing(100);
+        slicesResolutionSlider.setMaximum(500);
+        slicesResolutionSlider.setMinimum(100);
+        slicesResolutionSlider.setMinorTickSpacing(20);
+        slicesResolutionSlider.setPaintLabels(true);
+        slicesResolutionSlider.setPaintTicks(true);
+        slicesResolutionSlider.setValue(200);
+        slicesResolutionSlider.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "interpolated slices resolution", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Dialog", 0, 12))); // NOI18N
+        slicesResolutionSlider.addChangeListener(new javax.swing.event.ChangeListener() {
+            public void stateChanged(javax.swing.event.ChangeEvent evt) {
+                slicesResolutionSliderStateChanged(evt);
+            }
+        });
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 4;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
+        add(slicesResolutionSlider, gridBagConstraints);
     }// </editor-fold>//GEN-END:initComponents
 
 
@@ -385,12 +389,6 @@ public class GUI extends javax.swing.JPanel
     {//GEN-HEADEREND:event_slicesClearButtonActionPerformed
         parameters.set(CLEAR_SLICES, true);
     }//GEN-LAST:event_slicesClearButtonActionPerformed
-
-    private void sliceResolutionSliderUserChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_sliceResolutionSliderUserChangeAction
-    {//GEN-HEADEREND:event_sliceResolutionSliderUserChangeAction
-        if (!sliceResolutionSlider.isAdjusting())
-            parameters.set(SLICE_RESOLUTION, sliceResolutionSlider.getValue().floatValue());
-    }//GEN-LAST:event_sliceResolutionSliderUserChangeAction
 
     private void sliceBannersScaleSliderStateChanged(javax.swing.event.ChangeEvent evt)//GEN-FIRST:event_sliceBannersScaleSliderStateChanged
     {//GEN-HEADEREND:event_sliceBannersScaleSliderStateChanged
@@ -449,6 +447,11 @@ public class GUI extends javax.swing.JPanel
         selectSliceType();
     }//GEN-LAST:event_indexProbeSelectorActionPerformed
 
+    private void slicesResolutionSliderStateChanged(javax.swing.event.ChangeEvent evt) {//GEN-FIRST:event_slicesResolutionSliderStateChanged
+        if (!slicesResolutionSlider.getValueIsAdjusting()) 
+            parameters.set(SLICE_RESOLUTION, (float)slicesResolutionSlider.getValue());
+    }//GEN-LAST:event_slicesResolutionSliderStateChanged
+
     public void addGlyphControlPanel(javax.swing.JPanel panel)
     {
         glyphControlContainer.add(panel, BorderLayout.CENTER);
@@ -491,8 +494,8 @@ public class GUI extends javax.swing.JPanel
     private javax.swing.JRadioButton sliceButton;
     private javax.swing.JRadioButton sliceNumbersButton;
     private javax.swing.JButton sliceRemoveButton;
-    private pl.edu.icm.visnow.gui.widgets.ExtendedSlider sliceResolutionSlider;
     private javax.swing.JButton slicesClearButton;
+    private javax.swing.JSlider slicesResolutionSlider;
     // End of variables declaration//GEN-END:variables
 
 }

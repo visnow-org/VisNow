@@ -64,9 +64,9 @@ public class DownsizeParams
     protected int[] maxDown = {100, 100, 100};
     
     protected long nNodes;
-    protected int downFactor = 1;
+    protected int downFactor = 100;
     protected int minDownFactor = 1;
-    protected int maxDownFactor = 100000;
+    protected int maxDownFactor = 1000;
     protected boolean regularAvailable = false;
     protected boolean random;
     protected boolean centered = true;
@@ -197,7 +197,8 @@ public class DownsizeParams
         down = null;
         minDownFactor = Math.max(1, (int)(nNodes / maxSize));
         maxDownFactor = (int)(nNodes / minSize);
-        if (downFactor > maxDownFactor || downFactor < minDownFactor || 
+        if (downFactor > maxDownFactor || 
+            downFactor < minDownFactor || 
             policy == ALWAYS_RESET)
             downFactor = Math.max(1, (int)(nNodes / preferredSize));
     }

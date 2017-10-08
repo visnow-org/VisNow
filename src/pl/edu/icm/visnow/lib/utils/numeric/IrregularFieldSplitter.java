@@ -53,7 +53,7 @@ import pl.edu.icm.jscic.cells.Quad;
 import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
 import pl.edu.icm.jlargearrays.LargeArrayUtils;
-import static pl.edu.icm.visnow.lib.utils.numeric.SliceLookupTable.*;
+import static pl.edu.icm.visnow.lib.utils.slicing.SliceLookupTable.*;
 
 /**
  *

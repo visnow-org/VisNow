@@ -61,7 +61,7 @@ import static pl.edu.icm.visnow.geometries.interactiveGlyphs.InteractiveGlyph.Gl
 import pl.edu.icm.visnow.geometries.interactiveGlyphs.InteractiveGlyphGUI;
 import pl.edu.icm.visnow.geometries.interactiveGlyphs.InteractiveGlyphParams;
 import pl.edu.icm.visnow.lib.utils.field.subsetting.FieldSubset;
-import pl.edu.icm.visnow.lib.utils.slicing.PlaneSliceUtils.SliceOperation;
+import pl.edu.icm.visnow.lib.utils.slicing.SliceOperation;
 /**
  *
  * @author know (Krzysztof S. Nowinski (know@icm.edu.pl)

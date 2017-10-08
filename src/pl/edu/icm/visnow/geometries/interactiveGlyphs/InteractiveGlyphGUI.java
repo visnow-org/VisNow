@@ -74,8 +74,12 @@ import pl.edu.icm.visnow.lib.utils.SwingInstancer;
 public class InteractiveGlyphGUI extends javax.swing.JPanel
 {
     InteractiveGlyphParams params;
-    private int axis = 2;
-    private float scaleFactor = 1;
+    protected int axis = 2;
+    protected float scaleFactor = 1;
+    protected float[][] colors = InteractiveGlyphParams.DARK_COLORS;
+    protected Color wColor = new Color(colors[0][0], colors[0][1], colors[0][2]);
+    protected Color uColor = new Color(colors[1][0], colors[1][1], colors[1][2]);
+    protected Color vColor = new Color(colors[2][0], colors[2][1], colors[2][2]);
     /**
      * Creates new form SimplePlanarSliceGUI
      */
@@ -118,13 +122,13 @@ public class InteractiveGlyphGUI extends javax.swing.JPanel
         rangePanel.setVisible(false);
         Color bgr = this.getBackground();
         float[] bgrF = new float[4];
-        float[][] colors = InteractiveGlyphParams.DARK_COLORS;
+        colors = InteractiveGlyphParams.DARK_COLORS;
         bgr.getColorComponents(bgrF);
         if (bgrF[0] + bgrF[1] + bgrF[2] < 1.5)
             colors = InteractiveGlyphParams.LIGHT_COLORS;
-        Color wColor = new Color(colors[0][0], colors[0][1], colors[0][2]);
-        Color uColor = new Color(colors[1][0], colors[1][1], colors[1][2]);
-        Color vColor = new Color(colors[2][0], colors[2][1], colors[2][2]);
+        wColor = new Color(colors[0][0], colors[0][1], colors[0][2]);
+        uColor = new Color(colors[1][0], colors[1][1], colors[1][2]);
+        vColor = new Color(colors[2][0], colors[2][1], colors[2][2]);
         uRoller.setBackground(uColor);
         vRoller.setBackground(vColor);
         wRoller.setBackground(wColor);
@@ -177,6 +181,7 @@ public class InteractiveGlyphGUI extends javax.swing.JPanel
         setPreferredSize(new Dimension(220, 844));
         setLayout(new GridBagLayout());
 
+        axesPanel.setBorder(BorderFactory.createTitledBorder(null, "initial orientation", TitledBorder.DEFAULT_JUSTIFICATION, TitledBorder.DEFAULT_POSITION, new Font("Dialog", 0, 12))); // NOI18N
         axesPanel.setLayout(new GridLayout(1, 0));
 
         buttonGroup1.add(xButton);
@@ -219,7 +224,7 @@ public class InteractiveGlyphGUI extends javax.swing.JPanel
         jPanel1.setPreferredSize(new Dimension(610, 407));
         jPanel1.setLayout(new GridBagLayout());
 
-        uRoller.setBackground(new Color(153, 153, 0));
+        uRoller.setBackground(uColor);
         uRoller.setMinimumSize(new Dimension(60, 20));
         uRoller.setPreferredSize(new Dimension(200, 30));
         gridBagConstraints = new GridBagConstraints();
@@ -228,7 +233,7 @@ public class InteractiveGlyphGUI extends javax.swing.JPanel
         gridBagConstraints.insets = new Insets(1, 3, 1, 3);
         jPanel1.add(uRoller, gridBagConstraints);
 
-        vRoller.setBackground(new Color(153, 0, 153));
+        vRoller.setBackground(vColor);
         vRoller.setMinimumSize(new Dimension(60, 20));
         vRoller.setName(""); // NOI18N
         vRoller.setPreferredSize(new Dimension(200, 30));
@@ -238,7 +243,7 @@ public class InteractiveGlyphGUI extends javax.swing.JPanel
         gridBagConstraints.insets = new Insets(1, 3, 1, 3);
         jPanel1.add(vRoller, gridBagConstraints);
 
-        wRoller.setBackground(new Color(0, 153, 102));
+        wRoller.setBackground(wColor);
         wRoller.setMinimumSize(new Dimension(60, 20));
         wRoller.setName(""); // NOI18N
         wRoller.setPreferredSize(new Dimension(200, 30));
@@ -255,7 +260,7 @@ public class InteractiveGlyphGUI extends javax.swing.JPanel
         gridBagConstraints.insets = new Insets(4, 0, 4, 0);
         add(jPanel1, gridBagConstraints);
 
-        glyphScaleSlider.setBorder(BorderFactory.createTitledBorder(null, "glyph scale/radius", TitledBorder.DEFAULT_JUSTIFICATION, TitledBorder.DEFAULT_POSITION, new Font("Dialog", 0, 12))); // NOI18N
+        glyphScaleSlider.setBorder(BorderFactory.createTitledBorder(null, "scaling", TitledBorder.DEFAULT_JUSTIFICATION, TitledBorder.DEFAULT_POSITION, new Font("Dialog", 0, 12))); // NOI18N
         glyphScaleSlider.addChangeListener(new ChangeListener() {
             public void stateChanged(ChangeEvent evt) {
                 glyphScaleSliderStateChanged(evt);
@@ -270,10 +275,10 @@ public class InteractiveGlyphGUI extends javax.swing.JPanel
 
         centerPanel.setLayout(new GridBagLayout());
 
-        jPanel3.setBorder(BorderFactory.createTitledBorder("translation"));
+        jPanel3.setBorder(BorderFactory.createTitledBorder(null, "translations", TitledBorder.DEFAULT_JUSTIFICATION, TitledBorder.DEFAULT_POSITION, new Font("Dialog", 0, 12))); // NOI18N
         jPanel3.setLayout(new GridBagLayout());
 
-        uSlider.setBorder(BorderFactory.createLineBorder(new Color(153, 153, 0), 2));
+        uSlider.setBorder(BorderFactory.createLineBorder(uColor, 2));
         uSlider.setMin(-1.0F);
         uSlider.setShowingFields(false);
         uSlider.setVal(0.0F);
@@ -288,7 +293,7 @@ public class InteractiveGlyphGUI extends javax.swing.JPanel
         gridBagConstraints.insets = new Insets(2, 2, 2, 2);
         jPanel3.add(uSlider, gridBagConstraints);
 
-        vSlider.setBorder(BorderFactory.createLineBorder(new Color(255, 0, 204), 2));
+        vSlider.setBorder(BorderFactory.createLineBorder(vColor, 2));
         vSlider.setMin(-1.0F);
         vSlider.setShowingFields(false);
         vSlider.setVal(0.0F);
@@ -305,7 +310,7 @@ public class InteractiveGlyphGUI extends javax.swing.JPanel
         gridBagConstraints.insets = new Insets(2, 2, 2, 2);
         jPanel3.add(vSlider, gridBagConstraints);
 
-        wSlider.setBorder(BorderFactory.createLineBorder(new Color(0, 153, 153), 2));
+        wSlider.setBorder(BorderFactory.createLineBorder(wColor, 2));
         wSlider.setMin(-1.0F);
         wSlider.setShowingFields(false);
         wSlider.setVal(0.0F);
@@ -330,10 +335,10 @@ public class InteractiveGlyphGUI extends javax.swing.JPanel
         gridBagConstraints.insets = new Insets(0, 0, 4, 0);
         centerPanel.add(jPanel3, gridBagConstraints);
 
-        radiusPanel.setBorder(BorderFactory.createTitledBorder("radius"));
+        radiusPanel.setBorder(BorderFactory.createTitledBorder(null, "axes scaling", TitledBorder.DEFAULT_JUSTIFICATION, TitledBorder.DEFAULT_POSITION, new Font("Dialog", 0, 12))); // NOI18N
         radiusPanel.setLayout(new GridBagLayout());
 
-        uRSlider.setBorder(new LineBorder(new Color(153, 153, 0), 2, true));
+        uRSlider.setBorder(new LineBorder(uColor, 2, true));
         uRSlider.setShowingFields(false);
         uRSlider.setVal(0.0F);
         uRSlider.addChangeListener(new ChangeListener() {
@@ -347,7 +352,7 @@ public class InteractiveGlyphGUI extends javax.swing.JPanel
         gridBagConstraints.insets = new Insets(2, 2, 2, 2);
         radiusPanel.add(uRSlider, gridBagConstraints);
 
-        vRSlider.setBorder(BorderFactory.createLineBorder(new Color(153, 0, 153), 2));
+        vRSlider.setBorder(BorderFactory.createLineBorder(vColor, 2));
         vRSlider.setShowingFields(false);
         vRSlider.setVal(0.0F);
         vRSlider.addChangeListener(new ChangeListener() {
@@ -363,7 +368,7 @@ public class InteractiveGlyphGUI extends javax.swing.JPanel
         gridBagConstraints.insets = new Insets(2, 2, 2, 2);
         radiusPanel.add(vRSlider, gridBagConstraints);
 
-        wRSlider.setBorder(new LineBorder(new Color(0, 153, 153), 2, true));
+        wRSlider.setBorder(new LineBorder(wColor, 2, true));
         wRSlider.setShowingFields(false);
         wRSlider.setVal(0.0F);
         wRSlider.addChangeListener(new ChangeListener() {
@@ -456,7 +461,7 @@ public class InteractiveGlyphGUI extends javax.swing.JPanel
         gridBagConstraints.gridy = 0;
         add(resetButton, gridBagConstraints);
 
-        hideGlyphBox.setText("hideGlyph");
+        hideGlyphBox.setText("hide glyph");
         hideGlyphBox.addActionListener(new ActionListener() {
             public void actionPerformed(ActionEvent evt) {
                 hideGlyphBoxActionPerformed(evt);

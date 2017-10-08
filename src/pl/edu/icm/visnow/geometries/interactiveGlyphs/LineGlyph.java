@@ -82,6 +82,19 @@ public class LineGlyph extends Glyph
         lineShape.setAppearance(lineApp);
         lineShape.addGeometry(glyphLines);
         glyphGroup.addChild(lineShape);
+        currentColors = params.getCurrentColors();
+        for (int i = 0; i < 3; i++)
+            for (int j = 0; j < 3; j++)
+                lineColors[3 * i + j] = currentColors[(i + 1) % 3][j];
+    }
+    
+    @Override
+    public void updateColors()
+    {
+        currentColors = params.getCurrentColors();
+        for (int i = 0; i < 3; i++)
+            for (int j = 0; j < 3; j++)
+                lineColors[3 * i + j] = currentColors[(i + 1) % 3][j];
     }
     
     @Override

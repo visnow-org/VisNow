@@ -39,7 +39,7 @@
 package pl.edu.icm.visnow.lib.basic.mappers.PlanarSlice;
 
 import pl.edu.icm.visnow.engine.core.ParameterName;
-import static pl.edu.icm.visnow.lib.utils.slicing.PlaneSliceUtils.SliceOperation;
+import pl.edu.icm.visnow.lib.utils.slicing.SliceOperation;
 
 /**
  *

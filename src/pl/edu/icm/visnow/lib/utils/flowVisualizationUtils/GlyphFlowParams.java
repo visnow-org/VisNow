@@ -104,7 +104,8 @@ public class GlyphFlowParams extends Parameters
     public void setComponent(int component)
     {
         setValue(COMPONENT, component);
-        fireParameterChanged(COMPONENT);
+        if (getAnimate() == STOP)
+            fireParameterChanged(COMPONENT);
     }
 
     public int[] getDown()
@@ -115,7 +116,8 @@ public class GlyphFlowParams extends Parameters
     public void setDown(int[] down)
     {
         setValue(DOWN, down);
-        fireParameterChanged(DOWN);
+        if (getAnimate() == STOP)
+            fireParameterChanged(DOWN);
     }
 
     public int getGlyphType()
@@ -126,7 +128,8 @@ public class GlyphFlowParams extends Parameters
     public void setGlyphType(int type)
     {
         setValue(TYPE, type);
-        fireParameterChanged(TYPE);
+        if (getAnimate() == STOP)
+            fireParameterChanged(TYPE);
     }
 
     public int getLevelOfDetail()
@@ -137,7 +140,8 @@ public class GlyphFlowParams extends Parameters
     public void setLevelOfDetail(int lod)
     {
         setValue(LOD, lod);
-        fireParameterChanged(LOD);
+        if (getAnimate() == STOP)
+            fireParameterChanged(LOD);
     }
 
     public boolean isConstantGlyphSize()
@@ -148,7 +152,8 @@ public class GlyphFlowParams extends Parameters
     public void setConstantGlyphSize(boolean cDiam)
     {
         setValue(CONSTANT_SIZE, cDiam);
-        fireParameterChanged(CONSTANT_SIZE);
+        if (getAnimate() == STOP)
+            fireParameterChanged(CONSTANT_SIZE);
     }
 
     public float getScale()
@@ -159,7 +164,8 @@ public class GlyphFlowParams extends Parameters
     public void setScale(float scale)
     {
         setValue(SCALE, scale);
-        fireParameterChanged(SCALE);
+        if (getAnimate() == STOP)
+            fireParameterChanged(SCALE);
     }
 
     public float getLineWidth()
@@ -170,7 +176,8 @@ public class GlyphFlowParams extends Parameters
     public void setLineWidth(float thickness)
     {
         setValue(LINE_WIDTH, thickness);
-        fireParameterChanged(LINE_WIDTH);
+        if (getAnimate() == STOP)
+            fireParameterChanged(LINE_WIDTH);
     }
 
     public boolean isUseAbs()
@@ -181,7 +188,8 @@ public class GlyphFlowParams extends Parameters
     public void setUseAbs(boolean useAbs)
     {
         setValue(USE_ABS, useAbs);
-        fireParameterChanged(USE_ABS);
+        if (getAnimate() == STOP)
+            fireParameterChanged(USE_ABS);
     }
 
     public boolean isUseSqrt()
@@ -192,7 +200,8 @@ public class GlyphFlowParams extends Parameters
     public void setUseSqrt(boolean useSqrt)
     {
         setValue(USE_SQRT, useSqrt);
-        fireParameterChanged(USE_SQRT);
+        if (getAnimate() == STOP)
+            fireParameterChanged(USE_SQRT);
     }
     public int getNBatches()
     {
@@ -202,7 +211,8 @@ public class GlyphFlowParams extends Parameters
     public void setNBatches(int nBatches)
     {
         setValue(N_OF_BATCHES, nBatches);
-        fireParameterChanged(N_OF_BATCHES);
+        if (getAnimate() == STOP)
+            fireParameterChanged(N_OF_BATCHES);
     }
 
     public int getAnimationType()
@@ -213,7 +223,8 @@ public class GlyphFlowParams extends Parameters
     public void setAnimationType(int animate)
     {
         setValue(ANIMATION_TYPE, animate);
-        fireParameterChanged(ANIMATION_TYPE);
+        if (getAnimate() == STOP)
+            fireParameterChanged(ANIMATION_TYPE);
     }
 
     public int getDelay()
@@ -224,7 +235,8 @@ public class GlyphFlowParams extends Parameters
     public void setDelay(int delay)
     {
         setValue(DELAY, delay);
-        fireParameterChanged(DELAY);
+        if (getAnimate() == STOP)
+            fireParameterChanged(DELAY);
     }
     public int getAnimate()
     {

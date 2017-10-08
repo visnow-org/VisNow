@@ -46,7 +46,7 @@ package pl.edu.icm.visnow.lib.utils.interpolation;
  * Warsaw University, Interdisciplinary Centre
  * for Mathematical and Computational Modelling)
  */
-import static pl.edu.icm.visnow.lib.utils.numeric.SliceLookupTable.*;
+import static pl.edu.icm.visnow.lib.utils.slicing.SliceLookupTable.*;
 import static org.apache.commons.math3.util.FastMath.*;
 import pl.edu.icm.jscic.cells.CellType;
 import pl.edu.icm.jlargearrays.FloatLargeArray;

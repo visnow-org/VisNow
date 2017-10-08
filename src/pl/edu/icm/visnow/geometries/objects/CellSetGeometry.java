@@ -477,7 +477,10 @@ public class CellSetGeometry extends OpenBranchGroup
                         cellNormalsIndices[k] = ni;
             }
         }
-        cellNormals = new FloatLargeArray(3 * (long)n2DCells);
+        if (n2DCells > 0)
+            cellNormals = new FloatLargeArray(3 * (long)n2DCells);
+        else
+            cellNormals = null;
     }
 
     protected void generate1DNodeIndices()
