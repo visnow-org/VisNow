@@ -70,7 +70,8 @@ public class BoxGlyph extends Glyph
 
     protected int visibleWidgets = U_ROT_VIS   | V_ROT_VIS   | W_ROT_VIS |
                                    U_TRANS_VIS | V_TRANS_VIS | W_TRANS_VIS | 
-                                   U_RAD_VIS   | V_RAD_VIS   | W_RAD_VIS;
+                                   U_RAD_VIS   | V_RAD_VIS   | W_RAD_VIS | 
+                                   U_RANGE_VIS;
     
     
     public BoxGlyph(InteractiveGlyphParams params)

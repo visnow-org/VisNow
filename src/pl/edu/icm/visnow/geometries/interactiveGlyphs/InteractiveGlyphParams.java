@@ -307,6 +307,21 @@ public class InteractiveGlyphParams
         updateReper(-1);
         fireParameterChanged("glyph");
     }
+
+    public float getShiftU()
+    {
+        return shiftU;
+    }
+
+    public float getShiftV()
+    {
+        return shiftV;
+    }
+
+    public float getShiftW()
+    {
+        return shiftW;
+    }
     
     public void setShiftU(float shiftU) {
         this.shiftU = shiftU;
