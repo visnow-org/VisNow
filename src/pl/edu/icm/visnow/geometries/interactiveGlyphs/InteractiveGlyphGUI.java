@@ -71,7 +71,9 @@ import pl.edu.icm.visnow.lib.utils.SwingInstancer;
  */
 public class InteractiveGlyphGUI extends javax.swing.JPanel
 {
+    protected boolean rangeTypeGUI = true;
     InteractiveGlyphParams params;
+    
     protected int axis = 2;
     protected float scaleFactor = 1;
     protected float[][] colors = InteractiveGlyphParams.LIGHT_COLORS;
@@ -118,6 +120,8 @@ public class InteractiveGlyphGUI extends javax.swing.JPanel
             }
         });
         updateSliderBorders(InteractiveGlyphParams.LIGHT_COLORS);
+        rangePanel.setVisible(rangeTypeGUI);
+        centerPanel.setVisible(!rangeTypeGUI);
     }
     
     public void updateSliderBorders(float[][] colors)
@@ -500,19 +504,25 @@ public class InteractiveGlyphGUI extends javax.swing.JPanel
     
     public void updateSliderBounds(boolean resetVal)
     {
-        uSlider.setMinMax(params.getuMinMax()[0], params.getuMinMax()[1]);
-        vSlider.setMinMax(params.getvMinMax()[0], params.getvMinMax()[1]);
-        wSlider.setMinMax(params.getwMinMax()[0], params.getwMinMax()[1]);
-        uRangeSlider.setMinMax(params.getuMinMax()[0], params.getuMinMax()[1]);
-        vRangeSlider.setMinMax(params.getvMinMax()[0], params.getvMinMax()[1]);
-        wRangeSlider.setMinMax(params.getwMinMax()[0], params.getwMinMax()[1]);
-        if (resetVal) {
-            uSlider.setVal((params.getuMinMax()[0] + params.getuMinMax()[1]) / 2);
-            vSlider.setVal((params.getvMinMax()[0] + params.getvMinMax()[1]) / 2);
-            wSlider.setVal((params.getwMinMax()[0] + params.getwMinMax()[1]) / 2);
-            uRangeSlider.setLowUp(params.getuMinMax()[0], params.getuMinMax()[1]);
-            vRangeSlider.setLowUp(params.getvMinMax()[0], params.getvMinMax()[1]);
-            wRangeSlider.setLowUp(params.getwMinMax()[0], params.getwMinMax()[1]);
+        if (rangeTypeGUI) {
+            uRangeSlider.setMinMax(params.getuMinMax()[0], params.getuMinMax()[1]);
+            vRangeSlider.setMinMax(params.getvMinMax()[0], params.getvMinMax()[1]);
+            wRangeSlider.setMinMax(params.getwMinMax()[0], params.getwMinMax()[1]);
+            if (resetVal) {
+                uRangeSlider.setLowUp(params.getuMinMax()[0], params.getuMinMax()[1]);
+                vRangeSlider.setLowUp(params.getvMinMax()[0], params.getvMinMax()[1]);
+                wRangeSlider.setLowUp(params.getwMinMax()[0], params.getwMinMax()[1]);
+            }
+        }
+        else {
+             uSlider.setMinMax(params.getuMinMax()[0], params.getuMinMax()[1]);
+            vSlider.setMinMax(params.getvMinMax()[0], params.getvMinMax()[1]);
+            wSlider.setMinMax(params.getwMinMax()[0], params.getwMinMax()[1]);
+            if (resetVal) {
+                uSlider.setVal((params.getuMinMax()[0] + params.getuMinMax()[1]) / 2);
+                vSlider.setVal((params.getvMinMax()[0] + params.getvMinMax()[1]) / 2);
+                wSlider.setVal((params.getwMinMax()[0] + params.getwMinMax()[1]) / 2);
+            }
         }
         scaleFactor = (params.getuMinMax()[1] + params.getvMinMax()[1] + params.getwMinMax()[1]) / 3;
         glyphScaleSlider.setValue(60);
@@ -558,22 +568,19 @@ public class InteractiveGlyphGUI extends javax.swing.JPanel
             {
                 int dim = params.getDimension();
                 int vis = params.getVisibleWidgets();
+                rangeTypeGUI = (vis & (U_RANGE_VIS | V_RANGE_VIS | W_RANGE_VIS)) != 0;
                 uRoller.setVisible((vis & U_ROT_VIS) != 0 && dim == 3);
                 vRoller.setVisible((vis & V_ROT_VIS) != 0 && dim == 3);
                 wRoller.setVisible((vis & W_ROT_VIS) != 0);
-                centerPanel.setVisible((vis & (U_TRANS_VIS | V_TRANS_VIS | W_TRANS_VIS)) != 0);
-                uSlider.setVisible((vis & U_TRANS_VIS) != 0);
-                vSlider.setVisible((vis & V_TRANS_VIS) != 0);
-                wSlider.setVisible((vis & W_TRANS_VIS) != 0 && dim == 3);
-                rangePanel.setVisible((vis & (U_RANGE_VIS | V_RANGE_VIS | W_RANGE_VIS)) != 0);
+                wSlider.setVisible(dim == 3);
                 uRangeSlider.setVisible((vis & U_RANGE_VIS) != 0);
                 vRangeSlider.setVisible((vis & V_RANGE_VIS) != 0);
-                wRangeSlider.setVisible((vis & W_RANGE_VIS) != 0 && dim == 3);
+                wRangeSlider.setVisible(dim == 3);
                 glyphScaleSlider.setVisible((vis & SCALE_VIS) != 0);
                 initOrientationPanel.setVisible((vis & AXES_VIS) != 0);
-                xButton.setVisible((vis & X_AXIS_VIS) != 0);
-                yButton.setVisible((vis & Y_AXIS_VIS) != 0);
-                zButton.setVisible(dim == 3 && (vis & Z_AXIS_VIS) != 0);
+                zButton.setVisible(dim == 3);
+                rangePanel.setVisible(rangeTypeGUI);
+                centerPanel.setVisible(!rangeTypeGUI);
             }
         });
     }
