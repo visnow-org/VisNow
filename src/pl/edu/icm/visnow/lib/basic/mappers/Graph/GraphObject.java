@@ -179,8 +179,10 @@ public class GraphObject extends VisualizationModule
     {
         if (!fromParams) {
             fromInput = true;
-            if (getInputFirstValue("inField") == null)
+            if (getInputFirstValue("inField") == null) {
+                params.setDisplayedData(new DisplayedData[0]);
                 return;
+            }
             Field in = ((VNField) getInputFirstValue("inField")).getField();
             if (in == null || in.isEmpty())
                 return;

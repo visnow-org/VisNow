@@ -38,6 +38,7 @@
 //</editor-fold>
 package pl.edu.icm.visnow.lib.basic.mappers.PlanarSlice;
 
+import java.awt.Color;
 import java.util.Arrays;
 import javax.media.j3d.J3DGraphics2D;
 import javax.swing.event.ChangeEvent;
@@ -57,6 +58,8 @@ import pl.edu.icm.jlargearrays.FloatLargeArray;
 import pl.edu.icm.jscic.RegularField;
 import pl.edu.icm.visnow.engine.core.Parameter;
 import pl.edu.icm.visnow.engine.core.ParameterChangeListener;
+import pl.edu.icm.visnow.geometries.events.ColorEvent;
+import pl.edu.icm.visnow.geometries.events.ColorListener;
 import pl.edu.icm.visnow.geometries.interactiveGlyphs.InteractiveGlyph;
 import pl.edu.icm.visnow.geometries.objects.Geometry2D;
 import pl.edu.icm.visnow.geometries.objects.generics.OpenBranchGroup;
@@ -131,6 +134,18 @@ public class PlanarSlice extends OutFieldVisualizationModule
 
     public PlanarSlice()
     {
+        backGroundColorListener = new ColorListener()
+        {
+            @Override
+            public void colorChoosen(ColorEvent e) {
+                Color bgr = e.getSelectedColor();
+                float[] bgrF = new float[4];
+                bgr.getColorComponents(bgrF);
+                if (glyph != null)
+                    glyph.setColors(bgrF[0] + bgrF[1] + bgrF[2] > 1.5);
+            }
+        };
+        
         planeSliceUtils.addChangeListener(new ChangeListener()
         {
             @Override

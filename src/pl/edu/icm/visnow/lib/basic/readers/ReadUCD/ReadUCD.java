@@ -56,6 +56,7 @@ import static pl.edu.icm.visnow.lib.basic.readers.ReadUCD.ReadUCDShared.*;
 import pl.edu.icm.visnow.lib.templates.visualization.modules.OutFieldVisualizationModule;
 import pl.edu.icm.visnow.lib.types.VNIrregularField;
 import pl.edu.icm.visnow.lib.utils.SwingInstancer;
+import pl.edu.icm.visnow.lib.utils.field.VectorComponentCombiner;
 import pl.edu.icm.visnow.lib.utils.io.InputSource;
 
 /**
@@ -152,6 +153,7 @@ public class ReadUCD extends OutFieldVisualizationModule
                 field = new ASCIIReader().readUCD(p, errorFrame);
             if ((outIrregularField = field) == null)
                 return;
+            VectorComponentCombiner.combineVectors(outIrregularField);
             computeUI.setFieldDescription(outIrregularField.description());
             setOutputValue("UCD field", new VNIrregularField(outIrregularField));
         }

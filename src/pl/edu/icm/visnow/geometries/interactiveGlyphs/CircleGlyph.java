@@ -61,7 +61,7 @@ public class CircleGlyph extends Glyph
 //    protected float[] lineColors = {.6f, .6f, .6f, .6f, 0, 0, 0, 0, .6f};
     protected int[] colorIndices = new int[NVERTS];
     protected IndexedLineStripArray glyphLineStrips;
-    protected int visibleWidgets = U_TRANS_VIS | V_TRANS_VIS | SCALE_VIS;
+    protected int visibleWidgets = W_ROT_VIS | U_TRANS_VIS | V_TRANS_VIS | SCALE_VIS;
 
     
     public CircleGlyph(InteractiveGlyphParams params)

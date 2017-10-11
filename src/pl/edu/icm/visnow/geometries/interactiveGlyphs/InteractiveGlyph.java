@@ -57,6 +57,9 @@ public class InteractiveGlyph extends OpenBranchGroup
         
 {
     public static enum GlyphType {BOX, PLANE, LINE, SPHERE, CIRCLE, RECTANGLE, POINT, PLANAR_LINE};
+    public static final int BOX_CLASS   = 1;
+    public static final int POINT_CLASS = 2;
+    
     protected Glyph glyph;
     protected InteractiveGlyphParams params = new InteractiveGlyphParams(this);
     protected InteractiveGlyphGUI computeUI = new InteractiveGlyphGUI();
@@ -65,6 +68,7 @@ public class InteractiveGlyph extends OpenBranchGroup
     {
         glyph = new SphereGlyph(params);
         computeUI.setParams(params);
+        
         params.addParameterChangelistener(new ParameterChangeListener()
         {
             @Override
@@ -197,7 +201,7 @@ public class InteractiveGlyph extends OpenBranchGroup
     public Glyph getGlyph() {
         return glyph;
     }
-
+    
     public InteractiveGlyphParams getParams() {
         return params;
     }

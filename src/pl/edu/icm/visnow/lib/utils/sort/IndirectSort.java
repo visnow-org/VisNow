@@ -39,12 +39,16 @@
 
 package pl.edu.icm.visnow.lib.utils.sort;
 
+import pl.edu.icm.jlargearrays.LongLargeArray;
+
 
 /**
- * The class provides a single static method returning an array of integers sorted according
+ * The class provides static methods sorting an array of integers according
  * to the ordering relation defined by a comparator submitted as an argument. 
- * It can be used to generate an array of indices to a collection according to a given ordering
+ * It can be used to generate an array of sorted indices to a 
+ * collection according to a given ordering
  * 
+ * A large version is give sorting a LongLargeArray
  *
  * @author Krzysztof S. Nowinski, University of Warsaw, ICM
  */
@@ -139,6 +143,95 @@ public class IndirectSort
     public static final int[] indirectSort(int n, IndirectComparator comp)
     {
         int[] ind = new int[n];
+        indirectSort(ind, comp, true);
+        return ind;
+    }
+    
+    private IndirectLongComparator lComp;
+    private LongLargeArray lIndices;
+    private long lLen;
+    private long lN;
+    private long lLeft;
+    private long lRight;
+    private long lLargest;
+    
+    
+    private IndirectSort(LongLargeArray indices, IndirectLongComparator comp)
+    {
+        this.lIndices = indices;
+        lN = lLen = lIndices.length();
+        this.lComp = comp;
+    }
+
+    private void buildLongHeap()
+    {
+        lN = lLen - 1;
+        for (long i = lN / 2; i >= 0; i--)
+            maxLongHeap(i);
+    }
+
+    private void maxLongHeap(long i)
+    {
+        lLeft = 2 * i;
+        lRight = 2 * i + 1;
+        if (lLeft <= lN && lComp.compare(lIndices.getLong(lLeft), lIndices.getLong(i)) < 0)
+            lLargest = lLeft;
+        else
+            lLargest = i;
+
+        if (lRight <= lN && lComp.compare(lIndices.getLong(lRight), lIndices.getLong(lLargest)) < 0)
+            lLargest = lRight;
+        if (lLargest != i) {
+            exchange(i, lLargest);
+            maxLongHeap(lLargest);
+        }
+    }
+
+    private void exchange(long i, long j)
+    {
+        long u = lIndices.getLong(i);
+        lIndices.setLong(i, lIndices.getLong(j));
+        lIndices.setLong(j, u);
+    }
+
+    private void lSort()
+    {
+        buildLongHeap();
+
+        for (long i = lN; i > 0; i--) {
+            exchange(0, i);
+            lN -= 1;
+            maxLongHeap(0);
+        }
+    }
+    
+/**
+ * Sorts a given set of lN comparable items returning an array of indices to the sorted items.
+ * Does not change the sorted items.
+ * @param indices indices of sorted items
+ * @param comp    an IndirectComparator instance comparing sorted items polonged to by the arguments;
+ * @param initialize if true, indices are initialized to the sequence 0,1,2,...
+ * must be able to compare items at indices i and j between 0 and lN;
+ */
+    public static final void indirectSort(LongLargeArray indices, IndirectLongComparator comp, boolean initialize)
+    {
+        if (initialize)
+            for (long i = 0; i < indices.length(); i++)
+                indices.setLong(i, i);
+        new IndirectSort(indices, comp).sort();
+    }
+    
+/**
+ * Sorts a given set of n comparable items returning an array of indices to the sorted items.
+ * Does not change the sorted items.
+ * @param n     number of sorted items
+ * @param comp  an IndirectComparator instance comparing sorted items polonged to by the arguments;
+ * must be able to compare items at indices i and j between 0 and n;
+ * @return      an long array containing indices to the sorted items ordered increasingly with respect to the comparator
+ */
+    public static final LongLargeArray indirectSort(long n, IndirectLongComparator comp)
+    {
+        LongLargeArray ind = new LongLargeArray(n);
         indirectSort(ind, comp, true);
         return ind;
     }

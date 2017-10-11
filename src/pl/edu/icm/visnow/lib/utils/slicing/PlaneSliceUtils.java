@@ -478,7 +478,6 @@ public class PlaneSliceUtils extends BasicPlanarSlice {
     public void setInField(Field inField)
     {
         this.inField = inField;
-        glyph.setField(inField);
         coords = inField.getCoords(0);
         if (inField instanceof RegularField) {
             regularInField = (RegularField)inField;
@@ -492,6 +491,7 @@ public class PlaneSliceUtils extends BasicPlanarSlice {
             irregularInField = (IrregularField)inField;
             regularInField = null;
         }
+        glyph.setField(inField);
     }
 
     public void clearBillboards()

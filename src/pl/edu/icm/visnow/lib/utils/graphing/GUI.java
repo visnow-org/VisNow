@@ -94,6 +94,7 @@ public class GUI extends javax.swing.JPanel
     public void setInField(Field inField)
     {
         inFieldSchema = inField.getSchema();
+        timeSlider.setVisible(inField.isTimeDependant());
         ArrayList<String> argNames = new ArrayList<>();
         argNames.add("index");
         if (inField.hasCoords()) {

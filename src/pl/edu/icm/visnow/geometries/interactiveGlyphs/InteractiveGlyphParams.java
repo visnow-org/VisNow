@@ -145,6 +145,8 @@ public class InteractiveGlyphParams
     public void darkColors(boolean dark)
     {
         setCurrentColors(dark ? DARK_COLORS : LIGHT_COLORS);
+        if (gui != null)
+            gui.updateSliderBorders(currentColors);
     }
 
     public int getDimension() {
@@ -179,7 +181,7 @@ public class InteractiveGlyphParams
             minmax[d][1] = rmax;
         }
         if (gui != null)
-            gui.updateOrigSliderBounds(true);
+            gui.updateSliderBounds(true);
     }
     
     public void setCoords(FloatLargeArray coords) 
@@ -222,15 +224,15 @@ public class InteractiveGlyphParams
             minmax[d][0] = -r;
             minmax[d][1] = r;
         }
-        uScale = uMinMax[1] / 2;
-        vScale = vMinMax[1] / 2;
-        wScale = wMinMax[1] / 2;
+        uScale = uMinMax[1];
+        vScale = vMinMax[1];
+        wScale = wMinMax[1];
         scale = Math.max(uScale, Math.max(vScale, wScale));
         
         glyph.update();
         storeReper();
         if (gui != null)
-            gui.updateOrigSliderBounds(true);
+            gui.updateSliderBounds(true);
     }
 
     public void setAdjusting(int adjusting) {
@@ -450,7 +452,7 @@ public class InteractiveGlyphParams
         glyph.update();
         storeReper();
         if (gui != null)
-            gui.updateOrigSliderBounds(true);
+            gui.updateSliderBounds(true);
         fireParameterChanged("glyph");
             
     }
@@ -535,7 +537,7 @@ public class InteractiveGlyphParams
         }
         scale = r /2;
         if (gui != null)
-            gui.updateOrigSliderBounds(false);
+            gui.updateSliderBounds(false);
     }
        
     //<editor-fold defaultstate="collapsed" desc=" Parameter change listeners ">

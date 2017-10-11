@@ -93,6 +93,11 @@ public class ComponentDisplayController extends javax.swing.JPanel {
         {
             return false;
         }
+
+        public void setSelectedRow(int selectedRow) {
+            this.selectedRow = selectedRow;
+        }
+        
     }
 
     class ComponentRenderer extends DefaultTableCellRenderer
@@ -125,14 +130,18 @@ public class ComponentDisplayController extends javax.swing.JPanel {
     protected Color[] colors;
     
     
-    private JColorChooser colorChooser = new JColorChooser();
-    private int clickedRow = -1;
+    protected JColorChooser colorChooser = new JColorChooser();
+    protected int clickedRow = -1;
+    protected boolean[] selectedRows = {};
+    
     
     ActionListener colorChangeListener = new ActionListener() {
         @Override
         public void actionPerformed(ActionEvent e)
         {
             colors[clickedRow] = colorChooser.getColor();
+            for (int i = 0; i < selectedRows.length; i++)
+                componentTableModel.setSelectedRow(i);
             fire();
         }
     };
@@ -156,6 +165,9 @@ public class ComponentDisplayController extends javax.swing.JPanel {
             public void mouseClicked(java.awt.event.MouseEvent evt)
             {
                 if (evt.getButton() != MouseEvent.BUTTON1) {
+                    selectedRows = new boolean[componentTable.getRowCount()];
+                    for (int i = 0; i < selectedRows.length; i++) 
+                        selectedRows[i] = componentTable.isRowSelected(i);
                     clickedRow = componentTable.rowAtPoint(evt.getPoint());
                     JDialog dialog = JColorChooser.createDialog(componentTable, "Pick a Color", true,
                             colorChooser, colorChangeListener, null);
@@ -268,8 +280,10 @@ public class ComponentDisplayController extends javax.swing.JPanel {
         for (int i = 0; i < n; i++) {
             data[i] = new DisplayedData(indices[i], colors[i]);
         }
-        if (selectedComponents == null || selectedComponents.length == 0 && n > 0)
+        if (selectedComponents == null || selectedComponents.length == 0 && n > 0) {
+            componentTableModel.setSelectedRow(0);
             data[0].setDisplayed(true);
+        }
         if (params != null)
             params.setDisplayedData(data);
         active =true;

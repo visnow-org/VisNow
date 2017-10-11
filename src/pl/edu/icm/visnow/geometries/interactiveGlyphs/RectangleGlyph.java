@@ -59,9 +59,7 @@ public class RectangleGlyph extends Glyph
                                     -1,  1, 0,    1,  1, 0};
     protected float[] lineColors = { 0, 0, 1, 1, 0, 0};
 
-    protected int visibleWidgets = W_ROT_VIS | U_TRANS_VIS | V_TRANS_VIS | 
-                                   U_RAD_VIS   | V_RAD_VIS   | 
-                                   U_RANGE_VIS | V_RANGE_VIS | X_AXIS_VIS | Y_AXIS_VIS;
+    protected int visibleWidgets = W_ROT_VIS | U_TRANS_VIS | V_TRANS_VIS | X_AXIS_VIS | Y_AXIS_VIS;
     
     
     public RectangleGlyph(InteractiveGlyphParams params)
