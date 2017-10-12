@@ -171,17 +171,17 @@ public class ReadFluent extends OutFieldVisualizationModule
                 pl.edu.icm.visnow.lib.utils.field.CellToNode.convertCellDataToNodeData(parameters.get(DROP_CELL_DATA), tmpField, outIrregularField);
             }
             VectorComponentCombiner.combineVectors(outIrregularField);
-            FloatLargeArray coords = outIrregularField.getCurrentCoords();
-            for (CellSet cellSet : outIrregularField.getCellSets()) 
-                cellSet.generateDisplayData(coords);
+//            FloatLargeArray coords = outIrregularField.getCurrentCoords();
+//            for (CellSet cellSet : outIrregularField.getCellSets()) 
+//                cellSet.generateDisplayData(coords);
             computeUI.setFieldDescription(outIrregularField.description());
             setOutputValue("outField", new VNIrregularField(outIrregularField));
             outField = outIrregularField;
             if (p.get(SHOW)) {
                 prepareOutputGeometry();
-                irregularFieldGeometry.getFieldDisplayParams().getRenderingParams().setShadingMode(RenderingParams.FLAT_SHADED);
-                for (PresentationParams csParams : presentationParams.getChildrenParams()) 
-                    csParams.getRenderingParams().setShadingMode(RenderingParams.FLAT_SHADED);
+//                irregularFieldGeometry.getFieldDisplayParams().getRenderingParams().setShadingMode(RenderingParams.FLAT_SHADED);
+//                for (PresentationParams csParams : presentationParams.getChildrenParams()) 
+//                    csParams.getRenderingParams().setShadingMode(RenderingParams.FLAT_SHADED);
                 show();
             }
             else {

@@ -499,7 +499,6 @@ public class InteractiveGlyphGUI extends javax.swing.JPanel
         float r = (vRangeSlider.getUp() - vRangeSlider.getLow()) / 2;
         params.setvScale(r);
         params.setShiftV(s);
-        params.setActive(true);
         if (vRangeSlider.isAdjusting())
             return;
         rangeSliderUpdating = true;
@@ -518,7 +517,6 @@ public class InteractiveGlyphGUI extends javax.swing.JPanel
         float r = (wRangeSlider.getUp() - wRangeSlider.getLow()) / 2;
         params.setwScale(r);
         params.setShiftW(s);
-        params.setActive(true);
         if (wRangeSlider.isAdjusting())
             return;
         rangeSliderUpdating = true;
@@ -538,55 +536,31 @@ public class InteractiveGlyphGUI extends javax.swing.JPanel
     
     public void updateSliderBounds(boolean resetVal)
     {
-        
-//        if (rangeTypeGUI) {
-//            if (resetVal) {
-//                uRangeSlider.setParams(params.getuMinMax()[0], params.getuMinMax()[1],
-//                                       params.getuMinMax()[0], params.getuMinMax()[1]);
-//                vRangeSlider.setParams(params.getvMinMax()[0], params.getvMinMax()[1],
-//                                       params.getvMinMax()[0], params.getvMinMax()[1]);
-//                wRangeSlider.setParams(params.getwMinMax()[0], params.getwMinMax()[1],
-//                                       params.getwMinMax()[0], params.getwMinMax()[1]);
-//            } 
-//            else {
-//                uRangeSlider.setMinMax(params.getuMinMax()[0], params.getuMinMax()[1]);
-//                vRangeSlider.setMinMax(params.getvMinMax()[0], params.getvMinMax()[1]);
-//                wRangeSlider.setMinMax(params.getwMinMax()[0], params.getwMinMax()[1]);
-//            }
-//        }
-//        else {
-//            uSlider.setMinMax(params.getuMinMax()[0], params.getuMinMax()[1]);
-//            vSlider.setMinMax(params.getvMinMax()[0], params.getvMinMax()[1]);
-//            wSlider.setMinMax(params.getwMinMax()[0], params.getwMinMax()[1]);
-//            if (resetVal) {
-//                uSlider.setVal((params.getuMinMax()[0] + params.getuMinMax()[1]) / 2);
-//                vSlider.setVal((params.getvMinMax()[0] + params.getvMinMax()[1]) / 2);
-//                wSlider.setVal((params.getwMinMax()[0] + params.getwMinMax()[1]) / 2);
-//            }
-//        }
-            if (resetVal) {
-                uRangeSlider.setParams(params.getuMinMax()[0], params.getuMinMax()[1],
-                                       params.getuMinMax()[0], params.getuMinMax()[1]);
-                vRangeSlider.setParams(params.getvMinMax()[0], params.getvMinMax()[1],
-                                       params.getvMinMax()[0], params.getvMinMax()[1]);
-                wRangeSlider.setParams(params.getwMinMax()[0], params.getwMinMax()[1],
-                                       params.getwMinMax()[0], params.getwMinMax()[1]);
-            } 
-            else {
-                uRangeSlider.setMinMax(params.getuMinMax()[0], params.getuMinMax()[1]);
-                vRangeSlider.setMinMax(params.getvMinMax()[0], params.getvMinMax()[1]);
-                wRangeSlider.setMinMax(params.getwMinMax()[0], params.getwMinMax()[1]);
-            }
-            uSlider.setMinMax(params.getuMinMax()[0], params.getuMinMax()[1]);
-            vSlider.setMinMax(params.getvMinMax()[0], params.getvMinMax()[1]);
-            wSlider.setMinMax(params.getwMinMax()[0], params.getwMinMax()[1]);
-            if (resetVal) {
-                uSlider.setVal((params.getuMinMax()[0] + params.getuMinMax()[1]) / 2);
-                vSlider.setVal((params.getvMinMax()[0] + params.getvMinMax()[1]) / 2);
-                wSlider.setVal((params.getwMinMax()[0] + params.getwMinMax()[1]) / 2);
-            }
+        params.setActive(false);
+        if (resetVal) {
+            uRangeSlider.setParams(params.getuMinMax()[0], params.getuMinMax()[1],
+                                   params.getuMinMax()[0], params.getuMinMax()[1]);
+            vRangeSlider.setParams(params.getvMinMax()[0], params.getvMinMax()[1],
+                                   params.getvMinMax()[0], params.getvMinMax()[1]);
+            wRangeSlider.setParams(params.getwMinMax()[0], params.getwMinMax()[1],
+                                   params.getwMinMax()[0], params.getwMinMax()[1]);
+        } 
+        else {
+            uRangeSlider.setMinMax(params.getuMinMax()[0], params.getuMinMax()[1]);
+            vRangeSlider.setMinMax(params.getvMinMax()[0], params.getvMinMax()[1]);
+            wRangeSlider.setMinMax(params.getwMinMax()[0], params.getwMinMax()[1]);
+        }
+        uSlider.setMinMax(params.getuMinMax()[0], params.getuMinMax()[1]);
+        vSlider.setMinMax(params.getvMinMax()[0], params.getvMinMax()[1]);
+        wSlider.setMinMax(params.getwMinMax()[0], params.getwMinMax()[1]);
+        if (resetVal) {
+            uSlider.setVal((params.getuMinMax()[0] + params.getuMinMax()[1]) / 2);
+            vSlider.setVal((params.getvMinMax()[0] + params.getvMinMax()[1]) / 2);
+            wSlider.setVal((params.getwMinMax()[0] + params.getwMinMax()[1]) / 2);
+        }
         scaleFactor = (params.getuMinMax()[1] + params.getvMinMax()[1] + params.getwMinMax()[1]) / 3;
         glyphScaleSlider.setValue(60);
+        params.setActive(true);
         params.setScale(scaleFactor);
     }
     
