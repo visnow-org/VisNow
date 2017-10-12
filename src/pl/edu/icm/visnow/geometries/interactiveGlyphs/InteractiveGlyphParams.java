@@ -159,31 +159,6 @@ public class InteractiveGlyphParams
             gui.updateWidgetVisibility();
     }
     
-    public void recomputeMinMax()
-    {
-        long n = coords.length();
-        float[][] dir = {u, v, w};
-        float[][] minmax = {uMinMax, vMinMax, wMinMax};
-        Arrays.fill(center, 0);
-        for (int d = 0; d < 3; d++) {
-            float rmin = Float.MAX_VALUE;
-            float rmax = -Float.MAX_VALUE;
-            for (long i = 0; i < n; i += 3) {
-                float f = dir[d][0] * coords.get(i) +
-                          dir[d][1] * coords.get(i + 1) +
-                          dir[d][2] * coords.get(i + 2);
-                if (f < rmin)
-                    rmin = f;
-                if (f > rmax)
-                    rmax = f;
-            }
-            minmax[d][0] = rmin;
-            minmax[d][1] = rmax;
-        }
-        if (gui != null)
-            gui.updateSliderBounds(true);
-    }
-    
     public void setCoords(FloatLargeArray coords) 
     {
         this.coords = coords;
@@ -367,7 +342,6 @@ public class InteractiveGlyphParams
         this.uScale = uScale;
         updateReper(adjusting);
         if (adjusting < 0) {
-            updateAxesExtents();
             fireParameterChanged("glyph");
         }
     }
@@ -383,7 +357,6 @@ public class InteractiveGlyphParams
         this.wScale = wScale;
         updateReper(adjusting);
         if (adjusting < 0) {
-            updateAxesExtents();
             fireParameterChanged("glyph");
         }
     }
@@ -535,7 +508,7 @@ public class InteractiveGlyphParams
             if (r < rmin + rmax)
                 r = rmin + rmax;
         }
-        scale = r /2;
+        scale = r;
         if (gui != null)
             gui.updateSliderBounds(false);
     }
