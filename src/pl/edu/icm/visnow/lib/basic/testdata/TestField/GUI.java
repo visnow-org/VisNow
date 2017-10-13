@@ -58,9 +58,9 @@ public class GUI extends javax.swing.JPanel
 
     //Unfortunately this flag is necessary for JList :/
     private boolean componentListActive = true;
-    private final String[] geoms3D = { TRIVIAL, UNIFORM_RECT, RECTANGULAR, AFFINE, CURVILINEAR };
-    private final String[] geoms2D = { TRIVIAL, UNIFORM_RECT, RECTANGULAR, AFFINE, RADIAL, SPHERICAL };
-    private final String[] geoms1D = { TRIVIAL, UNIFORM_RECT, AFFINE, CURVILINEAR };
+    private String[] geoms3D = { TRIVIAL, UNIFORM_RECT, RECTANGULAR, AFFINE, CURVILINEAR };
+    private String[] geoms2D = { TRIVIAL, UNIFORM_RECT, RECTANGULAR, AFFINE, RADIAL, SPHERICAL };
+    private String[] geoms1D = { TRIVIAL, UNIFORM_RECT, AFFINE, CURVILINEAR };
 
     /**
      * Creates new form SliceUI
@@ -363,7 +363,8 @@ public class GUI extends javax.swing.JPanel
 
     private void geometryTypeComboActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_geometryTypeComboActionPerformed
     {//GEN-HEADEREND:event_geometryTypeComboActionPerformed
-        switch ((String) geometryTypeCombo.getSelectedItem()) {
+        String selGeometry = (String) geometryTypeCombo.getSelectedItem();
+        switch (selGeometry) {
         case TRIVIAL:
             parameterProxy.set(GEOMETRY, GeometryType.TRIVIAL_GEOM);
             break;
@@ -386,11 +387,17 @@ public class GUI extends javax.swing.JPanel
             parameterProxy.set(GEOMETRY, GeometryType.SPHERICAL_GEOM);
             break;
         }
+        generateCoordsBox.setEnabled((selGeometry.equalsIgnoreCase(TRIVIAL) ||
+                                      selGeometry.equalsIgnoreCase(UNIFORM_RECT) ||
+                                      selGeometry.equalsIgnoreCase(RECTANGULAR) ||
+                                      selGeometry.equalsIgnoreCase(AFFINE)) && 
+                                     ((String) structTypeCombo.getSelectedItem()).equalsIgnoreCase(REGULAR));
     }//GEN-LAST:event_geometryTypeComboActionPerformed
 
     private void structTypeComboActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_structTypeComboActionPerformed
     {//GEN-HEADEREND:event_structTypeComboActionPerformed
-         switch ((String) structTypeCombo.getSelectedItem()) {
+        String selGeometry = (String) geometryTypeCombo.getSelectedItem(); 
+        switch ((String) structTypeCombo.getSelectedItem()) {
         case REGULAR:
             parameterProxy.set(STRUCT_TYPE, StructureType.REGULAR);
             break;
@@ -401,6 +408,11 @@ public class GUI extends javax.swing.JPanel
             parameterProxy.set(STRUCT_TYPE, StructureType.TRIANGULATED);
             break;
         }
+        generateCoordsBox.setEnabled((selGeometry.equalsIgnoreCase(TRIVIAL) ||
+                                      selGeometry.equalsIgnoreCase(UNIFORM_RECT) ||
+                                      selGeometry.equalsIgnoreCase(RECTANGULAR) ||
+                                      selGeometry.equalsIgnoreCase(AFFINE)) && 
+                                     ((String) structTypeCombo.getSelectedItem()).equalsIgnoreCase(REGULAR));
        
     }//GEN-LAST:event_structTypeComboActionPerformed
 
