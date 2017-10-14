@@ -40,9 +40,8 @@
 
 package pl.edu.icm.visnow.geometries.interactiveGlyphs;
 
+import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Vector;
-import static org.apache.commons.math3.util.FastMath.PI;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
 import pl.edu.icm.visnow.engine.core.ParameterChangeListener;
 import pl.edu.icm.visnow.geometries.interactiveGlyphs.InteractiveGlyph.GlyphType;
@@ -457,7 +456,7 @@ public class InteractiveGlyphParams
             float[] vx = reper[(adjusting + 2) % 3];
             float[] ub = baseReper[(adjusting + 1) % 3];
             float[] vb = baseReper[(adjusting + 2) % 3];
-            double angle = rotations[adjusting] * PI / 180;
+            double angle = rotations[adjusting] * Math.PI / 180;
             float c0 = (float)Math.cos(angle);
             float s0 = (float)Math.sin(angle);
             for (int i = 0; i < 3; i++) {
@@ -518,11 +517,10 @@ public class InteractiveGlyphParams
     /**
      * Utility field holding list of listeners of particular parameters change events
      */
-    private Vector<ParameterChangeListener> listeners = new Vector<ParameterChangeListener>();
+    private ArrayList<ParameterChangeListener> listeners = new ArrayList<>();
     
     /**
      * Registers parameter change listener to receive events.
-     * <p/>
      * @param listener The listener to register.
      */
     public synchronized void addParameterChangelistener(ParameterChangeListener listener)
@@ -532,7 +530,6 @@ public class InteractiveGlyphParams
 
     /**
      * Removes parameter change listener from the list.
-     * <p/>
      * @param listener The listener to remove.
      */
     public synchronized void removeParameterChangeListener(ParameterChangeListener listener)
@@ -542,7 +539,6 @@ public class InteractiveGlyphParams
 
     /**
      * Clears ChangeListenerList.
-     * <p/>
      */
     public synchronized void clearParameterChangeListeners()
     {

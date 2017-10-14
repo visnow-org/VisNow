@@ -193,6 +193,12 @@ public class PlanarSlice extends OutFieldVisualizationModule
                     change = DEL_OUT;
                     startAction();
                     break;
+                case CENTER_SLICE_STRING:
+                    if (parameters.get(CENTER_SLICE)) {
+                        planeSliceUtils.centerGlyph();
+                        parameters.set(CENTER_SLICE, false);
+                    }
+                    break;   
                 case CLEAR_SLICES_STRING:
                     change = CLEAR_CUMMULATION;
                     startAction();
@@ -274,6 +280,7 @@ public class PlanarSlice extends OutFieldVisualizationModule
             new Parameter<>(TYPE, SLICE),
             new Parameter<>(ADD_SLICE, false),
             new Parameter<>(DEL_SLICE, false),
+            new Parameter<>(CENTER_SLICE, false),
             new Parameter<>(CLEAR_SLICES, false),
             new Parameter<>(SLICE_RESOLUTION, 200f),
             new Parameter<>(SLICES_AS_BANNERS, false),
@@ -292,6 +299,7 @@ public class PlanarSlice extends OutFieldVisualizationModule
             parameters.set(TYPE, SLICE);
             parameters.set(ADD_SLICE, false);
             parameters.set(DEL_SLICE, false);
+            parameters.set(CENTER_SLICE, false);
             parameters.set(CLEAR_SLICES, false);
             parameters.set(SLICES_AS_BANNERS, false);
             parameters.set(SLICE_BANNERS_SCALE, 1.f);

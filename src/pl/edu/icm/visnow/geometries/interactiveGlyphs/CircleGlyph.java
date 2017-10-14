@@ -111,12 +111,18 @@ public class CircleGlyph extends Glyph
             glyphVerts[3 * i]     = params.center[0] + params.scale * (float)cos(phi);
             glyphVerts[3 * i + 1] = params.center[1] + params.scale * (float)sin(phi);
         }
-        glyphVerts[12 * LOD + 3]  = params.center[0] - .3f * params.scale;
-        glyphVerts[12 * LOD + 6]  = params.center[0] + .3f * params.scale;
-        glyphVerts[12 * LOD + 4]  = glyphVerts[12 * LOD + 7]  = params.center[1];
-        glyphVerts[12 * LOD + 10] = params.center[1] - .3f * params.scale;
-        glyphVerts[12 * LOD + 13] = params.center[1] + .3f * params.scale;
-        glyphVerts[12 * LOD + 9]  = glyphVerts[12 * LOD + 12] = params.center[0];
+
+        for (int i = 0; i < 3; i++) {
+            float c = params.center[i];
+            float u = params.scale * params.u[i];
+            float v = params.scale * params.v[i];
+            
+            glyphVerts[12 * LOD +  3 + i] = c - u;
+            glyphVerts[12 * LOD +  6 + i] = c + u;
+            
+            glyphVerts[12 * LOD +  9 + i] = c - v;
+            glyphVerts[12 * LOD + 12 + i] = c + v;
+        }
             
         glyphLineStrips.setCoordinates(0, glyphVerts);
         glyphLineStrips.setColors(0, lineColors);

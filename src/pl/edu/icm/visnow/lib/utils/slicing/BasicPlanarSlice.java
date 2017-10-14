@@ -187,7 +187,6 @@ public class BasicPlanarSlice {
         return sliceField;
     }
     
-    
     private class ComputeGeometryData implements Runnable {
 
         int nThreads = 1;
@@ -390,6 +389,21 @@ public class BasicPlanarSlice {
         }
         glyph.setField(inField);
         glyph.getParams().setAxis(2);
+    }
+    
+    public void centerGlyph()
+    {
+        if (sliceField == null || sliceField.getNNodes() == 0)
+            return;
+        float[] center = new float[3];
+        Arrays.fill(center, 0);
+        float[] coords = sliceField.getCurrentCoords().getData();
+        for (int i = 0; i < coords.length; i += 3) 
+            for (int j = 0; j < 3; j++) 
+                center[j] += coords[i + j];
+        for (int i = 0; i < 3; i++)
+            center[i] /= sliceField.getNNodes();
+        glyphParams.setCenter(center);
     }
 
     public IrregularField getSliceField()

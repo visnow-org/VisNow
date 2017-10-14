@@ -206,6 +206,11 @@ public class GeometricCrop extends OutFieldVisualizationModule
                         new GeometricSubsetParams(parameters.get(GEOMETRIC), glyphParams, subrange,
                                                   parameters.get(POSITION), parameters.get(DEPTH));
                 outField = FieldSubset.createSubset(inField, subsetParams);
+                if (outField == null) {
+                    setOutputValue("outRegularField", null);
+                    setOutputValue("outIrregularField", null);
+                    return;
+                }
                 if (outField instanceof RegularField)
                     setOutputValue("outRegularField", new VNRegularField((RegularField)outField));
                 else

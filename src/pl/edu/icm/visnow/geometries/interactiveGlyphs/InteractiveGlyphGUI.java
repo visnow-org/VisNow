@@ -476,7 +476,6 @@ public class InteractiveGlyphGUI extends javax.swing.JPanel
         if (rangeSliderUpdating)
             return;
         params.setAdjusting(uRangeSlider.isAdjusting() ? 3 : -1);
-        float s0 = params.getShiftU();
         float s = (uRangeSlider.getUp() + uRangeSlider.getLow()) / 2;
         float r = (uRangeSlider.getUp() - uRangeSlider.getLow()) / 2;
         params.setuScale(r);
@@ -494,7 +493,6 @@ public class InteractiveGlyphGUI extends javax.swing.JPanel
         if (rangeSliderUpdating)
             return;
         params.setAdjusting(vRangeSlider.isAdjusting() ? 4 : -1);
-        float s0 = params.getShiftV();
         float s = (vRangeSlider.getUp() + vRangeSlider.getLow()) / 2;
         float r = (vRangeSlider.getUp() - vRangeSlider.getLow()) / 2;
         params.setvScale(r);
@@ -512,7 +510,6 @@ public class InteractiveGlyphGUI extends javax.swing.JPanel
         if (rangeSliderUpdating)
             return;
         params.setAdjusting(wRangeSlider.isAdjusting() ? 5 : -1);
-        float s0 = params.getShiftW();
         float s = (wRangeSlider.getUp() + wRangeSlider.getLow()) / 2;
         float r = (wRangeSlider.getUp() - wRangeSlider.getLow()) / 2;
         params.setwScale(r);
@@ -604,13 +601,15 @@ public class InteractiveGlyphGUI extends javax.swing.JPanel
                 int dim = params.getDimension();
                 int vis = params.getVisibleWidgets();
                 rangeTypeGUI = (vis & (U_RANGE_VIS | V_RANGE_VIS | W_RANGE_VIS)) != 0;
-                uRoller.setVisible((vis & U_ROT_VIS) != 0 && dim == 3);
-                vRoller.setVisible((vis & V_ROT_VIS) != 0 && dim == 3);
+                uRoller.setVisible((vis & U_ROT_VIS) != 0);
+                vRoller.setVisible((vis & V_ROT_VIS) != 0);
                 wRoller.setVisible((vis & W_ROT_VIS) != 0);
-                wSlider.setVisible(dim == 3);
                 uRangeSlider.setVisible((vis & U_RANGE_VIS) != 0);
                 vRangeSlider.setVisible((vis & V_RANGE_VIS) != 0);
-                wRangeSlider.setVisible(dim == 3);
+                wRangeSlider.setVisible((vis & W_RANGE_VIS) != 0);
+                uSlider.setVisible((vis & U_TRANS_VIS) != 0);
+                vSlider.setVisible((vis & V_TRANS_VIS) != 0);
+                wSlider.setVisible((vis & W_TRANS_VIS) != 0);
                 glyphScaleSlider.setVisible((vis & SCALE_VIS) != 0);
                 initOrientationPanel.setVisible((vis & AXES_VIS) != 0);
                 zButton.setVisible(dim == 3);

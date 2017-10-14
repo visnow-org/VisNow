@@ -165,8 +165,8 @@ public class ProcessSimplex {
                     sliceVertsPlaneCoords[i][0] = tetraCoords[is.getValue()][0];
                     sliceVertsPlaneCoords[i][1] = tetraCoords[is.getValue()][1];
                 } else {
-                    int p0 = addNodes[4][is.getValue()][0];
-                    int p1 = addNodes[4][is.getValue()][1];
+                    int p0 = ADD_NODES[4][is.getValue()][0];
+                    int p1 = ADD_NODES[4][is.getValue()][1];
                     float u = vals[p1] / (vals[p1] - vals[p0]);
                     if (Float.isNaN(u) || u == Float.NEGATIVE_INFINITY || u == Float.POSITIVE_INFINITY)
                         continue zLoop;
@@ -230,8 +230,8 @@ public class ProcessSimplex {
                             segmentVertsLineCoords[i] = triXYCoords[is.getValue()][0];
                             System.arraycopy(sliceVertsBaryCoords[triNodes[is.getValue()]], 0, segmentVertsTetraBaryCoords[i], 0, 4);
                         } else {
-                            int p0 = addNodes[3][is.getValue()][0];
-                            int p1 = addNodes[3][is.getValue()][1];
+                            int p0 = ADD_NODES[3][is.getValue()][0];
+                            int p1 = ADD_NODES[3][is.getValue()][1];
                             float u = triVals[p1] / (triVals[p1] - triVals[p0]);
                             if (u == Float.NaN || u == Float.NEGATIVE_INFINITY || u == Float.POSITIVE_INFINITY)
                                 continue yLoop;
@@ -367,8 +367,8 @@ public class ProcessSimplex {
                     segmentVertsBaryCoords[i][is.getValue()] = 1;
                     segmentVertsLineCoords[i] = triCoords[is.getValue()][0];
                 } else {
-                    int p0 = addNodes[3][is.getValue()][0];
-                    int p1 = addNodes[3][is.getValue()][1];
+                    int p0 = ADD_NODES[3][is.getValue()][0];
+                    int p1 = ADD_NODES[3][is.getValue()][1];
                     float u = triVals[p1] / (triVals[p1] - triVals[p0]);
                     if (Float.isNaN(u) || u == Float.NEGATIVE_INFINITY || u == Float.POSITIVE_INFINITY)
                         continue yLoop;
