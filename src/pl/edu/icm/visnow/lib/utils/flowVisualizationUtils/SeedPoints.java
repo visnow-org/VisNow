@@ -177,10 +177,10 @@ public class SeedPoints
         seedField = null;
         irregularRawSeedField = (IrregularField) rawSeedField;
         int nNodes = (int)irregularRawSeedField.getNNodes();
-        params.downsizeParams.setActive(false);
-        params.downsizeParams.setFieldData(nNodes, null);
-        params.downsizeParams.setActive(true);
-        int downFactor = params.getDownsizeParams().getDownFactor();
+        params.subsetParams.setActive(false);
+        params.subsetParams.setFieldData(nNodes, null);
+        params.subsetParams.setActive(true);
+        int downFactor = params.subsetParams.getDownFactor();
         byte[] mask = new byte[nNodes];
         if (downFactor <= 1) {
             nSeedNodes = (int)rawSeedField.getNNodes();
@@ -310,7 +310,7 @@ public class SeedPoints
     {
         seedField = null;
         irregularRawSeedField = (IrregularField) rawSeedField;
-        int downFactor = params.getDownsizeParams().getDownFactor();
+        int downFactor = params.getSubsetParams().getDownFactor();
         int nNodes = (int)irregularRawSeedField.getNNodes();
         switch (params.getSelectionType())
         {
@@ -390,7 +390,7 @@ public class SeedPoints
         int[] dims = regularRawSeedField.getDims();
         int nDims = regularRawSeedField.getDimNum();
         long nNodes = rawSeedField.getNNodes();
-        int[] down = params.getDownsizeParams().getDown();
+        int[] down = params.getSubsetParams().getSubsetDims();
         float[] seedStep, seedStart;
         seedDims = null;
         
@@ -403,8 +403,8 @@ public class SeedPoints
             System.arraycopy(params.getCoords(), 0, seedCoords, 0, nDims);
             break;
         case WHOLE:
-            if (params.getDownsizeParams().isRandom()) {
-                int downFactor = params.getDownsizeParams().getDownFactor();
+            if (params.getSubsetParams().isRandom()) {
+                int downFactor = params.getSubsetParams().getDownFactor();
                 int done = 0;
                 nSeedNodes = (int) nNodes;
                 if (downFactor > 1) {
@@ -451,7 +451,7 @@ public class SeedPoints
                     if (seedDims[i] < 2)
                         seedDims[i] = 2;
                     nSeedNodes *= seedDims[i];
-                    if (params.getDownsizeParams().isCentered()) {
+                    if (params.getSubsetParams().isCentered()) {
                         seedStep[i]  = (float) (dims[i] - 1) / seedDims[i];
                         seedStart[i] = (dims[i] - 1 - (seedDims[i]- 1) * seedStep[i]) / 2;
                     } else {
@@ -497,7 +497,7 @@ public class SeedPoints
                 tmpDims = new int[] {dims[1], dims[2]};
                 break;
             }
-            if (params.getDownsizeParams().isRandom()) {
+            if (params.getSubsetParams().isRandom()) {
                 int tmpNSeedNodes  = tmpDims[0] * tmpDims[1];
                 float[] tmpSeedCoords  = new float[3 * tmpNSeedNodes];
                 switch (params.getAxis()) {
@@ -526,13 +526,13 @@ public class SeedPoints
                         }
                     break;
                 }
-                if (params.getDownsizeParams().getDownFactor() == 1) { // all slice nodes are selected
+                if (params.getSubsetParams().getDownFactor() == 1) { // all slice nodes are selected
                     seedDims = tmpDims;
                     nSeedNodes = tmpNSeedNodes;
                     seedCoords = tmpSeedCoords;
                 }
                 else { //real draw of random nodes from slice
-                    int downFactor = params.getDownsizeParams().getDownFactor();
+                    int downFactor = params.getSubsetParams().getDownFactor();
                     int done = 0;
                     nSeedNodes = tmpNSeedNodes / downFactor;
                     byte[] mask = new byte[tmpNSeedNodes];
@@ -561,7 +561,7 @@ public class SeedPoints
                     down[i] = Math.max(down[i], 1);
                     seedDims[i] = (tmpDims[i] - 1) / down[i] + 1;
                     if (seedDims[i] < 2) seedDims[i] = 2;
-                    if (params.getDownsizeParams().isCentered()) {
+                    if (params.getSubsetParams().isCentered()) {
                         seedStep[i]  = (float) (dims[i] - 1) / seedDims[i];
                         seedStart[i] = (dims[i] - 1 - (seedDims[i]- 1) * seedStep[i]) / 2;
                     } else {
@@ -656,14 +656,14 @@ public class SeedPoints
                 }
                 break;
             }
-            if (params.getDownsizeParams().isRandom() && params.getDownsizeParams().getDownFactor() == 1 ||
+            if (params.getSubsetParams().isRandom() && params.getSubsetParams().getDownFactor() == 1 ||
                 down[0] <= 1) {
                 seedDims   = tmpDims;
                 nSeedNodes = tmpNNodes;
                 seedCoords = tmpCoords;
             }
-            else if (params.getDownsizeParams().isRandom()) {
-                int downFactor = params.getDownsizeParams().getDownFactor();
+            else if (params.getSubsetParams().isRandom()) {
+                int downFactor = params.getSubsetParams().getDownFactor();
                 int done = 0;
                 nSeedNodes = tmpNNodes / downFactor;
                 ByteLargeArray mask = new ByteLargeArray(tmpNNodes, true);
