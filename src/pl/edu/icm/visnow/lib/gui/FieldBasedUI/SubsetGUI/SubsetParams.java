@@ -55,9 +55,9 @@ public class SubsetParams
     public static final int KEEP_IF_INSIDE = 1;
     
     protected int policy = KEEP_IF_INSIDE;
-    protected long preferredSize;
-    protected long minSize;
-    protected long maxSize;
+    protected long preferredSize = 100;
+    protected long minSize = 1;
+    protected long maxSize = 10000;
     protected int[] dims;
     protected int[] subsetDims = {10, 10, 10};
     protected int[] minSubsetDims = {1, 1, 1};
@@ -65,8 +65,6 @@ public class SubsetParams
     
     protected long nNodes;
     protected int subsetSize = 100;
-    protected int minSubsetSize = 1;
-    protected int maxSubsetSize = 10000;
     protected boolean regularAvailable = false;
     protected boolean random;
     protected boolean centered = true;
@@ -96,7 +94,7 @@ public class SubsetParams
     protected void reset()
     {
         if (dims != null) 
-            setDefaultDown(dims);
+            setDefaultDims(dims);
     }
 
     public SubsetUI getUI()
@@ -135,11 +133,10 @@ public class SubsetParams
     public void setFieldData(long nNodes, int[] dims)
     {
         this.nNodes = nNodes;
-            setDefaultSubsetSize();
         this.dims = dims;
         if (dims != null) {
             if (policy == ALWAYS_RESET) 
-                setDefaultDown(dims);
+                setDefaultDims(dims);
             else {    
                 nNodes = 1;
                 regularAvailable = true;
@@ -160,7 +157,7 @@ public class SubsetParams
                         retain = false;
                 }
                 if (!retain)
-                    setDefaultDown(dims);
+                    setDefaultDims(dims);
             }
         }
         regularAvailable = dims != null;
@@ -169,40 +166,23 @@ public class SubsetParams
         fireStateChanged();
     }
     
-    protected void setDefaultDown(int[] dims) {
+    protected void setDefaultDims(int[] dims) {
         subsetDims = new int[dims.length];
         nNodes = 1;
         for (int dim : dims) 
             nNodes *= dim;
-        double df = Math.pow(nNodes / (double)preferredSize, 1./dims.length);
-        double dfMax = Math.pow(nNodes / (double)minSize, 1./dims.length);
-        double dfMin = Math.pow(nNodes / (double)maxSize, 1./dims.length);
+        double df = Math.pow((double)preferredSize / nNodes, 1./dims.length);
+        double dfMax = Math.pow((double)minSize / nNodes, 1./dims.length);
+        double dfMin = Math.pow((double)maxSize / nNodes, 1./dims.length);
         for (int i = 0; i < dims.length; i++) {
-            maxSubsetDims[i] = (int)Math.min(dfMax, dims[i] / 3);
-            minSubsetDims[i] = (int)Math.max(dfMin, 1);
+            maxSubsetDims[i] = Math.min((int)(dfMax * dims[i]), dims[i]);
+            minSubsetDims[i] = Math.max((int)(dfMin * dims[i]), 2);
             if (subsetDims[i] > maxSubsetDims[i] || subsetDims[i] < minSubsetDims[i] || 
                 policy == ALWAYS_RESET)
-            subsetDims[i] = (int)Math.max(Math.min(df, dims[i] / 3), 1);
+            subsetDims[i] = Math.min(Math.max((int)(df * dims[i]), 2), dims[i]);
         }
-        minSubsetSize = Math.max(1, (int)(nNodes / maxSize));
-        maxSubsetSize = (int)(nNodes / minSize);
-        subsetSize = 1;
-        for (int d : subsetDims) 
-            subsetSize *= d;
     }
     
-    protected void setDefaultSubsetSize()
-    {
-        dims = null;
-        subsetDims = null;
-        minSubsetSize = Math.max(1, (int)(nNodes / maxSize));
-        maxSubsetSize = (int)(nNodes / minSize);
-        if (subsetSize > maxSubsetSize || 
-            subsetSize < minSubsetSize || 
-            policy == ALWAYS_RESET)
-            subsetSize = Math.max(1, (int)(nNodes / preferredSize));
-    }
-
     public boolean isRegularAvailable()
     {
         return regularAvailable;
@@ -257,21 +237,10 @@ public class SubsetParams
         this.preferredSize = preferredSize;
     }
 
-    public int getDownFactor()
+    public int getSubsetSize()
     {
         return subsetSize;
     }
-
-    public int getMinSubsetSize()
-    {
-        return minSubsetSize;
-    }
-
-    public int getMaxSubsetSize()
-    {
-        return maxSubsetSize;
-    }
-
     public void setSubsetSize(int subsetSize)
     {
         this.subsetSize = subsetSize;

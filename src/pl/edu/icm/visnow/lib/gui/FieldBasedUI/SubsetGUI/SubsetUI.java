@@ -342,9 +342,9 @@ public class SubsetUI extends javax.swing.JPanel
         active = false;
         if (params.getSubsetDims() != null)
             updateSpinners();
-        preferredSizeSlider.setAll(params.getMinSubsetSize(), 
-                              params.getMaxSubsetSize(), 
-                              params.getDownFactor());
+        preferredSizeSlider.setAll(params.getMinSize(), 
+                                   params.getMaxSize(), 
+                                   params.getPreferredSize());
         randomButton.setSelected(params.isRandom());
         centerBox.setVisible(!params.isRandom() && params.getSubsetDims() != null);
     }
