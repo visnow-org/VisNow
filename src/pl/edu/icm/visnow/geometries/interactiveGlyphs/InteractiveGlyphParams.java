@@ -75,6 +75,8 @@ public class InteractiveGlyphParams
     protected InteractiveGlyph glyph;
     protected InteractiveGlyphGUI gui;
     protected int visibleWidgets = 0;
+    protected String scaleSliderTitle = "glyph scale";
+    
     protected FloatLargeArray coords;
     public static final float[][] LIGHT_COLORS = {{0,  1,  1},   {1,  0,  1},   {1,  1,  0}};
     public static final float[][] DARK_COLORS  = {{0,.6f,.6f}, {.6f,  0,.6f}, {.6f,.6f,  0}};
@@ -443,7 +445,7 @@ public class InteractiveGlyphParams
     {
         this.visibleWidgets = visibleWidgets;
     }
-    
+
     public void updateReper(int adjusting)
     {
         float[][] reper = {u, v, w};

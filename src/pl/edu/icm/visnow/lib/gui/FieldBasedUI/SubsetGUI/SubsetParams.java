@@ -172,8 +172,8 @@ public class SubsetParams
         for (int dim : dims) 
             nNodes *= dim;
         double df = Math.pow((double)preferredSize / nNodes, 1./dims.length);
-        double dfMax = Math.pow((double)minSize / nNodes, 1./dims.length);
-        double dfMin = Math.pow((double)maxSize / nNodes, 1./dims.length);
+        double dfMax = Math.pow((double)maxSize / nNodes, 1./dims.length);
+        double dfMin = Math.pow((double)minSize / nNodes, 1./dims.length);
         for (int i = 0; i < dims.length; i++) {
             maxSubsetDims[i] = Math.min((int)(dfMax * dims[i]), dims[i]);
             minSubsetDims[i] = Math.max((int)(dfMin * dims[i]), 2);

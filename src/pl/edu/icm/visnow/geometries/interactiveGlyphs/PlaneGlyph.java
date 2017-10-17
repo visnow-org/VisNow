@@ -54,26 +54,25 @@ import static pl.edu.icm.visnow.geometries.interactiveGlyphs.InteractiveGlyphPar
  */
 public class PlaneGlyph extends Glyph
 {
-    protected float[] glyphVerts = {-1, -1, 0,
-                                     1, -1, 0,
-                                     1,  1, 0,
-                                    -1,  1, 0,
-                                     0,  0, 0,
-                                     0,  0, 1.5f};
     protected float[] planeVerts = {-1, -1, 0,
                                      1, -1, 0,
                                      1,  1, 0,
                                     -1,  1, 0};
-    protected int visibleWidgets = U_ROT_VIS   | V_ROT_VIS   | W_ROT_VIS |
-                                   U_TRANS_VIS | V_TRANS_VIS | W_TRANS_VIS | 
-                                   SCALE_VIS   | AXES_VIS;
-
     
     public PlaneGlyph(InteractiveGlyphParams params)
     {
         super(params);
         type = PLANE;
+        visibleWidgets = U_ROT_VIS   | V_ROT_VIS   | W_ROT_VIS |
+                         U_TRANS_VIS | V_TRANS_VIS | W_TRANS_VIS | 
+                         SCALE_VIS   | AXES_VIS;
         params.setVisibleWidgets(visibleWidgets);
+        glyphVerts = new float[] {-1, -1, 0,
+                                   1, -1, 0,
+                                   1,  1, 0,
+                                  -1,  1, 0,
+                                   0,  0, 0,
+                                   0,  0, 1.5f};
         glyphLines = new IndexedLineArray(6,  GeometryArray.COORDINATES | GeometryArray.COLOR_3, 6);
         glyphLines.setCoordinateIndices(0, new int[] {0, 1, 2, 3, 4, 5});
         glyphLines.setColorIndices(0, new int[] {0, 0, 1, 1, 2, 2});

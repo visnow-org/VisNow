@@ -57,17 +57,17 @@ public class CircleGlyph extends Glyph
 {
     private static final int LOD = 50;
     private static final int NVERTS = 4 * LOD + 5;
-    protected float[] glyphVerts = new float[3 * NVERTS];
-//    protected float[] lineColors = {.6f, .6f, .6f, .6f, 0, 0, 0, 0, .6f};
     protected int[] colorIndices = new int[NVERTS];
     protected IndexedLineStripArray glyphLineStrips;
-    protected int visibleWidgets = W_ROT_VIS | U_TRANS_VIS | V_TRANS_VIS | SCALE_VIS;
-
     
     public CircleGlyph(InteractiveGlyphParams params)
     {
         super(params);
         type = CIRCLE;
+        scaleSliderTitle = "circle radius (in % of field radius)";
+        visibleWidgets = W_ROT_VIS | U_TRANS_VIS | V_TRANS_VIS | SCALE_VIS;
+        params.setVisibleWidgets(visibleWidgets);
+        glyphVerts = new float[3 * NVERTS];
         for (int i = 0; i <= 4 * LOD; i++) {
             double phi = (PI * i) / (2. * LOD);
             glyphVerts[3 * i]     = (float)cos(phi);
@@ -78,7 +78,6 @@ public class CircleGlyph extends Glyph
         glyphVerts[12 * LOD + 10] = -.3f;
         glyphVerts[12 * LOD + 13] = -.3f;
         Arrays.fill(glyphVerts, 0);
-        params.setVisibleWidgets(visibleWidgets);
         glyphLineStrips = new IndexedLineStripArray(NVERTS,
                                                 GeometryArray.COORDINATES |
                                                 GeometryArray.COLOR_3,

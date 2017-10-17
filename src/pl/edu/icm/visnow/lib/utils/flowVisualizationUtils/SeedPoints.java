@@ -46,7 +46,6 @@ import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
 import pl.edu.icm.jlargearrays.ByteLargeArray;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
-import pl.edu.icm.jlargearrays.LargeArrayUtils;
 import pl.edu.icm.jlargearrays.ObjectLargeArray;
 import pl.edu.icm.jscic.CellArray;
 import pl.edu.icm.jscic.CellSet;
@@ -214,6 +213,11 @@ public class SeedPoints
     private void sampleMask(ByteLargeArray mask, int sampleSize)
     {
         long nNodes = mask.length(); 
+        if (sampleSize >= nNodes) {
+            for (long i = 0; i < nNodes; i++)
+                mask.setByte(i, (byte)1);
+            return;
+        }
         int done = 0;
         while (done < sampleSize) {
             long j = (long)(Math.random() * nNodes);
@@ -240,26 +244,12 @@ public class SeedPoints
         sampleMask(mask, subsetParams.getSubsetSize());
         seedCoords = new float[3 * nSeedNodes];
         FloatLargeArray crds = irregularRawSeedField.getCoords(0);
-        if (params.fromInputField() && inField instanceof RegularField && 
-            irregularRawSeedField.getComponent("node_positions") != null) {
-            int[] dims = ((RegularField)inField).getDims();
-            ObjectLargeArray positions = (ObjectLargeArray)irregularRawSeedField.getComponent("node_positions").getRawArray();
-            for (int i = 0, k = 0; i < nNodes; i++) 
-                if (mask[i] != 0) {
-                    for (int j = 0; j < 3; j++) 
-                        seedCoords[3 * k + j] = 0;
-                    FieldPosition node = (FieldPosition)positions.get(i);
-                    for (int l = 0; l < node.p.length; l++) {
-                        int p = node.p[l];
-                        for (int j = 0; j < dims.length; j++) {
-                            int ip = p % dims[j];
-                            p /= dims[j];
-                            seedCoords[3 * k + j] += node.t[l] * ip;
-                        }
-                    }
-                    k += 1;
-                }
-        }
+        for (int i = 0, k = 0; i < nNodes; i++) 
+            if (mask[i] != 0) {
+                for (int j = 0; j < 3; j++) 
+                    seedCoords[3 * k + j] = crds.get(3 * i + j);
+                k += 1;
+            }
         seedField = new IrregularField(nSeedNodes);
         int[] nodes = new int[nSeedNodes];
         for (int i = 0; i < nodes.length; i++) 
@@ -342,6 +332,7 @@ public class SeedPoints
         irregularRawSeedField = (IrregularField) rawSeedField;
         int downFactor = params.getSubsetParams().getSubsetSize();
         int nNodes = (int)irregularRawSeedField.getNNodes();
+        nSeedNodes = subsetParams.getSubsetSize();
         switch (params.getSelectionType())
         {
         case POINT:

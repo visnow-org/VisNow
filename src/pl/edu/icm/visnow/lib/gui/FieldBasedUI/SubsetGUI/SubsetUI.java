@@ -39,7 +39,6 @@
 
 package pl.edu.icm.visnow.lib.gui.FieldBasedUI.SubsetGUI;
 
-import java.awt.CardLayout;
 import java.util.ArrayList;
 import javax.swing.JLabel;
 import javax.swing.JSpinner;
@@ -324,12 +323,18 @@ public class SubsetUI extends javax.swing.JPanel
     {
         active = false;
         int nDim = params.getSubsetDims().length;
-        for (int i = 0; i < nDim; i++) {
-            spinners[i].setModel(new SpinnerNumberModel(params.getSubsetDims()[i],
-                                                        params.getMinSubsetDims()[i],
-                                                        params.getMaxSubsetDims()[i], 1));
-            spinners[i].setEnabled(nDim > i);
-            spinnerLabels[i].setEnabled(nDim > i);
+        for (int i = 0; i < 3; i++)
+            if (i < nDim)  {
+                spinners[i].setModel(
+                        new SpinnerNumberModel(params.getSubsetDims()[i],
+                                               params.getMinSubsetDims()[i],
+                                               params.getMaxSubsetDims()[i], 1));
+                spinners[i].setEnabled(true);
+                spinnerLabels[i].setEnabled(true);
+            }
+            else {
+                spinners[i].setEnabled(false);
+                spinnerLabels[i].setEnabled(false);
         }
 
         active = true;
@@ -342,6 +347,7 @@ public class SubsetUI extends javax.swing.JPanel
         active = false;
         if (params.getSubsetDims() != null)
             updateSpinners();
+        else
         preferredSizeSlider.setAll(params.getMinSize(), 
                                    params.getMaxSize(), 
                                    params.getPreferredSize());
