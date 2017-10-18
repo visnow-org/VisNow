@@ -53,22 +53,17 @@ import static pl.edu.icm.visnow.geometries.interactiveGlyphs.InteractiveGlyphPar
  */
 public class PointGlyph extends Glyph
 {
-    
-    protected float[] glyphVerts;
-//    protected float[] lineColors = { 0, 1, 0, 1f, 0, 0, 0, 0, 1f,};
-
-    protected int visibleWidgets = U_ROT_VIS   | V_ROT_VIS   | W_ROT_VIS |
-                                   U_TRANS_VIS | V_TRANS_VIS | W_TRANS_VIS | SCALE_VIS;
-    
     protected float[] reperVerts = {-1,  0,  0,  1,  0,  0,
                                      0, -1,  0,  0,  1,  0,
                                      0,  0, -1,  0,  0,  1};
     
-
     public PointGlyph(InteractiveGlyphParams params)
     {
         super(params);
         type = POINT;
+        visibleWidgets = U_ROT_VIS   | V_ROT_VIS   | W_ROT_VIS |
+                         U_TRANS_VIS | V_TRANS_VIS | W_TRANS_VIS | 
+                         SCALE_VIS;
         glyphVerts = new float[18];
         params.setVisibleWidgets(visibleWidgets);
         glyphLines = new IndexedLineArray(6,  GeometryArray.COORDINATES | GeometryArray.COLOR_3, 6);

@@ -1,7 +1,6 @@
 
 package pl.edu.icm.visnow.lib.utils.slicing;
 
-import pl.edu.icm.jscic.cells.Cell;
 import pl.edu.icm.jscic.cells.CellType;
 
 /**
@@ -54,7 +53,7 @@ public class SliceLookupTable
         return code;
     }
 
-    public static final int[][][] addNodes
+    public static final int[][][] ADD_NODES
         = {
             {},
             {

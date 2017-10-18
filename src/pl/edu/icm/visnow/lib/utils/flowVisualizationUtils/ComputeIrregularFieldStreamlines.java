@@ -159,6 +159,7 @@ public class ComputeIrregularFieldStreamlines extends StreamlinesCore
                 workThread.join();
             } catch (InterruptedException e) {
             }
+//        new Streamline(0, 1).run();
         nTrajects = 0;
         for (int i = 0; i < nSrc; i++) 
             if (stepXt[i][1] - stepXt[i][0] > 2)

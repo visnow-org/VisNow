@@ -177,31 +177,35 @@ abstract public class StreamlinesCore
     
     public DataArray computeApproximatePeriodicity()
     {
-        coords = outField.getCoords(0);
+        float[] outCrds = outField.getCoords(0).getData();
         float[] periodicityIndices = new float[nvert];
-        for (int iPoint = 0; iPoint < nSrc; iPoint++) {
+        int nValidSrc = nvert / nSteps;
+        for (int iPoint = 0; iPoint < nValidSrc; iPoint++) {
             float[] startPoint = new float[3];
-            System.arraycopy(coords.getData(), 3*iPoint, startPoint, 0, 3);
+            System.arraycopy(outCrds, 3 * iPoint, startPoint, 0, 3);
             float maxDist = 0;
             float periodicityIndex = 1;
-            for (int i = 1; i < nSteps; i++) {
-                float[] cPoint = new float[3];
-                System.arraycopy(coords.getData(), (nSrc * i + iPoint) * 3, cPoint, 0, 3);
-                float dist = 0;
-                for (int j = 0; j < 3; j++) 
-                    dist += (cPoint[j] - startPoint[j]) * (cPoint[j] - startPoint[j]);
-                if (dist > maxDist)
-                    maxDist = dist;
-                if (maxDist > 0)
-                {
-                    float currentIndex = dist / maxDist;
-                    if (currentIndex < periodicityIndex)
-                        periodicityIndex = currentIndex;
+            for (int step = 1; step < nSteps; step++) 
+                try {
+                    float[] cPoint = new float[3];
+                    System.arraycopy(outCrds, (nValidSrc * step + iPoint) * 3, cPoint, 0, 3);
+                    float dist = 0;
+                    for (int j = 0; j < 3; j++) 
+                        dist += (cPoint[j] - startPoint[j]) * (cPoint[j] - startPoint[j]);
+                    if (dist > maxDist)
+                        maxDist = dist;
+                    if (maxDist > 0)
+                    {
+                        float currentIndex = dist / maxDist;
+                        if (currentIndex < periodicityIndex)
+                            periodicityIndex = currentIndex;
+                    }
+                } catch (Exception e) {
+                    System.out.printf("%8d %5d %5d %5d %8d%n", outCrds.length, nSrc, step, iPoint, (nSrc * step + iPoint) * 3);
                 }
-            }
             periodicityIndex = 1 - (float)Math.sqrt(periodicityIndex);
             for (int i = 0; i < nSteps; i++) 
-                periodicityIndices[nSrc * i + iPoint] = periodicityIndex;
+                periodicityIndices[nValidSrc * i + iPoint] = periodicityIndex;
         }    
         return DataArray.create(periodicityIndices, 1, "periodicity_index", "", null);
     }

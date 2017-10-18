@@ -53,6 +53,7 @@ public class PlanarSliceShared
     public static final String TYPE_STRING = "Type"; 
     public static final String ADD_SLICE_STRING = "Add slice";
     public static final String DEL_SLICE_STRING = "Remove slice";
+    public static final String CENTER_SLICE_STRING = "Center slice";
     public static final String CLEAR_SLICES_STRING = "Clear slices";
     public static final String SLICE_RESOLUTION_STRING = "resolution";
     public static final String SLICES_AS_BANNERS_STRING = "show slices as banners";
@@ -65,6 +66,7 @@ public class PlanarSliceShared
     static final ParameterName<SliceOperation>       TYPE = new ParameterName(TYPE_STRING); 
     static final ParameterName<Boolean>              ADD_SLICE = new ParameterName(ADD_SLICE_STRING);
     static final ParameterName<Boolean>              DEL_SLICE = new ParameterName(DEL_SLICE_STRING);
+    static final ParameterName<Boolean>              CENTER_SLICE = new ParameterName(CENTER_SLICE_STRING);
     static final ParameterName<Boolean>              CLEAR_SLICES = new ParameterName(CLEAR_SLICES_STRING);
     static final ParameterName<Float>                SLICE_RESOLUTION = new ParameterName(SLICE_RESOLUTION_STRING);
     static final ParameterName<Boolean>              SLICES_AS_BANNERS = new ParameterName(SLICES_AS_BANNERS_STRING);

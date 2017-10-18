@@ -38,23 +38,21 @@
 //</editor-fold>
 package pl.edu.icm.visnow.lib.basic.readers.ReadFluent;
 
-import pl.edu.icm.jlargearrays.FloatLargeArray;
-import pl.edu.icm.jscic.CellSet;
 import pl.edu.icm.jscic.cells.Cell;
 import pl.edu.icm.jscic.cells.CellType;
 import pl.edu.icm.jscic.IrregularField;
+import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.visnow.engine.core.OutputEgg;
 import pl.edu.icm.visnow.engine.core.Parameter;
 import pl.edu.icm.visnow.engine.core.ParameterChangeListener;
 import pl.edu.icm.visnow.engine.core.Parameters;
-import pl.edu.icm.visnow.geometries.parameters.PresentationParams;
-import pl.edu.icm.visnow.geometries.parameters.RenderingParams;
 import pl.edu.icm.visnow.gui.events.FloatValueModificationEvent;
 import pl.edu.icm.visnow.gui.events.FloatValueModificationListener;
 import pl.edu.icm.visnow.lib.templates.visualization.modules.OutFieldVisualizationModule;
 import pl.edu.icm.visnow.lib.types.VNIrregularField;
 import pl.edu.icm.visnow.lib.utils.SwingInstancer;
 import static pl.edu.icm.visnow.lib.basic.readers.ReadFluent.ReadFluentShared.*;
+import static pl.edu.icm.visnow.lib.utils.field.CellToNode.*;
 import pl.edu.icm.visnow.lib.utils.field.GeometricOrientation;
 import pl.edu.icm.visnow.lib.utils.field.VectorComponentCombiner;
 
@@ -167,21 +165,29 @@ public class ReadFluent extends OutFieldVisualizationModule
             }            
             GeometricOrientation.recomputeOrientations(tmpField);
             if (parameters.get(CELL_TO_NODE)) {
-                outIrregularField = tmpField.cloneShallow();
-                pl.edu.icm.visnow.lib.utils.field.CellToNode.convertCellDataToNodeData(parameters.get(DROP_CELL_DATA), tmpField, outIrregularField);
+                IrregularField transientField = tmpField.cloneShallow();
+                convertCellDataToNodeData(parameters.get(DROP_CELL_DATA), tmpField, transientField);
+                outIrregularField = transientField.cloneShallow();
+                outIrregularField.removeComponents();
+                for (DataArray component : transientField.getComponents()) {
+                    double min = component.getPreferredMinValue();
+                    double max = component.getPreferredMaxValue();
+                    if ((1e6 * (max- min)) > Math.abs(max) + Math.abs(min))
+                        outIrregularField.addComponent(component.cloneShallow());
+                }
             }
             VectorComponentCombiner.combineVectors(outIrregularField);
-            FloatLargeArray coords = outIrregularField.getCurrentCoords();
-            for (CellSet cellSet : outIrregularField.getCellSets()) 
-                cellSet.generateDisplayData(coords);
+//            FloatLargeArray coords = outIrregularField.getCurrentCoords();
+//            for (CellSet cellSet : outIrregularField.getCellSets()) 
+//                cellSet.generateDisplayData(coords);
             computeUI.setFieldDescription(outIrregularField.description());
             setOutputValue("outField", new VNIrregularField(outIrregularField));
             outField = outIrregularField;
             if (p.get(SHOW)) {
                 prepareOutputGeometry();
-                irregularFieldGeometry.getFieldDisplayParams().getRenderingParams().setShadingMode(RenderingParams.FLAT_SHADED);
-                for (PresentationParams csParams : presentationParams.getChildrenParams()) 
-                    csParams.getRenderingParams().setShadingMode(RenderingParams.FLAT_SHADED);
+//                irregularFieldGeometry.getFieldDisplayParams().getRenderingParams().setShadingMode(RenderingParams.FLAT_SHADED);
+//                for (PresentationParams csParams : presentationParams.getChildrenParams()) 
+//                    csParams.getRenderingParams().setShadingMode(RenderingParams.FLAT_SHADED);
                 show();
             }
             else {

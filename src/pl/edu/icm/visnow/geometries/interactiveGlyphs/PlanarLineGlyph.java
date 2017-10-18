@@ -53,21 +53,21 @@ import static pl.edu.icm.visnow.geometries.interactiveGlyphs.InteractiveGlyphPar
  */
 public class PlanarLineGlyph extends Glyph
 {
-    protected float[] glyphVerts = {-1.f,    0,  0,
-                                     1.f,    0,  0,
-                                       0, -.3f,  0,
-                                       0,  .3f,  0};
     protected float[] lineColors = { 1, 0, 0, 0, 0, 1};
-    protected int visibleWidgets = W_ROT_VIS |
-                                   U_TRANS_VIS | V_TRANS_VIS |
-                                   SCALE_VIS   | X_AXIS_VIS | Y_AXIS_VIS;
 
     
     public PlanarLineGlyph(InteractiveGlyphParams params)
     {
         super(params);
         type = PLANAR_LINE;
+        visibleWidgets = W_ROT_VIS |
+                         U_TRANS_VIS | V_TRANS_VIS |
+                         SCALE_VIS   | X_AXIS_VIS | Y_AXIS_VIS;
         params.setVisibleWidgets(visibleWidgets);
+        glyphVerts = new float[] {-1.f,    0,  0,
+                                   1.f,    0,  0,
+                                     0, -.3f,  0,
+                                     0,  .3f,  0};
         glyphLines = new IndexedLineArray(6,  GeometryArray.COORDINATES | GeometryArray.COLOR_3, 6);
         glyphLines.setCoordinateIndices(0, new int[] {0, 1, 2, 3});
         glyphLines.setColorIndices(0, new int[] {0, 0, 1, 1});

@@ -78,22 +78,25 @@ public class PlaneSliceUtils extends BasicPlanarSlice {
     
     public class SliceDisplay2D implements Comparable
     {
-        private final float[] colors = {1, .3f, .3f, .5f, 0, 0, .3f, .3f, 1, 0, 0, .5f};
+        private final float[] colors = {1, 0, 0, 0, 0, 1};
         private final RegularField fld;
         private BufferedImage sliceImage;
-        private final int[] screenHandle = new int[2];
-        private final int[][] screenAxes = new int[2][2];
-        private final OpenShape3D sliceRect                 = new OpenShape3D();
-        private final OpenBranchGroup sliceGroup            = new OpenBranchGroup();
-        private IndexedLineArray sliceLines           = null;
-        private final float[] cornerCoords = new float[12];
-        private float[][] tr = new float[2][2];
+        private final int[] screenHandle         = new int[2];
+        private final OpenShape3D sliceRect      = new OpenShape3D();
+        private final OpenShape3D sliceRect1      = new OpenShape3D();
+        private final OpenBranchGroup sliceGroup = new OpenBranchGroup();
+        private IndexedLineArray sliceLines      = null;
+        private IndexedLineArray sliceLines1      = null;
+        private final OpenAppearance lineAppearance     = new OpenAppearance();
+        private final OpenAppearance lineAppearance1    = new OpenAppearance();
+        private final float[] cornerCoords       = new float[12];
+        private float[][] tr                     = new float[2][2];
         private int graphWidth, graphHeight;
 
         public SliceDisplay2D()
         {
-             fld = planarInterpolatedSliceField;
-           updateImage(dataMappingParams);
+            fld = planarInterpolatedSliceField;
+            updateImage(dataMappingParams);
             int[] d = interpolatedSliceField.getDims();
             float[][] af = interpolatedSliceField.getAffine();
             
@@ -105,13 +108,24 @@ public class PlaneSliceUtils extends BasicPlanarSlice {
                 cornerCoords[i + 6] = af[3][i] +   + v;
                 cornerCoords[i + 9] = af[3][i] + u + v;
             }
-            sliceLines = new IndexedLineArray(4,  GeometryArray.COORDINATES | GeometryArray.COLOR_3, 8);
-            sliceLines.setCoordinateIndices(0, new int[] {0, 1, 2, 3, 0, 2, 1, 3});
-            sliceLines.setColorIndices(0, new int[] {0, 0, 1, 1, 2, 2, 3, 3});
+            lineAppearance.getLineAttributes().setLineWidth(3);
+            lineAppearance1.getLineAttributes().setLineWidth(.5f);
+            sliceLines  = new IndexedLineArray(4,  GeometryArray.COORDINATES | GeometryArray.COLOR_3, 4);
+            sliceLines1 = new IndexedLineArray(4,  GeometryArray.COORDINATES | GeometryArray.COLOR_3, 4);
+            sliceLines.setCoordinateIndices(0,  new int[] {0, 1, 0, 2});
+            sliceLines1.setCoordinateIndices(0, new int[] {3, 1, 3, 2});
+            sliceLines.setColorIndices(0, new int[] {0, 0, 1, 1});
+            sliceLines1.setColorIndices(0, new int[] {1, 1, 0, 0});
             sliceLines.setCoordinates(0, cornerCoords);
+            sliceLines1.setCoordinates(0, cornerCoords);
             sliceLines.setColors(0, colors);
+            sliceLines1.setColors(0, colors);
             sliceRect.addGeometry(sliceLines);
+            sliceRect1.addGeometry(sliceLines1);
+            sliceRect.setAppearance(lineAppearance);
+            sliceRect1.setAppearance(lineAppearance1);
             sliceGroup.addChild(sliceRect);
+            sliceGroup.addChild(sliceRect1);
         }
 
 

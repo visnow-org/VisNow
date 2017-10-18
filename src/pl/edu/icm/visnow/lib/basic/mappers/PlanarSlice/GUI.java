@@ -37,7 +37,6 @@
 package pl.edu.icm.visnow.lib.basic.mappers.PlanarSlice;
 
 import java.awt.BorderLayout;
-import pl.edu.icm.visnow.engine.core.ParameterProxy;
 import pl.edu.icm.visnow.engine.core.Parameters;
 import static pl.edu.icm.visnow.lib.basic.mappers.PlanarSlice.PlanarSliceShared.*;
 import static pl.edu.icm.visnow.lib.basic.mappers.PlanarSlice.PlanarSliceShared.PlanarSlicePosition.*;
@@ -55,7 +54,8 @@ public class GUI extends javax.swing.JPanel
     public GUI()
     {
         initComponents();
-        
+        indexSliceGUI.setVisible(false);
+        glyphControlContainer.setVisible(true);
     }
     
     void setParameters(Parameters parameters)
@@ -100,6 +100,7 @@ public class GUI extends javax.swing.JPanel
         indexProbeSelector = new javax.swing.JRadioButton();
         indexSliceGUI = new pl.edu.icm.visnow.lib.gui.FieldBasedUI.IndexSliceUI.IndexSliceGUI();
         glyphControlContainer = new javax.swing.JPanel();
+        centerGlyphButton = new javax.swing.JButton();
         slicesResolutionSlider = new javax.swing.JSlider();
 
         setLayout(new java.awt.GridBagLayout());
@@ -329,6 +330,18 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.weighty = 1.0;
         glyphControlPanel.add(glyphControlContainer, gridBagConstraints);
 
+        centerGlyphButton.setText("center glyph"); // NOI18N
+        centerGlyphButton.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                centerGlyphButtonActionPerformed(evt);
+            }
+        });
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 2;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        glyphControlPanel.add(centerGlyphButton, gridBagConstraints);
+
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
         gridBagConstraints.weighty = 0.1;
@@ -452,6 +465,10 @@ public class GUI extends javax.swing.JPanel
             parameters.set(SLICE_RESOLUTION, (float)slicesResolutionSlider.getValue());
     }//GEN-LAST:event_slicesResolutionSliderStateChanged
 
+    private void centerGlyphButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_centerGlyphButtonActionPerformed
+        parameters.set(CENTER_SLICE, true);
+    }//GEN-LAST:event_centerGlyphButtonActionPerformed
+
     public void addGlyphControlPanel(javax.swing.JPanel panel)
     {
         glyphControlContainer.add(panel, BorderLayout.CENTER);
@@ -474,6 +491,7 @@ public class GUI extends javax.swing.JPanel
     private javax.swing.ButtonGroup buttonGroup2;
     private javax.swing.ButtonGroup buttonGroup3;
     private javax.swing.ButtonGroup buttonGroup4;
+    private javax.swing.JButton centerGlyphButton;
     private javax.swing.Box.Filler filler1;
     private javax.swing.JRadioButton geomProbeSelector;
     private javax.swing.JPanel glyphControlContainer;

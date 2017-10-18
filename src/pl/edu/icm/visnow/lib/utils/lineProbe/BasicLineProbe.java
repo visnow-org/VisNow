@@ -684,14 +684,16 @@ public class BasicLineProbe implements LineProbeInterface
         }
         glyph.setField(inField);
         if (trueNSpace == 2) {
+            glyph.setType(PLANAR_LINE);
+            glyph.setField(inField);
             direction = glyphParams.getU();
             glyph.getParams().setAxis(0);
-            glyph.setType(PLANAR_LINE);
         }
         else {
+            glyph.setType(LINE);
+            glyph.setField(inField);
             direction = glyphParams.getW();
             glyph.getParams().setAxis(2);
-            glyph.setType(LINE);
         }
     }
 

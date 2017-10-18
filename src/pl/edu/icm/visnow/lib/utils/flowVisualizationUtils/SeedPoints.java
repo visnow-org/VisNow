@@ -56,6 +56,7 @@ import pl.edu.icm.jscic.RegularFieldInterpolator;
 import pl.edu.icm.jscic.cells.CellType;
 import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.visnow.geometries.objects.generics.OpenBranchGroup;
+import pl.edu.icm.visnow.lib.gui.FieldBasedUI.SubsetGUI.SubsetParams;
 import static pl.edu.icm.visnow.lib.utils.flowVisualizationUtils.SeedPointParams.SeedPointsSelection.*;
 import pl.edu.icm.visnow.lib.utils.interpolation.FieldPosition;
 import pl.edu.icm.visnow.lib.utils.lineProbe.BasicLineProbe;
@@ -74,28 +75,49 @@ public class SeedPoints
      * Parameters indicating choice of seed field, seed subset (slice) and downsize
      */
     protected SeedPointParams params;
+    protected SubsetParams subsetParams;
     /**
-     * input field (i.e. field containing streamline vector components) 
+     * main input field (i.e. field containing streamline vector components) 
      */
     protected Field inField;
     /**
      * auxiliary input field containing streamline start points
      */
     protected Field auxField;
-    
+    /**
+     * field selected by inField/auxField UI selector widget
+     */
+    protected Field currentRawSeedField;
+    /**
+     * currentRawSeedField interpreted as regular field
+     */
+    protected RegularField regularCurrentRawSeedField;
+    /**
+     * currentRawSeedField interpreted as irregular field
+     */
+    protected IrregularField irregularCurrentRawSeedField;
+    /**
+     * regular (index) probed seed field (e.g. 1D or 2D slice)
+     */
+    protected RegularField regularRawSeedField;
+    /**
+     * geometrically probed seed field (e.g. planar slice or line probe)
+     */
+    protected IrregularField irregularRawSeedField;
+    /**
+     * final subset of seed field after random or regular sampling
+     */
+    protected Field seedField;
     protected SeedPointsGUI gui;
     protected BasicPlanarSlice simplePlanarSlice;
     protected BasicLineProbe simpleLineProbe;
     protected Field rawSeedField;
-    protected RegularField regularRawSeedField;
-    protected IrregularField irregularRawSeedField;
-    protected Field selectedRawSeedField;
-    protected RegularField regularSelectedSeedField;
-    protected IrregularField irregularSelectedSeedField;
     protected int[] seedDims;
     protected int nSeedNodes;
-    protected Field seedField;
     protected long[] seedIndices;
+    protected float[] currentSeedCoords;
+    protected int[] currentSeedDims;
+    protected float[] rawSeedCoords;
     protected float[] seedCoords;
     
     protected OpenBranchGroup seedPointsGroup = new OpenBranchGroup();
@@ -103,6 +125,7 @@ public class SeedPoints
     public SeedPoints(SeedPointParams params)
     {
         this.params = params;
+        subsetParams = params.getSubsetParams();
         simplePlanarSlice = new BasicPlanarSlice();
         simplePlanarSlice.addChangeListener(new ChangeListener()
         {
@@ -162,11 +185,47 @@ public class SeedPoints
     
     public void selectSeedField()
     {
-        selectedRawSeedField = (params.fromInputField() || auxField == null) ?
+        currentRawSeedField = (params.fromInputField() || auxField == null) ?
                              inField : auxField;
-        if (selectedRawSeedField.getTrueNSpace() > 2)
-            simplePlanarSlice.setInField(selectedRawSeedField);
-        simpleLineProbe.setInField(selectedRawSeedField);
+        if (currentRawSeedField.getTrueNSpace() > 2)
+            simplePlanarSlice.setInField(currentRawSeedField);
+        simpleLineProbe.setInField(currentRawSeedField);
+    }
+    
+    private void sampleMask(byte[] mask, int sampleSize)
+    {
+        int nNodes = mask.length;
+        if (sampleSize >= nNodes) {
+            Arrays.fill(mask, (byte)1);
+            return;
+        }
+        int done = 0;
+        Arrays.fill(mask, (byte)0);
+        while (done < sampleSize) {
+            int j = (int)(Math.random() * nNodes);
+            if (mask[j] == 0) {
+                mask[j] = 1;
+                done += 1;
+            }
+        }
+    }
+    
+    private void sampleMask(ByteLargeArray mask, int sampleSize)
+    {
+        long nNodes = mask.length(); 
+        if (sampleSize >= nNodes) {
+            for (long i = 0; i < nNodes; i++)
+                mask.setByte(i, (byte)1);
+            return;
+        }
+        int done = 0;
+        while (done < sampleSize) {
+            long j = (long)(Math.random() * nNodes);
+            if (mask.getByte(j) == 0) {
+                mask.setByte(j, (byte)1);
+                done += 1;
+            }
+        }
     }
     
     public final void updateSlice(IrregularField slice) 
@@ -177,57 +236,20 @@ public class SeedPoints
         seedField = null;
         irregularRawSeedField = (IrregularField) rawSeedField;
         int nNodes = (int)irregularRawSeedField.getNNodes();
-        params.downsizeParams.setActive(false);
-        params.downsizeParams.setFieldData(nNodes, null);
-        params.downsizeParams.setActive(true);
-        int downFactor = params.getDownsizeParams().getDownFactor();
+        subsetParams.setActive(false);
+        subsetParams.setFieldData(nNodes, null);
+        subsetParams.setActive(true);
+        nSeedNodes = params.subsetParams.getSubsetSize();
         byte[] mask = new byte[nNodes];
-        if (downFactor <= 1) {
-            nSeedNodes = (int)rawSeedField.getNNodes();
-            Arrays.fill(mask, (byte)1);
-        }
-        else {
-            int done = 0;
-            nSeedNodes = nNodes / downFactor;
-            Arrays.fill(mask, (byte)0);
-            while (done < nSeedNodes) {
-                int j = (int)(Math.random() * nNodes);
-                if (mask[j] == 0) {
-                    mask[j] = 1;
-                    done += 1;
-                }
-            }
-        }
+        sampleMask(mask, subsetParams.getSubsetSize());
         seedCoords = new float[3 * nSeedNodes];
         FloatLargeArray crds = irregularRawSeedField.getCoords(0);
-        if (params.fromInputField() && inField instanceof RegularField && 
-            irregularRawSeedField.getComponent("node_positions") != null) {
-            int[] dims = ((RegularField)inField).getDims();
-            ObjectLargeArray positions = (ObjectLargeArray)irregularRawSeedField.getComponent("node_positions").getRawArray();
-            for (int i = 0, k = 0; i < nNodes; i++) 
-                if (mask[i] != 0) {
-                    for (int j = 0; j < 3; j++) 
-                        seedCoords[3 * k + j] = 0;
-                    FieldPosition node = (FieldPosition)positions.get(i);
-                    for (int l = 0; l < node.p.length; l++) {
-                        int p = node.p[l];
-                        for (int j = 0; j < dims.length; j++) {
-                            int ip = p % dims[j];
-                            p /= dims[j];
-                            seedCoords[3 * k + j] += node.t[l] * ip;
-                        }
-                    }
-                    k += 1;
-                }
-        }
-        else {
-            for (int i = 0, k = 0; i < nNodes; i++) 
-                if (mask[i] != 0) {
-                    for (int j = 0; j < 3; j++) 
-                        seedCoords[3 * k + j] = crds.get(3 * i + j);
-                    k += 1;
-                }
-        }
+        for (int i = 0, k = 0; i < nNodes; i++) 
+            if (mask[i] != 0) {
+                for (int j = 0; j < 3; j++) 
+                    seedCoords[3 * k + j] = crds.get(3 * i + j);
+                k += 1;
+            }
         seedField = new IrregularField(nSeedNodes);
         int[] nodes = new int[nSeedNodes];
         for (int i = 0; i < nodes.length; i++) 
@@ -247,8 +269,6 @@ public class SeedPoints
     {
         return (int)seedField.getNNodes();
     }
-
-    
     
     public Field getSeedField()
     {
@@ -310,8 +330,9 @@ public class SeedPoints
     {
         seedField = null;
         irregularRawSeedField = (IrregularField) rawSeedField;
-        int downFactor = params.getDownsizeParams().getDownFactor();
+        int downFactor = params.getSubsetParams().getSubsetSize();
         int nNodes = (int)irregularRawSeedField.getNNodes();
+        nSeedNodes = subsetParams.getSubsetSize();
         switch (params.getSelectionType())
         {
         case POINT:
@@ -326,17 +347,8 @@ public class SeedPoints
                 nSeedNodes = (int)seedField.getNNodes();
             }
             else {
-                int done = 0;
-                nSeedNodes = nNodes / downFactor;
                 byte[] mask = new byte[nNodes];
-                Arrays.fill(mask, (byte)0);
-                while (done < nSeedNodes) {
-                    int j = (int)(Math.random() * nNodes);
-                    if (mask[j] == 0) {
-                        mask[j] = 1;
-                        done += 1;
-                    }
-                }
+                sampleMask(mask, subsetParams.getSubsetSize());
                 seedCoords = new float[3 * nSeedNodes];
                 FloatLargeArray crds = irregularRawSeedField.getCoords(0);
                 if (params.fromInputField() && inField instanceof RegularField && 
@@ -390,33 +402,23 @@ public class SeedPoints
         int[] dims = regularRawSeedField.getDims();
         int nDims = regularRawSeedField.getDimNum();
         long nNodes = rawSeedField.getNNodes();
-        int[] down = params.getDownsizeParams().getDown();
+        int[] down = params.getSubsetParams().getSubsetDims();
         float[] seedStep, seedStart;
         seedDims = null;
         
         switch (params.getSelectionType())
         {
         case POINT:
-            nSeedNodes = 1;
             seedCoords = new float[nDims];
             nSeedNodes = 1;
             System.arraycopy(params.getCoords(), 0, seedCoords, 0, nDims);
             break;
         case WHOLE:
-            if (params.getDownsizeParams().isRandom()) {
-                int downFactor = params.getDownsizeParams().getDownFactor();
-                int done = 0;
-                nSeedNodes = (int) nNodes;
-                if (downFactor > 1) {
-                    nSeedNodes /= downFactor;
+            if (subsetParams.isRandom()) {
+                nSeedNodes = subsetParams.getSubsetSize();
+                if (nSeedNodes < nNodes) {
                     ByteLargeArray mask = new ByteLargeArray(nNodes, true);
-                    while (done < nSeedNodes) {
-                        long j = (long) (Math.random() * nNodes);
-                        if (mask.get(j) == 0) {
-                            mask.set(j, 1);
-                            done += 1;
-                        }
-                    }
+                    sampleMask(mask, nSeedNodes);
                     seedCoords = new float[nDims * nSeedNodes];
                     int k = 0;
                     for (long i = 0; i < nNodes; i++)
@@ -451,7 +453,7 @@ public class SeedPoints
                     if (seedDims[i] < 2)
                         seedDims[i] = 2;
                     nSeedNodes *= seedDims[i];
-                    if (params.getDownsizeParams().isCentered()) {
+                    if (params.getSubsetParams().isCentered()) {
                         seedStep[i]  = (float) (dims[i] - 1) / seedDims[i];
                         seedStart[i] = (dims[i] - 1 - (seedDims[i]- 1) * seedStep[i]) / 2;
                     } else {
@@ -497,7 +499,7 @@ public class SeedPoints
                 tmpDims = new int[] {dims[1], dims[2]};
                 break;
             }
-            if (params.getDownsizeParams().isRandom()) {
+            if (params.getSubsetParams().isRandom()) {
                 int tmpNSeedNodes  = tmpDims[0] * tmpDims[1];
                 float[] tmpSeedCoords  = new float[3 * tmpNSeedNodes];
                 switch (params.getAxis()) {
@@ -526,24 +528,16 @@ public class SeedPoints
                         }
                     break;
                 }
-                if (params.getDownsizeParams().getDownFactor() == 1) { // all slice nodes are selected
+                if (params.getSubsetParams().getSubsetSize() == 1) { // all slice nodes are selected
                     seedDims = tmpDims;
                     nSeedNodes = tmpNSeedNodes;
                     seedCoords = tmpSeedCoords;
                 }
                 else { //real draw of random nodes from slice
-                    int downFactor = params.getDownsizeParams().getDownFactor();
                     int done = 0;
-                    nSeedNodes = tmpNSeedNodes / downFactor;
+                    nSeedNodes = subsetParams.getSubsetSize();
                     byte[] mask = new byte[tmpNSeedNodes];
-                    Arrays.fill(mask, (byte)0);
-                    while (done < nSeedNodes) {
-                        int j = (int)(Math.random() * tmpNSeedNodes);
-                        if (mask[j] == 0) {
-                            mask[j] = 1;
-                            done += 1;
-                        }
-                    }
+                    sampleMask(mask, nSeedNodes);
                     seedCoords = new float[nDims * nSeedNodes];
                     for (int i = 0, k = 0; i < tmpNSeedNodes; i++) 
                         if (mask[i] != 0) {
@@ -561,7 +555,7 @@ public class SeedPoints
                     down[i] = Math.max(down[i], 1);
                     seedDims[i] = (tmpDims[i] - 1) / down[i] + 1;
                     if (seedDims[i] < 2) seedDims[i] = 2;
-                    if (params.getDownsizeParams().isCentered()) {
+                    if (params.getSubsetParams().isCentered()) {
                         seedStep[i]  = (float) (dims[i] - 1) / seedDims[i];
                         seedStart[i] = (dims[i] - 1 - (seedDims[i]- 1) * seedStep[i]) / 2;
                     } else {
@@ -656,24 +650,16 @@ public class SeedPoints
                 }
                 break;
             }
-            if (params.getDownsizeParams().isRandom() && params.getDownsizeParams().getDownFactor() == 1 ||
+            if (params.getSubsetParams().isRandom() && params.getSubsetParams().getSubsetSize() == 1 ||
                 down[0] <= 1) {
                 seedDims   = tmpDims;
                 nSeedNodes = tmpNNodes;
                 seedCoords = tmpCoords;
             }
-            else if (params.getDownsizeParams().isRandom()) {
-                int downFactor = params.getDownsizeParams().getDownFactor();
-                int done = 0;
-                nSeedNodes = tmpNNodes / downFactor;
+            else if (subsetParams.isRandom()) {
+                nSeedNodes = subsetParams.getSubsetSize();
                 ByteLargeArray mask = new ByteLargeArray(tmpNNodes, true);
-                while (done < nSeedNodes) {
-                    long j = (long)(Math.random() * tmpNNodes);
-                    if (mask.get(j) == 0) {
-                        mask.set(j, 1);
-                        done += 1;
-                    }
-                }
+                sampleMask(mask, nSeedNodes);
                 seedCoords = new float[nDims * nSeedNodes];
                 for (int i = 0, l = 0; i < tmpNNodes; i++) 
                     if (mask.get(i) != 0) 
@@ -762,13 +748,13 @@ public class SeedPoints
             updateSlice(simpleLineProbe.getSliceField());
             return;
         }
-        rawSeedField = selectedRawSeedField;
+        rawSeedField = currentRawSeedField;
         if (rawSeedField instanceof RegularField) 
             createSeedNodesFromRegularRaw();
         else
             createSeedNodesFromIrregularRaw();
         if (inField instanceof RegularField && rawSeedField != inField) {
-            if (selectedRawSeedField == inField && rawSeedField.getComponent("node positions") != null)
+            if (currentRawSeedField == inField && rawSeedField.getComponent("node positions") != null)
             {
                 ObjectLargeArray positions = (ObjectLargeArray)rawSeedField.getComponent("node positions").getRawArray();
             }

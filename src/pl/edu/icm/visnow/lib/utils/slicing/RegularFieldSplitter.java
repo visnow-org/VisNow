@@ -187,8 +187,8 @@ public class RegularFieldSplitter
                     usedNodes[node] = true;
                     //                  System.out.printf("%12d ", node);
                 } else {
-                    int n0 = addNodes[nSimplexNodes][subcellNodes[l].getValue()][0];
-                    int n1 = addNodes[nSimplexNodes][subcellNodes[l].getValue()][1];
+                    int n0 = ADD_NODES[nSimplexNodes][subcellNodes[l].getValue()][0];
+                    int n1 = ADD_NODES[nSimplexNodes][subcellNodes[l].getValue()][1];
                     int p0 = slicedSimplex[n0];
                     int p1 = slicedSimplex[n1];
                     if (p0 > p1) {

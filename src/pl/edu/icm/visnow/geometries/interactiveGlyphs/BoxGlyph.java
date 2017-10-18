@@ -53,29 +53,25 @@ import static pl.edu.icm.visnow.geometries.interactiveGlyphs.InteractiveGlyphPar
  */
 public class BoxGlyph extends Glyph
 {
-    protected float[] glyphVerts = {-1, -1, -1,   -1, -1,  1,
-                                     1, -1, -1,    1, -1,  1,
-                                     1,  1, -1,    1,  1,  1,
-                                    -1,  1, -1,   -1,  1,  1,
-                                    //24
-                                    -1, -1, -1,    1, -1, -1, 
-                                    -1,  1, -1,    1,  1, -1,
-                                    -1,  1,  1,    1,  1,  1,
-                                    -1, -1,  1,    1, -1,  1,
-                                    //48
-                                    -1, -1, -1,   -1,  1, -1,
-                                     1, -1, -1,    1,  1, -1,
-                                     1, -1,  1,    1,  1,  1,
-                                    -1, -1,  1,   -1,  1,  1};
 
-    protected int visibleWidgets = U_ROT_VIS   | V_ROT_VIS   | W_ROT_VIS |
-                                   U_RANGE_VIS | V_RANGE_VIS | W_RANGE_VIS;
-    
-    
     public BoxGlyph(InteractiveGlyphParams params)
     {
         super(params);
         type = BOX;
+        glyphVerts = new float[]{-1, -1, -1,  -1, -1,  1,
+                                 1, -1, -1,    1, -1,  1,
+                                 1,  1, -1,    1,  1,  1,
+                                -1,  1, -1,   -1,  1,  1,
+                                -1, -1, -1,    1, -1, -1, 
+                                -1,  1, -1,    1,  1, -1,
+                                -1,  1,  1,    1,  1,  1,
+                                -1, -1,  1,    1, -1,  1,
+                                -1, -1, -1,   -1,  1, -1,
+                                 1, -1, -1,    1,  1, -1,
+                                 1, -1,  1,    1,  1,  1,
+                                -1, -1,  1,   -1,  1,  1};
+        visibleWidgets = U_ROT_VIS   | V_ROT_VIS   | W_ROT_VIS |
+                         U_RANGE_VIS | V_RANGE_VIS | W_RANGE_VIS;
         params.setVisibleWidgets(visibleWidgets);
         lines = new IndexedLineArray(24,  GeometryArray.COORDINATES | GeometryArray.COLOR_3, 24);
         lines.setCoordinateIndices(0, new int[] { 0,  1,  2,  3,  4,  5,  6,  7, 

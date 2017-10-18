@@ -143,6 +143,8 @@ public class InteractiveGlyph extends OpenBranchGroup
         addChild(glyph);
         glyph.update();
         computeUI.updateWidgetVisibility();
+        if (computeUI != null)
+            computeUI.updateScaleSliderTitle(glyph.getScaleSliderTitle());
     }
     
     public void setColors(boolean dark)

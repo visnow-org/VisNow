@@ -196,8 +196,8 @@ public class IrregularFieldSplitter
                 currentCells[subcellSize * currentCell + l] = node;
                 usedNodes[node] = true;
             } else {
-                int n0 = addNodes[nCellNodes][subcellNodes[l].getValue()][0];
-                int n1 = addNodes[nCellNodes][subcellNodes[l].getValue()][1];
+                int n0 = ADD_NODES[nCellNodes][subcellNodes[l].getValue()][0];
+                int n1 = ADD_NODES[nCellNodes][subcellNodes[l].getValue()][1];
                 int p0 = slicedSimplex[n0];
                 int p1 = slicedSimplex[n1];
                 long key = p0 < p1 ? (long) p1 << 32 | (long) p0 : (long) p0 << 32 | (long) p1;
@@ -301,8 +301,8 @@ public class IrregularFieldSplitter
                         currentCells[subcellSize * currentCell + l] = node;
                         usedNodes[node] = true;
                     } else {
-                        int n0 = addNodes[nSimplexNodes][subcellNodes[l].getValue()][0];
-                        int n1 = addNodes[nSimplexNodes][subcellNodes[l].getValue()][1];
+                        int n0 = ADD_NODES[nSimplexNodes][subcellNodes[l].getValue()][0];
+                        int n1 = ADD_NODES[nSimplexNodes][subcellNodes[l].getValue()][1];
                         int p0 = slicedSimplex[n0];
                         int p1 = slicedSimplex[n1];
                         long key = p0 < p1 ? (long) p1 << 32 | (long) p0 : (long) p0 << 32 | (long) p1;

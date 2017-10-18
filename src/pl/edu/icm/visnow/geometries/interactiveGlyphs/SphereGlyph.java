@@ -66,7 +66,6 @@ public class SphereGlyph extends Glyph
     protected static boolean templateCreated = false;
     protected static IndexedTriangleStripArray surf;
     
-    protected float[] glyphVerts;
     protected float[] glyphReperVerts = new float[18];
 
     protected int visibleWidgets = U_ROT_VIS   | V_ROT_VIS   | W_ROT_VIS |
@@ -83,6 +82,10 @@ public class SphereGlyph extends Glyph
     {
         super(params);
         type = SPHERE;
+        visibleWidgets = U_ROT_VIS   | V_ROT_VIS   | W_ROT_VIS |
+                         U_TRANS_VIS | V_TRANS_VIS | W_TRANS_VIS | SCALE_VIS;
+        params.setVisibleWidgets(visibleWidgets);
+        scaleSliderTitle = "sphere radius (in % of field radius)";
         if (!templateCreated) {
             int i, j, k, k0, l;
             float t0, t1, t2, r;
@@ -206,7 +209,6 @@ public class SphereGlyph extends Glyph
         lineShape.setAppearance(lineApp);
         lineShape.addGeometry(glyphLines);
         glyphVerts = new float[12 * LOD * LOD];
-        params.setVisibleWidgets(visibleWidgets);
         glyphGroup.addChild(surfShape);
         glyphGroup.addChild(lineShape);
     }

@@ -50,6 +50,7 @@ import pl.edu.icm.visnow.engine.core.ParameterEgg;
 import pl.edu.icm.visnow.engine.core.ParameterType;
 import pl.edu.icm.visnow.engine.core.Parameters;
 import pl.edu.icm.visnow.lib.gui.FieldBasedUI.DownsizeUI.DownsizeParams;
+import pl.edu.icm.visnow.lib.gui.FieldBasedUI.SubsetGUI.SubsetParams;
 
 /**
  *
@@ -101,7 +102,7 @@ public class SeedPointParams extends Parameters
     protected int[] rawSeedDims;
     protected long inputNNodes, auxNNodes, selNNodes, rawSeedNNodes;
     protected Field seedField = null;
-    protected DownsizeParams downsizeParams = new DownsizeParams(1, 1000, 100, false);
+    protected SubsetParams subsetParams = new SubsetParams(1, 10000, false);
     protected SeedPointsGUI gui = null;
     
     public SeedPointParams()
@@ -109,8 +110,7 @@ public class SeedPointParams extends Parameters
         super(eggs);
         setValue(COORDS, new float[]{0, 0, 0});
         setValue(LINE_COORDS, new float[]{0, 0, 0});
-        downsizeParams.setSizes(1, PREFERRED_NUMBER_OF_START_POINTS * 10, PREFERRED_NUMBER_OF_START_POINTS);
-        downsizeParams.addChangeListener(new ChangeListener()
+        subsetParams.addChangeListener(new ChangeListener()
         {
             @Override
             public void stateChanged(ChangeEvent e)
@@ -273,14 +273,14 @@ public class SeedPointParams extends Parameters
     
     private void initDownsize()
     {
-        downsizeParams.setFieldData(rawSeedNNodes, rawSeedDims);
+        subsetParams.setFieldData(rawSeedNNodes, rawSeedDims);
         if (gui != null)
             gui.updateFromParams();
     }
 
-    public DownsizeParams getDownsizeParams()
+    public SubsetParams getSubsetParams()
     {
-        return downsizeParams;
+        return subsetParams;
     }
     
     public boolean isAuxField()
@@ -462,7 +462,7 @@ public class SeedPointParams extends Parameters
     public void setPreferredSize(int val)
     {
         boolean oldActive = active;
-        downsizeParams.setPreferredSize(val);
+        subsetParams.setPreferredSize(val);
         initDownsize();
         active = oldActive;
         fireStateChanged();
@@ -478,7 +478,7 @@ public class SeedPointParams extends Parameters
     public void setPreferredSizes(int min, int max, int val)
     {
         boolean oldActive = active;
-        downsizeParams.setSizes(min, max, val);
+        subsetParams.setSizes(min, max, val);
         initDownsize();
         active = oldActive;
         fireStateChanged();

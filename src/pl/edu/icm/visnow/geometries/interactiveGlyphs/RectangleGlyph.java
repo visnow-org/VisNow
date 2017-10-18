@@ -53,20 +53,18 @@ import static pl.edu.icm.visnow.geometries.interactiveGlyphs.InteractiveGlyphPar
  */
 public class RectangleGlyph extends Glyph
 {
-    protected float[] glyphVerts = {-1, -1, 0,   -1,  1, 0,
-                                     1, -1, 0,    1,  1, 0, 
-                                    -1, -1, 0,    1, -1, 0,
-                                    -1,  1, 0,    1,  1, 0};
     protected float[] lineColors = { 0, 0, 1, 1, 0, 0};
-
-    protected int visibleWidgets = W_ROT_VIS | U_TRANS_VIS | V_TRANS_VIS | X_AXIS_VIS | Y_AXIS_VIS;
-    
     
     public RectangleGlyph(InteractiveGlyphParams params)
     {
         super(params);
         type = RECTANGLE;
+        visibleWidgets = W_ROT_VIS | U_RANGE_VIS | V_RANGE_VIS;
         params.setVisibleWidgets(visibleWidgets);
+        glyphVerts = new float[] {-1, -1, 0,   -1,  1, 0,
+                                   1, -1, 0,    1,  1, 0, 
+                                  -1, -1, 0,    1, -1, 0,
+                                  -1,  1, 0,    1,  1, 0};
         lines = new IndexedLineArray(8,  GeometryArray.COORDINATES | GeometryArray.COLOR_3, 8);
         lines.setCoordinateIndices(0, new int[] { 0,  1,  2,  3,  4,  5,  6,  7});
         lines.setColorIndices(0, new int[]      { 0,  0,  0,  0,  1,  1,  1,  1});
@@ -83,20 +81,15 @@ public class RectangleGlyph extends Glyph
     @Override
     public void update()
     {
-        for (int i = 0; i < 2; i++) 
-            for (int j = 0; j < 3; j++) 
-                lineColors[3 * i + j] = currentColors[2 - i][j];
         for (int i = 0; i < 2; i++) {
             float c = params.center[i];
             float u = params.uScale * params.u[i];
             float v = params.vScale * params.v[i];
-            
             glyphVerts[     i] = glyphVerts[12 + i] = c - u - v;
             glyphVerts[ 3 + i] = glyphVerts[18 + i] = c - u + v;
-            
             glyphVerts[ 6 + i] = glyphVerts[15 + i] = c + u - v;
             glyphVerts[ 9 + i] = glyphVerts[21 + i] = c + u + v;
-            
+            System.arraycopy(currentColors[2 - i], 0, lineColors, 3 * i, 3);
         }
         lines.setCoordinates(0, glyphVerts);
         lines.setColors(0, lineColors);

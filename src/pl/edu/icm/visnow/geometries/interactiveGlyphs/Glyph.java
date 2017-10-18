@@ -45,6 +45,7 @@ import javax.media.j3d.IndexedQuadArray;
 import javax.media.j3d.TransparencyAttributes;
 import pl.edu.icm.visnow.geometries.interactiveGlyphs.InteractiveGlyph.GlyphType;
 import static pl.edu.icm.visnow.geometries.interactiveGlyphs.InteractiveGlyph.GlyphType.*;
+import static pl.edu.icm.visnow.geometries.interactiveGlyphs.InteractiveGlyphParams.W_ROT_VIS;
 import pl.edu.icm.visnow.geometries.objects.generics.OpenAppearance;
 import pl.edu.icm.visnow.geometries.objects.generics.OpenBranchGroup;
 import pl.edu.icm.visnow.geometries.objects.generics.OpenColoringAttributes;
@@ -73,8 +74,11 @@ abstract public class Glyph extends OpenBranchGroup
     protected IndexedQuadArray glyphRects            = null;
     protected IndexedLineArray lines                 = null;
     protected GlyphType type                         = BOX;
+    protected float[] glyphVerts;
     protected float[][] currentColors = InteractiveGlyphParams.LIGHT_COLORS;
     protected float[] lineColors = {0, .6f, .6f, .6f, .6f, 0, .6f, 0, .6f};
+    protected int visibleWidgets = W_ROT_VIS;
+    protected String scaleSliderTitle = "glyph scale";
     
     abstract public void update();
     
@@ -121,6 +125,11 @@ abstract public class Glyph extends OpenBranchGroup
     public void setParams(InteractiveGlyphParams params)
     {
         this.params = params;
+    }
+
+    public String getScaleSliderTitle()
+    {
+        return scaleSliderTitle;
     }
     
 }

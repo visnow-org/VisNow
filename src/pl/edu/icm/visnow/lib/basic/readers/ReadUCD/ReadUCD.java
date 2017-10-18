@@ -45,6 +45,7 @@ import java.util.logging.Logger;
 import pl.edu.icm.jscic.IrregularField;
 import pl.edu.icm.jscic.cells.Cell;
 import pl.edu.icm.jscic.cells.CellType;
+import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.visnow.engine.core.OutputEgg;
 import pl.edu.icm.visnow.engine.core.Parameter;
 import pl.edu.icm.visnow.engine.core.ParameterChangeListener;
@@ -151,9 +152,17 @@ public class ReadUCD extends OutFieldVisualizationModule
                 field = new BinaryReader().readUCD(p, errorFrame);
             else
                 field = new ASCIIReader().readUCD(p, errorFrame);
-            if ((outIrregularField = field) == null)
+            if (field == null)
                 return;
-            VectorComponentCombiner.combineVectors(outIrregularField);
+            VectorComponentCombiner.combineVectors(field);
+            outIrregularField = field.cloneShallow();
+            outIrregularField.removeComponents();
+            for (DataArray component : field.getComponents()) {
+                double min = component.getPreferredMinValue();
+                double max = component.getPreferredMaxValue();
+                if ((1e6 * (max- min)) > Math.abs(max) + Math.abs(min))
+                    outIrregularField.addComponent(component.cloneShallow());
+            }
             computeUI.setFieldDescription(outIrregularField.description());
             setOutputValue("UCD field", new VNIrregularField(outIrregularField));
         }

@@ -40,9 +40,8 @@
 
 package pl.edu.icm.visnow.geometries.interactiveGlyphs;
 
+import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Vector;
-import static org.apache.commons.math3.util.FastMath.PI;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
 import pl.edu.icm.visnow.engine.core.ParameterChangeListener;
 import pl.edu.icm.visnow.geometries.interactiveGlyphs.InteractiveGlyph.GlyphType;
@@ -76,6 +75,8 @@ public class InteractiveGlyphParams
     protected InteractiveGlyph glyph;
     protected InteractiveGlyphGUI gui;
     protected int visibleWidgets = 0;
+    protected String scaleSliderTitle = "glyph scale";
+    
     protected FloatLargeArray coords;
     public static final float[][] LIGHT_COLORS = {{0,  1,  1},   {1,  0,  1},   {1,  1,  0}};
     public static final float[][] DARK_COLORS  = {{0,.6f,.6f}, {.6f,  0,.6f}, {.6f,.6f,  0}};
@@ -157,31 +158,6 @@ public class InteractiveGlyphParams
         this.dimension = dimension;
         if (gui != null)
             gui.updateWidgetVisibility();
-    }
-    
-    public void recomputeMinMax()
-    {
-        long n = coords.length();
-        float[][] dir = {u, v, w};
-        float[][] minmax = {uMinMax, vMinMax, wMinMax};
-        Arrays.fill(center, 0);
-        for (int d = 0; d < 3; d++) {
-            float rmin = Float.MAX_VALUE;
-            float rmax = -Float.MAX_VALUE;
-            for (long i = 0; i < n; i += 3) {
-                float f = dir[d][0] * coords.get(i) +
-                          dir[d][1] * coords.get(i + 1) +
-                          dir[d][2] * coords.get(i + 2);
-                if (f < rmin)
-                    rmin = f;
-                if (f > rmax)
-                    rmax = f;
-            }
-            minmax[d][0] = rmin;
-            minmax[d][1] = rmax;
-        }
-        if (gui != null)
-            gui.updateSliderBounds(true);
     }
     
     public void setCoords(FloatLargeArray coords) 
@@ -367,7 +343,6 @@ public class InteractiveGlyphParams
         this.uScale = uScale;
         updateReper(adjusting);
         if (adjusting < 0) {
-            updateAxesExtents();
             fireParameterChanged("glyph");
         }
     }
@@ -383,7 +358,6 @@ public class InteractiveGlyphParams
         this.wScale = wScale;
         updateReper(adjusting);
         if (adjusting < 0) {
-            updateAxesExtents();
             fireParameterChanged("glyph");
         }
     }
@@ -471,7 +445,7 @@ public class InteractiveGlyphParams
     {
         this.visibleWidgets = visibleWidgets;
     }
-    
+
     public void updateReper(int adjusting)
     {
         float[][] reper = {u, v, w};
@@ -484,7 +458,7 @@ public class InteractiveGlyphParams
             float[] vx = reper[(adjusting + 2) % 3];
             float[] ub = baseReper[(adjusting + 1) % 3];
             float[] vb = baseReper[(adjusting + 2) % 3];
-            double angle = rotations[adjusting] * PI / 180;
+            double angle = rotations[adjusting] * Math.PI / 180;
             float c0 = (float)Math.cos(angle);
             float s0 = (float)Math.sin(angle);
             for (int i = 0; i < 3; i++) {
@@ -535,7 +509,7 @@ public class InteractiveGlyphParams
             if (r < rmin + rmax)
                 r = rmin + rmax;
         }
-        scale = r /2;
+        scale = r;
         if (gui != null)
             gui.updateSliderBounds(false);
     }
@@ -545,11 +519,10 @@ public class InteractiveGlyphParams
     /**
      * Utility field holding list of listeners of particular parameters change events
      */
-    private Vector<ParameterChangeListener> listeners = new Vector<ParameterChangeListener>();
+    private ArrayList<ParameterChangeListener> listeners = new ArrayList<>();
     
     /**
      * Registers parameter change listener to receive events.
-     * <p/>
      * @param listener The listener to register.
      */
     public synchronized void addParameterChangelistener(ParameterChangeListener listener)
@@ -559,7 +532,6 @@ public class InteractiveGlyphParams
 
     /**
      * Removes parameter change listener from the list.
-     * <p/>
      * @param listener The listener to remove.
      */
     public synchronized void removeParameterChangeListener(ParameterChangeListener listener)
@@ -569,7 +541,6 @@ public class InteractiveGlyphParams
 
     /**
      * Clears ChangeListenerList.
-     * <p/>
      */
     public synchronized void clearParameterChangeListeners()
     {

@@ -57,17 +57,17 @@ public class CircleGlyph extends Glyph
 {
     private static final int LOD = 50;
     private static final int NVERTS = 4 * LOD + 5;
-    protected float[] glyphVerts = new float[3 * NVERTS];
-//    protected float[] lineColors = {.6f, .6f, .6f, .6f, 0, 0, 0, 0, .6f};
     protected int[] colorIndices = new int[NVERTS];
     protected IndexedLineStripArray glyphLineStrips;
-    protected int visibleWidgets = W_ROT_VIS | U_TRANS_VIS | V_TRANS_VIS | SCALE_VIS;
-
     
     public CircleGlyph(InteractiveGlyphParams params)
     {
         super(params);
         type = CIRCLE;
+        scaleSliderTitle = "circle radius (in % of field radius)";
+        visibleWidgets = W_ROT_VIS | U_TRANS_VIS | V_TRANS_VIS | SCALE_VIS;
+        params.setVisibleWidgets(visibleWidgets);
+        glyphVerts = new float[3 * NVERTS];
         for (int i = 0; i <= 4 * LOD; i++) {
             double phi = (PI * i) / (2. * LOD);
             glyphVerts[3 * i]     = (float)cos(phi);
@@ -78,7 +78,6 @@ public class CircleGlyph extends Glyph
         glyphVerts[12 * LOD + 10] = -.3f;
         glyphVerts[12 * LOD + 13] = -.3f;
         Arrays.fill(glyphVerts, 0);
-        params.setVisibleWidgets(visibleWidgets);
         glyphLineStrips = new IndexedLineStripArray(NVERTS,
                                                 GeometryArray.COORDINATES |
                                                 GeometryArray.COLOR_3,
@@ -111,12 +110,18 @@ public class CircleGlyph extends Glyph
             glyphVerts[3 * i]     = params.center[0] + params.scale * (float)cos(phi);
             glyphVerts[3 * i + 1] = params.center[1] + params.scale * (float)sin(phi);
         }
-        glyphVerts[12 * LOD + 3]  = params.center[0] - .3f * params.scale;
-        glyphVerts[12 * LOD + 6]  = params.center[0] + .3f * params.scale;
-        glyphVerts[12 * LOD + 4]  = glyphVerts[12 * LOD + 7]  = params.center[1];
-        glyphVerts[12 * LOD + 10] = params.center[1] - .3f * params.scale;
-        glyphVerts[12 * LOD + 13] = params.center[1] + .3f * params.scale;
-        glyphVerts[12 * LOD + 9]  = glyphVerts[12 * LOD + 12] = params.center[0];
+
+        for (int i = 0; i < 3; i++) {
+            float c = params.center[i];
+            float u = params.scale * params.u[i];
+            float v = params.scale * params.v[i];
+            
+            glyphVerts[12 * LOD +  3 + i] = c - u;
+            glyphVerts[12 * LOD +  6 + i] = c + u;
+            
+            glyphVerts[12 * LOD +  9 + i] = c - v;
+            glyphVerts[12 * LOD + 12 + i] = c + v;
+        }
             
         glyphLineStrips.setCoordinates(0, glyphVerts);
         glyphLineStrips.setColors(0, lineColors);

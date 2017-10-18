@@ -147,7 +147,8 @@ public class InteractiveGlyphGUI extends javax.swing.JPanel
      */
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
-    private void initComponents() {
+    private void initComponents()
+    {
         GridBagConstraints gridBagConstraints;
 
         buttonGroup1 = new ButtonGroup();
@@ -175,14 +176,16 @@ public class InteractiveGlyphGUI extends javax.swing.JPanel
         setPreferredSize(new Dimension(220, 844));
         setLayout(new GridBagLayout());
 
-        initOrientationPanel.setBorder(BorderFactory.createTitledBorder(null, "initial orientation", TitledBorder.DEFAULT_JUSTIFICATION, TitledBorder.DEFAULT_POSITION, new Font("Dialog", 0, 12))); // NOI18N
+        initOrientationPanel.setBorder(BorderFactory.createTitledBorder("initial orientation"));
         initOrientationPanel.setPreferredSize(new Dimension(220, 50));
         initOrientationPanel.setLayout(new GridLayout(1, 0));
 
         buttonGroup1.add(xButton);
         xButton.setText("x"); // NOI18N
-        xButton.addActionListener(new ActionListener() {
-            public void actionPerformed(ActionEvent evt) {
+        xButton.addActionListener(new ActionListener()
+        {
+            public void actionPerformed(ActionEvent evt)
+            {
                 xButtonActionPerformed(evt);
             }
         });
@@ -190,8 +193,10 @@ public class InteractiveGlyphGUI extends javax.swing.JPanel
 
         buttonGroup1.add(yButton);
         yButton.setText("y"); // NOI18N
-        yButton.addActionListener(new ActionListener() {
-            public void actionPerformed(ActionEvent evt) {
+        yButton.addActionListener(new ActionListener()
+        {
+            public void actionPerformed(ActionEvent evt)
+            {
                 yButtonActionPerformed(evt);
             }
         });
@@ -200,8 +205,10 @@ public class InteractiveGlyphGUI extends javax.swing.JPanel
         buttonGroup1.add(zButton);
         zButton.setSelected(true);
         zButton.setText("z"); // NOI18N
-        zButton.addActionListener(new ActionListener() {
-            public void actionPerformed(ActionEvent evt) {
+        zButton.addActionListener(new ActionListener()
+        {
+            public void actionPerformed(ActionEvent evt)
+            {
                 zButtonActionPerformed(evt);
             }
         });
@@ -214,7 +221,7 @@ public class InteractiveGlyphGUI extends javax.swing.JPanel
         gridBagConstraints.weightx = 1.0;
         add(initOrientationPanel, gridBagConstraints);
 
-        rotationsPanel.setBorder(BorderFactory.createTitledBorder(null, "rotations", TitledBorder.DEFAULT_JUSTIFICATION, TitledBorder.DEFAULT_POSITION, new Font("Dialog", 0, 12))); // NOI18N
+        rotationsPanel.setBorder(BorderFactory.createTitledBorder("rotations (in local coordinate system)"));
         rotationsPanel.setMinimumSize(new Dimension(190, 37));
         rotationsPanel.setPreferredSize(new Dimension(220, 50));
         rotationsPanel.setLayout(new GridBagLayout());
@@ -258,9 +265,19 @@ public class InteractiveGlyphGUI extends javax.swing.JPanel
         gridBagConstraints.insets = new Insets(4, 0, 4, 0);
         add(rotationsPanel, gridBagConstraints);
 
-        glyphScaleSlider.setBorder(BorderFactory.createTitledBorder(null, "scaling", TitledBorder.DEFAULT_JUSTIFICATION, TitledBorder.DEFAULT_POSITION, new Font("Dialog", 0, 12))); // NOI18N
-        glyphScaleSlider.addChangeListener(new ChangeListener() {
-            public void stateChanged(ChangeEvent evt) {
+        glyphScaleSlider.setMajorTickSpacing(20);
+        glyphScaleSlider.setMinorTickSpacing(5);
+        glyphScaleSlider.setPaintLabels(true);
+        glyphScaleSlider.setPaintTicks(true);
+        glyphScaleSlider.setBorder(BorderFactory.createTitledBorder("glyph scale"));
+        glyphScaleSlider.setMaximumSize(new Dimension(32767, 65));
+        glyphScaleSlider.setMinimumSize(new Dimension(36, 48));
+        glyphScaleSlider.setOpaque(false);
+        glyphScaleSlider.setPreferredSize(new Dimension(200, 60));
+        glyphScaleSlider.addChangeListener(new ChangeListener()
+        {
+            public void stateChanged(ChangeEvent evt)
+            {
                 glyphScaleSliderStateChanged(evt);
             }
         });
@@ -272,8 +289,10 @@ public class InteractiveGlyphGUI extends javax.swing.JPanel
         add(glyphScaleSlider, gridBagConstraints);
 
         resetButton.setText("reset");
-        resetButton.addActionListener(new ActionListener() {
-            public void actionPerformed(ActionEvent evt) {
+        resetButton.addActionListener(new ActionListener()
+        {
+            public void actionPerformed(ActionEvent evt)
+            {
                 resetButtonActionPerformed(evt);
             }
         });
@@ -283,8 +302,10 @@ public class InteractiveGlyphGUI extends javax.swing.JPanel
         add(resetButton, gridBagConstraints);
 
         hideGlyphBox.setText("hide glyph");
-        hideGlyphBox.addActionListener(new ActionListener() {
-            public void actionPerformed(ActionEvent evt) {
+        hideGlyphBox.addActionListener(new ActionListener()
+        {
+            public void actionPerformed(ActionEvent evt)
+            {
                 hideGlyphBoxActionPerformed(evt);
             }
         });
@@ -294,11 +315,14 @@ public class InteractiveGlyphGUI extends javax.swing.JPanel
         gridBagConstraints.fill = GridBagConstraints.HORIZONTAL;
         add(hideGlyphBox, gridBagConstraints);
 
+        rangePanel.setBorder(BorderFactory.createTitledBorder("box geometric dimensions"));
         rangePanel.setLayout(new GridBagLayout());
 
         uRangeSlider.setBorder(BorderFactory.createLineBorder(new Color(204, 0, 102)));
-        uRangeSlider.addChangeListener(new ChangeListener() {
-            public void stateChanged(ChangeEvent evt) {
+        uRangeSlider.addChangeListener(new ChangeListener()
+        {
+            public void stateChanged(ChangeEvent evt)
+            {
                 uRangeSliderStateChanged(evt);
             }
         });
@@ -310,8 +334,10 @@ public class InteractiveGlyphGUI extends javax.swing.JPanel
         rangePanel.add(uRangeSlider, gridBagConstraints);
 
         vRangeSlider.setBorder(BorderFactory.createLineBorder(new Color(51, 102, 255)));
-        vRangeSlider.addChangeListener(new ChangeListener() {
-            public void stateChanged(ChangeEvent evt) {
+        vRangeSlider.addChangeListener(new ChangeListener()
+        {
+            public void stateChanged(ChangeEvent evt)
+            {
                 vRangeSliderStateChanged(evt);
             }
         });
@@ -325,8 +351,10 @@ public class InteractiveGlyphGUI extends javax.swing.JPanel
         rangePanel.add(vRangeSlider, gridBagConstraints);
 
         wRangeSlider.setBorder(BorderFactory.createLineBorder(new Color(0, 204, 0)));
-        wRangeSlider.addChangeListener(new ChangeListener() {
-            public void stateChanged(ChangeEvent evt) {
+        wRangeSlider.addChangeListener(new ChangeListener()
+        {
+            public void stateChanged(ChangeEvent evt)
+            {
                 wRangeSliderStateChanged(evt);
             }
         });
@@ -352,8 +380,10 @@ public class InteractiveGlyphGUI extends javax.swing.JPanel
         uSlider.setMin(-1.0F);
         uSlider.setShowingFields(false);
         uSlider.setVal(0.0F);
-        uSlider.addChangeListener(new ChangeListener() {
-            public void stateChanged(ChangeEvent evt) {
+        uSlider.addChangeListener(new ChangeListener()
+        {
+            public void stateChanged(ChangeEvent evt)
+            {
                 uSliderStateChanged(evt);
             }
         });
@@ -368,8 +398,10 @@ public class InteractiveGlyphGUI extends javax.swing.JPanel
         vSlider.setMin(-1.0F);
         vSlider.setShowingFields(false);
         vSlider.setVal(0.0F);
-        vSlider.addChangeListener(new ChangeListener() {
-            public void stateChanged(ChangeEvent evt) {
+        vSlider.addChangeListener(new ChangeListener()
+        {
+            public void stateChanged(ChangeEvent evt)
+            {
                 vSliderStateChanged(evt);
             }
         });
@@ -386,8 +418,10 @@ public class InteractiveGlyphGUI extends javax.swing.JPanel
         wSlider.setMin(-1.0F);
         wSlider.setShowingFields(false);
         wSlider.setVal(0.0F);
-        wSlider.addChangeListener(new ChangeListener() {
-            public void stateChanged(ChangeEvent evt) {
+        wSlider.addChangeListener(new ChangeListener()
+        {
+            public void stateChanged(ChangeEvent evt)
+            {
                 wSliderStateChanged(evt);
             }
         });
@@ -469,28 +503,57 @@ public class InteractiveGlyphGUI extends javax.swing.JPanel
         vSlider.setVal(0);
     }//GEN-LAST:event_vSliderStateChanged
 
+    private boolean rangeSliderUpdating = false;
+    
     private void uRangeSliderStateChanged(ChangeEvent evt)//GEN-FIRST:event_uRangeSliderStateChanged
     {//GEN-HEADEREND:event_uRangeSliderStateChanged
+        if (rangeSliderUpdating)
+            return;
         params.setAdjusting(uRangeSlider.isAdjusting() ? 3 : -1);
-        params.setuScale((uRangeSlider.getUp() - uRangeSlider.getLow()) / 2);
-        params.setShiftU((uRangeSlider.getUp() + uRangeSlider.getLow()) / 2);
-        params.setActive(true);
+        float s = (uRangeSlider.getUp() + uRangeSlider.getLow()) / 2;
+        float r = (uRangeSlider.getUp() - uRangeSlider.getLow()) / 2;
+        params.setuScale(r);
+        params.setShiftU(s);
+        if (uRangeSlider.isAdjusting())
+            return;
+        rangeSliderUpdating = true;
+        uRangeSlider.setMinMax(uRangeSlider.getMin() - s, uRangeSlider.getMax() - s);
+        uRangeSlider.setLowUp(-r, r);
+        rangeSliderUpdating = false;
     }//GEN-LAST:event_uRangeSliderStateChanged
 
     private void vRangeSliderStateChanged(ChangeEvent evt)//GEN-FIRST:event_vRangeSliderStateChanged
     {//GEN-HEADEREND:event_vRangeSliderStateChanged
+        if (rangeSliderUpdating)
+            return;
         params.setAdjusting(vRangeSlider.isAdjusting() ? 4 : -1);
-        params.setvScale((vRangeSlider.getUp() - vRangeSlider.getLow()) / 2);
-        params.setShiftV((vRangeSlider.getUp() + vRangeSlider.getLow()) / 2);
-        params.setActive(true);
+        float s = (vRangeSlider.getUp() + vRangeSlider.getLow()) / 2;
+        float r = (vRangeSlider.getUp() - vRangeSlider.getLow()) / 2;
+        params.setvScale(r);
+        params.setShiftV(s);
+        if (vRangeSlider.isAdjusting())
+            return;
+        rangeSliderUpdating = true;
+        vRangeSlider.setMinMax(vRangeSlider.getMin() - s, vRangeSlider.getMax() - s);
+        vRangeSlider.setLowUp(-r, r);
+        rangeSliderUpdating = false;
     }//GEN-LAST:event_vRangeSliderStateChanged
 
     private void wRangeSliderStateChanged(ChangeEvent evt)//GEN-FIRST:event_wRangeSliderStateChanged
     {//GEN-HEADEREND:event_wRangeSliderStateChanged
+        if (rangeSliderUpdating)
+            return;
         params.setAdjusting(wRangeSlider.isAdjusting() ? 5 : -1);
-        params.setwScale((wRangeSlider.getUp() - wRangeSlider.getLow()) / 2);
-        params.setShiftW((wRangeSlider.getUp() + wRangeSlider.getLow()) / 2);
-        params.setActive(true);
+        float s = (wRangeSlider.getUp() + wRangeSlider.getLow()) / 2;
+        float r = (wRangeSlider.getUp() - wRangeSlider.getLow()) / 2;
+        params.setwScale(r);
+        params.setShiftW(s);
+        if (wRangeSlider.isAdjusting())
+            return;
+        rangeSliderUpdating = true;
+        wRangeSlider.setMinMax(wRangeSlider.getMin() - s, wRangeSlider.getMax() - s);
+        wRangeSlider.setLowUp(-r, r);
+        rangeSliderUpdating = false;
     }//GEN-LAST:event_wRangeSliderStateChanged
 
     private void hideGlyphBoxActionPerformed(ActionEvent evt) {//GEN-FIRST:event_hideGlyphBoxActionPerformed
@@ -504,28 +567,31 @@ public class InteractiveGlyphGUI extends javax.swing.JPanel
     
     public void updateSliderBounds(boolean resetVal)
     {
-        if (rangeTypeGUI) {
+        params.setActive(false);
+        if (resetVal) {
+            uRangeSlider.setParams(params.getuMinMax()[0], params.getuMinMax()[1],
+                                   params.getuMinMax()[0], params.getuMinMax()[1]);
+            vRangeSlider.setParams(params.getvMinMax()[0], params.getvMinMax()[1],
+                                   params.getvMinMax()[0], params.getvMinMax()[1]);
+            wRangeSlider.setParams(params.getwMinMax()[0], params.getwMinMax()[1],
+                                   params.getwMinMax()[0], params.getwMinMax()[1]);
+        } 
+        else {
             uRangeSlider.setMinMax(params.getuMinMax()[0], params.getuMinMax()[1]);
             vRangeSlider.setMinMax(params.getvMinMax()[0], params.getvMinMax()[1]);
             wRangeSlider.setMinMax(params.getwMinMax()[0], params.getwMinMax()[1]);
-            if (resetVal) {
-                uRangeSlider.setLowUp(params.getuMinMax()[0], params.getuMinMax()[1]);
-                vRangeSlider.setLowUp(params.getvMinMax()[0], params.getvMinMax()[1]);
-                wRangeSlider.setLowUp(params.getwMinMax()[0], params.getwMinMax()[1]);
-            }
         }
-        else {
-             uSlider.setMinMax(params.getuMinMax()[0], params.getuMinMax()[1]);
-            vSlider.setMinMax(params.getvMinMax()[0], params.getvMinMax()[1]);
-            wSlider.setMinMax(params.getwMinMax()[0], params.getwMinMax()[1]);
-            if (resetVal) {
-                uSlider.setVal((params.getuMinMax()[0] + params.getuMinMax()[1]) / 2);
-                vSlider.setVal((params.getvMinMax()[0] + params.getvMinMax()[1]) / 2);
-                wSlider.setVal((params.getwMinMax()[0] + params.getwMinMax()[1]) / 2);
-            }
+        uSlider.setMinMax(params.getuMinMax()[0], params.getuMinMax()[1]);
+        vSlider.setMinMax(params.getvMinMax()[0], params.getvMinMax()[1]);
+        wSlider.setMinMax(params.getwMinMax()[0], params.getwMinMax()[1]);
+        if (resetVal) {
+            uSlider.setVal((params.getuMinMax()[0] + params.getuMinMax()[1]) / 2);
+            vSlider.setVal((params.getvMinMax()[0] + params.getvMinMax()[1]) / 2);
+            wSlider.setVal((params.getwMinMax()[0] + params.getwMinMax()[1]) / 2);
         }
         scaleFactor = (params.getuMinMax()[1] + params.getvMinMax()[1] + params.getwMinMax()[1]) / 3;
         glyphScaleSlider.setValue(60);
+        params.setActive(true);
         params.setScale(scaleFactor);
     }
     
@@ -569,13 +635,15 @@ public class InteractiveGlyphGUI extends javax.swing.JPanel
                 int dim = params.getDimension();
                 int vis = params.getVisibleWidgets();
                 rangeTypeGUI = (vis & (U_RANGE_VIS | V_RANGE_VIS | W_RANGE_VIS)) != 0;
-                uRoller.setVisible((vis & U_ROT_VIS) != 0 && dim == 3);
-                vRoller.setVisible((vis & V_ROT_VIS) != 0 && dim == 3);
+                uRoller.setVisible((vis & U_ROT_VIS) != 0);
+                vRoller.setVisible((vis & V_ROT_VIS) != 0);
                 wRoller.setVisible((vis & W_ROT_VIS) != 0);
-                wSlider.setVisible(dim == 3);
                 uRangeSlider.setVisible((vis & U_RANGE_VIS) != 0);
                 vRangeSlider.setVisible((vis & V_RANGE_VIS) != 0);
-                wRangeSlider.setVisible(dim == 3);
+                wRangeSlider.setVisible((vis & W_RANGE_VIS) != 0);
+                uSlider.setVisible((vis & U_TRANS_VIS) != 0);
+                vSlider.setVisible((vis & V_TRANS_VIS) != 0);
+                wSlider.setVisible((vis & W_TRANS_VIS) != 0);
                 glyphScaleSlider.setVisible((vis & SCALE_VIS) != 0);
                 initOrientationPanel.setVisible((vis & AXES_VIS) != 0);
                 zButton.setVisible(dim == 3);
@@ -585,6 +653,10 @@ public class InteractiveGlyphGUI extends javax.swing.JPanel
         });
     }
     
+    public void updateScaleSliderTitle(String title)
+    {
+        ((TitledBorder)glyphScaleSlider.getBorder()).setTitle(title);
+    }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     protected ButtonGroup buttonGroup1;

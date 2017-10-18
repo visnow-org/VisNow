@@ -526,7 +526,7 @@ public class TestFrame extends javax.swing.JFrame
     private void setResultSizes()
     {
         try {
-            seedPointParams.getDownsizeParams().setSizes(Integer.parseInt(minField.getText()), 
+            seedPointParams.getSubsetParams().setSizes(Integer.parseInt(minField.getText()), 
                             Integer.parseInt(maxField.getText()), 
                             Integer.parseInt(preferredField.getText())); 
         } catch (Exception e) {
