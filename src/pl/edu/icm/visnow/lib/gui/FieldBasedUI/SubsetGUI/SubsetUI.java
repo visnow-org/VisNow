@@ -285,12 +285,16 @@ public class SubsetUI extends javax.swing.JPanel
 
     private void regularButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_regularButtonActionPerformed
         params.setRandom(randomButton.isSelected());
+        buttonsPanel.setVisible(!params.isRandom());
         spinnerPanel.setVisible(!params.isRandom());
+        preferredSizeSlider.setVisible(params.isRandom());
     }//GEN-LAST:event_regularButtonActionPerformed
 
     private void randomButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_randomButtonActionPerformed
         params.setRandom(randomButton.isSelected());
+        buttonsPanel.setVisible(!params.isRandom());
         spinnerPanel.setVisible(!params.isRandom());
+        preferredSizeSlider.setVisible(params.isRandom());
     }//GEN-LAST:event_randomButtonActionPerformed
 
     public void setParams(SubsetParams params)
@@ -331,13 +335,10 @@ public class SubsetUI extends javax.swing.JPanel
             preferredSizeSlider.setAll(params.getMinSize(), 
                                        params.getMaxSize(), 
                                        params.getPreferredSize());
-        randomButton.setSelected(params.isRandom());
+        randomButton.setSelected(params.isRandom() || params.getSubsetDims() == null);
         boolean showSubdims = !params.isRandom() && params.getSubsetDims() != null;
-        centerBox.setEnabled(!params.isRandom() && params.getSubsetDims() != null);
-        for (int i = 0; i < spinners.length; i++) {
-            spinners[i].setEnabled(showSubdims);
-            spinnerLabels[i].setEnabled(showSubdims);
-        }
+        buttonsPanel.setVisible(showSubdims);
+        spinnerPanel.setVisible(showSubdims);
         regularButton.setEnabled(showSubdims);
         buttonsPanel.setVisible(showSubdims);
     }

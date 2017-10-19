@@ -56,95 +56,73 @@ import pl.edu.icm.jscic.dataarrays.DataArrayType;
  */
 public class FieldSample
 {
-    
-    
-    private static void sampleMask(byte[] mask, int sampleSize)
+    private FieldSample()
     {
-        int nNodes = mask.length;
-        if (sampleSize >= nNodes) {
-            Arrays.fill(mask, (byte)1);
-            return;
-        }
-        int done = 0;
-        Arrays.fill(mask, (byte)0);
-        while (done < sampleSize) {
-            int j = (int)(Math.random() * nNodes);
-            if (mask[j] == 0) {
-                mask[j] = 1;
-                done += 1;
-            }
-        }
+        
     }
-    
-    private static void sampleMask(ByteLargeArray mask, int sampleSize)
+
+    public static Field randomSample(Field in, int sampleSize, boolean sampleComponents)
     {
-        long nNodes = mask.length(); 
-        if (sampleSize >= nNodes) {
-            for (long i = 0; i < nNodes; i++)
-                mask.setByte(i, (byte)1);
-            return;
-        }
+        long nNodes = in.getNNodes();
+        if (sampleSize >= nNodes)
+            return in.cloneShallow();
+        ByteLargeArray mask = new ByteLargeArray(nNodes, true);
         int done = 0;
         while (done < sampleSize) {
-            long j = (long)(Math.random() * nNodes);
+            long j = (long) (Math.random() * nNodes);
             if (mask.getByte(j) == 0) {
-                mask.setByte(j, (byte)1);
+                mask.setByte(j, (byte) 1);
                 done += 1;
             }
         }
+        IrregularField out = new IrregularField(sampleSize);
+        if (in.hasCoords()) {
+            TimeData inTimeCoords = in.getCoords();
+            TimeData outTimeCoords = new TimeData(DataArrayType.FIELD_DATA_FLOAT);
+            for (int it = 0; it < inTimeCoords.getNSteps(); it++) {
+                FloatLargeArray inCrds = (FloatLargeArray) inTimeCoords.getValues().get(it);
+                FloatLargeArray outCrds = new FloatLargeArray(3 * sampleSize);
+                for (long i = 0, l = 0; i < nNodes; i++)
+                    if (mask.get(i) != 0) {
+                        LargeArrayUtils.arraycopy(inCrds, 3 * i, outCrds, 3 * l, 3);
+                        l += 1;
+                    }
+                outTimeCoords.setValue(outCrds, inTimeCoords.getTime(it));
+            }
+            out.setCoords(outTimeCoords);
+        } else if (!(in instanceof RegularField))
+            return null;
+        else {
+            RegularField rIn = (RegularField) in;
+            long[] dims = rIn.getLDims();
+            float[][] aff = rIn.getAffine();
+            FloatLargeArray outCrds = new FloatLargeArray(3 * sampleSize);
+            for (long i = 0, l = 0; i < nNodes; i++)
+                if (mask.get(i) != 0) {
+                    float[] p = new float[3];
+                    System.arraycopy(aff[3], 0, p, 0, 3);
+                    long ii = i;
+                    for (int j = 0; j < dims.length; j++) {
+                        long ind = ii % dims[j];
+                        ii /= dims[j];
+                        for (int k = 0; k < 3; k++)
+                            p[k] += ind * aff[j][k];
+                    }
+                    for (int k = 0; k < p.length; k++)
+                        outCrds.setFloat(3 * l + k, p[k]);
+                }
+            out.setCoords(outCrds, 0);
+        }
+        FloatLargeArray d = new FloatLargeArray(sampleSize);
+        if (sampleComponents) {
+            
+        }
+        else {
+            for (long i = 0; i < sampleSize; i++)
+                d.setFloat(i, i);
+            out.addComponent(DataArray.create(d, 1, "dummy"));
+        }
+        return out;
     }
-    
-     public static Field randomSample(Field in, int sampleSize)   
-     {
-         long nNodes = in.getNNodes();
-         ByteLargeArray mask = new ByteLargeArray(nNodes);
-         if (sampleSize >= nNodes)
-             return in.cloneShallow();
-         sampleMask(mask, sampleSize);
-         IrregularField out = new IrregularField(sampleSize);
-         if (in.hasCoords()) {
-             TimeData inTimeCoords = in.getCoords();
-             TimeData outTimeCoords = new TimeData(DataArrayType.FIELD_DATA_FLOAT);
-             for (int it = 0; it < inTimeCoords.getNSteps(); it++) {
-                 FloatLargeArray inCrds = (FloatLargeArray)inTimeCoords.getValues().get(it);
-                 FloatLargeArray outCrds = new FloatLargeArray(3 * sampleSize);
-                 for (long i = 0, l = 0; i < nNodes; i++) 
-                     if (mask.get(i) != 0) {
-                         LargeArrayUtils.arraycopy(inCrds, 3 * i, outCrds, 3 * l, 3);
-                         l += 1;
-                     }
-                 outTimeCoords.setValue(outCrds, inTimeCoords.getTime(it));
-             }
-             out.setCoords(outTimeCoords);
-         }
-         else if (!(in instanceof RegularField)) 
-             return null;
-         else {
-             RegularField rIn = (RegularField)in;
-             long[] dims = rIn.getLDims();
-             float[][] aff = rIn.getAffine();
-             FloatLargeArray outCrds = new FloatLargeArray(3 * sampleSize);
-             for (long i = 0, l = 0; i < nNodes; i++) 
-                 if (mask.get(i) != 0) {
-                     float[] p = new float[3];
-                     System.arraycopy(aff[3], 0, p, 0, 3);
-                     long ii = i;
-                     for (int j = 0; j < dims.length; j++) {
-                         long ind = ii % dims[j];
-                         ii /= dims[j];
-                         for (int k = 0; k < 3; k++) 
-                             p[k] += ind * aff[j][k];
-                         }
-                     for (int k = 0; k < p.length; k++) 
-                         outCrds.setFloat(3  * l + k, p[k]);
-             }
-             out.setCoords(outCrds, 0);
-         }
-         FloatLargeArray d = new FloatLargeArray(sampleSize);
-         for (long i = 0; i < sampleSize; i++) 
-             d.setFloat(i, i);
-         out.addComponent(DataArray.create(d, 1, "dummy"));
-         return out;
-     }
-    
+
 }

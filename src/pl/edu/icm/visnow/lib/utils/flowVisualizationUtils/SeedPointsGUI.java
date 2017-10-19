@@ -254,6 +254,9 @@ public class SeedPointsGUI extends javax.swing.JPanel
         selectorPanel.setLayout(new CardLayout());
 
         lineSlicePanel.setBorder(BorderFactory.createEtchedBorder());
+        lineSlicePanel.setMinimumSize(new Dimension(183, 210));
+        lineSlicePanel.setPreferredSize(new Dimension(183, 216));
+        lineSlicePanel.setVerifyInputWhenFocusTarget(false);
         lineSlicePanel.setLayout(new GridBagLayout());
 
         axisPanel.setLayout(new GridBagLayout());
