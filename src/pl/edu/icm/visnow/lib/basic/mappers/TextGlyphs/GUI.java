@@ -37,13 +37,14 @@
 package pl.edu.icm.visnow.lib.basic.mappers.TextGlyphs;
 
 import java.awt.CardLayout;
-import java.util.Hashtable;
 import javax.swing.JLabel;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
+import static org.jfree.data.time.RegularTimePeriod.downsize;
 import pl.edu.icm.jscic.Field;
 import pl.edu.icm.jscic.RegularField;
 import pl.edu.icm.visnow.geometries.parameters.DataMappingParams;
+import pl.edu.icm.visnow.lib.gui.FieldBasedUI.SubsetGUI.SubsetParams;
 
 /**
  *
@@ -54,17 +55,8 @@ public class GUI extends javax.swing.JPanel
 
     private Params params = new Params();
     private Field inField = null;
-    private Hashtable<Integer, JLabel> downLabels = new Hashtable<Integer, JLabel>();
-    private int[] down
-        = {
-            1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000, 50000, 100000
-        };
-    private String[] downTexts
-        = {
-            "1", "", "", "10", "", "", "100", "", "", "1000", "", "", "1e4", "", "", "1e5"
-        };
     private float smax = 1;
-    private int[] downsize;
+    private SubsetParams subsetParams;
 
     /**
      * Creates new form VNgraph3DUI
@@ -89,15 +81,13 @@ public class GUI extends javax.swing.JPanel
 
         mapComboBox = new pl.edu.icm.visnow.lib.gui.DataComponentSelector();
         jPanel5 = new javax.swing.JPanel();
-        downsizeSlider = new javax.swing.JSlider();
-        regularFieldDownsizeUI = new pl.edu.icm.visnow.lib.gui.DownsizeUI();
+        subsetUI = new pl.edu.icm.visnow.lib.gui.FieldBasedUI.SubsetGUI.SubsetUI();
         jLabel1 = new javax.swing.JLabel();
         formatField = new javax.swing.JTextField();
         fontGUI = new pl.edu.icm.visnow.geometries.gui.FontGUI();
         thrComponentSelector = new pl.edu.icm.visnow.lib.gui.DataComponentSelector();
         thrSlider = new pl.edu.icm.visnow.gui.widgets.FloatSlider();
         filler1 = new javax.swing.Box.Filler(new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 32767));
-        cropUI = new pl.edu.icm.visnow.lib.gui.cropUI.CropUI();
 
         setLayout(new java.awt.GridBagLayout());
 
@@ -117,25 +107,8 @@ public class GUI extends javax.swing.JPanel
         add(mapComboBox, gridBagConstraints);
 
         jPanel5.setOpaque(false);
-        jPanel5.setLayout(new java.awt.CardLayout());
-
-        downsizeSlider.setFont(new java.awt.Font("Dialog", 0, 8)); // NOI18N
-        downsizeSlider.setMajorTickSpacing(1);
-        downsizeSlider.setMaximum(15);
-        downsizeSlider.setMinorTickSpacing(1);
-        downsizeSlider.setPaintLabels(true);
-        downsizeSlider.setPaintTicks(true);
-        downsizeSlider.setSnapToTicks(true);
-        downsizeSlider.setBorder(javax.swing.BorderFactory.createTitledBorder("downsize"));
-        downsizeSlider.addChangeListener(new javax.swing.event.ChangeListener()
-        {
-            public void stateChanged(javax.swing.event.ChangeEvent evt)
-            {
-                downsizeSliderStateChanged(evt);
-            }
-        });
-        jPanel5.add(downsizeSlider, "downsizeSlider");
-        jPanel5.add(regularFieldDownsizeUI, "regularFieldDownsizeUI");
+        jPanel5.setLayout(new java.awt.BorderLayout());
+        jPanel5.add(subsetUI, java.awt.BorderLayout.CENTER);
 
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
@@ -144,7 +117,6 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
         add(jPanel5, gridBagConstraints);
 
-        jLabel1.setFont(new java.awt.Font("Dialog", 0, 12)); // NOI18N
         jLabel1.setText("number format");
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
@@ -206,22 +178,6 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.gridy = 9;
         gridBagConstraints.weighty = 1.0;
         add(filler1, gridBagConstraints);
-
-        cropUI.setBorder(javax.swing.BorderFactory.createEmptyBorder(1, 1, 1, 1));
-        cropUI.addChangeListener(new javax.swing.event.ChangeListener()
-        {
-            public void stateChanged(javax.swing.event.ChangeEvent evt)
-            {
-                cropUIStateChanged(evt);
-            }
-        });
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 3;
-        gridBagConstraints.gridwidth = 2;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
-        gridBagConstraints.weightx = 1.0;
-        add(cropUI, gridBagConstraints);
     }// </editor-fold>//GEN-END:initComponents
 
     /**
@@ -233,34 +189,13 @@ public class GUI extends javax.swing.JPanel
         //TODO: call updateUI from or other method dedicated to update UI (like after loading network from vna)
         formatField.setText(params.getFormat());
 
-        for (int i = 0; i < downTexts.length; i++) {
-            downLabels.put(i, new JLabel(downTexts[i]));
-            downLabels.get(i).setFont(new java.awt.Font("Dialog", 0, 8));
-        }
-        downsizeSlider.setLabelTable(downLabels);
         mapComboBox.setScalarComponentsOnly(true);
         mapComboBox.setTitle("glyph size component");
         thrComponentSelector.setAddNullComponent(true);
         thrComponentSelector.setScalarComponentsOnly(true);
         thrComponentSelector.setTitle("glyph threshold component");
         fontGUI.setInitType(true);
-        regularFieldDownsizeUI.addChangeListener(new ChangeListener()
-        {
-            @Override
-            public void stateChanged(ChangeEvent e)
-            {
-                params.setActive(false);
-                downsize = regularFieldDownsizeUI.getDownsize();
-                params.setDown(downsize);
-                params.setActive(true);
-            }
-        });
     }
-
-    private void downsizeSliderStateChanged(javax.swing.event.ChangeEvent evt) {//GEN-FIRST:event_downsizeSliderStateChanged
-        if (!downsizeSlider.getValueIsAdjusting())
-            params.setDownsize(down[downsizeSlider.getValue()]);
-    }//GEN-LAST:event_downsizeSliderStateChanged
 
     private void mapComboBoxStateChanged(javax.swing.event.ChangeEvent evt)//GEN-FIRST:event_mapComboBoxStateChanged
     {//GEN-HEADEREND:event_mapComboBoxStateChanged
@@ -290,14 +225,7 @@ public class GUI extends javax.swing.JPanel
         params.setFormat(formatField.getText());
     }//GEN-LAST:event_formatFieldActionPerformed
 
-    private void cropUIStateChanged(javax.swing.event.ChangeEvent evt)//GEN-FIRST:event_cropUIStateChanged
-    {//GEN-HEADEREND:event_cropUIStateChanged
-        if(!cropUI. isAdjusting()) {
-            params.setCrop(cropUI.getLow(), cropUI.getUp());
-        }
-    }//GEN-LAST:event_cropUIStateChanged
-
-    public void setInData(Field newInField, DataMappingParams mapParams)
+    public void setInData(Field newInField)
     {
         if (newInField == null)
             return;
@@ -308,40 +236,12 @@ public class GUI extends javax.swing.JPanel
                 if (regularInField.getDims() == null)
                     return;
                 int[] dims = regularInField.getDims();
-                params.setCrop(new int[dims.length], new int[dims.length]);
-                for (int i = 0; i < dims.length; i++) {
-                    params.getUpCrop()[i] = dims[i];
-                    params.getLowCrop()[i] = 0;
-                }
-                cropUI.setVisible(true);
-                cropUI.setNewExtents(dims);
                 int n = 100;
                 if (dims.length == 2)
                     n = 10;
                 if (dims.length == 3)
                     n = 5;
-                downsize = new int[dims.length];
-                downsize[0] = (dims[0] + n - 1) / n;
-                if (dims.length > 1)
-                    downsize[1] = (dims[1] + n - 1) / n;
-                if (dims.length > 2)
-                    downsize[2] = (dims[2] + n - 1) / n;
-                regularFieldDownsizeUI.setDownsize(downsize);
-                regularFieldDownsizeUI.setVisible(true);
-                downsizeSlider.setVisible(false);
-                cl.show(jPanel5, "regularFieldDownsizeUI");
             } else {
-                cropUI.setVisible(false);
-                regularFieldDownsizeUI.setVisible(false);
-                downsizeSlider.setVisible(true);
-                cl.show(jPanel5, "downsizeSlider");
-                int d = ((int) newInField.getNNodes() + 99) / 100;
-                params.setDownsize(d);
-                for (int i = 0; i < down.length; i++)
-                    if (down[i] > d) {
-                        downsizeSlider.setValue(i);
-                        break;
-                    }
             }
         }
 
@@ -356,18 +256,17 @@ public class GUI extends javax.swing.JPanel
     {
         this.params = params;
         fontGUI.setParams(params.getFontParams());
+        subsetUI.setParams(subsetParams);
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
-    private pl.edu.icm.visnow.lib.gui.cropUI.CropUI cropUI;
-    private javax.swing.JSlider downsizeSlider;
     private javax.swing.Box.Filler filler1;
     private pl.edu.icm.visnow.geometries.gui.FontGUI fontGUI;
     private javax.swing.JTextField formatField;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JPanel jPanel5;
     private pl.edu.icm.visnow.lib.gui.DataComponentSelector mapComboBox;
-    private pl.edu.icm.visnow.lib.gui.DownsizeUI regularFieldDownsizeUI;
+    private pl.edu.icm.visnow.lib.gui.FieldBasedUI.SubsetGUI.SubsetUI subsetUI;
     private pl.edu.icm.visnow.lib.gui.DataComponentSelector thrComponentSelector;
     private pl.edu.icm.visnow.gui.widgets.FloatSlider thrSlider;
     // End of variables declaration//GEN-END:variables

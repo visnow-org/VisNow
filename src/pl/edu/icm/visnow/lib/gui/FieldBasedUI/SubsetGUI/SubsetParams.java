@@ -139,7 +139,6 @@ public class SubsetParams
                 setDefaultDims(dims);
             else {    
                 nNodes = 1;
-                regularAvailable = true;
                 for (int dim : dims) 
                     nNodes *= dim;
                 boolean retain = true;
@@ -160,6 +159,8 @@ public class SubsetParams
                     setDefaultDims(dims);
             }
         }
+        else
+            subsetDims = null;
         regularAvailable = dims != null;
         if (ui != null)
             ui.updateFromParams();

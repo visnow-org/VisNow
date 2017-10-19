@@ -43,6 +43,7 @@ import pl.edu.icm.visnow.engine.core.ParameterType;
 import pl.edu.icm.visnow.engine.core.Parameters;
 import pl.edu.icm.visnow.geometries.parameters.FontParams;
 import static org.apache.commons.math3.util.FastMath.*;
+import pl.edu.icm.visnow.lib.gui.FieldBasedUI.SubsetGUI.SubsetParams;
 
 /**
  *
@@ -55,24 +56,18 @@ public class Params extends Parameters
     public static final int GLYPHS_CHANGED = 2;
     public static final int COORDS_CHANGED = 1;
     protected int change = 0;
+    protected SubsetParams subsetParams = new SubsetParams(10, 1000, true);
     protected FontParams fontParams = new FontParams();
     protected static ParameterEgg[] eggs = new ParameterEgg[]{
         new ParameterEgg<Integer>("component", ParameterType.dependent, 0),
         new ParameterEgg<Integer>("thrComponent", ParameterType.dependent, -1),
         new ParameterEgg<Float>("thr", ParameterType.dependent, .1f),
         new ParameterEgg<Float>("scale", ParameterType.dependent, .02f),
-        new ParameterEgg<String>("format", ParameterType.dependent, "%4.1f"),
-        new ParameterEgg<int[]>("down", ParameterType.dependent, null),
-        new ParameterEgg<Integer>("downsize", ParameterType.dependent, 10),
-        new ParameterEgg<int[]>("lowCrop", ParameterType.dependent, null),
-        new ParameterEgg<int[]>("upCrop", ParameterType.dependent, null),};
+        new ParameterEgg<String>("format", ParameterType.dependent, "%4.1f"),};
 
     public Params()
     {
         super(eggs);
-        setValue("down", new int[]{5, 5, 5});
-        setValue("lowCrop", new int[]{0, 0, 0});
-        setValue("upCrop", new int[]{1, 1, 1});
         fontParams.setThreeDimensional(true);
         fontParams.addChangeListener(new ChangeListener()
         {
@@ -106,30 +101,6 @@ public class Params extends Parameters
     public void setThrComponent(int component)
     {
         setValue("thrComponent", component);
-        change = COUNT_CHANGED;
-        fireStateChanged();
-    }
-
-    public int getDownsize()
-    {
-        return (Integer) getValue("downsize");
-    }
-
-    public void setDownsize(int downsize)
-    {
-        setValue("downsize", downsize);
-        change = COUNT_CHANGED;
-        fireStateChanged();
-    }
-
-    public int[] getDown()
-    {
-        return (int[]) getValue("down");
-    }
-
-    public void setDown(int[] down)
-    {
-        setValue("down", down);
         change = COUNT_CHANGED;
         fireStateChanged();
     }
@@ -184,22 +155,14 @@ public class Params extends Parameters
         return fontParams;
     }
 
-    public int[] getLowCrop()
+    public SubsetParams getSubsetParams()
     {
-        return (int[]) getValue("lowCrop");
+        return subsetParams;
     }
 
-    public int[] getUpCrop()
+    public void setSubsetParams(SubsetParams subsetParams)
     {
-        return (int[]) getValue("upCrop");
-    }
-
-    public void setCrop(int[] lowCrop, int[] upCrop)
-    {
-        setValue("lowCrop", lowCrop);
-        setValue("upCrop", upCrop);
-        change = COUNT_CHANGED;
-        fireStateChanged();
+        this.subsetParams = subsetParams;
     }
 
 }

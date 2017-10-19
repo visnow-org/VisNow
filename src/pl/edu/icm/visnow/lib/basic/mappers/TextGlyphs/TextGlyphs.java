@@ -43,6 +43,7 @@ import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
 
 import pl.edu.icm.jscic.Field;
+import pl.edu.icm.jscic.RegularField;
 import pl.edu.icm.visnow.engine.core.InputEgg;
 import pl.edu.icm.visnow.engine.core.OutputEgg;
 import pl.edu.icm.visnow.lib.templates.visualization.modules.VisualizationModule;
@@ -111,7 +112,11 @@ public class TextGlyphs extends VisualizationModule //implements RenderWindowLis
             fromIn = true;
             if (((VNField) getInputFirstValue("inField")).getField() != inField) {
                 inField = ((VNField) getInputFirstValue("inField")).getField();
-                ui.setInData(inField, dataMappingParams);
+                if (inField instanceof RegularField)
+                    params.getSubsetParams().setFieldData(inField.getNNodes(), ((RegularField)inField).getDims());
+                else
+                    params.getSubsetParams().setFieldData(inField.getNNodes(), null);
+                ui.setInData(inField);
                 params.setChange(Params.COUNT_CHANGED);
             } else
                 params.setChange(Params.GLYPHS_CHANGED);

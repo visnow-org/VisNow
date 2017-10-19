@@ -38,10 +38,10 @@
 //</editor-fold>
 package pl.edu.icm.visnow.lib.utils.field.subsetting;
 
-import java.util.Arrays;
-import pl.edu.icm.jlargearrays.ByteLargeArray;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
+import pl.edu.icm.jlargearrays.LargeArray;
 import pl.edu.icm.jlargearrays.LargeArrayUtils;
+import pl.edu.icm.jlargearrays.LogicLargeArray;
 import pl.edu.icm.jscic.Field;
 import pl.edu.icm.jscic.IrregularField;
 import pl.edu.icm.jscic.RegularField;
@@ -60,37 +60,91 @@ public class FieldSample
     {
         
     }
+    
+    public static TimeData sample(TimeData in, int sampleSize, int veclen, LogicLargeArray mask)
+    {
+        TimeData out = new TimeData(in.getType());
+        for (int it = 0; it < in.getNSteps(); it++) {
+            LargeArray inVals = in.getValues().get(it);
+            LargeArray outVals = LargeArrayUtils.create(inVals.getType(), sampleSize * veclen);
+            for (long i = 0, l = 0; i < mask.length(); i++)
+                if (mask.getBoolean(i)) {
+                    LargeArrayUtils.arraycopy(inVals, veclen * i, outVals, veclen * l, veclen);
+                    l += 1;
+                }
+            out.setValue(outVals, in.getTime(it));
+        }
+        return out;
+    }
+    
+    public static DataArray sample(DataArray in, int sampleSize, LogicLargeArray mask)
+    {
+        return DataArray.create(sample(in.getTimeData(), sampleSize, in.getVectorLength(), mask),
+                                in.getVectorLength(), in.getName(), in.getUnit(), in.getUserData());
+    }
 
     public static Field randomSample(Field in, int sampleSize, boolean sampleComponents)
     {
         long nNodes = in.getNNodes();
+        long nEffNodes = nNodes;
+        LogicLargeArray mask = new LogicLargeArray(nNodes, true);
+        LogicLargeArray inMask = null;
         if (sampleSize >= nNodes)
             return in.cloneShallow();
-        ByteLargeArray mask = new ByteLargeArray(nNodes, true);
-        int done = 0;
-        while (done < sampleSize) {
-            long j = (long) (Math.random() * nNodes);
-            if (mask.getByte(j) == 0) {
-                mask.setByte(j, (byte) 1);
-                done += 1;
+        if (in.hasMask()) {
+            inMask = in.getMask(0);
+            nEffNodes = 0;
+            for (long i = 0; i < nNodes; i++)
+                if (inMask.getBoolean(i))
+                    nEffNodes += 1;
+            int done = 0;
+            if (sampleSize < nEffNodes / 2)
+                while (done < sampleSize) {
+                    long i = (long) (Math.random() * nNodes);
+                    if (!mask.getBoolean(i) &&  inMask.getBoolean(i)) {
+                        mask.setBoolean(i, true);
+                        done += 1;
+                    }
+                }
+            else {
+                for (long i = 0; i < nNodes; i++)
+                    mask.setBoolean(i, inMask.getBoolean(i));
+                while (done < nEffNodes - sampleSize) {
+                    long i = (long) (Math.random() * nNodes);
+                    if (mask.getBoolean(i)) {
+                        mask.setBoolean(i, false);
+                        done += 1;
+                    }
+                }
             }
         }
-        IrregularField out = new IrregularField(sampleSize);
-        if (in.hasCoords()) {
-            TimeData inTimeCoords = in.getCoords();
-            TimeData outTimeCoords = new TimeData(DataArrayType.FIELD_DATA_FLOAT);
-            for (int it = 0; it < inTimeCoords.getNSteps(); it++) {
-                FloatLargeArray inCrds = (FloatLargeArray) inTimeCoords.getValues().get(it);
-                FloatLargeArray outCrds = new FloatLargeArray(3 * sampleSize);
-                for (long i = 0, l = 0; i < nNodes; i++)
-                    if (mask.get(i) != 0) {
-                        LargeArrayUtils.arraycopy(inCrds, 3 * i, outCrds, 3 * l, 3);
-                        l += 1;
+        else {
+            int done = 0;
+            if (sampleSize < nNodes / 2)
+                while (done < sampleSize) {
+                    long i = (long) (Math.random() * nNodes);
+                    if (!mask.getBoolean(i)) {
+                        mask.setBoolean(i, true);
+                        done += 1;
                     }
-                outTimeCoords.setValue(outCrds, inTimeCoords.getTime(it));
+                }
+            else {
+                for (long i = 0; i < nNodes; i++)
+                    mask.setBoolean(i, true);
+                while (done < nEffNodes - sampleSize) {
+                    long i = (long) (Math.random() * nNodes);
+                    if (mask.getBoolean(i)) {
+                        mask.setBoolean(i, false);
+                        done += 1;
+                    }
+                }
             }
-            out.setCoords(outTimeCoords);
-        } else if (!(in instanceof RegularField))
+        }
+            
+        IrregularField out = new IrregularField(sampleSize);
+        if (in.hasCoords())
+            out.setCoords(sample(in.getCoords(), sampleSize, 3, mask));
+        else if (!(in instanceof RegularField))
             return null;
         else {
             RegularField rIn = (RegularField) in;
@@ -113,11 +167,11 @@ public class FieldSample
                 }
             out.setCoords(outCrds, 0);
         }
-        FloatLargeArray d = new FloatLargeArray(sampleSize);
-        if (sampleComponents) {
-            
-        }
+        if (sampleComponents) 
+            for (DataArray component : in.getComponents()) 
+                out.addComponent(sample(component, sampleSize, mask));
         else {
+            FloatLargeArray d = new FloatLargeArray(sampleSize);
             for (long i = 0; i < sampleSize; i++)
                 d.setFloat(i, i);
             out.addComponent(DataArray.create(d, 1, "dummy"));
