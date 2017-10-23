@@ -119,6 +119,7 @@ public class SeedPoints
     protected int[] currentSeedDims;
     protected float[] rawSeedCoords;
     protected float[] seedCoords;
+    protected float[] fieldSeedCoords;
     
     protected OpenBranchGroup seedPointsGroup = new OpenBranchGroup();
     

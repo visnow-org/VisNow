@@ -47,7 +47,6 @@ import pl.edu.icm.jscic.IrregularField;
 import pl.edu.icm.jscic.RegularField;
 import pl.edu.icm.jscic.TimeData;
 import pl.edu.icm.jscic.dataarrays.DataArray;
-import pl.edu.icm.jscic.dataarrays.DataArrayType;
 
 /**
  *

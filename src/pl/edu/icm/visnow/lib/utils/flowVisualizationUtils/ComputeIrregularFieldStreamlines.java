@@ -129,6 +129,8 @@ public class ComputeIrregularFieldStreamlines extends StreamlinesCore
     public void setStartPoints()
     {   
         startField = startPoints.getSeedField();
+        if (startField == null || startField.getCoords(0) == null)
+            return;
         float[] tmpStartCoords;
         if (startField instanceof RegularField && !startField.hasCoords())
             tmpStartCoords = ((RegularField)startField).getCoordsFromAffine().getData();

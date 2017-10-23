@@ -144,15 +144,14 @@ public class ColorMapper
         return bc[0] << 16 | bc[1] << 8 | bc[2] | 0x7f << 24;
     }
     
-    public static byte[] modByteColorSaturationValue(float[] data, float mlow, float mup, float d, boolean modSat, byte[] col)
+    public static byte[] modByteColorSaturationValue(float[] data, float low, float mlow, float mup, float d, boolean modSat, byte[] col)
     {
         byte[] colors = new byte[4];
         colors[3] = (byte)0xff;
-        int r, g, b;
         double u;
         int vl = data.length;
         if (vl == 1)
-            u = data[0];
+            u = data[0] - low;
         else {
             u = 0;
             for (int j = 0; j < vl; j++)
@@ -160,32 +159,31 @@ public class ColorMapper
             u = mlow + d * sqrt(u);
         }
         u = max(mlow, min(mup, u));
-        r = 0xff & col[0];
-        g = 0xff & col[1];
-        b = 0xff & col[2];
-        for (int j = 0; j < 3; j++)
-            if (modSat) {
-                int m = Math.max(Math.max(r, g), b);
-                colors[0] = (byte) (0xff & (int) (m - u * (m - r)));
-                colors[1] = (byte) (0xff & (int) (m - u * (m - g)));
-                colors[2] = (byte) (0xff & (int) (m - u * (m - b)));
-            } else if (u <= 1) {
-                colors[0] = (byte) (0xff & (int) (u * r));
-                colors[1] = (byte) (0xff & (int) (u * g));
-                colors[2] = (byte) (0xff & (int) (u * b));
-            } else {
-                double w = Math.min(1, Math.max(0, 2 - u));
-                colors[0] = (byte) (0xff & (int) (255 - w * (255 - r)));
-                colors[1] = (byte) (0xff & (int) (255 - w * (255 - g)));
-                colors[2] = (byte) (0xff & (int) (255 - w * (255 - b)));
+        
+        int[] c = new int[] {0xff & col[0], 0xff & col[1], 0xff & col[2]};
+        if (modSat) {
+            int m = 0;
+            for (int i = 0; i < 3; i++)
+                if (m < c[i])
+                    m = c[i];
+            for (int i = 0; i < 3; i++)
+                colors[i] = (byte) (0xff & (int) (m - u * (m - c[i])));
+        }
+        else if (u <= 1)
+            for (int i = 0; i < 3; i++)
+                colors[i] = (byte) (0xff & (int) (u * c[i]));
+        else {
+            double w = Math.min(1, Math.max(0, 2 - u));
+            for (int i = 0; i < 3; i++)
+                colors[i] = (byte) (0xff & (int) (255 - w * (255 - c[i])));
             }
         return colors;
     }
     
-    public static int modIntColorSaturationValue(float[] data, float mlow, float mup, float d, boolean modSat, int c0)
+    public static int modIntColorSaturationValue(float[] data, float low, float mlow, float mup, float d, boolean modSat, int c0)
     {
         byte[] bc0 = new byte[] {(byte)(0xff & (c0 >> 16)), (byte)(0xff & (c0 >> 8)), (byte)(0xff & c0), (byte)0xff};
-        byte[] bc = modByteColorSaturationValue(data, mlow, mup, d, modSat, bc0);
+        byte[] bc = modByteColorSaturationValue(data, low, mlow, mup, d, modSat, bc0);
         return bc[0] << 16 | bc[1] << 8 | bc[2] | 0x7f << 24;
     }
     
@@ -212,7 +210,7 @@ public class ColorMapper
         byte[] colors = new byte[4];
         for (int j = 0; j < 3; j++)
             colors[j] = (byte) (0xff & (int) ((1 - blendRatio) * (0xff & col[j]) +
-                                                    blendRatio * (0xff & colorMapLUT[cIndex + j])));
+                                                   blendRatio * (0xff & colorMapLUT[cIndex + j])));
         colors[3] = (byte)0xff;
         return colors;
     }
@@ -318,10 +316,10 @@ public class ColorMapper
         if (dataMappingParams.getColorMapModification() == DataMappingParams.SAT_MAP_MODIFICATION ||
             dataMappingParams.getColorMapModification() == DataMappingParams.VAL_MAP_MODIFICATION) {
             boolean modSat = (dataMappingParams.getColorMapModification() == DataMappingParams.SAT_MAP_MODIFICATION);
-            colData = data.getComponent(modParams.getDataComponentName());
-            if (colData == null)
+            DataArray modData = data.getComponent(modParams.getDataComponentName());
+            if (modData == null)
                 return colors;
-            if (colData.getVectorLength() == 1)
+            if (modData.getVectorLength() == 1)
                 low = modParams.getDataMin();
             else
                 low = 0;
@@ -331,19 +329,19 @@ public class ColorMapper
             for (int i = 0, l = 0; i < nInd; i++, l += 4) {
                 byte[] old = new byte[4];
                 System.arraycopy(colors, 4 * i, old, 0, 4);
-                System.arraycopy(modByteColorSaturationValue(colData.getFloatElement(indices[i]), mlow, mup, d, modSat, old), 0,
+                System.arraycopy(modByteColorSaturationValue(modData.getFloatElement(indices[i]), low, mlow, mup, d, modSat, old), 0,
                         colors, 4 * i, 4);
             }
         }
         if (dataMappingParams.getColorMapModification() == DataMappingParams.BLEND_MAP_MODIFICATION) {
             float blendRatio = dataMappingParams.getBlendRatio();
             cMap = dataMappingParams.getColorMap1();
-            colData = data.getComponent(cMap.getDataComponentName());
+            DataArray modData = data.getComponent(cMap.getDataComponentName());
             nColors = ColorMapManager.SAMPLING_TABLE - 1;
             for (int i = 0; i < nInd; i++) {
                 byte[] old = new byte[4];
                 System.arraycopy(colors, 4 * i, old, 0, 4);
-                System.arraycopy(blendColors(colData.getFloatElement(indices[i]), cMap, old, blendRatio), 0,
+                System.arraycopy(blendColors(modData.getFloatElement(indices[i]), cMap, old, blendRatio), 0,
                         colors, 4 * i, 4);
             }
         }
@@ -460,10 +458,10 @@ public class ColorMapper
         if ((dataMappingParams.getColorMapModification() == DataMappingParams.SAT_MAP_MODIFICATION ||
              dataMappingParams.getColorMapModification() == DataMappingParams.VAL_MAP_MODIFICATION) && modParams != null) {
             boolean modSat = (dataMappingParams.getColorMapModification() == DataMappingParams.SAT_MAP_MODIFICATION);
-            colData = data.getComponent(modParams.getDataComponentName());
-            if (colData == null)
+            DataArray modData = data.getComponent(modParams.getDataComponentName());
+            if (modData == null)
                 return colors;
-            int vl = colData.getVectorLength();
+            int vl = modData.getVectorLength();
             float low, d;
             if (vl == 1)
                 low = modParams.getDataMin();
@@ -472,10 +470,8 @@ public class ColorMapper
             float mlow = modParams.getColorComponentMin();
             float mup = modSat ? 1 : modParams.getColorComponentMax();
             d = (mup - mlow) / (modParams.getDataMax() - low);
-            int r, g, b;
-            double u;
             byte[] old = new byte[4];
-            switch (colData.getType()) {
+            switch (modData.getType()) {
             case FIELD_DATA_BYTE:
             case FIELD_DATA_LOGIC:
             case FIELD_DATA_SHORT:
@@ -485,28 +481,28 @@ public class ColorMapper
             case FIELD_DATA_STRING:
                 for (int i = 0; i < nInd; i++) {
                 System.arraycopy(colors, 4 * i, old, 0, 4);
-                System.arraycopy(modByteColorSaturationValue(colData.getFloatElement(indices[i]), mlow, mup, d, modSat, old), 0,
+                System.arraycopy(modByteColorSaturationValue(modData.getFloatElement(indices[i]), low, mlow, mup, d, modSat, old), 0,
                         colors, 4 * i, 4);
                 }
                 break;
             case FIELD_DATA_COMPLEX:
-                float[] reData = (float[]) ((ComplexDataArray) colData).getFloatRealArray().getData();
-                float[] imData = (float[]) ((ComplexDataArray) colData).getFloatImaginaryArray().getData();
+                float[] reData = (float[]) ((ComplexDataArray) modData).getFloatRealArray().getData();
+                float[] imData = (float[]) ((ComplexDataArray) modData).getFloatImaginaryArray().getData();
                 for (int i = 0; i < nInd; i++) {
                     float[] cplx = new float[]{reData[indices[i]], imData[indices[i]]};
                     System.arraycopy(colors, 4 * i, old, 0, 4);
-                    System.arraycopy(modByteColorSaturationValue(cplx, mlow, mup, d, modSat, old), 0,
+                    System.arraycopy(modByteColorSaturationValue(cplx, low, mlow, mup, d, modSat, old), 0,
                             colors, 4 * i, 4);
                 }
                 break;
             case FIELD_DATA_OBJECT:
-                ObjectLargeArray oData = (ObjectLargeArray) colData.getRawArray();
+                ObjectLargeArray oData = (ObjectLargeArray) modData.getRawArray();
                 for (int i = 0; i < nInd; i++) {
                     float[] objvals = new float[vl];
                     for (int j = 0; j < vl; j++)
                         objvals[j] = ((DataObjectInterface) oData.get(vl * indices[i] + j)).toFloat();
                     System.arraycopy(colors, 4 * i, old, 0, 4);
-                    System.arraycopy(modByteColorSaturationValue(objvals, mlow, mup, d, modSat, old), 0,
+                    System.arraycopy(modByteColorSaturationValue(objvals, low, mlow, mup, d, modSat, old), 0,
                             colors, 4 * i, 4);
                 }
                 break;
@@ -918,7 +914,7 @@ public class ColorMapper
             else
                 low = 0;
             float mlow = modParams.getColorComponentMin();
-            float mup = modParams.getColorComponentMin();
+            float mup = modParams.getColorComponentMax();
             d = (1 - mlow) / (modParams.getDataMax() - low);
             byte[] old = new byte[4];
             switch (modData.getType()) {
@@ -931,28 +927,28 @@ public class ColorMapper
             case FIELD_DATA_STRING:
                 for (int i = start, l = 4 * tStart; i < end; i++, l += 4) {
                 System.arraycopy(colors, 4 * i, old, 0, 4);
-                System.arraycopy(modByteColorSaturationValue(colData.getFloatElement(i), mlow, mup, d, modSat, old), 0,
+                System.arraycopy(modByteColorSaturationValue(modData.getFloatElement(i), low, mlow, mup, d, modSat, old), 0,
                         colors, l, 4);
                 }
                 break;
             case FIELD_DATA_COMPLEX:
-                float[] reData = (float[]) ((ComplexDataArray) colData).getFloatRealArray().getData();
-                float[] imData = (float[]) ((ComplexDataArray) colData).getFloatImaginaryArray().getData();
+                float[] reData = (float[]) ((ComplexDataArray) modData).getFloatRealArray().getData();
+                float[] imData = (float[]) ((ComplexDataArray) modData).getFloatImaginaryArray().getData();
                 for (int i = start, l = 4 * tStart; i < end; i++, l += 4) {
                     float[] cplx = new float[]{reData[i], imData[i]};
                     System.arraycopy(colors, 4 * i, old, 0, 4);
-                    System.arraycopy(modByteColorSaturationValue(cplx, mlow, mup, d, modSat, old), 0,
+                    System.arraycopy(modByteColorSaturationValue(cplx, low, mlow, mup, d, modSat, old), 0,
                             colors, l, 4);
                 }
                 break;
             case FIELD_DATA_OBJECT:
-                ObjectLargeArray oData = (ObjectLargeArray) colData.getRawArray();
+                ObjectLargeArray oData = (ObjectLargeArray) modData.getRawArray();
                 for (int i = start, l = 4 * tStart; i < end; i++, l += 4) {
                     float[] objvals = new float[vl];
                     for (int j = 0; j < vl; j++)
                         objvals[j] = ((DataObjectInterface) oData.get(vl * i + j)).toFloat();
                     System.arraycopy(colors, 4 * i, old, 0, 4);
-                    System.arraycopy(modByteColorSaturationValue(objvals, mlow, mup, d, modSat, old), 0,
+                    System.arraycopy(modByteColorSaturationValue(objvals, low, mlow, mup, d, modSat, old), 0,
                             colors, l, 4);
                 }
                 break;

@@ -45,7 +45,6 @@ import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.logging.Level;
 import javax.media.j3d.ImageComponent2D;
 import javax.media.j3d.Texture;
 import javax.media.j3d.Texture2D;
@@ -60,7 +59,6 @@ import pl.edu.icm.visnow.geometries.gui.DataMappingGUI;
 import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.render.RenderEvent;
 import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.render.RenderEventListener;
 import pl.edu.icm.visnow.lib.utils.ImageUtils;
-import pl.edu.icm.visnow.lib.utils.VisNowCallTrace;
 import pl.edu.icm.visnow.lib.utils.io.StringUtils;
 import pl.edu.icm.visnow.system.main.VisNow;
 
@@ -145,10 +143,6 @@ public class DataMappingParams
         {
             if (!active)
                 return;
-//            
-//            System.out.println("gui   "+this);
-//            VisNowCallTrace.trace(false, false);
-//            
             colormapLegendParameters.setEnabled(colorMode == COLORMAPPED &&
                 colorMapModification == NO_MAP_MODIFICATION &&
                 colorMap0.getDataComponentIndex() >= 0);
@@ -171,14 +165,12 @@ public class DataMappingParams
         public void renderExtentChanged(RenderEvent e)
         {
 //            if ((e.getSource() == parentParams) && inherited)
-//                copyValuesFrom((DataMappingParams)e.getSource());
+//                copyValuesFrom(parentParams);
         }
     };
 
     public DataMappingParams()
     {
-//        System.out.println("" + this);
-//        VisNowCallTrace.trace(false, false);
         if (VisNow.get() != null)
             continuousColorAdjustingLimit = Integer.parseInt(VisNow.get().getMainConfig().
                                                     getProperty("visnow.continuousColorAdjustingLimit"));

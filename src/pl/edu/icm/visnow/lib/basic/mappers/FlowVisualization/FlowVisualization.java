@@ -357,7 +357,7 @@ public class FlowVisualization extends OutFieldVisualizationModule
         float xt = 0;
         for (int i = 0; i < inField.getTrueNSpace(); i++) 
             xt += (extents[1][i] - extents[0][i]) * (extents[1][i] - extents[0][i]);
-        baseScale = (float)Math.sqrt(xt / 3) / avgVector;
+        baseScale = (float)Math.sqrt(xt / 3) / avgVector / 10;
     }
     
     protected void update()
