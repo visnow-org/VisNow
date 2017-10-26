@@ -59,6 +59,7 @@ import pl.edu.icm.visnow.engine.core.ParameterChangeListener;
 import pl.edu.icm.visnow.geometries.interactiveGlyphs.InteractiveGlyph;
 import pl.edu.icm.visnow.geometries.objects.Geometry2D;
 import pl.edu.icm.visnow.geometries.objects.generics.OpenBranchGroup;
+import pl.edu.icm.visnow.geometries.parameters.RenderingParams;
 import pl.edu.icm.visnow.geometries.utils.transform.LocalToWindow;
 import static pl.edu.icm.visnow.lib.utils.graphing.GraphParams.GraphPosition.*;
 import static pl.edu.icm.visnow.lib.basic.mappers.LineProbe.LineProbeShared.*;
@@ -198,7 +199,9 @@ public class LineProbe extends OutFieldVisualizationModule
                     break;   
                 case GRAPH_POSITION_STRING:
                 case INIT_MARGIN_STRING:
+                case PACK_GRAPHS_STRING:
                     graphs.setProbesPosition(parameters.get(GRAPHS_POSITION));
+                    graphs.setPackGraphs(parameters.get(PACK_GRAPHS));
                     graphs.setRelMargin(parameters.get(INIT_MARGIN) / (float)200);
                     if (outObj.getRenderingWindow() != null)
                         outObj.getRenderingWindow().refresh();
@@ -224,24 +227,17 @@ public class LineProbe extends OutFieldVisualizationModule
                 }
             }
         });
-        graphs.getGraphParams().addChangeListener(new ChangeListener() {
-            @Override
-            public void stateChanged(ChangeEvent e) {
-                if (outObj.getRenderingWindow() != null)
-                    outObj.getRenderingWindow().refresh();
-            }
-        });
         graphs.getGraphParams().addParameterChangelistener(new ParameterChangeListener()
         {
             @Override
             public void parameterChanged(String name)
             {
-                if (inField == null)
-                    return;
-                if (outObj.getRenderingWindow() != null)
+                if (inField != null && !graphs.isPacking() &&
+                    outObj.getRenderingWindow() != null)
                     outObj.getRenderingWindow().refresh();
             }
         });
+        
         SwingInstancer.swingRunAndWait(new Runnable()
         {
             @Override
@@ -252,6 +248,7 @@ public class LineProbe extends OutFieldVisualizationModule
                 computeUI.setGraphParams(graphs.getGraphParams());
                 JPanel probeGraphPanel = computeUI.getProbeGraphsPanel();
                 computeUI.remove(probeGraphPanel);
+                ui.getPresentationGUI().hideTransformPanel();
                 ui.addComputeGUI(computeUI, "Probe");
                 ui.insertAdditionalGUI(probeGraphPanel, "Graphs");
                 setPanel(ui);
@@ -274,6 +271,7 @@ public class LineProbe extends OutFieldVisualizationModule
             new Parameter<>(CLEAR_SLICES, false),
             new Parameter<>(SHOW_ACCUMULATED, false),
             new Parameter<>(SHOW_GRAPHS, true),
+            new Parameter<>(PACK_GRAPHS, false),
             new Parameter<>(GRAPHS_POSITION, RIGHT),
             new Parameter<>(POINTER_LINE, false),
             new Parameter<>(INIT_MARGIN, 5),
@@ -290,6 +288,7 @@ public class LineProbe extends OutFieldVisualizationModule
             parameters.set(CLEAR_SLICES, false);
             parameters.set(SHOW_ACCUMULATED, false);
             parameters.set(SHOW_GRAPHS, true);
+            parameters.set(PACK_GRAPHS, true);
             parameters.set(GRAPHS_POSITION, RIGHT);
             parameters.set(POINTER_LINE, false);
             parameters.set(PROBE_TYPE, GEOMETRIC);
@@ -320,8 +319,10 @@ public class LineProbe extends OutFieldVisualizationModule
         else
             setOutputValue("accumulatedOutField", new VNIrregularField(accumulatedOutField));
         prepareOutputGeometry();
+        presentationParams.getRenderingParams().setDisplayMode(RenderingParams.EDGES);
         show();
         outObj.addNode(linearProbe.getGlyph());
+        
         if (indexSlice != null)
             outObj.addNode(indexSlice.getGlyph());
         if (parameters.get(PROBE_TYPE) == GEOMETRIC) {
@@ -375,7 +376,8 @@ public class LineProbe extends OutFieldVisualizationModule
             return;
         } 
         if (change == ADD_OUT && probeField != null) {
-            accumulatedOutField = MergeIrregularField.merge(accumulatedOutField, probeField, mergeCounter, false);
+            accumulatedOutField = MergeIrregularField.merge(accumulatedOutField, 
+                                                            probeField, mergeCounter, false);
             mergeCounter += 1;
             graphs.addGraph(probeField);
             updateValueRanges();
@@ -405,6 +407,7 @@ public class LineProbe extends OutFieldVisualizationModule
             outObj.removeNode(linearProbe.getGlyph());
             if (inField.getTrueNSpace() >= 2)
                 linearProbe.setInField(inField);
+            linearProbe.getGlyph().hide();
             if (inField instanceof IrregularField) 
                 for (CellSet cs : ((IrregularField)inField).getCellSets()) 
                     cs.addGeometryData(inField.getCoords(0));

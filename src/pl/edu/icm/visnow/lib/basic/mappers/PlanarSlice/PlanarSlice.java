@@ -250,6 +250,7 @@ public class PlanarSlice extends OutFieldVisualizationModule
             {
                 computeUI = new GUI();
                 ui.addComputeGUI(computeUI);
+                ui.getPresentationGUI().hideTransformPanel();
                 setPanel(ui);
                 computeUI.setParameters(parameters);
                 computeUI.addGlyphControlPanel(planeSliceUtils.getGlyphGUI());

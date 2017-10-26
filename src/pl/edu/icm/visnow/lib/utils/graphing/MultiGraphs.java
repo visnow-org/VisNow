@@ -63,8 +63,7 @@ public class MultiGraphs
     protected boolean pointerLine = true;
     protected GraphPosition probesPosition = RIGHT;
     protected GraphParams graphParams = new GraphParams();
-
-
+    protected boolean packGraphs = false;
     private float[] minima, maxima;
     private  String[] names;
             
@@ -161,8 +160,11 @@ public class MultiGraphs
             return;
         lastIX = ix;
         lastIY = iy;
-        for (GraphDisplay graph : graphs) 
-            graph.getGraph().showTooltip(ix, iy, scrX, scrY);
+        try {
+            for (GraphDisplay graph : graphs) 
+                graph.getGraph().showTooltip(ix, iy, scrX, scrY);
+        } catch (Exception e) {
+        }
     }
     
     protected int[] probeOffset = {30, 60};
@@ -187,6 +189,7 @@ public class MultiGraphs
     
     protected int currentXPosition = 0;
     protected int currentYPosition = 0;
+    protected boolean packing = false;
     
     public void draw2D(J3DGraphics2D gr, LocalToWindow ltw, int width, int height)
     {   
@@ -194,9 +197,6 @@ public class MultiGraphs
             return;
         ltw.update();
         GraphWorld graph = graphs.get(0).getGraph();
-        int wmax = 0, hmax = 0;
-//        float sw = (.2f * width) / wmax;
-//        float sh = (.2f * height) / hmax;
         float sw = (.2f * width);
         float sh = (.2f * height);
         float s0 = sw;
@@ -219,6 +219,31 @@ public class MultiGraphs
             int rightMargin  = graph.getRightMargin();
             int graphAreaWidth  = graph.getGraphAreaWidth();
             int graphAreaHeight = graph.getGraphAreaHeight() + 5;
+            if (packGraphs) {
+                packing = true;
+                int w = graph.getGraphAreaWidth() + 5,   
+                    h = graph.getGraphAreaHeight() + 5;
+                int hGap = width / 80, vGap = height / 80;
+                switch (probesPosition) {
+                case TOP:
+                case BOTTOM:
+                    if (graphs.size() * (w + hGap) + leftMargin > width) {
+                        int dWidth = (width - leftMargin) / graphs.size() - hGap - 5 - graphAreaWidth;
+                        graphParams.setGraphWidth(graphParams.getGraphWidth() + dWidth / (float)width);
+                        graphAreaWidth += dWidth;
+                    }
+                    break;
+                case LEFT:
+                case RIGHT:
+                    if (graphs.size() * (h + vGap) + topMargin > height) {
+                        int dHeight = (height - topMargin) / graphs.size() - vGap - 5 - graphAreaHeight;
+                        graphParams.setGraphHeight(graphParams.getGraphHeight() + dHeight / (float)height);
+                        graphAreaHeight += dHeight;
+                    }
+                    break;
+                }   
+                packing = false;
+            }
             switch (probesPosition) {
             case TOP:
                 currentXPosition = leftMargin + width / 256;
@@ -275,11 +300,21 @@ public class MultiGraphs
             graph.drawColorLegend(colorLegendX, colorLegendY);
         }
     }
+
+    public void setPackGraphs(boolean packGraphs)
+    {
+        this.packGraphs = packGraphs;
+    }
     
     public GraphParams getGraphParams() {
         return graphParams;
     }
 
+    public boolean isPacking()
+    {
+        return packing;
+    }
+    
     public ArrayList<GraphDisplay> getGraphs()
     {
         return graphs;

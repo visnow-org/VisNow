@@ -61,6 +61,7 @@ import static pl.edu.icm.visnow.geometries.interactiveGlyphs.InteractiveGlyph.Gl
 import pl.edu.icm.visnow.geometries.interactiveGlyphs.InteractiveGlyphGUI;
 import pl.edu.icm.visnow.geometries.interactiveGlyphs.InteractiveGlyphParams;
 import pl.edu.icm.visnow.lib.utils.field.subsetting.FieldSubset;
+import pl.edu.icm.visnow.lib.utils.interpolation.FieldPosition;
 import pl.edu.icm.visnow.lib.utils.slicing.SliceOperation;
 /**
  *
@@ -310,9 +311,36 @@ public class BasicPlanarSlice {
         sliceField = FieldSubset.cleanField(tmpField);
         if (sliceField == null || sliceField.getNNodes() == 0)
             return null;
-        sliceField.addComponent(DataArray.create(new ObjectLargeArray(splitter.getNewNodesArray()), 1, "node positions", "", null));
-            for (CellSet cs : sliceField.getCellSets())
-                cs.generateDisplayData(sliceField.getCurrentCoords());
+        FieldPosition[] nodePositions = splitter.getNewNodesArray();
+        sliceField.addComponent(DataArray.create(new ObjectLargeArray(nodePositions), 1, "node_positions", "", null));
+        
+        int[] inDims = regularInField.getDims();
+        int nOutNodes = (int)sliceField.getNNodes();
+        float[] extendedIndices = new float[inDims.length * nOutNodes];
+        for (int i = 0; i < nOutNodes; i++) {
+            FieldPosition pos = nodePositions[i];
+            int[] nodes = pos.p;
+            float[] w = pos.t;
+            float[] res = new float[inDims.length];
+            int[][] indices= new int[nodes.length][inDims.length];
+            for (int j = 0; j < nodes.length; j++) {
+                int k = nodes[j];
+                int[] ind = indices[j];
+                for (int l = 0; l < inDims.length; l++) {
+                    ind[l] = k % inDims[l];
+                    k /= inDims[l];
+                }
+            }
+            for (int j = 0; j < inDims.length; j++) {
+                res[j] = 0;
+                for (int k = 0; k < nodes.length; k++)
+                    res[j] += w[k] * indices[k][j];
+            }
+            System.arraycopy(res, 0, extendedIndices, inDims.length * i, res.length);
+        }
+        sliceField.addComponent(DataArray.create(extendedIndices, inDims.length, "seed_coords"));
+        for (CellSet cs : sliceField.getCellSets())
+            cs.generateDisplayData(sliceField.getCurrentCoords());
         return sliceField;
     }
     

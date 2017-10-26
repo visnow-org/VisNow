@@ -454,15 +454,15 @@ public class MainWindow extends javax.swing.JFrame
         editMenu.setText("Edit"); // NOI18N
         editMenu.addMenuListener(new javax.swing.event.MenuListener()
         {
-            public void menuCanceled(javax.swing.event.MenuEvent evt)
+            public void menuSelected(javax.swing.event.MenuEvent evt)
             {
+                editMenuMenuSelected(evt);
             }
             public void menuDeselected(javax.swing.event.MenuEvent evt)
             {
             }
-            public void menuSelected(javax.swing.event.MenuEvent evt)
+            public void menuCanceled(javax.swing.event.MenuEvent evt)
             {
-                editMenuMenuSelected(evt);
             }
         });
 

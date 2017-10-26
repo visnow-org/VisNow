@@ -141,7 +141,7 @@ public class ProcessSimplex {
             k0 += 1;
         zMax = min(dims[2] - 1, zMax);
         float[] vals = new float[4];
-        // loop over possible z-indices in outfield (planes z = iz cutting tetra)
+        // loop over possible z-indices in outfield (planes z = i cutting tetra)
         zLoop:
         for (int iz = k0; iz <= zMax; iz++) {
             for (int p = 0; p < 4; p++)
@@ -149,10 +149,10 @@ public class ProcessSimplex {
             CellType[] sliceNodes = slice[4][simplexCode(vals)];
             if (sliceNodes == null || sliceNodes.length < 3)
                 continue;
-            // computing triangle (or triangles) forming slice of the tetra and z=iz plane
+            // computing triangle (or triangles) forming slice of the tetra and z=i plane
             // slice nodes are vertices of the triangle or quad, 
-            // sliceVertsBaryCoords[iDataArray] is a vector of coefficients of the iDataArray-th node as linear combinations of original coords
-            // sliceVertsPlaneCoords[iDataArray] contains xy coordinates of the iDataArray-th node
+            // sliceVertsBaryCoords[i] is a vector of coefficients of the i-th node as linear combinations of original coords
+            // sliceVertsPlaneCoords[i] contains xy coordinates of the i-th node
             int nTri = 1;
             if (sliceNodes.length == 4)
                 nTri = 2;
@@ -296,7 +296,7 @@ public class ProcessSimplex {
     }
 
     /**
-     * finds grid points inside tetra and interpolates inData to these points storing results in outData
+     * finds grid points inside triangle and interpolates inData to these points storing results in outData
      * @param nodes nodes of processed triangle
      * @param index index to cell data valid when cell data are interpolated
      */

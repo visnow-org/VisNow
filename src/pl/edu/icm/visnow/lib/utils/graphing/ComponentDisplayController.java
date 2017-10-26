@@ -282,6 +282,7 @@ public class ComponentDisplayController extends javax.swing.JPanel {
         }
         if (selectedComponents == null || selectedComponents.length == 0 && n > 0) {
             componentTableModel.setSelectedRow(0);
+            componentTable.setRowSelectionInterval(0, 0);
             data[0].setDisplayed(true);
         }
         if (params != null)

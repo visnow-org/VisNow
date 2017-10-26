@@ -484,6 +484,11 @@ public class PresentationGUI extends javax.swing.JPanel
     {
         transformGUI.setSigTrans(sigTrans);
     }
+    
+    public void hideTransformPanel()
+    {
+        extendedTabbedPane.removeTabAt(2);
+    }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JScrollPane cellSetPanel;

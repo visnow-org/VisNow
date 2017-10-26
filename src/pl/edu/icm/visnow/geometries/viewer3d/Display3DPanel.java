@@ -2681,7 +2681,8 @@ public class Display3DPanel
     @Override
     public void refresh()
     {
-        forceRender();
+        canvas.getView().repaint();
+//        forceRender();
     }
 
     public LocalToWindow getLocToWin()
