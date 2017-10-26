@@ -262,6 +262,7 @@ public class MultiGraphs
                 currentYPosition = graphAreaHeight + topMargin + height / 256;
                 break;
             }
+            graph.prepareGraph(gr, width, height);
             int w = graph.getGraphAreaWidth() + 5, 
                 h = graph.getGraphAreaHeight() + 5;
             int ix = 0, iy = 0, hGap = width / 80, vGap = height / 80;

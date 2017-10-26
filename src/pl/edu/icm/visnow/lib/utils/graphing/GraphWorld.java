@@ -42,6 +42,7 @@ package pl.edu.icm.visnow.lib.utils.graphing;
 import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.FontMetrics;
+import java.awt.Graphics2D;
 import java.awt.RenderingHints;
 import java.awt.geom.GeneralPath;
 import javax.media.j3d.J3DGraphics2D;
@@ -419,7 +420,7 @@ public class GraphWorld  extends Geometry2D {
         new TransientInfoFrame().show(scrX, scrY, 200, 1 + values.length, strB.toString());
     }
 
-    private void prepareGraph()
+    void prepareGraph(Graphics2D gr, int width, int height)
     {
         if (params.getDisplayedData() == null || params.getDisplayedData().length < 1)
             return;
@@ -488,13 +489,13 @@ public class GraphWorld  extends Geometry2D {
         graphAreaX = origX - leftMargin;
         graphAreaY= origY - graphHeight - topMargin;
     }
-    
-    public void updateGraph()
-    {
-        updateDisplayedArguments();
-        updateDisplayedValues();
-        prepareGraph();
-    }
+//    
+//    public void updateGraph()
+//    {
+//        updateDisplayedArguments();
+//        updateDisplayedValues();
+//        prepareGraph(width, height);
+//    }
     
     public int[] getBackgroundDims()
     {
@@ -701,7 +702,7 @@ public class GraphWorld  extends Geometry2D {
                   RenderingHints.VALUE_RENDER_QUALITY);
         this.width  = width;
         this.height = height;
-        prepareGraph();
+        prepareGraph(gr, width, height);
         drawBackground();
         if (values != null && values.length > 0 &&
             args != null && args.length > 1) {
