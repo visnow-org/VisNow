@@ -54,6 +54,7 @@ import pl.edu.icm.visnow.geometries.objects.generics.OpenShape3D;
 import pl.edu.icm.visnow.geometries.parameters.ComponentColorMap;
 import pl.edu.icm.visnow.geometries.utils.ColorMapper;
 import pl.edu.icm.visnow.lib.utils.field.RegularFieldToIrregularField;
+import static pl.edu.icm.visnow.lib.utils.interpolation.SubsetGeometryComponents.*;
 
 /**
  *
@@ -409,17 +410,27 @@ public class IndexSlice1D {
             }
             for (int i = 0; i < 3; i++) {
                 sliceAffine[0][i] = affine[axis][i];
-                if (inField.getDims().length == 2)
-                    if (axis == 0)
+                if (inField.getDims().length == 2) 
+                    switch (axis) {
+                    case 0:
                         sliceAffine[3][i] = affine[3][i] + sliceCrds[1] * affine[1][i];
-                    else
+                        break;
+                    case 1:
                         sliceAffine[3][i] = affine[3][i] + sliceCrds[0] * affine[0][i];
-                else if (axis == 0)
-                    sliceAffine[3][i] = affine[3][i] + sliceCrds[1] * affine[1][i] + sliceCrds[2] * affine[2][i];
-                else if (axis == 1)
-                    sliceAffine[3][i] = affine[3][i] + sliceCrds[0] * affine[0][i] + sliceCrds[2] * affine[2][i];
-                else
-                    sliceAffine[3][i] = affine[3][i] + sliceCrds[0] * affine[0][i] + sliceCrds[1] * affine[1][i];
+                        break;
+                }
+                else  
+                    switch (axis) {
+                    case 0:
+                        sliceAffine[3][i] = affine[3][i] + sliceCrds[1] * affine[1][i] + sliceCrds[2] * affine[2][i];
+                        break;
+                    case 1:
+                        sliceAffine[3][i] = affine[3][i] + sliceCrds[0] * affine[0][i] + sliceCrds[2] * affine[2][i];
+                        break;
+                    case 2:
+                        sliceAffine[3][i] = affine[3][i] + sliceCrds[0] * affine[0][i] + sliceCrds[1] * affine[1][i];
+                        break;
+                    }
             }
             outField.setAffine(sliceAffine);
             outField.setCoords(outField.getCoordsFromAffine(), 0);
@@ -432,7 +443,14 @@ public class IndexSlice1D {
                                        (outC[3 * i + 1] - outC[3 * i - 2]) * (outC[3 * i + 1] - outC[3 * i - 2]) +
                                        (outC[3 * i + 2] - outC[3 * i - 1]) * (outC[3 * i + 2] - outC[3 * i - 1])) +
                                        outT[i - 1];
-        outField.addComponent(DataArray.create(outT, 1, "probe_line_coord"));
+        outField.addComponent(DataArray.create(outT, 1, LINE_SLICE_COORDS));
+        int nDim = inField.getDims().length;
+        float[] indexCoords = new float[nDim * nOutNodes];
+        for (int i = 0, l = 0; i < nOutNodes; i++) 
+            for (int j = 0; j < nDim; j++, l++) 
+                indexCoords[l] = j == axis ? i : sliceCrds[j];
+        outField.addComponent(DataArray.create(indexCoords, nDim, INDEX_COORDS));
+        
         return outField;
     }
     

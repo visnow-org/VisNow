@@ -29,6 +29,7 @@ import static pl.edu.icm.visnow.geometries.interactiveGlyphs.InteractiveGlyph.Gl
 import pl.edu.icm.visnow.geometries.interactiveGlyphs.InteractiveGlyphGUI;
 import pl.edu.icm.visnow.geometries.interactiveGlyphs.InteractiveGlyphParams;
 import pl.edu.icm.visnow.lib.utils.interpolation.FieldPosition;
+import static pl.edu.icm.visnow.lib.utils.interpolation.SubsetGeometryComponents.*;
 /**
  *
  * @author know (Krzysztof S. Nowinski (know@icm.edu.pl)
@@ -474,8 +475,13 @@ public class BasicLineProbe implements LineProbeInterface
         for (DataArray inDA : inField.getComponents()) 
             if (inDA.isNumeric())
                outField.addComponent(FieldPosition.interpolate(nodePositions, inDA));
-        outField.addComponent(DataArray.create(outT, 1, "probe_line_coord"));
-        outField.addComponent(DataArray.create(new ObjectLargeArray(nodePositions), 1, "node_positions", "", null));
+        outField.addComponent(DataArray.create(outT, 1, LINE_SLICE_COORDS));
+        outField.addComponent(DataArray.create(new ObjectLargeArray(nodePositions), 1, NODE_POSITIONS));
+        if (inField instanceof RegularField)
+        outField.addComponent(
+                DataArray.create(
+                        FieldPosition.interpolateToIndices(nodePositions, dims), 
+                        dims.length, INDEX_COORDS));
         sliceField = outField;  
         return outField;  
         
@@ -569,18 +575,6 @@ public class BasicLineProbe implements LineProbeInterface
         return sliceField;
     }
     
-    protected final void updateSlice()
-    {
-        if (inField instanceof IrregularField) 
-            sliceField = probeIrregularField();
-        else if (inField.hasCoords()) 
-            sliceField = probeRegularField();
-        else 
-            sliceField = probeAffineField();
-        
-        fireStateChanged();
-    }
-    
     public static IrregularField remove(IrregularField accumulatedField, IrregularField removedField, boolean separate)
     {
         if (accumulatedField == null || removedField == null || accumulatedField.getNNodes() <= removedField.getNNodes())
@@ -659,6 +653,11 @@ public class BasicLineProbe implements LineProbeInterface
         return sliceField;
     }
     
+    protected final void updateSlice()
+    {
+        probeField();
+        fireStateChanged();
+    }
     
     @Override
     public void setInField(Field inField)

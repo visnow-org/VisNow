@@ -64,13 +64,15 @@ import pl.edu.icm.jscic.cells.RegularHex;
 import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.jscic.utils.MatrixMath;
 import pl.edu.icm.visnow.lib.utils.interpolation.FieldPosition;
+import static pl.edu.icm.visnow.lib.utils.interpolation.SubsetGeometryComponents.*;
 /**
  *
  * @author know (Krzysztof S. Nowinski (know@icm.edu.pl)
  * Warsaw University, Interdisciplinary Centre
  * for Mathematical and Computational Modelling)
  */
-public class FieldLineProbe {
+public class FieldLineProbe 
+{
 
     protected IrregularField inIrregularField;
     protected RegularField inRegularField;
@@ -381,33 +383,14 @@ public class FieldLineProbe {
         for (DataArray inDA : inField.getComponents()) 
             if (inDA.isNumeric())
                outField.addComponent(FieldPosition.interpolate(nodePositions, inDA));
-        outField.addComponent(DataArray.create(new FloatLargeArray(t), 1, "t", "", null));
-        outField.addComponent(DataArray.create(new ObjectLargeArray(nodePositions), 1, "node_positions", "", null));
+        outField.addComponent(DataArray.create(new FloatLargeArray(t), 1, LINE_SLICE_COORDS));
+        outField.addComponent(DataArray.create(new ObjectLargeArray(nodePositions), 1, NODE_POSITIONS));
         if (inField instanceof RegularField) {
             int[] inDims = inRegularField.getDims();
-            float[] extendedIndices = new float[inDims.length * nOutNodes];
-            for (int i = 0; i < nOutNodes; i++) {
-                FieldPosition pos = nodePositions[i];
-                int[] nodes = pos.p;
-                float[] w = pos.t;
-                float[] res = new float[inDims.length];
-                int[][] indices= new int[nodes.length][inDims.length];
-                for (int j = 0; j < nodes.length; j++) {
-                    int k = nodes[j];
-                    int[] ind = indices[j];
-                    for (int l = 0; l < inDims.length; l++) {
-                        ind[l] = k % inDims[l];
-                        k /= inDims[l];
-                    }
-                }
-                for (int j = 0; j < inDims.length; j++) {
-                    res[j] = 0;
-                    for (int k = 0; k < nodes.length; k++)
-                        res[j] += w[k] * indices[k][j];
-                }
-                System.arraycopy(res, 0, extendedIndices, inDims.length * i, res.length);
-            }
-            outField.addComponent(DataArray.create(extendedIndices, inDims.length, "seed_coords"));
+            outField.addComponent(
+                    DataArray.create(
+                            FieldPosition.interpolateToIndices(nodePositions, inDims), 
+                            inDims.length, INDEX_COORDS));
         }
         return outField;
     }

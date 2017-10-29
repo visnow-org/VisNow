@@ -140,7 +140,7 @@ public class GraphDisplay implements Comparable
                 anchorY = graphRect[1];
                 break;
             case LEFT:
-                anchorX = graphRect[2];
+                anchorX = graphRect[0] + graphRect[2];
                 anchorY = graphRect[1] + graphRect[3] / 2;
                 break;
             case RIGHT:

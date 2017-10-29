@@ -440,19 +440,19 @@ public class FieldPosition implements DataObjectInterface, Comparable
     {
         int nDims = dims.length;
         float[] indices = new float[nDims * nodes.length];
-        for (int i = 0; i < nodes.length; i++)
+        for (int i = 0; i < nodes.length; i++) {
+            float[] ndx = new float[nDims];
+            Arrays.fill(ndx, 0);
+            float[] t = nodes[i].t;
+            int[] p = nodes[i].p;
+            long[] lp  = nodes[i].lp;
+            long k;
             for (int j = 0; j < nDims; j++) { 
-                float[] ndx = new float[nDims];
-                
-                float[] t = nodes[i].t;
-                int[] p = nodes[i].p;
-                long[] lp  = nodes[i].lp;
-                long k;
                 for (int l = 0; l < t.length; l++) {
                     if (p != null)
-                        k = p[i];
+                        k = p[l];
                     else
-                        k = lp[i];
+                        k = lp[l];
                     for (int m = 0; m < nDims; m++) {
                         ndx[m] += (int)(k % dims[m]) * t[l];
                         k /= dims[m];
@@ -460,6 +460,7 @@ public class FieldPosition implements DataObjectInterface, Comparable
                 }
                 System.arraycopy(ndx, 0, indices, nDims * i, nDims);
             }
+        }
         return indices;
     }
 }

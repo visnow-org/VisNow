@@ -197,6 +197,7 @@ public class MultiGraphs
             return;
         ltw.update();
         GraphWorld graph = graphs.get(0).getGraph();
+        graph.prepareGraph(gr, width, height);
         float sw = (.2f * width);
         float sh = (.2f * height);
         float s0 = sw;
@@ -262,7 +263,6 @@ public class MultiGraphs
                 currentYPosition = graphAreaHeight + topMargin + height / 256;
                 break;
             }
-            graph.prepareGraph(gr, width, height);
             int w = graph.getGraphAreaWidth() + 5, 
                 h = graph.getGraphAreaHeight() + 5;
             int ix = 0, iy = 0, hGap = width / 80, vGap = height / 80;

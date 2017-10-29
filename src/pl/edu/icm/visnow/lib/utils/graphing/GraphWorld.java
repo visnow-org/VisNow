@@ -489,13 +489,6 @@ public class GraphWorld  extends Geometry2D {
         graphAreaX = origX - leftMargin;
         graphAreaY= origY - graphHeight - topMargin;
     }
-//    
-//    public void updateGraph()
-//    {
-//        updateDisplayedArguments();
-//        updateDisplayedValues();
-//        prepareGraph(width, height);
-//    }
     
     public int[] getBackgroundDims()
     {

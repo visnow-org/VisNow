@@ -430,14 +430,10 @@ public class LineProbe extends OutFieldVisualizationModule
             change = TRANSFORM;
             newGraphedFieldSet = false;
         }
-        if (inField instanceof IrregularField)
-            probeField = linearProbe.probeIrregularField();
-        else {
-            if (parameters.get(PROBE_TYPE) == INDEX)
-                probeField = indexSlice.irregularSlice();
-            else
-                probeField = linearProbe.getSliceField();
-        }
+        if (inField instanceof RegularField && parameters.get(PROBE_TYPE) == INDEX)
+            probeField = indexSlice.irregularSlice();
+        else
+            probeField = linearProbe.probeField();
 
         if (!newGraphedFieldSet && probeField != null) {
             computeUI.setGraphedField(probeField);
