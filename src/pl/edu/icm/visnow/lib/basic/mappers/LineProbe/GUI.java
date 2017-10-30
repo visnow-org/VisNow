@@ -107,7 +107,6 @@ public class GUI extends javax.swing.JPanel
         jLabel3 = new javax.swing.JLabel();
         jLabel4 = new javax.swing.JLabel();
         graphWidthSlider = new javax.swing.JSlider();
-        packGraphsBox = new javax.swing.JCheckBox();
         jPanel3 = new javax.swing.JPanel();
         jTabbedPane1 = new javax.swing.JTabbedPane();
         probePane = new javax.swing.JPanel();
@@ -253,21 +252,6 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         gridBagConstraints.insets = new java.awt.Insets(5, 11, 5, 0);
         multiGraphPanel.add(graphWidthSlider, gridBagConstraints);
-
-        packGraphsBox.setText("pack graphs on margin"); // NOI18N
-        packGraphsBox.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
-                packGraphsBoxActionPerformed(evt);
-            }
-        });
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 5;
-        gridBagConstraints.gridwidth = 2;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        multiGraphPanel.add(packGraphsBox, gridBagConstraints);
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
         gridBagConstraints.gridy = 6;
@@ -279,8 +263,8 @@ public class GUI extends javax.swing.JPanel
 
         probePane.setLayout(new java.awt.GridBagLayout());
 
-        glyphControlPanel.setMinimumSize(new java.awt.Dimension(180, 290));
-        glyphControlPanel.setPreferredSize(new java.awt.Dimension(250, 320));
+        glyphControlPanel.setMinimumSize(new java.awt.Dimension(180, 370));
+        glyphControlPanel.setPreferredSize(new java.awt.Dimension(250, 400));
         glyphControlPanel.setLayout(new java.awt.BorderLayout());
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
@@ -476,11 +460,6 @@ public class GUI extends javax.swing.JPanel
             parameters.set(INIT_MARGIN, initMarginSlider.getValue());
     }//GEN-LAST:event_initMarginSliderStateChanged
 
-    private void packGraphsBoxActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_packGraphsBoxActionPerformed
-    {//GEN-HEADEREND:event_packGraphsBoxActionPerformed
-        parameters.set(PACK_GRAPHS, packGraphsBox.isSelected());
-    }//GEN-LAST:event_packGraphsBoxActionPerformed
-
     private void graphWidthSliderStateChanged(javax.swing.event.ChangeEvent evt)//GEN-FIRST:event_graphWidthSliderStateChanged
     {//GEN-HEADEREND:event_graphWidthSliderStateChanged
         if (!graphWidthSlider.getValueIsAdjusting() && graphParams != null)
@@ -536,7 +515,6 @@ public class GUI extends javax.swing.JPanel
     private javax.swing.JPanel jPanel5;
     private javax.swing.JTabbedPane jTabbedPane1;
     private javax.swing.JPanel multiGraphPanel;
-    private javax.swing.JCheckBox packGraphsBox;
     private javax.swing.JRadioButton pointerLinesButton;
     private javax.swing.JComboBox<String> positionCombo;
     private javax.swing.JPanel probeGraphsPanel;

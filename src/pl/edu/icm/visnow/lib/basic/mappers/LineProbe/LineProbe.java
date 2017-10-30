@@ -271,7 +271,7 @@ public class LineProbe extends OutFieldVisualizationModule
             new Parameter<>(CLEAR_SLICES, false),
             new Parameter<>(SHOW_ACCUMULATED, false),
             new Parameter<>(SHOW_GRAPHS, true),
-            new Parameter<>(PACK_GRAPHS, false),
+            new Parameter<>(PACK_GRAPHS, true),
             new Parameter<>(GRAPHS_POSITION, RIGHT),
             new Parameter<>(POINTER_LINE, false),
             new Parameter<>(INIT_MARGIN, 5),

@@ -58,6 +58,8 @@ import javax.swing.table.DefaultTableModel;
 import javax.swing.table.TableColumnModel;
 import pl.edu.icm.jscic.DataContainer;
 import pl.edu.icm.jscic.dataarrays.DataArray;
+import static pl.edu.icm.visnow.lib.utils.interpolation.SubsetGeometryComponents.INDEX_COORDS;
+import static pl.edu.icm.visnow.lib.utils.interpolation.SubsetGeometryComponents.NODE_POSITIONS;
 
 /**
  *
@@ -224,6 +226,15 @@ public class ComponentDisplayController extends javax.swing.JPanel {
         double r = (v - da.getPreferredMinValue()) / (da.getPreferredMaxValue() - da.getPreferredMinValue());
         return (float) (da.getPreferredPhysMinValue() + r * (da.getPreferredPhysMaxValue() - da.getPreferredPhysMinValue()));
     }
+    
+    private boolean skip(DataArray da)
+    {
+        if (da.isNumeric())
+            return false;
+        String name = da.getName();
+        return (name.equalsIgnoreCase(NODE_POSITIONS) || 
+                name.equalsIgnoreCase(INDEX_COORDS));
+    }
 
     public void setInField(DataContainer inField)
     {
@@ -246,7 +257,7 @@ public class ComponentDisplayController extends javax.swing.JPanel {
         boolean initSel = false;
         for (int i = 0; i < inData.size(); i++) {
             DataArray dta = inData.get(i);
-            if (!dta.isNumeric())
+            if (skip(dta))
                 continue;
             indices[n] = i;
             for (String selectedComponent : selectedComponents)
@@ -265,7 +276,7 @@ public class ComponentDisplayController extends javax.swing.JPanel {
             n = 0;
             for (int i = 0; i < inData.size(); i++) {
                 DataArray dta = inData.get(i);
-                if (!dta.isNumeric())
+                if (skip(dta))
                     continue;
                 colors[n] = defaultColors[n % defaultColors.length];
                 componentTableModel.addRow(new Object[]{dta.getName(), 

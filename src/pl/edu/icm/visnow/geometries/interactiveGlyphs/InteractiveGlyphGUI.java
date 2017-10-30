@@ -222,7 +222,7 @@ public class InteractiveGlyphGUI extends javax.swing.JPanel
         add(initOrientationPanel, gridBagConstraints);
 
         rotationsPanel.setBorder(BorderFactory.createTitledBorder("rotations (in local coordinate system)"));
-        rotationsPanel.setMinimumSize(new Dimension(190, 37));
+        rotationsPanel.setMinimumSize(new Dimension(190, 47));
         rotationsPanel.setPreferredSize(new Dimension(220, 50));
         rotationsPanel.setLayout(new GridBagLayout());
 
@@ -271,7 +271,7 @@ public class InteractiveGlyphGUI extends javax.swing.JPanel
         glyphScaleSlider.setPaintTicks(true);
         glyphScaleSlider.setBorder(BorderFactory.createTitledBorder("glyph scale"));
         glyphScaleSlider.setMaximumSize(new Dimension(32767, 65));
-        glyphScaleSlider.setMinimumSize(new Dimension(36, 48));
+        glyphScaleSlider.setMinimumSize(new Dimension(36, 55));
         glyphScaleSlider.setOpaque(false);
         glyphScaleSlider.setPreferredSize(new Dimension(200, 60));
         glyphScaleSlider.addChangeListener(new ChangeListener()

@@ -243,6 +243,7 @@ public class MultiGraphs
                     }
                     break;
                 }   
+                graph.prepareGraph(gr, width, height);
                 packing = false;
             }
             switch (probesPosition) {
