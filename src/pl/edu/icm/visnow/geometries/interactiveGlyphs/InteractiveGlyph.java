@@ -39,6 +39,7 @@
 
 package pl.edu.icm.visnow.geometries.interactiveGlyphs;
 
+import javax.media.j3d.Node;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
 import pl.edu.icm.jscic.Field;
 import pl.edu.icm.visnow.engine.core.ParameterChangeListener;
@@ -58,6 +59,8 @@ public class InteractiveGlyph extends OpenBranchGroup
 {
     public static enum GlyphType {BOX, PLANE, LINE, SPHERE, CIRCLE, RECTANGLE, POINT, PLANAR_LINE};
     
+    protected OpenBranchGroup intermediate = new OpenBranchGroup();
+    protected Node additionalGeometry =  null;
     protected Glyph glyph;
     protected InteractiveGlyphParams params = new InteractiveGlyphParams(this);
     protected InteractiveGlyphGUI computeUI = new InteractiveGlyphGUI();
@@ -67,6 +70,8 @@ public class InteractiveGlyph extends OpenBranchGroup
         setName("interactiveGlyph");
         glyph = new SphereGlyph(params);
         computeUI.setParams(params);
+        intermediate.setName("intermediate");
+        addChild(intermediate);
         
         params.addParameterChangelistener(new ParameterChangeListener()
         {
@@ -107,14 +112,15 @@ public class InteractiveGlyph extends OpenBranchGroup
                 break;
         }
         computeUI.setParams(params);
-        addChild(glyph);
+        intermediate.addChild(glyph);
     }
     
     public void setType(GlyphType type)
     {
         if (type == glyph.getType())
             return;
-        removeAllChildren();
+        if (glyph != null)
+            glyph.detach();
         switch (type) {
             case PLANE:
                 glyph = new PlaneGlyph(params);
@@ -141,11 +147,17 @@ public class InteractiveGlyph extends OpenBranchGroup
                 glyph = new BoxGlyph(params);
                 break;
         }
-        addChild(glyph);
         glyph.update();
+        intermediate.addChild(glyph);
         computeUI.updateWidgetVisibility();
         if (computeUI != null)
             computeUI.updateScaleSliderTitle(glyph.getScaleSliderTitle());
+    }
+    
+    public void addGeometry(Node geometry)
+    {
+        intermediate.addChild(geometry);
+        additionalGeometry = geometry;
     }
     
     public void setColors(boolean dark)
@@ -162,8 +174,13 @@ public class InteractiveGlyph extends OpenBranchGroup
     
     public void show()
     {
-        if (this.numChildren() < 1)
-            addChild(glyph);
+        try {
+            if (this.numChildren() < 1) {
+                addChild(intermediate);
+            }
+            
+        } catch (Exception e) {
+        }
     }
     
     

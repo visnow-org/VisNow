@@ -34,6 +34,7 @@ import pl.edu.icm.visnow.geometries.interactiveGlyphs.InteractiveGlyphGUI;
 import pl.edu.icm.visnow.geometries.interactiveGlyphs.InteractiveGlyphParams;
 import pl.edu.icm.visnow.geometries.parameters.DataMappingParams;
 import pl.edu.icm.visnow.geometries.utils.ColorMapper;
+import pl.edu.icm.visnow.lib.utils.VisNowCallTrace;
 import pl.edu.icm.visnow.lib.utils.interpolation.FieldPosition;
 import static pl.edu.icm.visnow.lib.utils.interpolation.SubsetGeometryComponents.*;
 /**
@@ -91,7 +92,7 @@ public class BasicLineProbe implements LineProbeInterface
         });
         probeGroup.setName("probeGroup");
         probeParentGroup.setName("probeParentGroup");
-        glyph.setName("glyph");
+        glyph.addGeometry(probeParentGroup);
     }
     
     public BasicLineProbe(DataMappingParams mapParams)
@@ -503,10 +504,10 @@ public class BasicLineProbe implements LineProbeInterface
         outField.addComponent(DataArray.create(outT, 1, LINE_SLICE_COORDS));
         outField.addComponent(DataArray.create(new ObjectLargeArray(nodePositions), 1, NODE_POSITIONS));
         if (inField instanceof RegularField)
-        outField.addComponent(
-                DataArray.create(
-                        FieldPosition.interpolateToIndices(nodePositions, dims), 
-                        dims.length, INDEX_COORDS));
+            outField.addComponent(
+                    DataArray.create(
+                            FieldPosition.interpolateToIndices(nodePositions, dims), 
+                            dims.length, INDEX_COORDS));
         sliceField = outField;  
         return outField;  
         
@@ -669,13 +670,8 @@ public class BasicLineProbe implements LineProbeInterface
     
     public IrregularField probeField()
     {
-        if (inField instanceof IrregularField) 
-            sliceField = probeIrregularField();
-        else if (inField.hasCoords()) 
-            sliceField = probeRegularField();
-        else 
-            sliceField = probeAffineField();
-        updateCurrentProbeGeometry();
+        sliceField = (inField instanceof IrregularField) ? probeIrregularField() :
+                     ((inField.hasCoords()) ? probeRegularField(): probeAffineField());
         return sliceField;
     }
     
@@ -713,7 +709,6 @@ public class BasicLineProbe implements LineProbeInterface
             glyph.setField(inField);
             direction = glyphParams.getU();
             glyph.getGlyph().setName("planar_line");
-            glyph.addChild(probeParentGroup);
             glyph.getParams().setAxis(0);
         }
         else {
@@ -721,9 +716,9 @@ public class BasicLineProbe implements LineProbeInterface
             glyph.setField(inField);
             direction = glyphParams.getW();
             glyph.getGlyph().setName("line");
-            glyph.addChild(probeParentGroup);
             glyph.getParams().setAxis(2);
         }
+        System.out.println("BasicLineProbe : 725");
         glyph.printDebugInfo();
     }
 
@@ -803,7 +798,9 @@ public class BasicLineProbe implements LineProbeInterface
             probeShape.setAppearance(app);
             probeGroup.addChild(probeShape);
             probeParentGroup.addChild(probeGroup);
+        System.out.println("BasicLineProbe : 805");
             glyph.printDebugInfo();
+            VisNowCallTrace.trace();
         }
         nUpdate += 1;
     }

@@ -258,6 +258,8 @@ public class LineProbe extends OutFieldVisualizationModule
         outObj.addNode(linearProbe.getGlyph());
         outObj.addNode(indexSlice.getGlyph());
         outObj.addGeometry2D(slicesGeometry);
+        System.out.println("LineProbe:261");
+        outObj.printDebugInfo();
     }   
 
     @Override
@@ -320,7 +322,6 @@ public class LineProbe extends OutFieldVisualizationModule
             outObj.addNode(indexSlice.getGlyph());
         if (parameters.get(PROBE_TYPE) == GEOMETRIC) {
             linearProbe.updateCurrentProbeGeometry();
-            outObj.addNode(linearProbe.getGlyph());
             linearProbe.getGlyph().show();
             if (indexSlice != null)
                 indexSlice.hide();
@@ -399,10 +400,10 @@ public class LineProbe extends OutFieldVisualizationModule
         notifyGUIs(parameters, isFromVNA() || isDifferentField, isFromVNA() || isNewField);
 
         if (isNewField) {
-            outObj.removeNode(linearProbe.getGlyph());
+//            outObj.removeNode(linearProbe.getGlyph());
             if (inField.getTrueNSpace() >= 2)
                 linearProbe.setInField(inField);
-            linearProbe.getGlyph().hide();
+//            linearProbe.getGlyph().hide();
             if (inField instanceof IrregularField) 
                 for (CellSet cs : ((IrregularField)inField).getCellSets()) 
                     cs.addGeometryData(inField.getCoords(0));
