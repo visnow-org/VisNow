@@ -109,7 +109,7 @@ public class LineProbe extends OutFieldVisualizationModule
     protected boolean updatingSlice = true;
     protected boolean newGraphedFieldSet = false;
 
-    protected BasicLineProbe linearProbe = new BasicLineProbe();
+    protected BasicLineProbe linearProbe = new BasicLineProbe(dataMappingParams);
     protected InteractiveGlyph glyph = linearProbe.getGlyph();
     protected OpenBranchGroup sliceGlyph = null;
     
@@ -199,9 +199,7 @@ public class LineProbe extends OutFieldVisualizationModule
                     break;   
                 case GRAPH_POSITION_STRING:
                 case INIT_MARGIN_STRING:
-                case PACK_GRAPHS_STRING:
                     graphs.setProbesPosition(parameters.get(GRAPHS_POSITION));
-                    graphs.setPackGraphs(parameters.get(PACK_GRAPHS));
                     graphs.setRelMargin(parameters.get(INIT_MARGIN) / (float)200);
                     if (outObj.getRenderingWindow() != null)
                         outObj.getRenderingWindow().refresh();
@@ -227,6 +225,7 @@ public class LineProbe extends OutFieldVisualizationModule
                 }
             }
         });
+        
         graphs.getGraphParams().addParameterChangelistener(new ParameterChangeListener()
         {
             @Override
@@ -259,7 +258,6 @@ public class LineProbe extends OutFieldVisualizationModule
         outObj.addNode(linearProbe.getGlyph());
         outObj.addNode(indexSlice.getGlyph());
         outObj.addGeometry2D(slicesGeometry);
-        
     }   
 
     @Override
@@ -271,7 +269,6 @@ public class LineProbe extends OutFieldVisualizationModule
             new Parameter<>(CLEAR_SLICES, false),
             new Parameter<>(SHOW_ACCUMULATED, false),
             new Parameter<>(SHOW_GRAPHS, true),
-            new Parameter<>(PACK_GRAPHS, true),
             new Parameter<>(GRAPHS_POSITION, RIGHT),
             new Parameter<>(POINTER_LINE, false),
             new Parameter<>(INIT_MARGIN, 5),
@@ -288,7 +285,6 @@ public class LineProbe extends OutFieldVisualizationModule
             parameters.set(CLEAR_SLICES, false);
             parameters.set(SHOW_ACCUMULATED, false);
             parameters.set(SHOW_GRAPHS, true);
-            parameters.set(PACK_GRAPHS, true);
             parameters.set(GRAPHS_POSITION, RIGHT);
             parameters.set(POINTER_LINE, false);
             parameters.set(PROBE_TYPE, GEOMETRIC);
@@ -305,27 +301,26 @@ public class LineProbe extends OutFieldVisualizationModule
     
     protected void doOutput()
     {
-        if (parameters.get(SHOW_ACCUMULATED) && accumulatedOutField != null)
-            outField = accumulatedOutField;
-        else
-            outField = probeField;
+        outField = accumulatedOutField;
         if (probeField == null) {
-            setOutputValue("outField", null);
+            setOutputValue("currentOutField", null);
             return;
         }
-        setOutputValue("outField", new VNIrregularField(probeField));
+        setOutputValue("currentOutField", new VNIrregularField(probeField));
         if (accumulatedOutField == null)
-            setOutputValue("accumulatedOutField", null);
+            setOutputValue("outField", null);
         else
-            setOutputValue("accumulatedOutField", new VNIrregularField(accumulatedOutField));
+            setOutputValue("outField", new VNIrregularField(accumulatedOutField));
+        
         prepareOutputGeometry();
         presentationParams.getRenderingParams().setDisplayMode(RenderingParams.EDGES);
         show();
-        outObj.addNode(linearProbe.getGlyph());
         
         if (indexSlice != null)
             outObj.addNode(indexSlice.getGlyph());
         if (parameters.get(PROBE_TYPE) == GEOMETRIC) {
+            linearProbe.updateCurrentProbeGeometry();
+            outObj.addNode(linearProbe.getGlyph());
             linearProbe.getGlyph().show();
             if (indexSlice != null)
                 indexSlice.hide();
@@ -424,7 +419,7 @@ public class LineProbe extends OutFieldVisualizationModule
             computeUI.setFieldType(inField instanceof RegularField, inField.getTrueNSpace() >= 2);
             accumulatedOutField = null;
             mergeCounter = 0;
-            setOutputValue("accumulatedOutField", null);
+            setOutputValue("outField", null);
             graphs.clearGraphs();
             lastAddedField = null;
             change = TRANSFORM;

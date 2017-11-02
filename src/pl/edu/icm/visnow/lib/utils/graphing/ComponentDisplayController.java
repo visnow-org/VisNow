@@ -229,8 +229,8 @@ public class ComponentDisplayController extends javax.swing.JPanel {
     
     private boolean skip(DataArray da)
     {
-        if (da.isNumeric())
-            return false;
+        if (!da.isNumeric())
+            return true;
         String name = da.getName();
         return (name.equalsIgnoreCase(NODE_POSITIONS) || 
                 name.equalsIgnoreCase(INDEX_COORDS));

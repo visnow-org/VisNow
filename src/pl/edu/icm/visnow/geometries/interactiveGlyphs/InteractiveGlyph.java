@@ -64,6 +64,7 @@ public class InteractiveGlyph extends OpenBranchGroup
     
     public InteractiveGlyph()
     {
+        setName("interactiveGlyph");
         glyph = new SphereGlyph(params);
         computeUI.setParams(params);
         

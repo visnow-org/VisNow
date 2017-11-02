@@ -16,9 +16,9 @@
         </input>
     </inputs>
     <outputs>
-        <output name="outField" type="pl.edu.icm.visnow.lib.types.VNIrregularField">
+        <output name="currentOutField" type="pl.edu.icm.visnow.lib.types.VNIrregularField">
         </output>
-        <output name="accumulatedOutField" type="pl.edu.icm.visnow.lib.types.VNIrregularField">
+        <output name="outField" type="pl.edu.icm.visnow.lib.types.VNIrregularField">
         </output>
         <output name="interpolatedSliceField" type="pl.edu.icm.visnow.lib.types.VNRegularField">
         </output>

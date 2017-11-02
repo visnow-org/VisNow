@@ -76,18 +76,21 @@ public class OpenBranchGroup extends BranchGroup
 
     public void printDebugInfo()
     {
-        System.out.println(getName() + ": " + this);
+        printDebugInfo(0);
+    }
+
+    public void printDebugInfo(int level)
+    {
         int n = this.numChildren();
-        System.out.println("group: " + n);
+        for (int i = 0; i < level; i++) 
+            System.out.print("  ");
+        System.out.println("branch group " + getName() + ": " + n + ((n==1)?" child":" children  "));
         for (int i = 0; i < n; i++) {
-            System.out.println("obj " + i);
             Node child = this.getChild(i);
-            if (child instanceof OpenBranchGroup) {
-                ((OpenBranchGroup) child).printDebugInfo();
-            }
-            if (child instanceof OpenBranchGroup) {
-                ((OpenBranchGroup) child).printDebugInfo();
-            }
+            if (child instanceof OpenBranchGroup) 
+                ((OpenBranchGroup) child).printDebugInfo(level + 1);
+            if (child instanceof OpenShape3D) 
+                ((OpenShape3D) child).printDebugInfo(level + 1);
         }
     }
 

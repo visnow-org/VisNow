@@ -220,32 +220,30 @@ public class MultiGraphs
             int rightMargin  = graph.getRightMargin();
             int graphAreaWidth  = graph.getGraphAreaWidth();
             int graphAreaHeight = graph.getGraphAreaHeight() + 5;
-            if (packGraphs) {
-                packing = true;
-                int w = graph.getGraphAreaWidth() + 5,   
-                    h = graph.getGraphAreaHeight() + 5;
-                int hGap = width / 80, vGap = height / 80;
-                switch (probesPosition) {
-                case TOP:
-                case BOTTOM:
-                    if (graphs.size() * (w + hGap) + leftMargin > width) {
-                        int dWidth = (width - leftMargin) / graphs.size() - hGap - 5 - graphAreaWidth;
-                        graphParams.setGraphWidth(graphParams.getGraphWidth() + dWidth / (float)width);
-                        graphAreaWidth += dWidth;
-                    }
-                    break;
-                case LEFT:
-                case RIGHT:
-                    if (graphs.size() * (h + vGap) + topMargin > height) {
-                        int dHeight = (height - topMargin) / graphs.size() - vGap - 5 - graphAreaHeight;
-                        graphParams.setGraphHeight(graphParams.getGraphHeight() + dHeight / (float)height);
-                        graphAreaHeight += dHeight;
-                    }
-                    break;
-                }   
-                graph.prepareGraph(gr, width, height);
-                packing = false;
-            }
+            packing = true;
+            int w = graph.getGraphAreaWidth() + 5,   
+                h = graph.getGraphAreaHeight() + 5;
+            int hGap = width / 80, vGap = height / 80;
+            switch (probesPosition) {
+            case TOP:
+            case BOTTOM:
+                if (graphs.size() * (w + hGap) + leftMargin > width) {
+                    int dWidth = (width - leftMargin) / graphs.size() - hGap - 5 - graphAreaWidth;
+                    graphParams.setGraphWidth(graphParams.getGraphWidth() + dWidth / (float)width);
+                    graphAreaWidth += dWidth;
+                }
+                break;
+            case LEFT:
+            case RIGHT:
+                if (graphs.size() * (h + vGap) + topMargin > height) {
+                    int dHeight = (height - topMargin) / graphs.size() - vGap - 5 - graphAreaHeight;
+                    graphParams.setGraphHeight(graphParams.getGraphHeight() + dHeight / (float)height);
+                    graphAreaHeight += dHeight;
+                }
+                break;
+            }   
+            graph.prepareGraph(gr, width, height);
+            packing = false;
             switch (probesPosition) {
             case TOP:
                 currentXPosition = leftMargin + width / 256;
@@ -264,9 +262,9 @@ public class MultiGraphs
                 currentYPosition = graphAreaHeight + topMargin + height / 256;
                 break;
             }
-            int w = graph.getGraphAreaWidth() + 5, 
-                h = graph.getGraphAreaHeight() + 5;
-            int ix = 0, iy = 0, hGap = width / 80, vGap = height / 80;
+            w = graph.getGraphAreaWidth() + 5; 
+            h = graph.getGraphAreaHeight() + 5;
+            int ix = 0, iy = 0;
             for (int i = 0; i < graphs.size(); i++) {
                 switch (probesPosition) {
                     case TOP:

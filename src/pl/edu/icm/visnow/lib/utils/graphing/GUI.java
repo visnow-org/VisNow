@@ -94,10 +94,11 @@ public class GUI extends javax.swing.JPanel
         bgrColorEditor.setVisible(false);
         legendPositionPanel.setVisible(false);
     }
+    
     private boolean skip(DataArraySchema da)
     {
-        if (da.isNumeric())
-            return false;
+        if (!da.isNumeric())
+            return true;
         String name = da.getName();
         return (name.equalsIgnoreCase(NODE_POSITIONS) || 
                 name.equalsIgnoreCase(INDEX_COORDS));
@@ -176,15 +177,16 @@ public class GUI extends javax.swing.JPanel
         buttonGroup1 = new javax.swing.ButtonGroup();
         jTabbedPane1 = new javax.swing.JTabbedPane();
         dataPanel = new javax.swing.JPanel();
-        jScrollPane1 = new javax.swing.JScrollPane();
-        componentDisplayController = new pl.edu.icm.visnow.lib.utils.graphing.ComponentDisplayController();
         timeSlider = new pl.edu.icm.visnow.gui.widgets.FloatSlider();
-        valueRangeSlider = new pl.edu.icm.visnow.gui.widgets.FloatSubRangeSlider.FloatSubRangeSlider();
-        commonRangeBox = new javax.swing.JCheckBox();
         jPanel9 = new javax.swing.JPanel();
         argumentSelector = new javax.swing.JComboBox();
         jLabel3 = new javax.swing.JLabel();
         argumentRangeSlider = new pl.edu.icm.visnow.gui.widgets.FloatSubRangeSlider.FloatSubRangeSlider();
+        valuesPanel = new javax.swing.JPanel();
+        jScrollPane1 = new javax.swing.JScrollPane();
+        componentDisplayController = new pl.edu.icm.visnow.lib.utils.graphing.ComponentDisplayController();
+        valueRangeSlider = new pl.edu.icm.visnow.gui.widgets.FloatSubRangeSlider.FloatSubRangeSlider();
+        commonRangeBox = new javax.swing.JCheckBox();
         positionPanel = new javax.swing.JPanel();
         orientationCheckBox = new javax.swing.JCheckBox();
         jPanel7 = new javax.swing.JPanel();
@@ -240,21 +242,6 @@ public class GUI extends javax.swing.JPanel
         dataPanel.setPreferredSize(new java.awt.Dimension(220, 503));
         dataPanel.setLayout(new java.awt.GridBagLayout());
 
-        jScrollPane1.setMinimumSize(new java.awt.Dimension(180, 100));
-        jScrollPane1.setName("jScrollPane1"); // NOI18N
-        jScrollPane1.setPreferredSize(new java.awt.Dimension(220, 150));
-
-        componentDisplayController.setName("componentDisplayController"); // NOI18N
-        jScrollPane1.setViewportView(componentDisplayController);
-
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 1;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
-        gridBagConstraints.weightx = 1.0;
-        gridBagConstraints.weighty = 1.0;
-        dataPanel.add(jScrollPane1, gridBagConstraints);
-
         timeSlider.setBorder(javax.swing.BorderFactory.createTitledBorder("time"));
         timeSlider.setName("timeSlider"); // NOI18N
         timeSlider.setShowingFields(false);
@@ -267,44 +254,15 @@ public class GUI extends javax.swing.JPanel
         });
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 4;
+        gridBagConstraints.gridy = 2;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         dataPanel.add(timeSlider, gridBagConstraints);
 
-        valueRangeSlider.setBorder(javax.swing.BorderFactory.createTitledBorder("value range"));
-        valueRangeSlider.setName("valueRangeSlider"); // NOI18N
-        valueRangeSlider.setPaintLabels(true);
-        valueRangeSlider.setPaintTicks(true);
-        valueRangeSlider.addChangeListener(new javax.swing.event.ChangeListener()
-        {
-            public void stateChanged(javax.swing.event.ChangeEvent evt)
-            {
-                valueRangeSliderStateChanged(evt);
-            }
-        });
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 3;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        dataPanel.add(valueRangeSlider, gridBagConstraints);
-
-        commonRangeBox.setText("common range for all values");
-        commonRangeBox.setName("commonRangeBox"); // NOI18N
-        commonRangeBox.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
-                commonRangeBoxActionPerformed(evt);
-            }
-        });
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 2;
-        dataPanel.add(commonRangeBox, gridBagConstraints);
-
-        jPanel9.setMinimumSize(new java.awt.Dimension(150, 50));
+        jPanel9.setBorder(javax.swing.BorderFactory.createTitledBorder("Argument (x-axis)")); // NOI18N
+        jPanel9.setMinimumSize(new java.awt.Dimension(150, 95));
         jPanel9.setName("jPanel9"); // NOI18N
-        jPanel9.setPreferredSize(new java.awt.Dimension(200, 80));
+        jPanel9.setOpaque(false);
+        jPanel9.setPreferredSize(new java.awt.Dimension(200, 100));
         jPanel9.setLayout(new java.awt.GridBagLayout());
 
         argumentSelector.setModel(new javax.swing.DefaultComboBoxModel(new String[] { "index", "x", "y", "z" }));
@@ -325,7 +283,7 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.weightx = 1.0;
         jPanel9.add(argumentSelector, gridBagConstraints);
 
-        jLabel3.setText("argument axis");
+        jLabel3.setText("variable"); // NOI18N
         jLabel3.setName("jLabel3"); // NOI18N
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
@@ -334,7 +292,7 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.insets = new java.awt.Insets(5, 20, 0, 20);
         jPanel9.add(jLabel3, gridBagConstraints);
 
-        argumentRangeSlider.setBorder(javax.swing.BorderFactory.createTitledBorder("argument range"));
+        argumentRangeSlider.setBorder(javax.swing.BorderFactory.createTitledBorder("range")); // NOI18N
         argumentRangeSlider.setName("argumentRangeSlider"); // NOI18N
         argumentRangeSlider.setPaintLabels(true);
         argumentRangeSlider.setPaintTicks(true);
@@ -356,7 +314,71 @@ public class GUI extends javax.swing.JPanel
 
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        gridBagConstraints.weightx = 1.0;
         dataPanel.add(jPanel9, gridBagConstraints);
+
+        valuesPanel.setBorder(javax.swing.BorderFactory.createTitledBorder("Values shown"));
+        valuesPanel.setMinimumSize(new java.awt.Dimension(180, 250));
+        valuesPanel.setName("valuesPanel"); // NOI18N
+        valuesPanel.setPreferredSize(new java.awt.Dimension(250, 330));
+        valuesPanel.setLayout(new java.awt.GridBagLayout());
+
+        jScrollPane1.setMinimumSize(new java.awt.Dimension(180, 100));
+        jScrollPane1.setName("jScrollPane1"); // NOI18N
+        jScrollPane1.setPreferredSize(new java.awt.Dimension(220, 150));
+
+        componentDisplayController.setName("componentDisplayController"); // NOI18N
+        jScrollPane1.setViewportView(componentDisplayController);
+
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 0;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
+        gridBagConstraints.ipadx = -220;
+        gridBagConstraints.ipady = -150;
+        gridBagConstraints.anchor = java.awt.GridBagConstraints.NORTHWEST;
+        gridBagConstraints.weightx = 1.0;
+        gridBagConstraints.weighty = 1.0;
+        valuesPanel.add(jScrollPane1, gridBagConstraints);
+
+        valueRangeSlider.setBorder(javax.swing.BorderFactory.createTitledBorder("value range"));
+        valueRangeSlider.setName("valueRangeSlider"); // NOI18N
+        valueRangeSlider.setPaintLabels(true);
+        valueRangeSlider.setPaintTicks(true);
+        valueRangeSlider.addChangeListener(new javax.swing.event.ChangeListener()
+        {
+            public void stateChanged(javax.swing.event.ChangeEvent evt)
+            {
+                valueRangeSliderStateChanged(evt);
+            }
+        });
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 2;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        valuesPanel.add(valueRangeSlider, gridBagConstraints);
+
+        commonRangeBox.setText("common range for all values");
+        commonRangeBox.setName("commonRangeBox"); // NOI18N
+        commonRangeBox.addActionListener(new java.awt.event.ActionListener()
+        {
+            public void actionPerformed(java.awt.event.ActionEvent evt)
+            {
+                commonRangeBoxActionPerformed(evt);
+            }
+        });
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 1;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        valuesPanel.add(commonRangeBox, gridBagConstraints);
+
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 1;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        gridBagConstraints.weightx = 1.0;
+        dataPanel.add(valuesPanel, gridBagConstraints);
 
         jTabbedPane1.addTab("Data", dataPanel);
 
@@ -1219,6 +1241,7 @@ public class GUI extends javax.swing.JPanel
     private javax.swing.JTextField titleField;
     private javax.swing.JRadioButton userBgrButton;
     private pl.edu.icm.visnow.gui.widgets.FloatSubRangeSlider.FloatSubRangeSlider valueRangeSlider;
+    private javax.swing.JPanel valuesPanel;
     private pl.edu.icm.visnow.gui.widgets.FloatSubRangeSlider.ExtendedFloatSubRangeSlider verticalExtentsSlider;
     private javax.swing.JRadioButton windowBbgrButton;
     private javax.swing.JTextField xLabelField;

@@ -94,11 +94,11 @@ abstract public class Glyph extends OpenBranchGroup
     public Glyph(InteractiveGlyphParams params)
     {
         super();
+        setName("glyph");
         currentColors = params.getCurrentColors();
         for (int i = 0; i < 3; i++)
             for (int j = 0; j < 3; j++)
                 lineColors[3 * i + j] = currentColors[i][j];
-//                lineColors[3 * i + j] = currentColors[(i + 1) % 3][j];
         this.params = params;
         lineAttr.setLineAntialiasingEnable(true);
         lineAttr.setLineWidth(1.5f);

@@ -6,6 +6,10 @@ package pl.edu.icm.visnow.lib.utils.lineProbe;
 import java.util.*;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.Future;
+import javax.media.j3d.GeometryArray;
+import javax.media.j3d.IndexedLineArray;
+import javax.media.j3d.LineAttributes;
+import static javax.media.j3d.LineAttributes.PATTERN_SOLID;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
@@ -28,6 +32,8 @@ import pl.edu.icm.visnow.geometries.interactiveGlyphs.InteractiveGlyph;
 import static pl.edu.icm.visnow.geometries.interactiveGlyphs.InteractiveGlyph.GlyphType.*;
 import pl.edu.icm.visnow.geometries.interactiveGlyphs.InteractiveGlyphGUI;
 import pl.edu.icm.visnow.geometries.interactiveGlyphs.InteractiveGlyphParams;
+import pl.edu.icm.visnow.geometries.parameters.DataMappingParams;
+import pl.edu.icm.visnow.geometries.utils.ColorMapper;
 import pl.edu.icm.visnow.lib.utils.interpolation.FieldPosition;
 import static pl.edu.icm.visnow.lib.utils.interpolation.SubsetGeometryComponents.*;
 /**
@@ -64,6 +70,15 @@ public class BasicLineProbe implements LineProbeInterface
     protected float[]                orthoU      = glyphParams.getU();
     protected float[]                orthoV      = glyphParams.getV();
     
+    protected DataMappingParams mapParams;
+    protected OpenShape3D probeShape = new OpenShape3D();
+    protected OpenBranchGroup  probeGroup = new OpenBranchGroup();
+    protected IndexedLineArray probeLines;
+    protected OpenBranchGroup probeParentGroup = new OpenBranchGroup();
+    
+    protected byte[] colors;
+
+    
     public BasicLineProbe()
     {
         glyph.addParameterChangelistener(new ParameterChangeListener()
@@ -74,6 +89,16 @@ public class BasicLineProbe implements LineProbeInterface
                 updateSlice();
             }
         });
+        probeGroup.setName("probeGroup");
+        probeParentGroup.setName("probeParentGroup");
+        glyph.setName("glyph");
+    }
+    
+    public BasicLineProbe(DataMappingParams mapParams)
+    {
+        this();
+        this.mapParams = mapParams;
+        
     }
     
     private class ComputeGeometryData implements Runnable {
@@ -650,6 +675,7 @@ public class BasicLineProbe implements LineProbeInterface
             sliceField = probeRegularField();
         else 
             sliceField = probeAffineField();
+        updateCurrentProbeGeometry();
         return sliceField;
     }
     
@@ -686,19 +712,19 @@ public class BasicLineProbe implements LineProbeInterface
             glyph.setType(PLANAR_LINE);
             glyph.setField(inField);
             direction = glyphParams.getU();
+            glyph.getGlyph().setName("planar_line");
+            glyph.addChild(probeParentGroup);
             glyph.getParams().setAxis(0);
         }
         else {
             glyph.setType(LINE);
             glyph.setField(inField);
             direction = glyphParams.getW();
+            glyph.getGlyph().setName("line");
+            glyph.addChild(probeParentGroup);
             glyph.getParams().setAxis(2);
         }
-    }
-
-    public OpenBranchGroup getGlyphGroup()
-    {
-        return glyph;
+        glyph.printDebugInfo();
     }
 
     @Override
@@ -739,6 +765,49 @@ public class BasicLineProbe implements LineProbeInterface
     {
         changeListenerList.clear();
     }
+    
+    public void setMapParams(DataMappingParams mapParams)
+    {
+        this.mapParams = mapParams;
+    }
+
+    public OpenBranchGroup getCurrentProbeGeometry()
+    {
+        return probeParentGroup;
+    }
+    
+    protected int nUpdate = 0;
+    
+    public void updateCurrentProbeGeometry()
+    {
+        if (sliceField == null)
+            return;
+        int nOutNodes = (int)sliceField.getNNodes();
+        int[] verts = sliceField.getCellSet(0).getCellArray(CellType.SEGMENT).getNodes();
+        if (probeGroup != null) {
+            probeGroup.detach();
+            probeGroup.removeAllChildren();
+            probeLines = new IndexedLineArray(nOutNodes, 
+                                              GeometryArray.USE_COORD_INDEX_ONLY | 
+                                              GeometryArray.COORDINATES | 
+                                              GeometryArray.COLOR_4, 
+                                              verts.length);
+            probeLines.setCoordinates(0, sliceField.getCurrentCoords().getData());
+            probeLines.setColors(0, ColorMapper.map(sliceField, mapParams, colors));
+            probeLines.setCoordinateIndices(0, verts);
+            probeShape = new OpenShape3D();
+            probeShape.setName("probeShape" + nUpdate);
+            probeShape.addGeometry(probeLines);
+            OpenAppearance app = new OpenAppearance();
+            app.setLineAttributes(new LineAttributes(4, PATTERN_SOLID, true));
+            probeShape.setAppearance(app);
+            probeGroup.addChild(probeShape);
+            probeParentGroup.addChild(probeGroup);
+            glyph.printDebugInfo();
+        }
+        nUpdate += 1;
+    }
+    
 
     @Override
     public InteractiveGlyph getGlyph() {

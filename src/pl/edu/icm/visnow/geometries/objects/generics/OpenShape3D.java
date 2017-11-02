@@ -60,6 +60,19 @@ public class OpenShape3D extends Shape3D
         setCapability(Shape3D.ENABLE_PICK_REPORTING);
         setCapability(Node.ALLOW_LOCAL_TO_VWORLD_READ);
     }
+    
+    public void printDebugInfo(int level)
+    {
+        for (int i = 0; i < level; i++) 
+            System.out.print("  ");
+        int n = this.numGeometries();
+        System.out.println("shape3D " + getName() + ": " + n + " geom(s)");
+    }
+
+    public void printDebugInfo()
+    {
+        printDebugInfo(0);
+    }
 
     public OpenAppearance getAppearance()
     {

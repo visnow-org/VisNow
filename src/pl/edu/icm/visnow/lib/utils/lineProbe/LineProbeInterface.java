@@ -45,7 +45,6 @@ import pl.edu.icm.jscic.Field;
 import pl.edu.icm.jscic.IrregularField;
 import pl.edu.icm.visnow.geometries.interactiveGlyphs.InteractiveGlyph;
 import pl.edu.icm.visnow.geometries.interactiveGlyphs.InteractiveGlyphGUI;
-import pl.edu.icm.visnow.geometries.objects.generics.OpenBranchGroup;
 
 public interface LineProbeInterface {
 
@@ -58,8 +57,6 @@ public interface LineProbeInterface {
     void clearChangeListeners();
     
     InteractiveGlyph getGlyph();
-    
-    public OpenBranchGroup getGlyphGroup();
 
     InteractiveGlyphGUI getGlyphGUI();
 
