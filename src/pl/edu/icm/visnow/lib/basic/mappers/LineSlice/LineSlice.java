@@ -36,7 +36,6 @@
  obligated to do so.  If you do not wish to do so, delete this
  exception statement from your version. */
 //</editor-fold>
-
 package pl.edu.icm.visnow.lib.basic.mappers.LineSlice;
 
 import java.util.Arrays;
@@ -72,8 +71,6 @@ public class LineSlice extends OutFieldVisualizationModule
     protected int dim;
     protected int[] dims;
     protected int nComps;
-    protected DataArray data;
-    protected DataArray[] slicedData;
 
     public LineSlice()
     {
@@ -97,30 +94,32 @@ public class LineSlice extends OutFieldVisualizationModule
         ui.addComputeGUI(computeUI);
         setPanel(ui);
     }
-    
+
     private class SliceArray implements Runnable
     {
-        private int iThread;
-        private int nThreads;
+
+        private final int iThread;
+        private final int nThreads;
         long n, start, step;
 
-        public SliceArray(int iThread, int nThreads, 
-                          long n, long start, long step) 
+        public SliceArray(int iThread, int nThreads,
+                          long n, long start, long step)
         {
             this.iThread = iThread;
             this.nThreads = nThreads;
+
             this.n = n;
             this.start = start;
             this.step = step;
         }
-        
+
         @Override
-        public void run() 
+        public void run()
         {
             int nData = inField.getNComponents();
-            for (int idata =  (iThread * nData) / nThreads; 
-                     idata < ((iThread + 1) * nData) / nThreads; 
-                     idata++) {
+            for (int idata = (iThread * nData) / nThreads;
+                idata < ((iThread + 1) * nData) / nThreads;
+                idata++) {
                 DataArray data = inField.getComponent(idata);
                 if (data == null)
                     continue;
@@ -141,9 +140,10 @@ public class LineSlice extends OutFieldVisualizationModule
                 }
 
                 if (outDa != null) {
-                    outDa.setPreferredRanges(data.getPreferredMinValue(), data.getPreferredMaxValue(), 
-                                             data.getPreferredPhysMinValue(), data.getPreferredPhysMaxValue());
-                    slicedData[idata] = outDa;
+                    outDa.setPreferredRanges(data.getPreferredMinValue(), data.getPreferredMaxValue(), data.getPreferredPhysMinValue(), data.getPreferredPhysMaxValue());
+                    synchronized (outRegularField) {
+                        outRegularField.addComponent(outDa);
+                    }
                 }
             }
         }
@@ -248,17 +248,16 @@ public class LineSlice extends OutFieldVisualizationModule
                 }
                 outRegularField.setCoords(outCoords, 0);
             }
-            
-            int nThreads = 
-                   pl.edu.icm.visnow.system.main.VisNow.availableProcessors();
+
+            int nThreads
+                = pl.edu.icm.visnow.system.main.VisNow.availableProcessors();
             if (nThreads > inField.getNComponents())
                 nThreads = inField.getNComponents();
-            slicedData = new DataArray[inField.getNComponents()];
             Thread[] workThreads = new Thread[nThreads];
             for (int iThread = 0; iThread < nThreads; iThread++) {
-                    workThreads[iThread] = 
-                            new Thread(new SliceArray(iThread, nThreads,
-                                                      n, start, step));
+                workThreads[iThread]
+                    = new Thread(new SliceArray(iThread, nThreads,
+                                                n, start, step));
                 workThreads[iThread].start();
             }
             for (Thread workThread : workThreads)
@@ -266,8 +265,7 @@ public class LineSlice extends OutFieldVisualizationModule
                     workThread.join();
                 } catch (InterruptedException e) {
                 }
-            for (DataArray outDa : slicedData)
-                outRegularField.addComponent(outDa);
+
             updateMinMax();
             setOutputValue("outField", new VNRegularField(outRegularField));
         }
