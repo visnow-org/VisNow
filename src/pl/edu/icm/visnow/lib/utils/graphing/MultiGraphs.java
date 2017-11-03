@@ -63,9 +63,10 @@ public class MultiGraphs
     protected boolean pointerLine = true;
     protected GraphPosition probesPosition = RIGHT;
     protected GraphParams graphParams = new GraphParams();
-    protected boolean packGraphs = false;
     private float[] minima, maxima;
     private  String[] names;
+    protected int windowWidth =500, windowHeight = 500;
+    protected boolean[] selection = new boolean[] {};
             
     private void updateValueRanges(Field fld)
     {
@@ -117,6 +118,7 @@ public class MultiGraphs
         }
         Arrays.fill(minima, Float.MAX_VALUE);
         Arrays.fill(maxima, -Float.MAX_VALUE);
+        
     }
 
     public void clearGraphs()
@@ -125,14 +127,18 @@ public class MultiGraphs
         minima = null;
         maxima = null;
         names = null;
+        selection = null;
     }
     
     public void addGraph(IrregularField field)
     {
-        if (field != null) {
+        if (field != null &&
+            (probesPosition != TOP && probesPosition != BOTTOM || graphs.size() * 180 < windowWidth) &&
+            (probesPosition != LEFT && probesPosition != RIGHT || graphs.size() * 180 < windowHeight)) {
             GraphDisplay grDisp = new GraphDisplay(field, graphParams);
             grDisp.setProbesPosition(probesPosition);
             grDisp.setPointerLine(pointerLine);
+            selection = new boolean[graphs.size() + 1];
             graphs.add(grDisp);
             updateValueRanges(field);
         }
@@ -140,16 +146,21 @@ public class MultiGraphs
             grDisp.getGraph().setExtremeValues(minima, maxima);
     }
     
-    public void removeLastGraph()
+    public void removeGraph(int k)
     {
-        int k = graphs.size() - 1;
         graphs.remove(k);
-        if (k == 0)
-            return;
         Arrays.fill(minima, Float.MAX_VALUE);
         Arrays.fill(maxima, -Float.MAX_VALUE);
         for (GraphDisplay graph : graphs) 
             updateValueRanges(graph.getField());
+    }
+    
+    public int pickedGraph(int ix, int iy)
+    {
+        for (int i = 0; i < graphs.size(); i++) 
+            if (graphs.get(i).getGraph().pointInside(ix, iy))
+                return i;
+        return -1;
     }
     
     private int lastIX = -1, lastIY = -1;
@@ -193,6 +204,8 @@ public class MultiGraphs
     
     public void draw2D(J3DGraphics2D gr, LocalToWindow ltw, int width, int height)
     {   
+        windowWidth = width;
+        windowHeight = height;
         if (graphs == null || graphs.isEmpty())
             return;
         ltw.update();
@@ -203,9 +216,10 @@ public class MultiGraphs
         float s0 = sw;
         if (s0 > sh) s0 = sh;
         if (probesPosition == AT_POINT)
-            for (GraphDisplay slice: graphs) {
+            for (int i = 0; i < graphs.size(); i++) {
+                GraphDisplay slice = graphs.get(i);
                 slice.updateScreenCoords(ltw);
-                slice.draw(gr, ltw, width, height);                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         
+                slice.draw(gr, ltw, width, height, selection[i]);                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         
             }
         else {
             xSort = probesPosition == TOP || probesPosition == BOTTOM;
@@ -288,7 +302,10 @@ public class MultiGraphs
                         currentYPosition += h + vGap;
                         break;
                 }
-                graphs.get(i).drawOnMargin(gr, ltw, s0, width, height, i, ix, iy);  
+                boolean b = false;
+                if (i < selection.length)
+                    b = selection[i];
+                graphs.get(i).drawOnMargin(gr, ltw, width, height, i, ix, iy, b);  
             }
         }
         if (graphParams.isColorLegend()) {
@@ -301,9 +318,9 @@ public class MultiGraphs
         }
     }
 
-    public void setPackGraphs(boolean packGraphs)
+    public void setSelection(boolean[] selection)
     {
-        this.packGraphs = packGraphs;
+        this.selection = selection;
     }
     
     public GraphParams getGraphParams() {

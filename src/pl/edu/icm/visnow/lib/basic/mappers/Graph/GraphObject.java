@@ -39,9 +39,11 @@
 package pl.edu.icm.visnow.lib.basic.mappers.Graph;
 
 import java.awt.Color;
+import java.util.Arrays;
 import javax.swing.event.ChangeEvent;
 import pl.edu.icm.jscic.Field;
 import pl.edu.icm.jscic.RegularField;
+import pl.edu.icm.jscic.dataarrays.DataArraySchema;
 import pl.edu.icm.visnow.engine.core.InputEgg;
 import pl.edu.icm.visnow.engine.core.OutputEgg;
 import pl.edu.icm.visnow.engine.core.ParameterChangeListener;
@@ -186,7 +188,22 @@ public class GraphObject extends VisualizationModule
             Field in = ((VNField) getInputFirstValue("inField")).getField();
             if (in == null || in.isEmpty())
                 return;
-            boolean updateUI = inField == null || !in.isDataCompatibleWith(inField);
+            boolean updateUI = inField == null;
+            if (!updateUI) {
+                float nComp = in.getNComponents();
+                if (nComp != inField.getNComponents())  
+                    updateUI = true;
+                else
+                    for (int i = 0; i < nComp; i++) {
+                        DataArraySchema s0 = in.getComponent(i).getSchema();
+                        DataArraySchema s1 = inField.getComponent(i).getSchema();
+                        if (s0.getType() != s1.getType() || !s0.getName().equals(s1.getName()) ||
+                            s0.getVectorLength() != s1.getVectorLength()) {
+                            updateUI = true;
+                            break;
+                        }
+                    }
+            }
             inField = in;
             if (inField instanceof RegularField && ((RegularField)in).getDims().length != 1)
                 params.setDrawPointCloud(true);

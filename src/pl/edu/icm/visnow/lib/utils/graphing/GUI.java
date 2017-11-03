@@ -62,6 +62,7 @@ import static pl.edu.icm.visnow.lib.utils.interpolation.SubsetGeometryComponents
  */
 public class GUI extends javax.swing.JPanel
 {
+    protected DataContainerSchema lastFieldSchema = null;
     protected DataContainerSchema inFieldSchema = null;
     protected GraphParams params = null;
     protected int[] indices = null;
@@ -108,6 +109,9 @@ public class GUI extends javax.swing.JPanel
     {
         inFieldSchema = inField.getSchema();
         timeSlider.setVisible(inField.isTimeDependant());
+        if (lastFieldSchema != null && inFieldSchema != null && 
+            inFieldSchema.isCompatibleWith(lastFieldSchema, true))
+            return;
         ArrayList<String> argNames = new ArrayList<>();
         argNames.add("index");
         if (inField.hasCoords()) {

@@ -45,6 +45,7 @@ import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.jscic.IrregularField;
 import pl.edu.icm.jscic.cells.CellType;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
+import pl.edu.icm.jlargearrays.IntLargeArray;
 import pl.edu.icm.jlargearrays.LargeArray;
 import pl.edu.icm.jlargearrays.LargeArrayUtils;
 
@@ -173,7 +174,8 @@ public class MergeIrregularField
      * increase mergeCounter at each operation to ensure that different cell sets will have different names
      * @param separate: if false, cell sets from inField0 and inField1 with equal names will be merged,
      * otherwise, they will form separate cell sets in the resulting field
-     * @return merged field (nNodes is the sum of inField0.nNodes and inField1.nNodes, components are concatenated 
+     * @return merged field (nNodes is the sum of inField0.nNodes and inField1.nNodes, compatible components are merged,
+     * non-compatible components are discarded
      * and cell sets merged or concatenated according to the separate parameter
      */
     public static IrregularField merge(IrregularField inField0, IrregularField inField1, int mergeCounter, boolean separate)
@@ -203,6 +205,14 @@ public class MergeIrregularField
             LargeArrayUtils.arraycopy(inDA0.getRawArray(), 0, outB, 0, vlen * nNodes0);
             LargeArrayUtils.arraycopy(inDA1.getRawArray(), 0, outB, vlen * nNodes0, vlen * nNodes1);
             outField.addComponent(DataArray.create(outB, vlen, inDA0.getName(), inDA0.getUnit(), inDA0.getUserData()));
+        }
+        if (outField.getNComponents() == 0) {
+            int[] dummy = new int[nNodes];
+            for (int i = 0; i < nNodes0; i++) 
+                dummy[i] = 0;
+            for (int i = nNodes0; i < nNodes1; i++) 
+                dummy[i] = 1;
+            outField.addComponent(DataArray.create(dummy, 1, "dummy"));
         }
         boolean sep = separate;
         if (inField0.getNCellSets() != inField1.getNCellSets())

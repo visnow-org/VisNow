@@ -92,6 +92,7 @@ public class BasicLineProbe implements LineProbeInterface
         });
         probeGroup.setName("probeGroup");
         probeParentGroup.setName("probeParentGroup");
+        glyph.setName("probeGlyph");
         glyph.addGeometry(probeParentGroup);
     }
     
@@ -718,8 +719,6 @@ public class BasicLineProbe implements LineProbeInterface
             glyph.getGlyph().setName("line");
             glyph.getParams().setAxis(2);
         }
-        System.out.println("BasicLineProbe : 725");
-        glyph.printDebugInfo();
     }
 
     @Override
@@ -798,9 +797,6 @@ public class BasicLineProbe implements LineProbeInterface
             probeShape.setAppearance(app);
             probeGroup.addChild(probeShape);
             probeParentGroup.addChild(probeGroup);
-        System.out.println("BasicLineProbe : 805");
-            glyph.printDebugInfo();
-            VisNowCallTrace.trace();
         }
         nUpdate += 1;
     }

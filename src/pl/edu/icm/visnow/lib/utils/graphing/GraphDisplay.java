@@ -111,10 +111,10 @@ public class GraphDisplay implements Comparable
         }
     }
 
-    public void draw(J3DGraphics2D gr, LocalToWindow ltw, int width, int height)
+    public void draw(J3DGraphics2D gr, LocalToWindow ltw, int width, int height, boolean selected)
         {
         gr.setTransform(new AffineTransform());
-        gr.setColor(Color.WHITE);
+        gr.setColor(graphParams.getColor());
         gr.setStroke(new BasicStroke(1));
         graph.setOrig(screenHandle[0] + probeOffset[0], screenHandle[1] - probeOffset[1]);
         graph.draw2D(gr, ltw, width, height);
@@ -122,7 +122,9 @@ public class GraphDisplay implements Comparable
                     screenHandle[0],                  screenHandle[1]);
     }
 
-    public void drawOnMargin(J3DGraphics2D gr, LocalToWindow ltw, float s0, int width, int height, int index, int ix, int iy)
+    public void drawOnMargin(J3DGraphics2D gr, LocalToWindow ltw, 
+                             int width, int height, int index, int ix, int iy,
+                             boolean selected)
     {
         int anchorX = 0, anchorY = 0;
         gr.setColor(Color.WHITE);
@@ -156,6 +158,9 @@ public class GraphDisplay implements Comparable
             gr.drawString(""+index, anchorX - 10, anchorY + 18);
             gr.drawString(""+index, screenHandle[0], screenHandle[1]);
         }
+        if (selected)
+            gr.drawLine(graphRect[0],                graphRect[1], 
+                        graphRect[0] + graphRect[2], graphRect[1]);
     }
 
     public GraphWorld getGraph()

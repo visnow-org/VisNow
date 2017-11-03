@@ -380,12 +380,17 @@ public class GraphWorld  extends Geometry2D {
         return graphLegendArea;
     }
     
+    public boolean pointInside(int ix, int iy)
+    {
+        return ix >= origX && ix <= origX + graphWidth &&
+               iy >= origY - graphHeight && iy <= origY;
+    }
+    
     private int lastIX = -1, lastIY = -1;
     
     public void showTooltip(int ix, int iy, int scrX, int scrY)
     {
-        if (ix < origX || ix > origX + graphWidth ||
-            iy < origY - graphHeight || iy > origY ||
+        if (!pointInside(ix, iy) ||
             ix == lastIX && iy == lastIY)
             return;
         lastIX = ix;
