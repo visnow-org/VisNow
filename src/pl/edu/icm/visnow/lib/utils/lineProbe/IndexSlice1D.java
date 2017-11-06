@@ -122,6 +122,7 @@ public class IndexSlice1D implements LineProbeInterface
         if (params.getAxis() >= this.inField.getDimNum() || params.getAxis() < 0) 
             params.setAxis(0);
         updateCurrentProbeGeometry();
+        gui.update(this.inField.getDims());
     }
     
     private static void slice(LargeArray in, LargeArray out, long n, long start, long step,

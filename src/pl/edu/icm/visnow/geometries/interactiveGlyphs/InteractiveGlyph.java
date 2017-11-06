@@ -183,6 +183,10 @@ public class InteractiveGlyph extends OpenBranchGroup
         }
     }
     
+    public boolean isAdjusting()
+    {
+        return params.adjusting >= 0;
+    }
     
     public void setField(Field field)
     {

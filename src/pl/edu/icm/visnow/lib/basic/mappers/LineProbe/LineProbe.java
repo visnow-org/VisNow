@@ -76,6 +76,7 @@ import pl.edu.icm.visnow.lib.utils.graphing.GraphDisplay;
 import pl.edu.icm.visnow.lib.utils.graphing.MultiGraphs;
 import pl.edu.icm.visnow.lib.utils.lineProbe.IndexSlice1D;
 import pl.edu.icm.visnow.lib.gui.FieldBasedUI.IndexSliceUI.IndexSliceParams;
+import pl.edu.icm.visnow.lib.utils.lineProbe.LineProbeInterface;
 
 /**
  *
@@ -111,14 +112,16 @@ public class LineProbe extends OutFieldVisualizationModule
     protected boolean newGraphedFieldSet = false;
 
     protected BasicLineProbe linearProbe = new BasicLineProbe(dataMappingParams);
-    protected InteractiveGlyph glyph = linearProbe.getGlyph();
-    protected OpenBranchGroup sliceGlyph = null;
+    protected InteractiveGlyph geometricProbeGlyph = linearProbe.getGlyph();
+    protected OpenBranchGroup indexProbeGlyph = null;
     
     protected IndexSliceParams indexProbeParams = new IndexSliceParams();
     protected IndexSlice1D indexSlice = new IndexSlice1D(dataMappingParams);
     
     protected MultiGraphs graphs = new MultiGraphs();
     protected GraphDisplay pickedGraph = null;
+    
+    protected LineProbeInterface currentProbe = null;
     
     
     Geometry2D graphsGeometry = new Geometry2D()
@@ -197,14 +200,14 @@ public class LineProbe extends OutFieldVisualizationModule
                         outObj.getRenderingWindow().refresh();
                 case PROBE_TYPE_STRING:
                     if (parameters.get(PROBE_TYPE) == INDEX && inField instanceof RegularField) {
-                        glyph.hide();
-                        sliceGlyph = indexSlice.getGlyphGeometry();
+                        geometricProbeGlyph.hide();
+                        indexProbeGlyph = indexSlice.getGlyphGeometry();
                         indexSlice.show();
                         indexProbeParams.setActive(true);
                     }
                     else {
                         indexSlice.hide();
-                        glyph.show();
+                        geometricProbeGlyph.show();
                         indexProbeParams.setActive(false);
                     }
                     break;
@@ -245,6 +248,7 @@ public class LineProbe extends OutFieldVisualizationModule
         });
         
         outObj.addPickListener(new PickListener() {
+            @Override
             public void pickChanged(PickEvent e)
             {
                 pickedGraph = graphs.pickedGraph(e.getEvt().getX(), e.getEvt().getY());
@@ -315,7 +319,7 @@ public class LineProbe extends OutFieldVisualizationModule
         
         prepareOutputGeometry();
         presentationParams.getRenderingParams().setDisplayMode(RenderingParams.EDGES);
-        outObj.addNode(glyph);
+        outObj.addNode(geometricProbeGlyph);
         outObj.addNode(indexSlice.getGlyphGeometry());
         outObj.addGeometry2D(graphsGeometry);
         show();
@@ -391,21 +395,27 @@ public class LineProbe extends OutFieldVisualizationModule
         if (isNewField) {
             outObj.clearAllGeometry();
             linearProbe = new BasicLineProbe(dataMappingParams);
-            glyph = linearProbe.getGlyph();
+            geometricProbeGlyph = linearProbe.getGlyph();
+            linearProbe.addChangeListener(new ChangeListener()
+            {
+                @Override
+                public void stateChanged(ChangeEvent e)
+                {
+                     probeField = linearProbe.getSliceField();
+                     doOutput();
+                }
+            });
             indexSlice = new IndexSlice1D(dataMappingParams);
-            sliceGlyph = indexSlice.getGlyphGeometry();
+            indexProbeGlyph = indexSlice.getGlyphGeometry();
             computeUI.addGlyphControlPanel(linearProbe.getGlyphGUI());
             computeUI.setGraphParams(graphs.getGraphParams());
             JPanel probeGraphPanel = computeUI.getProbeGraphsPanel();
             computeUI.remove(probeGraphPanel);
             computeUI.setParameters(parameters);
-            computeUI.getIndexSlice1DGUI().setParams(indexProbeParams);
-    
             if (inField instanceof IrregularField) 
                 for (CellSet cs : ((IrregularField)inField).getCellSets()) 
                     cs.addGeometryData(inField.getCoords(0));
             else {
-                computeUI.getIndexSlice1DGUI().update(((RegularField)inField).getDims());
                 regularInField = (RegularField)inField;
                 indexSlice.setInField(inField);
                 indexProbeParams.setActive(false);

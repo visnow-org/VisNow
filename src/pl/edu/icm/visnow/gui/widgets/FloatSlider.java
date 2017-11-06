@@ -378,6 +378,8 @@ public class FloatSlider extends javax.swing.JPanel implements Serializable, Mou
      */
     private void sliderUpdateRange()
     {
+        if (slider == null)
+            return;
         //        SwingInstancer.swingRunAndWait(new Runnable() {
         //            public void run() {
         double r = max - min;

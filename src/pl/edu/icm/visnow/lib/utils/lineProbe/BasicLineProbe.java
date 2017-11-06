@@ -760,6 +760,8 @@ public class BasicLineProbe implements LineProbeInterface
      */
     public void fireStateChanged()
     {
+        if (glyph.isAdjusting())
+            return;
         ChangeEvent e = new ChangeEvent(this);
         for (int i = 0; i < changeListenerList.size(); i++) 
             changeListenerList.get(i).stateChanged(e);
