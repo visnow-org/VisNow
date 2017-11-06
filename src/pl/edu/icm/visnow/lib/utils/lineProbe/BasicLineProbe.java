@@ -23,8 +23,6 @@ import static org.apache.commons.math3.util.FastMath.sqrt;
 import pl.edu.icm.jlargearrays.ConcurrencyUtils;
 import pl.edu.icm.jscic.RegularField;
 import pl.edu.icm.jscic.dataarrays.DataArray;
-import pl.edu.icm.jlargearrays.LargeArray;
-import pl.edu.icm.jlargearrays.LargeArrayUtils;
 import static org.apache.commons.math3.util.FastMath.abs;
 import pl.edu.icm.jlargearrays.ObjectLargeArray;
 import pl.edu.icm.visnow.engine.core.ParameterChangeListener;
@@ -34,7 +32,6 @@ import pl.edu.icm.visnow.geometries.interactiveGlyphs.InteractiveGlyphGUI;
 import pl.edu.icm.visnow.geometries.interactiveGlyphs.InteractiveGlyphParams;
 import pl.edu.icm.visnow.geometries.parameters.DataMappingParams;
 import pl.edu.icm.visnow.geometries.utils.ColorMapper;
-import pl.edu.icm.visnow.lib.utils.VisNowCallTrace;
 import pl.edu.icm.visnow.lib.utils.interpolation.FieldPosition;
 import static pl.edu.icm.visnow.lib.utils.interpolation.SubsetGeometryComponents.*;
 /**
@@ -45,7 +42,7 @@ import static pl.edu.icm.visnow.lib.utils.interpolation.SubsetGeometryComponents
  */
 public class BasicLineProbe implements LineProbeInterface 
 {
-    
+
     public static enum SliceOperation {SLICE, BELOW, ABOVE};
 
     protected Field inField = null;
@@ -100,6 +97,13 @@ public class BasicLineProbe implements LineProbeInterface
     {
         this();
         this.mapParams = mapParams;
+    }
+    
+    public BasicLineProbe(Field inField, DataMappingParams mapParams)
+    {
+        this();
+        this.mapParams = mapParams;
+        setInField(inField);
         
     }
     
@@ -602,72 +606,6 @@ public class BasicLineProbe implements LineProbeInterface
         return sliceField;
     }
     
-    public static IrregularField remove(IrregularField accumulatedField, IrregularField removedField, boolean separate)
-    {
-        if (accumulatedField == null || removedField == null || accumulatedField.getNNodes() <= removedField.getNNodes())
-            return null;
-        long nNodes1 = removedField.getNNodes();
-        long nNodes0 = accumulatedField.getNNodes();
-        long nNodes = nNodes0 - nNodes1;
-        FloatLargeArray coords = new FloatLargeArray(3 * nNodes);
-        LargeArrayUtils.arraycopy(accumulatedField.getCurrentCoords(), 0, coords, 0, 3 * nNodes);
-        IrregularField outField = new IrregularField(nNodes);
-        outField.setCurrentCoords(coords);
-        for (int i = 0; i < accumulatedField.getNComponents(); i++) {
-            DataArray inDA = accumulatedField.getComponent(i);
-            if (!inDA.isNumeric())
-                continue;
-            int vlen = inDA.getVectorLength();
-            LargeArray outDA = LargeArrayUtils.create(inDA.getRawArray().getType(), vlen * nNodes, false);
-            LargeArrayUtils.arraycopy(inDA.getRawArray(), 0, outDA, 0, vlen * nNodes);
-            outField.addComponent(DataArray.create(outDA, vlen, inDA.getName(), inDA.getUnit(), inDA.getUserData()));
-        }
-        if (separate)
-            for (CellSet cs : accumulatedField.getCellSets()) {
-                boolean retain = true;
-                for (CellArray ca : cs.getCellArrays())
-                    if (ca != null && ca.getNodes()[0] >= nNodes) {
-                        retain = false;
-                        break;
-                    }
-                if (retain)
-                    outField.addCellSet(cs);
-            }
-        else {
-            for (CellSet cs : accumulatedField.getCellSets()) {
-                CellSet ncs = cs;
-                for (CellSet rcs : removedField.getCellSets()) 
-                    if (cs.getName().equals(rcs.getName())) {
-                        ncs = new CellSet(cs.getName());
-                        for (int i = 0; i < cs.getCellArrays().length; i++) {
-                            CellArray ca = cs.getCellArrays()[i];
-                            if (ca != null) {
-                                int nCells = ca.getNCells();
-                                int nCellNodes = ca.getNCellNodes();
-                                if (rcs.getCellArrays()[i] != null) 
-                                    nCells -= rcs.getCellArrays()[i].getNCells();
-                                int[] nodes = new int[nCells * nCellNodes];
-                                System.arraycopy(ca.getNodes(), 0, nodes, 0, nodes.length);
-                                int[] di = null;
-                                if (ca.getDataIndices() != null) {
-                                    di = new int[nCells];
-                                    System.arraycopy(ca.getDataIndices(), 0, di, 0, nCells);
-                                }
-                                byte[] or = null;  
-                                if (ca.getOrientations() != null) {
-                                    or = new byte[nCells];
-                                    System.arraycopy(ca.getOrientations(), 0, or, 0, nCells);
-                                }
-                                ncs.addCells(new CellArray(ca.getType(), nodes, or, di));
-                            }
-                        }
-                    }
-                outField.addCellSet(ncs);
-                
-            }
-        }
-        return outField;
-    }
     
     public IrregularField probeField()
     {
@@ -770,8 +708,6 @@ public class BasicLineProbe implements LineProbeInterface
         return probeParentGroup;
     }
     
-    protected int nUpdate = 0;
-    
     public void updateCurrentProbeGeometry()
     {
         if (sliceField == null)
@@ -790,7 +726,7 @@ public class BasicLineProbe implements LineProbeInterface
             probeLines.setColors(0, ColorMapper.map(sliceField, mapParams, colors));
             probeLines.setCoordinateIndices(0, verts);
             probeShape = new OpenShape3D();
-            probeShape.setName("probeShape" + nUpdate);
+            probeShape.setName("probeShape");
             probeShape.addGeometry(probeLines);
             OpenAppearance app = new OpenAppearance();
             app.setLineAttributes(new LineAttributes(4, PATTERN_SOLID, true));
@@ -798,11 +734,15 @@ public class BasicLineProbe implements LineProbeInterface
             probeGroup.addChild(probeShape);
             probeParentGroup.addChild(probeGroup);
         }
-        nUpdate += 1;
     }
     
 
     @Override
+    public OpenBranchGroup getGlyphGeometry()
+    {
+        return glyph;
+    }
+    
     public InteractiveGlyph getGlyph() {
         return glyph;
     }

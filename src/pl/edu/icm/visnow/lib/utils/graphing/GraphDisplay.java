@@ -20,7 +20,7 @@ public class GraphDisplay implements Comparable
 {
     private final IrregularField fld;
     private final GraphWorld graph;
-    private final int[] screenHandle                   = new int[2];
+    private final int[] screenHandle = new int[2];
     private final float[] crds = new float[6];
     protected boolean xSort = false;
     protected boolean pointerLine = true;
@@ -57,7 +57,7 @@ public class GraphDisplay implements Comparable
     public void setGraphParams(GraphParams graphParams) {
         this.graphParams = graphParams;
     }
-
+    
     @Override
     public int compareTo(Object obj)
     {
@@ -158,9 +158,17 @@ public class GraphDisplay implements Comparable
             gr.drawString(""+index, anchorX - 10, anchorY + 18);
             gr.drawString(""+index, screenHandle[0], screenHandle[1]);
         }
-        if (selected)
+        if (selected) {
+            gr.setColor(Color.RED);
             gr.drawLine(graphRect[0],                graphRect[1], 
                         graphRect[0] + graphRect[2], graphRect[1]);
+            gr.drawLine(graphRect[0],                graphRect[1] + graphRect[3], 
+                        graphRect[0] + graphRect[2], graphRect[1] + graphRect[3]);
+            gr.drawLine(graphRect[0],                graphRect[1] + graphRect[3], 
+                        graphRect[0],                graphRect[1]);
+            gr.drawLine(graphRect[0] + graphRect[2], graphRect[1], 
+                        graphRect[0] + graphRect[2], graphRect[1] + graphRect[3]);
+        }
     }
 
     public GraphWorld getGraph()

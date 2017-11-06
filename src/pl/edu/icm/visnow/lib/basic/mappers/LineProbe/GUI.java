@@ -37,7 +37,6 @@
 package pl.edu.icm.visnow.lib.basic.mappers.LineProbe;
 
 import java.awt.BorderLayout;
-import java.util.Arrays;
 import javax.swing.JPanel;
 import pl.edu.icm.jscic.Field;
 import pl.edu.icm.visnow.engine.core.ParameterProxy;
@@ -468,6 +467,7 @@ public class GUI extends javax.swing.JPanel
  
     public void addGlyphControlPanel(javax.swing.JPanel panel)
     {
+        glyphControlPanel.removeAll();
         glyphControlPanel.add(panel, BorderLayout.CENTER);
     }
     
@@ -489,6 +489,14 @@ public class GUI extends javax.swing.JPanel
         indexSlice1DGUI.setVisible(regular);
         glyphControlPanel.setVisible(spaceCorrect);
         jPanel2.setVisible(regular && spaceCorrect);
+        if (spaceCorrect) {
+            geomProbeSelector.setSelected(true);
+            parameters.set(PROBE_TYPE, ProbeType.GEOMETRIC);
+        }
+        else {
+            indexProbeSelector.setSelected(false);
+            parameters.set(PROBE_TYPE, ProbeType.INDEX);
+        }
     }
  
     // Variables declaration - do not modify//GEN-BEGIN:variables

@@ -40,11 +40,11 @@
 
 package pl.edu.icm.visnow.lib.utils.lineProbe;
 
+import javax.swing.JPanel;
 import javax.swing.event.ChangeListener;
 import pl.edu.icm.jscic.Field;
 import pl.edu.icm.jscic.IrregularField;
-import pl.edu.icm.visnow.geometries.interactiveGlyphs.InteractiveGlyph;
-import pl.edu.icm.visnow.geometries.interactiveGlyphs.InteractiveGlyphGUI;
+import pl.edu.icm.visnow.geometries.objects.generics.OpenBranchGroup;
 
 public interface LineProbeInterface {
 
@@ -52,18 +52,18 @@ public interface LineProbeInterface {
      * Registers ChangeListener to receive events.
      * @param listener The listener to register.
      */
-    void addChangeListener(ChangeListener listener);
+    public void addChangeListener(ChangeListener listener);
     
-    void clearChangeListeners();
+    public void clearChangeListeners();
     
-    InteractiveGlyph getGlyph();
+    public OpenBranchGroup getGlyphGeometry();
 
-    InteractiveGlyphGUI getGlyphGUI();
+    public JPanel getGlyphGUI();
 
-    IrregularField getSliceField();
+    public IrregularField getSliceField();
 
-    void removeChangeListener(ChangeListener listener);
+    public void removeChangeListener(ChangeListener listener);
 
-    void setInField(Field inField);
+    public void setInField(Field inField);
     
 }

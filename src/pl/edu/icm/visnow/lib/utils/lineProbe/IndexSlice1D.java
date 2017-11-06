@@ -41,18 +41,27 @@ package pl.edu.icm.visnow.lib.utils.lineProbe;
 
 import pl.edu.icm.visnow.lib.gui.FieldBasedUI.IndexSliceUI.IndexSliceParams;
 import javax.media.j3d.GeometryArray;
+import javax.media.j3d.LineAttributes;
+import static javax.media.j3d.LineAttributes.PATTERN_SOLID;
 import javax.media.j3d.LineStripArray;
+import javax.swing.JPanel;
+import javax.swing.event.ChangeEvent;
+import javax.swing.event.ChangeListener;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
 import pl.edu.icm.jlargearrays.LargeArray;
+import pl.edu.icm.jscic.Field;
 import pl.edu.icm.jscic.IrregularField;
 import pl.edu.icm.jscic.RegularField;
 import pl.edu.icm.jscic.TimeData;
 import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.jscic.dataarrays.DataArrayType;
+import pl.edu.icm.visnow.geometries.objects.generics.OpenAppearance;
 import pl.edu.icm.visnow.geometries.objects.generics.OpenBranchGroup;
 import pl.edu.icm.visnow.geometries.objects.generics.OpenShape3D;
 import pl.edu.icm.visnow.geometries.parameters.ComponentColorMap;
+import pl.edu.icm.visnow.geometries.parameters.DataMappingParams;
 import pl.edu.icm.visnow.geometries.utils.ColorMapper;
+import pl.edu.icm.visnow.lib.gui.FieldBasedUI.IndexSliceUI.IndexSliceGUI;
 import pl.edu.icm.visnow.lib.utils.field.RegularFieldToIrregularField;
 import static pl.edu.icm.visnow.lib.utils.interpolation.SubsetGeometryComponents.*;
 
@@ -62,31 +71,57 @@ import static pl.edu.icm.visnow.lib.utils.interpolation.SubsetGeometryComponents
  */
 
 
-public class IndexSlice1D {
+public class IndexSlice1D implements LineProbeInterface
+{
     
+    protected DataMappingParams mapParams;
     protected RegularField inField = null;
-    protected IndexSliceParams params;
+    protected IndexSliceParams params = new IndexSliceParams();
     protected int lastNOutNodes = -1;
     protected ComponentColorMap componentColorMap;
+    protected IrregularField slice = null;
+    // glyph used for interactive display (continuously updated when position slider is adjusting)
+    protected OpenShape3D lineShape = new OpenShape3D();
+    protected OpenBranchGroup  glyphGroup = new OpenBranchGroup();
+    protected LineStripArray glyphLines;
+    protected OpenBranchGroup parent = new OpenBranchGroup();
+    
+    protected IndexSliceGUI gui = new IndexSliceGUI();
 
-    public IndexSlice1D(IndexSliceParams params, ComponentColorMap componentColorMap)
+    public IndexSlice1D()
     {
-        this.params = params;
-        this.componentColorMap = componentColorMap;
+        gui.setParams(params);
+        params.addChangeListener(new ChangeListener() {
+            @Override
+            public void stateChanged(ChangeEvent e) {
+                updateCurrentProbeGeometry();
+            }
+        });
+        glyphGroup.setName("probeGroup");
+        parent.setName("probeParentGroup");
     }
     
-    public IndexSlice1D(RegularField inField, IndexSliceParams params, ComponentColorMap componentColorMap)
+
+    public IndexSlice1D(DataMappingParams mapParams)
     {
-        this(params, componentColorMap);
-        updateInField(inField);
+        this();
+        this.componentColorMap = mapParams.getColorMap0();
     }
     
-    public final void updateInField(RegularField inField)
+    public IndexSlice1D(RegularField inField, DataMappingParams mapParams)
     {
-        this.inField = inField;
-        if (params.getAxis() >= inField.getDimNum() || params.getAxis() < 0) 
+        this(mapParams);
+        setInField(inField);
+    }
+    
+    public final void setInField(Field inField)
+    {
+        if (!(inField instanceof RegularField))
+            return;
+        this.inField = (RegularField)inField;
+        if (params.getAxis() >= this.inField.getDimNum() || params.getAxis() < 0) 
             params.setAxis(0);
-        updateGlyph();
+        updateCurrentProbeGeometry();
     }
     
     private static void slice(LargeArray in, LargeArray out, long n, long start, long step,
@@ -121,6 +156,33 @@ public class IndexSlice1D {
             break;
         }
         
+    }
+
+    @Override
+    public void addChangeListener(ChangeListener listener)
+    {
+    }
+
+    @Override
+    public void clearChangeListeners()
+    {
+    }
+
+    @Override
+    public JPanel getGlyphGUI()
+    {
+        return gui;
+    }
+
+    @Override
+    public IrregularField getSliceField()
+    {
+        return slice;
+    }
+
+    @Override
+    public void removeChangeListener(ChangeListener listener)
+    {
     }
     
     private static class SliceArray implements Runnable
@@ -450,20 +512,10 @@ public class IndexSlice1D {
             for (int j = 0; j < nDim; j++, l++) 
                 indexCoords[l] = j == axis ? i : sliceCrds[j];
         outField.addComponent(DataArray.create(indexCoords, nDim, INDEX_COORDS));
-        
+        slice = RegularFieldToIrregularField.createIrregular(slice());
         return outField;
     }
     
-    public IrregularField irregularSlice() 
-    {
-         return RegularFieldToIrregularField.createIrregular(slice());
-    }
-    
-    // glyph used for interactive display (continuously updated when position slider is adjusting)
-    protected OpenShape3D lineShape = new OpenShape3D();
-    protected OpenBranchGroup  glyphGroup = new OpenBranchGroup();
-    protected LineStripArray glyphLines;
-    protected OpenBranchGroup parent = new OpenBranchGroup();
     
     protected int nOutNodes = 0;
     protected FloatLargeArray outCoords;
@@ -474,7 +526,7 @@ public class IndexSlice1D {
     protected float[] w;
 
     
-    public OpenBranchGroup getGlyph()
+    public OpenBranchGroup getGlyphGeometry()
     {
         return parent;
     }
@@ -519,7 +571,6 @@ public class IndexSlice1D {
     
     protected void updateColors()
     {
-        
         if (colors == null || colors.length != 3 * nOutNodes)
             colors = new byte[3 * nOutNodes];
         DataArray da =  inField.getComponent(componentColorMap.getDataComponentIndex());
@@ -562,7 +613,7 @@ public class IndexSlice1D {
         glyphLines.setColors(0, colors);
     }
     
-    public void updateGlyph()
+    public void updateCurrentProbeGeometry()
     {
         int[] dims = inField.getDims();
         int axis = params.getAxis();
@@ -585,23 +636,29 @@ public class IndexSlice1D {
                 off[l] = toff[i];
                 w[l]   = tt[i];
             }
-        if (nOutNodes != lastNOutNodes) {
-            if (glyphGroup != null) {
-                glyphGroup.detach();
-                glyphGroup.removeAllChildren();
-                glyphLines = new LineStripArray(nOutNodes,  GeometryArray.COORDINATES | GeometryArray.COLOR_3, new int[]{nOutNodes});
-                glyphLines.setCapability(GeometryArray.ALLOW_COORDINATE_READ);
-                glyphLines.setCapability(GeometryArray.ALLOW_COORDINATE_WRITE);
-                glyphLines.setCapability(GeometryArray.ALLOW_COLOR_READ);
-                glyphLines.setCapability(GeometryArray.ALLOW_COLOR_WRITE);
-                updateGlyphData();
-                lineShape.addGeometry(glyphLines);
-                glyphGroup.addChild(lineShape);
-                parent.addChild(glyphGroup);
-            }
-        }
-        else 
+        if (nOutNodes != lastNOutNodes && glyphGroup != null) {
+            glyphGroup.detach();
+            glyphGroup.removeAllChildren();
+            glyphLines = new LineStripArray(nOutNodes,  GeometryArray.COORDINATES | GeometryArray.COLOR_3, new int[]{nOutNodes});
+            glyphLines.setCapability(GeometryArray.ALLOW_COORDINATE_READ);
+            glyphLines.setCapability(GeometryArray.ALLOW_COORDINATE_WRITE);
+            glyphLines.setCapability(GeometryArray.ALLOW_COLOR_READ);
+            glyphLines.setCapability(GeometryArray.ALLOW_COLOR_WRITE);
             updateGlyphData();
+            OpenAppearance app = new OpenAppearance();
+            app.setLineAttributes(new LineAttributes(4, PATTERN_SOLID, true));
+            lineShape.setAppearance(app);
+            lineShape.addGeometry(glyphLines);
+            glyphGroup.addChild(lineShape);
+            parent.addChild(glyphGroup);
+        }
+        else if (glyphGroup != null)
+            updateGlyphData();
+        else {
+            glyphGroup.detach();
+            glyphGroup.removeAllChildren();
+            parent.addChild(glyphGroup);
+        }
         lastNOutNodes = nOutNodes;
     }
     

@@ -164,7 +164,7 @@ public class InteractiveGlyphParams
     {
         this.coords = coords;
         if (coords != null)
-            resetPosition();
+            reset();
     }
     
     public void reset()

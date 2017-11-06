@@ -103,7 +103,6 @@ public class LineProbe extends OutFieldVisualizationModule
     protected int mergeCounter = 0;
     
     protected IrregularField probeField = null;
-    protected ArrayList<IrregularField> outFields = new ArrayList<>();
     
     protected GUI computeUI = null;
     
@@ -116,14 +115,13 @@ public class LineProbe extends OutFieldVisualizationModule
     protected OpenBranchGroup sliceGlyph = null;
     
     protected IndexSliceParams indexProbeParams = new IndexSliceParams();
-    protected IndexSlice1D indexSlice = new IndexSlice1D(indexProbeParams, 
-                                   dataMappingParams.getColorMap0());
+    protected IndexSlice1D indexSlice = new IndexSlice1D(dataMappingParams);
     
     protected MultiGraphs graphs = new MultiGraphs();
+    protected GraphDisplay pickedGraph = null;
     
-    protected int pickedGraph = -1;
     
-    Geometry2D slicesGeometry = new Geometry2D()
+    Geometry2D graphsGeometry = new Geometry2D()
         {
             @Override
             public void draw2D(J3DGraphics2D vGraphics, LocalToWindow ltw, int w, int h)
@@ -165,20 +163,6 @@ public class LineProbe extends OutFieldVisualizationModule
             }
         });
         
-        indexProbeParams.addChangeListener(new ChangeListener() {
-            @Override
-            public void stateChanged(ChangeEvent e) {
-                if (indexSlice == null)
-                    return;
-                if (indexProbeParams.isAdjusting())
-                    indexSlice.updateGlyph();
-                else {
-                    probeField = indexSlice.irregularSlice();
-                    updatingSlice = true;
-                    startAction();
-                }
-            }
-        });
 
         parameters.addParameterChangelistener(new ParameterChangeListener()
         {
@@ -214,7 +198,7 @@ public class LineProbe extends OutFieldVisualizationModule
                 case PROBE_TYPE_STRING:
                     if (parameters.get(PROBE_TYPE) == INDEX && inField instanceof RegularField) {
                         glyph.hide();
-                        sliceGlyph = indexSlice.getGlyph();
+                        sliceGlyph = indexSlice.getGlyphGeometry();
                         indexSlice.show();
                         indexProbeParams.setActive(true);
                     }
@@ -264,8 +248,10 @@ public class LineProbe extends OutFieldVisualizationModule
             public void pickChanged(PickEvent e)
             {
                 pickedGraph = graphs.pickedGraph(e.getEvt().getX(), e.getEvt().getY());
-                if (pickedGraph >= 0)
+                if (pickedGraph != null) {
                     computeUI.enableRemoveGraph(true);
+                    outObj.getRenderingWindow().refresh();
+                }
             }
         });
     }   
@@ -315,13 +301,14 @@ public class LineProbe extends OutFieldVisualizationModule
             return;
         }
         setOutputValue("currentOutField", new VNIrregularField(probeField));
-        if (outFields.isEmpty())
+        if (graphs.getGraphs().isEmpty())
             setOutputValue("outField", null);
         else {
-            outField = outFields.get(0);
-            for (int i = 1; i < outFields.size(); i++)
+            ArrayList<GraphDisplay> shownGraphs = graphs.getGraphs();
+            outField = shownGraphs.get(0).getField();
+            for (int i = 1; i < shownGraphs.size(); i++)
                 outField = MergeIrregularField.merge((IrregularField)outField, 
-                                                      outFields.get(i), i, false);
+                                                      shownGraphs.get(i).getField(), i, false);
             setOutputValue("outField", new VNIrregularField((IrregularField)outField));
             updateValueRanges();
         }
@@ -329,8 +316,8 @@ public class LineProbe extends OutFieldVisualizationModule
         prepareOutputGeometry();
         presentationParams.getRenderingParams().setDisplayMode(RenderingParams.EDGES);
         outObj.addNode(glyph);
-        outObj.addNode(indexSlice.getGlyph());
-        outObj.addGeometry2D(slicesGeometry);
+        outObj.addNode(indexSlice.getGlyphGeometry());
+        outObj.addGeometry2D(graphsGeometry);
         show();
         if (parameters.get(PROBE_TYPE) == GEOMETRIC) {
             linearProbe.updateCurrentProbeGeometry();
@@ -343,7 +330,7 @@ public class LineProbe extends OutFieldVisualizationModule
             if (indexSlice != null)
                 indexSlice.show();
         }
-        outObj.addGeometry2D(slicesGeometry);
+        outObj.addGeometry2D(graphsGeometry);
     }
     
     private float[] minima, maxima;
@@ -377,21 +364,17 @@ public class LineProbe extends OutFieldVisualizationModule
         if (change == CLEAR_CUMMULATION) {
             outField = null;
             graphs.clearGraphs();
-            outFields.clear();
             change = TRANSFORM;
             doOutput();
             return;
         } 
         if (change == ADD_OUT && probeField != null) {
-            outFields.add(probeField);
             graphs.addGraph(probeField);
             change = TRANSFORM;
             doOutput();
             return;
         } 
-        if (change == DEL_OUT && pickedGraph >= 0 && 
-                                 pickedGraph < outFields.size()) {
-            outFields.remove(pickedGraph);
+        if (change == DEL_OUT) {
             graphs.removeGraph(pickedGraph);
             updateValueRanges();
             change = TRANSFORM;
@@ -406,32 +389,43 @@ public class LineProbe extends OutFieldVisualizationModule
         notifyGUIs(parameters, isFromVNA() || isDifferentField, isFromVNA() || isNewField);
 
         if (isNewField) {
-            if (inField.getTrueNSpace() >= 2)
-                linearProbe.setInField(inField);
+            outObj.clearAllGeometry();
+            linearProbe = new BasicLineProbe(dataMappingParams);
+            glyph = linearProbe.getGlyph();
+            indexSlice = new IndexSlice1D(dataMappingParams);
+            sliceGlyph = indexSlice.getGlyphGeometry();
+            computeUI.addGlyphControlPanel(linearProbe.getGlyphGUI());
+            computeUI.setGraphParams(graphs.getGraphParams());
+            JPanel probeGraphPanel = computeUI.getProbeGraphsPanel();
+            computeUI.remove(probeGraphPanel);
+            computeUI.setParameters(parameters);
+            computeUI.getIndexSlice1DGUI().setParams(indexProbeParams);
+    
             if (inField instanceof IrregularField) 
                 for (CellSet cs : ((IrregularField)inField).getCellSets()) 
                     cs.addGeometryData(inField.getCoords(0));
-            if (inField instanceof RegularField) {
+            else {
                 computeUI.getIndexSlice1DGUI().update(((RegularField)inField).getDims());
                 regularInField = (RegularField)inField;
-                indexSlice.updateInField(regularInField);
+                indexSlice.setInField(inField);
                 indexProbeParams.setActive(false);
                 float[] pos = indexProbeParams.getPosition();
                 for (int i = 0; i < regularInField.getDimNum(); i++) 
                     pos[i] = regularInField.getDims()[i] / 2.f;
                 indexProbeParams.setActive(true);
             }
-            computeUI.setFieldType(inField instanceof RegularField, inField.getTrueNSpace() >= 2);
+            if (inField.getTrueNSpace() >= 2)
+                linearProbe.setInField(inField);
+            computeUI.setFieldType(inField instanceof RegularField, 
+                                   inField.getTrueNSpace() >= 2);
             outField = null;
-            mergeCounter = 0;
             setOutputValue("outField", null);
             graphs.clearGraphs();
-            outFields.clear();
             change = TRANSFORM;
             newGraphedFieldSet = false;
         }
         if (inField instanceof RegularField && parameters.get(PROBE_TYPE) == INDEX)
-            probeField = indexSlice.irregularSlice();
+            probeField = indexSlice.getSliceField();
         else
             probeField = linearProbe.probeField();
 
