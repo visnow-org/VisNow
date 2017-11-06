@@ -36,7 +36,7 @@
  obligated to do so.  If you do not wish to do so, delete this
  exception statement from your version. */
 //</editor-fold>
-package pl.edu.icm.visnow.lib.basic.testdata.TestRegularField;
+package pl.edu.icm.visnow.lib.basic.testdata.TestField;
 
 import pl.edu.icm.visnow.engine.core.ProgressAgent;
 import java.util.ArrayList;
@@ -45,20 +45,23 @@ import static org.apache.commons.math3.util.FastMath.*;
 import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.jlargearrays.UnsignedByteLargeArray;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
-import static pl.edu.icm.visnow.lib.basic.testdata.TestRegularField.TestRegularFieldShared.*;
+import pl.edu.icm.jlargearrays.LargeArray;
+import pl.edu.icm.jscic.TimeData;
+import static pl.edu.icm.visnow.lib.basic.testdata.TestField.TestFieldShared.*;
 
 /**
  * 3D data components computational core.
  *
  * @author Marcin Szpak, University of Warsaw, ICM
  */
-public class TestRegularField3DCore
+public class TestField3DCore
 {
     private final ProgressAgent progressAgent;
 
     private UnsignedByteLargeArray dataGaussians;
-    private FloatLargeArray dataTrig, dataSemielipsoid, dataHopf, dataConst, dataVortex, dataTime0, dataTime1, dataTime2, dataTime3, dataPipe;
-
+    private FloatLargeArray dataTrig, dataSemielipsoid, dataHopf, dataConst, dataVortex, 
+            dataTime0, dataTime1, dataTime2, dataTime3, 
+            dataPipe;
     private boolean gaussiansQ;
     private boolean trigFunctionQ;
     private boolean semielipsoidQ;
@@ -69,7 +72,7 @@ public class TestRegularField3DCore
     private boolean timeFieldQ;
     private boolean pipeQ;
 
-    private TestRegularField3DCore(ProgressAgent progressAgent)
+    private TestField3DCore(ProgressAgent progressAgent)
     {
         this.progressAgent = progressAgent;
     }
@@ -95,7 +98,6 @@ public class TestRegularField3DCore
 
                 long l = k * dims[0] * dims[1];
                 double w = (2. * k - dims[2]) / dims[1];
-
                 for (long j = 0; j < dims[1]; j++) {
                     double v = (2. * j - dims[1]) / dims[1];
                     for (long i = 0; i < dims[0]; i++, l++) {
@@ -109,7 +111,7 @@ public class TestRegularField3DCore
                         if (trigFunctionQ) {
                             dataTrig.setFloat(l, (float) (cos(2 * u - 1) * sin(4 * v * w) * cos(3 * u * v * w) + (u * u + v * v + w) / 2));
                         }
-                        if (vortexQ || timeVectorFieldQ) {
+                        if (vortexQ) {
                             double r = sqrt(u * u + v * v);
                             double s = 1 / (.1 + (r - .5f) * (r - .5f) + w * w);
                             dataVortex.setFloat(3 * l, (float) (-v * s - u / 2 - w / 4));
@@ -130,9 +132,9 @@ public class TestRegularField3DCore
                             double r101 = sqrt((u + r0) * (u + r0) + (v - r0) * (v - r0) + (w + r0) * (w + r0));
                             double r110 = sqrt((u + r0) * (u + r0) + (v + r0) * (v + r0) + (w - r0) * (w - r0));
                             double r111 = sqrt((u + r0) * (u + r0) + (v + r0) * (v + r0) + (w + r0) * (w + r0));
-                            dataTime0.setFloat(l, (float) (1 / (.5 + u * u + v * v + w * w)));
-                            dataTime1.setFloat(l, (float) (1 / (.5 + r000) - 1 / (.5 + r001)));
-                            dataTime2.setFloat(l, (float) (1 / (.5 + r000) - 1 / (.5 + r001) - 1 / (.5 + r010) + 1 / (.5 + r011)));
+                            dataTime0.setFloat(l, (float) (1 / (4 + u * u + v * v + w * w)));
+                            dataTime1.setFloat(l, (float) (1 / (2 + r000) - 1 / (2 + r001)));
+                            dataTime2.setFloat(l, (float) (1 / (1 + r000) - 1 / (1+ r001) - 1 / (1 + r010) + 1 / (1 + r011)));
                             dataTime3.setFloat(l, (float) (1 / (.5 + r000) - 1 / (.5 + r001) - 1 / (.5 + r010) + 1 / (.5 + r011) -
                                                1 / (.5 + r100) + 1 / (.5 + r101) + 1 / (.5 + r110) - 1 / (.5 + r111)));
                         }
@@ -157,7 +159,7 @@ public class TestRegularField3DCore
     }
 
     static List<DataArray> createDataArrays(int nThreads, int[] dims, int[] components, ProgressAgent progressAgent) {
-        return new TestRegularField3DCore(progressAgent).createDataArrays(nThreads, dims, components);
+        return new TestField3DCore(progressAgent).createDataArrays(nThreads, dims, components);
     }
     
     private List<DataArray> createDataArrays(int nThreads, int[] dims, int[] components)
@@ -184,10 +186,6 @@ public class TestRegularField3DCore
         if (hopfQ) dataHopf = new FloatLargeArray(3 * n, false);
         if (constQ) dataConst = new FloatLargeArray(3 * n, false);
         if (vortexQ) dataVortex = new FloatLargeArray(3 * n, false);
-        if (timeVectorFieldQ) {
-            dataHopf = new FloatLargeArray(3 * n, false);
-            dataVortex = new FloatLargeArray(3 * n, false);
-        }
         if (timeFieldQ) {
             dataTime0 = new FloatLargeArray(n, false);
             dataTime1 = new FloatLargeArray(n, false);
@@ -231,8 +229,23 @@ public class TestRegularField3DCore
         if (hopfQ) dataArrays.add(DataArray.create(dataHopf, 3, HOPF));
 
         if (timeVectorFieldQ) {
-            DataArray da = DataArray.create(dataHopf, 3, TIME_VECTOR_FIELD);
-            da.addRawArray(dataVortex, 1);
+            ArrayList<LargeArray> vData = new ArrayList<>();
+            ArrayList<Float> tSeries = new ArrayList<>();
+            for (int m = 0; m < 100; m++) {
+                double phi = Math.PI * m / 30.;
+                float c = (float)Math.cos(phi), s = (float)Math.sin(phi);
+                FloatLargeArray vm = new FloatLargeArray(3 * n);
+                for (int i = 0; i < 3 * n; i += 3) {
+                    vm.setFloat(i, .01f * c);
+                    vm.setFloat(i + 1, .01f * s);
+                    vm.setFloat(i + 2, (float)(.001f * phi));
+                }
+                vData.add(vm);
+            }
+            for (int i = 0; i < vData.size(); i++)
+                tSeries.add(1.f * i);
+            TimeData tData = new TimeData(tSeries, vData, 0);
+            DataArray da = DataArray.create(tData, 3, "nonstationary_vector_field","", null);
             dataArrays.add(da);
         }
         if (pipeQ) dataArrays.add(DataArray.create(dataPipe, 1, PIPE));
@@ -240,4 +253,25 @@ public class TestRegularField3DCore
 
         return dataArrays;
     }
+    
+    
+    public static float[] createCurvilinearCoords(int resolution, int[] dims)
+    {
+        float[] crds = new float[3 * dims[0] * dims[1] * dims[2]];
+            for (int k = 0, l = 0; k < dims[2]; k ++) {
+                float s0 = (float)Math.sin(PI * k / (2 * resolution) - PI / 4);
+                float c0 = (float)Math.cos(PI * k / (2 * resolution) - PI / 4);
+                for (int i = 0; i < dims[1]; i++) {
+                    float s = (float)Math.sin(PI * i / (2 * resolution));
+                    float c = (float)Math.cos(PI * i / (2 * resolution));
+                    for (int j = 0; j < dims[0]; j++, l += 3) {
+                        float r = (j * .7f) / (resolution - 1.f) + .3f;
+                        crds[l]     = c0 * c * r;
+                        crds[l + 1] = c0 * s * r;
+                        crds[l + 2] = s0 * r;
+                    }
+                }
+            }
+            return crds;
+        }
 }

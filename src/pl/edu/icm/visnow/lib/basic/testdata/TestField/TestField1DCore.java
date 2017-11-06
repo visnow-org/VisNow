@@ -37,7 +37,7 @@
  exception statement from your version. */
 //</editor-fold>
 
-package pl.edu.icm.visnow.lib.basic.testdata.TestRegularField;
+package pl.edu.icm.visnow.lib.basic.testdata.TestField;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -45,14 +45,14 @@ import static org.apache.commons.math3.util.FastMath.*;
 import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
 import pl.edu.icm.visnow.engine.core.ProgressAgent;
-import static pl.edu.icm.visnow.lib.basic.testdata.TestRegularField.TestRegularFieldShared.*;
+import static pl.edu.icm.visnow.lib.basic.testdata.TestField.TestFieldShared.*;
 
 /**
  * 1D data components computational core.
  * <p>
  * @author Marcin Szpak, University of Warsaw, ICM
  */
-public class TestRegularField1DCore
+public class TestField1DCore
 {
 
     static List<DataArray> createDataArrays(long resolution, int[] components, double[][] randoms, ProgressAgent progressAgent)

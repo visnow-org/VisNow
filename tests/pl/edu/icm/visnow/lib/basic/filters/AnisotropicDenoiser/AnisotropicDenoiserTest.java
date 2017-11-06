@@ -54,8 +54,8 @@ import pl.edu.icm.visnow.engine.core.LinkName;
 import pl.edu.icm.visnow.gui.widgets.RunButton;
 import pl.edu.icm.visnow.lib.basic.filters.ComponentOperations.ComponentOperations;
 import pl.edu.icm.visnow.lib.basic.filters.ComponentOperations.ComponentOperationsShared;
-import pl.edu.icm.visnow.lib.basic.testdata.TestRegularField.TestRegularField;
-import pl.edu.icm.visnow.lib.basic.testdata.TestRegularField.TestRegularFieldShared;
+import pl.edu.icm.visnow.lib.basic.testdata.TestField.TestField;
+import pl.edu.icm.visnow.lib.basic.testdata.TestField.TestFieldShared;
 import pl.edu.icm.visnow.lib.basic.viewers.Viewer3D.Viewer3D;
 import pl.edu.icm.visnow.lib.types.VNRegularField;
 import pl.edu.icm.visnow.lib.utils.tests.application.SimpleApplication;
@@ -294,7 +294,7 @@ public class AnisotropicDenoiserTest
             });
             Application application = new Application("Test", true);
             VisNow.get().getMainWindow().getApplicationsPanel().addApplication(application);
-            String testModuleVNName = SimpleApplication.addModule(application, TestRegularField.class.getName(), 10);
+            String testModuleVNName = SimpleApplication.addModule(application, TestField.class.getName(), 10);
             while (application.isLockupBusy()) {
                 Thread.sleep(SLEEP_TIME);
 
@@ -334,12 +334,12 @@ public class AnisotropicDenoiserTest
                 public void run()
                 {
                     try {
-                        pTest.setValue(TestRegularFieldShared.NUMBER_OF_DIMENSIONS.getName(), N_DIMS);
-                        pTest.setValue(TestRegularFieldShared.DIMENSION_LENGTH.getName(), 20);
+                        pTest.setValue(TestFieldShared.NUMBER_OF_DIMENSIONS.getName(), N_DIMS);
+                        pTest.setValue(TestFieldShared.DIMENSION_LENGTH.getName(), 20);
                         if (N_COMPONENTS_INFIELD == 1)
-                            pTest.setValue(TestRegularFieldShared.SELECTED_COMPONENTS.getName(), new int[]{0});
+                            pTest.setValue(TestFieldShared.SELECTED_COMPONENTS.getName(), new int[]{0});
                         else
-                            pTest.setValue(TestRegularFieldShared.SELECTED_COMPONENTS.getName(), new int[]{0, 1});
+                            pTest.setValue(TestFieldShared.SELECTED_COMPONENTS.getName(), new int[]{0, 1});
                     } catch (Exception ex) {
                         ex.printStackTrace();
                         fail("AD: " + ex.toString());
