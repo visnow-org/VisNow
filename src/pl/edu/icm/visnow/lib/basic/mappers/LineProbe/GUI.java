@@ -44,13 +44,13 @@ import pl.edu.icm.visnow.engine.core.Parameters;
 import static pl.edu.icm.visnow.lib.utils.graphing.GraphParams.GraphPosition.*;
 import static pl.edu.icm.visnow.lib.basic.mappers.LineProbe.LineProbeShared.*;
 import pl.edu.icm.visnow.lib.utils.graphing.GraphParams;
-import pl.edu.icm.visnow.lib.gui.FieldBasedUI.IndexSliceUI.IndexSliceGUI;
 
 public class GUI extends javax.swing.JPanel
 {
 
     private Parameters parameters;
     private GraphParams graphParams;
+    private JPanel geomProbePanel, indexProbePanel;
 
     /**
      * Creates new form EmptyVisnowModuleGUI
@@ -114,7 +114,6 @@ public class GUI extends javax.swing.JPanel
         jPanel2 = new javax.swing.JPanel();
         geomProbeSelector = new javax.swing.JRadioButton();
         indexProbeSelector = new javax.swing.JRadioButton();
-        indexSlice1DGUI = new pl.edu.icm.visnow.lib.gui.FieldBasedUI.IndexSliceUI.IndexSliceGUI();
         jPanel5 = new javax.swing.JPanel();
         sliceAddButton = new javax.swing.JButton();
         sliceRemoveButton = new javax.swing.JButton();
@@ -303,14 +302,8 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
         gridBagConstraints.weightx = 1.0;
         probePane.add(jPanel2, gridBagConstraints);
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 1;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
-        gridBagConstraints.weightx = 1.0;
-        probePane.add(indexSlice1DGUI, gridBagConstraints);
 
-        jPanel5.setLayout(new java.awt.GridBagLayout());
+        jPanel5.setLayout(new java.awt.GridLayout(3, 0));
 
         sliceAddButton.setText("add current probe"); // NOI18N
         sliceAddButton.addActionListener(new java.awt.event.ActionListener()
@@ -320,9 +313,7 @@ public class GUI extends javax.swing.JPanel
                 sliceAddButtonActionPerformed(evt);
             }
         });
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        jPanel5.add(sliceAddButton, gridBagConstraints);
+        jPanel5.add(sliceAddButton);
 
         sliceRemoveButton.setText("remove selected probe"); // NOI18N
         sliceRemoveButton.addActionListener(new java.awt.event.ActionListener()
@@ -332,11 +323,7 @@ public class GUI extends javax.swing.JPanel
                 sliceRemoveButtonActionPerformed(evt);
             }
         });
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 2;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        jPanel5.add(sliceRemoveButton, gridBagConstraints);
+        jPanel5.add(sliceRemoveButton);
 
         slicesClearButton.setText("clear all probes"); // NOI18N
         slicesClearButton.addActionListener(new java.awt.event.ActionListener()
@@ -346,11 +333,7 @@ public class GUI extends javax.swing.JPanel
                 slicesClearButtonActionPerformed(evt);
             }
         });
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 3;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        jPanel5.add(slicesClearButton, gridBagConstraints);
+        jPanel5.add(slicesClearButton);
 
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
@@ -436,14 +419,12 @@ public class GUI extends javax.swing.JPanel
     }//GEN-LAST:event_sliceNumbersButtonActionPerformed
 
     private void indexProbeSelectorActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_indexProbeSelectorActionPerformed
-        glyphControlPanel.setVisible(geomProbeSelector.isSelected());                                             
-        indexSlice1DGUI.setVisible(indexProbeSelector.isSelected());
+        updateProbePanels();
         parameters.set(PROBE_TYPE, indexProbeSelector.isSelected() ? ProbeType.INDEX : ProbeType.GEOMETRIC);
     }//GEN-LAST:event_indexProbeSelectorActionPerformed
 
     private void geomProbeSelectorActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_geomProbeSelectorActionPerformed
-        indexSlice1DGUI.setVisible(indexProbeSelector.isSelected());                                               
-        glyphControlPanel.setVisible(geomProbeSelector.isSelected());      
+        updateProbePanels(); 
         parameters.set(PROBE_TYPE, geomProbeSelector.isSelected() ? ProbeType.GEOMETRIC : ProbeType.INDEX);
     }//GEN-LAST:event_geomProbeSelectorActionPerformed
 
@@ -465,14 +446,24 @@ public class GUI extends javax.swing.JPanel
             graphParams.setGraphHeight(graphHeightSlider.getValue() / 100f);
     }//GEN-LAST:event_graphHeightSliderStateChanged
  
-    public void addGlyphControlPanel(javax.swing.JPanel panel)
+    private void updateProbePanels()
     {
         glyphControlPanel.removeAll();
-        glyphControlPanel.add(panel, BorderLayout.CENTER);
+        glyphControlPanel.add(geomProbeSelector.isSelected() ? geomProbePanel : indexProbePanel, 
+                              BorderLayout.CENTER);
     }
     
-    public IndexSliceGUI getIndexSlice1DGUI() {
-        return indexSlice1DGUI;
+    public void setProbePanels(JPanel geomProbePanel, JPanel indexProbePanel)
+    {
+        this.geomProbePanel = geomProbePanel;
+        geomProbeSelector.setEnabled(geomProbePanel != null);
+        this.indexProbePanel = indexProbePanel;
+        indexProbeSelector.setEnabled(indexProbePanel != null);
+        if (geomProbePanel != null)
+            geomProbeSelector.setSelected(true);
+        else
+            indexProbeSelector.setSelected(true);
+        updateProbePanels();
     }
 
     public JPanel getProbeGraphsPanel() {
@@ -486,7 +477,6 @@ public class GUI extends javax.swing.JPanel
 
     public void setFieldType(boolean regular, boolean spaceCorrect)
     {
-        indexSlice1DGUI.setVisible(regular);
         glyphControlPanel.setVisible(spaceCorrect);
         jPanel2.setVisible(regular && spaceCorrect);
         if (spaceCorrect) {
@@ -509,7 +499,6 @@ public class GUI extends javax.swing.JPanel
     private javax.swing.JSlider graphHeightSlider;
     private javax.swing.JSlider graphWidthSlider;
     private javax.swing.JRadioButton indexProbeSelector;
-    private pl.edu.icm.visnow.lib.gui.FieldBasedUI.IndexSliceUI.IndexSliceGUI indexSlice1DGUI;
     private javax.swing.JSlider initMarginSlider;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel2;

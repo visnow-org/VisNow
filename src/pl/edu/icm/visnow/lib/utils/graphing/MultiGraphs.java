@@ -151,8 +151,10 @@ public class MultiGraphs
     
     public void removeGraph(GraphDisplay pickedGraph)
     {
-        if (pickedGraph == null)
+        if (graphs.isEmpty())
             return;
+        if (pickedGraph == null)
+            pickedGraph = graphs.get(graphs.size() - 1);
         graphs.remove(pickedGraph);
         Arrays.fill(minima, Float.MAX_VALUE);
         Arrays.fill(maxima, -Float.MAX_VALUE);

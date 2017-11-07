@@ -48,6 +48,14 @@ import pl.edu.icm.visnow.geometries.objects.generics.OpenBranchGroup;
 
 public interface LineProbeInterface {
 
+    public void setInField(Field inField);
+    
+    public OpenBranchGroup getGlyphGeometry();
+
+    public JPanel getGlyphGUI();
+
+    public IrregularField getSliceField();
+    
     /**
      * Registers ChangeListener to receive events.
      * @param listener The listener to register.
@@ -56,14 +64,6 @@ public interface LineProbeInterface {
     
     public void clearChangeListeners();
     
-    public OpenBranchGroup getGlyphGeometry();
-
-    public JPanel getGlyphGUI();
-
-    public IrregularField getSliceField();
-
     public void removeChangeListener(ChangeListener listener);
 
-    public void setInField(Field inField);
-    
 }

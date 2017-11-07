@@ -255,7 +255,6 @@ public class PlanarSlice extends OutFieldVisualizationModule
                 computeUI.setParameters(parameters);
                 computeUI.addGlyphControlPanel(planeSliceUtils.getGlyphGUI());
                 indexSliceParams.setOneAxis(true);
-                computeUI.getIndexSliceGUI().setParams(indexSliceParams);
             }
         });
         outObj.addNode(planeSliceUtils.getGlyph());
@@ -307,10 +306,6 @@ public class PlanarSlice extends OutFieldVisualizationModule
             parameters.set(SLICE_POSITION, RIGHT);
             parameters.set(POINTER_LINE, false);
             parameters.set(PROBE_TYPE, GEOMETRIC);
-            float[][] xt = inField.getExtents();
-            float extent = 0;
-            for (int i = 0; i < 3; i++)
-                extent += (xt[1][i] - xt[0][i]) * (xt[1][i] - xt[0][i]);
             parameters.set(SLICE_RESOLUTION, 200f);
             
             float[] crds = inField.getCurrentCoords() == null ? null : inField.getCurrentCoords().getData();

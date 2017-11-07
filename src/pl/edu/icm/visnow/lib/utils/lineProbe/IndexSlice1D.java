@@ -114,13 +114,18 @@ public class IndexSlice1D implements LineProbeInterface
         setInField(inField);
     }
     
-    public final void setInField(Field inField)
+    public final void setInField(Field field)
     {
-        if (!(inField instanceof RegularField))
+        if (!(field instanceof RegularField))
             return;
-        this.inField = (RegularField)inField;
+        inField = (RegularField)field;
         if (params.getAxis() >= this.inField.getDimNum() || params.getAxis() < 0) 
             params.setAxis(0);
+        params.setActive(false);
+        float[] pos = params.getPosition();
+        for (int i = 0; i < inField.getDimNum(); i++) 
+            pos[i] = inField.getDims()[i] / 2.f;
+        params.setActive(true);
         updateCurrentProbeGeometry();
         gui.update(this.inField.getDims());
     }
