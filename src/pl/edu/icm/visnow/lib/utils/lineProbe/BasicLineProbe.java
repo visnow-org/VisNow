@@ -752,7 +752,20 @@ public class BasicLineProbe implements LineProbeInterface
     {
         return glyphGUI;
     }
+    
+    @Override
+    public void hide()
+    {
+        glyph.hide();
+    }
 
+    @Override
+    public void show()
+    {
+         updateCurrentProbeGeometry();
+         glyph.show();
+    }
+    
     /**
      * Notifies all registered listeners about the event (calls
      * <code>stateChanged()</code> on each listener in

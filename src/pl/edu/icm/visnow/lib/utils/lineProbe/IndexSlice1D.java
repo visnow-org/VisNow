@@ -183,6 +183,7 @@ public class IndexSlice1D implements LineProbeInterface
     @Override
     public IrregularField getSliceField()
     {
+        slice();
         return slice;
     }
 
@@ -518,7 +519,7 @@ public class IndexSlice1D implements LineProbeInterface
             for (int j = 0; j < nDim; j++, l++) 
                 indexCoords[l] = j == axis ? i : sliceCrds[j];
         outField.addComponent(DataArray.create(indexCoords, nDim, INDEX_COORDS));
-        slice = RegularFieldToIrregularField.createIrregular(slice());
+        slice = RegularFieldToIrregularField.createIrregular(outField);
         return outField;
     }
     

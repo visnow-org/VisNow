@@ -165,7 +165,7 @@ public class LineProbe extends OutFieldVisualizationModule
         @Override
         public void stateChanged(ChangeEvent e)
         {
-            probeField = linearProbe.getSliceField();
+            probeField = currentProbe.getSliceField();
             startAction();
         }
     };
@@ -205,11 +205,12 @@ public class LineProbe extends OutFieldVisualizationModule
                         outObj.getRenderingWindow().refresh();
                 case PROBE_TYPE_STRING:
                     if (parameters.get(PROBE_TYPE) == INDEX && inField instanceof RegularField) {
+                        currentProbe = indexSlice;
                         geometricProbeGlyph.hide();
-                        indexProbeGlyph = indexSlice.getGlyphGeometry();
                         indexSlice.show();
                     }
                     else {
+                        currentProbe = linearProbe;
                         indexSlice.hide();
                         geometricProbeGlyph.show();
                     }
@@ -316,13 +317,14 @@ public class LineProbe extends OutFieldVisualizationModule
         outObj.addGeometry2D(graphsGeometry);
         show();
         if (parameters.get(PROBE_TYPE) == GEOMETRIC) {
-            linearProbe.updateCurrentProbeGeometry();
-            linearProbe.getGlyph().show();
+            if (linearProbe != null)
+                linearProbe.show();
             if (indexSlice != null)
                 indexSlice.hide();
         }
         else {
-            linearProbe.getGlyph().hide();
+            if (linearProbe != null)
+                linearProbe.hide();
             if (indexSlice != null)
                 indexSlice.show();
         }
@@ -358,26 +360,30 @@ public class LineProbe extends OutFieldVisualizationModule
     {
         if (getInputFirstValue("inField") == null) 
             return;
-        if (change == CLEAR_CUMMULATION) {
+        switch (change)
+        {
+        case CLEAR_CUMMULATION:
             outField = null;
             graphs.clearGraphs();
             change = TRANSFORM;
             doOutput();
             return;
-        } 
-        if (change == ADD_OUT && probeField != null) {
+        case ADD_OUT:
+            probeField = currentProbe.getSliceField();
+            if (probeField == null)
+                return;
             graphs.addGraph(probeField);
             computeUI.enableRemoveGraph(true);
             change = TRANSFORM;
             doOutput();
             return;
-        } 
-        if (change == DEL_OUT) {
+        case DEL_OUT:
             graphs.removeGraph(pickedGraph);
             updateValueRanges();
             change = TRANSFORM;
             doOutput();
             return;
+        default:
         } 
         Field newField = ((VNField) getInputFirstValue("inField")).getField();
         boolean isDifferentField = (inField == null || !Arrays.equals(inField.getComponentNames(), newField.getComponentNames()));
@@ -411,6 +417,7 @@ public class LineProbe extends OutFieldVisualizationModule
                 indexSlice = new IndexSlice1D(dataMappingParams);
                 indexProbeGlyph = indexSlice.getGlyphGeometry();
                 indexSlice.setInField(inField);
+                currentProbe = indexSlice;
             }
             computeUI.setProbePanels(linearProbe != null ? linearProbe.getGlyphGUI() : null,
                                      indexSlice != null ? indexSlice.getGlyphGUI() : null);

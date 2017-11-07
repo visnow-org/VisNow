@@ -65,5 +65,9 @@ public interface LineProbeInterface {
     public void clearChangeListeners();
     
     public void removeChangeListener(ChangeListener listener);
+    
+    public void hide();
+    
+    public void show();
 
 }

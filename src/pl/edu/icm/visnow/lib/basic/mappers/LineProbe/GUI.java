@@ -61,7 +61,7 @@ public class GUI extends javax.swing.JPanel
     {
         initComponents();
         glyphControlPanel.add(geomProbePanel, GEOMETRY_UI);
-        glyphControlPanel.add(indexProbePanel, GEOMETRY_UI);
+        glyphControlPanel.add(indexProbePanel, INDEX_UI);
         positionCombo.setSelectedIndex(1);
         graphGUI.setMultiGraphGUI(multiGraphPanel);
     }
@@ -429,13 +429,11 @@ public class GUI extends javax.swing.JPanel
     }//GEN-LAST:event_sliceNumbersButtonActionPerformed
 
     private void indexProbeSelectorActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_indexProbeSelectorActionPerformed
-        updateProbePanels();
-        parameters.set(PROBE_TYPE, indexProbeSelector.isSelected() ? ProbeType.INDEX : ProbeType.GEOMETRIC);
+        updateProbeTypeSelection();
     }//GEN-LAST:event_indexProbeSelectorActionPerformed
 
     private void geomProbeSelectorActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_geomProbeSelectorActionPerformed
-        updateProbePanels(); 
-        parameters.set(PROBE_TYPE, geomProbeSelector.isSelected() ? ProbeType.GEOMETRIC : ProbeType.INDEX);
+        updateProbeTypeSelection(); 
     }//GEN-LAST:event_geomProbeSelectorActionPerformed
 
     private void initMarginSliderStateChanged(javax.swing.event.ChangeEvent evt) {//GEN-FIRST:event_initMarginSliderStateChanged
@@ -456,10 +454,11 @@ public class GUI extends javax.swing.JPanel
             graphParams.setGraphHeight(graphHeightSlider.getValue() / 100f);
     }//GEN-LAST:event_graphHeightSliderStateChanged
  
-    private void updateProbePanels()
+    private void updateProbeTypeSelection()
     {        
         CardLayout cl = (CardLayout)(glyphControlPanel.getLayout());
         cl.show(glyphControlPanel, geomProbeSelector.isSelected() ? GEOMETRY_UI : INDEX_UI);
+        parameters.set(PROBE_TYPE, geomProbeSelector.isSelected() ? ProbeType.GEOMETRIC : ProbeType.INDEX);
     }
     
     public void setProbePanels(JPanel geomPanel, JPanel indexPanel)
@@ -474,7 +473,7 @@ public class GUI extends javax.swing.JPanel
             geomProbeSelector.setSelected(true);
         else
             indexProbeSelector.setSelected(true);
-        updateProbePanels();
+        updateProbeTypeSelection();
     }
 
     public JPanel getProbeGraphsPanel() {
