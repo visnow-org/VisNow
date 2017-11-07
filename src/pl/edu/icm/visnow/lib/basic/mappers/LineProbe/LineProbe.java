@@ -414,8 +414,6 @@ public class LineProbe extends OutFieldVisualizationModule
             }
             computeUI.setProbePanels(linearProbe != null ? linearProbe.getGlyphGUI() : null,
                                      indexSlice != null ? indexSlice.getGlyphGUI() : null);
-            computeUI.setFieldType(inField instanceof RegularField, 
-                                   inField.getTrueNSpace() >= 2);
             outField = null;
             setOutputValue("outField", null);
             graphs.clearGraphs();
