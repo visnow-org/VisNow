@@ -44,9 +44,10 @@ import java.awt.Color;
 import java.awt.FontMetrics;
 import java.awt.Graphics2D;
 import java.awt.RenderingHints;
+import java.awt.Stroke;
 import java.awt.geom.GeneralPath;
+import java.util.Arrays;
 import javax.media.j3d.J3DGraphics2D;
-import org.bouncycastle.util.Arrays;
 import pl.edu.icm.jlargearrays.LargeArray;
 import pl.edu.icm.jscic.CellSet;
 import pl.edu.icm.jscic.Field;
@@ -62,6 +63,8 @@ import pl.edu.icm.visnow.gui.components.TransientInfoFrame;
 import static pl.edu.icm.visnow.lib.utils.graphing.GraphParams.ARGUMENT;
 import static pl.edu.icm.visnow.lib.utils.graphing.GraphParams.DATA;
 import static pl.edu.icm.visnow.lib.utils.graphing.GraphParams.TIME;
+import pl.edu.icm.visnow.lib.utils.sort.IndirectComparator;
+import pl.edu.icm.visnow.lib.utils.sort.IndirectSort;
 
 /**
  * @author know (Krzysztof S. Nowinski (know@icm.edu.pl)
@@ -81,6 +84,7 @@ public class GraphWorld  extends Geometry2D {
     protected int dim;
     
     protected DataArray argData;
+    protected DisplayedData[] displayedData;
     
     protected int nComps;
     protected boolean fromInput = true;
@@ -115,6 +119,7 @@ public class GraphWorld  extends Geometry2D {
     
     protected float physYMin = 0, physYMax = 10;
     protected Color[] graphColors;
+    protected Stroke[] graphStrokes;
     protected String[] valueNames = {""};
     protected String[] valueUnits = {""};
     protected int[] valueExponents = {0};
@@ -248,6 +253,67 @@ public class GraphWorld  extends Geometry2D {
             }
         setArgData(params.getArgument(), args);
     }
+    
+    private void updateTables()
+    {
+        displayedData = params.getDisplayedData();
+        int nData = 0;
+        int maxCmpNameLen = 0;
+        float yMin, yMax, d;
+        for (DisplayedData displayed : displayedData)
+            if (displayed.isDisplayed())
+                nData += 1; 
+        values = new float[nData][dim];
+        physMins = new float[nData];
+        physMaxs = new float[nData];
+        valueNames = new String[nData];
+        valueUnits = new String[nData];
+        valueExponents = new int[nData];
+        graphColors = new Color[nData];
+        graphStrokes = new Stroke[nData];
+        for (int i = 0, j = 0; i < displayedData.length; i++) 
+            if (displayedData[i].isDisplayed()) {
+                int iData = displayedData[i].getIndex();
+                argData = inField.getComponent(iData);
+                if (argData == null)
+                    continue;
+                graphColors[j] = displayedData[i].getColor();
+                graphStrokes[j] = displayedData[i].getStroke();
+                valueNames[j] = argData.getName();
+                valueUnits[j] = argData.getUnit();
+                if (isMulti)
+                    argData.setPreferredRange(minima[iData], maxima[iData]);
+                physMins[j] = (float)argData.getPreferredPhysMinValue();
+                physMaxs[j] = (float)argData.getPreferredPhysMaxValue();
+                if (params.isCommonRange()) {
+                    double r = Math.log10(Math.max(Math.abs(physMins[j]), physMaxs[j]));
+                    valueExponents[j] = (int)Math.floor(r);
+                    float scale = (float)Math.pow(10, -valueExponents[j]);
+                    physMins[j] *= scale;
+                    physMaxs[j] *= scale;
+                }
+                String ls = legendString(j);
+                if (maxCmpNameLen < ls.length()) {
+                    maxCmpNameLen = ls.length();
+                    longestCmpName  = ls;
+                }
+                yMin = (float)argData.getPreferredMinValue();
+                yMax = (float)argData.getPreferredMaxValue();
+                d = 1;
+                if (yMax > yMin)
+                    d = (physMaxs[j] - physMins[j]) / (yMax - yMin);
+                argData.setCurrentTime(params.getTime());
+                LargeArray data;
+                if (argData.getVectorLength() == 1)
+                    data = argData.getRawArray(params.getTime());
+                else
+                    data = argData.getVectorNorms();
+                for (int k = 0; k < dim; k++) 
+                    values[j][k] = physMins[j] + d * (data.getFloat(k) - yMin);
+                j += 1;
+            }
+        updateMinMax(physMins, physMaxs);
+    }
 
     public void updateDisplayedValues()
     {
@@ -255,7 +321,7 @@ public class GraphWorld  extends Geometry2D {
             return;
         float yMin, yMax, d;
         int maxCmpNameLen = 0;
-        DisplayedData[] displayedData = params.getDisplayedData();
+        displayedData = params.getDisplayedData();
         int nData = 0;
         for (DisplayedData displayedData1 : displayedData)
             if (displayedData1.isDisplayed())
@@ -267,17 +333,25 @@ public class GraphWorld  extends Geometry2D {
         valueUnits = new String[nData];
         valueExponents = new int[nData];
         graphColors = new Color[nData];
+        graphStrokes = new Stroke[nData];
         for (int i = 0, j = 0; i < displayedData.length; i++) 
             if (displayedData[i].isDisplayed()) {
                 int iData = displayedData[i].getIndex();
                 argData = inField.getComponent(iData);
-                if (argData == null)
+                if (argData == null || !argData.isNumeric())
                     continue;
                 graphColors[j] = displayedData[i].getColor();
+                graphStrokes[j] = displayedData[i].getStroke();
                 valueNames[j] = argData.getName();
                 valueUnits[j] = argData.getUnit();
-                if (isMulti)
+                if (isMulti) {
+                if (minima[iData] >= maxima[iData]) {
+                    float a = .5f * (minima[iData] + maxima[iData]);
+                    minima[iData] = a - 1;
+                    maxima[iData] = a + 1;
+                }
                     argData.setPreferredRange(minima[iData], maxima[iData]);
+                }
                 physMins[j] = (float)argData.getPreferredPhysMinValue();
                 physMaxs[j] = (float)argData.getPreferredPhysMaxValue();
                 if (params.isCommonRange()) {
@@ -318,10 +392,10 @@ public class GraphWorld  extends Geometry2D {
             return;
         float yMin, yMax, d;
         int maxCmpNameLen = 0;
-        DisplayedData[] displayedData = params.getDisplayedData();
+        displayedData = params.getDisplayedData();
         int nData = 0;
-        for (DisplayedData displayedData1 : displayedData)
-            if (displayedData1.isDisplayed())
+        for (DisplayedData displayed : displayedData)
+            if (displayed.isDisplayed())
                 nData += 1; 
         values = new float[nData][dim];
         physMins = new float[nData];
@@ -330,11 +404,13 @@ public class GraphWorld  extends Geometry2D {
         valueUnits = new String[nData];
         valueExponents = new int[nData];
         graphColors = new Color[nData];
+        graphStrokes = new Stroke[nData];
         for (int i = 0, j = 0; i < displayedData.length; i++) 
             if (displayedData[i].isDisplayed()) {
                 int iData = displayedData[i].getIndex();
                 argData = inField.getComponent(iData).cloneShallow();
                 graphColors[j] = displayedData[i].getColor();
+                graphStrokes[j] = displayedData[i].getStroke();
                 valueNames[j] = argData.getName();
                 valueUnits[j] = argData.getUnit();
                 argData.setPreferredRange(minima[iData], maxima[iData]);
@@ -370,12 +446,13 @@ public class GraphWorld  extends Geometry2D {
         updateMinMax(physMins, physMaxs);
     }
     
+    
     public int[] computeLegendArea()
     {
         fontHeight = (int) (height * params.getFontSize());
         gr.setFont(new java.awt.Font("Dialog", 0, fontHeight));
         FontMetrics fm = gr.getFontMetrics();
-        graphLegendArea[0] = 2 * fontHeight + fm.stringWidth(longestCmpName);
+        graphLegendArea[0] = 80 + 2 * fontHeight + fm.stringWidth(longestCmpName);
         graphLegendArea[1] = values.length * (fontHeight + 3) + 10;
         return graphLegendArea;
     }
@@ -507,12 +584,18 @@ public class GraphWorld  extends Geometry2D {
             float[] colCmp = new float[4];
             bgr.getComponents(colCmp);
             gr.setColor(new Color(colCmp[0], colCmp[1], colCmp[2], params.getBgrTransparency()));
-            gr.fillRect(graphAreaX, graphAreaY, graphAreaWidth, graphAreaHeight);
+            if (params.isColorLegend() && computeOrig) 
+                 gr.fillRect(graphAreaX, graphAreaY, graphAreaWidth + 80, graphAreaHeight);
+            else
+                 gr.fillRect(graphAreaX, graphAreaY, graphAreaWidth, graphAreaHeight);
         }
         if (params.drawFrame()) {
             gr.setStroke(new BasicStroke(params.getLineWidth()));
             gr.setColor(params.getColor());
-            gr.drawRect(graphAreaX, graphAreaY, graphAreaWidth, graphAreaHeight);
+            if (params.isColorLegend() && computeOrig) 
+                gr.drawRect(graphAreaX, graphAreaY, graphAreaWidth + 80, graphAreaHeight);
+            else
+                gr.drawRect(graphAreaX, graphAreaY, graphAreaWidth, graphAreaHeight);
         }
         if (params.getTitle() != null && !params.getTitle().isEmpty()) {
             gr.setColor(params.getColor());
@@ -582,8 +665,13 @@ public class GraphWorld  extends Geometry2D {
         }
         for (int i = 0; i < values.length; i++) {
             gr.setColor(graphColors[i]);
-            gr.drawString(legendString(i), ix + 2, iy + (i + 1) * (3 + fontHeight));
+            gr.setStroke(graphStrokes[i]);
+            gr.drawLine(ix + 5,  iy + i * (3 + fontHeight) + fontHeight, 
+                        ix + 75, iy + i * (3 + fontHeight) + fontHeight);
+            gr.drawString(legendString(i), ix + 82, iy + (i + 1) * (3 + fontHeight));
         }
+        gr.setColor(params.getColor());
+        gr.setStroke(new BasicStroke(params.getLineWidth()));
     }
 
     private void drawAxes()
@@ -632,19 +720,27 @@ public class GraphWorld  extends Geometry2D {
     {
         return new int[] {(int)(origX + (x - graphHMin) * dh), (int)(origY - (y - graphVMin) * dv)};
     }
-    
+
+    private float[] toScrFloat(float x, float y)
+    {
+        if (params.vertical())
+            return new float[]{origX + (x - graphHMin) * dh, origY - (y - graphVMin) * dv};
+        else
+            return new float[]{origX + (y - graphHMin) * dh, origY - (x - graphVMin) * dv};
+    }
+
     private float[] fromScr(int ix, int iy)
     {
-        return new float[] {(ix - origX) / dh + graphHMin, (origY - iy) / dv + graphVMin};
+        return new float[]{(ix - origX) / dh + graphHMin, (origY - iy) / dv + graphVMin};
     }
 
     private void drawGraphs()
     {
         boolean verticalPlot = params.vertical();
-        gr.setClip(origX - 3 , origY - graphHeight - 3, graphWidth + 6, graphHeight + 6);
+//        gr.setClip(origX - 3 , origY - graphHeight - 3, graphWidth + 6, graphHeight + 6);
         for (int drawable = 0; drawable < values.length; drawable++) {
             gr.setColor(graphColors[drawable]);
-            gr.setStroke(new BasicStroke(params.getLineWidth()));
+            gr.setStroke(graphStrokes[drawable]);
             float[] grData = values[drawable];
             if (params.drawPointCloud()) {
                 for (int i = 0; i < grData.length; i++) {
@@ -652,29 +748,44 @@ public class GraphWorld  extends Geometry2D {
                     gr.drawLine(p[0], p[1], p[0], p[1] + 1);
                 }
             } else if (inField instanceof RegularField) {
-                int[] lastp = verticalPlot ? toScr(grData[0], args[0]) : toScr(args[0], grData[0]);
-                int[] p;
+                GeneralPath path = new GeneralPath();
+                float[] p = toScrFloat(grData[0], args[0]);
+                path.moveTo(p[0], p[1]);
                 for (int j = 1; j < grData.length; j++) {
-                    p = verticalPlot ? toScr(grData[j], args[j]) : toScr(args[j], grData[j]);
-                    gr.drawLine(lastp[0], lastp[1], p[0], p[1]);
-                    lastp = p;
+                    p = toScrFloat(grData[j], args[j]);
+                    path.lineTo(p[0], p[1]);
                 }
+                gr.draw(path);
             } else {
                 byte[] drawnNodes = new byte[grData.length];
                 Arrays.fill(drawnNodes, (byte) 0);
+                GeneralPath path = new GeneralPath();
                 for (CellSet cs : inIrregularField.getCellSets()) {
                     if (cs.getBoundaryCellArray(CellType.SEGMENT) != null) {
                         int[] nodes = cs.getBoundaryCellArray(CellType.SEGMENT).getNodes();
-                        for (int i = 0; i < nodes.length; i += 2) {
-                            int k0 = nodes[i];
-                            int k1 = nodes[i + 1];
-                            drawnNodes[k0] = drawnNodes[k1] = (byte) 1;
-                            int[] p0 = verticalPlot ? toScr(grData[k0], args[k0]) : toScr(args[k0], grData[k0]);
-                            int[] p1 = verticalPlot ? toScr(grData[k1], args[k1]) : toScr(args[k1], grData[k1]);
-                            gr.drawLine(p0[0], p0[1], p1[0], p1[1]);
+                        int[] sorted = IndirectSort.indirectSort(nodes.length / 2, 
+                                new IndirectComparator(){
+                                    @Override
+                                    public int compare(int i, int j)
+                                    {
+                                        return nodes[2 * i] < nodes[2 * j] ? 1 : -1;
+                                    }
+                                });
+                        int k1 = -1, k0 = -1;
+                        for (int i = 1; i < sorted.length; i ++) {
+                            k0 = nodes[2 * sorted[i]];
+                            drawnNodes[k0] = (byte) 1;
+                            float[] p = toScrFloat(grData[k0], args[k0]);
+                            if (k0 != k1)
+                                path.moveTo(p[0], p[1]);
+                            k1 = nodes[2 * sorted[i] + 1];
+                            drawnNodes[k1] = (byte) 1;
+                            p = toScrFloat(grData[k1], args[k1]);
+                            path.lineTo(p[0], p[1]);
                         }
                     }
                 }
+                gr.draw(path);
                 for (int i = 0; i < grData.length; i++) {
                     if (drawnNodes[i] == (byte) 0) {
                         int[] p = verticalPlot ? toScr(grData[i], args[i]) : toScr(args[i], grData[i]);
@@ -684,6 +795,7 @@ public class GraphWorld  extends Geometry2D {
             }
         }
         gr.setClip(0,0,width,height);
+        gr.setStroke(new BasicStroke(params.getLineWidth()));
     }
 
     @Override
@@ -712,10 +824,6 @@ public class GraphWorld  extends Geometry2D {
     public void setPhysXExtents(float physXMin, float physXMax) {
         this.physXMin = physXMin;
         this.physXMax = physXMax;
-    }
-
-    public void setGraphColors(Color[] graphColors) {
-        this.graphColors = graphColors;
     }
     
     public void setArgData(String argName, float[] args)

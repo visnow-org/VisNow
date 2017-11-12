@@ -39,25 +39,34 @@
 
 package pl.edu.icm.visnow.lib.utils.graphing;
 
+import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Component;
-import java.awt.event.ActionEvent;
-import java.awt.event.ActionListener;
+import java.awt.Dimension;
 import java.awt.event.MouseEvent;
 import java.util.ArrayList;
-import javax.swing.JColorChooser;
-import javax.swing.JDialog;
+import javax.swing.DefaultComboBoxModel;
+import javax.swing.DefaultListCellRenderer;
+import javax.swing.Icon;
+import javax.swing.ImageIcon;
+import javax.swing.JLabel;
+import javax.swing.JList;
 import javax.swing.JTable;
+import javax.swing.ListCellRenderer;
 import javax.swing.ListSelectionModel;
+import static javax.swing.SwingConstants.CENTER;
+import static javax.swing.SwingConstants.LEFT;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
 import javax.swing.event.ListSelectionEvent;
 import javax.swing.event.ListSelectionListener;
+import javax.swing.plaf.basic.BasicComboPopup;
 import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.DefaultTableModel;
 import javax.swing.table.TableColumnModel;
 import pl.edu.icm.jscic.DataContainer;
 import pl.edu.icm.jscic.dataarrays.DataArray;
+import pl.edu.icm.visnow.gui.icons.IconsContainer;
 import static pl.edu.icm.visnow.lib.utils.interpolation.SubsetGeometryComponents.INDEX_COORDS;
 import static pl.edu.icm.visnow.lib.utils.interpolation.SubsetGeometryComponents.NODE_POSITIONS;
 
@@ -65,7 +74,6 @@ import static pl.edu.icm.visnow.lib.utils.interpolation.SubsetGeometryComponents
  *
  * @author know
  */
-
 
 public class ComponentDisplayController extends javax.swing.JPanel {
 
@@ -111,9 +119,104 @@ public class ComponentDisplayController extends javax.swing.JPanel {
             super.getTableCellRendererComponent(table, value, isSelected, hasFocus, row, column);
             setHorizontalAlignment(LEFT);
             setVerticalAlignment(CENTER);
-            setForeground(colors[row]);
+            setForeground(data[row].getColor());
             setBackground(params.getEffectiveBgrColor());
             setText(value.toString());
+            return this;
+        }
+    }
+    
+    ComboBoxRenderer shadingBoxRenderer = new ComboBoxRenderer();
+
+    class IconString
+    {
+
+        ImageIcon icon;
+        String string;
+
+        public IconString(ImageIcon icon, String string)
+        {
+            this.icon = icon;
+            this.string = string;
+        }
+
+        public ImageIcon getIcon()
+        {
+            return icon;
+        }
+
+        public String getString()
+        {
+            return string;
+        }
+
+        @Override
+        public String toString()
+        {
+            return string;
+        }
+    }
+
+    protected IconString[] elements = {
+        new IconString(new ImageIcon(IconsContainer.getCnt()), "continuous"),
+        new IconString(new ImageIcon(IconsContainer.getDashed()), "dashed"),
+        new IconString(new ImageIcon(IconsContainer.getDotted()), "dotted"),
+        new IconString(new ImageIcon(IconsContainer.getDashDotted()), "dashdotted"),
+        new IconString(new ImageIcon(IconsContainer.getDotDashDot()), "dot-dash-dot"),
+        new IconString(new ImageIcon(IconsContainer.getDashDashDot()), "dash-dash-dot")};
+
+    class ComplexCellRenderer implements ListCellRenderer
+    {
+
+        protected DefaultListCellRenderer defaultRenderer = new DefaultListCellRenderer();
+
+        @Override
+        public Component getListCellRendererComponent(JList list, Object value, int index,
+                                                      boolean isSelected, boolean cellHasFocus)
+        {
+            Icon theIcon = null;
+            String theText = null;
+
+            JLabel renderer = (JLabel) defaultRenderer.getListCellRendererComponent(list, value, index,
+                                                                                    isSelected, cellHasFocus);
+
+            if (value instanceof IconString) {
+                theIcon = ((IconString) value).getIcon();
+                theText = ((IconString) value).getString();
+            } else
+                theText = "";
+            if (theIcon != null)
+                renderer.setIcon(theIcon);
+            renderer.setText(theText);
+            return renderer;
+        }
+    }
+    
+    class ComboBoxRenderer extends JLabel implements ListCellRenderer {
+        public ComboBoxRenderer() {
+            setOpaque(true);
+            setHorizontalAlignment(LEFT);
+            setVerticalAlignment(CENTER);
+        }
+
+        /*
+         * This method finds the image and text corresponding
+         * to the selected value and returns the label, set up
+         * to display the text and image.
+         */
+        @Override
+        public Component getListCellRendererComponent(
+                                           JList list,
+                                           Object value,
+                                           int index,
+                                           boolean isSelected,
+                                           boolean cellHasFocus) {
+            //Get the selected index. (The index param isn't
+            //always valid, so just use the value.)
+            IconString val = (IconString)value;
+            //Set the icon and text.  If icon was null, say so.
+            setIcon(val.getIcon());
+            setText(val.getString());
             return this;
         }
     }
@@ -129,30 +232,21 @@ public class ComponentDisplayController extends javax.swing.JPanel {
     protected String[] selectedComponents = new String[] {};
     protected DisplayedData[] data;
     protected boolean active = true;
-    protected Color[] colors;
+    protected DisplayedData updatedData;
     
     
-    protected JColorChooser colorChooser = new JColorChooser();
     protected int clickedRow = -1;
     protected boolean[] selectedRows = {};
     
-    
-    ActionListener colorChangeListener = new ActionListener() {
-        @Override
-        public void actionPerformed(ActionEvent e)
-        {
-            colors[clickedRow] = colorChooser.getColor();
-            for (int i = 0; i < selectedRows.length; i++)
-                componentTableModel.setSelectedRow(i);
-            fire();
-        }
-    };
     /**
      * Creates new form componentDisplayController
      */
     public ComponentDisplayController() {
         initComponents();
         setTableLAF();     
+        Dimension dim = new Dimension(280, 150);
+        presentationFrame.setSize(dim);
+        presentationFrame.setPreferredSize(dim);
         componentTable.setRowSelectionAllowed(true);
         componentTable.setSelectionMode(ListSelectionModel.MULTIPLE_INTERVAL_SELECTION);
         componentTable.getSelectionModel().addListSelectionListener(new ListSelectionListener() {
@@ -171,12 +265,32 @@ public class ComponentDisplayController extends javax.swing.JPanel {
                     for (int i = 0; i < selectedRows.length; i++) 
                         selectedRows[i] = componentTable.isRowSelected(i);
                     clickedRow = componentTable.rowAtPoint(evt.getPoint());
-                    JDialog dialog = JColorChooser.createDialog(componentTable, "Pick a Color", true,
-                            colorChooser, colorChangeListener, null);
-                    dialog.setVisible(true);
+                    updatedData = data[clickedRow];
+                    colorEditor.setColor(updatedData.getColor());
+                    widthSlder.setValue((int)(30 * updatedData.getWidth()));
+                    strokeCombo.setSelectedIndex(updatedData.getStrokeIndex());
+                    presentationFrame.setLocation(evt.getXOnScreen(), evt.getYOnScreen());
+                    presentationFrame.setVisible(true);
                 }
             }
         });
+        Object popup = strokeCombo.getUI().getAccessibleChild(strokeCombo, 0);
+        if (popup instanceof BasicComboPopup) {
+            BasicComboPopup strokePopup = (BasicComboPopup) popup;
+            JList strokeList = strokePopup.getList();
+            strokePopup.removeAll();
+            strokeList.setCellRenderer(new ComplexCellRenderer());
+            strokeList.setSize(200, 150);
+            strokeList.setMinimumSize(new Dimension(180, 150));
+            strokeList.setPreferredSize(new Dimension(180, 150));
+            strokeList.setMaximumSize(new Dimension(180, 150));
+            strokeList.setFixedCellHeight(24);
+            strokePopup.setSize(200, 150);
+            strokePopup.setMinimumSize(new Dimension(184, 150));
+            strokePopup.setPreferredSize(new Dimension(184, 150));
+            strokePopup.setMaximumSize(new Dimension(184, 150));
+            strokePopup.add(strokeList, BorderLayout.CENTER);
+        }
     }
 
     private void setTableLAF()
@@ -202,10 +316,97 @@ public class ComponentDisplayController extends javax.swing.JPanel {
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents()
     {
+        java.awt.GridBagConstraints gridBagConstraints;
 
+        presentationFrame = new javax.swing.JFrame();
+        colorEditor = new pl.edu.icm.visnow.gui.widgets.ColorEditor();
+        widthSlder = new javax.swing.JSlider();
+        strokeCombo = new javax.swing.JComboBox<>();
+        jLabel9 = new javax.swing.JLabel();
+        jLabel10 = new javax.swing.JLabel();
+        jLabel11 = new javax.swing.JLabel();
+        jPanel1 = new javax.swing.JPanel();
+        okButton = new javax.swing.JButton();
+        cancelButton = new javax.swing.JButton();
         jScrollPane1 = new javax.swing.JScrollPane();
         componentTable = new javax.swing.JTable();
         jLabel1 = new javax.swing.JLabel();
+
+        presentationFrame.getContentPane().setLayout(new java.awt.GridBagLayout());
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 1;
+        gridBagConstraints.gridy = 0;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        presentationFrame.getContentPane().add(colorEditor, gridBagConstraints);
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 1;
+        gridBagConstraints.gridy = 1;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        gridBagConstraints.insets = new java.awt.Insets(9, 0, 9, 0);
+        presentationFrame.getContentPane().add(widthSlder, gridBagConstraints);
+
+        strokeCombo.setModel(new DefaultComboBoxModel(elements)
+        );
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 1;
+        gridBagConstraints.gridy = 2;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        gridBagConstraints.weightx = 1.0;
+        presentationFrame.getContentPane().add(strokeCombo, gridBagConstraints);
+
+        jLabel9.setText("color");
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 0;
+        gridBagConstraints.anchor = java.awt.GridBagConstraints.LINE_START;
+        gridBagConstraints.insets = new java.awt.Insets(0, 10, 0, 10);
+        presentationFrame.getContentPane().add(jLabel9, gridBagConstraints);
+
+        jLabel10.setText("width");
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 1;
+        gridBagConstraints.anchor = java.awt.GridBagConstraints.LINE_START;
+        gridBagConstraints.insets = new java.awt.Insets(0, 10, 0, 10);
+        presentationFrame.getContentPane().add(jLabel10, gridBagConstraints);
+
+        jLabel11.setText("stroke");
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 2;
+        gridBagConstraints.anchor = java.awt.GridBagConstraints.LINE_START;
+        gridBagConstraints.weightx = 0.1;
+        gridBagConstraints.insets = new java.awt.Insets(0, 9, 0, 9);
+        presentationFrame.getContentPane().add(jLabel11, gridBagConstraints);
+
+        jPanel1.setLayout(new java.awt.GridLayout());
+
+        okButton.setText("OK");
+        okButton.addActionListener(new java.awt.event.ActionListener()
+        {
+            public void actionPerformed(java.awt.event.ActionEvent evt)
+            {
+                okButtonActionPerformed(evt);
+            }
+        });
+        jPanel1.add(okButton);
+
+        cancelButton.setText("cancel");
+        cancelButton.addActionListener(new java.awt.event.ActionListener()
+        {
+            public void actionPerformed(java.awt.event.ActionEvent evt)
+            {
+                cancelButtonActionPerformed(evt);
+            }
+        });
+        jPanel1.add(cancelButton);
+
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 3;
+        gridBagConstraints.gridwidth = 2;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        presentationFrame.getContentPane().add(jPanel1, gridBagConstraints);
 
         setLayout(new java.awt.BorderLayout());
 
@@ -220,6 +421,24 @@ public class ComponentDisplayController extends javax.swing.JPanel {
         jLabel1.setText("<html>select component(s) to graph<p>right click to change color</html>");
         add(jLabel1, java.awt.BorderLayout.NORTH);
     }// </editor-fold>//GEN-END:initComponents
+
+    private void okButtonActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_okButtonActionPerformed
+    {//GEN-HEADEREND:event_okButtonActionPerformed
+        if (updatedData != null) {
+            updatedData.setColor(colorEditor.getColor());
+            updatedData.setStroke(strokeCombo.getSelectedIndex());
+            updatedData.setWidth(widthSlder.getValue() / 30f);
+            if (params != null)
+                params.setDisplayedData(data);
+        }
+        componentTable.repaint();
+        presentationFrame.setVisible(false);
+    }//GEN-LAST:event_okButtonActionPerformed
+
+    private void cancelButtonActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_cancelButtonActionPerformed
+    {//GEN-HEADEREND:event_cancelButtonActionPerformed
+        presentationFrame.setVisible(false);
+    }//GEN-LAST:event_cancelButtonActionPerformed
 
     private float cnvToPhysVal(DataArray da, float v)
     {
@@ -251,7 +470,6 @@ public class ComponentDisplayController extends javax.swing.JPanel {
         this.inField = inField;
         ArrayList<DataArray> inData = inField.getComponents();
         indices = new int[inData.size()];
-        colors = new Color[inData.size()];
         componentTableModel.setRowCount(0);
         int n = 0;
         boolean initSel = false;
@@ -260,47 +478,38 @@ public class ComponentDisplayController extends javax.swing.JPanel {
             if (skip(dta))
                 continue;
             indices[n] = i;
-            for (String selectedComponent : selectedComponents)
-                if (dta.getName().equalsIgnoreCase(selectedComponent))
-                    initSel = true;
-            colors[n] = defaultColors[n % defaultColors.length];
+            n += 1;
+        }
+        if (n == 0)
+            return;
+        data = new DisplayedData[n];
+        for (int i = 0; i < n; i++) 
+            data[i] = new DisplayedData(indices[i], defaultColors[i % defaultColors.length]);
+        for (int i = 0; i < n; i++) {
+            DataArray dta = inData.get(indices[i]);
             componentTableModel.addRow(new Object[]{dta.getName(), 
                 String.format("%7.3f", dta.getPreferredPhysMinValue()),
                 String.format("%7.3f", cnvToPhysVal(dta, (float)dta.getMeanValue())),
                 String.format("%7.3f", dta.getPreferredPhysMaxValue()),
                 String.format("%7.3f", cnvToPhysVal(dta, (float)dta.getMeanSquaredValue()))});
-            n += 1;
+            for (String selectedComponent : selectedComponents)
+                if (dta.getName().equalsIgnoreCase(selectedComponent)) {
+                    initSel = true;
+                    componentTable.setRowSelectionInterval(i, i);
+                    data[i].setDisplayed(true);
+                }
         }
-        if (n > 0 && !initSel) {
-            componentTableModel.setRowCount(0);  
-            n = 0;
-            for (int i = 0; i < inData.size(); i++) {
-                DataArray dta = inData.get(i);
-                if (skip(dta))
-                    continue;
-                colors[n] = defaultColors[n % defaultColors.length];
-                componentTableModel.addRow(new Object[]{dta.getName(), 
-                    String.format("%5.1f", dta.getPreferredPhysMinValue()),
-                    String.format("%5.1f", cnvToPhysVal(dta, (float)dta.getMeanValue())),
-                    String.format("%5.1f", dta.getPreferredPhysMaxValue()),
-                    String.format("%5.1f", cnvToPhysVal(dta, (float)dta.getMeanSquaredValue()))});
-                n += 1;
-            }
-        }
-        data = new DisplayedData[n];
-        for (int i = 0; i < n; i++) {
-            data[i] = new DisplayedData(indices[i], colors[i]);
-        }
-        if (selectedComponents == null || selectedComponents.length == 0 && n > 0) {
+        if (!initSel) {
             componentTableModel.setSelectedRow(0);
             componentTable.setRowSelectionInterval(0, 0);
             data[0].setDisplayed(true);
         }
-        if (params != null)
-            params.setDisplayedData(data);
+        updatedData = null;
         active =true;
-        if (params != null)
+        if (params != null) {
+            params.setDisplayedData(data);
             params.setActive(true);
+        }
     }
 
     /**
@@ -319,7 +528,6 @@ public class ComponentDisplayController extends javax.swing.JPanel {
         if (params == null || !active) 
             return;
         for (int i = 0; i < componentTable.getRowCount(); i++) {
-            data[i].setColor(colors[i]);
             data[i].setDisplayed(componentTable.isRowSelected(i));
         }
         params.updateTable();
@@ -372,7 +580,6 @@ public class ComponentDisplayController extends javax.swing.JPanel {
     public void fireStateChanged()
     {
         for (int i = 0; i < componentTable.getRowCount(); i++) {
-            data[i].setColor(colors[i]);
             data[i].setDisplayed(componentTable.isRowSelected(i));
         }
         ChangeEvent e = new ChangeEvent(this);
@@ -381,8 +588,18 @@ public class ComponentDisplayController extends javax.swing.JPanel {
         }
     }
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JButton cancelButton;
+    private pl.edu.icm.visnow.gui.widgets.ColorEditor colorEditor;
     private javax.swing.JTable componentTable;
     private javax.swing.JLabel jLabel1;
+    private javax.swing.JLabel jLabel10;
+    private javax.swing.JLabel jLabel11;
+    private javax.swing.JLabel jLabel9;
+    private javax.swing.JPanel jPanel1;
     private javax.swing.JScrollPane jScrollPane1;
+    private javax.swing.JButton okButton;
+    private javax.swing.JFrame presentationFrame;
+    private javax.swing.JComboBox<String> strokeCombo;
+    private javax.swing.JSlider widthSlder;
     // End of variables declaration//GEN-END:variables
 }

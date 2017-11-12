@@ -76,6 +76,7 @@ import pl.edu.icm.visnow.lib.utils.graphing.GraphDisplay;
 import pl.edu.icm.visnow.lib.utils.graphing.MultiGraphs;
 import pl.edu.icm.visnow.lib.utils.lineProbe.IndexSlice1D;
 import pl.edu.icm.visnow.lib.gui.FieldBasedUI.IndexSliceUI.IndexSliceParams;
+import pl.edu.icm.visnow.lib.utils.graphing.GraphParams;
 import pl.edu.icm.visnow.lib.utils.lineProbe.LineProbeInterface;
 
 /**
@@ -206,13 +207,17 @@ public class LineProbe extends OutFieldVisualizationModule
                 case PROBE_TYPE_STRING:
                     if (parameters.get(PROBE_TYPE) == INDEX && inField instanceof RegularField) {
                         currentProbe = indexSlice;
-                        geometricProbeGlyph.hide();
-                        indexSlice.show();
+                        if (linearProbe != null)
+                            geometricProbeGlyph.hide();
+                        if (indexSlice != null)
+                            indexSlice.show();
                     }
                     else {
                         currentProbe = linearProbe;
-                        indexSlice.hide();
-                        geometricProbeGlyph.show();
+                        if (indexSlice != null)
+                            indexSlice.hide();
+                        if (linearProbe != null)
+                            geometricProbeGlyph.show();
                     }
                     break;
                 default:
@@ -222,7 +227,8 @@ public class LineProbe extends OutFieldVisualizationModule
             }
         });
         
-        graphs.getGraphParams().addParameterChangelistener(new ParameterChangeListener()
+        GraphParams graphParams = graphs.getGraphParams();
+        graphParams.addParameterChangelistener(new ParameterChangeListener()
         {
             @Override
             public void parameterChanged(String name)
@@ -239,13 +245,13 @@ public class LineProbe extends OutFieldVisualizationModule
             public void run()
             {
                 computeUI = new GUI();
-                computeUI.setGraphParams(graphs.getGraphParams());
                 JPanel probeGraphPanel = computeUI.getProbeGraphsPanel();
                 computeUI.remove(probeGraphPanel);
                 ui.getPresentationGUI().hideTransformPanel();
                 ui.addComputeGUI(computeUI, "Probe");
                 ui.insertAdditionalGUI(probeGraphPanel, "Graphs");
                 computeUI.setParameters(parameters);
+                computeUI.setGraphParams(graphParams);
                 setPanel(ui);
             }
         });
@@ -312,8 +318,10 @@ public class LineProbe extends OutFieldVisualizationModule
         
         prepareOutputGeometry();
         presentationParams.getRenderingParams().setDisplayMode(RenderingParams.EDGES);
-        outObj.addNode(geometricProbeGlyph);
-        outObj.addNode(indexSlice.getGlyphGeometry());
+        if (linearProbe != null)
+            outObj.addNode(geometricProbeGlyph);
+        if (indexSlice != null)
+            outObj.addNode(indexSlice.getGlyphGeometry());
         outObj.addGeometry2D(graphsGeometry);
         show();
         if (parameters.get(PROBE_TYPE) == GEOMETRIC) {
@@ -398,13 +406,10 @@ public class LineProbe extends OutFieldVisualizationModule
                 linearProbe.clearChangeListeners();
             linearProbe = null;
             indexSlice = null;
-            computeUI.setGraphParams(graphs.getGraphParams());
-            JPanel probeGraphPanel = computeUI.getProbeGraphsPanel();
-            computeUI.remove(probeGraphPanel);
-            computeUI.setParameters(parameters);
             if (inField instanceof IrregularField) 
                 for (CellSet cs : ((IrregularField)inField).getCellSets()) 
                     cs.addGeometryData(inField.getCoords(0));
+            validateParamsAndSetSmart(true);
             if (inField.getTrueNSpace() >= 2) {
                 linearProbe = new BasicLineProbe(dataMappingParams);
                 linearProbe.setInField(inField);
@@ -419,19 +424,15 @@ public class LineProbe extends OutFieldVisualizationModule
                 indexSlice.setInField(inField);
                 currentProbe = indexSlice;
             }
+            probeField = currentProbe.getSliceField();
             computeUI.setProbePanels(linearProbe != null ? linearProbe.getGlyphGUI() : null,
-                                     indexSlice != null ? indexSlice.getGlyphGUI() : null);
+                                      indexSlice != null ? indexSlice.getGlyphGUI() : null);
             outField = null;
             setOutputValue("outField", null);
             graphs.clearGraphs();
             change = TRANSFORM;
             newGraphedFieldSet = false;
         }
-        if (inField instanceof RegularField && parameters.get(PROBE_TYPE) == INDEX)
-            probeField = indexSlice.getSliceField();
-        else
-            probeField = linearProbe.probeField();
-
         if (!newGraphedFieldSet && probeField != null) {
             computeUI.setGraphedField(probeField);
             newGraphedFieldSet = true;

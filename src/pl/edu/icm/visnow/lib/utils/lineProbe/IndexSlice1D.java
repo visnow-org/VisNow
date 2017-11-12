@@ -128,6 +128,7 @@ public class IndexSlice1D implements LineProbeInterface
         params.setActive(true);
         updateCurrentProbeGeometry();
         gui.update(this.inField.getDims());
+        slice();
     }
     
     private static void slice(LargeArray in, LargeArray out, long n, long start, long step,
@@ -620,6 +621,8 @@ public class IndexSlice1D implements LineProbeInterface
         glyphLines.setColors(0, colors);
     }
     
+    int lastAxis = -1;
+    
     public void updateCurrentProbeGeometry()
     {
         int[] dims = inField.getDims();
@@ -643,7 +646,7 @@ public class IndexSlice1D implements LineProbeInterface
                 off[l] = toff[i];
                 w[l]   = tt[i];
             }
-        if (nOutNodes != lastNOutNodes && glyphGroup != null) {
+        if ((nOutNodes != lastNOutNodes || lastAxis != axis) && glyphGroup != null) {
             glyphGroup.detach();
             glyphGroup.removeAllChildren();
             glyphLines = new LineStripArray(nOutNodes,  GeometryArray.COORDINATES | GeometryArray.COLOR_3, new int[]{nOutNodes});
@@ -654,6 +657,7 @@ public class IndexSlice1D implements LineProbeInterface
             updateGlyphData();
             OpenAppearance app = new OpenAppearance();
             app.setLineAttributes(new LineAttributes(4, PATTERN_SOLID, true));
+            lineShape.removeAllGeometries();
             lineShape.setAppearance(app);
             lineShape.addGeometry(glyphLines);
             glyphGroup.addChild(lineShape);
@@ -667,6 +671,7 @@ public class IndexSlice1D implements LineProbeInterface
             parent.addChild(glyphGroup);
         }
         lastNOutNodes = nOutNodes;
+        lastAxis = axis;
     }
     
     public void hide()

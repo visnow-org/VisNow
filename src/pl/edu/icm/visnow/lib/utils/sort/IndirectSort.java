@@ -235,4 +235,26 @@ public class IndirectSort
         indirectSort(ind, comp, true);
         return ind;
     }
+    
+    public static final void main(String[] args)
+    {
+        IndirectComparator cmp = new IndirectComparator()
+        {
+            @Override
+            public int compare(int i, int j)
+            {
+                while (i % 2 == 0 && j % 2 == 0) {
+                    i /= 2;
+                    j /= 2;
+                }
+                return (i % 2 == 1 && j % 2 == 1) ? (i < j ? 1 : -1) : (i % 2 == 1 ? 1 : -1);
+            }
+        };
+        int[] s = new int[1024];
+        for (int i = 0; i < s.length; i++)
+            s[i] = i + 1;
+                indirectSort(s, cmp, false);
+        for (int i = 0; i < s.length; i++) 
+            System.out.println(""+s[i]);
+    }
 }

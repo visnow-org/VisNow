@@ -38,7 +38,10 @@
 //</editor-fold>
 package pl.edu.icm.visnow.lib.utils.graphing;
 
+import java.awt.BasicStroke;
+import static java.awt.BasicStroke.*;
 import java.awt.Color;
+import java.awt.Stroke;
 
 /**
  *
@@ -46,9 +49,20 @@ import java.awt.Color;
  */
 public class DisplayedData
 {
-
+    private static final float[][] STROKES = 
+    {   {1}, 
+        {6, 4}, 
+        {2, 3}, 
+        {6, 4, 2, 4}, 
+        {6, 4, 2, 4, 2, 4},
+        {6, 4, 6, 4, 2, 4}, 
+    };
     private int index = 0;
+    
     private Color color = Color.WHITE;
+    
+    private int strokeIndex = 0;
+    private float width = 1;
     private boolean displayed = false;
     private int exponent = 0;
 
@@ -70,6 +84,33 @@ public class DisplayedData
     public void setColor(Color color)
     {
         this.color = color;
+    }
+
+    public Stroke getStroke()
+    {
+        return strokeIndex > 0 ? new BasicStroke(width, CAP_ROUND, JOIN_ROUND, 0, 
+                                                 STROKES[strokeIndex], 0) :
+                                 new BasicStroke(width);
+    }
+
+    public void setStroke(int index)
+    {
+        strokeIndex = index;
+    }
+    
+    public int getStrokeIndex()
+    {
+        return strokeIndex;
+    }
+
+    public float getWidth()
+    {
+        return width;
+    }
+
+    public void setWidth(float width)
+    {
+        this.width = width;
     }
 
     public int getIndex()

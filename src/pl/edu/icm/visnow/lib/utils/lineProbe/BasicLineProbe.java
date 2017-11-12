@@ -25,6 +25,7 @@ import pl.edu.icm.jscic.RegularField;
 import pl.edu.icm.jscic.dataarrays.DataArray;
 import static org.apache.commons.math3.util.FastMath.abs;
 import pl.edu.icm.jlargearrays.ObjectLargeArray;
+import pl.edu.icm.jscic.DataContainer;
 import pl.edu.icm.visnow.engine.core.ParameterChangeListener;
 import pl.edu.icm.visnow.geometries.interactiveGlyphs.InteractiveGlyph;
 import static pl.edu.icm.visnow.geometries.interactiveGlyphs.InteractiveGlyph.GlyphType.*;
@@ -657,6 +658,9 @@ public class BasicLineProbe implements LineProbeInterface
             glyph.getGlyph().setName("line");
             glyph.getParams().setAxis(2);
         }
+        sliceField = probeField();
+        if (sliceField != null && mapParams != null)
+            mapParams.setInData(sliceField, (DataContainer)null);
     }
 
     @Override
