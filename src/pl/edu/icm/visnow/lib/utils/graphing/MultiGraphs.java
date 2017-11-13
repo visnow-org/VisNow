@@ -65,7 +65,7 @@ public class MultiGraphs
     protected GraphParams graphParams = new GraphParams();
     private float[] minima, maxima;
     private  String[] names;
-    protected int windowWidth =500, windowHeight = 500;
+    protected int windowWidth = 500, windowHeight = 500;
     protected GraphDisplay selection = null;
             
     private void updateValueRanges()

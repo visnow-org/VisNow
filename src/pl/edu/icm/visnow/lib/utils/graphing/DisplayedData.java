@@ -51,11 +51,11 @@ public class DisplayedData
 {
     private static final float[][] STROKES = 
     {   {1}, 
-        {6, 4}, 
+        {9, 6}, 
         {2, 3}, 
-        {6, 4, 2, 4}, 
-        {6, 4, 2, 4, 2, 4},
-        {6, 4, 6, 4, 2, 4}, 
+        {9, 6, 2, 6}, 
+        {9, 6, 2, 6, 2, 6},
+        {9, 6, 9, 6, 2, 6}, 
     };
     private int index = 0;
     

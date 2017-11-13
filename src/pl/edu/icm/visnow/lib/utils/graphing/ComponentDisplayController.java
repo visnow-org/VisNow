@@ -327,6 +327,7 @@ public class ComponentDisplayController extends javax.swing.JPanel {
         jLabel11 = new javax.swing.JLabel();
         jPanel1 = new javax.swing.JPanel();
         okButton = new javax.swing.JButton();
+        applyButton = new javax.swing.JButton();
         cancelButton = new javax.swing.JButton();
         jScrollPane1 = new javax.swing.JScrollPane();
         componentTable = new javax.swing.JTable();
@@ -379,7 +380,7 @@ public class ComponentDisplayController extends javax.swing.JPanel {
         gridBagConstraints.insets = new java.awt.Insets(0, 9, 0, 9);
         presentationFrame.getContentPane().add(jLabel11, gridBagConstraints);
 
-        jPanel1.setLayout(new java.awt.GridLayout());
+        jPanel1.setLayout(new java.awt.GridLayout(1, 0));
 
         okButton.setText("OK");
         okButton.addActionListener(new java.awt.event.ActionListener()
@@ -391,7 +392,17 @@ public class ComponentDisplayController extends javax.swing.JPanel {
         });
         jPanel1.add(okButton);
 
-        cancelButton.setText("cancel");
+        applyButton.setText("Apply");
+        applyButton.addActionListener(new java.awt.event.ActionListener()
+        {
+            public void actionPerformed(java.awt.event.ActionEvent evt)
+            {
+                applyButtonActionPerformed(evt);
+            }
+        });
+        jPanel1.add(applyButton);
+
+        cancelButton.setText("Cancel");
         cancelButton.addActionListener(new java.awt.event.ActionListener()
         {
             public void actionPerformed(java.awt.event.ActionEvent evt)
@@ -439,6 +450,18 @@ public class ComponentDisplayController extends javax.swing.JPanel {
     {//GEN-HEADEREND:event_cancelButtonActionPerformed
         presentationFrame.setVisible(false);
     }//GEN-LAST:event_cancelButtonActionPerformed
+
+    private void applyButtonActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_applyButtonActionPerformed
+    {//GEN-HEADEREND:event_applyButtonActionPerformed
+        if (updatedData != null) {
+            updatedData.setColor(colorEditor.getColor());
+            updatedData.setStroke(strokeCombo.getSelectedIndex());
+            updatedData.setWidth(widthSlder.getValue() / 30f);
+            if (params != null)
+                params.setDisplayedData(data);
+        }
+        componentTable.repaint();
+    }//GEN-LAST:event_applyButtonActionPerformed
 
     private float cnvToPhysVal(DataArray da, float v)
     {
@@ -588,6 +611,7 @@ public class ComponentDisplayController extends javax.swing.JPanel {
         }
     }
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JButton applyButton;
     private javax.swing.JButton cancelButton;
     private pl.edu.icm.visnow.gui.widgets.ColorEditor colorEditor;
     private javax.swing.JTable componentTable;

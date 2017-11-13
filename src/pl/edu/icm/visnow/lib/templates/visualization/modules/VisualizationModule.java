@@ -48,6 +48,7 @@ import pl.edu.icm.visnow.engine.main.ModuleSaturation;
 import pl.edu.icm.visnow.geometries.events.ColorListener;
 import pl.edu.icm.visnow.geometries.events.LightDirectionListener;
 import pl.edu.icm.visnow.geometries.events.ProjectionListener;
+import pl.edu.icm.visnow.geometries.events.ResizeListener;
 import pl.edu.icm.visnow.geometries.objects.DataMappedGeometryObject;
 import pl.edu.icm.visnow.geometries.objects.GeometryObject;
 import pl.edu.icm.visnow.geometries.objects.GeometryParent;
@@ -223,6 +224,12 @@ public abstract class VisualizationModule extends ModuleCore implements RenderWi
 
     @Override
     public MouseRestingListener getMouseRestingListener()
+    {
+        return null;
+    }
+    
+    @Override
+    public ResizeListener getResizeListener()
     {
         return null;
     }

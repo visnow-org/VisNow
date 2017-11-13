@@ -654,6 +654,8 @@ public class GeometryObject implements GeometryParent, Comparable
                     renderingWindow.removeFrameRenderedListener(creator.getFrameRenderedListener());
                 if (creator.getMouseRestingListener() != null)
                     renderingWindow.removeMouseRestingListener(creator.getMouseRestingListener());
+                if (creator.getResizeListener() != null)
+                    renderingWindow.removeResizeListener(creator.getResizeListener());
                 this.renderingWindow = null;
             }
             if (renderingWindow != null)
@@ -666,6 +668,7 @@ public class GeometryObject implements GeometryParent, Comparable
                 renderingWindow.addProjectionListener(creator.getProjectionListener());
                 renderingWindow.addFrameRenderedListener(creator.getFrameRenderedListener());
                 renderingWindow.addMouseRestingListener(creator.getMouseRestingListener());
+                renderingWindow.addResizeListener(creator.getResizeListener());
             }
         } catch (Exception e) {
         }

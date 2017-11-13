@@ -76,7 +76,10 @@ public class IndexSlice1D implements LineProbeInterface
     
     protected DataMappingParams mapParams;
     protected RegularField inField = null;
+    protected int[] inDims;
     protected IndexSliceParams params = new IndexSliceParams();
+    protected float[] sliceCrds;
+    
     protected int lastNOutNodes = -1;
     protected ComponentColorMap componentColorMap;
     protected IrregularField slice = null;
@@ -119,12 +122,13 @@ public class IndexSlice1D implements LineProbeInterface
         if (!(field instanceof RegularField))
             return;
         inField = (RegularField)field;
+        inDims = inField.getDims();
         if (params.getAxis() >= this.inField.getDimNum() || params.getAxis() < 0) 
             params.setAxis(0);
         params.setActive(false);
-        float[] pos = params.getPosition();
+        sliceCrds = params.getPosition();
         for (int i = 0; i < inField.getDimNum(); i++) 
-            pos[i] = inField.getDims()[i] / 2.f;
+            sliceCrds[i] = inField.getDims()[i] / 2.f;
         params.setActive(true);
         updateCurrentProbeGeometry();
         gui.update(this.inField.getDims());
@@ -367,9 +371,8 @@ public class IndexSlice1D implements LineProbeInterface
     public RegularField slice() 
     {
         int axis = params.getAxis();
-        float[] sliceCrds = params.getPosition();
-        int[] dims = inField.getDims();
-        int n = dims[axis];
+        sliceCrds = params.getPosition();
+        int n = inDims[axis];
         
         int nData = inField.getNComponents();
         DataArray[] outDataArrs = new DataArray[nData];
@@ -414,10 +417,10 @@ public class IndexSlice1D implements LineProbeInterface
             }
         }
         int[] startstep = new int[2];
-        int[] toff = new int[dims.length - 1];
-        float[] tt = new float[dims.length - 1];
+        int[] toff = new int[inDims.length - 1];
+        float[] tt = new float[inDims.length - 1];
         
-        computeIndices(dims, axis, sliceCrds, toff, tt, startstep);
+        computeIndices(inDims, axis, sliceCrds, toff, tt, startstep);
         int start = startstep[0], step = startstep[1];  // a crude method to return a tuple
         
         int noff = 0;
@@ -477,6 +480,10 @@ public class IndexSlice1D implements LineProbeInterface
                 for (int j = 0; j < 3; j++) {
                     sliceAffine[i][j] = 0;
                 }
+            }
+            for (int i = 0; i < sliceAffine.length; i++) {
+                float[] fs = sliceAffine[i];
+                
             }
             for (int i = 0; i < 3; i++) {
                 sliceAffine[0][i] = affine[axis][i];

@@ -57,6 +57,8 @@ import pl.edu.icm.visnow.lib.types.VNField;
 import pl.edu.icm.visnow.lib.utils.SwingInstancer;
 import pl.edu.icm.visnow.engine.core.Parameter;
 import pl.edu.icm.visnow.engine.core.ParameterChangeListener;
+import pl.edu.icm.visnow.geometries.events.ResizeEvent;
+import pl.edu.icm.visnow.geometries.events.ResizeListener;
 import pl.edu.icm.visnow.geometries.interactiveGlyphs.InteractiveGlyph;
 import pl.edu.icm.visnow.geometries.objects.Geometry2D;
 import pl.edu.icm.visnow.geometries.objects.generics.OpenBranchGroup;
@@ -77,6 +79,7 @@ import pl.edu.icm.visnow.lib.utils.graphing.MultiGraphs;
 import pl.edu.icm.visnow.lib.utils.lineProbe.IndexSlice1D;
 import pl.edu.icm.visnow.lib.gui.FieldBasedUI.IndexSliceUI.IndexSliceParams;
 import pl.edu.icm.visnow.lib.utils.graphing.GraphParams;
+import pl.edu.icm.visnow.lib.utils.graphing.GraphParams.GraphPosition;
 import pl.edu.icm.visnow.lib.utils.lineProbe.LineProbeInterface;
 
 /**
@@ -117,7 +120,8 @@ public class LineProbe extends OutFieldVisualizationModule
     
     protected MultiGraphs graphs = new MultiGraphs();
     protected GraphDisplay pickedGraph = null;
-    
+    protected int windowWidth  = 500;
+    protected int windowHeight = 500;
     
     
     Geometry2D graphsGeometry = new Geometry2D()
@@ -129,7 +133,7 @@ public class LineProbe extends OutFieldVisualizationModule
             }
         };
     
-    protected MouseRestingListener toolTipListener = new MouseRestingListener(){
+    protected MouseRestingListener toolTipListener = new MouseRestingListener() {
         @Override
         public void mouseResting(MouseRestingEvent e)
         {
@@ -139,6 +143,14 @@ public class LineProbe extends OutFieldVisualizationModule
         @Override
         public void stateChanged(ChangeEvent e)
         {
+        }
+    };
+    
+    protected ResizeListener resizeListener = new ResizeListener() {
+        @Override
+        public void resized(ResizeEvent e)
+        {
+            updateAddCapability();
         }
     };
 
@@ -170,6 +182,17 @@ public class LineProbe extends OutFieldVisualizationModule
             startAction();
         }
     };
+    
+    private final void updateAddCapability()
+    {
+        windowWidth  = outObj.getRenderingWindow().getWidth();
+        windowHeight = outObj.getRenderingWindow().getHeight();
+        GraphPosition probesPosition = parameters.get(GRAPHS_POSITION);
+        int reqSize = 180 * (graphs.getGraphs().size() + 1);
+        computeUI.enableAddGraph(
+            (probesPosition != TOP && probesPosition != BOTTOM || reqSize < windowWidth) &&
+            (probesPosition != LEFT && probesPosition != RIGHT || reqSize < windowHeight));
+    }
 
     public LineProbe()
     {
@@ -183,14 +206,17 @@ public class LineProbe extends OutFieldVisualizationModule
                 switch (name) {
                 case ADD_SLICE_STRING:
                     change = ADD_OUT;
+                    updateAddCapability();
                     startAction();
                     break;
                 case DEL_SLICE_STRING:
                     change = DEL_OUT;
+                    updateAddCapability();
                     startAction();
                     break;
                 case CLEAR_SLICES_STRING:
                     change = CLEAR_CUMMULATION;
+                    updateAddCapability();
                     startAction();
                     break;   
                 case GRAPH_POSITION_STRING:
