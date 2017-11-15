@@ -39,9 +39,12 @@
 
 package pl.edu.icm.visnow.lib.utils.slicing;
 
+import javax.swing.JPanel;
+import javax.swing.event.ChangeListener;
 import pl.edu.icm.visnow.lib.gui.FieldBasedUI.IndexSliceUI.IndexSliceParams;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
 import pl.edu.icm.jlargearrays.LargeArray;
+import pl.edu.icm.jscic.Field;
 import pl.edu.icm.jscic.IrregularField;
 import pl.edu.icm.jscic.RegularField;
 import pl.edu.icm.jscic.TimeData;
@@ -51,6 +54,7 @@ import pl.edu.icm.jscic.utils.SliceUtils;
 import pl.edu.icm.visnow.geometries.objects.generics.OpenBranchGroup;
 import pl.edu.icm.visnow.geometries.parameters.ComponentColorMap;
 import pl.edu.icm.visnow.lib.utils.field.RegularFieldToIrregularField;
+import pl.edu.icm.visnow.lib.utils.lineProbe.ProbeInterface;
 
 /**
  *
@@ -58,7 +62,7 @@ import pl.edu.icm.visnow.lib.utils.field.RegularFieldToIrregularField;
  */
 
 
-public class IndexSlice2D {
+public class IndexSlice2D implements ProbeInterface{
     
     protected RegularField inField = null;
     protected IndexSliceParams params;
@@ -90,6 +94,31 @@ public class IndexSlice2D {
         dims = inField.getLDims();
         updateGlyph();
     }
+
+    @Override
+    public void setInField(Field inField)
+    {
+        throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
+    }
+
+    @Override
+    public OpenBranchGroup getGlyphGeometry()
+    {
+        throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
+    }
+
+    @Override
+    public JPanel getGlyphGUI()
+    {
+        throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
+    }
+
+    @Override
+    public IrregularField getSliceField()
+    {
+        throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
+    }
+
     
     private class SliceArray implements Runnable
     {
@@ -311,5 +340,18 @@ public class IndexSlice2D {
 //            parent.addChild(glyphGroup);
     }
     
+    @Override
+    public void addChangeListener(ChangeListener listener)
+    {
+    }
 
+    @Override
+    public void clearChangeListeners()
+    {
+    }
+
+    @Override
+    public void removeChangeListener(ChangeListener listener)
+    {
+    }
 }

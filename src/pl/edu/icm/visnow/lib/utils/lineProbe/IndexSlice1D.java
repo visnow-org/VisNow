@@ -67,11 +67,13 @@ import static pl.edu.icm.visnow.lib.utils.interpolation.SubsetGeometryComponents
 
 /**
  *
- * @author know
+ * @author know (Krzysztof S. Nowinski (know@icm.edu.pl)
+ * Warsaw University, Interdisciplinary Centre
+ * for Mathematical and Computational Modelling)
  */
 
 
-public class IndexSlice1D implements LineProbeInterface
+public class IndexSlice1D implements ProbeInterface
 {
     
     protected DataMappingParams mapParams;
@@ -169,34 +171,6 @@ public class IndexSlice1D implements LineProbeInterface
         
     }
 
-    @Override
-    public void addChangeListener(ChangeListener listener)
-    {
-    }
-
-    @Override
-    public void clearChangeListeners()
-    {
-    }
-
-    @Override
-    public JPanel getGlyphGUI()
-    {
-        return gui;
-    }
-
-    @Override
-    public IrregularField getSliceField()
-    {
-        slice();
-        return slice;
-    }
-
-    @Override
-    public void removeChangeListener(ChangeListener listener)
-    {
-    }
-    
     private static class SliceArray implements Runnable
     {
         private final int iThread;
@@ -476,38 +450,15 @@ public class IndexSlice1D implements LineProbeInterface
         else {
             float[][] affine = inField.getAffine();
             float[][] sliceAffine = new float[4][3];
-            for (int i = 0; i < 4; i++) {
-                for (int j = 0; j < 3; j++) {
-                    sliceAffine[i][j] = 0;
-                }
-            }
-            for (int i = 0; i < sliceAffine.length; i++) {
-                float[] fs = sliceAffine[i];
-                
-            }
             for (int i = 0; i < 3; i++) {
-                sliceAffine[0][i] = affine[axis][i];
-                if (inField.getDims().length == 2) 
-                    switch (axis) {
-                    case 0:
-                        sliceAffine[3][i] = affine[3][i] + sliceCrds[1] * affine[1][i];
-                        break;
-                    case 1:
-                        sliceAffine[3][i] = affine[3][i] + sliceCrds[0] * affine[0][i];
-                        break;
-                }
-                else  
-                    switch (axis) {
-                    case 0:
-                        sliceAffine[3][i] = affine[3][i] + sliceCrds[1] * affine[1][i] + sliceCrds[2] * affine[2][i];
-                        break;
-                    case 1:
-                        sliceAffine[3][i] = affine[3][i] + sliceCrds[0] * affine[0][i] + sliceCrds[2] * affine[2][i];
-                        break;
-                    case 2:
-                        sliceAffine[3][i] = affine[3][i] + sliceCrds[0] * affine[0][i] + sliceCrds[1] * affine[1][i];
-                        break;
-                    }
+                for (int j = 0; j < 3; j++) 
+                    sliceAffine[j][i] = 0;
+                sliceAffine[3][i] = affine[3][i];
+                for (int j = 0; j < 3; j++) 
+                    if (j == axis) 
+                        sliceAffine[0][i] = affine[j][i];
+                    else
+                        sliceAffine[3][i] += sliceCrds[j] * affine[j][i];
             }
             outField.setAffine(sliceAffine);
             outField.setCoords(outField.getCoordsFromAffine(), 0);
@@ -566,21 +517,14 @@ public class IndexSlice1D implements LineProbeInterface
             }
             for (int i = 0; i < 3; i++) {
                 sliceAffine[0][i] = affine[axis][i];
-                if (inField.getDims().length == 2)
-                    if (axis == 0)
-                        sliceAffine[3][i] = affine[3][i] + sliceCrds[1] * affine[1][i];
-                    else
-                        sliceAffine[3][i] = affine[3][i] + sliceCrds[0] * affine[0][i];
-                else if (axis == 0)
-                    sliceAffine[3][i] = affine[3][i] + sliceCrds[1] * affine[1][i] + sliceCrds[2] * affine[2][i];
-                else if (axis == 1)
-                    sliceAffine[3][i] = affine[3][i] + sliceCrds[0] * affine[0][i] + sliceCrds[2] * affine[2][i];
-                else
-                    sliceAffine[3][i] = affine[3][i] + sliceCrds[0] * affine[0][i] + sliceCrds[1] * affine[1][i];
+                sliceAffine[3][i] = affine[3][i];
+                for (int j = 0; j < dims.length; j++) 
+                    if (j != axis) 
+                        sliceAffine[3][i] += sliceCrds[j] * affine[j][i];
             }
             for (int i = 0; i < nOutNodes; i++)
                 for (int j = 0; j < 3; j++) 
-                    outCoords.setFloat(3 * i + j, sliceAffine[3][j] + i * sliceAffine[1][j]);
+                    outCoords.setFloat(3 * i + j, sliceAffine[3][j] + i * sliceAffine[0][j]);
         }
     }
     
@@ -693,5 +637,31 @@ public class IndexSlice1D implements LineProbeInterface
             parent.addChild(glyphGroup);
     }
     
+    @Override
+    public void addChangeListener(ChangeListener listener)
+    {
+    }
 
+    @Override
+    public void clearChangeListeners()
+    {
+    }
+
+    @Override
+    public JPanel getGlyphGUI()
+    {
+        return gui;
+    }
+
+    @Override
+    public IrregularField getSliceField()
+    {
+        slice();
+        return slice;
+    }
+
+    @Override
+    public void removeChangeListener(ChangeListener listener)
+    {
+    }
 }

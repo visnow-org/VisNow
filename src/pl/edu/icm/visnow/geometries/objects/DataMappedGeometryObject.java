@@ -82,7 +82,7 @@ public class DataMappedGeometryObject extends GeometryObject
      * Transient place holder for all geometries created by the module - detached
      * and re-attached for all structural changes
      */
-    protected OpenBranchGroup geometry = new OpenBranchGroup();
+    protected OpenBranchGroup geometry = new OpenBranchGroup("data mapped geom");
 
     /**
      * Creates a new instance of DataMappedGeometryObject

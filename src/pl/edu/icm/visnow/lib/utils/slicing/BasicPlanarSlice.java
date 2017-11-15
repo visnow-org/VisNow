@@ -60,16 +60,18 @@ import pl.edu.icm.visnow.geometries.interactiveGlyphs.InteractiveGlyph;
 import static pl.edu.icm.visnow.geometries.interactiveGlyphs.InteractiveGlyph.GlyphType.PLANE;
 import pl.edu.icm.visnow.geometries.interactiveGlyphs.InteractiveGlyphGUI;
 import pl.edu.icm.visnow.geometries.interactiveGlyphs.InteractiveGlyphParams;
+import pl.edu.icm.visnow.geometries.objects.generics.OpenBranchGroup;
 import pl.edu.icm.visnow.lib.utils.field.subsetting.FieldSubset;
 import pl.edu.icm.visnow.lib.utils.interpolation.FieldPosition;
 import static pl.edu.icm.visnow.lib.utils.interpolation.SubsetGeometryComponents.*;
+import pl.edu.icm.visnow.lib.utils.lineProbe.ProbeInterface;
 /**
  *
  * @author know (Krzysztof S. Nowinski (know@icm.edu.pl)
  * Warsaw University, Interdisciplinary Centre
  * for Mathematical and Computational Modelling)
  */
-public class BasicPlanarSlice {
+public class BasicPlanarSlice  implements ProbeInterface {
     
     protected Field inField = null;
     protected RegularField regularInField = null;
@@ -186,6 +188,24 @@ public class BasicPlanarSlice {
         for (CellSet cs : sliceField.getCellSets())
             cs.generateDisplayData(sliceField.getCurrentCoords());
         return sliceField;
+    }
+
+    @Override
+    public OpenBranchGroup getGlyphGeometry()
+    {
+        throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
+    }
+
+    @Override
+    public void hide()
+    {
+        throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
+    }
+
+    @Override
+    public void show()
+    {
+        throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
     }
     
     private class ComputeGeometryData implements Runnable {

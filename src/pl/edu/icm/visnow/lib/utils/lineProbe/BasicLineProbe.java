@@ -41,7 +41,7 @@ import static pl.edu.icm.visnow.lib.utils.interpolation.SubsetGeometryComponents
  * Warsaw University, Interdisciplinary Centre
  * for Mathematical and Computational Modelling)
  */
-public class BasicLineProbe implements LineProbeInterface 
+public class BasicLineProbe implements ProbeInterface 
 {
 
     public static enum SliceOperation {SLICE, BELOW, ABOVE};
@@ -488,12 +488,11 @@ public class BasicLineProbe implements LineProbeInterface
         float[] outT = new float[nOutNodes];
         FieldPosition[] nodePositions = new FieldPosition[nOutNodes];
         for (int i = 0; i < nOutNodes; i++) {
-                FieldPosition intersection = nodePositions[i] = nodes.get(i);
-                outT[i] = intersection.v;
-                for (int j = 0; j < 2; j++) 
-                    outCrds[3 * i + j] = intersection.v * direction[j] + center[j];
-                
-            }
+            FieldPosition intersection = nodePositions[i] = nodes.get(i);
+            outT[i] = intersection.v;
+            for (int j = 0; j < 3; j++)
+                outCrds[3 * i + j] = intersection.v * direction[j] + center[j];
+        }
         outField.setCoords(new FloatLargeArray(outCrds), 0);
         int[] segNodes = new int[2 * (nOutNodes - 1)];
         for (int i = 0; i < nOutNodes - 1; i++) {

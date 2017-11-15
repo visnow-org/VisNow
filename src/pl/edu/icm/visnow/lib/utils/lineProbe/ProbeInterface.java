@@ -46,7 +46,7 @@ import pl.edu.icm.jscic.Field;
 import pl.edu.icm.jscic.IrregularField;
 import pl.edu.icm.visnow.geometries.objects.generics.OpenBranchGroup;
 
-public interface LineProbeInterface {
+public interface ProbeInterface {
 
     public void setInField(Field inField);
     

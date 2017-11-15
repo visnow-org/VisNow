@@ -82,16 +82,27 @@ public class OpenTransformGroup extends TransformGroup
 
     public void printDebugInfo()
     {
+        printDebugInfo(0);
+    }
+    
+    public void printDebugInfo(int level)
+    {
+        for (int i = 0; i < level; i++) 
+            System.out.print("  ");
         System.out.println(getName() + ": " + this);
         int n = this.numChildren();
+        for (int i = 0; i < level; i++) 
+            System.out.print("  ");
         System.out.println("group: " + n);
         for (int i = 0; i < n; i++) {
+        for (int j = 0; j < level; j++) 
+            System.out.print("  ");
             System.out.println("obj " + i);
             Node child = this.getChild(i);
             if (child instanceof OpenBranchGroup)
-                ((OpenBranchGroup) child).printDebugInfo();
+                ((OpenBranchGroup) child).printDebugInfo(level + 1);
             if (child instanceof OpenTransformGroup)
-                ((OpenTransformGroup) child).printDebugInfo();
+                ((OpenTransformGroup) child).printDebugInfo(level + 1);
         }
     }
 

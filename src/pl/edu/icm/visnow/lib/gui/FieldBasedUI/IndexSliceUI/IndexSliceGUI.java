@@ -265,7 +265,8 @@ public class IndexSliceGUI extends javax.swing.JPanel
 
     public void update(int[] dims)
     {
-        params.setActive(false);
+        if (params != null)
+            params.setActive(false);
         iSlider.setMax(dims[0] - 1);
         iSlider.setVal(.5f * (dims[0] - 1));
         jSlider.setMax(dims[1] - 1);
@@ -279,7 +280,8 @@ public class IndexSliceGUI extends javax.swing.JPanel
         kSlider.setVisible(dims.length > 2);
         iRadioButton.setSelected(true);
         iSlider.setEnabled(false);
-        params.setActive(true);
+        if (params != null)
+            params.setActive(true);
     }
 
     private void updateSliderEnabledState()
