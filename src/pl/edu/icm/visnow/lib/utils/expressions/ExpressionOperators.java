@@ -468,14 +468,13 @@ public class ExpressionOperators
             @Override
             public DataArray evaluate(long length, boolean doublePrecision, boolean ignoreUnits, DataArray[] args)
             {
-                if(args[0].isConstant() && (ignoreUnits || args[0].isUnitless())) {
+                if (args[0].isConstant() && args[0].getType() != DataArrayType.FIELD_DATA_COMPLEX && (ignoreUnits || args[0].isUnitless())) {
                     if (doublePrecision) {
                         return DataArrayArithmetics.powD(args[1], args[0].getDoubleElement(0)[0], ignoreUnits);
                     } else {
                         return DataArrayArithmetics.powF(args[1], args[0].getFloatElement(0)[0], ignoreUnits);
                     }
-                }
-                else {
+                } else {
                     if (doublePrecision) {
                         return DataArrayArithmetics.powD(args[1], args[0], ignoreUnits);
                     } else {
