@@ -48,7 +48,7 @@ import pl.edu.icm.visnow.geometries.viewer3d.Display3DPanel;
  *
  * @author Krzysztof S. Nowinski, University of Warsaw, ICM
  */
-public class OpenBranchGroup extends BranchGroup
+public class OpenBranchGroup extends BranchGroup implements Debuggable
 {
 
     /**
@@ -84,13 +84,12 @@ public class OpenBranchGroup extends BranchGroup
         int n = this.numChildren();
         for (int i = 0; i < level; i++) 
             System.out.print("  ");
-        System.out.println("branch group " + getName() + ": " + n + ((n==1)?" child":" children  "));
+        System.out.println(("" + this + ": " + n + ((n==1)?" child":" children  ")).
+                replaceFirst("pl.edu.icm.visnow.geometries.", ""));
         for (int i = 0; i < n; i++) {
             Node child = this.getChild(i);
-            if (child instanceof OpenBranchGroup) 
-                ((OpenBranchGroup) child).printDebugInfo(level + 1);
-            if (child instanceof OpenShape3D) 
-                ((OpenShape3D) child).printDebugInfo(level + 1);
+            if (child instanceof Debuggable) 
+                ((Debuggable) child).printDebugInfo(level + 1);
         }
     }
 

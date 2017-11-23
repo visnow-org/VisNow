@@ -1,3 +1,4 @@
+//<editor-fold defaultstate="collapsed" desc=" COPYRIGHT AND LICENSE ">
 /* VisNow
  Copyright (C) 2006-2013 University of Warsaw, ICM
 
@@ -14,9 +15,9 @@
  General Public License for more details.
 
  You should have received a copy of the GNU General Public License
- along with GNU Classpath; see the file COPYING.  If not, write to the 
- University of Warsaw, Interdisciplinary Centre for Mathematical and 
- Computational Modelling, Pawinskiego 5a, 02-106 Warsaw, Poland. 
+ along with GNU Classpath; see the file COPYING.  If not, write to the
+ University of Warsaw, Interdisciplinary Centre for Mathematical and
+ Computational Modelling, Pawinskiego 5a, 02-106 Warsaw, Poland.
 
  Linking this library statically or dynamically with other modules is
  making a combined work based on this library.  Thus, the terms and
@@ -34,6 +35,8 @@
  this exception to your version of the library, but you are not
  obligated to do so.  If you do not wish to do so, delete this
  exception statement from your version. */
+//</editor-fold>
+
 package pl.edu.icm.visnow.geometries.objects.generics;
 
 import javax.media.j3d.Node;
@@ -43,7 +46,7 @@ import javax.media.j3d.Shape3D;
  *
  * @author Krzysztof S. Nowinski, University of Warsaw, ICM
  */
-public class OpenShape3D extends Shape3D
+public class OpenShape3D extends Shape3D implements Debuggable
 {
 
     protected OpenAppearance appearance;
@@ -61,12 +64,26 @@ public class OpenShape3D extends Shape3D
         setCapability(Node.ALLOW_LOCAL_TO_VWORLD_READ);
     }
     
+    /**
+     * Creates a new instance of OpenShape3D
+     */
+    public OpenShape3D(String name)
+    {
+        setCapability(Shape3D.ALLOW_APPEARANCE_READ);
+        setCapability(Shape3D.ALLOW_APPEARANCE_WRITE);
+        setCapability(Shape3D.ALLOW_GEOMETRY_READ);
+        setCapability(Shape3D.ALLOW_GEOMETRY_WRITE);
+        setCapability(Shape3D.ENABLE_PICK_REPORTING);
+        setCapability(Node.ALLOW_LOCAL_TO_VWORLD_READ);
+        setName(name);
+    }
+    
     public void printDebugInfo(int level)
     {
         for (int i = 0; i < level; i++) 
             System.out.print("  ");
         int n = this.numGeometries();
-        System.out.println("shape3D " + getName() + ": " + n + " geom(s)");
+        System.out.println(("" + this + ": " + n + " geom(s)").replaceFirst("pl.edu.icm.visnow.geometries.", ""));
     }
 
     public void printDebugInfo()

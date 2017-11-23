@@ -123,12 +123,11 @@ public abstract class OutFieldVisualizationModule extends VisualizationModule
     {
         if (fieldGeometry == null)
             return;
+        outObj.clearGeometries2D();
         if (outField == null) {
-            outObj.clearGeometries2D();
             outObj.clearAllGeometry();
             return;
         }
-        outObj.clearGeometries2D();
         fieldGeometry.updateGeometry();
         for (Geometry2D geom2D : fieldGeometry.getGeometries2D())
             outObj.addGeometry2D(geom2D);

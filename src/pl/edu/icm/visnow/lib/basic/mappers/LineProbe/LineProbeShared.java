@@ -40,7 +40,7 @@ package pl.edu.icm.visnow.lib.basic.mappers.LineProbe;
 
 
 import pl.edu.icm.visnow.engine.core.ParameterName;
-import pl.edu.icm.visnow.lib.utils.graphing.GraphParams.GraphPosition;
+import pl.edu.icm.visnow.lib.utils.probeInterfaces.ProbeDisplay.Position;
 
 /**
  *
@@ -54,18 +54,18 @@ public class LineProbeShared
     public static final String DEL_SLICE_STRING = "Remove slice";
     public static final String CLEAR_SLICES_STRING = "Clear slices";
     public static final String GRAPH_POSITION_STRING = "graphs position";
+    public static final String INIT_MARGIN_STRING = "init margin";
     public static final String POINTER_LINE_STRING = "pointer line";
     public static final String PROBE_TYPE_STRING = "probe type";
-    public static final String INIT_MARGIN_STRING = "init margin";
     public static final String SELECTED_GRAPHS_STRING = "selected graphs";
 
-    static final ParameterName<Boolean>        SHOW_ACCUMULATED = new ParameterName(SHOW_ACCUMULATED_STRING);
-    static final ParameterName<Boolean>        ADD_SLICE = new ParameterName(ADD_SLICE_STRING);
-    static final ParameterName<Boolean>        DEL_SLICE = new ParameterName(DEL_SLICE_STRING);
-    static final ParameterName<Boolean>        CLEAR_SLICES = new ParameterName(CLEAR_SLICES_STRING);
-    static final ParameterName<GraphPosition>  GRAPHS_POSITION = new ParameterName(GRAPH_POSITION_STRING);
-    static final ParameterName<Boolean>        POINTER_LINE = new ParameterName(POINTER_LINE_STRING);
-    static final ParameterName<ProbeType>      PROBE_TYPE = new ParameterName(PROBE_TYPE_STRING);
-    static final ParameterName<Integer>        INIT_MARGIN = new ParameterName(INIT_MARGIN_STRING);
-    static final ParameterName<boolean[]>      SELECTED_GRAPHS = new ParameterName(SELECTED_GRAPHS_STRING);
+    static final ParameterName<Boolean>    SHOW_ACCUMULATED = new ParameterName(SHOW_ACCUMULATED_STRING);
+    static final ParameterName<Boolean>    ADD_SLICE = new ParameterName(ADD_SLICE_STRING);
+    static final ParameterName<Boolean>    DEL_SLICE = new ParameterName(DEL_SLICE_STRING);
+    static final ParameterName<Boolean>    CLEAR_SLICES = new ParameterName(CLEAR_SLICES_STRING);
+    static final ParameterName<Position>   GRAPHS_POSITION = new ParameterName(GRAPH_POSITION_STRING);
+    static final ParameterName<Boolean>    POINTER_LINE = new ParameterName(POINTER_LINE_STRING);
+    static final ParameterName<ProbeType>  PROBE_TYPE = new ParameterName(PROBE_TYPE_STRING);
+    static final ParameterName<Integer>    INIT_MARGIN = new ParameterName(INIT_MARGIN_STRING);
+    static final ParameterName<boolean[]>  SELECTED_GRAPHS = new ParameterName(SELECTED_GRAPHS_STRING);
 }

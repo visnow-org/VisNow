@@ -63,6 +63,7 @@ public class PlaneGlyph extends Glyph
     {
         super(params);
         type = PLANE;
+        setName("plane glyph");
         visibleWidgets = U_ROT_VIS   | V_ROT_VIS   | W_ROT_VIS |
                          U_TRANS_VIS | V_TRANS_VIS | W_TRANS_VIS | 
                          SCALE_VIS   | AXES_VIS;

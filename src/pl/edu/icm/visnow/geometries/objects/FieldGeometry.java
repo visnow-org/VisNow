@@ -59,9 +59,9 @@ abstract public class FieldGeometry extends DataMappedGeometryObject
 
     protected Field field;
 
-    protected OpenBranchGroup geometries = new OpenBranchGroup();
+    protected OpenBranchGroup geometries = new OpenBranchGroup("field geometry");
     protected TransformParams transformParams = null;
-    protected OpenTransformGroup transformedGeometries = new OpenTransformGroup();
+    protected OpenTransformGroup transformedGeometries = new OpenTransformGroup("transformed field geometry");
     protected boolean ignoreUpdate = false;
 
     public FieldGeometry()

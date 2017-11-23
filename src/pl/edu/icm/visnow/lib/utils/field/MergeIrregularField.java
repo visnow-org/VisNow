@@ -39,13 +39,13 @@
 
 package pl.edu.icm.visnow.lib.utils.field;
 
+import java.util.Collection;
 import pl.edu.icm.jscic.CellArray;
 import pl.edu.icm.jscic.CellSet;
 import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.jscic.IrregularField;
 import pl.edu.icm.jscic.cells.CellType;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
-import pl.edu.icm.jlargearrays.IntLargeArray;
 import pl.edu.icm.jlargearrays.LargeArray;
 import pl.edu.icm.jlargearrays.LargeArrayUtils;
 
@@ -269,6 +269,17 @@ public class MergeIrregularField
                 outField.addCellSet(add(inField0.getCellSet(i), inField1.getCellSet(i), (int) inField0.getNNodes()));
         }
         return outField;
+    }
+    
+    public static IrregularField merge(Collection<IrregularField> inFields, boolean separate)
+    {
+        IrregularField out = null;
+        int mergeCounter = 0;
+        for (IrregularField inField : inFields) {
+            out = merge(out, inField, mergeCounter, separate);
+            mergeCounter += 1;
+        }
+        return out;
     }
 
     private MergeIrregularField()

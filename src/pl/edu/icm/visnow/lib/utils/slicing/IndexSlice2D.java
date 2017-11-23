@@ -39,7 +39,13 @@
 
 package pl.edu.icm.visnow.lib.utils.slicing;
 
+import javax.media.j3d.GeometryArray;
+import javax.media.j3d.IndexedGeometryArray;
+import pl.edu.icm.visnow.lib.utils.probeInterfaces.SliceInterface;
+import javax.media.j3d.IndexedQuadArray;
+import javax.media.j3d.LineStripArray;
 import javax.swing.JPanel;
+import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
 import pl.edu.icm.visnow.lib.gui.FieldBasedUI.IndexSliceUI.IndexSliceParams;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
@@ -52,9 +58,11 @@ import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.jscic.dataarrays.DataArrayType;
 import pl.edu.icm.jscic.utils.SliceUtils;
 import pl.edu.icm.visnow.geometries.objects.generics.OpenBranchGroup;
+import pl.edu.icm.visnow.geometries.objects.generics.OpenShape3D;
 import pl.edu.icm.visnow.geometries.parameters.ComponentColorMap;
+import pl.edu.icm.visnow.geometries.parameters.DataMappingParams;
+import pl.edu.icm.visnow.lib.gui.FieldBasedUI.IndexSliceUI.IndexSliceGUI;
 import pl.edu.icm.visnow.lib.utils.field.RegularFieldToIrregularField;
-import pl.edu.icm.visnow.lib.utils.lineProbe.ProbeInterface;
 
 /**
  *
@@ -62,61 +70,78 @@ import pl.edu.icm.visnow.lib.utils.lineProbe.ProbeInterface;
  */
 
 
-public class IndexSlice2D implements ProbeInterface{
+public class IndexSlice2D implements SliceInterface{
     
     protected RegularField inField = null;
-    protected IndexSliceParams params;
-    protected int[] lastDims = null;
+    protected IndexSliceParams params = new IndexSliceParams();
+    protected IndexSliceGUI gui = new IndexSliceGUI();
+    protected int[] lastDims = new int[2];
+    protected int[] outDims = new int[2];
     protected long[] dims = null;
-    protected long nOutNodes = 1;
-    protected int axis;
+    protected int nOutNodes = 1;
+    protected int axis = -1;
+    protected int lastAxis = -1;
     protected float fSlice;
+    protected IrregularField slice = null;
+    protected RegularField regularSlice = null;
+            
     protected ComponentColorMap componentColorMap;
     protected OpenBranchGroup parent = new OpenBranchGroup();
 
-    public IndexSlice2D(IndexSliceParams params, ComponentColorMap componentColorMap)
+    protected DataMappingParams mapParams;
+    protected OpenShape3D probeShape = new OpenShape3D();
+    protected OpenBranchGroup  glyphGroup = new OpenBranchGroup();
+    protected IndexedQuadArray probeQuads;
+    protected OpenBranchGroup probeParentGroup = new OpenBranchGroup();
+    
+    public IndexSlice2D()
     {
-        this.params = params;
-        this.componentColorMap = componentColorMap;
+        gui.setParams(params);
+        params.addChangeListener(new ChangeListener() {
+            @Override
+            public void stateChanged(ChangeEvent e) {
+//                updateCurrentProbeGeometry();
+            }
+
+        });
+        glyphGroup.setName("probeGroup");
+        parent.setName("probeParentGroup");
     }
     
-    public IndexSlice2D(RegularField inField, IndexSliceParams params, ComponentColorMap componentColorMap)
+    public IndexSlice2D(DataMappingParams mapParams)
     {
-        this(params, componentColorMap);
-        updateInField(inField);
+        this.componentColorMap = mapParams.getColorMap0();
     }
-    
-    public final void updateInField(RegularField inField)
+
+    @Override
+    public void setInField(Field field)
     {
+        if (!(field instanceof RegularField))
+            return;
+        inField = (RegularField)field;
         if (inField.getDimNum() != 3)
             return;
         this.inField = inField;
         dims = inField.getLDims();
-        updateGlyph();
-    }
-
-    @Override
-    public void setInField(Field inField)
-    {
-        throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
+//        updateGlyph();
     }
 
     @Override
     public OpenBranchGroup getGlyphGeometry()
     {
-        throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
+        return parent;
     }
 
     @Override
     public JPanel getGlyphGUI()
     {
-        throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
+        return gui;
     }
 
     @Override
     public IrregularField getSliceField()
     {
-        throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
+        return slice;
     }
 
     
@@ -167,7 +192,6 @@ public class IndexSlice2D implements ProbeInterface{
         axis = params.getAxis();
         float[] sliceCrds = params.getPosition();
         dims = inField.getLDims();
-        int[] outDims = new int[2];
         nOutNodes = 1;
         for (int i = 0, j = 0; i < dims.length; i++)
             if (i != axis) {
@@ -234,7 +258,7 @@ public class IndexSlice2D implements ProbeInterface{
             } catch (InterruptedException e) {
             }
         
-        RegularField outField = new RegularField(outDims);
+        regularSlice = new RegularField(outDims);
         int idata = 0;
         for (int i =  0, iOutdata =  0; i < nData; i++) {
             DataArray data = inField.getComponent(i);
@@ -246,14 +270,14 @@ public class IndexSlice2D implements ProbeInterface{
                 outDataArrs[iOutdata].getTimeData().setValue(outData[idata], data.getTime(j));
             outDataArrs[iOutdata].setPreferredRanges(data.getPreferredMinValue(), data.getPreferredMaxValue(), 
                                                      data.getPreferredPhysMinValue(), data.getPreferredPhysMaxValue());
-            outField.addComponent(outDataArrs[iOutdata]);
+            regularSlice.addComponent(outDataArrs[iOutdata]);
             iOutdata += 1;
         }
         if (inField.hasCoords()) {
             TimeData outTimeCoords = new TimeData(DataArrayType.FIELD_DATA_FLOAT);
             for (int i = 0; i < inField.getCoords().getNSteps(); i++, idata++) {
                 outTimeCoords.setValue(outData[idata], inField.getCoords().getTime(i));
-                outField.setCoords(outTimeCoords);
+                regularSlice.setCoords(outTimeCoords);
             }
         }
         else {
@@ -278,10 +302,11 @@ public class IndexSlice2D implements ProbeInterface{
                 else
                     sliceAffine[3][i] = affine[3][i] + sliceCrds[0] * affine[0][i] + sliceCrds[1] * affine[1][i];
             }
-            outField.setAffine(sliceAffine);
-            outField.setCoords(outField.getCoordsFromAffine(), 0);
+            regularSlice.setAffine(sliceAffine);
+            regularSlice.setCoords(regularSlice.getCoordsFromAffine(), 0);
         }
-        return outField;
+        slice = RegularFieldToIrregularField.createIrregular(regularSlice);
+        return regularSlice;
     }
     
     public IrregularField irregularSlice() 
@@ -298,34 +323,43 @@ public class IndexSlice2D implements ProbeInterface{
     {
 //        updateCoords();
 //        updateColors();
-//        glyphLines.setCoordinates(0, outCoords.getData());
-//        glyphLines.setColors(0, colors);
+//        probeQuads.setCoordinates(0, outCoords.getData());
+//        probeQuads.setColors(0, colors);
     }
     
     public void updateGlyph()
     {
-        dims = inField.getLDims();
-        axis = params.getAxis();
-        fSlice = params.getPosition()[axis];
-       
-//        if (nOutNodes != lastNOutNodes) {
-//            if (glyphGroup != null) {
-//                glyphGroup.detach();
-//                glyphGroup.removeAllChildren();
-//                glyphLines = new LineStripArray(nOutNodes,  GeometryArray.COORDINATES | GeometryArray.COLOR_3, new int[]{nOutNodes});
-//                glyphLines.setCapability(GeometryArray.ALLOW_COORDINATE_READ);
-//                glyphLines.setCapability(GeometryArray.ALLOW_COORDINATE_WRITE);
-//                glyphLines.setCapability(GeometryArray.ALLOW_COLOR_READ);
-//                glyphLines.setCapability(GeometryArray.ALLOW_COLOR_WRITE);
-//                updateGlyphData();
-//                lineShape.addGeometry(glyphLines);
-//                glyphGroup.addChild(lineShape);
-//                parent.addChild(glyphGroup);
-//            }
-//        }
-//        else 
-//            updateGlyphData();
-//        lastNOutNodes = nOutNodes;
+        if (inField == null || axis == -1)
+            return;
+        if (axis != lastAxis) {
+            if (glyphGroup != null) {
+                glyphGroup.detach();
+                glyphGroup.removeAllChildren();
+                probeQuads = new IndexedQuadArray(nOutNodes, 
+                                                  GeometryArray.COORDINATES | GeometryArray.COLOR_4, 
+                                                  4 * (outDims[0] - 1) * (outDims[1] - 1));
+                int[] indices = new int[4 * (outDims[0] - 1) * (outDims[1] - 1)];
+                for (int i = 0, l = 0; i < outDims[1] - 1; i++) 
+                    for (int j = 0, k = i * outDims[0]; j < outDims[0] - 1; j++, k++, l += 4) {
+                        indices[l]     = k;
+                        indices[l + 1] = k              + 1;
+                        indices[l + 2] = k + outDims[0] + 1;
+                        indices[l + 3] = k + outDims[0];
+                    }
+                probeQuads.setCapability(GeometryArray.ALLOW_COORDINATE_READ);
+                probeQuads.setCapability(GeometryArray.ALLOW_COORDINATE_WRITE);
+                probeQuads.setCapability(GeometryArray.ALLOW_COLOR_READ);
+                probeQuads.setCapability(GeometryArray.ALLOW_COLOR_WRITE);
+                probeQuads.setCoordinateIndices(0, indices);
+                probeQuads.setColorIndices(0, indices);
+                updateGlyphData();
+                probeShape.addGeometry(probeQuads);
+                glyphGroup.addChild(probeShape);
+                parent.addChild(glyphGroup);
+            }
+        }
+        else 
+            updateGlyphData();
     }
     
     public void hide()

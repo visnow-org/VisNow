@@ -63,6 +63,7 @@ public class CircleGlyph extends Glyph
     public CircleGlyph(InteractiveGlyphParams params)
     {
         super(params);
+        setName("circle glyph");
         type = CIRCLE;
         scaleSliderTitle = "circle radius (in % of field radius)";
         visibleWidgets = W_ROT_VIS | U_TRANS_VIS | V_TRANS_VIS | SCALE_VIS;

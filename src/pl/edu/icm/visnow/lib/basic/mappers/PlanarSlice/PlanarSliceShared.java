@@ -39,7 +39,7 @@
 package pl.edu.icm.visnow.lib.basic.mappers.PlanarSlice;
 
 import pl.edu.icm.visnow.engine.core.ParameterName;
-import pl.edu.icm.visnow.lib.utils.slicing.SliceOperation;
+import pl.edu.icm.visnow.lib.utils.probeInterfaces.ProbeDisplay.Position;
 
 /**
  *
@@ -48,31 +48,28 @@ import pl.edu.icm.visnow.lib.utils.slicing.SliceOperation;
 public class PlanarSliceShared
 {
     public static enum ProbeType {GEOMETRIC, INDEX};
-    public static enum PlanarSlicePosition {AT_POINT, TOP, RIGHT, BOTTOM, LEFT};
-    
     public static final String TYPE_STRING = "Type"; 
     public static final String ADD_SLICE_STRING = "Add slice";
     public static final String DEL_SLICE_STRING = "Remove slice";
-    public static final String CENTER_SLICE_STRING = "Center slice";
     public static final String CLEAR_SLICES_STRING = "Clear slices";
+    public static final String CENTER_SLICE_STRING = "Center slice";
     public static final String SLICE_RESOLUTION_STRING = "resolution";
-    public static final String SLICES_AS_BANNERS_STRING = "show slices as banners";
     public static final String SLICE_BANNERS_SCALE_STRING = "slice banners scale";
     public static final String SLICE_POSITION_STRING = "slice position";
     public static final String PROBE_TYPE_STRING = "probe type";
     public static final String POINTER_LINE_STRING = "pointer line";
     public static final String ORDER_SLICES_STRING = "order slices";
+    public static final String SHOW_SLICES_STRING = "show slices";
     
-    static final ParameterName<SliceOperation>       TYPE = new ParameterName(TYPE_STRING); 
+    static final ParameterName<ProbeType>            TYPE = new ParameterName(TYPE_STRING); 
     static final ParameterName<Boolean>              ADD_SLICE = new ParameterName(ADD_SLICE_STRING);
     static final ParameterName<Boolean>              DEL_SLICE = new ParameterName(DEL_SLICE_STRING);
     static final ParameterName<Boolean>              CENTER_SLICE = new ParameterName(CENTER_SLICE_STRING);
     static final ParameterName<Boolean>              CLEAR_SLICES = new ParameterName(CLEAR_SLICES_STRING);
-    static final ParameterName<Float>                SLICE_RESOLUTION = new ParameterName(SLICE_RESOLUTION_STRING);
-    static final ParameterName<Boolean>              SLICES_AS_BANNERS = new ParameterName(SLICES_AS_BANNERS_STRING);
+    static final ParameterName<Integer>              SLICE_RESOLUTION = new ParameterName(SLICE_RESOLUTION_STRING);
     static final ParameterName<Boolean>              ORDER_SLICES = new ParameterName(ORDER_SLICES_STRING);
     static final ParameterName<Float>                SLICE_BANNERS_SCALE = new ParameterName(SLICE_BANNERS_SCALE_STRING);
-    static final ParameterName<PlanarSlicePosition>  SLICE_POSITION = new ParameterName(SLICE_POSITION_STRING);
-    static final ParameterName<ProbeType>            PROBE_TYPE = new ParameterName(PROBE_TYPE_STRING);
+    static final ParameterName<Position>             SLICE_POSITION = new ParameterName(SLICE_POSITION_STRING);
     static final ParameterName<Boolean>              POINTER_LINE = new ParameterName(POINTER_LINE_STRING);
+    static final ParameterName<Boolean>              SHOW_SLICES = new ParameterName(SHOW_SLICES_STRING);
 }

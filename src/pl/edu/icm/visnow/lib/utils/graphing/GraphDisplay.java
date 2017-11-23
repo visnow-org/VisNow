@@ -1,6 +1,7 @@
 
 package pl.edu.icm.visnow.lib.utils.graphing;
 
+import pl.edu.icm.visnow.lib.utils.probeInterfaces.ProbeDisplay;
 import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.Font;
@@ -8,31 +9,22 @@ import java.awt.geom.AffineTransform;
 import javax.media.j3d.J3DGraphics2D;
 import pl.edu.icm.jscic.IrregularField;
 import pl.edu.icm.visnow.geometries.utils.transform.LocalToWindow;
-import pl.edu.icm.visnow.lib.utils.graphing.GraphParams.GraphPosition;
-import static pl.edu.icm.visnow.lib.utils.graphing.GraphParams.GraphPosition.*;
 
 /**
  *
  * @author know
  */
     
-public class GraphDisplay implements Comparable
+public class GraphDisplay extends ProbeDisplay
 {
-    private final IrregularField fld;
     private final GraphWorld graph;
-    private final int[] screenHandle = new int[2];
-    private final float[] crds = new float[6];
-    protected boolean xSort = false;
-    protected boolean pointerLine = true;
-    protected GraphPosition probesPosition = RIGHT;
-    protected int[] probeOffset = {30, 60};
     protected GraphParams graphParams;    
 
     public GraphDisplay(IrregularField fld, GraphParams graphParams)
     {
         int nNodes = (int)fld.getNNodes();
         float[] c = fld.getCoords(0).getData();
-
+        crds = new float[6];
         System.arraycopy(c, 0, crds, 0, 3);
         System.arraycopy(c, 3 * (nNodes -1), crds, 3, 3);
         this.fld = fld;
@@ -40,34 +32,15 @@ public class GraphDisplay implements Comparable
         graph.setComputeOrig(false);
         graph.setInField(fld);
         this.graphParams = graphParams;
+        extremeCoords = new float[6];
     }
-
-    public void setxSort(boolean xSort) {
-        this.xSort = xSort;
-    }
-
-    public void setPointerLine(boolean pointerLine) {
-        this.pointerLine = pointerLine;
-    }
-
-    public void setProbesPosition(GraphPosition probesPosition) {
-        this.probesPosition = probesPosition;
-    }
-
+    
     public void setGraphParams(GraphParams graphParams) {
         this.graphParams = graphParams;
     }
     
-    @Override
-    public int compareTo(Object obj)
-    {
-        GraphDisplay p = (GraphDisplay)obj;
-        if (xSort)
-            return p.screenHandle[0] > screenHandle[0] ? -1: 1;
-        else
-            return p.screenHandle[1] > screenHandle[1] ? -1: 1;
-    }
 
+    @Override
     public void updateScreenCoords(LocalToWindow ltw)
     {
         int[] screenOrigin = new int[2];
@@ -111,6 +84,7 @@ public class GraphDisplay implements Comparable
         }
     }
 
+    @Override
     public void draw(J3DGraphics2D gr, LocalToWindow ltw, int width, int height, boolean selected)
         {
         gr.setTransform(new AffineTransform());
@@ -122,9 +96,9 @@ public class GraphDisplay implements Comparable
                     screenHandle[0],                  screenHandle[1]);
     }
 
-    public void drawOnMargin(J3DGraphics2D gr, LocalToWindow ltw, 
-                             int width, int height, int index, int ix, int iy,
-                             boolean selected)
+    @Override
+    public void drawOnMargin(J3DGraphics2D gr, LocalToWindow ltw, int width, int height, 
+                             float scale, int index, int ix, int iy, boolean selected)
     {
         int anchorX = 0, anchorY = 0;
         gr.setColor(Color.WHITE);
@@ -174,11 +148,6 @@ public class GraphDisplay implements Comparable
     public GraphWorld getGraph()
     {
         return graph;
-    }
-
-    public IrregularField getField()
-    {
-        return fld;
     }
 
 }

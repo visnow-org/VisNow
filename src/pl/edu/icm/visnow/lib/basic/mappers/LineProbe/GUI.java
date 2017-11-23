@@ -44,9 +44,9 @@ import javax.swing.JPanel;
 import pl.edu.icm.jscic.Field;
 import pl.edu.icm.visnow.engine.core.ParameterProxy;
 import pl.edu.icm.visnow.engine.core.Parameters;
-import static pl.edu.icm.visnow.lib.utils.graphing.GraphParams.GraphPosition.*;
 import static pl.edu.icm.visnow.lib.basic.mappers.LineProbe.LineProbeShared.*;
 import pl.edu.icm.visnow.lib.utils.graphing.GraphParams;
+import static pl.edu.icm.visnow.lib.utils.probeInterfaces.ProbeDisplay.Position.*;
 
 public class GUI extends javax.swing.JPanel
 {
@@ -473,6 +473,8 @@ public class GUI extends javax.swing.JPanel
     
     public void setProbePanels(JPanel geomPanel, JPanel indexPanel)
     {
+        parameters.setActive(false);
+        parameters.setParameterActive(false);
         geomProbePanel.removeAll();
         indexProbePanel.removeAll();
         if (indexPanel != null) {
@@ -490,6 +492,8 @@ public class GUI extends javax.swing.JPanel
             parameters.set(PROBE_TYPE, ProbeType.INDEX);
         }
         updateGlyphControlPanel();
+        parameters.setParameterActive(true);
+        parameters.setActive(true);
     }
     
     private void updateGlyphControlPanel()

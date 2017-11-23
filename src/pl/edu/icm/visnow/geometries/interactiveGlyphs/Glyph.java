@@ -67,8 +67,8 @@ abstract public class Glyph extends OpenBranchGroup
     protected OpenTransparencyAttributes transpAttr  = new OpenTransparencyAttributes();
     protected OpenAppearance surfApp                 = new OpenAppearance();
     protected OpenAppearance lineApp                 = new OpenAppearance();
-    protected OpenShape3D lineShape                  = new OpenShape3D();
-    protected OpenShape3D surfShape                  = new OpenShape3D();
+    protected OpenShape3D lineShape                  = new OpenShape3D("lines");
+    protected OpenShape3D surfShape                  = new OpenShape3D("surfaces");
     protected OpenBranchGroup  glyphGroup            = new OpenBranchGroup();
     protected IndexedLineArray glyphLines            = null;
     protected IndexedQuadArray glyphRects            = null;

@@ -41,7 +41,7 @@ import static pl.edu.icm.visnow.lib.utils.interpolation.SubsetGeometryComponents
  * Warsaw University, Interdisciplinary Centre
  * for Mathematical and Computational Modelling)
  */
-public class BasicLineProbe implements ProbeInterface 
+public class BasicLineProbe extends ProbeInterface 
 {
 
     public static enum SliceOperation {SLICE, BELOW, ABOVE};
@@ -75,7 +75,6 @@ public class BasicLineProbe implements ProbeInterface
     protected IndexedLineArray probeLines;
     protected OpenBranchGroup probeParentGroup = new OpenBranchGroup();
     
-    protected byte[] colors;
 
     
     public BasicLineProbe()
@@ -86,8 +85,10 @@ public class BasicLineProbe implements ProbeInterface
             public void parameterChanged(String name)
             {
                 updateSlice();
+                show();
             }
         });
+        probeShape.setName("probeShape");
         probeGroup.setName("probeGroup");
         probeParentGroup.setName("probeParentGroup");
         glyph.setName("probeGlyph");
@@ -617,7 +618,7 @@ public class BasicLineProbe implements ProbeInterface
     protected final void updateSlice()
     {
         probeField();
-        fireStateChanged();
+        fireStateChanged(glyph.isAdjusting());
     }
     
     @Override
@@ -667,40 +668,6 @@ public class BasicLineProbe implements ProbeInterface
         return sliceField;
     }
 
-    /**
-     * Utility field holding list of global ChangeListeners.
-     */
-    protected transient ArrayList<ChangeListener> changeListenerList = new ArrayList<ChangeListener>();
-
-    /**
-     * Registers ChangeListener to receive events.
-     * @param listener The listener to register.
-     */
-    @Override
-    public synchronized void addChangeListener(ChangeListener listener)
-    {
-        changeListenerList.add(listener);
-    }
-
-    /**
-     * Removes ChangeListener from the list of listeners.
-     * @param listener The listener to remove.
-     */
-    @Override
-    public synchronized void removeChangeListener(ChangeListener listener)
-    {
-        changeListenerList.remove(listener);
-    }
-
-    /**
-     * Clears ChangeListenerList.
-     */
-    @Override
-    public synchronized void clearChangeListeners()
-    {
-        changeListenerList.clear();
-    }
-    
     public void setMapParams(DataMappingParams mapParams)
     {
         this.mapParams = mapParams;
@@ -726,7 +693,11 @@ public class BasicLineProbe implements ProbeInterface
                                               GeometryArray.COLOR_4, 
                                               verts.length);
             probeLines.setCoordinates(0, sliceField.getCurrentCoords().getData());
-            probeLines.setColors(0, ColorMapper.map(sliceField, mapParams, colors));
+            byte[] colors = ColorMapper.map(sliceField, mapParams, null);
+            for (int i = 0; i < colors.length; i += 4)
+                for (int j = 0; j < 3; j++) 
+                    colors[i + j] = (byte)(0xff & (int)(.8 * (colors[i + j] & 0xff)));
+            probeLines.setColors(0, colors);
             probeLines.setCoordinateIndices(0, verts);
             probeShape = new OpenShape3D();
             probeShape.setName("probeShape");
@@ -767,19 +738,5 @@ public class BasicLineProbe implements ProbeInterface
     {
          updateCurrentProbeGeometry();
          glyph.show();
-    }
-    
-    /**
-     * Notifies all registered listeners about the event (calls
-     * <code>stateChanged()</code> on each listener in
-     * <code>changeListenerList</code>).
-     */
-    public void fireStateChanged()
-    {
-        if (glyph.isAdjusting())
-            return;
-        ChangeEvent e = new ChangeEvent(this);
-        for (int i = 0; i < changeListenerList.size(); i++) 
-            changeListenerList.get(i).stateChanged(e);
     }
 }

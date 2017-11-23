@@ -2779,7 +2779,7 @@ public class Display3DPanel
      * @param iy     y mouse position.
      *
      */
-    private void fireMouseResting(int ix, int iy)
+    private synchronized void fireMouseResting(int ix, int iy)
     {
         Point pt = getLocationOnScreen();
         MouseRestingEvent e = new MouseRestingEvent(this, ix, iy, ix + pt.x, pt.y + iy);
@@ -2825,7 +2825,7 @@ public class Display3DPanel
      * @param iy     y mouse position.
      *
      */
-    private void fireResize()
+    private synchronized void fireResize()
     {
         Point pt = getLocationOnScreen();
         ResizeEvent e = new ResizeEvent(this, getWidth(), getHeight());

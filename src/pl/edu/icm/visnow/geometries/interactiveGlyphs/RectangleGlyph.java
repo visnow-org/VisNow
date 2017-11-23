@@ -59,6 +59,7 @@ public class RectangleGlyph extends Glyph
     {
         super(params);
         type = RECTANGLE;
+        setName("rectangle glyph");
         visibleWidgets = W_ROT_VIS | U_RANGE_VIS | V_RANGE_VIS;
         params.setVisibleWidgets(visibleWidgets);
         glyphVerts = new float[] {-1, -1, 0,   -1,  1, 0,

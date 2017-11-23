@@ -66,7 +66,6 @@ import pl.edu.icm.visnow.geometries.parameters.RenderingParams;
 import pl.edu.icm.visnow.geometries.utils.transform.LocalToWindow;
 import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.pick.PickEvent;
 import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.pick.PickListener;
-import static pl.edu.icm.visnow.lib.utils.graphing.GraphParams.GraphPosition.*;
 import static pl.edu.icm.visnow.lib.basic.mappers.LineProbe.LineProbeShared.*;
 import static pl.edu.icm.visnow.lib.basic.mappers.LineProbe.LineProbeShared.ProbeType.*;
 import pl.edu.icm.visnow.lib.types.VNIrregularField;
@@ -79,7 +78,9 @@ import pl.edu.icm.visnow.lib.utils.graphing.MultiGraphs;
 import pl.edu.icm.visnow.lib.utils.lineProbe.IndexSlice1D;
 import pl.edu.icm.visnow.lib.gui.FieldBasedUI.IndexSliceUI.IndexSliceParams;
 import pl.edu.icm.visnow.lib.utils.graphing.GraphParams;
-import pl.edu.icm.visnow.lib.utils.graphing.GraphParams.GraphPosition;
+import pl.edu.icm.visnow.lib.utils.probeInterfaces.ProbeDisplay;
+import pl.edu.icm.visnow.lib.utils.probeInterfaces.ProbeDisplay.Position;
+import static pl.edu.icm.visnow.lib.utils.probeInterfaces.ProbeDisplay.Position.*;
 import pl.edu.icm.visnow.lib.utils.lineProbe.ProbeInterface;
 
 /**
@@ -109,11 +110,15 @@ public class LineProbe extends OutFieldVisualizationModule
     protected OpenBranchGroup indexProbeGlyph;
     protected IndexSliceParams indexProbeParams;
     
+    protected OpenBranchGroup currentProbeGlyph;
+    
     protected MultiGraphs graphs = new MultiGraphs();
     protected GraphDisplay pickedGraph = null;
     protected int windowWidth  = 500;
     protected int windowHeight = 500;
     protected boolean fromParams = false;
+    protected boolean probeReady = false;
+    protected boolean canAddProbe = true;
     
     
     Geometry2D graphsGeometry = new Geometry2D()
@@ -157,7 +162,7 @@ public class LineProbe extends OutFieldVisualizationModule
         @Override
         public void pickChanged(PickEvent e)
         {
-            pickedGraph = graphs.pickedGraph(e.getEvt().getX(), e.getEvt().getY());
+            pickedGraph = graphs.pickedDisplay(e.getEvt().getX(), e.getEvt().getY());
             if (pickedGraph != null) {
                 computeUI.enableRemoveGraph(true);
                 outObj.getRenderingWindow().refresh();
@@ -171,6 +176,8 @@ public class LineProbe extends OutFieldVisualizationModule
         public void stateChanged(ChangeEvent e)
         {
             probeField = currentProbe.getSliceField();
+            probeReady = true;
+            computeUI.enableAddGraph(probeReady && canAddProbe);
             startAction();
         }
     };
@@ -179,11 +186,12 @@ public class LineProbe extends OutFieldVisualizationModule
     {
         windowWidth  = outObj.getRenderingWindow().getWidth();
         windowHeight = outObj.getRenderingWindow().getHeight();
-        GraphPosition probesPosition = parameters.get(GRAPHS_POSITION);
-        int reqSize = 180 * (graphs.getGraphs().size() + 1);
-        computeUI.enableAddGraph(
+        Position probesPosition = parameters.get(GRAPHS_POSITION);
+        int reqSize = 180 * (graphs.getDisplays().size() + 1);
+        canAddProbe = 
             (probesPosition != TOP && probesPosition != BOTTOM || reqSize < windowWidth) &&
-            (probesPosition != LEFT && probesPosition != RIGHT || reqSize < windowHeight));
+            (probesPosition != LEFT && probesPosition != RIGHT || reqSize < windowHeight);
+        computeUI.enableAddGraph(probeReady && canAddProbe);
     }
 
     public LineProbe()
@@ -201,14 +209,16 @@ public class LineProbe extends OutFieldVisualizationModule
                     probeField = currentProbe.getSliceField();
                     if (probeField == null)
                         return;
-                    graphs.addGraph(probeField);
-                    pickedGraph = graphs.getGraphs().get(graphs.getGraphs().size() - 1);
+                    graphs.addDisplay(probeField);
+                    pickedGraph = (GraphDisplay)graphs.getDisplays().get(graphs.getDisplays().size() - 1);
                     computeUI.enableRemoveGraph(true);
+                    probeReady = false;
+                    computeUI.enableAddGraph(probeReady && canAddProbe);
                     updateAddCapability();
                     startAction();
                     break;
                 case DEL_SLICE_STRING:
-                    graphs.removeGraph(pickedGraph);
+                    graphs.removeDisplay(pickedGraph);
                     updateValueRanges();
                     updateAddCapability();
                     pickedGraph = null;
@@ -216,7 +226,7 @@ public class LineProbe extends OutFieldVisualizationModule
                     break;
                 case CLEAR_SLICES_STRING:
                     outField = null;
-                    graphs.clearGraphs();
+                    graphs.clearDisplays();
                     updateAddCapability();
                     pickedGraph = null;
                     startAction();
@@ -233,10 +243,11 @@ public class LineProbe extends OutFieldVisualizationModule
                     if (outObj.getRenderingWindow() != null)
                         outObj.getRenderingWindow().refresh();
                 case PROBE_TYPE_STRING:
-                    if (geometricProbe != null && parameters.get(PROBE_TYPE) == GEOMETRIC)
+                    if (geometricProbe != null && parameters.get(PROBE_TYPE) == GEOMETRIC) 
                         currentProbe = geometricProbe;
                     else 
                         currentProbe = indexProbe;
+                    currentProbeGlyph = currentProbe.getGlyphGeometry();
                     doOutput();
                     break;
                 default:
@@ -334,8 +345,10 @@ public class LineProbe extends OutFieldVisualizationModule
                 maxima[i] = (float)accumulatedDA.getMaxValue();
             }
         }
-        for (GraphDisplay  grDisp : graphs.getGraphs())
-            grDisp.getGraph().setExtremeValues(minima, maxima);
+        for (ProbeDisplay display : graphs.getDisplays()) {
+            GraphDisplay graph = (GraphDisplay) display;
+            graph.getGraph().setExtremeValues(minima, maxima);
+        }
     }
     
     protected void doOutput()
@@ -344,28 +357,24 @@ public class LineProbe extends OutFieldVisualizationModule
             setOutputValue("currentOutField", null);
         else
             setOutputValue("currentOutField", new VNIrregularField(probeField));
-        if (graphs.getGraphs().isEmpty())
+        if (graphs.getDisplays().isEmpty())
             setOutputValue("outField", null);
         else {
-            ArrayList<GraphDisplay> shownGraphs = graphs.getGraphs();
-            outField = shownGraphs.get(0).getField();
-            for (int i = 1; i < shownGraphs.size(); i++)
-                outField = MergeIrregularField.merge((IrregularField)outField, 
+            ArrayList<ProbeDisplay> shownGraphs = graphs.getDisplays();
+            IrregularField outIrregularField  = null;
+            for (int i = 0; i < shownGraphs.size(); i++)
+                outIrregularField = MergeIrregularField.merge(outIrregularField, 
                                                       shownGraphs.get(i).getField(), i, false);
+            outField = outIrregularField;
             setOutputValue("outField", new VNIrregularField((IrregularField)outField));
             updateValueRanges();
         }
         
         prepareOutputGeometry();
         presentationParams.getRenderingParams().setDisplayMode(RenderingParams.EDGES);
-        if (geometricProbe != null && parameters.get(PROBE_TYPE) == GEOMETRIC)
-            outObj.addNode(geometricProbeGlyph);
-        if (indexProbe != null && parameters.get(PROBE_TYPE) == INDEX)
-            outObj.addNode(indexProbeGlyph);
-        if (currentProbe != null)
-            currentProbe.show();
         show();
-        outObj.printDebugInfo();
+        if (currentProbeGlyph.getParent() == null)
+            outObj.addNode(currentProbeGlyph);
         outObj.addGeometry2D(graphsGeometry);
     }
 
@@ -391,31 +400,33 @@ public class LineProbe extends OutFieldVisualizationModule
                 if (geometricProbe != null)
                     geometricProbe.clearChangeListeners();
                 geometricProbe = null;
+                if (indexProbe != null)
+                    indexProbe.clearChangeListeners();
                 indexProbe = null;
                 if (inField instanceof IrregularField) 
                     for (CellSet cs : ((IrregularField)inField).getCellSets()) 
                         cs.addGeometryData(inField.getCoords(0));
                 validateParamsAndSetSmart(true);
+                
+                if (inField instanceof RegularField) {
+                    indexProbe = new IndexSlice1D((RegularField)inField, dataMappingParams);
+                    indexProbe.addChangeListener(probeListener);
+                    indexProbeGlyph = indexProbe.getGlyphGeometry();
+                    currentProbe = indexProbe;
+                }
                 if (inField.getTrueNSpace() >= 2) {
-                    geometricProbe = new BasicLineProbe(dataMappingParams);
-                    geometricProbe.setInField(inField);
+                    geometricProbe = new BasicLineProbe(inField, dataMappingParams);
                     geometricProbeGlyph = geometricProbe.getGlyph();
                     geometricProbe.addChangeListener(probeListener);
                     currentProbe = geometricProbe;
                 }
-                
-                if (inField instanceof RegularField) {
-                    indexProbe = new IndexSlice1D(dataMappingParams);
-                    indexProbe.setInField(inField);
-                    indexProbeGlyph = indexProbe.getGlyphGeometry();
-                    currentProbe = indexProbe;
-                }
+                currentProbeGlyph = currentProbe.getGlyphGeometry();
                 probeField = currentProbe.getSliceField();
                 computeUI.setProbePanels(geometricProbe != null ? geometricProbe.getGlyphGUI() : null,
                                          indexProbe != null ?     indexProbe.getGlyphGUI() :     null);
                 outField = null;
                 setOutputValue("outField", null);
-                graphs.clearGraphs();
+                graphs.clearDisplays();
                 newGraphedFieldSet = false;
             }
             if (!newGraphedFieldSet && probeField != null) {

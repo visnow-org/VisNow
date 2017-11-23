@@ -73,7 +73,7 @@ import static pl.edu.icm.visnow.lib.utils.interpolation.SubsetGeometryComponents
  */
 
 
-public class IndexSlice1D implements ProbeInterface
+public class IndexSlice1D extends ProbeInterface
 {
     
     protected DataMappingParams mapParams;
@@ -100,12 +100,12 @@ public class IndexSlice1D implements ProbeInterface
             @Override
             public void stateChanged(ChangeEvent e) {
                 updateCurrentProbeGeometry();
+                fireStateChanged(params.isAdjusting());
             }
         });
         glyphGroup.setName("probeGroup");
         parent.setName("probeParentGroup");
     }
-    
 
     public IndexSlice1D(DataMappingParams mapParams)
     {
@@ -542,6 +542,8 @@ public class IndexSlice1D implements ProbeInterface
             for (int i = 0; i < nOutNodes; i++) {
                 System.arraycopy(fData, i * vlen, v, 0, vlen);
                 byte[] pointColor = ColorMapper.mapByteColor(v, componentColorMap);
+                for (int j = 0; j < 3; j++) 
+                    pointColor[j] = (byte)(0xff & (int)(.8 * (pointColor[j] & 0xff)));
                 System.arraycopy(pointColor, 0, colors, 3 * i, 3);
             }
         }
@@ -636,17 +638,6 @@ public class IndexSlice1D implements ProbeInterface
         if (glyphGroup.getParent() == null)
             parent.addChild(glyphGroup);
     }
-    
-    @Override
-    public void addChangeListener(ChangeListener listener)
-    {
-    }
-
-    @Override
-    public void clearChangeListeners()
-    {
-    }
-
     @Override
     public JPanel getGlyphGUI()
     {
@@ -658,10 +649,5 @@ public class IndexSlice1D implements ProbeInterface
     {
         slice();
         return slice;
-    }
-
-    @Override
-    public void removeChangeListener(ChangeListener listener)
-    {
     }
 }

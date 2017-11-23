@@ -57,6 +57,7 @@ public class BoxGlyph extends Glyph
     public BoxGlyph(InteractiveGlyphParams params)
     {
         super(params);
+        setName("box glyph");
         type = BOX;
         glyphVerts = new float[]{-1, -1, -1,  -1, -1,  1,
                                  1, -1, -1,    1, -1,  1,

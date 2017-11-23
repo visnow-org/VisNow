@@ -60,6 +60,7 @@ public class PlanarLineGlyph extends Glyph
     {
         super(params);
         type = PLANAR_LINE;
+        setName("plaar line glyph");
         visibleWidgets = W_ROT_VIS |
                          U_TRANS_VIS | V_TRANS_VIS |
                          SCALE_VIS   | X_AXIS_VIS | Y_AXIS_VIS;

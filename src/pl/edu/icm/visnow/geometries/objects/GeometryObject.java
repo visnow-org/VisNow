@@ -55,7 +55,6 @@ import javax.media.j3d.Node;
 import javax.media.j3d.Texture2D;
 import javax.media.j3d.TextureAttributes;
 import javax.media.j3d.Transform3D;
-import javax.media.j3d.TransparencyAttributes;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
 import javax.vecmath.Color3f;
@@ -113,9 +112,9 @@ public class GeometryObject implements GeometryParent, Comparable
     protected static int timeStamp = 0;
     protected int id = 0;
     protected OpenBranchGroup geometryObj = new OpenBranchGroup("local root");
-    protected final OpenBranchGroup outObj = new OpenBranchGroup();
+    protected final OpenBranchGroup outObj = new OpenBranchGroup("out object");
     protected GeometryObject2DStruct outObj2DStruct = new GeometryObject2DStruct();
-    protected OpenTransformGroup transformObj = new OpenTransformGroup();
+    protected OpenTransformGroup transformObj = new OpenTransformGroup("transform object");
     protected GeometryParent parent = null;
     protected String name = null;
     protected boolean needToKnowProjection = false;
@@ -521,12 +520,6 @@ public class GeometryObject implements GeometryParent, Comparable
             parent.revalidate();
     }
 
-    @Override
-    public String toString()
-    {
-        return name;
-    }
-
     public float[][] getExtents()
     {
         return extents;
@@ -575,56 +568,43 @@ public class GeometryObject implements GeometryParent, Comparable
         updateExtents();
     }
 
-    private void printGeomDebugInfo(Node node, int level)
-    {
-        for (int i = 0; i < level; i++) 
-            System.out.print("  ");
-        System.out.println("" + this);
-        if (node instanceof Group) {
-            Group g = (Group) node;
-            for (int i = 0; i < level; i++) 
-                System.out.print("  ");
-            System.out.println("" + g);
-            int n = g.numChildren();
-            for (int i = 0; i < level; i++) 
-                System.out.print("  ");
-            System.out.println("group: " + n);
-            for (int i = 0; i < n; i++) {
-                for (int l = 0; l < level; l++) 
-                    System.out.print("  ");
-                System.out.println("obj " + i);
-                printGeomDebugInfo(g.getChild(i), level + 1);
-            }
-        } else {
-            if (node instanceof OpenShape3D) {
-                for (int l = 0; l < level; l++) 
-                    System.out.print("  ");
-                System.out.print("shape: ");
-                OpenShape3D s = (OpenShape3D) node;
-                OpenAppearance app = s.getAppearance();
-                if (app != null) {
-                    for (int l = 0; l < level; l++) 
-                        System.out.print("  ");
-                    System.out.print("appear: ");
-                    TransparencyAttributes tattr = app.getTransparencyAttributes();
-                    if (tattr != null) {
-                        System.out.print("transp: " + tattr.getTransparency());
-                    } else
-                        System.out.println("no transp att");
-                }
-                System.out.println("");
-            } else {
-                for (int l = 0; l < level; l++) 
-                    System.out.print("  ");
-                System.out.println("other");
-            }
-        }
-    }
-
-    private void printGeomDebugInfo(Node node)
-    {
-        printGeomDebugInfo(node, 0);
-    }
+//    private void printGeomDebugInfo(Node node, int level, int k)
+//    {
+//        for (int l = 0; l < level; l++) 
+//            System.out.print("  ");
+//        System.out.print("child " + k + ": ");
+//        if (node instanceof Group) {
+//            Group g = (Group) node;
+//            System.out.println("" + g.getName() + ": " + g);
+//            int n = g.numChildren();
+//            for (int i = 0; i < n; i++)
+//                printGeomDebugInfo(g.getChild(i), level + 1, i);
+//        } else if (node instanceof OpenShape3D) 
+//            System.out.println("shape: " + node.getName());
+//        else 
+//            System.out.println("other: " + node.getName());
+//    }
+//    
+//    private void printGeomDebugInfo(Node node, int level)
+//    {
+//        for (int l = 0; l < level; l++) 
+//            System.out.print("  ");
+//        if (node instanceof Group) {
+//            Group g = (Group) node;
+//            System.out.println("" + g.getName() + ": " + g);
+//            int n = g.numChildren();
+//            for (int i = 0; i < n; i++)
+//                printGeomDebugInfo(g.getChild(i), level + 1, i);
+//        } else if (node instanceof OpenShape3D) 
+//            System.out.println("shape: " + node.getName());
+//        else 
+//            System.out.println("other: " + node.getName());
+//    }
+//
+//    private void printGeomDebugInfo(Node node)
+//    {
+//        printGeomDebugInfo(node, 0);
+//    }
 
     @Override
     public void printDebugInfo()
@@ -634,12 +614,15 @@ public class GeometryObject implements GeometryParent, Comparable
     
     public void printDebugInfo(int level)
     {
+        System.out.println("");
         for (int i = 0; i < level; i++) 
             System.out.print("  ");
-        System.out.println(name);
-        printGeomDebugInfo(geometryObj);
-        for (GeometryObject next : geomChildren)
-            next.printDebugInfo(level + 1);
+        System.out.println((name + ": " + this).
+                replaceFirst("pl.edu.icm.visnow.geometries.", ""));
+        outObj.printDebugInfo(1);
+        for (GeometryObject geometryObject : geomChildren) {
+            geometryObject.printDebugInfo(level + 2);
+        }
     }
 
     public void traverseGeometry(int function)

@@ -40,6 +40,7 @@
 
 package pl.edu.icm.visnow.lib.utils.slicing;
 
+import pl.edu.icm.visnow.lib.utils.probeInterfaces.SliceInterface;
 import java.util.ArrayList;
 import java.util.Arrays;
 import javax.swing.event.ChangeEvent;
@@ -60,18 +61,23 @@ import pl.edu.icm.visnow.geometries.interactiveGlyphs.InteractiveGlyph;
 import static pl.edu.icm.visnow.geometries.interactiveGlyphs.InteractiveGlyph.GlyphType.PLANE;
 import pl.edu.icm.visnow.geometries.interactiveGlyphs.InteractiveGlyphGUI;
 import pl.edu.icm.visnow.geometries.interactiveGlyphs.InteractiveGlyphParams;
+import pl.edu.icm.visnow.geometries.objects.IrregularFieldGeometry;
 import pl.edu.icm.visnow.geometries.objects.generics.OpenBranchGroup;
+import pl.edu.icm.visnow.geometries.parameters.DataMappingParams;
+import pl.edu.icm.visnow.geometries.parameters.PresentationParams;
+import pl.edu.icm.visnow.geometries.parameters.RenderingParams;
+import static pl.edu.icm.visnow.geometries.parameters.RenderingParams.*;
+import pl.edu.icm.visnow.geometries.parameters.TransformParams;
 import pl.edu.icm.visnow.lib.utils.field.subsetting.FieldSubset;
 import pl.edu.icm.visnow.lib.utils.interpolation.FieldPosition;
 import static pl.edu.icm.visnow.lib.utils.interpolation.SubsetGeometryComponents.*;
-import pl.edu.icm.visnow.lib.utils.lineProbe.ProbeInterface;
 /**
  *
  * @author know (Krzysztof S. Nowinski (know@icm.edu.pl)
  * Warsaw University, Interdisciplinary Centre
  * for Mathematical and Computational Modelling)
  */
-public class BasicPlanarSlice  implements ProbeInterface {
+public class BasicPlanarSlice  implements SliceInterface {
     
     protected Field inField = null;
     protected RegularField regularInField = null;
@@ -93,6 +99,14 @@ public class BasicPlanarSlice  implements ProbeInterface {
     protected float[]                coeffs      = glyphParams.getW();
     
     protected float[] centerShiftBounds = new float[] {-1, 1};
+    
+    protected PresentationParams presentationParams = new PresentationParams();
+    protected IrregularFieldGeometry sliceGeometry;
+    
+    protected OpenBranchGroup probeGroup = new OpenBranchGroup();
+    protected OpenBranchGroup probeParentGroup = new OpenBranchGroup();
+    
+    protected boolean createFullGeometry = false;
 
     public BasicPlanarSlice()
     {
@@ -102,8 +116,26 @@ public class BasicPlanarSlice  implements ProbeInterface {
             public void parameterChanged(String name)
             {
                 updateSlice();
+                show();
             }
         });
+    }
+    
+    public BasicPlanarSlice(DataMappingParams dataMappingParams)
+    {
+        this();
+        RenderingParams renderingParams = new RenderingParams();
+        renderingParams.setDisplayMode(SURFACE | EDGES | POINT_CELLS);
+        renderingParams.setShadingMode(GOURAUD_SHADED);
+        this.presentationParams = new PresentationParams(dataMappingParams, renderingParams,
+                                                         new TransformParams());
+        sliceGeometry = new IrregularFieldGeometry();
+        sliceGeometry.setPresentationParams(presentationParams);
+        createFullGeometry = true;
+        probeGroup.setName("probeGroup");
+        probeParentGroup.setName("probeParentGroup");
+        glyph.setName("probeGlyph");
+        glyph.addGeometry(probeParentGroup);
     }
     
     protected final void updateSlice()
@@ -193,19 +225,20 @@ public class BasicPlanarSlice  implements ProbeInterface {
     @Override
     public OpenBranchGroup getGlyphGeometry()
     {
-        throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
+        return glyph;
     }
 
     @Override
     public void hide()
     {
-        throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
+        glyph.hide();
     }
 
     @Override
     public void show()
     {
-        throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
+         updateCurrentProbeGeometry();
+         glyph.show();
     }
     
     private class ComputeGeometryData implements Runnable {
@@ -430,6 +463,19 @@ public class BasicPlanarSlice  implements ProbeInterface {
         for (int i = 0; i < 3; i++)
             center[i] /= sliceField.getNNodes();
         glyphParams.setCenter(center);
+    }
+    
+    private void updateCurrentProbeGeometry()
+    {
+        if (sliceField == null)
+            return;
+        sliceGeometry.setField(sliceField);
+        if (probeGroup != null) {
+            probeGroup.detach();
+            probeGroup.removeAllChildren();
+            probeGroup.addChild(sliceGeometry.getGeometry());
+            probeParentGroup.addChild(probeGroup);
+        }
     }
 
     public IrregularField getSliceField()
