@@ -71,15 +71,26 @@ public class IndexSlice2D implements SliceInterface{
     protected RegularField inField = null;
     protected IndexSliceParams params = new IndexSliceParams();
     protected IndexSliceGUI gui = new IndexSliceGUI();
-    protected int[] lastDims = new int[2];
-    protected int[] outDims = new int[2];
+    protected float[] sliceCrds;
     protected long[] dims = null;
+    protected float[][] affine;
+    
+    protected int[] outDims = new int[2];
     protected int nOutNodes = 1;
+    
+    protected int nData;
+    protected int nDataItems = 0;
+    protected LargeArray[] inData;
+    protected DataArray[] outDataArrs;
+    protected FloatLargeArray[] outData;
+    protected int[] vlens;
+    
     protected int axis = -1;
     protected int lastAxis = -1;
     protected float fSlice;
     protected IrregularField slice = null;
     protected RegularField regularSlice = null;
+    protected float[][] sliceAffine = new float[4][3];
             
     protected OpenBranchGroup parent = new OpenBranchGroup();
 
@@ -120,8 +131,75 @@ public class IndexSlice2D implements SliceInterface{
             return;
         inField = in;
         dims = inField.getLDims();
+        affine = inField.getAffine();
+        nData = inField.getNComponents();
+        outDataArrs = new DataArray[nData];
+        nDataItems = 0;
+        for (int i =  0, idata =  0 ; i < nData; i++) {
+            DataArray data = inField.getComponent(i);
+            if (data == null || !data.isNumeric())
+                continue;
+            TimeData timeData = data.getTimeData();
+            nDataItems += timeData.getNSteps();
+            idata += 1;
+        }
+        if (inField.hasCoords())
+            nDataItems += inField.getCoords().getNSteps();
+        inData  = new LargeArray[nDataItems];
+        outData = new FloatLargeArray[nDataItems];
+        vlens   = new int[nDataItems];
+        int iDataItem = 0;
+        for (int idata =  0;  idata < nData; idata++) {
+            DataArray data = inField.getComponent(idata);
+            if (data == null || !data.isNumeric())
+                continue;
+            int vlen = data.getVectorLength();
+            TimeData timeData = data.getTimeData();
+            for (int i = 0; i < timeData.getNSteps(); i++) {
+                vlens[iDataItem]  = vlen;
+                inData[iDataItem] = timeData.getValue(i);
+                outData[iDataItem] = new FloatLargeArray(vlen * nOutNodes);
+                iDataItem += 1;
+            }
+        }
+        if (inField.hasCoords()) {
+            TimeData timeData = inField.getCoords();
+            for (int i = 0; i < timeData.getNSteps(); i++) {
+                vlens[iDataItem]  = 3;
+                inData[iDataItem] = timeData.getValue(i);
+                outData[iDataItem] = new FloatLargeArray(3 * nOutNodes);
+                iDataItem += 1;
+            }
+        }
+        
         slice();
         updateGlyph();
+    }
+    
+    private void updateAxis()
+    {
+        if (axis == lastAxis)
+            return;
+        nOutNodes = 1;
+        for (int i = 0, j = 0; i < dims.length; i++)
+            if (i != axis) {
+                outDims[j] = (int)dims[i];
+                nOutNodes *= outDims[j];
+                j += 1;
+            }
+        for (int iDataItem = 0; iDataItem < nDataItems; iDataItem++)
+            outData[iDataItem] = new FloatLargeArray(vlens[iDataItem] * nOutNodes);
+        for (int i =  0, idata =  0 ; i < nData; i++) {
+            DataArray data = inField.getComponent(i);
+            if (data == null || !data.isNumeric())
+                continue;
+            outDataArrs[idata] = DataArray.create(DataArrayType.FIELD_DATA_FLOAT, nOutNodes, data.getVectorLength(), 
+                                                  data.getName(), data.getUnit(), 
+                                                  data.getUserData());
+            idata += 1;
+        }
+        regularSlice = new RegularField(outDims);
+        regularSlice.setAffine(sliceAffine);
     }
 
     @Override
@@ -188,58 +266,8 @@ public class IndexSlice2D implements SliceInterface{
     public void slice() 
     {
         axis = params.getAxis();
-        float[] sliceCrds = params.getPosition();
-        dims = inField.getLDims();
-        nOutNodes = 1;
-        for (int i = 0, j = 0; i < dims.length; i++)
-            if (i != axis) {
-                outDims[j] = (int)dims[i];
-                nOutNodes *= outDims[j];
-                j += 1;
-            }
-        int nData = inField.getNComponents();
-        DataArray[] outDataArrs = new DataArray[nData];
-        int nDataItems = 0;
-        for (int i =  0, idata =  0 ; i < nData; i++) {
-            DataArray data = inField.getComponent(i);
-            if (data == null || !data.isNumeric())
-                continue;
-            TimeData timeData = data.getTimeData();
-            nDataItems += timeData.getNSteps();
-                outDataArrs[idata] = DataArray.create(DataArrayType.FIELD_DATA_FLOAT, nOutNodes, data.getVectorLength(), 
-                                                      data.getName(), data.getUnit(), 
-                                                      data.getUserData());
-            idata += 1;
-        }
-        if (inField.hasCoords())
-            nDataItems += inField.getCoords().getNSteps();
-        LargeArray[] inData  = new LargeArray[nDataItems];
-        FloatLargeArray[] outData = new FloatLargeArray[nDataItems];
-        int[] vlens          = new int[nDataItems];
-        int iDataItem = 0;
-        for (int idata =  0;  idata < nData; idata++) {
-            DataArray data = inField.getComponent(idata);
-            if (data == null || !data.isNumeric())
-                continue;
-            int vlen = data.getVectorLength();
-            TimeData timeData = data.getTimeData();
-            for (int i = 0; i < timeData.getNSteps(); i++) {
-                vlens[iDataItem]  = vlen;
-                inData[iDataItem] = timeData.getValue(i);
-                outData[iDataItem] = new FloatLargeArray(vlen * nOutNodes);
-                iDataItem += 1;
-            }
-        }
-        if (inField.hasCoords()) {
-            TimeData timeData = inField.getCoords();
-            for (int i = 0; i < timeData.getNSteps(); i++) {
-                vlens[iDataItem]  = 3;
-                inData[iDataItem] = timeData.getValue(i);
-                outData[iDataItem] = new FloatLargeArray(3 * nOutNodes);
-                iDataItem += 1;
-            }
-        }
-        
+        sliceCrds = params.getPosition();
+        updateAxis();
         int nThreads = 
                pl.edu.icm.visnow.system.main.VisNow.availableProcessors();
         if (nThreads > inField.getNComponents())
@@ -254,31 +282,30 @@ public class IndexSlice2D implements SliceInterface{
                 workThread.join();
             } catch (InterruptedException e) {
             }
-        regularSlice = new RegularField(outDims);
-        int idata = 0;
-        for (int i =  0, iOutdata =  0; i < nData; i++) {
-            DataArray data = inField.getComponent(i);
-            if (data == null || !data.isNumeric())
-                continue;
-            TimeData timeData = data.getTimeData();
-            int nTimeSteps = timeData.getNSteps();
-            for (int j = 0; j < nTimeSteps; j++, idata++) 
-                outDataArrs[iOutdata].getTimeData().setValue(outData[idata], data.getTime(j));
-            outDataArrs[iOutdata].setPreferredRanges(data.getPreferredMinValue(), data.getPreferredMaxValue(), 
-                                                     data.getPreferredPhysMinValue(), data.getPreferredPhysMaxValue());
-            regularSlice.addComponent(outDataArrs[iOutdata]);
-            iOutdata += 1;
-        }
-        if (inField.hasCoords()) {
-            TimeData outTimeCoords = new TimeData(DataArrayType.FIELD_DATA_FLOAT);
-            for (int i = 0; i < inField.getCoords().getNSteps(); i++, idata++) {
-                outTimeCoords.setValue(outData[idata], inField.getCoords().getTime(i));
+        if (axis != lastAxis) {
+            int idata = 0;
+            int iOutdata =  0; 
+            for (int i =  0; i < nData; i++) {
+                DataArray data = inField.getComponent(i);
+                if (data == null || !data.isNumeric())
+                    continue;
+                TimeData timeData = data.getTimeData();
+                int nTimeSteps = timeData.getNSteps();
+                for (int j = 0; j < nTimeSteps; j++, idata++) 
+                    outDataArrs[iOutdata].getTimeData().setValue(outData[idata], data.getTime(j));
+                outDataArrs[iOutdata].setPreferredRanges(data.getPreferredMinValue(), data.getPreferredMaxValue(), 
+                                                         data.getPreferredPhysMinValue(), data.getPreferredPhysMaxValue());
+                regularSlice.addComponent(outDataArrs[iOutdata]);
+                iOutdata += 1;
+            }
+            if (inField.hasCoords()) {
+                TimeData outTimeCoords = new TimeData(DataArrayType.FIELD_DATA_FLOAT);
+                for (int i = 0; i < inField.getCoords().getNSteps(); i++, iOutdata++) 
+                    outTimeCoords.setValue(outData[iOutdata], inField.getCoords().getTime(i));
                 regularSlice.setCoords(outTimeCoords);
             }
         }
-        else {
-            float[][] affine = inField.getAffine();
-            float[][] sliceAffine = new float[4][3];
+        if (!inField.hasCoords()) {
             for (int i = 0; i < 4; i++) {
                 for (int j = 0; j < 3; j++) {
                     sliceAffine[i][j] = 0;
