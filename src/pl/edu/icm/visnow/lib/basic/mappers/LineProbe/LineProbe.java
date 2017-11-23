@@ -428,6 +428,8 @@ public class LineProbe extends OutFieldVisualizationModule
                 setOutputValue("outField", null);
                 graphs.clearDisplays();
                 newGraphedFieldSet = false;
+                probeReady = canAddProbe = true;
+                computeUI.enableAddGraph(probeReady && canAddProbe);
             }
             if (!newGraphedFieldSet && probeField != null) {
                 computeUI.setGraphedField(probeField);

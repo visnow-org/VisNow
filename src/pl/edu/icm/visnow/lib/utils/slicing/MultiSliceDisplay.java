@@ -202,7 +202,7 @@ public class MultiSliceDisplay extends MultiDisplay
         float sw = (width - (n + 1) * 10f) / wtot;
         float sh = (height - (n + 1) * 10f) / htot;
         float s0 = Math.min(sh, sw);
-        if (s0 < 1)
+        if (s0 > 1)
             s0 = 1;
         s0 *= slice2DScale;
         ltw.update();

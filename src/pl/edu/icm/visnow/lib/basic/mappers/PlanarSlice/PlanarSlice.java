@@ -235,7 +235,6 @@ public class PlanarSlice extends OutFieldVisualizationModule
                     if (parameters.get(SHOW_SLICES)  && outField != null) {
                         prepareOutputGeometry();
                         show();
-//                        outObj.printDebugInfo();
                         outObj.addGeometry2D(slicesGeometry);
                     }
                     else {
@@ -253,12 +252,13 @@ public class PlanarSlice extends OutFieldVisualizationModule
                     slicesDisplay.setPointerLine(parameters.get(POINTER_LINE));
                     if (outObj.getRenderingWindow() != null)
                         outObj.getRenderingWindow().refresh();
-                case PROBE_TYPE_STRING:
+                case TYPE_STRING:
                     if (geometricProbe != null && parameters.get(TYPE) == GEOMETRIC) 
                         currentProbe = geometricProbe;
                     else 
                         currentProbe = indexProbe;
                     currentProbeGlyph = currentProbe.getGlyphGeometry();
+                    outObj.printDebugInfo();
                     doOutput();
                     break;
                 case SLICE_BANNERS_SCALE_STRING:
@@ -415,18 +415,17 @@ public class PlanarSlice extends OutFieldVisualizationModule
                 validateParamsAndSetSmart(true);
                 
                 if (inField instanceof RegularField) {
-                    indexProbe = new IndexSlice2D(dataMappingParams);
+                    indexProbe = new IndexSlice2D(presentationParams);
                     indexProbe.setInField(inField);
                     indexProbeGlyph = indexProbe.getGlyphGeometry();
-                    currentProbe = indexProbe;
+                    indexProbeGlyph.printDebugInfo();
                 }
-                if (inField.getTrueNSpace() >= 2) {
-                    geometricProbe = new BasicPlanarSlice(dataMappingParams);
-                    geometricProbe.setInField(inField);
-                    geometricProbeGlyph = geometricProbe.getGlyph();
-                    geometricProbe.addChangeListener(probeListener);
-                    currentProbe = geometricProbe;
-                }
+                
+                currentProbe = geometricProbe = new BasicPlanarSlice(dataMappingParams);
+                geometricProbe.setInField(inField);
+                geometricProbeGlyph = geometricProbe.getGlyph();
+                geometricProbe.addChangeListener(probeListener);
+                
                 currentProbeGlyph = currentProbe.getGlyphGeometry();
                 probeField = currentProbe.getSliceField();
                 computeUI.setProbePanels(geometricProbe != null ? geometricProbe.getGlyphGUI() : null,

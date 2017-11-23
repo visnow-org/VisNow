@@ -56,7 +56,6 @@ public class PlanarSliceShared
     public static final String SLICE_RESOLUTION_STRING = "resolution";
     public static final String SLICE_BANNERS_SCALE_STRING = "slice banners scale";
     public static final String SLICE_POSITION_STRING = "slice position";
-    public static final String PROBE_TYPE_STRING = "probe type";
     public static final String POINTER_LINE_STRING = "pointer line";
     public static final String ORDER_SLICES_STRING = "order slices";
     public static final String SHOW_SLICES_STRING = "show slices";

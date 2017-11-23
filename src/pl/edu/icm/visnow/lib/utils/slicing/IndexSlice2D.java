@@ -39,11 +39,8 @@
 
 package pl.edu.icm.visnow.lib.utils.slicing;
 
-import javax.media.j3d.GeometryArray;
-import javax.media.j3d.IndexedGeometryArray;
 import pl.edu.icm.visnow.lib.utils.probeInterfaces.SliceInterface;
 import javax.media.j3d.IndexedQuadArray;
-import javax.media.j3d.LineStripArray;
 import javax.swing.JPanel;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
@@ -57,10 +54,9 @@ import pl.edu.icm.jscic.TimeData;
 import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.jscic.dataarrays.DataArrayType;
 import pl.edu.icm.jscic.utils.SliceUtils;
+import pl.edu.icm.visnow.geometries.objects.RegularField2DGeometry;
 import pl.edu.icm.visnow.geometries.objects.generics.OpenBranchGroup;
-import pl.edu.icm.visnow.geometries.objects.generics.OpenShape3D;
-import pl.edu.icm.visnow.geometries.parameters.ComponentColorMap;
-import pl.edu.icm.visnow.geometries.parameters.DataMappingParams;
+import pl.edu.icm.visnow.geometries.parameters.PresentationParams;
 import pl.edu.icm.visnow.lib.gui.FieldBasedUI.IndexSliceUI.IndexSliceGUI;
 import pl.edu.icm.visnow.lib.utils.field.RegularFieldToIrregularField;
 
@@ -85,14 +81,14 @@ public class IndexSlice2D implements SliceInterface{
     protected IrregularField slice = null;
     protected RegularField regularSlice = null;
             
-    protected ComponentColorMap componentColorMap;
     protected OpenBranchGroup parent = new OpenBranchGroup();
 
-    protected DataMappingParams mapParams;
-    protected OpenShape3D probeShape = new OpenShape3D();
+    protected PresentationParams presentationParams;
     protected OpenBranchGroup  glyphGroup = new OpenBranchGroup();
     protected IndexedQuadArray probeQuads;
     protected OpenBranchGroup probeParentGroup = new OpenBranchGroup();
+    protected RegularField2DGeometry sliceGeometry = new RegularField2DGeometry("slice");
+    
     
     public IndexSlice2D()
     {
@@ -108,9 +104,10 @@ public class IndexSlice2D implements SliceInterface{
         parent.setName("probeParentGroup");
     }
     
-    public IndexSlice2D(DataMappingParams mapParams)
+    public IndexSlice2D(PresentationParams presentationParams)
     {
-        this.componentColorMap = mapParams.getColorMap0();
+        this.presentationParams = presentationParams;
+        sliceGeometry.setFieldDisplayParams(presentationParams);
     }
 
     @Override
@@ -118,12 +115,13 @@ public class IndexSlice2D implements SliceInterface{
     {
         if (!(field instanceof RegularField))
             return;
-        inField = (RegularField)field;
-        if (inField.getDimNum() != 3)
+        RegularField in = (RegularField)field;
+        if (in.getDimNum() != 3)
             return;
-        this.inField = inField;
+        inField = in;
         dims = inField.getLDims();
-//        updateGlyph();
+        slice();
+        updateGlyph();
     }
 
     @Override
@@ -187,7 +185,7 @@ public class IndexSlice2D implements SliceInterface{
         }
     }
     
-    public RegularField slice() 
+    public void slice() 
     {
         axis = params.getAxis();
         float[] sliceCrds = params.getPosition();
@@ -199,7 +197,6 @@ public class IndexSlice2D implements SliceInterface{
                 nOutNodes *= outDims[j];
                 j += 1;
             }
-        
         int nData = inField.getNComponents();
         DataArray[] outDataArrs = new DataArray[nData];
         int nDataItems = 0;
@@ -209,9 +206,9 @@ public class IndexSlice2D implements SliceInterface{
                 continue;
             TimeData timeData = data.getTimeData();
             nDataItems += timeData.getNSteps();
-            outDataArrs[idata] = DataArray.create(DataArrayType.FIELD_DATA_FLOAT, nOutNodes, data.getVectorLength(), 
-                                                  data.getName(), data.getUnit(), 
-                                                  data.getUserData());
+                outDataArrs[idata] = DataArray.create(DataArrayType.FIELD_DATA_FLOAT, nOutNodes, data.getVectorLength(), 
+                                                      data.getName(), data.getUnit(), 
+                                                      data.getUserData());
             idata += 1;
         }
         if (inField.hasCoords())
@@ -257,7 +254,6 @@ public class IndexSlice2D implements SliceInterface{
                 workThread.join();
             } catch (InterruptedException e) {
             }
-        
         regularSlice = new RegularField(outDims);
         int idata = 0;
         for (int i =  0, iOutdata =  0; i < nData; i++) {
@@ -306,13 +302,8 @@ public class IndexSlice2D implements SliceInterface{
             regularSlice.setCoords(regularSlice.getCoordsFromAffine(), 0);
         }
         slice = RegularFieldToIrregularField.createIrregular(regularSlice);
-        return regularSlice;
     }
     
-    public IrregularField irregularSlice() 
-    {
-         return RegularFieldToIrregularField.createIrregular(slice());
-    }
     
     public OpenBranchGroup getGlyph()
     {
@@ -321,6 +312,8 @@ public class IndexSlice2D implements SliceInterface{
     
     public void updateGlyphData()
     {
+        sliceGeometry.updateCoords();
+        sliceGeometry.updateColors();
 //        updateCoords();
 //        updateColors();
 //        probeQuads.setCoordinates(0, outCoords.getData());
@@ -335,43 +328,27 @@ public class IndexSlice2D implements SliceInterface{
             if (glyphGroup != null) {
                 glyphGroup.detach();
                 glyphGroup.removeAllChildren();
-                probeQuads = new IndexedQuadArray(nOutNodes, 
-                                                  GeometryArray.COORDINATES | GeometryArray.COLOR_4, 
-                                                  4 * (outDims[0] - 1) * (outDims[1] - 1));
-                int[] indices = new int[4 * (outDims[0] - 1) * (outDims[1] - 1)];
-                for (int i = 0, l = 0; i < outDims[1] - 1; i++) 
-                    for (int j = 0, k = i * outDims[0]; j < outDims[0] - 1; j++, k++, l += 4) {
-                        indices[l]     = k;
-                        indices[l + 1] = k              + 1;
-                        indices[l + 2] = k + outDims[0] + 1;
-                        indices[l + 3] = k + outDims[0];
-                    }
-                probeQuads.setCapability(GeometryArray.ALLOW_COORDINATE_READ);
-                probeQuads.setCapability(GeometryArray.ALLOW_COORDINATE_WRITE);
-                probeQuads.setCapability(GeometryArray.ALLOW_COLOR_READ);
-                probeQuads.setCapability(GeometryArray.ALLOW_COLOR_WRITE);
-                probeQuads.setCoordinateIndices(0, indices);
-                probeQuads.setColorIndices(0, indices);
+                sliceGeometry.setField(regularSlice);
                 updateGlyphData();
-                probeShape.addGeometry(probeQuads);
-                glyphGroup.addChild(probeShape);
+                glyphGroup.addChild(sliceGeometry.getGeometry());
                 parent.addChild(glyphGroup);
             }
         }
         else 
             updateGlyphData();
+        axis = lastAxis;
     }
     
     public void hide()
     {
-//        if (glyphGroup != null) 
-//                glyphGroup.detach();
+        if (glyphGroup != null) 
+                glyphGroup.detach();
     }
     
     public void show()
     {
-//        if (glyphGroup.getParent() == null)
-//            parent.addChild(glyphGroup);
+        if (glyphGroup.getParent() == null)
+            parent.addChild(glyphGroup);
     }
     
     @Override
