@@ -72,7 +72,8 @@ public class IndexSlice2D implements SliceInterface{
     protected IndexSliceParams params = new IndexSliceParams();
     protected IndexSliceGUI gui = new IndexSliceGUI();
     protected float[] sliceCrds;
-    protected long[] dims = null;
+    protected long[] lDims = null;
+    protected int[] dims = new int[3];
     protected float[][] affine;
     
     protected int[] outDims = new int[2];
@@ -103,13 +104,13 @@ public class IndexSlice2D implements SliceInterface{
     
     public IndexSlice2D()
     {
+        params.setOneAxis(true);
         gui.setParams(params);
         params.addChangeListener(new ChangeListener() {
             @Override
             public void stateChanged(ChangeEvent e) {
-//                updateCurrentProbeGeometry();
+                updateGlyph();
             }
-
         });
         glyphGroup.setName("probeGroup");
         parent.setName("probeParentGroup");
@@ -117,6 +118,7 @@ public class IndexSlice2D implements SliceInterface{
     
     public IndexSlice2D(PresentationParams presentationParams)
     {
+        this();
         this.presentationParams = presentationParams;
         sliceGeometry.setFieldDisplayParams(presentationParams);
     }
@@ -130,7 +132,10 @@ public class IndexSlice2D implements SliceInterface{
         if (in.getDimNum() != 3)
             return;
         inField = in;
-        dims = inField.getLDims();
+        lDims = inField.getLDims();
+        for (int i = 0; i < lDims.length; i++)
+            dims[i] = (int)lDims[i];
+        gui.update(dims);
         affine = inField.getAffine();
         nData = inField.getNComponents();
         outDataArrs = new DataArray[nData];
@@ -171,7 +176,6 @@ public class IndexSlice2D implements SliceInterface{
                 iDataItem += 1;
             }
         }
-        
         slice();
         updateGlyph();
     }
@@ -181,9 +185,9 @@ public class IndexSlice2D implements SliceInterface{
         if (axis == lastAxis)
             return;
         nOutNodes = 1;
-        for (int i = 0, j = 0; i < dims.length; i++)
+        for (int i = 0, j = 0; i < lDims.length; i++)
             if (i != axis) {
-                outDims[j] = (int)dims[i];
+                outDims[j] = (int)lDims[i];
                 nOutNodes *= outDims[j];
                 j += 1;
             }
@@ -251,11 +255,11 @@ public class IndexSlice2D implements SliceInterface{
                      idata++) {
                 int veclen = vlens[idata];
                 if (slice == fSlice)
-                    outData[idata] = SliceUtils.get2DFloatSlice(inData[idata], dims, axis, slice, (long) veclen);
+                    outData[idata] = SliceUtils.get2DFloatSlice(inData[idata], lDims, axis, slice, (long) veclen);
                 else {
                     float t = fSlice - slice;
-                    LargeArray d0 = SliceUtils.get2DFloatSlice(inData[idata], dims, axis, slice, (long) veclen);
-                    LargeArray d1 = SliceUtils.get2DFloatSlice(inData[idata], dims, axis, slice + 1, (long) veclen);
+                    LargeArray d0 = SliceUtils.get2DFloatSlice(inData[idata], lDims, axis, slice, (long) veclen);
+                    LargeArray d1 = SliceUtils.get2DFloatSlice(inData[idata], lDims, axis, slice + 1, (long) veclen);
                     for (long i = 0; i < outData[idata].length(); i++)
                         outData[idata].setFloat(i, t * d1.getFloat(i) + (1 - t) * d0.getFloat(i));
                 }

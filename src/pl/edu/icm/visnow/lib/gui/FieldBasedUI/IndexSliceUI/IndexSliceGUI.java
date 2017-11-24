@@ -286,7 +286,6 @@ public class IndexSliceGUI extends javax.swing.JPanel
 
     private void updateSliderEnabledState()
     {
-        
         iSlider.setEnabled(params.isOneAxis() == iRadioButton.isSelected());
         jSlider.setEnabled(params.isOneAxis() == jRadioButton.isSelected());
         kSlider.setEnabled(params.isOneAxis() == kRadioButton.isSelected());

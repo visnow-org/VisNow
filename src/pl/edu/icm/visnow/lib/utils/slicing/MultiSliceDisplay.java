@@ -227,7 +227,7 @@ public class MultiSliceDisplay extends MultiDisplay
                 iy += h + 10;
                 break;
             case BOTTOM:
-                slice.drawOnMargin(gr, ltw, width, height, s0, ix, index, height - 10, false);
+                slice.drawOnMargin(gr, ltw, width, height, s0, index, ix, height - 10, false);
                 ix += w + 10;
                 break;
             case TOP:
