@@ -39,6 +39,7 @@
 
 package pl.edu.icm.visnow.lib.utils.slicing;
 
+import java.util.Arrays;
 import pl.edu.icm.visnow.lib.utils.probeInterfaces.SliceInterface;
 import javax.media.j3d.IndexedQuadArray;
 import javax.swing.JPanel;
@@ -57,6 +58,7 @@ import pl.edu.icm.jscic.utils.SliceUtils;
 import pl.edu.icm.visnow.geometries.objects.RegularField2DGeometry;
 import pl.edu.icm.visnow.geometries.objects.generics.OpenBranchGroup;
 import pl.edu.icm.visnow.geometries.parameters.PresentationParams;
+import pl.edu.icm.visnow.lib.basic.utilities.Clipboard.Clipboard;
 import pl.edu.icm.visnow.lib.gui.FieldBasedUI.IndexSliceUI.IndexSliceGUI;
 import pl.edu.icm.visnow.lib.utils.field.RegularFieldToIrregularField;
 
@@ -92,6 +94,9 @@ public class IndexSlice2D implements SliceInterface{
     protected IrregularField slice = null;
     protected RegularField regularSlice = null;
     protected float[][] sliceAffine = new float[4][3];
+    protected float[] planeCenter = new float[3]; 
+    protected float[] planeX = new float[3]; 
+    protected float[] planeY = new float[3];
             
     protected OpenBranchGroup parent = new OpenBranchGroup();
 
@@ -101,6 +106,9 @@ public class IndexSlice2D implements SliceInterface{
     protected OpenBranchGroup probeParentGroup = new OpenBranchGroup();
     protected RegularField2DGeometry sliceGeometry = new RegularField2DGeometry("slice");
     
+    protected boolean working;
+    protected int axisSet = -1;
+    protected float sliceSet;
     
     public IndexSlice2D()
     {
@@ -109,7 +117,18 @@ public class IndexSlice2D implements SliceInterface{
         params.addChangeListener(new ChangeListener() {
             @Override
             public void stateChanged(ChangeEvent e) {
-                updateGlyph();
+                axisSet = params.getAxis();
+                sliceSet = params.getPosition()[axis];
+                if (working) 
+                    return;
+                while (axis != axisSet || fSlice != sliceSet) {
+                    System.out.printf("%1d %6.3f %1d %6.3f%n", axis, fSlice, axisSet, sliceSet);
+                    axis = axisSet;
+                    fSlice = sliceSet;
+                    working = true;
+                    updateGlyph();
+                    working = false;
+                }
             }
         });
         glyphGroup.setName("probeGroup");
@@ -176,14 +195,16 @@ public class IndexSlice2D implements SliceInterface{
                 iDataItem += 1;
             }
         }
-        slice();
+        params.setActive(false);
+        params.setPosition(new float[]{.5f * dims[0], .5f * dims[1], .5f * dims[2]});
+        params.setActive(true);
+        axis = 2;
+        fSlice = .5f * dims[2];
         updateGlyph();
     }
     
-    private void updateAxis()
+    private void createDataObjects()
     {
-        if (axis == lastAxis)
-            return;
         nOutNodes = 1;
         for (int i = 0, j = 0; i < lDims.length; i++)
             if (i != axis) {
@@ -203,28 +224,8 @@ public class IndexSlice2D implements SliceInterface{
             idata += 1;
         }
         regularSlice = new RegularField(outDims);
-        regularSlice.setAffine(sliceAffine);
     }
 
-    @Override
-    public OpenBranchGroup getGlyphGeometry()
-    {
-        return parent;
-    }
-
-    @Override
-    public JPanel getGlyphGUI()
-    {
-        return gui;
-    }
-
-    @Override
-    public IrregularField getSliceField()
-    {
-        return slice;
-    }
-
-    
     private class SliceArray implements Runnable
     {
         private final int iThread;
@@ -233,6 +234,7 @@ public class IndexSlice2D implements SliceInterface{
         private final LargeArray[] inData;
         private final LargeArray[] outData;
         private final int[] vlens;
+        
                 
         public SliceArray(int iThread, int nThreads, 
                           LargeArray[] inData, LargeArray[] outData,            
@@ -267,11 +269,8 @@ public class IndexSlice2D implements SliceInterface{
         }
     }
     
-    public void slice() 
+    private void computeSlicedData()
     {
-        axis = params.getAxis();
-        sliceCrds = params.getPosition();
-        updateAxis();
         int nThreads = 
                pl.edu.icm.visnow.system.main.VisNow.availableProcessors();
         if (nThreads > inField.getNComponents())
@@ -286,88 +285,133 @@ public class IndexSlice2D implements SliceInterface{
                 workThread.join();
             } catch (InterruptedException e) {
             }
-        if (axis != lastAxis) {
-            int idata = 0;
-            int iOutdata =  0; 
-            for (int i =  0; i < nData; i++) {
-                DataArray data = inField.getComponent(i);
-                if (data == null || !data.isNumeric())
-                    continue;
-                TimeData timeData = data.getTimeData();
-                int nTimeSteps = timeData.getNSteps();
-                for (int j = 0; j < nTimeSteps; j++, idata++) 
-                    outDataArrs[iOutdata].getTimeData().setValue(outData[idata], data.getTime(j));
-                outDataArrs[iOutdata].setPreferredRanges(data.getPreferredMinValue(), data.getPreferredMaxValue(), 
-                                                         data.getPreferredPhysMinValue(), data.getPreferredPhysMaxValue());
-                regularSlice.addComponent(outDataArrs[iOutdata]);
-                iOutdata += 1;
-            }
-            if (inField.hasCoords()) {
-                TimeData outTimeCoords = new TimeData(DataArrayType.FIELD_DATA_FLOAT);
-                for (int i = 0; i < inField.getCoords().getNSteps(); i++, iOutdata++) 
-                    outTimeCoords.setValue(outData[iOutdata], inField.getCoords().getTime(i));
-                regularSlice.setCoords(outTimeCoords);
+    }
+    
+    private void createOutput()
+    {
+        int idata = 0;
+        int iOutdata =  0; 
+        for (int i =  0; i < nData; i++) {
+            DataArray data = inField.getComponent(i);
+            if (data == null || !data.isNumeric())
+                continue;
+            TimeData timeData = data.getTimeData();
+            int nTimeSteps = timeData.getNSteps();
+            for (int j = 0; j < nTimeSteps; j++, idata++) 
+                outDataArrs[iOutdata].getTimeData().setValue(outData[idata], data.getTime(j));
+            outDataArrs[iOutdata].setPreferredRanges(data.getPreferredMinValue(), data.getPreferredMaxValue(), 
+                                                     data.getPreferredPhysMinValue(), data.getPreferredPhysMaxValue());
+            regularSlice.addComponent(outDataArrs[iOutdata]);
+            iOutdata += 1;
+        }
+        if (inField.hasCoords()) {
+            TimeData outTimeCoords = new TimeData(DataArrayType.FIELD_DATA_FLOAT);
+            for (int i = 0; i < inField.getCoords().getNSteps(); i++, iOutdata++) 
+                outTimeCoords.setValue(outData[iOutdata], inField.getCoords().getTime(i));
+            regularSlice.setCoords(outTimeCoords);
+        }
+    }
+    
+    private void createOutputGeometryData()
+    {
+        if (inField.hasCoords()) {
+            float[] crds = regularSlice.getCoords(0).getData();
+            Arrays.fill(planeCenter, 0);
+            Arrays.fill(planeX, 0);
+            Arrays.fill(planeY, 0);
+            for (int i = 0; i < regularSlice.getNNodes(); i++) 
+                for (int j = 0; j < 3; j++) 
+                    planeCenter[j] += crds[3 * i + j];
+            for (int j = 0; j < 3; j++) {
+                planeCenter[j] /= regularSlice.getNNodes();
+                planeX[j] = crds[3 * (outDims[0] - 1) + j]              - crds[j];
+                planeY[j] = crds[3 * (outDims[1] - 1) * outDims[0] + j] - crds[j];
             }
         }
-        if (!inField.hasCoords()) {
+        else {
             for (int i = 0; i < 4; i++) {
                 for (int j = 0; j < 3; j++) {
                     sliceAffine[i][j] = 0;
                 }
             }
-            for (int i = 0; i < 3; i++) {
+            for (int i = 0, l = 0; i < 3; i++) {
+                if (i != axis) {
+                    for (int j = 0; j < 3; j++)
+                        sliceAffine[l][j] = affine[i][j];
+                    l += 1;
+                }
                 sliceAffine[0][i] = affine[axis][i];
-                if (inField.getDims().length == 2)
+                if (inField.getDims().length == 2) {
                     if (axis == 0)
                         sliceAffine[3][i] = affine[3][i] + sliceCrds[1] * affine[1][i];
                     else
                         sliceAffine[3][i] = affine[3][i] + sliceCrds[0] * affine[0][i];
-                else if (axis == 0)
+                }
+                else if (axis == 0) 
                     sliceAffine[3][i] = affine[3][i] + sliceCrds[1] * affine[1][i] + sliceCrds[2] * affine[2][i];
                 else if (axis == 1)
                     sliceAffine[3][i] = affine[3][i] + sliceCrds[0] * affine[0][i] + sliceCrds[2] * affine[2][i];
                 else
                     sliceAffine[3][i] = affine[3][i] + sliceCrds[0] * affine[0][i] + sliceCrds[1] * affine[1][i];
+                Arrays.fill(planeCenter, 0);
+                Arrays.fill(planeX, 0);
+                Arrays.fill(planeY, 0);
+                for (int j = 0; j < 3; j++) {
+                    planeCenter[j] = sliceAffine[3][j] + .5f * (outDims[0] - 1) * sliceAffine[0][i] + 
+                                                         .5f * (outDims[1] - 1) * sliceAffine[1][i];
+                    planeX[j] = sliceAffine[0][j];
+                    planeY[j] = sliceAffine[1][j];
+                }
             }
             regularSlice.setAffine(sliceAffine);
             regularSlice.setCoords(regularSlice.getCoordsFromAffine(), 0);
         }
-        slice = RegularFieldToIrregularField.createIrregular(regularSlice);
-    }
-    
-    
-    public OpenBranchGroup getGlyph()
-    {
-        return parent;
-    }
-    
-    public void updateGlyphData()
-    {
-        sliceGeometry.updateCoords();
-        sliceGeometry.updateColors();
-//        updateCoords();
-//        updateColors();
-//        probeQuads.setCoordinates(0, outCoords.getData());
-//        probeQuads.setColors(0, colors);
+        float xNorm = 0, yNorm = 0, sp = 0;
+        for (int j = 0; j < 3; j++) {
+            xNorm += planeX[j] * planeX[j];
+            sp    += planeX[j] * planeY[j];
+        }
+        xNorm = (float)Math.sqrt(xNorm);
+        sp /= xNorm;
+        for (int j = 0; j < 3; j++) {
+            planeX[j] /= xNorm;
+            planeY[j] -= sp * planeX[j];
+            yNorm += planeY[j] * planeY[j];
+        }
+        yNorm = (float)Math.sqrt(yNorm);
+        for (int j = 0; j < 3; j++)
+            planeY[j] /= yNorm;
+        
     }
     
     public void updateGlyph()
     {
-        if (inField == null || axis == -1)
+        if (inField == null)
             return;
         if (axis != lastAxis) {
-            if (glyphGroup != null) {
+            createDataObjects();
+            computeSlicedData();
+            createOutput();
+            if (glyphGroup != null) 
                 glyphGroup.detach();
-                glyphGroup.removeAllChildren();
-                sliceGeometry.setField(regularSlice);
-                updateGlyphData();
-                glyphGroup.addChild(sliceGeometry.getGeometry());
-                parent.addChild(glyphGroup);
-            }
+            glyphGroup.removeAllChildren();
+            sliceGeometry.updateGeometry(regularSlice);
+            glyphGroup.addChild(sliceGeometry.getGeometry());
+            parent.addChild(glyphGroup);
         }
-        else 
-            updateGlyphData();
-        axis = lastAxis;
+        else {
+            computeSlicedData();
+            sliceGeometry.updateCoords();
+            sliceGeometry.updateDataMap();
+        }
+        createOutputGeometryData();
+        slice = RegularFieldToIrregularField.createIrregular(regularSlice);
+        lastAxis = axis;
+    }
+    
+    public OpenBranchGroup getGlyph()
+    {
+        return parent;
     }
     
     public void hide()
@@ -380,6 +424,39 @@ public class IndexSlice2D implements SliceInterface{
     {
         if (glyphGroup.getParent() == null)
             parent.addChild(glyphGroup);
+    }
+
+    public float[] getPlaneCenter()
+    {
+        return planeCenter;
+    }
+
+    public float[] getPlaneX()
+    {
+        return planeX;
+    }
+
+    public float[] getPlaneY()
+    {
+        return planeY;
+    }
+    
+    @Override
+    public OpenBranchGroup getGlyphGeometry()
+    {
+        return parent;
+    }
+
+    @Override
+    public JPanel getGlyphGUI()
+    {
+        return gui;
+    }
+
+    @Override
+    public IrregularField getSliceField()
+    {
+        return slice;
     }
     
     @Override

@@ -205,8 +205,18 @@ public class PlanarSlice extends OutFieldVisualizationModule
                         return;
                     if (currentProbe == geometricProbe) {
                         InteractiveGlyphParams glyphParams = geometricProbeGlyph.getParams();
-                        slicesDisplay.addDisplay(probeField, dataMappingParams,
-                                                 glyphParams.getCenter(), glyphParams.getU(), glyphParams.getV());
+                        slicesDisplay.addDisplay(probeField, 
+                                                 dataMappingParams,
+                                                 glyphParams.getCenter(), 
+                                                 glyphParams.getU(), 
+                                                 glyphParams.getV());
+                    }
+                    else {
+                        slicesDisplay.addDisplay(probeField, 
+                                                 dataMappingParams,
+                                                 indexProbe.getPlaneCenter(),            
+                                                 indexProbe.getPlaneX(),
+                                                 indexProbe.getPlaneY());
                     }
                     pickedSlice = (SliceDisplay)slicesDisplay.getDisplays().
                                        get(slicesDisplay.getDisplays().size() - 1);
@@ -253,12 +263,12 @@ public class PlanarSlice extends OutFieldVisualizationModule
                     if (outObj.getRenderingWindow() != null)
                         outObj.getRenderingWindow().refresh();
                 case TYPE_STRING:
+                    currentProbe.getGlyphGeometry().detach();
                     if (geometricProbe != null && parameters.get(TYPE) == GEOMETRIC) 
                         currentProbe = geometricProbe;
                     else 
                         currentProbe = indexProbe;
                     currentProbeGlyph = currentProbe.getGlyphGeometry();
-                    outObj.printDebugInfo();
                     doOutput();
                     break;
                 case SLICE_BANNERS_SCALE_STRING:
