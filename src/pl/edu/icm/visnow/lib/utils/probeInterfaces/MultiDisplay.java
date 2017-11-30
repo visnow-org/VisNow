@@ -46,7 +46,6 @@ import pl.edu.icm.jscic.Field;
 import pl.edu.icm.jscic.IrregularField;
 import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.visnow.geometries.utils.transform.LocalToWindow;
-import pl.edu.icm.visnow.lib.utils.graphing.GraphDisplay;
 import pl.edu.icm.visnow.lib.utils.probeInterfaces.ProbeDisplay.Position;
 import static pl.edu.icm.visnow.lib.utils.probeInterfaces.ProbeDisplay.Position.*;
 /**
@@ -76,7 +75,7 @@ public abstract class MultiDisplay
             return;
         if (pickedGraph == null)
             pickedGraph = displays.get(displays.size() - 1);
-        displays.remove((GraphDisplay)pickedGraph);
+        displays.remove(pickedGraph);
         Arrays.fill(minima, Float.MAX_VALUE);
         Arrays.fill(maxima, -Float.MAX_VALUE);
     }

@@ -39,6 +39,7 @@
 
 package pl.edu.icm.visnow.lib.utils.lineProbe;
 
+import pl.edu.icm.visnow.lib.utils.probeInterfaces.ProbeInterface;
 import pl.edu.icm.visnow.lib.gui.FieldBasedUI.IndexSliceUI.IndexSliceParams;
 import javax.media.j3d.GeometryArray;
 import javax.media.j3d.LineAttributes;

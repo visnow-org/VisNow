@@ -81,7 +81,7 @@ import pl.edu.icm.visnow.lib.utils.graphing.GraphParams;
 import pl.edu.icm.visnow.lib.utils.probeInterfaces.ProbeDisplay;
 import pl.edu.icm.visnow.lib.utils.probeInterfaces.ProbeDisplay.Position;
 import static pl.edu.icm.visnow.lib.utils.probeInterfaces.ProbeDisplay.Position.*;
-import pl.edu.icm.visnow.lib.utils.lineProbe.ProbeInterface;
+import pl.edu.icm.visnow.lib.utils.probeInterfaces.ProbeInterface;
 
 /**
  *

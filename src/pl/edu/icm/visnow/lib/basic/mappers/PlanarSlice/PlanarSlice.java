@@ -45,6 +45,7 @@ import javax.media.j3d.J3DGraphics2D;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
 import pl.edu.icm.jscic.CellSet;
+import pl.edu.icm.jscic.DataContainer;
 import pl.edu.icm.jscic.Field;
 import pl.edu.icm.jscic.IrregularField;
 import pl.edu.icm.jscic.RegularField;
@@ -59,7 +60,6 @@ import pl.edu.icm.visnow.engine.core.ParameterChangeListener;
 import pl.edu.icm.visnow.geometries.events.ResizeEvent;
 import pl.edu.icm.visnow.geometries.events.ResizeListener;
 import pl.edu.icm.visnow.geometries.interactiveGlyphs.InteractiveGlyph;
-import pl.edu.icm.visnow.geometries.interactiveGlyphs.InteractiveGlyphParams;
 import pl.edu.icm.visnow.geometries.objects.Geometry2D;
 import pl.edu.icm.visnow.geometries.objects.generics.OpenBranchGroup;
 import pl.edu.icm.visnow.geometries.utils.transform.LocalToWindow;
@@ -73,7 +73,6 @@ import pl.edu.icm.visnow.lib.types.VNIrregularField;
 import pl.edu.icm.visnow.lib.utils.events.MouseRestingEvent;
 import pl.edu.icm.visnow.lib.utils.events.MouseRestingListener;
 import pl.edu.icm.visnow.lib.gui.FieldBasedUI.IndexSliceUI.IndexSliceParams;
-import pl.edu.icm.visnow.lib.utils.VisNowCallTrace;
 import pl.edu.icm.visnow.lib.utils.field.MergeIrregularField;
 import pl.edu.icm.visnow.lib.utils.probeInterfaces.ProbeDisplay;
 import pl.edu.icm.visnow.lib.utils.slicing.BasicPlanarSlice;
@@ -172,6 +171,7 @@ public class PlanarSlice extends OutFieldVisualizationModule
         @Override
         public void stateChanged(ChangeEvent e)
         {
+            fromParams = true;
             probeField = currentProbe.getSliceField();
             startAction();
         }
@@ -203,21 +203,11 @@ public class PlanarSlice extends OutFieldVisualizationModule
                     probeField = currentProbe.getSliceField();
                     if (probeField == null)
                         return;
-                    if (currentProbe == geometricProbe) {
-                        InteractiveGlyphParams glyphParams = geometricProbeGlyph.getParams();
-                        slicesDisplay.addDisplay(probeField, 
-                                                 dataMappingParams,
-                                                 glyphParams.getCenter(), 
-                                                 glyphParams.getU(), 
-                                                 glyphParams.getV());
-                    }
-                    else {
-                        slicesDisplay.addDisplay(probeField, 
-                                                 dataMappingParams,
-                                                 indexProbe.getPlaneCenter(),            
-                                                 indexProbe.getPlaneX(),
-                                                 indexProbe.getPlaneY());
-                    }
+                    slicesDisplay.addDisplay(probeField, 
+                                             dataMappingParams,
+                                             currentProbe.getPlaneCenter(),            
+                                             currentProbe.getPlaneX(),
+                                             currentProbe.getPlaneY());
                     pickedSlice = (SliceDisplay)slicesDisplay.getDisplays().
                                        get(slicesDisplay.getDisplays().size() - 1);
                     computeUI.enableRemoveGraph(true);
@@ -392,7 +382,6 @@ public class PlanarSlice extends OutFieldVisualizationModule
 //        show();
         if (currentProbeGlyph.getParent() == null)
             outObj.addNode(currentProbeGlyph);
-//        outObj.printDebugInfo();
         outObj.addGeometry2D(slicesGeometry);
     }
 
@@ -411,30 +400,30 @@ public class PlanarSlice extends OutFieldVisualizationModule
             boolean isDifferentField = (inField == null || !Arrays.equals(inField.getComponentNames(), newField.getComponentNames()));
             boolean isNewField = newField != inField;
             inField = newField;
+            dataMappingParams.setInData(newField, (DataContainer)null);
             validateParamsAndSetSmart(isDifferentField && !isFromVNA());
             notifyGUIs(parameters, isFromVNA() || isDifferentField, isFromVNA() || isNewField);
 
             if (isNewField) {
                 if (geometricProbe != null)
                     geometricProbe.clearChangeListeners();
+                if (currentProbeGlyph != null)
+                    currentProbeGlyph.detach();
                 geometricProbe = null;
                 indexProbe = null;
                 if (inField instanceof IrregularField) 
                     for (CellSet cs : ((IrregularField)inField).getCellSets()) 
                         cs.addGeometryData(inField.getCoords(0));
-                validateParamsAndSetSmart(true);
-                
                 if (inField instanceof RegularField) {
-                    indexProbe = new IndexSlice2D(presentationParams);
+                    indexProbe = new IndexSlice2D(dataMappingParams);
                     indexProbe.setInField(inField);
                     indexProbeGlyph = indexProbe.getGlyphGeometry();
-                    indexProbeGlyph.printDebugInfo();
                 }
-                
                 currentProbe = geometricProbe = new BasicPlanarSlice(dataMappingParams);
                 geometricProbe.setInField(inField);
                 geometricProbeGlyph = geometricProbe.getGlyph();
                 geometricProbe.addChangeListener(probeListener);
+//                validateParamsAndSetSmart(true);
                 
                 currentProbeGlyph = currentProbe.getGlyphGeometry();
                 probeField = currentProbe.getSliceField();

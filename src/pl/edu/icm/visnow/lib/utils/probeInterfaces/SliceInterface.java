@@ -56,6 +56,12 @@ public interface SliceInterface {
 
     public IrregularField getSliceField();
     
+    public float[] getPlaneCenter();
+    
+    public float[] getPlaneX();
+
+    public float[] getPlaneY();
+    
     /**
      * Registers ChangeListener to receive events.
      * @param listener The listener to register.

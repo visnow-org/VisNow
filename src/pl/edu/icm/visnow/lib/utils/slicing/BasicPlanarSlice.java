@@ -488,16 +488,19 @@ public class BasicPlanarSlice  implements SliceInterface {
         return glyphParams.getW();
     }
 
-    public float[] getCenter()
+    @Override
+    public float[] getPlaneCenter()
     {
         return glyphParams.getCenter();
     }
-
+    
+    @Override
     public float[] getPlaneX()
     {
         return glyphParams.getU();
     }
 
+    @Override
     public float[] getPlaneY()
     {
         return glyphParams.getV();
@@ -508,6 +511,7 @@ public class BasicPlanarSlice  implements SliceInterface {
         return centerShiftBounds;
     }
 
+    @Override
     public InteractiveGlyphGUI getGlyphGUI()
     {
         return glyphGUI;
@@ -518,6 +522,7 @@ public class BasicPlanarSlice  implements SliceInterface {
         return glyph;
     }
 
+    
     /**
      * Utility field holding list of global ChangeListeners.
      */

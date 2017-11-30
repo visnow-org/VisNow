@@ -38,7 +38,7 @@
  */
 //</editor-fold>
 
-package pl.edu.icm.visnow.lib.utils.lineProbe;
+package pl.edu.icm.visnow.lib.utils.probeInterfaces;
 
 import java.util.ArrayList;
 import javax.swing.JPanel;
@@ -61,6 +61,7 @@ public abstract class ProbeInterface {
     abstract public void hide();
     
     abstract public void show();
+
     /**
      * Utility field holding list of global ChangeListeners.
      */

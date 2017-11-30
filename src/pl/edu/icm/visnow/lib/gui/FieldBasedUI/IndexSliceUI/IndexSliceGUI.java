@@ -271,15 +271,19 @@ public class IndexSliceGUI extends javax.swing.JPanel
         iSlider.setVal(.5f * (dims[0] - 1));
         jSlider.setMax(dims[1] - 1);
         jSlider.setVal(.5f * (dims[1] - 1));
-        kSlider.setEnabled(dims.length > 2);
         if (dims.length > 2) {
             kSlider.setMax(dims[2] - 1);
             kSlider.setVal(.5f * (dims[2] - 1));
+            kRadioButton.setEnabled(true);
+            kSlider.setVisible(true);
+            kRadioButton.setSelected(true);
         }
-        kRadioButton.setEnabled(dims.length > 2);
-        kSlider.setVisible(dims.length > 2);
-        iRadioButton.setSelected(true);
-        iSlider.setEnabled(false);
+        else {
+            kRadioButton.setEnabled(false);
+            kSlider.setVisible(false);
+            iRadioButton.setSelected(true);
+        }
+        updateAxis();
         if (params != null)
             params.setActive(true);
     }

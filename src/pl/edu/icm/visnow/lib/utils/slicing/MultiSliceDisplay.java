@@ -61,7 +61,6 @@ import pl.edu.icm.visnow.lib.utils.probeInterfaces.ProbeDisplay;
  */
 public class MultiSliceDisplay extends MultiDisplay
 {
-
     protected IrregularField planeSliceField = null;
     protected RegularField interpolatedSliceField = null;
     protected RegularField planarInterpolatedSliceField = null;
@@ -192,6 +191,8 @@ public class MultiSliceDisplay extends MultiDisplay
     
     public void draw2D(J3DGraphics2D gr, LocalToWindow ltw, int width, int height)
     {   
+        windowWidth = width;
+        windowHeight = height;
         int wtot = 0, htot = 0;
         int n = displays.size();
         for (ProbeDisplay probeDisplay : displays) {

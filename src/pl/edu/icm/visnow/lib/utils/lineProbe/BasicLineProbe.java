@@ -3,6 +3,7 @@
 
 package pl.edu.icm.visnow.lib.utils.lineProbe;
 
+import pl.edu.icm.visnow.lib.utils.probeInterfaces.ProbeInterface;
 import java.util.*;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.Future;
@@ -10,8 +11,6 @@ import javax.media.j3d.GeometryArray;
 import javax.media.j3d.IndexedLineArray;
 import javax.media.j3d.LineAttributes;
 import static javax.media.j3d.LineAttributes.PATTERN_SOLID;
-import javax.swing.event.ChangeEvent;
-import javax.swing.event.ChangeListener;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
 import pl.edu.icm.jscic.CellArray;
 import pl.edu.icm.jscic.CellSet;
