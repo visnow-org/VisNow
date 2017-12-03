@@ -41,12 +41,9 @@ package pl.edu.icm.visnow.lib.utils.graphing;
 
 import pl.edu.icm.visnow.lib.utils.probeInterfaces.ProbeDisplay;
 import pl.edu.icm.visnow.lib.utils.probeInterfaces.MultiDisplay;
-import java.util.Arrays;
 import java.util.Collections;
 import javax.media.j3d.J3DGraphics2D;
-import pl.edu.icm.jscic.Field;
 import pl.edu.icm.jscic.IrregularField;
-import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.visnow.geometries.utils.transform.LocalToWindow;
 import static pl.edu.icm.visnow.lib.utils.probeInterfaces.ProbeDisplay.Position.*;
 /**
@@ -58,7 +55,6 @@ import static pl.edu.icm.visnow.lib.utils.probeInterfaces.ProbeDisplay.Position.
 public class MultiGraphs extends MultiDisplay
 {
     protected GraphParams graphParams = new GraphParams();
-            
     
     @Override
     public void addDisplay(IrregularField field)

@@ -577,6 +577,13 @@ public class IndexSlice2D implements SliceInterface{
         return slice;
     }
     
+    public RegularField getRegularSliceField()
+    {
+        createSliceField();
+        computeSlicedData();
+        return regularSlice;
+    }
+    
     @Override
     public void addChangeListener(ChangeListener listener)
     {

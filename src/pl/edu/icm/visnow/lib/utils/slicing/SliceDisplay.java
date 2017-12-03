@@ -44,11 +44,19 @@ import java.awt.Color;
 import java.awt.Font;
 import java.awt.geom.AffineTransform;
 import java.awt.image.BufferedImage;
+import javax.media.j3d.GeometryArray;
+import static javax.media.j3d.GeometryArray.ALLOW_COLOR_WRITE;
+import static javax.media.j3d.GeometryArray.ALLOW_COORDINATE_WRITE;
+import static javax.media.j3d.GeometryArray.COLOR_3;
+import static javax.media.j3d.GeometryArray.COORDINATES;
+import javax.media.j3d.IndexedGeometryArray;
 import javax.media.j3d.IndexedLineArray;
+import javax.media.j3d.IndexedLineStripArray;
 import javax.media.j3d.J3DGraphics2D;
 import javax.vecmath.Color3f;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
 import pl.edu.icm.jscic.CellSet;
+import pl.edu.icm.jscic.Field;
 import pl.edu.icm.jscic.IrregularField;
 import pl.edu.icm.jscic.RegularField;
 import pl.edu.icm.visnow.geometries.objects.generics.OpenAppearance;
@@ -57,7 +65,7 @@ import pl.edu.icm.visnow.geometries.objects.generics.OpenShape3D;
 import pl.edu.icm.visnow.geometries.parameters.DataMappingParams;
 import pl.edu.icm.visnow.geometries.utils.ColorMapper;
 import pl.edu.icm.visnow.geometries.utils.transform.LocalToWindow;
-import pl.edu.icm.visnow.lib.basic.utilities.Clipboard.Clipboard;
+import pl.edu.icm.visnow.lib.utils.field.RegularFieldToIrregularField;
 import pl.edu.icm.visnow.lib.utils.probeInterfaces.ProbeDisplay;
 import pl.edu.icm.visnow.lib.utils.interpolation.RegularInterpolation;
 
@@ -72,9 +80,12 @@ import pl.edu.icm.visnow.lib.utils.interpolation.RegularInterpolation;
 
 public class SliceDisplay extends ProbeDisplay
 {
+    protected final OpenAppearance lineAppearance     = new OpenAppearance();
+    protected final OpenAppearance lineAppearance1    = new OpenAppearance();
     protected float[] planeCenter;
     protected float[] planeX;
     protected float[] planeY;
+    protected RegularField regularFld = null;
     
     protected int resolution = 300;
     protected DataMappingParams dataMappingParams;
@@ -84,20 +95,98 @@ public class SliceDisplay extends ProbeDisplay
     protected final OpenShape3D sliceRect      = new OpenShape3D();
     protected final OpenShape3D sliceRect1      = new OpenShape3D();
     protected final OpenBranchGroup sliceGroup = new OpenBranchGroup();
-    protected IndexedLineArray sliceLines      = null;
-    protected IndexedLineArray sliceLines1      = null;
-    protected final OpenAppearance lineAppearance     = new OpenAppearance();
-    protected final OpenAppearance lineAppearance1    = new OpenAppearance();
-    protected float[][] tr       = new float[2][2];
+    protected IndexedGeometryArray sliceLines      = null;
+    protected IndexedGeometryArray sliceLines1      = null;
 
-    public SliceDisplay(IrregularField fld)
+    public SliceDisplay(Field fld)
     {
-        this.fld = fld;
-        crds = fld.getCurrentCoords().getData();
-        extremeCoords = new float[12];
+        if (fld instanceof IrregularField) 
+            this.fld = (IrregularField)fld;
+        else {
+            regularFld = (RegularField)fld; 
+            this.fld = RegularFieldToIrregularField.createIrregular(regularFld);
+        }
+        crds = this.fld.getCurrentCoords().getData();
+        cornerCoords = new float[12];
+        
     }
     
-    public SliceDisplay(IrregularField fld, DataMappingParams dataMappingParams,
+    private void computeSliceBoundary()
+    {
+        float[] colors = {1, 0, 0, 0, 0, 1};
+        lineAppearance.getLineAttributes().setLineWidth(2);
+        lineAppearance1.getLineAttributes().setLineWidth(.5f);
+        if (regularFld == null || !regularFld.hasCoords()) {
+            sliceLines  = new IndexedLineArray(4,  GeometryArray.COORDINATES | GeometryArray.COLOR_3, 4);
+            sliceLines1 = new IndexedLineArray(4,  GeometryArray.COORDINATES | GeometryArray.COLOR_3, 4);
+            sliceLines.setCoordinateIndices(0,  new int[] {0, 1, 0, 2});
+            sliceLines1.setCoordinateIndices(0, new int[] {3, 1, 3, 2});
+            sliceLines.setColorIndices(0, new int[] {0, 0, 1, 1});
+            sliceLines1.setColorIndices(0, new int[] {1, 1, 0, 0});
+            sliceLines.setCoordinates(0, cornerCoords);
+            sliceLines1.setCoordinates(0, cornerCoords);
+            sliceLines.setColors(0, colors);
+            sliceLines1.setColors(0, colors);
+            sliceRect.addGeometry(sliceLines);
+            sliceRect1.addGeometry(sliceLines1);
+            sliceRect.setAppearance(lineAppearance);
+            sliceRect1.setAppearance(lineAppearance1);
+            sliceGroup.addChild(sliceRect);
+            sliceGroup.addChild(sliceRect1);
+        }
+        else {
+            int[] dims = regularFld.getDims();
+            int n = dims[0] + dims[1] - 1;
+            float[] borderCrds  = new float[3 * n];
+            float[] borderCrds1 = new float[3 * n];
+            int[] coordIndices  = new int[n];
+            int[] coordIndices1  = new int[n];
+            int[] colorIndices  = new int[n];
+            int[] colorIndices1  = new int[n];
+            for (int i = 0; i < dims[0]; i++) 
+                colorIndices[i] = colorIndices1[i] = 0;
+            for (int i = dims[0]; i < n; i++) 
+                colorIndices[i] = colorIndices1[i] = 1;
+            for (int i = 0; i < n; i++) { 
+                coordIndices[i] = i;
+                coordIndices1[i] = i;
+            }
+            float[] fldCrds = regularFld.getCurrentCoords().getData();
+            for (int i = 0, l = 0, j = 3 * (dims[0] - 1), k = 3 * (dims[1] - 1) * dims[0]; 
+                     i < dims[0]; 
+                     i++, j -= 3, k += 3, l += 3) {
+                System.arraycopy(fldCrds, j, borderCrds,  l, 3);
+                System.arraycopy(fldCrds, k, borderCrds1, l, 3);
+            }
+            
+            for (int i = 1, j = 3 * dims[0], k = 3 * ((dims[1] - 1) * dims[0] - 1), l = 3 * dims[0]; 
+                     i < dims[1]; i++, j += 3 * dims[0], k -= 3 * dims[0], l += 3) {
+                System.arraycopy(fldCrds, j, borderCrds,  l, 3);
+                System.arraycopy(fldCrds, k, borderCrds1, l, 3);
+            }
+            
+            sliceLines = new IndexedLineStripArray(n, COORDINATES | COLOR_3, n, new int[] {n});
+            sliceLines1 = new IndexedLineStripArray(n, COORDINATES | COLOR_3, n, new int[] {n});
+            sliceLines.setCoordinateIndices(0, coordIndices);
+            sliceLines1.setCoordinateIndices(0, coordIndices1);
+            sliceLines.setColorIndices(0, colorIndices);
+            sliceLines1.setColorIndices(0, colorIndices1);
+            sliceLines.setCapability(ALLOW_COLOR_WRITE);
+            sliceLines.setCapability(ALLOW_COORDINATE_WRITE);
+            sliceLines.setCoordinates(0, borderCrds);
+            sliceLines1.setCoordinates(0, borderCrds1);
+            sliceLines.setColors(0, colors);
+            sliceLines1.setColors(0, colors);
+            sliceRect.addGeometry(sliceLines);
+            sliceRect1.addGeometry(sliceLines1);
+            sliceRect.setAppearance(lineAppearance);
+            sliceRect1.setAppearance(lineAppearance1);
+            sliceGroup.addChild(sliceRect);
+            sliceGroup.addChild(sliceRect1);
+        }
+    }
+    
+    public SliceDisplay(Field fld, DataMappingParams dataMappingParams,
                         float[] planeCenter, float[] planeX, float[] planeY,
                         int resolution)
     {
@@ -108,8 +197,9 @@ public class SliceDisplay extends ProbeDisplay
         this.planeY = planeY;
         this.resolution = resolution;
         sliceImage = updateImage(interpolatePlanarSlice(
-                             computePlaneSlice(fld, planeCenter, planeX, planeY), 
+                             computePlaneSlice(this.fld, planeCenter, planeX, planeY), 
                              resolution), dataMappingParams);
+        computeSliceBoundary();
     }
     
     private IrregularField computePlaneSlice(IrregularField sliceField, 
@@ -141,12 +231,12 @@ public class SliceDisplay extends ProbeDisplay
         }
         
         for (int i = 0; i < 3; i++) {
-            extremeCoords[i]     = extremeCoords[i + 3] = 
-            extremeCoords[i + 6] = extremeCoords[i + 9] = planeCenter[i];
-            extremeCoords[i]     += xmin * planeX[i] + ymin * planeY[i];
-            extremeCoords[i + 3] += xmax * planeX[i] + ymin * planeY[i];
-            extremeCoords[i + 6] += xmin * planeX[i] + ymax * planeY[i];
-            extremeCoords[i + 9] += xmax * planeX[i] + ymax * planeY[i];
+            cornerCoords[i]     = cornerCoords[i + 3] = 
+            cornerCoords[i + 6] = cornerCoords[i + 9] = planeCenter[i];
+            cornerCoords[i]     += xmin * planeX[i] + ymin * planeY[i];
+            cornerCoords[i + 3] += xmax * planeX[i] + ymin * planeY[i];
+            cornerCoords[i + 6] += xmin * planeX[i] + ymax * planeY[i];
+            cornerCoords[i + 9] += xmax * planeX[i] + ymax * planeY[i];
             
         }
         FloatLargeArray planeCoords = new FloatLargeArray(planeCrds);
@@ -172,7 +262,6 @@ public class SliceDisplay extends ProbeDisplay
         interpolator.prepareInterpolation();
         interpolator.updateOutField();
         RegularField planarInterpolatedSliceField = interpolator.getOutRegularField();
-//        Clipboard.add("plane", planarInterpolatedSliceField);
         return planarInterpolatedSliceField;
     }
     
@@ -198,8 +287,8 @@ public class SliceDisplay extends ProbeDisplay
     public void updateImage(DataMappingParams dataMappingParams)
     {
         sliceImage = updateImage(interpolatePlanarSlice(
-                             computePlaneSlice(fld, planeCenter, planeX, planeY), 
-                             resolution), dataMappingParams);
+                                 computePlaneSlice(fld, planeCenter, planeX, planeY), 
+                                 resolution), dataMappingParams);
     }
 
     public int[] getImageDims()
@@ -280,6 +369,11 @@ public class SliceDisplay extends ProbeDisplay
                              computePlaneSlice(fld, planeCenter, planeX, planeY), 
                              resolution), dataMappingParams);
    
+    }
+
+    public OpenBranchGroup getSliceGroup()
+    {
+        return sliceGroup;
     }
     
 }

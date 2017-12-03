@@ -433,13 +433,12 @@ public class GUI extends javax.swing.JPanel
         parameters.setParameterActive(false);
         geomProbePanel.removeAll();
         indexProbePanel.removeAll();
-        if (indexPanel != null) {
+        indexProbeSelector.setEnabled(indexPanel != null);
+        geomProbeSelector.setEnabled(geomPanel != null);
+        if (indexPanel != null) 
             indexProbePanel.add(indexPanel, BorderLayout.CENTER);
-            indexProbeSelector.setEnabled(indexPanel != null);
-        }
         if (geomPanel != null) {
             geomProbePanel.add(geomPanel, BorderLayout.CENTER);
-            geomProbeSelector.setEnabled(geomPanel != null);
             geomProbeSelector.setSelected(true);
             parameters.set(TYPE, ProbeType.GEOMETRIC);
         }

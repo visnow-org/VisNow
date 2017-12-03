@@ -274,13 +274,13 @@ public class LineProbe extends OutFieldVisualizationModule
             public void run()
             {
                 computeUI = new GUI();
+                computeUI.setParameters(parameters);
+                computeUI.setGraphParams(graphParams);
                 JPanel probeGraphPanel = computeUI.getProbeGraphsPanel();
                 computeUI.remove(probeGraphPanel);
                 ui.getPresentationGUI().hideTransformPanel();
                 ui.addComputeGUI(computeUI, "Probe");
                 ui.insertAdditionalGUI(probeGraphPanel, "Graphs");
-                computeUI.setParameters(parameters);
-                computeUI.setGraphParams(graphParams);
                 setPanel(ui);
             }
         });

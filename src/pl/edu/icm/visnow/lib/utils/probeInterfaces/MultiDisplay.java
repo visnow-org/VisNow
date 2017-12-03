@@ -124,7 +124,6 @@ public abstract class MultiDisplay
         }
         Arrays.fill(minima, Float.MAX_VALUE);
         Arrays.fill(maxima, -Float.MAX_VALUE);
-        
     }
     
     protected void updateValueRanges()
@@ -145,19 +144,15 @@ public abstract class MultiDisplay
                                 if (da.getVectorLength() == 1)
                                     for (int j = 0; j < nNodes; j++) {
                                         float v = da.getFloatElement(j)[0];
-                                        if (maxima[i] < v)
-                                            maxima[i] = v;
-                                        if (minima[i] > v)
-                                            minima[i] = v;
+                                        maxima[i] = Math.max(v, maxima[i]);
+                                        minima[i] = Math.min(v, minima[i]);
                                     }
                                 else {
                                     float[] vns = da.getVectorNorms().getData();
                                     for (int j = 0; j < nNodes; j++) {
                                         float v = vns[j];
-                                        if (maxima[i] < v)
-                                            maxima[i] = v;
-                                        if (minima[i] > v)
-                                            minima[i] = v;
+                                        maxima[i] = Math.max(v, maxima[i]);
+                                        minima[i] = Math.min(v, minima[i]);
                                     }
                                 }
                             }

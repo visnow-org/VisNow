@@ -51,7 +51,7 @@ public abstract class ProbeDisplay implements Comparable
     protected IrregularField fld;
     
     protected float[] crds;
-    protected float[] extremeCoords;
+    protected float[] cornerCoords;
     protected int[] screenHandle = new int[2];
     protected boolean xSort = false;
     protected boolean pointerLine = true;

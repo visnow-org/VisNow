@@ -206,6 +206,7 @@ public class GeometricCrop extends OutFieldVisualizationModule
                         new GeometricSubsetParams(parameters.get(GEOMETRIC), glyphParams, subrange,
                                                   parameters.get(POSITION), parameters.get(DEPTH));
                 outField = FieldSubset.createSubset(inField, subsetParams);
+                computeUI.displayWarning(outField == null);
                 if (outField == null) {
                     setOutputValue("outRegularField", null);
                     setOutputValue("outIrregularField", null);
@@ -219,6 +220,7 @@ public class GeometricCrop extends OutFieldVisualizationModule
             
             prepareOutputGeometry();
             renderingParams.setShadingMode(RenderingParams.FLAT_SHADED);
+            renderingParams.setCullMode(0);
             for (PresentationParams csParams : presentationParams.getChildrenParams()) 
                 csParams.getRenderingParams().setShadingMode(RenderingParams.FLAT_SHADED);
             outObj.addNode(glyph);

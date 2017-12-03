@@ -40,28 +40,16 @@
 
 package pl.edu.icm.visnow.lib.utils.graphing;
 
-import java.awt.BorderLayout;
 import java.awt.Color;
-import java.awt.Component;
-import java.awt.Dimension;
 import java.awt.GridBagConstraints;
 import java.util.ArrayList;
 import javax.swing.DefaultComboBoxModel;
-import javax.swing.DefaultListCellRenderer;
-import javax.swing.Icon;
-import javax.swing.ImageIcon;
-import javax.swing.JLabel;
-import javax.swing.JList;
 import javax.swing.JPanel;
-import javax.swing.ListCellRenderer;
-import static javax.swing.SwingConstants.CENTER;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
-import javax.swing.plaf.basic.BasicComboPopup;
 import pl.edu.icm.jscic.DataContainerSchema;
 import pl.edu.icm.jscic.Field;
 import pl.edu.icm.jscic.dataarrays.DataArraySchema;
-import pl.edu.icm.visnow.gui.icons.IconsContainer;
 import pl.edu.icm.visnow.gui.widgets.FloatSubRangeSlider.FloatSubRangeModel;
 import static pl.edu.icm.visnow.lib.utils.interpolation.SubsetGeometryComponents.INDEX_COORDS;
 import static pl.edu.icm.visnow.lib.utils.interpolation.SubsetGeometryComponents.LINE_SLICE_COORDS;
@@ -105,6 +93,10 @@ public class GUI extends javax.swing.JPanel
         });
         bgrColorEditor.setVisible(false);
         legendPositionPanel.setVisible(false);
+        horizontalExtentsSlider.setExtent(.1f);
+        horizontalExtentsSlider.setPolicy(FloatSubRangeModel.PUSH);
+        verticalExtentsSlider.setExtent(.1f);
+        verticalExtentsSlider.setPolicy(FloatSubRangeModel.PUSH);
     }
     
     private boolean skip(DataArraySchema da)
@@ -172,10 +164,6 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.weightx = 1.0;
         positionPanel.add(multiGraphPostionPanel, gridBagConstraints);
         legendPositionPanel.setVisible(true);
-        horizontalExtentsSlider.setExtent(.1f);
-        horizontalExtentsSlider.setPolicy(FloatSubRangeModel.PUSH);
-        verticalExtentsSlider.setExtent(.1f);
-        verticalExtentsSlider.setPolicy(FloatSubRangeModel.PUSH);
     }
 
     /**
@@ -198,19 +186,18 @@ public class GUI extends javax.swing.JPanel
         jLabel3 = new javax.swing.JLabel();
         argumentRangeSlider = new pl.edu.icm.visnow.gui.widgets.FloatSubRangeSlider.FloatSubRangeSlider();
         valuesPanel = new javax.swing.JPanel();
-        jScrollPane1 = new javax.swing.JScrollPane();
-        componentDisplayController = new pl.edu.icm.visnow.lib.utils.graphing.ComponentDisplayController();
         valueRangeSlider = new pl.edu.icm.visnow.gui.widgets.FloatSubRangeSlider.FloatSubRangeSlider();
         commonRangeBox = new javax.swing.JCheckBox();
+        componentDisplayController = new pl.edu.icm.visnow.lib.utils.graphing.ComponentDisplayController();
         positionPanel = new javax.swing.JPanel();
         orientationCheckBox = new javax.swing.JCheckBox();
         jPanel7 = new javax.swing.JPanel();
-        resetButton = new javax.swing.JButton();
         singleGraphPositionPanel = new javax.swing.JPanel();
         setOriginButton = new javax.swing.JButton();
         setTopRightButton = new javax.swing.JButton();
         horizontalExtentsSlider = new pl.edu.icm.visnow.gui.widgets.FloatSubRangeSlider.ExtendedFloatSubRangeSlider();
         verticalExtentsSlider = new pl.edu.icm.visnow.gui.widgets.FloatSubRangeSlider.ExtendedFloatSubRangeSlider();
+        resetButton = new javax.swing.JButton();
         legendPositionPanel = new javax.swing.JPanel();
         jLabel7 = new javax.swing.JLabel();
         colorLegendXSlider = new javax.swing.JSlider();
@@ -338,24 +325,6 @@ public class GUI extends javax.swing.JPanel
         valuesPanel.setPreferredSize(new java.awt.Dimension(250, 330));
         valuesPanel.setLayout(new java.awt.GridBagLayout());
 
-        jScrollPane1.setMinimumSize(new java.awt.Dimension(180, 100));
-        jScrollPane1.setName("jScrollPane1"); // NOI18N
-        jScrollPane1.setPreferredSize(new java.awt.Dimension(220, 150));
-
-        componentDisplayController.setName("componentDisplayController"); // NOI18N
-        jScrollPane1.setViewportView(componentDisplayController);
-
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 0;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
-        gridBagConstraints.ipadx = -220;
-        gridBagConstraints.ipady = -150;
-        gridBagConstraints.anchor = java.awt.GridBagConstraints.NORTHWEST;
-        gridBagConstraints.weightx = 1.0;
-        gridBagConstraints.weighty = 1.0;
-        valuesPanel.add(jScrollPane1, gridBagConstraints);
-
         valueRangeSlider.setBorder(javax.swing.BorderFactory.createTitledBorder("value range"));
         valueRangeSlider.setName("valueRangeSlider"); // NOI18N
         valueRangeSlider.setPaintLabels(true);
@@ -387,6 +356,13 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.gridy = 1;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         valuesPanel.add(commonRangeBox, gridBagConstraints);
+
+        componentDisplayController.setName("componentDisplayController"); // NOI18N
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
+        gridBagConstraints.weightx = 1.0;
+        gridBagConstraints.weighty = 1.0;
+        valuesPanel.add(componentDisplayController, gridBagConstraints);
 
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
@@ -438,21 +414,6 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
         gridBagConstraints.weighty = 1.0;
         positionPanel.add(jPanel7, gridBagConstraints);
-
-        resetButton.setText("reset graph area");
-        resetButton.setName("resetButton"); // NOI18N
-        resetButton.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
-                resetButtonActionPerformed(evt);
-            }
-        });
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 5;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        positionPanel.add(resetButton, gridBagConstraints);
 
         singleGraphPositionPanel.setName("singleGraphPositionPanel"); // NOI18N
         singleGraphPositionPanel.setLayout(new java.awt.GridBagLayout());
@@ -517,7 +478,24 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.weightx = 1.0;
         singleGraphPositionPanel.add(verticalExtentsSlider, gridBagConstraints);
 
+        resetButton.setText("reset graph area");
+        resetButton.setName("resetButton"); // NOI18N
+        resetButton.addActionListener(new java.awt.event.ActionListener()
+        {
+            public void actionPerformed(java.awt.event.ActionEvent evt)
+            {
+                resetButtonActionPerformed(evt);
+            }
+        });
         gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 5;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        singleGraphPositionPanel.add(resetButton, gridBagConstraints);
+
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 0;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         positionPanel.add(singleGraphPositionPanel, gridBagConstraints);
 
@@ -1129,8 +1107,13 @@ public class GUI extends javax.swing.JPanel
 
     private void resetButtonActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_resetButtonActionPerformed
     {//GEN-HEADEREND:event_resetButtonActionPerformed
-        if (params != null)
+        if (params != null) {
+            params.setParameterActive(false);
+            horizontalExtentsSlider.setLowUp(10.f, 30.f);
+            verticalExtentsSlider.setLowUp(5.f, 25.f);
+            params.setParameterActive(true);
             params.resetGraphArea();
+        }
     }//GEN-LAST:event_resetButtonActionPerformed
 
     private void timeSliderStateChanged(javax.swing.event.ChangeEvent evt)//GEN-FIRST:event_timeSliderStateChanged
@@ -1191,15 +1174,13 @@ public class GUI extends javax.swing.JPanel
         }
     }//GEN-LAST:event_verticalExtentsSliderStateChanged
 
-    public void setSelectedComponents(String[] selectedComponents)
-    {
-        this.selectedComponents = selectedComponents;
-    }
-    
     private final void updateComponentTable()
     {
         if (params != null)
             params.setDisplayedData(componentDisplayController.getDisplayedData());
+        boolean legend = componentDisplayController.getNDisplayedData() > 1;
+        legendBox.setSelected(legend);
+        params.setColorLegend(legend);
     }
     
     public void updatePositionSliders(float x, float w, float y, float h)
@@ -1238,7 +1219,6 @@ public class GUI extends javax.swing.JPanel
     private javax.swing.JPanel jPanel4;
     private javax.swing.JPanel jPanel7;
     private javax.swing.JPanel jPanel9;
-    private javax.swing.JScrollPane jScrollPane1;
     private javax.swing.JTabbedPane jTabbedPane1;
     private javax.swing.JCheckBox legendBox;
     private javax.swing.JPanel legendPositionPanel;

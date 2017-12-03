@@ -41,6 +41,7 @@ package pl.edu.icm.visnow.lib.utils.slicing;
 
 import java.util.Collections;
 import javax.media.j3d.J3DGraphics2D;
+import pl.edu.icm.jscic.Field;
 import pl.edu.icm.jscic.IrregularField;
 import pl.edu.icm.visnow.geometries.objects.generics.*;
 import pl.edu.icm.jscic.RegularField;
@@ -64,7 +65,8 @@ public class MultiSliceDisplay extends MultiDisplay
     protected IrregularField planeSliceField = null;
     protected RegularField interpolatedSliceField = null;
     protected RegularField planarInterpolatedSliceField = null;
-    protected OpenBranchGroup slicesGroup            = new OpenBranchGroup();
+    protected OpenBranchGroup slicesGroup  = new OpenBranchGroup();
+    protected OpenBranchGroup parentSlicesGroup  = new OpenBranchGroup();
     protected DataMappingParams dataMappingParams;
     protected LocalToWindow ltw;
     protected boolean xSort = false;
@@ -96,7 +98,7 @@ public class MultiSliceDisplay extends MultiDisplay
         
     }
     
-    public void addDisplay(IrregularField field, DataMappingParams dataMappingParams,
+    public void addDisplay(Field field, DataMappingParams dataMappingParams,
                            float[] planeCenter, float[] planeX, float[] planeY)
     {
         if (field != null &&
@@ -112,8 +114,21 @@ public class MultiSliceDisplay extends MultiDisplay
         }
         for (ProbeDisplay display : displays) {
             SliceDisplay grDisp = (SliceDisplay) display;
-//            grDisp.getGraph().setExtremeValues(minima, maxima);
+            updateSlicesGroup();
         }
+    }
+    @Override
+    public void removeDisplay(ProbeDisplay pickedGraph)
+    {
+        super.removeDisplay(pickedGraph);
+        updateSlicesGroup();
+    }
+    
+    @Override
+    public void clearDisplays()
+    {
+        super.clearDisplays();
+        updateSlicesGroup();
     }
     
     float[][] planeSliceExtents = new float[2][2];
@@ -121,9 +136,9 @@ public class MultiSliceDisplay extends MultiDisplay
     public void setDataMappingParams(DataMappingParams dataMappingParams)
     {
         if (this.dataMappingParams != null)
-            dataMappingParams.removeRenderEventListener(dataMappingListener);
+            dataMappingParams.getColorMap0().removeRenderEventListener(dataMappingListener);
         this.dataMappingParams = dataMappingParams;
-        dataMappingParams.addRenderEventListener(dataMappingListener);
+        dataMappingParams.getColorMap0().addRenderEventListener(dataMappingListener);
     }
     
     public static RegularField repositionInterpolatedPlane(RegularField planarInterpolatedSliceField,
@@ -143,11 +158,6 @@ public class MultiSliceDisplay extends MultiDisplay
         }
         interpolatedSliceField.setAffine(outInterpolatedAf);
         return interpolatedSliceField;
-    }
-    
-    public OpenBranchGroup getSlicesGroup()
-    {
-        return slicesGroup;
     }
     
     protected float slice2DScale = 1;
@@ -239,4 +249,20 @@ public class MultiSliceDisplay extends MultiDisplay
         }
         xSort = probesPosition == TOP || probesPosition == BOTTOM;
     }
+    
+    void updateSlicesGroup()
+    {
+        slicesGroup.detach();
+        slicesGroup.removeAllChildren();
+        for (ProbeDisplay display : displays) 
+            slicesGroup.addChild(((SliceDisplay)display).getSliceGroup());
+        parentSlicesGroup.addChild(slicesGroup);
+    }
+
+    public OpenBranchGroup getParentSlicesGroup()
+    {
+        return parentSlicesGroup;
+    }
+    
+    
 }

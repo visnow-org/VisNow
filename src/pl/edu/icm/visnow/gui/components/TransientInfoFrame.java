@@ -39,6 +39,9 @@
 package pl.edu.icm.visnow.gui.components;
 
 import java.awt.BorderLayout;
+import java.awt.GridBagConstraints;
+import java.awt.GridBagLayout;
+import java.awt.Insets;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import javax.swing.JLabel;
@@ -69,6 +72,7 @@ public class TransientInfoFrame extends javax.swing.JFrame
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents()
     {
+        GridBagConstraints gridBagConstraints;
 
         jLabel1 = new JLabel();
 
@@ -76,16 +80,23 @@ public class TransientInfoFrame extends javax.swing.JFrame
         setUndecorated(true);
         addMouseListener(new MouseAdapter()
         {
+            public void mouseClicked(MouseEvent evt)
+            {
+                formMouseClicked(evt);
+            }
             public void mouseExited(MouseEvent evt)
             {
                 formMouseExited(evt);
             }
         });
+        getContentPane().setLayout(new GridBagLayout());
 
         jLabel1.setHorizontalAlignment(SwingConstants.CENTER);
         jLabel1.setText("jLabel1");
         jLabel1.setOpaque(true);
-        getContentPane().add(jLabel1, BorderLayout.CENTER);
+        gridBagConstraints = new GridBagConstraints();
+        gridBagConstraints.insets = new Insets(8, 8, 8, 8);
+        getContentPane().add(jLabel1, gridBagConstraints);
 
         pack();
     }// </editor-fold>//GEN-END:initComponents
@@ -95,15 +106,20 @@ public class TransientInfoFrame extends javax.swing.JFrame
         dispose();
     }//GEN-LAST:event_formMouseExited
 
+    private void formMouseClicked(MouseEvent evt)//GEN-FIRST:event_formMouseClicked
+    {//GEN-HEADEREND:event_formMouseClicked
+        dispose();
+    }//GEN-LAST:event_formMouseClicked
+
     public void show(int ix, int iy, int w, int h, String text)
     {
         jLabel1.setSize(w, 16 * h);
         jLabel1.setText(text);
-        setLocation(ix - 8, iy - 16 * h + 12);
+        setLocation(ix, iy - 16 * h);
         pack();
         setVisible(true);
         try {
-            Thread.sleep(10000);
+            Thread.sleep(5000);
         } catch (InterruptedException e) {
         }
         dispose();

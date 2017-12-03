@@ -554,10 +554,20 @@ public class ComponentDisplayController extends javax.swing.JPanel {
             data[i].setDisplayed(componentTable.isRowSelected(i));
         }
         params.updateTable();
+        fireStateChanged();
     }
 
     public DisplayedData[] getDisplayedData() {
         return data;
+    }
+    
+    public int getNDisplayedData()
+    {
+        int n = 0;
+        for (DisplayedData displayedData : data) 
+            if (displayedData.isDisplayed())
+                n += 1;
+        return n;
     }
     
     
@@ -602,9 +612,6 @@ public class ComponentDisplayController extends javax.swing.JPanel {
      */
     public void fireStateChanged()
     {
-        for (int i = 0; i < componentTable.getRowCount(); i++) {
-            data[i].setDisplayed(componentTable.isRowSelected(i));
-        }
         ChangeEvent e = new ChangeEvent(this);
         for (int i = 0; i < changeListenerList.size(); i++) {
             changeListenerList.get(i).stateChanged(e);

@@ -32,7 +32,7 @@ public class GraphDisplay extends ProbeDisplay
         graph.setComputeOrig(false);
         graph.setInField(fld);
         this.graphParams = graphParams;
-        extremeCoords = new float[6];
+        cornerCoords = new float[6];
     }
     
     public void setGraphParams(GraphParams graphParams) {
