@@ -55,6 +55,7 @@ public class LineProbeShared
     public static final String CLEAR_SLICES_STRING = "Clear slices";
     public static final String GRAPH_POSITION_STRING = "graphs position";
     public static final String INIT_MARGIN_STRING = "init margin";
+    public static final String GAP_STRING = "gap";
     public static final String POINTER_LINE_STRING = "pointer line";
     public static final String PROBE_TYPE_STRING = "probe type";
     public static final String SELECTED_GRAPHS_STRING = "selected graphs";
@@ -67,5 +68,6 @@ public class LineProbeShared
     static final ParameterName<Boolean>    POINTER_LINE = new ParameterName(POINTER_LINE_STRING);
     static final ParameterName<ProbeType>  PROBE_TYPE = new ParameterName(PROBE_TYPE_STRING);
     static final ParameterName<Integer>    INIT_MARGIN = new ParameterName(INIT_MARGIN_STRING);
+    static final ParameterName<Integer>    GAP = new ParameterName(GAP_STRING);
     static final ParameterName<boolean[]>  SELECTED_GRAPHS = new ParameterName(SELECTED_GRAPHS_STRING);
 }

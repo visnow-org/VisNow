@@ -78,7 +78,7 @@ abstract public class Glyph extends OpenBranchGroup
     protected float[][] currentColors = InteractiveGlyphParams.LIGHT_COLORS;
     protected float[] lineColors = {0, .6f, .6f, .6f, .6f, 0, .6f, 0, .6f};
     protected int visibleWidgets = W_ROT_VIS;
-    protected String scaleSliderTitle = "glyph scale";
+    protected String radiusSliderTitle = "sphere radius";
     
     abstract public void update();
     
@@ -127,9 +127,9 @@ abstract public class Glyph extends OpenBranchGroup
         this.params = params;
     }
 
-    public String getScaleSliderTitle()
+    public String getRadiusSliderTitle()
     {
-        return scaleSliderTitle;
+        return radiusSliderTitle;
     }
     
 }

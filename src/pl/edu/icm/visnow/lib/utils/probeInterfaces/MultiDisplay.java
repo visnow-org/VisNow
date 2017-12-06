@@ -66,6 +66,7 @@ public abstract class MultiDisplay
     protected float[] minima, maxima;
     protected String[] names;
     protected ProbeDisplay selection = null;
+    protected int gap = 10;
 
     abstract public void addDisplay(IrregularField field);
     
@@ -161,6 +162,11 @@ public abstract class MultiDisplay
                         }
             }
         }
+    }
+
+    public void setGap(int gap)
+    {
+        this.gap = gap;
     }
     
     abstract public void draw2D(J3DGraphics2D gr, LocalToWindow ltw, int width, int height);

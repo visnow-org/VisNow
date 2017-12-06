@@ -86,7 +86,7 @@ public class SphereGlyph extends Glyph
         visibleWidgets = U_ROT_VIS   | V_ROT_VIS   | W_ROT_VIS |
                          U_TRANS_VIS | V_TRANS_VIS | W_TRANS_VIS | SCALE_VIS;
         params.setVisibleWidgets(visibleWidgets);
-        scaleSliderTitle = "sphere radius (in % of field radius)";
+        radiusSliderTitle = "sphere radius (in % of field radius)";
         if (!templateCreated) {
             int i, j, k, k0, l;
             float t0, t1, t2, r;
@@ -218,10 +218,11 @@ public class SphereGlyph extends Glyph
     public void update()
     {   
         float s = params.scale;
+        float r = params.radius;
         for (int i = 0; i < 3; i++) {
             float c = params.center[i];
             for (int j = 0; j < glyphVerts.length; j += 3) 
-                glyphVerts[i + j] = s * templateVerts[i + j] + c;
+                glyphVerts[i + j] = r * templateVerts[i + j] + c;
         }
         surf.setCoordinates(0, glyphVerts);
         for (int i = 0; i < 3; i++) {

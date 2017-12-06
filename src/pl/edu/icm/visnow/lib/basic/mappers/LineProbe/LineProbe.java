@@ -151,11 +151,11 @@ public class LineProbe extends OutFieldVisualizationModule
         }
     };
 
-    @Override
-    public MouseRestingListener getMouseRestingListener()
-    {
-        return toolTipListener;
-    }
+//    @Override
+//    public MouseRestingListener getMouseRestingListener()
+//    {
+//        return toolTipListener;
+//    }
     
     PickListener graphPickingListener = new PickListener()
     {
@@ -167,6 +167,8 @@ public class LineProbe extends OutFieldVisualizationModule
                 computeUI.enableRemoveGraph(true);
                 outObj.getRenderingWindow().refresh();
             }
+            graphs.showTooltip(e.getEvt().getX(),         e.getEvt().getY(), 
+                               e.getEvt().getXOnScreen(), e.getEvt().getYOnScreen());
         }
     };
     
@@ -233,7 +235,9 @@ public class LineProbe extends OutFieldVisualizationModule
                     break;   
                 case GRAPH_POSITION_STRING:
                 case INIT_MARGIN_STRING:
+                case GAP_STRING:
                     graphs.setProbesPosition(parameters.get(GRAPHS_POSITION));
+                    graphs.setGap(parameters.get(GAP));
                     graphs.setRelMargin(parameters.get(INIT_MARGIN) / (float)200);
                     if (outObj.getRenderingWindow() != null)
                         outObj.getRenderingWindow().refresh();
@@ -299,6 +303,7 @@ public class LineProbe extends OutFieldVisualizationModule
             new Parameter<>(GRAPHS_POSITION, RIGHT),
             new Parameter<>(POINTER_LINE, false),
             new Parameter<>(INIT_MARGIN, 5),
+            new Parameter<>(GAP, 10),
             new Parameter<>(PROBE_TYPE, GEOMETRIC)
         };
     }
@@ -364,7 +369,8 @@ public class LineProbe extends OutFieldVisualizationModule
             IrregularField outIrregularField  = null;
             for (int i = 0; i < shownGraphs.size(); i++)
                 outIrregularField = MergeIrregularField.merge(outIrregularField, 
-                                                      shownGraphs.get(i).getField(), i, false);
+                                                      shownGraphs.get(i).getField(), i, false, true);
+            outIrregularField.updatePreferredExtents();
             outField = outIrregularField;
             setOutputValue("outField", new VNIrregularField((IrregularField)outField));
             updateValueRanges();

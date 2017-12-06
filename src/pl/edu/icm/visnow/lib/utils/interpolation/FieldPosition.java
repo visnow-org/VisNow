@@ -432,7 +432,7 @@ public class FieldPosition implements DataObjectInterface, Comparable
     {
         TimeData outTimeData = interpolate(nodes, inData.getTimeData(), inData.getVectorLength());
         return DataArray.create(outTimeData, inData.getVectorLength(), inData.getName(), inData.getUnit(), inData.getUserData()).
-                                preferredRanges(inData.getPreferredMinValue(),              inData.getPreferredMaxValue(), 
+                                preferredRanges(inData.getPreferredMinValue(),     inData.getPreferredMaxValue(), 
                                                 inData.getPreferredPhysMinValue(), inData.getPreferredPhysMaxValue());
     }
     

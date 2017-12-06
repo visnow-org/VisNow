@@ -75,10 +75,7 @@ import pl.edu.icm.visnow.lib.utils.events.MouseRestingListener;
 import pl.edu.icm.visnow.lib.gui.FieldBasedUI.IndexSliceUI.IndexSliceParams;
 import pl.edu.icm.visnow.lib.utils.field.MergeIrregularField;
 import pl.edu.icm.visnow.lib.utils.probeInterfaces.ProbeDisplay;
-import pl.edu.icm.visnow.lib.utils.slicing.BasicPlanarSlice;
-import pl.edu.icm.visnow.lib.utils.slicing.IndexSlice2D;
-import pl.edu.icm.visnow.lib.utils.slicing.MultiSliceDisplay;
-import pl.edu.icm.visnow.lib.utils.slicing.SliceDisplay;
+import pl.edu.icm.visnow.lib.utils.slicing.*;
 import pl.edu.icm.visnow.lib.utils.probeInterfaces.SliceInterface;
 
 /**

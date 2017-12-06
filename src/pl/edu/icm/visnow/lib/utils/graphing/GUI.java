@@ -180,7 +180,6 @@ public class GUI extends javax.swing.JPanel
         buttonGroup1 = new javax.swing.ButtonGroup();
         jTabbedPane1 = new javax.swing.JTabbedPane();
         dataPanel = new javax.swing.JPanel();
-        timeSlider = new pl.edu.icm.visnow.gui.widgets.FloatSlider();
         jPanel9 = new javax.swing.JPanel();
         argumentSelector = new javax.swing.JComboBox();
         jLabel3 = new javax.swing.JLabel();
@@ -189,6 +188,8 @@ public class GUI extends javax.swing.JPanel
         valueRangeSlider = new pl.edu.icm.visnow.gui.widgets.FloatSubRangeSlider.FloatSubRangeSlider();
         commonRangeBox = new javax.swing.JCheckBox();
         componentDisplayController = new pl.edu.icm.visnow.lib.utils.graphing.ComponentDisplayController();
+        legendBox = new javax.swing.JCheckBox();
+        timeSlider = new pl.edu.icm.visnow.gui.widgets.FloatSlider();
         positionPanel = new javax.swing.JPanel();
         orientationCheckBox = new javax.swing.JCheckBox();
         jPanel7 = new javax.swing.JPanel();
@@ -219,7 +220,6 @@ public class GUI extends javax.swing.JPanel
         yLabelField = new javax.swing.JTextField();
         jLabel4 = new javax.swing.JLabel();
         fgrColorEditor = new pl.edu.icm.visnow.gui.widgets.ColorEditor();
-        legendBox = new javax.swing.JCheckBox();
         jPanel1 = new javax.swing.JPanel();
         jPanel3 = new javax.swing.JPanel();
         windowBbgrButton = new javax.swing.JRadioButton();
@@ -236,29 +236,13 @@ public class GUI extends javax.swing.JPanel
 
         jTabbedPane1.setBackground(new java.awt.Color(237, 237, 237));
         jTabbedPane1.setInheritsPopupMenu(true);
-        jTabbedPane1.setMinimumSize(new java.awt.Dimension(150, 510));
+        jTabbedPane1.setMinimumSize(new java.awt.Dimension(150, 530));
         jTabbedPane1.setName("jTabbedPane1"); // NOI18N
         jTabbedPane1.setPreferredSize(new java.awt.Dimension(225, 540));
 
         dataPanel.setName("dataPanel"); // NOI18N
         dataPanel.setPreferredSize(new java.awt.Dimension(220, 503));
         dataPanel.setLayout(new java.awt.GridBagLayout());
-
-        timeSlider.setBorder(javax.swing.BorderFactory.createTitledBorder("time"));
-        timeSlider.setName("timeSlider"); // NOI18N
-        timeSlider.setShowingFields(false);
-        timeSlider.addChangeListener(new javax.swing.event.ChangeListener()
-        {
-            public void stateChanged(javax.swing.event.ChangeEvent evt)
-            {
-                timeSliderStateChanged(evt);
-            }
-        });
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 2;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        dataPanel.add(timeSlider, gridBagConstraints);
 
         jPanel9.setBorder(javax.swing.BorderFactory.createTitledBorder("Argument (x-axis)"));
         jPanel9.setMinimumSize(new java.awt.Dimension(150, 95));
@@ -329,6 +313,7 @@ public class GUI extends javax.swing.JPanel
         valueRangeSlider.setName("valueRangeSlider"); // NOI18N
         valueRangeSlider.setPaintLabels(true);
         valueRangeSlider.setPaintTicks(true);
+        valueRangeSlider.setPreferredSize(new java.awt.Dimension(200, 60));
         valueRangeSlider.addChangeListener(new javax.swing.event.ChangeListener()
         {
             public void stateChanged(javax.swing.event.ChangeEvent evt)
@@ -338,7 +323,7 @@ public class GUI extends javax.swing.JPanel
         });
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 2;
+        gridBagConstraints.gridy = 3;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         valuesPanel.add(valueRangeSlider, gridBagConstraints);
 
@@ -364,12 +349,44 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.weighty = 1.0;
         valuesPanel.add(componentDisplayController, gridBagConstraints);
 
+        legendBox.setText("show color legend");
+        legendBox.setName("legendBox"); // NOI18N
+        legendBox.addActionListener(new java.awt.event.ActionListener()
+        {
+            public void actionPerformed(java.awt.event.ActionEvent evt)
+            {
+                legendBoxActionPerformed(evt);
+            }
+        });
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 2;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        gridBagConstraints.anchor = java.awt.GridBagConstraints.NORTHWEST;
+        valuesPanel.add(legendBox, gridBagConstraints);
+
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
         gridBagConstraints.gridy = 1;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         gridBagConstraints.weightx = 1.0;
         dataPanel.add(valuesPanel, gridBagConstraints);
+
+        timeSlider.setBorder(javax.swing.BorderFactory.createTitledBorder("time"));
+        timeSlider.setName("timeSlider"); // NOI18N
+        timeSlider.setShowingFields(false);
+        timeSlider.addChangeListener(new javax.swing.event.ChangeListener()
+        {
+            public void stateChanged(javax.swing.event.ChangeEvent evt)
+            {
+                timeSliderStateChanged(evt);
+            }
+        });
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 2;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        dataPanel.add(timeSlider, gridBagConstraints);
 
         jTabbedPane1.addTab("Data", dataPanel);
 
@@ -554,7 +571,7 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
         positionPanel.add(legendPositionPanel, gridBagConstraints);
 
-        jTabbedPane1.addTab("Position", positionPanel);
+        jTabbedPane1.addTab("Arrangement", positionPanel);
 
         presentationPanel.setName("presentationPanel"); // NOI18N
         presentationPanel.setLayout(new java.awt.GridBagLayout());
@@ -790,7 +807,7 @@ public class GUI extends javax.swing.JPanel
         fgrColorEditor.setLayout(fgrColorEditorLayout);
         fgrColorEditorLayout.setHorizontalGroup(
             fgrColorEditorLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 152, Short.MAX_VALUE)
+            .addGap(0, 143, Short.MAX_VALUE)
         );
         fgrColorEditorLayout.setVerticalGroup(
             fgrColorEditorLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -804,24 +821,6 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.weightx = 1.0;
         gridBagConstraints.insets = new java.awt.Insets(9, 0, 9, 11);
         presentationPanel.add(fgrColorEditor, gridBagConstraints);
-
-        legendBox.setText("show color legend");
-        legendBox.setName("legendBox"); // NOI18N
-        legendBox.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
-                legendBoxActionPerformed(evt);
-            }
-        });
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 10;
-        gridBagConstraints.gridwidth = 2;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        gridBagConstraints.anchor = java.awt.GridBagConstraints.NORTHWEST;
-        gridBagConstraints.insets = new java.awt.Insets(0, 6, 0, 0);
-        presentationPanel.add(legendBox, gridBagConstraints);
 
         jPanel1.setName("jPanel1"); // NOI18N
 
@@ -1118,7 +1117,8 @@ public class GUI extends javax.swing.JPanel
 
     private void timeSliderStateChanged(javax.swing.event.ChangeEvent evt)//GEN-FIRST:event_timeSliderStateChanged
     {//GEN-HEADEREND:event_timeSliderStateChanged
-        if (params != null && !timeSlider.isAdjusting())
+        if (params != null)
+//        if (params != null && !timeSlider.isAdjusting())
             params.setTime(timeSlider.getVal());
     }//GEN-LAST:event_timeSliderStateChanged
 

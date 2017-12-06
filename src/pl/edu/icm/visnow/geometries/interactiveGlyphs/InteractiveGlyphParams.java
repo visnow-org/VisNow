@@ -96,6 +96,7 @@ public class InteractiveGlyphParams
     
     protected int adjusting = -1;
     
+    protected float   radius      = 1.f;
     protected float   scale       = 1.f;
     protected float   uScale      = 1.f;
     protected float   vScale      = 1.f;
@@ -269,6 +270,17 @@ public class InteractiveGlyphParams
 
     public void setwMinMax(float[] wMinMax) {
         this.wMinMax = wMinMax;
+    }
+
+    public float getRadius()
+    {
+        return radius;
+    }
+
+    public void setRadius(float radius)
+    {
+        this.radius = radius;
+        glyph.update();
     }
 
     public boolean isShow() {

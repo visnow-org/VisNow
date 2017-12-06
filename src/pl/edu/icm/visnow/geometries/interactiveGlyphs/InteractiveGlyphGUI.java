@@ -40,7 +40,6 @@ package pl.edu.icm.visnow.geometries.interactiveGlyphs;
 
 import java.awt.Color;
 import java.awt.Dimension;
-import java.awt.Font;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.GridLayout;
@@ -171,6 +170,7 @@ public class InteractiveGlyphGUI extends javax.swing.JPanel
         uSlider = new FloatSlider();
         vSlider = new FloatSlider();
         wSlider = new FloatSlider();
+        radiusSlider = new JSlider();
         jPanel2 = new JPanel();
 
         setPreferredSize(new Dimension(220, 844));
@@ -434,6 +434,29 @@ public class InteractiveGlyphGUI extends javax.swing.JPanel
         gridBagConstraints.insets = new Insets(2, 2, 2, 2);
         centerPanel.add(wSlider, gridBagConstraints);
 
+        radiusSlider.setMajorTickSpacing(20);
+        radiusSlider.setMinorTickSpacing(5);
+        radiusSlider.setPaintLabels(true);
+        radiusSlider.setPaintTicks(true);
+        radiusSlider.setBorder(BorderFactory.createTitledBorder("glyph scale"));
+        radiusSlider.setMaximumSize(new Dimension(32767, 65));
+        radiusSlider.setMinimumSize(new Dimension(36, 55));
+        radiusSlider.setOpaque(false);
+        radiusSlider.setPreferredSize(new Dimension(200, 60));
+        radiusSlider.addChangeListener(new ChangeListener()
+        {
+            public void stateChanged(ChangeEvent evt)
+            {
+                radiusSliderStateChanged(evt);
+            }
+        });
+        gridBagConstraints = new GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 3;
+        gridBagConstraints.fill = GridBagConstraints.HORIZONTAL;
+        gridBagConstraints.weightx = 1.0;
+        centerPanel.add(radiusSlider, gridBagConstraints);
+
         gridBagConstraints = new GridBagConstraints();
         gridBagConstraints.gridx = 0;
         gridBagConstraints.gridy = 2;
@@ -564,6 +587,11 @@ public class InteractiveGlyphGUI extends javax.swing.JPanel
         params.reset();
     }//GEN-LAST:event_resetButtonActionPerformed
 
+    private void radiusSliderStateChanged(ChangeEvent evt)//GEN-FIRST:event_radiusSliderStateChanged
+    {//GEN-HEADEREND:event_radiusSliderStateChanged
+        params.setRadius(scaleFactor * (float)Math.exp((radiusSlider.getValue() - 60) / 20.f));
+    }//GEN-LAST:event_radiusSliderStateChanged
+
     
     public void updateSliderBounds(boolean resetVal)
     {
@@ -653,9 +681,9 @@ public class InteractiveGlyphGUI extends javax.swing.JPanel
         });
     }
     
-    public void updateScaleSliderTitle(String title)
+    public void updateRadiusSliderTitle(String title)
     {
-        ((TitledBorder)glyphScaleSlider.getBorder()).setTitle(title);
+        ((TitledBorder)radiusSlider.getBorder()).setTitle(title);
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
@@ -665,6 +693,7 @@ public class InteractiveGlyphGUI extends javax.swing.JPanel
     protected JCheckBox hideGlyphBox;
     protected JPanel initOrientationPanel;
     protected JPanel jPanel2;
+    protected JSlider radiusSlider;
     protected JPanel rangePanel;
     protected JButton resetButton;
     protected JPanel rotationsPanel;

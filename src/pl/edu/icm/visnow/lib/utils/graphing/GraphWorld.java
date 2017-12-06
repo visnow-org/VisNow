@@ -237,6 +237,10 @@ public class GraphWorld  extends Geometry2D {
             d = 1;
             if (xMax > xMin)
                 d = (physXMax - physXMin) / (xMax - xMin);
+            else {
+                xMax -= .5f;
+                xMin -= .5f;
+            }
             LargeArray data;
             if (argData.getVectorLength() == 1)
                 data = argData.getRawArray();
@@ -466,6 +470,8 @@ public class GraphWorld  extends Geometry2D {
             rightMargin = (int) Math.max(2 * fontHeight + fm.stringWidth(longestCmpName), rightMargin);
 
         float dx = (physXMax - physXMin) / 100;
+        if (dx == 0)
+            dx = .1f;
         graphXMax = physXMin + dx * params.getArgumentRange()[1];
         graphXMin = physXMin + dx * params.getArgumentRange()[0]; // selected argument range
 

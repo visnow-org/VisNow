@@ -39,6 +39,7 @@
 package pl.edu.icm.visnow.gui.components;
 
 import java.awt.BorderLayout;
+import java.awt.Color;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Insets;
@@ -91,6 +92,8 @@ public class TransientInfoFrame extends javax.swing.JFrame
         });
         getContentPane().setLayout(new GridBagLayout());
 
+        jLabel1.setBackground(new Color(153, 153, 153));
+        jLabel1.setForeground(new Color(0, 51, 153));
         jLabel1.setHorizontalAlignment(SwingConstants.CENTER);
         jLabel1.setText("jLabel1");
         jLabel1.setOpaque(true);
@@ -115,11 +118,11 @@ public class TransientInfoFrame extends javax.swing.JFrame
     {
         jLabel1.setSize(w, 16 * h);
         jLabel1.setText(text);
-        setLocation(ix, iy - 16 * h);
+        setLocation(ix, iy);
         pack();
         setVisible(true);
         try {
-            Thread.sleep(5000);
+            Thread.sleep(3000);
         } catch (InterruptedException e) {
         }
         dispose();

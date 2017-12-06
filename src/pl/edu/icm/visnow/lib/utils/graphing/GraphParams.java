@@ -404,7 +404,11 @@ public class GraphParams extends Parameters
 
     public float[] getArgumentRange()
     {
-        return (float[]) getValue(ARGUMENT_RANGE);
+        float[] arg = (float[]) getValue(ARGUMENT_RANGE);
+        if (arg[0] < arg[1])
+            return arg;
+        float m = (arg[0] + arg[1]) / 2;
+        return new float[] {m - .1f, m+ .1f};
     }
 
     public void setArgumentRange(float low, float up)

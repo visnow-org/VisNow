@@ -88,12 +88,16 @@ public class GraphDisplay extends ProbeDisplay
     public void draw(J3DGraphics2D gr, LocalToWindow ltw, int width, int height, boolean selected)
         {
         gr.setTransform(new AffineTransform());
-        gr.setColor(graphParams.getColor());
         gr.setStroke(new BasicStroke(1));
         graph.setOrig(screenHandle[0] + probeOffset[0], screenHandle[1] - probeOffset[1]);
         graph.draw2D(gr, ltw, width, height);
+        
+        gr.setColor(selected ? Color.RED : graphParams.getColor());
+//        gr.setColor(Color.WHITE);
+        gr.setStroke(new BasicStroke(2));
         gr.drawLine(screenHandle[0] + probeOffset[0], screenHandle[1] - probeOffset[1], 
                     screenHandle[0],                  screenHandle[1]);
+        gr.setColor(graphParams.getColor());
     }
 
     @Override
@@ -124,7 +128,9 @@ public class GraphDisplay extends ProbeDisplay
                 anchorY = graphRect[1] + graphRect[3] / 2;
                 break;
         }
-        gr.setColor(graphParams.getColor());
+        gr.setColor(selected ? Color.RED : graphParams.getColor());
+//        gr.setColor(Color.WHITE);
+        gr.setStroke(new BasicStroke(2));
         if (pointerLine)
             gr.drawLine(anchorX, anchorY, screenHandle[0], screenHandle[1]);
         else {
@@ -132,17 +138,18 @@ public class GraphDisplay extends ProbeDisplay
             gr.drawString(""+index, anchorX - 10, anchorY + 18);
             gr.drawString(""+index, screenHandle[0], screenHandle[1]);
         }
-        if (selected) {
-            gr.setColor(Color.RED);
-            gr.drawLine(graphRect[0],                graphRect[1], 
-                        graphRect[0] + graphRect[2], graphRect[1]);
-            gr.drawLine(graphRect[0],                graphRect[1] + graphRect[3], 
-                        graphRect[0] + graphRect[2], graphRect[1] + graphRect[3]);
-            gr.drawLine(graphRect[0],                graphRect[1] + graphRect[3], 
-                        graphRect[0],                graphRect[1]);
-            gr.drawLine(graphRect[0] + graphRect[2], graphRect[1], 
-                        graphRect[0] + graphRect[2], graphRect[1] + graphRect[3]);
-        }
+        gr.setColor(graphParams.getColor());
+//        if (selected) {
+//            gr.setColor(Color.RED);
+//            gr.drawLine(graphRect[0],                graphRect[1], 
+//                        graphRect[0] + graphRect[2], graphRect[1]);
+//            gr.drawLine(graphRect[0],                graphRect[1] + graphRect[3], 
+//                        graphRect[0] + graphRect[2], graphRect[1] + graphRect[3]);
+//            gr.drawLine(graphRect[0],                graphRect[1] + graphRect[3], 
+//                        graphRect[0],                graphRect[1]);
+//            gr.drawLine(graphRect[0] + graphRect[2], graphRect[1], 
+//                        graphRect[0] + graphRect[2], graphRect[1] + graphRect[3]);
+//        }
     }
 
     public GraphWorld getGraph()
