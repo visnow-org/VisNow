@@ -66,7 +66,7 @@ public class CircleGlyph extends Glyph
         setName("circle glyph");
         type = CIRCLE;
         radiusSliderTitle = "circle radius (in % of field radius)";
-        visibleWidgets = W_ROT_VIS | U_TRANS_VIS | V_TRANS_VIS | SCALE_VIS;
+        visibleWidgets = W_ROT_VIS | U_TRANS_VIS | V_TRANS_VIS | SCALE_VIS | RADIUS_VIS;
         params.setVisibleWidgets(visibleWidgets);
         glyphVerts = new float[3 * NVERTS];
         for (int i = 0; i <= 4 * LOD; i++) {
