@@ -309,9 +309,9 @@ public class TestRegularField2DCore
         }
         if (timeFieldQ) {
             DataArray da = DataArray.create(dataTime3, 1, TIME_FIELD);
-            da.addRawArray(dataTime2, 1);
-            da.addRawArray(dataTime1, 2);
-            da.addRawArray(dataTime0, 3);
+            da.addRawArray(dataTime2, 100);
+            da.addRawArray(dataTime1, 200);
+            da.addRawArray(dataTime0, 300);
             dataArrays.add(da);
         }
         if (vectorTimeFieldQ) {

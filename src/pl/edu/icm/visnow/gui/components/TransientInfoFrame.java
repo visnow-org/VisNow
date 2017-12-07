@@ -73,12 +73,13 @@ public class TransientInfoFrame extends javax.swing.JFrame
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents()
     {
-        GridBagConstraints gridBagConstraints;
 
         jLabel1 = new JLabel();
 
         setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
+        setBackground(new Color(51, 51, 51));
         setUndecorated(true);
+        setOpacity(0.0F);
         addMouseListener(new MouseAdapter()
         {
             public void mouseClicked(MouseEvent evt)
@@ -90,16 +91,12 @@ public class TransientInfoFrame extends javax.swing.JFrame
                 formMouseExited(evt);
             }
         });
-        getContentPane().setLayout(new GridBagLayout());
 
-        jLabel1.setBackground(new Color(153, 153, 153));
-        jLabel1.setForeground(new Color(0, 51, 153));
+        jLabel1.setBackground(new Color(51, 51, 51));
+        jLabel1.setForeground(new Color(51, 51, 51));
         jLabel1.setHorizontalAlignment(SwingConstants.CENTER);
         jLabel1.setText("jLabel1");
-        jLabel1.setOpaque(true);
-        gridBagConstraints = new GridBagConstraints();
-        gridBagConstraints.insets = new Insets(8, 8, 8, 8);
-        getContentPane().add(jLabel1, gridBagConstraints);
+        getContentPane().add(jLabel1, BorderLayout.CENTER);
 
         pack();
     }// </editor-fold>//GEN-END:initComponents

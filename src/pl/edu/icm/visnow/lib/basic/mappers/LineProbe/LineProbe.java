@@ -151,11 +151,11 @@ public class LineProbe extends OutFieldVisualizationModule
         }
     };
 
-//    @Override
-//    public MouseRestingListener getMouseRestingListener()
-//    {
-//        return toolTipListener;
-//    }
+    @Override
+    public MouseRestingListener getMouseRestingListener()
+    {
+        return toolTipListener;
+    }
     
     PickListener graphPickingListener = new PickListener()
     {
@@ -167,8 +167,8 @@ public class LineProbe extends OutFieldVisualizationModule
                 computeUI.enableRemoveGraph(true);
                 outObj.getRenderingWindow().refresh();
             }
-            graphs.showTooltip(e.getEvt().getX(),         e.getEvt().getY(), 
-                               e.getEvt().getXOnScreen(), e.getEvt().getYOnScreen());
+//            graphs.showTooltip(e.getEvt().getX(),         e.getEvt().getY(), 
+//                               e.getEvt().getXOnScreen(), e.getEvt().getYOnScreen());
         }
     };
     

@@ -106,10 +106,11 @@ public class CircleGlyph extends Glyph
     @Override
     public void update()
     {
+        float r = params.radius;
         for (int i = 0; i <= 4 * LOD; i++) {
             double phi = (PI * i) / (2. * LOD);
-            glyphVerts[3 * i]     = params.center[0] + params.scale * (float)cos(phi);
-            glyphVerts[3 * i + 1] = params.center[1] + params.scale * (float)sin(phi);
+            glyphVerts[3 * i]     = params.center[0] + r * (float)cos(phi);
+            glyphVerts[3 * i + 1] = params.center[1] + r * (float)sin(phi);
         }
 
         for (int i = 0; i < 3; i++) {

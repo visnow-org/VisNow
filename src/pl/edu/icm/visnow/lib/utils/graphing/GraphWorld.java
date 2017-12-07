@@ -48,6 +48,7 @@ import java.awt.Stroke;
 import java.awt.geom.GeneralPath;
 import java.util.Arrays;
 import javax.media.j3d.J3DGraphics2D;
+import pl.edu.icm.jlargearrays.FloatLargeArray;
 import pl.edu.icm.jlargearrays.LargeArray;
 import pl.edu.icm.jscic.CellSet;
 import pl.edu.icm.jscic.Field;
@@ -316,13 +317,22 @@ public class GraphWorld  extends Geometry2D {
                 if (yMax > yMin)
                     d = (physMaxs[j] - physMins[j]) / (yMax - yMin);
                 argData.setCurrentTime(params.getTime());
-                LargeArray data;
+                float[] data;
                 if (argData.getVectorLength() == 1)
-                    data = argData.getRawArray(params.getTime());
-                else
-                    data = argData.getVectorNorms();
+                    data = argData.getRawArray(params.getTime()).getFloatData();
+                else {
+                    int vLen = argData.getVectorLength();
+                    float[]  dt = argData.getRawArray(params.getTime()).getFloatData();
+                    data = new float[dim];
+                    for (int k = 0; k < dim; k++) {
+                        double norm = 0;
+                        for (int l = 0; l < vLen; l++)
+                            norm += dt[vLen * k + l] * dt[vLen * k + l];
+                        data[k] = (float)Math.sqrt(norm);
+                    }
+                }
                 for (int k = 0; k < dim; k++) 
-                    values[j][k] = physMins[j] + d * (data.getFloat(k) - yMin);
+                    values[j][k] = physMins[j] + d * (data[k] - yMin);
                 j += 1;
             }
         updateMinMax(physMins, physMaxs);

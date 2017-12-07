@@ -68,9 +68,6 @@ public class SphereGlyph extends Glyph
     
     protected float[] glyphReperVerts = new float[18];
 
-    protected int visibleWidgets = U_ROT_VIS   | V_ROT_VIS   | W_ROT_VIS |
-                                   U_TRANS_VIS | V_TRANS_VIS | W_TRANS_VIS | SCALE_VIS;
-    
     protected float[] reperVerts = {-1.1f,  0,     0,
                                      1.1f,  0,     0,
                                      0,    -1.1f,  0,

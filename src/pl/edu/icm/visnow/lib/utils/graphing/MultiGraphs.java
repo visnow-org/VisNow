@@ -72,6 +72,8 @@ public class MultiGraphs extends MultiDisplay
         for (ProbeDisplay display : displays) {
             GraphDisplay grDisp = (GraphDisplay) display;
             grDisp.getGraph().setExtremeValues(minima, maxima);
+            grDisp.getGraph().updateDisplayedArguments();
+            grDisp.getGraph().updateDisplayedValues();
         }
     }
     
