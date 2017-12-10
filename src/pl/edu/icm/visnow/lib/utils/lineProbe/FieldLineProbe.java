@@ -384,7 +384,7 @@ public class FieldLineProbe
             if (inDA.isNumeric())
                outField.addComponent(FieldPosition.interpolate(nodePositions, inDA));
         outField.addComponent(DataArray.create(new FloatLargeArray(t), 1, LINE_SLICE_COORDS));
-        outField.addComponent(DataArray.create(new ObjectLargeArray(nodePositions), 1, NODE_POSITIONS));
+//        outField.addComponent(DataArray.create(new ObjectLargeArray(nodePositions), 1, NODE_POSITIONS));
         if (inField instanceof RegularField) {
             int[] inDims = inRegularField.getDims();
             outField.addComponent(

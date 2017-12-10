@@ -55,7 +55,7 @@ import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.render.RenderEvent;
 import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.render.RenderEventListener;
 import pl.edu.icm.visnow.lib.gui.ComponentBasedUI.range.ComponentSubrange;
 import pl.edu.icm.visnow.lib.utils.Range;
-import pl.edu.icm.visnow.lib.utils.io.StringUtils;
+import pl.edu.icm.visnow.lib.utils.StringUtils;
 
 /**
  *

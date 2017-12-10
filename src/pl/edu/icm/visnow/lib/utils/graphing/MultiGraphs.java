@@ -113,7 +113,6 @@ public class MultiGraphs extends MultiDisplay
     public void setRelMargin(float relMargin) {
         this.relMargin = relMargin;
     }
-
     
     protected int currentXPosition = 0;
     protected int currentYPosition = 0;
@@ -122,7 +121,7 @@ public class MultiGraphs extends MultiDisplay
     @Override
     public void draw2D(J3DGraphics2D gr, LocalToWindow ltw, int width, int height)
     {   
-        windowWidth = width;
+        windowWidth  = width;
         windowHeight = height;
         if (displays == null || displays.isEmpty())
             return;
@@ -155,15 +154,13 @@ public class MultiGraphs extends MultiDisplay
             if (probesPosition == TOP || probesPosition == BOTTOM)
                 leftMargin   += (int)(width * relMargin);
             int rightMargin  = graphWorld.getRightMargin();
-            int graphAreaWidth  = graphWorld.getGraphAreaWidth();
-            int graphAreaHeight = graphWorld.getGraphAreaHeight() + 5;
+            graphAreaWidth  = graphWorld.getGraphAreaWidth();
+            graphAreaHeight = graphWorld.getGraphAreaHeight() + 5;
             packing = true;
-            int w = graphWorld.getGraphAreaWidth() + 5,   
-                h = graphWorld.getGraphAreaHeight() + 5;
             switch (probesPosition) {
             case TOP:
             case BOTTOM:
-                if (displays.size() * w + gap + leftMargin > width) {
+                if (displays.size() * (graphAreaWidth + gap) + leftMargin > width) {
                     int dWidth = (width - leftMargin) / displays.size() - gap - graphAreaWidth;
                     graphParams.setGraphWidth(graphParams.getGraphWidth() + dWidth / (float)width);
                     graphAreaWidth += dWidth;
@@ -171,13 +168,14 @@ public class MultiGraphs extends MultiDisplay
                 break;
             case LEFT:
             case RIGHT:
-                if (displays.size() * h + gap + topMargin > height) {
+                if (displays.size() * (graphAreaHeight + gap) + topMargin > height) {
                     int dHeight = (height - topMargin) / displays.size() - gap - graphAreaHeight;
                     graphParams.setGraphHeight(graphParams.getGraphHeight() + dHeight / (float)height);
                     graphAreaHeight += dHeight;
                 }
                 break;
             }   
+            
             graphWorld.prepareGraph(gr, width, height);
             packing = false;
             switch (probesPosition) {
@@ -198,30 +196,28 @@ public class MultiGraphs extends MultiDisplay
                 currentYPosition = graphAreaHeight + topMargin + height / 256;
                 break;
             }
-            w = graphWorld.getGraphAreaWidth() + 5; 
-            h = graphWorld.getGraphAreaHeight() + 5;
             int ix = 0, iy = 0;
             for (int i = 0; i < displays.size(); i++) {
                 switch (probesPosition) {
                     case TOP:
                         ix = currentXPosition + gap / 2;
                         iy = currentYPosition - gap / 2;
-                        currentXPosition += w + gap;
+                        currentXPosition += graphAreaWidth + gap;
                         break;
                     case BOTTOM:
                         ix = currentXPosition + gap / 2;
                         iy = currentYPosition - gap / 2;
-                        currentXPosition += w + gap;
+                        currentXPosition += graphAreaWidth + gap;
                         break;
                     case LEFT:
                         ix = currentXPosition + gap / 2;
                         iy = currentYPosition + gap / 2;
-                        currentYPosition += h + gap;
+                        currentYPosition += graphAreaHeight + gap;
                         break;
                     case RIGHT:
                         ix = currentXPosition - gap / 2;
                         iy = currentYPosition - gap / 2;
-                        currentYPosition += h + gap;
+                        currentYPosition += graphAreaHeight + gap;
                         break;
                 }
                 GraphDisplay disp = (GraphDisplay)displays.get(i);

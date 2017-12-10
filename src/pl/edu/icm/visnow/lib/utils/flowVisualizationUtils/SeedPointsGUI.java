@@ -234,10 +234,10 @@ public class SeedPointsGUI extends javax.swing.JPanel
         GroupLayout jPanel5Layout = new GroupLayout(jPanel5);
         jPanel5.setLayout(jPanel5Layout);
         jPanel5Layout.setHorizontalGroup(jPanel5Layout.createParallelGroup(GroupLayout.Alignment.LEADING)
-            .addGap(0, 336, Short.MAX_VALUE)
+            .addGap(0, 0, Short.MAX_VALUE)
         );
         jPanel5Layout.setVerticalGroup(jPanel5Layout.createParallelGroup(GroupLayout.Alignment.LEADING)
-            .addGap(0, 60, Short.MAX_VALUE)
+            .addGap(0, 6, Short.MAX_VALUE)
         );
 
         gridBagConstraints = new GridBagConstraints();
@@ -248,8 +248,9 @@ public class SeedPointsGUI extends javax.swing.JPanel
         add(jPanel5, gridBagConstraints);
 
         selectorPanel.setBorder(BorderFactory.createEtchedBorder());
-        selectorPanel.setMinimumSize(new Dimension(187, 350));
-        selectorPanel.setPreferredSize(new Dimension(307, 370));
+        selectorPanel.setMinimumSize(new Dimension(187, 430));
+        selectorPanel.setOpaque(false);
+        selectorPanel.setPreferredSize(new Dimension(307, 470));
         selectorPanel.setRequestFocusEnabled(false);
         selectorPanel.setLayout(new CardLayout());
 
@@ -458,7 +459,7 @@ public class SeedPointsGUI extends javax.swing.JPanel
             .addGap(0, 328, Short.MAX_VALUE)
         );
         jPanel4Layout.setVerticalGroup(jPanel4Layout.createParallelGroup(GroupLayout.Alignment.LEADING)
-            .addGap(0, 257, Short.MAX_VALUE)
+            .addGap(0, 337, Short.MAX_VALUE)
         );
 
         gridBagConstraints = new GridBagConstraints();
@@ -531,7 +532,7 @@ public class SeedPointsGUI extends javax.swing.JPanel
             .addGap(0, 332, Short.MAX_VALUE)
         );
         nullPanelLayout.setVerticalGroup(nullPanelLayout.createParallelGroup(GroupLayout.Alignment.LEADING)
-            .addGap(0, 346, Short.MAX_VALUE)
+            .addGap(0, 426, Short.MAX_VALUE)
         );
 
         selectorPanel.add(nullPanel, "null card");

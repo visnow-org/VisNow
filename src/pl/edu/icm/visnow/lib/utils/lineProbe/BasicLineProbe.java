@@ -23,7 +23,6 @@ import pl.edu.icm.jlargearrays.ConcurrencyUtils;
 import pl.edu.icm.jscic.RegularField;
 import pl.edu.icm.jscic.dataarrays.DataArray;
 import static org.apache.commons.math3.util.FastMath.abs;
-import pl.edu.icm.jlargearrays.ObjectLargeArray;
 import pl.edu.icm.jscic.DataContainer;
 import pl.edu.icm.visnow.engine.core.ParameterChangeListener;
 import pl.edu.icm.visnow.geometries.interactiveGlyphs.InteractiveGlyph;
@@ -507,7 +506,6 @@ public class BasicLineProbe extends ProbeInterface
             if (inDA.isNumeric())
                outField.addComponent(FieldPosition.interpolate(nodePositions, inDA));
         outField.addComponent(DataArray.create(outT, 1, LINE_SLICE_COORDS));
-        outField.addComponent(DataArray.create(new ObjectLargeArray(nodePositions), 1, NODE_POSITIONS));
         if (inField instanceof RegularField)
             outField.addComponent(
                     DataArray.create(

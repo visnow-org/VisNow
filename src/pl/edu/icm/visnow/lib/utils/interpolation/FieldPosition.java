@@ -439,27 +439,21 @@ public class FieldPosition implements DataObjectInterface, Comparable
     public static float[] interpolateToIndices(FieldPosition[] nodes, int[] dims)
     {
         int nDims = dims.length;
+        float[] ndx = new float[nDims];
         float[] indices = new float[nDims * nodes.length];
         for (int i = 0; i < nodes.length; i++) {
-            float[] ndx = new float[nDims];
-            Arrays.fill(ndx, 0);
             float[] t = nodes[i].t;
             int[] p = nodes[i].p;
             long[] lp  = nodes[i].lp;
-            long k;
-            for (int j = 0; j < nDims; j++) { 
-                for (int l = 0; l < t.length; l++) {
-                    if (p != null)
-                        k = p[l];
-                    else
-                        k = lp[l];
-                    for (int m = 0; m < nDims; m++) {
-                        ndx[m] += (int)(k % dims[m]) * t[l];
-                        k /= dims[m];
-                    }
+            Arrays.fill(ndx, 0);
+            for (int j = 0; j < t.length; j++) {
+                long k = p != null ? p[j] : lp[j];
+                for (int m = 0; m < nDims; m++) {
+                    ndx[m] += t[j] * (k % dims[m]);
+                    k /= dims[m];
                 }
-                System.arraycopy(ndx, 0, indices, nDims * i, nDims);
             }
+            System.arraycopy(ndx, 0, indices, nDims * i, nDims);
         }
         return indices;
     }

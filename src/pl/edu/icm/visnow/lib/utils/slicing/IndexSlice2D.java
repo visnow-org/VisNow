@@ -64,6 +64,7 @@ import pl.edu.icm.visnow.geometries.parameters.DataMappingParams;
 import pl.edu.icm.visnow.geometries.utils.ColorMapper;
 import pl.edu.icm.visnow.lib.gui.FieldBasedUI.IndexSliceUI.IndexSliceGUI;
 import pl.edu.icm.visnow.lib.utils.field.RegularFieldToIrregularField;
+import pl.edu.icm.visnow.lib.utils.interpolation.SubsetGeometryComponents;
 
 /**
  *
@@ -116,6 +117,7 @@ public class IndexSlice2D implements SliceInterface{
     protected boolean working;
     protected int axisSet = -1;
     protected float sliceSet;
+    protected float[] indexCoords;
     
     public IndexSlice2D()
     {
@@ -151,13 +153,12 @@ public class IndexSlice2D implements SliceInterface{
     private void computeSliceDims()
     {
         nOutNodes = 1;
-        for (int i = 0, j = 0; i < lDims.length; i++)
+        for (int i = 0, j = 0; i < dims.length; i++)
             if (i != axis) {
-                outDims[j] = (int)lDims[i];
+                outDims[j] = dims[i];
                 nOutNodes *= outDims[j];
                 j += 1;
             }
-        
     }
     
     private void updateSliceGlyphStructure()
@@ -402,6 +403,27 @@ public class IndexSlice2D implements SliceInterface{
                 outTimeCoords.setValue(outData[iOutdata], inField.getCoords().getTime(i));
             regularSlice.setCoords(outTimeCoords);
         }
+        indexCoords= new float[3 * nOutNodes];
+        for (int i = 0, l = 0; i < outDims[1]; i++) 
+            for (int j = 0; j < outDims[0]; j++, l++) 
+                switch (axis) {
+                    case 0:
+                        indexCoords[3 * l] = fSlice;
+                        indexCoords[3 * l + 1] = j;
+                        indexCoords[3 * l + 2] = i;
+                        break;
+                    case 1:
+                        indexCoords[3 * l] = j;
+                        indexCoords[3 * l + 1] = fSlice;
+                        indexCoords[3 * l + 2] = i;
+                        break;
+                    case 2:
+                        indexCoords[3 * l] = j;
+                        indexCoords[3 * l + 1] = i;
+                        indexCoords[3 * l + 2] = fSlice;
+                        break;
+                }
+        regularSlice.addComponent(DataArray.create(indexCoords, 3, SubsetGeometryComponents.INDEX_COORDS));
     }
 
     private class SliceRawDataArrays implements Runnable

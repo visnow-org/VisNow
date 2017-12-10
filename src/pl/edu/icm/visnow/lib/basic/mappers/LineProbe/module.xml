@@ -18,6 +18,8 @@
     <outputs>
         <output name="currentOutField" type="pl.edu.icm.visnow.lib.types.VNIrregularField">
         </output>
+        <output name="currentRegularOutField" type="pl.edu.icm.visnow.lib.types.VNRegularField">
+        </output>
         <output name="outField" type="pl.edu.icm.visnow.lib.types.VNIrregularField">
         </output>
         <output name="interpolatedSliceField" type="pl.edu.icm.visnow.lib.types.VNRegularField">

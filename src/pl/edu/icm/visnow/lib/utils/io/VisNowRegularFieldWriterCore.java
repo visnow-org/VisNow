@@ -48,13 +48,7 @@ import java.io.RandomAccessFile;
 import java.util.Locale;
 import javax.swing.JOptionPane;
 import pl.edu.icm.jscic.RegularField;
-import pl.edu.icm.jscic.dataarrays.ByteDataArray;
 import pl.edu.icm.jscic.dataarrays.DataArray;
-import pl.edu.icm.jscic.dataarrays.DataArrayType;
-import pl.edu.icm.jscic.dataarrays.DoubleDataArray;
-import pl.edu.icm.jscic.dataarrays.FloatDataArray;
-import pl.edu.icm.jscic.dataarrays.IntDataArray;
-import pl.edu.icm.jscic.dataarrays.ShortDataArray;
 import pl.edu.icm.jlargearrays.LogicLargeArray;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
 import pl.edu.icm.visnow.lib.basic.writers.FieldWriter.Params;
@@ -79,53 +73,33 @@ public class VisNowRegularFieldWriterCore extends FieldWriterCore
     {
         try {
             File outFile = new File(genFileName + ".vnd");
-            //System.out.println("writing " + outFile.getName());
+            System.out.println("writing " + outFile.getName());
             headerWriter.println("file \"" + outFile.getName() + "\" binary");
             largeContentOutput = new MemoryMappedFileWriter(new RandomAccessFile(outFile, "rw"));
             float[] timeSteps = regularInField.getTimesteps();
-            if (timeSteps.length == 1) {
-                if (regularInField.getCurrentMask() != null) {
+            for (int step = 0; step < timeSteps.length; step++) {
+                float t = timeSteps[step];
+                headerWriter.println("timestep " + t);
+                if (regularInField.isMaskTimestep(t)) {
                     headerWriter.println("mask");
                     LogicLargeArray mask = regularInField.getCurrentMask();
                     largeContentOutput.writeLogicLargeArray(mask, 0, mask.length());
                 }
-                if (regularInField.getCurrentCoords() != null) {
+                if (regularInField.isCoordTimestep(t)) {
                     headerWriter.println("coords");
                     FloatLargeArray coords = regularInField.getCurrentCoords();
                     largeContentOutput.writeFloatLargeArray(coords, 0, coords.length());
                 }
                 for (int i = 0; i < regularInField.getNComponents(); i++) {
                     DataArray da = regularInField.getComponent(i);
-                    if (!da.isNumeric())
+                    if (!da.isNumeric() || !da.isTimestep(t))
                         continue;
                     headerWriter.println(da.getName().replace(' ', '_').replace('.', '_'));
                     long length = da.getNElements() * da.getVectorLength();
-                    largeContentOutput.writeLargeArray(da.getRawArray(), 0, length);
+                    largeContentOutput.writeLargeArray(da.getRawArray(t), 0, length);
                 }
-            } else
-                for (int step = 0; step < timeSteps.length; step++) {
-                    float t = timeSteps[step];
-                    headerWriter.println("timestep " + t);
-                    if (regularInField.isMaskTimestep(t)) {
-                        headerWriter.println("mask");
-                        LogicLargeArray mask = regularInField.getCurrentMask();
-                        largeContentOutput.writeLogicLargeArray(mask, 0, mask.length());
-                    }
-                    if (regularInField.isCoordTimestep(t)) {
-                        headerWriter.println("coords");
-                        FloatLargeArray coords = regularInField.getCurrentCoords();
-                        largeContentOutput.writeFloatLargeArray(coords, 0, coords.length());
-                    }
-                    for (int i = 0; i < regularInField.getNComponents(); i++) {
-                        DataArray da = regularInField.getComponent(i);
-                        if (!da.isNumeric() || !da.isTimestep(t))
-                            continue;
-                        headerWriter.println(da.getName().replace(' ', '_').replace('.', '_'));
-                        long length = da.getNElements() * da.getVectorLength();
-                        largeContentOutput.writeLargeArray(da.getRawArray(t), 0, length);
-                    }
-                    headerWriter.println("end");
-                }
+                headerWriter.println("end");
+            }
             largeContentOutput.close();
         } catch (IOException e) {
         }
@@ -133,242 +107,14 @@ public class VisNowRegularFieldWriterCore extends FieldWriterCore
 
     private void writeASCII()
     {
-        DataArray da;
-        int[] dataFormLengths
-            = {
-                4, 4, 5, 7, 10, 14
-            };
         try {
             File outFile = new File(genFileName + ".txt");
-            //System.out.println("writing " + outFile.getName());
+            System.out.println("writing " + outFile.getName());
             headerWriter.println("file \"" + outFile.getName() + "\" ascii col");
             contentWriter = new PrintWriter(new FileOutputStream(outFile));
             float[] timeSteps = regularInField.getTimesteps();
-            if (timeSteps.length == 1) {
-                headerWriter.println("skip 1");
-                int nCols = 0;
-                if (regularInField.getCurrentMask() != null) {
-                    headerWriter.print("mask, ");
-                    contentWriter.printf(Locale.US, "mask");
-                    nCols += 1;
-                }
-                if (regularInField.getCurrentCoords() != null) {
-                    headerWriter.print("coords, ");
-                    contentWriter.printf(Locale.US, "%" + (10 * 3 - 2) + "s  ", "coordinates");
-                    nCols += 3;
-                }
-                int iOut = 0;
-                for (int i = 0; i < regularInField.getNComponents(); i++) {
-                    da = regularInField.getComponent(i);
-                    if (!da.isNumeric())
-                        continue;
-                    nCols += da.getVectorLength();
-                    if (iOut > 0)
-                        headerWriter.print(", ");
-                    headerWriter.print(da.getName().replace(' ', '_').replace('.', '_'));
-                    contentWriter.print("" + da.getName().replace(' ', '_').replace('.', '_') + "\t");
-                    iOut += 1;
-                }
-                contentWriter.println();
-                headerWriter.println();
-                LogicLargeArray[] boolArrs = new LogicLargeArray[nCols];
-                byte[][] byteArrs = new byte[nCols][];
-                short[][] shortArrs = new short[nCols][];
-                int[][] intArrs = new int[nCols][];
-                float[][] floatArrs = new float[nCols][];
-                double[][] dblArrs = new double[nCols][];
-                DataArrayType[] types = new DataArrayType[nCols];
-                int[] vlens = new int[nCols];
-                int[] ind = new int[nCols];
-                int iCol = 0;
-
-                if (regularInField.getCurrentMask() != null) {
-                    types[iCol] = DataArrayType.FIELD_DATA_LOGIC;
-                    ind[iCol] = 0;
-                    vlens[iCol] = 1;
-                    boolArrs[iCol] = regularInField.getCurrentMask();
-                    iCol += 1;
-                }
-                if (regularInField.getCurrentCoords() != null)
-                    for (int j = 0; j < 3; j++, iCol++) {
-                        types[iCol] = DataArrayType.FIELD_DATA_FLOAT;
-                        ind[iCol] = j;
-                        vlens[iCol] = 3;
-                        floatArrs[iCol] = regularInField.getCurrentCoords() == null ? null : regularInField.getCurrentCoords().getData();
-                    }
-                for (int i = 0; i < regularInField.getNComponents(); i++) {
-                    da = regularInField.getComponent(i);
-                    if (!da.isNumeric())
-                        continue;
-                    for (int j = 0; j < da.getVectorLength(); j++, iCol++) {
-                        types[iCol] = da.getType();
-                        ind[iCol] = j;
-                        vlens[iCol] = da.getVectorLength();
-                        switch (types[iCol]) {
-                            case FIELD_DATA_BYTE:
-                                byteArrs[iCol] = (byte[]) regularInField.getComponent(i).getRawArray().getData();
-                                break;
-                            case FIELD_DATA_SHORT:
-                                shortArrs[iCol] = (short[]) regularInField.getComponent(i).getRawArray().getData();
-                                break;
-                            case FIELD_DATA_INT:
-                                intArrs[iCol] = (int[]) regularInField.getComponent(i).getRawArray().getData();
-                                break;
-                            case FIELD_DATA_FLOAT:
-                                floatArrs[iCol] = (float[]) regularInField.getComponent(i).getRawArray().getData();
-                                break;
-                            case FIELD_DATA_DOUBLE:
-                                dblArrs[iCol] = (double[]) regularInField.getComponent(i).getRawArray().getData();
-                                break;
-                        }
-                    }
-                }
-                for (int k = 0; k < regularInField.getNNodes(); k++) {
-                    for (int l = 0; l < nCols; l++)
-                        switch (types[l]) {
-                            case FIELD_DATA_LOGIC:
-                                contentWriter.print(boolArrs[l].getBoolean(ind[l]) ? "1\t" : "0\t");
-                                ind[l] += vlens[l];
-                                break;
-                            case FIELD_DATA_BYTE:
-                                contentWriter.printf(Locale.US, "%3d\t", byteArrs[l][ind[l]] & 0xff);
-                                ind[l] += vlens[l];
-                                break;
-                            case FIELD_DATA_SHORT:
-                                contentWriter.printf(Locale.US, "%4d\t", shortArrs[l][ind[l]]);
-                                ind[l] += vlens[l];
-                                break;
-                            case FIELD_DATA_INT:
-                                contentWriter.printf(Locale.US, "%6d\t", intArrs[l][ind[l]]);
-                                ind[l] += vlens[l];
-                                break;
-                            case FIELD_DATA_FLOAT:
-                                contentWriter.printf(Locale.US, "%9.4f\t", floatArrs[l][ind[l]]);
-                                ind[l] += vlens[l];
-                                break;
-                            case FIELD_DATA_DOUBLE:
-                                contentWriter.printf(Locale.US, "%13.6f\t", dblArrs[l][ind[l]]);
-                                ind[l] += vlens[l];
-                                break;
-                        }
-                    contentWriter.println();
-                }
-            } else
-                for (int step = 0; step < timeSteps.length; step++) {
-                    float t = timeSteps[step];
-                    headerWriter.println("timestep " + t);
-                    headerWriter.println("skip 1");
-                    int nCols = 0;
-                    if (regularInField.isMaskTimestep(t)) {
-                        headerWriter.print("mask, ");
-                        contentWriter.printf(Locale.US, "mask");
-                        nCols += 1;
-                    }
-                    if (regularInField.isCoordTimestep(t)) {
-                        headerWriter.print("coords, ");
-                        contentWriter.printf(Locale.US, "%" + (10 * 3 - 2) + "s  ", "coordinates");
-                        nCols += 3;
-                    }
-                    
-                    for (int i = 0; i < regularInField.getNComponents(); i++) {
-                        da = regularInField.getComponent(i);
-                        if (!da.isNumeric() || !da.isTimestep(t))
-                            continue;
-                        nCols += da.getVectorLength();
-                        headerWriter.println(da.getName().replace(' ', '_').replace('.', '_'));
-//                        String entry = da.getName().replace(' ', '_').replace('.', '_') +
-//                            "                                                                         ";
-//                        contentWriter.print(" " + (entry).substring(0, da.getVectorLength() * dataFormLengths[da.getType().getValue()] - 1));
-
-                        contentWriter.print("" + da.getName().replace(' ', '_').replace('.', '_') + "\t");
-                    }
-                    contentWriter.println();
-                    headerWriter.println();
-                    headerWriter.println("end");
-
-                    LogicLargeArray[] boolArrs = new LogicLargeArray[nCols];
-                    byte[][] byteArrs = new byte[nCols][];
-                    short[][] shortArrs = new short[nCols][];
-                    int[][] intArrs = new int[nCols][];
-                    float[][] floatArrs = new float[nCols][];
-                    double[][] dblArrs = new double[nCols][];
-                    DataArrayType[] types = new DataArrayType[nCols];
-                    int[] vlens = new int[nCols];
-                    int[] ind = new int[nCols];
-                    int iCol = 0;
-
-                    if (regularInField.isMaskTimestep(t)) {
-                        types[iCol] = DataArrayType.FIELD_DATA_LOGIC;
-                        ind[iCol] = 0;
-                        vlens[iCol] = 1;
-                        iCol += 1;
-                        boolArrs[iCol] = regularInField.getCurrentMask();
-                    }
-                    if (regularInField.isCoordTimestep(t))
-                        for (int j = 0; j < 3; j++, iCol++) {
-                            types[iCol] = DataArrayType.FIELD_DATA_FLOAT;
-                            ind[iCol] = j;
-                            vlens[iCol] = 3;
-                            floatArrs[iCol] = regularInField.getCurrentCoords() == null ? null : regularInField.getCurrentCoords().getData();
-                        }
-                    for (int i = 0; i < regularInField.getNComponents(); i++) {
-                        da = regularInField.getComponent(i);
-                        if (!da.isNumeric() || !da.isTimestep(t))
-                            continue;
-                        for (int j = 0; j < da.getVectorLength(); j++, iCol++) {
-                            types[iCol] = da.getType();
-                            ind[iCol] = j;
-                            vlens[iCol] = da.getVectorLength();
-                            switch (types[iCol]) {
-                                case FIELD_DATA_BYTE:
-                                    byteArrs[iCol] = ((ByteDataArray) da).getRawArray(t).getByteData();
-                                    break;
-                                case FIELD_DATA_SHORT:
-                                    shortArrs[iCol] = ((ShortDataArray) da).getRawArray(t).getShortData();
-                                    break;
-                                case FIELD_DATA_INT:
-                                    intArrs[iCol] = ((IntDataArray) da).getRawArray(t).getIntData();
-                                    break;
-                                case FIELD_DATA_FLOAT:
-                                    floatArrs[iCol] = ((FloatDataArray) da).getRawArray(t).getData();
-                                    break;
-                                case FIELD_DATA_DOUBLE:
-                                    dblArrs[iCol] = ((DoubleDataArray) da).getRawArray(t).getDoubleData();
-                                    break;
-                            }
-                        }
-                    }
-                    for (int k = 0; k < regularInField.getNNodes(); k++) {
-                        for (int l = 0; l < nCols; l++)
-                            switch (types[l]) {
-                                case FIELD_DATA_LOGIC:
-                                    contentWriter.print(boolArrs[l].getBoolean(ind[l]) ? "1\t" : "0\t");
-                                    ind[l] += vlens[l];
-                                    break;
-                                case FIELD_DATA_BYTE:
-                                    contentWriter.printf(Locale.US, "%3d\t", byteArrs[l][ind[l]] & 0xff);
-                                    ind[l] += vlens[l];
-                                    break;
-                                case FIELD_DATA_SHORT:
-                                    contentWriter.printf(Locale.US, "%4d\t", shortArrs[l][ind[l]]);
-                                    ind[l] += vlens[l];
-                                    break;
-                                case FIELD_DATA_INT:
-                                    contentWriter.printf(Locale.US, "%6d\t", intArrs[l][ind[l]]);
-                                    ind[l] += vlens[l];
-                                    break;
-                                case FIELD_DATA_FLOAT:
-                                    contentWriter.printf(Locale.US, "%9.4f\t", floatArrs[l][ind[l]]);
-                                    ind[l] += vlens[l];
-                                    break;
-                                case FIELD_DATA_DOUBLE:
-                                    contentWriter.printf(Locale.US, "%13.6f\t", dblArrs[l][ind[l]]);
-                                    ind[l] += vlens[l];
-                                    break;
-                            }
-                        contentWriter.println();
-                    }
-                }
+            for (int step = 0; step < timeSteps.length; step++)
+                outputASCIITimestep(regularInField, headerWriter, contentWriter, timeSteps[step]);
             contentWriter.close();
         } catch (FileNotFoundException e) {
             e.printStackTrace();
@@ -413,7 +159,12 @@ public class VisNowRegularFieldWriterCore extends FieldWriterCore
             outDataFile = new File(genFileName + ".vnd");
         }
         if (outDataFile.exists()) {
-            Object ans = JOptionPane.showConfirmDialog(null, "Data file "+outDataFile.getName()+" exists in the selected target directory\nand may be referenced by other VNF files.\nThis operation will overwrite this data file.\nContinue?", "", JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
+            Object ans = JOptionPane.showConfirmDialog(null, 
+                    "Data file "+outDataFile.getName() + 
+                    " exists in the selected target directory\n" +
+                    "and may be referenced by other VNF files.\n" +
+                    "This operation will overwrite this data file.\nContinue?", 
+                    "", JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
             if (ans instanceof Integer && (Integer) ans != JOptionPane.YES_OPTION)
                 return false;
         }   
@@ -447,47 +198,20 @@ public class VisNowRegularFieldWriterCore extends FieldWriterCore
                     headerWriter.printf(Locale.US, "    v%d %10.4e %10.4e %10.4e %n", i, af[i][0], af[i][1], af[i][2]);
             }
             float[][] userExtents = regularInField.getPreferredPhysicalExtents();
-            if (inField.getCoordsUnits() != null && inField.getCoordsUnits().length == 3) {
-                String[] cu = inField.getCoordsUnits();
-                headerWriter.printf(Locale.US, "user extent x %10.4e %10.4e %s%n", userExtents[0][0], userExtents[1][0], cu[0]);
-                headerWriter.printf(Locale.US, "user extent y %10.4e %10.4e %s%n", userExtents[0][1], userExtents[1][1], cu[1]);
-                headerWriter.printf(Locale.US, "user extent z %10.4e %10.4e %s%n", userExtents[0][2], userExtents[1][2], cu[2]);
-            } else {
-                headerWriter.printf(Locale.US, "user extent x %10.4e %10.4e%n", userExtents[0][0], userExtents[1][0]);
-                headerWriter.printf(Locale.US, "user extent y %10.4e %10.4e%n", userExtents[0][1], userExtents[1][1]);
-                headerWriter.printf(Locale.US, "user extent z %10.4e %10.4e%n", userExtents[0][2], userExtents[1][2]);
-            }
+            String[] cu = inField.getCoordsUnits();
+            if (cu == null || cu.length != 3)
+                cu = new String[]{"", "", ""};
+            headerWriter.printf(Locale.US, "user extent x %10.4e %10.4e %s%n", userExtents[0][0], userExtents[1][0], cu[0]);
+            headerWriter.printf(Locale.US, "user extent y %10.4e %10.4e %s%n", userExtents[0][1], userExtents[1][1], cu[1]);
+            headerWriter.printf(Locale.US, "user extent z %10.4e %10.4e %s%n", userExtents[0][2], userExtents[1][2], cu[2]);
             int maxCmpNameLen = 0;
             for (int i = 0; i < regularInField.getNComponents(); i++)
                 if (regularInField.getComponent(i).isNumeric() && regularInField.getComponent(i).getName().length() > maxCmpNameLen)
                     maxCmpNameLen = regularInField.getComponent(i).getName().length();
             for (int i = 0; i < regularInField.getNComponents(); i++) {
                 da = regularInField.getComponent(i);
-                if (!da.isNumeric())
-                    continue;
-                headerWriter.printf(Locale.US, "component %" + maxCmpNameLen + "s %7s", da.getName().replace(' ', '_').replace('.', '_'), dataTypes[da.getType().getValue()]);
-                if (da.getVectorLength() > 1)
-                    if (da.getMatrixDims()[0] != da.getVectorLength()) {
-                        headerWriter.print(", array " + da.getMatrixDims()[0]);
-                        if (da.isSymmetric())
-                            headerWriter.print(", sym");
-                    } else
-                        headerWriter.print(", vector " + da.getVectorLength());
-                if (da.getUnit() != null && !da.getUnit().isEmpty())
-                    headerWriter.print(", unit " + da.getUnit());
-                headerWriter.print(", preferred_min " + da.getPreferredMinValue());
-                headerWriter.print(", preferred_max " + da.getPreferredMaxValue());
-                headerWriter.print(", preferred_phys_min " + da.getPreferredPhysMinValue());
-                headerWriter.print(", preferred_phys_max " + da.getPreferredPhysMaxValue());
-                if (da.getUserData() != null) {
-                    headerWriter.print(", user:");
-                    String[] udata = da.getUserData();
-                    for (int j = 0; j < udata.length; j++) {
-                        if (j > 0)
-                            headerWriter.print(";");
-                        headerWriter.print("\"" + udata[j] + "\"");
-                    }
-                }
+                if (da.isNumeric())
+                    writeDataArrayDescription("", headerWriter, maxCmpNameLen, da);
                 headerWriter.println();
             }
             if (ascii)

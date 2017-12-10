@@ -77,6 +77,7 @@ import pl.edu.icm.visnow.lib.utils.graphing.GraphDisplay;
 import pl.edu.icm.visnow.lib.utils.graphing.MultiGraphs;
 import pl.edu.icm.visnow.lib.utils.lineProbe.IndexSlice1D;
 import pl.edu.icm.visnow.lib.gui.FieldBasedUI.IndexSliceUI.IndexSliceParams;
+import pl.edu.icm.visnow.lib.types.VNRegularField;
 import pl.edu.icm.visnow.lib.utils.graphing.GraphParams;
 import pl.edu.icm.visnow.lib.utils.probeInterfaces.ProbeDisplay;
 import pl.edu.icm.visnow.lib.utils.probeInterfaces.ProbeDisplay.Position;
@@ -97,6 +98,7 @@ public class LineProbe extends OutFieldVisualizationModule
     protected Field inField = null;
     
     protected IrregularField probeField = null;
+    protected RegularField regularProbeField = null;
     
     protected GUI computeUI = null;
     
@@ -118,7 +120,7 @@ public class LineProbe extends OutFieldVisualizationModule
     protected int windowHeight = 500;
     protected boolean fromParams = false;
     protected boolean probeReady = false;
-    protected boolean canAddProbe = true;
+    protected int maxProbesOnMargin = 6;
     
     
     Geometry2D graphsGeometry = new Geometry2D()
@@ -172,27 +174,33 @@ public class LineProbe extends OutFieldVisualizationModule
         }
     };
     
+    private boolean canAddProbe = parameters.get(GRAPHS_POSITION) == AT_POINT ||
+                                  graphs.getDisplays().size() < maxProbesOnMargin;
+    
     ChangeListener probeListener = new ChangeListener()
     {
         @Override
         public void stateChanged(ChangeEvent e)
         {
             probeField = currentProbe.getSliceField();
+            if (currentProbe instanceof IndexSlice1D)
+                regularProbeField = ((IndexSlice1D)currentProbe).getRegularSlice();
+            else
+                regularProbeField = null;
             probeReady = true;
-            computeUI.enableAddGraph(probeReady && canAddProbe);
             startAction();
+            updateAddCapability();
         }
     };
     
     private final void updateAddCapability()
     {
-        windowWidth  = outObj.getRenderingWindow().getWidth();
-        windowHeight = outObj.getRenderingWindow().getHeight();
         Position probesPosition = parameters.get(GRAPHS_POSITION);
-        int reqSize = 180 * (graphs.getDisplays().size() + 1);
+        int nGraphs = graphs.getDisplays().size();
+        int[] maxGraphs = graphs.maxGraphCount();
         canAddProbe = 
-            (probesPosition != TOP && probesPosition != BOTTOM || reqSize < windowWidth) &&
-            (probesPosition != LEFT && probesPosition != RIGHT || reqSize < windowHeight);
+            (probesPosition != TOP && probesPosition != BOTTOM || nGraphs < maxGraphs[0]) &&
+            (probesPosition != LEFT && probesPosition != RIGHT || nGraphs < maxGraphs[1]);
         computeUI.enableAddGraph(probeReady && canAddProbe);
     }
 
@@ -214,8 +222,8 @@ public class LineProbe extends OutFieldVisualizationModule
                     graphs.addDisplay(probeField);
                     pickedGraph = (GraphDisplay)graphs.getDisplays().get(graphs.getDisplays().size() - 1);
                     computeUI.enableRemoveGraph(true);
-                    probeReady = false;
                     computeUI.enableAddGraph(probeReady && canAddProbe);
+                    probeReady = false;
                     updateAddCapability();
                     startAction();
                     break;
@@ -238,6 +246,7 @@ public class LineProbe extends OutFieldVisualizationModule
                 case GAP_STRING:
                     graphs.setProbesPosition(parameters.get(GRAPHS_POSITION));
                     graphs.setGap(parameters.get(GAP));
+                    computeUI.enableAddGraph(probeReady && canAddProbe);
                     graphs.setRelMargin(parameters.get(INIT_MARGIN) / (float)200);
                     if (outObj.getRenderingWindow() != null)
                         outObj.getRenderingWindow().refresh();
@@ -362,6 +371,10 @@ public class LineProbe extends OutFieldVisualizationModule
             setOutputValue("currentOutField", null);
         else
             setOutputValue("currentOutField", new VNIrregularField(probeField));
+        if (regularProbeField == null)
+            setOutputValue("currentRegularOutField", null);
+        else
+            setOutputValue("currentRegularOutField", new VNRegularField(regularProbeField));
         if (graphs.getDisplays().isEmpty())
             setOutputValue("outField", null);
         else {

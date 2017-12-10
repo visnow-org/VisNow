@@ -61,11 +61,16 @@ public abstract class MultiDisplay
     protected boolean xSort = false;
     protected boolean pointerLine = true;
     protected Position probesPosition = RIGHT;
+    
     protected int windowWidth = 500, windowHeight = 500;
+    
     protected ArrayList<ProbeDisplay> displays = new ArrayList<>();
     protected float[] minima, maxima;
     protected String[] names;
     protected ProbeDisplay selection = null;
+    protected int initMargin = 10;
+    protected int graphAreaWidth  = 180;
+    protected int graphAreaHeight = 150;
     protected int gap = 10;
 
     abstract public void addDisplay(IrregularField field);
@@ -163,7 +168,20 @@ public abstract class MultiDisplay
             }
         }
     }
+    
+    public int[] maxGraphCount()
+    {
+        return new int[] {
+            (windowWidth  - initMargin) / (graphAreaWidth  + gap),
+            (windowHeight - initMargin) / (graphAreaHeight + gap),
+        };
+    }    
 
+    public void setInitMargin(int initMargin)
+    {
+        this.initMargin = initMargin;
+    }
+    
     public void setGap(int gap)
     {
         this.gap = gap;

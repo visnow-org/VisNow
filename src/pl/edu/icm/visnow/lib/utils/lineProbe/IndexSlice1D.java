@@ -79,9 +79,18 @@ public class IndexSlice1D extends ProbeInterface
     
     protected DataMappingParams mapParams;
     protected RegularField inField = null;
+    protected RegularField regularSlice = null;
     protected int[] inDims;
     protected IndexSliceParams params = new IndexSliceParams();
     protected float[] sliceCrds;
+    protected int nOutNodes = 0;
+    protected FloatLargeArray outCoords;
+    protected byte[] colors;
+    
+    protected int[] startstep = new int[2];
+    protected int[] off;
+    protected float[] w;
+
     
     protected int lastNOutNodes = -1;
     protected ComponentColorMap componentColorMap;
@@ -343,7 +352,7 @@ public class IndexSlice1D extends ProbeInterface
             }
     }
     
-    public RegularField slice() 
+    public void slice() 
     {
         int axis = params.getAxis();
         sliceCrds = params.getPosition();
@@ -425,8 +434,8 @@ public class IndexSlice1D extends ProbeInterface
                 workThread.join();
             } catch (InterruptedException e) {
             }
-        int nOutNodes = inField.getDims()[axis];
-        RegularField outField = new RegularField(new int[] {nOutNodes});
+        nOutNodes = inField.getDims()[axis];
+        regularSlice = new RegularField(new int[] {nOutNodes});
         int idata = 0;
         for (int i =  0, iOutdata =  0; i < nData; i++) {
             DataArray data = inField.getComponent(i);
@@ -438,14 +447,14 @@ public class IndexSlice1D extends ProbeInterface
                 outDataArrs[iOutdata].getTimeData().setValue(outData[idata], data.getTime(j));
             outDataArrs[iOutdata].setPreferredRanges(data.getPreferredMinValue(), data.getPreferredMaxValue(), 
                                                      data.getPreferredPhysMinValue(), data.getPreferredPhysMaxValue());
-            outField.addComponent(outDataArrs[iOutdata]);
+            regularSlice.addComponent(outDataArrs[iOutdata]);
             iOutdata += 1;
         }
         if (inField.hasCoords()) {
             TimeData outTimeCoords = new TimeData(DataArrayType.FIELD_DATA_FLOAT);
             for (int i = 0; i < inField.getCoords().getNSteps(); i++, idata++) {
                 outTimeCoords.setValue(outData[idata], inField.getCoords().getTime(i));
-                outField.setCoords(outTimeCoords);
+                regularSlice.setCoords(outTimeCoords);
             }
         }
         else {
@@ -461,37 +470,28 @@ public class IndexSlice1D extends ProbeInterface
                     else
                         sliceAffine[3][i] += sliceCrds[j] * affine[j][i];
             }
-            outField.setAffine(sliceAffine);
-            outField.setCoords(outField.getCoordsFromAffine(), 0);
+            regularSlice.setAffine(sliceAffine);
+            regularSlice.setCoords(regularSlice.getCoordsFromAffine(), 0);
         }
         float[] outT = new float[nOutNodes];
-        float[] outC = outField.getCoords(0).getFloatData();
+        float[] outC = regularSlice.getCoords(0).getFloatData();
         outT[0] = 0;
         for (int i = 1; i < nOutNodes; i++) 
             outT[i] = (float)Math.sqrt((outC[3 * i]     - outC[3 * i - 3]) * (outC[3 * i]     - outC[3 * i - 3]) +
                                        (outC[3 * i + 1] - outC[3 * i - 2]) * (outC[3 * i + 1] - outC[3 * i - 2]) +
                                        (outC[3 * i + 2] - outC[3 * i - 1]) * (outC[3 * i + 2] - outC[3 * i - 1])) +
-                                       outT[i - 1];
-        outField.addComponent(DataArray.create(outT, 1, LINE_SLICE_COORDS));
+                                        outT[i - 1];
+        regularSlice.addComponent(DataArray.create(outT, 1, LINE_SLICE_COORDS));
         int nDim = inField.getDims().length;
         float[] indexCoords = new float[nDim * nOutNodes];
         for (int i = 0, l = 0; i < nOutNodes; i++) 
             for (int j = 0; j < nDim; j++, l++) 
-                indexCoords[l] = j == axis ? i : sliceCrds[j];
-        outField.addComponent(DataArray.create(indexCoords, nDim, INDEX_COORDS));
-        slice = RegularFieldToIrregularField.createIrregular(outField);
-        return outField;
+                indexCoords[l] = j != axis ? i : sliceCrds[j];
+        regularSlice.addComponent(DataArray.create(indexCoords, nDim, INDEX_COORDS));
+        slice = RegularFieldToIrregularField.createIrregular(regularSlice);
     }
     
     
-    protected int nOutNodes = 0;
-    protected FloatLargeArray outCoords;
-    protected byte[] colors;
-    
-    protected int[] startstep = new int[2];
-    protected int[] off;
-    protected float[] w;
-
     
     public OpenBranchGroup getGlyphGeometry()
     {
@@ -650,5 +650,10 @@ public class IndexSlice1D extends ProbeInterface
     {
         slice();
         return slice;
+    }
+
+    public RegularField getRegularSlice()
+    {
+        return regularSlice;
     }
 }

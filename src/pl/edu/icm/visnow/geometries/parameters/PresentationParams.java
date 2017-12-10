@@ -51,7 +51,7 @@ import pl.edu.icm.jscic.RegularFieldSchema;
 import pl.edu.icm.visnow.engine.core.ParameterName;
 import pl.edu.icm.visnow.geometries.gui.PresentationGUI;
 import pl.edu.icm.visnow.lib.utils.SwingInstancer;
-import pl.edu.icm.visnow.lib.utils.io.StringUtils;
+import pl.edu.icm.visnow.lib.utils.StringUtils;
 
 /**
  *

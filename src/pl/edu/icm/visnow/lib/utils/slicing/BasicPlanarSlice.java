@@ -107,6 +107,7 @@ public class BasicPlanarSlice  implements SliceInterface {
     protected OpenBranchGroup probeParentGroup = new OpenBranchGroup();
     
     protected boolean createFullGeometry = false;
+    protected RenderingParams renderingParams = new RenderingParams();
 
     public BasicPlanarSlice()
     {
@@ -119,23 +120,24 @@ public class BasicPlanarSlice  implements SliceInterface {
                 show();
             }
         });
-    }
-    
-    public BasicPlanarSlice(DataMappingParams dataMappingParams)
-    {
-        this();
-        RenderingParams renderingParams = new RenderingParams();
+        
         renderingParams.setDisplayMode(SURFACE | EDGES | POINT_CELLS);
         renderingParams.setShadingMode(GOURAUD_SHADED);
-        this.presentationParams = new PresentationParams(dataMappingParams, renderingParams,
-                                                         new TransformParams());
         sliceGeometry = new IrregularFieldGeometry();
-        sliceGeometry.setPresentationParams(presentationParams);
         createFullGeometry = true;
         probeGroup.setName("probeGroup");
         probeParentGroup.setName("probeParentGroup");
         glyph.setName("probeGlyph");
         glyph.addGeometry(probeParentGroup);
+    }
+    
+    public BasicPlanarSlice(DataMappingParams dataMappingParams)
+    {
+        this();
+        this.presentationParams = new PresentationParams(dataMappingParams, renderingParams,
+                                                         new TransformParams());
+        sliceGeometry = new IrregularFieldGeometry();
+        sliceGeometry.setPresentationParams(this.presentationParams);
     }
     
     protected final void updateSlice()

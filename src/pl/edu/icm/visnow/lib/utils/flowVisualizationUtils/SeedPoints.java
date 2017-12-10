@@ -56,9 +56,11 @@ import pl.edu.icm.jscic.RegularFieldInterpolator;
 import pl.edu.icm.jscic.cells.CellType;
 import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.visnow.geometries.objects.generics.OpenBranchGroup;
+import pl.edu.icm.visnow.geometries.parameters.DataMappingParams;
 import pl.edu.icm.visnow.lib.gui.FieldBasedUI.SubsetGUI.SubsetParams;
 import static pl.edu.icm.visnow.lib.utils.flowVisualizationUtils.SeedPointParams.SeedPointsSelection.*;
 import pl.edu.icm.visnow.lib.utils.interpolation.FieldPosition;
+import pl.edu.icm.visnow.lib.utils.interpolation.SubsetGeometryComponents;
 import pl.edu.icm.visnow.lib.utils.lineProbe.BasicLineProbe;
 import pl.edu.icm.visnow.lib.utils.slicing.BasicPlanarSlice;
 
@@ -108,6 +110,10 @@ public class SeedPoints
      * final subset of seed field after random or regular sampling
      */
     protected Field seedField;
+    /**
+     * necessary for interactive glyph presentation
+     */
+    protected DataMappingParams dataMappingParams;
     protected SeedPointsGUI gui;
     protected BasicPlanarSlice simplePlanarSlice;
     protected BasicLineProbe simpleLineProbe;
@@ -123,11 +129,12 @@ public class SeedPoints
     
     protected OpenBranchGroup seedPointsGroup = new OpenBranchGroup();
     
-    public SeedPoints(SeedPointParams params)
+    public SeedPoints(SeedPointParams params, DataMappingParams dataMappingParams)
     {
         this.params = params;
+        this.dataMappingParams = dataMappingParams;
         subsetParams = params.getSubsetParams();
-        simplePlanarSlice = new BasicPlanarSlice();
+        simplePlanarSlice = new BasicPlanarSlice(dataMappingParams);
         simplePlanarSlice.addChangeListener(new ChangeListener()
         {
             @Override
@@ -137,7 +144,7 @@ public class SeedPoints
                     updateSlice(simplePlanarSlice.getSliceField());
             }
         });
-        simpleLineProbe = new BasicLineProbe();
+        simpleLineProbe = new BasicLineProbe(dataMappingParams);
         simpleLineProbe.addChangeListener(new ChangeListener()
         {
             @Override
@@ -164,9 +171,9 @@ public class SeedPoints
         gui.setLinearSliceGUI(simpleLineProbe.getGlyphGUI());
     }
     
-    public SeedPoints(Field inField, Field auxField, SeedPointParams params)
+    public SeedPoints(Field inField, Field auxField, SeedPointParams params, DataMappingParams dataMappingParams)
     {
-        this(params);
+        this(params, dataMappingParams);
         this.inField = inField;
         this.auxField = auxField;
         selectSeedField();
@@ -241,27 +248,42 @@ public class SeedPoints
         subsetParams.setFieldData(nNodes, null);
         subsetParams.setActive(true);
         nSeedNodes = params.subsetParams.getSubsetSize();
-        byte[] mask = new byte[nNodes];
-        sampleMask(mask, subsetParams.getSubsetSize());
-        seedCoords = new float[3 * nSeedNodes];
-        FloatLargeArray crds = irregularRawSeedField.getCoords(0);
-        for (int i = 0, k = 0; i < nNodes; i++) 
-            if (mask[i] != 0) {
-                for (int j = 0; j < 3; j++) 
-                    seedCoords[3 * k + j] = crds.get(3 * i + j);
-                k += 1;
+        if (nSeedNodes > irregularRawSeedField.getNNodes())
+            seedField = irregularRawSeedField;
+        else {
+            byte[] mask = new byte[nNodes];
+            sampleMask(mask, nSeedNodes);
+            seedField = new IrregularField(nSeedNodes);
+            seedCoords = new float[3 * nSeedNodes];
+            FloatLargeArray crds = irregularRawSeedField.getCoords(0);
+            for (int i = 0, k = 0; i < nNodes; i++) 
+                if (mask[i] != 0) {
+                    for (int j = 0; j < 3; j++) 
+                        seedCoords[3 * k + j] = crds.get(3 * i + j);
+                    k += 1;
+                }
+            if (rawSeedField.getComponent(SubsetGeometryComponents.INDEX_COORDS) != null) {
+                DataArray rawIndexDA = rawSeedField.getComponent(SubsetGeometryComponents.INDEX_COORDS);
+                FloatLargeArray rawIndexCrds = rawIndexDA.getRawFloatArray();
+                int vlen = rawIndexDA.getVectorLength();
+                float[] indexCoords = new float[vlen * nSeedNodes];
+                for (int i = 0, k = 0; i < nNodes; i++) 
+                    if (mask[i] != 0) {
+                        for (int j = 0; j < vlen; j++) 
+                            indexCoords[vlen * k + j] = rawIndexCrds.get(vlen * i + j);
+                        k += 1;
+                    }
+                seedField.addComponent(DataArray.create(indexCoords, vlen, SubsetGeometryComponents.INDEX_COORDS));
             }
-        seedField = new IrregularField(nSeedNodes);
-        int[] nodes = new int[nSeedNodes];
-        for (int i = 0; i < nodes.length; i++) 
-            nodes[i] = i;
-        CellArray ptCA = new CellArray(CellType.POINT, nodes, null, nodes);
-        CellSet ptCS = new CellSet("points");
-        ptCS.addCells(ptCA);
-        ((IrregularField)seedField).addCellSet(ptCS);
-        seedField.addComponent(DataArray.create(seedCoords, 3, 
-                                                "seed_coords", "", null));
-        seedField.setCoords(new FloatLargeArray(seedCoords), 0);
+            seedField.setCoords(new FloatLargeArray(seedCoords), 0);
+            int[] nodes = new int[nSeedNodes];
+            for (int i = 0; i < nodes.length; i++) 
+                nodes[i] = i;
+            CellArray ptCA = new CellArray(CellType.POINT, nodes, null, nodes);
+            CellSet ptCS = new CellSet("points");
+            ptCS.addCells(ptCA);
+            ((IrregularField)seedField).addCellSet(ptCS);
+        }
         fireStateChanged();
     }
     
