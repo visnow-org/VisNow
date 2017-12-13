@@ -55,6 +55,7 @@ import pl.edu.icm.visnow.engine.core.Parameters;
 import pl.edu.icm.visnow.engine.core.ProgressAgent;
 import static pl.edu.icm.visnow.lib.utils.flowVisualizationUtils.StreamlinesShared.COMPONENT;
 import pl.edu.icm.visnow.lib.utils.interpolation.FieldPosition;
+import pl.edu.icm.visnow.lib.utils.interpolation.SubsetGeometryComponents;
 
 
 /**
@@ -182,16 +183,9 @@ public class ComputeRegularFieldStreamlines extends StreamlinesCore
         if (startField == null)
             return;
         nSrc = (int)startField.getNNodes();
-        if (startField.getComponent("seed_coords") != null) {
-            DataArray startCoordsCmp = startField.getComponent("seed_coords");
-            if (startCoordsCmp.getVectorLength() == trueNSpace)
-                startCoords = startCoordsCmp.getRawArray(0).getFloatData();
-            else {
-                startCoords = new float[trueNSpace * nSrc];
-                tmpStartCoords = startCoordsCmp.getRawArray(0).getFloatData();
-                for (int i = 0; i < nSrc; i++)
-                    System.arraycopy(tmpStartCoords, 3 * i, startCoords, trueNSpace * i, trueNSpace);
-            }
+        if (startField.getComponent(SubsetGeometryComponents.INDEX_COORDS) != null) {
+            DataArray startCoordsCmp = startField.getComponent(SubsetGeometryComponents.INDEX_COORDS);
+            startCoords = startCoordsCmp.getRawArray(0).getFloatData();
             return;
         }
         if (startField.getComponent("node_positions") != null) {

@@ -39,7 +39,7 @@
 
 package pl.edu.icm.visnow.lib.utils.lineProbe;
 
-import pl.edu.icm.visnow.lib.utils.probeInterfaces.ProbeInterface;
+import pl.edu.icm.visnow.lib.utils.probeInterfaces.Probe;
 import pl.edu.icm.visnow.lib.gui.FieldBasedUI.IndexSliceUI.IndexSliceParams;
 import javax.media.j3d.GeometryArray;
 import javax.media.j3d.LineAttributes;
@@ -74,7 +74,7 @@ import static pl.edu.icm.visnow.lib.utils.interpolation.SubsetGeometryComponents
  */
 
 
-public class IndexSlice1D extends ProbeInterface
+public class IndexSlice1D extends Probe
 {
     
     protected DataMappingParams mapParams;
@@ -486,13 +486,12 @@ public class IndexSlice1D extends ProbeInterface
         float[] indexCoords = new float[nDim * nOutNodes];
         for (int i = 0, l = 0; i < nOutNodes; i++) 
             for (int j = 0; j < nDim; j++, l++) 
-                indexCoords[l] = j != axis ? i : sliceCrds[j];
+                indexCoords[l] = (j == axis ? i : sliceCrds[j]);
         regularSlice.addComponent(DataArray.create(indexCoords, nDim, INDEX_COORDS));
         slice = RegularFieldToIrregularField.createIrregular(regularSlice);
     }
     
-    
-    
+    @Override
     public OpenBranchGroup getGlyphGeometry()
     {
         return parent;
@@ -652,7 +651,8 @@ public class IndexSlice1D extends ProbeInterface
         return slice;
     }
 
-    public RegularField getRegularSlice()
+    @Override
+    public RegularField getRegularSliceField()
     {
         return regularSlice;
     }

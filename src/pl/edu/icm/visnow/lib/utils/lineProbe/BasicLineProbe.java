@@ -3,7 +3,7 @@
 
 package pl.edu.icm.visnow.lib.utils.lineProbe;
 
-import pl.edu.icm.visnow.lib.utils.probeInterfaces.ProbeInterface;
+import pl.edu.icm.visnow.lib.utils.probeInterfaces.Probe;
 import java.util.*;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.Future;
@@ -39,7 +39,7 @@ import static pl.edu.icm.visnow.lib.utils.interpolation.SubsetGeometryComponents
  * Warsaw University, Interdisciplinary Centre
  * for Mathematical and Computational Modelling)
  */
-public class BasicLineProbe extends ProbeInterface 
+public class BasicLineProbe extends Probe 
 {
 
     public static enum SliceOperation {SLICE, BELOW, ABOVE};

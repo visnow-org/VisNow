@@ -327,6 +327,7 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         valuesPanel.add(valueRangeSlider, gridBagConstraints);
 
+        commonRangeBox.setSelected(true);
         commonRangeBox.setText("common range for all values");
         commonRangeBox.setName("commonRangeBox"); // NOI18N
         commonRangeBox.addActionListener(new java.awt.event.ActionListener()
@@ -349,6 +350,7 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.weighty = 1.0;
         valuesPanel.add(componentDisplayController, gridBagConstraints);
 
+        legendBox.setSelected(true);
         legendBox.setText("show color legend");
         legendBox.setName("legendBox"); // NOI18N
         legendBox.addActionListener(new java.awt.event.ActionListener()

@@ -42,7 +42,6 @@ package pl.edu.icm.visnow.lib.utils.slicing;
 import java.util.Arrays;
 import static javax.media.j3d.GeometryArray.*;
 import javax.media.j3d.IndexedLineStripArray;
-import pl.edu.icm.visnow.lib.utils.probeInterfaces.SliceInterface;
 import javax.media.j3d.IndexedQuadArray;
 import javax.swing.JPanel;
 import javax.swing.event.ChangeEvent;
@@ -65,6 +64,7 @@ import pl.edu.icm.visnow.geometries.utils.ColorMapper;
 import pl.edu.icm.visnow.lib.gui.FieldBasedUI.IndexSliceUI.IndexSliceGUI;
 import pl.edu.icm.visnow.lib.utils.field.RegularFieldToIrregularField;
 import pl.edu.icm.visnow.lib.utils.interpolation.SubsetGeometryComponents;
+import pl.edu.icm.visnow.lib.utils.probeInterfaces.Probe;
 
 /**
  *
@@ -72,7 +72,7 @@ import pl.edu.icm.visnow.lib.utils.interpolation.SubsetGeometryComponents;
  */
 
 
-public class IndexSlice2D implements SliceInterface{
+public class IndexSlice2D extends Probe{
     
     protected RegularField inField = null;
     protected IndexSliceParams params = new IndexSliceParams();
@@ -599,25 +599,11 @@ public class IndexSlice2D implements SliceInterface{
         return slice;
     }
     
+    @Override
     public RegularField getRegularSliceField()
     {
         createSliceField();
         computeSlicedData();
         return regularSlice;
-    }
-    
-    @Override
-    public void addChangeListener(ChangeListener listener)
-    {
-    }
-
-    @Override
-    public void clearChangeListeners()
-    {
-    }
-
-    @Override
-    public void removeChangeListener(ChangeListener listener)
-    {
     }
 }

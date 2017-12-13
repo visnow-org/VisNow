@@ -204,6 +204,7 @@
                 </Container>
                 <Component class="javax.swing.JCheckBox" name="commonRangeBox">
                   <Properties>
+                    <Property name="selected" type="boolean" value="true"/>
                     <Property name="text" type="java.lang.String" value="common range for all values"/>
                     <Property name="name" type="java.lang.String" value="commonRangeBox" noResource="true"/>
                   </Properties>
@@ -228,6 +229,7 @@
                 </Component>
                 <Component class="javax.swing.JCheckBox" name="legendBox">
                   <Properties>
+                    <Property name="selected" type="boolean" value="true"/>
                     <Property name="text" type="java.lang.String" value="show color legend"/>
                     <Property name="name" type="java.lang.String" value="legendBox" noResource="true"/>
                   </Properties>

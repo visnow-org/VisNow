@@ -40,11 +40,7 @@
 
 package pl.edu.icm.visnow.lib.utils.slicing;
 
-import pl.edu.icm.visnow.lib.utils.probeInterfaces.SliceInterface;
-import java.util.ArrayList;
 import java.util.Arrays;
-import javax.swing.event.ChangeEvent;
-import javax.swing.event.ChangeListener;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
 import pl.edu.icm.jscic.CellArray;
 import pl.edu.icm.jscic.CellSet;
@@ -71,13 +67,14 @@ import pl.edu.icm.visnow.geometries.parameters.TransformParams;
 import pl.edu.icm.visnow.lib.utils.field.subsetting.FieldSubset;
 import pl.edu.icm.visnow.lib.utils.interpolation.FieldPosition;
 import static pl.edu.icm.visnow.lib.utils.interpolation.SubsetGeometryComponents.*;
+import pl.edu.icm.visnow.lib.utils.probeInterfaces.Probe;
 /**
  *
  * @author know (Krzysztof S. Nowinski (know@icm.edu.pl)
  * Warsaw University, Interdisciplinary Centre
  * for Mathematical and Computational Modelling)
  */
-public class BasicPlanarSlice  implements SliceInterface {
+public class BasicPlanarSlice  extends Probe {
     
     protected Field inField = null;
     protected RegularField regularInField = null;
@@ -145,7 +142,7 @@ public class BasicPlanarSlice  implements SliceInterface {
         if (inField instanceof IrregularField) sliceIrregularField();
         else if (inField.hasCoords()) sliceRegularField();
         else sliceAffineField();
-        fireStateChanged();
+        fireStateChanged(glyph.isAdjusting());
     }
     
     public IrregularField sliceIrregularField()
@@ -523,49 +520,5 @@ public class BasicPlanarSlice  implements SliceInterface {
     {
         return glyph;
     }
-
     
-    /**
-     * Utility field holding list of global ChangeListeners.
-     */
-    protected transient ArrayList<ChangeListener> changeListenerList = new ArrayList<ChangeListener>();
-
-    /**
-     * Registers ChangeListener to receive events.
-     * @param listener The listener to register.
-     */
-    public synchronized void addChangeListener(ChangeListener listener)
-    {
-        changeListenerList.add(listener);
-    }
-
-    /**
-     * Removes ChangeListener from the list of listeners.
-     * @param listener The listener to remove.
-     */
-    public synchronized void removeChangeListener(ChangeListener listener)
-    {
-        changeListenerList.remove(listener);
-    }
-
-    /**
-     * Clears ChangeListenerList.
-     */
-    public synchronized void clearChangeListeners()
-    {
-        changeListenerList.clear();
-    }
-
-    /**
-     * Notifies all registered listeners about the event (calls
-     * <code>stateChanged()</code> on each listener in
-     * <code>changeListenerList</code>).
-     */
-    public void fireStateChanged()
-    {
-        ChangeEvent e = new ChangeEvent(this);
-        for (int i = 0; i < changeListenerList.size(); i++) 
-            changeListenerList.get(i).stateChanged(e);
-    }
-
 }

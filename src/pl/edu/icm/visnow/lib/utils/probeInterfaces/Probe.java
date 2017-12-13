@@ -40,40 +40,91 @@
 
 package pl.edu.icm.visnow.lib.utils.probeInterfaces;
 
+import java.util.ArrayList;
 import javax.swing.JPanel;
+import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
 import pl.edu.icm.jscic.Field;
 import pl.edu.icm.jscic.IrregularField;
+import pl.edu.icm.jscic.RegularField;
 import pl.edu.icm.visnow.geometries.objects.generics.OpenBranchGroup;
 
-public interface SliceInterface {
+public abstract class Probe {
 
-    public void setInField(Field inField);
+    abstract public void setInField(Field inField);
     
-    public OpenBranchGroup getGlyphGeometry();
+    abstract public OpenBranchGroup getGlyphGeometry();
 
-    public JPanel getGlyphGUI();
+    abstract public JPanel getGlyphGUI();
 
-    public IrregularField getSliceField();
+    abstract public IrregularField getSliceField();
     
-    public float[] getPlaneCenter();
+    abstract public void hide();
     
-    public float[] getPlaneX();
+    abstract public void show();
+    
+    public float[] getPlaneCenter()
+    {
+        return null;
+    }
+    
+    public float[] getPlaneX()
+    {
+        return null;
+    }
 
-    public float[] getPlaneY();
+    public float[] getPlaneY()
+    {
+        return null;
+    }
     
+    public RegularField getRegularSliceField()
+    {
+        return null;
+    }
+
+    /**
+     * Utility field holding list of global ChangeListeners.
+     */
+    protected transient ArrayList<ChangeListener> changeListenerList = new ArrayList<ChangeListener>();
+
     /**
      * Registers ChangeListener to receive events.
      * @param listener The listener to register.
      */
-    public void addChangeListener(ChangeListener listener);
-    
-    public void clearChangeListeners();
-    
-    public void removeChangeListener(ChangeListener listener);
-    
-    public void hide();
-    
-    public void show();
+    public synchronized void addChangeListener(ChangeListener listener)
+    {
+        changeListenerList.add(listener);
+    }
 
+    /**
+     * Removes ChangeListener from the list of listeners.
+     * @param listener The listener to remove.
+     */
+    public synchronized void removeChangeListener(ChangeListener listener)
+    {
+        changeListenerList.remove(listener);
+    }
+
+    /**
+     * Clears ChangeListenerList.
+     */
+    public synchronized void clearChangeListeners()
+    {
+        changeListenerList.clear();
+    }
+    
+    /**
+     * Notifies all registered listeners about the event (calls
+     * <code>stateChanged()</code> on each listener in
+     * <code>changeListenerList</code>).
+     */
+    public void fireStateChanged(boolean adjusting)
+    {
+        if (adjusting)
+            return;
+        ChangeEvent e = new ChangeEvent(this);
+        for (int i = 0; i < changeListenerList.size(); i++) 
+            changeListenerList.get(i).stateChanged(e);
+    }
 }

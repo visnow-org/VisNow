@@ -438,7 +438,7 @@ public class InteractiveGlyphGUI extends javax.swing.JPanel
         radiusSlider.setMinorTickSpacing(5);
         radiusSlider.setPaintLabels(true);
         radiusSlider.setPaintTicks(true);
-        radiusSlider.setBorder(BorderFactory.createTitledBorder("glyph scale"));
+        radiusSlider.setBorder(BorderFactory.createTitledBorder("circle/sphere radius"));
         radiusSlider.setMaximumSize(new Dimension(32767, 65));
         radiusSlider.setMinimumSize(new Dimension(36, 55));
         radiusSlider.setOpaque(false);

@@ -75,8 +75,8 @@ import pl.edu.icm.visnow.lib.utils.events.MouseRestingListener;
 import pl.edu.icm.visnow.lib.gui.FieldBasedUI.IndexSliceUI.IndexSliceParams;
 import pl.edu.icm.visnow.lib.utils.field.MergeIrregularField;
 import pl.edu.icm.visnow.lib.utils.probeInterfaces.ProbeDisplay;
+import pl.edu.icm.visnow.lib.utils.probeInterfaces.Probe;
 import pl.edu.icm.visnow.lib.utils.slicing.*;
-import pl.edu.icm.visnow.lib.utils.probeInterfaces.SliceInterface;
 
 /**
  *
@@ -97,7 +97,7 @@ public class PlanarSlice extends OutFieldVisualizationModule
     
     protected boolean newGraphedFieldSet = false;
 
-    protected SliceInterface currentProbe = null;
+    protected Probe currentProbe = null;
     protected BasicPlanarSlice geometricProbe;
     protected InteractiveGlyph geometricProbeGlyph;
     
@@ -239,6 +239,7 @@ public class PlanarSlice extends OutFieldVisualizationModule
                     if (parameters.get(SHOW_SLICES)  && outField != null) {
                         prepareOutputGeometry();
                         show();
+                        slicesDisplay.setDataMappingParams(outObj.getDataMappingParams());
                         outObj.addGeometry2D(slicesGeometry);
                     }
                     else {

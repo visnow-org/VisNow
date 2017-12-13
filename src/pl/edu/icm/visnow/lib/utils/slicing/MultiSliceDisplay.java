@@ -139,6 +139,9 @@ public class MultiSliceDisplay extends MultiDisplay
             dataMappingParams.getColorMap0().removeRenderEventListener(dataMappingListener);
         this.dataMappingParams = dataMappingParams;
         dataMappingParams.getColorMap0().addRenderEventListener(dataMappingListener);
+        for (ProbeDisplay display : displays) {
+            ((SliceDisplay)display).updateImage(dataMappingParams);
+        }
     }
     
     public static RegularField repositionInterpolatedPlane(RegularField planarInterpolatedSliceField,

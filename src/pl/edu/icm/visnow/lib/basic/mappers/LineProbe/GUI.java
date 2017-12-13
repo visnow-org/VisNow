@@ -118,7 +118,7 @@ public class GUI extends javax.swing.JPanel
         glyphControlPanel = new javax.swing.JPanel();
         geomProbePanel = new javax.swing.JPanel();
         indexProbePanel = new javax.swing.JPanel();
-        jPanel2 = new javax.swing.JPanel();
+        probeTypePanel = new javax.swing.JPanel();
         geomProbeSelector = new javax.swing.JRadioButton();
         indexProbeSelector = new javax.swing.JRadioButton();
         jPanel5 = new javax.swing.JPanel();
@@ -282,6 +282,7 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
         gridBagConstraints.gridy = 3;
+        gridBagConstraints.weightx = 1.0;
         multiGraphPanel.add(jLabel5, gridBagConstraints);
 
         gapSlider.setMajorTickSpacing(10);
@@ -337,7 +338,7 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.weightx = 1.0;
         probePane.add(glyphControlPanel, gridBagConstraints);
 
-        jPanel2.setLayout(new java.awt.GridLayout(1, 0));
+        probeTypePanel.setLayout(new java.awt.GridLayout(1, 0));
 
         buttonGroup1.add(geomProbeSelector);
         geomProbeSelector.setSelected(true);
@@ -349,7 +350,7 @@ public class GUI extends javax.swing.JPanel
                 geomProbeSelectorActionPerformed(evt);
             }
         });
-        jPanel2.add(geomProbeSelector);
+        probeTypePanel.add(geomProbeSelector);
 
         buttonGroup1.add(indexProbeSelector);
         indexProbeSelector.setText("by index"); // NOI18N
@@ -360,14 +361,14 @@ public class GUI extends javax.swing.JPanel
                 indexProbeSelectorActionPerformed(evt);
             }
         });
-        jPanel2.add(indexProbeSelector);
+        probeTypePanel.add(indexProbeSelector);
 
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
         gridBagConstraints.gridy = 0;
         gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
         gridBagConstraints.weightx = 1.0;
-        probePane.add(jPanel2, gridBagConstraints);
+        probePane.add(probeTypePanel, gridBagConstraints);
 
         jPanel5.setLayout(new java.awt.GridLayout(3, 0));
 
@@ -568,6 +569,7 @@ public class GUI extends javax.swing.JPanel
             parameters.set(PROBE_TYPE, ProbeType.INDEX);
         }
         updateGlyphControlPanel();
+        probeTypePanel.setVisible(geomPanel != null && indexPanel != null);
         parameters.setParameterActive(true);
         parameters.setActive(true);
     }
@@ -614,7 +616,6 @@ public class GUI extends javax.swing.JPanel
     private javax.swing.JLabel jLabel4;
     private javax.swing.JLabel jLabel5;
     private javax.swing.JPanel jPanel1;
-    private javax.swing.JPanel jPanel2;
     private javax.swing.JPanel jPanel3;
     private javax.swing.JPanel jPanel5;
     private javax.swing.JTabbedPane jTabbedPane1;
@@ -623,6 +624,7 @@ public class GUI extends javax.swing.JPanel
     private javax.swing.JComboBox<String> positionCombo;
     private javax.swing.JPanel probeGraphsPanel;
     private javax.swing.JPanel probePane;
+    private javax.swing.JPanel probeTypePanel;
     private javax.swing.JButton resetButton;
     private javax.swing.JButton sliceAddButton;
     private javax.swing.JRadioButton sliceNumbersButton;

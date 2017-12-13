@@ -71,7 +71,7 @@ public class InteractiveGlyphParams
     public static final int X_AXIS_VIS  = 1 << 13;
     public static final int Y_AXIS_VIS  = 1 << 14;
     public static final int Z_AXIS_VIS  = 1 << 15;
-    public static final int RADIUS_VIS  = 1 << 15;
+    public static final int RADIUS_VIS  = 1 << 16;
     
     protected InteractiveGlyph glyph;
     protected InteractiveGlyphGUI gui;
