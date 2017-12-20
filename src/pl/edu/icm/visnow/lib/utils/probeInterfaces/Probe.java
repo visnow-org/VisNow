@@ -48,10 +48,11 @@ import pl.edu.icm.jscic.Field;
 import pl.edu.icm.jscic.IrregularField;
 import pl.edu.icm.jscic.RegularField;
 import pl.edu.icm.visnow.geometries.objects.generics.OpenBranchGroup;
+import pl.edu.icm.visnow.geometries.parameters.DataMappingParams;
 
 public abstract class Probe {
 
-    abstract public void setInField(Field inField);
+    abstract public void setInData(Field inField, DataMappingParams dataMappingParams);
     
     abstract public OpenBranchGroup getGlyphGeometry();
 

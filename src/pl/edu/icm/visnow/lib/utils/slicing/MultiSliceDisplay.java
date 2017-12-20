@@ -112,10 +112,7 @@ public class MultiSliceDisplay extends MultiDisplay
             displays.add(display);
             updateValueRanges();
         }
-        for (ProbeDisplay display : displays) {
-            SliceDisplay grDisp = (SliceDisplay) display;
-            updateSlicesGroup();
-        }
+        updateSlicesGroup();
     }
     @Override
     public void removeDisplay(ProbeDisplay pickedGraph)
@@ -131,17 +128,13 @@ public class MultiSliceDisplay extends MultiDisplay
         updateSlicesGroup();
     }
     
-    float[][] planeSliceExtents = new float[2][2];
-    
     public void setDataMappingParams(DataMappingParams dataMappingParams)
     {
         if (this.dataMappingParams != null)
             dataMappingParams.getColorMap0().removeRenderEventListener(dataMappingListener);
         this.dataMappingParams = dataMappingParams;
         dataMappingParams.getColorMap0().addRenderEventListener(dataMappingListener);
-        for (ProbeDisplay display : displays) {
-            ((SliceDisplay)display).updateImage(dataMappingParams);
-        }
+        updateDataMaps();
     }
     
     public static RegularField repositionInterpolatedPlane(RegularField planarInterpolatedSliceField,
@@ -189,10 +182,9 @@ public class MultiSliceDisplay extends MultiDisplay
     
     public void updateDataMaps()
     {
-        for (ProbeDisplay probeDisplay : displays) {
-            SliceDisplay slice = (SliceDisplay) probeDisplay;
-            slice.updateImage(dataMappingParams);
-        }
+        System.out.println(""+dataMappingParams);
+        for (ProbeDisplay probeDisplay : displays) 
+            ((SliceDisplay) probeDisplay).updateImage(dataMappingParams);
     }
     
     public void sortSlices()

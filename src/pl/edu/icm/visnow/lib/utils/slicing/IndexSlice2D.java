@@ -105,7 +105,6 @@ public class IndexSlice2D extends Probe{
             
     protected OpenBranchGroup parent = new OpenBranchGroup();
 
-    protected DataMappingParams mapParams;
     protected ComponentColorMap cMap;
     protected OpenBranchGroup  glyphGroup = new OpenBranchGroup();
     protected OpenShape3D sliceLinesShape = new OpenShape3D();
@@ -143,12 +142,6 @@ public class IndexSlice2D extends Probe{
         parent.setName("probeParentGroup");
     }
     
-    public IndexSlice2D(DataMappingParams mapParams)
-    {
-        this();
-        this.mapParams = mapParams;
-        cMap = mapParams.getColorMap0();
-    }
     
     private void computeSliceDims()
     {
@@ -218,7 +211,6 @@ public class IndexSlice2D extends Probe{
     private void updateSliceGlyphData()
     {
         int iSlice = (int) fSlice;
-        ComponentColorMap cMap = mapParams.getColorMap0();
         FloatLargeArray inCrds = inField.getCurrentCoords();
         if (inField.hasCoords()) {
             sliceCoords = SliceUtils.get2DFloatSlice(inCrds, lDims, axis, iSlice, 3).getData();
@@ -297,11 +289,17 @@ public class IndexSlice2D extends Probe{
         createOutputGeometryData();
     }
     
+    public void setDataMappingParams(DataMappingParams dataMappingParams)
+    {
+        cMap = dataMappingParams.getColorMap0();
+    }
+    
     @Override
-    public void setInField(Field field)
+    public void setInData(Field field, DataMappingParams dataMappingParams)
     {
         if (!(field instanceof RegularField))
             return;
+        setDataMappingParams(dataMappingParams);
         RegularField in = (RegularField)field;
         if (in.getDimNum() != 3)
             return;

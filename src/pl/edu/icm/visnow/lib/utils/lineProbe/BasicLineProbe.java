@@ -93,20 +93,6 @@ public class BasicLineProbe extends Probe
         glyph.addGeometry(probeParentGroup);
     }
     
-    public BasicLineProbe(DataMappingParams mapParams)
-    {
-        this();
-        this.mapParams = mapParams;
-    }
-    
-    public BasicLineProbe(Field inField, DataMappingParams mapParams)
-    {
-        this();
-        this.mapParams = mapParams;
-        setInField(inField);
-        
-    }
-    
     private class ComputeGeometryData implements Runnable {
 
         int nThreads = 1;
@@ -618,9 +604,12 @@ public class BasicLineProbe extends Probe
         fireStateChanged(glyph.isAdjusting());
     }
     
+ 
+    
     @Override
-    public void setInField(Field inField)
+    public void setInData(Field inField, DataMappingParams mapParams)
     {
+        this.mapParams = mapParams;
         this.inField = inField;
         trueNSpace = inField.getTrueNSpace();
         

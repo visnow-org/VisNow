@@ -398,8 +398,11 @@ public class ComponentColorMap implements ColorMap
             return;
         if (active == Active.CONTINUOUS || level == Active.ONETIME) {
             RenderEvent e = new RenderEvent(this, change);
-            for (RenderEventListener renderEventListener : renderEventListeners) {
-                renderEventListener.renderExtentChanged(e);
+            try {
+                for (RenderEventListener renderEventListener : renderEventListeners) {
+                    renderEventListener.renderExtentChanged(e);
+                }
+            } catch (Exception ex) {
             }
         }
     }

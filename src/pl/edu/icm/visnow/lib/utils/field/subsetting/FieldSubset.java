@@ -58,6 +58,7 @@ import pl.edu.icm.visnow.geometries.interactiveGlyphs.InteractiveGlyphParams;
 import pl.edu.icm.visnow.lib.gui.ComponentBasedUI.range.ComponentSubrange;
 import static pl.edu.icm.visnow.lib.utils.field.subsetting.GeometricSubsetParams.Depth.*;
 import static pl.edu.icm.visnow.lib.utils.field.subsetting.GeometricSubsetParams.Position.*;
+import pl.edu.icm.visnow.lib.utils.interpolation.SubsetGeometryComponents;
 
 /**
  *
@@ -302,6 +303,7 @@ public class FieldSubset
                     addCell = true;
                 break;
             case BOUNDARY:
+            case BOUNDARY_SURFACE:
                 if (isIn && isOut)
                     addCell = true;
                 break;
@@ -380,8 +382,9 @@ public class FieldSubset
     }
     
     private static IrregularField createSubset(RegularField inField, 
-                                        int nOutNodes, LogicLargeArray mask, 
-                                        long nCells, LogicLargeArray cellMask, IntLargeArray reindex)
+                                               int nOutNodes, LogicLargeArray mask, 
+                                               long nCells, LogicLargeArray cellMask, 
+                                               IntLargeArray reindex)
     {
         int[] dims = inField.getDims();
         int cellSize = 1 << dims.length;
@@ -435,6 +438,37 @@ public class FieldSubset
         }
         for (DataArray da : inField.getComponents()) 
             out.addComponent(select(da, nOutNodes, mask));
+        float[] indices = new float[dims.length * nOutNodes];
+        switch (dims.length) {
+        case 3:
+            for (int i = 0, l = 0, m = 0;  i < dims[2]; i++)
+                for (int j = 0; j < dims[1]; j++) 
+                    for (int k = 0; k < dims[0]; k++, l++) 
+                        if (mask.getBoolean(l)) {
+                            indices[m]     = k;
+                            indices[m + 1] = j;
+                            indices[m + 2] = i;
+                            m += 3;
+                        }
+            break;
+        case 2:
+            for (int j = 0, l = 0, m = 0; j < dims[1]; j++) 
+                for (int k = 0; k < dims[0]; k++, l++) 
+                    if (mask.getBoolean(l)) {
+                        indices[m]     = k;
+                        indices[m + 1] = j;
+                        m += 2;
+                    }
+            break;
+        case 1:
+            for (int k = 0, l = 0, m = 0; k < dims[0]; k++, l++) 
+                if (mask.getBoolean(l)) {
+                    indices[m]     = k;
+                    m += 1;
+                }
+            break;
+        }
+        out.addComponent(DataArray.create(indices, dims.length, SubsetGeometryComponents.INDEX_COORDS));
         int[] nodes = new int[cellSize * (int)nCells];
         int l = 0, m = 0;
         CellType cellType = CellType.HEXAHEDRON;
@@ -524,48 +558,121 @@ public class FieldSubset
         for (long i = 0; i < cellMask.length(); i++) 
             if (cellMask.getBoolean(i))
                 nCells += 1;
-        if (nCells * cellSize > Integer.MAX_VALUE - 32) {
+        if (nCells * cellSize > Integer.MAX_VALUE / 4) {
             System.out.println("Too many cells remaining - VisNow does not support large irregular fields");
             return null;
         }
-        IntLargeArray reindex = new IntLargeArray(inField.getNNodes());
-        for (long i = 0; i < inField.getNNodes(); i++) 
-            reindex.setInt(i, -1);
+        if (params.getSubsetType() == BOUNDARY_SURFACE) {
+            int nOutNodes = (int)nCells;
+            IrregularField out = new IrregularField(nOutNodes);
+            float[] outCoords = new float[3 * nOutNodes];
+            int[] inNodeOffsets = inField.getCellNodeOffsets();
+            int m = 0;
+            if (inField.hasCoords()) {
+                FloatLargeArray inCoords = inField.getCurrentCoords();
+                for (long i = 0; i < cellMask.length(); i++) 
+                    if (cellMask.getBoolean(i)) {
+                        float[] v = new float[3];
+                        Arrays.fill(v, 0);
+                        for (int j = 0; j < inNodeOffsets.length; j++) {
+                            long k = i + inNodeOffsets[j];
+                            for (int n = 0; n < 3; n++)
+                                v[n] += inCoords.get(k);
+                        }
+                        for (int n = 0; n < 3; n++, m++)
+                        outCoords[m] = v[n] / inNodeOffsets.length;    
+                    }
+            }
+            else {
+                float[][] affine = inField.getAffine();
+                l = 0;
+                m = 0;
+                switch (dims.length) {
+                case 3:
+                    for (int i = 0;  i < dims[2]; i++)
+                        for (int j = 0; j < dims[1]; j++) 
+                            for (int k = 0; k < dims[0]; k++, l++) 
+                                if (mask.getBoolean(l)) 
+                                    for (int n = 0; n < 3; n++, m++) 
+                                         outCoords[m] = affine[3][n] + 
+                                                       (i + .5f) * affine[2][n] + 
+                                                       (j + .5f) * affine[1][n] + 
+                                                       (k + .5f) * affine[0][n];
+                    break;
+                case 2:
+                    for (int j = 0; j < dims[1]; j++) 
+                        for (int k = 0; k < dims[0]; k++, l++) 
+                            if (mask.getBoolean(l))
+                                for (int n = 0; n < 3; n++, m++) 
+                                    outCoords[m] = affine[3][n] + 
+                                                   (j + .5f) * affine[1][n] + 
+                                                   (k + .5f) * affine[0][n];
+                    break;
+                case 1:
+                    for (int k = 0; k < dims[0]; k++, l++) 
+                        if (mask.getBoolean(l)) 
+                            for (int n = 0; n < 3; n++, m++) 
+                                outCoords[m] = affine[3][n] + (k + .5f) * affine[0][n];
+                    break;
+                }
+                out.setCoords(new FloatLargeArray(outCoords), 0);
+            }
+            out.addComponent(DataArray.create(outCoords, dims.length, SubsetGeometryComponents.INDEX_COORDS));
+            for (DataArray da : inField.getComponents()) {
 
-        l = 0;
-        switch (dims.length) {
-        case 3:
-            for (int i = 0;  i < dims[2]; i++)
+            }
+            int[] nodes = new int[nOutNodes];
+            for (int i = 0; i < nodes.length; i++)
+                nodes[i] = i;
+            byte[] orientations = new byte[(int) nCells];
+            Arrays.fill(orientations, (byte) 1);
+            CellArray cells = new CellArray(CellType.POINT, nodes, orientations, null);
+            CellSet cs = new CellSet("regular_field_cells");
+            cs.addCells(cells);
+            out.addCellSet(cs);
+            cs.generateDisplayData(out.getCoords(0));
+            return out;
+
+        }
+        else {
+            IntLargeArray reindex = new IntLargeArray(inField.getNNodes());
+            for (long i = 0; i < inField.getNNodes(); i++) 
+                reindex.setInt(i, -1);
+            l = 0;
+            switch (dims.length) {
+            case 3:
+                for (int i = 0;  i < dims[2]; i++)
+                    for (int j = 0; j < dims[1]; j++) 
+                        for (int k = 0; k < dims[0]; k++, l++) 
+                            if (cellMask.getBoolean(l)) 
+                                for (int m = 0; m < offsets.length; m++)
+                                    reindex.setInt(l + offsets[m], 1);
+                break;
+            case 2:
                 for (int j = 0; j < dims[1]; j++) 
                     for (int k = 0; k < dims[0]; k++, l++) 
                         if (cellMask.getBoolean(l)) 
                             for (int m = 0; m < offsets.length; m++)
                                 reindex.setInt(l + offsets[m], 1);
-            break;
-        case 2:
-            for (int j = 0; j < dims[1]; j++) 
+                break;
+            case 1:
                 for (int k = 0; k < dims[0]; k++, l++) 
                     if (cellMask.getBoolean(l)) 
                         for (int m = 0; m < offsets.length; m++)
                             reindex.setInt(l + offsets[m], 1);
-            break;
-        case 1:
-            for (int k = 0; k < dims[0]; k++, l++) 
-                if (cellMask.getBoolean(l)) 
-                    for (int m = 0; m < offsets.length; m++)
-                        reindex.setInt(l + offsets[m], 1);
-            break;
-        }    
-        int nOutNodes = 0;
-        for (long i = 0; i < inField.getNNodes(); i++) 
-            if (reindex.getInt(i) == 1) {
-                reindex.setInt(i, nOutNodes);
-                nOutNodes += 1;
-                mask.setBoolean(i, true);
-            }
-            else
-                mask.setBoolean(i, false);
-        return createSubset(inField, nOutNodes, mask, nCells, cellMask, reindex);
+                break;
+            }    
+            int nOutNodes = 0;
+            for (long i = 0; i < inField.getNNodes(); i++) 
+                if (reindex.getInt(i) == 1) {
+                    reindex.setInt(i, nOutNodes);
+                    nOutNodes += 1;
+                    mask.setBoolean(i, true);
+                }
+                else
+                    mask.setBoolean(i, false);
+            return createSubset(inField, nOutNodes, mask, nCells, cellMask, reindex);
+        }
     }
     
     private static Field createSubset(IrregularField inField, GeometricSubsetParams params)
@@ -581,75 +688,121 @@ public class FieldSubset
             outField.setMask(mask, 0);
             return outField;
         }
-        IntLargeArray reindex = new IntLargeArray(nInNodes);
-        for (long i = 0; i < reindex.length(); i++) 
-            reindex.setInt(i, -1);
-
-        for (CellSet cs : inField.getCellSets()) 
-            for (CellArray ca : cs.getCellArrays()) 
-                if (ca != null) {
-                    int nCellNodes = ca.getNCellNodes();
-                    int[] nodes = ca.getNodes();
-                    for (int i = 0; i < ca.getNCells(); i++) {
-                        if (cellStatus(params, mask, i * nCellNodes, nCellNodes, nodes))
-                            for (int j = i * nCellNodes; j < (i + 1) * nCellNodes; j++)
-                                reindex.setInt(nodes[j], 1);
+        if (params.getSubsetType() == BOUNDARY_SURFACE) {
+            FloatLargeArray inCoords = inField.getCurrentCoords();
+            int nOutNodes = 0;
+            for (CellSet cs : inField.getCellSets()) 
+                for (CellArray ca : cs.getCellArrays()) 
+                    if (ca != null) {
+                        int nCellNodes = ca.getNCellNodes();
+                        int[] nodes = ca.getNodes();
+                        for (int i = 0; i < ca.getNCells(); i++) 
+                            if (cellStatus(params, mask, i * nCellNodes, nCellNodes, nodes))
+                                nOutNodes+= 1; 
                     }
-                }
-        int nOutNodes = 0;
-        for (long i = 0; i < nInNodes; i++) 
-            if (reindex.getInt(i) == 1) {
-                reindex.setInt(i, nOutNodes);
-                nOutNodes += 1;
-                mask.setBoolean(i, true);
-            }
-            else
-                mask.setBoolean(i, false);
-        if (nOutNodes < 1)
-            return null;
-        IrregularField out = new IrregularField(nOutNodes);
-        out.setCoords(select(inField.getCoords(), 3, nOutNodes, mask));
-        for (DataArray dataArr : inField.getComponents()) 
-            out.addComponent(select(dataArr, nOutNodes, mask));
-        for (CellSet cs : inField.getCellSets()) {
-            CellSet outCs = new CellSet(cs.getName());
-            boolean nonEmpty = false;
-            for (CellArray ca : cs.getCellArrays()) 
-                if (ca != null) {
-                    int nCellNodes = ca.getNCellNodes();
-                    int[] nodes = ca.getNodes();
-                    int nOutCells = 0;
-                    boolean[] retain = new boolean[ca.getNCells()];
-                    Arrays.fill(retain, true);
-                selectCellLoop:        
-                    for (int i = 0; i < ca.getNCells(); i++) {
-                        for (int j = i * nCellNodes; j < (i + 1) * nCellNodes; j++)
-                            if (reindex.getInt(nodes[j]) == -1) {
-                                retain[i] = false;
-                                continue selectCellLoop;
+            IrregularField out = new IrregularField(nOutNodes);
+            float[] outCoords = new float[3 * nOutNodes];
+            int m = 0;
+            for (CellSet cs : inField.getCellSets()) 
+                for (CellArray ca : cs.getCellArrays()) 
+                    if (ca != null) {
+                        int nCellNodes = ca.getNCellNodes();
+                        int[] nodes = ca.getNodes();
+                        for (int i = 0; i < ca.getNCells(); i++)
+                            if (cellStatus(params, mask, i * nCellNodes, nCellNodes, nodes)) {
+                                float[] v = new float[] {0, 0, 0};
+                                for (int j = i * nCellNodes; j < (i + 1) * nCellNodes; j++) 
+                                    for (int n = 0, k = 3 * nodes[j]; n < 3; n++, k++)
+                                        v[n] += inCoords.get(k);
+                                for (int n = 0; n < 3; n++, m++)
+                                    outCoords[m] = v[n] / nCellNodes;   
                             }
-                        nOutCells += 1;
                     }
-                    if (nOutCells == 0)
-                        continue;
-                    int[] outNodes = new int[nCellNodes * nOutCells];
-                    byte[] inOrientations = ca.getOrientations();
-                    byte[] outOrientations = new byte[nOutCells];
-                    for (int i = 0, l = 0; i < ca.getNCells(); i++)
-                        if (retain[i]) {
-                            for (int j = 0; j < nCellNodes; j++)
-                                outNodes[l * nCellNodes + j] = reindex.getInt(nodes[i * nCellNodes + j]); 
-                            outOrientations[l] = inOrientations[i];
-                            l += 1;
-                        }
-                    nonEmpty = true;
-                    CellArray outCa = new CellArray(ca.getType(), outNodes, outOrientations, null);
-                    outCs.addCells(outCa);
-                }
-            if (nonEmpty)
-                out.addCellSet(outCs);
+            out.setCoords(new FloatLargeArray(outCoords), 0);
+            int[] outNodes = new int[nOutNodes];
+            for (int i = 0; i < nOutNodes; i++)
+                outNodes[i] = i;
+            out.addComponent(DataArray.create(outNodes, 1, "dummy"));
+            byte[] orientations = new byte[nOutNodes];
+            Arrays.fill(orientations, (byte) 1);
+            CellArray cells = new CellArray(CellType.POINT, outNodes, orientations, null);
+            CellSet outCS = new CellSet("field_cells");
+            outCS.addCells(cells);
+            out.addCellSet(outCS);
+            outCS.generateDisplayData(out.getCoords(0));
+            return out;
         }
-        return out;
+        else {
+            IntLargeArray reindex = new IntLargeArray(nInNodes);
+            for (long i = 0; i < reindex.length(); i++) 
+                reindex.setInt(i, -1);
+
+            for (CellSet cs : inField.getCellSets()) 
+                for (CellArray ca : cs.getCellArrays()) 
+                    if (ca != null) {
+                        int nCellNodes = ca.getNCellNodes();
+                        int[] nodes = ca.getNodes();
+                        for (int i = 0; i < ca.getNCells(); i++) {
+                            if (cellStatus(params, mask, i * nCellNodes, nCellNodes, nodes))
+                                for (int j = i * nCellNodes; j < (i + 1) * nCellNodes; j++)
+                                    reindex.setInt(nodes[j], 1);
+                        }
+                    }
+            int nOutNodes = 0;
+            for (long i = 0; i < nInNodes; i++) 
+                if (reindex.getInt(i) == 1) {
+                    reindex.setInt(i, nOutNodes);
+                    nOutNodes += 1;
+                    mask.setBoolean(i, true);
+                }
+                else
+                    mask.setBoolean(i, false);
+            if (nOutNodes < 1)
+                return null;
+            IrregularField out = new IrregularField(nOutNodes);
+            out.setCoords(select(inField.getCoords(), 3, nOutNodes, mask));
+            for (DataArray dataArr : inField.getComponents()) 
+                out.addComponent(select(dataArr, nOutNodes, mask));
+            for (CellSet cs : inField.getCellSets()) {
+                CellSet outCs = new CellSet(cs.getName());
+                boolean nonEmpty = false;
+                for (CellArray ca : cs.getCellArrays()) 
+                    if (ca != null) {
+                        int nCellNodes = ca.getNCellNodes();
+                        int[] nodes = ca.getNodes();
+                        int nOutCells = 0;
+                        boolean[] retain = new boolean[ca.getNCells()];
+                        Arrays.fill(retain, true);
+                    selectCellLoop:        
+                        for (int i = 0; i < ca.getNCells(); i++) {
+                            for (int j = i * nCellNodes; j < (i + 1) * nCellNodes; j++)
+                                if (reindex.getInt(nodes[j]) == -1) {
+                                    retain[i] = false;
+                                    continue selectCellLoop;
+                                }
+                            nOutCells += 1;
+                        }
+                        if (nOutCells == 0)
+                            continue;
+                        int[] outNodes = new int[nCellNodes * nOutCells];
+                        byte[] inOrientations = ca.getOrientations();
+                        byte[] outOrientations = new byte[nOutCells];
+                        for (int i = 0, l = 0; i < ca.getNCells(); i++)
+                            if (retain[i]) {
+                                for (int j = 0; j < nCellNodes; j++)
+                                    outNodes[l * nCellNodes + j] = reindex.getInt(nodes[i * nCellNodes + j]); 
+                                outOrientations[l] = inOrientations[i];
+                                l += 1;
+                            }
+                        nonEmpty = true;
+                        CellArray outCa = new CellArray(ca.getType(), outNodes, outOrientations, null);
+                        outCs.addCells(outCa);
+                    }
+                if (nonEmpty)
+                    out.addCellSet(outCs);
+            }
+            return out;
+        }
     }
     
     public static final Field createSubset(Field inField, GeometricSubsetParams params)
@@ -683,7 +836,6 @@ public class FieldSubset
         
         outField.setCoords(FieldSubset.select(inField.getCoords(), 3, nOutNodes, mask));
         for (DataArray da : inField.getComponents()) 
-            
             outField.addComponent(FieldSubset.select(da, nOutNodes, mask));
         for (CellSet cs : inField.getCellSets()) {
             CellSet outCS = new CellSet(cs.getName());
@@ -700,5 +852,10 @@ public class FieldSubset
             outField.addCellSet(outCS);
         }
         return outField;
+    }
+    
+    private FieldSubset()
+    {
+        
     }
 }

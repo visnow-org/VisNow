@@ -39,7 +39,6 @@
 package pl.edu.icm.visnow.lib.basic.mappers.Graph;
 
 import java.awt.Color;
-import java.util.Arrays;
 import javax.swing.event.ChangeEvent;
 import pl.edu.icm.jscic.Field;
 import pl.edu.icm.jscic.RegularField;
@@ -81,7 +80,6 @@ public class GraphObject extends VisualizationModule
         public void pickChanged(PickEvent e)
         {
             if (params.updateTop()) {
-                
                 params.setTopRightCorner(e.getScreenPickCoordinates()[0] / (float)outObj.getRenderingWindow().getWidth(), 
                                          e.getScreenPickCoordinates()[1] / (float)outObj.getRenderingWindow().getHeight());
                 outObj.getRenderingWindow().refresh();
@@ -102,7 +100,7 @@ public class GraphObject extends VisualizationModule
         @Override
         public void mouseResting(MouseRestingEvent e)
         {
-            graphWorld.showTooltip(e.getX(), e.getY(), e.getScreenX(), e.getScreenY());
+            params.setTooltipPosition(new int[]{e.getX(), e.getY()});
         }
 
         @Override
@@ -126,6 +124,7 @@ public class GraphObject extends VisualizationModule
             @Override
             public void colorChoosen(ColorEvent e) 
             {
+                params.setBgrColor(e.getSelectedColor());
                 Color ownBgr = params.isAutoBgr() ? e.getSelectedColor() : params.getBgrColor();
                 float[] colCmp = new float[4];
                 ownBgr.getComponents(colCmp);

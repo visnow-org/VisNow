@@ -64,6 +64,7 @@ public class GraphParams extends Parameters
     public static final String GRAPH_WIDTH = "graph width";
     public static final String GRAPH_HEIGHT = "graph height";
     public static final String COLOR = "color";
+    public static final String COLOR_AUTO = "color auto";
     public static final String FONT_SIZE = "font size";
     public static final String LINE_WIDTH = "line width";
     public static final String LABELS = "axes labels";
@@ -86,6 +87,8 @@ public class GraphParams extends Parameters
     public static final String UPDATE_TOP = "update top";
     public static final String TIME = "time";
     public static final String POINT_CLOUD = "point cloud";
+    public static final String SHOW_TOOLTIP = "show tooltip";
+    public static final String TOOLTIP_POSITION = "tooltip position";
     
     private static final float DEFAULT_X =  .1f;
     private static final float DEFAULT_Y =  .95f;
@@ -101,6 +104,7 @@ public class GraphParams extends Parameters
         new ParameterEgg<Float>(GRAPH_WIDTH,         ParameterType.dependent, DEFAULT_WIDTH),
         new ParameterEgg<Float>(GRAPH_HEIGHT,        ParameterType.dependent, DEFAULT_HEIGHT),
         new ParameterEgg<Color>(COLOR,               ParameterType.independent, Color.WHITE),
+        new ParameterEgg<Boolean>(COLOR_AUTO,        ParameterType.independent, true),
         new ParameterEgg<Color>(EFFECTIVE_BGR_COLOR, ParameterType.independent, Color.BLACK),
         new ParameterEgg<Color>(BGR_COLOR,           ParameterType.independent, Color.BLACK),
         new ParameterEgg<Boolean>(AUTO_BACKGROUND,   ParameterType.independent, true),
@@ -122,7 +126,10 @@ public class GraphParams extends Parameters
         new ParameterEgg<Boolean>(FILL_RECT,         ParameterType.independent, false),
         new ParameterEgg<Float>(BGR_TRANSP,          ParameterType.dependent, .5f),
         new ParameterEgg<Boolean>(UPDATE_ORIGIN,     ParameterType.independent, false),
-        new ParameterEgg<Boolean>(UPDATE_TOP,        ParameterType.independent, false)};
+        new ParameterEgg<Boolean>(UPDATE_TOP,        ParameterType.independent, false),
+        new ParameterEgg<Boolean>(SHOW_TOOLTIP,      ParameterType.independent, false),
+        new ParameterEgg<int[]>(TOOLTIP_POSITION,    ParameterType.independent, new int[] {0, 0}),
+    };
 
     public GraphParams()
     {
@@ -550,5 +557,46 @@ public class GraphParams extends Parameters
         setValue(TIME, val);
         fireParameterChanged(DATA);
     }
-
+/**
+ * getter for coordinates of tooltip point 
+ * @return window coordinates of tooltip point
+ */
+    public int[] getTooltipPosition()
+    {
+        return (int[]) getValue(TOOLTIP_POSITION);
+    }
+    
+/**
+ * Setter for coordinates of tooltip point 
+ * @param x window coordinates of tooltip point
+ */
+    public void setTooltipPosition(int[] x)
+    {
+        setValue(TOOLTIP_POSITION, x);
+        setValue(SHOW_TOOLTIP, true);
+        fireParameterChanged(EXTENTS);
+    }
+    
+    public boolean showTooltip()
+    {
+        return (Boolean)getValue(SHOW_TOOLTIP);
+    }
+    
+    public void setTooltip(boolean show)
+    {
+        setValue(SHOW_TOOLTIP, show);
+        fireParameterChanged(EXTENTS);
+    }
+    
+    public boolean colorAuto()
+    {
+        return (Boolean)getValue(COLOR_AUTO);
+    }
+    
+    public void setColorAuto(boolean auto)
+    {
+        setValue(COLOR_AUTO, auto);
+    }
+    
+    
 }

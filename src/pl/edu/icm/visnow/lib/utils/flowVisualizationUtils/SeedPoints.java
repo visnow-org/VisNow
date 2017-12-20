@@ -134,7 +134,7 @@ public class SeedPoints
         this.params = params;
         this.dataMappingParams = dataMappingParams;
         subsetParams = params.getSubsetParams();
-        simplePlanarSlice = new BasicPlanarSlice(dataMappingParams);
+        simplePlanarSlice = new BasicPlanarSlice();
         simplePlanarSlice.addChangeListener(new ChangeListener()
         {
             @Override
@@ -144,7 +144,7 @@ public class SeedPoints
                     updateSlice(simplePlanarSlice.getSliceField());
             }
         });
-        simpleLineProbe = new BasicLineProbe(dataMappingParams);
+        simpleLineProbe = new BasicLineProbe();
         simpleLineProbe.addChangeListener(new ChangeListener()
         {
             @Override
@@ -196,8 +196,8 @@ public class SeedPoints
         currentRawSeedField = (params.fromInputField() || auxField == null) ?
                              inField : auxField;
         if (currentRawSeedField.getTrueNSpace() > 2)
-            simplePlanarSlice.setInField(currentRawSeedField);
-        simpleLineProbe.setInField(currentRawSeedField);
+            simplePlanarSlice.setInData(currentRawSeedField, dataMappingParams);
+        simpleLineProbe.setInData(currentRawSeedField, dataMappingParams);
     }
     
     private void sampleMask(byte[] mask, int sampleSize)

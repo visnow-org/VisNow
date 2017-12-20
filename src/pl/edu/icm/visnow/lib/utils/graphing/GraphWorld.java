@@ -41,6 +41,7 @@ package pl.edu.icm.visnow.lib.utils.graphing;
 
 import java.awt.BasicStroke;
 import java.awt.Color;
+import java.awt.Font;
 import java.awt.FontMetrics;
 import java.awt.Graphics2D;
 import java.awt.RenderingHints;
@@ -48,7 +49,6 @@ import java.awt.Stroke;
 import java.awt.geom.GeneralPath;
 import java.util.Arrays;
 import javax.media.j3d.J3DGraphics2D;
-import pl.edu.icm.jlargearrays.FloatLargeArray;
 import pl.edu.icm.jlargearrays.LargeArray;
 import pl.edu.icm.jscic.CellSet;
 import pl.edu.icm.jscic.Field;
@@ -60,7 +60,6 @@ import pl.edu.icm.visnow.engine.core.ParameterChangeListener;
 import pl.edu.icm.visnow.geometries.utils.transform.LocalToWindow;
 import pl.edu.icm.visnow.lib.utils.Range;
 import pl.edu.icm.visnow.geometries.objects.Geometry2D;
-import pl.edu.icm.visnow.gui.components.TransientInfoFrame;
 import static pl.edu.icm.visnow.lib.utils.graphing.GraphParams.ARGUMENT;
 import static pl.edu.icm.visnow.lib.utils.graphing.GraphParams.DATA;
 import static pl.edu.icm.visnow.lib.utils.graphing.GraphParams.TIME;
@@ -119,6 +118,9 @@ public class GraphWorld  extends Geometry2D {
     protected float[] maxima;
     
     protected float physYMin = 0, physYMax = 10;
+    protected Color ownBgr = Color.BLACK;
+    protected Color bgr = Color.BLACK;
+    protected Color fgr = Color.LIGHT_GRAY;
     protected Color[] graphColors;
     protected Stroke[] graphStrokes;
     protected String[] valueNames = {""};
@@ -127,7 +129,6 @@ public class GraphWorld  extends Geometry2D {
 
     protected String[] axDesc = null;
     protected int fontHeight = 15;
-    protected Color backgroundColor = Color.BLACK;
     protected String longestCmpName = "";
     protected int[] graphLegendArea = new int[2];
     
@@ -159,6 +160,13 @@ public class GraphWorld  extends Geometry2D {
             }
         });
         name = "graph world";
+    }
+    
+    boolean isDark(Color c)
+    {
+        float[] v = new float[3];
+        c.getRGBColorComponents(v);
+        return 0.299 * v[0] + 0.587 * v[1] + 0.114 * v[2] < .5;
     }
     
     public void setInField(Field inField)
@@ -420,48 +428,11 @@ public class GraphWorld  extends Geometry2D {
         return ix >= origX && ix <= origX + graphWidth &&
                iy >= origY - graphHeight && iy <= origY;
     }
-    
-    private int lastIX = -1, lastIY = -1;
-    
-    public void showTooltip(int ix, int iy, int scrX, int scrY)
-    {
-        if (!pointInside(ix, iy) ||
-            ix == lastIX && iy == lastIY)
-            return;
-        lastIX = ix;
-        lastIY = iy;
-        float[] v = fromScr(ix, iy);
-        if (sortedArgs == 0)
-            return;
-        float arg = params.vertical() ? v[1] : v[0];
-        int index = java.util.Arrays.binarySearch(args, arg);
-        StringBuilder strB = new StringBuilder("<html>");
-        strB.append(params.getArgument()).append(" = ").append(arg);
-        if (index >= 0)
-            for (int i = 0; i < values.length; i++) 
-                strB.append("<p>").append(valueNames[i]).append(" = ").append(values[i][index]);
-        else {
-            int k = -(index + 1);
-            float t = 0;
-            if (k >= args.length - 1) 
-                k -= 1;
-            else if (k > 0) {
-                t = (arg - args[k - 1]) / (args[k] - args[k - 1]);
-            }
-            if (k == 0) 
-                for (int i = 0; i < values.length; i++) 
-                    strB.append("<p>").append(valueNames[i]).append(" = ").append(values[i][k]);
-            else
-                for (int i = 0; i < values.length; i++) 
-                    strB.append("<p>").append(valueNames[i]).append(" = ").
-                         append(String.format("%8.3f", t * values[i][k] + (1 - t) * values[i][k - 1]));
-        }
-        strB.append("</html>");
-        new TransientInfoFrame().show(scrX, scrY, 230, 15 + values.length, strB.toString());
-    }
 
     void prepareGraph(Graphics2D gr, int width, int height)
     {
+        this.width = width;
+        this.height = height;
         if (params.getDisplayedData() == null || params.getDisplayedData().length < 1)
             return;
         fontHeight = (int) (height * params.getFontSize());
@@ -540,7 +511,6 @@ public class GraphWorld  extends Geometry2D {
     private void drawBackground()
     {   
         if (params.fillRect()) {
-            Color bgr = params.isAutoBgr() ? backgroundColor : params.getBgrColor();
             float[] colCmp = new float[4];
             bgr.getComponents(colCmp);
             gr.setColor(new Color(colCmp[0], colCmp[1], colCmp[2], params.getBgrTransparency()));
@@ -551,7 +521,7 @@ public class GraphWorld  extends Geometry2D {
         }
         if (params.drawFrame()) {
             gr.setStroke(new BasicStroke(params.getLineWidth()));
-            gr.setColor(params.getColor());
+            gr.setColor(fgr);
             if (params.isColorLegend() && computeOrig) 
                 gr.drawRect(graphAreaX, graphAreaY, graphAreaWidth + 80, graphAreaHeight);
             else
@@ -612,13 +582,12 @@ public class GraphWorld  extends Geometry2D {
     public void drawColorLegend(int ix, int iy)
     {
         if (params.fillRect()) {
-            Color bgr = params.isAutoBgr() ? backgroundColor : params.getBgrColor();
             float[] colCmp = new float[4];
             bgr.getComponents(colCmp);
             gr.setColor(new Color(colCmp[0], colCmp[1], colCmp[2], params.getBgrTransparency()));
             gr.fillRect(ix, iy, graphLegendArea[0], graphLegendArea[1]);
         }
-        gr.setColor(params.getColor());
+        gr.setColor(fgr);
         if (params.drawFrame()) {
             gr.setStroke(new BasicStroke(params.getLineWidth()));
             gr.drawRect(ix, iy, graphLegendArea[0], graphLegendArea[1]);
@@ -648,7 +617,7 @@ public class GraphWorld  extends Geometry2D {
     {   
         GeneralPath axes = new GeneralPath();
         gr.setStroke(new BasicStroke(params.getLineWidth()));
-        gr.setColor(params.getColor());
+        gr.setColor(fgr);
         axes.moveTo(origX, origY - graphHeight);
         axes.lineTo(origX, origY);
         axes.lineTo(origX + graphWidth, origY);
@@ -767,11 +736,95 @@ public class GraphWorld  extends Geometry2D {
         gr.setClip(0,0,width,height);
         gr.setStroke(new BasicStroke(params.getLineWidth()));
     }
+    
+    private void showTooltip(int ix, int iy)
+    {
+        if (params.drawPointCloud() || !pointInside(ix, iy))
+            return;
+        float[] v = fromScr(ix, iy);
+        if (sortedArgs == 0)
+            return;
+        float arg = params.vertical() ? v[1] : v[0];
+        int index = java.util.Arrays.binarySearch(args, arg);
+        gr.setFont(new java.awt.Font(Font.DIALOG_INPUT, 0, fontHeight));
+        FontMetrics fm = gr.getFontMetrics();
+        int nameWidth = fm.stringWidth(params.getArgument());
+        for (int i = 0; i < values.length; i++) {
+            int w = fm.stringWidth(valueNames[i]);
+            if (w > nameWidth)
+                nameWidth = w;
+        }
+        nameWidth += 8;
+        int rectWidth = fm.stringWidth("000000.000") + nameWidth + 15;
+        int rectHeight = (values.length + 1) * (fontHeight + 4) + 4;
+        //compute position
+        int xPos = ix, yPos = iy;
+        int lMin, lMax;
+        if (yPos < rectHeight)
+            yPos += rectHeight;
+        if (xPos - nameWidth > 5)
+            xPos -=  nameWidth;
+        if (xPos + rectWidth > width)
+            xPos = width - rectWidth;
+        if (params.vertical()) {
+            lMin = origX;
+            lMax = origX + graphWidth;
+        }
+        else {
+            lMin = origY;
+            lMax = origY - graphHeight;
+        }
+        float[] colCmp = new float[3];
+        bgr.getRGBColorComponents(colCmp);
+        gr.setColor(new Color(colCmp[0], colCmp[1], colCmp[2], .5f + params.getBgrTransparency() / 2));
+        gr.fillRect(xPos, yPos - rectHeight, rectWidth, rectHeight);
+        gr.setColor(fgr);
+        gr.drawRect(xPos, yPos - rectHeight, rectWidth, rectHeight);
+        
+        if (params.vertical()) 
+            gr.drawLine(lMin, iy, lMax, iy);
+        else
+            gr.drawLine(ix, lMin, ix, lMax);
+        int y = yPos - rectHeight + 3 + fontHeight;
+        gr.drawString(params.getArgument(), xPos + 3, y);
+        gr.drawString(String.format("%10.3f", arg), xPos + 6 + nameWidth, y);
+        y += fontHeight + 6;
+        for (int i = 0; i < values.length; i++) {
+            gr.setColor(graphColors[i]);
+            gr.drawString(valueNames[i], xPos + 3, y);
+            if (index >= 0)    
+                gr.drawString(String.format("%10.3f", values[i][index]), 
+                              xPos + 6 + nameWidth, y);
+            else {
+                int k = -(index + 1);
+                float t = 0;
+                if (k >= args.length - 1) 
+                    k -= 1;
+                else if (k > 0) {
+                    t = (arg - args[k - 1]) / (args[k] - args[k - 1]);
+                }
+                if (k == 0) 
+                    gr.drawString(String.format("%10.3f", values[i][k]), 
+                                  xPos + 6 + nameWidth, y);
+                else
+                    gr.drawString(String.format("%10.3f", t * values[i][k] + (1 - t) * values[i][k - 1]), 
+                                  xPos + 6 + nameWidth, y);
+            }  
+            y += fontHeight + 3;
+        }
+        gr.setColor(fgr);
+    }
 
     @Override
     public void draw2D(J3DGraphics2D gr, LocalToWindow ltw, int width, int height)
     {   
         this.gr = gr;
+        ownBgr = params.getBgrColor();
+        bgr = params.isAutoBgr() ? ownBgr : params.getBgrColor();
+        if (params.colorAuto())
+            fgr = isDark(bgr) ? Color.LIGHT_GRAY : Color.DARK_GRAY;
+        else
+            fgr = params.getColor();
         if (gr == null || params.getDisplayedData() == null || params.getDisplayedData().length < 1)
             return;
         RenderingHints hints = new RenderingHints(RenderingHints.KEY_ANTIALIASING, 
@@ -789,6 +842,8 @@ public class GraphWorld  extends Geometry2D {
             drawAxes();
             drawGraphs();
         }
+        if (params.showTooltip())
+            showTooltip(params.getTooltipPosition()[0], params.getTooltipPosition()[1]);
     }
     
     public void setPhysXExtents(float physXMin, float physXMax) {
@@ -829,10 +884,6 @@ public class GraphWorld  extends Geometry2D {
         this.argName = argName;
     }
     
-    public void setBackgroundColor(Color backgroundColor)
-    {
-        this.backgroundColor = backgroundColor;
-    }
     
     public int getOrigX()
     {

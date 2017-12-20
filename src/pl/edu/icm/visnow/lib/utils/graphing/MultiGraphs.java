@@ -101,7 +101,7 @@ public class MultiGraphs extends MultiDisplay
         try {
             for (ProbeDisplay display : displays) {
                 GraphDisplay graph = (GraphDisplay) display;
-                graph.getGraph().showTooltip(ix, iy, scrX, scrY);
+//                graph.getGraph().showTooltip(ix, iy, scrX, scrY);
             }
         } catch (Exception e) {
         }

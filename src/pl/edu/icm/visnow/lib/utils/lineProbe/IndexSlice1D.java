@@ -116,23 +116,12 @@ public class IndexSlice1D extends Probe
         glyphGroup.setName("probeGroup");
         parent.setName("probeParentGroup");
     }
-
-    public IndexSlice1D(DataMappingParams mapParams)
-    {
-        this();
-        this.componentColorMap = mapParams.getColorMap0();
-    }
     
-    public IndexSlice1D(RegularField inField, DataMappingParams mapParams)
-    {
-        this(mapParams);
-        setInField(inField);
-    }
-    
-    public final void setInField(Field field)
+    public final void setInData(Field field, DataMappingParams mapParams)
     {
         if (!(field instanceof RegularField))
             return;
+        this.componentColorMap = mapParams.getColorMap0();
         inField = (RegularField)field;
         inDims = inField.getDims();
         if (params.getAxis() >= this.inField.getDimNum() || params.getAxis() < 0) 

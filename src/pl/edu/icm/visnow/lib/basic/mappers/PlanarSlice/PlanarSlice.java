@@ -239,7 +239,7 @@ public class PlanarSlice extends OutFieldVisualizationModule
                     if (parameters.get(SHOW_SLICES)  && outField != null) {
                         prepareOutputGeometry();
                         show();
-                        slicesDisplay.setDataMappingParams(outObj.getDataMappingParams());
+                       
                         outObj.addGeometry2D(slicesGeometry);
                     }
                     else {
@@ -419,15 +419,14 @@ public class PlanarSlice extends OutFieldVisualizationModule
                     for (CellSet cs : ((IrregularField)inField).getCellSets()) 
                         cs.addGeometryData(inField.getCoords(0));
                 if (inField instanceof RegularField) {
-                    indexProbe = new IndexSlice2D(dataMappingParams);
-                    indexProbe.setInField(inField);
+                    indexProbe = new IndexSlice2D();
+                    indexProbe.setInData(inField, dataMappingParams);
                     indexProbeGlyph = indexProbe.getGlyphGeometry();
                 }
-                currentProbe = geometricProbe = new BasicPlanarSlice(dataMappingParams);
-                geometricProbe.setInField(inField);
+                currentProbe = geometricProbe = new BasicPlanarSlice();
+                geometricProbe.setInData(inField, dataMappingParams);
                 geometricProbeGlyph = geometricProbe.getGlyph();
                 geometricProbe.addChangeListener(probeListener);
-//                validateParamsAndSetSmart(true);
                 
                 currentProbeGlyph = currentProbe.getGlyphGeometry();
                 probeField = currentProbe.getSliceField();

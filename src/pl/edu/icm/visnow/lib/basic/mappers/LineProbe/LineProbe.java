@@ -39,6 +39,7 @@
 
 package pl.edu.icm.visnow.lib.basic.mappers.LineProbe;
 
+import java.awt.Color;
 import java.util.ArrayList;
 import java.util.Arrays;
 import javax.media.j3d.J3DGraphics2D;
@@ -57,6 +58,8 @@ import pl.edu.icm.visnow.lib.types.VNField;
 import pl.edu.icm.visnow.lib.utils.SwingInstancer;
 import pl.edu.icm.visnow.engine.core.Parameter;
 import pl.edu.icm.visnow.engine.core.ParameterChangeListener;
+import pl.edu.icm.visnow.geometries.events.ColorEvent;
+import pl.edu.icm.visnow.geometries.events.ColorListener;
 import pl.edu.icm.visnow.geometries.events.ResizeEvent;
 import pl.edu.icm.visnow.geometries.events.ResizeListener;
 import pl.edu.icm.visnow.geometries.interactiveGlyphs.InteractiveGlyph;
@@ -116,6 +119,7 @@ public class LineProbe extends OutFieldVisualizationModule
     protected OpenBranchGroup currentProbeGlyph;
     
     protected MultiGraphs graphs = new MultiGraphs();
+    protected GraphParams graphParams = graphs.getGraphParams();
     protected GraphDisplay pickedGraph = null;
     protected int windowWidth  = 500;
     protected int windowHeight = 500;
@@ -129,6 +133,7 @@ public class LineProbe extends OutFieldVisualizationModule
             @Override
             public void draw2D(J3DGraphics2D vGraphics, LocalToWindow ltw, int w, int h)
             {
+                
                 graphs.draw2D(vGraphics, ltw, w, h);
             }
         };
@@ -137,7 +142,7 @@ public class LineProbe extends OutFieldVisualizationModule
         @Override
         public void mouseResting(MouseRestingEvent e)
         {
-            graphs.showTooltip(e.getX(), e.getY(), e.getScreenX(), e.getScreenY());
+            graphParams.setTooltipPosition(new int[]{e.getX(), e.getY()});
         }
 
         @Override
@@ -207,6 +212,25 @@ public class LineProbe extends OutFieldVisualizationModule
 
     public LineProbe()
     {
+        backGroundColorListener = new ColorListener()
+        {
+            @Override
+            public void colorChoosen(ColorEvent e) 
+            {
+                graphParams.setBgrColor(e.getSelectedColor());
+                Color ownBgr = graphParams.isAutoBgr() ? e.getSelectedColor() : graphParams.getBgrColor();
+                float[] colCmp = new float[4];
+                ownBgr.getComponents(colCmp);
+                float[] winCmp = new float[4];
+                e.getSelectedColor().getComponents(winCmp);
+                float tr = graphParams.getBgrTransparency();
+                for (int i = 0; i < 4; i++)
+                    colCmp[i] = (1 - tr) * winCmp[i] + tr * colCmp[i];
+                colCmp[3] = 1;
+                graphParams.setBgrEffectiveColor(new Color(colCmp[0], colCmp[1], colCmp[2]));
+            }
+        };
+        
         parameters.addParameterChangelistener(new ParameterChangeListener()
         {
             @Override
@@ -270,7 +294,6 @@ public class LineProbe extends OutFieldVisualizationModule
             }
         });
         
-        GraphParams graphParams = graphs.getGraphParams();
         graphParams.addParameterChangelistener(new ParameterChangeListener()
         {
             @Override
@@ -435,13 +458,15 @@ public class LineProbe extends OutFieldVisualizationModule
                 validateParamsAndSetSmart(true);
                 
                 if (inField instanceof RegularField) {
-                    indexProbe = new IndexSlice1D((RegularField)inField, dataMappingParams);
+                    indexProbe = new IndexSlice1D();
+                    indexProbe.setInData(inField, dataMappingParams);
                     indexProbe.addChangeListener(probeListener);
                     indexProbeGlyph = indexProbe.getGlyphGeometry();
                     currentProbe = indexProbe;
                 }
                 if (inField.getTrueNSpace() >= 2) {
-                    geometricProbe = new BasicLineProbe(inField, dataMappingParams);
+                    geometricProbe = new BasicLineProbe();
+                    geometricProbe.setInData(inField, dataMappingParams);
                     geometricProbeGlyph = geometricProbe.getGlyph();
                     geometricProbe.addChangeListener(probeListener);
                     currentProbe = geometricProbe;

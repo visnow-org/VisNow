@@ -205,6 +205,9 @@ public class GUI extends javax.swing.JPanel
         jLabel8 = new javax.swing.JLabel();
         colorLegendYSlider = new javax.swing.JSlider();
         presentationPanel = new javax.swing.JPanel();
+        jPanel5 = new javax.swing.JPanel();
+        fgrColorEditor = new pl.edu.icm.visnow.gui.widgets.ColorEditor();
+        autoColorBox = new javax.swing.JCheckBox();
         frameBox = new javax.swing.JCheckBox();
         fillBox = new javax.swing.JCheckBox();
         pointCloudsBox = new javax.swing.JCheckBox();
@@ -218,8 +221,6 @@ public class GUI extends javax.swing.JPanel
         xLabelField = new javax.swing.JTextField();
         jLabel2 = new javax.swing.JLabel();
         yLabelField = new javax.swing.JTextField();
-        jLabel4 = new javax.swing.JLabel();
-        fgrColorEditor = new pl.edu.icm.visnow.gui.widgets.ColorEditor();
         jPanel1 = new javax.swing.JPanel();
         jPanel3 = new javax.swing.JPanel();
         windowBbgrButton = new javax.swing.JRadioButton();
@@ -578,6 +579,64 @@ public class GUI extends javax.swing.JPanel
         presentationPanel.setName("presentationPanel"); // NOI18N
         presentationPanel.setLayout(new java.awt.GridBagLayout());
 
+        jPanel5.setBorder(javax.swing.BorderFactory.createTitledBorder("borders, labels and axes color"));
+        jPanel5.setName("jPanel5"); // NOI18N
+        jPanel5.setLayout(new java.awt.GridBagLayout());
+
+        fgrColorEditor.setBorder(javax.swing.BorderFactory.createEmptyBorder(1, 1, 1, 1));
+        fgrColorEditor.setBrightness(100);
+        fgrColorEditor.setName("fgrColorEditor"); // NOI18N
+        fgrColorEditor.addChangeListener(new javax.swing.event.ChangeListener()
+        {
+            public void stateChanged(javax.swing.event.ChangeEvent evt)
+            {
+                fgrColorEditorStateChanged(evt);
+            }
+        });
+
+        javax.swing.GroupLayout fgrColorEditorLayout = new javax.swing.GroupLayout(fgrColorEditor);
+        fgrColorEditor.setLayout(fgrColorEditorLayout);
+        fgrColorEditorLayout.setHorizontalGroup(
+            fgrColorEditorLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGap(0, 152, Short.MAX_VALUE)
+        );
+        fgrColorEditorLayout.setVerticalGroup(
+            fgrColorEditorLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGap(0, 19, Short.MAX_VALUE)
+        );
+
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 1;
+        gridBagConstraints.gridy = 0;
+        gridBagConstraints.ipadx = 104;
+        gridBagConstraints.anchor = java.awt.GridBagConstraints.NORTHWEST;
+        gridBagConstraints.insets = new java.awt.Insets(0, 11, 0, 10);
+        jPanel5.add(fgrColorEditor, gridBagConstraints);
+
+        autoColorBox.setSelected(true);
+        autoColorBox.setText("auto");
+        autoColorBox.setName("autoColorBox"); // NOI18N
+        autoColorBox.setPreferredSize(new java.awt.Dimension(120, 24));
+        autoColorBox.addActionListener(new java.awt.event.ActionListener()
+        {
+            public void actionPerformed(java.awt.event.ActionEvent evt)
+            {
+                autoColorBoxActionPerformed(evt);
+            }
+        });
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 0;
+        gridBagConstraints.weightx = 1.0;
+        jPanel5.add(autoColorBox, gridBagConstraints);
+
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 8;
+        gridBagConstraints.gridwidth = 2;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        presentationPanel.add(jPanel5, gridBagConstraints);
+
         frameBox.setText("draw frame");
         frameBox.setName("frameBox"); // NOI18N
         frameBox.addActionListener(new java.awt.event.ActionListener()
@@ -785,45 +844,6 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.insets = new java.awt.Insets(3, 9, 3, 9);
         presentationPanel.add(yLabelField, gridBagConstraints);
 
-        jLabel4.setText("<html>foreground color</html>");
-        jLabel4.setName("jLabel4"); // NOI18N
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 8;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        gridBagConstraints.insets = new java.awt.Insets(7, 8, 7, 0);
-        presentationPanel.add(jLabel4, gridBagConstraints);
-
-        fgrColorEditor.setBorder(javax.swing.BorderFactory.createEmptyBorder(1, 1, 1, 1));
-        fgrColorEditor.setBrightness(100);
-        fgrColorEditor.setName("fgrColorEditor"); // NOI18N
-        fgrColorEditor.addChangeListener(new javax.swing.event.ChangeListener()
-        {
-            public void stateChanged(javax.swing.event.ChangeEvent evt)
-            {
-                fgrColorEditorStateChanged(evt);
-            }
-        });
-
-        javax.swing.GroupLayout fgrColorEditorLayout = new javax.swing.GroupLayout(fgrColorEditor);
-        fgrColorEditor.setLayout(fgrColorEditorLayout);
-        fgrColorEditorLayout.setHorizontalGroup(
-            fgrColorEditorLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 143, Short.MAX_VALUE)
-        );
-        fgrColorEditorLayout.setVerticalGroup(
-            fgrColorEditorLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 19, Short.MAX_VALUE)
-        );
-
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 1;
-        gridBagConstraints.gridy = 8;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
-        gridBagConstraints.weightx = 1.0;
-        gridBagConstraints.insets = new java.awt.Insets(9, 0, 9, 11);
-        presentationPanel.add(fgrColorEditor, gridBagConstraints);
-
         jPanel1.setName("jPanel1"); // NOI18N
 
         javax.swing.GroupLayout jPanel1Layout = new javax.swing.GroupLayout(jPanel1);
@@ -906,7 +926,7 @@ public class GUI extends javax.swing.JPanel
         bgrColorEditor.setLayout(bgrColorEditorLayout);
         bgrColorEditorLayout.setHorizontalGroup(
             bgrColorEditorLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 98, Short.MAX_VALUE)
+            .addGap(0, 152, Short.MAX_VALUE)
         );
         bgrColorEditorLayout.setVerticalGroup(
             bgrColorEditorLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -938,6 +958,7 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.gridwidth = 2;
         gridBagConstraints.ipadx = 243;
         gridBagConstraints.anchor = java.awt.GridBagConstraints.NORTHWEST;
+        gridBagConstraints.weightx = 1.0;
         gridBagConstraints.insets = new java.awt.Insets(6, 6, 0, 6);
         jPanel3.add(bgrTransparencySlider, gridBagConstraints);
 
@@ -1158,7 +1179,7 @@ public class GUI extends javax.swing.JPanel
     }//GEN-LAST:event_setOriginButtonActionPerformed
 
     private void setTopRightButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_setTopRightButtonActionPerformed
-                if (params != null)
+        if (params != null)
             params.setUpdateTop(true);
     }//GEN-LAST:event_setTopRightButtonActionPerformed
 
@@ -1175,6 +1196,12 @@ public class GUI extends javax.swing.JPanel
             params.setYPosition(1 - verticalExtentsSlider.getLow() / 100);
         }
     }//GEN-LAST:event_verticalExtentsSliderStateChanged
+
+    private void autoColorBoxActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_autoColorBoxActionPerformed
+    {//GEN-HEADEREND:event_autoColorBoxActionPerformed
+        if (params != null)
+            params.setColorAuto(autoColorBox.isSelected());
+    }//GEN-LAST:event_autoColorBoxActionPerformed
 
     private final void updateComponentTable()
     {
@@ -1194,6 +1221,7 @@ public class GUI extends javax.swing.JPanel
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private pl.edu.icm.visnow.gui.widgets.FloatSubRangeSlider.FloatSubRangeSlider argumentRangeSlider;
     private javax.swing.JComboBox argumentSelector;
+    private javax.swing.JCheckBox autoColorBox;
     private pl.edu.icm.visnow.gui.widgets.ColorEditor bgrColorEditor;
     private javax.swing.JSlider bgrTransparencySlider;
     private javax.swing.ButtonGroup buttonGroup1;
@@ -1210,7 +1238,6 @@ public class GUI extends javax.swing.JPanel
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel2;
     private javax.swing.JLabel jLabel3;
-    private javax.swing.JLabel jLabel4;
     private javax.swing.JLabel jLabel5;
     private javax.swing.JLabel jLabel6;
     private javax.swing.JLabel jLabel7;
@@ -1219,6 +1246,7 @@ public class GUI extends javax.swing.JPanel
     private javax.swing.JPanel jPanel2;
     private javax.swing.JPanel jPanel3;
     private javax.swing.JPanel jPanel4;
+    private javax.swing.JPanel jPanel5;
     private javax.swing.JPanel jPanel7;
     private javax.swing.JPanel jPanel9;
     private javax.swing.JTabbedPane jTabbedPane1;

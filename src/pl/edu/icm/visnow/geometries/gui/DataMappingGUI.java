@@ -62,6 +62,7 @@ import pl.edu.icm.visnow.geometries.parameters.DataMappingParams;
 import pl.edu.icm.visnow.system.main.VisNow;
 import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.render.RenderEvent;
 import pl.edu.icm.visnow.gui.widgets.SectionHeader;
+import pl.edu.icm.visnow.lib.utils.VisNowCallTrace;
 import pl.edu.icm.visnow.system.swing.CustomSizePanel;
 import pl.edu.icm.visnow.system.swing.UIStyle;
 
@@ -363,6 +364,8 @@ public class DataMappingGUI extends javax.swing.JPanel
 
     public void setParams(DataMappingParams params)
     {
+//System.out.println(""+params);
+//VisNowCallTrace.trace();
         this.params = params;
         params.setGUI(this);
         redComponentPanel.setParams(params.getRedParams());
