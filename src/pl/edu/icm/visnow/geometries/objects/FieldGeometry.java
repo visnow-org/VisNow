@@ -45,6 +45,7 @@ import pl.edu.icm.visnow.geometries.events.ColorEvent;
 import pl.edu.icm.visnow.geometries.events.ColorListener;
 import pl.edu.icm.visnow.geometries.objects.generics.OpenBranchGroup;
 import pl.edu.icm.visnow.geometries.objects.generics.OpenTransformGroup;
+import pl.edu.icm.visnow.geometries.parameters.PresentationParams;
 import pl.edu.icm.visnow.geometries.parameters.TransformParams;
 import pl.edu.icm.visnow.system.main.VisNow;
 
@@ -72,6 +73,18 @@ abstract public class FieldGeometry extends DataMappedGeometryObject
     public FieldGeometry(String name)
     {
         this.name = name;
+        debug = VisNow.isDebug();
+    }
+
+    public FieldGeometry(PresentationParams presentationParams)
+    {
+        this("", presentationParams);
+    }
+
+    public FieldGeometry(String name, PresentationParams presentationParams)
+    {
+        super(name, presentationParams.getDataMappingParams());
+        transformParams = presentationParams.getTransformParams();
         debug = VisNow.isDebug();
     }
 

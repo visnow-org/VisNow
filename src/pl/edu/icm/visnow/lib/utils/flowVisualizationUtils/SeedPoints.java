@@ -57,6 +57,7 @@ import pl.edu.icm.jscic.cells.CellType;
 import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.visnow.geometries.objects.generics.OpenBranchGroup;
 import pl.edu.icm.visnow.geometries.parameters.DataMappingParams;
+import pl.edu.icm.visnow.geometries.parameters.PresentationParams;
 import pl.edu.icm.visnow.lib.gui.FieldBasedUI.SubsetGUI.SubsetParams;
 import static pl.edu.icm.visnow.lib.utils.flowVisualizationUtils.SeedPointParams.SeedPointsSelection.*;
 import pl.edu.icm.visnow.lib.utils.interpolation.FieldPosition;
@@ -113,6 +114,7 @@ public class SeedPoints
     /**
      * necessary for interactive glyph presentation
      */
+    protected PresentationParams presentationParams = null;
     protected DataMappingParams dataMappingParams;
     protected SeedPointsGUI gui;
     protected BasicPlanarSlice simplePlanarSlice;
@@ -129,12 +131,13 @@ public class SeedPoints
     
     protected OpenBranchGroup seedPointsGroup = new OpenBranchGroup();
     
-    public SeedPoints(SeedPointParams params, DataMappingParams dataMappingParams)
+    public SeedPoints(SeedPointParams params, PresentationParams presentationParams)
     {
         this.params = params;
-        this.dataMappingParams = dataMappingParams;
+        this.presentationParams = presentationParams;
+        dataMappingParams = presentationParams.getDataMappingParams();
         subsetParams = params.getSubsetParams();
-        simplePlanarSlice = new BasicPlanarSlice();
+        simplePlanarSlice = new BasicPlanarSlice(presentationParams);
         simplePlanarSlice.addChangeListener(new ChangeListener()
         {
             @Override
@@ -171,9 +174,9 @@ public class SeedPoints
         gui.setLinearSliceGUI(simpleLineProbe.getGlyphGUI());
     }
     
-    public SeedPoints(Field inField, Field auxField, SeedPointParams params, DataMappingParams dataMappingParams)
+    public SeedPoints(Field inField, Field auxField, SeedPointParams params, PresentationParams presentationParams)
     {
-        this(params, dataMappingParams);
+        this(params, presentationParams);
         this.inField = inField;
         this.auxField = auxField;
         selectSeedField();

@@ -118,7 +118,7 @@ public class FlowVisualization extends OutFieldVisualizationModule
     protected Field inField = null;
     protected Field auxField;
     protected SeedPointParams seedPointParams = new SeedPointParams();
-    protected SeedPoints seedPoints = new SeedPoints(seedPointParams, dataMappingParams);
+    protected SeedPoints seedPoints = new SeedPoints(seedPointParams, presentationParams);
 
     protected StreamlinesCore streamlines;
 

@@ -89,7 +89,6 @@ public class DataMappingGUI extends javax.swing.JPanel
     protected boolean transparencyActive = false;
     protected boolean transparencyStartNull = false;
     protected boolean simplePresentation = false;
-//    protected boolean simplePresentation = !VisNow.allowGUISwitch;
     protected BufferedImage image = null;
 
     protected boolean showNodeCellPanel = true;
@@ -364,8 +363,8 @@ public class DataMappingGUI extends javax.swing.JPanel
 
     public void setParams(DataMappingParams params)
     {
-//System.out.println(""+params);
-//VisNowCallTrace.trace();
+System.out.println("setParams "+params);
+VisNowCallTrace.trace();
         this.params = params;
         params.setGUI(this);
         redComponentPanel.setParams(params.getRedParams());
@@ -382,6 +381,8 @@ public class DataMappingGUI extends javax.swing.JPanel
     
     public final void setInData(Field inField, DataMappingParams params)
     {
+System.out.println("setInData "+params);
+VisNowCallTrace.trace();
         if (params == null || inField == null)
             return;
         boolean hasCellData = false;
@@ -413,6 +414,8 @@ public class DataMappingGUI extends javax.swing.JPanel
 
     public final void setInData(CellSet inCellSet, Field inField, DataMappingParams params)
     {
+System.out.println("setInData full "+params);
+VisNowCallTrace.trace();
         if (params == null || inCellSet == null || inField == null)
             return;
         nodeCellPanel.setVisible((inField.getSchema().getPseudoComponentSchemas().isEmpty() &&
@@ -453,7 +456,6 @@ public class DataMappingGUI extends javax.swing.JPanel
             }
         }
     }
-
 
     public TransparencyEditor getTransparencyEditor()
     {

@@ -50,7 +50,6 @@ import pl.edu.icm.jscic.cells.CellType;
 import static org.apache.commons.math3.util.FastMath.sqrt;
 import pl.edu.icm.jscic.RegularField;
 import pl.edu.icm.jscic.dataarrays.DataArray;
-import pl.edu.icm.jlargearrays.ObjectLargeArray;
 import static org.apache.commons.math3.util.FastMath.abs;
 import pl.edu.icm.visnow.engine.core.ParameterChangeListener;
 import pl.edu.icm.visnow.geometries.interactiveGlyphs.InteractiveGlyph;
@@ -63,7 +62,6 @@ import pl.edu.icm.visnow.geometries.parameters.DataMappingParams;
 import pl.edu.icm.visnow.geometries.parameters.PresentationParams;
 import pl.edu.icm.visnow.geometries.parameters.RenderingParams;
 import static pl.edu.icm.visnow.geometries.parameters.RenderingParams.*;
-import pl.edu.icm.visnow.geometries.parameters.TransformParams;
 import pl.edu.icm.visnow.lib.utils.field.subsetting.FieldSubset;
 import pl.edu.icm.visnow.lib.utils.interpolation.FieldPosition;
 import static pl.edu.icm.visnow.lib.utils.interpolation.SubsetGeometryComponents.*;
@@ -106,7 +104,7 @@ public class BasicPlanarSlice  extends Probe {
     protected boolean createFullGeometry = false;
     protected RenderingParams renderingParams = new RenderingParams();
 
-    public BasicPlanarSlice()
+    public BasicPlanarSlice(PresentationParams presentationParams)
     {
         glyph.addParameterChangelistener(new ParameterChangeListener()
         {
@@ -117,10 +115,10 @@ public class BasicPlanarSlice  extends Probe {
                 show();
             }
         });
-        
+        this.presentationParams = presentationParams;
         renderingParams.setDisplayMode(SURFACE | EDGES | POINT_CELLS);
         renderingParams.setShadingMode(GOURAUD_SHADED);
-        sliceGeometry = new IrregularFieldGeometry();
+        sliceGeometry = new IrregularFieldGeometry(presentationParams);
         createFullGeometry = true;
         probeGroup.setName("probeGroup");
         probeParentGroup.setName("probeParentGroup");
@@ -128,13 +126,6 @@ public class BasicPlanarSlice  extends Probe {
         glyph.addGeometry(probeParentGroup);
     }
 
-    public void setDataMappingParams(DataMappingParams dataMappingParams)
-    {
-        this.presentationParams = new PresentationParams(dataMappingParams, renderingParams,
-                                                         new TransformParams());
-        sliceGeometry.setPresentationParams(this.presentationParams);
-    }
-    
     protected final void updateSlice()
     {
         if (inField instanceof IrregularField) sliceIrregularField();
@@ -362,7 +353,6 @@ public class BasicPlanarSlice  extends Probe {
         if (sliceField == null || sliceField.getNNodes() == 0)
             return null;
         FieldPosition[] nodePositions = splitter.getNewNodesArray();
-        sliceField.addComponent(DataArray.create(new ObjectLargeArray(nodePositions), 1, NODE_POSITIONS));
         sliceField.addComponent(
                 DataArray.create(
                         FieldPosition.interpolateToIndices(nodePositions, dims), 
@@ -444,7 +434,7 @@ public class BasicPlanarSlice  extends Probe {
             regularInField = null;
         }
         glyph.setField(inField);
-        setDataMappingParams(dataMappingParams);
+//        setDataMappingParams(dataMappingParams);
         glyph.getParams().setAxis(2);
     }
     

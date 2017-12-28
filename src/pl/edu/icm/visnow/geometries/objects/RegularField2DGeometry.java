@@ -67,6 +67,7 @@ import pl.edu.icm.jlargearrays.LogicLargeArray;
 import pl.edu.icm.visnow.system.main.VisNow;
 import static pl.edu.icm.visnow.geometries.objects.generics.ObjectCapabilities.*;
 import static pl.edu.icm.jlargearrays.LargeArrayUtils.*;
+import pl.edu.icm.visnow.geometries.parameters.PresentationParams;
 
 /**
  *
@@ -96,10 +97,9 @@ public class RegularField2DGeometry extends RegularFieldGeometry
     protected int renderAs = NOT_RENDERED_YET, lastRender = NOT_RENDERED_YET;
     protected int textureRenderingLimit
             = Integer.parseInt(VisNow.get().getMainConfig().getProperty("visnow.continuousColorAdjustingLimit")) / 10;
-
-    public RegularField2DGeometry(String name)
+    
+    private final void init()
     {
-        super(name);
         geometries.removeAllChildren();
         geometries.addChild(surfaceShape);
         geometries.addChild(lineShape);
@@ -139,6 +139,19 @@ public class RegularField2DGeometry extends RegularFieldGeometry
                 currentColorMode = cMode;
             }
         };
+        
+    }
+
+    public RegularField2DGeometry(String name)
+    {
+        super(name);
+        init();
+    }
+
+    public RegularField2DGeometry(String name, PresentationParams presentationParams)
+    {
+        super(name, presentationParams);
+        init();
     }
 
     /**

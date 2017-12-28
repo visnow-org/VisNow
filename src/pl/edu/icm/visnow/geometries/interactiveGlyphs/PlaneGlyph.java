@@ -62,6 +62,7 @@ public class PlaneGlyph extends Glyph
     public PlaneGlyph(InteractiveGlyphParams params)
     {
         super(params);
+        reper = new Reper(params);
         type = PLANE;
         setName("plane glyph");
         visibleWidgets = U_ROT_VIS   | V_ROT_VIS   | W_ROT_VIS |
@@ -74,39 +75,22 @@ public class PlaneGlyph extends Glyph
                                   -1,  1, 0,
                                    0,  0, 0,
                                    0,  0, 1.5f};
-        glyphLines = new IndexedLineArray(6,  GeometryArray.COORDINATES | GeometryArray.COLOR_3, 6);
-        glyphLines.setCoordinateIndices(0, new int[] {0, 1, 2, 3, 4, 5});
-        glyphLines.setColorIndices(0, new int[] {0, 0, 1, 1, 2, 2});
-        glyphLines.setCapability(GeometryArray.ALLOW_COORDINATE_READ);
-        glyphLines.setCapability(GeometryArray.ALLOW_COORDINATE_WRITE);
-        glyphLines.setCapability(GeometryArray.ALLOW_COLOR_READ);
-        glyphLines.setCapability(GeometryArray.ALLOW_COLOR_WRITE);
-        glyphLines.setCoordinates(0, glyphVerts);
-        glyphLines.setColors(0, lineColors);
         glyphRects = new IndexedQuadArray(4, GeometryArray.COORDINATES, 4);
         glyphRects.setCoordinateIndices(0, new int[] {0, 1, 2, 3});
         glyphRects.setCapability(GeometryArray.ALLOW_COORDINATE_READ);
         glyphRects.setCapability(GeometryArray.ALLOW_COORDINATE_WRITE);
         glyphRects.setCoordinates(0, planeVerts);
         surfShape.setAppearance(surfApp);
-        lineShape.setAppearance(lineApp);
-        lineShape.addGeometry(glyphLines);
         surfShape.addGeometry(glyphRects);
         glyphGroup.addChild(surfShape);
-        glyphGroup.addChild(lineShape);
         currentColors = params.getCurrentColors();
-        for (int i = 0; i < 3; i++)
-            for (int j = 0; j < 3; j++)
-                lineColors[3 * i + j] = currentColors[(i + 1) % 3][j];
+        addChild(reper);
     }
     
     @Override
     public void updateColors()
     {
-        currentColors = params.getCurrentColors();
-        for (int i = 0; i < 3; i++)
-            for (int j = 0; j < 3; j++)
-                lineColors[3 * i + j] = currentColors[(i + 1) % 3][j];
+        reper.updateColors(currentColors);
     }
     
     @Override
@@ -116,21 +100,15 @@ public class PlaneGlyph extends Glyph
             float c = params.center[i];
             float u = params.scale * params.u[i];
             float v = params.scale * params.v[i];
-            float w = params.scale * params.w[i];
             
-            glyphVerts[12 + i] = c;
-            glyphVerts[15 + i] = c + 1.5f * w;
-            glyphVerts[i]      = c - u;
-            glyphVerts[3 + i]  = c + u;
-            glyphVerts[6 + i]  = c - v;
-            glyphVerts[9 + i]  = c + v;
             planeVerts[i]      = c - u - v;
             planeVerts[3 + i]  = c + u - v;
             planeVerts[6 + i]  = c + u + v;
             planeVerts[9 + i]  = c - u + v;
         }
-        glyphLines.setCoordinates(0, glyphVerts);
-        glyphLines.setColors(0, lineColors);
         glyphRects.setCoordinates(0, planeVerts);
+        float s = params.scale;
+        reper.update(params.center, .3f * s, .3f * s, .6f * s, 
+                     params.u, params.v, params.w);
     }
 }

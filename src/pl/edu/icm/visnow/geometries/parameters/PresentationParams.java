@@ -45,6 +45,7 @@ import org.apache.log4j.Logger;
 import pl.edu.icm.jscic.CellSet;
 import pl.edu.icm.jscic.DataContainer;
 import pl.edu.icm.jscic.DataContainerSchema;
+import pl.edu.icm.jscic.Field;
 import pl.edu.icm.jscic.IrregularField;
 import pl.edu.icm.jscic.RegularField;
 import pl.edu.icm.jscic.RegularFieldSchema;
@@ -71,9 +72,9 @@ public class PresentationParams
     public static final int SRF_PICK_INDICATOR = 3;
 
     protected String name = "";
-    protected DataMappingParams dataMappingParams = new DataMappingParams();
-    protected RenderingParams renderingParams = new RenderingParams();
-    protected TransformParams transformParams = new TransformParams();
+    protected DataMappingParams dataMappingParams;
+    protected RenderingParams renderingParams;
+    protected TransformParams transformParams;
     protected RegularField3DParams content3DParams = new RegularField3DParams();
 
     protected int dim = -1;
@@ -100,6 +101,9 @@ public class PresentationParams
 
     public PresentationParams()
     {
+        dataMappingParams = new DataMappingParams();
+        renderingParams = new RenderingParams();
+        transformParams = new TransformParams();
         dataMappingParams.getTransparencyParams().getComponentRange().addNull(true);
         dataMappingParams.getTransparencyParams().getComponentRange().prefereNull(true);
         dataMappingParams.getTransparencyParams().addListener(renderingParams.getTransparencyChangeListener());
@@ -109,6 +113,9 @@ public class PresentationParams
 
     public PresentationParams(String name)
     {
+        dataMappingParams = new DataMappingParams();
+        renderingParams = new RenderingParams();
+        transformParams = new TransformParams();
         setName(name);
         dataMappingParams.getTransparencyParams().getComponentRange().addNull(true);
         dataMappingParams.getTransparencyParams().getComponentRange().prefereNull(true);
@@ -249,7 +256,6 @@ public class PresentationParams
                     ui.getRenderingGUI().setFieldType(true, dim);
                     ui.setPresentationParams(thisParams);
                     ui.updateParams();
-
                 }
             });
         }
@@ -271,30 +277,32 @@ public class PresentationParams
         renderingParams.setObjectCharacteristics(field);
         field.updateCellDataSchema();
         dataMappingParams.setInData(field, field.getSchema().getCellDataSchema());
-        ArrayList<PresentationParams> tmpChildrenParams = new ArrayList<>();
-        for (int i = 0; i < field.getNCellSets(); i++) {
-            CellSet cs = field.getCellSet(i);
-            PresentationParams tParam = null;
-            for (PresentationParams childParam : childrenParams)
-                if (childParam.getName().equalsIgnoreCase(cs.getName()) &&
-                        childParam.getCellDataSchema().isCompatibleWith(cs.getSchema(), true))
-                    tParam = childParam;
-            if (tParam == null) {
-                tParam = new PresentationParams(cs.getName());
+//        if (field.getNCellSets() > 1) {
+            ArrayList<PresentationParams> tmpChildrenParams = new ArrayList<>();
+            for (int i = 0; i < field.getNCellSets(); i++) {
+                CellSet cs = field.getCellSet(i);
+                PresentationParams tParam = null;
+                for (PresentationParams childParam : childrenParams)
+                    if (childParam.getName().equalsIgnoreCase(cs.getName()) &&
+                            childParam.getCellDataSchema().isCompatibleWith(cs.getSchema(), true))
+                        tParam = childParam;
+                if (tParam == null) {
+                    tParam = new PresentationParams(cs.getName());
+                    tParam.getDataMappingParams().setInData(field, cs);
+                    dataMappingParams.addRenderEventListener(tParam.getDataMappingParams().getParentChangeListener());
+                    tParam.renderingParams.setObjectCharacteristics(cs);
+                    renderingParams.addRenderEventListener(tParam.getRenderingParams().getParentChangeListener());
+                    tParam.setParentParams(this);
+                }
+                tParam.setCellData(cs);
                 tParam.getDataMappingParams().setInData(field, cs);
-                dataMappingParams.addRenderEventListener(tParam.getDataMappingParams().getParentChangeListener());
-                tParam.renderingParams.setObjectCharacteristics(cs);
-                renderingParams.addRenderEventListener(tParam.getRenderingParams().getParentChangeListener());
-                tParam.setParentParams(this);
+                tParam.getDataMappingParams().setInDataSchemas(field.getSchema(), cs.getSchema());
+                tParam.setMappingInherited(true);
+                tParam.setRenderingInherited(true);
+                tmpChildrenParams.add(i, tParam);
             }
-            tParam.setCellData(cs);
-            tParam.getDataMappingParams().setInData(field, cs);
-            tParam.getDataMappingParams().setInDataSchemas(field.getSchema(), cs.getSchema());
-            tParam.setMappingInherited(true);
-            tParam.setRenderingInherited(true);
-            tmpChildrenParams.add(i, tParam);
-        }
-        childrenParams = tmpChildrenParams;
+            childrenParams = tmpChildrenParams;
+//        }
         if (ui != null) {
             final PresentationParams thisParams = this;
             SwingInstancer.swingRunAndWait(new Runnable()
@@ -302,13 +310,24 @@ public class PresentationParams
                 @Override
                 public void run()
                 {
+                    ui.getRenderingGUI().setFieldType(false, 3);
                     ui.setPresentationParams(thisParams);
+        System.out.println(""+dataMappingParams);
+                    ui.updateParams();
                 }
             });
         }
         active = oldActive;
         renderingParams.setActive(active);
         dataMappingParams.setActive(active);
+    }
+    
+    public void setInField(Field field)
+    {
+        if (field instanceof IrregularField)
+            setInField((IrregularField)field);
+        if (field instanceof RegularField)
+            setInField((RegularField)field);
     }
 
     public DataContainer getCellData()

@@ -172,8 +172,8 @@ public class DataMappingParams
 
     public DataMappingParams()
     {
-//System.out.println(""+this);
-//VisNowCallTrace.trace();
+System.out.println(""+this);
+VisNowCallTrace.trace();
         if (VisNow.get() != null)
             continuousColorAdjustingLimit = Integer.parseInt(VisNow.get().getMainConfig().
                                                     getProperty("visnow.continuousColorAdjustingLimit"));

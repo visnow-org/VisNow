@@ -98,6 +98,13 @@ public abstract class RegularFieldGeometry extends FieldGeometry
         geometry.addChild(transformedGeometries);
     }
 
+    public RegularFieldGeometry(String name, PresentationParams presentationParams)
+    {
+        super(name, presentationParams);
+        transformedGeometries.addChild(geometries);
+        geometry.addChild(transformedGeometries);
+    }
+
 
     /**
      * Set the value of field
@@ -229,18 +236,19 @@ public abstract class RegularFieldGeometry extends FieldGeometry
         return regularField.getDimNum();
     }
     
-    public static final RegularFieldGeometry create(RegularField field)
+    public static final RegularFieldGeometry create(RegularField field, 
+                                                    PresentationParams presentationParams)
     {
         if (field == null)
             return null;
         switch (field.getDimNum())
         {
         case 1:
-            return new  RegularField1DGeometry(field.getName());
+            return new  RegularField1DGeometry(field.getName(), presentationParams);
         case 2:
-            return new  RegularField2DGeometry(field.getName());
+            return new  RegularField2DGeometry(field.getName(), presentationParams);
         case 3:
-            return new  RegularField3DGeometry(field.getName());
+            return new  RegularField3DGeometry(field.getName(), presentationParams);
         default:
             return null;
         }

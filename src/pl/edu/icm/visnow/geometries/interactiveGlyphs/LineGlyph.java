@@ -63,56 +63,22 @@ public class LineGlyph extends Glyph
                          U_TRANS_VIS | V_TRANS_VIS | W_TRANS_VIS | 
                          SCALE_VIS   | AXES_VIS;
         params.setVisibleWidgets(visibleWidgets);
-        glyphVerts = new float[] {-.3f, -.3f,  0,
-                                   .3f, -.3f,  0,
-                                   .3f,  .3f,  0,
-                                  -.3f,  .3f,  0,
-                                     0,    0, -1,
-                                     0,    0,  1};
-        glyphLines = new IndexedLineArray(6,  GeometryArray.COORDINATES | GeometryArray.COLOR_3, 6);
-        glyphLines.setCoordinateIndices(0, new int[] {0, 1, 2, 3, 4, 5});
-        glyphLines.setColorIndices(0, new int[] {0, 0, 1, 1, 2, 2});
-        glyphLines.setCapability(GeometryArray.ALLOW_COORDINATE_READ);
-        glyphLines.setCapability(GeometryArray.ALLOW_COORDINATE_WRITE);
-        glyphLines.setCapability(GeometryArray.ALLOW_COLOR_READ);
-        glyphLines.setCapability(GeometryArray.ALLOW_COLOR_WRITE);
-        glyphLines.setCoordinates(0, glyphVerts);
-        glyphLines.setColors(0, lineColors);
-        lineShape.setAppearance(lineApp);
-        lineShape.addGeometry(glyphLines);
-        glyphGroup.addChild(lineShape);
-        currentColors = params.getCurrentColors();
-        for (int i = 0; i < 3; i++)
-            for (int j = 0; j < 3; j++)
-                lineColors[3 * i + j] = currentColors[(i + 1) % 3][j];
+        reper = new Reper(params);
+        addChild(reper);
     }
     
     @Override
     public void updateColors()
     {
-        currentColors = params.getCurrentColors();
-        for (int i = 0; i < 3; i++)
-            for (int j = 0; j < 3; j++)
-                lineColors[3 * i + j] = currentColors[(i + 1) % 3][j];
+        reper.updateColors(currentColors);
     }
     
     @Override
     public void update()
     {
-        for (int i = 0; i < 3; i++) {
-            float c = params.center[i];
-            float u = params.scale * params.u[i];
-            float v = params.scale * params.v[i];
-            float w = params.scale * params.w[i];
-            
-            glyphVerts[12 + i] = c - w;
-            glyphVerts[15 + i] = c + w;
-            glyphVerts[i]      = c - .3f * u;
-            glyphVerts[3 + i]  = c + .3f * u;
-            glyphVerts[6 + i]  = c - .3f * v;
-            glyphVerts[9 + i]  = c + .3f * v;
-        }
-        glyphLines.setCoordinates(0, glyphVerts);
-        glyphLines.setColors(0, lineColors);
+        float s = params.scale;
+        reper.update(params.center, .3f * s, .3f * s, s, 
+                     params.u, params.v, params.w);
     }
+    
 }

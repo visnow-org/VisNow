@@ -95,10 +95,27 @@ public class DataMappedGeometryObject extends GeometryObject
         addGeometry2D(colormapLegend);
     }
 
+    public DataMappedGeometryObject(DataMappingParams dataMappingParams)
+    {
+        this.dataMappingParams = dataMappingParams;
+        colormapLegend.setParams(dataMappingParams.getColormapLegendParameters());
+        dataMappingParams.getTransparencyParams().addListener(renderingParams.getTransparencyChangeListener());
+        addGeometry2D(colormapLegend);
+    }
+
     public DataMappedGeometryObject(String name)
     {
         super(name);
         dataMappingParams = new DataMappingParams();
+        colormapLegend.setParams(dataMappingParams.getColormapLegendParameters());
+        dataMappingParams.getTransparencyParams().addListener(renderingParams.getTransparencyChangeListener());
+        addGeometry2D(colormapLegend);
+    }
+    
+    public DataMappedGeometryObject(String name, DataMappingParams dataMappingParams)
+    {
+        super(name);
+        this.dataMappingParams = dataMappingParams;
         colormapLegend.setParams(dataMappingParams.getColormapLegendParameters());
         dataMappingParams.getTransparencyParams().addListener(renderingParams.getTransparencyChangeListener());
         addGeometry2D(colormapLegend);
@@ -108,6 +125,15 @@ public class DataMappedGeometryObject extends GeometryObject
     {
         super(name, timestamp);
         dataMappingParams = new DataMappingParams();
+        colormapLegend.setParams(dataMappingParams.getColormapLegendParameters());
+        dataMappingParams.getTransparencyParams().addListener(renderingParams.getTransparencyChangeListener());
+        addGeometry2D(colormapLegend);
+    }
+
+    public DataMappedGeometryObject(String name, int timestamp, DataMappingParams dataMappingParams)
+    {
+        super(name, timestamp);
+        this.dataMappingParams = dataMappingParams;
         colormapLegend.setParams(dataMappingParams.getColormapLegendParameters());
         dataMappingParams.getTransparencyParams().addListener(renderingParams.getTransparencyChangeListener());
         addGeometry2D(colormapLegend);

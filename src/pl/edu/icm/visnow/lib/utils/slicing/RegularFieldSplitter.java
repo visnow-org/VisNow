@@ -453,7 +453,6 @@ public class RegularFieldSplitter
         }
         outCS.generateDisplayData(outCoords);
         outField.addCellSet(outCS);
-        outField.addComponent(DataArray.create(new ObjectLargeArray(newNodesArray), 1, "node positions", "", null));
         return outField;
     }
 

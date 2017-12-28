@@ -144,7 +144,9 @@ public class ColorMapper
         return bc[0] << 16 | bc[1] << 8 | bc[2] | 0x7f << 24;
     }
     
-    public static byte[] modByteColorSaturationValue(float[] data, float low, float mlow, float mup, float d, boolean modSat, byte[] col)
+    public static byte[] modByteColorSaturationValue(float[] data, 
+                                                     float low, float mlow, float mup, float d, 
+                                                     boolean modSat, byte[] color)
     {
         byte[] colors = new byte[4];
         colors[3] = (byte)0xff;
@@ -160,7 +162,7 @@ public class ColorMapper
         }
         u = max(mlow, min(mup, u));
         
-        int[] c = new int[] {0xff & col[0], 0xff & col[1], 0xff & col[2]};
+        int[] c = new int[] {0xff & color[0], 0xff & color[1], 0xff & color[2]};
         if (modSat) {
             int m = 0;
             for (int i = 0; i < 3; i++)
@@ -180,9 +182,13 @@ public class ColorMapper
         return colors;
     }
     
-    public static int modIntColorSaturationValue(float[] data, float low, float mlow, float mup, float d, boolean modSat, int c0)
+    public static int modIntColorSaturationValue(float[] data, float low, float mlow, float mup, 
+                                                 float d, boolean modSat, int intColor)
     {
-        byte[] bc0 = new byte[] {(byte)(0xff & (c0 >> 16)), (byte)(0xff & (c0 >> 8)), (byte)(0xff & c0), (byte)0xff};
+        byte[] bc0 = new byte[] {(byte)(0xff & (intColor >> 16)), 
+                                 (byte)(0xff & (intColor >> 8)), 
+                                 (byte)(0xff & intColor), 
+                                 (byte)0xff};
         byte[] bc = modByteColorSaturationValue(data, low, mlow, mup, d, modSat, bc0);
         return bc[0] << 16 | bc[1] << 8 | bc[2] | 0x7f << 24;
     }

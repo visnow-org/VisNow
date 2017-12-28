@@ -73,6 +73,7 @@ abstract public class Glyph extends OpenBranchGroup
     protected IndexedLineArray glyphLines            = null;
     protected IndexedQuadArray glyphRects            = null;
     protected IndexedLineArray lines                 = null;
+    protected Reper reper;
     protected GlyphType type                         = BOX;
     protected float[] glyphVerts;
     protected float[][] currentColors = InteractiveGlyphParams.LIGHT_COLORS;

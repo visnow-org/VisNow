@@ -74,7 +74,7 @@ public abstract class OutFieldVisualizationModule extends VisualizationModule
     protected RegularField outRegularField = null;
     protected RegularFieldGeometry regularFieldGeometry;
     protected IrregularField outIrregularField = null;
-    protected IrregularFieldGeometry irregularFieldGeometry = new IrregularFieldGeometry();
+    protected IrregularFieldGeometry irregularFieldGeometry;
     protected FieldVisualizationGUI ui;
     protected OpenBranchGroup outGroup = null;
     protected LocalToWindow locToWin = null;
@@ -103,7 +103,7 @@ public abstract class OutFieldVisualizationModule extends VisualizationModule
                 setPanel(ui);
             }
         });
-        irregularFieldGeometry.setPresentationParams(presentationParams);
+        irregularFieldGeometry = new IrregularFieldGeometry(presentationParams);
         timestamp = TimeStamper.getTimestamp();
         outObj.setName("object" + timestamp);
         
@@ -174,6 +174,7 @@ public abstract class OutFieldVisualizationModule extends VisualizationModule
             fieldGeometry = irregularFieldGeometry;
         }
 
+        presentationParams.setInField(outField);
         if (outField instanceof RegularField) {
             boolean isVolumeRenderable = false;
             outIrregularField = null;
@@ -184,9 +185,8 @@ public abstract class OutFieldVisualizationModule extends VisualizationModule
                 isVolumeRenderable = true;
             }
             if (regularFieldGeometry == null || regularFieldGeometry.getDimension() != dimCount)
-                regularFieldGeometry = RegularFieldGeometry.create(outRegularField);
+                regularFieldGeometry = RegularFieldGeometry.create(outRegularField, presentationParams);
             regularFieldGeometry.setIgnoreUpdate(true);
-            presentationParams.setInField(outRegularField);
             if (!presentationParamString.isEmpty()) 
                 presentationParams.restorePassivelyValuesFrom(presentationParamString);
             regularFieldGeometry.setFieldDisplayParams(presentationParams);
@@ -197,6 +197,7 @@ public abstract class OutFieldVisualizationModule extends VisualizationModule
                         ((RegularField3DGeometry)regularFieldGeometry).getLightDirectionListener();
             fieldGeometry = regularFieldGeometry;
         }
+            
 //        if (!presentationParamString.isEmpty()) presentationParams.restorePassivelyValuesFrom(presentationParamString);
 
         SwingInstancer.swingRunAndWait(new Runnable()

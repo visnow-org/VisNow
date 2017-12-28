@@ -41,7 +41,6 @@
 package pl.edu.icm.visnow.geometries.interactiveGlyphs;
 
 import javax.media.j3d.GeometryArray;
-import javax.media.j3d.IndexedLineArray;
 import javax.media.j3d.IndexedTriangleStripArray;
 import static pl.edu.icm.visnow.geometries.interactiveGlyphs.InteractiveGlyph.GlyphType.SPHERE;
 import static pl.edu.icm.visnow.geometries.interactiveGlyphs.InteractiveGlyphParams.*;
@@ -66,18 +65,10 @@ public class SphereGlyph extends Glyph
     protected static boolean templateCreated = false;
     protected static IndexedTriangleStripArray surf;
     
-    protected float[] glyphReperVerts = new float[18];
-
-    protected float[] reperVerts = {-1.1f,  0,     0,
-                                     1.1f,  0,     0,
-                                     0,    -1.1f,  0,
-                                     0,     1.1f,  0,
-                                     0,     0,    -1.1f,
-                                     0,     0,     1.1f};
-    
     public SphereGlyph(InteractiveGlyphParams params)
     {
         super(params);
+        reper = new Reper(params);
         type = SPHERE;
         setName("sphere glyph");
         visibleWidgets = U_ROT_VIS   | V_ROT_VIS   | W_ROT_VIS | RADIUS_VIS |
@@ -180,41 +171,16 @@ public class SphereGlyph extends Glyph
         surfShape.setAppearance(surfApp);
         surfShape.addGeometry(surf);
 
-        for (int i = 0; i < 3; i++) {
-            float c = params.center[i];
-            float u = params.scale * params.u[i];
-            float v = params.scale * params.v[i];
-            float w = params.scale * params.w[i];
-            
-            glyphReperVerts[     i] = c - u;
-            glyphReperVerts[ 3 + i] = c + u;
-            
-            glyphReperVerts[ 6 + i] = c - v;
-            glyphReperVerts[ 9 + i] = c + v;
-            
-            glyphReperVerts[12 + i] = c - w;
-            glyphReperVerts[15 + i] = c + w;
-        }
-        glyphLines = new IndexedLineArray(6,  GeometryArray.COORDINATES | GeometryArray.COLOR_3, 6);
-        glyphLines.setCoordinateIndices(0, new int[] {0, 1, 2, 3, 4, 5});
-        glyphLines.setColorIndices(0, new int[] {1, 1, 2, 2, 0, 0});
-        glyphLines.setCapability(GeometryArray.ALLOW_COORDINATE_READ);
-        glyphLines.setCapability(GeometryArray.ALLOW_COORDINATE_WRITE);
-        glyphLines.setCapability(GeometryArray.ALLOW_COLOR_READ);
-        glyphLines.setCapability(GeometryArray.ALLOW_COLOR_WRITE);
-        glyphLines.setCoordinates(0, glyphReperVerts);
-        glyphLines.setColors(0, lineColors);
-        lineShape.setAppearance(lineApp);
-        lineShape.addGeometry(glyphLines);
         glyphVerts = new float[12 * LOD * LOD];
         glyphGroup.addChild(surfShape);
         glyphGroup.addChild(lineShape);
+        addChild(reper);
     }
     
     @Override
     public void update()
     {   
-        float s = params.scale;
+        float s = .3f * params.scale;
         float r = params.radius;
         for (int i = 0; i < 3; i++) {
             float c = params.center[i];
@@ -222,23 +188,8 @@ public class SphereGlyph extends Glyph
                 glyphVerts[i + j] = r * templateVerts[i + j] + c;
         }
         surf.setCoordinates(0, glyphVerts);
-        for (int i = 0; i < 3; i++) {
-            float c = params.center[i];
-            float u = s * params.u[i];
-            float v = s * params.v[i];
-            float w = s * params.w[i];
-            
-            glyphReperVerts[     i] = c - u;
-            glyphReperVerts[ 3 + i] = c + u;
-            
-            glyphReperVerts[ 6 + i] = c - v;
-            glyphReperVerts[ 9 + i] = c + v;
-            
-            glyphReperVerts[12 + i] = c - w;
-            glyphReperVerts[15 + i] = c + w;
-        }
-        glyphLines.setCoordinates(0, glyphReperVerts);
-        glyphLines.setColors(0, lineColors);
+        reper.update(params.center, s, s, s, 
+                     params.u, params.v, params.w);
     }
     
     public void print()

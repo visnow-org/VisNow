@@ -423,7 +423,7 @@ public class PlanarSlice extends OutFieldVisualizationModule
                     indexProbe.setInData(inField, dataMappingParams);
                     indexProbeGlyph = indexProbe.getGlyphGeometry();
                 }
-                currentProbe = geometricProbe = new BasicPlanarSlice();
+                currentProbe = geometricProbe = new BasicPlanarSlice(presentationParams);
                 geometricProbe.setInData(inField, dataMappingParams);
                 geometricProbeGlyph = geometricProbe.getGlyph();
                 geometricProbe.addChangeListener(probeListener);

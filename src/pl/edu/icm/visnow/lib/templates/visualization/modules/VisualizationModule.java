@@ -75,12 +75,12 @@ public abstract class VisualizationModule extends ModuleCore implements RenderWi
     
     public static OutputEgg geometryOutput = new OutputEgg("outObj", VNGeometryObject.class, 1);
     
-    protected GeometryObject2DStruct outObj2DStruct = new GeometryObject2DStruct();
-    protected DataMappedGeometryObject outObj = new DataMappedGeometryObject();
-    protected GeometryParent parent = null;
     protected PresentationParams presentationParams = new PresentationParams();
     protected DataMappingParams dataMappingParams = presentationParams.getDataMappingParams();
     protected RenderingParams renderingParams = presentationParams.getRenderingParams();
+    protected GeometryObject2DStruct outObj2DStruct = new GeometryObject2DStruct();
+    protected DataMappedGeometryObject outObj = new DataMappedGeometryObject(dataMappingParams);
+    protected GeometryParent parent = null;
     protected BufferedImage textureImage = null;
     protected int timestamp = 0;
     protected Color bgrColor = Color.BLACK;

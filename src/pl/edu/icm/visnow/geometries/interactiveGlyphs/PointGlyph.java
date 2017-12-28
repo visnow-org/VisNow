@@ -53,9 +53,6 @@ import static pl.edu.icm.visnow.geometries.interactiveGlyphs.InteractiveGlyphPar
  */
 public class PointGlyph extends Glyph
 {
-    protected float[] reperVerts = {-1,  0,  0,  1,  0,  0,
-                                     0, -1,  0,  0,  1,  0,
-                                     0,  0, -1,  0,  0,  1};
     
     public PointGlyph(InteractiveGlyphParams params)
     {
@@ -65,40 +62,16 @@ public class PointGlyph extends Glyph
         visibleWidgets = U_ROT_VIS   | V_ROT_VIS   | W_ROT_VIS |
                          U_TRANS_VIS | V_TRANS_VIS | W_TRANS_VIS | 
                          SCALE_VIS;
-        glyphVerts = new float[18];
+        reper = new Reper(params);
+        addChild(reper);
         params.setVisibleWidgets(visibleWidgets);
-        glyphLines = new IndexedLineArray(6,  GeometryArray.COORDINATES | GeometryArray.COLOR_3, 6);
-        glyphLines.setCoordinateIndices(0, new int[] {0, 1, 2, 3, 4, 5});
-        glyphLines.setColorIndices(0, new int[] {1, 1, 2, 2, 0, 0});
-        glyphLines.setCapability(GeometryArray.ALLOW_COORDINATE_READ);
-        glyphLines.setCapability(GeometryArray.ALLOW_COORDINATE_WRITE);
-        glyphLines.setCapability(GeometryArray.ALLOW_COLOR_READ);
-        glyphLines.setCapability(GeometryArray.ALLOW_COLOR_WRITE);
-        update();
-        glyphLines.setColors(0, lineColors);
-        lineShape.setAppearance(lineApp);
-        lineShape.addGeometry(glyphLines);
-        glyphGroup.addChild(surfShape);
-        glyphGroup.addChild(lineShape);
     }
     
     @Override
     public final void update()
     {   
-        for (int i = 0; i < 3; i++) {
-            float c = params.center[i];
-            float u = params.scale * params.u[i];
-            float v = params.scale * params.v[i];
-            float w = params.scale * params.w[i];
-            
-            glyphVerts[12 + i] = c - w;
-            glyphVerts[15 + i] = c + w;
-            glyphVerts[i]      = c - u;
-            glyphVerts[3 + i]  = c + u;
-            glyphVerts[6 + i]  = c - v;
-            glyphVerts[9 + i]  = c + v;
-        }
-        glyphLines.setCoordinates(0, glyphVerts);
-        glyphLines.setColors(0, lineColors);
+        float s = .3f * params.scale;
+        reper.update(params.center, s, s, s, 
+                     params.u, params.v, params.w);
     }
 }

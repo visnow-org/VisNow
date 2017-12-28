@@ -99,7 +99,7 @@ public class PresentationGUI extends javax.swing.JPanel
 
     public void setPresentationParams(PresentationParams params)
     {
-        if (params == null)
+        if (params == null || this.params == params)
             return;
         this.params = params;
         this.params.setGUI(this);
