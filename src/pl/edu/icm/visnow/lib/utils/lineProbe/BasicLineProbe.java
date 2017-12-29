@@ -664,6 +664,11 @@ public class BasicLineProbe extends Probe
         return probeParentGroup;
     }
     
+    public float[] getPlaneCenter()
+    {
+        return center;
+    }
+    
     public void updateCurrentProbeGeometry()
     {
         if (sliceField == null)

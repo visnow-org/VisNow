@@ -616,6 +616,13 @@ public class IndexSlice1D extends Probe
         lastAxis = axis;
     }
     
+    public float[] getPlaneCenter()
+    {
+        float[] startPoint = new float[3];
+        System.arraycopy(outCoords.getData(), 0, startPoint, 0, 3);
+        return startPoint;
+    }
+    
     public void hide()
     {
         if (glyphGroup != null) 

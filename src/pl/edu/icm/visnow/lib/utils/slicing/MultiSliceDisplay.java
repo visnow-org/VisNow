@@ -98,8 +98,7 @@ public class MultiSliceDisplay extends MultiDisplay
         
     }
     
-    public void addDisplay(Field field, DataMappingParams dataMappingParams,
-                           float[] planeCenter, float[] planeX, float[] planeY)
+    public void addDisplay(Field field, float[] planeCenter, float[] planeX, float[] planeY)
     {
         if (field != null &&
             (probesPosition != TOP && probesPosition != BOTTOM || displays.size() * 180 < windowWidth) &&
@@ -182,7 +181,7 @@ public class MultiSliceDisplay extends MultiDisplay
     
     public void updateDataMaps()
     {
-        System.out.println(""+dataMappingParams);
+//        System.out.println(""+dataMappingParams);
         for (ProbeDisplay probeDisplay : displays) 
             ((SliceDisplay) probeDisplay).updateImage(dataMappingParams);
     }

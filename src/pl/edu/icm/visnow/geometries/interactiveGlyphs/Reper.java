@@ -71,9 +71,9 @@ public class Reper extends OpenBranchGroup
         glyphLines.setCoordinateIndices(0, new int[] {0,  1,  2,  3,  1,  4, 
                                                       5,  6,  7,  8,  6,  9,
                                                      10, 11, 12, 13, 11, 14});
-        glyphLines.setColorIndices(0, new int[] {0, 0, 0, 0, 0, 
-                                                 1, 1, 1, 1, 1, 
-                                                 2, 2, 2, 2, 2});
+        glyphLines.setColorIndices(0, new int[] {0, 0, 0, 0, 0, 0, 
+                                                 1, 1, 1, 1, 1, 1, 
+                                                 2, 2, 2, 2, 2, 2});
         glyphLines.setCapability(GeometryArray.ALLOW_COORDINATE_READ);
         glyphLines.setCapability(GeometryArray.ALLOW_COORDINATE_WRITE);
         glyphLines.setCapability(GeometryArray.ALLOW_COLOR_READ);
@@ -104,9 +104,9 @@ public class Reper extends OpenBranchGroup
             float w = scale * ww[i];
             glyphVerts[s + i]       = c - u;
             glyphVerts[s + 3 + i]   = c + u;
-            glyphVerts[s + 6 + i]   = c + .8f * u + .1f * v;
-            glyphVerts[s + 9 + i]   = c + .8f * u - .05f * v - t * w;
-            glyphVerts[s + 12 + i]  = c + .8f * u - .05f * v + t * w;
+            glyphVerts[s + 6 + i]   = c + .85f * u + .07f * v;
+            glyphVerts[s + 9 + i]   = c + .85f * u - .035f * v - t * w;
+            glyphVerts[s + 12 + i]  = c + .85f * u - .035f * v + t * w;
         }
     }
     

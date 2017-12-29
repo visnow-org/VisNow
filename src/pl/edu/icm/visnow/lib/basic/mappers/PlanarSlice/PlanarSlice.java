@@ -202,13 +202,11 @@ public class PlanarSlice extends OutFieldVisualizationModule
                         return;
                     if (currentProbe == geometricProbe)
                         slicesDisplay.addDisplay(probeField, 
-                                                 dataMappingParams,
                                                  currentProbe.getPlaneCenter(),            
                                                  currentProbe.getPlaneX(),
                                                  currentProbe.getPlaneY());
                     else
                         slicesDisplay.addDisplay(indexProbe.getRegularSliceField(), 
-                                                 dataMappingParams,
                                                  currentProbe.getPlaneCenter(),            
                                                  currentProbe.getPlaneX(),
                                                  currentProbe.getPlaneY());
@@ -248,6 +246,9 @@ public class PlanarSlice extends OutFieldVisualizationModule
                             outObj.addNode(currentProbeGlyph);
                         outObj.addNode(slicesDisplay.getParentSlicesGroup());
                     }
+                    slicesDisplay.setDataMappingParams(ui.getPresentationGUI().
+                                                          getDataMappingGUI().
+                                                          getDataMappingParams());
                     break;
                 case SLICE_POSITION_STRING:
                     slicesDisplay.setProbesPosition(parameters.get(SLICE_POSITION));

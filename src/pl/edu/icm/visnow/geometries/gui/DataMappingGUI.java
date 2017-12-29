@@ -363,8 +363,6 @@ public class DataMappingGUI extends javax.swing.JPanel
 
     public void setParams(DataMappingParams params)
     {
-System.out.println("setParams "+params);
-VisNowCallTrace.trace();
         this.params = params;
         params.setGUI(this);
         redComponentPanel.setParams(params.getRedParams());
@@ -381,8 +379,6 @@ VisNowCallTrace.trace();
     
     public final void setInData(Field inField, DataMappingParams params)
     {
-System.out.println("setInData "+params);
-VisNowCallTrace.trace();
         if (params == null || inField == null)
             return;
         boolean hasCellData = false;
@@ -414,8 +410,6 @@ VisNowCallTrace.trace();
 
     public final void setInData(CellSet inCellSet, Field inField, DataMappingParams params)
     {
-System.out.println("setInData full "+params);
-VisNowCallTrace.trace();
         if (params == null || inCellSet == null || inField == null)
             return;
         nodeCellPanel.setVisible((inField.getSchema().getPseudoComponentSchemas().isEmpty() &&

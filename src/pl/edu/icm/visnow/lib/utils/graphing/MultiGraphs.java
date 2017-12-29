@@ -77,6 +77,27 @@ public class MultiGraphs extends MultiDisplay
         }
     }
     
+    public void addDisplay(IrregularField field, float[] center)
+    {
+        if (field != null &&
+            (probesPosition != TOP && probesPosition != BOTTOM || displays.size() * 180 < windowWidth) &&
+            (probesPosition != LEFT && probesPosition != RIGHT || displays.size() * 180 < windowHeight)) {
+            GraphDisplay grDisp = new GraphDisplay(field, graphParams, center);
+            grDisp.setProbesPosition(probesPosition);
+            grDisp.setPointerLine(pointerLine);
+            selection = grDisp;
+            displays.add(grDisp);
+            updateValueRanges();
+        }
+        for (ProbeDisplay display : displays) {
+            GraphDisplay grDisp = (GraphDisplay) display;
+            grDisp.getGraph().setExtremeValues(minima, maxima);
+            grDisp.getGraph().updateDisplayedArguments();
+            grDisp.getGraph().updateDisplayedValues();
+        }
+        
+    }
+    
     public GraphDisplay pickedDisplay(int ix, int iy)
     {
         for (ProbeDisplay display : displays) {

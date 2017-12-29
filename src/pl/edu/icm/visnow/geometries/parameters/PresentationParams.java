@@ -312,7 +312,7 @@ public class PresentationParams
                 {
                     ui.getRenderingGUI().setFieldType(false, 3);
                     ui.setPresentationParams(thisParams);
-        System.out.println(""+dataMappingParams);
+//        System.out.println(""+dataMappingParams);
                     ui.updateParams();
                 }
             });

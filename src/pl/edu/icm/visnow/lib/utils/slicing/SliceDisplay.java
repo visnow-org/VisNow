@@ -186,6 +186,54 @@ public class SliceDisplay extends ProbeDisplay
         }
     }
     
+    
+    @Override
+    public void updateScreenCoords(LocalToWindow ltw)
+    {
+        int[] screenOrigin = new int[2];
+        int[] screenEndU = new int[2];
+        int[] screenEndV = new int[2];
+        int[] screenEndUV = new int[2];
+        float[] corner = new float[3];
+        int[] tmp = new int[2];
+        for (int i = 0; i < crds.length / 3; i++) {
+            System.arraycopy(crds, 3 * i, corner, 0, 3);
+            ltw.transformPt(corner, tmp);
+            switch (i) {
+                case 0:
+                   System.arraycopy(tmp, 0, screenOrigin, 0, 2); 
+                   System.arraycopy(tmp, 0, screenHandle, 0, 2); 
+                case 1:
+                   System.arraycopy(tmp, 0, screenEndU, 0, 2); 
+                case 2:
+                   System.arraycopy(tmp, 0, screenEndV, 0, 2); 
+                case 3:
+                   System.arraycopy(tmp, 0, screenEndUV, 0, 2); 
+            }
+        }
+        for (int i = 0; i < 4; i++) {
+            switch (probesPosition) {
+            case TOP:
+            case AT_POINT:
+                if (tmp[1] < screenHandle[1])
+                    System.arraycopy(tmp, 0, screenHandle, 0, 2);
+                break;
+            case BOTTOM:
+                if (tmp[1] > screenHandle[1])
+                    System.arraycopy(tmp, 0, screenHandle, 0, 2);
+                break;
+            case RIGHT:
+                if (tmp[0] > screenHandle[0])
+                    System.arraycopy(tmp, 0, screenHandle, 0, 2);
+                break;
+            case LEFT:
+                if (tmp[0] < screenHandle[0])
+                    System.arraycopy(tmp, 0, screenHandle, 0, 2);
+                break;
+            }
+        }
+    }
+    
     public SliceDisplay(Field fld, DataMappingParams dataMappingParams,
                         float[] planeCenter, float[] planeX, float[] planeY,
                         int resolution)

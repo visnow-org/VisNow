@@ -35,6 +35,22 @@ public class GraphDisplay extends ProbeDisplay
         cornerCoords = new float[6];
     }
     
+    public GraphDisplay(IrregularField fld, GraphParams graphParams, float[] center)
+    {
+        int nNodes = (int)fld.getNNodes();
+        float[] c = fld.getCoords(0).getData();
+        crds = new float[6];
+        System.arraycopy(c, 0, crds, 0, 3);
+        System.arraycopy(c, 3 * (nNodes -1), crds, 3, 3);
+        this.fld = fld;
+        graph = new GraphWorld(graphParams);
+        graph.setComputeOrig(false);
+        graph.setInField(fld);
+        this.graphParams = graphParams;
+        cornerCoords = new float[6];
+        System.arraycopy(center, 0, this.center, 0, 3);
+    }
+    
     public void setGraphParams(GraphParams graphParams) {
         this.graphParams = graphParams;
     }
@@ -88,10 +104,12 @@ public class GraphDisplay extends ProbeDisplay
     public void draw(J3DGraphics2D gr, LocalToWindow ltw, int width, int height, boolean selected)
         {
         gr.setTransform(new AffineTransform());
-        gr.setStroke(new BasicStroke(1));
-        
+        gr.setStroke(new BasicStroke(graphParams.getLineWidth()));
         gr.setColor(selected ? Color.RED : graphParams.getColor());
-        gr.setStroke(new BasicStroke(2));
+        int[] tmp = new int[2];
+        ltw.transformPt(center, tmp);
+        gr.drawLine(tmp[0] - 3, tmp[1], tmp[0] + 3, tmp[1]);
+        gr.drawLine(tmp[0], tmp[1] - 3, tmp[0], tmp[1] + 3);
         gr.drawLine(screenHandle[0] + probeOffset[0], screenHandle[1] - probeOffset[1], 
                     screenHandle[0],                  screenHandle[1]);
         gr.setColor(graphParams.getColor());
@@ -104,8 +122,8 @@ public class GraphDisplay extends ProbeDisplay
                              float scale, int index, int ix, int iy, boolean selected)
     {
         int anchorX = 0, anchorY = 0;
+        gr.setStroke(new BasicStroke(graphParams.getLineWidth()));
         gr.setColor(selected ? Color.RED : graphParams.getColor());
-        gr.setStroke(new BasicStroke(2));
         int[] graphRect = graph.getBackgroundDims();
         switch (probesPosition) {
             case TOP:
@@ -132,9 +150,11 @@ public class GraphDisplay extends ProbeDisplay
             gr.drawString(""+index, anchorX - 10, anchorY + 18);
             gr.drawString(""+index, screenHandle[0], screenHandle[1]);
         }
+        int[] tmp = new int[2];
+        ltw.transformPt(center, tmp);
+        gr.drawLine(tmp[0] - 5, tmp[1], tmp[0] + 5, tmp[1]);
+        gr.drawLine(tmp[0], tmp[1] - 5, tmp[0], tmp[1] + 5);
         gr.setColor(graphParams.getColor());
-        gr.setColor(Color.WHITE);
-        gr.setStroke(new BasicStroke(1));
         graph.setOrig(ix, iy);
         graph.draw2D(gr, ltw, width, height);
     }
