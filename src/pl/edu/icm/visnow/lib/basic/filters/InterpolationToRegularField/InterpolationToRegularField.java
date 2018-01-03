@@ -440,7 +440,7 @@ public class InterpolationToRegularField extends OutFieldVisualizationModule
                 interpolator.setResolution(res);
             }
             interpolator.prepareInterpolation();
-            interpolator.updateOutField();
+            interpolator.update();
             outRegularField = interpolator.getOutRegularField();
             setOutputValue("outField", new VNRegularField(outRegularField));
             outField = outRegularField;

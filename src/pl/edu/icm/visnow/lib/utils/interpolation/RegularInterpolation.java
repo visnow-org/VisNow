@@ -62,14 +62,15 @@ import pl.edu.icm.visnow.system.main.VisNow;
  */
 public class RegularInterpolation
 {
-    private Field inField;
+    public static final int COMPUTE_OUTPUT = 1;
+    public static final int COMPUTE_POSITIONS = 2;
+    private final Field inField;
     private float[] boxVerts;
-    private int trueDim;
+    private final int trueDim;
     private int[] outDims;
     private float[][] outAffine;
     private float[][] outInvAffine;
     private RegularField outRegularField;
-    private float[][] extents;
     protected float[] inCoords = null;
     protected float[] recomputedCoords = null;
     
@@ -78,7 +79,9 @@ public class RegularInterpolation
     protected int resolution0 = 100;
     protected int resolution1 = 100;
     protected int resolution2 = 100;
+    protected int computeExtent = COMPUTE_OUTPUT;
     protected LogicLargeArray valid;
+    protected FieldPosition[] result;
     private final int nThreads = VisNow.availableProcessors();
 
     public RegularInterpolation(Field inField)
@@ -98,6 +101,13 @@ public class RegularInterpolation
             inExt[0][0], inExt[1][1], inExt[1][2], 
             inExt[1][0], inExt[1][1], inExt[1][2], 
         };
+    }
+    
+    
+    public RegularInterpolation(Field inField, int computeExtent)
+    {
+        this(inField);
+        this.computeExtent = computeExtent;
     }
 
     public void setBoxVerts(float[] boxVerts)
@@ -193,6 +203,7 @@ public class RegularInterpolation
             if (maxExt < boxEdges[i])
                 maxExt = boxEdges[i];
         }
+        int outNNodes = 1;
         if (globalResolution) {
             float delta = maxExt / (resolution - 1);
             for (int i = 0; i < trueDim; i++)
@@ -207,11 +218,15 @@ public class RegularInterpolation
                 outDims[i] = max(2, (int) (invDelta[i] * (ext[1][i] - ext[0][i])));
             }
         }
+        for (int i = 0; i < outDims.length; i++)
+            outNNodes *= outDims[i];
         for (int i = 0; i < trueDim; i++)
             for (int j = 0; j < 3; j++)
                 outAffine[i][j] /= (outDims[i] - 1);
         outRegularField = new RegularField(outDims);
         outRegularField.setAffine(outAffine);
+        if ((computeExtent & COMPUTE_POSITIONS) != 0)
+            result = new FieldPosition[outNNodes];
         outInvAffine = outRegularField.getInvAffine();
 
         Thread[] workThreads = new Thread[nThreads];
@@ -227,8 +242,8 @@ public class RegularInterpolation
         valid = new LogicLargeArray(outRegularField.getNNodes(), false);
     }
     
-    protected ProcessSimplex processor; 
-
+    
+    protected ProcessSimplex processor;
     class UpdateRegularFieldPart implements Runnable
     {
 
@@ -271,7 +286,7 @@ public class RegularInterpolation
         }
     }
 
-    private void updateOutField(RegularField inField)
+    private void update(RegularField inField)
     {
         int[] inDims = inField.getDims();
         long nOut = 1, nIn = 1;
@@ -279,32 +294,37 @@ public class RegularInterpolation
             nIn *= (inDims[i] - 1);
             nOut *= outDims[i];
         }
-        
         int nNumDArrays = 0;
-        for (int i = 0; i < inField.getNComponents(); i++)
-            if (inField.getComponent(i).isNumeric())
-                nNumDArrays += 1;
-        LargeArray[][] inData = new LargeArray[nNumDArrays][];
-        FloatLargeArray[][] outData = new FloatLargeArray[nNumDArrays][];
-        int[] indices = new int[nNumDArrays];
-        int[] vlens = new int[nNumDArrays]; 
-        int jComponent = 0;
-        for (int iComponent = 0; iComponent < inField.getNComponents(); iComponent++)
-            if (inField.getComponent(iComponent).isNumeric()) {
-                DataArray da = inField.getComponent(iComponent);
-                indices[iComponent] = iComponent;
-                vlens[iComponent] = da.getVectorLength();
-                inData[iComponent] = new LargeArray[da.getNFrames()];
-                outData[iComponent] = new FloatLargeArray[da.getNFrames()];
-                for (int iTimeStep = 0; iTimeStep < da.getNFrames(); iTimeStep++) {
-                    inData[jComponent][iTimeStep] = da.getTimeData().getValues().get(iTimeStep);
-                    outData[jComponent][iTimeStep] = new FloatLargeArray(vlens[iComponent] * nOut);
+        LargeArray[][] inData = null;
+        FloatLargeArray[][] outData = null;
+        int[] vlens = null;
+        int[] indices = null;
+        if ((computeExtent & COMPUTE_OUTPUT) != 0) {
+            for (int i = 0; i < inField.getNComponents(); i++)
+                if (inField.getComponent(i).isNumeric())
+                    nNumDArrays += 1;
+            inData = new LargeArray[nNumDArrays][];
+            outData = new FloatLargeArray[nNumDArrays][];
+            indices = new int[nNumDArrays];
+            vlens = new int[nNumDArrays]; 
+            int jComponent = 0;
+            for (int iComponent = 0; iComponent < inField.getNComponents(); iComponent++)
+                if (inField.getComponent(iComponent).isNumeric()) {
+                    DataArray da = inField.getComponent(iComponent);
+                    indices[iComponent] = iComponent;
+                    vlens[iComponent] = da.getVectorLength();
+                    inData[iComponent] = new LargeArray[da.getNFrames()];
+                    outData[iComponent] = new FloatLargeArray[da.getNFrames()];
+                    for (int iTimeStep = 0; iTimeStep < da.getNFrames(); iTimeStep++) {
+                        inData[jComponent][iTimeStep] = da.getTimeData().getValues().get(iTimeStep);
+                        outData[jComponent][iTimeStep] = new FloatLargeArray(vlens[iComponent] * nOut);
+                    }
+                    jComponent += 1;
                 }
-                jComponent += 1;
-            }
-        
+        }
         processor = new ProcessSimplex(outDims, recomputedCoords, nNumDArrays, 
-                                       vlens, inData, outData, valid);
+                                       vlens, inData, outData, 
+                                       valid, result, computeExtent);
         Thread[] workThreads = new Thread[nThreads];
         for (int iThread = 0; iThread < nThreads; iThread++)
             workThreads[iThread] = new Thread(new UpdateRegularFieldPart(nIn, nThreads, iThread, inField));
@@ -316,27 +336,27 @@ public class RegularInterpolation
             } catch (InterruptedException e) {
             }
 
-        for (int iDataArray = 0; iDataArray < nNumDArrays; iDataArray++) {
-            DataArray data = inField.getComponent(indices[iDataArray]);
-            int veclen = data.getVectorLength();
-            TimeData outTimeData = new TimeData(DataArrayType.FIELD_DATA_FLOAT);
-            DataArray outDa = DataArray.create(DataArrayType.FIELD_DATA_FLOAT, nOut, veclen, data.getName(), 
-                                               data.getUnit(), data.getUserData());
-            for (int iStep = 0; iStep < data.getNFrames(); iStep++) 
-                outTimeData.setValue(outData[iDataArray][iStep], data.getTime(iStep));
-            outDa.setPreferredRanges(data.getPreferredMinValue(),     data.getPreferredMaxValue(), 
-                                     data.getPreferredPhysMinValue(), data.getPreferredPhysMaxValue());
-            outDa.setTimeData(outTimeData);
-            outRegularField.addComponent(outDa);
+        if ((computeExtent & COMPUTE_OUTPUT) != 0) {
+            for (int iDataArray = 0; iDataArray < nNumDArrays; iDataArray++) {
+                DataArray data = inField.getComponent(indices[iDataArray]);
+                int veclen = data.getVectorLength();
+                TimeData outTimeData = new TimeData(DataArrayType.FIELD_DATA_FLOAT);
+                DataArray outDa = DataArray.create(DataArrayType.FIELD_DATA_FLOAT, nOut, veclen, data.getName(), 
+                                                   data.getUnit(), data.getUserData());
+                for (int iStep = 0; iStep < data.getNFrames(); iStep++) 
+                    outTimeData.setValue(outData[iDataArray][iStep], data.getTime(iStep));
+                outDa.setPreferredRanges(data.getPreferredMinValue(),     data.getPreferredMaxValue(), 
+                                         data.getPreferredPhysMinValue(), data.getPreferredPhysMaxValue());
+                outDa.setTimeData(outTimeData);
+                outRegularField.addComponent(outDa);
+            }
+            outRegularField.setMask(valid, 0);
+            outRegularField.setCurrentTime(inField.getCurrentTime());
         }
-        outRegularField.setMask(valid, 0);
-//        outRegularField.setExtents(extents, false);
-        outRegularField.setCurrentTime(inField.getCurrentTime());
     }
 
     class UpdateIrregularFieldPart implements Runnable
     {
-
         int from;
         int to;
         int[] nodes;
@@ -374,47 +394,38 @@ public class RegularInterpolation
         }
     }
 
-    private void updateOutField(IrregularField inField)
+    private void update(IrregularField inField)
     {
         int nNumDArrays = 0;
+        int nNumNodeDataArrays = 0;
         nNumDArrays = 0;
         long nOut = 1;
         for (int i = 0; i < outDims.length; i++) 
             nOut *= outDims[i];
-        for (int i = 0; i < inField.getNComponents(); i++)
-            if (inField.getComponent(i).isNumeric())
-                nNumDArrays += 1;
-        int nNumNodeDataArrays = nNumDArrays;
-        boolean cellDataInterpolable = inField.getNCellSets() == 1 && inField.getCellSet(0).getNComponents() > 0;
-        if (cellDataInterpolable) {
-            CellSet cs = inField.getCellSet(0);
-            for (int i = 0; i < cs.getNComponents(); i++)
-                if (cs.getComponent(i).isNumeric())
+        LargeArray[][] inData = null;
+        FloatLargeArray[][] outData = null;
+        int[] vlens = null;
+        int[] indices = null;
+        if ((computeExtent & COMPUTE_OUTPUT) != 0) {
+            for (int i = 0; i < inField.getNComponents(); i++)
+                if (inField.getComponent(i).isNumeric())
                     nNumDArrays += 1;
-        }
-        LargeArray[][] inData = new LargeArray[nNumDArrays][];
-        FloatLargeArray[][] outData = new FloatLargeArray[nNumDArrays][];
-        int[] indices = new int[nNumDArrays];
-        int[] vlens = new int[nNumDArrays];
-        int iOutData = 0;
-        for (int iComponent = 0; iComponent < inField.getNComponents(); iComponent++)
-            if (inField.getComponent(iComponent).isNumeric()) {
-                DataArray da = inField.getComponent(iComponent);
-                indices[iOutData] = iComponent;
-                vlens[iOutData] = da.getVectorLength();
-                inData[iOutData] = new LargeArray[da.getNFrames()];
-                outData[iOutData] = new FloatLargeArray[da.getNFrames()];
-                for (int iTimeStep = 0; iTimeStep < da.getNFrames(); iTimeStep++) {
-                    inData[iOutData][iTimeStep] = da.getTimeData().getValues().get(iTimeStep);
-                    outData[iOutData][iTimeStep] = new FloatLargeArray(vlens[iOutData] * nOut);
-                }
-                iOutData += 1;
+            nNumNodeDataArrays = nNumDArrays;
+            boolean cellDataInterpolable = inField.getNCellSets() == 1 && inField.getCellSet(0).getNComponents() > 0;
+            if (cellDataInterpolable) {
+                CellSet cs = inField.getCellSet(0);
+                for (int i = 0; i < cs.getNComponents(); i++)
+                    if (cs.getComponent(i).isNumeric())
+                        nNumDArrays += 1;
             }
-        if (cellDataInterpolable) {
-            CellSet cs = inField.getCellSet(0);
-            for (int iComponent = 0; iComponent < cs.getNComponents(); iComponent++)
-                if (cs.getComponent(iComponent).isNumeric()) {
-                    DataArray da = cs.getComponent(iComponent);
+            inData = new LargeArray[nNumDArrays][];
+            outData = new FloatLargeArray[nNumDArrays][];
+            indices = new int[nNumDArrays];
+            vlens = new int[nNumDArrays];
+            int iOutData = 0;
+            for (int iComponent = 0; iComponent < inField.getNComponents(); iComponent++)
+                if (inField.getComponent(iComponent).isNumeric()) {
+                    DataArray da = inField.getComponent(iComponent);
                     indices[iOutData] = iComponent;
                     vlens[iOutData] = da.getVectorLength();
                     inData[iOutData] = new LargeArray[da.getNFrames()];
@@ -422,12 +433,29 @@ public class RegularInterpolation
                     for (int iTimeStep = 0; iTimeStep < da.getNFrames(); iTimeStep++) {
                         inData[iOutData][iTimeStep] = da.getTimeData().getValues().get(iTimeStep);
                         outData[iOutData][iTimeStep] = new FloatLargeArray(vlens[iOutData] * nOut);
-                        iOutData += 1;
                     }
+                    iOutData += 1;
                 }
+            if (cellDataInterpolable) {
+                CellSet cs = inField.getCellSet(0);
+                for (int iComponent = 0; iComponent < cs.getNComponents(); iComponent++)
+                    if (cs.getComponent(iComponent).isNumeric()) {
+                        DataArray da = cs.getComponent(iComponent);
+                        indices[iOutData] = iComponent;
+                        vlens[iOutData] = da.getVectorLength();
+                        inData[iOutData] = new LargeArray[da.getNFrames()];
+                        outData[iOutData] = new FloatLargeArray[da.getNFrames()];
+                        for (int iTimeStep = 0; iTimeStep < da.getNFrames(); iTimeStep++) {
+                            inData[iOutData][iTimeStep] = da.getTimeData().getValues().get(iTimeStep);
+                            outData[iOutData][iTimeStep] = new FloatLargeArray(vlens[iOutData] * nOut);
+                            iOutData += 1;
+                        }
+                    }
+            }
         }
         processor = new ProcessSimplex(outDims, recomputedCoords, nNumNodeDataArrays, 
-                                       vlens, inData, outData, valid);
+                                       vlens, inData, outData, 
+                                       valid, result, computeExtent);
         
         for (CellSet inCellSet : inField.getCellSets()) {
             if (trueDim == 3)
@@ -465,32 +493,34 @@ public class RegularInterpolation
                         }
                 }
         }
-        for (int iDataArray = 0; iDataArray < nNumDArrays; iDataArray++) {
-            DataArray data = iDataArray < nNumNodeDataArrays ?
-                    inField.getComponent(indices[iDataArray]) :
-                    inField.getCellSet(0).getComponent(indices[iDataArray]);
-            int veclen = data.getVectorLength();
-            TimeData outTimeData = new TimeData(DataArrayType.FIELD_DATA_FLOAT);
-            DataArray outDa = DataArray.create(DataArrayType.FIELD_DATA_FLOAT, nOut, veclen, data.getName(), 
-                                               data.getUnit(), data.getUserData());
-            for (int iStep = 0; iStep < data.getNFrames(); iStep++) 
-                outTimeData.setValue(outData[iDataArray][iStep], data.getTime(iStep));
-            outDa.setPreferredRanges(data.getPreferredMinValue(),     data.getPreferredMaxValue(), 
-                                     data.getPreferredPhysMinValue(), data.getPreferredPhysMaxValue());
-            outDa.setTimeData(outTimeData);
-            outRegularField.addComponent(outDa);
+        if ((computeExtent & COMPUTE_OUTPUT) != 0) {
+            for (int iDataArray = 0; iDataArray < nNumDArrays; iDataArray++) {
+                DataArray data = iDataArray < nNumNodeDataArrays ?
+                        inField.getComponent(indices[iDataArray]) :
+                        inField.getCellSet(0).getComponent(indices[iDataArray]);
+                int veclen = data.getVectorLength();
+                TimeData outTimeData = new TimeData(DataArrayType.FIELD_DATA_FLOAT);
+                DataArray outDa = DataArray.create(DataArrayType.FIELD_DATA_FLOAT, nOut, veclen, data.getName(), 
+                                                   data.getUnit(), data.getUserData());
+                for (int iStep = 0; iStep < data.getNFrames(); iStep++) 
+                    outTimeData.setValue(outData[iDataArray][iStep], data.getTime(iStep));
+                outDa.setPreferredRanges(data.getPreferredMinValue(),     data.getPreferredMaxValue(), 
+                                         data.getPreferredPhysMinValue(), data.getPreferredPhysMaxValue());
+                outDa.setTimeData(outTimeData);
+                outRegularField.addComponent(outDa);
+            }
+            outRegularField.setMask(valid, 0);
         }
-        outRegularField.setMask(valid, 0);
     }
     
-    public void updateOutField()
+    public void update()
     {
         if (inField == null)
             return;
         if (inField instanceof RegularField)
-            updateOutField((RegularField)inField);
+            update((RegularField)inField);
         else
-            updateOutField((IrregularField)inField);
+            update((IrregularField)inField);
     }
 
     public RegularField getOutRegularField()
@@ -498,5 +528,14 @@ public class RegularInterpolation
         return outRegularField;
     }
 
+    public LogicLargeArray getValid()
+    {
+        return valid;
+    }
 
+    public FieldPosition[] getResult()
+    {
+        return result;
+    }
+    
 }

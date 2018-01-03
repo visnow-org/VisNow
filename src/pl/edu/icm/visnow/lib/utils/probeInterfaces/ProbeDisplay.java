@@ -60,14 +60,15 @@ public abstract class ProbeDisplay implements Comparable
     protected int[] probeOffset = {30, 60};
     protected float probeScale = 1;
     protected int currentPosition = 0;
+    protected boolean selected = false;
+    protected int ixmin = 0, ixmax = 0, iymin = 0, iymax = 0;
     
 
-    public abstract void draw(J3DGraphics2D gr, LocalToWindow ltw, 
-                              int width, int height, boolean selected);
+    public abstract void draw(J3DGraphics2D gr, LocalToWindow ltw, int width, int height);
 
     public abstract void drawOnMargin(J3DGraphics2D gr, LocalToWindow ltw, 
                                       int width, int height, float scale, int index, 
-                                      int ix, int iy, boolean selected);
+                                      int ix, int iy);
 
     @Override
     public int compareTo(Object obj)
@@ -98,6 +99,16 @@ public abstract class ProbeDisplay implements Comparable
         this.probesPosition = probesPosition;
     }
 
+    public boolean isSelected()
+    {
+        return selected;
+    }
+
+    public void setSelected(boolean selected)
+    {
+        this.selected = selected;
+    }
+
     public float[] getCenter()
     {
         return center;
@@ -108,6 +119,12 @@ public abstract class ProbeDisplay implements Comparable
         this.center = center;
     }
     
+    public boolean isInside(int ix, int iy)
+    {
+        selected = ixmin <= ix && ix <= ixmax && iymin <= iy && iy <= iymax;
+        return selected;
+    }
+
     public abstract void updateScreenCoords(LocalToWindow ltw);
     
 }

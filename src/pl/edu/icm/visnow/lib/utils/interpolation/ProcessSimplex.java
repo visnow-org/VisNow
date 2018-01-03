@@ -54,7 +54,6 @@ import pl.edu.icm.jlargearrays.LargeArray;
 import pl.edu.icm.jlargearrays.LogicLargeArray;
 
 public class ProcessSimplex {
-    
     protected float[] recomputedCoords;
     protected int[] dims;
     protected int nNodes;
@@ -64,6 +63,9 @@ public class ProcessSimplex {
     protected LargeArray[][] inData;
     protected FloatLargeArray[][] outData;
     protected LogicLargeArray valid;
+    protected FieldPosition[] result;
+    boolean computeFieldPositions;
+    boolean computeOutput;
 /**
  * finds output field nodes inside given simplex and interpolates data
  * @param dims                dimensions of the interpolated field
@@ -73,28 +75,33 @@ public class ProcessSimplex {
  * @param inData              data to interpolate (inData[i][j] is j-th timestep if i-th numeric data array in the input field
  * @param outData             interpolated (output) data - indices as in the inData case
  * @param valid               mask array filled with true when an output node is within input field area
+ * @param result              optional array of FieldPosition objects indicating interpolation data for each output node
  */
     public ProcessSimplex(int[] dims, float[] recomputedCoords, int nNumNodeDataArrays, 
                    int[] vlens, LargeArray[][] inData, FloatLargeArray[][] outData, 
-                   LogicLargeArray valid)
+                   LogicLargeArray valid, FieldPosition[] result, int computeExtent)
     {
         this.recomputedCoords = recomputedCoords;
         this.dims = dims;
         nNodes = 1;
         for (int dim : dims) 
             nNodes *= dim;
-        nNumDArrays = inData.length;
+        if (inData != null)
+            nNumDArrays = inData.length;
         this.nNumNodeDataArrays = nNumNodeDataArrays;
         this.vlens = vlens;
         this.inData = inData;
         this.outData = outData;
         this.valid = valid;
+        this.result = result;
+        computeOutput = (computeExtent & RegularInterpolation.COMPUTE_OUTPUT) != 0;
+        computeFieldPositions = (computeExtent & RegularInterpolation.COMPUTE_POSITIONS) != 0;
     }
     
 
     /**
      * finds grid points inside tetra and interpolates inData to these points storing results in outData
-     * @param nodes nodes of processed triangle
+     * @param nodes nodes of processed tetrahedron
      * @param index index to cell data valid when cell data are interpolated
      * 
      */    
@@ -272,23 +279,29 @@ public class ProcessSimplex {
                             baryCoords[i] = t * segmentVertsTetraBaryCoords[0][i] +
                                 (1 - t) * segmentVertsTetraBaryCoords[1][i];
                         valid.setByte(iData, (byte) 1);
-                        for (int iDataArray = 0; iDataArray < nNumDArrays; iDataArray++) 
-                            if (iDataArray < nNumNodeDataArrays) {
-                                int vlen = vlens[iDataArray];
-                                for (int iTimeStep = 0; iTimeStep < outData[iDataArray].length; iTimeStep++) 
-                                    for (int j = 0; j < vlen; j++) {
-                                            float val = 0;
-                                            for (int k = 0; k < 4; k++)
-                                                val += baryCoords[k] * inData[iDataArray][iTimeStep].getFloat(vlen * nodes[k] + j);
-                                            outData[iDataArray][iTimeStep].set(vlen * iData + j, val);
-                                        }
-                            }
-                            else {
-                                int vlen = vlens[iDataArray];
-                                for (int iTimeStep = 0; iTimeStep < outData[iDataArray].length; iTimeStep++) 
-                                    for (int j = 0; j < vlen; j++)
-                                        outData[iDataArray][iTimeStep].set(vlen * iData + j, inData[iDataArray][iTimeStep].getFloat(vlen * index + j));
-                            }
+                        if (computeFieldPositions && result != null)
+                            result[iData] = new FieldPosition(index, baryCoords[0], nodes, baryCoords);
+                        if (computeOutput) {
+                            for (int iDataArray = 0; iDataArray < nNumDArrays; iDataArray++) 
+                                if (iDataArray < nNumNodeDataArrays) {
+                                    int vlen = vlens[iDataArray];
+                                    for (int iTimeStep = 0; iTimeStep < outData[iDataArray].length; iTimeStep++) 
+                                        for (int j = 0; j < vlen; j++) {
+                                                float val = 0;
+                                                for (int k = 0; k < 4; k++)
+                                                    val += baryCoords[k] * inData[iDataArray][iTimeStep].
+                                                                             getFloat(vlen * nodes[k] + j);
+                                                outData[iDataArray][iTimeStep].set(vlen * iData + j, val);
+                                            }
+                                }
+                                else {
+                                    int vlen = vlens[iDataArray];
+                                    for (int iTimeStep = 0; iTimeStep < outData[iDataArray].length; iTimeStep++) 
+                                        for (int j = 0; j < vlen; j++)
+                                            outData[iDataArray][iTimeStep].set(vlen * iData + j, 
+                                                    inData[iDataArray][iTimeStep].getFloat(vlen * index + j));
+                                }
+                        }
                     }
                 }
             }
@@ -401,23 +414,27 @@ public class ProcessSimplex {
                     baryCoords[i] = t * segmentVertsBaryCoords[0][i] +
                         (1 - t) * segmentVertsBaryCoords[1][i];
                 valid.setByte(iData, (byte) 1);
-                for (int iDataArray = 0; iDataArray < nNumDArrays; iDataArray++) 
-                    if (iDataArray < nNumNodeDataArrays) {
-                        int vlen = vlens[iDataArray];
-                        for (int iTimeStep = 0; iTimeStep < outData[iDataArray].length; iTimeStep++) 
-                            for (int j = 0; j < vlen; j++) {
-                                    float val = 0;
-                                    for (int k = 0; k < 3; k++)
-                                        val += baryCoords[k] * inData[iDataArray][iTimeStep].getFloat(vlen * nodes[k] + j);
-                                    outData[iDataArray][iTimeStep].set(vlen * iData + j, val);
-                                }
-                    }
-                    else {
-                        int vlen = vlens[iDataArray];
-                        for (int iTimeStep = 0; iTimeStep < outData[iDataArray].length; iTimeStep++) 
-                            for (int j = 0; j < vlen; j++)
-                                outData[iDataArray][iTimeStep].set(vlen * iData + j, inData[iDataArray][iTimeStep].getFloat(vlen * index + j));
-                    }
+                if (computeFieldPositions && result != null)
+                    result[iData] = new FieldPosition(index, baryCoords[0], nodes, baryCoords);
+                if (computeOutput) {
+                    for (int iDataArray = 0; iDataArray < nNumDArrays; iDataArray++) 
+                        if (iDataArray < nNumNodeDataArrays) {
+                            int vlen = vlens[iDataArray];
+                            for (int iTimeStep = 0; iTimeStep < outData[iDataArray].length; iTimeStep++) 
+                                for (int j = 0; j < vlen; j++) {
+                                        float val = 0;
+                                        for (int k = 0; k < 3; k++)
+                                            val += baryCoords[k] * inData[iDataArray][iTimeStep].getFloat(vlen * nodes[k] + j);
+                                        outData[iDataArray][iTimeStep].set(vlen * iData + j, val);
+                                    }
+                        }
+                        else {
+                            int vlen = vlens[iDataArray];
+                            for (int iTimeStep = 0; iTimeStep < outData[iDataArray].length; iTimeStep++) 
+                                for (int j = 0; j < vlen; j++)
+                                    outData[iDataArray][iTimeStep].set(vlen * iData + j, inData[iDataArray][iTimeStep].getFloat(vlen * index + j));
+                        }
+                }
             }
         }
     }

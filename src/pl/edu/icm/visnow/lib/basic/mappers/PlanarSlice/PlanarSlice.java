@@ -155,7 +155,7 @@ public class PlanarSlice extends OutFieldVisualizationModule
         @Override
         public void pickChanged(PickEvent e)
         {
-//            pickedSlice = slicesDisplay.pickedDisplay(e.getEvt().getX(), e.getEvt().getY());
+            pickedSlice = slicesDisplay.pickedDisplay(e.getEvt().getX(), e.getEvt().getY());
             if (pickedSlice != null) {
                 computeUI.enableRemoveGraph(true);
                 outObj.getRenderingWindow().refresh();
@@ -233,11 +233,17 @@ public class PlanarSlice extends OutFieldVisualizationModule
                     pickedSlice = null;
                     startAction();
                     break;   
+                case ORDER_SLICES_STRING:
+                    if (parameters.get(ORDER_SLICES)) {
+                        slicesDisplay.sort();
+                        startAction();
+                        parameters.set(ORDER_SLICES, false);
+                    }
+                    break;
                 case SHOW_SLICES_STRING:
                     if (parameters.get(SHOW_SLICES)  && outField != null) {
                         prepareOutputGeometry();
                         show();
-                       
                         outObj.addGeometry2D(slicesGeometry);
                     }
                     else {

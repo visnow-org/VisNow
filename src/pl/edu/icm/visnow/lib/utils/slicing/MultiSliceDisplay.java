@@ -136,6 +136,18 @@ public class MultiSliceDisplay extends MultiDisplay
         updateDataMaps();
     }
     
+    public SliceDisplay pickedDisplay(int ix, int iy)
+    {
+        for (ProbeDisplay pDisplay : displays) {
+            SliceDisplay display = (SliceDisplay)pDisplay;
+            if (display.isInside(ix, iy)) {
+                selection = display;
+                return display;
+            }
+        }
+        return null;
+    }
+    
     public static RegularField repositionInterpolatedPlane(RegularField planarInterpolatedSliceField,
                                                            float[] planeCenter, 
                                                            float[] planeX, float[] planeY)
@@ -181,12 +193,11 @@ public class MultiSliceDisplay extends MultiDisplay
     
     public void updateDataMaps()
     {
-//        System.out.println(""+dataMappingParams);
         for (ProbeDisplay probeDisplay : displays) 
             ((SliceDisplay) probeDisplay).updateImage(dataMappingParams);
     }
     
-    public void sortSlices()
+    public void sort()
     {
         Collections.sort(displays);
     }
@@ -221,22 +232,22 @@ public class MultiSliceDisplay extends MultiDisplay
             switch (probesPosition) {
             case AT_POINT:
                 slice.draw(gr, ltw, (int)(Math.sqrt(s0) * width), 
-                                    (int)(Math.sqrt(s0) * height), false); 
+                                    (int)(Math.sqrt(s0) * height)); 
                 break;
             case RIGHT:
-                slice.drawOnMargin(gr, ltw, width, height, s0, index, width - w - 10, iy + h, false);
+                slice.drawOnMargin(gr, ltw, width, height, s0, index, width - w - 10, iy + h);
                 iy += h + 10;
                 break;
             case LEFT:
-                slice.drawOnMargin(gr, ltw, width, height, s0, index, 10, iy + h, false);
+                slice.drawOnMargin(gr, ltw, width, height, s0, index, 10, iy + h);
                 iy += h + 10;
                 break;
             case BOTTOM:
-                slice.drawOnMargin(gr, ltw, width, height, s0, index, ix, height - 10, false);
+                slice.drawOnMargin(gr, ltw, width, height, s0, index, ix, height - 10);
                 ix += w + 10;
                 break;
             case TOP:
-                slice.drawOnMargin(gr, ltw, width, height, s0, index, ix, h + 10, false);
+                slice.drawOnMargin(gr, ltw, width, height, s0, index, ix, h + 10);
                 ix += w + 10;
                 break;
             }

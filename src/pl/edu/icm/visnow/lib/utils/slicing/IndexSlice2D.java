@@ -373,7 +373,6 @@ public class IndexSlice2D extends Probe{
         computeSlicedData();
         regularSlice = new RegularField(outDims);
         int idata = 0;
-        int iOutdata =  0; 
         for (int i =  0; i < nData; i++) {
             DataArray data = inField.getComponent(i);
             if (data == null || !data.isNumeric())
@@ -393,12 +392,11 @@ public class IndexSlice2D extends Probe{
                                                        data.getPreferredMaxValue(), 
                                                        data.getPreferredPhysMinValue(), 
                                                        data.getPreferredPhysMaxValue()));
-            iOutdata += 1;
         }
         if (inField.hasCoords()) {
             TimeData outTimeCoords = new TimeData(DataArrayType.FIELD_DATA_FLOAT);
             for (int i = 0; i < inField.getCoords().getNSteps(); i++, idata++) 
-                outTimeCoords.setValue(outData[iOutdata], inField.getCoords().getTime(i));
+                outTimeCoords.setValue(outData[idata], inField.getCoords().getTime(i));
             regularSlice.setCoords(outTimeCoords);
         }
         indexCoords= new float[3 * nOutNodes];
@@ -592,7 +590,7 @@ public class IndexSlice2D extends Probe{
     public IrregularField getSliceField()
     {
         createSliceField();
-        computeSlicedData();
+//        computeSlicedData();
         slice = RegularFieldToIrregularField.createIrregular(regularSlice);
         return slice;
     }
@@ -601,7 +599,7 @@ public class IndexSlice2D extends Probe{
     public RegularField getRegularSliceField()
     {
         createSliceField();
-        computeSlicedData();
+//        computeSlicedData();
         return regularSlice;
     }
 }

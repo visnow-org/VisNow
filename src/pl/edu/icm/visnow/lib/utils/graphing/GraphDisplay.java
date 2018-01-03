@@ -101,7 +101,7 @@ public class GraphDisplay extends ProbeDisplay
     }
 
     @Override
-    public void draw(J3DGraphics2D gr, LocalToWindow ltw, int width, int height, boolean selected)
+    public void draw(J3DGraphics2D gr, LocalToWindow ltw, int width, int height)
         {
         gr.setTransform(new AffineTransform());
         gr.setStroke(new BasicStroke(graphParams.getLineWidth()));
@@ -115,11 +115,16 @@ public class GraphDisplay extends ProbeDisplay
         gr.setColor(graphParams.getColor());
         graph.setOrig(screenHandle[0] + probeOffset[0], screenHandle[1] - probeOffset[1]);
         graph.draw2D(gr, ltw, width, height);
+        int[] graphRect = graph.getBackgroundDims();
+        ixmin = graphRect[0];
+        iymin = graphRect[1];
+        ixmax = graphRect[0] + graphRect[2];
+        iymax = graphRect[1] + graphRect[3];
     }
 
     @Override
     public void drawOnMargin(J3DGraphics2D gr, LocalToWindow ltw, int width, int height, 
-                             float scale, int index, int ix, int iy, boolean selected)
+                             float scale, int index, int ix, int iy)
     {
         int anchorX = 0, anchorY = 0;
         gr.setStroke(new BasicStroke(graphParams.getLineWidth()));
@@ -157,6 +162,10 @@ public class GraphDisplay extends ProbeDisplay
         gr.setColor(graphParams.getColor());
         graph.setOrig(ix, iy);
         graph.draw2D(gr, ltw, width, height);
+        ixmin = graphRect[0];
+        iymin = graphRect[1];
+        ixmax = graphRect[0] + graphRect[2];
+        iymax = graphRect[1] + graphRect[3];
     }
 
     public GraphWorld getGraph()

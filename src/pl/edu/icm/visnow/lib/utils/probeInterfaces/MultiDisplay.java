@@ -41,6 +41,7 @@ package pl.edu.icm.visnow.lib.utils.probeInterfaces;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import javax.media.j3d.J3DGraphics2D;
 import pl.edu.icm.jscic.Field;
 import pl.edu.icm.jscic.IrregularField;
@@ -98,6 +99,11 @@ public abstract class MultiDisplay
     public ProbeDisplay getSelection()
     {
         return selection;
+    }
+    
+    public void sort()
+    {
+        Collections.sort(displays);
     }
 
     public void setProbesPosition(Position probePosition)
@@ -185,6 +191,13 @@ public abstract class MultiDisplay
     public void setGap(int gap)
     {
         this.gap = gap;
+    }
+    
+    public void clearSelection()
+    {
+        for (ProbeDisplay display : displays) 
+            display.setSelected(false);
+        selection = null;
     }
     
     abstract public void draw2D(J3DGraphics2D gr, LocalToWindow ltw, int width, int height);

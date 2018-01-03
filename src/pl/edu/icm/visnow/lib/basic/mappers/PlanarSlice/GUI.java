@@ -80,6 +80,7 @@ public class GUI extends javax.swing.JPanel
         jPanel5 = new javax.swing.JPanel();
         sliceAddButton = new javax.swing.JButton();
         sliceRemoveButton = new javax.swing.JButton();
+        sortButton = new javax.swing.JButton();
         slicesClearButton = new javax.swing.JButton();
         showAccumulatedToggle = new javax.swing.JToggleButton();
         planeSlicesPanel = new javax.swing.JPanel();
@@ -106,7 +107,7 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.weighty = 1.0;
         add(filler1, gridBagConstraints);
 
-        jPanel5.setLayout(new java.awt.GridLayout(4, 0));
+        jPanel5.setLayout(new java.awt.GridLayout(5, 0));
 
         sliceAddButton.setText("add current slice"); // NOI18N
         sliceAddButton.addActionListener(new java.awt.event.ActionListener()
@@ -128,6 +129,16 @@ public class GUI extends javax.swing.JPanel
         });
         jPanel5.add(sliceRemoveButton);
 
+        sortButton.setText("sort slices\n"); // NOI18N
+        sortButton.addActionListener(new java.awt.event.ActionListener()
+        {
+            public void actionPerformed(java.awt.event.ActionEvent evt)
+            {
+                sortButtonActionPerformed(evt);
+            }
+        });
+        jPanel5.add(sortButton);
+
         slicesClearButton.setText("clear slices"); // NOI18N
         slicesClearButton.addActionListener(new java.awt.event.ActionListener()
         {
@@ -138,8 +149,7 @@ public class GUI extends javax.swing.JPanel
         });
         jPanel5.add(slicesClearButton);
 
-        java.util.ResourceBundle bundle = java.util.ResourceBundle.getBundle("pl/edu/icm/visnow/lib/basic/mappers/PlanarSlice/Bundle"); // NOI18N
-        showAccumulatedToggle.setText(bundle.getString("GUI.showAccumulatedToggle.text")); // NOI18N
+        showAccumulatedToggle.setText("show accumulated slices"); // NOI18N
         showAccumulatedToggle.addActionListener(new java.awt.event.ActionListener()
         {
             public void actionPerformed(java.awt.event.ActionEvent evt)
@@ -323,7 +333,6 @@ public class GUI extends javax.swing.JPanel
 
         slicesResolutionSlider.setMajorTickSpacing(100);
         slicesResolutionSlider.setMaximum(500);
-        slicesResolutionSlider.setMinimum(100);
         slicesResolutionSlider.setMinorTickSpacing(20);
         slicesResolutionSlider.setPaintLabels(true);
         slicesResolutionSlider.setPaintTicks(true);
@@ -415,7 +424,7 @@ public class GUI extends javax.swing.JPanel
 
     private void slicesResolutionSliderStateChanged(javax.swing.event.ChangeEvent evt) {//GEN-FIRST:event_slicesResolutionSliderStateChanged
         if (!slicesResolutionSlider.getValueIsAdjusting()) 
-            parameters.set(SLICE_RESOLUTION, slicesResolutionSlider.getValue());
+            parameters.set(SLICE_RESOLUTION, Math.max(20, slicesResolutionSlider.getValue()));
     }//GEN-LAST:event_slicesResolutionSliderStateChanged
 
     private void centerGlyphButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_centerGlyphButtonActionPerformed
@@ -426,6 +435,11 @@ public class GUI extends javax.swing.JPanel
     {//GEN-HEADEREND:event_showAccumulatedToggleActionPerformed
         parameters.set(SHOW_SLICES, showAccumulatedToggle.isSelected());
     }//GEN-LAST:event_showAccumulatedToggleActionPerformed
+
+    private void sortButtonActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_sortButtonActionPerformed
+    {//GEN-HEADEREND:event_sortButtonActionPerformed
+        parameters.set(ORDER_SLICES, true);
+    }//GEN-LAST:event_sortButtonActionPerformed
 
     public void setProbePanels(JPanel geomPanel, JPanel indexPanel)
     {
@@ -498,6 +512,7 @@ public class GUI extends javax.swing.JPanel
     private javax.swing.JButton sliceRemoveButton;
     private javax.swing.JButton slicesClearButton;
     private javax.swing.JSlider slicesResolutionSlider;
+    private javax.swing.JButton sortButton;
     // End of variables declaration//GEN-END:variables
 
 }

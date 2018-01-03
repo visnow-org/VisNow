@@ -186,7 +186,6 @@ public class SliceDisplay extends ProbeDisplay
         }
     }
     
-    
     @Override
     public void updateScreenCoords(LocalToWindow ltw)
     {
@@ -308,7 +307,7 @@ public class SliceDisplay extends ProbeDisplay
         int[] res = new int[] {(int)(resolution * asp) + 1, (int)(resolution / asp) + 1};
         interpolator.setResolution(res);
         interpolator.prepareInterpolation();
-        interpolator.updateOutField();
+        interpolator.update();
         RegularField planarInterpolatedSliceField = interpolator.getOutRegularField();
         return planarInterpolatedSliceField;
     }
@@ -339,24 +338,25 @@ public class SliceDisplay extends ProbeDisplay
                                  resolution), dataMappingParams);
     }
 
-    public int[] getImageDims()
+    public int[] getImageDims()   
     {
         return new int[] {sliceImage.getWidth(), sliceImage.getHeight()};
     }
 
     @Override
-    public void draw(J3DGraphics2D gr, LocalToWindow ltw, int width, int height, 
-                     boolean selected)
+    public void draw(J3DGraphics2D gr, LocalToWindow ltw, int width, int height)
     {
         gr.setTransform(new AffineTransform());
         int w = (int)(probeScale * sliceImage.getWidth());
         int h = (int)(probeScale * sliceImage.getHeight());
-        gr.setColor(Color.WHITE);
         gr.setStroke(new BasicStroke(2));
+        gr.setColor(selected ? Color.RED : new Color(.6f, .6f, .8f));
         int ix = screenHandle[0] + probeOffset[0];
         int iy = screenHandle[1] - probeOffset[1];
         gr.drawLine(ix, iy, screenHandle[0], screenHandle[1]);
         gr.drawImage(sliceImage, ix, iy - h, w, h, null);
+        ixmin = ix; ixmax = ix + w; 
+        iymin = iy - h; iymax = iy;
         gr.setStroke(new BasicStroke(3));
         gr.setColor(Color.RED);
         gr.drawLine(ix - 2, iy + 2, ix + w + 2, iy + 2);
@@ -370,13 +370,12 @@ public class SliceDisplay extends ProbeDisplay
     }
 
     public void drawOnMargin(J3DGraphics2D gr, LocalToWindow ltw, int width, int height, 
-                             float scale, int index, int ix, int iy, boolean selected)
+                             float scale, int index, int ix, int iy)
     {
         int w = (int)(scale * sliceImage.getWidth());
         int h = (int)(scale * sliceImage.getHeight());
-        gr.setColor(Color.WHITE);
         gr.setStroke(new BasicStroke(2));
-        gr.setColor(new Color(.6f, .6f, .8f));
+        gr.setColor(selected ? Color.RED : new Color(.6f, .6f, .8f));
         if (pointerLine)
             switch (probesPosition) {
             case TOP:
@@ -397,7 +396,10 @@ public class SliceDisplay extends ProbeDisplay
             gr.drawString(""+index, ix, iy+18);
             gr.drawString(""+index, screenHandle[0], screenHandle[1]);
         }
+        gr.setColor(Color.WHITE);
         gr.drawImage(sliceImage, ix, iy - h, w, h, null);
+        ixmin = ix; ixmax = ix + w; 
+        iymin = iy - h; iymax = iy;
         gr.setStroke(new BasicStroke(3));
         gr.setColor(Color.RED);
         gr.drawLine(ix - 2, iy + 2, ix + w + 2, iy + 2);
@@ -418,7 +420,7 @@ public class SliceDisplay extends ProbeDisplay
                              resolution), dataMappingParams);
    
     }
-
+    
     public OpenBranchGroup getSliceGroup()
     {
         return sliceGroup;

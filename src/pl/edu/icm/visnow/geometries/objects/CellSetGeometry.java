@@ -46,7 +46,6 @@ import pl.edu.icm.jscic.CellSet;
 import pl.edu.icm.jscic.IrregularField;
 import pl.edu.icm.jscic.DataContainer;
 import pl.edu.icm.jscic.CellArray;
-import java.util.Arrays;
 import javax.media.j3d.*;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
@@ -69,7 +68,6 @@ import pl.edu.icm.jscic.cells.CellType;
 import pl.edu.icm.jscic.dataarrays.DataArraySchema;
 import static pl.edu.icm.visnow.geometries.objects.generics.ObjectCapabilities.*;
 import pl.edu.icm.visnow.geometries.utils.transform.LocalToWindow;
-import pl.edu.icm.visnow.system.main.VisNow;
 
 /**
  *
@@ -998,13 +996,13 @@ public class CellSetGeometry extends OpenBranchGroup
             quadCellArray = cellSet.getBoundaryCellArray(CellType.QUAD);
         }
 
-        if (segCellArray == null && triangleCellArray == null && quadCellArray == null && pointCellArray == null) {
-            System.out.println("[CellSetGeometry.updateGeometry()]: boundary cell arrays are empty, " +
-                    "nothing to visualize (tip: try calling generateExternFaces() on your cell set)");
-            if (detach)
-                this.postattach();
-            return;
-        }
+//        if (segCellArray == null && triangleCellArray == null && quadCellArray == null && pointCellArray == null) {
+//            System.out.println("[CellSetGeometry.updateGeometry()]: boundary cell arrays are empty, " +
+//                    "nothing to visualize (tip: try calling generateExternFaces() on your cell set)");
+//            if (detach)
+//                this.postattach();
+//            return;
+//        }
         outObj2DStruct.removeAllChildren();
         outObj2DStruct.setName("irregular geometry");
 
@@ -1085,8 +1083,6 @@ public class CellSetGeometry extends OpenBranchGroup
                     try {
                         surfaceShape.addGeometry(triangleArr);
                     } catch (Exception e) {
-                        //FIXME: change println to Logger
-//                        System.out.println("j3d error at surfaceShape.addGeometry(triangleArr)");
                     }
             }
             if (segCellArray != null) {

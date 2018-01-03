@@ -48,7 +48,7 @@
 
       <Layout class="org.netbeans.modules.form.compat2.layouts.DesignGridLayout">
         <Property name="columns" type="int" value="0"/>
-        <Property name="rows" type="int" value="4"/>
+        <Property name="rows" type="int" value="5"/>
       </Layout>
       <SubComponents>
         <Component class="javax.swing.JButton" name="sliceAddButton">
@@ -67,6 +67,14 @@
             <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="sliceRemoveButtonActionPerformed"/>
           </Events>
         </Component>
+        <Component class="javax.swing.JButton" name="sortButton">
+          <Properties>
+            <Property name="text" type="java.lang.String" value="sort slices&#xa;" noResource="true"/>
+          </Properties>
+          <Events>
+            <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="sortButtonActionPerformed"/>
+          </Events>
+        </Component>
         <Component class="javax.swing.JButton" name="slicesClearButton">
           <Properties>
             <Property name="text" type="java.lang.String" value="clear slices" noResource="true"/>
@@ -77,9 +85,7 @@
         </Component>
         <Component class="javax.swing.JToggleButton" name="showAccumulatedToggle">
           <Properties>
-            <Property name="text" type="java.lang.String" editor="org.netbeans.modules.i18n.form.FormI18nStringEditor">
-              <ResourceString bundle="pl/edu/icm/visnow/lib/basic/mappers/PlanarSlice/Bundle.properties" key="GUI.showAccumulatedToggle.text" replaceFormat="java.util.ResourceBundle.getBundle(&quot;{bundleNameSlashes}&quot;).getString(&quot;{key}&quot;)"/>
-            </Property>
+            <Property name="text" type="java.lang.String" value="show accumulated slices" noResource="true"/>
           </Properties>
           <Events>
             <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="showAccumulatedToggleActionPerformed"/>
@@ -294,7 +300,6 @@
       <Properties>
         <Property name="majorTickSpacing" type="int" value="100"/>
         <Property name="maximum" type="int" value="500"/>
-        <Property name="minimum" type="int" value="100"/>
         <Property name="minorTickSpacing" type="int" value="20"/>
         <Property name="paintLabels" type="boolean" value="true"/>
         <Property name="paintTicks" type="boolean" value="true"/>
