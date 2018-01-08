@@ -270,6 +270,7 @@ public class PresentationParams
     {
         setName(field.getName());
         boolean oldActive = active;
+        active = false;
         renderingParams.setActive(false);
         dataMappingParams.setActive(false);
         dataMappingParams.getTransparencyParams().getComponentRange().addNull(true).prefereNull(true);
@@ -277,45 +278,43 @@ public class PresentationParams
         renderingParams.setObjectCharacteristics(field);
         field.updateCellDataSchema();
         dataMappingParams.setInData(field, field.getSchema().getCellDataSchema());
-//        if (field.getNCellSets() > 1) {
-            ArrayList<PresentationParams> tmpChildrenParams = new ArrayList<>();
-            for (int i = 0; i < field.getNCellSets(); i++) {
-                CellSet cs = field.getCellSet(i);
-                PresentationParams tParam = null;
-                for (PresentationParams childParam : childrenParams)
-                    if (childParam.getName().equalsIgnoreCase(cs.getName()) &&
-                            childParam.getCellDataSchema().isCompatibleWith(cs.getSchema(), true))
-                        tParam = childParam;
-                if (tParam == null) {
-                    tParam = new PresentationParams(cs.getName());
-                    tParam.getDataMappingParams().setInData(field, cs);
-                    dataMappingParams.addRenderEventListener(tParam.getDataMappingParams().getParentChangeListener());
-                    tParam.renderingParams.setObjectCharacteristics(cs);
-                    renderingParams.addRenderEventListener(tParam.getRenderingParams().getParentChangeListener());
-                    tParam.setParentParams(this);
-                }
-                tParam.setCellData(cs);
+        ArrayList<PresentationParams> tmpChildrenParams = new ArrayList<>();
+        for (int i = 0; i < field.getNCellSets(); i++) {
+            CellSet cs = field.getCellSet(i);
+            PresentationParams tParam = null;
+            for (PresentationParams childParam : childrenParams)
+                if (childParam.getName().equalsIgnoreCase(cs.getName()) &&
+                        childParam.getCellDataSchema().isCompatibleWith(cs.getSchema(), true))
+                    tParam = childParam;
+            if (tParam == null) {
+                tParam = new PresentationParams(cs.getName());
                 tParam.getDataMappingParams().setInData(field, cs);
-                tParam.getDataMappingParams().setInDataSchemas(field.getSchema(), cs.getSchema());
-                tParam.setMappingInherited(true);
-                tParam.setRenderingInherited(true);
-                tmpChildrenParams.add(i, tParam);
+                dataMappingParams.addRenderEventListener(tParam.getDataMappingParams().getParentChangeListener());
+                tParam.renderingParams.setObjectCharacteristics(cs);
+                renderingParams.addRenderEventListener(tParam.getRenderingParams().getParentChangeListener());
+                tParam.setParentParams(this);
             }
-            childrenParams = tmpChildrenParams;
-//        }
+            tParam.setCellData(cs);
+            tParam.getDataMappingParams().setInData(field, cs);
+            tParam.getDataMappingParams().setInDataSchemas(field.getSchema(), cs.getSchema());
+            tParam.setMappingInherited(true);
+            tParam.setRenderingInherited(true);
+            tmpChildrenParams.add(i, tParam);
+        }
+        childrenParams = tmpChildrenParams;
         if (ui != null) {
-            final PresentationParams thisParams = this;
-            SwingInstancer.swingRunAndWait(new Runnable()
-            {
-                @Override
-                public void run()
-                {
+//            final PresentationParams thisParams = this;
+//            SwingInstancer.swingRunAndWait(new Runnable()
+//            {
+//                @Override
+//                public void run()
+//                {
                     ui.getRenderingGUI().setFieldType(false, 3);
-                    ui.setPresentationParams(thisParams);
-//        System.out.println(""+dataMappingParams);
+                    ui.setPresentationParams(this);
+//                    ui.setPresentationParams(thisParams);
                     ui.updateParams();
-                }
-            });
+//                }
+//            });
         }
         active = oldActive;
         renderingParams.setActive(active);

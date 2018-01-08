@@ -110,8 +110,11 @@ public class PresentationGUI extends javax.swing.JPanel
     {
         params.setActive(false);
         updateDisplayTree();
-        if (params.getChildrenParams() != null && params.getChildrenParams().size() == 1)
+        if (params.getChildrenParams() != null && params.getChildrenParams().size() == 1) {
+            params.getChild(0).setActive(false);
             setCurrentParams(params.getChild(0));
+            params.getChild(0).setActive(true);
+        }
         else
             setCurrentParams(params);
         inheritMapBox.setVisible(params.getParentParams() != null &&

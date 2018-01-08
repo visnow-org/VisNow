@@ -240,6 +240,140 @@ public class ColorMapper
         return tMap[tIndex];
     }
     
+    public static byte[] map(float[] colorMappedData, int colorMappedDataVlen, 
+                             float[] colorModData,    int colorModDataVlen,
+                             float[] transpData,      int transpDataVlen,
+                             DataMappingParams dataMappingParams, byte[] colors)
+    {
+        if (colorMappedData == null || 
+            colorMappedData.length % colorMappedDataVlen != 0)
+            return null;
+        int nData = colorMappedData.length / colorMappedDataVlen;
+        if (colorModData != null && colorModData.length != nData * colorModDataVlen)
+            return null;
+        if (transpData != null && transpData.length != nData * transpDataVlen)
+            return null;
+        if (colors == null || colors.length != 4 * nData)
+            colors = new byte[4 * nData];
+        ComponentColorMap cMap = dataMappingParams.getColorMap0();
+        byte[] colorMapLUT = cMap.getRGBByteColorTable();
+        int nColors = ColorMapManager.SAMPLING_TABLE - 1;
+        float low = cMap.getDataMin();
+        float d = nColors / (cMap.getDataMax() - low);
+        for (int i = 0; i < nData; i++) {
+            double v = 0;
+            int cIndex = 0;
+            if (colorMappedDataVlen == 1)
+                v = colorMappedData[i];
+            else {
+                v = 0;
+                for (int j = 0; j < colorMappedDataVlen; j++) 
+                    v += colorMappedData[i * colorMappedDataVlen + j] * 
+                         colorMappedData[i * colorMappedDataVlen + j];
+                v = sqrt(v);
+            }
+            if (!cMap.isWrap())
+                cIndex = max(0, min(3 * nColors, 3 * (int) (d * (v - low))));
+            else
+                cIndex = 3 * (((int) (d * (v - low) + 1000 * nColors)) % nColors);
+            for (int j = 0; j < 3; j++)
+                colors[4 * i + j] = colorMapLUT[cIndex + j];
+            colors[4 * i + 3] = (byte)0xff;
+        }
+        byte[] old = new byte[4];
+        if (dataMappingParams.getColorMapModification() == DataMappingParams.BLEND_MAP_MODIFICATION &&
+            colorModData != null) {
+            float blendRatio = dataMappingParams.getBlendRatio();
+            cMap = dataMappingParams.getColorMap1();
+            float[] dta = new float[colorModDataVlen];
+            for (int i = 0; i < nData; i++) {
+                System.arraycopy(colorModData, i * colorModDataVlen, dta, 0, colorModDataVlen);
+                System.arraycopy(colors, 4 * i, old, 0, 4);
+                System.arraycopy(blendColors(dta, cMap, old, blendRatio), 0,colors, 4 * i, 4);
+            }
+        }
+        if (dataMappingParams.getColorMapModification() == DataMappingParams.SAT_MAP_MODIFICATION &&
+            colorModData != null) {
+            ColorComponentParams satParams = dataMappingParams.getSatParams();
+            float mlow = satParams.getColorComponentMax();
+            low = satParams.getDataMin();
+            d = (1 - mlow) / (satParams.getDataMax() - low);
+            for (int i = 0; i < nData; i++) {
+                double u = 0;
+                if (colorModDataVlen == 1)
+                    u = mlow + d * (colorModData[i] - low);
+                else {
+                    u = 0;
+                    for (int j = 0; j < colorModDataVlen; j++)
+                        u += colorModData[i * colorModDataVlen + j] * 
+                             colorModData[i * colorModDataVlen + j];
+                    u = mlow + d * (sqrt(u) - low);
+                }
+                u = max(mlow, min(satParams.getDataMax(), u));
+                int m = 0;
+                for (int j = 0; j < 3; j++)
+                    if (m < colors[4 * i + j])
+                        m = colors[4 * i + j];
+                for (int j = 0; j < 3; j++)
+                    colors[4 * i + j] = (byte) (0xff & (int) (m - u * (m - colors[4 * i + j])));
+            }
+        }
+        if (dataMappingParams.getColorMapModification() == DataMappingParams.VAL_MAP_MODIFICATION &&
+            colorModData != null) {
+            ColorComponentParams satParams = dataMappingParams.getSatParams();
+            float mlow = satParams.getColorComponentMax();
+            low = satParams.getDataMin();
+            d = (1 - mlow) / (satParams.getDataMax() - low);
+            for (int i = 0; i < nData; i++) {
+                double u = 0;
+                if (colorModDataVlen == 1)
+                    u = mlow + d * (colorModData[i] - low);
+                else {
+                    u = 0;
+                    for (int j = 0; j < colorModDataVlen; j++)
+                        u += colorModData[i * colorModDataVlen + j] * 
+                             colorModData[i * colorModDataVlen + j];
+                    u = mlow + d * (sqrt(u) - low);
+                }
+                u = max(mlow, min(satParams.getDataMax(), u));
+                if (u <= 1)
+                    for (int j = 0; j < 3; j++)
+                        colors[4 * i + j] = (byte) (0xff & (int) (u * colors[4 * i + j]));
+                else {
+                    double w = Math.min(1, Math.max(0, 2 - u));
+                    for (int j = 0; j < 3; j++)
+                        colors[4 * i + j] = 
+                                (byte) (0xff & (int) (255 - w * (255 - colors[4 * i + j])));
+                    }
+            }
+        }
+        if (transpData != null) {
+            TransparencyParams tParams = dataMappingParams.getTransparencyParams();
+            int[] tMap = tParams.getMap();
+            low = tParams.getComponentRange().getLow();
+            d = 255 / (tParams.getComponentRange().getUp() - low);
+            int tIndex;
+            double v;
+            for (int i = 0; i < nData; i++) {
+                if (transpDataVlen == 1)
+                    v = transpData[i];
+                else {
+                    v = 0;
+                    for (int j = 0, k = transpDataVlen * i; j < transpDataVlen; j++, k++)
+                        v += transpData[k] * transpData[k];
+                    v = sqrt(v);
+                }
+                tIndex = (int) (d * (v - low));
+                if (tIndex < 0)
+                    tIndex = 0;
+                if (tIndex > 255)
+                    tIndex = 255;
+                colors[4 * i + 3] = (byte) (0xff & tMap[tIndex]);
+                }
+        }
+        return colors;
+    }
+    
     public static byte[] mapColorsIndexed(DataContainer data, DataMappingParams dataMappingParams,
                                           long[] indices, Color3f col, byte[] colors)
     {

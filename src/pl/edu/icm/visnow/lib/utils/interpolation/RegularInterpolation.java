@@ -54,6 +54,7 @@ import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.jscic.dataarrays.DataArrayType;
 import static org.apache.commons.math3.util.FastMath.max;
 import static org.apache.commons.math3.util.FastMath.min;
+import pl.edu.icm.visnow.lib.utils.VisNowCallTrace;
 import pl.edu.icm.visnow.system.main.VisNow;
 
 /**
@@ -515,6 +516,7 @@ public class RegularInterpolation
     
     public void update()
     {
+        VisNowCallTrace.trace();
         if (inField == null)
             return;
         if (inField instanceof RegularField)
