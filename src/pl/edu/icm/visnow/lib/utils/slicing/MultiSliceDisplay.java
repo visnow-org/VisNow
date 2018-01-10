@@ -107,7 +107,6 @@ public class MultiSliceDisplay extends MultiDisplay
                                                     planeCenter, planeX, planeY, resolution);
             display.setProbesPosition(probesPosition);
             display.setPointerLine(pointerLine);
-            selection = display;
             displays.add(display);
             updateValueRanges();
         }
@@ -140,10 +139,8 @@ public class MultiSliceDisplay extends MultiDisplay
     {
         for (ProbeDisplay pDisplay : displays) {
             SliceDisplay display = (SliceDisplay)pDisplay;
-            if (display.isInside(ix, iy)) {
-                selection = display;
+            if (display.isInside(ix, iy)) 
                 return display;
-            }
         }
         return null;
     }

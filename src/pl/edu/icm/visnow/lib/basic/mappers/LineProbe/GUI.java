@@ -594,8 +594,12 @@ public class GUI extends javax.swing.JPanel
     {
         sliceAddButton.setEnabled(enable);
     }
-
- 
+   
+    public void setTimeRange(float startTime, float endTime) 
+    {
+        graphGUI.setTimeRange(startTime, endTime);
+    }
+    
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.ButtonGroup buttonGroup;
     private javax.swing.ButtonGroup buttonGroup1;

@@ -302,6 +302,9 @@ public class LineProbe extends OutFieldVisualizationModule
                 case GRAPH_HEIGHT:
                     graphs.setProbesPosition(parameters.get(GRAPHS_POSITION));
                     break;
+                case DATA:
+                    graphs.updateTimeRange();
+                    computeUI.setTimeRange(graphs.getStartTime(), graphs.getEndTime());
                 }
                 if (inField != null && !graphs.isPacking() &&
                     outObj.getRenderingWindow() != null)

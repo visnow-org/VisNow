@@ -67,14 +67,19 @@ public abstract class MultiDisplay
     
     protected ArrayList<ProbeDisplay> displays = new ArrayList<>();
     protected float[] minima, maxima;
+    protected float startTime = 0, endTime = 0;
     protected String[] names;
-    protected ProbeDisplay selection = null;
     protected int initMargin = 10;
     protected int graphAreaWidth  = 180;
     protected int graphAreaHeight = 150;
     protected int gap = 10;
 
     abstract public void addDisplay(IrregularField field);
+    
+    public void updateTimeRange()
+    {
+        
+    }
     
     public void removeDisplay(ProbeDisplay pickedGraph)
     {
@@ -93,12 +98,14 @@ public abstract class MultiDisplay
         minima = null;
         maxima = null;
         names = null;
-        selection = null;
     }
     
     public ProbeDisplay getSelection()
     {
-        return selection;
+        for (ProbeDisplay display : displays) 
+            if (display.isSelected())
+                return display;
+        return null;
     }
     
     public void sort()
@@ -173,6 +180,7 @@ public abstract class MultiDisplay
                         }
             }
         }
+        updateTimeRange();
     }
     
     public int[] maxGraphCount()
@@ -197,9 +205,19 @@ public abstract class MultiDisplay
     {
         for (ProbeDisplay display : displays) 
             display.setSelected(false);
-        selection = null;
     }
     
     abstract public void draw2D(J3DGraphics2D gr, LocalToWindow ltw, int width, int height);
+
+    public float getStartTime()
+    {
+        return startTime;
+    }
+
+    public float getEndTime()
+    {
+        return endTime;
+    }
+    
     
 }

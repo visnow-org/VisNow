@@ -111,7 +111,6 @@ public class GUI extends javax.swing.JPanel
     public void setInField(Field inField)
     {
         inFieldSchema = inField.getSchema();
-        timeSlider.setVisible(inField.isTimeDependant());
         if (lastFieldSchema != null && inFieldSchema != null && 
             inFieldSchema.isCompatibleWith(lastFieldSchema, true))
             return;
@@ -137,8 +136,6 @@ public class GUI extends javax.swing.JPanel
         argumentSelector.setModel(new DefaultComboBoxModel(argNamesArray));
         argumentSelector.setSelectedIndex(lineCoord);
         componentDisplayController.setInField(inField);
-        if (inField.isTimeDependant())
-            timeSlider.setMinMax(inField.getStartTime(), inField.getEndTime());
         params.setActive(true);
     }
 
@@ -1218,6 +1215,13 @@ public class GUI extends javax.swing.JPanel
         verticalExtentsSlider.setLowUp(100 * (1 - y), 100 * (1 - y + h));
     }
    
+    public void setTimeRange(float startTime, float endTime) 
+    {
+        if (startTime < endTime)
+            timeSlider.setMinMax(startTime, endTime);
+        timeSlider.setEnabled(startTime < endTime);
+    }
+    
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private pl.edu.icm.visnow.gui.widgets.FloatSubRangeSlider.FloatSubRangeSlider argumentRangeSlider;
     private javax.swing.JComboBox argumentSelector;

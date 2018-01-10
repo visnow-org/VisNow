@@ -309,9 +309,9 @@ public class TestRegularField2DCore
         }
         if (timeFieldQ) {
             DataArray da = DataArray.create(dataTime3, 1, TIME_FIELD);
-            da.addRawArray(dataTime2, 100);
-            da.addRawArray(dataTime1, 200);
-            da.addRawArray(dataTime0, 300);
+            da.addRawArray(dataTime2, 50);
+            da.addRawArray(dataTime1, 100);
+            da.addRawArray(dataTime0, 150);
             dataArrays.add(da);
         }
         if (vectorTimeFieldQ) {
@@ -319,7 +319,7 @@ public class TestRegularField2DCore
             ArrayList<Float> timeSeries = new ArrayList<>();
             ArrayList<LargeArray> dataSeries = new ArrayList<>();
             for (int tStep = 0; tStep < nTimesteps; tStep++) {
-                timeSeries.add(new Float(tStep));
+                timeSeries.add(new Float(50 + tStep));
                 float x0 = .5f * dims[0] + .25f * dims[0] * (float)Math.cos(tStep / 10.);
                 float y0 = .5f * dims[1] + dims[0] * (.6f * tStep / (float)nTimesteps  + .25f * (float)Math.sin(tStep / 10.) - .3f);
                 float[] vect = new float[2 * n];

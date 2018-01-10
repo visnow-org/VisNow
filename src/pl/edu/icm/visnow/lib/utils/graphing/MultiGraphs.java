@@ -42,8 +42,10 @@ package pl.edu.icm.visnow.lib.utils.graphing;
 import pl.edu.icm.visnow.lib.utils.probeInterfaces.ProbeDisplay;
 import pl.edu.icm.visnow.lib.utils.probeInterfaces.MultiDisplay;
 import java.util.Collections;
+import java.util.ConcurrentModificationException;
 import javax.media.j3d.J3DGraphics2D;
 import pl.edu.icm.jscic.IrregularField;
+import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.visnow.geometries.utils.transform.LocalToWindow;
 import static pl.edu.icm.visnow.lib.utils.probeInterfaces.ProbeDisplay.Position.*;
 /**
@@ -65,7 +67,6 @@ public class MultiGraphs extends MultiDisplay
             GraphDisplay grDisp = new GraphDisplay(field, graphParams);
             grDisp.setProbesPosition(probesPosition);
             grDisp.setPointerLine(pointerLine);
-            selection = grDisp;
             displays.add(grDisp);
             updateValueRanges();
         }
@@ -85,7 +86,6 @@ public class MultiGraphs extends MultiDisplay
             GraphDisplay grDisp = new GraphDisplay(field, graphParams, center);
             grDisp.setProbesPosition(probesPosition);
             grDisp.setPointerLine(pointerLine);
-            selection = grDisp;
             displays.add(grDisp);
             updateValueRanges();
         }
@@ -102,10 +102,8 @@ public class MultiGraphs extends MultiDisplay
     {
         for (ProbeDisplay display : displays) {
             GraphDisplay graph = (GraphDisplay) display;
-            if (graph.getGraph().pointInside(ix, iy)) {
-                selection = graph;
+            if (graph.getGraph().pointInside(ix, iy)) 
                 return graph;
-            }
         }
         return null;
     }
@@ -263,5 +261,30 @@ public class MultiGraphs extends MultiDisplay
         return packing;
     }
     
+    @Override
+    public void updateTimeRange()
+    {
+        if (graphParams.getDisplayedData() == null || graphParams.getDisplayedData().length < 1)
+            return;
+        startTime =  Float.MAX_VALUE;
+        endTime   = -Float.MAX_VALUE;
+        DisplayedData[] displayedData = graphParams.getDisplayedData();
+        try {        
+            for (int i = 0, j = 0; i < displayedData.length; i++) 
+            if (displayedData[i].isDisplayed()) {
+                int iData = displayedData[i].getIndex();
+                for (ProbeDisplay display : displays) {
+                    DataArray da = display.getField().getComponent(iData);
+                    if (da.getStartTime() < startTime)
+                        startTime = da.getStartTime();
+                    if (da.getEndTime() > endTime)
+                        endTime = da.getEndTime();
+                }
+            }
+        } catch (ConcurrentModificationException e) {
+        }
+        if (startTime > endTime)
+            startTime = endTime = 0;
+    }
     
 }
