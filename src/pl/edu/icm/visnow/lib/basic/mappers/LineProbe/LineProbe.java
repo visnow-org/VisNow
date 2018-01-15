@@ -172,6 +172,9 @@ public class LineProbe extends OutFieldVisualizationModule
         {
             pickedGraph = graphs.pickedDisplay(e.getEvt().getX(), e.getEvt().getY());
             if (pickedGraph != null) {
+                for (ProbeDisplay display : graphs.getDisplays()) 
+                    display.setSelected(false);
+                pickedGraph.setSelected(true);
                 computeUI.enableRemoveGraph(true);
                 outObj.getRenderingWindow().refresh();
             }
@@ -242,8 +245,11 @@ public class LineProbe extends OutFieldVisualizationModule
                     probeField = currentProbe.getSliceField();
                     if (probeField == null)
                         return;
+                    for (ProbeDisplay display : graphs.getDisplays()) 
+                        display.setSelected(false);
                     graphs.addDisplay(probeField, currentProbe.getPlaneCenter());
                     pickedGraph = (GraphDisplay)graphs.getDisplays().get(graphs.getDisplays().size() - 1);
+                    pickedGraph.setSelected(true);
                     computeUI.enableRemoveGraph(true);
                     computeUI.enableAddGraph(probeReady && canAddProbe);
                     probeReady = false;
