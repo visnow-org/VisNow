@@ -280,6 +280,8 @@ public class PlanarSlice extends OutFieldVisualizationModule
                 case SLICE_RESOLUTION_STRING:
                     slicesDisplay.setSlice2DResolution(parameters.get(SLICE_RESOLUTION));
                     break;
+                case TIME_STRING:
+                    slicesDisplay.setTime(parameters.get(TIME));
                 default:
                 }
                 computeUI.enableRemoveGraph(pickedSlice != null);
@@ -318,6 +320,7 @@ public class PlanarSlice extends OutFieldVisualizationModule
             new Parameter<>(SLICE_BANNERS_SCALE, 1.f),
             new Parameter<>(SLICE_POSITION, RIGHT),
             new Parameter<>(POINTER_LINE, true),
+            new Parameter<>(TIME, 0.f),
         };
     }
 
@@ -444,6 +447,7 @@ public class PlanarSlice extends OutFieldVisualizationModule
                 slicesDisplay.setDataMappingParams(dataMappingParams);
                 slicesDisplay.clearDisplays();
                 newGraphedFieldSet = false;
+                computeUI.setTimeRange(inField.getStartTime(), inField.getEndTime());
             }
             if (!newGraphedFieldSet && probeField != null) {
                 newGraphedFieldSet = true;

@@ -59,6 +59,7 @@ public class PlanarSliceShared
     public static final String POINTER_LINE_STRING = "pointer line";
     public static final String ORDER_SLICES_STRING = "order slices";
     public static final String SHOW_SLICES_STRING = "show slices";
+    public static final String TIME_STRING = "time";
     
     static final ParameterName<ProbeType>            TYPE = new ParameterName(TYPE_STRING); 
     static final ParameterName<Boolean>              ADD_SLICE = new ParameterName(ADD_SLICE_STRING);
@@ -71,4 +72,5 @@ public class PlanarSliceShared
     static final ParameterName<Position>             SLICE_POSITION = new ParameterName(SLICE_POSITION_STRING);
     static final ParameterName<Boolean>              POINTER_LINE = new ParameterName(POINTER_LINE_STRING);
     static final ParameterName<Boolean>              SHOW_SLICES = new ParameterName(SHOW_SLICES_STRING);
+    static final ParameterName<Float>                TIME = new ParameterName(TIME_STRING);
 }

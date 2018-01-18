@@ -228,6 +228,8 @@ public class RegularInterpolation
         outRegularField.setAffine(outAffine);
         if ((computeExtent & COMPUTE_POSITIONS) != 0)
             result = new FieldPosition[outNNodes];
+        for (int i = 0; i < result.length; i++)
+            result[i] = null;
         outInvAffine = outRegularField.getInvAffine();
 
         Thread[] workThreads = new Thread[nThreads];
@@ -516,7 +518,6 @@ public class RegularInterpolation
     
     public void update()
     {
-        VisNowCallTrace.trace();
         if (inField == null)
             return;
         if (inField instanceof RegularField)
@@ -538,6 +539,10 @@ public class RegularInterpolation
     public FieldPosition[] getResult()
     {
         return result;
+    }
+
+    public int[] getOutDims() {
+        return outDims;
     }
     
 }

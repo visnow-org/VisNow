@@ -53,8 +53,8 @@ import javax.media.j3d.IndexedGeometryArray;
 import javax.media.j3d.IndexedLineArray;
 import javax.media.j3d.IndexedLineStripArray;
 import javax.media.j3d.J3DGraphics2D;
+import pl.edu.icm.jlargearrays.ByteLargeArray;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
-import pl.edu.icm.jlargearrays.LargeArray;
 import pl.edu.icm.jscic.CellSet;
 import pl.edu.icm.jscic.Field;
 import pl.edu.icm.jscic.IrregularField;
@@ -63,7 +63,6 @@ import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.visnow.geometries.objects.generics.OpenAppearance;
 import pl.edu.icm.visnow.geometries.objects.generics.OpenBranchGroup;
 import pl.edu.icm.visnow.geometries.objects.generics.OpenShape3D;
-import pl.edu.icm.visnow.geometries.parameters.ComponentColorMap;
 import pl.edu.icm.visnow.geometries.parameters.DataMappingParams;
 import pl.edu.icm.visnow.geometries.utils.ColorMapper;
 import pl.edu.icm.visnow.geometries.utils.transform.LocalToWindow;
@@ -72,6 +71,7 @@ import pl.edu.icm.visnow.lib.utils.interpolation.FieldPosition;
 import pl.edu.icm.visnow.lib.utils.probeInterfaces.ProbeDisplay;
 import pl.edu.icm.visnow.lib.utils.interpolation.RegularInterpolation;
 import static pl.edu.icm.visnow.lib.utils.interpolation.RegularInterpolation.*;
+import pl.edu.icm.visnow.system.main.VisNow;
 
 
 /**
@@ -313,30 +313,52 @@ public class SliceDisplay extends ProbeDisplay
         float asp = (float)Math.sqrt(aspect);
         RegularInterpolation interpolator = 
                 new RegularInterpolation(planeSliceField, COMPUTE_POSITIONS);
-        imDims = new int[] {(int)(resolution * asp) + 1, (int)(resolution / asp) + 1};
-        interpolator.setResolution(imDims);
+        interpolator.setResolution(new int[] {(int)(resolution * asp) + 1, 
+                                              (int)(resolution / asp) + 1});
         interpolator.prepareInterpolation();
         interpolator.update();
+        imDims = interpolator.getOutDims();
         return interpolator.getResult();
     }
     
     
-    
     private BufferedImage updateImage()
     {
-        DataArray da = planarSlice.getComponent(dataMappingParams.getColorMap0().getDataComponentName());
-        LargeArray inData = da.getTimeData().getValue(time);
-        int[] buffer = new int[imDims[0] * imDims[1]];
-        float[] imData = 
-                FieldPosition.interpolate(sliceImageInterpolationData, 
-                                          inData, da.getVectorLength()).getFloatData();
-        ComponentColorMap cMap = dataMappingParams.getColorMap0();
-        int vlen = da.getVectorLength();
-        float[] d = new float[vlen];
-        for (int i = 0; i < buffer.length; i++) {
-            System.arraycopy(inData, i * vlen, d, 0, vlen);
-            buffer[i] = ColorMapper.mapIntColor(d, cMap);
+        DataArray da0  = planarSlice.getComponent(dataMappingParams.
+                                                  getColorMap0().
+                                                  getDataComponentName());
+        DataArray da1  = planarSlice.getComponent(dataMappingParams.
+                                                  getColorMap1().
+                                                  getDataComponentName());
+        DataArray daTr = planarSlice.getComponent(dataMappingParams.
+                                                  getTransparencyParams().
+                                                  getComponentRange().
+                                                  getComponentName());
+        float[] imData0 = null, imData1 = null, imDataTr = null;
+        int vlen0 = 1, vlen1 = 1, vlenTr = 1;
+        byte[] mask = new byte[imDims[0] * imDims[1]];
+        for (int i = 0; i < mask.length; i++)
+            mask[i] = sliceImageInterpolationData[i] != null ? (byte)1 : (byte)0;
+        if (da0 != null) {
+            vlen0 = da0.getVectorLength();
+            imData0 = FieldPosition.interpolate(sliceImageInterpolationData, 
+                                                da0.getTimeData().getValue(time), vlen0).
+                                                getFloatData();
         }
+        if (da1 != null) {
+            vlen1 = da1.getVectorLength();
+            imData1 = FieldPosition.interpolate(sliceImageInterpolationData, 
+                                                da1.getTimeData().getValue(time), vlen1).
+                                                getFloatData();
+        }
+        if (daTr != null){
+            vlenTr = daTr.getVectorLength();
+            imDataTr = FieldPosition.interpolate(sliceImageInterpolationData, 
+                                                 daTr.getTimeData().getValue(time), vlenTr).
+                                                 getFloatData();
+        }
+        int[] buffer = ColorMapper.mapArraysToInt(imData0, vlen0, imData1, vlen1, imDataTr, vlenTr, mask,
+                                                  dataMappingParams, VisNow.availableProcessors(), null);
         int[] t = new int[imDims[0]];
         for (int i = 0; i < imDims[1] / 2; i++) {                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        
             System.arraycopy(buffer,                   i * imDims[0], 
@@ -348,7 +370,7 @@ public class SliceDisplay extends ProbeDisplay
         }
 
         BufferedImage sliceImage = new BufferedImage(imDims[0], imDims[1], 
-                                          BufferedImage.TYPE_INT_ARGB);
+                                                     BufferedImage.TYPE_INT_ARGB);
         sliceImage.setRGB(0, 0, imDims[0], imDims[1], buffer, 0, imDims[0]);
         return sliceImage;
     }
@@ -358,13 +380,12 @@ public class SliceDisplay extends ProbeDisplay
         this.dataMappingParams = dataMappingParams;
         sliceImage = updateImage();
     }
-    
-    public void updateImage(float time)
-    {
+
+    public void setTime(float time) {
         this.time = time;
         sliceImage = updateImage();
     }
-
+    
     public int[] getImageDims()   
     {
         return new int[] {sliceImage.getWidth(), sliceImage.getHeight()};

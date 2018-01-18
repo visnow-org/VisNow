@@ -108,7 +108,7 @@ public class GraphParams extends Parameters
         new ParameterEgg<Color>(EFFECTIVE_BGR_COLOR, ParameterType.independent, Color.BLACK),
         new ParameterEgg<Color>(BGR_COLOR,           ParameterType.independent, Color.BLACK),
         new ParameterEgg<Boolean>(AUTO_BACKGROUND,   ParameterType.independent, true),
-        new ParameterEgg<Float>(FONT_SIZE,           ParameterType.independent, .014f),
+        new ParameterEgg<Float>(FONT_SIZE,           ParameterType.independent, .01f),
         new ParameterEgg<Float>(LINE_WIDTH,          ParameterType.independent, 1.f),
         new ParameterEgg<String[]>(LABELS,           ParameterType.independent, null),
         new ParameterEgg<String>(TITLE,              ParameterType.independent, ""),

@@ -243,7 +243,7 @@ public class ColorMapper
     public static void mapArrayPart(float[] colorMappedData, int colorMappedDataVlen,
                              float[] colorModData,    int colorModDataVlen,
                              float[] transpData,      int transpDataVlen,
-                             DataMappingParams dataMappingParams,
+                             byte[] mask, DataMappingParams dataMappingParams,
                              int start, int end, byte[] colors)
     {
         ComponentColorMap cMap = dataMappingParams.getColorMap0();
@@ -361,27 +361,33 @@ public class ColorMapper
                 colors[4 * i + 3] = (byte) (0xff & tMap[tIndex]);
                 }
         }
+        if (mask != null)
+            for (int i = start; i < end; i++)
+                if (mask[i] == 0)
+                    colors[4 * i + 3] = 0;
     }
     
     private static class Map implements Runnable
     {
 
-        int nThreads = 1;
-        int iThread = 0;
-        int nData;
-        float[] colorMappedData;
-        int colorMappedDataVlen;
-        float[] colorModData;
-        int colorModDataVlen;
-        float[] transpData;
-        int transpDataVlen;
-        DataMappingParams dataMappingParams;
-        byte[] colors;
+        private int nThreads = 1;
+        private int iThread = 0;
+        private int nData;
+        private float[] colorMappedData;
+        private int colorMappedDataVlen;
+        private float[] colorModData;
+        private int colorModDataVlen;
+        private float[] transpData;
+        private int transpDataVlen;
+        private DataMappingParams dataMappingParams;
+        private byte[] mask;
+        private byte[] colors;
 
         public Map(int nData, int nThreads, int iThread,
                    float[] colorMappedData, int colorMappedDataVlen,
                    float[] colorModData, int colorModDataVlen,
                    float[] transpData, int transpDataVlen,
+                   byte[] mask,
                    DataMappingParams dataMappingParams, byte[] colors)
         {
             this.nThreads = nThreads;
@@ -394,6 +400,7 @@ public class ColorMapper
             this.transpData = transpData;
             this.transpDataVlen = transpDataVlen;
             this.dataMappingParams = dataMappingParams;
+            this.mask = mask;
             this.colors = colors;
         }
 
@@ -401,14 +408,62 @@ public class ColorMapper
         @Override
         public void run()
         {
-            
             mapArrayPart(colorMappedData, colorMappedDataVlen, 
                          colorModData,    colorModDataVlen,
                          transpData,      transpDataVlen,
-                         dataMappingParams, 
+                         mask, dataMappingParams, 
                          (iThread * nData) / nThreads, 
                          ((iThread + 1) * nData) / nThreads, colors);
         }
+    }
+    
+    public static int[] mapArraysToInt(float[] colorMappedData, int colorMappedDataVlen,
+                                       float[] colorModData,    int colorModDataVlen,
+                                       float[] transpData,      int transpDataVlen,
+                                       DataMappingParams dataMappingParams,
+                                       int nThreads, int[] colors)
+    {
+        byte[] bColors = mapArrays(colorMappedData, colorMappedDataVlen,
+                                   colorModData,    colorModDataVlen,
+                                   transpData,      transpDataVlen,
+                                   dataMappingParams, nThreads, null);
+        if (bColors == null)
+            return null;
+        int nData = bColors.length / 4;
+        if  (colors == null || colors.length != nData)
+            colors = new int[nData];
+        for (int i = 0, j = 0; i < colors.length; i++, j += 4) 
+            colors[i] = (0xff & bColors[j]) << 16 | 
+                        (0xff & bColors[j + 1]) << 8 | 
+                        (0xff & bColors[j + 2]) | 
+                        (0xff & bColors[j + 3]) << 24;
+        return colors;
+    }
+
+    
+    public static int[] mapArraysToInt(float[] colorMappedData, int colorMappedDataVlen,
+                                       float[] colorModData,    int colorModDataVlen,
+                                       float[] transpData,      int transpDataVlen,
+                                       byte[] mask,
+                                       DataMappingParams dataMappingParams,
+                                       int nThreads, int[] colors)
+    {
+        byte[] bColors = mapArrays(colorMappedData, colorMappedDataVlen,
+                                   colorModData,    colorModDataVlen,
+                                   transpData,      transpDataVlen,
+                                   mask,
+                                   dataMappingParams, nThreads, null);
+        if (bColors == null)
+            return null;
+        int nData = bColors.length / 4;
+        if  (colors == null || colors.length != nData)
+            colors = new int[nData];
+        for (int i = 0, j = 0; i < colors.length; i++, j += 4) 
+            colors[i] = (0xff & bColors[j]) << 16 | 
+                        (0xff & bColors[j + 1]) << 8 | 
+                        (0xff & bColors[j + 2]) | 
+                        (0xff & bColors[j + 3]) << 24;
+        return colors;
     }
 
     public static byte[] mapArrays(float[] colorMappedData, int colorMappedDataVlen,
@@ -435,6 +490,46 @@ public class ColorMapper
                                        colorMappedData, colorMappedDataVlen,
                                        colorModData, colorModDataVlen,
                                        transpData, transpDataVlen,
+                                       null, 
+                                       dataMappingParams, colors));
+        for (int iThread = 0; iThread < nThreads; iThread++)
+            workThreads[iThread].start();
+        for (Thread workThread : workThreads)
+            try {
+                workThread.join();
+            } catch (InterruptedException e) {
+            }
+        return colors;
+    }
+    
+    public static byte[] mapArrays(float[] colorMappedData, int colorMappedDataVlen,
+                                   float[] colorModData,    int colorModDataVlen,
+                                   float[] transpData,      int transpDataVlen,
+                                   byte[] mask,
+                                   DataMappingParams dataMappingParams,
+                                   int nThreads, byte[] colors)
+    {
+        if (colorMappedData == null ||
+            colorMappedData.length % colorMappedDataVlen != 0)
+            return null;
+        int nData = colorMappedData.length / colorMappedDataVlen;
+        if (colorModData != null && colorModData.length != nData * colorModDataVlen)
+            return null;
+        if (transpData != null && transpData.length != nData * transpDataVlen)
+            return null;
+        if (mask != null && mask.length != nData)
+            mask = null;
+        if (colors == null || colors.length != 4 * nData)
+            colors = new byte[4 * nData];
+   
+        Thread[] workThreads = new Thread[nThreads];
+        for (int iThread = 0; iThread < nThreads; iThread++)
+            workThreads[iThread] = 
+                    new Thread(new Map(nData, nThreads, iThread,
+                                       colorMappedData, colorMappedDataVlen,
+                                       colorModData, colorModDataVlen,
+                                       transpData, transpDataVlen,
+                                       mask,
                                        dataMappingParams, colors));
         for (int iThread = 0; iThread < nThreads; iThread++)
             workThreads[iThread].start();
@@ -471,7 +566,7 @@ public class ColorMapper
                 bc[i] = (byte) (0xff & (int) (255 * c[i]));
             for (int i = 0; i < nInd; i++)
                 if (valid.getByte(indices[i]) == 0) {
-                    colors[4 * i] = bc[0];
+                    colors[4 * i]     = bc[0];
                     colors[4 * i + 1] = bc[1];
                     colors[4 * i + 2] = bc[2];
                     colors[4 * i + 3] = (byte) 127;

@@ -45,6 +45,7 @@ import java.awt.Component;
 import java.awt.Dimension;
 import java.awt.event.MouseEvent;
 import java.util.ArrayList;
+import java.util.Arrays;
 import javax.swing.DefaultComboBoxModel;
 import javax.swing.DefaultListCellRenderer;
 import javax.swing.Icon;
@@ -231,6 +232,8 @@ public class ComponentDisplayController extends javax.swing.JPanel {
         new Color(.8f, .8f, .8f)};
     protected String[] selectedComponents = new String[] {};
     protected DisplayedData[] data;
+    protected float[][] timeRanges;
+    protected float[] timeRange = new  float[2];
     protected boolean active = true;
     protected DisplayedData updatedData;
     
@@ -478,6 +481,7 @@ public class ComponentDisplayController extends javax.swing.JPanel {
                 name.equalsIgnoreCase(INDEX_COORDS));
     }
 
+    
     public void setInField(DataContainer inField)
     {
         if (inField == null)
@@ -506,10 +510,13 @@ public class ComponentDisplayController extends javax.swing.JPanel {
         if (n == 0)
             return;
         data = new DisplayedData[n];
+        timeRanges = new float[n][2];
         for (int i = 0; i < n; i++) 
             data[i] = new DisplayedData(indices[i], defaultColors[i % defaultColors.length]);
         for (int i = 0; i < n; i++) {
             DataArray dta = inData.get(indices[i]);
+            timeRanges[i][0] = dta.getStartTime();
+            timeRanges[i][1] = dta.getEndTime();
             componentTableModel.addRow(new Object[]{dta.getName(), 
                 String.format("%7.3f", dta.getPreferredPhysMinValue()),
                 String.format("%7.3f", cnvToPhysVal(dta, (float)dta.getMeanValue())),
@@ -569,7 +576,17 @@ public class ComponentDisplayController extends javax.swing.JPanel {
                 n += 1;
         return n;
     }
-    
+
+    public float[] getTimeRange() {
+        timeRange[0] =  Float.MAX_VALUE;
+        timeRange[1] = -Float.MAX_VALUE;
+        for (int i = 0; i < data.length; i++) 
+            if (data[i].isDisplayed()) {
+                timeRange[0] = Math.min(timeRange[0], timeRanges[i][0]);
+                timeRange[1] = Math.max(timeRange[1], timeRanges[i][1]);
+            }
+        return timeRange;
+    }
     
     /**
      * Utility field holding list of global ChangeListeners.

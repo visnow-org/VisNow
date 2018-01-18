@@ -108,10 +108,18 @@ public class MultiSliceDisplay extends MultiDisplay
             display.setProbesPosition(probesPosition);
             display.setPointerLine(pointerLine);
             displays.add(display);
-            updateValueRanges();
         }
         updateSlicesGroup();
+        startTime = field.getStartTime();
+        endTime   = field.getEndTime();
     }
+    
+    public void setTime(float time)
+    {
+        for (ProbeDisplay display : displays)
+            ((SliceDisplay)display).setTime(time);
+    }
+    
     @Override
     public void removeDisplay(ProbeDisplay pickedGraph)
     {

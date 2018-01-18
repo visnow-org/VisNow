@@ -298,11 +298,11 @@ public class GraphWorld  extends Geometry2D {
                 valueNames[j] = argData.getName();
                 valueUnits[j] = argData.getUnit();
                 if (isMulti) {
-                if (minima[iData] >= maxima[iData]) {
-                    float a = .5f * (minima[iData] + maxima[iData]);
-                    minima[iData] = a - 1;
-                    maxima[iData] = a + 1;
-                }
+                    if (minima[iData] >= maxima[iData]) {
+                        float a = .5f * (minima[iData] + maxima[iData]);
+                        minima[iData] = a - 1;
+                        maxima[iData] = a + 1;
+                    }
                     argData.setPreferredRange(minima[iData], maxima[iData]);
                 }
                 physMins[j] = (float)argData.getPreferredPhysMinValue();
