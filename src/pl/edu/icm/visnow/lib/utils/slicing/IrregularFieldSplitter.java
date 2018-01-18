@@ -41,7 +41,6 @@ package pl.edu.icm.visnow.lib.utils.slicing;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
-import pl.edu.icm.jlargearrays.ByteLargeArray;
 import pl.edu.icm.jlargearrays.DoubleLargeArray;
 import pl.edu.icm.jscic.CellArray;
 import pl.edu.icm.jscic.CellSet;
@@ -58,9 +57,9 @@ import pl.edu.icm.jlargearrays.IntLargeArray;
 import pl.edu.icm.jlargearrays.LargeArrayUtils;
 import pl.edu.icm.jlargearrays.ObjectLargeArray;
 import pl.edu.icm.jlargearrays.ShortLargeArray;
+import pl.edu.icm.jlargearrays.UnsignedByteLargeArray;
 import pl.edu.icm.visnow.lib.utils.interpolation.FieldPosition;
 import static pl.edu.icm.visnow.lib.utils.slicing.SliceLookupTable.*;
-import pl.edu.icm.visnow.lib.utils.slicing.SliceOperation;
 import static pl.edu.icm.visnow.lib.utils.slicing.SliceOperation.*;
 
 /**
@@ -584,7 +583,7 @@ public class IrregularFieldSplitter
                             outBD[k] = (byte)(0xff * (int)(t0 * (0xff * inBD[vlen * k0 + j]) + 
                                                            t1 * (0xff * inBD[vlen * k1 + j])));
                     }
-                    outDA.getTimeData().setValue(new ByteLargeArray(outBD), t);
+                    outDA.getTimeData().setValue(new UnsignedByteLargeArray(outBD), t);
                     break;
                 case FIELD_DATA_SHORT:
                     short[] inSD = (short[])inDA.getTimeData().getValue(t).getShortData();

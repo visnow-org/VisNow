@@ -363,13 +363,10 @@ public class FieldSubset
     public static final TimeData select(TimeData inData, int vlen, int nOutNodes, LogicLargeArray mask)
     {
         float[] inTimes = inData.getTimesAsArray();
-        ArrayList<Float> outTimeSeries = new ArrayList<>();
-        ArrayList<LargeArray> outDataSeries = new ArrayList<>();
-        for (int i = 0; i < inTimes.length; i++) {
-            outTimeSeries.add(inTimes[i]);
-            outDataSeries.add(select(inData.getValues().get(i), vlen, mask));
-        }        
-        return new TimeData(outTimeSeries, outDataSeries, vlen);
+        TimeData outTimeData = new TimeData(inData.getType());
+        for (int i = 0; i < inTimes.length; i++) 
+            outTimeData.setValue(select(inData.getValues().get(i), vlen, mask), inTimes[i]);
+        return outTimeData;
     }
     
     public static final DataArray select(DataArray inData, int nOutNodes, LogicLargeArray mask)

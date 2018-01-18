@@ -2,6 +2,7 @@
 
 package pl.edu.icm.visnow.lib.utils.interpolation;
 
+import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.Arrays;
 import pl.edu.icm.jlargearrays.ByteLargeArray;
@@ -14,7 +15,6 @@ import pl.edu.icm.jlargearrays.ShortLargeArray;
 import pl.edu.icm.jscic.TimeData;
 import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.jscic.dataarrays.DataObjectInterface;
-import pl.edu.icm.visnow.lib.utils.VisNowCallTrace;
 import pl.edu.icm.visnow.system.main.VisNow;
 
 /**
@@ -25,7 +25,7 @@ import pl.edu.icm.visnow.system.main.VisNow;
  */
 
 
-public class FieldPosition implements DataObjectInterface, Comparable 
+public class FieldPosition implements DataObjectInterface, Comparable, Serializable
 {
     
     public int index;
