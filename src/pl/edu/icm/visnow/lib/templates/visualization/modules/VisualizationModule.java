@@ -258,13 +258,6 @@ public abstract class VisualizationModule extends ModuleCore implements RenderWi
         return presentationParams.valuesToString();
     }
 
-//    /**
-//     * Deserializes and restores presentation parameters from string (typically from VNA).
-//     */
-//    public void restorePasivelyPresentationParams(String parameterString)
-//    {
-//        presentationParams.restorePassivelyValuesFrom(parameterString);
-//    }
 
     /**
      * Presentation parameters setter.

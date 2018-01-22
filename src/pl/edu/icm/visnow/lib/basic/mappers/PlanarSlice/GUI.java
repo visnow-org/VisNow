@@ -107,23 +107,29 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.weighty = 1.0;
         add(filler1, gridBagConstraints);
 
-        jPanel5.setLayout(new java.awt.GridLayout(5, 0));
+        jPanel5.setLayout(new java.awt.GridBagLayout());
 
-        sliceAddButton.setText("add current slice"); // NOI18N
+        sliceAddButton.setText("add"); // NOI18N
         sliceAddButton.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 sliceAddButtonActionPerformed(evt);
             }
         });
-        jPanel5.add(sliceAddButton);
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        gridBagConstraints.weightx = 1.0;
+        jPanel5.add(sliceAddButton, gridBagConstraints);
 
-        sliceRemoveButton.setText("remove current slice"); // NOI18N
+        sliceRemoveButton.setText("remove slice"); // NOI18N
         sliceRemoveButton.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 sliceRemoveButtonActionPerformed(evt);
             }
         });
-        jPanel5.add(sliceRemoveButton);
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        gridBagConstraints.weightx = 1.0;
+        jPanel5.add(sliceRemoveButton, gridBagConstraints);
 
         sortButton.setText("sort slices\n"); // NOI18N
         sortButton.addActionListener(new java.awt.event.ActionListener() {
@@ -131,7 +137,11 @@ public class GUI extends javax.swing.JPanel
                 sortButtonActionPerformed(evt);
             }
         });
-        jPanel5.add(sortButton);
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 1;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        jPanel5.add(sortButton, gridBagConstraints);
 
         slicesClearButton.setText("clear slices"); // NOI18N
         slicesClearButton.addActionListener(new java.awt.event.ActionListener() {
@@ -139,7 +149,11 @@ public class GUI extends javax.swing.JPanel
                 slicesClearButtonActionPerformed(evt);
             }
         });
-        jPanel5.add(slicesClearButton);
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 1;
+        gridBagConstraints.gridy = 1;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        jPanel5.add(slicesClearButton, gridBagConstraints);
 
         showAccumulatedToggle.setText("show accumulated slices"); // NOI18N
         showAccumulatedToggle.addActionListener(new java.awt.event.ActionListener() {
@@ -147,13 +161,20 @@ public class GUI extends javax.swing.JPanel
                 showAccumulatedToggleActionPerformed(evt);
             }
         });
-        jPanel5.add(showAccumulatedToggle);
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 2;
+        gridBagConstraints.gridwidth = 2;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        gridBagConstraints.weightx = 1.0;
+        jPanel5.add(showAccumulatedToggle, gridBagConstraints);
 
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
         gridBagConstraints.gridy = 1;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        gridBagConstraints.insets = new java.awt.Insets(0, 0, 27, 0);
+        gridBagConstraints.weightx = 1.0;
+        gridBagConstraints.insets = new java.awt.Insets(0, 0, 1, 0);
         add(jPanel5, gridBagConstraints);
 
         planeSlicesPanel.setLayout(new java.awt.GridBagLayout());
@@ -323,7 +344,7 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
         add(slicesResolutionSlider, gridBagConstraints);
 
-        timeSlider.setBorder(javax.swing.BorderFactory.createTitledBorder("time")); // NOI18N
+        timeSlider.setBorder(javax.swing.BorderFactory.createTitledBorder("time"));
         timeSlider.addChangeListener(new javax.swing.event.ChangeListener() {
             public void stateChanged(javax.swing.event.ChangeEvent evt) {
                 timeSliderStateChanged(evt);

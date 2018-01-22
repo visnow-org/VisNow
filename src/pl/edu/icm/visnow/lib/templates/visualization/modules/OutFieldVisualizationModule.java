@@ -292,16 +292,6 @@ public abstract class OutFieldVisualizationModule extends VisualizationModule
             outRegularField = null;
             outIrregularField = null;
             lastOutFieldSchema = null;
-            //            fieldGeometry = null;
-            //            regularFieldGeometry = null;
-            //            irregularFieldGeometry = null;
-
-//            if (fieldGeometry != null && fieldGeometry.getDataMappingParams() != null && 
-//                fieldGeometry.getDataMappingParams().getColormapLegendParameters() != null && 
-//                fieldGeometry.getDataMappingParams().getColormapLegendParameters().getPosition() != ColormapLegend.NONE) {
-//                fieldGeometry.getDataMappingParams().getColormapLegendParameters().setPosition(ColormapLegend.NONE);
-//                fieldGeometry.getDataMappingParams().getColormapLegendParameters().fireStateChanged();
-//            }
         }
     }
 

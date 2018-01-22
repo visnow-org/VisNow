@@ -54,7 +54,6 @@ import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.jscic.dataarrays.DataArrayType;
 import static org.apache.commons.math3.util.FastMath.max;
 import static org.apache.commons.math3.util.FastMath.min;
-import pl.edu.icm.visnow.lib.utils.VisNowCallTrace;
 import pl.edu.icm.visnow.system.main.VisNow;
 
 /**
@@ -226,10 +225,11 @@ public class RegularInterpolation
                 outAffine[i][j] /= (outDims[i] - 1);
         outRegularField = new RegularField(outDims);
         outRegularField.setAffine(outAffine);
-        if ((computeExtent & COMPUTE_POSITIONS) != 0)
+        if ((computeExtent & COMPUTE_POSITIONS) != 0) {
             result = new FieldPosition[outNNodes];
-        for (int i = 0; i < result.length; i++)
-            result[i] = null;
+            for (int i = 0; i < result.length; i++)
+                result[i] = null;
+        }
         outInvAffine = outRegularField.getInvAffine();
 
         Thread[] workThreads = new Thread[nThreads];

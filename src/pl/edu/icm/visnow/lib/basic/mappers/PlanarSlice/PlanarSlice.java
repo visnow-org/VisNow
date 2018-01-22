@@ -39,6 +39,7 @@
 
 package pl.edu.icm.visnow.lib.basic.mappers.PlanarSlice;
 
+import java.awt.Color;
 import java.util.ArrayList;
 import java.util.Arrays;
 import javax.media.j3d.J3DGraphics2D;
@@ -57,6 +58,8 @@ import pl.edu.icm.visnow.lib.types.VNField;
 import pl.edu.icm.visnow.lib.utils.SwingInstancer;
 import pl.edu.icm.visnow.engine.core.Parameter;
 import pl.edu.icm.visnow.engine.core.ParameterChangeListener;
+import pl.edu.icm.visnow.geometries.events.ColorEvent;
+import pl.edu.icm.visnow.geometries.events.ColorListener;
 import pl.edu.icm.visnow.geometries.events.ResizeEvent;
 import pl.edu.icm.visnow.geometries.events.ResizeListener;
 import pl.edu.icm.visnow.geometries.interactiveGlyphs.InteractiveGlyph;
@@ -127,7 +130,7 @@ public class PlanarSlice extends OutFieldVisualizationModule
         @Override
         public void mouseResting(MouseRestingEvent e)
         {
-//            graphs.showTooltip(e.getX(), e.getY(), e.getScreenX(), e.getScreenY());
+            slicesDisplay.showTooltip(e.getX(), e.getY(), e.getScreenX(), e.getScreenY());
         }
 
         @Override
@@ -187,6 +190,18 @@ public class PlanarSlice extends OutFieldVisualizationModule
 
     public PlanarSlice()
     {
+        backGroundColorListener = new ColorListener()
+        {
+            @Override
+            public void colorChoosen(ColorEvent e) 
+            {
+                for (ProbeDisplay display : slicesDisplay.getDisplays()) 
+                    ((SliceDisplay)display).setBgr(e.getSelectedColor());
+                if (outObj.getRenderingWindow() != null)
+                    outObj.getRenderingWindow().refresh();
+            }
+        };
+        
         parameters.addParameterChangelistener(new ParameterChangeListener()
         {
             @Override
@@ -252,9 +267,9 @@ public class PlanarSlice extends OutFieldVisualizationModule
                             outObj.addNode(currentProbeGlyph);
                         outObj.addNode(slicesDisplay.getParentSlicesGroup());
                     }
-                    slicesDisplay.setDataMappingParams(ui.getPresentationGUI().
-                                                          getDataMappingGUI().
-                                                          getDataMappingParams());
+//                    slicesDisplay.setDataMappingParams(ui.getPresentationGUI().
+//                                                          getDataMappingGUI().
+//                                                          getDataMappingParams());
                     break;
                 case SLICE_POSITION_STRING:
                     slicesDisplay.setProbesPosition(parameters.get(SLICE_POSITION));
@@ -276,12 +291,21 @@ public class PlanarSlice extends OutFieldVisualizationModule
                     break;
                 case SLICE_BANNERS_SCALE_STRING:
                     slicesDisplay.setSlice2DScale(parameters.get(SLICE_BANNERS_SCALE));
+                    if (outObj.getRenderingWindow() != null)
+                        outObj.getRenderingWindow().refresh();
                     break;
                 case SLICE_RESOLUTION_STRING:
                     slicesDisplay.setSlice2DResolution(parameters.get(SLICE_RESOLUTION));
+                    if (outObj.getRenderingWindow() != null)
+                        outObj.getRenderingWindow().refresh();
                     break;
                 case TIME_STRING:
                     slicesDisplay.setTime(parameters.get(TIME));
+                    outField.setCurrentTime(parameters.get(TIME));
+                    show();
+                    outObj.addGeometry2D(slicesGeometry);
+                    if (outObj.getRenderingWindow() != null)
+                        outObj.getRenderingWindow().refresh();
                 default:
                 }
                 computeUI.enableRemoveGraph(pickedSlice != null);
@@ -370,8 +394,6 @@ public class PlanarSlice extends OutFieldVisualizationModule
                 maxima[i] = (float)accumulatedDA.getMaxValue();
             }
         }
-//        for (GraphDisplay  grDisp : graphs.getDisplays())
-//            grDisp.getGraph().setExtremeValues(minima, maxima);
     }
    
     protected void doOutput()
@@ -387,7 +409,7 @@ public class PlanarSlice extends OutFieldVisualizationModule
             IrregularField outIrregularField  = null;
             for (int i = 0; i < displays.size(); i++)
                 outIrregularField = MergeIrregularField.merge(outIrregularField, 
-                                                      displays.get(i).getField(), i, false);
+                                                      displays.get(i).getField(), i, false, true);
             outField = outIrregularField;
             setOutputValue("outField", new VNIrregularField((IrregularField)outField));
             updateValueRanges();
@@ -442,6 +464,10 @@ public class PlanarSlice extends OutFieldVisualizationModule
                 probeField = currentProbe.getSliceField();
                 computeUI.setProbePanels(geometricProbe != null ? geometricProbe.getGlyphGUI() : null,
                                          indexProbe != null ?     indexProbe.getGlyphGUI() :     null);
+                ui.showPresentation();
+                slicesDisplay.setDataMappingParams(ui.getPresentationGUI().
+                                                      getDataMappingGUI().
+                                                      getDataMappingParams());
                 outField = null;
                 setOutputValue("outField", null);
                 slicesDisplay.setDataMappingParams(dataMappingParams);

@@ -112,10 +112,11 @@ public class GraphWorld  extends Geometry2D {
     protected String argName = "";
 
     protected float[][] values;
-    protected float[] physMins;
-    protected float[] physMaxs;
-    protected float[] minima;
-    protected float[] maxima;
+    protected float[] physMins, physMaxs;
+    protected float[] minima, maxima;
+    protected float[] mMinima, mMaxima;
+    protected float[] pMinima, physMinima, coeffs;
+    protected int[] exponents;
     
     protected float physYMin = 0, physYMax = 10;
     protected Color ownBgr = Color.BLACK;
@@ -185,19 +186,15 @@ public class GraphWorld  extends Geometry2D {
         updateDisplayedValues();
     }
     
-    public void setExtremeValues(float[] minima, float[] maxima)
+    public void setExtremeValues(float[] minima, float[] maxima, float[] mMinima, float[] mMaxima, int[] exponents)
     {
-        if (minima == null || minima.length != inField.getNComponents() || 
-            maxima == null || maxima.length != inField.getNComponents()) {
-            this.minima = null;
-            this.maxima = null;
-            isMulti = false;
-        }
-        else {
-            this.minima = minima;
-            this.maxima = maxima;
-            isMulti = true;
-        }
+        this.minima  = minima;
+        this.maxima  = maxima;
+        this.mMinima = mMinima;
+        this.mMaxima = mMaxima;
+        this.exponents = exponents;
+        updateDisplayedArguments();
+        updateDisplayedValues();
     }
     
     public  void updateDisplayedArguments()
@@ -270,7 +267,8 @@ public class GraphWorld  extends Geometry2D {
 
     public void updateDisplayedValues()
     {
-        if (params.getDisplayedData() == null || params.getDisplayedData().length < 1)
+        if (params.getDisplayedData() == null || params.getDisplayedData().length < 1 ||
+            minima == null || maxima == null)
             return;
         float yMin, yMax, d;
         int maxCmpNameLen = 0;
@@ -297,14 +295,12 @@ public class GraphWorld  extends Geometry2D {
                 graphStrokes[j] = displayedData[i].getStroke();
                 valueNames[j] = argData.getName();
                 valueUnits[j] = argData.getUnit();
-                if (isMulti) {
-                    if (minima[iData] >= maxima[iData]) {
-                        float a = .5f * (minima[iData] + maxima[iData]);
-                        minima[iData] = a - 1;
-                        maxima[iData] = a + 1;
-                    }
-                    argData.setPreferredRange(minima[iData], maxima[iData]);
+                if (minima[iData] >= maxima[iData]) {
+                    float a = .5f * (minima[iData] + maxima[iData]);
+                    minima[iData] = a - 1;
+                    maxima[iData] = a + 1;
                 }
+                argData.setPreferredRange(minima[iData], maxima[iData]);
                 physMins[j] = (float)argData.getPreferredPhysMinValue();
                 physMaxs[j] = (float)argData.getPreferredPhysMaxValue();
                 if (params.isCommonRange()) {

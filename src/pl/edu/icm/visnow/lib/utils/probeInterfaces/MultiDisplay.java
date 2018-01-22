@@ -69,6 +69,7 @@ public abstract class MultiDisplay
     protected float[] minima, maxima;
     protected float[] mMinima, mMaxima;
     protected float[] pMinima, physMinima, coeffs;
+    protected int[] exponents;
     protected float startTime = 0, endTime = 0;
     protected float time = 0;
     protected String[] names;
@@ -101,6 +102,10 @@ public abstract class MultiDisplay
         mMinima = null;
         mMaxima = null;
         names = null;
+        pMinima = null;
+        physMinima = null;
+        coeffs = null;
+        exponents = null;
     }
     
     public ProbeDisplay getSelection()
@@ -146,6 +151,7 @@ public abstract class MultiDisplay
         pMinima = new float[nCmp];
         physMinima = new float[nCmp];
         coeffs = new float[nCmp];
+        exponents = new int[nCmp];
         names = new String[nCmp];
         for (int i = 0; i < nCmp; i++) {
             DataArray da = fld.getComponent(i);
@@ -175,7 +181,7 @@ public abstract class MultiDisplay
             lowMantissa = upMantissa;
             upMantissa = t;
         }
-        return new float[] {(float)lowMantissa, (float)upMantissa};
+        return new float[] {(float)lowMantissa, (float)upMantissa, (float)exp};
     }
             
     protected void updateValueRanges()
@@ -223,6 +229,7 @@ public abstract class MultiDisplay
             float[] mR = mantissaRange(minima[i], maxima[i]);
             mMinima[i] = mR[0];
             mMaxima[i] = mR[1];
+            exponents[i] = (int)mR[2];
         }
         updateTimeRange();
     }

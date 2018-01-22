@@ -72,6 +72,8 @@ public class MultiSliceDisplay extends MultiDisplay
     protected boolean xSort = false;
     protected boolean pointerLine = true;
     protected int resolution = 300;
+    private int lastIX = -1, lastIY = -1;
+    
     
     protected RenderEventListener dataMappingListener = new RenderEventListener()
         {
@@ -137,9 +139,9 @@ public class MultiSliceDisplay extends MultiDisplay
     public void setDataMappingParams(DataMappingParams dataMappingParams)
     {
         if (this.dataMappingParams != null)
-            dataMappingParams.getColorMap0().removeRenderEventListener(dataMappingListener);
+            dataMappingParams.removeRenderEventListener(dataMappingListener);
         this.dataMappingParams = dataMappingParams;
-        dataMappingParams.getColorMap0().addRenderEventListener(dataMappingListener);
+        dataMappingParams.addRenderEventListener(dataMappingListener);
         updateDataMaps();
     }
     
@@ -153,6 +155,20 @@ public class MultiSliceDisplay extends MultiDisplay
         return null;
     }
     
+    public void showTooltip(int ix, int iy, int scrX, int scrY)
+    {
+        if (ix == lastIX && iy == lastIY)
+            return;
+        lastIX = ix;
+        lastIY = iy;
+        try {
+            for (ProbeDisplay display : displays) {
+                SliceDisplay sliceDisplay = (SliceDisplay)display;
+                sliceDisplay.setTooltipLocation(ix, iy);
+            }
+        } catch (Exception e) {
+        }
+    }
     public static RegularField repositionInterpolatedPlane(RegularField planarInterpolatedSliceField,
                                                            float[] planeCenter, 
                                                            float[] planeX, float[] planeY)

@@ -426,7 +426,7 @@ public class InterpolationToRegularField extends OutFieldVisualizationModule
             runQueue = Math.max(runQueue - 1, 0);
             if (trueDim < 2)
                 return;
-            RegularInterpolation interpolator = new RegularInterpolation(inField);
+            RegularInterpolation interpolator = new RegularInterpolation(inField, RegularInterpolation.COMPUTE_OUTPUT);
             interpolator.setBoxVerts(box.getBoxVerts(trueDim));
             if (parameters.get(GLOBAL_RESOLUTION))
                 interpolator.setResolution(parameters.get(RESOLUTION));

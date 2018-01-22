@@ -258,7 +258,6 @@ public class LineProbe extends OutFieldVisualizationModule
                     break;
                 case DEL_SLICE_STRING:
                     graphs.removeDisplay(pickedGraph);
-                    updateValueRanges();
                     updateAddCapability();
                     pickedGraph = null;
                     startAction();
@@ -373,32 +372,6 @@ public class LineProbe extends OutFieldVisualizationModule
         computeUI.updateGUI(clonedParameterProxy, resetFully, setRunButtonPending);
     }
     
-    
-    private float[] minima, maxima;
-    
-    private void updateValueRanges()
-    {
-        if (outField == null || outField.getNComponents() == 0) {
-            minima = null;
-            maxima = null;
-        }
-        else {
-            minima = new float[outField.getNComponents()];
-            maxima = new float[outField.getNComponents()];
-            for (int i = 0; i < outField.getNComponents(); i++) {
-                DataArray accumulatedDA = outField.getComponent(i);
-                if (!accumulatedDA.isNumeric())
-                    continue;
-                minima[i] = (float)accumulatedDA.getMinValue();
-                maxima[i] = (float)accumulatedDA.getMaxValue();
-            }
-        }
-        for (ProbeDisplay display : graphs.getDisplays()) {
-            GraphDisplay graph = (GraphDisplay) display;
-            graph.getGraph().setExtremeValues(minima, maxima);
-        }
-    }
-    
     protected void doOutput()
     {
         if (probeField == null) 
@@ -420,7 +393,6 @@ public class LineProbe extends OutFieldVisualizationModule
             outIrregularField.updatePreferredExtents();
             outField = outIrregularField;
             setOutputValue("outField", new VNIrregularField((IrregularField)outField));
-            updateValueRanges();
         }
         
         prepareOutputGeometry();

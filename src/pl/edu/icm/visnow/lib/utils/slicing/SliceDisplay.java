@@ -42,6 +42,7 @@ package pl.edu.icm.visnow.lib.utils.slicing;
 import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.Font;
+import java.awt.FontMetrics;
 import java.awt.geom.AffineTransform;
 import java.awt.image.BufferedImage;
 import javax.media.j3d.GeometryArray;
@@ -53,7 +54,6 @@ import javax.media.j3d.IndexedGeometryArray;
 import javax.media.j3d.IndexedLineArray;
 import javax.media.j3d.IndexedLineStripArray;
 import javax.media.j3d.J3DGraphics2D;
-import pl.edu.icm.jlargearrays.ByteLargeArray;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
 import pl.edu.icm.jscic.CellSet;
 import pl.edu.icm.jscic.Field;
@@ -390,10 +390,26 @@ public class SliceDisplay extends ProbeDisplay
     {
         return new int[] {sliceImage.getWidth(), sliceImage.getHeight()};
     }
+    
+    private int width = 1000, height = 1000;
+    private Color bgr = Color.BLACK;
+    private int tooltipIx = -1, tooltipIy = -1;
+
+    public void setBgr(Color bgr) {
+        this.bgr = bgr;
+    }
+    
+    public void setTooltipLocation(int ix, int iy)
+    {
+        tooltipIx = ix;
+        tooltipIy = iy;
+    }
 
     @Override
     public void draw(J3DGraphics2D gr, LocalToWindow ltw, int width, int height)
     {
+        this.height = height;
+        this.width  = width;
         gr.setTransform(new AffineTransform());
         int w = (int)(probeScale * sliceImage.getWidth());
         int h = (int)(probeScale * sliceImage.getHeight());
@@ -415,6 +431,76 @@ public class SliceDisplay extends ProbeDisplay
         gr.drawLine(ix - 2, iy - h - 2, ix + w + 2, iy - h - 2);
         gr.setColor(Color.BLUE);
         gr.drawLine(ix + w + 2, iy + 2, ix + w + 2, iy - h - 2);
+    }
+    
+    public boolean pointInside(int ix, int iy)
+    {
+        return ix >= ixmin && ix <= ixmax &&
+               iy >= iymin && iy <= iymax;
+    }
+
+    
+    public void showTooltip(J3DGraphics2D gr)
+    {
+        if (!pointInside(tooltipIx, tooltipIy))
+            return;
+        int ix = tooltipIx, iy = tooltipIy;
+        int fontHeight = 10;
+        gr.setFont(new java.awt.Font(Font.DIALOG_INPUT, 0, 10));
+        FontMetrics fm = gr.getFontMetrics();
+        int nameWidth = 0;
+        for (String componentName : planarSlice.getComponentNames()) {
+            int w = fm.stringWidth(componentName);
+            if (w > nameWidth)
+                nameWidth = w;
+        }
+        nameWidth += 8;
+        int rectWidth = fm.stringWidth("000000.000") + nameWidth + 15;
+        int rectHeight = planarSlice.getComponentNames().length * (fontHeight + 4) + 4;
+        //compute position
+        int xPos = ix, yPos = iy;
+        int lMin, lMax;
+        if (yPos < rectHeight)
+            yPos += rectHeight;
+        if (xPos - nameWidth > 5)
+            xPos -=  nameWidth;
+        if (xPos + rectWidth > width)
+            xPos = width - rectWidth;
+        float[] colCmp = new float[3];
+        bgr.getRGBColorComponents(colCmp);
+        gr.setColor(new Color(colCmp[0], colCmp[1], colCmp[2], .5f));
+        gr.fillRect(xPos, yPos - rectHeight, rectWidth, rectHeight);
+        gr.setColor(Color.LIGHT_GRAY);
+        gr.drawRect(xPos, yPos - rectHeight, rectWidth, rectHeight);
+        
+        int y = yPos - rectHeight + 3 + fontHeight;
+//        gr.drawString(params.getArgument(), xPos + 3, y);
+//        gr.drawString(String.format("%10.3f", arg), xPos + 6 + nameWidth, y);
+//        y += fontHeight + 6;
+//        for (int i = 0; i < values.length; i++) {
+//            gr.setColor(graphColors[i]);
+//            gr.drawString(valueNames[i], xPos + 3, y);
+//            if (index >= 0)    
+//                gr.drawString(String.format("%10.3f", values[i][index]), 
+//                              xPos + 6 + nameWidth, y);
+//            else {
+//                int k = -(index + 1);
+//                float t = 0;
+//                if (k >= args.length - 1) 
+//                    k -= 1;
+//                else if (k > 0) {
+//                    t = (arg - args[k - 1]) / (args[k] - args[k - 1]);
+//                }
+//                if (k == 0) 
+//                    gr.drawString(String.format("%10.3f", values[i][k]), 
+//                                  xPos + 6 + nameWidth, y);
+//                else
+//                    gr.drawString(String.format("%10.3f", t * values[i][k] + (1 - t) * values[i][k - 1]), 
+//                                  xPos + 6 + nameWidth, y);
+//            }  
+//            y += fontHeight + 3;
+//        }
+//        gr.setColor(fgr);
     }
 
     public void drawOnMargin(J3DGraphics2D gr, LocalToWindow ltw, int width, int height, 
@@ -458,6 +544,7 @@ public class SliceDisplay extends ProbeDisplay
         gr.drawLine(ix - 2, iy - h - 2, ix + w + 2, iy - h - 2);
         gr.setColor(Color.BLUE);
         gr.drawLine(ix + w + 2, iy + 2, ix + w + 2, iy - h - 2);
+        showTooltip(gr);
     }
 
     public void setResolution(int resolution)

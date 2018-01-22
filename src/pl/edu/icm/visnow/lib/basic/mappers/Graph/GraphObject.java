@@ -39,9 +39,12 @@
 package pl.edu.icm.visnow.lib.basic.mappers.Graph;
 
 import java.awt.Color;
+import java.util.Arrays;
+import java.util.ConcurrentModificationException;
 import javax.swing.event.ChangeEvent;
 import pl.edu.icm.jscic.Field;
 import pl.edu.icm.jscic.RegularField;
+import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.jscic.dataarrays.DataArraySchema;
 import pl.edu.icm.visnow.engine.core.InputEgg;
 import pl.edu.icm.visnow.engine.core.OutputEgg;
@@ -57,6 +60,7 @@ import pl.edu.icm.visnow.lib.utils.SwingInstancer;
 import pl.edu.icm.visnow.lib.utils.events.MouseRestingEvent;
 import pl.edu.icm.visnow.lib.utils.events.MouseRestingListener;
 import pl.edu.icm.visnow.lib.utils.graphing.*;
+import pl.edu.icm.visnow.lib.utils.probeInterfaces.ProbeDisplay;
 
 /**
  *
@@ -74,6 +78,11 @@ public class GraphObject extends VisualizationModule
     protected Field inField = null;
     protected boolean fromInput = true;
     protected boolean fromParams = false;
+    protected float startTime = 0, endTime = 0;
+    protected float[] minima, maxima;
+    protected float[] mMinima, mMaxima;
+    protected float[] pMinima, physMinima, coeffs;
+    protected int[] exponents;
     
     protected PickListener pickListener = new PickListener(){
         @Override
@@ -159,6 +168,113 @@ public class GraphObject extends VisualizationModule
         ui.setParams(params);
         setPanel(ui);
     }
+    
+    
+    protected void initValueRanges()
+    {
+        int nCmp = inField.getNComponents();
+        minima = new float[nCmp];
+        maxima = new float[nCmp];
+        Arrays.fill(minima, Float.MAX_VALUE);
+        Arrays.fill(maxima, -Float.MAX_VALUE);
+        mMinima = new float[nCmp];
+        mMaxima = new float[nCmp];
+        pMinima = new float[nCmp];
+        physMinima = new float[nCmp];
+        coeffs = new float[nCmp];
+        exponents = new int[nCmp];
+    }
+    
+    public static float[] mantissaRange(double low, double up)
+    {
+        if (low > up) {
+            double t = low;
+            low = up;
+            up = t;
+        }
+        double lowMantissa = 0, upMantissa = 0;
+        int lowExp = 0, upExp = 0;
+        if (low != 0) 
+            lowExp = (int)Math.floor(Math.log10(Math.abs(low)));
+        if (up != 0) 
+            upExp  = (int)Math.floor(Math.log10(Math.abs(up)));
+        int exp = Math.max(lowExp, upExp);
+            lowMantissa = low / Math.pow(10, exp);
+        if (up != 0)
+            upMantissa  = up  / Math.pow(10, exp);
+        if (lowMantissa > upMantissa) {
+            double t = lowMantissa;
+            lowMantissa = upMantissa;
+            upMantissa = t;
+        }
+        return new float[] {(float)lowMantissa, (float)upMantissa, (float)exp};
+    }
+            
+    protected void updateValueRanges()
+    {
+        initValueRanges();
+        int nNodes = (int)inField.getNNodes();
+        for (int i = 0; i < lightDir.length; i++) {
+            DataArray da = inField.getComponent(i);
+            if (da.isNumeric()) {
+                float ct = da.getCurrentTime();
+                for (float time : da.getTimeSeries()) {
+                    da.setCurrentTime(time);
+                    if (da.getVectorLength() == 1)
+                        for (int j = 0; j < nNodes; j++) {
+                            float v = da.getFloatElement(j)[0];
+                            maxima[i] = Math.max(v, maxima[i]);
+                            minima[i] = Math.min(v, minima[i]);
+                        }
+                    else {
+                        minima[i] = mMinima[i] = 0;
+                        float[] vns = da.getVectorNorms().getData();
+                        for (int j = 0; j < nNodes; j++) {
+                            float v = vns[j];
+                            maxima[i] = Math.max(v, maxima[i]);
+                        }
+                    }
+                }
+                float pMin  = pMinima[i]    = (float)da.getPreferredMinValue();
+                float phMin = physMinima[i] = (float)da.getPreferredPhysMinValue();
+                float coeff = coeffs[i]     = (float)((da.getPreferredPhysMaxValue() - phMin) / 
+                                                      (da.getPreferredMaxValue() - pMin));
+                minima[i]     = (phMin + coeff * (minima[i] - pMin));
+                maxima[i]     = (phMin + coeff * (maxima[i] - pMin));
+                da.setCurrentTime(ct);
+            }
+        }
+        for (int i = 0; i < minima.length; i++) {
+            float[] mR = mantissaRange(minima[i], maxima[i]);
+            mMinima[i] = mR[0];
+            mMaxima[i] = mR[1];
+            exponents[i] = (int)mR[2];
+        }
+    }
+    
+    public void updateTimeRange()
+    {
+        if (params.getDisplayedData() == null || params.getDisplayedData().length < 1)
+            return;
+        startTime =  Float.MAX_VALUE;
+        endTime   = -Float.MAX_VALUE;
+        DisplayedData[] displayedData = params.getDisplayedData();
+        try {        
+            for (int i = 0, j = 0; i < displayedData.length; i++) 
+            if (displayedData[i].isDisplayed()) {
+                int iData = displayedData[i].getIndex();
+                DataArray da = inField.getComponent(iData);
+                if (da.getStartTime() < startTime)
+                    startTime = da.getStartTime();
+                if (da.getEndTime() > endTime)
+                    endTime = da.getEndTime();
+            }
+        } catch (ConcurrentModificationException e) {
+        }
+        if (startTime > endTime)
+            startTime = endTime = 0;
+    }
+    
     protected void update()
     {
         outObj.clearGeometries2D();
@@ -208,6 +324,8 @@ public class GraphObject extends VisualizationModule
                 params.setDrawPointCloud(true);
             if (updateUI)
                 ui.setInField(inField);
+            updateValueRanges();
+            graphWorld.setExtremeValues(minima, maxima, mMinima, mMaxima, exponents);
             graphWorld.setInField(inField);
             fromInput = false;
         }
