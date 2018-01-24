@@ -185,7 +185,7 @@ public class FieldInterpolateToMesh
             interpolateIrregularFieldToMesh();
         } else {
             inRegularField = (RegularField) inField;
-            pl.edu.icm.visnow.lib.utils.InterpolateToMesh.updateOutField(inRegularField, outField);
+            pl.edu.icm.visnow.lib.utils.interpolation.InterpolateToMesh.updateOutField(inRegularField, outField);
         }
         return outField;
     }

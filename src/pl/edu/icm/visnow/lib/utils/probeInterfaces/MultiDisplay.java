@@ -47,6 +47,8 @@ import pl.edu.icm.jscic.Field;
 import pl.edu.icm.jscic.IrregularField;
 import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.visnow.geometries.utils.transform.LocalToWindow;
+import pl.edu.icm.visnow.lib.utils.MantissaRange;
+import pl.edu.icm.visnow.lib.utils.field.ValueRanges;
 import pl.edu.icm.visnow.lib.utils.probeInterfaces.ProbeDisplay.Position;
 import static pl.edu.icm.visnow.lib.utils.probeInterfaces.ProbeDisplay.Position.*;
 /**
@@ -148,6 +150,8 @@ public abstract class MultiDisplay
         Arrays.fill(maxima, -Float.MAX_VALUE);
         mMinima = new float[nCmp];
         mMaxima = new float[nCmp];
+        Arrays.fill(mMinima, Float.MAX_VALUE);
+        Arrays.fill(mMaxima, -Float.MAX_VALUE);
         pMinima = new float[nCmp];
         physMinima = new float[nCmp];
         coeffs = new float[nCmp];
@@ -158,75 +162,23 @@ public abstract class MultiDisplay
             names[i] = da.getName();
         }
     }
-    
-    public static float[] mantissaRange(double low, double up)
-    {
-        if (low > up) {
-            double t = low;
-            low = up;
-            up = t;
-        }
-        double lowMantissa = 0, upMantissa = 0;
-        int lowExp = 0, upExp = 0;
-        if (low != 0) 
-            lowExp = (int)Math.floor(Math.log10(Math.abs(low)));
-        if (up != 0) 
-            upExp  = (int)Math.floor(Math.log10(Math.abs(up)));
-        int exp = Math.max(lowExp, upExp);
-            lowMantissa = low / Math.pow(10, exp);
-        if (up != 0)
-            upMantissa  = up  / Math.pow(10, exp);
-        if (lowMantissa > upMantissa) {
-            double t = lowMantissa;
-            lowMantissa = upMantissa;
-            upMantissa = t;
-        }
-        return new float[] {(float)lowMantissa, (float)upMantissa, (float)exp};
-    }
             
     protected void updateValueRanges()
     {
-        for (ProbeDisplay display : displays) {
-            Field fld = display.getField();
-            if (names == null) 
+        for (int m = 0; m < displays.size(); m++) {
+            Field fld = displays.get(m).getField();
+            if (m == 0) 
                 initValueRanges(fld);
-            int nNodes = (int)fld.getNNodes();
-            for (DataArray da : fld.getComponents()) 
-                if (da.isNumeric()) {
-                    String name = da.getName();
-                    for (int i = 0; i < names.length; i++) 
-                        if (name.equals(names[i])) {
-                            float ct = da.getCurrentTime();
-                            for (float time : da.getTimeSeries()) {
-                                da.setCurrentTime(time);
-                                if (da.getVectorLength() == 1)
-                                    for (int j = 0; j < nNodes; j++) {
-                                        float v = da.getFloatElement(j)[0];
-                                        maxima[i] = Math.max(v, maxima[i]);
-                                        minima[i] = Math.min(v, minima[i]);
-                                    }
-                                else {
-                                    minima[i] = mMinima[i] = 0;
-                                    float[] vns = da.getVectorNorms().getData();
-                                    for (int j = 0; j < nNodes; j++) {
-                                        float v = vns[j];
-                                        maxima[i] = Math.max(v, maxima[i]);
-                                    }
-                                }
-                            }
-                            float pMin  = pMinima[i]    = (float)da.getPreferredMinValue();
-                            float phMin = physMinima[i] = (float)da.getPreferredPhysMinValue();
-                            float coeff = coeffs[i]     = (float)((da.getPreferredPhysMaxValue() - phMin) / 
-                                                                  (da.getPreferredMaxValue() - pMin));
-                            minima[i]     = (phMin + coeff * (minima[i] - pMin));
-                            maxima[i]     = (phMin + coeff * (maxima[i] - pMin));
-                            da.setCurrentTime(ct);
-                            break;
-                        }
-            }
+            ValueRanges.updateValueRanges(fld, minima, maxima, mMinima, mMaxima,
+                                           pMinima, physMinima, coeffs, exponents);
         }
         for (int i = 0; i < minima.length; i++) {
-            float[] mR = mantissaRange(minima[i], maxima[i]);
+            float pMin  = pMinima[i];
+            float phMin = physMinima[i];
+            float coeff = coeffs[i];
+            minima[i]     = (phMin + coeff * (minima[i] - pMin));
+            maxima[i]     = (phMin + coeff * (maxima[i] - pMin));
+            float[] mR = MantissaRange.mantissaRange(minima[i], maxima[i]);
             mMinima[i] = mR[0];
             mMaxima[i] = mR[1];
             exponents[i] = (int)mR[2];

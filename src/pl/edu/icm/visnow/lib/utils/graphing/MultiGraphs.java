@@ -64,17 +64,14 @@ public class MultiGraphs extends MultiDisplay
         if (field != null &&
             (probesPosition != TOP && probesPosition != BOTTOM || displays.size() * 180 < windowWidth) &&
             (probesPosition != LEFT && probesPosition != RIGHT || displays.size() * 180 < windowHeight)) {
-            GraphDisplay grDisp = new GraphDisplay(field, graphParams);
-            grDisp.setProbesPosition(probesPosition);
-            grDisp.setPointerLine(pointerLine);
-            displays.add(grDisp);
+            displays.add(new GraphDisplay(field, graphParams, probesPosition, pointerLine));
             updateValueRanges();
-        }
-        for (ProbeDisplay display : displays) {
-            GraphDisplay grDisp = (GraphDisplay) display;
-            grDisp.getGraph().setExtremeValues(minima, maxima, mMinima, mMaxima, exponents);
-            grDisp.getGraph().updateDisplayedArguments();
-            grDisp.getGraph().updateDisplayedValues();
+            for (ProbeDisplay display : displays) {
+                GraphDisplay grDisp = (GraphDisplay) display;
+                grDisp.getGraph().setInData(minima, maxima, mMinima, mMaxima, pMinima, physMinima, coeffs, exponents);
+                grDisp.getGraph().updateDisplayedArguments();
+                grDisp.getGraph().updateDisplayedValues();
+            }
         }
     }
     
@@ -83,19 +80,15 @@ public class MultiGraphs extends MultiDisplay
         if (field != null &&
             (probesPosition != TOP && probesPosition != BOTTOM || displays.size() * 180 < windowWidth) &&
             (probesPosition != LEFT && probesPosition != RIGHT || displays.size() * 180 < windowHeight)) {
-            GraphDisplay grDisp = new GraphDisplay(field, graphParams, center);
-            grDisp.setProbesPosition(probesPosition);
-            grDisp.setPointerLine(pointerLine);
-            displays.add(grDisp);
+            displays.add(new GraphDisplay(field, graphParams, probesPosition, pointerLine));
             updateValueRanges();
+            for (ProbeDisplay display : displays) {
+                GraphDisplay grDisp = (GraphDisplay) display;
+                grDisp.getGraph().setInData(minima, maxima, mMinima, mMaxima, pMinima, physMinima, coeffs, exponents);
+                grDisp.getGraph().updateDisplayedArguments();
+                grDisp.getGraph().updateDisplayedValues();
+            }
         }
-        for (ProbeDisplay display : displays) {
-            GraphDisplay grDisp = (GraphDisplay) display;
-            grDisp.getGraph().setExtremeValues(minima, maxima, mMinima, mMaxima, exponents);
-            grDisp.getGraph().updateDisplayedArguments();
-            grDisp.getGraph().updateDisplayedValues();
-        }
-        
     }
     
     public GraphDisplay pickedDisplay(int ix, int iy)

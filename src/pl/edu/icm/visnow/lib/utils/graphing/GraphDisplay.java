@@ -20,7 +20,7 @@ public class GraphDisplay extends ProbeDisplay
     private final GraphWorld graph;
     protected GraphParams graphParams;    
 
-    public GraphDisplay(IrregularField fld, GraphParams graphParams)
+    public GraphDisplay(IrregularField fld, GraphParams graphParams, Position probesPosition, boolean pointerLine)
     {
         int nNodes = (int)fld.getNNodes();
         float[] c = fld.getCoords(0).getData();
@@ -33,6 +33,8 @@ public class GraphDisplay extends ProbeDisplay
         graph.setInField(fld);
         this.graphParams = graphParams;
         cornerCoords = new float[6];
+        this.pointerLine = pointerLine;
+        this.probesPosition = probesPosition;
     }
     
     public GraphDisplay(IrregularField fld, GraphParams graphParams, float[] center)

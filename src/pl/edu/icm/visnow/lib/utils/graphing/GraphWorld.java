@@ -90,7 +90,6 @@ public class GraphWorld  extends Geometry2D {
     protected boolean fromInput = true;
     protected boolean fromParams = false;
     
-    
     protected boolean computeOrig = true;
     protected int origX = 0, 
                   origY = 0; // window coords of the lower left corner of graph area 
@@ -108,7 +107,7 @@ public class GraphWorld  extends Geometry2D {
     protected int leftMargin, rightMargin, topMargin, bottomMargin;
 
     protected float[] args;
-    protected float physXMin = 0, physXMax = 10;;
+    protected float physXMin = 0, physXMax = 10;
     protected String argName = "";
 
     protected float[][] values;
@@ -163,6 +162,12 @@ public class GraphWorld  extends Geometry2D {
         name = "graph world";
     }
     
+    public GraphWorld(GraphParams params, Field inField)
+    {
+        this(params);
+        setInField(inField);
+    }
+    
     boolean isDark(Color c)
     {
         float[] v = new float[3];
@@ -182,17 +187,31 @@ public class GraphWorld  extends Geometry2D {
             inRegularField = null;
         }
         dim = (int)inField.getNNodes();
-        updateDisplayedArguments();
-        updateDisplayedValues();
     }
     
-    public void setExtremeValues(float[] minima, float[] maxima, float[] mMinima, float[] mMaxima, int[] exponents)
+    public void setInData(float[] minima,  float[] maxima,
+                          float[] mMinima, float[] mMaxima,
+                          float[] pMinima, float[] physMinima, 
+                          float[] coeffs,  int[] exponents)
     {
-        this.minima  = minima;
-        this.maxima  = maxima;
-        this.mMinima = mMinima;
-        this.mMaxima = mMaxima;
-        this.exponents = exponents;
+        this.inField = inField;
+        if (inField instanceof RegularField) {
+            inRegularField = (RegularField)inField;
+            inIrregularField = null;
+        }
+        else {
+            inIrregularField = (IrregularField)inField;
+            inRegularField = null;
+        }
+        dim = (int)inField.getNNodes();
+        this.minima     = minima;
+        this.maxima     = maxima;
+        this.mMinima    = mMinima;
+        this.mMaxima    = mMaxima;
+        this.pMinima    = pMinima;
+        this.physMinima = physMinima;
+        this.coeffs     = coeffs;
+        this.exponents  = exponents;
         updateDisplayedArguments();
         updateDisplayedValues();
     }
@@ -267,15 +286,15 @@ public class GraphWorld  extends Geometry2D {
 
     public void updateDisplayedValues()
     {
-        if (params.getDisplayedData() == null || params.getDisplayedData().length < 1 ||
+        displayedData = params.getDisplayedData();
+        if (displayedData == null || displayedData.length < 1 ||
             minima == null || maxima == null)
             return;
+        int nData = 0;
         float yMin, yMax, d;
         int maxCmpNameLen = 0;
-        displayedData = params.getDisplayedData();
-        int nData = 0;
-        for (DisplayedData displayedData1 : displayedData)
-            if (displayedData1.isDisplayed())
+        for (DisplayedData dData : displayedData)
+            if (dData.isDisplayed())
                 nData += 1; 
         values = new float[nData][dim];
         physMins = new float[nData];
@@ -295,32 +314,6 @@ public class GraphWorld  extends Geometry2D {
                 graphStrokes[j] = displayedData[i].getStroke();
                 valueNames[j] = argData.getName();
                 valueUnits[j] = argData.getUnit();
-                if (minima[iData] >= maxima[iData]) {
-                    float a = .5f * (minima[iData] + maxima[iData]);
-                    minima[iData] = a - 1;
-                    maxima[iData] = a + 1;
-                }
-                argData.setPreferredRange(minima[iData], maxima[iData]);
-                physMins[j] = (float)argData.getPreferredPhysMinValue();
-                physMaxs[j] = (float)argData.getPreferredPhysMaxValue();
-                if (params.isCommonRange()) {
-                    double r = Math.log10(Math.max(Math.abs(physMins[j]), physMaxs[j]));
-                    valueExponents[j] = (int)Math.floor(r);
-                    float scale = (float)Math.pow(10, -valueExponents[j]);
-                    physMins[j] *= scale;
-                    physMaxs[j] *= scale;
-                }
-                String ls = legendString(j);
-                if (maxCmpNameLen < ls.length()) {
-                    maxCmpNameLen = ls.length();
-                    longestCmpName  = ls;
-                }
-                yMin = (float)argData.getPreferredMinValue();
-                yMax = (float)argData.getPreferredMaxValue();
-                d = 1;
-                if (yMax > yMin)
-                    d = (physMaxs[j] - physMins[j]) / (yMax - yMin);
-                argData.setCurrentTime(params.getTime());
                 float[] data;
                 if (argData.getVectorLength() == 1)
                     data = argData.getRawArray(params.getTime()).getFloatData();
@@ -335,75 +328,36 @@ public class GraphWorld  extends Geometry2D {
                         data[k] = (float)Math.sqrt(norm);
                     }
                 }
+                
+                float pMin  = (float)argData.getPreferredMinValue();
+                float phMin = (float)argData.getPreferredPhysMinValue();
+                float coeff = (float)((argData.getPreferredPhysMaxValue() - phMin) / 
+                                                      (argData.getPreferredMaxValue() - pMin));
                 for (int k = 0; k < dim; k++) 
-                    values[j][k] = physMins[j] + d * (data[k] - yMin);
-                j += 1;
-            }
-        updateMinMax(physMins, physMaxs);
-    }
-    
-    public void updateDisplayedValues(float[] minima, float[] maxima)
-    {
-        if (params.getDisplayedData() == null || params.getDisplayedData().length < 1 ||
-            minima == null || minima.length != inField.getNComponents() ||
-            maxima == null || maxima.length != inField.getNComponents())
-            return;
-        float yMin, yMax, d;
-        int maxCmpNameLen = 0;
-        displayedData = params.getDisplayedData();
-        int nData = 0;
-        for (DisplayedData displayed : displayedData)
-            if (displayed.isDisplayed())
-                nData += 1; 
-        values = new float[nData][dim];
-        physMins = new float[nData];
-        physMaxs = new float[nData];
-        valueNames = new String[nData];
-        valueUnits = new String[nData];
-        valueExponents = new int[nData];
-        graphColors = new Color[nData];
-        graphStrokes = new Stroke[nData];
-        for (int i = 0, j = 0; i < displayedData.length; i++) 
-            if (displayedData[i].isDisplayed()) {
-                int iData = displayedData[i].getIndex();
-                argData = inField.getComponent(iData).cloneShallow();
-                graphColors[j] = displayedData[i].getColor();
-                graphStrokes[j] = displayedData[i].getStroke();
-                valueNames[j] = argData.getName();
-                valueUnits[j] = argData.getUnit();
-                argData.setPreferredRange(minima[iData], maxima[iData]);
-                physMins[j] = (float)argData.getPreferredPhysMinValue();
-                physMaxs[j] = (float)argData.getPreferredPhysMaxValue();
+                    values[j][k] = phMin + coeff * (data[k] - pMin);
                 if (params.isCommonRange()) {
-                    double r = Math.log10(Math.max(Math.abs(physMins[j]), physMaxs[j]));
-                    valueExponents[j] = (int)Math.floor(r);
-                    float scale = (float)Math.pow(10, -valueExponents[j]);
-                    physMins[j] *= scale;
-                    physMaxs[j] *= scale;
+                    physMins[j] = mMinima[i];
+                    physMaxs[j] = mMaxima[i];
+                    float exp = valueExponents [j] = exponents[i];
+                    float scale = (float)Math.pow(10, -exp);
+                    for (int k = 0; k < dim; k++) 
+                        values[j][k] *= scale;
+                }
+                else {
+                    physMins[j] = minima[i];
+                    physMaxs[j] = maxima[i];
+                    valueExponents [j] = 0;
                 }
                 String ls = legendString(j);
                 if (maxCmpNameLen < ls.length()) {
                     maxCmpNameLen = ls.length();
                     longestCmpName  = ls;
                 }
-                yMin = (float)argData.getPreferredMinValue();
-                yMax = (float)argData.getPreferredMaxValue();
-                d = 1;
-                if (yMax > yMin)
-                    d = (physMaxs[j] - physMins[j]) / (yMax - yMin);
-                argData.setCurrentTime(params.getTime());
-                LargeArray data;
-                if (argData.getVectorLength() == 1)
-                    data = argData.getRawArray(params.getTime());
-                else
-                    data = argData.getVectorNorms();
-                for (int k = 0; k < dim; k++) 
-                    values[j][k] = physMins[j] + d * (data.getFloat(k) - yMin);
                 j += 1;
             }
         updateMinMax(physMins, physMaxs);
     }
-    
+
     
     public int[] computeLegendArea()
     {
@@ -446,15 +400,10 @@ public class GraphWorld  extends Geometry2D {
         if (params.isColorLegend() && computeOrig)
             rightMargin = (int) Math.max(2 * fontHeight + fm.stringWidth(longestCmpName), rightMargin);
 
-        float dx = (physXMax - physXMin) / 100;
-        if (dx == 0)
-            dx = .1f;
-        graphXMax = physXMin + dx * params.getArgumentRange()[1];
-        graphXMin = physXMin + dx * params.getArgumentRange()[0]; // selected argument range
-
-        float dy = (physYMax - physYMin) / 100;
-        graphYMax = physYMin + dy * params.getValueRange()[1];
-        graphYMin = physYMin + dy * params.getValueRange()[0];    // selected values range
+        graphXMax = physXMin + (physXMax - physXMin) * params.getArgumentRange()[1] / 100;
+        graphXMin = physXMin + (physXMax - physXMin) * params.getArgumentRange()[0] / 100; // selected argument range
+        graphYMax = physYMin + (physYMax - physYMin) * params.getValueRange()[1] / 100;
+        graphYMin = physYMin + (physYMax - physYMin) * params.getValueRange()[0] / 100;    // selected values range
 
         graphWidth  = (int)(width  * params.getGraphWidth());  //horizontal graph area extent 
         graphHeight = (int)(height * params.getGraphHeight());   //vertical graph area extent 

@@ -209,7 +209,7 @@ public class InterpolateToMesh extends OutFieldVisualizationModule
             else
             return;
             inRegularField = (RegularField) inField;
-            pl.edu.icm.visnow.lib.utils.InterpolateToMesh.updateOutField(inRegularField, outField);
+            pl.edu.icm.visnow.lib.utils.interpolation.InterpolateToMesh.updateOutField(inRegularField, outField);
         }
 
         if (outField instanceof RegularField)

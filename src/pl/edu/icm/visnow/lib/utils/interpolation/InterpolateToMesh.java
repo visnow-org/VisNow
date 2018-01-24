@@ -37,7 +37,7 @@
  exception statement from your version.
  */
 //</editor-fold>
-package pl.edu.icm.visnow.lib.utils;
+package pl.edu.icm.visnow.lib.utils.interpolation;
 
 import java.util.Arrays;
 import pl.edu.icm.jscic.Field;

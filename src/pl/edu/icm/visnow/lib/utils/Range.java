@@ -36,11 +36,11 @@
  obligated to do so.  If you do not wish to do so, delete this
  exception statement from your version. */
 //</editor-fold>
+
 package pl.edu.icm.visnow.lib.utils;
 
 import java.util.ArrayList;
 import java.util.List;
-import jj2000.j2k.util.ArrayUtil;
 import static org.apache.commons.math3.util.FastMath.*;
 import pl.edu.icm.jscic.utils.NumberUtils;
 
@@ -76,16 +76,17 @@ public class Range
      */
     public static final int[] fRound(double v)
     {
+        if (v == 0)
+            return new int[] {0, 1};
         int[] val = new int[2];
-        val[1] = (int) floor(log10(v));
+        val[1] = (int) floor(log10(abs(v)));
         double r = v / pow(10, val[1]);
         if (r < 2)
-            r = 1;
+            val[0] = 1;
         else if (r < 5)
-            r = 2;
+            val[0] = 2;
         else
-            r = 5;
-        val[0] = (int)r;
+            val[0] = 5;
         return val;
     }
     

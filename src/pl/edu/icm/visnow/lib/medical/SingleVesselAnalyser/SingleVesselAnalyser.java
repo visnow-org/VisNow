@@ -59,7 +59,7 @@ import pl.edu.icm.visnow.gui.events.FloatValueModificationListener;
 import pl.edu.icm.visnow.lib.templates.visualization.modules.OutFieldVisualizationModule;
 import pl.edu.icm.visnow.lib.types.VNRegularField;
 import pl.edu.icm.visnow.lib.types.VNIrregularField;
-import pl.edu.icm.visnow.lib.utils.InterpolateToMesh;
+import pl.edu.icm.visnow.lib.utils.interpolation.InterpolateToMesh;
 import pl.edu.icm.visnow.lib.utils.SwingInstancer;
 import pl.edu.icm.visnow.lib.utils.curves.RegularMeshExtrusion;
 import static org.apache.commons.math3.util.FastMath.*;

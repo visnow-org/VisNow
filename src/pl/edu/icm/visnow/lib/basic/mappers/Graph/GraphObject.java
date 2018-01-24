@@ -56,11 +56,12 @@ import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.pick.PickListener;
 import pl.edu.icm.visnow.lib.templates.visualization.modules.VisualizationModule;
 import pl.edu.icm.visnow.lib.types.VNField;
 import pl.edu.icm.visnow.lib.types.VNGeometryObject;
+import pl.edu.icm.visnow.lib.utils.MantissaRange;
 import pl.edu.icm.visnow.lib.utils.SwingInstancer;
 import pl.edu.icm.visnow.lib.utils.events.MouseRestingEvent;
 import pl.edu.icm.visnow.lib.utils.events.MouseRestingListener;
+import pl.edu.icm.visnow.lib.utils.field.ValueRanges;
 import pl.edu.icm.visnow.lib.utils.graphing.*;
-import pl.edu.icm.visnow.lib.utils.probeInterfaces.ProbeDisplay;
 
 /**
  *
@@ -169,7 +170,6 @@ public class GraphObject extends VisualizationModule
         setPanel(ui);
     }
     
-    
     protected void initValueRanges()
     {
         int nCmp = inField.getNComponents();
@@ -183,73 +183,6 @@ public class GraphObject extends VisualizationModule
         physMinima = new float[nCmp];
         coeffs = new float[nCmp];
         exponents = new int[nCmp];
-    }
-    
-    public static float[] mantissaRange(double low, double up)
-    {
-        if (low > up) {
-            double t = low;
-            low = up;
-            up = t;
-        }
-        double lowMantissa = 0, upMantissa = 0;
-        int lowExp = 0, upExp = 0;
-        if (low != 0) 
-            lowExp = (int)Math.floor(Math.log10(Math.abs(low)));
-        if (up != 0) 
-            upExp  = (int)Math.floor(Math.log10(Math.abs(up)));
-        int exp = Math.max(lowExp, upExp);
-            lowMantissa = low / Math.pow(10, exp);
-        if (up != 0)
-            upMantissa  = up  / Math.pow(10, exp);
-        if (lowMantissa > upMantissa) {
-            double t = lowMantissa;
-            lowMantissa = upMantissa;
-            upMantissa = t;
-        }
-        return new float[] {(float)lowMantissa, (float)upMantissa, (float)exp};
-    }
-            
-    protected void updateValueRanges()
-    {
-        initValueRanges();
-        int nNodes = (int)inField.getNNodes();
-        for (int i = 0; i < lightDir.length; i++) {
-            DataArray da = inField.getComponent(i);
-            if (da.isNumeric()) {
-                float ct = da.getCurrentTime();
-                for (float time : da.getTimeSeries()) {
-                    da.setCurrentTime(time);
-                    if (da.getVectorLength() == 1)
-                        for (int j = 0; j < nNodes; j++) {
-                            float v = da.getFloatElement(j)[0];
-                            maxima[i] = Math.max(v, maxima[i]);
-                            minima[i] = Math.min(v, minima[i]);
-                        }
-                    else {
-                        minima[i] = mMinima[i] = 0;
-                        float[] vns = da.getVectorNorms().getData();
-                        for (int j = 0; j < nNodes; j++) {
-                            float v = vns[j];
-                            maxima[i] = Math.max(v, maxima[i]);
-                        }
-                    }
-                }
-                float pMin  = pMinima[i]    = (float)da.getPreferredMinValue();
-                float phMin = physMinima[i] = (float)da.getPreferredPhysMinValue();
-                float coeff = coeffs[i]     = (float)((da.getPreferredPhysMaxValue() - phMin) / 
-                                                      (da.getPreferredMaxValue() - pMin));
-                minima[i]     = (phMin + coeff * (minima[i] - pMin));
-                maxima[i]     = (phMin + coeff * (maxima[i] - pMin));
-                da.setCurrentTime(ct);
-            }
-        }
-        for (int i = 0; i < minima.length; i++) {
-            float[] mR = mantissaRange(minima[i], maxima[i]);
-            mMinima[i] = mR[0];
-            mMaxima[i] = mR[1];
-            exponents[i] = (int)mR[2];
-        }
     }
     
     public void updateTimeRange()
@@ -324,9 +257,12 @@ public class GraphObject extends VisualizationModule
                 params.setDrawPointCloud(true);
             if (updateUI)
                 ui.setInField(inField);
-            updateValueRanges();
-            graphWorld.setExtremeValues(minima, maxima, mMinima, mMaxima, exponents);
+            initValueRanges();
             graphWorld.setInField(inField);
+            ValueRanges.updateValueRanges(inField, minima, maxima, mMinima, mMaxima,
+                                          pMinima, physMinima, coeffs, exponents);
+            graphWorld.setInData(minima, maxima, mMinima, mMaxima,
+                                 pMinima, physMinima, coeffs, exponents);
             fromInput = false;
         }
         fromParams = false;

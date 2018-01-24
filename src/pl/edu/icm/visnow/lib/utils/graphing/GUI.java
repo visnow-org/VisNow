@@ -272,8 +272,10 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
         gridBagConstraints.gridy = 0;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        gridBagConstraints.ipadx = 5;
         gridBagConstraints.anchor = java.awt.GridBagConstraints.NORTHWEST;
-        gridBagConstraints.insets = new java.awt.Insets(5, 20, 0, 20);
+        gridBagConstraints.insets = new java.awt.Insets(5, 6, 0, 6);
         jPanel9.add(jLabel3, gridBagConstraints);
 
         argumentRangeSlider.setBorder(javax.swing.BorderFactory.createTitledBorder("range"));
@@ -289,8 +291,9 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.gridx = 0;
         gridBagConstraints.gridy = 1;
         gridBagConstraints.gridwidth = 2;
-        gridBagConstraints.ipadx = 228;
-        gridBagConstraints.anchor = java.awt.GridBagConstraints.NORTHWEST;
+        gridBagConstraints.ipadx = 287;
+        gridBagConstraints.anchor = java.awt.GridBagConstraints.BASELINE;
+        gridBagConstraints.weightx = 1.0;
         gridBagConstraints.insets = new java.awt.Insets(0, 2, 0, 0);
         jPanel9.add(argumentRangeSlider, gridBagConstraints);
 
@@ -1026,14 +1029,31 @@ public class GUI extends javax.swing.JPanel
 
     private void argumentRangeSliderStateChanged(javax.swing.event.ChangeEvent evt)//GEN-FIRST:event_argumentRangeSliderStateChanged
     {//GEN-HEADEREND:event_argumentRangeSliderStateChanged
+
+        float t0 = argumentRangeSlider.getBottomValue();
+        float t1 = argumentRangeSlider.getTopValue();
+        float v = (float).01 * (argumentRangeSlider.getMaximum() - argumentRangeSlider.getMinimum());
+        if (t1 - t0 < .01 * v) {
+            float t = t0 + t1;
+            t1 = (t + v) / 2;
+            t0 = (t - v) / 2;
+        }
         if (params != null && !argumentRangeSlider.isAdjusting())
-            params.setArgumentRange(argumentRangeSlider.getBottomValue(), argumentRangeSlider.getTopValue());
+            params.setArgumentRange(t0, t1);      
     }//GEN-LAST:event_argumentRangeSliderStateChanged
 
     private void valueRangeSliderStateChanged(javax.swing.event.ChangeEvent evt)//GEN-FIRST:event_valueRangeSliderStateChanged
     {//GEN-HEADEREND:event_valueRangeSliderStateChanged
+        float t0 = valueRangeSlider.getBottomValue();
+        float t1 = valueRangeSlider.getTopValue();
+        float v = (float).01 * (valueRangeSlider.getMaximum() - valueRangeSlider.getMinimum());
+        if (t1 - t0 < .01 * v) {
+            float t = t0 + t1;
+            t1 = (t + v) / 2;
+            t0 = (t - v) / 2;
+        }
         if (params != null && !valueRangeSlider.isAdjusting())
-            params.setValueRange(valueRangeSlider.getBottomValue(), valueRangeSlider.getTopValue());
+            params.setValueRange(t0, t1);
     }//GEN-LAST:event_valueRangeSliderStateChanged
 
     private void frameBoxActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_frameBoxActionPerformed
