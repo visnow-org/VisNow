@@ -136,6 +136,7 @@ public class IndexSlice2D extends Probe{
                     updateGlyph();
                     working = false;
                 }
+                fireStateChanged(params.isAdjusting());
             }
         });
         glyphGroup.setName("probeGroup");

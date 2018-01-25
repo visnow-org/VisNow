@@ -177,7 +177,7 @@ public class PlanarSlice extends OutFieldVisualizationModule
         }
     };
     
-    private final void updateAddCapability()
+    private void updateAddCapability()
     {
         windowWidth  = outObj.getRenderingWindow().getWidth();
         windowHeight = outObj.getRenderingWindow().getHeight();
@@ -267,9 +267,6 @@ public class PlanarSlice extends OutFieldVisualizationModule
                             outObj.addNode(currentProbeGlyph);
                         outObj.addNode(slicesDisplay.getParentSlicesGroup());
                     }
-//                    slicesDisplay.setDataMappingParams(ui.getPresentationGUI().
-//                                                          getDataMappingGUI().
-//                                                          getDataMappingParams());
                     break;
                 case SLICE_POSITION_STRING:
                     slicesDisplay.setProbesPosition(parameters.get(SLICE_POSITION));
@@ -454,6 +451,7 @@ public class PlanarSlice extends OutFieldVisualizationModule
                     indexProbe = new IndexSlice2D();
                     indexProbe.setInData(inField, dataMappingParams);
                     indexProbeGlyph = indexProbe.getGlyphGeometry();
+                    indexProbe.addChangeListener(probeListener);
                 }
                 currentProbe = geometricProbe = new BasicPlanarSlice(presentationParams);
                 geometricProbe.setInData(inField, dataMappingParams);
@@ -470,7 +468,9 @@ public class PlanarSlice extends OutFieldVisualizationModule
                                                       getDataMappingParams());
                 outField = null;
                 setOutputValue("outField", null);
-                slicesDisplay.setDataMappingParams(dataMappingParams);
+                slicesDisplay.setDataMappingParams(ui.getPresentationGUI().
+                                                      getDataMappingGUI().
+                                                      getDataMappingParams());
                 slicesDisplay.clearDisplays();
                 newGraphedFieldSet = false;
                 computeUI.setTimeRange(inField.getStartTime(), inField.getEndTime());

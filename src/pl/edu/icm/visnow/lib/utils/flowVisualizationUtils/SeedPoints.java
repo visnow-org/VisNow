@@ -167,7 +167,7 @@ public class SeedPoints
         });
     }
     
-    public void setGui(SeedPointsGUI gui)
+    public void setGUI(SeedPointsGUI gui)
     {
         this.gui = gui;
         gui.setPlanarSliceGUI(simplePlanarSlice.getGlyphGUI());

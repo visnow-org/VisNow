@@ -206,7 +206,7 @@ public class FlowVisualization extends OutFieldVisualizationModule
         outObj.addGeometry2D(colormapLegend);
         outObj.setName("Streamlines");
         seedPointParams.setPreferredSizes(1, 10000, 100);
-        seedPoints.setGui(gui.getSeedPointsGUI());
+        seedPoints.setGUI(gui.getSeedPointsGUI());
     }
     
     protected FrameRenderedListener frameRenderedListener = new FrameRenderedListener()
