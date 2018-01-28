@@ -434,7 +434,6 @@ public class BasicPlanarSlice  extends Probe {
             regularInField = null;
         }
         glyph.setField(inField);
-//        setDataMappingParams(dataMappingParams);
         glyph.getParams().setAxis(2);
     }
     

@@ -48,16 +48,33 @@ import pl.edu.icm.visnow.gui.widgets.RunButton;
 
 public class SurfaceComponentsShared
 {
+    public static final String MIN_COMPONENT_SIZE_STRING = "minComponentSize";
+    public static final String SEPARATE_COMPONENTS_STRING = "separateComponents";
+    public static final String MODIFIED_COMPONENT_STRING = "modifiedComponent";
+    public static final String COMPONENT_NAMES_STRING = "CellSetComponentNames";
+    public static final String MODIFIED_SELECTION_STRING = "modifiedSelected";
+    public static final String GROUPS_STRING = "groups";
+    public static final String BUILDING_GROUP_STRING = "building group";
+    public static final String REMOVING_STRING = "removing";
+
+    
     //Minimal component sizes
-    static final ParameterName<Integer> MIN_COMPONENT_SIZE = new ParameterName("minComponentSize");
+    static final ParameterName<Integer> MIN_COMPONENT_SIZE = new ParameterName(MIN_COMPONENT_SIZE_STRING);
     //Number of connected separate components
-    static final ParameterName<Integer> SEPARATE_COMPONENTS = new ParameterName("separateComponents");
+    static final ParameterName<Integer> SEPARATE_COMPONENTS = new ParameterName(SEPARATE_COMPONENTS_STRING);
     //Index of currently component
-    static final ParameterName<Integer> MODIFIED_COMPONENT = new ParameterName("modifiedComponent");
+    static final ParameterName<Integer> MODIFIED_COMPONENT = new ParameterName(MODIFIED_COMPONENT_STRING);
     //Names of cellsets
-    static final ParameterName<String[]> COMPONENT_NAMES = new ParameterName("CellSetComponentNames");
+    static final ParameterName<String[]> COMPONENT_NAMES = new ParameterName(COMPONENT_NAMES_STRING);
     //Selection of the modifiedSelection
-    static final ParameterName<boolean[]> MODIFIED_SELECTION = new ParameterName("modifiedSelected");
+    static final ParameterName<boolean[]> MODIFIED_SELECTION = new ParameterName(MODIFIED_SELECTION_STRING);
+    //Selection of the modifiedSelection
+    static final ParameterName<int[]> GROUPS = new ParameterName(GROUPS_STRING);
+    //When on, picks add components to a group
+    static final ParameterName<Boolean> BUILDING_GROUP = new ParameterName(BUILDING_GROUP_STRING);
+    //When on, picked components are removed
+    static final ParameterName<Boolean> REMOVING = new ParameterName(REMOVING_STRING);
+
 
     static final ParameterName<RunButton.RunState> RUNNING_MESSAGE = new ParameterName<>("Running message");
     //Number of nodes in every CelllSet

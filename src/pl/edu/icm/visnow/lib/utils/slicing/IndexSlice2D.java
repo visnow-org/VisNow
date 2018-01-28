@@ -400,6 +400,8 @@ public class IndexSlice2D extends Probe{
                 outTimeCoords.setValue(outData[idata], inField.getCoords().getTime(i));
             regularSlice.setCoords(outTimeCoords);
         }
+        else
+            regularSlice.setAffine(sliceAffine);
         indexCoords= new float[3 * nOutNodes];
         for (int i = 0, l = 0; i < outDims[1]; i++) 
             for (int j = 0; j < outDims[0]; j++, l++) 
@@ -591,7 +593,6 @@ public class IndexSlice2D extends Probe{
     public IrregularField getSliceField()
     {
         createSliceField();
-//        computeSlicedData();
         slice = RegularFieldToIrregularField.createIrregular(regularSlice);
         return slice;
     }
