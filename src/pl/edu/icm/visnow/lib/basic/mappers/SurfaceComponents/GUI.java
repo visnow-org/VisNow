@@ -127,7 +127,8 @@ public class GUI extends JPanel
         maxComponentsSlider = new pl.edu.icm.visnow.gui.widgets.EnhancedIntSlider();
         componentTable = new javax.swing.JTable();
         runButton = new pl.edu.icm.visnow.gui.widgets.RunButton();
-        jButton1 = new javax.swing.JButton();
+        createGroupButton = new javax.swing.JButton();
+        removeButton = new javax.swing.JButton();
 
         setVerifyInputWhenFocusTarget(false);
         setLayout(new java.awt.GridBagLayout());
@@ -146,6 +147,7 @@ public class GUI extends JPanel
         });
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridwidth = 2;
         gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
         gridBagConstraints.weightx = 1.0;
         add(minSizeSlider, gridBagConstraints);
@@ -159,6 +161,7 @@ public class GUI extends JPanel
         });
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridwidth = 2;
         gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
         gridBagConstraints.weightx = 1.0;
         add(maxComponentsSlider, gridBagConstraints);
@@ -210,6 +213,7 @@ public class GUI extends JPanel
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
         gridBagConstraints.gridy = 2;
+        gridBagConstraints.gridwidth = 2;
         gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
         gridBagConstraints.weightx = 1.0;
         gridBagConstraints.weighty = 1.0;
@@ -224,23 +228,32 @@ public class GUI extends JPanel
             }
         });
         gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridx = 1;
         gridBagConstraints.gridy = 4;
         gridBagConstraints.anchor = java.awt.GridBagConstraints.EAST;
         gridBagConstraints.insets = new java.awt.Insets(4, 4, 4, 4);
         add(runButton, gridBagConstraints);
 
-        jButton1.setText("create group");
-        jButton1.addActionListener(new java.awt.event.ActionListener() {
+        createGroupButton.setText("create group");
+        createGroupButton.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
-                jButton1ActionPerformed(evt);
+                createGroupButtonActionPerformed(evt);
             }
         });
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
         gridBagConstraints.gridy = 3;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        add(jButton1, gridBagConstraints);
+        gridBagConstraints.weightx = 1.0;
+        add(createGroupButton, gridBagConstraints);
+
+        removeButton.setText("remove");
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 1;
+        gridBagConstraints.gridy = 3;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        gridBagConstraints.weightx = 1.0;
+        add(removeButton, gridBagConstraints);
     }// </editor-fold>//GEN-END:initComponents
 
     private void minSizeSliderStateChanged(javax.swing.event.ChangeEvent evt)//GEN-FIRST:event_minSizeSliderStateChanged
@@ -347,14 +360,13 @@ public class GUI extends JPanel
         componentTable.getTableHeader().setDraggedColumn(null);
     }//GEN-LAST:event_componentTableMouseReleased
 
-    private void runButtonUserChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_runButtonUserChangeAction
-    {//GEN-HEADEREND:event_runButtonUserChangeAction
+    private void createGroupButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_createGroupButtonActionPerformed
+        parameters.set(BUILD_GROUP, true);
+    }//GEN-LAST:event_createGroupButtonActionPerformed
+
+    private void runButtonUserChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt) {//GEN-FIRST:event_runButtonUserChangeAction
         parameters.set(RUNNING_MESSAGE, (RunState) evt.getEventData());
     }//GEN-LAST:event_runButtonUserChangeAction
-
-    private void jButton1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton1ActionPerformed
-        parameters.set(BUILD_GROUP, true);
-    }//GEN-LAST:event_jButton1ActionPerformed
 
     private boolean canResize(TableColumn column)
     {
@@ -432,9 +444,10 @@ public class GUI extends JPanel
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JTable componentTable;
-    private javax.swing.JButton jButton1;
+    private javax.swing.JButton createGroupButton;
     private pl.edu.icm.visnow.gui.widgets.EnhancedIntSlider maxComponentsSlider;
     private javax.swing.JSlider minSizeSlider;
+    private javax.swing.JButton removeButton;
     private pl.edu.icm.visnow.gui.widgets.RunButton runButton;
     // End of variables declaration//GEN-END:variables
 

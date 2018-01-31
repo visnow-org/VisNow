@@ -63,13 +63,14 @@ public class GUI extends JPanel //implements VariablePresentation
     public GUI()
     {
         initComponents();
-        fileChooser.setFileFilter(new FileNameExtensionFilter("Field reader", "Field file", "vnf", "VNF"));
+        fileChooser.setFileFilter(new FileNameExtensionFilter("Field reader", "Field file", "vnf", "VNF"));    
     }
 
     
     void setParameters(Parameters parameters)
     {
-        this.parameters = parameters;
+        this.parameters = parameters;                                            
+        startChooser();
     }
     
     void updateGUI(ParameterProxy p)
@@ -153,11 +154,15 @@ public class GUI extends JPanel //implements VariablePresentation
 
     private void browseButtonActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_browseButtonActionPerformed
     {//GEN-HEADEREND:event_browseButtonActionPerformed
-        String currentPath = parameters.get(FILENAME);
-        if(currentPath == null || currentPath.isEmpty())        
-            currentPath = VisNow.get().getMainConfig().getUsableDataPath(ReadVisNowField.class);                    
-        fileChooser.setCurrentDirectory(new File(currentPath));
+        startChooser();
+    }//GEN-LAST:event_browseButtonActionPerformed
 
+    private void startChooser()
+    {        
+        String currentPath = VisNow.get().getMainConfig().getUsableDataPath(ReadVisNowField.class);    
+        if (parameters != null && parameters.get(FILENAME) != null && !parameters.get(FILENAME).isEmpty())        
+            currentPath =  parameters.get(FILENAME);
+        fileChooser.setCurrentDirectory(new File(currentPath));
         if (fileChooser.showOpenDialog(this) == JFileChooser.APPROVE_OPTION)
         {
             String path = fileChooser.getSelectedFile().getAbsolutePath();
@@ -165,8 +170,7 @@ public class GUI extends JPanel //implements VariablePresentation
             fileNameTF.setText(path);
             parameters.set(ReadVisNowFieldShared.FILENAME, path);
         }
-    }//GEN-LAST:event_browseButtonActionPerformed
-
+    }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     protected javax.swing.JButton browseButton;

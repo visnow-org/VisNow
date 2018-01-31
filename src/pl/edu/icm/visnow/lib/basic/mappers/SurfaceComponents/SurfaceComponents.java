@@ -39,7 +39,6 @@
 
 package pl.edu.icm.visnow.lib.basic.mappers.SurfaceComponents;
 
-import java.awt.event.MouseEvent;
 import javax.media.j3d.PickInfo;
 import pl.edu.icm.jscic.IrregularField;
 import pl.edu.icm.jscic.dataarrays.DataArray;
@@ -50,14 +49,11 @@ import pl.edu.icm.visnow.engine.core.ParameterChangeListener;
 import pl.edu.icm.visnow.engine.core.Parameters;
 import pl.edu.icm.visnow.engine.core.ProgressAgent;
 import static pl.edu.icm.visnow.geometries.parameters.PresentationParams.BOX_PICK_INDICATOR;
-import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.pick.PickEvent;
-import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.pick.PickListener;
 import static pl.edu.icm.visnow.gui.widgets.RunButton.RunState.*;
 import static pl.edu.icm.visnow.lib.basic.mappers.SurfaceComponents.SurfaceComponentsShared.*;
 import pl.edu.icm.visnow.lib.templates.visualization.modules.OutFieldVisualizationModule;
 import pl.edu.icm.visnow.lib.types.VNIrregularField;
 import pl.edu.icm.visnow.lib.utils.SwingInstancer;
-import pl.edu.icm.visnow.lib.utils.VisNowCallTrace;
 import pl.edu.icm.visnow.lib.utils.field.ExtractCellSets;
 
 /**
@@ -105,6 +101,17 @@ public class SurfaceComponents extends OutFieldVisualizationModule
                     parameters.set(GROUPS, groups);
                     notifyGUIs(parameters.getReadOnlyClone(), false, false);
                     break;
+                case REMOVE_STRING:
+                    parameters.setActive(false);
+                    boolean[] selection = parameters.get(MODIFIED_SELECTION);
+                    for (int i = 0; i < selection.length; i++) 
+                        if (irregularFieldGeometry.getCellSetGeometry(i).isPicked()) {
+                            selection[i] = false;
+                            midIrregularField.getCellSet(i).setSelected(false);
+                        }
+                    parameters.set(MODIFIED_SELECTION, selection);
+                    notifyGUIs(parameters.getReadOnlyClone(), false, false);
+                    break;
                 default:
                     if (name != null && name.equals(RUNNING_MESSAGE.getName()) && parameters.get(RUNNING_MESSAGE) == RUN_ONCE) {
                         runQueue++;
@@ -137,6 +144,7 @@ public class SurfaceComponents extends OutFieldVisualizationModule
             new Parameter<>(MODIFIED_SELECTION, new boolean[]{}),
             new Parameter<>(GROUPS, new int[]{}),
             new Parameter<>(BUILD_GROUP, false),
+            new Parameter<>(REMOVE, false),
             new Parameter<>(COMPONENT_NAMES, new String[]{}),
             new Parameter<>(META_CELLSET_COMPONENT_ACTIVE_N_NODES, new int[]{}),
             new Parameter<>(META_CELLSET_MODIFIED_NAME, ""),
@@ -170,6 +178,7 @@ public class SurfaceComponents extends OutFieldVisualizationModule
                            MODIFIED_SELECTION,                    selected,
                            META_DIFFERENT_PARAMS,                 true,
                            BUILD_GROUP,                           false,
+                           REMOVE,                                false,
                            GROUPS,                                groups);
         } else if (parameters.get(MODIFIED_SELECTION).length > 0) {
             for (int i = 0; i < midIrregularField.getNCellSets(); i++) {

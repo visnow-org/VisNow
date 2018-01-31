@@ -26,7 +26,6 @@
       <SubComponents>
         <Component class="pl.edu.icm.visnow.gui.widgets.SectionHeader" name="preprocessingSectionHeader">
           <Properties>
-            <Property name="expanded" type="boolean" value="false"/>
             <Property name="showCheckBox" type="boolean" value="false"/>
             <Property name="text" type="java.lang.String" value="Preprocessing"/>
           </Properties>

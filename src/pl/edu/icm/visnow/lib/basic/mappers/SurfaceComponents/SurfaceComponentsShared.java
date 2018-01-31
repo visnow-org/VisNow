@@ -55,6 +55,7 @@ public class SurfaceComponentsShared
     public static final String MODIFIED_SELECTION_STRING = "modifiedSelected";
     public static final String GROUPS_STRING = "groups";
     public static final String BUILD_GROUP_STRING = "building group";
+    public static final String REMOVE_STRING = "remove";
 
     
     //Minimal component sizes
@@ -71,6 +72,8 @@ public class SurfaceComponentsShared
     static final ParameterName<int[]> GROUPS = new ParameterName(GROUPS_STRING);
     //When on, picks add components to a group
     static final ParameterName<Boolean> BUILD_GROUP = new ParameterName(BUILD_GROUP_STRING);
+    //When on, picks add components to a group
+    static final ParameterName<Boolean> REMOVE = new ParameterName(REMOVE_STRING);
 
 
     static final ParameterName<RunButton.RunState> RUNNING_MESSAGE = new ParameterName<>("Running message");

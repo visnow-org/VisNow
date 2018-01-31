@@ -150,6 +150,7 @@ public class CellSetGeometry extends OpenBranchGroup
     protected OpenMaterial material;
     protected OpenAppearance appearance = null;
     protected OpenAppearance lineAppearance = null;
+    protected OpenAppearance boxLineAppearance = new OpenAppearance();
     protected Texture2D texture = null;
     protected TextureAttributes texAtt = new TextureAttributes();
     protected ColormapLegend colormapLegend = new ColormapLegend();
@@ -236,6 +237,7 @@ public class CellSetGeometry extends OpenBranchGroup
         transparencyAttributes.setTransparencyMode(TransparencyAttributes.NICEST);
         transparencyAttributes.setTransparency(.5f);
         outObj2DStruct.setName(name);
+        boxLineAppearance.setLineAttributes(new LineAttributes(1.5f, LineAttributes.PATTERN_SOLID, true));
     }
 
     public void setIgnoreUpdate(boolean ignoreUpdate)
@@ -1119,9 +1121,6 @@ public class CellSetGeometry extends OpenBranchGroup
         }
         updateCoords();
         
-//        if (isPicked){
-//            System.out.println(name + " picked ");
-//        }
         if (isPicked && params.getPickIndicator() == PresentationParams.BOX_PICK_INDICATOR ||
                        (params.getRenderingParams().getDisplayMode() & RenderingParams.OUTLINE_BOX) != 0) {
             updateExtents();
@@ -1142,6 +1141,7 @@ public class CellSetGeometry extends OpenBranchGroup
                     }
             boxArr.setCapability(GeometryArray.ALLOW_COORDINATE_WRITE);
             boxArr.setCoordinates(0, boxVerts);
+           
             frameShape.addGeometry(boxArr);
         }
         switch (colorMode) {
