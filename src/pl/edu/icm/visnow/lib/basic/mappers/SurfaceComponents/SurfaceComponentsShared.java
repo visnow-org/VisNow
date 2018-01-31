@@ -54,8 +54,7 @@ public class SurfaceComponentsShared
     public static final String COMPONENT_NAMES_STRING = "CellSetComponentNames";
     public static final String MODIFIED_SELECTION_STRING = "modifiedSelected";
     public static final String GROUPS_STRING = "groups";
-    public static final String BUILDING_GROUP_STRING = "building group";
-    public static final String REMOVING_STRING = "removing";
+    public static final String BUILD_GROUP_STRING = "building group";
 
     
     //Minimal component sizes
@@ -71,9 +70,7 @@ public class SurfaceComponentsShared
     //Selection of the modifiedSelection
     static final ParameterName<int[]> GROUPS = new ParameterName(GROUPS_STRING);
     //When on, picks add components to a group
-    static final ParameterName<Boolean> BUILDING_GROUP = new ParameterName(BUILDING_GROUP_STRING);
-    //When on, picked components are removed
-    static final ParameterName<Boolean> REMOVING = new ParameterName(REMOVING_STRING);
+    static final ParameterName<Boolean> BUILD_GROUP = new ParameterName(BUILD_GROUP_STRING);
 
 
     static final ParameterName<RunButton.RunState> RUNNING_MESSAGE = new ParameterName<>("Running message");

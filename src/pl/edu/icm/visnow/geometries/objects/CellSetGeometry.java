@@ -1118,9 +1118,12 @@ public class CellSetGeometry extends OpenBranchGroup
             structureChanged = false;
         }
         updateCoords();
-        if (isPicked &&
-                params.getPickIndicator() == PresentationParams.BOX_PICK_INDICATOR ||
-                (params.getRenderingParams().getDisplayMode() & RenderingParams.OUTLINE_BOX) != 0) {
+        
+//        if (isPicked){
+//            System.out.println(name + " picked ");
+//        }
+        if (isPicked && params.getPickIndicator() == PresentationParams.BOX_PICK_INDICATOR ||
+                       (params.getRenderingParams().getDisplayMode() & RenderingParams.OUTLINE_BOX) != 0) {
             updateExtents();
             float[] boxVerts = new float[24];
             boxArr = new IndexedLineStripArray(8, GeometryArray.COORDINATES, 24, new int[]{
@@ -1246,7 +1249,6 @@ public class CellSetGeometry extends OpenBranchGroup
 
     public void draw2D(J3DGraphics2D vGraphics, LocalToWindow ltw, int w, int h)
     {
-//        System.out.println("CS draw2D");
         localToWindow = ltw;
         Font f = vGraphics.getFont();
         Color c = vGraphics.getColor();
@@ -1260,6 +1262,10 @@ public class CellSetGeometry extends OpenBranchGroup
     public DataMappingParams getDataMappingParams()
     {
         return dataMappingParams;
+    }
+
+    public boolean isPicked() {
+        return isPicked;
     }
 
     public void setPicked(boolean picked)
@@ -1295,7 +1301,6 @@ public class CellSetGeometry extends OpenBranchGroup
         @Override
         public void colorChoosen(ColorEvent e)
         {
-            System.out.println("cellset bgr color");
             bgrColor = new Color3f(e.getSelectedColor());
             if (renderingParams.getShadingMode() == RenderingParams.BACKGROUND) {
                 boolean detach = CellSetGeometry.this.postdetach();

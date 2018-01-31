@@ -49,6 +49,7 @@ import pl.edu.icm.visnow.engine.core.Parameter;
 import pl.edu.icm.visnow.engine.core.ParameterChangeListener;
 import pl.edu.icm.visnow.engine.core.Parameters;
 import pl.edu.icm.visnow.engine.core.ProgressAgent;
+import static pl.edu.icm.visnow.geometries.parameters.PresentationParams.BOX_PICK_INDICATOR;
 import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.pick.PickEvent;
 import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.pick.PickListener;
 import static pl.edu.icm.visnow.gui.widgets.RunButton.RunState.*;
@@ -56,6 +57,7 @@ import static pl.edu.icm.visnow.lib.basic.mappers.SurfaceComponents.SurfaceCompo
 import pl.edu.icm.visnow.lib.templates.visualization.modules.OutFieldVisualizationModule;
 import pl.edu.icm.visnow.lib.types.VNIrregularField;
 import pl.edu.icm.visnow.lib.utils.SwingInstancer;
+import pl.edu.icm.visnow.lib.utils.VisNowCallTrace;
 import pl.edu.icm.visnow.lib.utils.field.ExtractCellSets;
 
 /**
@@ -74,11 +76,11 @@ public class SurfaceComponents extends OutFieldVisualizationModule
     private IrregularField midIrregularField = null;
     
     protected int[] groups = null;
-    protected int currentGroup = -1;
 
     private int lastMinComponentSize = 20, resetMinComponentSize = 20;
     private int lastSeparateComponents = 20, resetSeparateComponents = 20;
     private int runQueue = 0;
+    
 
     public SurfaceComponents()
     {
@@ -86,13 +88,22 @@ public class SurfaceComponents extends OutFieldVisualizationModule
         {
             @Override
             public void parameterChanged(String name)
-            {
-                if (!parameters.get(BUILDING_GROUP))
-                    currentGroup = -1;
+            { 
                 switch (name){
-                case BUILDING_GROUP_STRING:
-                case COMPONENT_NAMES_STRING:
-                case REMOVING_STRING:
+                case BUILD_GROUP_STRING:
+                    parameters.setActive(false);
+                    groups = parameters.get(GROUPS);
+                    int currentGroup = -1;
+                    for (int i = 0; i < groups.length; i++) 
+                        if (irregularFieldGeometry.getCellSetGeometry(i).isPicked()) {
+                            if (currentGroup == -1)
+                                currentGroup = i;
+                            else
+                                groups[i] = currentGroup;
+                            irregularFieldGeometry.getCellSetGeometry(i).setPicked(false);
+                        }
+                    parameters.set(GROUPS, groups);
+                    notifyGUIs(parameters.getReadOnlyClone(), false, false);
                     break;
                 default:
                     if (name != null && name.equals(RUNNING_MESSAGE.getName()) && parameters.get(RUNNING_MESSAGE) == RUN_ONCE) {
@@ -114,15 +125,6 @@ public class SurfaceComponents extends OutFieldVisualizationModule
                 computeUI.setParameters(parameters);
             }
         });
-        outObj.addPickListener(new PickListener()
-                {
-                    public void pickChanged(PickEvent e)
-                    {
-                        MouseEvent evt = e.getEvt();
-                        if (evt.isAltDown())
-                            System.out.println("alt-click");
-                    }
-                });
     }
 
     @Override
@@ -134,8 +136,7 @@ public class SurfaceComponents extends OutFieldVisualizationModule
             new Parameter<>(MODIFIED_COMPONENT, -1),
             new Parameter<>(MODIFIED_SELECTION, new boolean[]{}),
             new Parameter<>(GROUPS, new int[]{}),
-            new Parameter<>(BUILDING_GROUP, false),
-            new Parameter<>(REMOVING, false),
+            new Parameter<>(BUILD_GROUP, false),
             new Parameter<>(COMPONENT_NAMES, new String[]{}),
             new Parameter<>(META_CELLSET_COMPONENT_ACTIVE_N_NODES, new int[]{}),
             new Parameter<>(META_CELLSET_MODIFIED_NAME, ""),
@@ -168,9 +169,8 @@ public class SurfaceComponents extends OutFieldVisualizationModule
                            META_CELLSET_COMPONENT_ACTIVE_N_NODES, activenNodes,
                            MODIFIED_SELECTION,                    selected,
                            META_DIFFERENT_PARAMS,                 true,
-                           GROUPS,                                groups,
-                           BUILDING_GROUP,                        false,
-                           REMOVING,                             false);
+                           BUILD_GROUP,                           false,
+                           GROUPS,                                groups);
         } else if (parameters.get(MODIFIED_SELECTION).length > 0) {
             for (int i = 0; i < midIrregularField.getNCellSets(); i++) {
                 if (parameters.get(MODIFIED_SELECTION).length > i) {
@@ -206,28 +206,26 @@ public class SurfaceComponents extends OutFieldVisualizationModule
     public void processPickInfo(final String pickedItemName, PickInfo info, int screenX, int screenY)
     {
         parameters.setParameterActive(false);
-        
         parameters.set(META_CELLSET_MODIFIED_NAME, pickedItemName, META_DIFFERENT_PARAMS, true);
         groups = parameters.get(GROUPS);
-        for (int i = 0; i < midIrregularField.getNCellSets(); i++) 
-            if (midIrregularField.getCellSet(i).getName().equals(pickedItemName)) {
-                if (parameters.get(BUILDING_GROUP)) {
-                    if (currentGroup < 0)
-                        currentGroup = i;
-                    else
-                        groups[i] = currentGroup;
-                }
-                if (parameters.get(REMOVING)) {
-                    midIrregularField.getCellSet(i).setSelected(false);
-                    parameters.get(MODIFIED_SELECTION)[i] = false;
-                }
-                break;
-            }
+//        for (int i = 0; i < midIrregularField.getNCellSets(); i++) 
+//            if (midIrregularField.getCellSet(i).getName().equals(pickedItemName)) {
+//                if (creatingGroup) {
+//                    if (currentGroup < 0)
+//                        currentGroup = i;
+//                    else
+//                        groups[i] = currentGroup;
+//                }
+//                if (removing) {
+//                    midIrregularField.getCellSet(i).setSelected(false);
+//                    parameters.get(MODIFIED_SELECTION)[i] = false;
+//                }
+//                break;
+//            }
         parameters.set(GROUPS, groups);
         parameters.setParameterActive(true);
         final Parameters p = parameters.getReadOnlyClone();
         notifyGUIs(p, true, false);
-        startAction();
     }
 
     @Override
@@ -330,8 +328,10 @@ public class SurfaceComponents extends OutFieldVisualizationModule
                     setOutputValue("outField", null);
                 outField = outIrregularField;
                 prepareOutputGeometry();
+                presentationParams.setPickIndicator(BOX_PICK_INDICATOR);
                 show();
             }
         }
     }
+    
 }

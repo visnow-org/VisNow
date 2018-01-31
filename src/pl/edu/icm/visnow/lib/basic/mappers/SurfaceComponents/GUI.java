@@ -50,7 +50,6 @@ import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTable;
 import javax.swing.JViewport;
-import javax.swing.SwingUtilities;
 import javax.swing.UIManager;
 import javax.swing.event.TableModelEvent;
 import javax.swing.event.TableModelListener;
@@ -85,7 +84,6 @@ public class GUI extends JPanel
     {
         initComponents();
         UIManager.put("ToggleButton.select", new Color(255, 150, 150));
-        SwingUtilities.updateComponentTreeUI(removeToggle);
         componentModel = (DefaultTableModel) componentTable.getModel();
         componentModel.addTableModelListener(new TableModelListener()
         {
@@ -129,8 +127,7 @@ public class GUI extends JPanel
         maxComponentsSlider = new pl.edu.icm.visnow.gui.widgets.EnhancedIntSlider();
         componentTable = new javax.swing.JTable();
         runButton = new pl.edu.icm.visnow.gui.widgets.RunButton();
-        groupToggle = new javax.swing.JToggleButton();
-        removeToggle = new javax.swing.JToggleButton();
+        jButton1 = new javax.swing.JButton();
 
         setVerifyInputWhenFocusTarget(false);
         setLayout(new java.awt.GridBagLayout());
@@ -149,7 +146,6 @@ public class GUI extends JPanel
         });
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridwidth = 2;
         gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
         gridBagConstraints.weightx = 1.0;
         add(minSizeSlider, gridBagConstraints);
@@ -163,7 +159,6 @@ public class GUI extends JPanel
         });
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridwidth = 2;
         gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
         gridBagConstraints.weightx = 1.0;
         add(maxComponentsSlider, gridBagConstraints);
@@ -214,8 +209,7 @@ public class GUI extends JPanel
         });
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 3;
-        gridBagConstraints.gridwidth = 2;
+        gridBagConstraints.gridy = 2;
         gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
         gridBagConstraints.weightx = 1.0;
         gridBagConstraints.weighty = 1.0;
@@ -232,36 +226,21 @@ public class GUI extends JPanel
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
         gridBagConstraints.gridy = 4;
-        gridBagConstraints.gridwidth = 2;
         gridBagConstraints.anchor = java.awt.GridBagConstraints.EAST;
         gridBagConstraints.insets = new java.awt.Insets(4, 4, 4, 4);
         add(runButton, gridBagConstraints);
 
-        groupToggle.setText("group");
-        groupToggle.addActionListener(new java.awt.event.ActionListener() {
+        jButton1.setText("create group");
+        jButton1.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
-                groupToggleActionPerformed(evt);
+                jButton1ActionPerformed(evt);
             }
         });
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 2;
+        gridBagConstraints.gridy = 3;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        gridBagConstraints.weightx = 1.0;
-        add(groupToggle, gridBagConstraints);
-
-        removeToggle.setText("remove");
-        removeToggle.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                removeToggleActionPerformed(evt);
-            }
-        });
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 1;
-        gridBagConstraints.gridy = 2;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        gridBagConstraints.weightx = 1.0;
-        add(removeToggle, gridBagConstraints);
+        add(jButton1, gridBagConstraints);
     }// </editor-fold>//GEN-END:initComponents
 
     private void minSizeSliderStateChanged(javax.swing.event.ChangeEvent evt)//GEN-FIRST:event_minSizeSliderStateChanged
@@ -373,13 +352,9 @@ public class GUI extends JPanel
         parameters.set(RUNNING_MESSAGE, (RunState) evt.getEventData());
     }//GEN-LAST:event_runButtonUserChangeAction
 
-    private void groupToggleActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_groupToggleActionPerformed
-        parameters.set(BUILDING_GROUP, groupToggle.isSelected());
-    }//GEN-LAST:event_groupToggleActionPerformed
-
-    private void removeToggleActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_removeToggleActionPerformed
-        parameters.set(REMOVING, removeToggle.isSelected());
-    }//GEN-LAST:event_removeToggleActionPerformed
+    private void jButton1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton1ActionPerformed
+        parameters.set(BUILD_GROUP, true);
+    }//GEN-LAST:event_jButton1ActionPerformed
 
     private boolean canResize(TableColumn column)
     {
@@ -457,10 +432,9 @@ public class GUI extends JPanel
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JTable componentTable;
-    private javax.swing.JToggleButton groupToggle;
+    private javax.swing.JButton jButton1;
     private pl.edu.icm.visnow.gui.widgets.EnhancedIntSlider maxComponentsSlider;
     private javax.swing.JSlider minSizeSlider;
-    private javax.swing.JToggleButton removeToggle;
     private pl.edu.icm.visnow.gui.widgets.RunButton runButton;
     // End of variables declaration//GEN-END:variables
 

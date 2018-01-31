@@ -427,6 +427,7 @@ public class Display3DPanel
             @Override
             public void mouseClicked(MouseEvent evt)
             {
+                rootObject.firePickChanged(evt, locToWin);
                 if (evt.getButton() == MouseEvent.BUTTON1) {
                     if (evt.getClickCount() > 1) 
                         reset();
@@ -436,7 +437,6 @@ public class Display3DPanel
                     if (pick3DActive)
                         pickObject.consumeEmulated3DPick(evt.getX(),
                                                          evt.getY());
-                    rootObject.firePickChanged(evt, locToWin);
                 }
                 if (evt.getButton() == MouseEvent.BUTTON3) {
                     if (getControlsFrame() != null) {

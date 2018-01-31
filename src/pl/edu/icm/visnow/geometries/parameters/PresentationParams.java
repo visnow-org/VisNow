@@ -66,10 +66,10 @@ public class PresentationParams
     public static final ParameterName<String> VNA_PARAMETER_NAME
             = new ParameterName<>("pl.edu.icm.visnow.geometries.parameters.PresentationParams");
 
-    public static final int NO_PICK_INDICATOR = 0;
+    public static final int NO_PICK_INDICATOR  = 0;
     public static final int BOX_PICK_INDICATOR = 1;
     public static final int EDG_PICK_INDICATOR = 2;
-    public static final int SRF_PICK_INDICATOR = 3;
+    public static final int SRF_PICK_INDICATOR = 4;
 
     protected String name = "";
     protected DataMappingParams dataMappingParams;
@@ -574,6 +574,8 @@ public class PresentationParams
     public void setPickIndicator(int pickIndicator)
     {
         this.pickIndicator = pickIndicator;
+        for (PresentationParams childParam : childrenParams) 
+            childParam.setPickIndicator(pickIndicator);
     }
 
     public boolean isActive()
