@@ -11,6 +11,7 @@ import pl.edu.icm.jlargearrays.FloatLargeArray;
 import pl.edu.icm.jlargearrays.IntLargeArray;
 import pl.edu.icm.jlargearrays.LargeArray;
 import pl.edu.icm.jlargearrays.LargeArrayUtils;
+import pl.edu.icm.jlargearrays.LogicLargeArray;
 import pl.edu.icm.jlargearrays.ShortLargeArray;
 import pl.edu.icm.jscic.TimeData;
 import pl.edu.icm.jscic.dataarrays.DataArray;
@@ -48,6 +49,33 @@ public class FieldPosition implements DataObjectInterface, Comparable, Serializa
         this.lp = lp;
         this.t = t;
         p = null;
+    }
+    
+    public boolean isValid(byte[] mask)
+    {
+        if (p == null || p.length < 1)
+            return false;
+        for (int i : p) 
+            if (mask[i] == 0)
+                return false;
+        return true;
+    }
+    
+    public boolean isValid(LogicLargeArray mask)
+    {
+        
+        if (lp == null || lp.length < 1) {
+            if (p == null || p.length < 1)
+                return false;
+            for (int i : p) 
+                if (!mask.getBoolean(i))
+                    return false;
+            return true;
+        }
+        for (long i : lp) 
+            if (!mask.getBoolean(i))
+                return false;
+        return true;
     }
     
     @Override

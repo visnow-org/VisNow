@@ -45,6 +45,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import org.bouncycastle.util.Arrays;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
+import pl.edu.icm.jlargearrays.LogicLargeArray;
 import pl.edu.icm.jlargearrays.ObjectLargeArray;
 import pl.edu.icm.jscic.CellArray;
 import pl.edu.icm.jscic.CellSet;
@@ -383,8 +384,14 @@ public class FieldLineProbe
         for (DataArray inDA : inField.getComponents()) 
             if (inDA.isNumeric())
                outField.addComponent(FieldPosition.interpolate(nodePositions, inDA));
+        if (inField.hasMask()) {
+            LogicLargeArray inMask = inField.getCurrentMask();
+            LogicLargeArray outMask = new LogicLargeArray(nOutNodes);
+            for (int i = 0; i < nOutNodes; i++)
+                outMask.setBoolean(i, nodePositions[i].isValid(inMask));
+            outField.addMask(outMask);
+        }
         outField.addComponent(DataArray.create(new FloatLargeArray(t), 1, LINE_SLICE_COORDS));
-//        outField.addComponent(DataArray.create(new ObjectLargeArray(nodePositions), 1, NODE_POSITIONS));
         if (inField instanceof RegularField) {
             int[] inDims = inRegularField.getDims();
             outField.addComponent(

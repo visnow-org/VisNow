@@ -621,6 +621,9 @@ public class GraphWorld  extends Geometry2D {
     private void drawGraphs()
     {
         boolean verticalPlot = params.vertical();
+        byte mask[] = null;
+        if (inField.hasMask())
+            mask = inField.getCurrentMask().getData();
         gr.setClip(origX - 3 , origY - graphHeight - 3, graphWidth + 6, graphHeight + 6);
         for (int drawable = 0; drawable < values.length; drawable++) {
             gr.setColor(graphColors[drawable]);
@@ -628,6 +631,8 @@ public class GraphWorld  extends Geometry2D {
             float[] grData = values[drawable];
             if (params.drawPointCloud()) {
                 for (int i = 0; i < grData.length; i++) {
+                    if (mask != null && mask[i] == 0)
+                        continue;
                     int[] p = verticalPlot ? toScr(grData[i], args[i]) : toScr(args[i], grData[i]);
                     gr.drawLine(p[0], p[1], p[0], p[1] + 1);
                 }
@@ -637,7 +642,10 @@ public class GraphWorld  extends Geometry2D {
                 path.moveTo(p[0], p[1]);
                 for (int j = 1; j < grData.length; j++) {
                     p = toScrFloat(grData[j], args[j]);
-                    path.lineTo(p[0], p[1]);
+                    if (mask != null && mask[j] == 0)
+                        path.moveTo(p[0], p[1]);
+                    else
+                        path.lineTo(p[0], p[1]);
                 }
                 gr.draw(path);
             } else {
