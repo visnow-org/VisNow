@@ -208,7 +208,7 @@ public class ReadVisNowField extends OutFieldVisualizationModule
     @Override
     public void onInitFinishedLocal()
     {
-        if (isForceFlag())
+//        if (isForceFlag())
             SwingUtilities.invokeLater(new Runnable()
             {
                 @Override

@@ -70,7 +70,7 @@ public class GUI extends JPanel //implements VariablePresentation
     void setParameters(Parameters parameters)
     {
         this.parameters = parameters;                                            
-        startChooser();
+//        startChooser();
     }
     
     void updateGUI(ParameterProxy p)
