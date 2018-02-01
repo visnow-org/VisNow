@@ -518,11 +518,6 @@ public class FieldSubset
         }
         else
             mask = generateMask(params, inField);
-        if (params.getProcessingDepth() == MASK) {
-            RegularField outField = inField.cloneShallow();
-            outField.setMask(mask, 0);
-            return outField;
-        }
         LogicLargeArray cellMask = new LogicLargeArray(inField.getNNodes());
         long l = 0;
         switch (dims.length) {
@@ -550,6 +545,40 @@ public class FieldSubset
                 else
                     cellMask.setBoolean(l, cellStatus(params, offsets, mask, l));
             break;
+        }
+        if (params.getProcessingDepth() == MASK) {
+            for (long i = 0; i < mask.length(); i++)
+                mask.setBoolean(i, false);
+            RegularField outField = inField.cloneShallow();
+            switch (dims.length) {
+            case 3:
+                for (int i = 0;  i < dims[2] - 1; i++)
+                    for (int j = 0; j < dims[1] - 1; j++) {
+                        l = (i * dims[1] + j) * dims[0];
+                        for (int k = 0; k < dims[0] - 1; k++, l++) 
+                            if (cellMask.getBoolean(l))
+                                for (int offset : offsets)
+                                    mask.setBoolean(l + offset, true);
+                    }
+                break;
+            case 2:
+                for (int j = 0; j < dims[1] - 1; j++) {
+                    l = j * dims[0];
+                    for (int k = 0; k < dims[0] - 1; k++, l++) 
+                        if (cellMask.getBoolean(l))
+                            for (int offset : offsets)
+                                mask.setBoolean(l + offset, true);
+                }
+                break;
+            case 1:
+                for (l = 0; l < dims[0] - 1; l++) 
+                    if (cellMask.getBoolean(l))
+                        for (int offset : offsets)
+                            mask.setBoolean(l + offset, true);
+                break;
+            }
+            outField.setMask(mask, 0);
+            return outField;
         }
         long nCells = 0;
         for (long i = 0; i < cellMask.length(); i++) 
