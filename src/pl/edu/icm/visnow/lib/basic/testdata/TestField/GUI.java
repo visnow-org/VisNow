@@ -43,7 +43,7 @@ import javax.swing.JFrame;
 import javax.swing.WindowConstants;
 import org.apache.log4j.Logger;
 import pl.edu.icm.visnow.engine.core.ParameterProxy;
-import static pl.edu.icm.visnow.lib.basic.testdata.TestField.TestRegularFieldShared.*;
+import static pl.edu.icm.visnow.lib.basic.testdata.TestField.TestFieldShared.*;
 import pl.edu.icm.visnow.system.main.VisNow;
 import pl.edu.icm.visnow.system.swing.UIStyle;
 

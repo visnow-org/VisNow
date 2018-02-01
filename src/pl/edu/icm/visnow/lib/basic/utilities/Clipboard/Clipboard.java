@@ -50,6 +50,7 @@ import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.visnow.engine.core.InputEgg;
 import pl.edu.icm.visnow.engine.core.OutputEgg;
 import pl.edu.icm.visnow.engine.core.ParameterChangeListener;
+import pl.edu.icm.visnow.lib.basic.writers.FieldWriter.FieldWriterFileFormat;
 import pl.edu.icm.visnow.lib.templates.visualization.modules.OutFieldVisualizationModule;
 import pl.edu.icm.visnow.lib.types.VNIrregularField;
 import pl.edu.icm.visnow.lib.types.VNRegularField;
@@ -97,10 +98,14 @@ public class Clipboard extends OutFieldVisualizationModule
                     break;
                 case "selected directory":
                     for (String string : params.getFieldNames()) {
-                        if (clipboard.get(string).getNNodes() < 1000)
-                            VisNowFieldWriter.writeField(clipboard.get(string), params.getDirName() + "/" + string, true, false);
-                        else
-                            VisNowFieldWriter.writeField(clipboard.get(string), params.getDirName() + "/" + string);
+                        try {
+                            if (clipboard.get(string).getNNodes() < 1000)
+                                VisNowFieldWriter.writeField(clipboard.get(string), params.getDirName() + "/" + string, FieldWriterFileFormat.VNF_ASCII, false);
+                            else
+                                VisNowFieldWriter.writeField(clipboard.get(string), params.getDirName() + "/" + string, FieldWriterFileFormat.VNF_BINARY, false);
+                        } catch (Exception e) {
+                        }
+ 
                     }
                     break;
                 }

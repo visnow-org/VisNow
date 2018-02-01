@@ -38,8 +38,11 @@
 //</editor-fold>
 package pl.edu.icm.visnow.lib.basic.readers.ReadVisNowField;
 
+import java.io.BufferedInputStream;
 import java.io.File;
+import java.io.FileInputStream;
 import java.io.IOException;
+import java.io.ObjectInputStream;
 import javax.swing.SwingUtilities;
 import org.apache.log4j.Logger;
 import pl.edu.icm.jscic.CellSet;
@@ -61,7 +64,7 @@ import pl.edu.icm.visnow.system.main.VisNow;
 
 /**
  * VisNow field (VNF) format handling.
- * 
+ *
  * @author Krzysztof Nowinski, University of Warsaw, ICM
  */
 public class ReadVisNowField extends OutFieldVisualizationModule
@@ -77,7 +80,7 @@ public class ReadVisNowField extends OutFieldVisualizationModule
     protected String fileName = null;
     protected int nCurrentThreads;
     protected int continuousColorAdjustingLimit
-            = Integer.parseInt(VisNow.get().getMainConfig().getProperty("visnow.continuousColorAdjustingLimit"));
+        = Integer.parseInt(VisNow.get().getMainConfig().getProperty("visnow.continuousColorAdjustingLimit"));
 
     /**
      * Creates a new instance of CreateGrid
@@ -137,49 +140,79 @@ public class ReadVisNowField extends OutFieldVisualizationModule
     public void onActive()
     {
         long startTime = System.nanoTime();
-        
+
         LOGGER.debug("isFromVNA: " + isFromVNA());
         Parameters parametersClone = parameters.getReadOnlyClone();
         notifyGUIs(parametersClone, false, false);
 
         fileName = parametersClone.get(ReadVisNowFieldShared.FILENAME);
         if (!fileName.isEmpty()) {
-            try {
-                headerParser = new Parser(fileName, false, null);
-                schema = headerParser.parseFieldHeader();
-                if (schema == null) {
-                    outputNullField();
-                    return;
+            boolean isSerializedField;
+            try (FileInputStream in = new FileInputStream(fileName)) {
+                byte[] magic = new byte[2];
+                int count = in.read(magic);
+                if (count < 2) {
+                    isSerializedField = false;
+                } else {
+                    isSerializedField = (magic[0] == -84 && magic[1] == -19);
                 }
-                outField = schema.getField();
-                if (outField == null) {
-                    outputNullField();
-                    return;
-                }
-            } catch (IOException e) {
-                outputNullField();
+                in.close();
+            } catch (IOException ex) {
                 return;
             }
-            ProgressAgent progressAgent = getProgressAgent(100 * schema.getFileSchemas().size());
-
-            for (int i = 0; i < schema.getFileSchemas().size(); i++) {
-                ReadFile rf = new ReadFile(outField, schema, i, schema.getFileSchemas().size(), false, null, progressAgent);
-                if (!rf.isCorrect())
+            if (isSerializedField) {
+                try (BufferedInputStream bin = new BufferedInputStream(new FileInputStream(fileName)); ObjectInputStream in = new ObjectInputStream(bin)) {
+                    outField = (Field) in.readObject();
+                    in.close();
+                } catch (IOException | ClassNotFoundException ex) {
                     return;
-                rf.run();
-                setProgress((float) i / schema.getFileSchemas().size());
-            }
-            outField.setCurrentTime(0);
-            if (outField.hasCoords())
-                outField.updatePreferredExtents();
-            
-            if (outField.hasMask()) 
-                for (DataArray da : outField.getComponents()) 
-                    da.recomputeStatistics(outField.getMask(), false);
-            else 
-                for (DataArray da : outField.getComponents()) 
-                    da.recomputeStatistics(false);
+                }
+            } else {
+                try {
+                    headerParser = new Parser(fileName, false, null);
+                    schema = headerParser.parseFieldHeader();
+                    if (schema == null) {
+                        outputNullField();
+                        return;
+                    }
+                    outField = schema.getField();
+                    if (outField == null) {
+                        outputNullField();
+                        return;
+                    }
+                } catch (IOException e) {
+                    outputNullField();
+                    return;
+                }
+                ProgressAgent progressAgent = getProgressAgent(100 * schema.getFileSchemas().size());
 
+                for (int i = 0; i < schema.getFileSchemas().size(); i++) {
+                    ReadFile rf = new ReadFile(outField, schema, i, schema.getFileSchemas().size(), false, null, progressAgent);
+                    if (!rf.isCorrect())
+                        return;
+                    rf.run();
+                    setProgress((float) i / schema.getFileSchemas().size());
+                }
+                outField.setCurrentTime(0);
+                if (outField.hasCoords())
+                    outField.updatePreferredExtents();
+
+                if (outField.hasMask())
+                    for (DataArray da : outField.getComponents())
+                        da.recomputeStatistics(outField.getMask(), false);
+                else
+                    for (DataArray da : outField.getComponents())
+                        da.recomputeStatistics(false);
+                if (outField instanceof IrregularField) {
+                    outIrregularField = (IrregularField) outField;
+                    for (CellSet cs : outIrregularField.getCellSets())
+                        for (DataArray da : cs.getComponents())
+                            da.recomputeStatistics();
+                }
+
+            }
+        }
+        if (outField != null) {
             if (outField instanceof RegularField) {
                 outRegularField = (RegularField) outField;
                 outIrregularField = null;
@@ -188,18 +221,13 @@ public class ReadVisNowField extends OutFieldVisualizationModule
             } else {
                 outRegularField = null;
                 outIrregularField = (IrregularField) outField;
-                for (CellSet cs : outIrregularField.getCellSets())
-                    for (DataArray da : cs.getComponents())
-                        da.recomputeStatistics();
                 setOutputValue("regularOutField", null);
                 setOutputValue("irregularOutField", new VNIrregularField((outIrregularField)));
             }
-        }
-        if (outField != null) {
             prepareOutputGeometry();
             show();
         }
-        
+
         long endTime = System.nanoTime();
         long duration = (endTime - startTime);
         LOGGER.info("duration (s): " + (double) duration / 1000000000.0);
@@ -218,25 +246,24 @@ public class ReadVisNowField extends OutFieldVisualizationModule
                 }
             });
     }
-    
+
     /**
      * Compute interface getter.
-     * 
+     *
      * @return Compute UI
      */
     public GUI getGUI()
     {
         return computeUI;
     }
-    
 
     /**
      * Reads a file in VisNow field format from given URL.
      *
      * @param url URL to file
-     * 
+     *
      * @return Field stored in a given file
-     */ 
+     */
     public Field readVnfFromURL(String url)
     {
         FieldIOSchema schema;
@@ -276,23 +303,23 @@ public class ReadVisNowField extends OutFieldVisualizationModule
      * Reads a file in VisNow field format.
      *
      * @param filePath path to file
-     * 
+     *
      * @return Field stored in a given file
-     */ 
-    public Field readVnf(String filePath) {
+     */
+    public Field readVnf(String filePath)
+    {
         ProgressAgent progressAgent = getProgressAgent(100 * schema.getFileSchemas().size());
-        return readVnf(filePath, progressAgent);        
+        return readVnf(filePath, progressAgent);
     }
-    
-    
+
     /**
      * Reads a file in VisNow field format.
      *
-     * @param filePath path to file
+     * @param filePath      path to file
      * @param progressAgent progress agent to monitor read progress
-     * 
+     *
      * @return Field stored in a given file
-     */ 
+     */
     public static Field readVnf(String filePath, ProgressAgent progressAgent)
     {
         FieldIOSchema schema;
@@ -314,7 +341,7 @@ public class ReadVisNowField extends OutFieldVisualizationModule
             outField = schema.getField();
         } catch (IOException e) {
             return null;
-        }        
+        }
         for (int i = 0; i < schema.getFileSchemas().size(); i++) {
             ReadFile rf = new ReadFile(outField, schema, i, schema.getFileSchemas().size(), false, null, progressAgent);
             if (!rf.isCorrect())

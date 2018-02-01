@@ -468,14 +468,13 @@ public class ExpressionOperators
             @Override
             public DataArray evaluate(long length, boolean doublePrecision, boolean ignoreUnits, DataArray[] args)
             {
-                if(args[0].isConstant() && (ignoreUnits || args[0].isUnitless())) {
+                if (args[0].isConstant() && args[0].getType() != DataArrayType.FIELD_DATA_COMPLEX && (ignoreUnits || args[0].isUnitless())) {
                     if (doublePrecision) {
                         return DataArrayArithmetics.powD(args[1], args[0].getDoubleElement(0)[0], ignoreUnits);
                     } else {
                         return DataArrayArithmetics.powF(args[1], args[0].getFloatElement(0)[0], ignoreUnits);
                     }
-                }
-                else {
+                } else {
                     if (doublePrecision) {
                         return DataArrayArithmetics.powD(args[1], args[0], ignoreUnits);
                     } else {
@@ -2703,7 +2702,7 @@ public class ExpressionOperators
                     ArrayList<LargeArray> timeValues = new ArrayList<>(size);
                     if (veclen == 1) {
                         for (int i = 0; i < size; i++) {
-                            timeValues.add(i, new DoubleLargeArray(len, avg[i][0]));
+                            timeValues.add(i, new DoubleLargeArray(len, avg[i][0], true));
                         }
                     } else {
                         for (int i = 0; i < size; i++) {
@@ -2721,7 +2720,7 @@ public class ExpressionOperators
                     ArrayList<LargeArray> timeValues = new ArrayList<>(size);
                     if (veclen == 1) {
                         for (int i = 0; i < size; i++) {
-                            timeValues.add(i, new FloatLargeArray(len, (float) avg[i][0]));
+                            timeValues.add(i, new FloatLargeArray(len, (float) avg[i][0], true));
                         }
                     } else {
                         for (int i = 0; i < size; i++) {
@@ -2762,7 +2761,7 @@ public class ExpressionOperators
                     ArrayList<LargeArray> timeValues = new ArrayList<>(size);
                     if (veclen == 1) {
                         for (int i = 0; i < size; i++) {
-                            timeValues.add(i, new DoubleLargeArray(len, std[i][0]));
+                            timeValues.add(i, new DoubleLargeArray(len, std[i][0], true));
                         }
                     } else {
                         for (int i = 0; i < size; i++) {
@@ -2780,7 +2779,7 @@ public class ExpressionOperators
                     ArrayList<LargeArray> timeValues = new ArrayList<>(size);
                     if (veclen == 1) {
                         for (int i = 0; i < size; i++) {
-                            timeValues.add(i, new FloatLargeArray(len, (float) std[i][0]));
+                            timeValues.add(i, new FloatLargeArray(len, (float) std[i][0], true));
                         }
                     } else {
                         for (int i = 0; i < size; i++) {

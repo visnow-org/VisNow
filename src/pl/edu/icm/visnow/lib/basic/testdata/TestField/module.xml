@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<module name="test field" class="TestRegularField">
+<module name="test field" class="TestField">
     <testdata/>
     <outputs>
         <output name="outRegularField" type="pl.edu.icm.visnow.lib.types.VNRegularField">

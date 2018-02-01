@@ -42,6 +42,7 @@ package pl.edu.icm.visnow.application.area.widgets;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.io.File;
+import java.nio.file.FileSystemException;
 import javax.swing.JFileChooser;
 import javax.swing.JMenu;
 import javax.swing.JOptionPane;
@@ -55,6 +56,7 @@ import pl.edu.icm.visnow.engine.main.OutputSaturation;
 import pl.edu.icm.visnow.engine.main.Port;
 import pl.edu.icm.visnow.lib.basic.utilities.Clipboard.Clipboard;
 import pl.edu.icm.visnow.lib.basic.writers.FieldWriter.FieldWriter;
+import pl.edu.icm.visnow.lib.basic.writers.FieldWriter.FieldWriterFileFormat;
 import pl.edu.icm.visnow.lib.types.VNField;
 import pl.edu.icm.visnow.lib.utils.io.VisNowFieldWriter;
 import pl.edu.icm.visnow.system.framework.MainWindow;
@@ -63,6 +65,7 @@ import pl.edu.icm.visnow.system.swing.VNSwingUtils;
 import pl.edu.icm.visnow.system.swing.filechooser.VNFileChooser;
 import pl.edu.icm.visnow.system.utils.usermessage.Level;
 import pl.edu.icm.visnow.system.utils.usermessage.UserMessage;
+import pl.edu.icm.visnow.lib.basic.utilities.Clipboard.Clipboard;
 
 /**
  *
@@ -77,6 +80,7 @@ public class PortPanel extends javax.swing.JComponent
     private javax.swing.JMenuItem mbCopyToClipboard;
     private javax.swing.JMenuItem mbSaveBinaryData;
     private javax.swing.JMenuItem mbSaveASCIIData;
+    private javax.swing.JMenuItem mbSaveSerializedData;
     private javax.swing.JPopupMenu popupMenu;
     //</editor-fold>
     //<editor-fold defaultstate="collapsed" desc=" ModulePanel ">
@@ -122,11 +126,26 @@ public class PortPanel extends javax.swing.JComponent
     //<editor-fold defaultstate="collapsed" desc=" ShowMenu ">
     public void showMenu()
     {
+       if (mbCopyToClipboard != null)
+            mbCopyToClipboard.setEnabled(port != null &&
+                port instanceof Output &&
+                ((Output) port).getData() != null &&
+                ((Output) port).getValue() instanceof VNField);
+        if (mbSaveSerializedData != null)
+            mbSaveSerializedData.setEnabled(port != null &&
+                port instanceof Output &&
+                ((Output) port).getData() != null &&
+                ((Output) port).getValue() instanceof VNField);
         if (mbSaveBinaryData != null)
             mbSaveBinaryData.setEnabled(port != null &&
-                    port instanceof Output &&
-                    ((Output) port).getData() != null &&
-                    ((Output) port).getValue() instanceof VNField);
+                port instanceof Output &&
+                ((Output) port).getData() != null &&
+                ((Output) port).getValue() instanceof VNField);
+        if (mbSaveASCIIData != null)
+            mbSaveASCIIData.setEnabled(port != null &&
+                port instanceof Output &&
+                ((Output) port).getData() != null &&
+                ((Output) port).getValue() instanceof VNField);
         popupMenu.show(this, 10, 10);
     }
 
@@ -180,6 +199,7 @@ public class PortPanel extends javax.swing.JComponent
             popupMenu.add(mbShowContent);
 
             popupMenu.add(new Separator());
+            
             mbCopyToClipboard = new javax.swing.JMenuItem();
             mbCopyToClipboard.setText("Copy to clipboard");
             mbCopyToClipboard.addActionListener(new java.awt.event.ActionListener()
@@ -191,7 +211,7 @@ public class PortPanel extends javax.swing.JComponent
                         Object obj = ((Output) getPort()).getValue();
                         if (!(obj instanceof VNField)) 
                             return;
-                        Clipboard.add((String)JOptionPane.showInputDialog(null, "copy to clipboard as "), 
+                        Clipboard.add((String)JOptionPane.showInputDialog(null, "Copy to clipboard as", ((VNField)obj).getField().getName()), 
                                      ((VNField)obj).getField() );
                     }
                 }
@@ -200,72 +220,43 @@ public class PortPanel extends javax.swing.JComponent
 
             popupMenu.add(new Separator());
 
+            mbSaveSerializedData = new javax.swing.JMenuItem();
+            mbSaveSerializedData.setText("Write field...");
+            mbSaveSerializedData.addActionListener(new java.awt.event.ActionListener()
+            {
+                @Override
+                public void actionPerformed(java.awt.event.ActionEvent evt)
+                {
+                    if (getPort() instanceof Output) {
+                        menuSaveField(true, false);
+                    }
+                }
+            });
+            mbSaveSerializedData.setEnabled(false);
+            popupMenu.add(mbSaveSerializedData);
+
             mbSaveBinaryData = new javax.swing.JMenuItem();
-            mbSaveBinaryData.setText("Write field (binary)");
+            mbSaveBinaryData.setText("Write VNF (binary)...");
             mbSaveBinaryData.addActionListener(new java.awt.event.ActionListener()
             {
                 @Override
                 public void actionPerformed(java.awt.event.ActionEvent evt)
                 {
                     if (getPort() instanceof Output) {
-                        Object obj = ((Output) getPort()).getValue();
-                        if (!(obj instanceof VNField)) {
-                            return;
-                        }
-
-                        JFileChooser fileChooser = new JFileChooser();
-                        fileChooser.setCurrentDirectory(new File(VisNow.get().getMainConfig().getUsableDataPath(FieldWriter.class)));
-                        FileNameExtensionFilter fieldFilter = new FileNameExtensionFilter("VisNow Field files", "vnf", "VNF");
-                        fileChooser.setFileFilter(fieldFilter);
-
-                        int returnVal = fileChooser.showSaveDialog(null);
-                        if (returnVal == JFileChooser.APPROVE_OPTION) {
-                            String path = VNFileChooser.filenameWithExtenstionAddedIfNecessary(fileChooser.getSelectedFile(), new FileNameExtensionFilter("", "vnf", "VNF"));
-                            VisNow.get().getMainConfig().setLastDataPath(path, FieldWriter.class);
-                            boolean result = VisNowFieldWriter.writeField((((VNField) obj).getField()), path, false, false);
-                            if (result)
-                                VisNow.get().userMessageSend(new UserMessage("VisNow", "", "Field successfully written", "", Level.INFO));
-                            else
-                                VisNow.get().userMessageSend(new UserMessage("VisNow", "", "Error writing field", "", Level.ERROR));
-                        }
+                        menuSaveField(false, false);
                     }
                 }
             });
             popupMenu.add(mbSaveBinaryData);
             mbSaveASCIIData = new javax.swing.JMenuItem();
-            mbSaveASCIIData.setText("Write field (ASCII)");
+            mbSaveASCIIData.setText("Write VNF (ASCII)...");
             mbSaveASCIIData.addActionListener(new java.awt.event.ActionListener()
             {
                 @Override
                 public void actionPerformed(java.awt.event.ActionEvent evt)
                 {
                     if (getPort() instanceof Output) {
-                        Object obj = ((Output) getPort()).getValue();
-                        if (!(obj instanceof VNField)) {
-                            return;
-                        }
-                        if (((VNField) obj).getField().getNNodes() > 10000) {
-                            if (JOptionPane.showConfirmDialog(null,
-                                                              "Writing large field in ASCII form is not particularly efficient. " +
-                                                              "Proceed anyway?",
-                                                              "choose one", JOptionPane.YES_NO_OPTION) == JOptionPane.NO_OPTION)
-                                return;
-                        }
-                        JFileChooser fileChooser = new JFileChooser();
-                        fileChooser.setCurrentDirectory(new File(VisNow.get().getMainConfig().getUsableDataPath(FieldWriter.class)));
-                        FileNameExtensionFilter fieldFilter = new FileNameExtensionFilter("VisNow Field files", "vnf", "VNF");
-                        fileChooser.setFileFilter(fieldFilter);
-
-                        int returnVal = fileChooser.showSaveDialog(null);
-                        if (returnVal == JFileChooser.APPROVE_OPTION) {
-                            String path = VNFileChooser.filenameWithExtenstionAddedIfNecessary(fileChooser.getSelectedFile(), new FileNameExtensionFilter("", "vnf", "VNF"));
-                            VisNow.get().getMainConfig().setLastDataPath(path, FieldWriter.class);
-                            boolean result = VisNowFieldWriter.writeField(((VNField) obj).getField(),path, true, false);
-                            if (result)
-                                VisNow.get().userMessageSend(new UserMessage("VisNow", "", "Field successfully written", "", Level.INFO));
-                            else
-                                VisNow.get().userMessageSend(new UserMessage("VisNow", "", "Error writing field", "", Level.ERROR));
-                        }
+                        menuSaveField(false, true);
                     }
                 }
             });
@@ -294,6 +285,55 @@ public class PortPanel extends javax.swing.JComponent
                 });
             }
         });
+    }
+
+    private void menuSaveField(boolean asSerialized, boolean asAscii)
+    {
+        Object obj = ((Output) getPort()).getValue();
+        if (!(obj instanceof VNField)) {
+            return;
+        }
+
+        if (asAscii && ((VNField) obj).getField().getNNodes() > 10000) {
+            if (JOptionPane.showConfirmDialog(null,
+                                              "Writing large field in ASCII form is not particularly efficient. " +
+                                              "Proceed anyway?",
+                                              "choose one", JOptionPane.YES_NO_OPTION) == JOptionPane.NO_OPTION) {
+                return;
+            }
+        }
+
+        JFileChooser fileChooser = new JFileChooser();
+        fileChooser.setCurrentDirectory(new File(VisNow.get().getMainConfig().getUsableDataPath(FieldWriter.class)));
+        FileNameExtensionFilter fieldFilter;
+        if (asSerialized) {
+            fieldFilter = new FileNameExtensionFilter("VisNow Field files (serialized)", "vns", "VNS");
+        } else {
+            fieldFilter = new FileNameExtensionFilter("VisNow Field files (VNF)", "vnf", "VNF");
+        }
+        fileChooser.setFileFilter(fieldFilter);
+
+        int returnVal = fileChooser.showSaveDialog(null);
+        if (returnVal == JFileChooser.APPROVE_OPTION) {
+            String path;
+            if (asSerialized) {
+                path = VNFileChooser.filenameWithExtenstionAddedIfNecessary(fileChooser.getSelectedFile(), new FileNameExtensionFilter("", "vns", "VNS"));
+            } else {
+                path = VNFileChooser.filenameWithExtenstionAddedIfNecessary(fileChooser.getSelectedFile(), new FileNameExtensionFilter("", "vnf", "VNF"));
+            }
+            VisNow.get().getMainConfig().setLastDataPath(path.substring(0, path.lastIndexOf(File.separator)), FieldWriter.class);
+            FieldWriterFileFormat format = asSerialized ? FieldWriterFileFormat.SERIALIZED : (asAscii ? FieldWriterFileFormat.VNF_ASCII : FieldWriterFileFormat.VNF_BINARY);
+            if (VisNowFieldWriter.canWriteToOutputFile(path, format)) {
+                try {
+                    VisNowFieldWriter.writeField(((VNField) obj).getField(), path, format, true);
+                    VisNow.get().userMessageSend(new UserMessage("VisNow", "", "Field successfully written", "", Level.INFO));
+                } catch (FileSystemException ex) {
+                    VisNow.get().userMessageSend(new UserMessage("VisNow", "", "Error writing field", "", Level.ERROR));
+                }
+            } else {
+                VisNow.get().userMessageSend(new UserMessage("VisNow", "", "Error writing field", "", Level.ERROR));
+            }
+        }
     }
 
     //</editor-fold>

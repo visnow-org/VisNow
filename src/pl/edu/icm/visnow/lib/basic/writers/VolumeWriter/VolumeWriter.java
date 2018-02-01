@@ -47,7 +47,6 @@ import pl.edu.icm.visnow.engine.core.LinkFace;
 import pl.edu.icm.visnow.engine.core.ModuleCore;
 import pl.edu.icm.visnow.engine.core.OutputEgg;
 import pl.edu.icm.visnow.lib.types.VNRegularField;
-import pl.edu.icm.visnow.lib.utils.io.FieldWriter;
 import pl.edu.icm.visnow.lib.utils.SwingInstancer;
 
 /**
@@ -71,7 +70,7 @@ public class VolumeWriter extends ModuleCore
 
             public void stateChanged(ChangeEvent evt)
             {
-                FieldWriter.writeVolume(params.getFileName(), inField);
+                pl.edu.icm.visnow.lib.utils.io.VolumeWriterUtils.writeVolume(params.getFileName(), inField);
             }
         });
         SwingInstancer.swingRunAndWait(new Runnable()
