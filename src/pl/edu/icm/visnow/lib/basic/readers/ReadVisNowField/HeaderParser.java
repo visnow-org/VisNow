@@ -48,6 +48,7 @@ import pl.edu.icm.jscic.Field;
 import pl.edu.icm.jscic.dataarrays.ByteDataArray;
 import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.jscic.dataarrays.DataArraySchema;
+import pl.edu.icm.jscic.dataarrays.DataArraySchema.DataOutsideRange;
 import pl.edu.icm.jscic.dataarrays.DataArrayType;
 import pl.edu.icm.jscic.dataarrays.DoubleDataArray;
 import pl.edu.icm.jscic.dataarrays.FloatDataArray;
@@ -237,6 +238,7 @@ abstract public class HeaderParser
         boolean isPreferredMin = false, isPreferredMax = false;
         double preferredMin = 0, preferredMax = 1;
         String[] userData = null;
+        DataOutsideRange dataOutsideRange = DataOutsideRange.LEAVE;
         for (int i = 1; i < res.size(); i++) {
             String[] strings = res.get(i);
             dims[0] = -1;
@@ -265,6 +267,16 @@ abstract public class HeaderParser
 
                 if (strings[0].startsWith("unit") && strings.length > 1)
                     unit = strings[1].trim();
+                
+                if (strings[0].startsWith("out") && strings.length > 1) {
+                    if (strings[1].startsWith("leave"))
+                        dataOutsideRange = DataOutsideRange.LEAVE;
+                    if (strings[1].startsWith("cl"))
+                        dataOutsideRange = DataOutsideRange.CLAMP;
+                    if (strings[1].startsWith("mask") || strings[1].startsWith("ign"))
+                        dataOutsideRange = DataOutsideRange.MASK_OUT;
+                }
+                    
                 if (strings[0].startsWith("type") && strings.length > 1) {
                     String val = strings[1].toLowerCase();
                     parse:
@@ -275,6 +287,7 @@ abstract public class HeaderParser
                                 break parse;
                             }
                 }
+                
                 if (strings[0].startsWith("user:")) {
                     userData = strings[0].substring(5).split(";");
                     for (int j = 0; j < userData.length; j++)
@@ -285,18 +298,22 @@ abstract public class HeaderParser
                             } catch (NumberFormatException e) {
                             }
                 }
+                
                 if ((strings[0].startsWith("preferred_phys_min") || strings[0].startsWith("phys_min")) && strings.length > 1) {
                     isPreferredPhysMin = true;
                     preferredPhysMin = Double.parseDouble(strings[1]);
                 }
+                
                 if ((strings[0].startsWith("preferred_phys_max") || strings[0].startsWith("phys_max")) && strings.length > 1) {
                     isPreferredPhysMax = true;
                     preferredPhysMax = Double.parseDouble(strings[1]);
                 }
+                
                 if ((strings[0].startsWith("preferred_min") || strings[0].startsWith("min")) && strings.length > 1) {
                     isPreferredMin = true;
                     preferredMin = Double.parseDouble(strings[1]);
                 }
+                
                 if ((strings[0].startsWith("preferred_max") || strings[0].startsWith("max"))&& strings.length > 1) {
                     isPreferredMax = true;
                     preferredMax = Double.parseDouble(strings[1]);
@@ -309,7 +326,7 @@ abstract public class HeaderParser
         }
 
         DataArraySchema schema = new DataArraySchema(name, unit, userData, type, nNodes, veclen, false);
-        
+        schema.setDataOutsideRange(dataOutsideRange);
 
         switch (type) {
             case FIELD_DATA_BYTE:
