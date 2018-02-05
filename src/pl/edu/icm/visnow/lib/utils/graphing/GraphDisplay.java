@@ -20,13 +20,14 @@ public class GraphDisplay extends ProbeDisplay
     private final GraphWorld graph;
     protected GraphParams graphParams;    
 
-    public GraphDisplay(IrregularField fld, GraphParams graphParams, Position probesPosition, boolean pointerLine)
+    public GraphDisplay(IrregularField fld, GraphParams graphParams, Position probesPosition, boolean pointerLine, float[] center)
     {
         int nNodes = (int)fld.getNNodes();
         float[] c = fld.getCoords(0).getData();
         crds = new float[6];
         System.arraycopy(c, 0, crds, 0, 3);
         System.arraycopy(c, 3 * (nNodes -1), crds, 3, 3);
+        System.arraycopy(center, 0, this.center, 0, 3);
         this.fld = fld;
         graph = new GraphWorld(graphParams);
         graph.setComputeOrig(false);

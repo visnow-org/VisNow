@@ -58,21 +58,15 @@ public class MultiGraphs extends MultiDisplay
 {
     protected GraphParams graphParams = new GraphParams();
     
+    public MultiGraphs()
+    {
+        graphParams.setTitleInFrame(false);
+    }
+    
     @Override
     public void addDisplay(IrregularField field)
     {
-        if (field != null &&
-            (probesPosition != TOP && probesPosition != BOTTOM || displays.size() * 180 < windowWidth) &&
-            (probesPosition != LEFT && probesPosition != RIGHT || displays.size() * 180 < windowHeight)) {
-            displays.add(new GraphDisplay(field, graphParams, probesPosition, pointerLine));
-            updateValueRanges();
-            for (ProbeDisplay display : displays) {
-                GraphDisplay grDisp = (GraphDisplay) display;
-                grDisp.getGraph().setInData(minima, maxima, mMinima, mMaxima, pMinima, physMinima, coeffs, exponents);
-                grDisp.getGraph().updateDisplayedArguments();
-                grDisp.getGraph().updateDisplayedValues();
-            }
-        }
+        addDisplay(field, new float[] {0, 0, 0});
     }
     
     public void addDisplay(IrregularField field, float[] center)
@@ -80,7 +74,7 @@ public class MultiGraphs extends MultiDisplay
         if (field != null &&
             (probesPosition != TOP && probesPosition != BOTTOM || displays.size() * 180 < windowWidth) &&
             (probesPosition != LEFT && probesPosition != RIGHT || displays.size() * 180 < windowHeight)) {
-            displays.add(new GraphDisplay(field, graphParams, probesPosition, pointerLine));
+            displays.add(new GraphDisplay(field, graphParams, probesPosition, pointerLine, center));
             updateValueRanges();
             for (ProbeDisplay display : displays) {
                 GraphDisplay grDisp = (GraphDisplay) display;
@@ -235,10 +229,11 @@ public class MultiGraphs extends MultiDisplay
                 disp.drawOnMargin(gr, ltw, width, height, 1f, i, ix, iy);  
             }
         }
-        if (graphParams.isColorLegend()) {
+        if (graphParams.isColorLegend() || 
+            !graphParams.isTitleInFrame() && graphParams.getTitle() != null && !graphParams.getTitle().isEmpty()) {
             int[] colorLegendArea = graphWorld.computeLegendArea();
-                int colorLegendX = width - colorLegendArea[0] - 10;
-                int colorLegendY = height - colorLegendArea[1] - 10;
+            int colorLegendX = width - colorLegendArea[0] - 10;
+            int colorLegendY = height - colorLegendArea[1] - 10;
             colorLegendX = (int)(colorLegendX * graphParams.getLegendXPosition());
             colorLegendY = (int)(colorLegendY * graphParams.getLegendYPosition());
             graphWorld.drawColorLegend(colorLegendX, colorLegendY);

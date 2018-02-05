@@ -1,3 +1,4 @@
+
 //<editor-fold defaultstate="collapsed" desc=" COPYRIGHT AND LICENSE ">
 /* VisNow
  Copyright (C) 2006-2013 University of Warsaw, ICM

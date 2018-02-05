@@ -366,7 +366,7 @@ public class GraphWorld  extends Geometry2D {
         FontMetrics fm = gr.getFontMetrics();
         graphLegendArea[0] = 80 + 2 * fontHeight + fm.stringWidth(longestCmpName);
         graphLegendArea[1] = values.length * (fontHeight + 3) + 10;
-        if (isMulti && params.getTitle() != null && !params.getTitle().isEmpty()) { 
+        if (!params.isTitleInFrame() && params.getTitle() != null && !params.getTitle().isEmpty()) { 
             graphLegendArea[0] = Math.max(graphLegendArea[0], 10 + (int)(1.7 * fm.stringWidth(params.getTitle())));
             graphLegendArea[1] += 2 * fontHeight + 5;
         }
@@ -389,7 +389,7 @@ public class GraphWorld  extends Geometry2D {
         gr.setFont(new java.awt.Font("Dialog", 0, fontHeight));
         FontMetrics fm = gr.getFontMetrics();
         topMargin = bottomMargin = 2 * fontHeight; // bottom space for axis legend, top space for vertical axis label and title
-        if (!params.getTitle().isEmpty() && !isMulti)
+        if (!params.getTitle().isEmpty() && params.isTitleInFrame())
             topMargin  = 3 * fontHeight;
         axDesc = params.getAxesLabels();
 
@@ -472,7 +472,7 @@ public class GraphWorld  extends Geometry2D {
             else
                 gr.drawRect(graphAreaX, graphAreaY, graphAreaWidth, graphAreaHeight);
         }
-        if (params.getTitle() != null && !params.getTitle().isEmpty() && !isMulti) {
+        if (params.getTitle() != null && !params.getTitle().isEmpty() && params.isTitleInFrame()) {
             gr.setColor(params.getColor());
             gr.setFont(new java.awt.Font("Dialog", 0, 2 * fontHeight));
             FontMetrics fm = gr.getFontMetrics();
@@ -538,7 +538,7 @@ public class GraphWorld  extends Geometry2D {
             gr.drawRect(ix, iy, graphLegendArea[0], graphLegendArea[1]);
         }
         int titleHeight = 0;
-        if (params.getTitle() != null && !params.getTitle().isEmpty() && isMulti) {
+        if (params.getTitle() != null && !params.getTitle().isEmpty() && !params.isTitleInFrame()) {
             gr.setFont(new java.awt.Font("Dialog", 0, (int)(1.5 * fontHeight)));
             FontMetrics fm = gr.getFontMetrics();
             titleHeight = 2 * fontHeight + 5;

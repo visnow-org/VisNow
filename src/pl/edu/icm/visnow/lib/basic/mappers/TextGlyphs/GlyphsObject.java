@@ -45,7 +45,6 @@ import org.apache.log4j.Logger;
 import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.jscic.Field;
 import pl.edu.icm.jscic.RegularField;
-import pl.edu.icm.jscic.dataarrays.DataArrayType;
 import pl.edu.icm.jscic.dataarrays.StringDataArray;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
 import pl.edu.icm.visnow.geometries.objects.DataMappedGeometryObject;
@@ -346,12 +345,12 @@ public class GlyphsObject extends DataMappedGeometryObject
 //                    break;
 //            }
         } else {
-//            int downsize = params.getDownsize();
-//            for (long i = 0; i < inField.getNNodes(); i += downsize)
-//                if (isValid(i)) {
-//                    gl[nGlyphs] = i;
-//                    nGlyphs += 1;
-//                }
+            double t = (double)maxNGlyphs / inField.getNNodes();
+            for (long i = 0; i < inField.getNNodes(); i ++)
+                if (isValid(i) && Math.random() < t) {
+                    gl[nGlyphs] = i;
+                    nGlyphs += 1;
+                }
         }
         if (nGlyphs > 10000)
         {
@@ -365,7 +364,8 @@ public class GlyphsObject extends DataMappedGeometryObject
     
     private void dropToDefault(String format, String[] texts)
     {
-        VisNow.get().userMessageSend(new UserMessage("", "text glyphs", 
+        VisNow.get().userMessageSend(new UserMessage("", 
+                "text glyphs", 
                 "Incorrect text format",
                 "Specified format is incorrect: " + format + "<br>" +
                 "Dropping to default one: " + defaultTextFormat, Level.WARNING));

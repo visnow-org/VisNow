@@ -37,13 +37,8 @@
 package pl.edu.icm.visnow.lib.basic.mappers.TextGlyphs;
 
 import java.awt.CardLayout;
-import javax.swing.JLabel;
-import javax.swing.event.ChangeEvent;
-import javax.swing.event.ChangeListener;
-import static org.jfree.data.time.RegularTimePeriod.downsize;
 import pl.edu.icm.jscic.Field;
 import pl.edu.icm.jscic.RegularField;
-import pl.edu.icm.visnow.geometries.parameters.DataMappingParams;
 import pl.edu.icm.visnow.lib.gui.FieldBasedUI.SubsetGUI.SubsetParams;
 
 /**
@@ -188,10 +183,8 @@ public class GUI extends javax.swing.JPanel
     {
         //TODO: call updateUI from or other method dedicated to update UI (like after loading network from vna)
         formatField.setText(params.getFormat());
-
         mapComboBox.setScalarComponentsOnly(true);
         mapComboBox.setTitle("glyph size component");
-        thrComponentSelector.setAddNullComponent(true);
         thrComponentSelector.setScalarComponentsOnly(true);
         thrComponentSelector.setTitle("glyph threshold component");
         fontGUI.setInitType(true);
@@ -205,7 +198,6 @@ public class GUI extends javax.swing.JPanel
         if (m >= 0) {
             thrSlider.setMin((float)inField.getComponent(m).getPreferredMinValue());
             thrSlider.setMax((float)inField.getComponent(m).getPreferredMaxValue());
-            //setScaleMinMax();
         }
         params.setActive(true);
     }//GEN-LAST:event_mapComboBoxStateChanged
@@ -230,7 +222,6 @@ public class GUI extends javax.swing.JPanel
         if (newInField == null)
             return;
         if (!newInField.isStructureCompatibleWith(inField)) {
-            CardLayout cl = (CardLayout) (jPanel5.getLayout());
             if (newInField instanceof RegularField) {
                 RegularField regularInField = (RegularField) newInField;
                 if (regularInField.getDims() == null)
@@ -256,6 +247,7 @@ public class GUI extends javax.swing.JPanel
     {
         this.params = params;
         fontGUI.setParams(params.getFontParams());
+        subsetParams = params.getSubsetParams();
         subsetUI.setParams(subsetParams);
     }
 

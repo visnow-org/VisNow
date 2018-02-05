@@ -56,7 +56,6 @@ import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.pick.PickListener;
 import pl.edu.icm.visnow.lib.templates.visualization.modules.VisualizationModule;
 import pl.edu.icm.visnow.lib.types.VNField;
 import pl.edu.icm.visnow.lib.types.VNGeometryObject;
-import pl.edu.icm.visnow.lib.utils.MantissaRange;
 import pl.edu.icm.visnow.lib.utils.SwingInstancer;
 import pl.edu.icm.visnow.lib.utils.events.MouseRestingEvent;
 import pl.edu.icm.visnow.lib.utils.events.MouseRestingListener;
@@ -128,6 +127,7 @@ public class GraphObject extends VisualizationModule
     public GraphObject()
     {
         parameters = params = new GraphParams();
+        params.setTitleInFrame(true);
         graphWorld = new GraphWorld(params);
         backGroundColorListener = new ColorListener()
         {
