@@ -59,6 +59,8 @@ import pl.edu.icm.jscic.dataarrays.IntDataArray;
 import pl.edu.icm.jscic.dataarrays.ShortDataArray;
 import pl.edu.icm.jlargearrays.LogicLargeArray;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
+import pl.edu.icm.jscic.dataarrays.DataArraySchema.DataOutsideRange;
+import static pl.edu.icm.jscic.dataarrays.DataArraySchema.DataOutsideRange.*;
 
 /**
  * @author Bartosz Borucki (babor@icm.edu.pl) University of Warsaw,
@@ -486,10 +488,20 @@ public class RegularFieldWriter extends FieldWriter
                         headerWriter.print(", vector " + da.getVectorLength());
                 if (da.getUnit() != null && !da.getUnit().isEmpty())
                     headerWriter.print(", unit " + da.getUnit());
-                headerWriter.print(", preferred_min " + da.getPreferredMinValue());
-                headerWriter.print(", preferred_max " + da.getPreferredMaxValue());
-                headerWriter.print(", preferred_phys_min " + da.getPreferredPhysMinValue());
-                headerWriter.print(", preferred_phys_max " + da.getPreferredPhysMaxValue());
+                headerWriter.print(", min " + da.getPreferredMinValue());
+                headerWriter.print(", max " + da.getPreferredMaxValue());
+                headerWriter.print(", phys_min " + da.getPreferredPhysMinValue());
+                headerWriter.print(", phys_max " + da.getPreferredPhysMaxValue());
+                switch (da.processDataOutsideRange()) {
+                    case LEAVE:
+                        break;
+                    case CLAMP:
+                        headerWriter.print(", out_of_range clamp");
+                        break;
+                    case MASK_OUT:
+                        headerWriter.print(", out_of_range mask_out");
+                        break;
+                }
                 if (da.getUserData() != null) {
                     headerWriter.print(", user:");
                     String[] udata = da.getUserData();

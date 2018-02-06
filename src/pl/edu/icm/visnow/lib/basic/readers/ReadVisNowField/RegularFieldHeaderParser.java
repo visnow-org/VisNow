@@ -361,6 +361,7 @@ public class RegularFieldHeaderParser extends HeaderParser
         else
             return cOffset + offUnit;
     }
+    
     @Override
     protected FilePartSchema parseFileSectionEntry(int fileType, Vector<String[]> tokens)
     {
