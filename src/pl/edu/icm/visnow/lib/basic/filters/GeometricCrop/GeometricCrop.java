@@ -122,6 +122,7 @@ public class GeometricCrop extends OutFieldVisualizationModule
                     glyphParams.setShow(parameters.get(GEOMETRIC));
                     if (outObj.getCurrentViewer() != null)
                         outObj.getCurrentViewer().refresh();
+                    break;
                 case "glyph type":
                     type        = parameters.get(TYPE);
                     glyph.setType(type);
@@ -220,11 +221,11 @@ public class GeometricCrop extends OutFieldVisualizationModule
             
             prepareOutputGeometry();
             renderingParams.setShadingMode(RenderingParams.FLAT_SHADED);
-            renderingParams.setCullMode(0);
+//            renderingParams.setCullMode(0);
             for (PresentationParams csParams : presentationParams.getChildrenParams()) 
                 csParams.getRenderingParams().setShadingMode(RenderingParams.FLAT_SHADED);
-            outObj.addNode(glyph);
             show();
+            outObj.addNode(glyph);
         }
     }
     

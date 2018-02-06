@@ -147,7 +147,7 @@ public class FieldSubset
         switch (params.getSubsetGeometry()) {
             case SPHERE:
             case CIRCLE:
-                float r2 = geometryParams.getScale() * geometryParams.getScale();
+                float r2 = geometryParams.getRadius() * geometryParams.getRadius();
                 for (int l = 0; l < 3; l++)
                     p2[l] = affine[3][l] - center[l];
                 switch (dims.length) {

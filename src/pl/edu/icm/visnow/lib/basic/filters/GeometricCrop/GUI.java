@@ -426,7 +426,7 @@ public class GUI extends javax.swing.JPanel
             parameters.set(POSITION, OUT);
         if (fullyOutButton.isSelected())
             parameters.set(POSITION, FULLY_OUT);
-        parameters.set(RUNNING_MESSAGE, (RunButton.RunState.RUN_ONCE));
+//        parameters.set(RUNNING_MESSAGE, (RunButton.RunState.RUN_ONCE));
     }
     
     private void geometryType()
