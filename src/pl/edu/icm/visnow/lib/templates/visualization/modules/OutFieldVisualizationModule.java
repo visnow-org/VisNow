@@ -74,7 +74,7 @@ public abstract class OutFieldVisualizationModule extends VisualizationModule
     protected RegularField outRegularField = null;
     protected RegularFieldGeometry regularFieldGeometry;
     protected IrregularField outIrregularField = null;
-    protected IrregularFieldGeometry irregularFieldGeometry = new IrregularFieldGeometry();
+    protected IrregularFieldGeometry irregularFieldGeometry;
     protected FieldVisualizationGUI ui;
     protected OpenBranchGroup outGroup = null;
     protected LocalToWindow locToWin = null;
@@ -103,7 +103,7 @@ public abstract class OutFieldVisualizationModule extends VisualizationModule
                 setPanel(ui);
             }
         });
-        irregularFieldGeometry.setPresentationParams(presentationParams);
+        irregularFieldGeometry = new IrregularFieldGeometry(presentationParams);
         timestamp = TimeStamper.getTimestamp();
         outObj.setName("object" + timestamp);
         
@@ -123,12 +123,11 @@ public abstract class OutFieldVisualizationModule extends VisualizationModule
     {
         if (fieldGeometry == null)
             return;
+        outObj.clearGeometries2D();
         if (outField == null) {
-            outObj.clearGeometries2D();
             outObj.clearAllGeometry();
             return;
         }
-        outObj.clearGeometries2D();
         fieldGeometry.updateGeometry();
         for (Geometry2D geom2D : fieldGeometry.getGeometries2D())
             outObj.addGeometry2D(geom2D);
@@ -142,15 +141,24 @@ public abstract class OutFieldVisualizationModule extends VisualizationModule
 
     protected synchronized void prepareOutputGeometry()
     {
+        outObj.clearAllGeometry();
+        outObj.clearGeometries2D();
+        if (outField == null)
+        {
+            SwingInstancer.swingRunAndWait(new Runnable()
+            {
+                @Override
+                public void run()
+                {
+                    ui.hidePresentation();
+                }
+            });
+            return;
+        }
         presentationParams.setActive(false);
         String presentationParamString = "";
         if (parameters.getParameter(PresentationParams.VNA_PARAMETER_NAME.getName()) != null)
             presentationParamString = parameters.get(PresentationParams.VNA_PARAMETER_NAME);
-//        if (!presentationParamString.isEmpty()) {
-        outObj.clearAllGeometry();
-        outObj.clearGeometries2D();
-        if (outField == null)
-            return;
         if (irregularFieldGeometry != null)
             outObj.removeBgrColorListener(irregularFieldGeometry.getBackgroundColorListener());
         if (regularFieldGeometry != null)
@@ -166,6 +174,7 @@ public abstract class OutFieldVisualizationModule extends VisualizationModule
             fieldGeometry = irregularFieldGeometry;
         }
 
+        presentationParams.setInField(outField);
         if (outField instanceof RegularField) {
             boolean isVolumeRenderable = false;
             outIrregularField = null;
@@ -176,9 +185,8 @@ public abstract class OutFieldVisualizationModule extends VisualizationModule
                 isVolumeRenderable = true;
             }
             if (regularFieldGeometry == null || regularFieldGeometry.getDimension() != dimCount)
-                regularFieldGeometry = RegularFieldGeometry.create(outRegularField);
+                regularFieldGeometry = RegularFieldGeometry.create(outRegularField, presentationParams);
             regularFieldGeometry.setIgnoreUpdate(true);
-            presentationParams.setInField(outRegularField);
             if (!presentationParamString.isEmpty()) 
                 presentationParams.restorePassivelyValuesFrom(presentationParamString);
             regularFieldGeometry.setFieldDisplayParams(presentationParams);
@@ -189,6 +197,7 @@ public abstract class OutFieldVisualizationModule extends VisualizationModule
                         ((RegularField3DGeometry)regularFieldGeometry).getLightDirectionListener();
             fieldGeometry = regularFieldGeometry;
         }
+            
 //        if (!presentationParamString.isEmpty()) presentationParams.restorePassivelyValuesFrom(presentationParamString);
 
         SwingInstancer.swingRunAndWait(new Runnable()
@@ -283,16 +292,6 @@ public abstract class OutFieldVisualizationModule extends VisualizationModule
             outRegularField = null;
             outIrregularField = null;
             lastOutFieldSchema = null;
-            //            fieldGeometry = null;
-            //            regularFieldGeometry = null;
-            //            irregularFieldGeometry = null;
-
-//            if (fieldGeometry != null && fieldGeometry.getDataMappingParams() != null && 
-//                fieldGeometry.getDataMappingParams().getColormapLegendParameters() != null && 
-//                fieldGeometry.getDataMappingParams().getColormapLegendParameters().getPosition() != ColormapLegend.NONE) {
-//                fieldGeometry.getDataMappingParams().getColormapLegendParameters().setPosition(ColormapLegend.NONE);
-//                fieldGeometry.getDataMappingParams().getColormapLegendParameters().fireStateChanged();
-//            }
         }
     }
 

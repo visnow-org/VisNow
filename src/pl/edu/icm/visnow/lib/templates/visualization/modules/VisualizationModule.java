@@ -48,6 +48,7 @@ import pl.edu.icm.visnow.engine.main.ModuleSaturation;
 import pl.edu.icm.visnow.geometries.events.ColorListener;
 import pl.edu.icm.visnow.geometries.events.LightDirectionListener;
 import pl.edu.icm.visnow.geometries.events.ProjectionListener;
+import pl.edu.icm.visnow.geometries.events.ResizeListener;
 import pl.edu.icm.visnow.geometries.objects.DataMappedGeometryObject;
 import pl.edu.icm.visnow.geometries.objects.GeometryObject;
 import pl.edu.icm.visnow.geometries.objects.GeometryParent;
@@ -58,6 +59,7 @@ import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.pick.Pick3DListener
 import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.render.FrameRenderedListener;
 import pl.edu.icm.visnow.lib.types.VNGeometryObject;
 import pl.edu.icm.visnow.lib.utils.TimeStamper;
+import pl.edu.icm.visnow.lib.utils.events.MouseRestingListener;
 import pl.edu.icm.visnow.lib.utils.geometry2D.GeometryObject2DStruct;
 
 /**
@@ -73,18 +75,19 @@ public abstract class VisualizationModule extends ModuleCore implements RenderWi
     
     public static OutputEgg geometryOutput = new OutputEgg("outObj", VNGeometryObject.class, 1);
     
-    protected GeometryObject2DStruct outObj2DStruct = new GeometryObject2DStruct();
-    protected DataMappedGeometryObject outObj = new DataMappedGeometryObject();
-    protected GeometryParent parent = null;
     protected PresentationParams presentationParams = new PresentationParams();
     protected DataMappingParams dataMappingParams = presentationParams.getDataMappingParams();
     protected RenderingParams renderingParams = presentationParams.getRenderingParams();
+    protected GeometryObject2DStruct outObj2DStruct = new GeometryObject2DStruct();
+    protected DataMappedGeometryObject outObj = new DataMappedGeometryObject(dataMappingParams);
+    protected GeometryParent parent = null;
     protected BufferedImage textureImage = null;
     protected int timestamp = 0;
     protected Color bgrColor = Color.BLACK;
     protected boolean uiOnFrame = false;
     protected ProjectionListener projectionListener = null;
     protected LightDirectionListener lightDirectionListener = null;
+    protected ColorListener backGroundColorListener = null;
     protected float[] lightDir = new float[3];
     protected float[] lastLightDir = new float[3];
 
@@ -189,7 +192,6 @@ public abstract class VisualizationModule extends ModuleCore implements RenderWi
         else
             outObj.detach();
     }
-
     @Override
     public ProjectionListener getProjectionListener()
     {
@@ -205,7 +207,7 @@ public abstract class VisualizationModule extends ModuleCore implements RenderWi
     @Override
     public ColorListener getBackgroundColorListener()
     {
-        return null;
+        return backGroundColorListener;
     }
 
     @Override
@@ -220,6 +222,18 @@ public abstract class VisualizationModule extends ModuleCore implements RenderWi
         return parameters.getPick3DListener();
     }
 
+    @Override
+    public MouseRestingListener getMouseRestingListener()
+    {
+        return null;
+    }
+    
+    @Override
+    public ResizeListener getResizeListener()
+    {
+        return null;
+    }
+    
     public GeometryObject getOutObject()
     {
         return outObj;
@@ -237,19 +251,13 @@ public abstract class VisualizationModule extends ModuleCore implements RenderWi
 
     /**
      * Serializes parameters into one string.
+     * @return string containing values of presentation parameters
      */
     public String getPresentationParameterString()
     {
         return presentationParams.valuesToString();
     }
 
-//    /**
-//     * Deserializes and restores presentation parameters from string (typically from VNA).
-//     */
-//    public void restorePasivelyPresentationParams(String parameterString)
-//    {
-//        presentationParams.restorePassivelyValuesFrom(parameterString);
-//    }
 
     /**
      * Presentation parameters setter.

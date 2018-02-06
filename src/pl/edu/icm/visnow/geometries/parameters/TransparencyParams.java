@@ -50,7 +50,7 @@ import static java.lang.Math.*;
 import java.util.Arrays;
 import java.util.Vector;
 import org.apache.log4j.Logger;
-import pl.edu.icm.visnow.lib.utils.io.StringUtils;
+import pl.edu.icm.visnow.lib.utils.StringUtils;
 
 /**
  *

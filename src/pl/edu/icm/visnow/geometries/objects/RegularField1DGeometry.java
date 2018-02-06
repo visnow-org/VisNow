@@ -62,6 +62,7 @@ import pl.edu.icm.visnow.geometries.utils.ColorMapper;
 import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.render.RenderEvent;
 import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.render.RenderEventListener;
 import static pl.edu.icm.visnow.geometries.objects.generics.ObjectCapabilities.*;
+import pl.edu.icm.visnow.geometries.parameters.PresentationParams;
 
 /**
  *
@@ -78,10 +79,9 @@ public class RegularField1DGeometry extends RegularFieldGeometry
     protected OpenShape3D frameShape = new OpenShape3D();
     protected LineStripArray polyline = null;
     protected LogicLargeArray lastMask = null;
-
-    public RegularField1DGeometry(String name)
+    
+    private final void init()
     {
-        super(name);
         geometries.removeAllChildren();
         geometries.addChild(lineShape);
         geometries.addChild(pointShape);
@@ -118,6 +118,19 @@ public class RegularField1DGeometry extends RegularFieldGeometry
                 currentColorMode = cMode;
             }
         };
+        
+    }
+
+    public RegularField1DGeometry(String name)
+    {
+        super(name);
+        init();
+    }
+
+    public RegularField1DGeometry(String name, PresentationParams presentationParams)
+    {
+        super(name, presentationParams);
+        init();
     }
 
     @Override

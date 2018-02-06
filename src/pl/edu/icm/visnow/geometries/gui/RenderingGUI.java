@@ -276,7 +276,7 @@ public class RenderingGUI extends javax.swing.JPanel
                 lightBackBox.setSelected(renderingParams.isLightedBackside());
                 flipToggle.setSelected(renderingParams.getSurfaceOrientation() == 0);
                 faceButton.setState(renderingParams.getCullMode());
-                offsetBox.setSelected(renderingParams.getSurfaceOffset() < 0);
+                toFrontBox.setSelected(renderingParams.getSurfaceOffset() < 0);
                 specularColorEditor.setColor(renderingParams.getColor());
                 transparencySlider.setValue((int)(100 * renderingParams.getTransparency()));
                 shininessSlider.setValue((int)(3000 / renderingParams.getShininess()) - 1);
@@ -313,7 +313,7 @@ public class RenderingGUI extends javax.swing.JPanel
         flipToggle.setEnabled(surfaces);
         lightBackBox.setEnabled(surfaces);
         surfaceModeCombo.setEnabled(surfaces);
-        offsetBox.setEnabled(surfaces);
+        toFrontBox.setEnabled(surfaces);
         jPanel5.setEnabled(surfaces);
 
         edgesPanel.setEnabled(lines);
@@ -363,10 +363,7 @@ public class RenderingGUI extends javax.swing.JPanel
     
     public void setRenderingParams(RenderingParams renderingParams)
     {
-//        System.out.println("setParams(RenderingParams "+renderingParams.hashCode()+")");
         this.renderingParams = renderingParams;
-//        if (renderingParams.getGui() != this)
-//            renderingParams.setGui(this);
         updateDataValuesFromParams();
     }
     
@@ -377,7 +374,6 @@ public class RenderingGUI extends javax.swing.JPanel
 
     public void setPresentation(boolean simple)
     {
-        GridBagConstraints gridBagConstraints;
         specularColorEditor.setVisible(!simple);
         shininessSlider.setVisible(!simple);
         featSlider.setVisible(!simple);
@@ -414,7 +410,7 @@ public class RenderingGUI extends javax.swing.JPanel
         surfaceModeCombo = new javax.swing.JComboBox();
         flipToggle = new javax.swing.JToggleButton();
         faceButton = new pl.edu.icm.visnow.gui.widgets.MultistateButton();
-        offsetBox = new javax.swing.JCheckBox();
+        toFrontBox = new javax.swing.JCheckBox();
         lightBackBox = new javax.swing.JCheckBox();
         specularColorEditor = new pl.edu.icm.visnow.gui.widgets.ColorEditor();
         edgesPanel = new javax.swing.JPanel();
@@ -604,10 +600,10 @@ public class RenderingGUI extends javax.swing.JPanel
 
         flipToggle.setText("flip sides");
         flipToggle.setMargin(new java.awt.Insets(2, 4, 2, 4));
-        flipToggle.setMaximumSize(new java.awt.Dimension(89, 18));
+        flipToggle.setMaximumSize(new java.awt.Dimension(89, 28));
         flipToggle.setMinimumSize(new java.awt.Dimension(89, 18));
         flipToggle.setName(""); // NOI18N
-        flipToggle.setPreferredSize(new java.awt.Dimension(89, 18));
+        flipToggle.setPreferredSize(new java.awt.Dimension(89, 28));
         flipToggle.addActionListener(new java.awt.event.ActionListener()
         {
             public void actionPerformed(java.awt.event.ActionEvent evt)
@@ -649,21 +645,21 @@ public class RenderingGUI extends javax.swing.JPanel
         gridBagConstraints.weightx = 1.0;
         jPanel5.add(faceButton, gridBagConstraints);
 
-        offsetBox.setText("pull to front of the scene");
-        offsetBox.addActionListener(new java.awt.event.ActionListener()
+        toFrontBox.setText("pull to front ");
+        toFrontBox.addActionListener(new java.awt.event.ActionListener()
         {
             public void actionPerformed(java.awt.event.ActionEvent evt)
             {
-                offsetBoxActionPerformed(evt);
+                toFrontBoxActionPerformed(evt);
             }
         });
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
         gridBagConstraints.gridy = 2;
-        gridBagConstraints.gridwidth = 2;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        gridBagConstraints.weightx = 1.0;
         gridBagConstraints.insets = new java.awt.Insets(3, 0, 0, 0);
-        jPanel5.add(offsetBox, gridBagConstraints);
+        jPanel5.add(toFrontBox, gridBagConstraints);
 
         lightBackBox.setText("<html>lighted<p> back</html>");
         lightBackBox.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
@@ -925,10 +921,10 @@ public class RenderingGUI extends javax.swing.JPanel
         renderingParams.setLineThickness((float)(lineWidthSlider.getValue()));
     }//GEN-LAST:event_lineWidthSliderStateChanged
 
-    private void offsetBoxActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_offsetBoxActionPerformed
-    {//GEN-HEADEREND:event_offsetBoxActionPerformed
-        renderingParams.setSurfaceOffset(offsetBox.isSelected() ? -1000000 : 255);
-    }//GEN-LAST:event_offsetBoxActionPerformed
+    private void toFrontBoxActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_toFrontBoxActionPerformed
+    {//GEN-HEADEREND:event_toFrontBoxActionPerformed
+        renderingParams.setSurfaceOffset(toFrontBox.isSelected() ? -1000000 : 0);
+    }//GEN-LAST:event_toFrontBoxActionPerformed
 
     private void jCheckBox1ActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_jCheckBox1ActionPerformed
     {//GEN-HEADEREND:event_jCheckBox1ActionPerformed
@@ -1037,7 +1033,6 @@ public class RenderingGUI extends javax.swing.JPanel
     protected javax.swing.JComboBox lineStyleCombo;
     protected pl.edu.icm.visnow.gui.widgets.ExtendedSlider lineWidthSlider;
     protected javax.swing.JPanel maskPanel;
-    protected javax.swing.JCheckBox offsetBox;
     protected javax.swing.JRadioButton omitMaskedNodesBox;
     protected javax.swing.JComboBox pointCombo;
     protected pl.edu.icm.visnow.geometries.gui.RegularField3DMapPanel regularField3DMapPanel;
@@ -1049,6 +1044,7 @@ public class RenderingGUI extends javax.swing.JPanel
     protected javax.swing.JComboBox surfaceModeCombo;
     protected javax.swing.JPanel surfacePanel;
     protected javax.swing.JFrame testFrame;
+    protected javax.swing.JCheckBox toFrontBox;
     protected javax.swing.JSlider transparencySlider;
     protected javax.swing.JRadioButton transparentMaskedNodesBox;
     protected pl.edu.icm.visnow.system.swing.UIStyleFakeInitializer uIStyleFakeInitializer2;
