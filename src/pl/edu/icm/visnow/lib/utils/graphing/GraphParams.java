@@ -513,7 +513,7 @@ public class GraphParams extends Parameters
     public void setRefresh(boolean r)
     {
         setValue(REFRESH, false);
-        fireStateChanged();
+        fireParameterChanged(EXTENTS);
     }
     
     public boolean drawFrame()

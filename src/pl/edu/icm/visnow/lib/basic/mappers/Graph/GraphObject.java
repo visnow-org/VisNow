@@ -60,6 +60,7 @@ import pl.edu.icm.visnow.lib.utils.SwingInstancer;
 import pl.edu.icm.visnow.lib.utils.events.MouseRestingEvent;
 import pl.edu.icm.visnow.lib.utils.events.MouseRestingListener;
 import pl.edu.icm.visnow.lib.utils.field.ValueRanges;
+import pl.edu.icm.visnow.lib.utils.MantissaRange;
 import pl.edu.icm.visnow.lib.utils.graphing.*;
 
 /**
@@ -261,6 +262,8 @@ public class GraphObject extends VisualizationModule
             graphWorld.setInField(inField);
             ValueRanges.updateValueRanges(inField, minima, maxima, mMinima, mMaxima,
                                           pMinima, physMinima, coeffs, exponents);
+            ValueRanges.updateExponentRanges(minima, maxima, mMinima, mMaxima, 
+                                             pMinima, physMinima, coeffs, exponents);
             graphWorld.setInData(minima, maxima, mMinima, mMaxima,
                                  pMinima, physMinima, coeffs, exponents);
             fromInput = false;

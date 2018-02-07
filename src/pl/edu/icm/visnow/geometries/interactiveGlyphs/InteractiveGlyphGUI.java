@@ -589,6 +589,7 @@ public class InteractiveGlyphGUI extends javax.swing.JPanel
 
     private void radiusSliderStateChanged(ChangeEvent evt)//GEN-FIRST:event_radiusSliderStateChanged
     {//GEN-HEADEREND:event_radiusSliderStateChanged
+        params.setAdjusting(radiusSlider.getValueIsAdjusting() ? 6 : -1);
         params.setRadius(scaleFactor * (float)Math.exp((radiusSlider.getValue() - 60) / 20.f));
     }//GEN-LAST:event_radiusSliderStateChanged
 

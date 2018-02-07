@@ -282,6 +282,7 @@ public class InteractiveGlyphParams
     {
         this.radius = radius;
         glyph.update();
+        fireParameterChanged("glyph");
     }
 
     public boolean isShow() {
