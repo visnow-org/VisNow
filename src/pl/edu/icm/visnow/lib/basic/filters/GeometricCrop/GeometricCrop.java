@@ -62,6 +62,8 @@ import pl.edu.icm.visnow.geometries.parameters.PresentationParams;
 import pl.edu.icm.visnow.geometries.parameters.RenderingParams;
 import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.pick.Pick3DListener;
 import static pl.edu.icm.visnow.gui.widgets.RunButton.RunState.NO_RUN;
+import static pl.edu.icm.visnow.gui.widgets.RunButton.RunState.RUN_DYNAMICALLY;
+import static pl.edu.icm.visnow.gui.widgets.RunButton.RunState.RUN_ONCE;
 import static pl.edu.icm.visnow.lib.basic.filters.GeometricCrop.GeometricCropShared.*;
 import pl.edu.icm.visnow.lib.gui.ComponentBasedUI.range.ComponentSubrange;
 import pl.edu.icm.visnow.lib.types.VNIrregularField;
@@ -117,19 +119,31 @@ public class GeometricCrop extends OutFieldVisualizationModule
             @Override
             public void parameterChanged(String name)
             {
+                if (name != null && name.equals(RUNNING_MESSAGE.getName()) && 
+                                    parameters.get(RUNNING_MESSAGE) == RUN_ONCE) {
+                    startAction();
+                    return;
+                }
                 switch (name) {
-                case "geometric crop":
+                case GEOMETRIC_STRING:
                     glyphParams.setShow(parameters.get(GEOMETRIC));
                     if (outObj.getCurrentViewer() != null)
                         outObj.getCurrentViewer().refresh();
                     break;
-                case "glyph type":
+                case TYPE_STRING:
                     type        = parameters.get(TYPE);
                     glyph.setType(type);
                     break;
-                case "Running message":
-                    startAction();
                 }
+                if (parameters.get(RUNNING_MESSAGE) == RUN_DYNAMICALLY)
+                    startAction();
+            }
+        });
+        glyphParams.addParameterChangelistener(new ParameterChangeListener() {
+            @Override
+            public void parameterChanged(String name) {
+                if (parameters.get(RUNNING_MESSAGE) == RUN_DYNAMICALLY)
+                    startAction();
             }
         });
         SwingInstancer.swingRunAndWait(new Runnable()

@@ -50,10 +50,16 @@ import pl.edu.icm.visnow.lib.utils.field.subsetting.GeometricSubsetParams.Positi
  */
 
 public class GeometricCropShared {
-    static final ParameterName<Boolean> GEOMETRIC = new ParameterName("geometric crop");
-    static final ParameterName<GlyphType> TYPE = new ParameterName("glyph type");
-    static final ParameterName<Position> POSITION = new ParameterName("position");
-    static final ParameterName<Depth> DEPTH = new ParameterName("depth");
+    
+    public static final String GEOMETRIC_STRING = "geometric crop";
+    public static final String TYPE_STRING = "glyph type";
+    public static final String POSITION_STRING = "position";
+    public static final String DEPTH_STRING = "depth";
+
+    static final ParameterName<Boolean> GEOMETRIC = new ParameterName(GEOMETRIC_STRING);
+    static final ParameterName<GlyphType> TYPE = new ParameterName(TYPE_STRING);
+    static final ParameterName<Position> POSITION = new ParameterName(POSITION_STRING);
+    static final ParameterName<Depth> DEPTH = new ParameterName(DEPTH_STRING);
     static final ParameterName<RunButton.RunState> RUNNING_MESSAGE = new ParameterName<>("Running message");
 }
 
