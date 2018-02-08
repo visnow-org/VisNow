@@ -144,6 +144,8 @@ public class GeometricCrop extends OutFieldVisualizationModule
             public void parameterChanged(String name) {
                 if (parameters.get(RUNNING_MESSAGE) == RUN_DYNAMICALLY)
                     startAction();
+                else    
+                    computeUI.armRunButton();
             }
         });
         SwingInstancer.swingRunAndWait(new Runnable()
@@ -232,7 +234,7 @@ public class GeometricCrop extends OutFieldVisualizationModule
                 else
                     setOutputValue("outIrregularField", new VNIrregularField((IrregularField)outField));
             }
-            
+            computeUI.disarmRunButton();
             prepareOutputGeometry();
             renderingParams.setShadingMode(RenderingParams.FLAT_SHADED);
 //            renderingParams.setCullMode(0);

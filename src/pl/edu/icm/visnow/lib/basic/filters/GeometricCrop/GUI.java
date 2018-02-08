@@ -38,6 +38,7 @@ package pl.edu.icm.visnow.lib.basic.filters.GeometricCrop;
 
 
 import java.awt.BorderLayout;
+import java.awt.Color;
 import javax.swing.JPanel;
 import pl.edu.icm.visnow.engine.core.Parameters;
 import static pl.edu.icm.visnow.geometries.interactiveGlyphs.InteractiveGlyph.GlyphType.*;
@@ -426,7 +427,7 @@ public class GUI extends javax.swing.JPanel
             parameters.set(POSITION, OUT);
         if (fullyOutButton.isSelected())
             parameters.set(POSITION, FULLY_OUT);
-//        parameters.set(RUNNING_MESSAGE, (RunButton.RunState.RUN_ONCE));
+        armRunButton();
     }
     
     private void geometryType()
@@ -443,6 +444,7 @@ public class GUI extends javax.swing.JPanel
                                   !cmpButton2.isSelected());
         geometryControlPanel.setVisible(parameters.get(GEOMETRIC));
         componentControlPanel.setVisible(!parameters.get(GEOMETRIC));
+        armRunButton();
     }
     
     private void depth()
@@ -451,6 +453,7 @@ public class GUI extends javax.swing.JPanel
            parameters.set(DEPTH, MASK); 
         if (fullyCleanButton.isSelected())
            parameters.set(DEPTH, FULL); 
+        armRunButton();
     }
 
     /**
@@ -490,6 +493,16 @@ public class GUI extends javax.swing.JPanel
         jLabel1.setText(
                 emptyOutput ? "<html>No cell satisfies given conditions<p>Last outfield is retained</html>"
                         : "");
+    }
+    
+    void armRunButton()
+    {
+        runButton.setPendingIfNoAuto();
+    }
+    
+    void disarmRunButton()
+    {
+        runButton.clearPending();
     }
     
     // Variables declaration - do not modify//GEN-BEGIN:variables
