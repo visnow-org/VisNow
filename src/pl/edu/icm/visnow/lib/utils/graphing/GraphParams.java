@@ -80,8 +80,8 @@ public class GraphParams extends Parameters
     public static final String VALUE_RANGE = "value range";
     public static final String DRAW_FRAME = "draw frame";
     public static final String FILL_RECT = "fill rectangle";
-    public static final String EFFECTIVE_BGR_COLOR = "effective background color";
-    public static final String BGR_COLOR = "background color";
+    public static final String WINDOW_BGR_COLOR = "window background color";
+    public static final String USER_BGR_COLOR = "background color";
     public static final String BGR_TRANSP = "background transparency";
     public static final String AUTO_BACKGROUND = "background color from window";
     public static final String UPDATE_ORIGIN = "update origin";
@@ -106,8 +106,9 @@ public class GraphParams extends Parameters
         new ParameterEgg<Float>(GRAPH_HEIGHT,          ParameterType.dependent, DEFAULT_HEIGHT),
         new ParameterEgg<Color>(COLOR,                 ParameterType.independent, Color.WHITE),
         new ParameterEgg<Boolean>(COLOR_AUTO,          ParameterType.independent, true),
-        new ParameterEgg<Color>(EFFECTIVE_BGR_COLOR,   ParameterType.independent, Color.BLACK),
-        new ParameterEgg<Color>(BGR_COLOR,             ParameterType.independent, Color.BLACK),
+        new ParameterEgg<Float>(BGR_TRANSP,            ParameterType.dependent, .5f),
+        new ParameterEgg<Color>(WINDOW_BGR_COLOR,   ParameterType.independent, Color.BLACK),
+        new ParameterEgg<Color>(USER_BGR_COLOR,             ParameterType.independent, Color.BLACK),
         new ParameterEgg<Boolean>(AUTO_BACKGROUND,     ParameterType.independent, true),
         new ParameterEgg<Float>(FONT_SIZE,             ParameterType.independent, .01f),
         new ParameterEgg<Float>(LINE_WIDTH,            ParameterType.independent, 1.f),
@@ -126,7 +127,6 @@ public class GraphParams extends Parameters
         new ParameterEgg<Boolean>(REFRESH,             ParameterType.independent, false),
         new ParameterEgg<Boolean>(DRAW_FRAME,          ParameterType.independent, false),
         new ParameterEgg<Boolean>(FILL_RECT,           ParameterType.independent, false),
-        new ParameterEgg<Float>(BGR_TRANSP,            ParameterType.dependent, .5f),
         new ParameterEgg<Boolean>(UPDATE_ORIGIN,       ParameterType.independent, false),
         new ParameterEgg<Boolean>(UPDATE_TOP,          ParameterType.independent, false),
         new ParameterEgg<Boolean>(SHOW_TOOLTIP,        ParameterType.independent, false),
@@ -298,29 +298,29 @@ public class GraphParams extends Parameters
     public void setColor(Color color)
     {
         setValue(COLOR, color);
-        fireStateChanged();
+        fireParameterChanged(COLOR);
     }
 
-    public Color getBgrColor()
+    public Color getUserBgrColor()
     {
-        return (Color) getValue(BGR_COLOR);
+        return (Color) getValue(USER_BGR_COLOR);
     }
 
-    public void setBgrColor(Color color)
+    public void setUserBgrColor(Color color)
     {
-        setValue(BGR_COLOR, color);
-        fireStateChanged();
+        setValue(USER_BGR_COLOR, color);
+        fireParameterChanged(COLOR);
     }
 
-    public Color getEffectiveBgrColor()
+    public Color getWindowBgrColor()
     {
-        return (Color) getValue(EFFECTIVE_BGR_COLOR);
+        return (Color) getValue(WINDOW_BGR_COLOR);
     }
 
-    public void setBgrEffectiveColor(Color color)
+    public void setWindowBgrColor(Color color)
     {
-        setValue(EFFECTIVE_BGR_COLOR, color);
-        fireStateChanged();
+        setValue(WINDOW_BGR_COLOR, color);
+        fireParameterChanged(COLOR);
     }
 
     public Float getBgrTransparency()

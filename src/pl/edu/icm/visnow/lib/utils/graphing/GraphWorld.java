@@ -118,7 +118,6 @@ public class GraphWorld  extends Geometry2D {
     protected int[] exponents;
     
     protected float physYMin = 0, physYMax = 10;
-    protected Color ownBgr = Color.BLACK;
     protected Color bgr = Color.BLACK;
     protected Color fgr = Color.LIGHT_GRAY;
     protected Color[] graphColors;
@@ -194,7 +193,6 @@ public class GraphWorld  extends Geometry2D {
                           float[] pMinima, float[] physMinima, 
                           float[] coeffs,  int[] exponents)
     {
-        this.inField = inField;
         if (inField instanceof RegularField) {
             inRegularField = (RegularField)inField;
             inIrregularField = null;
@@ -456,6 +454,7 @@ public class GraphWorld  extends Geometry2D {
     private void drawBackground()
     {   
         if (params.fillRect()) {
+            bgr = params.isAutoBgr() ? params.getWindowBgrColor() : params.getUserBgrColor();
             float[] colCmp = new float[4];
             bgr.getComponents(colCmp);
             gr.setColor(new Color(colCmp[0], colCmp[1], colCmp[2], params.getBgrTransparency()));
@@ -772,12 +771,11 @@ public class GraphWorld  extends Geometry2D {
     public void draw2D(J3DGraphics2D gr, LocalToWindow ltw, int width, int height)
     {   
         this.gr = gr;
-        ownBgr = params.getBgrColor();
-        bgr = params.isAutoBgr() ? ownBgr : params.getBgrColor();
-        if (params.colorAuto())
-            fgr = isDark(bgr) ? Color.LIGHT_GRAY : Color.DARK_GRAY;
-        else
-            fgr = params.getColor();
+        bgr = params.isAutoBgr() ? params.getWindowBgrColor() : params.getUserBgrColor();
+        fgr = isDark(bgr) ? Color.LIGHT_GRAY : Color.DARK_GRAY;
+        float[] colCmp = new float[4];
+        bgr.getComponents(colCmp);
+        bgr = new Color(colCmp[0], colCmp[1], colCmp[2], params.getBgrTransparency());
         if (gr == null || params.getDisplayedData() == null || params.getDisplayedData().length < 1)
             return;
         RenderingHints hints = new RenderingHints(RenderingHints.KEY_ANTIALIASING, 

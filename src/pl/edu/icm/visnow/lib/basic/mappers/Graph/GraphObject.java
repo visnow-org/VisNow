@@ -60,7 +60,6 @@ import pl.edu.icm.visnow.lib.utils.SwingInstancer;
 import pl.edu.icm.visnow.lib.utils.events.MouseRestingEvent;
 import pl.edu.icm.visnow.lib.utils.events.MouseRestingListener;
 import pl.edu.icm.visnow.lib.utils.field.ValueRanges;
-import pl.edu.icm.visnow.lib.utils.MantissaRange;
 import pl.edu.icm.visnow.lib.utils.graphing.*;
 
 /**
@@ -135,17 +134,7 @@ public class GraphObject extends VisualizationModule
             @Override
             public void colorChoosen(ColorEvent e) 
             {
-                params.setBgrColor(e.getSelectedColor());
-                Color ownBgr = params.isAutoBgr() ? e.getSelectedColor() : params.getBgrColor();
-                float[] colCmp = new float[4];
-                ownBgr.getComponents(colCmp);
-                float[] winCmp = new float[4];
-                e.getSelectedColor().getComponents(winCmp);
-                float tr = params.getBgrTransparency();
-                for (int i = 0; i < 4; i++)
-                    colCmp[i] = (1 - tr) * winCmp[i] + tr * colCmp[i];
-                colCmp[3] = 1;
-                params.setBgrEffectiveColor(new Color(colCmp[0], colCmp[1], colCmp[2]));
+                params.setWindowBgrColor(e.getSelectedColor());
             }
         };
         params.addParameterChangelistener(new ParameterChangeListener()

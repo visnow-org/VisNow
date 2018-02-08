@@ -51,7 +51,6 @@ import pl.edu.icm.jscic.CellSet;
 import pl.edu.icm.jscic.Field;
 import pl.edu.icm.jscic.IrregularField;
 import pl.edu.icm.jscic.RegularField;
-import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.visnow.engine.core.InputEgg;
 import pl.edu.icm.visnow.engine.core.OutputEgg;
 import pl.edu.icm.visnow.lib.templates.visualization.modules.OutFieldVisualizationModule;
@@ -219,17 +218,7 @@ public class LineProbe extends OutFieldVisualizationModule
             @Override
             public void colorChoosen(ColorEvent e) 
             {
-                graphParams.setBgrColor(e.getSelectedColor());
-                Color ownBgr = graphParams.isAutoBgr() ? e.getSelectedColor() : graphParams.getBgrColor();
-                float[] colCmp = new float[4];
-                ownBgr.getComponents(colCmp);
-                float[] winCmp = new float[4];
-                e.getSelectedColor().getComponents(winCmp);
-                float tr = graphParams.getBgrTransparency();
-                for (int i = 0; i < 4; i++)
-                    colCmp[i] = (1 - tr) * winCmp[i] + tr * colCmp[i];
-                colCmp[3] = 1;
-                graphParams.setBgrEffectiveColor(new Color(colCmp[0], colCmp[1], colCmp[2]));
+                graphParams.setWindowBgrColor(e.getSelectedColor());
             }
         };
         
