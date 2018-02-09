@@ -114,9 +114,9 @@ public class InterpolationToRegularField extends OutFieldVisualizationModule
     protected LargeArray[][] inData;
     protected FloatLargeArray[][] outData;
     
-    protected InteractiveGlyph box = new InteractiveGlyph(BOX);
-    protected InteractiveGlyphParams glyphParams = box.getParams();
-    protected InteractiveGlyphGUI glyphGUI = box.getComputeUI();
+    protected InteractiveGlyph boxGlyph = new InteractiveGlyph(BOX);
+    protected InteractiveGlyphParams boxGlyphParams = boxGlyph.getParams();
+    protected InteractiveGlyphGUI boxGlyphGUI = boxGlyph.getComputeUI();
     
     public InterpolationToRegularField()
     {
@@ -127,15 +127,14 @@ public class InterpolationToRegularField extends OutFieldVisualizationModule
                 Color bgr = e.getSelectedColor();
                 float[] bgrF = new float[4];
                 bgr.getColorComponents(bgrF);
-                if (box != null)
-                    box.setColors(bgrF[0] + bgrF[1] + bgrF[2] > 1.5);
+                if (boxGlyph != null)
+                    boxGlyph.setColors(bgrF[0] + bgrF[1] + bgrF[2] > 1.5);
             }
         };
-        glyphParams.addParameterChangelistener(new ParameterChangeListener() {
+        boxGlyphParams.addParameterChangelistener(new ParameterChangeListener() {
             @Override
             public void parameterChanged(String name) {
-                if (parameters.get(RUNNING_MESSAGE) == RUN_DYNAMICALLY)
-                    startAction();
+                parameters.set(GLYPH_CHANGED, true);
             }
         });
         
@@ -157,10 +156,10 @@ public class InterpolationToRegularField extends OutFieldVisualizationModule
                     change = TRANSFORM;
                     float[][] ext = inField.getExtents();
                     float[] invDelta = new float[trueDim];
-                    invDelta[0] = parameters.get(RESOLUTION0) / ext[1][0] - ext[0][0];
-                    invDelta[1] = parameters.get(RESOLUTION1) / ext[1][1] - ext[0][1];
+                    invDelta[0] = parameters.get(RESOLUTION0) / (ext[1][0] - ext[0][0]);
+                    invDelta[1] = parameters.get(RESOLUTION1) / (ext[1][1] - ext[0][1]);
                     if (trueDim > 2)
-                        invDelta[2] = parameters.get(RESOLUTION2) / ext[1][2] - ext[0][2];
+                        invDelta[2] = parameters.get(RESOLUTION2) / (ext[1][2] - ext[0][2]);
                     int[] res = new int[trueDim];
                     for (int i = 0; i < trueDim; i++)
                         res[i] = max(2, (int) (invDelta[i] * (ext[1][i] - ext[0][i])));
@@ -184,19 +183,19 @@ public class InterpolationToRegularField extends OutFieldVisualizationModule
             public void run()
             {
                 computeUI = new GUI();
-                computeUI.addGlyphUI(glyphGUI);
+                computeUI.addGlyphUI(boxGlyphGUI);
                 ui.addComputeGUI(computeUI);
                 setPanel(ui);
                 computeUI.setParameters(parameters);
             }
         });
 
-        outObj.addNode(box);
+        outObj.addNode(boxGlyph);
     }
 
     @Override
     public Pick3DListener getPick3DListener() {
-        return box.getPick3DListener();
+        return boxGlyph.getPick3DListener();
     }
     
     @Override
@@ -211,6 +210,7 @@ public class InterpolationToRegularField extends OutFieldVisualizationModule
             new Parameter<>(IS_OUTPUT, false),
             new Parameter<>(SHRINK_BOX, false),
             new Parameter<>(START_ROTATED, false),
+            new Parameter<>(GLYPH_CHANGED, false),
             new Parameter<>(META_TRUE_NSPACE, 3),
             new Parameter<>(META_DIAMETER, 1f),
             new Parameter<>(RUNNING_MESSAGE, NO_RUN)
@@ -417,9 +417,9 @@ public class InterpolationToRegularField extends OutFieldVisualizationModule
             notifyGUIs(p, isFromVNA() || isNewField, isFromVNA() || isNewField);
 
             
-            box.setField(inField);
+            boxGlyph.setField(inField);
             outObj.clearAllGeometry();
-            outObj.addNode(box);
+            outObj.addNode(boxGlyph);
             setOutputValue("outField", null);
         }
         if (p != null && (runQueue > 0 || p.get(RUNNING_MESSAGE) == RUN_DYNAMICALLY)) {
@@ -427,7 +427,7 @@ public class InterpolationToRegularField extends OutFieldVisualizationModule
             if (trueDim < 2)
                 return;
             RegularInterpolation interpolator = new RegularInterpolation(inField, RegularInterpolation.COMPUTE_OUTPUT);
-            interpolator.setBoxVerts(box.getBoxVerts(trueDim));
+            interpolator.setBoxVerts(boxGlyph.getBoxVerts(trueDim));
             if (parameters.get(GLOBAL_RESOLUTION))
                 interpolator.setResolution(parameters.get(RESOLUTION));
             else {
@@ -436,7 +436,7 @@ public class InterpolationToRegularField extends OutFieldVisualizationModule
                 if (trueDim > 1)
                     res[1] = parameters.get(RESOLUTION1);
                 if (trueDim > 2)
-                    res[1] = parameters.get(RESOLUTION2);
+                    res[2] = parameters.get(RESOLUTION2);
                 interpolator.setResolution(res);
             }
             interpolator.prepareInterpolation();
@@ -446,7 +446,7 @@ public class InterpolationToRegularField extends OutFieldVisualizationModule
             outField = outRegularField;
             prepareOutputGeometry();
             show();
-            outObj.addNode(box);
+            outObj.addNode(boxGlyph);
         }
     }
 }

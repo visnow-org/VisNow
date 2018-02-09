@@ -210,7 +210,7 @@ public class RegularInterpolation
                 outDims[i] = max(2, (int) (boxEdges[i] / delta));
         }
         else {
-            invDelta[0] = resolution0 / boxEdges[0];
+            invDelta[0] = resolution0 / (ext[1][0] - ext[0][0]);
             invDelta[1] = resolution1 / (ext[1][1] - ext[0][1]);
             if (trueDim > 2)
                 invDelta[2] = resolution2 / (ext[1][2] - ext[0][2]);

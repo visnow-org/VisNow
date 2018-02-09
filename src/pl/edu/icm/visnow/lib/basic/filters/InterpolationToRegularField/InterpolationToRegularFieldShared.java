@@ -57,6 +57,7 @@ public class InterpolationToRegularFieldShared
     static final ParameterName<Boolean> IS_OUTPUT = new ParameterName("Output");
     static final ParameterName<Boolean> SHRINK_BOX = new ParameterName("Shrink box");
     static final ParameterName<Boolean> START_ROTATED = new ParameterName("Start rotated");
+    static final ParameterName<Boolean> GLYPH_CHANGED = new ParameterName("Glyph changed");
 
     static final ParameterName<Integer> META_TRUE_NSPACE = new ParameterName("True nspace");
     static final ParameterName<Float> META_DIAMETER = new ParameterName("Meta diametrer");
