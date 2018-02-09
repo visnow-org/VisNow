@@ -38,7 +38,6 @@ package pl.edu.icm.visnow.lib.basic.filters.GeometricCrop;
 
 
 import java.awt.BorderLayout;
-import java.awt.Color;
 import javax.swing.JPanel;
 import pl.edu.icm.visnow.engine.core.Parameters;
 import static pl.edu.icm.visnow.geometries.interactiveGlyphs.InteractiveGlyph.GlyphType.*;

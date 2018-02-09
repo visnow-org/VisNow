@@ -46,6 +46,7 @@ package pl.edu.icm.visnow.lib.utils.interpolation;
  * Warsaw University, Interdisciplinary Centre
  * for Mathematical and Computational Modelling)
  */
+import java.util.Arrays;
 import static pl.edu.icm.visnow.lib.utils.slicing.SliceLookupTable.*;
 import static org.apache.commons.math3.util.FastMath.*;
 import pl.edu.icm.jscic.cells.CellType;
@@ -77,6 +78,7 @@ public class ProcessSimplex {
  * @param valid               mask array filled with true when an output node is within input field area
  * @param result              optional array of FieldPosition objects indicating interpolation data for each output node
  */
+    
     public ProcessSimplex(int[] dims, float[] recomputedCoords, int nNumNodeDataArrays, 
                    int[] vlens, LargeArray[][] inData, FloatLargeArray[][] outData, 
                    LogicLargeArray valid, FieldPosition[] result, int computeExtent)
@@ -119,6 +121,18 @@ public class ProcessSimplex {
 
         for (int i = 0; i < nodes.length; i++)
             System.arraycopy(recomputedCoords, 3 * nodes[i], tetraCoords[i], 0, 3);
+        
+        float[] c = new float[3];
+        Arrays.fill(c, 0);
+        for (int j = 0; j < 3; j++) {
+            for (int i = 0; i < 4; i++)
+                c[j] += tetraCoords[i][j];
+            c[j] /= 4;
+        }
+        for (int i = 0; i < 4; i++)
+            for (int j = 0; j < 3; j++)
+                tetraCoords[i][j] += .001f * (tetraCoords[i][j] - c[j]);
+        
         float zMin = dims[2] - .9999f, zMax = -.0001f;
         float yMin = dims[1] - .9999f, yMax = -.0001f;
         float xMin = dims[0] - .9999f, xMax = -.0001f;
@@ -337,6 +351,17 @@ public class ProcessSimplex {
         float[][] triCoords = new float[3][2];
         for (int i = 0; i < 3; i++)
             System.arraycopy(recomputedCoords, 2 * nodes[i], triCoords[i], 0, 2);
+        float[] c = new float[3];
+        Arrays.fill(c, 0);
+        for (int j = 0; j < 2; j++) {
+            for (int i = 0; i < 3; i++)
+                c[j] += triCoords[i][j];
+            c[j] /= 3;
+        }
+        for (int i = 0; i < 3; i++)
+            for (int j = 0; j < 2; j++)
+                triCoords[i][j] += .001f * (triCoords[i][j] - c[j]);
+        
         float yMin = dims[1] - .9999f, yMax = -.0001f;
         float xMin = dims[0] - .9999f, xMax = -.0001f;
         for (float[] triCoord : triCoords) {
