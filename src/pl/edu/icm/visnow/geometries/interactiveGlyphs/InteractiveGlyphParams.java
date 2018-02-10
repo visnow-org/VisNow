@@ -97,7 +97,7 @@ public class InteractiveGlyphParams
     
     protected int adjusting = -1;
     
-    protected float   radius      = 1.f;
+    protected float   radius      = .5f;
     protected float   scale       = 1.f;
     protected float   uScale      = 1.f;
     protected float   vScale      = 1.f;
@@ -563,7 +563,7 @@ public class InteractiveGlyphParams
 
     public void fireParameterChanged(String parameter)
     {
-        if (active)
+        if (active && adjusting == -1)
             for (ParameterChangeListener listener : listeners)
                 listener.parameterChanged(parameter);
     }
