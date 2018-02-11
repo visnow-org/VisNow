@@ -626,8 +626,8 @@ public abstract class ModuleCore implements ModuleBoxFace.ModuleBoxFaceNameChang
             parameters = new Parameters(defaults);
         } else 
         {
-            if (this instanceof VisualizationModule) 
-                LOGGER.warn("This module (" + this.getClass() + ") is based on its own Param class - cannot initialize PresentationParams");
+//            if (this instanceof VisualizationModule) 
+//                LOGGER.warn("This module (" + this.getClass() + ") is based on its own Param class - cannot initialize PresentationParams");
             parameters = new Parameters((ParameterEgg[]) null);
         }
     }

@@ -214,6 +214,7 @@ public class MultiSliceDisplay extends MultiDisplay
     
     public void updateDataMaps()
     {
+System.out.println("updating data maps "+dataMappingParams);       
         for (ProbeDisplay probeDisplay : displays) 
             ((SliceDisplay) probeDisplay).updateImage(dataMappingParams);
     }

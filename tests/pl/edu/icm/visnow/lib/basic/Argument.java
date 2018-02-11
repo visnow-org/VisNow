@@ -40,7 +40,7 @@ package pl.edu.icm.visnow.lib.basic;
 import pl.edu.icm.jscic.FieldType;
 import pl.edu.icm.visnow.lib.basic.testdata.DevelopmentTestRegularField.DevelopmentTestRegularField;
 import pl.edu.icm.visnow.lib.basic.testdata.TestCells.TestCells;
-import pl.edu.icm.visnow.lib.basic.viewers.Viewer3D;
+import pl.edu.icm.visnow.lib.basic.viewers.Viewer3D.Viewer3D;
 
  public class Argument
     {
