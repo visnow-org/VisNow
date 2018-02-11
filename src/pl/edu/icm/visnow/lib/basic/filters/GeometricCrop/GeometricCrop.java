@@ -229,15 +229,19 @@ public class GeometricCrop extends OutFieldVisualizationModule
                     setOutputValue("outIrregularField", null);
                     return;
                 }
-                if (outField instanceof RegularField)
+                if (outField instanceof RegularField) {
                     setOutputValue("outRegularField", new VNRegularField((RegularField)outField));
-                else
+                    setOutputValue("outIrregularField", null);
+                }
+                else {
                     setOutputValue("outIrregularField", new VNIrregularField((IrregularField)outField));
+                    setOutputValue("outRegularField", null);
+                }
             }
             computeUI.disarmRunButton();
             prepareOutputGeometry();
             renderingParams.setShadingMode(RenderingParams.FLAT_SHADED);
-//            renderingParams.setCullMode(0);
+            renderingParams.setCullMode(0);
             for (PresentationParams csParams : presentationParams.getChildrenParams()) 
                 csParams.getRenderingParams().setShadingMode(RenderingParams.FLAT_SHADED);
             show();
