@@ -37,22 +37,22 @@
  exception statement from your version.
  */
 //</editor-fold>
+
 package pl.edu.icm.visnow.lib.basic.mappers.Graph3D;
 
 import java.util.Arrays;
-import javax.swing.event.ChangeEvent;
-import javax.swing.event.ChangeListener;
 import pl.edu.icm.jscic.RegularField;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
 import pl.edu.icm.visnow.engine.core.InputEgg;
-import pl.edu.icm.visnow.engine.core.LinkFace;
 import pl.edu.icm.visnow.engine.core.OutputEgg;
-import pl.edu.icm.visnow.geometries.objects.RegularField2DGeometry;
 import pl.edu.icm.visnow.lib.templates.visualization.modules.OutFieldVisualizationModule;
 import pl.edu.icm.visnow.lib.types.VNRegularField;
 import pl.edu.icm.visnow.lib.utils.SwingInstancer;
 import static org.apache.commons.math3.util.FastMath.*;
+import pl.edu.icm.jlargearrays.LogicLargeArray;
 import pl.edu.icm.jscic.RegularFieldSchema;
+import pl.edu.icm.jscic.dataarrays.DataArray;
+import pl.edu.icm.jscic.dataarrays.DataArraySchema.DataOutsideRange;
 import pl.edu.icm.jscic.utils.VectorMath;
 import pl.edu.icm.visnow.engine.core.Parameter;
 import pl.edu.icm.visnow.engine.core.ParameterChangeListener;
@@ -154,7 +154,9 @@ public class Graph3D extends OutFieldVisualizationModule
         if (mapComponent < 0 || mapComponent >= inField.getNComponents()) {
             return;
         }
-        if (inField.getComponent(mapComponent).getVectorLength() != 1) {
+        
+        DataArray mappedComponent = inField.getComponent(mapComponent);
+        if (mappedComponent.getVectorLength() != 1) {
             return;
         }
         long[] dims = inField.getLDims();
@@ -176,7 +178,6 @@ public class Graph3D extends OutFieldVisualizationModule
         for (int i = 0; i < inField.getNComponents(); i++) {
             outRegularField.setComponent(inField.getComponent(i).cloneShallow(), i);
         }
-        outRegularField.setCurrentMask(inField.getCurrentMask());
 
         if (inField.getCurrentCoords() == null) {
             float[] h = new float[3];
@@ -188,7 +189,7 @@ public class Graph3D extends OutFieldVisualizationModule
             for (int i = 0; i < h.length; i++)
                 h[i] *= p.get(SCALE)[1] / r;
             for (long i = 0, k = 0; i < dims[1]; i++) {
-                FloatLargeArray d = inField.getComponent(mapComponent).getCurrent1DFloatSlice(i * dims[0], dims[0], 1);
+                FloatLargeArray d = mappedComponent.getCurrent1DFloatSlice(i * dims[0], dims[0], 1);
                 for (long j = 0; j < dims[0]; j++)
                     for (int l = 0; l < 3; l++, k++)
                         coords.setFloat(k, affine[3][l] + i * affine[1][l] + j * affine[0][l] + h[l] * d.getFloat(j));
@@ -202,6 +203,24 @@ public class Graph3D extends OutFieldVisualizationModule
                     for (int l = 0; l < 3; l++, k++)
                         coords.setFloat(k, c.getFloat(k) + p.get(SCALE)[1] * z.getFloat(k) * d.getFloat(j));
             }
+        }
+        if (inField.hasMask() || mappedComponent.processDataOutsideRange() == DataOutsideRange.MASK_OUT) {
+             LogicLargeArray mask;
+             if (inField.hasMask())
+                 mask = inField.getCurrentMask().clone();
+             else 
+                 mask = new LogicLargeArray(inField.getNNodes(), (byte)1);
+             if (mappedComponent.processDataOutsideRange() == DataOutsideRange.MASK_OUT) {
+                 double dMin = mappedComponent.getPreferredMinValue();
+                 double dMax = mappedComponent.getPreferredMaxValue();
+                 for (int i = 0, k = 0; i < dims[1]; i++) {
+                    FloatLargeArray d = inField.getComponent(mapComponent).getCurrent1DFloatSlice(i * dims[0], dims[0], 1);
+                    for (int j = 0; j < dims[0]; j++, k++)
+                        if (d.getFloat(j) < dMin || d.getFloat(j) > dMax)
+                            mask.setBoolean(k, false);
+                 }
+             }
+             outRegularField.setCurrentMask(mask);
         }
         outRegularField.setCurrentCoords(coords);
         outRegularField.setPreferredExtents(outRegularField.getExtents());
