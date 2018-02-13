@@ -95,23 +95,6 @@ public class MultiGraphs extends MultiDisplay
         return null;
     }
 
-    private int lastIX = -1, lastIY = -1;
-    
-    public void showTooltip(int ix, int iy, int scrX, int scrY)
-    {
-        if (ix == lastIX && iy == lastIY)
-            return;
-        lastIX = ix;
-        lastIY = iy;
-        try {
-            for (ProbeDisplay display : displays) {
-                GraphDisplay graph = (GraphDisplay) display;
-//                graph.getGraph().showTooltip(ix, iy, scrX, scrY);
-            }
-        } catch (Exception e) {
-        }
-    }
-    
     protected int[] probeOffset = {30, 60};
     protected float relMargin = .025f;
 

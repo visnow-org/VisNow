@@ -443,7 +443,7 @@ public class GraphWorld  extends Geometry2D {
         graphAreaWidth = graphWidth + leftMargin + rightMargin;
         graphAreaHeight = graphHeight + topMargin + bottomMargin;
         graphAreaX = origX - leftMargin;
-        graphAreaY= origY - graphHeight - topMargin;
+        graphAreaY = origY - graphHeight - topMargin;
     }
     
     public int[] getBackgroundDims()

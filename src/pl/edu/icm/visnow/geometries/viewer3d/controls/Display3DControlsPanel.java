@@ -70,7 +70,6 @@ import pl.edu.icm.visnow.system.main.VisNow;
 import pl.edu.icm.visnow.system.swing.filechooser.VNFileChooser;
 import pl.edu.icm.visnow.geometries.viewer3d.MoviesManager.MovieFrame;
 import static org.apache.commons.math3.util.FastMath.*;
-import pl.edu.icm.visnow.geometries.viewer3d.UnitVect;
 
 /**
  *
@@ -263,22 +262,26 @@ public class Display3DControlsPanel extends javax.swing.JPanel
         isTrajectoryClosedCheckbox = new javax.swing.JCheckBox();
         knotsNumberSlider = new pl.edu.icm.visnow.gui.widgets.EnhancedIntSlider();
 
-        setMinimumSize(new java.awt.Dimension(220, 500));
+        setMinimumSize(new java.awt.Dimension(220, 630));
+        setName(""); // NOI18N
         setOpaque(false);
-        setPreferredSize(new java.awt.Dimension(280, 580));
+        setPreferredSize(new java.awt.Dimension(280, 660));
         setLayout(new java.awt.BorderLayout());
 
-        editorsPane.setFont(new java.awt.Font("Dialog", 0, 10)); // NOI18N
-        editorsPane.setMinimumSize(new java.awt.Dimension(220, 460));
+        editorsPane.setFont(new java.awt.Font("Dialog", 0, 12)); // NOI18N
+        editorsPane.setMinimumSize(new java.awt.Dimension(220, 560));
         editorsPane.setName("editorsPane"); // NOI18N
-        editorsPane.setPreferredSize(new java.awt.Dimension(240, 470));
+        editorsPane.setPreferredSize(new java.awt.Dimension(240, 600));
+        editorsPane.setRequestFocusEnabled(false);
         editorsPane.addChangeListener(new javax.swing.event.ChangeListener() {
             public void stateChanged(javax.swing.event.ChangeEvent evt) {
                 editorsPaneStateChanged(evt);
             }
         });
 
+        appearanceControlPanel.setMinimumSize(new java.awt.Dimension(204, 535));
         appearanceControlPanel.setName("appearanceControlPanel"); // NOI18N
+        appearanceControlPanel.setPreferredSize(new java.awt.Dimension(376, 550));
         appearanceControlPanel.setLayout(new java.awt.GridBagLayout());
 
         jPanel5.setName("jPanel5"); // NOI18N
@@ -1270,7 +1273,7 @@ public class Display3DControlsPanel extends javax.swing.JPanel
 
         editorsPane.addTab("camera", cameraPathControlPanel);
 
-        add(editorsPane, java.awt.BorderLayout.PAGE_START);
+        add(editorsPane, java.awt.BorderLayout.CENTER);
     }// </editor-fold>//GEN-END:initComponents
 
     private void mouseRotationSensitivitySliderStateChanged(javax.swing.event.ChangeEvent evt)//GEN-FIRST:event_mouseRotationSensitivitySliderStateChanged

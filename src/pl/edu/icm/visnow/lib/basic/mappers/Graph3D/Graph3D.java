@@ -190,7 +190,7 @@ public class Graph3D extends OutFieldVisualizationModule
                 h[i] *= p.get(SCALE)[1] / r;
             for (long i = 0, k = 0; i < dims[1]; i++) {
                 FloatLargeArray d = mappedComponent.getCurrent1DFloatSlice(i * dims[0], dims[0], 1);
-                for (long j = 0; j < dims[0]; j++, k++)
+                for (long j = 0; j < dims[0]; j++)
                     for (int l = 0; l < 3; l++, k++)
                         coords.setFloat(k, affine[3][l] + i * affine[1][l] + j * affine[0][l] + h[l] * d.getFloat(j));
             }

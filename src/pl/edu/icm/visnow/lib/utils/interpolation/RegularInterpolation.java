@@ -68,8 +68,9 @@ public class RegularInterpolation
     private float[] boxVerts;
     private final int trueDim;
     private int[] outDims;
-    private float[][] outAffine;
+    private float[][] outAffine = new float[4][3];
     private float[][] outInvAffine;
+    private float[][] transformedAffine = new float[4][3];
     private RegularField outRegularField;
     protected float[] inCoords = null;
     protected float[] recomputedCoords = null;
@@ -170,7 +171,6 @@ public class RegularInterpolation
     public void prepareInterpolation()
     {
         outDims = new int[trueDim];
-        outAffine = new float[4][3];
         float[][] ext = inField.getExtents();
         float[] invDelta = new float[trueDim];
         for (float[] outAffine1 : outAffine)
@@ -232,19 +232,23 @@ public class RegularInterpolation
         }
         outInvAffine = outRegularField.getInvAffine();
 
-        Thread[] workThreads = new Thread[nThreads];
-        for (int iThread = 0; iThread < nThreads; iThread++)
-            workThreads[iThread] = new Thread(new CoordinateRecomputation(nThreads, iThread));
-        for (int iThread = 0; iThread < nThreads; iThread++)
-            workThreads[iThread].start();
-        for (Thread workThread : workThreads)
-            try {
-                workThread.join();
-            } catch (InterruptedException e) {
-            }
+        if (inField.hasCoords()) {
+            Thread[] workThreads = new Thread[nThreads];
+            for (int iThread = 0; iThread < nThreads; iThread++)
+                workThreads[iThread] = new Thread(new CoordinateRecomputation(nThreads, iThread));
+            for (int iThread = 0; iThread < nThreads; iThread++)
+                workThreads[iThread].start();
+            for (Thread workThread : workThreads)
+                try {
+                    workThread.join();
+                } catch (InterruptedException e) {
+                }
+        }
+        else {
+            
+        }
         valid = new LogicLargeArray(outRegularField.getNNodes(), false);
     }
-    
     
     protected ProcessSimplex processor;
     class UpdateRegularFieldPart implements Runnable

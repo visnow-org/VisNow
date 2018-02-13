@@ -117,6 +117,7 @@ public class GraphDisplay extends ProbeDisplay
                     screenHandle[0],                  screenHandle[1]);
         gr.setColor(graphParams.getColor());
         graph.setOrig(screenHandle[0] + probeOffset[0], screenHandle[1] - probeOffset[1]);
+        graph.prepareGraph(gr, width, height);
         graph.draw2D(gr, ltw, width, height);
         int[] graphRect = graph.getBackgroundDims();
         ixmin = graphRect[0];
@@ -130,6 +131,8 @@ public class GraphDisplay extends ProbeDisplay
                              float scale, int index, int ix, int iy)
     {
         int anchorX = 0, anchorY = 0;
+        graph.setOrig(ix, iy);
+        graph.prepareGraph(gr, width, height);
         gr.setStroke(new BasicStroke(graphParams.getLineWidth()));
         gr.setColor(selected ? Color.RED : graphParams.getColor());
         int[] graphRect = graph.getBackgroundDims();
