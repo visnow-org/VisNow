@@ -180,7 +180,6 @@ public class GeometricCrop extends OutFieldVisualizationModule
         };
     }
     
-    
     @Override
     public void onActive()
     {   
@@ -190,59 +189,54 @@ public class GeometricCrop extends OutFieldVisualizationModule
                 setOutputValue("outRegularField", null);
                 setOutputValue("outIrregularField", null);
                 outField = null;
-                if (newField != null) {
-                    if (newField != inField)
-                        subrange.setContainer(newField);
-                    inField = newField;
-                    int trueNSpace = inField.getTrueNSpace();
-                    if (trueNSpace != oldTrueNSpace) {
-                        parameters.set(TYPE, trueNSpace == 2 ? RECTANGLE : BOX);
-                        computeUI.setInFieldTrueNSpace(trueNSpace);
-                    }
-                    oldTrueNSpace = trueNSpace;
-                    if (inField.hasCoords())
-                        fieldCoords = inField.getCoords(0);
-                    else
-                    {
-                        float[][] xt = inField.getExtents();
-                        float[] coords = new float[24];
-                        for (int i = 0; i < 8; i++) {
-                            int l = i;
-                            for (int j = 0; j < 3; j++) {
-                                coords[3 * i + j] = xt[l%2][j];
-                                l /= 2;
-                            }
+                if (newField == null)
+                    return;
+                subrange.setContainer(newField);
+                inField = newField;
+                int trueNSpace = inField.getTrueNSpace();
+                if (trueNSpace != oldTrueNSpace) {
+                    parameters.set(TYPE, trueNSpace == 2 ? RECTANGLE : BOX);
+                    computeUI.setInFieldTrueNSpace(trueNSpace);
+                }
+                oldTrueNSpace = trueNSpace;
+                if (inField.hasCoords())
+                    glyphParams.setCoords(inField.getCoords(0));
+                else
+                {
+                    float[][] xt = inField.getExtents();
+                    float[] coords = new float[24];
+                    for (int i = 0; i < 8; i++) {
+                        int l = i;
+                        for (int j = 0; j < 3; j++) {
+                            coords[3 * i + j] = xt[l%2][j];
+                            l /= 2;
                         }
-                        fieldCoords = new FloatLargeArray(coords);
                     }
-                    glyphParams.setCoords(fieldCoords);
+                    glyphParams.setCoords(new FloatLargeArray(coords));
                 }
             }
             else {
-                GeometricSubsetParams subsetParams = 
+                outField = FieldSubset.createSubset(inField, 
                         new GeometricSubsetParams(parameters.get(GEOMETRIC), glyphParams, subrange,
-                                                  parameters.get(POSITION), parameters.get(DEPTH));
-                outField = FieldSubset.createSubset(inField, subsetParams);
+                                                  parameters.get(POSITION), parameters.get(DEPTH)));
                 computeUI.displayWarning(outField == null);
-                if (outField == null) {
-                    setOutputValue("outRegularField", null);
-                    setOutputValue("outIrregularField", null);
-                    return;
-                }
-                if (outField instanceof RegularField)
+                setOutputValue("outRegularField", null);
+                setOutputValue("outIrregularField", null);
+                if (outField instanceof RegularField) 
                     setOutputValue("outRegularField", new VNRegularField((RegularField)outField));
-                else
+                if (outField instanceof IrregularField) 
                     setOutputValue("outIrregularField", new VNIrregularField((IrregularField)outField));
             }
             computeUI.disarmRunButton();
             prepareOutputGeometry();
             renderingParams.setShadingMode(RenderingParams.FLAT_SHADED);
-//            renderingParams.setCullMode(0);
-            for (PresentationParams csParams : presentationParams.getChildrenParams()) 
+            renderingParams.setCullMode(0);
+            for (PresentationParams csParams : presentationParams.getChildrenParams()) {
                 csParams.getRenderingParams().setShadingMode(RenderingParams.FLAT_SHADED);
+                csParams.getRenderingParams().setCullMode(0);
+            }
             show();
             outObj.addNode(glyph);
         }
     }
-    
 }
