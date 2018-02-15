@@ -89,8 +89,10 @@ public class RegularInterpolation
     {
         this.inField = inField;
         trueDim = inField.getTrueNSpace();
-        inCoords = inField.getCoords(0).getData();
-        recomputedCoords = new float[trueDim * (int)inField.getNNodes()];
+        if (inField.hasCoords()) {
+            inCoords = inField.getCoords(0).getData();
+            recomputedCoords = new float[trueDim * (int)inField.getNNodes()];
+        }
         float[][] inExt = inField.getExtents();
         boxVerts = new float[] {
             inExt[0][0], inExt[0][1], inExt[0][2], 
@@ -244,9 +246,6 @@ public class RegularInterpolation
                 } catch (InterruptedException e) {
                 }
         }
-        else {
-            
-        }
         valid = new LogicLargeArray(outRegularField.getNNodes(), false);
     }
     
@@ -329,20 +328,91 @@ public class RegularInterpolation
                     jComponent += 1;
                 }
         }
-        processor = new ProcessSimplex(outDims, recomputedCoords, nNumDArrays, 
-                                       vlens, inData, outData, 
-                                       valid, result, computeExtent);
-        Thread[] workThreads = new Thread[nThreads];
-        for (int iThread = 0; iThread < nThreads; iThread++)
-            workThreads[iThread] = new Thread(new UpdateRegularFieldPart(nIn, nThreads, iThread, inField));
-        for (int iThread = 0; iThread < nThreads; iThread++)
-            workThreads[iThread].start();
-        for (Thread workThread : workThreads)
-            try {
-                workThread.join();
-            } catch (InterruptedException e) {
+        if (!inField.hasCoords()) {
+            int nSpace = inField.getDimNum();
+            float[][] inAffine  = inField.getAffine();
+            float[][] invAffine = inField.getInvAffine();
+            float[][] trAffine  = new float[nSpace][nSpace];
+            float[] t = new float[nSpace];
+            float[] origInd = new float[nSpace];
+            Arrays.fill(origInd, 0);
+            for (int i = 0; i < nSpace; i++) {
+                t[i] = outAffine[3][i] - inAffine[3][i];
+                Arrays.fill(trAffine[i], 0);
             }
-
+            for (int i = 0; i < nSpace; i++) {
+                for (int j = 0; j < nSpace; j++) 
+                    origInd[i] += invAffine[j][i] * t[j];
+                for (int k = 0; k < nSpace; k++) 
+                    for (int j = 0; j < nSpace; j++)
+                        trAffine[j][i] += invAffine[j][i] * outAffine[k][i];
+            }
+            int[] ind = new int[nSpace];
+            int[] inInd = new int[nSpace];
+            for (long i = 0; i < nOut; i++) {   // loop over outField nodes
+                valid.set(i, true);
+                for (int j = 0; j < nSpace; j++) {
+                    ind[j] = (int)(i % outDims[j]);
+                    i /= outDims[j];
+                }                               // ind = indices of i-th node in outfield
+                System.arraycopy(origInd, 0, t, 0, nSpace);
+                for (int j = 0; j < nSpace; j++) {
+                    for (int k = 0; k < nSpace; k++)
+                        t[j] += ind[k] * trAffine[k][j];
+                    if (t[j] < 0 || t[j] > inDims[j]) {
+                        valid.setBoolean(i, false);
+                        break;
+                    }                           // t[j] is the j-th coordinate in index coord system of inField
+                    inInd[j] = (int)t[j];
+                    t[j] -= inInd[j];
+                }
+                if (!valid.getBoolean(i))
+                    continue;
+                switch (nSpace) {
+                    case 3:
+                        for (int iDataArray = 0; iDataArray < nNumDArrays; iDataArray++)  {
+                                int vlen = vlens[iDataArray];
+                                for (int iTimeStep = 0; iTimeStep < outData[iDataArray].length; iTimeStep++) 
+                                    for (int j = 0; j < vlen; j++) {
+                                            float val = 0;
+//                                            for (int k = 0; k < 4; k++)
+//                                                val += baryCoords[k] * inData[iDataArray][iTimeStep].
+//                                                                         getFloat(vlen * nodes[k] + j);
+//                                            outData[iDataArray][iTimeStep].set(vlen * iData + j, val);
+                                        }
+                            }
+                        break;
+                    case 2:
+                        for (int iDataArray = 0; iDataArray < nNumDArrays; iDataArray++)  {
+                                int vlen = vlens[iDataArray];
+                                for (int iTimeStep = 0; iTimeStep < outData[iDataArray].length; iTimeStep++) 
+                                    for (int j = 0; j < vlen; j++) {
+                                            float val = 0;
+//                                            for (int k = 0; k < 4; k++)
+//                                                val += baryCoords[k] * inData[iDataArray][iTimeStep].
+//                                                                         getFloat(vlen * nodes[k] + j);
+//                                            outData[iDataArray][iTimeStep].set(vlen * iData + j, val);
+                                        }
+                            }
+                        break;
+                }
+            }
+        }
+        else {
+            processor = new ProcessSimplex(outDims, recomputedCoords, nNumDArrays, 
+                                           vlens, inData, outData, 
+                                           valid, result, computeExtent);
+            Thread[] workThreads = new Thread[nThreads];
+            for (int iThread = 0; iThread < nThreads; iThread++)
+                workThreads[iThread] = new Thread(new UpdateRegularFieldPart(nIn, nThreads, iThread, inField));
+            for (int iThread = 0; iThread < nThreads; iThread++)
+                workThreads[iThread].start();
+            for (Thread workThread : workThreads)
+                try {
+                    workThread.join();
+                } catch (InterruptedException e) {
+                }
+        }
         if ((computeExtent & COMPUTE_OUTPUT) != 0) {
             for (int iDataArray = 0; iDataArray < nNumDArrays; iDataArray++) {
                 DataArray data = inField.getComponent(indices[iDataArray]);

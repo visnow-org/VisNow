@@ -302,9 +302,9 @@ public class ReindexRegularField extends ModuleCore
                 for (int i = 0; i < outDims.length; i++)
                     for (int j = 0; j < 3; j++) {
                         outAffine[i][j] = affine[cperm[i]][j];
-                        //                     if (params.isMirror(i))
-                        //                        outAffine[3][i]+=affine[i][j]*(dims[i]-1);
-                        //                        outAffine[3][i]+=affine[cperm[i]][j]*(dims[cperm[i]]-1);
+                    if (params.isMirror(i))
+                        outAffine[3][i]+=affine[i][j]*(dims[i]-1);
+                        outAffine[3][i]+=affine[cperm[i]][j]*(dims[cperm[i]]-1);
                     }
                 outField.setAffine(outAffine);
             }
