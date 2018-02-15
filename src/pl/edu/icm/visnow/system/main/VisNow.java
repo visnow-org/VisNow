@@ -90,8 +90,7 @@ import pl.edu.icm.visnow.system.utils.usermessage.UserMessage;
 import pl.edu.icm.visnow.system.utils.usermessage.UserMessageDispatcher;
 import pl.edu.icm.visnow.system.utils.usermessage.UserMessageListener;
 
-public class VisNow
-{
+public class VisNow {
 
     private static final Logger LOGGER = Logger.getLogger(VisNow.class);
     public static final int FULL_LIBRARY = 2;
@@ -124,8 +123,7 @@ public class VisNow
     private static int libraryLevel = BASIC_LIBRARY;
     public static String VERSION = VERSION_BASE;
 
-    public static File getTmpDir()
-    {
+    public static File getTmpDir() {
         if (tmpDir == null) {
             try {
                 tmpDir = java.io.File.createTempFile("visnow", "");
@@ -137,18 +135,15 @@ public class VisNow
         return tmpDir;
     }
 
-    public static String getTmpDirPath()
-    {
+    public static String getTmpDirPath() {
         return getTmpDir().getAbsolutePath();
     }
 
-    public static int getLibraryLevel()
-    {
+    public static int getLibraryLevel() {
         return libraryLevel;
     }
 
-    public static String getLibraryLevelAsString()
-    {
+    public static String getLibraryLevelAsString() {
         switch (libraryLevel) {
             case SIMPLE_LIBRARY:
                 return "SIMPLE";
@@ -160,8 +155,7 @@ public class VisNow
         return "";
     }
 
-    public void finish()
-    {
+    public void finish() {
         mainConfig.saveConfig();
         mainConfig.saveColorMaps();
         ConcurrencyUtils.shutdownThreadPoolAndAwaitTermination();
@@ -173,35 +167,29 @@ public class VisNow
     //<editor-fold defaultstate="collapsed" desc=" PATH/DEVELOPMENT ">
     private String operatingFolder;
 
-    public String getOperatingFolder()
-    {
+    public String getOperatingFolder() {
         return operatingFolder;
     }
 
-    public boolean isDevelopment()
-    {
+    public boolean isDevelopment() {
         return devel;
     }
 
     private String jarPath;
 
-    public String getJarPath()
-    {
+    public String getJarPath() {
         return jarPath;
     }
 
-    public long getMemoryMax()
-    {
+    public long getMemoryMax() {
         return memoryMax;
     }
 
-    public long getMemoryAvailable()
-    {
+    public long getMemoryAvailable() {
         return (memoryMax - getMemoryUsed());
     }
 
-    private static long getMemoryUsed()
-    {
+    private static long getMemoryUsed() {
         Runtime r = Runtime.getRuntime();
         r.gc();
         long total = r.totalMemory();
@@ -209,20 +197,19 @@ public class VisNow
         return total - free;
     }
 
-    public static long getMemoryFree()
-    {
-        if (visnow != null)
+    public static long getMemoryFree() {
+        if (visnow != null) {
             return visnow.getMemoryAvailable();
-        else
+        } else {
             return (getMemoryJVM() - getMemoryUsed());
+        }
     }
 
     /**
      *
      * @return project directory when running from NetBeans, VisNow.jar directory otherwise
      */
-    private static String findOperatingFolder()
-    {
+    private static String findOperatingFolder() {
         URL url;
         try {
             url = Class.forName(MAIN_CLASS_NAME).getProtectionDomain().getCodeSource().getLocation();
@@ -274,8 +261,7 @@ public class VisNow
         return runningPath;
     }
 
-    private static String findJarPath()
-    {
+    private static String findJarPath() {
         URL url;
         try {
             url = Class.forName(MAIN_CLASS_NAME).getProtectionDomain().getCodeSource().getLocation();
@@ -312,8 +298,7 @@ public class VisNow
     //<editor-fold defaultstate="collapsed" desc=" FRAME ">
     private MainWindow mainFrame;
 
-    public MainWindow getMainWindow()
-    {
+    public MainWindow getMainWindow() {
         return mainFrame;
     }
 
@@ -321,42 +306,36 @@ public class VisNow
     //<editor-fold defaultstate="collapsed" desc=" CONFIG/LIBRARIES/TYPES/COLORMAPS ">
     private MainLibraries mainLibraries;
 
-    public MainLibraries getMainLibraries()
-    {
+    public MainLibraries getMainLibraries() {
         return mainLibraries;
     }
 
     private MainConfig mainConfig;
 
-    public MainConfig getMainConfig()
-    {
+    public MainConfig getMainConfig() {
         return mainConfig;
     }
 
     private MainTypes mainTypes;
 
-    public MainTypes getMainTypes()
-    {
+    public MainTypes getMainTypes() {
         return mainTypes;
     }
 
     private AttachWizard attachWizard;
 
-    public AttachWizard getAttachWizard()
-    {
+    public AttachWizard getAttachWizard() {
         return attachWizard;
     }
 
     private static boolean debug = false;
 
-    public static boolean isDebug()
-    {
+    public static boolean isDebug() {
         return debug;
     }
 
     //TODO: this method along with findOperatingFolder should be deeply tested across different operating systems
-    private static void initConfigDir()
-    {
+    private static void initConfigDir() {
         File file = new File(new File(System.getProperty("user.home")) + File.separator + ".visnow");
         if (!file.exists()) {
             file.mkdir();
@@ -367,8 +346,7 @@ public class VisNow
         }
     }
 
-    private void initConfig()
-    {
+    private void initConfig() {
         try {
             mainConfig = new MainConfig(jarPath);
         } catch (VNOuterIOException ex) {
@@ -376,56 +354,48 @@ public class VisNow
         }
     }
 
-    private void initTypes()
-    {
+    private void initTypes() {
         mainTypes = new MainTypes();
     }
 
-    private void initLibraries()
-    {
+    private void initLibraries() {
         mainLibraries = new MainLibraries();
     }
 
-    private void initWizard()
-    {
+    private void initWizard() {
         attachWizard = new AttachWizard();
     }
 
     private HelpSet helpSet = null;
 
-    public HelpSet getHelpSet()
-    {
+    public HelpSet getHelpSet() {
         return helpSet;
     }
 
     private HelpBroker helpBroker = null;
 
-    public HelpBroker getHelpBroker()
-    {
+    public HelpBroker getHelpBroker() {
         return helpBroker;
     }
 
-    private void initLaf()
-    {
+    private void initLaf() {
         try {
 
 //            javax.swing.UIManager.setLookAndFeel("javax.swing.plaf.nimbus.NimbusLookAndFeel");
 //            javax.swing.UIManager.setLookAndFeel("com.sun.java.swing.plaf.motif.MotifLookAndFeel");
 //            javax.swing.UIManager.setLookAndFeel("com.sun.java.swing.plaf.gtk.GTKLookAndFeel");
 //            javax.swing.UIManager.setLookAndFeel("javax.swing.plaf.synth.SynthLookAndFeel");
-            
 //            javax.swing.UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName());
-            
-            if (getOsType() == OsType.OS_MAC)
+            if (getOsType() == OsType.OS_MAC) {
                 javax.swing.UIManager.setLookAndFeel("javax.swing.plaf.metal.MetalLookAndFeel");
+            }
 
         } catch (Exception ex) {
             LOGGER.info("Failed to set look-and-feel");
         }
     }
 
-    private void initHelp()
-    {
+    private void initHelp() {
         if (jarPath == null) {
             return;
         }
@@ -454,8 +424,7 @@ public class VisNow
 
     }
 
-    public void showHelp(String topicID)
-    {
+    public void showHelp(String topicID) {
         if (helpBroker == null) {
             return;
         }
@@ -477,17 +446,19 @@ public class VisNow
     }
 
     //</editor-fold>
+    private static final String[] VTK81LIBS = {"vtksys-8.1", "vtkzlib-8.1", "vtklz4-8.1", "vtkexpat-8.1", "vtkCommonCore-8.1", "vtkWrappingJava-8.1", "vtkCommonCoreJava",
+        "vtkCommonMath-8.1", "vtkCommonMathJava", "vtkCommonTransforms-8.1", "vtkCommonTransformsJava", "vtkCommonMisc-8.1", "vtkCommonMiscJava", "vtkCommonSystem-8.1", "vtkCommonSystemJava", "vtkCommonDataModel-8.1", "vtkCommonDataModelJava", "vtkCommonExecutionModel-8.1",
+        "vtkCommonExecutionModelJava", "vtkIOCore-8.1", "vtkIOCoreJava", "vtkIOLegacy-8.1", "vtkIOLegacyJava", "vtkIOXMLParser-8.1", "vtkIOXMLParserJava",
+        "vtkIOXML-8.1", "vtkIOXMLJava"};
     private static ArrayList<String> loadedNativeLibraries = new ArrayList<String>();
 
-    public static boolean isNativeLibraryLoaded(String library)
-    {
+    public static boolean isNativeLibraryLoaded(String library) {
         return loadedNativeLibraries.contains(library);
     }
 
     //</editor-fold>
     //<editor-fold defaultstate="collapsed" desc=" Native ">
-    private void loadNativeLibraries()
-    {
+    private void loadNativeLibraries() {
 //        LOGGER.info("Initializing native libraries...");
         String libDir = getOperatingFolder();
 
@@ -553,7 +524,9 @@ public class VisNow
 //        LOGGER.info(string);
 
         String[] nativeLibraries = nativeLibDir.list();
-        if (nativeLibraries.length > 0) reorderLibraries(nativeLibraries);
+        if (nativeLibraries.length > 0) {
+            reorderLibraries(nativeLibraries);
+        }
         for (String lib : nativeLibraries) {
             File libF = new File(libDir + sep + lib);
             if (!libF.isDirectory()) {
@@ -573,35 +546,44 @@ public class VisNow
                 LOGGER.warn("Loading " + lib + " failed on setting library path");
                 continue;
             }
-
-            String[] libraryFiles = libF.list(new FilenameFilter()
-            {
-                @Override
-                public boolean accept(File dir, String name)
-                {
-                    return (name.toLowerCase().endsWith(".dll") || name.toLowerCase().endsWith(".so"));
-                }
-            });
-
             boolean successOnAllFiles = true;
             ArrayList<String> failedReads = new ArrayList<>();
             ArrayList<String> failedReadsReason = new ArrayList<>();
-            for (String libToRead : libraryFiles) {
-                if (libToRead.startsWith("lib"))
-                    libToRead = libToRead.substring(3);
-                if (libToRead.endsWith(".so"))
-                    libToRead = libToRead.substring(0, libToRead.lastIndexOf(".so"));
-                else if (libToRead.endsWith(".dll"))
-                    libToRead = libToRead.substring(0, libToRead.lastIndexOf(".dll"));
-                try {
-                    System.loadLibrary(libToRead);
-                } catch (UnsatisfiedLinkError err) {
-                    failedReads.add(libToRead);
-                    failedReadsReason.add(err.getMessage());
-                    successOnAllFiles = false;
+            if (lib.equals("vtk")) {
+                for (String libToRead : VTK81LIBS) {
+                    try {
+                        System.loadLibrary(libToRead);
+                    } catch (UnsatisfiedLinkError err) {
+                        failedReads.add(libToRead);
+                        failedReadsReason.add(err.getMessage());
+                        successOnAllFiles = false;
+                    }
+                }
+            } else {
+                String[] libraryFiles = libF.list(new FilenameFilter() {
+                    @Override
+                    public boolean accept(File dir, String name) {
+                        return (name.toLowerCase().endsWith(".dll") || name.toLowerCase().endsWith(".so"));
+                    }
+                });
+                for (String libToRead : libraryFiles) {
+                    if (libToRead.startsWith("lib")) {
+                        libToRead = libToRead.substring(3);
+                    }
+                    if (libToRead.endsWith(".so")) {
+                        libToRead = libToRead.substring(0, libToRead.lastIndexOf(".so"));
+                    } else if (libToRead.endsWith(".dll")) {
+                        libToRead = libToRead.substring(0, libToRead.lastIndexOf(".dll"));
+                    }
+                    try {
+                        System.loadLibrary(libToRead);
+                    } catch (UnsatisfiedLinkError err) {
+                        failedReads.add(libToRead);
+                        failedReadsReason.add(err.getMessage());
+                        successOnAllFiles = false;
+                    }
                 }
             }
-
             if (successOnAllFiles) {
 //                LOGGER.info("Loaded " + lib + " native library.");
                 loadedNativeLibraries.add(lib);
@@ -616,19 +598,18 @@ public class VisNow
     }
 
     /**
-     * Changes the order of loading of library directories.
-     * Any dependencies should be explicitly expressed in this method.
+     * Changes the order of loading of library directories. Any dependencies should be explicitly expressed in this method.
      * <p>
      * @param libraries the directories to be reordered.
      */
-    private static void reorderLibraries(String[] libraries)
-    {
+    private static void reorderLibraries(String[] libraries) {
         // For now, Nvidia CUDA native libraries should be loaded first, so that
         // JCuda wrapper natives can load without errors.   
         Pattern p = Pattern.compile("cuda-.*");
 
-        if (p.matcher(libraries[0]).matches())
+        if (p.matcher(libraries[0]).matches()) {
             return;
+        }
 
         for (int i = 0; i < libraries.length; ++i) {
             if (p.matcher(libraries[i]).matches()) {
@@ -644,13 +625,11 @@ public class VisNow
     //<editor-fold defaultstate="collapsed" desc=" **MAIN** ">
     private static VisNow visnow;
 
-    public static VisNow get()
-    {
+    public static VisNow get() {
         return visnow;
     }
 
-    private void profile()
-    {
+    private void profile() {
         JLabel jl = new JLabel("VisNow");
         jl.setFont(new java.awt.Font("Tahoma", 1, 9));
         jl.getFontMetrics(jl.getFont()).charsWidth(
@@ -659,28 +638,23 @@ public class VisNow
                 jl.getText().length());
     }
 
-    private VisNow()
-    {
+    private VisNow() {
         profile();
     }
 
-    private void init(String args[]) throws VNSystemException
-    {
+    private void init(String args[]) throws VNSystemException {
         init(args, true, false);
     }
 
     protected String args[];
     protected boolean frameVisible;
-    
-    private void init(final String args[], final boolean frameVisible, final boolean disableStartupViewers) throws VNSystemException
-    {
+
+    private void init(final String args[], final boolean frameVisible, final boolean disableStartupViewers) throws VNSystemException {
         this.args = args;
         this.frameVisible = frameVisible;
-        SwingInstancer.swingRunAndWait(new Runnable()
-        {
+        SwingInstancer.swingRunAndWait(new Runnable() {
             @Override
-            public void run()
-            {
+            public void run() {
                 UIStyle.initStyle();
                 initMemory();
                 jarPath = findJarPath();
@@ -713,24 +687,24 @@ public class VisNow
                             File f = new File(arg);
                             mainFrame.getMainMenu().betaOpenFile(f);
                             applicationLoaded = true;
-                        } 
+                        }
                     }
                 }
                 if (!applicationLoaded) {
                     Application app = new Application(
-                                    "Untitled(" + mainFrame.getMainMenu().nextUntitled() + ")",             
-                                    disableStartupViewers);
+                            "Untitled(" + mainFrame.getMainMenu().nextUntitled() + ")",
+                            disableStartupViewers);
                     mainFrame.getApplicationsPanel().addApplication(app);
                     if (args.length != 0) {
                         for (String arg : args) {
-                // Initializing with the default reader when called with a .vnf filename as a parameter            
-                            if (arg.endsWith(".vnf") || arg.endsWith(".VNF")) {  
-                                app.addModuleByName("VisNow field reader", 
-                                                    "pl.edu.icm.visnow.lib.basic.readers.ReadVisNowField.ReadVisNowField", 
-                                                    new Point(100, 20));
-                                ReadVisNowField reader = (ReadVisNowField)app.getEngine().getModule("VisNow field reader").getCore();
+                            // Initializing with the default reader when called with a .vnf filename as a parameter            
+                            if (arg.endsWith(".vnf") || arg.endsWith(".VNF")) {
+                                app.addModuleByName("VisNow field reader",
+                                        "pl.edu.icm.visnow.lib.basic.readers.ReadVisNowField.ReadVisNowField",
+                                        new Point(100, 20));
+                                ReadVisNowField reader = (ReadVisNowField) app.getEngine().getModule("VisNow field reader").getCore();
                                 reader.getParameters().setValue("File name", arg);
-                            } 
+                            }
                         }
                     }
                 }
@@ -757,8 +731,7 @@ public class VisNow
     /**
      * Returns device resolution in likely multi-device environment.
      */
-    public static Rectangle getDeviceResolution()
-    {
+    public static Rectangle getDeviceResolution() {
         return GraphicsEnvironment.getLocalGraphicsEnvironment().getDefaultScreenDevice().getDefaultConfiguration().getBounds();
     }
 
@@ -766,20 +739,18 @@ public class VisNow
      *
      * @return main window bounds stored in preferences (if exist) or optimal (calculated) main window bounds
      */
-    private static Rectangle getPreferredMainWindowBounds(Rectangle screenBounds)
-    {
+    private static Rectangle getPreferredMainWindowBounds(Rectangle screenBounds) {
         String bounds = VisNow.get().getMainConfig().getMainWindowBounds();
-        if (bounds == null || bounds.isEmpty())
+        if (bounds == null || bounds.isEmpty()) {
             return getOptimalMainWindowBounds(screenBounds);
-        else {
+        } else {
             String[] b = bounds.split(",");
             return new Rectangle(Integer.parseInt(b[0].trim()), Integer.parseInt(b[1].trim()), Integer.parseInt(b[2].trim()), Integer.parseInt(b[3].trim()));
         }
     }
 
     /**
-     * Calculates optimal bounds for main window depending on screen resolution.
-     * Optimal means:
+     * Calculates optimal bounds for main window depending on screen resolution. Optimal means:
      * <ul>stick together main window and viewer window; it will appear on the left (default) or right to the main window - depending on available space
      * <ul>align them at top edge
      * <ul>leave square area for viewer but not larger than half of the screen width
@@ -787,8 +758,7 @@ public class VisNow
      * <p>
      * @return main window bounds: {offsetX, offsetY, width, height}
      */
-    private static Rectangle getOptimalMainWindowBounds(Rectangle screenBounds)
-    {
+    private static Rectangle getOptimalMainWindowBounds(Rectangle screenBounds) {
         int w = screenBounds.width;
         int h = screenBounds.height;
         int minimumMainWindowSize = 900;
@@ -801,24 +771,21 @@ public class VisNow
      *
      * @return main window bounds stored in preferences (if exist) or optimal (calculated) main window bounds
      */
-    public static Rectangle getPreferredViewerWindowBounds(Rectangle screenBounds, Rectangle mainWindowBounds)
-    {
+    public static Rectangle getPreferredViewerWindowBounds(Rectangle screenBounds, Rectangle mainWindowBounds) {
         String bounds = VisNow.get().getMainConfig().getViewer3DWindowBounds();
-        if (bounds == null || bounds.isEmpty())
+        if (bounds == null || bounds.isEmpty()) {
             return getOptimalViewerWindowBounds(screenBounds, mainWindowBounds);
-        else {
+        } else {
             String[] b = bounds.split(",");
             return new Rectangle(Integer.parseInt(b[0].trim()), Integer.parseInt(b[1].trim()), Integer.parseInt(b[2].trim()), Integer.parseInt(b[3].trim()));
         }
     }
 
     /**
-     * Calculates optimal bounds for viewer window.
-     * Tries to place viewer window on the left or right of main window.
-     * See {@link #getOptimalMainWindowBounds(java.awt.Rectangle)} for details.
+     * Calculates optimal bounds for viewer window. Tries to place viewer window on the left or right of main window. See
+     * {@link #getOptimalMainWindowBounds(java.awt.Rectangle)} for details.
      */
-    public static Rectangle getOptimalViewerWindowBounds(Rectangle screenBounds, Rectangle mainWindowBounds)
-    {
+    public static Rectangle getOptimalViewerWindowBounds(Rectangle screenBounds, Rectangle mainWindowBounds) {
         int w = screenBounds.width;
         int h = screenBounds.height;
         int minimumViewerSize = 300;
@@ -837,40 +804,34 @@ public class VisNow
         }
     }
 
-    public int getMainScreenID()
-    {
+    public int getMainScreenID() {
         if (visnow == null) {
             return -1;
         }
         return ScreenInfo.getScreenID(visnow.getMainWindow());
     }
 
-    public Dimension getMainScreenDimension()
-    {
+    public Dimension getMainScreenDimension() {
         if (visnow == null) {
             return new Dimension(0, 0);
         }
         return ScreenInfo.getScreenDimension(ScreenInfo.getScreenID(visnow.getMainWindow()));
     }
 
-    public void initDefaultExceptionHandler()
-    {
+    public void initDefaultExceptionHandler() {
         ConcurrencyUtils.setThreadPool(Executors.newCachedThreadPool(new VisNowThreadFactory(new VisNowExceptionHandler())));
         Thread.setDefaultUncaughtExceptionHandler(new VisNowExceptionHandler());
     }
 
-    public static void initLogging()
-    {
+    public static void initLogging() {
         initLogging(false);
     }
 
     /**
-     * Initializes logging which is: - creating log_output_dir (if not exists) -
-     * copy log4j*.properties into configuration directory (if already not
-     * there) - reset/init log4j configuration
+     * Initializes logging which is: - creating log_output_dir (if not exists) - copy log4j*.properties into configuration directory (if already not there) -
+     * reset/init log4j configuration
      */
-    public static void initLogging(boolean forceDebug)
-    {
+    public static void initLogging(boolean forceDebug) {
         try {
             //create log output dir (has to be the same as one specified in log4j*.properties file)
             makeConfigDir(LOG_OUTPUT_DIR, false);
@@ -882,7 +843,7 @@ public class VisNow
             String logConfigFilename = isDebug() || forceDebug ? LOG_CONFIG_DEBUG : LOG_CONFIG;
             //copy log templates
             Files.copy(Paths.get(logConfigTemplatesDir.toString() + File.separator + logConfigFilename),
-                       Paths.get(configDir.toString() + File.separator + logConfigFilename), StandardCopyOption.REPLACE_EXISTING);
+                    Paths.get(configDir.toString() + File.separator + logConfigFilename), StandardCopyOption.REPLACE_EXISTING);
 
             LogManager.resetConfiguration();
             PropertyConfigurator.configure(configDir.toString() + File.separator + logConfigFilename);
@@ -897,57 +858,52 @@ public class VisNow
     /**
      * Initializes global user message dispatcher with default listeners (terminal, status bar label, message panel).
      */
-    private void initUserMessages()
-    {
+    private void initUserMessages() {
         LOGGER.info("");
         userMessageDispatcher = new UserMessageDispatcher();
         //1. Terminal output listener
-        userMessageDispatcher.addListener(new UserMessageListener()
-        {
+        userMessageDispatcher.addListener(new UserMessageListener() {
             @Override
-            public void newMessage(UserMessage message)
-            {
+            public void newMessage(UserMessage message) {
                 //System.out.println(message.getInfo(true));
             }
         });
 
         //2, 3. MainWindow listeners (status label, message panel)
-        if (VisNow.get().mainFrame != null)
-            for (UserMessageListener uml : VisNow.get().mainFrame.getUserMessageListeners())
+        if (VisNow.get().mainFrame != null) {
+            for (UserMessageListener uml : VisNow.get().mainFrame.getUserMessageListeners()) {
                 userMessageDispatcher.addListener(uml);
+            }
+        }
     }
 
-    public void addUserMessageListener(UserMessageListener userMessageListener)
-    {
+    public void addUserMessageListener(UserMessageListener userMessageListener) {
         userMessageDispatcher.addListener(userMessageListener);
     }
 
     /**
-     * Sends
-     * <code>message</code> to all registered listeners.
+     * Sends <code>message</code> to all registered listeners.
      */
-    public void userMessageSend(UserMessage message)
-    {
-        if(userMessageDispatcher == null)
+    public void userMessageSend(UserMessage message) {
+        if (userMessageDispatcher == null) {
             return;
-        
+        }
+
         userMessageDispatcher.dispatch(message);
     }
 
     /**
-     * Sends
-     * <code>message</code> to all registered listeners. Application name and source name are taken from {@code moduleCore}.
+     * Sends <code>message</code> to all registered listeners. Application name and source name are taken from {@code moduleCore}.
      * <p>
-     * @param title   message title
+     * @param title message title
      * @param details message details
      */
-    public void userMessageSend(ModuleCore moduleCore, String title, String details, Level level)
-    {
+    public void userMessageSend(ModuleCore moduleCore, String title, String details, Level level) {
         //TODO: find general solution for applications
         if (userMessageDispatcher != null) { //quick fix for custom applications
-            if (moduleCore == null)
+            if (moduleCore == null) {
                 userMessageDispatcher.dispatch(new UserMessage("", "", title, details, level));
-            else if (moduleCore.getApplication() == null) {
+            } else if (moduleCore.getApplication() == null) {
                 userMessageDispatcher.dispatch(new UserMessage("", moduleCore.getName(), title, details, level));
             } else {
                 userMessageDispatcher.dispatch(new UserMessage(moduleCore.getApplication().getTitle(), moduleCore.getName(), title, details, level));
@@ -955,8 +911,7 @@ public class VisNow
         }
     }
 
-    public void userMessageSend(LibraryCore libraryCore)
-    {
+    public void userMessageSend(LibraryCore libraryCore) {
         String applicationName = mainFrame.getApplicationsPanel().getCurrentApplication().getTitle();
         String sourceName = libraryCore.getName();
         String desc = (libraryCore.getShortDescription() == null) ? "" : libraryCore.getShortDescription();
@@ -968,17 +923,15 @@ public class VisNow
     private final static SplashScreen splash = null;
 //    private final static SplashScreen splash = SplashScreen.getSplashScreen();
 
-    public static void main(final String[] args)
-    {
-        EventQueue.invokeLater(new Runnable()
-        {
+    public static void main(final String[] args) {
+        EventQueue.invokeLater(new Runnable() {
             @Override
-            public void run()
-            {
+            public void run() {
 
                 for (String arg : args) {
-                    if (arg.equals("-debug"))
+                    if (arg.equals("-debug")) {
                         debug = true;
+                    }
                     if (arg.equals("-easy")) {
                         libraryLevel = SIMPLE_LIBRARY;
                         VERSION = VERSION_BASE + "-Simple";
@@ -1003,14 +956,18 @@ public class VisNow
                     visnow.initDefaultExceptionHandler();
 
                     int argsCount = 0;
-                    for (String arg : args)
-                        if (!arg.startsWith("-"))
+                    for (String arg : args) {
+                        if (!arg.startsWith("-")) {
                             argsCount++;
+                        }
+                    }
                     String[] args2 = new String[argsCount];
                     int c = 0;
-                    for (String arg : args)
-                        if (!arg.startsWith("-"))
+                    for (String arg : args) {
+                        if (!arg.startsWith("-")) {
                             args2[c++] = arg;
+                        }
+                    }
                     visnow.init(args2);
                 } catch (VNSystemException ex) {
                     Displayer.display(1010101010, ex, null, "Initialization failed.");
@@ -1023,13 +980,11 @@ public class VisNow
 
     }
 
-    public static void mainBlocking(final String[] args)
-    {
+    public static void mainBlocking(final String[] args) {
         mainBlocking(args, true);
     }
 
-    public static void mainBlocking(final String[] args, final boolean showMainFrame)
-    {
+    public static void mainBlocking(final String[] args, final boolean showMainFrame) {
         for (int i = 0; i < args.length; i++) {
             if (args[i].equals("-debug")) {
                 debug = true;
@@ -1062,8 +1017,7 @@ public class VisNow
         visnow.initUserMessages();
     }
 
-    private static void startupInfo()
-    {
+    private static void startupInfo() {
         LOGGER.info("");
         LOGGER.info("");
         LOGGER.info("-------- VisNow startup info --------");
@@ -1145,13 +1099,11 @@ public class VisNow
 
     private long memoryMax = Long.MAX_VALUE;
 
-    private void initMemory()
-    {
+    private void initMemory() {
         memoryMax = getMemoryJVM();
     }
 
-    public static long getMemoryJVM()
-    {
+    public static long getMemoryJVM() {
         long memMax = Long.MAX_VALUE;
 
         RuntimeMXBean RuntimemxBean = ManagementFactory.getRuntimeMXBean();
@@ -1185,8 +1137,7 @@ public class VisNow
         return memMax;
     }
 
-    private static void initJava3D()
-    {
+    private static void initJava3D() {
         LOGGER.info("Initializing Java3D... ");
         try {
             Class cl = Class.forName("javax.media.j3d.VirtualUniverse");
@@ -1237,8 +1188,7 @@ public class VisNow
      *
      * @param subdir subdir of config dir or empty/null for no subdir
      */
-    public static File getConfigDir(String subdir, boolean withVersionSuffix)
-    {
+    public static File getConfigDir(String subdir, boolean withVersionSuffix) {
         String configDirFullPath;
         if (withVersionSuffix) {
             configDirFullPath = System.getProperty("user.home") + File.separator + CONFIG_DIR + File.separator + CONFIG_VERSION;
@@ -1256,16 +1206,14 @@ public class VisNow
     /**
      * Returns config dir (with version suffix).
      */
-    public static File getConfigDir()
-    {
+    public static File getConfigDir() {
         return getConfigDir(null, true);
     }
 
     /**
      * Creates (if does not exist) and returns config dir (with version suffix).
      */
-    public static File makeConfigDir(String subdir, boolean withVersionSuffix) throws IOException
-    {
+    public static File makeConfigDir(String subdir, boolean withVersionSuffix) throws IOException {
         File file = getConfigDir(subdir, withVersionSuffix);
         if (!file.exists()) {
             if (!file.mkdirs()) {
@@ -1275,8 +1223,7 @@ public class VisNow
         return file;
     }
 
-    private static void persistJava3DState(boolean state)
-    {
+    private static void persistJava3DState(boolean state) {
         File file = new File(new File(System.getProperty("user.home")) + File.separator + ".visnow");
         if (!file.exists()) {
             file.mkdir();
@@ -1295,8 +1242,7 @@ public class VisNow
         }
     }
 
-    private static boolean readJava3DPersistedState()
-    {
+    private static boolean readJava3DPersistedState() {
         File file = new File(new File(System.getProperty("user.home")) + File.separator + ".visnow" + File.separator + VisNow.CONFIG_VERSION + File.separator + "j3dinit");
         if (!file.exists()) {
             return false;
@@ -1317,16 +1263,14 @@ public class VisNow
     }
 
     //</editor-fold>
-    public static enum OsType
-    {
+    public static enum OsType {
 
         OS_WINDOWS, OS_LINUX, OS_MAC, OS_SOLARIS, OS_AIX, OS_UNKNOWN
     }
 
     private static OsType osType = null;
 
-    public static OsType getOsType()
-    {
+    public static OsType getOsType() {
         if (osType == null) {
             String osName = System.getProperty("os.name");
             if (osName.startsWith("Windows") || osName.startsWith("windows")) {
@@ -1347,22 +1291,19 @@ public class VisNow
         return osType;
     }
 
-    public static enum CpuArch
-    {
+    public static enum CpuArch {
 
         CPU_X86, CPU_X86_64, CPU_PPC, CPU_PPC_64, CPU_SPARC, CPU_SPARCV9, CPU_OTHER
     }
 
     private static CpuArch jreArch = null;
 
-    public static boolean isJreArch64()
-    {
+    public static boolean isJreArch64() {
         CpuArch arch = getJreArch();
         return (arch == CpuArch.CPU_PPC_64 || arch == CpuArch.CPU_X86_64 || arch == CpuArch.CPU_SPARCV9);
     }
 
-    public static CpuArch getJreArch()
-    {
+    public static CpuArch getJreArch() {
         if (jreArch == null) {
             String arch = System.getProperty("os.arch");
 
@@ -1385,8 +1326,7 @@ public class VisNow
         return jreArch;
     }
 
-    public static String getIconPath()
-    {
+    public static String getIconPath() {
         //return "/pl/edu/icm/visnow/gui/icons/vn.png";
         return "/pl/edu/icm/visnow/gui/icons/big/visnow.png";
     }
@@ -1401,14 +1341,12 @@ public class VisNow
     static final int BOTTOM_TEXT_Y_MARGIN = 10;
     static final Font lowerLineFont = new Font("Dialog", Font.PLAIN, 10);
 
-    private static void renderSplashFrame(float progress, String loadText)
-    {
+    private static void renderSplashFrame(float progress, String loadText) {
         renderSplashFrame(progress, loadText, TITLE + " v" + VERSION, "Interdisciplinary Centre for Mathematical and Computational Modelling, University of Warsaw");
 
     }
 
-    private static void renderSplashFrame(float progress, String loadText, String bottomTextUpperLine, String bottomTextLowerLine)
-    {
+    private static void renderSplashFrame(float progress, String loadText, String bottomTextUpperLine, String bottomTextLowerLine) {
         if (splash == null) {
             return;
         }
@@ -1419,8 +1357,9 @@ public class VisNow
                 return;
             }
 
-            if (!splash.isVisible())
+            if (!splash.isVisible()) {
                 return;
+            }
 
             Rectangle bounds = splash.getBounds();
             Font f = g.getFont();
@@ -1430,27 +1369,27 @@ public class VisNow
             g.setComposite(AlphaComposite.Clear);
             //g.setColor(Color.RED);
             g.fillRect(PROGRESS_TEXT_X_POSITION,
-                       bounds.height - PROGRESS_TEXT_Y_MARGIN - texth - 5,
-                       bounds.width - PROGRESS_TEXT_X_POSITION,
-                       texth + 10);
+                    bounds.height - PROGRESS_TEXT_Y_MARGIN - texth - 5,
+                    bounds.width - PROGRESS_TEXT_X_POSITION,
+                    texth + 10);
 
             g.setFont(lowerLineFont);
             fm = g.getFontMetrics(g.getFont());
             rect = fm.getStringBounds(bottomTextLowerLine, g);
             int lowerLineTextHeight = (int) Math.ceil(rect.getHeight());
             g.fillRect(BOTTOM_TEXT_X_MARGIN,
-                       bounds.height - BOTTOM_TEXT_Y_MARGIN - lowerLineTextHeight - 5,
-                       bounds.width - BOTTOM_TEXT_X_MARGIN,
-                       lowerLineTextHeight + 10);
+                    bounds.height - BOTTOM_TEXT_Y_MARGIN - lowerLineTextHeight - 5,
+                    bounds.width - BOTTOM_TEXT_X_MARGIN,
+                    lowerLineTextHeight + 10);
 
             g.setFont(f);
             fm = g.getFontMetrics(g.getFont());
             rect = fm.getStringBounds(bottomTextUpperLine, g);
             texth = (int) Math.ceil(rect.getHeight());
             g.fillRect(BOTTOM_TEXT_X_MARGIN,
-                       bounds.height - lowerLineTextHeight - BOTTOM_TEXT_Y_MARGIN - texth - 5,
-                       bounds.width - BOTTOM_TEXT_X_MARGIN,
-                       lowerLineTextHeight + 10);
+                    bounds.height - lowerLineTextHeight - BOTTOM_TEXT_Y_MARGIN - texth - 5,
+                    bounds.width - BOTTOM_TEXT_X_MARGIN,
+                    lowerLineTextHeight + 10);
 
             g.setPaintMode();
             //        g.setColor(Color.BLACK);
@@ -1464,20 +1403,20 @@ public class VisNow
             //        g.setColor(Color.BLACK);
             g.setColor(new Color(0, 150, 100));
             g.drawRect(PROGRESS_BAR_X_MARGIN,
-                       bounds.height - PROGRESS_BAR_Y_MARGIN,
-                       bounds.width - PROGRESS_BAR_X_MARGIN,
-                       PROGRESS_BAR_HEIGHT);
+                    bounds.height - PROGRESS_BAR_Y_MARGIN,
+                    bounds.width - PROGRESS_BAR_X_MARGIN,
+                    PROGRESS_BAR_HEIGHT);
             int progressWidth = bounds.width - 2 * PROGRESS_BAR_X_MARGIN;
             int done = (int) (progressWidth * progress);
             g.fillRect(PROGRESS_BAR_X_MARGIN,
-                       bounds.height - PROGRESS_BAR_Y_MARGIN,
-                       PROGRESS_BAR_X_MARGIN + done,
-                       PROGRESS_BAR_HEIGHT);
+                    bounds.height - PROGRESS_BAR_Y_MARGIN,
+                    PROGRESS_BAR_X_MARGIN + done,
+                    PROGRESS_BAR_HEIGHT);
             if (progress >= 1.0f) {
                 g.fillRect(PROGRESS_BAR_X_MARGIN,
-                           bounds.height - PROGRESS_BAR_Y_MARGIN,
-                           bounds.width - PROGRESS_BAR_X_MARGIN,
-                           PROGRESS_BAR_HEIGHT);
+                        bounds.height - PROGRESS_BAR_Y_MARGIN,
+                        bounds.width - PROGRESS_BAR_X_MARGIN,
+                        PROGRESS_BAR_HEIGHT);
             }
 
             splash.update();
@@ -1486,23 +1425,23 @@ public class VisNow
     }
 
     //</editor-fold>
-    public static int availableProcessors()
-    {
-        if (visnow == null)
+    public static int availableProcessors() {
+        if (visnow == null) {
             return Runtime.getRuntime().availableProcessors();
+        }
         return VisNow.get().getMainConfig().getNAvailableThreads();
     }
-    
+
     public static String javaVersionString() {
         return System.getProperty("java.version");
     }
-    
+
     public static int getJavaVersion() {
         String jv = System.getProperty("java.version");
         jv = jv.substring(0, 5);
         int jVersion0 = 0;
         int jVersion1 = 0;
-        int jVersion2 = 0;        
+        int jVersion2 = 0;
         jVersion0 = Integer.parseInt(jv.substring(0, 1));
         jVersion1 = Integer.parseInt(jv.substring(2, 3));
         jVersion2 = Integer.parseInt(jv.substring(4, 5));
@@ -1512,7 +1451,7 @@ public class VisNow
     public static String getJava3DVersionString() {
         return (String) javax.media.j3d.VirtualUniverse.getProperties().get("j3d.version");
     }
-    
+
     public static int getJava3DVersion() {
         Map<String, Object> vuMap = javax.media.j3d.VirtualUniverse.getProperties();
         String j3dVersion = (String) vuMap.get("j3d.version");
@@ -1525,25 +1464,20 @@ public class VisNow
         j3dVersion2 = Integer.parseInt(j3dVersion.substring(4, 5));
         return j3dVersion1;
     }
-    
 
-    public int getPerformance()
-    {
+    public int getPerformance() {
         return performance;
     }
 
-    public void setPerformance(int performance)
-    {
+    public void setPerformance(int performance) {
         VisNow.performance = performance;
     }
 
-    public int getDefaultColorMap()
-    {
+    public int getDefaultColorMap() {
         return VisNow.get().getMainConfig().getDefaultColorMap();
     }
 
-    public void setDefaultColorMap(int n)
-    {
+    public void setDefaultColorMap(int n) {
         VisNow.defaultColorMap = n;
     }
 
@@ -1553,24 +1487,22 @@ public class VisNow
      * <p>
      * @return The answer.
      */
-    public static boolean hasCudaDevice()
-    {
+    public static boolean hasCudaDevice() {
         return getCudaDevice() >= 0;
     }
 
     /**
      * Method, that returns CUDA device, that can be used for computation.
      * <p>
-     * @return The device (device ordinal) available for computation. If there
-     *         is no such device, -1 is returned.
+     * @return The device (device ordinal) available for computation. If there is no such device, -1 is returned.
      */
-    public static int getCudaDevice()
-    {
+    public static int getCudaDevice() {
         final String JCUDA_LIBRARY_STRING = "JCuda-0.6.0";
         final int NO_DEVICE = -1;
 
-        if (!isNativeLibraryLoaded(JCUDA_LIBRARY_STRING))
+        if (!isNativeLibraryLoaded(JCUDA_LIBRARY_STRING)) {
             return NO_DEVICE;
+        }
 
         JCudaDriver.setExceptionsEnabled(true);
         try {
@@ -1617,13 +1549,13 @@ public class VisNow
      * <p>
      * @return The String.
      */
-    private static String createString(byte bytes[])
-    {
+    private static String createString(byte bytes[]) {
         StringBuilder sb = new StringBuilder();
         for (int i = 0; i < bytes.length; i++) {
             char c = (char) bytes[i];
-            if (c == 0)
+            if (c == 0) {
                 break;
+            }
             sb.append(c);
         }
         return sb.toString();
@@ -1633,40 +1565,34 @@ public class VisNow
     /**
      * Mock for VisNow main class to have ability of testing different components that need VN config.
      */
-    public static void mockVisNow()
-    {
+    public static void mockVisNow() {
         visnow = new VisNow();
         visnow.jarPath = findJarPath();
         visnow.initConfig();
     }
 
-    private class VisNowExceptionHandler implements Thread.UncaughtExceptionHandler
-    {
+    private class VisNowExceptionHandler implements Thread.UncaughtExceptionHandler {
 
         @Override
-        public void uncaughtException(Thread t, Throwable e)
-        {
+        public void uncaughtException(Thread t, Throwable e) {
             LOGGER.error("Uncaught exception occurred in thread " + t, e);
             userMessageSend(null, "Uncaught exception occurred in thread " + t, "See log for details", Level.ERROR);
         }
 
     }
 
-    private class VisNowThreadFactory implements ThreadFactory
-    {
+    private class VisNowThreadFactory implements ThreadFactory {
 
         private final ThreadFactory defaultFactory = Executors.defaultThreadFactory();
 
         private final Thread.UncaughtExceptionHandler handler;
 
-        VisNowThreadFactory(Thread.UncaughtExceptionHandler handler)
-        {
+        VisNowThreadFactory(Thread.UncaughtExceptionHandler handler) {
             this.handler = handler;
         }
 
         @Override
-        public Thread newThread(Runnable r)
-        {
+        public Thread newThread(Runnable r) {
             Thread t = defaultFactory.newThread(r);
             t.setUncaughtExceptionHandler(handler);
             return t;
