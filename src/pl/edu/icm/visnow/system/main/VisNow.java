@@ -467,11 +467,12 @@ public class VisNow {
 
         boolean isLinux = (getOsType() == OsType.OS_LINUX);
         boolean isWindows = (getOsType() == OsType.OS_WINDOWS);
+        boolean isMac = (getOsType() == OsType.OS_MAC);
         boolean is64 = VisNow.isJreArch64();
         String sep = File.separator;
 
-        if (!isLinux && !isWindows) {
-            LOGGER.warn("    native libraries not found (you should use Linux or Windows)");
+        if (!isLinux && !isWindows && !isMac) {
+            LOGGER.warn("    native libraries not found (you should use Linux, Windows on macOS)");
             return;
         }
 
@@ -493,7 +494,16 @@ public class VisNow {
             } else {
                 libDir += sep + "x86";
             }
-        } else if (isWindows && (new File(libDir + sep + "windows")).exists()) {
+        }
+        else if (isMac && (new File(libDir + sep + "macOS")).exists()) {
+            libDir += sep + "macOS";
+            if (is64) {
+                libDir += sep + "x86_64";
+            } else {
+                libDir += sep + "x86";
+            }
+        }
+        else if (isWindows && (new File(libDir + sep + "windows")).exists()) {
             libDir += sep + "windows";
             if (is64) {
                 libDir += sep + "win64";
@@ -511,7 +521,11 @@ public class VisNow {
         String string = "    Loading native shared library for ";
         if (isLinux) {
             string += "Linux ";
-        } else if (isWindows) {
+        }
+        else if (isMac) {
+            string += "macOS ";
+        }
+        else if (isWindows) {
             string += "Windows ";
         }
 
@@ -563,7 +577,7 @@ public class VisNow {
                 String[] libraryFiles = libF.list(new FilenameFilter() {
                     @Override
                     public boolean accept(File dir, String name) {
-                        return (name.toLowerCase().endsWith(".dll") || name.toLowerCase().endsWith(".so"));
+                        return (name.toLowerCase().endsWith(".dll") || name.toLowerCase().endsWith(".so") || name.toLowerCase().endsWith(".dylib"));
                     }
                 });
                 for (String libToRead : libraryFiles) {
@@ -572,6 +586,8 @@ public class VisNow {
                     }
                     if (libToRead.endsWith(".so")) {
                         libToRead = libToRead.substring(0, libToRead.lastIndexOf(".so"));
+                    } else if (libToRead.endsWith(".dylib")) {
+                        libToRead = libToRead.substring(0, libToRead.lastIndexOf(".dylib"));
                     } else if (libToRead.endsWith(".dll")) {
                         libToRead = libToRead.substring(0, libToRead.lastIndexOf(".dll"));
                     }
