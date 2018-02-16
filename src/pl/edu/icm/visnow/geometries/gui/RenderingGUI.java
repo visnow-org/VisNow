@@ -956,7 +956,17 @@ public class RenderingGUI extends javax.swing.JPanel
                                               PolygonAttributes.CULL_BACK,
                                               PolygonAttributes.CULL_FRONT
     };
+    
+    public void setShadingMode(int shading)
+    {
+        surfaceModeCombo.setSelectedIndex(shading);
+    }
 
+    public void setCullMode(int cullFace)
+    {
+        faceButton.setState(cullFace);
+    }
+    
     private void faceButtonActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_faceButtonActionPerformed
     {//GEN-HEADEREND:event_faceButtonActionPerformed
         renderingParams.setCullMode(cullChoices[faceButton.getState()]);

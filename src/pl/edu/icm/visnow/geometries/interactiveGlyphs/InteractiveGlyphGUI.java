@@ -622,6 +622,7 @@ public class InteractiveGlyphGUI extends javax.swing.JPanel
         glyphScaleSlider.setValue(60);
         params.setActive(true);
         params.setScale(scaleFactor);
+        params.setRadius(scaleFactor * (float)Math.exp((radiusSlider.getValue() - 60) / 20.f));
     }
     
     public void clearRotationRollers()

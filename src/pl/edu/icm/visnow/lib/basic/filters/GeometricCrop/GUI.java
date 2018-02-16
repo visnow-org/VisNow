@@ -38,7 +38,6 @@ package pl.edu.icm.visnow.lib.basic.filters.GeometricCrop;
 
 
 import java.awt.BorderLayout;
-import java.awt.Color;
 import javax.swing.JPanel;
 import pl.edu.icm.visnow.engine.core.Parameters;
 import static pl.edu.icm.visnow.geometries.interactiveGlyphs.InteractiveGlyph.GlyphType.*;
@@ -89,14 +88,10 @@ public class GUI extends javax.swing.JPanel
         fullyCleanButton = new javax.swing.JRadioButton();
         jLabel1 = new javax.swing.JLabel();
         runButton = new pl.edu.icm.visnow.gui.widgets.RunButton();
-        glyph3DPanel = new javax.swing.JPanel();
+        selectionTypePanel = new javax.swing.JPanel();
         boxButton = new javax.swing.JRadioButton();
         cmpButton1 = new javax.swing.JRadioButton();
         sphereButton = new javax.swing.JRadioButton();
-        glyph2DPanel = new javax.swing.JPanel();
-        rectButton = new javax.swing.JRadioButton();
-        cmpButton2 = new javax.swing.JRadioButton();
-        circleButton = new javax.swing.JRadioButton();
         componentControlPanel = new javax.swing.JPanel();
         componentSubrangeUI = new pl.edu.icm.visnow.lib.gui.ComponentBasedUI.range.ComponentSubrangeUI();
         jPanel2 = new javax.swing.JPanel();
@@ -237,10 +232,10 @@ public class GUI extends javax.swing.JPanel
         add(jPanel1, gridBagConstraints);
 
         runButton.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener() {
-            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt) {
-            }
             public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt) {
                 runButtonUserChangeAction(evt);
+            }
+            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt) {
             }
         });
         gridBagConstraints = new java.awt.GridBagConstraints();
@@ -251,7 +246,7 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.anchor = java.awt.GridBagConstraints.EAST;
         add(runButton, gridBagConstraints);
 
-        glyph3DPanel.setLayout(new java.awt.GridLayout(2, 0));
+        selectionTypePanel.setLayout(new java.awt.GridLayout(2, 0));
 
         buttonGroup1.add(boxButton);
         boxButton.setText("box");
@@ -260,7 +255,7 @@ public class GUI extends javax.swing.JPanel
                 boxButtonActionPerformed(evt);
             }
         });
-        glyph3DPanel.add(boxButton);
+        selectionTypePanel.add(boxButton);
 
         buttonGroup1.add(cmpButton1);
         cmpButton1.setText("component");
@@ -269,7 +264,7 @@ public class GUI extends javax.swing.JPanel
                 cmpButton1ActionPerformed(evt);
             }
         });
-        glyph3DPanel.add(cmpButton1);
+        selectionTypePanel.add(cmpButton1);
 
         buttonGroup1.add(sphereButton);
         sphereButton.setText("sphere");
@@ -279,50 +274,13 @@ public class GUI extends javax.swing.JPanel
                 sphereButtonActionPerformed(evt);
             }
         });
-        glyph3DPanel.add(sphereButton);
+        selectionTypePanel.add(sphereButton);
 
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
         gridBagConstraints.gridy = 0;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        add(glyph3DPanel, gridBagConstraints);
-
-        glyph2DPanel.setLayout(new java.awt.GridLayout(2, 0));
-
-        buttonGroup1.add(rectButton);
-        rectButton.setSelected(true);
-        rectButton.setText("rectangle");
-        rectButton.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                rectButtonActionPerformed(evt);
-            }
-        });
-        glyph2DPanel.add(rectButton);
-
-        buttonGroup1.add(cmpButton2);
-        cmpButton2.setText("component");
-        cmpButton2.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                cmpButton2ActionPerformed(evt);
-            }
-        });
-        glyph2DPanel.add(cmpButton2);
-
-        buttonGroup1.add(circleButton);
-        circleButton.setText("circle");
-        circleButton.setActionCommand("<html>create point cells <p>from orphaned nodes</html>");
-        circleButton.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                circleButtonActionPerformed(evt);
-            }
-        });
-        glyph2DPanel.add(circleButton);
-
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 0;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        add(glyph2DPanel, gridBagConstraints);
+        add(selectionTypePanel, gridBagConstraints);
 
         componentControlPanel.setLayout(new java.awt.GridBagLayout());
         gridBagConstraints = new java.awt.GridBagConstraints();
@@ -397,19 +355,6 @@ public class GUI extends javax.swing.JPanel
         depth();
     }//GEN-LAST:event_fullyCleanButtonActionPerformed
 
-    private void rectButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_rectButtonActionPerformed
-        geometryType();
-    }//GEN-LAST:event_rectButtonActionPerformed
-
-    private void circleButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_circleButtonActionPerformed
-        geometryType();
-    }//GEN-LAST:event_circleButtonActionPerformed
-
-    private void cmpButton2ActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_cmpButton2ActionPerformed
-    {//GEN-HEADEREND:event_cmpButton2ActionPerformed
-        geometryType();
-    }//GEN-LAST:event_cmpButton2ActionPerformed
-
     private void cmpButton1ActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_cmpButton1ActionPerformed
     {//GEN-HEADEREND:event_cmpButton1ActionPerformed
         geometryType();
@@ -433,15 +378,10 @@ public class GUI extends javax.swing.JPanel
     private void geometryType()
     {
         if (boxButton.isSelected())
-            parameters.set(TYPE, BOX);
+            parameters.set(TYPE, trueNSpace == 3 ? BOX : RECTANGLE);
         if (sphereButton.isSelected())
-            parameters.set(TYPE, SPHERE);
-        if (rectButton.isSelected())
-            parameters.set(TYPE, RECTANGLE);
-        if (circleButton.isSelected())
-            parameters.set(TYPE, CIRCLE);
-        parameters.set(GEOMETRIC, !cmpButton1.isSelected() && 
-                                  !cmpButton2.isSelected());
+            parameters.set(TYPE, trueNSpace == 3 ? SPHERE : CIRCLE);
+        parameters.set(GEOMETRIC, !cmpButton1.isSelected());
         geometryControlPanel.setVisible(parameters.get(GEOMETRIC));
         componentControlPanel.setVisible(!parameters.get(GEOMETRIC));
         armRunButton();
@@ -472,10 +412,15 @@ public class GUI extends javax.swing.JPanel
     void setInFieldTrueNSpace(int trueNSpace)
     {
         this.trueNSpace = trueNSpace;
-        glyph2DPanel.setVisible(trueNSpace == 2);
-        glyph3DPanel.setVisible(trueNSpace != 2);
-        rectButton.setSelected(trueNSpace == 2);
-        boxButton.setSelected(trueNSpace != 2);
+        if (trueNSpace == 3) {
+            boxButton.setText("box");
+            sphereButton.setText("sphere");
+        }
+        else {
+            boxButton.setText("rectangle");
+            sphereButton.setText("circle");
+        }
+        geometryType();
     }
     
     void addUI(JPanel ui)
@@ -511,17 +456,13 @@ public class GUI extends javax.swing.JPanel
     private javax.swing.ButtonGroup buttonGroup1;
     private javax.swing.ButtonGroup buttonGroup2;
     private javax.swing.ButtonGroup buttonGroup3;
-    private javax.swing.JRadioButton circleButton;
     private javax.swing.JRadioButton cmpButton1;
-    private javax.swing.JRadioButton cmpButton2;
     private javax.swing.JPanel componentControlPanel;
     private pl.edu.icm.visnow.lib.gui.ComponentBasedUI.range.ComponentSubrangeUI componentSubrangeUI;
     private javax.swing.JRadioButton fullyCleanButton;
     private javax.swing.JRadioButton fullyInButton;
     private javax.swing.JRadioButton fullyOutButton;
     private javax.swing.JPanel geometryControlPanel;
-    private javax.swing.JPanel glyph2DPanel;
-    private javax.swing.JPanel glyph3DPanel;
     private javax.swing.JRadioButton inButton;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JPanel jPanel1;
@@ -529,8 +470,8 @@ public class GUI extends javax.swing.JPanel
     private javax.swing.JPanel jPanel3;
     private javax.swing.JRadioButton maskButton;
     private javax.swing.JRadioButton outButton;
-    private javax.swing.JRadioButton rectButton;
     private pl.edu.icm.visnow.gui.widgets.RunButton runButton;
+    private javax.swing.JPanel selectionTypePanel;
     private javax.swing.JRadioButton sphereButton;
     // End of variables declaration//GEN-END:variables
 

@@ -230,12 +230,8 @@ public class GeometricCrop extends OutFieldVisualizationModule
             }
             computeUI.disarmRunButton();
             prepareOutputGeometry();
-            renderingParams.setShadingMode(RenderingParams.FLAT_SHADED);
-            renderingParams.setCullMode(0);
-            for (PresentationParams csParams : presentationParams.getChildrenParams()) {
-                csParams.getRenderingParams().setShadingMode(RenderingParams.FLAT_SHADED);
-                csParams.getRenderingParams().setCullMode(0);
-            }
+            ui.getPresentationGUI().getRenderingGUI().setCullMode(0);
+            ui.getPresentationGUI().getRenderingGUI().setShadingMode(1);
             show();
             outObj.addNode(glyph);
         }
