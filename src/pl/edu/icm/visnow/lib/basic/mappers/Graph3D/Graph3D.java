@@ -40,17 +40,18 @@
 
 package pl.edu.icm.visnow.lib.basic.mappers.Graph3D;
 
-import java.util.Arrays;
 import pl.edu.icm.jscic.RegularField;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
 import pl.edu.icm.visnow.engine.core.InputEgg;
 import pl.edu.icm.visnow.engine.core.OutputEgg;
 import pl.edu.icm.visnow.lib.templates.visualization.modules.OutFieldVisualizationModule;
-import pl.edu.icm.visnow.lib.types.VNRegularField;
 import pl.edu.icm.visnow.lib.utils.SwingInstancer;
 import static org.apache.commons.math3.util.FastMath.*;
+import pl.edu.icm.jlargearrays.LargeArrayUtils;
 import pl.edu.icm.jlargearrays.LogicLargeArray;
-import pl.edu.icm.jscic.RegularFieldSchema;
+import pl.edu.icm.jscic.Field;
+import pl.edu.icm.jscic.FieldSchema;
+import pl.edu.icm.jscic.IrregularField;
 import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.jscic.dataarrays.DataArraySchema.DataOutsideRange;
 import pl.edu.icm.jscic.utils.VectorMath;
@@ -58,6 +59,7 @@ import pl.edu.icm.visnow.engine.core.Parameter;
 import pl.edu.icm.visnow.engine.core.ParameterChangeListener;
 import pl.edu.icm.visnow.engine.core.Parameters;
 import static pl.edu.icm.visnow.lib.basic.mappers.Graph3D.Graph3DShared.*;
+import pl.edu.icm.visnow.lib.types.VNField;
 
 /**
  * @author Krzysztof S. Nowinski (know@icm.edu.pl)
@@ -68,7 +70,8 @@ public class Graph3D extends OutFieldVisualizationModule
 {
 
     private GUI computeUI = null;
-    private RegularField inField = null;
+    private Field inField = null;
+    private RegularField inRegularField = null;
     public static InputEgg[] inputEggs = null;
     public static OutputEgg[] outputEggs = null;
 
@@ -81,7 +84,7 @@ public class Graph3D extends OutFieldVisualizationModule
             public void parameterChanged(String name)
             {
                 if (parameters.get(ADJUSTING)) {
-                    update(parameters);
+                    updateOutputField(parameters);
                     regularFieldGeometry.updateDataMap();
                     regularFieldGeometry.updateCoords();
                 } else
@@ -90,6 +93,7 @@ public class Graph3D extends OutFieldVisualizationModule
         });
         SwingInstancer.swingRunAndWait(new Runnable()
         {
+            @Override
             public void run()
             {
                 computeUI = new GUI();
@@ -119,11 +123,17 @@ public class Graph3D extends OutFieldVisualizationModule
     {
         if (resetParameters) {
             parameters.setParameterActive(false);
-            parameters.set(META_FIELD_IS_AFFINE_XYZ, inField.isAffineXYZ(false));
-            parameters.set(META_FIELD_SCHEMA, inField.getSchema());
+            if (inField instanceof RegularField) {
+                parameters.set(META_FIELD_IS_AFFINE_XYZ, inRegularField.isAffineXYZ(false));
+                parameters.set(META_FIELD_SCHEMA, inRegularField.getSchema());
+            }
+            else {
+                parameters.set(META_FIELD_IS_AFFINE_XYZ, false);
+                parameters.set(META_FIELD_SCHEMA, ((IrregularField)inField).getSchema());
+            }
 
             float[] scale = parameters.get(SCALE);
-            float[] smartValues = Graph3D.getSmartScale(inField.getSchema(), parameters.get(COMPONENT));
+            float[] smartValues = Graph3D.getSmartScale(inRegularField.getSchema(), parameters.get(COMPONENT));
             //validate
             boolean validate = scale[1] < smartValues[0] || scale[1] > smartValues[2];
             //threshold used when graph scale is too close to scale range
@@ -142,92 +152,146 @@ public class Graph3D extends OutFieldVisualizationModule
     {
         computeUI.updateGUI(clonedParameterProxy, resetFully);
     }
-
-    public void update(Parameters p)
+    
+    private FloatLargeArray coords;
+    private FloatLargeArray normals;
+    private DataArray mappedComponent;
+    private int vlen;
+    private LogicLargeArray mask;
+    private DataOutsideRange outRange;
+    private double dMin;
+    private double dMax;
+    private float scale;
+             
+    private void createOutputField() 
     {
-        boolean newCoords = false;
-        FloatLargeArray coords;
-        if (inField == null || inField.getDims() == null || inField.getDims().length != 2) {
-            return;
-        }
+        outField = inField.cloneShallow();
+        if (outField instanceof RegularField) 
+            outRegularField = (RegularField) outField;
+        coords = new FloatLargeArray(3 * outField.getNNodes());
+        outField.setCurrentCoords(coords);
+        if (inField.hasCoords()) 
+            normals = inField.getNormals();
+        if (inField.hasMask()) 
+            mask = inField.getCurrentMask().clone();
+        else
+            mask = new LogicLargeArray(inField.getNNodes(), (byte) 1);
+        outField.setCurrentMask(mask);
+    }
+
+    public void updateOutputField(Parameters p)
+    {
         int mapComponent = p.get(COMPONENT);
-        if (mapComponent < 0 || mapComponent >= inField.getNComponents()) {
+        if (mapComponent < 0 || mapComponent >= inField.getNComponents() ||
+            !inField.getComponent(mapComponent).isNumeric()) 
             return;
+        mappedComponent = inField.getComponent(mapComponent);
+        vlen = mappedComponent.getVectorLength();
+        scale = p.get(SCALE)[1];
+        
+        outRange = mappedComponent.processDataOutsideRange();
+        dMin = mappedComponent.getPreferredMinValue();
+        dMax = mappedComponent.getPreferredMaxValue();
+        
+        if (inField instanceof RegularField)
+            updateRegularField(p);
+        else
+            updateIrregularField(p);
+            
+    }
+    
+    public void updateIrregularField(Parameters p)
+    {
+        FloatLargeArray c = inField.getCurrentCoords();
+        LargeArrayUtils.arraycopy(c, 0, coords, 0, c.length());
+        for (long i = 0, k = 2; i < inField.getNNodes(); i++, k += 3) {
+            float[] u = mappedComponent.getFloatElement(i);
+            float v = 0;
+            if (vlen == 1)
+                v = u[0];
+            else {
+                for (int l = 0; l < vlen; l++) 
+                    v += u[l] * u[l];
+                v = (float)Math.sqrt(v);
+            }
+            if (outRange == DataOutsideRange.MASK_OUT && (v < dMin || v > dMax))
+            {
+                mask.setBoolean(k, false);
+            }
+            if (outRange == DataOutsideRange.CLAMP) 
+                v = (float)Math.max(dMin, Math.min(v, dMax));
+            coords.setFloat(k, scale * v);
         }
         
-        DataArray mappedComponent = inField.getComponent(mapComponent);
-        if (mappedComponent.getVectorLength() != 1) {
+    }
+
+    public void updateRegularField(Parameters p)
+    {
+        if (inRegularField == null || inRegularField.getDims() == null || 
+            inRegularField.getDims().length != 2) 
             return;
-        }
-        long[] dims = inField.getLDims();
-        if (outRegularField != null && outRegularField.getCurrentCoords() != null) {
-            for (int i = 0; i < dims.length; i++) {
-                if (dims[i] != outRegularField.getDims()[i]) {
-                    newCoords = true;
-                    break;
-                }
-            }
-        }
-
-        if (outRegularField == null || outRegularField.getCurrentCoords() == null || newCoords) {
-            outRegularField = new RegularField(dims);
-            coords = new FloatLargeArray(3 * dims[0] * dims[1]);
-        } else {
-            coords = outRegularField.getCurrentCoords();
-        }
-        for (int i = 0; i < inField.getNComponents(); i++) {
-            outRegularField.setComponent(inField.getComponent(i).cloneShallow(), i);
-        }
-
-        if (inField.getCurrentCoords() == null) {
+        int[] dims = inRegularField.getDims();
+        
+        if (inRegularField.getCurrentCoords() == null) {
             float[] h = new float[3];
-            float[][] affine = inField.getAffine();
+            float[][] affine = inRegularField.getAffine();
             h[0] = affine[0][1] * affine[1][2] - affine[0][2] * affine[1][1];
             h[1] = affine[0][2] * affine[1][0] - affine[0][0] * affine[1][2];
             h[2] = affine[0][0] * affine[1][1] - affine[0][1] * affine[1][0];
             float r = (float) (sqrt(h[0] * h[0] + h[1] * h[1] + h[2] * h[2]));
             for (int i = 0; i < h.length; i++)
-                h[i] *= p.get(SCALE)[1] / r;
+                h[i] *= scale / r;
             for (long i = 0, k = 0; i < dims[1]; i++) {
                 FloatLargeArray d = mappedComponent.getCurrent1DFloatSlice(i * dims[0], dims[0], 1);
-                for (long j = 0; j < dims[0]; j++)
+                for (long j = 0; j < dims[0]; j++) {
+                    float v = 0;
+                    if (vlen == 1)
+                        v = d.get(j);
+                    else {
+                        for (int l = 0; l < vlen; l++) 
+                            v += d.get(vlen * j + l) * d.get(vlen * j + l);
+                        v = (float)Math.sqrt(v);
+                    }
+                    if (outRange == DataOutsideRange.MASK_OUT && (v < dMin || v > dMax))
+                    {
+                        mask.setBoolean(k, false);
+                        continue;
+                    }
+                    if (outRange == DataOutsideRange.CLAMP) 
+                        v = (float)Math.max(dMin, Math.min(v, dMax));
                     for (int l = 0; l < 3; l++, k++)
-                        coords.setFloat(k, affine[3][l] + i * affine[1][l] + j * affine[0][l] + h[l] * d.getFloat(j));
+                        coords.setFloat(k, affine[3][l] + i * affine[1][l] + j * affine[0][l] + h[l] * v);
+                }
             }
         } else {
-            FloatLargeArray c = inField.getCurrentCoords();
-            FloatLargeArray z = inField.getNormals();
+            FloatLargeArray c = inRegularField.getCurrentCoords();
             for (int i = 0, k = 0; i < dims[1]; i++) {
-                FloatLargeArray d = inField.getComponent(mapComponent).getCurrent1DFloatSlice(i * dims[0], dims[0], 1);
-                for (int j = 0; j < dims[0]; j++)
+                FloatLargeArray d = mappedComponent.getCurrent1DFloatSlice(i * dims[0], dims[0], 1);
+                for (int j = 0; j < dims[0]; j++) {
+                    float v = 0;
+                    if (vlen == 1)
+                        v = d.get(j);
+                    else {
+                        for (int l = 0; l < vlen; l++) 
+                            v += d.get(vlen * j + l) * d.get(vlen * j + l);
+                        v = (float)Math.sqrt(v);
+                    }
+                    if (outRange == DataOutsideRange.MASK_OUT && (v < dMin || v > dMax))
+                    {
+                        mask.setBoolean(k, false);
+                    }
+                    if (outRange == DataOutsideRange.CLAMP) 
+                        v = (float)Math.max(dMin, Math.min(v, dMax));
                     for (int l = 0; l < 3; l++, k++)
-                        coords.setFloat(k, c.getFloat(k) + p.get(SCALE)[1] * z.getFloat(k) * d.getFloat(j));
+                        coords.setFloat(k, c.get(k) + scale * normals.getFloat(k) * v);
+                }
             }
         }
-        if (inField.hasMask() || mappedComponent.processDataOutsideRange() == DataOutsideRange.MASK_OUT) {
-             LogicLargeArray mask;
-             if (inField.hasMask())
-                 mask = inField.getCurrentMask().clone();
-             else 
-                 mask = new LogicLargeArray(inField.getNNodes(), (byte)1);
-             if (mappedComponent.processDataOutsideRange() == DataOutsideRange.MASK_OUT) {
-                 double dMin = mappedComponent.getPreferredMinValue();
-                 double dMax = mappedComponent.getPreferredMaxValue();
-                 for (int i = 0, k = 0; i < dims[1]; i++) {
-                    FloatLargeArray d = inField.getComponent(mapComponent).getCurrent1DFloatSlice(i * dims[0], dims[0], 1);
-                    for (int j = 0; j < dims[0]; j++, k++)
-                        if (d.getFloat(j) < dMin || d.getFloat(j) > dMax)
-                            mask.setBoolean(k, false);
-                 }
-             }
-             outRegularField.setCurrentMask(mask);
-        }
-        outRegularField.setCurrentCoords(coords);
-        outRegularField.setPreferredExtents(outRegularField.getExtents());
-        if (p.get(Z_FROM_DATA) && inField.isAffineXYZ(false)) {
+        outField.updatePreferredExtents(true);
+        if (p.get(Z_FROM_DATA) && inRegularField.isAffineXYZ(false)) {
             //find which axis is "3D"?
-            float[] v0 = inField.getAffine()[0];
-            float[] v1 = inField.getAffine()[1];
+            float[] v0 = inRegularField.getAffine()[0];
+            float[] v1 = inRegularField.getAffine()[1];
             float[] v2 = VectorMath.crossProduct(v0, v1, false);
             float ax = VectorMath.vectorAngle(v2, new float[]{1.0f, 0.0f, 0.0f}, false);
             if (ax >= Math.PI / 2.0) {
@@ -258,10 +322,10 @@ public class Graph3D extends OutFieldVisualizationModule
             float[][] exts = outRegularField.getPreferredExtents();
             for (int i = 0; i < 2; i++)
                 System.arraycopy(exts[i], 0, phExts[i], 0, 3);
-            phExts[0][axis3] = (float) inField.getComponent(mapComponent).getPreferredPhysMinValue();
-            phExts[1][axis3] = (float) inField.getComponent(mapComponent).getPreferredPhysMaxValue();
+            phExts[0][axis3] = (float) mappedComponent.getPreferredPhysMinValue();
+            phExts[1][axis3] = (float) mappedComponent.getPreferredPhysMaxValue();
             outRegularField.setPreferredExtents(exts, phExts);
-            String[] inCoordNames = inField.getAxesNames();
+            String[] inCoordNames = inRegularField.getAxesNames();
             String[] outCoordNames = new String[3];
 
             outCoordNames[0] = (inCoordNames == null || inCoordNames.length < 1 || inCoordNames[0] == null ||
@@ -273,11 +337,11 @@ public class Graph3D extends OutFieldVisualizationModule
             outCoordNames[2] = (inCoordNames == null || inCoordNames.length < 3 || inCoordNames[2] == null ||
                 inCoordNames[2].startsWith("__coord"))
                 ? "z" : inCoordNames[2];
-            outCoordNames[axis3] = inField.getComponent(mapComponent).getName();
+            outCoordNames[axis3] = mappedComponent.getName();
 
-            String u = inField.getComponent(mapComponent).getUnit();
+            String u = mappedComponent.getUnit();
             if (u != null && !u.isEmpty())
-                outCoordNames[axis3] = inField.getComponent(mapComponent).getName() + "[" + u + "]";
+                outCoordNames[axis3] = mappedComponent.getName() + "[" + u + "]";
             outRegularField.setAxesNames(outCoordNames);
         } else {
             outRegularField.setAxesNames(null);
@@ -293,7 +357,7 @@ public class Graph3D extends OutFieldVisualizationModule
      *
      * @return
      */
-    public static float[] getSmartScale(RegularFieldSchema fieldSchema, int componentNumber)
+    public static float[] getSmartScale(FieldSchema fieldSchema, int componentNumber)
     {
         if (fieldSchema == null) {
             return null;
@@ -315,18 +379,22 @@ public class Graph3D extends OutFieldVisualizationModule
     {
 
         if (getInputFirstValue("inField") != null) {
-            RegularField newInField = ((VNRegularField) getInputFirstValue("inField")).getField();
-            boolean isDifferentField = !isFromVNA() && (inField == null || !Arrays.equals(inField.getDims(), newInField.getDims()));
+            Field newInField = ((VNField) getInputFirstValue("inField")).getField();
+            boolean isDifferentField = !isFromVNA() && (inField == null || inField != newInField);
             inField = newInField;
 
+            if (inField instanceof RegularField) 
+                inRegularField = (RegularField)inField;
+            if (isDifferentField)
+                createOutputField();
             Parameters p;
             synchronized (parameters) {
                 validateParamsAndSetSmart(isDifferentField);
                 p = parameters.getReadOnlyClone();
             }
             notifyGUIs(p, isFromVNA() || isDifferentField, false);
-            update(p);
-            setOutputValue("outField", new VNRegularField(outRegularField));
+            updateOutputField(p);
+            setOutputValue("outField", new VNField(outField));
             prepareOutputGeometry();
             show();
         }

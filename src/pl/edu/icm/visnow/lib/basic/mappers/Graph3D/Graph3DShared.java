@@ -38,7 +38,7 @@
 //</editor-fold>
 package pl.edu.icm.visnow.lib.basic.mappers.Graph3D;
 
-import pl.edu.icm.jscic.RegularFieldSchema;
+import pl.edu.icm.jscic.FieldSchema;
 import pl.edu.icm.visnow.engine.core.ParameterName;
 
 /**
@@ -56,6 +56,6 @@ public class Graph3DShared
     public static final ParameterName<Boolean> ADJUSTING = new ParameterName<>("Adjusting");
     
     public static final ParameterName<Boolean> META_FIELD_IS_AFFINE_XYZ = new ParameterName("META is affine XYZ");
-    public static final ParameterName<RegularFieldSchema> META_FIELD_SCHEMA = new ParameterName("META field schema");
+    public static final ParameterName<FieldSchema> META_FIELD_SCHEMA = new ParameterName("META field schema");
 
 }
