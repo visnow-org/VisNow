@@ -57,7 +57,6 @@ public class GUI extends javax.swing.JPanel
     public GUI()
     {
         initComponents();
-        dataComponentSelector.setScalarComponentsOnly(true);
     }
 
     public void updateGUI(ParameterProxy p, boolean resetGUIControls)

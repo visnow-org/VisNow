@@ -1295,7 +1295,7 @@ public class Display3DControlsPanel extends javax.swing.JPanel
     private void mouseWheelSensitivitySliderStateChanged(javax.swing.event.ChangeEvent evt)//GEN-FIRST:event_mouseWheelSensitivitySliderStateChanged
     {//GEN-HEADEREND:event_mouseWheelSensitivitySliderStateChanged
         if (display3DPanel != null)
-            display3DPanel.setMouseWheelSensitivity(pow(1.05, mouseWheelSensitivitySlider.getValue() / 30.));
+            display3DPanel.setMouseWheelSensitivity(pow(1.05, (mouseWheelSensitivitySlider.getValue() / 25. - 2)));
     }//GEN-LAST:event_mouseWheelSensitivitySliderStateChanged
 
     private void stereoSeparationSliderStateChanged(javax.swing.event.ChangeEvent evt)//GEN-FIRST:event_stereoSeparationSliderStateChanged

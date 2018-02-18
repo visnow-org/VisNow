@@ -218,7 +218,7 @@ public class Graph3D extends OutFieldVisualizationModule
             {
                 mask.setBoolean(k, false);
             }
-            if (outRange == DataOutsideRange.CLAMP) 
+            if (outRange == DataOutsideRange.CLAMP || outRange == DataOutsideRange.MASK_OUT) 
                 v = (float)Math.max(dMin, Math.min(v, dMax));
             coords.setFloat(k, scale * v);
         }
@@ -241,9 +241,9 @@ public class Graph3D extends OutFieldVisualizationModule
             float r = (float) (sqrt(h[0] * h[0] + h[1] * h[1] + h[2] * h[2]));
             for (int i = 0; i < h.length; i++)
                 h[i] *= scale / r;
-            for (long i = 0, k = 0; i < dims[1]; i++) {
+            for (long i = 0, k = 0, m = 0; i < dims[1]; i++) {
                 FloatLargeArray d = mappedComponent.getCurrent1DFloatSlice(i * dims[0], dims[0], 1);
-                for (long j = 0; j < dims[0]; j++) {
+                for (long j = 0; j < dims[0]; j++, m++) {
                     float v = 0;
                     if (vlen == 1)
                         v = d.get(j);
@@ -254,10 +254,10 @@ public class Graph3D extends OutFieldVisualizationModule
                     }
                     if (outRange == DataOutsideRange.MASK_OUT && (v < dMin || v > dMax))
                     {
-                        mask.setBoolean(k, false);
+                        mask.setBoolean(m, false);
                         continue;
                     }
-                    if (outRange == DataOutsideRange.CLAMP) 
+                    if (outRange == DataOutsideRange.CLAMP || outRange == DataOutsideRange.MASK_OUT) 
                         v = (float)Math.max(dMin, Math.min(v, dMax));
                     for (int l = 0; l < 3; l++, k++)
                         coords.setFloat(k, affine[3][l] + i * affine[1][l] + j * affine[0][l] + h[l] * v);
@@ -265,9 +265,9 @@ public class Graph3D extends OutFieldVisualizationModule
             }
         } else {
             FloatLargeArray c = inRegularField.getCurrentCoords();
-            for (int i = 0, k = 0; i < dims[1]; i++) {
+            for (int i = 0, k = 0, m = 0; i < dims[1]; i++) {
                 FloatLargeArray d = mappedComponent.getCurrent1DFloatSlice(i * dims[0], dims[0], 1);
-                for (int j = 0; j < dims[0]; j++) {
+                for (int j = 0; j < dims[0]; j++, m++) {
                     float v = 0;
                     if (vlen == 1)
                         v = d.get(j);
@@ -277,10 +277,8 @@ public class Graph3D extends OutFieldVisualizationModule
                         v = (float)Math.sqrt(v);
                     }
                     if (outRange == DataOutsideRange.MASK_OUT && (v < dMin || v > dMax))
-                    {
-                        mask.setBoolean(k, false);
-                    }
-                    if (outRange == DataOutsideRange.CLAMP) 
+                        mask.setBoolean(m, false);
+                    if (outRange == DataOutsideRange.CLAMP || outRange == DataOutsideRange.MASK_OUT) 
                         v = (float)Math.max(dMin, Math.min(v, dMax));
                     for (int l = 0; l < 3; l++, k++)
                         coords.setFloat(k, c.get(k) + scale * normals.getFloat(k) * v);
@@ -377,7 +375,6 @@ public class Graph3D extends OutFieldVisualizationModule
     @Override
     public void onActive()
     {
-
         if (getInputFirstValue("inField") != null) {
             Field newInField = ((VNField) getInputFirstValue("inField")).getField();
             boolean isDifferentField = !isFromVNA() && (inField == null || inField != newInField);
@@ -385,15 +382,12 @@ public class Graph3D extends OutFieldVisualizationModule
 
             if (inField instanceof RegularField) 
                 inRegularField = (RegularField)inField;
-            if (isDifferentField)
+            if (isDifferentField) {
                 createOutputField();
-            Parameters p;
-            synchronized (parameters) {
                 validateParamsAndSetSmart(isDifferentField);
-                p = parameters.getReadOnlyClone();
+                notifyGUIs(parameters, isFromVNA() || isDifferentField, false);
             }
-            notifyGUIs(p, isFromVNA() || isDifferentField, false);
-            updateOutputField(p);
+            updateOutputField(parameters);
             setOutputValue("outField", new VNField(outField));
             prepareOutputGeometry();
             show();

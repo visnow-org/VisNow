@@ -254,7 +254,8 @@ public class DataComponentSelector extends javax.swing.JPanel
 
     public void setSelectedIndex(int n)
     {
-        cmpComboBox.setSelectedIndex(n);
+        if (n >= 0 || n < cmpComboBox.getItemCount())
+            cmpComboBox.setSelectedIndex(n);
     }
 
     public void setNull()
@@ -305,12 +306,16 @@ public class DataComponentSelector extends javax.swing.JPanel
                 } 
             }
         } 
+        boolean found = false;
         for (int i = 0; i < compIndices.length; i++) {
             if (compIndices[i] == k) {
                 cmpComboBox.setSelectedIndex(i);
+                found = true;
                 break;
             }
         }
+        if (!found)
+            cmpComboBox.setSelectedIndex(0);
     }
     
     public String getComponentName()
