@@ -45,16 +45,23 @@ import javax.swing.event.ChangeEvent;
 public class MouseRestingEvent extends ChangeEvent
 {
 
-    private int ix = -1, iy = -1;
+    private int ix = -1, iy = -1, screenX = -1, screenY = -1;
 
     /**
      * Creates a new instance of DynamicsModificationEvent
+     * @param source source JComponent 
+     * @param ix x mouse position in component
+     * @param iy y mouse position in component
+     * @param screenX x mouse position in screen
+     * @param screenY y mouse position in screen
      */
-    public MouseRestingEvent(Object source, int ix, int iy)
+    public MouseRestingEvent(Object source, int ix, int iy, int screenX, int screenY)
     {
         super(source);
         this.ix = ix;
         this.iy = iy;
+        this.screenX = screenX;
+        this.screenY = screenY;
     }
 
     @Override
@@ -71,6 +78,16 @@ public class MouseRestingEvent extends ChangeEvent
     public int getY()
     {
         return iy;
+    }
+
+    public int getScreenX()
+    {
+        return screenX;
+    }
+
+    public int getScreenY()
+    {
+        return screenY;
     }
 
 }

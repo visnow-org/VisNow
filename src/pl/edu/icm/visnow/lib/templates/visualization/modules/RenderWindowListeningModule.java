@@ -39,8 +39,10 @@ package pl.edu.icm.visnow.lib.templates.visualization.modules;
 import pl.edu.icm.visnow.geometries.events.ColorListener;
 import pl.edu.icm.visnow.geometries.events.LightDirectionListener;
 import pl.edu.icm.visnow.geometries.events.ProjectionListener;
+import pl.edu.icm.visnow.geometries.events.ResizeListener;
 import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.pick.Pick3DListener;
 import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.render.FrameRenderedListener;
+import pl.edu.icm.visnow.lib.utils.events.MouseRestingListener;
 
 /**
  *
@@ -57,5 +59,9 @@ public interface RenderWindowListeningModule
     public Pick3DListener getPick3DListener();
 
     public FrameRenderedListener getFrameRenderedListener();
+    
+    public MouseRestingListener getMouseRestingListener();
+    
+    public ResizeListener getResizeListener();
 
 }

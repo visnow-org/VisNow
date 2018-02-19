@@ -166,6 +166,39 @@ public class StringUtils
 
         return null;
     }
+    
+    /**
+     * Replaces all chars special to .vnf syntax by underscores
+     * @param s modified string
+     * @return replacement result
+     */
+    public static String replaceSpecCharsBy_(String s)
+    {
+        return s.replaceAll("\\s", "_").replaceAll(",", "_").replaceAll("\\.", "_").replaceAll("=", "_").replaceAll(":", "_");
+    }
+    
+    public static final String[] findBlock(String[] src, int start)
+    {
+        if (src.length - start <2)
+            return null;
+        int depth = 0;
+        for (int i = start + 1, j = 0; i < src.length; i++, j++) {
+            String s = src[i];
+            if (s.contains("{"))
+                depth += 1;
+            else if (s.contains("}")) {
+                depth -= 1;
+                if (depth < 0) {
+                    if (j == 0)
+                        return null;
+                    String[] block = new String[j];
+                    System.arraycopy(src, start + 1, block, 0, j);
+                    return block;
+                }
+            }
+        }
+        return null;
+    }
 
     private StringUtils()
     {

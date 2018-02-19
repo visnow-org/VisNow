@@ -99,7 +99,7 @@ public class PresentationGUI extends javax.swing.JPanel
 
     public void setPresentationParams(PresentationParams params)
     {
-        if (params == null)
+        if (params == null || this.params == params)
             return;
         this.params = params;
         this.params.setGUI(this);
@@ -110,8 +110,11 @@ public class PresentationGUI extends javax.swing.JPanel
     {
         params.setActive(false);
         updateDisplayTree();
-        if (params.getChildrenParams() != null && params.getChildrenParams().size() == 1)
+        if (params.getChildrenParams() != null && params.getChildrenParams().size() == 1) {
+            params.getChild(0).setActive(false);
             setCurrentParams(params.getChild(0));
+            params.getChild(0).setActive(true);
+        }
         else
             setCurrentParams(params);
         inheritMapBox.setVisible(params.getParentParams() != null &&
@@ -483,6 +486,11 @@ public class PresentationGUI extends javax.swing.JPanel
     public void setSignalingTransform(SignalingTransform3D sigTrans)
     {
         transformGUI.setSigTrans(sigTrans);
+    }
+    
+    public void hideTransformPanel()
+    {
+        extendedTabbedPane.removeTabAt(2);
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables

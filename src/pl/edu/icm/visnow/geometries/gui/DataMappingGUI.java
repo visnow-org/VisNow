@@ -62,6 +62,7 @@ import pl.edu.icm.visnow.geometries.parameters.DataMappingParams;
 import pl.edu.icm.visnow.system.main.VisNow;
 import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.render.RenderEvent;
 import pl.edu.icm.visnow.gui.widgets.SectionHeader;
+import pl.edu.icm.visnow.lib.utils.VisNowCallTrace;
 import pl.edu.icm.visnow.system.swing.CustomSizePanel;
 import pl.edu.icm.visnow.system.swing.UIStyle;
 
@@ -88,7 +89,6 @@ public class DataMappingGUI extends javax.swing.JPanel
     protected boolean transparencyActive = false;
     protected boolean transparencyStartNull = false;
     protected boolean simplePresentation = false;
-//    protected boolean simplePresentation = !VisNow.allowGUISwitch;
     protected BufferedImage image = null;
 
     protected boolean showNodeCellPanel = true;
@@ -287,16 +287,23 @@ public class DataMappingGUI extends javax.swing.JPanel
         } else {
             colormapLegendGUI.processEnable(false);
             DataMappingGUI.BlendingMode blendingMode = (BlendingMode) blendingTypeComboBox.getSelectedItem();
-            if (blendingMode == BlendingMode.ALPHA)
-                params.setColorMapModification(DataMappingParams.BLEND_MAP_MODIFICATION);
-            else if (blendingMode == BlendingMode.SATURATION) {
-                params.setColorMapModification(DataMappingParams.SAT_MAP_MODIFICATION);
-                updateColorModification();
-            } else if (blendingMode == BlendingMode.BRIGHTNESS) {
-                params.setColorMapModification(DataMappingParams.VAL_MAP_MODIFICATION);
-                updateColorModification();
-            } else
+            if (null == blendingMode)
                 throw new IllegalStateException("Incorrect blending type");
+            else switch (blendingMode) {
+                case ALPHA:
+                    params.setColorMapModification(DataMappingParams.BLEND_MAP_MODIFICATION);
+                    break;
+                case SATURATION:
+                    params.setColorMapModification(DataMappingParams.SAT_MAP_MODIFICATION);
+                    updateColorModification();
+                    break;
+                case BRIGHTNESS:
+                    params.setColorMapModification(DataMappingParams.VAL_MAP_MODIFICATION);
+                    updateColorModification();
+                    break;
+                default:
+                    throw new IllegalStateException("Incorrect blending type");
+            }
         }
     }
 
@@ -443,7 +450,6 @@ public class DataMappingGUI extends javax.swing.JPanel
             }
         }
     }
-
 
     public TransparencyEditor getTransparencyEditor()
     {
@@ -1100,6 +1106,11 @@ public class DataMappingGUI extends javax.swing.JPanel
     public ColorListener getBackgroundColorListener()
     {
         return transparencyEditor.getColorListener();
+    }
+
+    public DataMappingParams getDataMappingParams() 
+    {
+        return params;
     }
 
     public boolean isTransparencyStartNull()

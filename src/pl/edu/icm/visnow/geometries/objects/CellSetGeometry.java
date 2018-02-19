@@ -46,7 +46,6 @@ import pl.edu.icm.jscic.CellSet;
 import pl.edu.icm.jscic.IrregularField;
 import pl.edu.icm.jscic.DataContainer;
 import pl.edu.icm.jscic.CellArray;
-import java.util.Arrays;
 import javax.media.j3d.*;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
@@ -69,7 +68,6 @@ import pl.edu.icm.jscic.cells.CellType;
 import pl.edu.icm.jscic.dataarrays.DataArraySchema;
 import static pl.edu.icm.visnow.geometries.objects.generics.ObjectCapabilities.*;
 import pl.edu.icm.visnow.geometries.utils.transform.LocalToWindow;
-import pl.edu.icm.visnow.system.main.VisNow;
 
 /**
  *
@@ -152,6 +150,7 @@ public class CellSetGeometry extends OpenBranchGroup
     protected OpenMaterial material;
     protected OpenAppearance appearance = null;
     protected OpenAppearance lineAppearance = null;
+    protected OpenAppearance boxLineAppearance = new OpenAppearance();
     protected Texture2D texture = null;
     protected TextureAttributes texAtt = new TextureAttributes();
     protected ColormapLegend colormapLegend = new ColormapLegend();
@@ -238,6 +237,7 @@ public class CellSetGeometry extends OpenBranchGroup
         transparencyAttributes.setTransparencyMode(TransparencyAttributes.NICEST);
         transparencyAttributes.setTransparency(.5f);
         outObj2DStruct.setName(name);
+        boxLineAppearance.setLineAttributes(new LineAttributes(1.5f, LineAttributes.PATTERN_SOLID, true));
     }
 
     public void setIgnoreUpdate(boolean ignoreUpdate)
@@ -477,7 +477,10 @@ public class CellSetGeometry extends OpenBranchGroup
                         cellNormalsIndices[k] = ni;
             }
         }
-        cellNormals = new FloatLargeArray(3 * (long)n2DCells);
+        if (n2DCells > 0)
+            cellNormals = new FloatLargeArray(3 * (long)n2DCells);
+        else
+            cellNormals = null;
     }
 
     protected void generate1DNodeIndices()
@@ -995,13 +998,13 @@ public class CellSetGeometry extends OpenBranchGroup
             quadCellArray = cellSet.getBoundaryCellArray(CellType.QUAD);
         }
 
-        if (segCellArray == null && triangleCellArray == null && quadCellArray == null && pointCellArray == null) {
-            System.out.println("[CellSetGeometry.updateGeometry()]: boundary cell arrays are empty, " +
-                    "nothing to visualize (tip: try calling generateExternFaces() on your cell set)");
-            if (detach)
-                this.postattach();
-            return;
-        }
+//        if (segCellArray == null && triangleCellArray == null && quadCellArray == null && pointCellArray == null) {
+//            System.out.println("[CellSetGeometry.updateGeometry()]: boundary cell arrays are empty, " +
+//                    "nothing to visualize (tip: try calling generateExternFaces() on your cell set)");
+//            if (detach)
+//                this.postattach();
+//            return;
+//        }
         outObj2DStruct.removeAllChildren();
         outObj2DStruct.setName("irregular geometry");
 
@@ -1082,8 +1085,6 @@ public class CellSetGeometry extends OpenBranchGroup
                     try {
                         surfaceShape.addGeometry(triangleArr);
                     } catch (Exception e) {
-                        //FIXME: change println to Logger
-//                        System.out.println("j3d error at surfaceShape.addGeometry(triangleArr)");
                     }
             }
             if (segCellArray != null) {
@@ -1119,9 +1120,9 @@ public class CellSetGeometry extends OpenBranchGroup
             structureChanged = false;
         }
         updateCoords();
-        if (isPicked &&
-                params.getPickIndicator() == PresentationParams.BOX_PICK_INDICATOR ||
-                (params.getRenderingParams().getDisplayMode() & RenderingParams.OUTLINE_BOX) != 0) {
+        
+        if (isPicked && params.getPickIndicator() == PresentationParams.BOX_PICK_INDICATOR ||
+                       (params.getRenderingParams().getDisplayMode() & RenderingParams.OUTLINE_BOX) != 0) {
             updateExtents();
             float[] boxVerts = new float[24];
             boxArr = new IndexedLineStripArray(8, GeometryArray.COORDINATES, 24, new int[]{
@@ -1140,6 +1141,7 @@ public class CellSetGeometry extends OpenBranchGroup
                     }
             boxArr.setCapability(GeometryArray.ALLOW_COORDINATE_WRITE);
             boxArr.setCoordinates(0, boxVerts);
+           
             frameShape.addGeometry(boxArr);
         }
         switch (colorMode) {
@@ -1247,7 +1249,6 @@ public class CellSetGeometry extends OpenBranchGroup
 
     public void draw2D(J3DGraphics2D vGraphics, LocalToWindow ltw, int w, int h)
     {
-//        System.out.println("CS draw2D");
         localToWindow = ltw;
         Font f = vGraphics.getFont();
         Color c = vGraphics.getColor();
@@ -1261,6 +1262,10 @@ public class CellSetGeometry extends OpenBranchGroup
     public DataMappingParams getDataMappingParams()
     {
         return dataMappingParams;
+    }
+
+    public boolean isPicked() {
+        return isPicked;
     }
 
     public void setPicked(boolean picked)
@@ -1296,7 +1301,6 @@ public class CellSetGeometry extends OpenBranchGroup
         @Override
         public void colorChoosen(ColorEvent e)
         {
-            System.out.println("cellset bgr color");
             bgrColor = new Color3f(e.getSelectedColor());
             if (renderingParams.getShadingMode() == RenderingParams.BACKGROUND) {
                 boolean detach = CellSetGeometry.this.postdetach();

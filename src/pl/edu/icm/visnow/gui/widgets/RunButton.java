@@ -130,7 +130,7 @@ public class RunButton extends javax.swing.JPanel
             runButton.setBackground(backgroundHighlight);
     }
 
-    private void clearPending()
+    public void clearPending()
     {
         runButton.setBackground(backgroundDefault);
     }

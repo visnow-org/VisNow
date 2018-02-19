@@ -289,10 +289,9 @@ public class RegularField3DGeometry extends RegularFieldGeometry
     protected float[] lastLightDir = new float[3];
     static Logger logger = Logger.getLogger(RegularField3DGeometry.class);
     
-
-    public RegularField3DGeometry(String name)
+    
+    private final void init()
     {
-        super(name);
         needPow2Texture = VisNow.get().getMainConfig().isPower2TextureNeeded();
         for (int i = 0; i < 3; i++)
             for (int j = 0; j < 2; j++)
@@ -354,6 +353,20 @@ public class RegularField3DGeometry extends RegularFieldGeometry
                 }
             }
         };
+        
+    }
+
+    public RegularField3DGeometry(String name)
+    {
+        super(name);
+        init();
+    }
+        
+
+    public RegularField3DGeometry(String name, PresentationParams presentationParams)
+    {
+        super(name, presentationParams);
+        init();
     }
 
     /**
