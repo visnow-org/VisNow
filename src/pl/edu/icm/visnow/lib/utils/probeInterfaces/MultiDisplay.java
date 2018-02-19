@@ -170,19 +170,10 @@ public abstract class MultiDisplay
             if (m == 0) 
                 initValueRanges(fld);
             ValueRanges.updateValueRanges(fld, minima, maxima, mMinima, mMaxima,
-                                           pMinima, physMinima, coeffs, exponents);
+                                               pMinima, physMinima, coeffs, exponents);
         }
-        for (int i = 0; i < minima.length; i++) {
-            float pMin  = pMinima[i];
-            float phMin = physMinima[i];
-            float coeff = coeffs[i];
-            minima[i]     = (phMin + coeff * (minima[i] - pMin));
-            maxima[i]     = (phMin + coeff * (maxima[i] - pMin));
-            float[] mR = MantissaRange.mantissaRange(minima[i], maxima[i]);
-            mMinima[i] = mR[0];
-            mMaxima[i] = mR[1];
-            exponents[i] = (int)mR[2];
-        }
+        ValueRanges.updateExponentRanges(minima, maxima, mMinima, mMaxima, 
+                                         pMinima, physMinima, coeffs, exponents);
         updateTimeRange();
     }
     

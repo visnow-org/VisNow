@@ -81,6 +81,7 @@
         <core package="pl.edu.icm.visnow.lib.basic.mappers.TextGlyphs"/>
         <core package="pl.edu.icm.visnow.lib.basic.mappers.TubeGlyphs"/>
         <core package="pl.edu.icm.visnow.lib.basic.mappers.LineSlice"/>
+        <core package="pl.edu.icm.visnow.lib.basic.mappers.LineProbe"/>
         <core package="pl.edu.icm.visnow.lib.basic.mappers.ObjectFlow"/>
         <core package="pl.edu.icm.visnow.lib.basic.mappers.ScaleCells"/>
         <core package="pl.edu.icm.visnow.lib.basic.mappers.CellCenters"/>
