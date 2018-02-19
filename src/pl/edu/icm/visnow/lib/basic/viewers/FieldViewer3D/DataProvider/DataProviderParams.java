@@ -127,7 +127,6 @@ public class DataProviderParams
             };
     private boolean customOrthoPlanesInterpolation = true;
     private float[][][] customOrthoPlanesExtents = new float[3][][];
-//    private float[][][] customOrthoPlanesBase = new float[3][][];
     private float[][][] customOrthoPlanesBase
             = {
                 {
@@ -735,10 +734,8 @@ public class DataProviderParams
             }
         }
 
-        //        changeMask[3] = true;
         if (changeMask[3])
             fireCustomOrthoPlaneChanged(axis, changeMask);
-        //        fireCustomOrthoPlaneChanged(axis, null);
     }
     public void setCustomOrthoPlanesBase(float[][][] base)
     {
@@ -751,15 +748,12 @@ public class DataProviderParams
                 for (int k = 0; k < 3; k++) {
                     if(this.customOrthoPlanesBase[i][j][k] != base[i][j][k]){
                         this.customOrthoPlanesBase[i][j][k] = base[i][j][k];
-//                        changeMask[3] = true;
                     }
                 }
             }
         }
-        //        changeMask[3] = true;
         if (changeMask[3])
             fireCustomOrthoPlaneChanged(-1, changeMask);
-        //        fireCustomOrthoPlaneChanged(axis, null);
     }
 
     public void setCustomOrthoPlanesParams(float[] point, float[][] vectors)
@@ -781,7 +775,6 @@ public class DataProviderParams
                 }
             }
         }
-        //        changeMask[3] = true;
         if (changeMask[0] || changeMask[1] || changeMask[2] || changeMask[3])
             fireCustomOrthoPlaneChanged(-1, changeMask);
     }

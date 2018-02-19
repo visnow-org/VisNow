@@ -1091,9 +1091,7 @@ public class DataProvider implements DataProviderParamsListener
 
     public void updateCustomPlane()
     {
-//        customPlane.setPlaneParams(params.getCustomPlanePoint(), params.getCustomPlaneVector(), params.getCustomPlaneBase());
         customPlane.setPlaneParams(params.getCustomPlanePoint(), params.getCustomPlaneVector(), true);
-        //TODO: check custom plane calculation
         updateCustomPlaneImage();
     }
 

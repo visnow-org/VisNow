@@ -219,7 +219,6 @@ public class CustomOrthosliceViewPanel extends ViewPanel implements ComponentLis
         imagePosY = 0;
         scaleImage();
         update();
-        //fireZoomChanged();
     }
 
     private void scaleImage()
@@ -313,7 +312,6 @@ public class CustomOrthosliceViewPanel extends ViewPanel implements ComponentLis
                 path.moveTo(jx, jy - d);
                 path.lineTo(jx, jy + d);
                 if (paintPointLabels && d > 7) {
-                    //if (paintPointLabels && isInPlane(p)) {
                     gr.drawString(points.get(i).getName(), jx + 3, jy - 3);
                 }
             }
@@ -964,7 +962,6 @@ public class CustomOrthosliceViewPanel extends ViewPanel implements ComponentLis
     private boolean mouseOverRotate = false;
     private boolean mouseOverTranslateAxis0 = false;
     private boolean mouseOverTranslateAxis1 = false;
-    private float[] currentMousePosition = new float[2];
 
     @Override
     public void mouseMoved(MouseEvent e)
@@ -978,12 +975,8 @@ public class CustomOrthosliceViewPanel extends ViewPanel implements ComponentLis
             return;
         }
 
-        if (mouseOver) {
-            
-//            currentMousePosition[0] = panelToRealImageCoordsHorizontal(x);
-//            currentMousePosition[1] = panelToRealImageCoordsVertical(y);            
-//            fireMouseLocationChanged(currentMousePosition);
-            fireMouseLocationChanged(panelToRealCoords(x, y));
+        if (mouseOver) {            
+           fireMouseLocationChanged(panelToRealCoords(x, y));
         } else {
             fireMouseLocationChanged(null);
         }

@@ -1166,9 +1166,6 @@ public class FieldViewer3DManager implements DataProviderListener, GlobalParamsL
                 }
             }
 
-            //            if(selectedPoints != null && selectedPoints.length == 1) {
-            //                viewsStorage.getParams().setSelectedGeometryTool(GeometryToolsStorage.GEOMETRY_TOOL_POINT);
-            //            }
             if (selectedPoints != null && selectedPoints.length >= 1 && geometryParams.isSelectionFollowSlices()) {
                 int[] p = geometryParams.getPoints().get(selectedPoints[0]);
                 if (frame.getParams().getMode() == GlobalParams.MODE_INDEXEDSLICES) {
@@ -1268,7 +1265,6 @@ public class FieldViewer3DManager implements DataProviderListener, GlobalParamsL
             }
             allPoints = null;
 
-            //Vector<PointDescriptor> points = geometryParams.getPointsDescriptors();
             if (points.size() != 3)
                 return;
 
@@ -1298,23 +1294,6 @@ public class FieldViewer3DManager implements DataProviderListener, GlobalParamsL
                 v[i] = v[i] / len;
             }
             dataProviderParams.setCustomPlaneParams(p, v);
-
-//            //-----------------------------              
-//            float[] pOld = dataProviderParams.getCustomOrthoPlanesPoint().clone();
-//            float[][] vvOld = dataProviderParams.getCustomOrthoPlanesVectors().clone();            
-//            float[] pNew = new float[3];
-//            float[][] vvNew = new float[3][3];
-//            
-//            System.arraycopy(p0, 0, pNew, 0, 3);
-//            
-//            
-//            
-//            
-//            dataProviderParams.setCustomOrthoPlanesParams(pNew, vvNew);
-//            if(geometryParams.getInField() != null) {
-//                int[] p0ind = geometryParams.getInField().getIndices(pNew[0], pNew[1], pNew[2]);
-//                geometryParams.setIntersectionPoint(p0ind);                
-//            }
         }
     }
 
