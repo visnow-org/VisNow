@@ -370,6 +370,35 @@ public class ExtendedFloatSubRangeSlider extends javax.swing.JPanel implements S
         updateMinMax();
     }
 
+    public float getExtent()
+    {
+        return slider.getExtent();
+    }
+
+    public void setExtent(float v)
+    {
+        float old = getExtent();
+        if (v != old) {
+            slider.setExtent(v);
+            firePropertyChange("extent", old, v);
+        }
+    }
+
+    public int getPolicy()
+    {
+        return slider.getPolicy();
+    }
+
+    public void setPolicy(int v)
+    {
+        int old = getPolicy();
+        if ((v != old) &&
+            (v <= FloatSubRangeModel.PUSH) &&
+            (v >= FloatSubRangeModel.STOP)) {
+            slider.setPolicy(v);
+            firePropertyChange("policy", old, v);
+        }
+    }
     public float getUp()
     {
         return up;
