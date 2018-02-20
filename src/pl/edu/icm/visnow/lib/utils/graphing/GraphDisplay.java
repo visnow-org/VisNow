@@ -29,7 +29,7 @@ public class GraphDisplay extends ProbeDisplay
         System.arraycopy(c, 3 * (nNodes -1), crds, 3, 3);
         System.arraycopy(center, 0, this.center, 0, 3);
         this.fld = fld;
-        graph = new GraphWorld(graphParams);
+        graph = new GraphWorld(graphParams, true, false);
         graph.setComputeOrig(false);
         graph.setInField(fld);
         this.graphParams = graphParams;
@@ -46,7 +46,7 @@ public class GraphDisplay extends ProbeDisplay
         System.arraycopy(c, 0, crds, 0, 3);
         System.arraycopy(c, 3 * (nNodes -1), crds, 3, 3);
         this.fld = fld;
-        graph = new GraphWorld(graphParams);
+        graph = new GraphWorld(graphParams, true, false);
         graph.setComputeOrig(false);
         graph.setInField(fld);
         this.graphParams = graphParams;

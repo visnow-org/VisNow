@@ -134,6 +134,10 @@ public class MultiGraphs extends MultiDisplay
                 graph.setxSort(xSort);
             }
             Collections.sort(displays);
+           
+            for (ProbeDisplay display : displays) 
+                ((GraphDisplay)display).getGraph().setDrawLegend(false);
+            ((GraphDisplay)displays.get(0)).getGraph().setDrawLegend(true);
             int topMargin    = graphWorld.getTopMargin();
             int bottomMargin = graphWorld.getBottomMargin();
             int leftMargin   = graphWorld.getLeftMargin();
@@ -143,7 +147,7 @@ public class MultiGraphs extends MultiDisplay
                 leftMargin   += (int)(width * relMargin);
             int rightMargin  = graphWorld.getRightMargin();
             graphAreaWidth  = graphWorld.getGraphAreaWidth();
-            graphAreaHeight = graphWorld.getGraphAreaHeight() + 5;
+            graphAreaHeight = graphWorld.getGraphAreaHeight();
             packing = true;
             switch (probesPosition) {
             case TOP:
@@ -177,11 +181,11 @@ public class MultiGraphs extends MultiDisplay
                 break;
             case LEFT:
                 currentXPosition = leftMargin + width / 256;
-                currentYPosition = graphAreaHeight + topMargin + height / 256;
+                currentYPosition = graphAreaHeight + height / 256;
                 break;
             case RIGHT:
                 currentXPosition = width - graphAreaWidth + rightMargin - width / 256;
-                currentYPosition = graphAreaHeight + topMargin + height / 256;
+                currentYPosition = graphAreaHeight + height / 256;
                 break;
             }
             int ix = 0, iy = 0;
@@ -209,11 +213,12 @@ public class MultiGraphs extends MultiDisplay
                         break;
                 }
                 GraphDisplay disp = (GraphDisplay)displays.get(i);
+                graphAreaWidth  = disp.getGraph().getGraphAreaWidth();
+                graphAreaHeight = disp.getGraph().getGraphAreaHeight();
                 disp.drawOnMargin(gr, ltw, width, height, 1f, i, ix, iy);  
             }
         }
-        if (graphParams.isColorLegend() || 
-            !graphParams.isTitleInFrame() && graphParams.getTitle() != null && !graphParams.getTitle().isEmpty()) {
+        if (!graphParams.isTitleInFrame() && graphParams.getTitle() != null && !graphParams.getTitle().isEmpty()) {
             int[] colorLegendArea = graphWorld.computeLegendArea();
             int colorLegendX = width - colorLegendArea[0] - 10;
             int colorLegendY = height - colorLegendArea[1] - 10;

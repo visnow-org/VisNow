@@ -40,6 +40,7 @@
 
 package pl.edu.icm.visnow.lib.basic.mappers.LineProbe;
 
+import java.awt.Color;
 import java.util.ArrayList;
 import java.util.Arrays;
 import javax.media.j3d.J3DGraphics2D;
@@ -363,14 +364,20 @@ public class LineProbe extends OutFieldVisualizationModule
     
     protected void doOutput()
     {
-        if (probeField == null) 
+        if (probeField == null && regularProbeField == null) 
+        {
             setOutputValue("currentOutField", null);
-        else
-            setOutputValue("currentOutField", new VNIrregularField(probeField));
-        if (regularProbeField == null)
             setOutputValue("currentRegularOutField", null);
+        }
         else
+        if (regularProbeField != null) {
             setOutputValue("currentRegularOutField", new VNRegularField(regularProbeField));
+            setOutputValue("currentOutField", null);
+        }
+        else {
+            setOutputValue("currentRegularOutField", null);
+            setOutputValue("currentOutField", new VNIrregularField(probeField));
+        }
         if (graphs.getDisplays().isEmpty())
             setOutputValue("outField", null);
         else {
@@ -381,7 +388,7 @@ public class LineProbe extends OutFieldVisualizationModule
                                                       shownGraphs.get(i).getField(), i, false, true);
             outIrregularField.updatePreferredExtents();
             outField = outIrregularField;
-            setOutputValue("outField", new VNIrregularField((IrregularField)outField));
+            setOutputValue("accumulatedOutField", new VNIrregularField((IrregularField)outField));
         }
         
         prepareOutputGeometry();
