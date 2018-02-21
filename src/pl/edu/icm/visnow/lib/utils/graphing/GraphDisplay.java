@@ -174,7 +174,7 @@ public class GraphDisplay extends ProbeDisplay
         iymax = graphRect[1] + graphRect[3];
     }
 
-    public GraphWorld getGraph()
+    public GraphWorld getGraphWorld()
     {
         return graph;
     }

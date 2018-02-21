@@ -43,7 +43,6 @@ import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.Font;
 import java.awt.FontMetrics;
-import java.awt.Graphics2D;
 import java.awt.RenderingHints;
 import java.awt.Stroke;
 import java.awt.geom.GeneralPath;
@@ -87,8 +86,6 @@ public class GraphWorld  extends Geometry2D {
     protected DisplayedData[] displayedData;
     
     protected int nComps;
-    protected boolean fromInput = true;
-    protected boolean fromParams = false;
     
     protected boolean computeOrig = true;
     protected int origX = 0, 
@@ -132,6 +129,7 @@ public class GraphWorld  extends Geometry2D {
     
     protected boolean isMulti = false;
     protected boolean drawLegend = true;
+    protected boolean drawXLegend = true;
     
     protected int sortedArgs = 0;
     
@@ -394,10 +392,10 @@ public class GraphWorld  extends Geometry2D {
             topMargin = graphLegendArea[1] + fontHeight;
         if (!params.getTitle().isEmpty() && params.isTitleInFrame())
             topMargin  += 2 * fontHeight;
-
+        rightMargin = 10;
         if (params.vertical() && drawLegend)  // space for axis description + optional component names
-            rightMargin = (int) Math.max(2 * fontHeight + graphLegendArea[0], rightMargin);
-        else if (!params.vertical())
+            rightMargin += 2 * fontHeight + graphLegendArea[0];
+        if (!params.vertical() && drawXLegend)
             rightMargin = (int)(2 * fontHeight + fm.stringWidth(argName + " "));
 
         graphXMax = physXMin + (physXMax - physXMin) * params.getArgumentRange()[1] / 100;
@@ -557,11 +555,11 @@ public class GraphWorld  extends Geometry2D {
         axes.lineTo(origX, origY);
         axes.lineTo(origX + graphWidth, origY);
         gr.draw(axes);
-        if (params.vertical()) {
-            gr.drawString(argName, origX - 5, origY - graphHeight - 5);
-        }
-        else {
-            gr.drawString(argName, origX + graphWidth + 5,  origY + 5);
+        if (drawXLegend) {
+            if (params.vertical()) 
+                gr.drawString(argName, origX - 5, origY - graphHeight - 5);
+            else 
+                gr.drawString(argName, origX + graphWidth + 5,  origY + 5);
         }   
         GeneralPath ticklines = new GeneralPath();
         gr.setStroke(new BasicStroke(1.f, BasicStroke.CAP_ROUND,
@@ -605,7 +603,7 @@ public class GraphWorld  extends Geometry2D {
     {
         return new float[]{(ix - origX) / dh + graphHMin, (origY - iy) / dv + graphVMin};
     }
-
+    
     private void drawGraphs()
     {
         boolean verticalPlot = params.vertical();
@@ -871,6 +869,10 @@ public class GraphWorld  extends Geometry2D {
     {
         return bottomMargin;
     }
+
+    public int[] getGraphLegendArea() {
+        return graphLegendArea;
+    }
     
     public void setOrig(int origX, int origY)
     {
@@ -890,6 +892,10 @@ public class GraphWorld  extends Geometry2D {
 
     public void setDrawLegend(boolean drawLegend) {
         this.drawLegend = drawLegend;
+    }
+
+    public void setDrawXLegend(boolean drawXLegend) {
+        this.drawXLegend = drawXLegend;
     }
     
 }    
