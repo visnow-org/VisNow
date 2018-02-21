@@ -193,7 +193,6 @@ public class GUI extends javax.swing.JPanel
         mapComboBox.setAddNullComponent(true);
         mapComboBox.setTitle("glyph size component");
         thrComponentSelector.setAddNullComponent(true);
-        thrComponentSelector.setScalarComponentsOnly(true);
         thrComponentSelector.setTitle("glyph threshold component");
         regularFieldDownsizeUI.addChangeListener(new ChangeListener()
         {
