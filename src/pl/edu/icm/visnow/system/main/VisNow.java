@@ -449,7 +449,7 @@ public class VisNow {
     private static final String[] VTK81LIBS = {"vtksys-8.1", "vtkzlib-8.1", "vtklz4-8.1", "vtkexpat-8.1", "vtkCommonCore-8.1", "vtkWrappingJava-8.1", "vtkCommonCoreJava",
         "vtkCommonMath-8.1", "vtkCommonMathJava", "vtkCommonTransforms-8.1", "vtkCommonTransformsJava", "vtkCommonMisc-8.1", "vtkCommonMiscJava", "vtkCommonSystem-8.1", "vtkCommonSystemJava", "vtkCommonDataModel-8.1", "vtkCommonDataModelJava", "vtkCommonExecutionModel-8.1",
         "vtkCommonExecutionModelJava", "vtkIOCore-8.1", "vtkIOCoreJava", "vtkIOLegacy-8.1", "vtkIOLegacyJava", "vtkIOXMLParser-8.1", "vtkIOXMLParserJava",
-        "vtkIOXML-8.1", "vtkIOXMLJava"};
+        "vtkIOXML-8.1", "vtkIOXMLJava", "vtkFiltersCore-8.1", "vtkFiltersCoreJava", "vtkCommonComputationalGeometry-8.1", "vtkCommonComputationalGeometryJava", "vtkFiltersGeneral-8.1", "vtkFiltersGeneralJava"};
     private static ArrayList<String> loadedNativeLibraries = new ArrayList<String>();
 
     public static boolean isNativeLibraryLoaded(String library) {
