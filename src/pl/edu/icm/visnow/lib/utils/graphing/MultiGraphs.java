@@ -115,11 +115,11 @@ public class MultiGraphs extends MultiDisplay
             return;
         ltw.update();
         GraphWorld graphWorld = ((GraphDisplay)displays.get(0)).getGraphWorld();
+        graphWorld.setDrawLegend(true);
+        graphWorld.setDrawXLegend(true);
         graphWorld.prepareGraph(gr, width, height);
-        float sw = (.2f * width);
-        float sh = (.2f * height);
-        float s0 = sw;
-        if (s0 > sh) s0 = sh;
+        graphAreaWidth  = graphWorld.getGraphAreaWidth();
+        graphAreaHeight = graphWorld.getGraphAreaHeight();
         if (probesPosition == AT_POINT)
             for (int i = 0; i < displays.size(); i++) {
                 GraphDisplay graph = (GraphDisplay)displays.get(i);
@@ -136,10 +136,6 @@ public class MultiGraphs extends MultiDisplay
                 graph.setxSort(xSort);
             }
             Collections.sort(displays);
-            for (int i = 0; i < displays.size(); i++) 
-                ((GraphDisplay)displays.get(i)).getGraphWorld().setDrawLegend(i == 0);
-            graphAreaWidth  = graphWorld.getGraphAreaWidth();
-            graphAreaHeight = graphWorld.getGraphAreaHeight();
             switch (probesPosition) {
             case TOP:
                 currentXPosition = (int)(width * relMargin);
@@ -154,16 +150,15 @@ public class MultiGraphs extends MultiDisplay
                 currentYPosition = graphAreaHeight + (int)(height * relMargin);
                 break;
             case RIGHT:
-                currentXPosition = width - graphAreaWidth - (int)(width * relMargin);
+                currentXPosition = width - graphAreaWidth;
                 currentYPosition = graphAreaHeight + (int)(height * relMargin);
                 break;
             }
-            int ix = 0, iy = 0;
             for (int i = 0; i < displays.size(); i++) {
                 GraphDisplay display = (GraphDisplay)displays.get(i); 
                 graphWorld = display.getGraphWorld();
-                ix = currentXPosition + gap / 2;
-                iy = currentYPosition + gap / 2;
+                int ix = currentXPosition + gap / 2;
+                int iy = currentYPosition + gap / 2;
                 switch (probesPosition) {
                 case TOP:
                     graphWorld.setDrawLegend(i == 0 && !graphParams.vertical() ||
@@ -193,7 +188,8 @@ public class MultiGraphs extends MultiDisplay
                 case RIGHT:
                     graphWorld.setDrawLegend(i == 0 && !graphParams.vertical() ||
                                              i == displays.size() - 1 && graphParams.vertical());
-                    graphWorld.setDrawXLegend(i == 0 || !graphParams.vertical());
+                    graphWorld.setDrawXLegend(i == 0 && graphParams.vertical() ||
+                                             i == displays.size() - 1 && !graphParams.vertical());
                     graphWorld.prepareGraph(gr, width, height);
                     currentYPosition += graphWorld.getGraphAreaHeight() + gap;
                     if (i == 0 && !graphParams.vertical())
