@@ -680,6 +680,8 @@ public class InteractiveGlyphGUI extends javax.swing.JPanel
                 zButton.setVisible(dim == 3);
                 rangePanel.setVisible(rangeTypeGUI);
                 centerPanel.setVisible(!rangeTypeGUI);
+                zButton.setSelected(dim == 3);
+                yButton.setSelected(dim == 2);
             }
         });
     }

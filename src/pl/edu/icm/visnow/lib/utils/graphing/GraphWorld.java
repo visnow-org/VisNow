@@ -604,6 +604,8 @@ public class GraphWorld  extends Geometry2D {
         return new float[]{(ix - origX) / dh + graphHMin, (origY - iy) / dv + graphVMin};
     }
     
+    private int[] nodes;
+    
     private void drawGraphs()
     {
         boolean verticalPlot = params.vertical();
@@ -640,7 +642,7 @@ public class GraphWorld  extends Geometry2D {
                 GeneralPath path = new GeneralPath();
                 for (CellSet cs : inIrregularField.getCellSets()) {
                     if (cs.getBoundaryCellArray(CellType.SEGMENT) != null) {
-                        int[] nodes = cs.getBoundaryCellArray(CellType.SEGMENT).getNodes();
+                        nodes = cs.getBoundaryCellArray(CellType.SEGMENT).getNodes();
                         int[] sorted = IndirectSort.indirectSort(nodes.length / 2, 
                                 new IndirectComparator(){
                                     @Override
