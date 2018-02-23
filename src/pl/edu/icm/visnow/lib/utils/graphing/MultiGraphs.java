@@ -179,7 +179,8 @@ public class MultiGraphs extends MultiDisplay
                 case LEFT:
                     graphWorld.setDrawLegend(i == 0 && !graphParams.vertical() ||
                                              i == displays.size() - 1 && graphParams.vertical());
-                    graphWorld.setDrawXLegend(i == 0 || !graphParams.vertical());
+                    graphWorld.setDrawXLegend(i == 0 && graphParams.vertical() ||
+                                              i == displays.size() - 1 && !graphParams.vertical());
                     graphWorld.prepareGraph(gr, width, height);
                     currentYPosition += graphWorld.getGraphAreaHeight() + gap;
                     if (i == 0 && !graphParams.vertical())
@@ -189,7 +190,7 @@ public class MultiGraphs extends MultiDisplay
                     graphWorld.setDrawLegend(i == 0 && !graphParams.vertical() ||
                                              i == displays.size() - 1 && graphParams.vertical());
                     graphWorld.setDrawXLegend(i == 0 && graphParams.vertical() ||
-                                             i == displays.size() - 1 && !graphParams.vertical());
+                                              i == displays.size() - 1 && !graphParams.vertical());
                     graphWorld.prepareGraph(gr, width, height);
                     currentYPosition += graphWorld.getGraphAreaHeight() + gap;
                     if (i == 0 && !graphParams.vertical())

@@ -122,7 +122,7 @@ public class GraphParams extends Parameters
         new ParameterEgg<Boolean>(ORIENTATION,         ParameterType.independent, false),
         new ParameterEgg<Boolean>(REFRESH,             ParameterType.independent, false),
         new ParameterEgg<Boolean>(DRAW_FRAME,          ParameterType.independent, false),
-        new ParameterEgg<Boolean>(FILL_RECT,           ParameterType.independent, false),
+        new ParameterEgg<Boolean>(FILL_RECT,           ParameterType.independent, true),
         new ParameterEgg<Boolean>(UPDATE_ORIGIN,       ParameterType.independent, false),
         new ParameterEgg<Boolean>(UPDATE_TOP,          ParameterType.independent, false),
         new ParameterEgg<Boolean>(SHOW_TOOLTIP,        ParameterType.independent, false),
