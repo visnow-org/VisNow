@@ -48,6 +48,7 @@ import pl.edu.icm.visnow.lib.basic.viewers.FieldViewer3D.Geometry.ConnectionDesc
 import pl.edu.icm.visnow.lib.basic.viewers.FieldViewer3D.Geometry.PointDescriptor;
 import pl.edu.icm.visnow.lib.basic.viewers.FieldViewer3D.GeometryTools.GeometryTool;
 import static org.apache.commons.math3.util.FastMath.*;
+import pl.edu.icm.jscic.utils.VectorMath;
 
 /**
  * @author Bartosz Borucki (babor@icm.edu.pl) University of Warsaw,
@@ -1305,6 +1306,14 @@ public class CustomOrthosliceViewPanel extends ViewPanel implements ComponentLis
                 return base;
             }
         }
+        
+        
+        for (int i = 0; i < 3; i++) {
+            for (int j = 0; j < 2; j++) {
+                VectorMath.vectorNormalize(out[i][j], true);
+            }
+        }
+        
         return out;
     }
 
@@ -1426,7 +1435,11 @@ public class CustomOrthosliceViewPanel extends ViewPanel implements ComponentLis
             System.err.println("error estimating new normal vectors - reverting to previous");
             return originalVectors;
         }
-
+        
+        //normalize
+        VectorMath.vectorNormalize(out[0], true);
+        VectorMath.vectorNormalize(out[1], true);
+        VectorMath.vectorNormalize(out[2], true);
         return out;
     }
 
