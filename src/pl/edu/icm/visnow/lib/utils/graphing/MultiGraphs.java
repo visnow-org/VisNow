@@ -78,9 +78,9 @@ public class MultiGraphs extends MultiDisplay
             updateValueRanges();
             for (ProbeDisplay display : displays) {
                 GraphDisplay grDisp = (GraphDisplay) display;
-                grDisp.getGraph().setInData(minima, maxima, mMinima, mMaxima, pMinima, physMinima, coeffs, exponents);
-                grDisp.getGraph().updateDisplayedArguments();
-                grDisp.getGraph().updateDisplayedValues();
+                grDisp.getGraphWorld().setInData(minima, maxima, mMinima, mMaxima, pMinima, physMinima, coeffs, exponents);
+                grDisp.getGraphWorld().updateDisplayedArguments();
+                grDisp.getGraphWorld().updateDisplayedValues();
             }
         }
     }
@@ -89,7 +89,7 @@ public class MultiGraphs extends MultiDisplay
     {
         for (ProbeDisplay display : displays) {
             GraphDisplay graph = (GraphDisplay) display;
-            if (graph.getGraph().pointInside(ix, iy)) 
+            if (graph.getGraphWorld().pointInside(ix, iy)) 
                 return graph;
         }
         return null;
@@ -114,15 +114,17 @@ public class MultiGraphs extends MultiDisplay
         if (displays == null || displays.isEmpty())
             return;
         ltw.update();
-        GraphWorld graphWorld = ((GraphDisplay)displays.get(0)).getGraph();
+        GraphWorld graphWorld = ((GraphDisplay)displays.get(0)).getGraphWorld();
+        graphWorld.setDrawLegend(true);
+        graphWorld.setDrawXLegend(true);
         graphWorld.prepareGraph(gr, width, height);
-        float sw = (.2f * width);
-        float sh = (.2f * height);
-        float s0 = sw;
-        if (s0 > sh) s0 = sh;
+        graphAreaWidth  = graphWorld.getGraphAreaWidth();
+        graphAreaHeight = graphWorld.getGraphAreaHeight();
         if (probesPosition == AT_POINT)
             for (int i = 0; i < displays.size(); i++) {
                 GraphDisplay graph = (GraphDisplay)displays.get(i);
+                graph.getGraphWorld().setDrawLegend(i == 0);
+                graph.getGraphWorld().setDrawXLegend(i == 0);
                 graph.updateScreenCoords(ltw);
                 graph.draw(gr, ltw, width, height);                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         
             }
@@ -134,92 +136,69 @@ public class MultiGraphs extends MultiDisplay
                 graph.setxSort(xSort);
             }
             Collections.sort(displays);
-            int topMargin    = graphWorld.getTopMargin();
-            int bottomMargin = graphWorld.getBottomMargin();
-            int leftMargin   = graphWorld.getLeftMargin();
-            if (probesPosition == LEFT || probesPosition == RIGHT)
-                topMargin    += (int)(height * relMargin);
-            if (probesPosition == TOP || probesPosition == BOTTOM)
-                leftMargin   += (int)(width * relMargin);
-            int rightMargin  = graphWorld.getRightMargin();
-            graphAreaWidth  = graphWorld.getGraphAreaWidth();
-            graphAreaHeight = graphWorld.getGraphAreaHeight() + 5;
-            packing = true;
             switch (probesPosition) {
             case TOP:
-            case BOTTOM:
-                if (displays.size() * (graphAreaWidth + gap) + leftMargin > width) {
-                    int dWidth = (width - leftMargin) / displays.size() - gap - graphAreaWidth;
-                    graphParams.setGraphWidth(graphParams.getGraphWidth() + dWidth / (float)width);
-                    graphAreaWidth += dWidth;
-                }
-                break;
-            case LEFT:
-            case RIGHT:
-                if (displays.size() * (graphAreaHeight + gap) + topMargin > height) {
-                    int dHeight = (height - topMargin) / displays.size() - gap - graphAreaHeight;
-                    graphParams.setGraphHeight(graphParams.getGraphHeight() + dHeight / (float)height);
-                    graphAreaHeight += dHeight;
-                }
-                break;
-            }   
-            
-            graphWorld.prepareGraph(gr, width, height);
-            packing = false;
-            switch (probesPosition) {
-            case TOP:
-                currentXPosition = leftMargin + width / 256;
-                currentYPosition = graphAreaHeight + topMargin + height / 256;
+                currentXPosition = (int)(width * relMargin);
+                currentYPosition = graphAreaHeight + (int)(height * relMargin);
                 break;
             case BOTTOM:
-                currentXPosition = leftMargin + width / 256;
-                currentYPosition = height - bottomMargin - height / 256;
+                currentXPosition = (int)(width * relMargin);
+                currentYPosition = height -  (int)(height * relMargin);
                 break;
             case LEFT:
-                currentXPosition = leftMargin + width / 256;
-                currentYPosition = graphAreaHeight + topMargin + height / 256;
+                currentXPosition = (int)(width * relMargin);
+                currentYPosition = graphAreaHeight + (int)(height * relMargin);
                 break;
             case RIGHT:
-                currentXPosition = width - graphAreaWidth + rightMargin - width / 256;
-                currentYPosition = graphAreaHeight + topMargin + height / 256;
+                currentXPosition = width - graphAreaWidth;
+                currentYPosition = graphAreaHeight + (int)(height * relMargin);
                 break;
             }
-            int ix = 0, iy = 0;
             for (int i = 0; i < displays.size(); i++) {
+                GraphDisplay display = (GraphDisplay)displays.get(i); 
+                graphWorld = display.getGraphWorld();
+                int ix = currentXPosition + gap / 2;
+                int iy = currentYPosition + gap / 2;
                 switch (probesPosition) {
-                    case TOP:
-                        ix = currentXPosition + gap / 2;
-                        iy = currentYPosition - gap / 2;
-                        currentXPosition += graphAreaWidth + gap;
-                        break;
-                    case BOTTOM:
-                        ix = currentXPosition + gap / 2;
-                        iy = currentYPosition - gap / 2;
-                        currentXPosition += graphAreaWidth + gap;
-                        break;
-                    case LEFT:
-                        ix = currentXPosition + gap / 2;
-                        iy = currentYPosition + gap / 2;
-                        currentYPosition += graphAreaHeight + gap;
-                        break;
-                    case RIGHT:
-                        ix = currentXPosition - gap / 2;
-                        iy = currentYPosition - gap / 2;
-                        currentYPosition += graphAreaHeight + gap;
-                        break;
+                case TOP:
+                    graphWorld.setDrawLegend(i == 0 && !graphParams.vertical() ||
+                                             i == displays.size() - 1 && graphParams.vertical());
+                    graphWorld.setDrawXLegend(i == displays.size() - 1 && !graphParams.vertical() ||
+                                              i == 0 && graphParams.vertical());
+                    graphWorld.prepareGraph(gr, width, height);
+                    currentXPosition += graphWorld.getGraphAreaWidth() + gap;
+                    break;
+                case BOTTOM:
+                    graphWorld.setDrawLegend(i == 0 && !graphParams.vertical() ||
+                                             i == displays.size() - 1 && graphParams.vertical());
+                    graphWorld.setDrawXLegend(i == displays.size() - 1 && !graphParams.vertical() ||
+                                              i == 0 && graphParams.vertical());
+                    graphWorld.prepareGraph(gr, width, height);
+                    currentXPosition += graphWorld.getGraphAreaWidth() + gap;
+                    break;
+                case LEFT:
+                    graphWorld.setDrawLegend(i == 0 && !graphParams.vertical() ||
+                                             i == displays.size() - 1 && graphParams.vertical());
+                    graphWorld.setDrawXLegend(i == 0 && graphParams.vertical() ||
+                                              i == displays.size() - 1 && !graphParams.vertical());
+                    graphWorld.prepareGraph(gr, width, height);
+                    currentYPosition += graphWorld.getGraphAreaHeight() + gap;
+                    if (i == 0 && !graphParams.vertical())
+                        currentYPosition -= graphWorld.getGraphLegendArea()[1];
+                    break;
+                case RIGHT:
+                    graphWorld.setDrawLegend(i == 0 && !graphParams.vertical() ||
+                                             i == displays.size() - 1 && graphParams.vertical());
+                    graphWorld.setDrawXLegend(i == 0 && graphParams.vertical() ||
+                                              i == displays.size() - 1 && !graphParams.vertical());
+                    graphWorld.prepareGraph(gr, width, height);
+                    currentYPosition += graphWorld.getGraphAreaHeight() + gap;
+                    if (i == 0 && !graphParams.vertical())
+                        currentYPosition -= graphWorld.getGraphLegendArea()[1];
+                    break;
                 }
-                GraphDisplay disp = (GraphDisplay)displays.get(i);
-                disp.drawOnMargin(gr, ltw, width, height, 1f, i, ix, iy);  
+                display.drawOnMargin(gr, ltw, width, height, 1f, i, ix, iy); 
             }
-        }
-        if (graphParams.isColorLegend() || 
-            !graphParams.isTitleInFrame() && graphParams.getTitle() != null && !graphParams.getTitle().isEmpty()) {
-            int[] colorLegendArea = graphWorld.computeLegendArea();
-            int colorLegendX = width - colorLegendArea[0] - 10;
-            int colorLegendY = height - colorLegendArea[1] - 10;
-            colorLegendX = (int)(colorLegendX * graphParams.getLegendXPosition());
-            colorLegendY = (int)(colorLegendY * graphParams.getLegendYPosition());
-            graphWorld.drawColorLegend(colorLegendX, colorLegendY);
         }
     }
 

@@ -40,7 +40,6 @@
 
 package pl.edu.icm.visnow.lib.basic.mappers.LineProbe;
 
-import java.awt.Color;
 import java.util.ArrayList;
 import java.util.Arrays;
 import javax.media.j3d.J3DGraphics2D;
@@ -364,16 +363,22 @@ public class LineProbe extends OutFieldVisualizationModule
     
     protected void doOutput()
     {
-        if (probeField == null) 
+        if (probeField == null && regularProbeField == null) 
+        {
             setOutputValue("currentOutField", null);
-        else
-            setOutputValue("currentOutField", new VNIrregularField(probeField));
-        if (regularProbeField == null)
             setOutputValue("currentRegularOutField", null);
+        }
         else
+        if (regularProbeField != null) {
             setOutputValue("currentRegularOutField", new VNRegularField(regularProbeField));
+            setOutputValue("currentOutField", null);
+        }
+        else {
+            setOutputValue("currentRegularOutField", null);
+            setOutputValue("currentOutField", new VNIrregularField(probeField));
+        }
         if (graphs.getDisplays().isEmpty())
-            setOutputValue("outField", null);
+            setOutputValue("accumulatedOutField", null);
         else {
             ArrayList<ProbeDisplay> shownGraphs = graphs.getDisplays();
             IrregularField outIrregularField  = null;
@@ -382,7 +387,7 @@ public class LineProbe extends OutFieldVisualizationModule
                                                       shownGraphs.get(i).getField(), i, false, true);
             outIrregularField.updatePreferredExtents();
             outField = outIrregularField;
-            setOutputValue("outField", new VNIrregularField((IrregularField)outField));
+            setOutputValue("accumulatedOutField", new VNIrregularField((IrregularField)outField));
         }
         
         prepareOutputGeometry();
@@ -412,6 +417,13 @@ public class LineProbe extends OutFieldVisualizationModule
             notifyGUIs(parameters, isFromVNA() || isDifferentField, isFromVNA() || isNewField);
 
             if (isNewField) {
+                graphs.clearDisplays();
+                probeField = null;
+                regularProbeField = null;
+                outField = null;
+                setOutputValue("currentRegularOutField", null);
+                setOutputValue("currentOutField", null);
+                setOutputValue("accumulatedOutField", null);
                 if (geometricProbe != null)
                     geometricProbe.clearChangeListeners();
                 geometricProbe = null;
@@ -443,7 +455,6 @@ public class LineProbe extends OutFieldVisualizationModule
                                          indexProbe != null ?     indexProbe.getGlyphGUI() :     null);
                 
                 outField = null;
-                setOutputValue("outField", null);
                 graphs.clearDisplays();
                 newGraphedFieldSet = false;
                 probeReady = canAddProbe = true;

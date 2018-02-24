@@ -128,7 +128,7 @@ public class GraphObject extends VisualizationModule
     {
         parameters = params = new GraphParams();
         params.setTitleInFrame(true);
-        graphWorld = new GraphWorld(params);
+        graphWorld = new GraphWorld(params, false, true);
         backGroundColorListener = new ColorListener()
         {
             @Override

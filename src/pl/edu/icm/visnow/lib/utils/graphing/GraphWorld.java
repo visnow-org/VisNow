@@ -43,7 +43,6 @@ import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.Font;
 import java.awt.FontMetrics;
-import java.awt.Graphics2D;
 import java.awt.RenderingHints;
 import java.awt.Stroke;
 import java.awt.geom.GeneralPath;
@@ -87,8 +86,6 @@ public class GraphWorld  extends Geometry2D {
     protected DisplayedData[] displayedData;
     
     protected int nComps;
-    protected boolean fromInput = true;
-    protected boolean fromParams = false;
     
     protected boolean computeOrig = true;
     protected int origX = 0, 
@@ -125,20 +122,23 @@ public class GraphWorld  extends Geometry2D {
     protected String[] valueNames = {""};
     protected String[] valueUnits = {""};
     protected int[] valueExponents = {0};
-
-    protected String[] axDesc = null;
+    
     protected int fontHeight = 15;
     protected String longestCmpName = "";
     protected int[] graphLegendArea = new int[2];
     
     protected boolean isMulti = false;
+    protected boolean drawLegend = true;
+    protected boolean drawXLegend = true;
     
     protected int sortedArgs = 0;
     
-    public GraphWorld(GraphParams params)
+    public GraphWorld(GraphParams params, boolean isMulti, boolean drawLegend)
     {
         super();
         this.params = params;
+        this.isMulti = isMulti;
+        this.drawLegend = drawLegend;
         params.addParameterChangelistener(new ParameterChangeListener()
         {
             @Override
@@ -161,12 +161,6 @@ public class GraphWorld  extends Geometry2D {
         name = "graph world";
     }
     
-    public GraphWorld(GraphParams params, Field inField)
-    {
-        this(params);
-        setInField(inField);
-    }
-    
     boolean isDark(Color c)
     {
         float[] v = new float[3];
@@ -174,7 +168,7 @@ public class GraphWorld  extends Geometry2D {
         return 0.299 * v[0] + 0.587 * v[1] + 0.114 * v[2] < .5;
     }
     
-    public void setInField(Field inField)
+    public final void setInField(Field inField)
     {
         this.inField = inField;
         if (inField instanceof RegularField) {
@@ -289,7 +283,6 @@ public class GraphWorld  extends Geometry2D {
             minima == null || maxima == null)
             return;
         int nData = 0;
-        float yMin, yMax, d;
         int maxCmpNameLen = 0;
         for (DisplayedData dData : displayedData)
             if (dData.isDisplayed())
@@ -362,8 +355,14 @@ public class GraphWorld  extends Geometry2D {
         fontHeight = (int) (height * params.getFontSize());
         gr.setFont(new java.awt.Font("Dialog", 0, fontHeight));
         FontMetrics fm = gr.getFontMetrics();
-        graphLegendArea[0] = 80 + 2 * fontHeight + fm.stringWidth(longestCmpName);
-        graphLegendArea[1] = values.length * (fontHeight + 3) + 10;
+        if (params.vertical()) {
+            graphLegendArea[0] = 2 * fontHeight + fm.stringWidth(longestCmpName);
+            graphLegendArea[1] = values.length * (fontHeight + 8) + 10;
+        }
+        else {
+            graphLegendArea[0] = 80 + 2 * fontHeight + fm.stringWidth(longestCmpName);
+            graphLegendArea[1] = values.length * (fontHeight + 3) + 10;
+        }
         if (!params.isTitleInFrame() && params.getTitle() != null && !params.getTitle().isEmpty()) { 
             graphLegendArea[0] = Math.max(graphLegendArea[0], 10 + (int)(1.7 * fm.stringWidth(params.getTitle())));
             graphLegendArea[1] += 2 * fontHeight + 5;
@@ -377,26 +376,27 @@ public class GraphWorld  extends Geometry2D {
                iy >= origY - graphHeight && iy <= origY;
     }
 
-    void prepareGraph(Graphics2D gr, int width, int height)
+    void prepareGraph(J3DGraphics2D gr, int width, int height)
     {
-        this.width = width;
-        this.height = height;
         if (params.getDisplayedData() == null || params.getDisplayedData().length < 1)
             return;
+        this.gr = gr;
+        this.width = width;
+        this.height = height;
+        computeLegendArea();
         fontHeight = (int) (height * params.getFontSize());
         gr.setFont(new java.awt.Font("Dialog", 0, fontHeight));
         FontMetrics fm = gr.getFontMetrics();
         topMargin = bottomMargin = 2 * fontHeight; // bottom space for axis legend, top space for vertical axis label and title
+        if (!params.vertical() && drawLegend)
+            topMargin = graphLegendArea[1] + fontHeight;
         if (!params.getTitle().isEmpty() && params.isTitleInFrame())
-            topMargin  = 3 * fontHeight;
-        axDesc = params.getAxesLabels();
-
-        if (params.vertical())  // space for axis description + optional component names
-            rightMargin = (int)(1.5 * fontHeight + fm.stringWidth(axDesc[1] + " "));
-        else
-            rightMargin = (int)(2 * fontHeight + fm.stringWidth(axDesc[0] + " "));
-        if (params.isColorLegend() && computeOrig)
-            rightMargin = (int) Math.max(2 * fontHeight + fm.stringWidth(longestCmpName), rightMargin);
+            topMargin  += 2 * fontHeight;
+        rightMargin = 10;
+        if (params.vertical() && drawLegend)  // space for axis description + optional component names
+            rightMargin += 2 * fontHeight + graphLegendArea[0];
+        if (!params.vertical() && drawXLegend)
+            rightMargin = (int)(2 * fontHeight + fm.stringWidth(argName + " "));
 
         graphXMax = physXMin + (physXMax - physXMin) * params.getArgumentRange()[1] / 100;
         graphXMin = physXMin + (physXMax - physXMin) * params.getArgumentRange()[0] / 100; // selected argument range
@@ -458,18 +458,12 @@ public class GraphWorld  extends Geometry2D {
             float[] colCmp = new float[4];
             bgr.getComponents(colCmp);
             gr.setColor(new Color(colCmp[0], colCmp[1], colCmp[2], params.getBgrTransparency()));
-            if (params.isColorLegend() && computeOrig) 
-                 gr.fillRect(graphAreaX, graphAreaY, graphAreaWidth + 80, graphAreaHeight);
-            else
-                 gr.fillRect(graphAreaX, graphAreaY, graphAreaWidth, graphAreaHeight);
+            gr.fillRect(graphAreaX, graphAreaY, graphAreaWidth, graphAreaHeight);
         }
         if (params.drawFrame()) {
             gr.setStroke(new BasicStroke(params.getLineWidth()));
             gr.setColor(fgr);
-            if (params.isColorLegend() && computeOrig) 
-                gr.drawRect(graphAreaX, graphAreaY, graphAreaWidth + 80, graphAreaHeight);
-            else
-                gr.drawRect(graphAreaX, graphAreaY, graphAreaWidth, graphAreaHeight);
+            gr.drawRect(graphAreaX, graphAreaY, graphAreaWidth, graphAreaHeight);
         }
         if (params.getTitle() != null && !params.getTitle().isEmpty() && params.isTitleInFrame()) {
             gr.setColor(params.getColor());
@@ -479,8 +473,6 @@ public class GraphWorld  extends Geometry2D {
             gr.drawString(params.getTitle(), graphAreaX  + (graphAreaWidth - titleWidth) / 2, graphAreaY + 5 + 2 * fontHeight);
         }
         gr.setFont(new java.awt.Font("Dialog", 0, fontHeight));
-        if (params.isColorLegend() && computeOrig)    
-            drawColorLegend(graphAreaX  + graphWidth + leftMargin + 2 , graphAreaY);
     }
     
     private String legendString(int i)
@@ -525,17 +517,7 @@ public class GraphWorld  extends Geometry2D {
     
     public void drawColorLegend(int ix, int iy)
     {
-        if (params.fillRect()) {
-            float[] colCmp = new float[4];
-            bgr.getComponents(colCmp);
-            gr.setColor(new Color(colCmp[0], colCmp[1], colCmp[2], params.getBgrTransparency()));
-            gr.fillRect(ix, iy, graphLegendArea[0], graphLegendArea[1]);
-        }
         gr.setColor(fgr);
-        if (params.drawFrame()) {
-            gr.setStroke(new BasicStroke(params.getLineWidth()));
-            gr.drawRect(ix, iy, graphLegendArea[0], graphLegendArea[1]);
-        }
         int titleHeight = 0;
         if (params.getTitle() != null && !params.getTitle().isEmpty() && !params.isTitleInFrame()) {
             gr.setFont(new java.awt.Font("Dialog", 0, (int)(1.5 * fontHeight)));
@@ -549,9 +531,16 @@ public class GraphWorld  extends Geometry2D {
         for (int i = 0; i < values.length; i++) {
             gr.setColor(graphColors[i]);
             gr.setStroke(graphStrokes[i]);
-            gr.drawLine(ix + 5,  iy + i * (3 + fontHeight) + fontHeight, 
-                        ix + 75, iy + i * (3 + fontHeight) + fontHeight);
-            gr.drawString(legendString(i), ix + 82, iy + (i + 1) * (3 + fontHeight));
+            if (params.vertical()) {
+                gr.drawLine(ix + 5,  iy + i * (8 + fontHeight) + fontHeight + 6, 
+                            ix + 75, iy + i * (8 + fontHeight) + fontHeight + 6);
+                gr.drawString(legendString(i), ix + 5, iy + i  * (8 + fontHeight) + fontHeight + 2);
+            }
+            else {
+                gr.drawLine(ix + 5,  iy + i * (3 + fontHeight) + fontHeight, 
+                            ix + 75, iy + i * (3 + fontHeight) + fontHeight);
+                gr.drawString(legendString(i), ix + 82, iy + (i + 1) * (3 + fontHeight));
+            }
         }
         gr.setColor(params.getColor());
         gr.setStroke(new BasicStroke(params.getLineWidth()));
@@ -566,13 +555,11 @@ public class GraphWorld  extends Geometry2D {
         axes.lineTo(origX, origY);
         axes.lineTo(origX + graphWidth, origY);
         gr.draw(axes);
-        if (params.vertical()) {
-            gr.drawString(params.getAxesLabels()[1], origX + graphWidth + 5,  origY + 5);
-            gr.drawString(params.getAxesLabels()[0], origX - 5, origY - graphHeight - 5);
-        }
-        else {
-            gr.drawString(params.getAxesLabels()[0], origX + graphWidth + 5,  origY + 5);
-            gr.drawString(params.getAxesLabels()[1], origX - 5, origY - graphHeight - 5);
+        if (drawXLegend) {
+            if (params.vertical()) 
+                gr.drawString(argName, origX - 5, origY - graphHeight - 5);
+            else 
+                gr.drawString(argName, origX + graphWidth + 5,  origY + 5);
         }   
         GeneralPath ticklines = new GeneralPath();
         gr.setStroke(new BasicStroke(1.f, BasicStroke.CAP_ROUND,
@@ -616,7 +603,9 @@ public class GraphWorld  extends Geometry2D {
     {
         return new float[]{(ix - origX) / dh + graphHMin, (origY - iy) / dv + graphVMin};
     }
-
+    
+    private int[] nodes;
+    
     private void drawGraphs()
     {
         boolean verticalPlot = params.vertical();
@@ -653,7 +642,7 @@ public class GraphWorld  extends Geometry2D {
                 GeneralPath path = new GeneralPath();
                 for (CellSet cs : inIrregularField.getCellSets()) {
                     if (cs.getBoundaryCellArray(CellType.SEGMENT) != null) {
-                        int[] nodes = cs.getBoundaryCellArray(CellType.SEGMENT).getNodes();
+                        nodes = cs.getBoundaryCellArray(CellType.SEGMENT).getNodes();
                         int[] sorted = IndirectSort.indirectSort(nodes.length / 2, 
                                 new IndirectComparator(){
                                     @Override
@@ -792,6 +781,13 @@ public class GraphWorld  extends Geometry2D {
             args != null && args.length > 1) {
             drawAxes();
             drawGraphs();
+            if (drawLegend) {
+                if (params.vertical())
+                    drawColorLegend(origX + graphWidth + 3, 
+                                    origY - graphLegendArea[1] + 2 * fontHeight);
+                else
+                    drawColorLegend(graphAreaX + 3 , graphAreaY + 3);
+            }
         }
         if (params.showTooltip())
             showTooltip(params.getTooltipPosition()[0], params.getTooltipPosition()[1]);
@@ -875,6 +871,10 @@ public class GraphWorld  extends Geometry2D {
     {
         return bottomMargin;
     }
+
+    public int[] getGraphLegendArea() {
+        return graphLegendArea;
+    }
     
     public void setOrig(int origX, int origY)
     {
@@ -887,4 +887,17 @@ public class GraphWorld  extends Geometry2D {
     {
         this.computeOrig = computeOrig;
     }
+
+    public void setIsMulti(boolean isMulti) {
+        this.isMulti = isMulti;
+    }
+
+    public void setDrawLegend(boolean drawLegend) {
+        this.drawLegend = drawLegend;
+    }
+
+    public void setDrawXLegend(boolean drawXLegend) {
+        this.drawXLegend = drawXLegend;
+    }
+    
 }    

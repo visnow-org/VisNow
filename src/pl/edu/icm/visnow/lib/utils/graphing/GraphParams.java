@@ -67,12 +67,10 @@ public class GraphParams extends Parameters
     public static final String COLOR_AUTO = "color auto";
     public static final String FONT_SIZE = "font size";
     public static final String LINE_WIDTH = "line width";
-    public static final String LABELS = "axes labels";
     public static final String TITLE = "title";
     public static final String SHOW_TITLE_IN_FRAME = "show title in frame";
     public static final String DATA = "data";
     public static final String COMMON_RANGE = "common range";
-    public static final String LEGEND ="color legend";
     public static final String REFRESH = "refresh";
     public static final String ORIENTATION = "orientation";
     public static final String ARGUMENT = "argument";
@@ -107,12 +105,11 @@ public class GraphParams extends Parameters
         new ParameterEgg<Color>(COLOR,                 ParameterType.independent, Color.WHITE),
         new ParameterEgg<Boolean>(COLOR_AUTO,          ParameterType.independent, true),
         new ParameterEgg<Float>(BGR_TRANSP,            ParameterType.dependent, .5f),
-        new ParameterEgg<Color>(WINDOW_BGR_COLOR,   ParameterType.independent, Color.BLACK),
-        new ParameterEgg<Color>(USER_BGR_COLOR,             ParameterType.independent, Color.BLACK),
+        new ParameterEgg<Color>(WINDOW_BGR_COLOR,      ParameterType.independent, Color.BLACK),
+        new ParameterEgg<Color>(USER_BGR_COLOR,        ParameterType.independent, Color.BLACK),
         new ParameterEgg<Boolean>(AUTO_BACKGROUND,     ParameterType.independent, true),
         new ParameterEgg<Float>(FONT_SIZE,             ParameterType.independent, .01f),
         new ParameterEgg<Float>(LINE_WIDTH,            ParameterType.independent, 1.f),
-        new ParameterEgg<String[]>(LABELS,             ParameterType.independent, null),
         new ParameterEgg<String>(TITLE,                ParameterType.independent, ""),
         new ParameterEgg<Boolean>(SHOW_TITLE_IN_FRAME, ParameterType.independent, true),
         new ParameterEgg<String>(ARGUMENT,             ParameterType.independent, ""),
@@ -123,10 +120,9 @@ public class GraphParams extends Parameters
         new ParameterEgg<Float>(TIME,                  ParameterType.dependent, DEFAULT_T),
         new ParameterEgg<Boolean>(POINT_CLOUD,         ParameterType.independent, false),
         new ParameterEgg<Boolean>(ORIENTATION,         ParameterType.independent, false),
-        new ParameterEgg<Boolean>(LEGEND,              ParameterType.independent, true),
         new ParameterEgg<Boolean>(REFRESH,             ParameterType.independent, false),
         new ParameterEgg<Boolean>(DRAW_FRAME,          ParameterType.independent, false),
-        new ParameterEgg<Boolean>(FILL_RECT,           ParameterType.independent, false),
+        new ParameterEgg<Boolean>(FILL_RECT,           ParameterType.independent, true),
         new ParameterEgg<Boolean>(UPDATE_ORIGIN,       ParameterType.independent, false),
         new ParameterEgg<Boolean>(UPDATE_TOP,          ParameterType.independent, false),
         new ParameterEgg<Boolean>(SHOW_TOOLTIP,        ParameterType.independent, false),
@@ -138,7 +134,6 @@ public class GraphParams extends Parameters
         super(eggs);
         setValue(DATA, new DisplayedData[]{new DisplayedData(0, Color.WHITE)});
         setValue(ARGUMENT, "index");
-        setValue(LABELS, new String[]{"x", "y"});
         setValue(ARGUMENT_RANGE, new float[]{0, 100});
         
         setValue(COMMON_RANGE, false);
@@ -378,17 +373,6 @@ public class GraphParams extends Parameters
         fireParameterChanged(LINE_WIDTH);
     }
 
-    public String[] getAxesLabels()
-    {
-        return (String[]) getValue(LABELS);
-    }
-
-    public void setAxesLabels(String[] labels)
-    {
-        setValue(LABELS, labels);
-        fireParameterChanged(LABELS);
-    }
-
     public String getTitle()
     {
         return (String) getValue(TITLE);
@@ -481,17 +465,6 @@ public class GraphParams extends Parameters
         fireParameterChanged(POINT_CLOUD);
     }
     
-    public boolean isColorLegend()
-    {
-        return (Boolean) getValue(LEGEND);
-    }
-
-    public void setColorLegend(boolean cl)
-    {
-        setValue(LEGEND, cl);
-        fireParameterChanged(LEGEND);
-    }
-
     public boolean vertical()
     {
         return (Boolean) getValue(ORIENTATION);
