@@ -482,6 +482,10 @@ public class TransparencyEditor extends javax.swing.JPanel implements Serializab
 
     ChangeListener componentRangeChangeListener = null;
 
+    public TransparencyParams getParams() {
+        return params;
+    }
+
     public void setParams(TransparencyParams params)
     {
         if (this.params != null && this.params.getComponentRange() != null) 

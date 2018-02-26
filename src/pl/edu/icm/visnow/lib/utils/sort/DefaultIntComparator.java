@@ -44,11 +44,11 @@ package pl.edu.icm.visnow.lib.utils.sort;
  * @author Krzysztof S. Nowinski (know@icm.edu.pl) Warsaw University Interdisciplinary Centre for
  * Mathematical and Computational Modelling
  */
-public class DefaultIntComparator implements IndirectLongComparator
+public class DefaultIntComparator implements IndirectComparator
 {
     @Override
     public 
-        int compare(long i, long j) 
+        int compare(int i, int j) 
     {
         return i < 1 ? 1 : (i > j ? -1 : 0);
     }

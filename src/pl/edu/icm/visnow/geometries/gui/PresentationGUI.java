@@ -97,6 +97,10 @@ public class PresentationGUI extends javax.swing.JPanel
             }
     }
 
+    public PresentationParams getParams() {
+        return params;
+    }
+
     public void setPresentationParams(PresentationParams params)
     {
         if (params == null || this.params == params)

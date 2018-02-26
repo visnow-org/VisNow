@@ -102,7 +102,7 @@ public class BasicPlanarSlice  extends Probe {
     protected OpenBranchGroup probeParentGroup = new OpenBranchGroup();
     
     protected boolean createFullGeometry = false;
-    protected RenderingParams renderingParams = new RenderingParams();
+    protected RenderingParams renderingParams;
 
     public BasicPlanarSlice(PresentationParams presentationParams)
     {
@@ -116,7 +116,8 @@ public class BasicPlanarSlice  extends Probe {
             }
         });
         this.presentationParams = presentationParams;
-        renderingParams.setDisplayMode(SURFACE | EDGES | POINT_CELLS);
+        renderingParams = presentationParams.getRenderingParams();
+        renderingParams.setDisplayMode(SURFACE | EDGES);
         renderingParams.setShadingMode(GOURAUD_SHADED);
         sliceGeometry = new IrregularFieldGeometry(presentationParams);
         createFullGeometry = true;
@@ -412,6 +413,7 @@ public class BasicPlanarSlice  extends Probe {
         return sliceField;
     }
     
+    @Override
     public void setInData(Field inField, DataMappingParams dataMappingParams)
     {
         if (this.inField == inField)
@@ -441,15 +443,15 @@ public class BasicPlanarSlice  extends Probe {
     {
         if (sliceField == null || sliceField.getNNodes() == 0)
             return;
-        float[] center = new float[3];
-        Arrays.fill(center, 0);
-        float[] coords = sliceField.getCurrentCoords().getData();
-        for (int i = 0; i < coords.length; i += 3) 
+        float[] cnt = new float[3];
+        Arrays.fill(cnt, 0);
+        float[] crds = sliceField.getCurrentCoords().getData();
+        for (int i = 0; i < crds.length; i += 3) 
             for (int j = 0; j < 3; j++) 
-                center[j] += coords[i + j];
+                cnt[j] += crds[i + j];
         for (int i = 0; i < 3; i++)
-            center[i] /= sliceField.getNNodes();
-        glyphParams.setCenter(center);
+            cnt[i] /= sliceField.getNNodes();
+        glyphParams.setCenter(cnt);
     }
     
     private void updateCurrentProbeGeometry()
@@ -465,6 +467,7 @@ public class BasicPlanarSlice  extends Probe {
         }
     }
 
+    @Override
     public IrregularField getSliceField()
     {
         return sliceField;

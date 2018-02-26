@@ -360,6 +360,10 @@ public class RenderingGUI extends javax.swing.JPanel
         
         setRegularField3D(rf && dim ==3);
     }
+
+    public RenderingParams getRenderingParams() {
+        return renderingParams;
+    }
     
     public void setRenderingParams(RenderingParams renderingParams)
     {
