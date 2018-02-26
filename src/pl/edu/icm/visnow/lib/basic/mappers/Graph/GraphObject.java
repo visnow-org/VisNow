@@ -38,7 +38,6 @@
 //</editor-fold>
 package pl.edu.icm.visnow.lib.basic.mappers.Graph;
 
-import java.awt.Color;
 import java.util.Arrays;
 import java.util.ConcurrentModificationException;
 import javax.swing.event.ChangeEvent;
@@ -245,8 +244,10 @@ public class GraphObject extends VisualizationModule
             inField = in;
             if (inField instanceof RegularField && ((RegularField)in).getDims().length != 1)
                 params.setDrawPointCloud(true);
-            if (updateUI)
+            if (updateUI || params.getDisplayedData() == null || 
+                            params.getDisplayedData().length == 0)
                 ui.setInField(inField);
+            
             initValueRanges();
             graphWorld.setInField(inField);
             ValueRanges.updateValueRanges(inField, minima, maxima, mMinima, mMaxima,
