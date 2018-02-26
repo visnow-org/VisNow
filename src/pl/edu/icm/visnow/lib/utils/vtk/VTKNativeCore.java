@@ -72,14 +72,14 @@ import vtk.vtkPolyData;
 import vtk.vtkRectilinearGrid;
 import vtk.vtkShortArray;
 import vtk.vtkUnsignedCharArray;
-import vtk.vtkUnsignedShortArray;
 import vtk.vtkUnstructuredGrid;
 import vtk.vtkXMLGenericDataObjectReader;
 
 /**
  *
  * @author Piotr Wendykier (piotrw@icm.edu.pl)
- * @author creed Interdisciplinary Centre for Mathematical and Computational Modelling
+ * @author creed Interdisciplinary Centre for Mathematical and Computational
+ * Modelling
  */
 public class VTKNativeCore extends VTKCore {
 
@@ -182,6 +182,10 @@ public class VTKNativeCore extends VTKCore {
     }
 
     private static IrregularField vtkPointSet2vnField(vtkPointSet pointSet) {
+        if (pointSet == null) {
+            throw new IllegalArgumentException("Input argument cannot be null");
+        }
+
         vtkPoints points = pointSet.GetPoints();
 
         IrregularField outField = new IrregularField(points.GetNumberOfPoints());
@@ -196,6 +200,7 @@ public class VTKNativeCore extends VTKCore {
             VisNow.get().userMessageSend(null, "Dataset consists of VTK cells that are not supported in VisNow.", "Such cells will be triangulated", Level.WARNING);
             pointSet = (vtkPointSet) triangulateVTK((vtkDataObject) pointSet);
             if (!LoadCells(outField, pointSet)) {
+                VisNow.get().userMessageSend(null, "Failed to triangulate unsupported VTK cells.", "", Level.ERROR);
                 return null;
             }
         }
@@ -213,6 +218,9 @@ public class VTKNativeCore extends VTKCore {
     }
 
     private static boolean LoadCoords(IrregularField field, vtkPoints points) {
+        if (field == null || points == null) {
+            return false;
+        }
         int noDims = 3;
         int nPoints = points.GetNumberOfPoints();
 
@@ -232,6 +240,9 @@ public class VTKNativeCore extends VTKCore {
     }
 
     private static boolean LoadPointData(Field field, vtkPointData pointData) {
+        if (field == null || pointData == null) {
+            return false;
+        }
         int nArrays = pointData.GetNumberOfArrays();
         int nComponentsTotal = pointData.GetNumberOfComponents();
         int nTuples = pointData.GetNumberOfTuples();
@@ -242,6 +253,11 @@ public class VTKNativeCore extends VTKCore {
 
         for (int i = 0; i < nArrays; i++) {
             vtkDataArray array = pointData.GetArray(i);
+            if (array == null) {
+                LOGGER.warn("vtkPointData at index " + i + " is not a vtkDataArray.");
+                VisNow.get().userMessageSend(null, "vtkPointData at index " + i + " is not a vtkDataArray.", "", Level.WARNING);
+                continue;
+            }
             int nComponents = array.GetNumberOfComponents();
             assert (nTuples == array.GetNumberOfTuples());
             String name = array.GetName();
@@ -258,6 +274,9 @@ public class VTKNativeCore extends VTKCore {
     }
 
     private static boolean LoadCells(IrregularField field, vtkPointSet polyData) {
+        if (field == null || polyData == null) {
+            return false;
+        }
         final int nCells = polyData.GetNumberOfCells();
         LOGGER.info("[cells]");
         LOGGER.info("cells: " + nCells);
@@ -269,9 +288,14 @@ public class VTKNativeCore extends VTKCore {
         int[] nIndices = new int[Cell.getNProperCellTypes()];
         for (int i = 0; i < polyData.GetNumberOfCells(); i++) {
             vtkCell cell = polyData.GetCell(i);
+            if (cell == null) {
+                LOGGER.warn("vtkPointSet at index " + i + " is not a vtkCell.");
+                VisNow.get().userMessageSend(null, "vtkPointSet at index " + i + " is not a vtkCell.", "", Level.WARNING);
+                continue;
+            }
             final int vnCellType = vtkToVnCellType(cell.GetCellType());
             if (vnCellType == -1) {
-                LOGGER.error("VTK cell type " + cell.GetCellType() + " not supported!");
+                LOGGER.error("VTK cell type " + cell.GetCellType() + " not supported, trying to triangulate...");
                 return false;
             } else {
                 nIndices[vnCellType]++;
@@ -291,6 +315,11 @@ public class VTKNativeCore extends VTKCore {
 
         for (int i = 0; i < polyData.GetNumberOfCells(); i++) {
             vtkCell cell = polyData.GetCell(i);
+            if (cell == null) {
+                LOGGER.warn("vtkPointSet at index " + i + " is not a vtkCell.");
+                VisNow.get().userMessageSend(null, "vtkPointSet at index " + i + " is not a vtkCell.", "", Level.WARNING);
+                continue;
+            }
             int vnCellType = vtkToVnCellType(cell.GetCellType());
             if (vnCellType == -1) {
                 continue;
@@ -317,11 +346,20 @@ public class VTKNativeCore extends VTKCore {
     }
 
     private static boolean LoadCellData(CellSet cellSet, vtkCellData cellData) {
+        if (cellSet == null || cellData == null) {
+            return false;
+        }
+
         LOGGER.info("[[cell data]]");
         int nArrays = cellData.GetNumberOfArrays();
         LOGGER.info("number of arrays: " + nArrays);
         for (int i = 0; i < nArrays; i++) {
             vtkDataArray array = cellData.GetArray(i);
+            if (array == null) {
+                LOGGER.warn("vtkCellData at index " + i + " is not a vtkDataArray.");
+                VisNow.get().userMessageSend(null, "vtkCellData at index " + i + " is not a vtkDataArray.", "", Level.WARNING);
+                continue;
+            }
             int nComponents = array.GetNumberOfComponents();
             int nTuples = array.GetNumberOfTuples();
             final String name = array.GetName();
@@ -336,12 +374,21 @@ public class VTKNativeCore extends VTKCore {
     }
 
     private static IrregularField vtkMultiBlock2vnField(vtkMultiBlockDataSet multiBlockDataSet) {
+        if (multiBlockDataSet == null) {
+            throw new IllegalArgumentException("Input argument cannot be null");
+        }
+
         int nBlocks = multiBlockDataSet.GetNumberOfBlocks();
 
         IrregularField outField = null;
 
         for (int i = 0; i < nBlocks; i++) {
             vtkDataObject block = multiBlockDataSet.GetBlock(i);
+            if (block == null) {
+                LOGGER.warn("vtkMultiBlockDataSet at index " + i + " is not a vtkDataObject.");
+                VisNow.get().userMessageSend(null, "vtkMultiBlockDataSet at index " + i + " is not a vtkDataObject.", "", Level.WARNING);
+                continue;
+            }
             final String blockType = block.GetClassName();
             LOGGER.info("block " + i + " class name: " + blockType);
             if ("vtkUnstructuredGrid".equals(blockType)) {
@@ -358,6 +405,9 @@ public class VTKNativeCore extends VTKCore {
     }
 
     private static float[] GetDataFromVtkDataArray(vtkDataArray array) {
+        if (array == null) {
+            throw new IllegalArgumentException("Input argument cannot be null");
+        }
         int nComponents = array.GetNumberOfComponents();
         int nTuples = array.GetNumberOfTuples();
 
@@ -371,6 +421,9 @@ public class VTKNativeCore extends VTKCore {
     }
 
     private static DataArray vtkDataArray2vnDataArray(vtkDataArray array, String name) {
+        if (array == null) {
+            throw new IllegalArgumentException("Input argument cannot be null");
+        }
         if (array instanceof vtkUnsignedCharArray) {
             return DataArray.create(((vtkUnsignedCharArray) array).GetJavaArray(), array.GetNumberOfComponents(), name);
         } else if (array instanceof vtkShortArray) {
@@ -383,14 +436,16 @@ public class VTKNativeCore extends VTKCore {
             return DataArray.create(((vtkFloatArray) array).GetJavaArray(), array.GetNumberOfComponents(), name);
         } else if (array instanceof vtkDoubleArray) {
             return DataArray.create(((vtkDoubleArray) array).GetJavaArray(), array.GetNumberOfComponents(), name);
-        } 
-        else {// fallback to float
+        } else {// fallback to float
             LOGGER.warn("data array " + array.GetClassName() + " not supported yet, converting to float");
             return DataArray.create(GetDataFromVtkDataArray(array), array.GetNumberOfComponents(), name);
         }
     }
 
     private static RegularField vtkRectilinearGrid2vnField(vtkRectilinearGrid grid) {
+        if (grid == null) {
+            throw new IllegalArgumentException("Input argument cannot be null");
+        }
         int[] dims = grid.GetDimensions();
         LOGGER.info("[[rectlinear grid]]");
         LOGGER.info("dims: " + Arrays.toString(dims));
@@ -405,6 +460,9 @@ public class VTKNativeCore extends VTKCore {
     }
 
     private static void AddNullDataIfNone(Field field) {
+        if (field == null) {
+            throw new IllegalArgumentException("Input argument cannot be null");
+        }
         if (field.getNComponents() > 0) // there is node data 
         {
             return;
