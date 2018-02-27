@@ -192,7 +192,7 @@ public class ReadFluent extends OutFieldVisualizationModule
 //                irregularFieldGeometry.getFieldDisplayParams().getRenderingParams().setShadingMode(RenderingParams.FLAT_SHADED);
 //                for (PresentationParams csParams : presentationParams.getChildrenParams()) 
 //                    csParams.getRenderingParams().setShadingMode(RenderingParams.FLAT_SHADED);
-//                show();
+                show();
             }
             else {
                 outField = null;
@@ -217,7 +217,6 @@ public class ReadFluent extends OutFieldVisualizationModule
     {
         float ppt = 1.0f / (float) nTasks;
         float p = (iTask + currentTaskProgress) * ppt;
-        //System.out.println("current task "+(iTask+1)+" of "+nTasks+" progress "+currentTaskProgress+" setting global progress to "+p);
         setProgress(p);
     }
 

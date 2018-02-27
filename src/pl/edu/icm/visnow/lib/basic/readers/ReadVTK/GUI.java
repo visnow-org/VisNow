@@ -104,7 +104,9 @@ public class GUI extends javax.swing.JPanel
         endiannessPanel = new javax.swing.JPanel();
         bigEndianRB = new pl.edu.icm.visnow.gui.swingwrappers.RadioButton();
         littleEndianRB = new pl.edu.icm.visnow.gui.swingwrappers.RadioButton();
-        filler1 = new javax.swing.Box.Filler(new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 32767));
+        cellToNodeBox = new javax.swing.JCheckBox();
+        dropCellDataBox = new javax.swing.JCheckBox();
+        fieldDescription = new javax.swing.JLabel();
 
         setBorder(javax.swing.BorderFactory.createEmptyBorder(4, 4, 4, 4));
         setName(""); // NOI18N
@@ -148,7 +150,7 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.weightx = 1.0;
         add(browsePanel, gridBagConstraints);
 
-        endiannessPanel.setLayout(new java.awt.FlowLayout(java.awt.FlowLayout.CENTER, 4, 4));
+        endiannessPanel.setLayout(new java.awt.GridLayout());
 
         endiannessBG.add(bigEndianRB);
         bigEndianRB.setText("big endian");
@@ -180,13 +182,53 @@ public class GUI extends javax.swing.JPanel
 
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 3;
+        gridBagConstraints.gridy = 1;
         gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
         add(endiannessPanel, gridBagConstraints);
+
+        cellToNodeBox.setSelected(true);
+        cellToNodeBox.setText("convert cell data to node data");
+        cellToNodeBox.addActionListener(new java.awt.event.ActionListener()
+        {
+            public void actionPerformed(java.awt.event.ActionEvent evt)
+            {
+                cellToNodeBoxActionPerformed(evt);
+            }
+        });
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 2;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        add(cellToNodeBox, gridBagConstraints);
+
+        dropCellDataBox.setSelected(true);
+        dropCellDataBox.setText("drop cell data");
+        dropCellDataBox.addActionListener(new java.awt.event.ActionListener()
+        {
+            public void actionPerformed(java.awt.event.ActionEvent evt)
+            {
+                dropCellDataBoxActionPerformed(evt);
+            }
+        });
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 3;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        add(dropCellDataBox, gridBagConstraints);
+
+        fieldDescription.setFont(new java.awt.Font("Dialog", 0, 12)); // NOI18N
+        fieldDescription.setToolTipText("");
+        fieldDescription.setVerticalAlignment(javax.swing.SwingConstants.TOP);
+        fieldDescription.setBorder(javax.swing.BorderFactory.createEtchedBorder());
+        fieldDescription.setMaximumSize(new java.awt.Dimension(700, 250));
+        fieldDescription.setMinimumSize(new java.awt.Dimension(400, 170));
+        fieldDescription.setPreferredSize(new java.awt.Dimension(500, 200));
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 4;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.VERTICAL;
         gridBagConstraints.weighty = 1.0;
-        add(filler1, gridBagConstraints);
+        add(fieldDescription, gridBagConstraints);
     }// </editor-fold>//GEN-END:initComponents
 
     private void fileNameTFUserAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_fileNameTFUserAction
@@ -212,19 +254,39 @@ public class GUI extends javax.swing.JPanel
         parameters.set(BIG_ENDIAN, bigEndianRB.isSelected());
     }//GEN-LAST:event_endianRBChange
 
+    private void cellToNodeBoxActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_cellToNodeBoxActionPerformed
+    {//GEN-HEADEREND:event_cellToNodeBoxActionPerformed
+        parameters.setParameterActive(false);
+        parameters.set(CELL_TO_NODE, cellToNodeBox.isSelected());
+        parameters.setParameterActive(true);
+    }//GEN-LAST:event_cellToNodeBoxActionPerformed
+
+    private void dropCellDataBoxActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_dropCellDataBoxActionPerformed
+    {//GEN-HEADEREND:event_dropCellDataBoxActionPerformed
+        parameters.setParameterActive(false);
+        parameters.set(DROP_CELL_DATA, dropCellDataBox.isSelected());
+        parameters.setParameterActive(true);
+    }//GEN-LAST:event_dropCellDataBoxActionPerformed
+
     public void activateOpenDialog()
     {
         browseButtonActionPerformed(null);
     }
 
+    public void setFieldDescription(String s)
+    {
+        fieldDescription.setText(s);
+    }
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private pl.edu.icm.visnow.gui.swingwrappers.RadioButton bigEndianRB;
     private javax.swing.JButton browseButton;
     private javax.swing.JPanel browsePanel;
+    private javax.swing.JCheckBox cellToNodeBox;
+    private javax.swing.JCheckBox dropCellDataBox;
     private javax.swing.ButtonGroup endiannessBG;
     private javax.swing.JPanel endiannessPanel;
+    private javax.swing.JLabel fieldDescription;
     private pl.edu.icm.visnow.gui.swingwrappers.TextField fileNameTF;
-    private javax.swing.Box.Filler filler1;
     private pl.edu.icm.visnow.gui.swingwrappers.RadioButton littleEndianRB;
     // End of variables declaration//GEN-END:variables
 

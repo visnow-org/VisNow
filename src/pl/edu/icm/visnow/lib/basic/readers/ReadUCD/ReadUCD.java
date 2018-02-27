@@ -57,6 +57,8 @@ import static pl.edu.icm.visnow.lib.basic.readers.ReadUCD.ReadUCDShared.*;
 import pl.edu.icm.visnow.lib.templates.visualization.modules.OutFieldVisualizationModule;
 import pl.edu.icm.visnow.lib.types.VNIrregularField;
 import pl.edu.icm.visnow.lib.utils.SwingInstancer;
+import static pl.edu.icm.visnow.lib.utils.field.CellToNode.convertCellDataToNodeData;
+import pl.edu.icm.visnow.lib.utils.field.GeometricOrientation;
 import pl.edu.icm.visnow.lib.utils.field.VectorComponentCombiner;
 import pl.edu.icm.visnow.lib.utils.io.InputSource;
 
@@ -111,8 +113,9 @@ public class ReadUCD extends OutFieldVisualizationModule
             new Parameter<>(FILENAME, ""),
             new Parameter<>(MATERIAL_AS_SETS, true),
             new Parameter<>(INDICES, true),
-            new Parameter<>(SHOW, true),
-            new Parameter<>(INPUT_SOURCE, InputSource.FILE)
+            new Parameter<>(INPUT_SOURCE, InputSource.FILE),
+            new Parameter<>(CELL_TO_NODE, true),
+            new Parameter<>(DROP_CELL_DATA, true)
         };
     }
 
@@ -130,7 +133,7 @@ public class ReadUCD extends OutFieldVisualizationModule
         computeUI.updateGUI(clonedParameterProxy);
     }
 
-    IrregularField field;
+    IrregularField tmpField;
     
     @Override
     public void onActive()
@@ -149,36 +152,34 @@ public class ReadUCD extends OutFieldVisualizationModule
             }
 
             if (binary)
-                field = new BinaryReader().readUCD(p, errorFrame);
+                tmpField = new BinaryReader().readUCD(p, errorFrame);
             else
-                field = new ASCIIReader().readUCD(p, errorFrame);
-            if (field == null)
-                return;
-            VectorComponentCombiner.combineVectors(field);
-            outIrregularField = field.cloneShallow();
+                tmpField = new ASCIIReader().readUCD(p, errorFrame);
+            if (tmpField == null)
+                return;         
+            GeometricOrientation.recomputeOrientations(tmpField);
+            IrregularField transientField = tmpField.cloneShallow();
+            if (parameters.get(CELL_TO_NODE)) 
+                convertCellDataToNodeData(parameters.get(DROP_CELL_DATA), tmpField, transientField);
+            outIrregularField = transientField.cloneShallow();
             outIrregularField.removeComponents();
-            for (DataArray component : field.getComponents()) {
+            for (DataArray component : transientField.getComponents()) {
                 double min = component.getPreferredMinValue();
                 double max = component.getPreferredMaxValue();
                 if ((1e6 * (max- min)) > Math.abs(max) + Math.abs(min))
                     outIrregularField.addComponent(component.cloneShallow());
             }
+            VectorComponentCombiner.combineVectors(outIrregularField);
             computeUI.setFieldDescription(outIrregularField.description());
             setOutputValue("UCD field", new VNIrregularField(outIrregularField));
         }
         
-            if (p.get(SHOW)) {
-                outField = field;
-                prepareOutputGeometry();
-                renderingParams.setShadingMode(RenderingParams.FLAT_SHADED);
-                for (PresentationParams csParams : presentationParams.getChildrenParams()) 
-                    csParams.getRenderingParams().setShadingMode(RenderingParams.FLAT_SHADED);
-                show();
-            }else{
-                outField = null;
-                prepareOutputGeometry();
-                show();
-            }
+        outField = outIrregularField;
+        prepareOutputGeometry();
+        renderingParams.setShadingMode(RenderingParams.FLAT_SHADED);
+        for (PresentationParams csParams : presentationParams.getChildrenParams()) 
+            csParams.getRenderingParams().setShadingMode(RenderingParams.FLAT_SHADED);
+        show();
     }
 
     @Override

@@ -38,14 +38,16 @@ package pl.edu.icm.visnow.lib.basic.readers.ReadVTK;
 
 import java.io.File;
 import java.nio.ByteOrder;
-import java.util.logging.Logger;
 import pl.edu.icm.jscic.IrregularField;
 import pl.edu.icm.jscic.RegularField;
+import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.visnow.engine.core.OutputEgg;
 import pl.edu.icm.visnow.engine.core.Parameter;
 import pl.edu.icm.visnow.engine.core.ParameterChangeListener;
 import pl.edu.icm.visnow.engine.core.Parameters;
 import pl.edu.icm.visnow.engine.core.ProgressAgent;
+import pl.edu.icm.visnow.geometries.parameters.PresentationParams;
+import pl.edu.icm.visnow.geometries.parameters.RenderingParams;
 import static pl.edu.icm.visnow.lib.basic.readers.ReadVTK.ReadVTKShared.*;
 import pl.edu.icm.visnow.lib.grid.gridftp.GridFTPException;
 import pl.edu.icm.visnow.lib.grid.gridftp.GridFTPLocalUtils;
@@ -53,6 +55,9 @@ import pl.edu.icm.visnow.lib.templates.visualization.modules.OutFieldVisualizati
 import pl.edu.icm.visnow.lib.types.VNIrregularField;
 import pl.edu.icm.visnow.lib.types.VNRegularField;
 import pl.edu.icm.visnow.lib.utils.SwingInstancer;
+import static pl.edu.icm.visnow.lib.utils.field.CellToNode.convertCellDataToNodeData;
+import pl.edu.icm.visnow.lib.utils.field.GeometricOrientation;
+import pl.edu.icm.visnow.lib.utils.field.VectorComponentCombiner;
 import pl.edu.icm.visnow.lib.utils.vtk.VTKCore;
 import pl.edu.icm.visnow.system.main.VisNow;
 import pl.edu.icm.visnow.system.utils.usermessage.Level;
@@ -105,7 +110,9 @@ public class ReadVTK extends OutFieldVisualizationModule
     {
         return new Parameter[]{
             new Parameter<>(FILENAME, ""),
-            new Parameter<>(BIG_ENDIAN, false),};
+            new Parameter<>(BIG_ENDIAN, false),
+            new Parameter<>(CELL_TO_NODE, true),
+            new Parameter<>(DROP_CELL_DATA, true)};
     }
 
     @Override
@@ -139,13 +146,28 @@ public class ReadVTK extends OutFieldVisualizationModule
 
                 if (outField != null && outField instanceof RegularField) {
                     outRegularField = (RegularField) outField;
+                    VectorComponentCombiner.combineVectors(outRegularField);
+                    outField = outRegularField;
                     outIrregularField = null;
                     setOutputValue("outRegularField", new VNRegularField(outRegularField));
                     setOutputValue("outIrregularField", null);
-                    VisNow.get().userMessageSend(this, "<html>File successfully loaded", outRegularField.toMultilineString(), Level.INFO);
                 } else if (outField != null && outField instanceof IrregularField) {
                     outRegularField = null;
-                    outIrregularField = (IrregularField) outField;
+                    IrregularField tmpField = (IrregularField) outField;            
+                    GeometricOrientation.recomputeOrientations(tmpField);
+                    IrregularField transientField = tmpField.cloneShallow();
+                    if (parameters.get(CELL_TO_NODE)) 
+                        convertCellDataToNodeData(parameters.get(DROP_CELL_DATA), tmpField, transientField);
+                    outIrregularField = transientField.cloneShallow();
+                    outIrregularField.removeComponents();
+                    for (DataArray component : transientField.getComponents()) {
+                        double min = component.getPreferredMinValue();
+                        double max = component.getPreferredMaxValue();
+                        if ((1e6 * (max- min)) > Math.abs(max) + Math.abs(min))
+                            outIrregularField.addComponent(component.cloneShallow());
+                    }
+                    outField = outIrregularField;
+                    VectorComponentCombiner.combineVectors(outIrregularField);
                     setOutputValue("outRegularField", null);
                     setOutputValue("outIrregularField", new VNIrregularField(outIrregularField));
                     VisNow.get().userMessageSend(this, "<html>File successfully loaded.", outIrregularField.toMultilineString(), Level.INFO);
@@ -163,9 +185,12 @@ public class ReadVTK extends OutFieldVisualizationModule
                 VisNow.get().userMessageSend(this, "Error loading file " + p.get(FILENAME), "See log for details", Level.ERROR);
                 LOGGER.error("Error while loading file " + p.get(FILENAME), ex);
             }
-
+            computeUI.setFieldDescription(outField.description());
             progressAgent.setProgressStep(120);
             prepareOutputGeometry();
+            renderingParams.setShadingMode(RenderingParams.FLAT_SHADED);
+            for (PresentationParams csParams : presentationParams.getChildrenParams()) 
+                csParams.getRenderingParams().setShadingMode(RenderingParams.FLAT_SHADED);
             show();
         }
     }

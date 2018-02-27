@@ -59,8 +59,8 @@ import pl.edu.icm.jscic.dataarrays.IntDataArray;
 import pl.edu.icm.jscic.dataarrays.ShortDataArray;
 import pl.edu.icm.jlargearrays.LogicLargeArray;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
-import pl.edu.icm.jscic.dataarrays.DataArraySchema.DataOutsideRange;
-import static pl.edu.icm.jscic.dataarrays.DataArraySchema.DataOutsideRange.*;
+import pl.edu.icm.jscic.dataarrays.DataArraySchema.DataOutsideRangeAction;
+import static pl.edu.icm.jscic.dataarrays.DataArraySchema.DataOutsideRangeAction.*;
 
 /**
  * @author Bartosz Borucki (babor@icm.edu.pl) University of Warsaw,
@@ -430,7 +430,7 @@ public class RegularFieldWriter extends FieldWriter
         if (regularField == null)
             return false;
         DataArray da;
-
+        boolean result = true;
         try {
             headerWriter = new PrintWriter(new FileOutputStream(headerFile));
             headerWriter.println("#VisNow regular field");
@@ -513,31 +513,17 @@ public class RegularFieldWriter extends FieldWriter
                 }
                 headerWriter.println();
             }
-            if (asciiFormat) {
-                if (!writeASCII()) {
-                    if (headerWriter != null) {
-                        headerWriter.close();
-                    }
-                    return false;
-                }
-            } else {
-                if (!writeBinary()) {
-                    if (headerWriter != null) {
-                        headerWriter.close();
-                    }
-                    return false;
-                }
-            }
+            if (asciiFormat)
+                result = writeASCII();
+            else
+                result = writeBinary();
         } catch (FileNotFoundException e) {
-            if (headerWriter != null) {
-                headerWriter.close();
-            }
             LOGGER.error("Error writing field", e);
-            return false;
+            result =  false;
         }
         if (headerWriter != null) {
             headerWriter.close();
         }
-        return true;
+        return result;
     }
 }

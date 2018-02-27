@@ -94,7 +94,7 @@ public class GUI extends JPanel //implements VariablePresentation
         browsePanel = new javax.swing.JPanel();
         fileNameTF = new pl.edu.icm.visnow.gui.swingwrappers.TextField();
         browseButton = new javax.swing.JButton();
-        filler1 = new javax.swing.Box.Filler(new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 32767));
+        fieldDescription = new javax.swing.JLabel();
 
         setBorder(javax.swing.BorderFactory.createEmptyBorder(4, 4, 4, 4));
         setLayout(new java.awt.GridBagLayout());
@@ -135,10 +135,19 @@ public class GUI extends JPanel //implements VariablePresentation
         gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
         gridBagConstraints.weightx = 1.0;
         add(browsePanel, gridBagConstraints);
+
+        fieldDescription.setFont(new java.awt.Font("Dialog", 0, 12)); // NOI18N
+        fieldDescription.setVerticalAlignment(javax.swing.SwingConstants.TOP);
+        fieldDescription.setBorder(javax.swing.BorderFactory.createEtchedBorder());
+        fieldDescription.setMaximumSize(new java.awt.Dimension(700, 250));
+        fieldDescription.setMinimumSize(new java.awt.Dimension(400, 170));
+        fieldDescription.setPreferredSize(new java.awt.Dimension(500, 200));
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.weighty = 1.0;
-        add(filler1, gridBagConstraints);
+        gridBagConstraints.gridy = 1;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.VERTICAL;
+        gridBagConstraints.weighty = 0.9;
+        add(fieldDescription, gridBagConstraints);
     }// </editor-fold>//GEN-END:initComponents
 
     public void activateOpenDialog()
@@ -171,12 +180,17 @@ public class GUI extends JPanel //implements VariablePresentation
             parameters.set(ReadVisNowFieldShared.FILENAME, path);
         }
     }
+    
+    public void setFieldDescription(String s)
+    {
+        fieldDescription.setText(s);
+    }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     protected javax.swing.JButton browseButton;
     protected javax.swing.JPanel browsePanel;
     protected javax.swing.ButtonGroup buttonGroup;
+    protected javax.swing.JLabel fieldDescription;
     protected pl.edu.icm.visnow.gui.swingwrappers.TextField fileNameTF;
-    protected javax.swing.Box.Filler filler1;
     // End of variables declaration//GEN-END:variables
 }

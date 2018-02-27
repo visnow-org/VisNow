@@ -50,5 +50,7 @@ public class ReadVTKShared
     
     //not null
     static final ParameterName<Boolean> BIG_ENDIAN = new ParameterName("Big endian");
+    static final ParameterName<Boolean> CELL_TO_NODE = new ParameterName("Cell to node");
+    static final ParameterName<Boolean> DROP_CELL_DATA = new ParameterName("Drop cell data");
     
 }

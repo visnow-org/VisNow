@@ -224,6 +224,8 @@ public class ReadVisNowField extends OutFieldVisualizationModule
                 setOutputValue("regularOutField", null);
                 setOutputValue("irregularOutField", new VNIrregularField((outIrregularField)));
             }
+
+            computeUI.setFieldDescription(outField.description());
             prepareOutputGeometry();
             show();
         }
@@ -236,15 +238,14 @@ public class ReadVisNowField extends OutFieldVisualizationModule
     @Override
     public void onInitFinishedLocal()
     {
-//        if (isForceFlag())
-            SwingUtilities.invokeLater(new Runnable()
+        SwingUtilities.invokeLater(new Runnable()
+        {
+            @Override
+            public void run()
             {
-                @Override
-                public void run()
-                {
-                    computeUI.activateOpenDialog();
-                }
-            });
+                computeUI.activateOpenDialog();
+            }
+        });
     }
 
     /**

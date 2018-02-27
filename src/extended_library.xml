@@ -9,6 +9,7 @@
     <core package="pl.edu.icm.visnow.lib.basic.viewers.FieldViewer1DNew"/>
     <folder name="readers" autohelpfile="pl.edu.icm.visnow.lib.basic.readers.help_folder.html">
         <core package="pl.edu.icm.visnow.lib.basic.readers.ReadVisNowField"/>
+        <core package="pl.edu.icm.visnow.lib.basic.readers.ReadVTK"/>
         <folder name="regular data readers" autohelpfile="pl.edu.icm.visnow.lib.basic.readers.help_folder.html" open="yes">
             <core package="pl.edu.icm.visnow.lib.basic.readers.medreaders.ReadDICOM"/>
             <core package="pl.edu.icm.visnow.lib.basic.readers.ReadAVSField"/>

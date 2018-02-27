@@ -48,7 +48,7 @@ import pl.edu.icm.jscic.Field;
 import pl.edu.icm.jscic.dataarrays.ByteDataArray;
 import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.jscic.dataarrays.DataArraySchema;
-import pl.edu.icm.jscic.dataarrays.DataArraySchema.DataOutsideRange;
+import pl.edu.icm.jscic.dataarrays.DataArraySchema.DataOutsideRangeAction;
 import pl.edu.icm.jscic.dataarrays.DataArrayType;
 import pl.edu.icm.jscic.dataarrays.DoubleDataArray;
 import pl.edu.icm.jscic.dataarrays.FloatDataArray;
@@ -238,7 +238,7 @@ abstract public class HeaderParser
         boolean isPreferredMin = false, isPreferredMax = false;
         double preferredMin = 0, preferredMax = 1;
         String[] userData = null;
-        DataOutsideRange dataOutsideRange = DataOutsideRange.LEAVE;
+        DataOutsideRangeAction dataOutsideRange = DataOutsideRangeAction.LEAVE;
         for (int i = 1; i < res.size(); i++) {
             String[] strings = res.get(i);
             dims[0] = -1;
@@ -270,11 +270,11 @@ abstract public class HeaderParser
                 
                 if (strings[0].startsWith("out") && strings.length > 1) {
                     if (strings[1].startsWith("leave"))
-                        dataOutsideRange = DataOutsideRange.LEAVE;
+                        dataOutsideRange = DataOutsideRangeAction.LEAVE;
                     if (strings[1].startsWith("cl"))
-                        dataOutsideRange = DataOutsideRange.CLAMP;
+                        dataOutsideRange = DataOutsideRangeAction.CLAMP;
                     if (strings[1].startsWith("mask") || strings[1].startsWith("ign"))
-                        dataOutsideRange = DataOutsideRange.MASK_OUT;
+                        dataOutsideRange = DataOutsideRangeAction.MASK_OUT;
                 }
                     
                 if (strings[0].startsWith("type") && strings.length > 1) {
@@ -326,7 +326,7 @@ abstract public class HeaderParser
         }
 
         DataArraySchema schema = new DataArraySchema(name, unit, userData, type, nNodes, veclen, false);
-        schema.setDataOutsideRange(dataOutsideRange);
+        schema.setDataOutsideRangeAction(dataOutsideRange);
 
         switch (type) {
             case FIELD_DATA_BYTE:
