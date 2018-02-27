@@ -163,18 +163,19 @@ public abstract class OutFieldVisualizationModule extends VisualizationModule
             outObj.removeBgrColorListener(irregularFieldGeometry.getBackgroundColorListener());
         if (regularFieldGeometry != null)
             outObj.removeBgrColorListener(regularFieldGeometry.getBackgroundColorListener());
+        presentationParams.setInField(outField);
         if (outField instanceof IrregularField) {
             outIrregularField = (IrregularField) outField;
             outRegularField = null;
             for (CellSet cs : outIrregularField.getCellSets())
                 cs.generateDisplayData(outIrregularField.getCurrentCoords());
+            if (!presentationParamString.isEmpty()) 
+                presentationParams.restorePassivelyValuesFrom(presentationParamString);
             irregularFieldGeometry.setIgnoreUpdate(true);
             irregularFieldGeometry.setData(outIrregularField, presentationParamString);
             irregularFieldGeometry.setIgnoreUpdate(false);
             fieldGeometry = irregularFieldGeometry;
         }
-
-        presentationParams.setInField(outField);
         if (outField instanceof RegularField) {
             boolean isVolumeRenderable = false;
             outIrregularField = null;
@@ -197,9 +198,6 @@ public abstract class OutFieldVisualizationModule extends VisualizationModule
                         ((RegularField3DGeometry)regularFieldGeometry).getLightDirectionListener();
             fieldGeometry = regularFieldGeometry;
         }
-            
-//        if (!presentationParamString.isEmpty()) presentationParams.restorePassivelyValuesFrom(presentationParamString);
-
         SwingInstancer.swingRunAndWait(new Runnable()
         {
             @Override

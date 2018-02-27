@@ -38,6 +38,8 @@
 //</editor-fold>
 package pl.edu.icm.visnow.lib.basic.readers.ReadFluent;
 
+import pl.edu.icm.jlargearrays.FloatLargeArray;
+import pl.edu.icm.jscic.CellSet;
 import pl.edu.icm.jscic.cells.Cell;
 import pl.edu.icm.jscic.cells.CellType;
 import pl.edu.icm.jscic.IrregularField;
@@ -46,6 +48,8 @@ import pl.edu.icm.visnow.engine.core.OutputEgg;
 import pl.edu.icm.visnow.engine.core.Parameter;
 import pl.edu.icm.visnow.engine.core.ParameterChangeListener;
 import pl.edu.icm.visnow.engine.core.Parameters;
+import pl.edu.icm.visnow.geometries.parameters.PresentationParams;
+import pl.edu.icm.visnow.geometries.parameters.RenderingParams;
 import pl.edu.icm.visnow.gui.events.FloatValueModificationEvent;
 import pl.edu.icm.visnow.gui.events.FloatValueModificationListener;
 import pl.edu.icm.visnow.lib.templates.visualization.modules.OutFieldVisualizationModule;
@@ -177,9 +181,9 @@ public class ReadFluent extends OutFieldVisualizationModule
                 }
             }
             VectorComponentCombiner.combineVectors(outIrregularField);
-//            FloatLargeArray coords = outIrregularField.getCurrentCoords();
-//            for (CellSet cellSet : outIrregularField.getCellSets()) 
-//                cellSet.generateDisplayData(coords);
+            FloatLargeArray coords = outIrregularField.getCurrentCoords();
+            for (CellSet cellSet : outIrregularField.getCellSets()) 
+                cellSet.generateDisplayData(coords);
             computeUI.setFieldDescription(outIrregularField.description());
             setOutputValue("outField", new VNIrregularField(outIrregularField));
             outField = outIrregularField;
@@ -188,7 +192,7 @@ public class ReadFluent extends OutFieldVisualizationModule
 //                irregularFieldGeometry.getFieldDisplayParams().getRenderingParams().setShadingMode(RenderingParams.FLAT_SHADED);
 //                for (PresentationParams csParams : presentationParams.getChildrenParams()) 
 //                    csParams.getRenderingParams().setShadingMode(RenderingParams.FLAT_SHADED);
-                show();
+//                show();
             }
             else {
                 outField = null;
