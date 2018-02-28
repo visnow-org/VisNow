@@ -108,10 +108,11 @@
           <StringArray count="4">
             <StringItem index="0" value="no shading"/>
             <StringItem index="1" value="transparency"/>
-            <StringItem index="2" value="omponent"/>
-            <StringItem index="3" value=" "/>
+            <StringItem index="2" value="component"/>
+            <StringItem index="3" value=""/>
           </StringArray>
         </Property>
+        <Property name="toolTipText" type="java.lang.String" value=""/>
         <Property name="minimumSize" type="java.awt.Dimension" editor="org.netbeans.beaninfo.editors.DimensionEditor">
           <Dimension value="[60, 23]"/>
         </Property>

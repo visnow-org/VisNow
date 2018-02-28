@@ -90,4 +90,22 @@ public class ValueRanges {
             }
         }
     }
+    
+    public static final void updateExponentRanges(float[] minima,  float[] maxima,
+                                                  float[] mMinima, float[] mMaxima,
+                                                  float[] pMinima, float[] physMinima, 
+                                                  float[] coeffs,  int[] exponents)
+    {
+        for (int i = 0; i < minima.length; i++) {
+            float pMin  = pMinima[i];
+            float phMin = physMinima[i];
+            float coeff = coeffs[i];
+            minima[i]     = (phMin + coeff * (minima[i] - pMin));
+            maxima[i]     = (phMin + coeff * (maxima[i] - pMin));
+            float[] mR = MantissaRange.mantissaRange(minima[i], maxima[i]);
+            mMinima[i] = mR[0];
+            mMaxima[i] = mR[1];
+            exponents[i] = (int)mR[2];
+        }
+    }
 }

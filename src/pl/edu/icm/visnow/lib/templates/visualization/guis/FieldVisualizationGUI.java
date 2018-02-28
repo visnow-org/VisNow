@@ -42,11 +42,11 @@ import java.awt.Insets;
 import java.util.ArrayList;
 import javax.swing.JFrame;
 import javax.swing.JPanel;
+import javax.swing.JScrollPane;
 import javax.swing.UIManager;
 import javax.swing.WindowConstants;
 import pl.edu.icm.jscic.Field;
 import pl.edu.icm.visnow.geometries.gui.PresentationGUI;
-import pl.edu.icm.visnow.geometries.parameters.PresentationParams;
 import pl.edu.icm.visnow.gui.events.BooleanChangeListener;
 import pl.edu.icm.visnow.gui.events.BooleanEvent;
 import pl.edu.icm.visnow.gui.widgets.MultistateButton;
@@ -63,7 +63,6 @@ public class FieldVisualizationGUI extends javax.swing.JPanel
 
     protected Field inField;
     protected CardLayout cL;
-    protected PresentationParams presentationParams = null;
     protected boolean simpleGUI = true;
 
     /**
@@ -80,11 +79,8 @@ public class FieldVisualizationGUI extends javax.swing.JPanel
         computePanel = new CustomSizePanel(new BorderLayout());
         computeScrollPane.setViewportView(computePanel);
         presentationGUI.setPresentation(simpleGUI);
-//        cL = (CardLayout) presentationPanel.getLayout();
         guiPresentationButton.setState(VisNow.guiLevel);
         guiPresentationButton.setVisible(VisNow.allowGUISwitch);
-//        cL.show(presentationPanel, "empty");
-//        presentationPanel.setVisible(false);
         hidePresentation();
     }
 
@@ -95,7 +91,6 @@ public class FieldVisualizationGUI extends javax.swing.JPanel
 
     public void showPresentation()
     {
-//        cL.show(presentationPanel, "presentation");
         if (mainPane.indexOfComponent(presentationGUI) == -1)
             mainPane.addTab("Presentation", presentationGUI);
     }
@@ -106,8 +101,7 @@ public class FieldVisualizationGUI extends javax.swing.JPanel
      */
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
-    private void initComponents()
-    {
+    private void initComponents() {
 
         computeScrollPane = new javax.swing.JScrollPane();
         guiPresentationButton = new MultistateButton(new String[]{"show simple GUI","show expert GUI"}, null);
@@ -125,10 +119,8 @@ public class FieldVisualizationGUI extends javax.swing.JPanel
         guiPresentationButton.setMinimumSize(new java.awt.Dimension(54, 24));
         guiPresentationButton.setName("guiPresentationButton"); // NOI18N
         guiPresentationButton.setPreferredSize(new java.awt.Dimension(54, 24));
-        guiPresentationButton.addChangeListener(new javax.swing.event.ChangeListener()
-        {
-            public void stateChanged(javax.swing.event.ChangeEvent evt)
-            {
+        guiPresentationButton.addChangeListener(new javax.swing.event.ChangeListener() {
+            public void stateChanged(javax.swing.event.ChangeEvent evt) {
                 guiPresentationButtonStateChanged(evt);
             }
         });
@@ -150,23 +142,30 @@ public class FieldVisualizationGUI extends javax.swing.JPanel
         fireStateChanged();
     }//GEN-LAST:event_guiPresentationButtonStateChanged
 
-    
-    public PresentationParams getPresentationParams()
-    {
-        return presentationParams;
-    }
-
-    public void addComputeGUI(JPanel gui)
+    public void addComputeGUI(JPanel gui, String title)
     {
         computePanel.removeAll();
         computePanel.add(gui, BorderLayout.CENTER);
-//        mainPane.addTab("Computation", null, computeScrollPane, "");
-        mainPane.insertTab("Computation", null, computeScrollPane, "", 0);
+        mainPane.insertTab(title, null, computeScrollPane, "", 0);
         mainPane.setSelectedIndex(0);
         if (gui instanceof VariablePresentation)
             addChangeListener(((VariablePresentation) gui).getPresentationListener());
         guiPresentationButton.setState(VisNow.guiLevel);
         guiPresentationButton.setVisible(VisNow.allowGUISwitch);
+    }
+    
+    public void addComputeGUI(JPanel gui)
+    {
+        addComputeGUI(gui, "Computation");
+    }
+    
+    public void insertAdditionalGUI(JPanel gui, String title)
+    {
+        JPanel additionalPanel = new CustomSizePanel(new BorderLayout());
+        JScrollPane additionalScrollPane = new javax.swing.JScrollPane();
+        additionalScrollPane.setViewportView(additionalPanel);
+        additionalPanel.add(gui, BorderLayout.NORTH);
+        mainPane.insertTab(title, null, additionalScrollPane, "", 1);
     }
 
     /**

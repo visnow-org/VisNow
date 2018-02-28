@@ -36,60 +36,24 @@
  obligated to do so.  If you do not wish to do so, delete this
  exception statement from your version. */
 //</editor-fold>
-package pl.edu.icm.visnow.lib.basic.mappers.Graph;
 
-import java.awt.Color;
+
+package pl.edu.icm.visnow.lib.utils.sort;
 
 /**
+ * abstract comparator 
  *
- ** @author Krzysztof S. Nowinski, University of Warsaw ICM
+ * @author know
  */
-public class DisplayedData
+public interface IndirectLongComparator 
 {
-
-    private int index = 0;
-    private Color color = Color.WHITE;
-    private boolean displayed = false;
-
-    public DisplayedData()
-    {
-
-    }
-
-    public DisplayedData(int index, boolean displayed, Color color)
-    {
-        this.index = index;
-        this.displayed = displayed;
-        this.color = color;
-    }
-
-    public Color getColor()
-    {
-        return color;
-    }
-
-    public void setColor(Color color)
-    {
-        this.color = color;
-    }
-
-    public int getIndex()
-    {
-        return index;
-    }
-
-    public void setIndex(int index)
-    {
-        this.index = index;
-    }
-
-    public boolean isDisplayed()
-    {
-        return displayed;
-    }
-
-    public void setDisplayed(boolean displayed)
-    {
-        this.displayed = displayed;
-    }
+    /**
+     * abstract comparator 
+     * @param i first compared argument (usually index to first compared item)
+     * @param j second compared argument (usually index to second compared item)
+     * @return -1 if first argument is later than second one, 
+     *          1 if first argument is earlier than second one, 
+     *          0 otherwise
+     */
+    public int compare(long i, long j);
 }
