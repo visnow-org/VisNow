@@ -135,14 +135,24 @@ public class GUI extends javax.swing.JPanel
                     argNames.add(dta.getName());
             }
             String[] argNamesArray = new String[argNames.size()];
-            int lineCoord = 0;
+            int lineCoord = -1;
+            int previousArg = -1;
             for (int i = 0; i < argNames.size(); i++) {
                 String argName = argNamesArray[i] = argNames.get(i);
-                if (argName.equalsIgnoreCase(LINE_SLICE_COORDS)) 
+                if (argName.equalsIgnoreCase(LINE_SLICE_COORDS))
                     lineCoord = i;
+                if (argName.equalsIgnoreCase(params.getArgument()))
+                     previousArg = i;   
             }
+            
             argumentSelector.setModel(new DefaultComboBoxModel(argNamesArray));
-            argumentSelector.setSelectedIndex(lineCoord);
+            if (previousArg >= 0)
+                argumentSelector.setSelectedIndex(previousArg);
+            else if (lineCoord >= 0)
+                argumentSelector.setSelectedIndex(lineCoord);
+            else
+                argumentSelector.setSelectedIndex(0);
+            params.setArgument(argNamesArray[argumentSelector.getSelectedIndex()]);
             componentDisplayController.setInField(inField);
             float[] timeRange = componentDisplayController.getTimeRange();
             setTimeRange(timeRange[0], timeRange[1]);
