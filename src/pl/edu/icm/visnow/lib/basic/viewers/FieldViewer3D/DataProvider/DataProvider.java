@@ -321,7 +321,7 @@ public class DataProvider implements DataProviderParamsListener
     {
         orthosliceOverlayImages[axis] = null;
 
-        if (params.isSimpleOverlay() && inField != null) {
+        if (params.isSimpleOverlay() && inField != null && inField.getComponent(params.getSimpleOverlayComponent()) != null) {
             int component = params.getSimpleOverlayComponent();
             int[] dims = inField.getDims();
             int w = 0, h = 0, slice;
@@ -1362,6 +1362,16 @@ public class DataProvider implements DataProviderParamsListener
         if (params.getSingleComponent() >= inField.getNComponents()) {
             params.setSingleComponent(0);
         }
+        
+        if(params.getSimpleOverlayComponent() < 0 || params.getSimpleOverlayComponent() >= inField.getNComponents()) {
+            params.setSilent(true);
+            params.setSimpleOverlay(false);
+            params.setSimpleOverlayComponent(0);
+            float up = (float)inField.getComponent(0).getPreferredMaxValue();
+            float low = (float)(inField.getComponent(0).getPreferredMaxValue()+inField.getComponent(0).getPreferredMinValue())/2;
+            params.setSimpleOverlayLowUp(low, up);
+            params.setSilent(false);
+        }
 
         int[] dims = this.inField.getDims();
         float[][] affine = field.getAffine();
@@ -2023,10 +2033,7 @@ public class DataProvider implements DataProviderParamsListener
             customOrthoSlicesOverlays[i] = null;
         }
 
-        if (params.isSimpleOverlay()) {
-            if (inField == null)
-                return;
-
+        if (params.isSimpleOverlay() && inField != null && inField.getComponent(params.getSimpleOverlayComponent()) != null) {        
             float[][] affine = inField.getAffine();
             int[] dims = inField.getDims();
             float[][] base = customOrthoPlanes[axis].getBase();
@@ -2220,12 +2227,7 @@ public class DataProvider implements DataProviderParamsListener
                 fireDataProviderOverlayUpdated(axis);
             }
 
-        } else {
-            if (overlayField == null || overlayField.getDims().length != 3) {
-                customOrthoSlicesOverlays[axis] = null;
-                return;
-            }
-
+        } else if (overlayField != null && overlayField.getDims().length == 3 && inField.getComponent(params.getSimpleOverlayComponent()) != null) {
             float[][] affine = overlayField.getAffine();
             int[] dims = overlayField.getDims();
             float[][] base = customOrthoPlanes[axis].getBase();

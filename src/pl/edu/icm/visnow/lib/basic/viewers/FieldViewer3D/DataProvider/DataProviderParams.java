@@ -69,7 +69,7 @@ public class DataProviderParams
     private boolean simpleOverlay = false;
     private float simpleOverlayLow = 0.0f;
     private float simpleOverlayUp = 255.0f;
-    private int simpleOverlayComponent = 0;
+    private int simpleOverlayComponent = -1;
     private boolean simpleOverlayMask = false;
     private boolean simpleOverlayInvert = false;
     private Color simpleOverlayColor = Color.RED;
