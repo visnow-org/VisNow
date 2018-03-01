@@ -38,7 +38,6 @@
 //</editor-fold>
 package pl.edu.icm.visnow.lib.basic.mappers.Graph;
 
-import java.awt.Color;
 import java.util.Arrays;
 import java.util.ConcurrentModificationException;
 import javax.swing.event.ChangeEvent;
@@ -61,6 +60,7 @@ import pl.edu.icm.visnow.lib.utils.events.MouseRestingEvent;
 import pl.edu.icm.visnow.lib.utils.events.MouseRestingListener;
 import pl.edu.icm.visnow.lib.utils.field.ValueRanges;
 import pl.edu.icm.visnow.lib.utils.graphing.*;
+import static pl.edu.icm.visnow.lib.utils.graphing.GraphParams.EFFECTIVE_BGR_COLOR;
 
 /**
  *
@@ -142,6 +142,8 @@ public class GraphObject extends VisualizationModule
             @Override
             public void parameterChanged(String name)
             {
+                if (name.equalsIgnoreCase(EFFECTIVE_BGR_COLOR) && ui != null)
+                    ui.updateEffectiveBgrColor();
                 if (inField == null)
                     return;
                 if (outObj.getRenderingWindow() != null)
@@ -245,8 +247,10 @@ public class GraphObject extends VisualizationModule
             inField = in;
             if (inField instanceof RegularField && ((RegularField)in).getDims().length != 1)
                 params.setDrawPointCloud(true);
-            if (updateUI)
+            if (updateUI || params.getDisplayedData() == null || 
+                            params.getDisplayedData().length == 0)
                 ui.setInField(inField);
+            
             initValueRanges();
             graphWorld.setInField(inField);
             ValueRanges.updateValueRanges(inField, minima, maxima, mMinima, mMaxima,

@@ -49,9 +49,10 @@ import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
 import pl.edu.icm.jscic.DataContainerSchema;
 import pl.edu.icm.jscic.Field;
+import pl.edu.icm.jscic.IrregularField;
+import pl.edu.icm.jscic.RegularField;
 import pl.edu.icm.jscic.dataarrays.DataArraySchema;
 import pl.edu.icm.visnow.gui.widgets.FloatSubRangeSlider.FloatSubRangeModel;
-import pl.edu.icm.visnow.lib.utils.VisNowCallTrace;
 import static pl.edu.icm.visnow.lib.utils.interpolation.SubsetGeometryComponents.INDEX_COORDS;
 import static pl.edu.icm.visnow.lib.utils.interpolation.SubsetGeometryComponents.LINE_SLICE_COORDS;
 import static pl.edu.icm.visnow.lib.utils.interpolation.SubsetGeometryComponents.NODE_POSITIONS;
@@ -112,43 +113,50 @@ public class GUI extends javax.swing.JPanel
     public void setInField(Field inField)
     {
         inFieldSchema = inField.getSchema();
-        if (lastFieldSchema != null && inFieldSchema != null && 
-            inFieldSchema.isCompatibleWith(lastFieldSchema, true))
-            return;
+        params.setActive(false);
         ArrayList<String> argNames = new ArrayList<>();
         argNames.add("index");
         if (inField.hasCoords()) {
+            int n = inField.getTrueNSpace();
             argNames.add("x");
-            argNames.add("y");
-            argNames.add("z");
+            if (n < 0 || n > 1)
+                argNames.add("y");
+            if (n < 0 || n > 2)
+                argNames.add("z");
         }
-        for (int i = 0; i < inFieldSchema.getNComponents(); i++) {
-            DataArraySchema dta = inFieldSchema.getComponentSchema(i);
-            if (!skip(dta) && dta.getVectorLength() == 1)
-                argNames.add(dta.getName());
+        if (lastFieldSchema == null || inFieldSchema == null || 
+            !inFieldSchema.isCompatibleWith(lastFieldSchema, true)) {
+            if (inField instanceof RegularField && ((RegularField)inField).getDimNum() > 1 ||
+                inField instanceof IrregularField && !((IrregularField)inField).hasCells1D())
+                pointCloudsBox.setSelected(true);
+            for (int i = 0; i < inFieldSchema.getNComponents(); i++) {
+                DataArraySchema dta = inFieldSchema.getComponentSchema(i);
+                if (!skip(dta) && dta.getVectorLength() == 1)
+                    argNames.add(dta.getName());
+            }
+            String[] argNamesArray = new String[argNames.size()];
+            int lineCoord = -1;
+            int previousArg = -1;
+            for (int i = 0; i < argNames.size(); i++) {
+                String argName = argNamesArray[i] = argNames.get(i);
+                if (argName.equalsIgnoreCase(LINE_SLICE_COORDS))
+                    lineCoord = i;
+                if (argName.equalsIgnoreCase(params.getArgument()))
+                     previousArg = i;   
+            }
+            
+            argumentSelector.setModel(new DefaultComboBoxModel(argNamesArray));
+            if (previousArg >= 0)
+                argumentSelector.setSelectedIndex(previousArg);
+            else if (lineCoord >= 0)
+                argumentSelector.setSelectedIndex(lineCoord);
+            else
+                argumentSelector.setSelectedIndex(0);
+            params.setArgument(argNamesArray[argumentSelector.getSelectedIndex()]);
+            componentDisplayController.setInField(inField);
+            float[] timeRange = componentDisplayController.getTimeRange();
+            setTimeRange(timeRange[0], timeRange[1]);
         }
-        String[] argNamesArray = new String[argNames.size()];
-        int lineCoord = -1;
-        int previousArg = -1;
-        for (int i = 0; i < argNames.size(); i++) {
-            String argName = argNamesArray[i] = argNames.get(i);
-            if (argName.equalsIgnoreCase(LINE_SLICE_COORDS))
-                lineCoord = i;
-            if (argName.equalsIgnoreCase(params.getArgument()))
-                 previousArg = i;   
-        }
-
-        argumentSelector.setModel(new DefaultComboBoxModel(argNamesArray));
-        if (previousArg >= 0)
-            argumentSelector.setSelectedIndex(previousArg);
-        else if (lineCoord >= 0)
-            argumentSelector.setSelectedIndex(lineCoord);
-        else
-            argumentSelector.setSelectedIndex(0);
-        params.setArgument(argNamesArray[argumentSelector.getSelectedIndex()]);
-        componentDisplayController.setInField(inField);
-        float[] timeRange = componentDisplayController.getTimeRange();
-        setTimeRange(timeRange[0], timeRange[1]);
         params.setActive(true);
     }
 
@@ -1171,6 +1179,11 @@ public class GUI extends javax.swing.JPanel
         }
         else 
             timeSlider.setEnabled(false);
+    }
+    
+    public void updateEffectiveBgrColor()
+    {
+        componentDisplayController.repaint();
     }
     
     // Variables declaration - do not modify//GEN-BEGIN:variables

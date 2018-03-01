@@ -121,7 +121,7 @@ public class ComponentDisplayController extends javax.swing.JPanel {
             setHorizontalAlignment(LEFT);
             setVerticalAlignment(CENTER);
             setForeground(data[row].getColor());
-            setBackground(params.getWindowBgrColor());
+            setBackground(params.getEffectiweBgrColor());
             setText(value.toString());
             return this;
         }
@@ -489,52 +489,53 @@ public class ComponentDisplayController extends javax.swing.JPanel {
         if (this.inField != null
                 && this.inField.isCompatibleWith(inField)) {
             this.inField = inField;
-            return;
         }
-        active =false;
-        if (params != null)
-            params.setActive(false);
-        this.inField = inField;
-        ArrayList<DataArray> inData = inField.getComponents();
-        indices = new int[inData.size()];
-        componentTableModel.setRowCount(0);
-        int n = 0;
-        boolean initSel = false;
-        for (int i = 0; i < inData.size(); i++) {
-            DataArray dta = inData.get(i);
-            if (skip(dta))
-                continue;
-            indices[n] = i;
-            n += 1;
+        else {
+            active =false;
+            if (params != null)
+                params.setActive(false);
+            this.inField = inField;
+            ArrayList<DataArray> inData = inField.getComponents();
+            indices = new int[inData.size()];
+            componentTableModel.setRowCount(0);
+            int n = 0;
+            boolean initSel = false;
+            for (int i = 0; i < inData.size(); i++) {
+                DataArray dta = inData.get(i);
+                if (skip(dta))
+                    continue;
+                indices[n] = i;
+                n += 1;
+            }
+            if (n == 0)
+                return;
+            data = new DisplayedData[n];
+            timeRanges = new float[n][2];
+            for (int i = 0; i < n; i++) 
+                data[i] = new DisplayedData(indices[i], defaultColors[i % defaultColors.length]);
+            for (int i = 0; i < n; i++) {
+                DataArray dta = inData.get(indices[i]);
+                timeRanges[i][0] = dta.getStartTime();
+                timeRanges[i][1] = dta.getEndTime();
+                componentTableModel.addRow(new Object[]{dta.getName(), 
+                    String.format("%7.3f", dta.getPreferredPhysMinValue()),
+                    String.format("%7.3f", cnvToPhysVal(dta, (float)dta.getMeanValue())),
+                    String.format("%7.3f", dta.getPreferredPhysMaxValue()),
+                    String.format("%7.3f", cnvToPhysVal(dta, (float)dta.getMeanSquaredValue()))});
+                for (String selectedComponent : selectedComponents)
+                    if (dta.getName().equalsIgnoreCase(selectedComponent)) {
+                        initSel = true;
+                        componentTable.setRowSelectionInterval(i, i);
+                        data[i].setDisplayed(true);
+                    }
+            }
+            if (!initSel) {
+                componentTableModel.setSelectedRow(0);
+                componentTable.setRowSelectionInterval(0, 0);
+                data[0].setDisplayed(true);
+            }
+            updatedData = null;
         }
-        if (n == 0)
-            return;
-        data = new DisplayedData[n];
-        timeRanges = new float[n][2];
-        for (int i = 0; i < n; i++) 
-            data[i] = new DisplayedData(indices[i], defaultColors[i % defaultColors.length]);
-        for (int i = 0; i < n; i++) {
-            DataArray dta = inData.get(indices[i]);
-            timeRanges[i][0] = dta.getStartTime();
-            timeRanges[i][1] = dta.getEndTime();
-            componentTableModel.addRow(new Object[]{dta.getName(), 
-                String.format("%7.3f", dta.getPreferredPhysMinValue()),
-                String.format("%7.3f", cnvToPhysVal(dta, (float)dta.getMeanValue())),
-                String.format("%7.3f", dta.getPreferredPhysMaxValue()),
-                String.format("%7.3f", cnvToPhysVal(dta, (float)dta.getMeanSquaredValue()))});
-            for (String selectedComponent : selectedComponents)
-                if (dta.getName().equalsIgnoreCase(selectedComponent)) {
-                    initSel = true;
-                    componentTable.setRowSelectionInterval(i, i);
-                    data[i].setDisplayed(true);
-                }
-        }
-        if (!initSel) {
-            componentTableModel.setSelectedRow(0);
-            componentTable.setRowSelectionInterval(0, 0);
-            data[0].setDisplayed(true);
-        }
-        updatedData = null;
         active =true;
         if (params != null) {
             params.setDisplayedData(data);

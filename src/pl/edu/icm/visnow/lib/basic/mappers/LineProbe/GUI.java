@@ -567,6 +567,11 @@ public class GUI extends javax.swing.JPanel
     {
         sliceAddButton.setEnabled(enable);
     }
+
+    public pl.edu.icm.visnow.lib.utils.graphing.GUI getGraphGUI()
+    {
+        return graphGUI;
+    }
    
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.ButtonGroup buttonGroup;

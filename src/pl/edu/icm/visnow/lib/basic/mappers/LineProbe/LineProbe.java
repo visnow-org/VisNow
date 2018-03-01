@@ -292,6 +292,9 @@ public class LineProbe extends OutFieldVisualizationModule
             public void parameterChanged(String name)
             {
                 switch (name) {
+                case EFFECTIVE_BGR_COLOR:
+                    computeUI.getGraphGUI().updateEffectiveBgrColor();
+                    break;
                 case GRAPH_WIDTH:
                 case GRAPH_HEIGHT:
                     graphs.setProbesPosition(parameters.get(GRAPHS_POSITION));

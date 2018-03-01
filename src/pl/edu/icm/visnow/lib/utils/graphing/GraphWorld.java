@@ -517,6 +517,8 @@ public class GraphWorld  extends Geometry2D {
     
     public void drawColorLegend(int ix, int iy)
     {
+        bgr = params.isAutoBgr() ? params.getWindowBgrColor() : params.getUserBgrColor();
+        fgr = isDark(params.getEffectiweBgrColor()) ? Color.LIGHT_GRAY : Color.DARK_GRAY;
         gr.setColor(fgr);
         int titleHeight = 0;
         if (params.getTitle() != null && !params.getTitle().isEmpty() && !params.isTitleInFrame()) {
@@ -761,7 +763,7 @@ public class GraphWorld  extends Geometry2D {
     {   
         this.gr = gr;
         bgr = params.isAutoBgr() ? params.getWindowBgrColor() : params.getUserBgrColor();
-        fgr = isDark(bgr) ? Color.LIGHT_GRAY : Color.DARK_GRAY;
+        fgr = isDark(params.getEffectiweBgrColor()) ? Color.LIGHT_GRAY : Color.DARK_GRAY;
         float[] colCmp = new float[4];
         bgr.getComponents(colCmp);
         bgr = new Color(colCmp[0], colCmp[1], colCmp[2], params.getBgrTransparency());
