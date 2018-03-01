@@ -1346,6 +1346,7 @@ public class DataProvider implements DataProviderParamsListener
     public void setInField(RegularField field)
     {
         boolean reset = (this.inField == null || (this.inField != null && !this.inField.isStructureCompatibleWith(field)));
+        boolean resetOverlayRange = (this.inField == null || (this.inField != null && !this.inField.isCompatibleWith(field)));
         this.inField = field;
         params.setSilent(true);
         if (inField == null) {
@@ -1367,9 +1368,15 @@ public class DataProvider implements DataProviderParamsListener
             params.setSilent(true);
             params.setSimpleOverlay(false);
             params.setSimpleOverlayComponent(0);
-            float up = (float)inField.getComponent(0).getPreferredMaxValue();
-            float low = (float)(inField.getComponent(0).getPreferredMaxValue()+inField.getComponent(0).getPreferredMinValue())/2;
-            params.setSimpleOverlayLowUp(low, up);
+            resetOverlayRange = true;
+            params.setSilent(false);
+        }
+        if(resetOverlayRange) {
+            int c = params.getSimpleOverlayComponent();
+            float up = (float)inField.getComponent(c).getPreferredMaxValue();
+            float low = (float)(inField.getComponent(c).getPreferredMaxValue()+inField.getComponent(c).getPreferredMinValue())/2;
+            params.setSilent(true);
+            params.setSimpleOverlayLowUp(low, up);   
             params.setSilent(false);
         }
 

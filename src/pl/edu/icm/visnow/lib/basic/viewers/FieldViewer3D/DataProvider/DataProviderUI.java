@@ -84,7 +84,7 @@ public class DataProviderUI extends javax.swing.JPanel implements DataProviderPa
                     int c = overlayComponentSelector.getComponent();
                     float up = (float)field.getComponent(c).getPreferredMaxValue();
                     float low = (float)(field.getComponent(c).getPreferredMaxValue()+field.getComponent(c).getPreferredMinValue())/2;
-                    overlayRange.setData(field.getComponent(c));
+                    overlayRange.setDataSchema(field.getComponent(c).getSchema());
                     overlayRange.setLowUp(low, up);
                     silent = false;                    
                     dataProviderParams.setSimpleOverlayLowUp(low, up);
@@ -156,7 +156,7 @@ public class DataProviderUI extends javax.swing.JPanel implements DataProviderPa
                     zSlider.setValue(dataProviderParams.getOrthosliceNumber(2));
                 }
 
-                overlayRange.setData(field.getComponent(dataProviderParams.getSimpleOverlayComponent()));
+                overlayRange.setDataSchema(field.getComponent(dataProviderParams.getSimpleOverlayComponent()).getSchema());
                 overlayRange.setLowUp(dataProviderParams.getSimpleOverlayLow(), dataProviderParams.getSimpleOverlayUp());
 
                 overlaySlider.setValue((int) (overlaySlider.getMaximum() * dataProviderParams.getOverlayOpacity()));
