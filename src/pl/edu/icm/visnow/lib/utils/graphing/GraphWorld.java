@@ -465,7 +465,7 @@ public class GraphWorld  extends Geometry2D {
             gr.setColor(fgr);
             gr.drawRect(graphAreaX, graphAreaY, graphAreaWidth, graphAreaHeight);
         }
-        if (params.getTitle() != null && !params.getTitle().isEmpty() && params.isTitleInFrame()) {
+        if (params.getTitle() != null && !params.getTitle().isEmpty() && params.isTitleInFrame() && params.vertical()) {
             gr.setColor(params.getColor());
             gr.setFont(new java.awt.Font("Dialog", 0, 2 * fontHeight));
             FontMetrics fm = gr.getFontMetrics();
@@ -517,12 +517,15 @@ public class GraphWorld  extends Geometry2D {
     
     public void drawColorLegend(int ix, int iy)
     {
-        bgr = params.isAutoBgr() ? params.getWindowBgrColor() : params.getUserBgrColor();
-        fgr = isDark(params.getEffectiweBgrColor()) ? Color.LIGHT_GRAY : Color.DARK_GRAY;
+        if (params.colorAuto())
+            fgr = isDark(params.getEffectiweBgrColor()) ? Color.LIGHT_GRAY : Color.DARK_GRAY;
+        else
+            fgr = params.getColor();
         gr.setColor(fgr);
         int titleHeight = 0;
-        if (params.getTitle() != null && !params.getTitle().isEmpty() && !params.isTitleInFrame()) {
-            gr.setFont(new java.awt.Font("Dialog", 0, (int)(1.5 * fontHeight)));
+        if (params.getTitle() != null && !params.getTitle().isEmpty() && !params.vertical()) {
+//        if (params.getTitle() != null && !params.getTitle().isEmpty() && !params.isTitleInFrame() && !params.vertical()) {
+            gr.setFont(new java.awt.Font("Dialog", 0, (int)(1.8 * fontHeight)));
             FontMetrics fm = gr.getFontMetrics();
             titleHeight = 2 * fontHeight + 5;
             int titleWidth = fm.stringWidth(params.getTitle());
@@ -763,7 +766,11 @@ public class GraphWorld  extends Geometry2D {
     {   
         this.gr = gr;
         bgr = params.isAutoBgr() ? params.getWindowBgrColor() : params.getUserBgrColor();
-        fgr = isDark(params.getEffectiweBgrColor()) ? Color.LIGHT_GRAY : Color.DARK_GRAY;
+        if (params.colorAuto())
+            fgr = isDark(params.getEffectiweBgrColor()) ? Color.LIGHT_GRAY : Color.DARK_GRAY;
+        else
+            fgr = params.getColor();
+        gr.setColor(fgr);
         float[] colCmp = new float[4];
         bgr.getComponents(colCmp);
         bgr = new Color(colCmp[0], colCmp[1], colCmp[2], params.getBgrTransparency());
