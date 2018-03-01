@@ -38,7 +38,11 @@ package pl.edu.icm.visnow.lib.basic.viewers.FieldViewer3D.Views;
 
 import pl.edu.icm.visnow.lib.basic.viewers.FieldViewer3D.ViewPanels.ViewPanel;
 import java.awt.Dimension;
+import java.beans.PropertyChangeEvent;
+import java.beans.PropertyChangeListener;
+import javax.swing.JSplitPane;
 import static org.apache.commons.math3.util.FastMath.*;
+import pl.edu.icm.visnow.lib.basic.viewers.FieldViewer3D.ViewPanels.Display3DViewPanel;
 
 /**
  * @author Bartosz Borucki (babor@icm.edu.pl)
@@ -63,6 +67,38 @@ public class QuadView extends javax.swing.JPanel
     public QuadView()
     {
         initComponents();
+        //this is a fix for AWT component not layouting properly on Mac OS when parent is resized
+        horizontalSplitPane.addPropertyChangeListener(JSplitPane.DIVIDER_LOCATION_PROPERTY, new PropertyChangeListener() {
+            @Override
+            public void propertyChange(PropertyChangeEvent pce) { 
+                if(topRightViewPanel instanceof Display3DViewPanel)
+                    setViewPanel(VIEWPORT_TOP_RIGHT, topRightViewPanel);
+                if(bottomRightViewPanel instanceof Display3DViewPanel)
+                    setViewPanel(VIEWPORT_BOTTOM_RIGHT, bottomRightViewPanel);
+                if(topLeftViewPanel instanceof Display3DViewPanel)
+                    setViewPanel(VIEWPORT_TOP_LEFT, topLeftViewPanel);
+                if(bottomLeftViewPanel instanceof Display3DViewPanel)
+                    setViewPanel(VIEWPORT_BOTTOM_LEFT, bottomLeftViewPanel);
+            }
+        });
+        rightSplitPane.addPropertyChangeListener(JSplitPane.DIVIDER_LOCATION_PROPERTY, new PropertyChangeListener() {
+            @Override
+            public void propertyChange(PropertyChangeEvent pce) { 
+                if(topRightViewPanel instanceof Display3DViewPanel)
+                    setViewPanel(VIEWPORT_TOP_RIGHT, topRightViewPanel);
+                if(bottomRightViewPanel instanceof Display3DViewPanel)
+                    setViewPanel(VIEWPORT_BOTTOM_RIGHT, bottomRightViewPanel);
+            }
+        });
+        leftSplitPane.addPropertyChangeListener(JSplitPane.DIVIDER_LOCATION_PROPERTY, new PropertyChangeListener() {
+            @Override
+            public void propertyChange(PropertyChangeEvent pce) { 
+                if(topLeftViewPanel instanceof Display3DViewPanel)
+                    setViewPanel(VIEWPORT_TOP_LEFT, topLeftViewPanel);
+                if(bottomLeftViewPanel instanceof Display3DViewPanel)
+                    setViewPanel(VIEWPORT_BOTTOM_LEFT, bottomLeftViewPanel);
+            }
+        });
     }
 
     public void reset()
