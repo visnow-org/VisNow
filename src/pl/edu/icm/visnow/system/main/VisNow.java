@@ -472,7 +472,7 @@ public class VisNow {
         String sep = File.separator;
 
         if (!isLinux && !isWindows && !isMac) {
-            LOGGER.warn("    native libraries not found (you should use Linux, Windows on macOS)");
+            LOGGER.warn("    native libraries not found (you should use Linux, Windows or macOS)");
             return;
         }
 
