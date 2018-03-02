@@ -87,7 +87,7 @@ public class BasicPlanarSlice  extends Probe {
     protected int lastAxis = 2;
     protected FloatLargeArray coords;
     
-    protected InteractiveGlyph       glyph       = new InteractiveGlyph(PLANE);
+    protected InteractiveGlyph       glyph       = new InteractiveGlyph(PLANE, true);
     protected InteractiveGlyphParams glyphParams = glyph.getParams();
     protected InteractiveGlyphGUI    glyphGUI    = glyph.getComputeUI();
     protected float[]                center      = glyphParams.getCenter(); 

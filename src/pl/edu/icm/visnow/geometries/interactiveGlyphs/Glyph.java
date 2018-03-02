@@ -80,18 +80,10 @@ abstract public class Glyph extends OpenBranchGroup
     protected float[] lineColors = {0, .6f, .6f, .6f, .6f, 0, .6f, 0, .6f};
     protected int visibleWidgets = W_ROT_VIS;
     protected String radiusSliderTitle = "sphere radius";
+    protected boolean useRadius = false;
     
     abstract public void update();
     
-    public void updateColors()
-    {
-        currentColors = params.getCurrentColors();
-        for (int i = 0; i < 3; i++)
-            for (int j = 0; j < 3; j++)
-                lineColors[3 * i + j] = currentColors[i][j];
-//                lineColors[3 * i + j] = currentColors[(i + 1) % 3][j];
-    }
-
     public Glyph(InteractiveGlyphParams params)
     {
         super();
@@ -113,6 +105,20 @@ abstract public class Glyph extends OpenBranchGroup
         addChild(glyphGroup);
     }
     
+    public Glyph(InteractiveGlyphParams params, boolean useRadius)
+    {
+        this(params);
+        this.useRadius = useRadius;
+    }
+    
+    public void updateColors()
+    {
+        currentColors = params.getCurrentColors();
+        for (int i = 0; i < 3; i++)
+            for (int j = 0; j < 3; j++)
+                lineColors[3 * i + j] = currentColors[i][j];
+    }
+
     public InteractiveGlyphParams getParams()
     {
         return params;

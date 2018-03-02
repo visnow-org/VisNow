@@ -67,6 +67,8 @@ import pl.edu.icm.visnow.geometries.objects.generics.OpenBranchGroup;
 import pl.edu.icm.visnow.geometries.utils.transform.LocalToWindow;
 import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.pick.PickEvent;
 import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.pick.PickListener;
+import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.render.RenderEvent;
+import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.render.RenderEventListener;
 import static pl.edu.icm.visnow.lib.basic.mappers.PlanarSlice.PlanarSliceShared.*;
 import static pl.edu.icm.visnow.lib.basic.mappers.PlanarSlice.PlanarSliceShared.ProbeType.*;
 import pl.edu.icm.visnow.lib.utils.probeInterfaces.ProbeDisplay.Position;
@@ -228,6 +230,14 @@ public class PlanarSlice extends OutFieldVisualizationModule
                     pickedSlice = (SliceDisplay)slicesDisplay.getDisplays().
                                        get(slicesDisplay.getDisplays().size() - 1);
                     computeUI.enableRemoveGraph(true);
+                    dataMappingParams = ui.getPresentationGUI().getDataMappingGUI().getDataMappingParams();
+                    slicesDisplay.setDataMappingParams(dataMappingParams);
+                    dataMappingParams.addRenderEventListener(new RenderEventListener() {
+                        @Override
+                        public void renderExtentChanged(RenderEvent e) {
+                             slicesDisplay.updateDataMaps(dataMappingParams);
+                        }
+                    });
                     updateAddCapability();
                     startAction();
                     break;
@@ -241,6 +251,7 @@ public class PlanarSlice extends OutFieldVisualizationModule
                 case CENTER_SLICE_STRING:
                     if (currentProbe == geometricProbe)
                         geometricProbe.centerGlyph();
+                    break;
                 case CLEAR_SLICES_STRING:
                     outField = null;
                     slicesDisplay.clearDisplays();
@@ -461,9 +472,14 @@ public class PlanarSlice extends OutFieldVisualizationModule
                 currentProbeGlyph = currentProbe.getGlyphGeometry();
                 outField = probeField = currentProbe.getSliceField();
                 prepareOutputGeometry();
-                slicesDisplay.setDataMappingParams(ui.getPresentationGUI().
-                                                      getDataMappingGUI().
-                                                      getDataMappingParams());
+                dataMappingParams = ui.getPresentationGUI().getDataMappingGUI().getDataMappingParams();
+                slicesDisplay.setDataMappingParams(dataMappingParams);
+                dataMappingParams.addRenderEventListener(new RenderEventListener() {
+                    @Override
+                    public void renderExtentChanged(RenderEvent e) {
+                         slicesDisplay.updateDataMaps(dataMappingParams);
+                    }
+                });
                 outField = null;
                 setOutputValue("outField", null);
                 slicesDisplay.clearDisplays();

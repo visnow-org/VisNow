@@ -84,6 +84,35 @@ public class PlanarLineGlyph extends Glyph
         glyphGroup.addChild(lineShape);
     }
     
+    public PlanarLineGlyph(InteractiveGlyphParams params, boolean useRadius)
+    {
+        super(params, useRadius);
+        type = PLANAR_LINE;
+        setName("plaar line glyph");
+        visibleWidgets = useRadius ?  W_ROT_VIS | U_TRANS_VIS | V_TRANS_VIS |
+                                      SCALE_VIS   | X_AXIS_VIS | Y_AXIS_VIS | RADIUS_VIS
+                                    : W_ROT_VIS | U_TRANS_VIS | V_TRANS_VIS |
+                                      SCALE_VIS   | X_AXIS_VIS | Y_AXIS_VIS;
+        params.setVisibleWidgets(visibleWidgets);
+        glyphVerts = new float[] {-1.f,    0,  0,
+                                   1.f,    0,  0,
+                                     0, -.3f,  0,
+                                     0,  .3f,  0};
+        glyphLines = new IndexedLineArray(6,  GeometryArray.COORDINATES | GeometryArray.COLOR_3, 6);
+        glyphLines.setCoordinateIndices(0, new int[] {0, 1, 2, 3});
+        glyphLines.setColorIndices(0, new int[] {0, 0, 1, 1});
+        glyphLines.setCapability(GeometryArray.ALLOW_COORDINATE_READ);
+        glyphLines.setCapability(GeometryArray.ALLOW_COORDINATE_WRITE);
+        glyphLines.setCapability(GeometryArray.ALLOW_COLOR_READ);
+        glyphLines.setCapability(GeometryArray.ALLOW_COLOR_WRITE);
+        glyphLines.setCoordinates(0, glyphVerts);
+        glyphLines.setColors(0, lineColors);
+        lineShape.setAppearance(lineApp);
+        lineShape.addGeometry(glyphLines);
+        params.setAxis(0);
+        glyphGroup.addChild(lineShape);
+    }
+    
     @Override
     public void update()
     {

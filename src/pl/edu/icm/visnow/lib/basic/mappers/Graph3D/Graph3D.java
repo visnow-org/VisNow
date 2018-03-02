@@ -53,7 +53,7 @@ import pl.edu.icm.jscic.Field;
 import pl.edu.icm.jscic.FieldSchema;
 import pl.edu.icm.jscic.IrregularField;
 import pl.edu.icm.jscic.dataarrays.DataArray;
-import pl.edu.icm.jscic.dataarrays.DataArraySchema.DataOutsideRangeAction;
+//import pl.edu.icm.jscic.dataarrays.DataArraySchema.DataOutsideRangeAction;
 import pl.edu.icm.jscic.utils.VectorMath;
 import pl.edu.icm.visnow.engine.core.Parameter;
 import pl.edu.icm.visnow.engine.core.ParameterChangeListener;
@@ -158,7 +158,7 @@ public class Graph3D extends OutFieldVisualizationModule
     private DataArray mappedComponent;
     private int vlen;
     private LogicLargeArray mask;
-    private DataOutsideRangeAction outRange;
+//    private DataOutsideRangeAction outRange;
     private double dMin;
     private double dMax;
     private float scale;
@@ -189,7 +189,7 @@ public class Graph3D extends OutFieldVisualizationModule
         vlen = mappedComponent.getVectorLength();
         scale = p.get(SCALE)[1];
         
-        outRange = mappedComponent.processDataOutsideRange();
+////        outRange = mappedComponent.processDataOutsideRange();
         dMin = mappedComponent.getPreferredMinValue();
         dMax = mappedComponent.getPreferredMaxValue();
         
@@ -214,12 +214,12 @@ public class Graph3D extends OutFieldVisualizationModule
                     v += u[l] * u[l];
                 v = (float)Math.sqrt(v);
             }
-            if (outRange == DataOutsideRangeAction.MASK_OUT && (v < dMin || v > dMax))
-            {
-                mask.setBoolean(k, false);
-            }
-            if (outRange == DataOutsideRangeAction.CLAMP || outRange == DataOutsideRangeAction.MASK_OUT) 
-                v = (float)Math.max(dMin, Math.min(v, dMax));
+//            if (outRange == DataOutsideRangeAction.MASK_OUT && (v < dMin || v > dMax))
+//            {
+//                mask.setBoolean(k, false);
+//            }
+//            if (outRange == DataOutsideRangeAction.CLAMP || outRange == DataOutsideRangeAction.MASK_OUT) 
+//                v = (float)Math.max(dMin, Math.min(v, dMax));
             coords.setFloat(k, scale * v);
         }
         
@@ -252,13 +252,13 @@ public class Graph3D extends OutFieldVisualizationModule
                             v += d.get(vlen * j + l) * d.get(vlen * j + l);
                         v = (float)Math.sqrt(v);
                     }
-                    if (outRange == DataOutsideRangeAction.MASK_OUT && (v < dMin || v > dMax))
-                    {
-                        mask.setBoolean(m, false);
-                        continue;
-                    }
-                    if (outRange == DataOutsideRangeAction.CLAMP || outRange == DataOutsideRangeAction.MASK_OUT) 
-                        v = (float)Math.max(dMin, Math.min(v, dMax));
+//                    if (outRange == DataOutsideRangeAction.MASK_OUT && (v < dMin || v > dMax))
+//                    {
+//                        mask.setBoolean(m, false);
+//                        continue;
+//                    }
+//                    if (outRange == DataOutsideRangeAction.CLAMP || outRange == DataOutsideRangeAction.MASK_OUT) 
+//                        v = (float)Math.max(dMin, Math.min(v, dMax));
                     for (int l = 0; l < 3; l++, k++)
                         coords.setFloat(k, affine[3][l] + i * affine[1][l] + j * affine[0][l] + h[l] * v);
                 }
@@ -276,10 +276,10 @@ public class Graph3D extends OutFieldVisualizationModule
                             v += d.get(vlen * j + l) * d.get(vlen * j + l);
                         v = (float)Math.sqrt(v);
                     }
-                    if (outRange == DataOutsideRangeAction.MASK_OUT && (v < dMin || v > dMax))
-                        mask.setBoolean(m, false);
-                    if (outRange == DataOutsideRangeAction.CLAMP || outRange == DataOutsideRangeAction.MASK_OUT) 
-                        v = (float)Math.max(dMin, Math.min(v, dMax));
+//                    if (outRange == DataOutsideRangeAction.MASK_OUT && (v < dMin || v > dMax))
+//                        mask.setBoolean(m, false);
+//                    if (outRange == DataOutsideRangeAction.CLAMP || outRange == DataOutsideRangeAction.MASK_OUT) 
+//                        v = (float)Math.max(dMin, Math.min(v, dMax));
                     for (int l = 0; l < 3; l++, k++)
                         coords.setFloat(k, c.get(k) + scale * normals.getFloat(k) * v);
                 }

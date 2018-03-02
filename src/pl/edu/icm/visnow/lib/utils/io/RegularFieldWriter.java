@@ -59,8 +59,8 @@ import pl.edu.icm.jscic.dataarrays.IntDataArray;
 import pl.edu.icm.jscic.dataarrays.ShortDataArray;
 import pl.edu.icm.jlargearrays.LogicLargeArray;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
-import pl.edu.icm.jscic.dataarrays.DataArraySchema.DataOutsideRangeAction;
-import static pl.edu.icm.jscic.dataarrays.DataArraySchema.DataOutsideRangeAction.*;
+//import pl.edu.icm.jscic.dataarrays.DataArraySchema.DataOutsideRangeAction;
+//import static pl.edu.icm.jscic.dataarrays.DataArraySchema.DataOutsideRangeAction.*;
 
 /**
  * @author Bartosz Borucki (babor@icm.edu.pl) University of Warsaw,

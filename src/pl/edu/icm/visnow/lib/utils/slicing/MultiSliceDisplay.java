@@ -47,8 +47,6 @@ import pl.edu.icm.visnow.geometries.objects.generics.*;
 import pl.edu.icm.jscic.RegularField;
 import pl.edu.icm.visnow.geometries.parameters.DataMappingParams;
 import pl.edu.icm.visnow.geometries.utils.transform.LocalToWindow;
-import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.render.RenderEvent;
-import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.render.RenderEventListener;
 import pl.edu.icm.visnow.lib.utils.probeInterfaces.ProbeDisplay.Position;
 import static pl.edu.icm.visnow.lib.utils.probeInterfaces.ProbeDisplay.Position.*;
 import pl.edu.icm.visnow.lib.utils.probeInterfaces.MultiDisplay;
@@ -75,15 +73,6 @@ public class MultiSliceDisplay extends MultiDisplay
     private int lastIX = -1, lastIY = -1;
     
     
-    protected RenderEventListener dataMappingListener = new RenderEventListener()
-        {
-            @Override
-            public void renderExtentChanged(RenderEvent e)
-            {
-                updateDataMaps();
-            }
-        };
-
     public MultiSliceDisplay(BasicPlanarSliceParams parameters)
     {
         super();
@@ -92,6 +81,10 @@ public class MultiSliceDisplay extends MultiDisplay
     public MultiSliceDisplay()
     {
         super();
+    }
+
+    public void setDataMappingParams(DataMappingParams dataMappingParams) {
+        this.dataMappingParams = dataMappingParams;
     }
     
     @Override
@@ -136,14 +129,6 @@ public class MultiSliceDisplay extends MultiDisplay
         updateSlicesGroup();
     }
     
-    public void setDataMappingParams(DataMappingParams dataMappingParams)
-    {
-        if (this.dataMappingParams != null)
-            dataMappingParams.removeRenderEventListener(dataMappingListener);
-        this.dataMappingParams = dataMappingParams;
-        dataMappingParams.addRenderEventListener(dataMappingListener);
-        updateDataMaps();
-    }
     
     public SliceDisplay pickedDisplay(int ix, int iy)
     {
@@ -212,7 +197,7 @@ public class MultiSliceDisplay extends MultiDisplay
         this.pointerLine = pointerLine;
     }
     
-    public void updateDataMaps()
+    public void updateDataMaps(DataMappingParams dataMappingParams)
     {
 System.out.println("updating data maps "+dataMappingParams);       
         for (ProbeDisplay probeDisplay : displays) 
