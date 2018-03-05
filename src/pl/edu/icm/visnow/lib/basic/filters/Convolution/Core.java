@@ -78,7 +78,7 @@ public class Core
             outField.setCurrentCoords(inFieldData.getCurrentCoords());
         }
         
-        conv = ConvolutionCore.loadConvolutionLibrary(outField.isLarge());
+        conv = ConvolutionCore.loadConvolutionLibrary();
         
         DataArray kernel = inFieldKernel.getComponent(0);
 
