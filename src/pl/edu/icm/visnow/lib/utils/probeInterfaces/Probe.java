@@ -54,6 +54,8 @@ public abstract class Probe {
 
     abstract public void setInData(Field inField, DataMappingParams dataMappingParams);
     
+    abstract public void setDataMappingParams(DataMappingParams dataMappingParams);
+    
     abstract public OpenBranchGroup getGlyphGeometry();
 
     abstract public JPanel getGlyphGUI();

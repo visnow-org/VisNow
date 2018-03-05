@@ -865,7 +865,10 @@ public class CellSetGeometry extends OpenBranchGroup
                 colorMode == DataMappingParams.RGB)) {
             if ((triangleArr.getVertexFormat() & (GeometryArray.COLOR_3 | GeometryArray.COLOR_4)) == 0)
                 generateTriangles();
-            triangleArr.setColorRefByte(colors);
+            try {
+                triangleArr.setColorRefByte(colors);
+            } catch (Exception e) {
+            }
         }
         if (edgeArr != null &&
                 (colorMode == DataMappingParams.COLORMAPPED ||
@@ -877,7 +880,10 @@ public class CellSetGeometry extends OpenBranchGroup
                 else
                     generateNodeColoredEdges();
             }
-            edgeArr.setColorRefByte(colors);
+            try {
+                edgeArr.setColorRefByte(colors);
+            } catch (Exception e) {
+            }
         }
         if (pointArr != null &&
                 (colorMode == DataMappingParams.COLORMAPPED ||

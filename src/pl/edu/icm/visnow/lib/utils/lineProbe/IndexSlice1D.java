@@ -170,6 +170,12 @@ public class IndexSlice1D extends Probe
         
     }
 
+    @Override
+    public void setDataMappingParams(DataMappingParams dataMappingParams)
+    {
+        throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
+    }
+
     private static class SliceArray implements Runnable
     {
         private final int iThread;

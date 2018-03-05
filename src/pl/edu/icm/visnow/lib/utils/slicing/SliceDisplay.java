@@ -106,7 +106,18 @@ public class SliceDisplay extends ProbeDisplay
     protected IndexedGeometryArray sliceLines      = null;
     protected IndexedGeometryArray sliceLines1      = null;
 
-    public SliceDisplay(Field fld)
+    /**
+     * Creates new slice display (slice rectangle in 3D and the image data for 2D picture)
+     * @param fld          planar slice field
+     * @param dataMappingParams data for image coloring
+     * @param planeCenter  origin of the slice (from the interactive glyph center point)
+     * @param planeX       versor defining the slice plane (from the interactive glyph)
+     * @param planeY       versor defining the slice plane (from the interactive glyph)
+     * @param resolution   resolution of the slice image
+     */
+    public SliceDisplay(Field fld, DataMappingParams dataMappingParams,
+                        float[] planeCenter, float[] planeX, float[] planeY,
+                        int resolution)
     {
         if (fld instanceof IrregularField) 
             this.fld = (IrregularField)fld;
@@ -116,7 +127,15 @@ public class SliceDisplay extends ProbeDisplay
         }
         crds = this.fld.getCurrentCoords().getData();
         cornerCoords = new float[12];
-        
+        this.dataMappingParams = dataMappingParams;
+        this.planeCenter = planeCenter;
+        this.planeX = planeX;
+        this.planeY = planeY;
+        this.resolution = resolution;
+        planarSlice = computePlaneSlice(this.fld, planeCenter, planeX, planeY);
+        sliceImageInterpolationData = interpolatePlanarSlice(planarSlice, resolution);
+        sliceImage = updateImage();
+        computeSliceBoundary();
     }
     
     private void computeSliceBoundary()
@@ -203,8 +222,9 @@ public class SliceDisplay extends ProbeDisplay
         int[] screenEndUV = new int[2];
         float[] corner = new float[3];
         int[] tmp = new int[2];
-        for (int i = 0; i < crds.length / 3; i++) {
-            System.arraycopy(crds, 3 * i, corner, 0, 3);
+        
+        for (int i = 0; i < 4; i++) {
+            System.arraycopy(cornerCoords, 3 * i, corner, 0, 3);
             ltw.transformPt(corner, tmp);
             switch (i) {
                 case 0:
@@ -217,8 +237,6 @@ public class SliceDisplay extends ProbeDisplay
                 case 3:
                    System.arraycopy(tmp, 0, screenEndUV, 0, 2); 
             }
-        }
-        for (int i = 0; i < 4; i++) {
             switch (probesPosition) {
             case TOP:
             case AT_POINT:
@@ -239,22 +257,6 @@ public class SliceDisplay extends ProbeDisplay
                 break;
             }
         }
-    }
-    
-    public SliceDisplay(Field fld, DataMappingParams dataMappingParams,
-                        float[] planeCenter, float[] planeX, float[] planeY,
-                        int resolution)
-    {
-        this(fld);
-        this.dataMappingParams = dataMappingParams;
-        this.planeCenter = planeCenter;
-        this.planeX = planeX;
-        this.planeY = planeY;
-        this.resolution = resolution;
-        planarSlice = computePlaneSlice(this.fld, planeCenter, planeX, planeY);
-        sliceImageInterpolationData = interpolatePlanarSlice(planarSlice, resolution);
-        sliceImage = updateImage();
-        computeSliceBoundary();
     }
     
     private IrregularField computePlaneSlice(IrregularField sliceField, 

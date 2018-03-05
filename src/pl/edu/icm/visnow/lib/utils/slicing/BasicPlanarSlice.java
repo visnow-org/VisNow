@@ -95,7 +95,7 @@ public class BasicPlanarSlice  extends Probe {
     
     protected float[] centerShiftBounds = new float[] {-1, 1};
     
-    protected PresentationParams presentationParams;
+    protected PresentationParams presentationParams = new PresentationParams();
     protected IrregularFieldGeometry sliceGeometry;
     
     protected OpenBranchGroup probeGroup = new OpenBranchGroup();
@@ -115,7 +115,6 @@ public class BasicPlanarSlice  extends Probe {
                 show();
             }
         });
-        this.presentationParams = presentationParams;
         renderingParams = presentationParams.getRenderingParams();
         renderingParams.setDisplayMode(SURFACE | EDGES);
         renderingParams.setShadingMode(GOURAUD_SHADED);
@@ -439,6 +438,12 @@ public class BasicPlanarSlice  extends Probe {
         glyph.getParams().setAxis(2);
     }
     
+    @Override
+    public void setDataMappingParams(DataMappingParams dataMappingParams)
+    {
+        
+    }
+    
     public void centerGlyph()
     {
         if (sliceField == null || sliceField.getNNodes() == 0)
@@ -510,6 +515,11 @@ public class BasicPlanarSlice  extends Probe {
     public InteractiveGlyph getGlyph()
     {
         return glyph;
+    }
+
+    public OpenBranchGroup getProbeParentGroup()
+    {
+        return probeParentGroup;
     }
     
 }

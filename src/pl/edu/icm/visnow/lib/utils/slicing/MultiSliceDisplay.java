@@ -47,6 +47,8 @@ import pl.edu.icm.visnow.geometries.objects.generics.*;
 import pl.edu.icm.jscic.RegularField;
 import pl.edu.icm.visnow.geometries.parameters.DataMappingParams;
 import pl.edu.icm.visnow.geometries.utils.transform.LocalToWindow;
+import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.render.RenderEvent;
+import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.render.RenderEventListener;
 import pl.edu.icm.visnow.lib.utils.probeInterfaces.ProbeDisplay.Position;
 import static pl.edu.icm.visnow.lib.utils.probeInterfaces.ProbeDisplay.Position.*;
 import pl.edu.icm.visnow.lib.utils.probeInterfaces.MultiDisplay;
@@ -72,6 +74,13 @@ public class MultiSliceDisplay extends MultiDisplay
     protected int resolution = 300;
     private int lastIX = -1, lastIY = -1;
     
+    protected RenderEventListener datamapListener = 
+        new RenderEventListener() {
+            @Override
+            public void renderExtentChanged(RenderEvent e) {
+                 updateDataMaps();
+            }
+        };
     
     public MultiSliceDisplay(BasicPlanarSliceParams parameters)
     {
@@ -84,7 +93,10 @@ public class MultiSliceDisplay extends MultiDisplay
     }
 
     public void setDataMappingParams(DataMappingParams dataMappingParams) {
+        if (this.dataMappingParams != null)
+            this.dataMappingParams.removeRenderEventListener(datamapListener);
         this.dataMappingParams = dataMappingParams;
+        dataMappingParams.addRenderEventListener(datamapListener);
     }
     
     @Override
@@ -197,9 +209,8 @@ public class MultiSliceDisplay extends MultiDisplay
         this.pointerLine = pointerLine;
     }
     
-    public void updateDataMaps(DataMappingParams dataMappingParams)
-    {
-System.out.println("updating data maps "+dataMappingParams);       
+    public void updateDataMaps()
+    { 
         for (ProbeDisplay probeDisplay : displays) 
             ((SliceDisplay) probeDisplay).updateImage(dataMappingParams);
     }
