@@ -77,9 +77,18 @@ public class StreamlinePresentationGUI extends javax.swing.JPanel
         java.awt.GridBagConstraints gridBagConstraints;
 
         buttonGroup1 = new javax.swing.ButtonGroup();
+        jSlider1 = new javax.swing.JSlider();
         lineWidthSlider = new pl.edu.icm.visnow.gui.widgets.ExtendedSlider();
         jPanel2 = new javax.swing.JPanel();
-        jSlider1 = new javax.swing.JSlider();
+
+        jSlider1.setBorder(javax.swing.BorderFactory.createTitledBorder("halo width"));
+        jSlider1.addChangeListener(new javax.swing.event.ChangeListener()
+        {
+            public void stateChanged(javax.swing.event.ChangeEvent evt)
+            {
+                jSlider1StateChanged(evt);
+            }
+        });
 
         setLayout(new java.awt.GridBagLayout());
 
@@ -112,20 +121,6 @@ public class StreamlinePresentationGUI extends javax.swing.JPanel
         gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
         gridBagConstraints.weighty = 1.0;
         add(jPanel2, gridBagConstraints);
-
-        jSlider1.setBorder(javax.swing.BorderFactory.createTitledBorder("halo width"));
-        jSlider1.addChangeListener(new javax.swing.event.ChangeListener()
-        {
-            public void stateChanged(javax.swing.event.ChangeEvent evt)
-            {
-                jSlider1StateChanged(evt);
-            }
-        });
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 1;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        add(jSlider1, gridBagConstraints);
     }// </editor-fold>//GEN-END:initComponents
 
     /**

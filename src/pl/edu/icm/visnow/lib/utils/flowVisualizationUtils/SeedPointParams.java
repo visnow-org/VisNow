@@ -41,16 +41,15 @@
 package pl.edu.icm.visnow.lib.utils.flowVisualizationUtils;
 
 
-import javax.swing.event.ChangeEvent;
-import javax.swing.event.ChangeListener;
 import pl.edu.icm.jscic.Field;
 import pl.edu.icm.jscic.IrregularField;
 import pl.edu.icm.jscic.RegularField;
+import pl.edu.icm.visnow.engine.core.ParameterChangeListener;
 import pl.edu.icm.visnow.engine.core.ParameterEgg;
 import pl.edu.icm.visnow.engine.core.ParameterType;
 import pl.edu.icm.visnow.engine.core.Parameters;
-import pl.edu.icm.visnow.lib.gui.FieldBasedUI.DownsizeUI.DownsizeParams;
 import pl.edu.icm.visnow.lib.gui.FieldBasedUI.SubsetGUI.SubsetParams;
+import static pl.edu.icm.visnow.lib.gui.FieldBasedUI.SubsetGUI.SubsetParams.*;
 
 /**
  *
@@ -67,7 +66,7 @@ public class SeedPointParams extends Parameters
                                      LINEAR_SLICE,
                                      PLANAR_SLICE};
 
-    private static final int PREFERRED_NUMBER_OF_START_POINTS = 100;
+    public static final int PREFERRED_NUMBER_OF_START_POINTS = 100;
     
     public static final String SOURCE         = "source";
     public static final String DOWNSIZE       = "downsize";
@@ -89,6 +88,7 @@ public class SeedPointParams extends Parameters
         new ParameterEgg<Float>(SLICE,              ParameterType.independent, 0.f),
         new ParameterEgg<Integer>(LINE_AXIS,        ParameterType.independent, 0),
         new ParameterEgg<Integer>(PICKED_NODE,      ParameterType.independent, -1),
+        new ParameterEgg<Integer>(PREFERRED_SIZE,   ParameterType.independent, PREFERRED_NUMBER_OF_START_POINTS),
         new ParameterEgg<float[]>(COORDS,           ParameterType.dependent, new float[] {0, 0, 0}),
         new ParameterEgg<float[]>(LINE_COORDS,      ParameterType.dependent, new float[] {0, 0, 0})};
     
@@ -102,7 +102,7 @@ public class SeedPointParams extends Parameters
     protected int[] rawSeedDims;
     protected long inputNNodes, auxNNodes, selNNodes, rawSeedNNodes;
     protected Field seedField = null;
-    protected SubsetParams subsetParams = new SubsetParams(1, 10000, false);
+    protected SubsetParams subsetParams = new SubsetParams(1, 10000, 100, true);
     protected SeedPointsGUI gui = null;
     
     public SeedPointParams()
@@ -110,22 +110,17 @@ public class SeedPointParams extends Parameters
         super(eggs);
         setValue(COORDS, new float[]{0, 0, 0});
         setValue(LINE_COORDS, new float[]{0, 0, 0});
-        subsetParams.addChangeListener(new ChangeListener()
+        subsetParams.addParameterChangelistener(new ParameterChangeListener()
         {
             @Override
-            public void stateChanged(ChangeEvent e)
+            public void parameterChanged(String name)
             {
-                fireStateChanged();
+                switch (name) {
+                case SUBSET_SIZE:
+                    setPreferredSize(subsetParams.getSubsetSize());
+                }
             }
         });
-//        planarSliceParams.addChangeListener(new ChangeListener()
-//        {
-//            @Override
-//            public void stateChanged(ChangeEvent e)
-//            {
-//                fireStateChanged();
-//            }
-//        });
     }
     
     private void updateCrdsParams()
@@ -144,6 +139,7 @@ public class SeedPointParams extends Parameters
     public void setInputField(Field field)
     {
         active = false;
+        parameterActive = false;
         inputField = field;
         if (inputField == null) {
             selectedFieldType = SelectedFieldType.NULL;
@@ -169,6 +165,7 @@ public class SeedPointParams extends Parameters
                 updateSelectionParams();
         }
         active = true;
+        parameterActive = true;
     }
     
     public void setAuxField(Field field)
@@ -312,7 +309,6 @@ public class SeedPointParams extends Parameters
         if (gui != null)
             gui.updateFromParams();
         active = true;
-        fireStateChanged();
     }
     
     /**
@@ -336,6 +332,7 @@ public class SeedPointParams extends Parameters
     public void setFromInputField(boolean val)
     {
         active = false;
+        parameterActive = false;
         boolean oldVal = (Boolean)getValue(SOURCE);
         boolean newVal = val || auxField == null;
         setValue(SOURCE, newVal);
@@ -348,6 +345,7 @@ public class SeedPointParams extends Parameters
         selDims = (seedField instanceof RegularField) ? ((RegularField)seedField).getDims() : null;
         updateRawSet();
         active = true;
+        parameterActive = true;
         fireStateChanged();
     }
     
@@ -388,6 +386,7 @@ public class SeedPointParams extends Parameters
     public void setSeedPointsType(SeedPointsSelection type)
     {
         boolean oldActive = active;
+        parameterActive = false;
         active = false;
         if (seedField == null || 
             seedField instanceof IrregularField && 
@@ -401,7 +400,8 @@ public class SeedPointParams extends Parameters
         setValue(TYPE, type);
         updateRawSet();
         active = oldActive;
-        fireStateChanged();
+        parameterActive = true;
+        fireParameterChanged(TYPE);
     }
     
     /**
@@ -424,7 +424,7 @@ public class SeedPointParams extends Parameters
         setValue(AXIS, val);
         initDownsize();
         active = oldActive;
-        fireStateChanged();
+        fireParameterChanged(AXIS);
     }
     
     /** 
@@ -443,7 +443,6 @@ public class SeedPointParams extends Parameters
     public void setSlice(float val)
     {
         setValue(SLICE, val);
-        fireStateChanged();
     }
     
     /**
@@ -461,11 +460,7 @@ public class SeedPointParams extends Parameters
      */
     public void setPreferredSize(int val)
     {
-        boolean oldActive = active;
-        subsetParams.setPreferredSize(val);
-        initDownsize();
-        active = oldActive;
-        fireStateChanged();
+        setValue(PREFERRED_SIZE, val);
     }
     
     
@@ -481,7 +476,6 @@ public class SeedPointParams extends Parameters
         subsetParams.setSizes(min, max, val);
         initDownsize();
         active = oldActive;
-        fireStateChanged();
     }
     
     
@@ -506,7 +500,6 @@ public class SeedPointParams extends Parameters
         setValue(LINE_AXIS, val);
         initDownsize();
         active = oldActive;
-        fireStateChanged();
     }
 
     /**

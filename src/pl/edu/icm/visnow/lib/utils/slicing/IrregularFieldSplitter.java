@@ -59,6 +59,7 @@ import pl.edu.icm.jlargearrays.ObjectLargeArray;
 import pl.edu.icm.jlargearrays.ShortLargeArray;
 import pl.edu.icm.jlargearrays.UnsignedByteLargeArray;
 import pl.edu.icm.visnow.lib.utils.interpolation.FieldPosition;
+import static pl.edu.icm.visnow.lib.utils.interpolation.SubsetGeometryComponents.NODE_POSITIONS;
 import static pl.edu.icm.visnow.lib.utils.slicing.SliceLookupTable.*;
 import static pl.edu.icm.visnow.lib.utils.slicing.SliceOperation.*;
 
@@ -670,6 +671,6 @@ public class IrregularFieldSplitter
             }
         for (int i = 0; i < nNewNodes; i++, l++) 
             nodePositions.set(l, newNodesArray[i]);
-        outField.addComponent(DataArray.create(nodePositions, 1, "node positions"));
+        outField.addComponent(DataArray.create(nodePositions, 1, NODE_POSITIONS));
     }
 }

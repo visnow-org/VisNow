@@ -53,6 +53,8 @@ import pl.edu.icm.jscic.Field;
 import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.visnow.geometries.geometryTemplates.ScalarGlyphTemplates;
 import pl.edu.icm.visnow.geometries.geometryTemplates.VectorGlyphTemplates;
+import pl.edu.icm.visnow.gui.events.StringValueModificationEvent;
+import pl.edu.icm.visnow.gui.events.StringValueModificationListener;
 
 /**
  *
@@ -68,10 +70,11 @@ public class GlyphFlowGUI extends javax.swing.JPanel
     private GlyphFlowParams params = new GlyphFlowParams();
     
     private Field inField = null;
+    private String selectedVectorComponentName = "";
     
     private Hashtable<Integer, JLabel> downLabels = new Hashtable<>();
-    private int[] down = {1, 2, 5, 10, 20, 50, 100, 200, 500, 1000};
-    private String[] downTexts = {"1", "", "", "10", "", "", "100", "", "", "1000"};
+    private int[] down = {1, 2, 5, 10, 20, 50, 100};
+    private String[] downTexts = {"1", "", "", "10", "", "", "100"};
     private float smax = 1;
     private int[] downsize;
     private int mode = GlyphFlowParams.STOP;
@@ -91,16 +94,6 @@ public class GlyphFlowGUI extends javax.swing.JPanel
         downsizeSlider.setLabelTable(downLabels);
         mapComboBox.setAddNullComponent(true);
         mapComboBox.setTitle("glyph size component");
-        regularFieldDownsizeUI.addChangeListener(new ChangeListener()
-        {
-            @Override
-            public void stateChanged(ChangeEvent e)
-            {
-                params.setActive(false);
-                params.setDown(regularFieldDownsizeUI.getDownsize());
-                params.setActive(true);
-            }
-        });
         glyphComboBox.setModel(new javax.swing.DefaultComboBoxModel(ScalarGlyphTemplates.getGlyphNames()));
         animateToggle.setSelectedIcon(selFwdIcon);
     }
@@ -121,15 +114,9 @@ public class GlyphFlowGUI extends javax.swing.JPanel
         mapComboBox = new pl.edu.icm.visnow.lib.gui.DataComponentSelector();
         glyphComboBox = new javax.swing.JComboBox();
         lodSlider = new javax.swing.JSlider();
-        absBox = new javax.swing.JCheckBox();
         sqrtBox = new javax.swing.JCheckBox();
         scaleSlider = new pl.edu.icm.visnow.gui.widgets.ExtendedSlider();
-        downsizePanel = new javax.swing.JPanel();
-        downsizeSlider = new javax.swing.JSlider();
-        regularFieldDownsizeUI = new pl.edu.icm.visnow.lib.gui.DownsizeUI();
         constantDiamBox = new javax.swing.JCheckBox();
-        extraGlyphControlsPanel = new javax.swing.JPanel();
-        lineThicknessSlider = new javax.swing.JSlider();
         glyphPanelFiller = new javax.swing.Box.Filler(new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 0));
         jPanel1 = new javax.swing.JPanel();
         jLabel1 = new javax.swing.JLabel();
@@ -142,6 +129,7 @@ public class GlyphFlowGUI extends javax.swing.JPanel
         jRadioButton2 = new javax.swing.JRadioButton();
         jRadioButton3 = new javax.swing.JRadioButton();
         delaySlider = new javax.swing.JSlider();
+        downsizeSlider = new javax.swing.JSlider();
 
         addComponentListener(new java.awt.event.ComponentAdapter()
         {
@@ -152,6 +140,7 @@ public class GlyphFlowGUI extends javax.swing.JPanel
         });
         setLayout(new java.awt.GridBagLayout());
 
+        mapComboBox.setPreferredSize(new java.awt.Dimension(200, 40));
         mapComboBox.addChangeListener(new javax.swing.event.ChangeListener()
         {
             public void stateChanged(javax.swing.event.ChangeEvent evt)
@@ -170,6 +159,8 @@ public class GlyphFlowGUI extends javax.swing.JPanel
 
         glyphComboBox.setModel(new javax.swing.DefaultComboBoxModel(new String[] { "sphere", "cone", "diamond" }));
         glyphComboBox.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "glyph", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Dialog", 0, 10))); // NOI18N
+        glyphComboBox.setMinimumSize(new java.awt.Dimension(84, 40));
+        glyphComboBox.setPreferredSize(new java.awt.Dimension(100, 40));
         glyphComboBox.addItemListener(new java.awt.event.ItemListener()
         {
             public void itemStateChanged(java.awt.event.ItemEvent evt)
@@ -207,28 +198,7 @@ public class GlyphFlowGUI extends javax.swing.JPanel
         gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
         add(lodSlider, gridBagConstraints);
 
-        absBox.setFont(new java.awt.Font("Dialog", 0, 10)); // NOI18N
-        absBox.setSelected(true);
-        absBox.setText("absolute value");
-        absBox.setToolTipText("<html>if selected, glyphs scaled by |value|,<p>\nelse scaled by value - minvalue </html>");
-        absBox.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 0, 0, 0));
-        absBox.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
-                absBoxActionPerformed(evt);
-            }
-        });
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 1;
-        gridBagConstraints.gridy = 3;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        gridBagConstraints.anchor = java.awt.GridBagConstraints.FIRST_LINE_START;
-        gridBagConstraints.insets = new java.awt.Insets(5, 7, 5, 0);
-        add(absBox, gridBagConstraints);
-
-        sqrtBox.setFont(new java.awt.Font("Dialog", 0, 10)); // NOI18N
-        sqrtBox.setText("square root scale");
+        sqrtBox.setText("<html>square root scale");
         sqrtBox.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 0, 0, 0));
         sqrtBox.addActionListener(new java.awt.event.ActionListener()
         {
@@ -242,7 +212,7 @@ public class GlyphFlowGUI extends javax.swing.JPanel
         gridBagConstraints.gridy = 3;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         gridBagConstraints.anchor = java.awt.GridBagConstraints.FIRST_LINE_START;
-        gridBagConstraints.insets = new java.awt.Insets(5, 8, 5, 7);
+        gridBagConstraints.weightx = 1.0;
         add(sqrtBox, gridBagConstraints);
 
         scaleSlider.setFieldType(pl.edu.icm.visnow.gui.components.NumericTextField.FieldType.FLOAT);
@@ -265,52 +235,14 @@ public class GlyphFlowGUI extends javax.swing.JPanel
         });
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 5;
+        gridBagConstraints.gridy = 4;
         gridBagConstraints.gridwidth = 2;
         gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
         gridBagConstraints.anchor = java.awt.GridBagConstraints.FIRST_LINE_START;
         add(scaleSlider, gridBagConstraints);
 
-        downsizePanel.setMinimumSize(new java.awt.Dimension(10, 65));
-        downsizePanel.setOpaque(false);
-        downsizePanel.setLayout(new java.awt.CardLayout());
-
-        downsizeSlider.setFont(new java.awt.Font("Dialog", 0, 8)); // NOI18N
-        downsizeSlider.setMajorTickSpacing(1);
-        downsizeSlider.setMaximum(9);
-        downsizeSlider.setMinorTickSpacing(1);
-        downsizeSlider.setPaintLabels(true);
-        downsizeSlider.setPaintTicks(true);
-        downsizeSlider.setSnapToTicks(true);
-        downsizeSlider.setBorder(javax.swing.BorderFactory.createTitledBorder("downsize"));
-        downsizeSlider.addChangeListener(new javax.swing.event.ChangeListener()
-        {
-            public void stateChanged(javax.swing.event.ChangeEvent evt)
-            {
-                downsizeSliderStateChanged(evt);
-            }
-        });
-        downsizePanel.add(downsizeSlider, "downsizeSlider");
-
-        regularFieldDownsizeUI.addChangeListener(new javax.swing.event.ChangeListener()
-        {
-            public void stateChanged(javax.swing.event.ChangeEvent evt)
-            {
-                regularFieldDownsizeUIStateChanged(evt);
-            }
-        });
-        downsizePanel.add(regularFieldDownsizeUI, "regularFieldDownsizeUI");
-
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 2;
-        gridBagConstraints.gridwidth = 2;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
-        gridBagConstraints.anchor = java.awt.GridBagConstraints.FIRST_LINE_START;
-        add(downsizePanel, gridBagConstraints);
-
-        constantDiamBox.setFont(new java.awt.Font("Dialog", 0, 10)); // NOI18N
-        constantDiamBox.setText("constant size glyphs");
+        constantDiamBox.setText("<html>constant <p>size glyphs");
+        constantDiamBox.setActionCommand("<html>constant size glyphs");
         constantDiamBox.addActionListener(new java.awt.event.ActionListener()
         {
             public void actionPerformed(java.awt.event.ActionEvent evt)
@@ -319,44 +251,16 @@ public class GlyphFlowGUI extends javax.swing.JPanel
             }
         });
         gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 4;
-        gridBagConstraints.gridwidth = 2;
+        gridBagConstraints.gridx = 1;
+        gridBagConstraints.gridy = 3;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         gridBagConstraints.anchor = java.awt.GridBagConstraints.FIRST_LINE_START;
+        gridBagConstraints.weightx = 1.0;
         gridBagConstraints.insets = new java.awt.Insets(0, 4, 0, 0);
         add(constantDiamBox, gridBagConstraints);
-
-        extraGlyphControlsPanel.setBackground(java.awt.SystemColor.control);
-        extraGlyphControlsPanel.setLayout(new java.awt.GridBagLayout());
-
-        lineThicknessSlider.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "line thickness", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Dialog", 0, 10))); // NOI18N
-        lineThicknessSlider.addChangeListener(new javax.swing.event.ChangeListener()
-        {
-            public void stateChanged(javax.swing.event.ChangeEvent evt)
-            {
-                lineThicknessSliderStateChanged(evt);
-            }
-        });
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 0;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        gridBagConstraints.anchor = java.awt.GridBagConstraints.FIRST_LINE_START;
-        gridBagConstraints.weightx = 1.0;
-        extraGlyphControlsPanel.add(lineThicknessSlider, gridBagConstraints);
-
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 6;
-        gridBagConstraints.gridwidth = 2;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
-        gridBagConstraints.anchor = java.awt.GridBagConstraints.FIRST_LINE_START;
-        gridBagConstraints.weightx = 1.0;
-        add(extraGlyphControlsPanel, gridBagConstraints);
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 9;
+        gridBagConstraints.gridy = 8;
         gridBagConstraints.gridwidth = 2;
         gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
         gridBagConstraints.weighty = 1.0;
@@ -462,7 +366,7 @@ public class GlyphFlowGUI extends javax.swing.JPanel
 
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 7;
+        gridBagConstraints.gridy = 6;
         gridBagConstraints.gridwidth = 2;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         add(jPanel1, gridBagConstraints);
@@ -481,11 +385,33 @@ public class GlyphFlowGUI extends javax.swing.JPanel
         });
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 8;
+        gridBagConstraints.gridy = 7;
         gridBagConstraints.gridwidth = 2;
         gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
         gridBagConstraints.weightx = 1.0;
         add(delaySlider, gridBagConstraints);
+
+        downsizeSlider.setFont(new java.awt.Font("Dialog", 0, 8)); // NOI18N
+        downsizeSlider.setMajorTickSpacing(1);
+        downsizeSlider.setMaximum(9);
+        downsizeSlider.setMinorTickSpacing(1);
+        downsizeSlider.setPaintLabels(true);
+        downsizeSlider.setPaintTicks(true);
+        downsizeSlider.setSnapToTicks(true);
+        downsizeSlider.setBorder(javax.swing.BorderFactory.createTitledBorder("downsize"));
+        downsizeSlider.addChangeListener(new javax.swing.event.ChangeListener()
+        {
+            public void stateChanged(javax.swing.event.ChangeEvent evt)
+            {
+                downsizeSliderStateChanged(evt);
+            }
+        });
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 2;
+        gridBagConstraints.gridwidth = 2;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        add(downsizeSlider, gridBagConstraints);
     }// </editor-fold>//GEN-END:initComponents
     
 
@@ -519,8 +445,7 @@ public class GlyphFlowGUI extends javax.swing.JPanel
     }//GEN-LAST:event_animateToggleActionPerformed
 
     private void resetButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_resetButtonActionPerformed
-        mode = GlyphFlowParams.STOP;
-        animateToggle.setSelected(false);
+        setStopAnimation();//GEN-HEADEREND:event_resetButtonActionPerformed
         params.setAnimate(GlyphFlowParams.RESET);
     }//GEN-LAST:event_resetButtonActionPerformed
 
@@ -528,19 +453,10 @@ public class GlyphFlowGUI extends javax.swing.JPanel
         params.setNBatches((Integer)batchSpinner.getValue());
     }//GEN-LAST:event_batchSpinnerStateChanged
 
-    private void lineThicknessSliderStateChanged(javax.swing.event.ChangeEvent evt) {//GEN-FIRST:event_lineThicknessSliderStateChanged
-        params.setLineWidth(lineThicknessSlider.getValue() / 10.f);
-    }//GEN-LAST:event_lineThicknessSliderStateChanged
-
     private void constantDiamBoxActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_constantDiamBoxActionPerformed
         setScaleMinMax();
         params.setConstantGlyphSize(constantDiamBox.isSelected());
     }//GEN-LAST:event_constantDiamBoxActionPerformed
-
-    private void regularFieldDownsizeUIStateChanged(javax.swing.event.ChangeEvent evt) {//GEN-FIRST:event_regularFieldDownsizeUIStateChanged
-        setStopAnimation();//GEN-HEADEREND:event_regularFieldDownsizeUIStateChanged
-        params.setDown(regularFieldDownsizeUI.getDownsize());
-    }//GEN-LAST:event_regularFieldDownsizeUIStateChanged
 
     private void downsizeSliderStateChanged(javax.swing.event.ChangeEvent evt) {//GEN-FIRST:event_downsizeSliderStateChanged
         setStopAnimation();//GEN-HEADEREND:event_downsizeSliderStateChanged
@@ -560,17 +476,14 @@ public class GlyphFlowGUI extends javax.swing.JPanel
         params.setUseSqrt(sqrtBox.isSelected());
     }//GEN-LAST:event_sqrtBoxActionPerformed
 
-    private void absBoxActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_absBoxActionPerformed
-        params.setUseAbs(absBox.isSelected());
-    }//GEN-LAST:event_absBoxActionPerformed
-
     private void lodSliderStateChanged(javax.swing.event.ChangeEvent evt) {//GEN-FIRST:event_lodSliderStateChanged
-        if (lodSlider.getValueIsAdjusting())
-            return;
-        params.setLevelOfDetail(lodSlider.getValue());
+        setStopAnimation();//GEN-HEADEREND:event_lodSliderStateChanged
+        if (!lodSlider.getValueIsAdjusting())
+            params.setLevelOfDetail(lodSlider.getValue());
     }//GEN-LAST:event_lodSliderStateChanged
 
     private void glyphComboBoxItemStateChanged(java.awt.event.ItemEvent evt) {//GEN-FIRST:event_glyphComboBoxItemStateChanged
+        setStopAnimation();//GEN-HEADEREND:event_glyphComboBoxItemStateChanged
         params.setGlyphType(glyphComboBox.getSelectedIndex());
     }//GEN-LAST:event_glyphComboBoxItemStateChanged
 
@@ -580,8 +493,10 @@ public class GlyphFlowGUI extends javax.swing.JPanel
         params.setComponent(m);
         if (inField.getComponent(m) == null || inField.getComponent(m).getVectorLength() == 1)
             glyphComboBox.setModel(new javax.swing.DefaultComboBoxModel(ScalarGlyphTemplates.getGlyphNames()));
-        else
+        else {
             glyphComboBox.setModel(new javax.swing.DefaultComboBoxModel(VectorGlyphTemplates.getGlyphNames()));
+            glyphComboBox.setSelectedItem("cone");
+        }
         params.setGlyphType(glyphComboBox.getSelectedIndex());
         if (m >= 0)
             setScaleMinMax();
@@ -590,7 +505,7 @@ public class GlyphFlowGUI extends javax.swing.JPanel
 
     private void modeChanged()
     {
-        animateToggle.setSelected(false);
+        setStopAnimation();
         if (jRadioButton1.isSelected())
             params.setAnimationType(GlyphFlowParams.ONCE);
         if (jRadioButton2.isSelected())
@@ -617,41 +532,6 @@ public class GlyphFlowGUI extends javax.swing.JPanel
     {
         setStopAnimation();
         params.setActive(false);
-        CardLayout cl = (CardLayout) (downsizePanel.getLayout());
-        if (dims != null) {
-            boolean dimsChanged = false;
-            if (oldDims == null || dims.length != oldDims.length)
-                dimsChanged = true;
-            else
-                for (int i = 0; i < dims.length; i++)
-                    if (dims[i] != oldDims[i])
-                        dimsChanged = true;
-            if (dimsChanged) {
-                int n = (int) (pow(1000., 1. / dims.length));
-                downsize = new int[dims.length];
-                downsize[0] = (dims[0] + n - 1) / n;
-                if (dims.length > 1)
-                    downsize[1] = (dims[1] + n - 1) / n;
-                if (dims.length > 2)
-                    downsize[2] = (dims[2] + n - 1) / n;
-                regularFieldDownsizeUI.setDownsize(downsize);
-                regularFieldDownsizeUI.setVisible(true);
-                downsizeSlider.setVisible(false);
-                cl.show(downsizePanel, "regularFieldDownsizeUI");
-                for (int i = 0; i < down.length; i++)
-                    if (down[i] > downsize[0]) {
-                        downsizeSlider.setValue(i);
-                        break;
-                    }
-                params.setDown(downsize);
-                oldDims = Arrays.copyOf(dims, dims.length);
-            }
-        } else {
-            regularFieldDownsizeUI.setVisible(false);
-            downsizeSlider.setVisible(true);
-            cl.show(downsizePanel, "downsizeSlider");
-        }
-
         this.inField = inField;
         String[] inComponents = new String[inField.getNComponents()];
         for (int i = 0; i < inField.getNComponents(); i++)
@@ -662,8 +542,10 @@ public class GlyphFlowGUI extends javax.swing.JPanel
             DataArray mapData = inField.getComponent(mapComboBox.getComponent());
             if (mapData == null || mapData.getVectorLength() == 1)
                 glyphComboBox.setModel(new javax.swing.DefaultComboBoxModel(ScalarGlyphTemplates.getGlyphNames()));
-            else
-                glyphComboBox.setModel(new javax.swing.DefaultComboBoxModel(VectorGlyphTemplates.getGlyphNames()));
+            else {
+                    glyphComboBox.setModel(new javax.swing.DefaultComboBoxModel(VectorGlyphTemplates.getGlyphNames()));
+                    glyphComboBox.setSelectedItem("cone");
+                }
             params.setGlyphType(glyphComboBox.getSelectedIndex());
         }
         setScaleMinMax();
@@ -673,16 +555,8 @@ public class GlyphFlowGUI extends javax.swing.JPanel
     private void setScaleMinMax()
     {
         float max = 1;
-        float min = 0;
-        if (inField.getComponent(params.getComponent()) != null) {
+        if (inField.getComponent(params.getComponent()) != null) 
             max = (float)inField.getComponent(params.getComponent()).getPreferredMaxValue();
-            min = (float)inField.getComponent(params.getComponent()).getPreferredMinValue();
-        }
-        if (absBox.isSelected()) {
-            if (min < -max)
-                max = -min;
-        } else
-            max -= min;
         float[][] ext = inField.getExtents();
         double diam = 0;
         for (int i = 0; i < 3; i++)
@@ -703,6 +577,28 @@ public class GlyphFlowGUI extends javax.swing.JPanel
         this.params = params;
     }
 
+    public void setSelectedVectorComponentName(String selectedVectorComponentName)
+    {
+        this.selectedVectorComponentName = selectedVectorComponentName;
+        mapComboBox.setComponentName(selectedVectorComponentName);
+    }
+    
+    StringValueModificationListener vectorComponentChangeListener = new StringValueModificationListener()
+    {
+        @Override
+        public void stringValueChanged(StringValueModificationEvent e)
+        {
+            selectedVectorComponentName = e.getVal();
+            setStopAnimation();
+            mapComboBox.setComponentName(selectedVectorComponentName);
+        }
+    };
+
+    public StringValueModificationListener getVectorComponentChangeListener()
+    {
+        return vectorComponentChangeListener;
+    }
+    
     public void setStopAnimation()
     {
         animateToggle.setSelected(false);
@@ -711,15 +607,12 @@ public class GlyphFlowGUI extends javax.swing.JPanel
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
-    private javax.swing.JCheckBox absBox;
     private javax.swing.JToggleButton animateToggle;
     private javax.swing.JSpinner batchSpinner;
     private javax.swing.ButtonGroup buttonGroup1;
     private javax.swing.JCheckBox constantDiamBox;
     private javax.swing.JSlider delaySlider;
-    private javax.swing.JPanel downsizePanel;
     private javax.swing.JSlider downsizeSlider;
-    private javax.swing.JPanel extraGlyphControlsPanel;
     private javax.swing.JComboBox glyphComboBox;
     private javax.swing.Box.Filler glyphPanelFiller;
     private javax.swing.JLabel jLabel1;
@@ -729,10 +622,8 @@ public class GlyphFlowGUI extends javax.swing.JPanel
     private javax.swing.JRadioButton jRadioButton1;
     private javax.swing.JRadioButton jRadioButton2;
     private javax.swing.JRadioButton jRadioButton3;
-    private javax.swing.JSlider lineThicknessSlider;
     private javax.swing.JSlider lodSlider;
     private pl.edu.icm.visnow.lib.gui.DataComponentSelector mapComboBox;
-    private pl.edu.icm.visnow.lib.gui.DownsizeUI regularFieldDownsizeUI;
     private javax.swing.JButton resetButton;
     private pl.edu.icm.visnow.gui.widgets.ExtendedSlider scaleSlider;
     private javax.swing.JCheckBox sqrtBox;

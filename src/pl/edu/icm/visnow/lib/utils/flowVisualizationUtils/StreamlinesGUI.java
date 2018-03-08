@@ -39,8 +39,11 @@
 //</editor-fold>
 package pl.edu.icm.visnow.lib.utils.flowVisualizationUtils;
 
+import java.util.Vector;
 import pl.edu.icm.visnow.engine.core.ParameterProxy;
 import pl.edu.icm.visnow.geometries.interactiveGlyphs.InteractiveGlyphGUI;
+import pl.edu.icm.visnow.gui.events.StringValueModificationEvent;
+import pl.edu.icm.visnow.gui.events.StringValueModificationListener;
 import pl.edu.icm.visnow.gui.widgets.RunButton;
 import static pl.edu.icm.visnow.lib.utils.flowVisualizationUtils.StreamlinesShared.*;
 
@@ -83,10 +86,9 @@ public class StreamlinesGUI extends javax.swing.JPanel
 
     public void update(ParameterProxy p, boolean setRunButtonPending)
     {
-//        regularFieldDownsizeUI.updateGUI(p);
-        
         vectorComponentSelector.setListData(p.get(META_VECTOR_COMPONENT_NAMES));
         vectorComponentSelector.setSelectedItem(p.get(COMPONENT));
+        fireComponentNameListeners((String) vectorComponentSelector.getSelectedItem());
 
         stepSlider.setValue(parameterProxy.get(STEP));
 
@@ -250,7 +252,7 @@ public class StreamlinesGUI extends javax.swing.JPanel
 //        stepSlider.setValue(parameterProxy.get(META_PREFERRED_STEPS)[vectorComponentSelector.getSelectedIndex()]);
         parameterProxy.set(COMPONENT, (String) vectorComponentSelector.getSelectedItem(),
                            STEP, stepSlider.getValue().floatValue());
-
+        fireComponentNameListeners((String) vectorComponentSelector.getSelectedItem());
     }//GEN-LAST:event_vectorComponentSelectorUserChangeAction
 
     private void periodicityBoxActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_periodicityBoxActionPerformed
@@ -280,6 +282,29 @@ public class StreamlinesGUI extends javax.swing.JPanel
     public SeedPointsGUI getSeedPointsGUI()
     {
         return seedPointsGUI;
+    }
+    
+    private Vector<StringValueModificationListener> componentNameListeners = new Vector<>();
+    
+    public void addComponentNameListener(StringValueModificationListener componentNameListener)
+    {
+        componentNameListeners.add(componentNameListener);
+    }
+    
+    public void removeComponentNameListener(StringValueModificationListener componentNameListener)
+    {
+        componentNameListeners.remove(componentNameListener);
+    }
+    
+    public void clearComponentNameListeners()
+    {
+        componentNameListeners.clear();
+    }
+    
+    protected void fireComponentNameListeners(String s)
+    {
+        for (StringValueModificationListener componentNameListener : componentNameListeners)
+            componentNameListener.stringValueChanged(new StringValueModificationEvent(this, s));
     }
     
     // Variables declaration - do not modify//GEN-BEGIN:variables

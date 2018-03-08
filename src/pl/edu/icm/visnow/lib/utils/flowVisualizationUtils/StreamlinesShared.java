@@ -59,8 +59,6 @@ public class StreamlinesShared
     // Value from META_VECTOR_COMPONENT_NAMES
     public static final ParameterName<String> COMPONENT = new ParameterName<>("Component (vector)");
     // ???
-    public static final ParameterName<Integer> DOWNSIZE_IRREGULAR = new ParameterName<>("Downsize");
-    // Floating point number, strictly bigger than zero.
     public static final ParameterName<Float> STEP = new ParameterName<>("Step");
     // Non-negative integer.
     public static final ParameterName<Integer> NUM_STEPS_FORWARD = new ParameterName<>("Steps forward");

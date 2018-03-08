@@ -56,6 +56,7 @@ import pl.edu.icm.visnow.engine.core.ProgressAgent;
 import static pl.edu.icm.visnow.lib.utils.flowVisualizationUtils.StreamlinesShared.COMPONENT;
 import pl.edu.icm.visnow.lib.utils.interpolation.FieldPosition;
 import pl.edu.icm.visnow.lib.utils.interpolation.SubsetGeometryComponents;
+import static pl.edu.icm.visnow.lib.utils.interpolation.SubsetGeometryComponents.NODE_POSITIONS;
 
 
 /**
@@ -188,8 +189,8 @@ public class ComputeRegularFieldStreamlines extends StreamlinesCore
             startCoords = startCoordsCmp.getRawArray(0).getFloatData();
             return;
         }
-        if (startField.getComponent("node_positions") != null) {
-            ObjectDataArray pos = (ObjectDataArray)startField.getComponent("node_positions");
+        if (startField.getComponent(NODE_POSITIONS) != null) {
+            ObjectDataArray pos = (ObjectDataArray)startField.getComponent(NODE_POSITIONS);
             FieldPosition[] positions = (FieldPosition[])pos.getRawArray(0).getData();
             startCoords = FieldPosition.interpolateToIndices(positions, inField.getDims());
             return;

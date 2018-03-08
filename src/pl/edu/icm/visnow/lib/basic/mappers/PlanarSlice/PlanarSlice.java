@@ -392,20 +392,20 @@ public class PlanarSlice extends OutFieldVisualizationModule
    
     protected void doOutput()
     {
-        if (probeField == null) 
+        if (probeField == null) {
             setOutputValue("currentOutField", null);
+        }
         else
             setOutputValue("currentOutField", new VNIrregularField(probeField));
         if (slicesDisplay.getDisplays().isEmpty())
-            setOutputValue("outField", null);
+            setOutputValue("accumulatedOutField", null);
         else {
             ArrayList<ProbeDisplay> displays = slicesDisplay.getDisplays();
-            IrregularField outIrregularField  = null;
+            outIrregularField  = null;
             for (int i = 0; i < displays.size(); i++)
                 outIrregularField = MergeIrregularField.merge(outIrregularField, 
                                                       displays.get(i).getField(), i, false, true);
-            outField = outIrregularField;
-            setOutputValue("outField", new VNIrregularField((IrregularField)outField));
+            setOutputValue("accumulatedOutField", new VNIrregularField(outIrregularField));
             updateValueRanges();
         }
         show();
@@ -414,25 +414,13 @@ public class PlanarSlice extends OutFieldVisualizationModule
     @Override
     protected synchronized void show()
     {
-        if (fieldGeometry == null)
-            return;
         outObj.clearGeometries2D();
         outObj.clearAllGeometry();
-        if (outField == null) {
-            outObj.clearAllGeometry();
-            return;
-        }
         fieldGeometry.updateGeometry();
-        if (parameters.get(SHOW_SLICES)) {
-            outObj.addChild(fieldGeometry);
-            for (Geometry2D geom2D : fieldGeometry.getGeometries2D())
-                outObj.addGeometry2D(geom2D);
-        }
-        else {
-            outObj.addNode(currentProbe.getGlyphGeometry());
-        }
+        outObj.addNode(currentProbe.getGlyphGeometry());
+        outObj.addNode(slicesDisplay.getParentSlicesGroup());
         outObj.addGeometry2D(slicesGeometry);
-        outObj.setExtents(outField.getPreferredExtents());
+        outObj.setExtents(inField.getPreferredExtents());
     }
     
     @Override

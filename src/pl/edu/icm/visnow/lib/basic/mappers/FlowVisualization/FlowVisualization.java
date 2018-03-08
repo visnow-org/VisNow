@@ -135,7 +135,6 @@ public class FlowVisualization extends OutFieldVisualizationModule
     protected GlyphFlowCore glyphFlowCore;
     protected GlyphFlowParams glyphFlowParams = new GlyphFlowParams();
     
-    protected IrregularField outIrregularField = null;
     protected ColormapLegend colormapLegend = new ColormapLegend();
     
     int counter = 0;
@@ -188,16 +187,12 @@ public class FlowVisualization extends OutFieldVisualizationModule
             @Override
             public void run()
             {
-                try {
-                    gui = new GUI();
-                    gui.setParameterProxy(parameters);
-                    gui.setSeedPointParams(seedPointParams);
-                    gui.setPresentationParams(streamlinePresentationParams, animatedStreamParams, glyphFlowParams);
-                    gui.setDataMappingParams(dataMappingParams);
-                    setPanel(gui);
-                } catch (Exception e) {
-                    e.printStackTrace();
-                }
+                gui = new GUI();
+                gui.setParameterProxy(parameters);
+                gui.setSeedPointParams(seedPointParams);
+                gui.setPresentationParams(streamlinePresentationParams, animatedStreamParams, glyphFlowParams);
+                gui.setDataMappingParams(dataMappingParams);
+                setPanel(gui);
             }
         });
         
@@ -232,7 +227,6 @@ public class FlowVisualization extends OutFieldVisualizationModule
     {
        return  new Parameter[]{
             new Parameter<>(COMPONENT, "--------"),
-            new Parameter<>(DOWNSIZE_IRREGULAR, 1),
             new Parameter<>(STEP, 0.002f),
             new Parameter<>(NUM_STEPS_FORWARD, 200),
             new Parameter<>(NUM_STEPS_BACKWARD, 0),
@@ -299,6 +293,7 @@ public class FlowVisualization extends OutFieldVisualizationModule
             case GLYPH_ANIMATION:
                 outObj.clearAllGeometry();
                 gui.getGlyphFlowGUI().setInData(outIrregularField, startPointsDims);
+                gui.getGlyphFlowGUI().setSelectedVectorComponentName(parameters.get(COMPONENT));
                 glyphFlowCore = new GlyphFlowCore(outIrregularField,  
                                                   glyphFlowParams, 
                                                   dataMappingParams);
@@ -357,7 +352,7 @@ public class FlowVisualization extends OutFieldVisualizationModule
         float xt = 0;
         for (int i = 0; i < inField.getTrueNSpace(); i++) 
             xt += (extents[1][i] - extents[0][i]) * (extents[1][i] - extents[0][i]);
-        baseScale = (float)Math.sqrt(xt / 3) / avgVector / 10;
+        baseScale = .1f * (float)Math.sqrt(xt) / avgVector;
     }
     
     protected void update()
@@ -396,7 +391,7 @@ public class FlowVisualization extends OutFieldVisualizationModule
         }
         lastTime = currentTime;
         streamlines.updateStreamlines();
-        outIrregularField = (IrregularField)streamlines.getOutField();
+        outIrregularField = streamlines.getOutField();
         if (outIrregularField != null) {
             if (startField instanceof RegularField) {
                 StringBuilder d = new StringBuilder("[");
@@ -414,26 +409,26 @@ public class FlowVisualization extends OutFieldVisualizationModule
             if (parameters.get(COMPUTE_PERIODICITY))
                 outIrregularField.addComponent(streamlines.computeApproximatePeriodicity());
             dataMappingParams.setNodeData(outIrregularField);
-        }
-        streamlines.setDataMappingParams(dataMappingParams);
-        streamlines.createStreamlinesGeometry();
-        outObj.clearAllGeometry();
-        updateVisualization();
-        updateGlyphsVisibility();
-        dataMappingParams.getColorMap0().addRenderEventListener(new RenderEventListener()
-        {
-            @Override
-            public void renderExtentChanged(RenderEvent e)
+            streamlines.setDataMappingParams(dataMappingParams);
+            streamlines.createStreamlinesGeometry();
+            outObj.clearAllGeometry();
+            updateVisualization();
+            updateGlyphsVisibility();
+            dataMappingParams.getColorMap0().addRenderEventListener(new RenderEventListener()
             {
-                if (streamlines != null)
-                    streamlines.updateColors();
-                if (animatedStreamCore != null)
-                    animatedStreamCore.updateColors();
-                if (glyphFlowCore != null)
-                    glyphFlowCore.updateColors();
-            }
-        });
-        gui.streamlinesStatus(true);
+                @Override
+                public void renderExtentChanged(RenderEvent e)
+                {
+                    if (streamlines != null)
+                        streamlines.updateColors();
+                    if (animatedStreamCore != null)
+                        animatedStreamCore.updateColors();
+                    if (glyphFlowCore != null)
+                        glyphFlowCore.updateColors();
+                }
+            });
+            gui.streamlinesStatus(true);
+        }
     }
     
     @Override
@@ -445,24 +440,24 @@ public class FlowVisualization extends OutFieldVisualizationModule
             Field newInField = ((VNField) getInputFirstValue("inField")).getField();
             if (newInField == null)
                 return;
-            Field newAuxField = null;
-            int newPickCoords = -1;
-            if (getInputFirstValue("startPoints") != null)
-                newAuxField = ((VNField) getInputFirstValue("startPoints")).getField();
-            if (getInputFirstValue("pick coords") != null) 
-                newPickCoords = (Integer)getInputFirstValue("pick coords");
-            else
-                newPickCoords = -1;
-            if (getInputFirstValue("time") != null) 
-                currentTime = (Float)getInputFirstValue("time");
+//            Field newAuxField = null;
+//            int newPickCoords = -1;
+//            if (getInputFirstValue("startPoints") != null)
+//                newAuxField = ((VNField) getInputFirstValue("startPoints")).getField();
+//            if (getInputFirstValue("pick coords") != null) 
+//                newPickCoords = (Integer)getInputFirstValue("pick coords");
+//            else
+//                newPickCoords = -1;
+//            if (getInputFirstValue("time") != null) 
+//                currentTime = (Float)getInputFirstValue("time");
             boolean isDifferentInField = 
                     !isFromVNA() && newInField != inField;//hasDifferentDims);
-            boolean isDifferentAuxField = 
-                    !isFromVNA() &&  newAuxField != auxField;
-            boolean isNewPick = 
-                    !isFromVNA() &&  newPickCoords != pickCoords;
+//            boolean isDifferentAuxField = 
+//                    !isFromVNA() &&  newAuxField != auxField;
+//            boolean isNewPick = 
+//                    !isFromVNA() &&  newPickCoords != pickCoords;
             inField = newInField;
-            auxField = newAuxField;
+//            auxField = newAuxField;
             if (isDifferentInField) {
                 seedPointParams.setInputField(inField);
                 seedPoints.setInField(inField);
@@ -470,14 +465,15 @@ public class FlowVisualization extends OutFieldVisualizationModule
                 if (inField instanceof RegularField) 
                     inRegularField = (RegularField) inField;
             }
-            pickCoords = newPickCoords;
-            if (isDifferentAuxField) {
-                seedPointParams.setAuxField(auxField);
-                seedPoints.setAuxField(auxField);
-            }
-            if (isNewPick)
-                seedPointParams.setPick(pickCoords);
-            if (isDifferentInField || isDifferentAuxField  || isNewPick)
+//            pickCoords = newPickCoords;
+//            if (isDifferentAuxField) {
+//                seedPointParams.setAuxField(auxField);
+//                seedPoints.setAuxField(auxField);
+//            }
+//            if (isNewPick)
+//                seedPointParams.setPick(pickCoords);
+//            if (isDifferentInField || isDifferentAuxField  || isNewPick)
+            if (isDifferentInField)
                 seedPoints.update();
             if (currentTime != lastTime) 
                 inField.setCurrentTime(currentTime);
@@ -512,11 +508,6 @@ public class FlowVisualization extends OutFieldVisualizationModule
     public GlyphFlowParams getGlyphFlowParams()
     {
         return glyphFlowParams;
-    }
-
-    public Parameters getParameters()
-    {
-        return parameters;
     }
 
     public DataMappingParams getDataMappingParams()
