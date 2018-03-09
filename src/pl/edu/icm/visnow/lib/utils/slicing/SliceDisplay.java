@@ -406,7 +406,21 @@ public class SliceDisplay extends ProbeDisplay
         tooltipIx = ix;
         tooltipIy = iy;
     }
+    
+    public boolean pointInside(int ix, int iy)
+    {
+        return ix >= ixmin && ix <= ixmax &&
+               iy >= iymin && iy <= iymax;
+    }
 
+    float[] imageD = new float[2], imageC = new float[2];
+
+    public int[] imageCoords(int ix, int iy)
+    {
+        return new int[]   {(int)((ix - imageC[0]) / imageD[0]),
+   sliceImage.getHeight() - (int)((iy - imageC[1]) / imageD[1])};
+    }
+    
     @Override
     public void draw(J3DGraphics2D gr, LocalToWindow ltw, int width, int height)
     {
@@ -419,6 +433,8 @@ public class SliceDisplay extends ProbeDisplay
         gr.setColor(selected ? Color.RED : new Color(.6f, .6f, .8f));
         int ix = screenHandle[0] + probeOffset[0];
         int iy = screenHandle[1] - probeOffset[1];
+        imageC = new float[] {ix, iy - h};
+        imageD = new float[] {(float)w / sliceImage.getWidth(), (float)h / sliceImage.getHeight()};
         gr.drawLine(ix, iy, screenHandle[0], screenHandle[1]);
         gr.drawImage(sliceImage, ix, iy - h, w, h, null);
         ixmin = ix; ixmax = ix + w; 
@@ -435,33 +451,33 @@ public class SliceDisplay extends ProbeDisplay
         gr.drawLine(ix + w + 2, iy + 2, ix + w + 2, iy - h - 2);
     }
     
-    public boolean pointInside(int ix, int iy)
-    {
-        return ix >= ixmin && ix <= ixmax &&
-               iy >= iymin && iy <= iymax;
-    }
-
-    
     public void showTooltip(J3DGraphics2D gr)
     {
         if (!pointInside(tooltipIx, tooltipIy))
             return;
         int ix = tooltipIx, iy = tooltipIy;
+        int[] ic = imageCoords(ix, iy);
+        
         int fontHeight = 10;
         gr.setFont(new java.awt.Font(Font.DIALOG_INPUT, 0, 10));
         FontMetrics fm = gr.getFontMetrics();
         int nameWidth = 0;
-        for (String componentName : planarSlice.getComponentNames()) {
+        int maxVlen   = 0;
+        for (DataArray component : planarSlice.getComponents()) {
+            String componentName = component.getName();
             int w = fm.stringWidth(componentName);
             if (w > nameWidth)
                 nameWidth = w;
+            if (component.getVectorLength() > maxVlen)
+                maxVlen = component.getVectorLength();
         }
         nameWidth += 8;
-        int rectWidth = fm.stringWidth("000000.000") + nameWidth + 15;
-        int rectHeight = planarSlice.getComponentNames().length * (fontHeight + 4) + 4;
+        int itemWidth = fm.stringWidth("000000.000");
+        int rectWidth = maxVlen * itemWidth + nameWidth + 15;
+        int rectHeight = (planarSlice.getComponentNames().length - 3) * 
+                (fontHeight + 4) + 8;
         //compute position
         int xPos = ix, yPos = iy;
-        int lMin, lMax;
         if (yPos < rectHeight)
             yPos += rectHeight;
         if (xPos - nameWidth > 5)
@@ -474,37 +490,23 @@ public class SliceDisplay extends ProbeDisplay
         gr.fillRect(xPos, yPos - rectHeight, rectWidth, rectHeight);
         gr.setColor(Color.LIGHT_GRAY);
         gr.drawRect(xPos, yPos - rectHeight, rectWidth, rectHeight);
-        
+        FieldPosition fp = sliceImageInterpolationData[ic[1] * sliceImage.getWidth() + ic[0]];
         int y = yPos - rectHeight + 3 + fontHeight;
-//        gr.drawString(params.getArgument(), xPos + 3, y);
-//        gr.drawString(String.format("%10.3f", arg), xPos + 6 + nameWidth, y);
-//        y += fontHeight + 6;
-//        for (int i = 0; i < values.length; i++) {
-//            gr.setColor(graphColors[i]);
-//            gr.drawString(valueNames[i], xPos + 3, y);
-//            if (index >= 0)    
-//                gr.drawString(String.format("%10.3f", values[i][index]), 
-//                              xPos + 6 + nameWidth, y);
-//            else {
-//                int k = -(index + 1);
-//                float t = 0;
-//                if (k >= args.length - 1) 
-//                    k -= 1;
-//                else if (k > 0) {
-//                    t = (arg - args[k - 1]) / (args[k] - args[k - 1]);
-//                }
-//                if (k == 0) 
-//                    gr.drawString(String.format("%10.3f", values[i][k]), 
-//                                  xPos + 6 + nameWidth, y);
-//                else
-//                    gr.drawString(String.format("%10.3f", t * values[i][k] + (1 - t) * values[i][k - 1]), 
-//                                  xPos + 6 + nameWidth, y);
-//            }  
-//            y += fontHeight + 3;
-//        }
-//        gr.setColor(fgr);
+        for (int i = 0; i < planarSlice.getNComponents() - 3; i++) {
+            DataArray component = planarSlice.getComponent(i);
+            gr.drawString(component.getName(), xPos + 3, y);
+            int vLen = component.getVectorLength();
+            FloatLargeArray cmpData = component.getRawFloatArray();
+            float[] f = fp.getInterpolatedVal(cmpData, vLen);
+            for (int j = 0; j < vLen; j++) {
+                String item = String.format("%10.3f",f[j]);
+                gr.drawString(item, xPos + 3 + nameWidth + j * itemWidth, y);
+            }
+            y += fontHeight + 4;
+        }
     }
 
+    @Override
     public void drawOnMargin(J3DGraphics2D gr, LocalToWindow ltw, int width, int height, 
                              float scale, int index, int ix, int iy)
     {
@@ -534,6 +536,8 @@ public class SliceDisplay extends ProbeDisplay
         }
         gr.setColor(Color.WHITE);
         gr.drawImage(sliceImage, ix, iy - h, w, h, null);
+        imageC = new float[] {ix, iy - h};
+        imageD = new float[] {(float)w / sliceImage.getWidth(), (float)h / sliceImage.getHeight()};
         ixmin = ix; ixmax = ix + w; 
         iymin = iy - h; iymax = iy;
         gr.setStroke(new BasicStroke(3));

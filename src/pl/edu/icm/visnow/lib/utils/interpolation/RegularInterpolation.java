@@ -70,7 +70,6 @@ public class RegularInterpolation
     private int[] outDims;
     private float[][] outAffine = new float[4][3];
     private float[][] outInvAffine;
-    private float[][] transformedAffine = new float[4][3];
     private RegularField outRegularField;
     protected float[] inCoords = null;
     protected float[] recomputedCoords = null;

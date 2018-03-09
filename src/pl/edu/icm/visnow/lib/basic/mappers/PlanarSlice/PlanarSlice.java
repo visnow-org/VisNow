@@ -261,6 +261,9 @@ public class PlanarSlice extends OutFieldVisualizationModule
             if (pickedSlice != null) {
                 computeUI.enableRemoveGraph(true);
                 outObj.getRenderingWindow().refresh();
+                for (ProbeDisplay slice : slicesDisplay.getDisplays())
+                    slice.setSelected(false);
+                pickedSlice.setSelected(true);
             }
         }
     };
@@ -325,7 +328,6 @@ public class PlanarSlice extends OutFieldVisualizationModule
             new Parameter<>(TIME, 0.f),
         };
     }
-
     
     private void validateParamsAndSetSmart(boolean resetParameters)
     {
