@@ -276,7 +276,7 @@ public class SeedPoints
             seedField = new IrregularField(nSeedNodes);
             seedCoords = new float[3 * nSeedNodes];
             FloatLargeArray crds = irregularRawSeedField.getCoords(0);
-            for (int i = 0, k = 0; i < nNodes; i++) 
+            for (int i = 0, k = 0; i < nNodes && k < nSeedNodes; i++) 
                 if (mask[i] != 0) {
                     for (int j = 0; j < 3; j++) 
                         seedCoords[3 * k + j] = crds.get(3 * i + j);

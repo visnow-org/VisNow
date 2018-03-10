@@ -49,6 +49,7 @@ public class PlanarSliceShared
 {
     public static enum ProbeType {GEOMETRIC, INDEX};
     public static final String TYPE_STRING = "Type"; 
+    public static final String USE_RADIUS_STRING = "Use radius"; 
     public static final String ADD_SLICE_STRING = "Add slice";
     public static final String DEL_SLICE_STRING = "Remove slice";
     public static final String CLEAR_SLICES_STRING = "Clear slices";
@@ -62,6 +63,7 @@ public class PlanarSliceShared
     public static final String TIME_STRING = "time";
     
     static final ParameterName<ProbeType>            TYPE = new ParameterName(TYPE_STRING); 
+    static final ParameterName<Boolean>              USE_RADIUS = new ParameterName(USE_RADIUS_STRING);
     static final ParameterName<Boolean>              ADD_SLICE = new ParameterName(ADD_SLICE_STRING);
     static final ParameterName<Boolean>              DEL_SLICE = new ParameterName(DEL_SLICE_STRING);
     static final ParameterName<Boolean>              CENTER_SLICE = new ParameterName(CENTER_SLICE_STRING);

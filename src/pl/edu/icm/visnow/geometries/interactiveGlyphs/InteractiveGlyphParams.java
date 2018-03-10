@@ -77,6 +77,7 @@ public class InteractiveGlyphParams
     protected InteractiveGlyphGUI gui;
     protected int visibleWidgets = 0;
     protected String scaleSliderTitle = "glyph scale";
+    protected String radiusSliderTitle = "glyph radius";
     
     protected FloatLargeArray coords;
     public static final float[][] LIGHT_COLORS = {{0,  1,  1},   {1,  0,  1},   {1,  1,  0}};
@@ -460,6 +461,26 @@ public class InteractiveGlyphParams
         this.visibleWidgets = visibleWidgets;
     }
 
+    public String getScaleSliderTitle()
+    {
+        return scaleSliderTitle;
+    }
+
+    public void setScaleSliderTitle(String scaleSliderTitle)
+    {
+        this.scaleSliderTitle = scaleSliderTitle;
+    }
+
+    public String getRadiusSliderTitle()
+    {
+        return radiusSliderTitle;
+    }
+
+    public void setRadiusSliderTitle(String radiusSliderTitle)
+    {
+        this.radiusSliderTitle = radiusSliderTitle;
+    }
+    
     public void updateReper(int adjusting)
     {
         float[][] reper = {u, v, w};

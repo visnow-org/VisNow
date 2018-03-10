@@ -61,6 +61,7 @@ import pl.edu.icm.jlargearrays.ObjectLargeArray;
 import pl.edu.icm.jlargearrays.ShortLargeArray;
 import pl.edu.icm.jlargearrays.UnsignedByteLargeArray;
 import pl.edu.icm.visnow.lib.utils.interpolation.FieldPosition;
+import static pl.edu.icm.visnow.lib.utils.interpolation.SubsetGeometryComponents.NODE_INDICES;
 import static pl.edu.icm.visnow.lib.utils.interpolation.SubsetGeometryComponents.NODE_POSITIONS;
 import static pl.edu.icm.visnow.lib.utils.slicing.SliceLookupTable.*;
 import static pl.edu.icm.visnow.lib.utils.slicing.SliceOperation.*;
@@ -418,7 +419,7 @@ public class RegularFieldSplitter
         int[] indices = new int[nOutNodes];
         for (int i = 0; i < indices.length; i++)
             indices[i] = i;
-        outField.addComponent(DataArray.create(indices, 1, "indice"));
+        outField.addComponent(DataArray.create(indices, 1, NODE_INDICES));
 
         CellSet outCS = new CellSet(inField.getName() + "split");
 

@@ -675,6 +675,7 @@ public class InteractiveGlyphGUI extends javax.swing.JPanel
                 vSlider.setVisible((vis & V_TRANS_VIS) != 0);
                 wSlider.setVisible((vis & W_TRANS_VIS) != 0);
                 glyphScaleSlider.setVisible((vis & SCALE_VIS) != 0);
+                radiusSlider.setBorder(BorderFactory.createTitledBorder(params.getRadiusSliderTitle()));
                 radiusSlider.setVisible((vis & RADIUS_VIS) != 0);
                 initOrientationPanel.setVisible((vis & AXES_VIS) != 0);
                 zButton.setVisible(dim == 3);

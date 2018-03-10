@@ -132,6 +132,8 @@ public class PlanarSlice extends OutFieldVisualizationModule
         public void mouseResting(MouseRestingEvent e)
         {
             slicesDisplay.showTooltip(e.getX(), e.getY(), e.getScreenX(), e.getScreenY());
+            if (outObj.getRenderingWindow() != null)
+                outObj.getRenderingWindow().refresh();
         }
 
         @Override
@@ -165,12 +167,17 @@ public class PlanarSlice extends OutFieldVisualizationModule
                     slicesDisplay.addDisplay(probeField, 
                                              currentProbe.getPlaneCenter(),            
                                              currentProbe.getPlaneX(),
-                                             currentProbe.getPlaneY());
+                                             currentProbe.getPlaneY(),
+                                             currentProbe.getRadius(),
+                                             parameters.get(USE_RADIUS));
                 else
                     slicesDisplay.addDisplay(indexProbe.getRegularSliceField(), 
                                              currentProbe.getPlaneCenter(),            
                                              currentProbe.getPlaneX(),
-                                             currentProbe.getPlaneY());
+                                             currentProbe.getPlaneY(),
+                                             currentProbe.getRadius(),
+                                             false);
+                
                 pickedSlice = (SliceDisplay)slicesDisplay.getDisplays().
                                    get(slicesDisplay.getDisplays().size() - 1);
                 computeUI.enableRemoveGraph(true);
@@ -316,6 +323,7 @@ public class PlanarSlice extends OutFieldVisualizationModule
         return new Parameter[]{
             new Parameter<>(TYPE, GEOMETRIC),
             new Parameter<>(CENTER_SLICE, false),
+            new Parameter<>(USE_RADIUS, false),
             new Parameter<>(ADD_SLICE, false),
             new Parameter<>(DEL_SLICE, false),
             new Parameter<>(CLEAR_SLICES, false),
@@ -335,6 +343,7 @@ public class PlanarSlice extends OutFieldVisualizationModule
         if (resetParameters) {
             parameters.set(TYPE, GEOMETRIC);
             parameters.set(CENTER_SLICE, false);
+            parameters.set(USE_RADIUS, false);
             parameters.set(ADD_SLICE, false);
             parameters.set(DEL_SLICE, false);
             parameters.set(CLEAR_SLICES, false);

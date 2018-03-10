@@ -71,6 +71,7 @@ import pl.edu.icm.visnow.lib.utils.interpolation.FieldPosition;
 import pl.edu.icm.visnow.lib.utils.probeInterfaces.ProbeDisplay;
 import pl.edu.icm.visnow.lib.utils.interpolation.RegularInterpolation;
 import static pl.edu.icm.visnow.lib.utils.interpolation.RegularInterpolation.*;
+import static pl.edu.icm.visnow.lib.utils.interpolation.SubsetGeometryComponents.*;
 import pl.edu.icm.visnow.system.main.VisNow;
 
 
@@ -86,9 +87,10 @@ public class SliceDisplay extends ProbeDisplay
 {
     protected final OpenAppearance lineAppearance     = new OpenAppearance();
     protected final OpenAppearance lineAppearance1    = new OpenAppearance();
-    protected float[] planeCenter;
-    protected float[] planeX;
-    protected float[] planeY;
+    protected final float[] planeCenter;
+    protected final float[] planeX;
+    protected final float[] planeY;
+    protected final float radius;
     protected RegularField regularFld = null;
     
     protected int resolution = 300;
@@ -117,7 +119,7 @@ public class SliceDisplay extends ProbeDisplay
      */
     public SliceDisplay(Field fld, DataMappingParams dataMappingParams,
                         float[] planeCenter, float[] planeX, float[] planeY,
-                        int resolution)
+                        float radius, int resolution)
     {
         if (fld instanceof IrregularField) 
             this.fld = (IrregularField)fld;
@@ -131,11 +133,30 @@ public class SliceDisplay extends ProbeDisplay
         this.planeCenter = planeCenter;
         this.planeX = planeX;
         this.planeY = planeY;
+        this.radius = radius;
         this.resolution = resolution;
         planarSlice = computePlaneSlice(this.fld, planeCenter, planeX, planeY);
         sliceImageInterpolationData = interpolatePlanarSlice(planarSlice, resolution);
         sliceImage = updateImage();
         computeSliceBoundary();
+    }
+    
+
+    /**
+     * Creates new slice display (slice rectangle in 3D and the image data for 2D picture)
+     * @param fld          planar slice field
+     * @param dataMappingParams data for image coloring
+     * @param planeCenter  origin of the slice (from the interactive glyph center point)
+     * @param planeX       versor defining the slice plane (from the interactive glyph)
+     * @param planeY       versor defining the slice plane (from the interactive glyph)
+     * @param resolution   resolution of the slice image
+     */
+    public SliceDisplay(Field fld, DataMappingParams dataMappingParams,
+                        float[] planeCenter, float[] planeX, float[] planeY,
+                        int resolution)
+    {
+        this(fld, dataMappingParams, planeCenter, planeX, planeY,
+                        Float.MAX_VALUE, resolution);
     }
     
     private void computeSliceBoundary()
@@ -259,6 +280,18 @@ public class SliceDisplay extends ProbeDisplay
         }
     }
     
+    private void computeCorners(float xmin, float xmax, float ymin , float ymax)
+    {
+        for (int i = 0; i < 3; i++) {
+            cornerCoords[i]     = cornerCoords[i + 3] = 
+            cornerCoords[i + 6] = cornerCoords[i + 9] = planeCenter[i];
+            cornerCoords[i]     += xmin * planeX[i] + ymin * planeY[i];
+            cornerCoords[i + 3] += xmax * planeX[i] + ymin * planeY[i];
+            cornerCoords[i + 6] += xmin * planeX[i] + ymax * planeY[i];
+            cornerCoords[i + 9] += xmax * planeX[i] + ymax * planeY[i];
+        }
+    }
+    
     private IrregularField computePlaneSlice(IrregularField sliceField, 
                                              float[] planeCenter, 
                                              float[] planeX, float[] planeY)
@@ -286,16 +319,7 @@ public class SliceDisplay extends ProbeDisplay
             if (xmax < u) xmax = u;
             if (ymax < v) ymax = v;
         }
-        
-        for (int i = 0; i < 3; i++) {
-            cornerCoords[i]     = cornerCoords[i + 3] = 
-            cornerCoords[i + 6] = cornerCoords[i + 9] = planeCenter[i];
-            cornerCoords[i]     += xmin * planeX[i] + ymin * planeY[i];
-            cornerCoords[i + 3] += xmax * planeX[i] + ymin * planeY[i];
-            cornerCoords[i + 6] += xmin * planeX[i] + ymax * planeY[i];
-            cornerCoords[i + 9] += xmax * planeX[i] + ymax * planeY[i];
-            
-        }
+        computeCorners(xmin, xmax, ymin, ymax);
         FloatLargeArray planeCoords = new FloatLargeArray(planeCrds);
         planeSliceField.setCoords(planeCoords, 0);
         planeSliceField.checkTrueNSpace();
@@ -310,11 +334,27 @@ public class SliceDisplay extends ProbeDisplay
         if (planeSliceField == null || !planeSliceField.hasCells2D())
             return null;
         float[][] planeSliceExtents = planeSliceField.getExtents();
-        float aspect = (planeSliceExtents[1][0] - planeSliceExtents[0][0]) /
-                       (planeSliceExtents[1][1] - planeSliceExtents[0][1]);
+        float[][] planeExtents = new float[2][3];
+        for (int i = 0; i < 2; i++) 
+            for (int j = 0; j < 2; j++) {
+                planeExtents[i][j] = planeSliceExtents[i][j];
+                planeExtents[i][2] = 0;
+            }
+        if (planeExtents[0][0] < -radius)
+            planeExtents[0][0] = -radius;
+        if (planeExtents[0][1] < -radius)
+            planeExtents[0][1] = -radius;
+        if (planeExtents[1][0] >  radius)
+            planeExtents[1][0] =  radius;
+        if (planeExtents[1][1] >  radius)
+            planeExtents[1][1] =  radius;
+        computeCorners(planeExtents[0][0], planeExtents[1][0], 
+                       planeExtents[0][1], planeExtents[1][1]);
+        float aspect = (planeExtents[1][0] - planeExtents[0][0]) /
+                       (planeExtents[1][1] - planeExtents[0][1]);
         float asp = (float)Math.sqrt(aspect);
         RegularInterpolation interpolator = 
-                new RegularInterpolation(planeSliceField, COMPUTE_POSITIONS);
+                new RegularInterpolation(planeSliceField, planeExtents, COMPUTE_POSITIONS);
         interpolator.setResolution(new int[] {(int)(resolution * asp) + 1, 
                                               (int)(resolution / asp) + 1});
         interpolator.prepareInterpolation();
@@ -362,7 +402,7 @@ public class SliceDisplay extends ProbeDisplay
         int[] buffer = ColorMapper.mapArraysToInt(imData0, vlen0, imData1, vlen1, imDataTr, vlenTr, mask,
                                                   dataMappingParams, VisNow.availableProcessors(), null);
         int[] t = new int[imDims[0]];
-        for (int i = 0; i < imDims[1] / 2; i++) {                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        
+        for (int i = 0; i < imDims[1] / 2; i++) {                 //image inversion in y coordinate                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       
             System.arraycopy(buffer,                   i * imDims[0], 
                              t,                                    0, imDims[0]);
             System.arraycopy(buffer, (imDims[1] - 1 - i) * imDims[0], 
@@ -457,44 +497,53 @@ public class SliceDisplay extends ProbeDisplay
             return;
         int ix = tooltipIx, iy = tooltipIy;
         int[] ic = imageCoords(ix, iy);
-        
-        int fontHeight = 10;
-        gr.setFont(new java.awt.Font(Font.DIALOG_INPUT, 0, 10));
+        FieldPosition fp = sliceImageInterpolationData[ic[1] * sliceImage.getWidth() + ic[0]];
+        if (fp == null)
+            return;
+        int nDisplayedComponents = 0;
+        int fontHeight = (int)(.013 * height);
+        gr.setFont(new java.awt.Font(Font.DIALOG_INPUT, 0, fontHeight));
         FontMetrics fm = gr.getFontMetrics();
         int nameWidth = 0;
         int maxVlen   = 0;
         for (DataArray component : planarSlice.getComponents()) {
             String componentName = component.getName();
+            if (componentName.equalsIgnoreCase(NODE_POSITIONS) ||
+                componentName.equalsIgnoreCase(INDEX_COORDS) ||
+                componentName.equalsIgnoreCase(NODE_INDICES))
+                continue;
             int w = fm.stringWidth(componentName);
             if (w > nameWidth)
                 nameWidth = w;
             if (component.getVectorLength() > maxVlen)
                 maxVlen = component.getVectorLength();
+            nDisplayedComponents += 1;
         }
         nameWidth += 8;
         int itemWidth = fm.stringWidth("000000.000");
         int rectWidth = maxVlen * itemWidth + nameWidth + 15;
-        int rectHeight = (planarSlice.getComponentNames().length - 3) * 
-                (fontHeight + 4) + 8;
+        int rectHeight = nDisplayedComponents * (fontHeight + 2) + 8;
         //compute position
         int xPos = ix, yPos = iy;
         if (yPos < rectHeight)
             yPos += rectHeight;
-        if (xPos - nameWidth > 5)
-            xPos -=  nameWidth;
         if (xPos + rectWidth > width)
-            xPos = width - rectWidth;
+            xPos -= rectWidth;
         float[] colCmp = new float[3];
         bgr.getRGBColorComponents(colCmp);
         gr.setColor(new Color(colCmp[0], colCmp[1], colCmp[2], .5f));
         gr.fillRect(xPos, yPos - rectHeight, rectWidth, rectHeight);
         gr.setColor(Color.LIGHT_GRAY);
         gr.drawRect(xPos, yPos - rectHeight, rectWidth, rectHeight);
-        FieldPosition fp = sliceImageInterpolationData[ic[1] * sliceImage.getWidth() + ic[0]];
         int y = yPos - rectHeight + 3 + fontHeight;
-        for (int i = 0; i < planarSlice.getNComponents() - 3; i++) {
+        for (int i = 0; i < planarSlice.getNComponents(); i++) {
             DataArray component = planarSlice.getComponent(i);
-            gr.drawString(component.getName(), xPos + 3, y);
+            String componentName = component.getName();
+            if (componentName.equalsIgnoreCase(NODE_POSITIONS) ||
+                componentName.equalsIgnoreCase(INDEX_COORDS) ||
+                componentName.equalsIgnoreCase(NODE_INDICES))
+                continue;
+            gr.drawString(componentName, xPos + 3, y);
             int vLen = component.getVectorLength();
             FloatLargeArray cmpData = component.getRawFloatArray();
             float[] f = fp.getInterpolatedVal(cmpData, vLen);
@@ -502,7 +551,7 @@ public class SliceDisplay extends ProbeDisplay
                 String item = String.format("%10.3f",f[j]);
                 gr.drawString(item, xPos + 3 + nameWidth + j * itemWidth, y);
             }
-            y += fontHeight + 4;
+            y += fontHeight + 2;
         }
     }
 

@@ -81,6 +81,11 @@ public abstract class Probe {
         return null;
     }
     
+    public float getRadius()
+    {
+        return Float.MAX_VALUE;
+    }
+    
     public RegularField getRegularSliceField()
     {
         return null;

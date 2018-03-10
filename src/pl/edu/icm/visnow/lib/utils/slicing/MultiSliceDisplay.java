@@ -105,13 +105,14 @@ public class MultiSliceDisplay extends MultiDisplay
         
     }
     
-    public void addDisplay(Field field, float[] planeCenter, float[] planeX, float[] planeY)
+    public void addDisplay(Field field, 
+                           float[] planeCenter, float[] planeX, float[] planeY, 
+                           float radius, boolean useRadius)
     {
-        if (field != null &&
-            (probesPosition != TOP && probesPosition != BOTTOM || displays.size() * 180 < windowWidth) &&
-            (probesPosition != LEFT && probesPosition != RIGHT || displays.size() * 180 < windowHeight)) {
+        if (field != null) {
             SliceDisplay display = new SliceDisplay(field, dataMappingParams, 
-                                                    planeCenter, planeX, planeY, resolution);
+                                                    planeCenter, planeX, planeY, 
+                                                    useRadius ? radius : Float.MAX_VALUE, resolution);
             display.setProbesPosition(probesPosition);
             display.setPointerLine(pointerLine);
             displays.add(display);

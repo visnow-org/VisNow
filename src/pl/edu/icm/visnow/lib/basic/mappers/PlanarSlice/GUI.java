@@ -81,8 +81,8 @@ public class GUI extends javax.swing.JPanel
         jPanel5 = new javax.swing.JPanel();
         sliceAddButton = new javax.swing.JButton();
         sliceRemoveButton = new javax.swing.JButton();
-        sortButton = new javax.swing.JButton();
         slicesClearButton = new javax.swing.JButton();
+        addAreaButton = new javax.swing.JButton();
         planeSlicesPanel = new javax.swing.JPanel();
         sliceBannersScaleSlider = new javax.swing.JSlider();
         positionCombo = new javax.swing.JComboBox<>();
@@ -119,7 +119,7 @@ public class GUI extends javax.swing.JPanel
 
         jPanel5.setLayout(new java.awt.GridBagLayout());
 
-        sliceAddButton.setText("add"); // NOI18N
+        sliceAddButton.setText("add slice"); // NOI18N
         sliceAddButton.addActionListener(new java.awt.event.ActionListener()
         {
             public void actionPerformed(java.awt.event.ActionEvent evt)
@@ -141,23 +141,11 @@ public class GUI extends javax.swing.JPanel
             }
         });
         gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        gridBagConstraints.weightx = 1.0;
-        jPanel5.add(sliceRemoveButton, gridBagConstraints);
-
-        sortButton.setText("sort slices\n"); // NOI18N
-        sortButton.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
-                sortButtonActionPerformed(evt);
-            }
-        });
-        gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
         gridBagConstraints.gridy = 1;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        jPanel5.add(sortButton, gridBagConstraints);
+        gridBagConstraints.weightx = 1.0;
+        jPanel5.add(sliceRemoveButton, gridBagConstraints);
 
         slicesClearButton.setText("clear slices"); // NOI18N
         slicesClearButton.addActionListener(new java.awt.event.ActionListener()
@@ -172,6 +160,19 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.gridy = 1;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         jPanel5.add(slicesClearButton, gridBagConstraints);
+
+        addAreaButton.setText("add slice area"); // NOI18N
+        addAreaButton.addActionListener(new java.awt.event.ActionListener()
+        {
+            public void actionPerformed(java.awt.event.ActionEvent evt)
+            {
+                addAreaButtonActionPerformed(evt);
+            }
+        });
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        gridBagConstraints.weightx = 1.0;
+        jPanel5.add(addAreaButton, gridBagConstraints);
 
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
@@ -384,6 +385,7 @@ public class GUI extends javax.swing.JPanel
     
     private void sliceAddButtonActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_sliceAddButtonActionPerformed
     {//GEN-HEADEREND:event_sliceAddButtonActionPerformed
+        parameters.set(USE_RADIUS, false);        
         parameters.set(ADD_SLICE, true);
     }//GEN-LAST:event_sliceAddButtonActionPerformed
 
@@ -465,14 +467,15 @@ public class GUI extends javax.swing.JPanel
         parameters.set(SHOW_SLICES, showAccumulatedToggle.isSelected());
     }//GEN-LAST:event_showAccumulatedToggleActionPerformed
 
-    private void sortButtonActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_sortButtonActionPerformed
-    {//GEN-HEADEREND:event_sortButtonActionPerformed
-        parameters.set(ORDER_SLICES, true);
-    }//GEN-LAST:event_sortButtonActionPerformed
-
     private void timeSliderStateChanged(javax.swing.event.ChangeEvent evt) {//GEN-FIRST:event_timeSliderStateChanged
         parameters.set(TIME, timeSlider.getVal());
     }//GEN-LAST:event_timeSliderStateChanged
+
+    private void addAreaButtonActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_addAreaButtonActionPerformed
+    {//GEN-HEADEREND:event_addAreaButtonActionPerformed
+        parameters.set(USE_RADIUS, true);        
+        parameters.set(ADD_SLICE, true);
+    }//GEN-LAST:event_addAreaButtonActionPerformed
 
     public void setProbePanels(JPanel geomPanel, JPanel indexPanel)
     {
@@ -533,6 +536,7 @@ public class GUI extends javax.swing.JPanel
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JButton addAreaButton;
     private javax.swing.ButtonGroup buttonGroup2;
     private javax.swing.ButtonGroup buttonGroup3;
     private javax.swing.ButtonGroup buttonGroup4;
@@ -557,7 +561,6 @@ public class GUI extends javax.swing.JPanel
     private javax.swing.JButton sliceRemoveButton;
     private javax.swing.JButton slicesClearButton;
     private javax.swing.JSlider slicesResolutionSlider;
-    private javax.swing.JButton sortButton;
     private pl.edu.icm.visnow.gui.widgets.FloatSlider timeSlider;
     // End of variables declaration//GEN-END:variables
 

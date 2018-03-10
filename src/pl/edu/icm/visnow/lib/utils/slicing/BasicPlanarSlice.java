@@ -500,7 +500,12 @@ public class BasicPlanarSlice  extends Probe {
     {
         return glyphParams.getV();
     }
-
+    
+    @Override
+    public float getRadius()
+    {
+        return glyphParams.getRadius();
+    }
     public float[] getCenterShiftBounds()
     {
         return centerShiftBounds;

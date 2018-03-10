@@ -181,8 +181,6 @@ public class InteractiveGlyph extends OpenBranchGroup
         glyph.update();
         intermediate.addChild(glyph);
         computeUI.updateWidgetVisibility();
-        if (computeUI != null)
-            computeUI.updateRadiusSliderTitle(glyph.getRadiusSliderTitle());
     }
     
     public void addGeometry(Node geometry)
