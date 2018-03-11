@@ -70,7 +70,6 @@ public class CellToNode
                 float[] inD = inDA.getRawFloatArray().getData();
                 int vlen = inDA.getVectorLength();
                 float[] outD = new float[nNodes * vlen];
-                System.out.println("in len "+inD.length+" out len "+outD.length);
                 java.util.Arrays.fill(counts, 0);
                 java.util.Arrays.fill(outD, 0.f);
                 for (int i = 0; i < Cell.getNProperCellTypes(); i++) {
@@ -95,6 +94,7 @@ public class CellToNode
                                             l, nodes[l]);
                                     System.out.printf("in idx %d out idx %d %n",
                                             iin, iout);
+                                    System.out.println("");
                                 }
                         }
                     }

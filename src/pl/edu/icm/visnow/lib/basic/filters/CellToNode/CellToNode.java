@@ -122,7 +122,6 @@ public class CellToNode extends OutFieldVisualizationModule
                 float[] inD = inDA.getRawFloatArray().getData();
                 int vlen = inDA.getVectorLength();
                 float[] outD = new float[nNodes * vlen];
-                System.out.println("in len "+inD.length+" out len "+outD.length);
                 java.util.Arrays.fill(counts, 0);
                 java.util.Arrays.fill(outD, 0.f);
                 for (int i = 0; i < Cell.getNProperCellTypes(); i++) {
@@ -141,12 +140,6 @@ public class CellToNode extends OutFieldVisualizationModule
                                 try {
                                     outD[iout + k] += inD[iin + k];
                                 } catch (Exception e) {
-                                    System.out.printf("%s cell array %d cell nnodes %d  cell %d ",
-                                            cs.getName(), i, nv, j);
-                                    System.out.printf(" node %d:%d ",
-                                            l, nodes[l]);
-                                    System.out.printf("in idx %d out idx %d %n",
-                                            iin, iout);
                                 }
                         }
                     }
