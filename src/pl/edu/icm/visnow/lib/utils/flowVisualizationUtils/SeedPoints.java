@@ -228,14 +228,27 @@ public class SeedPoints
             return;
         }
         int done = 0;
-        Arrays.fill(mask, (byte)0);
-        double rLimit = (double)sampleSize / nNodes;
-        while (done < sampleSize)
-            for (int i = 0; i < mask.length; i++)
-                if (Math.random() < rLimit && mask[i] == 0) {
-                    mask[i] = (byte)1;
-                    done += 1;
-                }
+        if (sampleSize < nNodes) {
+            Arrays.fill(mask, (byte)0);
+            double rLimit = (double)sampleSize / nNodes;
+            while (done < sampleSize)
+                for (int i = 0; i < mask.length && done < sampleSize; i++)
+                    if (Math.random() < rLimit && mask[i] == 0) {
+                        mask[i] = (byte)1;
+                        done += 1;
+                    }
+        }
+        else {
+            int sSize = nNodes - sampleSize;
+            Arrays.fill(mask, (byte)1);
+            double rLimit = (double)sSize / nNodes;
+            while (done < sSize)
+                for (int i = 0; i < mask.length && done < sampleSize; i++)
+                    if (Math.random() < rLimit && mask[i] == 1) {
+                        mask[i] = 0;
+                        done += 1;
+                    }
+        }
     }
     
     private void sampleMask(ByteLargeArray mask, int sampleSize)
@@ -247,13 +260,29 @@ public class SeedPoints
             return;
         }
         long done = 0;
-        double rLimit = (double)sampleSize / nNodes;
-        while (done < sampleSize)
-            for (long i = 0; i < mask.length(); i++)
-                if (Math.random() < rLimit && mask.getByte(i) == 0) {
-                    mask.setByte(i, (byte)1);
-                    done += 1;
-                }
+        if (sampleSize < nNodes) {
+            for (long i = 0; i < nNodes; i++)
+                mask.setByte(i, (byte)0);
+            double rLimit = (double)sampleSize / nNodes;
+            while (done < sampleSize)
+                for (long i = 0; i < mask.length() && done < sampleSize; i++)
+                    if (Math.random() < rLimit && mask.getByte(i) == 0) {
+                        mask.setByte(i, (byte)1);
+                        done += 1;
+                    }
+        }
+        else {
+            long sSize = nNodes - sampleSize;
+            for (long i = 0; i < nNodes; i++)
+                mask.setByte(i, (byte)1);
+            double rLimit = (double)sSize / nNodes;
+            while (done < sSize)
+                for (long i = 0; i < mask.length() && done < sampleSize; i++)
+                    if (Math.random() < rLimit && mask.getByte(i) == 1) {
+                        mask.setByte(i, (byte)0);
+                        done += 1;
+                    }
+        }
     }
     
     public final void updateSlice(IrregularField slice) 
@@ -268,8 +297,10 @@ public class SeedPoints
         subsetParams.setFieldData(nNodes, null);
         subsetParams.setActive(true);
         nSeedNodes = params.subsetParams.getSubsetSize();
-        if (nSeedNodes > irregularRawSeedField.getNNodes())
+        if (nSeedNodes > nNodes) {
+            nSeedNodes = nNodes;
             seedField = irregularRawSeedField;
+        }
         else {
             byte[] mask = new byte[nNodes];
             sampleMask(mask, nSeedNodes);
@@ -284,13 +315,12 @@ public class SeedPoints
                 }
             if (rawSeedField.getComponent(SubsetGeometryComponents.INDEX_COORDS) != null) {
                 DataArray rawIndexDA = rawSeedField.getComponent(SubsetGeometryComponents.INDEX_COORDS);
-                FloatLargeArray rawIndexCrds = rawIndexDA.getRawFloatArray();
+                float[] rawIndexCrds = rawIndexDA.getRawFloatArray().getData();
                 int vlen = rawIndexDA.getVectorLength();
                 float[] indexCoords = new float[vlen * nSeedNodes];
                 for (int i = 0, k = 0; i < nNodes; i++) 
                     if (mask[i] != 0) {
-                        for (int j = 0; j < vlen; j++) 
-                            indexCoords[vlen * k + j] = rawIndexCrds.get(vlen * i + j);
+                        System.arraycopy(rawIndexCrds, vlen * i, indexCoords, vlen * k, vlen);
                         k += 1;
                     }
                 seedField.addComponent(DataArray.create(indexCoords, vlen, SubsetGeometryComponents.INDEX_COORDS));

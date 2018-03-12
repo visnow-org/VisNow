@@ -143,7 +143,6 @@ public class VectorComponentCombiner
                 outComponents.add(inData.getComponent(k));
             else if (mergedData[k] != null) {
                 DataArray inDA = inData.getComponent(k);
-                System.out.println("merging "+mergedData[k].name);
                 int vlen = mergedData[k].vLen;
                 int nFrames = inDA.getNFrames();
                 TimeData outTD = new TimeData(inDA.getType());
@@ -201,7 +200,7 @@ public class VectorComponentCombiner
                         break;
                     }
                 }
-                outComponents.add(DataArray.create(outTD, vlen, mergedData[k].name, 
+                outComponents.add(DataArray.create(outTD, vlen, mergedData[k].name.replaceAll("^[ _]+", "").replaceAll("[ _]+$", ""), 
                                                    inDA.getUnit(), inDA.getUserData()));
             }
         inData.removeComponents();

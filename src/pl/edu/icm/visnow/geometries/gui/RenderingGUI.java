@@ -42,7 +42,6 @@ package pl.edu.icm.visnow.geometries.gui;
 import java.awt.BorderLayout;
 import java.awt.Component;
 import java.awt.Dimension;
-import java.awt.GridBagConstraints;
 import java.awt.event.ComponentAdapter;
 import java.awt.event.ComponentEvent;
 import javax.media.j3d.LineAttributes;
@@ -387,8 +386,7 @@ public class RenderingGUI extends javax.swing.JPanel
 
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
-    private void initComponents()
-    {
+    private void initComponents() {
         java.awt.GridBagConstraints gridBagConstraints;
 
         cullFaceGroup = new javax.swing.ButtonGroup();
@@ -435,10 +433,8 @@ public class RenderingGUI extends javax.swing.JPanel
         testFrame.setMinimumSize(new java.awt.Dimension(210, 570));
 
         jCheckBox1.setText("simple");
-        jCheckBox1.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        jCheckBox1.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 jCheckBox1ActionPerformed(evt);
             }
         });
@@ -463,10 +459,8 @@ public class RenderingGUI extends javax.swing.JPanel
         surfaceBox.setMaximumSize(new java.awt.Dimension(88, 16));
         surfaceBox.setMinimumSize(new java.awt.Dimension(80, 16));
         surfaceBox.setPreferredSize(new java.awt.Dimension(80, 16));
-        surfaceBox.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        surfaceBox.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 surfaceBoxActionPerformed(evt);
             }
         });
@@ -477,10 +471,8 @@ public class RenderingGUI extends javax.swing.JPanel
         imageBox.setMaximumSize(new java.awt.Dimension(63, 16));
         imageBox.setMinimumSize(new java.awt.Dimension(63, 16));
         imageBox.setPreferredSize(new java.awt.Dimension(63, 16));
-        imageBox.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        imageBox.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 imageBoxActionPerformed(evt);
             }
         });
@@ -488,10 +480,8 @@ public class RenderingGUI extends javax.swing.JPanel
 
         lineCombo.setModel(new javax.swing.DefaultComboBoxModel(new String[] { "no edges", "line cells", "all edges" }));
         lineCombo.setSelectedIndex(1);
-        lineCombo.addItemListener(new java.awt.event.ItemListener()
-        {
-            public void itemStateChanged(java.awt.event.ItemEvent evt)
-            {
+        lineCombo.addItemListener(new java.awt.event.ItemListener() {
+            public void itemStateChanged(java.awt.event.ItemEvent evt) {
                 lineComboItemStateChanged(evt);
             }
         });
@@ -502,10 +492,8 @@ public class RenderingGUI extends javax.swing.JPanel
         boxBox.setMaximumSize(new java.awt.Dimension(47, 16));
         boxBox.setMinimumSize(new java.awt.Dimension(47, 16));
         boxBox.setPreferredSize(new java.awt.Dimension(47, 16));
-        boxBox.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        boxBox.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 boxBoxActionPerformed(evt);
             }
         });
@@ -513,10 +501,8 @@ public class RenderingGUI extends javax.swing.JPanel
 
         pointCombo.setModel(new javax.swing.DefaultComboBoxModel(new String[] { "no nodes", "point cells", "all nodes" }));
         pointCombo.setSelectedIndex(1);
-        pointCombo.addItemListener(new java.awt.event.ItemListener()
-        {
-            public void itemStateChanged(java.awt.event.ItemEvent evt)
-            {
+        pointCombo.addItemListener(new java.awt.event.ItemListener() {
+            public void itemStateChanged(java.awt.event.ItemEvent evt) {
                 pointComboItemStateChanged(evt);
             }
         });
@@ -527,10 +513,8 @@ public class RenderingGUI extends javax.swing.JPanel
         resetButton.setMinimumSize(new java.awt.Dimension(67, 24));
         resetButton.setOpaque(false);
         resetButton.setPreferredSize(new java.awt.Dimension(67, 24));
-        resetButton.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        resetButton.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 resetButtonActionPerformed(evt);
             }
         });
@@ -552,10 +536,8 @@ public class RenderingGUI extends javax.swing.JPanel
         transparencySlider.setMinorTickSpacing(5);
         transparencySlider.setValue(0);
         transparencySlider.setBorder(javax.swing.BorderFactory.createTitledBorder("transparency"));
-        transparencySlider.addChangeListener(new javax.swing.event.ChangeListener()
-        {
-            public void stateChanged(javax.swing.event.ChangeEvent evt)
-            {
+        transparencySlider.addChangeListener(new javax.swing.event.ChangeListener() {
+            public void stateChanged(javax.swing.event.ChangeEvent evt) {
                 transparencySliderStateChanged(evt);
             }
         });
@@ -572,10 +554,8 @@ public class RenderingGUI extends javax.swing.JPanel
         shininessSlider.setMinorTickSpacing(5);
         shininessSlider.setValue(15);
         shininessSlider.setBorder(javax.swing.BorderFactory.createTitledBorder("shininess"));
-        shininessSlider.addChangeListener(new javax.swing.event.ChangeListener()
-        {
-            public void stateChanged(javax.swing.event.ChangeEvent evt)
-            {
+        shininessSlider.addChangeListener(new javax.swing.event.ChangeListener() {
+            public void stateChanged(javax.swing.event.ChangeEvent evt) {
                 shininessSliderStateChanged(evt);
             }
         });
@@ -589,10 +569,8 @@ public class RenderingGUI extends javax.swing.JPanel
         jPanel5.setLayout(new java.awt.GridBagLayout());
 
         surfaceModeCombo.setModel(new DefaultComboBoxModel(elements));
-        surfaceModeCombo.addItemListener(new java.awt.event.ItemListener()
-        {
-            public void itemStateChanged(java.awt.event.ItemEvent evt)
-            {
+        surfaceModeCombo.addItemListener(new java.awt.event.ItemListener() {
+            public void itemStateChanged(java.awt.event.ItemEvent evt) {
                 surfaceModeComboItemStateChanged(evt);
             }
         });
@@ -628,17 +606,13 @@ public class RenderingGUI extends javax.swing.JPanel
         faceButton.setMinimumSize(new java.awt.Dimension(140, 60));
         faceButton.setName(""); // NOI18N
         faceButton.setPreferredSize(new java.awt.Dimension(140, 60));
-        faceButton.addChangeListener(new javax.swing.event.ChangeListener()
-        {
-            public void stateChanged(javax.swing.event.ChangeEvent evt)
-            {
+        faceButton.addChangeListener(new javax.swing.event.ChangeListener() {
+            public void stateChanged(javax.swing.event.ChangeEvent evt) {
                 faceButtonStateChanged(evt);
             }
         });
-        faceButton.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        faceButton.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 faceButtonActionPerformed(evt);
             }
         });
@@ -668,10 +642,8 @@ public class RenderingGUI extends javax.swing.JPanel
         lightBackBox.setText("<html>lighted<p> back</html>");
         lightBackBox.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
         lightBackBox.setMargin(new java.awt.Insets(0, 2, 2, 0));
-        lightBackBox.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        lightBackBox.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 lightBackBoxActionPerformed(evt);
             }
         });
@@ -685,10 +657,10 @@ public class RenderingGUI extends javax.swing.JPanel
         gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
         surfacePanel.add(jPanel5, gridBagConstraints);
 
-        specularColorEditor.addChangeListener(new javax.swing.event.ChangeListener()
-        {
-            public void stateChanged(javax.swing.event.ChangeEvent evt)
-            {
+        specularColorEditor.setBasicColor(java.awt.Color.white);
+        specularColorEditor.setBrightness(20);
+        specularColorEditor.addChangeListener(new javax.swing.event.ChangeListener() {
+            public void stateChanged(javax.swing.event.ChangeEvent evt) {
                 specularColorEditorStateChanged(evt);
             }
         });
@@ -714,10 +686,8 @@ public class RenderingGUI extends javax.swing.JPanel
         edgesPanel.setLayout(new java.awt.GridBagLayout());
 
         lineStyleCombo.setModel(new javax.swing.DefaultComboBoxModel(new String[] { "solid", "dashed", "dotted", "dashdot" }));
-        lineStyleCombo.addItemListener(new java.awt.event.ItemListener()
-        {
-            public void itemStateChanged(java.awt.event.ItemEvent evt)
-            {
+        lineStyleCombo.addItemListener(new java.awt.event.ItemListener() {
+            public void itemStateChanged(java.awt.event.ItemEvent evt) {
                 lineStyleComboItemStateChanged(evt);
             }
         });
@@ -748,14 +718,11 @@ public class RenderingGUI extends javax.swing.JPanel
         featSlider.setSubmitOnAdjusting(false);
         featSlider.setValue(0.1);
         featSlider.setBorder(javax.swing.BorderFactory.createTitledBorder("feature angle"));
-        featSlider.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener()
-        {
-            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
-            {
+        featSlider.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener() {
+            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt) {
                 featSliderUserChangeAction(evt);
             }
-            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
-            {
+            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt) {
             }
         });
         gridBagConstraints = new java.awt.GridBagConstraints();
@@ -773,14 +740,11 @@ public class RenderingGUI extends javax.swing.JPanel
         lineWidthSlider.setScaleType(pl.edu.icm.visnow.gui.widgets.ExtendedSlider.ScaleType.LOGARITHMIC);
         lineWidthSlider.setValue(0.5);
         lineWidthSlider.setBorder(javax.swing.BorderFactory.createTitledBorder("line/point width"));
-        lineWidthSlider.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener()
-        {
-            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
-            {
+        lineWidthSlider.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener() {
+            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt) {
                 lineWidthSliderUserChangeAction(evt);
             }
-            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
-            {
+            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt) {
             }
         });
         gridBagConstraints = new java.awt.GridBagConstraints();
@@ -804,10 +768,8 @@ public class RenderingGUI extends javax.swing.JPanel
         buttonGroup1.add(omitMaskedNodesBox);
         omitMaskedNodesBox.setSelected(true);
         omitMaskedNodesBox.setText("not rendered");
-        omitMaskedNodesBox.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        omitMaskedNodesBox.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 omitMaskedNodesBoxActionPerformed(evt);
             }
         });
@@ -815,10 +777,8 @@ public class RenderingGUI extends javax.swing.JPanel
 
         buttonGroup1.add(transparentMaskedNodesBox);
         transparentMaskedNodesBox.setText("transparent");
-        transparentMaskedNodesBox.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        transparentMaskedNodesBox.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 transparentMaskedNodesBoxActionPerformed(evt);
             }
         });
@@ -960,7 +920,17 @@ public class RenderingGUI extends javax.swing.JPanel
                                               PolygonAttributes.CULL_BACK,
                                               PolygonAttributes.CULL_FRONT
     };
+    
+    public void setShadingMode(int shading)
+    {
+        surfaceModeCombo.setSelectedIndex(shading);
+    }
 
+    public void setCullMode(int cullFace)
+    {
+        faceButton.setState(cullFace);
+    }
+    
     private void faceButtonActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_faceButtonActionPerformed
     {//GEN-HEADEREND:event_faceButtonActionPerformed
         renderingParams.setCullMode(cullChoices[faceButton.getState()]);

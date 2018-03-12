@@ -114,7 +114,7 @@ public class IsosurfaceGUI extends JPanel implements VariablePresentation
             updateThresholdEditor(minMaxRange, p.get(THRESHOLDS));
         else //assuming ranges are correct
             updateThresholdEditor(null, p.get(THRESHOLDS));
-
+        uncertaintyBox.setEnabled(p.get(META_IS_REGULAR));
         separateSetsBox.setSelected(p.get(CELLSET_SEPARATION));
         uncertaintyBox.setSelected(p.get(UNCERTAINTY_COMPONENT_PRESENT));
         smoothBox.setSelected(p.get(SMOOTHING_STEP_COUNT) > 0);
