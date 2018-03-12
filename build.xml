@@ -78,6 +78,11 @@
             <fileset dir="${basedir}/native_libraries/linux/x86_64" includes="**/*.so"></fileset>
         </copy>
         
+        <mkdir dir="${dist.dir}/lib/native/macOS/x86_64"/>
+        <copy todir="${dist.dir}/lib/native/macOS/x86_64">
+            <fileset dir="${basedir}/native_libraries/macOS/x86_64" includes="**/*.dylib"></fileset>
+        </copy>
+        
         <mkdir dir="${dist.dir}/lib/native/windows/win64"/>
         <copy todir="${dist.dir}/lib/native/windows/win64">
             <fileset dir="${basedir}/native_libraries/windows/win64" includes="**/*.dll"></fileset>

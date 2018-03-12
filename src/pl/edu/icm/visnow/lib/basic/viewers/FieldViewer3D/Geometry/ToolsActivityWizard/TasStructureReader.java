@@ -265,6 +265,12 @@ public class TasStructureReader
                                             if (t != null) {
                                                 cpe.addDependancy(t);
                                             }
+                                        } else if (cpointNode.getChildNodes().item(k).getNodeName().equals("cpoint")){
+                                            id = cpointNode.getChildNodes().item(k).getAttributes().getNamedItem("id").getNodeValue();
+                                            CpointEntry t = getCalculablePointById(cpoints, id);
+                                            if (t != null) {
+                                                cpe.addDependancy(t);
+                                            }
                                         }
                                     }
                                 }
