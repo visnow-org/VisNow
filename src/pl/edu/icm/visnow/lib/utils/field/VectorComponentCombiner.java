@@ -119,6 +119,8 @@ public class VectorComponentCombiner
     private static void combineVectorsInContainer(DataContainer inData)
     {
         int nInData = inData.getNComponents();
+        if (nInData < 1)
+            return;
         long nElements = inData.getNElements();
         boolean[] retain = new boolean[nInData];
         VectorComponentData[] mergedData = new VectorComponentData[nInData];
@@ -203,7 +205,8 @@ public class VectorComponentCombiner
                                                    inDA.getUnit(), inDA.getUserData()));
             }
         inData.removeComponents();
-        inData.setComponents(outComponents);
+        if (outComponents != null && !outComponents.isEmpty())
+            inData.setComponents(outComponents);
     }
     
     public static RegularField combineVectors(RegularField inField)

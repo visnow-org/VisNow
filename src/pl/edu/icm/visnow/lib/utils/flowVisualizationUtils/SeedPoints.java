@@ -469,7 +469,7 @@ public class SeedPoints
                     sampleMask(mask, nSeedNodes);
                     seedCoords = new float[nDims * nSeedNodes];
                     int k = 0;
-                    for (long i = 0; i < nNodes; i++)
+                    for (long i = 0; i < nNodes && k < nSeedNodes; i++)
                         if (mask.get(i) != 0) {
                             long ii = i;
                             for (int j = 0; j < nDims; j++) {
@@ -481,7 +481,7 @@ public class SeedPoints
                 } else {     // random downsize with random factor = 1 means get all nodes!!
                     seedDims = dims;
                     seedCoords = new float[nDims * nSeedNodes];
-                    for (int i = 0, k = 0; i < nSeedNodes; i++) {
+                    for (int i = 0, k = 0; i < nSeedNodes && k < nSeedNodes; i++) {
                         int ii = i;
                         for (int j = 0; j < nDims; j++) {
                             seedCoords[k] = ii % dims[j];

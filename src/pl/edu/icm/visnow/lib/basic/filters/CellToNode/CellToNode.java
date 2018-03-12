@@ -176,9 +176,7 @@ public class CellToNode extends OutFieldVisualizationModule
             Parameters p = parameters.getReadOnlyClone();
 
             notifyGUIs(p, true, true);
-
-            compute(p);
-
+            pl.edu.icm.visnow.lib.utils.field.CellToNode.convertCellDataToNodeData(p.get(DROP), inField, outIrregularField);
             setOutputValue("outField", new VNIrregularField(outIrregularField));
             outField = outIrregularField;
             prepareOutputGeometry();
