@@ -36,9 +36,9 @@
  obligated to do so.  If you do not wish to do so, delete this
  exception statement from your version. */
 //</editor-fold>
-
 package pl.edu.icm.visnow.lib.basic.viewers.FieldViewer3D;
 
+import Jama.*;
 import java.awt.Dimension;
 import java.awt.event.ComponentEvent;
 import java.awt.event.ComponentListener;
@@ -53,6 +53,8 @@ import pl.edu.icm.visnow.lib.basic.viewers.FieldViewer3D.DataProvider.DataProvid
 import pl.edu.icm.visnow.lib.basic.viewers.FieldViewer3D.Geometry.*;
 import pl.edu.icm.visnow.lib.basic.viewers.FieldViewer3D.ViewPanels.*;
 import static org.apache.commons.math3.util.FastMath.*;
+import pl.edu.icm.jscic.RegularField;
+import pl.edu.icm.jscic.utils.MatrixMath;
 
 /**
  * @author Bartosz Borucki (babor@icm.edu.pl)
@@ -499,9 +501,9 @@ public class FieldViewer3DManager implements DataProviderListener, GlobalParamsL
                 }
             }
         }
-        
+
         dataProvider.getUI().setMode(viewsStorage.getParams().getMode());
-        
+
         switch (viewsStorage.getParams().getMode()) {
             case GlobalParams.MODE_INDEXEDSLICES:
             case GlobalParams.MODE_CUSTOMSLICE:
@@ -678,10 +680,10 @@ public class FieldViewer3DManager implements DataProviderListener, GlobalParamsL
                 ((OrthosliceViewPanel) views[i]).setCustomPlaneParams(dataProviderParams.getCustomPlanePoint(), dataProviderParams.getCustomPlaneVector());
             if (views[i] instanceof CustomSliceViewPanel)
                 ((CustomSliceViewPanel) views[i]).setCustomPlaneParams(
-                    dataProviderParams.getCustomPlanePoint(),
-                    dataProviderParams.getCustomPlaneVector(),
-                    dataProviderParams.getCustomPlaneExtents(),
-                    dataProviderParams.getCustomPlaneBase()
+                        dataProviderParams.getCustomPlanePoint(),
+                        dataProviderParams.getCustomPlaneVector(),
+                        dataProviderParams.getCustomPlaneExtents(),
+                        dataProviderParams.getCustomPlaneBase()
                 );
 
         }
@@ -825,7 +827,7 @@ public class FieldViewer3DManager implements DataProviderListener, GlobalParamsL
 
             geometryParams.addPoint(((GeometryPointAddedCustomPanelEvent) e).getPoint());
 
-        }  else if (e instanceof MappingRangeChangedOrthoPanelEvent) {
+        } else if (e instanceof MappingRangeChangedOrthoPanelEvent) {
 //
 //            float newLow, newUp;
 //            if (dataProvider.getInField() == null)
@@ -889,6 +891,8 @@ public class FieldViewer3DManager implements DataProviderListener, GlobalParamsL
 
             float[] p = ((CustomOrthoPlaneChangedViewPanelEvent) e).getPoint();
             float[][] vv = ((CustomOrthoPlaneChangedViewPanelEvent) e).getVectors();
+            float[][][] b = ((CustomOrthoPlaneChangedViewPanelEvent) e).getBase();
+            dataProviderParams.setCustomOrthoPlanesBase(b);
             dataProviderParams.setCustomOrthoPlanesParams(p, vv);
 //            if (geometryParams.getInField() != null) {
 //                int[] p0 = geometryParams.getInField().getIndices(p[0], p[1], p[2]);
@@ -941,11 +945,11 @@ public class FieldViewer3DManager implements DataProviderListener, GlobalParamsL
                     float minval = 0;
                     float maxval = 255;
                     if (dataProvider.getInField().getNComponents() == 1 &&
-                        dataProvider.getInField().getComponent(0).getType() == DataArrayType.FIELD_DATA_BYTE) {
-                        minval = (float)dataProvider.getInField().getComponent(0).getPreferredPhysMinValue();
-                        maxval = (float)dataProvider.getInField().getComponent(0).getPreferredPhysMaxValue();
+                            dataProvider.getInField().getComponent(0).getType() == DataArrayType.FIELD_DATA_BYTE) {
+                        minval = (float) dataProvider.getInField().getComponent(0).getPreferredPhysMinValue();
+                        maxval = (float) dataProvider.getInField().getComponent(0).getPreferredPhysMaxValue();
                     }
-                    float dv = (maxval - minval) / 255;
+
                     int[] ind = dataProvider.getInField().getIndices(p3d[0], p3d[1], p3d[2]);
                     if (ind == null) {
                         frame.setRightStatusText("  ");
@@ -953,88 +957,7 @@ public class FieldViewer3DManager implements DataProviderListener, GlobalParamsL
                     }
                     int[] rgb = dataProvider.getOrthoSliceRGB(axis, ind[horizAxis], ind[vertAxis]);
                     Object vObj = dataProvider.getFieldValue(ind[0], ind[1], ind[2]);
-                    String vStr = null;
-
-                    //parse vObj to vStr
-                    if (vObj != null) {
-                        if (vObj instanceof Byte) {
-                            int val = ((Byte) vObj) & 0xFF;
-                            float fVal = minval + val * dv;
-                            vStr = String.format("%4.1f", fVal);
-                        } else if (vObj instanceof byte[]) {
-                            byte[] tmp = (byte[]) vObj;
-                            vStr = "[" + (tmp[0] & 0xFF);
-                            for (int i = 1; i < tmp.length; i++) {
-                                vStr += "," + (tmp[i] & 0xFF);
-                            }
-                            vStr += "]";
-                        } else if (vObj instanceof Short) {
-                            vStr = "" + ((Short) vObj);
-                        } else if (vObj instanceof short[]) {
-                            short[] tmp = (short[]) vObj;
-                            vStr = "[" + tmp[0];
-                            for (int i = 1; i < tmp.length; i++) {
-                                vStr += "," + tmp[i];
-                            }
-                            vStr += "]";
-                        } else if (vObj instanceof Integer) {
-                            vStr = "" + ((Integer) vObj);
-                        } else if (vObj instanceof int[]) {
-                            int[] tmp = (int[]) vObj;
-                            vStr = "[" + tmp[0];
-                            for (int i = 1; i < tmp.length; i++) {
-                                vStr += "," + tmp[i];
-                            }
-                            vStr += "]";
-                        } else if (vObj instanceof Float || vObj instanceof Double) {
-                            vStr = "" + df.format(vObj);
-                        } else if (vObj instanceof float[]) {
-                            float[] tmp = (float[]) vObj;
-                            vStr = "[" + df.format(tmp[0]);
-                            for (int i = 1; i < tmp.length; i++) {
-                                vStr += "," + df.format(tmp[i]);
-                            }
-                            vStr += "]";
-                        } else if (vObj instanceof double[]) {
-                            double[] tmp = (double[]) vObj;
-                            vStr = "[" + df.format(tmp[0]);
-                            for (int i = 1; i < tmp.length; i++) {
-                                vStr += "," + df.format(tmp[i]);
-                            }
-                            vStr += "]";
-                        } else if (vObj instanceof String) {
-                            vStr = (String) vObj;
-                        } else if (vObj instanceof String[]) {
-                            String[] tmp = (String[]) vObj;
-                            vStr = "[" + tmp[0];
-                            for (int i = 1; i < tmp.length; i++) {
-                                vStr += "," + tmp[i];
-                            }
-                            vStr += "]";
-                        } else if (vObj instanceof Boolean) {
-                            vStr = ((Boolean) vObj) ? "true" : "false";
-                        } else if (vObj instanceof boolean[]) {
-                            boolean[] tmp = (boolean[]) vObj;
-                            vStr = "[" + (tmp[0] ? "true" : "false");
-                            for (int i = 1; i < tmp.length; i++) {
-                                vStr += "," + (tmp[i] ? "true" : "false");
-                            }
-                            vStr += "]";
-                        } else if (vObj instanceof float[][]) {
-                            float[][] tmp = (float[][]) vObj;
-                            int vlen = tmp.length;
-                            if (vlen == 1) {
-                                vStr = "" + df.format(tmp[0][0]) + " + i*" + df.format(tmp[0][1]);
-                            } else {
-                                vStr = "[" + df.format(tmp[0][0]) + " + i*" + df.format(tmp[0][1]);
-                                for (int i = 1; i < tmp.length; i++) {
-                                    vStr += "," + df.format(tmp[i][0]) + " + i*" + df.format(tmp[i][1]);
-                                }
-                                vStr += "]";
-                            }
-                        }
-
-                    }
+                    String vStr = parsevObjTovStr(vObj, minval, maxval);
 
                     if (vStr == null) {
                         frame.setRightStatusText("  [" + df.format(p3d[0]) + "," + df.format(p3d[1]) + "," + df.format(p3d[2]) + "], [" + ind[0] + "," + ind[1] + "," + ind[2] + "]  ");
@@ -1053,6 +976,30 @@ public class FieldViewer3DManager implements DataProviderListener, GlobalParamsL
                         }
                         frame.setRightStatusText("  [" + df.format(p3d[0]) + "," + df.format(p3d[1]) + "," + df.format(p3d[2]) + "], [" + ind[0] + "," + ind[1] + "," + ind[2] + "], " + rgbString + ", data=" + vStr + "  ");
                     }
+                } else if (panel instanceof CustomOrthosliceViewPanel) {
+                    String vStr = null;
+                    int[] ind = dataProvider.getInField().getIndices(p[0], p[1], p[2]);
+                    if (isInsideField(p, dataProvider.getInField())) {
+                        float minval = 0;
+                        float maxval = 255;
+                        if (dataProvider.getInField().getNComponents() == 1 &&
+                                dataProvider.getInField().getComponent(0).getType() == DataArrayType.FIELD_DATA_BYTE) {
+                            minval = (float) dataProvider.getInField().getComponent(0).getPreferredPhysMinValue();
+                            maxval = (float) dataProvider.getInField().getComponent(0).getPreferredPhysMaxValue();
+                        }
+                        Object vObj = dataProvider.getFieldValue(ind[0], ind[1], ind[2]);
+                        vStr = parsevObjTovStr(vObj, minval, maxval);
+                    }
+
+                    if (ind == null) {
+                        frame.setRightStatusText("  ");
+                        return;
+                    }
+                    if (vStr == null) {
+                        frame.setRightStatusText("  [" + df.format(p[0]) + "," + df.format(p[1]) + "," + df.format(p[2]) + "], [" + ind[0] + "," + ind[1] + "," + ind[2] + "]  ");
+                    } else {
+                        frame.setRightStatusText("  [" + df.format(p[0]) + "," + df.format(p[1]) + "," + df.format(p[2]) + "], [" + ind[0] + "," + ind[1] + "," + ind[2] + "], data=" + vStr + "  ");
+                    }
                 } else {
                     frame.setRightStatusText("");
                 }
@@ -1060,6 +1007,78 @@ public class FieldViewer3DManager implements DataProviderListener, GlobalParamsL
 
         }
 
+    }
+
+    public static boolean isInsideField(float[] point, RegularField field)
+    {
+        float[][] affine = field.getAffine();
+        int[] dims = field.getDims();
+        double[][] vertices = new double[8][3];
+        vertices[0] = matrixMultVector(affine, new int[]{-1, -1, -1, 1});
+        vertices[1] = matrixMultVector(affine, new int[]{dims[0], -1, -1, 1});
+        vertices[2] = matrixMultVector(affine, new int[]{dims[0], dims[1], -1, 1});
+        vertices[3] = matrixMultVector(affine, new int[]{-1, dims[1], -1, 1});
+        vertices[4] = matrixMultVector(affine, new int[]{-1, -1, dims[2], 1});
+        vertices[5] = matrixMultVector(affine, new int[]{dims[0], -1, dims[2], 1});
+        vertices[6] = matrixMultVector(affine, new int[]{dims[0], dims[1], dims[2], 1});
+        vertices[7] = matrixMultVector(affine, new int[]{0, dims[1], dims[2], 1});
+        try {
+            if (isInsideTetrahedron(point, vertices[0], vertices[1], vertices[3], vertices[4]) ||
+                    isInsideTetrahedron(point, vertices[1], vertices[2], vertices[3], vertices[6]) ||
+                    isInsideTetrahedron(point, vertices[1], vertices[3], vertices[4], vertices[6]) ||
+                    isInsideTetrahedron(point, vertices[3], vertices[4], vertices[6], vertices[7]) ||
+                    isInsideTetrahedron(point, vertices[1], vertices[4], vertices[5], vertices[6]))
+                return true;
+        } catch (ArithmeticException | AssertionError e) {
+            e.printStackTrace();
+        }
+        return false;
+    }
+
+    private static double[] matrixMultVector(float[][] A, int[] B)
+    {
+        int N = A.length;
+        int M = A[0].length;
+        double[] out = new double[3];
+        for (int i = 0; i < M; i++) {
+            out[i] = 0;
+            for (int j = 0; j < N; j++) {
+                out[i] += A[j][i] * (double) B[j];
+            }
+        }
+        return out;
+    }
+
+    public static boolean isInsideTetrahedron(float[] point, double[] v0, double[] v1, double[] v2, double[] v3)
+    {
+        double[][] vertices = new double[4][3];
+        vertices[0] = v0;
+        vertices[1] = v1;
+        vertices[2] = v2;
+        vertices[3] = v3;
+        Jama.Matrix M = new Matrix(4, 4);
+        M.setMatrix(new int[]{0, 1, 2, 3}, new int[]{0, 1, 2}, new Matrix(vertices));
+        M.setMatrix(0, 3, new int[]{3}, new Matrix(4, 1, 1));
+        Jama.LUDecomposition lud = new LUDecomposition(M);
+        if (lud == null || !lud.isNonsingular())
+            throw new ArithmeticException("matrix is signular");
+
+        double det = lud.det();
+        double sig = Math.signum(det);
+        double checksum = 0;
+
+        for (int i = 0; i < 4; i++) {
+            Matrix C = M.copy();
+            for (int j = 0; j < 3; j++) {
+                C.set(i, j, (double) point[j]);
+            }
+            double val = C.det();
+            if (val * sig < 0)
+                return false;
+            checksum += val;
+        }
+        assert abs(checksum - det) < 0.000001 : "checksum is incorrect";
+        return true;
     }
 
     private DecimalFormat df = new DecimalFormat("###.###");
@@ -1147,9 +1166,6 @@ public class FieldViewer3DManager implements DataProviderListener, GlobalParamsL
                 }
             }
 
-            //            if(selectedPoints != null && selectedPoints.length == 1) {
-            //                viewsStorage.getParams().setSelectedGeometryTool(GeometryToolsStorage.GEOMETRY_TOOL_POINT);
-            //            }
             if (selectedPoints != null && selectedPoints.length >= 1 && geometryParams.isSelectionFollowSlices()) {
                 int[] p = geometryParams.getPoints().get(selectedPoints[0]);
                 if (frame.getParams().getMode() == GlobalParams.MODE_INDEXEDSLICES) {
@@ -1249,7 +1265,6 @@ public class FieldViewer3DManager implements DataProviderListener, GlobalParamsL
             }
             allPoints = null;
 
-            //Vector<PointDescriptor> points = geometryParams.getPointsDescriptors();
             if (points.size() != 3)
                 return;
 
@@ -1279,28 +1294,6 @@ public class FieldViewer3DManager implements DataProviderListener, GlobalParamsL
                 v[i] = v[i] / len;
             }
             dataProviderParams.setCustomPlaneParams(p, v);
-            
-            
-//            //-----------------------------              
-//            float[] pOld = dataProviderParams.getCustomOrthoPlanesPoint().clone();
-//            float[][] vvOld = dataProviderParams.getCustomOrthoPlanesVectors().clone();            
-//            float[] pNew = new float[3];
-//            float[][] vvNew = new float[3][3];
-//            
-//            System.arraycopy(p0, 0, pNew, 0, 3);
-//            
-//            
-//            
-//            
-//            dataProviderParams.setCustomOrthoPlanesParams(pNew, vvNew);
-//            if(geometryParams.getInField() != null) {
-//                int[] p0ind = geometryParams.getInField().getIndices(pNew[0], pNew[1], pNew[2]);
-//                geometryParams.setIntersectionPoint(p0ind);                
-//            }
-            
-            
-            
-
         }
     }
 
@@ -1320,10 +1313,10 @@ public class FieldViewer3DManager implements DataProviderListener, GlobalParamsL
             if (views[i] instanceof CustomOrthosliceViewPanel) {
                 int a = ((CustomOrthosliceViewPanel) views[i]).getAxis();
                 ((CustomOrthosliceViewPanel) views[i]).setCustomOrthoPlanesParams(
-                    dataProviderParams.getCustomOrthoPlanesPoint(),
-                    dataProviderParams.getCustomOrthoPlanesVectors(),
-                    dataProviderParams.getCustomOrthoPlanesExtents(a),
-                    dataProviderParams.getCustomOrthoPlanesBase(a)
+                        dataProviderParams.getCustomOrthoPlanesPoint(),
+                        dataProviderParams.getCustomOrthoPlanesVectors(),
+                        dataProviderParams.getCustomOrthoPlanesExtents(a),
+                        dataProviderParams.getCustomOrthoPlanesBase()
                 );
             }
 
@@ -1355,6 +1348,92 @@ public class FieldViewer3DManager implements DataProviderListener, GlobalParamsL
         for (int i = 0; i < views.length; i++) {
             views[i].setGeometryTool(GeometryToolsStorage.getGeometryTool(viewsStorage.getParams().getSelectedGeometryTool()));
         }
+    }
+
+    private String parsevObjTovStr(Object vObj, float minval, float maxval)
+    {
+        //parse vObj to vStr
+        String vStr = null;
+        float dv = (maxval - minval) / 255;
+        if (vObj != null) {
+            if (vObj instanceof Byte) {
+                int val = ((Byte) vObj) & 0xFF;
+                float fVal = minval + val * dv;
+                vStr = String.format("%4.1f", fVal);
+            } else if (vObj instanceof byte[]) {
+                byte[] tmp = (byte[]) vObj;
+                vStr = "[" + (tmp[0] & 0xFF);
+                for (int i = 1; i < tmp.length; i++) {
+                    vStr += "," + (tmp[i] & 0xFF);
+                }
+                vStr += "]";
+            } else if (vObj instanceof Short) {
+                vStr = "" + ((Short) vObj);
+            } else if (vObj instanceof short[]) {
+                short[] tmp = (short[]) vObj;
+                vStr = "[" + tmp[0];
+                for (int i = 1; i < tmp.length; i++) {
+                    vStr += "," + tmp[i];
+                }
+                vStr += "]";
+            } else if (vObj instanceof Integer) {
+                vStr = "" + ((Integer) vObj);
+            } else if (vObj instanceof int[]) {
+                int[] tmp = (int[]) vObj;
+                vStr = "[" + tmp[0];
+                for (int i = 1; i < tmp.length; i++) {
+                    vStr += "," + tmp[i];
+                }
+                vStr += "]";
+            } else if (vObj instanceof Float || vObj instanceof Double) {
+                vStr = "" + df.format(vObj);
+            } else if (vObj instanceof float[]) {
+                float[] tmp = (float[]) vObj;
+                vStr = "[" + df.format(tmp[0]);
+                for (int i = 1; i < tmp.length; i++) {
+                    vStr += "," + df.format(tmp[i]);
+                }
+                vStr += "]";
+            } else if (vObj instanceof double[]) {
+                double[] tmp = (double[]) vObj;
+                vStr = "[" + df.format(tmp[0]);
+                for (int i = 1; i < tmp.length; i++) {
+                    vStr += "," + df.format(tmp[i]);
+                }
+                vStr += "]";
+            } else if (vObj instanceof String) {
+                vStr = (String) vObj;
+            } else if (vObj instanceof String[]) {
+                String[] tmp = (String[]) vObj;
+                vStr = "[" + tmp[0];
+                for (int i = 1; i < tmp.length; i++) {
+                    vStr += "," + tmp[i];
+                }
+                vStr += "]";
+            } else if (vObj instanceof Boolean) {
+                vStr = ((Boolean) vObj) ? "true" : "false";
+            } else if (vObj instanceof boolean[]) {
+                boolean[] tmp = (boolean[]) vObj;
+                vStr = "[" + (tmp[0] ? "true" : "false");
+                for (int i = 1; i < tmp.length; i++) {
+                    vStr += "," + (tmp[i] ? "true" : "false");
+                }
+                vStr += "]";
+            } else if (vObj instanceof float[][]) {
+                float[][] tmp = (float[][]) vObj;
+                int vlen = tmp.length;
+                if (vlen == 1) {
+                    vStr = "" + df.format(tmp[0][0]) + " + i*" + df.format(tmp[0][1]);
+                } else {
+                    vStr = "[" + df.format(tmp[0][0]) + " + i*" + df.format(tmp[0][1]);
+                    for (int i = 1; i < tmp.length; i++) {
+                        vStr += "," + df.format(tmp[i][0]) + " + i*" + df.format(tmp[i][1]);
+                    }
+                    vStr += "]";
+                }
+            }
+        }
+        return vStr;
     }
 
 }

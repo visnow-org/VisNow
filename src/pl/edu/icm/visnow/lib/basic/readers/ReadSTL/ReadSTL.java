@@ -69,8 +69,8 @@ import pl.edu.icm.visnow.system.utils.usermessage.Level;
 /**
  * @author theki
  */
-public class ReadSTL extends OutFieldVisualizationModule
-{
+public class ReadSTL extends OutFieldVisualizationModule {
+
     private static final org.apache.log4j.Logger LOGGER = org.apache.log4j.Logger.getLogger(ReadSTL.class);
 
     public static InputEgg[] inputEggs = null;
@@ -80,21 +80,16 @@ public class ReadSTL extends OutFieldVisualizationModule
     /**
      * Creates a new instance of STLReader
      */
-    public ReadSTL()
-    {
-        parameters.addParameterChangelistener(new ParameterChangeListener()
-        {
+    public ReadSTL() {
+        parameters.addParameterChangelistener(new ParameterChangeListener() {
             @Override
-            public void parameterChanged(String name)
-            {
+            public void parameterChanged(String name) {
                 startAction();
             }
         });
-        SwingInstancer.swingRunAndWait(new Runnable()
-        {
+        SwingInstancer.swingRunAndWait(new Runnable() {
             @Override
-            public void run()
-            {
+            public void run() {
                 computeUI = new GUI();
                 ui.addComputeGUI(computeUI);
                 setPanel(ui);
@@ -104,22 +99,20 @@ public class ReadSTL extends OutFieldVisualizationModule
     }
 
     @Override
-    public void onActive()
-    {
+    public void onActive() {
         Parameters parametersClone = parameters.getReadOnlyClone();
         notifyGUIs(parametersClone, false, false);
 
         String path = parametersClone.get(PATH);
         if (path.isEmpty()) {
             outIrregularField = null;
-            setOutputValue("outField", null);
         } else {
             try {
                 ProgressAgent progressAgent = getProgressAgent(140); //20 for download from gsiftp, 100 for read, 20 for geometry
                 File f = GridFTPLocalUtils.getFileOrLocalGSIFTPCopy(path, progressAgent.getSubAgent(20));
                 outIrregularField = readSTL(f, progressAgent);
-                setOutputValue("outField", new VNIrregularField(outIrregularField));
-                VisNow.get().userMessageSend(this, "Successfully read: " + path, "", Level.INFO);
+                if (outIrregularField != null)
+                    VisNow.get().userMessageSend(this, "Successfully read: " + path, "", Level.INFO);
             } catch (IOException | GridFTPException ex) {
                 outIrregularField = null;
                 LOGGER.error("", ex);
@@ -128,46 +121,44 @@ public class ReadSTL extends OutFieldVisualizationModule
         }
         LOGGER.debug("Preparing output geometry");
         outField = outIrregularField;
+        if (outIrregularField != null) {
+            setOutputValue("outField", new VNIrregularField(outIrregularField));
+        } else {
+            setOutputValue("outField", null);
+        }
         prepareOutputGeometry();
         show();
-
     }
 
     @Override
-    protected Parameter[] createDefaultParameters()
-    {
+    protected Parameter[] createDefaultParameters() {
         return new Parameter[]{
             new Parameter<>(PATH, new String()),};
     }
 
     @Override
-    protected void notifySwingGUIs(final pl.edu.icm.visnow.engine.core.ParameterProxy clonedParameterProxy, boolean resetFully, boolean setRunButtonPending)
-    {
+    protected void notifySwingGUIs(final pl.edu.icm.visnow.engine.core.ParameterProxy clonedParameterProxy, boolean resetFully, boolean setRunButtonPending) {
         computeUI.updateGUI(clonedParameterProxy);
     }
 
     @Override
-    public void onInitFinishedLocal()
-    {
-        if (isForceFlag())
-            SwingUtilities.invokeLater(new Runnable()
-            {
+    public void onInitFinishedLocal() {
+        if (isForceFlag()) {
+            SwingUtilities.invokeLater(new Runnable() {
                 @Override
-                public void run()
-                {
+                public void run() {
                     computeUI.activateOpenDialog();
                 }
             });
+        }
     }
 
     @Override
-    public boolean isGenerator()
-    {
+    public boolean isGenerator() {
         return true;
     }
 
-    public static IrregularField readSTL(File f, ProgressAgent progressAgent) throws IOException
-    {
+    public static IrregularField readSTL(File f, ProgressAgent progressAgent) throws IOException {
         IrregularField out = null;
         STLFileReader reader;
         try {
@@ -190,7 +181,9 @@ public class ReadSTL extends OutFieldVisualizationModule
         int progressStep = 0;
 
         int progressMod = progressTotalSteps / 100;
-        if (progressMod == 0) progressMod = 1;
+        if (progressMod == 0) {
+            progressMod = 1;
+        }
 
         int nodeCounter = 0;
         for (int n = 0; n < nObjects; n++) {
@@ -213,8 +206,9 @@ public class ReadSTL extends OutFieldVisualizationModule
                         cellsIndices[n][3 * cellIndex + i] = vertexMap.get(node);
                     }
                 }
-                if (progressStep++ % progressMod == 0)
+                if (progressStep++ % progressMod == 0) {
                     progressAgent.setProgressStep(20 + 100 * progressStep / progressTotalSteps);
+                }
             }
         }
         reader.close();
@@ -250,44 +244,43 @@ public class ReadSTL extends OutFieldVisualizationModule
         return out;
     }
 
-    private static class Node
-    {
+    private static class Node {
 
         float[] p;
 
-        public Node(float[] p)
-        {
+        public Node(float[] p) {
             this.p = p;
         }
 
-        public float[] getCoords()
-        {
+        public float[] getCoords() {
             return p;
         }
 
         @Override
-        public int hashCode()
-        {
+        public int hashCode() {
             return java.util.Arrays.hashCode(p);
         }
 
         @Override
-        public boolean equals(Object o)
-        {
-            if (o == null || p == null)
+        public boolean equals(Object o) {
+            if (o == null || p == null) {
                 return false;
+            }
 
-            if (!(o instanceof Node))
+            if (!(o instanceof Node)) {
                 return false;
+            }
 
             Node on = (Node) o;
             float[] op = on.getCoords();
-            if (p.length != op.length)
+            if (p.length != op.length) {
                 return false;
+            }
 
             for (int i = 0; i < p.length; i++) {
-                if (p[i] != op[i])
+                if (p[i] != op[i]) {
                     return false;
+                }
             }
 
             return true;

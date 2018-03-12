@@ -43,6 +43,7 @@ import javax.swing.border.TitledBorder;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
 import pl.edu.icm.jscic.dataarrays.DataArray;
+import pl.edu.icm.jscic.dataarrays.DataArraySchema;
 
 /**
  *
@@ -159,11 +160,11 @@ public class LowUpMappingUI extends javax.swing.JPanel
 
     public void updateRanges()
     {
-        if (data != null) {
-            min = (float)data.getPreferredMinValue();
-            max = (float)data.getPreferredMaxValue();
-            physMin = (float)data.getPreferredPhysMinValue();
-            physMax = (float)data.getPreferredPhysMaxValue();
+        if (dataSchema != null) {
+            min = (float)dataSchema.getPreferredMinValue();
+            max = (float)dataSchema.getPreferredMaxValue();
+            physMin = (float)dataSchema.getPreferredPhysMinValue();
+            physMax = (float)dataSchema.getPreferredPhysMaxValue();
         }
         if (physMin == physMax) {
             d = 1;
@@ -254,24 +255,24 @@ public class LowUpMappingUI extends javax.swing.JPanel
         return (min + d * (rangeSlider.getUp() - physMin));
     }
 
-    private DataArray data = null;
+    private DataArraySchema dataSchema = null;
     private float min = 0;
     private float max = 1;
     private float physMin = 0;
     private float physMax = 1;
     float d;
 
-    public void setData(DataArray data)
+    public void setDataSchema(DataArraySchema dataSchema)
     {
-        if (data == null) {
-            this.data = null;
+        if (dataSchema == null) {
+            this.dataSchema = null;
             this.empty = true;
             updateRanges();
             return;
         }
 
-        if (this.data == null || this.data != data) {
-            this.data = data;
+        if (this.dataSchema == null || this.dataSchema != dataSchema) {
+            this.dataSchema = dataSchema;
             this.silent = true;
             this.empty = false;
             updateRanges();
