@@ -1288,7 +1288,7 @@ public class CustomOrthosliceViewPanel extends ViewPanel implements ComponentLis
                 out[1][1] = rotatePointAroundVector(base[1][1], originalPlaneVectors[2], angle);
                 ;
                 break;
-        }
+        } 
         for (int i = 0; i < 3; i++) {
             s = 0;
             double o0 = 0, o1 = 0;
@@ -1307,12 +1307,13 @@ public class CustomOrthosliceViewPanel extends ViewPanel implements ComponentLis
             }
         }
         
-        
-        for (int i = 0; i < 3; i++) {
-            for (int j = 0; j < 2; j++) {
-                VectorMath.vectorNormalize(out[i][j], true);
-            }
-        }
+        //TODO: these normalization cause problems with rotation of axes. The cange of normalized value to not-normalized is about 1/50
+        //without normalization there is no such problems - the normalization should be checked.
+//        for (int i = 0; i < 3; i++) {
+//            for (int j = 0; j < 2; j++) {
+//                VectorMath.vectorNormalize(out[i][j], true);
+//            }
+//        }
         
         return out;
     }
