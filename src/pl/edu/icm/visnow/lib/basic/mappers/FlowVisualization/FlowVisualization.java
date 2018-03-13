@@ -57,7 +57,6 @@ import pl.edu.icm.visnow.lib.utils.SwingInstancer;
 
 import pl.edu.icm.visnow.engine.core.Parameter;
 import pl.edu.icm.visnow.engine.core.ParameterChangeListener;
-import pl.edu.icm.visnow.engine.core.Parameters;
 import pl.edu.icm.visnow.engine.core.ProgressAgent;
 
 import pl.edu.icm.visnow.geometries.objects.ColormapLegend;

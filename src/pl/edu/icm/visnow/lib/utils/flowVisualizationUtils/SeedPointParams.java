@@ -522,12 +522,12 @@ public class SeedPointParams extends Parameters
     
     public void updatePointCoords()
     {
-        fireStateChanged();
+        fireParameterChanged(COORDS);
     }
     
     public void updateLineCoords()
     {
-        fireStateChanged();
+        fireParameterChanged(COORDS);
     }
     
     public void setGui(SeedPointsGUI gui)

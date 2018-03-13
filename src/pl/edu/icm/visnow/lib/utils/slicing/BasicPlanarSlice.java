@@ -115,9 +115,10 @@ public class BasicPlanarSlice  extends Probe {
                 show();
             }
         });
-        renderingParams = presentationParams.getRenderingParams();
-        renderingParams.setDisplayMode(SURFACE | EDGES);
-        renderingParams.setShadingMode(GOURAUD_SHADED);
+//        renderingParams = presentationParams.getRenderingParams();
+//        renderingParams.setDisplayMode(SURFACE);
+////        renderingParams.setDisplayMode(SURFACE | EDGES);
+//        renderingParams.setShadingMode(GOURAUD_SHADED);
         sliceGeometry = new IrregularFieldGeometry(presentationParams);
         createFullGeometry = true;
         probeGroup.setName("probeGroup");

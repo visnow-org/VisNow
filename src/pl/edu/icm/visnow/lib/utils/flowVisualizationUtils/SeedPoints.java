@@ -177,6 +177,8 @@ public class SeedPoints
                     break;
                 case SeedPointParams.SLICE:
                     update();
+                case SeedPointParams.COORDS:
+                    update();
                     break;
                 }
             }
@@ -392,7 +394,7 @@ public class SeedPoints
                 float[] p = new float[3];
                 System.arraycopy(affine[3], 0, p, 0, 3);
                 for (int j = 0; j < nDims; j++) 
-                    for (int k = 0; k < 3; k++) 
+                    for (int k = 0; k < nDims; k++) 
                         p[k] += seedCoords[nDims * i +j] * affine[j][k];
                 System.arraycopy(p, 0, seedFieldCoords, 3 * i, 3);
             }
@@ -445,8 +447,8 @@ public class SeedPoints
                                     p /= dims[j];
                                     seedCoords[3 * k + j] += node.t[l] * ip;
                                 }
-                                k += 1;
                             }
+                            k += 1;
                         }
                 }
                 else {
