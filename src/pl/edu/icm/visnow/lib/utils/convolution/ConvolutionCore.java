@@ -43,8 +43,6 @@ import pl.edu.icm.jscic.dataarrays.DataArrayType;
 import pl.edu.icm.jscic.dataarrays.FloatDataArray;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
 import pl.edu.icm.visnow.lib.utils.PaddingType;
-import pl.edu.icm.visnow.lib.utils.fft.FftwCore;
-import pl.edu.icm.visnow.system.main.VisNow;
 
 /**
  * @author Piotr Wendykier (piotrw@icm.edu.pl)
@@ -197,16 +195,8 @@ public abstract class ConvolutionCore
      * @return	<code>ConvolutionCore</code> object - instance of ready
      *         convolution calculation core
      */
-    public static ConvolutionCore loadConvolutionLibrary(boolean large)
+    public static ConvolutionCore loadConvolutionLibrary()
     {
-        if (large) {
-            return new ConvolutionJavaCore();
-        } else {
-            if (VisNow.isNativeLibraryLoaded("fftw")) {
-                return new ConvolutionNativeCore(new FftwCore());
-            } else {
-                return new ConvolutionJavaCore();
-            }
-        }
+        return new ConvolutionJavaCore();
     }
 }
