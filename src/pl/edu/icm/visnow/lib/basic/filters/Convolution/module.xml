@@ -11,8 +11,9 @@
         </input>
         <input name="inFieldKernel" type="pl.edu.icm.visnow.lib.types.VNRegularField" modifiers="NECESSARY:TRIGGERING">
             <acceptor>
-                <param name="VECLEN" value="1"/>
+                <param name="VECLEN" value="1"/>               
                 <param name="LARGE" value="true"/>
+                <param name="NDATA" value="1"/>
             </acceptor>
         </input>
     </inputs>
