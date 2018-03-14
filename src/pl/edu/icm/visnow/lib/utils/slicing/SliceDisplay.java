@@ -479,16 +479,17 @@ public class SliceDisplay extends ProbeDisplay
         gr.drawImage(sliceImage, ix, iy - h, w, h, null);
         ixmin = ix; ixmax = ix + w; 
         iymin = iy - h; iymax = iy;
-        gr.setStroke(new BasicStroke(3));
+        gr.setStroke(new BasicStroke(2));
         gr.setColor(Color.RED);
         gr.drawLine(ix - 2, iy + 2, ix + w + 2, iy + 2);
         gr.setColor(Color.BLUE);
         gr.drawLine(ix - 2, iy + 2, ix - 2, iy - h - 2);
-        gr.setStroke(new BasicStroke(1));
+        gr.setStroke(new BasicStroke(.5f));
         gr.setColor(Color.RED);
         gr.drawLine(ix - 2, iy - h - 2, ix + w + 2, iy - h - 2);
         gr.setColor(Color.BLUE);
         gr.drawLine(ix + w + 2, iy + 2, ix + w + 2, iy - h - 2);
+        showTooltip(gr);
     }
     
     public void showTooltip(J3DGraphics2D gr)
@@ -589,12 +590,12 @@ public class SliceDisplay extends ProbeDisplay
         imageD = new float[] {(float)w / sliceImage.getWidth(), (float)h / sliceImage.getHeight()};
         ixmin = ix; ixmax = ix + w; 
         iymin = iy - h; iymax = iy;
-        gr.setStroke(new BasicStroke(3));
+        gr.setStroke(new BasicStroke(2));
         gr.setColor(Color.RED);
         gr.drawLine(ix - 2, iy + 2, ix + w + 2, iy + 2);
         gr.setColor(Color.BLUE);
         gr.drawLine(ix - 2, iy + 2, ix - 2, iy - h - 2);
-        gr.setStroke(new BasicStroke(1));
+        gr.setStroke(new BasicStroke(.5f));
         gr.setColor(Color.RED);
         gr.drawLine(ix - 2, iy - h - 2, ix + w + 2, iy - h - 2);
         gr.setColor(Color.BLUE);

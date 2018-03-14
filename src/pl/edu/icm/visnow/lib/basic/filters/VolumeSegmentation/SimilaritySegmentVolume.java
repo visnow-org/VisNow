@@ -109,6 +109,7 @@ public class SimilaritySegmentVolume extends SegmentVolume
         data = new short[indices.size()][];
         for (int i = 0; i < indices.size(); i++)
             data[i] = inField.getComponent(indices.get(i)).getRawShortArray().getData();
+
         status = 0;
         new Thread(new ComputeSimilarity()).start();
     }
@@ -143,13 +144,12 @@ public class SimilaritySegmentVolume extends SegmentVolume
                 monitor.setProgress((i * 100) / (tollerance - 1));
                 while (!q.isEmpty()) {
                     int n = q.get();
-                    if (mask[n] < 0 || !allowed[mask[n]])
+                    if (!allowed[mask[n]])
                         continue;
                     int cd = outd[n];
                     for (int j = 0; j < off.length; j++) {
                         int of = off[j];
-                        int m = mask[n + of];
-                        if (m < 0 || !allowed[m] || 
+                        if (!allowed[mask[n + of]] || 
                              data[0][n + of] < low || data[0][n + of] > up)
                             continue;
                         int d = outd[n + of];

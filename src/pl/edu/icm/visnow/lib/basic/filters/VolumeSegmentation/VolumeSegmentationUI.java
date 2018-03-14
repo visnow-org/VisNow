@@ -133,7 +133,7 @@ public class VolumeSegmentationUI extends JPanel
             public void stateChanged(ChangeEvent e) {
                 if (parentModule != null)
                 {
-                    parentModule.setRange(range.getLow(), range.getUp() + .01f);
+                    parentModule.setRange(range.getLow(), range.getUp());
                 }
             }
         });
@@ -777,6 +777,7 @@ public class VolumeSegmentationUI extends JPanel
                 nSteps *= 2;
             if (k % 3 == 2)
                 nSteps *= 5;
+            System.out.println(""+ nSteps);
             parentModule.computeSimilarityField(allowed, componentIndices, weights, 
                          noiseLevelSlider.getValue(), contourLevelSlider.getValue(), nSteps);
         }
