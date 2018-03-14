@@ -132,7 +132,7 @@ public class VTKNativeCore extends VTKCore {
                 return vtkRectilinearGrid2vnField(readerLegacy.GetRectilinearGridOutput());
             } else {
                 LOGGER.error("legacy reader is OK, trying to triangulate...");
-                VisNow.get().userMessageSend(null, "Dataset consists of VTK cells that are not supported in VisNow.", "Such cells will be triangulated", Level.WARNING);
+                VisNow.get().userMessageSend(null, "Unsupported cells in VTK file - triangulating.", "Dataset consists of VTK cells that are not supported in VisNow. Such cells will be triangulated.", Level.WARNING);
                 data = triangulateVTK(data);
                 if (data instanceof vtkPolyData) {
                     return vtkPointSet2vnField((vtkPolyData) data);
@@ -162,7 +162,7 @@ public class VTKNativeCore extends VTKCore {
                 return vtkMultiBlock2vnField(readerXML.GetMultiBlockDataSetOutput());
             } else {
                 LOGGER.error("neither PolyData nor Unstructured Data nor Multi Block, trying to triangulate...");
-                VisNow.get().userMessageSend(null, "Dataset consists of VTK cells that are not supported in VisNow.", "Such cells will be triangulated", Level.WARNING);
+                VisNow.get().userMessageSend(null, "Unsupported cells in VTK file - triangulating.", "Dataset consists of VTK cells that are not supported in VisNow. Such cells will be triangulated.", Level.WARNING);
                 data = triangulateVTK(data);
                 if (data instanceof vtkPolyData) {
                     return vtkPointSet2vnField((vtkPolyData) data);
@@ -197,7 +197,7 @@ public class VTKNativeCore extends VTKCore {
             return null;
         }
         if (!LoadCells(outField, pointSet)) {
-            VisNow.get().userMessageSend(null, "Dataset consists of VTK cells that are not supported in VisNow.", "Such cells will be triangulated", Level.WARNING);
+            VisNow.get().userMessageSend(null, "Unsupported cells in VTK file - triangulating.", "Dataset consists of VTK cells that are not supported in VisNow. Such cells will be triangulated.", Level.WARNING);
             pointSet = (vtkPointSet) triangulateVTK((vtkDataObject) pointSet);
             if (!LoadCells(outField, pointSet)) {
                 VisNow.get().userMessageSend(null, "Failed to triangulate unsupported VTK cells.", "", Level.ERROR);

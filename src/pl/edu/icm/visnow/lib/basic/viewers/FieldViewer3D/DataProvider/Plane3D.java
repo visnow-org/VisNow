@@ -52,10 +52,13 @@ import pl.edu.icm.visnow.geometries.objects.generics.OpenMaterial;
 import pl.edu.icm.visnow.geometries.objects.generics.OpenShape3D;
 import pl.edu.icm.visnow.geometries.objects.generics.OpenTransparencyAttributes;
 import static org.apache.commons.math3.util.FastMath.*;
+import pl.edu.icm.jscic.utils.VectorMath;
 
 /**
- *
- * @author vis
+ * @author Bartosz Borucki (babor@icm.edu.pl)
+ * @author Piotr Regulski (p.regulski@icm.edu.pl)
+ * University of Warsaw, Interdisciplinary Centre
+ * for Mathematical and Computational Modelling
  */
 public class Plane3D
 {
@@ -119,7 +122,6 @@ public class Plane3D
             vect[i] /= vLen;
         }
 
-        calculateBase();
         calculateBaseExtents();
         if (update3DObject)
             update3DObject();
@@ -140,16 +142,16 @@ public class Plane3D
             vect[i] /= vLen;
         }
 
-        if (isBaseRecomputed)
-            calculateBase();
         calculateBaseExtents();
         update3DObject();
     }
 
     public void setPlaneParams(float[] p, float[] v, float[][] b)
     {
+        float[] vb = VectorMath.crossProduct(b[0], b[1], false);
+        
         for (int i = 0; i < 3; i++) {
-            vect[i] = v[i];
+            vect[i] = vb[i];
             point[i] = p[i];
         }
         float vLen = 0;
@@ -173,152 +175,6 @@ public class Plane3D
         }
         calculateBaseExtents();
         update3DObject();
-    }
-
-    /**
-     * @deprecated 
-     */
-    private void calculateBase()
-    {
-//        float[][] tmp = new float[3][3];
-//        float[] tmpNorm = new float[3];
-//
-//        float[][] cartBase = {{1.0f, 0.0f, 0.0f},
-//                              {0.0f, 1.0f, 0.0f},
-//                              {0.0f, 0.0f, 1.0f}
-//        };
-//        float c;
-//
-//        for (int i = 0; i < 3; i++) {
-//            c = (vect[0] * cartBase[i][0] + vect[1] * cartBase[i][1] + vect[2] * cartBase[i][2]) / (vect[0] * vect[0] + vect[1] * vect[1] + vect[2] * vect[2]);
-//            tmpNorm[i] = 0.0f;
-//            for (int j = 0; j < 3; j++) {
-//                tmp[i][j] = cartBase[i][j] - vect[j] * c;
-//                tmpNorm[i] += tmp[i][j] * tmp[i][j];
-//            }
-//            tmpNorm[i] = (float) sqrt(tmpNorm[i]);
-//        }
-//
-//        float max = max(tmpNorm[0], max(tmpNorm[1], tmpNorm[2]));
-//        int maxi = 0;
-//        for (int i = 0; i < 3; i++) {
-//            if (tmpNorm[i] == max) {
-//                maxi = i;
-//                break;
-//            }
-//        }
-//
-//        base[0] = tmp[maxi];
-//        base[1][0] = vect[2] * base[0][1] - vect[1] * base[0][2];
-//        base[1][1] = vect[0] * base[0][2] - vect[2] * base[0][0];
-//        base[1][2] = vect[1] * base[0][0] - vect[0] * base[0][1];
-
-//        float s ,v1norm, v2norm;        
-//        s = 0;
-//        v1norm = 0;
-//        v2norm = 0;
-//        for (int i = 0; i < 3; i++) {
-//            s += base[0][i] * tmp[maxi][i];
-//            v1norm +=  base[0][i] *  base[0][i];
-//            v2norm += tmp[maxi][i] * tmp[maxi][i];
-//        }
-//        v1norm = (float) sqrt(v1norm);
-//        v2norm = (float) sqrt(v2norm);
-//        float angle1 = (float) acos(s / (v1norm * v2norm));
-//        System.err.println(""+this.toString()+":  b0: s="+s+" angle="+angle1);
-//        
-//        s = 0;
-//        v1norm = 0;
-//        v2norm = 0;
-//        for (int i = 0; i < 3; i++) {
-//            s += base[0][i] * -tmp[maxi][i];
-//            v1norm +=  base[0][i] *  base[0][i];
-//            v2norm += tmp[maxi][i] * tmp[maxi][i];
-//        }
-//        v1norm = (float) sqrt(v1norm);
-//        v2norm = (float) sqrt(v2norm);
-//        float angle2 = (float) acos(s / (v1norm * v2norm));
-//        System.err.println(""+this.toString()+": -b0: s="+s+" angle="+angle2);
-//        
-//        //PROBLEM: płaszczyzna jest opisana przez punkt i wektor normalny, w efekcie nie ma ona informacji o orientacji
-//        //WNIOSEK: przeskoki o 90 stopni biora się z rzutowania wektora normalnego na kierunki kartezjańskie a następnie wybór maksymalnego rzutu jako 0 wektora bazowego płaszczyzny
-//        //ROZWIĄZANIE? albo potrzebna jest płaszczyźnie pełna informacja o bazie 3D, albo trzeba inaczej "znormalizować" rozwiązanie, albo trzeba sprawdzać stan przed i po, aby zminimalizować różnicę
-//        
-        float[][] tmp = new float[3][3];
-        float[] tmpNorm = new float[3];
-
-        float[][] cartBase = {{1.0f, 0.0f, 0.0f},
-                              {0.0f, 1.0f, 0.0f},
-                              {0.0f, 0.0f, 1.0f}
-        };
-        float c;
-
-        for (int i = 0; i < 3; i++) {
-            c = (vect[0] * cartBase[i][0] + vect[1] * cartBase[i][1] + vect[2] * cartBase[i][2]) / (vect[0] * vect[0] + vect[1] * vect[1] + vect[2] * vect[2]);
-            tmpNorm[i] = 0.0f;
-            for (int j = 0; j < 3; j++) {
-                tmp[i][j] = cartBase[i][j] - vect[j] * c;
-                tmpNorm[i] += tmp[i][j] * tmp[i][j];
-            }
-            tmpNorm[i] = (float) sqrt(tmpNorm[i]);
-        }
-
-        if (currentBase0ReferenceAxis == -1) {
-            float max = max(tmpNorm[0], max(tmpNorm[1], tmpNorm[2]));
-            int maxi = 0;
-            for (int i = 0; i < 3; i++) {
-                if (tmpNorm[i] == max) {
-                    maxi = i;
-                    break;
-                }
-            }
-            currentBase0ReferenceAxis = maxi;
-        } else {
-            float minAngle = Float.MAX_VALUE;
-            float angle, s, v1norm, v2norm;
-            for (int j = 0; j < 3; j++) {
-                s = 0;
-                v1norm = 0;
-                v2norm = 0;
-                for (int i = 0; i < 3; i++) {
-                    s += base[0][i] * tmp[j][i];
-                    v1norm += base[0][i] * base[0][i];
-                    v2norm += tmp[j][i] * tmp[j][i];
-                }
-                v1norm = (float) sqrt(v1norm);
-                v2norm = (float) sqrt(v2norm);
-                angle = (float) acos(s / (v1norm * v2norm));
-                if (s < 0)
-                    angle = -angle;
-//                System.err.println("" + this.toString() + ": s=" + s + " angle_to_axis_" + j + "=" + angle);
-                if (angle > -Math.PI / 2 && angle < Math.PI / 2 && abs(angle) < minAngle) {
-                    minAngle = abs(angle);
-                    currentBase0ReferenceAxis = j;
-                }
-            }
-
-            if (currentBase0ReferenceAxis == -1) {
-                System.err.println("ERROR in evaluating plane base. This should not happen. Fallback to default.");
-                currentBase0ReferenceAxis = 0;
-            }
-        }
-
-        base[0] = tmp[currentBase0ReferenceAxis];
-        base[1][0] = vect[2] * base[0][1] - vect[1] * base[0][2];
-        base[1][1] = vect[0] * base[0][2] - vect[2] * base[0][0];
-        base[1][2] = vect[1] * base[0][0] - vect[0] * base[0][1];
-
-        //normalize base
-        for (int j = 0; j < 2; j++) {
-            float norm = 0;
-            for (int i = 0; i < 3; i++) {
-                norm += base[j][i] * base[j][i];
-            }
-            norm = (float) sqrt(norm);
-            for (int i = 0; i < 3; i++) {
-                base[j][i] = base[j][i] / norm;
-            }
-        }
     }
 
     public float[][] getBase()
@@ -380,7 +236,7 @@ public class Plane3D
         return baseExtents;
     }
 
-    public void calculateBaseExtents()
+    public final void calculateBaseExtents()
     {
         if (field == null) {
             baseExtents = null;
@@ -582,8 +438,6 @@ public class Plane3D
             outArr[0] = 0;
             outArr[1] = 0;
             outArr[2] = 0;
-
-            //System.tmp2.println("none");
             return outArr;
         }
 
@@ -591,7 +445,6 @@ public class Plane3D
         for (int i = 0; i < 3; i++) {
             outArr[i] = p1[i] - u[i] * b / a;
         }
-        //System.tmp2.println("result = ("+tmp2[0]+","+tmp2[1]+","+tmp2[2]+")");
         return outArr;
     }
 
@@ -600,7 +453,7 @@ public class Plane3D
         return outObject;
     }
 
-    public void update3DObject()
+    public final void update3DObject()
     {
         if (field == null) {
             return;
@@ -641,52 +494,6 @@ public class Plane3D
         ta.setCoordinates(0, edgePointsCoordinates);
         ta.setCoordinateIndices(0, triangulation);
         outShape.setGeometry(ta);
-
-        //        //base axes
-        //        int nstrip = 2*ct.getNstrips();
-        //        int nverts = 2*ct.getNverts();
-        //        int[] strips = new int[nstrip];
-        //        for (int i = 0; i < strips.length; i++)
-        //          strips[i] = ct.getStrips()[0];
-        //        float[] verts = new float[3 * nverts];
-        //        float[] normals = new float[3 * nverts];
-        //        float[] colors = new float[3 * nverts];
-        //        int ivert = 0;
-        //
-        //        float r0 = 0.002f;
-        //        float[] c0 = {0,255,0};
-        //        float[] c1 = {0,255,0};
-        //        float[] p1 = new float[3];
-        //
-        //        for (int i = 0; i < 3; i++) {
-        //            p1[i] = point[i] + base[0][i]/10;
-        //        }
-        //        addTubeSegment(point, p1, r0, r0, c0, c0, ivert, verts, normals, colors);
-        //        ivert += ct.getNverts();
-        //
-        //        for (int i = 0; i < 3; i++) {
-        //            p1[i] = point[i] + base[1][i]/10;
-        //        }
-        //        addTubeSegment(point, p1, r0, r0, c1, c1, ivert, verts, normals, colors);
-        //
-        //        TriangleStripArray surf = new TriangleStripArray(nverts,
-        //                 GeometryArray.COORDINATES | GeometryArray.NORMALS | GeometryArray.COLOR_3,
-        //                 strips);
-        //        surf.setCapability(TriangleStripArray.ALLOW_COUNT_READ);
-        //        surf.setCapability(TriangleStripArray.ALLOW_FORMAT_READ);
-        //        surf.setCapability(TriangleStripArray.ALLOW_COORDINATE_READ);
-        //        surf.setCapability(TriangleStripArray.ALLOW_COORDINATE_WRITE);
-        //        surf.setCapability(TriangleStripArray.ALLOW_COLOR_READ);
-        //        surf.setCapability(TriangleStripArray.ALLOW_COLOR_WRITE);
-        //        surf.setCapability(TriangleStripArray.ALLOW_COORDINATE_READ);
-        //        surf.setCapability(TriangleStripArray.ALLOW_COORDINATE_WRITE);
-        //        surf.setCoordinates(0, verts);
-        //        surf.setColors(0, colors);
-        //        surf.setCapability(GeometryArray.ALLOW_NORMAL_READ);
-        //        surf.setCapability(GeometryArray.ALLOW_NORMAL_WRITE);
-        //        surf.setNormals(0, normals);
-        //
-        //        surfaces.setGeometry(surf);
     }
 
     private Glyph ct = new TubeTemplate(16);
@@ -783,7 +590,7 @@ public class Plane3D
         return out;
     }
 
-    private int[][] cube_triangulation = {
+    private static final int[][] cube_triangulation = {
         {},
         {0, 4, 8},
         {0, 5, 9},

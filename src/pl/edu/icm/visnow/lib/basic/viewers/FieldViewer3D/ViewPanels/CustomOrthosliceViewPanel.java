@@ -48,6 +48,7 @@ import pl.edu.icm.visnow.lib.basic.viewers.FieldViewer3D.Geometry.ConnectionDesc
 import pl.edu.icm.visnow.lib.basic.viewers.FieldViewer3D.Geometry.PointDescriptor;
 import pl.edu.icm.visnow.lib.basic.viewers.FieldViewer3D.GeometryTools.GeometryTool;
 import static org.apache.commons.math3.util.FastMath.*;
+import pl.edu.icm.jscic.utils.VectorMath;
 
 /**
  * @author Bartosz Borucki (babor@icm.edu.pl) University of Warsaw,
@@ -221,7 +222,6 @@ public class CustomOrthosliceViewPanel extends ViewPanel implements ComponentLis
         imagePosY = 0;
         scaleImage();
         update();
-        //fireZoomChanged();
     }
 
     private void scaleImage()
@@ -321,7 +321,6 @@ public class CustomOrthosliceViewPanel extends ViewPanel implements ComponentLis
                 path.moveTo(jx, jy - d);
                 path.lineTo(jx, jy + d);
                 if (paintPointLabels && d > 7) {
-                    //if (paintPointLabels && isInPlane(p)) {
                     gr.drawString(points.get(i).getName(), jx + 3, jy - 3);
                 }
             }
@@ -988,11 +987,6 @@ public class CustomOrthosliceViewPanel extends ViewPanel implements ComponentLis
             lastPoint[0] = x;
             lastPoint[1] = y;
             fireMappingRangeChanged(dx, dy);
-        } else if (paintingDevice != null) {
-            paintingDevice.onMouseDragged((int) panelToImageCoordsHorizontal(x), (int) panelToImageCoordsVertical(y), 1, overlayImage);
-            paintingDevice.onMouseMoved((int) panelToImageCoordsHorizontal(x), (int) panelToImageCoordsVertical(y), overlayCursorImage);
-            float[] p = panelToRealCoords(x, y);
-            paintingDevice.onPointChanged(p, axis);
         } else if (geomTool != null) {
             geomTool.mouseDragged(e);
         }
@@ -1002,7 +996,6 @@ public class CustomOrthosliceViewPanel extends ViewPanel implements ComponentLis
     private boolean mouseOverRotate = false;
     private boolean mouseOverTranslateAxis0 = false;
     private boolean mouseOverTranslateAxis1 = false;
-    private float[] currentMousePosition = new float[2];
 
     @Override
     public void mouseMoved(MouseEvent e)
@@ -1020,12 +1013,8 @@ public class CustomOrthosliceViewPanel extends ViewPanel implements ComponentLis
             return;
         }
 
-        if (mouseOver) {
-
-//            currentMousePosition[0] = panelToRealImageCoordsHorizontal(x);
-//            currentMousePosition[1] = panelToRealImageCoordsVertical(y);            
-//            fireMouseLocationChanged(currentMousePosition);
-            fireMouseLocationChanged(panelToRealCoords(x, y));
+        if (mouseOver) {            
+           fireMouseLocationChanged(panelToRealCoords(x, y));
         } else {
             fireMouseLocationChanged(null);
         }
@@ -1075,13 +1064,6 @@ public class CustomOrthosliceViewPanel extends ViewPanel implements ComponentLis
                     geomTool.mouseMoved(e);
                 } else {
                     this.setCursor(Cursor.getDefaultCursor());
-                }
-            }
-            if (paintingDevice != null) {
-                paintingDevice.onMouseMoved((int) panelToImageCoordsHorizontal(x), (int) panelToImageCoordsVertical(y), overlayCursorImage);
-                Cursor cursor = paintingDevice.getCursor();
-                if (cursor != null) {
-                    this.setCursor(cursor);
                 }
             }
         } else {
@@ -1343,7 +1325,7 @@ public class CustomOrthosliceViewPanel extends ViewPanel implements ComponentLis
                 out[1][1] = rotatePointAroundVector(base[1][1], originalPlaneVectors[2], angle);
                 ;
                 break;
-        }
+        } 
         for (int i = 0; i < 3; i++) {
             s = 0;
             double o0 = 0, o1 = 0;
@@ -1361,6 +1343,15 @@ public class CustomOrthosliceViewPanel extends ViewPanel implements ComponentLis
                 return base;
             }
         }
+        
+        //TODO: these normalization cause problems with rotation of axes. The cange of normalized value to not-normalized is about 1/50
+        //without normalization there is no such problems - the normalization should be checked.
+//        for (int i = 0; i < 3; i++) {
+//            for (int j = 0; j < 2; j++) {
+//                VectorMath.vectorNormalize(out[i][j], true);
+//            }
+//        }
+        
         return out;
     }
 
@@ -1482,7 +1473,11 @@ public class CustomOrthosliceViewPanel extends ViewPanel implements ComponentLis
             System.err.println("error estimating new normal vectors - reverting to previous");
             return originalVectors;
         }
-
+        
+        //normalize
+        VectorMath.vectorNormalize(out[0], true);
+        VectorMath.vectorNormalize(out[1], true);
+        VectorMath.vectorNormalize(out[2], true);
         return out;
     }
 

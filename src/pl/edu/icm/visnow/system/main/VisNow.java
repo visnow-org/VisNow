@@ -472,7 +472,7 @@ public class VisNow {
         String sep = File.separator;
 
         if (!isLinux && !isWindows && !isMac) {
-            LOGGER.warn("    native libraries not found (you should use Linux, Windows on macOS)");
+            LOGGER.warn("    native libraries not found (you should use Linux, Windows or macOS)");
             return;
         }
 
@@ -535,7 +535,7 @@ public class VisNow {
             string += "32-bit";
         }
         string += ".";
-//        LOGGER.info(string);
+        LOGGER.info(string);
 
         String[] nativeLibraries = nativeLibDir.list();
         if (nativeLibraries.length > 0) {
@@ -565,6 +565,9 @@ public class VisNow {
             ArrayList<String> failedReadsReason = new ArrayList<>();
             if (lib.equals("vtk")) {
                 for (String libToRead : VTK81LIBS) {
+                    if(isMac && libToRead.contains("8.1")) {
+                        libToRead += ".1";
+                    }
                     try {
                         System.loadLibrary(libToRead);
                     } catch (UnsatisfiedLinkError err) {

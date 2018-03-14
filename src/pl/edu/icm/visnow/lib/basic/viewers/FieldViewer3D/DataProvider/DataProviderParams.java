@@ -46,7 +46,6 @@ import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.render.RenderEventL
 import pl.edu.icm.visnow.lib.basic.viewers.FieldViewer3D.ViewPanels.OrthosliceNumberChangedEvent;
 import static org.apache.commons.math3.util.FastMath.*;
 import pl.edu.icm.visnow.datamaps.ColorMapManager;
-import pl.edu.icm.visnow.datamaps.colormap1d.DefaultColorMap1D;
 
 /**
  * @author Bartosz Borucki (babor@icm.edu.pl) University of Warsaw, Interdisciplinary Centre for
@@ -70,7 +69,7 @@ public class DataProviderParams
     private boolean simpleOverlay = false;
     private float simpleOverlayLow = 0.0f;
     private float simpleOverlayUp = 255.0f;
-    private int simpleOverlayComponent = 0;
+    private int simpleOverlayComponent = -1;
     private boolean simpleOverlayMask = false;
     private boolean simpleOverlayInvert = false;
     private Color simpleOverlayColor = Color.RED;
@@ -128,17 +127,16 @@ public class DataProviderParams
             };
     private boolean customOrthoPlanesInterpolation = true;
     private float[][][] customOrthoPlanesExtents = new float[3][][];
-//    private float[][][] customOrthoPlanesBase = new float[3][][];
     private float[][][] customOrthoPlanesBase
             = {
                 {
                     {0.0f, 1.0f, 0.0f},
                     {0.0f, 0.0f, -1.0f}
-                },
+                }, 
                 {
                     {1.0f, 0.0f, 0.0f},
                     {0.0f, 0.0f, -1.0f}
-                },
+                }, 
                 {
                     {1.0f, 0.0f, 0.0f},
                     {0.0f, 1.0f, 0.0f}
@@ -147,14 +145,6 @@ public class DataProviderParams
     private DataMappingParams dmparams = new DataMappingParams();
     private float isolineThreshold = 0.5f;
     private float[] isolineThresholds = null;
-    private int overlayComponent = 0;
-    private boolean overlay;
-    private float overlayLow;
-    private float overlayUp;
-    private int overlayColorMapIndex = 0;
-    private DefaultColorMap1D overlayColorMap;
-    private float[][] customPlaneOrthoOrigin = new float[3][];
-    private float[][][] customOrthoPlaneBaseInField = new float[3][][];
 
     public DataProviderParams()
     {
@@ -744,12 +734,9 @@ public class DataProviderParams
             }
         }
 
-        //        changeMask[3] = true;
         if (changeMask[3])
             fireCustomOrthoPlaneChanged(axis, changeMask);
-        //        fireCustomOrthoPlaneChanged(axis, null);
     }
-
     public void setCustomOrthoPlanesBase(float[][][] base)
     {
         boolean[] changeMask
@@ -759,17 +746,14 @@ public class DataProviderParams
         for (int i = 0; i < 3; i++) {
             for (int j = 0; j < 2; j++) {
                 for (int k = 0; k < 3; k++) {
-                    if (this.customOrthoPlanesBase[i][j][k] != base[i][j][k]) {
+                    if(this.customOrthoPlanesBase[i][j][k] != base[i][j][k]){
                         this.customOrthoPlanesBase[i][j][k] = base[i][j][k];
-//                        changeMask[3] = true;
                     }
                 }
             }
         }
-        //        changeMask[3] = true;
         if (changeMask[3])
             fireCustomOrthoPlaneChanged(-1, changeMask);
-        //        fireCustomOrthoPlaneChanged(axis, null);
     }
 
     public void setCustomOrthoPlanesParams(float[] point, float[][] vectors)
@@ -791,7 +775,6 @@ public class DataProviderParams
                 }
             }
         }
-        //        changeMask[3] = true;
         if (changeMask[0] || changeMask[1] || changeMask[2] || changeMask[3])
             fireCustomOrthoPlaneChanged(-1, changeMask);
     }
@@ -896,40 +879,6 @@ public class DataProviderParams
         this.simpleOverlayUp = up;
         fireOverlayChanged();
     }
-    public void setOverlay(boolean value)
-    {
-        this.overlay = value;
-        fireOverlayChanged();
-    }
-
-    public float getOverlayLow()
-    {
-        return overlayLow;
-    }
-
-    public float getOverlayUp()
-    {
-        return overlayUp;
-    }
-
-    public void setOverlayLow(float low)
-    {
-        this.overlayLow = low;
-        fireOverlayChanged();
-    }
-
-    public void setOverlayUp(float up)
-    {
-        this.overlayUp = up;
-        fireOverlayChanged();
-    }
-
-    public void setOverlayLowUp(float low, float up)
-    {
-        this.overlayLow = low;
-        this.overlayUp = up;
-        fireOverlayChanged();
-    }
 
     private void fireOverlayOpacityChanged()
     {
@@ -947,35 +896,6 @@ public class DataProviderParams
         for (DataProviderParamsListener listener : listeners) {
             listener.onOverlayChanged(new DataProviderParamsEvent(this));
         }
-    }
-
-    public void setOverlayComponent(int value)
-    {
-        this.overlayComponent = value;
-        fireOverlayChanged();
-    }
-
-    public int getOverlayComponent()
-    {
-        return overlayComponent;
-    }
-    
-    public void setOverlayColorMapIndex(int c)
-    {
-        this.overlayColorMapIndex = c;
-    }
-    
-    public int getOverlayColorMapIndex()
-    {
-        return overlayColorMapIndex;
-    }
-    
-    public void setOverlayColorMap(DefaultColorMap1D cm){
-        this.overlayColorMap = cm;
-    }
- 
-    public DefaultColorMap1D getOverlayColorMap(){
-        return overlayColorMap;
     }
 
     public void setSimpleOverlayComponent(int value)
@@ -1036,25 +956,5 @@ public class DataProviderParams
     public void setDataMappingParams(DataMappingParams dmparams)
     {
         this.dmparams = dmparams;
-    }
-
-    public void setCustomOrthoPlaneOrigin(float[] tmp, int axis)
-    {
-        this.customPlaneOrthoOrigin[axis] = tmp;
-    }
-    
-    public float[] getCustomOrthoPlaneOrigin(int axis)
-    {
-        return customPlaneOrthoOrigin[axis];
-    }
-
-    public void setCustomOrthoPlaneBaseInField(float[][] b0, int axis)
-    {
-        this.customOrthoPlaneBaseInField[axis] = b0;
-    }
-    
-    public float[][] getCustomOrthoPlaneBaseInField(int axis)
-    {
-        return customOrthoPlaneBaseInField[axis];
     }
 }

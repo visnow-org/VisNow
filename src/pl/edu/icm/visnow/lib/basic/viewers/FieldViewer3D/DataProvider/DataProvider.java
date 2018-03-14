@@ -38,9 +38,7 @@
 //</editor-fold>
 package pl.edu.icm.visnow.lib.basic.viewers.FieldViewer3D.DataProvider;
 
-import java.awt.AlphaComposite;
 import java.awt.Color;
-import java.awt.Graphics2D;
 import java.awt.Transparency;
 import java.awt.color.ColorSpace;
 import java.awt.image.BufferedImage;
@@ -72,7 +70,6 @@ import pl.edu.icm.jlargearrays.FloatLargeArray;
 import pl.edu.icm.jlargearrays.IntLargeArray;
 import pl.edu.icm.jlargearrays.LargeArray;
 import pl.edu.icm.jlargearrays.ShortLargeArray;
-import pl.edu.icm.visnow.datamaps.colormap1d.DefaultColorMap1D;
 
 /**
  * @author Bartosz Borucki (babor@icm.edu.pl)
@@ -104,7 +101,6 @@ public class DataProvider implements DataProviderParamsListener
     private ColorMap colorMap = null;
     private ColorMap1D overlayColorMap = ColorMapManager.getInstance().getColorMap1D(ColorMapManager.COLORMAP1D_RAINBOW);
     private int[] colorMapLUT = null;
-    private int colormapIndex = -1;
     private int[] overlayColorMapLUT = overlayColorMap.getRGBColorTable();
 
     public DataProvider()
@@ -325,7 +321,7 @@ public class DataProvider implements DataProviderParamsListener
     {
         orthosliceOverlayImages[axis] = null;
 
-        if (params.isSimpleOverlay() && inField != null) {
+        if (params.isSimpleOverlay() && inField != null && inField.getComponent(params.getSimpleOverlayComponent()) != null) {
             int component = params.getSimpleOverlayComponent();
             int[] dims = inField.getDims();
             int w = 0, h = 0, slice;
@@ -469,18 +465,8 @@ public class DataProvider implements DataProviderParamsListener
 
             }
 
-        }
-        if (overlayField != null && overlaySliceImage != null && inField.getDims().length == 3) {
-            overlaySliceImage.selectComponent(params.getOverlayComponent());
-            overlaySliceImage.setOverlayLowUp(params.getOverlayLow(), params.getOverlayUp());
-            overlaySliceImage.setColorMap(params.getOverlayColorMap());
-//            overlaySliceImage.setColorMap(params.getOverlayColorMapIndex());
-            if (params.isSimpleOverlay()) {
-                addImage(orthosliceOverlayImages[axis], overlaySliceImage.getSlice(axis, params.getOrthosliceNumber(axis)), params.getOverlayOpacity());
-            } else {
-                orthosliceOverlayImages[axis] = overlaySliceImage.getSlice(axis, params.getOrthosliceNumber(axis));
-            }
-        }
+        } else if (overlayField != null && overlaySliceImage != null && inField.getDims().length == 3)
+            orthosliceOverlayImages[axis] = overlaySliceImage.getSlice(axis, params.getOrthosliceNumber(axis));
 
         if (!silent) {
             fireDataProviderOverlayUpdated(axis);
@@ -1104,9 +1090,7 @@ public class DataProvider implements DataProviderParamsListener
 
     public void updateCustomPlane()
     {
-//        customPlane.setPlaneParams(params.getCustomPlanePoint(), params.getCustomPlaneVector(), params.getCustomPlaneBase());
         customPlane.setPlaneParams(params.getCustomPlanePoint(), params.getCustomPlaneVector(), true);
-        //TODO: check custom plane calculation
         updateCustomPlaneImage();
     }
 
@@ -1231,7 +1215,7 @@ public class DataProvider implements DataProviderParamsListener
         for (int k = 0; k < 3; k++) {
             b[k] = extents[0][k] - affine[3][k];
         }
-        tmp = MatrixMath.lsolve3x3(A, b); // slice plane origin
+        tmp = MatrixMath.lsolve3x3(A, b);
         b0[0] = MatrixMath.lsolve3x3(A, base[0]);
         b0[1] = MatrixMath.lsolve3x3(A, base[1]);
 
@@ -1362,6 +1346,7 @@ public class DataProvider implements DataProviderParamsListener
     public void setInField(RegularField field)
     {
         boolean reset = (this.inField == null || (this.inField != null && !this.inField.isStructureCompatibleWith(field)));
+        boolean resetOverlayRange = (this.inField == null || (this.inField != null && !this.inField.isCompatibleWith(field)));
         this.inField = field;
         params.setSilent(true);
         if (inField == null) {
@@ -1377,6 +1362,22 @@ public class DataProvider implements DataProviderParamsListener
 
         if (params.getSingleComponent() >= inField.getNComponents()) {
             params.setSingleComponent(0);
+        }
+        
+        if(params.getSimpleOverlayComponent() < 0 || params.getSimpleOverlayComponent() >= inField.getNComponents()) {
+            params.setSilent(true);
+            params.setSimpleOverlay(false);
+            params.setSimpleOverlayComponent(0);
+            resetOverlayRange = true;
+            params.setSilent(false);
+        }
+        if(resetOverlayRange) {
+            int c = params.getSimpleOverlayComponent();
+            float up = (float)inField.getComponent(c).getPreferredMaxValue();
+            float low = (float)(inField.getComponent(c).getPreferredMaxValue()+inField.getComponent(c).getPreferredMinValue())/2;
+            params.setSilent(true);
+            params.setSimpleOverlayLowUp(low, up);   
+            params.setSilent(false);
         }
 
         int[] dims = this.inField.getDims();
@@ -1451,17 +1452,6 @@ public class DataProvider implements DataProviderParamsListener
         overlaySliceImage.setMultiselImage(true);
     }
 
-//    public void setOverlayColorMap(int c)
-//    {
-//        overlayColorMap = ColorMapManager.getInstance().getColorMap1D(c);
-//        overlayColorMapLUT = overlayColorMap.getARGBColorTable();
-////        if (overlaySliceImage != null)
-////            overlaySliceImage.setColorMap(c);
-//
-////        for (int i = 0; i < 3; i++) {
-////            updateCustomOrthoPlaneOverlay(i,false);
-////        }
-//    }
     @Override
     public void onOrthosliceNumberChanged(OrthosliceNumberChangedEvent evt)
     {
@@ -1491,7 +1481,6 @@ public class DataProvider implements DataProviderParamsListener
     @Override
     public void onColormapChanged(ColormapChangedEvent evt)
     {
-        colormapIndex++;
         updateColorMap();
         updateOrthosliceImages();
         updateCustomPlaneImage();
@@ -1947,13 +1936,10 @@ public class DataProvider implements DataProviderParamsListener
         for (int k = 0; k < 3; k++) {
             b[k] = extents[0][k] - affine[3][k];
         }
-        tmp = MatrixMath.lsolve3x3(A, b); // custom ortho plane origin
-        params.setCustomOrthoPlaneOrigin(tmp, axis);
+        tmp = MatrixMath.lsolve3x3(A, b);
 
         b0[0] = MatrixMath.lsolve3x3(A, base[0]);
         b0[1] = MatrixMath.lsolve3x3(A, base[1]);
-
-        params.setCustomOrthoPlaneBaseInField(b0, axis);
 
         float low = params.getDataMappingParams().getColorMap0().getDataMin();
         float up = params.getDataMappingParams().getColorMap0().getDataMax();
@@ -2054,10 +2040,7 @@ public class DataProvider implements DataProviderParamsListener
             customOrthoSlicesOverlays[i] = null;
         }
 
-        if (params.isSimpleOverlay()) {
-            if (inField == null)
-                return;
-
+        if (params.isSimpleOverlay() && inField != null && inField.getComponent(params.getSimpleOverlayComponent()) != null) {        
             float[][] affine = inField.getAffine();
             int[] dims = inField.getDims();
             float[][] base = customOrthoPlanes[axis].getBase();
@@ -2251,126 +2234,95 @@ public class DataProvider implements DataProviderParamsListener
                 fireDataProviderOverlayUpdated(axis);
             }
 
-        }
-        if (overlayField == null || overlayField.getDims().length != 3) {
-            customOrthoSlicesOverlays[axis] = null;
-            return;
-        }
+        } else if (overlayField != null && overlayField.getDims().length == 3 && inField.getComponent(params.getSimpleOverlayComponent()) != null) {
+            float[][] affine = overlayField.getAffine();
+            int[] dims = overlayField.getDims();
+            float[][] base = customOrthoPlanes[axis].getBase();
+            float[][] extents = customOrthoPlanes[axis].getBaseExtents();
 
-        float[][] affine = overlayField.getAffine();
-        int[] dims = overlayField.getDims();
-        float[][] base = customOrthoPlanes[axis].getBase();
-        float[][] extents = customOrthoPlanes[axis].getBaseExtents();
-
-        float[] tmp = new float[3];
-        for (int i = 0; i < 3; i++) {
-            tmp[i] = abs(base[0][i] + base[1][i]);
-        }
-        float min = tmp[0];
-        int mini = 0;
-        if (tmp[1] < min) {
-            min = tmp[1];
-            mini = 1;
-        }
-        if (tmp[2] < min) {
-            min = tmp[2];
-            mini = 2;
-        }
-
-        int i0 = 0, i1 = 1;
-        switch (mini) {
-            case 0:
-                i0 = 1;
-                i1 = 2;
-                break;
-            case 1:
-                i0 = 0;
-                i1 = 2;
-                break;
-            case 2:
-                i0 = 0;
-                i1 = 1;
-                break;
-        }
-
-        int w, h;
-        if (extents == null) {
-            customOrthoSlicesOverlays[axis] = null;
-            if (!silent) {
-                fireDataProviderOverlayUpdated(axis);
+            float[] tmp = new float[3];
+            for (int i = 0; i < 3; i++) {
+                tmp[i] = abs(base[0][i] + base[1][i]);
             }
-            return;
-        }
-        for (int i = 0; i < 3; i++) {
-            tmp[i] = extents[1][i] - extents[0][i];
-        }
-        float detA = base[0][i0] * base[1][i1] - base[1][i0] * base[0][i1];
-        w = (int) round(abs((tmp[i0] * base[1][i1] - base[1][i0] * tmp[i1]) / detA)) + 1;
-        h = (int) round(abs((tmp[i1] * base[0][i0] - base[0][i1] * tmp[i0]) / detA)) + 1;
-
-        if (w <= 0 || h <= 0) {
-            customOrthoSlicesOverlays[axis] = null;
-            if (!silent) {
-                fireDataProviderOverlayUpdated(axis);
+            float min = tmp[0];
+            int mini = 0;
+            if (tmp[1] < min) {
+                min = tmp[1];
+                mini = 1;
             }
-            return;
-        }
+            if (tmp[2] < min) {
+                min = tmp[2];
+                mini = 2;
+            }
 
-        float[][] A = new float[3][3];
-        float[] b = new float[3];
-        float[][] b0 = new float[2][3];
-        A[0][0] = affine[0][0];
-        A[1][0] = affine[0][1];
-        A[2][0] = affine[0][2];
-        A[0][1] = affine[1][0];
-        A[1][1] = affine[1][1];
-        A[2][1] = affine[1][2];
-        A[0][2] = affine[2][0];
-        A[1][2] = affine[2][1];
-        A[2][2] = affine[2][2];
+            int i0 = 0, i1 = 1;
+            switch (mini) {
+                case 0:
+                    i0 = 1;
+                    i1 = 2;
+                    break;
+                case 1:
+                    i0 = 0;
+                    i1 = 2;
+                    break;
+                case 2:
+                    i0 = 0;
+                    i1 = 1;
+                    break;
+            }
 
-        int component = params.getOverlayComponent();
-        b0 = new float[2][3];
-        for (int k = 0; k < 3; k++) {
-            b[k] = extents[0][k] - affine[3][k];
-        }
-        tmp = MatrixMath.lsolve3x3(A, b);
-        b0[0] = MatrixMath.lsolve3x3(A, base[0]);
-        b0[1] = MatrixMath.lsolve3x3(A, base[1]);
-        try {
-            overlayColorMapLUT = params.getOverlayColorMap().getRGBColorTable();
-        } catch (Exception e) {
-            overlayColorMapLUT = ColorMapManager.getInstance().getColorMap1D(0).getRGBColorTable();
-        }
-//            overlayColorMapLUT = cm.getARGBColorTable();
-//            ColorSpace colorSpace = ColorSpace.getInstance(ColorSpace.CS_GRAY);
-        ColorSpace colorSpace = ColorSpace.getInstance(ColorSpace.CS_sRGB);
-//            ColorSpace colorSpace = ColorSpace.getInstance(ColorSpace.CS_LINEAR_RGB);
-        int[] nBits = {8, 8, 8, 8};
-//            ComponentColorModel colorModel = new ComponentColorModel(colorSpace, nBits, true, true, Transparency.BITMASK, 0);
-        ComponentColorModel colorModel = new ComponentColorModel(colorSpace, nBits, true, true, Transparency.TRANSLUCENT, 0);
-        WritableRaster raster = colorModel.createCompatibleWritableRaster(w, h);
-        float low = params.getOverlayLow();
-        float up = params.getOverlayUp();
-//            float low = 1;
-//            float up = (float) overlayField.getComponent(component).getPreferredMaxValue();
-        if (params.isSimpleOverlay()) {
-            BufferedImage bi = new BufferedImage(colorModel, raster, false, null);
-            if (overlayField.getComponent(component) instanceof ByteDataArray)
-                RegularFieldInterpolator.interpolateScalarFieldToSliceColormappedImage(
-                        (UnsignedByteLargeArray) overlayField.getComponent(component).getRawArray(),
-                        dims, tmp, b0, bi,
-                        overlayColorMapLUT, low, up, params.getSliceFillColor(),
-                        w, h, false, 0, 0x77);
-            else
-                RegularFieldInterpolator.interpolateScalarFieldToSliceColormappedImage(
-                        overlayField.getComponent(component).getRawByteArray(),
-                        dims, tmp, b0,  bi,
-                        overlayColorMapLUT, low, up, params.getSliceFillColor(),
-                        w, h, false, 0, 0x77);
-            addImage(customOrthoSlicesOverlays[axis], bi, params.getOverlayOpacity());
-        } else {
+            int w, h;
+            if (extents == null) {
+                customOrthoSlicesOverlays[axis] = null;
+                if (!silent) {
+                    fireDataProviderOverlayUpdated(axis);
+                }
+                return;
+            }
+            for (int i = 0; i < 3; i++) {
+                tmp[i] = extents[1][i] - extents[0][i];
+            }
+            float detA = base[0][i0] * base[1][i1] - base[1][i0] * base[0][i1];
+            w = (int) round(abs((tmp[i0] * base[1][i1] - base[1][i0] * tmp[i1]) / detA)) + 1;
+            h = (int) round(abs((tmp[i1] * base[0][i0] - base[0][i1] * tmp[i0]) / detA)) + 1;
+
+            if (w <= 0 || h <= 0) {
+                customOrthoSlicesOverlays[axis] = null;
+                if (!silent) {
+                    fireDataProviderOverlayUpdated(axis);
+                }
+                return;
+            }
+
+            float[][] A = new float[3][3];
+            float[] b = new float[3];
+            float[][] b0 = new float[2][3];
+            A[0][0] = affine[0][0];
+            A[1][0] = affine[0][1];
+            A[2][0] = affine[0][2];
+            A[0][1] = affine[1][0];
+            A[1][1] = affine[1][1];
+            A[2][1] = affine[1][2];
+            A[0][2] = affine[2][0];
+            A[1][2] = affine[2][1];
+            A[2][2] = affine[2][2];
+
+            int component = 0;
+            b0 = new float[2][3];
+            for (int k = 0; k < 3; k++) {
+                b[k] = extents[0][k] - affine[3][k];
+            }
+            tmp = MatrixMath.lsolve3x3(A, b);
+            b0[0] = MatrixMath.lsolve3x3(A, base[0]);
+            b0[1] = MatrixMath.lsolve3x3(A, base[1]);
+
+            ColorSpace colorSpace = ColorSpace.getInstance(ColorSpace.CS_sRGB);
+            int[] nBits = {8, 8, 8, 8};
+            ComponentColorModel colorModel = new ComponentColorModel(colorSpace, nBits, true, true, Transparency.TRANSLUCENT, 0);
+            WritableRaster raster = colorModel.createCompatibleWritableRaster(w, h);
             customOrthoSlicesOverlays[axis] = new BufferedImage(colorModel, raster, false, null);
+            float low = 1;
+            float up = (float) overlayField.getComponent(component).getPreferredMaxValue();
             if (overlayField.getComponent(component) instanceof ByteDataArray)
                 RegularFieldInterpolator.interpolateScalarFieldToSliceColormappedImage(
                         (UnsignedByteLargeArray) overlayField.getComponent(component).getRawArray(),
@@ -2383,9 +2335,9 @@ public class DataProvider implements DataProviderParamsListener
                         dims, tmp, b0, customOrthoSlicesOverlays[axis],
                         overlayColorMapLUT, low, up, params.getSliceFillColor(),
                         w, h, false, 0, 0x77);
-        }
-        if (!silent) {
-            fireDataProviderOverlayUpdated(axis);
+            if (!silent) {
+                fireDataProviderOverlayUpdated(axis);
+            }
         }
 
     }
@@ -2543,33 +2495,4 @@ public class DataProvider implements DataProviderParamsListener
         return out;
     }
 
-    /**
-     * prints the contents of buff2 on buff1 with the given opaque value
-     * starting at position 0, 0.
-     *
-     * @param buff1  buffer
-     * @param buff2  buffer to add to buff1
-     * @param opaque opacity
-     */
-    private void addImage(BufferedImage buff1, BufferedImage buff2, float opaque)
-    {
-        addImage(buff1, buff2, opaque, 0, 0);
-    }
-
-    /**
-     * prints the contents of buff2 on buff1 with the given opaque value.
-     *
-     * @param buff1  buffer
-     * @param buff2  buffer
-     * @param opaque how opaque the second buffer should be drawn
-     * @param x      x position where the second buffer should be drawn
-     * @param y      y position where the second buffer should be drawn
-     */
-    private void addImage(BufferedImage buff1, BufferedImage buff2, float opaque, int x, int y)
-    {
-        Graphics2D g2d = buff1.createGraphics();
-        g2d.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, opaque));
-        g2d.drawImage(buff2, x, y, null);
-        g2d.dispose();
-    }
 }

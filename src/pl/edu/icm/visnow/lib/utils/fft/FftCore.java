@@ -49,11 +49,9 @@ import pl.edu.icm.visnow.system.main.VisNow;
 
 /**
  * @author Piotr Wendykier (piotrw@icm.edu.pl)
- * @author Bartosz Borucki (babor@icm.edu.pl) Warsaw University,
- * Interdisciplinary Centre for Mathematical and Computational Modelling
+ * @author Bartosz Borucki (babor@icm.edu.pl) Warsaw University, Interdisciplinary Centre for Mathematical and Computational Modelling
  */
-public abstract class FftCore
-{
+public abstract class FftCore {
 
     protected FloatLargeArray[] outReal = null;
     protected FloatLargeArray[] outImag = null;
@@ -64,11 +62,9 @@ public abstract class FftCore
     protected boolean complexInput = true;
 
     /**
-     * Creates a new
-     * <code>FftCore</code> object.
+     * Creates a new <code>FftCore</code> object.
      */
-    public FftCore()
-    {
+    public FftCore() {
     }
 
     public abstract void fft_r2c(FloatLargeArray real, FloatLargeArray imag);
@@ -90,11 +86,9 @@ public abstract class FftCore
     public abstract void ifft3(FloatLargeArray real, FloatLargeArray imag, long nx, long ny, long nz);
 
     /**
-     * Runs Fast Fourier Transform calculations on the previously set input
-     * data, with the loaded core
+     * Runs Fast Fourier Transform calculations on the previously set input data, with the loaded core
      */
-    public void calculateFFT(boolean center_origin)
-    {
+    public void calculateFFT(boolean center_origin) {
         if (outReal == null || outImag == null) {
             return;
         }
@@ -147,13 +141,11 @@ public abstract class FftCore
     }
 
     /**
-     * Runs Inverse Fast Fourier Transform calculations on the previously set
-     * input data, with the loaded core
+     * Runs Inverse Fast Fourier Transform calculations on the previously set input data, with the loaded core
      * <p>
      * @param center_origin
      */
-    public void calculateIFFT(boolean center_origin)
-    {
+    public void calculateIFFT(boolean center_origin) {
         if (outReal == null || outImag == null) {
             return;
         }
@@ -189,13 +181,11 @@ public abstract class FftCore
     }
 
     /**
-     * Sets 1D input data for FFT calculations. Dimension is calculated as data
-     * length.
+     * Sets 1D input data for FFT calculations. Dimension is calculated as data length.
      *
      * @param	inData	Input data array.
      */
-    public void setInput(DataArray inData)
-    {
+    public void setInput(DataArray inData) {
         if (inData == null || inData.getVectorLength() > 1) {
             return;
         }
@@ -209,10 +199,9 @@ public abstract class FftCore
      * Sets input data for FFT calculations with given data dimensions.
      *
      * @param	inData	Input data array.
-     * @param	dims	  Data dimensions.
+     * @param	dims	Data dimensions.
      */
-    public void setInput(DataArray inData, long[] dims)
-    {
+    public void setInput(DataArray inData, long[] dims) {
         this.done = false;
         this.outReal = null;
         this.outImag = null;
@@ -272,8 +261,7 @@ public abstract class FftCore
      *
      * @return	A <code>DataArray</code> object.
      */
-    public DataArray getRealOutput()
-    {
+    public DataArray getRealOutput() {
         if (done) {
             if (outReal.length == 1) {
                 return new FloatDataArray(outReal[0], new DataArraySchema("output", DataArrayType.FIELD_DATA_FLOAT, outReal[0].length(), 1, false));
@@ -295,8 +283,7 @@ public abstract class FftCore
      *
      * @return	A <code>DataArray</code> object.
      */
-    public DataArray getImagOutput()
-    {
+    public DataArray getImagOutput() {
         if (done) {
             if (outImag.length == 1) {
                 return new FloatDataArray(outImag[0], new DataArraySchema("output", DataArrayType.FIELD_DATA_FLOAT, outImag[0].length(), 1, false));
@@ -318,8 +305,7 @@ public abstract class FftCore
      *
      * @return	A <code>DataArray</code> object.
      */
-    public DataArray getOutput()
-    {
+    public DataArray getOutput() {
         if (done) {
             if (outImag.length == 1) {
                 return new ComplexDataArray(new ComplexFloatLargeArray(outReal[0], outImag[0]), new DataArraySchema("output", DataArrayType.FIELD_DATA_COMPLEX, outReal[0].length(), 1, false));
@@ -342,35 +328,22 @@ public abstract class FftCore
      *
      * @return	<code>boolean</code> value.
      */
-    public boolean isWorking()
-    {
+    public boolean isWorking() {
         return working;
     }
 
     /**
-     * Static procedure that loads FFT core library. It tries to load the native
-     * FFTW library for the current architecture and OS. If fails it loads the
-     * default Java FFT core.
+     * Static procedure that loads FFT core library. It tries to load the native FFTW library for the current architecture and OS. If fails it loads the default
+     * Java FFT core.
      *
-     * @param large if true, then JLargeArrays are used
-     * @return	<code>FftCore</code> object - instance of ready FFT calculation
-     *         core
+     * @return	<code>FftCore</code> object - instance of ready FFT calculation core
      */
-    public static FftCore loadFftLibrary(boolean large)
-    {
-        if (large) {
-            return new FftJ1Core();
-        } else {
-            if (VisNow.isNativeLibraryLoaded("fftw")) {
-                return new FftwCore();
-            } else {
-                return new FftJ1Core();
-            }
-        }
+    public static FftCore loadFftLibrary() {
+        return new FftJ1Core();
+
     }
 
-    public static float[] circShift_1D(float[] in)
-    {
+    public static float[] circShift_1D(float[] in) {
         int cc = (int) floor(in.length / 2.0);
         float[] out = new float[in.length];
         for (int c = 0; c < in.length - cc; c++) {
@@ -382,8 +355,7 @@ public abstract class FftCore
         return out;
     }
 
-    public static FloatLargeArray circShift_1D(FloatLargeArray in)
-    {
+    public static FloatLargeArray circShift_1D(FloatLargeArray in) {
         long cc = (long) floor(in.length() / 2.0);
         FloatLargeArray out = new FloatLargeArray(in.length());
         for (long c = 0; c < in.length() - cc; c++) {
@@ -395,8 +367,7 @@ public abstract class FftCore
         return out;
     }
 
-    public static float[] inverseCircShift_1D(float[] in)
-    {
+    public static float[] inverseCircShift_1D(float[] in) {
         int cc = (int) floor(in.length / 2.0);
         float[] out = new float[in.length];
         for (int c = 0; c < in.length - cc; c++) {
@@ -408,8 +379,7 @@ public abstract class FftCore
         return out;
     }
 
-    public static FloatLargeArray inverseCircShift_1D(FloatLargeArray in)
-    {
+    public static FloatLargeArray inverseCircShift_1D(FloatLargeArray in) {
         long cc = (long) floor(in.length() / 2.0);
         FloatLargeArray out = new FloatLargeArray(in.length());
         for (long c = 0; c < in.length() - cc; c++) {
@@ -421,8 +391,7 @@ public abstract class FftCore
         return out;
     }
 
-    public static float[] circShift_2D(float[] in, int nx, int ny)
-    {
+    public static float[] circShift_2D(float[] in, int nx, int ny) {
         int cr = (int) floor(ny / 2.0);
         int cc = (int) floor(nx / 2.0);
         float[] out = new float[ny * nx];
@@ -449,8 +418,7 @@ public abstract class FftCore
         return out;
     }
 
-    public static FloatLargeArray circShift_2D(FloatLargeArray in, long nx, long ny)
-    {
+    public static FloatLargeArray circShift_2D(FloatLargeArray in, long nx, long ny) {
         long cr = (long) floor(ny / 2.0);
         long cc = (long) floor(nx / 2.0);
         FloatLargeArray out = new FloatLargeArray(ny * nx);
@@ -477,8 +445,7 @@ public abstract class FftCore
         return out;
     }
 
-    public static float[] inverseCircShift_2D(float[] in, int nx, int ny)
-    {
+    public static float[] inverseCircShift_2D(float[] in, int nx, int ny) {
         int cr = (int) floor(ny / 2.0);
         int cc = (int) floor(nx / 2.0);
         float[] out = new float[ny * nx];
@@ -505,8 +472,7 @@ public abstract class FftCore
         return out;
     }
 
-    public static FloatLargeArray inverseCircShift_2D(FloatLargeArray in, long nx, long ny)
-    {
+    public static FloatLargeArray inverseCircShift_2D(FloatLargeArray in, long nx, long ny) {
         long cr = (long) floor(ny / 2.0);
         long cc = (long) floor(nx / 2.0);
         FloatLargeArray out = new FloatLargeArray(ny * nx);
@@ -533,8 +499,7 @@ public abstract class FftCore
         return out;
     }
 
-    public static float[] circShift_3D(float[] in, int nx, int ny, int nz)
-    {
+    public static float[] circShift_3D(float[] in, int nx, int ny, int nz) {
         int cs = (int) floor(nz / 2.0);
         int cr = (int) floor(ny / 2.0);
         int cc = (int) floor(nx / 2.0);
@@ -606,8 +571,7 @@ public abstract class FftCore
         return out;
     }
 
-    public static FloatLargeArray circShift_3D(FloatLargeArray in, long nx, long ny, long nz)
-    {
+    public static FloatLargeArray circShift_3D(FloatLargeArray in, long nx, long ny, long nz) {
         long cs = (long) floor(nz / 2.0);
         long cr = (long) floor(ny / 2.0);
         long cc = (long) floor(nx / 2.0);
@@ -679,8 +643,7 @@ public abstract class FftCore
         return out;
     }
 
-    public static float[] inverseCircShift_3D(float[] in, int nx, int ny, int nz)
-    {
+    public static float[] inverseCircShift_3D(float[] in, int nx, int ny, int nz) {
         int cs = (int) floor(nz / 2.0);
         int cr = (int) floor(ny / 2.0);
         int cc = (int) floor(nx / 2.0);
@@ -752,8 +715,7 @@ public abstract class FftCore
         return out;
     }
 
-    public static FloatLargeArray inverseCircShift_3D(FloatLargeArray in, long nx, long ny, long nz)
-    {
+    public static FloatLargeArray inverseCircShift_3D(FloatLargeArray in, long nx, long ny, long nz) {
         long cs = (long) floor(nz / 2.0);
         long cr = (long) floor(ny / 2.0);
         long cc = (long) floor(nx / 2.0);

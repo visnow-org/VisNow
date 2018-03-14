@@ -55,18 +55,13 @@ import pl.edu.icm.visnow.lib.basic.viewers.FieldViewer3D.ViewPanels.*;
 import static org.apache.commons.math3.util.FastMath.*;
 import pl.edu.icm.jscic.RegularField;
 import pl.edu.icm.jscic.utils.MatrixMath;
-import pl.edu.icm.visnow.lib.basic.viewers.FieldViewer3D.Segmentation.SegmentationProviderListener;
-import pl.edu.icm.visnow.lib.basic.viewers.FieldViewer3D.Segmentation.SegmentationProviderMorphologyEvent;
-import pl.edu.icm.visnow.lib.basic.viewers.FieldViewer3D.Segmentation.SegmentationProviderParams;
-import pl.edu.icm.visnow.lib.basic.viewers.FieldViewer3D.Segmentation.SegmentationProviderParamsEvent;
-import pl.edu.icm.visnow.lib.utils.painting.PaintingDevices;
 
 /**
  * @author Bartosz Borucki (babor@icm.edu.pl)
  * University of Warsaw, Interdisciplinary Centre
  * for Mathematical and Computational Modelling
  */
-public class FieldViewer3DManager implements DataProviderListener, GlobalParamsListener, ComponentListener, ViewPanelListener, GeometryParamsListener, ChangeListener, SegmentationProviderListener
+public class FieldViewer3DManager implements DataProviderListener, GlobalParamsListener, ComponentListener, ViewPanelListener, GeometryParamsListener, ChangeListener
 {
 
     private ViewsStorage viewsStorage = null;
@@ -75,7 +70,6 @@ public class FieldViewer3DManager implements DataProviderListener, GlobalParamsL
     private GeometryParams geometryParams = null;
     private CalculableParams calculableParams = null;
     private FieldDisplay3DFrame frame = null;
-    private SegmentationProviderParams segmentationParams = null;
 
     public FieldViewer3DManager(ViewsStorage viewsStorage, DataProvider dataProvider, FieldDisplay3DFrame frame)
     {
@@ -1089,15 +1083,6 @@ public class FieldViewer3DManager implements DataProviderListener, GlobalParamsL
 
     private DecimalFormat df = new DecimalFormat("###.###");
 
-    public void setSegmentationParams(SegmentationProviderParams segmentationParams)
-    {
-        if (this.segmentationParams != null)
-            this.segmentationParams.removeSegmentationProviderParamsListener(this);
-        this.segmentationParams = segmentationParams;
-        this.segmentationParams.addSegmentationProviderParamsListener(this);
-
-    }
-
     /**
      * @param geometryParams the geometryParams to set
      */
@@ -1181,9 +1166,6 @@ public class FieldViewer3DManager implements DataProviderListener, GlobalParamsL
                 }
             }
 
-            //            if(selectedPoints != null && selectedPoints.length == 1) {
-            //                viewsStorage.getParams().setSelectedGeometryTool(GeometryToolsStorage.GEOMETRY_TOOL_POINT);
-            //            }
             if (selectedPoints != null && selectedPoints.length >= 1 && geometryParams.isSelectionFollowSlices()) {
                 int[] p = geometryParams.getPoints().get(selectedPoints[0]);
                 if (frame.getParams().getMode() == GlobalParams.MODE_INDEXEDSLICES) {
@@ -1283,7 +1265,6 @@ public class FieldViewer3DManager implements DataProviderListener, GlobalParamsL
             }
             allPoints = null;
 
-            //Vector<PointDescriptor> points = geometryParams.getPointsDescriptors();
             if (points.size() != 3)
                 return;
 
@@ -1313,23 +1294,6 @@ public class FieldViewer3DManager implements DataProviderListener, GlobalParamsL
                 v[i] = v[i] / len;
             }
             dataProviderParams.setCustomPlaneParams(p, v);
-
-//            //-----------------------------              
-//            float[] pOld = dataProviderParams.getCustomOrthoPlanesPoint().clone();
-//            float[][] vvOld = dataProviderParams.getCustomOrthoPlanesVectors().clone();            
-//            float[] pNew = new float[3];
-//            float[][] vvNew = new float[3][3];
-//            
-//            System.arraycopy(p0, 0, pNew, 0, 3);
-//            
-//            
-//            
-//            
-//            dataProviderParams.setCustomOrthoPlanesParams(pNew, vvNew);
-//            if(geometryParams.getInField() != null) {
-//                int[] p0ind = geometryParams.getInField().getIndices(pNew[0], pNew[1], pNew[2]);
-//                geometryParams.setIntersectionPoint(p0ind);                
-//            }
         }
     }
 
@@ -1383,17 +1347,6 @@ public class FieldViewer3DManager implements DataProviderListener, GlobalParamsL
         ViewPanel[] views = viewsStorage.getAllViews();
         for (int i = 0; i < views.length; i++) {
             views[i].setGeometryTool(GeometryToolsStorage.getGeometryTool(viewsStorage.getParams().getSelectedGeometryTool()));
-//            views[i].setPaintingDeviceType(PaintingDevices.getPaintingDeviceType(viewsStorage.getParams().getSelectedPaintingDevice()));
-        }
-    }
-
-    private void updateViewsPaintingDevice()
-    {
-        ViewPanel[] views = viewsStorage.getAllViews();
-        for (int i = 0; i < views.length; i++) {
-//            views[i].setGeometryTool(GeometryToolsStorage.getGeometryTool(viewsStorage.getParams().getSelectedGeometryTool()));
-//            views[i].setPaintingDevice(PaintingDevices.getPaintingDevice(segmentationParams.getPaintingDeviceType()));
-            views[i].setPaintingDevice(segmentationParams.getPaintingDevice());
         }
     }
 
@@ -1481,48 +1434,6 @@ public class FieldViewer3DManager implements DataProviderListener, GlobalParamsL
             }
         }
         return vStr;
-    }
-
-    @Override
-    public void onComponentChanged(SegmentationProviderParamsEvent e)
-    {
-    }
-
-    @Override
-    public void onOverlayColorChanged(SegmentationProviderParamsEvent e)
-    {
-    }
-
-    @Override
-    public void onPaintingDeviceParamsChanged(SegmentationProviderParamsEvent e)
-    {
-        updateViewsPaintingDevice();
-    }
-
-    @Override
-    public void onOverlayInvertChanged(SegmentationProviderParamsEvent e)
-    {
-
-    }
-
-    @Override
-    public void onHistoryChanged(SegmentationProviderParamsEvent e)
-    {
-    }
-
-    @Override
-    public void onMaskedDataChanged(SegmentationProviderParamsEvent e)
-    {
-    }
-
-    @Override
-    public void onCopyChanged(SegmentationProviderParamsEvent e)
-    {
-    }
-
-    @Override
-    public void onCMorphologyChanged(SegmentationProviderMorphologyEvent e)
-    {
     }
 
 }

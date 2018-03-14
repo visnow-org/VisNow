@@ -19,9 +19,6 @@
     </inputs>
 
     <outputs>
-        <output name="outSegmentationField" type="pl.edu.icm.visnow.lib.types.VNRegularField">
-            <description value="Segmented output field"/>
-        </output>
         <output name="outPointsGeometryField" type="pl.edu.icm.visnow.lib.types.VNIrregularField">
             <description value="Output for selected points and connections"/>
             <schema>
