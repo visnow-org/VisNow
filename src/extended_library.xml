@@ -84,6 +84,7 @@
         <core package="pl.edu.icm.visnow.lib.basic.filters.Threshold"/>
         <core package="pl.edu.icm.visnow.lib.basic.filters.Canny"/>
         <core package="pl.edu.icm.visnow.lib.basic.filters.InterpolateToMesh"/>
+        <core package="pl.edu.icm.visnow.lib.basic.filters.TimeToDimension"/>
     </folder>
     <folder name="smoothing and denoising" autohelpfile="pl.edu.icm.visnow.lib.basic.filters.help_folder_smoothing.html" autosort="yes">
         <core package="pl.edu.icm.visnow.lib.basic.filters.SplineInterpolation"/>

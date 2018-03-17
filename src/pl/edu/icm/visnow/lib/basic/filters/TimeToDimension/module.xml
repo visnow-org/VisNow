@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<module name="convert time to coordinate" class="TimeToDimension">
+    <inputs>
+        <input name="inField" type="pl.edu.icm.visnow.lib.types.VNField" modifiers="NECESSARY:TRIGGERING">
+        </input>
+    </inputs>
+    <outputs>
+        <output name="regularOutField" type="pl.edu.icm.visnow.lib.types.VNRegularField">
+        </output>
+        <output name="irregularOutField" type="pl.edu.icm.visnow.lib.types.VNIrregularField">
+        </output>
+        <geometryOutput/>
+    </outputs>    
+    <parameters>
+    </parameters>
+</module>
