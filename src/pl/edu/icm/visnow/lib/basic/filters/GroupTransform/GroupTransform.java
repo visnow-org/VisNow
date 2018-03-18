@@ -87,7 +87,6 @@ public class GroupTransform extends VisualizationModule
         setOutputValue("outObj", new VNGeometryObject(outObj, outObj2DStruct));
         params.addChangeListener(new ChangeListener()
         {
-
             public void stateChanged(ChangeEvent evt)
             {
                 outObj.setTransform(new Transform3D(params.getTransform()));

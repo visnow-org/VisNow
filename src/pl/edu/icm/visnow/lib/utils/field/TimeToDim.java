@@ -105,28 +105,25 @@ public class TimeToDim {
     }
     
     private static FloatLargeArray stackTimeCoords(TimeData timeData, float[] timeMoments, 
-                                                   long nNodes, int dim, float timeScale, float t0)
+                                                   long nNodes, int dim, float scale, float x0)
     {
         int  nSteps = timeMoments.length;
         FloatLargeArray coords = (FloatLargeArray)interpolateTimeDataSeries(timeData, timeMoments);
         long k = dim;
         for (int i = 0; i < nSteps; i++)
             for (long j = 0; j < nNodes; j++, k += 3) 
-                coords.setFloat(k , t0 + timeScale * timeMoments[i]);
+                coords.setFloat(k , x0 + scale * timeMoments[i]);
         return coords;
     }
     
-    private static RegularField regularFieldTimeToCoord(RegularField inField, float timeScale, float t0)
+    private static RegularField regularFieldTimeToCoord(RegularField inField, float[] timeSteps, float scale, float x0)
     {
-        if (inField.getTrueNSpace() < 0 || inField.getTrueNSpace() == 3)
-            return null;
-        float[] timeMoments = collectedTimeSteps(inField);
-        int  nSteps = timeMoments.length;
+        int  nSteps = timeSteps.length;
         long nNodes = inField.getNNodes();
         int[] inDims = inField.getDims();
         int[] dims = new int[inDims.length + 1];
         System.arraycopy(inDims, 0, dims, 0, inDims.length);
-        dims[inDims.length] = timeMoments.length;
+        dims[inDims.length] = timeSteps.length;
         RegularField outField = new RegularField(dims);
         FloatLargeArray outoords;
         if (!inField.hasCoords()) {
@@ -136,16 +133,54 @@ public class TimeToDim {
             for (int i = 0; i < nSteps; i++) {
                 LargeArrayUtils.arraycopy(inCoords, 0, outoords, i * inCoords.length(), inCoords.length());
                 for (long j = 0; j < nNodes; j++, k += 3) 
-                    outoords.setFloat(k , t0 + timeScale * timeMoments[i]);
+                    outoords.setFloat(k , x0 + scale * timeSteps[i]);
             }
         }
         else 
-            outoords = stackTimeCoords(inField.getCoords(), timeMoments, nNodes, inDims.length, timeScale, t0);
-        outField.setCoords(outoords, t0);
+            outoords = stackTimeCoords(inField.getCoords(), timeSteps, nNodes, inDims.length, scale, x0);
+        outField.setCoords(outoords, x0);
         if (inField.hasMask())
-            outField.setMask((LogicLargeArray)interpolateTimeDataSeries(inField.getMask(), timeMoments), t0);
+            outField.setMask((LogicLargeArray)interpolateTimeDataSeries(inField.getMask(), timeSteps), x0);
         for (DataArray component : inField.getComponents()) 
-            outField.addComponent(interpolateDataArrayTimeDataToArray(component, timeMoments));
+            outField.addComponent(interpolateDataArrayTimeDataToArray(component, timeSteps));
+        return outField;
+    }
+    
+    private static RegularField regularFieldTimeToCoord(RegularField inField, int nSteps, float coordMin, float coordMax)
+    {
+        float t0 = inField.getStartTime();
+        float t1 = inField.getEndTime();
+        float[] timeSteps = new float[nSteps];
+        for (int i = 0; i < timeSteps.length; i++)
+            timeSteps[i] = t0 + i * (t1 - t0) / (nSteps - 1);
+        long nNodes = inField.getNNodes();
+        int[] inDims = inField.getDims();
+        int k = inDims.length;
+        int[] dims = new int[inDims.length + 1];
+        System.arraycopy(inDims, 0, dims, 0, inDims.length);
+        dims[inDims.length] = timeSteps.length;
+        RegularField outField = new RegularField(dims);
+        FloatLargeArray outoords;
+        if (!inField.hasCoords()) {
+            float[][] inAffine = inField.getAffine();
+            float[][] outAffine = new float[4][3];
+            for (int i = 0; i < 4; i++)
+                System.arraycopy(inAffine[i], 0, outAffine[i], 0, 3);
+            inAffine[3][k] = coordMin;
+            for (int i = 0; i < 3; i++)
+                outAffine[k][i] = 0;
+            outAffine[k][k] = (coordMax - coordMin) / (nSteps - 1);
+            outField.setAffine(outAffine);
+        }
+        else {
+            outoords = stackTimeCoords(inField.getCoords(), timeSteps, nNodes, k, 
+                                      (coordMax - coordMin) / (t1 - t0), coordMin);
+            outField.setCoords(outoords, 0);
+        }
+        if (inField.hasMask())
+            outField.setMask((LogicLargeArray)interpolateTimeDataSeries(inField.getMask(), timeSteps), 0);
+        for (DataArray component : inField.getComponents()) 
+            outField.addComponent(interpolateDataArrayTimeDataToArray(component, timeSteps));
         return outField;
     }
     
@@ -191,18 +226,15 @@ public class TimeToDim {
         return outCA;
     }
     
-    private static IrregularField irregularFieldTimeToCoord(IrregularField inField, float timeScale, float t0)
+    private static IrregularField irregularFieldTimeToCoord(IrregularField inField, float[] timeSteps, float scale, float x0)
     {
-        int nSpace = inField.getTrueNSpace();
-        if (nSpace < 0 || nSpace == 3)
-            return null;
-        float[] timeMoments = collectedTimeSteps(inField);
-        int  nSteps = timeMoments.length;
+        int  nSteps = timeSteps.length;
         long nNodes = inField.getNNodes();
+        int nSpace = inField.getTrueNSpace();
         IrregularField outField = new IrregularField(nSteps * nNodes);
-        outField.setCoords(stackTimeCoords(inField.getCoords(), timeMoments, nNodes, nSpace, timeScale, t0), 0);
+        outField.setCoords(stackTimeCoords(inField.getCoords(), timeSteps, nNodes, nSpace, scale, x0), 0);
         for (DataArray component : inField.getComponents()) 
-            outField.addComponent(interpolateDataArrayTimeDataToArray(component, timeMoments));
+            outField.addComponent(interpolateDataArrayTimeDataToArray(component, timeSteps));
         for (CellSet cellSet : inField.getCellSets()) {
             CellSet outCellSet = new CellSet(cellSet.getName());
             for (CellArray cellArray : cellSet.getCellArrays()) {
@@ -215,12 +247,39 @@ public class TimeToDim {
         return outField;
     }
     
-    public static Field fieldTimeToCoord(Field inField, float timeScale, float t0)
+    public static Field fieldTimeToCoord(Field inField, float coordmin, float coordmax)
     {
+        float t0 = inField.getStartTime();
+        float t1 = inField.getEndTime();
+        if (t0 == t1)
+            return inField;
+        int nSpace = inField.getTrueNSpace();
+        if (nSpace < 0 || nSpace == 3)
+            return null;
+        float[] timeSteps = collectedTimeSteps(inField);
         if (inField instanceof RegularField)
-            return regularFieldTimeToCoord((RegularField)inField, timeScale, t0);
+            return regularFieldTimeToCoord((RegularField)inField, timeSteps, (coordmax - coordmin) / (t1 - t0), coordmin);
         else
-            return irregularFieldTimeToCoord((IrregularField)inField, timeScale, t0);
+            return irregularFieldTimeToCoord((IrregularField)inField, timeSteps, (coordmax - coordmin) / (t1 - t0), coordmin);
+    }
+    
+    public static Field fieldTimeToCoord(Field inField, int nSteps, float coordmin, float coordmax)
+    {
+        float t0 = inField.getStartTime();
+        float t1 = inField.getEndTime();
+        if (t0 == t1)
+            return inField;
+        int nSpace = inField.getTrueNSpace();
+        if (nSpace < 0 || nSpace == 3 || nSteps <= 1)
+            return null;
+        if (inField instanceof RegularField)
+            return regularFieldTimeToCoord((RegularField)inField, nSteps, coordmin, coordmax);
+        else {
+            float[] timeSteps = new float[nSteps];
+            for (int i = 0; i < timeSteps.length; i++)
+                timeSteps[i] = t0 + i * (t1 - t0) / (nSteps - 1);
+            return irregularFieldTimeToCoord((IrregularField)inField, timeSteps, (coordmax - coordmin) / (t1 - t0), coordmin);
+        }
     }
 
 }

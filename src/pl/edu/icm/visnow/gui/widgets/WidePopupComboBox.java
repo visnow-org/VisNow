@@ -45,6 +45,7 @@ import java.awt.FontMetrics;
 import java.awt.Rectangle;
 import java.awt.event.ComponentAdapter;
 import java.awt.event.ComponentEvent;
+import javax.swing.ComboBoxModel;
 import javax.swing.JList;
 import javax.swing.plaf.basic.BasicComboPopup;
 import javax.swing.plaf.basic.ComboPopup;
@@ -54,7 +55,14 @@ import pl.edu.icm.visnow.lib.utils.SwingInstancer;
 
 public class WidePopupComboBox extends ComboBox
 {
+
     final private WidePopupComboBoxUI steppedComboBoxNewUI;
+
+    @Override
+    public void updatePopupWidth()
+    {
+        steppedComboBoxNewUI.updatePopupWidth();
+    }
 
     public WidePopupComboBox()
     {
@@ -73,13 +81,15 @@ public class WidePopupComboBox extends ComboBox
 
     public void componentResized(ComponentEvent e)
     {
-                steppedComboBoxNewUI.updatePopupWidth();
+        steppedComboBoxNewUI.updatePopupWidth();
     }
 }
 
 class WidePopupComboBoxUI extends MetalComboBoxUI
 {
+
     private int popupWidth;
+
     protected void updatePopupWidth()
     {
 
@@ -87,43 +97,37 @@ class WidePopupComboBoxUI extends MetalComboBoxUI
         {
             @Override
             public void run()
-            {                                    
+            {
+                popupWidth = 50;
+                ComboBoxModel model = comboBox.getModel();
+                if (model == null)
+                    return;
                 if (comboBox.getRenderer() != null &&
-                        comboBox.getModel() != null &&
-                        (comboBox.getUI() instanceof WidePopupComboBoxUI)) {
-
+                    comboBox.getUI() instanceof WidePopupComboBoxUI) {
                     JList list = ((WidePopupComboBoxUI) comboBox.getUI()).createPopup().getList();
-
                     popupWidth = 10;
-                    for (int i = 0; i < comboBox.getModel().getSize(); i++) {
-                        int w = comboBox.getRenderer().getListCellRendererComponent(
-                                list, comboBox.getModel().getElementAt(i),
-                                i, true, true).getPreferredSize().width;
-                        if (w > popupWidth) popupWidth = w;
-                    }
-                    popupWidth += 25;
+                    for (int i = 0; i < model.getSize(); i++) 
+                        popupWidth = 
+                                Math.max(popupWidth, 
+                                         comboBox.getRenderer().
+                                         getListCellRendererComponent(list, model.getElementAt(i), i, true, true).
+                                         getPreferredSize().width);
+                    popupWidth += 15;
 
-                } else {
-                    if (comboBox.getFont() != null) {
-                        FontMetrics fm = comboBox.getFontMetrics(comboBox.getFont());
-                        if (fm == null) {
-                            return;
-                        }
-                        popupWidth = 10;
-                        for (int i = 0; i < comboBox.getModel().getSize(); i++)
-                            if (comboBox.getModel() != null && comboBox.getModel().getElementAt(i) != null) {
-                                int w = fm.stringWidth(comboBox.getModel().getElementAt(i).toString());
-                                if (w > popupWidth) popupWidth = w;
-                            }
-
-                        popupWidth += 80;
-                    }
+                } 
+                else if (comboBox.getFont() != null) {
+                    FontMetrics fm = comboBox.getFontMetrics(comboBox.getFont());
+                    if (fm == null)
+                        return;
+                    popupWidth = 10;
+                    for (int i = 0; i < model.getSize(); i++)
+                        if (model.getElementAt(i) != null)
+                            popupWidth = Math.max(popupWidth, fm.stringWidth(model.getElementAt(i).toString()));
+                    popupWidth += 15;
                 }
-
                 popupWidth = Math.max(popupWidth, comboBox.getWidth());
             }
         });
-
     }
 
     public Dimension getPopupSize()
@@ -134,7 +138,7 @@ class WidePopupComboBoxUI extends MetalComboBoxUI
         }
         return new Dimension(popupWidth, size.height);
     }
-    
+
     @Override
     protected ComboPopup createPopup()
     {
@@ -144,9 +148,9 @@ class WidePopupComboBoxUI extends MetalComboBoxUI
             {
                 Dimension popupSize = getPopupSize();
                 popupSize.setSize(popupSize.width,
-                                  getPopupHeightForRowCount(comboBox.getMaximumRowCount()));
+                        getPopupHeightForRowCount(comboBox.getMaximumRowCount()));
                 Rectangle popupBounds = computePopupBounds(0,
-                                                           comboBox.getBounds().height, popupSize.width, popupSize.height);
+                        comboBox.getBounds().height, popupSize.width, popupSize.height);
                 scroller.setMaximumSize(popupBounds.getSize());
                 scroller.setPreferredSize(popupBounds.getSize());
                 scroller.setMinimumSize(popupBounds.getSize());

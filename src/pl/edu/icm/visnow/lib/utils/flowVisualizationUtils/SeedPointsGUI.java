@@ -232,7 +232,7 @@ public class SeedPointsGUI extends javax.swing.JPanel
             .addGap(0, 0, Short.MAX_VALUE)
         );
         jPanel5Layout.setVerticalGroup(jPanel5Layout.createParallelGroup(GroupLayout.Alignment.LEADING)
-            .addGap(0, 155, Short.MAX_VALUE)
+            .addGap(0, 416, Short.MAX_VALUE)
         );
 
         gridBagConstraints = new GridBagConstraints();
@@ -243,7 +243,7 @@ public class SeedPointsGUI extends javax.swing.JPanel
         add(jPanel5, gridBagConstraints);
 
         selectorPanel.setBorder(BorderFactory.createEtchedBorder());
-        selectorPanel.setMinimumSize(new Dimension(187, 430));
+        selectorPanel.setMinimumSize(new Dimension(187, 150));
         selectorPanel.setOpaque(false);
         selectorPanel.setPreferredSize(new Dimension(307, 470));
         selectorPanel.setRequestFocusEnabled(false);
@@ -381,10 +381,10 @@ public class SeedPointsGUI extends javax.swing.JPanel
         GroupLayout jPanel1Layout = new GroupLayout(jPanel1);
         jPanel1.setLayout(jPanel1Layout);
         jPanel1Layout.setHorizontalGroup(jPanel1Layout.createParallelGroup(GroupLayout.Alignment.LEADING)
-            .addGap(0, 328, Short.MAX_VALUE)
+            .addGap(0, 0, Short.MAX_VALUE)
         );
         jPanel1Layout.setVerticalGroup(jPanel1Layout.createParallelGroup(GroupLayout.Alignment.LEADING)
-            .addGap(0, 220, Short.MAX_VALUE)
+            .addGap(0, 0, Short.MAX_VALUE)
         );
 
         gridBagConstraints = new GridBagConstraints();
@@ -470,7 +470,7 @@ public class SeedPointsGUI extends javax.swing.JPanel
             .addGap(0, 328, Short.MAX_VALUE)
         );
         jPanel4Layout.setVerticalGroup(jPanel4Layout.createParallelGroup(GroupLayout.Alignment.LEADING)
-            .addGap(0, 342, Short.MAX_VALUE)
+            .addGap(0, 57, Short.MAX_VALUE)
         );
 
         gridBagConstraints = new GridBagConstraints();
@@ -552,7 +552,7 @@ public class SeedPointsGUI extends javax.swing.JPanel
             .addGap(0, 288, Short.MAX_VALUE)
         );
         jPanel2Layout.setVerticalGroup(jPanel2Layout.createParallelGroup(GroupLayout.Alignment.LEADING)
-            .addGap(0, 95, Short.MAX_VALUE)
+            .addGap(0, 20, Short.MAX_VALUE)
         );
 
         gridBagConstraints = new GridBagConstraints();
@@ -572,7 +572,7 @@ public class SeedPointsGUI extends javax.swing.JPanel
             .addGap(0, 332, Short.MAX_VALUE)
         );
         nullPanelLayout.setVerticalGroup(nullPanelLayout.createParallelGroup(GroupLayout.Alignment.LEADING)
-            .addGap(0, 426, Short.MAX_VALUE)
+            .addGap(0, 146, Short.MAX_VALUE)
         );
 
         selectorPanel.add(nullPanel, "null card");
@@ -788,29 +788,43 @@ public class SeedPointsGUI extends javax.swing.JPanel
             planeButton.setVisible(false);
         }
         planarSliceButton.setVisible(selectedFieldTrueDim > 2);
-//        pointButton.setSelected(seedParams.getSelectionType() == SeedPointsSelection.POINT);
         wholeFieldButton.setSelected(seedParams.getSelectionType() == SeedPointsSelection.WHOLE);
         CardLayout cl = (CardLayout)selectorPanel.getLayout();
+        int selPanelHeight = 10;
         switch (seedParams.getSelectionType()) {
         case POINT:
             cl.show(selectorPanel, "point card");
+            selPanelHeight =  195;
             break;
         case LINE_SLICE:
             cl.show(selectorPanel, "line slice card");
+            selPanelHeight = 130;
             break;
         case PLANE_SLICE:
             cl.show(selectorPanel, "plane slice card");
+            selPanelHeight = 85;
             break;
         case PLANAR_SLICE:
             cl.show(selectorPanel, "planar slice card");
+            selPanelHeight =  390;
             break;
         case LINEAR_SLICE:
             cl.show(selectorPanel, "linear slice card");
+            selPanelHeight = 340;
             break;
         case WHOLE:
             cl.show(selectorPanel, "null card");
+            selPanelHeight = 10;
             break;
         }
+        Dimension size = new Dimension(180, selPanelHeight);
+        selectorPanel.setMinimumSize(size);
+        selectorPanel.setMaximumSize(size);
+        selectorPanel.setPreferredSize(size);
+        Dimension panelSize = new Dimension(180, selPanelHeight + 150);
+        setMinimumSize(panelSize);
+        setMaximumSize(panelSize);
+        setPreferredSize(panelSize);
     }
     
     public void updateFromParams()

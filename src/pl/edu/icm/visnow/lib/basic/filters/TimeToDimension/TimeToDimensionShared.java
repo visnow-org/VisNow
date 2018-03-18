@@ -52,10 +52,14 @@ public class TimeToDimensionShared
     static final ParameterName<Float> TIME_COORD_MIN = new ParameterName("time coord min");
 
     static final ParameterName<Float> TIME_COORD_MAX = new ParameterName("time coord max");
-    //rank of field: 1, 2, or 3
+
+    static final ParameterName<Boolean> REGULAR = new ParameterName("regular");
+    
+    static final ParameterName<Integer> N_TIMESTEPS = new ParameterName("n timesteps");
+    
     static final ParameterName<Float> META_RADIUS = new ParameterName("META radius");
-    //rank of field: 1, 2, or 3
+    
     static final ParameterName<Float> META_T_MIN = new ParameterName("META t min");
-    //rank of field: 1, 2, or 3
+    
     static final ParameterName<Float> META_T_MAX = new ParameterName("META t max");
 }

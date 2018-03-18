@@ -101,6 +101,8 @@ public class TimeToDimension extends OutFieldVisualizationModule
         return new Parameter[]{
             new Parameter<>(TIME_COORD_MIN, 0f),
             new Parameter<>(TIME_COORD_MAX, 1f),
+            new Parameter<>(REGULAR, false),
+            new Parameter<>(N_TIMESTEPS, 50),
             new Parameter<>(META_T_MIN, 0f),
             new Parameter<>(META_T_MAX, 1f),
             new Parameter<>(META_RADIUS, 1f)
@@ -129,39 +131,36 @@ public class TimeToDimension extends OutFieldVisualizationModule
     public void onActive()
     {
         LOGGER.debug("fromVNA: " + isFromVNA());
-        
+
         if (getInputFirstValue("inField") != null) {
             in = ((VNField) getInputFirstValue("inField")).getField();
             if (in == null)
                 return;
             if (in != inField) {
-                    inField = in;
-                if (inField.getStartTime() == inField.getEndTime()) 
+                inField = in;
+                if (inField.getStartTime() == inField.getEndTime())
                     outField = inField.cloneShallow();
                 else {
-
-                    Parameters p;
-                    synchronized (parameters) {
-                        validateParamsAndSetSmart(false);
-                        p = parameters.getReadOnlyClone();
-                    }
-                    notifyGUIs(p, false, false);
+                    validateParamsAndSetSmart(false);
+                    notifyGUIs(parameters, false, false);
                 }
-                outField = TimeToDim.fieldTimeToCoord(inField, 
-                                                     (parameters.get(TIME_COORD_MAX) - parameters.get(TIME_COORD_MIN)) /
-                                                     (inField.getEndTime() - inField.getStartTime()), 
-                                                     parameters.get(TIME_COORD_MAX));
-                if (outField instanceof RegularField) {
-                    setOutputValue("regularOutField", new VNRegularField((RegularField)outField));
-                    setOutputValue("irregularOutField", null);
-                }
-                else {
-                    setOutputValue("irregularOutField", new VNIrregularField((IrregularField)outField));
-                    setOutputValue("regularOutField", null);
-                }
-                prepareOutputGeometry();
-                show();
             }
+            if (parameters.get(REGULAR))
+                outField = TimeToDim.fieldTimeToCoord(inField, parameters.get(N_TIMESTEPS),
+                                                               parameters.get(TIME_COORD_MIN),
+                                                               parameters.get(TIME_COORD_MAX));
+            else
+                outField = TimeToDim.fieldTimeToCoord(inField, parameters.get(TIME_COORD_MIN),
+                                                               parameters.get(TIME_COORD_MAX));
+            if (outField instanceof RegularField) {
+                setOutputValue("regularOutField", new VNRegularField((RegularField) outField));
+                setOutputValue("irregularOutField", null);
+            } else {
+                setOutputValue("irregularOutField", new VNIrregularField((IrregularField) outField));
+                setOutputValue("regularOutField", null);
+            }
+            prepareOutputGeometry();
+            show();
         }
     }
 }
