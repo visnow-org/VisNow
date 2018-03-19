@@ -108,17 +108,17 @@ public class GraphDisplay extends ProbeDisplay
         {
         gr.setTransform(new AffineTransform());
         gr.setStroke(new BasicStroke(graphParams.getLineWidth()));
-        gr.setColor(selected ? Color.RED : graphParams.getColor());
         int[] tmp = new int[2];
         ltw.transformPt(center, tmp);
+        graph.setOrig(screenHandle[0] + probeOffset[0], screenHandle[1] - probeOffset[1]);
+        graph.prepareGraph(gr, width, height);
+        graph.draw2D(gr, ltw, width, height);
+        gr.setColor(selected ? Color.RED : graph.getForegroundColor());
         gr.drawLine(tmp[0] - 3, tmp[1], tmp[0] + 3, tmp[1]);
         gr.drawLine(tmp[0], tmp[1] - 3, tmp[0], tmp[1] + 3);
         gr.drawLine(screenHandle[0] + probeOffset[0], screenHandle[1] - probeOffset[1], 
                     screenHandle[0],                  screenHandle[1]);
         gr.setColor(graphParams.getColor());
-        graph.setOrig(screenHandle[0] + probeOffset[0], screenHandle[1] - probeOffset[1]);
-        graph.prepareGraph(gr, width, height);
-        graph.draw2D(gr, ltw, width, height);
         int[] graphRect = graph.getBackgroundDims();
         ixmin = graphRect[0];
         iymin = graphRect[1];
@@ -134,7 +134,6 @@ public class GraphDisplay extends ProbeDisplay
         graph.setOrig(ix, iy);
         graph.prepareGraph(gr, width, height);
         gr.setStroke(new BasicStroke(graphParams.getLineWidth()));
-        gr.setColor(selected ? Color.RED : graphParams.getColor());
         int[] graphRect = graph.getBackgroundDims();
         switch (probesPosition) {
             case TOP:
@@ -154,6 +153,13 @@ public class GraphDisplay extends ProbeDisplay
                 anchorY = graphRect[1] + graphRect[3] / 2;
                 break;
         }
+        int[] tmp = new int[2];
+        ltw.transformPt(center, tmp);
+        gr.drawLine(tmp[0] - 5, tmp[1], tmp[0] + 5, tmp[1]);
+        gr.drawLine(tmp[0], tmp[1] - 5, tmp[0], tmp[1] + 5);
+        graph.setOrig(ix, iy);
+        graph.draw2D(gr, ltw, width, height);
+        gr.setColor(selected ? Color.RED : graph.getForegroundColor());
         if (pointerLine)
             gr.drawLine(anchorX, anchorY, screenHandle[0], screenHandle[1]);
         else {
@@ -161,13 +167,7 @@ public class GraphDisplay extends ProbeDisplay
             gr.drawString(""+index, anchorX - 10, anchorY + 18);
             gr.drawString(""+index, screenHandle[0], screenHandle[1]);
         }
-        int[] tmp = new int[2];
-        ltw.transformPt(center, tmp);
-        gr.drawLine(tmp[0] - 5, tmp[1], tmp[0] + 5, tmp[1]);
-        gr.drawLine(tmp[0], tmp[1] - 5, tmp[0], tmp[1] + 5);
         gr.setColor(graphParams.getColor());
-        graph.setOrig(ix, iy);
-        graph.draw2D(gr, ltw, width, height);
         ixmin = graphRect[0];
         iymin = graphRect[1];
         ixmax = graphRect[0] + graphRect[2];

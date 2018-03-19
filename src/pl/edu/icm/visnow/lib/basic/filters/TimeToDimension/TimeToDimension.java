@@ -39,6 +39,7 @@
 //</editor-fold>
 package pl.edu.icm.visnow.lib.basic.filters.TimeToDimension;
 
+import java.util.Arrays;
 import org.apache.log4j.Logger;
 import pl.edu.icm.jscic.Field;
 import pl.edu.icm.jscic.IrregularField;
@@ -48,7 +49,6 @@ import pl.edu.icm.visnow.engine.core.OutputEgg;
 import pl.edu.icm.visnow.engine.core.Parameter;
 import pl.edu.icm.visnow.engine.core.ParameterChangeListener;
 import pl.edu.icm.visnow.engine.core.ParameterProxy;
-import pl.edu.icm.visnow.engine.core.Parameters;
 import static pl.edu.icm.visnow.lib.basic.filters.TimeToDimension.TimeToDimensionShared.*;
 import pl.edu.icm.visnow.lib.templates.visualization.modules.OutFieldVisualizationModule;
 import pl.edu.icm.visnow.lib.types.VNField;
@@ -131,15 +131,48 @@ public class TimeToDimension extends OutFieldVisualizationModule
     public void onActive()
     {
         LOGGER.debug("fromVNA: " + isFromVNA());
-
+        float[][] affine = null;
+        float[][] effectiveAffine = new float[4][3];
         if (getInputFirstValue("inField") != null) {
             in = ((VNField) getInputFirstValue("inField")).getField();
             if (in == null)
                 return;
             if (in != inField) {
-                inField = in;
-                if (inField.getStartTime() == inField.getEndTime())
+                if (in.getTrueNSpace() == 3) {
+                    computeUI.setReasonForRejectionText("<html>Field is essentially 3-dimensional<p>no free dimension to map the time</html>");
+                    return;
+                }
+                inField = in.cloneShallow();
+                if (inField.getStartTime() == inField.getEndTime()) {
+                    computeUI.setReasonForRejectionText("<html>Field is time invariant<p>no action will be done</html>");
                     outField = inField.cloneShallow();
+                }
+                else if (!in.hasCoords() && in.getTrueNSpace() == -1) {
+                    computeUI.setReasonForRejectionText("<html>Field is affine but out of xy plane<p>It will be rotated to this planee</html>");
+                    affine = ((RegularField)in).getAffine();
+                    for (int i = 0; i < affine.length; i++)
+                        Arrays.fill(effectiveAffine[i], 0);
+                    switch (((RegularField)in).getDimNum()) {
+                    case 1:
+                        effectiveAffine[0][0] = (float)Math.sqrt(affine[0][0] * affine[0][0] +
+                                                                 affine[0][1] * affine[0][1] +
+                                                                 affine[0][2] * affine[0][2]);
+                    case 2:
+                        float t = 0, c = 0, u = 0;
+                        for (int i = 0; i < 3; i++) {
+                            t += affine[0][i] * affine[0][i]; 
+                            c += affine[0][i] * affine[1][i];
+                            u += affine[1][i] * affine[1][i];
+                        }
+                        t = (float)Math.sqrt(t);
+                        u = (float)Math.sqrt(u);
+                        c /= t * u;
+                        effectiveAffine[0][0] = t;
+                        effectiveAffine[1][1] = c * u;
+                        effectiveAffine[1][1] = (float)Math.sqrt(1 - c * c) * u;
+                    }
+                }
+                
                 else {
                     validateParamsAndSetSmart(false);
                     notifyGUIs(parameters, false, false);

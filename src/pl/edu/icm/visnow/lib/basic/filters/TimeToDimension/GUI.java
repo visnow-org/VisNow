@@ -39,7 +39,8 @@
 //</editor-fold>
 package pl.edu.icm.visnow.lib.basic.filters.TimeToDimension;
 
-import java.awt.Checkbox;
+import java.awt.Color;
+import java.awt.Dimension;
 import java.awt.Font;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
@@ -51,7 +52,7 @@ import javax.swing.GroupLayout;
 import javax.swing.JCheckBox;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
-import javax.swing.SwingUtilities;
+import javax.swing.SwingConstants;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
 import pl.edu.icm.visnow.engine.core.ParameterProxy;
@@ -109,21 +110,22 @@ public class GUI extends javax.swing.JPanel
         timeCoordRangeSlider = new ExtendedFloatSubRangeSlider();
         nStepsSlider = new EnhancedIntSlider();
         regularBox = new JCheckBox();
+        rejectionTextLabel = new JLabel();
 
         setLayout(new GridBagLayout());
 
         GroupLayout jPanel1Layout = new GroupLayout(jPanel1);
         jPanel1.setLayout(jPanel1Layout);
         jPanel1Layout.setHorizontalGroup(jPanel1Layout.createParallelGroup(GroupLayout.Alignment.LEADING)
-            .addGap(0, 340, Short.MAX_VALUE)
+            .addGap(0, 0, Short.MAX_VALUE)
         );
         jPanel1Layout.setVerticalGroup(jPanel1Layout.createParallelGroup(GroupLayout.Alignment.LEADING)
-            .addGap(0, 69, Short.MAX_VALUE)
+            .addGap(0, 0, Short.MAX_VALUE)
         );
 
         gridBagConstraints = new GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 6;
+        gridBagConstraints.gridy = 7;
         gridBagConstraints.gridwidth = 2;
         gridBagConstraints.fill = GridBagConstraints.BOTH;
         gridBagConstraints.anchor = GridBagConstraints.LINE_START;
@@ -134,14 +136,17 @@ public class GUI extends javax.swing.JPanel
         jLabel7.setFont(new Font("Dialog", 1, 14)); // NOI18N
         jLabel7.setText("Field time range");
         gridBagConstraints = new GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 1;
         gridBagConstraints.gridwidth = 2;
+        gridBagConstraints.insets = new Insets(4, 0, 4, 0);
         add(jLabel7, gridBagConstraints);
 
         tMinLabel.setFont(new Font("Dialog", 0, 14)); // NOI18N
         tMinLabel.setText("tmin ");
         gridBagConstraints = new GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 1;
+        gridBagConstraints.gridy = 2;
         gridBagConstraints.weightx = 1.0;
         add(tMinLabel, gridBagConstraints);
 
@@ -149,15 +154,15 @@ public class GUI extends javax.swing.JPanel
         tMaxLabel.setText("tmax");
         gridBagConstraints = new GridBagConstraints();
         gridBagConstraints.gridx = 1;
-        gridBagConstraints.gridy = 1;
+        gridBagConstraints.gridy = 2;
         gridBagConstraints.weightx = 1.0;
         add(tMaxLabel, gridBagConstraints);
 
-        jLabel5.setFont(new Font("Dialog", 1, 14)); // NOI18N
-        jLabel5.setText("time coordinate geometric range");
+        jLabel5.setHorizontalAlignment(SwingConstants.CENTER);
+        jLabel5.setText("<html>time coordinate geometric range<p>in % of original field extents</html>");
         gridBagConstraints = new GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 2;
+        gridBagConstraints.gridy = 3;
         gridBagConstraints.gridwidth = 2;
         gridBagConstraints.insets = new Insets(24, 0, 0, 0);
         add(jLabel5, gridBagConstraints);
@@ -172,7 +177,7 @@ public class GUI extends javax.swing.JPanel
         });
         gridBagConstraints = new GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 3;
+        gridBagConstraints.gridy = 4;
         gridBagConstraints.gridwidth = 2;
         gridBagConstraints.fill = GridBagConstraints.HORIZONTAL;
         add(timeCoordRangeSlider, gridBagConstraints);
@@ -190,12 +195,11 @@ public class GUI extends javax.swing.JPanel
         });
         gridBagConstraints = new GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 5;
+        gridBagConstraints.gridy = 6;
         gridBagConstraints.gridwidth = 2;
         gridBagConstraints.fill = GridBagConstraints.HORIZONTAL;
         add(nStepsSlider, gridBagConstraints);
 
-        regularBox.setFont(new Font("Dialog", 0, 14)); // NOI18N
         regularBox.setText("regularly spaced time coordinates");
         regularBox.addActionListener(new ActionListener()
         {
@@ -206,11 +210,22 @@ public class GUI extends javax.swing.JPanel
         });
         gridBagConstraints = new GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 4;
+        gridBagConstraints.gridy = 5;
         gridBagConstraints.gridwidth = 2;
         gridBagConstraints.fill = GridBagConstraints.HORIZONTAL;
         gridBagConstraints.insets = new Insets(12, 3, 3, 0);
         add(regularBox, gridBagConstraints);
+
+        rejectionTextLabel.setForeground(new Color(153, 0, 51));
+        rejectionTextLabel.setMaximumSize(new Dimension(300, 50));
+        rejectionTextLabel.setMinimumSize(new Dimension(150, 30));
+        rejectionTextLabel.setPreferredSize(new Dimension(200, 40));
+        gridBagConstraints = new GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 0;
+        gridBagConstraints.gridwidth = 2;
+        gridBagConstraints.fill = GridBagConstraints.HORIZONTAL;
+        add(rejectionTextLabel, gridBagConstraints);
     }// </editor-fold>//GEN-END:initComponents
 
     private void timeCoordRangeSliderStateChanged(ChangeEvent evt)//GEN-FIRST:event_timeCoordRangeSliderStateChanged
@@ -231,6 +246,10 @@ public class GUI extends javax.swing.JPanel
         nStepsSlider.setEnabled(regularBox.isSelected());
     }//GEN-LAST:event_regularBoxActionPerformed
 
+    public void setReasonForRejectionText(String txt)
+    {
+        rejectionTextLabel.setText(txt);
+    }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private JLabel jLabel5;
@@ -238,6 +257,7 @@ public class GUI extends javax.swing.JPanel
     private JPanel jPanel1;
     private EnhancedIntSlider nStepsSlider;
     private JCheckBox regularBox;
+    private JLabel rejectionTextLabel;
     private JLabel tMaxLabel;
     private JLabel tMinLabel;
     private ExtendedFloatSubRangeSlider timeCoordRangeSlider;

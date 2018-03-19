@@ -116,7 +116,7 @@ public class GraphWorld  extends Geometry2D {
     
     protected float physYMin = 0, physYMax = 10;
     protected Color bgr = Color.BLACK;
-    protected Color fgr = Color.LIGHT_GRAY;
+    protected Color foregroundColor = Color.LIGHT_GRAY;
     protected Color[] graphColors;
     protected Stroke[] graphStrokes;
     protected String[] valueNames = {""};
@@ -462,7 +462,7 @@ public class GraphWorld  extends Geometry2D {
         }
         if (params.drawFrame()) {
             gr.setStroke(new BasicStroke(params.getLineWidth()));
-            gr.setColor(fgr);
+            gr.setColor(foregroundColor);
             gr.drawRect(graphAreaX, graphAreaY, graphAreaWidth, graphAreaHeight);
         }
         if (params.getTitle() != null && !params.getTitle().isEmpty() && params.isTitleInFrame() && params.vertical()) {
@@ -518,10 +518,10 @@ public class GraphWorld  extends Geometry2D {
     public void drawColorLegend(int ix, int iy)
     {
         if (params.colorAuto())
-            fgr = isDark(params.getEffectiweBgrColor()) ? Color.LIGHT_GRAY : Color.DARK_GRAY;
+            foregroundColor = isDark(params.getEffectiweBgrColor()) ? Color.LIGHT_GRAY : Color.DARK_GRAY;
         else
-            fgr = params.getColor();
-        gr.setColor(fgr);
+            foregroundColor = params.getColor();
+        gr.setColor(foregroundColor);
         int titleHeight = 0;
         if (params.getTitle() != null && !params.getTitle().isEmpty() && !params.vertical()) {
 //        if (params.getTitle() != null && !params.getTitle().isEmpty() && !params.isTitleInFrame() && !params.vertical()) {
@@ -555,7 +555,7 @@ public class GraphWorld  extends Geometry2D {
     {   
         GeneralPath axes = new GeneralPath();
         gr.setStroke(new BasicStroke(params.getLineWidth()));
-        gr.setColor(fgr);
+        gr.setColor(foregroundColor);
         axes.moveTo(origX, origY - graphHeight);
         axes.lineTo(origX, origY);
         axes.lineTo(origX + graphWidth, origY);
@@ -724,7 +724,7 @@ public class GraphWorld  extends Geometry2D {
         bgr.getRGBColorComponents(colCmp);
         gr.setColor(new Color(colCmp[0], colCmp[1], colCmp[2], .5f + params.getBgrTransparency() / 2));
         gr.fillRect(xPos, yPos - rectHeight, rectWidth, rectHeight);
-        gr.setColor(fgr);
+        gr.setColor(foregroundColor);
         gr.drawRect(xPos, yPos - rectHeight, rectWidth, rectHeight);
         
         if (params.vertical()) 
@@ -758,7 +758,7 @@ public class GraphWorld  extends Geometry2D {
             }  
             y += fontHeight + 3;
         }
-        gr.setColor(fgr);
+        gr.setColor(foregroundColor);
     }
 
     @Override
@@ -767,10 +767,10 @@ public class GraphWorld  extends Geometry2D {
         this.gr = gr;
         bgr = params.isAutoBgr() ? params.getWindowBgrColor() : params.getUserBgrColor();
         if (params.colorAuto())
-            fgr = isDark(params.getEffectiweBgrColor()) ? Color.LIGHT_GRAY : Color.DARK_GRAY;
+            foregroundColor = isDark(params.getEffectiweBgrColor()) ? Color.LIGHT_GRAY : Color.DARK_GRAY;
         else
-            fgr = params.getColor();
-        gr.setColor(fgr);
+            foregroundColor = params.getColor();
+        gr.setColor(foregroundColor);
         float[] colCmp = new float[4];
         bgr.getComponents(colCmp);
         bgr = new Color(colCmp[0], colCmp[1], colCmp[2], params.getBgrTransparency());
@@ -907,6 +907,11 @@ public class GraphWorld  extends Geometry2D {
 
     public void setDrawXLegend(boolean drawXLegend) {
         this.drawXLegend = drawXLegend;
+    }
+
+    public Color getForegroundColor()
+    {
+        return foregroundColor;
     }
     
 }    

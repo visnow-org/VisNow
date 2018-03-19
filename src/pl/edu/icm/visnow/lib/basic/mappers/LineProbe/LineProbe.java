@@ -169,10 +169,10 @@ public class LineProbe extends OutFieldVisualizationModule
         @Override
         public void pickChanged(PickEvent e)
         {
+            for (ProbeDisplay display : graphs.getDisplays()) 
+                display.setSelected(false);
             pickedGraph = graphs.pickedDisplay(e.getEvt().getX(), e.getEvt().getY());
             if (pickedGraph != null) {
-                for (ProbeDisplay display : graphs.getDisplays()) 
-                    display.setSelected(false);
                 pickedGraph.setSelected(true);
                 computeUI.enableRemoveGraph(true);
                 outObj.getRenderingWindow().refresh();

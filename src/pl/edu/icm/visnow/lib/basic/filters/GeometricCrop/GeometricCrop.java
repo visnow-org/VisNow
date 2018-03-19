@@ -86,7 +86,7 @@ public class GeometricCrop extends OutFieldVisualizationModule
     protected FloatLargeArray fieldCoords = null;
     
     protected int mergeCounter = 0;
-    protected int oldTrueNSpace = -1;
+    protected int oldTrueNSpace = 0;
     protected GlyphType type;
     protected InteractiveGlyph glyph;
     protected InteractiveGlyphParams glyphParams;
@@ -119,7 +119,9 @@ public class GeometricCrop extends OutFieldVisualizationModule
             @Override
             public void parameterChanged(String name)
             {
-                if (name != null && name.equals(RUNNING_MESSAGE.getName()) && 
+                if (name == null)
+                    return;
+                if (name.equals(RUNNING_MESSAGE.getName()) && 
                                     parameters.get(RUNNING_MESSAGE) == RUN_ONCE) {
                     startAction();
                     return;
