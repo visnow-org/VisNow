@@ -142,17 +142,17 @@ public class TimeToDimension extends OutFieldVisualizationModule
                     computeUI.setReasonForRejectionText("<html>Field is essentially 3-dimensional<p>no free dimension to map the time</html>");
                     return;
                 }
-                inField = in.cloneShallow();
-                if (inField.getStartTime() == inField.getEndTime()) {
+                if (in.getStartTime() == in.getEndTime()) {
                     computeUI.setReasonForRejectionText("<html>Field is time invariant<p>no action will be done</html>");
-                    outField = inField.cloneShallow();
+                    return;
                 }
-                else if (!in.hasCoords() && in.getTrueNSpace() == -1) {
-                    computeUI.setReasonForRejectionText("<html>Field is affine but out of xy plane<p>It will be rotated to this planee</html>");
+                inField = in.cloneShallow();
+                if (!inField.hasCoords() && inField.getTrueNSpace() == -1) {
+                    computeUI.setInfoText("<html>Field is affine but out of xy plane<p>It will be rotated to this plane</html>");
                     affine = ((RegularField)in).getAffine();
                     for (int i = 0; i < affine.length; i++)
                         Arrays.fill(effectiveAffine[i], 0);
-                    switch (((RegularField)in).getDimNum()) {
+                    switch (((RegularField)inField).getDimNum()) {
                     case 1:
                         effectiveAffine[0][0] = (float)Math.sqrt(affine[0][0] * affine[0][0] +
                                                                  affine[0][1] * affine[0][1] +
@@ -171,12 +171,10 @@ public class TimeToDimension extends OutFieldVisualizationModule
                         effectiveAffine[1][1] = c * u;
                         effectiveAffine[1][1] = (float)Math.sqrt(1 - c * c) * u;
                     }
+                    ((RegularField)inField).setAffine(effectiveAffine);
                 }
-                
-                else {
-                    validateParamsAndSetSmart(false);
-                    notifyGUIs(parameters, false, false);
-                }
+                validateParamsAndSetSmart(false);
+                notifyGUIs(parameters, false, false);
             }
             if (parameters.get(REGULAR))
                 outField = TimeToDim.fieldTimeToCoord(inField, parameters.get(N_TIMESTEPS),
@@ -188,7 +186,8 @@ public class TimeToDimension extends OutFieldVisualizationModule
             if (outField instanceof RegularField) {
                 setOutputValue("regularOutField", new VNRegularField((RegularField) outField));
                 setOutputValue("irregularOutField", null);
-            } else {
+            }
+            else {
                 setOutputValue("irregularOutField", new VNIrregularField((IrregularField) outField));
                 setOutputValue("regularOutField", null);
             }

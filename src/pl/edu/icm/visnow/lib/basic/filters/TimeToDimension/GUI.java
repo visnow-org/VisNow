@@ -248,6 +248,13 @@ public class GUI extends javax.swing.JPanel
 
     public void setReasonForRejectionText(String txt)
     {
+        rejectionTextLabel.setForeground(new Color(153, 0, 51));
+        rejectionTextLabel.setText(txt);
+    }
+
+    public void setInfoText(String txt)
+    {
+        rejectionTextLabel.setForeground(new Color(153, 50, 0));
         rejectionTextLabel.setText(txt);
     }
 

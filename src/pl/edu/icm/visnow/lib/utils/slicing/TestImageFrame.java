@@ -1,5 +1,13 @@
 package pl.edu.icm.visnow.lib.utils.slicing;
 
+import java.awt.Graphics;
+import java.awt.Graphics2D;
+import java.awt.geom.AffineTransform;
+import java.awt.image.BufferedImage;
+import java.io.IOException;
+import javax.imageio.ImageIO;
+import javax.swing.JPanel;
+
 /**
  *
  * @author know
@@ -8,15 +16,38 @@ package pl.edu.icm.visnow.lib.utils.slicing;
 
 public class TestImageFrame extends javax.swing.JFrame
 {
+    
+    class ImagePanel extends JPanel
+    {
+        @Override
+        protected void paintComponent(Graphics g) {
+            Graphics2D gr = (Graphics2D) g;
+            AffineTransform tr = new AffineTransform(new float[]{0,1,1,0,300,500-w});
+            gr.drawImage(splash, 300, 500-h, null);
+            gr.drawImage(splash, tr, this);
+        }
+    }
 
+    protected BufferedImage splash;
+    protected int w, h;
     /**
      * Creates new form NewJFrame
      */
     public TestImageFrame()
     {
         initComponents();
+        try {
+            splash = ImageIO.read(TestImageFrame.class.getResource("/splash/splash07.png"));
+            h = splash.getHeight();
+            w = splash.getWidth();
+        } catch (IOException e) {
+            System.out.println("noimage");
+        }
+        ImagePanel imgPanel = new ImagePanel();
+        jPanel1.add(imgPanel, java.awt.BorderLayout.CENTER);
     }
 
+    
     /**
      * This method is called from within the constructor to initialize the form.
      * WARNING: Do NOT modify this code. The content of this method is always
@@ -27,18 +58,13 @@ public class TestImageFrame extends javax.swing.JFrame
     private void initComponents()
     {
 
+        jPanel1 = new javax.swing.JPanel();
+
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
 
-        javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
-        getContentPane().setLayout(layout);
-        layout.setHorizontalGroup(
-            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 453, Short.MAX_VALUE)
-        );
-        layout.setVerticalGroup(
-            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 384, Short.MAX_VALUE)
-        );
+        jPanel1.setMinimumSize(new java.awt.Dimension(1000, 1000));
+        jPanel1.setLayout(new java.awt.BorderLayout());
+        getContentPane().add(jPanel1, java.awt.BorderLayout.CENTER);
 
         pack();
     }// </editor-fold>//GEN-END:initComponents
@@ -83,5 +109,6 @@ public class TestImageFrame extends javax.swing.JFrame
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JPanel jPanel1;
     // End of variables declaration//GEN-END:variables
 }
