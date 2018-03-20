@@ -470,8 +470,8 @@ public class GraphWorld  extends Geometry2D {
             gr.setColor(params.getColor());
             gr.setFont(new java.awt.Font("Dialog", 0, 2 * fontHeight));
             FontMetrics fm = gr.getFontMetrics();
-            int titleWidth = fm.stringWidth(params.getTitle());
-            gr.drawString(params.getTitle(), graphAreaX  + (graphAreaWidth - titleWidth) / 2, graphAreaY + 5 + 2 * fontHeight);
+            int titleWidth = fm.stringWidth(title);
+            gr.drawString(title, graphAreaX  + (graphAreaWidth - titleWidth) / 2, graphAreaY + 5 + 2 * fontHeight);
         }
         gr.setFont(new java.awt.Font("Dialog", 0, fontHeight));
     }

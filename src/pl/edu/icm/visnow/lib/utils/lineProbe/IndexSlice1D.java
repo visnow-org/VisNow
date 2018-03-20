@@ -90,7 +90,6 @@ public class IndexSlice1D extends Probe
     protected int[] startstep = new int[2];
     protected int[] off;
     protected float[] w;
-
     
     protected int lastNOutNodes = -1;
     protected ComponentColorMap componentColorMap;
@@ -100,6 +99,7 @@ public class IndexSlice1D extends Probe
     protected OpenBranchGroup  glyphGroup = new OpenBranchGroup();
     protected LineStripArray glyphLines;
     protected OpenBranchGroup parent = new OpenBranchGroup();
+    protected boolean glyphVisible = true, lastGlyphVisible = true;
     
     protected IndexSliceGUI gui = new IndexSliceGUI();
 
@@ -109,6 +109,7 @@ public class IndexSlice1D extends Probe
         params.addChangeListener(new ChangeListener() {
             @Override
             public void stateChanged(ChangeEvent e) {
+                glyphVisible = params.isGlyphVisible();
                 updateCurrentProbeGeometry();
                 fireStateChanged(params.isAdjusting());
             }
@@ -609,14 +610,27 @@ public class IndexSlice1D extends Probe
             lineShape.setAppearance(app);
             lineShape.addGeometry(glyphLines);
             glyphGroup.addChild(lineShape);
-            parent.addChild(glyphGroup);
+            if (glyphVisible)
+                parent.addChild(glyphGroup);
         }
-        else if (glyphGroup != null)
+        else if (glyphGroup != null) {
             updateGlyphData();
+            if (glyphVisible != lastGlyphVisible) {
+                if (!glyphVisible)
+                    glyphGroup.detach();
+                else {
+                    glyphGroup.detach();
+                    parent.addChild(glyphGroup);
+                }
+                lastGlyphVisible = glyphVisible;
+            }
+        }
+        
         else {
             glyphGroup.detach();
             glyphGroup.removeAllChildren();
-            parent.addChild(glyphGroup);
+            if (glyphVisible)
+                parent.addChild(glyphGroup);
         }
         lastNOutNodes = nOutNodes;
         lastAxis = axis;

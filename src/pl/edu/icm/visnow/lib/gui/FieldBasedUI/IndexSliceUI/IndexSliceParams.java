@@ -57,6 +57,7 @@ public class IndexSliceParams
     private boolean oneAxis = false;
     private boolean active = false;
     private boolean adjusting = false;
+    private boolean glyphVisible = true; 
 
     /**
      * Get the value of axis
@@ -116,6 +117,16 @@ public class IndexSliceParams
     public void setAdjusting(boolean adjusting)
     {
         this.adjusting = adjusting;
+    }
+
+    public boolean isGlyphVisible()
+    {
+        return glyphVisible;
+    }
+
+    public void setGlyphVisible(boolean glyphVisible)
+    {
+        this.glyphVisible = glyphVisible;
     }
 
     public void setActive(boolean active) {

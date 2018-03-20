@@ -157,7 +157,7 @@ public class GraphDisplay extends ProbeDisplay
         gr.drawLine(tmp[0] - 5, tmp[1], tmp[0] + 5, tmp[1]);
         gr.drawLine(tmp[0], tmp[1] - 5, tmp[0], tmp[1] + 5);
         graph.setOrig(ix, iy);
-        graph.draw2D(gr, ltw, width, height);
+        graph.draw2D(gr, ltw, width, height, title);
         gr.setColor(selected ? Color.RED : graph.getForegroundColor());
         if (pointerLine)
             gr.drawLine(anchorX, anchorY, screenHandle[0], screenHandle[1]);
