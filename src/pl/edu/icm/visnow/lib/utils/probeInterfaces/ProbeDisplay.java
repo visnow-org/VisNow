@@ -63,12 +63,13 @@ public abstract class ProbeDisplay implements Comparable
     protected boolean selected = false;
     protected int ixmin = 0, ixmax = 0, iymin = 0, iymax = 0;
     
-
-    public abstract void draw(J3DGraphics2D gr, LocalToWindow ltw, int width, int height);
+    protected String title = null;
+    
+    public abstract void draw(J3DGraphics2D gr, LocalToWindow ltw, int width, int height, String title);
 
     public abstract void drawOnMargin(J3DGraphics2D gr, LocalToWindow ltw, 
                                       int width, int height, float scale, int index, 
-                                      int ix, int iy);
+                                      int ix, int iy, String title);
 
     @Override
     public int compareTo(Object obj)
@@ -117,6 +118,14 @@ public abstract class ProbeDisplay implements Comparable
     public void setCenter(float[] center)
     {
         this.center = center;
+    }
+
+    public String getTitle() {
+        return title;
+    }
+
+    public void setTitle(String title) {
+        this.title = title;
     }
     
     public boolean isInside(int ix, int iy)

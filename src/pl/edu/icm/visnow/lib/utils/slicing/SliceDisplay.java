@@ -462,7 +462,7 @@ public class SliceDisplay extends ProbeDisplay
     }
     
     @Override
-    public void draw(J3DGraphics2D gr, LocalToWindow ltw, int width, int height)
+    public void draw(J3DGraphics2D gr, LocalToWindow ltw, int width, int height, String title)
     {
         this.height = height;
         this.width  = width;
@@ -558,7 +558,7 @@ public class SliceDisplay extends ProbeDisplay
 
     @Override
     public void drawOnMargin(J3DGraphics2D gr, LocalToWindow ltw, int width, int height, 
-                             float scale, int index, int ix, int iy)
+                             float scale, int index, int ix, int iy, String title)
     {
         int w = (int)(scale * sliceImage.getWidth());
         int h = (int)(scale * sliceImage.getHeight());

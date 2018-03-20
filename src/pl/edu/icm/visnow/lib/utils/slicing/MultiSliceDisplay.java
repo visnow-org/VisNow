@@ -251,22 +251,22 @@ public class MultiSliceDisplay extends MultiDisplay
             switch (probesPosition) {
             case AT_POINT:
                 slice.draw(gr, ltw, (int)(Math.sqrt(s0) * width), 
-                                    (int)(Math.sqrt(s0) * height)); 
+                                    (int)(Math.sqrt(s0) * height), slice.getTitle()); 
                 break;
             case RIGHT:
-                slice.drawOnMargin(gr, ltw, width, height, s0, index, width - w - 10, iy + h);
+                slice.drawOnMargin(gr, ltw, width, height, s0, index, width - w - 10, iy + h, slice.getTitle());
                 iy += h + 10;
                 break;
             case LEFT:
-                slice.drawOnMargin(gr, ltw, width, height, s0, index, 10, iy + h);
+                slice.drawOnMargin(gr, ltw, width, height, s0, index, 10, iy + h, slice.getTitle());
                 iy += h + 10;
                 break;
             case BOTTOM:
-                slice.drawOnMargin(gr, ltw, width, height, s0, index, ix, height - 10);
+                slice.drawOnMargin(gr, ltw, width, height, s0, index, ix, height - 10, slice.getTitle());
                 ix += w + 10;
                 break;
             case TOP:
-                slice.drawOnMargin(gr, ltw, width, height, s0, index, ix, h + 10);
+                slice.drawOnMargin(gr, ltw, width, height, s0, index, ix, h + 10, slice.getTitle());
                 ix += w + 10;
                 break;
             }

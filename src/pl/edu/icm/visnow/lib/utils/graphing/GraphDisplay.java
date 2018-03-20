@@ -102,9 +102,8 @@ public class GraphDisplay extends ProbeDisplay
             }
         }
     }
-
-    @Override
-    public void draw(J3DGraphics2D gr, LocalToWindow ltw, int width, int height)
+    
+    public void draw(J3DGraphics2D gr, LocalToWindow ltw, int width, int height, String title)
         {
         gr.setTransform(new AffineTransform());
         gr.setStroke(new BasicStroke(graphParams.getLineWidth()));
@@ -128,7 +127,7 @@ public class GraphDisplay extends ProbeDisplay
 
     @Override
     public void drawOnMargin(J3DGraphics2D gr, LocalToWindow ltw, int width, int height, 
-                             float scale, int index, int ix, int iy)
+                             float scale, int index, int ix, int iy, String title)
     {
         int anchorX = 0, anchorY = 0;
         graph.setOrig(ix, iy);

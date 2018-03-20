@@ -59,8 +59,7 @@ import pl.edu.icm.jscic.dataarrays.IntDataArray;
 import pl.edu.icm.jscic.dataarrays.ShortDataArray;
 import pl.edu.icm.jlargearrays.LogicLargeArray;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
-//import pl.edu.icm.jscic.dataarrays.DataArraySchema.DataOutsideRangeAction;
-//import static pl.edu.icm.jscic.dataarrays.DataArraySchema.DataOutsideRangeAction.*;
+import static pl.edu.icm.jscic.dataarrays.DataArraySchema.DataOutsideRangeAction.*;
 
 /**
  * @author Bartosz Borucki (babor@icm.edu.pl) University of Warsaw,
@@ -492,7 +491,7 @@ public class RegularFieldWriter extends FieldWriter
                 headerWriter.print(", max " + da.getPreferredMaxValue());
                 headerWriter.print(", phys_min " + da.getPreferredPhysMinValue());
                 headerWriter.print(", phys_max " + da.getPreferredPhysMaxValue());
-                switch (da.processDataOutsideRange()) {
+                switch (da.getDataOutsideRangeAction()) {
                     case LEAVE:
                         break;
                     case CLAMP:

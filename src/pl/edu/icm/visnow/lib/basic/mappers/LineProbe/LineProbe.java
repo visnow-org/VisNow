@@ -268,6 +268,13 @@ public class LineProbe extends OutFieldVisualizationModule
                     if (outObj.getRenderingWindow() != null)
                         outObj.getRenderingWindow().refresh();
                     break;
+                case GRAPH_TITLE_STRING:
+                    ProbeDisplay currentGraph = graphs.getSelection();
+                    if (currentGraph != null)
+                        currentGraph.setTitle(parameters.get(GRAPH_TITLE));
+                    if (outObj.getRenderingWindow() != null)
+                        outObj.getRenderingWindow().refresh();
+                    break;
                 case POINTER_LINE_STRING:
                     graphs.setPointerLine(parameters.get(POINTER_LINE));
                     if (outObj.getRenderingWindow() != null)
@@ -339,6 +346,7 @@ public class LineProbe extends OutFieldVisualizationModule
             new Parameter<>(POINTER_LINE, true),
             new Parameter<>(INIT_MARGIN, 5),
             new Parameter<>(GAP, 10),
+            new Parameter<>(GRAPH_TITLE, ""),
             new Parameter<>(PROBE_TYPE, GEOMETRIC)
         };
     }
