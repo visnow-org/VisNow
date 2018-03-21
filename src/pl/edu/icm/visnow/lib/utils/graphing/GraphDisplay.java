@@ -9,6 +9,7 @@ import java.awt.geom.AffineTransform;
 import javax.media.j3d.J3DGraphics2D;
 import pl.edu.icm.jscic.IrregularField;
 import pl.edu.icm.visnow.geometries.utils.transform.LocalToWindow;
+import static pl.edu.icm.visnow.lib.utils.interpolation.SubsetGeometryComponents.LINE_SLICE_COORDS;
 
 /**
  *
@@ -154,8 +155,10 @@ public class GraphDisplay extends ProbeDisplay
         }
         int[] tmp = new int[2];
         ltw.transformPt(center, tmp);
-        gr.drawLine(tmp[0] - 5, tmp[1], tmp[0] + 5, tmp[1]);
-        gr.drawLine(tmp[0], tmp[1] - 5, tmp[0], tmp[1] + 5);
+        if (graphParams.getArgument().equalsIgnoreCase(LINE_SLICE_COORDS)) {
+            gr.drawLine(tmp[0] - 5, tmp[1], tmp[0] + 5, tmp[1]);
+            gr.drawLine(tmp[0], tmp[1] - 5, tmp[0], tmp[1] + 5);
+        }
         graph.setOrig(ix, iy);
         graph.draw2D(gr, ltw, width, height, title);
         gr.setColor(selected ? Color.RED : graph.getForegroundColor());

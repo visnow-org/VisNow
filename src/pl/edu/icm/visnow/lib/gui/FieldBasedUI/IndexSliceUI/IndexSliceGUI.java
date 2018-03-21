@@ -47,6 +47,7 @@ import java.awt.event.ActionListener;
 import java.util.ResourceBundle;
 import javax.swing.ButtonGroup;
 import javax.swing.GroupLayout;
+import javax.swing.JButton;
 import javax.swing.JCheckBox;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
@@ -94,7 +95,7 @@ public class IndexSliceGUI extends javax.swing.JPanel
         iLabel = new JLabel();
         jLabel = new JLabel();
         kLabel = new JLabel();
-        hideIndexGlyphBox = new JCheckBox();
+        hideGlyphButton = new JButton();
 
         setLayout(new GridBagLayout());
 
@@ -143,7 +144,7 @@ public class IndexSliceGUI extends javax.swing.JPanel
             .addGap(0, 0, Short.MAX_VALUE)
         );
         jPanel1Layout.setVerticalGroup(jPanel1Layout.createParallelGroup(GroupLayout.Alignment.LEADING)
-            .addGap(0, 31, Short.MAX_VALUE)
+            .addGap(0, 35, Short.MAX_VALUE)
         );
 
         gridBagConstraints = new GridBagConstraints();
@@ -227,12 +228,12 @@ public class IndexSliceGUI extends javax.swing.JPanel
         gridBagConstraints.gridy = 3;
         add(kLabel, gridBagConstraints);
 
-        hideIndexGlyphBox.setText("hide glyph"); // NOI18N
-        hideIndexGlyphBox.addActionListener(new ActionListener()
+        hideGlyphButton.setText("hide glyph");
+        hideGlyphButton.addActionListener(new ActionListener()
         {
             public void actionPerformed(ActionEvent evt)
             {
-                hideIndexGlyphBoxActionPerformed(evt);
+                hideGlyphButtonActionPerformed(evt);
             }
         });
         gridBagConstraints = new GridBagConstraints();
@@ -240,8 +241,8 @@ public class IndexSliceGUI extends javax.swing.JPanel
         gridBagConstraints.gridy = 4;
         gridBagConstraints.gridwidth = 2;
         gridBagConstraints.fill = GridBagConstraints.HORIZONTAL;
-        gridBagConstraints.insets = new Insets(0, 3, 0, 0);
-        add(hideIndexGlyphBox, gridBagConstraints);
+        gridBagConstraints.insets = new Insets(0, 6, 0, 6);
+        add(hideGlyphButton, gridBagConstraints);
     }// </editor-fold>//GEN-END:initComponents
 
     private void updateAxis()
@@ -295,10 +296,10 @@ public class IndexSliceGUI extends javax.swing.JPanel
         updateAxis();
     }//GEN-LAST:event_kRadioButtonActionPerformed
 
-    private void hideIndexGlyphBoxActionPerformed(ActionEvent evt)//GEN-FIRST:event_hideIndexGlyphBoxActionPerformed
-    {//GEN-HEADEREND:event_hideIndexGlyphBoxActionPerformed
-        params.setGlyphVisible(!hideIndexGlyphBox.isSelected());
-    }//GEN-LAST:event_hideIndexGlyphBoxActionPerformed
+    private void hideGlyphButtonActionPerformed(ActionEvent evt)//GEN-FIRST:event_hideGlyphButtonActionPerformed
+    {//GEN-HEADEREND:event_hideGlyphButtonActionPerformed
+        params.setGlyphVisible(false);
+    }//GEN-LAST:event_hideGlyphButtonActionPerformed
 
 
     public void update(int[] dims)
@@ -341,7 +342,7 @@ public class IndexSliceGUI extends javax.swing.JPanel
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     protected ButtonGroup buttonGroup1;
-    protected JCheckBox hideIndexGlyphBox;
+    protected JButton hideGlyphButton;
     protected JLabel iLabel;
     protected RadioButton iRadioButton;
     protected FloatSlider iSlider;

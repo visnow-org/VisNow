@@ -374,17 +374,13 @@ public class LineProbe extends OutFieldVisualizationModule
     
     protected void doOutput()
     {
-        if (probeField == null && regularProbeField == null) 
-        {
+        if (probeField == null && regularProbeField == null) {
             setOutputValue("currentOutField", null);
             setOutputValue("currentRegularOutField", null);
-        }
-        else
-        if (regularProbeField != null) {
+        } else if (regularProbeField != null) {
             setOutputValue("currentRegularOutField", new VNRegularField(regularProbeField));
             setOutputValue("currentOutField", null);
-        }
-        else {
+        } else {
             setOutputValue("currentRegularOutField", null);
             setOutputValue("currentOutField", new VNIrregularField(probeField));
         }

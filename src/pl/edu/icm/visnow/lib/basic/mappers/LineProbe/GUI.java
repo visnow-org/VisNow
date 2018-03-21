@@ -46,6 +46,7 @@ import pl.edu.icm.visnow.engine.core.ParameterProxy;
 import pl.edu.icm.visnow.engine.core.Parameters;
 import static pl.edu.icm.visnow.lib.basic.mappers.LineProbe.LineProbeShared.*;
 import pl.edu.icm.visnow.lib.utils.graphing.GraphParams;
+import static pl.edu.icm.visnow.lib.utils.interpolation.SubsetGeometryComponents.LINE_SLICE_COORDS;
 import static pl.edu.icm.visnow.lib.utils.probeInterfaces.ProbeDisplay.Position.*;
 
 public class GUI extends javax.swing.JPanel
@@ -78,6 +79,7 @@ public class GUI extends javax.swing.JPanel
     public void  setGraphedField(Field inField)
     {
         graphGUI.setInField(inField);
+        graphGUI.requestArgument(LINE_SLICE_COORDS);
     }
     
     void updateGUI(ParameterProxy p, boolean resetFully, boolean setRunButtonPending)

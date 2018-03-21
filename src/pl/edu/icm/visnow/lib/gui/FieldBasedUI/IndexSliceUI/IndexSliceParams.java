@@ -87,6 +87,7 @@ public class IndexSliceParams
     public void setAxis(int axis)
     {
         this.axis = axis;
+        glyphVisible = true; 
     }
 
     /**
@@ -97,6 +98,7 @@ public class IndexSliceParams
     public void setPosition(float[] position)
     {
         this.position = position;
+        glyphVisible = true; 
     }
 
     /**

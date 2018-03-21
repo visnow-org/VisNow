@@ -183,6 +183,11 @@ public class GUI extends javax.swing.JPanel
         positionPanel.add(multiGraphPostionPanel, gridBagConstraints);
         legendPositionPanel.setVisible(true);
     }
+    
+    public void requestArgument(String str)
+    {
+        argumentSelector.setSelectedItem(str);
+    }
 
     /**
      * This method is called from within the constructor to initialize the form.
