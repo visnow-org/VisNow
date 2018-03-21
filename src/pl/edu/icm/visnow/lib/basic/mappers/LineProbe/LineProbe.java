@@ -169,10 +169,10 @@ public class LineProbe extends OutFieldVisualizationModule
         @Override
         public void pickChanged(PickEvent e)
         {
+            for (ProbeDisplay display : graphs.getDisplays()) 
+                display.setSelected(false);
             pickedGraph = graphs.pickedDisplay(e.getEvt().getX(), e.getEvt().getY());
             if (pickedGraph != null) {
-                for (ProbeDisplay display : graphs.getDisplays()) 
-                    display.setSelected(false);
                 pickedGraph.setSelected(true);
                 computeUI.enableRemoveGraph(true);
                 outObj.getRenderingWindow().refresh();
@@ -268,6 +268,13 @@ public class LineProbe extends OutFieldVisualizationModule
                     if (outObj.getRenderingWindow() != null)
                         outObj.getRenderingWindow().refresh();
                     break;
+                case GRAPH_TITLE_STRING:
+                    ProbeDisplay currentGraph = graphs.getSelection();
+                    if (currentGraph != null)
+                        currentGraph.setTitle(parameters.get(GRAPH_TITLE));
+                    if (outObj.getRenderingWindow() != null)
+                        outObj.getRenderingWindow().refresh();
+                    break;
                 case POINTER_LINE_STRING:
                     graphs.setPointerLine(parameters.get(POINTER_LINE));
                     if (outObj.getRenderingWindow() != null)
@@ -292,6 +299,9 @@ public class LineProbe extends OutFieldVisualizationModule
             public void parameterChanged(String name)
             {
                 switch (name) {
+                case EFFECTIVE_BGR_COLOR:
+                    computeUI.getGraphGUI().updateEffectiveBgrColor();
+                    break;
                 case GRAPH_WIDTH:
                 case GRAPH_HEIGHT:
                     graphs.setProbesPosition(parameters.get(GRAPHS_POSITION));
@@ -336,6 +346,7 @@ public class LineProbe extends OutFieldVisualizationModule
             new Parameter<>(POINTER_LINE, true),
             new Parameter<>(INIT_MARGIN, 5),
             new Parameter<>(GAP, 10),
+            new Parameter<>(GRAPH_TITLE, ""),
             new Parameter<>(PROBE_TYPE, GEOMETRIC)
         };
     }
@@ -363,17 +374,13 @@ public class LineProbe extends OutFieldVisualizationModule
     
     protected void doOutput()
     {
-        if (probeField == null && regularProbeField == null) 
-        {
+        if (probeField == null && regularProbeField == null) {
             setOutputValue("currentOutField", null);
             setOutputValue("currentRegularOutField", null);
-        }
-        else
-        if (regularProbeField != null) {
+        } else if (regularProbeField != null) {
             setOutputValue("currentRegularOutField", new VNRegularField(regularProbeField));
             setOutputValue("currentOutField", null);
-        }
-        else {
+        } else {
             setOutputValue("currentRegularOutField", null);
             setOutputValue("currentOutField", new VNIrregularField(probeField));
         }

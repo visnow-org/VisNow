@@ -40,7 +40,9 @@ public class FieldPosition implements DataObjectInterface, Comparable, Serializa
         this.v = v;
         this.p = p;
         this.t = t;
-        lp = null;
+        lp = new long[p.length];
+        for (int i = 0; i < t.length; i++) 
+            lp[i] = p[i];
     }
     
     public FieldPosition(int index, float v, long[] lp, float[] t) {
@@ -103,10 +105,10 @@ public class FieldPosition implements DataObjectInterface, Comparable, Serializa
     {
         StringBuilder s = new StringBuilder(String.format("%6d %6.3f   ", index, v));
         if (p != null)
-            for (int i = 0; i < p.length; i++) 
+            for (int i = 0; i < t.length; i++) 
                 s.append(String.format("%6d %6.3f  ",p[i], t[i]));
         else
-            for (int i = 0; i < p.length; i++) 
+            for (int i = 0; i < t.length; i++) 
                 s.append(String.format("%10d %6.3f  ",lp[i], t[i]));
         return s.toString();
     }
@@ -131,7 +133,7 @@ public class FieldPosition implements DataObjectInterface, Comparable, Serializa
             float[] pt = new float[n];
             for (int i = 0, l = 0; i < positions.length; i++) {
                 FieldPosition pos = positions[i];
-                for (int j = 0; j < pos.p.length; j++, l++) {
+                for (int j = 0; j < pos.t.length; j++, l++) {
                     pp[l] = pos.p[j];
                     pt[l] = weights[i] * pos.t[j];
                 }
@@ -155,7 +157,7 @@ public class FieldPosition implements DataObjectInterface, Comparable, Serializa
     public float[] getInterpolatedVal(byte[] in, int vlen)
     {
         float[] val = new float[vlen];
-        for (int i = 0; i < p.length; i++) 
+        for (int i = 0; i < t.length; i++) 
             for (int j = 0; j < vlen; j++)
                val[j] += t[i] * (0xff & in[vlen * p[i] + j]);
         return val;
@@ -164,7 +166,7 @@ public class FieldPosition implements DataObjectInterface, Comparable, Serializa
     public float[] getInterpolatedVal(short[] in, int vlen)
     {
         float[] val = new float[vlen];
-        for (int i = 0; i < p.length; i++) 
+        for (int i = 0; i < t.length; i++) 
             for (int j = 0; j < vlen; j++)
                val[j] += t[i] * in[vlen * p[i] + j];
         return val;
@@ -173,7 +175,7 @@ public class FieldPosition implements DataObjectInterface, Comparable, Serializa
     public float[] getInterpolatedVal(int[] in, int vlen)
     {
         float[] val = new float[vlen];
-        for (int i = 0; i < p.length; i++) 
+        for (int i = 0; i < t.length; i++) 
             for (int j = 0; j < vlen; j++)
                val[j] += t[i] * in[vlen * p[i] + j];
         return val;
@@ -182,7 +184,7 @@ public class FieldPosition implements DataObjectInterface, Comparable, Serializa
     public float[] getInterpolatedVal(float[] in, int vlen)
     {
         float[] val = new float[vlen];
-        for (int i = 0; i < p.length; i++) 
+        for (int i = 0; i < t.length; i++) 
             for (int j = 0; j < vlen; j++)
                val[j] += t[i] * in[vlen * p[i] + j];
         return val;
@@ -191,7 +193,7 @@ public class FieldPosition implements DataObjectInterface, Comparable, Serializa
     public float getInterpolatedVal(byte[] in)
     {
         float val = 0;
-        for (int i = 0; i < p.length; i++) 
+        for (int i = 0; i < t.length; i++) 
             val += t[i] * (0xff & in[p[i]]);
         return val;
     }
@@ -199,7 +201,7 @@ public class FieldPosition implements DataObjectInterface, Comparable, Serializa
     public float getInterpolatedVal(short[] in)
     {
         float val = 0;
-        for (int i = 0; i < p.length; i++) 
+        for (int i = 0; i < t.length; i++) 
             val += t[i] * in[p[i]];
         return val;
     }
@@ -207,7 +209,7 @@ public class FieldPosition implements DataObjectInterface, Comparable, Serializa
     public float getInterpolatedVal(int[] in)
     {
         float val = 0;
-        for (int i = 0; i < p.length; i++) 
+        for (int i = 0; i < t.length; i++) 
             val += t[i] * in[p[i]];
         return val;
     }
@@ -215,7 +217,7 @@ public class FieldPosition implements DataObjectInterface, Comparable, Serializa
     public float getInterpolatedVal(float[] in)
     {
         float val = 0;
-        for (int i = 0; i < p.length; i++) 
+        for (int i = 0; i < t.length; i++) 
             val += t[i] * in[p[i]];
         return val;
     }
@@ -223,7 +225,7 @@ public class FieldPosition implements DataObjectInterface, Comparable, Serializa
     public float[] getInterpolatedVal(ByteLargeArray in, int vlen)
     {
         float[] val = new float[vlen];
-        for (int i = 0; i < lp.length; i++) 
+        for (int i = 0; i < t.length; i++) 
             for (int j = 0; j < vlen; j++)
                val[j] += t[i] * (0xff & in.getByte(vlen * lp[i] + j));
         return val;
@@ -232,7 +234,7 @@ public class FieldPosition implements DataObjectInterface, Comparable, Serializa
     public float[] getInterpolatedVal(ShortLargeArray in, int vlen)
     {
         float[] val = new float[vlen];
-        for (int i = 0; i < lp.length; i++) 
+        for (int i = 0; i < t.length; i++) 
             for (int j = 0; j < vlen; j++)
                val[j] += t[i] * in.getShort(vlen * lp[i] + j);
         return val;
@@ -241,7 +243,7 @@ public class FieldPosition implements DataObjectInterface, Comparable, Serializa
     public float[] getInterpolatedVal(IntLargeArray in, int vlen)
     {
         float[] val = new float[vlen];
-        for (int i = 0; i < lp.length; i++) 
+        for (int i = 0; i < t.length; i++) 
             for (int j = 0; j < vlen; j++)
                val[j] += t[i] * in.getInt(vlen * lp[i] + j);
         return val;
@@ -250,7 +252,7 @@ public class FieldPosition implements DataObjectInterface, Comparable, Serializa
     public float[] getInterpolatedVal(FloatLargeArray in, int vlen)
     {
         float[] val = new float[vlen];
-        for (int i = 0; i < lp.length; i++) 
+        for (int i = 0; i < t.length; i++) 
             for (int j = 0; j < vlen; j++)
                val[j] += t[i] * in.getFloat(vlen * lp[i] + j);
         return val;
@@ -259,7 +261,7 @@ public class FieldPosition implements DataObjectInterface, Comparable, Serializa
     public float[] getInterpolatedVal(DoubleLargeArray in, int vlen)
     {
         float[] val = new float[vlen];
-        for (int i = 0; i < lp.length; i++) 
+        for (int i = 0; i < t.length; i++) 
             for (int j = 0; j < vlen; j++)
                val[j] += (float)(t[i] * in.getDouble(vlen * lp[i] + j));
         return val;
@@ -268,7 +270,7 @@ public class FieldPosition implements DataObjectInterface, Comparable, Serializa
     public float getInterpolatedVal(ByteLargeArray in)
     {
         float val = 0;
-        for (int i = 0; i < lp.length; i++) 
+        for (int i = 0; i < t.length; i++) 
             val += t[i] * (0xff & in.getByte(lp[i]));
         return val;
     }
@@ -276,7 +278,7 @@ public class FieldPosition implements DataObjectInterface, Comparable, Serializa
     public float getInterpolatedVal(ShortLargeArray in)
     {
         float val = 0;
-        for (int i = 0; i < lp.length; i++) 
+        for (int i = 0; i < t.length; i++) 
             val += t[i] * in.getShort(p[i]);
         return val;
     }
@@ -284,7 +286,7 @@ public class FieldPosition implements DataObjectInterface, Comparable, Serializa
     public float getInterpolatedVal(IntLargeArray in)
     {
         float val = 0;
-        for (int i = 0; i < lp.length; i++) 
+        for (int i = 0; i < t.length; i++) 
             val += t[i] * in.getInt(p[i]);
         return val;
     }
@@ -292,7 +294,7 @@ public class FieldPosition implements DataObjectInterface, Comparable, Serializa
     public float getInterpolatedVal(FloatLargeArray in)
     {
         float val = 0;
-        for (int i = 0; i < lp.length; i++) 
+        for (int i = 0; i < t.length; i++) 
             val += t[i] * in.getFloat(p[i]);
         return val;
     }
@@ -300,7 +302,7 @@ public class FieldPosition implements DataObjectInterface, Comparable, Serializa
     public float getInterpolatedVal(DoubleLargeArray in)
     {
         float val = 0;
-        for (int i = 0; i < p.length; i++) 
+        for (int i = 0; i < t.length; i++) 
             val += (float)(t[i] * in.getDouble(p[i]));
         return val;
     }

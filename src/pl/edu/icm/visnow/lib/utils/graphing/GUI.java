@@ -183,6 +183,11 @@ public class GUI extends javax.swing.JPanel
         positionPanel.add(multiGraphPostionPanel, gridBagConstraints);
         legendPositionPanel.setVisible(true);
     }
+    
+    public void requestArgument(String str)
+    {
+        argumentSelector.setSelectedItem(str);
+    }
 
     /**
      * This method is called from within the constructor to initialize the form.
@@ -1179,6 +1184,17 @@ public class GUI extends javax.swing.JPanel
         }
         else 
             timeSlider.setEnabled(false);
+    }
+    
+    public void updateEffectiveBgrColor()
+    {
+        componentDisplayController.repaint();
+    }
+    
+    public void hideTitleGUI()
+    {
+        jLabel5.setVisible(false);
+        titleField.setVisible(false);
     }
     
     // Variables declaration - do not modify//GEN-BEGIN:variables

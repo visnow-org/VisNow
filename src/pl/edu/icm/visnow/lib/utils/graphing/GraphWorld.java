@@ -116,7 +116,7 @@ public class GraphWorld  extends Geometry2D {
     
     protected float physYMin = 0, physYMax = 10;
     protected Color bgr = Color.BLACK;
-    protected Color fgr = Color.LIGHT_GRAY;
+    protected Color foregroundColor = Color.LIGHT_GRAY;
     protected Color[] graphColors;
     protected Stroke[] graphStrokes;
     protected String[] valueNames = {""};
@@ -130,6 +130,7 @@ public class GraphWorld  extends Geometry2D {
     protected boolean isMulti = false;
     protected boolean drawLegend = true;
     protected boolean drawXLegend = true;
+    protected String title = null;
     
     protected int sortedArgs = 0;
     
@@ -462,15 +463,15 @@ public class GraphWorld  extends Geometry2D {
         }
         if (params.drawFrame()) {
             gr.setStroke(new BasicStroke(params.getLineWidth()));
-            gr.setColor(fgr);
+            gr.setColor(foregroundColor);
             gr.drawRect(graphAreaX, graphAreaY, graphAreaWidth, graphAreaHeight);
         }
-        if (params.getTitle() != null && !params.getTitle().isEmpty() && params.isTitleInFrame()) {
+        if (title != null && !title.isEmpty()) {
             gr.setColor(params.getColor());
             gr.setFont(new java.awt.Font("Dialog", 0, 2 * fontHeight));
             FontMetrics fm = gr.getFontMetrics();
-            int titleWidth = fm.stringWidth(params.getTitle());
-            gr.drawString(params.getTitle(), graphAreaX  + (graphAreaWidth - titleWidth) / 2, graphAreaY + 5 + 2 * fontHeight);
+            int titleWidth = fm.stringWidth(title);
+            gr.drawString(title, graphAreaX  + (graphAreaWidth - titleWidth) / 2, graphAreaY + 5 + 2 * fontHeight);
         }
         gr.setFont(new java.awt.Font("Dialog", 0, fontHeight));
     }
@@ -517,10 +518,15 @@ public class GraphWorld  extends Geometry2D {
     
     public void drawColorLegend(int ix, int iy)
     {
-        gr.setColor(fgr);
+        if (params.colorAuto())
+            foregroundColor = isDark(params.getEffectiweBgrColor()) ? Color.LIGHT_GRAY : Color.DARK_GRAY;
+        else
+            foregroundColor = params.getColor();
+        gr.setColor(foregroundColor);
         int titleHeight = 0;
-        if (params.getTitle() != null && !params.getTitle().isEmpty() && !params.isTitleInFrame()) {
-            gr.setFont(new java.awt.Font("Dialog", 0, (int)(1.5 * fontHeight)));
+        if (params.getTitle() != null && !params.getTitle().isEmpty() && !params.vertical()) {
+//        if (params.getTitle() != null && !params.getTitle().isEmpty() && !params.isTitleInFrame() && !params.vertical()) {
+            gr.setFont(new java.awt.Font("Dialog", 0, (int)(1.8 * fontHeight)));
             FontMetrics fm = gr.getFontMetrics();
             titleHeight = 2 * fontHeight + 5;
             int titleWidth = fm.stringWidth(params.getTitle());
@@ -550,7 +556,7 @@ public class GraphWorld  extends Geometry2D {
     {   
         GeneralPath axes = new GeneralPath();
         gr.setStroke(new BasicStroke(params.getLineWidth()));
-        gr.setColor(fgr);
+        gr.setColor(foregroundColor);
         axes.moveTo(origX, origY - graphHeight);
         axes.lineTo(origX, origY);
         axes.lineTo(origX + graphWidth, origY);
@@ -719,7 +725,7 @@ public class GraphWorld  extends Geometry2D {
         bgr.getRGBColorComponents(colCmp);
         gr.setColor(new Color(colCmp[0], colCmp[1], colCmp[2], .5f + params.getBgrTransparency() / 2));
         gr.fillRect(xPos, yPos - rectHeight, rectWidth, rectHeight);
-        gr.setColor(fgr);
+        gr.setColor(foregroundColor);
         gr.drawRect(xPos, yPos - rectHeight, rectWidth, rectHeight);
         
         if (params.vertical()) 
@@ -753,15 +759,19 @@ public class GraphWorld  extends Geometry2D {
             }  
             y += fontHeight + 3;
         }
-        gr.setColor(fgr);
+        gr.setColor(foregroundColor);
     }
 
-    @Override
-    public void draw2D(J3DGraphics2D gr, LocalToWindow ltw, int width, int height)
+    public void draw2D(J3DGraphics2D gr, LocalToWindow ltw, int width, int height, String title)
     {   
         this.gr = gr;
+        this.title = title;
         bgr = params.isAutoBgr() ? params.getWindowBgrColor() : params.getUserBgrColor();
-        fgr = isDark(bgr) ? Color.LIGHT_GRAY : Color.DARK_GRAY;
+        if (params.colorAuto())
+            foregroundColor = isDark(params.getEffectiweBgrColor()) ? Color.LIGHT_GRAY : Color.DARK_GRAY;
+        else
+            foregroundColor = params.getColor();
+        gr.setColor(foregroundColor);
         float[] colCmp = new float[4];
         bgr.getComponents(colCmp);
         bgr = new Color(colCmp[0], colCmp[1], colCmp[2], params.getBgrTransparency());
@@ -791,6 +801,12 @@ public class GraphWorld  extends Geometry2D {
         }
         if (params.showTooltip())
             showTooltip(params.getTooltipPosition()[0], params.getTooltipPosition()[1]);
+    }
+    
+    @Override
+    public void draw2D(J3DGraphics2D gr, LocalToWindow ltw, int width, int height)
+    {   
+        draw2D(gr, ltw, width, height, params.getTitle());
     }
     
     public void setPhysXExtents(float physXMin, float physXMax) {
@@ -898,6 +914,11 @@ public class GraphWorld  extends Geometry2D {
 
     public void setDrawXLegend(boolean drawXLegend) {
         this.drawXLegend = drawXLegend;
+    }
+
+    public Color getForegroundColor()
+    {
+        return foregroundColor;
     }
     
 }    

@@ -44,8 +44,11 @@ import java.awt.GridBagLayout;
 import java.awt.Insets;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
+import java.util.ResourceBundle;
 import javax.swing.ButtonGroup;
 import javax.swing.GroupLayout;
+import javax.swing.JButton;
+import javax.swing.JCheckBox;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.event.ChangeEvent;
@@ -75,7 +78,8 @@ public class IndexSliceGUI extends javax.swing.JPanel
      */
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
-    private void initComponents() {
+    private void initComponents()
+    {
         GridBagConstraints gridBagConstraints;
 
         buttonGroup1 = new ButtonGroup();
@@ -88,14 +92,17 @@ public class IndexSliceGUI extends javax.swing.JPanel
         iRadioButton = new RadioButton();
         jRadioButton = new RadioButton();
         kRadioButton = new RadioButton();
-        jLabel1 = new JLabel();
-        jLabel3 = new JLabel();
-        jLabel4 = new JLabel();
+        iLabel = new JLabel();
+        jLabel = new JLabel();
+        kLabel = new JLabel();
+        hideGlyphButton = new JButton();
 
         setLayout(new GridBagLayout());
 
-        iSlider.addChangeListener(new ChangeListener() {
-            public void stateChanged(ChangeEvent evt) {
+        iSlider.addChangeListener(new ChangeListener()
+        {
+            public void stateChanged(ChangeEvent evt)
+            {
                 iSliderStateChanged(evt);
             }
         });
@@ -105,8 +112,10 @@ public class IndexSliceGUI extends javax.swing.JPanel
         gridBagConstraints.fill = GridBagConstraints.HORIZONTAL;
         add(iSlider, gridBagConstraints);
 
-        jSlider.addChangeListener(new ChangeListener() {
-            public void stateChanged(ChangeEvent evt) {
+        jSlider.addChangeListener(new ChangeListener()
+        {
+            public void stateChanged(ChangeEvent evt)
+            {
                 jSliderStateChanged(evt);
             }
         });
@@ -116,8 +125,10 @@ public class IndexSliceGUI extends javax.swing.JPanel
         gridBagConstraints.fill = GridBagConstraints.HORIZONTAL;
         add(jSlider, gridBagConstraints);
 
-        kSlider.addChangeListener(new ChangeListener() {
-            public void stateChanged(ChangeEvent evt) {
+        kSlider.addChangeListener(new ChangeListener()
+        {
+            public void stateChanged(ChangeEvent evt)
+            {
                 kSliderStateChanged(evt);
             }
         });
@@ -133,12 +144,13 @@ public class IndexSliceGUI extends javax.swing.JPanel
             .addGap(0, 0, Short.MAX_VALUE)
         );
         jPanel1Layout.setVerticalGroup(jPanel1Layout.createParallelGroup(GroupLayout.Alignment.LEADING)
-            .addGap(0, 0, Short.MAX_VALUE)
+            .addGap(0, 35, Short.MAX_VALUE)
         );
 
         gridBagConstraints = new GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 4;
+        gridBagConstraints.gridy = 5;
+        gridBagConstraints.gridwidth = 2;
         gridBagConstraints.fill = GridBagConstraints.BOTH;
         gridBagConstraints.weighty = 1.0;
         add(jPanel1, gridBagConstraints);
@@ -151,8 +163,10 @@ public class IndexSliceGUI extends javax.swing.JPanel
         buttonGroup1.add(iRadioButton);
         iRadioButton.setSelected(true);
         iRadioButton.setText("i"); // NOI18N
-        iRadioButton.addActionListener(new ActionListener() {
-            public void actionPerformed(ActionEvent evt) {
+        iRadioButton.addActionListener(new ActionListener()
+        {
+            public void actionPerformed(ActionEvent evt)
+            {
                 iRadioButtonActionPerformed(evt);
             }
         });
@@ -163,8 +177,10 @@ public class IndexSliceGUI extends javax.swing.JPanel
 
         buttonGroup1.add(jRadioButton);
         jRadioButton.setText("j");
-        jRadioButton.addActionListener(new ActionListener() {
-            public void actionPerformed(ActionEvent evt) {
+        jRadioButton.addActionListener(new ActionListener()
+        {
+            public void actionPerformed(ActionEvent evt)
+            {
                 jRadioButtonActionPerformed(evt);
             }
         });
@@ -175,8 +191,10 @@ public class IndexSliceGUI extends javax.swing.JPanel
 
         buttonGroup1.add(kRadioButton);
         kRadioButton.setText("k"); // NOI18N
-        kRadioButton.addActionListener(new ActionListener() {
-            public void actionPerformed(ActionEvent evt) {
+        kRadioButton.addActionListener(new ActionListener()
+        {
+            public void actionPerformed(ActionEvent evt)
+            {
                 kRadioButtonActionPerformed(evt);
             }
         });
@@ -191,24 +209,40 @@ public class IndexSliceGUI extends javax.swing.JPanel
         gridBagConstraints.weightx = 1.0;
         add(jPanel2, gridBagConstraints);
 
-        jLabel1.setText("i");
+        iLabel.setText("i");
         gridBagConstraints = new GridBagConstraints();
         gridBagConstraints.gridx = 0;
         gridBagConstraints.gridy = 1;
         gridBagConstraints.insets = new Insets(0, 10, 0, 10);
-        add(jLabel1, gridBagConstraints);
+        add(iLabel, gridBagConstraints);
 
-        jLabel3.setText("j");
+        jLabel.setText("j");
         gridBagConstraints = new GridBagConstraints();
         gridBagConstraints.gridx = 0;
         gridBagConstraints.gridy = 2;
-        add(jLabel3, gridBagConstraints);
+        add(jLabel, gridBagConstraints);
 
-        jLabel4.setText("k");
+        kLabel.setText("k");
         gridBagConstraints = new GridBagConstraints();
         gridBagConstraints.gridx = 0;
         gridBagConstraints.gridy = 3;
-        add(jLabel4, gridBagConstraints);
+        add(kLabel, gridBagConstraints);
+
+        hideGlyphButton.setText("hide glyph");
+        hideGlyphButton.addActionListener(new ActionListener()
+        {
+            public void actionPerformed(ActionEvent evt)
+            {
+                hideGlyphButtonActionPerformed(evt);
+            }
+        });
+        gridBagConstraints = new GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 4;
+        gridBagConstraints.gridwidth = 2;
+        gridBagConstraints.fill = GridBagConstraints.HORIZONTAL;
+        gridBagConstraints.insets = new Insets(0, 6, 0, 6);
+        add(hideGlyphButton, gridBagConstraints);
     }// </editor-fold>//GEN-END:initComponents
 
     private void updateAxis()
@@ -262,6 +296,11 @@ public class IndexSliceGUI extends javax.swing.JPanel
         updateAxis();
     }//GEN-LAST:event_kRadioButtonActionPerformed
 
+    private void hideGlyphButtonActionPerformed(ActionEvent evt)//GEN-FIRST:event_hideGlyphButtonActionPerformed
+    {//GEN-HEADEREND:event_hideGlyphButtonActionPerformed
+        params.setGlyphVisible(false);
+    }//GEN-LAST:event_hideGlyphButtonActionPerformed
+
 
     public void update(int[] dims)
     {
@@ -281,6 +320,7 @@ public class IndexSliceGUI extends javax.swing.JPanel
         else {
             kRadioButton.setEnabled(false);
             kSlider.setVisible(false);
+            kLabel.setVisible(false);
             iRadioButton.setSelected(true);
         }
         updateAxis();
@@ -302,16 +342,17 @@ public class IndexSliceGUI extends javax.swing.JPanel
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     protected ButtonGroup buttonGroup1;
+    protected JButton hideGlyphButton;
+    protected JLabel iLabel;
     protected RadioButton iRadioButton;
     protected FloatSlider iSlider;
-    protected JLabel jLabel1;
+    protected JLabel jLabel;
     protected JLabel jLabel2;
-    protected JLabel jLabel3;
-    protected JLabel jLabel4;
     protected JPanel jPanel1;
     protected JPanel jPanel2;
     protected RadioButton jRadioButton;
     protected FloatSlider jSlider;
+    protected JLabel kLabel;
     protected RadioButton kRadioButton;
     protected FloatSlider kSlider;
     // End of variables declaration//GEN-END:variables
