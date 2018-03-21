@@ -100,28 +100,26 @@ public class VisNow {
     public static final int SIMPLE_GUI = 1;
     public final static String MAIN_CLASS_NAME = "pl.edu.icm.visnow.system.main.VisNow";
     public final static String TITLE = "VisNow";
-    private final static String VERSION_BASE = "1.3";
+    public final static String VERSION = "1.3";
     public final static String CONFIG_DIR = ".visnow";
-    public final static String CONFIG_VERSION = "0.74";
+    public final static String CONFIG_VERSION = "0.75";
     public final static String PROJECT_NAME = "VisNow";
     public static final String LOG_OUTPUT_DIR = "log"; //subdir of CONFIG_DIR, place for *.log files (has to be equal as path defined in log4j_*.properties)
     private static final String LOG_CONFIG_TEMPLATES_DIR = "config_templates"; //directory of config templates which are copied to CONFIG_DIR
     private static final String LOG_CONFIG = "vnlog4j_default.properties"; //default configuration for logging in standard mode
     private static final String LOG_CONFIG_DEBUG = "vnlog4j_debug.properties"; //default configuration for logging in debug mode (turned on with command-line '-debug')
-    public static final Locale LOCALE = Locale.ENGLISH;
-//    public static int screenWidth = 1366;
-//    public static int screenHeight = 738;
-//    public static int displayHeight = 600;
-//    public static int displayWidth = 600;
+    public static final Locale LOCALE = Locale.US;
     public static int performance = 1;
     public static int defaultColorMap = 0;
     public static java.io.File tmpDir = null;
     public static String tmpDirName = "";
-    public static int guiLevel = SIMPLE_GUI;
-    public static boolean allowGUISwitch = false;
     private static boolean devel = false;
-    private static int libraryLevel = BASIC_LIBRARY;
-    public static String VERSION = VERSION_BASE;
+    
+    //TODO remove---------------
+    public static final boolean allowGUISwitch = false;
+    public static final int guiLevel = SIMPLE_GUI;    
+    //----------------
+    
 
     public static File getTmpDir() {
         if (tmpDir == null) {
@@ -137,22 +135,6 @@ public class VisNow {
 
     public static String getTmpDirPath() {
         return getTmpDir().getAbsolutePath();
-    }
-
-    public static int getLibraryLevel() {
-        return libraryLevel;
-    }
-
-    public static String getLibraryLevelAsString() {
-        switch (libraryLevel) {
-            case SIMPLE_LIBRARY:
-                return "SIMPLE";
-            case BASIC_LIBRARY:
-                return "BASIC";
-            case FULL_LIBRARY:
-                return "FULL";
-        }
-        return "";
     }
 
     public void finish() {
@@ -648,6 +630,7 @@ public class VisNow {
         return visnow;
     }
 
+    //WTF co to robi?
     private void profile() {
         JLabel jl = new JLabel("VisNow");
         jl.setFont(new java.awt.Font("Tahoma", 1, 9));
@@ -939,8 +922,7 @@ public class VisNow {
         userMessageDispatcher.dispatch(new UserMessage(applicationName, sourceName, desc, details, Level.HELP));
     }
 
-    private final static SplashScreen splash = null;
-//    private final static SplashScreen splash = SplashScreen.getSplashScreen();
+    private final static SplashScreen splash = SplashScreen.getSplashScreen();
 
     public static void main(final String[] args) {
         EventQueue.invokeLater(new Runnable() {
@@ -951,24 +933,14 @@ public class VisNow {
                     if (arg.equals("-debug")) {
                         debug = true;
                     }
-                    if (arg.equals("-easy")) {
-                        libraryLevel = SIMPLE_LIBRARY;
-                        VERSION = VERSION_BASE + "-Simple";
-                        allowGUISwitch = false;
-                    }
-                    if (arg.equals("-full")) {
-                        guiLevel = EXPERT_GUI;
-                        libraryLevel = FULL_LIBRARY;
-                        VERSION = VERSION_BASE + "-Pro";
-                    }
                 }
-                Locale.setDefault(Locale.US);
+                Locale.setDefault(VisNow.LOCALE);
 
                 renderSplashFrame(0.1f, "Initializing logging...");
                 //TODO: test it see #initConfigDir
                 //                initConfigDir();
                 initLogging();
-//                startupInfo();
+                //startupInfo();
 
                 try {
                     visnow = new VisNow();
@@ -1008,21 +980,9 @@ public class VisNow {
             if (args[i].equals("-debug")) {
                 debug = true;
             }
-
-            if (args[i].equals("-easy")) {
-                libraryLevel = SIMPLE_LIBRARY;
-                VERSION = VERSION_BASE + "-Simple";
-                allowGUISwitch = false;
-            }
-
-            if (args[i].equals("-full")) {
-                guiLevel = EXPERT_GUI;
-                libraryLevel = FULL_LIBRARY;
-                VERSION = VERSION_BASE + "-Pro";
-            }
         }
 
-        Locale.setDefault(Locale.US);
+        Locale.setDefault(VisNow.LOCALE);
 
         try {
             visnow = new VisNow();
@@ -1362,7 +1322,6 @@ public class VisNow {
 
     private static void renderSplashFrame(float progress, String loadText) {
         renderSplashFrame(progress, loadText, TITLE + " v" + VERSION, "Interdisciplinary Centre for Mathematical and Computational Modelling, University of Warsaw");
-
     }
 
     private static void renderSplashFrame(float progress, String loadText, String bottomTextUpperLine, String bottomTextLowerLine) {

@@ -144,38 +144,11 @@ public class VNPlugin
             JarEntry libraryEntry = null;
             enumeration = jar.entries();
 
-            int ii = 2;
-            libraryLoop:
             while (enumeration.hasMoreElements()) {
                 tmpEntry = enumeration.nextElement();
-                switch (VisNow.getLibraryLevel()) {
-                    case VisNow.FULL_LIBRARY:
-                        if (tmpEntry.getName().toLowerCase().equals("extended_library.xml")) {
-                            libraryEntry = tmpEntry;
-                            --ii;
-                            if (ii == 0) {
-                                break;
-                            }
-                        }
-                        break;
-                    case VisNow.BASIC_LIBRARY:
-                        if (tmpEntry.getName().toLowerCase().equals("base_library.xml")) {
-                            libraryEntry = tmpEntry;
-                            --ii;
-                            if (ii == 0) {
-                                break libraryLoop;
-                            }
-                        }
-                        break;
-                    case VisNow.SIMPLE_LIBRARY:
-                        if (tmpEntry.getName().toLowerCase().equals("simple_library.xml")) {
-                            libraryEntry = tmpEntry;
-                            --ii;
-                            if (ii == 0) {
-                                break libraryLoop;
-                            }
-                        }
-                        break;
+                if (tmpEntry.getName().toLowerCase().equals("library.xml")) {
+                    libraryEntry = tmpEntry;
+                    break;
                 }
             }
 
@@ -470,38 +443,11 @@ public class VNPlugin
             JarEntry libraryEntry = null;
             enumeration = jar.entries();
 
-            int ii = 2;
-            libraryLoop:
             while (enumeration.hasMoreElements()) {
                 tmpEntry = enumeration.nextElement();
-                switch (VisNow.getLibraryLevel()) {
-                    case VisNow.FULL_LIBRARY:
-                        if (tmpEntry.getName().toLowerCase().equals("extended_library.xml")) {
-                            libraryEntry = tmpEntry;
-                            --ii;
-                            if (ii == 0) {
-                                break;
-                            }
-                        }
-                        break;
-                    case VisNow.BASIC_LIBRARY:
-                        if (tmpEntry.getName().toLowerCase().equals("base_library.xml")) {
-                            libraryEntry = tmpEntry;
-                            --ii;
-                            if (ii == 0) {
-                                break libraryLoop;
-                            }
-                        }
-                        break;
-                    case VisNow.SIMPLE_LIBRARY:
-                        if (tmpEntry.getName().toLowerCase().equals("simple_library.xml")) {
-                            libraryEntry = tmpEntry;
-                            --ii;
-                            if (ii == 0) {
-                                break libraryLoop;
-                            }
-                        }
-                        break;
+                if (tmpEntry.getName().toLowerCase().equals("library.xml")) {
+                    libraryEntry = tmpEntry;
+                    break;
                 }
             }
 

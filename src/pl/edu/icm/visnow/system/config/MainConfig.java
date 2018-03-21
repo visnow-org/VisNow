@@ -252,7 +252,7 @@ public class MainConfig
 
     private void readPluginsActive()
     {
-        File file = new File(configFolder.getPath() + File.separator + PLUGINS_ACTIVE + "_" + VisNow.getLibraryLevelAsString());
+        File file = new File(configFolder.getPath() + File.separator + PLUGINS_ACTIVE);
         if (!file.exists()) {
             try {
                 MainConfigInitializer.initPluginsActive(file);
@@ -699,7 +699,7 @@ public class MainConfig
 
     private void writePluginsActive()
     {
-        File file = new File(configFolder.getPath() + File.separator + PLUGINS_ACTIVE + "_" + VisNow.getLibraryLevelAsString());
+        File file = new File(configFolder.getPath() + File.separator + PLUGINS_ACTIVE);
         FileWriter writer;
         try {
             writer = new FileWriter(file, false);
