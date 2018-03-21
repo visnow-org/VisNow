@@ -39,17 +39,10 @@
 
 package pl.edu.icm.visnow.geometries.gui;
 
-import java.awt.BorderLayout;
 import java.awt.Color;
-import java.awt.event.MouseAdapter;
-import java.awt.event.MouseEvent;
 import java.awt.image.BufferedImage;
 import java.io.File;
 import javax.swing.JFileChooser;
-import javax.swing.JFrame;
-import javax.swing.JPanel;
-import javax.swing.JScrollPane;
-import javax.swing.WindowConstants;
 import javax.swing.filechooser.FileNameExtensionFilter;
 import org.apache.log4j.Logger;
 import pl.edu.icm.jscic.CellSet;
@@ -62,9 +55,6 @@ import pl.edu.icm.visnow.geometries.parameters.DataMappingParams;
 import pl.edu.icm.visnow.system.main.VisNow;
 import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.render.RenderEvent;
 import pl.edu.icm.visnow.gui.widgets.SectionHeader;
-import pl.edu.icm.visnow.lib.utils.VisNowCallTrace;
-import pl.edu.icm.visnow.system.swing.CustomSizePanel;
-import pl.edu.icm.visnow.system.swing.UIStyle;
 
 /**
  *
@@ -165,7 +155,7 @@ public class DataMappingGUI extends javax.swing.JPanel
 
 
     //<editor-fold defaultstate="collapsed" desc="PANELS: visible/hidden, collapse/expand, option switching, cross relation">
-    private void panelsUpdate()
+    public void panelsUpdate()
     {
         panelsUpdateSelectedOption();
         panelsUpdateEnabledState();
