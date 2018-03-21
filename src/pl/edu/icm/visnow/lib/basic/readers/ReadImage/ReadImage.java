@@ -366,7 +366,6 @@ public class ReadImage extends OutFieldVisualizationModule
             }
             ui.getPresentationGUI().getRenderingGUI().updateDataValuesFromParams();
             ui.getPresentationGUI().getDataMappingGUI().updateDataValuesFromParams();
-            ui.getPresentationGUI().getDataMappingGUI().setPresentation(false);
             show();
         }
     }

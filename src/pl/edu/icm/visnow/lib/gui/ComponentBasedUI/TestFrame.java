@@ -132,7 +132,6 @@ public class TestFrame extends javax.swing.JFrame
     private void initComponents() {
         GridBagConstraints gridBagConstraints;
 
-        jToggleButton2 = new JToggleButton();
         switchButton = new MultistateButton();
         jButton1 = new JButton();
         jPanel1 = new JPanel();
@@ -152,18 +151,6 @@ public class TestFrame extends javax.swing.JFrame
         setMinimumSize(new Dimension(180, 770));
         setPreferredSize(new Dimension(166, 775));
         getContentPane().setLayout(new GridBagLayout());
-
-        jToggleButton2.setText("simple");
-        jToggleButton2.addActionListener(new ActionListener() {
-            public void actionPerformed(ActionEvent evt) {
-                jToggleButton2ActionPerformed(evt);
-            }
-        });
-        gridBagConstraints = new GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 8;
-        gridBagConstraints.fill = GridBagConstraints.HORIZONTAL;
-        getContentPane().add(jToggleButton2, gridBagConstraints);
 
         switchButton.setText("multistateButton1");
         switchButton.addChangeListener(new ChangeListener() {
@@ -281,12 +268,6 @@ public class TestFrame extends javax.swing.JFrame
 
         pack();
     }// </editor-fold>//GEN-END:initComponents
-
-    private void jToggleButton2ActionPerformed(ActionEvent evt)//GEN-FIRST:event_jToggleButton2ActionPerformed
-    {//GEN-HEADEREND:event_jToggleButton2ActionPerformed
-        arrayUI.setPresentation(jToggleButton2.isSelected());
-        validate();
-    }//GEN-LAST:event_jToggleButton2ActionPerformed
 
     private void switchButtonStateChanged(ChangeEvent evt)//GEN-FIRST:event_switchButtonStateChanged
     {//GEN-HEADEREND:event_switchButtonStateChanged
@@ -479,7 +460,6 @@ public class TestFrame extends javax.swing.JFrame
     protected JPanel jPanel2;
     protected JPanel jPanel3;
     protected JTextField jTextField1;
-    protected JToggleButton jToggleButton2;
     protected JButton loadButton;
     protected ComponentSubrangeUI rangeUI;
     protected JButton saveButton;

@@ -38,17 +38,9 @@
 //</editor-fold>
 package pl.edu.icm.visnow.lib.basic.mappers.Isosurface;
 
-import java.awt.event.ComponentAdapter;
-import java.awt.event.ComponentEvent;
-import javax.swing.JFrame;
 import javax.swing.JPanel;
-import javax.swing.WindowConstants;
-import javax.swing.event.ChangeEvent;
 import org.apache.log4j.Logger;
 import pl.edu.icm.visnow.engine.core.ParameterProxy;
-import pl.edu.icm.visnow.lib.templates.visualization.guis.VariablePresentation;
-import pl.edu.icm.visnow.gui.events.BooleanChangeListener;
-import pl.edu.icm.visnow.gui.events.BooleanEvent;
 import pl.edu.icm.visnow.gui.widgets.RunButton;
 import static pl.edu.icm.visnow.lib.basic.mappers.Isosurface.IsosurfaceShared.*;
 
@@ -58,7 +50,7 @@ import static pl.edu.icm.visnow.lib.basic.mappers.Isosurface.IsosurfaceShared.*;
  * <p>
  * @modified by Szpak
  */
-public class IsosurfaceGUI extends JPanel implements VariablePresentation
+public class IsosurfaceGUI extends JPanel
 {
     private static final Logger LOGGER = Logger.getLogger(IsosurfaceGUI.class);
     private ParameterProxy parameterProxy;
@@ -66,21 +58,6 @@ public class IsosurfaceGUI extends JPanel implements VariablePresentation
     //unfortunately these flags are necessary at the moment
     private boolean thresholdEditorActive = true;
     private boolean smoothSpinnerActive = true;
-
-//XXX: is this really necessary
-    private BooleanChangeListener presentationListener = new BooleanChangeListener()
-    {
-        @Override
-        public void booleanChanged(BooleanEvent e)
-        {
-            setPresentation(e.getState());
-        }
-
-        @Override
-        public void stateChanged(ChangeEvent e)
-        {
-        }
-    };
 
     /**
      * Creates new form IsosurfaceUI
@@ -490,25 +467,6 @@ public class IsosurfaceGUI extends JPanel implements VariablePresentation
         parameterProxy.set(RUNNING_MESSAGE, (RunButton.RunState) evt.getEventData());
     }//GEN-LAST:event_runButtonUserChangeAction
 
-    @Override
-    public void setPresentation(boolean simple)
-    {
-        separateSetsBox.setVisible(!simple);
-        autoSmoothPanel.setVisible(!simple);
-        uncertaintyBox.setVisible(!simple);
-        cropPresentationPanel.setVisible(!simple);
-        thresholdEditor.setPresentation(simple);
-        downsizeUI.setPresentation(simple);
-        revalidate();
-    }
-
-    @Override
-    public BooleanChangeListener getPresentationListener()
-    {
-        return presentationListener;
-    }
-
-
     // Variables declaration - do not modify//GEN-BEGIN:variables
     public javax.swing.JPanel autoSmoothPanel;
     public javax.swing.JPanel cropPresentationPanel;
@@ -530,25 +488,5 @@ public class IsosurfaceGUI extends JPanel implements VariablePresentation
     public pl.edu.icm.visnow.gui.widgets.ExtendedSlider timeSlider;
     public javax.swing.JCheckBox uncertaintyBox;
     // End of variables declaration//GEN-END:variables
-    public static void main(String[] args)
-    {
-        JFrame f = new JFrame();
-        final IsosurfaceGUI p = new IsosurfaceGUI();
-        f.add(p);
-        f.pack();
-        f.setDefaultCloseOperation(WindowConstants.EXIT_ON_CLOSE);
-        f.addComponentListener(new ComponentAdapter()
-        {
-            private boolean toggleSimple = true;
-
-            @Override
-            public void componentMoved(ComponentEvent e)
-            {
-                p.setPresentation(toggleSimple);
-                toggleSimple = !toggleSimple;
-            }
-        });
-
-        f.setVisible(true);
-    }
+    
 }

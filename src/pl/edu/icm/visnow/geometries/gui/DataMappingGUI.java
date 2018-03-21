@@ -88,7 +88,6 @@ public class DataMappingGUI extends javax.swing.JPanel
     protected DataContainerSchema lastCellSetDataSchema = null;
     protected boolean transparencyActive = false;
     protected boolean transparencyStartNull = false;
-    protected boolean simplePresentation = false;
     protected BufferedImage image = null;
 
     protected boolean showNodeCellPanel = true;
@@ -120,7 +119,6 @@ public class DataMappingGUI extends javax.swing.JPanel
     public DataMappingGUI()
     {
         initComponents();
-        setPresentation(simplePresentation);
         colormappingPanels = new ComponentColormappingPanel[] {
             blendingAlphaMapPanel, indexedPanel}; 
         colorComponentPanels = new ColorComponentPanel[]{
@@ -172,20 +170,6 @@ public class DataMappingGUI extends javax.swing.JPanel
         panelsUpdateSelectedOption();
         panelsUpdateEnabledState();
         panelsUpdateExpandedState();
-        panelsUpdatePresentationState();
-    }
-
-    private void panelsUpdatePresentationState()
-    {
-        redComponentPanel.setPresentation(simplePresentation);
-        greenComponentPanel.setPresentation(simplePresentation);
-        blueComponentPanel.setPresentation(simplePresentation);
-
-        indexedPanel.setPresentation(simplePresentation);
-
-        blendingSectionHeader.setVisible(!simplePresentation);
-        blendingPanel.setVisible(!simplePresentation && blendingSectionHeader.isExpanded() && blendingSectionHeader.isVisible());
-        //TODO: remove transparency, remove texture
     }
 
     private void panelsUpdateExpandedState()
@@ -281,7 +265,7 @@ public class DataMappingGUI extends javax.swing.JPanel
     //</editor-fold>
     private void updateBlendingMode()
     {
-        if (!blendingSectionHeader.isSelected() || simplePresentation) {
+        if (!blendingSectionHeader.isSelected()) {
             params.setColorMapModification(DataMappingParams.NO_MAP_MODIFICATION);
             colormapLegendGUI.processEnable(legendSectionHeader.isSelected());
         } else {
@@ -459,16 +443,6 @@ public class DataMappingGUI extends javax.swing.JPanel
     public ComponentColormappingPanel getMap0Panel()
     {
         return indexedPanel;
-    }
-
-    public final void setPresentation(boolean simple)
-    {
-        this.simplePresentation = simple;
-        panelsUpdate();
-
-        if (params != null)
-            updateBlendingMode();
-        //TODO: update mapping options, and all other options with different functionality for simple and expert mode
     }
 
     /**
@@ -1243,36 +1217,5 @@ public class DataMappingGUI extends javax.swing.JPanel
     protected pl.edu.icm.visnow.geometries.gui.TextureComponentPanel uComponentPanel;
     protected pl.edu.icm.visnow.geometries.gui.TextureComponentPanel vComponentPanel;
     // End of variables declaration//GEN-END:variables
-    public static void main(String[] args)
-    {
-        VisNow.initLogging(true);
-        UIStyle.initStyle();
-
-        JFrame f = new JFrame();
-        f.setDefaultCloseOperation(WindowConstants.EXIT_ON_CLOSE);
-        final DataMappingGUI c = new DataMappingGUI();
-        JScrollPane sp = new JScrollPane();
-        JPanel p = new CustomSizePanel(new BorderLayout());
-        p.add(c, BorderLayout.NORTH);
-        sp.setViewportView(p);
-        f.add(sp);
-        f.pack();
-        f.setSize(245, 800);
-        f.setLocationRelativeTo(null);
-        f.addMouseListener(new MouseAdapter()
-        {
-            private boolean toggleSimple = true;
-
-            @Override
-            public void mouseClicked(MouseEvent e)
-            {
-                c.setPresentation(toggleSimple);
-                toggleSimple = !toggleSimple;
-                c.revalidate();
-            }
-
-        });
-        f.setVisible(true);
-        f.setVisible(true);
-    }
+   
 }

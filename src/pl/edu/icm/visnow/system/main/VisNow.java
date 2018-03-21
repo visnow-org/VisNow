@@ -93,11 +93,6 @@ import pl.edu.icm.visnow.system.utils.usermessage.UserMessageListener;
 public class VisNow {
 
     private static final Logger LOGGER = Logger.getLogger(VisNow.class);
-    public static final int FULL_LIBRARY = 2;
-    public static final int BASIC_LIBRARY = 1;
-    public static final int SIMPLE_LIBRARY = 0;
-    public static final int EXPERT_GUI = 0;
-    public static final int SIMPLE_GUI = 1;
     public final static String MAIN_CLASS_NAME = "pl.edu.icm.visnow.system.main.VisNow";
     public final static String TITLE = "VisNow";
     public final static String VERSION = "1.3";
@@ -115,12 +110,6 @@ public class VisNow {
     public static String tmpDirName = "";
     private static boolean devel = false;
     
-    //TODO remove---------------
-    public static final boolean allowGUISwitch = false;
-    public static final int guiLevel = SIMPLE_GUI;    
-    //----------------
-    
-
     public static File getTmpDir() {
         if (tmpDir == null) {
             try {
