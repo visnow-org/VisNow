@@ -15,9 +15,8 @@
     <mapID target="common.intro" url="help/common/intro.html" />
     <mapID target="common.uiintro" url="help/common/uiintro.html" />
     <mapID target="common.componentselector" url="help/common/component_selector.html" />
-    <mapID target="common.presentation.simple" url="help/common/PresentationPanel/simple/PresentationPanelSimple.html" />
-    <mapID target="common.presentation.pro" url="help/common/PresentationPanel/pro/PresentationPanelPro.html" /> TODO
-    <mapID target="common.colormapeditor.pro" url="help/common/ColormapEditor/pro/ColormapEditorPro.html" />
+    <mapID target="common.presentation" url="help/common/PresentationPanel/PresentationPanel.html" />
+    <mapID target="common.colormapeditor" url="help/common/ColormapEditor/ColormapEditor.html" />
     <mapID target="common.datamodel" url="help/common/DataModel.html" />
 
     <mapID target="window.intro" url="help/window/GUI_MainWindow/GUI_MainWindow.html" />

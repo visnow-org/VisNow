@@ -19,9 +19,8 @@
         <tocitem text="Common elements" target="common.intro" expand="false">
             <tocitem text="Data model" target="common.datamodel"/>
             <tocitem text="Common interfaces" target="common.uiintro" expand="false">
-                <tocitem text="Presentation panel" target="common.presentation.pro"/>
-                <tocitem text="Presentation panel (simple GUI)" target="common.presentation.simple"/>
-                <tocitem text="Colormap editor" target="common.colormapeditor.pro"/>
+                <tocitem text="Presentation panel" target="common.presentation"/>
+                <tocitem text="Colormap editor" target="common.colormapeditor"/>
             </tocitem>
             <!--
             <tocitem text="Special widgets" target="widgets.intro" expand="false">

@@ -75,10 +75,8 @@ public class AutoHelpGenerator
     public static final String AUTOHELP_MODULES_DIR = "help/modules";
     public static final String AUTOHELP_MODULE_IMAGES_DIR = "help/modules/resources";
     public static final String LIBRARY_XML = "library.xml";
-    public static final String HELP_PACKAGE = "help_resources_pro";
+    public static final String HELP_PACKAGE = "help_resources";
     
-    //todo - usunąć w modułach wszystkie katalogi help_resources tam gzie istnieje help_resources_pro, potem zmienić wszystkie help_resources_pro na help_resources
-
     protected final ArrayList<String> modules;
     protected final ArrayList<String> moduleBases;
     protected final String srcDir;
@@ -103,7 +101,6 @@ public class AutoHelpGenerator
         System.out.println("scanning source dir: " + srcDir + File.separator + libraryXml);
         ArrayList<String> moduleBases = new ArrayList<String>();
         moduleBases.add("pl.edu.icm.visnow.lib.basic");
-        moduleBases.add("pl.edu.icm.visnow.lib.chemistry");
         ArrayList<String> modules = listModules(srcDir + File.separator + libraryXml, moduleBases);
         System.out.println("done.");
 

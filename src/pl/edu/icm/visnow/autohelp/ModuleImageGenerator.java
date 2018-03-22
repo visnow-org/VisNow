@@ -79,7 +79,6 @@ public class ModuleImageGenerator
 
                 ArrayList<String> modulePackageFilters = new ArrayList<String>();
                 modulePackageFilters.add("pl.edu.icm.visnow.lib.basic");
-                modulePackageFilters.add("pl.edu.icm.visnow.lib.chemistry");
                 ArrayList<String> modules = AutoHelpGenerator.listModules(srcDir + File.separator + libraryXml, modulePackageFilters);
                 System.out.println("done.");
 
