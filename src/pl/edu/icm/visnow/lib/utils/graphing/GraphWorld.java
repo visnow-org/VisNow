@@ -467,7 +467,7 @@ public class GraphWorld  extends Geometry2D {
             gr.drawRect(graphAreaX, graphAreaY, graphAreaWidth, graphAreaHeight);
         }
         if (title != null && !title.isEmpty()) {
-            gr.setColor(params.getColor());
+            gr.setColor(foregroundColor);
             gr.setFont(new java.awt.Font("Dialog", 0, 2 * fontHeight));
             FontMetrics fm = gr.getFontMetrics();
             int titleWidth = fm.stringWidth(title);
@@ -518,22 +518,22 @@ public class GraphWorld  extends Geometry2D {
     
     public void drawColorLegend(int ix, int iy)
     {
-        if (params.colorAuto())
-            foregroundColor = isDark(params.getEffectiweBgrColor()) ? Color.LIGHT_GRAY : Color.DARK_GRAY;
-        else
-            foregroundColor = params.getColor();
-        gr.setColor(foregroundColor);
-        int titleHeight = 0;
-        if (params.getTitle() != null && !params.getTitle().isEmpty() && !params.vertical()) {
-//        if (params.getTitle() != null && !params.getTitle().isEmpty() && !params.isTitleInFrame() && !params.vertical()) {
-            gr.setFont(new java.awt.Font("Dialog", 0, (int)(1.8 * fontHeight)));
-            FontMetrics fm = gr.getFontMetrics();
-            titleHeight = 2 * fontHeight + 5;
-            int titleWidth = fm.stringWidth(params.getTitle());
-            gr.drawString(params.getTitle(), ix  + (graphLegendArea[0] - titleWidth) / 2, iy + 2 * fontHeight);
-            gr.setFont(new java.awt.Font("Dialog", 0, fontHeight));
-        }
-        iy += titleHeight;
+//        if (params.colorAuto())
+//            foregroundColor = isDark(params.getEffectiweBgrColor()) ? Color.LIGHT_GRAY : Color.DARK_GRAY;
+//        else
+//            foregroundColor = params.getColor();
+//        gr.setColor(foregroundColor);
+//        int titleHeight = 0;
+//        if (params.getTitle() != null && !params.getTitle().isEmpty() && !params.vertical()) {
+////        if (params.getTitle() != null && !params.getTitle().isEmpty() && !params.isTitleInFrame() && !params.vertical()) {
+//            gr.setFont(new java.awt.Font("Dialog", 0, (int)(1.8 * fontHeight)));
+//            FontMetrics fm = gr.getFontMetrics();
+//            titleHeight = 2 * fontHeight + 5;
+//            int titleWidth = fm.stringWidth(params.getTitle());
+//            gr.drawString(params.getTitle(), ix  + (graphLegendArea[0] - titleWidth) / 2, iy + 2 * fontHeight);
+//            gr.setFont(new java.awt.Font("Dialog", 0, fontHeight));
+//        }
+//        iy += titleHeight;
         for (int i = 0; i < values.length; i++) {
             gr.setColor(graphColors[i]);
             gr.setStroke(graphStrokes[i]);

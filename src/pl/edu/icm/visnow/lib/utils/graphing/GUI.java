@@ -1191,6 +1191,12 @@ public class GUI extends javax.swing.JPanel
         componentDisplayController.repaint();
     }
     
+    public void hideTitleGUI()
+    {
+        jLabel5.setVisible(false);
+        titleField.setVisible(false);
+    }
+    
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private pl.edu.icm.visnow.gui.widgets.FloatSubRangeSlider.FloatSubRangeSlider argumentRangeSlider;
     private javax.swing.JComboBox argumentSelector;

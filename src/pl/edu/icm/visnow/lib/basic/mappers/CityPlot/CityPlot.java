@@ -148,7 +148,11 @@ public class CityPlot extends OutFieldVisualizationModule
         extents[1][0] = -off0;
         extents[1][1] = -off1;
         extents[1][2] = (float) inField.getComponent(params.getComponent()).getPreferredMaxValue() * scale;
-
+        if (extents[1][2] < extents[0][2]) {
+            float t = extents[1][2];
+            extents[1][2] = extents[0][2];
+            extents[0][2] = t;
+        }
         physExtents[0][0] = 0;
         physExtents[0][1] = 0;
         if (params.isZeroBased() && inField.getComponent(params.getComponent()).getPreferredMinValue() > 0)

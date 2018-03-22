@@ -63,6 +63,7 @@ public class GUI extends javax.swing.JPanel
         initComponents();
         positionCombo.setSelectedIndex(1);
         graphGUI.setMultiGraphGUI(multiGraphPanel);
+        graphGUI.hideTitleGUI();
     }
     
     void setParameters(Parameters parameters)
@@ -115,10 +116,10 @@ public class GUI extends javax.swing.JPanel
         resetButton = new javax.swing.JButton();
         jLabel5 = new javax.swing.JLabel();
         gapSlider = new javax.swing.JSlider();
+        geomProbePanel = new javax.swing.JPanel();
         jTabbedPane1 = new javax.swing.JTabbedPane();
         probePane = new javax.swing.JPanel();
         glyphControlPanel = new javax.swing.JPanel();
-        geomProbePanel = new javax.swing.JPanel();
         indexProbePanel = new javax.swing.JPanel();
         probeTypePanel = new javax.swing.JPanel();
         geomProbeSelector = new javax.swing.JRadioButton();
@@ -309,6 +310,8 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.insets = new java.awt.Insets(5, 11, 5, 0);
         multiGraphPanel.add(gapSlider, gridBagConstraints);
 
+        geomProbePanel.setLayout(new java.awt.BorderLayout());
+
         setLayout(new java.awt.GridBagLayout());
 
         probePane.setLayout(new java.awt.GridBagLayout());
@@ -316,15 +319,6 @@ public class GUI extends javax.swing.JPanel
         glyphControlPanel.setMinimumSize(new java.awt.Dimension(180, 370));
         glyphControlPanel.setPreferredSize(new java.awt.Dimension(250, 400));
         glyphControlPanel.setLayout(new java.awt.GridBagLayout());
-
-        geomProbePanel.setLayout(new java.awt.BorderLayout());
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 0;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
-        gridBagConstraints.weightx = 1.0;
-        gridBagConstraints.weighty = 1.0;
-        glyphControlPanel.add(geomProbePanel, gridBagConstraints);
 
         indexProbePanel.setLayout(new java.awt.BorderLayout());
         gridBagConstraints = new java.awt.GridBagConstraints();
@@ -424,7 +418,7 @@ public class GUI extends javax.swing.JPanel
         probePane.add(jPanel1, gridBagConstraints);
 
         currentGraphTitleField.setFont(new java.awt.Font("Dialog", 0, 14)); // NOI18N
-        currentGraphTitleField.setBorder(javax.swing.BorderFactory.createTitledBorder("graph title")); // NOI18N
+        currentGraphTitleField.setBorder(javax.swing.BorderFactory.createTitledBorder("graph title"));
         currentGraphTitleField.setMinimumSize(new java.awt.Dimension(10, 40));
         currentGraphTitleField.setPreferredSize(new java.awt.Dimension(10, 45));
         currentGraphTitleField.addActionListener(new java.awt.event.ActionListener()
