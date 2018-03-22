@@ -39,6 +39,7 @@ package pl.edu.icm.visnow.system.config;
 import java.io.File;
 import java.util.ArrayList;
 import javax.swing.JFileChooser;
+import javax.swing.JOptionPane;
 import javax.swing.event.ListSelectionEvent;
 import javax.swing.event.ListSelectionListener;
 import javax.swing.table.AbstractTableModel;
@@ -379,8 +380,21 @@ public class PreferencesPluginsPanel extends javax.swing.JPanel
         if (returnVal == JFileChooser.APPROVE_OPTION) {
             String path = fileChooser.getSelectedFile().getAbsolutePath();
             VisNow.get().getMainConfig().setLastDataPath(path, PreferencesPluginsPanel.class);
-            folders.add(new File(path));
-            refreshPluginList();
+            boolean folderOK = VNPlugin.testPluginFolder(path);
+            if(folderOK) {
+                folders.add(new File(path));
+                refreshPluginList();
+            } else {
+                JOptionPane.showMessageDialog(null,
+                        "<html><body>ERROR! The selected folder does not contain a valid VisNow "+VisNow.VERSION+" plugin.<br><br>"
+                                + "Most common causes:<ul>"
+                                + "<li>folder does not contain a plugin JAR file</li>"
+                                + "<li>plugin JAR file root does not contain library.xml file</li>"
+                                + "<li>plugin was not compiled for this version of VisNow</li>"
+                                + "</ul></body></html>",
+                        "Error in plugin folder",
+                        JOptionPane.ERROR_MESSAGE);
+            }
         }
     }//GEN-LAST:event_addFolderButtonActionPerformed
 

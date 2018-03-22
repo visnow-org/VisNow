@@ -47,6 +47,7 @@ import java.net.MalformedURLException;
 import java.net.URL;
 import java.net.URLClassLoader;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Enumeration;
 import java.util.jar.JarEntry;
 import java.util.jar.JarFile;
@@ -370,6 +371,7 @@ public class VNPlugin
 
         boolean firstJar = false;
         String[] ls = pluginDir.list();
+        Arrays.sort(ls);
         for (String l : ls) {
             if (l.equals("lib")) {
                 File libDir = new File(pluginPath + File.separator + l);
@@ -414,7 +416,7 @@ public class VNPlugin
                         pluginNativeLibsDir = nativeLibDirPath;
                     }
                 }
-            } else if (l.endsWith(".jar") || l.endsWith(".JAR") && !firstJar) {
+            } else if ((l.endsWith(".jar") || l.endsWith(".JAR")) && !firstJar) {
                 pluginJarPath = pluginPath + File.separator + l;
                 firstJar = true;
             }
@@ -430,6 +432,23 @@ public class VNPlugin
         }
     }
 
+    public static boolean testPluginFolder(String pluginPath) {
+        File pluginDir = new File(pluginPath);
+        if(!pluginDir.exists())
+            return false;
+  
+        String[] ls = pluginDir.list();
+        Arrays.sort(ls);
+        for (String l : ls) {
+            if (l.toLowerCase().endsWith(".jar")) {
+                //found first jar, test it
+                return testJar(pluginPath+File.separator+l);
+            }
+        }
+        //no jar found in dir
+        return false;
+    }
+    
     public static boolean testJar(String jarPath)
     {
         try {
