@@ -248,7 +248,8 @@ public class PlanarSlice extends OutFieldVisualizationModule
                 break;
             case TIME_STRING:
                 slicesDisplay.setTime(parameters.get(TIME));
-                outField.setCurrentTime(parameters.get(TIME));
+                if (probeField != null)
+                    probeField.setCurrentTime(parameters.get(TIME));
                 show();
                 outObj.addGeometry2D(slicesGeometry);
                 if (outObj.getRenderingWindow() != null)

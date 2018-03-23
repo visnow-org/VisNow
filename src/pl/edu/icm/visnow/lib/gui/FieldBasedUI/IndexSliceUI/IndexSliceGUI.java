@@ -44,11 +44,9 @@ import java.awt.GridBagLayout;
 import java.awt.Insets;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
-import java.util.ResourceBundle;
 import javax.swing.ButtonGroup;
 import javax.swing.GroupLayout;
 import javax.swing.JButton;
-import javax.swing.JCheckBox;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.event.ChangeEvent;
@@ -257,6 +255,7 @@ public class IndexSliceGUI extends javax.swing.JPanel
     private void iSliderStateChanged(ChangeEvent evt)//GEN-FIRST:event_iSliderStateChanged
     {//GEN-HEADEREND:event_iSliderStateChanged
         if (params != null) {
+            params.setGlyphVisible(true);
             params.getPosition()[0] = iSlider.getVal();
             params.setAdjusting(iSlider.isAdjusting());
             params.fireStateChanged();
@@ -266,6 +265,7 @@ public class IndexSliceGUI extends javax.swing.JPanel
     private void jSliderStateChanged(ChangeEvent evt)//GEN-FIRST:event_jSliderStateChanged
     {//GEN-HEADEREND:event_jSliderStateChanged
         if (params != null) {
+            params.setGlyphVisible(true);
             params.getPosition()[1] = jSlider.getVal();
             params.setAdjusting(jSlider.isAdjusting());
             params.fireStateChanged();
@@ -275,6 +275,7 @@ public class IndexSliceGUI extends javax.swing.JPanel
     private void kSliderStateChanged(ChangeEvent evt)//GEN-FIRST:event_kSliderStateChanged
     {//GEN-HEADEREND:event_kSliderStateChanged
         if (params != null) {
+            params.setGlyphVisible(true);
             params.getPosition()[2] = kSlider.getVal();
             params.setAdjusting(kSlider.isAdjusting());
             params.fireStateChanged();
@@ -299,6 +300,7 @@ public class IndexSliceGUI extends javax.swing.JPanel
     private void hideGlyphButtonActionPerformed(ActionEvent evt)//GEN-FIRST:event_hideGlyphButtonActionPerformed
     {//GEN-HEADEREND:event_hideGlyphButtonActionPerformed
         params.setGlyphVisible(false);
+        params.fireStateChanged();
     }//GEN-LAST:event_hideGlyphButtonActionPerformed
 
 
@@ -322,7 +324,8 @@ public class IndexSliceGUI extends javax.swing.JPanel
             kSlider.setVisible(false);
             kLabel.setVisible(false);
             iRadioButton.setSelected(true);
-        }
+        }                                              
+        params.setGlyphVisible(true);
         updateAxis();
         if (params != null)
             params.setActive(true);

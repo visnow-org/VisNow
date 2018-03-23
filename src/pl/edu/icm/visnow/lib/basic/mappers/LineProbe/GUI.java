@@ -121,6 +121,7 @@ public class GUI extends javax.swing.JPanel
         probePane = new javax.swing.JPanel();
         glyphControlPanel = new javax.swing.JPanel();
         indexProbePanel = new javax.swing.JPanel();
+        geomProbePanel = new javax.swing.JPanel();
         probeTypePanel = new javax.swing.JPanel();
         geomProbeSelector = new javax.swing.JRadioButton();
         indexProbeSelector = new javax.swing.JRadioButton();
@@ -130,7 +131,6 @@ public class GUI extends javax.swing.JPanel
         slicesClearButton = new javax.swing.JButton();
         jPanel1 = new javax.swing.JPanel();
         currentGraphTitleField = new javax.swing.JTextField();
-        positionAsTitleButton = new javax.swing.JButton();
         probeGraphsPanel = new javax.swing.JPanel();
         graphGUI = new pl.edu.icm.visnow.lib.utils.graphing.GUI();
         filler1 = new javax.swing.Box.Filler(new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 32767));
@@ -329,6 +329,15 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.weighty = 1.0;
         glyphControlPanel.add(indexProbePanel, gridBagConstraints);
 
+        geomProbePanel.setLayout(new java.awt.BorderLayout());
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 0;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
+        gridBagConstraints.weightx = 1.0;
+        gridBagConstraints.weighty = 1.0;
+        glyphControlPanel.add(geomProbePanel, gridBagConstraints);
+
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
         gridBagConstraints.gridy = 1;
@@ -434,12 +443,6 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         gridBagConstraints.weightx = 1.0;
         probePane.add(currentGraphTitleField, gridBagConstraints);
-
-        positionAsTitleButton.setText("<html>position<p>as title</html>"); // NOI18N
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 1;
-        gridBagConstraints.gridy = 3;
-        probePane.add(positionAsTitleButton, gridBagConstraints);
 
         jTabbedPane1.addTab("probe controls", probePane);
 
@@ -622,6 +625,11 @@ public class GUI extends javax.swing.JPanel
     public void enableAddGraph(boolean enable)
     {
         sliceAddButton.setEnabled(enable);
+    }
+    
+    public void showGraphTitle(String s)
+    {
+        currentGraphTitleField.setText(s);
     }
 
     public pl.edu.icm.visnow.lib.utils.graphing.GUI getGraphGUI()

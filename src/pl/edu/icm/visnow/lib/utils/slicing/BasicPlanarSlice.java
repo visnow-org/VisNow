@@ -61,7 +61,6 @@ import pl.edu.icm.visnow.geometries.objects.generics.OpenBranchGroup;
 import pl.edu.icm.visnow.geometries.parameters.DataMappingParams;
 import pl.edu.icm.visnow.geometries.parameters.PresentationParams;
 import pl.edu.icm.visnow.geometries.parameters.RenderingParams;
-import static pl.edu.icm.visnow.geometries.parameters.RenderingParams.*;
 import pl.edu.icm.visnow.lib.utils.field.subsetting.FieldSubset;
 import pl.edu.icm.visnow.lib.utils.interpolation.FieldPosition;
 import static pl.edu.icm.visnow.lib.utils.interpolation.SubsetGeometryComponents.*;
@@ -83,6 +82,7 @@ public class BasicPlanarSlice  extends Probe {
     protected float[] cellCenters;
     protected boolean regularInFieldHasCoords = true;
     protected IrregularField sliceField = null;
+    protected float time = 0;
     
     protected int lastAxis = 2;
     protected FloatLargeArray coords;
@@ -115,10 +115,6 @@ public class BasicPlanarSlice  extends Probe {
                 show();
             }
         });
-//        renderingParams = presentationParams.getRenderingParams();
-//        renderingParams.setDisplayMode(SURFACE);
-////        renderingParams.setDisplayMode(SURFACE | EDGES);
-//        renderingParams.setShadingMode(GOURAUD_SHADED);
         sliceGeometry = new IrregularFieldGeometry(presentationParams);
         createFullGeometry = true;
         probeGroup.setName("probeGroup");
@@ -206,6 +202,7 @@ public class BasicPlanarSlice  extends Probe {
         if (tmpField == null || tmpField.getNNodes() == 0)
             return null;
         sliceField = FieldSubset.cleanField(tmpField);
+        sliceField.setCurrentTime(time);
         for (CellSet cs : sliceField.getCellSets())
             cs.generateDisplayData(sliceField.getCurrentCoords());
         return sliceField;
@@ -353,6 +350,7 @@ public class BasicPlanarSlice  extends Probe {
         sliceField = FieldSubset.cleanField(tmpField);
         if (sliceField == null || sliceField.getNNodes() == 0)
             return null;
+        sliceField.setCurrentTime(time);
         FieldPosition[] nodePositions = splitter.getNewNodesArray();
         sliceField.addComponent(
                 DataArray.create(
@@ -410,6 +408,7 @@ public class BasicPlanarSlice  extends Probe {
         sliceField = FieldSubset.cleanField(tmpField);
             for (CellSet cs : sliceField.getCellSets())
                 cs.generateDisplayData(sliceField.getCurrentCoords());
+        sliceField.setCurrentTime(time);
         return sliceField;
     }
     
@@ -458,6 +457,13 @@ public class BasicPlanarSlice  extends Probe {
         for (int i = 0; i < 3; i++)
             cnt[i] /= sliceField.getNNodes();
         glyphParams.setCenter(cnt);
+    }
+    
+    public void setTime(float time)
+    {
+        this.time = time;
+        sliceField.setCurrentTime(time);
+        sliceGeometry.updateColors();
     }
     
     private void updateCurrentProbeGeometry()
