@@ -371,15 +371,6 @@ public class RenderingGUI extends javax.swing.JPanel
         regularField3DMapPanel.setParams(params);
     }
 
-    public void setPresentation(boolean simple)
-    {
-        specularColorEditor.setVisible(!simple);
-        shininessSlider.setVisible(!simple);
-        featSlider.setVisible(!simple);
-//        lineLightingBox.setVisible(!simple);
-        revalidate();
-    }
-
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
@@ -389,8 +380,6 @@ public class RenderingGUI extends javax.swing.JPanel
         shadingGroup = new javax.swing.ButtonGroup();
         helpFrame = new javax.swing.JFrame();
         helpText = new javax.swing.JLabel();
-        testFrame = new javax.swing.JFrame();
-        jCheckBox1 = new javax.swing.JCheckBox();
         buttonGroup1 = new javax.swing.ButtonGroup();
         regularField3DMapPanel = new pl.edu.icm.visnow.geometries.gui.RegularField3DMapPanel();
         uIStyleFakeInitializer2 = new pl.edu.icm.visnow.system.swing.UIStyleFakeInitializer();
@@ -425,16 +414,6 @@ public class RenderingGUI extends javax.swing.JPanel
 
         helpText.setText("<html>This slider controls relative visibility of the object surface part<p>\nwith respect to other geometries<p>\nIf there are lines on the surface, increase slider value (drag right)<p>\nDrag left to see the surface through other object (\"object in the box\" effect)</html>"); // NOI18N
         helpFrame.getContentPane().add(helpText, java.awt.BorderLayout.CENTER);
-
-        testFrame.setMinimumSize(new java.awt.Dimension(210, 570));
-
-        jCheckBox1.setText("simple");
-        jCheckBox1.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                jCheckBox1ActionPerformed(evt);
-            }
-        });
-        testFrame.getContentPane().add(jCheckBox1, java.awt.BorderLayout.NORTH);
 
         setLayout(new java.awt.GridBagLayout());
 
@@ -882,11 +861,6 @@ public class RenderingGUI extends javax.swing.JPanel
         renderingParams.setSurfaceOffset(toFrontBox.isSelected() ? -1000000 : 0);
     }//GEN-LAST:event_toFrontBoxActionPerformed
 
-    private void jCheckBox1ActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_jCheckBox1ActionPerformed
-    {//GEN-HEADEREND:event_jCheckBox1ActionPerformed
-        this.setPresentation(jCheckBox1.isSelected());
-    }//GEN-LAST:event_jCheckBox1ActionPerformed
-
     private void imageBoxActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_imageBoxActionPerformed
         setGeometryMode();
         updateActiveControls();
@@ -991,7 +965,6 @@ public class RenderingGUI extends javax.swing.JPanel
     protected javax.swing.JFrame helpFrame;
     protected javax.swing.JLabel helpText;
     protected javax.swing.JCheckBox imageBox;
-    protected javax.swing.JCheckBox jCheckBox1;
     protected javax.swing.JLabel jLabel4;
     protected javax.swing.JPanel jPanel5;
     protected javax.swing.JCheckBox lightBackBox;
@@ -1009,31 +982,10 @@ public class RenderingGUI extends javax.swing.JPanel
     protected javax.swing.JCheckBox surfaceBox;
     protected javax.swing.JComboBox surfaceModeCombo;
     protected javax.swing.JPanel surfacePanel;
-    protected javax.swing.JFrame testFrame;
     protected javax.swing.JCheckBox toFrontBox;
     protected javax.swing.JSlider transparencySlider;
     protected javax.swing.JRadioButton transparentMaskedNodesBox;
     protected pl.edu.icm.visnow.system.swing.UIStyleFakeInitializer uIStyleFakeInitializer2;
     // End of variables declaration//GEN-END:variables
-    public static void main(String[] args)
-    {
-        JFrame f = new JFrame();
-        f.setDefaultCloseOperation(WindowConstants.EXIT_ON_CLOSE);
-        final RenderingGUI p = new RenderingGUI();
-        f.add(p);
-        f.pack();
-        f.addComponentListener(new ComponentAdapter()
-        {
-            private boolean toggleSimple = true;
-
-            @Override
-            public void componentMoved(ComponentEvent e)
-            {
-                p.setPresentation(toggleSimple);
-                toggleSimple = !toggleSimple;
-            }
-
-        });
-        f.setVisible(true);
-    }
+    
 }
