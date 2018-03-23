@@ -176,6 +176,7 @@ public class LineProbe extends OutFieldVisualizationModule
                 pickedGraph.setSelected(true);
                 computeUI.enableRemoveGraph(true);
                 outObj.getRenderingWindow().refresh();
+                computeUI.showGraphTitle(pickedGraph.getTitle());
             }
         }
     };
