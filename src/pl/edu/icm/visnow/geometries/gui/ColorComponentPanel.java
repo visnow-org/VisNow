@@ -42,14 +42,9 @@ package pl.edu.icm.visnow.geometries.gui;
 import java.awt.Color;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
-import java.awt.event.MouseAdapter;
-import java.awt.event.MouseEvent;
 import java.awt.image.BufferedImage;
-import javax.swing.JFrame;
 import javax.swing.JPanel;
-import javax.swing.WindowConstants;
 import pl.edu.icm.visnow.geometries.parameters.ColorComponentParams;
-import pl.edu.icm.visnow.system.main.VisNow;
 
 /**
  *
@@ -65,7 +60,6 @@ public class ColorComponentPanel extends javax.swing.JPanel
     private BufferedImage sample = new BufferedImage(100, 10, BufferedImage.TYPE_INT_RGB);
     private int lastX = 0, lastY = 0;
     private float lastMin = .1f, cMin = .1f;
-    protected boolean simple = !VisNow.allowGUISwitch;
 
 
     /**
@@ -85,13 +79,6 @@ public class ColorComponentPanel extends javax.swing.JPanel
         params.setActive(false);
         dataRangeUI.setComponentValue(params.getColorRange());
         params.setActive(true);
-    }
-
-    public final void setPresentation(boolean simple)
-    {
-        this.simple = simple;
-        samplePanel.setVisible(!simple);
-        revalidate();
     }
 
     private void updateSample()
@@ -269,27 +256,5 @@ public class ColorComponentPanel extends javax.swing.JPanel
     private pl.edu.icm.visnow.lib.gui.ComponentBasedUI.range.ComponentSubrangeUI dataRangeUI;
     private javax.swing.JPanel samplePanel;
     // End of variables declaration//GEN-END:variables
-    public static void main(String[] args)
-    {
-        JFrame f = new JFrame();
-        f.setDefaultCloseOperation(WindowConstants.EXIT_ON_CLOSE);
-        final ColorComponentPanel p = new ColorComponentPanel();
-        f.add(p);
-        f.pack();
-        f.addMouseListener(new MouseAdapter()
-        {
-            private boolean toggleSimple = true;
-
-            @Override
-            public void mouseClicked(MouseEvent e)
-            {
-                p.setPresentation(toggleSimple);
-                toggleSimple = !toggleSimple;
-                p.revalidate();
-            }
-
-        });
-        f.setVisible(true);
-    }
-
+    
 }

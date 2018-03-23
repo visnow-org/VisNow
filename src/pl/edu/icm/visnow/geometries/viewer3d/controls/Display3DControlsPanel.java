@@ -158,10 +158,12 @@ public class Display3DControlsPanel extends javax.swing.JPanel
         bgrImageFileChooser.addChoosableFileFilter(pngImagesFilter);
         bgrImageFileChooser.addChoosableFileFilter(allImagesFilter);
 
-        if (!VisNow.isDebug())
+        if (!VisNow.isDebug()) {
             editorsPane.remove(j3dDebugPanel);
-        else
+            editorsPane.remove(cameraPathControlPanel);
+        } else {
             j3dTree.setModel(new J3DTreeModel(display3DPanel, j3dTree));
+        }
     }
 
     /**

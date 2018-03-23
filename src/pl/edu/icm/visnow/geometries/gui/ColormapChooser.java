@@ -121,11 +121,6 @@ public class ColormapChooser extends javax.swing.JPanel
         map.setActiveValue(oldActive);
     }
     
-
-    public void setPresentation(boolean simple)
-    {
-    }
-
     /**
      * This method is called from within the constructor to initialize the form.
      * WARNING: Do NOT modify this code. The content of this method is always

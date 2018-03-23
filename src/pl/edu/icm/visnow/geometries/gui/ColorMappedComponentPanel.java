@@ -95,37 +95,6 @@ public class ColorMappedComponentPanel extends javax.swing.JPanel
         blendingSBColorComponentPanel.setSampleColors(Color.GRAY, Color.RED);
     }
 
-    public void setPresentation(boolean simple)
-    {
-        //TODO: simple version (it's not only about showing/hiding gui, but it also changes number of options)
-
-//        GridBagConstraints gridBagConstraints
-//                = new java.awt.GridBagConstraints(0, 1, 1, 1, 1, 1,
-//                                                  java.awt.GridBagConstraints.NORTHWEST,
-//                                                  java.awt.GridBagConstraints.HORIZONTAL,
-//                                                  new Insets(0, 0, 0, 0), 0, 0);
-//
-//        map0Panel.setPresentation(simple);
-//        colormapLegendGUI.setPresentation(simple);
-//        if (simple) {
-//            blendingPanel.setVisible(false);
-//            blendingSectionHeader.setVisible(false);
-//            legendSectionHeader.setVisible(false);
-//            legendPanel.setVisible(false);
-//            add(colormapLegendGUI, gridBagConstraints);
-//        } else {
-//            blendingSectionHeader.setVisible(true);
-//            legendSectionHeader.setVisible(true);
-//            updatePanels();
-//            remove(colormapLegendGUI);
-//            legendPanel.setVisible(true);
-//            legendPanel.add(colormapLegendGUI, BorderLayout.CENTER);
-//        }
-//        updateLegendSectionVisibility();
-//        if (simple)
-//            revalidate();
-    }
-
     private void updateColorModification()
     {
         if (((BlendingMode) blendingTypeComboBox.getSelectedItem()).equals(BlendingMode.SATURATION)) {
@@ -524,31 +493,4 @@ public class ColorMappedComponentPanel extends javax.swing.JPanel
         return map0Panel;
     }
 
-    public static void main(String[] args)
-    {
-        UIStyle.initStyle();
-        JFrame f = new JFrame();
-        f.setDefaultCloseOperation(WindowConstants.EXIT_ON_CLOSE);
-        final ColorMappedComponentPanel cmcp = new ColorMappedComponentPanel();
-        JScrollPane sp = new JScrollPane();
-        JPanel p = new JPanel(new BorderLayout());
-        p.add(cmcp, BorderLayout.NORTH);
-        sp.setViewportView(p);
-        f.add(sp);
-        f.pack();
-        f.setLocationRelativeTo(null);
-        f.addComponentListener(new ComponentAdapter()
-        {
-            private boolean simple = false;
-
-            @Override
-            public void componentMoved(ComponentEvent e)
-            {
-                cmcp.setPresentation(simple);
-                simple = !simple;
-                cmcp.revalidate();
-            }
-        });
-        f.setVisible(true);
-    }
 }

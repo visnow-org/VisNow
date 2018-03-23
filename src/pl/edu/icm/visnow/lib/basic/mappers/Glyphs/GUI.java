@@ -85,105 +85,11 @@ public class GUI extends javax.swing.JPanel
         };
     private float smax = 1;
     private int[] downsize;
-    private BooleanChangeListener presentationListener = new BooleanChangeListener()
-    {
-        @Override
-        public void booleanChanged(BooleanEvent e)
-        {
-            setPresentation(e.getState());
-        }
-
-        @Override
-        public void stateChanged(ChangeEvent e)
-        {
-        }
-    };
-
-    public void setPresentation(boolean simple)
-    {
-        GridBagConstraints gridBagConstraints = null;
-        dataMappingGUI.setPresentation(simple);
-        if (simple) {
-            tabbedPane.removeAll();
-            remove(tabbedPane);
-            glyphPanel.remove(extraGlyphControlsPanel);
-            // Filler? Is this needed?
-            glyphPanel.remove(glyphPanelFiller);
-
-            gridBagConstraints = new java.awt.GridBagConstraints();
-            gridBagConstraints.gridx = 0;
-            gridBagConstraints.gridy = 1;
-            gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
-            gridBagConstraints.weightx = 1.0;
-            add(glyphPanel, gridBagConstraints);
-
-            gridBagConstraints = new java.awt.GridBagConstraints();
-            gridBagConstraints.gridx = 0;
-            gridBagConstraints.gridy = 2;
-            gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
-            gridBagConstraints.weightx = 1.0;
-            add(dataMappingGUI, gridBagConstraints);
-
-            gridBagConstraints = new java.awt.GridBagConstraints();
-            gridBagConstraints.gridx = 0;
-            gridBagConstraints.gridy = 3;
-            gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
-            gridBagConstraints.weighty = 1.0;
-            // Filler? Is this needed?
-            add(glyphPanelFiller, gridBagConstraints);
-
-        } else {
-            remove(glyphPanel);
-            remove(dataMappingGUI);
-            // Filler? Is this needed?
-            remove(glyphPanelFiller);
-//            glyphPanel.setMinimumSize(expertDim);
-//            glyphPanel.setPreferredSize(expertDim);
-//            glyphPanel.setMaximumSize(expertDim);
-
-            gridBagConstraints = new java.awt.GridBagConstraints();
-            gridBagConstraints.gridx = 0;
-            gridBagConstraints.gridy = 6;
-            gridBagConstraints.gridwidth = 2;
-            gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
-            gridBagConstraints.weightx = 1.0;
-            glyphPanel.add(extraGlyphControlsPanel, gridBagConstraints);
-
-            gridBagConstraints = new java.awt.GridBagConstraints();
-            gridBagConstraints.gridx = 0;
-            gridBagConstraints.gridy = 7;
-            gridBagConstraints.gridwidth = 2;
-            gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
-            gridBagConstraints.weighty = 1.0;
-            // Filler? Is this needed?
-            glyphPanel.add(glyphPanelFiller, gridBagConstraints);
-  
-//            dataMappingGUI.setMinimumSize(expertDim);
-//            dataMappingGUI.setPreferredSize(expertDim);
-//            dataMappingGUI.setMaximumSize(expertDim);
-
-            tabbedPane.addTab("Glyphs", glyphPanel);
-            tabbedPane.addTab("Crop/Downsize", cropDownsizePanel);
-            dataMappingPanel.add(dataMappingGUI);
-            tabbedPane.addTab("Datamap", dataMappingPanel);
-            gridBagConstraints = new java.awt.GridBagConstraints();
-            gridBagConstraints.gridx = 0;
-            gridBagConstraints.gridy = 1;
-            gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
-            gridBagConstraints.weightx = 1.0;
-            gridBagConstraints.weighty = 1.0;
-            add(tabbedPane, gridBagConstraints);
-
-        }
-        validate();
-    }
 
     public GUI()
     {
         initComponents();
         
-        guiPresentationButton.setState(VisNow.guiLevel);
-        guiPresentationButton.setVisible(VisNow.allowGUISwitch);
         dataMappingGUI.setStartNullTransparencyComponent(true);
         for (int i = 0; i < downTexts.length; i++) {
             downLabels.put(i, new JLabel(downTexts[i]));
@@ -218,7 +124,6 @@ public class GUI extends javax.swing.JPanel
         java.awt.GridBagConstraints gridBagConstraints;
 
         uiStyleFakeInitializer1 = new pl.edu.icm.visnow.system.swing.UIStyleFakeInitializer();
-        guiPresentationButton = new MultistateButton(new String[]{"show simple GUI","show expert GUI"}, null);
         tabbedPane = new javax.swing.JTabbedPane();
         glyphPanel = new javax.swing.JPanel();
         mapComboBox = new pl.edu.icm.visnow.lib.gui.DataComponentSelector();
@@ -253,19 +158,6 @@ public class GUI extends javax.swing.JPanel
             }
         });
         setLayout(new java.awt.GridBagLayout());
-
-        guiPresentationButton.setBackground(new java.awt.Color(204, 204, 204));
-        guiPresentationButton.setForeground(new java.awt.Color(0, 51, 153));
-        guiPresentationButton.setText("multistateButton1");
-        guiPresentationButton.addChangeListener(new javax.swing.event.ChangeListener() {
-            public void stateChanged(javax.swing.event.ChangeEvent evt) {
-                guiPresentationButtonStateChanged(evt);
-            }
-        });
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        add(guiPresentationButton, gridBagConstraints);
 
         glyphPanel.setLayout(new java.awt.GridBagLayout());
 
@@ -679,11 +571,6 @@ public class GUI extends javax.swing.JPanel
         params.setDown(regularFieldDownsizeUI.getDownsize());
     }//GEN-LAST:event_regularFieldDownsizeUIStateChanged
 
-    private void guiPresentationButtonStateChanged(javax.swing.event.ChangeEvent evt)//GEN-FIRST:event_guiPresentationButtonStateChanged
-    {//GEN-HEADEREND:event_guiPresentationButtonStateChanged
-        setPresentation(guiPresentationButton.getState() == VisNow.SIMPLE_GUI);
-    }//GEN-LAST:event_guiPresentationButtonStateChanged
-
     private void transparencySliderStateChanged(javax.swing.event.ChangeEvent evt)//GEN-FIRST:event_transparencySliderStateChanged
     {//GEN-HEADEREND:event_transparencySliderStateChanged
         params.setTransparency(transparencySlider.getValue() / 100.f);
@@ -845,11 +732,6 @@ public class GUI extends javax.swing.JPanel
         return dataMappingGUI;
     }
 
-    public BooleanChangeListener getPresentationListener()
-    {
-        return presentationListener;
-    }
-
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JCheckBox absBox;
     private javax.swing.JCheckBox constantDiamBox;
@@ -867,7 +749,6 @@ public class GUI extends javax.swing.JPanel
     private javax.swing.Box.Filler glyphPanelFiller;
     private javax.swing.JCheckBox glyphThicknessBox;
     private pl.edu.icm.visnow.gui.widgets.FloatSlider glyphThicknessSlider;
-    private pl.edu.icm.visnow.gui.widgets.MultistateButton guiPresentationButton;
     private javax.swing.JSlider lineThicknessSlider;
     private javax.swing.JSlider lodSlider;
     private pl.edu.icm.visnow.lib.gui.DataComponentSelector mapComboBox;
