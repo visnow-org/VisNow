@@ -94,9 +94,9 @@ public class PeronaMalikDiffusion extends OutFieldVisualizationModule
                 float[][] affine = inField.getAffine();
                 if ((inField.getDimNum() == 2) && (inField.getTrueNSpace() == 2)) { //dims.length == 2 and contained in xy-plane
                     if (abs(affine[0][1]) <= 1.0e-10 && abs(affine[1][0]) <= 1.0e-10) {
-                        nablaWeightIndexI = 1 / (affine[0][0]*affine[0][0]);
-                        nablaWeightIndexJ = 1 / (affine[1][1]*affine[1][1]);                        
-                        lambda0 = lambda0AuxiliaryCoeff / (2 * nablaWeightIndexI + 2 * nablaWeightIndexJ);                        
+                        nablaWeightIndexI = 1 / abs(affine[0][0]);
+                        nablaWeightIndexJ = 1 / abs(affine[1][1]);                        
+                        lambda0 = lambda0AuxiliaryCoeff / (2*nablaWeightIndexI*nablaWeightIndexI + 2*nablaWeightIndexJ*nablaWeightIndexJ);                        
                     }
 
                 } else if (inField.getDimNum() == 3) {
@@ -106,10 +106,10 @@ public class PeronaMalikDiffusion extends OutFieldVisualizationModule
                             abs(affine[1][2]) <= 1.0e-10 &&
                             abs(affine[2][0]) <= 1.0e-10 &&
                             abs(affine[2][1]) <= 1.0e-10) {
-                        nablaWeightIndexI = 1 / (affine[0][0]*affine[0][0]);
-                        nablaWeightIndexJ = 1 / (affine[1][1]*affine[1][1]);
-                        nablaWeightIndexK = 1 / (affine[2][2]*affine[2][2]);
-                        lambda0 = lambda0AuxiliaryCoeff / (2 * nablaWeightIndexI + 2 * nablaWeightIndexJ + 2 * nablaWeightIndexK);
+                        nablaWeightIndexI = 1 / abs(affine[0][0]);
+                        nablaWeightIndexJ = 1 / abs(affine[1][1]);
+                        nablaWeightIndexK = 1 / abs(affine[2][2]);
+                        lambda0 = lambda0AuxiliaryCoeff / (2*nablaWeightIndexI*nablaWeightIndexI + 2*nablaWeightIndexJ*nablaWeightIndexJ + 2*nablaWeightIndexK*nablaWeightIndexK);
                     }
                 }
             }
