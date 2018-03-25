@@ -476,19 +476,22 @@ public class SliceDisplay extends ProbeDisplay
         imageC = new float[] {ix, iy - h};
         imageD = new float[] {(float)w / sliceImage.getWidth(), (float)h / sliceImage.getHeight()};
         gr.drawLine(ix, iy, screenHandle[0], screenHandle[1]);
-        gr.drawImage(sliceImage, ix, iy - h, w, h, null);
+        AffineTransform tr = gr.getTransform();
+        gr.translate(ix, iy);
+        gr.drawImage(sliceImage, 0, - h, w, h, null);
         ixmin = ix; ixmax = ix + w; 
         iymin = iy - h; iymax = iy;
         gr.setStroke(new BasicStroke(2));
         gr.setColor(Color.RED);
-        gr.drawLine(ix - 2, iy + 2, ix + w + 2, iy + 2);
+        gr.drawLine(-2, -2, w + 2, 2);
         gr.setColor(Color.BLUE);
-        gr.drawLine(ix - 2, iy + 2, ix - 2, iy - h - 2);
+        gr.drawLine(-2, 2, -2, -h - 2);
         gr.setStroke(new BasicStroke(.5f));
         gr.setColor(Color.RED);
-        gr.drawLine(ix - 2, iy - h - 2, ix + w + 2, iy - h - 2);
+        gr.drawLine(-2, -h - 2, w + 2, -h - 2);
         gr.setColor(Color.BLUE);
-        gr.drawLine(ix + w + 2, iy + 2, ix + w + 2, iy - h - 2);
+        gr.drawLine(w + 2, 2, w + 2, -h - 2);
+        gr.setTransform(tr);
         showTooltip(gr);
     }
     

@@ -39,6 +39,7 @@
 package pl.edu.icm.visnow.lib.basic.mappers.PlanarSlice;
 
 import pl.edu.icm.visnow.engine.core.ParameterName;
+import pl.edu.icm.visnow.lib.gui.ComponentBasedUI.ComponentFeature;
 import pl.edu.icm.visnow.lib.utils.probeInterfaces.ProbeDisplay.Position;
 
 /**
@@ -61,6 +62,9 @@ public class PlanarSliceShared
     public static final String ORDER_SLICES_STRING = "order slices";
     public static final String SHOW_SLICES_STRING = "show slices";
     public static final String TIME_STRING = "time";
+    public static final String SHOW_ISO_STRING = "show isolines";
+    public static final String ISO_COMPONENT_STRING = "isolines component";
+    public static final String ISO_THRESHOLDS_STRING = "isoline thresholds";
     
     static final ParameterName<ProbeType>            TYPE = new ParameterName(TYPE_STRING); 
     static final ParameterName<Boolean>              USE_RADIUS = new ParameterName(USE_RADIUS_STRING);
@@ -75,4 +79,7 @@ public class PlanarSliceShared
     static final ParameterName<Boolean>              POINTER_LINE = new ParameterName(POINTER_LINE_STRING);
     static final ParameterName<Boolean>              SHOW_SLICES = new ParameterName(SHOW_SLICES_STRING);
     static final ParameterName<Float>                TIME = new ParameterName(TIME_STRING);
+    static final ParameterName<Boolean>              SHOW_ISOLINES = new ParameterName(SHOW_ISO_STRING);
+    static final ParameterName<ComponentFeature>     ISO_COMPONENT = new ParameterName(ISO_COMPONENT_STRING);
+    static final ParameterName<float[]>              ISO_THRESHOLDS = new ParameterName(ISO_THRESHOLDS_STRING);
 }

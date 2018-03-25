@@ -61,13 +61,12 @@ import pl.edu.icm.visnow.geometries.utils.TextureMapper;
 import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.render.*;
 import pl.edu.icm.visnow.lib.utils.geometry2D.GeometryObject2DStruct;
 import static org.apache.commons.math3.util.FastMath.*;
-import pl.edu.icm.jlargearrays.ByteLargeArray;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
-import pl.edu.icm.jlargearrays.IntLargeArray;
 import pl.edu.icm.jscic.cells.CellType;
 import pl.edu.icm.jscic.dataarrays.DataArraySchema;
 import static pl.edu.icm.visnow.geometries.objects.generics.ObjectCapabilities.*;
 import pl.edu.icm.visnow.geometries.utils.transform.LocalToWindow;
+import pl.edu.icm.visnow.lib.basic.utilities.Clipboard.Clipboard;
 
 /**
  *
@@ -845,18 +844,20 @@ public class CellSetGeometry extends OpenBranchGroup
                 timeRange = da.getRawIntArray().getData();
                 currentT = dataContainer.getCurrentTime();
             }
-        int nThreads = pl.edu.icm.visnow.system.main.VisNow.availableProcessors();
-        Thread[] workThreads = new Thread[nThreads];
-        for (int iThread = 0; iThread < nThreads; iThread++) {
-            workThreads[iThread] = new Thread(new MapColors(nThreads, iThread));
-            workThreads[iThread].start();
-        }
-        for (Thread workThread : workThreads)
-            try {
-                workThread.join();
-            } catch (InterruptedException e) {
-
-            }
+//        int nThreads = pl.edu.icm.visnow.system.main.VisNow.availableProcessors();
+//        Thread[] workThreads = new Thread[nThreads];
+//        for (int iThread = 0; iThread < nThreads; iThread++) {
+//            workThreads[iThread] = new Thread(new MapColors(nThreads, iThread));
+//            workThreads[iThread].start();
+//        }
+//        for (Thread workThread : workThreads)
+//            try {
+//                workThread.join();
+//            } catch (InterruptedException e) {
+//
+//            }
+        new MapColors(1, 0).run();
+        Clipboard.add("t="+dataContainer.getCurrentTime(), colors, new int[]{(int)dataContainer.getNElements(), 4});
 
         if (triangleArr != null &&
                 renderingParams.getShadingMode() != RenderingParams.BACKGROUND &&
@@ -864,9 +865,10 @@ public class CellSetGeometry extends OpenBranchGroup
                 colorMode == DataMappingParams.RGB)) {
             if ((triangleArr.getVertexFormat() & (GeometryArray.COLOR_3 | GeometryArray.COLOR_4)) == 0)
                 generateTriangles();
-            try {
                 triangleArr.setColorRefByte(colors);
+            try {
             } catch (Exception e) {
+                System.out.println("bad colors");
             }
         }
         if (edgeArr != null &&
@@ -882,6 +884,7 @@ public class CellSetGeometry extends OpenBranchGroup
             try {
                 edgeArr.setColorRefByte(colors);
             } catch (Exception e) {
+                System.out.println("bad colors");
             }
         }
         if (pointArr != null &&
@@ -927,8 +930,8 @@ public class CellSetGeometry extends OpenBranchGroup
     {
         boolean detach = this.postdetach();
         if (dataMappingParams.getColorMode() == DataMappingParams.COLORMAPPED ||
-                dataMappingParams.getColorMode() == DataMappingParams.COLORMAPPED2D ||
-                dataMappingParams.getColorMode() == DataMappingParams.COLORED)
+            dataMappingParams.getColorMode() == DataMappingParams.COLORMAPPED2D ||
+            dataMappingParams.getColorMode() == DataMappingParams.COLORED)
             updateColors();
         else if (dataMappingParams.getColorMode() == DataMappingParams.UVTEXTURED)
             updateTexture();
@@ -979,7 +982,7 @@ public class CellSetGeometry extends OpenBranchGroup
             else
                 mode |= RenderingParams.EDGES;
         }
-        dataMappingParams.setParentObjectSize((int) nNodes);
+        dataMappingParams.setParentObjectSize(nNodes);
         boolean detach = this.postdetach();
         mode = renderingParams.getDisplayMode();
         if (isPicked && params.getPickIndicator() == PresentationParams.EDG_PICK_INDICATOR)

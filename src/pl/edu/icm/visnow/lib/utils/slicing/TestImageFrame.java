@@ -22,7 +22,7 @@ public class TestImageFrame extends javax.swing.JFrame
         @Override
         protected void paintComponent(Graphics g) {
             Graphics2D gr = (Graphics2D) g;
-            AffineTransform tr = new AffineTransform(new float[]{0,1,1,0,300,500-w});
+            AffineTransform tr = new AffineTransform(new float[]{.5f,0,0,1,300,500});
             gr.drawImage(splash, 300, 500-h, null);
             gr.drawImage(splash, tr, this);
         }
@@ -61,6 +61,7 @@ public class TestImageFrame extends javax.swing.JFrame
         jPanel1 = new javax.swing.JPanel();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
+        setPreferredSize(new java.awt.Dimension(1000, 1000));
 
         jPanel1.setMinimumSize(new java.awt.Dimension(1000, 1000));
         jPanel1.setLayout(new java.awt.BorderLayout());

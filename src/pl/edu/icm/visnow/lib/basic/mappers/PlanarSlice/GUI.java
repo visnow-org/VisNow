@@ -38,15 +38,21 @@ package pl.edu.icm.visnow.lib.basic.mappers.PlanarSlice;
 
 import java.awt.BorderLayout;
 import javax.swing.JPanel;
+import javax.swing.event.ChangeEvent;
+import javax.swing.event.ChangeListener;
+import pl.edu.icm.jscic.dataarrays.DataArraySchema;
 import pl.edu.icm.visnow.engine.core.ParameterProxy;
 import pl.edu.icm.visnow.engine.core.Parameters;
 import static pl.edu.icm.visnow.lib.basic.mappers.PlanarSlice.PlanarSliceShared.*;
+import pl.edu.icm.visnow.lib.gui.ComponentBasedUI.ComponentFeature;
 import static pl.edu.icm.visnow.lib.utils.probeInterfaces.ProbeDisplay.Position.*;
 
 public class GUI extends javax.swing.JPanel
 {
 
     private Parameters parameters;
+    
+    private ComponentFeature isoFeature;
 
     /**
      * Creates new form EmptyVisnowModuleGUI
@@ -99,6 +105,11 @@ public class GUI extends javax.swing.JPanel
         indexProbePanel = new javax.swing.JPanel();
         slicesResolutionSlider = new javax.swing.JSlider();
         timeSlider = new pl.edu.icm.visnow.gui.widgets.FloatSlider();
+        jPanel1 = new javax.swing.JPanel();
+        isolinesComponentUI = new pl.edu.icm.visnow.lib.gui.ComponentBasedUI.ComponentFeatureUI();
+        isolinesIntervalCombo = new pl.edu.icm.visnow.gui.widgets.IntervalCombo();
+        jLabel4 = new javax.swing.JLabel();
+        isolinesBox = new javax.swing.JCheckBox();
 
         showAccumulatedToggle.setText("show accumulated slices"); // NOI18N
         showAccumulatedToggle.addActionListener(new java.awt.event.ActionListener()
@@ -112,7 +123,7 @@ public class GUI extends javax.swing.JPanel
         setLayout(new java.awt.GridBagLayout());
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 5;
+        gridBagConstraints.gridy = 7;
         gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
         gridBagConstraints.weighty = 1.0;
         add(filler1, gridBagConstraints);
@@ -270,14 +281,15 @@ public class GUI extends javax.swing.JPanel
 
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 3;
+        gridBagConstraints.gridy = 5;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         add(planeSlicesPanel, gridBagConstraints);
 
         glyphControlPanel.setMaximumSize(new java.awt.Dimension(2147483647, 420));
-        glyphControlPanel.setMinimumSize(new java.awt.Dimension(170, 370));
+        glyphControlPanel.setMinimumSize(new java.awt.Dimension(170, 390));
         glyphControlPanel.setOpaque(false);
-        glyphControlPanel.setPreferredSize(new java.awt.Dimension(220, 380));
+        glyphControlPanel.setPreferredSize(new java.awt.Dimension(220, 400));
+        glyphControlPanel.setRequestFocusEnabled(false);
         glyphControlPanel.setLayout(new java.awt.GridBagLayout());
 
         jPanel2.setLayout(new java.awt.GridLayout(1, 0));
@@ -377,9 +389,47 @@ public class GUI extends javax.swing.JPanel
         });
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 4;
+        gridBagConstraints.gridy = 6;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         add(timeSlider, gridBagConstraints);
+
+        jPanel1.setBorder(javax.swing.BorderFactory.createEtchedBorder());
+        jPanel1.setLayout(new java.awt.GridBagLayout());
+
+        isolinesComponentUI.setMinimumSize(new java.awt.Dimension(118, 50));
+        isolinesComponentUI.setPreferredSize(new java.awt.Dimension(118, 51));
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridwidth = 2;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        gridBagConstraints.weightx = 1.0;
+        jPanel1.add(isolinesComponentUI, gridBagConstraints);
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 1;
+        gridBagConstraints.gridy = 1;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        gridBagConstraints.weightx = 1.0;
+        jPanel1.add(isolinesIntervalCombo, gridBagConstraints);
+
+        jLabel4.setHorizontalAlignment(javax.swing.SwingConstants.RIGHT);
+        jLabel4.setText("Interval:"); // NOI18N
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 1;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.VERTICAL;
+        gridBagConstraints.insets = new java.awt.Insets(4, 11, 4, 5);
+        jPanel1.add(jLabel4, gridBagConstraints);
+
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 4;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
+        add(jPanel1, gridBagConstraints);
+
+        isolinesBox.setText("draw isolines for a component"); // NOI18N
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 3;
+        add(isolinesBox, gridBagConstraints);
     }// </editor-fold>//GEN-END:initComponents
 
     
@@ -519,6 +569,22 @@ public class GUI extends javax.swing.JPanel
         sliceAddButton.setEnabled(enable);
     }
     
+    public void setComponentFeature(ComponentFeature isoFeature)
+    {
+        this.isoFeature = isoFeature;
+        isoFeature.addChangeListener(new ChangeListener()
+        {
+            @Override
+            public void stateChanged(ChangeEvent e)
+            {
+                DataArraySchema sch = isoFeature.getComponentSchema();
+                if (sch != null)
+                    isolinesIntervalCombo.setRangeLength((float)(sch.getPreferredMaxValue() - sch.getPreferredMinValue()), 5);
+            }
+        });
+        isolinesComponentUI.setComponentFeature(isoFeature);
+    }
+    
     public void setTimeRange(float startTime, float endTime) 
     {
         if (startTime < endTime) {
@@ -547,7 +613,12 @@ public class GUI extends javax.swing.JPanel
     private javax.swing.JPanel glyphControlPanel;
     private javax.swing.JPanel indexProbePanel;
     private javax.swing.JRadioButton indexProbeSelector;
+    private javax.swing.JCheckBox isolinesBox;
+    private pl.edu.icm.visnow.lib.gui.ComponentBasedUI.ComponentFeatureUI isolinesComponentUI;
+    private pl.edu.icm.visnow.gui.widgets.IntervalCombo isolinesIntervalCombo;
     private javax.swing.JLabel jLabel1;
+    private javax.swing.JLabel jLabel4;
+    private javax.swing.JPanel jPanel1;
     private javax.swing.JPanel jPanel2;
     private javax.swing.JPanel jPanel5;
     private javax.swing.JButton orderSlicesButton;

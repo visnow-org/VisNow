@@ -40,8 +40,12 @@
 
 package pl.edu.icm.visnow.lib.utils.slicing;
 
+import java.awt.Color;
+import java.awt.geom.AffineTransform;
+import java.awt.geom.GeneralPath;
 import java.util.Arrays;
 import java.util.ArrayList;
+import javax.media.j3d.J3DGraphics2D;
 import pl.edu.icm.jscic.RegularField;
 import pl.edu.icm.jscic.dataarrays.DataArray;
 
@@ -299,49 +303,27 @@ public class PlanarSliceIsolines
         }
     }
     
-    protected boolean trueCoords = false;
-    protected ArrayList<float[]>[] trueIsolines;
-    
     public ArrayList<float[]>[] getLines()
     {
-        if (!trueCoords) {
-            float[][] affine = inField.getAffine();
-            trueIsolines = (ArrayList<float[]>[]) new ArrayList[allIsolines.length];
-            float[] crds = null;
-            if (inField.hasCoords())
-                crds = inField.getCurrentCoords().getData();
-            for (int i = 0; i < allIsolines.length; i++) 
-                if (allIsolines[i] != null && !allIsolines[i].isEmpty()) {
-                    trueIsolines[i] = new ArrayList<>();
-                    for (float[] isoline : allIsolines[i]) {
-                        int len = isoline.length / 2;
-                        float[] trueIsoline = new float[3 * len];
-                        Arrays.fill(trueIsoline, 0);
-                        for (int j = 0; j < len; j++) {
-                            float x = isoline[2 * j];
-                            float y = isoline[2 * j + 1];
-                            int ix = (int)x;
-                            int ix1 = Math.min(ix +1, dims[0] - 1);
-                            float tx = x - ix;
-                            int iy = (int)y;
-                            int iy1 = Math.min(iy +1, dims[1] - 1);
-                            float ty = y - iy;
-                            if  (crds != null)
-                            for (int k = 0, l = 3 * j; k < 2; k++, l++) 
-                                trueIsoline[l] = ty  * (tx *      crds[2 * (iy1 * dims[0] + ix1) + k] +
-                                                       (1 - tx) * crds[2 * (iy1 * dims[0] + ix)  + k]) +
-                                            (1 - ty) * (tx *      crds[2 * (iy  * dims[0] + ix1) + k] +
-                                                       (1 - tx) * crds[2 * (iy  * dims[0] + ix)  + k]);
-                                else
-                            for (int k = 0, l = 3 * j; k < 3; k++, l++) 
-                                trueIsoline[l] = affine[3][k] + 
-                                        x * affine[0][k] + y * affine[1][k];
-                        }
-                        trueIsolines[i].add(trueIsoline);
-                    }
+        return (allIsolines);
+    }
+    
+    public void draw(J3DGraphics2D gr, int ix, int iy, float scale)
+    {
+        AffineTransform tr = gr.getTransform();
+        gr.scale(scale, scale);
+        gr.translate(ix, iy);
+        gr.setColor(Color.WHITE);
+        for (ArrayList<float[]> isoline : allIsolines) {
+            for (float[] component : isoline) 
+                if (component.length > 2) {
+                    GeneralPath isolinePath = new GeneralPath();
+                    isolinePath.moveTo(component[0], component[1]);
+                    for (int i = 2; i < component.length; i += 2)
+                        isolinePath.lineTo(component[i], component[i + 1]);
+                    gr.draw(isolinePath);
                 }
         }
-        trueCoords = true;
-        return (trueIsolines);
+        gr.setTransform(tr);
     }
 }

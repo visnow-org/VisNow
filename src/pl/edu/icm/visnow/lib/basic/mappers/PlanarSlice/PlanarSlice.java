@@ -70,6 +70,7 @@ import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.pick.PickEvent;
 import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.pick.PickListener;
 import static pl.edu.icm.visnow.lib.basic.mappers.PlanarSlice.PlanarSliceShared.*;
 import static pl.edu.icm.visnow.lib.basic.mappers.PlanarSlice.PlanarSliceShared.ProbeType.*;
+import pl.edu.icm.visnow.lib.gui.ComponentBasedUI.ComponentFeature;
 import pl.edu.icm.visnow.lib.utils.probeInterfaces.ProbeDisplay.Position;
 import static pl.edu.icm.visnow.lib.utils.probeInterfaces.ProbeDisplay.Position.*;
 import pl.edu.icm.visnow.lib.types.VNIrregularField;
@@ -99,6 +100,7 @@ public class PlanarSlice extends OutFieldVisualizationModule
     protected GUI computeUI = null;
     
     protected boolean newGraphedFieldSet = false;
+    ComponentFeature isoComponent = new ComponentFeature(true, false, false, false, false, false);
 
     protected Probe currentProbe = null;
     protected BasicPlanarSlice geometricProbe;
@@ -250,10 +252,10 @@ public class PlanarSlice extends OutFieldVisualizationModule
                 slicesDisplay.setTime(parameters.get(TIME));
                 if (probeField != null)
                     probeField.setCurrentTime(parameters.get(TIME));
-                show();
-                outObj.addGeometry2D(slicesGeometry);
+                fieldGeometry.updateDataMap();
                 if (outObj.getRenderingWindow() != null)
                     outObj.getRenderingWindow().refresh();
+                break;
             default:
             }
             computeUI.enableRemoveGraph(pickedSlice != null);
@@ -312,11 +314,13 @@ public class PlanarSlice extends OutFieldVisualizationModule
                 ui.getPresentationGUI().hideTransformPanel();
                 ui.addComputeGUI(computeUI, "Probe");
                 computeUI.setParameters(parameters);
+                computeUI.setComponentFeature(isoComponent);
                 setPanel(ui);
             }
         });
         outObj.addPickListener(graphPickingListener);
     }   
+    
 
     @Override
     protected Parameter[] createDefaultParameters()
@@ -335,6 +339,9 @@ public class PlanarSlice extends OutFieldVisualizationModule
             new Parameter<>(SLICE_POSITION, RIGHT),
             new Parameter<>(POINTER_LINE, true),
             new Parameter<>(TIME, 0.f),
+            new Parameter<>(SHOW_ISOLINES, false),
+            new Parameter<>(ISO_COMPONENT, isoComponent),
+            new Parameter<>(ISO_THRESHOLDS, new float[]{}),
         };
     }
     
@@ -354,6 +361,10 @@ public class PlanarSlice extends OutFieldVisualizationModule
             parameters.set(SLICE_RESOLUTION, 300);
             parameters.set(SLICE_BANNERS_SCALE, 1.f);
             parameters.set(POINTER_LINE, true);
+            parameters.set(TIME, 0.f);
+            parameters.set(SHOW_ISOLINES, false);
+            parameters.set(ISO_COMPONENT, isoComponent);
+            parameters.set(ISO_THRESHOLDS, new float[]{});
         }
         parameters.setParameterActive(true);
     }
@@ -451,6 +462,7 @@ public class PlanarSlice extends OutFieldVisualizationModule
             boolean isNewField = newField != inField;
             inField = newField;
             dataMappingParams.setInData(inField, (DataContainer)null);
+            isoComponent.setContainerSchema(inField.getSchema());
             validateParamsAndSetSmart(isDifferentField && !isFromVNA());
             notifyGUIs(parameters, isFromVNA() || isDifferentField, isFromVNA() || isNewField);
 
