@@ -490,6 +490,17 @@ public class InteractiveGlyphParams
         glyph.update();
     }
     
+    public void setReper(float[] center, float[] u, float[] v,float[] w)
+    {
+        System.arraycopy(center, 0,this.center, 0, 3);
+        System.arraycopy(u, 0, this.u, 0, 3);
+        System.arraycopy(v, 0, this.v, 0, 3);
+        System.arraycopy(w, 0, this.w, 0, 3);
+        storeReper();
+        updateAxesExtents();
+        glyph.update();
+    }
+    
     public void storeReper()
     {
         System.arraycopy(center, 0, baseCenter, 0, 3);
