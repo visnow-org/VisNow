@@ -131,6 +131,10 @@ public class Core
 
         final float[] inArray = (float[]) inDataArray.getRawArray().getData();
         final float[] outArray = (float[]) outDataArray.getRawArray().getData();
+        
+        final float nablaWeightSquaredIndexI = nablaWeightIndexI*nablaWeightIndexI;
+        final float nablaWeightSquaredIndexJ = nablaWeightIndexJ*nablaWeightIndexJ;
+        final float nablaWeightSquaredIndexK = nablaWeightIndexK*nablaWeightIndexK;
 
         final int[] arraySize = inField.getDims();
         int flatArrayLength = (int) inDataArray.getRawArray().length();
@@ -193,34 +197,38 @@ public class Core
                             int jj = i / arraySize[0];
 
                             if ((jj != 0) && (ii != 0) && (jj != (arraySize[1] - 1)) && (ii != (arraySize[0] - 1))) {
-                                float inArrayNablaS = nablaWeightIndexJ * (inArray[(jj - 1) * arraySize[0] + ii] - inArray[jj * arraySize[0] + ii]);
-                                float inArrayNablaN = nablaWeightIndexJ * (inArray[(jj + 1) * arraySize[0] + ii] - inArray[jj * arraySize[0] + ii]);
-                                float inArrayNablaE = nablaWeightIndexI * (inArray[jj * arraySize[0] + ii + 1] - inArray[jj * arraySize[0] + ii]);
-                                float inArrayNablaW = nablaWeightIndexI * (inArray[jj * arraySize[0] + ii - 1] - inArray[jj * arraySize[0] + ii]);
+                                float inArrayNablaS = inArray[(jj - 1) * arraySize[0] + ii] - inArray[jj * arraySize[0] + ii];
+                                float inArrayNablaN = inArray[(jj + 1) * arraySize[0] + ii] - inArray[jj * arraySize[0] + ii];
+                                float inArrayNablaE = inArray[jj * arraySize[0] + ii + 1] - inArray[jj * arraySize[0] + ii];
+                                float inArrayNablaW = inArray[jj * arraySize[0] + ii - 1] - inArray[jj * arraySize[0] + ii];
 
-                                float cCoeffN = g1Function((float) abs(inArrayNablaN), K);
-                                float cCoeffS = g1Function((float) abs(inArrayNablaS), K);
-                                float cCoeffE = g1Function((float) abs(inArrayNablaE), K);
-                                float cCoeffW = g1Function((float) abs(inArrayNablaW), K);
+                                float cCoeffN = g1Function((float) abs(nablaWeightIndexJ*inArrayNablaN), K);
+                                float cCoeffS = g1Function((float) abs(nablaWeightIndexJ*inArrayNablaS), K);
+                                float cCoeffE = g1Function((float) abs(nablaWeightIndexI*inArrayNablaE), K);
+                                float cCoeffW = g1Function((float) abs(nablaWeightIndexI*inArrayNablaW), K);
 
-                                outArray[jj * arraySize[0] + ii] = inArray[jj * arraySize[0] + ii] + lambda0 * (cCoeffN * inArrayNablaN + cCoeffS * inArrayNablaS + cCoeffE * inArrayNablaE + cCoeffW * inArrayNablaW);
+                                outArray[jj * arraySize[0] + ii] = inArray[jj * arraySize[0] + ii] + 
+                                        lambda0 * (cCoeffN * nablaWeightSquaredIndexJ*inArrayNablaN + cCoeffS * nablaWeightSquaredIndexJ*inArrayNablaS +
+                                                   cCoeffE * nablaWeightSquaredIndexI*inArrayNablaE + cCoeffW * nablaWeightSquaredIndexI*inArrayNablaW);
                             } else if (((jj == 0) || (jj == (arraySize[1] - 1))) && (ii != 0) && (ii != (arraySize[0] - 1))) {
                                 float inArrayNablaE = inArray[jj * arraySize[0] + ii + 1] - inArray[jj * arraySize[0] + ii];
                                 float inArrayNablaW = inArray[jj * arraySize[0] + ii - 1] - inArray[jj * arraySize[0] + ii];
 
-                                float cCoeffE = g1Function((float) abs(inArrayNablaE), K);
-                                float cCoeffW = g1Function((float) abs(inArrayNablaW), K);
+                                float cCoeffE = g1Function((float) abs(nablaWeightIndexI*inArrayNablaE), K);
+                                float cCoeffW = g1Function((float) abs(nablaWeightIndexI*inArrayNablaW), K);
 
-                                outArray[jj * arraySize[0] + ii] = inArray[jj * arraySize[0] + ii] + lambda0 * (cCoeffE * inArrayNablaE + cCoeffW * inArrayNablaW);
+                                outArray[jj * arraySize[0] + ii] = inArray[jj * arraySize[0] + ii] + 
+                                        lambda0 * (cCoeffE * nablaWeightSquaredIndexI*inArrayNablaE + cCoeffW * nablaWeightSquaredIndexI*inArrayNablaW);
 
                             } else if (((ii == 0) || (ii == (arraySize[0] - 1))) && (jj != 0) && (jj != (arraySize[1] - 1))) {
                                 float inArrayNablaS = inArray[(jj - 1) * arraySize[0] + ii] - inArray[jj * arraySize[0] + ii];
                                 float inArrayNablaN = inArray[(jj + 1) * arraySize[0] + ii] - inArray[jj * arraySize[0] + ii];
 
-                                float cCoeffN = g1Function((float) abs(inArrayNablaN), K);
-                                float cCoeffS = g1Function((float) abs(inArrayNablaS), K);
+                                float cCoeffN = g1Function((float) abs(nablaWeightIndexJ*inArrayNablaN), K);
+                                float cCoeffS = g1Function((float) abs(nablaWeightIndexJ*inArrayNablaS), K);
 
-                                outArray[jj * arraySize[0] + ii] = inArray[jj * arraySize[0] + ii] + lambda0 * (cCoeffN * inArrayNablaN + cCoeffS * inArrayNablaS);
+                                outArray[jj * arraySize[0] + ii] = inArray[jj * arraySize[0] + ii] + 
+                                        lambda0 * (cCoeffN * nablaWeightSquaredIndexJ*inArrayNablaN + cCoeffS * nablaWeightSquaredIndexJ*inArrayNablaS);
 
                             } else {
                                 outArray[jj * arraySize[0] + ii] = inArray[jj * arraySize[0] + ii];
@@ -262,21 +270,24 @@ public class Core
                             int ii = temp % rStride;
 
                             if ((kk != 0) && (jj != 0) && (ii != 0) && (kk != (arraySize[2] - 1)) && (jj != (arraySize[1] - 1)) && (ii != (arraySize[0] - 1))) {
-                                float inArrayNablaUp = nablaWeightIndexK * (inArray[(kk + 1) * arraySize[1] * arraySize[0] + jj * arraySize[0] + ii] - inArray[kk * arraySize[1] * arraySize[0] + jj * arraySize[0] + ii]);
-                                float inArrayNablaDown = nablaWeightIndexK * (inArray[(kk - 1) * arraySize[1] * arraySize[0] + jj * arraySize[0] + ii] - inArray[kk * arraySize[1] * arraySize[0] + jj * arraySize[0] + ii]);
-                                float inArrayNablaS = nablaWeightIndexJ * (inArray[kk * arraySize[1] * arraySize[0] + (jj - 1) * arraySize[0] + ii] - inArray[kk * arraySize[1] * arraySize[0] + jj * arraySize[0] + ii]);
-                                float inArrayNablaN = nablaWeightIndexJ * (inArray[kk * arraySize[1] * arraySize[0] + (jj + 1) * arraySize[0] + ii] - inArray[kk * arraySize[1] * arraySize[0] + jj * arraySize[0] + ii]);
-                                float inArrayNablaE = nablaWeightIndexI * (inArray[kk * arraySize[1] * arraySize[0] + jj * arraySize[0] + ii + 1] - inArray[kk * arraySize[1] * arraySize[0] + jj * arraySize[0] + ii]);
-                                float inArrayNablaW = nablaWeightIndexI * (inArray[kk * arraySize[1] * arraySize[0] + jj * arraySize[0] + ii - 1] - inArray[kk * arraySize[1] * arraySize[0] + jj * arraySize[0] + ii]);
+                                float inArrayNablaUp = inArray[(kk + 1) * arraySize[1] * arraySize[0] + jj * arraySize[0] + ii] - inArray[kk * arraySize[1] * arraySize[0] + jj * arraySize[0] + ii];
+                                float inArrayNablaDown = inArray[(kk - 1) * arraySize[1] * arraySize[0] + jj * arraySize[0] + ii] - inArray[kk * arraySize[1] * arraySize[0] + jj * arraySize[0] + ii];
+                                float inArrayNablaS = inArray[kk * arraySize[1] * arraySize[0] + (jj - 1) * arraySize[0] + ii] - inArray[kk * arraySize[1] * arraySize[0] + jj * arraySize[0] + ii];
+                                float inArrayNablaN = inArray[kk * arraySize[1] * arraySize[0] + (jj + 1) * arraySize[0] + ii] - inArray[kk * arraySize[1] * arraySize[0] + jj * arraySize[0] + ii];
+                                float inArrayNablaE = inArray[kk * arraySize[1] * arraySize[0] + jj * arraySize[0] + ii + 1] - inArray[kk * arraySize[1] * arraySize[0] + jj * arraySize[0] + ii];
+                                float inArrayNablaW = inArray[kk * arraySize[1] * arraySize[0] + jj * arraySize[0] + ii - 1] - inArray[kk * arraySize[1] * arraySize[0] + jj * arraySize[0] + ii];
 
-                                float cCoeffUp = g1Function((float) abs(inArrayNablaUp), K);
-                                float cCoeffDown = g1Function((float) abs(inArrayNablaDown), K);
-                                float cCoeffN = g1Function((float) abs(inArrayNablaN), K);
-                                float cCoeffS = g1Function((float) abs(inArrayNablaS), K);
-                                float cCoeffE = g1Function((float) abs(inArrayNablaE), K);
-                                float cCoeffW = g1Function((float) abs(inArrayNablaW), K);
+                                float cCoeffUp = g1Function((float) abs(nablaWeightIndexK*inArrayNablaUp), K);
+                                float cCoeffDown = g1Function((float) abs(nablaWeightIndexK*inArrayNablaDown), K);
+                                float cCoeffN = g1Function((float) abs(nablaWeightIndexJ*inArrayNablaN), K);
+                                float cCoeffS = g1Function((float) abs(nablaWeightIndexJ*inArrayNablaS), K);
+                                float cCoeffE = g1Function((float) abs(nablaWeightIndexI*inArrayNablaE), K);
+                                float cCoeffW = g1Function((float) abs(nablaWeightIndexI*inArrayNablaW), K);
 
-                                outArray[kk * arraySize[1] * arraySize[0] + jj * arraySize[0] + ii] = inArray[kk * arraySize[1] * arraySize[0] + jj * arraySize[0] + ii] + lambda0 * (cCoeffUp * inArrayNablaUp + cCoeffDown * inArrayNablaDown + cCoeffN * inArrayNablaN + cCoeffS * inArrayNablaS + cCoeffE * inArrayNablaE + cCoeffW * inArrayNablaW);
+                                outArray[kk * arraySize[1] * arraySize[0] + jj * arraySize[0] + ii] = inArray[kk * arraySize[1] * arraySize[0] + jj * arraySize[0] + ii] + 
+                                        lambda0 * (cCoeffUp * nablaWeightSquaredIndexK*inArrayNablaUp + cCoeffDown * nablaWeightSquaredIndexK*inArrayNablaDown + 
+                                                   cCoeffN * nablaWeightSquaredIndexJ*inArrayNablaN + cCoeffS * nablaWeightSquaredIndexJ*inArrayNablaS + 
+                                                   cCoeffE * nablaWeightSquaredIndexI*inArrayNablaE + cCoeffW * nablaWeightSquaredIndexI*inArrayNablaW);
                             } else {
                                 outArray[kk * arraySize[1] * arraySize[0] + jj * arraySize[0] + ii] = inArray[kk * arraySize[1] * arraySize[0] + jj * arraySize[0] + ii];
                             }
