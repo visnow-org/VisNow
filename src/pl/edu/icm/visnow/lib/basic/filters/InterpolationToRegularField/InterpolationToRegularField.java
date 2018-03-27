@@ -227,13 +227,27 @@ public class InterpolationToRegularField extends OutFieldVisualizationModule
             for (int i = 0; i < inField.getNNodes(); i++) {
                 float d = 0;
                 for (int j = 0; j < c.length; j++)
-                    d += (coords[3 * i + j] - c[j]) * (coords[3 * i + j] - c[j]);
+                    d += (coords[3 * i + j] - coords[3 * i0 + j]) * (coords[3 * i + j] - coords[3 * i0 + j]);
                 if (d > maxD) {
                     maxD = d;
                     i1 = i;
                 }
             }                                        // i1 is farthest from i0                 
             float vn = 0;
+            if (inField.getTrueNSpace() < 3) {
+                v0[2] = v1[2] = v2[0] = v2[1] = 0;
+                v2[2] = 1;
+                for (int i = 0; i < 2; i++) {
+                    v0[i] = coords[3 * i1 + i] - coords[3 * i0 + i];
+                    vn += v0[i] * v0[i];
+                }                                                    // v0 is the longest axis of inField
+                vn = (float) Math.sqrt(vn);   
+                v0[0] = v2[1] = v0[0] / vn;
+                v0[1] = v0[1] /vn;
+                v2[0] = -v0[1];
+                glyph.getParams().setReper(c, v0, v2, v1);
+                return;
+            }
             for (int i = 0; i < 3; i++) {
                 v0[i] = coords[3 * i1 + i] - coords[3 * i0 + i];
                 vn += v0[i] * v0[i];
@@ -283,7 +297,7 @@ public class InterpolationToRegularField extends OutFieldVisualizationModule
                 v1[i] = t;
                 v2[i] = u;
             }
-            glyph.getParams().setReper(c, v0, v1, v2);
+            glyph.getParams().setReper(c, v0, v2, v1);
         }
     }
     
