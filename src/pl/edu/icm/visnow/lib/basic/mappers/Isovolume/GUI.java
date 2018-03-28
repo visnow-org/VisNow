@@ -44,7 +44,6 @@ import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
 import pl.edu.icm.jscic.Field;
 import pl.edu.icm.jscic.dataarrays.DataArray;
-import pl.edu.icm.visnow.lib.templates.visualization.guis.VariablePresentation;
 import pl.edu.icm.visnow.gui.events.BooleanChangeListener;
 import pl.edu.icm.visnow.gui.events.BooleanEvent;
 
@@ -52,7 +51,7 @@ import pl.edu.icm.visnow.gui.events.BooleanEvent;
  *
  * @author Krzysztof S. Nowinski, University of Warsaw, ICM
  */
-public class GUI extends JPanel implements VariablePresentation
+public class GUI extends JPanel
 {
 
     private Field inField = null;
@@ -60,19 +59,6 @@ public class GUI extends JPanel implements VariablePresentation
     private float vMin = 0, vMax = 255;
     private float physMin = 0, physMax = 255;
     private boolean syncing = false;
-    private BooleanChangeListener presentationListener = new BooleanChangeListener()
-    {
-        @Override
-        public void booleanChanged(BooleanEvent e)
-        {
-            setPresentation(e.getState());
-        }
-
-        @Override
-        public void stateChanged(ChangeEvent e)
-        {
-        }
-    };
 
     /**
      * Creates new form IsosurfaceUI
@@ -260,14 +246,5 @@ public class GUI extends JPanel implements VariablePresentation
     public pl.edu.icm.visnow.gui.widgets.FloatSlider thresholdSlider;
 
     // End of variables declaration//GEN-END:variables
-    @Override
-    public BooleanChangeListener getPresentationListener()
-    {
-        return presentationListener;
-    }
 
-    @Override
-    public void setPresentation(boolean simple)
-    {
-    }
 }

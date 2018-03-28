@@ -62,26 +62,15 @@ import pl.edu.icm.visnow.system.main.VisNow;
 public class ModuleImageGenerator
 {
 
-    private static boolean buildPro = true;
-
     public static void main(final String[] args)
     {
-        if (args != null && args.length == 1) {
-            buildPro = (args[0].equals("-pro"));
-        }
-
         SwingInstancer.swingRunAndWait(new Runnable()
         {
             @Override
             public void run()
             {
-                String libraryXml = buildPro ? AutoHelpGenerator.LIBRARY_XML_PRO : AutoHelpGenerator.LIBRARY_XML_SIMPLE;
-                String[] vnargs;
-                if (buildPro) {
-                    vnargs = new String[]{"-full"};
-                } else {
-                    vnargs = new String[0];
-                }
+                String libraryXml = AutoHelpGenerator.LIBRARY_XML;
+                String[] vnargs = new String[0];
                 VisNow.mainBlocking(vnargs, false);
 
                 String workDir = System.getProperty("user.dir");
@@ -90,7 +79,6 @@ public class ModuleImageGenerator
 
                 ArrayList<String> modulePackageFilters = new ArrayList<String>();
                 modulePackageFilters.add("pl.edu.icm.visnow.lib.basic");
-                modulePackageFilters.add("pl.edu.icm.visnow.lib.chemistry");
                 ArrayList<String> modules = AutoHelpGenerator.listModules(srcDir + File.separator + libraryXml, modulePackageFilters);
                 System.out.println("done.");
 

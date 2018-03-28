@@ -317,14 +317,6 @@ public class ColormapLegendGUI extends javax.swing.JPanel
         params.setFontSize((Integer) fontSpinner.getValue());
         params.fireStateChanged();
     }
-
-    public void setPresentation(boolean simple)
-    {
-        for (JComponent widget : hideableWidgets) {
-            widget.setVisible(!simple);
-        }
-        revalidate();
-    }
     
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private pl.edu.icm.visnow.gui.widgets.ColorEditor colorEditor;
@@ -339,27 +331,5 @@ public class ColormapLegendGUI extends javax.swing.JPanel
     private pl.edu.icm.visnow.gui.widgets.FloatSubRangeSlider.FloatSubRangeSlider widthSlider;
     // End of variables declaration//GEN-END:variables
    
-    
-    
-    public static void main(String[] args)
-    {
-        UIStyle.initStyle();
-        JFrame f = new JFrame();
-        f.setDefaultCloseOperation(WindowConstants.EXIT_ON_CLOSE);
-        final ColormapLegendGUI p = new ColormapLegendGUI();
-        f.add(p);
-        f.pack();
-        f.addComponentListener(new ComponentAdapter()
-        {
-            private boolean toggleSimple = true;
-
-            @Override
-            public void componentMoved(ComponentEvent e)
-            {
-                p.setPresentation(toggleSimple);
-                toggleSimple = !toggleSimple;
-            }
-        });
-        f.setVisible(true);
-    }
+        
 }

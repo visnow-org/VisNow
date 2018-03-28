@@ -114,39 +114,18 @@ public class JarLibReader
         enumeration = jar.entries();
 
         int ii = 2;
-        libraryLoop:
         while (enumeration.hasMoreElements()) {
             tmpEntry = enumeration.nextElement();
             if (tmpEntry.getName().toLowerCase().equals("types.xml")) {
                 typesEntry = tmpEntry;
                 --ii;
                 if (ii == 0)
-                    break libraryLoop;
+                    break;
             }
-            switch (VisNow.getLibraryLevel()) {
-                case VisNow.FULL_LIBRARY:
-                    if (tmpEntry.getName().toLowerCase().equals("extended_library.xml")) {
-                        libraryEntry = tmpEntry;
-                        --ii;
-                        if (ii == 0)
-                            break;
-                    }
-                    break;
-                case VisNow.BASIC_LIBRARY:
-                    if (tmpEntry.getName().toLowerCase().equals("base_library.xml")) {
-                        libraryEntry = tmpEntry;
-                        --ii;
-                        if (ii == 0)
-                            break libraryLoop;
-                    }
-                    break;
-                case VisNow.SIMPLE_LIBRARY:
-                    if (tmpEntry.getName().toLowerCase().equals("simple_library.xml")) {
-                        libraryEntry = tmpEntry;
-                        --ii;
-                        if (ii == 0)
-                            break libraryLoop;
-                    }
+            if (tmpEntry.getName().toLowerCase().equals("library.xml")) {
+                libraryEntry = tmpEntry;
+                --ii;
+                if (ii == 0)
                     break;
             }
         }
@@ -335,7 +314,6 @@ public class JarLibReader
                         root,
                         node.getAttributes().getNamedItem("package").getNodeValue());
 
-//            LOGGER.debug(core + " " + core.isValid());
             if (core != null && core.isValid())
                 return core;
             else
@@ -348,33 +326,6 @@ public class JarLibReader
             return null;
         }
     }
-
-    //    protected static LibraryCore readCore(JarLibraryRoot root, Node node) {
-    //        try {
-    //            LibraryCore core = new LibraryCore(
-    //                root,
-    //                node.getAttributes().getNamedItem("name").getNodeValue(),
-    //                node.getAttributes().getNamedItem("class").getNodeValue()
-    //                );
-    //            return core;
-    //       } catch (NullPointerException ex) {
-    //            Displayer.display(
-    //                    200907061840L,
-    //                    new VNOuterDataException(
-    //                        20090706141L,
-    //                        "NullPointerException",
-    //                        ex,
-    //                        null,
-    //                        Thread.currentThread()
-    //                    ),
-    //                    "STATIC: JarLibReader",
-    //                    "Incorrect node: "+node.getAttributes().getNamedItem("name"));
-    //            return null;
-    //        } catch (ClassNotFoundException ex) {
-    //            System.err.println("ERROR in library.xml - wrong class in node: "+node.getAttributes().getNamedItem("name")+"");
-    //            return null;
-    //        }
-    //    }
     //</editor-fold>
     private JarLibReader()
     {

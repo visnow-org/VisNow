@@ -39,6 +39,7 @@ package pl.edu.icm.visnow.system.config;
 import java.io.File;
 import java.util.ArrayList;
 import javax.swing.JFileChooser;
+import javax.swing.JOptionPane;
 import javax.swing.event.ListSelectionEvent;
 import javax.swing.event.ListSelectionListener;
 import javax.swing.table.AbstractTableModel;
@@ -264,6 +265,7 @@ public class PreferencesPluginsPanel extends javax.swing.JPanel
         jPanel1 = new javax.swing.JPanel();
         jScrollPane1 = new javax.swing.JScrollPane();
         pluginsTable = new javax.swing.JTable();
+        jLabel1 = new javax.swing.JLabel();
 
         setLayout(new java.awt.GridBagLayout());
 
@@ -275,16 +277,16 @@ public class PreferencesPluginsPanel extends javax.swing.JPanel
         jPanel3.setLayout(new java.awt.BorderLayout());
 
         pluginFoldersTable.setModel(new javax.swing.table.DefaultTableModel(
-                new Object[][] {
-                        { null, null, null, null },
-                        { null, null, null, null },
-                        { null, null, null, null },
-                        { null, null, null, null }
-                },
-                new String[] {
-                        "Title 1", "Title 2", "Title 3", "Title 4"
-                }
-                ));
+            new Object [][] {
+                {null, null, null, null},
+                {null, null, null, null},
+                {null, null, null, null},
+                {null, null, null, null}
+            },
+            new String [] {
+                "Title 1", "Title 2", "Title 3", "Title 4"
+            }
+        ));
         jScrollPane2.setViewportView(pluginFoldersTable);
 
         jPanel3.add(jScrollPane2, java.awt.BorderLayout.CENTER);
@@ -341,6 +343,7 @@ public class PreferencesPluginsPanel extends javax.swing.JPanel
 
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
+        gridBagConstraints.anchor = java.awt.GridBagConstraints.FIRST_LINE_START;
         gridBagConstraints.weightx = 1.0;
         gridBagConstraints.weighty = 1.0;
         add(jPanel2, gridBagConstraints);
@@ -348,29 +351,45 @@ public class PreferencesPluginsPanel extends javax.swing.JPanel
         jPanel1.setBorder(javax.swing.BorderFactory.createTitledBorder("Plugins"));
         jPanel1.setMinimumSize(new java.awt.Dimension(600, 100));
         jPanel1.setPreferredSize(new java.awt.Dimension(600, 200));
-        jPanel1.setLayout(new java.awt.BorderLayout());
+        jPanel1.setLayout(new java.awt.GridBagLayout());
 
         pluginsTable.setModel(new javax.swing.table.DefaultTableModel(
-                new Object[][] {
-                        { null, null, null, null },
-                        { null, null, null, null },
-                        { null, null, null, null },
-                        { null, null, null, null }
-                },
-                new String[] {
-                        "Title 1", "Title 2", "Title 3", "Title 4"
-                }
-                ));
+            new Object [][] {
+                {null, null, null, null},
+                {null, null, null, null},
+                {null, null, null, null},
+                {null, null, null, null}
+            },
+            new String [] {
+                "Title 1", "Title 2", "Title 3", "Title 4"
+            }
+        ));
         jScrollPane1.setViewportView(pluginsTable);
 
-        jPanel1.add(jScrollPane1, java.awt.BorderLayout.CENTER);
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
+        gridBagConstraints.anchor = java.awt.GridBagConstraints.FIRST_LINE_START;
+        gridBagConstraints.weightx = 1.0;
+        gridBagConstraints.weighty = 1.0;
+        jPanel1.add(jScrollPane1, gridBagConstraints);
+
+        jLabel1.setText("<html><body>If you cannot find your plugin on the list please make sure if proper plugins folder is added.<br>Most common issues are:<br>\n - added folder does not contain any plugin subfolder containing proper plugin JAR file<br>\n - plugin JAR file root does not contain library.xml file<br>\n - plugin was not compiled for this version of VisNow</body></html>");
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 1;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        gridBagConstraints.anchor = java.awt.GridBagConstraints.FIRST_LINE_START;
+        gridBagConstraints.weightx = 1.0;
+        gridBagConstraints.insets = new java.awt.Insets(3, 5, 3, 0);
+        jPanel1.add(jLabel1, gridBagConstraints);
 
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
         gridBagConstraints.gridy = 1;
         gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
+        gridBagConstraints.anchor = java.awt.GridBagConstraints.FIRST_LINE_START;
         gridBagConstraints.weightx = 1.0;
-        gridBagConstraints.weighty = 1.0;
+        gridBagConstraints.weighty = 2.0;
         add(jPanel1, gridBagConstraints);
     }// </editor-fold>//GEN-END:initComponents
 
@@ -378,7 +397,7 @@ public class PreferencesPluginsPanel extends javax.swing.JPanel
         int returnVal = fileChooser.showOpenDialog(this);
         if (returnVal == JFileChooser.APPROVE_OPTION) {
             String path = fileChooser.getSelectedFile().getAbsolutePath();
-            VisNow.get().getMainConfig().setLastDataPath(path, PreferencesPluginsPanel.class);
+            VisNow.get().getMainConfig().setLastDataPath(path, PreferencesPluginsPanel.class);            
             folders.add(new File(path));
             refreshPluginList();
         }
@@ -406,6 +425,7 @@ public class PreferencesPluginsPanel extends javax.swing.JPanel
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton addFolderButton;
+    private javax.swing.JLabel jLabel1;
     private javax.swing.JPanel jPanel1;
     private javax.swing.JPanel jPanel2;
     private javax.swing.JPanel jPanel3;
@@ -416,7 +436,6 @@ public class PreferencesPluginsPanel extends javax.swing.JPanel
     private javax.swing.JTable pluginsTable;
     private javax.swing.JButton refreshButton;
     private javax.swing.JButton removeFolderButton;
-
     // End of variables declaration//GEN-END:variables
     private boolean canActivatePlugin(VNPlugin plugin)
     {

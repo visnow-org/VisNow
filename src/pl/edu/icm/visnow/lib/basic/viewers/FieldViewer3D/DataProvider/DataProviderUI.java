@@ -44,7 +44,6 @@ import javax.swing.event.ChangeListener;
 import pl.edu.icm.jscic.RegularField;
 import pl.edu.icm.visnow.lib.basic.viewers.FieldViewer3D.ViewPanels.OrthosliceNumberChangedEvent;
 import pl.edu.icm.visnow.lib.utils.SwingInstancer;
-import pl.edu.icm.visnow.system.main.VisNow;
 import pl.edu.icm.jscic.DataContainerSchema;
 import pl.edu.icm.visnow.lib.basic.viewers.FieldViewer3D.GlobalParams;
 
@@ -59,7 +58,6 @@ public class DataProviderUI extends javax.swing.JPanel implements DataProviderPa
     private DataProvider dataProvider = null;
     private DataProviderParams dataProviderParams = null;
     private boolean silent = false;
-    private boolean simple = (VisNow.guiLevel == VisNow.SIMPLE_GUI);
     private int mode = GlobalParams.MODE_INDEXEDSLICES;
 
     /**
@@ -104,8 +102,6 @@ public class DataProviderUI extends javax.swing.JPanel implements DataProviderPa
             public void run()
             {
                 silent = true;
-
-                overlayPanel.setVisible(!simple);
 
                 if (dataProviderParams == null || field == null) {
                     componentColormappingPanel1.setEnabled(false);
@@ -751,12 +747,6 @@ public class DataProviderUI extends javax.swing.JPanel implements DataProviderPa
     @Override
     public void onCustomOrthoPlaneChanged(CustomOrthoPlaneChangedEvent evt)
     {
-    }
-
-    public void setSimpleGUI(boolean simpleGUI)
-    {
-        this.simple = simpleGUI;
-        updateGUI();
     }
 
     /**

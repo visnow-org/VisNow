@@ -38,7 +38,6 @@
 //</editor-fold>
 package pl.edu.icm.visnow.lib.basic.filters.VolumeSegmentation;
 
-import java.awt.Dimension;
 import java.io.File;
 import java.io.FileWriter;
 import java.io.PrintWriter;
@@ -734,24 +733,6 @@ public class VolumeSegmentationUI extends JPanel
         gridBagConstraints.weighty = 1.0;
         add(jPanel6, gridBagConstraints);
     }// </editor-fold>//GEN-END:initComponents
-
-    public void setPresentation(boolean simple)
-    {
-        //      allowedList.setVisible(!simple);
-        backgroundThresholdButton.setVisible(!simple);
-        componentTable.setVisible(!simple);
-        cropButton.setVisible(!simple);
-        //      jLabel3.setVisible(!simple);
-        jPanel2.setVisible(!simple);
-        jScrollPane2.setVisible(!simple);
-        //      jScrollPane3.setVisible(!simple);
-        if (simple) {
-            Dimension simpleDim = new Dimension(200, 160);
-            jScrollPane4.setMinimumSize(simpleDim);
-            jScrollPane4.setPreferredSize(simpleDim);
-        }
-        validate();
-    }
 
     private void thresholdSliderStateChanged(javax.swing.event.ChangeEvent evt)//GEN-FIRST:event_thresholdSliderStateChanged
     {//GEN-HEADEREND:event_thresholdSliderStateChanged

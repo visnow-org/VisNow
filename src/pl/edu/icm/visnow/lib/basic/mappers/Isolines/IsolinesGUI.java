@@ -45,7 +45,6 @@ import pl.edu.icm.jscic.Field;
 import pl.edu.icm.jscic.IrregularField;
 import pl.edu.icm.jscic.RegularField;
 import pl.edu.icm.jscic.dataarrays.DataArray;
-import pl.edu.icm.visnow.lib.templates.visualization.guis.VariablePresentation;
 import pl.edu.icm.visnow.lib.types.VNField;
 import pl.edu.icm.visnow.gui.events.BooleanChangeListener;
 import pl.edu.icm.visnow.gui.events.BooleanEvent;
@@ -54,7 +53,7 @@ import pl.edu.icm.visnow.gui.events.BooleanEvent;
  *
  * @author Krzysztof S. Nowinski, University of Warsaw, ICM
  */
-public class IsolinesGUI extends JPanel implements VariablePresentation
+public class IsolinesGUI extends JPanel
 {
     private Field inField = null;
     private IsolinesParams params = new IsolinesParams();
@@ -65,19 +64,6 @@ public class IsolinesGUI extends JPanel implements VariablePresentation
     private float physMin = 0, physMax = 255,
                   oldPhysMin = Float.NEGATIVE_INFINITY, oldPhysMax = Float.POSITIVE_INFINITY;
     private boolean syncing = false;
-    private BooleanChangeListener presentationListener = new BooleanChangeListener()
-    {
-        @Override
-        public void booleanChanged(BooleanEvent e)
-        {
-            setPresentation(e.getState());
-        }
-
-        @Override
-        public void stateChanged(ChangeEvent e)
-        {
-        }
-    };
 
     /**
      * Creates new form IsolinesUI
@@ -96,15 +82,6 @@ public class IsolinesGUI extends JPanel implements VariablePresentation
                 params.setThresholds(thresholdsEditor.getThresholds());
             }
         });
-    }
-
-    public void setPresentation(boolean simple)
-    {
-        cellSetScrollPane.setVisible(!simple);
-        dataComponentList.setVisible(!simple);
-        jLabel1.setVisible(!simple);
-        thresholdsEditor.setPresentation(simple);
-        validate();
     }
 
     /**
@@ -296,12 +273,6 @@ public class IsolinesGUI extends JPanel implements VariablePresentation
     public void setParams(IsolinesParams params)
     {
         this.params = params;
-    }
-
-    @Override
-    public BooleanChangeListener getPresentationListener()
-    {
-        return presentationListener;
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
