@@ -87,12 +87,6 @@ public class ComponentColormappingPanel extends javax.swing.JPanel
         setColorMapEdit(name != null && !name.equals("null"));
     }
 
-    public void setPresentation(boolean simple)
-    {
-        wrapBox.setVisible(!simple);
-        revalidate();
-    }
-
     public void setColorMapEdit(boolean edit)
     {
         colormapChooser.setVisible(edit);
@@ -247,27 +241,6 @@ public class ComponentColormappingPanel extends javax.swing.JPanel
     private pl.edu.icm.visnow.lib.gui.ComponentBasedUI.range.ComponentSubrangeUI dataRangeUI;
     private javax.swing.JCheckBox wrapBox;
     // End of variables declaration//GEN-END:variables
-    public static void main(String[] args)
-    {
-        JFrame f = new JFrame();
-        f.setDefaultCloseOperation(WindowConstants.EXIT_ON_CLOSE);
-        final ComponentColormappingPanel p = new ComponentColormappingPanel();
-        f.add(p);
-        f.pack();
-        f.addComponentListener(new ComponentAdapter()
-        {
-            private boolean toggleSimple = true;
-
-            @Override
-            public void componentMoved(ComponentEvent e)
-            {
-                p.setPresentation(toggleSimple);
-                toggleSimple = !toggleSimple;
-            }
-        });
-
-        f.setVisible(true);
-    }
 
     public void updateGUI()
     {

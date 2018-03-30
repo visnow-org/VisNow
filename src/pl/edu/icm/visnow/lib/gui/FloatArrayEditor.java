@@ -38,15 +38,11 @@
 //</editor-fold>
 package pl.edu.icm.visnow.lib.gui;
 
-import java.awt.event.ComponentAdapter;
-import java.awt.event.ComponentEvent;
 import static org.apache.commons.math3.util.FastMath.*;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashSet;
 import java.util.Set;
-import javax.swing.JFrame;
-import javax.swing.WindowConstants;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
 import org.apache.log4j.Logger;
@@ -112,18 +108,6 @@ public class FloatArrayEditor extends FixedGridBagLayoutPanel
         setLogRangeButton.setEnabled(enabled);
         thresholdSlider.setEnabled(enabled);
         customSizePanel1.setEnabled(enabled);
-    }
-
-    public void setPresentation(boolean simple)
-    {
-//        boolean extended = !simple;
-//        linRangePanel.setVisible(extended);
-//        logRangePanel.setVisible(extended);
-//        arrayPanel.setVisible(extended);
-//        simplePanel.setVisible(simple && !valuePreferred);
-//        setThrButton.setVisible(extended);
-//        addThrButton.setVisible(extended);
-//        singleValPanel.setVisible(extended || valuePreferred);
     }
 
     /**
@@ -765,24 +749,5 @@ public class FloatArrayEditor extends FixedGridBagLayoutPanel
     private pl.edu.icm.visnow.lib.gui.RemovableList thresholdRemovableList;
     private pl.edu.icm.visnow.gui.widgets.ExtendedSlider thresholdSlider;
     // End of variables declaration//GEN-END:variables
-    public static void main(String[] args)
-    {
-        JFrame f = new JFrame();
-        final FloatArrayEditor p = new FloatArrayEditor();
-        f.add(p);
-        f.pack();
-        f.setDefaultCloseOperation(WindowConstants.EXIT_ON_CLOSE);
-        f.addComponentListener(new ComponentAdapter()
-        {
-            private boolean toggleSimple = true;
 
-            @Override
-            public void componentMoved(ComponentEvent e)
-            {
-                p.setPresentation(toggleSimple);
-                toggleSimple = !toggleSimple;
-            }
-        });
-        f.setVisible(true);
-    }
 }

@@ -170,12 +170,6 @@ public class Presentation1DPanel extends javax.swing.JPanel
         colorPanel.setData(field.getSchema());
     }
 
-    public void setPresentation(boolean simple)
-    {
-        colorPanel.setPresentation(simple);
-        validate();
-    }
-
     public ColorMappedComponentPanel getColorPanel()
     {
         return colorPanel;

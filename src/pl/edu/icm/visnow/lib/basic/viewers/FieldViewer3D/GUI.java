@@ -39,8 +39,6 @@ package pl.edu.icm.visnow.lib.basic.viewers.FieldViewer3D;
 import java.util.ArrayList;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
-import pl.edu.icm.visnow.gui.widgets.MultistateButton;
-import pl.edu.icm.visnow.system.main.VisNow;
 
 /**
  *
@@ -49,16 +47,12 @@ import pl.edu.icm.visnow.system.main.VisNow;
 public class GUI extends javax.swing.JPanel
 {
 
-    private boolean simpleGUI = true;
-
     /**
      * Creates new form GUI
      */
     public GUI()
     {
         initComponents();
-        guiPresentationButton.setState(VisNow.guiLevel);
-        guiPresentationButton.setVisible(VisNow.allowGUISwitch);
     }
 
     /**
@@ -72,7 +66,6 @@ public class GUI extends javax.swing.JPanel
         java.awt.GridBagConstraints gridBagConstraints;
 
         jButton1 = new javax.swing.JButton();
-        guiPresentationButton = new MultistateButton(new String[] { "show simple GUI", "show expert GUI" }, null);
 
         setLayout(new java.awt.GridBagLayout());
 
@@ -90,33 +83,12 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.weightx = 1.0;
         gridBagConstraints.weighty = 1.0;
         add(jButton1, gridBagConstraints);
-
-        guiPresentationButton.setBackground(new java.awt.Color(204, 204, 204));
-        guiPresentationButton.setForeground(new java.awt.Color(0, 51, 153));
-        guiPresentationButton.setText("multistateButton1");
-        guiPresentationButton.setMaximumSize(new java.awt.Dimension(54, 24));
-        guiPresentationButton.setMinimumSize(new java.awt.Dimension(54, 24));
-        guiPresentationButton.setPreferredSize(new java.awt.Dimension(54, 24));
-        guiPresentationButton.addChangeListener(new javax.swing.event.ChangeListener() {
-            public void stateChanged(javax.swing.event.ChangeEvent evt) {
-                guiPresentationButtonStateChanged(evt);
-            }
-        });
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        gridBagConstraints.anchor = java.awt.GridBagConstraints.FIRST_LINE_START;
-        add(guiPresentationButton, gridBagConstraints);
     }// </editor-fold>//GEN-END:initComponents
 
     private void jButton1ActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_jButton1ActionPerformed
     {//GEN-HEADEREND:event_jButton1ActionPerformed
         fireStateChanged();
     }//GEN-LAST:event_jButton1ActionPerformed
-
-    private void guiPresentationButtonStateChanged(javax.swing.event.ChangeEvent evt) {//GEN-FIRST:event_guiPresentationButtonStateChanged
-        simpleGUI = (guiPresentationButton.getState() == VisNow.SIMPLE_GUI);
-        fireStateChanged();
-    }//GEN-LAST:event_guiPresentationButtonStateChanged
 
     /**
      * Utility field holding list of ChangeListeners.
@@ -157,16 +129,7 @@ public class GUI extends javax.swing.JPanel
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
-    private pl.edu.icm.visnow.gui.widgets.MultistateButton guiPresentationButton;
     private javax.swing.JButton jButton1;
-
     // End of variables declaration//GEN-END:variables
-    /**
-     * @return the simpleGUI
-     */
-    public boolean isSimpleGUI()
-    {
-        return simpleGUI;
-    }
 
 }

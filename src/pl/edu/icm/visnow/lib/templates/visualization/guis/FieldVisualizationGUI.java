@@ -38,19 +38,10 @@ package pl.edu.icm.visnow.lib.templates.visualization.guis;
 
 import java.awt.BorderLayout;
 import java.awt.CardLayout;
-import java.awt.Insets;
-import java.util.ArrayList;
-import javax.swing.JFrame;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
-import javax.swing.UIManager;
-import javax.swing.WindowConstants;
 import pl.edu.icm.jscic.Field;
 import pl.edu.icm.visnow.geometries.gui.PresentationGUI;
-import pl.edu.icm.visnow.gui.events.BooleanChangeListener;
-import pl.edu.icm.visnow.gui.events.BooleanEvent;
-import pl.edu.icm.visnow.gui.widgets.MultistateButton;
-import pl.edu.icm.visnow.system.main.VisNow;
 import pl.edu.icm.visnow.system.swing.CustomSizePanel;
 
 /**
@@ -63,7 +54,6 @@ public class FieldVisualizationGUI extends javax.swing.JPanel
 
     protected Field inField;
     protected CardLayout cL;
-    protected boolean simpleGUI = true;
 
     /**
      * Creates new form FieldVisualizationGUI
@@ -78,9 +68,6 @@ public class FieldVisualizationGUI extends javax.swing.JPanel
     {
         computePanel = new CustomSizePanel(new BorderLayout());
         computeScrollPane.setViewportView(computePanel);
-        presentationGUI.setPresentation(simpleGUI);
-        guiPresentationButton.setState(VisNow.guiLevel);
-        guiPresentationButton.setVisible(VisNow.allowGUISwitch);
         hidePresentation();
     }
 
@@ -104,27 +91,12 @@ public class FieldVisualizationGUI extends javax.swing.JPanel
     private void initComponents() {
 
         computeScrollPane = new javax.swing.JScrollPane();
-        guiPresentationButton = new MultistateButton(new String[]{"show simple GUI","show expert GUI"}, null);
         mainPane = new javax.swing.JTabbedPane();
         presentationGUI = new pl.edu.icm.visnow.geometries.gui.PresentationGUI();
 
         computeScrollPane.setName("computeScrollPane"); // NOI18N
 
         setLayout(new java.awt.BorderLayout());
-
-        guiPresentationButton.setBackground(new java.awt.Color(204, 204, 204));
-        guiPresentationButton.setForeground(new java.awt.Color(0, 51, 153));
-        guiPresentationButton.setText("multistateButton1");
-        guiPresentationButton.setMaximumSize(new java.awt.Dimension(54, 24));
-        guiPresentationButton.setMinimumSize(new java.awt.Dimension(54, 24));
-        guiPresentationButton.setName("guiPresentationButton"); // NOI18N
-        guiPresentationButton.setPreferredSize(new java.awt.Dimension(54, 24));
-        guiPresentationButton.addChangeListener(new javax.swing.event.ChangeListener() {
-            public void stateChanged(javax.swing.event.ChangeEvent evt) {
-                guiPresentationButtonStateChanged(evt);
-            }
-        });
-        add(guiPresentationButton, java.awt.BorderLayout.NORTH);
 
         mainPane.setTabLayoutPolicy(javax.swing.JTabbedPane.SCROLL_TAB_LAYOUT);
         mainPane.setName("mainPane"); // NOI18N
@@ -135,23 +107,12 @@ public class FieldVisualizationGUI extends javax.swing.JPanel
         add(mainPane, java.awt.BorderLayout.CENTER);
     }// </editor-fold>//GEN-END:initComponents
 
-    private void guiPresentationButtonStateChanged(javax.swing.event.ChangeEvent evt)//GEN-FIRST:event_guiPresentationButtonStateChanged
-    {//GEN-HEADEREND:event_guiPresentationButtonStateChanged
-        simpleGUI = guiPresentationButton.getState() == VisNow.SIMPLE_GUI;
-        presentationGUI.setPresentation(simpleGUI);
-        fireStateChanged();
-    }//GEN-LAST:event_guiPresentationButtonStateChanged
-
     public void addComputeGUI(JPanel gui, String title)
     {
         computePanel.removeAll();
         computePanel.add(gui, BorderLayout.CENTER);
         mainPane.insertTab(title, null, computeScrollPane, "", 0);
         mainPane.setSelectedIndex(0);
-        if (gui instanceof VariablePresentation)
-            addChangeListener(((VariablePresentation) gui).getPresentationListener());
-        guiPresentationButton.setState(VisNow.guiLevel);
-        guiPresentationButton.setVisible(VisNow.allowGUISwitch);
     }
     
     public void addComputeGUI(JPanel gui)
@@ -168,43 +129,6 @@ public class FieldVisualizationGUI extends javax.swing.JPanel
         mainPane.insertTab(title, null, additionalScrollPane, "", 1);
     }
 
-    /**
-     * Utility field holding list of ChangeListeners.
-     */
-    private transient ArrayList<BooleanChangeListener> changeListenerList = new ArrayList<BooleanChangeListener>();
-
-    /**
-     * Registers ChangeListener to receive events.
-     *
-     * @param listener The listener to register.
-     */
-    public synchronized void addChangeListener(BooleanChangeListener listener)
-    {
-        changeListenerList.add(listener);
-    }
-
-    /**
-     * Removes ChangeListener from the list of listeners.
-     *
-     * @param listener The listener to remove.
-     */
-    public synchronized void removeChangeListener(BooleanChangeListener listener)
-    {
-        changeListenerList.remove(listener);
-    }
-
-    /**
-     * Notifies all registered listeners about the event.
-     *
-     * @param object Parameter #1 of the <CODE>ChangeEvent<CODE> constructor.
-     */
-    private void fireStateChanged()
-    {
-        BooleanEvent e = new BooleanEvent(this, guiPresentationButton.getState() == 1);
-        for (BooleanChangeListener listener : changeListenerList)
-            listener.booleanChanged(e);
-    }
-
     public PresentationGUI getPresentationGUI()
     {
         return presentationGUI;
@@ -213,20 +137,8 @@ public class FieldVisualizationGUI extends javax.swing.JPanel
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     protected javax.swing.JScrollPane computeScrollPane;
-    protected pl.edu.icm.visnow.gui.widgets.MultistateButton guiPresentationButton;
     protected javax.swing.JTabbedPane mainPane;
     protected pl.edu.icm.visnow.geometries.gui.PresentationGUI presentationGUI;
     // End of variables declaration//GEN-END:variables
-    public static void main(String[] args)
-    {
-        UIManager.getDefaults().put("TabbedPane.contentBorderInsets", new Insets(4, 0, 0, 0));
-
-        JFrame f = new JFrame();
-        f.setDefaultCloseOperation(WindowConstants.EXIT_ON_CLOSE);
-        final FieldVisualizationGUI p = new FieldVisualizationGUI();
-        f.add(p);
-        f.pack();
-        f.setVisible(true);
-    }
 
 }

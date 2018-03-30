@@ -36,17 +36,12 @@
  exception statement from your version. */
 package pl.edu.icm.visnow.lib.gui;
 
-import java.awt.event.ComponentAdapter;
-import java.awt.event.ComponentEvent;
 import java.util.ArrayList;
 import java.util.Arrays;
-import javax.swing.JFrame;
-import javax.swing.WindowConstants;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
 import pl.edu.icm.visnow.engine.core.ParameterProxy;
 import static pl.edu.icm.visnow.lib.gui.DownsizeUIShared.*;
-import pl.edu.icm.visnow.system.swing.UIStyle;
 
 /**
  *
@@ -62,7 +57,6 @@ import pl.edu.icm.visnow.system.swing.UIStyle;
  */
 public class DownsizeUI extends javax.swing.JPanel
 {
-    private boolean presentationSimple = false;
     private boolean dynamicButtonPresent = true;
     private int[] defaultDownsize
             = {
@@ -83,22 +77,6 @@ public class DownsizeUI extends javax.swing.JPanel
     public void setParameterProxy(ParameterProxy parameterProxy)
     {
         this.parameterProxy = parameterProxy;
-    }
-
-    public void setPresentation(boolean simple)
-    {
-        presentationSimple = simple;
-        autoBox.setVisible(!simple && dynamicButtonPresent);
-
-        iLabel.setVisible(!simple);
-        jLabel.setVisible(!simple);
-        kLabel.setVisible(!simple);
-
-        iSpinner.setVisible(!simple);
-        jSpinner.setVisible(!simple);
-        kSpinner.setVisible(!simple);
-
-        revalidate();
     }
 
     /**
@@ -316,7 +294,7 @@ public class DownsizeUI extends javax.swing.JPanel
     public void setDynamicButtonVisible(boolean setVisible)
     {
         dynamicButtonPresent = setVisible;
-        autoBox.setVisible(dynamicButtonPresent && !presentationSimple);
+        autoBox.setVisible(dynamicButtonPresent);
     }
 
     /**
@@ -377,28 +355,5 @@ public class DownsizeUI extends javax.swing.JPanel
     private javax.swing.JSpinner kSpinner;
     private javax.swing.JButton noDownButton;
     // End of variables declaration//GEN-END:variables
-
-    public static void main(String[] args)
-    {
-        UIStyle.initStyle();
-        JFrame f = new JFrame();
-        final DownsizeUI p = new DownsizeUI();
-        f.add(p);
-        f.pack();
-        f.setDefaultCloseOperation(WindowConstants.EXIT_ON_CLOSE);
-        f.addComponentListener(new ComponentAdapter()
-        {
-            private boolean toggleSimple = true;
-
-            @Override
-            public void componentMoved(ComponentEvent e)
-            {
-                p.setPresentation(toggleSimple);
-                toggleSimple = !toggleSimple;
-            }
-        });
-
-        f.setVisible(true);
-    }
 
 }

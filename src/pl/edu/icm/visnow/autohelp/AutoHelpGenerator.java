@@ -68,27 +68,20 @@ public class AutoHelpGenerator
 
     //paths realtive to project/src
     public static final String MODULE_HELP_TEMPLATE = "pl/edu/icm/visnow/autohelp/resources/module_help_template.html";
-    public static final String MODULE_MAP_TEMPLATE_PRO = "pl/edu/icm/visnow/autohelp/resources/vnhelp_MAP_template_pro.xml";
-    public static final String MODULE_TOC_TEMPLATE_PRO = "pl/edu/icm/visnow/autohelp/resources/vnhelp_TOC_template_pro.xml";
-    public static final String MODULE_MAP_TEMPLATE_SIMPLE = "pl/edu/icm/visnow/autohelp/resources/vnhelp_MAP_template_simple.xml";
-    public static final String MODULE_TOC_TEMPLATE_SIMPLE = "pl/edu/icm/visnow/autohelp/resources/vnhelp_TOC_template_simple.xml";
+    public static final String MODULE_MAP_TEMPLATE = "pl/edu/icm/visnow/autohelp/resources/vnhelp_MAP_template.xml";
+    public static final String MODULE_TOC_TEMPLATE = "pl/edu/icm/visnow/autohelp/resources/vnhelp_TOC_template.xml";
     public static final String AUTOHELP_ROOT = "doc/vnautohelp";
     //paths realtive to AUTOHELP_ROOT
     public static final String AUTOHELP_MODULES_DIR = "help/modules";
     public static final String AUTOHELP_MODULE_IMAGES_DIR = "help/modules/resources";
-    public static final String LIBRARY_XML_PRO = "extended_library.xml";
-    public static final String LIBRARY_XML_SIMPLE = "extended_library.xml";
-    public static final String HELP_PACKAGE_PRO = "help_resources_pro";
-    public static final String HELP_PACKAGE_SIMPLE = "help_resources";
-
+    public static final String LIBRARY_XML = "library.xml";
+    public static final String HELP_PACKAGE = "help_resources";
+    
     protected final ArrayList<String> modules;
     protected final ArrayList<String> moduleBases;
     protected final String srcDir;
     protected TypesMap typesMap;
     protected ArrayList<String> folders;
-
-    //this variable is used for pro/simple selection when no external argument is given to main
-    private static boolean buildPro = true;
 
     public AutoHelpGenerator(String srcDir, ArrayList<String> modules, ArrayList<String> moduleBases, TypesMap typesMap, ArrayList<String> folders)
     {
@@ -101,24 +94,13 @@ public class AutoHelpGenerator
 
     public static void main(String[] args) throws IOException
     {
-        if (args != null && args.length == 1) {
-            buildPro = (args[0].equals("-pro"));
-        }
-
         String workDir = System.getProperty("user.dir");
         String srcDir = workDir + File.separator + "src";
         String libraryXml;
-        if (buildPro) {
-            //settings for help for VisNow Pro
-            libraryXml = LIBRARY_XML_PRO;
-        } else {
-            //settings for help for VisNow Simple
-            libraryXml = LIBRARY_XML_SIMPLE;
-        }
+        libraryXml = LIBRARY_XML;
         System.out.println("scanning source dir: " + srcDir + File.separator + libraryXml);
         ArrayList<String> moduleBases = new ArrayList<String>();
         moduleBases.add("pl.edu.icm.visnow.lib.basic");
-        moduleBases.add("pl.edu.icm.visnow.lib.chemistry");
         ArrayList<String> modules = listModules(srcDir + File.separator + libraryXml, moduleBases);
         System.out.println("done.");
 
@@ -157,7 +139,7 @@ public class AutoHelpGenerator
 
         System.out.println("storing help files in dir: " + srcDir + File.separator + AUTOHELP_ROOT);
         AutoHelpGenerator help = new AutoHelpGenerator(srcDir, modules, moduleBases, typesMap, folders);
-        help.generateHelp(buildPro);
+        help.generateHelp();
         System.out.println("done.");
     }
 
@@ -190,7 +172,7 @@ public class AutoHelpGenerator
         }
     }
 
-    private void generateHelpFile(String module, boolean pro)
+    private void generateHelpFile(String module)
     {
         boolean found = false;
         for (int i = 0; i < modules.size(); i++) {
@@ -295,15 +277,7 @@ public class AutoHelpGenerator
                 module + File.separator +
                 "resources";
 
-            String hp = HELP_PACKAGE_SIMPLE;
-            if (pro) {
-                hp = HELP_PACKAGE_PRO;
-                File helpFileResources = new File(srcDir + File.separator + module.replace('.', File.separatorChar) + File.separator + hp);
-                if (!helpFileResources.exists()) {
-                    hp = HELP_PACKAGE_SIMPLE;
-                }
-            }
-            String helpFileResourcesSrc = srcDir + File.separator + module.replace('.', File.separatorChar) + File.separator + hp;
+            String helpFileResourcesSrc = srcDir + File.separator + module.replace('.', File.separatorChar) + File.separator + HELP_PACKAGE;
             String helpFileSrc = helpFileResourcesSrc + File.separator + "help_desc.html";
             File helpFileResources = new File(helpFileResourcesSrc);
             File helpFile = new File(helpFileSrc);
@@ -399,14 +373,14 @@ public class AutoHelpGenerator
         }
     }
 
-    private void generateHelpFiles(boolean pro) throws IOException
+    private void generateHelpFiles() throws IOException
     {
         for (String module : modules) {
-            generateHelpFile(module, pro);
+            generateHelpFile(module);
         }
     }
 
-    private void generateHelpMap(boolean pro)
+    private void generateHelpMap()
     {
         HashMap<String, String> data = new HashMap<String, String>();
         String modulesString = "";
@@ -447,8 +421,7 @@ public class AutoHelpGenerator
         data.put("folders", foldersString);
 
         try {
-            String mm = pro ? MODULE_MAP_TEMPLATE_PRO : MODULE_MAP_TEMPLATE_SIMPLE;
-            String template = convertStreamToString(new FileInputStream(srcDir + File.separator + mm));
+            String template = convertStreamToString(new FileInputStream(srcDir + File.separator + MODULE_MAP_TEMPLATE));
             MetaBlock mainBlock = new MainMetaBlock(template, data);
             String out = mainBlock.getParsed();
             //System.out.println(out);
@@ -459,15 +432,14 @@ public class AutoHelpGenerator
 
     }
 
-    private void generateHelpTOC(boolean pro)
+    private void generateHelpTOC()
     {
         HashMap<String, String> data = new HashMap<String, String>();
-        String libraryXml = pro ? LIBRARY_XML_PRO : LIBRARY_XML_SIMPLE;
         try {
-            InputStream is = new FileInputStream(srcDir + File.separator + libraryXml);
+            InputStream is = new FileInputStream(srcDir + File.separator + LIBRARY_XML);
             Node main = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(is).getDocumentElement();
             if (!main.getNodeName().equalsIgnoreCase("library")) {
-                throw new Exception("Error in " + libraryXml);
+                throw new Exception("Error in " + LIBRARY_XML);
             }
 
             data.put("modules", "root");
@@ -475,13 +447,12 @@ public class AutoHelpGenerator
             data.put("root.target", "");
             processNodeList(data, "root", main, false);
         } catch (Exception ex) {
-            System.err.println("Error reading " + libraryXml);
+            System.err.println("Error reading " + LIBRARY_XML);
             ex.printStackTrace();
         }
 
         try {
-            String mt = pro ? MODULE_TOC_TEMPLATE_PRO : MODULE_TOC_TEMPLATE_SIMPLE;
-            String template = convertStreamToString(new FileInputStream(srcDir + File.separator + mt));
+            String template = convertStreamToString(new FileInputStream(srcDir + File.separator + MODULE_TOC_TEMPLATE));
             MetaBlock mainBlock = new MainMetaBlock(template, data);
             String out = mainBlock.getParsed();
             //System.out.println(out);
@@ -492,11 +463,11 @@ public class AutoHelpGenerator
 
     }
 
-    public void generateHelp(boolean pro) throws IOException
+    public void generateHelp() throws IOException
     {
-        generateHelpFiles(pro);
-        generateHelpMap(pro);
-        generateHelpTOC(pro);
+        generateHelpFiles();
+        generateHelpMap();
+        generateHelpTOC();
     }
 
     public static ArrayList<String> listModules(String libraryXmlPath, ArrayList<String> packageRootFilters)

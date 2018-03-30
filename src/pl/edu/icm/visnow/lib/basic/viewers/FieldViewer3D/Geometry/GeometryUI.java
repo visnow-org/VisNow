@@ -69,7 +69,6 @@ public class GeometryUI extends javax.swing.JPanel implements ListSelectionListe
     private ToolsActivityWizardDialog wizard2 = null;
     private CalculableParams cparams = null;
     private CalculableParameterTableModel modelCps;
-    private boolean simple = (VisNow.guiLevel == VisNow.SIMPLE_GUI);
     private boolean tableSilent = false;
 
     /**
@@ -448,7 +447,6 @@ public class GeometryUI extends javax.swing.JPanel implements ListSelectionListe
 
         addFieldComponentsCB.setSelected(params.isAddFieldData());
 
-        customSlicePanel.setVisible(!simple);
     }
 
     /**
@@ -1474,12 +1472,6 @@ public class GeometryUI extends javax.swing.JPanel implements ListSelectionListe
         removePointButton.setEnabled(!pointsTable.getSelectionModel().isSelectionEmpty());
         removeConnectionButton.setEnabled(!connectionsTable.getSelectionModel().isSelectionEmpty());
         removeCalculableButton.setEnabled(!cpsTable.getSelectionModel().isSelectionEmpty());
-
-        addCalculableButon.setVisible(!simple);
-        removeCalculableButton.setVisible(!simple);
-        bottomPanel.setVisible(!simple);
-        addCalculablePointButton.setVisible(!simple);
-
     }
 
     public JButton getOutputPointsButton()
@@ -1529,9 +1521,4 @@ public class GeometryUI extends javax.swing.JPanel implements ListSelectionListe
         return wizard2;
     }
 
-    public void setSimpleGUI(boolean simpleGUI)
-    {
-        this.simple = simpleGUI;
-        updateGUI();
-    }
 }

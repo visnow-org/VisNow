@@ -56,7 +56,6 @@ import pl.edu.icm.visnow.lib.basic.viewers.FieldViewer3D.Views.DoubleViewHorizon
 import pl.edu.icm.visnow.lib.basic.viewers.FieldViewer3D.Views.DoubleViewVertical;
 import pl.edu.icm.visnow.lib.basic.viewers.FieldViewer3D.Views.QuadView;
 import pl.edu.icm.visnow.lib.utils.SwingInstancer;
-import pl.edu.icm.visnow.system.main.VisNow;
 
 /**
  * @author Bartosz Borucki (babor@icm.edu.pl) University of Warsaw,
@@ -88,7 +87,6 @@ public final class FieldDisplay3DFrame extends javax.swing.JFrame {
     private GlobalParams params = new GlobalParams();
     private DataProvider dp = new DataProvider();
     private boolean silent = false;
-    private boolean simpleGUI = (VisNow.guiLevel == VisNow.SIMPLE_GUI);
 
     /**
      * Creates new form FieldDisplay3DFrame
@@ -162,12 +160,6 @@ public final class FieldDisplay3DFrame extends javax.swing.JFrame {
                     sliceLinesModeCB.setEnabled(false);
                     sliceLinesWidthTF.setEnabled(false);
                 }
-
-                show3DPlanesButton.setVisible(!simpleGUI);
-                modeOrthosliceButton.setVisible(!simpleGUI);
-                modeCustomOrthoSliceButton.setVisible(!simpleGUI);
-                modeCustomSliceButton.setVisible(!simpleGUI);
-                viewMenu.setVisible(!simpleGUI);
 
                 pointToolButton.setSelected(true);
                 silent = false;
@@ -1577,14 +1569,6 @@ public final class FieldDisplay3DFrame extends javax.swing.JFrame {
 
     public void setToolbarEnabled(boolean enabled) {
         this.toolbarEnabled = enabled;
-        updateGUI();
-    }
-
-    /**
-     * @param simpleGUI the simpleGUI to set
-     */
-    public void setSimpleGUI(boolean simpleGUI) {
-        this.simpleGUI = simpleGUI;
         updateGUI();
     }
 
