@@ -509,15 +509,17 @@ public class GraphWorld  extends Geometry2D {
     
     private void drawTitle()
     {
+        int titleFontHeight = 2 * fontHeight;
         if (title != null && !title.isEmpty()) {
             gr.setColor(foregroundColor);
-            gr.setFont(new java.awt.Font("Dialog", 0, 2 * fontHeight));
+            gr.setFont(new java.awt.Font("Dialog", 0, titleFontHeight));
             FontMetrics fm = gr.getFontMetrics();
             int titleWidth = fm.stringWidth(title);
-            gr.drawString(title, origX  + graphWidth - titleWidth, currentY + 2 * fontHeight);
+            gr.drawString(title, origX  + graphWidth - titleWidth, 
+                                 currentY + titleFontHeight);
         }
         gr.setFont(new java.awt.Font("Dialog", 0, fontHeight));
-        currentY += 2 * fontHeight + 10;
+        currentY += titleFontHeight + 3;
     }
     
     public void drawColorLegend(int ix, int iy)
@@ -526,14 +528,16 @@ public class GraphWorld  extends Geometry2D {
             gr.setColor(graphColors[i]);
             gr.setStroke(graphStrokes[i]);
             if (params.vertical()) {
-                gr.drawLine(ix + 5,  iy + i * (8 + fontHeight) + fontHeight + 6, 
-                            ix + 75, iy + i * (8 + fontHeight) + fontHeight + 6);
-                gr.drawString(legendString(i), ix + 5, iy + i  * (8 + fontHeight) + fontHeight + 2);
+                gr.drawLine(ix + 5,  iy + fontHeight + 4, 
+                            ix + 75, iy + fontHeight + 4);
+                gr.drawString(legendString(i), ix + 5, iy + fontHeight);
+                iy += fontHeight + 6;
             }
             else {
-                gr.drawLine(ix + 5,  iy + i * (fontHeight + 3) - fontHeight / 2, 
-                            ix + 75, iy + i * (fontHeight + 3) - fontHeight / 2);
-                gr.drawString(legendString(i), ix + 82, iy + i * (fontHeight + 3));
+                gr.drawLine(ix + 5,  iy + fontHeight / 2, 
+                            ix + 75, iy + fontHeight / 2);
+                gr.drawString(legendString(i), ix + 82, iy + fontHeight);
+                iy += fontHeight + 3;
             }
         }
         gr.setColor(params.getColor());
