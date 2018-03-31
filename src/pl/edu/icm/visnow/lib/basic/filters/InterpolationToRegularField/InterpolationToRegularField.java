@@ -128,7 +128,7 @@ public class InterpolationToRegularField extends OutFieldVisualizationModule
                         startAction();
                     break;
                 case RESET_BOX_STRING:
-                    determineInitBox();
+                    improveInitBox();
                     computeUI.armRunButton();
                     break;
                 default:
@@ -197,9 +197,39 @@ public class InterpolationToRegularField extends OutFieldVisualizationModule
         computeUI.updateGUI(clonedParameterProxy, resetFully, setRunButtonPending);
     }
 
-    private void determineInitBox()
+    
+    private float boxVolume(float[] c, float[] v0, float[] v1, float[] v2, float[] coords)
+    {
+        float[] tmax = new float[3], tmin = new float[3];
+        Arrays.fill(tmax, -Float.MAX_VALUE);
+        Arrays.fill(tmin,  Float.MAX_VALUE);
+        for (int i = 0; i < coords.length; i += 3) {
+            float[] t = new float[3];
+            for (int j = 0; j < 3; j++) {
+                t[0] += v0[j] * (coords[i + j] - c[j]);
+                t[1] += v1[j] * (coords[i + j] - c[j]);
+                t[2] += v2[j] * (coords[i + j] - c[j]);
+            }
+            for (int j = 0; j < 3; j++) {
+                if (t[j] > tmax[j])
+                    tmax[j] = t[j];
+                if (t[j] < tmin[j])
+                    tmin[j] = t[j];
+            }
+        }
+        float vol = 1;
+        for (int i = 0; i < inField.getTrueNSpace(); i++)
+            if (tmax[i] > tmin[i])
+                vol *= (tmax[i] - tmin[i]);
+        return vol;
+    }
+
+    private void improveInitBox()
     {
         float[] coords = inField.getCurrentCoords().getData();
+        float baseVol = boxVolume(glyphParams.getCenter(), 
+                                  glyphParams.getU(), glyphParams.getV(), glyphParams.getW(),
+                                  coords);
         if (coords != null) {
             float[] c = new float[3];
             float[] d0 = new float[3];
@@ -245,7 +275,9 @@ public class InterpolationToRegularField extends OutFieldVisualizationModule
                 v0[0] = v2[1] = v0[0] / vn;
                 v0[1] = v0[1] /vn;
                 v2[0] = -v0[1];
-                glyph.getParams().setReper(c, v0, v2, v1);
+                float vol = boxVolume(c, v0, v2, v1, coords);
+                if (vol < baseVol)
+                    glyph.getParams().setReper(c, v0, v2, v1);
                 return;
             }
             for (int i = 0; i < 3; i++) {
@@ -297,6 +329,9 @@ public class InterpolationToRegularField extends OutFieldVisualizationModule
                 v1[i] = t;
                 v2[i] = u;
             }
+            float vol = boxVolume(c, v0, v1, v2, coords);
+            if (vol < baseVol)
+                glyph.getParams().setReper(c, v0, v2, v1);
             glyph.getParams().setReper(c, v0, v2, v1);
         }
     }
