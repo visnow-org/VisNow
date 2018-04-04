@@ -356,7 +356,7 @@ public class GraphWorld  extends Geometry2D {
         gr.setFont(new java.awt.Font("Dialog", 0, fontHeight));
         FontMetrics fm = gr.getFontMetrics();
         if (params.vertical()) {
-            graphLegendArea[0] = 2 * fontHeight + fm.stringWidth(longestCmpName);
+            graphLegendArea[0] = 10 * fontHeight + fm.stringWidth(longestCmpName);
             graphLegendArea[1] = values.length * (fontHeight + 8) + 10;
         }
         else {
@@ -386,8 +386,6 @@ public class GraphWorld  extends Geometry2D {
         topMargin = 3;
         if (params.vertical())
             topMargin += fontHeight + 3;
-        else if (drawLegend)
-            topMargin += graphLegendArea[1] + 3;
         if (title != null && !title.isEmpty())
             topMargin  += 2 * fontHeight + 3;
         bottomMargin = 2 * fontHeight; 
@@ -395,7 +393,7 @@ public class GraphWorld  extends Geometry2D {
         if (params.vertical() && drawLegend)  // space for axis description + optional component names
             rightMargin += 2 * fontHeight + graphLegendArea[0];
         if (!params.vertical() && drawXLegend)
-            rightMargin = (int)(2 * fontHeight + fm.stringWidth(argName + " "));
+            rightMargin = 2 * fontHeight + fm.stringWidth(argName + " ");
         graphXMax = physXMin + (physXMax - physXMin) * params.getArgumentRange()[1] / 100;
         graphXMin = physXMin + (physXMax - physXMin) * params.getArgumentRange()[0] / 100; // selected argument range
         graphYMax = physYMin + (physYMax - physYMin) * params.getValueRange()[1] / 100;
@@ -449,22 +447,6 @@ public class GraphWorld  extends Geometry2D {
         return new int[]{graphAreaX, graphAreaY, graphAreaWidth, graphAreaHeight};
     }
 
-    private void drawBackground()
-    {   
-        if (params.fillRect()) {
-            bgr = params.isAutoBgr() ? params.getWindowBgrColor() : params.getUserBgrColor();
-            float[] colCmp = new float[4];
-            bgr.getComponents(colCmp);
-            gr.setColor(new Color(colCmp[0], colCmp[1], colCmp[2], params.getBgrTransparency()));
-            gr.fillRect(graphAreaX, graphAreaY, graphAreaWidth, graphAreaHeight);
-        }
-        if (params.drawFrame()) {
-            gr.setStroke(new BasicStroke(params.getLineWidth()));
-            gr.setColor(foregroundColor);
-            gr.drawRect(graphAreaX, graphAreaY, graphAreaWidth, graphAreaHeight);
-        }
-    }
-    
     private String legendString(int i)
     {
         String decimal = "";
@@ -505,29 +487,58 @@ public class GraphWorld  extends Geometry2D {
             return valueNames[i];
     }
     
-    int currentY = 0;
     
-    private void drawTitle()
-    {
-        int titleFontHeight = 2 * fontHeight;
-        if (title != null && !title.isEmpty()) {
-            gr.setColor(foregroundColor);
-            gr.setFont(new java.awt.Font("Dialog", 0, titleFontHeight));
-            FontMetrics fm = gr.getFontMetrics();
-            int titleWidth = fm.stringWidth(title);
-            gr.drawString(title, origX  + graphWidth - titleWidth, 
-                                 currentY + titleFontHeight);
+    public void drawBackground(int x, int y, int w, int h)
+    {   
+        if (params.fillRect()) {
+            Color std = gr.getColor();
+            bgr = params.isAutoBgr() ? params.getWindowBgrColor() : params.getUserBgrColor();
+            float[] colCmp = new float[4];
+            bgr.getComponents(colCmp);
+            gr.setColor(new Color(colCmp[0], colCmp[1], colCmp[2], params.getBgrTransparency()));
+            gr.fillRect(x,y,w,h);
+            gr.setColor(std);
         }
-        gr.setFont(new java.awt.Font("Dialog", 0, fontHeight));
-        currentY += titleFontHeight + 3;
     }
     
-    public void drawColorLegend(int ix, int iy)
+    public void drawFrame(int x, int y, int w, int h)
+    {   
+        if (params.drawFrame()) {
+            Color std = gr.getColor();
+            gr.setStroke(new BasicStroke(params.getLineWidth()));
+            gr.setColor(foregroundColor);
+            gr.drawRect(x,y,w,h);
+            gr.setColor(std);
+        }
+    }
+    
+    private void drawBackground()
+    {   
+        drawBackground(graphAreaX, graphAreaY, graphAreaWidth, graphAreaHeight);
+        drawFrame(graphAreaX, graphAreaY, graphAreaWidth, graphAreaHeight);
+    }
+    
+    private void drawTitle(int ix, int iy)
     {
+        if (title == null || title.isEmpty())
+            return;
+        gr.setColor(foregroundColor);
+        int titleFontHeight = 2 * fontHeight;
+        gr.setFont(new java.awt.Font("Dialog", 0, titleFontHeight));
+        FontMetrics fm = gr.getFontMetrics();
+        int titleWidth = fm.stringWidth(title);
+        gr.drawString(title, ix - titleWidth, iy);
+        gr.setFont(new java.awt.Font("Dialog", 0, fontHeight));
+    }
+    
+    public void drawColorLegend(int ix, int iy, boolean vertical)
+    {  
+        drawBackground(ix, iy, graphLegendArea[0], graphLegendArea[1]);
         for (int i = 0; i < values.length; i++) {
+            iy += 2;
             gr.setColor(graphColors[i]);
             gr.setStroke(graphStrokes[i]);
-            if (params.vertical()) {
+            if (vertical) {
                 gr.drawLine(ix + 5,  iy + fontHeight + 4, 
                             ix + 75, iy + fontHeight + 4);
                 gr.drawString(legendString(i), ix + 5, iy + fontHeight);
@@ -777,17 +788,16 @@ public class GraphWorld  extends Geometry2D {
                   RenderingHints.VALUE_RENDER_QUALITY);
         this.width  = width;
         this.height = height;
+        
+//            if (params.vertical())
+//                drawColorLegend(origX + graphWidth + 3, 
+//                                origY - graphLegendArea[1] + 2 * fontHeight);
+//            else
+//                drawColorLegend(graphAreaX + 3, origY - graphHeight - graphLegendArea[1] - 5);
+//        }
         prepareGraph(gr, width, height);
         drawBackground();
-        currentY = graphAreaY + 3;
-        drawTitle();
-        if (drawLegend) {
-            if (params.vertical())
-                drawColorLegend(origX + graphWidth + 3, 
-                                origY - graphLegendArea[1] + 2 * fontHeight);
-            else
-                drawColorLegend(graphAreaX + 3 , currentY);
-        }
+        drawTitle(origX + graphWidth, origY - graphHeight - 10);
         if (values != null && values.length > 0 &&
             args != null && args.length > 1) {
             drawAxes();
