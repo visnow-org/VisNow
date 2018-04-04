@@ -444,22 +444,6 @@ public class GraphWorld  extends Geometry2D {
         return new int[]{graphAreaX, graphAreaY, graphAreaWidth, graphAreaHeight};
     }
 
-    private void drawBackground()
-    {   
-        if (params.fillRect()) {
-            bgr = params.isAutoBgr() ? params.getWindowBgrColor() : params.getUserBgrColor();
-            float[] colCmp = new float[4];
-            bgr.getComponents(colCmp);
-            gr.setColor(new Color(colCmp[0], colCmp[1], colCmp[2], params.getBgrTransparency()));
-            gr.fillRect(graphAreaX, graphAreaY, graphAreaWidth, graphAreaHeight);
-        }
-        if (params.drawFrame()) {
-            gr.setStroke(new BasicStroke(params.getLineWidth()));
-            gr.setColor(foregroundColor);
-            gr.drawRect(graphAreaX, graphAreaY, graphAreaWidth, graphAreaHeight);
-        }
-    }
-    
     private String legendString(int i)
     {
         String decimal = "";
@@ -500,26 +484,56 @@ public class GraphWorld  extends Geometry2D {
             return valueNames[i];
     }
     
-    int currentY = 0;
     
-    private void drawTitle()
-    {
-        int titleFontHeight = 2 * fontHeight;
-        if (title != null && !title.isEmpty()) {
-            gr.setColor(foregroundColor);
-            gr.setFont(new java.awt.Font("Dialog", 0, titleFontHeight));
-            FontMetrics fm = gr.getFontMetrics();
-            int titleWidth = fm.stringWidth(title);
-            gr.drawString(title, origX  + graphWidth - titleWidth, 
-                                 currentY + titleFontHeight);
+    public void drawBackground(int x, int y, int w, int h)
+    {   
+        if (params.fillRect()) {
+            Color std = gr.getColor();
+            bgr = params.isAutoBgr() ? params.getWindowBgrColor() : params.getUserBgrColor();
+            float[] colCmp = new float[4];
+            bgr.getComponents(colCmp);
+            gr.setColor(new Color(colCmp[0], colCmp[1], colCmp[2], params.getBgrTransparency()));
+            gr.fillRect(x,y,w,h);
+            gr.setColor(std);
         }
-        gr.setFont(new java.awt.Font("Dialog", 0, fontHeight));
-        currentY += titleFontHeight + 3;
     }
     
-    public void drawColorLegend(int ix, int iy, boolean vertical)
+    public void drawFrame(int x, int y, int w, int h)
+    {   
+        if (params.drawFrame()) {
+            Color std = gr.getColor();
+            gr.setStroke(new BasicStroke(params.getLineWidth()));
+            gr.setColor(foregroundColor);
+            gr.drawRect(x,y,w,h);
+            gr.setColor(std);
+        }
+    }
+    
+    private void drawBackground()
+    {   
+        drawBackground(graphAreaX, graphAreaY, graphAreaWidth, graphAreaHeight);
+        drawFrame(graphAreaX, graphAreaY, graphAreaWidth, graphAreaHeight);
+    }
+    
+    private void drawTitle(int ix, int iy)
     {
+        if (title == null || title.isEmpty())
+            return;
+        gr.setColor(foregroundColor);
+        int titleFontHeight = 2 * fontHeight;
+        gr.setFont(new java.awt.Font("Dialog", 0, titleFontHeight));
+        FontMetrics fm = gr.getFontMetrics();
+        int titleWidth = fm.stringWidth(title);
+        gr.drawString(title, ix - titleWidth, iy);
+        gr.setFont(new java.awt.Font("Dialog", 0, fontHeight));
+    }
+    
+    
+    public void drawColorLegend(int ix, int iy, boolean vertical)
+    {  
+        drawBackground(ix, iy, graphLegendArea[0], graphLegendArea[1]);
         for (int i = 0; i < values.length; i++) {
+            iy += 2;
             gr.setColor(graphColors[i]);
             gr.setStroke(graphStrokes[i]);
             if (vertical) {
@@ -775,10 +789,16 @@ public class GraphWorld  extends Geometry2D {
                   RenderingHints.VALUE_RENDER_QUALITY);
         this.width  = width;
         this.height = height;
+        
+//            if (params.vertical())
+//                drawColorLegend(origX + graphWidth + 3, 
+//                                origY - graphLegendArea[1] + 2 * fontHeight);
+//            else
+//                drawColorLegend(graphAreaX + 3, origY - graphHeight - graphLegendArea[1] - 5);
+//        }
         prepareGraph(gr, width, height);
         drawBackground();
-        currentY = graphAreaY + 3;
-        drawTitle();
+        drawTitle(origX + graphWidth, origY - graphHeight - 10);
         if (legendX > 0 && legendY > 0) 
             
             drawColorLegend(legendX, legendY, vertical);
