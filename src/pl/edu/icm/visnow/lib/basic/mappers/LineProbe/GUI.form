@@ -81,7 +81,6 @@
           <Properties>
             <Property name="majorTickSpacing" type="int" value="20"/>
             <Property name="paintTicks" type="boolean" value="true"/>
-            <Property name="snapToTicks" type="boolean" value="true"/>
             <Property name="value" type="int" value="0"/>
           </Properties>
           <Events>

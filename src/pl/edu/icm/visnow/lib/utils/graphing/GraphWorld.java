@@ -354,15 +354,14 @@ public class GraphWorld  extends Geometry2D {
         fontHeight = (int) (height * params.getFontSize());
         gr.setFont(new java.awt.Font("Dialog", 0, fontHeight));
         FontMetrics fm = gr.getFontMetrics();
-        if (vertical){
-            graphLegendArea[0] = 2 * fontHeight + fm.stringWidth(longestCmpName);
-            graphLegendArea[1] = values.length * (fontHeight + 8) + 10;
-        }
-        else {
-            graphLegendArea[0] = 80 + 2 * fontHeight + fm.stringWidth(longestCmpName);
-            graphLegendArea[1] = values.length * (fontHeight + 3) + 10;
-        }
-        return graphLegendArea;
+        if (vertical)
+            return new int[] {
+                   Math.max(80, 10 + fm.stringWidth(longestCmpName)),
+                   values.length * (fontHeight + 8) + 5};
+        else 
+            return new int[] {
+                   90 + fm.stringWidth(longestCmpName),
+                   values.length * (fontHeight + 3) + 5};
     }
     
     public boolean pointInside(int ix, int iy)
