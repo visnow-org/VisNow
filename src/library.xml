@@ -65,6 +65,7 @@
         <core package="pl.edu.icm.visnow.lib.basic.filters.ComponentOperations"/>
         <core package="pl.edu.icm.visnow.lib.basic.filters.RegularToIrregularField"/>
         <core package="pl.edu.icm.visnow.lib.basic.filters.Triangulation"/>
+        <core package="pl.edu.icm.visnow.lib.basic.filters.TimeToGeometry"/>
         <core package="pl.edu.icm.visnow.lib.basic.filters.Boundaries"/>
         <core package="pl.edu.icm.visnow.lib.basic.filters.ClearMaskedOutNodes"/>
         <core package="pl.edu.icm.visnow.lib.basic.filters.GeometricCrop"/>

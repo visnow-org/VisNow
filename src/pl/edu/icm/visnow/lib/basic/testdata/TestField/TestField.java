@@ -217,22 +217,24 @@ public class TestField extends OutFieldVisualizationModule
                 break;
             case 1:
                 dataArrays = TestField1DCore.createDataArrays(resolution, components, randoms, progressAgent);
-                FloatLargeArray coords = new FloatLargeArray(3 * resolution);
-                for (long i = 0; i < resolution; i++) {
-                    double s = 0;
-                    float dd = 5.f / resolution;
-                    coords.set(3 * i, (float)(cos(3 * i * dd + s) + .1 * cos(10 * i * dd + s)));
-                    coords.set(3 * i + 1, (float) sin(3 * i * dd + s));
-                    coords.set(3 * i + 2, (float)(abs(i - resolution / 2) * dd) * (float)(abs(i - resolution / 2) * dd));
+                for (int ti = 0; ti < 20; ti++) {
+                    FloatLargeArray coords = new FloatLargeArray(3 * resolution);
+                    float t = ti / 3.f;
+                    for (long i = 0; i < resolution; i++) {
+                        double s = 0;
+                        float dd = 5.f / resolution;
+                        coords.set(3 * i, (float)(cos(3 * i * dd + s) + .1 * cos(30 * i * dd + s)));
+                        coords.set(3 * i + 1, (float) sin(3 * i * dd + s + t));
+                        coords.set(3 * i + 2, (i - resolution / 2.f) * dd *abs(i - resolution / 2.f) * dd);
+                    }
+                    outRegularField.setCoords(coords, t);
                 }
-                outRegularField.setCurrentCoords(coords);
                 break;
             default:
         }
         for (DataArray dataArray : dataArrays)
             outRegularField.addComponent(dataArray);
 
-        outRegularField.setCurrentTime(0);
         outRegularField.setCurrentTime(outRegularField.getStartTime());
     }
 

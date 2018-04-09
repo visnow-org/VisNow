@@ -36,7 +36,7 @@
  obligated to do so.  If you do not wish to do so, delete this
  exception statement from your version. */
 //</editor-fold>
-package pl.edu.icm.visnow.lib.basic.filters.TimeToDimension;
+package pl.edu.icm.visnow.lib.basic.filters.TimeToGeometry;
 
 import pl.edu.icm.visnow.lib.basic.filters.DropCoords.*;
 import pl.edu.icm.visnow.engine.core.ParameterName;
@@ -45,7 +45,7 @@ import pl.edu.icm.visnow.engine.core.ParameterName;
  *
  * @author Piotr Wendykier, University of Warsaw, ICM
  */
-public class TimeToDimensionShared
+public class TimeToGeometryShared
 {
      //Parameter names + specification. SPECIFICATION CONSTRAINTS ARE NOT TESTED IN LOGIC!
 

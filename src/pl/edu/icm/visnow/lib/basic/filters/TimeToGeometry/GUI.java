@@ -37,7 +37,7 @@
  exception statement from your version.
  */
 //</editor-fold>
-package pl.edu.icm.visnow.lib.basic.filters.TimeToDimension;
+package pl.edu.icm.visnow.lib.basic.filters.TimeToGeometry;
 
 import java.awt.Color;
 import java.awt.Dimension;
@@ -59,7 +59,7 @@ import pl.edu.icm.visnow.engine.core.ParameterProxy;
 import pl.edu.icm.visnow.engine.core.Parameters;
 import pl.edu.icm.visnow.gui.widgets.EnhancedIntSlider;
 import pl.edu.icm.visnow.gui.widgets.FloatSubRangeSlider.ExtendedFloatSubRangeSlider;
-import static pl.edu.icm.visnow.lib.basic.filters.TimeToDimension.TimeToDimensionShared.*;
+import static pl.edu.icm.visnow.lib.basic.filters.TimeToGeometry.TimeToGeometryShared.*;
 
 /**
  *

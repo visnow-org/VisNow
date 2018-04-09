@@ -37,7 +37,7 @@
  exception statement from your version.
  */
 //</editor-fold>
-package pl.edu.icm.visnow.lib.basic.filters.TimeToDimension;
+package pl.edu.icm.visnow.lib.basic.filters.TimeToGeometry;
 
 import java.util.Arrays;
 import org.apache.log4j.Logger;
@@ -49,21 +49,21 @@ import pl.edu.icm.visnow.engine.core.OutputEgg;
 import pl.edu.icm.visnow.engine.core.Parameter;
 import pl.edu.icm.visnow.engine.core.ParameterChangeListener;
 import pl.edu.icm.visnow.engine.core.ParameterProxy;
-import static pl.edu.icm.visnow.lib.basic.filters.TimeToDimension.TimeToDimensionShared.*;
+import static pl.edu.icm.visnow.lib.basic.filters.TimeToGeometry.TimeToGeometryShared.*;
 import pl.edu.icm.visnow.lib.templates.visualization.modules.OutFieldVisualizationModule;
 import pl.edu.icm.visnow.lib.types.VNField;
 import pl.edu.icm.visnow.lib.types.VNIrregularField;
 import pl.edu.icm.visnow.lib.types.VNRegularField;
 import pl.edu.icm.visnow.lib.utils.SwingInstancer;
-import pl.edu.icm.visnow.lib.utils.field.TimeToDim;
+import pl.edu.icm.visnow.lib.utils.field.TimeToGeom;
 
 /**
  *
  ** @author Krzysztof S. Nowinski, University of Warsaw ICM
  */
-public class TimeToDimension extends OutFieldVisualizationModule
+public class TimeToGeometry extends OutFieldVisualizationModule
 {
-    private static final Logger LOGGER = Logger.getLogger(TimeToDimension.class);
+    private static final Logger LOGGER = Logger.getLogger(TimeToGeometry.class);
     
     public static InputEgg[] inputEggs = null;
     public static OutputEgg[] outputEggs = null;
@@ -72,7 +72,7 @@ public class TimeToDimension extends OutFieldVisualizationModule
     protected Field inField = null;
     protected Field in = null;
 
-    public TimeToDimension()
+    public TimeToGeometry()
     {
         parameters.addParameterChangelistener(new ParameterChangeListener()
         {
@@ -177,11 +177,11 @@ public class TimeToDimension extends OutFieldVisualizationModule
                 notifyGUIs(parameters, false, false);
             }
             if (parameters.get(REGULAR))
-                outField = TimeToDim.fieldTimeToCoord(inField, parameters.get(N_TIMESTEPS),
+                outField = TimeToGeom.fieldTimeToCoord(inField, parameters.get(N_TIMESTEPS),
                                                                parameters.get(TIME_COORD_MIN),
                                                                parameters.get(TIME_COORD_MAX));
             else
-                outField = TimeToDim.fieldTimeToCoord(inField, parameters.get(TIME_COORD_MIN),
+                outField = TimeToGeom.fieldTimeToCoord(inField, parameters.get(TIME_COORD_MIN),
                                                                parameters.get(TIME_COORD_MAX));
             if (outField instanceof RegularField) {
                 setOutputValue("regularOutField", new VNRegularField((RegularField) outField));

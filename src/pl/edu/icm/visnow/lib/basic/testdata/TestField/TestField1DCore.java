@@ -86,7 +86,6 @@ public class TestField1DCore
             dataTime2 = new FloatLargeArray(resolution, false);
         }
 
-        // 20/150
         progressAgent.increase((int) resolution / 10);
         FloatLargeArray c = new FloatLargeArray((int)Math.sqrt(resolution));
         if (trigFunctionQ) 
@@ -121,7 +120,6 @@ public class TestField1DCore
                 dataTime1.setFloat(i, (float) (1 / (.5 + r000)));
                 dataTime2.setFloat(i, (float) (1 / (.5 + r000) + 1 / (.5 + r110)));
             }
-
         }
 
         List<DataArray> dataArrays = new ArrayList<>();

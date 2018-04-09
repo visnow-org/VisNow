@@ -63,7 +63,7 @@ import static pl.edu.icm.jscic.cells.CellType.*;
  * @author Krzysztof S. Nowinski (know@icm.edu.pl) Warsaw University Interdisciplinary Centre for
  * Mathematical and Computational Modelling
  */
-public class TimeToDim {
+public class TimeToGeom {
     
     private static float[] collectedTimeSteps(Field f)
     {
@@ -104,15 +104,17 @@ public class TimeToDim {
                                                 inDA.getPreferredPhysMinValue(), inDA.getPreferredPhysMaxValue());
     }
     
-    private static FloatLargeArray stackTimeCoords(TimeData timeData, float[] timeMoments, 
+    private static FloatLargeArray stackTimeCoords(TimeData timeCoords, float[] timeMoments, 
                                                    long nNodes, int dim, float scale, float x0)
     {
         int  nSteps = timeMoments.length;
-        FloatLargeArray coords = (FloatLargeArray)interpolateTimeDataSeries(timeData, timeMoments);
-        long k = dim;
-        for (int i = 0; i < nSteps; i++)
-            for (long j = 0; j < nNodes; j++, k += 3) 
-                coords.setFloat(k , x0 + scale * timeMoments[i]);
+        FloatLargeArray coords = (FloatLargeArray)interpolateTimeDataSeries(timeCoords, timeMoments);
+        if (dim > 0) {
+            long k = dim;
+            for (int i = 0; i < nSteps; i++)
+                for (long j = 0; j < nNodes; j++, k += 3) 
+                    coords.setFloat(k , x0 + scale * timeMoments[i]);
+        }
         return coords;
     }
     
