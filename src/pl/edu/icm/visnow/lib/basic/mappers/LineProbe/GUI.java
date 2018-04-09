@@ -95,7 +95,8 @@ public class GUI extends javax.swing.JPanel
      */
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
-    private void initComponents() {
+    private void initComponents()
+    {
         java.awt.GridBagConstraints gridBagConstraints;
 
         buttonGroup = new javax.swing.ButtonGroup();
@@ -115,6 +116,11 @@ public class GUI extends javax.swing.JPanel
         resetButton = new javax.swing.JButton();
         jLabel5 = new javax.swing.JLabel();
         gapSlider = new javax.swing.JSlider();
+        legendPositionPanel = new javax.swing.JPanel();
+        jLabel7 = new javax.swing.JLabel();
+        colorLegendXSlider = new javax.swing.JSlider();
+        jLabel8 = new javax.swing.JLabel();
+        colorLegendYSlider = new javax.swing.JSlider();
         jTabbedPane1 = new javax.swing.JTabbedPane();
         probePane = new javax.swing.JPanel();
         glyphControlPanel = new javax.swing.JPanel();
@@ -136,8 +142,10 @@ public class GUI extends javax.swing.JPanel
         multiGraphPanel.setLayout(new java.awt.GridBagLayout());
 
         positionCombo.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "top", "right", "bottom", "left", "at point" }));
-        positionCombo.addItemListener(new java.awt.event.ItemListener() {
-            public void itemStateChanged(java.awt.event.ItemEvent evt) {
+        positionCombo.addItemListener(new java.awt.event.ItemListener()
+        {
+            public void itemStateChanged(java.awt.event.ItemEvent evt)
+            {
                 positionComboItemStateChanged(evt);
             }
         });
@@ -151,8 +159,10 @@ public class GUI extends javax.swing.JPanel
         buttonGroup.add(pointerLinesButton);
         pointerLinesButton.setSelected(true);
         pointerLinesButton.setText("pointer lines"); // NOI18N
-        pointerLinesButton.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
+        pointerLinesButton.addActionListener(new java.awt.event.ActionListener()
+        {
+            public void actionPerformed(java.awt.event.ActionEvent evt)
+            {
                 pointerLinesButtonActionPerformed(evt);
             }
         });
@@ -163,8 +173,10 @@ public class GUI extends javax.swing.JPanel
 
         buttonGroup.add(sliceNumbersButton);
         sliceNumbersButton.setText("probe numbers"); // NOI18N
-        sliceNumbersButton.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
+        sliceNumbersButton.addActionListener(new java.awt.event.ActionListener()
+        {
+            public void actionPerformed(java.awt.event.ActionEvent evt)
+            {
                 sliceNumbersButtonActionPerformed(evt);
             }
         });
@@ -184,8 +196,10 @@ public class GUI extends javax.swing.JPanel
         initMarginSlider.setMajorTickSpacing(20);
         initMarginSlider.setPaintTicks(true);
         initMarginSlider.setValue(0);
-        initMarginSlider.addChangeListener(new javax.swing.event.ChangeListener() {
-            public void stateChanged(javax.swing.event.ChangeEvent evt) {
+        initMarginSlider.addChangeListener(new javax.swing.event.ChangeListener()
+        {
+            public void stateChanged(javax.swing.event.ChangeEvent evt)
+            {
                 initMarginSliderStateChanged(evt);
             }
         });
@@ -207,8 +221,10 @@ public class GUI extends javax.swing.JPanel
         graphHeightSlider.setMinorTickSpacing(5);
         graphHeightSlider.setPaintTicks(true);
         graphHeightSlider.setValue(20);
-        graphHeightSlider.addChangeListener(new javax.swing.event.ChangeListener() {
-            public void stateChanged(javax.swing.event.ChangeEvent evt) {
+        graphHeightSlider.addChangeListener(new javax.swing.event.ChangeListener()
+        {
+            public void stateChanged(javax.swing.event.ChangeEvent evt)
+            {
                 graphHeightSliderStateChanged(evt);
             }
         });
@@ -235,8 +251,10 @@ public class GUI extends javax.swing.JPanel
         graphWidthSlider.setMinorTickSpacing(5);
         graphWidthSlider.setPaintTicks(true);
         graphWidthSlider.setValue(20);
-        graphWidthSlider.addChangeListener(new javax.swing.event.ChangeListener() {
-            public void stateChanged(javax.swing.event.ChangeEvent evt) {
+        graphWidthSlider.addChangeListener(new javax.swing.event.ChangeListener()
+        {
+            public void stateChanged(javax.swing.event.ChangeEvent evt)
+            {
                 graphWidthSliderStateChanged(evt);
             }
         });
@@ -248,14 +266,16 @@ public class GUI extends javax.swing.JPanel
         multiGraphPanel.add(graphWidthSlider, gridBagConstraints);
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 7;
+        gridBagConstraints.gridy = 8;
         gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
         gridBagConstraints.weighty = 1.0;
         multiGraphPanel.add(jPanel3, gridBagConstraints);
 
         resetButton.setText("reset graph dimensions"); // NOI18N
-        resetButton.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
+        resetButton.addActionListener(new java.awt.event.ActionListener()
+        {
+            public void actionPerformed(java.awt.event.ActionEvent evt)
+            {
                 resetButtonActionPerformed(evt);
             }
         });
@@ -278,8 +298,10 @@ public class GUI extends javax.swing.JPanel
         gapSlider.setPaintTicks(true);
         gapSlider.setValue(1);
         gapSlider.setAutoscrolls(true);
-        gapSlider.addChangeListener(new javax.swing.event.ChangeListener() {
-            public void stateChanged(javax.swing.event.ChangeEvent evt) {
+        gapSlider.addChangeListener(new javax.swing.event.ChangeListener()
+        {
+            public void stateChanged(javax.swing.event.ChangeEvent evt)
+            {
                 gapSliderStateChanged(evt);
             }
         });
@@ -290,6 +312,58 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.weightx = 1.0;
         gridBagConstraints.insets = new java.awt.Insets(5, 11, 5, 0);
         multiGraphPanel.add(gapSlider, gridBagConstraints);
+
+        legendPositionPanel.setLayout(new java.awt.GridBagLayout());
+
+        jLabel7.setText("color legend x");
+        legendPositionPanel.add(jLabel7, new java.awt.GridBagConstraints());
+
+        colorLegendXSlider.setMajorTickSpacing(5);
+        colorLegendXSlider.setPaintTicks(true);
+        colorLegendXSlider.setValue(100);
+        colorLegendXSlider.addChangeListener(new javax.swing.event.ChangeListener()
+        {
+            public void stateChanged(javax.swing.event.ChangeEvent evt)
+            {
+                colorLegendXSliderStateChanged(evt);
+            }
+        });
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        gridBagConstraints.insets = new java.awt.Insets(8, 8, 8, 8);
+        legendPositionPanel.add(colorLegendXSlider, gridBagConstraints);
+
+        jLabel8.setText("color legend y");
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 1;
+        legendPositionPanel.add(jLabel8, gridBagConstraints);
+
+        colorLegendYSlider.setMajorTickSpacing(5);
+        colorLegendYSlider.setPaintTicks(true);
+        colorLegendYSlider.setValue(100);
+        colorLegendYSlider.addChangeListener(new javax.swing.event.ChangeListener()
+        {
+            public void stateChanged(javax.swing.event.ChangeEvent evt)
+            {
+                colorLegendYSliderStateChanged(evt);
+            }
+        });
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 1;
+        gridBagConstraints.gridy = 1;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        gridBagConstraints.weightx = 1.0;
+        gridBagConstraints.insets = new java.awt.Insets(8, 8, 8, 8);
+        legendPositionPanel.add(colorLegendYSlider, gridBagConstraints);
+
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 7;
+        gridBagConstraints.gridwidth = 2;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
+        gridBagConstraints.insets = new java.awt.Insets(7, 7, 7, 7);
+        multiGraphPanel.add(legendPositionPanel, gridBagConstraints);
 
         setLayout(new java.awt.GridBagLayout());
 
@@ -330,8 +404,10 @@ public class GUI extends javax.swing.JPanel
         buttonGroup1.add(geomProbeSelector);
         geomProbeSelector.setSelected(true);
         geomProbeSelector.setText("geometric"); // NOI18N
-        geomProbeSelector.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
+        geomProbeSelector.addActionListener(new java.awt.event.ActionListener()
+        {
+            public void actionPerformed(java.awt.event.ActionEvent evt)
+            {
                 geomProbeSelectorActionPerformed(evt);
             }
         });
@@ -339,8 +415,10 @@ public class GUI extends javax.swing.JPanel
 
         buttonGroup1.add(indexProbeSelector);
         indexProbeSelector.setText("by index"); // NOI18N
-        indexProbeSelector.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
+        indexProbeSelector.addActionListener(new java.awt.event.ActionListener()
+        {
+            public void actionPerformed(java.awt.event.ActionEvent evt)
+            {
                 indexProbeSelectorActionPerformed(evt);
             }
         });
@@ -357,8 +435,10 @@ public class GUI extends javax.swing.JPanel
         jPanel5.setLayout(new java.awt.GridLayout(3, 0));
 
         sliceAddButton.setText("add current probe"); // NOI18N
-        sliceAddButton.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
+        sliceAddButton.addActionListener(new java.awt.event.ActionListener()
+        {
+            public void actionPerformed(java.awt.event.ActionEvent evt)
+            {
                 sliceAddButtonActionPerformed(evt);
             }
         });
@@ -366,16 +446,20 @@ public class GUI extends javax.swing.JPanel
 
         sliceRemoveButton.setText("remove selected probe"); // NOI18N
         sliceRemoveButton.setToolTipText("click graph to select corresponding probe"); // NOI18N
-        sliceRemoveButton.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
+        sliceRemoveButton.addActionListener(new java.awt.event.ActionListener()
+        {
+            public void actionPerformed(java.awt.event.ActionEvent evt)
+            {
                 sliceRemoveButtonActionPerformed(evt);
             }
         });
         jPanel5.add(sliceRemoveButton);
 
         slicesClearButton.setText("clear all probes"); // NOI18N
-        slicesClearButton.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
+        slicesClearButton.addActionListener(new java.awt.event.ActionListener()
+        {
+            public void actionPerformed(java.awt.event.ActionEvent evt)
+            {
                 slicesClearButtonActionPerformed(evt);
             }
         });
@@ -399,8 +483,10 @@ public class GUI extends javax.swing.JPanel
         currentGraphTitleField.setBorder(javax.swing.BorderFactory.createTitledBorder("graph title"));
         currentGraphTitleField.setMinimumSize(new java.awt.Dimension(10, 40));
         currentGraphTitleField.setPreferredSize(new java.awt.Dimension(10, 45));
-        currentGraphTitleField.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
+        currentGraphTitleField.addActionListener(new java.awt.event.ActionListener()
+        {
+            public void actionPerformed(java.awt.event.ActionEvent evt)
+            {
                 currentGraphTitleFieldActionPerformed(evt);
             }
         });
@@ -472,6 +558,7 @@ public class GUI extends javax.swing.JPanel
                 parameters.set(GRAPHS_POSITION, AT_POINT);
                 break;
         }
+        legendPositionPanel.setVisible(parameters.get(GRAPHS_POSITION) == AT_POINT);
     }//GEN-LAST:event_positionComboItemStateChanged
 
     private void sliceRemoveButtonActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_sliceRemoveButtonActionPerformed
@@ -546,6 +633,18 @@ public class GUI extends javax.swing.JPanel
     private void currentGraphTitleFieldActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_currentGraphTitleFieldActionPerformed
         parameters.set(GRAPH_TITLE,currentGraphTitleField.getText());
     }//GEN-LAST:event_currentGraphTitleFieldActionPerformed
+
+    private void colorLegendXSliderStateChanged(javax.swing.event.ChangeEvent evt)//GEN-FIRST:event_colorLegendXSliderStateChanged
+    {//GEN-HEADEREND:event_colorLegendXSliderStateChanged
+        if (graphParams != null)
+            graphParams.setLegendXPosition(colorLegendXSlider.getValue() /100f);
+    }//GEN-LAST:event_colorLegendXSliderStateChanged
+
+    private void colorLegendYSliderStateChanged(javax.swing.event.ChangeEvent evt)//GEN-FIRST:event_colorLegendYSliderStateChanged
+    {//GEN-HEADEREND:event_colorLegendYSliderStateChanged
+        if (graphParams != null)
+            graphParams.setLegendYPosition(colorLegendYSlider.getValue() /100f);
+    }//GEN-LAST:event_colorLegendYSliderStateChanged
     
     public void setProbePanels(JPanel geomPanel, JPanel indexPanel)
     {
@@ -607,6 +706,8 @@ public class GUI extends javax.swing.JPanel
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.ButtonGroup buttonGroup;
     private javax.swing.ButtonGroup buttonGroup1;
+    private javax.swing.JSlider colorLegendXSlider;
+    private javax.swing.JSlider colorLegendYSlider;
     private javax.swing.JTextField currentGraphTitleField;
     private javax.swing.Box.Filler filler1;
     private javax.swing.JSlider gapSlider;
@@ -624,10 +725,13 @@ public class GUI extends javax.swing.JPanel
     private javax.swing.JLabel jLabel3;
     private javax.swing.JLabel jLabel4;
     private javax.swing.JLabel jLabel5;
+    private javax.swing.JLabel jLabel7;
+    private javax.swing.JLabel jLabel8;
     private javax.swing.JPanel jPanel1;
     private javax.swing.JPanel jPanel3;
     private javax.swing.JPanel jPanel5;
     private javax.swing.JTabbedPane jTabbedPane1;
+    private javax.swing.JPanel legendPositionPanel;
     private javax.swing.JPanel multiGraphPanel;
     private javax.swing.JRadioButton pointerLinesButton;
     private javax.swing.JComboBox<String> positionCombo;

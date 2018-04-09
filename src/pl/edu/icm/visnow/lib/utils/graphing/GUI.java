@@ -94,7 +94,6 @@ public class GUI extends javax.swing.JPanel
             }
         });
         bgrColorEditor.setVisible(false);
-        legendPositionPanel.setVisible(false);
         horizontalExtentsSlider.setExtent(.1f);
         horizontalExtentsSlider.setPolicy(FloatSubRangeModel.PUSH);
         verticalExtentsSlider.setExtent(.1f);
@@ -181,7 +180,6 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.anchor = java.awt.GridBagConstraints.NORTHWEST;
         gridBagConstraints.weightx = 1.0;
         positionPanel.add(multiGraphPostionPanel, gridBagConstraints);
-        legendPositionPanel.setVisible(true);
     }
     
     public void requestArgument(String str)
@@ -196,7 +194,8 @@ public class GUI extends javax.swing.JPanel
      */
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
-    private void initComponents() {
+    private void initComponents()
+    {
         java.awt.GridBagConstraints gridBagConstraints;
 
         buttonGroup1 = new javax.swing.ButtonGroup();
@@ -221,11 +220,6 @@ public class GUI extends javax.swing.JPanel
         horizontalExtentsSlider = new pl.edu.icm.visnow.gui.widgets.FloatSubRangeSlider.ExtendedFloatSubRangeSlider();
         verticalExtentsSlider = new pl.edu.icm.visnow.gui.widgets.FloatSubRangeSlider.ExtendedFloatSubRangeSlider();
         resetButton = new javax.swing.JButton();
-        legendPositionPanel = new javax.swing.JPanel();
-        jLabel7 = new javax.swing.JLabel();
-        colorLegendXSlider = new javax.swing.JSlider();
-        jLabel8 = new javax.swing.JLabel();
-        colorLegendYSlider = new javax.swing.JSlider();
         presentationPanel = new javax.swing.JPanel();
         jPanel5 = new javax.swing.JPanel();
         fgrColorEditor = new pl.edu.icm.visnow.gui.widgets.ColorEditor();
@@ -274,8 +268,10 @@ public class GUI extends javax.swing.JPanel
 
         argumentSelector.setModel(new javax.swing.DefaultComboBoxModel(new String[] { "index", "x", "y", "z" }));
         argumentSelector.setName("argumentSelector"); // NOI18N
-        argumentSelector.addItemListener(new java.awt.event.ItemListener() {
-            public void itemStateChanged(java.awt.event.ItemEvent evt) {
+        argumentSelector.addItemListener(new java.awt.event.ItemListener()
+        {
+            public void itemStateChanged(java.awt.event.ItemEvent evt)
+            {
                 argumentSelectorItemStateChanged(evt);
             }
         });
@@ -303,8 +299,10 @@ public class GUI extends javax.swing.JPanel
         argumentRangeSlider.setName("argumentRangeSlider"); // NOI18N
         argumentRangeSlider.setPaintLabels(true);
         argumentRangeSlider.setPaintTicks(true);
-        argumentRangeSlider.addChangeListener(new javax.swing.event.ChangeListener() {
-            public void stateChanged(javax.swing.event.ChangeEvent evt) {
+        argumentRangeSlider.addChangeListener(new javax.swing.event.ChangeListener()
+        {
+            public void stateChanged(javax.swing.event.ChangeEvent evt)
+            {
                 argumentRangeSliderStateChanged(evt);
             }
         });
@@ -334,8 +332,10 @@ public class GUI extends javax.swing.JPanel
         valueRangeSlider.setPaintLabels(true);
         valueRangeSlider.setPaintTicks(true);
         valueRangeSlider.setPreferredSize(new java.awt.Dimension(200, 60));
-        valueRangeSlider.addChangeListener(new javax.swing.event.ChangeListener() {
-            public void stateChanged(javax.swing.event.ChangeEvent evt) {
+        valueRangeSlider.addChangeListener(new javax.swing.event.ChangeListener()
+        {
+            public void stateChanged(javax.swing.event.ChangeEvent evt)
+            {
                 valueRangeSliderStateChanged(evt);
             }
         });
@@ -347,8 +347,10 @@ public class GUI extends javax.swing.JPanel
 
         commonRangeBox.setText("common range for all values");
         commonRangeBox.setName("commonRangeBox"); // NOI18N
-        commonRangeBox.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
+        commonRangeBox.addActionListener(new java.awt.event.ActionListener()
+        {
+            public void actionPerformed(java.awt.event.ActionEvent evt)
+            {
                 commonRangeBoxActionPerformed(evt);
             }
         });
@@ -369,8 +371,10 @@ public class GUI extends javax.swing.JPanel
 
         pointCloudsBox.setText("show data as point clouds");
         pointCloudsBox.setName("pointCloudsBox"); // NOI18N
-        pointCloudsBox.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
+        pointCloudsBox.addActionListener(new java.awt.event.ActionListener()
+        {
+            public void actionPerformed(java.awt.event.ActionEvent evt)
+            {
                 pointCloudsBoxActionPerformed(evt);
             }
         });
@@ -394,8 +398,10 @@ public class GUI extends javax.swing.JPanel
         timeSlider.setName("timeSlider"); // NOI18N
         timeSlider.setPreferredSize(new java.awt.Dimension(200, 64));
         timeSlider.setShowingFields(false);
-        timeSlider.addChangeListener(new javax.swing.event.ChangeListener() {
-            public void stateChanged(javax.swing.event.ChangeEvent evt) {
+        timeSlider.addChangeListener(new javax.swing.event.ChangeListener()
+        {
+            public void stateChanged(javax.swing.event.ChangeEvent evt)
+            {
                 timeSliderStateChanged(evt);
             }
         });
@@ -414,8 +420,10 @@ public class GUI extends javax.swing.JPanel
 
         orientationCheckBox.setText("vertical orientation");
         orientationCheckBox.setName("orientationCheckBox"); // NOI18N
-        orientationCheckBox.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
+        orientationCheckBox.addActionListener(new java.awt.event.ActionListener()
+        {
+            public void actionPerformed(java.awt.event.ActionEvent evt)
+            {
                 orientationCheckBoxActionPerformed(evt);
             }
         });
@@ -433,11 +441,11 @@ public class GUI extends javax.swing.JPanel
         jPanel7.setLayout(jPanel7Layout);
         jPanel7Layout.setHorizontalGroup(
             jPanel7Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 340, Short.MAX_VALUE)
+            .addGap(0, 330, Short.MAX_VALUE)
         );
         jPanel7Layout.setVerticalGroup(
             jPanel7Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 153, Short.MAX_VALUE)
+            .addGap(0, 266, Short.MAX_VALUE)
         );
 
         gridBagConstraints = new java.awt.GridBagConstraints();
@@ -452,8 +460,10 @@ public class GUI extends javax.swing.JPanel
 
         setOriginButton.setText("set lower left corner");
         setOriginButton.setName("setOriginButton"); // NOI18N
-        setOriginButton.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
+        setOriginButton.addActionListener(new java.awt.event.ActionListener()
+        {
+            public void actionPerformed(java.awt.event.ActionEvent evt)
+            {
                 setOriginButtonActionPerformed(evt);
             }
         });
@@ -461,8 +471,10 @@ public class GUI extends javax.swing.JPanel
 
         setTopRightButton.setText("set top right corner");
         setTopRightButton.setName("setTopRightButton"); // NOI18N
-        setTopRightButton.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
+        setTopRightButton.addActionListener(new java.awt.event.ActionListener()
+        {
+            public void actionPerformed(java.awt.event.ActionEvent evt)
+            {
                 setTopRightButtonActionPerformed(evt);
             }
         });
@@ -472,8 +484,10 @@ public class GUI extends javax.swing.JPanel
         horizontalExtentsSlider.setLow(10.0F);
         horizontalExtentsSlider.setName("horizontalExtentsSlider"); // NOI18N
         horizontalExtentsSlider.setUp(30.0F);
-        horizontalExtentsSlider.addChangeListener(new javax.swing.event.ChangeListener() {
-            public void stateChanged(javax.swing.event.ChangeEvent evt) {
+        horizontalExtentsSlider.addChangeListener(new javax.swing.event.ChangeListener()
+        {
+            public void stateChanged(javax.swing.event.ChangeEvent evt)
+            {
                 horizontalExtentsSliderStateChanged(evt);
             }
         });
@@ -489,8 +503,10 @@ public class GUI extends javax.swing.JPanel
         verticalExtentsSlider.setLow(5.0F);
         verticalExtentsSlider.setName("verticalExtentsSlider"); // NOI18N
         verticalExtentsSlider.setUp(25.0F);
-        verticalExtentsSlider.addChangeListener(new javax.swing.event.ChangeListener() {
-            public void stateChanged(javax.swing.event.ChangeEvent evt) {
+        verticalExtentsSlider.addChangeListener(new javax.swing.event.ChangeListener()
+        {
+            public void stateChanged(javax.swing.event.ChangeEvent evt)
+            {
                 verticalExtentsSliderStateChanged(evt);
             }
         });
@@ -504,8 +520,10 @@ public class GUI extends javax.swing.JPanel
 
         resetButton.setText("reset graph area");
         resetButton.setName("resetButton"); // NOI18N
-        resetButton.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
+        resetButton.addActionListener(new java.awt.event.ActionListener()
+        {
+            public void actionPerformed(java.awt.event.ActionEvent evt)
+            {
                 resetButtonActionPerformed(evt);
             }
         });
@@ -519,58 +537,8 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.gridx = 0;
         gridBagConstraints.gridy = 0;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        positionPanel.add(singleGraphPositionPanel, gridBagConstraints);
-
-        legendPositionPanel.setName("legendPositionPanel"); // NOI18N
-        legendPositionPanel.setLayout(new java.awt.GridBagLayout());
-
-        jLabel7.setText("color legend x");
-        jLabel7.setName("jLabel7"); // NOI18N
-        legendPositionPanel.add(jLabel7, new java.awt.GridBagConstraints());
-
-        colorLegendXSlider.setMajorTickSpacing(5);
-        colorLegendXSlider.setPaintTicks(true);
-        colorLegendXSlider.setValue(100);
-        colorLegendXSlider.setName("colorLegendXSlider"); // NOI18N
-        colorLegendXSlider.addChangeListener(new javax.swing.event.ChangeListener() {
-            public void stateChanged(javax.swing.event.ChangeEvent evt) {
-                colorLegendXSliderStateChanged(evt);
-            }
-        });
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        gridBagConstraints.insets = new java.awt.Insets(8, 8, 8, 8);
-        legendPositionPanel.add(colorLegendXSlider, gridBagConstraints);
-
-        jLabel8.setText("color legend y");
-        jLabel8.setName("jLabel8"); // NOI18N
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 1;
-        legendPositionPanel.add(jLabel8, gridBagConstraints);
-
-        colorLegendYSlider.setMajorTickSpacing(5);
-        colorLegendYSlider.setPaintTicks(true);
-        colorLegendYSlider.setValue(1);
-        colorLegendYSlider.setName("colorLegendYSlider"); // NOI18N
-        colorLegendYSlider.addChangeListener(new javax.swing.event.ChangeListener() {
-            public void stateChanged(javax.swing.event.ChangeEvent evt) {
-                colorLegendYSliderStateChanged(evt);
-            }
-        });
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 1;
-        gridBagConstraints.gridy = 1;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         gridBagConstraints.weightx = 1.0;
-        gridBagConstraints.insets = new java.awt.Insets(8, 8, 8, 8);
-        legendPositionPanel.add(colorLegendYSlider, gridBagConstraints);
-
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 4;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
-        positionPanel.add(legendPositionPanel, gridBagConstraints);
+        positionPanel.add(singleGraphPositionPanel, gridBagConstraints);
 
         jTabbedPane1.addTab("Arrangement", positionPanel);
 
@@ -584,8 +552,10 @@ public class GUI extends javax.swing.JPanel
         fgrColorEditor.setBorder(javax.swing.BorderFactory.createEmptyBorder(1, 1, 1, 1));
         fgrColorEditor.setBrightness(100);
         fgrColorEditor.setName("fgrColorEditor"); // NOI18N
-        fgrColorEditor.addChangeListener(new javax.swing.event.ChangeListener() {
-            public void stateChanged(javax.swing.event.ChangeEvent evt) {
+        fgrColorEditor.addChangeListener(new javax.swing.event.ChangeListener()
+        {
+            public void stateChanged(javax.swing.event.ChangeEvent evt)
+            {
                 fgrColorEditorStateChanged(evt);
             }
         });
@@ -613,8 +583,10 @@ public class GUI extends javax.swing.JPanel
         autoColorBox.setText("auto");
         autoColorBox.setName("autoColorBox"); // NOI18N
         autoColorBox.setPreferredSize(new java.awt.Dimension(120, 24));
-        autoColorBox.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
+        autoColorBox.addActionListener(new java.awt.event.ActionListener()
+        {
+            public void actionPerformed(java.awt.event.ActionEvent evt)
+            {
                 autoColorBoxActionPerformed(evt);
             }
         });
@@ -640,8 +612,10 @@ public class GUI extends javax.swing.JPanel
         fontSizeSlider.setMinimumSize(new java.awt.Dimension(100, 30));
         fontSizeSlider.setName("fontSizeSlider"); // NOI18N
         fontSizeSlider.setPreferredSize(new java.awt.Dimension(200, 30));
-        fontSizeSlider.addChangeListener(new javax.swing.event.ChangeListener() {
-            public void stateChanged(javax.swing.event.ChangeEvent evt) {
+        fontSizeSlider.addChangeListener(new javax.swing.event.ChangeListener()
+        {
+            public void stateChanged(javax.swing.event.ChangeEvent evt)
+            {
                 fontSizeSliderStateChanged(evt);
             }
         });
@@ -658,8 +632,10 @@ public class GUI extends javax.swing.JPanel
 
         titleField.setFont(new java.awt.Font("Dialog", 0, 14)); // NOI18N
         titleField.setName("titleField"); // NOI18N
-        titleField.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
+        titleField.addActionListener(new java.awt.event.ActionListener()
+        {
+            public void actionPerformed(java.awt.event.ActionEvent evt)
+            {
                 titleFieldActionPerformed(evt);
             }
         });
@@ -740,8 +716,10 @@ public class GUI extends javax.swing.JPanel
         windowBgrButton.setSelected(true);
         windowBgrButton.setText("window background color");
         windowBgrButton.setName("windowBgrButton"); // NOI18N
-        windowBgrButton.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
+        windowBgrButton.addActionListener(new java.awt.event.ActionListener()
+        {
+            public void actionPerformed(java.awt.event.ActionEvent evt)
+            {
                 windowBgrButtonActionPerformed(evt);
             }
         });
@@ -758,8 +736,10 @@ public class GUI extends javax.swing.JPanel
         buttonGroup1.add(userBgrButton);
         userBgrButton.setText("user color");
         userBgrButton.setName("userBgrButton"); // NOI18N
-        userBgrButton.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
+        userBgrButton.addActionListener(new java.awt.event.ActionListener()
+        {
+            public void actionPerformed(java.awt.event.ActionEvent evt)
+            {
                 userBgrButtonActionPerformed(evt);
             }
         });
@@ -774,8 +754,10 @@ public class GUI extends javax.swing.JPanel
         bgrColorEditor.setBorder(javax.swing.BorderFactory.createEmptyBorder(1, 1, 1, 1));
         bgrColorEditor.setBrightness(0);
         bgrColorEditor.setName("bgrColorEditor"); // NOI18N
-        bgrColorEditor.addChangeListener(new javax.swing.event.ChangeListener() {
-            public void stateChanged(javax.swing.event.ChangeEvent evt) {
+        bgrColorEditor.addChangeListener(new javax.swing.event.ChangeListener()
+        {
+            public void stateChanged(javax.swing.event.ChangeEvent evt)
+            {
                 bgrColorEditorStateChanged(evt);
             }
         });
@@ -803,8 +785,10 @@ public class GUI extends javax.swing.JPanel
 
         bgrTransparencySlider.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "opacity", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Dialog.plain", 1, 12))); // NOI18N
         bgrTransparencySlider.setName("bgrTransparencySlider"); // NOI18N
-        bgrTransparencySlider.addChangeListener(new javax.swing.event.ChangeListener() {
-            public void stateChanged(javax.swing.event.ChangeEvent evt) {
+        bgrTransparencySlider.addChangeListener(new javax.swing.event.ChangeListener()
+        {
+            public void stateChanged(javax.swing.event.ChangeEvent evt)
+            {
                 bgrTransparencySliderStateChanged(evt);
             }
         });
@@ -821,8 +805,10 @@ public class GUI extends javax.swing.JPanel
 
         frameBox.setText("draw frame");
         frameBox.setName("frameBox"); // NOI18N
-        frameBox.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
+        frameBox.addActionListener(new java.awt.event.ActionListener()
+        {
+            public void actionPerformed(java.awt.event.ActionEvent evt)
+            {
                 frameBoxActionPerformed(evt);
             }
         });
@@ -836,8 +822,10 @@ public class GUI extends javax.swing.JPanel
         fillBox.setSelected(true);
         fillBox.setText("fill area");
         fillBox.setName("fillBox"); // NOI18N
-        fillBox.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
+        fillBox.addActionListener(new java.awt.event.ActionListener()
+        {
+            public void actionPerformed(java.awt.event.ActionEvent evt)
+            {
                 fillBoxActionPerformed(evt);
             }
         });
@@ -870,8 +858,10 @@ public class GUI extends javax.swing.JPanel
         lineWidthSlider.setPaintTicks(true);
         lineWidthSlider.setValue(20);
         lineWidthSlider.setName("lineWidthSlider"); // NOI18N
-        lineWidthSlider.addChangeListener(new javax.swing.event.ChangeListener() {
-            public void stateChanged(javax.swing.event.ChangeEvent evt) {
+        lineWidthSlider.addChangeListener(new javax.swing.event.ChangeListener()
+        {
+            public void stateChanged(javax.swing.event.ChangeEvent evt)
+            {
                 lineWidthSliderStateChanged(evt);
             }
         });
@@ -902,8 +892,10 @@ public class GUI extends javax.swing.JPanel
 
         refreshButton.setText("refresh");
         refreshButton.setName("refreshButton"); // NOI18N
-        refreshButton.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
+        refreshButton.addActionListener(new java.awt.event.ActionListener()
+        {
+            public void actionPerformed(java.awt.event.ActionEvent evt)
+            {
                 refreshButtonActionPerformed(evt);
             }
         });
@@ -1077,16 +1069,6 @@ public class GUI extends javax.swing.JPanel
         }
     }//GEN-LAST:event_commonRangeBoxActionPerformed
 
-    private void colorLegendXSliderStateChanged(javax.swing.event.ChangeEvent evt) {//GEN-FIRST:event_colorLegendXSliderStateChanged
-        if (params != null)
-            params.setLegendXPosition(colorLegendXSlider.getValue() /100f);
-    }//GEN-LAST:event_colorLegendXSliderStateChanged
-
-    private void colorLegendYSliderStateChanged(javax.swing.event.ChangeEvent evt) {//GEN-FIRST:event_colorLegendYSliderStateChanged
-        if (params != null)
-            params.setLegendYPosition(colorLegendYSlider.getValue() /100f);
-    }//GEN-LAST:event_colorLegendYSliderStateChanged
-
     private void setOriginButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_setOriginButtonActionPerformed
         if (params != null)
             params.setUpdateOrigin(true);
@@ -1165,8 +1147,6 @@ public class GUI extends javax.swing.JPanel
     private pl.edu.icm.visnow.gui.widgets.ColorEditor bgrColorEditor;
     private javax.swing.JSlider bgrTransparencySlider;
     private javax.swing.ButtonGroup buttonGroup1;
-    private javax.swing.JSlider colorLegendXSlider;
-    private javax.swing.JSlider colorLegendYSlider;
     private javax.swing.JCheckBox commonRangeBox;
     private pl.edu.icm.visnow.lib.utils.graphing.ComponentDisplayController componentDisplayController;
     private javax.swing.JPanel dataPanel;
@@ -1181,8 +1161,6 @@ public class GUI extends javax.swing.JPanel
     private javax.swing.JLabel jLabel4;
     private javax.swing.JLabel jLabel5;
     private javax.swing.JLabel jLabel6;
-    private javax.swing.JLabel jLabel7;
-    private javax.swing.JLabel jLabel8;
     private javax.swing.JPanel jPanel1;
     private javax.swing.JPanel jPanel2;
     private javax.swing.JPanel jPanel3;
@@ -1191,7 +1169,6 @@ public class GUI extends javax.swing.JPanel
     private javax.swing.JPanel jPanel7;
     private javax.swing.JPanel jPanel9;
     private javax.swing.JTabbedPane jTabbedPane1;
-    private javax.swing.JPanel legendPositionPanel;
     private javax.swing.JSlider lineWidthSlider;
     private javax.swing.JCheckBox orientationCheckBox;
     private javax.swing.JCheckBox pointCloudsBox;

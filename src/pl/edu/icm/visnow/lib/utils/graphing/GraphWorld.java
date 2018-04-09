@@ -377,7 +377,7 @@ public class GraphWorld  extends Geometry2D {
         this.gr = gr;
         this.width = width;
         this.height = height;
-        computeLegendArea(params.vertical());
+        graphLegendArea = computeLegendArea(params.vertical());
         fontHeight = (int) (height * params.getFontSize());
         gr.setFont(new java.awt.Font("Dialog", 0, fontHeight));
         FontMetrics fm = gr.getFontMetrics();
@@ -788,24 +788,16 @@ public class GraphWorld  extends Geometry2D {
                   RenderingHints.VALUE_RENDER_QUALITY);
         this.width  = width;
         this.height = height;
-        
-//            if (params.vertical())
-//                drawColorLegend(origX + graphWidth + 3, 
-//                                origY - graphLegendArea[1] + 2 * fontHeight);
-//            else
-//                drawColorLegend(graphAreaX + 3, origY - graphHeight - graphLegendArea[1] - 5);
-//        }
         prepareGraph(gr, width, height);
         drawBackground();
         drawTitle(origX + graphWidth, origY - graphHeight - 10);
         if (legendX > 0 && legendY > 0) 
-            
             drawColorLegend(legendX, legendY, vertical);
         else if (auto) {
             if (params.vertical())
                 drawColorLegend(origX + graphWidth + 5, origY - graphLegendArea[0], true);
             else
-                drawColorLegend(origX + -10, origY - graphHeight - graphLegendArea[1] - 5, false);
+                drawColorLegend(origX + -10, origY - graphHeight - graphLegendArea[1] - topMargin - 5, false);
         }
         if (values != null && values.length > 0 &&
             args != null && args.length > 1) {
