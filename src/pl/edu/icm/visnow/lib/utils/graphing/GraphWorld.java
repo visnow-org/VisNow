@@ -349,7 +349,6 @@ public class GraphWorld  extends Geometry2D {
             }
         updateMinMax(physMins, physMaxs);
     }
-
     
     public int[] computeLegendArea()
     {
@@ -363,10 +362,6 @@ public class GraphWorld  extends Geometry2D {
         else {
             graphLegendArea[0] = 80 + 2 * fontHeight + fm.stringWidth(longestCmpName);
             graphLegendArea[1] = values.length * (fontHeight + 3) + 10;
-        }
-        if (!params.isTitleInFrame() && params.getTitle() != null && !params.getTitle().isEmpty()) { 
-            graphLegendArea[0] = Math.max(graphLegendArea[0], 10 + (int)(1.7 * fm.stringWidth(params.getTitle())));
-            graphLegendArea[1] += 2 * fontHeight + 5;
         }
         return graphLegendArea;
     }
@@ -388,18 +383,19 @@ public class GraphWorld  extends Geometry2D {
         fontHeight = (int) (height * params.getFontSize());
         gr.setFont(new java.awt.Font("Dialog", 0, fontHeight));
         FontMetrics fm = gr.getFontMetrics();
-        topMargin = bottomMargin = 2 * fontHeight; // bottom space for axis legend, top space for vertical axis label and title
-        if (!params.vertical() && drawLegend)
-            topMargin = graphLegendArea[1] + fontHeight;
-        if (!params.getTitle().isEmpty() && params.isTitleInFrame())
-            topMargin  += 2 * fontHeight;
+        topMargin = 3;
+        if (params.vertical())
+            topMargin += fontHeight + 3;
+        else if (drawLegend)
+            topMargin += graphLegendArea[1] + 3;
+        if (title != null && !title.isEmpty())
+            topMargin  += 2 * fontHeight + 3;
+        bottomMargin = 2 * fontHeight; 
         rightMargin = 10;
         if (params.vertical() && drawLegend)  // space for axis description + optional component names
             rightMargin += 2 * fontHeight + graphLegendArea[0];
         if (!params.vertical() && drawXLegend)
             rightMargin = (int)(2 * fontHeight + fm.stringWidth(argName + " "));
-        if (title != null && !title.isEmpty())
-            topMargin = Math.max(topMargin,2 * fontHeight + 3);
         graphXMax = physXMin + (physXMax - physXMin) * params.getArgumentRange()[1] / 100;
         graphXMin = physXMin + (physXMax - physXMin) * params.getArgumentRange()[0] / 100; // selected argument range
         graphYMax = physYMin + (physYMax - physYMin) * params.getValueRange()[1] / 100;
@@ -467,14 +463,6 @@ public class GraphWorld  extends Geometry2D {
             gr.setColor(foregroundColor);
             gr.drawRect(graphAreaX, graphAreaY, graphAreaWidth, graphAreaHeight);
         }
-        if (title != null && !title.isEmpty()) {
-            gr.setColor(foregroundColor);
-            gr.setFont(new java.awt.Font("Dialog", 0, 2 * fontHeight));
-            FontMetrics fm = gr.getFontMetrics();
-            int titleWidth = fm.stringWidth(title);
-            gr.drawString(title, origX  + graphWidth - titleWidth, graphAreaY + 3 + 2 * fontHeight);
-        }
-        gr.setFont(new java.awt.Font("Dialog", 0, fontHeight));
     }
     
     private String legendString(int i)
@@ -517,20 +505,39 @@ public class GraphWorld  extends Geometry2D {
             return valueNames[i];
     }
     
+    int currentY = 0;
+    
+    private void drawTitle()
+    {
+        int titleFontHeight = 2 * fontHeight;
+        if (title != null && !title.isEmpty()) {
+            gr.setColor(foregroundColor);
+            gr.setFont(new java.awt.Font("Dialog", 0, titleFontHeight));
+            FontMetrics fm = gr.getFontMetrics();
+            int titleWidth = fm.stringWidth(title);
+            gr.drawString(title, origX  + graphWidth - titleWidth, 
+                                 currentY + titleFontHeight);
+        }
+        gr.setFont(new java.awt.Font("Dialog", 0, fontHeight));
+        currentY += titleFontHeight + 3;
+    }
+    
     public void drawColorLegend(int ix, int iy)
     {
         for (int i = 0; i < values.length; i++) {
             gr.setColor(graphColors[i]);
             gr.setStroke(graphStrokes[i]);
             if (params.vertical()) {
-                gr.drawLine(ix + 5,  iy + i * (8 + fontHeight) + fontHeight + 6, 
-                            ix + 75, iy + i * (8 + fontHeight) + fontHeight + 6);
-                gr.drawString(legendString(i), ix + 5, iy + i  * (8 + fontHeight) + fontHeight + 2);
+                gr.drawLine(ix + 5,  iy + fontHeight + 4, 
+                            ix + 75, iy + fontHeight + 4);
+                gr.drawString(legendString(i), ix + 5, iy + fontHeight);
+                iy += fontHeight + 6;
             }
             else {
-                gr.drawLine(ix + 5,  iy + i * (3 + fontHeight) + fontHeight, 
-                            ix + 75, iy + i * (3 + fontHeight) + fontHeight);
-                gr.drawString(legendString(i), ix + 82, iy + (i + 1) * (3 + fontHeight));
+                gr.drawLine(ix + 5,  iy + fontHeight / 2, 
+                            ix + 75, iy + fontHeight / 2);
+                gr.drawString(legendString(i), ix + 82, iy + fontHeight);
+                iy += fontHeight + 3;
             }
         }
         gr.setColor(params.getColor());
@@ -772,17 +779,19 @@ public class GraphWorld  extends Geometry2D {
         this.height = height;
         prepareGraph(gr, width, height);
         drawBackground();
+        currentY = graphAreaY + 3;
+        drawTitle();
+        if (drawLegend) {
+            if (params.vertical())
+                drawColorLegend(origX + graphWidth + 3, 
+                                origY - graphLegendArea[1] + 2 * fontHeight);
+            else
+                drawColorLegend(graphAreaX + 3 , currentY);
+        }
         if (values != null && values.length > 0 &&
             args != null && args.length > 1) {
             drawAxes();
             drawGraphs();
-            if (drawLegend) {
-                if (params.vertical())
-                    drawColorLegend(origX + graphWidth + 3, 
-                                    origY - graphLegendArea[1] + 2 * fontHeight);
-                else
-                    drawColorLegend(graphAreaX + 3 , graphAreaY + 3);
-            }
         }
         if (params.showTooltip())
             showTooltip(params.getTooltipPosition()[0], params.getTooltipPosition()[1]);

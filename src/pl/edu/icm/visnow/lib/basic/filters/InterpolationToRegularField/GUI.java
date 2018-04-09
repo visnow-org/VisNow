@@ -60,6 +60,7 @@ public class GUI extends javax.swing.JPanel
         initComponents();
         CardLayout cl = (CardLayout)slidersPanel.getLayout();
         cl.show(slidersPanel,"resCard");
+//        resetBoxButton.setVisible(false);
     }
 
     void setParameters(Parameters parameters)
@@ -101,11 +102,12 @@ public class GUI extends javax.swing.JPanel
         resSlider2 = new pl.edu.icm.visnow.gui.widgets.EnhancedIntSlider();
         runButton = new pl.edu.icm.visnow.gui.widgets.RunButton();
         glyphGUIPanel = new javax.swing.JPanel();
+        resetBoxButton = new javax.swing.JButton();
 
         setLayout(new java.awt.GridBagLayout());
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 5;
+        gridBagConstraints.gridy = 4;
         gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
         gridBagConstraints.weighty = 1.0;
         add(jPanel4, gridBagConstraints);
@@ -125,8 +127,10 @@ public class GUI extends javax.swing.JPanel
         dimsButton.setMaximumSize(new java.awt.Dimension(140, 30));
         dimsButton.setMinimumSize(new java.awt.Dimension(140, 2));
         dimsButton.setPreferredSize(new java.awt.Dimension(140, 25));
-        dimsButton.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
+        dimsButton.addActionListener(new java.awt.event.ActionListener()
+        {
+            public void actionPerformed(java.awt.event.ActionEvent evt)
+            {
                 dimsButtonActionPerformed(evt);
             }
         });
@@ -135,8 +139,10 @@ public class GUI extends javax.swing.JPanel
         buttonGroup1.add(densityButton);
         densityButton.setSelected(true);
         densityButton.setText("set longest edge dimension"); // NOI18N
-        densityButton.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
+        densityButton.addActionListener(new java.awt.event.ActionListener()
+        {
+            public void actionPerformed(java.awt.event.ActionEvent evt)
+            {
                 densityButtonActionPerformed(evt);
             }
         });
@@ -155,8 +161,10 @@ public class GUI extends javax.swing.JPanel
         globalResSlider.setMin(50);
         globalResSlider.setName(""); // NOI18N
         globalResSlider.setVal(100);
-        globalResSlider.addChangeListener(new javax.swing.event.ChangeListener() {
-            public void stateChanged(javax.swing.event.ChangeEvent evt) {
+        globalResSlider.addChangeListener(new javax.swing.event.ChangeListener()
+        {
+            public void stateChanged(javax.swing.event.ChangeEvent evt)
+            {
                 globalResSliderStateChanged(evt);
             }
         });
@@ -211,35 +219,50 @@ public class GUI extends javax.swing.JPanel
 
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 3;
+        gridBagConstraints.gridy = 2;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         gridBagConstraints.weightx = 1.0;
-        gridBagConstraints.weighty = 1.0;
         add(resolutionPanel, gridBagConstraints);
 
-        runButton.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener() {
-            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt) {
-                runButtonUserChangeAction(evt);
+        runButton.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener()
+        {
+            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            {
             }
-            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt) {
+            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            {
+                runButtonUserChangeAction(evt);
             }
         });
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 4;
+        gridBagConstraints.gridy = 3;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         gridBagConstraints.anchor = java.awt.GridBagConstraints.EAST;
         add(runButton, gridBagConstraints);
 
-        glyphGUIPanel.setMinimumSize(new java.awt.Dimension(200, 500));
-        glyphGUIPanel.setOpaque(false);
-        glyphGUIPanel.setPreferredSize(new java.awt.Dimension(220, 600));
+        glyphGUIPanel.setMinimumSize(new java.awt.Dimension(200, 290));
+        glyphGUIPanel.setPreferredSize(new java.awt.Dimension(220, 350));
         glyphGUIPanel.setLayout(new java.awt.BorderLayout());
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 2;
+        gridBagConstraints.gridy = 0;
         gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
         add(glyphGUIPanel, gridBagConstraints);
+
+        resetBoxButton.setText("set initial box position to longest axes");
+        resetBoxButton.addActionListener(new java.awt.event.ActionListener()
+        {
+            public void actionPerformed(java.awt.event.ActionEvent evt)
+            {
+                resetBoxButtonActionPerformed(evt);
+            }
+        });
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 1;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        add(resetBoxButton, gridBagConstraints);
     }// </editor-fold>//GEN-END:initComponents
 
     private void resSlider0StateChanged(javax.swing.event.ChangeEvent evt) {//GEN-FIRST:event_resSlider0StateChanged
@@ -281,6 +304,11 @@ public class GUI extends javax.swing.JPanel
         parameters.set(RUNNING_MESSAGE, (RunButton.RunState) evt.getEventData());
     }//GEN-LAST:event_runButtonUserChangeAction
 
+    private void resetBoxButtonActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_resetBoxButtonActionPerformed
+    {//GEN-HEADEREND:event_resetBoxButtonActionPerformed
+        parameters.set(RESET_BOX, true);
+    }//GEN-LAST:event_resetBoxButtonActionPerformed
+
     private void updateGlobalResolution()
     {
         CardLayout cl = (CardLayout)slidersPanel.getLayout();
@@ -319,6 +347,7 @@ public class GUI extends javax.swing.JPanel
     private pl.edu.icm.visnow.gui.widgets.EnhancedIntSlider resSlider0;
     private pl.edu.icm.visnow.gui.widgets.EnhancedIntSlider resSlider1;
     private pl.edu.icm.visnow.gui.widgets.EnhancedIntSlider resSlider2;
+    private javax.swing.JButton resetBoxButton;
     private javax.swing.JPanel resolutionPanel;
     private pl.edu.icm.visnow.gui.widgets.RunButton runButton;
     private javax.swing.JPanel slidersPanel;

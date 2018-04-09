@@ -39,6 +39,7 @@
 //</editor-fold>
 package pl.edu.icm.visnow.lib.basic.filters.InterpolationToRegularField;
 import java.awt.Color;
+import java.util.Arrays;
 import pl.edu.icm.jscic.Field;
 import pl.edu.icm.jscic.RegularField;
 import pl.edu.icm.visnow.lib.templates.visualization.modules.OutFieldVisualizationModule;
@@ -116,13 +117,24 @@ public class InterpolationToRegularField extends OutFieldVisualizationModule
             @Override
             public void parameterChanged(String name)
             {
-                if (name != null && name.equals(RUNNING_MESSAGE.getName()) && parameters.get(RUNNING_MESSAGE) == RUN_ONCE) {
-                    runQueue++;
-                    startAction();
-                } else if (parameters.get(RUNNING_MESSAGE) == RUN_DYNAMICALLY)
-                    startAction();
-                else
+                if (name == null || name.isEmpty())
+                    return;
+                switch (name){
+                case RUNNING_MESSAGE_STRING:
+                    if (parameters.get(RUNNING_MESSAGE) == RUN_ONCE) {
+                        runQueue++;
+                        startAction();
+                    } else if (parameters.get(RUNNING_MESSAGE) == RUN_DYNAMICALLY)
+                        startAction();
+                    break;
+                case RESET_BOX_STRING:
+                    improveInitBox();
                     computeUI.armRunButton();
+                    break;
+                default:
+                    computeUI.armRunButton();
+                    break;
+                }
             }
         });
 
@@ -156,6 +168,7 @@ public class InterpolationToRegularField extends OutFieldVisualizationModule
             new Parameter<>(RESOLUTION0, 100),
             new Parameter<>(RESOLUTION1, 100),
             new Parameter<>(RESOLUTION2, 100),
+            new Parameter<>(RESET_BOX, false),
             new Parameter<>(IS_OUTPUT, false),
             new Parameter<>(META_TRUE_NSPACE, 3),
             new Parameter<>(META_DIAMETER, 1f),
@@ -184,17 +197,46 @@ public class InterpolationToRegularField extends OutFieldVisualizationModule
         computeUI.updateGUI(clonedParameterProxy, resetFully, setRunButtonPending);
     }
 
-    private void determineInitBox()
+    
+    private float boxVolume(float[] c, float[] v0, float[] v1, float[] v2, float[] coords)
+    {
+        float[] tmax = new float[3], tmin = new float[3];
+        Arrays.fill(tmax, -Float.MAX_VALUE);
+        Arrays.fill(tmin,  Float.MAX_VALUE);
+        for (int i = 0; i < coords.length; i += 3) {
+            float[] t = new float[3];
+            for (int j = 0; j < 3; j++) {
+                t[0] += v0[j] * (coords[i + j] - c[j]);
+                t[1] += v1[j] * (coords[i + j] - c[j]);
+                t[2] += v2[j] * (coords[i + j] - c[j]);
+            }
+            for (int j = 0; j < 3; j++) {
+                if (t[j] > tmax[j])
+                    tmax[j] = t[j];
+                if (t[j] < tmin[j])
+                    tmin[j] = t[j];
+            }
+        }
+        float vol = 1;
+        for (int i = 0; i < inField.getTrueNSpace(); i++)
+            if (tmax[i] > tmin[i])
+                vol *= (tmax[i] - tmin[i]);
+        return vol;
+    }
+
+    private void improveInitBox()
     {
         float[] coords = inField.getCurrentCoords().getData();
+        float baseVol = boxVolume(glyphParams.getCenter(), 
+                                  glyphParams.getU(), glyphParams.getV(), glyphParams.getW(),
+                                  coords);
         if (coords != null) {
             float[] c = new float[3];
-            float[] c0 = new float[3];
+            float[] d0 = new float[3];
             float[] v0 = new float[3];
             float[] v1 = new float[3];
             float[] v2 = new float[3];
-            for (int i = 0; i < c.length; i++)
-                c[i] = 0;
+            Arrays.fill(c, 0);
             for (int i = 0; i < inField.getNNodes(); i++)
                 for (int j = 0; j < c.length; j++)
                     c[j] += coords[3 * i + j];
@@ -211,17 +253,33 @@ public class InterpolationToRegularField extends OutFieldVisualizationModule
                     i0 = i;
                 }
             }                                        // i0 is the index of the node farthest from c
-            System.arraycopy(coords, 3 * i0, c0, 0, 3);  // coo are coords of the vertex i0
+            System.arraycopy(coords, 3 * i0, d0, 0, 3);  // d0 are coords of the vertex i0
             for (int i = 0; i < inField.getNNodes(); i++) {
                 float d = 0;
                 for (int j = 0; j < c.length; j++)
-                    d += (coords[3 * i + j] - c[j]) * (coords[3 * i + j] - c[j]);
+                    d += (coords[3 * i + j] - coords[3 * i0 + j]) * (coords[3 * i + j] - coords[3 * i0 + j]);
                 if (d > maxD) {
                     maxD = d;
                     i1 = i;
                 }
             }                                        // i1 is farthest from i0                 
             float vn = 0;
+            if (inField.getTrueNSpace() < 3) {
+                v0[2] = v1[2] = v2[0] = v2[1] = 0;
+                v2[2] = 1;
+                for (int i = 0; i < 2; i++) {
+                    v0[i] = coords[3 * i1 + i] - coords[3 * i0 + i];
+                    vn += v0[i] * v0[i];
+                }                                                    // v0 is the longest axis of inField
+                vn = (float) Math.sqrt(vn);   
+                v0[0] = v2[1] = v0[0] / vn;
+                v0[1] = v0[1] /vn;
+                v2[0] = -v0[1];
+                float vol = boxVolume(c, v0, v2, v1, coords);
+                if (vol < baseVol)
+                    glyph.getParams().setReper(c, v0, v2, v1);
+                return;
+            }
             for (int i = 0; i < 3; i++) {
                 v0[i] = coords[3 * i1 + i] - coords[3 * i0 + i];
                 vn += v0[i] * v0[i];
@@ -235,7 +293,7 @@ public class InterpolationToRegularField extends OutFieldVisualizationModule
                     im = i;
                     vm = Math.abs(v0[i]);
                 }
-            }                                         // v0 is normalized, im is its biggest coord
+            }                                        // v0 is normalized, im is its biggest coord
             vn = 0;
             for (int i = 0; i < 3; i++) {
                 v1[i] = -v0[im] * v0[i];
@@ -248,7 +306,33 @@ public class InterpolationToRegularField extends OutFieldVisualizationModule
                 v1[i] /= vn;                           
             v2[0] = v0[1] * v1[2] - v0[2] * v1[1];
             v2[1] = v0[2] * v1[0] - v0[0] * v1[2];
-            v2[2] = v0[0] * v1[1] - v0[1] * v1[0];    // v0, v1, v2 is an ortho basis approximating best bounding box orientation
+            v2[2] = v0[0] * v1[1] - v0[1] * v1[0];    // v0, v1, v2 is an ortho basis with v0 as the approximate diameter direction
+            float tMax1 = 1, tMax2 = 0;
+            for (int i = 0; i < inField.getNNodes(); i++) {
+                float t1 = 0, t2 = 0;
+                for (int j = 0; j < 3; j++) {
+                    t1 += (coords[3 * i + j] - c[j]) * v1[j];
+                    t2 += (coords[3 * i + j] - c[j]) * v2[j];
+                }
+                float d = t1 * t1 + t2 * t2;
+                if (d > vn) {
+                    tMax1 = t1;
+                    tMax2 = t2;
+                }
+            }
+            vn = (float) Math.sqrt(tMax1 * tMax1 + tMax2 * tMax2); 
+            float cos = tMax1 / vn;
+            float sin = tMax2 / vn;
+            for (int i = 0; i < 3; i++) {
+                float t = cos * v1[i] + sin * v2[i];
+                float u = cos * v2[i] - sin * v1[i];
+                v1[i] = t;
+                v2[i] = u;
+            }
+            float vol = boxVolume(c, v0, v1, v2, coords);
+            if (vol < baseVol)
+                glyph.getParams().setReper(c, v0, v2, v1);
+            glyph.getParams().setReper(c, v0, v2, v1);
         }
     }
     

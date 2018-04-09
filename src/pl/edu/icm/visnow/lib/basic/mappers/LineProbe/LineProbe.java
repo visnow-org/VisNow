@@ -175,7 +175,7 @@ public class LineProbe extends OutFieldVisualizationModule
             if (pickedGraph != null) {
                 pickedGraph.setSelected(true);
                 computeUI.enableRemoveGraph(true);
-                outObj.getRenderingWindow().refresh();
+                    refreshDisplay();
                 computeUI.showGraphTitle(pickedGraph.getTitle());
             }
         }
@@ -210,7 +210,7 @@ public class LineProbe extends OutFieldVisualizationModule
             (probesPosition != LEFT && probesPosition != RIGHT || nGraphs < maxGraphs[1]);
         computeUI.enableAddGraph(probeReady && canAddProbe);
     }
-
+    
     public LineProbe()
     {
         backGroundColorListener = new ColorListener()
@@ -266,20 +266,18 @@ public class LineProbe extends OutFieldVisualizationModule
                     graphs.setGap(parameters.get(GAP));
                     computeUI.enableAddGraph(probeReady && canAddProbe);
                     graphs.setRelMargin(parameters.get(INIT_MARGIN) / (float)200);
-                    if (outObj.getRenderingWindow() != null)
-                        outObj.getRenderingWindow().refresh();
+                    refreshDisplay();
                     break;
                 case GRAPH_TITLE_STRING:
                     ProbeDisplay currentGraph = graphs.getSelection();
                     if (currentGraph != null)
                         currentGraph.setTitle(parameters.get(GRAPH_TITLE));
-                    if (outObj.getRenderingWindow() != null)
-                        outObj.getRenderingWindow().refresh();
+                    refreshDisplay();
                     break;
                 case POINTER_LINE_STRING:
                     graphs.setPointerLine(parameters.get(POINTER_LINE));
-                    if (outObj.getRenderingWindow() != null)
-                        outObj.getRenderingWindow().refresh();
+                    refreshDisplay();
+                    break;
                 case PROBE_TYPE_STRING:
                     if (geometricProbe != null && parameters.get(PROBE_TYPE) == GEOMETRIC) 
                         currentProbe = geometricProbe;
@@ -371,6 +369,12 @@ public class LineProbe extends OutFieldVisualizationModule
     protected void notifySwingGUIs(pl.edu.icm.visnow.engine.core.ParameterProxy clonedParameterProxy, boolean resetFully, boolean setRunButtonPending)
     {
         computeUI.updateGUI(clonedParameterProxy, resetFully, setRunButtonPending);
+    }
+    
+    protected void refreshDisplay()
+    {
+        if (outObj.getRenderingWindow() != null)
+            outObj.getRenderingWindow().refresh();
     }
     
     protected void doOutput()
