@@ -229,6 +229,7 @@ public class PlanarSlice extends OutFieldVisualizationModule
                 slicesDisplay.setPointerLine(parameters.get(POINTER_LINE));
                 if (outObj.getRenderingWindow() != null)
                     outObj.getRenderingWindow().refresh();
+                break;
             case TYPE_STRING:
                 currentProbe.getGlyphGeometry().detach();
                 if (geometricProbe != null && parameters.get(TYPE) == GEOMETRIC) 

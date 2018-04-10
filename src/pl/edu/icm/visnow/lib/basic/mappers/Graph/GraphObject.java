@@ -128,7 +128,9 @@ public class GraphObject extends VisualizationModule
     {
         parameters = params = new GraphParams();
         params.setTitleInFrame(true);
-        graphWorld = new GraphWorld(params, false, true);
+        graphWorld = new GraphWorld(params);
+        graphWorld.setDrawArgLegend(true);
+        graphWorld.setDrawLegendParams(true, params.vertical());
         backGroundColorListener = new ColorListener()
         {
             @Override

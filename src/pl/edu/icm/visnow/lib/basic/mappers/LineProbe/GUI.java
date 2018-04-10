@@ -64,6 +64,7 @@ public class GUI extends javax.swing.JPanel
         positionCombo.setSelectedIndex(1);
         graphGUI.setMultiGraphGUI(multiGraphPanel);
         graphGUI.hideTitleGUI();
+        legendPositionPanel.setVisible(false);
     }
     
     void setParameters(Parameters parameters)
@@ -116,7 +117,11 @@ public class GUI extends javax.swing.JPanel
         resetButton = new javax.swing.JButton();
         jLabel5 = new javax.swing.JLabel();
         gapSlider = new javax.swing.JSlider();
-        geomProbePanel = new javax.swing.JPanel();
+        legendPositionPanel = new javax.swing.JPanel();
+        jLabel7 = new javax.swing.JLabel();
+        colorLegendXSlider = new javax.swing.JSlider();
+        jLabel8 = new javax.swing.JLabel();
+        colorLegendYSlider = new javax.swing.JSlider();
         jTabbedPane1 = new javax.swing.JTabbedPane();
         probePane = new javax.swing.JPanel();
         glyphControlPanel = new javax.swing.JPanel();
@@ -191,7 +196,6 @@ public class GUI extends javax.swing.JPanel
 
         initMarginSlider.setMajorTickSpacing(20);
         initMarginSlider.setPaintTicks(true);
-        initMarginSlider.setSnapToTicks(true);
         initMarginSlider.setValue(0);
         initMarginSlider.addChangeListener(new javax.swing.event.ChangeListener()
         {
@@ -263,7 +267,7 @@ public class GUI extends javax.swing.JPanel
         multiGraphPanel.add(graphWidthSlider, gridBagConstraints);
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 7;
+        gridBagConstraints.gridy = 8;
         gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
         gridBagConstraints.weighty = 1.0;
         multiGraphPanel.add(jPanel3, gridBagConstraints);
@@ -310,7 +314,57 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.insets = new java.awt.Insets(5, 11, 5, 0);
         multiGraphPanel.add(gapSlider, gridBagConstraints);
 
-        geomProbePanel.setLayout(new java.awt.BorderLayout());
+        legendPositionPanel.setLayout(new java.awt.GridBagLayout());
+
+        jLabel7.setText("color legend x");
+        legendPositionPanel.add(jLabel7, new java.awt.GridBagConstraints());
+
+        colorLegendXSlider.setMajorTickSpacing(5);
+        colorLegendXSlider.setPaintTicks(true);
+        colorLegendXSlider.setValue(100);
+        colorLegendXSlider.addChangeListener(new javax.swing.event.ChangeListener()
+        {
+            public void stateChanged(javax.swing.event.ChangeEvent evt)
+            {
+                colorLegendXSliderStateChanged(evt);
+            }
+        });
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        gridBagConstraints.insets = new java.awt.Insets(8, 8, 8, 8);
+        legendPositionPanel.add(colorLegendXSlider, gridBagConstraints);
+
+        jLabel8.setText("color legend y");
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 1;
+        legendPositionPanel.add(jLabel8, gridBagConstraints);
+
+        colorLegendYSlider.setMajorTickSpacing(5);
+        colorLegendYSlider.setPaintTicks(true);
+        colorLegendYSlider.setValue(100);
+        colorLegendYSlider.addChangeListener(new javax.swing.event.ChangeListener()
+        {
+            public void stateChanged(javax.swing.event.ChangeEvent evt)
+            {
+                colorLegendYSliderStateChanged(evt);
+            }
+        });
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 1;
+        gridBagConstraints.gridy = 1;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        gridBagConstraints.weightx = 1.0;
+        gridBagConstraints.insets = new java.awt.Insets(8, 8, 8, 8);
+        legendPositionPanel.add(colorLegendYSlider, gridBagConstraints);
+
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 7;
+        gridBagConstraints.gridwidth = 2;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
+        gridBagConstraints.insets = new java.awt.Insets(7, 7, 7, 7);
+        multiGraphPanel.add(legendPositionPanel, gridBagConstraints);
 
         setLayout(new java.awt.GridBagLayout());
 
@@ -505,6 +559,7 @@ public class GUI extends javax.swing.JPanel
                 parameters.set(GRAPHS_POSITION, AT_POINT);
                 break;
         }
+        legendPositionPanel.setVisible(parameters.get(GRAPHS_POSITION) == AT_POINT);
     }//GEN-LAST:event_positionComboItemStateChanged
 
     private void sliceRemoveButtonActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_sliceRemoveButtonActionPerformed
@@ -579,6 +634,18 @@ public class GUI extends javax.swing.JPanel
     private void currentGraphTitleFieldActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_currentGraphTitleFieldActionPerformed
         parameters.set(GRAPH_TITLE,currentGraphTitleField.getText());
     }//GEN-LAST:event_currentGraphTitleFieldActionPerformed
+
+    private void colorLegendXSliderStateChanged(javax.swing.event.ChangeEvent evt)//GEN-FIRST:event_colorLegendXSliderStateChanged
+    {//GEN-HEADEREND:event_colorLegendXSliderStateChanged
+        if (graphParams != null)
+            graphParams.setLegendXPosition(colorLegendXSlider.getValue() /100f);
+    }//GEN-LAST:event_colorLegendXSliderStateChanged
+
+    private void colorLegendYSliderStateChanged(javax.swing.event.ChangeEvent evt)//GEN-FIRST:event_colorLegendYSliderStateChanged
+    {//GEN-HEADEREND:event_colorLegendYSliderStateChanged
+        if (graphParams != null)
+            graphParams.setLegendYPosition(colorLegendYSlider.getValue() /100f);
+    }//GEN-LAST:event_colorLegendYSliderStateChanged
     
     public void setProbePanels(JPanel geomPanel, JPanel indexPanel)
     {
@@ -640,6 +707,8 @@ public class GUI extends javax.swing.JPanel
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.ButtonGroup buttonGroup;
     private javax.swing.ButtonGroup buttonGroup1;
+    private javax.swing.JSlider colorLegendXSlider;
+    private javax.swing.JSlider colorLegendYSlider;
     private javax.swing.JTextField currentGraphTitleField;
     private javax.swing.Box.Filler filler1;
     private javax.swing.JSlider gapSlider;
@@ -657,10 +726,13 @@ public class GUI extends javax.swing.JPanel
     private javax.swing.JLabel jLabel3;
     private javax.swing.JLabel jLabel4;
     private javax.swing.JLabel jLabel5;
+    private javax.swing.JLabel jLabel7;
+    private javax.swing.JLabel jLabel8;
     private javax.swing.JPanel jPanel1;
     private javax.swing.JPanel jPanel3;
     private javax.swing.JPanel jPanel5;
     private javax.swing.JTabbedPane jTabbedPane1;
+    private javax.swing.JPanel legendPositionPanel;
     private javax.swing.JPanel multiGraphPanel;
     private javax.swing.JRadioButton pointerLinesButton;
     private javax.swing.JButton positionAsTitleButton;

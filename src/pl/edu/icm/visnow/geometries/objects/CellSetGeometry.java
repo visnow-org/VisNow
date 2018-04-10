@@ -828,9 +828,8 @@ public class CellSetGeometry extends OpenBranchGroup
     {
         boolean detach = this.postdetach();
         timeRange = null;
-        dataContainer = dataMappingParams.getDataContainer();
-        if (colors == null || colors.length != 4 * dataContainer.getNElements())
-            colors = new byte[4 * (int) dataContainer.getNElements()];
+        if (colors == null || colors.length != 4 * nNodes)
+            colors = new byte[4 * nNodes];
         material.setAmbientColor(dataMappingParams.getDefaultColor());
         material.setDiffuseColor(dataMappingParams.getDefaultColor());
         material.setSpecularColor(dataMappingParams.getDefaultColor());
@@ -844,20 +843,20 @@ public class CellSetGeometry extends OpenBranchGroup
                 timeRange = da.getRawIntArray().getData();
                 currentT = dataContainer.getCurrentTime();
             }
-//        int nThreads = pl.edu.icm.visnow.system.main.VisNow.availableProcessors();
-//        Thread[] workThreads = new Thread[nThreads];
-//        for (int iThread = 0; iThread < nThreads; iThread++) {
-//            workThreads[iThread] = new Thread(new MapColors(nThreads, iThread));
-//            workThreads[iThread].start();
-//        }
-//        for (Thread workThread : workThreads)
-//            try {
-//                workThread.join();
-//            } catch (InterruptedException e) {
-//
-//            }
-        new MapColors(1, 0).run();
-        Clipboard.add("t="+dataContainer.getCurrentTime(), colors, new int[]{(int)dataContainer.getNElements(), 4});
+        int nThreads = pl.edu.icm.visnow.system.main.VisNow.availableProcessors();
+        Thread[] workThreads = new Thread[nThreads];
+        for (int iThread = 0; iThread < nThreads; iThread++) {
+            workThreads[iThread] = new Thread(new MapColors(nThreads, iThread));
+            workThreads[iThread].start();
+        }
+        for (Thread workThread : workThreads)
+            try {
+                workThread.join();
+            } catch (InterruptedException e) {
+
+            }
+//        new MapColors(1, 0).run();
+//        Clipboard.add("t="+dataContainer.getCurrentTime(), colors, new int[]{(int)dataContainer.getNElements(), 4});
 
         if (triangleArr != null &&
                 renderingParams.getShadingMode() != RenderingParams.BACKGROUND &&
@@ -868,6 +867,7 @@ public class CellSetGeometry extends OpenBranchGroup
             try {
                 triangleArr.setColorRefByte(colors);
             } catch (Exception e) {
+                System.out.println("triangle arr colors fail");
             }
         }
         if (edgeArr != null &&
