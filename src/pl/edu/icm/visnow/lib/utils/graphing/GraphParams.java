@@ -100,7 +100,7 @@ public class GraphParams extends Parameters
         new ParameterEgg<Float>(X_POS,                 ParameterType.dependent, DEFAULT_X),
         new ParameterEgg<Float>(Y_POS,                 ParameterType.dependent, DEFAULT_Y),
         new ParameterEgg<Float>(LEGEND_X_POS,          ParameterType.dependent, 1f),
-        new ParameterEgg<Float>(LEGEND_Y_POS,          ParameterType.dependent, .01f),
+        new ParameterEgg<Float>(LEGEND_Y_POS,          ParameterType.dependent, 1f),
         new ParameterEgg<Float>(GRAPH_WIDTH,           ParameterType.dependent, DEFAULT_WIDTH),
         new ParameterEgg<Float>(GRAPH_HEIGHT,          ParameterType.dependent, DEFAULT_HEIGHT),
         new ParameterEgg<Color>(COLOR,                 ParameterType.independent, Color.WHITE),

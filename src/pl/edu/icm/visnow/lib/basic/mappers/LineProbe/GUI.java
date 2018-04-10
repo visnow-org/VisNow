@@ -64,6 +64,7 @@ public class GUI extends javax.swing.JPanel
         positionCombo.setSelectedIndex(1);
         graphGUI.setMultiGraphGUI(multiGraphPanel);
         graphGUI.hideTitleGUI();
+        legendPositionPanel.setVisible(false);
     }
     
     void setParameters(Parameters parameters)
