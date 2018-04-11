@@ -122,7 +122,9 @@ public class GUI extends javax.swing.JPanel
         colorLegendXSlider = new javax.swing.JSlider();
         jLabel8 = new javax.swing.JLabel();
         colorLegendYSlider = new javax.swing.JSlider();
-        jTabbedPane1 = new javax.swing.JTabbedPane();
+        probeGraphsPanel = new javax.swing.JPanel();
+        graphGUI = new pl.edu.icm.visnow.lib.utils.graphing.GUI();
+        filler1 = new javax.swing.Box.Filler(new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 32767));
         probePane = new javax.swing.JPanel();
         glyphControlPanel = new javax.swing.JPanel();
         indexProbePanel = new javax.swing.JPanel();
@@ -136,9 +138,6 @@ public class GUI extends javax.swing.JPanel
         slicesClearButton = new javax.swing.JButton();
         jPanel1 = new javax.swing.JPanel();
         currentGraphTitleField = new javax.swing.JTextField();
-        probeGraphsPanel = new javax.swing.JPanel();
-        graphGUI = new pl.edu.icm.visnow.lib.utils.graphing.GUI();
-        filler1 = new javax.swing.Box.Filler(new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 32767));
 
         multiGraphPanel.setLayout(new java.awt.GridBagLayout());
 
@@ -366,7 +365,22 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.insets = new java.awt.Insets(7, 7, 7, 7);
         multiGraphPanel.add(legendPositionPanel, gridBagConstraints);
 
+        probeGraphsPanel.setLayout(new java.awt.GridBagLayout());
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 3;
+        gridBagConstraints.gridwidth = 2;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        gridBagConstraints.weightx = 1.0;
+        probeGraphsPanel.add(graphGUI, gridBagConstraints);
+
         setLayout(new java.awt.GridBagLayout());
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 1;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
+        gridBagConstraints.weighty = 1.0;
+        add(filler1, gridBagConstraints);
 
         probePane.setLayout(new java.awt.GridBagLayout());
 
@@ -498,29 +512,10 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.weightx = 1.0;
         probePane.add(currentGraphTitleField, gridBagConstraints);
 
-        jTabbedPane1.addTab("probe controls", probePane);
-
-        probeGraphsPanel.setLayout(new java.awt.GridBagLayout());
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 3;
-        gridBagConstraints.gridwidth = 2;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        gridBagConstraints.weightx = 1.0;
-        probeGraphsPanel.add(graphGUI, gridBagConstraints);
-
-        jTabbedPane1.addTab("graph controls", probeGraphsPanel);
-
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         gridBagConstraints.weightx = 1.0;
-        add(jTabbedPane1, gridBagConstraints);
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 5;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
-        gridBagConstraints.weighty = 1.0;
-        add(filler1, gridBagConstraints);
+        add(probePane, gridBagConstraints);
     }// </editor-fold>//GEN-END:initComponents
 
     
@@ -731,7 +726,6 @@ public class GUI extends javax.swing.JPanel
     private javax.swing.JPanel jPanel1;
     private javax.swing.JPanel jPanel3;
     private javax.swing.JPanel jPanel5;
-    private javax.swing.JTabbedPane jTabbedPane1;
     private javax.swing.JPanel legendPositionPanel;
     private javax.swing.JPanel multiGraphPanel;
     private javax.swing.JRadioButton pointerLinesButton;
