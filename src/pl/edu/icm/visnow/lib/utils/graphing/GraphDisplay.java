@@ -112,7 +112,7 @@ public class GraphDisplay extends ProbeDisplay
         ltw.transformPt(center, tmp);
         graph.setOrig(screenHandle[0] + probeOffset[0], screenHandle[1] - probeOffset[1]);
         graph.prepareGraph(gr, width, height);
-        graph.draw2D(gr, ltw, width, height);
+        graph.draw2D(gr, ltw, width, height, title);
         gr.setColor(selected ? Color.RED : graph.getForegroundColor());
         gr.drawLine(tmp[0] - 3, tmp[1], tmp[0] + 3, tmp[1]);
         gr.drawLine(tmp[0], tmp[1] - 3, tmp[0], tmp[1] + 3);
