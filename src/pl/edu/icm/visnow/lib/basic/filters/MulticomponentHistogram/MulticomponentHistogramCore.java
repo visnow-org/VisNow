@@ -92,9 +92,9 @@ public class MulticomponentHistogramCore
             histDims[i] = tmp[i];
         }
 
-        //long t0 = System.currentTimeMillis();
         float[][] affine = new float[4][3];
         float[][] ext = new float[2][3];
+        float[][] physExt = new float[2][3];
         ArrayList<DataArray> outData = new ArrayList<DataArray>();
         boolean roundByteDimsTo32 = params.isRoundByteDimsTo32();
 
@@ -124,34 +124,32 @@ public class MulticomponentHistogramCore
                     outField.addComponent(outData.get(i));
                 }
                 
-                //calculate outField geometry
-                //TODO - affine 1,1,1, physical mapping to data
-             
                 if (!params.isOutGeometryToData()) {
                     for (int i = 0; i < histDims.length; i++) {
-//                        if (roundByteDimsTo32 && data[i].getType() == DataArrayType.FIELD_DATA_BYTE) {
-//                            ext[0][i] = 0;
-//                            ext[1][i] = 255;
-//outField.setAffine(MatrixMath.computeAffineFromExtents(histDims, ext));
-//                        } else {
-                            affine[i][i] = 1.0f;
-//                        }                        
+                        affine[i][i] = 1.0f;
                     }
-                    
-                } else {
-                        
+                    outField.setAffine(affine);
+                    ext = outField.getExtents();
+                    for (int i = 0; i < histDims.length; i++) {
+                        if (roundByteDimsTo32 && data[i].getType() == DataArrayType.FIELD_DATA_BYTE) {
+                            physExt[0][i] = 0.0f;
+                            physExt[1][i] = 255.0f;
+                        } else {
+                            physExt[0][i] = (float) data[i].getPreferredMinValue();
+                            physExt[1][i] = (float) data[i].getPreferredMaxValue();
+                        }
+                    }
+                    outField.setPreferredExtents(ext, physExt);
+                } else {                        
                     for (int i = 0; i < histDims.length; i++) {
                         ext[0][i] = (float)data[i].getPreferredMinValue();
                         ext[1][i] = (float)data[i].getPreferredMaxValue();
                     }
-                    affine = MatrixMath.computeAffineFromExtents(histDims, ext);                    
+                    affine = MatrixMath.computeAffineFromExtents(histDims, ext); 
+                    outField.setAffine(affine);
                 }
-                outField.setAffine(affine);
                 
-                
-                
-
-                String[] axesNames = new String[nDims];
+                String[] axesNames = new String[]{"","",""};
                 for (int i = 0; i < nDims; i++) {
                     axesNames[i] = data[i].getName();
                 }
@@ -199,20 +197,33 @@ public class MulticomponentHistogramCore
                 for (int i = 0; i < outData.size(); i++) {
                     outField.addComponent(outData.get(i));
                 }
-
-                //calculate outField geometry
-                affine = new float[4][3];
-                ext = inField.getPreferredExtents();
-                for (int i = 0; i < 3; i++) {
-                    affine[0][i] = 0.0f;
-                    affine[1][i] = 0.0f;
-                    affine[2][i] = 0.0f;
-                    affine[3][i] = ext[0][i];
+           
+                if (!params.isOutGeometryToData()) {
+                    float[][] inPhysExt = inField.getPreferredPhysicalExtents();
+                    for (int i = 0; i < histDims.length; i++) {
+                        affine[i][i] = 1.0f;
+                    }
+                    outField.setAffine(affine);
+                    ext = outField.getExtents();
+                    for (int i = 0; i < histDims.length; i++) {
+                        physExt[0][i] = inPhysExt[0][histCoords[i]];
+                        physExt[1][i] = inPhysExt[1][histCoords[i]];
+                    }
+                    outField.setPreferredExtents(ext, physExt);
+                } else {  
+                    float[][] inExt = inField.getPreferredExtents();
+                    float[][] inPhysExt = inField.getPreferredPhysicalExtents();
+                    for (int i = 0; i < histDims.length; i++) {
+                        ext[0][i] = inExt[0][histCoords[i]];
+                        ext[1][i] = inExt[1][histCoords[i]];
+                        physExt[0][i] = inPhysExt[0][histCoords[i]];
+                        physExt[1][i] = inPhysExt[1][histCoords[i]];
+                    }
+                    affine = MatrixMath.computeAffineFromExtents(histDims, ext); 
+                    outField.setAffine(affine);
+                    outField.setPreferredExtents(ext, physExt);
                 }
-                for (int i = 0; i < histDims.length; i++) {
-                    affine[i][i] = (ext[1][histCoords[i]] - ext[0][histCoords[i]]) / (histDims[i] - 1);
-                }
-                outField.setAffine(affine);
+                
                 break;
         }
 
@@ -220,10 +231,6 @@ public class MulticomponentHistogramCore
             outField = null;
 
         fireStatusChanged(1.0f);
-
-        //long t1 = System.currentTimeMillis();                
-        //float dt = (t1 - t0)/1000;
-        //System.out.println("calculation time: "+dt+" s");
     }
 
     public Field getOutField(String name)
