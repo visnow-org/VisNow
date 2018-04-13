@@ -135,8 +135,8 @@ public class MulticomponentHistogramCore
                             physExt[0][i] = 0.0f;
                             physExt[1][i] = 255.0f;
                         } else {
-                            physExt[0][i] = (float) data[i].getPreferredMinValue();
-                            physExt[1][i] = (float) data[i].getPreferredMaxValue();
+                            physExt[0][i] = (float) data[i].getPreferredPhysMinValue();
+                            physExt[1][i] = (float) data[i].getPreferredPhysMaxValue();
                         }
                     }
                     outField.setPreferredExtents(ext, physExt);
@@ -144,9 +144,12 @@ public class MulticomponentHistogramCore
                     for (int i = 0; i < histDims.length; i++) {
                         ext[0][i] = (float)data[i].getPreferredMinValue();
                         ext[1][i] = (float)data[i].getPreferredMaxValue();
+                        physExt[0][i] = (float) data[i].getPreferredPhysMinValue();
+                        physExt[1][i] = (float) data[i].getPreferredPhysMaxValue();
                     }
                     affine = MatrixMath.computeAffineFromExtents(histDims, ext); 
                     outField.setAffine(affine);
+                    outField.setPreferredExtents(ext, physExt);       
                 }
                 
                 String[] axesNames = new String[]{"","",""};
