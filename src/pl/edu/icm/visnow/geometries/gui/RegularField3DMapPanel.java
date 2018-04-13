@@ -57,6 +57,8 @@ public class RegularField3DMapPanel extends javax.swing.JPanel
     public RegularField3DMapPanel()
     {
         initComponents();
+        gridDensityBox.setVisible(false);
+        volumeShadingGUI.setVisible(false);
     }
 
     /**
@@ -125,6 +127,7 @@ public class RegularField3DMapPanel extends javax.swing.JPanel
         showExternFacesPanel.setBorder(javax.swing.BorderFactory.createEtchedBorder());
         showExternFacesPanel.setLayout(new java.awt.GridBagLayout());
 
+        iMinSurfBox.setEnabled(false);
         iMinSurfBox.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
         iMinSurfBox.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
@@ -138,6 +141,7 @@ public class RegularField3DMapPanel extends javax.swing.JPanel
         gridBagConstraints.weightx = 1.0;
         showExternFacesPanel.add(iMinSurfBox, gridBagConstraints);
 
+        iMaxSurfBox.setEnabled(false);
         iMaxSurfBox.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
         iMaxSurfBox.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
@@ -151,6 +155,7 @@ public class RegularField3DMapPanel extends javax.swing.JPanel
         gridBagConstraints.weightx = 1.0;
         showExternFacesPanel.add(iMaxSurfBox, gridBagConstraints);
 
+        jMinSurfBox.setEnabled(false);
         jMinSurfBox.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
         jMinSurfBox.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
@@ -164,6 +169,7 @@ public class RegularField3DMapPanel extends javax.swing.JPanel
         gridBagConstraints.weightx = 1.0;
         showExternFacesPanel.add(jMinSurfBox, gridBagConstraints);
 
+        jMaxSurfBox.setEnabled(false);
         jMaxSurfBox.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
         jMaxSurfBox.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
@@ -176,6 +182,7 @@ public class RegularField3DMapPanel extends javax.swing.JPanel
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         showExternFacesPanel.add(jMaxSurfBox, gridBagConstraints);
 
+        kMaxSurfBox.setEnabled(false);
         kMaxSurfBox.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
         kMaxSurfBox.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
@@ -188,6 +195,7 @@ public class RegularField3DMapPanel extends javax.swing.JPanel
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         showExternFacesPanel.add(kMaxSurfBox, gridBagConstraints);
 
+        kMinSurfBox.setEnabled(false);
         kMinSurfBox.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
         kMinSurfBox.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
@@ -255,6 +263,7 @@ public class RegularField3DMapPanel extends javax.swing.JPanel
 
         faceMapCombo.setModel(new javax.swing.DefaultComboBoxModel(new String[] { "slice", "average projection", "maximum projection" }));
         faceMapCombo.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "color faces by", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Dialog", 0, 10))); // NOI18N
+        faceMapCombo.setEnabled(false);
         faceMapCombo.setMinimumSize(new java.awt.Dimension(122, 40));
         faceMapCombo.setOpaque(false);
         faceMapCombo.setPreferredSize(new java.awt.Dimension(122, 40));
@@ -407,6 +416,7 @@ public class RegularField3DMapPanel extends javax.swing.JPanel
     {//GEN-HEADEREND:event_boxDisplayComboActionPerformed
         if (params != null)
             params.setFacesDisplay(boxDisplayCombo.getSelectedIndex());
+        faceMapCombo.setEnabled(boxDisplayCombo.getSelectedIndex() != RegularField3DParams.NO_FACES);
         setFaceButtonsEnabled(boxDisplayCombo.getSelectedIndex() == RegularField3DParams.SELECTED_FACES);
     }//GEN-LAST:event_boxDisplayComboActionPerformed
 
@@ -475,11 +485,17 @@ public class RegularField3DMapPanel extends javax.swing.JPanel
     private void setFaceButtonsEnabled(boolean enabled)
     {
         iMaxSurfBox.setEnabled(enabled);
+        iMaxSurfBox.setSelected(params.isSurFaces(0, 1));
         iMinSurfBox.setEnabled(enabled);
+        iMinSurfBox.setSelected(params.isSurFaces(0, 0));     
         jMaxSurfBox.setEnabled(enabled);
+        jMaxSurfBox.setSelected(params.isSurFaces(1, 1));
         jMinSurfBox.setEnabled(enabled);
+        jMinSurfBox.setSelected(params.isSurFaces(1, 0));
         kMaxSurfBox.setEnabled(enabled);
+        kMaxSurfBox.setSelected(params.isSurFaces(2, 1));
         kMinSurfBox.setEnabled(enabled);
+        kMinSurfBox.setSelected(params.isSurFaces(2, 0));
     }
     
     public void updateDataValuesFromParams()

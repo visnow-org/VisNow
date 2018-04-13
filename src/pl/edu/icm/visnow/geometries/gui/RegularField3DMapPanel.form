@@ -73,6 +73,7 @@
       <SubComponents>
         <Component class="javax.swing.JCheckBox" name="iMinSurfBox">
           <Properties>
+            <Property name="enabled" type="boolean" value="false"/>
             <Property name="horizontalAlignment" type="int" value="0"/>
           </Properties>
           <Events>
@@ -86,6 +87,7 @@
         </Component>
         <Component class="javax.swing.JCheckBox" name="iMaxSurfBox">
           <Properties>
+            <Property name="enabled" type="boolean" value="false"/>
             <Property name="horizontalAlignment" type="int" value="0"/>
           </Properties>
           <Events>
@@ -99,6 +101,7 @@
         </Component>
         <Component class="javax.swing.JCheckBox" name="jMinSurfBox">
           <Properties>
+            <Property name="enabled" type="boolean" value="false"/>
             <Property name="horizontalAlignment" type="int" value="0"/>
           </Properties>
           <Events>
@@ -112,6 +115,7 @@
         </Component>
         <Component class="javax.swing.JCheckBox" name="jMaxSurfBox">
           <Properties>
+            <Property name="enabled" type="boolean" value="false"/>
             <Property name="horizontalAlignment" type="int" value="0"/>
           </Properties>
           <Events>
@@ -125,6 +129,7 @@
         </Component>
         <Component class="javax.swing.JCheckBox" name="kMaxSurfBox">
           <Properties>
+            <Property name="enabled" type="boolean" value="false"/>
             <Property name="horizontalAlignment" type="int" value="0"/>
           </Properties>
           <Events>
@@ -138,6 +143,7 @@
         </Component>
         <Component class="javax.swing.JCheckBox" name="kMinSurfBox">
           <Properties>
+            <Property name="enabled" type="boolean" value="false"/>
             <Property name="horizontalAlignment" type="int" value="0"/>
           </Properties>
           <Events>
@@ -229,6 +235,7 @@
             </TitledBorder>
           </Border>
         </Property>
+        <Property name="enabled" type="boolean" value="false"/>
         <Property name="minimumSize" type="java.awt.Dimension" editor="org.netbeans.beaninfo.editors.DimensionEditor">
           <Dimension value="[122, 40]"/>
         </Property>
