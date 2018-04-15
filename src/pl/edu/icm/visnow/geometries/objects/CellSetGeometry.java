@@ -66,7 +66,6 @@ import pl.edu.icm.jscic.cells.CellType;
 import pl.edu.icm.jscic.dataarrays.DataArraySchema;
 import static pl.edu.icm.visnow.geometries.objects.generics.ObjectCapabilities.*;
 import pl.edu.icm.visnow.geometries.utils.transform.LocalToWindow;
-import pl.edu.icm.visnow.lib.basic.utilities.Clipboard.Clipboard;
 
 /**
  *
@@ -147,8 +146,8 @@ public class CellSetGeometry extends OpenBranchGroup
     protected float[] cellEdgeColors = null;
     protected float[][] extents = {{0, 0, 0}, {0, 0, 0}};
     protected OpenMaterial material;
-    protected OpenAppearance appearance = null;
-    protected OpenAppearance lineAppearance = null;
+    protected OpenAppearance appearance = new OpenAppearance();
+    protected OpenAppearance lineAppearance = new OpenAppearance();
     protected OpenAppearance boxLineAppearance = new OpenAppearance();
     protected Texture2D texture = null;
     protected TextureAttributes texAtt = new TextureAttributes();

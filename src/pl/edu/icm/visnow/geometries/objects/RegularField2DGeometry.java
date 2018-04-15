@@ -1025,7 +1025,11 @@ public class RegularField2DGeometry extends RegularFieldGeometry
         if (appearance.getMaterial() != null) {
             appearance.getMaterial().setAmbientColor(dataMappingParams.getDefaultColor());
             appearance.getMaterial().setDiffuseColor(dataMappingParams.getDefaultColor());
-            appearance.getMaterial().setSpecularColor(dataMappingParams.getDefaultColor());
+            appearance.getMaterial().setSpecularColor(renderingParams.getSpecularColor());
+        }
+        if (appearance.getPolygonAttributes() != null) {
+            appearance.getPolygonAttributes().setCullFace(renderingParams.getCullMode());
+            appearance.getPolygonAttributes().setBackFaceNormalFlip(renderingParams.isLightedBackside());
         }
         if (showImage) {
             createImage2D();

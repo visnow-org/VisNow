@@ -84,7 +84,8 @@ public class GUI extends javax.swing.JPanel
      */
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
-    private void initComponents() {
+    private void initComponents()
+    {
         java.awt.GridBagConstraints gridBagConstraints;
 
         buttonGroup1 = new javax.swing.ButtonGroup();
@@ -157,10 +158,10 @@ public class GUI extends javax.swing.JPanel
         jPanel2.setLayout(new java.awt.BorderLayout());
 
         globalResSlider.setBorder(javax.swing.BorderFactory.createTitledBorder("points per longest box edge"));
-        globalResSlider.setMax(500);
+        globalResSlider.setMax(1000);
         globalResSlider.setMin(50);
         globalResSlider.setName(""); // NOI18N
-        globalResSlider.setVal(100);
+        globalResSlider.setVal(200);
         globalResSlider.addChangeListener(new javax.swing.event.ChangeListener()
         {
             public void stateChanged(javax.swing.event.ChangeEvent evt)
@@ -182,8 +183,10 @@ public class GUI extends javax.swing.JPanel
         resSlider0.setMin(50);
         resSlider0.setName(""); // NOI18N
         resSlider0.setVal(100);
-        resSlider0.addChangeListener(new javax.swing.event.ChangeListener() {
-            public void stateChanged(javax.swing.event.ChangeEvent evt) {
+        resSlider0.addChangeListener(new javax.swing.event.ChangeListener()
+        {
+            public void stateChanged(javax.swing.event.ChangeEvent evt)
+            {
                 resSlider0StateChanged(evt);
             }
         });
@@ -194,8 +197,10 @@ public class GUI extends javax.swing.JPanel
         resSlider1.setMin(50);
         resSlider1.setName(""); // NOI18N
         resSlider1.setVal(100);
-        resSlider1.addChangeListener(new javax.swing.event.ChangeListener() {
-            public void stateChanged(javax.swing.event.ChangeEvent evt) {
+        resSlider1.addChangeListener(new javax.swing.event.ChangeListener()
+        {
+            public void stateChanged(javax.swing.event.ChangeEvent evt)
+            {
                 resSlider1StateChanged(evt);
             }
         });
@@ -206,8 +211,10 @@ public class GUI extends javax.swing.JPanel
         resSlider2.setMin(50);
         resSlider2.setName(""); // NOI18N
         resSlider2.setVal(100);
-        resSlider2.addChangeListener(new javax.swing.event.ChangeListener() {
-            public void stateChanged(javax.swing.event.ChangeEvent evt) {
+        resSlider2.addChangeListener(new javax.swing.event.ChangeListener()
+        {
+            public void stateChanged(javax.swing.event.ChangeEvent evt)
+            {
                 resSlider2StateChanged(evt);
             }
         });
@@ -241,8 +248,9 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.anchor = java.awt.GridBagConstraints.EAST;
         add(runButton, gridBagConstraints);
 
-        glyphGUIPanel.setMinimumSize(new java.awt.Dimension(200, 290));
-        glyphGUIPanel.setPreferredSize(new java.awt.Dimension(220, 350));
+        glyphGUIPanel.setMinimumSize(new java.awt.Dimension(200, 330));
+        glyphGUIPanel.setOpaque(false);
+        glyphGUIPanel.setPreferredSize(new java.awt.Dimension(220, 400));
         glyphGUIPanel.setLayout(new java.awt.BorderLayout());
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;

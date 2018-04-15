@@ -55,6 +55,14 @@ public class OpenAppearance extends Appearance
      */
     public OpenAppearance()
     {
+        setMaterial(new OpenMaterial());
+        setTransparencyAttributes(new OpenTransparencyAttributes());
+        setLineAttributes(new OpenLineAttributes());
+        setPointAttributes(new OpenPointAttributes());
+        setPolygonAttributes(new OpenPolygonAttributes());
+        setColoringAttributes(new OpenColoringAttributes());
+        setTextureAttributes(new TextureAttributes());
+        setMaterial(new OpenMaterial());
         setCapability(Appearance.ALLOW_LINE_ATTRIBUTES_READ);
         setCapability(Appearance.ALLOW_LINE_ATTRIBUTES_WRITE);
         setCapability(Appearance.ALLOW_TRANSPARENCY_ATTRIBUTES_WRITE);
@@ -70,13 +78,6 @@ public class OpenAppearance extends Appearance
         setCapability(Appearance.ALLOW_TEXTURE_READ);
         setCapability(Appearance.ALLOW_TEXTURE_WRITE);
         setCapability(Appearance.ALLOW_POLYGON_ATTRIBUTES_WRITE);
-        setMaterial(new OpenMaterial());
-        setTransparencyAttributes(new OpenTransparencyAttributes());
-        setLineAttributes(new OpenLineAttributes());
-        setPointAttributes(new OpenPointAttributes());
-        setPolygonAttributes(new OpenPolygonAttributes());
-        setColoringAttributes(new OpenColoringAttributes());
-        setTextureAttributes(new TextureAttributes());
         setCapability(Appearance.ALLOW_TEXTURE_ATTRIBUTES_READ);
         setCapability(Appearance.ALLOW_TEXTURE_ATTRIBUTES_WRITE);
     }

@@ -1058,7 +1058,7 @@ public class ColorMapper
                                          int start, int end, int tStart, 
                                          Color3f col, byte[] colors)
     {
-        ComponentColorMap cMap = dataMappingParams.getColorMap0();
+              ComponentColorMap cMap = dataMappingParams.getColorMap0();
         ColorComponentParams modParams = null;
         switch (dataMappingParams.getColorMapModification()) {
         case DataMappingParams.SAT_MAP_MODIFICATION:

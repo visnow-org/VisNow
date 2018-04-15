@@ -122,6 +122,7 @@ public class GeometryObject implements GeometryParent, Comparable
     protected RenderingParams renderingParams = new RenderingParams(this);
     protected DataMappingParams dataMappingParams = null;
     protected OpenAppearance appearance = null;
+    
     protected OpenAppearance lineAppearance = null;
     protected RenderingWindowInterface renderingWindow = null;
     protected RenderWindowListeningModule creator = null;
