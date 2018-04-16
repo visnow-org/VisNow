@@ -125,16 +125,18 @@ public class LineSlice extends OutFieldVisualizationModule
                     continue;
                 TimeData timeData = data.getTimeData();
                 int veclen = data.getVectorLength();
-                DataArray outDa = DataArray.create(data.getType(), n, veclen, data.getName(), data.getUnit(), data.getUserData());
+                DataArray outDa = DataArray.create(data.getType(), n, veclen, 
+                                                   data.getName(), data.getUnit(), 
+                                                   data.getUserData());
                 for (int iStep = 0; iStep < timeData.getNSteps(); iStep++) {
-                    LargeArray inBData = timeData.getValue(timeData.getTime(iStep));
-                    LargeArray outBData = LargeArrayUtils.create(inBData.getType(), n * veclen, false);
+                    LargeArray inData = timeData.getValue(timeData.getTime(iStep));
+                    LargeArray outData = LargeArrayUtils.create(inData.getType(), n * veclen, false);
                     for (long i = 0, j = start; i < n; i++, j += step) {
                         for (int k = 0; k < veclen; k++) {
-                            outBData.set(i * veclen + k, inBData.get(j * veclen + k));
+                            outData.set(i * veclen + k, inData.get(j * veclen + k));
                         }
                     }
-                    outDa.addRawArray(outBData, timeData.getTime(iStep));
+                    outDa.addRawArray(outData, timeData.getTime(iStep));
                 }
 
                 if (outDa != null) {
