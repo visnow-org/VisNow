@@ -604,8 +604,8 @@ public class RegularField3DGeometry extends RegularFieldGeometry
             orientation = det > 0;
         }
         for (int i = 0; i < 3; i++) {
-            faceFields[i][0] = SliceRegularField.sliceField(regularField, i, 0);
-            faceFields[i][1] = SliceRegularField.sliceField(regularField, i, dims[i] - 1);
+            faceFields[i][0] = SliceRegularField.sliceField(regularField, i, 0, true);
+            faceFields[i][1] = SliceRegularField.sliceField(regularField, i, dims[i] - 1, true);
             if (content3DParams.getDataMap() != RegularField3DParams.SLICE) {
                 faceFields[i][0].removeComponents();
                 faceFields[i][1].removeComponents();

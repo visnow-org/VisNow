@@ -77,7 +77,7 @@ public class RegularFieldSlice extends OutFieldVisualizationModule
             public void parameterChanged(String name)
             {
                 if (parameters.get(ADJUSTING)) {
-                    SliceRegularField.sliceUpdate(inField, parameters.get(SELECTED_AXIS), parameters.get(SLICE_INDEX), outRegularField);
+                    SliceRegularField.sliceUpdate(inField, parameters.get(SELECTED_AXIS), parameters.get(SLICE_INDEX), !parameters.get(RECALCULATE_MIN_MAX), outRegularField);
                     updateMinMax();
                     regularFieldGeometry.updateDataMap();
                     regularFieldGeometry.updateCoords();
@@ -165,7 +165,7 @@ public class RegularFieldSlice extends OutFieldVisualizationModule
             notifyGUIs(p, isFromVNA() || isDifferentField, false);
 
             int axis = parameters.get(SELECTED_AXIS);
-            outField = outRegularField = SliceRegularField.sliceField(inField, axis, parameters.get(SLICE_INDEX));
+            outField = outRegularField = SliceRegularField.sliceField(inField, axis, parameters.get(SLICE_INDEX), parameters.get(RECALCULATE_MIN_MAX));
             outField.setName(inField.getName());
             updateMinMax();
             setOutputValue("outField", new VNRegularField(outRegularField));

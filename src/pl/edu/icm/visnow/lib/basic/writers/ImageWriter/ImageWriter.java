@@ -387,7 +387,7 @@ public class ImageWriter extends OutFieldVisualizationModule
         if (dims.length == 3 && sliceAxis != 2) {
             RegularField[] rf = new RegularField[n];
             for (int s = 0; s < n; s++) {
-                rf[s] = SliceRegularField.sliceField(field, sliceAxis, s);
+                rf[s] = SliceRegularField.sliceField(field, sliceAxis, s, true);
                 for (int t = 0; t < ts; t++) {
                     rf[s].setCurrentTime(timeMoments[t]);
                     colors = ColorMapper.map(rf[s], mappingParams, colors);

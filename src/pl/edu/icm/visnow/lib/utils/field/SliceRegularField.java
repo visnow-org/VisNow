@@ -101,7 +101,7 @@ public class SliceRegularField
             }
             outField.setAffine(outAffine);
         } else {
-            outField.setCoords(inField.getCoords().get2DSlice(inField.getLDims(), axis, (long)slice, 3));
+            outField.setCoords(inField.getCoords().get2DSlice(inField.getLDims(), axis, (long) slice, 3));
         }
         outField.setPreferredExtents(inField.getPreferredExtents(), inField.getPreferredPhysicalExtents());
     }
@@ -110,10 +110,12 @@ public class SliceRegularField
      * @param inField
      * @param axis
      * @param slice
+     * @param copyPreferedRanges
      * @param outField
+     *
      * @return false if slice is empty (empty outField should be set)
      */
-    public static boolean sliceUpdate(RegularField inField, int axis, int slice, RegularField outField)
+    public static boolean sliceUpdate(RegularField inField, int axis, int slice, boolean copyPreferedRanges, RegularField outField)
     {
         if (inField == null || inField.getDims() == null || inField.getDims().length != 3 ||
             axis < 0 || axis >= 3 ||
@@ -148,7 +150,9 @@ public class SliceRegularField
         for (int n = 0; n < inField.getNComponents(); n++) {
             DataArray inDataArr = inField.getComponent(n);
             DataArray outDataArr = inDataArr.get2DSlice(dims, axis, slice);
-            outDataArr.setPreferredRanges(inDataArr.getPreferredMinValue(), inDataArr.getPreferredMaxValue(), inDataArr.getPreferredPhysMinValue(), inDataArr.getPreferredPhysMaxValue());
+            if (copyPreferedRanges) {
+                outDataArr.setPreferredRanges(inDataArr.getPreferredMinValue(), inDataArr.getPreferredMaxValue(), inDataArr.getPreferredPhysMinValue(), inDataArr.getPreferredPhysMaxValue());
+            }
             outDataArr.setCurrentTime(inField.getCurrentTime());
             outField.setComponent(outDataArr, n);
         }
@@ -156,7 +160,7 @@ public class SliceRegularField
         return true;
     }
 
-    public static RegularField sliceField(RegularField inField, int axis, int slice)
+    public static RegularField sliceField(RegularField inField, int axis, int slice, boolean copyPreferedRanges)
     {
         if (inField == null || inField.getDims() == null || inField.getDims().length != 3 ||
             axis < 0 || axis >= 3 ||
@@ -175,7 +179,7 @@ public class SliceRegularField
             outDims[1] = dims[1];
         }
         RegularField outField = new RegularField(outDims);
-        sliceUpdate(inField, axis, slice, outField);
+        sliceUpdate(inField, axis, slice, !copyPreferedRanges, outField);
         outField.setCurrentTime(inField.getCurrentTime());
         return outField;
     }
