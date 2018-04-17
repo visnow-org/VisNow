@@ -261,8 +261,8 @@ public class ColormapLegend extends Geometry2D
             low = clow;
             up = cup;
         } else {
-            low = Float.MAX_VALUE;
-            up = -clow;
+            low = clow;
+            up = cup;
             for (int i = 0; i < thrTable.length; i++) {
                 if (up < thrTable[i])
                     up = thrTable[i];
