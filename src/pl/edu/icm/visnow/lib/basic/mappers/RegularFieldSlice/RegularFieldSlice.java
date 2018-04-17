@@ -40,7 +40,6 @@
 package pl.edu.icm.visnow.lib.basic.mappers.RegularFieldSlice;
 
 import java.util.Arrays;
-import javax.swing.JPanel;
 import org.apache.log4j.Logger;
 import pl.edu.icm.jscic.RegularField;
 import pl.edu.icm.visnow.engine.core.InputEgg;
@@ -165,7 +164,7 @@ public class RegularFieldSlice extends OutFieldVisualizationModule
             notifyGUIs(p, isFromVNA() || isDifferentField, false);
 
             int axis = parameters.get(SELECTED_AXIS);
-            outField = outRegularField = SliceRegularField.sliceField(inField, axis, parameters.get(SLICE_INDEX), parameters.get(RECALCULATE_MIN_MAX));
+            outField = outRegularField = SliceRegularField.sliceField(inField, axis, parameters.get(SLICE_INDEX), !parameters.get(RECALCULATE_MIN_MAX));
             outField.setName(inField.getName());
             updateMinMax();
             setOutputValue("outField", new VNRegularField(outRegularField));
