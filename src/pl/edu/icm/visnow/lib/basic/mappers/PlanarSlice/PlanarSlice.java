@@ -189,11 +189,13 @@ public class PlanarSlice extends OutFieldVisualizationModule
                 startAction();
                 break;
             case DEL_SLICE_STRING:
-                slicesDisplay.removeDisplay(pickedSlice);
-                updateValueRanges();
-                updateAddCapability();
-                pickedSlice = null;
-                startAction();
+                if (pickedSlice != null) {
+                    slicesDisplay.removeDisplay(pickedSlice);
+                    updateValueRanges();
+                    updateAddCapability();
+                    pickedSlice = null;
+                    startAction();
+                }
                 break;
             case CENTER_SLICE_STRING:
                 if (currentProbe == geometricProbe)
@@ -257,6 +259,12 @@ public class PlanarSlice extends OutFieldVisualizationModule
                 if (outObj.getRenderingWindow() != null)
                     outObj.getRenderingWindow().refresh();
                 break;
+            case SLICE_TITLE_STRING:
+                if (pickedSlice != null)
+                    pickedSlice.setTitle(parameters.get(SLICE_TITLE));
+                break;
+            case TITLE_SIZE_STRING:
+                slicesDisplay.setTitleFontSize(parameters.get(TITLE_SIZE));
             default:
             }
             computeUI.enableRemoveGraph(pickedSlice != null);
@@ -340,9 +348,11 @@ public class PlanarSlice extends OutFieldVisualizationModule
             new Parameter<>(SLICE_POSITION, RIGHT),
             new Parameter<>(POINTER_LINE, true),
             new Parameter<>(TIME, 0.f),
+            new Parameter<>(TITLE_SIZE, .02f),
             new Parameter<>(SHOW_ISOLINES, false),
             new Parameter<>(ISO_COMPONENT, isoComponent),
             new Parameter<>(ISO_THRESHOLDS, new float[]{}),
+            new Parameter<>(SLICE_TITLE, ""),
         };
     }
     
@@ -363,9 +373,11 @@ public class PlanarSlice extends OutFieldVisualizationModule
             parameters.set(SLICE_BANNERS_SCALE, 1.f);
             parameters.set(POINTER_LINE, true);
             parameters.set(TIME, 0.f);
+            parameters.set(TITLE_SIZE, .02f);
             parameters.set(SHOW_ISOLINES, false);
             parameters.set(ISO_COMPONENT, isoComponent);
             parameters.set(ISO_THRESHOLDS, new float[]{});
+            parameters.set(SLICE_TITLE, "");
         }
         parameters.setParameterActive(true);
     }

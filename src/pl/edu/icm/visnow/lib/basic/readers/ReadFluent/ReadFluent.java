@@ -48,8 +48,6 @@ import pl.edu.icm.visnow.engine.core.OutputEgg;
 import pl.edu.icm.visnow.engine.core.Parameter;
 import pl.edu.icm.visnow.engine.core.ParameterChangeListener;
 import pl.edu.icm.visnow.engine.core.Parameters;
-import pl.edu.icm.visnow.geometries.parameters.PresentationParams;
-import pl.edu.icm.visnow.geometries.parameters.RenderingParams;
 import pl.edu.icm.visnow.gui.events.FloatValueModificationEvent;
 import pl.edu.icm.visnow.gui.events.FloatValueModificationListener;
 import pl.edu.icm.visnow.lib.templates.visualization.modules.OutFieldVisualizationModule;

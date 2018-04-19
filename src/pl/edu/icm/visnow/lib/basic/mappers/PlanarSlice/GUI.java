@@ -89,6 +89,10 @@ public class GUI extends javax.swing.JPanel
         sliceRemoveButton = new javax.swing.JButton();
         slicesClearButton = new javax.swing.JButton();
         addAreaButton = new javax.swing.JButton();
+        currentGraphTitleField = new javax.swing.JTextField();
+        jPanel3 = new javax.swing.JPanel();
+        jLabel5 = new javax.swing.JLabel();
+        fontSizeSlider = new javax.swing.JSlider();
         planeSlicesPanel = new javax.swing.JPanel();
         sliceBannersScaleSlider = new javax.swing.JSlider();
         positionCombo = new javax.swing.JComboBox<>();
@@ -184,6 +188,52 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         gridBagConstraints.weightx = 1.0;
         jPanel5.add(addAreaButton, gridBagConstraints);
+
+        currentGraphTitleField.setFont(new java.awt.Font("Dialog", 0, 14)); // NOI18N
+        currentGraphTitleField.setBorder(javax.swing.BorderFactory.createTitledBorder("current slice title"));
+        currentGraphTitleField.setMinimumSize(new java.awt.Dimension(10, 40));
+        currentGraphTitleField.setPreferredSize(new java.awt.Dimension(10, 45));
+        currentGraphTitleField.addActionListener(new java.awt.event.ActionListener()
+        {
+            public void actionPerformed(java.awt.event.ActionEvent evt)
+            {
+                currentGraphTitleFieldActionPerformed(evt);
+            }
+        });
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 2;
+        gridBagConstraints.gridwidth = 2;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        gridBagConstraints.weightx = 1.0;
+        jPanel5.add(currentGraphTitleField, gridBagConstraints);
+
+        jLabel5.setText("font size"); // NOI18N
+        jPanel3.add(jLabel5);
+
+        fontSizeSlider.setFont(new java.awt.Font("Dialog", 0, 10)); // NOI18N
+        fontSizeSlider.setMajorTickSpacing(5);
+        fontSizeSlider.setMaximum(-30);
+        fontSizeSlider.setMinimum(-70);
+        fontSizeSlider.setPaintTicks(true);
+        fontSizeSlider.setValue(-50);
+        fontSizeSlider.setMinimumSize(new java.awt.Dimension(100, 30));
+        fontSizeSlider.setPreferredSize(new java.awt.Dimension(200, 30));
+        fontSizeSlider.addChangeListener(new javax.swing.event.ChangeListener()
+        {
+            public void stateChanged(javax.swing.event.ChangeEvent evt)
+            {
+                fontSizeSliderStateChanged(evt);
+            }
+        });
+        jPanel3.add(fontSizeSlider);
+
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 3;
+        gridBagConstraints.gridwidth = 2;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
+        jPanel5.add(jPanel3, gridBagConstraints);
 
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
@@ -527,6 +577,20 @@ public class GUI extends javax.swing.JPanel
         parameters.set(ADD_SLICE, true);
     }//GEN-LAST:event_addAreaButtonActionPerformed
 
+    private void currentGraphTitleFieldActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_currentGraphTitleFieldActionPerformed
+    {//GEN-HEADEREND:event_currentGraphTitleFieldActionPerformed
+        parameters.set(SLICE_TITLE,currentGraphTitleField.getText());
+    }//GEN-LAST:event_currentGraphTitleFieldActionPerformed
+
+    private void fontSizeSliderStateChanged(javax.swing.event.ChangeEvent evt)//GEN-FIRST:event_fontSizeSliderStateChanged
+    {//GEN-HEADEREND:event_fontSizeSliderStateChanged
+        if (parameters != null && !fontSizeSlider.getValueIsAdjusting())
+        {
+            double f = fontSizeSlider.getValue() / 30.;
+            parameters.set(TITLE_SIZE, (float)Math.pow(10, f));
+        }
+    }//GEN-LAST:event_fontSizeSliderStateChanged
+
     public void setProbePanels(JPanel geomPanel, JPanel indexPanel)
     {
         parameters.setActive(false);
@@ -607,7 +671,9 @@ public class GUI extends javax.swing.JPanel
     private javax.swing.ButtonGroup buttonGroup3;
     private javax.swing.ButtonGroup buttonGroup4;
     private javax.swing.JButton centerGlyphButton;
+    private javax.swing.JTextField currentGraphTitleField;
     private javax.swing.Box.Filler filler1;
+    private javax.swing.JSlider fontSizeSlider;
     private javax.swing.JPanel geomProbePanel;
     private javax.swing.JRadioButton geomProbeSelector;
     private javax.swing.JPanel glyphControlPanel;
@@ -618,8 +684,10 @@ public class GUI extends javax.swing.JPanel
     private pl.edu.icm.visnow.gui.widgets.IntervalCombo isolinesIntervalCombo;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel4;
+    private javax.swing.JLabel jLabel5;
     private javax.swing.JPanel jPanel1;
     private javax.swing.JPanel jPanel2;
+    private javax.swing.JPanel jPanel3;
     private javax.swing.JPanel jPanel5;
     private javax.swing.JButton orderSlicesButton;
     private javax.swing.JPanel planeSlicesPanel;

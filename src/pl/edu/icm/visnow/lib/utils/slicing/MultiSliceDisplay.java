@@ -210,6 +210,13 @@ public class MultiSliceDisplay extends MultiDisplay
         this.pointerLine = pointerLine;
     }
     
+    public void setTitleFontSize(float s)
+    {
+        relativeFontHeight = s;
+        for (ProbeDisplay display : displays) 
+            display.setTitleFontSize(relativeFontHeight);
+    }
+    
     public void updateDataMaps()
     { 
         for (ProbeDisplay probeDisplay : displays) 
@@ -227,6 +234,7 @@ public class MultiSliceDisplay extends MultiDisplay
     {   
         windowWidth = width;
         windowHeight = height;
+        int fontSize = (int)(relativeFontHeight * height);
         int wtot = 0, htot = 0;
         int n = displays.size();
         for (ProbeDisplay probeDisplay : displays) {
@@ -241,7 +249,7 @@ public class MultiSliceDisplay extends MultiDisplay
             s0 = 1;
         s0 *= slice2DScale;
         ltw.update();
-        int ix = 10, iy = 10, index = 0;
+        int ix = 10, iy = 10 + fontSize, index = 0;
         for (ProbeDisplay probeDisplay : displays) {
             SliceDisplay slice = (SliceDisplay)probeDisplay;
             slice.updateScreenCoords(ltw);
@@ -255,11 +263,11 @@ public class MultiSliceDisplay extends MultiDisplay
                 break;
             case RIGHT:
                 slice.drawOnMargin(gr, ltw, width, height, s0, index, width - w - 10, iy + h, slice.getTitle());
-                iy += h + 10;
+                iy += h + 10 + fontSize;
                 break;
             case LEFT:
                 slice.drawOnMargin(gr, ltw, width, height, s0, index, 10, iy + h, slice.getTitle());
-                iy += h + 10;
+                iy += h + 10 + fontSize;
                 break;
             case BOTTOM:
                 slice.drawOnMargin(gr, ltw, width, height, s0, index, ix, height - 10, slice.getTitle());

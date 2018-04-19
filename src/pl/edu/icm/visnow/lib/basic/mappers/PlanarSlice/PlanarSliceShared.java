@@ -61,6 +61,8 @@ public class PlanarSliceShared
     public static final String POINTER_LINE_STRING = "pointer line";
     public static final String ORDER_SLICES_STRING = "order slices";
     public static final String SHOW_SLICES_STRING = "show slices";
+    public static final String SLICE_TITLE_STRING = "slice title";
+    public static final String TITLE_SIZE_STRING = "font size";
     public static final String TIME_STRING = "time";
     public static final String SHOW_ISO_STRING = "show isolines";
     public static final String ISO_COMPONENT_STRING = "isolines component";
@@ -79,7 +81,9 @@ public class PlanarSliceShared
     static final ParameterName<Boolean>              POINTER_LINE = new ParameterName(POINTER_LINE_STRING);
     static final ParameterName<Boolean>              SHOW_SLICES = new ParameterName(SHOW_SLICES_STRING);
     static final ParameterName<Float>                TIME = new ParameterName(TIME_STRING);
+    static final ParameterName<Float>                TITLE_SIZE = new ParameterName(TITLE_SIZE_STRING);
     static final ParameterName<Boolean>              SHOW_ISOLINES = new ParameterName(SHOW_ISO_STRING);
     static final ParameterName<ComponentFeature>     ISO_COMPONENT = new ParameterName(ISO_COMPONENT_STRING);
     static final ParameterName<float[]>              ISO_THRESHOLDS = new ParameterName(ISO_THRESHOLDS_STRING);
+    static final ParameterName<String>               SLICE_TITLE = new ParameterName(SLICE_TITLE_STRING);
 }

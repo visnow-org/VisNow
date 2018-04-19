@@ -392,7 +392,7 @@ public class Isolines extends OutFieldVisualizationModule
             irregularFieldGeometry.getCellSetGeometry(0).getDataMappingParams().addRenderEventListener(renderEventListener);
             irregularFieldGeometry.getCellSetGeometry(0).getParams().getRenderingParams().removeRenderEventListener(renderEventListener);
             irregularFieldGeometry.getCellSetGeometry(0).getParams().getRenderingParams().addRenderEventListener(renderEventListener);
-            irregularFieldGeometry.getColormapLegend(0).setThrTable(params.getThresholds());
+            irregularFieldGeometry.getColormapLegend(0).setThrTable(params.getThresholds(), params.getComponent());
             GeometryObject2DStruct isolinesStruct = new GeometryObject2DStruct(out2D);
             irregularFieldGeometry.getGeometryObj2DStruct().removeAllChildren();
             irregularFieldGeometry.getGeometryObj2DStruct().addChild(isolinesStruct);

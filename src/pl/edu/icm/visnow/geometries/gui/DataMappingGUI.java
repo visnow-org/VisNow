@@ -220,7 +220,9 @@ public class DataMappingGUI extends javax.swing.JPanel
         blendingTypeComboBox.setEnabled(enabled);
         blendingAlphaRatioLabel.setEnabled(enabled);
         blendingAlphaRatioSlider.setEnabled(enabled);
+        blendingAlphaMapPanel.setVisible(enabled);
         blendingAlphaMapPanel.setEnabled(enabled);
+        blendingSBColorComponentPanel.setVisible(enabled);
         blendingSBColorComponentPanel.setEnabled(enabled);
     }
 

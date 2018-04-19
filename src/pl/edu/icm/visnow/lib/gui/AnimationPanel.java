@@ -733,7 +733,8 @@ public class AnimationPanel extends javax.swing.JPanel
 
     /**
      * Sets fields related to the time range
-     * in a way that low=min and high=max
+     * in a way that low=min and high=max.
+     * The number of frames needs to be set before calling this function.
      * <p>
      * @param tMin minimum value
      * @param tMax maximum value
@@ -747,7 +748,8 @@ public class AnimationPanel extends javax.swing.JPanel
     }
 
     /**
-     * Sets fields related to the time range
+     * Sets fields related to the time range. 
+     * The number of frames needs to be set before calling this function.
      * <p>
      * @param tMin  minimum value
      * @param tMax  maximum value

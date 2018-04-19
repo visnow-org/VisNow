@@ -441,6 +441,13 @@ public class SliceDisplay extends ProbeDisplay
         this.bgr = bgr;
     }
     
+    boolean isDark(Color c)
+    {
+        float[] v = new float[3];
+        c.getRGBColorComponents(v);
+        return 0.299 * v[0] + 0.587 * v[1] + 0.114 * v[2] < .5;
+    }
+    
     public void setTooltipLocation(int ix, int iy)
     {
         tooltipIx = ix;
@@ -466,6 +473,7 @@ public class SliceDisplay extends ProbeDisplay
     {
         this.height = height;
         this.width  = width;
+        gr.setColor(bgr);
         gr.setTransform(new AffineTransform());
         int w = (int)(probeScale * sliceImage.getWidth());
         int h = (int)(probeScale * sliceImage.getHeight());
@@ -565,7 +573,11 @@ public class SliceDisplay extends ProbeDisplay
     {
         int w = (int)(scale * sliceImage.getWidth());
         int h = (int)(scale * sliceImage.getHeight());
+        gr.setFont(new java.awt.Font("Dialog", 0, (int)(height * titleFontSize)));
+        gr.setColor(isDark(bgr) ? Color.LIGHT_GRAY : Color.DARK_GRAY);
         gr.setStroke(new BasicStroke(2));
+        if (title != null && !title.isEmpty())
+            gr.drawString(title, ix, iy + height * titleFontSize);
         gr.setColor(selected ? Color.RED : new Color(.6f, .6f, .8f));
         if (pointerLine)
             switch (probesPosition) {
