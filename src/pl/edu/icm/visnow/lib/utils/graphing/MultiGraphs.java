@@ -111,22 +111,28 @@ public class MultiGraphs extends MultiDisplay
     {   
         windowWidth  = width;
         windowHeight = height;
+        int vMargin = (int)(height * relMargin);
+        int hMargin = (int)(width * relMargin);
+        boolean vertical = graphParams.vertical();
         if (displays == null || displays.isEmpty())
             return;
         ltw.update();
         GraphWorld graphWorld = ((GraphDisplay)displays.get(0)).getGraphWorld();
-        graphWorld.setDrawLegend(true);
-        graphWorld.setDrawXLegend(true);
         graphWorld.prepareGraph(gr, width, height);
         graphAreaWidth  = graphWorld.getGraphAreaWidth();
         graphAreaHeight = graphWorld.getGraphAreaHeight();
+        
+        int[] vLegendDims = graphWorld.computeLegendArea(true);
+        int[] hLegendDims = graphWorld.computeLegendArea(false);
         if (probesPosition == AT_POINT)
             for (int i = 0; i < displays.size(); i++) {
                 GraphDisplay graph = (GraphDisplay)displays.get(i);
-                graph.getGraphWorld().setDrawLegend(i == 0);
-                graph.getGraphWorld().setDrawXLegend(i == 0);
+                GraphWorld world = graph.getGraphWorld();
+                world.setDrawArgLegend(i == 0);
+                world.setDrawLegendParams(i == 0 ? (int)(graphParams.getLegendXPosition() * (width  - hLegendDims[0])) : -1, 
+                                          i == 0 ? (int)(graphParams.getLegendYPosition() * (height - hLegendDims[1] - vMargin -10)) : -1, false);
                 graph.updateScreenCoords(ltw);
-                graph.draw(gr, ltw, width, height);                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         
+                graph.draw(gr, ltw, width, height, graph.getTitle());                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         
             }
         else {
             xSort = probesPosition == TOP || probesPosition == BOTTOM;
@@ -138,66 +144,66 @@ public class MultiGraphs extends MultiDisplay
             Collections.sort(displays);
             switch (probesPosition) {
             case TOP:
-                currentXPosition = (int)(width * relMargin);
-                currentYPosition = graphAreaHeight + (int)(height * relMargin);
+                currentXPosition = hMargin;
+                if (!vertical)
+                    currentXPosition += vLegendDims[0] + graphWorld.getLeftMargin();
+                currentYPosition = graphAreaHeight + vMargin;
                 break;
             case BOTTOM:
-                currentXPosition = (int)(width * relMargin);
-                currentYPosition = height -  (int)(height * relMargin);
+                currentXPosition = hMargin;
+                currentYPosition = height - vMargin - graphWorld.getBottomMargin();
                 break;
             case LEFT:
-                currentXPosition = (int)(width * relMargin);
-                currentYPosition = graphAreaHeight + (int)(height * relMargin);
+                currentXPosition = hMargin;
+                currentYPosition = graphAreaHeight + vMargin;
+                if (!vertical)
+                    currentYPosition += hLegendDims[1];
                 break;
             case RIGHT:
-                currentXPosition = width - graphAreaWidth;
-                currentYPosition = graphAreaHeight + (int)(height * relMargin);
+                currentXPosition = width - graphAreaWidth - hMargin;
+                currentYPosition = graphAreaHeight + vMargin;
+                if (!vertical)
+                    currentYPosition += hLegendDims[1];
                 break;
             }
             for (int i = 0; i < displays.size(); i++) {
                 GraphDisplay display = (GraphDisplay)displays.get(i); 
                 graphWorld = display.getGraphWorld();
+                graphWorld.setDrawArgLegend(vertical ? i == 0 : i == displays.size() - 1);
+                graphWorld.setDrawLegendParams(-1, -1, false);
                 int ix = currentXPosition + gap / 2;
                 int iy = currentYPosition + gap / 2;
                 switch (probesPosition) {
                 case TOP:
-                    graphWorld.setDrawLegend(i == 0 && !graphParams.vertical() ||
-                                             i == displays.size() - 1 && graphParams.vertical());
-                    graphWorld.setDrawXLegend(i == displays.size() - 1 && !graphParams.vertical() ||
-                                              i == 0 && graphParams.vertical());
-                    graphWorld.prepareGraph(gr, width, height);
+                    if (vertical && i == displays.size() - 1) 
+                        graphWorld.setDrawLegendParams(ix + graphWorld.getGraphAreaWidth() + 10, iy - vLegendDims[1], false);
+                    if (!vertical && i == 0) 
+                        graphWorld.setDrawLegendParams(hMargin, vMargin, true);
                     currentXPosition += graphWorld.getGraphAreaWidth() + gap;
                     break;
                 case BOTTOM:
-                    graphWorld.setDrawLegend(i == 0 && !graphParams.vertical() ||
-                                             i == displays.size() - 1 && graphParams.vertical());
-                    graphWorld.setDrawXLegend(i == displays.size() - 1 && !graphParams.vertical() ||
-                                              i == 0 && graphParams.vertical());
-                    graphWorld.prepareGraph(gr, width, height);
-                    currentXPosition += graphWorld.getGraphAreaWidth() + gap;
+                    if (vertical && i == displays.size() - 1) 
+                        graphWorld.setDrawLegendParams(ix + graphAreaWidth, iy - vLegendDims[1], true);
+                    if (!vertical && i == 0) 
+                        graphWorld.setDrawLegendParams(ix, height - graphAreaHeight - vMargin - hLegendDims[1], false);
+                    currentXPosition += graphAreaWidth + gap;
                     break;
                 case LEFT:
-                    graphWorld.setDrawLegend(i == 0 && !graphParams.vertical() ||
-                                             i == displays.size() - 1 && graphParams.vertical());
-                    graphWorld.setDrawXLegend(i == 0 && graphParams.vertical() ||
-                                              i == displays.size() - 1 && !graphParams.vertical());
-                    graphWorld.prepareGraph(gr, width, height);
+                    if (vertical && i == displays.size() - 1)
+                        graphWorld.setDrawLegendParams(ix + graphAreaWidth - hLegendDims[0], iy + 10, false);
+                    if (!vertical && i == 0)
+                        graphWorld.setDrawLegendParams(ix, vMargin, false);
                     currentYPosition += graphWorld.getGraphAreaHeight() + gap;
-                    if (i == 0 && !graphParams.vertical())
-                        currentYPosition -= graphWorld.getGraphLegendArea()[1];
                     break;
                 case RIGHT:
-                    graphWorld.setDrawLegend(i == 0 && !graphParams.vertical() ||
-                                             i == displays.size() - 1 && graphParams.vertical());
-                    graphWorld.setDrawXLegend(i == 0 && graphParams.vertical() ||
-                                              i == displays.size() - 1 && !graphParams.vertical());
-                    graphWorld.prepareGraph(gr, width, height);
+                    if (vertical && i == displays.size() - 1)
+                        graphWorld.setDrawLegendParams(ix + graphAreaWidth - hLegendDims[0], iy + 10, false);
+                    if (!vertical && i == 0) 
+                        graphWorld.setDrawLegendParams(ix, vMargin, false);
                     currentYPosition += graphWorld.getGraphAreaHeight() + gap;
-                    if (i == 0 && !graphParams.vertical())
-                        currentYPosition -= graphWorld.getGraphLegendArea()[1];
                     break;
                 }
-                display.drawOnMargin(gr, ltw, width, height, 1f, i, ix, iy); 
+                display.drawOnMargin(gr, ltw, width, height, 1f, i, ix, iy, display.getTitle()); 
             }
         }
     }

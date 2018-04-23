@@ -79,7 +79,8 @@ public class GraphParams extends Parameters
     public static final String DRAW_FRAME = "draw frame";
     public static final String FILL_RECT = "fill rectangle";
     public static final String WINDOW_BGR_COLOR = "window background color";
-    public static final String USER_BGR_COLOR = "background color";
+    public static final String USER_BGR_COLOR = "user background color";
+    public static final String EFFECTIVE_BGR_COLOR = "effective background color";
     public static final String BGR_TRANSP = "background transparency";
     public static final String AUTO_BACKGROUND = "background color from window";
     public static final String UPDATE_ORIGIN = "update origin";
@@ -99,7 +100,7 @@ public class GraphParams extends Parameters
         new ParameterEgg<Float>(X_POS,                 ParameterType.dependent, DEFAULT_X),
         new ParameterEgg<Float>(Y_POS,                 ParameterType.dependent, DEFAULT_Y),
         new ParameterEgg<Float>(LEGEND_X_POS,          ParameterType.dependent, 1f),
-        new ParameterEgg<Float>(LEGEND_Y_POS,          ParameterType.dependent, .01f),
+        new ParameterEgg<Float>(LEGEND_Y_POS,          ParameterType.dependent, 1f),
         new ParameterEgg<Float>(GRAPH_WIDTH,           ParameterType.dependent, DEFAULT_WIDTH),
         new ParameterEgg<Float>(GRAPH_HEIGHT,          ParameterType.dependent, DEFAULT_HEIGHT),
         new ParameterEgg<Color>(COLOR,                 ParameterType.independent, Color.WHITE),
@@ -304,7 +305,8 @@ public class GraphParams extends Parameters
     public void setUserBgrColor(Color color)
     {
         setValue(USER_BGR_COLOR, color);
-        fireParameterChanged(COLOR);
+        updateEffectiveBgrColor();
+        fireParameterChanged(EFFECTIVE_BGR_COLOR);
     }
 
     public Color getWindowBgrColor()
@@ -315,7 +317,8 @@ public class GraphParams extends Parameters
     public void setWindowBgrColor(Color color)
     {
         setValue(WINDOW_BGR_COLOR, color);
-        fireParameterChanged(COLOR);
+        updateEffectiveBgrColor();
+        fireParameterChanged(EFFECTIVE_BGR_COLOR);
     }
 
     public Float getBgrTransparency()
@@ -326,7 +329,8 @@ public class GraphParams extends Parameters
     public void setBgrTransparency(float val)
     {
         setValue(BGR_TRANSP, val);
-        fireStateChanged();
+        updateEffectiveBgrColor();
+        fireParameterChanged(EFFECTIVE_BGR_COLOR);
     }
 
     public boolean isAutoBgr()
@@ -337,9 +341,48 @@ public class GraphParams extends Parameters
     public void setAutoBgr(boolean cl)
     {
         setValue(AUTO_BACKGROUND, cl);
-        fireParameterChanged(AUTO_BACKGROUND);
+        updateEffectiveBgrColor();
+        fireParameterChanged(EFFECTIVE_BGR_COLOR);
     }
 
+    public boolean fillRect()
+    {
+        boolean r = (Boolean) getValue(FILL_RECT);
+        return r;
+    }
+
+    public void setFillRect(boolean r)
+    {
+        setValue(FILL_RECT, r);
+        updateEffectiveBgrColor();
+        fireParameterChanged(EFFECTIVE_BGR_COLOR);
+    }
+    
+    private Color effectiweBgrColor = Color.BLACK;
+    
+    private void updateEffectiveBgrColor()
+    {
+        if (isAutoBgr() || !fillRect())
+            effectiweBgrColor = getWindowBgrColor();
+        else {
+            float[] windowBgr = new float[3];
+            getWindowBgrColor().getRGBColorComponents(windowBgr);
+            float[] userBgr   = new float[3];
+            getUserBgrColor().getRGBColorComponents(userBgr);
+            float t = getBgrTransparency();
+            effectiweBgrColor = 
+                    new Color(t * userBgr[0] + (1 - t) * windowBgr[0],
+                              t * userBgr[1] + (1 - t) * windowBgr[1],
+                              t * userBgr[2] + (1 - t) * windowBgr[2]);
+        }
+    }
+
+    public Color getEffectiweBgrColor()
+    {
+        return effectiweBgrColor;
+    }
+    
+    
     public DisplayedData[] getDisplayedData()
     {
         return (DisplayedData[]) getValue(DATA);
@@ -502,18 +545,6 @@ public class GraphParams extends Parameters
     }
 
 
-    public boolean fillRect()
-    {
-        boolean r = (Boolean) getValue(FILL_RECT);
-        return r;
-    }
-
-    public void setFillRect(boolean r)
-    {
-        setValue(FILL_RECT, r);
-        fireParameterChanged(FILL_RECT);
-    }
-    
     public boolean updateOrigin()
     {
         return (Boolean) getValue(UPDATE_ORIGIN);

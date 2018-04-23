@@ -59,6 +59,7 @@ public class LineProbeShared
     public static final String POINTER_LINE_STRING = "pointer line";
     public static final String PROBE_TYPE_STRING = "probe type";
     public static final String SELECTED_GRAPHS_STRING = "selected graphs";
+    public static final String GRAPH_TITLE_STRING = "graph title";
 
     static final ParameterName<Boolean>    SHOW_ACCUMULATED = new ParameterName(SHOW_ACCUMULATED_STRING);
     static final ParameterName<Boolean>    ADD_SLICE = new ParameterName(ADD_SLICE_STRING);
@@ -70,4 +71,5 @@ public class LineProbeShared
     static final ParameterName<Integer>    INIT_MARGIN = new ParameterName(INIT_MARGIN_STRING);
     static final ParameterName<Integer>    GAP = new ParameterName(GAP_STRING);
     static final ParameterName<boolean[]>  SELECTED_GRAPHS = new ParameterName(SELECTED_GRAPHS_STRING);
+    static final ParameterName<String>     GRAPH_TITLE = new ParameterName(GRAPH_TITLE_STRING);
 }

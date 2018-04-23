@@ -41,7 +41,6 @@
 package pl.edu.icm.visnow.geometries.interactiveGlyphs;
 
 import javax.media.j3d.GeometryArray;
-import javax.media.j3d.IndexedLineArray;
 import javax.media.j3d.IndexedQuadArray;
 import static pl.edu.icm.visnow.geometries.interactiveGlyphs.InteractiveGlyph.GlyphType.PLANE;
 import static pl.edu.icm.visnow.geometries.interactiveGlyphs.InteractiveGlyphParams.*;
@@ -65,9 +64,41 @@ public class PlaneGlyph extends Glyph
         reper = new Reper(params);
         type = PLANE;
         setName("plane glyph");
+        params.setRadiusSliderTitle("planar area dimension (in % of field size)");
         visibleWidgets = U_ROT_VIS   | V_ROT_VIS   | W_ROT_VIS |
                          U_TRANS_VIS | V_TRANS_VIS | W_TRANS_VIS | 
                          SCALE_VIS   | AXES_VIS;
+        params.setVisibleWidgets(visibleWidgets);
+        glyphVerts = new float[] {-1, -1, 0,
+                                   1, -1, 0,
+                                   1,  1, 0,
+                                  -1,  1, 0,
+                                   0,  0, 0,
+                                   0,  0, 1.5f};
+        glyphRects = new IndexedQuadArray(4, GeometryArray.COORDINATES, 4);
+        glyphRects.setCoordinateIndices(0, new int[] {0, 1, 2, 3});
+        glyphRects.setCapability(GeometryArray.ALLOW_COORDINATE_READ);
+        glyphRects.setCapability(GeometryArray.ALLOW_COORDINATE_WRITE);
+        glyphRects.setCoordinates(0, planeVerts);
+        surfShape.setAppearance(surfApp);
+        surfShape.addGeometry(glyphRects);
+        glyphGroup.addChild(surfShape);
+        currentColors = params.getCurrentColors();
+        addChild(reper);
+    }
+    
+    public PlaneGlyph(InteractiveGlyphParams params, boolean useRadius)
+    {
+        super(params, useRadius);
+        reper = new Reper(params);
+        type = PLANE;
+        setName("plane glyph");
+        visibleWidgets = useRadius ? U_ROT_VIS   | V_ROT_VIS   | W_ROT_VIS |
+                                     U_TRANS_VIS | V_TRANS_VIS | W_TRANS_VIS | 
+                                     SCALE_VIS   | AXES_VIS | RADIUS_VIS
+                                   : U_ROT_VIS   | V_ROT_VIS   | W_ROT_VIS |
+                                     U_TRANS_VIS | V_TRANS_VIS | W_TRANS_VIS | 
+                                     SCALE_VIS   | AXES_VIS;
         params.setVisibleWidgets(visibleWidgets);
         glyphVerts = new float[] {-1, -1, 0,
                                    1, -1, 0,
@@ -100,7 +131,10 @@ public class PlaneGlyph extends Glyph
             float c = params.center[i];
             float u = params.scale * params.u[i];
             float v = params.scale * params.v[i];
-            
+            if (useRadius) {
+                u = params.radius * params.u[i];
+                v = params.radius * params.v[i];
+            }
             planeVerts[i]      = c - u - v;
             planeVerts[3 + i]  = c + u - v;
             planeVerts[6 + i]  = c + u + v;
