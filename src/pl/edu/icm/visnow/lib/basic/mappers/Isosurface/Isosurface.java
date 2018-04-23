@@ -230,7 +230,9 @@ public class Isosurface extends OutFieldVisualizationModule
             outIrregularField.setPreferredExtents(inField.getPreferredExtents(), inField.getPreferredPhysicalExtents());
             outIrregularField.setName(inField.getName());
             prepareOutputGeometry();
-            irregularFieldGeometry.getColormapLegend(0).setThrTable(parameters.get(THRESHOLDS), 0);
+            irregularFieldGeometry.getColormapLegend(0).
+                                   setThrTable(parameters.get(THRESHOLDS), 
+                                               inField.getComponent(parameters.get(SELECTED_COMPONENT)).getName());
             if (updateRenderingParams) {
                 renderingParams.setDisplayMode(RenderingParams.SURFACE);
             }
