@@ -79,7 +79,7 @@ public class ColormapLegend extends Geometry2D
     protected String position;
     /**
      * An array of explicitly set values for range values (used in custom
-     * isolines values in VisNow Pro). If thrTable is not null, values from it
+     * isolines values in VisNow). If thrTable is not null, values from it
      * are used instead of values computed from range object (in such situation
      * range object is not used at all).
      */
