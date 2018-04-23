@@ -70,7 +70,6 @@ public class RegularInterpolation
     private int[] outDims;
     private float[][] outAffine = new float[4][3];
     private float[][] outInvAffine;
-    private float[][] transformedAffine = new float[4][3];
     private RegularField outRegularField;
     protected float[] inCoords = null;
     protected float[] recomputedCoords = null;
@@ -84,8 +83,9 @@ public class RegularInterpolation
     protected LogicLargeArray valid;
     protected FieldPosition[] result;
     private final int nThreads = VisNow.availableProcessors();
-
-    public RegularInterpolation(Field inField)
+    
+    
+    public RegularInterpolation(Field inField, float[][] inExt)
     {
         this.inField = inField;
         trueDim = inField.getTrueNSpace();
@@ -93,7 +93,6 @@ public class RegularInterpolation
             inCoords = inField.getCoords(0).getData();
             recomputedCoords = new float[trueDim * (int)inField.getNNodes()];
         }
-        float[][] inExt = inField.getExtents();
         boxVerts = new float[] {
             inExt[0][0], inExt[0][1], inExt[0][2], 
             inExt[1][0], inExt[0][1], inExt[0][2], 
@@ -105,13 +104,25 @@ public class RegularInterpolation
             inExt[1][0], inExt[1][1], inExt[1][2], 
         };
     }
+
+    public RegularInterpolation(Field inField)
+    {
+        this(inField, inField.getExtents());
+    }
     
+    public RegularInterpolation(Field inField, float[][] inExt, int computeExtent)
+    {
+        this(inField, inExt);
+        this.computeExtent = computeExtent;
+    }
+
     
     public RegularInterpolation(Field inField, int computeExtent)
     {
         this(inField);
         this.computeExtent = computeExtent;
     }
+
 
     public void setBoxVerts(float[] boxVerts)
     {

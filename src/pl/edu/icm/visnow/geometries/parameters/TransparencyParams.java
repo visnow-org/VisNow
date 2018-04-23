@@ -358,8 +358,10 @@ public class TransparencyParams implements Cloneable
 
     public void setContainer(DataContainer container)
     {
-        if (ui != null)
+        if (ui != null) {
+            ui.setParams(this);
             ui.setDataContainer(container);
+        }
         setContainerSchema(container.getSchema());
     }
     
