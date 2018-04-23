@@ -9,7 +9,6 @@
     <logoImage>icons/vn.png</logoImage>
     <splashImage>src/splash/splash07.png</splashImage>
     <wmImage>icons/vn.png</wmImage>
-    <allowLanguageSelection>1</allowLanguageSelection>
     <componentList>
         <component>
             <name>default</name>
