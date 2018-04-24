@@ -39,6 +39,8 @@
 package pl.edu.icm.visnow.lib.basic.mappers.PlanarSlice;
 
 import pl.edu.icm.visnow.engine.core.ParameterName;
+import pl.edu.icm.visnow.lib.gui.ComponentBasedUI.ComponentFeature;
+import pl.edu.icm.visnow.lib.utils.probeInterfaces.ProbeDisplay.Position;
 
 /**
  *
@@ -46,14 +48,42 @@ import pl.edu.icm.visnow.engine.core.ParameterName;
  */
 public class PlanarSliceShared
 {
-    //Parameter names + specification. SPECIFICATION CONSTRAINTS ARE NOT TESTED IN LOGIC!
-
-    static final ParameterName<Float> RIGHT_SIDE = new ParameterName("Right side");
-    static final ParameterName<Integer> AXIS = new ParameterName("Axis");
-    static final ParameterName<Integer> TYPE = new ParameterName("Type"); 
-    static final ParameterName<float[]> ORIGIN_MIN_MAX = new ParameterName("Origin min, max");
-    static final ParameterName<Boolean> ADJUSTING = new ParameterName("Adjusting");
-    static final ParameterName<float[]> ROTATION_VALUES = new ParameterName("Rotation values");
-    static final ParameterName<float[]> COEFFS = new ParameterName("Coeffs");
+    public static enum ProbeType {GEOMETRIC, INDEX};
+    public static final String TYPE_STRING = "Type"; 
+    public static final String USE_RADIUS_STRING = "Use radius"; 
+    public static final String ADD_SLICE_STRING = "Add slice";
+    public static final String DEL_SLICE_STRING = "Remove slice";
+    public static final String CLEAR_SLICES_STRING = "Clear slices";
+    public static final String CENTER_SLICE_STRING = "Center slice";
+    public static final String SLICE_RESOLUTION_STRING = "resolution";
+    public static final String SLICE_BANNERS_SCALE_STRING = "slice banners scale";
+    public static final String SLICE_POSITION_STRING = "slice position";
+    public static final String POINTER_LINE_STRING = "pointer line";
+    public static final String ORDER_SLICES_STRING = "order slices";
+    public static final String SHOW_SLICES_STRING = "show slices";
+    public static final String SLICE_TITLE_STRING = "slice title";
+    public static final String TITLE_SIZE_STRING = "font size";
+    public static final String TIME_STRING = "time";
+    public static final String SHOW_ISO_STRING = "show isolines";
+    public static final String ISO_COMPONENT_STRING = "isolines component";
+    public static final String ISO_THRESHOLDS_STRING = "isoline thresholds";
     
+    static final ParameterName<ProbeType>            TYPE = new ParameterName(TYPE_STRING); 
+    static final ParameterName<Boolean>              USE_RADIUS = new ParameterName(USE_RADIUS_STRING);
+    static final ParameterName<Boolean>              ADD_SLICE = new ParameterName(ADD_SLICE_STRING);
+    static final ParameterName<Boolean>              DEL_SLICE = new ParameterName(DEL_SLICE_STRING);
+    static final ParameterName<Boolean>              CENTER_SLICE = new ParameterName(CENTER_SLICE_STRING);
+    static final ParameterName<Boolean>              CLEAR_SLICES = new ParameterName(CLEAR_SLICES_STRING);
+    static final ParameterName<Integer>              SLICE_RESOLUTION = new ParameterName(SLICE_RESOLUTION_STRING);
+    static final ParameterName<Boolean>              ORDER_SLICES = new ParameterName(ORDER_SLICES_STRING);
+    static final ParameterName<Float>                SLICE_BANNERS_SCALE = new ParameterName(SLICE_BANNERS_SCALE_STRING);
+    static final ParameterName<Position>             SLICE_POSITION = new ParameterName(SLICE_POSITION_STRING);
+    static final ParameterName<Boolean>              POINTER_LINE = new ParameterName(POINTER_LINE_STRING);
+    static final ParameterName<Boolean>              SHOW_SLICES = new ParameterName(SHOW_SLICES_STRING);
+    static final ParameterName<Float>                TIME = new ParameterName(TIME_STRING);
+    static final ParameterName<Float>                TITLE_SIZE = new ParameterName(TITLE_SIZE_STRING);
+    static final ParameterName<Boolean>              SHOW_ISOLINES = new ParameterName(SHOW_ISO_STRING);
+    static final ParameterName<ComponentFeature>     ISO_COMPONENT = new ParameterName(ISO_COMPONENT_STRING);
+    static final ParameterName<float[]>              ISO_THRESHOLDS = new ParameterName(ISO_THRESHOLDS_STRING);
+    static final ParameterName<String>               SLICE_TITLE = new ParameterName(SLICE_TITLE_STRING);
 }

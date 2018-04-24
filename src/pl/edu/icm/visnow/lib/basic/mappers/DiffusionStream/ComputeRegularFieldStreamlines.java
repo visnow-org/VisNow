@@ -300,7 +300,7 @@ public class ComputeRegularFieldStreamlines extends ComputeStreamlines
     {
 
         private final int nThread;
-        private final RegularVectInterpolate vInt = new RegularVectInterpolate();
+//        private final RegularVectInterpolate vInt = new RegularVectInterpolate();
 
         public Streamline(int nThread)
         {
@@ -317,7 +317,7 @@ public class ComputeRegularFieldStreamlines extends ComputeStreamlines
                     fireStatusChanged((float) n / nSrc);
                 try {
                     System.arraycopy(startCoords, 3 * n, fs, 0, fs.length);
-                    toSteps[n] = RandomizedRungeKutta.fourthOrderRK(vInt, fs, params.getDiffCoeff(), params.getStep(), nForward, streamlineCoords[n], velocityVectors[n]);
+//                    toSteps[n] = RandomizedRungeKutta.fourthOrderRK(vInt, fs, params.getDiffCoeff(), params.getStep(), nForward, streamlineCoords[n], velocityVectors[n]);
 
                 } catch (Exception e) {
                     System.out.println("null at " + n + " from " + nSrc);
@@ -326,26 +326,26 @@ public class ComputeRegularFieldStreamlines extends ComputeStreamlines
         }
     }
 
-    private class RegularVectInterpolate implements Deriv
-    {
-
-        @Override
-        public float[] derivn(float[] y) throws Exception
-        {
-            float[] p = new float[y.length];
-            float[] q = new float[3];
-            for (int i = 0; i < y.length; i++)
-                p[i] = y[i] - affine[3][i];
-            for (int i = 0; i < dims.length; i++) {
-                q[i] = 0;
-                for (int j = 0; j < p.length; j++)
-                    q[i] += invAffine[j][i] * p[j];
-                if (q[i] < 0 || q[i] >= dims[i])
-                    return null;
-            }
-            p = inField.getInterpolatedData(new FloatLargeArray(pullVects), q[0], q[1], q[2]);
-            return p;
-        }
-    }
+//    private class RegularVectInterpolate implements Deriv
+//    {
+//
+//        @Override
+//        public float[] derivn(float[] y) throws Exception
+//        {
+//            float[] p = new float[y.length];
+//            float[] q = new float[3];
+//            for (int i = 0; i < y.length; i++)
+//                p[i] = y[i] - affine[3][i];
+//            for (int i = 0; i < dims.length; i++) {
+//                q[i] = 0;
+//                for (int j = 0; j < p.length; j++)
+//                    q[i] += invAffine[j][i] * p[j];
+//                if (q[i] < 0 || q[i] >= dims[i])
+//                    return null;
+//            }
+//            p = inField.getInterpolatedData(new FloatLargeArray(pullVects), q[0], q[1], q[2]);
+//            return p;
+//        }
+//    }
 
 }

@@ -147,7 +147,7 @@ public class ComputeIrregularFieldStreamlines extends ComputeStreamlines
 
         private int iThread;
         private SimplexPosition interp = new SimplexPosition(new int[4], new float[4], null);
-        private IrregularVectInterpolate vInt = new IrregularVectInterpolate(inField, interp);
+//        private IrregularVectInterpolate vInt = new IrregularVectInterpolate(inField, interp);
 
         public Streamline(int iThread)
         {
@@ -165,7 +165,7 @@ public class ComputeIrregularFieldStreamlines extends ComputeStreamlines
                     fireStatusChanged((float) n / nSrc);
                 try {
                     System.arraycopy(startCoords, nSp * n, fs, 0, fs.length);
-                    toSteps[n] = RungeKutta.fourthOrderRK(vInt, fs, params.getStep(), nForward, 1, streamlineCoords[n], velocityVectors[n]);
+//                    toSteps[n] = RungeKutta.fourthOrderRK(vInt, fs, params.getStep(), nForward, 1, streamlineCoords[n], velocityVectors[n]);
                 } catch (Exception e) {
 //                    System.out.println("null at " + n + " from " + nSrc);
                     e.printStackTrace();
@@ -174,33 +174,33 @@ public class ComputeIrregularFieldStreamlines extends ComputeStreamlines
         }
     }
 
-    private class IrregularVectInterpolate implements Deriv
-    {
-
-        private IrregularField fld;
-        private SimplexPosition interp;
-
-        public IrregularVectInterpolate(IrregularField fld, SimplexPosition interp)
-        {
-            this.fld = fld;
-            this.interp = interp;
-        }
-
-        @Override
-        public float[] derivn(float[] y) throws Exception
-        {
-            float[] p = new float[y.length];
-            if (fld.getFieldCoords(y, interp)) {
-                float[] q = new float[]{0, 0, 0};
-                for (int i = 0; i < 4; i++) {
-                    int k = vlen * interp.getVertices()[i];
-                    for (int j = 0; j < vlen; j++)
-                        q[j] += interp.getCoords()[i] * vects[k + j];
-                }
-                return q;
-            } else
-                return null;
-        }
-    }
+//    private class IrregularVectInterpolate implements Deriv
+//    {
+//
+//        private IrregularField fld;
+//        private SimplexPosition interp;
+//
+//        public IrregularVectInterpolate(IrregularField fld, SimplexPosition interp)
+//        {
+//            this.fld = fld;
+//            this.interp = interp;
+//        }
+//
+//        @Override
+//        public float[] derivn(float[] y) throws Exception
+//        {
+//            float[] p = new float[y.length];
+//            if (fld.getFieldCoords(y, interp)) {
+//                float[] q = new float[]{0, 0, 0};
+//                for (int i = 0; i < 4; i++) {
+//                    int k = vlen * interp.getVertices()[i];
+//                    for (int j = 0; j < vlen; j++)
+//                        q[j] += interp.getCoords()[i] * vects[k + j];
+//                }
+//                return q;
+//            } else
+//                return null;
+//        }
+//    }
 
 }

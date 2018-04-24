@@ -78,6 +78,7 @@ public abstract class MultiDisplay
     protected int graphAreaWidth  = 180;
     protected int graphAreaHeight = 150;
     protected int gap = 10;
+    protected float relativeFontHeight = .02f;
 
     abstract public void addDisplay(IrregularField field);
     
