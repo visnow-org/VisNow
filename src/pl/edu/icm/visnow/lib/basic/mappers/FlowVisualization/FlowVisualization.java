@@ -365,14 +365,15 @@ public class FlowVisualization extends OutFieldVisualizationModule
         DataArray currentVectors = inField.getComponent(parameters.get(COMPONENT));
 
         // 4. Run computation and propagate.
-        progressAgent = getProgressAgent(1000);
         if (inField instanceof RegularField) {
             inIrregularField = null;
             inRegularField = (RegularField) inField;
             if (currentVectors != vectors || currentTime != lastTime) {
                 vectors = currentVectors;
                 pullVectors();
+                progressAgent.setProgress(.5);
                 estimateScale(vectors);
+                progressAgent.setProgress(.7);
             }
             streamlines = new ComputeRegularFieldStreamlines(inRegularField, baseScale, pullVects, 
                                                              parameters, streamlinePresentationParams, 
@@ -383,6 +384,7 @@ public class FlowVisualization extends OutFieldVisualizationModule
             if (currentVectors != vectors || currentTime != lastTime) {
                 vectors = currentVectors;
                 estimateScale(vectors);
+                progressAgent.setProgress(.7);
             }
             streamlines = new ComputeIrregularFieldStreamlines(inIrregularField, baseScale, 
                                                                parameters, streamlinePresentationParams,  
@@ -410,6 +412,7 @@ public class FlowVisualization extends OutFieldVisualizationModule
             dataMappingParams.setNodeData(outIrregularField);
             streamlines.setDataMappingParams(dataMappingParams);
             streamlines.createStreamlinesGeometry();
+            progressAgent.setProgress(.9);
             outObj.clearAllGeometry();
             updateVisualization();
             updateGlyphsVisibility();
@@ -433,6 +436,7 @@ public class FlowVisualization extends OutFieldVisualizationModule
     @Override
     public void onActive()
     {
+        progressAgent = getProgressAgent(1000);
         fromInput = true;
         if (getInputFirstValue("inField") != null) {
             switchPanelToGUI();
@@ -459,7 +463,9 @@ public class FlowVisualization extends OutFieldVisualizationModule
 //            auxField = newAuxField;
             if (isDifferentInField) {
                 seedPointParams.setInputField(inField);
+                progressAgent.setProgress(.25);
                 seedPoints.setInField(inField);
+                progressAgent.setProgress(.5);
                 vectors = null;
                 if (inField instanceof RegularField) 
                     inRegularField = (RegularField) inField;
