@@ -368,9 +368,12 @@ public class FlowVisualization extends OutFieldVisualizationModule
         baseScale = .1f * (float)Math.sqrt(xt) / avgVector;
     }
     
+    protected Field lastInField = null;
+    
     protected void update()
     {
-        startField = seedPoints.getSeedField();
+        updating = true;
+        startField = seedPoints.getSeedField().cloneDeep();
         if (startField == null )
             return;
         nStartPoints = (int)startField.getNNodes();
@@ -379,31 +382,36 @@ public class FlowVisualization extends OutFieldVisualizationModule
         DataArray currentVectors = inField.getComponent(parameters.get(COMPONENT));
 
         // 4. Run computation and propagate.
-        if (inField instanceof RegularField) {
-            inIrregularField = null;
-            inRegularField = (RegularField) inField;
-            if (currentVectors != vectors || currentTime != lastTime) {
-                vectors = currentVectors;
-                pullVectors();
-                progressAgent.setProgress(.5);
-                estimateScale(vectors);
-                progressAgent.setProgress(.7);
+        if (inField != lastInField) {
+            lastInField = inField;
+            if (inField instanceof RegularField) {
+                inIrregularField = null;
+                inRegularField = (RegularField) inField;
+                if (currentVectors != vectors || currentTime != lastTime) {
+                    vectors = currentVectors;
+                    pullVectors();
+                    progressAgent.setProgress(.5);
+                    estimateScale(vectors);
+                    progressAgent.setProgress(.7);
+                }
+            } else {
+                inRegularField = null;
+                inIrregularField = (IrregularField) inField;
+                if (currentVectors != vectors || currentTime != lastTime) {
+                    vectors = currentVectors;
+                    estimateScale(vectors);
+                    progressAgent.setProgress(.7);
+                }
             }
+        }
+        if (inField instanceof RegularField) 
             streamlines = new ComputeRegularFieldStreamlines(inRegularField, baseScale, pullVects, 
                                                              parameters, streamlinePresentationParams, 
                                                              seedPoints, progressAgent);
-        } else {
-            inRegularField = null;
-            inIrregularField = (IrregularField) inField;
-            if (currentVectors != vectors || currentTime != lastTime) {
-                vectors = currentVectors;
-                estimateScale(vectors);
-                progressAgent.setProgress(.7);
-            }
+        else
             streamlines = new ComputeIrregularFieldStreamlines(inIrregularField, baseScale, 
                                                                parameters, streamlinePresentationParams,  
                                                                seedPoints, progressAgent);
-        }
         lastTime = currentTime;
         streamlines.updateStreamlines();
         outIrregularField = streamlines.getOutField();
@@ -445,6 +453,7 @@ public class FlowVisualization extends OutFieldVisualizationModule
             });
             gui.streamlinesStatus(true);
         }
+        updating = false;
     }
     
     @Override
