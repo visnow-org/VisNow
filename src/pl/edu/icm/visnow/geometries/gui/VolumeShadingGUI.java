@@ -157,7 +157,7 @@ public class VolumeShadingGUI extends javax.swing.JPanel
         gridBagConstraints.fill = GridBagConstraints.HORIZONTAL;
         add(shadingComponentSelector, gridBagConstraints);
 
-        shadingTypeBox.setModel(new DefaultComboBoxModel(new String[] { "no shading", "transparency", "component", "" }));
+        shadingTypeBox.setModel(new DefaultComboBoxModel(new String[] { "no shading", "transparency", "component" }));
         shadingTypeBox.setToolTipText("");
         shadingTypeBox.setMinimumSize(new Dimension(60, 23));
         shadingTypeBox.setOpaque(false);

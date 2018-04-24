@@ -53,6 +53,7 @@ import pl.edu.icm.visnow.engine.core.ParameterName;
 import pl.edu.icm.visnow.geometries.gui.PresentationGUI;
 import pl.edu.icm.visnow.lib.utils.SwingInstancer;
 import pl.edu.icm.visnow.lib.utils.StringUtils;
+import pl.edu.icm.visnow.lib.utils.VisNowCallTrace;
 
 /**
  *
@@ -96,7 +97,7 @@ public class PresentationParams
     protected boolean renderingInherited = false;
     protected boolean transformInherited = false;
 
-    protected ArrayList<PresentationParams> childrenParams = new ArrayList<PresentationParams>();
+    protected ArrayList<PresentationParams> childrenParams = new ArrayList<>();
     protected PresentationGUI ui = null;
 
     public PresentationParams()
@@ -303,18 +304,9 @@ public class PresentationParams
         }
         childrenParams = tmpChildrenParams;
         if (ui != null) {
-//            final PresentationParams thisParams = this;
-//            SwingInstancer.swingRunAndWait(new Runnable()
-//            {
-//                @Override
-//                public void run()
-//                {
-                    ui.getRenderingGUI().setFieldType(false, 3);
-                    ui.setPresentationParams(this);
-//                    ui.setPresentationParams(thisParams);
-                    ui.updateParams();
-//                }
-//            });
+            ui.getRenderingGUI().setFieldType(false, 3);
+            ui.setPresentationParams(this);
+            ui.updateParams();
         }
         active = oldActive;
         renderingParams.setActive(active);
@@ -663,7 +655,6 @@ public class PresentationParams
                 String[] currentBlock = StringUtils.findBlock(saved, i);
                 content3DParams.restoreValuesFrom(currentBlock);
                 i += currentBlock.length + 1;
-                continue;
             }
         }
         active = true;

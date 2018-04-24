@@ -40,8 +40,6 @@
 
 package pl.edu.icm.visnow.geometries.interactiveGlyphs;
 
-import javax.media.j3d.GeometryArray;
-import javax.media.j3d.IndexedLineArray;
 import static pl.edu.icm.visnow.geometries.interactiveGlyphs.InteractiveGlyph.GlyphType.LINE;
 import static pl.edu.icm.visnow.geometries.interactiveGlyphs.InteractiveGlyphParams.*;
 
@@ -62,6 +60,22 @@ public class LineGlyph extends Glyph
         visibleWidgets = U_ROT_VIS   | V_ROT_VIS   | W_ROT_VIS |
                          U_TRANS_VIS | V_TRANS_VIS | W_TRANS_VIS | 
                          SCALE_VIS   | AXES_VIS;
+        params.setVisibleWidgets(visibleWidgets);
+        reper = new Reper(params);
+        addChild(reper);
+    }
+    
+    public LineGlyph(InteractiveGlyphParams params, boolean useRadius)
+    {
+        super(params, useRadius);
+        type = LINE;
+        setName("line glyph");
+        visibleWidgets = useRadius ? U_ROT_VIS   | V_ROT_VIS   | W_ROT_VIS |
+                                     U_TRANS_VIS | V_TRANS_VIS | W_TRANS_VIS | 
+                                     SCALE_VIS   | AXES_VIS  | RADIUS_VIS
+                                   : U_ROT_VIS   | V_ROT_VIS   | W_ROT_VIS |
+                                     U_TRANS_VIS | V_TRANS_VIS | W_TRANS_VIS | 
+                                     SCALE_VIS   | AXES_VIS;
         params.setVisibleWidgets(visibleWidgets);
         reper = new Reper(params);
         addChild(reper);

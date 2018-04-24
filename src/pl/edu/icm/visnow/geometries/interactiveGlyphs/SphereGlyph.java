@@ -74,7 +74,7 @@ public class SphereGlyph extends Glyph
         visibleWidgets = U_ROT_VIS   | V_ROT_VIS   | W_ROT_VIS | RADIUS_VIS |
                          U_TRANS_VIS | V_TRANS_VIS | W_TRANS_VIS | SCALE_VIS;
         params.setVisibleWidgets(visibleWidgets);
-        radiusSliderTitle = "sphere radius (in % of field radius)";
+        params.setScaleSliderTitle("sphere radius (in % of field radius)");
         if (!templateCreated) {
             int i, j, k, k0, l;
             float t0, t1, t2, r;

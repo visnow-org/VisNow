@@ -42,6 +42,12 @@ import static pl.edu.icm.visnow.lib.utils.interpolation.SubsetGeometryComponents
 public class BasicLineProbe extends Probe 
 {
 
+    @Override
+    public void setDataMappingParams(DataMappingParams dataMappingParams)
+    {
+        throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
+    }
+
     public static enum SliceOperation {SLICE, BELOW, ABOVE};
 
     protected Field inField = null;

@@ -114,6 +114,38 @@ public class InteractiveGlyph extends OpenBranchGroup
         intermediate.addChild(glyph);
     }
     
+    public InteractiveGlyph(GlyphType type, boolean forceUseRadius)
+    {
+        switch (type) {
+            case PLANE:
+                glyph = new PlaneGlyph(params, forceUseRadius);
+                break;
+            case SPHERE:
+                glyph = new SphereGlyph(params);
+                break;
+            case LINE:
+                glyph = new LineGlyph(params, forceUseRadius);
+                break;
+            case RECTANGLE:
+                glyph = new RectangleGlyph(params);
+                break;
+            case CIRCLE:
+                glyph = new CircleGlyph(params);
+                break;
+            case POINT:
+                glyph = new PointGlyph(params);
+                break;
+            case PLANAR_LINE:
+                glyph = new PlanarLineGlyph(params, forceUseRadius);
+                break;
+            default:
+                glyph = new BoxGlyph(params);
+                break;
+        }
+        computeUI.setParams(params);
+        intermediate.addChild(glyph);
+    }
+    
     public void setType(GlyphType type)
     {
         if (type == glyph.getType())
@@ -149,8 +181,6 @@ public class InteractiveGlyph extends OpenBranchGroup
         glyph.update();
         intermediate.addChild(glyph);
         computeUI.updateWidgetVisibility();
-        if (computeUI != null)
-            computeUI.updateRadiusSliderTitle(glyph.getRadiusSliderTitle());
     }
     
     public void addGeometry(Node geometry)
