@@ -350,10 +350,10 @@ public class FlowVisualization extends OutFieldVisualizationModule
         avgVector = (float) Math.sqrt(avgVector / nValid);
         float[][] extents = inField.getExtents();
         if (inField.hasCoords()) {
-            Arrays.fill(extents[0], Float.MAX_VALUE);
+            Arrays.fill(extents[0],  Float.MAX_VALUE);
             Arrays.fill(extents[1], -Float.MAX_VALUE);
             FloatLargeArray crds = inField.getCurrentCoords();
-            for (long i = 0; i < crds.length(); i += 3) 
+            for (long i = 0; i < crds.length(); i += 3)
                 for (int j = 0; j < 3; j++) {
                     float c = crds.get(i + j);
                     if (c < extents[0][j])
@@ -379,14 +379,15 @@ public class FlowVisualization extends OutFieldVisualizationModule
         DataArray currentVectors = inField.getComponent(parameters.get(COMPONENT));
 
         // 4. Run computation and propagate.
-        progressAgent = getProgressAgent(1000);
         if (inField instanceof RegularField) {
             inIrregularField = null;
             inRegularField = (RegularField) inField;
             if (currentVectors != vectors || currentTime != lastTime) {
                 vectors = currentVectors;
                 pullVectors();
+                progressAgent.setProgress(.5);
                 estimateScale(vectors);
+                progressAgent.setProgress(.7);
             }
             streamlines = new ComputeRegularFieldStreamlines(inRegularField, baseScale, pullVects, 
                                                              parameters, streamlinePresentationParams, 
@@ -397,6 +398,7 @@ public class FlowVisualization extends OutFieldVisualizationModule
             if (currentVectors != vectors || currentTime != lastTime) {
                 vectors = currentVectors;
                 estimateScale(vectors);
+                progressAgent.setProgress(.7);
             }
             streamlines = new ComputeIrregularFieldStreamlines(inIrregularField, baseScale, 
                                                                parameters, streamlinePresentationParams,  
@@ -424,6 +426,7 @@ public class FlowVisualization extends OutFieldVisualizationModule
             dataMappingParams.setNodeData(outIrregularField);
             streamlines.setDataMappingParams(dataMappingParams);
             streamlines.createStreamlinesGeometry();
+            progressAgent.setProgress(.9);
             outObj.clearAllGeometry();
             updateVisualization();
             updateGlyphsVisibility();
@@ -447,6 +450,7 @@ public class FlowVisualization extends OutFieldVisualizationModule
     @Override
     public void onActive()
     {
+        progressAgent = getProgressAgent(1000);
         fromInput = true;
         if (getInputFirstValue("inField") != null) {
             switchPanelToGUI();
@@ -473,11 +477,12 @@ public class FlowVisualization extends OutFieldVisualizationModule
 //            auxField = newAuxField;
             if (isDifferentInField) {
                 seedPointParams.setInputField(inField);
+                progressAgent.setProgress(.25);
                 seedPoints.setInField(inField);
+                progressAgent.setProgress(.5);
                 vectors = null;
                 if (inField instanceof RegularField) 
                     inRegularField = (RegularField) inField;
-                seedPoints.update();
             }
 //            pickCoords = newPickCoords;
 //            if (isDifferentAuxField) {
@@ -487,6 +492,8 @@ public class FlowVisualization extends OutFieldVisualizationModule
 //            if (isNewPick)
 //                seedPointParams.setPick(pickCoords);
 //            if (isDifferentInField || isDifferentAuxField  || isNewPick)
+            if (isDifferentInField)
+                seedPoints.update();
             if (currentTime != lastTime) 
                 inField.setCurrentTime(currentTime);
             validateParametersAndSetSmart(isDifferentInField);
