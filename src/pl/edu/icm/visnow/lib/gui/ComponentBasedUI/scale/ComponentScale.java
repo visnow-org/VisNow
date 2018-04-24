@@ -102,7 +102,7 @@ public class ComponentScale extends ComponentFeature
     public ComponentScale()
     {
        super();
-       policy = KEEP_IF_INSIDE;
+       policy = PreferredRangesChangePolicy.KEEP_IF_INSIDE;
     }
 
     public void setScaleBy(int scaleBy)

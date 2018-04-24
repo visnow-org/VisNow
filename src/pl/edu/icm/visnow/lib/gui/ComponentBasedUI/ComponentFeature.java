@@ -37,7 +37,6 @@
  exception statement from your version.
  */
 //</editor-fold>
-
 package pl.edu.icm.visnow.lib.gui.ComponentBasedUI;
 
 import java.util.ArrayList;
@@ -50,6 +49,16 @@ import pl.edu.icm.jscic.dataarrays.DataArraySchema;
 
 public class ComponentFeature implements Cloneable
 {
+
+    public enum PreferredRangesChangePolicy
+    {
+        ALWAYS_RESET,
+        KEEP_IF_INSIDE,
+        KEEP_IF_BRACES,
+        EXTEND_IF_INTERSECTS,
+        ALWAYS_KEEP
+    }
+
     protected DataContainerSchema containerSchema = null;
     protected DataArraySchema componentSchema = null;
     protected ComponentFeatureUI ui = null;
@@ -58,12 +67,11 @@ public class ComponentFeature implements Cloneable
     protected float componentPhysMin, componentPhysMax;
     protected boolean active = true;
     protected boolean lastActive = true;
-    
-    
+
     /**
      * indicates how the values are set when component preferredMinValue/preferredMaxValue change
      */
-    protected int policy = 0;
+    protected PreferredRangesChangePolicy policy = PreferredRangesChangePolicy.ALWAYS_RESET;
     /**
      * indicates if field pseudo-components (coordinates, indices etc.) are allowed
      */
@@ -85,7 +93,7 @@ public class ComponentFeature implements Cloneable
      */
     protected boolean addNull = false;
     /**
-     *  when new container is set, this array is matched against component names and first matching index is set
+     * when new container is set, this array is matched against component names and first matching index is set
      */
     protected String[] preferedItemNames = {};
     /**
@@ -110,9 +118,21 @@ public class ComponentFeature implements Cloneable
 
     public ComponentFeature()
     {
+        this(false, false, false, false, false, false);
     }
-    
-    public ComponentFeature(boolean numericsOnly, boolean scalarsOnly, boolean vectorsOnly,
+
+    public ComponentFeature(boolean numericsOnly, boolean scalarsOnly, boolean vectorsOnly, boolean addNull, boolean prefereNull, boolean continuousUpdate)
+    {
+        this(false, numericsOnly, scalarsOnly, vectorsOnly, addNull, prefereNull, continuousUpdate);
+    }
+
+    public ComponentFeature(boolean pseudoComponentsAllowed, boolean numericsOnly, boolean scalarsOnly, boolean vectorsOnly, boolean addNull,
+                            boolean prefereNull, boolean continuousUpdate)
+    {
+        this(pseudoComponentsAllowed, new String[0], numericsOnly, scalarsOnly, vectorsOnly, addNull, prefereNull, continuousUpdate);
+    }
+
+    public ComponentFeature(boolean pseudoComponentsAllowed, String[] preferedItemNames, boolean numericsOnly, boolean scalarsOnly, boolean vectorsOnly,
                             boolean addNull, boolean prefereNull, boolean continuousUpdate)
     {
         this.numericsOnly = numericsOnly;
@@ -121,42 +141,26 @@ public class ComponentFeature implements Cloneable
         this.addNull = addNull;
         this.prefereNull = prefereNull;
         this.continuousUpdate = continuousUpdate;
-    }
-
-    public ComponentFeature(boolean pseudoComponentsAllowed,
-                            boolean numericsOnly, boolean scalarsOnly, boolean vectorsOnly,
-                            boolean addNull, boolean prefereNull, boolean continuousUpdate)
-    {
-        this(numericsOnly, scalarsOnly, vectorsOnly, addNull, prefereNull, continuousUpdate);
-        this.pseudoComponentsAllowed = pseudoComponentsAllowed;
-    }
-    
-    public ComponentFeature(boolean pseudoComponentsAllowed, String[] preferedItemNames,
-                            boolean numericsOnly, boolean scalarsOnly, boolean vectorsOnly,
-                            boolean addNull, boolean prefereNull, boolean continuousUpdate)
-    {
-        this(numericsOnly, scalarsOnly, vectorsOnly, addNull, prefereNull, continuousUpdate);
         this.pseudoComponentsAllowed = pseudoComponentsAllowed;
         this.preferedItemNames = preferedItemNames;
     }
-    
+
     public ComponentFeature clone()
     {
-        ComponentFeature cloned = new ComponentFeature(numericsOnly, scalarsOnly, vectorsOnly,
-                                                       addNull, prefereNull, continuousUpdate);
+        ComponentFeature cloned = new ComponentFeature(numericsOnly, scalarsOnly, vectorsOnly, addNull, prefereNull, continuousUpdate);
         cloned.setContainerSchema(containerSchema);
         cloned.setComponentSchema(componentSchema);
         return cloned;
     }
-    
+
     public void copyValuesFrom(ComponentFeature src)
     {
         setActive(false);
         numericsOnly = src.numericsOnly;
-        scalarsOnly = src.scalarsOnly; 
+        scalarsOnly = src.scalarsOnly;
         vectorsOnly = src.vectorsOnly;
-        addNull = src.addNull; 
-        prefereNull = src.prefereNull; 
+        addNull = src.addNull;
+        prefereNull = src.prefereNull;
         continuousUpdate = src.continuousUpdate;
         pseudoComponentsAllowed = src.pseudoComponentsAllowed;
         containerSchema = src.containerSchema;
@@ -208,28 +212,29 @@ public class ComponentFeature implements Cloneable
     {
         this.numericsOnly = numericsOnly;
     }
-    
+
     public ComponentFeature numericsOnly(boolean numericsOnly)
     {
-       this.numericsOnly = numericsOnly;
-       return this;
+        this.numericsOnly = numericsOnly;
+        return this;
     }
+
     public void setScalarsOnly(boolean scalarsOnly)
     {
         this.scalarsOnly = scalarsOnly;
     }
-    
+
     public ComponentFeature scalarsOnly(boolean scalarsOnly)
     {
-       this.scalarsOnly = scalarsOnly;
-       return this;
+        this.scalarsOnly = scalarsOnly;
+        return this;
     }
-    
+
     public void setVectorsOnly(boolean vectorsOnly)
     {
         this.vectorsOnly = vectorsOnly;
     }
-    
+
     public ComponentFeature vectorsOnly(boolean vectorsOnly)
     {
         this.vectorsOnly = vectorsOnly;
@@ -263,13 +268,13 @@ public class ComponentFeature implements Cloneable
         if (addNull)
             this.prefereNull = prefereNull;
     }
-    
+
     public ComponentFeature prefereNull(boolean prefereNull)
     {
         this.prefereNull = prefereNull;
         return this;
     }
-    
+
     public void setUI(ComponentFeatureUI ui)
     {
         this.ui = ui;
@@ -281,7 +286,7 @@ public class ComponentFeature implements Cloneable
         this.continuousUpdate = continuousUpdate;
     }
 
-    public ComponentFeature  continuousUpdate(boolean continuousUpdate)
+    public ComponentFeature continuousUpdate(boolean continuousUpdate)
     {
         this.continuousUpdate = continuousUpdate;
         return this;
@@ -291,82 +296,82 @@ public class ComponentFeature implements Cloneable
     {
         this.fireOnUpdate = fireOnUpdate;
     }
-    
+
     public ComponentFeature fireOnUpdate(boolean fireOnUpdate)
     {
         this.fireOnUpdate = fireOnUpdate;
         return this;
     }
 
-    public void setPolicy(int policy)
+    public void setPolicy(PreferredRangesChangePolicy policy)
     {
-       this.policy = policy;
+        this.policy = policy;
     }
-    
-    public ComponentFeature policy(int policy)
+
+    public ComponentFeature policy(PreferredRangesChangePolicy policy)
     {
-       this.policy = policy;
-       return this;
+        this.policy = policy;
+        return this;
     }
 
     public boolean isAcceptable(DataArray da)
     {
         return (addNull && da == null) ||
-             da != null &&
+            da != null &&
             (!numericsOnly || da.isNumeric()) &&
             (!scalarsOnly || da.getVectorLength() == 1) &&
             (!vectorsOnly || da.getVectorLength() != 1);
     }
-    
+
     public boolean isSchemaAcceptable(DataArraySchema da)
     {
         return (addNull && da == null) ||
-                isComponentSchemaAcceptable( da);
+            isComponentSchemaAcceptable(da);
     }
-    
+
     public boolean isComponentSchemaAcceptable(DataArraySchema da)
     {
         return da != null &&
-               (!numericsOnly || da.isNumeric()) &&
-               (!scalarsOnly || da.getVectorLength() == 1) &&
-               (!vectorsOnly || da.getVectorLength() != 1);
+            (!numericsOnly || da.isNumeric()) &&
+            (!scalarsOnly || da.getVectorLength() == 1) &&
+            (!vectorsOnly || da.getVectorLength() != 1);
     }
 
     public DataContainerSchema getContainerSchema()
     {
         return containerSchema;
     }
-    
+
     public void setContainerSchema(DataContainerSchema containerSchema)
     {
         if (containerSchema == null)
             return;
         this.containerSchema = containerSchema;
         int nNewAcceptableComponents = 0;
-        
+
 // generating new list of acceptable components and pseudocomponents names (see isSchemaAcceptable() condition        
         String[] newAcceptableComponentNames
-                = new String[containerSchema.getNComponents()
-                + containerSchema.getNPseudoComponents() + 1];
+            = new String[containerSchema.getNComponents() +
+            containerSchema.getNPseudoComponents() + 1];
         for (DataArraySchema cSch : containerSchema.getComponentSchemas())
             if (isSchemaAcceptable(cSch)) {
                 newAcceptableComponentNames[nNewAcceptableComponents]
-                        = cSch.getName();
+                    = cSch.getName();
                 nNewAcceptableComponents += 1;
             }
         if (pseudoComponentsAllowed)
             for (DataArraySchema cSch : containerSchema.getPseudoComponentSchemas())
                 if (isSchemaAcceptable(cSch)) {
                     newAcceptableComponentNames[nNewAcceptableComponents]
-                            = cSch.getName();
+                        = cSch.getName();
                     nNewAcceptableComponents += 1;
                 }
         if (addNull) {
             newAcceptableComponentNames[nNewAcceptableComponents] = "null";
             nNewAcceptableComponents += 1;
         }
-        boolean acceptableComponentsChanged = acceptableComponentNames == null
-                || nNewAcceptableComponents != acceptableComponentNames.length;
+        boolean acceptableComponentsChanged = acceptableComponentNames == null ||
+            nNewAcceptableComponents != acceptableComponentNames.length;
         if (!acceptableComponentsChanged)
             for (int i = 0; i < acceptableComponentNames.length; i++)
                 if (!newAcceptableComponentNames[i].equals(acceptableComponentNames[i])) {
@@ -380,7 +385,7 @@ public class ComponentFeature implements Cloneable
         if (acceptableComponentsChanged) {
             acceptableComponentNames = new String[nNewAcceptableComponents];
             System.arraycopy(newAcceptableComponentNames, 0,
-                    acceptableComponentNames, 0, nNewAcceptableComponents);
+                             acceptableComponentNames, 0, nNewAcceptableComponents);
             if (ui != null)
                 ui.setComponentNames(acceptableComponentNames);
         }
@@ -401,8 +406,8 @@ public class ComponentFeature implements Cloneable
                         newName = string;
                         break acceptableNames;
                     }
-            if (newName.equals("null") && 
-                acceptableComponentNames != null && 
+            if (newName.equals("null") &&
+                acceptableComponentNames != null &&
                 acceptableComponentNames.length > 0)
                 newName = acceptableComponentNames[0];
         }
@@ -427,9 +432,9 @@ public class ComponentFeature implements Cloneable
 
     public void setComponentSchema(DataArraySchema daSchema)
     {
-        
-        if (containerSchema == null || daSchema == null || 
-          !(containerSchema.getComponentSchemas().contains(daSchema) ||
+
+        if (containerSchema == null || daSchema == null ||
+            !(containerSchema.getComponentSchemas().contains(daSchema) ||
             pseudoComponentsAllowed &&
             containerSchema.getPseudoComponentSchemas().contains(daSchema))) {
             if (ui != null)
@@ -441,25 +446,25 @@ public class ComponentFeature implements Cloneable
             if (ui != null)
                 ui.setSelectedName(daSchema.getName());
             componentSchema = daSchema;
-            componentMin = (float)daSchema.getPreferredMinValue();
-            componentMax = (float)daSchema.getPreferredMaxValue();
-            componentPhysMin = (float)daSchema.getPreferredPhysMinValue();
-            componentPhysMax = (float)daSchema.getPreferredPhysMaxValue();
+            componentMin = (float) daSchema.getPreferredMinValue();
+            componentMax = (float) daSchema.getPreferredMaxValue();
+            componentPhysMin = (float) daSchema.getPreferredPhysMinValue();
+            componentPhysMax = (float) daSchema.getPreferredPhysMaxValue();
         }
         if (componentSchema != null)
             componentSchema = daSchema;
         localUpdateComponent();
     }
 
-    public void setComponentSchema(int k) 
+    public void setComponentSchema(int k)
     {
-         if (containerSchema == null || k < 0 || k >= containerSchema.getNComponents())
-             componentSchema = null;
-         else {
-             DataArraySchema da = containerSchema.getComponentSchema(k);
-             if (isSchemaAcceptable(da))
-                 setComponentSchema(da);
-         }
+        if (containerSchema == null || k < 0 || k >= containerSchema.getNComponents())
+            componentSchema = null;
+        else {
+            DataArraySchema da = containerSchema.getComponentSchema(k);
+            if (isSchemaAcceptable(da))
+                setComponentSchema(da);
+        }
         if (fireOnUpdate) {
         }
     }
@@ -479,13 +484,13 @@ public class ComponentFeature implements Cloneable
         }
         fireOnUpdate = true;
     }
-    
+
     public void uiSetComponentSchema(String componentName) //used from UI
     {
         fireOnUpdate = false;
         if (containerSchema == null || addNull && componentName.equalsIgnoreCase("null")) {
             oldComponentNameInvalid = componentSchema != null;
-            setComponentSchema((DataArraySchema)null);
+            setComponentSchema((DataArraySchema) null);
         } else {
             oldComponentNameInvalid = (componentSchema == null || !(componentSchema.getName().equals(componentName)));
             DataArraySchema dataArraySchema = containerSchema.getComponentSchema(componentName);
@@ -515,7 +520,7 @@ public class ComponentFeature implements Cloneable
     {
         return acceptableComponentNames;
     }
-    
+
     public String getComponentName()
     {
         if (componentSchema != null)
@@ -545,15 +550,17 @@ public class ComponentFeature implements Cloneable
 
     protected void localUpdateUI()
     {
-        
+
     }
 
-    protected void localUpdateComponent(){
-        
+    protected void localUpdateComponent()
+    {
+
     }
 
-    protected void reset(){
-        
+    protected void reset()
+    {
+
     }
 
     /**
@@ -583,7 +590,7 @@ public class ComponentFeature implements Cloneable
 
     /**
      * Notifies all registered listeners about the event.
-     *
+     * <p>
      */
     protected void fireStateChanged()
     {
@@ -593,7 +600,7 @@ public class ComponentFeature implements Cloneable
                 listener.stateChanged(e);
         }
     }
-    
+
     /**
      * Utility field holding list of ChangeListeners.
      */
@@ -621,7 +628,7 @@ public class ComponentFeature implements Cloneable
 
     /**
      * Notifies all registered listeners about the event.
-     *
+     * <p>
      */
     protected void updateUIs()
     {
@@ -629,39 +636,38 @@ public class ComponentFeature implements Cloneable
         for (ChangeListener listener : uiListenerList)
             listener.stateChanged(e);
     }
-    
+
     protected ChangeListener localListener = null;
-    
-    
+
     public void setActive(boolean active)
     {
         lastActive = this.active;
         this.active = active;
     }
-    
+
     public void restoreActive()
     {
         active = lastActive;
     }
-    
+
     public boolean isComponentDefault()
     {
-        return componentSchema!= null && acceptableComponentNames.length > 0 && 
-               componentSchema.getName().equals(acceptableComponentNames[0]);
+        return componentSchema != null && acceptableComponentNames.length > 0 &&
+            componentSchema.getName().equals(acceptableComponentNames[0]);
     }
-    
+
     @Override
     public String toString()
     {
         if (componentSchema == null)
             return "[component][/component]";
-        return "[component]"+componentSchema.getName()+"[/component]";
+        return "[component]" + componentSchema.getName() + "[/component]";
     }
-   
+
     public void updateFromString(String s)
     {
         if (s == null || s.isEmpty() || s.length() < 24 ||
-           !s.startsWith("[component]") || !s.endsWith("[/component]"))
+            !s.startsWith("[component]") || !s.endsWith("[/component]"))
             return;
         setComponentSchema(s.substring(11, s.length() - 12).trim());
     }
