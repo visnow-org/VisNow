@@ -159,16 +159,14 @@ public class FlowVisualization extends OutFieldVisualizationModule
         parameters.addParameterChangelistener(new ParameterChangeListener()
         {
             @Override
-            public void parameterChanged(String name) {
-                if (name != null) {
-                    if (name.equals(ANIMATION_TYPE.getName())) 
-                        updateVisualization();
-                    else if (name.equals(SETTING_SEED_POINTS.getName())) {
-                        updateGlyphsVisibility();
-                    }
-                    else if (!fromInput && !updating)  
-                        startAction();
-                }
+            public void parameterChanged(String name)
+            {
+                if (ANIMATION_TYPE.getName().equals(name))
+                    updateVisualization();
+                else if (SETTING_SEED_POINTS.getName().equals(name))
+                    updateGlyphsVisibility();
+                else if (!fromInput && !updating)
+                    startAction();
             }
         });
         
@@ -365,7 +363,7 @@ public class FlowVisualization extends OutFieldVisualizationModule
         float xt = 0;
         for (int i = 0; i < inField.getTrueNSpace(); i++) 
             xt += (extents[1][i] - extents[0][i]) * (extents[1][i] - extents[0][i]);
-        baseScale = .1f * (float)Math.sqrt(xt) / avgVector;
+        baseScale = (float)Math.sqrt(xt) / avgVector;
     }
     
     protected Field lastInField = null;
@@ -374,34 +372,37 @@ public class FlowVisualization extends OutFieldVisualizationModule
     {
         updating = true;
         startField = seedPoints.getSeedField().cloneDeep();
-        if (startField == null )
+        if (startField == null ) {
+            updating = false;
             return;
+        }
         nStartPoints = (int)startField.getNNodes();
         if (startField instanceof RegularField)
             startPointsDims = ((RegularField)startField).getDims();
-        DataArray currentVectors = inField.getComponent(parameters.get(COMPONENT));
-
         // 4. Run computation and propagate.
         if (inField != lastInField) {
             lastInField = inField;
             if (inField instanceof RegularField) {
                 inIrregularField = null;
                 inRegularField = (RegularField) inField;
-                if (currentVectors != vectors || currentTime != lastTime) {
-                    vectors = currentVectors;
-                    pullVectors();
-                    progressAgent.setProgress(.5);
-                    estimateScale(vectors);
-                    progressAgent.setProgress(.7);
-                }
             } else {
                 inRegularField = null;
                 inIrregularField = (IrregularField) inField;
-                if (currentVectors != vectors || currentTime != lastTime) {
-                    vectors = currentVectors;
-                    estimateScale(vectors);
-                    progressAgent.setProgress(.7);
-                }
+            }
+        }
+        DataArray currentVectors = inField.getComponent(parameters.get(COMPONENT));
+        if (currentVectors != vectors || currentTime != lastTime) {
+            if (inField instanceof RegularField) {
+                vectors = currentVectors;
+                pullVectors();
+                progressAgent.setProgress(.5);
+                estimateScale(vectors);
+                progressAgent.setProgress(.7);
+            } 
+            else {
+                vectors = currentVectors;
+                estimateScale(vectors);
+                progressAgent.setProgress(.7);
             }
         }
         if (inField instanceof RegularField) 
@@ -432,6 +433,7 @@ public class FlowVisualization extends OutFieldVisualizationModule
             if (parameters.get(COMPUTE_PERIODICITY))
                 outIrregularField.addComponent(streamlines.computeApproximatePeriodicity());
             dataMappingParams.setNodeData(outIrregularField);
+            dataMappingParams.getColorMap0().getComponentRange().setComponentSchema(parameters.get(COMPONENT));
             streamlines.setDataMappingParams(dataMappingParams);
             streamlines.createStreamlinesGeometry();
             progressAgent.setProgress(.9);
