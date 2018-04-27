@@ -177,14 +177,14 @@ public class PlanarSlice extends OutFieldVisualizationModule
                                              currentProbe.getPlaneCenter(),            
                                              currentProbe.getPlaneX(),
                                              currentProbe.getPlaneY(),
-                                             currentProbe.getRadius(),
+                                             currentProbe.getRX(), currentProbe.getRY(),
                                              parameters.get(USE_RADIUS));
                 else
                     slicesDisplay.addDisplay(indexProbe.getRegularSliceField(), 
                                              currentProbe.getPlaneCenter(),            
                                              currentProbe.getPlaneX(),
                                              currentProbe.getPlaneY(),
-                                             currentProbe.getRadius(),
+                                             Float.MAX_VALUE, Float.MAX_VALUE,
                                              false);
                 
                 pickedSlice = (SliceDisplay)slicesDisplay.getDisplays().
