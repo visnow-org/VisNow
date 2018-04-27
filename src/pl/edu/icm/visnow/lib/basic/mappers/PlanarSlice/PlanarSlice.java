@@ -129,6 +129,12 @@ public class PlanarSlice extends OutFieldVisualizationModule
             }
         };
     
+    protected void refreshDisplay()
+    {
+        if (outObj.getRenderingWindow() != null)
+            outObj.getRenderingWindow().refresh();
+    }
+    
     protected MouseRestingListener toolTipListener = new MouseRestingListener() {
         @Override
         public void mouseResting(MouseRestingEvent e)
@@ -229,8 +235,7 @@ public class PlanarSlice extends OutFieldVisualizationModule
                 break;
             case POINTER_LINE_STRING:
                 slicesDisplay.setPointerLine(parameters.get(POINTER_LINE));
-                if (outObj.getRenderingWindow() != null)
-                    outObj.getRenderingWindow().refresh();
+                refreshDisplay();
                 break;
             case TYPE_STRING:
                 currentProbe.getGlyphGeometry().detach();
@@ -248,20 +253,20 @@ public class PlanarSlice extends OutFieldVisualizationModule
                 break;
             case SLICE_RESOLUTION_STRING:
                 slicesDisplay.setSlice2DResolution(parameters.get(SLICE_RESOLUTION));
-                if (outObj.getRenderingWindow() != null)
-                    outObj.getRenderingWindow().refresh();
+                refreshDisplay();
                 break;
             case TIME_STRING:
                 slicesDisplay.setTime(parameters.get(TIME));
                 if (probeField != null)
                     probeField.setCurrentTime(parameters.get(TIME));
                 fieldGeometry.updateDataMap();
-                if (outObj.getRenderingWindow() != null)
-                    outObj.getRenderingWindow().refresh();
+                refreshDisplay();
                 break;
             case SLICE_TITLE_STRING:
-                if (pickedSlice != null)
+                if (pickedSlice != null) {
                     pickedSlice.setTitle(parameters.get(SLICE_TITLE));
+                    refreshDisplay();
+                }
                 break;
             case TITLE_SIZE_STRING:
                 slicesDisplay.setTitleFontSize(parameters.get(TITLE_SIZE));

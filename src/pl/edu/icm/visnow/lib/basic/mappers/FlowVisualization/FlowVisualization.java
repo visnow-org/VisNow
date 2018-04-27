@@ -40,6 +40,7 @@
 
 package pl.edu.icm.visnow.lib.basic.mappers.FlowVisualization;
 
+import java.util.Arrays;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
@@ -158,16 +159,14 @@ public class FlowVisualization extends OutFieldVisualizationModule
         parameters.addParameterChangelistener(new ParameterChangeListener()
         {
             @Override
-            public void parameterChanged(String name) {
-                if (name != null) {
-                    if (name.equals(ANIMATION_TYPE.getName())) 
-                        updateVisualization();
-                    else if (name.equals(SETTING_SEED_POINTS.getName())) {
-                        updateGlyphsVisibility();
-                    }
-                    else if (!fromInput && !updating)  
-                        startAction();
-                }
+            public void parameterChanged(String name)
+            {
+                if (ANIMATION_TYPE.getName().equals(name))
+                    updateVisualization();
+                else if (SETTING_SEED_POINTS.getName().equals(name))
+                    updateGlyphsVisibility();
+                else if (!fromInput && !updating)
+                    startAction();
             }
         });
         
@@ -348,48 +347,72 @@ public class FlowVisualization extends OutFieldVisualizationModule
         }
         avgVector = (float) Math.sqrt(avgVector / nValid);
         float[][] extents = inField.getExtents();
+        if (inField.hasCoords()) {
+            Arrays.fill(extents[0],  Float.MAX_VALUE);
+            Arrays.fill(extents[1], -Float.MAX_VALUE);
+            FloatLargeArray crds = inField.getCurrentCoords();
+            for (long i = 0; i < crds.length(); i += 3)
+                for (int j = 0; j < 3; j++) {
+                    float c = crds.get(i + j);
+                    if (c < extents[0][j])
+                        extents[0][j] = c;
+                    if (c > extents[1][j])
+                        extents[1][j] = c;
+                }
+        }
         float xt = 0;
         for (int i = 0; i < inField.getTrueNSpace(); i++) 
             xt += (extents[1][i] - extents[0][i]) * (extents[1][i] - extents[0][i]);
-        baseScale = .1f * (float)Math.sqrt(xt) / avgVector;
+        baseScale = (float)Math.sqrt(xt) / avgVector;
     }
+    
+    protected Field lastInField = null;
     
     protected void update()
     {
-        startField = seedPoints.getSeedField();
-        if (startField == null )
+        updating = true;
+        startField = seedPoints.getSeedField().cloneDeep();
+        if (startField == null ) {
+            updating = false;
             return;
+        }
         nStartPoints = (int)startField.getNNodes();
         if (startField instanceof RegularField)
             startPointsDims = ((RegularField)startField).getDims();
-        DataArray currentVectors = inField.getComponent(parameters.get(COMPONENT));
-
         // 4. Run computation and propagate.
-        if (inField instanceof RegularField) {
-            inIrregularField = null;
-            inRegularField = (RegularField) inField;
-            if (currentVectors != vectors || currentTime != lastTime) {
+        if (inField != lastInField) {
+            lastInField = inField;
+            if (inField instanceof RegularField) {
+                inIrregularField = null;
+                inRegularField = (RegularField) inField;
+            } else {
+                inRegularField = null;
+                inIrregularField = (IrregularField) inField;
+            }
+        }
+        DataArray currentVectors = inField.getComponent(parameters.get(COMPONENT));
+        if (currentVectors != vectors || currentTime != lastTime) {
+            if (inField instanceof RegularField) {
                 vectors = currentVectors;
                 pullVectors();
                 progressAgent.setProgress(.5);
                 estimateScale(vectors);
                 progressAgent.setProgress(.7);
-            }
-            streamlines = new ComputeRegularFieldStreamlines(inRegularField, baseScale, pullVects, 
-                                                             parameters, streamlinePresentationParams, 
-                                                             seedPoints, progressAgent);
-        } else {
-            inRegularField = null;
-            inIrregularField = (IrregularField) inField;
-            if (currentVectors != vectors || currentTime != lastTime) {
+            } 
+            else {
                 vectors = currentVectors;
                 estimateScale(vectors);
                 progressAgent.setProgress(.7);
             }
+        }
+        if (inField instanceof RegularField) 
+            streamlines = new ComputeRegularFieldStreamlines(inRegularField, baseScale, pullVects, 
+                                                             parameters, streamlinePresentationParams, 
+                                                             seedPoints, progressAgent);
+        else
             streamlines = new ComputeIrregularFieldStreamlines(inIrregularField, baseScale, 
                                                                parameters, streamlinePresentationParams,  
                                                                seedPoints, progressAgent);
-        }
         lastTime = currentTime;
         streamlines.updateStreamlines();
         outIrregularField = streamlines.getOutField();
@@ -410,6 +433,7 @@ public class FlowVisualization extends OutFieldVisualizationModule
             if (parameters.get(COMPUTE_PERIODICITY))
                 outIrregularField.addComponent(streamlines.computeApproximatePeriodicity());
             dataMappingParams.setNodeData(outIrregularField);
+            dataMappingParams.getColorMap0().getComponentRange().setComponentSchema(parameters.get(COMPONENT));
             streamlines.setDataMappingParams(dataMappingParams);
             streamlines.createStreamlinesGeometry();
             progressAgent.setProgress(.9);
@@ -431,6 +455,7 @@ public class FlowVisualization extends OutFieldVisualizationModule
             });
             gui.streamlinesStatus(true);
         }
+        updating = false;
     }
     
     @Override

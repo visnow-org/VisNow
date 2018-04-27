@@ -406,19 +406,17 @@ public class SeedPoints
     {
         seedField = null;
         irregularRawSeedField = (IrregularField) rawSeedField;
-        int downFactor = params.getSubsetParams().getSubsetSize();
         int nNodes = (int)irregularRawSeedField.getNNodes();
         nSeedNodes = Math.min(nNodes, subsetParams.getSubsetSize());
         switch (params.getSelectionType())
         {
         case POINT:
             nSeedNodes = 1;
-            nSeedNodes = 1;
-            seedCoords = new float[3 * nSeedNodes];
+            seedCoords = new float[3];
             System.arraycopy(params.getCoords(), 0, seedCoords, 0, 3);
             break;
         default:
-            if (downFactor <= 1) {
+            if (nSeedNodes == nNodes) {
                 seedField = irregularRawSeedField;
                 nSeedNodes = (int)seedField.getNNodes();
             }
@@ -511,15 +509,15 @@ public class SeedPoints
                             k += 1;
                         }
                 } else {     // random downsize with random factor = 1 means get all nodes!!
+                    nSeedNodes = (int)nNodes;
                     seedDims = dims;
                     seedCoords = new float[nDims * nSeedNodes];
                     for (int i = 0, k = 0; i < nSeedNodes && k < nSeedNodes; i++) {
                         int ii = i;
-                        for (int j = 0; j < nDims; j++) {
+                        for (int j = 0; j < nDims; j++, k++) {
                             seedCoords[k] = ii % dims[j];
                             ii /= dims[j];
                         }
-                        k += 1;
                     }
                 }
             } else {         // generalized regular field downsize with regularly spaced points covering all field range

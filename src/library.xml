@@ -113,6 +113,9 @@
         <core package="pl.edu.icm.visnow.lib.basic.mappers.VolumeRenderer"/>
         <core package="pl.edu.icm.visnow.lib.basic.mappers.PlanarSlice"/>
         <core package="pl.edu.icm.visnow.lib.basic.mappers.RegularFieldSlice"/>
+        <core package="pl.edu.icm.visnow.lib.basic.mappers.InterpolatedSlice"/>
+        <core package="pl.edu.icm.visnow.lib.basic.mappers.FlowVisualization"/>
+        <core package="pl.edu.icm.visnow.lib.basic.mappers.VectorFieldDisplacement"/>
         <core package="pl.edu.icm.visnow.lib.basic.mappers.ObjectFlow"/>
         <core package="pl.edu.icm.visnow.lib.basic.mappers.ScaleCells"/>
         <core package="pl.edu.icm.visnow.lib.basic.mappers.CellCenters"/>

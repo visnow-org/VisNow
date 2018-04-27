@@ -85,7 +85,7 @@ public class ColormapLegend extends Geometry2D
      * Otherwise, a colored rectangle is displayed
      */
     protected float[] thrTable;
-    protected int thrComponent = -1;
+    protected String thrComponent = "";
     
     protected boolean discreteData = false;
     
@@ -102,7 +102,7 @@ public class ColormapLegend extends Geometry2D
         this.params = params;
     }
 
-    public void setThrTable(float[] thrTable, int thrComponent)
+    public void setThrTable(float[] thrTable, String thrComponent)
     {
         this.thrTable = thrTable;
         this.thrComponent = thrComponent;
@@ -238,8 +238,8 @@ public class ColormapLegend extends Geometry2D
         this.windowWidth = windowWidth;
         this.windowHeight = windowHeight;
         
-        discreteData = thrTable != null && thrComponent >= 0 &&
-                       thrComponent == params.getColormap().getComponentRange().getComponentIndex();
+        discreteData = thrTable != null && thrComponent != null && !thrComponent.isEmpty() &&
+                       thrComponent.equals(params.getColormap().getComponentRange().getComponentName());
 
         int l = 100, w = 20;
         int x = 10, y = 20;

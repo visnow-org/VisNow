@@ -49,5 +49,5 @@ public abstract class TimeDependentDeriv
     protected int timestep;
     protected int lastTimestep;
 
-    abstract public boolean derivn(float[] y, float t, float[] deriv) throws Exception;
+    abstract public float[] derivn(float[] y, float t) throws Exception;
 }

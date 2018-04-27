@@ -60,6 +60,8 @@ public class GUI extends javax.swing.JPanel
     public GUI()
     {
         initComponents();
+        isolinePanel.setVisible(false);
+        isolinesBox.setVisible(false);
     }
     
     void setParameters(Parameters parameters)
@@ -109,7 +111,7 @@ public class GUI extends javax.swing.JPanel
         indexProbePanel = new javax.swing.JPanel();
         slicesResolutionSlider = new javax.swing.JSlider();
         timeSlider = new pl.edu.icm.visnow.gui.widgets.FloatSlider();
-        jPanel1 = new javax.swing.JPanel();
+        isolinePanel = new javax.swing.JPanel();
         isolinesComponentUI = new pl.edu.icm.visnow.lib.gui.ComponentBasedUI.ComponentFeatureUI();
         isolinesIntervalCombo = new pl.edu.icm.visnow.gui.widgets.IntervalCombo();
         jLabel4 = new javax.swing.JLabel();
@@ -443,8 +445,8 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         add(timeSlider, gridBagConstraints);
 
-        jPanel1.setBorder(javax.swing.BorderFactory.createEtchedBorder());
-        jPanel1.setLayout(new java.awt.GridBagLayout());
+        isolinePanel.setBorder(javax.swing.BorderFactory.createEtchedBorder());
+        isolinePanel.setLayout(new java.awt.GridBagLayout());
 
         isolinesComponentUI.setMinimumSize(new java.awt.Dimension(118, 50));
         isolinesComponentUI.setPreferredSize(new java.awt.Dimension(118, 51));
@@ -452,13 +454,13 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.gridwidth = 2;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         gridBagConstraints.weightx = 1.0;
-        jPanel1.add(isolinesComponentUI, gridBagConstraints);
+        isolinePanel.add(isolinesComponentUI, gridBagConstraints);
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 1;
         gridBagConstraints.gridy = 1;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         gridBagConstraints.weightx = 1.0;
-        jPanel1.add(isolinesIntervalCombo, gridBagConstraints);
+        isolinePanel.add(isolinesIntervalCombo, gridBagConstraints);
 
         jLabel4.setHorizontalAlignment(javax.swing.SwingConstants.RIGHT);
         jLabel4.setText("Interval:"); // NOI18N
@@ -467,13 +469,13 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.gridy = 1;
         gridBagConstraints.fill = java.awt.GridBagConstraints.VERTICAL;
         gridBagConstraints.insets = new java.awt.Insets(4, 11, 4, 5);
-        jPanel1.add(jLabel4, gridBagConstraints);
+        isolinePanel.add(jLabel4, gridBagConstraints);
 
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
         gridBagConstraints.gridy = 4;
         gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
-        add(jPanel1, gridBagConstraints);
+        add(isolinePanel, gridBagConstraints);
 
         isolinesBox.setText("draw isolines for a component"); // NOI18N
         gridBagConstraints = new java.awt.GridBagConstraints();
@@ -635,18 +637,18 @@ public class GUI extends javax.swing.JPanel
     
     public void setComponentFeature(ComponentFeature isoFeature)
     {
-        this.isoFeature = isoFeature;
-        isoFeature.addChangeListener(new ChangeListener()
-        {
-            @Override
-            public void stateChanged(ChangeEvent e)
-            {
-                DataArraySchema sch = isoFeature.getComponentSchema();
-                if (sch != null)
-                    isolinesIntervalCombo.setRangeLength((float)(sch.getPreferredMaxValue() - sch.getPreferredMinValue()), 5);
-            }
-        });
-        isolinesComponentUI.setComponentFeature(isoFeature);
+//        this.isoFeature = isoFeature;
+//        isoFeature.addChangeListener(new ChangeListener()
+//        {
+//            @Override
+//            public void stateChanged(ChangeEvent e)
+//            {
+//                DataArraySchema sch = isoFeature.getComponentSchema();
+//                if (sch != null)
+//                    isolinesIntervalCombo.setRangeLength((float)(sch.getPreferredMaxValue() - sch.getPreferredMinValue()), 5);
+//            }
+//        });
+//        isolinesComponentUI.setComponentFeature(isoFeature);
     }
     
     public void setTimeRange(float startTime, float endTime) 
@@ -679,13 +681,13 @@ public class GUI extends javax.swing.JPanel
     private javax.swing.JPanel glyphControlPanel;
     private javax.swing.JPanel indexProbePanel;
     private javax.swing.JRadioButton indexProbeSelector;
+    private javax.swing.JPanel isolinePanel;
     private javax.swing.JCheckBox isolinesBox;
     private pl.edu.icm.visnow.lib.gui.ComponentBasedUI.ComponentFeatureUI isolinesComponentUI;
     private pl.edu.icm.visnow.gui.widgets.IntervalCombo isolinesIntervalCombo;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel4;
     private javax.swing.JLabel jLabel5;
-    private javax.swing.JPanel jPanel1;
     private javax.swing.JPanel jPanel2;
     private javax.swing.JPanel jPanel3;
     private javax.swing.JPanel jPanel5;
