@@ -81,7 +81,12 @@ public abstract class Probe {
         return null;
     }
     
-    public float getRadius()
+    public float getRX()
+    {
+        return Float.MAX_VALUE;
+    }
+    
+    public float getRY()
     {
         return Float.MAX_VALUE;
     }

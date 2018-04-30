@@ -79,7 +79,7 @@ import pl.edu.icm.visnow.lib.utils.flowVisualizationUtils.GlyphFlowParams;
 import pl.edu.icm.visnow.lib.utils.flowVisualizationUtils.SeedPointParams;
 import pl.edu.icm.visnow.lib.utils.flowVisualizationUtils.SeedPoints;
 import pl.edu.icm.visnow.lib.utils.flowVisualizationUtils.ComputeRegularFieldStreamlines;
-import pl.edu.icm.visnow.lib.utils.flowVisualizationUtils.StreamlinesCore;
+import pl.edu.icm.visnow.lib.utils.flowVisualizationUtils.StreamlinesGeometryCore;
 import static pl.edu.icm.visnow.lib.utils.flowVisualizationUtils.StreamlinesShared.*;
 import pl.edu.icm.visnow.lib.utils.flowVisualizationUtils.ComputeIrregularFieldStreamlines;
 import pl.edu.icm.visnow.lib.types.VNField;
@@ -120,7 +120,7 @@ public class FlowVisualization extends OutFieldVisualizationModule
     protected SeedPointParams seedPointParams = new SeedPointParams();
     protected SeedPoints seedPoints = new SeedPoints(seedPointParams, presentationParams);
 
-    protected StreamlinesCore streamlines;
+    protected StreamlinesGeometryCore streamlines;
 
     protected int runQueue = 0;
 

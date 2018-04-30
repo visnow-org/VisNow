@@ -66,7 +66,7 @@ import static pl.edu.icm.visnow.lib.utils.interpolation.SubsetGeometryComponents
  * Revisions above 564 modified by Szymon Jaranowski (s.jaranowski@icm.edu.pl),
  * University of Warsaw, Interdisciplinary Centre for Mathematical and Computational Modelling
  */
-public class ComputeRegularFieldStreamlines extends StreamlinesCore
+public class ComputeRegularFieldStreamlines extends StreamlinesGeometryCore
 {
     protected static final Logger LOGGER = Logger.getLogger(ComputeRegularFieldStreamlines.class);
     

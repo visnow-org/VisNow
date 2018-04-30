@@ -38,7 +38,6 @@
 //</editor-fold>
 package pl.edu.icm.visnow.lib.utils.field.subsetting;
 
-import java.util.ArrayList;
 import java.util.Arrays;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
 import pl.edu.icm.jlargearrays.IntLargeArray;
@@ -56,7 +55,9 @@ import pl.edu.icm.jscic.dataarrays.DataArray;
 import static pl.edu.icm.visnow.geometries.interactiveGlyphs.InteractiveGlyph.GlyphType.*;
 import pl.edu.icm.visnow.geometries.interactiveGlyphs.InteractiveGlyphParams;
 import pl.edu.icm.visnow.lib.gui.ComponentBasedUI.range.ComponentSubrange;
+import pl.edu.icm.visnow.lib.utils.field.subsetting.GeometricSubsetParams.Depth;
 import static pl.edu.icm.visnow.lib.utils.field.subsetting.GeometricSubsetParams.Depth.*;
+import pl.edu.icm.visnow.lib.utils.field.subsetting.GeometricSubsetParams.Position;
 import static pl.edu.icm.visnow.lib.utils.field.subsetting.GeometricSubsetParams.Position.*;
 import pl.edu.icm.visnow.lib.utils.interpolation.SubsetGeometryComponents;
 
@@ -290,10 +291,10 @@ public class FieldSubset
         return mask;
     }
     
-    private static boolean cellPosition(GeometricSubsetParams params, boolean isIn, boolean isOut)
+    private static boolean cellPosition(Position position, boolean isIn, boolean isOut)
     {
         boolean addCell = false;
-        switch (params.getSubsetType()) {
+        switch (position) {
             case FULLY_IN:
                 if (!isOut)
                     addCell = true;
@@ -319,7 +320,7 @@ public class FieldSubset
         return addCell;
     }
 
-    private static boolean cellStatus(GeometricSubsetParams params, int[] offsets, LogicLargeArray mask, long m)
+    private static boolean cellStatus(Position position, int[] offsets, LogicLargeArray mask, long m)
     {
         boolean isIn = false, isOut = false;
         for (int offset : offsets)
@@ -327,10 +328,10 @@ public class FieldSubset
                 isIn = true;
             else
                 isOut = true;
-        return cellPosition(params, isIn, isOut);
+        return cellPosition(position, isIn, isOut);
     }
 
-    private static boolean cellStatus(GeometricSubsetParams params, LogicLargeArray mask, int m, int nCellNodes, int[] nodes)
+    private static boolean cellStatus(Position position, LogicLargeArray mask, int m, int nCellNodes, int[] nodes)
     {
         boolean isIn = false, isOut = false;
         for (int i = m; i < m + nCellNodes; i++)
@@ -338,7 +339,7 @@ public class FieldSubset
                 isIn = true;
             else
                 isOut = true;
-        return cellPosition(params, isIn, isOut);
+        return cellPosition(position, isIn, isOut);
     }
     
     public static final LargeArray select(LargeArray in, int vlen, LogicLargeArray mask)
@@ -509,7 +510,6 @@ public class FieldSubset
         LogicLargeArray mask;
         int[] dims = inField.getDims();
         int cellSize = 1 << dims.length;
-        int[] offsets = inField.getCellNodeOffsets();
         if (params.isGeometricCrop()) {
             if (inField.hasCoords())
                 mask = generateMask(params, inField.getNNodes(), inField.getCoords(0));
@@ -518,6 +518,14 @@ public class FieldSubset
         }
         else
             mask = generateMask(params, inField);
+        return createSubset(inField, mask, params.getSubsetType(), params.getProcessingDepth());
+    }
+    
+    public static Field createSubset(RegularField inField, LogicLargeArray mask, Position position, Depth depth)
+    {
+        int[] dims = inField.getDims();
+        int cellSize = 1 << dims.length;
+        int[] offsets = inField.getCellNodeOffsets();
         LogicLargeArray cellMask = new LogicLargeArray(inField.getNNodes());
         long l = 0;
         switch (dims.length) {
@@ -528,7 +536,7 @@ public class FieldSubset
                         if (i == dims[2] - 1 || j == dims[1] - 1 || k == dims[0] - 1) 
                             cellMask.setBoolean(l, false);
                         else
-                            cellMask.setBoolean(l, cellStatus(params, offsets, mask, l));
+                            cellMask.setBoolean(l, cellStatus(position, offsets, mask, l));
             break;
         case 2:
             for (int j = 0; j < dims[1]; j++) 
@@ -536,17 +544,17 @@ public class FieldSubset
                     if (j == dims[1] - 1 || k == dims[0] - 1) 
                         cellMask.setBoolean(l, false);
                     else
-                        cellMask.setBoolean(l, cellStatus(params, offsets, mask, l));
+                        cellMask.setBoolean(l, cellStatus(position, offsets, mask, l));
             break;
         case 1:
             for (int k = 0; k < dims[0]; k++, l++) 
                 if (k == dims[0] - 1) 
                     cellMask.setBoolean(l, false);
                 else
-                    cellMask.setBoolean(l, cellStatus(params, offsets, mask, l));
+                    cellMask.setBoolean(l, cellStatus(position, offsets, mask, l));
             break;
         }
-        if (params.getProcessingDepth() == MASK) {
+        if (depth == MASK) {
             for (long i = 0; i < mask.length(); i++)
                 mask.setBoolean(i, false);
             RegularField outField = inField.cloneShallow();
@@ -588,7 +596,7 @@ public class FieldSubset
             System.out.println("Too many cells remaining - VisNow does not support large irregular fields");
             return null;
         }
-        if (params.getSubsetType() == BOUNDARY_SURFACE) {
+        if (position == BOUNDARY_SURFACE) {
             int nOutNodes = (int)nCells;
             IrregularField out = new IrregularField(nOutNodes);
             float[] outCoords = new float[3 * nOutNodes];
@@ -700,11 +708,9 @@ public class FieldSubset
             return createSubset(inField, nOutNodes, mask, nCells, cellMask, reindex);
         }
     }
-    
     private static Field createSubset(IrregularField inField, GeometricSubsetParams params)
     {
         LogicLargeArray mask;
-        long nInNodes = inField.getNNodes();
         if (params.isGeometricCrop())
             mask = generateMask(params, inField.getNNodes(), inField.getCoords(0));
         else
@@ -714,7 +720,19 @@ public class FieldSubset
             outField.setMask(mask, 0);
             return outField;
         }
-        if (params.getSubsetType() == BOUNDARY_SURFACE) {
+        else
+            return createSubset(inField, mask, params.getSubsetType(), params.getProcessingDepth());
+    }
+    
+    public static Field createSubset(IrregularField inField, LogicLargeArray mask, Position position, Depth depth)
+    {
+        long nInNodes = inField.getNNodes();
+        if (depth == MASK) {
+            IrregularField outField = inField.cloneShallow();
+            outField.setMask(mask, 0);
+            return outField;
+        }
+        if (position == BOUNDARY_SURFACE) {
             FloatLargeArray inCoords = inField.getCurrentCoords();
             int nOutNodes = 0;
             for (CellSet cs : inField.getCellSets()) 
@@ -723,7 +741,7 @@ public class FieldSubset
                         int nCellNodes = ca.getNCellNodes();
                         int[] nodes = ca.getNodes();
                         for (int i = 0; i < ca.getNCells(); i++) 
-                            if (cellStatus(params, mask, i * nCellNodes, nCellNodes, nodes))
+                            if (cellStatus(position, mask, i * nCellNodes, nCellNodes, nodes))
                                 nOutNodes+= 1; 
                     }
             IrregularField out = new IrregularField(nOutNodes);
@@ -735,7 +753,7 @@ public class FieldSubset
                         int nCellNodes = ca.getNCellNodes();
                         int[] nodes = ca.getNodes();
                         for (int i = 0; i < ca.getNCells(); i++)
-                            if (cellStatus(params, mask, i * nCellNodes, nCellNodes, nodes)) {
+                            if (cellStatus(position, mask, i * nCellNodes, nCellNodes, nodes)) {
                                 float[] v = new float[] {0, 0, 0};
                                 for (int j = i * nCellNodes; j < (i + 1) * nCellNodes; j++) 
                                     for (int n = 0, k = 3 * nodes[j]; n < 3; n++, k++)
@@ -769,7 +787,7 @@ public class FieldSubset
                         int nCellNodes = ca.getNCellNodes();
                         int[] nodes = ca.getNodes();
                         for (int i = 0; i < ca.getNCells(); i++) {
-                            if (cellStatus(params, mask, i * nCellNodes, nCellNodes, nodes))
+                            if (cellStatus(position, mask, i * nCellNodes, nCellNodes, nodes))
                                 for (int j = i * nCellNodes; j < (i + 1) * nCellNodes; j++)
                                     reindex.setInt(nodes[j], 1);
                         }

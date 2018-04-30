@@ -73,6 +73,7 @@ import static pl.edu.icm.visnow.lib.basic.mappers.PlanarSlice.PlanarSliceShared.
 import pl.edu.icm.visnow.lib.gui.ComponentBasedUI.ComponentFeature;
 import pl.edu.icm.visnow.lib.utils.probeInterfaces.ProbeDisplay.Position;
 import static pl.edu.icm.visnow.lib.utils.probeInterfaces.ProbeDisplay.Position.*;
+import static pl.edu.icm.visnow.geometries.interactiveGlyphs.InteractiveGlyphParams.*;
 import pl.edu.icm.visnow.lib.types.VNIrregularField;
 import pl.edu.icm.visnow.lib.utils.events.MouseRestingEvent;
 import pl.edu.icm.visnow.lib.utils.events.MouseRestingListener;
@@ -176,14 +177,14 @@ public class PlanarSlice extends OutFieldVisualizationModule
                                              currentProbe.getPlaneCenter(),            
                                              currentProbe.getPlaneX(),
                                              currentProbe.getPlaneY(),
-                                             currentProbe.getRadius(),
+                                             currentProbe.getRX(), currentProbe.getRY(),
                                              parameters.get(USE_RADIUS));
                 else
                     slicesDisplay.addDisplay(indexProbe.getRegularSliceField(), 
                                              currentProbe.getPlaneCenter(),            
                                              currentProbe.getPlaneX(),
                                              currentProbe.getPlaneY(),
-                                             currentProbe.getRadius(),
+                                             Float.MAX_VALUE, Float.MAX_VALUE,
                                              false);
                 
                 pickedSlice = (SliceDisplay)slicesDisplay.getDisplays().
@@ -455,6 +456,8 @@ public class PlanarSlice extends OutFieldVisualizationModule
     @Override
     protected synchronized void show()
     {
+//        if (fieldGeometry == null)
+//            return;
         outObj.clearGeometries2D();
         outObj.clearAllGeometry();
         fieldGeometry.updateGeometry();
@@ -496,6 +499,12 @@ public class PlanarSlice extends OutFieldVisualizationModule
                 currentProbe = geometricProbe = new BasicPlanarSlice(presentationParams);
                 geometricProbe.setInData(inField, dataMappingParams);
                 geometricProbeGlyph = geometricProbe.getGlyph();
+                int visibleWidgets = U_ROT_VIS   | V_ROT_VIS   | W_ROT_VIS |
+                                     W_TRANS_VIS |
+                                     U_RANGE_VIS | V_RANGE_VIS | 
+                                     SCALE_VIS   | AXES_VIS;
+                geometricProbeGlyph.getParams().setVisibleWidgets(visibleWidgets);
+                geometricProbeGlyph.getComputeUI().updateWidgetVisibility();
                 if (inField instanceof RegularField) {
                     indexProbe = new IndexSlice2D();
                     indexProbe.setInData(inField, dataMappingParams);

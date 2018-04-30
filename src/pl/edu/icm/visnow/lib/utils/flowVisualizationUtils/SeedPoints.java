@@ -56,6 +56,7 @@ import pl.edu.icm.jscic.RegularFieldInterpolator;
 import pl.edu.icm.jscic.cells.CellType;
 import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.visnow.engine.core.ParameterChangeListener;
+import static pl.edu.icm.visnow.geometries.interactiveGlyphs.InteractiveGlyphParams.*;
 import pl.edu.icm.visnow.geometries.objects.generics.OpenBranchGroup;
 import pl.edu.icm.visnow.geometries.parameters.DataMappingParams;
 import pl.edu.icm.visnow.geometries.parameters.PresentationParams;
@@ -189,6 +190,12 @@ public class SeedPoints
     public void setGUI(SeedPointsGUI gui)
     {
         this.gui = gui;
+        int visibleWidgets = U_ROT_VIS   | V_ROT_VIS   | W_ROT_VIS |
+                             W_TRANS_VIS |
+                             U_RANGE_VIS | V_RANGE_VIS | 
+                             SCALE_VIS   | AXES_VIS;
+        simplePlanarSlice.getGlyph().getParams().setVisibleWidgets(visibleWidgets);
+        simplePlanarSlice.getGlyphGUI().updateWidgetVisibility();
         gui.setPlanarSliceGUI(simplePlanarSlice.getGlyphGUI());
         gui.setLinearSliceGUI(simpleLineProbe.getGlyphGUI());
     }

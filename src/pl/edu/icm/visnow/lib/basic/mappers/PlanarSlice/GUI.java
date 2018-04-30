@@ -38,9 +38,6 @@ package pl.edu.icm.visnow.lib.basic.mappers.PlanarSlice;
 
 import java.awt.BorderLayout;
 import javax.swing.JPanel;
-import javax.swing.event.ChangeEvent;
-import javax.swing.event.ChangeListener;
-import pl.edu.icm.jscic.dataarrays.DataArraySchema;
 import pl.edu.icm.visnow.engine.core.ParameterProxy;
 import pl.edu.icm.visnow.engine.core.Parameters;
 import static pl.edu.icm.visnow.lib.basic.mappers.PlanarSlice.PlanarSliceShared.*;
@@ -83,7 +80,6 @@ public class GUI extends javax.swing.JPanel
 
         buttonGroup3 = new javax.swing.ButtonGroup();
         buttonGroup4 = new javax.swing.ButtonGroup();
-        buttonGroup2 = new javax.swing.ButtonGroup();
         showAccumulatedToggle = new javax.swing.JToggleButton();
         filler1 = new javax.swing.Box.Filler(new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 32767));
         jPanel5 = new javax.swing.JPanel();
@@ -337,10 +333,10 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         add(planeSlicesPanel, gridBagConstraints);
 
-        glyphControlPanel.setMaximumSize(new java.awt.Dimension(2147483647, 420));
-        glyphControlPanel.setMinimumSize(new java.awt.Dimension(170, 390));
+        glyphControlPanel.setMaximumSize(new java.awt.Dimension(2147483647, 500));
+        glyphControlPanel.setMinimumSize(new java.awt.Dimension(170, 460));
         glyphControlPanel.setOpaque(false);
-        glyphControlPanel.setPreferredSize(new java.awt.Dimension(220, 400));
+        glyphControlPanel.setPreferredSize(new java.awt.Dimension(220, 500));
         glyphControlPanel.setRequestFocusEnabled(false);
         glyphControlPanel.setLayout(new java.awt.GridBagLayout());
 
@@ -669,7 +665,6 @@ public class GUI extends javax.swing.JPanel
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton addAreaButton;
-    private javax.swing.ButtonGroup buttonGroup2;
     private javax.swing.ButtonGroup buttonGroup3;
     private javax.swing.ButtonGroup buttonGroup4;
     private javax.swing.JButton centerGlyphButton;

@@ -68,7 +68,7 @@ import pl.edu.icm.visnow.lib.utils.interpolation.FieldPosition;
  * Revisions above 564 modified by Szymon Jaranowski (s.jaranowski@icm.edu.pl),
  * University of Warsaw, Interdisciplinary Centre for Mathematical and Computational Modelling
  */
-public class ComputeIrregularFieldStreamlines extends StreamlinesCore
+public class ComputeIrregularFieldStreamlines extends StreamlinesGeometryCore
 {
     private static final Logger LOGGER = Logger.getLogger(ComputeIrregularFieldStreamlines.class);
     
@@ -161,12 +161,10 @@ public class ComputeIrregularFieldStreamlines extends StreamlinesCore
                 workThread.join();
             } catch (InterruptedException e) {
             }
-//        new Streamline(0, 1).run();
         nTrajects = 0;
         for (int i = 0; i < nSrc; i++) 
             if (stepXt[i][1] - stepXt[i][0] > 2)
                 nTrajects += 1;
-//        System.out.printf("%5d trajectories from %5d start points%n", nTrajects, nSrc);
         if (nTrajects == 0)
             return;
         nvert = nTrajects * nSteps;

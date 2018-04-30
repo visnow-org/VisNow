@@ -90,7 +90,7 @@ public class SliceDisplay extends ProbeDisplay
     protected final float[] planeCenter;
     protected final float[] planeX;
     protected final float[] planeY;
-    protected final float radius;
+    protected final float rX, rY;
     protected RegularField regularFld = null;
     
     protected int resolution = 300;
@@ -119,7 +119,7 @@ public class SliceDisplay extends ProbeDisplay
      */
     public SliceDisplay(Field fld, DataMappingParams dataMappingParams,
                         float[] planeCenter, float[] planeX, float[] planeY,
-                        float radius, int resolution)
+                        float rX, float rY, int resolution)
     {
         if (fld instanceof IrregularField) 
             this.fld = (IrregularField)fld;
@@ -133,7 +133,8 @@ public class SliceDisplay extends ProbeDisplay
         this.planeCenter = planeCenter;
         this.planeX = planeX;
         this.planeY = planeY;
-        this.radius = radius;
+        this.rX = rX;
+        this.rY = rY;
         this.resolution = resolution;
         planarSlice = computePlaneSlice(this.fld, planeCenter, planeX, planeY);
         sliceImageInterpolationData = interpolatePlanarSlice(planarSlice, resolution);
@@ -156,7 +157,7 @@ public class SliceDisplay extends ProbeDisplay
                         int resolution)
     {
         this(fld, dataMappingParams, planeCenter, planeX, planeY,
-                        Float.MAX_VALUE, resolution);
+                        Float.MAX_VALUE, Float.MAX_VALUE, resolution);
     }
     
     private void computeSliceBoundary()
@@ -340,14 +341,14 @@ public class SliceDisplay extends ProbeDisplay
                 planeExtents[i][j] = planeSliceExtents[i][j];
                 planeExtents[i][2] = 0;
             }
-        if (planeExtents[0][0] < -radius)
-            planeExtents[0][0] = -radius;
-        if (planeExtents[0][1] < -radius)
-            planeExtents[0][1] = -radius;
-        if (planeExtents[1][0] >  radius)
-            planeExtents[1][0] =  radius;
-        if (planeExtents[1][1] >  radius)
-            planeExtents[1][1] =  radius;
+        if (planeExtents[0][0] < -rX)
+            planeExtents[0][0] = -rX;
+        if (planeExtents[0][1] < -rY)
+            planeExtents[0][1] = -rY;
+        if (planeExtents[1][0] >  rX)
+            planeExtents[1][0] =  rX;
+        if (planeExtents[1][1] >  rY)
+            planeExtents[1][1] =  rY;
         computeCorners(planeExtents[0][0], planeExtents[1][0], 
                        planeExtents[0][1], planeExtents[1][1]);
         float aspect = (planeExtents[1][0] - planeExtents[0][0]) /
