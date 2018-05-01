@@ -214,9 +214,10 @@ public class GlyphFlowCore {
                 else
                     System.arraycopy(current, 0, prev, 0, 3);
             }
+            lastStart = Math.min(lastStart + 25, nFrames - 1);
             for (int j = lastStart; j >= 0; j--) 
                 trajectoryDynScale[j * nStreamlines + i] = Math.max(0, 1 - (lastStart - j) / 50f);
-            for (int j = firstStop; j < nFrames; j++) 
+            for (int j = Math.max(0, firstStop - 50); j < nFrames; j++) 
                 trajectoryDynScale[j * nStreamlines + i] = Math.max(0, 1 - (j - firstStop) / 50f);
         }
         this.params = params;
@@ -502,10 +503,6 @@ public class GlyphFlowCore {
                 frameOff = frameOff % nFrames; 
             frameOff = Math.max(0, Math.min(nFrames - 1, frameOff));
             float s = params.getScale();
-//            if (frameOff < nFrames / 50)
-//                s *= (50.f * frameOff) / nFrames;
-//            if (frameOff > nFrames - 1 - nFrames / 50)
-//                s *= (50.f * (nFrames - 1 - frameOff)) / nFrames;
             frameOff = nStreamlines * frameOff;
             for (int j = 0; j < nGlyphs; j++) {
                 int l = nGlyphs * i + j;

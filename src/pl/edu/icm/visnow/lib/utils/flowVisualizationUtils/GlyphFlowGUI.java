@@ -463,7 +463,7 @@ public class GlyphFlowGUI extends javax.swing.JPanel
         if (!downsizeSlider.getValueIsAdjusting()) {
             if (downsize == null)
                 downsize = new int[1];
-            downsize[0] = down[downsizeSlider.getValue()];
+            downsize[0] = down[Math.max(0, Math.min(down.length -1, downsizeSlider.getValue()))];
             params.setDown(downsize);
         }
     }//GEN-LAST:event_downsizeSliderStateChanged
