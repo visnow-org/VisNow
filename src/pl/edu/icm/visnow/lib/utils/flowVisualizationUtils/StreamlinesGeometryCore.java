@@ -70,7 +70,7 @@ import static pl.edu.icm.visnow.lib.utils.flowVisualizationUtils.StreamlinesShar
  * Revisions above 564 modified by Szymon Jaranowski (s.jaranowski@icm.edu.pl),
  * University of Warsaw, Interdisciplinary Centre for Mathematical and Computational Modelling
  */
-abstract public class StreamlinesCore
+abstract public class StreamlinesGeometryCore
 {
     protected Field inField;
     protected SeedPoints startPoints;
@@ -109,7 +109,7 @@ abstract public class StreamlinesCore
     protected OpenLineAttributes lineAttributes = new OpenLineAttributes(1.f, OpenLineAttributes.PATTERN_SOLID, true);
     protected OpenBranchGroup streamlines = new OpenBranchGroup();
     
-    public StreamlinesCore(Field inField, float baseScale, 
+    public StreamlinesGeometryCore(Field inField, float baseScale, 
                                  Parameters parameters, 
                                  StreamlinePresentationParams presentationParams, 
                                  SeedPoints startPoints)
@@ -131,7 +131,7 @@ abstract public class StreamlinesCore
         trueDim = inField.getTrueNSpace();
     }
     
-    public StreamlinesCore(Field inField, float baseScale, 
+    public StreamlinesGeometryCore(Field inField, float baseScale, 
                                  Parameters parameters, 
                                  StreamlinePresentationParams presentationParams, 
                                  Field startField)

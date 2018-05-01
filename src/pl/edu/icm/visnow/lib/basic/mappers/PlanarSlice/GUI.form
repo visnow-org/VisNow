@@ -6,8 +6,6 @@
     </Component>
     <Component class="javax.swing.ButtonGroup" name="buttonGroup4">
     </Component>
-    <Component class="javax.swing.ButtonGroup" name="buttonGroup2">
-    </Component>
     <Component class="javax.swing.JToggleButton" name="showAccumulatedToggle">
       <Properties>
         <Property name="text" type="java.lang.String" value="show accumulated slices" noResource="true"/>

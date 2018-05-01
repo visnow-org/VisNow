@@ -40,6 +40,7 @@
 
 package pl.edu.icm.visnow.lib.utils.flowVisualizationUtils;
 
+import java.util.Arrays;
 import javax.media.j3d.GeometryArray;
 import javax.media.j3d.IndexedGeometryStripArray;
 import javax.media.j3d.IndexedLineStripArray;
@@ -104,6 +105,7 @@ public class GlyphFlowCore {
     protected int[] strips = null;
     protected float[] verts = null;
     protected float[] normals = null;
+    protected float[] trajectoryDynScale = null;
     protected byte[] colors = null;
     
     protected int animationType = GlyphFlowParams.ONCE;
@@ -173,6 +175,51 @@ public class GlyphFlowCore {
         if (nStreamlines == 0 || inField.getNNodes() % nStreamlines != 0) 
             invalid = true;
         nFrames = (int)(inField.getNNodes() / nStreamlines);
+        trajectoryDynScale = new float[(int)inField.getNNodes()];
+        float[] crds = inField.getCurrentCoords().getData();
+        Arrays.fill(trajectoryDynScale, 1);
+        for (int i = 0; i < nStreamlines; i++) {
+            float[] start = new float[3];
+            float[] prev = new float[3];
+            float[] current = new float[3];
+            boolean onStart = true;
+            int lastStart = 0;
+            int firstStop = nFrames;
+            System.arraycopy(crds, 3 * i, start, 0, 3);
+            System.arraycopy(crds, 3 * i, prev, 0, 3);
+            for (int j = 1; j < nFrames; j++) {
+                System.arraycopy(crds, 3 * (j * nStreamlines + i), current, 0, 3);
+                if (onStart) {
+                    for (int k = 0; k < 3; k++) 
+                        if (current[k] != start[k]) {
+                            onStart = false;
+                            break;
+                        }
+                    if (onStart) {
+                        lastStart = j;
+                        continue;
+                    }
+                }
+                boolean onStop = true;
+                for (int k = 0; k < 3; k++) {
+                    if (current[k] != prev[k]) {
+                        onStop = false;
+                        break;
+                    }
+                }
+                if (onStop) {
+                    firstStop = j - 1;
+                    break;
+                }
+                else
+                    System.arraycopy(current, 0, prev, 0, 3);
+            }
+            lastStart = Math.min(lastStart + 25, nFrames - 1);
+            for (int j = lastStart; j >= 0; j--) 
+                trajectoryDynScale[j * nStreamlines + i] = Math.max(0, 1 - (lastStart - j) / 50f);
+            for (int j = Math.max(0, firstStop - 50); j < nFrames; j++) 
+                trajectoryDynScale[j * nStreamlines + i] = Math.max(0, 1 - (j - firstStop) / 50f);
+        }
         this.params = params;
         params.addParameterChangelistener(new ParameterChangeListener()
         {
@@ -405,7 +452,6 @@ public class GlyphFlowCore {
         nGlyphs = 0;
         glyphs = null;
         int l;
-        int nDim = Math.min(startDims.length, down.length);
         switch (startDims.length) {
         case 3:
             for (int i = 0; i < startDims[2]; i += down[2])
@@ -457,22 +503,17 @@ public class GlyphFlowCore {
                 frameOff = frameOff % nFrames; 
             frameOff = Math.max(0, Math.min(nFrames - 1, frameOff));
             float s = params.getScale();
-            if (frameOff < nFrames / 50)
-                s *= (50.f * frameOff) / nFrames;
-            if (frameOff > nFrames - 1 - nFrames / 50)
-                s *= (50.f * (nFrames - 1 - frameOff)) / nFrames;
             frameOff = nStreamlines * frameOff;
             for (int j = 0; j < nGlyphs; j++) {
                 int l = nGlyphs * i + j;
                 int n = glyphIndices[l] = frameOff + baseGlyphIn[j];
                 for (int k = 0; k < 3; k++)
                     baseCoords[3 * l + k] = fldCoords.get(3 * n + k);
-                dynScale[l] = s;
+                dynScale[l] = s * trajectoryDynScale[n];
             }
             prepareLocalCoords();
         }
         updateCoords();
-//        System.out.println("coloring by "+dataMappingParams);
         colors = ColorMapper.mapColorsIndexed(inField, dataMappingParams, glyphIndices, dataMappingParams.getDefaultColor(), colors);
         glyphs.setColors(0, colors);
     }

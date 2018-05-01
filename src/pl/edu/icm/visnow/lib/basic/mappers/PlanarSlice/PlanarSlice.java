@@ -456,6 +456,8 @@ public class PlanarSlice extends OutFieldVisualizationModule
     @Override
     protected synchronized void show()
     {
+//        if (fieldGeometry == null)
+//            return;
         outObj.clearGeometries2D();
         outObj.clearAllGeometry();
         fieldGeometry.updateGeometry();
