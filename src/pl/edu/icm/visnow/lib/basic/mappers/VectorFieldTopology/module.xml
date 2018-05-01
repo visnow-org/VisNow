@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<module name="vector field topology" class="VectorFieldTopology">
+    <inputs>
+        <input name="inField" type="pl.edu.icm.visnow.lib.types.VNField" modifiers="NECESSARY:TRIGGERING">
+            <acceptor>
+                <param name="REGULAR" value="true"/>
+                <param name="AFFINE" value="true"/>
+                <param name="TRUENSPACE" value="2"/>
+                <param name="DATA_VECLEN" value="2"/>
+            </acceptor>
+        </input>
+    </inputs>
+    <outputs>
+        <geometryOutput/>
+    </outputs>    
+    <parameters>
+    </parameters>
+    <description value="finds zeros of a vector field and creates separatrices"/>
+</module>
