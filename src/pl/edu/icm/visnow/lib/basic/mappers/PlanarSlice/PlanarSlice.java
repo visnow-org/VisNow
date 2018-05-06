@@ -177,15 +177,38 @@ public class PlanarSlice extends OutFieldVisualizationModule
                                              currentProbe.getPlaneCenter(),            
                                              currentProbe.getPlaneX(),
                                              currentProbe.getPlaneY(),
-                                             currentProbe.getRX(), currentProbe.getRY(),
-                                             parameters.get(USE_RADIUS));
+                                             currentProbe.getRX(), currentProbe.getRY());
                 else
                     slicesDisplay.addDisplay(indexProbe.getRegularSliceField(), 
                                              currentProbe.getPlaneCenter(),            
                                              currentProbe.getPlaneX(),
                                              currentProbe.getPlaneY(),
-                                             Float.MAX_VALUE, Float.MAX_VALUE,
-                                             false);
+                                             Float.MAX_VALUE, Float.MAX_VALUE);
+                
+                pickedSlice = (SliceDisplay)slicesDisplay.getDisplays().
+                                   get(slicesDisplay.getDisplays().size() - 1);
+                computeUI.enableRemoveGraph(true);
+                dataMappingParams = ui.getPresentationGUI().getDataMappingGUI().getDataMappingParams();
+                slicesDisplay.setDataMappingParams(dataMappingParams);
+                updateAddCapability();
+                startAction();
+                break;
+            case ADD_SLICE_AREA_STRING:
+                probeField = currentProbe.getSliceField();
+                if (probeField == null)
+                    return;
+                if (currentProbe == geometricProbe)
+                    slicesDisplay.addDisplay(geometricProbe.getSliceAreaField(), 
+                                             currentProbe.getPlaneCenter(),            
+                                             currentProbe.getPlaneX(),
+                                             currentProbe.getPlaneY(),
+                                             currentProbe.getRX(), currentProbe.getRY());
+                else
+                    slicesDisplay.addDisplay(indexProbe.getSliceAreaField(), 
+                                             currentProbe.getPlaneCenter(),            
+                                             currentProbe.getPlaneX(),
+                                             currentProbe.getPlaneY(),
+                                             Float.MAX_VALUE, Float.MAX_VALUE);
                 
                 pickedSlice = (SliceDisplay)slicesDisplay.getDisplays().
                                    get(slicesDisplay.getDisplays().size() - 1);
@@ -249,8 +272,7 @@ public class PlanarSlice extends OutFieldVisualizationModule
                 break;
             case SLICE_BANNERS_SCALE_STRING:
                 slicesDisplay.setSlice2DScale(parameters.get(SLICE_BANNERS_SCALE));
-                if (outObj.getRenderingWindow() != null)
-                    outObj.getRenderingWindow().refresh();
+                refreshDisplay();
                 break;
             case SLICE_RESOLUTION_STRING:
                 slicesDisplay.setSlice2DResolution(parameters.get(SLICE_RESOLUTION));
@@ -260,6 +282,8 @@ public class PlanarSlice extends OutFieldVisualizationModule
                 slicesDisplay.setTime(parameters.get(TIME));
                 if (probeField != null)
                     probeField.setCurrentTime(parameters.get(TIME));
+                if (indexProbe != null)
+                    indexProbe.setCurrentTime(parameters.get(TIME));
                 fieldGeometry.updateDataMap();
                 refreshDisplay();
                 break;
@@ -285,7 +309,7 @@ public class PlanarSlice extends OutFieldVisualizationModule
             pickedSlice = slicesDisplay.pickedDisplay(e.getEvt().getX(), e.getEvt().getY());
             if (pickedSlice != null) {
                 computeUI.enableRemoveGraph(true);
-                outObj.getRenderingWindow().refresh();
+                refreshDisplay();
                 for (ProbeDisplay slice : slicesDisplay.getDisplays())
                     slice.setSelected(false);
                 pickedSlice.setSelected(true);
@@ -314,8 +338,7 @@ public class PlanarSlice extends OutFieldVisualizationModule
             {
                 for (ProbeDisplay display : slicesDisplay.getDisplays()) 
                     ((SliceDisplay)display).setBgr(e.getSelectedColor());
-                if (outObj.getRenderingWindow() != null)
-                    outObj.getRenderingWindow().refresh();
+                refreshDisplay();
             }
         };
         
@@ -343,8 +366,8 @@ public class PlanarSlice extends OutFieldVisualizationModule
         return new Parameter[]{
             new Parameter<>(TYPE, GEOMETRIC),
             new Parameter<>(CENTER_SLICE, false),
-            new Parameter<>(USE_RADIUS, false),
             new Parameter<>(ADD_SLICE, false),
+            new Parameter<>(ADD_SLICE_AREA, false),
             new Parameter<>(DEL_SLICE, false),
             new Parameter<>(CLEAR_SLICES, false),
             new Parameter<>(ORDER_SLICES, false),
@@ -368,8 +391,8 @@ public class PlanarSlice extends OutFieldVisualizationModule
         if (resetParameters) {
             parameters.set(TYPE, GEOMETRIC);
             parameters.set(CENTER_SLICE, false);
-            parameters.set(USE_RADIUS, false);
             parameters.set(ADD_SLICE, false);
+            parameters.set(ADD_SLICE_AREA, false);
             parameters.set(DEL_SLICE, false);
             parameters.set(CLEAR_SLICES, false);
             parameters.set(ORDER_SLICES, false);
@@ -456,8 +479,6 @@ public class PlanarSlice extends OutFieldVisualizationModule
     @Override
     protected synchronized void show()
     {
-//        if (fieldGeometry == null)
-//            return;
         outObj.clearGeometries2D();
         outObj.clearAllGeometry();
         fieldGeometry.updateGeometry();
@@ -518,7 +539,10 @@ public class PlanarSlice extends OutFieldVisualizationModule
                 outField = probeField = currentProbe.getSliceField();
                 prepareOutputGeometry();
                 dataMappingParams = ui.getPresentationGUI().getDataMappingGUI().getDataMappingParams();
+                if (indexProbe != null)
+                    indexProbe.setDataMappingParams(dataMappingParams);
                 slicesDisplay.setDataMappingParams(dataMappingParams);
+                geometricProbe.setDataMappingParams(dataMappingParams);
                 outField = null;
                 setOutputValue("outField", null);
                 slicesDisplay.clearDisplays();

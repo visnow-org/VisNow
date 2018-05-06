@@ -448,7 +448,6 @@ public class GUI extends javax.swing.JPanel
     
     private void sliceAddButtonActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_sliceAddButtonActionPerformed
     {//GEN-HEADEREND:event_sliceAddButtonActionPerformed
-        parameters.set(USE_RADIUS, false);        
         parameters.set(ADD_SLICE, true);
     }//GEN-LAST:event_sliceAddButtonActionPerformed
 
@@ -536,8 +535,7 @@ public class GUI extends javax.swing.JPanel
 
     private void addAreaButtonActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_addAreaButtonActionPerformed
     {//GEN-HEADEREND:event_addAreaButtonActionPerformed
-        parameters.set(USE_RADIUS, true);        
-        parameters.set(ADD_SLICE, true);
+        parameters.set(ADD_SLICE_AREA, true);
     }//GEN-LAST:event_addAreaButtonActionPerformed
 
     private void currentGraphTitleFieldActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_currentGraphTitleFieldActionPerformed

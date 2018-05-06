@@ -43,6 +43,8 @@ import java.util.Arrays;
 import static javax.media.j3d.GeometryArray.*;
 import javax.media.j3d.IndexedLineStripArray;
 import javax.media.j3d.IndexedQuadArray;
+import javax.media.j3d.LineAttributes;
+import static javax.media.j3d.LineAttributes.PATTERN_SOLID;
 import javax.swing.JPanel;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
@@ -56,11 +58,16 @@ import pl.edu.icm.jscic.TimeData;
 import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.jscic.dataarrays.DataArrayType;
 import pl.edu.icm.jscic.utils.SliceUtils;
+import pl.edu.icm.visnow.geometries.objects.generics.OpenAppearance;
 import pl.edu.icm.visnow.geometries.objects.generics.OpenBranchGroup;
 import pl.edu.icm.visnow.geometries.objects.generics.OpenShape3D;
 import pl.edu.icm.visnow.geometries.parameters.ComponentColorMap;
 import pl.edu.icm.visnow.geometries.parameters.DataMappingParams;
 import pl.edu.icm.visnow.geometries.utils.ColorMapper;
+import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.render.RenderEvent;
+import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.render.RenderEventListener;
+import pl.edu.icm.visnow.lib.basic.filters.CropDown.CropDownCore;
+import static pl.edu.icm.visnow.lib.basic.filters.CropDown.CropDownCore.OUT_RFIELD_MAIN;
 import pl.edu.icm.visnow.lib.gui.FieldBasedUI.IndexSliceUI.IndexSliceGUI;
 import pl.edu.icm.visnow.lib.utils.field.RegularFieldToIrregularField;
 import pl.edu.icm.visnow.lib.utils.interpolation.SubsetGeometryComponents;
@@ -76,10 +83,12 @@ public class IndexSlice2D extends Probe{
     
     protected RegularField inField = null;
     protected IndexSliceParams params = new IndexSliceParams();
+    protected int[][] extentsSet = params.getExtents();
+    protected float[] position = params.getPosition();
     protected IndexSliceGUI gui = new IndexSliceGUI();
     protected float[] sliceCrds;
-    protected long[] lDims = null;
-    protected int[] dims = new int[3];
+    protected long[] lDims;
+    protected int[] dims;
     protected float[][] affine;
     
     protected int[] outDims = new int[2];
@@ -96,7 +105,9 @@ public class IndexSlice2D extends Probe{
     protected int lastAxis = -1;
     protected float fSlice;
     protected IrregularField slice = null;
+    protected IrregularField sliceArea = null;
     protected RegularField regularSlice = null;
+    protected RegularField regularSliceArea = null;
     protected float[][] sliceAffine = new float[4][3];
     protected float[] sliceCoords;
     protected float[] planeCenter = new float[3]; 
@@ -114,41 +125,72 @@ public class IndexSlice2D extends Probe{
     protected OpenBranchGroup glyphParentGroup = new OpenBranchGroup();
     
     protected boolean working;
+    
     protected int axisSet = -1;
-    protected float sliceSet;
+    protected int[][] extents = new int[3][2];
+    private boolean extentsChanged = false;
+    protected int[] low = new int[2], up = new int[2];
     protected float[] indexCoords;
+    
+    protected float curretTime = 0;
+    
+    protected RenderEventListener mapEventListener = new RenderEventListener()
+    {
+        @Override
+        public void renderExtentChanged(RenderEvent e)
+        {
+            updateSliceGlyphData();
+        }
+    };
     
     public IndexSlice2D()
     {
         params.setOneAxis(true);
-        gui.setParams(params);
         params.addChangeListener(new ChangeListener() {
             @Override
             public void stateChanged(ChangeEvent e) {
                 axisSet = params.getAxis();
-                sliceSet = params.getPosition()[axis];
                 if (working) 
                     return;
-                while (axis != axisSet || fSlice != sliceSet) {
+                while (axis != axisSet || fSlice != position[axis] || extentsUpdated()) {
                     axis = axisSet;
-                    fSlice = sliceSet;
+                    fSlice = position[axis];
+                    for (int i = 0; i < 3; i++)
+                        System.arraycopy(extentsSet[i], 0, extents[i], 0, 2);
                     working = true;
                     updateGlyph();
+                    extentsChanged = false;
                     working = false;
                 }
+                if (!params.isAdjusting())
+                    createSliceField();
                 fireStateChanged(params.isAdjusting());
             }
         });
+        gui.setParams(params);
         glyphGroup.setName("probeGroup");
         parent.setName("probeParentGroup");
     }
     
+    private boolean extentsUpdated()
+    {
+        for (int i = 0; i < extents.length; i++)
+            for (int j = 0; j < extents[i].length; j++)
+                if (extents[i][j] != extentsSet[i][j])  {
+                    extentsChanged = true;
+                    return true;
+                }
+        return false;
+    }
     
     private void computeSliceDims()
     {
         nOutNodes = 1;
+        axis = params.getAxis();
         for (int i = 0, j = 0; i < dims.length; i++)
             if (i != axis) {
+                low[j] = extents[i][0];
+                up[j]  = extents[i][1];
                 outDims[j] = dims[i];
                 nOutNodes *= outDims[j];
                 j += 1;
@@ -181,32 +223,41 @@ public class IndexSlice2D extends Probe{
         sliceLines.setCapability(ALLOW_COLOR_WRITE);
         sliceLines.setCapability(ALLOW_COORDINATE_WRITE);
         l = 0;
-        int[] quadIndices = new int[4 * (outDims[0] - 1) * (outDims[1] - 1)];
-        for (int i = 0; i < outDims[1] - 1; i++) 
-            for (int j = 0; j < outDims[0] - 1; j++, l += 4) {
+        int nQuads = (up[0] - low[0] - 1) * (up[1] - low[1] - 1);
+        int[] quadIndices = new int[4 * nQuads];
+        for (int i = low[1]; i < up[1] - 1; i++) 
+            for (int j = low[0]; j < up[0] - 1; j++, l += 4) {
                 quadIndices[l]     = i *       outDims[0] + j;
                 quadIndices[l + 1] = i *       outDims[0] + j + 1;
                 quadIndices[l + 2] = (i + 1) * outDims[0] + j + 1;
                 quadIndices[l + 3] = (i + 1) * outDims[0] + j;
             }
         sliceQuads = new IndexedQuadArray(nOutNodes,
-                                          COORDINATES | NORMALS |COLOR_3 | 
-                                          USE_COORD_INDEX_ONLY,
-                                          4 * (outDims[0] - 1) * (outDims[1] - 1));
+                                          COORDINATES | NORMALS |COLOR_3 | USE_COORD_INDEX_ONLY,
+                                          4 * nQuads);
         sliceQuads.setCoordinateIndices(0, quadIndices);
         sliceQuads.setCapability(ALLOW_COLOR_WRITE);
         sliceQuads.setCapability(ALLOW_COORDINATE_WRITE);
         sliceQuads.setCapability(ALLOW_NORMAL_WRITE);
-        
+        OpenAppearance app = new OpenAppearance();
+        app.setLineAttributes(new LineAttributes(.2f, PATTERN_SOLID, true));
         sliceLinesShape = new OpenShape3D();
+        sliceLinesShape.setAppearance(app);
         sliceLinesShape.addGeometry(sliceLines);
         sliceQuadsShape = new OpenShape3D();
+        sliceQuadsShape.setAppearance(new OpenAppearance());
         sliceQuadsShape.addGeometry(sliceQuads);
         
         glyphGroup.addChild(sliceLinesShape);
         glyphGroup.addChild(sliceQuadsShape);
         updateSliceGlyphData();
         parent.addChild(glyphGroup);
+    }
+    
+    public void setCurrentTime(float time)
+    {
+        curretTime = time;
+        updateSliceGlyphData();
     }
     
     private void updateSliceGlyphData()
@@ -269,7 +320,7 @@ public class IndexSlice2D extends Probe{
         DataArray data = inField.getComponent(cMap.getDataComponentName());
         if (data == null || !data.isNumeric())
             return;
-        LargeArray inDataArr = data.getRawArray();
+        LargeArray inDataArr = data.getRawArray(curretTime);
             int veclen = data.getVectorLength();
         float[] outColorData = SliceUtils.get2DFloatSlice(inDataArr, lDims, axis, iSlice, veclen).getData();
         if (iSlice != fSlice) {
@@ -293,6 +344,7 @@ public class IndexSlice2D extends Probe{
     public void setDataMappingParams(DataMappingParams dataMappingParams)
     {
         cMap = dataMappingParams.getColorMap0();
+        dataMappingParams.addRenderEventListener(mapEventListener);
     }
     
     @Override
@@ -306,9 +358,7 @@ public class IndexSlice2D extends Probe{
             return;
         inField = in;
         lDims = inField.getLDims();
-        for (int i = 0; i < lDims.length; i++)
-            dims[i] = (int)lDims[i];
-        gui.update(dims);
+        dims = inField.getDims();
         affine = inField.getAffine();
         nData = inField.getNComponents();
         outDataArrs = new DataArray[nData];
@@ -348,11 +398,15 @@ public class IndexSlice2D extends Probe{
             }
         }
         params.setActive(false);
-        params.setPosition(new float[]{.5f * dims[0], .5f * dims[1], .5f * dims[2]});
         params.setAxis(2);
+        for (int i = 0; i < 3; i++) {
+            extentsSet[i][0] = 0;
+            extentsSet[i][1] = dims[i];
+            position[i] = .5f * dims[i];
+        }
+        gui.update(dims);
         params.setActive(true);
-        axis = 2;
-        fSlice = .5f * dims[2];
+        computeSliceDims();
         createSliceField();
         updateGlyph();
     }
@@ -423,6 +477,10 @@ public class IndexSlice2D extends Probe{
                         break;
                 }
         regularSlice.addComponent(DataArray.create(indexCoords, 3, SubsetGeometryComponents.INDEX_COORDS));
+        CropDownCore crop = new CropDownCore();
+        crop.setInField("inField", regularSlice);
+        crop.recalculate(low, up, new int[] {1,1});
+        regularSliceArea = (RegularField)crop.getOutField(OUT_RFIELD_MAIN);
     }
 
     private class SliceRawDataArrays implements Runnable
@@ -508,8 +566,8 @@ public class IndexSlice2D extends Probe{
                 planeX[j] = sliceAffine[0][j];
                 planeY[j] = sliceAffine[1][j];
             }
-            regularSlice.setAffine(sliceAffine);
-            regularSlice.setCoords(regularSlice.getCoordsFromAffine(), 0);
+            regularSliceArea.setAffine(sliceAffine);
+            regularSliceArea.setCoords(regularSliceArea.getCoordsFromAffine(), 0);
         }
         float xNorm = 0, yNorm = 0, sp = 0;
         for (int j = 0; j < 3; j++) {
@@ -533,7 +591,7 @@ public class IndexSlice2D extends Probe{
     {
         if (inField == null)
             return;
-        if (axis != lastAxis) 
+        if (axis != lastAxis || extentsChanged) 
             updateSliceGlyphStructure();
         else 
             updateSliceGlyphData();
@@ -598,10 +656,24 @@ public class IndexSlice2D extends Probe{
     }
     
     @Override
+    public IrregularField getSliceAreaField()
+    {
+        createSliceField();
+        sliceArea = RegularFieldToIrregularField.createIrregular(regularSliceArea);
+        return sliceArea;
+    }
+    
+    @Override
+    public RegularField getRegularSliceAreaField()
+    {
+        createSliceField();
+        return regularSliceArea;
+    }
+    
+    @Override
     public RegularField getRegularSliceField()
     {
         createSliceField();
-//        computeSlicedData();
         return regularSlice;
     }
 }

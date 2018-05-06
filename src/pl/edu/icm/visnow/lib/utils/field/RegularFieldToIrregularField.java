@@ -60,7 +60,8 @@ import pl.edu.icm.jscic.dataarrays.DataArray;
  */
 public class RegularFieldToIrregularField {
     public static final IrregularField createIrregular(RegularField inField)
-    {        int[] dims = inField.getDims();
+    {        
+        int[] dims = inField.getDims();
         int[] offsets = null;
         switch (dims.length) {
             case 1:

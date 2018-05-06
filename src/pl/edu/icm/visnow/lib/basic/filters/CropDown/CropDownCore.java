@@ -33,6 +33,17 @@ public class CropDownCore
         return new CropDownCore();
     }
 
+    public void recalculate(int[][] extents)
+    {
+        int n = inField.getDims().length;
+        int[] low = new int[n], up  = new int[n], down = new int[n];
+        for (int i = 0; i < n; i++) {
+            up[i]   = extents[i][1];
+            low[i]  = extents[i][0];
+            down[i] = 1;
+        }
+        recalculate(low, up, down);
+    }
 
     //TODO: put somwhere recalculation of auto smart values (now it's implemented in GUI (sic!))    
     /**

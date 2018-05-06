@@ -67,12 +67,14 @@ public class GUI extends javax.swing.JPanel
 
         vectorComponentSelector = new pl.edu.icm.visnow.lib.gui.DataComponentSelector();
         jPanel1 = new javax.swing.JPanel();
+        jButton1 = new javax.swing.JButton();
 
         setLayout(new java.awt.GridBagLayout());
 
-        vectorComponentSelector.setBorder(javax.swing.BorderFactory.createTitledBorder("vector field")); // NOI18N
-        vectorComponentSelector.setMinimumSize(new java.awt.Dimension(150, 65));
-        vectorComponentSelector.setPreferredSize(new java.awt.Dimension(220, 70));
+        vectorComponentSelector.setBorder(javax.swing.BorderFactory.createTitledBorder("vector field"));
+        vectorComponentSelector.setMinimumSize(new java.awt.Dimension(150, 55));
+        vectorComponentSelector.setName(""); // NOI18N
+        vectorComponentSelector.setPreferredSize(new java.awt.Dimension(220, 65));
         vectorComponentSelector.addChangeListener(new javax.swing.event.ChangeListener()
         {
             public void stateChanged(javax.swing.event.ChangeEvent evt)
@@ -89,20 +91,41 @@ public class GUI extends javax.swing.JPanel
         jPanel1.setLayout(new java.awt.BorderLayout());
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 3;
+        gridBagConstraints.gridy = 2;
         gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
         gridBagConstraints.weighty = 1.0;
         add(jPanel1, gridBagConstraints);
+
+        jButton1.setText("run"); // NOI18N
+        jButton1.addActionListener(new java.awt.event.ActionListener()
+        {
+            public void actionPerformed(java.awt.event.ActionEvent evt)
+            {
+                jButton1ActionPerformed(evt);
+            }
+        });
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 1;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        add(jButton1, gridBagConstraints);
     }// </editor-fold>//GEN-END:initComponents
 
     private void vectorComponentSelectorStateChanged(javax.swing.event.ChangeEvent evt)//GEN-FIRST:event_vectorComponentSelectorStateChanged
     {//GEN-HEADEREND:event_vectorComponentSelectorStateChanged
         if (params != null) {
-            params.setVectorComponent(vectorComponentSelector.getName());
+            params.setVectorComponent(vectorComponentSelector.getComponentName());
         }
     }//GEN-LAST:event_vectorComponentSelectorStateChanged
 
+    private void jButton1ActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_jButton1ActionPerformed
+    {//GEN-HEADEREND:event_jButton1ActionPerformed
+        if (params != null)
+            params.fire();
+    }//GEN-LAST:event_jButton1ActionPerformed
+
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JButton jButton1;
     private javax.swing.JPanel jPanel1;
     private pl.edu.icm.visnow.lib.gui.DataComponentSelector vectorComponentSelector;
     // End of variables declaration//GEN-END:variables

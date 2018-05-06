@@ -67,5 +67,10 @@ public class Params extends Parameters
     {
         setValue("vectorComponent", vectorComponent);
     }
+    
+    public void fire()
+    {
+        fireStateChanged();
+    }
 
 }

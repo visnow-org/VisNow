@@ -42,6 +42,7 @@ package pl.edu.icm.visnow.lib.basic.mappers.VectorFieldTopology;
 
 import pl.edu.icm.jscic.RegularField;
 import pl.edu.icm.jscic.dataarrays.DataArray;
+import pl.edu.icm.jscic.utils.MatrixMath;
 import pl.edu.icm.visnow.lib.basic.mappers.VectorFieldTopology.TopologyCore.Singularity;
 import static pl.edu.icm.visnow.lib.basic.mappers.VectorFieldTopology.TopologyCore.Singularity.*;
 
@@ -67,8 +68,11 @@ public class Regular2DTopology extends TopologyCore
     public Singularity localVectorFieldBehavior(float[][] crds, float[][] vals, float[] zero, float[] eigenvals, float[][] eigenvects)
     {
         int n = crds.length;
-        float[]v = new float[n];
-        for (int i = 0; i < n - 1; i++) {  //for each coordinate
+        int dim = n - 1;
+        float[] v = new float[n];
+        float[][] A = new float[dim][dim];
+        float[] b = new float[dim];
+        for (int i = 0; i < dim; i++) {  //for each coordinate
             boolean signChange = false;
             for (int j = 0; j < n; j++) {
                 v[j] = vals[j][i];
@@ -77,8 +81,22 @@ public class Regular2DTopology extends TopologyCore
             }
             if (!signChange)
                 return NONE; // same sign of i-th coordinate for all vertices - no zero of V inside
+            for (int j = 0; j <dim; j++) {
+                A[i][j] = v [j + 1] - v[0];
+            }
+            b[i] = -v[0];
         }
-        return NONE;
+        float[] tZero = dim == 2 ? MatrixMath.lsolve2x2(A, b) : MatrixMath.lsolve3x3(A, b);
+        System.arraycopy(tZero, 0, zero, 0, dim);
+        float s = 0;
+        for (int i = 0; i < dim; i++) {
+            if (zero[i] < 0 || zero[i] > 1)
+                return NONE;
+            s += zero[i];
+        }
+        if (s > 1)
+            return NONE;
+        return SOURCE2D;
     }
     
     public Singularity localVectorFieldBehavior(int index, boolean upper, float[] zero, float[] eigenvals, float[][] eigenvects)
@@ -94,9 +112,17 @@ public class Regular2DTopology extends TopologyCore
             float[] c = inField.getGridCoords(i0, i1);
             System.arraycopy(c, 0, crds[i], 0, 2);
         }
-        return localVectorFieldBehavior(crds, vals, zero, eigenvals, eigenvects);
+        Singularity localSingularity = localVectorFieldBehavior(crds, vals, zero, eigenvals, eigenvects);
+        return localSingularity;
     }
     
-    
+    public static void main(String[] args)
+    {
+        float[][] coords = {{0,0,0},{1,0,0},{0,1,0}};
+        float[][] vals = {{-1,-1.5f,0},{1,.5f,0},{-1.5f, 1,0}};
+        float[] zero = new float[2];
+        new Regular2DTopology(null,null).localVectorFieldBehavior(coords, vals, zero, null, null);
+        System.out.println(""+zero[0]+" "+zero[1]);
+    }
 
 }

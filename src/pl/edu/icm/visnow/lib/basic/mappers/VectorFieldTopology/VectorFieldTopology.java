@@ -40,14 +40,23 @@
 
 package pl.edu.icm.visnow.lib.basic.mappers.VectorFieldTopology;
 
+import java.util.Arrays;
+import java.util.Vector;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
+import pl.edu.icm.jlargearrays.FloatLargeArray;
+import pl.edu.icm.jscic.CellArray;
+import pl.edu.icm.jscic.CellSet;
 import pl.edu.icm.jscic.RegularField;
 import pl.edu.icm.visnow.engine.core.InputEgg;
 import pl.edu.icm.visnow.engine.core.OutputEgg;
 import pl.edu.icm.visnow.lib.templates.visualization.modules.OutFieldVisualizationModule;
 import pl.edu.icm.jscic.Field;
 import pl.edu.icm.jscic.IrregularField;
+import pl.edu.icm.jscic.cells.CellType;
+import pl.edu.icm.jscic.dataarrays.DataArray;
+import pl.edu.icm.visnow.lib.basic.mappers.VectorFieldTopology.TopologyCore.Singularity;
+import static pl.edu.icm.visnow.lib.basic.mappers.VectorFieldTopology.TopologyCore.Singularity.NONE;
 import pl.edu.icm.visnow.lib.types.VNField;
 import pl.edu.icm.visnow.lib.utils.SwingInstancer;
 
@@ -81,10 +90,8 @@ public class VectorFieldTopology extends OutFieldVisualizationModule
             {
                 if (ignoreUI || inField == null)
                     return;
-//                updateCoords();
                 fromGUI = true;
-                fieldGeometry.updateCoords();
-                    startAction();
+                startAction();
             }
         });
         SwingInstancer.swingRunAndWait(new Runnable()
@@ -104,16 +111,64 @@ public class VectorFieldTopology extends OutFieldVisualizationModule
     @Override
     public void onActive()
     {
-        if (getInputFirstValue("inField") != null) {
-            Field newInField = ((VNField) getInputFirstValue("inField")).getField();
-            boolean isDifferentField = !isFromVNA() && (inField == null || inField != newInField);
-            inField = newInField;
-
-            if (inField instanceof RegularField) 
-                inRegularField = (RegularField)inField;
-            setOutputValue("outField", new VNField(inField));
-            prepareOutputGeometry();
-            show();
+        if (!fromGUI) {
+            if (getInputFirstValue("inField") != null) {
+                Field newInField = ((VNField) getInputFirstValue("inField")).getField();
+                if (inField != newInField && newInField != null) {
+                    inField = newInField;
+                    computeUI.setInData(inField);
+                }
+            }
+            fromGUI = false;
         }
+        if (inField instanceof RegularField) 
+            inRegularField = (RegularField)inField;
+        else
+            return;
+        int[] dims = inRegularField.getDims();
+        if (dims.length != 2)
+            return;
+        DataArray vect = inField.getComponent(params.getVectorComponent());
+        if (vect == null || vect.getVectorLength() != 2)
+            return;
+        Regular2DTopology topo = new Regular2DTopology(inRegularField, vect);
+        Vector<float[]> out = new Vector<float[]>();
+        switch (dims.length) {
+        case 2:
+            for (int i = 0; i < dims[1] - 1; i++)
+                for (int j = 0; j < dims[0] - 1; j++) {
+                    int k = i * dims[0] + j;
+                    float[] zero = new float[2];
+                    Singularity localSingularity = topo.localVectorFieldBehavior(k, false, zero, null, null);
+                    if (localSingularity != NONE) {
+                        System.out.printf("%7.3f %7.3f%n", j + zero[0], i  + zero[1]);
+                        out.add(zero);
+                    }
+                    zero = new float[2];
+                    localSingularity = topo.localVectorFieldBehavior(k, true, zero, null, null);
+                    if (localSingularity != NONE) {
+                        System.out.printf("%7.3f %7.3f%n", j + zero[0], i + zero[1]);
+                        out.add(zero);
+                    }
+                }
+            break;
+        default:
+        }
+        outIrregularField = new IrregularField(out.size());
+        float[] crds = new float[3 * out.size()];
+        Arrays.fill(crds, 0);
+        int[] ind = new int[out.size()];
+        for (int i = 0; i < out.size(); i++) {
+            System.arraycopy(out.get(i), 0, crds, 3 * i, 2);
+            ind[i] = i;
+        }
+        outIrregularField.setCoords(new FloatLargeArray(crds), 0);
+        outIrregularField.addComponent(DataArray.create(ind, 1, "ind"));
+        CellSet cs = new CellSet("xx");
+        cs.addCells(new CellArray(CellType.POINT, ind, null, null));
+        outIrregularField.addCellSet(cs);
+        outField = outIrregularField;
+        prepareOutputGeometry();
+        show();
     }
 }
