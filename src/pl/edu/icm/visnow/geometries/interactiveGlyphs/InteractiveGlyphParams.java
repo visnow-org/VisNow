@@ -550,14 +550,16 @@ public class InteractiveGlyphParams
                 if (f > rmax)
                     rmax = f;
             }
-            minmax[d][0] = rmin;
-            minmax[d][1] = rmax;
+            float dr = (rmax - rmin) / 100;
+            minmax[d][0] = rmin - dr;
+            minmax[d][1] = rmax + dr;
             if (r < rmin + rmax)
                 r = rmin + rmax;
         }
         scale = r;
         if (gui != null)
-            gui.updateSliderBounds(false);
+            gui.updateSliderBounds(true);
+        glyph.update();
     }
        
     //<editor-fold defaultstate="collapsed" desc=" Parameter change listeners ">

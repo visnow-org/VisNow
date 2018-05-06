@@ -60,7 +60,15 @@ public abstract class Probe {
 
     abstract public JPanel getGlyphGUI();
 
-    abstract public IrregularField getSliceField();
+    public IrregularField getSliceField()
+    {
+        return null;
+    }
+    
+    public IrregularField getSliceAreaField()
+    {
+        return null;
+    }
     
     abstract public void hide();
     
@@ -92,6 +100,11 @@ public abstract class Probe {
     }
     
     public RegularField getRegularSliceField()
+    {
+        return null;
+    }
+    
+    public RegularField getRegularSliceAreaField()
     {
         return null;
     }
