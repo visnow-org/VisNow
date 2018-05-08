@@ -155,7 +155,7 @@ public class ExpressionOperators
                     throw new IllegalArgumentException("da1 == null || !da1.isNumeric() || da2 == null || !da2.isNumeric() || da1.getNElements() != da2.getNElements()");
                 }
                 String outUnit = "1";
-                if (!ignoreUnits) {
+                if (!(ignoreUnits || (da1.isUnitless() && da2.isUnitless()))) {
                     if (!da1.isUnitless() && !da2.isUnitless()) {
                         if (!UnitUtils.areValidAndCompatibleUnits(da1.getUnit(), da2.getUnit())) {
                             throw new IllegalArgumentException("Incompatible or invalid units: " + da1.getUnit() + " and " + da2.getUnit());
@@ -179,6 +179,8 @@ public class ExpressionOperators
                 final int veclen2 = da2.getVectorLength();
                 final int veclen = veclen1 + veclen2;
                 long len = da1.getNElements();
+                double[] physMappingCoeffs1 = da1.getPhysicalMappingCoefficients();
+                double[] physMappingCoeffs2 = da2.getPhysicalMappingCoefficients();
 
                 if (da1.getType() == DataArrayType.FIELD_DATA_COMPLEX || da2.getType() == DataArrayType.FIELD_DATA_COMPLEX) {
                     td1 = da1.getTimeData().convertToComplex();
@@ -196,8 +198,8 @@ public class ExpressionOperators
                 ArrayList<LargeArray> dataSeries = new ArrayList<>(timeSeries.size());
                 int nthreads = (int) FastMath.min(len, ConcurrencyUtils.getNumberOfThreads());
                 for (Float time : timeSeries) {
-                    final LargeArray a = td1.getValue(time);
-                    final LargeArray b = td2.getValue(time);
+                    final LargeArray a = td1.getPhysicalValue(time, physMappingCoeffs1);
+                    final LargeArray b = td2.getPhysicalValue(time, physMappingCoeffs2);
                     final LargeArray res = LargeArrayUtils.create(out_type, len * veclen, false);
                     if (out_type != LargeArrayType.COMPLEX_FLOAT) {
                         if (nthreads < 2 || length < ConcurrencyUtils.getConcurrentThreshold()) {
@@ -812,22 +814,24 @@ public class ExpressionOperators
                 final int veclen1 = da1.getVectorLength();
                 final int veclen2 = da2.getVectorLength();
                 long len = da1.getNElements();
+                double[] physMappingCoeffs1 = da1.getPhysicalMappingCoefficients();
+                double[] physMappingCoeffs2 = da2.getPhysicalMappingCoefficients();
 
                 if (da1.getType() == DataArrayType.FIELD_DATA_COMPLEX || da2.getType() == DataArrayType.FIELD_DATA_COMPLEX) {
                     throw new IllegalArgumentException("Cannot apply logic operation to complex arrays");
                 } else {
                     String outUnit = "1";
-                    if (!ignoreUnits) {
+                    if (!(ignoreUnits || (da1.isUnitless() && da2.isUnitless()))) {
                         if (!da1.isUnitless() && !da2.isUnitless()) {
                             if (!UnitUtils.areValidAndCompatibleUnits(da1.getUnit(), da2.getUnit())) {
                                 throw new IllegalArgumentException("Incompatible or invalid units: " + da1.getUnit() + " and " + da2.getUnit());
-                            }                            
+                            }
                         } else if (da1.isUnitless() && !da2.isUnitless()) {
                             da1.setUnit(da2.getUnit());
                         } else if (da2.isUnitless() && !da1.isUnitless()) {
                             da2.setUnit(da1.getUnit());
                         }
-                        if(!(da1.isUnitless() && da2.isUnitless())) {
+                        if (!(da1.isUnitless() && da2.isUnitless())) {
                             outUnit = UnitUtils.getDerivedUnit(da1.getUnit());
                             if (doublePrecision) {
                                 da1 = UnitUtils.deepUnitConvertD(da1, outUnit);
@@ -849,8 +853,8 @@ public class ExpressionOperators
                 int nthreads = (int) FastMath.min(len, ConcurrencyUtils.getNumberOfThreads());
                 if (veclen1 == veclen2) {
                     for (Float time : timeSeries) {
-                        final LargeArray a = td1.getValue(time);
-                        final LargeArray b = td2.getValue(time);
+                        final LargeArray a = td1.getPhysicalValue(time, physMappingCoeffs1);
+                        final LargeArray b = td2.getPhysicalValue(time, physMappingCoeffs2);
                         final LargeArray res = LargeArrayUtils.create(out_type, len * veclen1, false);
                         if (nthreads < 2 || length < ConcurrencyUtils.getConcurrentThreshold()) {
                             if (doublePrecision) {
@@ -915,8 +919,8 @@ public class ExpressionOperators
                     }
                 } else if (veclen1 == 1) {
                     for (Float time : timeSeries) {
-                        final LargeArray a = td1.getValue(time);
-                        final LargeArray b = td2.getValue(time);
+                        final LargeArray a = td1.getPhysicalValue(time, physMappingCoeffs1);
+                        final LargeArray b = td2.getPhysicalValue(time, physMappingCoeffs2);
                         final LargeArray res = LargeArrayUtils.create(out_type, len * veclen2, false);
                         if (nthreads < 2 || length < ConcurrencyUtils.getConcurrentThreshold()) {
                             if (doublePrecision) {
@@ -982,8 +986,8 @@ public class ExpressionOperators
 
                 } else if (veclen2 == 1) {
                     for (Float time : timeSeries) {
-                        final LargeArray a = td1.getValue(time);
-                        final LargeArray b = td2.getValue(time);
+                        final LargeArray a = td1.getPhysicalValue(time, physMappingCoeffs1);
+                        final LargeArray b = td2.getPhysicalValue(time, physMappingCoeffs2);
                         final LargeArray res = LargeArrayUtils.create(out_type, len * veclen1, false);
                         if (nthreads < 2 || length < ConcurrencyUtils.getConcurrentThreshold()) {
                             if (doublePrecision) {
@@ -1088,22 +1092,24 @@ public class ExpressionOperators
                 final int veclen1 = da1.getVectorLength();
                 final int veclen2 = da2.getVectorLength();
                 long len = da1.getNElements();
-
+                double[] physMappingCoeffs1 = da1.getPhysicalMappingCoefficients();
+                double[] physMappingCoeffs2 = da2.getPhysicalMappingCoefficients();
+                
                 if (da1.getType() == DataArrayType.FIELD_DATA_COMPLEX || da2.getType() == DataArrayType.FIELD_DATA_COMPLEX) {
                     throw new IllegalArgumentException("Cannot apply logic operation to complex arrays");
                 } else {
                     String outUnit = "1";
-                    if (!ignoreUnits) {
+                    if (!(ignoreUnits || (da1.isUnitless() && da2.isUnitless()))) {
                         if (!da1.isUnitless() && !da2.isUnitless()) {
                             if (!UnitUtils.areValidAndCompatibleUnits(da1.getUnit(), da2.getUnit())) {
                                 throw new IllegalArgumentException("Incompatible or invalid units: " + da1.getUnit() + " and " + da2.getUnit());
-                            }                            
+                            }
                         } else if (da1.isUnitless() && !da2.isUnitless()) {
                             da1.setUnit(da2.getUnit());
                         } else if (da2.isUnitless() && !da1.isUnitless()) {
                             da2.setUnit(da1.getUnit());
                         }
-                        if(!(da1.isUnitless() && da2.isUnitless())) {
+                        if (!(da1.isUnitless() && da2.isUnitless())) {
                             outUnit = UnitUtils.getDerivedUnit(da1.getUnit());
                             if (doublePrecision) {
                                 da1 = UnitUtils.deepUnitConvertD(da1, outUnit);
@@ -1125,8 +1131,8 @@ public class ExpressionOperators
                 int nthreads = (int) FastMath.min(len, ConcurrencyUtils.getNumberOfThreads());
                 if (veclen1 == veclen2) {
                     for (Float time : timeSeries) {
-                        final LargeArray a = td1.getValue(time);
-                        final LargeArray b = td2.getValue(time);
+                        final LargeArray a = td1.getPhysicalValue(time, physMappingCoeffs1);
+                        final LargeArray b = td2.getPhysicalValue(time, physMappingCoeffs2);
                         final LargeArray res = LargeArrayUtils.create(out_type, len * veclen1, false);
                         if (nthreads < 2 || length < ConcurrencyUtils.getConcurrentThreshold()) {
                             if (doublePrecision) {
@@ -1191,8 +1197,8 @@ public class ExpressionOperators
                     }
                 } else if (veclen1 == 1) {
                     for (Float time : timeSeries) {
-                        final LargeArray a = td1.getValue(time);
-                        final LargeArray b = td2.getValue(time);
+                        final LargeArray a = td1.getPhysicalValue(time, physMappingCoeffs1);
+                        final LargeArray b = td2.getPhysicalValue(time, physMappingCoeffs2);
                         final LargeArray res = LargeArrayUtils.create(out_type, len * veclen2, false);
                         if (nthreads < 2 || length < ConcurrencyUtils.getConcurrentThreshold()) {
                             if (doublePrecision) {
@@ -1258,8 +1264,8 @@ public class ExpressionOperators
 
                 } else if (veclen2 == 1) {
                     for (Float time : timeSeries) {
-                        final LargeArray a = td1.getValue(time);
-                        final LargeArray b = td2.getValue(time);
+                        final LargeArray a = td1.getPhysicalValue(time, physMappingCoeffs1);
+                        final LargeArray b = td2.getPhysicalValue(time, physMappingCoeffs2);
                         final LargeArray res = LargeArrayUtils.create(out_type, len * veclen1, false);
                         if (nthreads < 2 || length < ConcurrencyUtils.getConcurrentThreshold()) {
                             if (doublePrecision) {
@@ -1364,22 +1370,24 @@ public class ExpressionOperators
                 final int veclen1 = da1.getVectorLength();
                 final int veclen2 = da2.getVectorLength();
                 long len = da1.getNElements();
+                double[] physMappingCoeffs1 = da1.getPhysicalMappingCoefficients();
+                double[] physMappingCoeffs2 = da2.getPhysicalMappingCoefficients();
 
                 if (da1.getType() == DataArrayType.FIELD_DATA_COMPLEX || da2.getType() == DataArrayType.FIELD_DATA_COMPLEX) {
                     throw new IllegalArgumentException("Cannot apply logic operation to complex arrays");
                 } else {
                     String outUnit = "1";
-                    if (!ignoreUnits) {
+                    if (!(ignoreUnits || (da1.isUnitless() && da2.isUnitless()))) {
                         if (!da1.isUnitless() && !da2.isUnitless()) {
                             if (!UnitUtils.areValidAndCompatibleUnits(da1.getUnit(), da2.getUnit())) {
                                 throw new IllegalArgumentException("Incompatible or invalid units: " + da1.getUnit() + " and " + da2.getUnit());
-                            }                            
+                            }
                         } else if (da1.isUnitless() && !da2.isUnitless()) {
                             da1.setUnit(da2.getUnit());
                         } else if (da2.isUnitless() && !da1.isUnitless()) {
                             da2.setUnit(da1.getUnit());
                         }
-                        if(!(da1.isUnitless() && da2.isUnitless())) {
+                        if (!(da1.isUnitless() && da2.isUnitless())) {
                             outUnit = UnitUtils.getDerivedUnit(da1.getUnit());
                             if (doublePrecision) {
                                 da1 = UnitUtils.deepUnitConvertD(da1, outUnit);
@@ -1401,8 +1409,8 @@ public class ExpressionOperators
                 int nthreads = (int) FastMath.min(len, ConcurrencyUtils.getNumberOfThreads());
                 if (veclen1 == veclen2) {
                     for (Float time : timeSeries) {
-                        final LargeArray a = td1.getValue(time);
-                        final LargeArray b = td2.getValue(time);
+                        final LargeArray a = td1.getPhysicalValue(time, physMappingCoeffs1);
+                        final LargeArray b = td2.getPhysicalValue(time, physMappingCoeffs2);
                         final LargeArray res = LargeArrayUtils.create(out_type, len * veclen1, false);
                         if (nthreads < 2 || length < ConcurrencyUtils.getConcurrentThreshold()) {
                             if (doublePrecision) {
@@ -1467,8 +1475,8 @@ public class ExpressionOperators
                     }
                 } else if (veclen1 == 1) {
                     for (Float time : timeSeries) {
-                        final LargeArray a = td1.getValue(time);
-                        final LargeArray b = td2.getValue(time);
+                        final LargeArray a = td1.getPhysicalValue(time, physMappingCoeffs1);
+                        final LargeArray b = td2.getPhysicalValue(time, physMappingCoeffs2);
                         final LargeArray res = LargeArrayUtils.create(out_type, len * veclen2, false);
                         if (nthreads < 2 || length < ConcurrencyUtils.getConcurrentThreshold()) {
                             if (doublePrecision) {
@@ -1534,8 +1542,8 @@ public class ExpressionOperators
 
                 } else if (veclen2 == 1) {
                     for (Float time : timeSeries) {
-                        final LargeArray a = td1.getValue(time);
-                        final LargeArray b = td2.getValue(time);
+                        final LargeArray a = td1.getPhysicalValue(time, physMappingCoeffs1);
+                        final LargeArray b = td2.getPhysicalValue(time, physMappingCoeffs2);
                         final LargeArray res = LargeArrayUtils.create(out_type, len * veclen1, false);
                         if (nthreads < 2 || length < ConcurrencyUtils.getConcurrentThreshold()) {
                             if (doublePrecision) {
@@ -1639,22 +1647,24 @@ public class ExpressionOperators
                 final int veclen1 = da1.getVectorLength();
                 final int veclen2 = da2.getVectorLength();
                 long len = da1.getNElements();
+                double[] physMappingCoeffs1 = da1.getPhysicalMappingCoefficients();
+                double[] physMappingCoeffs2 = da2.getPhysicalMappingCoefficients();
 
                 if (da1.getType() == DataArrayType.FIELD_DATA_COMPLEX || da2.getType() == DataArrayType.FIELD_DATA_COMPLEX) {
                     throw new IllegalArgumentException("Cannot apply logic operation to complex arrays");
                 } else {
                     String outUnit = "1";
-                    if (!ignoreUnits) {
+                    if (!(ignoreUnits || (da1.isUnitless() && da2.isUnitless()))) {
                         if (!da1.isUnitless() && !da2.isUnitless()) {
                             if (!UnitUtils.areValidAndCompatibleUnits(da1.getUnit(), da2.getUnit())) {
                                 throw new IllegalArgumentException("Incompatible or invalid units: " + da1.getUnit() + " and " + da2.getUnit());
-                            }                            
+                            }
                         } else if (da1.isUnitless() && !da2.isUnitless()) {
                             da1.setUnit(da2.getUnit());
                         } else if (da2.isUnitless() && !da1.isUnitless()) {
                             da2.setUnit(da1.getUnit());
                         }
-                        if(!(da1.isUnitless() && da2.isUnitless())) {
+                        if (!(da1.isUnitless() && da2.isUnitless())) {
                             outUnit = UnitUtils.getDerivedUnit(da1.getUnit());
                             if (doublePrecision) {
                                 da1 = UnitUtils.deepUnitConvertD(da1, outUnit);
@@ -1677,8 +1687,8 @@ public class ExpressionOperators
                 int nthreads = (int) FastMath.min(len, ConcurrencyUtils.getNumberOfThreads());
                 if (veclen1 == veclen2) {
                     for (Float time : timeSeries) {
-                        final LargeArray a = td1.getValue(time);
-                        final LargeArray b = td2.getValue(time);
+                        final LargeArray a = td1.getPhysicalValue(time, physMappingCoeffs1);
+                        final LargeArray b = td2.getPhysicalValue(time, physMappingCoeffs2);
                         final LargeArray res = LargeArrayUtils.create(out_type, len * veclen1, false);
                         if (nthreads < 2 || length < ConcurrencyUtils.getConcurrentThreshold()) {
                             if (doublePrecision) {
@@ -1743,8 +1753,8 @@ public class ExpressionOperators
                     }
                 } else if (veclen1 == 1) {
                     for (Float time : timeSeries) {
-                        final LargeArray a = td1.getValue(time);
-                        final LargeArray b = td2.getValue(time);
+                        final LargeArray a = td1.getPhysicalValue(time, physMappingCoeffs1);
+                        final LargeArray b = td2.getPhysicalValue(time, physMappingCoeffs2);
                         final LargeArray res = LargeArrayUtils.create(out_type, len * veclen2, false);
                         if (nthreads < 2 || length < ConcurrencyUtils.getConcurrentThreshold()) {
                             if (doublePrecision) {
@@ -1810,8 +1820,8 @@ public class ExpressionOperators
 
                 } else if (veclen2 == 1) {
                     for (Float time : timeSeries) {
-                        final LargeArray a = td1.getValue(time);
-                        final LargeArray b = td2.getValue(time);
+                        final LargeArray a = td1.getPhysicalValue(time, physMappingCoeffs1);
+                        final LargeArray b = td2.getPhysicalValue(time, physMappingCoeffs2);
                         final LargeArray res = LargeArrayUtils.create(out_type, len * veclen1, false);
                         if (nthreads < 2 || length < ConcurrencyUtils.getConcurrentThreshold()) {
                             if (doublePrecision) {
@@ -1914,28 +1924,29 @@ public class ExpressionOperators
                 LargeArrayType out_type = LargeArrayType.LOGIC;
                 final int veclen1 = da1.getVectorLength();
                 final int veclen2 = da2.getVectorLength();
+                double[] physMappingCoeffs1 = da1.getPhysicalMappingCoefficients();
+                double[] physMappingCoeffs2 = da2.getPhysicalMappingCoefficients();
+
                 long len = da1.getNElements();
                 String outUnit = "1";
-                if (!ignoreUnits) {
-                    if (!ignoreUnits) {
-                        if (!da1.isUnitless() && !da2.isUnitless()) {
-                            if (!UnitUtils.areValidAndCompatibleUnits(da1.getUnit(), da2.getUnit())) {
-                                throw new IllegalArgumentException("Incompatible or invalid units: " + da1.getUnit() + " and " + da2.getUnit());
-                            }                            
-                        } else if (da1.isUnitless() && !da2.isUnitless()) {
-                            da1.setUnit(da2.getUnit());
-                        } else if (da2.isUnitless() && !da1.isUnitless()) {
-                            da2.setUnit(da1.getUnit());
+                if (!(ignoreUnits || (da1.isUnitless() && da2.isUnitless()))) {
+                    if (!da1.isUnitless() && !da2.isUnitless()) {
+                        if (!UnitUtils.areValidAndCompatibleUnits(da1.getUnit(), da2.getUnit())) {
+                            throw new IllegalArgumentException("Incompatible or invalid units: " + da1.getUnit() + " and " + da2.getUnit());
                         }
-                        if(!(da1.isUnitless() && da2.isUnitless())) {
-                            outUnit = UnitUtils.getDerivedUnit(da1.getUnit());
-                            if (doublePrecision) {
-                                da1 = UnitUtils.deepUnitConvertD(da1, outUnit);
-                                da2 = UnitUtils.deepUnitConvertD(da2, outUnit);
-                            } else {
-                                da1 = UnitUtils.deepUnitConvertF(da1, outUnit);
-                                da2 = UnitUtils.deepUnitConvertF(da2, outUnit);
-                            }
+                    } else if (da1.isUnitless() && !da2.isUnitless()) {
+                        da1.setUnit(da2.getUnit());
+                    } else if (da2.isUnitless() && !da1.isUnitless()) {
+                        da2.setUnit(da1.getUnit());
+                    }
+                    if (!(da1.isUnitless() && da2.isUnitless())) {
+                        outUnit = UnitUtils.getDerivedUnit(da1.getUnit());
+                        if (doublePrecision) {
+                            da1 = UnitUtils.deepUnitConvertD(da1, outUnit);
+                            da2 = UnitUtils.deepUnitConvertD(da2, outUnit);
+                        } else {
+                            da1 = UnitUtils.deepUnitConvertF(da1, outUnit);
+                            da2 = UnitUtils.deepUnitConvertF(da2, outUnit);
                         }
                     }
                 }
@@ -1956,8 +1967,8 @@ public class ExpressionOperators
                 if (veclen1 == veclen2) {
                     if (!(da1.getType() == DataArrayType.FIELD_DATA_COMPLEX || da2.getType() == DataArrayType.FIELD_DATA_COMPLEX)) {
                         for (Float time : timeSeries) {
-                            final LargeArray a = td1.getValue(time);
-                            final LargeArray b = td2.getValue(time);
+                            final LargeArray a = td1.getPhysicalValue(time, physMappingCoeffs1);
+                            final LargeArray b = td2.getPhysicalValue(time, physMappingCoeffs2);
                             final LargeArray res = LargeArrayUtils.create(out_type, len * veclen1, false);
                             if (nthreads < 2 || length < ConcurrencyUtils.getConcurrentThreshold()) {
                                 if (doublePrecision) {
@@ -2022,8 +2033,8 @@ public class ExpressionOperators
                         }
                     } else {
                         for (Float time : timeSeries) {
-                            final ComplexFloatLargeArray a = (ComplexFloatLargeArray) td1.getValue(time);
-                            final ComplexFloatLargeArray b = (ComplexFloatLargeArray) td2.getValue(time);
+                            final ComplexFloatLargeArray a = (ComplexFloatLargeArray) td1.getPhysicalValue(time, physMappingCoeffs1);
+                            final ComplexFloatLargeArray b = (ComplexFloatLargeArray) td2.getPhysicalValue(time, physMappingCoeffs2);
                             final LargeArray res = LargeArrayUtils.create(out_type, len * veclen1, false);
                             if (nthreads < 2 || length < ConcurrencyUtils.getConcurrentThreshold()) {
                                 for (long i = 0; i < len; i++) {
@@ -2066,8 +2077,8 @@ public class ExpressionOperators
                 } else if (veclen1 == 1) {
                     if (!(da1.getType() == DataArrayType.FIELD_DATA_COMPLEX || da2.getType() == DataArrayType.FIELD_DATA_COMPLEX)) {
                         for (Float time : timeSeries) {
-                            final LargeArray a = td1.getValue(time);
-                            final LargeArray b = td2.getValue(time);
+                            final LargeArray a = td1.getPhysicalValue(time, physMappingCoeffs1);
+                            final LargeArray b = td2.getPhysicalValue(time, physMappingCoeffs2);
                             final LargeArray res = LargeArrayUtils.create(out_type, len * veclen2, false);
                             if (nthreads < 2 || length < ConcurrencyUtils.getConcurrentThreshold()) {
                                 if (doublePrecision) {
@@ -2132,8 +2143,8 @@ public class ExpressionOperators
                         }
                     } else {
                         for (Float time : timeSeries) {
-                            final ComplexFloatLargeArray a = (ComplexFloatLargeArray) td1.getValue(time);
-                            final ComplexFloatLargeArray b = (ComplexFloatLargeArray) td2.getValue(time);
+                            final ComplexFloatLargeArray a = (ComplexFloatLargeArray) td1.getPhysicalValue(time, physMappingCoeffs1);
+                            final ComplexFloatLargeArray b = (ComplexFloatLargeArray) td2.getPhysicalValue(time, physMappingCoeffs2);
                             final LargeArray res = LargeArrayUtils.create(out_type, len * veclen2, false);
                             if (nthreads < 2 || length < ConcurrencyUtils.getConcurrentThreshold()) {
                                 for (long i = 0; i < len; i++) {
@@ -2177,8 +2188,8 @@ public class ExpressionOperators
                 } else if (veclen2 == 1) {
                     if (!(da1.getType() == DataArrayType.FIELD_DATA_COMPLEX || da2.getType() == DataArrayType.FIELD_DATA_COMPLEX)) {
                         for (Float time : timeSeries) {
-                            final LargeArray a = td1.getValue(time);
-                            final LargeArray b = td2.getValue(time);
+                            final LargeArray a = td1.getPhysicalValue(time, physMappingCoeffs1);
+                            final LargeArray b = td2.getPhysicalValue(time, physMappingCoeffs2);
                             final LargeArray res = LargeArrayUtils.create(out_type, len * veclen1, false);
                             if (nthreads < 2 || length < ConcurrencyUtils.getConcurrentThreshold()) {
                                 if (doublePrecision) {
@@ -2243,8 +2254,8 @@ public class ExpressionOperators
                         }
                     } else {
                         for (Float time : timeSeries) {
-                            final ComplexFloatLargeArray a = (ComplexFloatLargeArray) td1.getValue(time);
-                            final ComplexFloatLargeArray b = (ComplexFloatLargeArray) td2.getValue(time);
+                            final ComplexFloatLargeArray a = (ComplexFloatLargeArray) td1.getPhysicalValue(time, physMappingCoeffs1);
+                            final ComplexFloatLargeArray b = (ComplexFloatLargeArray) td2.getPhysicalValue(time, physMappingCoeffs2);
                             final LargeArray res = LargeArrayUtils.create(out_type, len * veclen1, false);
                             if (nthreads < 2 || length < ConcurrencyUtils.getConcurrentThreshold()) {
                                 for (long i = 0; i < len; i++) {
@@ -2324,19 +2335,21 @@ public class ExpressionOperators
                 LargeArrayType out_type = LargeArrayType.LOGIC;
                 final int veclen1 = da1.getVectorLength();
                 final int veclen2 = da2.getVectorLength();
+                double[] physMappingCoeffs1 = da1.getPhysicalMappingCoefficients();
+                double[] physMappingCoeffs2 = da2.getPhysicalMappingCoefficients();
                 long len = da1.getNElements();
                 String outUnit = "1";
-                if (!ignoreUnits) {
+                if (!(ignoreUnits || (da1.isUnitless() && da2.isUnitless()))) {
                     if (!da1.isUnitless() && !da2.isUnitless()) {
                         if (!UnitUtils.areValidAndCompatibleUnits(da1.getUnit(), da2.getUnit())) {
                             throw new IllegalArgumentException("Incompatible or invalid units: " + da1.getUnit() + " and " + da2.getUnit());
-                        }                            
+                        }
                     } else if (da1.isUnitless() && !da2.isUnitless()) {
                         da1.setUnit(da2.getUnit());
                     } else if (da2.isUnitless() && !da1.isUnitless()) {
                         da2.setUnit(da1.getUnit());
                     }
-                    if(!(da1.isUnitless() && da2.isUnitless())) {
+                    if (!(da1.isUnitless() && da2.isUnitless())) {
                         outUnit = UnitUtils.getDerivedUnit(da1.getUnit());
                         if (doublePrecision) {
                             da1 = UnitUtils.deepUnitConvertD(da1, outUnit);
@@ -2364,8 +2377,8 @@ public class ExpressionOperators
                 if (veclen1 == veclen2) {
                     if (!(da1.getType() == DataArrayType.FIELD_DATA_COMPLEX || da2.getType() == DataArrayType.FIELD_DATA_COMPLEX)) {
                         for (Float time : timeSeries) {
-                            final LargeArray a = td1.getValue(time);
-                            final LargeArray b = td2.getValue(time);
+                            final LargeArray a = td1.getPhysicalValue(time, physMappingCoeffs1);
+                            final LargeArray b = td2.getPhysicalValue(time, physMappingCoeffs2);
                             final LargeArray res = LargeArrayUtils.create(out_type, len * veclen1, false);
                             if (nthreads < 2 || length < ConcurrencyUtils.getConcurrentThreshold()) {
                                 if (doublePrecision) {
@@ -2430,8 +2443,8 @@ public class ExpressionOperators
                         }
                     } else {
                         for (Float time : timeSeries) {
-                            final ComplexFloatLargeArray a = (ComplexFloatLargeArray) td1.getValue(time);
-                            final ComplexFloatLargeArray b = (ComplexFloatLargeArray) td2.getValue(time);
+                            final ComplexFloatLargeArray a = (ComplexFloatLargeArray) td1.getPhysicalValue(time, physMappingCoeffs1);
+                            final ComplexFloatLargeArray b = (ComplexFloatLargeArray) td2.getPhysicalValue(time, physMappingCoeffs2);
                             final LargeArray res = LargeArrayUtils.create(out_type, len * veclen1, false);
                             if (nthreads < 2 || length < ConcurrencyUtils.getConcurrentThreshold()) {
                                 for (long i = 0; i < len; i++) {
@@ -2474,8 +2487,8 @@ public class ExpressionOperators
                 } else if (veclen1 == 1) {
                     if (!(da1.getType() == DataArrayType.FIELD_DATA_COMPLEX || da2.getType() == DataArrayType.FIELD_DATA_COMPLEX)) {
                         for (Float time : timeSeries) {
-                            final LargeArray a = td1.getValue(time);
-                            final LargeArray b = td2.getValue(time);
+                            final LargeArray a = td1.getPhysicalValue(time, physMappingCoeffs1);
+                            final LargeArray b = td2.getPhysicalValue(time, physMappingCoeffs2);
                             final LargeArray res = LargeArrayUtils.create(out_type, len * veclen2, false);
                             if (nthreads < 2 || length < ConcurrencyUtils.getConcurrentThreshold()) {
                                 if (doublePrecision) {
@@ -2540,8 +2553,8 @@ public class ExpressionOperators
                         }
                     } else {
                         for (Float time : timeSeries) {
-                            final ComplexFloatLargeArray a = (ComplexFloatLargeArray) td1.getValue(time);
-                            final ComplexFloatLargeArray b = (ComplexFloatLargeArray) td2.getValue(time);
+                            final ComplexFloatLargeArray a = (ComplexFloatLargeArray) td1.getPhysicalValue(time, physMappingCoeffs1);
+                            final ComplexFloatLargeArray b = (ComplexFloatLargeArray) td2.getPhysicalValue(time, physMappingCoeffs2);
                             final LargeArray res = LargeArrayUtils.create(out_type, len * veclen2, false);
                             if (nthreads < 2 || length < ConcurrencyUtils.getConcurrentThreshold()) {
                                 for (long i = 0; i < len; i++) {
@@ -2585,8 +2598,8 @@ public class ExpressionOperators
                 } else if (veclen2 == 1) {
                     if (!(da1.getType() == DataArrayType.FIELD_DATA_COMPLEX || da2.getType() == DataArrayType.FIELD_DATA_COMPLEX)) {
                         for (Float time : timeSeries) {
-                            final LargeArray a = td1.getValue(time);
-                            final LargeArray b = td2.getValue(time);
+                            final LargeArray a = td1.getPhysicalValue(time, physMappingCoeffs1);
+                            final LargeArray b = td2.getPhysicalValue(time, physMappingCoeffs2);
                             final LargeArray res = LargeArrayUtils.create(out_type, len * veclen1, false);
                             if (nthreads < 2 || length < ConcurrencyUtils.getConcurrentThreshold()) {
                                 if (doublePrecision) {
@@ -2651,8 +2664,8 @@ public class ExpressionOperators
                         }
                     } else {
                         for (Float time : timeSeries) {
-                            final ComplexFloatLargeArray a = (ComplexFloatLargeArray) td1.getValue(time);
-                            final ComplexFloatLargeArray b = (ComplexFloatLargeArray) td2.getValue(time);
+                            final ComplexFloatLargeArray a = (ComplexFloatLargeArray) td1.getPhysicalValue(time, physMappingCoeffs1);
+                            final ComplexFloatLargeArray b = (ComplexFloatLargeArray) td2.getPhysicalValue(time, physMappingCoeffs2);
                             final LargeArray res = LargeArrayUtils.create(out_type, len * veclen1, false);
                             if (nthreads < 2 || length < ConcurrencyUtils.getConcurrentThreshold()) {
                                 for (long i = 0; i < len; i++) {
