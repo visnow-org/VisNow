@@ -62,6 +62,7 @@ import pl.edu.icm.visnow.geometries.objects.generics.OpenBranchGroup;
 import pl.edu.icm.visnow.geometries.parameters.DataMappingParams;
 import pl.edu.icm.visnow.geometries.parameters.PresentationParams;
 import pl.edu.icm.visnow.geometries.parameters.RenderingParams;
+import pl.edu.icm.visnow.lib.utils.VisNowCallTrace;
 import pl.edu.icm.visnow.lib.utils.field.subsetting.FieldSubset;
 import static pl.edu.icm.visnow.lib.utils.field.subsetting.GeometricSubsetParams.Depth.FULL;
 import static pl.edu.icm.visnow.lib.utils.field.subsetting.GeometricSubsetParams.Position.IN;
@@ -393,6 +394,7 @@ public class BasicPlanarSlice  extends Probe {
     
     public IrregularField sliceRegularField(SliceOperation type)
     {
+        long t = System.currentTimeMillis();
         int[] offsets = new int[] {
                                       0,                               1, 
                                 dims[0] + 1,                     dims[0],
@@ -492,6 +494,7 @@ public class BasicPlanarSlice  extends Probe {
     @Override
     public void setInData(Field inField, DataMappingParams dataMappingParams)
     {
+        long t = System.currentTimeMillis();
         if (this.inField == inField)
             return;
         this.inField = inField;
@@ -502,6 +505,8 @@ public class BasicPlanarSlice  extends Probe {
             regularInFieldHasCoords = regularInField.hasCoords();
             if (regularInFieldHasCoords) {
                 computeCellGeometryData();
+                System.out.println("computeCellGeometryData " + ((System.currentTimeMillis() - t) / 100f));
+                t = System.currentTimeMillis();
                 coords = inField.getCoords(0);
             }
             irregularInField = null;

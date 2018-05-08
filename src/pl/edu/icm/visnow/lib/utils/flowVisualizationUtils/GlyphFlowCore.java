@@ -214,11 +214,11 @@ public class GlyphFlowCore {
                 else
                     System.arraycopy(current, 0, prev, 0, 3);
             }
-            lastStart = Math.min(lastStart + 25, nFrames - 1);
+            lastStart = Math.min(lastStart + 50, nFrames - 1);
             for (int j = lastStart; j >= 0; j--) 
-                trajectoryDynScale[j * nStreamlines + i] = Math.max(0, 1 - (lastStart - j) / 50f);
+                trajectoryDynScale[j * nStreamlines + i] = Math.max(0,1 - (lastStart - j) / (float)lastStart);
             for (int j = Math.max(0, firstStop - 50); j < nFrames; j++) 
-                trajectoryDynScale[j * nStreamlines + i] = Math.max(0, 1 - (j - firstStop) / 50f);
+                trajectoryDynScale[j * nStreamlines + i] = Math.max(0, (firstStop - j) / 50f);
         }
         this.params = params;
         params.addParameterChangelistener(new ParameterChangeListener()

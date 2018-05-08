@@ -615,9 +615,11 @@ public class InteractiveGlyphGUI extends javax.swing.JPanel
     public void clearRotationRollers()
     {
         params.setShow(true);
+        params.setActive(false);
         uRoller.setValue(0);
         vRoller.setValue(0);
         wRoller.setValue(0); 
+        params.setActive(true);
     }
 
     private void setAxis()
