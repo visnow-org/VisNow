@@ -112,6 +112,20 @@ public class InteractiveGlyphParams
     protected float[] baseU       = {1, 0, 0}; 
     protected float[] baseV       = {0, 1, 0}; 
     protected float[] baseW       = {0, 0, 1}; 
+    
+    protected float   shiftUOld      = 0;
+    protected float[] uMinMaxOld     = {0, 0};
+    protected float   shiftVOld      = 0;
+    protected float[] vMinMaxOld     = {0, 0};
+    protected float   shiftWOld      = 0;
+    protected float[] wMinMaxOld     = {0, 0};
+    protected float   uScaleOld      = 1.f;
+    protected float   vScaleOld      = 1.f;
+    protected float   wScaleOld      = 1.f;
+    protected float[] centerOld      = {0, 0, 0}; 
+    protected float[] uOld           = {1, 0, 0}; 
+    protected float[] vOld           = {0, 1, 0}; 
+    protected float[] wOld           = {0, 0, 1};
 
     public InteractiveGlyphParams()
     {
@@ -120,6 +134,37 @@ public class InteractiveGlyphParams
     public InteractiveGlyphParams(InteractiveGlyph parent)
     {
         this.glyph = parent;
+    }
+    
+    public boolean essentialParamsChanged()
+    {
+        boolean changed = false;
+        if (shiftUOld != shiftU || shiftVOld != shiftV|| shiftWOld != shiftW)
+            changed = true;
+        shiftUOld      = shiftU;
+        shiftVOld      = shiftV;
+        shiftWOld      = shiftW;
+        if (uScaleOld != uScale || vScaleOld != vScale|| wScaleOld != wScale)
+            changed = true;
+        uScaleOld      = uScale;
+        vScaleOld      = vScale;
+        wScaleOld      = wScale;
+        for (int i = 0; i < 3; i++) {
+            if (centerOld[i] != center[i] || uOld[i] != u[i] || vOld[i] != v[i] || wOld[i] != w[i])
+                changed = true;
+            centerOld[i] = center[i];
+            uOld[i] = u[i];
+            vOld[i] = v[i];
+            wOld[i] = w[i];
+        }
+        for (int i = 0; i < 2; i++) {
+            if (uMinMaxOld[i] != uMinMax[i] || vMinMaxOld[i] != vMinMax[i] || wMinMaxOld[i] != wMinMax[i])
+                changed = true;
+            uMinMaxOld[i] = uMinMax[i];
+            vMinMaxOld[i] = vMinMax[i];
+            wMinMaxOld[i] = wMinMax[i];
+        }
+        return changed;
     }
 
     public void setGUI(InteractiveGlyphGUI gui) {
@@ -561,8 +606,6 @@ public class InteractiveGlyphParams
             gui.updateSliderBounds(true);
         glyph.update();
     }
-       
-    //<editor-fold defaultstate="collapsed" desc=" Parameter change listeners ">
     
     /**
      * Utility field holding list of listeners of particular parameters change events
@@ -597,9 +640,9 @@ public class InteractiveGlyphParams
 
     public void fireParameterChanged(String parameter)
     {
-        if (active && adjusting == -1)
+        if (active && essentialParamsChanged() && adjusting == -1)
             for (ParameterChangeListener listener : listeners)
                 listener.parameterChanged(parameter);
     }
-    //</editor-fold>
+    
 }
