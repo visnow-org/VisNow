@@ -434,9 +434,8 @@ public class BasicPlanarSlice  extends Probe {
         sliceField.setCurrentTime(time);
         FieldPosition[] nodePositions = splitter.getNewNodesArray();
         sliceField.addComponent(
-                DataArray.create(
-                        FieldPosition.interpolateToIndices(nodePositions, dims), 
-                        dims.length, INDEX_COORDS));
+                DataArray.create(FieldPosition.interpolateToIndices(nodePositions, dims), 
+                                 dims.length, INDEX_COORDS));
         sliceAreaField =  clip(sliceField);
         return sliceAreaField;
     }

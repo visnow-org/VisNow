@@ -363,7 +363,6 @@ public class RegularFieldSplitter
                                 if (usedNodes[l]) {
                                     for (int i = 0; i < 3; i++)
                                         outCoords.setFloat(k + i, affine[3][i] + i2 * affine[2][i] + i1 * affine[1][i] + i0 * affine[0][i]);
-                                    //                        System.out.printf("x%2d =         p%1d [%5.3f %5.3f %5.3f]%n",k/3, l, outCoords[k], outCoords[k+1], outCoords[k+2]);
                                     k += 3;
                                 }
                     break;
@@ -410,8 +409,6 @@ public class RegularFieldSplitter
                 }
                 for (int j = 0; j < 3; j++, k++)
                     outCoords.setFloat(k, t0 * c0[j] + t1 * c1[j]);
-                //            System.out.printf("x%2d = %5.3f * p%d [%5.3f %5.3f %5.3f] + %5.3f * p%d [%5.3f %5.3f %5.3f] = [%5.3f %5.3f %5.3f] %n", 
-                //                      k/3,  r,   k0, c0[0], c0[1], c0[2], 1-r, k1, c1[0], c1[1], c1[2], outCoords[k-3], outCoords[k-2], outCoords[k-1]);
             }
         }
         outField.setCurrentCoords(outCoords);
