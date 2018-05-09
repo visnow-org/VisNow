@@ -317,7 +317,7 @@ public class DifferentialOps
                         int vLen = da.getVectorLength();
                         if (vLen != dim)
                             continue;
-                        if (vectorOperations.contains(DERIV_COMPONENTS))
+                        if (vectorOperations.contains(DERIV))
                             for (int coord = 0; coord < dim; coord++)
                                 outDerivCmp[coord] = DataArray.create(FIELD_DATA_FLOAT, nData, dim,
                                         da.getName() + "_d" + coord, da.getUnit() + "/m",
@@ -387,7 +387,7 @@ public class DifferentialOps
                                     progressAgent.increase();
                             }
                         }
-                        if (vectorOperations.contains(DERIV_COMPONENTS))
+                        if (vectorOperations.contains(DERIV))
                             for (int coord = 0; coord < dim; coord++)
                                 outField.addComponent(outDerivCmp[coord]);
                         if (vectorOperations.contains(DIV))
