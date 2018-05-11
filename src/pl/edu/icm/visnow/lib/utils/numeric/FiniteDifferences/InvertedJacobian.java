@@ -55,7 +55,7 @@ public class InvertedJacobian
 
         private int nThreads = 1;
         private int iThread = 0;
-        private int[] dims;
+        private final int[] dims;
         private float[] inFData = null;
         private float[] outFData = null; //ordered: dv0/di0, dv1/di0, dv2/di0, dv0/di1, dv1/di1, dv2/di1, dv0/di2, dv1/di2, dv2/di2 
 
@@ -68,6 +68,7 @@ public class InvertedJacobian
             this.outFData = outFData;
         }
 
+        @Override
         public void run()
         {
             int off1 = 3 * dims[0];
@@ -111,7 +112,7 @@ public class InvertedJacobian
 
         private int nThreads = 1;
         private int iThread = 0;
-        private int[] dims;
+        private final int[] dims;
         private float[] inFData = null;
         private float[] outFData = null; //ordered: dv0/di0, dv1/di0, dv0/di1, dv1/di1
 
@@ -124,14 +125,15 @@ public class InvertedJacobian
             this.outFData = outFData;
         }
 
+        @Override
         public void run()
         {
             float[][] d = new float[2][2];
             float[][] dinv = new float[2][2];
             int off1 = 3 * dims[0];
             for (int j = (iThread * dims[1]) / nThreads; j <  ((iThread + 1)  * dims[1]) / nThreads; j++)
-                for (int k = 0, n = 4 * j * dims[0], m = j * off1; k < dims[0]; k++, m += 3) {
-                    for (int l = 0; l < 2; l++) {
+                for (int k = 0, n = 4 * j * dims[0], m = 3 * j * dims[0]; k < dims[0]; k++) {
+                    for (int l = 0; l < 2; l++, m++) {
                         if (k == 0)
                             d[0][l] = inFData[m + 3] - inFData[m];
                         else if (k == dims[0] - 1)
@@ -145,6 +147,7 @@ public class InvertedJacobian
                         else
                             d[1][l] = .5f * (inFData[m + off1] - inFData[m - off1]);
                     }
+                    m += 1;
                     MatrixMath.invert(d, dinv);
                     for (int l = 0; l < 2; l++)
                         for (int p = 0; p < 2; p++, n++)
@@ -155,8 +158,6 @@ public class InvertedJacobian
 
     public static float[] computeInvertedJacobian(int nThreads, RegularField inField)
     {
-        Thread[] workThreads;
-        float[] invJacobian = null;
         if (inField == null)
             return null;
         int[] dims = inField.getDims();
@@ -164,43 +165,43 @@ public class InvertedJacobian
         float[] coords = inField.getCurrentCoords() == null ? null : inField.getCurrentCoords().getData();
         if (coords == null) {
             float[][] iA = inField.getInvAffine();
-            invJacobian = new float[dim * dim];
+            float[] invJacobian = new float[dim * dim];
             for (int i = 0, k = 0; i < dim; i++)
                 for (int j = 0; j < dim; j++, k++)
                     invJacobian[k] = iA[i][j];
             return invJacobian;
         }
-        invJacobian = new float[dim * dim * (int) inField.getNNodes()];
-        workThreads = new Thread[nThreads];
+        float[] invJacobian = new float[dim * dim * (int) inField.getNNodes()];
+        Thread[] workThreads = new Thread[nThreads];
         switch (dim) {
-            case 3:
-                for (int iThread = 0; iThread < nThreads; iThread++) {
-                    workThreads[iThread] = new Thread(new ComputeInvertedJacobian3D(nThreads, iThread, dims, coords, invJacobian));
-                    workThreads[iThread].start();
+        case 3:
+            for (int iThread = 0; iThread < nThreads; iThread++) {
+                workThreads[iThread] = new Thread(new ComputeInvertedJacobian3D(nThreads, iThread, dims, coords, invJacobian));
+                workThreads[iThread].start();
+            }
+            for (Thread workThread : workThreads)
+                try {
+                    workThread.join();
+                }catch (InterruptedException e) {
                 }
-                for (int i = 0; i < workThreads.length; i++)
-                    try {
-                        workThreads[i].join();
-                    } catch (Exception e) {
-                    }
-                break;
-            case 2:
-                for (int iThread = 0; iThread < nThreads; iThread++) {
-                    workThreads[iThread] = new Thread(new ComputeInvertedJacobian2D(nThreads, iThread, dims, coords, invJacobian));
-                    workThreads[iThread].start();
+            break;
+        case 2:
+            for (int iThread = 0; iThread < nThreads; iThread++) {
+                workThreads[iThread] = new Thread(new ComputeInvertedJacobian2D(nThreads, iThread, dims, coords, invJacobian));
+                workThreads[iThread].start();
+            }
+            for (Thread workThread : workThreads)
+                try {
+                    workThread.join();
+                }catch (InterruptedException e) {
                 }
-                for (int i = 0; i < workThreads.length; i++)
-                    try {
-                        workThreads[i].join();
-                    } catch (Exception e) {
-                    }
-                break;
-            case 1:
-                invJacobian[0] = 1 / (coords[3] - coords[0]);
-                for (int i = 1; i < dims[0] - 1; i++)
-                    invJacobian[i] = .5f / (coords[3 * (i + 1)] - coords[3 * (i - 1)]);
-                invJacobian[dims[0] - 1] = 1 / (coords[3 * (dims[0] - 1)] - coords[3 * (dims[0] - 2)]);
-                break;
+            break;
+        case 1:
+            invJacobian[0] = 1 / (coords[3] - coords[0]);
+            for (int i = 1; i < dims[0] - 1; i++)
+                invJacobian[i] = .5f / (coords[3 * (i + 1)] - coords[3 * (i - 1)]);
+            invJacobian[dims[0] - 1] = 1 / (coords[3 * (dims[0] - 1)] - coords[3 * (dims[0] - 2)]);
+            break;
         }
         return invJacobian;
     }

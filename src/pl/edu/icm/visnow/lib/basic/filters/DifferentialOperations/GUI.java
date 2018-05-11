@@ -51,7 +51,6 @@ import javax.swing.event.TableModelEvent;
 import javax.swing.event.TableModelListener;
 import javax.swing.table.DefaultTableModel;
 import javax.swing.table.JTableHeader;
-import org.apache.log4j.Logger;
 import pl.edu.icm.visnow.engine.core.ParameterProxy;
 import pl.edu.icm.visnow.engine.core.Parameters;
 import pl.edu.icm.visnow.gui.widgets.RunButton.RunState;
@@ -65,9 +64,8 @@ import pl.edu.icm.visnow.system.swing.FixedGridBagLayoutPanel;
  *
  * @author Krzysztof S. Nowinski, University of Warsaw, ICM
  */
-public class GUI extends FixedGridBagLayoutPanel
+public final class GUI extends FixedGridBagLayoutPanel
 {
-    protected static final Logger LOGGER = Logger.getLogger(GUI.class);
     protected Parameters parameters = null;
     protected boolean tableActive = false;  // this flag is necessary to distinguish user action on jTable from setter actions.
 
@@ -75,10 +73,11 @@ public class GUI extends FixedGridBagLayoutPanel
     protected final static ScalarOperation[] SCALAR_TABLE_COLUMN_ORDER = 
          {null, GRADIENT, GRADIENT_COMPONENTS, GRADIENT_NORM, NORMALIZED_GRADIENT, 
                 LAPLACIAN, HESSIAN, HESSIAN_EIGEN};
-    protected final static String[] scalarTableColumnToolTips = {
+    protected final static String[] SCALAR_TABLE_TOOLTIPS = {
         null, "gradient", "partial derivatives as scalars", "gradient norm", "normalized gradient", 
         "Laplacian","Hessian matrix (upper triangle)","Hessian eigenvalues and eigenvectors"
     };
+    protected final static int[] SCALAR_TABLE_COLUMN_WIDTHS = new int[]{60, 15, 20, 15, 25, 15, 15, 30};
     protected DefaultTableModel scalarTableModel =
             new DefaultTableModel(new Object[][]{{null, null, null, null, null, null, null, null}},
                                   new String[]{"", "<html>\u2207</html>", "<html>[\u2202/\u2202x<inf>i</inf>]</html>]", "<html>|\u2207|</html>",
@@ -90,29 +89,29 @@ public class GUI extends FixedGridBagLayoutPanel
             java.lang.Boolean.class, java.lang.Boolean.class, java.lang.Boolean.class, java.lang.Boolean.class
         };
         boolean[] canEdit = new boolean[] {false, true, true, true, true, true, true, true, true};
+        @Override
         public Class getColumnClass(int columnIndex)
         {
             return types[columnIndex];
         }
+        @Override
         public boolean isCellEditable(int rowIndex, int columnIndex)
         {
             return canEdit[columnIndex];
         }
     };
-    
-    protected  final static int[] preferredScalarTableColumnsWidth = new int[]{60, 15, 20, 15, 25, 15, 15, 30};
     protected javax.swing.JTable scalarComponentTable;
     protected JTableHeader createScalarTableHeader() {
         return new JTableHeader(scalarComponentTable.getColumnModel()) {
+            @Override
             public String getToolTipText(MouseEvent e) {
                 java.awt.Point p = e.getPoint();
                 int index = columnModel.getColumnIndexAtX(p.x);
                 int realIndex = columnModel.getColumn(index).getModelIndex();
-                return scalarTableColumnToolTips[realIndex];
+                return SCALAR_TABLE_TOOLTIPS[realIndex];
             }
         };
     };
-    
     protected TableModelListener scalarTableListener = new TableModelListener()
     {
         @Override
@@ -132,12 +131,11 @@ public class GUI extends FixedGridBagLayoutPanel
             }
         }
     };
-
-    
     
     private final static VectorOperation[] VECTOR_TABLE_COLUMN_ORDER = {null, DERIV, ROT, DIV};
-    protected final static String[] vectorTableColumnToolTips = {null, "partial derivatives", "rotation", "divergence"};
-    protected  final static DefaultTableModel vectorTableModel =
+    protected final static String[] VECTOR_TABLE_TOOLTIPS = {null, "partial derivatives", "rotation", "divergence"};
+    protected final static int[] VECTOR_TABLE_COLUMN_WIDTHS = new int[]{100, 20, 20, 20};
+    protected final DefaultTableModel vectorTableModel =
             new DefaultTableModel(new Object [][] {{null, null, null, null, null}},
                                   new String []    {"", "<html>[\u2202/\u2202x<inf>i</inf>]</html>]", "rot", "div"})
     {
@@ -145,31 +143,29 @@ public class GUI extends FixedGridBagLayoutPanel
             java.lang.String.class, java.lang.Boolean.class, java.lang.Boolean.class, java.lang.Boolean.class
         };
         boolean[] canEdit = new boolean[]{false, true, true, true};
+        @Override
         public Class getColumnClass(int columnIndex)
         {
             return types [columnIndex];
         }
+        @Override
         public boolean isCellEditable(int rowIndex, int columnIndex)
         {
             return canEdit[columnIndex];
         }
     };
-    
-    protected final static int[] preferredVectorTableColumnsWidth = new int[]{100, 20, 20, 20};
-    
     protected javax.swing.JTable vectorComponentTable;
-    
     protected JTableHeader createVectorTableHeader() {
         return new JTableHeader(vectorComponentTable.getColumnModel()) {
+            @Override
             public String getToolTipText(MouseEvent e) {
                 java.awt.Point p = e.getPoint();
                 int index = columnModel.getColumnIndexAtX(p.x);
                 int realIndex = columnModel.getColumn(index).getModelIndex();
-                return vectorTableColumnToolTips[realIndex];
+                return VECTOR_TABLE_TOOLTIPS[realIndex];
             }
         };
     };
-    
     protected TableModelListener vectorTableListener = new TableModelListener()
     {
         @Override
@@ -192,8 +188,8 @@ public class GUI extends FixedGridBagLayoutPanel
     };
     
     private final static TimeOperation[] TIME_TABLE_COLUMN_ORDER = {null, D_DT, D2_DT2};
-    protected final static String[] timeTableColumnToolTips = {null, "time derivative (change velocity)", "time change acceleration"};
-    protected int[] preferredTimeTableColumnsWidth = new int[]{120, 30, 30};
+    protected final static String[] TIME_TABLE_TOOLTIPS = {null, "time derivative (change velocity)", "time change acceleration"};
+    protected final static int[] TIME_TABLE_COLUMN_WIDTHS = new int[]{120, 30, 30};
     protected DefaultTableModel timeTableModel
             = new DefaultTableModel(  new Object[][] {{null, null, null}}, new String[]{"", "d/dt", "<html>d<sup>2</sup>/dt<sup>2</sup>"})
     {
@@ -201,10 +197,12 @@ public class GUI extends FixedGridBagLayoutPanel
             java.lang.String.class, java.lang.Boolean.class, java.lang.Boolean.class
         };
         boolean[] canEdit = new boolean[]{false, true, true};
+        @Override
         public Class getColumnClass(int columnIndex)
         {
             return types[columnIndex];
         }
+        @Override
         public boolean isCellEditable(int rowIndex, int columnIndex)
         {
             return canEdit[columnIndex];
@@ -214,11 +212,12 @@ public class GUI extends FixedGridBagLayoutPanel
     
     protected JTableHeader createTimeTableHeader() {
         return new JTableHeader(timeComponentTable.getColumnModel()) {
+            @Override
             public String getToolTipText(MouseEvent e) {
                 java.awt.Point p = e.getPoint();
                 int index = columnModel.getColumnIndexAtX(p.x);
                 int realIndex = columnModel.getColumn(index).getModelIndex();
-                return timeTableColumnToolTips[realIndex];
+                return TIME_TABLE_TOOLTIPS[realIndex];
             }
         };
     };
@@ -249,8 +248,8 @@ public class GUI extends FixedGridBagLayoutPanel
         initComponents();
         scalarComponentTable = new javax.swing.JTable();
         scalarComponentTable.setModel(scalarTableModel);
-        for (int i = 0; i < preferredScalarTableColumnsWidth.length; i++) 
-            scalarComponentTable.getColumnModel().getColumn(i).setPreferredWidth(preferredScalarTableColumnsWidth[i]);
+        for (int i = 0; i < SCALAR_TABLE_COLUMN_WIDTHS.length; i++) 
+            scalarComponentTable.getColumnModel().getColumn(i).setPreferredWidth(SCALAR_TABLE_COLUMN_WIDTHS[i]);
         scalarComponentTable.getTableHeader().setReorderingAllowed(false);
         scalarComponentTable.setAutoResizeMode(javax.swing.JTable.AUTO_RESIZE_ALL_COLUMNS);
         ((DefaultTableModel)scalarComponentTable.getModel()).addTableModelListener(scalarTableListener);
@@ -262,8 +261,8 @@ public class GUI extends FixedGridBagLayoutPanel
         
         vectorComponentTable = new javax.swing.JTable();
         vectorComponentTable.setModel(vectorTableModel);
-        for (int i = 0; i < preferredVectorTableColumnsWidth.length; i++) 
-            vectorComponentTable.getColumnModel().getColumn(i).setPreferredWidth(preferredVectorTableColumnsWidth[i]);
+        for (int i = 0; i < VECTOR_TABLE_COLUMN_WIDTHS.length; i++) 
+            vectorComponentTable.getColumnModel().getColumn(i).setPreferredWidth(VECTOR_TABLE_COLUMN_WIDTHS[i]);
         vectorComponentTable.getTableHeader().setReorderingAllowed(false);
         vectorComponentTable.setAutoResizeMode(javax.swing.JTable.AUTO_RESIZE_ALL_COLUMNS);
         ((DefaultTableModel)vectorComponentTable.getModel()).addTableModelListener(vectorTableListener);
@@ -275,8 +274,8 @@ public class GUI extends FixedGridBagLayoutPanel
         
         timeComponentTable = new javax.swing.JTable();
         timeComponentTable.setModel(timeTableModel);
-        for (int i = 0; i < preferredTimeTableColumnsWidth.length; i++) 
-            timeComponentTable.getColumnModel().getColumn(i).setPreferredWidth(preferredTimeTableColumnsWidth[i]);
+        for (int i = 0; i < TIME_TABLE_COLUMN_WIDTHS.length; i++) 
+            timeComponentTable.getColumnModel().getColumn(i).setPreferredWidth(TIME_TABLE_COLUMN_WIDTHS[i]);
         timeComponentTable.getTableHeader().setReorderingAllowed(false);
         timeComponentTable.setAutoResizeMode(javax.swing.JTable.AUTO_RESIZE_ALL_COLUMNS);
         ((DefaultTableModel)timeComponentTable.getModel()).addTableModelListener(timeTableListener);
