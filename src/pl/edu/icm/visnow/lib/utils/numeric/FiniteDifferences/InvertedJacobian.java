@@ -99,9 +99,8 @@ public class InvertedJacobian
                                 d[2][l] = .5f * (inFData[m + off2] - inFData[m - off2]);
                         }
                         MatrixMath.invert(d, dinv);
-                        for (int l = 0; l < 3; l++)
-                            for (int p = 0; p < 3; p++, n++)
-                                outFData[n] = dinv[l][p];
+                        for (int l = 0; l < 3; l++, n += 3)
+                            System.arraycopy(dinv[l], 0, outFData, n, 3);
                     }
             }
         }
@@ -149,9 +148,8 @@ public class InvertedJacobian
                     }
                     m += 1;
                     MatrixMath.invert(d, dinv);
-                    for (int l = 0; l < 2; l++)
-                        for (int p = 0; p < 2; p++, n++)
-                            outFData[n] = dinv[l][p];
+                    for (int l = 0; l < 2; l++, n += 2)
+                            System.arraycopy(dinv[l], 0, outFData, n, 2);
                 }
         }
     }
