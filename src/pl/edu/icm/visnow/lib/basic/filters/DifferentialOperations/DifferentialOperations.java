@@ -42,7 +42,6 @@ package pl.edu.icm.visnow.lib.basic.filters.DifferentialOperations;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
-import org.apache.log4j.Logger;
 import pl.edu.icm.jscic.Field;
 import pl.edu.icm.jscic.IrregularField;
 import pl.edu.icm.jscic.RegularField;
@@ -53,6 +52,7 @@ import pl.edu.icm.visnow.engine.core.Parameter;
 import pl.edu.icm.visnow.engine.core.ParameterChangeListener;
 import pl.edu.icm.visnow.engine.core.Parameters;
 import pl.edu.icm.visnow.engine.core.ProgressAgent;
+import static pl.edu.icm.visnow.lib.utils.field.DifferentialOperations.*;
 import static pl.edu.icm.visnow.gui.widgets.RunButton.RunState.*;
 import static pl.edu.icm.visnow.lib.basic.filters.DifferentialOperations.DifferentialOperationsShared.*;
 import pl.edu.icm.visnow.lib.templates.visualization.modules.OutFieldVisualizationModule;
@@ -69,7 +69,6 @@ import pl.edu.icm.visnow.system.main.VisNow;
  */
 public class DifferentialOperations extends OutFieldVisualizationModule
 {
-    private static final Logger LOGGER = Logger.getLogger(DifferentialOperations.class);
 
     public static InputEgg[] inputEggs = null;
     public static OutputEgg[] outputEggs = null;
@@ -269,9 +268,8 @@ public class DifferentialOperations extends OutFieldVisualizationModule
                 boolean compute_Fully = p.get(COMPUTE_FULLY);
                 ProgressAgent progressAgent = getProgressAgent(totalSteps);
 
-                outField = DifferentialOps.compute(inField, scalarOps, vectorOps, timeOps,
-                                                               compute_Fully, 
-                                                               progressAgent, VisNow.availableProcessors());
+                outField = computeDifferentialOperators(inField, scalarOps, vectorOps, timeOps, compute_Fully, 
+                                                   progressAgent, VisNow.availableProcessors());
                 if (inField instanceof RegularField) {
                     setOutputValue("outRegularField", new VNRegularField((RegularField)outField));
                     setOutputValue("outIrregularField", null);

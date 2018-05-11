@@ -74,10 +74,7 @@ public class InvertedJacobian
             int off2 = 3 * dims[0] * dims[1];
             float[][] d = new float[3][3];
             float[][] dinv = new float[3][3];
-            int dk = dims[2] / nThreads;
-            int kstart = iThread * dk + Math.min(iThread, dims[2] % nThreads);
-            int kend = (iThread + 1) * dk + Math.min(iThread + 1, dims[2] % nThreads);
-            for (int i = kstart; i < kend; i++) {
+            for (int i = (iThread * dims[2]) / nThreads; i < ((iThread + 1)  * dims[2]) / nThreads; i++) {
                 for (int j = 0, n = 3 * i * off2, m = i * off2; j < dims[1]; j++)
                     for (int k = 0; k < dims[0]; k++) {
                         for (int l = 0; l < 3; l++, m++) {
@@ -131,19 +128,16 @@ public class InvertedJacobian
         {
             float[][] d = new float[2][2];
             float[][] dinv = new float[2][2];
-            int off1 = 2 * dims[0];
-            int dk = dims[1] / nThreads;
-            int kstart = iThread * dk + Math.min(iThread, dims[1] % nThreads);
-            int kend = (iThread + 1) * dk + Math.min(iThread + 1, dims[1] % nThreads);
-            for (int j = kstart; j < kend; j++)
-                for (int k = 0, n = 2 * j * off1, m = j * off1; k < dims[0]; k++) {
-                    for (int l = 0; l < 2; l++, m++) {
+            int off1 = 3 * dims[0];
+            for (int j = (iThread * dims[1]) / nThreads; j <  ((iThread + 1)  * dims[1]) / nThreads; j++)
+                for (int k = 0, n = 4 * j * dims[0], m = j * off1; k < dims[0]; k++, m += 3) {
+                    for (int l = 0; l < 2; l++) {
                         if (k == 0)
-                            d[0][l] = inFData[m + 2] - inFData[m];
+                            d[0][l] = inFData[m + 3] - inFData[m];
                         else if (k == dims[0] - 1)
-                            d[0][l] = inFData[n] - inFData[m - 2];
+                            d[0][l] = inFData[m] - inFData[m - 3];
                         else
-                            d[0][l] = .5f * (inFData[m + 2] - inFData[m - 2]);
+                            d[0][l] = .5f * (inFData[m + 3] - inFData[m - 3]);
                         if (j == 0)
                             d[1][l] = inFData[m + off1] - inFData[m];
                         else if (j == dims[1] - 1)
@@ -200,6 +194,12 @@ public class InvertedJacobian
                         workThreads[i].join();
                     } catch (Exception e) {
                     }
+                break;
+            case 1:
+                invJacobian[0] = 1 / (coords[3] - coords[0]);
+                for (int i = 1; i < dims[0] - 1; i++)
+                    invJacobian[i] = .5f / (coords[3 * (i + 1)] - coords[3 * (i - 1)]);
+                invJacobian[dims[0] - 1] = 1 / (coords[3 * (dims[0] - 1)] - coords[3 * (dims[0] - 2)]);
                 break;
         }
         return invJacobian;

@@ -37,14 +37,13 @@
  exception statement from your version. */
 //</editor-fold>
 
-package pl.edu.icm.visnow.lib.basic.filters.DifferentialOperations;
+package pl.edu.icm.visnow.lib.utils.field;
 
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import static java.lang.Math.*;
-import org.apache.log4j.Logger;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
 import pl.edu.icm.jscic.Field;
 import pl.edu.icm.jscic.RegularField;
@@ -68,10 +67,10 @@ import pl.edu.icm.visnow.system.main.VisNow;
  * <p>
  * University of Warsaw, ICM
  */
-public class DifferentialOps
+public class DifferentialOperations
 {
 
-    private static final Logger LOGGER = Logger.getLogger(DifferentialOps.class);
+    private static final String[] COORD_NAMES = {"x", "y", "z"};
 
     private static void computeD_Dt(float[] times, float[][] dIn, float[][] dOut)
     {
@@ -100,37 +99,20 @@ public class DifferentialOps
             }
         }
     }
-    
-    public static Field compute(Field inField,
-            HashMap<String, ScalarOperation[]> scalarOps,
-            HashMap<String, VectorOperation[]> vectorOps,
-            HashMap<String, TimeOperation[]> timeOps,
-            boolean computeFully, int nThreads)
-    {
-        return compute(inField, scalarOps, vectorOps, timeOps, computeFully, null, nThreads);
-    }
 
-    public static Field compute(Field inField,
+    public static Field computeDifferentialOperators(Field inField,
             HashMap<String, ScalarOperation[]> scalarOps,
             HashMap<String, VectorOperation[]> vectorOps,
             HashMap<String, TimeOperation[]> timeOps,
             boolean computeFully, ProgressAgent progressAgent, int nThreads)
     {
-        Field outField;
-
-        int[] dims;
-        int dim, nData;
-
-        float[] invJacobian;
-
-
-        outField = inField.cloneShallow();
-        nData = (int)inField.getNNodes();
+        Field outField = inField.cloneShallow();
+        int nData = (int)inField.getNNodes();
         if (inField instanceof RegularField) {
             RegularField regInField = (RegularField)inField;
-            dims = regInField.getDims();
-            dim = dims.length;
-            invJacobian = InvertedJacobian.computeInvertedJacobian(VisNow.availableProcessors(), regInField);
+            int[]dims = regInField.getDims();
+            int dim = dims.length;
+            float[] invJacobian = InvertedJacobian.computeInvertedJacobian(VisNow.availableProcessors(), regInField);
             if (scalarOps != null) {
                 for (Map.Entry<String, ScalarOperation[]> entry : scalarOps.entrySet()) {
                     DataArray outGrad = null, outGradNorm = null, outNormalizedGradient = null,
@@ -145,43 +127,36 @@ public class DifferentialOps
                             outGrad = DataArray.create(FIELD_DATA_FLOAT, nData, dim,
                                     da.getName() + "_grad", da.getUnit() + "/m",
                                     da.getUserData());
-        //                    System.out.println("GRADIENT"+scalarOperations.contains(GRADIENT) );
                         if (scalarOperations.contains(GRADIENT_NORM))
                             outGradNorm = DataArray.create(FIELD_DATA_FLOAT, nData, 1,
                                     da.getName() + "_gradNorm", da.getUnit() + "/m",
                                     da.getUserData());
-        //                    System.out.println("GRADIENT_NORM"+scalarOperations.contains(GRADIENT_NORM) );
                         if (scalarOperations.contains(NORMALIZED_GRADIENT))
                             outNormalizedGradient = DataArray.create(FIELD_DATA_FLOAT, nData, dim,
                                     da.getName() + "_normGrad", da.getUnit() + "/m",
                                     da.getUserData());
-        //                    System.out.println("NORMALIZED_GRADIENT"+scalarOperations.contains(NORMALIZED_GRADIENT) );
                         if (scalarOperations.contains(GRADIENT_COMPONENTS))
                             for (int coord = 0; coord < dim; coord++)
                                 outGradCmp[coord] = DataArray.create(FIELD_DATA_FLOAT, nData, 1,
-                                        da.getName() + "_d" + coord, da.getUnit() + "/m",
+                                        da.getName() + "_d/d" + COORD_NAMES[coord], da.getUnit() + "/m",
                                         da.getUserData());
-        //                    System.out.println("GRADIENT_COMPONENTS"+scalarOperations.contains(GRADIENT_COMPONENTS));
                         if (scalarOperations.contains(LAPLACIAN))
                             outLaplacian = DataArray.create(FIELD_DATA_FLOAT, nData, 1,
                                     da.getName() + "_lap", da.getUnit() + "/m^2",
                                     da.getUserData());
-        //                    System.out.println("GRADIENT_NORM"+scalarOperations.contains(GRADIENT_NORM) );
                         if (scalarOperations.contains(HESSIAN))
                             outHessian = DataArray.create(FIELD_DATA_FLOAT, nData,
                                     (dim * (dim + 1)) / 2, da.getName() + "_hessian",
                                     da.getUnit() + "/m^2", da.getUserData());
-        //                    System.out.println("HESSIAN"+scalarOperations.contains(HESSIAN) );
                         if (scalarOperations.contains(HESSIAN_EIGEN))
                             for (int coord = 0; coord < dim; coord++) {
                                 outHessianEigval[coord] = DataArray.create(FIELD_DATA_FLOAT, nData, 1,
-                                        da.getName() + "_eigval" + coord, "",
+                                        da.getName() + "_eigval" + COORD_NAMES[coord], "",
                                         da.getUserData());
                                 outHessianEigvec[coord] = DataArray.create(FIELD_DATA_FLOAT, nData, dim,
-                                        da.getName() + "_eigvec" + coord, "",
+                                        da.getName() + "_eigvec" + COORD_NAMES[coord], "",
                                         da.getUserData());
                             }
-        //                    System.out.println("HESSIAN_EIGEN"+scalarOperations.contains(HESSIAN_EIGEN) );
 
                         int nTimesteps = computeFully ? da.getNFrames() : 1;
                         for (int timestep = 0; timestep < nTimesteps; timestep++) {
@@ -462,25 +437,4 @@ public class DifferentialOps
         return outField;
     }
 
-    public static void main(String[] args)
-    {
-        float[] t = {-2, -1, 0, 1, 2, 4, 8, 16};
-        float[] v = {4, 1, 0, 1, 4, 16, 64, 256};
-        for (int i = 0; i < t.length; i++) {
-            float t0 = t[i];
-            float t1 = i > 0 ? t[i - 1] : t[i + 2];
-            float t2 = i < t.length - 1 ? t[i + 1] : t[i - 2];
-            float v0 = v[i];
-            float v1 = i > 0 ? v[i - 1] : v[i + 2];
-            float v2 = i < t.length - 1 ? v[i + 1] : v[i - 2];
-            float a1 = 1 / ((t2 - t1) * (t1 - t0));
-            float a2 = 1 / ((t2 - t1) * (t2 - t0));
-            float b1 = (t2 + t0) / ((t1 - t2) * (t1 - t0));
-            float b2 = (t1 + t0) / ((t1 - t2) * (t2 - t0));
-            float a = (v2 - v0) * a2 - (v1 - v0) * a1;
-            float b = (v2 - v0) * b2 - (v1 - v0) * b1;
-            System.out.printf("%5.1f %5.1f %5.1f   %5.1f %5.1f %5.1f  %5.1f %5.1f %10.5f%n",
-                    t1, t0, t2, v1, v0, v2, a, b, 2 * a * t0 + b);
-        }
-    }
 }
