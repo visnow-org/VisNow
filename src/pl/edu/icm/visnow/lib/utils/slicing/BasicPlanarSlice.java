@@ -62,7 +62,6 @@ import pl.edu.icm.visnow.geometries.objects.generics.OpenBranchGroup;
 import pl.edu.icm.visnow.geometries.parameters.DataMappingParams;
 import pl.edu.icm.visnow.geometries.parameters.PresentationParams;
 import pl.edu.icm.visnow.geometries.parameters.RenderingParams;
-import pl.edu.icm.visnow.lib.utils.VisNowCallTrace;
 import pl.edu.icm.visnow.lib.utils.field.subsetting.FieldSubset;
 import static pl.edu.icm.visnow.lib.utils.field.subsetting.GeometricSubsetParams.Depth.FULL;
 import static pl.edu.icm.visnow.lib.utils.field.subsetting.GeometricSubsetParams.Position.IN;
@@ -320,6 +319,7 @@ public class BasicPlanarSlice  extends Probe {
  
     public void sliceIrregularField(SliceOperation type)
     {
+        
         float rhs = coeffs[0] * center[0] + coeffs[1] * center[1] + coeffs[2] * center[2];
         for (CellSet cs : irregularInField.getCellSets())
             for (CellArray ca : cs.getCellArrays())
@@ -394,7 +394,6 @@ public class BasicPlanarSlice  extends Probe {
     
     public IrregularField sliceRegularField(SliceOperation type)
     {
-        long t = System.currentTimeMillis();
         int[] offsets = new int[] {
                                       0,                               1, 
                                 dims[0] + 1,                     dims[0],
@@ -434,9 +433,8 @@ public class BasicPlanarSlice  extends Probe {
         sliceField.setCurrentTime(time);
         FieldPosition[] nodePositions = splitter.getNewNodesArray();
         sliceField.addComponent(
-                DataArray.create(
-                        FieldPosition.interpolateToIndices(nodePositions, dims), 
-                        dims.length, INDEX_COORDS));
+                DataArray.create(FieldPosition.interpolateToIndices(nodePositions, dims), 
+                                 dims.length, INDEX_COORDS));
         sliceAreaField =  clip(sliceField);
         return sliceAreaField;
     }
