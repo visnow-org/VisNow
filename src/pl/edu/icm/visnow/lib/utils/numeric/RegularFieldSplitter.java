@@ -163,12 +163,6 @@ public class RegularFieldSplitter
             float[] slicedVals = new float[nSimplexNodes];
             for (int i = 0; i < nSimplexNodes; i++)
                 slicedVals[i] = vals[triangIndices[iSimplex][i]];
-            //                        for (int i = 0; i < nSimplexNodes; i++)
-            //                           System.out.printf("%4d ",slicedSimplex[i]);
-            //                        System.out.println("");
-            //                        for (int i = 0; i < nSimplexNodes; i++)
-            //                           System.out.printf("%4.1f ",slicedVals[i]);
-            //                        System.out.println("");
             CellType subcellType;
             if (position != 0)
                 subcellType = getSubcellType(newCellType, slicedVals, position > 0);
@@ -292,6 +286,7 @@ public class RegularFieldSplitter
 
     public IrregularField createOutField(float[] normal)
     {
+        long t = System.currentTimeMillis();
         int k = 0;
         if (totalOutputCells == 0)
             return null;
@@ -317,6 +312,9 @@ public class RegularFieldSplitter
             }
         for (int i = 0; i < nNewNodes; i++, cNode++)
             globalNewNodeIndices[nInNodes + i] = cNode;
+        System.out.println("nodes:          " + (System.currentTimeMillis() - t));
+        t = System.currentTimeMillis();
+        
         outField = new IrregularField(nOutNodes);
 
         FloatLargeArray coords = inField.getCurrentCoords();
@@ -413,7 +411,11 @@ public class RegularFieldSplitter
             }
         }
         outField.setCurrentCoords(outCoords);
+        System.out.println("coords:          " + (System.currentTimeMillis() - t));
+        t = System.currentTimeMillis();
         interpolateData();
+        System.out.println("interpolate:     " + (System.currentTimeMillis() - t));
+        t = System.currentTimeMillis();
         int[] indices = new int[nOutNodes];
         for (int i = 0; i < indices.length; i++)
             indices[i] = i;
