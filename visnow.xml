@@ -113,6 +113,14 @@
             <value>VisNow.jar</value>
         </setInstallerVariable>
     </initializationActionList>
+    <preBuildActionList>
+      <actionGroup>
+         <actionList>
+             <setInstallerVariable name="jrepath" value="/usr/share/jenkins/jars"/>
+             <setInstallerVariable name="jreversion" value="jre1.8.0_171"/>
+         </actionList>
+      </actionGroup>
+   </preBuildActionList>
     <postInstallationActionList>
         <actionGroup>
             <actionList>
@@ -210,13 +218,6 @@
         </actionGroup>
     </finalPageActionList>
     <parameterList>
-         <parameterGroup>
-            <name>jreConfiguration</name>
-            <parameterList>
-                <stringParameter name="jrepath" description="Path to JRE" value="../jre" ask="0"/>
-                <stringParameter name="jreversion" description="Version of JRE" value="jre1.8.0_161" ask="0"/>
-            </parameterList>
-        </parameterGroup>
         <directoryParameter>
             <name>installdir</name>
             <description>Installer.Parameter.installdir.description</description>
