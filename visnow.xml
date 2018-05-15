@@ -166,7 +166,7 @@
     <enableTimestamp>1</enableTimestamp>
     <osxApplicationBundleIcon>icons/vn.icns</osxApplicationBundleIcon>
     <osxUninstallerApplicationBundleIcon>icons/vn.icns</osxUninstallerApplicationBundleIcon>
-    <outputDirectory>..</outputDirectory>
+    <outputDirectory>./installers</outputDirectory>
     <saveRelativePaths>1</saveRelativePaths>
     <vendor>ICM-UW</vendor>
     <windowsExecutableIcon>icons/vn.ico</windowsExecutableIcon>
