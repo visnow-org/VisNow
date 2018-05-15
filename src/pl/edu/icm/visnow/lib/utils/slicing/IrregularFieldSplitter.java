@@ -476,24 +476,6 @@ public class IrregularFieldSplitter
         }
         outField.setCoords(outCoords, 0);
 
-        //      boolean[] mask = inField.getCurrentMask();
-        //      if(mask != null) {
-        //            boolean[] outMask = new boolean[nOutNodes];
-        //            k = 0;
-        //            for (int i = 0; i < usedNodes.length; i++)
-        //               if (usedNodes[i]) {
-        //                  outMask[k] = mask[i];
-        //                  k++;
-        //               }   
-        //            for (int i = 0; i < nNewNodes; i++)
-        //            {
-        //               int k0 = newNodesArray[i].p0;
-        //               int k1 = newNodesArray[i].p1;
-        //               outMask[k] = (mask[k0] && mask[k1]);
-        //               k++;
-        //            }
-        //            outField.setMask(outMask);
-        //      }
         interpolateData();
 
         for (int iSet = 0; iSet < inField.getNCellSets(); iSet++) {

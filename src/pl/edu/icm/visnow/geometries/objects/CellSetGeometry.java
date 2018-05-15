@@ -61,9 +61,7 @@ import pl.edu.icm.visnow.geometries.utils.TextureMapper;
 import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.render.*;
 import pl.edu.icm.visnow.lib.utils.geometry2D.GeometryObject2DStruct;
 import static org.apache.commons.math3.util.FastMath.*;
-import pl.edu.icm.jlargearrays.ByteLargeArray;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
-import pl.edu.icm.jlargearrays.IntLargeArray;
 import pl.edu.icm.jscic.cells.CellType;
 import pl.edu.icm.jscic.dataarrays.DataArraySchema;
 import static pl.edu.icm.visnow.geometries.objects.generics.ObjectCapabilities.*;
@@ -333,9 +331,6 @@ public class CellSetGeometry extends OpenBranchGroup
      */
     protected void setDisplayedItemsCount()
     {
-//        cellSelectionActive = false;
-//        LogicLargeArray validityMask = inField.getCurrentMask();
-
         nTriangles = 0;
         nSegments = 0;
         nPoints = 0;
