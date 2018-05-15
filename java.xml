@@ -15,7 +15,7 @@
             <distributionFileList>
                 <distributionFile>
                     <allowWildcards>1</allowWildcards>
-                    <origin>../jre/jre1.8.0_161-windows-x64/java-windows/*</origin>
+                    <origin>${project.parameter(jreConfiguration).parameter(jrepath).value}/${project.parameter(jreConfiguration).parameter(jreversion).value}-windows-x64/java-windows/*</origin>
                 </distributionFile>
             </distributionFileList>
             <ruleList>
@@ -30,7 +30,7 @@
             <distributionFileList>
                 <distributionFile>
                     <allowWildcards>1</allowWildcards>
-                    <origin>../jre/jre1.8.0_161-linux-x64/java-linux-x64/*</origin>
+                    <origin>${project.parameter(jreConfiguration).parameter(jrepath).value}/${project.parameter(jreConfiguration).parameter(jreversion).value}-linux-x64/java-linux-x64/*</origin>
                 </distributionFile>
             </distributionFileList>
             <ruleList>
@@ -45,7 +45,7 @@
             <distributionFileList>
                 <distributionFile>
                     <allowWildcards>1</allowWildcards>
-                    <origin>../jre/jre1.8.0_161-osx/java-osx/*</origin>
+                    <origin>${project.parameter(jreConfiguration).parameter(jrepath).value}/${project.parameter(jreConfiguration).parameter(jreversion).value}-osx/java-osx/*</origin>
                 </distributionFile>
             </distributionFileList>
             <ruleList>
