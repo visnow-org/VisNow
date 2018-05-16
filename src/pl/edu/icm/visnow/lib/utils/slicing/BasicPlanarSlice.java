@@ -77,6 +77,7 @@ import static pl.edu.icm.visnow.lib.utils.slicing.SliceOperation.BELOW;
  */
 public class BasicPlanarSlice  extends Probe {
     
+    protected boolean fastMode = false;
     protected Field inField = null;
     protected RegularField regularInField = null;
     protected IrregularField irregularInField = null;
@@ -108,6 +109,7 @@ public class BasicPlanarSlice  extends Probe {
     protected boolean createFullGeometry = false;
     protected RenderingParams renderingParams;
     protected IrregularField sliceField;
+    
     public BasicPlanarSlice(PresentationParams presentationParams)
     {
         glyph.addParameterChangelistener(new ParameterChangeListener()
@@ -125,6 +127,12 @@ public class BasicPlanarSlice  extends Probe {
         probeParentGroup.setName("probeParentGroup");
         glyph.setName("probeGlyph");
         glyph.addGeometry(probeParentGroup);
+    }
+    
+    public BasicPlanarSlice(PresentationParams presentationParams, boolean fastMode)
+    {
+        this(presentationParams);
+        this.fastMode = fastMode;
     }
 
     protected final void updateSlice()
@@ -380,7 +388,7 @@ public class BasicPlanarSlice  extends Probe {
                 }
             }
         }
-        IrregularField tmpField = splitter.createOutField(coeffs);
+        IrregularField tmpField = splitter.createOutField(coeffs, fastMode);
         if (tmpField == null || tmpField.getNNodes() == 0)
             return;
         sliceField = FieldSubset.cleanField(tmpField);
@@ -424,7 +432,7 @@ public class BasicPlanarSlice  extends Probe {
             }
         }
         
-        IrregularField tmpField = splitter.createOutField(coeffs);
+        IrregularField tmpField = splitter.createOutField(coeffs, fastMode);
         if (tmpField == null || tmpField.getNNodes() == 0)
             return null;
         sliceField = FieldSubset.cleanField(tmpField);
@@ -480,7 +488,7 @@ public class BasicPlanarSlice  extends Probe {
                     }
                     splitter.processCell(splicedCell, vals, (i0 + i1 + i2) % 2 == 0); 
                 }
-        IrregularField tmpField = splitter.createOutField(coeffs);
+        IrregularField tmpField = splitter.createOutField(coeffs, fastMode);
         if (tmpField == null || tmpField.getNNodes() == 0)
             return null;
         sliceField = FieldSubset.cleanField(tmpField);

@@ -293,7 +293,7 @@ public class RegularFieldSplitter
         }
     }
 
-    public IrregularField createOutField(float[] normal)
+    public IrregularField createOutField(float[] normal, boolean fast)
     {
         int k = 0;
         if (totalOutputCells == 0)
@@ -373,7 +373,36 @@ public class RegularFieldSplitter
             }
         }
         outField.setCurrentCoords(outCoords);
-        interpolateData();
+        if (fast) {
+            DataArray inDA = null;
+            for (int iData = 0; iData < inField.getNComponents(); iData++) {
+                inDA = inField.getComponent(iData);
+                if (inDA.isNumeric())
+                    break;
+            }
+            if (inDA == null)
+                return null;
+            k = 0;
+            int vlen = inDA.getVectorLength();
+                    LargeArray in  = inDA.getRawArray();
+            LargeArray out = LargeArrayUtils.create(in.getType(), vlen * nOutNodes);
+            for (int i = 0; i < usedNodes.length; i++)
+                if (usedNodes[i]) {
+                    LargeArrayUtils.arraycopy(in, vlen * i, out,  k, vlen);
+                    k += vlen;
+                }
+            for (int i = 0; i < nNewNodes; i++) {
+                int k0 = newNodesArray[i].p[0];
+                int k1 = newNodesArray[i].p[1];
+                float t0 = newNodesArray[i].t[0];
+                float t1 = newNodesArray[i].t[1];
+                for (int j = 0; j < vlen; j++, k++)
+                    out.set(k, t0 * in.getFloat(vlen * k0 + j) + t1 * in.getFloat(vlen * k1 + j));
+            }
+            outField.addComponent(DataArray.create(out, vlen, inDA.getName()));
+        }
+        else
+            interpolateData();
         int[] indices = new int[nOutNodes];
         for (int i = 0; i < indices.length; i++)
             indices[i] = i;

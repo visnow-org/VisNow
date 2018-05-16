@@ -54,6 +54,7 @@ import pl.edu.icm.jscic.cells.Quad;
 import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
 import pl.edu.icm.jlargearrays.IntLargeArray;
+import pl.edu.icm.jlargearrays.LargeArray;
 import pl.edu.icm.jlargearrays.LargeArrayUtils;
 import pl.edu.icm.jlargearrays.ObjectLargeArray;
 import pl.edu.icm.jlargearrays.ShortLargeArray;
@@ -428,8 +429,13 @@ public class IrregularFieldSplitter
             }
         }
     }
-
-    public IrregularField createOutField(float[] normal)
+/**
+ * creates output (sliced inField)
+ * @param normal vector normal to the slice
+ * @param fast   if true, only one component is interpolated at current time
+ * @return slice field (irregular)
+ */
+    public IrregularField createOutField(float[] normal, boolean fast)
     {
         if (totalOutputCells == 0)
             return null;
@@ -476,7 +482,36 @@ public class IrregularFieldSplitter
         }
         outField.setCoords(outCoords, 0);
 
-        interpolateData();
+        if (fast) {
+            DataArray inDA = null;
+            for (int iData = 0; iData < inField.getNComponents(); iData++) {
+                inDA = inField.getComponent(iData);
+                if (inDA.isNumeric())
+                    break;
+            }
+            if (inDA == null)
+                return null;
+            k = 0;
+            int vlen = inDA.getVectorLength();
+                    LargeArray in  = inDA.getRawArray();
+            LargeArray out = LargeArrayUtils.create(in.getType(), vlen * nOutNodes);
+            for (int i = 0; i < usedNodes.length; i++)
+                if (usedNodes[i]) {
+                    LargeArrayUtils.arraycopy(in, vlen * i, out,  k, vlen);
+                    k += vlen;
+                }
+            for (int i = 0; i < nNewNodes; i++) {
+                int k0 = newNodesArray[i].p[0];
+                int k1 = newNodesArray[i].p[1];
+                float t0 = newNodesArray[i].t[0];
+                float t1 = newNodesArray[i].t[1];
+                for (int j = 0; j < vlen; j++, k++)
+                    out.set(k, t0 * in.getFloat(vlen * k0 + j) + t1 * in.getFloat(vlen * k1 + j));
+            }
+            outField.addComponent(DataArray.create(out, vlen, inDA.getName()));
+        }
+        else
+            interpolateData();
 
         for (int iSet = 0; iSet < inField.getNCellSets(); iSet++) {
             CellSet trCS = inField.getCellSet(iSet);
