@@ -251,10 +251,6 @@ public class FlowVisualization extends OutFieldVisualizationModule
         if (resetAll) {
             parameters.set(COMPONENT, vectorComponentNames[0]);
             //calculate preferred steps
-            double fieldExtent = 0;
-            float[][] ext = inField.getExtents(); //powinno być z phys extents?
-            for (int i = 0; i < 3; i++)
-                fieldExtent += (ext[0][i] - ext[1][i]) * (ext[0][i] - ext[1][i]);
             parameters.set(NUM_STEPS_FORWARD, 200);
             parameters.set(NUM_STEPS_BACKWARD, 0);
             parameters.set(COMPUTE_PERIODICITY, false);

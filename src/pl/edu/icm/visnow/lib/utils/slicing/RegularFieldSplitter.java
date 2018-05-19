@@ -58,6 +58,7 @@ import pl.edu.icm.jscic.cells.Segment;
 import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
 import pl.edu.icm.jlargearrays.IntLargeArray;
+import pl.edu.icm.jlargearrays.LargeArray;
 import pl.edu.icm.jlargearrays.LargeArrayUtils;
 import pl.edu.icm.jlargearrays.ObjectLargeArray;
 import pl.edu.icm.jlargearrays.ShortLargeArray;
@@ -292,7 +293,7 @@ public class RegularFieldSplitter
         }
     }
 
-    public IrregularField createOutField(float[] normal)
+    public IrregularField createOutField(float[] normal, boolean fast)
     {
         int k = 0;
         if (totalOutputCells == 0)
@@ -372,7 +373,36 @@ public class RegularFieldSplitter
             }
         }
         outField.setCurrentCoords(outCoords);
-        interpolateData();
+        if (fast) {
+            DataArray inDA = null;
+            for (int iData = 0; iData < inField.getNComponents(); iData++) {
+                inDA = inField.getComponent(iData);
+                if (inDA.isNumeric())
+                    break;
+            }
+            if (inDA == null)
+                return null;
+            k = 0;
+            int vlen = inDA.getVectorLength();
+                    LargeArray in  = inDA.getRawArray();
+            LargeArray out = LargeArrayUtils.create(in.getType(), vlen * nOutNodes);
+            for (int i = 0; i < usedNodes.length; i++)
+                if (usedNodes[i]) {
+                    LargeArrayUtils.arraycopy(in, vlen * i, out,  k, vlen);
+                    k += vlen;
+                }
+            for (int i = 0; i < nNewNodes; i++) {
+                int k0 = newNodesArray[i].p[0];
+                int k1 = newNodesArray[i].p[1];
+                float t0 = newNodesArray[i].t[0];
+                float t1 = newNodesArray[i].t[1];
+                for (int j = 0; j < vlen; j++, k++)
+                    out.set(k, t0 * in.getFloat(vlen * k0 + j) + t1 * in.getFloat(vlen * k1 + j));
+            }
+            outField.addComponent(DataArray.create(out, vlen, inDA.getName()));
+        }
+        else
+            interpolateData();
         int[] indices = new int[nOutNodes];
         for (int i = 0; i < indices.length; i++)
             indices[i] = i;
@@ -424,24 +454,20 @@ public class RegularFieldSplitter
     {
         private final int nThreads;
         private final int iThread;       
-        private final Vector in;
-        private final Vector out;
-        private final Vector<DataArrayType> types;
+        private final Vector<LargeArray> inData;
+        private final Vector<LargeArray> outData;
         private final Vector<Integer> vlens;
         private final int nData;
 
         public InterpolateDataItems(int nThreads, int iThread, 
-                                    Vector in, Vector out, 
-                                    Vector<DataArrayType> types, 
-                                    Vector<Integer> vlens)
+                                    Vector<LargeArray> inData, Vector <LargeArray> outData, Vector<Integer> vlens)
         {
             this.nThreads = nThreads;
             this.iThread = iThread;
-            this.in = in;
-            this.out = out;
-            this.types = types;
+            this.inData = inData;
+            this.outData = outData;
             this.vlens = vlens;
-            nData = in.size();
+            nData = inData.size();
         }
         
         @Override
@@ -450,92 +476,20 @@ public class RegularFieldSplitter
             for (int iData = (iThread * nData) / nThreads; iData < ((iThread + 1) * nData) / nThreads; iData++) {
                 int k = 0;
                 int vlen = vlens.get(iData);
-                switch (types.get(iData)) {
-                case FIELD_DATA_BYTE:
-                    byte[] inBD = (byte[])in.get(iData);
-                    byte[] outBD = (byte[])out.get(iData);
-                    for (int i = 0; i < usedNodes.length; i++)
-                        if (usedNodes[i]) {
-                            System.arraycopy(inBD, vlen * i, outBD, k, vlen);
-                            k += vlen;
+                LargeArray in  = inData.get(iData);
+                LargeArray out = outData.get(iData);
+                for (int i = 0; i < usedNodes.length; i++)
+                    if (usedNodes[i]) {
+                        LargeArrayUtils.arraycopy(in, vlen * i, out,  k, vlen);
+                        k += vlen;
                     }
-                    for (int i = 0; i < nNewNodes; i++) {
-                        int k0 = newNodesArray[i].p[0];
-                        int k1 = newNodesArray[i].p[1];
-                        float t0 = newNodesArray[i].t[0];
-                        float t1 = newNodesArray[i].t[1];
-                        for (int j = 0; j < vlen; j++, k++)
-                            outBD[k] = (byte)(0xff * (int)(t0 * (0xff * inBD[vlen * k0 + j]) + 
-                                                           t1 * (0xff * inBD[vlen * k1 + j])));
-                    }
-                    break;
-                case FIELD_DATA_SHORT:
-                    short[] inSD = (short[])in.get(iData);
-                    short[] outSD = (short[])out.get(iData);
-                    for (int i = 0; i < usedNodes.length; i++)
-                        if (usedNodes[i]) {
-                            System.arraycopy(inSD, vlen * i, outSD, k, vlen);
-                            k += vlen;
-                        }
-                    for (int i = 0; i < nNewNodes; i++) {
-                        int k0 = newNodesArray[i].p[0];
-                        int k1 = newNodesArray[i].p[1];
-                        float t0 = newNodesArray[i].t[0];
-                        float t1 = newNodesArray[i].t[1];
-                        for (int j = 0; j < vlen; j++, k++)
-                            outSD[k] = (short)(t0 * inSD[vlen * k0 + j] + t1 * inSD[vlen * k1 + j]);
-                    }
-                    break;
-                case FIELD_DATA_INT:
-                    int[] inID = (int[])in.get(iData);
-                    int[] outID = (int[])out.get(iData);
-                    for (int i = 0; i < usedNodes.length; i++)
-                        if (usedNodes[i]) {
-                            System.arraycopy(inID, vlen * i, outID, k, vlen);
-                            k += vlen;
-                        }
-                    for (int i = 0; i < nNewNodes; i++) {
-                        int k0 = newNodesArray[i].p[0];
-                        int k1 = newNodesArray[i].p[1];
-                        float t0 = newNodesArray[i].t[0];
-                        float t1 = newNodesArray[i].t[1];
-                        for (int j = 0; j < vlen; j++, k++)
-                            outID[k] = (int)(t0 * inID[vlen * k0 + j] + t1 * inID[vlen * k1 + j]);
-                    }
-                    break;
-                case FIELD_DATA_FLOAT:
-                    float[] inFD = (float[])in.get(iData);
-                    float[] outFD =  (float[])out.get(iData);
-                    for (int i = 0; i < nInNodes; i++)
-                        if (usedNodes[i]) {
-                            System.arraycopy(inFD, vlen * i, outFD, k, vlen);
-                            k += vlen;
-                        }
-                    for (int i = 0; i < nNewNodes; i++) {
-                        int k0 = newNodesArray[i].p[0];
-                        int k1 = newNodesArray[i].p[1];
-                        float t0 = newNodesArray[i].t[0];
-                        float t1 = newNodesArray[i].t[1];
-                        for (int j = 0; j < vlen; j++, k++)
-                            outFD[k] = t0 * inFD[vlen * k0 + j] + t1 * inFD[vlen * k1 + j];
-                    }
-                    break;
-                case FIELD_DATA_DOUBLE:
-                    double[] inDD = (double[])in.get(iData);
-                    double[] outDD = (double[])out.get(iData);
-                    for (int i = 0; i < usedNodes.length; i++)
-                        if (usedNodes[i]) {
-                            System.arraycopy(inDD, vlen * i, outDD, k, vlen);
-                            k += vlen;
-                        }
-                    for (int i = 0; i < nNewNodes; i++) {
-                        int k0 = newNodesArray[i].p[0];
-                        int k1 = newNodesArray[i].p[1];
-                        float t0 = newNodesArray[i].t[0];
-                        float t1 = newNodesArray[i].t[1];
-                        for (int j = 0; j < vlen; j++, k++)
-                            outDD[k] = t0 * inDD[vlen * k0 + j] + t1 * inDD[vlen * k1 + j];
-                    }
+                for (int i = 0; i < nNewNodes; i++) {
+                    int k0 = newNodesArray[i].p[0];
+                    int k1 = newNodesArray[i].p[1];
+                    float t0 = newNodesArray[i].t[0];
+                    float t1 = newNodesArray[i].t[1];
+                    for (int j = 0; j < vlen; j++, k++)
+                        out.set(k, t0 * in.getFloat(vlen * k0 + j) + t1 * in.getFloat(vlen * k1 + j));
                 }
             }
         }
@@ -545,49 +499,30 @@ public class RegularFieldSplitter
 
     private void interpolateData()
     {
-        Vector in = new Vector();
-        Vector out = new Vector();
-        Vector<DataArrayType> types = new Vector<>();
+        Vector<LargeArray> inData = new Vector<>();
+        Vector<LargeArray> outData = new Vector<>();
         Vector<Integer> vlens = new Vector<>();
         Vector<Float> times = new Vector<>();
         
         for (int iData = 0; iData < inField.getNComponents(); iData++) {
             DataArray inDA = inField.getComponent(iData);
-            int vlen = inDA.getVectorLength();
             if (inDA.isNumeric()) {
                 for (int tStep = 0; tStep < inDA.getNFrames(); tStep++) {
                     float t = inDA.getTime(tStep);
-                    in.add(inDA.getTimeData().getValue(t).getData());
-                    switch (inDA.getType()) {
-                    case FIELD_DATA_BYTE:
-                         out.add(new byte[vlen * nOutNodes]);
-                         break;
-                    case FIELD_DATA_SHORT:
-                         out.add(new short[vlen * nOutNodes]);
-                         break;
-                    case FIELD_DATA_INT:
-                         out.add(new int[vlen * nOutNodes]);
-                         break;
-                    case FIELD_DATA_FLOAT:
-                         out.add(new float[vlen * nOutNodes]);
-                         break;
-                    case FIELD_DATA_DOUBLE:
-                         out.add(new double[vlen * nOutNodes]);
-                         break;
-                    }
-                    types.add(inDA.getType());
+                    LargeArray in = inDA.getTimeData().getValue(t);
+                    inData.add(in);
+                    outData.add(LargeArrayUtils.create(in.getType(), inDA.getVectorLength() * nOutNodes));
                     vlens.add(inDA.getVectorLength());
                     times.add(t);
                 }
             }
         }
         
-        
         int nThreads = VisNow.availableProcessors();
         
         Thread[] workThreads = new Thread[nThreads];
         for (int iThread = 0; iThread < nThreads; iThread++) {
-            workThreads[iThread] = new Thread(new InterpolateDataItems(nThreads, iThread, in, out, types, vlens));
+            workThreads[iThread] = new Thread(new InterpolateDataItems(nThreads, iThread, inData, outData, vlens));
             workThreads[iThread].start();
         }
         for (Thread workThread : workThreads)
@@ -606,26 +541,8 @@ public class RegularFieldSplitter
                               preferredRanges(inDA.getPreferredMinValue(),     inDA.getPreferredMaxValue(), 
                                               inDA.getPreferredPhysMinValue(), inDA.getPreferredPhysMaxValue()).
                               userData(inDA.getUserData());
-            for (int tStep = 0; tStep < inDA.getNFrames(); tStep++, iDataItem++) {
-                float t = inDA.getTime(tStep);
-                switch (inDA.getType()) {
-                case FIELD_DATA_BYTE:
-                     outDA.getTimeData().setValue(new ByteLargeArray((byte[])out.get(iDataItem)), t);
-                     break;
-                case FIELD_DATA_SHORT:
-                     outDA.getTimeData().setValue(new ShortLargeArray((short[])out.get(iDataItem)), t);
-                     break;
-                case FIELD_DATA_INT:
-                     outDA.getTimeData().setValue(new IntLargeArray((int[])out.get(iDataItem)), t);
-                     break;
-                case FIELD_DATA_FLOAT:
-                     outDA.getTimeData().setValue(new FloatLargeArray((float[])out.get(iDataItem)), t);
-                     break;
-                case FIELD_DATA_DOUBLE:
-                     outDA.getTimeData().setValue(new DoubleLargeArray((double[])out.get(iDataItem)), t);
-                     break;
-                }
-            }
+            for (int tStep = 0; tStep < inDA.getNFrames(); tStep++, iDataItem++) 
+                outDA.getTimeData().setValue(outData.get(iDataItem), inDA.getTime(tStep));
             outField.addComponent(outDA);
         }
         ObjectLargeArray nodePositions = new ObjectLargeArray(nOutNodes);

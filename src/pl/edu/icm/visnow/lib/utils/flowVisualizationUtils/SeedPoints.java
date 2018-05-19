@@ -140,7 +140,7 @@ public class SeedPoints
         this.presentationParams = presentationParams;
         dataMappingParams = presentationParams.getDataMappingParams();
         subsetParams = params.getSubsetParams();
-        simplePlanarSlice = new BasicPlanarSlice(presentationParams);
+        simplePlanarSlice = new BasicPlanarSlice(presentationParams, true);
         simplePlanarSlice.addChangeListener(new ChangeListener()
         {
             @Override
@@ -372,8 +372,7 @@ public class SeedPoints
             ptCS.addCells(ptCA);
             ((IrregularField)seedField).addCellSet(ptCS);
         }
-        seedField.addComponent(DataArray.create(seedCoords, regularRawSeedField.getDimNum(), 
-                                                "seed_coords", "", null));
+        seedField.addComponent(DataArray.create(seedCoords, regularRawSeedField.getDimNum(), SubsetGeometryComponents.INDEX_COORDS));
         regularRawSeedField = (RegularField)rawSeedField;
         int[] dims = regularRawSeedField.getDims();
         int nDims = regularRawSeedField.getDimNum();

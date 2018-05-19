@@ -36,6 +36,7 @@
  obligated to do so.  If you do not wish to do so, delete this
  exception statement from your version. */
 //</editor-fold>
+
 package pl.edu.icm.visnow.geometries.utils;
 
 import static org.apache.commons.math3.util.FastMath.*;
@@ -1088,13 +1089,13 @@ public class ColorMapper
         }
         if (colData.getUserData(0).equalsIgnoreCase("colors") &&
                 colData.getType() == DataArrayType.FIELD_DATA_BYTE &&
-                colData.getVectorLength() == 3) {
+                (colData.getVectorLength() == 3) || colData.getVectorLength() == 4) {
+            int colVLen = colData.getVectorLength();
             byte[] cData = (byte[]) colData.getRawArray().getData();
-            for (int i = start, k = 4 * tStart, l = 3 * start; i < end; i++) {
-                for (int j = 0; j < 3; j++, k++, l++)
-                    colors[k] = cData[l];
-                colors[k] = (byte) 255;
-                k += 1;
+            for (int i = start; i < end; i++) {
+                System.arraycopy(cData, colVLen * i, colors, 4 * i, colVLen);
+                for (int j = colVLen; j < 4; j++)
+                    colors[4 * i + j] = (byte) 255;
             }
             return colors;
         }
@@ -1140,8 +1141,10 @@ public class ColorMapper
         if (dataMappingParams.getColorMapModification() == DataMappingParams.SAT_MAP_MODIFICATION ||
                 dataMappingParams.getColorMapModification() == DataMappingParams.VAL_MAP_MODIFICATION) {
             boolean modSat = (dataMappingParams.getColorMapModification() == DataMappingParams.SAT_MAP_MODIFICATION);
-            DataArray modData = null;
-            if (modParams != null && modParams.getDataComponentName() != null)
+            DataArray modData;
+            if (modParams.getDataComponentName() == null) 
+                modData = null;
+            else
                 modData = data.getComponent(modParams.getDataComponentName());
             if (modData == null)
                 return colors;
