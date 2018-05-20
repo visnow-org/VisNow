@@ -36,7 +36,7 @@
  exception statement from your version. */
 package pl.edu.icm.visnow.lib.basic.filters.ComponentOperations;
 
-import java.util.Vector;
+import java.util.ArrayList;
 import pl.edu.icm.jscic.Field;
 import pl.edu.icm.jscic.RegularField;
 import pl.edu.icm.jscic.dataarrays.ComplexDataArray;
@@ -89,7 +89,7 @@ public class ComplexCore
         }
 
         if (nNonComplexComps > 0) {
-            Vector<ComplexComponent> cc = params.get(COMPLEX_COMBINE_COMPONENTS);
+            ArrayList<ComplexComponent> cc = params.get(COMPLEX_COMBINE_COMPONENTS);
             for (int i = 0; i < cc.size(); i++) {
                 outField.addComponent(DataArray.create(new ComplexFloatLargeArray(inField.getComponent(cc.get(i).getRealComponent()).getRawFloatArray(), inField.getComponent(cc.get(i).getImagComponent()).getRawFloatArray()), 1, cc.get(i).getName(), null, null));
             }

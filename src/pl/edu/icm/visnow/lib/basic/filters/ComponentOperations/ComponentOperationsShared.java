@@ -38,7 +38,7 @@
 //</editor-fold>
 package pl.edu.icm.visnow.lib.basic.filters.ComponentOperations;
 
-import java.util.Vector;
+import java.util.ArrayList;
 import pl.edu.icm.jscic.DataContainerSchema;
 import pl.edu.icm.jscic.dataarrays.DataArrayType;
 import pl.edu.icm.visnow.engine.core.ParameterName;
@@ -86,7 +86,7 @@ public class ComponentOperationsShared
     static final ParameterName<Float> ZCOORD_SHIFT = new ParameterName("zCoordShift");
     static final ParameterName<double[]> MIN = new ParameterName("Min");
     static final ParameterName<double[]> MAX = new ParameterName("Max");
-    static final ParameterName<Vector<VectorComponent>> VECTOR_COMPONENTS = new ParameterName("VectorComponents");
+    static final ParameterName<ArrayList<VectorComponent>> VECTOR_COMPONENTS = new ParameterName("VectorComponents");
     static final ParameterName<boolean[]> VCNORMS = new ParameterName("VCNorms");
     static final ParameterName<boolean[]> VCNORMALIZE = new ParameterName("VCNormalize");
     static final ParameterName<boolean[]> VCSPLIT = new ParameterName("VCSplit");
@@ -96,7 +96,7 @@ public class ComponentOperationsShared
     static final ParameterName<float[]> MASK_MIN_MAX = new ParameterName("MaskMinMax");
     static final ParameterName<float[]> MASK_LOW_UP = new ParameterName("MaskLowUp");
     static final ParameterName<Boolean> ADD_TO_MASK = new ParameterName("AddToMask");
-    static final ParameterName<Vector<ComplexComponent>> COMPLEX_COMBINE_COMPONENTS = new ParameterName("ComplexCombineComponents");
+    static final ParameterName<ArrayList<ComplexComponent>> COMPLEX_COMBINE_COMPONENTS = new ParameterName("ComplexCombineComponents");
     static final ParameterName<boolean[]> COMPLEX_SPLIT_RE = new ParameterName("ComplexSplitRe");
     static final ParameterName<boolean[]> COMPLEX_SPLIT_IM = new ParameterName("ComplexSplitIm");
     static final ParameterName<boolean[]> COMPLEX_SPLIT_ABS = new ParameterName("ComplexSplitAbs");

@@ -45,6 +45,7 @@ import java.awt.FontMetrics;
 import java.awt.Rectangle;
 import java.awt.event.ComponentEvent;
 import java.awt.event.ComponentListener;
+import java.util.ArrayList;
 import java.util.Vector;
 import javax.swing.ComboBoxModel;
 import javax.swing.JComboBox;
@@ -89,10 +90,12 @@ public class SteppedComboBox extends JComboBox implements ComponentListener
 
     public SteppedComboBox(Vector items)
     {
-        super(items);
-        setUI(new SteppedComboBoxUI());
-        updatePopupWidth();
-        addComponentListener(this);
+        this(items.toArray());
+    }
+
+    public SteppedComboBox(ArrayList items)
+    {
+        this(items.toArray());
     }
 
     public void setPopupWidth(int width)

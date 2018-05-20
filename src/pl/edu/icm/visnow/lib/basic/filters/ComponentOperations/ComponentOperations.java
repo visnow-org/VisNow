@@ -36,10 +36,10 @@
  exception statement from your version. */
 package pl.edu.icm.visnow.lib.basic.filters.ComponentOperations;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Vector;
 import pl.edu.icm.jscic.CellSet;
-import pl.edu.icm.jscic.DataContainerSchema;
 import pl.edu.icm.jscic.Field;
 import pl.edu.icm.jscic.IrregularField;
 import pl.edu.icm.jscic.RegularField;
@@ -132,7 +132,7 @@ public class ComponentOperations extends OutFieldVisualizationModule
             new Parameter<>(ZCOORD_SHIFT, 0f),
             new Parameter<>(MIN, new double[0]),
             new Parameter<>(MAX, new double[0]),
-            new Parameter<>(VECTOR_COMPONENTS, new Vector()),
+            new Parameter<>(VECTOR_COMPONENTS, new ArrayList()),
             new Parameter<>(VCNORMS, new boolean[0]),
             new Parameter<>(VCNORMALIZE, new boolean[0]),
             new Parameter<>(VCSPLIT, new boolean[0]),
@@ -142,7 +142,7 @@ public class ComponentOperations extends OutFieldVisualizationModule
             new Parameter<>(MASK_MIN_MAX, new float[] {0,1}),
             new Parameter<>(MASK_LOW_UP, new float[] {0,1}),
             new Parameter<>(ADD_TO_MASK, true),
-            new Parameter<>(COMPLEX_COMBINE_COMPONENTS, new Vector()),
+            new Parameter<>(COMPLEX_COMBINE_COMPONENTS, new ArrayList()),
             new Parameter<>(COMPLEX_SPLIT_RE, new boolean[0]),
             new Parameter<>(COMPLEX_SPLIT_IM, new boolean[0]),
             new Parameter<>(COMPLEX_SPLIT_ABS, new boolean[0]),

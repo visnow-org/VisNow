@@ -39,14 +39,11 @@
 //</editor-fold>
 package pl.edu.icm.visnow.lib.basic.filters.ComponentOperations;
 
-import java.awt.event.ActionEvent;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.util.ArrayList;
 import java.util.Vector;
-import javax.swing.Action;
 import javax.swing.DefaultCellEditor;
-import javax.swing.JComponent;
 import javax.swing.JMenuItem;
 import javax.swing.JPopupMenu;
 import javax.swing.JTable;
@@ -72,54 +69,47 @@ import static pl.edu.icm.visnow.lib.basic.filters.ComponentOperations.ComponentO
 public class GUI extends javax.swing.JPanel
 {
 
-    private Parameters parameters;
-    private int nComps = 0;
-    private static final String[] actionTableHeader = new String[]{
-        "component", "action", "retain", "physical min", "physical max"
-    };
-    private JPopupMenu retainColumnPopup;
-    private static final Class[] actionTableTypes = new Class[]{
-        String.class, String.class, Boolean.class, Float.class, Float.class
-    };
-    private static final int[] actionColumnWidth = new int[]{130, 50, 50, 50, 50};
+    protected JPopupMenu retainColumnPopup;
+    protected Parameters parameters;
+    protected int nComps = 0;
+    
+    protected static final String[] ACTION_TABLE_HEADER = 
+            new String[] {"component", "action", "retain", "physical min", "physical max"};
+    protected static final Class[] ACTION_TABLE_TYPES = 
+            new Class[]{String.class, String.class, Boolean.class, Float.class, Float.class};
+    protected static final int[] ACTION_COLUMN_WIDTH = new int[]{130, 50, 50, 50, 50};
 
-    private static final String[] complexSplitTableHeader = new String[]{
-        "component", "Re", "Im", "Abs", "Arg"
-    };
-    private static final Class[] complexSplitTableTypes = new Class[]{
-        String.class, Boolean.class, Boolean.class, Boolean.class, Boolean.class
-    };
+    protected static final String[] COMPLEX_SPLIT_TABLE_NAMES = 
+            new String[]{"component", "Re", "Im", "Abs", "Arg"};
+    protected static final Class[] COMPLEX_SPLIT_TABLE_TYPES = 
+            new Class[]{String.class, Boolean.class, Boolean.class, Boolean.class, Boolean.class};
 
-    private static final String[] vectorsTableHeader = new String[]{
-        "Name", "x", "y", "z", "||"
-    };
+    protected static final String[] VECTORS_TABLE_HEADER = 
+            new String[]{"name", "x", "y", "z", "||"};
+    protected static final Class[] VECTOR_TABLE_TYPES = 
+            new Class[]{String.class, String.class, String.class, String.class, Boolean.class};
 
-    private static final Class[] vectorTableTypes = new Class[]{
-        String.class, String.class, String.class, String.class, Boolean.class
-    };
+    protected static final String[] COMPLEX_TABLE_HEADER = 
+            new String[]{"name", "Re", "Im"};
+    
+    protected  ArrayList<String> compNames = new ArrayList<>();
+    protected  ArrayList<Integer> compIndices = new ArrayList<>();
+    protected final ArrayList<String> vCompNames = new ArrayList<>();
+    protected final ArrayList<Integer> vCompIndices = new ArrayList<>();
 
-    private static final String[] complexCombineTableHeader = new String[]{
-        "name", "Re", "Im"
-    };
-    private final Vector<String> compNames = new Vector<>();
-    private final ArrayList<Integer> compIndices = new ArrayList<>();
-    private final Vector<String> vCompNames = new Vector<>();
-    private final ArrayList<Integer> vCompIndices = new ArrayList<>();
+    protected static final String[] VECTOR_COMPONENTS_TABLE_HEADER = 
+            new String[]{"vector component", "||", "/||", "split"};
+    protected static final Class[] VECTOR_COMPONENTS_TABLE_TYPES = 
+            new Class[]{String.class, Boolean.class, Boolean.class, Boolean.class};
+    
+    protected final ArrayList<String> complexCompNames = new ArrayList<>();
+    protected final ArrayList<String> nonComplexCompNames = new ArrayList<>();
+    protected final ArrayList<Integer> complexCompIndices = new ArrayList<>();
+    protected final ArrayList<Integer> nonComplexCompIndices = new ArrayList<>();
 
-    private static final String[] vCompTableHeader = new String[]{
-        "vector component", "||", "/||", "split"
-    };
-    private static final Class[] vCompTableTypes = new Class[]{
-        String.class, Boolean.class, Boolean.class, Boolean.class
-    };
-    private final Vector<String> complexCompNames = new Vector<>();
-    private final Vector<String> nonComplexCompNames = new Vector<>();
-    private final ArrayList<Integer> complexCompIndices = new ArrayList<>();
-    private final ArrayList<Integer> nonComplexCompIndices = new ArrayList<>();
-
-    private static final int[] createVectorsColumnWidth = new int[]{140, 45, 45, 45, 20};
-    private static final int[] vectorsCompColumnWidth = new int[]{160, 20, 20, 30};
-    private static final int[] complexSplitPreferredColumnWidth = new int[]{150, 40, 40, 40, 40};
+    protected static final int[] createVectorsColumnWidth = new int[]{140, 45, 45, 45, 20};
+    protected static final int[] vectorsCompColumnWidth = new int[]{160, 20, 20, 30};
+    protected static final int[] complexSplitPreferredColumnWidth = new int[]{150, 40, 40, 40, 40};
 
     /**
      * Creates new form GUI
@@ -128,12 +118,12 @@ public class GUI extends javax.swing.JPanel
     {
         initComponents();
         actionTable.setRowHeight(22);
-        for (int i = 1; i < actionColumnWidth.length; i++)
-            actionTable.getColumnModel().getColumn(i).setWidth(actionColumnWidth[i]);
+        for (int i = 1; i < ACTION_COLUMN_WIDTH.length; i++)
+            actionTable.getColumnModel().getColumn(i).setWidth(ACTION_COLUMN_WIDTH[i]);
         actionTable.setAutoResizeMode(JTable.AUTO_RESIZE_OFF);
         actionTable.getTableHeader().setReorderingAllowed(false);
         for (int i = 1; i < createVectorsColumnWidth.length; i++)
-            createVectorsTable.getColumnModel().getColumn(i).setWidth(actionColumnWidth[i]);
+            createVectorsTable.getColumnModel().getColumn(i).setWidth(ACTION_COLUMN_WIDTH[i]);
         createVectorsTable.setAutoResizeMode(JTable.AUTO_RESIZE_OFF);
         for (int i = 1; i < vectorsCompColumnWidth.length; i++)
             vectorOperationsTable.getColumnModel().getColumn(i).setWidth(vectorsCompColumnWidth[i]);
@@ -305,12 +295,12 @@ public class GUI extends javax.swing.JPanel
             actionTableContent[i][4] = p.get(MAX)[i];
         }
 
-        DefaultTableModel tm = new javax.swing.table.DefaultTableModel(actionTableContent, actionTableHeader)
+        DefaultTableModel tm = new javax.swing.table.DefaultTableModel(actionTableContent, ACTION_TABLE_HEADER)
         {
             @Override
             public Class getColumnClass(int columnIndex)
             {
-                return actionTableTypes[columnIndex];
+                return ACTION_TABLE_TYPES[columnIndex];
             }
 
         };
@@ -329,7 +319,7 @@ public class GUI extends javax.swing.JPanel
         });
         actionTable.setModel(tm);
         for (int i = 1; i < 5; i++)
-            actionTable.getColumnModel().getColumn(i).setWidth(actionColumnWidth[i]);
+            actionTable.getColumnModel().getColumn(i).setWidth(ACTION_COLUMN_WIDTH[i]);
         SteppedComboBox comboBox = new SteppedComboBox(ComponentOperationsShared.actionNames);
         comboBox.setFont(new java.awt.Font("Dialog", 0, 12));
         setUpComponentColumn(comboBox, actionTable.getColumnModel().getColumn(1));
@@ -343,8 +333,8 @@ public class GUI extends javax.swing.JPanel
         maskComponentSelector.setDataSchema(schema);
         maskComponentSelector.setNull();
 
-        String[] coordItems = null;
-        int[] coordIndices = null;
+        String[] coordItems;
+        int[] coordIndices;
 
         coordItems = new String[]{"x coord", "y coord", "z coord"};
         coordIndices = new int[]{nComps, nComps + 1, nComps + 2};
@@ -360,8 +350,8 @@ public class GUI extends javax.swing.JPanel
         useCoordsCB.setSelected(p.get(USE_COORDS));
 
         if (p.get(USE_COORDS)) {
-            String[] extraNames = null;
-            int[] extraIndices = null;
+            String[] extraNames;
+            int[] extraIndices;
             if (!p.get(META_IS_REGULAR_FIELD)) {
                 complexCombinePanel.setVisible(false);
                 complexSplitPanel.setVisible(false);
@@ -405,7 +395,7 @@ public class GUI extends javax.swing.JPanel
             indexComponentCB.setEnabled(false);
         }
 
-        Vector<VectorComponent> vc = p.get(VECTOR_COMPONENTS);
+        ArrayList<VectorComponent> vc = p.get(VECTOR_COMPONENTS);
         Object[][] cvcTableContent = new Object[10][5];
         for (int i = 0; i < 10; i++) {
             cvcTableContent[i][0] = null;
@@ -434,20 +424,12 @@ public class GUI extends javax.swing.JPanel
         setUpComponentColumn(scalarCompComboBox, createVectorsTable.getColumnModel().getColumn(2));
         setUpComponentColumn(scalarCompComboBox, createVectorsTable.getColumnModel().getColumn(3));
         
-//        Vector<VectorComponent> vc = p.get(VECTOR_COMPONENTS);
-//        for (int i = 0; i < vc.size(); i++) {
-//            createVectorsTable.setValueAt(vc.get(i).getName(), i, 0);
-//            createVectorsTable.setValueAt(compNames.get(vc.get(i).getScalarComponents()[0]), i, 1);
-//            createVectorsTable.setValueAt(compNames.get(vc.get(i).getScalarComponents()[1]), i, 2);
-//            createVectorsTable.setValueAt(compNames.get(vc.get(i).getScalarComponents()[2]), i, 3);
-//            createVectorsTable.setValueAt(vc.get(i).isComputeNorm(), i, 4);
-//        }
-        DefaultTableModel cvctm = new javax.swing.table.DefaultTableModel(cvcTableContent, vectorsTableHeader)
+        DefaultTableModel cvctm = new javax.swing.table.DefaultTableModel(cvcTableContent, VECTORS_TABLE_HEADER)
         {
             @Override
             public Class getColumnClass(int columnIndex)
             {
-                return vectorTableTypes[columnIndex];
+                return VECTOR_TABLE_TYPES[columnIndex];
             }
         };
         cvctm.addTableModelListener(new TableModelListener()
@@ -479,10 +461,10 @@ public class GUI extends javax.swing.JPanel
             @Override
             public Class getColumnClass(int columnIndex)
             {
-                return vCompTableTypes[columnIndex];
+                return VECTOR_COMPONENTS_TABLE_TYPES[columnIndex];
             }
         };
-        vtm.setDataVector(vectorCompTableContent, vCompTableHeader);
+        vtm.setDataVector(vectorCompTableContent, VECTOR_COMPONENTS_TABLE_HEADER);
         vtm.addTableModelListener(new TableModelListener()
         {
 
@@ -536,12 +518,12 @@ public class GUI extends javax.swing.JPanel
             complexSpltTableContent[i][3] = splitAbs[i];
             complexSpltTableContent[i][4] = splitArg[i];
         }
-        DefaultTableModel ctm = new javax.swing.table.DefaultTableModel(complexSpltTableContent, complexSplitTableHeader)
+        DefaultTableModel ctm = new javax.swing.table.DefaultTableModel(complexSpltTableContent, COMPLEX_SPLIT_TABLE_NAMES)
         {
             @Override
             public Class getColumnClass(int columnIndex)
             {
-                return complexSplitTableTypes[columnIndex];
+                return COMPLEX_SPLIT_TABLE_TYPES[columnIndex];
             }
         };
         ctm.addTableModelListener(new TableModelListener()
@@ -560,7 +542,7 @@ public class GUI extends javax.swing.JPanel
             complexSplitTable.getColumnModel().getColumn(i).setPreferredWidth(complexSplitPreferredColumnWidth[i]);
         complexSplitPanel.setVisible(complexCompNames.size() > 0);
 
-        Vector<ComplexComponent> cc = p.get(COMPLEX_COMBINE_COMPONENTS);
+        ArrayList<ComplexComponent> cc = p.get(COMPLEX_COMBINE_COMPONENTS);
         String[][] cccTableContent = new String[10][3];
         for (int i = 0; i < 10; i++) {
             for (int j = 0; j < 3; j++) {
@@ -592,7 +574,7 @@ public class GUI extends javax.swing.JPanel
                 cccTableContent[i][2] = nonComplexCompNames.get(k);
             }
         }
-        DefaultTableModel ccctm = new javax.swing.table.DefaultTableModel(cccTableContent, complexCombineTableHeader);
+        DefaultTableModel ccctm = new javax.swing.table.DefaultTableModel(cccTableContent, COMPLEX_TABLE_HEADER);
         ccctm.addTableModelListener(new TableModelListener()
         {
 
@@ -1648,7 +1630,7 @@ public class GUI extends javax.swing.JPanel
         //parameters.set(MASK_LOW_UP, new float[]{maskRangeSlider.getLow(), maskRangeSlider.getUp()});
         //parameters.set(RECOMPUTE_MIN_MAX, recomputeMinMaxBox.isSelected());
 
-        Vector<VectorComponent> vc = new Vector();
+        ArrayList<VectorComponent> vc = new ArrayList<>();
 
         for (int i = 0; i < createVectorsTable.getModel().getRowCount(); i++) {
             String name = (String) createVectorsTable.getValueAt(i, 0);
@@ -1668,7 +1650,7 @@ public class GUI extends javax.swing.JPanel
             vc.add(new VectorComponent(name, components, norm));
         }
         parameters.set(VECTOR_COMPONENTS, vc);
-        if (vCompNames.size() == 0)
+        if (vCompNames.isEmpty())
             parameters.set(VCNORMS, null);
         else {
             boolean[] vCN = new boolean[vCompNames.size()];
@@ -1685,7 +1667,7 @@ public class GUI extends javax.swing.JPanel
         }
         parameters.set(FIX3D, force3DBox.isSelected());
 
-        Vector<ComplexComponent> vcc = new Vector();
+        ArrayList<ComplexComponent> vcc = new ArrayList<>();
         if (nonComplexCompNames.size() > 0) {
             for (int i = 0; i < complexCombineTable.getModel().getRowCount(); i++) {
                 String name = (String) complexCombineTable.getValueAt(i, 0);

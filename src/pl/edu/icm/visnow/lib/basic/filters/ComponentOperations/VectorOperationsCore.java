@@ -38,7 +38,7 @@
 //</editor-fold>
 package pl.edu.icm.visnow.lib.basic.filters.ComponentOperations;
 
-import java.util.Vector;
+import java.util.ArrayList;
 import pl.edu.icm.jscic.Field;
 import pl.edu.icm.jscic.dataarrays.DataArray;
 import static org.apache.commons.math3.util.FastMath.*;
@@ -68,7 +68,7 @@ public class VectorOperationsCore
         if (inField == null || outField == null)
             return;
         int n = (int) outField.getNNodes();
-        Vector<VectorComponent> components = params.get(VECTOR_COMPONENTS);
+        ArrayList<VectorComponent> components = params.get(VECTOR_COMPONENTS);
         if (components != null) {
             if (params.get(FIX3D)) {
                 for (int i = 0; i < components.size(); i++) {

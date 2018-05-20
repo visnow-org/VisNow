@@ -78,12 +78,12 @@ public class Parameters implements Iterable<Parameter>, Cloneable, ParameterProx
 
     protected Parameters()
     {
-        parameters = new HashMap<String, Parameter>();
+        parameters = new HashMap<>();
     }
 
     public Parameters(ParameterEgg[] parameterEggs)
     {
-        parameters = new HashMap<String, Parameter>();
+        parameters = new HashMap<>();
         if (parameterEggs != null)
             for (ParameterEgg egg : parameterEggs) {
                 parameters.put(egg.getName(), egg.hatch());
@@ -95,9 +95,9 @@ public class Parameters implements Iterable<Parameter>, Cloneable, ParameterProx
      */
     public Parameters(Parameter[] parameters)
     {
-        this.parameters = new HashMap<String, Parameter>();
-        for (int i = 0; i < parameters.length; i++)
-            this.parameters.put(parameters[i].getName(), parameters[i]);
+        this.parameters = new HashMap<>();
+        for (Parameter parameter : parameters)
+            this.parameters.put(parameter.getName(), parameter);
     }
 
     public HashMap<String, Parameter> getParameters()
