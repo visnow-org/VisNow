@@ -74,13 +74,11 @@ public class WrappedCanvas3D extends Canvas3D {
         this.addComponentListener(new ComponentListener() {
             @Override
             public void componentResized(ComponentEvent e) {
-                System.out.println("resized "+WrappedCanvas3D.this.getLocationOnScreen());
                 updateLocation();                
             }
 
             @Override
             public void componentMoved(ComponentEvent e) {
-                System.out.println("moved "+WrappedCanvas3D.this.getLocationOnScreen());
                 updateLocation();                
             }
 
@@ -97,13 +95,11 @@ public class WrappedCanvas3D extends Canvas3D {
         this.addHierarchyBoundsListener(new HierarchyBoundsListener() {
             @Override
             public void ancestorMoved(HierarchyEvent e) {
-                System.out.println("ancestor moved "+WrappedCanvas3D.this.getLocationOnScreen());
                 updateLocation();                
             }
 
             @Override
             public void ancestorResized(HierarchyEvent e) {
-                System.out.println("ancestor resized "+WrappedCanvas3D.this.getLocationOnScreen());
                 updateLocation();                
             }
         });
