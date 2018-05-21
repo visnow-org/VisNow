@@ -331,9 +331,6 @@ public class CellSetGeometry extends OpenBranchGroup
      */
     protected void setDisplayedItemsCount()
     {
-//        cellSelectionActive = false;
-//        LogicLargeArray validityMask = inField.getCurrentMask();
-
         nTriangles = 0;
         nSegments = 0;
         nPoints = 0;

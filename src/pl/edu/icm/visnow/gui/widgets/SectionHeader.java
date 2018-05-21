@@ -312,4 +312,9 @@ public class SectionHeader extends javax.swing.JPanel
 
 //        KeyboardFocusManager.getCurrentKeyboardFocusManager().
     }
+
+    void addAncestorListener()
+    {
+        throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
+    }
 }

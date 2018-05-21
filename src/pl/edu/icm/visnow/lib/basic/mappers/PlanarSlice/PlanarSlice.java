@@ -272,8 +272,10 @@ public class PlanarSlice extends OutFieldVisualizationModule
                 break;
             case TIME_STRING:
                 slicesDisplay.setTime(parameters.get(TIME));
-                if (probeField != null)
-                    probeField.setCurrentTime(parameters.get(TIME));
+                if (geometricProbe.getSliceAreaField() != null)
+                    geometricProbe.getSliceAreaField().setCurrentTime(parameters.get(TIME));
+                if (geometricProbe.getSliceField() != null)
+                    geometricProbe.getSliceField().setCurrentTime(parameters.get(TIME));
                 if (indexProbe != null)
                     indexProbe.setCurrentTime(parameters.get(TIME));
                 fieldGeometry.updateDataMap();
