@@ -38,16 +38,21 @@ package pl.edu.icm.visnow.geometries.utils.transform;
  */
 import java.awt.Dimension;
 import java.awt.Point;
+import java.lang.reflect.InvocationTargetException;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 import javax.media.j3d.Canvas3D;
 import javax.media.j3d.Node;
 import javax.media.j3d.RestrictedAccessException;
 import javax.media.j3d.Transform3D;
 import javax.media.j3d.View;
+import javax.swing.SwingUtilities;
 import javax.vecmath.Point2d;
 import javax.vecmath.Point3d;
 import javax.vecmath.Vector3d;
 import pl.edu.icm.visnow.lib.utils.SwingInstancer;
 import static org.apache.commons.math3.util.FastMath.*;
+import pl.edu.icm.visnow.geometries.viewer3d.WrappedCanvas3D;
 
 /**
  * Utility class for doing local->window transformations for case where
@@ -121,32 +126,43 @@ public class LocalToWindow
      */
     public final void update()
     {
-        if ((LocalToWindow.this.canvas != null) && (LocalToWindow.this.node != null)) {
-            try {
-                node.getLocalToVworld(localToVworld);
-            } catch (RestrictedAccessException e) {
-                return;
+        SwingInstancer.swingRunLater(new Runnable() {
+            @Override
+            public void run() {
+                    if ((LocalToWindow.this.canvas != null) && (LocalToWindow.this.node != null)) {
+                        try {
+                            node.getLocalToVworld(localToVworld);
+                        } catch (RestrictedAccessException e) {
+                            return;
+                        }
+                        try {
+                            canvas.getVworldToImagePlate(vworldToImagePlate);
+                        } catch (RestrictedAccessException e) {
+                            System.out.println("canvas secret yet");
+                            return;
+                        }
+                        
+                        localToImagePlate.mul(vworldToImagePlate, localToVworld);
+                        imagePlateToLocal.invert(localToImagePlate);
+                        canvas.getCenterEyeInImagePlate(eyePos);
+                        projType = canvas.getView().getProjectionPolicy();
+                        if(canvas instanceof WrappedCanvas3D)
+                            canvasScr = ((WrappedCanvas3D)canvas).getWrappedLocationOnScreen();
+                        else
+                            canvasScr = canvas.getLocationOnScreen();
+                        screenSize = canvas.getScreen3D().getSize();
+                        double physicalScreenWidth
+                                = canvas.getScreen3D().getPhysicalScreenWidth();
+                        double physicalScreenHeight
+                                = canvas.getScreen3D().getPhysicalScreenHeight();
+                        metersPerPixelX = physicalScreenWidth / (double) screenSize.width;
+                        metersPerPixelY = physicalScreenHeight / (double) screenSize.height;
+                    }
             }
-            try {
-                canvas.getVworldToImagePlate(vworldToImagePlate);
-            } catch (RestrictedAccessException e) {
-                System.out.println("canvas secret yet");
-                return;
-            }
-
-            localToImagePlate.mul(vworldToImagePlate, localToVworld);
-            imagePlateToLocal.invert(localToImagePlate);
-            canvas.getCenterEyeInImagePlate(eyePos);
-            projType = canvas.getView().getProjectionPolicy();
-            canvasScr = canvas.getLocationOnScreen();
-            screenSize = canvas.getScreen3D().getSize();
-            double physicalScreenWidth
-                = canvas.getScreen3D().getPhysicalScreenWidth();
-            double physicalScreenHeight
-                = canvas.getScreen3D().getPhysicalScreenHeight();
-            metersPerPixelX = physicalScreenWidth / (double) screenSize.width;
-            metersPerPixelY = physicalScreenHeight / (double) screenSize.height;
-        }
+        });
+        
+        
+                
     }
 
     /**

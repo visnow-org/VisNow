@@ -2,7 +2,11 @@ package pl.edu.icm.visnow.geometries.viewer3d;
 
 import java.awt.Container;
 import java.awt.GraphicsConfiguration;
+import java.awt.Point;
 import java.awt.Window;
+import java.awt.event.ComponentEvent;
+import java.awt.event.ComponentListener;
+import java.awt.event.HierarchyBoundsListener;
 import java.awt.event.HierarchyEvent;
 import java.awt.event.HierarchyListener;
 import java.lang.reflect.Method;
@@ -66,6 +70,56 @@ public class WrappedCanvas3D extends Canvas3D {
                 }
             });
         }
+
+        this.addComponentListener(new ComponentListener() {
+            @Override
+            public void componentResized(ComponentEvent e) {
+                System.out.println("resized "+WrappedCanvas3D.this.getLocationOnScreen());
+                updateLocation();                
+            }
+
+            @Override
+            public void componentMoved(ComponentEvent e) {
+                System.out.println("moved "+WrappedCanvas3D.this.getLocationOnScreen());
+                updateLocation();                
+            }
+
+            @Override
+            public void componentShown(ComponentEvent e) {
+                updateLocation();                
+            }
+
+            @Override
+            public void componentHidden(ComponentEvent e) {
+            }
+        });
+        
+        this.addHierarchyBoundsListener(new HierarchyBoundsListener() {
+            @Override
+            public void ancestorMoved(HierarchyEvent e) {
+                System.out.println("ancestor moved "+WrappedCanvas3D.this.getLocationOnScreen());
+                updateLocation();                
+            }
+
+            @Override
+            public void ancestorResized(HierarchyEvent e) {
+                System.out.println("ancestor resized "+WrappedCanvas3D.this.getLocationOnScreen());
+                updateLocation();                
+            }
+        });
+        
+        
+        updateLocation();
+    }
+    
+    private Point locationOnScreen = null;
+    
+    private void updateLocation() {
+        locationOnScreen = this.getLocationOnScreen();                
+    }
+    
+    public Point getWrappedLocationOnScreen() {
+        return locationOnScreen;
     }
     
     @Override

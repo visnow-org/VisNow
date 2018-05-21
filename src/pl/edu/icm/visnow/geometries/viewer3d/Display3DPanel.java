@@ -2180,7 +2180,7 @@ public class Display3DPanel
             pg = (OpenBranchGroup) tg.getParent();
             ppg = (OpenBranchGroup) pg.getParent();
             LocalToWindow ltw = new LocalToWindow(tg.getChild(0), canvas);
-            ltw.update();
+            //ltw.update();
             tr = ltw.getLocalToVworld();
             float[] t = new float[16];
             tr.get(t);
@@ -2207,7 +2207,7 @@ public class Display3DPanel
                 return;
             System.out.println("end:    " + externScale + "*" + mouseScale);
             LocalToWindow ltw = new LocalToWindow(tg.getChild(0), canvas);
-            ltw.update();
+            //ltw.update();
             tr = ltw.getLocalToVworld();
             Matrix4f trMatrix = new Matrix4f();
             tr.get(trMatrix);
