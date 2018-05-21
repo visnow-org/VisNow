@@ -38,11 +38,13 @@
 //</editor-fold>
 package pl.edu.icm.visnow.geometries.objects;
 
+import java.util.Enumeration;
 import javax.media.j3d.BranchGroup;
 import javax.media.j3d.GeometryArray;
 import javax.media.j3d.IndexedLineStripArray;
 import javax.media.j3d.IndexedTriangleStripArray;
 import javax.media.j3d.LineStripArray;
+import javax.media.j3d.Node;
 import javax.media.j3d.PointArray;
 import javax.media.j3d.PolygonAttributes;
 import javax.media.j3d.Transform3D;
@@ -289,10 +291,9 @@ public class RegularField3DGeometry extends RegularFieldGeometry
     protected float[] lastLightDir = new float[3];
     static Logger logger = Logger.getLogger(RegularField3DGeometry.class);
     
-
-    public RegularField3DGeometry(String name)
+    
+    private final void init()
     {
-        super(name);
         needPow2Texture = VisNow.get().getMainConfig().isPower2TextureNeeded();
         for (int i = 0; i < 3; i++)
             for (int j = 0; j < 2; j++)
@@ -354,6 +355,20 @@ public class RegularField3DGeometry extends RegularFieldGeometry
                 }
             }
         };
+        
+    }
+
+    public RegularField3DGeometry(String name)
+    {
+        super(name);
+        init();
+    }
+        
+
+    public RegularField3DGeometry(String name, PresentationParams presentationParams)
+    {
+        super(name, presentationParams);
+        init();
     }
 
     /**
@@ -892,9 +907,13 @@ public class RegularField3DGeometry extends RegularFieldGeometry
                 ? PolygonAttributes.CULL_FRONT
                 : PolygonAttributes.CULL_NONE);
 
-        for (int i = geometries.numChildren() - 1; i >= 0; i--)
-            if (geometries.getChild(i) instanceof BranchGroup)
-                geometries.removeChild(i);
+        Enumeration children = geometries.getAllChildren();
+        while(children.hasMoreElements()) {
+            Node child = (Node)children.nextElement();
+            if (child instanceof BranchGroup) {
+                geometries.removeChild(child);
+            }
+        }
         if (content3DParams.isOutline())
             makeOutlineBox();
         else

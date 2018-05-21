@@ -48,7 +48,6 @@ import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
 import pl.edu.icm.jscic.IrregularField;
 import pl.edu.icm.jscic.RegularField;
-import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.visnow.engine.core.InputEgg;
 import pl.edu.icm.visnow.engine.core.LinkFace;
 import pl.edu.icm.visnow.engine.core.ModuleCore;
@@ -146,12 +145,6 @@ public class FieldViewer3D extends ModuleCore
                     @Override
                     public void stateChanged(ChangeEvent evt)
                     {
-                        dp.getUI().setSimpleGUI(ui.isSimpleGUI());
-//                        volRender.getVolRenderUI().setPresentation(ui.isSimpleGUI());
-                        geomUI.setSimpleGUI(ui.isSimpleGUI());
-
-                        display3DFrame.setSimpleGUI(ui.isSimpleGUI());
-
                         display3DFrame.setVisible(true);
                         display3DFrame.setExtendedState(Frame.NORMAL);
                     }

@@ -1,3 +1,4 @@
+//<editor-fold defaultstate="collapsed" desc=" COPYRIGHT AND LICENSE ">
 /* VisNow
  Copyright (C) 2006-2013 University of Warsaw, ICM
 
@@ -33,86 +34,81 @@
  or based on this library.  If you modify this library, you may extend
  this exception to your version of the library, but you are not
  obligated to do so.  If you do not wish to do so, delete this
- exception statement from your version. */
+ exception statement from your version.
+ */
+//</editor-fold>
 package pl.edu.icm.visnow.lib.utils.io;
 
-import java.io.DataOutputStream;
-import java.io.FileOutputStream;
-import java.util.zip.GZIPOutputStream;
-import pl.edu.icm.jscic.RegularField;
-import pl.edu.icm.jscic.dataarrays.DataArrayType;
+import java.io.File;
+import java.io.PrintWriter;
+import java.nio.file.FileAlreadyExistsException;
+import java.nio.file.FileSystemException;
+import javax.imageio.stream.FileImageOutputStream;
+import pl.edu.icm.jscic.Field;
 
 /**
  *
- * @author Krzysztof S. Nowinski, University of Warsaw, ICM
+ * @author Krzysztof S. Nowinski, University of Warsaw ICM
  */
-public class FieldWriter
+public abstract class FieldWriter
 {
 
+    protected static final String dataTypes[] = {"boolean", "byte", "short", "integer", "float", "double"};
+    protected Field inField = null;
+    protected final File headerFile;
+    protected final File dataFile;
+    protected boolean overwrite;
+    protected PrintWriter headerWriter;
+    protected PrintWriter contentWriter;
+    protected FileImageOutputStream contentOutput;
+    protected MemoryMappedFileWriter largeContentOutput;
+
     /**
-     * Creates a new instance of FieldWriter
+     * Creates a new instance of FieldWriter.
+     *
+     * @param field    field
+     * @param headerFile header file
+     * @param dataFile   data file
+     * @param overwrite  if true, then existing header and data files will be overwritten
+     *
+     * @throws FileAlreadyExistsException if overwrite == false and output files already exist.
+     * @throws FileSystemException        if cannot write to output files.
      */
-    public FieldWriter()
+    public FieldWriter(Field field, File headerFile, File dataFile, boolean overwrite) throws FileSystemException
     {
-    }
+        this.inField = field;
+        this.overwrite = overwrite;
+        this.headerFile = headerFile;
+        this.dataFile = dataFile;
+        if (this.headerFile != null) {
+            if (this.headerFile.isDirectory()) {
+                throw new IllegalArgumentException("Expected file instead of directory.");
+            }
+            if (!this.headerFile.getParentFile().canWrite()) {
+                throw new FileSystemException("cannot write to file " + this.headerFile.getAbsolutePath());
+            }
+            if (this.overwrite == false && this.headerFile.exists()) {
+                throw new FileAlreadyExistsException(this.headerFile.getAbsolutePath());
+            }
 
-    public static void writeVolume(DataOutputStream out, int[] dims, byte[] data)
-    {
-        try {
-            if (dims.length == 3) {
-                if (dims[0] < 256 && dims[1] < 256 && dims[2] < 256) {
-                    out.writeByte(dims[0]);
-                    out.writeByte(dims[1]);
-                    out.writeByte(dims[2]);
-                } else {
-                    out.writeByte(0);
-                    out.writeInt(dims[0]);
-                    out.writeInt(dims[1]);
-                    out.writeInt(dims[2]);
-                }
-            } else if (dims.length == 2) {
-                out.writeInt(dims[0]);
-                out.writeInt(dims[1]);
-            } else if (dims.length == 1)
-                out.writeInt(dims[0]);
-            out.write(data);
-        } catch (Exception e) {
-            System.out.println("" + e);
-            e.printStackTrace();
         }
-    }
-
-    public static void writeVolume(String filePath, RegularField inField)
-    {
-        if (inField == null)
-            return;
-        DataOutputStream out = null;
-        try {
-            if (filePath.endsWith("_gz") || filePath.endsWith("_GZ"))
-                out = new DataOutputStream(new GZIPOutputStream(new FileOutputStream(filePath)));
-            else
-                out = new DataOutputStream(new FileOutputStream(filePath));
-            if(inField.getComponent(0).getType() == DataArrayType.FIELD_DATA_BYTE) {
-                writeVolume(out, inField.getDims(), (byte[])inField.getComponent(0).getRawArray().getData());               
-            }
-            else {
-                writeVolume(out, inField.getDims(), inField.getComponent(0).getRawByteArray().getData());
-            }
-            float[][] affine = inField.getAffine();
-            for (int i = 0; i < affine.length; i++)
-                for (int j = 0; j < affine[i].length; j++)
-                    out.writeFloat(affine[i][j]);
-            out.writeUTF(inField.getComponent(0).getName());
-            if (inField.getComponent(0).getUserData() != null)
-                for (int i = 0; i < inField.getComponent(0).getUserData().length; i++)
-                    out.writeUTF(inField.getComponent(0).getUserData()[i]);
-            out.close();
-        } catch (Exception e) {
-            System.out.println("could not write " + filePath);
-            System.out.println("" + e);
-            e.printStackTrace();
+        if (this.dataFile.isDirectory()) {
+            throw new IllegalArgumentException("Expected file instead of directory.");
+        }
+        if (!this.dataFile.getParentFile().canWrite()) {
+            throw new FileSystemException("cannot write to file " + this.dataFile.getAbsolutePath());
+        }
+        if (this.overwrite == false && this.dataFile.exists()) {
+            throw new FileAlreadyExistsException(this.dataFile.getAbsolutePath());
         }
 
     }
+
+    /**
+     * Writes a field to file(s).
+     *
+     * @return true if the operation was successful, false otherwise
+     */
+    public abstract boolean writeField();
 
 }

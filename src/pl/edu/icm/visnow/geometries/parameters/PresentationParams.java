@@ -45,13 +45,15 @@ import org.apache.log4j.Logger;
 import pl.edu.icm.jscic.CellSet;
 import pl.edu.icm.jscic.DataContainer;
 import pl.edu.icm.jscic.DataContainerSchema;
+import pl.edu.icm.jscic.Field;
 import pl.edu.icm.jscic.IrregularField;
 import pl.edu.icm.jscic.RegularField;
 import pl.edu.icm.jscic.RegularFieldSchema;
 import pl.edu.icm.visnow.engine.core.ParameterName;
 import pl.edu.icm.visnow.geometries.gui.PresentationGUI;
 import pl.edu.icm.visnow.lib.utils.SwingInstancer;
-import pl.edu.icm.visnow.lib.utils.io.StringUtils;
+import pl.edu.icm.visnow.lib.utils.StringUtils;
+import pl.edu.icm.visnow.lib.utils.VisNowCallTrace;
 
 /**
  *
@@ -65,15 +67,15 @@ public class PresentationParams
     public static final ParameterName<String> VNA_PARAMETER_NAME
             = new ParameterName<>("pl.edu.icm.visnow.geometries.parameters.PresentationParams");
 
-    public static final int NO_PICK_INDICATOR = 0;
+    public static final int NO_PICK_INDICATOR  = 0;
     public static final int BOX_PICK_INDICATOR = 1;
     public static final int EDG_PICK_INDICATOR = 2;
-    public static final int SRF_PICK_INDICATOR = 3;
+    public static final int SRF_PICK_INDICATOR = 4;
 
     protected String name = "";
-    protected DataMappingParams dataMappingParams = new DataMappingParams();
-    protected RenderingParams renderingParams = new RenderingParams();
-    protected TransformParams transformParams = new TransformParams();
+    protected DataMappingParams dataMappingParams;
+    protected RenderingParams renderingParams;
+    protected TransformParams transformParams;
     protected RegularField3DParams content3DParams = new RegularField3DParams();
 
     protected int dim = -1;
@@ -95,11 +97,14 @@ public class PresentationParams
     protected boolean renderingInherited = false;
     protected boolean transformInherited = false;
 
-    protected ArrayList<PresentationParams> childrenParams = new ArrayList<PresentationParams>();
+    protected ArrayList<PresentationParams> childrenParams = new ArrayList<>();
     protected PresentationGUI ui = null;
 
     public PresentationParams()
     {
+        dataMappingParams = new DataMappingParams();
+        renderingParams = new RenderingParams();
+        transformParams = new TransformParams();
         dataMappingParams.getTransparencyParams().getComponentRange().addNull(true);
         dataMappingParams.getTransparencyParams().getComponentRange().prefereNull(true);
         dataMappingParams.getTransparencyParams().addListener(renderingParams.getTransparencyChangeListener());
@@ -109,6 +114,9 @@ public class PresentationParams
 
     public PresentationParams(String name)
     {
+        dataMappingParams = new DataMappingParams();
+        renderingParams = new RenderingParams();
+        transformParams = new TransformParams();
         setName(name);
         dataMappingParams.getTransparencyParams().getComponentRange().addNull(true);
         dataMappingParams.getTransparencyParams().getComponentRange().prefereNull(true);
@@ -249,7 +257,6 @@ public class PresentationParams
                     ui.getRenderingGUI().setFieldType(true, dim);
                     ui.setPresentationParams(thisParams);
                     ui.updateParams();
-
                 }
             });
         }
@@ -264,6 +271,7 @@ public class PresentationParams
     {
         setName(field.getName());
         boolean oldActive = active;
+        active = false;
         renderingParams.setActive(false);
         dataMappingParams.setActive(false);
         dataMappingParams.getTransparencyParams().getComponentRange().addNull(true).prefereNull(true);
@@ -296,19 +304,21 @@ public class PresentationParams
         }
         childrenParams = tmpChildrenParams;
         if (ui != null) {
-            final PresentationParams thisParams = this;
-            SwingInstancer.swingRunAndWait(new Runnable()
-            {
-                @Override
-                public void run()
-                {
-                    ui.setPresentationParams(thisParams);
-                }
-            });
+            ui.getRenderingGUI().setFieldType(false, 3);
+            ui.setPresentationParams(this);
+            ui.updateParams();
         }
         active = oldActive;
         renderingParams.setActive(active);
         dataMappingParams.setActive(active);
+    }
+    
+    public void setInField(Field field)
+    {
+        if (field instanceof IrregularField)
+            setInField((IrregularField)field);
+        if (field instanceof RegularField)
+            setInField((RegularField)field);
     }
 
     public DataContainer getCellData()
@@ -556,6 +566,8 @@ public class PresentationParams
     public void setPickIndicator(int pickIndicator)
     {
         this.pickIndicator = pickIndicator;
+        for (PresentationParams childParam : childrenParams) 
+            childParam.setPickIndicator(pickIndicator);
     }
 
     public boolean isActive()
@@ -643,7 +655,6 @@ public class PresentationParams
                 String[] currentBlock = StringUtils.findBlock(saved, i);
                 content3DParams.restoreValuesFrom(currentBlock);
                 i += currentBlock.length + 1;
-                continue;
             }
         }
         active = true;

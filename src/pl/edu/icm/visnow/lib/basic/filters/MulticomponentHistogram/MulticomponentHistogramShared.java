@@ -101,7 +101,5 @@ public class MulticomponentHistogramShared
     static final ParameterName<String[]> META_SCALAR_COMPONENT_NAMES = new ParameterName("META scalar numeric component names");
     //not null array of Strings
     static final ParameterName<String[]> META_ALL_COMPONENT_NAMES = new ParameterName("META all component names");
-    //1, 2 or 3
-    static final ParameterName<Integer> META_NUMBER_OF_DIMENSIONS = new ParameterName("META Number of dimensions");
 
 }

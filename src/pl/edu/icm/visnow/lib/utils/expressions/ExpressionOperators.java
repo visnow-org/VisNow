@@ -155,7 +155,7 @@ public class ExpressionOperators
                     throw new IllegalArgumentException("da1 == null || !da1.isNumeric() || da2 == null || !da2.isNumeric() || da1.getNElements() != da2.getNElements()");
                 }
                 String outUnit = "1";
-                if (!ignoreUnits) {
+                if (!(ignoreUnits || (da1.isUnitless() && da2.isUnitless()))) {
                     if (!da1.isUnitless() && !da2.isUnitless()) {
                         if (!UnitUtils.areValidAndCompatibleUnits(da1.getUnit(), da2.getUnit())) {
                             throw new IllegalArgumentException("Incompatible or invalid units: " + da1.getUnit() + " and " + da2.getUnit());
@@ -179,6 +179,8 @@ public class ExpressionOperators
                 final int veclen2 = da2.getVectorLength();
                 final int veclen = veclen1 + veclen2;
                 long len = da1.getNElements();
+                double[] physMappingCoeffs1 = da1.getPhysicalMappingCoefficients();
+                double[] physMappingCoeffs2 = da2.getPhysicalMappingCoefficients();
 
                 if (da1.getType() == DataArrayType.FIELD_DATA_COMPLEX || da2.getType() == DataArrayType.FIELD_DATA_COMPLEX) {
                     td1 = da1.getTimeData().convertToComplex();
@@ -196,8 +198,8 @@ public class ExpressionOperators
                 ArrayList<LargeArray> dataSeries = new ArrayList<>(timeSeries.size());
                 int nthreads = (int) FastMath.min(len, ConcurrencyUtils.getNumberOfThreads());
                 for (Float time : timeSeries) {
-                    final LargeArray a = td1.getValue(time);
-                    final LargeArray b = td2.getValue(time);
+                    final LargeArray a = td1.getPhysicalValue(time, physMappingCoeffs1);
+                    final LargeArray b = td2.getPhysicalValue(time, physMappingCoeffs2);
                     final LargeArray res = LargeArrayUtils.create(out_type, len * veclen, false);
                     if (out_type != LargeArrayType.COMPLEX_FLOAT) {
                         if (nthreads < 2 || length < ConcurrencyUtils.getConcurrentThreshold()) {
@@ -468,14 +470,13 @@ public class ExpressionOperators
             @Override
             public DataArray evaluate(long length, boolean doublePrecision, boolean ignoreUnits, DataArray[] args)
             {
-                if(args[0].isConstant() && (ignoreUnits || args[0].isUnitless())) {
+                if (args[0].isConstant() && args[0].getType() != DataArrayType.FIELD_DATA_COMPLEX && (ignoreUnits || args[0].isUnitless())) {
                     if (doublePrecision) {
                         return DataArrayArithmetics.powD(args[1], args[0].getDoubleElement(0)[0], ignoreUnits);
                     } else {
                         return DataArrayArithmetics.powF(args[1], args[0].getFloatElement(0)[0], ignoreUnits);
                     }
-                }
-                else {
+                } else {
                     if (doublePrecision) {
                         return DataArrayArithmetics.powD(args[1], args[0], ignoreUnits);
                     } else {
@@ -809,20 +810,28 @@ public class ExpressionOperators
                     throw new IllegalArgumentException("da1 == null || !da1.isNumeric() || da2 == null || !da2.isNumeric() || da1.getNElements() != da2.getNElements()");
                 }
                 TimeData td1, td2;
-                LargeArrayType out_type;
+                LargeArrayType out_type = LargeArrayType.LOGIC;
                 final int veclen1 = da1.getVectorLength();
                 final int veclen2 = da2.getVectorLength();
                 long len = da1.getNElements();
+                double[] physMappingCoeffs1 = da1.getPhysicalMappingCoefficients();
+                double[] physMappingCoeffs2 = da2.getPhysicalMappingCoefficients();
 
                 if (da1.getType() == DataArrayType.FIELD_DATA_COMPLEX || da2.getType() == DataArrayType.FIELD_DATA_COMPLEX) {
                     throw new IllegalArgumentException("Cannot apply logic operation to complex arrays");
                 } else {
                     String outUnit = "1";
-                    if (!ignoreUnits) {
+                    if (!(ignoreUnits || (da1.isUnitless() && da2.isUnitless()))) {
                         if (!da1.isUnitless() && !da2.isUnitless()) {
                             if (!UnitUtils.areValidAndCompatibleUnits(da1.getUnit(), da2.getUnit())) {
                                 throw new IllegalArgumentException("Incompatible or invalid units: " + da1.getUnit() + " and " + da2.getUnit());
                             }
+                        } else if (da1.isUnitless() && !da2.isUnitless()) {
+                            da1.setUnit(da2.getUnit());
+                        } else if (da2.isUnitless() && !da1.isUnitless()) {
+                            da2.setUnit(da1.getUnit());
+                        }
+                        if (!(da1.isUnitless() && da2.isUnitless())) {
                             outUnit = UnitUtils.getDerivedUnit(da1.getUnit());
                             if (doublePrecision) {
                                 da1 = UnitUtils.deepUnitConvertD(da1, outUnit);
@@ -831,13 +840,10 @@ public class ExpressionOperators
                                 da1 = UnitUtils.deepUnitConvertF(da1, outUnit);
                                 da2 = UnitUtils.deepUnitConvertF(da2, outUnit);
                             }
-                        } else if (!(da1.isUnitless() && da2.isUnitless())) {
-                            throw new IllegalArgumentException("Incompatible or invalid units: " + da1.getUnit() + " and " + da2.getUnit());
                         }
                     }
                     td1 = da1.getTimeData();
                     td2 = da2.getTimeData();
-                    out_type = doublePrecision ? LargeArrayType.DOUBLE : LargeArrayType.FLOAT;
                 }
                 ArrayList<Float> timeSeries1 = (ArrayList<Float>) td1.getTimesAsList().clone();
                 ArrayList<Float> timeSeries2 = (ArrayList<Float>) td2.getTimesAsList().clone();
@@ -847,20 +853,20 @@ public class ExpressionOperators
                 int nthreads = (int) FastMath.min(len, ConcurrencyUtils.getNumberOfThreads());
                 if (veclen1 == veclen2) {
                     for (Float time : timeSeries) {
-                        final LargeArray a = td1.getValue(time);
-                        final LargeArray b = td2.getValue(time);
+                        final LargeArray a = td1.getPhysicalValue(time, physMappingCoeffs1);
+                        final LargeArray b = td2.getPhysicalValue(time, physMappingCoeffs2);
                         final LargeArray res = LargeArrayUtils.create(out_type, len * veclen1, false);
                         if (nthreads < 2 || length < ConcurrencyUtils.getConcurrentThreshold()) {
                             if (doublePrecision) {
                                 for (long i = 0; i < len; i++) {
                                     for (int v = 0; v < veclen1; v++) {
-                                        res.setDouble(i * veclen1 + v, b.getDouble(i * veclen1 + v) > a.getDouble(i * veclen1 + v) ? 1.0 : 0.0);
+                                        res.setBoolean(i * veclen1 + v, b.getDouble(i * veclen1 + v) > a.getDouble(i * veclen1 + v));
                                     }
                                 }
                             } else {
                                 for (long i = 0; i < len; i++) {
                                     for (int v = 0; v < veclen1; v++) {
-                                        res.setFloat(i * veclen1 + v, b.getFloat(i * veclen1 + v) > a.getFloat(i * veclen1 + v) ? 1.0f : 0.0f);
+                                        res.setBoolean(i * veclen1 + v, b.getFloat(i * veclen1 + v) > a.getFloat(i * veclen1 + v));
                                     }
                                 }
                             }
@@ -878,13 +884,13 @@ public class ExpressionOperators
                                         if (doublePrecision) {
                                             for (long k = firstIdx; k < lastIdx; k++) {
                                                 for (int v = 0; v < veclen1; v++) {
-                                                    res.setDouble(k * veclen1 + v, b.getDouble(k * veclen1 + v) > a.getDouble(k * veclen1 + v) ? 1.0 : 0.0);
+                                                    res.setBoolean(k * veclen1 + v, b.getDouble(k * veclen1 + v) > a.getDouble(k * veclen1 + v));
                                                 }
                                             }
                                         } else {
                                             for (long k = firstIdx; k < lastIdx; k++) {
                                                 for (int v = 0; v < veclen1; v++) {
-                                                    res.setFloat(k * veclen1 + v, b.getFloat(k * veclen1 + v) > a.getFloat(k * veclen1 + v) ? 1.0f : 0.0f);
+                                                    res.setBoolean(k * veclen1 + v, b.getFloat(k * veclen1 + v) > a.getFloat(k * veclen1 + v));
                                                 }
                                             }
                                         }
@@ -897,13 +903,13 @@ public class ExpressionOperators
                                 if (doublePrecision) {
                                     for (long i = 0; i < len; i++) {
                                         for (int v = 0; v < veclen1; v++) {
-                                            res.setDouble(i * veclen1 + v, b.getDouble(i * veclen1 + v) > a.getDouble(i * veclen1 + v) ? 1.0 : 0.0);
+                                            res.setBoolean(i * veclen1 + v, b.getDouble(i * veclen1 + v) > a.getDouble(i * veclen1 + v));
                                         }
                                     }
                                 } else {
                                     for (long i = 0; i < len; i++) {
                                         for (int v = 0; v < veclen1; v++) {
-                                            res.setFloat(i * veclen1 + v, b.getFloat(i * veclen1 + v) > a.getFloat(i * veclen1 + v) ? 1.0f : 0.0f);
+                                            res.setBoolean(i * veclen1 + v, b.getFloat(i * veclen1 + v) > a.getFloat(i * veclen1 + v));
                                         }
                                     }
                                 }
@@ -913,20 +919,20 @@ public class ExpressionOperators
                     }
                 } else if (veclen1 == 1) {
                     for (Float time : timeSeries) {
-                        final LargeArray a = td1.getValue(time);
-                        final LargeArray b = td2.getValue(time);
+                        final LargeArray a = td1.getPhysicalValue(time, physMappingCoeffs1);
+                        final LargeArray b = td2.getPhysicalValue(time, physMappingCoeffs2);
                         final LargeArray res = LargeArrayUtils.create(out_type, len * veclen2, false);
                         if (nthreads < 2 || length < ConcurrencyUtils.getConcurrentThreshold()) {
                             if (doublePrecision) {
                                 for (long i = 0; i < len; i++) {
                                     for (int v = 0; v < veclen2; v++) {
-                                        res.setDouble(i * veclen2 + v, b.getDouble(i * veclen2 + v) > a.getDouble(i) ? 1.0 : 0.0);
+                                        res.setBoolean(i * veclen2 + v, b.getDouble(i * veclen2 + v) > a.getDouble(i));
                                     }
                                 }
                             } else {
                                 for (long i = 0; i < len; i++) {
                                     for (int v = 0; v < veclen2; v++) {
-                                        res.setFloat(i * veclen2 + v, b.getFloat(i * veclen2 + v) > a.getFloat(i) ? 1.0f : 0.0f);
+                                        res.setBoolean(i * veclen2 + v, b.getFloat(i * veclen2 + v) > a.getFloat(i));
                                     }
                                 }
                             }
@@ -944,13 +950,13 @@ public class ExpressionOperators
                                         if (doublePrecision) {
                                             for (long k = firstIdx; k < lastIdx; k++) {
                                                 for (int v = 0; v < veclen2; v++) {
-                                                    res.setDouble(k * veclen2 + v, b.getDouble(k * veclen2 + v) > a.getDouble(k) ? 1.0 : 0.0);
+                                                    res.setBoolean(k * veclen2 + v, b.getDouble(k * veclen2 + v) > a.getDouble(k));
                                                 }
                                             }
                                         } else {
                                             for (long k = firstIdx; k < lastIdx; k++) {
                                                 for (int v = 0; v < veclen2; v++) {
-                                                    res.setFloat(k * veclen2 + v, b.getFloat(k * veclen2 + v) > a.getFloat(k) ? 1.0f : 0.0f);
+                                                    res.setBoolean(k * veclen2 + v, b.getFloat(k * veclen2 + v) > a.getFloat(k));
                                                 }
                                             }
                                         }
@@ -963,13 +969,13 @@ public class ExpressionOperators
                                 if (doublePrecision) {
                                     for (long i = 0; i < len; i++) {
                                         for (int v = 0; v < veclen2; v++) {
-                                            res.setDouble(i * veclen2 + v, b.getDouble(i * veclen2 + v) > a.getDouble(i) ? 1.0 : 0.0);
+                                            res.setBoolean(i * veclen2 + v, b.getDouble(i * veclen2 + v) > a.getDouble(i));
                                         }
                                     }
                                 } else {
                                     for (long i = 0; i < len; i++) {
                                         for (int v = 0; v < veclen2; v++) {
-                                            res.setFloat(i * veclen2 + v, b.getFloat(i * veclen2 + v) > a.getFloat(i) ? 1.0f : 0.0f);
+                                            res.setBoolean(i * veclen2 + v, b.getFloat(i * veclen2 + v) > a.getFloat(i));
                                         }
                                     }
                                 }
@@ -980,20 +986,20 @@ public class ExpressionOperators
 
                 } else if (veclen2 == 1) {
                     for (Float time : timeSeries) {
-                        final LargeArray a = td1.getValue(time);
-                        final LargeArray b = td2.getValue(time);
+                        final LargeArray a = td1.getPhysicalValue(time, physMappingCoeffs1);
+                        final LargeArray b = td2.getPhysicalValue(time, physMappingCoeffs2);
                         final LargeArray res = LargeArrayUtils.create(out_type, len * veclen1, false);
                         if (nthreads < 2 || length < ConcurrencyUtils.getConcurrentThreshold()) {
                             if (doublePrecision) {
                                 for (long i = 0; i < len; i++) {
                                     for (int v = 0; v < veclen1; v++) {
-                                        res.setDouble(i * veclen1 + v, b.getDouble(i) > a.getDouble(i * veclen1 + v) ? 1.0 : 0.0);
+                                        res.setBoolean(i * veclen1 + v, b.getDouble(i) > a.getDouble(i * veclen1 + v));
                                     }
                                 }
                             } else {
                                 for (long i = 0; i < len; i++) {
                                     for (int v = 0; v < veclen1; v++) {
-                                        res.setFloat(i * veclen1 + v, b.getFloat(i) > a.getFloat(i * veclen1 + v) ? 1.0f : 0.0f);
+                                        res.setBoolean(i * veclen1 + v, b.getFloat(i) > a.getFloat(i * veclen1 + v));
                                     }
                                 }
                             }
@@ -1011,13 +1017,13 @@ public class ExpressionOperators
                                         if (doublePrecision) {
                                             for (long k = firstIdx; k < lastIdx; k++) {
                                                 for (int v = 0; v < veclen1; v++) {
-                                                    res.setDouble(k * veclen1 + v, b.getDouble(k) > a.getDouble(k * veclen1 + v) ? 1.0 : 0.0);
+                                                    res.setBoolean(k * veclen1 + v, b.getDouble(k) > a.getDouble(k * veclen1 + v));
                                                 }
                                             }
                                         } else {
                                             for (long k = firstIdx; k < lastIdx; k++) {
                                                 for (int v = 0; v < veclen1; v++) {
-                                                    res.setFloat(k * veclen1 + v, b.getFloat(k) > a.getFloat(k * veclen1 + v) ? 1.0f : 0.0f);
+                                                    res.setBoolean(k * veclen1 + v, b.getFloat(k) > a.getFloat(k * veclen1 + v));
                                                 }
                                             }
                                         }
@@ -1030,13 +1036,13 @@ public class ExpressionOperators
                                 if (doublePrecision) {
                                     for (long i = 0; i < len; i++) {
                                         for (int v = 0; v < veclen1; v++) {
-                                            res.setDouble(i * veclen1 + v, b.getDouble(i) > a.getDouble(i * veclen1 + v) ? 1.0 : 0.0);
+                                            res.setBoolean(i * veclen1 + v, b.getDouble(i) > a.getDouble(i * veclen1 + v));
                                         }
                                     }
                                 } else {
                                     for (long i = 0; i < len; i++) {
                                         for (int v = 0; v < veclen1; v++) {
-                                            res.setFloat(i * veclen1 + v, b.getFloat(i) > a.getFloat(i * veclen1 + v) ? 1.0f : 0.0f);
+                                            res.setBoolean(i * veclen1 + v, b.getFloat(i) > a.getFloat(i * veclen1 + v));
                                         }
                                     }
                                 }
@@ -1082,20 +1088,28 @@ public class ExpressionOperators
                     throw new IllegalArgumentException("da1 == null || !da1.isNumeric() || da2 == null || !da2.isNumeric() || da1.getNElements() != da2.getNElements()");
                 }
                 TimeData td1, td2;
-                LargeArrayType out_type;
+                LargeArrayType out_type = LargeArrayType.LOGIC;
                 final int veclen1 = da1.getVectorLength();
                 final int veclen2 = da2.getVectorLength();
                 long len = da1.getNElements();
-
+                double[] physMappingCoeffs1 = da1.getPhysicalMappingCoefficients();
+                double[] physMappingCoeffs2 = da2.getPhysicalMappingCoefficients();
+                
                 if (da1.getType() == DataArrayType.FIELD_DATA_COMPLEX || da2.getType() == DataArrayType.FIELD_DATA_COMPLEX) {
                     throw new IllegalArgumentException("Cannot apply logic operation to complex arrays");
                 } else {
                     String outUnit = "1";
-                    if (!ignoreUnits) {
+                    if (!(ignoreUnits || (da1.isUnitless() && da2.isUnitless()))) {
                         if (!da1.isUnitless() && !da2.isUnitless()) {
                             if (!UnitUtils.areValidAndCompatibleUnits(da1.getUnit(), da2.getUnit())) {
                                 throw new IllegalArgumentException("Incompatible or invalid units: " + da1.getUnit() + " and " + da2.getUnit());
                             }
+                        } else if (da1.isUnitless() && !da2.isUnitless()) {
+                            da1.setUnit(da2.getUnit());
+                        } else if (da2.isUnitless() && !da1.isUnitless()) {
+                            da2.setUnit(da1.getUnit());
+                        }
+                        if (!(da1.isUnitless() && da2.isUnitless())) {
                             outUnit = UnitUtils.getDerivedUnit(da1.getUnit());
                             if (doublePrecision) {
                                 da1 = UnitUtils.deepUnitConvertD(da1, outUnit);
@@ -1104,13 +1118,10 @@ public class ExpressionOperators
                                 da1 = UnitUtils.deepUnitConvertF(da1, outUnit);
                                 da2 = UnitUtils.deepUnitConvertF(da2, outUnit);
                             }
-                        } else if (!(da1.isUnitless() && da2.isUnitless())) {
-                            throw new IllegalArgumentException("Incompatible or invalid units: " + da1.getUnit() + " and " + da2.getUnit());
                         }
                     }
                     td1 = da1.getTimeData();
                     td2 = da2.getTimeData();
-                    out_type = doublePrecision ? LargeArrayType.DOUBLE : LargeArrayType.FLOAT;
                 }
                 ArrayList<Float> timeSeries1 = (ArrayList<Float>) td1.getTimesAsList().clone();
                 ArrayList<Float> timeSeries2 = (ArrayList<Float>) td2.getTimesAsList().clone();
@@ -1120,20 +1131,20 @@ public class ExpressionOperators
                 int nthreads = (int) FastMath.min(len, ConcurrencyUtils.getNumberOfThreads());
                 if (veclen1 == veclen2) {
                     for (Float time : timeSeries) {
-                        final LargeArray a = td1.getValue(time);
-                        final LargeArray b = td2.getValue(time);
+                        final LargeArray a = td1.getPhysicalValue(time, physMappingCoeffs1);
+                        final LargeArray b = td2.getPhysicalValue(time, physMappingCoeffs2);
                         final LargeArray res = LargeArrayUtils.create(out_type, len * veclen1, false);
                         if (nthreads < 2 || length < ConcurrencyUtils.getConcurrentThreshold()) {
                             if (doublePrecision) {
                                 for (long i = 0; i < len; i++) {
                                     for (int v = 0; v < veclen1; v++) {
-                                        res.setDouble(i * veclen1 + v, b.getDouble(i * veclen1 + v) < a.getDouble(i * veclen1 + v) ? 1.0 : 0.0);
+                                        res.setBoolean(i * veclen1 + v, b.getDouble(i * veclen1 + v) < a.getDouble(i * veclen1 + v));
                                     }
                                 }
                             } else {
                                 for (long i = 0; i < len; i++) {
                                     for (int v = 0; v < veclen1; v++) {
-                                        res.setFloat(i * veclen1 + v, b.getFloat(i * veclen1 + v) < a.getFloat(i * veclen1 + v) ? 1.0f : 0.0f);
+                                        res.setBoolean(i * veclen1 + v, b.getFloat(i * veclen1 + v) < a.getFloat(i * veclen1 + v));
                                     }
                                 }
                             }
@@ -1151,13 +1162,13 @@ public class ExpressionOperators
                                         if (doublePrecision) {
                                             for (long k = firstIdx; k < lastIdx; k++) {
                                                 for (int v = 0; v < veclen1; v++) {
-                                                    res.setDouble(k * veclen1 + v, b.getDouble(k * veclen1 + v) < a.getDouble(k * veclen1 + v) ? 1.0 : 0.0);
+                                                    res.setBoolean(k * veclen1 + v, b.getDouble(k * veclen1 + v) < a.getDouble(k * veclen1 + v));
                                                 }
                                             }
                                         } else {
                                             for (long k = firstIdx; k < lastIdx; k++) {
                                                 for (int v = 0; v < veclen1; v++) {
-                                                    res.setFloat(k * veclen1 + v, b.getFloat(k * veclen1 + v) < a.getFloat(k * veclen1 + v) ? 1.0f : 0.0f);
+                                                    res.setBoolean(k * veclen1 + v, b.getFloat(k * veclen1 + v) < a.getFloat(k * veclen1 + v));
                                                 }
                                             }
                                         }
@@ -1170,13 +1181,13 @@ public class ExpressionOperators
                                 if (doublePrecision) {
                                     for (long i = 0; i < len; i++) {
                                         for (int v = 0; v < veclen1; v++) {
-                                            res.setDouble(i * veclen1 + v, b.getDouble(i * veclen1 + v) < a.getDouble(i * veclen1 + v) ? 1.0 : 0.0);
+                                            res.setBoolean(i * veclen1 + v, b.getDouble(i * veclen1 + v) < a.getDouble(i * veclen1 + v));
                                         }
                                     }
                                 } else {
                                     for (long i = 0; i < len; i++) {
                                         for (int v = 0; v < veclen1; v++) {
-                                            res.setFloat(i * veclen1 + v, b.getFloat(i * veclen1 + v) < a.getFloat(i * veclen1 + v) ? 1.0f : 0.0f);
+                                            res.setBoolean(i * veclen1 + v, b.getFloat(i * veclen1 + v) < a.getFloat(i * veclen1 + v));
                                         }
                                     }
                                 }
@@ -1186,20 +1197,20 @@ public class ExpressionOperators
                     }
                 } else if (veclen1 == 1) {
                     for (Float time : timeSeries) {
-                        final LargeArray a = td1.getValue(time);
-                        final LargeArray b = td2.getValue(time);
+                        final LargeArray a = td1.getPhysicalValue(time, physMappingCoeffs1);
+                        final LargeArray b = td2.getPhysicalValue(time, physMappingCoeffs2);
                         final LargeArray res = LargeArrayUtils.create(out_type, len * veclen2, false);
                         if (nthreads < 2 || length < ConcurrencyUtils.getConcurrentThreshold()) {
                             if (doublePrecision) {
                                 for (long i = 0; i < len; i++) {
                                     for (int v = 0; v < veclen2; v++) {
-                                        res.setDouble(i * veclen2 + v, b.getDouble(i * veclen2 + v) < a.getDouble(i) ? 1.0 : 0.0);
+                                        res.setBoolean(i * veclen2 + v, b.getDouble(i * veclen2 + v) < a.getDouble(i));
                                     }
                                 }
                             } else {
                                 for (long i = 0; i < len; i++) {
                                     for (int v = 0; v < veclen2; v++) {
-                                        res.setFloat(i * veclen2 + v, b.getFloat(i * veclen2 + v) < a.getFloat(i) ? 1.0f : 0.0f);
+                                        res.setBoolean(i * veclen2 + v, b.getFloat(i * veclen2 + v) < a.getFloat(i));
                                     }
                                 }
                             }
@@ -1217,13 +1228,13 @@ public class ExpressionOperators
                                         if (doublePrecision) {
                                             for (long k = firstIdx; k < lastIdx; k++) {
                                                 for (int v = 0; v < veclen2; v++) {
-                                                    res.setDouble(k * veclen2 + v, b.getDouble(k * veclen2 + v) < a.getDouble(k) ? 1.0 : 0.0);
+                                                    res.setBoolean(k * veclen2 + v, b.getDouble(k * veclen2 + v) < a.getDouble(k));
                                                 }
                                             }
                                         } else {
                                             for (long k = firstIdx; k < lastIdx; k++) {
                                                 for (int v = 0; v < veclen2; v++) {
-                                                    res.setFloat(k * veclen2 + v, b.getFloat(k * veclen2 + v) < a.getFloat(k) ? 1.0f : 0.0f);
+                                                    res.setBoolean(k * veclen2 + v, b.getFloat(k * veclen2 + v) < a.getFloat(k));
                                                 }
                                             }
                                         }
@@ -1236,13 +1247,13 @@ public class ExpressionOperators
                                 if (doublePrecision) {
                                     for (long i = 0; i < len; i++) {
                                         for (int v = 0; v < veclen2; v++) {
-                                            res.setDouble(i * veclen2 + v, b.getDouble(i * veclen2 + v) < a.getDouble(i) ? 1.0 : 0.0);
+                                            res.setBoolean(i * veclen2 + v, b.getDouble(i * veclen2 + v) < a.getDouble(i));
                                         }
                                     }
                                 } else {
                                     for (long i = 0; i < len; i++) {
                                         for (int v = 0; v < veclen2; v++) {
-                                            res.setFloat(i * veclen2 + v, b.getFloat(i * veclen2 + v) < a.getFloat(i) ? 1.0f : 0.0f);
+                                            res.setBoolean(i * veclen2 + v, b.getFloat(i * veclen2 + v) < a.getFloat(i));
                                         }
                                     }
                                 }
@@ -1253,20 +1264,20 @@ public class ExpressionOperators
 
                 } else if (veclen2 == 1) {
                     for (Float time : timeSeries) {
-                        final LargeArray a = td1.getValue(time);
-                        final LargeArray b = td2.getValue(time);
+                        final LargeArray a = td1.getPhysicalValue(time, physMappingCoeffs1);
+                        final LargeArray b = td2.getPhysicalValue(time, physMappingCoeffs2);
                         final LargeArray res = LargeArrayUtils.create(out_type, len * veclen1, false);
                         if (nthreads < 2 || length < ConcurrencyUtils.getConcurrentThreshold()) {
                             if (doublePrecision) {
                                 for (long i = 0; i < len; i++) {
                                     for (int v = 0; v < veclen1; v++) {
-                                        res.setDouble(i * veclen1 + v, b.getDouble(i) < a.getDouble(i * veclen1 + v) ? 1.0 : 0.0);
+                                        res.setBoolean(i * veclen1 + v, b.getDouble(i) < a.getDouble(i * veclen1 + v));
                                     }
                                 }
                             } else {
                                 for (long i = 0; i < len; i++) {
                                     for (int v = 0; v < veclen1; v++) {
-                                        res.setFloat(i * veclen1 + v, b.getFloat(i) < a.getFloat(i * veclen1 + v) ? 1.0f : 0.0f);
+                                        res.setBoolean(i * veclen1 + v, b.getFloat(i) < a.getFloat(i * veclen1 + v));
                                     }
                                 }
                             }
@@ -1284,13 +1295,13 @@ public class ExpressionOperators
                                         if (doublePrecision) {
                                             for (long k = firstIdx; k < lastIdx; k++) {
                                                 for (int v = 0; v < veclen1; v++) {
-                                                    res.setDouble(k * veclen1 + v, b.getDouble(k) < a.getDouble(k * veclen1 + v) ? 1.0 : 0.0);
+                                                    res.setBoolean(k * veclen1 + v, b.getDouble(k) < a.getDouble(k * veclen1 + v));
                                                 }
                                             }
                                         } else {
                                             for (long k = firstIdx; k < lastIdx; k++) {
                                                 for (int v = 0; v < veclen1; v++) {
-                                                    res.setFloat(k * veclen1 + v, b.getFloat(k) < a.getFloat(k * veclen1 + v) ? 1.0f : 0.0f);
+                                                    res.setBoolean(k * veclen1 + v, b.getFloat(k) < a.getFloat(k * veclen1 + v));
                                                 }
                                             }
                                         }
@@ -1303,13 +1314,13 @@ public class ExpressionOperators
                                 if (doublePrecision) {
                                     for (long i = 0; i < len; i++) {
                                         for (int v = 0; v < veclen1; v++) {
-                                            res.setDouble(i * veclen1 + v, b.getDouble(i) < a.getDouble(i * veclen1 + v) ? 1.0 : 0.0);
+                                            res.setBoolean(i * veclen1 + v, b.getDouble(i) < a.getDouble(i * veclen1 + v));
                                         }
                                     }
                                 } else {
                                     for (long i = 0; i < len; i++) {
                                         for (int v = 0; v < veclen1; v++) {
-                                            res.setFloat(i * veclen1 + v, b.getFloat(i) < a.getFloat(i * veclen1 + v) ? 1.0f : 0.0f);
+                                            res.setBoolean(i * veclen1 + v, b.getFloat(i) < a.getFloat(i * veclen1 + v));
                                         }
                                     }
                                 }
@@ -1355,20 +1366,28 @@ public class ExpressionOperators
                     throw new IllegalArgumentException("da1 == null || !da1.isNumeric() || da2 == null || !da2.isNumeric() || da1.getNElements() != da2.getNElements()");
                 }
                 TimeData td1, td2;
-                LargeArrayType out_type;
+                LargeArrayType out_type = LargeArrayType.LOGIC;
                 final int veclen1 = da1.getVectorLength();
                 final int veclen2 = da2.getVectorLength();
                 long len = da1.getNElements();
+                double[] physMappingCoeffs1 = da1.getPhysicalMappingCoefficients();
+                double[] physMappingCoeffs2 = da2.getPhysicalMappingCoefficients();
 
                 if (da1.getType() == DataArrayType.FIELD_DATA_COMPLEX || da2.getType() == DataArrayType.FIELD_DATA_COMPLEX) {
                     throw new IllegalArgumentException("Cannot apply logic operation to complex arrays");
                 } else {
                     String outUnit = "1";
-                    if (!ignoreUnits) {
+                    if (!(ignoreUnits || (da1.isUnitless() && da2.isUnitless()))) {
                         if (!da1.isUnitless() && !da2.isUnitless()) {
                             if (!UnitUtils.areValidAndCompatibleUnits(da1.getUnit(), da2.getUnit())) {
                                 throw new IllegalArgumentException("Incompatible or invalid units: " + da1.getUnit() + " and " + da2.getUnit());
                             }
+                        } else if (da1.isUnitless() && !da2.isUnitless()) {
+                            da1.setUnit(da2.getUnit());
+                        } else if (da2.isUnitless() && !da1.isUnitless()) {
+                            da2.setUnit(da1.getUnit());
+                        }
+                        if (!(da1.isUnitless() && da2.isUnitless())) {
                             outUnit = UnitUtils.getDerivedUnit(da1.getUnit());
                             if (doublePrecision) {
                                 da1 = UnitUtils.deepUnitConvertD(da1, outUnit);
@@ -1377,13 +1396,10 @@ public class ExpressionOperators
                                 da1 = UnitUtils.deepUnitConvertF(da1, outUnit);
                                 da2 = UnitUtils.deepUnitConvertF(da2, outUnit);
                             }
-                        } else if (!(da1.isUnitless() && da2.isUnitless())) {
-                            throw new IllegalArgumentException("Incompatible or invalid units: " + da1.getUnit() + " and " + da2.getUnit());
                         }
                     }
                     td1 = da1.getTimeData();
                     td2 = da2.getTimeData();
-                    out_type = doublePrecision ? LargeArrayType.DOUBLE : LargeArrayType.FLOAT;
                 }
                 ArrayList<Float> timeSeries1 = (ArrayList<Float>) td1.getTimesAsList().clone();
                 ArrayList<Float> timeSeries2 = (ArrayList<Float>) td2.getTimesAsList().clone();
@@ -1393,20 +1409,20 @@ public class ExpressionOperators
                 int nthreads = (int) FastMath.min(len, ConcurrencyUtils.getNumberOfThreads());
                 if (veclen1 == veclen2) {
                     for (Float time : timeSeries) {
-                        final LargeArray a = td1.getValue(time);
-                        final LargeArray b = td2.getValue(time);
+                        final LargeArray a = td1.getPhysicalValue(time, physMappingCoeffs1);
+                        final LargeArray b = td2.getPhysicalValue(time, physMappingCoeffs2);
                         final LargeArray res = LargeArrayUtils.create(out_type, len * veclen1, false);
                         if (nthreads < 2 || length < ConcurrencyUtils.getConcurrentThreshold()) {
                             if (doublePrecision) {
                                 for (long i = 0; i < len; i++) {
                                     for (int v = 0; v < veclen1; v++) {
-                                        res.setDouble(i * veclen1 + v, b.getDouble(i * veclen1 + v) >= a.getDouble(i * veclen1 + v) ? 1.0 : 0.0);
+                                        res.setBoolean(i * veclen1 + v, b.getDouble(i * veclen1 + v) >= a.getDouble(i * veclen1 + v));
                                     }
                                 }
                             } else {
                                 for (long i = 0; i < len; i++) {
                                     for (int v = 0; v < veclen1; v++) {
-                                        res.setFloat(i * veclen1 + v, b.getFloat(i * veclen1 + v) >= a.getFloat(i * veclen1 + v) ? 1.0f : 0.0f);
+                                        res.setBoolean(i * veclen1 + v, b.getFloat(i * veclen1 + v) >= a.getFloat(i * veclen1 + v));
                                     }
                                 }
                             }
@@ -1424,13 +1440,13 @@ public class ExpressionOperators
                                         if (doublePrecision) {
                                             for (long k = firstIdx; k < lastIdx; k++) {
                                                 for (int v = 0; v < veclen1; v++) {
-                                                    res.setDouble(k * veclen1 + v, b.getDouble(k * veclen1 + v) >= a.getDouble(k * veclen1 + v) ? 1.0 : 0.0);
+                                                    res.setBoolean(k * veclen1 + v, b.getDouble(k * veclen1 + v) >= a.getDouble(k * veclen1 + v));
                                                 }
                                             }
                                         } else {
                                             for (long k = firstIdx; k < lastIdx; k++) {
                                                 for (int v = 0; v < veclen1; v++) {
-                                                    res.setFloat(k * veclen1 + v, b.getFloat(k * veclen1 + v) >= a.getFloat(k * veclen1 + v) ? 1.0f : 0.0f);
+                                                    res.setBoolean(k * veclen1 + v, b.getFloat(k * veclen1 + v) >= a.getFloat(k * veclen1 + v));
                                                 }
                                             }
                                         }
@@ -1443,13 +1459,13 @@ public class ExpressionOperators
                                 if (doublePrecision) {
                                     for (long i = 0; i < len; i++) {
                                         for (int v = 0; v < veclen1; v++) {
-                                            res.setDouble(i * veclen1 + v, b.getDouble(i * veclen1 + v) >= a.getDouble(i * veclen1 + v) ? 1.0 : 0.0);
+                                            res.setBoolean(i * veclen1 + v, b.getDouble(i * veclen1 + v) >= a.getDouble(i * veclen1 + v));
                                         }
                                     }
                                 } else {
                                     for (long i = 0; i < len; i++) {
                                         for (int v = 0; v < veclen1; v++) {
-                                            res.setFloat(i * veclen1 + v, b.getFloat(i * veclen1 + v) >= a.getFloat(i * veclen1 + v) ? 1.0f : 0.0f);
+                                            res.setBoolean(i * veclen1 + v, b.getFloat(i * veclen1 + v) >= a.getFloat(i * veclen1 + v));
                                         }
                                     }
                                 }
@@ -1459,20 +1475,20 @@ public class ExpressionOperators
                     }
                 } else if (veclen1 == 1) {
                     for (Float time : timeSeries) {
-                        final LargeArray a = td1.getValue(time);
-                        final LargeArray b = td2.getValue(time);
+                        final LargeArray a = td1.getPhysicalValue(time, physMappingCoeffs1);
+                        final LargeArray b = td2.getPhysicalValue(time, physMappingCoeffs2);
                         final LargeArray res = LargeArrayUtils.create(out_type, len * veclen2, false);
                         if (nthreads < 2 || length < ConcurrencyUtils.getConcurrentThreshold()) {
                             if (doublePrecision) {
                                 for (long i = 0; i < len; i++) {
                                     for (int v = 0; v < veclen2; v++) {
-                                        res.setDouble(i * veclen2 + v, b.getDouble(i * veclen2 + v) >= a.getDouble(i) ? 1.0 : 0.0);
+                                        res.setBoolean(i * veclen2 + v, b.getDouble(i * veclen2 + v) >= a.getDouble(i));
                                     }
                                 }
                             } else {
                                 for (long i = 0; i < len; i++) {
                                     for (int v = 0; v < veclen2; v++) {
-                                        res.setFloat(i * veclen2 + v, b.getFloat(i * veclen2 + v) >= a.getFloat(i) ? 1.0f : 0.0f);
+                                        res.setBoolean(i * veclen2 + v, b.getFloat(i * veclen2 + v) >= a.getFloat(i));
                                     }
                                 }
                             }
@@ -1490,13 +1506,13 @@ public class ExpressionOperators
                                         if (doublePrecision) {
                                             for (long k = firstIdx; k < lastIdx; k++) {
                                                 for (int v = 0; v < veclen2; v++) {
-                                                    res.setDouble(k * veclen2 + v, b.getDouble(k * veclen2 + v) >= a.getDouble(k) ? 1.0 : 0.0);
+                                                    res.setBoolean(k * veclen2 + v, b.getDouble(k * veclen2 + v) >= a.getDouble(k));
                                                 }
                                             }
                                         } else {
                                             for (long k = firstIdx; k < lastIdx; k++) {
                                                 for (int v = 0; v < veclen2; v++) {
-                                                    res.setFloat(k * veclen2 + v, b.getFloat(k * veclen2 + v) >= a.getFloat(k) ? 1.0f : 0.0f);
+                                                    res.setBoolean(k * veclen2 + v, b.getFloat(k * veclen2 + v) >= a.getFloat(k));
                                                 }
                                             }
                                         }
@@ -1509,13 +1525,13 @@ public class ExpressionOperators
                                 if (doublePrecision) {
                                     for (long i = 0; i < len; i++) {
                                         for (int v = 0; v < veclen2; v++) {
-                                            res.setDouble(i * veclen2 + v, b.getDouble(i * veclen2 + v) >= a.getDouble(i) ? 1.0 : 0.0);
+                                            res.setBoolean(i * veclen2 + v, b.getDouble(i * veclen2 + v) >= a.getDouble(i));
                                         }
                                     }
                                 } else {
                                     for (long i = 0; i < len; i++) {
                                         for (int v = 0; v < veclen2; v++) {
-                                            res.setFloat(i * veclen2 + v, b.getFloat(i * veclen2 + v) >= a.getFloat(i) ? 1.0f : 0.0f);
+                                            res.setBoolean(i * veclen2 + v, b.getFloat(i * veclen2 + v) >= a.getFloat(i));
                                         }
                                     }
                                 }
@@ -1526,20 +1542,20 @@ public class ExpressionOperators
 
                 } else if (veclen2 == 1) {
                     for (Float time : timeSeries) {
-                        final LargeArray a = td1.getValue(time);
-                        final LargeArray b = td2.getValue(time);
+                        final LargeArray a = td1.getPhysicalValue(time, physMappingCoeffs1);
+                        final LargeArray b = td2.getPhysicalValue(time, physMappingCoeffs2);
                         final LargeArray res = LargeArrayUtils.create(out_type, len * veclen1, false);
                         if (nthreads < 2 || length < ConcurrencyUtils.getConcurrentThreshold()) {
                             if (doublePrecision) {
                                 for (long i = 0; i < len; i++) {
                                     for (int v = 0; v < veclen1; v++) {
-                                        res.setDouble(i * veclen1 + v, b.getDouble(i) >= a.getDouble(i * veclen1 + v) ? 1.0 : 0.0);
+                                        res.setBoolean(i * veclen1 + v, b.getDouble(i) >= a.getDouble(i * veclen1 + v));
                                     }
                                 }
                             } else {
                                 for (long i = 0; i < len; i++) {
                                     for (int v = 0; v < veclen1; v++) {
-                                        res.setFloat(i * veclen1 + v, b.getFloat(i) >= a.getFloat(i * veclen1 + v) ? 1.0f : 0.0f);
+                                        res.setBoolean(i * veclen1 + v, b.getFloat(i) >= a.getFloat(i * veclen1 + v));
                                     }
                                 }
                             }
@@ -1557,13 +1573,13 @@ public class ExpressionOperators
                                         if (doublePrecision) {
                                             for (long k = firstIdx; k < lastIdx; k++) {
                                                 for (int v = 0; v < veclen1; v++) {
-                                                    res.setDouble(k * veclen1 + v, b.getDouble(k) >= a.getDouble(k * veclen1 + v) ? 1.0 : 0.0);
+                                                    res.setBoolean(k * veclen1 + v, b.getDouble(k) >= a.getDouble(k * veclen1 + v));
                                                 }
                                             }
                                         } else {
                                             for (long k = firstIdx; k < lastIdx; k++) {
                                                 for (int v = 0; v < veclen1; v++) {
-                                                    res.setFloat(k * veclen1 + v, b.getFloat(k) >= a.getFloat(k * veclen1 + v) ? 1.0f : 0.0f);
+                                                    res.setBoolean(k * veclen1 + v, b.getFloat(k) >= a.getFloat(k * veclen1 + v));
                                                 }
                                             }
                                         }
@@ -1576,13 +1592,13 @@ public class ExpressionOperators
                                 if (doublePrecision) {
                                     for (long i = 0; i < len; i++) {
                                         for (int v = 0; v < veclen1; v++) {
-                                            res.setDouble(i * veclen1 + v, b.getDouble(i) >= a.getDouble(i * veclen1 + v) ? 1.0 : 0.0);
+                                            res.setBoolean(i * veclen1 + v, b.getDouble(i) >= a.getDouble(i * veclen1 + v));
                                         }
                                     }
                                 } else {
                                     for (long i = 0; i < len; i++) {
                                         for (int v = 0; v < veclen1; v++) {
-                                            res.setFloat(i * veclen1 + v, b.getFloat(i) >= a.getFloat(i * veclen1 + v) ? 1.0f : 0.0f);
+                                            res.setBoolean(i * veclen1 + v, b.getFloat(i) >= a.getFloat(i * veclen1 + v));
                                         }
                                     }
                                 }
@@ -1627,20 +1643,28 @@ public class ExpressionOperators
                     throw new IllegalArgumentException("da1 == null || !da1.isNumeric() || da2 == null || !da2.isNumeric() || da1.getNElements() != da2.getNElements()");
                 }
                 TimeData td1, td2;
-                LargeArrayType out_type;
+                LargeArrayType out_type = LargeArrayType.LOGIC;
                 final int veclen1 = da1.getVectorLength();
                 final int veclen2 = da2.getVectorLength();
                 long len = da1.getNElements();
+                double[] physMappingCoeffs1 = da1.getPhysicalMappingCoefficients();
+                double[] physMappingCoeffs2 = da2.getPhysicalMappingCoefficients();
 
                 if (da1.getType() == DataArrayType.FIELD_DATA_COMPLEX || da2.getType() == DataArrayType.FIELD_DATA_COMPLEX) {
                     throw new IllegalArgumentException("Cannot apply logic operation to complex arrays");
                 } else {
                     String outUnit = "1";
-                    if (!ignoreUnits) {
+                    if (!(ignoreUnits || (da1.isUnitless() && da2.isUnitless()))) {
                         if (!da1.isUnitless() && !da2.isUnitless()) {
                             if (!UnitUtils.areValidAndCompatibleUnits(da1.getUnit(), da2.getUnit())) {
                                 throw new IllegalArgumentException("Incompatible or invalid units: " + da1.getUnit() + " and " + da2.getUnit());
                             }
+                        } else if (da1.isUnitless() && !da2.isUnitless()) {
+                            da1.setUnit(da2.getUnit());
+                        } else if (da2.isUnitless() && !da1.isUnitless()) {
+                            da2.setUnit(da1.getUnit());
+                        }
+                        if (!(da1.isUnitless() && da2.isUnitless())) {
                             outUnit = UnitUtils.getDerivedUnit(da1.getUnit());
                             if (doublePrecision) {
                                 da1 = UnitUtils.deepUnitConvertD(da1, outUnit);
@@ -1649,14 +1673,11 @@ public class ExpressionOperators
                                 da1 = UnitUtils.deepUnitConvertF(da1, outUnit);
                                 da2 = UnitUtils.deepUnitConvertF(da2, outUnit);
                             }
-                        } else if (!(da1.isUnitless() && da2.isUnitless())) {
-                            throw new IllegalArgumentException("Incompatible or invalid units: " + da1.getUnit() + " and " + da2.getUnit());
                         }
                     }
 
                     td1 = da1.getTimeData();
                     td2 = da2.getTimeData();
-                    out_type = doublePrecision ? LargeArrayType.DOUBLE : LargeArrayType.FLOAT;
                 }
                 ArrayList<Float> timeSeries1 = (ArrayList<Float>) td1.getTimesAsList().clone();
                 ArrayList<Float> timeSeries2 = (ArrayList<Float>) td2.getTimesAsList().clone();
@@ -1666,20 +1687,20 @@ public class ExpressionOperators
                 int nthreads = (int) FastMath.min(len, ConcurrencyUtils.getNumberOfThreads());
                 if (veclen1 == veclen2) {
                     for (Float time : timeSeries) {
-                        final LargeArray a = td1.getValue(time);
-                        final LargeArray b = td2.getValue(time);
+                        final LargeArray a = td1.getPhysicalValue(time, physMappingCoeffs1);
+                        final LargeArray b = td2.getPhysicalValue(time, physMappingCoeffs2);
                         final LargeArray res = LargeArrayUtils.create(out_type, len * veclen1, false);
                         if (nthreads < 2 || length < ConcurrencyUtils.getConcurrentThreshold()) {
                             if (doublePrecision) {
                                 for (long i = 0; i < len; i++) {
                                     for (int v = 0; v < veclen1; v++) {
-                                        res.setDouble(i * veclen1 + v, b.getDouble(i * veclen1 + v) <= a.getDouble(i * veclen1 + v) ? 1.0 : 0.0);
+                                        res.setBoolean(i * veclen1 + v, b.getDouble(i * veclen1 + v) <= a.getDouble(i * veclen1 + v));
                                     }
                                 }
                             } else {
                                 for (long i = 0; i < len; i++) {
                                     for (int v = 0; v < veclen1; v++) {
-                                        res.setFloat(i * veclen1 + v, b.getFloat(i * veclen1 + v) <= a.getFloat(i * veclen1 + v) ? 1.0f : 0.0f);
+                                        res.setBoolean(i * veclen1 + v, b.getFloat(i * veclen1 + v) <= a.getFloat(i * veclen1 + v));
                                     }
                                 }
                             }
@@ -1697,13 +1718,13 @@ public class ExpressionOperators
                                         if (doublePrecision) {
                                             for (long k = firstIdx; k < lastIdx; k++) {
                                                 for (int v = 0; v < veclen1; v++) {
-                                                    res.setDouble(k * veclen1 + v, b.getDouble(k * veclen1 + v) <= a.getDouble(k * veclen1 + v) ? 1.0 : 0.0);
+                                                    res.setBoolean(k * veclen1 + v, b.getDouble(k * veclen1 + v) <= a.getDouble(k * veclen1 + v));
                                                 }
                                             }
                                         } else {
                                             for (long k = firstIdx; k < lastIdx; k++) {
                                                 for (int v = 0; v < veclen1; v++) {
-                                                    res.setFloat(k * veclen1 + v, b.getFloat(k * veclen1 + v) <= a.getFloat(k * veclen1 + v) ? 1.0f : 0.0f);
+                                                    res.setBoolean(k * veclen1 + v, b.getFloat(k * veclen1 + v) <= a.getFloat(k * veclen1 + v));
                                                 }
                                             }
                                         }
@@ -1716,13 +1737,13 @@ public class ExpressionOperators
                                 if (doublePrecision) {
                                     for (long i = 0; i < len; i++) {
                                         for (int v = 0; v < veclen1; v++) {
-                                            res.setDouble(i * veclen1 + v, b.getDouble(i * veclen1 + v) <= a.getDouble(i * veclen1 + v) ? 1.0 : 0.0);
+                                            res.setBoolean(i * veclen1 + v, b.getDouble(i * veclen1 + v) <= a.getDouble(i * veclen1 + v));
                                         }
                                     }
                                 } else {
                                     for (long i = 0; i < len; i++) {
                                         for (int v = 0; v < veclen1; v++) {
-                                            res.setFloat(i * veclen1 + v, b.getFloat(i * veclen1 + v) <= a.getFloat(i * veclen1 + v) ? 1.0f : 0.0f);
+                                            res.setBoolean(i * veclen1 + v, b.getFloat(i * veclen1 + v) <= a.getFloat(i * veclen1 + v));
                                         }
                                     }
                                 }
@@ -1732,20 +1753,20 @@ public class ExpressionOperators
                     }
                 } else if (veclen1 == 1) {
                     for (Float time : timeSeries) {
-                        final LargeArray a = td1.getValue(time);
-                        final LargeArray b = td2.getValue(time);
+                        final LargeArray a = td1.getPhysicalValue(time, physMappingCoeffs1);
+                        final LargeArray b = td2.getPhysicalValue(time, physMappingCoeffs2);
                         final LargeArray res = LargeArrayUtils.create(out_type, len * veclen2, false);
                         if (nthreads < 2 || length < ConcurrencyUtils.getConcurrentThreshold()) {
                             if (doublePrecision) {
                                 for (long i = 0; i < len; i++) {
                                     for (int v = 0; v < veclen2; v++) {
-                                        res.setDouble(i * veclen2 + v, b.getDouble(i * veclen2 + v) <= a.getDouble(i) ? 1.0 : 0.0);
+                                        res.setBoolean(i * veclen2 + v, b.getDouble(i * veclen2 + v) <= a.getDouble(i));
                                     }
                                 }
                             } else {
                                 for (long i = 0; i < len; i++) {
                                     for (int v = 0; v < veclen2; v++) {
-                                        res.setFloat(i * veclen2 + v, b.getFloat(i * veclen2 + v) <= a.getFloat(i) ? 1.0f : 0.0f);
+                                        res.setBoolean(i * veclen2 + v, b.getFloat(i * veclen2 + v) <= a.getFloat(i));
                                     }
                                 }
                             }
@@ -1763,13 +1784,13 @@ public class ExpressionOperators
                                         if (doublePrecision) {
                                             for (long k = firstIdx; k < lastIdx; k++) {
                                                 for (int v = 0; v < veclen2; v++) {
-                                                    res.setDouble(k * veclen2 + v, b.getDouble(k * veclen2 + v) <= a.getDouble(k) ? 1.0 : 0.0);
+                                                    res.setBoolean(k * veclen2 + v, b.getDouble(k * veclen2 + v) <= a.getDouble(k));
                                                 }
                                             }
                                         } else {
                                             for (long k = firstIdx; k < lastIdx; k++) {
                                                 for (int v = 0; v < veclen2; v++) {
-                                                    res.setFloat(k * veclen2 + v, b.getFloat(k * veclen2 + v) <= a.getFloat(k) ? 1.0f : 0.0f);
+                                                    res.setBoolean(k * veclen2 + v, b.getFloat(k * veclen2 + v) <= a.getFloat(k));
                                                 }
                                             }
                                         }
@@ -1782,13 +1803,13 @@ public class ExpressionOperators
                                 if (doublePrecision) {
                                     for (long i = 0; i < len; i++) {
                                         for (int v = 0; v < veclen2; v++) {
-                                            res.setDouble(i * veclen2 + v, b.getDouble(i * veclen2 + v) <= a.getDouble(i) ? 1.0 : 0.0);
+                                            res.setBoolean(i * veclen2 + v, b.getDouble(i * veclen2 + v) <= a.getDouble(i));
                                         }
                                     }
                                 } else {
                                     for (long i = 0; i < len; i++) {
                                         for (int v = 0; v < veclen2; v++) {
-                                            res.setFloat(i * veclen2 + v, b.getFloat(i * veclen2 + v) <= a.getFloat(i) ? 1.0f : 0.0f);
+                                            res.setBoolean(i * veclen2 + v, b.getFloat(i * veclen2 + v) <= a.getFloat(i));
                                         }
                                     }
                                 }
@@ -1799,20 +1820,20 @@ public class ExpressionOperators
 
                 } else if (veclen2 == 1) {
                     for (Float time : timeSeries) {
-                        final LargeArray a = td1.getValue(time);
-                        final LargeArray b = td2.getValue(time);
+                        final LargeArray a = td1.getPhysicalValue(time, physMappingCoeffs1);
+                        final LargeArray b = td2.getPhysicalValue(time, physMappingCoeffs2);
                         final LargeArray res = LargeArrayUtils.create(out_type, len * veclen1, false);
                         if (nthreads < 2 || length < ConcurrencyUtils.getConcurrentThreshold()) {
                             if (doublePrecision) {
                                 for (long i = 0; i < len; i++) {
                                     for (int v = 0; v < veclen1; v++) {
-                                        res.setDouble(i * veclen1 + v, b.getDouble(i) <= a.getDouble(i * veclen1 + v) ? 1.0 : 0.0);
+                                        res.setBoolean(i * veclen1 + v, b.getDouble(i) <= a.getDouble(i * veclen1 + v));
                                     }
                                 }
                             } else {
                                 for (long i = 0; i < len; i++) {
                                     for (int v = 0; v < veclen1; v++) {
-                                        res.setFloat(i * veclen1 + v, b.getFloat(i) <= a.getFloat(i * veclen1 + v) ? 1.0f : 0.0f);
+                                        res.setBoolean(i * veclen1 + v, b.getFloat(i) <= a.getFloat(i * veclen1 + v));
                                     }
                                 }
                             }
@@ -1830,13 +1851,13 @@ public class ExpressionOperators
                                         if (doublePrecision) {
                                             for (long k = firstIdx; k < lastIdx; k++) {
                                                 for (int v = 0; v < veclen1; v++) {
-                                                    res.setDouble(k * veclen1 + v, b.getDouble(k) <= a.getDouble(k * veclen1 + v) ? 1.0 : 0.0);
+                                                    res.setBoolean(k * veclen1 + v, b.getDouble(k) <= a.getDouble(k * veclen1 + v));
                                                 }
                                             }
                                         } else {
                                             for (long k = firstIdx; k < lastIdx; k++) {
                                                 for (int v = 0; v < veclen1; v++) {
-                                                    res.setFloat(k * veclen1 + v, b.getFloat(k) <= a.getFloat(k * veclen1 + v) ? 1.0f : 0.0f);
+                                                    res.setBoolean(k * veclen1 + v, b.getFloat(k) <= a.getFloat(k * veclen1 + v));
                                                 }
                                             }
                                         }
@@ -1849,13 +1870,13 @@ public class ExpressionOperators
                                 if (doublePrecision) {
                                     for (long i = 0; i < len; i++) {
                                         for (int v = 0; v < veclen1; v++) {
-                                            res.setDouble(i * veclen1 + v, b.getDouble(i) <= a.getDouble(i * veclen1 + v) ? 1.0 : 0.0);
+                                            res.setBoolean(i * veclen1 + v, b.getDouble(i) <= a.getDouble(i * veclen1 + v));
                                         }
                                     }
                                 } else {
                                     for (long i = 0; i < len; i++) {
                                         for (int v = 0; v < veclen1; v++) {
-                                            res.setFloat(i * veclen1 + v, b.getFloat(i) <= a.getFloat(i * veclen1 + v) ? 1.0f : 0.0f);
+                                            res.setBoolean(i * veclen1 + v, b.getFloat(i) <= a.getFloat(i * veclen1 + v));
                                         }
                                     }
                                 }
@@ -1900,16 +1921,25 @@ public class ExpressionOperators
                     throw new IllegalArgumentException("da1 == null || !da1.isNumeric() || da2 == null || !da2.isNumeric() || da1.getNElements() != da2.getNElements()");
                 }
                 TimeData td1, td2;
-                LargeArrayType out_type;
+                LargeArrayType out_type = LargeArrayType.LOGIC;
                 final int veclen1 = da1.getVectorLength();
                 final int veclen2 = da2.getVectorLength();
+                double[] physMappingCoeffs1 = da1.getPhysicalMappingCoefficients();
+                double[] physMappingCoeffs2 = da2.getPhysicalMappingCoefficients();
+
                 long len = da1.getNElements();
                 String outUnit = "1";
-                if (!ignoreUnits) {
+                if (!(ignoreUnits || (da1.isUnitless() && da2.isUnitless()))) {
                     if (!da1.isUnitless() && !da2.isUnitless()) {
                         if (!UnitUtils.areValidAndCompatibleUnits(da1.getUnit(), da2.getUnit())) {
                             throw new IllegalArgumentException("Incompatible or invalid units: " + da1.getUnit() + " and " + da2.getUnit());
                         }
+                    } else if (da1.isUnitless() && !da2.isUnitless()) {
+                        da1.setUnit(da2.getUnit());
+                    } else if (da2.isUnitless() && !da1.isUnitless()) {
+                        da2.setUnit(da1.getUnit());
+                    }
+                    if (!(da1.isUnitless() && da2.isUnitless())) {
                         outUnit = UnitUtils.getDerivedUnit(da1.getUnit());
                         if (doublePrecision) {
                             da1 = UnitUtils.deepUnitConvertD(da1, outUnit);
@@ -1918,8 +1948,6 @@ public class ExpressionOperators
                             da1 = UnitUtils.deepUnitConvertF(da1, outUnit);
                             da2 = UnitUtils.deepUnitConvertF(da2, outUnit);
                         }
-                    } else if (!(da1.isUnitless() && da2.isUnitless())) {
-                        throw new IllegalArgumentException("Incompatible or invalid units: " + da1.getUnit() + " and " + da2.getUnit());
                     }
                 }
 
@@ -1930,7 +1958,6 @@ public class ExpressionOperators
                     td1 = da1.getTimeData();
                     td2 = da2.getTimeData();
                 }
-                out_type = doublePrecision ? LargeArrayType.DOUBLE : LargeArrayType.FLOAT;
                 ArrayList<Float> timeSeries1 = (ArrayList<Float>) td1.getTimesAsList().clone();
                 ArrayList<Float> timeSeries2 = (ArrayList<Float>) td2.getTimesAsList().clone();
                 timeSeries1.addAll(timeSeries2);
@@ -1940,20 +1967,20 @@ public class ExpressionOperators
                 if (veclen1 == veclen2) {
                     if (!(da1.getType() == DataArrayType.FIELD_DATA_COMPLEX || da2.getType() == DataArrayType.FIELD_DATA_COMPLEX)) {
                         for (Float time : timeSeries) {
-                            final LargeArray a = td1.getValue(time);
-                            final LargeArray b = td2.getValue(time);
+                            final LargeArray a = td1.getPhysicalValue(time, physMappingCoeffs1);
+                            final LargeArray b = td2.getPhysicalValue(time, physMappingCoeffs2);
                             final LargeArray res = LargeArrayUtils.create(out_type, len * veclen1, false);
                             if (nthreads < 2 || length < ConcurrencyUtils.getConcurrentThreshold()) {
                                 if (doublePrecision) {
                                     for (long i = 0; i < len; i++) {
                                         for (int v = 0; v < veclen1; v++) {
-                                            res.setDouble(i * veclen1 + v, b.getDouble(i * veclen1 + v) == a.getDouble(i * veclen1 + v) ? 1.0 : 0.0);
+                                            res.setBoolean(i * veclen1 + v, b.getDouble(i * veclen1 + v) == a.getDouble(i * veclen1 + v));
                                         }
                                     }
                                 } else {
                                     for (long i = 0; i < len; i++) {
                                         for (int v = 0; v < veclen1; v++) {
-                                            res.setFloat(i * veclen1 + v, b.getFloat(i * veclen1 + v) == a.getFloat(i * veclen1 + v) ? 1.0f : 0.0f);
+                                            res.setBoolean(i * veclen1 + v, b.getFloat(i * veclen1 + v) == a.getFloat(i * veclen1 + v));
                                         }
                                     }
                                 }
@@ -1971,13 +1998,13 @@ public class ExpressionOperators
                                             if (doublePrecision) {
                                                 for (long k = firstIdx; k < lastIdx; k++) {
                                                     for (int v = 0; v < veclen1; v++) {
-                                                        res.setDouble(k * veclen1 + v, b.getDouble(k * veclen1 + v) == a.getDouble(k * veclen1 + v) ? 1.0 : 0.0);
+                                                        res.setBoolean(k * veclen1 + v, b.getDouble(k * veclen1 + v) == a.getDouble(k * veclen1 + v));
                                                     }
                                                 }
                                             } else {
                                                 for (long k = firstIdx; k < lastIdx; k++) {
                                                     for (int v = 0; v < veclen1; v++) {
-                                                        res.setFloat(k * veclen1 + v, b.getFloat(k * veclen1 + v) == a.getFloat(k * veclen1 + v) ? 1.0f : 0.0f);
+                                                        res.setBoolean(k * veclen1 + v, b.getFloat(k * veclen1 + v) == a.getFloat(k * veclen1 + v));
                                                     }
                                                 }
                                             }
@@ -1990,13 +2017,13 @@ public class ExpressionOperators
                                     if (doublePrecision) {
                                         for (long i = 0; i < len; i++) {
                                             for (int v = 0; v < veclen1; v++) {
-                                                res.setDouble(i * veclen1 + v, b.getDouble(i * veclen1 + v) == a.getDouble(i * veclen1 + v) ? 1.0 : 0.0);
+                                                res.setBoolean(i * veclen1 + v, b.getDouble(i * veclen1 + v) == a.getDouble(i * veclen1 + v));
                                             }
                                         }
                                     } else {
                                         for (long i = 0; i < len; i++) {
                                             for (int v = 0; v < veclen1; v++) {
-                                                res.setFloat(i * veclen1 + v, b.getFloat(i * veclen1 + v) == a.getFloat(i * veclen1 + v) ? 1.0f : 0.0f);
+                                                res.setBoolean(i * veclen1 + v, b.getFloat(i * veclen1 + v) == a.getFloat(i * veclen1 + v));
                                             }
                                         }
                                     }
@@ -2006,13 +2033,13 @@ public class ExpressionOperators
                         }
                     } else {
                         for (Float time : timeSeries) {
-                            final ComplexFloatLargeArray a = (ComplexFloatLargeArray) td1.getValue(time);
-                            final ComplexFloatLargeArray b = (ComplexFloatLargeArray) td2.getValue(time);
+                            final ComplexFloatLargeArray a = (ComplexFloatLargeArray) td1.getPhysicalValue(time, physMappingCoeffs1);
+                            final ComplexFloatLargeArray b = (ComplexFloatLargeArray) td2.getPhysicalValue(time, physMappingCoeffs2);
                             final LargeArray res = LargeArrayUtils.create(out_type, len * veclen1, false);
                             if (nthreads < 2 || length < ConcurrencyUtils.getConcurrentThreshold()) {
                                 for (long i = 0; i < len; i++) {
                                     for (int v = 0; v < veclen1; v++) {
-                                        res.setDouble(i * veclen1 + v, compareComplex(b.getComplexFloat(i * veclen1 + v), a.getComplexFloat(i * veclen1 + v)));
+                                        res.setBoolean(i * veclen1 + v, compareComplex(b.getComplexFloat(i * veclen1 + v), a.getComplexFloat(i * veclen1 + v)));
                                     }
                                 }
                             } else {
@@ -2028,7 +2055,7 @@ public class ExpressionOperators
                                         {
                                             for (long k = firstIdx; k < lastIdx; k++) {
                                                 for (int v = 0; v < veclen1; v++) {
-                                                    res.setDouble(k * veclen1 + v, compareComplex(b.getComplexFloat(k * veclen1 + v), a.getComplexFloat(k * veclen1 + v)));
+                                                    res.setBoolean(k * veclen1 + v, compareComplex(b.getComplexFloat(k * veclen1 + v), a.getComplexFloat(k * veclen1 + v)));
                                                 }
                                             }
                                         }
@@ -2039,7 +2066,7 @@ public class ExpressionOperators
                                 } catch (InterruptedException | ExecutionException ex) {
                                     for (long i = 0; i < len; i++) {
                                         for (int v = 0; v < veclen1; v++) {
-                                            res.setDouble(i * veclen1 + v, compareComplex(b.getComplexFloat(i * veclen1 + v), a.getComplexFloat(i * veclen1 + v)));
+                                            res.setBoolean(i * veclen1 + v, compareComplex(b.getComplexFloat(i * veclen1 + v), a.getComplexFloat(i * veclen1 + v)));
                                         }
                                     }
                                 }
@@ -2050,20 +2077,20 @@ public class ExpressionOperators
                 } else if (veclen1 == 1) {
                     if (!(da1.getType() == DataArrayType.FIELD_DATA_COMPLEX || da2.getType() == DataArrayType.FIELD_DATA_COMPLEX)) {
                         for (Float time : timeSeries) {
-                            final LargeArray a = td1.getValue(time);
-                            final LargeArray b = td2.getValue(time);
+                            final LargeArray a = td1.getPhysicalValue(time, physMappingCoeffs1);
+                            final LargeArray b = td2.getPhysicalValue(time, physMappingCoeffs2);
                             final LargeArray res = LargeArrayUtils.create(out_type, len * veclen2, false);
                             if (nthreads < 2 || length < ConcurrencyUtils.getConcurrentThreshold()) {
                                 if (doublePrecision) {
                                     for (long i = 0; i < len; i++) {
                                         for (int v = 0; v < veclen2; v++) {
-                                            res.setDouble(i * veclen2 + v, b.getDouble(i * veclen2 + v) == a.getDouble(i) ? 1.0 : 0.0);
+                                            res.setBoolean(i * veclen2 + v, b.getDouble(i * veclen2 + v) == a.getDouble(i));
                                         }
                                     }
                                 } else {
                                     for (long i = 0; i < len; i++) {
                                         for (int v = 0; v < veclen2; v++) {
-                                            res.setFloat(i * veclen2 + v, b.getFloat(i * veclen2 + v) == a.getFloat(i) ? 1.0f : 0.0f);
+                                            res.setBoolean(i * veclen2 + v, b.getFloat(i * veclen2 + v) == a.getFloat(i));
                                         }
                                     }
                                 }
@@ -2081,13 +2108,13 @@ public class ExpressionOperators
                                             if (doublePrecision) {
                                                 for (long k = firstIdx; k < lastIdx; k++) {
                                                     for (int v = 0; v < veclen2; v++) {
-                                                        res.setDouble(k * veclen2 + v, b.getDouble(k * veclen2 + v) == a.getDouble(k) ? 1.0 : 0.0);
+                                                        res.setBoolean(k * veclen2 + v, b.getDouble(k * veclen2 + v) == a.getDouble(k));
                                                     }
                                                 }
                                             } else {
                                                 for (long k = firstIdx; k < lastIdx; k++) {
                                                     for (int v = 0; v < veclen2; v++) {
-                                                        res.setFloat(k * veclen2 + v, b.getFloat(k * veclen2 + v) == a.getFloat(k) ? 1.0f : 0.0f);
+                                                        res.setBoolean(k * veclen2 + v, b.getFloat(k * veclen2 + v) == a.getFloat(k));
                                                     }
                                                 }
                                             }
@@ -2100,13 +2127,13 @@ public class ExpressionOperators
                                     if (doublePrecision) {
                                         for (long i = 0; i < len; i++) {
                                             for (int v = 0; v < veclen2; v++) {
-                                                res.setDouble(i * veclen2 + v, b.getDouble(i * veclen2 + v) == a.getDouble(i) ? 1.0 : 0.0);
+                                                res.setBoolean(i * veclen2 + v, b.getDouble(i * veclen2 + v) == a.getDouble(i));
                                             }
                                         }
                                     } else {
                                         for (long i = 0; i < len; i++) {
                                             for (int v = 0; v < veclen2; v++) {
-                                                res.setFloat(i * veclen2 + v, b.getFloat(i * veclen2 + v) == a.getFloat(i) ? 1.0f : 0.0f);
+                                                res.setBoolean(i * veclen2 + v, b.getFloat(i * veclen2 + v) == a.getFloat(i));
                                             }
                                         }
                                     }
@@ -2116,13 +2143,13 @@ public class ExpressionOperators
                         }
                     } else {
                         for (Float time : timeSeries) {
-                            final ComplexFloatLargeArray a = (ComplexFloatLargeArray) td1.getValue(time);
-                            final ComplexFloatLargeArray b = (ComplexFloatLargeArray) td2.getValue(time);
+                            final ComplexFloatLargeArray a = (ComplexFloatLargeArray) td1.getPhysicalValue(time, physMappingCoeffs1);
+                            final ComplexFloatLargeArray b = (ComplexFloatLargeArray) td2.getPhysicalValue(time, physMappingCoeffs2);
                             final LargeArray res = LargeArrayUtils.create(out_type, len * veclen2, false);
                             if (nthreads < 2 || length < ConcurrencyUtils.getConcurrentThreshold()) {
                                 for (long i = 0; i < len; i++) {
                                     for (int v = 0; v < veclen2; v++) {
-                                        res.setDouble(i * veclen2 + v, compareComplex(b.getComplexFloat(i * veclen2 + v), a.getComplexFloat(i)));
+                                        res.setBoolean(i * veclen2 + v, compareComplex(b.getComplexFloat(i * veclen2 + v), a.getComplexFloat(i)));
                                     }
                                 }
                             } else {
@@ -2138,7 +2165,7 @@ public class ExpressionOperators
                                         {
                                             for (long k = firstIdx; k < lastIdx; k++) {
                                                 for (int v = 0; v < veclen2; v++) {
-                                                    res.setDouble(k * veclen2 + v, compareComplex(b.getComplexFloat(k * veclen2 + v), a.getComplexFloat(k)));
+                                                    res.setBoolean(k * veclen2 + v, compareComplex(b.getComplexFloat(k * veclen2 + v), a.getComplexFloat(k)));
                                                 }
                                             }
                                         }
@@ -2149,7 +2176,7 @@ public class ExpressionOperators
                                 } catch (InterruptedException | ExecutionException ex) {
                                     for (long i = 0; i < len; i++) {
                                         for (int v = 0; v < veclen2; v++) {
-                                            res.setDouble(i * veclen2 + v, compareComplex(b.getComplexFloat(i * veclen2 + v), a.getComplexFloat(i)));
+                                            res.setBoolean(i * veclen2 + v, compareComplex(b.getComplexFloat(i * veclen2 + v), a.getComplexFloat(i)));
                                         }
                                     }
                                 }
@@ -2161,20 +2188,20 @@ public class ExpressionOperators
                 } else if (veclen2 == 1) {
                     if (!(da1.getType() == DataArrayType.FIELD_DATA_COMPLEX || da2.getType() == DataArrayType.FIELD_DATA_COMPLEX)) {
                         for (Float time : timeSeries) {
-                            final LargeArray a = td1.getValue(time);
-                            final LargeArray b = td2.getValue(time);
+                            final LargeArray a = td1.getPhysicalValue(time, physMappingCoeffs1);
+                            final LargeArray b = td2.getPhysicalValue(time, physMappingCoeffs2);
                             final LargeArray res = LargeArrayUtils.create(out_type, len * veclen1, false);
                             if (nthreads < 2 || length < ConcurrencyUtils.getConcurrentThreshold()) {
                                 if (doublePrecision) {
                                     for (long i = 0; i < len; i++) {
                                         for (int v = 0; v < veclen1; v++) {
-                                            res.setDouble(i * veclen1 + v, b.getDouble(i) == a.getDouble(i * veclen1 + v) ? 1.0 : 0.0);
+                                            res.setBoolean(i * veclen1 + v, b.getDouble(i) == a.getDouble(i * veclen1 + v));
                                         }
                                     }
                                 } else {
                                     for (long i = 0; i < len; i++) {
                                         for (int v = 0; v < veclen1; v++) {
-                                            res.setFloat(i * veclen1 + v, b.getFloat(i) == a.getFloat(i * veclen1 + v) ? 1.0f : 0.0f);
+                                            res.setBoolean(i * veclen1 + v, b.getFloat(i) == a.getFloat(i * veclen1 + v));
                                         }
                                     }
                                 }
@@ -2192,13 +2219,13 @@ public class ExpressionOperators
                                             if (doublePrecision) {
                                                 for (long k = firstIdx; k < lastIdx; k++) {
                                                     for (int v = 0; v < veclen1; v++) {
-                                                        res.setDouble(k * veclen1 + v, b.getDouble(k) == a.getDouble(k * veclen1 + v) ? 1.0 : 0.0);
+                                                        res.setBoolean(k * veclen1 + v, b.getDouble(k) == a.getDouble(k * veclen1 + v));
                                                     }
                                                 }
                                             } else {
                                                 for (long k = firstIdx; k < lastIdx; k++) {
                                                     for (int v = 0; v < veclen1; v++) {
-                                                        res.setFloat(k * veclen1 + v, b.getFloat(k) == a.getFloat(k * veclen1 + v) ? 1.0f : 0.0f);
+                                                        res.setBoolean(k * veclen1 + v, b.getFloat(k) == a.getFloat(k * veclen1 + v));
                                                     }
                                                 }
                                             }
@@ -2211,13 +2238,13 @@ public class ExpressionOperators
                                     if (doublePrecision) {
                                         for (long i = 0; i < len; i++) {
                                             for (int v = 0; v < veclen1; v++) {
-                                                res.setDouble(i * veclen1 + v, b.getDouble(i) == a.getDouble(i * veclen1 + v) ? 1.0 : 0.0);
+                                                res.setBoolean(i * veclen1 + v, b.getDouble(i) == a.getDouble(i * veclen1 + v));
                                             }
                                         }
                                     } else {
                                         for (long i = 0; i < len; i++) {
                                             for (int v = 0; v < veclen1; v++) {
-                                                res.setFloat(i * veclen1 + v, b.getFloat(i) == a.getFloat(i * veclen1 + v) ? 1.0f : 0.0f);
+                                                res.setBoolean(i * veclen1 + v, b.getFloat(i) == a.getFloat(i * veclen1 + v));
                                             }
                                         }
                                     }
@@ -2227,13 +2254,13 @@ public class ExpressionOperators
                         }
                     } else {
                         for (Float time : timeSeries) {
-                            final ComplexFloatLargeArray a = (ComplexFloatLargeArray) td1.getValue(time);
-                            final ComplexFloatLargeArray b = (ComplexFloatLargeArray) td2.getValue(time);
+                            final ComplexFloatLargeArray a = (ComplexFloatLargeArray) td1.getPhysicalValue(time, physMappingCoeffs1);
+                            final ComplexFloatLargeArray b = (ComplexFloatLargeArray) td2.getPhysicalValue(time, physMappingCoeffs2);
                             final LargeArray res = LargeArrayUtils.create(out_type, len * veclen1, false);
                             if (nthreads < 2 || length < ConcurrencyUtils.getConcurrentThreshold()) {
                                 for (long i = 0; i < len; i++) {
                                     for (int v = 0; v < veclen1; v++) {
-                                        res.setDouble(i * veclen1 + v, compareComplex(b.getComplexFloat(i), a.getComplexFloat(i * veclen1 + v)));
+                                        res.setBoolean(i * veclen1 + v, compareComplex(b.getComplexFloat(i), a.getComplexFloat(i * veclen1 + v)));
                                     }
                                 }
                             } else {
@@ -2249,7 +2276,7 @@ public class ExpressionOperators
                                         {
                                             for (long k = firstIdx; k < lastIdx; k++) {
                                                 for (int v = 0; v < veclen1; v++) {
-                                                    res.setDouble(k * veclen1 + v, compareComplex(b.getComplexFloat(k), a.getComplexFloat(k * veclen1 + v)));
+                                                    res.setBoolean(k * veclen1 + v, compareComplex(b.getComplexFloat(k), a.getComplexFloat(k * veclen1 + v)));
                                                 }
                                             }
                                         }
@@ -2260,7 +2287,7 @@ public class ExpressionOperators
                                 } catch (InterruptedException | ExecutionException ex) {
                                     for (long i = 0; i < len; i++) {
                                         for (int v = 0; v < veclen1; v++) {
-                                            res.setDouble(i * veclen1 + v, compareComplex(b.getComplexFloat(i), a.getComplexFloat(i * veclen1 + v)));
+                                            res.setBoolean(i * veclen1 + v, compareComplex(b.getComplexFloat(i), a.getComplexFloat(i * veclen1 + v)));
                                         }
                                     }
                                 }
@@ -2305,16 +2332,24 @@ public class ExpressionOperators
                     throw new IllegalArgumentException("da1 == null || !da1.isNumeric() || da2 == null || !da2.isNumeric() || da1.getNElements() != da2.getNElements()");
                 }
                 TimeData td1, td2;
-                LargeArrayType out_type;
+                LargeArrayType out_type = LargeArrayType.LOGIC;
                 final int veclen1 = da1.getVectorLength();
                 final int veclen2 = da2.getVectorLength();
+                double[] physMappingCoeffs1 = da1.getPhysicalMappingCoefficients();
+                double[] physMappingCoeffs2 = da2.getPhysicalMappingCoefficients();
                 long len = da1.getNElements();
                 String outUnit = "1";
-                if (!ignoreUnits) {
+                if (!(ignoreUnits || (da1.isUnitless() && da2.isUnitless()))) {
                     if (!da1.isUnitless() && !da2.isUnitless()) {
                         if (!UnitUtils.areValidAndCompatibleUnits(da1.getUnit(), da2.getUnit())) {
                             throw new IllegalArgumentException("Incompatible or invalid units: " + da1.getUnit() + " and " + da2.getUnit());
                         }
+                    } else if (da1.isUnitless() && !da2.isUnitless()) {
+                        da1.setUnit(da2.getUnit());
+                    } else if (da2.isUnitless() && !da1.isUnitless()) {
+                        da2.setUnit(da1.getUnit());
+                    }
+                    if (!(da1.isUnitless() && da2.isUnitless())) {
                         outUnit = UnitUtils.getDerivedUnit(da1.getUnit());
                         if (doublePrecision) {
                             da1 = UnitUtils.deepUnitConvertD(da1, outUnit);
@@ -2323,8 +2358,6 @@ public class ExpressionOperators
                             da1 = UnitUtils.deepUnitConvertF(da1, outUnit);
                             da2 = UnitUtils.deepUnitConvertF(da2, outUnit);
                         }
-                    } else if (!(da1.isUnitless() && da2.isUnitless())) {
-                        throw new IllegalArgumentException("Incompatible or invalid units: " + da1.getUnit() + " and " + da2.getUnit());
                     }
                 }
 
@@ -2335,7 +2368,6 @@ public class ExpressionOperators
                     td1 = da1.getTimeData();
                     td2 = da2.getTimeData();
                 }
-                out_type = doublePrecision ? LargeArrayType.DOUBLE : LargeArrayType.FLOAT;
                 ArrayList<Float> timeSeries1 = (ArrayList<Float>) td1.getTimesAsList().clone();
                 ArrayList<Float> timeSeries2 = (ArrayList<Float>) td2.getTimesAsList().clone();
                 timeSeries1.addAll(timeSeries2);
@@ -2345,20 +2377,20 @@ public class ExpressionOperators
                 if (veclen1 == veclen2) {
                     if (!(da1.getType() == DataArrayType.FIELD_DATA_COMPLEX || da2.getType() == DataArrayType.FIELD_DATA_COMPLEX)) {
                         for (Float time : timeSeries) {
-                            final LargeArray a = td1.getValue(time);
-                            final LargeArray b = td2.getValue(time);
+                            final LargeArray a = td1.getPhysicalValue(time, physMappingCoeffs1);
+                            final LargeArray b = td2.getPhysicalValue(time, physMappingCoeffs2);
                             final LargeArray res = LargeArrayUtils.create(out_type, len * veclen1, false);
                             if (nthreads < 2 || length < ConcurrencyUtils.getConcurrentThreshold()) {
                                 if (doublePrecision) {
                                     for (long i = 0; i < len; i++) {
                                         for (int v = 0; v < veclen1; v++) {
-                                            res.setDouble(i * veclen1 + v, b.getDouble(i * veclen1 + v) != a.getDouble(i * veclen1 + v) ? 1.0 : 0.0);
+                                            res.setBoolean(i * veclen1 + v, b.getDouble(i * veclen1 + v) != a.getDouble(i * veclen1 + v));
                                         }
                                     }
                                 } else {
                                     for (long i = 0; i < len; i++) {
                                         for (int v = 0; v < veclen1; v++) {
-                                            res.setFloat(i * veclen1 + v, b.getFloat(i * veclen1 + v) != a.getFloat(i * veclen1 + v) ? 1.0f : 0.0f);
+                                            res.setBoolean(i * veclen1 + v, b.getFloat(i * veclen1 + v) != a.getFloat(i * veclen1 + v));
                                         }
                                     }
                                 }
@@ -2376,13 +2408,13 @@ public class ExpressionOperators
                                             if (doublePrecision) {
                                                 for (long k = firstIdx; k < lastIdx; k++) {
                                                     for (int v = 0; v < veclen1; v++) {
-                                                        res.setDouble(k * veclen1 + v, b.getDouble(k * veclen1 + v) != a.getDouble(k * veclen1 + v) ? 1.0 : 0.0);
+                                                        res.setBoolean(k * veclen1 + v, b.getDouble(k * veclen1 + v) != a.getDouble(k * veclen1 + v));
                                                     }
                                                 }
                                             } else {
                                                 for (long k = firstIdx; k < lastIdx; k++) {
                                                     for (int v = 0; v < veclen1; v++) {
-                                                        res.setFloat(k * veclen1 + v, b.getFloat(k * veclen1 + v) != a.getFloat(k * veclen1 + v) ? 1.0f : 0.0f);
+                                                        res.setBoolean(k * veclen1 + v, b.getFloat(k * veclen1 + v) != a.getFloat(k * veclen1 + v));
                                                     }
                                                 }
                                             }
@@ -2395,13 +2427,13 @@ public class ExpressionOperators
                                     if (doublePrecision) {
                                         for (long i = 0; i < len; i++) {
                                             for (int v = 0; v < veclen1; v++) {
-                                                res.setDouble(i * veclen1 + v, b.getDouble(i * veclen1 + v) != a.getDouble(i * veclen1 + v) ? 1.0 : 0.0);
+                                                res.setBoolean(i * veclen1 + v, b.getDouble(i * veclen1 + v) != a.getDouble(i * veclen1 + v));
                                             }
                                         }
                                     } else {
                                         for (long i = 0; i < len; i++) {
                                             for (int v = 0; v < veclen1; v++) {
-                                                res.setFloat(i * veclen1 + v, b.getFloat(i * veclen1 + v) != a.getFloat(i * veclen1 + v) ? 1.0f : 0.0f);
+                                                res.setBoolean(i * veclen1 + v, b.getFloat(i * veclen1 + v) != a.getFloat(i * veclen1 + v));
                                             }
                                         }
                                     }
@@ -2411,13 +2443,13 @@ public class ExpressionOperators
                         }
                     } else {
                         for (Float time : timeSeries) {
-                            final ComplexFloatLargeArray a = (ComplexFloatLargeArray) td1.getValue(time);
-                            final ComplexFloatLargeArray b = (ComplexFloatLargeArray) td2.getValue(time);
+                            final ComplexFloatLargeArray a = (ComplexFloatLargeArray) td1.getPhysicalValue(time, physMappingCoeffs1);
+                            final ComplexFloatLargeArray b = (ComplexFloatLargeArray) td2.getPhysicalValue(time, physMappingCoeffs2);
                             final LargeArray res = LargeArrayUtils.create(out_type, len * veclen1, false);
                             if (nthreads < 2 || length < ConcurrencyUtils.getConcurrentThreshold()) {
                                 for (long i = 0; i < len; i++) {
                                     for (int v = 0; v < veclen1; v++) {
-                                        res.setDouble(i * veclen1 + v, 1.0 - compareComplex(b.getComplexFloat(i * veclen1 + v), a.getComplexFloat(i * veclen1 + v)));
+                                        res.setBoolean(i * veclen1 + v, !compareComplex(b.getComplexFloat(i * veclen1 + v), a.getComplexFloat(i * veclen1 + v)));
                                     }
                                 }
                             } else {
@@ -2433,7 +2465,7 @@ public class ExpressionOperators
                                         {
                                             for (long k = firstIdx; k < lastIdx; k++) {
                                                 for (int v = 0; v < veclen1; v++) {
-                                                    res.setDouble(k * veclen1 + v, 1.0 - compareComplex(b.getComplexFloat(k * veclen1 + v), a.getComplexFloat(k * veclen1 + v)));
+                                                    res.setBoolean(k * veclen1 + v, !compareComplex(b.getComplexFloat(k * veclen1 + v), a.getComplexFloat(k * veclen1 + v)));
                                                 }
                                             }
                                         }
@@ -2444,7 +2476,7 @@ public class ExpressionOperators
                                 } catch (InterruptedException | ExecutionException ex) {
                                     for (long i = 0; i < len; i++) {
                                         for (int v = 0; v < veclen1; v++) {
-                                            res.setDouble(i * veclen1 + v, 1.0 - compareComplex(b.getComplexFloat(i * veclen1 + v), a.getComplexFloat(i * veclen1 + v)));
+                                            res.setBoolean(i * veclen1 + v, !compareComplex(b.getComplexFloat(i * veclen1 + v), a.getComplexFloat(i * veclen1 + v)));
                                         }
                                     }
                                 }
@@ -2455,20 +2487,20 @@ public class ExpressionOperators
                 } else if (veclen1 == 1) {
                     if (!(da1.getType() == DataArrayType.FIELD_DATA_COMPLEX || da2.getType() == DataArrayType.FIELD_DATA_COMPLEX)) {
                         for (Float time : timeSeries) {
-                            final LargeArray a = td1.getValue(time);
-                            final LargeArray b = td2.getValue(time);
+                            final LargeArray a = td1.getPhysicalValue(time, physMappingCoeffs1);
+                            final LargeArray b = td2.getPhysicalValue(time, physMappingCoeffs2);
                             final LargeArray res = LargeArrayUtils.create(out_type, len * veclen2, false);
                             if (nthreads < 2 || length < ConcurrencyUtils.getConcurrentThreshold()) {
                                 if (doublePrecision) {
                                     for (long i = 0; i < len; i++) {
                                         for (int v = 0; v < veclen2; v++) {
-                                            res.setDouble(i * veclen2 + v, b.getDouble(i * veclen2 + v) != a.getDouble(i) ? 1.0 : 0.0);
+                                            res.setBoolean(i * veclen2 + v, b.getDouble(i * veclen2 + v) != a.getDouble(i));
                                         }
                                     }
                                 } else {
                                     for (long i = 0; i < len; i++) {
                                         for (int v = 0; v < veclen2; v++) {
-                                            res.setFloat(i * veclen2 + v, b.getFloat(i * veclen2 + v) != a.getFloat(i) ? 1.0f : 0.0f);
+                                            res.setBoolean(i * veclen2 + v, b.getFloat(i * veclen2 + v) != a.getFloat(i));
                                         }
                                     }
                                 }
@@ -2486,13 +2518,13 @@ public class ExpressionOperators
                                             if (doublePrecision) {
                                                 for (long k = firstIdx; k < lastIdx; k++) {
                                                     for (int v = 0; v < veclen2; v++) {
-                                                        res.setDouble(k * veclen2 + v, b.getDouble(k * veclen2 + v) != a.getDouble(k) ? 1.0 : 0.0);
+                                                        res.setBoolean(k * veclen2 + v, b.getDouble(k * veclen2 + v) != a.getDouble(k));
                                                     }
                                                 }
                                             } else {
                                                 for (long k = firstIdx; k < lastIdx; k++) {
                                                     for (int v = 0; v < veclen2; v++) {
-                                                        res.setFloat(k * veclen2 + v, b.getFloat(k * veclen2 + v) != a.getFloat(k) ? 1.0f : 0.0f);
+                                                        res.setBoolean(k * veclen2 + v, b.getFloat(k * veclen2 + v) != a.getFloat(k));
                                                     }
                                                 }
                                             }
@@ -2505,13 +2537,13 @@ public class ExpressionOperators
                                     if (doublePrecision) {
                                         for (long i = 0; i < len; i++) {
                                             for (int v = 0; v < veclen2; v++) {
-                                                res.setDouble(i * veclen2 + v, b.getDouble(i * veclen2 + v) != a.getDouble(i) ? 1.0 : 0.0);
+                                                res.setBoolean(i * veclen2 + v, b.getDouble(i * veclen2 + v) != a.getDouble(i));
                                             }
                                         }
                                     } else {
                                         for (long i = 0; i < len; i++) {
                                             for (int v = 0; v < veclen2; v++) {
-                                                res.setFloat(i * veclen2 + v, b.getFloat(i * veclen2 + v) != a.getFloat(i) ? 1.0f : 0.0f);
+                                                res.setBoolean(i * veclen2 + v, b.getFloat(i * veclen2 + v) != a.getFloat(i));
                                             }
                                         }
                                     }
@@ -2521,13 +2553,13 @@ public class ExpressionOperators
                         }
                     } else {
                         for (Float time : timeSeries) {
-                            final ComplexFloatLargeArray a = (ComplexFloatLargeArray) td1.getValue(time);
-                            final ComplexFloatLargeArray b = (ComplexFloatLargeArray) td2.getValue(time);
+                            final ComplexFloatLargeArray a = (ComplexFloatLargeArray) td1.getPhysicalValue(time, physMappingCoeffs1);
+                            final ComplexFloatLargeArray b = (ComplexFloatLargeArray) td2.getPhysicalValue(time, physMappingCoeffs2);
                             final LargeArray res = LargeArrayUtils.create(out_type, len * veclen2, false);
                             if (nthreads < 2 || length < ConcurrencyUtils.getConcurrentThreshold()) {
                                 for (long i = 0; i < len; i++) {
                                     for (int v = 0; v < veclen2; v++) {
-                                        res.setDouble(i * veclen2 + v, 1.0 - compareComplex(b.getComplexFloat(i * veclen2 + v), a.getComplexFloat(i)));
+                                        res.setBoolean(i * veclen2 + v, !compareComplex(b.getComplexFloat(i * veclen2 + v), a.getComplexFloat(i)));
                                     }
                                 }
                             } else {
@@ -2543,7 +2575,7 @@ public class ExpressionOperators
                                         {
                                             for (long k = firstIdx; k < lastIdx; k++) {
                                                 for (int v = 0; v < veclen2; v++) {
-                                                    res.setDouble(k * veclen2 + v, 1.0 - compareComplex(b.getComplexFloat(k * veclen2 + v), a.getComplexFloat(k)));
+                                                    res.setBoolean(k * veclen2 + v, !compareComplex(b.getComplexFloat(k * veclen2 + v), a.getComplexFloat(k)));
                                                 }
                                             }
                                         }
@@ -2554,7 +2586,7 @@ public class ExpressionOperators
                                 } catch (InterruptedException | ExecutionException ex) {
                                     for (long i = 0; i < len; i++) {
                                         for (int v = 0; v < veclen2; v++) {
-                                            res.setDouble(i * veclen2 + v, 1.0 - compareComplex(b.getComplexFloat(i * veclen2 + v), a.getComplexFloat(i)));
+                                            res.setBoolean(i * veclen2 + v, !compareComplex(b.getComplexFloat(i * veclen2 + v), a.getComplexFloat(i)));
                                         }
                                     }
                                 }
@@ -2566,20 +2598,20 @@ public class ExpressionOperators
                 } else if (veclen2 == 1) {
                     if (!(da1.getType() == DataArrayType.FIELD_DATA_COMPLEX || da2.getType() == DataArrayType.FIELD_DATA_COMPLEX)) {
                         for (Float time : timeSeries) {
-                            final LargeArray a = td1.getValue(time);
-                            final LargeArray b = td2.getValue(time);
+                            final LargeArray a = td1.getPhysicalValue(time, physMappingCoeffs1);
+                            final LargeArray b = td2.getPhysicalValue(time, physMappingCoeffs2);
                             final LargeArray res = LargeArrayUtils.create(out_type, len * veclen1, false);
                             if (nthreads < 2 || length < ConcurrencyUtils.getConcurrentThreshold()) {
                                 if (doublePrecision) {
                                     for (long i = 0; i < len; i++) {
                                         for (int v = 0; v < veclen1; v++) {
-                                            res.setDouble(i * veclen1 + v, b.getDouble(i) != a.getDouble(i * veclen1 + v) ? 1.0 : 0.0);
+                                            res.setBoolean(i * veclen1 + v, b.getDouble(i) != a.getDouble(i * veclen1 + v));
                                         }
                                     }
                                 } else {
                                     for (long i = 0; i < len; i++) {
                                         for (int v = 0; v < veclen1; v++) {
-                                            res.setFloat(i * veclen1 + v, b.getFloat(i) != a.getFloat(i * veclen1 + v) ? 1.0f : 0.0f);
+                                            res.setBoolean(i * veclen1 + v, b.getFloat(i) != a.getFloat(i * veclen1 + v));
                                         }
                                     }
                                 }
@@ -2597,13 +2629,13 @@ public class ExpressionOperators
                                             if (doublePrecision) {
                                                 for (long k = firstIdx; k < lastIdx; k++) {
                                                     for (int v = 0; v < veclen1; v++) {
-                                                        res.setDouble(k * veclen1 + v, b.getDouble(k) != a.getDouble(k * veclen1 + v) ? 1.0 : 0.0);
+                                                        res.setBoolean(k * veclen1 + v, b.getDouble(k) != a.getDouble(k * veclen1 + v));
                                                     }
                                                 }
                                             } else {
                                                 for (long k = firstIdx; k < lastIdx; k++) {
                                                     for (int v = 0; v < veclen1; v++) {
-                                                        res.setFloat(k * veclen1 + v, b.getFloat(k) != a.getFloat(k * veclen1 + v) ? 1.0f : 0.0f);
+                                                        res.setBoolean(k * veclen1 + v, b.getFloat(k) != a.getFloat(k * veclen1 + v));
                                                     }
                                                 }
                                             }
@@ -2616,13 +2648,13 @@ public class ExpressionOperators
                                     if (doublePrecision) {
                                         for (long i = 0; i < len; i++) {
                                             for (int v = 0; v < veclen1; v++) {
-                                                res.setDouble(i * veclen1 + v, b.getDouble(i) != a.getDouble(i * veclen1 + v) ? 1.0 : 0.0);
+                                                res.setBoolean(i * veclen1 + v, b.getDouble(i) != a.getDouble(i * veclen1 + v));
                                             }
                                         }
                                     } else {
                                         for (long i = 0; i < len; i++) {
                                             for (int v = 0; v < veclen1; v++) {
-                                                res.setFloat(i * veclen1 + v, b.getFloat(i) != a.getFloat(i * veclen1 + v) ? 1.0f : 0.0f);
+                                                res.setBoolean(i * veclen1 + v, b.getFloat(i) != a.getFloat(i * veclen1 + v));
                                             }
                                         }
                                     }
@@ -2632,13 +2664,13 @@ public class ExpressionOperators
                         }
                     } else {
                         for (Float time : timeSeries) {
-                            final ComplexFloatLargeArray a = (ComplexFloatLargeArray) td1.getValue(time);
-                            final ComplexFloatLargeArray b = (ComplexFloatLargeArray) td2.getValue(time);
+                            final ComplexFloatLargeArray a = (ComplexFloatLargeArray) td1.getPhysicalValue(time, physMappingCoeffs1);
+                            final ComplexFloatLargeArray b = (ComplexFloatLargeArray) td2.getPhysicalValue(time, physMappingCoeffs2);
                             final LargeArray res = LargeArrayUtils.create(out_type, len * veclen1, false);
                             if (nthreads < 2 || length < ConcurrencyUtils.getConcurrentThreshold()) {
                                 for (long i = 0; i < len; i++) {
                                     for (int v = 0; v < veclen1; v++) {
-                                        res.setDouble(i * veclen1 + v, 1.0 - compareComplex(b.getComplexFloat(i), a.getComplexFloat(i * veclen1 + v)));
+                                        res.setBoolean(i * veclen1 + v, !compareComplex(b.getComplexFloat(i), a.getComplexFloat(i * veclen1 + v)));
                                     }
                                 }
                             } else {
@@ -2654,7 +2686,7 @@ public class ExpressionOperators
                                         {
                                             for (long k = firstIdx; k < lastIdx; k++) {
                                                 for (int v = 0; v < veclen1; v++) {
-                                                    res.setDouble(k * veclen1 + v, 1.0 - compareComplex(b.getComplexFloat(k), a.getComplexFloat(k * veclen1 + v)));
+                                                    res.setBoolean(k * veclen1 + v, !compareComplex(b.getComplexFloat(k), a.getComplexFloat(k * veclen1 + v)));
                                                 }
                                             }
                                         }
@@ -2665,7 +2697,7 @@ public class ExpressionOperators
                                 } catch (InterruptedException | ExecutionException ex) {
                                     for (long i = 0; i < len; i++) {
                                         for (int v = 0; v < veclen1; v++) {
-                                            res.setDouble(i * veclen1 + v, 1.0 - compareComplex(b.getComplexFloat(i), a.getComplexFloat(i * veclen1 + v)));
+                                            res.setBoolean(i * veclen1 + v, !compareComplex(b.getComplexFloat(i), a.getComplexFloat(i * veclen1 + v)));
                                         }
                                     }
                                 }
@@ -2703,7 +2735,7 @@ public class ExpressionOperators
                     ArrayList<LargeArray> timeValues = new ArrayList<>(size);
                     if (veclen == 1) {
                         for (int i = 0; i < size; i++) {
-                            timeValues.add(i, new DoubleLargeArray(len, avg[i][0]));
+                            timeValues.add(i, new DoubleLargeArray(len, avg[i][0], true));
                         }
                     } else {
                         for (int i = 0; i < size; i++) {
@@ -2721,7 +2753,7 @@ public class ExpressionOperators
                     ArrayList<LargeArray> timeValues = new ArrayList<>(size);
                     if (veclen == 1) {
                         for (int i = 0; i < size; i++) {
-                            timeValues.add(i, new FloatLargeArray(len, (float) avg[i][0]));
+                            timeValues.add(i, new FloatLargeArray(len, (float) avg[i][0], true));
                         }
                     } else {
                         for (int i = 0; i < size; i++) {
@@ -2762,7 +2794,7 @@ public class ExpressionOperators
                     ArrayList<LargeArray> timeValues = new ArrayList<>(size);
                     if (veclen == 1) {
                         for (int i = 0; i < size; i++) {
-                            timeValues.add(i, new DoubleLargeArray(len, std[i][0]));
+                            timeValues.add(i, new DoubleLargeArray(len, std[i][0], true));
                         }
                     } else {
                         for (int i = 0; i < size; i++) {
@@ -2780,7 +2812,7 @@ public class ExpressionOperators
                     ArrayList<LargeArray> timeValues = new ArrayList<>(size);
                     if (veclen == 1) {
                         for (int i = 0; i < size; i++) {
-                            timeValues.add(i, new FloatLargeArray(len, (float) std[i][0]));
+                            timeValues.add(i, new FloatLargeArray(len, (float) std[i][0], true));
                         }
                     } else {
                         for (int i = 0; i < size; i++) {
@@ -2902,10 +2934,9 @@ public class ExpressionOperators
         return op1.getPrecedence() - op2.getPrecedence();
     }
 
-    private static double compareComplex(float[] z1, float[] z2)
+    private static boolean compareComplex(float[] z1, float[] z2)
     {
-        if (z1[0] == z2[0] && z1[1] == z2[1]) return 1.0;
-        return 0.0;
+        return z1[0] == z2[0] && z1[1] == z2[1];
     }
 
 }

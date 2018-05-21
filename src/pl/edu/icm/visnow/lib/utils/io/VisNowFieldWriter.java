@@ -39,9 +39,14 @@
 //</editor-fold>
 package pl.edu.icm.visnow.lib.utils.io;
 
+import java.io.File;
+import java.nio.file.FileSystemException;
+import javax.swing.JOptionPane;
+import org.apache.commons.io.FilenameUtils;
 import pl.edu.icm.jscic.Field;
 import pl.edu.icm.jscic.IrregularField;
 import pl.edu.icm.jscic.RegularField;
+import pl.edu.icm.visnow.lib.basic.writers.FieldWriter.FieldWriterFileFormat;
 
 /**
  * @author Bartosz Borucki (babor@icm.edu.pl) University of Warsaw,
@@ -49,15 +54,77 @@ import pl.edu.icm.jscic.RegularField;
  */
 public class VisNowFieldWriter
 {
-    public static boolean writeField(Field field, String path) {
-        return writeField(field, path, false, false);
-    }    
-    
-    public static boolean writeField(Field field, String path, boolean ascii, boolean avs) {
-        if(field instanceof RegularField)
-            return new VisNowRegularFieldWriterCore((RegularField)field, new pl.edu.icm.visnow.lib.basic.writers.FieldWriter.Params(path, ascii, avs)).writeField();        
-        else if(field instanceof IrregularField)
-            return new VisNowIrregularFieldWriterCore((IrregularField)field, new pl.edu.icm.visnow.lib.basic.writers.FieldWriter.Params(path, ascii, avs)).writeField();                    
+
+    /**
+     * Writes field to a file.
+     *
+     * @param field     field
+     * @param path      file path
+     * @param format    file format
+     * @param overwrite if true, then existing header and data files will be overwritten
+     *
+     * @return true if the operation was successful, false otherwise
+     *
+     * @throws FileAlreadyExistsException if overwrite == false and output files already exist.
+     * @throws FileSystemException        if cannot write to output files.
+     */
+    public static boolean writeField(Field field, String path, FieldWriterFileFormat format, boolean overwrite) throws FileSystemException
+    {
+        String baseName = FilenameUtils.removeExtension(path);
+        File headerFile = format != FieldWriterFileFormat.SERIALIZED ? new File(baseName + "." + format.getHeaderFileExtension()) : null;
+        File dataFile = new File(baseName + "." + format.getDataFileExtension());
+
+        if (format == FieldWriterFileFormat.SERIALIZED) {
+            return new SerializedFieldWriter(field, dataFile, overwrite).writeField();
+        } else {
+            if (field instanceof RegularField)
+                return new RegularFieldWriter((RegularField) field, headerFile, dataFile, format == FieldWriterFileFormat.VNF_ASCII, overwrite).writeField();
+            else if (field instanceof IrregularField)
+                return new IrregularFieldWriter((IrregularField) field, headerFile, dataFile, format == FieldWriterFileFormat.VNF_ASCII, overwrite).writeField();
+        }
         return false;
-    }    
+    }
+
+    /**
+     * Tests whether the application can modify the file denoted by path. A confirm dialog box will appear if the file exists.
+     *
+     * @param path   file path
+     * @param format file format
+     *
+     * @return true if the application can modify the file denoted by path and the user confirmed the existing file can be overwritten, false otherwise.
+     */
+    public static boolean canWriteToOutputFile(String path, FieldWriterFileFormat format)
+    {
+        String baseName = FilenameUtils.removeExtension(path);
+        String outHeaderFileName = format != FieldWriterFileFormat.SERIALIZED ? baseName + "." + format.getHeaderFileExtension() : null;
+        String outDataFileName = baseName + "." + format.getDataFileExtension();
+        boolean result = true;
+
+        if (outHeaderFileName != null) {
+            File outHeaderFile = new File(outHeaderFileName);
+            if (!outHeaderFile.getParentFile().canWrite()) {
+                JOptionPane.showMessageDialog(null, "Cannot write file (check write permissions)");
+                return false;
+            }
+            if (outHeaderFile.exists()) {
+                Object ans = JOptionPane.showConfirmDialog(null, "File " + outHeaderFile.getName() + " exists.\nOwerwrite?", "", JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
+                result = ans instanceof Integer && (Integer) ans == JOptionPane.YES_OPTION;
+            }
+        }
+        File outDataFile = new File(outDataFileName);
+        if (!outDataFile.getParentFile().canWrite()) {
+            JOptionPane.showMessageDialog(null, "Cannot write file (check write permissions)");
+            return false;
+        }
+        if (outDataFile.exists()) {
+            Object ans;
+            if (format != FieldWriterFileFormat.SERIALIZED) {
+                ans = JOptionPane.showConfirmDialog(null, "Data file " + outDataFile.getName() + " exists in the selected target directory\nand may be referenced by other VNF files.\nThis operation will overwrite this data file.\nContinue?", "", JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
+            } else {
+                ans = JOptionPane.showConfirmDialog(null, "File " + outDataFile.getName() + " exists.\nOwerwrite?", "", JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
+            }
+            result = result && (ans instanceof Integer && (Integer) ans == JOptionPane.YES_OPTION);
+        }
+        return result;
+    }
 }

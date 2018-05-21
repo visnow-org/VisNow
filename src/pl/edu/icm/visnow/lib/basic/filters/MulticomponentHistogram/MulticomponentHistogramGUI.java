@@ -130,8 +130,8 @@ public class MulticomponentHistogramGUI extends javax.swing.JPanel
         //update binning source radio buttons and combo boxes
         int[] binningSourceIndices = p.get(BINNING_SOURCES);
         boolean componentsAsIntervalSource = binningSourceIndices[0] >= 0;
-        String[] sourceCoordinateNames = Arrays.copyOf(new String[]{"X coordinate", "Y coordinate", "Z coordinate"}, p.get(META_NUMBER_OF_DIMENSIONS));
-        Integer[] sourceCoordinateValues = Arrays.copyOf(new Integer[]{-1, -2, -3}, p.get(META_NUMBER_OF_DIMENSIONS));
+        String[] sourceCoordinateNames = new String[]{"X coordinate", "Y coordinate", "Z coordinate"};
+        Integer[] sourceCoordinateValues = new Integer[]{-1, -2, -3};
         String[] sourceComponentNames = p.get(META_SCALAR_COMPONENT_NAMES);
         sourceComponents1CB.setListData(sourceComponentNames);
         sourceComponents2CB.setListData(sourceComponentNames);

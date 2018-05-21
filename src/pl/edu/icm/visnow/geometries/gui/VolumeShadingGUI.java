@@ -88,8 +88,7 @@ public class VolumeShadingGUI extends javax.swing.JPanel
      */
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
-    private void initComponents()
-    {
+    private void initComponents() {
         GridBagConstraints gridBagConstraints;
 
         shadingIntensitySlider = new JSlider();
@@ -108,10 +107,8 @@ public class VolumeShadingGUI extends javax.swing.JPanel
         shadingIntensitySlider.setBorder(BorderFactory.createTitledBorder("intensity"));
         shadingIntensitySlider.setOpaque(false);
         shadingIntensitySlider.setPreferredSize(new Dimension(80, 48));
-        shadingIntensitySlider.addChangeListener(new ChangeListener()
-        {
-            public void stateChanged(ChangeEvent evt)
-            {
+        shadingIntensitySlider.addChangeListener(new ChangeListener() {
+            public void stateChanged(ChangeEvent evt) {
                 shadingIntensitySliderStateChanged(evt);
             }
         });
@@ -135,10 +132,8 @@ public class VolumeShadingGUI extends javax.swing.JPanel
         gradientRangeSlider.setMinimum(-3.0F);
         gradientRangeSlider.setPreferredSize(new Dimension(120, 55));
         gradientRangeSlider.setTopValue(1.0F);
-        gradientRangeSlider.addChangeListener(new ChangeListener()
-        {
-            public void stateChanged(ChangeEvent evt)
-            {
+        gradientRangeSlider.addChangeListener(new ChangeListener() {
+            public void stateChanged(ChangeEvent evt) {
                 gradientRangeSliderStateChanged(evt);
             }
         });
@@ -151,10 +146,8 @@ public class VolumeShadingGUI extends javax.swing.JPanel
 
         shadingComponentSelector.setPreferredSize(new Dimension(120, 25));
         shadingComponentSelector.setTitle("");
-        shadingComponentSelector.addChangeListener(new ChangeListener()
-        {
-            public void stateChanged(ChangeEvent evt)
-            {
+        shadingComponentSelector.addChangeListener(new ChangeListener() {
+            public void stateChanged(ChangeEvent evt) {
                 shadingComponentSelectorStateChanged(evt);
             }
         });
@@ -164,14 +157,13 @@ public class VolumeShadingGUI extends javax.swing.JPanel
         gridBagConstraints.fill = GridBagConstraints.HORIZONTAL;
         add(shadingComponentSelector, gridBagConstraints);
 
-        shadingTypeBox.setModel(new DefaultComboBoxModel(new String[] { "no shading", "transparency", "omponent", " " }));
+        shadingTypeBox.setModel(new DefaultComboBoxModel(new String[] { "no shading", "transparency", "component" }));
+        shadingTypeBox.setToolTipText("");
         shadingTypeBox.setMinimumSize(new Dimension(60, 23));
         shadingTypeBox.setOpaque(false);
         shadingTypeBox.setPreferredSize(new Dimension(80, 23));
-        shadingTypeBox.addItemListener(new ItemListener()
-        {
-            public void itemStateChanged(ItemEvent evt)
-            {
+        shadingTypeBox.addItemListener(new ItemListener() {
+            public void itemStateChanged(ItemEvent evt) {
                 shadingTypeBoxItemStateChanged(evt);
             }
         });

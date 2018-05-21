@@ -50,7 +50,7 @@ import pl.edu.icm.visnow.lib.basic.viewers.FieldViewer3D.Geometry.PointDescripto
 public class CpointEntry extends Entry
 {
 
-    private ArrayList<ToolEntry> depends = new ArrayList<ToolEntry>();
+    private ArrayList<Entry> depends = new ArrayList<Entry>();
     private CalculablePoint calculablePoint = null;
 
     public CpointEntry(String id, String name, String description)
@@ -74,15 +74,15 @@ public class CpointEntry extends Entry
         return true;
     }
 
-    public void addDependancy(ToolEntry te)
+    public void addDependancy(Entry te)
     {
         te.addChangeListener(this);
         depends.add(te);
         updateCP();
         fireStateChanged();
     }
-
-    public ToolEntry getDependancy(int n)
+    
+    public Entry getDependancy(int n)
     {
         return depends.get(n);
     }
@@ -92,7 +92,7 @@ public class CpointEntry extends Entry
         return depends.size();
     }
 
-    public ArrayList<ToolEntry> getDependancies()
+    public ArrayList<Entry> getDependancies()
     {
         return depends;
     }
@@ -116,22 +116,26 @@ public class CpointEntry extends Entry
         return (n != -1);
     }
 
-    public boolean dependsOn(ToolEntry e)
+    public boolean dependsOn(Entry e)
     {
-        ToolEntry dep;
-        boolean tmp;
-        for (int i = 0; i < depends.size(); i++) {
+        Entry dep;
+            for (int i = 0; i < depends.size(); i++) {
             dep = depends.get(i);
-            if ((ToolEntry) dep == (ToolEntry) e)
+                if(dep instanceof CpointEntry){
+                    if(((CpointEntry)dep).dependsOn(e))
+                        return true;
+                }
+            if (dep == e)
                 return true;
-        }
+            }
+        
         return false;
     }
 
-    public ArrayList<Entry> getPathToTool(ToolEntry t)
+    public ArrayList<Entry> getPathToTool(Entry t)
     {
         ArrayList<Entry> out = new ArrayList<Entry>();
-        ToolEntry dep;
+        Entry dep;
         out.add(this);
         for (int i = 0; i < depends.size(); i++) {
             dep = depends.get(i);
@@ -153,23 +157,27 @@ public class CpointEntry extends Entry
     {
         if (pd == null)
             return null;
-
-        ToolEntry t;
+        Entry t;
         for (int i = 0; i < depends.size(); i++) {
             t = depends.get(i);
-            if (t.getPointDescriptors().contains(pd))
-                return t;
+            if (t instanceof ToolEntry) {
+                if (((ToolEntry) t).getPointDescriptors().contains(pd))
+                    return (ToolEntry)t;
+            } else if (t instanceof CpointEntry) {
+                return ((CpointEntry) t).getToolByPointDescriptor(pd);
+            }
         }
         return null;
     }
 
-    public ArrayList<ToolEntry> getAllToolEntries()
+    public ArrayList<ToolEntry> getAllToolEntries() //without children
     {
         ArrayList<ToolEntry> tools = new ArrayList<ToolEntry>();
-        ToolEntry dep;
+        Entry dep;
         for (int i = 0; i < depends.size(); i++) {
             dep = depends.get(i);
-            tools.add(dep);
+            if (dep instanceof ToolEntry)
+                tools.add((ToolEntry) dep);
         }
         return tools;
     }
@@ -189,7 +197,12 @@ public class CpointEntry extends Entry
         if (calculablePoint != null) {
             ArrayList<PointDescriptor> pds = new ArrayList<PointDescriptor>();
             for (int i = 0; i < depends.size(); i++) {
-                pds.addAll(depends.get(i).getPointDescriptors());
+                Entry e = depends.get(i);
+                if (e instanceof ToolEntry)
+                    pds.addAll(((ToolEntry) e).getPointDescriptors());
+//                else if (e instanceof CpointEntry)
+//                    pds.addAll(((CpointEntry) e).getAllToolEntries());
+                
             }
             calculablePoint.setPointDescriptors(pds);
         }

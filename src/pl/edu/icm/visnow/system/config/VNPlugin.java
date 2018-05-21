@@ -47,6 +47,7 @@ import java.net.MalformedURLException;
 import java.net.URL;
 import java.net.URLClassLoader;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Enumeration;
 import java.util.jar.JarEntry;
 import java.util.jar.JarFile;
@@ -144,38 +145,11 @@ public class VNPlugin
             JarEntry libraryEntry = null;
             enumeration = jar.entries();
 
-            int ii = 2;
-            libraryLoop:
             while (enumeration.hasMoreElements()) {
                 tmpEntry = enumeration.nextElement();
-                switch (VisNow.getLibraryLevel()) {
-                    case VisNow.FULL_LIBRARY:
-                        if (tmpEntry.getName().toLowerCase().equals("extended_library.xml")) {
-                            libraryEntry = tmpEntry;
-                            --ii;
-                            if (ii == 0) {
-                                break;
-                            }
-                        }
-                        break;
-                    case VisNow.BASIC_LIBRARY:
-                        if (tmpEntry.getName().toLowerCase().equals("base_library.xml")) {
-                            libraryEntry = tmpEntry;
-                            --ii;
-                            if (ii == 0) {
-                                break libraryLoop;
-                            }
-                        }
-                        break;
-                    case VisNow.SIMPLE_LIBRARY:
-                        if (tmpEntry.getName().toLowerCase().equals("simple_library.xml")) {
-                            libraryEntry = tmpEntry;
-                            --ii;
-                            if (ii == 0) {
-                                break libraryLoop;
-                            }
-                        }
-                        break;
+                if (tmpEntry.getName().toLowerCase().equals("library.xml")) {
+                    libraryEntry = tmpEntry;
+                    break;
                 }
             }
 
@@ -397,6 +371,7 @@ public class VNPlugin
 
         boolean firstJar = false;
         String[] ls = pluginDir.list();
+        Arrays.sort(ls);
         for (String l : ls) {
             if (l.equals("lib")) {
                 File libDir = new File(pluginPath + File.separator + l);
@@ -441,7 +416,7 @@ public class VNPlugin
                         pluginNativeLibsDir = nativeLibDirPath;
                     }
                 }
-            } else if (l.endsWith(".jar") || l.endsWith(".JAR") && !firstJar) {
+            } else if ((l.endsWith(".jar") || l.endsWith(".JAR")) && !firstJar) {
                 pluginJarPath = pluginPath + File.separator + l;
                 firstJar = true;
             }
@@ -457,6 +432,23 @@ public class VNPlugin
         }
     }
 
+    public static boolean testPluginFolder(String pluginPath) {
+        File pluginDir = new File(pluginPath);
+        if(!pluginDir.exists())
+            return false;
+  
+        String[] ls = pluginDir.list();
+        Arrays.sort(ls);
+        for (String l : ls) {
+            if (l.toLowerCase().endsWith(".jar")) {
+                //found first jar, test it
+                return testJar(pluginPath+File.separator+l);
+            }
+        }
+        //no jar found in dir
+        return false;
+    }
+    
     public static boolean testJar(String jarPath)
     {
         try {
@@ -470,38 +462,11 @@ public class VNPlugin
             JarEntry libraryEntry = null;
             enumeration = jar.entries();
 
-            int ii = 2;
-            libraryLoop:
             while (enumeration.hasMoreElements()) {
                 tmpEntry = enumeration.nextElement();
-                switch (VisNow.getLibraryLevel()) {
-                    case VisNow.FULL_LIBRARY:
-                        if (tmpEntry.getName().toLowerCase().equals("extended_library.xml")) {
-                            libraryEntry = tmpEntry;
-                            --ii;
-                            if (ii == 0) {
-                                break;
-                            }
-                        }
-                        break;
-                    case VisNow.BASIC_LIBRARY:
-                        if (tmpEntry.getName().toLowerCase().equals("base_library.xml")) {
-                            libraryEntry = tmpEntry;
-                            --ii;
-                            if (ii == 0) {
-                                break libraryLoop;
-                            }
-                        }
-                        break;
-                    case VisNow.SIMPLE_LIBRARY:
-                        if (tmpEntry.getName().toLowerCase().equals("simple_library.xml")) {
-                            libraryEntry = tmpEntry;
-                            --ii;
-                            if (ii == 0) {
-                                break libraryLoop;
-                            }
-                        }
-                        break;
+                if (tmpEntry.getName().toLowerCase().equals("library.xml")) {
+                    libraryEntry = tmpEntry;
+                    break;
                 }
             }
 

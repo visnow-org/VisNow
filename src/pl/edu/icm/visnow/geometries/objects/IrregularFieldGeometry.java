@@ -67,23 +67,20 @@ public class IrregularFieldGeometry extends FieldGeometry
     static Logger logger = Logger.getLogger(IrregularFieldGeometry.class);
     protected ColormapLegend fldColormapLegend = colormapLegend;
 
-    public IrregularFieldGeometry(String name)
+    public IrregularFieldGeometry(String name, PresentationParams presentationParams)
     {
-        super(name);
+        super(name, presentationParams);
+        this.presentationParams = presentationParams;
         transformedGeometries.addChild(geometries);
         geometry.addChild(transformedGeometries);
     }
 
-    public IrregularFieldGeometry()
+    public IrregularFieldGeometry(PresentationParams presentationParams)
     {
-        super();
+        super(presentationParams);
+        this.presentationParams = presentationParams;
         transformedGeometries.addChild(geometries);
         geometry.addChild(transformedGeometries);
-    }
-
-    public void setPresentationParams(PresentationParams params)
-    {
-        this.presentationParams = params;
     }
 
     private void updateCellSetGeometries()
@@ -118,6 +115,7 @@ public class IrregularFieldGeometry extends FieldGeometry
         if (inField == null || (int) inField.getNNodes() < 1)
             return;
         setIgnoreUpdate(true);
+        
         presentationParams.setInField(inField);
         if (!presentationParamString.isEmpty())
             presentationParams.restorePassivelyValuesFrom(presentationParamString);
@@ -175,7 +173,7 @@ public class IrregularFieldGeometry extends FieldGeometry
         this.coords = coords;
         if (field != null)
             for (int i = 0; i < field.getNCellSets(); i++)
-                cellSetGeometries.get(i).updateCoords(coords);
+                cellSetGeometries.get(i).updateCoords(coords.getData());
         if (detach)
             geometry.postattach();
     }

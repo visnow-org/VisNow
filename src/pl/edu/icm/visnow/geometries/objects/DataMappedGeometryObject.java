@@ -82,7 +82,7 @@ public class DataMappedGeometryObject extends GeometryObject
      * Transient place holder for all geometries created by the module - detached
      * and re-attached for all structural changes
      */
-    protected OpenBranchGroup geometry = new OpenBranchGroup();
+    protected OpenBranchGroup geometry = new OpenBranchGroup("data mapped geom");
 
     /**
      * Creates a new instance of DataMappedGeometryObject
@@ -90,6 +90,14 @@ public class DataMappedGeometryObject extends GeometryObject
     public DataMappedGeometryObject()
     {
         dataMappingParams = new DataMappingParams();
+        colormapLegend.setParams(dataMappingParams.getColormapLegendParameters());
+        dataMappingParams.getTransparencyParams().addListener(renderingParams.getTransparencyChangeListener());
+        addGeometry2D(colormapLegend);
+    }
+
+    public DataMappedGeometryObject(DataMappingParams dataMappingParams)
+    {
+        this.dataMappingParams = dataMappingParams;
         colormapLegend.setParams(dataMappingParams.getColormapLegendParameters());
         dataMappingParams.getTransparencyParams().addListener(renderingParams.getTransparencyChangeListener());
         addGeometry2D(colormapLegend);
@@ -103,11 +111,29 @@ public class DataMappedGeometryObject extends GeometryObject
         dataMappingParams.getTransparencyParams().addListener(renderingParams.getTransparencyChangeListener());
         addGeometry2D(colormapLegend);
     }
+    
+    public DataMappedGeometryObject(String name, DataMappingParams dataMappingParams)
+    {
+        super(name);
+        this.dataMappingParams = dataMappingParams;
+        colormapLegend.setParams(dataMappingParams.getColormapLegendParameters());
+        dataMappingParams.getTransparencyParams().addListener(renderingParams.getTransparencyChangeListener());
+        addGeometry2D(colormapLegend);
+    }
 
     public DataMappedGeometryObject(String name, int timestamp)
     {
         super(name, timestamp);
         dataMappingParams = new DataMappingParams();
+        colormapLegend.setParams(dataMappingParams.getColormapLegendParameters());
+        dataMappingParams.getTransparencyParams().addListener(renderingParams.getTransparencyChangeListener());
+        addGeometry2D(colormapLegend);
+    }
+
+    public DataMappedGeometryObject(String name, int timestamp, DataMappingParams dataMappingParams)
+    {
+        super(name, timestamp);
+        this.dataMappingParams = dataMappingParams;
         colormapLegend.setParams(dataMappingParams.getColormapLegendParameters());
         dataMappingParams.getTransparencyParams().addListener(renderingParams.getTransparencyChangeListener());
         addGeometry2D(colormapLegend);

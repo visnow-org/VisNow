@@ -44,7 +44,6 @@ import javax.swing.event.ChangeListener;
 import pl.edu.icm.jscic.RegularField;
 import pl.edu.icm.visnow.lib.basic.viewers.FieldViewer3D.ViewPanels.OrthosliceNumberChangedEvent;
 import pl.edu.icm.visnow.lib.utils.SwingInstancer;
-import pl.edu.icm.visnow.system.main.VisNow;
 import pl.edu.icm.jscic.DataContainerSchema;
 import pl.edu.icm.visnow.lib.basic.viewers.FieldViewer3D.GlobalParams;
 
@@ -59,7 +58,6 @@ public class DataProviderUI extends javax.swing.JPanel implements DataProviderPa
     private DataProvider dataProvider = null;
     private DataProviderParams dataProviderParams = null;
     private boolean silent = false;
-    private boolean simple = (VisNow.guiLevel == VisNow.SIMPLE_GUI);
     private int mode = GlobalParams.MODE_INDEXEDSLICES;
 
     /**
@@ -82,12 +80,13 @@ public class DataProviderUI extends javax.swing.JPanel implements DataProviderPa
                     }
                     silent = true;
                     int c = overlayComponentSelector.getComponent();
-                    overlayRange.setData(field.getComponent(c));
-                    overlayRange.setLowUp((float)field.getComponent(c).getPreferredMinValue(), (float)field.getComponent(c).getPreferredMaxValue());
-                    silent = false;
-                    dataProviderParams.setSimpleOverlayLowUp((float)field.getComponent(c).getPreferredMinValue(), (float)field.getComponent(c).getPreferredMaxValue());
+                    float up = (float)field.getComponent(c).getPreferredMaxValue();
+                    float low = (float)(field.getComponent(c).getPreferredMaxValue()+field.getComponent(c).getPreferredMinValue())/2;
+                    overlayRange.setDataSchema(field.getComponent(c).getSchema());
+                    overlayRange.setLowUp(low, up);
+                    silent = false;                    
+                    dataProviderParams.setSimpleOverlayLowUp(low, up);
                     dataProviderParams.setSimpleOverlayComponent(c);
-
                 }
             }
         });
@@ -103,8 +102,6 @@ public class DataProviderUI extends javax.swing.JPanel implements DataProviderPa
             public void run()
             {
                 silent = true;
-
-                overlayPanel.setVisible(!simple);
 
                 if (dataProviderParams == null || field == null) {
                     componentColormappingPanel1.setEnabled(false);
@@ -155,7 +152,7 @@ public class DataProviderUI extends javax.swing.JPanel implements DataProviderPa
                     zSlider.setValue(dataProviderParams.getOrthosliceNumber(2));
                 }
 
-                overlayRange.setData(field.getComponent(dataProviderParams.getSimpleOverlayComponent()));
+                overlayRange.setDataSchema(field.getComponent(dataProviderParams.getSimpleOverlayComponent()).getSchema());
                 overlayRange.setLowUp(dataProviderParams.getSimpleOverlayLow(), dataProviderParams.getSimpleOverlayUp());
 
                 overlaySlider.setValue((int) (overlaySlider.getMaximum() * dataProviderParams.getOverlayOpacity()));
@@ -750,12 +747,6 @@ public class DataProviderUI extends javax.swing.JPanel implements DataProviderPa
     @Override
     public void onCustomOrthoPlaneChanged(CustomOrthoPlaneChangedEvent evt)
     {
-    }
-
-    public void setSimpleGUI(boolean simpleGUI)
-    {
-        this.simple = simpleGUI;
-        updateGUI();
     }
 
     /**

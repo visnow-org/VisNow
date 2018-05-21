@@ -59,6 +59,7 @@ import java.util.SortedSet;
 import java.util.logging.Level;
 import javax.media.j3d.*;
 import javax.swing.JFrame;
+import javax.swing.SwingUtilities;
 import javax.swing.ToolTipManager;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
@@ -426,6 +427,7 @@ public class Display3DPanel
             @Override
             public void mouseClicked(MouseEvent evt)
             {
+                rootObject.firePickChanged(evt, locToWin);
                 if (evt.getButton() == MouseEvent.BUTTON1) {
                     if (evt.getClickCount() > 1) 
                         reset();
@@ -435,7 +437,6 @@ public class Display3DPanel
                     if (pick3DActive)
                         pickObject.consumeEmulated3DPick(evt.getX(),
                                                          evt.getY());
-                    rootObject.firePickChanged(evt, locToWin);
                 }
                 if (evt.getButton() == MouseEvent.BUTTON3) {
                     if (getControlsFrame() != null) {
@@ -696,29 +697,6 @@ public class Display3DPanel
                                         externScale * mouseScale);
         objScale.setTransform(tempTransform);
     }
-
-    /**
-     * Forwards this request to a PickObject object.
-     * <p/>
-     * @param listener a listener to be added
-     */
-    @Override
-    public void addPick3DListener(Pick3DListener listener)
-    {
-        pickObject.addPick3DListener(listener);
-    }
-
-    /**
-     * Forwards this request to a PickObject object.
-     * <p/>
-     * @param listener a listener to be removed
-     */
-    @Override
-    public void removePick3DListener(Pick3DListener listener)
-    {
-        pickObject.removePick3DListener(listener);
-    }
-
     public PickObject getPickObject()
     {
         return pickObject;
@@ -1839,87 +1817,6 @@ public class Display3DPanel
         yuv = saveYUV;
     }
 
-    @Override
-    public void addFrameRenderedListener(FrameRenderedListener l)
-    {
-        if (l != null) {
-            synchronized (frameRenderedListeners) {
-                frameRenderedListeners.add(l);
-            }
-        }
-    }
-
-    @Override
-    public void removeFrameRenderedListener(FrameRenderedListener l)
-    {
-        if (l != null) {
-            synchronized (frameRenderedListeners) {
-                frameRenderedListeners.remove(l);
-            }
-        }
-    }
-
-    protected void fireFrameRendered()
-    {
-        //        System.out.println("firing frame rendered "+System.currentTimeMillis());
-        FrameRenderedEvent e = new FrameRenderedEvent(this);
-        synchronized (frameRenderedListeners) {
-            for (FrameRenderedListener l : frameRenderedListeners) {
-                l.frameRendered(e);
-            }
-        }
-        animate();
-    }
-
-    @Override
-    public void addBgrColorListener(ColorListener l)
-    {
-        if (l != null) {
-            bgrColorListeners.add(l);
-        }
-    }
-
-    @Override
-    public void removeBgrColorListener(ColorListener l)
-    {
-        if (l != null) {
-            bgrColorListeners.remove(l);
-        }
-    }
-
-    protected void fireBgrColorChanged()
-    {
-        ColorEvent e = new ColorEvent(this, bgColor.get());
-        for (ColorListener l : bgrColorListeners) {
-            l.colorChoosen(e);
-        }
-    }
-    
-    @Override
-    public void addLightDirectionListener(LightDirectionListener l)
-    {
-        if (l != null && !lightDirectionListeners.contains(l)) {
-            lightDirectionListeners.add(l);
-        }
-        
-    }
-
-    @Override
-    public void removeLightDirectionListener(LightDirectionListener l)
-    {
-        if (l != null) {
-            lightDirectionListeners.remove(l);
-        }
-    }
-
-    protected void fireLightDirectionChanged()
-    {
-        LightDirectionEvent e = new LightDirectionEvent(this, directionalLights.get(0).getLight());
-        for (LightDirectionListener l : lightDirectionListeners) {
-            l.lightChanged(e);
-        }
-    }
-
     public void setTitles(ArrayList<Title> titles)
     {
         this.titles = titles;
@@ -2163,51 +2060,6 @@ public class Display3DPanel
                 Thread.sleep(50);
             } catch (Exception x) {
             }
-        }
-    }
-
-    /**
-     * Utility field holding list of MouseRestingListeners.
-     */
-    private transient ArrayList<MouseRestingListener> mouseRestingListenerList = new ArrayList<>();
-
-    /**
-     * Registers MouseRestingListener to receive events.
-     *
-     * @param listener The listener to register.
-     */
-    public synchronized void addMouseRestingListener(MouseRestingListener listener)
-    {
-        if (listener != null) {
-            mouseRestingListenerList.add(listener);
-        }
-    }
-
-    /**
-     * Removes MouseRestingListener from the list of listeners.
-     *
-     * @param listener The listener to remove.
-     */
-    public synchronized void removeMouseRestingListener(MouseRestingListener listener)
-    {
-        if (listener != null) {
-            mouseRestingListenerList.remove(listener);
-        }
-    }
-
-    /**
-     * Notifies all registered listeners about the event.
-     *
-     * @param source object.
-     * @param ix     x mouse position.
-     * @param iy     y mouse position.
-     *
-     */
-    private void fireMouseResting(int ix, int iy)
-    {
-        MouseRestingEvent e = new MouseRestingEvent(this, ix, iy);
-        for (MouseRestingListener listener : mouseRestingListenerList) {
-            listener.mouseResting(e);
         }
     }
 
@@ -2598,6 +2450,7 @@ public class Display3DPanel
         effectiveHeight = getHeight();
         effectiveWidth = getWidth();
         resizeAxesGlyph();
+        fireResize();
     }//GEN-LAST:event_formComponentResized
 
     public static enum ReperType
@@ -2679,7 +2532,8 @@ public class Display3DPanel
     @Override
     public void refresh()
     {
-        forceRender();
+        canvas.getView().repaint();
+//        forceRender();
     }
 
     public LocalToWindow getLocToWin()
@@ -2762,38 +2616,221 @@ public class Display3DPanel
     public String getRenderingInfoAsString() {
         Map<String, String> propertyMap = getRenderingProperties();
         StringBuilder sb = new StringBuilder();
-        sb.append(" --- 3D Renderer Info ---");
-        sb.append("\n");
-        sb.append("Renderer:        "+propertyMap.get("native.renderer"));
-        sb.append("\n");
-        sb.append("Vendor:          "+propertyMap.get("native.vendor"));
-        sb.append("\n");
-        sb.append("Version:         "+propertyMap.get("native.version"));
-        sb.append("\n");
-        sb.append("Java3D version:  "+propertyMap.get("j3d.version"));
-        sb.append("\n");
-        sb.append("Java3D pipeline: "+propertyMap.get("j3d.pipeline"));
-        sb.append("\n");
-        sb.append("Java3D renderer: "+propertyMap.get("j3d.renderer"));
-        sb.append("\n");
-        return sb.toString();
+        return sb.append(" --- 3D Renderer Info --\n-").
+                  append("Renderer:        ").append(propertyMap.get("native.renderer")).append("\n").
+                  append("Vendor:          ").append(propertyMap.get("native.vendor")).append("\n").
+                  append("Version:         ").append(propertyMap.get("native.version")).append("\n").
+                  append("Java3D version:  ").append(propertyMap.get("j3d.version")).append("\n").
+                  append("Java3D pipeline: ").append(propertyMap.get("j3d.pipeline")).append("\n").
+                  append("Java3D renderer: ").append(propertyMap.get("j3d.renderer")).append("\n").toString();
     }
     
     public String getRenderingInfoAsHTML() {
         Map<String, String> propertyMap = getRenderingProperties();
         StringBuilder sb = new StringBuilder();
-        sb.append("<html>");
-        sb.append("<table>");
-        sb.append("<tr colspan=2><th>3D Renderer Info</th></tr>");
-        sb.append("<tr><td>Renderer:</td><td>"+propertyMap.get("native.renderer")+"</td></tr>");
-        sb.append("<tr><td>Vendor:</td><td>"+propertyMap.get("native.vendor")+"</td></tr>");
-        sb.append("<tr><td>Version:</td><td>"+propertyMap.get("native.version")+"</td></tr>");
-        sb.append("<tr><td>Java3D version:</td><td>"+propertyMap.get("j3d.version")+"</td></tr>");
-        sb.append("<tr><td>Java3D pipeline:</td><td>"+propertyMap.get("j3d.pipeline")+"</td></tr>");
-        sb.append("<tr><td>Java3D renderer:</td><td>"+propertyMap.get("j3d.renderer")+"</td></tr>");
-        sb.append("</table>");
-        sb.append("</html>");
-        return sb.toString();
+        return sb.append("<html>").append("<table>").
+                  append("<tr colspan=2><th>3D Renderer Info</th></tr>").
+                  append("<tr><td>Renderer:</td><td>").       append(propertyMap.get("native.renderer")).append("</td></tr>").
+                  append("<tr><td>Vendor:</td><td>").         append(propertyMap.get("native.vendor")).  append("</td></tr>").
+                  append("<tr><td>Version:</td><td>").        append(propertyMap.get("native.version")). append("</td></tr>").
+                  append("<tr><td>Java3D version:</td><td>"). append(propertyMap.get("j3d.version")).    append("</td></tr>").
+                  append("<tr><td>Java3D pipeline:</td><td>").append(propertyMap.get("j3d.pipeline")).   append("</td></tr>").
+                  append("<tr><td>Java3D renderer:</td><td>").append(propertyMap.get("j3d.renderer")).   append("</td></tr>").
+                  append("</table>").append("</html>").toString();
     }
     
+    @Override
+    public void addFrameRenderedListener(FrameRenderedListener l)
+    {
+        if (l != null) {
+            synchronized (frameRenderedListeners) {
+                frameRenderedListeners.add(l);
+            }
+        }
+    }
+
+    @Override
+    public void removeFrameRenderedListener(FrameRenderedListener l)
+    {
+        if (l != null) {
+            synchronized (frameRenderedListeners) {
+                frameRenderedListeners.remove(l);
+            }
+        }
+    }
+
+    protected void fireFrameRendered()
+    {
+        //        System.out.println("firing frame rendered "+System.currentTimeMillis());
+        FrameRenderedEvent e = new FrameRenderedEvent(this);
+        synchronized (frameRenderedListeners) {
+            for (FrameRenderedListener l : frameRenderedListeners) {
+                l.frameRendered(e);
+            }
+        }
+        animate();
+    }
+
+    @Override
+    public void addBgrColorListener(ColorListener l)
+    {
+        if (l != null) {
+            bgrColorListeners.add(l);
+        }
+    }
+
+    @Override
+    public void removeBgrColorListener(ColorListener l)
+    {
+        if (l != null) {
+            bgrColorListeners.remove(l);
+        }
+    }
+
+    protected void fireBgrColorChanged()
+    {
+        ColorEvent e = new ColorEvent(this, bgColor.get());
+        for (ColorListener l : bgrColorListeners) {
+            l.colorChoosen(e);
+        }
+    }
+    
+    @Override
+    public void addLightDirectionListener(LightDirectionListener l)
+    {
+        if (l != null && !lightDirectionListeners.contains(l)) {
+            lightDirectionListeners.add(l);
+        }
+        
+    }
+
+    @Override
+    public void removeLightDirectionListener(LightDirectionListener l)
+    {
+        if (l != null) {
+            lightDirectionListeners.remove(l);
+        }
+    }
+
+    protected void fireLightDirectionChanged()
+    {
+        LightDirectionEvent e = new LightDirectionEvent(this, directionalLights.get(0).getLight());
+        for (LightDirectionListener l : lightDirectionListeners) {
+            l.lightChanged(e);
+        }
+    }
+
+    /**
+     * Forwards this request to a PickObject object.
+     * <p/>
+     * @param listener a listener to be added
+     */
+    @Override
+    public void addPick3DListener(Pick3DListener listener)
+    {
+        pickObject.addPick3DListener(listener);
+    }
+
+    /**
+     * removes listener
+     * <p/>
+     * @param listener a listener to be removed
+     */
+    @Override
+    public void removePick3DListener(Pick3DListener listener)
+    {
+        pickObject.removePick3DListener(listener);
+    }
+    
+    /**
+     * Utility field holding list of MouseRestingListeners.
+     */
+    private transient ArrayList<MouseRestingListener> mouseRestingListenerList = new ArrayList<>();
+
+    /**
+     * Registers MouseRestingListener to receive events.
+     *
+     * @param listener The listener to register.
+     */
+    public synchronized void addMouseRestingListener(MouseRestingListener listener)
+    {
+        if (listener != null) {
+            mouseRestingListenerList.add(listener);
+        }
+    }
+
+    /**
+     * Removes MouseRestingListener from the list of listeners.
+     *
+     * @param listener The listener to remove.
+     */
+    public synchronized void removeMouseRestingListener(MouseRestingListener listener)
+    {
+        if (listener != null) {
+            mouseRestingListenerList.remove(listener);
+        }
+    }
+
+    /**
+     * Notifies all registered listeners about the event.
+     *
+     * @param source object.
+     * @param ix     x mouse position.
+     * @param iy     y mouse position.
+     *
+     */
+    private synchronized void fireMouseResting(int ix, int iy)
+    {
+        Point pt = getLocationOnScreen();
+        MouseRestingEvent e = new MouseRestingEvent(this, ix, iy, ix + pt.x, pt.y + iy);
+        for (MouseRestingListener listener : mouseRestingListenerList) {
+            listener.mouseResting(e);
+        }
+    }
+
+    /**
+     * Utility field holding list of ResizeListeners.
+     */
+    private transient ArrayList<ResizeListener> resizeListenerList = new ArrayList<>();
+
+    /**
+     * Registers ResizeListener to receive events.
+     *
+     * @param listener The listener to register.
+     */
+    public synchronized void addResizeListener(ResizeListener listener)
+    {
+        if (listener != null) {
+            resizeListenerList.add(listener);
+        }
+    }
+
+    /**
+     * Removes ResizeListener from the list of listeners.
+     *
+     * @param listener The listener to remove.
+     */
+    public synchronized void removeResizeListener(ResizeListener listener)
+    {
+        if (listener != null) {
+            resizeListenerList.remove(listener);
+        }
+    }
+
+    /**
+     * Notifies all registered listeners about the event.
+     *
+     * @param source object.
+     * @param ix     x mouse position.
+     * @param iy     y mouse position.
+     *
+     */
+    private synchronized void fireResize()
+    {
+        Point pt = getLocationOnScreen();
+        ResizeEvent e = new ResizeEvent(this, getWidth(), getHeight());
+        for (ResizeListener listener : resizeListenerList) {
+            listener.resized(e);
+        }
+    }
 }

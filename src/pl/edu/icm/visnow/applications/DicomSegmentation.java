@@ -166,7 +166,6 @@ public class DicomSegmentation
                     volumeRenderer = _volumeSegmentation.getVolRender();
                     volumeRenderer.getDataMappingParams().getTransparencyParams().setPrototypeMap(dataTransparencyMap);
                     dataProvider = _volumeSegmentation.getDp();
-                    _volumeSegmentation.getSegUI().setPresentation(true);
                     _gparams = _volumeSegmentation.getGparams();
                     _currentField = null;
                     _ui = new GUI();

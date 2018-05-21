@@ -466,7 +466,7 @@ public class ComponentCalculator extends OutFieldVisualizationModule
                         indices.setLong(dims.length * j + i, ind.getLong(j));
                     }
                 }
-                vars.put("index", DataArray.create(indices, 1, "index"));
+                vars.put("index", DataArray.create(indices, dims.length, "index"));
 
             }
             if (isVariableInUse("index.0", variablesInUse) && !vars.containsKey("index.0")) {

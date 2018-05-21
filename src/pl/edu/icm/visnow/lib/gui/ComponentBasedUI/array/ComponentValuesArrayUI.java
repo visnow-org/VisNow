@@ -91,11 +91,6 @@ public class ComponentValuesArrayUI extends ComponentFeatureUI
     {
         return valuesArrayEditor.getThresholds();
     }
-    
-    public void setPresentation(boolean b)
-    {
-        valuesArrayEditor.setPresentation(b);
-    }
 
     void updateValue()
     {

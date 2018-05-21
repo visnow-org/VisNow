@@ -54,6 +54,7 @@ public class OpenMaterial extends Material
         setCapability(Material.ALLOW_COMPONENT_READ);
         setCapability(Material.ALLOW_COMPONENT_WRITE);
         setColorTarget(AMBIENT_AND_DIFFUSE);
+        setSpecularColor(new Color3f(.2f, .2f, .2f));
     }
 
     public OpenMaterial(Color3f ambientColor, Color3f emissiveColor,

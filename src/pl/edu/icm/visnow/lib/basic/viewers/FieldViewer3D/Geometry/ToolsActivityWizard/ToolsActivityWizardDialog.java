@@ -648,6 +648,9 @@ public class ToolsActivityWizardDialog extends javax.swing.JDialog implements Ge
                         pds.add(gparams.getPointsDescriptor(gparams.getNumberOfPoints() - (pCounter - i)));
                     }
                     root.getToolEntryByNumber(currentTool).setPointDescriptors(pds);
+                    if (gparams.getPointsDescriptorByName(root.getToolEntryByNumber(currentTool).getName()) == null) {
+                        gparams.getPointsDescriptor(gparams.getNumberOfPoints() - 1).setName(root.getToolEntryByNumber(currentTool).getName());
+                    }
                     pCounter = 0;
                     next();
                 }
@@ -692,6 +695,22 @@ public class ToolsActivityWizardDialog extends javax.swing.JDialog implements Ge
                     cpe.getCalculablePoint().setPointDescriptors(t.getPointDescriptors());
                     if (gparams.getPointsDescriptorByName(cpe.getCalculablePoint().getName()) == null)
                         gparams.addPoint(cpe.getCalculablePoint());
+                    ArrayList<PointDescriptor> pointDescriptors = new ArrayList<>();
+                    for (int j = 0; j < cpe.getDependanciesSize(); j++) {
+                        Entry e = cpe.getDependancies().get(j);
+                        if (e instanceof ToolEntry)
+                            pointDescriptors.add(((ToolEntry) e).getPointDescriptors().get(0));
+                        else if (e instanceof CpointEntry) {
+                            CalculablePoint cpp = ((CpointEntry) e).getCalculablePoint();
+                            float[] tmp = cpp.getValue();
+                            PointDescriptor pd = new PointDescriptor(cpp.getName(), gparams.getInField().getIndices(tmp[0], tmp[1], tmp[2]), tmp, -1);
+                            pointDescriptors.add(pd);
+                        }
+                    }
+                    cpe.getCalculablePoint().setPointDescriptors(pointDescriptors);
+                    if (gparams.getPointsDescriptorByName(cpe.getCalculablePoint().getName()) == null) {
+                        gparams.addPoint(cpe.getCalculablePoint());
+                    }
                 }
             }
         }
@@ -900,9 +919,9 @@ public class ToolsActivityWizardDialog extends javax.swing.JDialog implements Ge
             currentTool = root.getNuberOfTool(te);
 
             descriptionPane.setText("id: " + te.getId() + "\n" +
-                "name: " + te.getName() + "\n" +
-                "description: " + te.getDescription() + "\n" +
-                "ready: " + (te.isReady() ? "YES" : "NO"));
+                    "name: " + te.getName() + "\n" +
+                    "description: " + te.getDescription() + "\n" +
+                    "ready: " + (te.isReady() ? "YES" : "NO"));
 
             if (te.isReady()) {
                 ArrayList<PointDescriptor> pds = te.getPointDescriptors();
@@ -929,10 +948,10 @@ public class ToolsActivityWizardDialog extends javax.swing.JDialog implements Ge
             if (last instanceof BranchEntry) {
                 BranchEntry be = (BranchEntry) last;
                 descriptionPane.setText("id: " + be.getId() + "\n" +
-                    "name: " + be.getName() + "\n" +
-                    "description: " + be.getDescription() + "\n" +
-                    "ready: " + (be.isReady() ? "YES" : "NO") + "\n" +
-                    "value: " + (be.getCalculable() != null ? be.getCalculable().getValue() : "<n/a>"));
+                        "name: " + be.getName() + "\n" +
+                        "description: " + be.getDescription() + "\n" +
+                        "ready: " + (be.isReady() ? "YES" : "NO") + "\n" +
+                        "value: " + (be.getCalculable() != null ? be.getCalculable().getValue() : "<n/a>"));
             }
 
             currentTool = -1;

@@ -769,7 +769,7 @@ public class ArrayExpressionParserTest
                         LargeArray cc = td.getValue(time);
                         for (int k = 0; k < N; k++) {
                             for (int v = 0; v < veclen; v++) {
-                                assertEquals(processNaNs(FastMath.pow(aa.getDouble(k * veclen_a + v % veclen_a), bb.getDouble(k * veclen_b + v % veclen_b))), cc.getDouble(k * veclen + v), DELTA_D);
+                                assertEquals(processNaNs(FastMath.pow(aa.getDouble(k * veclen_a + v % veclen_a), bb.getDouble(k * veclen_b + v % veclen_b))), cc.getDouble(k * veclen + v), DELTA_F);
                             }
                         }
                     }

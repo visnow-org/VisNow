@@ -66,7 +66,7 @@ public class Core
             outField.setCurrentCoords(inField.getCurrentCoords());
         }
 
-        fourier = FftCore.loadFftLibrary(outField.isLarge());
+        fourier = FftCore.loadFftLibrary();
 
         for (int i = 0; i < inField.getNComponents(); i++) {
             if (inField.getComponent(i).getVectorLength() > 1) {

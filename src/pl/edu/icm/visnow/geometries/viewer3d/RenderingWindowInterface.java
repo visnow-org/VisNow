@@ -43,9 +43,11 @@ import javax.media.j3d.Canvas3D;
 import pl.edu.icm.visnow.geometries.events.ColorListener;
 import pl.edu.icm.visnow.geometries.events.LightDirectionListener;
 import pl.edu.icm.visnow.geometries.events.ProjectionListener;
+import pl.edu.icm.visnow.geometries.events.ResizeListener;
 import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.pick.Pick3DListener;
 import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.pick.PickTypeListener;
 import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.render.FrameRenderedListener;
+import pl.edu.icm.visnow.lib.utils.events.MouseRestingListener;
 
 /**
  * Interface implemented by Display3DPanel.
@@ -62,10 +64,14 @@ public interface RenderingWindowInterface
     void addProjectionListener(ProjectionListener listener);
 
     void addPick3DListener(Pick3DListener listener);
-
-    void removeBgrColorListener(ColorListener l);
     
     void addLightDirectionListener(LightDirectionListener l);
+    
+    void addMouseRestingListener(MouseRestingListener listener);
+    
+    void addResizeListener(ResizeListener listener);
+
+    void removeBgrColorListener(ColorListener l);
     
     void removeLightDirectionListener(LightDirectionListener l);
 
@@ -74,6 +80,10 @@ public interface RenderingWindowInterface
     void removeProjectionListener(ProjectionListener listener);
 
     void removePick3DListener(Pick3DListener listener);
+    
+    void removeMouseRestingListener(MouseRestingListener listener);
+    
+    void removeResizeListener(ResizeListener listener);
     
     Canvas3D getCanvas();
 
