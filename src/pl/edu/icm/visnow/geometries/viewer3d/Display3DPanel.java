@@ -2421,7 +2421,6 @@ public class Display3DPanel
         try {
             canvas.stopRenderer();
             Thread.sleep(200);
-            System.out.println("HUHU "+Thread.currentThread());
             SwingInstancer.swingRunLater(new Runnable() {
                 @Override
                 public void run() {            
