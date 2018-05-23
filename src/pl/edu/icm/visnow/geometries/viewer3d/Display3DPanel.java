@@ -98,6 +98,7 @@ import pl.edu.icm.visnow.geometries.viewer3d.MoviesManager.CameraWindowCloseList
 import pl.edu.icm.visnow.geometries.viewer3d.MoviesManager.MovieFrame;
 import pl.edu.icm.visnow.geometries.viewer3d.MoviesManager.MoviesManager;
 import pl.edu.icm.visnow.geometries.viewer3d.MoviesManager.TransformCameraGroup;
+import pl.edu.icm.visnow.lib.utils.SwingInstancer;
 
 
 /**
@@ -2420,7 +2421,13 @@ public class Display3DPanel
         try {
             canvas.stopRenderer();
             Thread.sleep(200);
-            remove(canvas);
+            System.out.println("HUHU "+Thread.currentThread());
+            SwingInstancer.swingRunLater(new Runnable() {
+                @Override
+                public void run() {            
+                    remove(canvas);
+                }
+            });
             Thread.sleep(200);
             rootObject.clearAllGeometry();
             Thread.sleep(200);
