@@ -55,6 +55,7 @@ public class Params extends Parameters
     public static final int COUNT_CHANGED = 3;
     public static final int GLYPHS_CHANGED = 2;
     public static final int COORDS_CHANGED = 1;
+    protected static String DEFAULT_FORMAT = "%4.1f";
     protected int change = 0;
     protected SubsetParams subsetParams = new SubsetParams(10, 1000, true);
     protected FontParams fontParams = new FontParams();
@@ -103,6 +104,11 @@ public class Params extends Parameters
         setValue("thrComponent", component);
         change = COUNT_CHANGED;
         fireStateChanged();
+    }
+
+    public static String get_DEFAULT_FORMAT()
+    {
+        return DEFAULT_FORMAT;
     }
 
     public String getFormat()

@@ -280,11 +280,12 @@ public class RegularFieldHeaderParser extends HeaderParser
             tTypes.add(DataArrayType.FIELD_DATA_LOGIC);
             tVlens.add(1);
 
-            names = new String[tNames.size() + 6];
+            names = new String[tNames.size() + 7];
             String[] specialNames = new String[]{"skip", "stride", "sep", "tile", "timestep", "repeat"};
             for (int i = 0; i < tNames.size(); i++)
                 names[i] = tNames.get(i);
             System.arraycopy(specialNames, 0, names, tNames.size(), 6);
+            names[names.length - 1] = "";
             types = new DataArrayType[tTypes.size()];
             for (int i = 0; i < types.length; i++)
                 types[i] = tTypes.get(i);
@@ -308,6 +309,8 @@ public class RegularFieldHeaderParser extends HeaderParser
     {
         int crd = 0, cmp = -1;
         String[] keyData = strings[0].split("\\.");
+        if (keyData[0].isEmpty())
+            return cOffset + 1;
         int nData = regularField.getNComponents();
         if (keyData.length == 1) {
             for (int j = 0; j < names.length; j++)

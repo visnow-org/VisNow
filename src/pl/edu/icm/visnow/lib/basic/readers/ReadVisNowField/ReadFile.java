@@ -224,8 +224,10 @@ public class ReadFile implements Runnable
                     for (int iStep = 0; iStep < repeat; iStep++) {
                         for (int section = 0; section < timestepSchema.getNSections(); section++) {
                             FilePartSchema fps = timestepSchema.getSection(section);
-                            if (fps instanceof SkipSchema)
+                            if (fps instanceof SkipSchema) {
                                 Skip.skip((SkipSchema) fps, input);
+                                continue;
+                            }
                             if (fps instanceof FileSectionSchema)
                                 sectionReader.setSectionSchema((FileSectionSchema) fps, stime + iStep * dt, fileSchema.getDecimalSeparator(), fileSchema.getEntrySeparator());
                             if (sectionReader.readSection() > 1)

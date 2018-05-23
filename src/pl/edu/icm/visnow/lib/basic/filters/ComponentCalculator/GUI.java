@@ -133,11 +133,11 @@ public class GUI extends javax.swing.JPanel
                 physicalConstantsDescriptions[2] = ""; // e and Pi do not require description
         DefaultTableModel constantsTableModel = (DefaultTableModel) constantsTable.getModel();
         constantsTableModel.setRowCount(0);
-        constantsTableModel.addRow(new Object[]{"<html>&pi</html>", (float)Math.PI, ""});
-        constantsTableModel.addRow(new Object[]{"e", (float)Math.E, ""});
+        constantsTableModel.addRow(new Object[]{"PI",""});
+        constantsTableModel.addRow(new Object[]{"E", ""});
         for (int i = 0; i < PhysicalConstants.values().length; i++) {
             PhysicalConstants value = PhysicalConstants.values()[i];
-            constantsTableModel.addRow(new Object[]{value.getSymbol(),(float)value.getValue(),value.getUnit()});
+            constantsTableModel.addRow(new Object[]{value.getSymbol(), value.getUnit()});
             physicalConstantsDescriptions[i + 3] = value.getDescription();
         }
         constantsSectionPanel.getContentPanel().add(constantsPane, BorderLayout.CENTER);
@@ -383,17 +383,17 @@ public class GUI extends javax.swing.JPanel
             },
             new String []
             {
-                "symbol", "value", "unit"
+                "symbol", "unit"
             }
         )
         {
             Class[] types = new Class []
             {
-                java.lang.String.class, java.lang.Float.class, java.lang.String.class
+                java.lang.String.class, java.lang.String.class
             };
             boolean[] canEdit = new boolean []
             {
-                false, false, false
+                false, false
             };
 
             public Class getColumnClass(int columnIndex)
@@ -775,7 +775,7 @@ public class GUI extends javax.swing.JPanel
     private void constantsTableMouseClicked(java.awt.event.MouseEvent evt)//GEN-FIRST:event_constantsTableMouseClicked
     {//GEN-HEADEREND:event_constantsTableMouseClicked
         int c = expressionsTA.getCaretPosition();
-        String name = "" + (Float)constantsTable.getModel().getValueAt(constantsTable.getSelectedRow(), 1);
+        String name = (String)constantsTable.getModel().getValueAt(constantsTable.getSelectedRow(), 0);
         expressionsTA.insert(name, c);
         expressionsTA.setCaretPosition(c + name.length());
     }//GEN-LAST:event_constantsTableMouseClicked

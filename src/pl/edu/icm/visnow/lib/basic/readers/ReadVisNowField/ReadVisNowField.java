@@ -45,6 +45,7 @@ import java.io.IOException;
 import java.io.ObjectInputStream;
 import javax.swing.SwingUtilities;
 import org.apache.log4j.Logger;
+import pl.edu.icm.jscic.CellArray;
 import pl.edu.icm.jscic.CellSet;
 import pl.edu.icm.jscic.Field;
 import pl.edu.icm.jscic.IrregularField;
@@ -58,6 +59,7 @@ import pl.edu.icm.visnow.engine.core.ProgressAgent;
 import pl.edu.icm.visnow.lib.types.VNRegularField;
 import pl.edu.icm.visnow.lib.utils.SwingInstancer;
 import pl.edu.icm.visnow.lib.basic.readers.ReadVisNowField.utils.FieldIOSchema;
+import pl.edu.icm.visnow.lib.basic.readers.ReadVisNowField.utils.IrregularFieldIOSchema;
 import pl.edu.icm.visnow.lib.templates.visualization.modules.OutFieldVisualizationModule;
 import pl.edu.icm.visnow.lib.types.VNIrregularField;
 import pl.edu.icm.visnow.system.main.VisNow;
@@ -204,10 +206,17 @@ public class ReadVisNowField extends OutFieldVisualizationModule
                     for (DataArray da : outField.getComponents())
                         da.recomputeStatistics(false);
                 if (outField instanceof IrregularField) {
+                    boolean oneBased = ((IrregularFieldIOSchema)schema).isOneBasedIndices();
                     outIrregularField = (IrregularField) outField;
-                    for (CellSet cs : outIrregularField.getCellSets())
-                        for (DataArray da : cs.getComponents())
-                            da.recomputeStatistics();
+                    for (CellSet  cellSet: outIrregularField.getCellSets()) {
+                        if (oneBased)
+                            for (CellArray cellArray : cellSet.getCellArrays()) 
+                                if (cellArray != null && cellArray.getNodes() != null)
+                                    for (int i = 0; i < cellArray.getNodes().length; i++) 
+                                        cellArray.getNodes()[i] -= 1;
+                            for (DataArray da : cellSet.getComponents())
+                                da.recomputeStatistics();
+                    }
                 }
 
             }
@@ -357,10 +366,17 @@ public class ReadVisNowField extends OutFieldVisualizationModule
             da.recomputeStatistics();
 
         if (outField instanceof IrregularField) {
+            boolean oneBased = ((IrregularFieldIOSchema)schema).isOneBasedIndices();
             IrregularField outIrregularField = (IrregularField) outField;
-            for (CellSet cs : outIrregularField.getCellSets())
-                for (DataArray da : cs.getComponents())
+            for (CellSet cellSet : outIrregularField.getCellSets()) {
+                if (oneBased)
+                    for (CellArray cellArray : cellSet.getCellArrays()) 
+                        if (cellArray != null && cellArray.getNodes() != null)
+                            for (int i = 0; i < cellArray.getNodes().length; i++) 
+                                cellArray.getNodes()[i] -= 1;
+                for (DataArray da : cellSet.getComponents())
                     da.recomputeStatistics();
+            }
         }
         return outField;
     }

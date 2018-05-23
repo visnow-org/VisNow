@@ -1,4 +1,4 @@
-//<editor-fold defaultstate="collapsed" desc=" COPYRIGHT AND LICENSE ">
+ //<editor-fold defaultstate="collapsed" desc=" COPYRIGHT AND LICENSE ">
 /* VisNow
  Copyright (C) 2006-2013 University of Warsaw, ICM
 
@@ -268,14 +268,6 @@ abstract public class HeaderParser
                 if (strings[0].startsWith("unit") && strings.length > 1)
                     unit = strings[1].trim();
                 
-//                if (strings[0].startsWith("out") && strings.length > 1) {
-//                    if (strings[1].startsWith("leave"))
-//                        dataOutsideRange = DataOutsideRangeAction.LEAVE;
-//                    if (strings[1].startsWith("cl"))
-//                        dataOutsideRange = DataOutsideRangeAction.CLAMP;
-//                    if (strings[1].startsWith("mask") || strings[1].startsWith("ign"))
-//                        dataOutsideRange = DataOutsideRangeAction.MASK_OUT;
-//                }
                     
                 if (strings[0].startsWith("type") && strings.length > 1) {
                     String val = strings[1].toLowerCase();
@@ -576,5 +568,16 @@ abstract public class HeaderParser
      */
     public boolean isRangesSet() {
         return rangesSet;
+    }
+    
+    public static void main(String[] args)
+    {
+        String line = ",, aqq, , , , , bqq";
+        Vector<String[]> res = new Vector<>();
+        splitLine(line, new Vector<String>(), res);
+        System.out.println("" + res.size());
+        for (String[] re : res) {
+            System.out.println(re[0] + ":");
+        }
     }
 }

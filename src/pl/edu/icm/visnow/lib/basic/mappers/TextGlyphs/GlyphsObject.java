@@ -84,7 +84,7 @@ public class GlyphsObject extends DataMappedGeometryObject
     private TextGlyphs parent = null;
 
     //TODO: this should be accessible by sth like params.getFormat().getDefaultValue() or parameters.getDefaultValue("format");
-    private String defaultTextFormat;
+    private String defaultTextFormat = Params.get_DEFAULT_FORMAT();
 
     public GlyphsObject()
     {
@@ -296,17 +296,17 @@ public class GlyphsObject extends DataMappedGeometryObject
         if (params.getThrComponent() >= 0)
             thresholdDataArray = inField.getComponent(params.getThrComponent());
         int maxNGlyphs = 1;
-        if (inField instanceof RegularField && !params.getSubsetParams().isRandom()) {
-            int[] subDims = params.getSubsetParams().getSubsetDims();
-            for (int i = 0; i < ((RegularField) inField).getDimNum(); i++)
-                maxNGlyphs *= subDims[i];
-        } else
-            maxNGlyphs = params.getSubsetParams().getSubsetSize();
+//        if (inField instanceof RegularField && !params.getSubsetParams().isRandom()) {
+//            int[] subDims = params.getSubsetParams().getSubsetDims();
+//            for (int i = 0; i < ((RegularField) inField).getDimNum(); i++)
+//                maxNGlyphs *= subDims[i];
+//        } else
+        maxNGlyphs = params.getSubsetParams().getSubsetSize();
         long[] gl = new long[maxNGlyphs];
         for (int i = 0; i < gl.length; i++)
             gl[i] = -1;
         nGlyphs = 0;
-        if (inField instanceof RegularField) {
+//        if (inField instanceof RegularField) {
 //            RegularField inRegularField = (RegularField) inField;
 //            if (inRegularField.getDims() == null)
 //                return;
@@ -344,14 +344,14 @@ public class GlyphsObject extends DataMappedGeometryObject
 //                        }
 //                    break;
 //            }
-        } else {
-            double t = (double)maxNGlyphs / inField.getNNodes();
-            for (long i = 0; i < inField.getNNodes(); i ++)
-                if (isValid(i) && Math.random() < t) {
-                    gl[nGlyphs] = i;
-                    nGlyphs += 1;
-                }
-        }
+//        } else {
+        double t = (double)maxNGlyphs / inField.getNNodes();
+        for (long i = 0; i < inField.getNNodes(); i ++)
+            if (isValid(i) && Math.random() < t) {
+                gl[nGlyphs] = i;
+                nGlyphs += 1;
+            }
+//        }
         if (nGlyphs > 10000)
         {
             VisNow.get().userMessageSend(parent, "object size", "Could not render " + nGlyphs + " text glyphs", Level.WARNING);

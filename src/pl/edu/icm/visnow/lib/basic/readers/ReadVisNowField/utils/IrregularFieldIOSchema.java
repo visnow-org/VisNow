@@ -52,11 +52,13 @@ public class IrregularFieldIOSchema extends FieldIOSchema
 {
 
     protected IrregularField irregularField;
+    protected boolean oneBasedIndices = false;
 
-    public IrregularFieldIOSchema(IrregularField field, File f, String url)
+    public IrregularFieldIOSchema(IrregularField field, File f, String url, boolean oneBasedIndices)
     {
         super(field, f, url);
         irregularField = field;
+        this.oneBasedIndices = oneBasedIndices;
     }
 
     protected Map<String, CellSetIOSchema> cellSetSchemas = new HashMap<String, CellSetIOSchema>();
@@ -72,4 +74,8 @@ public class IrregularFieldIOSchema extends FieldIOSchema
         return irregularField;
     }
 
+    public boolean isOneBasedIndices()
+    {
+        return oneBasedIndices;
+    }
 }

@@ -62,6 +62,9 @@ public class SubsetUI extends javax.swing.JPanel
     public SubsetUI()
     {
         initComponents();
+        spinnerPanel.setVisible(false);
+        randomButton.setVisible(false);
+        regularButton.setVisible(false);
         spinners = new JSpinner[]{iSpinner, jSpinner, kSpinner};
         spinnerLabels = new JLabel[]{iLabel, jLabel, kLabel};
     }
@@ -327,22 +330,22 @@ public class SubsetUI extends javax.swing.JPanel
     private void updateSpinners()
     {
         active = false;
-        int nDim = params.getSubsetDims().length;
-        for (int i = 0; i < 3; i++)
-            if (i < nDim)  {
-                spinners[i].setModel(
-                        new SpinnerNumberModel(params.getSubsetDims()[i],
-                                               params.getMinSubsetDims()[i],
-                                               params.getMaxSubsetDims()[i], 1));
-                spinners[i].setEnabled(true);
-                spinnerLabels[i].setEnabled(true);
-            }
-            else {
-                spinners[i].setEnabled(false);
-                spinnerLabels[i].setEnabled(false);
-        }
-
-        active = true;
+//        int nDim = params.getSubsetDims().length;
+//        for (int i = 0; i < 3; i++)
+//            if (i < nDim)  {
+//                spinners[i].setModel(
+//                        new SpinnerNumberModel(params.getSubsetDims()[i],
+//                                               params.getMinSubsetDims()[i],
+//                                               params.getMaxSubsetDims()[i], 1));
+//                spinners[i].setEnabled(true);
+//                spinnerLabels[i].setEnabled(true);
+//            }
+//            else {
+//                spinners[i].setEnabled(false);
+//                spinnerLabels[i].setEnabled(false);
+//        }
+//
+//        active = true;
     }
     
     public void updateFromParams()
@@ -350,9 +353,9 @@ public class SubsetUI extends javax.swing.JPanel
         if (params == null)
             return;
         active = false;
-        if (params.isRegularAvailable()) 
-            updateSpinners();
-        else 
+//        if (params.isRegularAvailable()) 
+//            updateSpinners();
+//        else 
             preferredSizeSlider.setAll(params.getMinSize(), 
                                        params.getMaxSize(), 
                                        params.getPreferredSize());

@@ -52,15 +52,23 @@ import static pl.edu.icm.visnow.lib.basic.filters.ComponentOperations.ComponentO
 public class VectorOperationsCore
 {
 
-    private Parameters params = null;
-    private Field inField = null;
+    protected Parameters params = null;
+    protected Field inField = null;
     protected Field outField = null;
-
+    protected long nData; 
+    
     public void setData(Field inField, Field outField, Parameters p)
     {
         this.inField = inField;
         this.outField = outField;
+        nData = outField.getNNodes(); 
         this.params = p;
+    }
+    
+    private void create3DComponents()
+    {
+        ArrayList<VectorComponent> components = params.get(VECTOR_COMPONENTS);
+        
     }
 
     void update()

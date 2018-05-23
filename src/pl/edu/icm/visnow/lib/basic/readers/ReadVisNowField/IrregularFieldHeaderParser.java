@@ -39,11 +39,14 @@
 //</editor-fold>
 package pl.edu.icm.visnow.lib.basic.readers.ReadVisNowField;
 
+import java.io.BufferedReader;
 import org.apache.log4j.Logger;
 import java.io.File;
 import java.io.IOException;
+import java.io.InputStreamReader;
 import java.io.LineNumberReader;
 import java.util.Vector;
+import java.util.logging.Level;
 import pl.edu.icm.jscic.CellArray;
 import pl.edu.icm.jscic.CellSet;
 import pl.edu.icm.jscic.IrregularField;
@@ -173,11 +176,12 @@ public class IrregularFieldHeaderParser extends HeaderParser
     public IrregularFieldIOSchema parseHeader()
     {
         IrregularFieldIOSchema schema = null;
+        boolean oneBased = false;
         Vector<String[]> res = new Vector<>();
         String name = "";
         try {
             line = nextLine();
-            int result = processLine(line, new String[]{"field", "name"},
+            int result = processLine(line, new String[]{"field", "name", "1-based"},
                                      new String[]{"c", "file"}, res);
             switch (result) {
                 case ACCEPTED:
@@ -203,7 +207,10 @@ public class IrregularFieldHeaderParser extends HeaderParser
                         } else if (strings[0].startsWith("valid") || strings[0].startsWith("mask")) {
                             LogicLargeArray mask = new LogicLargeArray(irregularField.getNNodes(), true);
                             irregularField.setCurrentMask(mask);
-                        } else  if (strings[0].startsWith("user:")) {
+                        } 
+                        else  if (strings[0].startsWith("1-based")) 
+                            oneBased = true;
+                        else  if (strings[0].startsWith("user:")) {
                             String[] userData = strings[0].substring(5).split(";");
                             for (int j = 0; j < userData.length; j++) {
                                 if (userData[j].startsWith("__"))
@@ -212,7 +219,6 @@ public class IrregularFieldHeaderParser extends HeaderParser
                                         userData[j] = stringsInLine[k];
                                     } catch (NumberFormatException e) {
                                     }
-
                             }
                             irregularField.setUserData(userData);
                         }
@@ -234,7 +240,7 @@ public class IrregularFieldHeaderParser extends HeaderParser
                 outputError("no nodes count specified ", fileName, r.getLineNumber(), null);
                 return null;
             }
-            schema = new IrregularFieldIOSchema(irregularField, headerFile, fileName);
+            schema = new IrregularFieldIOSchema(irregularField, headerFile, fileName, oneBased);
             line = nextLine();
             if (processLine(line, new String[]{"time"}, new String[]{"c"}, res) == ACCEPTED) {
                 if (res.get(0).length == 3 && res.get(0)[0].startsWith("time") && res.get(0)[1].startsWith("unit"))
@@ -312,10 +318,11 @@ public class IrregularFieldHeaderParser extends HeaderParser
                 tNames.add(cellSet.getName());
 
             String[] specialNames = new String[]{"skip", "stride", "sep", "tile", "timestep", "repeat"};
-            names = new String[tNames.size() + specialNames.length];
+            names = new String[tNames.size() + specialNames.length + 1];
             for (int i = 0; i < tNames.size(); i++)
                 names[i] = tNames.get(i);
             System.arraycopy(specialNames, 0, names, tNames.size(), specialNames.length);
+            names[names.length - 1] = "";
             types = new DataArrayType[tTypes.size()];
             for (int i = 0; i < types.length; i++)
                 types[i] = tTypes.get(i);
@@ -323,8 +330,6 @@ public class IrregularFieldHeaderParser extends HeaderParser
             for (int i = 0; i < vlens.length; i++)
                 vlens[i] = tVlens.get(i);
             DataFileSchema dataFileSchema;
-            //         for (int i = 0; i < names.length; i++)
-            //            LOGGER.info(names[i]);
             file_loop:
             while ((dataFileSchema = parseFileEntry()) != null)
                 schema.addFileSchema(dataFileSchema);
@@ -384,6 +389,8 @@ public class IrregularFieldHeaderParser extends HeaderParser
             }
         }
         String elementName = keyData[0];
+        if (elementName.isEmpty())
+            return cOffset + 1;
         for (int i = 0; i < irregularField.getNComponents(); i++)
             if (elementName.equalsIgnoreCase(irregularField.getComponent(i).getName())) {
                 DataArray da = irregularField.getComponent(i);
@@ -478,21 +485,4 @@ public class IrregularFieldHeaderParser extends HeaderParser
         return cOffset;
     }
 
-    public static void main(String[] args)
-    {
-        boolean[] x = new boolean[]{true,false,true,false};
-        LogicLargeArray xx = new LogicLargeArray(x);
-        LOGGER.info("");
-//        FileErrorFrame errorFrame = new FileErrorFrame();
-//        try {
-//            BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
-//            LOGGER.info("Enter path");
-//            String fName = br.readLine();
-//            Parser parser = new Parser(fName, false, errorFrame);
-//            IrregularFieldIOSchema schema = (IrregularFieldIOSchema) parser.parseFieldHeader();
-//            LOGGER.info("" + schema);
-//        } catch (IOException ex) {
-//            Logger.getLogger(IrregularFieldHeaderParser.class.getName()).log(Level.SEVERE, null, ex);
-//        }
-    }
 }
