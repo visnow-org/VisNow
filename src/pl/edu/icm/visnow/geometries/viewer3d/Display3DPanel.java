@@ -98,6 +98,7 @@ import pl.edu.icm.visnow.geometries.viewer3d.MoviesManager.CameraWindowCloseList
 import pl.edu.icm.visnow.geometries.viewer3d.MoviesManager.MovieFrame;
 import pl.edu.icm.visnow.geometries.viewer3d.MoviesManager.MoviesManager;
 import pl.edu.icm.visnow.geometries.viewer3d.MoviesManager.TransformCameraGroup;
+import pl.edu.icm.visnow.lib.utils.SwingInstancer;
 
 
 /**
@@ -2180,7 +2181,7 @@ public class Display3DPanel
             pg = (OpenBranchGroup) tg.getParent();
             ppg = (OpenBranchGroup) pg.getParent();
             LocalToWindow ltw = new LocalToWindow(tg.getChild(0), canvas);
-            ltw.update();
+            //ltw.update();
             tr = ltw.getLocalToVworld();
             float[] t = new float[16];
             tr.get(t);
@@ -2207,7 +2208,7 @@ public class Display3DPanel
                 return;
             System.out.println("end:    " + externScale + "*" + mouseScale);
             LocalToWindow ltw = new LocalToWindow(tg.getChild(0), canvas);
-            ltw.update();
+            //ltw.update();
             tr = ltw.getLocalToVworld();
             Matrix4f trMatrix = new Matrix4f();
             tr.get(trMatrix);
@@ -2420,7 +2421,12 @@ public class Display3DPanel
         try {
             canvas.stopRenderer();
             Thread.sleep(200);
-            remove(canvas);
+            SwingInstancer.swingRunLater(new Runnable() {
+                @Override
+                public void run() {            
+                    remove(canvas);
+                }
+            });
             Thread.sleep(200);
             rootObject.clearAllGeometry();
             Thread.sleep(200);

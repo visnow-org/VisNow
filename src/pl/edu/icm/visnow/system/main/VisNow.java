@@ -1110,45 +1110,17 @@ public class VisNow {
         try {
             Class cl = Class.forName("javax.media.j3d.VirtualUniverse");
             VisNowJava3DInit.initJava3D(debug, LOGGER);
-            persistJava3DState(true);
         } catch (HeadlessException ex) {
             LOGGER.fatal("ERROR: cannot initialize display!", ex);
             System.exit(1);
-        } catch (VisNowJava3DInit.Java3DVersionException ex) {
-            boolean oldState = readJava3DPersistedState();
-            if (oldState) {
-                LOGGER.fatal("ERROR: Java3D version " + ex.getVersion() + " is not supported. Minimum version is 1.5.2! Please refer to VisNow documentation.\nNOTE: Please note that VisNow was already running properly with Java3D on this machine.\nThis might mean that some external changes have been made to your Java3D installation.\nTry reinstalling Java3D or rerun VisNow installer.");
-                try {
-                    JOptionPane.showMessageDialog(null, "ERROR!\n\nJava3D version " + ex.getVersion() + " is not supported.\nMinimum version is 1.5.2!\n\nPlease refer to VisNow documentation.\n\n\n\nNOTE: Please note that VisNow was already running properly with Java3D on this machine.\nThis might mean that some external changes have been made to your Java3D installation.\nTry reinstalling Java3D or rerun VisNow installer.", "Java3D version error", JOptionPane.ERROR_MESSAGE);
-                } catch (HeadlessException hex) {
-                }
-            } else {
-                LOGGER.fatal("ERROR: Java3D version " + ex.getVersion() + " is not supported. Minimum version is 1.5.2! Please refer to VisNow documentation.");
-                try {
-                    JOptionPane.showMessageDialog(null, "ERROR!\n\nJava3D version " + ex.getVersion() + " is not supported.\nMinimum version is 1.5.2!\n\nPlease refer to VisNow documentation.\n\n", "Java3D version error", JOptionPane.ERROR_MESSAGE);
-                } catch (HeadlessException hex) {
-                }
-            }
-            System.exit(1);
         } catch (Exception ex) {
-            boolean oldState = readJava3DPersistedState();
-            if (oldState) {
-                LOGGER.fatal("ERROR: cannot initialize Java3D library!\nNOTE: Please note that VisNow was already running properly with Java3D on this machine.\nThis might mean that some external changes have been made to your Java3D installation.\nTry reinstalling Java3D or rerun VisNow installer.", ex);
-                try {
-                    JOptionPane.showMessageDialog(null, "ERROR!\n\nCannot initialize Java3D library.\n\nPlease refer to VisNow documentation\nor contact your system adminstrator.\n\n\n\nNOTE: Please note that VisNow was already running properly with Java3D on this machine.\nThis might mean that some external changes have been made to your Java3D installation.\nTry reinstalling Java3D or rerun VisNow installer.", "Java3D error", JOptionPane.ERROR_MESSAGE);
-                } catch (HeadlessException hex) {
-                }
-            } else {
-                LOGGER.fatal("ERROR: cannot initialize Java3D library!");
-                try {
-                    JOptionPane.showMessageDialog(null, "ERROR!\n\nCannot initialize Java3D library.\n\nPlease refer to VisNow documentation\nor contact your system adminstrator.\n\n", "Java3D error", JOptionPane.ERROR_MESSAGE);
-                } catch (HeadlessException hex) {
-                }
+            LOGGER.fatal("ERROR: cannot initialize Java3D library!");
+            try {
+                JOptionPane.showMessageDialog(null, "ERROR!\n\nCannot initialize Java3D library.\n\n", "Java3D error", JOptionPane.ERROR_MESSAGE);
+            } catch (HeadlessException hex) {
             }
             System.exit(1);
         }
-//        LOGGER.info("OK");
-//        LOGGER.info("");
     }
 
     /**
@@ -1189,45 +1161,6 @@ public class VisNow {
             }
         }
         return file;
-    }
-
-    private static void persistJava3DState(boolean state) {
-        File file = new File(new File(System.getProperty("user.home")) + File.separator + ".visnow");
-        if (!file.exists()) {
-            file.mkdir();
-        }
-        file = new File(file.getPath() + File.separator + VisNow.CONFIG_VERSION);
-        if (!file.exists()) {
-            file.mkdir();
-        }
-        file = new File(file.getPath() + File.separator + "j3dinit");
-
-        try {
-            BufferedWriter out = new BufferedWriter(new FileWriter(file));
-            out.write("" + state + "\n");
-            out.close();
-        } catch (IOException ex) {
-        }
-    }
-
-    private static boolean readJava3DPersistedState() {
-        File file = new File(new File(System.getProperty("user.home")) + File.separator + ".visnow" + File.separator + VisNow.CONFIG_VERSION + File.separator + "j3dinit");
-        if (!file.exists()) {
-            return false;
-        }
-
-        try {
-            BufferedReader in = new BufferedReader(new FileReader(file));
-            String state = in.readLine();
-            if ("true".equals(state)) {
-                return true;
-            }
-            return false;
-        } catch (FileNotFoundException ex) {
-            return false;
-        } catch (IOException ex) {
-            return false;
-        }
     }
 
     //</editor-fold>
