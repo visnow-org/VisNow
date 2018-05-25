@@ -43,6 +43,7 @@ import pl.edu.icm.visnow.engine.core.ParameterType;
 import pl.edu.icm.visnow.engine.core.Parameters;
 import pl.edu.icm.visnow.geometries.parameters.FontParams;
 import static org.apache.commons.math3.util.FastMath.*;
+import pl.edu.icm.visnow.engine.core.ParameterChangeListener;
 import pl.edu.icm.visnow.lib.gui.FieldBasedUI.SubsetGUI.SubsetParams;
 
 /**
@@ -57,7 +58,7 @@ public class Params extends Parameters
     public static final int COORDS_CHANGED = 1;
     protected static String DEFAULT_FORMAT = "%4.1f";
     protected int change = 0;
-    protected SubsetParams subsetParams = new SubsetParams(10, 1000, true);
+    protected SubsetParams subsetParams = new SubsetParams(1, 1000, true);
     protected FontParams fontParams = new FontParams();
     protected static ParameterEgg[] eggs = new ParameterEgg[]{
         new ParameterEgg<Integer>("component", ParameterType.dependent, 0),
@@ -72,11 +73,20 @@ public class Params extends Parameters
         fontParams.setThreeDimensional(true);
         fontParams.addChangeListener(new ChangeListener()
         {
-
             @Override
             public void stateChanged(ChangeEvent e)
             {
                 change = GLYPHS_CHANGED;
+                fireStateChanged();
+            }
+        });
+        subsetParams.addParameterChangelistener(
+                new ParameterChangeListener()
+                {
+            @Override
+            public void parameterChanged(String name)
+            {
+                change = COUNT_CHANGED;
                 fireStateChanged();
             }
         });
@@ -164,11 +174,6 @@ public class Params extends Parameters
     public SubsetParams getSubsetParams()
     {
         return subsetParams;
-    }
-
-    public void setSubsetParams(SubsetParams subsetParams)
-    {
-        this.subsetParams = subsetParams;
     }
 
 }

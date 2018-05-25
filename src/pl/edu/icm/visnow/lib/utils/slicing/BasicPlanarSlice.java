@@ -264,7 +264,7 @@ public class BasicPlanarSlice  extends Probe {
     }
     
      
-    protected IrregularField rhalfPlanerClip(IrregularField irregularInField, boolean splitU, boolean fromAbove) 
+    protected IrregularField halfPlaneClip(IrregularField irregularInField, boolean splitU, boolean fromAbove) 
     {
         IrregularFieldSplitter splitter =  new IrregularFieldSplitter(irregularInField, BELOW);
         float[] crds = irregularInField.getCoords(0).getData();
@@ -291,14 +291,14 @@ public class BasicPlanarSlice  extends Probe {
             for (int iCell = 0; iCell < ca.getNCells(); iCell++) {
                 for (int l = 0; l < nCellNodes; l++) {
                     cellNodes[l] = m = nodes[nCellNodes * iCell + l];
-                    float v = 0;
+                    float u = 0, v = 0;
                     if (splitU) {
                         for (int i = 0; i < 3; i++) 
-                            v += (crds[3 * m + i] - center[i]) * planeU[i];
+                            u += (crds[3 * m + i] - center[i]) * planeU[i];
                         if (fromAbove)
-                            vals[l] = v - glyphParams.getuScale();
+                            vals[l] = u - glyphParams.getuScale();
                         else
-                            vals[l] = -v - glyphParams.getuScale();
+                            vals[l] = -u - glyphParams.getuScale();
                     }
                     else {
                         for (int i = 0; i < 3; i++) 
@@ -316,7 +316,7 @@ public class BasicPlanarSlice  extends Probe {
                 splitter.processCell(cellNodes, vals, 0);
             }
         }
-        return null;
+        return splitter.createOutField(glyphParams.getW(), fastMode);
     }
    
         

@@ -5,7 +5,8 @@
 	<title>VN field file format</title>
 	<meta name="generator" content="LibreOffice 6.0.3.2 (Linux)"/>
 	<meta name="created" content="00:00:00"/>
-	<meta name="changed" content="2018-05-23T19:56:40.352993251"/>
+	<meta name="changed" content="2018-05-24T19:52:39.997508581"/>
+	<meta name="created" content="00:00:00">
 	<meta name="created" content="00:00:00">
 	<style type="text/css">
 		p { margin-bottom: 0.05in; color: #000000; line-height: 100% }
@@ -342,7 +343,7 @@ contained in the file section).</p>
 <br/>
 
 </p>
-<p class="western"><b>Data format</b><b> section </b><span style="font-weight: normal">syntax
+<p class="western"><b>Data format</b> <b>section </b><span style="font-weight: normal">syntax
 depends on the file type and will be discussed in subsequent sections
 of the document</span></p>
 <p class="western"><br/>
@@ -410,11 +411,12 @@ of the document</span></p>
 <p class="western"></p>
 </ul>
 <p class="western"><b>skip section description:</b></p>
-<p class="western"><tt class="western"><span style="font-variant: normal"><span style="font-style: normal"><b>skip</b></span></span></tt><tt class="western"><span style="font-variant: normal"><span style="font-style: normal"><span style="font-weight: normal">
-</span></span></span></tt><tt class="western"><span style="font-variant: normal"><i><span style="font-weight: normal">skip</span></i></span></tt><tt class="western"><span style="font-variant: normal"><span style="font-style: normal"><span style="font-weight: normal">
-</span></span></span></tt><tt class="western"><span style="font-variant: normal"><span style="font-style: normal"><span style="font-weight: normal">causes
-the next </span></span></span></tt><tt class="western"><span style="font-variant: normal"><i><span style="font-weight: normal">skip</span></i></span></tt><tt class="western"><span style="font-variant: normal"><span style="font-style: normal"><span style="font-weight: normal">
-bytes from the current file position to be skipped</span></span></span></tt></p>
+<p class="western"><tt class="western"><span style="font-variant: normal"><span style="font-style: normal"><b>skip</b></span></span></tt><tt class="western"><span style="font-variant: normal">
+</span></tt><tt class="western"><span style="font-variant: normal"><i><span style="font-weight: normal">skip</span></i></span></tt><tt class="western"><span style="font-variant: normal">
+</span></tt><tt class="western"><span style="font-variant: normal"><span style="font-style: normal"><span style="font-weight: normal">causes
+the next </span></span></span></tt><tt class="western"><span style="font-variant: normal"><i><span style="font-weight: normal">skip</span></i></span></tt><tt class="western"><span style="font-variant: normal">
+</span></tt><tt class="western"><span style="font-variant: normal"><span style="font-style: normal"><span style="font-weight: normal">bytes
+from the current file position to be skipped</span></span></span></tt></p>
 <h4 class="western" style="font-variant: normal; font-style: normal"><b>Example:</b></h4>
 <p class="western"><tt class="western"><span style="font-variant: normal"><font color="#000000"><span style="font-style: normal"><span style="font-weight: normal">file
 ../data/test.bin binary l, </span></span></font></span></tt>
@@ -724,7 +726,8 @@ column file:</b></font></p>
 <p class="western"><i><span style="font-weight: normal">column
 	</span></i><span style="font-variant: normal"><span style="font-style: normal"><span style="font-weight: normal">indicates
 	the column holding the data (column numbers start from 0)</span></span></span></p>
-	<p class="western"></p>
+	<li/>
+<p class="western"></p>
 </ul>
 <p class="western"><b>skip section description:</b></p>
 <p class="western"><tt class="western"><font color="#000000"><span style="font-weight: normal">[</span></font></tt><tt class="western"><font color="#000000"><b>skip</b></font></tt><tt class="western"><font color="#000000">
@@ -757,14 +760,77 @@ the first line matching the regular expression regexp.</span></span></font></fon
 <br/>
 
 </p>
+<p class="western"><b>Record descriptions</b></p>
+<p class="western" style="font-weight: normal">A record is a line in
+the case of ASCII column file, a sequence of <i>record_length </i><span style="font-style: normal">
+tokens from an ASCII continuous file.</span></p>
+<p class="western" style="font-weight: normal">Within a data section,
+a record <span style="font-style: normal">is described as a sequence
+of </span><span style="font-style: normal">items</span><span style="font-style: normal">
+separated by commas (or commas followed by spaces). A</span><span style="font-style: normal">n
+item</span><span style="font-style: normal"> can be:</span></p>
+<ul>
+	<li/>
+<p class="western" style="font-weight: normal"><span style="font-style: normal">field
+	component name</span></p>
+	<li/>
+<p class="western" style="font-weight: normal"><span style="font-style: normal">field
+	component name and coordinate number in the case of a vector
+	component</span></p>
+	<li/>
+<p class="western"><b><span style="font-style: normal">coord</span></b><span style="font-style: normal"><span style="font-weight: normal">inates
+	</span></span>
+	</p>
+	<li/>
+<p class="western"><b><span style="font-style: normal">coord</span></b><span style="font-style: normal"><span style="font-weight: normal">inate
+	 and coordinate number</span></span></p>
+	<li/>
+<p class="western"><b><span style="font-style: normal">mask</span></b></p>
+	<li/>
+<p class="western"><span style="font-style: normal"><span style="font-weight: normal">empty,
+	indicating that the corresponding token read in from the record will
+	be skipped</span></span></p>
+</ul>
+<p class="western"><b><span style="font-style: normal">Examples</span></b><span style="font-style: normal"><span style="font-weight: normal">:</span></span></p>
+<p class="western"><br/>
+<br/>
+
+</p>
+<p class="western"><font face="Liberation Mono, monospace"><span style="font-style: normal"><span style="font-weight: normal">,
+coords, name,,radius,,,   applied to the line</span></span></font></p>
+<p class="western"><font face="Liberation Mono, monospace"><span style="font-style: normal"><span style="font-weight: normal">25
+ 1.3456 20.4329 15.3458 ALA14 34 4.4561 567.321 1.1 alanine</span></span></font></p>
+<p class="western"><font face="Liberation Sans, sans-serif"><span style="font-style: normal"><span style="font-weight: normal">will
+assign {1.3456, 20.4329, 15.3458} to the coordinates ALA14 to the
+name component and 4.4561 to the radius component at the current
+index </span></span><span style="font-style: normal"><span style="font-weight: normal">ignoring</span></span><span style="font-style: normal"><span style="font-weight: normal">
+remaining record items. </span></span><span style="font-style: normal"><span style="font-weight: normal">Record
+length will be set to 8 in the case of </span></span><span style="font-style: normal"><span style="font-weight: normal">an
+ASCII continuous file.</span></span></font></p>
+<p class="western"><br/>
+<br/>
+
+</p>
+<p class="western"><font face="Liberation Mono, monospace"><span style="font-style: normal"><span style="font-weight: normal">,
+</span></span><span style="font-style: normal"><span style="font-weight: normal">coord.0,
+v.0, coord.1, v.1, coord.2, v.2, t  </span></span><span style="font-style: normal"><span style="font-weight: normal">applied
+to the line</span></span></font></p>
+<p class="western"><font face="Liberation Mono, monospace"><span style="font-style: normal"><span style="font-weight: normal">1
+</span></span><span style="font-style: normal"><span style="font-weight: normal">1.23
+2.34 3.45 4.56 5.67 6.78 9.99 </span></span></font>
+</p>
+<p class="western"><font face="Liberation Sans, sans-serif"><span style="font-style: normal"><span style="font-weight: normal">will
+assign {1.23, 3.45, 5.67} to coordinates, {2.34, 4.56, 6.78} to v and
+9.99 to the t component skipping the first item (1). </span></span></font>
+</p>
 <h4 class="western" style="font-variant: normal; font-style: normal"><b>Example:</b></h4>
 <p class="western"><tt class="western"><span style="font-variant: normal"><font color="#000000"><span style="font-style: normal"><span style="font-weight: normal">file
 ../data/test.txt column, separator &quot;,&quot;</span></span></font></span></tt></p>
 <p class="western"><tt class="western"><span style="font-variant: normal"><font color="#000000"><span style="font-style: normal"><span style="font-weight: normal">skip
 10, </span></span></font></span></tt>
 </p>
-<p class="western"><tt class="western"><span style="font-variant: normal"><font color="#000000"><span style="font-style: normal"><span style="font-weight: normal">mask
-0, v.0 1, v.1 2, v.2 3</span></span></font></span></tt></p>
+<p class="western"><tt class="western"><span style="font-variant: normal"><font color="#000000"><span style="font-style: normal"><span style="font-weight: normal">mask,
+v</span></span></font></span></tt></p>
 <p class="western"><tt class="western"><span style="font-variant: normal"><font color="#000000"><span style="font-style: normal"><span style="font-weight: normal">skip
 including “temperature”</span></span></font></span></tt></p>
 <p class="western"><tt class="western"><span style="font-variant: normal"><font color="#000000"><span style="font-style: normal"><span style="font-weight: normal">temperature
@@ -780,38 +846,6 @@ the first column and begins after the line containing the word
 <br/>
 
 </p>
-<p class="western"><br/>
-<br/>
-
-</p>
-<p class="western" style="font-variant: normal; font-style: normal"><b>Simplifications:</b></p>
-<ul>
-	<li/>
-<p class="western" style="font-variant: normal; font-style: normal; font-weight: normal">
-	if the first item is read from the column 0 or if the i-th item is
-	next to the column of i-1-th item then this column number can be
-	omitted</p>
-	<li/>
-<p class="western"><span style="font-variant: normal"><span style="font-style: normal"><span style="font-weight: normal">if
-	all coordinates of a component occupy a continuous sequence, one can
-	write simply </span></span></span><i><span style="font-weight: normal">component</span></i>
-	<span style="font-variant: normal"><span style="font-style: normal"><span style="font-weight: normal">[</span></span></span><i><span style="font-weight: normal">column</span></i><span style="font-variant: normal"><span style="font-style: normal"><span style="font-weight: normal">];
-	</span></span></span>
-	</p>
-	<p class="western" style="font-variant: normal; font-style: normal; font-weight: normal">
-	Therefore, our example can be abbreviated to</p>
-	<p class="western"><tt class="western"><span style="font-variant: normal"><font color="#000000"><span style="font-style: normal"><span style="font-weight: normal">file
-	../data/test.bin col,  separator &quot;,&quot;</span></span></font></span></tt></p>
-	<p class="western"><tt class="western"><span style="font-variant: normal"><font color="#000000"><span style="font-style: normal"><span style="font-weight: normal">skip
-	10 </span></span></font></span></tt>
-	</p>
-	<p class="western"><tt class="western"><span style="font-variant: normal"><font color="#000000"><span style="font-style: normal"><span style="font-weight: normal">mask,
-	velocity</span></span></font></span></tt></p>
-	<li/>
-<p class="western"><tt class="western"><span style="font-variant: normal"><font color="#000000"><span style="font-style: normal"><span style="font-weight: normal">skip
-	including “temperature”</span></span></font></span></tt></p>
-	<p class="western"><tt class="western"><span style="font-variant: normal"><font color="#000000"><span style="font-style: normal"><span style="font-weight: normal">temperature</span></span></font></span></tt></p>
-</ul>
 <p class="western"><br/>
 <br/>
 
@@ -903,142 +937,62 @@ separator</span></i></font></font></tt><tt class="western"><span style="font-var
 <p class="western" style="margin-bottom: 0in; line-height: 100%"><br/>
 
 </p>
-<p class="western" style="margin-bottom: 0in; line-height: 100%"><b>skip
-section </b><span style="font-weight: normal">is defined as in the
-case of the ordinary ascii column file</span></p>
-<p class="western">No line structure is assumed – data are read
-continuously from the file. If no separator string is given, data
-items are separated by any combination of white characters (spaces,
-tabs and newlines)</p>
-<ul>
-	<li/>
-<p class="western"><i><span style="font-weight: normal">name
-	</span></i><span style="font-variant: normal"><span style="font-style: normal"><span style="font-weight: normal">is
-	a valid file pathname (either absolute or relative to the field file
-	directory)</span></span></span></p>
-	<li/>
-<p class="western"><i><span style="font-weight: normal">skip
-	</span></i><span style="font-variant: normal"><span style="font-style: normal"><span style="font-weight: normal">is
-	the number of </span></span></span><span style="font-variant: normal"><span style="font-style: normal"><u><span style="font-weight: normal">items</span></u></span></span>
-	<span style="font-variant: normal"><span style="font-style: normal"><span style="font-weight: normal">from
-	the beginning of the file to be skipped (this is different from the
-	ascii column type input where skip denotes the number of lines to be
-	skipped)</span></span></span></p>
-	<li/>
-<p class="western"><span style="font-variant: normal"><span style="font-style: normal"><span style="font-weight: normal">the
-	line </span></span></span><span style="font-variant: normal"><font face="Liberation Mono, monospace"><span style="font-style: normal"><span style="font-weight: normal">skip
-	to ”</span></span></font></span><font face="Liberation Mono, monospace"><i><span style="font-weight: normal">regexp</span></i></font>”
-	<span style="font-variant: normal"><span style="font-style: normal"><span style="font-weight: normal">causes
-	the module to skip all the data until a line matching the regular
-	expression regexp will be found; the file pointer will be positioned
-	at the beginning of the matching line</span></span></span></p>
-	<li/>
-<p class="western"><span style="font-variant: normal"><span style="font-style: normal"><span style="font-weight: normal">the
-	line </span></span></span><span style="font-variant: normal"><font face="Liberation Mono, monospace"><span style="font-style: normal"><span style="font-weight: normal">skip
-	including ”</span></span></font></span><font face="Liberation Mono, monospace"><i><span style="font-weight: normal">regexp</span></i></font>”
-	<span style="font-variant: normal"><span style="font-style: normal"><span style="font-weight: normal">causes
-	the module to skip all the data until a line matching the regular
-	expression regexp will be found; the file pointer will be positioned
-	after the matching line</span></span></span></p>
-	<li/>
-<p class="western"><font color="#000000"><i><span style="font-weight: normal">component
-	</span></i></font><span style="font-variant: normal"><font color="#000000"><span style="font-style: normal"><span style="font-weight: normal">is
-	the name of currently read component, </span></span></font></span><tt class="western"><span style="font-variant: normal"><font color="#000000"><span style="font-style: normal"><b>coords</b></span></font></span></tt><tt class="western"><font color="#000000">
-	</font></tt><span style="font-variant: normal"><font color="#000000"><span style="font-style: normal"><span style="font-weight: normal">when
-	coordinates are read in or</span></span></font></span><tt class="western"><font color="#000000">
-	</font></tt><tt class="western"><span style="font-variant: normal"><font color="#000000"><span style="font-style: normal"><b>mask</b></span></font></span></tt><tt class="western"><font color="#000000">
-	</font></tt><span style="font-variant: normal"><font color="#000000"><span style="font-style: normal"><span style="font-weight: normal">when
-	the node validity mask is read</span></span></font></span></p>
-	<li/>
-<p class="western"><span style="font-variant: normal"><span style="font-style: normal"><span style="font-weight: normal">in
-	the case when the component is not scalar (veclen &gt; 1) </span></span></span><i><span style="font-weight: normal">coordinate
-	</span></i><span style="font-variant: normal"><span style="font-style: normal"><span style="font-weight: normal">is
-	a number of currently read coordinate of the component</span></span></span></p>
-	<li/>
-<p class="western"><i><span style="font-weight: normal">stride
-	</span></i><span style="font-variant: normal"><span style="font-style: normal"><span style="font-weight: normal">is
-	the number of items form the beginning of data for i-th node to the
-	beginning of data for the node i+1</span></span></span></p>
-	<li/>
-<p class="western"><i><span style="font-weight: normal">separator_string
-	</span></i><span style="font-variant: normal"><span style="font-style: normal"><span style="font-weight: normal">is
-	a string containing non-blank characters that can be used to
-	separate the data items</span></span></span></p>
-	<li/>
-<p class="western"><tt class="western"><span style="font-variant: normal"><font color="#000000"><span style="font-style: normal"><b>len</b></span></font></span></tt><tt class="western"><span style="font-variant: normal"><font color="#000000"><span style="font-style: normal"><span style="font-weight: normal">gth</span></span></font></span></tt><font color="#000000">
-	</font><font color="#000000"><i><span style="font-weight: normal">length</span></i></font><font color="#000000">
-	</font><span style="font-variant: normal"><font color="#000000"><span style="font-style: normal"><span style="font-weight: normal">can
-	be used when all data entries are of the same length and there are
-	no separators</span></span></font></span></p>
-	<li/>
-<p class="western"><tt class="western"><font color="#000000"><font face="Liberation Sans, sans-serif"><i><span style="font-weight: normal">x0:x1
-	</span></i></font></font></tt><tt class="western"><span style="font-variant: normal"><font color="#000000"><font face="Liberation Sans, sans-serif"><span style="font-style: normal"><span style="font-weight: normal">[</span></span></font></font></span></tt><tt class="western"><font color="#000000"><font face="Liberation Sans, sans-serif"><i><span style="font-weight: normal">y0:y1
-	</span></i></font></font></tt><tt class="western"><span style="font-variant: normal"><font color="#000000"><font face="Liberation Sans, sans-serif"><span style="font-style: normal"><span style="font-weight: normal">[</span></span></font></font></span></tt><tt class="western"><font color="#000000"><font face="Liberation Sans, sans-serif"><i><span style="font-weight: normal">z0:z1</span></i></font></font></tt><tt class="western"><span style="font-variant: normal"><font color="#000000"><font face="Liberation Sans, sans-serif"><span style="font-style: normal"><span style="font-weight: normal">]]</span></span></font></font></span></tt><tt class="western"><font color="#000000">
-	</font></tt><tt class="western"><span style="font-variant: normal"><font color="#000000"><font face="Liberation Sans, sans-serif"><span style="font-style: normal"><span style="font-weight: normal">are
-	boundaries of the tile to be read in from the current file section</span></span></font></font></span></tt></p>
-</ul>
+<p class="western" style="margin-bottom: 0in; line-height: 100%"><b>section</b><b>s</b><b>
+</b><span style="font-weight: normal">are </span><span style="font-weight: normal">defined
+as in the case of the ordinary ascii column file</span></p>
+<p class="western" style="margin-bottom: 0in; line-height: 100%"><br/>
+
+</p>
+<p class="western">No line structure is assumed within a section –
+data are read continuously from the file and a single record length
+is taken from the record description.</p>
 <p class="western" style="font-variant: normal; font-style: normal"><b>Example:</b></p>
 <p class="western" style="font-variant: normal; font-style: normal"><b>1:</b></p>
 <p class="western"><tt class="western"><span style="font-variant: normal"><font color="#000000"><span style="font-style: normal"><span style="font-weight: normal">file
 ../data/test.txt ascii </span></span></font></span></tt>
 </p>
 <p class="western"><tt class="western"><span style="font-variant: normal"><font color="#000000"><span style="font-style: normal"><span style="font-weight: normal">skip
-1, stride 5, pressure 0, v.0 1, v.1 2, v.2 3</span></span></font></span></tt></p>
+1</span></span></font></span></tt></p>
+<p class="western"><tt class="western"><span style="font-variant: normal"><font color="#000000"><span style="font-style: normal"><span style="font-weight: normal">pressure,
+</span></span></font></span></tt><tt class="western"><span style="font-variant: normal"><font color="#000000"><span style="font-style: normal"><span style="font-weight: normal">v,
+</span></span></font></span></tt>
+</p>
 <p class="western"><tt class="western"><span style="font-variant: normal"><font color="#000000"><span style="font-style: normal"><span style="font-weight: normal">skip
-1, stride 1, temperature 0</span></span></font></span></tt></p>
+1</span></span></font></span></tt></p>
+<p class="western"><tt class="western"><span style="font-variant: normal"><font color="#000000"><span style="font-style: normal"><span style="font-weight: normal">temperature</span></span></font></span></tt></p>
 <p class="western" style="font-variant: normal; font-style: normal; font-weight: normal">
 will describe a file with one header line followed by 5-element
 groups with pressure[i] at the first item followed by three float
 coordinates of the velocity components and one unread item at the
 i-th node for i = 0,...,dim0*dim1*dim2-1. The next section of the
-file starts with one header line and contains only temperature data.</p>
-<p class="western" style="font-variant: normal; font-style: normal"><b>2.</b></p>
-<p class="western"><tt class="western"><span style="font-variant: normal"><font color="#000000"><span style="font-style: normal"><span style="font-weight: normal">file
-../data/test.txt ascii, len 1 </span></span></font></span></tt>
-</p>
-<p class="western"><tt class="western"><span style="font-variant: normal"><font color="#000000"><span style="font-style: normal"><span style="font-weight: normal">skip
-1, stride 1, mask</span></span></font></span></tt></p>
+file starts with one header line and contains only temperature data:</p>
 <p class="western" style="font-variant: normal; font-style: normal; font-weight: normal">
-will describe a file with one header line followed by mask data, one
-character per node e.g.</p>
-<p class="western"><tt class="western"><span style="font-variant: normal"><font color="#000000"><span style="font-style: normal"><span style="font-weight: normal">Mask</span></span></font></span></tt></p>
-<p class="western"><tt class="western"><span style="font-variant: normal"><font color="#000000"><span style="font-style: normal"><span style="font-weight: normal">00011111100111111</span></span></font></span></tt></p>
-<p class="western"><tt class="western"><span style="font-variant: normal"><font color="#000000"><span style="font-style: normal"><span style="font-weight: normal">00111111111111110</span></span></font></span></tt></p>
-<p class="western"><tt class="western"><span style="font-variant: normal"><font color="#000000"><span style="font-style: normal"><span style="font-weight: normal">00011111111111101</span></span></font></span></tt></p>
-<p class="western"><tt class="western"><span style="font-variant: normal"><font color="#000000"><span style="font-style: normal"><span style="font-weight: normal">...</span></span></font></span></tt></p>
+<br/>
+<br/>
+
+</p>
+<p class="western" style="font-variant: normal; font-style: normal; font-weight: normal">
+<font face="Liberation Mono, monospace">p         v</font></p>
+<p class="western" style="font-variant: normal; font-style: normal; font-weight: normal">
+<font face="Liberation Mono, monospace">1.1 1.0 2.0 3.0 9.0 2.2 4.0
+5.0 6.0 99</font></p>
+<p class="western" style="font-variant: normal; font-style: normal; font-weight: normal">
+…</p>
+<p class="western" style="font-variant: normal; font-style: normal; font-weight: normal">
+<font face="Liberation Mono, monospace">t</font></p>
+<p class="western" style="font-variant: normal; font-style: normal; font-weight: normal">
+<font face="Liberation Mono, monospace">1 2 3 4 5 </font>
+</p>
+<p class="western" style="font-variant: normal; font-style: normal; font-weight: normal">
+<font face="Liberation Sans, sans-serif">The first data section will
+be divided into records</font></p>
+<p class="western" style="font-variant: normal; font-style: normal; font-weight: normal">
+<font face="Liberation Mono, monospace">1.1 1.0 2.0 3.0 9.0    |  
+2.2 4.0 5.0 6.0 99   | …</font></p>
 <p class="western"><br/>
 <br/>
 
 </p>
-<p class="western" style="font-variant: normal; font-style: normal"><b>Simplifications:</b></p>
-<ul>
-	<li/>
-<p class="western" style="font-variant: normal; font-style: normal; font-weight: normal">
-	if the offset of the first item is 0 or if the offset of the i-th
-	item is equal to the offset of i-1-th item plus i-1-th item length
-	(in bytes) then this offset can be omitted</p>
-	<li/>
-<p class="western"><span style="font-variant: normal"><span style="font-style: normal"><span style="font-weight: normal">if
-	all coordinates of a component occupy a continuous chunk of bytes,
-	one can write simply </span></span></span><i><span style="font-weight: normal">component</span></i>
-	<span style="font-variant: normal"><span style="font-style: normal"><span style="font-weight: normal">[</span></span></span><i><span style="font-weight: normal">offset</span></i><span style="font-variant: normal"><span style="font-style: normal"><span style="font-weight: normal">];
-	</span></span></span>
-	</p>
-	<li/>
-<p class="western"><span style="font-variant: normal"><font color="#000000"><span style="font-style: normal"><span style="font-weight: normal">if
-	</span></span></font></span><tt class="western"><span style="font-variant: normal"><font color="#000000"><span style="font-style: normal"><span style="font-weight: normal">stride
-	is equal to the number of data items, it can be omitted</span></span></font></span></tt></p>
-	<li/>
-<p class="western" style="font-variant: normal; font-style: normal; font-weight: normal">
-	Therefore, our first example can be abbreviated to</p>
-	<p class="western" align="left"><tt class="western"><span style="font-variant: normal"><font color="#000000"><span style="font-style: normal"><span style="font-weight: normal">file
-	../data/test.txt ascii </span></span></font></span></tt>
-	</p>
-	<p class="western" align="left"><tt class="western"><span style="font-variant: normal"><font color="#000000"><span style="font-style: normal"><span style="font-weight: normal">skip
-	1, stride 5, pressure, velocity</span></span></font></span></tt></p>
-	<p class="western" align="left"><tt class="western"><span style="font-variant: normal"><font color="#000000"><span style="font-style: normal"><span style="font-weight: normal">skip
-	1, temperature</span></span></font></span></tt></p>
-</ul>
 <p class="western" align="left"><br/>
 <br/>
 

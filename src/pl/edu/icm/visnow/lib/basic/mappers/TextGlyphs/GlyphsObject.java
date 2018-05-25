@@ -60,6 +60,7 @@ import pl.edu.icm.visnow.system.main.VisNow;
 import pl.edu.icm.visnow.system.utils.usermessage.Level;
 import pl.edu.icm.visnow.system.utils.usermessage.UserMessage;
 import static org.apache.commons.math3.util.FastMath.*;
+import pl.edu.icm.jlargearrays.ByteLargeArray;
 import pl.edu.icm.jlargearrays.IntLargeArray;
 import pl.edu.icm.jscic.dataarrays.ObjectDataArray;
 
@@ -286,7 +287,41 @@ public class GlyphsObject extends DataMappedGeometryObject
             geometryObj.getCurrentViewer().refresh();
         }
     }
-
+    
+    private void sampleMask(ByteLargeArray mask, int sampleSize)
+    {
+        long nNodes = mask.length(); 
+        if (sampleSize >= nNodes) {
+            for (long i = 0; i < nNodes; i++)
+                mask.setByte(i, (byte)1);
+            return;
+        }
+        long done = 0;
+        if (sampleSize < nNodes) {
+            for (long i = 0; i < nNodes; i++)
+                mask.setByte(i, (byte)0);
+            double rLimit = (double)sampleSize / nNodes;
+            while (done < sampleSize)
+                for (long i = 0; i < mask.length() && done < sampleSize; i++)
+                    if (Math.random() < rLimit && mask.getByte(i) == 0) {
+                        mask.setByte(i, (byte)1);
+                        done += 1;
+                    }
+        }
+        else {
+            long sSize = nNodes - sampleSize;
+            for (long i = 0; i < nNodes; i++)
+                mask.setByte(i, (byte)1);
+            double rLimit = (double)sSize / nNodes;
+            while (done < sSize)
+                for (long i = 0; i < mask.length() && done < sampleSize; i++)
+                    if (Math.random() < rLimit && mask.getByte(i) == 1) {
+                        mask.setByte(i, (byte)0);
+                        done += 1;
+                    }
+        }
+    }
+    
     private void prepareGlyphCount()
     {
         nGlyphs = 0;
@@ -295,23 +330,12 @@ public class GlyphsObject extends DataMappedGeometryObject
         thresholdDataArray = null;
         if (params.getThrComponent() >= 0)
             thresholdDataArray = inField.getComponent(params.getThrComponent());
-        int maxNGlyphs = 1;
 //        if (inField instanceof RegularField && !params.getSubsetParams().isRandom()) {
 //            int[] subDims = params.getSubsetParams().getSubsetDims();
-//            for (int i = 0; i < ((RegularField) inField).getDimNum(); i++)
-//                maxNGlyphs *= subDims[i];
-//        } else
-        maxNGlyphs = params.getSubsetParams().getSubsetSize();
-        long[] gl = new long[maxNGlyphs];
-        for (int i = 0; i < gl.length; i++)
-            gl[i] = -1;
-        nGlyphs = 0;
-//        if (inField instanceof RegularField) {
 //            RegularField inRegularField = (RegularField) inField;
-//            if (inRegularField.getDims() == null)
-//                return;
+//            for (int i = 0; i < inRegularField.getDimNum(); i++)
+//                maxNGlyphs *= subDims[i];
 //            long[] dims = inRegularField.getLDims();
-//            int[] subDims = params.getSubsetParams().getSubsetDims();
 //            long l;
 //            switch (dims.length) {
 //                case 3:
@@ -344,22 +368,26 @@ public class GlyphsObject extends DataMappedGeometryObject
 //                        }
 //                    break;
 //            }
-//        } else {
-        double t = (double)maxNGlyphs / inField.getNNodes();
-        for (long i = 0; i < inField.getNNodes(); i ++)
-            if (isValid(i) && Math.random() < t) {
-                gl[nGlyphs] = i;
+//        } else
+        int maxNGlyphs = (int)Math.min(params.getSubsetParams().getSubsetSize(), inField.getNNodes());
+        if (maxNGlyphs > 1000)
+            maxNGlyphs = 1000;
+        ByteLargeArray mask = new ByteLargeArray(inField.getNNodes());
+        sampleMask(mask, maxNGlyphs);
+        nGlyphs = 0;
+        for (long i = 0; i < mask.length(); i++) 
+            if (mask.getByte(i) != 0)
                 nGlyphs += 1;
-            }
-//        }
-        if (nGlyphs > 10000)
-        {
-            VisNow.get().userMessageSend(parent, "object size", "Could not render " + nGlyphs + " text glyphs", Level.WARNING);
-            nGlyphs = -1;
-            return;
-        }
         glyphIn = new long[nGlyphs];
-        System.arraycopy(gl, 0, glyphIn, 0, nGlyphs);
+        int iGlyph = 0;
+        for (long i = 0; i < mask.length(); i++) 
+            if (mask.getByte(i) != 0) {
+                glyphIn[iGlyph] = i;
+                iGlyph += 1;
+            }
+                
+        
+//        }
     }
     
     private void dropToDefault(String format, String[] texts)

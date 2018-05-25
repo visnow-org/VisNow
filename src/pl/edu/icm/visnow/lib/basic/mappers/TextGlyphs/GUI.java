@@ -36,7 +36,6 @@
 //</editor-fold>
 package pl.edu.icm.visnow.lib.basic.mappers.TextGlyphs;
 
-import java.awt.CardLayout;
 import pl.edu.icm.jscic.Field;
 import pl.edu.icm.jscic.RegularField;
 import pl.edu.icm.visnow.lib.gui.FieldBasedUI.SubsetGUI.SubsetParams;
@@ -50,7 +49,6 @@ public class GUI extends javax.swing.JPanel
 
     private Params params = new Params();
     private Field inField = null;
-    private float smax = 1;
     private SubsetParams subsetParams;
 
     /**
