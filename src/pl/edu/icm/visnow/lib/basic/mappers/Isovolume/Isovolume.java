@@ -60,6 +60,7 @@ import pl.edu.icm.visnow.lib.templates.visualization.modules.OutFieldVisualizati
 import pl.edu.icm.visnow.lib.types.VNField;
 import pl.edu.icm.visnow.lib.types.VNIrregularField;
 import pl.edu.icm.visnow.lib.utils.SwingInstancer;
+import pl.edu.icm.visnow.lib.utils.field.subsetting.SubArea;
 import pl.edu.icm.visnow.lib.utils.numeric.IrregularFieldSplitter;
 import pl.edu.icm.visnow.lib.utils.numeric.RegularFieldSplitter;
 import pl.edu.icm.visnow.system.main.VisNow;
@@ -324,89 +325,10 @@ public class Isovolume extends OutFieldVisualizationModule {
 
             float threshold = params.getThreshold();
             if (inField instanceof IrregularField) {
-                CellType[] cellTypes = null;
-                IrregularFieldSplitter splitter = new IrregularFieldSplitter(irregularInField, params.getType());
-
-                for (int nSet = 0; nSet < irregularInField.getNCellSets(); nSet++) {
-                    CellSet trCS = irregularInField.getCellSet(nSet);
-                    if (debug) {
-                        int nC = 0;
-                        for (int iCellArray = 0; iCellArray < trCS.getCellArrays().length; iCellArray++) {
-                            if (trCS.getCellArray(CellType.getType(iCellArray)) != null) {
-                                nC += trCS.getCellArray(CellType.getType(iCellArray)).getNCells();
-                            }
-                        }
-                        cellTypes = new CellType[nC];
-                    }
-
-                    int iC = 0;
-                    splitter.initCellSetSplit(trCS);
-                    for (int iCellArray = 0; iCellArray < trCS.getCellArrays().length; iCellArray++) {
-                        if (trCS.getCellArray(CellType.getType(iCellArray)) == null) {
-                            continue;
-                        }
-                        CellArray ca = trCS.getCellArray(CellType.getType(iCellArray));
-                        boolean isTriangulated = ca.isSimplicesArray();
-                        if (debug) {
-                            int[] indices = new int[ca.getNCells()];
-                            for (int i = 0; i < indices.length; i++, iC++) {
-                                indices[i] = iC;
-                            }
-                            ca.setDataIndices(indices);
-                        }
-
-                        splitter.initCellArraySplit(ca);
-                        int nCellNodes = ca.getNCellNodes();
-                        float[][] minMax = computeDataMinMax(VisNow.availableProcessors(), inField.getComponent(params.getIsoComponent()), ca);
-                        float[] cellLow = minMax[0];
-                        float[] cellUp = minMax[1];
-                        float[] vals = new float[nCellNodes];
-                        int[] indices = ca.getDataIndices();
-                        int[] nodes = ca.getNodes();
-                        int[] cellNodes = new int[ca.getNCellNodes()];
-                        int m;
-                        for (int iCell = 0; iCell < ca.getNCells(); iCell++) {
-                            int index = -1;
-                            if (indices != null) {
-                                index = indices[iCell];
-                            }
-                            if (cellLow[iCell] < threshold && threshold < cellUp[iCell]) {
-                                for (int i = 0; i < cellNodes.length; i++) {
-                                    cellNodes[i] = m = nodes[nCellNodes * iCell + i];
-                                    vals[i] = isoData[m] - threshold;
-                                }
-                                if (isTriangulated) {
-                                    if (debug) {
-                                        cellTypes[indices[iCell]] = pl.edu.icm.visnow.lib.utils.slicing.SliceLookupTable.getSubcellType(ca.getType(), vals, params.getType() > 0);
-                                    }
-                                    splitter.processSimplex(cellNodes, vals, index);
-                                } else {
-                                    splitter.processCell(cellNodes, vals, index);
-                                }
-                            } else if (params.getType() == -1 && cellUp[iCell] <= threshold
-                                    || params.getType() == 1 && cellLow[iCell] >= threshold) {
-                                if (isTriangulated) {
-                                    if (debug) {
-                                        cellTypes[indices[iCell]] = pl.edu.icm.visnow.lib.utils.slicing.SliceLookupTable.getSubcellType(ca.getType(), vals, params.getType() > 0);
-                                    }
-                                    splitter.addSimplex(iCell);
-                                } else {
-                                    splitter.addCellTriangulation(iCell);
-                                }
-                            }
-                        }
-                    }
-                    if (debug) {
-                        if (cellTypes != null) {
-                            int[] cellTypesInt = new int[cellTypes.length];
-                            for (int i = 0; i < cellTypesInt.length; i++) {
-                                cellTypesInt[i] = cellTypes[i] != null ? cellTypes[i].getValue() : -1;
-                            }
-                            trCS.addComponent(DataArray.create(cellTypesInt, 1, "cell types"));
-                        }
-                    }
-                }
-                outIrregularField = splitter.createOutField(null);
+                DataArray volData = irregularInField.getComponent(params.getIsoComponent());
+                outIrregularField = SubArea.irregularFieldSubArea(irregularInField, 
+                                                                  volData.getRawArray(),
+                                                                  volData.getVectorLength() , threshold, params.getType());
             } else {
                 RegularFieldSplitter splitter = new RegularFieldSplitter(regularInField, params.getType());
                 float[] vals;

@@ -156,10 +156,13 @@ public class IrregularFieldSplitter
     public void processSimplex(int[] slicedSimplex, float[] vals, int cellDataIndex)
     {
         CellType subcellType;
+        if (vals.length > 2)
+            System.out.printf("%6.3f %6.3f %6.3f ", vals[0], vals[1], vals[2]);    
         if (position != SLICE)
             subcellType = getSubcellType(cellType, vals, position == ABOVE);
         else
             subcellType = getSliceType(cellType, vals);
+        System.out.printf("%10s %n", subcellType.getName());
         if (subcellType.getValue() < 0)
             return;
         CellType[] subcellNodes;
