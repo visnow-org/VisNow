@@ -36,7 +36,6 @@
  obligated to do so.  If you do not wish to do so, delete this
  exception statement from your version. */
 //</editor-fold>
-
 package pl.edu.icm.visnow.system.main;
 
 import java.awt.GraphicsConfiguration;
@@ -45,22 +44,21 @@ import java.awt.GraphicsEnvironment;
 import java.util.Iterator;
 import java.util.Map;
 import java.util.Set;
+import javax.media.j3d.Canvas3D;
+import javax.media.j3d.GraphicsConfigTemplate3D;
 import org.apache.log4j.Logger;
-import static pl.edu.icm.visnow.system.main.VisNow.getOsType;
 
 /**
- * @author Bartosz Borucki (babor@icm.edu.pl)
- * University of Warsaw, Interdisciplinary Centre
- * for Mathematical and Computational Modelling
+ * @author Bartosz Borucki (babor@icm.edu.pl) University of Warsaw,
+ * Interdisciplinary Centre for Mathematical and Computational Modelling
  */
-public class VisNowJava3DInit
-{
+public class VisNowJava3DInit {
 
-    private static final Logger LOGGER = Logger.getLogger(VisNowJava3DInit.class);
+    private static GraphicsConfiguration[] initConfigs = null;
+    private static int defaultConfig = -1;
 
     @SuppressWarnings({"unchecked"})
-    public static void initJava3D(boolean debug, Logger logger) 
-    {
+    public static void initJava3D(boolean debug, boolean configureGraphics, Logger logger) {
 
         //javax.media.j3d.VirtualUniverse vu = new javax.media.j3d.VirtualUniverse();
         Map<String, String> vuMap = javax.media.j3d.VirtualUniverse.getProperties();
@@ -75,7 +73,7 @@ public class VisNowJava3DInit
             while (vuKeysI.hasNext()) {
                 key = vuKeysI.next();
                 logger.info("    " + key + " = " + vuMap.get(key));
-            }         
+            }
         } else {
             logger.info("    version = " + vuMap.get("j3d.version"));
             logger.info("    vendor = " + vuMap.get("j3d.vendor"));
@@ -84,9 +82,31 @@ public class VisNowJava3DInit
             logger.info("    renderer = " + vuMap.get("j3d.renderer"));
         }
 
+        if (configureGraphics) {
+            GraphicsConfigTemplate3D template = new GraphicsConfigTemplate3D();
+            GraphicsDevice[] devices = GraphicsEnvironment.getLocalGraphicsEnvironment().getScreenDevices();
+            GraphicsDevice defaultDevice = GraphicsEnvironment.getLocalGraphicsEnvironment().getDefaultScreenDevice();
+            initConfigs = new GraphicsConfiguration[devices.length];
+
+            for (int i = 0; i < devices.length; i++) {
+                GraphicsDevice device = devices[i];
+                if (device == defaultDevice) {
+                    defaultConfig = i;
+                }
+                template.setSceneAntialiasing(GraphicsConfigTemplate3D.PREFERRED);
+                template.setStereo(GraphicsConfigTemplate3D.REQUIRED);
+                GraphicsConfiguration gcfg = device.getBestConfiguration(template);
+                if (gcfg == null) {
+                    template.setStereo(GraphicsConfigTemplate3D.PREFERRED);
+                    gcfg = device.getBestConfiguration(template);
+                }
+                Canvas3D canvas = new Canvas3D(gcfg);
+                initConfigs[i] = canvas.getGraphicsConfiguration();
+            }
+        }
 
         if (debug) {
-            javax.media.j3d.GraphicsConfigTemplate3D template = new javax.media.j3d.GraphicsConfigTemplate3D();
+            GraphicsConfigTemplate3D template = new GraphicsConfigTemplate3D();
             template.setStereo(javax.media.j3d.GraphicsConfigTemplate3D.PREFERRED);
             template.setSceneAntialiasing(javax.media.j3d.GraphicsConfigTemplate3D.PREFERRED);
 
@@ -108,8 +128,75 @@ public class VisNowJava3DInit
         logger.info("");
     }
 
-    private VisNowJava3DInit()
-    {
+    private VisNowJava3DInit() {
+    }
+
+    /**
+     * @return returns array of Canvas3D initial GraphicsConfigurations for all
+     * screen devices
+     */
+    public static GraphicsConfiguration[] getInitConfigs() {
+        return initConfigs;
+    }
+
+    /**
+     * @return returns GraphicsConfigurations for selected screen device. If it
+     * was not initialized a new one is returned.
+     */
+    public static GraphicsConfiguration getGraphicsConfiguration(int deviceIndex) {
+        if (initConfigs == null) {
+            GraphicsDevice[] devices = GraphicsEnvironment.getLocalGraphicsEnvironment().getScreenDevices();
+            if (deviceIndex >= devices.length) {
+                throw new RuntimeException("ERROR: no such screen device " + deviceIndex);
+            }
+
+            GraphicsConfigTemplate3D template = new GraphicsConfigTemplate3D();
+            template.setStereo(javax.media.j3d.GraphicsConfigTemplate3D.PREFERRED);
+            template.setSceneAntialiasing(javax.media.j3d.GraphicsConfigTemplate3D.PREFERRED);
+            return devices[deviceIndex].getBestConfiguration(template);
+        }
+
+        if (deviceIndex >= initConfigs.length) {
+            throw new RuntimeException("ERROR: no such screen device " + deviceIndex);
+        }
+        return initConfigs[deviceIndex];
+    }
+
+    public static GraphicsConfiguration getGraphicsConfiguration(GraphicsDevice device) {
+        if (initConfigs == null) {
+            GraphicsConfigTemplate3D template = new GraphicsConfigTemplate3D();
+            template.setStereo(javax.media.j3d.GraphicsConfigTemplate3D.PREFERRED);
+            template.setSceneAntialiasing(javax.media.j3d.GraphicsConfigTemplate3D.PREFERRED);
+            return device.getBestConfiguration(template);
+        }
+
+        GraphicsDevice[] devices = GraphicsEnvironment.getLocalGraphicsEnvironment().getScreenDevices();
+        for (int i = 0; i < devices.length; i++) {
+            if(devices[i] == device) {
+                return initConfigs[i];
+            }
+        }
+
+        throw new RuntimeException("ERROR: no configuration for such screen device");
+    }
+
+    public static GraphicsConfiguration getDefaultGraphicsConfiguration() {
+        if (initConfigs == null) {
+            GraphicsConfigTemplate3D template = new GraphicsConfigTemplate3D();
+            template.setStereo(javax.media.j3d.GraphicsConfigTemplate3D.PREFERRED);
+            template.setSceneAntialiasing(javax.media.j3d.GraphicsConfigTemplate3D.PREFERRED);
+            return GraphicsEnvironment.getLocalGraphicsEnvironment().getDefaultScreenDevice().getBestConfiguration(template);
+        }
+
+        return initConfigs[defaultConfig];
+    }
+    
+    /**
+     * @return returns index of the GraphicsConfiguration of the default screen
+     * device
+     */
+    public static int getDefaultInitConfigIndex() {
+        return defaultConfig;
     }
 
 }

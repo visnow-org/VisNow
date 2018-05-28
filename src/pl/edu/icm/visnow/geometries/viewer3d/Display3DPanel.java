@@ -59,7 +59,6 @@ import java.util.SortedSet;
 import java.util.logging.Level;
 import javax.media.j3d.*;
 import javax.swing.JFrame;
-import javax.swing.SwingUtilities;
 import javax.swing.ToolTipManager;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
@@ -99,6 +98,7 @@ import pl.edu.icm.visnow.geometries.viewer3d.MoviesManager.MovieFrame;
 import pl.edu.icm.visnow.geometries.viewer3d.MoviesManager.MoviesManager;
 import pl.edu.icm.visnow.geometries.viewer3d.MoviesManager.TransformCameraGroup;
 import pl.edu.icm.visnow.lib.utils.SwingInstancer;
+import pl.edu.icm.visnow.system.main.VisNowJava3DInit;
 
 
 /**
@@ -366,21 +366,10 @@ public class Display3DPanel
         initComponents();
         effectiveHeight = getHeight();
         effectiveWidth = getWidth();
-//        logger.debug("creating Display3DPanel");
         this.setMinimumSize(new Dimension(200, 200));
         this.setPreferredSize(new Dimension(800, 600));
 
-//        logger.debug("getting config");
-        GraphicsConfigTemplate3D template = new GraphicsConfigTemplate3D();
-        template.setStereo(GraphicsConfigTemplate3D.REQUIRED);
-        GraphicsConfiguration gcfg = GraphicsEnvironment.getLocalGraphicsEnvironment().getDefaultScreenDevice().getBestConfiguration(template);
-        if (gcfg == null) {
-            template.setStereo(GraphicsConfigTemplate3D.PREFERRED);
-            gcfg = GraphicsEnvironment.getLocalGraphicsEnvironment().getDefaultScreenDevice().getBestConfiguration(template);
-        }
-//        logger.debug("creating canvas");
-
-        canvas = new WrappedCanvas3D(gcfg)
+        canvas = new WrappedCanvas3D(VisNowJava3DInit.getDefaultGraphicsConfiguration())
         {
             @Override
             public void postRender()
