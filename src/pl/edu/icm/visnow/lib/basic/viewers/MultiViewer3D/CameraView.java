@@ -54,7 +54,6 @@ import pl.edu.icm.visnow.geometries.objects.GeometryObject;
 import pl.edu.icm.visnow.geometries.utils.transform.LocalToWindow;
 import static org.apache.commons.math3.util.FastMath.*;
 import pl.edu.icm.visnow.geometries.viewer3d.WrappedCanvas3D;
-import pl.edu.icm.visnow.system.main.VisNowJava3DInit;
 
 class CameraView
 {
@@ -84,7 +83,14 @@ class CameraView
 
     public CameraView()
     {
-        canvas = new WrappedCanvas3D(VisNowJava3DInit.getDefaultGraphicsConfiguration())
+
+        GraphicsConfigTemplate3D gconfigTempl = new GraphicsConfigTemplate3D();
+        GraphicsConfiguration gconfig
+            = GraphicsEnvironment.getLocalGraphicsEnvironment().
+            getDefaultScreenDevice().
+            getBestConfiguration(gconfigTempl);
+
+        canvas = new WrappedCanvas3D(gconfig)
         {
             @Override
             public void postRender()

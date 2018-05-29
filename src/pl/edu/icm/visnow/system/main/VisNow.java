@@ -1109,7 +1109,7 @@ public class VisNow {
         LOGGER.info("Initializing Java3D... ");
         try {
             Class cl = Class.forName("javax.media.j3d.VirtualUniverse");
-            VisNowJava3DInit.initJava3D(debug, true, LOGGER);
+            VisNowJava3DInit.initJava3D(debug, LOGGER);
         } catch (HeadlessException ex) {
             LOGGER.fatal("ERROR: cannot initialize display!", ex);
             System.exit(1);

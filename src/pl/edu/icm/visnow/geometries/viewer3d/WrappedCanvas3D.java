@@ -2,7 +2,6 @@ package pl.edu.icm.visnow.geometries.viewer3d;
 
 import java.awt.Container;
 import java.awt.GraphicsConfiguration;
-import java.awt.GraphicsDevice;
 import java.awt.Point;
 import java.awt.Window;
 import java.awt.event.ComponentEvent;
@@ -15,7 +14,6 @@ import javax.media.j3d.Canvas3D;
 import javax.swing.JComponent;
 import javax.swing.SwingUtilities;
 import pl.edu.icm.visnow.system.main.VisNow;
-import pl.edu.icm.visnow.system.main.VisNowJava3DInit;
 
 /**
  * @author Bartosz Borucki (babor@icm.edu.pl) University of Warsaw,
@@ -33,26 +31,19 @@ import pl.edu.icm.visnow.system.main.VisNowJava3DInit;
  */
 public class WrappedCanvas3D extends Canvas3D {
     
-   private GraphicsDevice currentScreenDevice;
+    
+
+    private GraphicsConfiguration initialGC;
 
     public WrappedCanvas3D(GraphicsConfiguration graphicsConfiguration) {
         super(graphicsConfiguration);
-        currentScreenDevice = graphicsConfiguration.getDevice();
-                
-        if ((VisNow.getJava3DVersion() == 5 && VisNow.getJavaVersion() == 7) || (VisNow.getJava3DVersion() >= 6 && VisNow.getJavaVersion() >= 7)) {
+        initialGC = this.getGraphicsConfiguration();
+        if ((VisNow.getJava3DVersion() == 5 && VisNow.getJavaVersion() == 7) || (VisNow.getJava3DVersion() == 6 && VisNow.getJavaVersion() >= 7)) {
             this.addHierarchyListener(new HierarchyListener() {
                 @Override
                 public void hierarchyChanged(HierarchyEvent e) {
-                    Container parent = e.getChangedParent();
-                    Window parentWindow = SwingUtilities.getWindowAncestor(parent);
-                    boolean forceChange = false;
-                    if(parentWindow.getGraphicsConfiguration().getDevice() != currentScreenDevice) {
-                        //screen device changed
-                        //System.out.println("screen changed");
-                        currentScreenDevice = parentWindow.getGraphicsConfiguration().getDevice();                    
-                    }     
-                    
-                    if (e.getChangeFlags() == HierarchyEvent.PARENT_CHANGED || forceChange) {
+                    if (e.getChangeFlags() == HierarchyEvent.PARENT_CHANGED) {
+                        Container parent = e.getChangedParent();
                         try {
                             Class<?> c = java.awt.Component.class;
                             Method method = c.getDeclaredMethod("setGraphicsConfiguration", GraphicsConfiguration.class);
@@ -63,10 +54,9 @@ public class WrappedCanvas3D extends Canvas3D {
                             if (parent == null) {
                                 return;
                             }
-                            
-                            GraphicsConfiguration gc = VisNowJava3DInit.getGraphicsConfiguration(currentScreenDevice);
-                            if (parentWindow != null && gc != null) {
-                                method.invoke(parentWindow, gc);
+                            Window parentWindow = SwingUtilities.getWindowAncestor(parent);
+                            if (parentWindow != null && initialGC != null) {
+                                method.invoke(parentWindow, initialGC);
                             }
                         } catch (NoSuchMethodException ex) {
                             //in case of Java 6 ignore this exception
@@ -130,6 +120,6 @@ public class WrappedCanvas3D extends Canvas3D {
     
     @Override
     public boolean getStereoAvailable() {    
-        return (super.getStereoAvailable() && ((VisNow.getJava3DVersion() == 5 && VisNow.getJavaVersion() < 8) || VisNow.getJava3DVersion() >= 6));        
+        return (super.getStereoAvailable() && ((VisNow.getJava3DVersion() == 5 && VisNow.getJavaVersion() < 8) || VisNow.getJava3DVersion() == 6));        
     }
 }
