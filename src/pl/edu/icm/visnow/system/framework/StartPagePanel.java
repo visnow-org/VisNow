@@ -40,7 +40,7 @@ public class StartPagePanel extends javax.swing.JPanel
     {
         if (VisNow.get() != null) {
             showOnStartupCheckBox.setSelected(!VisNow.get().getMainConfig().isStartPageHidden());
-            jLabel2.setText(VisNow.TITLE + " v" + VisNow.VERSION + " build "+ VisNow.get().getBuildNumber());
+            jLabel2.setText(VisNow.TITLE + " v" + VisNow.getVersionNumber() + " build "+ VisNow.getBuildNumber());
         }
     }
 

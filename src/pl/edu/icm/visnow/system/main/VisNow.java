@@ -285,12 +285,23 @@ public class VisNow {
         }
     }
 
-    public String getBuildNumber()
+    public static String getVersionNumber()
     {
-        try (JarInputStream jarStream = new JarInputStream(new FileInputStream(jarPath))) {
+        try (JarInputStream jarStream = new JarInputStream(new FileInputStream(findJarPath()))) {
             Manifest mf = jarStream.getManifest();
             Attributes mainAttribs = mf.getMainAttributes();
             return mainAttribs.getValue("Implementation-Version");
+        } catch (IOException ex) {
+            return null;
+        }
+    }
+    
+    public static String getBuildNumber()
+    {
+        try (JarInputStream jarStream = new JarInputStream(new FileInputStream(findJarPath()))) {
+            Manifest mf = jarStream.getManifest();
+            Attributes mainAttribs = mf.getMainAttributes();
+            return mainAttribs.getValue("Built-Date");
         } catch (IOException ex) {
             return null;
         }
@@ -1341,7 +1352,7 @@ public class VisNow {
     static final Font lowerLineFont = new Font("Dialog", Font.PLAIN, 10);
 
     private static void renderSplashFrame(float progress, String loadText) {
-        renderSplashFrame(progress, loadText, TITLE + " v" + VERSION, "Interdisciplinary Centre for Mathematical and Computational Modelling, University of Warsaw");
+        renderSplashFrame(progress, loadText, TITLE + " v" + VisNow.getVersionNumber(), "Interdisciplinary Centre for Mathematical and Computational Modelling, University of Warsaw");
     }
 
     private static void renderSplashFrame(float progress, String loadText, String bottomTextUpperLine, String bottomTextLowerLine) {
