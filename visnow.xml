@@ -2,6 +2,7 @@
     <shortName>VisNow</shortName>
     <fullName>VisNow</fullName>
     <version>1.3</version>
+    <installerFilename>${product_shortname}-${product_version}-${timestamp}-${platform_name}-installer.${platform_exec_suffix}</installerFilename>
     <readmeFile>dist/README.TXT</readmeFile>
     <licenseFile>dist/LICENSE</licenseFile>
     <wrapLicenseFileText>0</wrapLicenseFileText>
@@ -9,8 +10,6 @@
     <logoImage>icons/vn.png</logoImage>
     <splashImage>src/splash/splash07.png</splashImage>
     <wmImage>icons/vn.png</wmImage>
-    <requireInstallationByRootUser>0</requireInstallationByRootUser>
-    <requestedExecutionLevel>asInvoker</requestedExecutionLevel>
     <componentList>
         <component>
             <name>default</name>
@@ -107,20 +106,24 @@
             <file>java.xml</file>
         </include>
     </componentList>
+    <preBuildActionList>
+        <createTimeStamp>
+            <format>%Y-%m-%d-%H.%M.%S</format>
+            <variable>timestamp</variable>
+        </createTimeStamp>
+        <actionGroup>
+            <actionList>
+                <setInstallerVariable name="jrepath" value="/jenkins_home/jars"/>
+                <setInstallerVariable name="jreversion" value="jre1.8.0_171"/>
+            </actionList>
+        </actionGroup>
+    </preBuildActionList>
     <initializationActionList>
         <setInstallerVariable>
             <name>java_launcher_jar</name>
             <value>VisNow.jar</value>
         </setInstallerVariable>
     </initializationActionList>
-    <preBuildActionList>
-      <actionGroup>
-         <actionList>
-             <setInstallerVariable name="jrepath" value="/jenkins_home/jars"/>
-             <setInstallerVariable name="jreversion" value="jre1.8.0_171"/>
-         </actionList>
-      </actionGroup>
-   </preBuildActionList>
     <postInstallationActionList>
         <actionGroup>
             <actionList>
@@ -174,7 +177,8 @@
     <enableTimestamp>1</enableTimestamp>
     <osxApplicationBundleIcon>icons/vn.icns</osxApplicationBundleIcon>
     <osxUninstallerApplicationBundleIcon>icons/vn.icns</osxUninstallerApplicationBundleIcon>
-    <outputDirectory>./installers</outputDirectory>
+    <outputDirectory>installers</outputDirectory>
+    <requestedExecutionLevel>asInvoker</requestedExecutionLevel>
     <saveRelativePaths>1</saveRelativePaths>
     <vendor>ICM-UW</vendor>
     <windowsExecutableIcon>icons/vn.ico</windowsExecutableIcon>
