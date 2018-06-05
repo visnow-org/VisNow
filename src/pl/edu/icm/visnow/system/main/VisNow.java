@@ -98,7 +98,6 @@ public class VisNow {
     private static final Logger LOGGER = Logger.getLogger(VisNow.class);
     public final static String MAIN_CLASS_NAME = "pl.edu.icm.visnow.system.main.VisNow";
     public final static String TITLE = "VisNow";
-    public final static String VERSION = "1.3";
     public final static String CONFIG_DIR = ".visnow";
     public final static String CONFIG_VERSION = "0.75";
     public final static String PROJECT_NAME = "VisNow";
