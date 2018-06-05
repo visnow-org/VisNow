@@ -128,8 +128,7 @@ public class MulticomponentHistogram extends OutFieldVisualizationModule
             new Parameter<>(BIN_OPERATIONS, new BinOperationState[][]{emptyRow}),
             new Parameter<>(RUNNING_MESSAGE, NO_RUN),
             new Parameter<>(META_SCALAR_COMPONENT_NAMES, new String[]{"------"}),
-            new Parameter<>(META_ALL_COMPONENT_NAMES, new String[]{"------"}),
-            new Parameter<>(META_NUMBER_OF_DIMENSIONS, 3)
+            new Parameter<>(META_ALL_COMPONENT_NAMES, new String[]{"------"})
         };
     }
 
@@ -144,15 +143,14 @@ public class MulticomponentHistogram extends OutFieldVisualizationModule
         List<String> currentAllComponentNames = Arrays.asList(inField.getComponentNames());
         parameters.set(META_SCALAR_COMPONENT_NAMES, inField.getScalarComponentNames());
         parameters.set(META_ALL_COMPONENT_NAMES, inField.getComponentNames());
-        parameters.set(META_NUMBER_OF_DIMENSIONS, inField instanceof IrregularField ? 3 : ((RegularField) inField).getDimNum());
 
         //validate binning sources
         int[] sources = parameters.get(BINNING_SOURCES);
         boolean namesCorrect = true; //flag for binning
         //validate spacial binning
-        if (sources[0] < 0) //clip to [-dimNum ... -1]
+        if (sources[0] < 0) //clip to [-3 ... -1]
             for (int i = 0; i < sources.length; i++)
-                sources[i] = Math.max(-parameters.get(META_NUMBER_OF_DIMENSIONS), sources[i]);
+                sources[i] = Math.max(-3, sources[i]);
         else { //validate (+smart) component data based binning
             List<String> currentComponentNames = Arrays.asList(parameters.get(META_SCALAR_COMPONENT_NAMES));
             for (int j = 0; j < sources.length; j++) {

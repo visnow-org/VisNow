@@ -121,7 +121,7 @@ public class ComponentDisplayController extends javax.swing.JPanel {
             setHorizontalAlignment(LEFT);
             setVerticalAlignment(CENTER);
             setForeground(data[row].getColor());
-            setBackground(params.getWindowBgrColor());
+            setBackground(params.getEffectiweBgrColor());
             setText(value.toString());
             return this;
         }
