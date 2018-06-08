@@ -38,21 +38,25 @@
 //</editor-fold>
 package pl.edu.icm.visnow.lib.basic.readers.ReadFluent;
 
+import pl.edu.icm.jlargearrays.FloatLargeArray;
+import pl.edu.icm.jscic.CellSet;
 import pl.edu.icm.jscic.cells.Cell;
 import pl.edu.icm.jscic.cells.CellType;
+import pl.edu.icm.jscic.IrregularField;
 import pl.edu.icm.jscic.dataarrays.DataArray;
-import pl.edu.icm.jlargearrays.UnsignedByteLargeArray;
 import pl.edu.icm.visnow.engine.core.OutputEgg;
 import pl.edu.icm.visnow.engine.core.Parameter;
 import pl.edu.icm.visnow.engine.core.ParameterChangeListener;
 import pl.edu.icm.visnow.engine.core.Parameters;
-import pl.edu.icm.visnow.geometries.parameters.RenderingParams;
 import pl.edu.icm.visnow.gui.events.FloatValueModificationEvent;
 import pl.edu.icm.visnow.gui.events.FloatValueModificationListener;
 import pl.edu.icm.visnow.lib.templates.visualization.modules.OutFieldVisualizationModule;
 import pl.edu.icm.visnow.lib.types.VNIrregularField;
 import pl.edu.icm.visnow.lib.utils.SwingInstancer;
 import static pl.edu.icm.visnow.lib.basic.readers.ReadFluent.ReadFluentShared.*;
+import static pl.edu.icm.visnow.lib.utils.field.CellToNode.*;
+import pl.edu.icm.visnow.lib.utils.field.GeometricOrientation;
+import pl.edu.icm.visnow.lib.utils.field.VectorComponentCombiner;
 
 /**
  * @author Bartosz Borucki (babor@icm.edu.pl) Warsaw University,
@@ -100,7 +104,9 @@ public class ReadFluent extends OutFieldVisualizationModule
             new Parameter<>(CAS_FILE_PATH, ""),
             new Parameter<>(DAT_FILE_PATHS, new String[0]),
             new Parameter<>(SHOW, true),
-            new Parameter<>(SCALE, 1.0f)
+            new Parameter<>(SCALE, 1.0f),
+            new Parameter<>(CELL_TO_NODE, true),
+            new Parameter<>(DROP_CELL_DATA, true),
         };
     }
     
@@ -152,29 +158,38 @@ public class ReadFluent extends OutFieldVisualizationModule
             }
             this.setProgress(0.33f);
             iTask = 1;
-            outIrregularField = reader.requestData(p.get(SCALE));
+            IrregularField tmpField = reader.requestData(p.get(SCALE));
 
             this.setProgress(0.66f);
             iTask = 2;
-            if (outIrregularField == null) {
+            if (tmpField == null) {
                 return;
             }            
-            
-            int n = outIrregularField.getNComponents();
-            for (int i = 0; i < outIrregularField.getNCellSets(); i++) {
-                n+=outIrregularField.getCellSet(i).getNComponents();
-            }            
-            if(n == 0) {
-                UnsignedByteLargeArray dummy = new UnsignedByteLargeArray(outIrregularField.getNNodes(), true);
-                outIrregularField.addComponent(DataArray.create(dummy, 1, "dummy"));
+            GeometricOrientation.recomputeOrientations(tmpField);
+            if (parameters.get(CELL_TO_NODE)) {
+                IrregularField transientField = tmpField.cloneShallow();
+                convertCellDataToNodeData(parameters.get(DROP_CELL_DATA), tmpField, transientField);
+                outIrregularField = transientField.cloneShallow();
+                outIrregularField.removeComponents();
+                for (DataArray component : transientField.getComponents()) {
+                    double min = component.getPreferredMinValue();
+                    double max = component.getPreferredMaxValue();
+                    if ((1e6 * (max- min)) > Math.abs(max) + Math.abs(min))
+                        outIrregularField.addComponent(component.cloneShallow());
+                }
             }
-            
+            VectorComponentCombiner.combineVectors(outIrregularField);
+            FloatLargeArray coords = outIrregularField.getCurrentCoords();
+            for (CellSet cellSet : outIrregularField.getCellSets()) 
+                cellSet.generateDisplayData(coords);
             computeUI.setFieldDescription(outIrregularField.description());
             setOutputValue("outField", new VNIrregularField(outIrregularField));
             outField = outIrregularField;
             if (p.get(SHOW)) {
                 prepareOutputGeometry();
-                irregularFieldGeometry.getFieldDisplayParams().getRenderingParams().setShadingMode(RenderingParams.FLAT_SHADED);
+//                irregularFieldGeometry.getFieldDisplayParams().getRenderingParams().setShadingMode(RenderingParams.FLAT_SHADED);
+//                for (PresentationParams csParams : presentationParams.getChildrenParams()) 
+//                    csParams.getRenderingParams().setShadingMode(RenderingParams.FLAT_SHADED);
                 show();
             }
             else {
@@ -200,7 +215,6 @@ public class ReadFluent extends OutFieldVisualizationModule
     {
         float ppt = 1.0f / (float) nTasks;
         float p = (iTask + currentTaskProgress) * ppt;
-        //System.out.println("current task "+(iTask+1)+" of "+nTasks+" progress "+currentTaskProgress+" setting global progress to "+p);
         setProgress(p);
     }
 

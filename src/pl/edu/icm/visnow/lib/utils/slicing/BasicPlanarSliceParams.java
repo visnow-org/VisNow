@@ -1,6 +1,6 @@
 //<editor-fold defaultstate="collapsed" desc=" COPYRIGHT AND LICENSE ">
 /* VisNow
- Copyright (C) 2006-2014 University of Warsaw, ICM
+ Copyright (C) 2006-2013 University of Warsaw, ICM
 
  This file is part of GNU Classpath.
 
@@ -34,40 +34,24 @@
  or based on this library.  If you modify this library, you may extend
  this exception to your version of the library, but you are not
  obligated to do so.  If you do not wish to do so, delete this
- exception statement from your version.
- */
+ exception statement from your version. */
 //</editor-fold>
-package pl.edu.icm.visnow.lib.basic.mappers.Streamlines;
 
-import pl.edu.icm.visnow.engine.core.ParameterName;
 
-import pl.edu.icm.visnow.gui.widgets.RunButton;
+package pl.edu.icm.visnow.lib.utils.slicing;
+
+import pl.edu.icm.visnow.engine.core.Parameters;
 
 /**
- * @author Szymon Jaranowski (s.jaranowski@icm.edu.pl),
- * Warsaw University, Interdisciplinary Centre for Mathematical and Computational Modelling
+ *
+ * @author know (Krzysztof S. Nowinski (know@icm.edu.pl)
+ * Warsaw University, Interdisciplinary Centre
+ * for Mathematical and Computational Modelling)
  */
-
-class StreamlinesShared
+public class BasicPlanarSliceParams  extends Parameters
 {
-    // Specifications for parameters:
-    
-    // Value from META_VECTOR_COMPONENT_NAMES
-    static final ParameterName<String> COMPONENT = new ParameterName<>("Component (vector)");
-    // ???
-    static final ParameterName<Integer> DOWNSIZE_IRREGULAR = new ParameterName<>("Downsize");
-    // Floating point number, strictly bigger than zero.
-    static final ParameterName<Float> STEP = new ParameterName<>("Step");
-    // Non-negative integer.
-    static final ParameterName<Integer> NUM_STEPS_FORWARD = new ParameterName<>("Steps forward");
-    // Non-negative integer.
-    static final ParameterName<Integer> NUM_STEPS_BACKWARD = new ParameterName<>("Steps backward");
-    static final ParameterName<RunButton.RunState> RUNNING_MESSAGE = new ParameterName<>("Running message");
 
-    // Meta-parameters:
+    public static enum PlanarSlicePosition {AT_POINT, TOP, RIGHT, BOTTOM, LEFT};
+    //Parameter names + specification. SPECIFICATION CONSTRAINTS ARE NOT TESTED IN LOGIC!
     
-    static final ParameterName<Boolean> META_IS_START_POINT_FIELD_REGULAR = new ParameterName<>("(META) Is input field regular?");
-    //not-empty array of unique, non-empty strings
-    static final ParameterName<String[]> META_VECTOR_COMPONENT_NAMES = new ParameterName<>("(META) Vector component names");
-    static final ParameterName<float[]> META_PREFERRED_STEPS = new ParameterName<>("(META) Preferred steps");
 }

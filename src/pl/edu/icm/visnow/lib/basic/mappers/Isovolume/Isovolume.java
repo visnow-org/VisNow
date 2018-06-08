@@ -396,15 +396,15 @@ public class Isovolume extends OutFieldVisualizationModule {
                             }
                         }
                     }
-                    if (debug) {
-                        if (cellTypes != null) {
-                            int[] cellTypesInt = new int[cellTypes.length];
-                            for (int i = 0; i < cellTypesInt.length; i++) {
-                                cellTypesInt[i] = cellTypes[i] != null ? cellTypes[i].getValue() : -1;
-                            }
-                            trCS.addComponent(DataArray.create(cellTypesInt, 1, "cell types"));
-                        }
-                    }
+//                    if (debug) {
+//                        if (cellTypes != null) {
+//                            int[] cellTypesInt = new int[cellTypes.length];
+//                            for (int i = 0; i < cellTypesInt.length; i++) {
+//                                cellTypesInt[i] = cellTypes[i] != null ? cellTypes[i].getValue() : -1;
+//                            }
+//                            trCS.addComponent(DataArray.create(cellTypesInt, 1, "cell types"));
+//                        }
+//                    }
                 }
                 outIrregularField = splitter.createOutField(null);
             } else {

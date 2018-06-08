@@ -64,6 +64,7 @@ public abstract class ProbeDisplay implements Comparable
     protected int ixmin = 0, ixmax = 0, iymin = 0, iymax = 0;
     
     protected String title = null;
+    protected float titleFontSize = .02f;
     
     public abstract void draw(J3DGraphics2D gr, LocalToWindow ltw, int width, int height, String title);
 
@@ -126,6 +127,16 @@ public abstract class ProbeDisplay implements Comparable
 
     public void setTitle(String title) {
         this.title = title;
+    }
+
+    public float getTitleFontSize()
+    {
+        return titleFontSize;
+    }
+
+    public void setTitleFontSize(float titleFontSize)
+    {
+        this.titleFontSize = titleFontSize;
     }
     
     public boolean isInside(int ix, int iy)

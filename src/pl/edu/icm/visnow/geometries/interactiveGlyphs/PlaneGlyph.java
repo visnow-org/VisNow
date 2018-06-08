@@ -135,6 +135,10 @@ public class PlaneGlyph extends Glyph
                 u = params.radius * params.u[i];
                 v = params.radius * params.v[i];
             }
+            else {
+                u = params.uScale * params.u[i];
+                v = params.vScale * params.v[i];
+            }
             planeVerts[i]      = c - u - v;
             planeVerts[3 + i]  = c + u - v;
             planeVerts[6 + i]  = c + u + v;
