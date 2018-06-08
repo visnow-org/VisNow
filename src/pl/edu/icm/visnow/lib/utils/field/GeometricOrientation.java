@@ -86,27 +86,27 @@ public class GeometricOrientation {
             for (int k = iThread; k < ca.getNCells(); k += N_THREADS) {
                 int[] verts = new int[4];
                 float[][] v = new float[trueNSpace][trueNSpace];
-                    float d = 0;
-                    for (int i = 0; i < verts.length; i++)
-                        verts[i] = nodes[k * nCellNodes + orv[i]];
-                    for (int i = 0; i < trueNSpace; i++)
-                        for (int j = 0; j < trueNSpace; j++)
-                            v[i][j] = coords.getFloat(trueNSpace * (long) verts[i + 1] + j) - 
-                                      coords.getFloat(trueNSpace * (long) verts[0] + j);
-                    switch (trueNSpace) {
-                        case 1:
-                            d = v[0][0];
-                            break;
-                        case 2:
-                            d = v[0][0] * v[1][1] - v[0][1] * v[1][0];
-                            break;
-                        case 3:
-                            d = v[0][0] * v[1][1] * v[2][2] + v[0][1] * v[1][2] * v[2][0] + v[0][2] * v[1][0] * v[2][1] -
-                                v[0][1] * v[1][0] * v[2][2] - v[0][0] * v[1][2] * v[2][1] - v[0][2] * v[1][1] * v[2][0];
-                            break;
-                        default:
-                            break;
-                    }
+                float d = 0;
+                for (int i = 0; i < verts.length; i++)
+                    verts[i] = nodes[k * nCellNodes + orv[i]];
+                for (int i = 0; i < trueNSpace; i++)
+                    for (int j = 0; j < trueNSpace; j++)
+                        v[i][j] = coords.getFloat(trueNSpace * (long) verts[i + 1] + j) - 
+                                  coords.getFloat(trueNSpace * (long) verts[0] + j);
+                switch (trueNSpace) {
+                case 1:
+                    d = v[0][0];
+                    break;
+                case 2:
+                    d = v[0][0] * v[1][1] - v[0][1] * v[1][0];
+                    break;
+                case 3:
+                    d = v[0][0] * v[1][1] * v[2][2] + v[0][1] * v[1][2] * v[2][0] + v[0][2] * v[1][0] * v[2][1] -
+                        v[0][1] * v[1][0] * v[2][2] - v[0][0] * v[1][2] * v[2][1] - v[0][2] * v[1][1] * v[2][0];
+                    break;
+                default:
+                    break;
+                }
                  orientations[k] = (byte)(d > 0 ? 1 : 0);   
             }
         }
@@ -128,14 +128,151 @@ public class GeometricOrientation {
             }
     }
     
+    private static class Correct2DPart implements Runnable
+    {
+        private final int iThread ;
+        private final FloatLargeArray coords;
+        private final FloatLargeArray normals;
+        private final CellArray ca;
+        private final int nCellNodes;
+        private final int[] nodes;
+        private final int[] orv;
+        private final byte[] orientations;
+        
+        public Correct2DPart(int iThread, CellArray ca, FloatLargeArray coords, FloatLargeArray normals)
+        {
+            this.iThread = iThread;
+            this.coords = coords;
+            this.normals = normals;
+            this.ca = ca; 
+            nodes = ca.getNodes();
+            orv = ca.getType().getOrientingVerts();
+            orientations = ca.getOrientations();
+            nCellNodes = ca.getNCellNodes();
+        }
+
+        @Override
+        public void run()
+        {
+            for (int k = iThread; k < ca.getNCells(); k += N_THREADS) {
+                int[] verts = new int[3];
+                float[][] v = new float[3][3];
+                float d = 0;
+                for (int i = 0; i < verts.length; i++)
+                    verts[i] = nodes[k * nCellNodes + orv[i]];
+                for (int i = 0; i < 2; i++)
+                    for (int j = 0; j < 3; j++)
+                        v[i][j] = coords.getFloat(3 * (long) verts[i + 1] + j) - 
+                                  coords.getFloat(3 * (long) verts[0] + j);
+                for (int j = 0; j < 3; j++)
+                    v[2][j] = normals.getFloat(3 * (long) verts[0] + j);
+                d = v[0][0] * v[1][1] * v[2][2] + v[0][1] * v[1][2] * v[2][0] + v[0][2] * v[1][0] * v[2][1] -
+                    v[0][1] * v[1][0] * v[2][2] - v[0][0] * v[1][2] * v[2][1] - v[0][2] * v[1][1] * v[2][0];
+                 orientations[k] = (byte)(d > 0 ? 1 : 0);   
+            }
+        }
+    }
+    
+    public static final void recompute2DOrientations(CellArray ca, FloatLargeArray coords, FloatLargeArray normals)
+    {
+        if (ca.getDim() != 2 || normals == null)
+            return;
+        Thread[] workThreads = new Thread[N_THREADS];
+        for (int iThread = 0; iThread < N_THREADS; iThread++)
+            workThreads[iThread] = new Thread(new Correct2DPart(iThread, ca, coords, normals));
+        for (int iThread = 0; iThread < N_THREADS; iThread++)
+            workThreads[iThread].start();
+        for (Thread workThread : workThreads)
+            try {
+                workThread.join();
+            } catch (InterruptedException e) {
+            }
+    }
+    
+    
+    private static class CorrectPlanarPart implements Runnable
+    {
+        private final int iThread ;
+        private final FloatLargeArray coords;
+        private final float[] normal;
+        private final CellArray ca;
+        private final int nCellNodes;
+        private final int[] nodes;
+        private final int[] orv;
+        private final byte[] orientations;
+        
+        public CorrectPlanarPart(int iThread, CellArray ca, FloatLargeArray coords, float[] normal)
+        {
+            this.iThread = iThread;
+            this.coords = coords;
+            this.normal = normal;
+            this.ca = ca; 
+            nodes = ca.getNodes();
+            orv = ca.getType().getOrientingVerts();
+            orientations = ca.getOrientations();
+            nCellNodes = ca.getNCellNodes();
+        }
+
+        @Override
+        public void run()
+        {
+            for (int k = iThread; k < ca.getNCells(); k += N_THREADS) {
+                int[] verts = new int[3];
+                float[][] v = new float[3][3];
+                v[2] = normal;
+                float d = 0;
+                for (int i = 0; i < verts.length; i++)
+                    verts[i] = nodes[k * nCellNodes + orv[i]];
+                for (int i = 0; i < 2; i++)
+                    for (int j = 0; j < 3; j++)
+                        v[i][j] = coords.getFloat(3 * (long) verts[i + 1] + j) - 
+                                  coords.getFloat(3 * (long) verts[0] + j);
+                d = v[0][0] * v[1][1] * v[2][2] + v[0][1] * v[1][2] * v[2][0] + v[0][2] * v[1][0] * v[2][1] -
+                    v[0][1] * v[1][0] * v[2][2] - v[0][0] * v[1][2] * v[2][1] - v[0][2] * v[1][1] * v[2][0];
+                 orientations[k] = (byte)(d > 0 ? 1 : 0);   
+            }
+        }
+    }
+    
+    public static final void recomputePlanarOrientations(CellArray ca, FloatLargeArray coords, float[] normal)
+    {
+        if (ca.getDim() != 2 || normal == null)
+            return;
+        Thread[] workThreads = new Thread[N_THREADS];
+        for (int iThread = 0; iThread < N_THREADS; iThread++)
+            workThreads[iThread] = new Thread(new CorrectPlanarPart(iThread, ca, coords, normal));
+        for (int iThread = 0; iThread < N_THREADS; iThread++)
+            workThreads[iThread].start();
+        for (Thread workThread : workThreads)
+            try {
+                workThread.join();
+            } catch (InterruptedException e) {
+            }
+    }
+    
     public static final void recomputeOrientations(IrregularField fld)
     {
-        if (fld.getTrueNSpace() < 1)
-            return;
         FloatLargeArray coords = fld.getCurrentCoords();
         for (CellSet cs : fld.getCellSets()) 
-            for (CellArray ca : cs.getCellArrays()) 
+            for (CellArray ca : cs.getCellArrays()) {
+                if (ca == null)
+                    continue;
                 if (ca.getDim() == fld.getTrueNSpace()) 
                     recomputeOrientations(ca, coords, fld.getTrueNSpace());
+                else if (ca.getDim() == 2 && fld.getNormals() != null)
+                    recompute2DOrientations(ca, coords, fld.getNormals());
+            }
+    }
+    
+    public static final void recomputeOrientations(IrregularField fld, float[] normal)
+    {
+        FloatLargeArray coords = fld.getCurrentCoords();
+        for (CellSet cs : fld.getCellSets()) 
+            for (CellArray ca : cs.getCellArrays()) {
+                if (ca == null)
+                    continue;
+                else if (ca.getDim() == 2 && normal != null)
+                    recomputePlanarOrientations(ca, coords, normal);
+            }
     }
 }

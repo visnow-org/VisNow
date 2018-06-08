@@ -49,7 +49,6 @@ import pl.edu.icm.jscic.CellSet;
 import pl.edu.icm.jscic.Field;
 import pl.edu.icm.jscic.IrregularField;
 import pl.edu.icm.jscic.RegularField;
-import pl.edu.icm.jscic.cells.Cell;
 import pl.edu.icm.jscic.cells.CellType;
 import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.visnow.engine.core.InputEgg;
@@ -60,6 +59,7 @@ import pl.edu.icm.visnow.lib.templates.visualization.modules.OutFieldVisualizati
 import pl.edu.icm.visnow.lib.types.VNField;
 import pl.edu.icm.visnow.lib.types.VNIrregularField;
 import pl.edu.icm.visnow.lib.utils.SwingInstancer;
+import pl.edu.icm.visnow.lib.utils.field.GeometricOrientation;
 import pl.edu.icm.visnow.lib.utils.numeric.IrregularFieldSplitter;
 import pl.edu.icm.visnow.lib.utils.numeric.RegularFieldSplitter;
 import pl.edu.icm.visnow.system.main.VisNow;
@@ -396,15 +396,6 @@ public class Isovolume extends OutFieldVisualizationModule {
                             }
                         }
                     }
-//                    if (debug) {
-//                        if (cellTypes != null) {
-//                            int[] cellTypesInt = new int[cellTypes.length];
-//                            for (int i = 0; i < cellTypesInt.length; i++) {
-//                                cellTypesInt[i] = cellTypes[i] != null ? cellTypes[i].getValue() : -1;
-//                            }
-//                            trCS.addComponent(DataArray.create(cellTypesInt, 1, "cell types"));
-//                        }
-//                    }
                 }
                 outIrregularField = splitter.createOutField(null);
             } else {
@@ -470,6 +461,7 @@ public class Isovolume extends OutFieldVisualizationModule {
                 outIrregularField = splitter.createOutField(null);
             }
             if (outIrregularField != null) {
+                GeometricOrientation.recomputeOrientations(outIrregularField);
                 setOutputValue("outField", new VNIrregularField(outIrregularField));
             } else {
                 setOutputValue("outField", null);

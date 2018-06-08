@@ -257,9 +257,11 @@ public class BasicPlanarSlice  extends Probe {
                                Math.abs(v) <= glyphParams.getvScale());
         }
         sliceAreaField = (IrregularField)FieldSubset.createSubset(sliceField, mask, IN, FULL);
-        sliceAreaField.setCurrentTime(time);
-        for (CellSet cs : sliceAreaField.getCellSets())
-            cs.generateDisplayData(sliceAreaField.getCurrentCoords());
+        if (sliceAreaField != null) {
+            sliceAreaField.setCurrentTime(time);
+            for (CellSet cs : sliceAreaField.getCellSets())
+                cs.generateDisplayData(sliceAreaField.getCurrentCoords());
+        }
         return sliceAreaField;
     }
     
