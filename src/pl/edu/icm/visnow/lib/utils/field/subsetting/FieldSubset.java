@@ -38,6 +38,7 @@
 //</editor-fold>
 package pl.edu.icm.visnow.lib.utils.field.subsetting;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
 import pl.edu.icm.jlargearrays.IntLargeArray;
@@ -52,6 +53,7 @@ import pl.edu.icm.jscic.RegularField;
 import pl.edu.icm.jscic.TimeData;
 import pl.edu.icm.jscic.cells.CellType;
 import pl.edu.icm.jscic.dataarrays.DataArray;
+import static pl.edu.icm.jscic.utils.CropDownUtils.cropDownArray;
 import static pl.edu.icm.visnow.geometries.interactiveGlyphs.InteractiveGlyph.GlyphType.*;
 import pl.edu.icm.visnow.geometries.interactiveGlyphs.InteractiveGlyphParams;
 import pl.edu.icm.visnow.lib.gui.ComponentBasedUI.range.ComponentSubrange;
@@ -509,7 +511,6 @@ public class FieldSubset
     {
         LogicLargeArray mask;
         int[] dims = inField.getDims();
-        int cellSize = 1 << dims.length;
         if (params.isGeometricCrop()) {
             if (inField.hasCoords())
                 mask = generateMask(params, inField.getNNodes(), inField.getCoords(0));
@@ -524,6 +525,68 @@ public class FieldSubset
     public static Field createSubset(RegularField inField, LogicLargeArray mask, Position position, Depth depth)
     {
         int[] dims = inField.getDims();
+        if (depth == INDEX) {
+            int nDims = dims.length;
+            int[] low = new int[nDims];
+            int[] up =  new int[nDims];
+            Arrays.fill(up, Integer.MIN_VALUE);
+            Arrays.fill(low, Integer.MAX_VALUE);
+            for (long i = 0; i < inField.getNNodes(); i++) 
+                if (mask.getBoolean(i)) {
+                    long ii = i;
+                    for (int j = 0; j < nDims; j++) {
+                        int k = (int)(ii % dims[j]);
+                        if (k < low[j])
+                            low[j] = k;
+                        if (k > up[j])
+                            up[j] = k;
+                        ii /= dims[j];
+                    }
+                }
+            int[] outDims = new int[nDims];
+            for (int i = 0; i < nDims; i++) {
+                low[i] = Math.max(0,       low[i] - 1);
+                up[i]  = Math.min(dims[i], up[i] + 2);
+                if (up[i] <= low[i] + 1)
+                    return null;
+                outDims[i] = up[i] - low[i];
+            }
+            int[] down = new int[nDims];
+            Arrays.fill(down, 1);
+            RegularField outField = new RegularField(outDims);
+            int outNData = (int) outField.getNNodes();
+
+            if (inField.getCoords() != null) {
+                ArrayList<LargeArray> oldTimeCoordsSeries = inField.getCoords().getValues();
+                float[] oldTimeCoordsTimes = inField.getCoords().getTimesAsArray();
+                for (int i = 0; i < oldTimeCoordsSeries.size(); i++) {
+                    outField.setCoords((FloatLargeArray)cropDownArray(oldTimeCoordsSeries.get(i), 3, dims, low, up, down),
+                                       oldTimeCoordsTimes[i]);
+                }
+                outField.setCurrentCoords((FloatLargeArray)cropDownArray(inField.getCurrentCoords(), 3, dims, low, up, down));
+            } else {
+                float[][] outAffine = new float[4][3];
+                float[][] affine = inField.getAffine();
+                System.arraycopy(affine[3], 0, outAffine[3], 0, 3);
+                for (int i = 0; i < outDims.length; i++) {
+                    for (int j = 0; j < 3; j++) {
+                        outAffine[3][j] += low[i] * affine[i][j];
+                        outAffine[i][j] = affine[i][j] * down[i];
+                    }
+                }
+                outField.setAffine(outAffine);
+            }
+            if (inField.hasMask()) {
+                outField.setCurrentMask((LogicLargeArray)cropDownArray(inField.getCurrentMask(), 1, dims, low, up, down));
+            }
+
+            for (int i = 0; i < inField.getNComponents(); i++) {
+                DataArray dta = inField.getComponent(i);
+                outField.addComponent(DataArray.create(dta.getTimeData().cropDown(dta.getVectorLength(), dims, low, up, down), 
+                                                       dta.getVectorLength(), dta.getName(), dta.getUnit(), dta.getUserData()));
+            }
+            return outField;
+        }
         int cellSize = 1 << dims.length;
         int[] offsets = inField.getCellNodeOffsets();
         LogicLargeArray cellMask = new LogicLargeArray(inField.getNNodes());

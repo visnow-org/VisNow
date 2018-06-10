@@ -54,7 +54,7 @@ import static pl.edu.icm.visnow.lib.utils.field.subsetting.GeometricSubsetParams
 public class GeometricSubsetParams {
     
     public static enum Position {FULLY_IN, IN, BOUNDARY, OUT, FULLY_OUT, BOUNDARY_SURFACE};
-    public static enum Depth {MASK, CELLS, FULL};
+    public static enum Depth {MASK, CELLS, FULL, INDEX};
     boolean geometricCrop = true;
     private GlyphType subsetGeometry  = BOX;
     private Position  subsetType      = FULLY_IN;

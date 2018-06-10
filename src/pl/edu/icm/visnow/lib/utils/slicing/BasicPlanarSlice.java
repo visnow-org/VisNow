@@ -318,6 +318,7 @@ public class BasicPlanarSlice  extends Probe {
                 splitter.processCell(cellNodes, vals, 0);
             }
         }
+        IrregularField out = splitter.createOutField(crds, fastMode);
         return null;
     }
    

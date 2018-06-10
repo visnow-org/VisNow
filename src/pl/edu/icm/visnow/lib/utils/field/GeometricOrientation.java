@@ -84,15 +84,15 @@ public class GeometricOrientation {
         public void run()
         {
             for (int k = iThread; k < ca.getNCells(); k += N_THREADS) {
-                int[] verts = new int[4];
+                int[] verts = new int[orv.length];
                 float[][] v = new float[trueNSpace][trueNSpace];
                 float d = 0;
-                for (int i = 0; i < verts.length; i++)
+                for (int i = 0; i < orv.length; i++)
                     verts[i] = nodes[k * nCellNodes + orv[i]];
                 for (int i = 0; i < trueNSpace; i++)
                     for (int j = 0; j < trueNSpace; j++)
-                        v[i][j] = coords.getFloat(trueNSpace * (long) verts[i + 1] + j) - 
-                                  coords.getFloat(trueNSpace * (long) verts[0] + j);
+                        v[i][j] = coords.getFloat(3 * verts[i + 1] + j) - 
+                                  coords.getFloat(3 * verts[0] + j);
                 switch (trueNSpace) {
                 case 1:
                     d = v[0][0];
@@ -162,10 +162,10 @@ public class GeometricOrientation {
                     verts[i] = nodes[k * nCellNodes + orv[i]];
                 for (int i = 0; i < 2; i++)
                     for (int j = 0; j < 3; j++)
-                        v[i][j] = coords.getFloat(3 * (long) verts[i + 1] + j) - 
-                                  coords.getFloat(3 * (long) verts[0] + j);
+                        v[i][j] = coords.getFloat(3 * verts[i + 1] + j) - 
+                                  coords.getFloat(3 * verts[0] + j);
                 for (int j = 0; j < 3; j++)
-                    v[2][j] = normals.getFloat(3 * (long) verts[0] + j);
+                    v[2][j] = normals.getFloat(3 * verts[0] + j);
                 d = v[0][0] * v[1][1] * v[2][2] + v[0][1] * v[1][2] * v[2][0] + v[0][2] * v[1][0] * v[2][1] -
                     v[0][1] * v[1][0] * v[2][2] - v[0][0] * v[1][2] * v[2][1] - v[0][2] * v[1][1] * v[2][0];
                  orientations[k] = (byte)(d > 0 ? 1 : 0);   
@@ -225,8 +225,8 @@ public class GeometricOrientation {
                     verts[i] = nodes[k * nCellNodes + orv[i]];
                 for (int i = 0; i < 2; i++)
                     for (int j = 0; j < 3; j++)
-                        v[i][j] = coords.getFloat(3 * (long) verts[i + 1] + j) - 
-                                  coords.getFloat(3 * (long) verts[0] + j);
+                        v[i][j] = coords.getFloat(3 * verts[i + 1] + j) - 
+                                  coords.getFloat(3 * verts[0] + j);
                 d = v[0][0] * v[1][1] * v[2][2] + v[0][1] * v[1][2] * v[2][0] + v[0][2] * v[1][0] * v[2][1] -
                     v[0][1] * v[1][0] * v[2][2] - v[0][0] * v[1][2] * v[2][1] - v[0][2] * v[1][1] * v[2][0];
                  orientations[k] = (byte)(d > 0 ? 1 : 0);   

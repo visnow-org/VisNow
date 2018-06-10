@@ -461,6 +461,7 @@ public class Isovolume extends OutFieldVisualizationModule {
                 outIrregularField = splitter.createOutField(null);
             }
             if (outIrregularField != null) {
+                outIrregularField.checkTrueNSpace();
                 GeometricOrientation.recomputeOrientations(outIrregularField);
                 setOutputValue("outField", new VNIrregularField(outIrregularField));
             } else {

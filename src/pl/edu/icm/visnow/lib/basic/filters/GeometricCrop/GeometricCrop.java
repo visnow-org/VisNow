@@ -197,6 +197,7 @@ public class GeometricCrop extends OutFieldVisualizationModule
                     parameters.set(TYPE, trueNSpace == 2 ? RECTANGLE : BOX);
                     computeUI.setInFieldTrueNSpace(trueNSpace);
                 }
+                computeUI.setRegularInField(inField instanceof RegularField);
                 oldTrueNSpace = trueNSpace;
                 if (inField.hasCoords())
                     glyphParams.setCoords(inField.getCoords(0));
