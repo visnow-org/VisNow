@@ -554,7 +554,6 @@ public class FieldSubset
             int[] down = new int[nDims];
             Arrays.fill(down, 1);
             RegularField outField = new RegularField(outDims);
-            int outNData = (int) outField.getNNodes();
 
             if (inField.getCoords() != null) {
                 ArrayList<LargeArray> oldTimeCoordsSeries = inField.getCoords().getValues();

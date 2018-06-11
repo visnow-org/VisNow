@@ -39,6 +39,7 @@ package pl.edu.icm.visnow.lib.basic.mappers.Isovolume;
 import pl.edu.icm.visnow.engine.core.ParameterEgg;
 import pl.edu.icm.visnow.engine.core.ParameterType;
 import pl.edu.icm.visnow.engine.core.Parameters;
+import pl.edu.icm.visnow.lib.gui.ComponentBasedUI.value.ComponentValue;
 
 /**
  *
@@ -47,18 +48,10 @@ import pl.edu.icm.visnow.engine.core.Parameters;
  */
 public class Params extends Parameters
 {
-
-    protected static final String ISOCOMPONENT = "component";
+    protected static final String COMPUTE = "compute";
     protected static final String TYPE = "type";
-    protected static final String THRESHOLD = "threshold";
 
-    /**
-     * isoComponent - data component for isosurfacing
-     * threshold - isosurface threshold
-     * low - input field will be cropped from below according to these indices before isosurfacing
-     * up - input field will be cropped from above according to these indices before isosurfacing
-     * downsize - input field will be downsized according to these indices before isosurfacing
-     */
+    private ComponentValue isovolValue = new ComponentValue();
     private boolean recompute = true;
 
     public Params()
@@ -67,33 +60,10 @@ public class Params extends Parameters
     }
 
     private static ParameterEgg[] eggs = new ParameterEgg[]{
-        new ParameterEgg<Integer>(ISOCOMPONENT, ParameterType.dependent, 0),
-        new ParameterEgg<Float>(THRESHOLD, ParameterType.dependent, 0.f),
-        new ParameterEgg<Integer>(TYPE, ParameterType.independent, 1)
+        new ParameterEgg<Integer>(TYPE, ParameterType.independent, 1), 
+        new ParameterEgg<Boolean>(COMPUTE, ParameterType.independent, false)
     };
 
-    public int getIsoComponent()
-    {
-        return (Integer) getValue(ISOCOMPONENT);
-    }
-
-    public void setIsoComponent(int isoComponent)
-    {
-        this.setValue(ISOCOMPONENT, isoComponent);
-        fireStateChanged();
-    }
-
-    public Float getThreshold()
-    {
-        return (Float) getValue(THRESHOLD);
-    }
-
-    public void setThreshold(float threshold)
-    {
-        this.setValue(THRESHOLD, threshold);
-        recompute = true;
-        fireStateChanged();
-    }
 
     public int getType()
     {
@@ -103,7 +73,6 @@ public class Params extends Parameters
     public void setType(int type)
     {
         setValue(TYPE, type);
-        fireStateChanged();
     }
 
     /**
@@ -111,9 +80,9 @@ public class Params extends Parameters
      *
      * @return the value of recompute
      */
-    public boolean isRecompute()
+    public boolean compute()
     {
-        return recompute;
+        return (Boolean)getValue(COMPUTE);
     }
 
     /**
@@ -123,7 +92,13 @@ public class Params extends Parameters
      */
     public void setRecompute(boolean recompute)
     {
-        this.recompute = recompute;
+        setValue(COMPUTE, recompute);
+        fireStateChanged();
+    }
+
+    public ComponentValue getIsovolValue()
+    {
+        return isovolValue;
     }
 
 }
