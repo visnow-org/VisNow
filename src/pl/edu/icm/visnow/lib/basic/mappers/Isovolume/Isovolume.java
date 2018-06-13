@@ -123,7 +123,7 @@ public class Isovolume extends OutFieldVisualizationModule {
                 DataArray isoDataArray = inField.getComponent(isovolumeValue.getComponentName());
                 outIrregularField = IsovolumeCompute.isovolume(inField, 
                                                                isoDataArray.getRawFloatArray().getData(), isoDataArray.getVectorLength(), 
-                                                               isovolumeValue.getValue(), params.getType() > 0);
+                                                               isovolumeValue.getValue(), params.getType());
                 setOutputValue("outField", outIrregularField != null ? new VNIrregularField(outIrregularField) : null);
                 outField = outIrregularField;
                 prepareOutputGeometry();

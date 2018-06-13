@@ -39,23 +39,20 @@ package pl.edu.icm.visnow.lib.utils.numeric;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
-import java.util.Vector;
 import pl.edu.icm.jscic.CellArray;
 import pl.edu.icm.jscic.CellSet;
 import pl.edu.icm.jscic.IrregularField;
 import pl.edu.icm.jscic.RegularField;
 import pl.edu.icm.jscic.cells.Cell;
 import pl.edu.icm.jscic.cells.CellType;
-import pl.edu.icm.jscic.cells.Hex;
 import pl.edu.icm.jscic.cells.Point;
-import pl.edu.icm.jscic.cells.Prism;
-import pl.edu.icm.jscic.cells.Pyramid;
 import pl.edu.icm.jscic.cells.Quad;
 import pl.edu.icm.jscic.cells.RegularHex;
 import pl.edu.icm.jscic.cells.Segment;
 import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
 import pl.edu.icm.jlargearrays.LargeArrayUtils;
+import pl.edu.icm.visnow.lib.utils.interpolation.FieldPosition;
 import static pl.edu.icm.visnow.lib.utils.numeric.SliceLookupTable.*;
 
 /**
@@ -67,29 +64,10 @@ public class RegularFieldSplitter
 
     protected static final int CHUNK = 4096;
 
-    class NewNode
-    {
-
-        public int p0, p1, index;
-        public float ratio;
-
-        public NewNode(int index, int p0, int p1, float ratio)
-        {
-            this.index = index;
-            this.p0 = p0;
-            this.p1 = p1;
-            this.ratio = ratio;
-        }
-
-        public long getHash()
-        {
-            return (long) p1 << 32 | (long) p0;
-        }
-    }
 
     private static final CellType[] cellTypes = {CellType.POINT, CellType.SEGMENT, CellType.QUAD, CellType.HEXAHEDRON};
 
-    protected HashMap<Long, NewNode> newNodes = new HashMap<Long, NewNode>();
+    protected HashMap<Long, FieldPosition> newNodes = new HashMap<>();
 
     protected RegularField inField;
     protected int position = 0;
@@ -116,7 +94,7 @@ public class RegularFieldSplitter
     protected int[] nodes;
     protected int[] dataIndices;
 
-    protected NewNode[] newNodesArray;
+    protected FieldPosition[] newNodesArray;
     protected IrregularField outField;
 
     @SuppressWarnings("unchecked")
@@ -166,12 +144,6 @@ public class RegularFieldSplitter
             float[] slicedVals = new float[nSimplexNodes];
             for (int i = 0; i < nSimplexNodes; i++)
                 slicedVals[i] = vals[triangIndices[iSimplex][i]];
-            //                        for (int i = 0; i < nSimplexNodes; i++)
-            //                           System.out.printf("%4d ",slicedSimplex[i]);
-            //                        System.out.println("");
-            //                        for (int i = 0; i < nSimplexNodes; i++)
-            //                           System.out.printf("%4.1f ",slicedVals[i]);
-            //                        System.out.println("");
             CellType subcellType;
             if (position != 0)
                 subcellType = getSubcellType(newCellType, slicedVals, position > 0);
@@ -179,7 +151,7 @@ public class RegularFieldSplitter
                 subcellType = getSliceType(newCellType, slicedVals);
             if (subcellType.getValue() < 0)
                 continue;
-            CellType[] subcellNodes;
+            int[] subcellNodes;
             if (position != 0)
                 subcellNodes = getSubcellNodes(newCellType, slicedVals, position > 0);
             else
@@ -195,23 +167,22 @@ public class RegularFieldSplitter
             int subcellSize = subcellNodes.length;
             for (int l = 0; l < subcellNodes.length; l++) {
                 //               System.out.printf("%3d: ", subcellNodes[l]);
-                if (subcellNodes[l].getValue() < nSimplexNodes) {
-                    int node = slicedSimplex[subcellNodes[l].getValue()];
+                if (subcellNodes[l] < nSimplexNodes) {
+                    int node = slicedSimplex[subcellNodes[l]];
                     currentCells[subcellSize * currentCell + l] = node;
                     usedNodes[node] = true;
                     //                  System.out.printf("%12d ", node);
                 } else {
-                    int n0 = addNodes[nSimplexNodes][subcellNodes[l].getValue()][0];
-                    int n1 = addNodes[nSimplexNodes][subcellNodes[l].getValue()][1];
+                    int n0 = ADDED_NODES[nSimplexNodes][subcellNodes[l]][0];
+                    int n1 = ADDED_NODES[nSimplexNodes][subcellNodes[l]][1];
                     int p0 = slicedSimplex[n0];
                     int p1 = slicedSimplex[n1];
-                    //                  System.out.printf(" %2d %2d %2d %2d ", n0, n1, p0, p1);
                     long key = p0 < p1 ? (long) p1 << 32 | (long) p0 : (long) p0 << 32 | (long) p1;
 
-                    NewNode node = newNodes.get(key);
+                    FieldPosition node = newNodes.get(key);
                     if (node == null) {
-                        newNodes.put(key, new NewNode(nNewNodes, p0, p1,
-                                                      slicedVals[n1] / (slicedVals[n1] - slicedVals[n0])));
+                        float t = slicedVals[n1] / (slicedVals[n1] - slicedVals[n0]);
+                        newNodes.put(key, new FieldPosition(nNewNodes, nNewNodes, new int[] {p0, p1}, new float[] {t, 1 -t}));
                         currentCells[subcellSize * currentCell + l] = nInNodes + nNewNodes;
                         nNewNodes += 1;
                     } else {
@@ -276,8 +247,7 @@ public class RegularFieldSplitter
         }
         for (int i = 0; i < cell.length; i++)
             usedNodes[cell[i]] = true;
-        for (int i = 0; i < cellTriangulation.length; i++) {
-            int[] simplex = cellTriangulation[i];
+        for (int[] simplex : cellTriangulation) {
             int currentCell = currentNewCells[newCellType.getValue()];
             int[] currentCells;
             if (currentCell >= CHUNK) {
@@ -306,8 +276,8 @@ public class RegularFieldSplitter
         nOutNodes = nOldNodes + nNewNodes;
         if (nOutNodes == 0)
             return null;
-        newNodesArray = new NewNode[nNewNodes];
-        for (NewNode newNode : newNodes.values())
+        newNodesArray = new FieldPosition[nNewNodes];
+        for (FieldPosition newNode : newNodes.values())
             newNodesArray[newNode.index] = newNode;
 
         globalNewNodeIndices = new int[nInNodes + nNewNodes];
@@ -331,9 +301,9 @@ public class RegularFieldSplitter
                     k += 3;
                 }
             for (int i = 0; i < nNewNodes; i++) {
-                long k0 = newNodesArray[i].p0;
-                long k1 = newNodesArray[i].p1;
-                float r = newNodesArray[i].ratio;
+                long k0 = newNodesArray[i].p[0];
+                long k1 = newNodesArray[i].p[1];
+                float r = newNodesArray[i].t[0];
                 for (int j = 0; j < 3; j++, k++)
                     outCoords.setFloat(k, r * coords.getFloat(3 * k0 + j) + (1 - r) * coords.getFloat(3 * k1 + j));
             }
@@ -371,11 +341,11 @@ public class RegularFieldSplitter
                     break;
             }
             for (int inewNode = 0; inewNode < nNewNodes; inewNode++) {
-                int k0 = newNodesArray[inewNode].p0;
-                int k1 = newNodesArray[inewNode].p1;
+                int k0 = newNodesArray[inewNode].p[0];
+                int k1 = newNodesArray[inewNode].p[1];
                 float[] c0 = new float[3];
                 float[] c1 = new float[3];
-                float r = newNodesArray[inewNode].ratio;
+                float r = newNodesArray[inewNode].t[0];
                 int i00, i01, i02, i10, i11, i12;
                 switch (dims.length) {
                     case 1:
@@ -483,9 +453,9 @@ public class RegularFieldSplitter
                             k += vlen;
                         }
                     for (int i = 0; i < nNewNodes; i++) {
-                        int k0 = newNodesArray[i].p0;
-                        int k1 = newNodesArray[i].p1;
-                        float r = newNodesArray[i].ratio;
+                        int k0 = newNodesArray[i].p[0];
+                        int k1 = newNodesArray[i].p[1];
+                        float r = newNodesArray[i].t[0];
                         for (int j = 0; j < vlen; j++, k++)
                             outID[k] = (int) (r * inID[vlen * k0 + j] + (1 - r) * inID[vlen * k1 + j]);
                     }
@@ -503,9 +473,9 @@ public class RegularFieldSplitter
                             k += vlen;
                         }
                     for (int i = 0; i < nNewNodes; i++) {
-                        int k0 = newNodesArray[i].p0;
-                        int k1 = newNodesArray[i].p1;
-                        float r = newNodesArray[i].ratio;
+                        int k0 = newNodesArray[i].p[0];
+                        int k1 = newNodesArray[i].p[1];
+                        float r = newNodesArray[i].t[0];
                         for (int j = 0; j < vlen; j++, k++)
                             outFD[k] = r * inFD[vlen * k0 + j] + (1 - r) * inFD[vlen * k1 + j];
                     }
@@ -515,6 +485,11 @@ public class RegularFieldSplitter
                     break;
             }
         }
+    }
+
+    public FieldPosition[] getNewNodesArray()
+    {
+        return newNodesArray;
     }
 
 }

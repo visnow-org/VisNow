@@ -165,16 +165,6 @@ public class ComponentValue extends ComponentFeature
             updateComponentValue();
         }
     }
-
-    @Override
-    public void setContainerSchema(DataContainerSchema containerSchema)
-    {
-        fireOnUpdate = false;
-        super.setContainerSchema(containerSchema);
-        fireOnUpdate = true;
-        if (componentSchema != null)
-            fireStateChanged();
-    }
     
     @Override
     public void setContainer(DataContainer container)

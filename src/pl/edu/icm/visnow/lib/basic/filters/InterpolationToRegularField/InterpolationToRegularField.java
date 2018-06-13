@@ -516,7 +516,7 @@ public class InterpolationToRegularField extends OutFieldVisualizationModule
         for (int iz = k0; iz <= zMax; iz++) {
             for (int p = 0; p < 4; p++)
                 vals[p] = tetraCoords[p][2] - iz;
-            CellType[] sliceNodes = slice[4][simplexCode(vals)];
+            int[] sliceNodes = SLICE_VERTICES[4][simplexCode(vals)];
             if (sliceNodes == null || sliceNodes.length < 3)
                 continue;
             // computing triangle (or triangles) forming slice of the tetra and z=iz plane
@@ -527,16 +527,16 @@ public class InterpolationToRegularField extends OutFieldVisualizationModule
             if (sliceNodes.length == 4)
                 nTri = 2;
             for (int i = 0; i < sliceNodes.length; i++) {
-                CellType is = sliceNodes[i];
+                int is = sliceNodes[i];
                 for (int j = 0; j < sliceVertsBaryCoords[i].length; j++)
                     sliceVertsBaryCoords[i][j] = 0;
-                if (is.getValue() < 4) {
-                    sliceVertsBaryCoords[i][is.getValue()] = 1;
-                    sliceVertsPlaneCoords[i][0] = tetraCoords[is.getValue()][0];
-                    sliceVertsPlaneCoords[i][1] = tetraCoords[is.getValue()][1];
+                if (is < 4) {
+                    sliceVertsBaryCoords[i][is] = 1;
+                    sliceVertsPlaneCoords[i][0] = tetraCoords[is][0];
+                    sliceVertsPlaneCoords[i][1] = tetraCoords[is][1];
                 } else {
-                    int p0 = addNodes[4][is.getValue()][0];
-                    int p1 = addNodes[4][is.getValue()][1];
+                    int p0 = ADDED_NODES[4][is][0];
+                    int p1 = ADDED_NODES[4][is][1];
                     float u = vals[p1] / (vals[p1] - vals[p0]);
                     if (Float.isNaN(u) || u == Float.NEGATIVE_INFINITY || u == Float.POSITIVE_INFINITY)
                         continue zLoop;
@@ -587,21 +587,21 @@ public class InterpolationToRegularField extends OutFieldVisualizationModule
                 for (int iy = l0; iy <= yMax; iy++) {
                     for (int p = 0; p < 3; p++)
                         triVals[p] = triXYCoords[p][1] - iy;
-                    CellType[] segmentNodes = slice[2][simplexCode(triVals)];
+                    int[] segmentNodes = SLICE_VERTICES[2][simplexCode(triVals)];
                     if (segmentNodes == null || segmentNodes.length < 2)
                         continue;
 
                     for (int i = 0; i < 2; i++) {
-                        CellType is = segmentNodes[i];
+                        int is = segmentNodes[i];
                         for (int j = 0; j < segmentVertsTriangleBaryCoords[i].length; j++)
                             segmentVertsTriangleBaryCoords[i][j] = 0;
-                        if (is.getValue() < 3) {
-                            segmentVertsTriangleBaryCoords[i][is.getValue()] = 1;
-                            segmentVertsLineCoords[i] = triXYCoords[is.getValue()][0];
-                            System.arraycopy(sliceVertsBaryCoords[triNodes[is.getValue()]], 0, segmentVertsTetraBaryCoords[i], 0, 4);
+                        if (is < 3) {
+                            segmentVertsTriangleBaryCoords[i][is] = 1;
+                            segmentVertsLineCoords[i] = triXYCoords[is][0];
+                            System.arraycopy(sliceVertsBaryCoords[triNodes[is]], 0, segmentVertsTetraBaryCoords[i], 0, 4);
                         } else {
-                            int p0 = addNodes[3][is.getValue()][0];
-                            int p1 = addNodes[3][is.getValue()][1];
+                            int p0 = ADDED_NODES[3][is][0];
+                            int p1 = ADDED_NODES[3][is][1];
                             float u = triVals[p1] / (triVals[p1] - triVals[p0]);
                             if (u == Float.NaN || u == Float.NEGATIVE_INFINITY || u == Float.POSITIVE_INFINITY)
                                 continue yLoop;
@@ -710,20 +710,20 @@ public class InterpolationToRegularField extends OutFieldVisualizationModule
         for (int iy = l0; iy <= yMax; iy++) {
             for (int p = 0; p < 3; p++)
                 triVals[p] = triCoords[p][1] - iy;
-            CellType[] segmentNodes = slice[2][simplexCode(triVals)];
+            int[] segmentNodes = SLICE_VERTICES[2][simplexCode(triVals)];
             if (segmentNodes == null || segmentNodes.length < 2)
                 continue;
 
             for (int i = 0; i < 2; i++) {
-                CellType is = segmentNodes[i];
+                int is = segmentNodes[i];
                 for (int j = 0; j < segmentVertsBaryCoords[i].length; j++)
                     segmentVertsBaryCoords[i][j] = 0;
-                if (is.getValue() < 3) {
-                    segmentVertsBaryCoords[i][is.getValue()] = 1;
-                    segmentVertsLineCoords[i] = triCoords[is.getValue()][0];
+                if (is < 3) {
+                    segmentVertsBaryCoords[i][is] = 1;
+                    segmentVertsLineCoords[i] = triCoords[is][0];
                 } else {
-                    int p0 = addNodes[3][is.getValue()][0];
-                    int p1 = addNodes[3][is.getValue()][1];
+                    int p0 = ADDED_NODES[3][is][0];
+                    int p1 = ADDED_NODES[3][is][1];
                     float u = triVals[p1] / (triVals[p1] - triVals[p0]);
                     if (Float.isNaN(u) || u == Float.NEGATIVE_INFINITY || u == Float.POSITIVE_INFINITY)
                         continue yLoop;

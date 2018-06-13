@@ -84,7 +84,7 @@ public class IrregularFieldSplitter
         }
     }
 
-    protected HashMap<Long, NewNode> newNodes = new HashMap<Long, NewNode>();
+    protected HashMap<Long, NewNode> newNodes = new HashMap<>();
 
     protected IrregularField inField;
     protected int position = 0;
@@ -100,9 +100,9 @@ public class IrregularFieldSplitter
 
     protected int totalOutputCells = 0;
 
-    protected ArrayList<ArrayList<int[]>[]> newCells = new ArrayList<ArrayList<int[]>[]>();
-    protected ArrayList<ArrayList<int[]>[]> newCellDataIndices = new ArrayList<ArrayList<int[]>[]>();
-    protected ArrayList<int[]> totalCellsInSets = new ArrayList<int[]>();
+    protected ArrayList<ArrayList<int[]>[]> newCells = new ArrayList<>();
+    protected ArrayList<ArrayList<int[]>[]> newCellDataIndices = new ArrayList<>();
+    protected ArrayList<int[]> totalCellsInSets = new ArrayList<>();
 
     protected int[] totalNewCells = new int[Cell.getNProperCellTypes()];
     protected int[] currentNewCells = new int[Cell.getNProperCellTypes()];
@@ -137,8 +137,8 @@ public class IrregularFieldSplitter
         newCellsInSet = new ArrayList[Cell.getNProperCellTypes()];
         newCellDataIndicesInSet = new ArrayList[Cell.getNProperCellTypes()];
         for (int i = 0; i < Cell.getNProperCellTypes(); i++) {
-            newCellsInSet[i] = new ArrayList<int[]>();
-            newCellDataIndicesInSet[i] = new ArrayList<int[]>();
+            newCellsInSet[i] = new ArrayList<>();
+            newCellDataIndicesInSet[i] = new ArrayList<>();
         }
         newCells.add(newCellsInSet);
         newCellDataIndices.add(newCellDataIndicesInSet);
@@ -171,7 +171,7 @@ public class IrregularFieldSplitter
             subcellType = getSliceType(cellType, vals);
         if (subcellType.getValue() < 0)
             return;
-        CellType[] subcellNodes;
+        int[] subcellNodes;
         if (position != 0)
             subcellNodes = getSubcellNodes(cellType, vals, position > 0);
         else
@@ -191,13 +191,13 @@ public class IrregularFieldSplitter
         }
         int subcellSize = subcellNodes.length;
         for (int l = 0; l < subcellNodes.length; l++) {
-            if (subcellNodes[l].getValue() < nCellNodes) {
-                int node = slicedSimplex[subcellNodes[l].getValue()];
+            if (subcellNodes[l] < nCellNodes) {
+                int node = slicedSimplex[subcellNodes[l]];
                 currentCells[subcellSize * currentCell + l] = node;
                 usedNodes[node] = true;
             } else {
-                int n0 = addNodes[nCellNodes][subcellNodes[l].getValue()][0];
-                int n1 = addNodes[nCellNodes][subcellNodes[l].getValue()][1];
+                int n0 = ADDED_NODES[nCellNodes][subcellNodes[l]][0];
+                int n1 = ADDED_NODES[nCellNodes][subcellNodes[l]][1];
                 int p0 = slicedSimplex[n0];
                 int p1 = slicedSimplex[n1];
                 long key = p0 < p1 ? (long) p1 << 32 | (long) p0 : (long) p0 << 32 | (long) p1;
@@ -276,7 +276,7 @@ public class IrregularFieldSplitter
                     subcellType = getSliceType(newCellType, slicedVals);
                 if (subcellType.getValue() < 0)
                     continue;
-                CellType[] subcellNodes;
+                int[] subcellNodes;
                 if (position != 0)
                     subcellNodes = getSubcellNodes(newCellType, slicedVals, position > 0);
                 else
@@ -296,13 +296,13 @@ public class IrregularFieldSplitter
                 }
                 int subcellSize = subcellNodes.length;
                 for (int l = 0; l < subcellNodes.length; l++) {
-                    if (subcellNodes[l].getValue() < nSimplexNodes) {
-                        int node = slicedSimplex[subcellNodes[l].getValue()];
+                    if (subcellNodes[l] < nSimplexNodes) {
+                        int node = slicedSimplex[subcellNodes[l]];
                         currentCells[subcellSize * currentCell + l] = node;
                         usedNodes[node] = true;
                     } else {
-                        int n0 = addNodes[nSimplexNodes][subcellNodes[l].getValue()][0];
-                        int n1 = addNodes[nSimplexNodes][subcellNodes[l].getValue()][1];
+                        int n0 = ADDED_NODES[nSimplexNodes][subcellNodes[l]][0];
+                        int n1 = ADDED_NODES[nSimplexNodes][subcellNodes[l]][1];
                         int p0 = slicedSimplex[n0];
                         int p1 = slicedSimplex[n1];
                         long key = p0 < p1 ? (long) p1 << 32 | (long) p0 : (long) p0 << 32 | (long) p1;
@@ -400,8 +400,7 @@ public class IrregularFieldSplitter
                 default:
                     return;
             }
-            for (int i = 0; i < cellTriangulation.length; i++) {
-                int[] simplex = cellTriangulation[i];
+            for (int[] simplex : cellTriangulation) {
                 int currentCell = currentNewCells[newCellType.getValue()];
                 int[] currentCells;
                 int[] currentDataIndices;
@@ -468,29 +467,9 @@ public class IrregularFieldSplitter
                 outCoords.setFloat(k, r * coords.getFloat(3 * k0 + j) + (1 - r) * coords.getFloat(3 * k1 + j));
         }
         outField.setCurrentCoords(outCoords);
-
-        //      boolean[] mask = inField.getCurrentMask();
-        //      if(mask != null) {
-        //            boolean[] outMask = new boolean[nOutNodes];
-        //            k = 0;
-        //            for (int i = 0; i < usedNodes.length; i++)
-        //               if (usedNodes[i]) {
-        //                  outMask[k] = mask[i];
-        //                  k++;
-        //               }   
-        //            for (int i = 0; i < nNewNodes; i++)
-        //            {
-        //               int k0 = newNodesArray[i].p0;
-        //               int k1 = newNodesArray[i].p1;
-        //               outMask[k] = (mask[k0] && mask[k1]);
-        //               k++;
-        //            }
-        //            outField.setMask(outMask);
-        //      }
         interpolateData();
 
         for (int iSet = 0; iSet < inField.getNCellSets(); iSet++) {
-            int dataIndex = 0;
             CellSet trCS = inField.getCellSet(iSet);
             CellSet outCS = new CellSet(trCS.getName());
 
@@ -523,7 +502,7 @@ public class IrregularFieldSplitter
                         cellDataIndices[k] = dataIndicesChunk[j];
                         for (int l = 0; l < cellVerts.length; l++)
                             cellVerts[l] = globalNewNodeIndices[nodesChunk[j * nVertsInCell + l]];
-                        int orientation = 0;
+                        int orientation;
                         Cell cell = Cell.createCell(CellType.getType(iArray), 3, cellVerts, (byte)1);
                         if (iArray <= CellType.QUAD.getValue())
                             orientation = cell.geomOrientation(outCoords, normal);

@@ -88,8 +88,12 @@ public class SliceLookupTable
         }
         return code;
     }
+    
+    /*
+    lookuptable for nodes of the slice/subset part odf the sliced simplex; an item {k,l} denotes a point on the [k,l] edge
+    */
 
-    public static final int[][][] addNodes
+    public static final int[][][] ADDED_NODES
         = {
             {},
             {
@@ -104,69 +108,73 @@ public class SliceLookupTable
             {
                 {}, {}, {}, {}, {0, 1}, {0, 2}, {0, 3}, {1, 2}, {1, 3}, {2, 3}
             },};
+    
+    /*
+    lookup table for vertices of slices for each slice code
+    Original simplex vertices are followed by added nodes at simplex edges according to the addNodes lookup table
+    */
 
-    public static final CellType[][][] slice
-        = {
+    public static final int[][][] SLICE_VERTICES = {
             {
-                {CellType.POINT}, {}, {}
+                {0}, {}, {}
             },
             { // node codes (0:0, 1:-, 2:+
-                {CellType.POINT, CellType.SEGMENT}, {CellType.SEGMENT}, {CellType.SEGMENT}, //x0
-                {CellType.POINT}, {}, {CellType.TRIANGLE}, //x1
-                {CellType.POINT}, {CellType.TRIANGLE}, {} //x2
+                {0, 1}, {1}, {1}, //x0
+                {0}, {}, {2}, //x1
+                {0}, {2}, {} //x2
             },
             {
-                {CellType.POINT, CellType.SEGMENT, CellType.TRIANGLE}, {CellType.SEGMENT, CellType.TRIANGLE}, {CellType.SEGMENT, CellType.TRIANGLE}, //x00
-                {CellType.POINT, CellType.TRIANGLE}, {}, {CellType.TRIANGLE, CellType.QUAD}, //x10
-                {CellType.POINT, CellType.TRIANGLE}, {CellType.TRIANGLE, CellType.QUAD}, {}, //x20
-                {CellType.POINT, CellType.SEGMENT}, {}, {CellType.SEGMENT, CellType.TETRA}, //x01
-                {}, {}, {CellType.QUAD, CellType.TETRA}, //x11
-                {CellType.POINT, CellType.PYRAMID}, {CellType.QUAD, CellType.PYRAMID}, {CellType.TETRA, CellType.PYRAMID}, //x21
-                {CellType.POINT, CellType.SEGMENT}, {CellType.SEGMENT, CellType.TETRA}, {}, //x02
-                {CellType.POINT, CellType.PYRAMID}, {CellType.TETRA, CellType.PYRAMID}, {CellType.QUAD, CellType.PYRAMID}, //x12
-                {}, {CellType.QUAD, CellType.TETRA}, {}, //x22
+                {0, 1, 2}, {1, 2}, {1, 2}, //x00
+                {0, 2}, {}, {2, 3}, //x10
+                {0, 2}, {2, 3}, {}, //x20
+                {0, 1}, {}, {1, 4}, //x01
+                {}, {}, {3, 4}, //x11
+                {0, 5}, {3, 5}, {4, 5}, //x21
+                {0, 1}, {1, 4}, {}, //x02
+                {0, 5}, {4, 5}, {3, 5}, //x12
+                {}, {3, 4}, {}, //x22
             },
             {},
             {
-                {}, {CellType.SEGMENT, CellType.TRIANGLE, CellType.QUAD}, {CellType.SEGMENT, CellType.TRIANGLE, CellType.QUAD}, //x000
-                {CellType.POINT, CellType.TRIANGLE, CellType.QUAD}, {}, {CellType.TRIANGLE, CellType.QUAD, CellType.TETRA}, //x100
-                {CellType.POINT, CellType.TRIANGLE, CellType.QUAD}, {CellType.TRIANGLE, CellType.QUAD, CellType.TETRA}, {}, //x200
+                {}, {1, 2, 3}, {1, 2, 3}, //x000
+                {0, 2, 3}, {}, {2, 3, 4}, //x100
+                {0, 2, 3}, {2, 3, 4}, {}, //x200
 
-                {CellType.POINT, CellType.SEGMENT, CellType.QUAD}, {}, {CellType.SEGMENT, CellType.QUAD, CellType.PYRAMID}, //x010
-                {}, {}, {CellType.QUAD, CellType.TETRA, CellType.PYRAMID}, //x110
-                {CellType.POINT, CellType.QUAD, CellType.HEXAHEDRON}, {CellType.QUAD, CellType.TETRA, CellType.HEXAHEDRON}, {CellType.QUAD, CellType.PYRAMID, CellType.HEXAHEDRON}, //x210
+                {0, 1, 3}, {}, {1, 3, 5}, //x010
+                {}, {}, {3, 4, 5}, //x110
+                {0, 3, 7}, {3, 4, 7}, {3, 5, 7}, //x210
 
-                {CellType.POINT, CellType.SEGMENT, CellType.QUAD}, {CellType.SEGMENT, CellType.QUAD, CellType.PYRAMID}, {}, //x020
-                {CellType.POINT, CellType.QUAD, CellType.HEXAHEDRON}, {CellType.QUAD, CellType.PYRAMID, CellType.HEXAHEDRON}, {CellType.QUAD, CellType.TETRA, CellType.HEXAHEDRON}, //x120
-                {}, {CellType.QUAD, CellType.TETRA, CellType.PYRAMID}, {}, //x220
+                {0, 1, 3}, {1, 3, 5}, {}, //x020
+                {0, 3, 7}, {3, 5, 7}, {3, 4, 7}, //x120
+                {}, {3, 4, 5}, {}, //x220
 
-                {CellType.POINT, CellType.SEGMENT, CellType.TRIANGLE}, {}, {CellType.SEGMENT, CellType.TRIANGLE, CellType.PRISM}, //x001
-                {}, {}, {CellType.TRIANGLE, CellType.TETRA, CellType.PRISM}, //x101
-                {CellType.POINT, CellType.TRIANGLE, CellType.EXPLICIT}, {CellType.TRIANGLE, CellType.TETRA, CellType.EXPLICIT}, {CellType.TRIANGLE, CellType.PRISM, CellType.EXPLICIT}, //x201
+                {0, 1, 2}, {}, {1, 2, 6}, //x001
+                {}, {}, {2, 4, 6}, //x101
+                {0, 2, 8}, {2, 4, 8}, {2, 6, 8}, //x201
 
-                {}, {}, {CellType.SEGMENT, CellType.PYRAMID, CellType.PRISM}, //x011
-                {}, {}, {CellType.TETRA, CellType.PYRAMID, CellType.PRISM}, //x111
-                {CellType.POINT, CellType.HEXAHEDRON, CellType.EXPLICIT}, {CellType.TETRA, CellType.HEXAHEDRON, CellType.EXPLICIT}, {CellType.PYRAMID, CellType.PRISM, CellType.EXPLICIT, CellType.HEXAHEDRON}, //x211
+                {}, {}, {1, 5, 6}, //x011
+                {}, {}, {4, 5, 6}, //x111
+                {0, 7, 8}, {4, 7, 8}, {5, 6, 8, 7}, //x211
 
-                {CellType.POINT, CellType.SEGMENT, CellType.CUSTOM}, {CellType.SEGMENT, CellType.PYRAMID, CellType.CUSTOM}, {CellType.POINT, CellType.PRISM, CellType.CUSTOM}, //x021
-                {CellType.POINT, CellType.HEXAHEDRON, CellType.CUSTOM}, {CellType.PYRAMID, CellType.HEXAHEDRON, CellType.CUSTOM}, {CellType.TETRA, CellType.PRISM, CellType.CUSTOM, CellType.HEXAHEDRON}, //x121
-                {CellType.POINT, CellType.EXPLICIT, CellType.CUSTOM}, {CellType.TETRA, CellType.PYRAMID, CellType.CUSTOM, CellType.EXPLICIT}, {CellType.PRISM, CellType.EXPLICIT, CellType.CUSTOM}, //x221
+                {0, 1, 9}, {1, 5, 9}, {0, 6, 9}, //x021
+                {0, 7, 9}, {5, 7, 9}, {4, 6, 9, 7}, //x121
+                {0, 8, 9}, {4, 5, 9, 8}, {6, 8, 9}, //x221
 
-                {CellType.POINT, CellType.SEGMENT, CellType.TRIANGLE}, {CellType.SEGMENT, CellType.TRIANGLE, CellType.PRISM}, {}, //x002
-                {CellType.POINT, CellType.TRIANGLE, CellType.EXPLICIT}, {CellType.TRIANGLE, CellType.PRISM, CellType.EXPLICIT}, {CellType.TRIANGLE, CellType.TETRA, CellType.EXPLICIT}, //x102
-                {}, {CellType.TRIANGLE, CellType.TETRA, CellType.PRISM}, {}, //x202
+                {0, 1, 2}, {1, 2, 6}, {}, //x002
+                {0, 2, 8}, {2, 6, 8}, {2, 4, 8}, //x102
+                {}, {2, 4, 6}, {}, //x202
 
-                {CellType.POINT, CellType.SEGMENT, CellType.CUSTOM}, {CellType.SEGMENT, CellType.PRISM, CellType.CUSTOM}, {CellType.SEGMENT, CellType.PYRAMID, CellType.CUSTOM}, //x012
-                {CellType.POINT, CellType.EXPLICIT, CellType.CUSTOM}, {CellType.PRISM, CellType.EXPLICIT, CellType.CUSTOM}, {CellType.TETRA, CellType.PYRAMID, CellType.CUSTOM, CellType.EXPLICIT}, //x112
-                {CellType.POINT, CellType.HEXAHEDRON, CellType.CUSTOM}, {CellType.TETRA, CellType.PRISM, CellType.CUSTOM, CellType.HEXAHEDRON}, {CellType.PYRAMID, CellType.HEXAHEDRON, CellType.CUSTOM}, //x212
+                {0, 1, 9}, {1, 6, 9}, {1, 5, 9}, //x012
+                {0, 8, 9}, {6, 8, 9}, {4, 5, 9, 8}, //x112
+                {0, 7, 9}, {4, 6, 9, 7}, {5, 7, 9}, //x212
 
-                {}, {CellType.SEGMENT, CellType.PYRAMID, CellType.PRISM}, {}, //x022
-                {CellType.POINT, CellType.HEXAHEDRON, CellType.EXPLICIT}, {CellType.PYRAMID, CellType.PRISM, CellType.EXPLICIT, CellType.HEXAHEDRON}, {CellType.TETRA, CellType.HEXAHEDRON, CellType.EXPLICIT}, //x122
-                {}, {CellType.TETRA, CellType.PYRAMID, CellType.PRISM}, {} //x222
+                {}, {1, 5, 6}, {}, //x022
+                {0, 7, 8}, {5, 6, 8, 7}, {4, 7, 8}, //x122
+                {}, {4, 5, 6}, {} //x222
             }
         };
 
-    public static final CellType[][] sliceType
+    public static final CellType[][] SLICE_TYPE
         = {
             {
                 CellType.POINT, CellType.EMPTY, CellType.EMPTY
@@ -229,68 +237,68 @@ public class SliceLookupTable
         };
 
     
-    public static final CellType[][][] subcell
+    public static final int[][][] PART_VERTICES
         = {
             {
-                {CellType.POINT}, {}, {CellType.POINT}
+                {0}, {}, {0}
             },
             { // node codes (0:0, 1:-, 2:+
-                {CellType.POINT, CellType.SEGMENT}, {}, {CellType.POINT, CellType.SEGMENT}, //x0
-                {}, {}, {CellType.POINT, CellType.TRIANGLE}, //x1
-                {CellType.POINT, CellType.SEGMENT}, {CellType.TRIANGLE, CellType.SEGMENT}, {CellType.POINT, CellType.SEGMENT} //x2
+                {0, 1}, {}, {0, 1}, //x0
+                {}, {}, {0, 2}, //x1
+                {0, 1}, {2, 1}, {0, 1} //x2
             },
             {
-                {CellType.POINT, CellType.SEGMENT, CellType.TRIANGLE}, {}, {CellType.POINT, CellType.SEGMENT, CellType.TRIANGLE}, //x00
-                {}, {}, {CellType.POINT, CellType.TRIANGLE, CellType.QUAD}, //x10
-                {CellType.POINT, CellType.SEGMENT, CellType.TRIANGLE}, {CellType.SEGMENT, CellType.TRIANGLE, CellType.QUAD}, {CellType.POINT, CellType.SEGMENT, CellType.TRIANGLE}, //x20
-                {}, {}, {CellType.POINT, CellType.SEGMENT, CellType.TETRA}, //x01
-                {}, {}, {CellType.POINT, CellType.QUAD, CellType.TETRA}, //x11
-                {CellType.POINT, CellType.SEGMENT, CellType.PYRAMID}, {CellType.SEGMENT, CellType.QUAD, CellType.PYRAMID}, {CellType.POINT, CellType.SEGMENT, CellType.PYRAMID, CellType.TETRA}, //x21
-                {CellType.POINT, CellType.SEGMENT, CellType.TRIANGLE}, {CellType.SEGMENT, CellType.TRIANGLE, CellType.TETRA}, {CellType.POINT, CellType.SEGMENT, CellType.TRIANGLE}, //x02
-                {CellType.POINT, CellType.TRIANGLE, CellType.PYRAMID}, {CellType.TRIANGLE, CellType.TETRA, CellType.PYRAMID}, {CellType.POINT, CellType.QUAD, CellType.PYRAMID, CellType.TRIANGLE}, //x12
-                {CellType.POINT, CellType.SEGMENT, CellType.TRIANGLE}, {CellType.SEGMENT, CellType.QUAD, CellType.TETRA, CellType.TRIANGLE}, {CellType.POINT, CellType.SEGMENT, CellType.TRIANGLE}, //x22
+                {0, 1, 2}, {}, {0, 1, 2}, //x00
+                {}, {}, {0, 2, 3}, //x10
+                {0, 1, 2}, {1, 2, 3}, {0, 1, 2}, //x20
+                {}, {}, {0, 1, 4}, //x01
+                {}, {}, {0, 3, 4}, //x11
+                {0, 1, 5}, {1, 3, 5}, {0, 1, 5, 4}, //x21
+                {0, 1, 2}, {1, 2, 4}, {0, 1, 2}, //x02
+                {0, 2, 5}, {2, 4, 5}, {0, 3, 5, 2}, //x12
+                {0, 1, 2}, {1, 3, 4, 2}, {0, 1, 2}, //x22
             },
             {},
             {
-                {CellType.POINT, CellType.SEGMENT, CellType.TRIANGLE, CellType.QUAD}, {}, {CellType.POINT, CellType.SEGMENT, CellType.TRIANGLE, CellType.QUAD}, //x000
-                {}, {}, {CellType.POINT, CellType.TRIANGLE, CellType.QUAD, CellType.TETRA}, //x100
-                {CellType.POINT, CellType.SEGMENT, CellType.TRIANGLE, CellType.QUAD}, {CellType.SEGMENT, CellType.TRIANGLE, CellType.QUAD, CellType.TETRA}, {CellType.POINT, CellType.SEGMENT, CellType.TRIANGLE, CellType.QUAD}, //x200
+                {0, 1, 2, 3}, {}, {0, 1, 2, 3}, //x000
+                {}, {}, {0, 2, 3, 4}, //x100
+                {0, 1, 2, 3}, {1, 2, 3, 4}, {0, 1, 2, 3}, //x200
 
-                {}, {}, {CellType.POINT, CellType.SEGMENT, CellType.QUAD, CellType.PYRAMID}, //x010
-                {}, {}, {CellType.POINT, CellType.QUAD, CellType.TETRA, CellType.PYRAMID}, //x110
-                {CellType.POINT, CellType.SEGMENT, CellType.QUAD, CellType.HEXAHEDRON}, {CellType.SEGMENT, CellType.QUAD, CellType.TETRA, CellType.HEXAHEDRON}, {CellType.POINT, CellType.SEGMENT, CellType.HEXAHEDRON, CellType.PYRAMID, CellType.QUAD}, //x210
+                {}, {}, {0, 1, 3, 5}, //x010
+                {}, {}, {0, 3, 4, 5}, //x110
+                {0, 1, 3, 7}, {1, 3, 4, 7}, {0, 1, 7, 5, 3}, //x210
 
-                {CellType.POINT, CellType.SEGMENT, CellType.TRIANGLE, CellType.QUAD}, {CellType.SEGMENT, CellType.TRIANGLE, CellType.QUAD, CellType.PYRAMID}, {CellType.POINT, CellType.SEGMENT, CellType.TRIANGLE, CellType.QUAD}, //x020
-                {CellType.POINT, CellType.TRIANGLE, CellType.QUAD, CellType.HEXAHEDRON}, {CellType.TRIANGLE, CellType.QUAD, CellType.PYRAMID, CellType.HEXAHEDRON}, {CellType.POINT, CellType.TRIANGLE, CellType.HEXAHEDRON, CellType.TETRA, CellType.QUAD}, //x120
-                {CellType.POINT, CellType.SEGMENT, CellType.TRIANGLE, CellType.QUAD}, {CellType.SEGMENT, CellType.TRIANGLE, CellType.PYRAMID, CellType.TETRA, CellType.QUAD}, {CellType.POINT, CellType.SEGMENT, CellType.TRIANGLE, CellType.QUAD}, //x220
+                {0, 1, 2, 3}, {1, 2, 3, 5}, {0, 1, 2, 3}, //x020
+                {0, 2, 3, 7}, {2, 3, 5, 7}, {0, 2, 7, 4, 3}, //x120
+                {0, 1, 2, 3}, {1, 2, 5, 4, 3}, {0, 1, 2, 3}, //x220
 
-                {}, {}, {CellType.POINT, CellType.SEGMENT, CellType.TRIANGLE, CellType.PRISM}, //x001
-                {}, {}, {CellType.POINT, CellType.TRIANGLE, CellType.TETRA, CellType.PRISM}, //x101
-                {CellType.POINT, CellType.SEGMENT, CellType.TRIANGLE, CellType.EXPLICIT}, {CellType.SEGMENT, CellType.TRIANGLE, CellType.TETRA, CellType.EXPLICIT}, {CellType.POINT, CellType.SEGMENT, CellType.EXPLICIT, CellType.PRISM, CellType.TRIANGLE}, //x201
+                {}, {}, {0, 1, 2, 6}, //x001
+                {}, {}, {0, 2, 4, 6}, //x101
+                {0, 1, 2, 8}, {1, 2, 4, 8}, {0, 1, 8, 6, 2}, //x201
 
-                {}, {}, {CellType.POINT, CellType.SEGMENT, CellType.PYRAMID, CellType.PRISM}, //x011
-                {}, {}, {CellType.POINT, CellType.TETRA, CellType.PYRAMID, CellType.PRISM}, //x111
-                {CellType.POINT, CellType.SEGMENT, CellType.HEXAHEDRON, CellType.EXPLICIT}, {CellType.SEGMENT, CellType.TETRA, CellType.HEXAHEDRON, CellType.EXPLICIT}, {CellType.POINT, CellType.PYRAMID, CellType.PRISM, CellType.SEGMENT, CellType.HEXAHEDRON, CellType.EXPLICIT}, //x211
+                {}, {}, {0, 1, 5, 6}, //x011
+                {}, {}, {0, 4, 5, 6}, //x111
+                {0, 1, 7, 8}, {1, 4, 7, 8}, {0, 5, 6, 1, 7, 8}, //x211
 
-                {CellType.POINT, CellType.SEGMENT, CellType.TRIANGLE, CellType.CUSTOM}, {CellType.SEGMENT, CellType.TRIANGLE, CellType.PYRAMID, CellType.CUSTOM}, {CellType.POINT, CellType.TRIANGLE, CellType.CUSTOM, CellType.PRISM, CellType.SEGMENT}, //x021
-                {CellType.POINT, CellType.TRIANGLE, CellType.HEXAHEDRON, CellType.CUSTOM}, {CellType.TRIANGLE, CellType.PYRAMID, CellType.HEXAHEDRON, CellType.CUSTOM}, {CellType.POINT, CellType.TETRA, CellType.PRISM, CellType.TRIANGLE, CellType.HEXAHEDRON, CellType.CUSTOM}, //x121
-                {CellType.SEGMENT, CellType.TRIANGLE, CellType.CUSTOM, CellType.EXPLICIT, CellType.POINT}, {CellType.SEGMENT, CellType.TETRA, CellType.EXPLICIT, CellType.TRIANGLE, CellType.PYRAMID, CellType.CUSTOM}, {CellType.POINT, CellType.SEGMENT, CellType.TRIANGLE, CellType.PRISM, CellType.EXPLICIT, CellType.CUSTOM}, //x221
+                {0, 1, 2, 9}, {1, 2, 5, 9}, {0, 2, 9, 6, 1}, //x021
+                {0, 2, 7, 9}, {2, 5, 7, 9}, {0, 4, 6, 2, 7, 9}, //x121
+                {1, 2, 9, 8, 0}, {1, 4, 8, 2, 5, 9}, {0, 1, 2, 6, 8, 9}, //x221
 
-                {CellType.POINT, CellType.SEGMENT, CellType.TRIANGLE, CellType.QUAD}, {CellType.SEGMENT, CellType.TRIANGLE, CellType.QUAD, CellType.PRISM}, {CellType.POINT, CellType.SEGMENT, CellType.TRIANGLE, CellType.QUAD}, //x002
-                {CellType.POINT, CellType.TRIANGLE, CellType.QUAD, CellType.EXPLICIT}, {CellType.TRIANGLE, CellType.QUAD, CellType.PRISM, CellType.EXPLICIT}, {CellType.POINT, CellType.QUAD, CellType.EXPLICIT, CellType.TETRA, CellType.TRIANGLE}, //x102
-                {CellType.POINT, CellType.SEGMENT, CellType.TRIANGLE, CellType.QUAD}, {CellType.SEGMENT, CellType.QUAD, CellType.PRISM, CellType.TETRA, CellType.TRIANGLE}, {CellType.POINT, CellType.SEGMENT, CellType.TRIANGLE, CellType.QUAD}, //x202
+                {0, 1, 2, 3}, {1, 2, 3, 6}, {0, 1, 2, 3}, //x002
+                {0, 2, 3, 8}, {2, 3, 6, 8}, {0, 3, 8, 4, 2}, //x102
+                {0, 1, 2, 3}, {1, 3, 6, 4, 2}, {0, 1, 2, 3}, //x202
 
-                {CellType.POINT, CellType.SEGMENT, CellType.QUAD, CellType.CUSTOM}, {CellType.SEGMENT, CellType.QUAD, CellType.PRISM, CellType.CUSTOM}, {CellType.POINT, CellType.QUAD, CellType.CUSTOM, CellType.PYRAMID, CellType.SEGMENT}, //x012
-                {CellType.POINT, CellType.QUAD, CellType.EXPLICIT, CellType.CUSTOM}, {CellType.QUAD, CellType.PRISM, CellType.EXPLICIT, CellType.CUSTOM}, {CellType.POINT, CellType.TETRA, CellType.PYRAMID, CellType.QUAD, CellType.EXPLICIT, CellType.CUSTOM}, //x112
-                {CellType.SEGMENT, CellType.QUAD, CellType.CUSTOM, CellType.HEXAHEDRON, CellType.POINT}, {CellType.SEGMENT, CellType.TETRA, CellType.HEXAHEDRON, CellType.QUAD, CellType.PRISM, CellType.CUSTOM}, {CellType.POINT, CellType.SEGMENT, CellType.QUAD, CellType.PYRAMID, CellType.HEXAHEDRON, CellType.CUSTOM}, //x212
+                {0, 1, 3, 9}, {1, 3, 6, 9}, {0, 3, 9, 5, 1}, //x012
+                {0, 3, 8, 9}, {3, 6, 8, 9}, {0, 4, 5, 3, 8, 9}, //x112
+                {1, 3, 9, 7, 0}, {1, 4, 7, 3, 6, 9}, {0, 1, 3, 5, 7, 9}, //x212
 
-                {CellType.POINT, CellType.SEGMENT, CellType.TRIANGLE, CellType.QUAD}, {CellType.TRIANGLE, CellType.QUAD, CellType.PRISM, CellType.PYRAMID, CellType.SEGMENT}, {CellType.POINT, CellType.SEGMENT, CellType.TRIANGLE, CellType.QUAD}, //x022
-                {CellType.TRIANGLE, CellType.QUAD, CellType.EXPLICIT, CellType.HEXAHEDRON, CellType.POINT}, {CellType.TRIANGLE, CellType.PYRAMID, CellType.HEXAHEDRON, CellType.QUAD, CellType.PRISM, CellType.EXPLICIT}, {CellType.POINT, CellType.TRIANGLE, CellType.QUAD, CellType.TETRA, CellType.HEXAHEDRON, CellType.EXPLICIT}, //x122
-                {CellType.POINT, CellType.SEGMENT, CellType.TRIANGLE, CellType.QUAD}, {CellType.SEGMENT, CellType.TRIANGLE, CellType.QUAD, CellType.TETRA, CellType.PYRAMID, CellType.PRISM}, {CellType.POINT, CellType.SEGMENT, CellType.TRIANGLE, CellType.QUAD} //x222
+                {0, 1, 2, 3}, {2, 3, 6, 5, 1}, {0, 1, 2, 3}, //x022
+                {2, 3, 8, 7, 0}, {2, 5, 7, 3, 6, 8}, {0, 2, 3, 4, 7, 8}, //x122
+                {0, 1, 2, 3}, {1, 2, 3, 4, 5, 6}, {0, 1, 2, 3} //x222
             }
         };
 
-    public static final CellType[][] subcellType
+    public static final CellType[][] PART_TYPE
         = {
             {
                 CellType.POINT, CellType.EMPTY, CellType.POINT
@@ -354,56 +362,21 @@ public class SliceLookupTable
 
     public static CellType getSliceType(CellType cellType, float[] vals)
     {
-        return sliceType[cellType.getValue()][simplexCode(vals)];
+        return SLICE_TYPE[cellType.getValue()][simplexCode(vals)];
     }
 
-    public static CellType[] getSliceNodes(CellType cellType, float[] vals)
+    public static int[] getSliceNodes(CellType cellType, float[] vals)
     {
-        return slice[cellType.getValue()][simplexCode(vals)];
+        return SLICE_VERTICES[cellType.getValue()][simplexCode(vals)];
     }
 
     public static CellType getSubcellType(CellType cellType, float[] vals, boolean above)
     {
-        return subcellType[cellType.getValue()][simplexCode(vals, above)];
+        return PART_TYPE[cellType.getValue()][simplexCode(vals, above)];
     }
 
-    public static CellType[] getSubcellNodes(CellType cellType, float[] vals, boolean above)
+    public static int[] getSubcellNodes(CellType cellType, float[] vals, boolean above)
     {
-        return subcell[cellType.getValue()][simplexCode(vals, above)];
-    }
-
-    static int[] v = {0, 1, -1};
-
-    public static void main(String[] args)
-    {
-        for (int i = 0; i < 3; i++)
-            for (int j = 0; j < 3; j++)
-                for (int k = 0; k < 3; k++)
-                    for (int l = 0; l < 3; l++)
-                        System.out.printf("%d%d%d%d, in%n", l, k, j, i);
-        for (int node = 0; node < 10; node++) {
-            System.out.printf("%2d %2d ", node + 1, node);
-            for (int i = 0, n = 1; i < 3; i++)
-                for (int j = 0; j < 3; j++)
-                    for (int k = 0; k < 3; k++)
-                        for (int l = 0; l < 3; l++)
-                            switch (node) {
-                                case 0:
-                                    System.out.printf("%2d ", v[l]);
-                                    break;
-                                case 1:
-                                    System.out.printf("%2d ", v[k]);
-                                    break;
-                                case 2:
-                                    System.out.printf("%2d ", v[j]);
-                                    break;
-                                case 3:
-                                    System.out.printf("%2d ", v[i]);
-                                    break;
-                                default:
-                                    System.out.printf("%2d ", 0);
-                            }
-            System.out.println("");
-        }
+        return PART_VERTICES[cellType.getValue()][simplexCode(vals, above)];
     }
 }

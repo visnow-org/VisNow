@@ -9,7 +9,6 @@ import pl.edu.icm.jscic.CellSet;
 import pl.edu.icm.jscic.Field;
 import pl.edu.icm.jscic.IrregularField;
 import pl.edu.icm.jscic.RegularField;
-import pl.edu.icm.jscic.cells.CellType;
 import pl.edu.icm.visnow.lib.utils.field.GeometricOrientation;
 import pl.edu.icm.visnow.lib.utils.numeric.IrregularFieldSplitter;
 import pl.edu.icm.visnow.lib.utils.numeric.RegularFieldSplitter;
@@ -23,7 +22,6 @@ import pl.edu.icm.visnow.system.main.VisNow;
 
 public class IsovolumeCompute
 {
-
     private static class ComputeIrregularCellComponentData implements Runnable {
 
         int nThreads;
@@ -204,14 +202,14 @@ public class IsovolumeCompute
         
     }
     
-    public static final IrregularField isovolume(RegularField inField, float[] isoData, int veclen, float threshold, boolean above)
+    public static final IrregularField isovolume(RegularField inField, float[] isoData, int veclen, float threshold, int type)
     {
         int[] dims = inField.getDims();
         int[] cellNodeOffsets = inField.getCellNodeOffsets();
         float[][] cellDataMinMax = computeRegularCellDataMinMax(VisNow.availableProcessors(), isoData, veclen, dims, cellNodeOffsets);
         float[] cellDataMin = cellDataMinMax[0];
         float[] cellDataMax = cellDataMinMax[1];
-        RegularFieldSplitter splitter = new RegularFieldSplitter(inField, above ? 1 : -1);
+        RegularFieldSplitter splitter = new RegularFieldSplitter(inField, type);
         float[] vals;
         int[] splicedCell;
         switch (dims.length) {
@@ -232,7 +230,8 @@ public class IsovolumeCompute
                             }
                         }
                         splitter.processCell(splicedCell, vals, i0 % 2 == 0);
-                    } else if (!above && cellDataMax[i0] < threshold || above && cellDataMin[i0] > threshold)
+                    } else if (type < 0 && cellDataMax[i0] < threshold || 
+                               type > 0 && cellDataMin[i0] > threshold)
                         splitter.addCellTriangulation(i0);
                 }
                 break;
@@ -254,7 +253,8 @@ public class IsovolumeCompute
                                 }
                             }
                             splitter.processCell(splicedCell, vals, (i0 + i1) % 2 == 0);
-                        } else if (!above && cellDataMax[iCell] < threshold || above && cellDataMin[iCell] > threshold) 
+                        } else if (type < 0 && cellDataMax[iCell] < threshold || 
+                                   type > 0 && cellDataMin[iCell] > threshold) 
                             splitter.addCellTriangulation(i0, i1);
                     }
                 }
@@ -278,7 +278,8 @@ public class IsovolumeCompute
                                     }
                                 }
                                 splitter.processCell(splicedCell, vals, (i0 + i1 + i2) % 2 == 0);
-                            } else if (!above && cellDataMax[iCell] < threshold || above && cellDataMin[iCell] > threshold) 
+                            } else if (type < 0 && cellDataMax[iCell] < threshold || 
+                                       type > 0 && cellDataMin[iCell] > threshold) 
                                 splitter.addCellTriangulation(i0, i1, i2);
                         }
                     }
@@ -287,11 +288,10 @@ public class IsovolumeCompute
         }
         return splitter.createOutField(null);
     }
-
-
-    public static final IrregularField isovolume(IrregularField inField, float[] isoData, int veclen, float threshold, boolean above)
+    
+    public static final IrregularField isovolume(IrregularField inField, float[] isoData, int veclen, float threshold, int type)
     {
-        IrregularFieldSplitter splitter = new IrregularFieldSplitter(inField, above ? 1 : -1);
+        IrregularFieldSplitter splitter = new IrregularFieldSplitter(inField, type);
         for (CellSet cellSet : inField.getCellSets()) {
             splitter.initCellSetSplit(cellSet);
             for (CellArray cellArray : cellSet.getCellArrays()) {
@@ -323,8 +323,8 @@ public class IsovolumeCompute
                         } else {
                             splitter.processCell(cellNodes, vals, index);
                         }
-                    } else if (!above && cellUp[iCell] <= threshold ||
-                                above && cellLow[iCell] >= threshold) {
+                    } else if (type < 0 && cellUp[iCell] <= threshold ||
+                               type > 0 && cellLow[iCell] >= threshold) {
                         if (isTriangulated) {
                             splitter.addSimplex(iCell);
                         } else {
@@ -337,11 +337,11 @@ public class IsovolumeCompute
         return splitter.createOutField(null);
     }
     
-    public static final IrregularField isovolume(Field inField, float[] isoData, int veclen, float threshold, boolean above)
+    public static final IrregularField isovolume(Field inField, float[] isoData, int veclen, float threshold, int type)
     {
         IrregularField outField = (inField instanceof RegularField) ?
-                                   isovolume((RegularField)inField, isoData, veclen, threshold, above):
-                                   isovolume((IrregularField)inField, isoData, veclen, threshold, above);
+                                   isovolume((RegularField)inField, isoData, veclen, threshold, type):
+                                   isovolume((IrregularField)inField, isoData, veclen, threshold, type);
         if (outField != null) {
             outField.checkTrueNSpace();
             GeometricOrientation.recomputeOrientations(outField);
