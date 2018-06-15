@@ -68,6 +68,9 @@ public class RegularFieldSlice extends OutFieldVisualizationModule
 
     protected RegularField inField = null;
     protected RegularFieldSliceGUI computeUI = null;
+    
+    private boolean previousRecalculateMinMax = false;
+    
     public RegularFieldSlice()
     {
         parameters.addParameterChangelistener(new ParameterChangeListener()
@@ -106,8 +109,7 @@ public class RegularFieldSlice extends OutFieldVisualizationModule
             new Parameter<>(SLICE_INDEX, 1),
             new Parameter<>(ADJUSTING, false),
             new Parameter<>(META_FIELD_DIMENSION_LENGTHS, new int[]{2, 2, 2})
-        };
-        
+        };       
     }
     
     private void validateParamsAndSetSmart(boolean resetParameters)
@@ -130,12 +132,19 @@ public class RegularFieldSlice extends OutFieldVisualizationModule
     
     private void updateMinMax()
     {
-        if (parameters.get(RECALCULATE_MIN_MAX) && outField != null) {
+        if(outField == null)
+            return; 
+        if (parameters.get(RECALCULATE_MIN_MAX)) {
             for (int i = 0; i < outField.getNComponents(); i++) {
                 outField.getComponent(i).recomputeStatistics();
             }
-            ui.getPresentationGUI().getDataMappingGUI().getMap0Panel().updateComponent();
         }
+        if (parameters.get(RECALCULATE_MIN_MAX) != previousRecalculateMinMax) {
+            for (int i = 0; i < outField.getNComponents(); i++) {
+                outField.getComponent(i).setAutoResetMapRange(true);
+            }
+        } 
+        previousRecalculateMinMax = parameters.get(RECALCULATE_MIN_MAX);
     }
 
     /**
@@ -170,6 +179,10 @@ public class RegularFieldSlice extends OutFieldVisualizationModule
             setOutputValue("outField", new VNRegularField(outRegularField));
             prepareOutputGeometry();
             show();
+            
+            for (int i = 0; i < outField.getNComponents(); i++) {
+                outField.getComponent(i).setAutoResetMapRange(false);
+            }
         }
     }
 }
