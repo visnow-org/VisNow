@@ -52,5 +52,6 @@ public class ReadFluentShared
     static final ParameterName<Float> SCALE = new ParameterName("Scale");
     static final ParameterName<Boolean> CELL_TO_NODE = new ParameterName("Cell to node");
     static final ParameterName<Boolean> DROP_CELL_DATA = new ParameterName("Drop cell data");
+    static final ParameterName<Boolean> DROP_CONSTANT_DATA = new ParameterName("Drop constant data");
     
 }
