@@ -146,8 +146,8 @@ public class SeedPoints
             @Override
             public void stateChanged(ChangeEvent e)
             { 
-                if (simplePlanarSlice != null && simplePlanarSlice.getSliceField() != null)
-                    updateSlice(simplePlanarSlice.getSliceField());
+                if (simplePlanarSlice != null && simplePlanarSlice.getSliceAreaField() != null)
+                    updateSlice(simplePlanarSlice.getSliceAreaField());
             }
         });
         simpleLineProbe = new BasicLineProbe();
@@ -823,8 +823,8 @@ public class SeedPoints
             seedPointsGroup.addChild(simpleLineProbe.getGlyph());
         }
         if (params.getSelectionType() == PLANAR_SLICE && 
-            simplePlanarSlice.getSliceField() != null) {
-            updateSlice(simplePlanarSlice.getSliceField());
+            simplePlanarSlice.getSliceAreaField() != null) {
+            updateSlice(simplePlanarSlice.getSliceAreaField());
             return;
         }
         if (params.getSelectionType() == LINEAR_SLICE && 

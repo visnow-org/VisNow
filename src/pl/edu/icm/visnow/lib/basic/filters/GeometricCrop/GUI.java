@@ -39,6 +39,8 @@ package pl.edu.icm.visnow.lib.basic.filters.GeometricCrop;
 
 import java.awt.BorderLayout;
 import javax.swing.JPanel;
+import javax.swing.event.ChangeEvent;
+import javax.swing.event.ChangeListener;
 import pl.edu.icm.visnow.engine.core.Parameters;
 import static pl.edu.icm.visnow.geometries.interactiveGlyphs.InteractiveGlyph.GlyphType.*;
 import pl.edu.icm.visnow.gui.widgets.RunButton;
@@ -456,6 +458,13 @@ public class GUI extends javax.swing.JPanel
     void setRange(ComponentSubrange range)
     {
         componentSubrangeUI.setComponentValue(range);
+        range.addChangeListener(new ChangeListener(){
+            @Override
+            public void stateChanged(ChangeEvent e)
+            {
+                armRunButton();
+            }
+        });
     }
     
     void setInFieldTrueNSpace(int trueNSpace)

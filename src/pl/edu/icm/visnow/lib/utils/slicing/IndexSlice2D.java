@@ -282,8 +282,7 @@ public class IndexSlice2D extends Probe{
             }
             for (int i = 0, l = 0; i < 3; i++) 
                 if (i != axis) {
-                    for (int j = 0; j < 3; j++)
-                        sliceAffine[l][j] = affine[i][j];
+                    System.arraycopy(affine[i], 0, sliceAffine[l], 0, 3);
                     l += 1;
                 }
             for (int j = 0; j < 3; j++)
@@ -341,6 +340,7 @@ public class IndexSlice2D extends Probe{
         createOutputGeometryData();
     }
     
+    @Override
     public void setDataMappingParams(DataMappingParams dataMappingParams)
     {
         cMap = dataMappingParams.getColorMap0();
@@ -400,8 +400,8 @@ public class IndexSlice2D extends Probe{
         params.setActive(false);
         params.setAxis(2);
         for (int i = 0; i < 3; i++) {
-            extentsSet[i][0] = 0;
-            extentsSet[i][1] = dims[i];
+            extentsSet[i][0] = extents[i][0] = 0;
+            extentsSet[i][1] = extents[i][1] = dims[i];
             position[i] = .5f * dims[i];
         }
         gui.update(dims);

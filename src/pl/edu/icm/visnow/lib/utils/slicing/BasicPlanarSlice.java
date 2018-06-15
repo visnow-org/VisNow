@@ -50,7 +50,6 @@ import static org.apache.commons.math3.util.FastMath.sqrt;
 import pl.edu.icm.jscic.RegularField;
 import pl.edu.icm.jscic.dataarrays.DataArray;
 import static org.apache.commons.math3.util.FastMath.abs;
-import pl.edu.icm.jlargearrays.LogicLargeArray;
 import pl.edu.icm.visnow.engine.core.ParameterChangeListener;
 import pl.edu.icm.visnow.geometries.interactiveGlyphs.InteractiveGlyph;
 import static pl.edu.icm.visnow.geometries.interactiveGlyphs.InteractiveGlyph.GlyphType.PLANE;
@@ -440,7 +439,6 @@ public class BasicPlanarSlice  extends Probe {
     @Override
     public void setInData(Field inField, DataMappingParams dataMappingParams)
     {
-        long t = System.currentTimeMillis();
         if (this.inField == inField)
             return;
         this.inField = inField;
@@ -451,8 +449,6 @@ public class BasicPlanarSlice  extends Probe {
             regularInFieldHasCoords = regularInField.hasCoords();
             if (regularInFieldHasCoords) {
                 computeCellGeometryData();
-                System.out.println("computeCellGeometryData " + ((System.currentTimeMillis() - t) / 100f));
-                t = System.currentTimeMillis();
                 coords = inField.getCoords(0);
             }
             irregularInField = null;

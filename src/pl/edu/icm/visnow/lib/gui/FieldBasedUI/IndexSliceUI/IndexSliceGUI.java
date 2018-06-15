@@ -422,6 +422,7 @@ public class IndexSliceGUI extends javax.swing.JPanel
         for (int i = 0; i < dims.length; i++) {
             extents[i][0] = 0;
             extents[i][1] = dims[i];
+            params.getPosition()[i] = .5f * dims[i];
         }
         updateAxis();
         params.setActive(true);
