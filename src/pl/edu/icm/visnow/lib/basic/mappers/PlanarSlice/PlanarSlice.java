@@ -208,7 +208,11 @@ public class PlanarSlice extends OutFieldVisualizationModule
                 
                 pickedSlice = (SliceDisplay)slicesDisplay.getDisplays().
                                    get(slicesDisplay.getDisplays().size() - 1);
+                for (ProbeDisplay slice : slicesDisplay.getDisplays())
+                    slice.setSelected(false);
+                pickedSlice.setSelected(true);
                 computeUI.enableRemoveGraph(true);
+                computeUI.updateGraphTitle(pickedSlice.getTitle());
                 dataMappingParams = ui.getPresentationGUI().getDataMappingGUI().getDataMappingParams();
                 slicesDisplay.setDataMappingParams(dataMappingParams);
                 updateAddCapability();
