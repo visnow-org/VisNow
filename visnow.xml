@@ -107,14 +107,18 @@
         </include>
     </componentList>
     <preBuildActionList>
-        <createTimeStamp>
-            <format>%Y-%m-%d-%H.%M.%S</format>
-            <variable>timestamp</variable>
-        </createTimeStamp>
         <actionGroup>
             <actionList>
-                <setInstallerVariable name="jrepath" value="/jenkins_home/jars"/>
+                <readFile>
+                    <name>ts</name>
+                    <path>${build_project_directory}/build/build.txt</path>
+                    <show>0</show>
+                </readFile>
+                <globalVariables names="${ts}"/>
+                <setInstallerVariable name="timestamp" value="${ts}"/>
+                <setInstallerVariable name="jrepath" value="jenkins_home/jars"/>
                 <setInstallerVariable name="jreversion" value="jre1.8.0_171"/>
+
             </actionList>
         </actionGroup>
     </preBuildActionList>
