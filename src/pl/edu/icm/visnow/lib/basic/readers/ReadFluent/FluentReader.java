@@ -86,8 +86,8 @@ public class FluentReader
     private ArrayList<Integer> subSectionSize = new ArrayList<>();
     private ArrayList<Integer> scalarSubSectionIds = new ArrayList<>();
     private ArrayList<Integer> vectorSubSectionIds = new ArrayList<>();
-    private FileImageInputStream fluentCaseFile;
-    private FileImageInputStream fluentDataFile;
+    private MemoryFileImageInputStream fluentCaseFile;
+    private MemoryFileImageInputStream fluentDataFile;
     private ArrayList<String> cellDataArraySelection = new ArrayList<>();
     private int nSpace;
     private int nScalarData = 0;
@@ -311,7 +311,7 @@ public class FluentReader
         }
 
         try {
-            this.fluentCaseFile = new FileImageInputStream(new File(filename));
+            this.fluentCaseFile = new MemoryFileImageInputStream(new File(filename));
             this.fluentCaseFile.setByteOrder(ByteOrder.LITTLE_ENDIAN);
             return (this.fluentCaseFile != null);
         } catch (IOException ex) {
@@ -327,7 +327,7 @@ public class FluentReader
             return false;
         }
         try {
-            this.fluentDataFile = new FileImageInputStream(new File(filename));
+            this.fluentDataFile = new MemoryFileImageInputStream(new File(filename));
             this.fluentDataFile.setByteOrder(ByteOrder.LITTLE_ENDIAN);
             return true;
         } catch (IOException ex) {
@@ -343,10 +343,10 @@ public class FluentReader
             return;
         }
 
-        try {
+        //try {
             this.fluentDataFile.close();
-        } catch (IOException ex) {
-        }
+//        } catch (IOException ex) {
+//        }
     }
 
 //    private boolean openDataFiles(String[] filenames)
@@ -391,10 +391,10 @@ public class FluentReader
             return;
         }
 
-        try {
+//        try {
             this.fluentCaseFile.close();
-        } catch (IOException ex) {
-        }
+//        } catch (IOException ex) {
+//        }
     }
 
     private boolean getCaseChunk()
@@ -1317,6 +1317,7 @@ public class FluentReader
 
     private void parseCaseFile() throws IOException
     {
+        long t0 = System.currentTimeMillis();
         this.fluentCaseFile.reset();
         this.fluentCaseFile.seek(0);
 
@@ -1421,6 +1422,8 @@ public class FluentReader
                     break;
             }
         }
+        long t1 = System.currentTimeMillis();
+        System.out.println("parseCasFile time="+(t1-t0));
     }
 
     private void cleanCells()
@@ -2137,6 +2140,7 @@ public class FluentReader
 
     private void parseDataFile() throws IOException
     {
+        long t0 = System.currentTimeMillis();
         if (fluentDataFile == null)
             return;
 
@@ -2179,6 +2183,8 @@ public class FluentReader
                     break;
             }
         }
+        long t1 = System.currentTimeMillis();
+        System.out.println("parseDataFile time="+(t1-t0));
     }
 
     protected transient FloatValueModificationListener progressListener = null;
