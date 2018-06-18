@@ -81,6 +81,17 @@ public class RegularFieldSlice extends OutFieldVisualizationModule
                 if (parameters.get(ADJUSTING)) {
                     SliceRegularField.sliceUpdate(inField, parameters.get(SELECTED_AXIS), parameters.get(SLICE_INDEX), !parameters.get(RECALCULATE_MIN_MAX), outRegularField);
                     updateMinMax();
+                    if (parameters.get(RECALCULATE_MIN_MAX)) {
+                        String componentName = dataMappingParams.getColorMap0().getDataComponentName();
+                        if (outRegularField.getComponent(componentName) != null) {
+                            dataMappingParams.getColorMap0().getComponentRange().setActive(false);
+                            dataMappingParams.getColorMap0().getComponentRange().setLowUp(
+                                    (float) outRegularField.getComponent(componentName).getPreferredMinValue(), 
+                                    (float) outRegularField.getComponent(componentName).getPreferredMaxValue());
+                            dataMappingParams.getColorMap0().getComponentRange().restoreActive();
+                        }
+                    }
+
                     regularFieldGeometry.updateDataMap();
                     regularFieldGeometry.updateCoords();
                 } else
@@ -132,13 +143,13 @@ public class RegularFieldSlice extends OutFieldVisualizationModule
     
     private void updateMinMax()
     {
-        if(outField == null)
+        if(outRegularField == null)
             return; 
         if (parameters.get(RECALCULATE_MIN_MAX)) {
-            for (int i = 0; i < outField.getNComponents(); i++) {
-                outField.getComponent(i).recomputeStatistics();
+            for (int i = 0; i < outRegularField.getNComponents(); i++) {
+                outRegularField.getComponent(i).recomputeStatistics();
             }
-        }
+        }        
         if (parameters.get(RECALCULATE_MIN_MAX) != previousRecalculateMinMax) {
             for (int i = 0; i < outField.getNComponents(); i++) {
                 outField.getComponent(i).setAutoResetMapRange(true);
@@ -181,7 +192,7 @@ public class RegularFieldSlice extends OutFieldVisualizationModule
             show();
             
             for (int i = 0; i < outField.getNComponents(); i++) {
-                outField.getComponent(i).setAutoResetMapRange(false);
+                outRegularField.getComponent(i).setAutoResetMapRange(false);
             }
         }
     }
