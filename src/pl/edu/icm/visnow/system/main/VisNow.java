@@ -411,8 +411,7 @@ public class VisNow {
         if (jarPath == null) {
             return;
         }
-
-        String helpJarPath = jarPath.substring(0, jarPath.lastIndexOf(File.separator)) + "/doc/VisNowHelp.jar";
+        String helpJarPath = jarPath.substring(0, jarPath.lastIndexOf("/")) + "/doc/VisNowHelp.jar";
         File helpJarFile = new File(helpJarPath);
 
         String helpHS = "vnhelp_HS.hs";
