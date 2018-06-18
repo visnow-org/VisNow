@@ -85,10 +85,13 @@ public class RegularInterpolation
     private final int nThreads = VisNow.availableProcessors();
     
     
-    public RegularInterpolation(Field inField, float[][] inExt)
+    public RegularInterpolation(Field inField, float[][] inExt, boolean forceNSpace, int forcedNSpace)
     {
         this.inField = inField;
-        trueDim = inField.getTrueNSpace();
+        if (forceNSpace && inField.getTrueNSpace() < 0)
+            trueDim = forcedNSpace;
+        else
+            trueDim = inField.getTrueNSpace();
         if (inField.hasCoords()) {
             inCoords = inField.getCoords(0).getData();
             recomputedCoords = new float[trueDim * (int)inField.getNNodes()];
@@ -104,23 +107,32 @@ public class RegularInterpolation
             inExt[1][0], inExt[1][1], inExt[1][2], 
         };
     }
+    
+    public RegularInterpolation(Field inField, float[][] inExt)
+    {
+        this(inField, inExt, false, -1);
+    }
 
     public RegularInterpolation(Field inField)
     {
         this(inField, inField.getExtents());
     }
     
+    public RegularInterpolation(Field inField, float[][] inExt, boolean forceNSpace, int forcedNSpace, int computeExtent)
+    {
+        this(inField, inExt, forceNSpace, forcedNSpace);
+        this.computeExtent = computeExtent;
+    }
+
     public RegularInterpolation(Field inField, float[][] inExt, int computeExtent)
     {
-        this(inField, inExt);
-        this.computeExtent = computeExtent;
+        this(inField, inExt, false, -1, computeExtent);
     }
 
     
     public RegularInterpolation(Field inField, int computeExtent)
     {
-        this(inField);
-        this.computeExtent = computeExtent;
+        this(inField, inField.getExtents(), computeExtent);
     }
 
 
