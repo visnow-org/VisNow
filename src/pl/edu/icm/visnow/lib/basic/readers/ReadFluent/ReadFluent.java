@@ -38,12 +38,14 @@
 //</editor-fold>
 package pl.edu.icm.visnow.lib.basic.readers.ReadFluent;
 
+import java.util.ArrayList;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
 import pl.edu.icm.jscic.CellSet;
 import pl.edu.icm.jscic.cells.Cell;
 import pl.edu.icm.jscic.cells.CellType;
 import pl.edu.icm.jscic.IrregularField;
 import pl.edu.icm.jscic.dataarrays.DataArray;
+import pl.edu.icm.jscic.dataarrays.DataArrayType;
 import pl.edu.icm.visnow.engine.core.OutputEgg;
 import pl.edu.icm.visnow.engine.core.Parameter;
 import pl.edu.icm.visnow.engine.core.ParameterChangeListener;
@@ -69,8 +71,8 @@ public class ReadFluent extends OutFieldVisualizationModule
     protected Cell[] stdCells = new Cell[Cell.getNProperCellTypes()];
     protected boolean ignoreUI = false;
 
-    
 
+    
     public ReadFluent()
     {
         for (int i = 0; i < stdCells.length; i++) {
@@ -107,6 +109,7 @@ public class ReadFluent extends OutFieldVisualizationModule
             new Parameter<>(SCALE, 1.0f),
             new Parameter<>(CELL_TO_NODE, true),
             new Parameter<>(DROP_CELL_DATA, true),
+            new Parameter<>(DROP_CONSTANT_DATA, true),
         };
     }
     
@@ -137,13 +140,14 @@ public class ReadFluent extends OutFieldVisualizationModule
         
         if (p.get(CAS_FILE_PATH) != null && !p.get(CAS_FILE_PATH).isEmpty()) {
             this.setProgress(0.0f);
-            
             String datFilePath = null;
             if(p.get(DAT_FILE_PATHS) != null && p.get(DAT_FILE_PATHS).length > 0) {
                 datFilePath = p.get(DAT_FILE_PATHS)[0];
             }
-            FluentReader reader = new FluentReader(p.get(CAS_FILE_PATH), datFilePath);
-            nTasks = 3;
+            String casFilePath = p.get(CAS_FILE_PATH);
+
+            FluentReader reader = new FluentReader(casFilePath, datFilePath);
+            nTasks = 4;
             iTask = 0;
             reader.setFloatValueModificationListener(new FloatValueModificationListener()
             {
@@ -162,42 +166,65 @@ public class ReadFluent extends OutFieldVisualizationModule
 
             this.setProgress(0.66f);
             iTask = 2;
-            if (tmpField == null) {
-                return;
-            }            
-            GeometricOrientation.recomputeOrientations(tmpField);
-            if (parameters.get(CELL_TO_NODE)) {
-                IrregularField transientField = tmpField.cloneShallow();
-                convertCellDataToNodeData(parameters.get(DROP_CELL_DATA), tmpField, transientField);
-                outIrregularField = transientField.cloneShallow();
-                outIrregularField.removeComponents();
-                for (DataArray component : transientField.getComponents()) {
-                    double min = component.getPreferredMinValue();
-                    double max = component.getPreferredMaxValue();
-                    if ((1e6 * (max- min)) > Math.abs(max) + Math.abs(min))
-                        outIrregularField.addComponent(component.cloneShallow());
+            if (outIrregularField != null) {
+                
+                GeometricOrientation.recomputeOrientations(outIrregularField);
+                
+                VectorComponentCombiner.combineVectors(outIrregularField);
+                
+                if (parameters.get(CELL_TO_NODE)) {
+                    IrregularField transientField = outIrregularField.cloneShallow();
+                    convertCellDataToNodeData(parameters.get(DROP_CELL_DATA), outIrregularField, transientField);
+                    outIrregularField = transientField;
                 }
-            }
-            VectorComponentCombiner.combineVectors(outIrregularField);
-            FloatLargeArray coords = outIrregularField.getCurrentCoords();
-            for (CellSet cellSet : outIrregularField.getCellSets()) 
-                cellSet.generateDisplayData(coords);
+
+                if (parameters.get(DROP_CONSTANT_DATA)) {
+                    for (int i = outIrregularField.getNComponents() - 1; i >= 0; i--) {
+                        DataArray component = outIrregularField.getComponent(i);
+                        if (component.getMinValue() == component.getMaxValue()) {
+                            outIrregularField.removeComponent(i);
+                        }
+                    }
+                    for (int c = 0; c < outIrregularField.getNCellSets(); c++) {
+                        for (int i = outIrregularField.getCellSet(c).getNComponents() - 1; i >= 0; i--) {
+                            DataArray component = outIrregularField.getCellSet(c).getComponent(i);
+                            if (component.getMinValue() == component.getMaxValue()) {
+                                outIrregularField.getCellSet(c).removeComponent(i);
+                            }
+                        }
+                    }
+                }
+
+                if (outIrregularField.getNComponents() == 0) {
+                    outIrregularField.addComponent(DataArray.createConstant(DataArrayType.FIELD_DATA_BYTE, outIrregularField.getNNodes(), 0, "dummy"));
+                }
+               
+                FloatLargeArray coords = outIrregularField.getCurrentCoords();
+                for (CellSet cellSet : outIrregularField.getCellSets()) 
+                    cellSet.generateDisplayData(coords);
+            } 
+        }
+        
+        this.setProgress(0.90f);
+        iTask = 3;
+        if(outIrregularField != null) {        
             computeUI.setFieldDescription(outIrregularField.description());
             setOutputValue("outField", new VNIrregularField(outIrregularField));
-            outField = outIrregularField;
             if (p.get(SHOW)) {
+                outField = outIrregularField;
                 prepareOutputGeometry();
-//                irregularFieldGeometry.getFieldDisplayParams().getRenderingParams().setShadingMode(RenderingParams.FLAT_SHADED);
-//                for (PresentationParams csParams : presentationParams.getChildrenParams()) 
-//                    csParams.getRenderingParams().setShadingMode(RenderingParams.FLAT_SHADED);
                 show();
-            }
-            else {
+            } else {
                 outField = null;
                 prepareOutputGeometry();
             }
-            this.setProgress(1.0f);
+        } else {
+            computeUI.setFieldDescription("no data");
+            setOutputValue("outField", null);    
+            outField = null;
+            prepareOutputGeometry();
         }
+        this.setProgress(1.0f);
     }
 
     @Override
