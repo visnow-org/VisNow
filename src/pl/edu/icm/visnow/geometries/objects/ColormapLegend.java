@@ -79,11 +79,16 @@ public class ColormapLegend extends Geometry2D
     protected String position;
     /**
      * An array of explicitly set values for range values (used in custom
-     * isolines values in VisNow Pro). If thrTable is not null, values from it
-     * are used instead of values computed from range object (in such situation
-     * range object is not used at all).
+     * isolines values and isosurface values). If thrTable is not null and 
+     * coloring component is equal to the thrComponent, legend is displayed
+     * as series of short lines corresponding to selected threshold. 
+     * Otherwise, a colored rectangle is displayed
      */
     protected float[] thrTable;
+    protected String thrComponent = "";
+    
+    protected boolean discreteData = false;
+    
     protected FontMetrics fm;
 
     public ColormapLegend()
@@ -97,11 +102,32 @@ public class ColormapLegend extends Geometry2D
         this.params = params;
     }
 
-    public void setThrTable(float[] thrTable)
+    public void setThrTable(float[] thrTable, String thrComponent)
     {
         this.thrTable = thrTable;
+        this.thrComponent = thrComponent;
     }
 
+    protected void drawHorizontalLegendTicks(int x, int y, int l, int w) 
+    {
+        gr.setColor(params.getColor());
+        gr.setStroke(new BasicStroke(1));
+        GeneralPath ticks = new GeneralPath();
+        if (!discreteData) {
+            ticks.moveTo(x, y);
+            ticks.lineTo(x, y + w - 1);
+            ticks.lineTo(x + l, y + w - 1);
+            ticks.lineTo(x + l, y);
+            ticks.lineTo(x, y);
+        }
+        for (float t = range.getLow(); t <= up; t += range.getStep()) { 
+            int i = x + (int) (l * (t - low) / (up - low));
+            ticks.moveTo(i, y);
+            ticks.lineTo(i, y + w - 1);
+        }
+        gr.draw(ticks);
+    }
+    
     protected void drawHorizontalLegendRectangle(int x, int y, int l, int w)
     {
         int[] colorMapLookup;
@@ -109,7 +135,7 @@ public class ColormapLegend extends Geometry2D
             colorMapLookup = params.getColorMapLookup();
         else
             colorMapLookup = colormap.getRGBColorTable();
-        if (thrTable != null) {
+        if (discreteData) {
             gr.setStroke(new BasicStroke(2));
             for (int i = 0; i < thrTable.length; i++) {
                 float v = thrTable[i];
@@ -124,27 +150,36 @@ public class ColormapLegend extends Geometry2D
             }
             gr.setColor(params.getColor());
             gr.setStroke(new BasicStroke(1));
-        } else {
-            GeneralPath ticks;
+        } 
+        else {
             BufferedImage img = new BufferedImage(256, 2, BufferedImage.TYPE_INT_ARGB);
             int[] pix = new int[512];
             for (int i = 0; i < 256; i++)
                 pix[i] = pix[i + 256] = colorMapLookup[i];
             img.setRGB(0, 0, 256, 2, pix, 0, 256);
             gr.drawImage(img, x, y, l, w, null);
-            ticks = new GeneralPath();
-            ticks.moveTo(x, y);
-            ticks.lineTo(x, y + w - 1);
-            ticks.lineTo(x + l, y + w - 1);
-            ticks.lineTo(x + l, y);
-            ticks.lineTo(x, y);
-            for (float t = range.getLow(); t <= up; t += range.getStep()) { //here is: t <= up (and not range.getUp() - is that a mistake?
-                int i = x + (int) (l * (t - low) / (up - low));
-                ticks.moveTo(i, y);
-                ticks.lineTo(i, y + w - 1);
-            }
-            gr.draw(ticks);
+            drawHorizontalLegendTicks(x, y, l, w);
         }
+    }
+    
+    protected void drawVerticalLegendTicks(int x, int y, int l, int w) 
+    {
+        gr.setColor(params.getColor());
+        gr.setStroke(new BasicStroke(1));
+        GeneralPath ticks = new GeneralPath();
+        if (!discreteData) {
+            ticks.moveTo(x, y);
+            ticks.lineTo(x, y + l - 1);
+            ticks.lineTo(x + w - 1, y + l - 1);
+            ticks.lineTo(x + w - 1, y);
+            ticks.lineTo(x, y);
+        }
+        for (float t = range.getLow(); t <= up; t += range.getStep()) { 
+            int i = y + l - (int) (l * (t - low) / (up - low));
+            ticks.moveTo(x, i);
+            ticks.lineTo(x + w - 1, i);
+        }
+        gr.draw(ticks);
     }
 
     protected void drawVerticalLegendRectangle(int x, int y, int l, int w)
@@ -154,7 +189,7 @@ public class ColormapLegend extends Geometry2D
             colorMapLookup = params.getColorMapLookup();
         else
             colorMapLookup = colormap.getRGBColorTable();
-        if (thrTable != null) {
+        if (discreteData) {
             gr.setStroke(new BasicStroke(2));
             for (int i = 0; i < thrTable.length; i++) {
                 float v = thrTable[i];
@@ -167,10 +202,8 @@ public class ColormapLegend extends Geometry2D
                 int j = y + l - (int) (l * (v - low) / (up - low));
                 gr.drawLine(x, j, x + w, j);
             }
-            gr.setColor(params.getColor());
-            gr.setStroke(new BasicStroke(1));
-        } else {
-            GeneralPath ticks;
+        } 
+        else {
             BufferedImage img = new BufferedImage(2, 256, BufferedImage.TYPE_INT_ARGB);
             int[] pix = new int[512];
             for (int i = 0; i < 256; i++) {
@@ -179,169 +212,173 @@ public class ColormapLegend extends Geometry2D
             }
             img.setRGB(0, 0, 2, 256, pix, 0, 2);
             gr.drawImage(img, x, y, w, l, null);
-            ticks = new GeneralPath();
-            ticks.moveTo(x, y);
-            ticks.lineTo(x, y + l - 1);
-            ticks.lineTo(x + w - 1, y + l - 1);
-            ticks.lineTo(x + w - 1, y);
-            ticks.lineTo(x, y);
-
-            for (float t = range.getLow(); t <= up; t += range.getStep()) { //here is: t <= up (and not range.getUp() - is that a mistake?
-                int i = y + l - (int) (l * (t - low) / (up - low));
-                ticks.moveTo(x, i);
-                ticks.lineTo(x + w - 1, i);
-            }
-            gr.draw(ticks);
+            drawVerticalLegendTicks(x, y, l, w);
         }
     }
 
     protected void drawHorizontalLegendLabels(int x, int y, int l)
     {
-        for (float t = range.getLow(); t <= up; t += range.getStep()) { //here is: t <= up (and not range.getUp() - is that a mistake?
-//            AffineTransform orig = gr.getTransform();
+        for (float t = range.getLow(); t <= up; t += range.getStep()) {
             String label = intf.format(t);
-//            gr.translate(x + (int) (l * (t - low) / (up - low)) - fm.stringWidth(label) / 3, y);
-//            gr.rotate(-Math.PI/6);
-//            gr.drawString(label, 0, 0);
             gr.drawString(label, x + (int) (l * (t - low) / (up - low)) - fm.stringWidth(label) / 3, y);
-//            gr.setTransform(orig);
         }
     }
 
     protected void drawVerticalLegendLabels(int x, int y, int l)
     {
         for (float t = range.getLow(); t <= up; t += range.getStep())
-            //here is: t <= up (and not range.getUp() - is that a mistake?
             gr.drawString(intf.format(t), x, y + l - (int) (l * (t - low) / (up - low)));
     }
     
     @Override
     public void draw2D(J3DGraphics2D g, LocalToWindow ltw, int windowWidth, int windowHeight)
     {
-        if (params.isEnabled()) {
-            this.windowWidth = windowWidth;
-            this.windowHeight = windowHeight;
-            
-            int l = 100, w = 20;
-            int x = 10, y = 20;
-            int fontSize = 10;
-            int titleFontSize = 10;
+        if (!params.isEnabled()) 
+            return;
+        this.windowWidth = windowWidth;
+        this.windowHeight = windowHeight;
+        
+        discreteData = thrTable != null && thrComponent != null && !thrComponent.isEmpty() &&
+                       thrComponent.equals(params.getColormap().getComponentRange().getComponentName());
 
-            String title = params.getName();
-            if (params.getUnit() != null && !params.getUnit().isEmpty())
-                title = params.getName() + " (" + params.getUnit() + ")";
-            colormap = params.getColormap();
+        int l = 100, w = 20;
+        int x = 10, y = 20;
+        int fontSize = 10;
+        int titleFontSize = 10;
 
-            //        System.out.println("drawing legend with params "+params+" "+params.getColormap());
-            gr = (Graphics2D) g;
-            if (colormap == null || params.getPosition() == NONE)
-                return;
-            clow = colormap.getComponentRange().getPhysicalLow();
-            cup  = colormap.getComponentRange().getPhysicalUp();
-            if (thrTable == null) {
-                low = clow;
-                up = cup;
-            } else {
-                low = Float.MAX_VALUE;
-                up = -clow;
-                for (int i = 0; i < thrTable.length; i++) {
-                    if (up < thrTable[i])
-                        up = thrTable[i];
-                    if (low > thrTable[i])
-                        low = thrTable[i];
-                }
+        String title = params.getName();
+        if (params.getUnit() != null && !params.getUnit().isEmpty())
+            title = params.getName() + " (" + params.getUnit() + ")";
+        colormap = params.getColormap();
+
+        //        System.out.println("drawing legend with params "+params+" "+params.getColormap());
+        gr = (Graphics2D) g;
+        if (colormap == null || params.getPosition() == NONE)
+            return;
+        clow = colormap.getComponentRange().getPhysicalLow();
+        cup  = colormap.getComponentRange().getPhysicalUp();
+        if (!discreteData) {
+            low = clow;
+            up = cup;
+        } else {
+            low = clow;
+            up = cup;
+            for (int i = 0; i < thrTable.length; i++) {
+                if (up < thrTable[i])
+                    up = thrTable[i];
+                if (low > thrTable[i])
+                    low = thrTable[i];
             }
-            if (low == up || clow == cup)
-                return;
-            switch (params.getPosition()) {
-            case SOUTH:
-                position = "SOUTH";
-                x = (int) (windowWidth * params.getX());
-                l = (int) (windowWidth * params.getL());
-                y = (int) (windowHeight - windowHeight * params.getY());
-                w = (int) (windowHeight * params.getW());
-                break;
-            case NORTH:
-                position = "NORTH";
-                x = (int) (windowWidth * params.getX());
-                l = (int) (windowWidth * params.getL());
-                y = (int) (windowHeight * params.getY());
-                w = (int) (windowHeight * params.getW());
-                break;
-            case WEST:
-                position = "WEST";
-                x = (int) (windowWidth * params.getY());
-                w = (int) (windowWidth * params.getW());
-                y = (int) (windowHeight * params.getX());
-                l = (int) (windowHeight * params.getL());
-                break;
-            case EAST:
-                position = "EAST";
-                x = (int) (windowWidth - windowWidth * params.getY());
-                w = (int) (windowWidth * params.getW());
-                y = (int) (windowHeight * params.getX());
-                l = (int) (windowHeight * params.getL());
-                break;
+        }
+        if (low == up || clow == cup)
+            return;
+        switch (params.getPosition()) {
+        case SOUTH:
+            position = "SOUTH";
+            x = (int) (windowWidth * params.getX());
+            l = (int) (windowWidth * params.getL());
+            y = (int) (windowHeight - windowHeight * params.getY());
+            w = (int) (windowHeight * params.getW());
+            break;
+        case NORTH:
+            position = "NORTH";
+            x = (int) (windowWidth * params.getX());
+            l = (int) (windowWidth * params.getL());
+            y = (int) (windowHeight * params.getY());
+            w = (int) (windowHeight * params.getW());
+            break;
+        case WEST:
+            position = "WEST";
+            x = (int) (windowWidth * params.getY());
+            w = (int) (windowWidth * params.getW());
+            y = (int) (windowHeight * params.getX());
+            l = (int) (windowHeight * params.getL());
+            break;
+        case EAST:
+            position = "EAST";
+            x = (int) (windowWidth - windowWidth * params.getY());
+            w = (int) (windowWidth * params.getW());
+            y = (int) (windowHeight * params.getX());
+            l = (int) (windowHeight * params.getL());
+            break;
+        }
+        range = new Range((int) (l / (float) params.getFontSize() / 3), low, up);
+        int k = (int) (-log10(range.getStep())) + 1;
+        fontSize = (params.getFontSize() * windowHeight) / 1000;
+        titleFontSize = (int) (1.25 * fontSize);
+        font = new java.awt.Font("Dialog", 0, fontSize);
+        titleFont = new java.awt.Font("Dialog", 0, titleFontSize);
+        fm = new JLabel().getFontMetrics(font);
+        String fString = "####";
+        if (k > 0) {
+            fString = fString += ".";
+            for (int i = 0; i < k; i++)
+                fString = fString += "#";
+        }
+
+        if (params.getPosition() == NORTH || params.getPosition() == SOUTH)
+            range = new Range(low, up, (int) (40 * l / (float) fm.stringWidth(fString)));
+
+        intf = new DecimalFormat(fString);
+        gr.setColor(params.getColor());
+        gr.setFont(font);
+        if (fm == null)
+            return;
+
+        // title
+        fm = new JLabel().getFontMetrics(titleFont);
+        int xOff = 0, yOff = 0;
+        switch (params.getPosition()) {
+        case SOUTH:
+            drawHorizontalLegendRectangle(x, y - w, l, w);
+            if (discreteData) {
+                 drawHorizontalLegendTicks(x, y - w, l, 4);
+                 gr.drawLine(x, y - w, x + l, y - w);
+                 yOff = 5;
             }
-            range = new Range((int) (l / (float) params.getFontSize() / 3), low, up);
-            int k = (int) (-log10(range.getStep())) + 1;
-            fontSize = (params.getFontSize() * windowHeight) / 1000;
-            titleFontSize = (int) (1.25 * fontSize);
-            font = new java.awt.Font("Dialog", 0, fontSize);
-            titleFont = new java.awt.Font("Dialog", 0, titleFontSize);
-            fm = new JLabel().getFontMetrics(font);
-            String fString = "####";
-            if (k > 0) {
-                fString = fString += ".";
-                for (int i = 0; i < k; i++)
-                    fString = fString += "#";
+            drawHorizontalLegendLabels(x, y - yOff - w - 3, l);
+            gr.setFont(titleFont);
+            gr.drawString(title, x + l + (int) (.6 * fm.stringWidth(fString)), y - w / 2);
+            break;
+        case NORTH:
+            drawHorizontalLegendRectangle(x, y, l, w);
+            if (discreteData) {
+                 drawHorizontalLegendTicks(x, y + w, l, 4);
+                 gr.drawLine(x, y + w, x + l, y + w);
+                 yOff = 5;
             }
-
-            if (params.getPosition() == NORTH || params.getPosition() == SOUTH)
-                range = new Range(low, up, (int) (40 * l / (float) fm.stringWidth(fString)));
-
-            intf = new DecimalFormat(fString);
-            gr.setColor(params.getColor());
-            gr.setFont(font);
-            if (fm == null)
-                return;
-
-            // title
-            fm = new JLabel().getFontMetrics(titleFont);
-            switch (params.getPosition()) {
-            case SOUTH:
-                drawHorizontalLegendRectangle(x, y - w, l, w);
-                drawHorizontalLegendLabels(x, y - w - 3, l);
-                gr.setFont(titleFont);
-                gr.drawString(title, x + l + (int) (.6 * fm.stringWidth(fString)), y - w / 2);
-                break;
-            case NORTH:
-                drawHorizontalLegendRectangle(x, y, l, w);
-                drawHorizontalLegendLabels(x, y + w + fontSize + 3, l);
-                gr.setFont(titleFont);
-                gr.drawString(title, x + l + (int) (.6 * fm.stringWidth(fString)), y + w / 2);
-                break;
-            case WEST:
-                drawVerticalLegendRectangle(x, y, l, w);
-                drawVerticalLegendLabels(x + w + 3, (int) (windowHeight * params.getX()), l);
-                gr.setFont(titleFont);
-                gr.drawString(title, x, y - (int)(1.05 * titleFontSize));
-                break;
-            case EAST: 
-                // calculating maximum width of a legend's values string
-                int maxLabelWidth = 0;
-                for (float t = range.getLow(); t <= up; t += range.getStep()) { //previously here was: t <= up - was that a mistake?
-                    String s = (intf.format(t));
-                    if (fm.stringWidth(s) > maxLabelWidth)
-                        maxLabelWidth = fm.stringWidth(s);
-                }
-
-                drawVerticalLegendRectangle(x - w, y, l, w);
-                drawVerticalLegendLabels(x - w - 3 - maxLabelWidth, y, l);
-                gr.setFont(titleFont);
-                gr.drawString(title, x - fm.stringWidth(title), y - (int)(1.05 * titleFontSize));
-                break;
+            drawHorizontalLegendLabels(x, y + w + yOff + fontSize + 3, l);
+            gr.setFont(titleFont);
+            gr.drawString(title, x + l + (int) (.6 * fm.stringWidth(fString)), y + w / 2);
+            break;
+        case WEST:
+            drawVerticalLegendRectangle(x, y, l, w);
+            if (discreteData) {
+                 drawVerticalLegendTicks(x + w, y, l, 4);
+                 gr.drawLine(x + w, y, x + w, y + l);
+                 xOff = 5;
             }
+            drawVerticalLegendLabels(x + w + xOff + 3, (int) (windowHeight * params.getX()), l);
+            gr.setFont(titleFont);
+            gr.drawString(title, x, y - (int)(1.05 * titleFontSize));
+            break;
+        case EAST: 
+            int maxLabelWidth = 0;
+            for (float t = range.getLow(); t <= up; t += range.getStep()) { 
+                String s = (intf.format(t));
+                if (fm.stringWidth(s) > maxLabelWidth)
+                    maxLabelWidth = fm.stringWidth(s);
+            }
+            drawVerticalLegendRectangle(x - w, y, l, w);
+            if (discreteData) {
+                 drawVerticalLegendTicks(x - w, y, l, 4);
+                 gr.drawLine(x - w, y, x - w, y + l);
+                 xOff = 5;
+            }
+            drawVerticalLegendLabels(x - w - xOff - 3 - maxLabelWidth, y, l);
+            gr.setFont(titleFont);
+            gr.drawString(title, x - fm.stringWidth(title), y - (int)(1.05 * titleFontSize));
+            break;
         }
     }
 

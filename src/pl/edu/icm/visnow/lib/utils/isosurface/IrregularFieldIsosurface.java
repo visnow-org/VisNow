@@ -318,7 +318,7 @@ public class IrregularFieldIsosurface extends IsosurfaceEngine
             for (int i = 0; i < thrData.length; i++)
                 thrData[i] = threshold;
             try {
-                DataArray da = DataArray.create(thrData, 1, data.getName() + "(thr)").unit(data.getUnit()).userData(data.getUserData());
+                DataArray da = DataArray.create(thrData, 1, data.getName()).unit(data.getUnit()).userData(data.getUserData());
                 da.setPreferredRanges(data.getPreferredMinValue(), data.getPreferredMaxValue(), data.getPreferredPhysMinValue(), data.getPreferredPhysMaxValue());
                 out.addComponent(da);
             } catch (Exception e) {
