@@ -825,6 +825,7 @@ is divided into following sections:
         <tstamp>
             <format property="TODAY" pattern="yyyyMMddHHmmss" />
         </tstamp>
+        <echo file="${build.dir}/build.txt" append="false" message="${TODAY}"/>
         <macrodef name="copylibs" uri="http://www.netbeans.org/ns/j2se-project/3">
             <attribute default="${manifest.file}" name="manifest"/>
             <element name="customize" optional="true"/>
