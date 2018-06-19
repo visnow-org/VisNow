@@ -46,7 +46,6 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.StringTokenizer;
-import javax.imageio.stream.FileImageInputStream;
 import pl.edu.icm.jscic.CellArray;
 import pl.edu.icm.jscic.CellSet;
 import pl.edu.icm.jscic.IrregularField;
@@ -354,21 +353,29 @@ public class FluentReader
         }
         this.fluentCaseFile.close();
     }
+    
+    private boolean getCaseChunk() {
+         this.caseBuffer = getChunk(fluentCaseFile);
+         return this.caseBuffer!=null;
+    }
+     
+    private boolean getDataChunk() {
+        this.dataBuffer = getChunk(fluentDataFile);
+        return this.dataBuffer!=null; 
+    }
 
-    private boolean getCaseChunk()
+    private String getChunk(MemoryFileImageInputStream stream)
     {
         try {
-            this.caseBuffer = "";
             s.reset();
-
             int v;
             char c;
 
             // Find beginning of chunk
             while (true) {
-                v = this.fluentCaseFile.read();
+                v = stream.read();
                 if (v == -1) { //EOF                    
-                    return false;
+                    return null;
                 }
                 c = (char) v;
                 if (c == '(') {
@@ -380,9 +387,9 @@ public class FluentReader
             // Gather index
             String index = "";
             while (true) {
-                v = this.fluentCaseFile.read();
+                v = stream.read();
                 if (v == -1) { //EOF
-                    return false;
+                    return null;
                 }
                 c = (char) v;
                 s.append(c);
@@ -399,18 +406,18 @@ public class FluentReader
 
                 // Load the case buffer enough to start comparing to the end.
                 while (s.length() < len) {
-                    v = this.fluentCaseFile.read();
+                    v = stream.read();
                     if (v == -1) { //EOF
-                        return false;
+                        return null;
                     }
                     c = (char) v;
                     s.append(c);
                 }
 
                 while (!end.equals(s.substring(s.length() - len))) {
-                    v = this.fluentCaseFile.read();
+                    v = stream.read();
                     if (v == -1) { //EOF
-                        return false;
+                        return null;
                     }
                     c = (char) v;
                     s.append(c);
@@ -418,9 +425,9 @@ public class FluentReader
             } else { // Ascii Chunk
                 int level = 0;
                 while (true) {
-                    v = this.fluentCaseFile.read();
+                    v = stream.read();
                     if (v == -1) { //EOF
-                        return false;
+                        return null;
                     }
                     c = (char) v;
                     s.append(c);
@@ -435,99 +442,9 @@ public class FluentReader
                     }
                 }
             }
-            this.caseBuffer = s.toString();
-            return true;
+            return s.toString();
         } catch (IOException ex) {
-            return false;
-        }
-    }
-
-    private boolean getDataChunk()
-    {
-        try {
-            this.dataBuffer = "";
-            //SteppedStringBuilder s = new SteppedStringBuilder(1 * 1024 * 1024, 1 * 1024 * 1024);
-            s.reset();
-            
-            int v;
-            char c;
-
-            // Find beginning of chunk
-            while (true) {
-                v = this.fluentDataFile.read();
-                if (v == -1) { //EOF
-                    return false;
-                }
-                c = (char) v;
-                if (c == '(') {
-                    s.append(c);
-                    break;
-                }
-            }
-
-            // Gather index
-            String index = "";
-            while (true) {
-                v = this.fluentDataFile.read();
-                if (v == -1) { //EOF
-                    return false;
-                }
-                c = (char) v;
-                s.append(c);
-
-                if (c == ' ') {
-                    break;
-                }
-                index += c;
-            }
-
-            // If the index is 3 digits or more, then binary, otherwise ascii.
-            if (index.length() > 2) { // Binary Chunk
-                String end = "End of Binary Section   " + index + ")";
-                int len = end.length();
-
-                // Load the data buffer enough to start comparing to the end std::string.
-                while (s.length() < len) {
-                    v = this.fluentDataFile.read();
-                    if (v == -1) { //EOF
-                        return false;
-                    }
-                    c = (char) v;
-                    s.append(c);
-                }
-
-                while (!end.equals(s.substring(s.length() - len))) {
-                    v = this.fluentDataFile.read();
-                    if (v == -1) { //EOF
-                        return false;
-                    }
-                    c = (char) v;
-                    s.append(c);
-                }
-            } else { // Ascii Chunk
-                int level = 0;
-                while (true) {
-                    v = this.fluentDataFile.read();
-                    if (v == -1) { //EOF
-                        return false;
-                    }
-                    c = (char) v;
-                    s.append(c);
-                    if (c == ')' && level == 0) {
-                        break;
-                    }
-                    if (c == '(') {
-                        level++;
-                    }
-                    if (c == ')') {
-                        level--;
-                    }
-                }
-            }
-            this.dataBuffer = s.toString();
-            return true;
-        } catch (IOException ex) {
-            return false;
+            return null;
         }
     }
 
@@ -572,19 +489,6 @@ public class FluentReader
         }
     }
 
-//    private void getDatLittleEndianFlag(int iFile)
-//    {
-//        int start = this.dataBuffer.indexOf('(', 1);
-//        int end = this.dataBuffer.indexOf(')', 1);
-//        String info = this.dataBuffer.substring(start + 1, end);
-//        String[] infos = info.split(" ");
-//        int flag = Integer.parseInt(infos[0]);
-//        if (flag == 60) {
-//            fluentDataFiles[iFile].setByteOrder(ByteOrder.LITTLE_ENDIAN);
-//        } else {
-//            fluentDataFiles[iFile].setByteOrder(ByteOrder.BIG_ENDIAN);
-//        }
-//    }
     private void getDatLittleEndianFlag()
     {
         int start = this.dataBuffer.indexOf('(', 1);
@@ -698,7 +602,6 @@ public class FluentReader
 
         if (zoneId == 0) {
             this.nNodes = lastIndex;
-            //this.nodes = new float[nNodes * nSpace];
             this.coords = new FloatLargeArray((long) nNodes * 3);
         } else {
             int dstart = this.caseBuffer.indexOf('(', 5);
@@ -1794,6 +1697,7 @@ public class FluentReader
         c.setNodes(cnodes);
     }
 
+    // WARNING- DO NOT REMOVE - might be useful code if we ever adopt polyhedron cells in JSciC or want to dynamically retriangulate
     //    private void populatePolyhedronCell(int i) {
     //        FluentCell c = this.cells[i];
     //        ArrayList<Integer> cnodes = new ArrayList<>();
@@ -1821,6 +1725,8 @@ public class FluentReader
     //        }
     //        c.setNodes(cnodesArr);
     //    }
+    
+    
     private void populateCellNodes()
     {
         for (int i = 0; i < this.cells.length; i++) {
