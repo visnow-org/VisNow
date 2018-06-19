@@ -331,155 +331,183 @@ public class FieldPosition implements DataObjectInterface, Comparable, Serializa
             this.from = from;
             this.to = to;
         }
-
+        
         @Override
-        public void run() {
-            switch (inArray.getType()) {
-            case UNSIGNED_BYTE:
-                for (int i = from, k = vlen * from; i < to; i++)
-                    if (nodes[i] != null)
-                        for (int j = 0; j < vlen; j++, k++) { 
-                            float v = 0;
-                            float[] t = nodes[i].t;
-                            int[] p = nodes[i].p;
-                            long[] lp  = nodes[i].lp;
-                            if (p != null)
-                                for (int l = 0; l < t.length; l++) 
-                                    v += t[l] * inArray.getFloat(vlen * p[l] + j);
-                            else
-                                for (int l = 0; l < t.length; l++) 
-                                    v += t[l] * inArray.getFloat(vlen * lp[l] + j);
-                            outArray.setByte(k, (byte)(0xff & (int)v));
-                            if (mask != null)
-                                mask.setByte(i, (byte)1);
-                        }
-                    else {
+        public void run() 
+        {
+            for (int i = from, k = vlen * from; i < to; i++)
+                if (nodes[i] != null)
+                    for (int j = 0; j < vlen; j++, k++) { 
+                        float v = 0;
+                        float[] t = nodes[i].t;
+                        int[] p = nodes[i].p;
+                        long[] lp  = nodes[i].lp;
+                        if (p != null)
+                            for (int l = 0; l < t.length; l++) 
+                                v += t[l] * inArray.getFloat(vlen * p[l] + j);
+                        else
+                            for (int l = 0; l < t.length; l++) 
+                                v += t[l] * inArray.getFloat(vlen * lp[l] + j);
+                        outArray.setFloat(k, v);
                         if (mask != null)
-                            mask.setByte(i, (byte)0);
-                        k += vlen;
+                            mask.setByte(i, (byte)1);
                     }
-                break;
-            case BYTE:
-                for (int i = from, k = vlen * from; i < to; i++)
-                    if (nodes[i] != null)
-                        for (int j = 0; j < vlen; j++, k++) { 
-                            float v = 0;
-                            float[] t = nodes[i].t;
-                            int[] p = nodes[i].p;
-                            long[] lp  = nodes[i].lp;
-                            if (p != null)
-                                for (int l = 0; l < t.length; l++) 
-                                    v += t[l] * inArray.getFloat(vlen * p[l] + j);
-                            else
-                                for (int l = 0; l < t.length; l++) 
-                                    v += t[l] * inArray.getFloat(vlen * lp[l] + j);
-                            if (mask != null)
-                                mask.setByte(i, (byte)1);
-                        }
-                    else {
-                        if (mask != null)
-                            mask.setByte(i, (byte)0);
-                        k += vlen;
-                    }
-                break;
-            case INT:
-                for (int i = from, k = vlen * from; i < to; i++)
-                    if (nodes[i] != null)
-                        for (int j = 0; j < vlen; j++, k++) { 
-                            float v = 0;
-                            float[] t = nodes[i].t;
-                            int[] p = nodes[i].p;
-                            long[] lp  = nodes[i].lp;
-                            if (p != null)
-                                for (int l = 0; l < t.length; l++) 
-                                    v += t[l] * inArray.getFloat(vlen * p[l] + j);
-                            else
-                                for (int l = 0; l < t.length; l++) 
-                                    v += t[l] * inArray.getFloat(vlen * lp[l] + j);
-                            outArray.setInt(k, (int)v);
-                            if (mask != null)
-                                mask.setByte(i, (byte)1);
-                        }
-                    else {
-                        if (mask != null)
-                            mask.setByte(i, (byte)0);
-                        k += vlen;
-                    }
-                break;
-            case SHORT:
-                for (int i = from, k = vlen * from; i < to; i++)
-                    if (nodes[i] != null)
-                        for (int j = 0; j < vlen; j++, k++) { 
-                            float v = 0;
-                            float[] t = nodes[i].t;
-                            int[] p = nodes[i].p;
-                            long[] lp  = nodes[i].lp;
-                            if (p != null)
-                                for (int l = 0; l < t.length; l++) 
-                                    v += t[l] * inArray.getFloat(vlen * p[l] + j);
-                            else
-                                for (int l = 0; l < t.length; l++) 
-                                    v += t[l] * inArray.getFloat(vlen * lp[l] + j);
-                            outArray.setShort(k, (short)v);
-                            if (mask != null)
-                                mask.setByte(i, (byte)1);
-                        }
-                    else {
-                        if (mask != null)
-                            mask.setByte(i, (byte)0);
-                        k += vlen;
-                    }
-                break;
-            case FLOAT:
-                for (int i = from, k = vlen * from; i < to; i++)
-                    if (nodes[i] != null)
-                        for (int j = 0; j < vlen; j++, k++) { 
-                            float v = 0;
-                            float[] t = nodes[i].t;
-                            int[] p = nodes[i].p;
-                            long[] lp  = nodes[i].lp;
-                            if (p != null)
-                                for (int l = 0; l < t.length; l++) 
-                                    v += t[l] * inArray.getFloat(vlen * p[l] + j);
-                            else
-                                for (int l = 0; l < t.length; l++) 
-                                    v += t[l] * inArray.getFloat(vlen * lp[l] + j);
-                            outArray.setFloat(k, v);
-                            if (mask != null)
-                                mask.setByte(i, (byte)1);
-                        }
-                    else {
-                        if (mask != null)
-                            mask.setByte(i, (byte)0);
-                        k += vlen;
-                    }
-                break;
-            case DOUBLE:
-                for (int i = from, k = vlen * from; i < to; i++)
-                    if (nodes[i] != null)
-                        for (int j = 0; j < vlen; j++, k++) { 
-                            float v = 0;
-                            float[] t = nodes[i].t;
-                            int[] p = nodes[i].p;
-                            long[] lp  = nodes[i].lp;
-                            if (p != null)
-                                for (int l = 0; l < t.length; l++) 
-                                    v += t[l] * inArray.getFloat(vlen * p[l] + j);
-                            else
-                                for (int l = 0; l < t.length; l++) 
-                                    v += t[l] * inArray.getFloat(vlen * lp[l] + j);
-                            outArray.setDouble(k, v);
-                            if (mask != null)
-                                mask.setByte(i, (byte)1);
-                        }
-                    else {
-                        if (mask != null)
-                            mask.setByte(i, (byte)0);
-                        k += vlen;
-                    }
-                break;
-            }
+                else {
+                    if (mask != null)
+                        mask.setByte(i, (byte)0);
+                    k += vlen;
+                }
         }
+//
+//        @Override
+//        public void run() {
+//            switch (inArray.getType()) {
+//            case UNSIGNED_BYTE:
+//                for (int i = from, k = vlen * from; i < to; i++)
+//                    if (nodes[i] != null)
+//                        for (int j = 0; j < vlen; j++, k++) { 
+//                            float v = 0;
+//                            float[] t = nodes[i].t;
+//                            int[] p = nodes[i].p;
+//                            long[] lp  = nodes[i].lp;
+//                            if (p != null)
+//                                for (int l = 0; l < t.length; l++) 
+//                                    v += t[l] * inArray.getFloat(vlen * p[l] + j);
+//                            else
+//                                for (int l = 0; l < t.length; l++) 
+//                                    v += t[l] * inArray.getFloat(vlen * lp[l] + j);
+//                            outArray.setByte(k, (byte)(0xff & (int)v));
+//                            if (mask != null)
+//                                mask.setByte(i, (byte)1);
+//                        }
+//                    else {
+//                        if (mask != null)
+//                            mask.setByte(i, (byte)0);
+//                        k += vlen;
+//                    }
+//                break;
+//            case BYTE:
+//                for (int i = from, k = vlen * from; i < to; i++)
+//                    if (nodes[i] != null)
+//                        for (int j = 0; j < vlen; j++, k++) { 
+//                            float v = 0;
+//                            float[] t = nodes[i].t;
+//                            int[] p = nodes[i].p;
+//                            long[] lp  = nodes[i].lp;
+//                            if (p != null)
+//                                for (int l = 0; l < t.length; l++) 
+//                                    v += t[l] * inArray.getFloat(vlen * p[l] + j);
+//                            else
+//                                for (int l = 0; l < t.length; l++) 
+//                                    v += t[l] * inArray.getFloat(vlen * lp[l] + j);
+//                            outArray.setByte(k, (byte)(int)v);
+//                            if (mask != null)
+//                                mask.setByte(i, (byte)1);
+//                        }
+//                    else {
+//                        if (mask != null)
+//                            mask.setByte(i, (byte)0);
+//                        k += vlen;
+//                    }
+//                break;
+//            case INT:
+//                for (int i = from, k = vlen * from; i < to; i++)
+//                    if (nodes[i] != null)
+//                        for (int j = 0; j < vlen; j++, k++) { 
+//                            float v = 0;
+//                            float[] t = nodes[i].t;
+//                            int[] p = nodes[i].p;
+//                            long[] lp  = nodes[i].lp;
+//                            if (p != null)
+//                                for (int l = 0; l < t.length; l++) 
+//                                    v += t[l] * inArray.getFloat(vlen * p[l] + j);
+//                            else
+//                                for (int l = 0; l < t.length; l++) 
+//                                    v += t[l] * inArray.getFloat(vlen * lp[l] + j);
+//                            outArray.setInt(k, (int)v);
+//                            if (mask != null)
+//                                mask.setByte(i, (byte)1);
+//                        }
+//                    else {
+//                        if (mask != null)
+//                            mask.setByte(i, (byte)0);
+//                        k += vlen;
+//                    }
+//                break;
+//            case SHORT:
+//                for (int i = from, k = vlen * from; i < to; i++)
+//                    if (nodes[i] != null)
+//                        for (int j = 0; j < vlen; j++, k++) { 
+//                            float v = 0;
+//                            float[] t = nodes[i].t;
+//                            int[] p = nodes[i].p;
+//                            long[] lp  = nodes[i].lp;
+//                            if (p != null)
+//                                for (int l = 0; l < t.length; l++) 
+//                                    v += t[l] * inArray.getFloat(vlen * p[l] + j);
+//                            else
+//                                for (int l = 0; l < t.length; l++) 
+//                                    v += t[l] * inArray.getFloat(vlen * lp[l] + j);
+//                            outArray.setShort(k, (short)v);
+//                            if (mask != null)
+//                                mask.setByte(i, (byte)1);
+//                        }
+//                    else {
+//                        if (mask != null)
+//                            mask.setByte(i, (byte)0);
+//                        k += vlen;
+//                    }
+//                break;
+//            case FLOAT:
+//                for (int i = from, k = vlen * from; i < to; i++)
+//                    if (nodes[i] != null)
+//                        for (int j = 0; j < vlen; j++, k++) { 
+//                            float v = 0;
+//                            float[] t = nodes[i].t;
+//                            int[] p = nodes[i].p;
+//                            long[] lp  = nodes[i].lp;
+//                            if (p != null)
+//                                for (int l = 0; l < t.length; l++) 
+//                                    v += t[l] * inArray.getFloat(vlen * p[l] + j);
+//                            else
+//                                for (int l = 0; l < t.length; l++) 
+//                                    v += t[l] * inArray.getFloat(vlen * lp[l] + j);
+//                            outArray.setFloat(k, v);
+//                            if (mask != null)
+//                                mask.setByte(i, (byte)1);
+//                        }
+//                    else {
+//                        if (mask != null)
+//                            mask.setByte(i, (byte)0);
+//                        k += vlen;
+//                    }
+//                break;
+//            case DOUBLE:
+//                for (int i = from, k = vlen * from; i < to; i++)
+//                    if (nodes[i] != null)
+//                        for (int j = 0; j < vlen; j++, k++) { 
+//                            float v = 0;
+//                            float[] t = nodes[i].t;
+//                            int[] p = nodes[i].p;
+//                            long[] lp  = nodes[i].lp;
+//                            if (p != null)
+//                                for (int l = 0; l < t.length; l++) 
+//                                    v += t[l] * inArray.getFloat(vlen * p[l] + j);
+//                            else
+//                                for (int l = 0; l < t.length; l++) 
+//                                    v += t[l] * inArray.getFloat(vlen * lp[l] + j);
+//                            outArray.setDouble(k, v);
+//                            if (mask != null)
+//                                mask.setByte(i, (byte)1);
+//                        }
+//                    else {
+//                        if (mask != null)
+//                            mask.setByte(i, (byte)0);
+//                        k += vlen;
+//                    }
+//                break;
+//            }
+//        }
     }
     
     public static LargeArray interpolate(FieldPosition[] nodes, LargeArray inArray, int vlen)

@@ -44,6 +44,8 @@ import pl.edu.icm.jscic.FieldSchema;
 import pl.edu.icm.visnow.gui.events.FloatValueModificationEvent;
 import pl.edu.icm.visnow.gui.events.FloatValueModificationListener;
 import pl.edu.icm.visnow.lib.gui.ComponentBasedUI.ComponentFeature;
+import static pl.edu.icm.visnow.lib.gui.ComponentBasedUI.PreferredExtentChangeBehavior.*;
+import static pl.edu.icm.visnow.lib.gui.ComponentBasedUI.scale.ComponentScale.ScaleAlgorithm.*;
 
 /**
  * This parameter class is designed for automatic scaling of componentSchema values to match (usually)
@@ -53,22 +55,14 @@ import pl.edu.icm.visnow.lib.gui.ComponentBasedUI.ComponentFeature;
  */
 public class ComponentScale extends ComponentFeature
 {
-    public static final int ALWAYS_RESET   = 0;
-    public static final int KEEP_IF_INSIDE = 1;
-    public static final int ALWAYS_KEEP    = 2;
-    
-    public static final int SCALE_BY_AVG   = 0;
-    public static final int SCALE_BY_EXT   = 1;
-    public static final int SCALE_BY_RMS   = 2;
-    public static final int SCALE_BY_MAX   = 3;
-    public static final int SCALE_BY_SIGMA = 4;
+    public enum ScaleAlgorithm {SCALE_BY_AVG, SCALE_BY_EXT, SCALE_BY_RMS, SCALE_BY_MAX, SCALE_BY_SIGMA};
     
     protected float value = 1;
     
     /**
      * indicates denominator in default value computation
      */
-    protected int   scaleBy = SCALE_BY_RMS;
+    protected  ScaleAlgorithm  scaleBy = SCALE_BY_RMS;
     /**
      * indicates the ratio of extent produced by the default scale defaultValue * componentExtent = scaleTo * geometryExtent
      */
@@ -102,15 +96,15 @@ public class ComponentScale extends ComponentFeature
     public ComponentScale()
     {
        super();
-       policy = KEEP_IF_INSIDE;
+       preferredExtentChangeBehavior = KEEP_IF_INSIDE;
     }
 
-    public void setScaleBy(int scaleBy)
+    public void setScaleBy(ScaleAlgorithm scaleBy)
     {
         this.scaleBy = scaleBy;
     }
 
-    public ComponentScale scaleBy(int scaleBy)
+    public ComponentScale scaleBy(ScaleAlgorithm scaleBy)
     {
         this.scaleBy = scaleBy;
         return this;
@@ -184,7 +178,7 @@ public class ComponentScale extends ComponentFeature
             valUI.updateRange();
         scaleLow   = initValue / scaleRange;
         scaleUp    = initValue * scaleRange;
-        switch (policy)
+        switch (preferredExtentChangeBehavior)
         {
         case ALWAYS_RESET:
             value = initValue; 

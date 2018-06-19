@@ -41,19 +41,16 @@
 package pl.edu.icm.visnow.lib.gui.ComponentBasedUI.value;
 
 import pl.edu.icm.jscic.DataContainer;
-import pl.edu.icm.jscic.DataContainerSchema;
 import pl.edu.icm.visnow.gui.events.FloatValueModificationEvent;
 import pl.edu.icm.visnow.gui.events.FloatValueModificationListener;
 import pl.edu.icm.visnow.lib.gui.ComponentBasedUI.ComponentFeature;
+import static pl.edu.icm.visnow.lib.gui.ComponentBasedUI.PreferredExtentChangeBehavior.KEEP_IF_INSIDE;
 
 /**
  ** @author Krzysztof S. Nowinski, University of Warsaw ICM
  */
 public class ComponentValue extends ComponentFeature
 {
-    public static final int ALWAYS_RESET = 0;
-    public static final int KEEP_IF_INSIDE = 1;
-    public static final int ALWAYS_KEEP = 2;
 
     protected float value = 0;
     protected float physicalValue = 0;
@@ -78,7 +75,7 @@ public class ComponentValue extends ComponentFeature
     public ComponentValue()
     {
        super();
-       policy = KEEP_IF_INSIDE;
+       preferredExtentChangeBehavior = KEEP_IF_INSIDE;
     }
 
     public void setValue(float value)
@@ -137,7 +134,7 @@ public class ComponentValue extends ComponentFeature
             return;
         if (oldComponentNameInvalid)
             physicalValue = (float)(componentSchema.getPreferredPhysMaxValue() + componentSchema.getPreferredPhysMinValue()) / 2;
-        switch (policy)
+        switch (preferredExtentChangeBehavior)
         {
         case ALWAYS_RESET:
             physicalValue = (float)(componentSchema.getPreferredPhysMaxValue() + componentSchema.getPreferredPhysMinValue()) / 2; 
