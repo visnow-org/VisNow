@@ -1276,7 +1276,6 @@ public class FluentReader
 
     private void parseCaseFile() throws IOException
     {
-        long t0 = System.currentTimeMillis();
         this.fluentCaseFile.reset();
         this.fluentCaseFile.seek(0);
 
@@ -1381,8 +1380,6 @@ public class FluentReader
                     break;
             }
         }
-        long t1 = System.currentTimeMillis();
-        System.out.println("parseCasFile time="+(t1-t0));
     }
 
     private void cleanCells()
@@ -2099,7 +2096,6 @@ public class FluentReader
 
     private void parseDataFile() throws IOException
     {
-        long t0 = System.currentTimeMillis();
         if (fluentDataFile == null)
             return;
 
@@ -2142,8 +2138,6 @@ public class FluentReader
                     break;
             }
         }
-        long t1 = System.currentTimeMillis();
-        System.out.println("parseDataFile time="+(t1-t0));
     }
 
     protected transient FloatValueModificationListener progressListener = null;
