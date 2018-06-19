@@ -93,6 +93,8 @@ public class FluentReader
     private int nScalarData = 0;
     private int nVectorData = 0;
     private int nData = 0;
+    private static final int N_BUFFER = 1 * 1024 * 1024;
+    private SteppedStringBuilder s = new SteppedStringBuilder(N_BUFFER, N_BUFFER);
 
     public FluentReader(String casFilePath, String datFilePath)
     {
@@ -342,66 +344,22 @@ public class FluentReader
         if (this.fluentDataFile == null) {
             return;
         }
-
-        //try {
-            this.fluentDataFile.close();
-//        } catch (IOException ex) {
-//        }
+        this.fluentDataFile.close();
     }
 
-//    private boolean openDataFiles(String[] filenames)
-//    {
-//        if (filenames == null) {
-//            return false;
-//        }
-//        fluentDataFiles = new FileImageInputStream[filenames.length];
-//        for (int i = 0; i < filenames.length; i++) {
-//            try {
-//                this.fluentDataFiles[i] = new FileImageInputStream(new File(filenames[i]));
-//                this.fluentDataFiles[i].setByteOrder(ByteOrder.LITTLE_ENDIAN);
-//            } catch (IOException ex) {
-//                fluentDataFiles = null;
-//                return false;
-//            }
-//        }
-//        return true;
-//    }
-//
-//    private void closeDataFiles()
-//    {
-//        for (int i = 0; i < datFilePaths.length; i++) {
-//            closeDataFile(i);            
-//        }        
-//    }    
-//    
-//    private void closeDataFile(int iFile)
-//    {
-//        if (this.fluentDataFiles == null) {
-//            return;
-//        }
-//
-//        try {
-//            this.fluentDataFiles[iFile].close();
-//        } catch (IOException ex) {
-//        }
-//    }
     private void closeCaseFile()
     {
         if (this.fluentCaseFile == null) {
             return;
         }
-
-//        try {
-            this.fluentCaseFile.close();
-//        } catch (IOException ex) {
-//        }
+        this.fluentCaseFile.close();
     }
 
     private boolean getCaseChunk()
     {
         try {
             this.caseBuffer = "";
-            SteppedStringBuilder s = new SteppedStringBuilder(100 * 1024 * 1024, 50 * 1024 * 1024);
+            s.reset();
 
             int v;
             char c;
@@ -488,8 +446,9 @@ public class FluentReader
     {
         try {
             this.dataBuffer = "";
-            //StringBuilder s = new StringBuilder(100*1024*1024);            //initial allocated size of sb 100M
-            SteppedStringBuilder s = new SteppedStringBuilder(100 * 1024 * 1024, 50 * 1024 * 1024);
+            //SteppedStringBuilder s = new SteppedStringBuilder(1 * 1024 * 1024, 1 * 1024 * 1024);
+            s.reset();
+            
             int v;
             char c;
 
@@ -2267,6 +2226,10 @@ public class FluentReader
             if (start > end)
                 throw new StringIndexOutOfBoundsException(end - start);
             return new String(data, start, end - start);
+        }
+        
+        public void reset() {
+            count = 0;
         }
 
     }
