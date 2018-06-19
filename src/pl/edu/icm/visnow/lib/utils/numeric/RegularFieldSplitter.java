@@ -51,7 +51,9 @@ import pl.edu.icm.jscic.cells.RegularHex;
 import pl.edu.icm.jscic.cells.Segment;
 import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
+import pl.edu.icm.jlargearrays.LargeArray;
 import pl.edu.icm.jlargearrays.LargeArrayUtils;
+import pl.edu.icm.jscic.TimeData;
 import pl.edu.icm.visnow.lib.utils.interpolation.FieldPosition;
 import static pl.edu.icm.visnow.lib.utils.numeric.SliceLookupTable.*;
 
@@ -381,8 +383,6 @@ public class RegularFieldSplitter
                 }
                 for (int j = 0; j < 3; j++, k++)
                     outCoords.setFloat(k, r * c0[j] + (1 - r) * c1[j]);
-                //            System.out.printf("x%2d = %5.3f * p%d [%5.3f %5.3f %5.3f] + %5.3f * p%d [%5.3f %5.3f %5.3f] = [%5.3f %5.3f %5.3f] %n", 
-                //                      k/3,  r,   k0, c0[0], c0[1], c0[2], 1-r, k1, c1[0], c1[1], c1[2], outCoords[k-3], outCoords[k-2], outCoords[k-1]);
             }
         }
         outField.setCurrentCoords(outCoords);
@@ -412,9 +412,7 @@ public class RegularFieldSplitter
                 for (int j = 0; j < n; j++, k++) {
                     for (int l = 0; l < cellVerts.length; l++) {
                         cellVerts[l] = globalNewNodeIndices[nodesChunk[j * nVertsInCell + l]];
-                        //                  System.out.printf("%2d ", cellVerts[l]);
                     }
-                    //               System.out.println("");
                     int orientation = 0;
                     Cell cell = Cell.createCell(CellType.getType(iArray), 3, cellVerts, (byte)1);
                     if (iArray <= CellType.QUAD.getValue())
@@ -439,51 +437,29 @@ public class RegularFieldSplitter
             if (!inDA.isNumeric())
                 continue;
             int vlen = inDA.getVectorLength();
-            DataArray outDA;
-            int k = 0;
-            switch (inDA.getType()) {
-                case FIELD_DATA_BYTE:
-                    break;
-                case FIELD_DATA_INT:
-                    int[] inID = (int[]) inDA.getRawArray().getData();
-                    int[] outID = new int[vlen * nOutNodes];
-                    for (int i = 0; i < usedNodes.length; i++)
-                        if (usedNodes[i]) {
-                            System.arraycopy(inID, vlen * i, outID, k, vlen);
-                            k += vlen;
-                        }
-                    for (int i = 0; i < nNewNodes; i++) {
-                        int k0 = newNodesArray[i].p[0];
-                        int k1 = newNodesArray[i].p[1];
-                        float r = newNodesArray[i].t[0];
-                        for (int j = 0; j < vlen; j++, k++)
-                            outID[k] = (int) (r * inID[vlen * k0 + j] + (1 - r) * inID[vlen * k1 + j]);
+            TimeData inTimeData = inDA.getTimeData();
+            TimeData outTimeData = new TimeData(inDA.getType());
+            for (int iStep = 0; iStep < inTimeData.getNSteps(); iStep++) {
+                LargeArray inData = inTimeData.getValue(inTimeData.getTime(iStep));
+                LargeArray outData = LargeArrayUtils.create(inData.getType(), vlen * nOutNodes);
+                long k = 0;
+                for (int i = 0; i < usedNodes.length; i++)
+                    if (usedNodes[i]) {
+                        LargeArrayUtils.arraycopy(inData, vlen * i, outData, k, vlen);
+                        k += vlen;
                     }
-
-                    outDA = DataArray.create(outID, vlen, inDA.getName());
-                    outDA.setPreferredRange(inDA.getPreferredMinValue(), inDA.getPreferredMaxValue());
-                    outField.addComponent(outDA);
-                    break;
-                case FIELD_DATA_FLOAT:
-                    float[] inFD = (float[]) inDA.getRawArray().getData();
-                    float[] outFD = new float[vlen * nOutNodes];
-                    for (int i = 0; i < nInNodes; i++)
-                        if (usedNodes[i]) {
-                            System.arraycopy(inFD, vlen * i, outFD, k, vlen);
-                            k += vlen;
-                        }
-                    for (int i = 0; i < nNewNodes; i++) {
-                        int k0 = newNodesArray[i].p[0];
-                        int k1 = newNodesArray[i].p[1];
-                        float r = newNodesArray[i].t[0];
-                        for (int j = 0; j < vlen; j++, k++)
-                            outFD[k] = r * inFD[vlen * k0 + j] + (1 - r) * inFD[vlen * k1 + j];
-                    }
-                    outDA = DataArray.create(outFD, vlen, inDA.getName());
-                    outDA.setPreferredRange(inDA.getPreferredMinValue(), inDA.getPreferredMaxValue());
-                    outField.addComponent(outDA);
-                    break;
+                for (int i = 0; i < nNewNodes; i++) {
+                    int k0 = newNodesArray[i].p[0];
+                    int k1 = newNodesArray[i].p[1];
+                    float r = newNodesArray[i].t[0];
+                    for (int j = 0; j < vlen; j++, k++)
+                        outData.setFloat(k, r * inData.getFloat(vlen * k0 + j) + (1 - r) * inData.getFloat(vlen * k1 + j));
+                }
+                outTimeData.setValue(outData, inTimeData.getTime(iStep));
             }
+            outField.addComponent(DataArray.create(outTimeData, vlen, inDA.getName(), inDA.getUnit(), inDA.getUserData()).
+                                            preferredRanges(inDA.getPreferredMinValue(),     inDA.getPreferredMaxValue(), 
+                                                            inDA.getPreferredPhysMinValue(), inDA.getPreferredPhysMaxValue()));
         }
     }
 
