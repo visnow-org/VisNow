@@ -174,7 +174,6 @@ public class CellCache
                 maxBucketLength = buckets[i].length;
             fireStatusChanged(0.9f + (0.1f * i / BUCKETS_NUMBER));
         }
-        System.out.println("" + (float) maxBucketLength / totalCells);
 
         //compute ceiling function
         for (int i = 1; i < BUCKETS_NUMBER; ++i) {
