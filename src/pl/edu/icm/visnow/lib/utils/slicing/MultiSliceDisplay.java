@@ -68,9 +68,9 @@ public class MultiSliceDisplay extends MultiDisplay
     protected OpenBranchGroup slicesGroup  = new OpenBranchGroup();
     protected OpenBranchGroup parentSlicesGroup  = new OpenBranchGroup();
     protected DataMappingParams dataMappingParams;
-    protected LocalToWindow ltw;
-    protected boolean xSort = false;
-    protected boolean pointerLine = true;
+//    protected LocalToWindow ltw;
+//    protected boolean xSort = false;
+//    protected boolean pointerLine = true;
     protected int resolution = 300;
     private int lastIX = -1, lastIY = -1;
     
@@ -116,10 +116,10 @@ public class MultiSliceDisplay extends MultiDisplay
             display.setProbesPosition(probesPosition);
             display.setPointerLine(pointerLine);
             displays.add(display);
+            startTime = field.getStartTime();
+            endTime   = field.getEndTime();
         }
         updateSlicesGroup();
-        startTime = field.getStartTime();
-        endTime   = field.getEndTime();
     }
     
     public void setTime(float time)
@@ -206,13 +206,6 @@ public class MultiSliceDisplay extends MultiDisplay
         this.probesPosition = position;
     }
 
-    public void setPointerLine(boolean pointerLine) {
-        this.pointerLine = pointerLine;
-        for (ProbeDisplay probeDisplay : displays) 
-            probeDisplay.setPointerLine(pointerLine);
-        
-    }
-    
     public void setTitleFontSize(float s)
     {
         relativeFontHeight = s;
@@ -226,13 +219,14 @@ public class MultiSliceDisplay extends MultiDisplay
             ((SliceDisplay) probeDisplay).updateImage(dataMappingParams);
     }
     
-    public void sort()
-    {
-        Collections.sort(displays);
-    }
-    
+//    public void sort()
+//    {
+//        Collections.sort(displays);
+//    }
+//    
     protected int currentPosition = 0;
     
+    @Override
     public void draw2D(J3DGraphics2D gr, LocalToWindow ltw, int width, int height)
     {   
         windowWidth = width;
@@ -269,11 +263,11 @@ public class MultiSliceDisplay extends MultiDisplay
                 iy += h + 10 + fontSize;
                 break;
             case LEFT:
-                slice.drawOnMargin(gr, ltw, width, height, s0, index, 10, iy + h, slice.getTitle());
+                slice.drawOnMargin(gr, ltw, width, height, s0, index,             10, iy + h, slice.getTitle());
                 iy += h + 10 + fontSize;
                 break;
             case BOTTOM:
-                slice.drawOnMargin(gr, ltw, width, height, s0, index, ix, height - 10, slice.getTitle());
+                slice.drawOnMargin(gr, ltw, width, height, s0, index, ix, (int)(height - 1.5 * fontSize), slice.getTitle());
                 ix += w + 10;
                 break;
             case TOP:
