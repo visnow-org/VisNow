@@ -162,7 +162,7 @@ public class ReadFluent extends OutFieldVisualizationModule
             }
             this.setProgress(0.33f);
             iTask = 1;
-            IrregularField tmpField = reader.requestData(p.get(SCALE));
+            outIrregularField = reader.requestData(p.get(SCALE));
 
             this.setProgress(0.66f);
             iTask = 2;

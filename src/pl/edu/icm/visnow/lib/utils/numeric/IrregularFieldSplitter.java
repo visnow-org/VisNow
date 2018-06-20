@@ -36,11 +36,11 @@
  obligated to do so.  If you do not wish to do so, delete this
  exception statement from your version. */
 //</editor-fold>
+
 package pl.edu.icm.visnow.lib.utils.numeric;
 
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.HashMap;
 import pl.edu.icm.jscic.CellArray;
 import pl.edu.icm.jscic.CellSet;
 import pl.edu.icm.jscic.IrregularField;
@@ -50,11 +50,8 @@ import pl.edu.icm.jscic.cells.Hex;
 import pl.edu.icm.jscic.cells.Prism;
 import pl.edu.icm.jscic.cells.Pyramid;
 import pl.edu.icm.jscic.cells.Quad;
-import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
-import pl.edu.icm.jlargearrays.LargeArray;
 import pl.edu.icm.jlargearrays.LargeArrayUtils;
-import pl.edu.icm.jscic.TimeData;
 import pl.edu.icm.visnow.lib.utils.interpolation.FieldPosition;
 import static pl.edu.icm.visnow.lib.utils.numeric.SliceLookupTable.*;
 
@@ -62,47 +59,21 @@ import static pl.edu.icm.visnow.lib.utils.numeric.SliceLookupTable.*;
  *
  * @author Krzysztof S. Nowinski, University of Warsaw ICM
  */
-public class IrregularFieldSplitter
+public class IrregularFieldSplitter extends Splitter
 {
-
-    protected static final int CHUNK = 4096;
-    
-    protected HashMap<Long, FieldPosition> newNodes = new HashMap<>();
-
-    protected IrregularField inField;
-    protected int position = 0;
-
-    protected boolean[] usedNodes;
-    protected int nInNodes;
-    protected int nOldNodes;
-    protected int nFieldPositions;
-    protected int nOutNodes;
-    protected int[] globalFieldPositionIndices;
-
-    protected int totalFieldPositions = 0;
-
-    protected int totalOutputCells = 0;
+    protected IrregularField irregularInField;
 
     protected ArrayList<ArrayList<int[]>[]> newCells = new ArrayList<>();
     protected ArrayList<ArrayList<int[]>[]> newCellDataIndices = new ArrayList<>();
     protected ArrayList<int[]> totalCellsInSets = new ArrayList<>();
 
-    protected int[] totalNewCells = new int[Cell.getNProperCellTypes()];
-    protected int[] currentNewCells = new int[Cell.getNProperCellTypes()];
     protected ArrayList<int[]>[] newCellsInSet;
     protected ArrayList<int[]>[] newCellDataIndicesInSet;
 
-    protected CellType cellType;
-    protected int nCellNodes;
-    protected int[] nodes;
-    protected int[] dataIndices;
-
-    protected FieldPosition[] newNodesArray;
-    protected IrregularField outField;
 
     public IrregularFieldSplitter(IrregularField inField, int position)
     {
-        this.inField = inField;
+        this.inField = this.irregularInField = inField;
         this.position = position;
         nInNodes = (int) inField.getNNodes();
         usedNodes = new boolean[nInNodes];
@@ -434,7 +405,7 @@ public class IrregularFieldSplitter
             globalFieldPositionIndices[nInNodes + i] = cNode;
         outField = new IrregularField(nOutNodes);
 
-        FloatLargeArray coords = inField.getCurrentCoords();
+        FloatLargeArray coords = irregularInField.getCurrentCoords();
         FloatLargeArray outCoords = new FloatLargeArray(3 * (long)nOutNodes, false);
         int k = 0;
         for (int i = 0; i < usedNodes.length; i++)
@@ -452,8 +423,8 @@ public class IrregularFieldSplitter
         outField.setCurrentCoords(outCoords);
         interpolateData();
 
-        for (int iSet = 0; iSet < inField.getNCellSets(); iSet++) {
-            CellSet trCS = inField.getCellSet(iSet);
+        for (int iSet = 0; iSet < irregularInField.getNCellSets(); iSet++) {
+            CellSet trCS = irregularInField.getCellSet(iSet);
             CellSet outCS = new CellSet(trCS.getName());
 
             totalNewCells = totalCellsInSets.get(iSet);
@@ -501,39 +472,6 @@ public class IrregularFieldSplitter
             outField.addCellSet(outCS);
         }
         return outField;
-    }
-
-    private void interpolateData()
-    {
-        for (int iData = 0; iData < inField.getNComponents(); iData++) {
-            DataArray inDA = inField.getComponent(iData);
-            if (!inDA.isNumeric())
-                continue;
-            int vlen = inDA.getVectorLength();
-            TimeData inTimeData = inDA.getTimeData();
-            TimeData outTimeData = new TimeData(inDA.getType());
-            for (int iStep = 0; iStep < inTimeData.getNSteps(); iStep++) {
-                LargeArray inData = inTimeData.getValue(inTimeData.getTime(iStep));
-                LargeArray outData = LargeArrayUtils.create(inData.getType(), vlen * nOutNodes);
-                long k = 0;
-                for (int i = 0; i < usedNodes.length; i++)
-                    if (usedNodes[i]) {
-                        LargeArrayUtils.arraycopy(inData, vlen * i, outData, k, vlen);
-                        k += vlen;
-                    }
-                for (int i = 0; i < nFieldPositions; i++) {
-                    int k0 = newNodesArray[i].p[0];
-                    int k1 = newNodesArray[i].p[1];
-                    float r = newNodesArray[i].t[0];
-                    for (int j = 0; j < vlen; j++, k++)
-                        outData.setFloat(k, r * inData.getFloat(vlen * k0 + j) + (1 - r) * inData.getFloat(vlen * k1 + j));
-                }
-                outTimeData.setValue(outData, inTimeData.getTime(iStep));
-            }
-            outField.addComponent(DataArray.create(outTimeData, vlen, inDA.getName(), inDA.getUnit(), inDA.getUserData()).
-                                            preferredRanges(inDA.getPreferredMinValue(),     inDA.getPreferredMaxValue(), 
-                                                            inDA.getPreferredPhysMinValue(), inDA.getPreferredPhysMaxValue()));
-        }
     }
 
 }

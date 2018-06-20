@@ -989,11 +989,9 @@ public class InterpolationToRegularField extends OutFieldVisualizationModule
                 }
         }
         for (int i = 0; i < nNumDArrays; i++) {
-            DataArray da = null;
-            if (i < nNumNodeDataArrays)
-                da = inField.getComponent(indices[i]);
-            else
-                da = inField.getCellSet(0).getComponent(indices[i]);
+            DataArray da = i < nNumNodeDataArrays ? 
+                           inField.getComponent(indices[i]) : 
+                           inField.getCellSet(0).getComponent(indices[i]);
             DataArray outDA = DataArray.create(outData[i], da.getVectorLength(), da.getName());
             outDA.setPreferredRanges(da.getPreferredMinValue(), da.getPreferredMaxValue(), da.getPreferredPhysMinValue(), da.getPreferredPhysMaxValue());
             outRegularField.addComponent(outDA);
