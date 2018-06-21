@@ -78,7 +78,7 @@ public class ComponentValue extends ComponentFeature
     public ComponentValue()
     {
        super();
-       policy = KEEP_IF_INSIDE;
+       policy = PreferredRangesChangePolicy.KEEP_IF_INSIDE;
     }
 
     public void setValue(float value)
