@@ -75,7 +75,7 @@
         <core package="pl.edu.icm.visnow.lib.basic.filters.CropDown"/>
         <core package="pl.edu.icm.visnow.lib.basic.filters.SimpleProjection"/>
         <core package="pl.edu.icm.visnow.lib.basic.filters.AddMargins"/>
-        <core package="pl.edu.icm.visnow.lib.basic.filters.RegularFieldDifferentialOperations"/>
+        <core package="pl.edu.icm.visnow.lib.basic.filters.DifferentialOperations"/>
         <core package="pl.edu.icm.visnow.lib.basic.filters.InterpolationToRegularField"/>
         <core package="pl.edu.icm.visnow.lib.basic.filters.MulticomponentHistogram"/>
         <core package="pl.edu.icm.visnow.lib.basic.filters.FFT"/>

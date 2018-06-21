@@ -37,7 +37,6 @@
  exception statement from your version.
  */
 //</editor-fold>
-
 package pl.edu.icm.visnow.lib.gui.ComponentBasedUI.range;
 
 import pl.edu.icm.visnow.gui.events.FloatPairModificationEvent;
@@ -91,9 +90,8 @@ public class ComponentSubrange extends ComponentFeature implements Cloneable
        super(pseudoComponentsAllowed,  numericsOnly, scalarsOnly, vectorsOnly, addNull, prefereNull, continuousUpdate, preferredExtentChangeBehavior);
        this.preferredSubrangeBehavior = preferredSubrangeBehavior;
     }
-    
-    public ComponentSubrange(boolean numericsOnly, boolean scalarsOnly, boolean vectorsOnly,
-                             boolean addNull, boolean prefereNull, boolean continuousUpdate)
+
+    public ComponentSubrange(boolean numericsOnly, boolean scalarsOnly, boolean vectorsOnly, boolean addNull, boolean prefereNull, boolean continuousUpdate)
     {
        super(numericsOnly, scalarsOnly, vectorsOnly, addNull, prefereNull, continuousUpdate);
     }
@@ -102,7 +100,7 @@ public class ComponentSubrange extends ComponentFeature implements Cloneable
     {
        super();
     }
-    
+
     @Override
     public ComponentSubrange clone()
     {
@@ -117,26 +115,26 @@ public class ComponentSubrange extends ComponentFeature implements Cloneable
         cloned.physUp = physUp;
         return cloned;
     }
-    
+
     public void copyValuesFrom(ComponentSubrange src)
     {
         super.copyValuesFrom(src);
         updateComponentValue(false);
         setPhysicalLowUp(src.physLow, src.physUp);
         if (ui != null && ui instanceof ComponentSubrangeUI) {
-           ((ComponentSubrangeUI)ui).updateRange();
-           ((ComponentSubrangeUI)ui).updateSubrange();
-       }
+            ((ComponentSubrangeUI) ui).updateRange();
+            ((ComponentSubrangeUI) ui).updateSubrange();
+        }
     }
 
     @Override
     protected void localUpdateUI()
     {
-       if (ui != null && ui instanceof ComponentSubrangeUI)
-          rangeUI = (ComponentSubrangeUI)ui;
-       rangeUI.setListener(uiValueChangedListener);
+        if (ui != null && ui instanceof ComponentSubrangeUI)
+            rangeUI = (ComponentSubrangeUI) ui;
+        rangeUI.setListener(uiValueChangedListener);
     }
-    
+
     public void setLowUp(float low, float up)
     {
         if (componentSchema == null)
@@ -145,7 +143,7 @@ public class ComponentSubrange extends ComponentFeature implements Cloneable
         this.up = up;
         physLow = (float) componentSchema.dataRawToPhys(low);
         physUp = (float) componentSchema.dataRawToPhys(up);
-        
+
         if (rangeUI != null)
             rangeUI.updateSubrange();
         fireStateChanged();
@@ -184,7 +182,7 @@ public class ComponentSubrange extends ComponentFeature implements Cloneable
     {
         return physUp;
     }
-    
+
     public void updateComponentValue()
     {
         updateComponentValue(true);
@@ -192,7 +190,7 @@ public class ComponentSubrange extends ComponentFeature implements Cloneable
 
     public void updateComponentValue(boolean fire)
     {
-       
+
         if (oldComponentNameInvalid) {
             physLow = componentPhysMin;
             physUp = componentPhysMax;
@@ -232,12 +230,11 @@ public class ComponentSubrange extends ComponentFeature implements Cloneable
             if (compRange <= 0) compRange = 1;
             if (componentSchema.isAutoResetMapRange() || oldComponentNameInvalid) {
 //                if (lowUpPolicy == RESET_LOW_UP) 
-                    setPhysicalLowUp(componentPhysMin, componentPhysMax);
+                setPhysicalLowUp(componentPhysMin, componentPhysMax);
 //                else 
 //                    setPhysicalLowUp(Math.max(physLow, componentPhysMin), Math.min(physUp, componentPhysMax));
             }
-        }
-        else {
+        } else {
             low = 0;
             up = 1;
         }
@@ -247,28 +244,27 @@ public class ComponentSubrange extends ComponentFeature implements Cloneable
             up = m + 1;
         }
         if (fire && active)
-           fireStateChanged();
+            fireStateChanged();
     }
-    
 
     @Override
     public void reset()
     {
-        if (componentSchema != null){
+        if (componentSchema != null) {
             setPhysicalLowUp(componentPhysMin, componentPhysMax);
-            if (rangeUI != null){
+            if (rangeUI != null) {
                 rangeUI.updateRange();
                 rangeUI.updateSubrange();
             }
         }
     }
-    
+
     @Override
     public void localUpdateComponent()
     {
-        if (componentSchema != null){
+        if (componentSchema != null) {
             updateComponentValue();
-            if (rangeUI != null){
+            if (rangeUI != null) {
                 rangeUI.updateRange();
                 rangeUI.updateSubrange();
             }
@@ -280,10 +276,10 @@ public class ComponentSubrange extends ComponentFeature implements Cloneable
     {
         if (componentSchema == null)
             return "";
-        return componentSchema.getName()+
-               String.format(": %7.3f %7.3f", physLow, physUp);
+        return componentSchema.getName() +
+            String.format(": %7.3f %7.3f", physLow, physUp);
     }
-    
+
     @Override
     public void updateFromString(String s)
     {
@@ -296,15 +292,15 @@ public class ComponentSubrange extends ComponentFeature implements Cloneable
         setComponentSchema(c[0]);
         setPhysicalLowUp(Float.parseFloat(c[1]), Float.parseFloat(c[2]));
     }
-    
+
     public String[] valuesToStringArray()
     {
         if (componentSchema == null)
-            return new String[] {"null"};
-        return new String[] {componentSchema.exportSchemaToString(), 
-                             String.format("selected range: %7.3f %7.3f", physLow, physUp)};
+            return new String[]{"null"};
+        return new String[]{componentSchema.exportSchemaToString(),
+                            String.format("selected range: %7.3f %7.3f", physLow, physUp)};
     }
-    
+
     public void restoreFromStringArray(String[] s)
     {
         setComponentSchema((s[0].trim().split(" *:* +")[0]));
@@ -318,15 +314,14 @@ public class ComponentSubrange extends ComponentFeature implements Cloneable
     {
         this.preferredSubrangeBehavior = lowUpPolicy;
     }
-    
-    
+
     public boolean isAdjusting()
     {
         if (ui == null)
-           return false;
-        return ((ComponentSubrangeUI)ui).isAdjusting();
+            return false;
+        return ((ComponentSubrangeUI) ui).isAdjusting();
     }
-    
+
     public boolean isUnmodified()
     {
         return isComponentDefault() && physLow == componentPhysMin && physUp == componentPhysMax;
