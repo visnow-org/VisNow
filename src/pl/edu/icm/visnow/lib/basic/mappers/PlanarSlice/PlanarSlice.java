@@ -461,20 +461,14 @@ public class PlanarSlice extends OutFieldVisualizationModule
    
     protected void doOutput()
     {
-        if (probeField == null) {
+        if (probeField == null) 
             setOutputValue("currentOutField", null);
-        }
         else
             setOutputValue("currentOutField", new VNIrregularField(probeField));
         if (slicesDisplay.getDisplays().isEmpty())
             setOutputValue("accumulatedOutField", null);
         else {
-            ArrayList<ProbeDisplay> displays = slicesDisplay.getDisplays();
-            outIrregularField  = null;
-            for (int i = 0; i < displays.size(); i++)
-                outIrregularField = MergeIrregularField.merge(outIrregularField, 
-                                                      displays.get(i).getField(), i, false, true);
-            setOutputValue("accumulatedOutField", new VNIrregularField(outIrregularField));
+            setOutputValue("accumulatedOutField", new VNIrregularField(slicesDisplay.getMergedField(false)));
             updateValueRanges();
         }
         show();

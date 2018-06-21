@@ -219,8 +219,9 @@ public class MergeIrregularField
      */
     public static IrregularField merge(IrregularField inField0, IrregularField inField1, int mergeCounter, boolean separate)
     {
-        return merge(inField0, inField1, mergeCounter, separate, false);
+        return merge(inField0, inField1, mergeCounter, separate, true);
     }
+    
     /**
      * Merges two irregular fields
      * @param inField0: first merged field
@@ -348,15 +349,20 @@ public class MergeIrregularField
         return outField;
     }
     
-    public static IrregularField merge(Collection<IrregularField> inFields, boolean separate)
+    public static IrregularField merge(Collection<IrregularField> inFields, boolean separate, boolean mergeTimeData)
     {
         IrregularField out = null;
         int mergeCounter = 0;
         for (IrregularField inField : inFields) {
-            out = merge(out, inField, mergeCounter, separate);
+            out = merge(out, inField, mergeCounter, separate, mergeTimeData);
             mergeCounter += 1;
         }
         return out;
+    }
+
+    public static IrregularField merge(Collection<IrregularField> inFields, boolean separate)
+    {
+        return merge(inFields, separate, true);
     }
 
     private MergeIrregularField()

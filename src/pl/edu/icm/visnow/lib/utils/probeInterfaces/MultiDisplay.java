@@ -47,6 +47,7 @@ import pl.edu.icm.jscic.Field;
 import pl.edu.icm.jscic.IrregularField;
 import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.visnow.geometries.utils.transform.LocalToWindow;
+import pl.edu.icm.visnow.lib.utils.field.MergeIrregularField;
 import pl.edu.icm.visnow.lib.utils.field.ValueRanges;
 import pl.edu.icm.visnow.lib.utils.probeInterfaces.ProbeDisplay.Position;
 import static pl.edu.icm.visnow.lib.utils.probeInterfaces.ProbeDisplay.Position.*;
@@ -139,6 +140,19 @@ public abstract class MultiDisplay
     public ArrayList<ProbeDisplay> getDisplays()
     {
         return displays;
+    }
+    
+    public ArrayList<IrregularField> getFieldList()
+    {
+        ArrayList<IrregularField> out = new ArrayList<>();
+        for (ProbeDisplay display : displays) 
+            out.add(display.getField());
+        return out;
+    }
+    
+    public IrregularField getMergedField(boolean separated)
+    {
+        return MergeIrregularField.merge(getFieldList(), separated);
     }
     
     protected void initValueRanges(Field fld)

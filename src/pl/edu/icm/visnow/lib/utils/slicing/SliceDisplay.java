@@ -469,15 +469,14 @@ public class SliceDisplay extends ProbeDisplay
    sliceImage.getHeight() - (int)((iy - imageC[1]) / imageD[1])};
     }
     
-    @Override
-    public void draw(J3DGraphics2D gr, LocalToWindow ltw, int width, int height, String title)
+    public void draw(J3DGraphics2D gr, LocalToWindow ltw, int width, int height, float scale,String title)
     {
         this.height = height;
         this.width  = width;
         gr.setColor(bgr);
         gr.setTransform(new AffineTransform());
-        int w = (int)(probeScale * sliceImage.getWidth());
-        int h = (int)(probeScale * sliceImage.getHeight());
+        int w = (int)(scale * sliceImage.getWidth());
+        int h = (int)(scale * sliceImage.getHeight());
         gr.setStroke(new BasicStroke(2));
         gr.setColor(selected ? Color.RED : new Color(.6f, .6f, .8f));
         int ix = screenHandle[0] + probeOffset[0];
@@ -630,6 +629,12 @@ public class SliceDisplay extends ProbeDisplay
     public OpenBranchGroup getSliceGroup()
     {
         return sliceGroup;
+    }
+
+    @Override
+    public void draw(J3DGraphics2D gr, LocalToWindow ltw, int width, int height, String title)
+    {
+        draw(gr, ltw, width, height, 1, title);
     }
     
 }

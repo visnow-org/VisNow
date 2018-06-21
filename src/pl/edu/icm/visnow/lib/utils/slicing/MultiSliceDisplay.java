@@ -62,15 +62,9 @@ import pl.edu.icm.visnow.lib.utils.probeInterfaces.ProbeDisplay;
  */
 public class MultiSliceDisplay extends MultiDisplay
 {
-    protected IrregularField planeSliceField = null;
-    protected RegularField interpolatedSliceField = null;
-    protected RegularField planarInterpolatedSliceField = null;
     protected OpenBranchGroup slicesGroup  = new OpenBranchGroup();
     protected OpenBranchGroup parentSlicesGroup  = new OpenBranchGroup();
     protected DataMappingParams dataMappingParams;
-//    protected LocalToWindow ltw;
-//    protected boolean xSort = false;
-//    protected boolean pointerLine = true;
     protected int resolution = 300;
     private int lastIX = -1, lastIY = -1;
     
@@ -219,11 +213,6 @@ public class MultiSliceDisplay extends MultiDisplay
             ((SliceDisplay) probeDisplay).updateImage(dataMappingParams);
     }
     
-//    public void sort()
-//    {
-//        Collections.sort(displays);
-//    }
-//    
     protected int currentPosition = 0;
     
     @Override
@@ -255,8 +244,7 @@ public class MultiSliceDisplay extends MultiDisplay
             int h = (int)(s0 * sDims[1]);
             switch (probesPosition) {
             case AT_POINT:
-                slice.draw(gr, ltw, (int)(Math.sqrt(s0) * width), 
-                                    (int)(Math.sqrt(s0) * height), slice.getTitle()); 
+                slice.draw(gr, ltw, (int)(Math.sqrt(s0) * width), (int)(Math.sqrt(s0) * height), s0, slice.getTitle()); 
                 break;
             case RIGHT:
                 slice.drawOnMargin(gr, ltw, width, height, s0, index, width - w - 10, iy + h, slice.getTitle());
@@ -293,6 +281,4 @@ public class MultiSliceDisplay extends MultiDisplay
     {
         return parentSlicesGroup;
     }
-    
-    
 }
