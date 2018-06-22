@@ -412,7 +412,7 @@ public class VisNow {
             return;
         }
         String helpJarPath;
-        if (getOsType() == OsType.OS_WINDOWS) {
+        if (jarPath.lastIndexOf("/") == -1) {
             helpJarPath = jarPath.substring(0, jarPath.lastIndexOf("\\")) + "\\doc\\VisNowHelp.jar";
         }
         else {
