@@ -327,6 +327,7 @@ public class BasicPlanarSlice  extends Probe {
         if (tmpField == null || tmpField.getNNodes() == 0)
             return;
         sliceField = FieldSubset.cleanField(tmpField);
+        GeometricOrientation.recomputeOrientations(sliceField, glyphParams.getW());
         sliceAreaField =  clip(sliceField);
     }
 

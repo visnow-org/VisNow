@@ -88,7 +88,6 @@ public class RegularFieldSplitter extends Splitter
         for (int i = 0; i < Cell.getNProperCellTypes(); i++)
             newCells[i] = new ArrayList<>();
         totalNewCells = new int[Cell.getNProperCellTypes()];
-        totalNewCells = new int[Cell.getNProperCellTypes()];
         cellType = CELL_TYPES[dims.length];
         nCellNodes = cellType.getNVertices();
     }

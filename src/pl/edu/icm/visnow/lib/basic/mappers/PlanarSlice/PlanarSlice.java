@@ -172,7 +172,14 @@ public class PlanarSlice extends OutFieldVisualizationModule
                 probeField = currentProbe.getSliceField();
                 if (probeField == null)
                     return;
-                slicesDisplay.addDisplay(currentProbe.getSliceField(), 
+                if (currentProbe == geometricProbe)
+                    slicesDisplay.addDisplay(geometricProbe.getSliceField(),
+                                             currentProbe.getPlaneCenter(),            
+                                             currentProbe.getPlaneX(),
+                                             currentProbe.getPlaneY(),
+                                             Float.MAX_VALUE, Float.MAX_VALUE);
+                else
+                    slicesDisplay.addDisplay(indexProbe.getRegularSliceField(), 
                                              currentProbe.getPlaneCenter(),            
                                              currentProbe.getPlaneX(),
                                              currentProbe.getPlaneY(),
@@ -200,7 +207,7 @@ public class PlanarSlice extends OutFieldVisualizationModule
                                              currentProbe.getPlaneY(),
                                              currentProbe.getRX(), currentProbe.getRY());
                 else
-                    slicesDisplay.addDisplay(indexProbe.getSliceAreaField(), 
+                    slicesDisplay.addDisplay(indexProbe.getRegularSliceAreaField(), 
                                              currentProbe.getPlaneCenter(),            
                                              currentProbe.getPlaneX(),
                                              currentProbe.getPlaneY(),

@@ -80,6 +80,7 @@ public class Splitter
     protected int totalOutputCells = 0;
 
     protected int[] totalNewCells = new int[Cell.getNProperCellTypes()];
+    
     protected int[] currentNewCells = new int[Cell.getNProperCellTypes()];
 
     protected CellType cellType;
@@ -162,8 +163,6 @@ public class Splitter
                 workThread.join();
             } catch (InterruptedException e) {
             }
-//nThreads = 1;
-//new Interpolate(0, allInData, allOutData, allVeclens).run();
         int iOutData = 0;
         for (int iData = 0; iData < inField.getNComponents(); iData++) {
             DataArray inDA = inField.getComponent(iData);
