@@ -41,6 +41,7 @@ package pl.edu.icm.visnow.lib.utils.numeric;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import pl.edu.icm.jlargearrays.FloatLargeArray;
 import pl.edu.icm.jscic.IrregularField;
 import pl.edu.icm.jscic.cells.Cell;
 import pl.edu.icm.jscic.cells.CellType;
@@ -62,6 +63,7 @@ public class Splitter
     
     protected static final int CHUNK = 4096;
     protected Field inField = null;
+    protected FloatLargeArray coords = null;
     protected HashMap<Long, FieldPosition> newNodes = new HashMap<>();
 
     protected int position = 0;
@@ -92,6 +94,20 @@ public class Splitter
     protected IrregularField outField;
 
     protected int nThreads = VisNow.availableProcessors();
+    
+    public Splitter(Field inField, int position)
+    {
+        this.inField = inField;
+        coords = inField.getCurrentCoords();
+        this.position = position;
+        nInNodes = (int) inField.getNNodes();
+        usedNodes = new boolean[nInNodes];
+        nOldNodes = nNewNodes = nOutNodes = 0;
+        nNewNodes = 0;
+        totalOutputCells = 0;
+        totalNewCells = new int[Cell.getNProperCellTypes()];
+        nCellNodes = cellType.getNVertices();
+    }
     
     protected class Interpolate implements Runnable
     {

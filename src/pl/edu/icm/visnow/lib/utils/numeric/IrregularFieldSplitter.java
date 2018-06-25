@@ -73,14 +73,8 @@ public class IrregularFieldSplitter extends Splitter
 
     public IrregularFieldSplitter(IrregularField inField, int position)
     {
-        this.inField = this.irregularInField = inField;
-        this.position = position;
-        nInNodes = (int) inField.getNNodes();
-        usedNodes = new boolean[nInNodes];
-        nOldNodes = nFieldPositions = nOutNodes = 0;
-        nFieldPositions = 0;
-        totalOutputCells = 0;
-        totalCellsInSets.clear();
+        super(inField, position);
+        this.irregularInField = inField;
     }
 
     @SuppressWarnings("unchecked")
@@ -96,7 +90,6 @@ public class IrregularFieldSplitter extends Splitter
         }
         newCells.add(newCellsInSet);
         newCellDataIndices.add(newCellDataIndicesInSet);
-        totalNewCells = new int[Cell.getNProperCellTypes()];
         totalNewCells = new int[Cell.getNProperCellTypes()];
         totalCellsInSets.add(totalNewCells);
     }

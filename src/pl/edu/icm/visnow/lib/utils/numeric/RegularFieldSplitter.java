@@ -70,26 +70,23 @@ public class RegularFieldSplitter extends Splitter
     protected int totalNewNodes = 0;
 
     protected ArrayList<int[]>[] newCells;
+    protected ArrayList<byte[]>[] newCellOrientations;
     
     @SuppressWarnings("unchecked")
     public RegularFieldSplitter(RegularField inField, int position)
     {
-        this.inField = this.regularInField = inField;
-        this.position = position;
+        super(inField, position);
+        this.regularInField = inField;
         dims = inField.getDims();
-        nInNodes = (int) inField.getNNodes();
-        usedNodes = new boolean[nInNodes];
-        nOldNodes = nNewNodes = nOutNodes = 0;
-        nNewNodes = 0;
-        totalOutputCells = 0;
         Arrays.fill(totalNewCells, 0);
         Arrays.fill(currentNewCells, CHUNK);
-        newCells = (ArrayList<int[]>[]) (new ArrayList[Cell.getNProperCellTypes()]);
-        for (int i = 0; i < Cell.getNProperCellTypes(); i++)
+        newCells = new ArrayList[Cell.getNProperCellTypes()];
+        newCellOrientations = new ArrayList[Cell.getNProperCellTypes()];
+        for (int i = 0; i < Cell.getNProperCellTypes(); i++) {
             newCells[i] = new ArrayList<>();
-        totalNewCells = new int[Cell.getNProperCellTypes()];
+            newCellOrientations[i] = new ArrayList<>();
+        }
         cellType = CELL_TYPES[dims.length];
-        nCellNodes = cellType.getNVertices();
     }
 
     public void processCell(int[] cell, float[] vals, boolean even)
@@ -131,12 +128,17 @@ public class RegularFieldSplitter extends Splitter
                 subcellNodes = getSliceNodes(newCellType, slicedVals);
             int currentCell = currentNewCells[subcellType.getValue()];
             int[] currentCells;
+            byte[] currentCellOrientations;
             if (currentCell >= CHUNK) {
                 currentCells = new int[subcellType.getNVertices() * CHUNK];
                 newCells[subcellType.getValue()].add(currentCells);
+                currentCellOrientations = new byte[CHUNK];
+                newCellOrientations[subcellType.getValue()].add(currentCellOrientations);
                 currentCell = currentNewCells[subcellType.getValue()] = 0;
-            } else
+            } else {
                 currentCells = newCells[subcellType.getValue()].get(newCells[subcellType.getValue()].size() - 1);
+                currentCellOrientations = newCellOrientations[subcellType.getValue()].get(newCellOrientations[subcellType.getValue()].size() - 1);
+            }
             int subcellSize = subcellNodes.length;
             for (int l = 0; l < subcellNodes.length; l++) {
                 //               System.out.printf("%3d: ", subcellNodes[l]);
@@ -264,7 +266,6 @@ public class RegularFieldSplitter extends Splitter
             globalNewNodeIndices[nInNodes + i] = cNode;
         outField = new IrregularField(nOutNodes);
 
-        FloatLargeArray coords = regularInField.getCurrentCoords();
         FloatLargeArray outCoords = new FloatLargeArray(3 * (long) nOutNodes, false);
         if (coords != null) {
             for (int i = 0; i < usedNodes.length; i++)
