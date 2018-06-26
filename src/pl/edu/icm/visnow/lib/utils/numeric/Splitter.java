@@ -106,7 +106,6 @@ public class Splitter
         nNewNodes = 0;
         totalOutputCells = 0;
         totalNewCells = new int[Cell.getNProperCellTypes()];
-        nCellNodes = cellType.getNVertices();
     }
     
     protected class Interpolate implements Runnable

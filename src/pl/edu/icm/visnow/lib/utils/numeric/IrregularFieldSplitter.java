@@ -64,10 +64,12 @@ public class IrregularFieldSplitter extends Splitter
     protected IrregularField irregularInField;
 
     protected ArrayList<ArrayList<int[]>[]> newCells = new ArrayList<>();
+    protected ArrayList<ArrayList<byte[]>[]> newCellOrientations = new ArrayList<>();
     protected ArrayList<ArrayList<int[]>[]> newCellDataIndices = new ArrayList<>();
     protected ArrayList<int[]> totalCellsInSets = new ArrayList<>();
 
     protected ArrayList<int[]>[] newCellsInSet;
+    protected ArrayList<byte[]>[] newCellOrientationsInSet;
     protected ArrayList<int[]>[] newCellDataIndicesInSet;
 
 
@@ -83,12 +85,15 @@ public class IrregularFieldSplitter extends Splitter
         Arrays.fill(totalNewCells, 0);
         Arrays.fill(currentNewCells, CHUNK);
         newCellsInSet = new ArrayList[Cell.getNProperCellTypes()];
+        newCellOrientationsInSet = new ArrayList[Cell.getNProperCellTypes()];
         newCellDataIndicesInSet = new ArrayList[Cell.getNProperCellTypes()];
         for (int i = 0; i < Cell.getNProperCellTypes(); i++) {
             newCellsInSet[i] = new ArrayList<>();
+            newCellOrientationsInSet[i] = new ArrayList<>();
             newCellDataIndicesInSet[i] = new ArrayList<>();
         }
         newCells.add(newCellsInSet);
+        newCellOrientations.add(newCellOrientationsInSet);
         newCellDataIndices.add(newCellDataIndicesInSet);
         totalNewCells = new int[Cell.getNProperCellTypes()];
         totalCellsInSets.add(totalNewCells);
@@ -126,15 +131,20 @@ public class IrregularFieldSplitter extends Splitter
         int currentCell = currentNewCells[subcellType.getValue()];
         int[] currentCells;
         int[] currentDataIndices;
+        byte[] currentCellOrientations;
         if (currentCell >= CHUNK) {
             currentDataIndices = new int[CHUNK];
             currentCells = new int[subcellType.getNVertices() * CHUNK];
+            currentCellOrientations = new byte[CHUNK];
             newCellsInSet[subcellType.getValue()].add(currentCells);
             newCellDataIndicesInSet[subcellType.getValue()].add(currentDataIndices);
+            newCellOrientationsInSet[subcellType.getValue()].add(currentCellOrientations);
             currentCell = currentNewCells[subcellType.getValue()] = 0;
         } else {
-            currentCells = newCellsInSet[subcellType.getValue()].get(newCellsInSet[subcellType.getValue()].size() - 1);
-            currentDataIndices = newCellDataIndicesInSet[subcellType.getValue()].get(newCellsInSet[subcellType.getValue()].size() - 1);
+            int ind = newCellsInSet[subcellType.getValue()].size() - 1;
+            currentCells = newCellsInSet[subcellType.getValue()].get(ind);
+            currentDataIndices = newCellDataIndicesInSet[subcellType.getValue()].get(ind);
+            currentCellOrientations = newCellOrientationsInSet[subcellType.getValue()].get(ind);
         }
         int subcellSize = subcellNodes.length;
         for (int l = 0; l < subcellNodes.length; l++) {
