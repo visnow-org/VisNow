@@ -375,8 +375,22 @@ public class SliceLookupTable
         return PART_TYPE[cellType.getValue()][simplexCode(vals, above)];
     }
 
+    public static CellType getSubcellType(CellType cellType, float[] vals, int position)
+    {
+        return position == 0 ?
+               SLICE_TYPE[cellType.getValue()][simplexCode(vals)] :
+               PART_TYPE[cellType.getValue()][simplexCode(vals, position > 0)];
+    }
+
     public static int[] getSubcellNodes(CellType cellType, float[] vals, boolean above)
     {
         return PART_VERTICES[cellType.getValue()][simplexCode(vals, above)];
+    }
+
+    public static int[] getSubcellNodes(CellType cellType, float[] vals, int position)
+    {
+        return position == 0 ?
+               SLICE_VERTICES[cellType.getValue()][simplexCode(vals)] :
+               PART_VERTICES[cellType.getValue()][simplexCode(vals, position > 0)];
     }
 }

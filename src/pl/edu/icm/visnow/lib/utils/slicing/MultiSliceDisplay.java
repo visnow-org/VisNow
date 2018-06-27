@@ -265,6 +265,8 @@ public class MultiSliceDisplay extends MultiDisplay
             }
             index += 1;
         }
+        for (ProbeDisplay probeDisplay : displays) 
+            ((SliceDisplay)probeDisplay).showTooltip(gr);
         xSort = probesPosition == TOP || probesPosition == BOTTOM;
     }
     

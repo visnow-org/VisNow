@@ -79,7 +79,7 @@ public class RegularFieldSplitter extends Splitter
         this.regularInField = inField;
         dims = inField.getDims();
         Arrays.fill(totalNewCells, 0);
-        Arrays.fill(currentNewCells, CHUNK);
+        Arrays.fill(currentNewCells, -1);
         newCells = new ArrayList[Cell.getNProperCellTypes()];
         newCellOrientations = new ArrayList[Cell.getNProperCellTypes()];
         for (int i = 0; i < Cell.getNProperCellTypes(); i++) {
@@ -114,34 +114,26 @@ public class RegularFieldSplitter extends Splitter
             float[] slicedVals = new float[nSimplexNodes];
             for (int i = 0; i < nSimplexNodes; i++)
                 slicedVals[i] = vals[triangIndices[iSimplex][i]];
-            CellType subcellType;
-            if (position != 0)
-                subcellType = getSubcellType(newCellType, slicedVals, position > 0);
-            else
-                subcellType = getSliceType(newCellType, slicedVals);
+            CellType subcellType = getSubcellType(newCellType, slicedVals, position);
+            int subcellIndex = subcellType.getValue();
             if (subcellType.getValue() < 0)
                 continue;
-            int[] subcellNodes;
-            if (position != 0)
-                subcellNodes = getSubcellNodes(newCellType, slicedVals, position > 0);
-            else
-                subcellNodes = getSliceNodes(newCellType, slicedVals);
-            int currentCell = currentNewCells[subcellType.getValue()];
+            int[] subcellNodes = getSubcellNodes(newCellType, slicedVals, position);
+            int currentCell = currentNewCells[subcellIndex];
             int[] currentCells;
             byte[] currentCellOrientations;
-            if (currentCell >= CHUNK) {
+            if (currentCell >= CHUNK || currentCell == -1) {
                 currentCells = new int[subcellType.getNVertices() * CHUNK];
-                newCells[subcellType.getValue()].add(currentCells);
+                newCells[subcellIndex].add(currentCells);
                 currentCellOrientations = new byte[CHUNK];
-                newCellOrientations[subcellType.getValue()].add(currentCellOrientations);
-                currentCell = currentNewCells[subcellType.getValue()] = 0;
+                newCellOrientations[subcellIndex].add(currentCellOrientations);
+                currentCell = currentNewCells[subcellIndex] = 0;
             } else {
-                currentCells = newCells[subcellType.getValue()].get(newCells[subcellType.getValue()].size() - 1);
-                currentCellOrientations = newCellOrientations[subcellType.getValue()].get(newCellOrientations[subcellType.getValue()].size() - 1);
+                currentCells = newCells[subcellIndex].get(newCells[subcellIndex].size() - 1);
+                currentCellOrientations = newCellOrientations[subcellIndex].get(newCellOrientations[subcellIndex].size() - 1);
             }
             int subcellSize = subcellNodes.length;
             for (int l = 0; l < subcellNodes.length; l++) {
-                //               System.out.printf("%3d: ", subcellNodes[l]);
                 if (subcellNodes[l] < nSimplexNodes) {
                     int node = slicedSimplex[subcellNodes[l]];
                     currentCells[subcellSize * currentCell + l] = node;
@@ -165,8 +157,8 @@ public class RegularFieldSplitter extends Splitter
                     }
                 }
             }
-            totalNewCells[subcellType.getValue()] += 1;
-            currentNewCells[subcellType.getValue()] += 1;
+            totalNewCells[subcellIndex] += 1;
+            currentNewCells[subcellIndex] += 1;
             totalOutputCells += 1;
         }
     }
@@ -224,12 +216,18 @@ public class RegularFieldSplitter extends Splitter
         for (int[] simplex : cellTriangulation) {
             int currentCell = currentNewCells[newCellType.getValue()];
             int[] currentCells;
-            if (currentCell >= CHUNK) {
+            byte[] currentCellOrientations;
+            if (currentCell >= CHUNK || currentCell == -1) {
                 currentCells = new int[newCellType.getNVertices() * CHUNK];
                 newCells[newCellType.getValue()].add(currentCells);
+                currentCellOrientations = new byte[CHUNK];
+                newCellOrientations[newCellType.getValue()].add(currentCellOrientations);
                 currentCell = currentNewCells[newCellType.getValue()] = 0;
-            } else
-                currentCells = newCells[newCellType.getValue()].get(newCells[newCellType.getValue()].size() - 1);
+            } else {
+                int ind = newCells[newCellType.getValue()].size() - 1;
+                currentCells = newCells[newCellType.getValue()].get(ind);
+                currentCellOrientations = newCellOrientations[newCellType.getValue()].get(ind);
+            }
             System.arraycopy(simplex, 0, currentCells, simplex.length * currentCell, simplex.length);
             totalNewCells[newCellType.getValue()] += 1;
             currentNewCells[newCellType.getValue()] += 1;

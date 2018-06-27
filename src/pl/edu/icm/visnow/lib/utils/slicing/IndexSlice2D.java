@@ -150,6 +150,10 @@ public class IndexSlice2D extends Probe{
             @Override
             public void stateChanged(ChangeEvent e) {
                 axisSet = params.getAxis();
+                if (params.isGlyphVisible())
+                    show();
+                else
+                    hide();
                 if (working) 
                     return;
                 while (axis != axisSet || fSlice != position[axis] || extentsUpdated()) {
@@ -584,7 +588,6 @@ public class IndexSlice2D extends Probe{
         yNorm = (float)Math.sqrt(yNorm);
         for (int j = 0; j < 3; j++)
             planeY[j] /= yNorm;
-        
     }
     
     public void updateGlyph()
@@ -607,7 +610,7 @@ public class IndexSlice2D extends Probe{
     public void hide()
     {
         if (glyphGroup != null) 
-                glyphGroup.detach();
+            glyphGroup.detach();
     }
     
     @Override

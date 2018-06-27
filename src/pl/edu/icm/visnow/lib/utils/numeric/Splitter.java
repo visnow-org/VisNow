@@ -40,6 +40,7 @@
 package pl.edu.icm.visnow.lib.utils.numeric;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
 import pl.edu.icm.jscic.IrregularField;
@@ -105,7 +106,8 @@ public class Splitter
         nOldNodes = nNewNodes = nOutNodes = 0;
         nNewNodes = 0;
         totalOutputCells = 0;
-        totalNewCells = new int[Cell.getNProperCellTypes()];
+        Arrays.fill(totalNewCells, 0);
+        Arrays.fill(currentNewCells, -1);
     }
     
     protected class Interpolate implements Runnable

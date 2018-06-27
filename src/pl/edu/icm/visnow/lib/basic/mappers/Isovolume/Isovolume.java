@@ -51,7 +51,7 @@ import pl.edu.icm.visnow.lib.templates.visualization.modules.OutFieldVisualizati
 import pl.edu.icm.visnow.lib.types.VNField;
 import pl.edu.icm.visnow.lib.types.VNIrregularField;
 import pl.edu.icm.visnow.lib.utils.SwingInstancer;
-import pl.edu.icm.visnow.lib.utils.isovolume.IsovolumeCompute;
+import static pl.edu.icm.visnow.lib.utils.isovolume.IsovolumeCompute.*;
 
 /**
  * @author Krzysztof S. Nowinski (know@icm.edu.pl) Warsaw University,
@@ -121,9 +121,9 @@ public class Isovolume extends OutFieldVisualizationModule {
             if (fromGUI) {
                 fromGUI = false;
                 DataArray isoDataArray = inField.getComponent(isovolumeValue.getComponentName());
-                outIrregularField = IsovolumeCompute.isovolume(inField, 
-                                                               isoDataArray.getRawFloatArray().getData(), isoDataArray.getVectorLength(), 
-                                                               isovolumeValue.getValue(), params.getType());
+                outIrregularField = isovolume(inField, 
+                                              isoDataArray.getRawFloatArray().getData(), isoDataArray.getVectorLength(), 
+                                              isovolumeValue.getValue(), params.getType());
                 setOutputValue("outField", outIrregularField != null ? new VNIrregularField(outIrregularField) : null);
                 outField = outIrregularField;
                 prepareOutputGeometry();

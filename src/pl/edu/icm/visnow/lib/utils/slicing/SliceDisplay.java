@@ -438,15 +438,15 @@ public class SliceDisplay extends ProbeDisplay
     private Color bgr = Color.BLACK;
     private int tooltipIx = -1, tooltipIy = -1;
 
-    public void setBgr(Color bgr) {
-        this.bgr = bgr;
-    }
-    
     boolean isDark(Color c)
     {
         float[] v = new float[3];
         c.getRGBColorComponents(v);
         return 0.299 * v[0] + 0.587 * v[1] + 0.114 * v[2] < .5;
+    }
+    
+    public void setBgr(Color bgr) {
+        this.bgr = bgr;
     }
     
     public void setTooltipLocation(int ix, int iy)
@@ -466,7 +466,7 @@ public class SliceDisplay extends ProbeDisplay
     public int[] imageCoords(int ix, int iy)
     {
         return new int[]   {(int)((ix - imageC[0]) / imageD[0]),
-   sliceImage.getHeight() - (int)((iy - imageC[1]) / imageD[1])};
+        sliceImage.getHeight() - (int)((iy - imageC[1]) / imageD[1])};
     }
     
     public void draw(J3DGraphics2D gr, LocalToWindow ltw, int width, int height, float scale,String title)
@@ -545,7 +545,10 @@ public class SliceDisplay extends ProbeDisplay
         bgr.getRGBColorComponents(colCmp);
         gr.setColor(new Color(colCmp[0], colCmp[1], colCmp[2], .5f));
         gr.fillRect(xPos, yPos - rectHeight, rectWidth, rectHeight);
-        gr.setColor(Color.LIGHT_GRAY);
+        if (isDark(bgr))
+            gr.setColor(Color.LIGHT_GRAY);
+        else
+            gr.setColor(Color.DARK_GRAY);
         gr.drawRect(xPos, yPos - rectHeight, rectWidth, rectHeight);
         int y = yPos - rectHeight + 3 + fontHeight;
         for (int i = 0; i < planarSlice.getNComponents(); i++) {
@@ -615,7 +618,6 @@ public class SliceDisplay extends ProbeDisplay
         gr.drawLine(ix - 2, iy - h - 2, ix + w + 2, iy - h - 2);
         gr.setColor(Color.BLUE);
         gr.drawLine(ix + w + 2, iy + 2, ix + w + 2, iy - h - 2);
-        showTooltip(gr);
     }
 
     public void setResolution(int resolution)
