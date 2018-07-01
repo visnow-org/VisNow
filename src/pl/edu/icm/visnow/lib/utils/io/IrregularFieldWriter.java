@@ -40,22 +40,22 @@
 package pl.edu.icm.visnow.lib.utils.io;
 
 import pl.edu.icm.jscic.dataarrays.DataArray;
-import java.io.DataOutputStream;
 import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.PrintWriter;
+import java.io.RandomAccessFile;
+import java.nio.file.FileAlreadyExistsException;
 import java.nio.file.FileSystemException;
-import java.util.Locale;
 import org.apache.log4j.Logger;
+import pl.edu.icm.jlargearrays.ByteLargeArray;
+import pl.edu.icm.jlargearrays.IntLargeArray;
 import pl.edu.icm.jscic.CellArray;
 import pl.edu.icm.jscic.CellSet;
 import pl.edu.icm.jscic.IrregularField;
 import pl.edu.icm.jscic.cells.Cell;
 import pl.edu.icm.jscic.cells.CellType;
-import pl.edu.icm.jscic.dataarrays.DataArrayType;
-import pl.edu.icm.jlargearrays.LogicLargeArray;
 
 /**
  * @author Krzysztof Nowinski (know@icm.edu.pl) University of Warsaw,
@@ -90,115 +90,10 @@ public class IrregularFieldWriter extends FieldWriter
 
     private boolean writeBinary()
     {
-        try (DataOutputStream outBinary = new DataOutputStream(new FileOutputStream(dataFile))) {
+        try  {
             headerWriter.println("file \"" + dataFile.getName() + "\" binary");
-            float[] timeSteps = irregularField.getTimesteps();
-            if (timeSteps.length == 1) {
-                if (irregularField.getCurrentMask() != null) {
-                    headerWriter.println("mask");
-                    LogicLargeArray mask = irregularField.getCurrentMask();
-                    for (int i = 0; i < mask.length(); i++)
-                        outBinary.writeBoolean(mask.getBoolean(i));
-                }
-                float[] coords = irregularField.getCurrentCoords() == null ? null : irregularField.getCurrentCoords().getData();
-                if (coords != null) {
-                    headerWriter.println("coords");
-                    for (int i = 0; i < coords.length; i++)
-                        outBinary.writeFloat(coords[i]);
-                }
-                for (int i = 0; i < irregularField.getNComponents(); i++) {
-                    DataArray da = irregularField.getComponent(i);
-                    if (!da.isNumeric()) {
-                        continue;
-                    }
-                    headerWriter.println(da.getName().replaceAll("\\s", "_").replaceAll(",", "").replaceAll("\\.", "").replaceAll("=", "").replaceAll(":", ""));
-                    switch (da.getType()) {
-                        case FIELD_DATA_BYTE:
-                            outBinary.write((byte[]) da.getRawArray().getData(), 0, ((byte[]) da.getRawArray().getData()).length);
-                            break;
-                        case FIELD_DATA_SHORT:
-                            short[] sdata = (short[]) da.getRawArray().getData();
-                            for (int j = 0; j < sdata.length; j++)
-                                outBinary.writeShort(sdata[j]);
-                            break;
-                        case FIELD_DATA_INT:
-                            int[] idata = (int[]) da.getRawArray().getData();
-                            for (int j = 0; j < idata.length; j++)
-                                outBinary.writeInt(idata[j]);
-                            break;
-                        case FIELD_DATA_FLOAT:
-                            float[] fdata = (float[]) da.getRawArray().getData();
-                            for (int j = 0; j < fdata.length; j++)
-                                outBinary.writeFloat(fdata[j]);
-                            break;
-                        case FIELD_DATA_DOUBLE:
-                            double[] ddata = (double[]) da.getRawArray().getData();
-                            for (int j = 0; j < ddata.length; j++)
-                                outBinary.writeDouble(ddata[j]);
-                            break;
-                        default:
-                            LOGGER.error("Error writing field: invalid field type");
-                            return false;
-                    }
-
-                }
-            } else {
-                for (int step = 0; step < timeSteps.length; step++) {
-                    float t = timeSteps[step];
-                    headerWriter.println("timestep " + t);
-                    if (irregularField.isMaskTimestep(t)) {
-                        headerWriter.println("mask");
-                        LogicLargeArray mask = irregularField.getMask(t);
-                        for (int i = 0; i < mask.length(); i++) {
-                            outBinary.writeBoolean(mask.getBoolean(i));
-                        }
-                    }
-                    if (irregularField.isCoordTimestep(t)) {
-                        float[] coords = irregularField.getCoords(t) == null ? null : irregularField.getCoords(t).getData();
-                        if (coords != null) {
-                            headerWriter.println("coords");
-                            for (int i = 0; i < coords.length; i++)
-                                outBinary.writeFloat(coords[i]);
-                        }
-                    }
-                    for (int i = 0; i < irregularField.getNComponents(); i++) {
-                        DataArray da = irregularField.getComponent(i);
-                        if (!da.isNumeric() || !da.isTimestep(t)) {
-                            continue;
-                        }
-                        switch (da.getType()) {
-                            case FIELD_DATA_BYTE:
-                                outBinary.write((byte[]) da.getRawArray(t).getData(), 0, ((short[]) da.getRawArray(t).getData()).length);
-                                break;
-                            case FIELD_DATA_SHORT:
-                                short[] sdata = (short[]) da.getRawArray(t).getData();
-                                for (int j = 0; j < sdata.length; j++)
-                                    outBinary.writeShort(sdata[j]);
-                                break;
-                            case FIELD_DATA_INT:
-                                int[] idata = (int[]) da.getRawArray(t).getData();
-                                for (int j = 0; j < idata.length; j++)
-                                    outBinary.writeInt(idata[j]);
-                                break;
-                            case FIELD_DATA_FLOAT:
-                                float[] fdata = (float[]) da.getRawArray(t).getData();
-                                for (int j = 0; j < fdata.length; j++)
-                                    outBinary.writeFloat(fdata[j]);
-                                break;
-                            case FIELD_DATA_DOUBLE:
-                                double[] ddata = (double[]) da.getRawArray(t).getData();
-                                for (int j = 0; j < ddata.length; j++)
-                                    outBinary.writeDouble(ddata[j]);
-                                break;
-                            default:
-                                LOGGER.error("Error writing field: invalid field type");
-                                return false;
-                        }
-                        headerWriter.println(da.getName().replaceAll("\\s", "_").replaceAll(",", "").replaceAll("\\.", "").replaceAll("=", "").replaceAll(":", ""));
-                    }
-                    headerWriter.println("end");
-                }
-            }
+            largeContentOutput = new MemoryMappedFileWriter(new RandomAccessFile(dataFile, "rw"));
+            writeBinaryDataSection(irregularField, headerWriter, largeContentOutput);
             for (CellSet cellSet : irregularField.getCellSets()) {
                 String setName = cellSet.getName().replaceAll("\\s", "_").replaceAll(",", "").replaceAll("\\.", "").replaceAll("=", "").replaceAll(":", "");
                 CellType[] cellTypes = Cell.getProperCellTypes();
@@ -207,33 +102,22 @@ public class IrregularFieldWriter extends FieldWriter
                         CellArray cellArray = cellSet.getCellArray(cellType);
                         headerWriter.println(setName + ":" + cellType.getPluralName() + ":nodes");
                         int[] nodes = cellArray.getNodes();
-                        for (int i = 0; i < nodes.length; i++)
-                            outBinary.writeInt(nodes[i]);
+                        largeContentOutput.writeIntLargeArray(new IntLargeArray(nodes), 0, nodes.length);
                         if (cellArray.getDataIndices() != null) {
                             headerWriter.println(setName + ":" + cellType.getPluralName() + ":indices");
-                            nodes = cellArray.getDataIndices();
-                            for (int i = 0; i < nodes.length; i++)
-                                outBinary.writeInt(nodes[i]);
+                            int[] indices = cellArray.getDataIndices();
+                            largeContentOutput.writeIntLargeArray(new IntLargeArray(indices), 0, indices.length);
                         }
                         if (cellArray.getOrientations() != null) {
                             byte[] b = cellArray.getOrientations();
-                            headerWriter.println(setName + ":" + cellType.getPluralName() + ":orientations");
-                            outBinary.write(b);
+                            largeContentOutput.writeLargeArray(new ByteLargeArray(b), 0, b.length);
                         }
                     }
                 }
-                for (int i = 0; i < cellSet.getNComponents(); i++) {
-                    DataArray da = cellSet.getComponent(i);
-                    if (da.isNumeric()) {
-                        headerWriter.println(setName + ":" + da.getName().replaceAll("\\s", "_").replaceAll(",", "").replaceAll("\\.", "").replaceAll("=", "").replaceAll(":", ""));
-                        float[] fdata = da.getRawFloatArray().getData();
-                        for (int j = 0; j < fdata.length; j++)
-                            outBinary.writeFloat(fdata[j]);
-
-                    }
-                }
+                if (cellSet.getNComponents() != 0) 
+                    writeBinaryDataSection(cellSet, headerWriter, largeContentOutput);
             }
-            outBinary.close();
+            largeContentOutput.close();
         } catch (IOException e) {
             LOGGER.error("Error writing field", e);
             return false;
@@ -241,222 +125,13 @@ public class IrregularFieldWriter extends FieldWriter
         return true;
     }
 
-    private boolean prepareColumns(DataArray da,
-                                   LogicLargeArray[] boolArrs, byte[][] byteArrs,
-                                   short[][] shortArrs, int[][] intArrs,
-                                   float[][] floatArrs, double[][] dblArrs,
-                                   DataArrayType[] types, int[] vlens, int[] ind)
-    {
-        for (int j = 0; j < da.getVectorLength(); j++, iCol++) {
-            types[iCol] = da.getType();
-            ind[iCol] = j;
-            vlens[iCol] = da.getVectorLength();
-            switch (types[iCol]) {
-                case FIELD_DATA_LOGIC:
-                    boolArrs[iCol] = (LogicLargeArray) da.getRawArray();
-                case FIELD_DATA_BYTE:
-                    byteArrs[iCol] = (byte[]) da.getRawArray().getData();
-                    break;
-                case FIELD_DATA_SHORT:
-                    shortArrs[iCol] = (short[]) da.getRawArray().getData();
-                    break;
-                case FIELD_DATA_INT:
-                    intArrs[iCol] = (int[]) da.getRawArray().getData();
-                    break;
-                case FIELD_DATA_FLOAT:
-                    floatArrs[iCol] = (float[]) da.getRawArray().getData();
-                    break;
-                case FIELD_DATA_DOUBLE:
-                    dblArrs[iCol] = (double[]) da.getRawArray().getData();
-                    break;
-                default:
-                    LOGGER.error("Error writing field: invalid field type");
-                    return false;
-            }
-        }
-        return true;
-    }
-
-    private boolean printColumns(PrintWriter outA, int nCols,
-                                 LogicLargeArray[] boolArrs, byte[][] byteArrs,
-                                 short[][] shortArrs, int[][] intArrs,
-                                 float[][] floatArrs, double[][] dblArrs,
-                                 DataArrayType[] types, int[] vlens, int[] ind)
-    {
-        for (int l = 0; l < nCols; l++) {
-            switch (types[l]) {
-                case FIELD_DATA_LOGIC:
-                    outA.print(boolArrs[l].getBoolean(ind[l]) ? "  1 " : "  0 ");
-                    ind[l] += vlens[l];
-                    break;
-                case FIELD_DATA_BYTE:
-                    outA.printf(Locale.US, "%3d ", byteArrs[l][ind[l]] & 0xff);
-                    ind[l] += vlens[l];
-                    break;
-                case FIELD_DATA_SHORT:
-                    outA.printf(Locale.US, "%4d ", shortArrs[l][ind[l]]);
-                    ind[l] += vlens[l];
-                    break;
-                case FIELD_DATA_INT:
-                    outA.printf(Locale.US, "%6d ", intArrs[l][ind[l]]);
-                    ind[l] += vlens[l];
-                    break;
-                case FIELD_DATA_FLOAT:
-                    outA.printf(Locale.US, "%9.4f ", floatArrs[l][ind[l]]);
-                    ind[l] += vlens[l];
-                    break;
-                case FIELD_DATA_DOUBLE:
-                    outA.printf(Locale.US, "%13.6f ", dblArrs[l][ind[l]]);
-                    ind[l] += vlens[l];
-                    break;
-                default:
-                    LOGGER.error("Error writing field: invalid field type");
-                    return false;
-            }
-        }
-        outA.println();
-        return true;
-    }
-
     private boolean writeASCII()
     {
         DataArray da;
-        try (PrintWriter outA = new PrintWriter(new FileOutputStream(dataFile))) {
+        try {
             headerWriter.println("file \"" + dataFile.getName() + "\" ascii col");
-            float[] timeSteps = irregularField.getTimesteps();
-            if (timeSteps.length == 1) {
-                headerWriter.println("skip 1");
-                headerWriter.print("coords, ");
-                int nCols = 0;
-                outA.printf("%" + (10 * 3 - 2) + "s  ", "coordinates");
-                nCols += 3;
-                if (irregularField.getCurrentMask() != null)
-                    headerWriter.print("mask, ");
-                for (int i = 0; i < irregularField.getNComponents(); i++) {
-                    da = irregularField.getComponent(i);
-                    if (!da.isNumeric())
-                        continue;
-                    nCols += da.getVectorLength();
-                    headerWriter.print(da.getName().replaceAll("\\s", "_").replaceAll(",", "").replaceAll("\\.", "").replaceAll("=", "").replaceAll(":", "") + ", ");
-                    outA.print("" + da.getName() + "\t");
-                }
-                if (irregularField.getCurrentMask() != null) {
-                    outA.printf("mask");
-                    nCols += 1;
-                }
-                outA.println();
-                headerWriter.println();
-                LogicLargeArray[] boolArrs = new LogicLargeArray[nCols];
-                byte[][] byteArrs = new byte[nCols][];
-                short[][] shortArrs = new short[nCols][];
-                int[][] intArrs = new int[nCols][];
-                float[][] floatArrs = new float[nCols][];
-                double[][] dblArrs = new double[nCols][];
-                DataArrayType[] types = new DataArrayType[nCols];
-                int[] vlens = new int[nCols];
-                int[] ind = new int[nCols];
-                iCol = 0;
-
-                if (irregularField.getCurrentMask() != null) {
-                    types[iCol] = DataArrayType.FIELD_DATA_LOGIC;
-                    ind[iCol] = 0;
-                    vlens[iCol] = 1;
-                    iCol += 1;
-                    boolArrs[iCol] = irregularField.getCurrentMask();
-                }
-                for (int j = 0; j < 3; j++, iCol++) {
-                    types[iCol] = DataArrayType.FIELD_DATA_FLOAT;
-                    ind[iCol] = j;
-                    vlens[iCol] = 3;
-                    floatArrs[iCol] = irregularField.getCurrentCoords() == null ? null : irregularField.getCurrentCoords().getData();
-                }
-                for (int i = 0; i < irregularField.getNComponents(); i++) {
-                    da = irregularField.getComponent(i);
-                    if (da.isNumeric()) {
-                        if (!prepareColumns(da, boolArrs, byteArrs, shortArrs, intArrs, floatArrs, dblArrs, types, vlens, ind)) {
-                            return false;
-                        }
-                    }
-                }
-                for (int k = 0; k < irregularField.getNNodes(); k++)
-                    if (!printColumns(outA, nCols, boolArrs, byteArrs, shortArrs, intArrs, floatArrs, dblArrs, types, vlens, ind)) {
-                        return false;
-                    }
-
-            } else {
-                for (int step = 0; step < timeSteps.length; step++) {
-                    float t = timeSteps[step];
-                    headerWriter.println("timestep " + t);
-                    headerWriter.print("skip 1, ");
-                    int nCols = 0;
-                    if (irregularField.isMaskTimestep(t)) {
-                        headerWriter.print("mask, ");
-                        outA.printf("mask");
-                        nCols += 1;
-                    }
-                    if (irregularField.isCoordTimestep(t)) {
-                        headerWriter.print("coords, ");
-                        outA.printf("%" + (10 * 3 - 2) + "s  ", "coordinates");
-                        nCols += 3;
-                    }
-                    for (int i = 0, k = 0; i < irregularField.getNComponents(); i++) {
-                        da = irregularField.getComponent(i);
-                        if (!da.isNumeric() || !da.isTimestep(t))
-                            continue;
-                        nCols += da.getVectorLength();
-                        if (k > 0)
-                            headerWriter.print(", ");
-                        headerWriter.print(da.getName().replaceAll("\\s", "_").
-                            replaceAll(",", "").
-                            replaceAll("\\.", "").
-                            replaceAll("=", "").
-                            replaceAll(":", ""));
-                        outA.print("" + da.getName() + "\t");
-                    }
-                    outA.println();
-                    headerWriter.println();
-                    headerWriter.println("end");
-
-                    LogicLargeArray[] boolArrs = new LogicLargeArray[nCols];
-                    byte[][] byteArrs = new byte[nCols][];
-                    short[][] shortArrs = new short[nCols][];
-                    int[][] intArrs = new int[nCols][];
-                    float[][] floatArrs = new float[nCols][];
-                    double[][] dblArrs = new double[nCols][];
-                    DataArrayType[] types = new DataArrayType[nCols];
-                    int[] vlens = new int[nCols];
-                    int[] ind = new int[nCols];
-                    iCol = 0;
-
-                    if (irregularField.isMaskTimestep(t)) {
-                        types[iCol] = DataArrayType.FIELD_DATA_LOGIC;
-                        ind[iCol] = 0;
-                        vlens[iCol] = 1;
-                        iCol += 1;
-                        boolArrs[iCol] = irregularField.getCurrentMask();
-                    }
-                    if (irregularField.isCoordTimestep(t))
-                        for (int j = 0; j < 3; j++, iCol++) {
-                            types[iCol] = DataArrayType.FIELD_DATA_FLOAT;
-                            ind[iCol] = j;
-                            vlens[iCol] = 3;
-                            floatArrs[iCol] = irregularField.getCurrentCoords() == null ? null : irregularField.getCurrentCoords().getData();
-                        }
-                    for (int i = 0; i < irregularField.getNComponents(); i++) {
-                        da = irregularField.getComponent(i);
-                        if (!da.isNumeric() || !da.isTimestep(t))
-                            continue;
-                        if (!prepareColumns(da, boolArrs, byteArrs, shortArrs, intArrs, floatArrs, dblArrs, types, vlens, ind)) {
-                            return false;
-                        }
-                    }
-                    for (int k = 0; k < irregularField.getNNodes(); k++) {
-                        if (!printColumns(outA, nCols, boolArrs, byteArrs, shortArrs, intArrs, floatArrs, dblArrs, types, vlens, ind)) {
-                            return false;
-                        }
-                    }
-                }
-            }
+            PrintWriter contentWriter = new PrintWriter(new FileOutputStream(dataFile));
+            writeAsciiDataSection(irregularField, headerWriter, contentWriter);
             for (CellSet cellSet : irregularField.getCellSets()) {
                 String setName = cellSet.getName().replaceAll("\\s", "_").
                     replaceAll(",", "").
@@ -464,122 +139,49 @@ public class IrregularFieldWriter extends FieldWriter
                     replaceAll("=", "").
                     replaceAll(":", "");
                 headerWriter.println("skip 1");
-                outA.println(setName);
+                contentWriter.println(setName);
                 CellType[] cellTypes = Cell.getProperCellTypes();
                 for (CellType cellType : cellTypes) {
                     if (cellSet.getCellArray(cellType) != null) {
                         headerWriter.println("skip 2");
                         CellArray cellArray = cellSet.getCellArray(cellType);
-                        outA.println(cellType.getPluralName());
+                        contentWriter.println(cellType.getPluralName());
                         CellArray ca = cellSet.getCellArray(cellType);
                         int[] nodes = ca.getNodes();
                         int nn = cellType.getNVertices();
                         headerWriter.print(setName + ":" + cellType.getPluralName() + ":nodes, ");
-                        outA.printf("%" + (11 * nn) + "s  ", "nodes     ");
+                        contentWriter.printf("%" + (11 * nn) + "s  ", "nodes     ");
                         if (cellArray.getDataIndices() != null) {
                             headerWriter.print(setName + ":" + cellType.getPluralName() + ":indices, ");
-                            outA.print("   indices");
+                            contentWriter.print("   indices");
                         }
                         if (cellArray.getOrientations() != null) {
                             headerWriter.print(setName + ":" + cellType.getPluralName() + ":orientations, ");
-                            outA.print(" orientations");
+                            contentWriter.print(" orientations");
                         }
-                        outA.println();
+                        contentWriter.println();
                         headerWriter.println();
                         for (int i = 0; i < ca.getNCells(); i++) {
                             for (int j = 0; j < nn; j++)
-                                outA.printf("%10d ", nodes[nn * i + j]);
+                                contentWriter.printf("%10d ", nodes[nn * i + j]);
                             if (cellArray.getDataIndices() != null)
-                                outA.printf("%10d ", cellArray.getDataIndices()[i]);
+                                contentWriter.printf("%10d ", cellArray.getDataIndices()[i]);
                             if (cellArray.getOrientations() != null)
-                                outA.print(cellArray.getOrientations()[i] == 1 ? "         1" : "         0");
-                            outA.println();
+                                contentWriter.print(cellArray.getOrientations()[i] == 1 ? "         1" : "         0");
+                            contentWriter.println();
                         }
                     }
                 }
-                if (cellSet.getNComponents() != 0) {
-                    headerWriter.println("skip 1");
-                    int nCols = 0;
-                    for (int i = 0, k = 0; i < cellSet.getNComponents(); i++) {
-                        da = cellSet.getComponent(i);
-                        if (da.isNumeric()) {
-                            if (k > 0)
-                                headerWriter.print(", ");
-                            headerWriter.print(setName + ":" +
-                                da.getName().replaceAll("\\s", "_").
-                                    replaceAll(",", "").
-                                    replaceAll("\\.", "").
-                                    replaceAll("=", "").
-                                    replaceAll(":", ""));
-                            outA.print("" + da.getName() + "\t");
-                            nCols += da.getVectorLength();
-                            k += 1;
-                        }
-                    }
-                    outA.println();
-                    iCol = 0;
-                    LogicLargeArray[] boolArrs = new LogicLargeArray[nCols];
-                    byte[][] byteArrs = new byte[nCols][];
-                    short[][] shortArrs = new short[nCols][];
-                    int[][] intArrs = new int[nCols][];
-                    float[][] floatArrs = new float[nCols][];
-                    double[][] dblArrs = new double[nCols][];
-                    DataArrayType[] types = new DataArrayType[nCols];
-                    int[] vlens = new int[nCols];
-                    int[] ind = new int[nCols];
-                    for (int i = 0; i < cellSet.getNComponents(); i++) {
-                        da = cellSet.getComponent(i);
-                        if (da.isNumeric()) {
-                            if (!prepareColumns(da, boolArrs, byteArrs, shortArrs, intArrs, floatArrs, dblArrs, types, vlens, ind)) {
-                                return false;
-                            }
-                        }
-                    }
-
-                    for (int j = 0; j < cellSet.getComponent(0).getNElements(); j++) {
-                        if (!printColumns(outA, nCols, boolArrs, byteArrs, shortArrs, intArrs, floatArrs, dblArrs, types, vlens, ind)) {
-                            return false;
-                        }
-                    }
-                }
+                if (cellSet.getNComponents() != 0) 
+                    writeAsciiDataSection(cellSet, headerWriter, contentWriter);
             }
-        } catch (FileNotFoundException e) {
+        } catch (IOException e) {
             LOGGER.error("Error writing field", e);
             return false;
         }
         return true;
     }
 
-    private void writeDataArrayDescription(String prefix, int maxCmpNameLen, DataArray da)
-    {
-        headerWriter.printf(Locale.US, "component %" + (maxCmpNameLen + prefix.length()) + "s %7s",
-                            prefix + da.getName().replaceAll("\\s", "_").replaceAll(",", "").replaceAll("\\.", "").replaceAll("=", "").replaceAll(":", ""),
-                            dataTypes[da.getType().getValue()]);
-        if (da.getVectorLength() > 1) {
-            if (da.getMatrixDims()[0] != da.getVectorLength()) {
-                headerWriter.print(", array " + da.getMatrixDims()[0]);
-                if (da.isSymmetric())
-                    headerWriter.print(", sym");
-            } else
-                headerWriter.print(", vector " + da.getVectorLength());
-        }
-        if (da.getUnit() != null && !da.getUnit().isEmpty())
-            headerWriter.print(", unit " + da.getUnit());
-        headerWriter.print(", preferred_min " + da.getPreferredMinValue());
-        headerWriter.print(", preferred_max " + da.getPreferredMaxValue());
-        headerWriter.print(", preferred_phys_min " + da.getPreferredPhysMinValue());
-        headerWriter.print(", preferred_phys_max " + da.getPreferredPhysMaxValue());
-        if (da.getUserData() != null) {
-            headerWriter.print(", user:");
-            String[] udata = da.getUserData();
-            for (int j = 0; j < udata.length; j++) {
-                if (j > 0)
-                    headerWriter.print(";");
-                headerWriter.print("\"" + udata[j] + "\"");
-            }
-        }
-        headerWriter.println();
-    }
 
     @Override
     public boolean writeField()
@@ -606,30 +208,16 @@ public class IrregularFieldWriter extends FieldWriter
                 }
             }
             headerWriter.println();
-            float[][] userExtents = irregularField.getPreferredPhysicalExtents();
-            if (inField.getCoordsUnits() != null && inField.getCoordsUnits().length == 3) {
-                String[] cu = inField.getCoordsUnits();
-                headerWriter.printf(Locale.US, "user extent x %10.4e %10.4e %s%n", userExtents[0][0], userExtents[1][0], cu[0]);
-                headerWriter.printf(Locale.US, "user extent y %10.4e %10.4e %s%n", userExtents[0][1], userExtents[1][1], cu[1]);
-                headerWriter.printf(Locale.US, "user extent z %10.4e %10.4e %s%n", userExtents[0][2], userExtents[1][2], cu[2]);
-            } else {
-                headerWriter.printf(Locale.US, "user extent x %10.4e %10.4e%n", userExtents[0][0], userExtents[1][0]);
-                headerWriter.printf(Locale.US, "user extent y %10.4e %10.4e%n", userExtents[0][1], userExtents[1][1]);
-                headerWriter.printf(Locale.US, "user extent z %10.4e %10.4e%n", userExtents[0][2], userExtents[1][2]);
-            }
-            int maxCmpNameLen = 0;
-            for (int i = 0; i < irregularField.getNComponents(); i++)
-                if (irregularField.getComponent(i).isNumeric() &&
-                    irregularField.getComponent(i).getName().length() > maxCmpNameLen)
-                    maxCmpNameLen = irregularField.getComponent(i).getName().length();
-            for (int i = 0; i < irregularField.getNComponents(); i++) {
-                da = irregularField.getComponent(i);
-                if (da.isNumeric())
-                    writeDataArrayDescription("", maxCmpNameLen, da);
-            }
+            writeExtentsToHeader(headerWriter, irregularField);
+            
+            int maxCmpNameLen = maxComponentNameLength(irregularField);
+            for (DataArray component : irregularField.getComponents())
+                if (component.isNumeric())
+                    writeDataArrayDescription(headerWriter, "", maxCmpNameLen, component);
+        
             for (CellSet cellSet : irregularField.getCellSets()) {
-                maxCmpNameLen = 0;
                 int nData = 0;
+                maxCmpNameLen = 0;
                 for (int i = 0; i < cellSet.getNComponents(); i++)
                     if (cellSet.getComponent(i).isNumeric()) {
                         nData += 1;
@@ -641,28 +229,25 @@ public class IrregularFieldWriter extends FieldWriter
                     headerWriter.println(", nData " + cellSet.getComponent(0).getNElements());
                 else
                     headerWriter.println();
-                String filler = "             ";
                 CellType[] cellTypes = Cell.getProperCellTypes();
                 for (CellType cellType : cellTypes) {
                     if (cellSet.getCellArray(cellType) != null) {
                         CellArray cellArray = cellSet.getCellArray(cellType);
                         if (cellArray.getNCells() > 1)
-                            headerWriter.printf("%s%s%7d%n", cellType.getPluralName(),
-                                                filler.substring(0, 12 - cellType.getPluralName().length()),
+                            headerWriter.printf("%12s%7d%n", cellType.getPluralName(),
                                                 cellArray.getNCells());
                         else
-                            headerWriter.printf("%s%s%7d%n", cellType.getName(),
-                                                filler.substring(0, 12 - cellType.getName().length()),
+                            headerWriter.printf("%12s%7d%n", cellType.getName(),
                                                 cellArray.getNCells());
                     }
                 }
                 for (int i = 0; i < cellSet.getNComponents(); i++) {
                     da = cellSet.getComponent(i);
                     if (da.isNumeric())
-                        writeDataArrayDescription("", maxCmpNameLen, da);
+                        writeDataArrayDescription(headerWriter, "", maxCmpNameLen, da);
                 }
             }
-            if (irregularField.getNNodes() < 500 || asciiFormat) {
+            if (asciiFormat) {
                 if (!writeASCII()) {
                     if (headerWriter != null) {
                         headerWriter.close();

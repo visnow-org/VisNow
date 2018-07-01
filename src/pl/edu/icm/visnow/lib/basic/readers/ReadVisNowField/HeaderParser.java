@@ -53,6 +53,7 @@ import pl.edu.icm.jscic.dataarrays.DataArrayType;
 import pl.edu.icm.jscic.dataarrays.DoubleDataArray;
 import pl.edu.icm.jscic.dataarrays.FloatDataArray;
 import pl.edu.icm.jscic.dataarrays.IntDataArray;
+import pl.edu.icm.jscic.dataarrays.LogicDataArray;
 import pl.edu.icm.jscic.dataarrays.ShortDataArray;
 import pl.edu.icm.jscic.dataarrays.StringDataArray;
 import pl.edu.icm.visnow.gui.widgets.FileErrorFrame;
@@ -321,6 +322,9 @@ abstract public class HeaderParser
 //        schema.setDataOutsideRangeAction(dataOutsideRange);
 
         switch (type) {
+            case FIELD_DATA_LOGIC:
+                dataArr = new LogicDataArray(schema);
+                break;
             case FIELD_DATA_BYTE:
                 dataArr = new ByteDataArray(schema);
                 break;
