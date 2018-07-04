@@ -69,8 +69,7 @@ public class RegularFieldSplitter extends Splitter
 
     protected int totalNewNodes = 0;
 
-    protected ArrayList<int[]>[] newCells;
-    protected ArrayList<byte[]>[] newCellOrientations;
+    protected ArrayList<int[]>[] newCells = new ArrayList[Cell.getNProperCellTypes()];
     
     @SuppressWarnings("unchecked")
     public RegularFieldSplitter(RegularField inField, int position)
@@ -80,12 +79,8 @@ public class RegularFieldSplitter extends Splitter
         dims = inField.getDims();
         Arrays.fill(totalNewCells, 0);
         Arrays.fill(currentNewCells, -1);
-        newCells = new ArrayList[Cell.getNProperCellTypes()];
-        newCellOrientations = new ArrayList[Cell.getNProperCellTypes()];
-        for (int i = 0; i < Cell.getNProperCellTypes(); i++) {
+        for (int i = 0; i < Cell.getNProperCellTypes(); i++) 
             newCells[i] = new ArrayList<>();
-            newCellOrientations[i] = new ArrayList<>();
-        }
         cellType = CELL_TYPES[dims.length];
     }
 
@@ -121,17 +116,12 @@ public class RegularFieldSplitter extends Splitter
             int[] subcellNodes = getSubcellNodes(newCellType, slicedVals, position);
             int currentCell = currentNewCells[subcellIndex];
             int[] currentCells;
-            byte[] currentCellOrientations;
             if (currentCell >= CHUNK || currentCell == -1) {
                 currentCells = new int[subcellType.getNVertices() * CHUNK];
                 newCells[subcellIndex].add(currentCells);
-                currentCellOrientations = new byte[CHUNK];
-                newCellOrientations[subcellIndex].add(currentCellOrientations);
                 currentCell = currentNewCells[subcellIndex] = 0;
-            } else {
+            } else 
                 currentCells = newCells[subcellIndex].get(newCells[subcellIndex].size() - 1);
-                currentCellOrientations = newCellOrientations[subcellIndex].get(newCellOrientations[subcellIndex].size() - 1);
-            }
             int subcellSize = subcellNodes.length;
             for (int l = 0; l < subcellNodes.length; l++) {
                 if (subcellNodes[l] < nSimplexNodes) {
@@ -216,17 +206,13 @@ public class RegularFieldSplitter extends Splitter
         for (int[] simplex : cellTriangulation) {
             int currentCell = currentNewCells[newCellType.getValue()];
             int[] currentCells;
-            byte[] currentCellOrientations;
             if (currentCell >= CHUNK || currentCell == -1) {
                 currentCells = new int[newCellType.getNVertices() * CHUNK];
                 newCells[newCellType.getValue()].add(currentCells);
-                currentCellOrientations = new byte[CHUNK];
-                newCellOrientations[newCellType.getValue()].add(currentCellOrientations);
                 currentCell = currentNewCells[newCellType.getValue()] = 0;
             } else {
                 int ind = newCells[newCellType.getValue()].size() - 1;
                 currentCells = newCells[newCellType.getValue()].get(ind);
-                currentCellOrientations = newCellOrientations[newCellType.getValue()].get(ind);
             }
             System.arraycopy(simplex, 0, currentCells, simplex.length * currentCell, simplex.length);
             totalNewCells[newCellType.getValue()] += 1;
@@ -237,6 +223,13 @@ public class RegularFieldSplitter extends Splitter
 
     public IrregularField createOutField(float[] normal)
     {
+        FloatLargeArray inNormals;
+        if (regularInField.hasCoords())
+            inNormals = regularInField.getNormals();
+        else {
+            float[][] inAffine = regularInField.getAffine();
+            inNormals = new FloatLargeArray(Cell.vectorProduct(inAffine[0], inAffine[1]));
+        }
         int k = 0;
         if (totalOutputCells == 0)
             return null;
@@ -245,6 +238,7 @@ public class RegularFieldSplitter extends Splitter
             if (usedNodes[i])
                 nOldNodes += 1;
 
+        long[] oldNodeIndices = new long[nOldNodes];
         nOutNodes = nOldNodes + nNewNodes;
         if (nOutNodes == 0)
             return null;
@@ -258,6 +252,7 @@ public class RegularFieldSplitter extends Splitter
         for (int i = 0; i < usedNodes.length; i++)
             if (usedNodes[i]) {
                 globalNewNodeIndices[i] = cNode;
+                oldNodeIndices[cNode] = i;
                 cNode += 1;
             }
         for (int i = 0; i < nNewNodes; i++, cNode++)
@@ -364,7 +359,8 @@ public class RegularFieldSplitter extends Splitter
         CellSet outCS = new CellSet(regularInField.getName() + "split");
 
         for (int iArray = 0; iArray < Cell.getNProperCellTypes(); iArray++) {
-            int nVertsInCell = CellType.getType(iArray).getNVertices();
+            CellType type = CellType.getType(iArray);
+            int nVertsInCell = type.getNVertices();
             int nCellsInArray = totalNewCells[iArray];
             if (nCellsInArray < 1)
                 continue;
@@ -382,12 +378,33 @@ public class RegularFieldSplitter extends Splitter
                     for (int l = 0; l < cellVerts.length; l++) {
                         cellVerts[l] = globalNewNodeIndices[nodesChunk[j * nVertsInCell + l]];
                     }
-                    int orientation;
+                    int orientation = 1;
                     Cell cell = Cell.createCell(CellType.getType(iArray), 3, cellVerts, (byte)1);
-                    if (iArray <= CellType.QUAD.getValue())
-                        orientation = cell.geomOrientation(outCoords, normal);
-                    else
+                    switch (type) {
+                    case TETRA:
+                    case PYRAMID:
+                    case PRISM:
+                    case HEXAHEDRON:
                         orientation = cell.geomOrientation(outCoords);
+                        break;
+                    case TRIANGLE:
+                    case QUAD:
+                        if (normal == null || normal.length != 3) {
+                            float[] norm = new float[3];
+                            for (int l = 0; l < cellVerts.length; l++) {
+                                int cellVert = cellVerts[l];
+                                if (cellVert < nOldNodes) {
+                                    LargeArrayUtils.arraycopy(inNormals, 3 * oldNodeIndices[cellVert], norm, 0, 3);
+                                    orientation = cell.geomOrientation(outCoords, norm);
+                                    break;
+                                }
+                                else
+                                    orientation = cell.geomOrientation(outCoords, normal);
+                            }
+                        }
+                        break;
+                    default:        
+                    }
                     System.arraycopy(cell.getVertices(), 0, cellNodes, k * nVertsInCell, nVertsInCell);
                     orientations[k] = orientation > 0 ? 1 : (byte)0;
                 }
