@@ -193,7 +193,6 @@ public class FlowVisualization extends OutFieldVisualizationModule
                 setPanel(gui);
             }
         });
-        
         ColormapLegendParameters legendParams = dataMappingParams.getColormapLegendParameters();
         colormapLegend.setParams(legendParams);
         outObj.addGeometry2D(colormapLegend);
@@ -291,6 +290,7 @@ public class FlowVisualization extends OutFieldVisualizationModule
                 glyphFlowCore = new GlyphFlowCore(outIrregularField,  
                                                   glyphFlowParams, 
                                                   dataMappingParams);
+                glyphFlowCore.addUIChangeListener(gui.getGlyphFlowGUI().getAnimationStateListener());
                 glyphFlowCore.updateColors();
                 outObj.addNode(streamlines.getGeometry());
                 outObj.addNode(glyphFlowCore.getGeometry());

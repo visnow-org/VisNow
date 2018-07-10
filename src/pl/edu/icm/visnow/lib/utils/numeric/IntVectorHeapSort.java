@@ -39,6 +39,8 @@
 
 package pl.edu.icm.visnow.lib.utils.numeric;
 
+import pl.edu.icm.jlargearrays.IntLargeArray;
+
 /**
  *
  * @author Krzysztof S. Nowinski, University of Warsaw ICM
@@ -46,45 +48,81 @@ package pl.edu.icm.visnow.lib.utils.numeric;
 public class IntVectorHeapSort
 {
 
-    private int[] sortedItems;
-    private int[] indices;
-    private int len;
+    private final int[] sortedItems;
+    private final int[] indices;
+    private final IntLargeArray largeSortedItems;
+    private final IntLargeArray largeIndices;
+    private final long largeNSortedItems;
+    private final int nSortedItems;
+    private final int veclen;
     private int n;
-    private int veclen;
     private int left;
     private int right;
     private int largest;
+    private long lN;
+    private long lLeft;
+    private long lRight;
+    private long lLargest;
 
-    public IntVectorHeapSort(int[] sortedItems, int[] indices, int veclen)
+    private IntVectorHeapSort(int[] sortedItems, int[] indices, int veclen)
     {
-        if (indices.length * veclen != sortedItems.length) {
-            System.out.println("bad table lengths");
-            return;
-        }
         this.sortedItems = sortedItems;
         this.veclen = veclen;
         this.indices = indices;
-        n = len = indices.length;
+        n = nSortedItems = indices.length;
+        largeSortedItems = null;
+        largeIndices = null;
+        largeNSortedItems = 0;
     }
 
-    private void buildheap(int[] a)
+    private IntVectorHeapSort(IntLargeArray sortedItems, IntLargeArray indices, int veclen)
     {
-        n = len - 1;
+        this.largeSortedItems = sortedItems;
+        this.veclen = veclen;
+        this.largeIndices = indices;
+        lN = largeNSortedItems = indices.length();
+        this.sortedItems = null;
+        this.indices = null;
+        nSortedItems = 0;
+    }
+
+    private void buildHeap(int[] a)
+    {
+        n = nSortedItems - 1;
         for (int i = n / 2; i >= 0; i--)
-            maxheap(a, i);
+            maxHeap(a, i);
+    }
+
+    private void builLargeHeap(IntLargeArray a)
+    {
+        lN = largeNSortedItems - 1;
+        for (long i = lN / 2; i >= 0; i--)
+            largeMaxHeap(a, i);
     }
 
     private boolean gt(int i, int j)
     {
-        for (int k = 0, k0 = veclen * i, k1 = veclen * j; k < veclen; k++, k0++, k1++)
+        for (int k = 0, k0 = veclen * i, k1 = veclen * j; k < veclen; k++, k0++, k1++) {
             if (sortedItems[k0] < sortedItems[k1])
                 return false;
             else if (sortedItems[k0] > sortedItems[k1])
                 return true;
+        }
+        return false;
+    }
+    
+    private boolean largeGt(long i, long j)
+    {
+        for (long k = 0, k0 = veclen * i, k1 = veclen * j; k < veclen; k++, k0++, k1++) {
+            if (largeSortedItems.getInt(k0) < largeSortedItems.getInt(k1))
+                return false;
+            else if (largeSortedItems.getInt(k0) > largeSortedItems.getInt(k1))
+                return true;
+        }
         return false;
     }
 
-    private void maxheap(int[] a, int i)
+    private void maxHeap(int[] a, int i)
     {
         left = 2 * i;
         right = 2 * i + 1;
@@ -99,7 +137,26 @@ public class IntVectorHeapSort
             largest = right;
         if (largest != i) {
             exchange(i, largest);
-            maxheap(a, largest);
+            maxHeap(a, largest);
+        }
+    }
+    
+    private void largeMaxHeap(IntLargeArray a, long i)
+    {
+        lLeft = 2 * i;
+        lRight = 2 * i + 1;
+        //      if (left <= n && sortedItems[left] > sortedItems[i])
+        if (lLeft <= lN && largeGt(lLeft, i))
+            lLargest = lLeft;
+        else
+            lLargest = i;
+
+        //      if (right <= n && sortedItems[right] > sortedItems[largest])
+        if (lRight <= lN && largeGt(lRight, lLargest))
+            lLargest = lRight;
+        if (lLargest != i) {
+            lExchange(i, lLargest);
+            largeMaxHeap(a, lLargest);
         }
     }
 
@@ -111,40 +168,93 @@ public class IntVectorHeapSort
             sortedItems[k0] = sortedItems[k1];
             sortedItems[k1] = t;
         }
-
         t = indices[i];
         indices[i] = indices[j];
         indices[j] = t;
-
+    }
+    
+    private void lExchange(long i, long j)
+    {
+        int t;
+        for (long k = 0, k0 = veclen * i, k1 = veclen * j; k < veclen; k++, k0++, k1++) {
+            t = largeSortedItems.getInt(k0);
+            largeSortedItems.setInt(k0, largeSortedItems.getInt(k1));
+            largeSortedItems.setInt(k1, t);
+        }
+        t = largeIndices.getInt(i);
+        largeIndices.setInt(i, largeIndices.getInt(j));
+        largeIndices.setInt(j, t);
     }
 
-    public void sort()
+    private void sort()
     {
-        buildheap(sortedItems);
-
+        buildHeap(sortedItems);
         for (int i = n; i > 0; i--) {
             exchange(0, i);
             n -= 1;
-            maxheap(sortedItems, 0);
+            maxHeap(sortedItems, 0);
         }
     }
+    
+    private void largeSort()
+    {
+        builLargeHeap(largeSortedItems);
+        for (long i = lN; i > 0; i--) {
+            lExchange(0, i);
+            lN -= 1;
+            largeMaxHeap(largeSortedItems, 0);
+        }
+    }
+    
+    public static void sort(int[] sortedItems, int[] indices, int veclen)
+    {
+        if (indices.length * veclen != sortedItems.length) {
+            System.out.println("bad table lengths");
+            return;
+        }
+        new IntVectorHeapSort(sortedItems, indices, veclen).sort();
+    }
+    
+    public static void sort(IntLargeArray sortedItems, IntLargeArray indices, int veclen)
+    {
+        if (indices.length() * veclen != sortedItems.length()) {
+            System.out.println("bad table lengths");
+            return;
+        }
+        new IntVectorHeapSort(sortedItems, indices, veclen).largeSort();
+    }
+    
+    
 
     public static void main(String[] args)
     {
-        for (int n = 100; n <= 10000000; n *= 2) {
+        for (int n = 20; n <= 10000000; n *= 2) {
             int[] t = new int[2 * n];
             int[] ind = new int[n];
             for (int i = 0; i < t.length; i++)
                 t[i] = (int) (n * Math.random());
             for (int i = 0; i < ind.length; i++)
                 ind[i] = i;
-            IntVectorHeapSort hs = new IntVectorHeapSort(t, ind, 2);
             long s = System.currentTimeMillis();
-            hs.sort();
-            System.out.printf("%6d %7d%n", n, System.currentTimeMillis() - s);
-            if (n == 100)
+            sort(t, ind, 2);
+            System.out.printf("%8d %7d%n", n, System.currentTimeMillis() - s);
+            if (n == 20)
                 for (int i = 0; i < n; i++)
                     System.out.printf("%3d %3d%n", t[2 * i], t[2 * i + 1]);
+        }
+        for (int n = 20; n <= 10000000; n *= 2) {
+            IntLargeArray t = new IntLargeArray(2 * n);
+            IntLargeArray ind = new IntLargeArray(n);
+            for (int i = 0; i < t.length(); i++)
+                t.setInt(i, (int) (n * Math.random()));
+            for (int i = 0; i < ind.length(); i++)
+                ind.setInt(i, i);
+            long s = System.currentTimeMillis();
+            sort(t, ind, 2);
+            System.out.printf("%8d %7d%n", n, System.currentTimeMillis() - s);
+            if (n == 20)
+                for (int i = 0; i < n; i++)
+                    System.out.printf("%3d %3d%n", t.getInt(2 * i), t.getInt(2 * i + 1));
         }
     }
 }

@@ -40,6 +40,7 @@
 
 package pl.edu.icm.visnow.lib.utils.flowVisualizationUtils;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import javax.media.j3d.GeometryArray;
 import javax.media.j3d.IndexedGeometryStripArray;
@@ -47,6 +48,8 @@ import javax.media.j3d.IndexedLineStripArray;
 import javax.media.j3d.IndexedTriangleFanArray;
 import javax.media.j3d.IndexedTriangleStripArray;
 import javax.media.j3d.PolygonAttributes;
+import javax.swing.event.ChangeEvent;
+import javax.swing.event.ChangeListener;
 import static org.apache.commons.math3.util.FastMath.sqrt;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
 import pl.edu.icm.jscic.Field;
@@ -361,8 +364,9 @@ public class GlyphFlowCore {
                 frame = frame + dir;
                 if (frame >= 2 * nFrames) {
                     if (animationType == GlyphFlowParams.ONCE) {
-                        dir = 0;
+                        dir = GlyphFlowParams.STOP;
                         frame = 0;
+                        updateUIs();
                     }
                     if (animationType == GlyphFlowParams.CYCLE) 
                         frame = 0;
@@ -732,6 +736,42 @@ public class GlyphFlowCore {
  */
     public OpenBranchGroup getGeometry() {
         return outGroup;
+    }
+
+    /**
+     * Utility field holding list of ChangeListeners.
+     */
+    protected transient ArrayList<ChangeListener> uiListenerList = new ArrayList<>();
+
+    /**
+     * Registers ChangeListener to receive events.
+     *
+     * @param listener The listener to register.
+     */
+    public synchronized void addUIChangeListener(ChangeListener listener)
+    {
+        uiListenerList.add(listener);
+    }
+
+    /**
+     * Removes ChangeListener from the list of listeners.
+     *
+     * @param listener The listener to remove.
+     */
+    public synchronized void removeUIChangeListener(ChangeListener listener)
+    {
+        uiListenerList.remove(listener);
+    }
+
+    /**
+     * Notifies all registered listeners about the event.
+     * <p>
+     */
+    protected void updateUIs()
+    {
+        ChangeEvent e = new ChangeEvent(this);
+        for (ChangeListener listener : uiListenerList)
+            listener.stateChanged(e);
     }
 
 }

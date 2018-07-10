@@ -83,6 +83,15 @@ public class GlyphFlowGUI extends javax.swing.JPanel
     
     private int[] oldDims = null;
     
+    protected ChangeListener animationStateListener = new ChangeListener()
+    {
+        @Override
+        public void stateChanged(ChangeEvent e)
+        {
+            animateToggle.setSelected(false);
+        }
+    };
+    
     public GlyphFlowGUI()
     {
         initComponents();
@@ -125,9 +134,9 @@ public class GlyphFlowGUI extends javax.swing.JPanel
         resetButton = new javax.swing.JButton();
         animateToggle = new javax.swing.JToggleButton();
         jPanel3 = new javax.swing.JPanel();
-        jRadioButton1 = new javax.swing.JRadioButton();
-        jRadioButton2 = new javax.swing.JRadioButton();
-        jRadioButton3 = new javax.swing.JRadioButton();
+        onceButton = new javax.swing.JRadioButton();
+        cycleButton = new javax.swing.JRadioButton();
+        contButton = new javax.swing.JRadioButton();
         delaySlider = new javax.swing.JSlider();
         downsizeSlider = new javax.swing.JSlider();
 
@@ -322,39 +331,39 @@ public class GlyphFlowGUI extends javax.swing.JPanel
         gridBagConstraints.weightx = 1.0;
         jPanel1.add(jPanel2, gridBagConstraints);
 
-        buttonGroup1.add(jRadioButton1);
-        jRadioButton1.setSelected(true);
-        jRadioButton1.setText("once");
-        jRadioButton1.addActionListener(new java.awt.event.ActionListener()
+        buttonGroup1.add(onceButton);
+        onceButton.setSelected(true);
+        onceButton.setText("once");
+        onceButton.addActionListener(new java.awt.event.ActionListener()
         {
             public void actionPerformed(java.awt.event.ActionEvent evt)
             {
-                jRadioButton1ActionPerformed(evt);
+                onceButtonActionPerformed(evt);
             }
         });
-        jPanel3.add(jRadioButton1);
+        jPanel3.add(onceButton);
 
-        buttonGroup1.add(jRadioButton2);
-        jRadioButton2.setText("cycle");
-        jRadioButton2.addActionListener(new java.awt.event.ActionListener()
+        buttonGroup1.add(cycleButton);
+        cycleButton.setText("cycle");
+        cycleButton.addActionListener(new java.awt.event.ActionListener()
         {
             public void actionPerformed(java.awt.event.ActionEvent evt)
             {
-                jRadioButton2ActionPerformed(evt);
+                cycleButtonActionPerformed(evt);
             }
         });
-        jPanel3.add(jRadioButton2);
+        jPanel3.add(cycleButton);
 
-        buttonGroup1.add(jRadioButton3);
-        jRadioButton3.setText("continuous");
-        jRadioButton3.addActionListener(new java.awt.event.ActionListener()
+        buttonGroup1.add(contButton);
+        contButton.setText("continuous");
+        contButton.addActionListener(new java.awt.event.ActionListener()
         {
             public void actionPerformed(java.awt.event.ActionEvent evt)
             {
-                jRadioButton3ActionPerformed(evt);
+                contButtonActionPerformed(evt);
             }
         });
-        jPanel3.add(jRadioButton3);
+        jPanel3.add(contButton);
 
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
@@ -428,17 +437,17 @@ public class GlyphFlowGUI extends javax.swing.JPanel
         params.setDelay(50 - delaySlider.getValue());
     }//GEN-LAST:event_delaySliderStateChanged
 
-    private void jRadioButton3ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jRadioButton3ActionPerformed
+    private void contButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_contButtonActionPerformed
         modeChanged();
-    }//GEN-LAST:event_jRadioButton3ActionPerformed
+    }//GEN-LAST:event_contButtonActionPerformed
 
-    private void jRadioButton2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jRadioButton2ActionPerformed
+    private void cycleButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cycleButtonActionPerformed
         modeChanged();
-    }//GEN-LAST:event_jRadioButton2ActionPerformed
+    }//GEN-LAST:event_cycleButtonActionPerformed
 
-    private void jRadioButton1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jRadioButton1ActionPerformed
+    private void onceButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_onceButtonActionPerformed
         modeChanged();
-    }//GEN-LAST:event_jRadioButton1ActionPerformed
+    }//GEN-LAST:event_onceButtonActionPerformed
 
     private void animateToggleActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_animateToggleActionPerformed
         params.setAnimate(animateToggle.isSelected() ? GlyphFlowParams.FORWARD : GlyphFlowParams.STOP);
@@ -506,11 +515,11 @@ public class GlyphFlowGUI extends javax.swing.JPanel
     private void modeChanged()
     {
         setStopAnimation();
-        if (jRadioButton1.isSelected())
+        if (onceButton.isSelected())
             params.setAnimationType(GlyphFlowParams.ONCE);
-        if (jRadioButton2.isSelected())
+        if (cycleButton.isSelected())
             params.setAnimationType(GlyphFlowParams.CYCLE);
-        if (jRadioButton3.isSelected())
+        if (contButton.isSelected())
             params.setAnimationType(GlyphFlowParams.CONTINUOUS);
     }
     
@@ -606,11 +615,17 @@ public class GlyphFlowGUI extends javax.swing.JPanel
             params.setAnimate(GlyphFlowParams.STOP); 
     }
 
+    public ChangeListener getAnimationStateListener()
+    {
+        return animationStateListener;
+    }
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JToggleButton animateToggle;
     private javax.swing.JSpinner batchSpinner;
     private javax.swing.ButtonGroup buttonGroup1;
     private javax.swing.JCheckBox constantDiamBox;
+    private javax.swing.JRadioButton contButton;
+    private javax.swing.JRadioButton cycleButton;
     private javax.swing.JSlider delaySlider;
     private javax.swing.JSlider downsizeSlider;
     private javax.swing.JComboBox glyphComboBox;
@@ -619,11 +634,9 @@ public class GlyphFlowGUI extends javax.swing.JPanel
     private javax.swing.JPanel jPanel1;
     private javax.swing.JPanel jPanel2;
     private javax.swing.JPanel jPanel3;
-    private javax.swing.JRadioButton jRadioButton1;
-    private javax.swing.JRadioButton jRadioButton2;
-    private javax.swing.JRadioButton jRadioButton3;
     private javax.swing.JSlider lodSlider;
     private pl.edu.icm.visnow.lib.gui.DataComponentSelector mapComboBox;
+    private javax.swing.JRadioButton onceButton;
     private javax.swing.JButton resetButton;
     private pl.edu.icm.visnow.gui.widgets.ExtendedSlider scaleSlider;
     private javax.swing.JCheckBox sqrtBox;
