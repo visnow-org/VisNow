@@ -137,7 +137,7 @@ public class GaussianFilter extends OutFieldVisualizationModule
         int[] dims = inField.getDims();
 
         radius = (int) Math.ceil(3 * p.get(SIGMA));
-        radius = Math.min(VectorMath.vectorMin(dims) - 1, radius * 2) / 2;
+        radius = Math.min(VectorMath.vectorElementsMin(dims) - 1, radius * 2) / 2;
         outRegularField = new RegularField(dims);
         outRegularField.setAffine(inField.getAffine());
         if (inField.getCoords() != null)
@@ -145,17 +145,17 @@ public class GaussianFilter extends OutFieldVisualizationModule
         kernel = new float[2 * radius + 1];
         float r = 1.0f / (2.0f * p.get(SIGMA) * p.get(SIGMA));
         for (int i = 0; i <= radius; i++) kernel[radius + i] = kernel[radius - i] = (float) exp(-i * i * r);
-        VectorMath.vectorMultiplyScalar(kernel, 1.0f / VectorMath.vectorSum(kernel), false);
+        VectorMath.vectorMultiplyScalar(kernel, 1.0f / VectorMath.vectorElementsSum(kernel), false);
         kernelDistribution = VectorMath.vectorCumulativeSum(kernel, false);
 
         if (p.get(BAND_PASS)) {
             radius1 = Math.max(1, (int) (3 * p.get(SIGMA1)));
-            radius1 = Math.min(VectorMath.vectorMin(dims) - 1, radius1 * 2) / 2;
+            radius1 = Math.min(VectorMath.vectorElementsMin(dims) - 1, radius1 * 2) / 2;
             kernel1 = new float[2 * radius1 + 1];
             r = 1.0f / (2.0f * p.get(SIGMA1) * p.get(SIGMA1));
             for (int i = 0; i <= radius1; i++)
                 kernel1[radius1 + i] = kernel1[radius1 - i] = (float) exp(-i * i * r);
-            VectorMath.vectorMultiplyScalar(kernel1, 1.0f / VectorMath.vectorSum(kernel1), false);
+            VectorMath.vectorMultiplyScalar(kernel1, 1.0f / VectorMath.vectorElementsSum(kernel1), false);
             kernel1Distribution = VectorMath.vectorCumulativeSum(kernel1, false);
         }
 
