@@ -61,6 +61,7 @@ import pl.edu.icm.visnow.geometries.objects.generics.OpenBranchGroup;
 import pl.edu.icm.visnow.geometries.objects.generics.OpenMaterial;
 import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.render.RenderEvent;
     import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.render.RenderEventListener;
+import pl.edu.icm.visnow.system.main.VisNow;
 
 /**
  *
@@ -96,7 +97,7 @@ public class RenderingParams
     protected int shadingMode = GOURAUD_SHADED;
     protected float minEdgeDihedral = 0;
     protected byte surfaceOrientation = 1;
-    protected float surfaceOffset = 500;
+    
     protected OpenAppearance appearance = new OpenAppearance();
     protected OpenMaterial material = (OpenMaterial) appearance.getMaterial();
     protected OpenAppearance lineAppearance = new OpenAppearance();
@@ -162,7 +163,7 @@ public class RenderingParams
         boolean detach = detachUserData(appearance.getUserData());
         if (appearance != null && appearance.getPolygonAttributes() != null) {
             appearance.getPolygonAttributes().setCullFace(PolygonAttributes.CULL_NONE);
-            appearance.getPolygonAttributes().setPolygonOffset(surfaceOffset);
+            appearance.getPolygonAttributes().setPolygonOffset(VisNow.get().getMainConfig().getRenderingSurfaceOffset());
             appearance.getPolygonAttributes().setBackFaceNormalFlip(false);
             fireStateChanged(RenderEvent.GEOMETRY);
         }
@@ -815,7 +816,7 @@ public class RenderingParams
 
     public float getSurfaceOffset()
     {
-        return surfaceOffset;
+        return appearance.getPolygonAttributes().getPolygonOffset();
     }
 
     /**
@@ -844,12 +845,10 @@ public class RenderingParams
         if (change)
             fireStateChanged(RenderEvent.GEOMETRY);
     }
-
     
     public void setSurfaceOffset(float offset)
     {
         boolean detach = detachUserData(appearance.getUserData());
-        surfaceOffset = offset;
         if (appearance != null && appearance.getPolygonAttributes() != null) {
             appearance.getPolygonAttributes().setPolygonOffset(offset);
             fireStateChanged(RenderEvent.GEOMETRY);
@@ -917,7 +916,7 @@ public class RenderingParams
         res.add("shadingMode: " + shadingMode);
         res.add("minEdgeDihedral: " + minEdgeDihedral);
         res.add("surfaceOrientation: " + surfaceOrientation);
-        res.add("surfaceOffset: " + surfaceOffset);
+        res.add("surfaceOffset: " + getSurfaceOffset());
         res.add("lightedBackground: " + lightedBackground);
         if (material != null) {
             Color3f specColor = new Color3f();
@@ -965,7 +964,8 @@ public class RenderingParams
             }
             if (line.trim().startsWith("surfaceOffset:")) {
                 try {
-                    surfaceOffset = Float.parseFloat(line.trim().split(" *:* +")[1]);
+                    int surfaceOffset = (int) Float.parseFloat(line.trim().split(" *:* +")[1]);
+                    setSurfaceOffset(surfaceOffset);
                 }catch (Exception e) {}
                 continue;
             }
