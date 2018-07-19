@@ -58,8 +58,6 @@ import pl.edu.icm.visnow.engine.core.ParameterChangeListener;
 import pl.edu.icm.visnow.engine.core.Parameters;
 import pl.edu.icm.visnow.engine.core.ProgressAgent;
 import static pl.edu.icm.visnow.lib.basic.readers.ReadSTL.ReadSTLShared.PATH;
-import pl.edu.icm.visnow.lib.grid.gridftp.GridFTPException;
-import pl.edu.icm.visnow.lib.grid.gridftp.GridFTPLocalUtils;
 import pl.edu.icm.visnow.lib.templates.visualization.modules.OutFieldVisualizationModule;
 import pl.edu.icm.visnow.lib.types.VNIrregularField;
 import pl.edu.icm.visnow.lib.utils.SwingInstancer;
@@ -104,16 +102,17 @@ public class ReadSTL extends OutFieldVisualizationModule {
         notifyGUIs(parametersClone, false, false);
 
         String path = parametersClone.get(PATH);
+        ProgressAgent progressAgent = getProgressAgent(120); //100 for read, 20 for geometry
         if (path.isEmpty()) {
             outIrregularField = null;
         } else {
             try {
-                ProgressAgent progressAgent = getProgressAgent(140); //20 for download from gsiftp, 100 for read, 20 for geometry
-                File f = GridFTPLocalUtils.getFileOrLocalGSIFTPCopy(path, progressAgent.getSubAgent(20));
+                
+                File f = new File(path);
                 outIrregularField = readSTL(f, progressAgent);
                 if (outIrregularField != null)
                     VisNow.get().userMessageSend(this, "Successfully read: " + path, "", Level.INFO);
-            } catch (IOException | GridFTPException ex) {
+            } catch (IOException ex) {
                 outIrregularField = null;
                 LOGGER.error("", ex);
                 VisNow.get().userMessageSend(this, "Error reading file: " + path, "See log for details", Level.ERROR);
@@ -126,6 +125,7 @@ public class ReadSTL extends OutFieldVisualizationModule {
         } else {
             setOutputValue("outField", null);
         }
+        progressAgent.setProgressStep(100);
         prepareOutputGeometry();
         show();
     }
@@ -133,7 +133,7 @@ public class ReadSTL extends OutFieldVisualizationModule {
     @Override
     protected Parameter[] createDefaultParameters() {
         return new Parameter[]{
-            new Parameter<>(PATH, new String()),};
+            new Parameter<>(PATH, new String())};
     }
 
     @Override

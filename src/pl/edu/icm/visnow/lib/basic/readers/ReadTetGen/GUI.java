@@ -44,7 +44,6 @@ import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
 import javax.swing.filechooser.FileNameExtensionFilter;
 import pl.edu.icm.visnow.lib.gui.Browser;
-import pl.edu.icm.visnow.lib.gui.grid.GridFrame;
 import pl.edu.icm.visnow.lib.utils.io.InputSource;
 import pl.edu.icm.visnow.system.main.VisNow;
 
@@ -56,7 +55,6 @@ public class GUI extends javax.swing.JPanel
 {
 
     private JFileChooser dataFileChooser = new JFileChooser();
-    private GridFrame gridFrame = new GridFrame();
     private FileNameExtensionFilter dataFilter;
     private Params params = new Params();
     private String lastPath = null;
@@ -85,22 +83,6 @@ public class GUI extends javax.swing.JPanel
                 params.fireStateChanged();
             }
         });
-
-        gridFrame.setVisible(false);
-        gridFrame.setFileExtensions(dataFilter.getExtensions());
-        gridFrame.setSingleFile(true);
-        gridFrame.addChangeListener(new ChangeListener()
-        {
-            @Override
-            public void stateChanged(ChangeEvent e)
-            {
-                params.setSource(InputSource.GRID);
-                params.setFileName(VisNow.getTmpDirPath() + File.separator + gridFrame.getTransferredFileNames()[0]);
-                fileNameField.setText(params.getFileName());
-                params.setMaterialsAsSets(materialAsSetsCheckBox.isSelected());
-                params.fireStateChanged();
-            }
-        });
     }
 
     /**
@@ -123,7 +105,6 @@ public class GUI extends javax.swing.JPanel
         fieldDescription = new javax.swing.JLabel();
         fileButton = new javax.swing.JRadioButton();
         urlButton = new javax.swing.JRadioButton();
-        gridButton = new javax.swing.JRadioButton();
         materialAsSetsCheckBox = new javax.swing.JCheckBox();
 
         setBorder(javax.swing.BorderFactory.createTitledBorder(""));
@@ -206,7 +187,7 @@ public class GUI extends javax.swing.JPanel
         add(displayBox, gridBagConstraints);
 
         fieldDescription.setFont(new java.awt.Font("Dialog", 0, 12)); // NOI18N
-        fieldDescription.setText(null);
+        fieldDescription.setText("null");
         fieldDescription.setVerticalAlignment(javax.swing.SwingConstants.TOP);
         fieldDescription.setMaximumSize(new java.awt.Dimension(700, 250));
         fieldDescription.setMinimumSize(new java.awt.Dimension(400, 170));
@@ -241,15 +222,6 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.anchor = java.awt.GridBagConstraints.WEST;
         add(urlButton, gridBagConstraints);
 
-        buttonGroup1.add(gridButton);
-        gridButton.setText("grid");
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 2;
-        gridBagConstraints.gridy = 1;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        gridBagConstraints.anchor = java.awt.GridBagConstraints.WEST;
-        add(gridButton, gridBagConstraints);
-
         materialAsSetsCheckBox.setText("materials as cell sets");
         materialAsSetsCheckBox.setEnabled(false);
         gridBagConstraints = new java.awt.GridBagConstraints();
@@ -283,9 +255,7 @@ public class GUI extends javax.swing.JPanel
             }
         } else if (urlButton.isSelected()) {
             browser.setVisible(true);
-        } else if (gridButton.isSelected()) {
-            gridFrame.setVisible(true);
-        }
+        } 
     }//GEN-LAST:event_selectButtonActionPerformed
 
     private void rereadButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_rereadButtonActionPerformed
@@ -313,14 +283,12 @@ public class GUI extends javax.swing.JPanel
     private javax.swing.JLabel fieldDescription;
     private javax.swing.JRadioButton fileButton;
     private javax.swing.JTextField fileNameField;
-    private javax.swing.JRadioButton gridButton;
     private javax.swing.JScrollPane jScrollPane1;
     private javax.swing.JCheckBox materialAsSetsCheckBox;
     private javax.swing.JLabel moduleLabel;
     private javax.swing.JButton rereadButton;
     private javax.swing.JButton selectButton;
     private javax.swing.JRadioButton urlButton;
-
     // End of variables declaration//GEN-END:variables
     /**
      * @param params the params to set
