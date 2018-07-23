@@ -46,7 +46,6 @@ import pl.edu.icm.visnow.engine.core.Parameters;
 import pl.edu.icm.visnow.gui.swingwrappers.TextField;
 import static pl.edu.icm.visnow.lib.basic.readers.ReadUCD.ReadUCDShared.*;
 import pl.edu.icm.visnow.lib.gui.Browser;
-import pl.edu.icm.visnow.lib.gui.grid.GridFrame;
 import pl.edu.icm.visnow.lib.utils.io.InputSource;
 import pl.edu.icm.visnow.system.main.VisNow;
 
@@ -58,7 +57,6 @@ public class GUI extends javax.swing.JPanel
 {
 
     private JFileChooser dataFileChooser = new JFileChooser();
-    private GridFrame gridFrame = new GridFrame();
     private FileNameExtensionFilter dataFilter;
     private Parameters parameters;
     private String lastPath = null;
@@ -83,18 +81,6 @@ public class GUI extends javax.swing.JPanel
                 parameters.set(INPUT_SOURCE, InputSource.URL, FILENAME, browser.getCurrentURL(), MATERIAL_AS_SETS, materialAsSetsCheckBox.isSelected());
             }
         });
-
-        gridFrame.setVisible(false);
-        gridFrame.setFileExtensions(dataFilter.getExtensions());
-        gridFrame.setSingleFile(true);
-        gridFrame.addChangeListener(new ChangeListener()
-        {
-            @Override
-            public void stateChanged(ChangeEvent e)
-            {
-                parameters.set(INPUT_SOURCE, InputSource.GRID, FILENAME, VisNow.getTmpDirPath() + File.separator + gridFrame.getTransferredFileNames()[0], MATERIAL_AS_SETS, materialAsSetsCheckBox.isSelected());
-            }
-        });
     }
 
     /**
@@ -114,7 +100,6 @@ public class GUI extends javax.swing.JPanel
         fieldDescription = new javax.swing.JLabel();
         fileButton = new javax.swing.JRadioButton();
         urlButton = new javax.swing.JRadioButton();
-        gridButton = new javax.swing.JRadioButton();
         materialAsSetsCheckBox = new javax.swing.JCheckBox();
         indicesBox = new javax.swing.JCheckBox();
         fileNameField = new pl.edu.icm.visnow.gui.swingwrappers.TextField();
@@ -193,16 +178,6 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.weightx = 1.0;
         add(urlButton, gridBagConstraints);
 
-        buttonGroup1.add(gridButton);
-        gridButton.setText("grid");
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 2;
-        gridBagConstraints.gridy = 1;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        gridBagConstraints.anchor = java.awt.GridBagConstraints.WEST;
-        gridBagConstraints.weightx = 1.0;
-        add(gridButton, gridBagConstraints);
-
         materialAsSetsCheckBox.setText("materials as cell sets");
         materialAsSetsCheckBox.setEnabled(false);
         gridBagConstraints = new java.awt.GridBagConstraints();
@@ -229,12 +204,12 @@ public class GUI extends javax.swing.JPanel
 
         fileNameField.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener()
         {
+            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            {
+            }
             public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
             {
                 fileNameFieldUserAction(evt);
-            }
-            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
-            {
             }
         });
         fileNameField.addFocusListener(new java.awt.event.FocusAdapter()
@@ -304,8 +279,6 @@ public class GUI extends javax.swing.JPanel
             }
         } else if (urlButton.isSelected()) {
             browser.setVisible(true);
-        } else if (gridButton.isSelected()) {
-            gridFrame.setVisible(true);
         }
     }//GEN-LAST:event_selectButtonActionPerformed
 
@@ -350,7 +323,6 @@ public class GUI extends javax.swing.JPanel
     private javax.swing.JLabel fieldDescription;
     private javax.swing.JRadioButton fileButton;
     private pl.edu.icm.visnow.gui.swingwrappers.TextField fileNameField;
-    private javax.swing.JRadioButton gridButton;
     private javax.swing.JCheckBox indicesBox;
     private javax.swing.JScrollPane jScrollPane1;
     private javax.swing.JCheckBox materialAsSetsCheckBox;
@@ -384,6 +356,5 @@ public class GUI extends javax.swing.JPanel
         
         fileButton.setSelected(input_type == 0);
         urlButton.setSelected(input_type == 1);
-        gridButton.setSelected(input_type == 2);
     }
 }
