@@ -228,7 +228,7 @@ public class Graph3D extends OutFieldVisualizationModule
             //find which axis is "3D"?
             float[] v0 = inField.getAffine()[0];
             float[] v1 = inField.getAffine()[1];
-            float[] v2 = VectorMath.crossProduct(v0, v1, false);
+            float[] v2 = VectorMath.crossProduct(v0, v1);
             float ax = VectorMath.vectorAngle(v2, new float[]{1.0f, 0.0f, 0.0f}, false);
             if (ax >= Math.PI / 2.0) {
                 ax = (float) (ax - Math.PI);
