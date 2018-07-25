@@ -321,9 +321,9 @@ public final class TextureVolumeRenderer extends OpenBranchGroup
 
         //create normal vectors for flipping planes
         //cross product / norm
-        float[] cross12 = VectorMath.vectorNormalize(VectorMath.crossProduct(sourceAffine[0], sourceAffine[1]), false);
-        float[] cross23 = VectorMath.vectorNormalize(VectorMath.crossProduct(sourceAffine[1], sourceAffine[2]), false);
-        float[] cross31 = VectorMath.vectorNormalize(VectorMath.crossProduct(sourceAffine[2], sourceAffine[0]), false);
+        float[] cross12 = VectorMath.vectorNormalize(VectorMath.crossProduct(sourceAffine[0], sourceAffine[1], false), false);
+        float[] cross23 = VectorMath.vectorNormalize(VectorMath.crossProduct(sourceAffine[1], sourceAffine[2], false), false);
+        float[] cross31 = VectorMath.vectorNormalize(VectorMath.crossProduct(sourceAffine[2], sourceAffine[0], false), false);
         float[] dirs = new float[3];
         Arrays.fill(dirs, 0);
         for (int j = 0; j < 3; j++) {

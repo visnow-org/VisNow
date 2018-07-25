@@ -148,7 +148,7 @@ public class Plane3D
 
     public void setPlaneParams(float[] p, float[] v, float[][] b)
     {
-        float[] vb = VectorMath.crossProduct(b[0], b[1]);
+        float[] vb = VectorMath.crossProduct(b[0], b[1], false);
         
         for (int i = 0; i < 3; i++) {
             vect[i] = vb[i];

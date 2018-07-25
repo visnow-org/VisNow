@@ -177,7 +177,7 @@ public class ReadSTL extends OutFieldVisualizationModule {
         int[][] cellsIndices = new int[nObjects][];
         HashMap<Node, Integer> vertexMap = new HashMap<Node, Integer>();
 
-        int progressTotalSteps = VectorMath.vectorElementsSum(nFacets);
+        int progressTotalSteps = VectorMath.vectorSum(nFacets);
         int progressStep = 0;
 
         int progressMod = progressTotalSteps / 100;
