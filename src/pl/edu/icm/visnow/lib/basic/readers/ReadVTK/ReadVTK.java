@@ -38,7 +38,6 @@ package pl.edu.icm.visnow.lib.basic.readers.ReadVTK;
 
 import java.io.File;
 import java.nio.ByteOrder;
-import java.util.logging.Logger;
 import pl.edu.icm.jscic.IrregularField;
 import pl.edu.icm.jscic.RegularField;
 import pl.edu.icm.visnow.engine.core.OutputEgg;
@@ -47,8 +46,6 @@ import pl.edu.icm.visnow.engine.core.ParameterChangeListener;
 import pl.edu.icm.visnow.engine.core.Parameters;
 import pl.edu.icm.visnow.engine.core.ProgressAgent;
 import static pl.edu.icm.visnow.lib.basic.readers.ReadVTK.ReadVTKShared.*;
-import pl.edu.icm.visnow.lib.grid.gridftp.GridFTPException;
-import pl.edu.icm.visnow.lib.grid.gridftp.GridFTPLocalUtils;
 import pl.edu.icm.visnow.lib.templates.visualization.modules.OutFieldVisualizationModule;
 import pl.edu.icm.visnow.lib.types.VNIrregularField;
 import pl.edu.icm.visnow.lib.types.VNRegularField;
@@ -63,6 +60,7 @@ import pl.edu.icm.visnow.system.utils.usermessage.Level;
  */
 public class ReadVTK extends OutFieldVisualizationModule
 {
+
     private static final org.apache.log4j.Logger LOGGER = org.apache.log4j.Logger.getLogger(ReadVTK.class);
 
     private GUI computeUI = null;
@@ -128,43 +126,34 @@ public class ReadVTK extends OutFieldVisualizationModule
             setOutputValue("outRegularField", null);
             setOutputValue("outIrregularField", null);
         } else {
-            ProgressAgent progressAgent = getProgressAgent(140); //20 for download from gsiftp, 100 for read, 20 for geometry
+            ProgressAgent progressAgent = getProgressAgent(120); //100 for read, 20 for geometry
             File f;
-            try {
-                f = GridFTPLocalUtils.getFileOrLocalGSIFTPCopy(p.get(FILENAME), progressAgent.getSubAgent(20));
-                outField = core.readVTK(f, p.get(BIG_ENDIAN) == true ? ByteOrder.BIG_ENDIAN : ByteOrder.LITTLE_ENDIAN);
-                if (outField == null) {
-                    VisNow.get().userMessageSend(this, "Error loading file.", "Cannot read file " + p.get(FILENAME), Level.ERROR);
-                }
+            f = new File(p.get(FILENAME));
+            outField = core.readVTK(f, p.get(BIG_ENDIAN) == true ? ByteOrder.BIG_ENDIAN : ByteOrder.LITTLE_ENDIAN);
+            if (outField == null) {
+                VisNow.get().userMessageSend(this, "Error loading file.", "Cannot read file " + p.get(FILENAME), Level.ERROR);
+            }
 
-                if (outField != null && outField instanceof RegularField) {
-                    outRegularField = (RegularField) outField;
-                    outIrregularField = null;
-                    setOutputValue("outRegularField", new VNRegularField(outRegularField));
-                    setOutputValue("outIrregularField", null);
-                    VisNow.get().userMessageSend(this, "<html>File successfully loaded", outRegularField.toMultilineString(), Level.INFO);
-                } else if (outField != null && outField instanceof IrregularField) {
-                    outRegularField = null;
-                    outIrregularField = (IrregularField) outField;
-                    setOutputValue("outRegularField", null);
-                    setOutputValue("outIrregularField", new VNIrregularField(outIrregularField));
-                    VisNow.get().userMessageSend(this, "<html>File successfully loaded.", outIrregularField.toMultilineString(), Level.INFO);
-                } else {
-                    outRegularField = null;
-                    outIrregularField = null;
-                    setOutputValue("outRegularField", null);
-                    setOutputValue("outIrregularField", null);
-                }
-            } catch (GridFTPException ex) {
+            if (outField != null && outField instanceof RegularField) {
+                outRegularField = (RegularField) outField;
+                outIrregularField = null;
+                setOutputValue("outRegularField", new VNRegularField(outRegularField));
+                setOutputValue("outIrregularField", null);
+                VisNow.get().userMessageSend(this, "<html>File successfully loaded", outRegularField.toMultilineString(), Level.INFO);
+            } else if (outField != null && outField instanceof IrregularField) {
+                outRegularField = null;
+                outIrregularField = (IrregularField) outField;
+                setOutputValue("outRegularField", null);
+                setOutputValue("outIrregularField", new VNIrregularField(outIrregularField));
+                VisNow.get().userMessageSend(this, "<html>File successfully loaded.", outIrregularField.toMultilineString(), Level.INFO);
+            } else {
                 outRegularField = null;
                 outIrregularField = null;
                 setOutputValue("outRegularField", null);
                 setOutputValue("outIrregularField", null);
-                VisNow.get().userMessageSend(this, "Error loading file " + p.get(FILENAME), "See log for details", Level.ERROR);
-                LOGGER.error("Error while loading file " + p.get(FILENAME), ex);
             }
 
-            progressAgent.setProgressStep(120);
+            progressAgent.setProgressStep(100);
             prepareOutputGeometry();
             show();
         }

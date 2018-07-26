@@ -45,8 +45,6 @@ import pl.edu.icm.visnow.engine.core.ParameterChangeListener;
 import pl.edu.icm.visnow.engine.core.Parameters;
 import pl.edu.icm.visnow.engine.core.ProgressAgent;
 import static pl.edu.icm.visnow.lib.basic.readers.ReadCSV.ReadCSVShared.*;
-import pl.edu.icm.visnow.lib.grid.gridftp.GridFTPException;
-import pl.edu.icm.visnow.lib.grid.gridftp.GridFTPLocalUtils;
 import pl.edu.icm.visnow.lib.templates.visualization.modules.OutFieldVisualizationModule;
 import pl.edu.icm.visnow.lib.types.VNRegularField;
 import pl.edu.icm.visnow.lib.utils.SwingInstancer;
@@ -60,6 +58,7 @@ import pl.edu.icm.visnow.system.utils.usermessage.Level;
  */
 public class ReadCSV extends OutFieldVisualizationModule
 {
+
     private static final Logger LOGGER = Logger.getLogger(ReadCSV.class);
     public static OutputEgg[] outputEggs = null;
     private ReadCSVGUI computeUI = null;
@@ -109,25 +108,25 @@ public class ReadCSV extends OutFieldVisualizationModule
     {
         Parameters p = parameters.getReadOnlyClone();
         notifyGUIs(p, isFromVNA(), false);
-
-        if (p.get(FILENAME).isEmpty()) outRegularField = null;
-        else {
-            ProgressAgent progressAgent = getProgressAgent(140); //20 for download from gsiftp, 100 for read, 20 for geometry
-            File f;
-            try {
-                f = GridFTPLocalUtils.getFileOrLocalGSIFTPCopy(p.get(ReadCSVShared.FILENAME), progressAgent.getSubAgent(20));
-                outRegularField = CsvFieldReader.readCsvField1D(f, p.get(FIELD_SEPARATOR), p.get(HAS_HEADER_LINE));
-            } catch (GridFTPException ex) {
-                LOGGER.error("Error while reading file " + p.get(ReadCSVShared.FILENAME), ex);
-                VisNow.get().userMessageSend(this, "Error reading file: " + p.get(ReadCSVShared.FILENAME), "See log for details", Level.ERROR);
-            }
+        ProgressAgent progressAgent = getProgressAgent(120); //100 for read, 20 for geometry
+        if (p.get(FILENAME).isEmpty()) {
+            outRegularField = null;
+        } else {
+            File f = new File(p.get(ReadCSVShared.FILENAME));
+            outRegularField = CsvFieldReader.readCsvField1D(f, p.get(FIELD_SEPARATOR), p.get(HAS_HEADER_LINE));
         }
 
         outField = outRegularField;
+        if (outRegularField == null) {
+            setOutputValue("outField", null);
+        }
+        else {
+            setOutputValue("outField", new VNRegularField(outRegularField));
+        }
+        progressAgent.setProgressStep(100);
         prepareOutputGeometry();
         show();
-        if (outRegularField == null) setOutputValue("outField", null);
-        else setOutputValue("outField", new VNRegularField(outRegularField));
+
     }
 
     @Override

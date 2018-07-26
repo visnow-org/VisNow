@@ -64,8 +64,6 @@ import pl.edu.icm.visnow.engine.core.ParameterChangeListener;
 import pl.edu.icm.visnow.engine.core.Parameters;
 import pl.edu.icm.visnow.engine.core.ProgressAgent;
 import static pl.edu.icm.visnow.lib.basic.readers.material_science.ReadVASP.ReadVASPShared.*;
-import pl.edu.icm.visnow.lib.grid.gridftp.GridFTPException;
-import pl.edu.icm.visnow.lib.grid.gridftp.GridFTPLocalUtils;
 import pl.edu.icm.visnow.lib.templates.visualization.modules.OutFieldVisualizationModule;
 import pl.edu.icm.visnow.lib.types.VNIrregularField;
 import pl.edu.icm.visnow.lib.types.VNRegularField;
@@ -80,6 +78,7 @@ import pl.edu.icm.visnow.system.utils.usermessage.Level;
  */
 public class ReadVASP extends OutFieldVisualizationModule
 {
+
     private static final org.apache.log4j.Logger LOGGER = org.apache.log4j.Logger.getLogger(ReadVASP.class);
     protected GUI computeUI = null;
     protected boolean fromGUI = false;
@@ -104,7 +103,7 @@ public class ReadVASP extends OutFieldVisualizationModule
                 startAction();
             }
         });
-        
+
         SwingInstancer.swingRunAndWait(new Runnable()
         {
             @Override
@@ -117,7 +116,7 @@ public class ReadVASP extends OutFieldVisualizationModule
             }
         });
     }
-    
+
     @Override
     protected Parameter[] createDefaultParameters()
     {
@@ -206,7 +205,7 @@ public class ReadVASP extends OutFieldVisualizationModule
                 for (int i = 0, k = 0; i < nAtomsOfType.length; i++)
                     for (int j = 0; j < nAtomsOfType[i]; j++, k++)
                         typesInCell[k] = AtomGeometryTemplates.getTemplateIndex(atomNames[i]);
-            FloatLargeArray coords = new FloatLargeArray(3 * (long)gMult * nAtoms, false);
+            FloatLargeArray coords = new FloatLargeArray(3 * (long) gMult * nAtoms, false);
             int[] types = new int[gMult * nAtoms];
             VisualAtomTemplate[] atoms = new VisualAtomTemplate[gMult * nAtoms];
             for (int i = 0, n = 0, na = 0; i < mult[2]; i++)
@@ -328,7 +327,7 @@ public class ReadVASP extends OutFieldVisualizationModule
         }
         return null;
     }
-    
+
     @Override
     protected void notifySwingGUIs(final pl.edu.icm.visnow.engine.core.ParameterProxy clonedParameterProxy, boolean resetFully, boolean setRunButtonPending)
     {
@@ -340,21 +339,17 @@ public class ReadVASP extends OutFieldVisualizationModule
     {
         Parameters p = parameters.getReadOnlyClone();
         notifyGUIs(p, isFromVNA(), false);
-        
+
         if (p.get(FILENAME) == null || p.get(FILENAME).isEmpty())
             return;
-        ProgressAgent progressAgent = getProgressAgent(140); //20 for download from gsiftp, 100 for read, 20 for geometry
         String userFileName = p.get(FILENAME);
         try {
-            if (!GridFTPLocalUtils.isGSIUri(userFileName));
-            {
-                File potCarFile = new File(new File(userFileName).getParentFile().getCanonicalPath() + File.separator + "POTCAR");
-                if (potCarFile.canRead())
-                    templates = getAtoms(potCarFile);
-            }
-            File densityFile = GridFTPLocalUtils.getFileOrLocalGSIFTPCopy(userFileName, progressAgent.getSubAgent(20));
+            File potCarFile = new File(new File(userFileName).getParentFile().getCanonicalPath() + File.separator + "POTCAR");
+            if (potCarFile.canRead())
+                templates = getAtoms(potCarFile);
+            File densityFile = new File(userFileName);
             readVASP(densityFile.getAbsolutePath(), p);
-        } catch (GridFTPException | IOException ex) {
+        } catch (IOException ex) {
             LOGGER.error("Error while reading file " + userFileName, ex);
             VisNow.get().userMessageSend(this, "Error reading file: " + userFileName, "See log for details", Level.ERROR);
         }

@@ -46,7 +46,6 @@ import pl.edu.icm.visnow.engine.core.Parameters;
 import pl.edu.icm.visnow.gui.swingwrappers.TextField;
 import static pl.edu.icm.visnow.lib.basic.readers.ReadEnSightGoldCase.ReadEnSightGoldCaseShared.*;
 import pl.edu.icm.visnow.lib.gui.Browser;
-import pl.edu.icm.visnow.lib.gui.grid.GridFrame;
 import pl.edu.icm.visnow.lib.utils.io.InputSource;
 import pl.edu.icm.visnow.system.main.VisNow;
 
@@ -58,7 +57,6 @@ public class GUI extends javax.swing.JPanel
 {
 
     private JFileChooser dataFileChooser = new JFileChooser();
-    private GridFrame gridFrame = new GridFrame();
     private FileNameExtensionFilter dataFilter;
     private Parameters parameters;
     private String lastPath = null;
@@ -80,17 +78,6 @@ public class GUI extends javax.swing.JPanel
             public void stateChanged(ChangeEvent e)
             {
                 parameters.set(INPUT_SOURCE, InputSource.URL, FILENAME, browser.getCurrentURL());
-            }
-        });
-
-        gridFrame.setVisible(false);
-        gridFrame.setFileExtensions(extensions);
-        gridFrame.setSingleFile(true);
-        gridFrame.addChangeListener(new ChangeListener()
-        {
-            public void stateChanged(ChangeEvent e)
-            {
-                parameters.set(INPUT_SOURCE, InputSource.GRID, FILENAME, VisNow.getTmpDirPath() + File.separator + gridFrame.getTransferredFileNames()[0]);
             }
         });
     }
@@ -123,17 +110,6 @@ public class GUI extends javax.swing.JPanel
             public void stateChanged(ChangeEvent e)
             {
                 parameters.set(INPUT_SOURCE, InputSource.URL, FILENAME, browser.getCurrentURL());
-            }
-        });
-
-        gridFrame.setVisible(false);
-        gridFrame.setFileExtensions(extensions);
-        gridFrame.setSingleFile(true);
-        gridFrame.addChangeListener(new ChangeListener()
-        {
-            public void stateChanged(ChangeEvent e)
-            {
-                parameters.set(INPUT_SOURCE, InputSource.GRID, FILENAME, VisNow.getTmpDirPath() + File.separator + gridFrame.getTransferredFileNames()[0]);
             }
         });
     }
