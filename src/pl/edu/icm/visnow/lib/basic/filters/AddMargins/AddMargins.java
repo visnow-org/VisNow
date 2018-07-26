@@ -172,7 +172,7 @@ public class AddMargins extends OutFieldVisualizationModule
         }
         
         if (dims.length <= 2 && outDims.length == 3) {
-            outAffine[2] = VectorMath.crossProduct(outAffine[0], outAffine[1]);
+            outAffine[2] = VectorMath.crossProduct(outAffine[0], outAffine[1], false);
             outAffine[2] = VectorMath.vectorMultiplyScalar(VectorMath.vectorNormalize(outAffine[2], false), VectorMath.vectorNorm(outAffine[0]), false);
         }
         
