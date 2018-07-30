@@ -426,9 +426,9 @@ public class GUI extends javax.swing.JPanel
     private void geometryType()
     {
         if (boxButton.isSelected())
-            parameters.set(TYPE, trueNSpace == 3 ? BOX : RECTANGLE);
+            parameters.set(TYPE, trueNSpace != 2 ? BOX : RECTANGLE);
         if (sphereButton.isSelected())
-            parameters.set(TYPE, trueNSpace == 3 ? SPHERE : CIRCLE);
+            parameters.set(TYPE, trueNSpace != 2 ? SPHERE : CIRCLE);
         parameters.set(GEOMETRIC, !cmpButton1.isSelected());
         geometryControlPanel.setVisible(parameters.get(GEOMETRIC));
         componentControlPanel.setVisible(!parameters.get(GEOMETRIC));

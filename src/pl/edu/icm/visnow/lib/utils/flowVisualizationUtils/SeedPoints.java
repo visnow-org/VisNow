@@ -518,7 +518,8 @@ public class SeedPoints
                     nSeedNodes = (int)nNodes;
                     seedDims = dims;
                     seedCoords = new float[nDims * nSeedNodes];
-                    for (int i = 0, k = 0; i < nSeedNodes && k < nSeedNodes; i++) {
+                    for (int i = 0, k = 0; i < nSeedNodes; i++) {
+//                    for (int i = 0, k = 0; i < nSeedNodes && k < nSeedNodes; i++) {
                         int ii = i;
                         for (int j = 0; j < nDims; j++, k++) {
                             seedCoords[k] = ii % dims[j];

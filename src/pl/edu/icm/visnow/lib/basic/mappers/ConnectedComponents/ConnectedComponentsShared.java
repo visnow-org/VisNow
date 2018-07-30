@@ -34,7 +34,7 @@
  this exception to your version of the library, but you are not
  obligated to do so.  If you do not wish to do so, delete this
  exception statement from your version. */
-package pl.edu.icm.visnow.lib.basic.mappers.SurfaceComponents;
+package pl.edu.icm.visnow.lib.basic.mappers.ConnectedComponents;
 
 //import pl.edu.icm.visnow.lib.basic.filters.SurfaceComponents.*;
 import pl.edu.icm.visnow.engine.core.ParameterName;
@@ -46,7 +46,7 @@ import pl.edu.icm.visnow.gui.widgets.RunButton;
  */
 
 
-public class SurfaceComponentsShared
+public class ConnectedComponentsShared
 {
     //Minimal component sizes
     static final ParameterName<Integer> MIN_COMPONENT_SIZE = new ParameterName("minComponentSize");
