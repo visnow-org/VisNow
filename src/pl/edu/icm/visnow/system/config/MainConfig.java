@@ -1236,4 +1236,36 @@ public class MainConfig
     {
         setProperty("visnow.viewer3DWindowBounds", bounds);
     }
+ 
+    /**
+     * Returns the global value of the visnow.rendering.surfaceOffset property.
+     * This value is used in surface rendering in 3D to slightly offset camera
+     * related depth position to properly render lines on a surface.
+     * Should be set to 0 if not using lines on surfaces and the offset causes artifacts.
+     *
+     * @return integer value of currently set visnow.rendering.surfaceOffset propoerty
+     */
+    public int getRenderingSurfaceOffset()
+    {
+        try {
+            int k = Integer.parseInt(getProperty("visnow.rendering.surfaceOffset"));
+            return k;
+        } catch (NumberFormatException e) {
+            return 200;
+        }
+    }
+
+    /**
+     * Sets the global value of the visnow.rendering.surfaceOffset property.
+     * This value is used in surface rendering in 3D to slightly offset camera
+     * related depth position to properly render lines on a surface.
+     * Should be set to 0 if not using lines on surfaces and the offset causes artifacts.
+     *
+     * @param offset value of the surface offset (100-500 is recommended)
+     */
+    public void setRenderingSurfaceOffset(int offset)
+    {
+        setProperty("visnow.rendering.surfaceOffset", "" + offset);
+    }
+
 }
