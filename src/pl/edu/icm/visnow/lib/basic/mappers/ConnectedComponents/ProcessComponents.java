@@ -36,18 +36,17 @@
  obligated to do so.  If you do not wish to do so, delete this
  exception statement from your version. */
 //</editor-fold>
-package pl.edu.icm.visnow.lib.basic.mappers.SurfaceComponents;
+package pl.edu.icm.visnow.lib.basic.mappers.ConnectedComponents;
 
 import org.apache.log4j.Logger;
 import pl.edu.icm.jscic.CellArray;
 import pl.edu.icm.jscic.CellSet;
 import pl.edu.icm.jscic.IrregularField;
-import pl.edu.icm.jscic.cells.Cell;
 import pl.edu.icm.jscic.cells.CellType;
 import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.visnow.engine.core.Parameters;
 import pl.edu.icm.visnow.engine.core.ProgressAgent;
-import static pl.edu.icm.visnow.lib.basic.mappers.SurfaceComponents.SurfaceComponentsShared.*;
+import static pl.edu.icm.visnow.lib.basic.mappers.ConnectedComponents.ConnectedComponentsShared.*;
 import pl.edu.icm.visnow.lib.utils.numeric.HeapSort;
 
 /**
@@ -81,52 +80,28 @@ public class ProcessComponents
             split(i);
     }
 
-    private void addTriangleNeighbors(int[] pNeighb, int[] neighbInd, int i0, int i1, int i2)
+    private void addNeighbors(int[] pNeighb, int[] neighbInd, CellArray cellArray)
     {
-        for (int j = neighbInd[i0]; j < neighbInd[i0 + 1]; j++) {
-            if (pNeighb[j] == i1)
-                break;
-            if (pNeighb[j] == -1) {
-                pNeighb[j] = i1;
-                break;
+        if (cellArray == null && cellArray.getType().getNVertices() <= 1) 
+            return;
+        int n = cellArray.getType().getNVertices();
+        int[] nodes = cellArray.getNodes();
+        for (int k = 0; k < nodes.length; k += n) 
+            for (int i = k; i < k + n; i++) {
+                int i0 = nodes[i];
+                for (int j = k; j < k + n; j++) 
+                    if (i != j) {
+                        int i1 = nodes[j];
+                        for (int l = neighbInd[i0]; l < neighbInd[i0 + 1]; l++) {
+                            if (pNeighb[l] == i1)
+                                break;
+                            if (pNeighb[l] == -1) {
+                                pNeighb[l] = i1;
+                                break;
+                            }
+                        }
+                    }
             }
-        }
-        for (int j = neighbInd[i0]; j < neighbInd[i0 + 1]; j++) {
-            if (pNeighb[j] == i2)
-                break;
-            if (pNeighb[j] == -1) {
-                pNeighb[j] = i2;
-                break;
-            }
-        }
-    }
-
-    private void addQuadNeighbors(int[] pNeighb, int[] neighbInd, int i0, int i1, int i2, int i3)
-    {
-        for (int j = neighbInd[i0]; j < neighbInd[i0 + 1]; j++) {
-            if (pNeighb[j] == i1)
-                break;
-            if (pNeighb[j] == -1) {
-                pNeighb[j] = i1;
-                break;
-            }
-        }
-        for (int j = neighbInd[i0]; j < neighbInd[i0 + 1]; j++) {
-            if (pNeighb[j] == i2)
-                break;
-            if (pNeighb[j] == -1) {
-                pNeighb[j] = i2;
-                break;
-            }
-        }
-        for (int j = neighbInd[i0]; j < neighbInd[i0 + 1]; j++) {
-            if (pNeighb[j] == i3)
-                break;
-            if (pNeighb[j] == -1) {
-                pNeighb[j] = i3;
-                break;
-            }
-        }
     }
 
     private void split(int nSet)
@@ -134,29 +109,19 @@ public class ProcessComponents
         int[] neighb;
         int[] neighbInd;
         int n = 0, k0;
-        int[] tris = null;
-        int[] quads = null;
-        int[] pNeighb = null;
         CellSet cs = inField.getCellSet(nSet);
 
         neighbInd = new int[(int) inField.getNNodes() + 1];
         for (int i = 0; i < neighbInd.length; i++)
             neighbInd[i] = 0;
-
-        CellArray triangleArray = cs.getBoundaryCellArray(CellType.TRIANGLE);
-        if (triangleArray != null && triangleArray.getNCells() > 0) {
-            tris = triangleArray.getNodes();
-            for (int i = 0; i < tris.length; i++)
-                neighbInd[tris[i]] += 2;
-            n += tris.length;
-        }
-        CellArray quadArray = cs.getBoundaryCellArray(CellType.QUAD);
-        if (quadArray != null && quadArray.getNCells() > 0) {
-            quads = quadArray.getNodes();
-            for (int i = 0; i < quads.length; i++)
-                neighbInd[quads[i]] += 3;
-            n += 2 * quads.length;
-        }
+        
+        for (CellArray cellArray : cs.getCellArrays()) 
+            if (cellArray != null && cellArray.getType().getNVertices() > 1) {
+                int k = cellArray.getType().getNVertices() - 1;
+                int[] nodes = cellArray.getNodes();
+                for (int i = 0; i < nodes.length; i++)
+                    neighbInd[nodes[i]] += k;
+            }
 
         int k = 0;
         for (int i = 0; i < neighbInd.length; i++) {
@@ -165,24 +130,14 @@ public class ProcessComponents
             k = j;
         }
 
-        pNeighb = new int[k];
+        int[] pNeighb = new int[k];
 
         for (int i = 0; i < pNeighb.length; i++)
             pNeighb[i] = -1;
-        if (tris != null)
-            for (int i = 0; i < tris.length; i += 3) {
-//                fireStatusChanged(i / (2.f * n));
-                addTriangleNeighbors(pNeighb, neighbInd, tris[i], tris[i + 1], tris[i + 2]);
-                addTriangleNeighbors(pNeighb, neighbInd, tris[i + 2], tris[i], tris[i + 1]);
-                addTriangleNeighbors(pNeighb, neighbInd, tris[i + 1], tris[i + 2], tris[i]);
-            }
-        if (quads != null)
-            for (int i = 0; i < quads.length; i += 4) {
-//                fireStatusChanged((2 * i + tris.length / 3) / (2.f * n));
-                addQuadNeighbors(pNeighb, neighbInd, quads[i], quads[i + 1], quads[i + 2], quads[i + 3]);
-                addQuadNeighbors(pNeighb, neighbInd, quads[i + 3], quads[i], quads[i + 1], quads[i + 2]);
-                addQuadNeighbors(pNeighb, neighbInd, quads[i + 2], quads[i + 3], quads[i], quads[i + 1]);
-                addQuadNeighbors(pNeighb, neighbInd, quads[i + 1], quads[i + 2], quads[i + 3], quads[i]);
+        
+        for (CellArray cellArray : cs.getCellArrays()) 
+            if (cellArray != null && cellArray.getType().getNVertices() > 1) {
+                addNeighbors(pNeighb, neighbInd, cellArray);
             }
 
         k = 0;
@@ -242,7 +197,6 @@ public class ProcessComponents
         for (int i = 0; i < nNodes; i++)
             cellSetComponentSizes[nSet][2 * components[i]] += 1;
         HeapSort.sort(cellSetComponentSizes[nSet], 2, false);
-//        fireStateChanged();
     }
 
     public IrregularField buildOutput(Parameters p)
@@ -259,7 +213,6 @@ public class ProcessComponents
             maxComponentIndices[i] = 0;
         orderingLoop:
         for (int nSeparate = 0; nSeparate < nSeparateComponents; nSeparate++) {
-//            fireStatusChanged(.5f + .5f * (nSeparate + 1.f) / nSeparateComponents);
             progressAgent.increase();
             int maxComponentIndex = -1;
             int maxComponentSize = p.get(MIN_COMPONENT_SIZE);
@@ -275,6 +228,29 @@ public class ProcessComponents
             maxComponentIndices[maxComponentIndex] += 1;
             CellSet inCS = inField.getCellSet(maxComponentIndex);
             CellSet outCS = new CellSet("component_" + nSeparate);
+            if (inCS.getCellArray(CellType.SEGMENT) != null) {
+                inCellArray = inCS.getCellArray(CellType.SEGMENT);
+                inCells = inCellArray.getNodes();
+                inOrientations = inCellArray.getOrientations();
+                int nCells = 0;
+                for (int i = 0; i < inCells.length; i += 2)
+                    if (cellSetComponents[maxComponentIndex][inCells[i]] == maxComponentMark)
+                        nCells += 1;
+                if (nCells == 0)
+                    continue;
+                int[] outCells = new int[2 * nCells];
+                byte[] outOrientations = new byte[nCells];
+                for (int i = 0, k = 0; i < inCells.length / 2; i++)
+                    if (cellSetComponents[maxComponentIndex][inCells[2 * i]] == maxComponentMark) {
+                        for (int j = 0; j < 2; j++)
+                            outCells[2 * k + j] = inCells[2 * i + j];
+                        outOrientations[k] = inOrientations[i];
+                        k += 1;
+                    }
+                CellArray outCellArray = new CellArray(CellType.SEGMENT, outCells, outOrientations, null);
+                outCS.setCellArray(outCellArray);
+                outCS.setBoundaryCellArray(outCellArray);
+            }
             if (inCS.getBoundaryCellArray(CellType.TRIANGLE) != null) {
                 inCellArray = inCS.getBoundaryCellArray(CellType.TRIANGLE);
                 inCells = inCellArray.getNodes();
@@ -321,7 +297,9 @@ public class ProcessComponents
                 outCS.setCellArray(outCellArray);
                 outCS.setBoundaryCellArray(outCellArray);
             }
-            if (inCS.getBoundaryCellArray(CellType.QUAD) != null || inCS.getBoundaryCellArray(CellType.TRIANGLE) != null) {
+            if (inCS.getBoundaryCellArray(CellType.QUAD) != null || 
+                inCS.getBoundaryCellArray(CellType.TRIANGLE) != null || 
+                inCS.getBoundaryCellArray(CellType.SEGMENT) != null) {
                 outCS.generateDisplayData(outField.getCurrentCoords());
                 logger.debug("adding" + outCS);
                 outField.addCellSet(outCS);
