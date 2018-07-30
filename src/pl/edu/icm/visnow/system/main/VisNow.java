@@ -69,6 +69,7 @@ import javax.swing.ToolTipManager;
 import jcuda.driver.*;
 import static jcuda.driver.CUdevice_attribute.*;
 import static jcuda.driver.JCudaDriver.*;
+import org.apache.commons.io.FileUtils;
 import org.apache.log4j.LogManager;
 import org.apache.log4j.Logger;
 import org.apache.log4j.PropertyConfigurator;
@@ -99,7 +100,7 @@ public class VisNow {
     public final static String MAIN_CLASS_NAME = "pl.edu.icm.visnow.system.main.VisNow";
     public final static String TITLE = "VisNow";
     public final static String CONFIG_DIR = ".visnow";
-    public final static String CONFIG_VERSION = "0.75";
+    public final static String CONFIG_VERSION = "0.76";
     public final static String PROJECT_NAME = "VisNow";
     public static final String LOG_OUTPUT_DIR = "log"; //subdir of CONFIG_DIR, place for *.log files (has to be equal as path defined in log4j_*.properties)
     private static final String LOG_CONFIG_TEMPLATES_DIR = "config_templates"; //directory of config templates which are copied to CONFIG_DIR
@@ -872,6 +873,8 @@ public class VisNow {
         try {
             //create log output dir (has to be the same as one specified in log4j*.properties file)
             makeConfigDir(LOG_OUTPUT_DIR, false);
+            //create versioned config dir
+            makeConfigDir(null, true);
             //location of log config templates
             File logConfigTemplatesDir = new File(findOperatingFolder() + File.separator + LOG_CONFIG_TEMPLATES_DIR);
             //get config dir (place for log config templates)

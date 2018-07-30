@@ -62,6 +62,7 @@ import pl.edu.icm.visnow.geometries.parameters.RegularField3DParams;
 import pl.edu.icm.visnow.geometries.parameters.RenderingParams;
 import pl.edu.icm.visnow.gui.icons.IconsContainer;
 import pl.edu.icm.visnow.lib.utils.SwingInstancer;
+import pl.edu.icm.visnow.system.main.VisNow;
 
 /**
  *
@@ -858,7 +859,7 @@ public class RenderingGUI extends javax.swing.JPanel
 
     private void toFrontBoxActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_toFrontBoxActionPerformed
     {//GEN-HEADEREND:event_toFrontBoxActionPerformed
-        renderingParams.setSurfaceOffset(toFrontBox.isSelected() ? -1000000 : 0);
+        renderingParams.setSurfaceOffset(toFrontBox.isSelected() ? -1000000 : VisNow.get().getMainConfig().getRenderingSurfaceOffset());
     }//GEN-LAST:event_toFrontBoxActionPerformed
 
     private void imageBoxActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_imageBoxActionPerformed
