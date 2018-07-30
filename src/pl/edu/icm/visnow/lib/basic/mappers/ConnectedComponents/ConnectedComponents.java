@@ -34,7 +34,7 @@
  this exception to your version of the library, but you are not
  obligated to do so.  If you do not wish to do so, delete this
  exception statement from your version. */
-package pl.edu.icm.visnow.lib.basic.mappers.SurfaceComponents;
+package pl.edu.icm.visnow.lib.basic.mappers.ConnectedComponents;
 
 import javax.media.j3d.PickInfo;
 import pl.edu.icm.jscic.IrregularField;
@@ -45,7 +45,7 @@ import pl.edu.icm.visnow.engine.core.ParameterChangeListener;
 import pl.edu.icm.visnow.engine.core.Parameters;
 import pl.edu.icm.visnow.engine.core.ProgressAgent;
 import static pl.edu.icm.visnow.gui.widgets.RunButton.RunState.*;
-import static pl.edu.icm.visnow.lib.basic.mappers.SurfaceComponents.SurfaceComponentsShared.*;
+import static pl.edu.icm.visnow.lib.basic.mappers.ConnectedComponents.ConnectedComponentsShared.*;
 import pl.edu.icm.visnow.lib.templates.visualization.modules.OutFieldVisualizationModule;
 import pl.edu.icm.visnow.lib.types.VNIrregularField;
 import pl.edu.icm.visnow.lib.utils.SwingInstancer;
@@ -56,21 +56,21 @@ import pl.edu.icm.visnow.lib.utils.field.ExtractCellSets;
  * Warsaw University, Interdisciplinary Centre
  * for Mathematical and Computational Modelling
  */
-public class SurfaceComponents extends OutFieldVisualizationModule
+public class ConnectedComponents extends OutFieldVisualizationModule
 {
 
     public static InputEgg[] inputEggs = null;
     public static OutputEgg[] outputEggs = null;
-    private ProcessComponents processor = new ProcessComponents();
+    private final ProcessComponents processor = new ProcessComponents();
     private GUI computeUI = null;
     private IrregularField inIrregularField = null;
     private IrregularField midIrregularField = null;
 
-    private int lastMinComponentSize = 20, resetMinComponentSize = 20;
-    private int lastSeparateComponents = 20, resetSeparateComponents = 20;
+    private int lastMinComponentSize = 20, lastSeparateComponents = 20;
+    private final int resetMinComponentSize = 20, resetSeparateComponents = 20;
     private int runQueue = 0;
 
-    public SurfaceComponents()
+    public ConnectedComponents()
     {
         parameters.addParameterChangelistener(new ParameterChangeListener()
         {
