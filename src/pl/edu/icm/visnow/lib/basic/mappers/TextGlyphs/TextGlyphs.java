@@ -118,7 +118,7 @@ public class TextGlyphs extends VisualizationModule //implements RenderWindowLis
             params.setActive(true);
             fromIn = false;
         }
-        if (params.getComponent() < 0)
+        if (inField == null || params.getComponent() == null || inField.getComponent(params.getComponent()) == null)
             return;
         glyphObj.update(inField, params);
     }

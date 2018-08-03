@@ -57,8 +57,8 @@ public class Params extends Parameters
     protected int change = 0;
     protected FontParams fontParams = new FontParams();
     protected static ParameterEgg[] eggs = new ParameterEgg[]{
-        new ParameterEgg<Integer>("component", ParameterType.dependent, 0),
-        new ParameterEgg<Integer>("thrComponent", ParameterType.dependent, -1),
+        new ParameterEgg<String>("component", ParameterType.dependent, ""),
+        new ParameterEgg<String>("thrComponent", ParameterType.dependent, ""),
         new ParameterEgg<Float>("thr", ParameterType.dependent, .1f),
         new ParameterEgg<Float>("scale", ParameterType.dependent, .02f),
         new ParameterEgg<String>("format", ParameterType.dependent, "%4.1f"),
@@ -86,24 +86,24 @@ public class Params extends Parameters
         });
     }
 
-    public int getComponent()
+    public String getComponent()
     {
-        return (Integer) getValue("component");
+        return (String) getValue("component");
     }
 
-    public void setComponent(int component)
+    public void setComponent(String component)
     {
         setValue("component", component);
         change = max(change, GLYPHS_CHANGED);
         fireStateChanged();
     }
 
-    public int getThrComponent()
+    public String getThrComponent()
     {
-        return (Integer) getValue("thrComponent");
+        return (String) getValue("thrComponent");
     }
 
-    public void setThrComponent(int component)
+    public void setThrComponent(String component)
     {
         setValue("thrComponent", component);
         change = COUNT_CHANGED;

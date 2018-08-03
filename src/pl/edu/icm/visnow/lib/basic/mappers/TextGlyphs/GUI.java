@@ -43,6 +43,9 @@ import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
 import pl.edu.icm.jscic.Field;
 import pl.edu.icm.jscic.RegularField;
+import pl.edu.icm.jscic.dataarrays.DataArray;
+import pl.edu.icm.jscic.dataarrays.DataArrayType;
+import static pl.edu.icm.jscic.dataarrays.DataArrayType.*;
 import pl.edu.icm.visnow.geometries.parameters.DataMappingParams;
 
 /**
@@ -65,6 +68,8 @@ public class GUI extends javax.swing.JPanel
         };
     private float smax = 1;
     private int[] downsize;
+    private String floatFormat = "%4.1f", intFormat = "%3d";
+    private String format = floatFormat;
 
     /**
      * Creates new form VNgraph3DUI
@@ -238,7 +243,6 @@ public class GUI extends javax.swing.JPanel
             downLabels.get(i).setFont(new java.awt.Font("Dialog", 0, 8));
         }
         downsizeSlider.setLabelTable(downLabels);
-        mapComboBox.setScalarComponentsOnly(true);
         mapComboBox.setTitle("glyph size component");
         thrComponentSelector.setAddNullComponent(true);
         thrComponentSelector.setScalarComponentsOnly(true);
@@ -262,16 +266,31 @@ public class GUI extends javax.swing.JPanel
             params.setDownsize(down[downsizeSlider.getValue()]);
     }//GEN-LAST:event_downsizeSliderStateChanged
 
+    private void updateUI(DataArray da)
+    {
+        thrSlider.setMin((float)da.getPreferredMinValue());
+        thrSlider.setMax((float)da.getPreferredMaxValue());
+        DataArrayType daType = da.getType();
+        if ((daType == FIELD_DATA_BYTE || daType == DataArrayType.FIELD_DATA_SHORT ||
+             daType == FIELD_DATA_INT  || daType == DataArrayType.FIELD_DATA_LONG) &&
+            !format.endsWith("d")) 
+            format = intFormat;
+        if ((daType == FIELD_DATA_FLOAT || daType == DataArrayType.FIELD_DATA_DOUBLE ||
+             daType == FIELD_DATA_COMPLEX) &&
+            !(format.endsWith("e") || format.endsWith("f"))) 
+            format = floatFormat;
+        formatField.setText(format);
+        params.setFormat(format);
+    }
+    
     private void mapComboBoxStateChanged(javax.swing.event.ChangeEvent evt)//GEN-FIRST:event_mapComboBoxStateChanged
     {//GEN-HEADEREND:event_mapComboBoxStateChanged
         params.setActive(false);
-        int m = mapComboBox.getComponent();
-        params.setComponent(m);
-        if (m >= 0) {
-            thrSlider.setMin((float)inField.getComponent(m).getPreferredMinValue());
-            thrSlider.setMax((float)inField.getComponent(m).getPreferredMaxValue());
-            //setScaleMinMax();
-        }
+        String s = mapComboBox.getComponentName();
+        params.setComponent(s);
+        DataArray da = inField.getComponent(s);
+        if (da != null)
+            updateUI(da);
         params.setActive(true);
     }//GEN-LAST:event_mapComboBoxStateChanged
 
@@ -282,12 +301,15 @@ public class GUI extends javax.swing.JPanel
 
     private void thrComponentSelectorStateChanged(javax.swing.event.ChangeEvent evt)//GEN-FIRST:event_thrComponentSelectorStateChanged
     {//GEN-HEADEREND:event_thrComponentSelectorStateChanged
-        params.setThrComponent(thrComponentSelector.getComponent());
+        params.setThrComponent(thrComponentSelector.getComponentName());
     }//GEN-LAST:event_thrComponentSelectorStateChanged
 
     private void formatFieldActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_formatFieldActionPerformed
     {//GEN-HEADEREND:event_formatFieldActionPerformed
-        params.setFormat(formatField.getText());
+        String fmt = formatField.getText();
+        if (fmt.matches("%1?\\dd") || fmt.matches("%1?\\d\\.\\d[ef]"))
+            format = fmt;
+        params.setFormat(format);
     }//GEN-LAST:event_formatFieldActionPerformed
 
     private void cropUIStateChanged(javax.swing.event.ChangeEvent evt)//GEN-FIRST:event_cropUIStateChanged
@@ -301,6 +323,7 @@ public class GUI extends javax.swing.JPanel
     {
         if (newInField == null)
             return;
+        params.setActive(false);
         if (!newInField.isStructureCompatibleWith(inField)) {
             CardLayout cl = (CardLayout) (jPanel5.getLayout());
             if (newInField instanceof RegularField) {
@@ -349,7 +372,12 @@ public class GUI extends javax.swing.JPanel
         mapComboBox.setDataSchema(inField.getSchema());
         thrComponentSelector.setDataSchema(inField.getSchema());
         thrComponentSelector.setComponent(-1);
-        params.setComponent(mapComboBox.getComponent());
+        String s = mapComboBox.getComponentName();
+        params.setComponent(s);
+        DataArray da = inField.getComponent(s);
+        if (da != null)
+            updateUI(da);
+        params.setActive(true);
     }
 
     public void setParams(Params params)
