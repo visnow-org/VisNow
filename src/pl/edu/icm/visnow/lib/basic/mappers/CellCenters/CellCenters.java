@@ -38,6 +38,10 @@
 //</editor-fold>
 package pl.edu.icm.visnow.lib.basic.mappers.CellCenters;
 
+import java.util.Arrays;
+import pl.edu.icm.jlargearrays.FloatLargeArray;
+import pl.edu.icm.jlargearrays.LargeArray;
+import pl.edu.icm.jlargearrays.LargeArrayUtils;
 import pl.edu.icm.jscic.CellArray;
 import pl.edu.icm.jscic.CellSet;
 import pl.edu.icm.jscic.Field;
@@ -46,16 +50,17 @@ import pl.edu.icm.jscic.RegularField;
 import pl.edu.icm.jscic.cells.Cell;
 import pl.edu.icm.jscic.cells.CellType;
 import pl.edu.icm.jscic.dataarrays.DataArray;
-import pl.edu.icm.jlargearrays.UnsignedByteLargeArray;
-import pl.edu.icm.jlargearrays.DoubleLargeArray;
-import pl.edu.icm.jlargearrays.FloatLargeArray;
-import pl.edu.icm.jlargearrays.IntLargeArray;
-import pl.edu.icm.jlargearrays.ShortLargeArray;
+import pl.edu.icm.jscic.dataarrays.DataArrayType;
+import static pl.edu.icm.jscic.dataarrays.DataArrayType.*;
 import pl.edu.icm.visnow.engine.core.InputEgg;
 import pl.edu.icm.visnow.engine.core.OutputEgg;
+import pl.edu.icm.visnow.engine.core.Parameter;
+import pl.edu.icm.visnow.engine.core.ParameterChangeListener;
+import static pl.edu.icm.visnow.lib.basic.mappers.CellCenters.CellCentersShared.USE_PARTIAL_DATA;
 import pl.edu.icm.visnow.lib.templates.visualization.modules.OutFieldVisualizationModule;
 import pl.edu.icm.visnow.lib.types.VNField;
 import pl.edu.icm.visnow.lib.types.VNIrregularField;
+import pl.edu.icm.visnow.lib.utils.SwingInstancer;
 
 /**
  *
@@ -68,14 +73,42 @@ public class CellCenters extends OutFieldVisualizationModule
     public static OutputEgg[] outputEggs = null;
     protected RegularField inRegularField = null;
     protected IrregularField inField = null;
+    protected GUI computeUI;
 
     public CellCenters()
     {
+        parameters.addParameterChangelistener(new ParameterChangeListener()
+        {
+            @Override
+            public void parameterChanged(String name)
+            {
+            }
+        });
+        SwingInstancer.swingRunAndWait(new Runnable()
+        {
+            @Override
+            public void run()
+            {
+                computeUI = new GUI();
+                ui.addComputeGUI(computeUI);
+                setPanel(ui);
+                computeUI.setParameters(parameters);
+                outObj.setName("scale cells");
+            }
+        });
         setPanel(ui);
         outObj.setName("cell centers");
     }
     
-    private int makeCellSetCentersData(CellSet inCS, int veclen, float[] in, float[] out, int iout)
+    @Override
+    protected Parameter[] createDefaultParameters()
+    {
+        return new Parameter[]{
+            new Parameter<>(USE_PARTIAL_DATA, true)
+        };
+    }
+    
+    private int makeCellSetCentersData(CellSet inCS, int veclen, LargeArray in, LargeArray out, int iout, boolean round)
     {
         float[] u = new float[veclen];
         for (int j = 0; j < Cell.getNProperCellTypes(); j++)
@@ -88,142 +121,50 @@ public class CellCenters extends OutFieldVisualizationModule
                         u[l] = 0;
                         for (int p = 0; p < nv; p++) {
                             int ip = nodes[k * nv + p];
-                            u[l] += in[veclen * ip + l];
+                            u[l] += in.getFloat(veclen * ip + l);
                         }
-                        u[l] /= nv;
+                        u[l] /=  nv;
+                        if (round)
+                        u[l] = Math.round(u[l]);
                     }
-                    System.arraycopy(u, 0, out, veclen * iout, veclen);
+                    for (int l = 0; l < veclen; l++)
+                        out.setFloat(veclen * iout + l, u[l]);
                 }
             }
         return iout;
     }
     
-    private int makeCellSetCentersData(CellSet inCS, int veclen, double[] in, double[] out, int iout)
-    {
-        double[] u = new double[veclen];
-        for (int j = 0; j < Cell.getNProperCellTypes(); j++)
-            if (inCS.getCellArray(CellType.getType(j)) != null) {
-                CellArray inCA = inCS.getCellArray(CellType.getType(j));
-                int[] nodes = inCA.getNodes();
-                int nv = CellType.getType(j).getNVertices();
-                for (int k = 0; k < inCA.getNCells(); k++, iout++) {
-                    for (int l = 0; l < veclen; l++) {
-                        u[l] = 0;
-                        for (int p = 0; p < nv; p++) {
-                            int ip = nodes[k * nv + p];
-                            u[l] += in[veclen * ip + l];
-                        }
-                        u[l] /= nv;
-                    }
-                    System.arraycopy(u, 0, out, veclen * iout, veclen);
-                }
-            }
-        return iout;
-    }
-    
-    private int makeCellSetCentersData(CellSet inCS, int veclen, int[] in, int[] out, int iout)
-    {
-        int[] u = new int[veclen];
-        for (int j = 0; j < Cell.getNProperCellTypes(); j++)
-            if (inCS.getCellArray(CellType.getType(j)) != null) {
-                CellArray inCA = inCS.getCellArray(CellType.getType(j));
-                int[] nodes = inCA.getNodes();
-                int nv = CellType.getType(j).getNVertices();
-                for (int k = 0; k < inCA.getNCells(); k++, iout++) {
-                    for (int l = 0; l < veclen; l++) {
-                        u[l] = 0;
-                        for (int p = 0; p < nv; p++) {
-                            int ip = nodes[k * nv + p];
-                            u[l] += in[veclen * ip + l];
-                        }
-                        u[l] = (int)Math.round(u[l] / (double)nv);
-                    }
-                    System.arraycopy(u, 0, out, veclen * iout, veclen);
-                }
-            }
-        return iout;
-    }
-    
-    private int makeCellSetCentersData(CellSet inCS, int veclen, short[] in, short[] out, int iout)
-    {
-        int[] u = new int[veclen];
-        short[] v = new short[veclen];
-        for (int j = 0; j < Cell.getNProperCellTypes(); j++)
-            if (inCS.getCellArray(CellType.getType(j)) != null) {
-                CellArray inCA = inCS.getCellArray(CellType.getType(j));
-                int[] nodes = inCA.getNodes();
-                int nv = CellType.getType(j).getNVertices();
-                for (int k = 0; k < inCA.getNCells(); k++, iout++) {
-                    for (int l = 0; l < veclen; l++) {
-                        u[l] = 0;
-                        for (int p = 0; p < nv; p++) {
-                            int ip = nodes[k * nv + p];
-                            u[l] += in[veclen * ip + l];
-                        }
-                        v[l] = (short)Math.round(u[l] / (double)nv);
-                    }
-                    System.arraycopy(v, 0, out, veclen * iout, veclen);
-                }
-            }
-        return iout;
-    }
-
-    private int makeCellSetCentersData(CellSet inCS, int veclen, byte[] in, byte[] out, int iout)
-    {
-        int[] u = new int[veclen];
-        byte[] v = new byte[veclen];
-        for (int j = 0; j < Cell.getNProperCellTypes(); j++)
-            if (inCS.getCellArray(CellType.getType(j)) != null) {
-                CellArray inCA = inCS.getCellArray(CellType.getType(j));
-                int[] nodes = inCA.getNodes();
-                int nv = CellType.getType(j).getNVertices();
-                for (int k = 0; k < inCA.getNCells(); k++, iout++) {
-                    for (int l = 0; l < veclen; l++) {
-                        u[l] = 0;
-                        for (int p = 0; p < nv; p++) {
-                            int ip = nodes[k * nv + p];
-                            u[l] += in[veclen * ip + l] & 0xff;
-                        }
-                        v[l] = (byte)((int)Math.round(u[l] / (double)nv) & 0xff);
-                    }
-                    System.arraycopy(v, 0, out, veclen * iout, veclen);
-                }
-            }
-        return iout;
-    }
-
     private void createOutField()
     {
         if (inField == null)
             return;
         int nNodes = 0;
         int[] nSetNodes = new int[inField.getNCellSets()];
-        for (int i = 0; i < nSetNodes.length; i++)
-            nSetNodes[i] = 0;
-        for (int i = 0; i < inField.getNCellSets(); i++) {
-            CellSet cs = inField.getCellSet(i);
-            for (int j = 0; j < Cell.getNProperCellTypes(); j++)
-                if (cs.getCellArray(CellType.getType(j)) != null) {
-                    nNodes += cs.getCellArray(CellType.getType(j)).getNCells();
-                    nSetNodes[i] += cs.getCellArray(CellType.getType(j)).getNCells();
+        Arrays.fill(nSetNodes, 0);
+        for (int iCellSet = 0; iCellSet < inField.getNCellSets(); iCellSet++) {
+            CellSet cs = inField.getCellSet(iCellSet);
+            for (int iCellArray = 0; iCellArray < Cell.getNProperCellTypes(); iCellArray++)
+                if (cs.getCellArray(CellType.getType(iCellArray)) != null) {
+                    nNodes += cs.getCellArray(CellType.getType(iCellArray)).getNCells();
+                    nSetNodes[iCellSet] += cs.getCellArray(CellType.getType(iCellArray)).getNCells();
                 }
         }
         outIrregularField = new IrregularField(nNodes);
 
-        float[] inCoords = inField.getCurrentCoords() == null ? null : inField.getCurrentCoords().getData();
+        float[] inCoords = inField.getCurrentCoords().getData();
         float[] coords = new float[3 * nNodes];
         float[] u = new float[3];
-        for (int i = 0, iout = 0; i < inField.getNCellSets(); i++) {
-            CellSet inCS = inField.getCellSet(i);
+        
+        for (int iCellSet = 0, iout = 0; iCellSet < inField.getNCellSets(); iCellSet++) {
+            CellSet inCS = inField.getCellSet(iCellSet);
             CellSet outCS = new CellSet(inCS.getName());
-            int[] outIndices = new int[nSetNodes[i]];
-            byte[] orientations = new byte[nSetNodes[i]];
-            int[] outNodes = new int[nSetNodes[i]];
-            for (int j = 0, csCell = 0, iCAout = 0; j < Cell.getNProperCellTypes(); j++)
-                if (inCS.getCellArray(CellType.getType(j)) != null) {
-                    CellArray inCA = inCS.getCellArray(CellType.getType(j));
+            int[] outIndices = new int[nSetNodes[iCellSet]];
+            int[] outNodes = new int[nSetNodes[iCellSet]];
+            for (int iCellArray = 0, csCell = 0; iCellArray < Cell.getNProperCellTypes(); iCellArray++)
+                if (inCS.getCellArray(CellType.getType(iCellArray)) != null) {
+                    CellArray inCA = inCS.getCellArray(CellType.getType(iCellArray));
                     int[] nodes = inCA.getNodes();
-                    int nv = CellType.getType(j).getNVertices();
+                    int nv = CellType.getType(iCellArray).getNVertices();
                     for (int k = 0; k < inCA.getNCells(); k++, iout++, csCell++) {
                         for (int l = 0; l < 3; l++) {
                             u[l] = 0;
@@ -235,72 +176,71 @@ public class CellCenters extends OutFieldVisualizationModule
                         }
                         System.arraycopy(u, 0, coords, 3 * iout, 3);
                         outNodes[csCell] = iout;
-                        orientations[csCell] = 1;
-                    }
-                    if (inCA.getDataIndices() != null) {
-                        int[] inIndices = inCA.getDataIndices();
-                        for (int k = 0; k < inCA.getNCells(); k++, iCAout++)
-                            outIndices[iCAout] = inIndices[k];
                     }
                 }
-            CellArray outCA = new CellArray(CellType.POINT, outNodes, orientations, outIndices);
+            CellArray outCA = new CellArray(CellType.POINT, outNodes, null, outIndices);
             outCS.setCellArray(outCA);
-            for (int j = 0; j < inCS.getNComponents(); j++)
-                outCS.addComponent(inCS.getComponent(j).cloneShallow());
-            if (inField.getNCellSets() == 1)
-                for (int j = 0; j < inCS.getNComponents(); j++)
-                    outIrregularField.addComponent(inCS.getComponent(j).cloneShallow());
             outIrregularField.addCellSet(outCS);
-        }        
+        }
         outIrregularField.setCurrentCoords(new FloatLargeArray(coords));
+        
+        for (int iCellSet = 0, kout = 0; iCellSet < inField.getNCellSets(); iCellSet++) {
+            CellSet inCS = inField.getCellSet(iCellSet);
+            for (int iData = 0, iout = kout; iData < inCS.getNComponents(); iData++) {
+                DataArray inDA = inCS.getComponent(iData);
+                String name = inDA.getName();
+                DataArrayType type = inDA.getType();
+                int vlen = inDA.getVectorLength();
+                int dataIndex = -1;
+                for (int k = 0; k < outIrregularField.getNComponents(); k++) {
+                    if (name.equals(outIrregularField.getComponent(k).getName())) {
+                        if (type == outIrregularField.getComponent(k).getType() &&
+                            vlen == outIrregularField.getComponent(k).getVectorLength()) {
+                            dataIndex = k;
+                            break;
+                        }
+                        else {
+                            dataIndex = -2;
+                            break;
+                        }
+                    }
+                }
+                LargeArray in  = inDA.getRawArray();
+                LargeArray out = dataIndex >= 0 ? outIrregularField.getComponent(dataIndex).getRawArray() : 
+                                                  LargeArrayUtils.create(in.getType(), vlen * nNodes, true);
+                for (int iCellArray = 0; iCellArray < Cell.getNProperCellTypes(); iCellArray++) {
+                    CellArray inCA = inCS.getCellArray(CellType.getType(iCellArray));
+                    if (inCA != null && inCA.getDataIndices() != null) {
+                        int[] inIndices = inCA.getDataIndices();
+                        for (int k = 0; k < inIndices.length; k++, iout++) 
+                            try {
+                                LargeArrayUtils.arraycopy(in, inIndices[k] * vlen, out, iout * vlen, vlen);
+                            } catch (Exception e) {
+                                System.out.println("");
+                            }
+                    }
+                    else if (inCA != null)
+                        iout += inCA.getNCells();
+                }
+                if (dataIndex < 0)
+                     outIrregularField.addComponent(DataArray.create(out, vlen, inDA.getName() + "_" + iCellSet + "." + iData));
+            }
+            for (CellArray inCA : inCS.getCellArrays()) 
+                kout += inCA.getNCells();
+        }
         for (int iData = 0; iData < inField.getNComponents(); iData++) {
             DataArray inDA = inField.getComponent(iData);
             if (inDA.isNumeric()) {
                 int vl = inDA.getVectorLength();
                 String name = inDA.getName();
-                switch (inDA.getType()) {
-                case FIELD_DATA_BYTE:
-                    byte[] outBA = new byte[nNodes * vl];
-                    for (int iSet = 0, iout = 0; iSet < inField.getNCellSets(); iSet++) {
-                        CellSet inCS = inField.getCellSet(iSet);
-                        iout = makeCellSetCentersData(inCS, vl, (byte[])inDA.getRawArray().getData(), outBA, iout);
-                    }
-                    outIrregularField.addComponent(DataArray.create(new UnsignedByteLargeArray(outBA), vl, name));
-                    break;
-                case FIELD_DATA_SHORT:
-                    short[] outSA = new short[nNodes * vl];
-                    for (int iSet = 0, iout = 0; iSet < inField.getNCellSets(); iSet++) {
-                        CellSet inCS = inField.getCellSet(iSet);
-                        iout = makeCellSetCentersData(inCS, vl, (short[])inDA.getRawArray().getData(), outSA, iout);
-                    }
-                    outIrregularField.addComponent(DataArray.create(new ShortLargeArray(outSA), vl, name));
-                    break;
-                case FIELD_DATA_INT:
-                    int[] outIA = new int[nNodes * vl];
-                    for (int iSet = 0, iout = 0; iSet < inField.getNCellSets(); iSet++) {
-                        CellSet inCS = inField.getCellSet(iSet);
-                        iout = makeCellSetCentersData(inCS, vl, (int[])inDA.getRawArray().getData(), outIA, iout);
-                    }
-                    outIrregularField.addComponent(DataArray.create(new IntLargeArray(outIA), vl, name));
-                    break;
-                case FIELD_DATA_FLOAT:
-                    float[] outFA = new float[nNodes * vl];
-                    for (int iSet = 0, iout = 0; iSet < inField.getNCellSets(); iSet++) {
-                        CellSet inCS = inField.getCellSet(iSet);
-                        iout = makeCellSetCentersData(inCS, vl, (float[])inDA.getRawArray().getData(), outFA, iout);
-                    }
-                    outIrregularField.addComponent(DataArray.create(new FloatLargeArray(outFA), vl, name));
-                    break;
-                case FIELD_DATA_DOUBLE:
-                    double[] outDA = new double[nNodes * vl];
-                    for (int iSet = 0, iout = 0; iSet < inField.getNCellSets(); iSet++) {
-                        CellSet inCS = inField.getCellSet(iSet);
-                        iout = makeCellSetCentersData(inCS, vl, (double[])inDA.getRawArray().getData(), outDA, iout);
-                    }
-                    outIrregularField.addComponent(DataArray.create(new DoubleLargeArray(outDA), vl, name));
-                    break;
-                }
+                boolean round = inDA.getType() == FIELD_DATA_BYTE || inDA.getType() == FIELD_DATA_SHORT ||
+                                inDA.getType() == FIELD_DATA_INT  || inDA.getType() == FIELD_DATA_LONG;
+                LargeArray in  = inDA.getRawArray();
+                LargeArray out = LargeArrayUtils.create(in.getType(), nNodes * vl);
+                for (int iSet = 0, iout = 0; iSet < inField.getNCellSets(); iSet++) 
+                    iout = makeCellSetCentersData(inField.getCellSet(iSet), vl, in, out, iout, round);
             }
+        
         }
     }
 
