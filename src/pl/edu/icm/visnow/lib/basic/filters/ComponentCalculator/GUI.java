@@ -319,9 +319,11 @@ public class GUI extends javax.swing.JPanel
             componentTableModel.addRow(new Object[]{coordNames[i], 1, coordNames[i]});
         for (int i = 0; i < componentNames.length; i++)
             componentTableModel.addRow(new Object[]{componentNames[i], componentVecLens[i], componentAliases[i]});
-        Dimension preferred = new Dimension(200, componentTable.getRowHeight() * (1 + componentTable.getRowCount()) + 50);
+        Dimension preferred = new Dimension(200, Math.min(400, componentTable.getRowHeight() * (1 + componentTable.getRowCount()) + 70));
+        calculatorPanel.setMinimumSize(preferred);
         calculatorPanel.setPreferredSize(preferred);
         calculatorPanel.setSize(preferred);
+        calculatorPanel.setVisible(true);
         tableActive = true;
     }
 
@@ -539,7 +541,7 @@ public class GUI extends javax.swing.JPanel
         calculatorPanel.setPreferredSize(new java.awt.Dimension(50, 50));
         calculatorPanel.setLayout(new java.awt.GridBagLayout());
 
-        calculatorLabel.setText("variables (click to insert name):");
+        calculatorLabel.setText("<html>variables <p>(click to insert name to formula):</html>");
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
