@@ -164,7 +164,7 @@ public class GlyphsObject extends DataMappedGeometryObject
     {
         nGlyphs = 0;
         glyphDataArray = inField.getComponent(params.getComponent());
-        if (glyphDataArray == null || (glyphDataArray.getVectorLength() != 3 && glyphDataArray.getVectorLength() != 1))
+        if (glyphDataArray == null)
             return;
         thr = params.getThr();
         thresholdDataArray = null;
