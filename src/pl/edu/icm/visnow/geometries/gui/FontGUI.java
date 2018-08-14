@@ -42,12 +42,11 @@ import javax.swing.JFrame;
 import javax.swing.WindowConstants;
 import pl.edu.icm.visnow.datamaps.ColorMapManager;
 import pl.edu.icm.visnow.engine.core.ParameterProxy;
-import pl.edu.icm.visnow.engine.core.Parameters;
 import pl.edu.icm.visnow.geometries.parameters.ComponentColorMap;
 import pl.edu.icm.visnow.geometries.parameters.FontParams;
 import static pl.edu.icm.visnow.geometries.parameters.FontParamsShared.*;
 import pl.edu.icm.visnow.gui.widgets.ColorEditor;
-import pl.edu.icm.visnow.gui.widgets.ExtendedSlider;
+import pl.edu.icm.visnow.gui.widgets.FloatSlider;
 import pl.edu.icm.visnow.system.main.VisNow;
 
 /**
@@ -114,7 +113,7 @@ public class FontGUI extends javax.swing.JPanel
         colorEditor = new pl.edu.icm.visnow.gui.widgets.ColorEditor();
         fontCombo = new pl.edu.icm.visnow.gui.widgets.FontComboBox();
         brightnessEditor = new pl.edu.icm.visnow.datamaps.RGBCorrectionEditor();
-        sizeSlider = new pl.edu.icm.visnow.gui.widgets.ExtendedSlider();
+        sizeSlider = new pl.edu.icm.visnow.gui.widgets.FloatSlider();
 
         setLayout(new java.awt.GridBagLayout());
 
@@ -243,21 +242,11 @@ public class FontGUI extends javax.swing.JPanel
         gridBagConstraints.insets = new java.awt.Insets(0, 10, 0, 0);
         add(brightnessEditor, gridBagConstraints);
 
-        sizeSlider.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "Size (in % of window height)", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Dialog", 0, 10))); // NOI18N
-        sizeSlider.setFieldType(pl.edu.icm.visnow.gui.components.NumericTextField.FieldType.FLOAT);
-        sizeSlider.setMax(3);
-        sizeSlider.setMin(0);
-        sizeSlider.setSubmitOnAdjusting(false);
-        sizeSlider.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener()
-        {
-            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
-            {
-                sizeSliderUserChangeAction(evt);
-            }
-            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
-            {
-            }
-        });
+        sizeSlider.setBorder(javax.swing.BorderFactory.createTitledBorder("font size in % of window width"));
+        sizeSlider.setMax(10.0F);
+        sizeSlider.setMin(0.5F);
+        sizeSlider.setShowingFields(false);
+        sizeSlider.setVal(1.5F);
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
         gridBagConstraints.gridy = 1;
@@ -315,11 +304,6 @@ public class FontGUI extends javax.swing.JPanel
 
     }//GEN-LAST:event_sizeSliderValueChangedAction
 
-    private void sizeSliderUserChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_sizeSliderUserChangeAction
-    {//GEN-HEADEREND:event_sizeSliderUserChangeAction
-        params.setSize((Float) sizeSlider.getValue() / 100);
-    }//GEN-LAST:event_sizeSliderUserChangeAction
-
     private void brightnessEditorUserAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_brightnessEditorUserAction
     {//GEN-HEADEREND:event_brightnessEditorUserAction
         brightnessMap.setFinalBrightness(brightnessEditor.getValue());
@@ -335,7 +319,7 @@ public class FontGUI extends javax.swing.JPanel
     private pl.edu.icm.visnow.gui.widgets.FontComboBox fontCombo;
     private javax.swing.JCheckBox italicBox;
     private javax.swing.JSlider qualitySlider;
-    private pl.edu.icm.visnow.gui.widgets.ExtendedSlider sizeSlider;
+    private pl.edu.icm.visnow.gui.widgets.FloatSlider sizeSlider;
     private pl.edu.icm.visnow.gui.widgets.MultistateButton typeButton;
     // End of variables declaration//GEN-END:variables
     public static void main(String[] args)
@@ -366,7 +350,7 @@ public class FontGUI extends javax.swing.JPanel
         qualitySlider.setValue(Math.round(precision));
         colorEditor.setColor(new Color(c));
         colorEditor.setBrightness(brightness);        
-        sizeSlider.setValue(size * 100);
+        sizeSlider.setVal(size * 100);
         fontCombo.setSelectedItem(name);
         italicBox.setSelected((fontType & 2) != 0);
         boldBox.setSelected((fontType & 1) != 0);
@@ -389,7 +373,7 @@ public class FontGUI extends javax.swing.JPanel
         return colorEditor;
     }
 
-    public ExtendedSlider getSizeSlider() {
+    public FloatSlider getSizeSlider() {
         return sizeSlider;
     }
     

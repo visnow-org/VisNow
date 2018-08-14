@@ -36,6 +36,7 @@
  obligated to do so.  If you do not wish to do so, delete this
  exception statement from your version. */
 //</editor-fold>
+
 package pl.edu.icm.visnow.lib.basic.mappers.TextGlyphs;
 
 import java.util.IllegalFormatException;
@@ -51,17 +52,17 @@ import pl.edu.icm.visnow.geometries.objects.DataMappedGeometryObject;
 import pl.edu.icm.visnow.geometries.objects.GeometryObject;
 import pl.edu.icm.visnow.geometries.objects.generics.OpenBranchGroup;
 import pl.edu.icm.visnow.geometries.parameters.FontParams;
-import pl.edu.icm.visnow.geometries.utils.Texts2D;
+import pl.edu.icm.visnow.geometries.textUtils.Texts2D;
 import pl.edu.icm.visnow.geometries.utils.Texts3D;
 import pl.edu.icm.visnow.geometries.utils.transform.LocalToWindow;
 import pl.edu.icm.visnow.geometries.viewer3d.Display3DPanel;
-import pl.edu.icm.visnow.lib.utils.geometry2D.CXYZString;
-import pl.edu.icm.visnow.system.main.VisNow;
-import pl.edu.icm.visnow.system.utils.usermessage.Level;
-import pl.edu.icm.visnow.system.utils.usermessage.UserMessage;
 import static org.apache.commons.math3.util.FastMath.*;
+import pl.edu.icm.jlargearrays.LargeArrayUtils;
+import pl.edu.icm.jlargearrays.ObjectLargeArray;
+import pl.edu.icm.jlargearrays.StringLargeArray;
 import pl.edu.icm.jscic.dataarrays.ComplexDataArray;
 import pl.edu.icm.jscic.dataarrays.ObjectDataArray;
+import pl.edu.icm.visnow.geometries.textUtils.TextGlyph2DParams;
 
 /**
  ** @author Krzysztof S. Nowinski, University of Warsaw ICM
@@ -71,9 +72,10 @@ public class GlyphsObject extends DataMappedGeometryObject
 
     private static final Logger LOGGER = Logger.getLogger(GlyphsObject.class);
 
-    private CXYZString[] glyphs = null;
+    private Texts2D textGlyphs;
     private Params params;
     private FontParams fontParams;
+    private TextGlyph2DParams glyph2DParams;
     private Field inField = null;
     private OpenBranchGroup outGroup = null;
     private DataArray glyphDataArray, thresholdDataArray;
@@ -81,10 +83,9 @@ public class GlyphsObject extends DataMappedGeometryObject
     private float[] baseCoords = null;
     private long[] glyphIn = null;
     private int nGlyphs = 0;
-    private int fontSize = 12;
-    private TextGlyphs parent = null;
+    
+    private TextGlyphs parent;
 
-    //TODO: this should be accessible by sth like params.getFormat().getDefaultValue() or parameters.getDefaultValue("format");
     private String defaultTextFormat;
 
     public GlyphsObject()
@@ -92,6 +93,11 @@ public class GlyphsObject extends DataMappedGeometryObject
         name = "text glyphs";
     }
 
+    public void setParent(TextGlyphs parent)
+    {
+        this.parent = parent;
+    }
+    
     private boolean isValid(long i)
     {
         double d = 0, t = 0;
@@ -112,16 +118,9 @@ public class GlyphsObject extends DataMappedGeometryObject
     @Override
     public void drawLocal2D(J3DGraphics2D vGraphics, LocalToWindow ltw, int width, int height)
     {
-        if (ltw == null || params == null)
+        if (ltw == null || params == null || params.getFontParams().isThreeDimensional())
             return;
-        if (glyphs != null) {
-            for (int i = 0; i < glyphs.length; i++) {
-                if (glyphs[i] != null) {
-                    glyphs[i].update(ltw);
-                    glyphs[i].draw(vGraphics, width, height);
-                }
-            }
-        }
+        textGlyphs.draw(vGraphics, ltw, width, height);
     }
 
     private void updateCoords()
@@ -233,7 +232,7 @@ public class GlyphsObject extends DataMappedGeometryObject
         }
         if (nGlyphs > 10000)
         {
-            VisNow.get().userMessageSend(parent, "object size", "Could not render " + nGlyphs + " text glyphs", Level.WARNING);
+//            VisNow.get().userMessageSend(parent, "object size", "Could not render " + nGlyphs + " text glyphs", Level.WARNING);
             nGlyphs = -1;
             return;
         }
@@ -250,36 +249,37 @@ public class GlyphsObject extends DataMappedGeometryObject
         fontParams.createFontMetrics(localToWindow,
                                      getCurrentViewer().getWidth(),
                                      getCurrentViewer().getHeight());
-        fontSize = fontParams.getFontSize();
         glyphDataArray = inField.getComponent(params.getComponent());
         if (glyphDataArray == null || nGlyphs < 1)
             return;
+        int vlen = glyphDataArray.getVectorLength();
         String format = params.getFormat();
         if (outGroup != null)
             outGroup.detach();
         outGroup = null;
-        String[] texts = new String[nGlyphs];
+        String[][] texts = new String[nGlyphs][];
         switch (glyphDataArray.getType()) {
         case FIELD_DATA_STRING:
             {
-                String[] sData = ((StringDataArray) glyphDataArray).getRawArray().getData();
-                if (sData == null)
-                    return;
-                for (int i = 0; i < texts.length; i++)
-                    texts[i] = sData[(int) glyphIn[i]];
+                StringLargeArray sData = ((StringDataArray)glyphDataArray).getRawArray();
+                for (int i = 0; i < texts.length; i++) {
+                    texts[i] = new String[vlen];
+                    LargeArrayUtils.arraycopy(sData, vlen * glyphIn[i], texts[i], 0, vlen);
+                }
                 break;
             }
         case FIELD_DATA_OBJECT:
             {
-                Object[] sData = ((ObjectDataArray) glyphDataArray).getRawArray().getData();
-                if (sData == null)
-                    return;
-                for (int i = 0; i < texts.length; i++)
-                    texts[i] = sData[(int) glyphIn[i]].toString();
+                ObjectLargeArray sData = ((ObjectDataArray)glyphDataArray).getRawArray();
+                for (int i = 0; i < texts.length; i++) {
+                    texts[i] = new String[vlen];
+                    for (int j = 0; j < vlen; j++) 
+                        texts[i][j] = sData.get(glyphIn[i]).toString();
+                }
                 break;
             }
         default:
-            texts = new String[nGlyphs];
+            texts = new String[nGlyphs][1];
             format = format.trim();
             float[] fData;
             float[][] cData;
@@ -301,7 +301,7 @@ public class GlyphsObject extends DataMappedGeometryObject
                             }
                             if (cData.length > 1)
                                 b.append("]");
-                            texts[i] = b.toString();
+                            texts[i][0] = b.toString();
                         }
                         else{
                             StringBuilder b = new StringBuilder();
@@ -314,7 +314,7 @@ public class GlyphsObject extends DataMappedGeometryObject
                             }
                             if (cData.length > 1)
                                 b.append("]");
-                            texts[i] = b.toString();
+                            texts[i][0] = b.toString();
                         }
                     }
                     else {
@@ -330,7 +330,7 @@ public class GlyphsObject extends DataMappedGeometryObject
                             }
                             if (fData.length > 1)
                                 b.append("]");
-                            texts[i] = b.toString();
+                            texts[i][0] = b.toString();
                         }
                         else{
                             StringBuilder b = new StringBuilder();
@@ -343,35 +343,33 @@ public class GlyphsObject extends DataMappedGeometryObject
                             }
                             if (fData.length > 1)
                                 b.append("]");
-                            texts[i] = b.toString();
+                            texts[i] [0]= b.toString();
                         }
                     }
                 }
             } catch (IllegalFormatException ex) { //if incorrect format then drop to default format
-                //TODO: how to resolve problem with no access to current application? Maybe some VisNow.getCurrentApplication()
-                VisNow.get().userMessageSend(new UserMessage("", "text glyphs", "Incorrect text format", "Specified format is incorrect: " + format + "<br>" + "Dropped to default one: " + defaultTextFormat, Level.WARNING));
                 for (int i = 0; i < texts.length; i++)
-                    texts[i] = String.format(defaultTextFormat, glyphDataArray.getFloatElement(glyphIn[i])[0]);
+                    texts[i][0] = String.format(defaultTextFormat, glyphDataArray.getFloatElement(glyphIn[i])[0]);
             }   break;
         }
         if (fontParams.isThreeDimensional()) {
-            glyphs = null;
-            outGroup = new Texts3D(baseCoords, texts, fontParams);
+            String[] txts = new String[texts.length];
+            for (int i = 0; i < txts.length; i++) 
+                if (texts[i] != null && texts[i].length > 0)
+                    txts[i] = texts[i][0];
+                else
+                    txts[i] = " ";
+            outGroup = new Texts3D(baseCoords, txts, fontParams);
             addNode(outGroup);
             setExtents(inField.getPreferredExtents());
         } else {
-            Texts2D texts2D = new Texts2D(baseCoords, texts, fontParams);
-            glyphs = texts2D.getGlyphs();
+            textGlyphs = new Texts2D(baseCoords, texts, fontParams, glyph2DParams);
             geometryObj.getCurrentViewer().refresh();
         }
     }
 
-    public void setParent(TextGlyphs parent)
-    {
-        this.parent = parent;
-    }
 
-    public void update(Field inField, Params params)
+    public void update(Field inField, Params params, TextGlyph2DParams glyph2DParams)
     {
         if (inField == null || params == null)
             return;
@@ -380,6 +378,7 @@ public class GlyphsObject extends DataMappedGeometryObject
         if (defaultTextFormat == null)
             defaultTextFormat = params.getFormat();
         fontParams = params.getFontParams();
+        this.glyph2DParams = glyph2DParams;
         if (params.getChange() == Params.COUNT_CHANGED)
             prepareGlyphCount();
         if (nGlyphs < 1)

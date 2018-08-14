@@ -41,12 +41,14 @@ import java.util.Hashtable;
 import javax.swing.JLabel;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
+import javax.swing.plaf.basic.BasicMenuUI;
 import pl.edu.icm.jscic.Field;
 import pl.edu.icm.jscic.RegularField;
 import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.jscic.dataarrays.DataArrayType;
 import static pl.edu.icm.jscic.dataarrays.DataArrayType.*;
 import pl.edu.icm.visnow.geometries.parameters.DataMappingParams;
+import pl.edu.icm.visnow.geometries.textUtils.TextGlyph2DParams;
 
 /**
  *
@@ -56,6 +58,7 @@ public class GUI extends javax.swing.JPanel
 {
 
     private Params params = new Params();
+    private TextGlyph2DParams params2D;
     private Field inField = null;
     private Hashtable<Integer, JLabel> downLabels = new Hashtable<Integer, JLabel>();
     private int[] down
@@ -103,6 +106,7 @@ public class GUI extends javax.swing.JPanel
         thrSlider = new pl.edu.icm.visnow.gui.widgets.FloatSlider();
         filler1 = new javax.swing.Box.Filler(new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 32767));
         cropUI = new pl.edu.icm.visnow.lib.gui.cropUI.CropUI();
+        text2DGUI = new pl.edu.icm.visnow.geometries.textUtils.Text2DGUI();
 
         setLayout(new java.awt.GridBagLayout());
 
@@ -149,7 +153,6 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
         add(jPanel5, gridBagConstraints);
 
-        jLabel1.setFont(new java.awt.Font("Dialog", 0, 12)); // NOI18N
         jLabel1.setText("number format");
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
@@ -208,7 +211,8 @@ public class GUI extends javax.swing.JPanel
         add(thrSlider, gridBagConstraints);
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 9;
+        gridBagConstraints.gridy = 10;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
         gridBagConstraints.weighty = 1.0;
         add(filler1, gridBagConstraints);
 
@@ -227,6 +231,12 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
         gridBagConstraints.weightx = 1.0;
         add(cropUI, gridBagConstraints);
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 9;
+        gridBagConstraints.gridwidth = 2;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        add(text2DGUI, gridBagConstraints);
     }// </editor-fold>//GEN-END:initComponents
 
     /**
@@ -248,6 +258,14 @@ public class GUI extends javax.swing.JPanel
         thrComponentSelector.setScalarComponentsOnly(true);
         thrComponentSelector.setTitle("glyph threshold component");
         fontGUI.setInitType(true);
+        params.getFontParams().addChangeListener(new ChangeListener()
+        {
+            @Override
+            public void stateChanged(ChangeEvent e)
+            {
+                text2DGUI.setVisible(!params.getFontParams().isThreeDimensional());
+            }
+        });
         regularFieldDownsizeUI.addChangeListener(new ChangeListener()
         {
             @Override
@@ -386,6 +404,12 @@ public class GUI extends javax.swing.JPanel
         fontGUI.setParams(params.getFontParams());
     }
 
+    public void setGlyph2DParams(TextGlyph2DParams params)
+    {
+        params2D = params;
+        text2DGUI.setParams(params2D);
+    }
+    
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private pl.edu.icm.visnow.lib.gui.cropUI.CropUI cropUI;
     private javax.swing.JSlider downsizeSlider;
@@ -396,6 +420,7 @@ public class GUI extends javax.swing.JPanel
     private javax.swing.JPanel jPanel5;
     private pl.edu.icm.visnow.lib.gui.DataComponentSelector mapComboBox;
     private pl.edu.icm.visnow.lib.gui.DownsizeUI regularFieldDownsizeUI;
+    private pl.edu.icm.visnow.geometries.textUtils.Text2DGUI text2DGUI;
     private pl.edu.icm.visnow.lib.gui.DataComponentSelector thrComponentSelector;
     private pl.edu.icm.visnow.gui.widgets.FloatSlider thrSlider;
     // End of variables declaration//GEN-END:variables

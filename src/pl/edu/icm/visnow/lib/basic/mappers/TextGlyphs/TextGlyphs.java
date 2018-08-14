@@ -45,6 +45,7 @@ import javax.swing.event.ChangeListener;
 import pl.edu.icm.jscic.Field;
 import pl.edu.icm.visnow.engine.core.InputEgg;
 import pl.edu.icm.visnow.engine.core.OutputEgg;
+import pl.edu.icm.visnow.geometries.textUtils.TextGlyph2DParams;
 import pl.edu.icm.visnow.lib.templates.visualization.modules.VisualizationModule;
 import pl.edu.icm.visnow.lib.types.VNField;
 import pl.edu.icm.visnow.lib.types.VNGeometryObject;
@@ -65,6 +66,7 @@ public class TextGlyphs extends VisualizationModule //implements RenderWindowLis
     public static OutputEgg[] outputEggs = null;
     private GUI ui = null;
     private Params params;
+    private TextGlyph2DParams glyph2DParams = new TextGlyph2DParams();
     private Field inField = null;
     private boolean fromIn = false;
     private GlyphsObject glyphObj = new GlyphsObject();
@@ -72,13 +74,22 @@ public class TextGlyphs extends VisualizationModule //implements RenderWindowLis
     public TextGlyphs()
     {
         parameters = params = new Params();
+        glyph2DParams.addChangeListener(new ChangeListener()
+        {
+            @Override
+            public void stateChanged(ChangeEvent evt)
+            {
+                if (inField != null && !fromIn)
+                    glyphObj.update(inField, params, glyph2DParams);
+            }
+        });
         params.addChangeListener(new ChangeListener()
         {
             @Override
             public void stateChanged(ChangeEvent evt)
             {
                 if (inField != null && !fromIn)
-                    glyphObj.update(inField, params);
+                    glyphObj.update(inField, params, glyph2DParams);
             }
         });
         glyphObj.setParent(this);
@@ -89,6 +100,7 @@ public class TextGlyphs extends VisualizationModule //implements RenderWindowLis
             {
                 ui = new GUI();
                 ui.setParams(params);
+                ui.setGlyph2DParams(glyph2DParams);
                 setPanel(ui);
             }
         });
@@ -118,8 +130,10 @@ public class TextGlyphs extends VisualizationModule //implements RenderWindowLis
             params.setActive(true);
             fromIn = false;
         }
-        if (inField == null || params.getComponent() == null || inField.getComponent(params.getComponent()) == null)
+        if (inField == null || 
+            params.getComponent() == null || 
+            inField.getComponent(params.getComponent()) == null)
             return;
-        glyphObj.update(inField, params);
+        glyphObj.update(inField, params, glyph2DParams);
     }
 }
