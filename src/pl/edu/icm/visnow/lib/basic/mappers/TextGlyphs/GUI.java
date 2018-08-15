@@ -41,14 +41,12 @@ import java.util.Hashtable;
 import javax.swing.JLabel;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
-import javax.swing.plaf.basic.BasicMenuUI;
 import pl.edu.icm.jscic.Field;
 import pl.edu.icm.jscic.RegularField;
 import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.jscic.dataarrays.DataArrayType;
 import static pl.edu.icm.jscic.dataarrays.DataArrayType.*;
 import pl.edu.icm.visnow.geometries.parameters.DataMappingParams;
-import pl.edu.icm.visnow.geometries.textUtils.TextGlyph2DParams;
 
 /**
  *
@@ -58,7 +56,6 @@ public class GUI extends javax.swing.JPanel
 {
 
     private Params params = new Params();
-    private TextGlyph2DParams params2D;
     private Field inField = null;
     private Hashtable<Integer, JLabel> downLabels = new Hashtable<Integer, JLabel>();
     private int[] down
@@ -99,14 +96,13 @@ public class GUI extends javax.swing.JPanel
         jPanel5 = new javax.swing.JPanel();
         downsizeSlider = new javax.swing.JSlider();
         regularFieldDownsizeUI = new pl.edu.icm.visnow.lib.gui.DownsizeUI();
+        cropUI = new pl.edu.icm.visnow.lib.gui.cropUI.CropUI();
+        thrSlider = new pl.edu.icm.visnow.gui.widgets.FloatSlider();
+        thrComponentSelector = new pl.edu.icm.visnow.lib.gui.DataComponentSelector();
         jLabel1 = new javax.swing.JLabel();
         formatField = new javax.swing.JTextField();
         fontGUI = new pl.edu.icm.visnow.geometries.gui.FontGUI();
-        thrComponentSelector = new pl.edu.icm.visnow.lib.gui.DataComponentSelector();
-        thrSlider = new pl.edu.icm.visnow.gui.widgets.FloatSlider();
         filler1 = new javax.swing.Box.Filler(new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 32767));
-        cropUI = new pl.edu.icm.visnow.lib.gui.cropUI.CropUI();
-        text2DGUI = new pl.edu.icm.visnow.geometries.textUtils.Text2DGUI();
 
         setLayout(new java.awt.GridBagLayout());
 
@@ -153,12 +149,59 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
         add(jPanel5, gridBagConstraints);
 
+        cropUI.setBorder(javax.swing.BorderFactory.createEmptyBorder(1, 1, 1, 1));
+        cropUI.addChangeListener(new javax.swing.event.ChangeListener()
+        {
+            public void stateChanged(javax.swing.event.ChangeEvent evt)
+            {
+                cropUIStateChanged(evt);
+            }
+        });
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 2;
+        gridBagConstraints.gridwidth = 2;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
+        gridBagConstraints.weightx = 1.0;
+        add(cropUI, gridBagConstraints);
+
+        thrSlider.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "threshold", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Dialog", 0, 10))); // NOI18N
+        thrSlider.addChangeListener(new javax.swing.event.ChangeListener()
+        {
+            public void stateChanged(javax.swing.event.ChangeEvent evt)
+            {
+                thrSliderStateChanged(evt);
+            }
+        });
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 4;
+        gridBagConstraints.gridwidth = 2;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
+        gridBagConstraints.insets = new java.awt.Insets(0, 3, 0, 3);
+        add(thrSlider, gridBagConstraints);
+
+        thrComponentSelector.addChangeListener(new javax.swing.event.ChangeListener()
+        {
+            public void stateChanged(javax.swing.event.ChangeEvent evt)
+            {
+                thrComponentSelectorStateChanged(evt);
+            }
+        });
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 3;
+        gridBagConstraints.gridwidth = 2;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        add(thrComponentSelector, gridBagConstraints);
+
         jLabel1.setText("number format");
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
         gridBagConstraints.gridy = 5;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         gridBagConstraints.weightx = 1.0;
+        gridBagConstraints.insets = new java.awt.Insets(0, 9, 0, 0);
         add(jLabel1, gridBagConstraints);
 
         formatField.addActionListener(new java.awt.event.ActionListener()
@@ -173,70 +216,21 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.gridy = 5;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         gridBagConstraints.weightx = 1.0;
+        gridBagConstraints.insets = new java.awt.Insets(0, 0, 0, 3);
         add(formatField, gridBagConstraints);
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 7;
-        gridBagConstraints.gridwidth = 2;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        add(fontGUI, gridBagConstraints);
-
-        thrComponentSelector.addChangeListener(new javax.swing.event.ChangeListener()
-        {
-            public void stateChanged(javax.swing.event.ChangeEvent evt)
-            {
-                thrComponentSelectorStateChanged(evt);
-            }
-        });
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
         gridBagConstraints.gridy = 6;
         gridBagConstraints.gridwidth = 2;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        add(thrComponentSelector, gridBagConstraints);
-
-        thrSlider.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "threshold", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Dialog", 0, 10))); // NOI18N
-        thrSlider.addChangeListener(new javax.swing.event.ChangeListener()
-        {
-            public void stateChanged(javax.swing.event.ChangeEvent evt)
-            {
-                thrSliderStateChanged(evt);
-            }
-        });
+        gridBagConstraints.insets = new java.awt.Insets(3, 3, 3, 3);
+        add(fontGUI, gridBagConstraints);
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 8;
-        gridBagConstraints.gridwidth = 2;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
-        add(thrSlider, gridBagConstraints);
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 10;
+        gridBagConstraints.gridy = 7;
         gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
         gridBagConstraints.weighty = 1.0;
         add(filler1, gridBagConstraints);
-
-        cropUI.setBorder(javax.swing.BorderFactory.createEmptyBorder(1, 1, 1, 1));
-        cropUI.addChangeListener(new javax.swing.event.ChangeListener()
-        {
-            public void stateChanged(javax.swing.event.ChangeEvent evt)
-            {
-                cropUIStateChanged(evt);
-            }
-        });
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 3;
-        gridBagConstraints.gridwidth = 2;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
-        gridBagConstraints.weightx = 1.0;
-        add(cropUI, gridBagConstraints);
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 9;
-        gridBagConstraints.gridwidth = 2;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        add(text2DGUI, gridBagConstraints);
     }// </editor-fold>//GEN-END:initComponents
 
     /**
@@ -258,14 +252,6 @@ public class GUI extends javax.swing.JPanel
         thrComponentSelector.setScalarComponentsOnly(true);
         thrComponentSelector.setTitle("glyph threshold component");
         fontGUI.setInitType(true);
-        params.getFontParams().addChangeListener(new ChangeListener()
-        {
-            @Override
-            public void stateChanged(ChangeEvent e)
-            {
-                text2DGUI.setVisible(!params.getFontParams().isThreeDimensional());
-            }
-        });
         regularFieldDownsizeUI.addChangeListener(new ChangeListener()
         {
             @Override
@@ -379,7 +365,7 @@ public class GUI extends javax.swing.JPanel
                 int d = ((int) newInField.getNNodes() + 99) / 100;
                 params.setDownsize(d);
                 for (int i = 0; i < down.length; i++)
-                    if (down[i] > d) {
+                    if (down[i] >= d) {
                         downsizeSlider.setValue(i);
                         break;
                     }
@@ -404,11 +390,6 @@ public class GUI extends javax.swing.JPanel
         fontGUI.setParams(params.getFontParams());
     }
 
-    public void setGlyph2DParams(TextGlyph2DParams params)
-    {
-        params2D = params;
-        text2DGUI.setParams(params2D);
-    }
     
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private pl.edu.icm.visnow.lib.gui.cropUI.CropUI cropUI;
@@ -420,7 +401,6 @@ public class GUI extends javax.swing.JPanel
     private javax.swing.JPanel jPanel5;
     private pl.edu.icm.visnow.lib.gui.DataComponentSelector mapComboBox;
     private pl.edu.icm.visnow.lib.gui.DownsizeUI regularFieldDownsizeUI;
-    private pl.edu.icm.visnow.geometries.textUtils.Text2DGUI text2DGUI;
     private pl.edu.icm.visnow.lib.gui.DataComponentSelector thrComponentSelector;
     private pl.edu.icm.visnow.gui.widgets.FloatSlider thrSlider;
     // End of variables declaration//GEN-END:variables

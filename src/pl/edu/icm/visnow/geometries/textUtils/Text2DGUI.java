@@ -40,8 +40,9 @@
 package pl.edu.icm.visnow.geometries.textUtils;
 
 import javax.swing.DefaultComboBoxModel;
-import pl.edu.icm.visnow.geometries.textUtils.TextGlyph2DParams.Decoration;
-import pl.edu.icm.visnow.geometries.textUtils.TextGlyph2DParams.Position;
+import pl.edu.icm.visnow.geometries.parameters.FontParams;
+import pl.edu.icm.visnow.geometries.parameters.FontParams.Decoration;
+import pl.edu.icm.visnow.geometries.parameters.FontParams.Position;
 
 /**
  *
@@ -51,7 +52,7 @@ import pl.edu.icm.visnow.geometries.textUtils.TextGlyph2DParams.Position;
 public class Text2DGUI extends javax.swing.JPanel
 {
     
-    private TextGlyph2DParams params;
+    private FontParams params;
 
     /**
      * Creates new form Text2DGUI
@@ -75,53 +76,24 @@ public class Text2DGUI extends javax.swing.JPanel
     {
         java.awt.GridBagConstraints gridBagConstraints;
 
-        positionCombo = new javax.swing.JComboBox<>();
-        decorationCombo = new javax.swing.JComboBox<>();
         shiftSlider = new pl.edu.icm.visnow.gui.widgets.FloatSlider();
         opacitySlider = new pl.edu.icm.visnow.gui.widgets.FloatSlider();
-        fgColorEditor = new pl.edu.icm.visnow.gui.widgets.ColorEditor();
-        bgColorEditor = new pl.edu.icm.visnow.gui.widgets.ColorEditor();
         filler1 = new javax.swing.Box.Filler(new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 32767));
-        jLabel1 = new javax.swing.JLabel();
-        jLabel2 = new javax.swing.JLabel();
-        jLabel3 = new javax.swing.JLabel();
+        jPanel1 = new javax.swing.JPanel();
         jLabel4 = new javax.swing.JLabel();
+        bgColorEditor = new pl.edu.icm.visnow.gui.widgets.ColorEditor();
+        jPanel2 = new javax.swing.JPanel();
+        jLabel1 = new javax.swing.JLabel();
+        positionCombo = new javax.swing.JComboBox<>();
+        jLabel2 = new javax.swing.JLabel();
+        decorationCombo = new javax.swing.JComboBox<>();
 
         setLayout(new java.awt.GridBagLayout());
-
-        positionCombo.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Item 1", "Item 2", "Item 3", "Item 4" }));
-        positionCombo.addItemListener(new java.awt.event.ItemListener()
-        {
-            public void itemStateChanged(java.awt.event.ItemEvent evt)
-            {
-                positionComboItemStateChanged(evt);
-            }
-        });
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 1;
-        gridBagConstraints.gridy = 0;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        add(positionCombo, gridBagConstraints);
-
-        decorationCombo.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Item 1", "Item 2", "Item 3", "Item 4" }));
-        decorationCombo.addItemListener(new java.awt.event.ItemListener()
-        {
-            public void itemStateChanged(java.awt.event.ItemEvent evt)
-            {
-                decorationComboItemStateChanged(evt);
-            }
-        });
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 1;
-        gridBagConstraints.gridy = 1;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        gridBagConstraints.insets = new java.awt.Insets(6, 0, 6, 0);
-        add(decorationCombo, gridBagConstraints);
 
         shiftSlider.setBorder(javax.swing.BorderFactory.createTitledBorder("shift from anchor point"));
         shiftSlider.setMax(3.0F);
         shiftSlider.setShowingFields(false);
-        shiftSlider.setVal(0.0F);
+        shiftSlider.setVal(1.0F);
         shiftSlider.addChangeListener(new javax.swing.event.ChangeListener()
         {
             public void stateChanged(javax.swing.event.ChangeEvent evt)
@@ -132,7 +104,6 @@ public class Text2DGUI extends javax.swing.JPanel
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
         gridBagConstraints.gridy = 2;
-        gridBagConstraints.gridwidth = 2;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         gridBagConstraints.weightx = 1.0;
         add(shiftSlider, gridBagConstraints);
@@ -149,23 +120,20 @@ public class Text2DGUI extends javax.swing.JPanel
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
         gridBagConstraints.gridy = 5;
-        gridBagConstraints.gridwidth = 2;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         gridBagConstraints.insets = new java.awt.Insets(4, 0, 4, 0);
         add(opacitySlider, gridBagConstraints);
-
-        fgColorEditor.addChangeListener(new javax.swing.event.ChangeListener()
-        {
-            public void stateChanged(javax.swing.event.ChangeEvent evt)
-            {
-                fgColorEditorStateChanged(evt);
-            }
-        });
         gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 1;
-        gridBagConstraints.gridy = 3;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        add(fgColorEditor, gridBagConstraints);
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 6;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.VERTICAL;
+        gridBagConstraints.weighty = 0.6;
+        add(filler1, gridBagConstraints);
+
+        jPanel1.setLayout(new java.awt.GridLayout());
+
+        jLabel4.setText("background");
+        jPanel1.add(jLabel4);
 
         bgColorEditor.addChangeListener(new javax.swing.event.ChangeListener()
         {
@@ -174,50 +142,47 @@ public class Text2DGUI extends javax.swing.JPanel
                 bgColorEditorStateChanged(evt);
             }
         });
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 1;
-        gridBagConstraints.gridy = 4;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        gridBagConstraints.insets = new java.awt.Insets(5, 0, 0, 0);
-        add(bgColorEditor, gridBagConstraints);
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 6;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.VERTICAL;
-        gridBagConstraints.weighty = 0.6;
-        add(filler1, gridBagConstraints);
+        jPanel1.add(bgColorEditor);
 
-        jLabel1.setText("position");
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 0;
-        gridBagConstraints.anchor = java.awt.GridBagConstraints.LINE_START;
-        gridBagConstraints.insets = new java.awt.Insets(0, 9, 0, 0);
-        add(jLabel1, gridBagConstraints);
-
-        jLabel2.setText("decoration");
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 1;
-        gridBagConstraints.anchor = java.awt.GridBagConstraints.LINE_START;
-        gridBagConstraints.insets = new java.awt.Insets(0, 9, 0, 0);
-        add(jLabel2, gridBagConstraints);
-
-        jLabel3.setText("foreground");
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
         gridBagConstraints.gridy = 3;
-        gridBagConstraints.anchor = java.awt.GridBagConstraints.LINE_START;
-        gridBagConstraints.insets = new java.awt.Insets(0, 7, 0, 7);
-        add(jLabel3, gridBagConstraints);
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        add(jPanel1, gridBagConstraints);
 
-        jLabel4.setText("background");
+        jPanel2.setLayout(new java.awt.GridLayout(2, 0));
+
+        jLabel1.setHorizontalAlignment(javax.swing.SwingConstants.RIGHT);
+        jLabel1.setText("position");
+        jPanel2.add(jLabel1);
+
+        positionCombo.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Item 1", "Item 2", "Item 3", "Item 4" }));
+        positionCombo.addItemListener(new java.awt.event.ItemListener()
+        {
+            public void itemStateChanged(java.awt.event.ItemEvent evt)
+            {
+                positionComboItemStateChanged(evt);
+            }
+        });
+        jPanel2.add(positionCombo);
+
+        jLabel2.setHorizontalAlignment(javax.swing.SwingConstants.RIGHT);
+        jLabel2.setText("decoration");
+        jPanel2.add(jLabel2);
+
+        decorationCombo.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Item 1", "Item 2", "Item 3", "Item 4" }));
+        decorationCombo.addItemListener(new java.awt.event.ItemListener()
+        {
+            public void itemStateChanged(java.awt.event.ItemEvent evt)
+            {
+                decorationComboItemStateChanged(evt);
+            }
+        });
+        jPanel2.add(decorationCombo);
+
         gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 4;
-        gridBagConstraints.anchor = java.awt.GridBagConstraints.LINE_START;
-        gridBagConstraints.insets = new java.awt.Insets(0, 8, 0, 8);
-        add(jLabel4, gridBagConstraints);
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        add(jPanel2, gridBagConstraints);
     }// </editor-fold>//GEN-END:initComponents
 
     private void positionComboItemStateChanged(java.awt.event.ItemEvent evt)//GEN-FIRST:event_positionComboItemStateChanged
@@ -244,19 +209,13 @@ public class Text2DGUI extends javax.swing.JPanel
             params.setOpacity(opacitySlider.getVal());
     }//GEN-LAST:event_opacitySliderStateChanged
 
-    private void fgColorEditorStateChanged(javax.swing.event.ChangeEvent evt)//GEN-FIRST:event_fgColorEditorStateChanged
-    {//GEN-HEADEREND:event_fgColorEditorStateChanged
-        if (params != null)
-            params.setFgColor(fgColorEditor.getColor());
-    }//GEN-LAST:event_fgColorEditorStateChanged
-
     private void bgColorEditorStateChanged(javax.swing.event.ChangeEvent evt)//GEN-FIRST:event_bgColorEditorStateChanged
     {//GEN-HEADEREND:event_bgColorEditorStateChanged
         if (params != null)
             params.setBgColor(bgColorEditor.getColor());
     }//GEN-LAST:event_bgColorEditorStateChanged
 
-    public void setParams(TextGlyph2DParams params)
+    public void setParams( FontParams params)
     {
         this.params = params;
     }
@@ -265,12 +224,12 @@ public class Text2DGUI extends javax.swing.JPanel
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private pl.edu.icm.visnow.gui.widgets.ColorEditor bgColorEditor;
     private javax.swing.JComboBox<String> decorationCombo;
-    private pl.edu.icm.visnow.gui.widgets.ColorEditor fgColorEditor;
     private javax.swing.Box.Filler filler1;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel2;
-    private javax.swing.JLabel jLabel3;
     private javax.swing.JLabel jLabel4;
+    private javax.swing.JPanel jPanel1;
+    private javax.swing.JPanel jPanel2;
     private pl.edu.icm.visnow.gui.widgets.FloatSlider opacitySlider;
     private javax.swing.JComboBox<String> positionCombo;
     private pl.edu.icm.visnow.gui.widgets.FloatSlider shiftSlider;

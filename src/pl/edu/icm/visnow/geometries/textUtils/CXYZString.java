@@ -42,9 +42,9 @@ package pl.edu.icm.visnow.geometries.textUtils;
 import java.awt.*;
 import javax.media.j3d.J3DGraphics2D;
 import pl.edu.icm.visnow.geometries.parameters.FontParams;
-import static pl.edu.icm.visnow.geometries.textUtils.TextGlyph2DParams.Decoration.*;
-import pl.edu.icm.visnow.geometries.textUtils.TextGlyph2DParams.Position;
-import static pl.edu.icm.visnow.geometries.textUtils.TextGlyph2DParams.Position.RADIAL;
+import pl.edu.icm.visnow.geometries.parameters.FontParams.Position;
+import static pl.edu.icm.visnow.geometries.parameters.FontParams.Position.*;
+import static pl.edu.icm.visnow.geometries.parameters.FontParams.Decoration.*;
 
 /**
  *
@@ -108,24 +108,28 @@ public class CXYZString
     /**
      *
      * @param vGraphics
+     * @param params
+     * @param fm
+     * @param width
+     * @param height
      */
-    public void draw(J3DGraphics2D vGraphics, int w, int h, TextGlyph2DParams params, Font ft, FontMetrics fm, int width, int height)
+    public void draw(J3DGraphics2D vGraphics, FontParams params, FontMetrics fm, int width, int height)
     {
         if (text == null || text.length == 0)
             return;
         String[][]texts = new String[text.length][];
         int effectiveTextsLength = 0;
         for (int i = 0; i < texts.length; i++) {
-            texts[i] = text[i].split("_;_");
-            for (int j = 0; j < texts[i].length; j++) 
-                if (!texts[i][j].isEmpty())
+            texts[i] = text[i].split("\\\\n");
+            for (String text1 : texts[i]) 
+                if (!text1.isEmpty()) 
                     effectiveTextsLength += 1;
         }
         String[] effectiveTexts = new String[effectiveTextsLength];
         for (int i = 0, k = 0; i < texts.length; i++)
-            for (int j = 0; j < texts[i].length; j++)
-                if (!texts[i][j].isEmpty()) {
-                    effectiveTexts[k] = texts[i][j];
+            for (String text1 : texts[i]) 
+                if (!text1.isEmpty()) {
+                    effectiveTexts[k] = text1;
                     k += 1;
                 }
         float depth = 1 - sCoords[2] / 2;
@@ -138,10 +142,10 @@ public class CXYZString
                 textW = k;
         }
         textW += 8;
-        int textH = effectiveTexts.length * (ft.getSize() + 1) + 8;
+        int textH = effectiveTexts.length * (params.getFontSize() + 1) + 8;
         float[] fc = new float[3];
         float[] bc = new float[3];
-        params.getFgColor().getRGBColorComponents(fc);
+        params.getColor().getRGBColorComponents(fc);
         params.getBgColor().getRGBColorComponents(bc);
         int anchorX = (int)sCoords[0], anchorY = (int)sCoords[1];
         int glyphX, glyphY;
@@ -154,35 +158,13 @@ public class CXYZString
             stemEndY = height - (int)(height / 2 - (anchorY - height / 2) * (1. + shift / 10));
         }
         else {
-            stemEndX = (int)(anchorX + effectivePosition.getxShift() * shift * ft.getSize());
-            stemEndY = (int)(anchorY - effectivePosition.getyShift() * shift * ft.getSize());
+            stemEndX = (int)(anchorX + effectivePosition.getxShift() * shift * params.getFontSize());
+            stemEndY = (int)(anchorY - effectivePosition.getyShift() * shift * params.getFontSize());
         }
-        glyphX = stemEndX;
-        glyphY = stemEndY + textH / 2;
-        switch (effectivePosition) {
-        case NW:
-        case W:
-        case SW:
-            glyphX -= textW;
-            break;
-        case N:
-        case S:
-            glyphX -= textW / 2;
-            break;
-        default:
-        }
-        switch (effectivePosition) {
-        case SE:
-        case S:
-        case SW:
-            glyphY += textH / 2;
-            break;
-        case NE:
-        case N:
-        case NW:
-            glyphY -= textH / 2;
-            break;
-        }
+        int glyphShiftX = params.getDecoration() == FRAME ? effectivePosition.getxFrameShift() - 1 : effectivePosition.getxEdgeShift() - 1;
+        int glyphShiftY = params.getDecoration() == FRAME ? effectivePosition.getyFrameShift() + 1 : effectivePosition.getyEdgeShift() + 1;
+        glyphX = stemEndX + textW * glyphShiftX / 2;
+        glyphY = stemEndY + textH * glyphShiftY/ 2;
         vGraphics.setColor(new Color(bc[0], bc[1], bc[2], params.getOpacity()));
         vGraphics.fillRect(glyphX, glyphY - textH, textW, textH);
         vGraphics.setColor(new Color(depth * fc[0] + (1 - depth) * bc[0], 
@@ -191,9 +173,6 @@ public class CXYZString
         switch (params.getDecoration()) {
         case FRAME:
             vGraphics.drawRect(glyphX, glyphY - textH, textW, textH);
-            break;
-        case BASELINE:
-            vGraphics.drawLine(glyphX, glyphY, glyphX + textW, glyphY);
             break;
         case EDGE:
             vGraphics.drawLine(glyphX, glyphY, glyphX + textW, glyphY);
@@ -204,7 +183,8 @@ public class CXYZString
         vGraphics.drawLine(anchorX, anchorY, stemEndX, stemEndY);
         
         for (int i = 0; i < effectiveTexts.length; i++) 
-            vGraphics.drawString(effectiveTexts[i], glyphX + 4, glyphY - 4);
+            vGraphics.drawString(effectiveTexts[i], glyphX + 4, glyphY - 4 - (params.getFontSize() + 1) * (effectiveTexts.length - 1 - i));
     }
+    
     
 }

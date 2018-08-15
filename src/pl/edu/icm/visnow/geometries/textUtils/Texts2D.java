@@ -57,13 +57,11 @@ public class Texts2D
     protected int[] indices;
     protected CXYZString[] glyphs = null;
     protected FontParams fontParams;
-    protected TextGlyph2DParams params;
     protected float relativeHeight = .01f;
 
-    public Texts2D(float[] textCoords, String[][] texts, FontParams fontParams, TextGlyph2DParams params)
+    public Texts2D(float[] textCoords, String[][] texts, FontParams fontParams)
     {
         this.fontParams = fontParams;
-        this.params = params;
         int nGlyphs = texts.length;
         Color textColor2d = fontParams.getColor();
         Font font = fontParams.getFont2D();
@@ -73,6 +71,11 @@ public class Texts2D
             System.arraycopy(textCoords, 3 * i, coords, 0, 3);
             glyphs[i] = new CXYZString(texts[i], textColor2d, coords, font, fontParams.getSize());
         }
+    }
+    
+    public void clear()
+    {
+        glyphs = new CXYZString[0];
     }
     
     public void update(LocalToWindow ltw)
@@ -97,16 +100,17 @@ public class Texts2D
     
     public void draw(J3DGraphics2D vGraphics, LocalToWindow ltw, int width, int height)
     {
+        if (glyphs == null || glyphs.length < 1)
+            return;
         update(ltw);
         Font f = vGraphics.getFont();
-        Font ft = new Font(vGraphics.getFont().getFontName(), 
-                           vGraphics.getFont().getStyle(), 
-                           (int) (height * relativeHeight));
+        Font ft = fontParams.getFont2D();
         vGraphics.setFont(ft);
         FontMetrics fm = vGraphics.getFontMetrics();
         for (int i = 0; i < indices.length; i++) {
             int k = indices[i];
-            glyphs[k].draw(vGraphics, width, height, params, ft, fm, width, height);
+            glyphs[k].draw(vGraphics, fontParams, fm, width, height);
         }
+        vGraphics.setFont(f);
     }
 }

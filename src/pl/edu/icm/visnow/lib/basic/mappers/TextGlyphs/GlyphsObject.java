@@ -62,7 +62,6 @@ import pl.edu.icm.jlargearrays.ObjectLargeArray;
 import pl.edu.icm.jlargearrays.StringLargeArray;
 import pl.edu.icm.jscic.dataarrays.ComplexDataArray;
 import pl.edu.icm.jscic.dataarrays.ObjectDataArray;
-import pl.edu.icm.visnow.geometries.textUtils.TextGlyph2DParams;
 
 /**
  ** @author Krzysztof S. Nowinski, University of Warsaw ICM
@@ -75,7 +74,6 @@ public class GlyphsObject extends DataMappedGeometryObject
     private Texts2D textGlyphs;
     private Params params;
     private FontParams fontParams;
-    private TextGlyph2DParams glyph2DParams;
     private Field inField = null;
     private OpenBranchGroup outGroup = null;
     private DataArray glyphDataArray, thresholdDataArray;
@@ -96,6 +94,14 @@ public class GlyphsObject extends DataMappedGeometryObject
     public void setParent(TextGlyphs parent)
     {
         this.parent = parent;
+    }
+    
+    public void clear()
+    {
+        if (textGlyphs != null)
+            textGlyphs.clear();
+        if (outGroup != null)
+            outGroup.removeAllChildren();
     }
     
     private boolean isValid(long i)
@@ -162,6 +168,8 @@ public class GlyphsObject extends DataMappedGeometryObject
     private void prepareGlyphCount()
     {
         nGlyphs = 0;
+        if (inField == null)
+            return;
         glyphDataArray = inField.getComponent(params.getComponent());
         if (glyphDataArray == null)
             return;
@@ -244,7 +252,7 @@ public class GlyphsObject extends DataMappedGeometryObject
     {
         if (localToWindow == null)
             localToWindow = getCurrentViewer().getLocToWin();
-        if (getCurrentViewer() == null || localToWindow == null || fontParams == null)
+        if (getCurrentViewer() == null || localToWindow == null || fontParams == null || inField == null)
             return;
         fontParams.createFontMetrics(localToWindow,
                                      getCurrentViewer().getWidth(),
@@ -363,22 +371,21 @@ public class GlyphsObject extends DataMappedGeometryObject
             addNode(outGroup);
             setExtents(inField.getPreferredExtents());
         } else {
-            textGlyphs = new Texts2D(baseCoords, texts, fontParams, glyph2DParams);
+            textGlyphs = new Texts2D(baseCoords, texts, fontParams);
             geometryObj.getCurrentViewer().refresh();
         }
     }
 
 
-    public void update(Field inField, Params params, TextGlyph2DParams glyph2DParams)
+    public void update(Field inField, Params params)
     {
+        this.inField = inField;
         if (inField == null || params == null)
             return;
-        this.inField = inField;
         this.params = params;
         if (defaultTextFormat == null)
             defaultTextFormat = params.getFormat();
         fontParams = params.getFontParams();
-        this.glyph2DParams = glyph2DParams;
         if (params.getChange() == Params.COUNT_CHANGED)
             prepareGlyphCount();
         if (nGlyphs < 1)
@@ -401,5 +408,4 @@ public class GlyphsObject extends DataMappedGeometryObject
         }
         prepareGlyphs();
     }
-
 }
