@@ -38,6 +38,8 @@
 //</editor-fold>
 package pl.edu.icm.visnow.geometries.viewer3d;
 
+import com.sleepycat.je.rep.StateChangeEvent;
+import com.sleepycat.je.rep.StateChangeListener;
 import com.sun.j3d.utils.behaviors.mouse.MouseRotate;
 import com.sun.j3d.utils.behaviors.mouse.MouseTranslate;
 import com.sun.j3d.utils.behaviors.mouse.MouseZoom;
@@ -236,7 +238,7 @@ public class Display3DPanel
     /**
      * Main canvas
      */
-    private Canvas3D canvas = null;
+    private JCanvas3D canvas = null;
     //
     protected boolean perspective = true;
     protected boolean renderDone = false;
@@ -380,12 +382,57 @@ public class Display3DPanel
         }
 //        logger.debug("creating canvas");
 
-        canvas = new WrappedCanvas3D(gcfg)
+
+//        canvas = new WrappedCanvas3D(gcfg)
+//        {
+//            @Override
+//            public void postRender()
+//            {
+////                SwingInstancer.swingRunLater(new Runnable() {
+////                           @Override
+////                           public void run() {                
+//                                vGraphics = getGraphics2D();
+//                                vGraphics.setFont(new Font("sans-serif", Font.PLAIN, 10));
+//                                vGraphics.setColor(Color.YELLOW);
+//                                locToWin.update();
+//                                fireProjectionChanged(new ProjectionEvent(this, locToWin));
+//                                draw2D(vGraphics, locToWin, effectiveWidth, effectiveHeight);
+//                                vGraphics.flush(false);
+////                            }
+////                });
+//            }
+//
+//            @Override
+//            public void postSwap()
+//            {
+//                if(frameCounterStartTime == -1)
+//                    frameCounterStartTime = System.currentTimeMillis();
+//                frameCounter++;
+//                
+//                
+//                if (postRenderSilent || waitForExternalTrigger) {
+//                    return;
+//                }
+//                if (!(storingJPEG || storingPNG || storingFrames)) {
+//                    fireFrameRendered();
+//                }
+//                if (storingFrames) {
+//                    if (storingJPEG) {
+//                        writeImage(new File(controlsPanel.getMovieCreationPanel().getCurrentFrameFileName()));
+//                    } else {
+//                        writeYUV(controlsPanel.getMovieCreationPanel().getGenericFrameFileName());
+//                    }
+//                }
+//            }
+//        };
+
+
+        canvas = new JCanvas3D(template)
         {
             @Override
-            public void postRender()
+            public void doPostRender(Canvas3D canvas)
             {
-                vGraphics = super.getGraphics2D();
+                vGraphics = canvas.getGraphics2D();
                 vGraphics.setFont(new Font("sans-serif", Font.PLAIN, 10));
                 vGraphics.setColor(Color.YELLOW);
                 locToWin.update();
@@ -395,7 +442,7 @@ public class Display3DPanel
             }
 
             @Override
-            public void postSwap()
+            public void doPostSwap(Canvas3D canvas)
             {
                 if(frameCounterStartTime == -1)
                     frameCounterStartTime = System.currentTimeMillis();
@@ -417,10 +464,13 @@ public class Display3DPanel
                 }
             }
         };
-        canvas.setStereoEnable(false);
+        
         add("Center", canvas);
-     
-        pickObject = new PickObject(canvas, objScene,
+        canvas.createCanvas(this.getPreferredSize().width, this.getPreferredSize().height);
+        
+        //canvas.setStereoEnable(false);
+             
+        pickObject = new PickObject(canvas.getCanvas(), objScene,
                                     rootObject.getGeometryObj(), objRotate);
 
         canvas.addMouseListener(new MouseAdapter()
@@ -519,8 +569,8 @@ public class Display3DPanel
         });
 
         ToolTipManager.sharedInstance().setLightWeightPopupEnabled(true);
-        universe = new SimpleUniverse(canvas);
-        view = canvas.getView();
+        universe = new SimpleUniverse(canvas.getCanvas());
+        view = canvas.getCanvas().getView();
         view.setProjectionPolicy(View.PERSPECTIVE_PROJECTION);
         view.setTransparencySortingPolicy(View.TRANSPARENCY_SORT_GEOMETRY);
         //??        view.setSceneAntialiasingEnable(true);
@@ -644,7 +694,7 @@ public class Display3DPanel
                                                               bounds, "light 1", true, true).getLight());
         reperGroup.addChild(reperLightGroup);
         universe.addBranchGraph(reperGroup);
-        locToWin = new LocalToWindow(rootObject.getGeometryObj(), canvas);
+        locToWin = new LocalToWindow(rootObject.getGeometryObj(), canvas.getCanvas());
 
         /**
          * The line below binds reper with scene rotation when using any method that calls
@@ -1740,7 +1790,7 @@ public class Display3DPanel
     public void addChild(GeometryObject child)
     {
         synchronized (this) {
-            boolean wasRendererRunning = canvas.isRendererRunning();
+            boolean wasRendererRunning = canvas.getCanvas().isRendererRunning();
 //            try {
             if (rootObject.getChildren().contains(child))
                 return;
@@ -1953,7 +2003,7 @@ public class Display3DPanel
 
     public Canvas3D getCanvas()
     {
-        return canvas;
+        return canvas.getCanvas();
     }
 
     @Override
@@ -1987,7 +2037,7 @@ public class Display3DPanel
 
     public boolean getStereoAvailable()
     {
-        return canvas.getStereoAvailable();
+        return canvas.getCanvas().getStereoAvailable();
     }
 
     public void setStereoSeparation(float s)
@@ -2180,7 +2230,7 @@ public class Display3DPanel
             tg = currentObject.getTransformObj();
             pg = (OpenBranchGroup) tg.getParent();
             ppg = (OpenBranchGroup) pg.getParent();
-            LocalToWindow ltw = new LocalToWindow(tg.getChild(0), canvas);
+            LocalToWindow ltw = new LocalToWindow(tg.getChild(0), canvas.getCanvas());
             //ltw.update();
             tr = ltw.getLocalToVworld();
             float[] t = new float[16];
@@ -2207,7 +2257,7 @@ public class Display3DPanel
             if (tg == null)
                 return;
             System.out.println("end:    " + externScale + "*" + mouseScale);
-            LocalToWindow ltw = new LocalToWindow(tg.getChild(0), canvas);
+            LocalToWindow ltw = new LocalToWindow(tg.getChild(0), canvas.getCanvas());
             //ltw.update();
             tr = ltw.getLocalToVworld();
             Matrix4f trMatrix = new Matrix4f();
@@ -2538,7 +2588,7 @@ public class Display3DPanel
     @Override
     public void refresh()
     {
-        canvas.getView().repaint();
+        canvas.getCanvas().getView().repaint();
 //        forceRender();
     }
 
@@ -2597,7 +2647,7 @@ public class Display3DPanel
         //get VirtualUniverse properties
         Map<String, String> vuPropertyMap = javax.media.j3d.VirtualUniverse.getProperties();
         //get Canvas3D properties
-        Map<String, String> canvasPropertyMap = canvas.queryProperties();
+        Map<String, String> canvasPropertyMap = canvas.getCanvas().queryProperties();
         
         
         String j3dVersion = (String) vuPropertyMap.get("j3d.version");                  //e.g. 1.5.2 fcs (build4)

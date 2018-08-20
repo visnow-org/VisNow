@@ -289,7 +289,7 @@ public class ColormapLegend extends Geometry2D
             titleFontSize = (int) (1.25 * fontSize);
             font = new java.awt.Font("Dialog", 0, fontSize);
             titleFont = new java.awt.Font("Dialog", 0, titleFontSize);
-            fm = new JLabel().getFontMetrics(font);
+            fm = new JLabel().getFontMetrics(font);  // thread blocking problem here -> Swing method called outside Swing thread
             String fString = "####";
             if (k > 0) {
                 fString = fString += ".";
@@ -307,7 +307,7 @@ public class ColormapLegend extends Geometry2D
                 return;
 
             // title
-            fm = new JLabel().getFontMetrics(titleFont);
+            fm = new JLabel().getFontMetrics(titleFont); // thread blocking problem here -> Swing method called outside Swing thread
             switch (params.getPosition()) {
             case SOUTH:
                 drawHorizontalLegendRectangle(x, y - w, l, w);
