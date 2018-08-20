@@ -720,8 +720,6 @@ public class JCanvas3D extends JPanel implements AncestorListener {
          */
         boolean waitingForSwap;
 
-        private GraphicsConfiguration initialGC;
-        
         /**
          * Creates a new instance of JCanvas3D. Resize mode is set
          * to RESIZE_IMMEDIATELY and validation delay to 100ms.
@@ -737,42 +735,6 @@ public class JCanvas3D extends JPanel implements AncestorListener {
             imageReadyBis = false;
             waitingForSwap = false;
             addNotifyFlag = false;
-
-            initialGC = this.getGraphicsConfiguration();
-            if (VisNow.getJavaVersion() >= 7) {
-                this.addHierarchyListener(new HierarchyListener() {
-                    @Override
-                    public void hierarchyChanged(HierarchyEvent e) {
-                        if (e.getChangeFlags() == HierarchyEvent.PARENT_CHANGED) {
-                            Container parent = e.getChangedParent();
-                            try {
-                                Class<?> c = java.awt.Component.class;
-                                Method method = c.getDeclaredMethod("setGraphicsConfiguration", GraphicsConfiguration.class);
-                                if (method == null) {
-                                    return;
-                                }
-                                method.setAccessible(true);
-                                if (parent == null) {
-                                    return;
-                                }
-                                Window parentWindow = SwingUtilities.getWindowAncestor(parent);
-                                if (parentWindow != null && initialGC != null) {
-                                    method.invoke(parentWindow, initialGC);
-                                }
-                            } catch (NoSuchMethodException ex) {
-                                //in case of Java 6 ignore this exception
-                            } catch (Exception ex) {
-                                throw new RuntimeException(ex.getMessage());
-                            }
-                            if (parent instanceof JComponent) {
-                                ((JComponent) parent).revalidate();
-                            }
-                        }
-                    }
-                });
-            }
-
-            
         }
 
         /**
