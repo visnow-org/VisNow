@@ -83,7 +83,7 @@
       <SubComponents>
         <Component class="javax.swing.JLabel" name="jLabel4">
           <Properties>
-            <Property name="text" type="java.lang.String" value="background"/>
+            <Property name="text" type="java.lang.String" value="  background color"/>
           </Properties>
         </Component>
         <Container class="pl.edu.icm.visnow.gui.widgets.ColorEditor" name="bgColorEditor">

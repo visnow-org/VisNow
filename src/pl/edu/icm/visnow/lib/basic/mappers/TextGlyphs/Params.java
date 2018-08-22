@@ -43,6 +43,7 @@ import pl.edu.icm.visnow.engine.core.ParameterType;
 import pl.edu.icm.visnow.engine.core.Parameters;
 import pl.edu.icm.visnow.geometries.parameters.FontParams;
 import static org.apache.commons.math3.util.FastMath.*;
+import pl.edu.icm.visnow.lib.gui.FieldBasedUI.DownsizeUI.DownsizeParams;
 
 /**
  *
@@ -56,21 +57,19 @@ public class Params extends Parameters
     public static final int COORDS_CHANGED = 1;
     protected int change = 0;
     protected FontParams fontParams = new FontParams();
+    protected DownsizeParams downsizeParams = new DownsizeParams(1, 2000, 50, false);
     protected static ParameterEgg[] eggs = new ParameterEgg[]{
         new ParameterEgg<String>("component", ParameterType.dependent, ""),
         new ParameterEgg<String>("thrComponent", ParameterType.dependent, ""),
         new ParameterEgg<Float>("thr", ParameterType.dependent, .1f),
         new ParameterEgg<Float>("scale", ParameterType.dependent, .02f),
         new ParameterEgg<String>("format", ParameterType.dependent, "%4.1f"),
-        new ParameterEgg<int[]>("down", ParameterType.dependent, null),
-        new ParameterEgg<Integer>("downsize", ParameterType.dependent, 10),
         new ParameterEgg<int[]>("lowCrop", ParameterType.dependent, null),
         new ParameterEgg<int[]>("upCrop", ParameterType.dependent, null),};
 
     public Params()
     {
         super(eggs);
-        setValue("down", new int[]{5, 5, 5});
         setValue("lowCrop", new int[]{0, 0, 0});
         setValue("upCrop", new int[]{1, 1, 1});
         fontParams.setThreeDimensional(true);
@@ -81,6 +80,16 @@ public class Params extends Parameters
             public void stateChanged(ChangeEvent e)
             {
                 change = GLYPHS_CHANGED;
+                fireStateChanged();
+            }
+        });
+        downsizeParams.addChangeListener(new ChangeListener()
+        {
+
+            @Override
+            public void stateChanged(ChangeEvent e)
+            {
+                change = COUNT_CHANGED;
                 fireStateChanged();
             }
         });
@@ -112,27 +121,14 @@ public class Params extends Parameters
 
     public int getDownsize()
     {
-        return (Integer) getValue("downsize");
-    }
-
-    public void setDownsize(int downsize)
-    {
-        setValue("downsize", downsize);
-        change = COUNT_CHANGED;
-        fireStateChanged();
+        return downsizeParams.getDownFactor();
     }
 
     public int[] getDown()
     {
-        return (int[]) getValue("down");
+        return downsizeParams.getDown();
     }
 
-    public void setDown(int[] down)
-    {
-        setValue("down", down);
-        change = COUNT_CHANGED;
-        fireStateChanged();
-    }
 
     public String getFormat()
     {
@@ -177,6 +173,11 @@ public class Params extends Parameters
         for (int i = 0; i < changeListenerList.size(); i++) {
             changeListenerList.get(i).stateChanged(e);
         }
+    }
+
+    public DownsizeParams getDownsizeParams()
+    {
+        return downsizeParams;
     }
 
     public FontParams getFontParams()

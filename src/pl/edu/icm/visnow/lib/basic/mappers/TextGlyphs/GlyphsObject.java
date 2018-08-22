@@ -57,6 +57,8 @@ import pl.edu.icm.visnow.geometries.utils.Texts3D;
 import pl.edu.icm.visnow.geometries.utils.transform.LocalToWindow;
 import pl.edu.icm.visnow.geometries.viewer3d.Display3DPanel;
 import static org.apache.commons.math3.util.FastMath.*;
+import org.bouncycastle.util.Arrays;
+import pl.edu.icm.jlargearrays.ByteLargeArray;
 import pl.edu.icm.jlargearrays.LargeArrayUtils;
 import pl.edu.icm.jlargearrays.ObjectLargeArray;
 import pl.edu.icm.jlargearrays.StringLargeArray;
@@ -106,7 +108,7 @@ public class GlyphsObject extends DataMappedGeometryObject
     
     private boolean isValid(long i)
     {
-        double d = 0, t = 0;
+        double t;
         if (thresholdDataArray == null)
             return true;
         if (thresholdDataArray.getVectorLength() == 1)
@@ -168,8 +170,6 @@ public class GlyphsObject extends DataMappedGeometryObject
     private void prepareGlyphCount()
     {
         nGlyphs = 0;
-        if (inField == null)
-            return;
         glyphDataArray = inField.getComponent(params.getComponent());
         if (glyphDataArray == null)
             return;
@@ -190,14 +190,21 @@ public class GlyphsObject extends DataMappedGeometryObject
         for (int i = 0; i < gl.length; i++)
             gl[i] = -1;
         nGlyphs = 0;
-        if (inField instanceof RegularField) {
+        if (inField instanceof RegularField && !params.getDownsizeParams().isRandom()) {
             RegularField inRegularField = (RegularField) inField;
             if (inRegularField.getDims() == null)
                 return;
-            long[] dims = inRegularField.getLDims();
-            int[] low = params.getLowCrop();
-            int[] up = params.getUpCrop();
+            int[] dims = inRegularField.getDims();
+            int[] tLow = params.getLowCrop();
+            int[] tUp  = params.getUpCrop();
+            int[] low  = Arrays.clone(tLow);
+            int[] up   = Arrays.clone(tUp);
             int[] down = params.getDown();
+            if (params.getDownsizeParams().isCentered())
+                for (int i = 0; i < dims.length; i++) {
+                    int shift = (up[i] - low[i]) % down[i];
+                    low[i] += shift / 2;
+                }
             long l;
             switch (dims.length) {
                 case 3:
@@ -232,15 +239,50 @@ public class GlyphsObject extends DataMappedGeometryObject
             }
         } else {
             int downsize = params.getDownsize();
-            for (long i = 0; i < inField.getNNodes(); i += downsize)
-                if (isValid(i)) {
-                    gl[nGlyphs] = i;
-                    nGlyphs += 1;
+            if (downsize == 1) {
+                for (long i = 0; i < inField.getNNodes(); i ++)
+                    if (isValid(i)) {
+                        gl[nGlyphs] = i;
+                        nGlyphs += 1;
+                    }
+            }
+            else {
+                int nValidPoints = 0;
+                for (long i = 0; i < inField.getNNodes(); i ++)
+                    if (isValid(i))
+                        nValidPoints += 1;
+                if (nValidPoints < inField.getNNodes() / downsize) {
+                    for (long i = 0; i < inField.getNNodes(); i ++)
+                        if (isValid(i)) {
+                            gl[nGlyphs] = i;
+                            nGlyphs += 1;
+                        }
                 }
+                else {
+                    boolean dense = inField.getNNodes() / downsize >  nValidPoints / 2;
+                    long nPointsToDraw = dense ? nValidPoints - inField.getNNodes() / downsize : inField.getNNodes() / downsize;
+                    int drawnPoints = 0;
+                    ByteLargeArray drawn = new ByteLargeArray(inField.getNNodes(), true);
+                    while (drawnPoints < nPointsToDraw) {
+                        long d = (long)(inField.getNNodes() * Math.random());
+                        if (isValid(d) && drawn.getByte(d) == 0) {
+                            drawn.setByte(d, (byte)1);
+                            drawnPoints += 1;
+                        }
+                    }
+                    byte test = dense ? 0 : (byte)1;
+                    for (long i = 0; i < inField.getNNodes() && nGlyphs < gl.length; i++)
+                        if (isValid(i) && drawn.getByte(i) == test) {
+                            gl[nGlyphs] = i;
+                            nGlyphs += 1;
+                        }
+                }
+
+            }
+                        
         }
         if (nGlyphs > 10000)
         {
-//            VisNow.get().userMessageSend(parent, "object size", "Could not render " + nGlyphs + " text glyphs", Level.WARNING);
             nGlyphs = -1;
             return;
         }
@@ -268,97 +310,87 @@ public class GlyphsObject extends DataMappedGeometryObject
         String[][] texts = new String[nGlyphs][];
         switch (glyphDataArray.getType()) {
         case FIELD_DATA_STRING:
-            {
-                StringLargeArray sData = ((StringDataArray)glyphDataArray).getRawArray();
-                for (int i = 0; i < texts.length; i++) {
-                    texts[i] = new String[vlen];
-                    LargeArrayUtils.arraycopy(sData, vlen * glyphIn[i], texts[i], 0, vlen);
-                }
-                break;
+            StringLargeArray sData = ((StringDataArray)glyphDataArray).getRawArray();
+            for (int i = 0; i < texts.length; i++) {
+                texts[i] = new String[vlen];
+                LargeArrayUtils.arraycopy(sData, vlen * glyphIn[i], texts[i], 0, vlen);
             }
+            break;
         case FIELD_DATA_OBJECT:
-            {
-                ObjectLargeArray sData = ((ObjectDataArray)glyphDataArray).getRawArray();
-                for (int i = 0; i < texts.length; i++) {
-                    texts[i] = new String[vlen];
-                    for (int j = 0; j < vlen; j++) 
-                        texts[i][j] = sData.get(glyphIn[i]).toString();
-                }
-                break;
+            ObjectLargeArray objData = ((ObjectDataArray)glyphDataArray).getRawArray();
+            for (int i = 0; i < texts.length; i++) {
+                texts[i] = new String[vlen];
+                for (int j = 0; j < vlen; j++) 
+                    texts[i][j] = objData.get(glyphIn[i]).toString();
             }
-        default:
+            break;
+        case FIELD_DATA_COMPLEX:
+            texts = new String[nGlyphs][1];
+            ComplexDataArray cDataArray = (ComplexDataArray)glyphDataArray;
+            float[][] cData;
+            for (int i = 0; i < texts.length; i++) {
+                cData = cDataArray.getComplexFloatElement(i);
+                if (format.endsWith("d")) {
+                    StringBuilder b = new StringBuilder();
+                    if (cData.length > 1)
+                        b.append("[");
+                    for (int j = 0; j < cData.length; j++) {
+                        if (j > 0)
+                            b.append(",");
+                        b.append(String.format(format + "+" + format + "i", (int)cData[j][0], (int)cData[j][1]));
+                    }
+                    if (cData.length > 1)
+                        b.append("]");
+                    texts[i][0] = b.toString();
+                }
+                else{
+                    StringBuilder b = new StringBuilder();
+                    if (cData.length > 1)
+                        b.append("[");
+                    for (int j = 0; j < cData.length; j++) {
+                        if (j > 0)
+                            b.append(",");
+                        b.append(String.format(format + "+" + format + "i", cData[j][0], cData[j][1]));
+                    }
+                    if (cData.length > 1)
+                        b.append("]");
+                    texts[i][0] = b.toString();
+                }
+            }
+            break;
+        default:             // real numeric data
             texts = new String[nGlyphs][1];
             format = format.trim();
             float[] fData;
-            float[][] cData;
-            ComplexDataArray cDataArray = null;
-            if (glyphDataArray.getType() == FIELD_DATA_COMPLEX)
-                cDataArray = (ComplexDataArray)glyphDataArray;
-            try {
-                for (int i = 0; i < texts.length; i++) {
-                    if (glyphDataArray.getType() == FIELD_DATA_COMPLEX) {
-                        cData = cDataArray.getComplexFloatElement(i);
-                        if (format.endsWith("d")) {
-                            StringBuilder b = new StringBuilder();
-                            if (cData.length > 1)
-                                b.append("[");
-                            for (int j = 0; j < cData.length; j++) {
-                                if (j > 0)
-                                    b.append(",");
-                                b.append(String.format(format + "+" + format + "i", (int)cData[j][0], (int)cData[j][1]));
-                            }
-                            if (cData.length > 1)
-                                b.append("]");
-                            texts[i][0] = b.toString();
-                        }
-                        else{
-                            StringBuilder b = new StringBuilder();
-                            if (cData.length > 1)
-                                b.append("[");
-                            for (int j = 0; j < cData.length; j++) {
-                                if (j > 0)
-                                    b.append(",");
-                                b.append(String.format(format + "+" + format + "i", cData[j][0], cData[j][1]));
-                            }
-                            if (cData.length > 1)
-                                b.append("]");
-                            texts[i][0] = b.toString();
-                        }
+            for (int i = 0; i < texts.length; i++) {
+                fData = glyphDataArray.getFloatElement(glyphIn[i]);
+                if (format.endsWith("d")) {
+                    StringBuilder b = new StringBuilder();
+                    if (fData.length > 1)
+                        b.append("[");
+                    for (int j = 0; j < fData.length; j++) {
+                        if (j > 0)
+                            b.append(",");
+                        b.append(String.format(format, (int)fData[j]));
                     }
-                    else {
-                        fData = glyphDataArray.getFloatElement(glyphIn[i]);
-                        if (format.endsWith("d")) {
-                            StringBuilder b = new StringBuilder();
-                            if (fData.length > 1)
-                                b.append("[");
-                            for (int j = 0; j < fData.length; j++) {
-                                if (j > 0)
-                                    b.append(",");
-                                b.append(String.format(format, (int)fData[j]));
-                            }
-                            if (fData.length > 1)
-                                b.append("]");
-                            texts[i][0] = b.toString();
-                        }
-                        else{
-                            StringBuilder b = new StringBuilder();
-                            if (fData.length > 1)
-                                b.append("[");
-                            for (int j = 0; j < fData.length; j++) {
-                                if (j > 0)
-                                    b.append(",");
-                                b.append(String.format(format, fData[j]));
-                            }
-                            if (fData.length > 1)
-                                b.append("]");
-                            texts[i] [0]= b.toString();
-                        }
-                    }
+                    if (fData.length > 1)
+                        b.append("]");
+                    texts[i][0] = b.toString();
                 }
-            } catch (IllegalFormatException ex) { //if incorrect format then drop to default format
-                for (int i = 0; i < texts.length; i++)
-                    texts[i][0] = String.format(defaultTextFormat, glyphDataArray.getFloatElement(glyphIn[i])[0]);
-            }   break;
+                else{
+                    StringBuilder b = new StringBuilder();
+                    if (fData.length > 1)
+                        b.append("[");
+                    for (int j = 0; j < fData.length; j++) {
+                        if (j > 0)
+                            b.append(",");
+                        b.append(String.format(format, fData[j]));
+                    }
+                    if (fData.length > 1)
+                        b.append("]");
+                    texts[i][0]= b.toString();
+                }
+            }
         }
         if (fontParams.isThreeDimensional()) {
             String[] txts = new String[texts.length];
@@ -380,12 +412,19 @@ public class GlyphsObject extends DataMappedGeometryObject
     public void update(Field inField, Params params)
     {
         this.inField = inField;
-        if (inField == null || params == null)
+        if (params == null)
             return;
+        fontParams = params.getFontParams();
+        if (inField == null) {
+            glyphIn = new long[0];
+            baseCoords = new float[0];
+            outGroup = new Texts3D(baseCoords, new String[0], fontParams);
+            textGlyphs = new Texts2D(baseCoords, new String[0][0], fontParams);
+            return;
+        }
         this.params = params;
         if (defaultTextFormat == null)
             defaultTextFormat = params.getFormat();
-        fontParams = params.getFontParams();
         if (params.getChange() == Params.COUNT_CHANGED)
             prepareGlyphCount();
         if (nGlyphs < 1)
@@ -400,12 +439,7 @@ public class GlyphsObject extends DataMappedGeometryObject
     @Override
     public void setCurrentViewer(Display3DPanel panel)
     {
-        this.myViewer = panel;
-        outObj.setCurrentViewer(panel);
-
-        for (GeometryObject child : geomChildren) {
-            child.setCurrentViewer(panel);
-        }
+        super.setCurrentViewer(panel);
         prepareGlyphs();
     }
 }

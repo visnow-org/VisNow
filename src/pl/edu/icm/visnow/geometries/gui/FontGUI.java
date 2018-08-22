@@ -68,9 +68,6 @@ public class FontGUI extends javax.swing.JPanel
     {
         initComponents();
         colorEditor.setColor(Color.WHITE);
-        typeButton.setInit(new String[]{
-            "2d fonts", "3d fonts"
-        }, null);
         brightnessMap.setMapIndex(ColorMapManager.COLORMAP1D_RGB);
         brightnessEditor.updateView(brightnessMap.getRGBColorTable());
         brightnessEditor.setVisible(false);
@@ -84,7 +81,7 @@ public class FontGUI extends javax.swing.JPanel
 
     public void setInitType(boolean threeDim)
     {
-        typeButton.setState(threeDim ? 1 : 0);
+        glyph3DButton.setSelected(threeDim);
     }
 
     public void setInitBrightness(float v)
@@ -107,6 +104,8 @@ public class FontGUI extends javax.swing.JPanel
     {
         java.awt.GridBagConstraints gridBagConstraints;
 
+        jPanel3 = new javax.swing.JPanel();
+        buttonGroup1 = new javax.swing.ButtonGroup();
         boldBox = new javax.swing.JCheckBox();
         italicBox = new javax.swing.JCheckBox();
         qualitySlider = new javax.swing.JSlider();
@@ -115,9 +114,12 @@ public class FontGUI extends javax.swing.JPanel
         sizeSlider = new pl.edu.icm.visnow.gui.widgets.FloatSlider();
         text2DGUI = new pl.edu.icm.visnow.geometries.textUtils.Text2DGUI();
         jPanel1 = new javax.swing.JPanel();
-        typeButton = new pl.edu.icm.visnow.gui.widgets.MultistateButton();
         colorEditor = new pl.edu.icm.visnow.gui.widgets.ColorEditor();
+        jLabel1 = new javax.swing.JLabel();
         filler1 = new javax.swing.Box.Filler(new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 32767));
+        jPanel2 = new javax.swing.JPanel();
+        glyph2DButton = new javax.swing.JRadioButton();
+        glyph3DButton = new javax.swing.JRadioButton();
 
         setLayout(new java.awt.GridBagLayout());
 
@@ -131,7 +133,7 @@ public class FontGUI extends javax.swing.JPanel
         });
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 2;
+        gridBagConstraints.gridy = 3;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         gridBagConstraints.insets = new java.awt.Insets(0, 0, 7, 0);
         add(boldBox, gridBagConstraints);
@@ -147,7 +149,7 @@ public class FontGUI extends javax.swing.JPanel
         });
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 1;
-        gridBagConstraints.gridy = 2;
+        gridBagConstraints.gridy = 3;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         gridBagConstraints.insets = new java.awt.Insets(0, 10, 6, 0);
         add(italicBox, gridBagConstraints);
@@ -167,7 +169,7 @@ public class FontGUI extends javax.swing.JPanel
         });
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 4;
+        gridBagConstraints.gridy = 5;
         gridBagConstraints.gridwidth = 2;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         gridBagConstraints.weightx = 0.3;
@@ -181,6 +183,8 @@ public class FontGUI extends javax.swing.JPanel
             }
         });
         gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 1;
         gridBagConstraints.gridwidth = 2;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         add(fontCombo, gridBagConstraints);
@@ -198,7 +202,7 @@ public class FontGUI extends javax.swing.JPanel
         });
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 1;
-        gridBagConstraints.gridy = 3;
+        gridBagConstraints.gridy = 4;
         gridBagConstraints.insets = new java.awt.Insets(0, 10, 0, 0);
         add(brightnessEditor, gridBagConstraints);
 
@@ -215,40 +219,19 @@ public class FontGUI extends javax.swing.JPanel
         });
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 1;
+        gridBagConstraints.gridy = 2;
         gridBagConstraints.gridwidth = 2;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         gridBagConstraints.weightx = 1.0;
         add(sizeSlider, gridBagConstraints);
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 5;
+        gridBagConstraints.gridy = 6;
         gridBagConstraints.gridwidth = 2;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         add(text2DGUI, gridBagConstraints);
 
-        jPanel1.setLayout(new java.awt.GridLayout(1, 0));
-
-        typeButton.setText("multistateButton1");
-        typeButton.setFont(new java.awt.Font("Dialog", 0, 12)); // NOI18N
-        typeButton.setMaximumSize(new java.awt.Dimension(154, 22));
-        typeButton.setMinimumSize(new java.awt.Dimension(54, 22));
-        typeButton.setPreferredSize(new java.awt.Dimension(54, 22));
-        typeButton.addChangeListener(new javax.swing.event.ChangeListener()
-        {
-            public void stateChanged(javax.swing.event.ChangeEvent evt)
-            {
-                typeButtonStateChanged(evt);
-            }
-        });
-        typeButton.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
-                typeButtonActionPerformed(evt);
-            }
-        });
-        jPanel1.add(typeButton);
+        jPanel1.setLayout(new java.awt.GridBagLayout());
 
         colorEditor.setMinimumSize(new java.awt.Dimension(60, 22));
         colorEditor.setPreferredSize(new java.awt.Dimension(100, 22));
@@ -259,19 +242,60 @@ public class FontGUI extends javax.swing.JPanel
                 colorEditorStateChanged(evt);
             }
         });
-        jPanel1.add(colorEditor);
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 1;
+        gridBagConstraints.gridy = 0;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        gridBagConstraints.weightx = 1.0;
+        jPanel1.add(colorEditor, gridBagConstraints);
+
+        jLabel1.setText("  foreground color ");
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 0;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        gridBagConstraints.weightx = 1.0;
+        jPanel1.add(jLabel1, gridBagConstraints);
 
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 3;
+        gridBagConstraints.gridy = 4;
         gridBagConstraints.gridwidth = 2;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         add(jPanel1, gridBagConstraints);
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 6;
+        gridBagConstraints.gridy = 7;
         gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
         add(filler1, gridBagConstraints);
+
+        jPanel2.setMinimumSize(new java.awt.Dimension(180, 33));
+        jPanel2.setOpaque(false);
+        jPanel2.setPreferredSize(new java.awt.Dimension(100, 35));
+        jPanel2.setLayout(new java.awt.GridLayout());
+
+        buttonGroup1.add(glyph2DButton);
+        glyph2DButton.setText("2D texts");
+        glyph2DButton.addActionListener(new java.awt.event.ActionListener()
+        {
+            public void actionPerformed(java.awt.event.ActionEvent evt)
+            {
+                glyph2DButtonActionPerformed(evt);
+            }
+        });
+        jPanel2.add(glyph2DButton);
+
+        buttonGroup1.add(glyph3DButton);
+        glyph3DButton.setSelected(true);
+        glyph3DButton.setText("3D texts");
+        jPanel2.add(glyph3DButton);
+
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 0;
+        gridBagConstraints.gridwidth = 2;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        add(jPanel2, gridBagConstraints);
     }// </editor-fold>//GEN-END:initComponents
 
     private void boldBoxActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_boldBoxActionPerformed
@@ -290,12 +314,6 @@ public class FontGUI extends javax.swing.JPanel
             params.setPrecision(qualitySlider.getValue());
     }//GEN-LAST:event_qualitySliderStateChanged
 
-    private void typeButtonActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_typeButtonActionPerformed
-    {//GEN-HEADEREND:event_typeButtonActionPerformed
-        qualitySlider.setEnabled(typeButton.getState() == 1);
-        params.setThreeDimensional(typeButton.getState() == 1);
-    }//GEN-LAST:event_typeButtonActionPerformed
-
     private void colorEditorStateChanged(javax.swing.event.ChangeEvent evt)//GEN-FIRST:event_colorEditorStateChanged
     {//GEN-HEADEREND:event_colorEditorStateChanged
         if (!colorEditor.isAdjusting())
@@ -306,13 +324,6 @@ public class FontGUI extends javax.swing.JPanel
     {//GEN-HEADEREND:event_fontComboItemStateChanged
         params.setFontName((String) (fontCombo.getSelectedItem()));
     }//GEN-LAST:event_fontComboItemStateChanged
-
-    private void typeButtonStateChanged(javax.swing.event.ChangeEvent evt)//GEN-FIRST:event_typeButtonStateChanged
-    {//GEN-HEADEREND:event_typeButtonStateChanged
-        params.setThreeDimensional(typeButton.getState() == 1); 
-        qualitySlider.setVisible(typeButton.getState() == 1);
-        text2DGUI.setVisible(typeButton.getState() != 1);
-    }//GEN-LAST:event_typeButtonStateChanged
 
     private void brightnessEditorStateChanged(javax.swing.event.ChangeEvent evt)//GEN-FIRST:event_brightnessEditorStateChanged
     {//GEN-HEADEREND:event_brightnessEditorStateChanged
@@ -336,24 +347,34 @@ public class FontGUI extends javax.swing.JPanel
         params.setSize(sizeSlider.getVal() / 100);
     }//GEN-LAST:event_sizeSliderStateChanged
 
+    private void glyph2DButtonActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_glyph2DButtonActionPerformed
+    {//GEN-HEADEREND:event_glyph2DButtonActionPerformed
+        params.setThreeDimensional(glyph3DButton.isSelected());
+    }//GEN-LAST:event_glyph2DButtonActionPerformed
+
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JCheckBox boldBox;
     private pl.edu.icm.visnow.datamaps.RGBCorrectionEditor brightnessEditor;
+    private javax.swing.ButtonGroup buttonGroup1;
     private pl.edu.icm.visnow.gui.widgets.ColorEditor colorEditor;
     private javax.swing.Box.Filler filler1;
     private pl.edu.icm.visnow.gui.widgets.FontComboBox fontCombo;
+    private javax.swing.JRadioButton glyph2DButton;
+    private javax.swing.JRadioButton glyph3DButton;
     private javax.swing.JCheckBox italicBox;
+    private javax.swing.JLabel jLabel1;
     private javax.swing.JPanel jPanel1;
+    private javax.swing.JPanel jPanel2;
+    private javax.swing.JPanel jPanel3;
     private javax.swing.JSlider qualitySlider;
     private pl.edu.icm.visnow.gui.widgets.FloatSlider sizeSlider;
     private pl.edu.icm.visnow.geometries.textUtils.Text2DGUI text2DGUI;
-    private pl.edu.icm.visnow.gui.widgets.MultistateButton typeButton;
     // End of variables declaration//GEN-END:variables
     
     
     public void updateGUI(ParameterProxy p)
     {
-        int type = p.get(FONT_PARAMS_THREE_DIMENSIONAL) ? 1 : 0;
+        boolean type = p.get(FONT_PARAMS_THREE_DIMENSIONAL);
         float precision = p.get(FONT_PARAMS_PRECISION);
         int c = p.get(FONT_PARAMS_COLOR);
         float size = p.get(FONT_PARAMS_GLYPHS_SIZE);
@@ -362,7 +383,7 @@ public class FontGUI extends javax.swing.JPanel
         int fontType = p.get(FONT_PARAMS_FONT_TYPE);
         
         /*********update GUI****************/
-        typeButton.setState(type);
+        glyph3DButton.setSelected(type);
         qualitySlider.setValue(Math.round(precision));
         colorEditor.setColor(new Color(c));
         colorEditor.setBrightness(brightness);        
@@ -372,7 +393,7 @@ public class FontGUI extends javax.swing.JPanel
         boldBox.setSelected((fontType & 1) != 0);
         /*********update params*************/
         params.setActive(false);
-        params.setThreeDimensional(type == 1);
+        params.setThreeDimensional(type);
         params.setPrecision(precision);
         params.setFontName(name);
         params.setSize(size);

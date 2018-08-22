@@ -130,9 +130,9 @@ public class Text2DGUI extends javax.swing.JPanel
         gridBagConstraints.weighty = 0.6;
         add(filler1, gridBagConstraints);
 
-        jPanel1.setLayout(new java.awt.GridLayout());
+        jPanel1.setLayout(new java.awt.GridLayout(1, 0));
 
-        jLabel4.setText("background");
+        jLabel4.setText("  background color");
         jPanel1.add(jLabel4);
 
         bgColorEditor.addChangeListener(new javax.swing.event.ChangeListener()
