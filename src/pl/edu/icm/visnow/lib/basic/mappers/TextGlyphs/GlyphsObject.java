@@ -39,7 +39,6 @@
 
 package pl.edu.icm.visnow.lib.basic.mappers.TextGlyphs;
 
-import java.util.IllegalFormatException;
 import javax.media.j3d.*;
 import org.apache.log4j.Logger;
 import pl.edu.icm.jscic.dataarrays.DataArray;
@@ -49,7 +48,6 @@ import static pl.edu.icm.jscic.dataarrays.DataArrayType.*;
 import pl.edu.icm.jscic.dataarrays.StringDataArray;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
 import pl.edu.icm.visnow.geometries.objects.DataMappedGeometryObject;
-import pl.edu.icm.visnow.geometries.objects.GeometryObject;
 import pl.edu.icm.visnow.geometries.objects.generics.OpenBranchGroup;
 import pl.edu.icm.visnow.geometries.parameters.FontParams;
 import pl.edu.icm.visnow.geometries.textUtils.Texts2D;
@@ -79,7 +77,7 @@ public class GlyphsObject extends DataMappedGeometryObject
     private Field inField = null;
     private OpenBranchGroup outGroup = null;
     private DataArray glyphDataArray, thresholdDataArray;
-    private float thr = -Float.MAX_VALUE;
+    private float thrLow = -Float.MAX_VALUE, thrUp = Float.MAX_VALUE;
     private float[] baseCoords = null;
     private long[] glyphIn = null;
     private int nGlyphs = 0;
@@ -120,13 +118,13 @@ public class GlyphsObject extends DataMappedGeometryObject
                 t += v[j] * v[j];
             t = sqrt(t);
         }
-        return t > thr;
+        return t >= thrLow && t <= thrUp;
     }
 
     @Override
     public void drawLocal2D(J3DGraphics2D vGraphics, LocalToWindow ltw, int width, int height)
     {
-        if (ltw == null || params == null || params.getFontParams().isThreeDimensional())
+        if (textGlyphs == null || ltw == null || params == null || params.getFontParams().isThreeDimensional())
             return;
         textGlyphs.draw(vGraphics, ltw, width, height);
     }
@@ -173,10 +171,10 @@ public class GlyphsObject extends DataMappedGeometryObject
         glyphDataArray = inField.getComponent(params.getComponent());
         if (glyphDataArray == null)
             return;
-        thr = params.getThr();
+        thrLow = params.getThreshold().getLow();
+        thrUp  = params.getThreshold().getUp();
         thresholdDataArray = null;
-        if (inField.getComponent(params.getThrComponent()) != null)
-            thresholdDataArray = inField.getComponent(params.getThrComponent());
+        thresholdDataArray = inField.getComponent(params.getThreshold().getComponentName());
         int maxNGlyphs = 1;
         if (inField instanceof RegularField) {
             int[] low = params.getLowCrop();
@@ -253,7 +251,7 @@ public class GlyphsObject extends DataMappedGeometryObject
                         nValidPoints += 1;
                 if (nValidPoints < inField.getNNodes() / downsize) {
                     for (long i = 0; i < inField.getNNodes(); i ++)
-                        if (isValid(i)) {
+                        if (isValid(i) && nGlyphs < gl.length) {
                             gl[nGlyphs] = i;
                             nGlyphs += 1;
                         }
@@ -393,6 +391,7 @@ public class GlyphsObject extends DataMappedGeometryObject
             }
         }
         if (fontParams.isThreeDimensional()) {
+            textGlyphs = null;
             String[] txts = new String[texts.length];
             for (int i = 0; i < txts.length; i++) 
                 if (texts[i] != null && texts[i].length > 0)

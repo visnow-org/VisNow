@@ -272,7 +272,7 @@ public class FontGUI extends javax.swing.JPanel
         jPanel2.setMinimumSize(new java.awt.Dimension(180, 33));
         jPanel2.setOpaque(false);
         jPanel2.setPreferredSize(new java.awt.Dimension(100, 35));
-        jPanel2.setLayout(new java.awt.GridLayout());
+        jPanel2.setLayout(new java.awt.GridLayout(1, 0));
 
         buttonGroup1.add(glyph2DButton);
         glyph2DButton.setText("2D texts");
@@ -288,6 +288,13 @@ public class FontGUI extends javax.swing.JPanel
         buttonGroup1.add(glyph3DButton);
         glyph3DButton.setSelected(true);
         glyph3DButton.setText("3D texts");
+        glyph3DButton.addActionListener(new java.awt.event.ActionListener()
+        {
+            public void actionPerformed(java.awt.event.ActionEvent evt)
+            {
+                glyph3DButtonActionPerformed(evt);
+            }
+        });
         jPanel2.add(glyph3DButton);
 
         gridBagConstraints = new java.awt.GridBagConstraints();
@@ -351,6 +358,11 @@ public class FontGUI extends javax.swing.JPanel
     {//GEN-HEADEREND:event_glyph2DButtonActionPerformed
         params.setThreeDimensional(glyph3DButton.isSelected());
     }//GEN-LAST:event_glyph2DButtonActionPerformed
+
+    private void glyph3DButtonActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_glyph3DButtonActionPerformed
+    {//GEN-HEADEREND:event_glyph3DButtonActionPerformed
+        params.setThreeDimensional(glyph3DButton.isSelected());
+    }//GEN-LAST:event_glyph3DButtonActionPerformed
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JCheckBox boldBox;

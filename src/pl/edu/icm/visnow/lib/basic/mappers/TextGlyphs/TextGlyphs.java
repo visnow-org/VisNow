@@ -116,6 +116,7 @@ public class TextGlyphs extends VisualizationModule //implements RenderWindowLis
                     params.getDownsizeParams().setFieldData(inField.getNNodes(), ((RegularField)inField).getDims());
                 else
                     params.getDownsizeParams().setFieldData(inField.getNNodes(), null);
+                params.getThreshold().setContainer(inField);
                 ui.setInData(inField, dataMappingParams);
                 params.setChange(Params.COUNT_CHANGED);
             } else
@@ -125,12 +126,6 @@ public class TextGlyphs extends VisualizationModule //implements RenderWindowLis
         }
         else
             inField = null;
-//        if (inField == null || 
-//            params.getComponent() == null || 
-//            inField.getComponent(params.getComponent()) == null) {
-//            glyphObj.clear();
-//            return;
-//        }
         glyphObj.update(inField, params);
     }
 }
