@@ -39,8 +39,8 @@ package pl.edu.icm.visnow.lib.basic.filters.ComponentCalculator;
 import java.awt.BorderLayout;
 import java.awt.Dimension;
 import java.awt.event.MouseEvent;
+import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Vector;
 import javax.swing.JButton;
 import javax.swing.JFrame;
 import javax.swing.JTable;
@@ -84,8 +84,10 @@ public class GUI extends javax.swing.JPanel
     float[][] generatorFullExtents = new float[][]{{-0.5f, -0.5f, -0.5f}, {0.5f, 0.5f, 0.5f}};
 
     private final Operator[] opers = Operator.values();
-    private final Vector<JButton> operatorButtons = new Vector<>();
+    private final ArrayList<JButton> operatorButtons = new ArrayList<>();
     private final String[] physicalConstantsDescriptions;
+    
+    private String[] aliases;
     /**
      * Creates new form GUI
      */
@@ -96,7 +98,7 @@ public class GUI extends javax.swing.JPanel
         generatorTablePanel.add(generatorTable.getTableHeader(), BorderLayout.NORTH);
         generatorTable.getTableHeader().setReorderingAllowed(false);
 
-        componentTable.getColumnModel().getColumn(0).setPreferredWidth(100);
+        componentTable.getColumnModel().getColumn(0).setPreferredWidth(150);
         componentTable.getColumnModel().getColumn(1).setPreferredWidth(40);
         componentTable.getColumnModel().getColumn(2).setPreferredWidth(60);
         componentTable.getTableHeader().setReorderingAllowed(false);
@@ -178,10 +180,9 @@ public class GUI extends javax.swing.JPanel
             public void tableChanged(TableModelEvent e)
             {
                 if (tableActive) {
-                    String[] aliases = new String[componentTable.getRowCount()];
+                    aliases = new String[componentTable.getRowCount()];
                     for (int i = 0; i < componentTable.getRowCount(); i++)
                         aliases[i] = (String) componentTable.getValueAt(i, 2);
-
                     parameterProxy.set(INPUT_ALIASES, aliases);
                 }
             }
@@ -277,7 +278,7 @@ public class GUI extends javax.swing.JPanel
         updateGeneratorTable(p.get(GENERATOR_DIMENSION_LENGTHS), p.get(GENERATOR_EXTENTS));
 
         updateComponentTable(p.get(META_COMPONENT_NAMES), p.get(META_COMPONENT_VECLEN), p.get(INPUT_ALIASES), p.get(META_FIELD_DIMENSION));
-
+        aliases = p.get(INPUT_ALIASES);
         runButton.updateAutoState(p.get(RUNNING_MESSAGE));
         runButton.updatePendingState(setRunButtonPending);
     }
@@ -315,8 +316,8 @@ public class GUI extends javax.swing.JPanel
         for (int i = 0; i < inFieldDim; i++)
             componentTableModel.addRow(new Object[]{indicesNames[i], 1, indicesNames[i]});
         String[] coordNames = {"x", "y", "z"};
-        for (int i = 0; i < coordNames.length; i++)
-            componentTableModel.addRow(new Object[]{coordNames[i], 1, coordNames[i]});
+        for (String coordName : coordNames) 
+            componentTableModel.addRow(new Object[]{coordName, 1, coordName});
         for (int i = 0; i < componentNames.length; i++)
             componentTableModel.addRow(new Object[]{componentNames[i], componentVecLens[i], componentAliases[i]});
         Dimension preferred = new Dimension(200, Math.min(400, componentTable.getRowHeight() * (1 + componentTable.getRowCount()) + 70));
@@ -554,7 +555,7 @@ public class GUI extends javax.swing.JPanel
             },
             new String []
             {
-                "Name", "Veclen", "Variable"
+                "Component name", "Vect", "Var name"
             }
         )
         {
@@ -774,10 +775,20 @@ public class GUI extends javax.swing.JPanel
 
     private void componentTableMouseClicked(java.awt.event.MouseEvent evt)//GEN-FIRST:event_componentTableMouseClicked
     {//GEN-HEADEREND:event_componentTableMouseClicked
-        int c = expressionsTA.getCaretPosition();
-        String name = (String) componentTable.getModel().getValueAt(componentTable.getSelectedRow(), 2);
-        expressionsTA.insert(name, c);
-        expressionsTA.setCaretPosition(c + name.length());
+        int row = componentTable.rowAtPoint(evt.getPoint());
+        int col = componentTable.columnAtPoint(evt.getPoint());
+        if (col == 2) {
+            componentTable.editCellAt(row, col);
+            aliases[row] = (String)componentTable.getValueAt(row, col);
+            parameterProxy.set(INPUT_ALIASES, aliases);
+            return;
+        } 
+        else {
+            int c = expressionsTA.getCaretPosition();
+            String name = (String) componentTable.getModel().getValueAt(row, 2);
+            expressionsTA.insert(name, c);
+            expressionsTA.setCaretPosition(c + name.length());
+        }
     }//GEN-LAST:event_componentTableMouseClicked
 
     private void constantsTableMouseClicked(java.awt.event.MouseEvent evt)//GEN-FIRST:event_constantsTableMouseClicked
