@@ -187,6 +187,8 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         gridBagConstraints.insets = new java.awt.Insets(6, 0, 6, 0);
         add(jPanel1, gridBagConstraints);
+
+        thresholdUI.setBorder(javax.swing.BorderFactory.createTitledBorder("valid data range"));
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
         gridBagConstraints.gridy = 2;
