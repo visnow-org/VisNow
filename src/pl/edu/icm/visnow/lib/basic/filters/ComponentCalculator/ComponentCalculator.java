@@ -162,7 +162,7 @@ public class ComponentCalculator extends OutFieldVisualizationModule
             parameters.set(META_COMPONENT_VECLEN, inField.getComponentVectorLengths());
         }
 
-        if (!parameters.get(META_IS_GENERATOR)) {
+        if (resetParameters) {
             String[] aliasesToValidate;
 
             if (resetParameters) //create new aliases
