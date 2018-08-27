@@ -56,9 +56,8 @@ import pl.edu.icm.visnow.system.main.VisNow;
 public class FontGUI extends javax.swing.JPanel
 {
 
-    FontParams params = new FontParams();
+    FontParams params;
     protected String fontList;
-
     protected ComponentColorMap brightnessMap = new ComponentColorMap();
 
     /**
@@ -77,11 +76,6 @@ public class FontGUI extends javax.swing.JPanel
     {
         this.params = params;
         text2DGUI.setParams(params);
-    }
-
-    public void setInitType(boolean threeDim)
-    {
-        glyph3DButton.setSelected(threeDim);
     }
 
     public void setInitBrightness(float v)
@@ -275,6 +269,7 @@ public class FontGUI extends javax.swing.JPanel
         jPanel2.setLayout(new java.awt.GridLayout(1, 0));
 
         buttonGroup1.add(glyph2DButton);
+        glyph2DButton.setSelected(true);
         glyph2DButton.setText("2D texts");
         glyph2DButton.addActionListener(new java.awt.event.ActionListener()
         {
@@ -286,7 +281,6 @@ public class FontGUI extends javax.swing.JPanel
         jPanel2.add(glyph2DButton);
 
         buttonGroup1.add(glyph3DButton);
-        glyph3DButton.setSelected(true);
         glyph3DButton.setText("3D texts");
         glyph3DButton.addActionListener(new java.awt.event.ActionListener()
         {
@@ -357,11 +351,13 @@ public class FontGUI extends javax.swing.JPanel
     private void glyph2DButtonActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_glyph2DButtonActionPerformed
     {//GEN-HEADEREND:event_glyph2DButtonActionPerformed
         params.setThreeDimensional(glyph3DButton.isSelected());
+        text2DGUI.setVisible(!glyph3DButton.isSelected());
     }//GEN-LAST:event_glyph2DButtonActionPerformed
 
     private void glyph3DButtonActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_glyph3DButtonActionPerformed
     {//GEN-HEADEREND:event_glyph3DButtonActionPerformed
         params.setThreeDimensional(glyph3DButton.isSelected());
+        text2DGUI.setVisible(glyph2DButton.isSelected());
     }//GEN-LAST:event_glyph3DButtonActionPerformed
 
     // Variables declaration - do not modify//GEN-BEGIN:variables

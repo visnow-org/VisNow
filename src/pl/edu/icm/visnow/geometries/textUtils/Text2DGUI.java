@@ -218,6 +218,13 @@ public class Text2DGUI extends javax.swing.JPanel
     public void setParams( FontParams params)
     {
         this.params = params;
+        boolean act = params.isActive();
+        params.setActive(false);
+        positionCombo.setSelectedItem(params.getPosition());
+        decorationCombo.setSelectedItem(params.getDecoration());
+        shiftSlider.setVal(params.getShift());
+        opacitySlider.setVal(params.getOpacity());
+        params.setActive(act);
     }
 
 

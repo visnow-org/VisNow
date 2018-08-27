@@ -71,8 +71,7 @@ public class Params extends Parameters
     {
         super(eggs);
         setValue("lowCrop", new int[]{0, 0, 0});
-        setValue("upCrop", new int[]{1, 1, 1});
-        fontParams.setThreeDimensional(true);
+        setValue("upCrop",  new int[]{1, 1, 1});
         threshold.addChangeListener(new ChangeListener()
         {
             @Override

@@ -37,8 +37,6 @@
 package pl.edu.icm.visnow.lib.basic.mappers.TextGlyphs;
 
 import java.util.Arrays;
-import java.util.Hashtable;
-import javax.swing.JLabel;
 import pl.edu.icm.jscic.Field;
 import pl.edu.icm.jscic.RegularField;
 import pl.edu.icm.jscic.dataarrays.DataArray;
@@ -55,7 +53,6 @@ public class GUI extends javax.swing.JPanel
 
     private Params params = new Params();
     private Field inField = null;
-    private Hashtable<Integer, JLabel> downLabels = new Hashtable<Integer, JLabel>();
     private String floatFormat = "%4.1f", intFormat = "%3d";
     private String format = floatFormat;
 
@@ -206,7 +203,6 @@ public class GUI extends javax.swing.JPanel
         //TODO: call updateUI from or other method dedicated to update UI (like after loading network from vna)
         formatField.setText(params.getFormat());
         mapComboBox.setTitle("glyph size component");
-        fontGUI.setInitType(true);
     }
 
     private void updateUI(DataArray da)
