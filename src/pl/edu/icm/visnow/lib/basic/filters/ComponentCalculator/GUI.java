@@ -798,10 +798,17 @@ public class GUI extends javax.swing.JPanel
 
     private void runButtonUserChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_runButtonUserChangeAction
     {//GEN-HEADEREND:event_runButtonUserChangeAction
-        
-        aliases = new String[componentTable.getRowCount()];
+        int k = 0;
+        for (int i = 0; i < componentTable.getRowCount(); i++) {
+            String s = (String)componentTable.getValueAt(i, 0);
+            if (!(s.equals("i") || s.equals("j") || s.equals("k") || s.equals("x") || s.equals("y") || s.equals("z"))) {
+                k = i + 1;
+                break;
+            }
+        }
+        String[] aliases = new String[componentTable.getRowCount() - k];
         for (int i = 0; i < aliases.length; i++) 
-            aliases[i] = (String)componentTable.getValueAt(i, 2);
+            aliases[i] = (String)componentTable.getValueAt(i + k, 2);
         parameterProxy.set(INPUT_ALIASES, aliases);
         parameterProxy.set(RUNNING_MESSAGE, (RunButton.RunState) evt.getEventData());
     }//GEN-LAST:event_runButtonUserChangeAction
@@ -828,15 +835,7 @@ public class GUI extends javax.swing.JPanel
     {//GEN-HEADEREND:event_componentTableMouseClicked
         int row = componentTable.rowAtPoint(evt.getPoint());
         int col = componentTable.columnAtPoint(evt.getPoint());
-        if (col == 2) {
-            componentTable.editCellAt(row, col);
-            aliases = new String[componentTable.getRowCount()];
-            for (int i = 0; i < aliases.length; i++) 
-                aliases[i] = (String)componentTable.getValueAt(i, 2);
-            parameterProxy.set(INPUT_ALIASES, aliases);
-            return;
-        } 
-        else {
+        if (col < 2) {
             int c = expressionsTA.getCaretPosition();
             String name = (String) componentTable.getModel().getValueAt(row, 2);
             expressionsTA.insert(name, c);

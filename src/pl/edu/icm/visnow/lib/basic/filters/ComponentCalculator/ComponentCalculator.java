@@ -372,9 +372,6 @@ public class ComponentCalculator extends OutFieldVisualizationModule
             String[] exprNames = new String[expressions.size()];
             String[] exprExpr = new String[expressions.size()];
             for (int i = 0; i < expressions.size(); i++) {
-//            String[] tmpsplit = expressions.get(i).split("=");
-//            exprNames[i] = tmpsplit[0].trim();
-//            exprExpr[i] = tmpsplit[1].trim();
                 String tmp = expressions.get(i);
                 int eqpos = tmp.indexOf("=");
                 exprNames[i] = tmp.substring(0, eqpos).trim();
@@ -841,7 +838,6 @@ public class ComponentCalculator extends OutFieldVisualizationModule
                     list.add(alias + ".0");
             }
         }
-
         String[] out = new String[list.size()];
         for (int i = 0; i < out.length; i++) {
             out[i] = list.get(i);
