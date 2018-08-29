@@ -17,22 +17,6 @@
             <canBeEdited>1</canBeEdited>
             <selected>1</selected>
             <show>1</show>
-            <desktopShortcutList>
-                <shortcut>
-                    <comment>Launch ${product_shortname}-${product_version}</comment>
-                    <exec></exec>
-                    <icon></icon>
-                    <name>${product_shortname}-${product_version}</name>
-                    <path></path>
-                    <platforms>all</platforms>
-                    <runAsAdmin>0</runAsAdmin>
-                    <runInTerminal>0</runInTerminal>
-                    <windowsExec>${installdir}/${product_shortname}-${product_version}.${platform_exec_suffix}</windowsExec>
-                    <windowsExecArgs></windowsExecArgs>
-                    <windowsIcon></windowsIcon>
-                    <windowsPath>${installdir}/</windowsPath>
-                </shortcut>
-            </desktopShortcutList>
             <folderList>
                 <folder>
                     <description>Program Files</description>
@@ -71,22 +55,6 @@
                             <origin>icons</origin>
                         </distributionDirectory>
                     </distributionFileList>
-                    <shortcutList>
-                        <shortcut>
-                            <comment>Uninstall</comment>
-                            <exec>${installdir}/${uninstallerName}</exec>
-                            <icon></icon>
-                            <name>Uninstall ${product_shortname}-${product_version}</name>
-                            <path>${installdir}</path>
-                            <platforms>all</platforms>
-                            <runAsAdmin>0</runAsAdmin>
-                            <runInTerminal>0</runInTerminal>
-                            <windowsExec>${installdir}/${uninstallerName}.${platform_exec_suffix}</windowsExec>
-                            <windowsExecArgs></windowsExecArgs>
-                            <windowsIcon></windowsIcon>
-                            <windowsPath>${installdir}</windowsPath>
-                        </shortcut>
-                    </shortcutList>
                 </folder>
             </folderList>
             <startMenuShortcutList>
@@ -128,54 +96,6 @@
             <value>VisNow.jar</value>
         </setInstallerVariable>
     </initializationActionList>
-    <postInstallationActionList>
-        <actionGroup>
-            <actionList>
-                <createSymLink linkName="~/Desktop/${product_shortname}-${product_version}.app" target="${installdir}/${product_shortname}-${product_version}.app"/>
-            </actionList>
-            <ruleList>
-                <platformTest type="osx"/>
-            </ruleList>
-        </actionGroup>
-        <actionGroup>
-            <actionList>
-                <writeFile>
-                    <encoding>utf-8</encoding>
-                    <path>~/.local/share/applications/${product_shortname}-${product_version}.desktop</path>
-                    <text>[Desktop Entry]
-                        Type=Application
-                        Version=0.9.4
-                        Name=${product_shortname}-${product_version}
-                        Comment=${product_shortname}-${product_version}
-                        Path=${installdir}
-                        Icon=${installdir}/icons/vn.png
-                        Exec=${installdir}/${product_shortname}-${product_version}.${platform_exec_suffix}
-                        Terminal=false</text>
-                </writeFile>
-                <iniFileSet>
-                    <file>~/Desktop/${product_shortname}-${product_version}.desktop</file>
-                    <key>Path</key>
-                    <section>Desktop Entry</section>
-                    <value>${installdir}</value>
-                </iniFileSet>
-                <iniFileSet>
-                    <file>~/Desktop/${product_shortname}-${product_version}.desktop</file>
-                    <key>Icon</key>
-                    <section>Desktop Entry</section>
-                    <value>${installdir}/icons/vn.png</value>
-                </iniFileSet>
-                <iniFileSet>
-                    <file>~/Desktop/${product_shortname}-${product_version}.desktop</file>
-                    <key>Exec</key>
-                    <section>Desktop Entry</section>
-                    <value>${installdir}/${product_shortname}-${product_version}.${platform_exec_suffix}</value>
-                </iniFileSet>
-            </actionList>
-            <ruleList>
-                <platformTest type="linux-x64"/>
-            </ruleList>
-        </actionGroup>
-    </postInstallationActionList>
     <createOsxBundleDmg>1</createOsxBundleDmg>
     <enableRollback>1</enableRollback>
     <enableTimestamp>1</enableTimestamp>
