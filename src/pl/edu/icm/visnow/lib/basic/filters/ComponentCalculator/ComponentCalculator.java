@@ -839,9 +839,7 @@ public class ComponentCalculator extends OutFieldVisualizationModule
             }
         }
         String[] out = new String[list.size()];
-        for (int i = 0; i < out.length; i++) {
-            out[i] = list.get(i);
-        }
+        list.toArray(out);
         return out;
     }
 }

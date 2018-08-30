@@ -104,6 +104,11 @@ public class SectionPanel extends javax.swing.JPanel
     {
         return contentPanel;
     }
+    
+    public pl.edu.icm.visnow.gui.widgets.SectionHeader getHeader()
+    {
+        return header;
+    }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JPanel contentPanel;
