@@ -145,6 +145,21 @@
             </ruleList>
         </actionGroup>
     </finalPageActionList>
+    <postInstallationActionList>
+        <associateWindowsFileExtension>
+            <extensions>.vnf</extensions>
+            <progID>/${product_shortname}.${product_version}</progID>
+            <icon>${installdir}/icons/vn.ico</icon>
+            <mimeType>application/vnf</mimeType>
+            <commandList>
+                <command>
+                    <verb>Open</verb>
+                    <runProgram>${installdir}/${product_shortname}-${product_version}.${platform_exec_suffix}</runProgram>
+                    <runProgramArguments>"%1"</runProgramArguments>
+                </command>
+            </commandList>
+        </associateWindowsFileExtension>
+    </postInstallationActionList>
     <parameterList>
         <directoryParameter>
             <name>installdir</name>
