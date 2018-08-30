@@ -316,6 +316,7 @@ public class DownsizeUI extends javax.swing.JPanel
     {//GEN-HEADEREND:event_randomButtonActionPerformed
         params.setRandom(randomButton.isSelected());
         showCard(params.isRandom() || !params.isRegularAvailable() ? "sliderPanel" : "spinnerPanel");
+        fireStateChanged();
     }//GEN-LAST:event_randomButtonActionPerformed
 
     private void regularButtonActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_regularButtonActionPerformed
@@ -348,8 +349,8 @@ public class DownsizeUI extends javax.swing.JPanel
         int nDim = params.getDown().length;
         for (int i = 0; i < nDim; i++) {
             spinners[i].setModel(new SpinnerNumberModel(params.getDown()[i],
-                                                 params.getMinDown()[i],
-                                                 params.getMaxDown()[i], 1));
+                                                        params.getMinDown()[i],
+                                                        params.getMaxDown()[i], 1));
             spinners[i].setEnabled(nDim > i);
             spinnerLabels[i].setEnabled(nDim > i);
         }
