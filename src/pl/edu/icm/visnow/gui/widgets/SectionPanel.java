@@ -39,7 +39,11 @@
 
 package pl.edu.icm.visnow.gui.widgets;
 
-import javax.swing.JPanel;
+import java.awt.BorderLayout;
+import java.awt.Color;
+import java.awt.Component;
+import java.awt.Dimension;
+import java.awt.Font;
 import pl.edu.icm.visnow.gui.swingwrappers.UserActionListener;
 import pl.edu.icm.visnow.gui.swingwrappers.UserEvent;
 
@@ -51,25 +55,37 @@ import pl.edu.icm.visnow.gui.swingwrappers.UserEvent;
 
 public class SectionPanel extends javax.swing.JPanel
 {
-
+    private Component content;
+    private final Dimension expandedSize;
     /**
      * Creates new form SectionPanel
      */
     public SectionPanel()
     {
         initComponents();
+        expandedSize = this.getPreferredSize();
         header.addUserActionListener(new UserActionListener()
         {
             @Override
             public void userChangeAction(UserEvent event)
             {
-                contentPanel.setVisible(header.isExpanded());
+                if (header.isExpanded())
+                    setPreferredSize(expandedSize);
+                else
+                    setPreferredSize(header.getPreferredSize());
+                if (content != null)
+                    content.setVisible(header.isExpanded());
             }
 
             @Override
             public void userAction(UserEvent event)
             {
-                contentPanel.setVisible(header.isExpanded());
+                if (header.isExpanded())
+                    setPreferredSize(expandedSize);
+                else
+                    setPreferredSize(header.getPreferredSize());
+                if (content != null)
+                    content.setVisible(header.isExpanded());
             }
         });
     }
@@ -83,15 +99,9 @@ public class SectionPanel extends javax.swing.JPanel
     private void initComponents()
     {
 
-        contentPanel = new javax.swing.JPanel();
         header = new pl.edu.icm.visnow.gui.widgets.SectionHeader();
 
         setLayout(new java.awt.BorderLayout());
-
-        contentPanel.setMinimumSize(new java.awt.Dimension(100, 20));
-        contentPanel.setPreferredSize(new java.awt.Dimension(100, 100));
-        contentPanel.setLayout(new java.awt.BorderLayout());
-        add(contentPanel, java.awt.BorderLayout.CENTER);
         add(header, java.awt.BorderLayout.NORTH);
     }// </editor-fold>//GEN-END:initComponents
 
@@ -100,18 +110,66 @@ public class SectionPanel extends javax.swing.JPanel
         header.setText(title);
     }
     
-    public JPanel getContentPanel()
+    @Override
+    public Component add(Component content)
     {
-        return contentPanel;
+        if (this.content != null)
+            remove(this.content);
+        super.add(content, BorderLayout.CENTER);
+        this.content = content;
+        return content;
     }
     
-    public pl.edu.icm.visnow.gui.widgets.SectionHeader getHeader()
+    public void setExpanded(boolean expanded)
     {
-        return header;
+        header.setExpanded(expanded);
+    }
+
+    @Override
+    public void setFont(Font font)
+    {
+        if (header != null)
+            header.setFont(font);
+    }
+
+    public void setHeaderForeground(Color fg)
+    {
+        if (header != null)
+            header.setForeground(fg);
+    }
+
+    public void setText(String text)
+    {
+        if (header != null)
+            header.setText(text);
+    }
+
+    public String getText()
+    {
+        return header.getText();
+    }
+
+    public boolean isShowIcon()
+    {
+        return header.isShowIcon();
+    }
+
+    public void setShowIcon(boolean showIcon)
+    {
+        header.setShowIcon(showIcon);
+    }
+
+    public boolean isShowCheckBox()
+    {
+        return header.isShowCheckBox();
+    }
+
+    public void setShowCheckBox(boolean showCheckBox)
+    {
+        header.setShowCheckBox(showCheckBox);
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
-    private javax.swing.JPanel contentPanel;
     private pl.edu.icm.visnow.gui.widgets.SectionHeader header;
     // End of variables declaration//GEN-END:variables
 }
