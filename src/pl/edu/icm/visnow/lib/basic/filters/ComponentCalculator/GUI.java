@@ -138,17 +138,18 @@ public class GUI extends javax.swing.JPanel
         constantSymbols[3] = "I"; // table header, e, pi, i do not require description
         DefaultTableModel constantsTableModel = (DefaultTableModel) constantsTable.getModel();
         constantsTableModel.setRowCount(0);
-        constantsTableModel.addRow(new Object[]{"<html>&pi</html>",""});
-        constantsTableModel.addRow(new Object[]{"e", ""});
-        constantsTableModel.addRow(new Object[]{"i", ""});
+        constantsTableModel.addRow(new Object[]{"<html>&pi</html>","", ""});
+        constantsTableModel.addRow(new Object[]{"e", "", ""});
+        constantsTableModel.addRow(new Object[]{"i", "", ""});
         for (int i = 0; i < PhysicalConstants.values().length; i++) {
             PhysicalConstants value = PhysicalConstants.values()[i];
-            constantsTableModel.addRow(new Object[]{value.getDescription(), value.getUnit()});
+            constantsTableModel.addRow(new Object[]{value.getHtmlSymbol(), value.getDescription(), value.getUnit()});
             constantSymbols[i + 4] = value.getSymbol();
             constantDescriptions[i + 4] = value.getDescription();
         }
-        constantsTable.getColumnModel().getColumn(0).setPreferredWidth(150);
-        constantsTable.getColumnModel().getColumn(1).setPreferredWidth(60);
+        constantsTable.getColumnModel().getColumn(0).setPreferredWidth(20);
+        constantsTable.getColumnModel().getColumn(1).setPreferredWidth(150);
+        constantsTable.getColumnModel().getColumn(2).setPreferredWidth(60);
         constantsTable.getTableHeader().setReorderingAllowed(false);
         constantsHeader.setExpanded(false);
         constantsHeader.setShowCheckBox(false);
@@ -835,40 +836,40 @@ public class GUI extends javax.swing.JPanel
         constantsTable.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][]
             {
-                {null, null},
-                {null, null},
-                {null, null},
-                {null, null},
-                {null, null},
-                {null, null},
-                {null, null},
-                {null, null},
-                {null, null},
-                {null, null},
-                {null, null},
-                {null, null},
-                {null, null},
-                {null, null},
-                {null, null},
-                {null, null},
-                {null, null},
-                {null, null},
-                {null, null},
-                {null, null}
+                {null, null, null},
+                {null, null, null},
+                {null, null, null},
+                {null, null, null},
+                {null, null, null},
+                {null, null, null},
+                {null, null, null},
+                {null, null, null},
+                {null, null, null},
+                {null, null, null},
+                {null, null, null},
+                {null, null, null},
+                {null, null, null},
+                {null, null, null},
+                {null, null, null},
+                {null, null, null},
+                {null, null, null},
+                {null, null, null},
+                {null, null, null},
+                {null, null, null}
             },
             new String []
             {
-                "symbol", "unit"
+                "  ", "description", "unit"
             }
         )
         {
             Class[] types = new Class []
             {
-                java.lang.String.class, java.lang.String.class
+                java.lang.String.class, java.lang.String.class, java.lang.String.class
             };
             boolean[] canEdit = new boolean []
             {
-                false, false
+                false, false, false
             };
 
             public Class getColumnClass(int columnIndex)
@@ -982,7 +983,6 @@ public class GUI extends javax.swing.JPanel
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JTable componentTable;
     private pl.edu.icm.visnow.gui.widgets.SectionHeader constantsHeader;
-    private javax.swing.JScrollPane constantsPane;
     private javax.swing.JScrollPane constantsScrollPane;
     private javax.swing.JTable constantsTable;
     private pl.edu.icm.visnow.gui.swingwrappers.RadioButton dim1RB;
