@@ -88,13 +88,13 @@ public class CellToNode
                                 try {
                                     outD[iout + k] += inD[iin + k];
                                 } catch (Exception e) {
-                                    System.out.printf("%s cell array %d cell nnodes %d  cell %d ",
-                                            cs.getName(), i, nv, j);
-                                    System.out.printf(" node %d:%d ",
-                                            l, nodes[l]);
-                                    System.out.printf("in idx %d out idx %d %n",
-                                            iin, iout);
-                                    System.out.println("");
+//                                    System.out.printf("%s cell array %d cell nnodes %d  cell %d ",
+//                                            cs.getName(), i, nv, j);
+//                                    System.out.printf(" node %d:%d ",
+//                                            l, nodes[l]);
+//                                    System.out.printf("in idx %d out idx %d %n",
+//                                            iin, iout);
+//                                    System.out.println("");
                                 }
                         }
                     }

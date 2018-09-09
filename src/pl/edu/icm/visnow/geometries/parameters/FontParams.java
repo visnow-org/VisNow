@@ -173,7 +173,7 @@ public class FontParams
     
     public void createFontMetrics(LocalToWindow localToWindow, int w, int h)
     {
-        fontSize = max(12, (int) (h * size));
+        fontSize = max(7, (int) (h * size));
         float z = localToWindow.transformPt(new double[]{0, 0, 0}, new int[2]);
         float[] xl = localToWindow.reverseTransformPt(w / 2, (h - fontSize) / 2, z);
         float[] xu = localToWindow.reverseTransformPt(w / 2, (h + fontSize) / 2, z);

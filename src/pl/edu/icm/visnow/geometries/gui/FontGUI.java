@@ -76,6 +76,8 @@ public class FontGUI extends javax.swing.JPanel
     {
         this.params = params;
         text2DGUI.setParams(params);
+        text2DGUI.setVisible(!params.isThreeDimensional());
+        qualitySlider.setVisible(params.isThreeDimensional());
     }
 
     public void setInitBrightness(float v)
@@ -352,12 +354,14 @@ public class FontGUI extends javax.swing.JPanel
     {//GEN-HEADEREND:event_glyph2DButtonActionPerformed
         params.setThreeDimensional(glyph3DButton.isSelected());
         text2DGUI.setVisible(!glyph3DButton.isSelected());
+        qualitySlider.setVisible(glyph3DButton.isSelected());
     }//GEN-LAST:event_glyph2DButtonActionPerformed
 
     private void glyph3DButtonActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_glyph3DButtonActionPerformed
     {//GEN-HEADEREND:event_glyph3DButtonActionPerformed
         params.setThreeDimensional(glyph3DButton.isSelected());
         text2DGUI.setVisible(glyph2DButton.isSelected());
+        qualitySlider.setVisible(glyph3DButton.isSelected());
     }//GEN-LAST:event_glyph3DButtonActionPerformed
 
     // Variables declaration - do not modify//GEN-BEGIN:variables

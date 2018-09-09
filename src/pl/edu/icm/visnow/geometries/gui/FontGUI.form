@@ -113,7 +113,7 @@
         </Property>
         <Property name="max" type="float" value="5.0"/>
         <Property name="showingFields" type="boolean" value="false"/>
-        <Property name="val" type="float" value="1.5"/>
+        <Property name="val" type="float" value="1.2"/>
       </Properties>
       <Events>
         <EventHandler event="stateChanged" listener="javax.swing.event.ChangeListener" parameters="javax.swing.event.ChangeEvent" handler="sizeSliderStateChanged"/>

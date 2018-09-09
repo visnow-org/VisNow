@@ -36,6 +36,7 @@
  obligated to do so.  If you do not wish to do so, delete this
  exception statement from your version. */
 //</editor-fold>
+
 package pl.edu.icm.visnow.lib.basic.filters.CellToNode;
 
 import java.util.ArrayList;
@@ -54,7 +55,7 @@ import static pl.edu.icm.visnow.lib.basic.filters.CellToNode.CellToNodeShared.DR
 import pl.edu.icm.visnow.lib.templates.visualization.modules.OutFieldVisualizationModule;
 import pl.edu.icm.visnow.lib.types.VNIrregularField;
 import pl.edu.icm.visnow.lib.utils.SwingInstancer;
-
+import static pl.edu.icm.visnow.lib.utils.field.CellToNode.convertCellDataToNodeData;
 /**
  * @author Krzysztof S. Nowinski (know@icm.edu.pl)
  * Warsaw University, Interdisciplinary Centre
@@ -109,69 +110,6 @@ public class CellToNode extends OutFieldVisualizationModule
         computeUI.updateGUI(clonedParameterProxy);
     }
 
-    public void compute(Parameters p)
-    {
-        if (p.get(DROP))
-            outIrregularField.getCellSets().clear();
-        int nNodes = (int) inField.getNNodes();
-        int[] counts = new int[nNodes];
-        int csId = 0;
-        for (CellSet cs : inField.getCellSets()) {
-            ArrayList<DataArray> cellData = cs.getComponents();
-            for (DataArray inDA : cellData) {
-                float[] inD = inDA.getRawFloatArray().getData();
-                int vlen = inDA.getVectorLength();
-                float[] outD = new float[nNodes * vlen];
-                System.out.println("in len "+inD.length+" out len "+outD.length);
-                java.util.Arrays.fill(counts, 0);
-                java.util.Arrays.fill(outD, 0.f);
-                for (int i = 0; i < Cell.getNProperCellTypes(); i++) {
-                    int nv = CellType.getType(i).getNVertices();
-                    CellArray ca = cs.getCellArray(CellType.getType(i));
-                    if (ca == null)
-                        continue;
-                    int[] nodes = ca.getNodes();
-                    int[] indices = ca.getDataIndices();
-                    for (int j = 0; j < ca.getNCells(); j++) {
-                        int iin = vlen * indices[j];
-                        for (int l = nv * j; l < nv * (j + 1); l++) {
-                            int iout = vlen * nodes[l];
-                            counts[nodes[l]] += 1;
-                            for (int k = 0; k < vlen; k++)
-                                try {
-                                    outD[iout + k] += inD[iin + k];
-                                } catch (Exception e) {
-                                    System.out.printf("%s cell array %d cell nnodes %d  cell %d ",
-                                            cs.getName(), i, nv, j);
-                                    System.out.printf(" node %d:%d ",
-                                            l, nodes[l]);
-                                    System.out.printf("in idx %d out idx %d %n",
-                                            iin, iout);
-                                }
-                        }
-                    }
-                }
-                for (int i = 0; i < nNodes; i++) {
-                    if (counts[i] == 0)
-                        continue;
-                    float f = 1.f / counts[i];
-                    for (int j = i * vlen; j < (i + 1) * vlen; j++)
-                        outD[j] *= f;
-                }
-                String name = inDA.getName();
-                if (outIrregularField.getComponent(name) != null)
-                    name += csId;
-                outIrregularField.addComponent(DataArray.create(outD, vlen, name).unit(inDA.getUnit()).userData(inDA.getUserData()));
-            }
-            if (p.get(DROP)) {
-                CellSet outCS = new CellSet(cs.getName());
-                outCS.setCellArrays(cs.getCellArrays());
-                outCS.setBoundaryCellArrays(cs.getBoundaryCellArrays());
-                outIrregularField.addCellSet(outCS);
-            }
-            csId += 1;
-        }
-    }
 
     @Override
     public void onActive()
@@ -183,8 +121,7 @@ public class CellToNode extends OutFieldVisualizationModule
             Parameters p = parameters.getReadOnlyClone();
 
             notifyGUIs(p, true, true);
-
-            compute(p);
+            convertCellDataToNodeData(p.get(DROP), inField , outIrregularField);
 
             setOutputValue("outField", new VNIrregularField(outIrregularField));
             outField = outIrregularField;
