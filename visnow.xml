@@ -107,6 +107,23 @@
     <vendor>ICM-UW</vendor>
     <windowsExecutableIcon>icons/vn.ico</windowsExecutableIcon>
     <windowsUninstallerExecutableIcon>icons/vn.ico</windowsUninstallerExecutableIcon>
+    <postBuildActionList>
+        <actionGroup>
+            <actionList>
+                <runProgram>
+                    <program>defaults</program>
+                    <programArguments>write "${installbuilder_output_directory}/${product_shortname}-${product_version}-${timestamp}-${platform_name}-installer.app/Contents/Info" CFBundleIdentifier pl.edu.icm.VisNow</programArguments>
+                </runProgram>
+                <runProgram>
+                    <program>plutil</program>
+                    <programArguments>-convert xml1 "${installbuilder_output_directory}/${product_shortname}-${product_version}-${timestamp}-${platform_name}-installer.app/Contents/Info.plist" </programArguments>
+                </runProgram>
+            </actionList>
+            <ruleList>
+                <platformTest type="osx"/>
+            </ruleList>
+        </actionGroup>
+    </postBuildActionList>
     <finalPageActionList>
         <actionGroup progressText="Run ${product_shortname} now">
             <actionList>
@@ -204,6 +221,34 @@ MimeType=application/vnf
                 <platformTest type="linux-x64"/>
             </ruleList>
         </actionGroup>
+        <actionGroup>
+            <actionList>
+                <runProgram>
+                    <program>defaults</program>
+                    <programArguments>write com.apple.LaunchServices/com.apple.launchservices.secure LSHandlers -array-add <![CDATA["<dict><key>LSHandlerContentTag</key>
+<string>vnf</string>
+<key>LSHandlerContentTagClass</key>
+<string>public.filename-extension</string>
+<key>LSHandlerPreferredVersions</key>
+<dict>
+<key>LSHandlerRoleAll</key>
+<string>-</string>
+</dict>
+<key>LSHandlerRoleAll</key>
+<string>pl.edu.icm.VisNow</string></dict>"]]>
+                    </programArguments>
+                    <showMessageOnError>1</showMessageOnError>
+                </runProgram>
+                <runProgram>
+                    <program>/System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/LaunchServices.framework/Versions/A/Support/lsregister</program>
+                    <programArguments>-kill -domain local -domain system -domain user</programArguments>
+                    <showMessageOnError>1</showMessageOnError>
+                </runProgram>
+            </actionList>
+            <ruleList>
+                <platformTest type="osx"/>
+            </ruleList>
+   </actionGroup>
     </postInstallationActionList>
     <preUninstallationActionList>
         <actionGroup>
