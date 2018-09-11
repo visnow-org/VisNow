@@ -36,6 +36,7 @@
  exception statement from your version. */
 package pl.edu.icm.visnow.engine.core;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.thoughtworks.xstream.XStream;
 import com.thoughtworks.xstream.io.xml.DomDriver;
 import java.io.IOException;
@@ -71,6 +72,7 @@ import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.pick.Pick3DListener
  */
 public class Parameters implements Iterable<Parameter>, Cloneable, ParameterProxy
 {
+
     private static final Logger LOGGER = Logger.getLogger(Parameters.class);
 
 //    private static final boolean debug = false;// true;
@@ -216,11 +218,11 @@ public class Parameters implements Iterable<Parameter>, Cloneable, ParameterProx
         } catch (NullPointerException e) {
             //TODO: przechwycić?
             throw new VNRuntimeException(
-                    200906171529L,
-                    "NoSuchParameter: " + name,
-                    null,
-                    this,
-                    Thread.currentThread());
+                200906171529L,
+                "NoSuchParameter: " + name,
+                null,
+                this,
+                Thread.currentThread());
         }
         fireParameterChanged(name);
     }
@@ -285,9 +287,9 @@ public class Parameters implements Iterable<Parameter>, Cloneable, ParameterProx
         String xml = "<?xml version=\'1.0\' encoding=\'utf-8\'?>\n<everything>" + str + "</everything>";
 
         Node main = DocumentBuilderFactory.newInstance().
-                newDocumentBuilder().
-                parse(new InputSource(new StringReader(xml))).
-                getDocumentElement();
+            newDocumentBuilder().
+            parse(new InputSource(new StringReader(xml))).
+            getDocumentElement();
 
         Vector<Node> paramNodes = new Vector<Node>();
         NodeList nl = main.getChildNodes();
@@ -459,12 +461,11 @@ public class Parameters implements Iterable<Parameter>, Cloneable, ParameterProx
 
     //</editor-fold>
     //<editor-fold defaultstate="collapsed" desc=" Parameter change listeners ">
-    
     /**
      * Utility field holding list of listeners of particular parameters change events
      */
     private Vector<ParameterChangeListener> listeners = new Vector<ParameterChangeListener>();
-    
+
     /**
      * Registers parameter change listener to receive events.
      * <p/>
@@ -579,6 +580,7 @@ public class Parameters implements Iterable<Parameter>, Cloneable, ParameterProx
         return p;
     }
 
+    @JsonIgnore
     synchronized public Parameters getReadOnlyClone()
     {
         return new Parameters()
@@ -601,6 +603,7 @@ public class Parameters implements Iterable<Parameter>, Cloneable, ParameterProx
      * <p>
      * @return cloned parameters
      */
+    @JsonIgnore
     synchronized public Parameters getPassiveClone()
     {
         List<Parameter> clonedParameters = new ArrayList<>(parameters.size());
