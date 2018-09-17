@@ -242,6 +242,38 @@ MimeType=application/visnow
                     <showMessageOnError>1</showMessageOnError>
                 </runProgram>
                 <runProgram>
+                    <program>defaults</program>
+                    <programArguments>write com.apple.LaunchServices/com.apple.launchservices.secure LSHandlers -array-add <![CDATA["<dict><key>LSHandlerContentTag</key>
+<string>vns</string>
+<key>LSHandlerContentTagClass</key>
+<string>public.filename-extension</string>
+<key>LSHandlerPreferredVersions</key>
+<dict>
+<key>LSHandlerRoleAll</key>
+<string>-</string>
+</dict>
+<key>LSHandlerRoleAll</key>
+<string>pl.edu.icm.VisNow</string></dict>"]]>
+                    </programArguments>
+                    <showMessageOnError>1</showMessageOnError>
+                </runProgram>
+                <runProgram>
+                    <program>defaults</program>
+                    <programArguments>write com.apple.LaunchServices/com.apple.launchservices.secure LSHandlers -array-add <![CDATA["<dict><key>LSHandlerContentTag</key>
+<string>vna</string>
+<key>LSHandlerContentTagClass</key>
+<string>public.filename-extension</string>
+<key>LSHandlerPreferredVersions</key>
+<dict>
+<key>LSHandlerRoleAll</key>
+<string>-</string>
+</dict>
+<key>LSHandlerRoleAll</key>
+<string>pl.edu.icm.VisNow</string></dict>"]]>
+                    </programArguments>
+                    <showMessageOnError>1</showMessageOnError>
+                </runProgram>
+                <runProgram>
                     <program>/System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/LaunchServices.framework/Versions/A/Support/lsregister</program>
                     <programArguments>-kill -domain local -domain system -domain user</programArguments>
                     <showMessageOnError>1</showMessageOnError>
