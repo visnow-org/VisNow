@@ -164,10 +164,10 @@
     </finalPageActionList>
     <postInstallationActionList>
         <associateWindowsFileExtension>
-            <extensions>.vnf</extensions>
+            <extensions>.vnf .vns .vna</extensions>
             <progID>/${product_shortname}.${product_version}</progID>
             <icon>${installdir}/icons/vn.ico</icon>
-            <mimeType>application/vnf</mimeType>
+            <mimeType>application/visnow</mimeType>
             <commandList>
                 <command>
                     <verb>Open</verb>
