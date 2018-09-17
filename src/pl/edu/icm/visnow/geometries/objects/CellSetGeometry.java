@@ -260,8 +260,10 @@ public class CellSetGeometry extends OpenBranchGroup
 
         for (int m = Cell.getNProperCellTypesUpto1D(); m < Cell.getNProperCellTypesUpto2D(); m++) {
             CellArray ar = cellSet.getBoundaryCellArray(CellType.getType(m));
-            if (ar == null)
+            if (ar == null || ar.getNCells() == 0 || ar.getDim() != 2)
                 continue;
+            if (ar.getCellNormals() == null)
+                createBoundaryCellNormals();
             float[] cNormals = ar.getCellNormals().getData();
             for (int i = 0; i < ar.getNCells(); i++) {
                 try {
