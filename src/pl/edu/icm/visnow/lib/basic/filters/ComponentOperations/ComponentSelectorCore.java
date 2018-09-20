@@ -84,6 +84,7 @@ public class ComponentSelectorCore
             outField = null;
             return;
         }
+        String[] names = params.get(COMPONENT_NAMES);
         int[] actions = params.get(ACTIONS);
         double[] clampPhysMin = params.get(MIN); //physical min
         double[] clampPhysMax = params.get(MAX); //physical max
@@ -108,6 +109,7 @@ public class ComponentSelectorCore
                 if(outField.getComponent(da.getName()) != null && outField.getComponent(da.getName()).getType() != DataArrayType.FIELD_DATA_BYTE) {
                     DataArray outDa = outField.getComponent(da.getName());
                     outDa.setPreferredRanges(da.getSchema().dataPhysToRaw(clampPhysMin[iData]), da.getSchema().dataPhysToRaw(clampPhysMax[iData]), clampPhysMin[iData], clampPhysMax[iData]);
+                    outDa.setName(names[iData]);
                 }
                 continue;
             }
@@ -125,6 +127,7 @@ public class ComponentSelectorCore
                         if (timeStep == 0) {
                             outDa = DataArray.create(outb, da.getVectorLength(), da.getName() + "_B", da.getUnit(), da.getUserData());
                             outDa.setPreferredRanges(0, 255, da.getSchema().dataRawToPhys(0), da.getSchema().dataRawToPhys(255));
+                            outDa.setName(names[iData]);
                             outField.addComponent(outDa);
                         } else 
                             outDa.addRawArray(new UnsignedByteLargeArray(outb), time);
@@ -164,6 +167,7 @@ public class ComponentSelectorCore
                         if (timeStep == 0) {
                             outDa = DataArray.create(outbd, da.getVectorLength(), da.getName() + "_B", da.getUnit(), da.getUserData()).
                                     preferredRanges(0, 255, minv, maxv);
+                            outDa.setName(names[iData]);
                             outField.addComponent(outDa);
                         } else {
                             outDa.addRawArray(new UnsignedByteLargeArray(outbd), time);
@@ -173,6 +177,7 @@ public class ComponentSelectorCore
                         if (timeStep == 0) {
                             outDa = DataArray.create(outs, da.getVectorLength(), da.getName() + "_S", da.getUnit(), da.getUserData());
                             outDa.setPreferredRanges(minv, maxv, clampPhysMin[iData], clampPhysMax[iData]);
+                            outDa.setName(names[iData]);
                             outField.addComponent(outDa);
                         } else {
                             outDa.addRawArray(new ShortLargeArray(outs), time);
@@ -216,6 +221,7 @@ public class ComponentSelectorCore
                         if (timeStep == 0) {
                             outDa = DataArray.create(outsd, da.getVectorLength(), da.getName() + "_S", da.getUnit(), da.getUserData());
                             outDa.setPreferredRanges(minv, maxv, clampPhysMin[iData], clampPhysMax[iData]);
+                            outDa.setName(names[iData]);
                             outField.addComponent(outDa);
                         } else {
                             outDa.addRawArray(new ShortLargeArray(outsd), time);
@@ -225,6 +231,7 @@ public class ComponentSelectorCore
                         if (timeStep == 0) {
                             outDa = DataArray.create(outi, da.getVectorLength(), da.getName() + "_I", da.getUnit(), da.getUserData());
                             outDa.setPreferredRanges(minv, maxv, clampPhysMin[iData], clampPhysMax[iData]);
+                            outDa.setName(names[iData]);
                             outField.addComponent(outDa);
                         } else {
                             outDa.addRawArray(new IntLargeArray(outi), time);
@@ -234,6 +241,7 @@ public class ComponentSelectorCore
                         if (timeStep == 0) {
                             outDa = DataArray.create(outf, da.getVectorLength(), da.getName() + "_F", da.getUnit(), da.getUserData());
                             outDa.setPreferredRanges(minv, maxv, clampPhysMin[iData], clampPhysMax[iData]);
+                            outDa.setName(names[iData]);
                             outField.addComponent(outDa);
                         } else {
                             outDa.addRawArray(new FloatLargeArray(outf), time);
@@ -243,6 +251,7 @@ public class ComponentSelectorCore
                         if (timeStep == 0) {
                             outDa = DataArray.create(outdo, da.getVectorLength(), da.getName() + "_D", da.getUnit(), da.getUserData());
                             outDa.setPreferredRanges(minv, maxv, clampPhysMin[iData], clampPhysMax[iData]);
+                            outDa.setName(names[iData]);
                             outField.addComponent(outDa);
                         } else {
                             outDa.addRawArray(new DoubleLargeArray(outdo), time);
@@ -256,7 +265,7 @@ public class ComponentSelectorCore
                             for (int j = 0; j < outd.length; j++) {
                                 outd[j] = (float) log(outd[j]);
                             }
-                            outField.addComponent(DataArray.create(outd, 1, "log_" + da.getName()));
+                            outField.addComponent(DataArray.create(outd, 1, "log_" + names[iData]));
                         }
                     } else if (actions[iData] == ComponentOperationsShared.ATAN) {
                         if (da.getVectorLength() == 1) {
@@ -268,7 +277,7 @@ public class ComponentSelectorCore
                             for (int j = 0; j < outd.length; j++) {
                                 outd[j] = (float) atan(outd[j] / md);
                             }
-                            outField.addComponent(DataArray.create(outd, 1, "atan_" + da.getName()));
+                            outField.addComponent(DataArray.create(outd, 1, "atan_" + names[iData]));
                         }
                     }
                 }
@@ -300,6 +309,7 @@ public class ComponentSelectorCore
                             if (timeStep == 0) {
                                 outDa = DataArray.create(outbd, da.getVectorLength(), da.getName() + "_B", da.getUnit(), da.getUserData());
                                 outDa.setPreferredRanges(0, 255, da.getSchema().dataRawToPhys(0), da.getSchema().dataRawToPhys(255));
+                                outDa.setName(names[iData]);
                                 outField.addComponent(outDa);
                             } else {
                                 outDa.addRawArray(new UnsignedByteLargeArray(outbd), time);
@@ -316,6 +326,7 @@ public class ComponentSelectorCore
                             if (timeStep == 0) {
                                 outDa = DataArray.create(outsd, da.getVectorLength(), da.getName() + "_S", da.getUnit(), da.getUserData());
                                 outDa.setPreferredRanges(cm, cx, clampPhysMin[iData], clampPhysMax[iData]);
+                                outDa.setName(names[iData]);
                                 outField.addComponent(outDa);
                             } else {
                                 outDa.addRawArray(new ShortLargeArray(outsd), time);
@@ -348,6 +359,7 @@ public class ComponentSelectorCore
                             if (timeStep == 0) {
                                 outDa = DataArray.create(outid, da.getVectorLength(), da.getName() + "_I", da.getUnit(), da.getUserData());
                                 outDa.setPreferredRanges(cm, cx, clampPhysMin[iData], clampPhysMax[iData]);
+                                outDa.setName(names[iData]);
                                 outField.addComponent(outDa);
                             } else {
                                 outDa.addRawArray(new IntLargeArray(outid), time);
@@ -380,6 +392,7 @@ public class ComponentSelectorCore
                             if (timeStep == 0) {
                                 outDa = DataArray.create(outfd, da.getVectorLength(), da.getName() + "_F", da.getUnit(), da.getUserData());
                                 outDa.setPreferredRanges(cm, cx, clampPhysMin[iData], clampPhysMax[iData]);
+                                outDa.setName(names[iData]);
                                 outField.addComponent(outDa);
                             } else {
                                 outDa.addRawArray(new FloatLargeArray(outfd), time);
@@ -412,6 +425,7 @@ public class ComponentSelectorCore
                             if (timeStep == 0) {
                                 outDa = DataArray.create(outdd, da.getVectorLength(), da.getName() + "_D", da.getUnit(), da.getUserData());
                                 outDa.setPreferredRanges(cm, cx, clampPhysMin[iData], clampPhysMax[iData]);
+                                outDa.setName(names[iData]);
                                 outField.addComponent(outDa);
                             } else {
                                 outDa.addRawArray(new DoubleLargeArray(outdd), time);

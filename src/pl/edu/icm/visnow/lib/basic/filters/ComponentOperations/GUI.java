@@ -39,14 +39,12 @@
 //</editor-fold>
 package pl.edu.icm.visnow.lib.basic.filters.ComponentOperations;
 
-import java.awt.event.ActionEvent;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.util.ArrayList;
+import java.util.List;
 import java.util.Vector;
-import javax.swing.Action;
 import javax.swing.DefaultCellEditor;
-import javax.swing.JComponent;
 import javax.swing.JMenuItem;
 import javax.swing.JPopupMenu;
 import javax.swing.JTable;
@@ -257,7 +255,7 @@ public class GUI extends javax.swing.JPanel
     void updateGUI(ParameterProxy p, boolean resetFully, boolean setRunButtonPending)
     {
 
-        String[] names = p.get(META_COMPONENT_NAMES);
+        String[] names = p.get(COMPONENT_NAMES);
         nComps = names.length;
         DataContainerSchema schema = p.get(META_SCHEMA);
         compIndices.clear();
@@ -275,18 +273,18 @@ public class GUI extends javax.swing.JPanel
         for (int i = 0; i < names.length; i++) {
             if (p.get(META_COMPONENT_TYPES)[i] != null && p.get(META_COMPONENT_TYPES)[i].isNumericType()) {
                 if (p.get(META_COMPONENT_VECLEN)[i] == 1) {
-                    compNames.add(p.get(META_COMPONENT_NAMES)[i]);
+                    compNames.add(p.get(COMPONENT_NAMES)[i]);
                     compIndices.add(i);
                 } else {
-                    vCompNames.add(p.get(META_COMPONENT_NAMES)[i]);
+                    vCompNames.add(p.get(COMPONENT_NAMES)[i]);
                     vCompIndices.add(i);
                 }
 
                 if (p.get(META_COMPONENT_TYPES)[i] == DataArrayType.FIELD_DATA_COMPLEX) {
-                    complexCompNames.add(p.get(META_COMPONENT_NAMES)[i]);
+                    complexCompNames.add(p.get(COMPONENT_NAMES)[i]);
                     complexCompIndices.add(i);
                 } else if (p.get(META_COMPONENT_VECLEN)[i] == 1) {
-                    nonComplexCompNames.add(p.get(META_COMPONENT_NAMES)[i]);
+                    nonComplexCompNames.add(p.get(COMPONENT_NAMES)[i]);
                     nonComplexCompIndices.add(i);
                 }
             }
@@ -348,7 +346,7 @@ public class GUI extends javax.swing.JPanel
 
         coordItems = new String[]{"x coord", "y coord", "z coord"};
         coordIndices = new int[]{nComps, nComps + 1, nComps + 2};
-            
+
         maskComponentSelector.addExtraItems(coordItems, coordIndices);
         maskComponentSelector.setComponent(p.get(MASK_COMPONENT));
         maskRangeSlider.setMinMax(p.get(MASK_MIN_MAX)[0], p.get(MASK_MIN_MAX)[1]);
@@ -433,7 +431,7 @@ public class GUI extends javax.swing.JPanel
         setUpComponentColumn(scalarCompComboBox, createVectorsTable.getColumnModel().getColumn(1));
         setUpComponentColumn(scalarCompComboBox, createVectorsTable.getColumnModel().getColumn(2));
         setUpComponentColumn(scalarCompComboBox, createVectorsTable.getColumnModel().getColumn(3));
-        
+
 //        Vector<VectorComponent> vc = p.get(VECTOR_COMPONENTS);
 //        for (int i = 0; i < vc.size(); i++) {
 //            createVectorsTable.setValueAt(vc.get(i).getName(), i, 0);
@@ -530,7 +528,7 @@ public class GUI extends javax.swing.JPanel
         }
 
         for (int i = 0; i < complexCompNames.size(); i++) {
-            complexSpltTableContent[i][0] = p.get(META_COMPONENT_NAMES)[complexCompIndices.get(i)];
+            complexSpltTableContent[i][0] = p.get(COMPONENT_NAMES)[complexCompIndices.get(i)];
             complexSpltTableContent[i][1] = splitRe[i];
             complexSpltTableContent[i][2] = splitIm[i];
             complexSpltTableContent[i][3] = splitAbs[i];
@@ -1502,7 +1500,7 @@ public class GUI extends javax.swing.JPanel
             return;
         }
         int i = maskComponentSelector.getComponent();
-        int ncomponents = parameters.get(META_COMPONENT_NAMES).length;
+        int ncomponents = parameters.get(COMPONENT_NAMES).length;
         float[][] ext = parameters.get(META_EXTENDS);
 
         if (i < ncomponents) {
@@ -1624,11 +1622,13 @@ public class GUI extends javax.swing.JPanel
     private void updateParameters()
     {
         parameters.setParameterActive(false);
+        List<String> names = new ArrayList<>(nComps);
         int[] actions = new int[nComps];
         boolean[] retain = new boolean[nComps];
         double[] clampMin = new double[nComps];
         double[] clampMax = new double[nComps];
         for (int i = 0; i < nComps; i++) {
+            names.add((String) (actionTable.getValueAt(i, 0)));
             String s = (String) (actionTable.getValueAt(i, 1));
             for (int j = 0; j < ComponentOperationsShared.actionNames.length; j++)
                 if (s.equalsIgnoreCase(ComponentOperationsShared.actionNames[j])) {
@@ -1666,6 +1666,7 @@ public class GUI extends javax.swing.JPanel
             if (createVectorsTable.getValueAt(i, 4) != null)
                 norm = (Boolean) createVectorsTable.getValueAt(i, 4);
             vc.add(new VectorComponent(name, components, norm));
+            names.add(name);
         }
         parameters.set(VECTOR_COMPONENTS, vc);
         if (vCompNames.size() == 0)
@@ -1700,6 +1701,7 @@ public class GUI extends javax.swing.JPanel
                         components[j] = nonComplexCompIndices.get(k);
                 }
                 vcc.add(new ComplexComponent(name, components[0], components[1]));
+                names.add(name);
             }
             parameters.set(COMPLEX_COMBINE_COMPONENTS, vcc);
         }
@@ -1726,7 +1728,10 @@ public class GUI extends javax.swing.JPanel
             parameters.set(COMPLEX_SPLIT_ABS, new boolean[]{});
             parameters.set(COMPLEX_SPLIT_ARG, new boolean[]{});
         }
-
+        
+        
+        parameters.set(COMPONENT_NAMES, names.toArray(new String[0]));
+   
         parameters.set(XCOORD_COMPONENT, xComponentSelector.getComponent());
         parameters.set(YCOORD_COMPONENT, yComponentSelector.getComponent());
         parameters.set(ZCOORD_COMPONENT, zComponentSelector.getComponent());

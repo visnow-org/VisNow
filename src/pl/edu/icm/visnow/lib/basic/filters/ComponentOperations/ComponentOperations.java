@@ -113,6 +113,7 @@ public class ComponentOperations extends OutFieldVisualizationModule
     {
 
         return new Parameter[]{
+            new Parameter<>(COMPONENT_NAMES, new String[]{}),
             new Parameter<>(ACTIONS, new int[]{0}),
             new Parameter<>(RETAIN, new boolean[0]),
             new Parameter<>(USE_COORDS, false),
@@ -151,7 +152,6 @@ public class ComponentOperations extends OutFieldVisualizationModule
             new Parameter<>(META_SCHEMA, null),
             new Parameter<>(META_EXTENDS, new float[0][0]),
             new Parameter<>(META_IS_REGULAR_FIELD, false),
-            new Parameter<>(META_COMPONENT_NAMES, new String[]{}),
             new Parameter<>(META_COMPONENT_VECLEN, new int[]{}),
             new Parameter<>(META_COMPONENT_TYPES, new DataArrayType[]{})
         };
@@ -166,7 +166,7 @@ public class ComponentOperations extends OutFieldVisualizationModule
         int nComponents = newComponentNames.length;
         int nVectorComps = 0;
         if (resetParameters && newComponentNames.length > 0) {
-            parameters.set(META_COMPONENT_NAMES, newComponentNames);
+            parameters.set(COMPONENT_NAMES, newComponentNames);
             int[] veclens = new int[nComponents];
             double[] min = new double[nComponents];
             double[] max = new double[nComponents];
