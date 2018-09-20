@@ -315,6 +315,7 @@ public class DownsizeUI extends javax.swing.JPanel
     private void randomButtonActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_randomButtonActionPerformed
     {//GEN-HEADEREND:event_randomButtonActionPerformed
         params.setRandom(randomButton.isSelected());
+        centerBox.setEnabled(!params.isRandom());
         showCard(params.isRandom() || !params.isRegularAvailable() ? "sliderPanel" : "spinnerPanel");
         fireStateChanged();
     }//GEN-LAST:event_randomButtonActionPerformed
@@ -322,8 +323,9 @@ public class DownsizeUI extends javax.swing.JPanel
     private void regularButtonActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_regularButtonActionPerformed
     {//GEN-HEADEREND:event_regularButtonActionPerformed
         params.setRandom(randomButton.isSelected());
-        centerBox.setVisible(!params.isRandom() && params.getDown() != null);
+        centerBox.setEnabled(!params.isRandom());
         showCard(params.isRandom() || params.getDown() == null ? "sliderPanel" : "spinnerPanel");
+        fireStateChanged();
     }//GEN-LAST:event_regularButtonActionPerformed
 
     private void centerBoxActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_centerBoxActionPerformed

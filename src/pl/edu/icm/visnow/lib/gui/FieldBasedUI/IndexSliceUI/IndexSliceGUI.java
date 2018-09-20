@@ -44,17 +44,15 @@ import java.awt.GridBagLayout;
 import java.awt.Insets;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
-import java.util.ResourceBundle;
 import javax.swing.ButtonGroup;
-import javax.swing.GroupLayout;
 import javax.swing.JButton;
-import javax.swing.JCheckBox;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
 import pl.edu.icm.visnow.gui.swingwrappers.RadioButton;
 import pl.edu.icm.visnow.gui.widgets.FloatSlider;
+import pl.edu.icm.visnow.gui.widgets.SubRangeSlider.ExtendedSubRangeSlider;
 
 /**
  *
@@ -64,7 +62,7 @@ public class IndexSliceGUI extends javax.swing.JPanel
 {
     private IndexSliceParams params;
     /**
-     * Creates new form IndexSlice1DGUI
+     * Creates new form IndexSliceGUI
      */
     public IndexSliceGUI()
     {
@@ -83,150 +81,23 @@ public class IndexSliceGUI extends javax.swing.JPanel
         GridBagConstraints gridBagConstraints;
 
         buttonGroup1 = new ButtonGroup();
-        iSlider = new FloatSlider();
-        jSlider = new FloatSlider();
-        kSlider = new FloatSlider();
-        jPanel1 = new JPanel();
-        jPanel2 = new JPanel();
-        jLabel2 = new JLabel();
-        iRadioButton = new RadioButton();
-        jRadioButton = new RadioButton();
-        kRadioButton = new RadioButton();
-        iLabel = new JLabel();
-        jLabel = new JLabel();
-        kLabel = new JLabel();
         hideGlyphButton = new JButton();
+        iPanel = new JPanel();
+        iSlider = new FloatSlider();
+        iRangeSlider = new ExtendedSubRangeSlider();
+        iRadioButton = new RadioButton();
+        jPanel = new JPanel();
+        jSlider = new FloatSlider();
+        jRangeSlider = new ExtendedSubRangeSlider();
+        jRadioButton = new RadioButton();
+        kPanel = new JPanel();
+        kSlider = new FloatSlider();
+        kRangeSlider = new ExtendedSubRangeSlider();
+        kRadioButton = new RadioButton();
+        jLabel2 = new JLabel();
+        jPanel1 = new JPanel();
 
         setLayout(new GridBagLayout());
-
-        iSlider.addChangeListener(new ChangeListener()
-        {
-            public void stateChanged(ChangeEvent evt)
-            {
-                iSliderStateChanged(evt);
-            }
-        });
-        gridBagConstraints = new GridBagConstraints();
-        gridBagConstraints.gridx = 1;
-        gridBagConstraints.gridy = 1;
-        gridBagConstraints.fill = GridBagConstraints.HORIZONTAL;
-        add(iSlider, gridBagConstraints);
-
-        jSlider.addChangeListener(new ChangeListener()
-        {
-            public void stateChanged(ChangeEvent evt)
-            {
-                jSliderStateChanged(evt);
-            }
-        });
-        gridBagConstraints = new GridBagConstraints();
-        gridBagConstraints.gridx = 1;
-        gridBagConstraints.gridy = 2;
-        gridBagConstraints.fill = GridBagConstraints.HORIZONTAL;
-        add(jSlider, gridBagConstraints);
-
-        kSlider.addChangeListener(new ChangeListener()
-        {
-            public void stateChanged(ChangeEvent evt)
-            {
-                kSliderStateChanged(evt);
-            }
-        });
-        gridBagConstraints = new GridBagConstraints();
-        gridBagConstraints.gridx = 1;
-        gridBagConstraints.gridy = 3;
-        gridBagConstraints.fill = GridBagConstraints.HORIZONTAL;
-        add(kSlider, gridBagConstraints);
-
-        GroupLayout jPanel1Layout = new GroupLayout(jPanel1);
-        jPanel1.setLayout(jPanel1Layout);
-        jPanel1Layout.setHorizontalGroup(jPanel1Layout.createParallelGroup(GroupLayout.Alignment.LEADING)
-            .addGap(0, 0, Short.MAX_VALUE)
-        );
-        jPanel1Layout.setVerticalGroup(jPanel1Layout.createParallelGroup(GroupLayout.Alignment.LEADING)
-            .addGap(0, 35, Short.MAX_VALUE)
-        );
-
-        gridBagConstraints = new GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 5;
-        gridBagConstraints.gridwidth = 2;
-        gridBagConstraints.fill = GridBagConstraints.BOTH;
-        gridBagConstraints.weighty = 1.0;
-        add(jPanel1, gridBagConstraints);
-
-        jPanel2.setLayout(new GridBagLayout());
-
-        jLabel2.setText("Line axis:"); // NOI18N
-        jPanel2.add(jLabel2, new GridBagConstraints());
-
-        buttonGroup1.add(iRadioButton);
-        iRadioButton.setSelected(true);
-        iRadioButton.setText("i"); // NOI18N
-        iRadioButton.addActionListener(new ActionListener()
-        {
-            public void actionPerformed(ActionEvent evt)
-            {
-                iRadioButtonActionPerformed(evt);
-            }
-        });
-        gridBagConstraints = new GridBagConstraints();
-        gridBagConstraints.gridy = 0;
-        gridBagConstraints.weightx = 0.1;
-        jPanel2.add(iRadioButton, gridBagConstraints);
-
-        buttonGroup1.add(jRadioButton);
-        jRadioButton.setText("j");
-        jRadioButton.addActionListener(new ActionListener()
-        {
-            public void actionPerformed(ActionEvent evt)
-            {
-                jRadioButtonActionPerformed(evt);
-            }
-        });
-        gridBagConstraints = new GridBagConstraints();
-        gridBagConstraints.gridy = 0;
-        gridBagConstraints.weightx = 0.1;
-        jPanel2.add(jRadioButton, gridBagConstraints);
-
-        buttonGroup1.add(kRadioButton);
-        kRadioButton.setText("k"); // NOI18N
-        kRadioButton.addActionListener(new ActionListener()
-        {
-            public void actionPerformed(ActionEvent evt)
-            {
-                kRadioButtonActionPerformed(evt);
-            }
-        });
-        gridBagConstraints = new GridBagConstraints();
-        gridBagConstraints.gridy = 0;
-        gridBagConstraints.weightx = 0.1;
-        jPanel2.add(kRadioButton, gridBagConstraints);
-
-        gridBagConstraints = new GridBagConstraints();
-        gridBagConstraints.gridwidth = 2;
-        gridBagConstraints.fill = GridBagConstraints.HORIZONTAL;
-        gridBagConstraints.weightx = 1.0;
-        add(jPanel2, gridBagConstraints);
-
-        iLabel.setText("i");
-        gridBagConstraints = new GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 1;
-        gridBagConstraints.insets = new Insets(0, 10, 0, 10);
-        add(iLabel, gridBagConstraints);
-
-        jLabel.setText("j");
-        gridBagConstraints = new GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 2;
-        add(jLabel, gridBagConstraints);
-
-        kLabel.setText("k");
-        gridBagConstraints = new GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 3;
-        add(kLabel, gridBagConstraints);
 
         hideGlyphButton.setText("hide glyph");
         hideGlyphButton.addActionListener(new ActionListener()
@@ -239,10 +110,189 @@ public class IndexSliceGUI extends javax.swing.JPanel
         gridBagConstraints = new GridBagConstraints();
         gridBagConstraints.gridx = 0;
         gridBagConstraints.gridy = 4;
-        gridBagConstraints.gridwidth = 2;
         gridBagConstraints.fill = GridBagConstraints.HORIZONTAL;
         gridBagConstraints.insets = new Insets(0, 6, 0, 6);
         add(hideGlyphButton, gridBagConstraints);
+
+        iPanel.setLayout(new GridBagLayout());
+
+        iSlider.setShowingFields(false);
+        iSlider.addChangeListener(new ChangeListener()
+        {
+            public void stateChanged(ChangeEvent evt)
+            {
+                iSliderStateChanged(evt);
+            }
+        });
+        gridBagConstraints = new GridBagConstraints();
+        gridBagConstraints.gridx = 1;
+        gridBagConstraints.gridy = 0;
+        gridBagConstraints.fill = GridBagConstraints.HORIZONTAL;
+        gridBagConstraints.weightx = 1.1;
+        iPanel.add(iSlider, gridBagConstraints);
+
+        iRangeSlider.addChangeListener(new ChangeListener()
+        {
+            public void stateChanged(ChangeEvent evt)
+            {
+                iRangeSliderStateChanged(evt);
+            }
+        });
+        gridBagConstraints = new GridBagConstraints();
+        gridBagConstraints.gridx = 1;
+        gridBagConstraints.gridy = 0;
+        gridBagConstraints.fill = GridBagConstraints.HORIZONTAL;
+        gridBagConstraints.weightx = 1.0;
+        iPanel.add(iRangeSlider, gridBagConstraints);
+
+        buttonGroup1.add(iRadioButton);
+        iRadioButton.setSelected(true);
+        iRadioButton.setText("i"); // NOI18N
+        iRadioButton.addActionListener(new ActionListener()
+        {
+            public void actionPerformed(ActionEvent evt)
+            {
+                iRadioButtonActionPerformed(evt);
+            }
+        });
+        gridBagConstraints = new GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 0;
+        gridBagConstraints.insets = new Insets(0, 6, 0, 6);
+        iPanel.add(iRadioButton, gridBagConstraints);
+
+        gridBagConstraints = new GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 1;
+        gridBagConstraints.fill = GridBagConstraints.HORIZONTAL;
+        gridBagConstraints.weightx = 1.0;
+        gridBagConstraints.insets = new Insets(0, 6, 0, 7);
+        add(iPanel, gridBagConstraints);
+
+        jPanel.setLayout(new GridBagLayout());
+
+        jSlider.setShowingFields(false);
+        jSlider.addChangeListener(new ChangeListener()
+        {
+            public void stateChanged(ChangeEvent evt)
+            {
+                jSliderStateChanged(evt);
+            }
+        });
+        gridBagConstraints = new GridBagConstraints();
+        gridBagConstraints.gridx = 1;
+        gridBagConstraints.gridy = 0;
+        gridBagConstraints.fill = GridBagConstraints.HORIZONTAL;
+        gridBagConstraints.ipadx = 51;
+        gridBagConstraints.anchor = GridBagConstraints.NORTHWEST;
+        gridBagConstraints.weightx = 1.0;
+        jPanel.add(jSlider, gridBagConstraints);
+
+        jRangeSlider.addChangeListener(new ChangeListener()
+        {
+            public void stateChanged(ChangeEvent evt)
+            {
+                jRangeSliderStateChanged(evt);
+            }
+        });
+        gridBagConstraints = new GridBagConstraints();
+        gridBagConstraints.gridx = 1;
+        gridBagConstraints.gridy = 0;
+        gridBagConstraints.fill = GridBagConstraints.HORIZONTAL;
+        gridBagConstraints.weightx = 1.0;
+        jPanel.add(jRangeSlider, gridBagConstraints);
+
+        buttonGroup1.add(jRadioButton);
+        jRadioButton.setText("j");
+        jRadioButton.addActionListener(new ActionListener()
+        {
+            public void actionPerformed(ActionEvent evt)
+            {
+                jRadioButtonActionPerformed(evt);
+            }
+        });
+        gridBagConstraints = new GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 0;
+        gridBagConstraints.insets = new Insets(0, 6, 0, 6);
+        jPanel.add(jRadioButton, gridBagConstraints);
+
+        gridBagConstraints = new GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 2;
+        gridBagConstraints.fill = GridBagConstraints.HORIZONTAL;
+        gridBagConstraints.weightx = 1.0;
+        gridBagConstraints.insets = new Insets(8, 6, 8, 7);
+        add(jPanel, gridBagConstraints);
+
+        kPanel.setLayout(new GridBagLayout());
+
+        kSlider.setShowingFields(false);
+        kSlider.addChangeListener(new ChangeListener()
+        {
+            public void stateChanged(ChangeEvent evt)
+            {
+                kSliderStateChanged(evt);
+            }
+        });
+        gridBagConstraints = new GridBagConstraints();
+        gridBagConstraints.gridx = 1;
+        gridBagConstraints.gridy = 0;
+        gridBagConstraints.fill = GridBagConstraints.HORIZONTAL;
+        gridBagConstraints.ipadx = 59;
+        gridBagConstraints.anchor = GridBagConstraints.NORTHWEST;
+        gridBagConstraints.weightx = 1.0;
+        gridBagConstraints.insets = new Insets(0, 0, 0, 1);
+        kPanel.add(kSlider, gridBagConstraints);
+
+        kRangeSlider.addChangeListener(new ChangeListener()
+        {
+            public void stateChanged(ChangeEvent evt)
+            {
+                kRangeSliderStateChanged(evt);
+            }
+        });
+        gridBagConstraints = new GridBagConstraints();
+        gridBagConstraints.gridx = 1;
+        gridBagConstraints.gridy = 0;
+        gridBagConstraints.fill = GridBagConstraints.HORIZONTAL;
+        gridBagConstraints.weightx = 1.0;
+        kPanel.add(kRangeSlider, gridBagConstraints);
+
+        buttonGroup1.add(kRadioButton);
+        kRadioButton.setText("k"); // NOI18N
+        kRadioButton.addActionListener(new ActionListener()
+        {
+            public void actionPerformed(ActionEvent evt)
+            {
+                kRadioButtonActionPerformed(evt);
+            }
+        });
+        gridBagConstraints = new GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 0;
+        gridBagConstraints.insets = new Insets(0, 6, 0, 6);
+        kPanel.add(kRadioButton, gridBagConstraints);
+
+        gridBagConstraints = new GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 3;
+        gridBagConstraints.fill = GridBagConstraints.HORIZONTAL;
+        gridBagConstraints.weightx = 1.0;
+        gridBagConstraints.insets = new Insets(0, 6, 0, 6);
+        add(kPanel, gridBagConstraints);
+
+        jLabel2.setText("Axis"); // NOI18N
+        gridBagConstraints = new GridBagConstraints();
+        gridBagConstraints.anchor = GridBagConstraints.LINE_START;
+        gridBagConstraints.insets = new Insets(4, 18, 4, 0);
+        add(jLabel2, gridBagConstraints);
+        gridBagConstraints = new GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 5;
+        gridBagConstraints.fill = GridBagConstraints.BOTH;
+        gridBagConstraints.weighty = 1.0;
+        add(jPanel1, gridBagConstraints);
     }// </editor-fold>//GEN-END:initComponents
 
     private void updateAxis()
@@ -305,39 +355,86 @@ public class IndexSliceGUI extends javax.swing.JPanel
         params.fireStateChanged();
     }//GEN-LAST:event_hideGlyphButtonActionPerformed
 
+    private void iRangeSliderStateChanged(ChangeEvent evt)//GEN-FIRST:event_iRangeSliderStateChanged
+    {//GEN-HEADEREND:event_iRangeSliderStateChanged
+         if (params != null) {
+            params.setGlyphVisible(true);
+            int[] extents = params.getExtents()[0];
+            extents[0] = iRangeSlider.getLow();
+            extents[1] = iRangeSlider.getUp();
+            params.setAdjusting(iRangeSlider.isAdjusting());
+            params.fireStateChanged();
+        }
+    }//GEN-LAST:event_iRangeSliderStateChanged
+
+    private void jRangeSliderStateChanged(ChangeEvent evt)//GEN-FIRST:event_jRangeSliderStateChanged
+    {//GEN-HEADEREND:event_jRangeSliderStateChanged
+        if (params != null) {
+            params.setGlyphVisible(true);
+            int[] extents = params.getExtents()[1];
+            extents[0] = jRangeSlider.getLow();
+            extents[1] = jRangeSlider.getUp();
+            params.setAdjusting(jRangeSlider.isAdjusting());
+            params.fireStateChanged();
+        }
+    }//GEN-LAST:event_jRangeSliderStateChanged
+
+    private void kRangeSliderStateChanged(ChangeEvent evt)//GEN-FIRST:event_kRangeSliderStateChanged
+    {//GEN-HEADEREND:event_kRangeSliderStateChanged
+        if (params != null) {
+            params.setGlyphVisible(true);
+            int[] extents = params.getExtents()[2];
+            extents[0] = kRangeSlider.getLow();
+            extents[1] = kRangeSlider.getUp();
+            params.setAdjusting(kRangeSlider.isAdjusting());
+            params.fireStateChanged();
+        }
+    }//GEN-LAST:event_kRangeSliderStateChanged
 
     public void update(int[] dims)
     {
         if (params != null)
             params.setActive(false);
-        iSlider.setMax(dims[0] - 1);
+        iSlider.setMax(dims[0] - 1);    
+        iRangeSlider.setParams(0, 0, dims[0],  dims[0]);
         iSlider.setVal(.5f * (dims[0] - 1));
         jSlider.setMax(dims[1] - 1);
+        jRangeSlider.setParams(0, 0, dims[1],  dims[1]);
         jSlider.setVal(.5f * (dims[1] - 1));
         if (dims.length > 2) {
             kSlider.setMax(dims[2] - 1);
+            kRangeSlider.setParams(0, 0, dims[2],  dims[2]);
             kSlider.setVal(.5f * (dims[2] - 1));
             kRadioButton.setEnabled(true);
-            kSlider.setVisible(true);
+            kPanel.setVisible(true);
             kRadioButton.setSelected(true);
         }
         else {
             kRadioButton.setEnabled(false);
-            kSlider.setVisible(false);
-            kLabel.setVisible(false);
+            kPanel.setVisible(false);
             iRadioButton.setSelected(true);
-        }                                              
+        }                
+        if (params == null)
+            return;
         params.setGlyphVisible(true);
+        int[][] extents = params.getExtents();
+        for (int i = 0; i < dims.length; i++) {
+            extents[i][0] = 0;
+            extents[i][1] = dims[i];
+            params.getPosition()[i] = .5f * dims[i];
+        }
         updateAxis();
-        if (params != null)
-            params.setActive(true);
+        params.setActive(true);
     }
 
     private void updateSliderEnabledState()
     {
-        iSlider.setEnabled(params.isOneAxis() == iRadioButton.isSelected());
-        jSlider.setEnabled(params.isOneAxis() == jRadioButton.isSelected());
-        kSlider.setEnabled(params.isOneAxis() == kRadioButton.isSelected());
+        iSlider.setVisible(params.isOneAxis() == iRadioButton.isSelected());
+        iRangeSlider.setVisible(params.isOneAxis() != iRadioButton.isSelected());
+        jSlider.setVisible(params.isOneAxis() == jRadioButton.isSelected());
+        jRangeSlider.setVisible(params.isOneAxis() != jRadioButton.isSelected());
+        kSlider.setVisible(params.isOneAxis() == kRadioButton.isSelected());
+        kRangeSlider.setVisible(params.isOneAxis() != kRadioButton.isSelected());
     }
 
     public void setParams(IndexSliceParams params)
@@ -348,17 +445,19 @@ public class IndexSliceGUI extends javax.swing.JPanel
     // Variables declaration - do not modify//GEN-BEGIN:variables
     protected ButtonGroup buttonGroup1;
     protected JButton hideGlyphButton;
-    protected JLabel iLabel;
+    protected JPanel iPanel;
     protected RadioButton iRadioButton;
+    protected ExtendedSubRangeSlider iRangeSlider;
     protected FloatSlider iSlider;
-    protected JLabel jLabel;
     protected JLabel jLabel2;
+    protected JPanel jPanel;
     protected JPanel jPanel1;
-    protected JPanel jPanel2;
     protected RadioButton jRadioButton;
+    protected ExtendedSubRangeSlider jRangeSlider;
     protected FloatSlider jSlider;
-    protected JLabel kLabel;
+    protected JPanel kPanel;
     protected RadioButton kRadioButton;
+    protected ExtendedSubRangeSlider kRangeSlider;
     protected FloatSlider kSlider;
     // End of variables declaration//GEN-END:variables
 }

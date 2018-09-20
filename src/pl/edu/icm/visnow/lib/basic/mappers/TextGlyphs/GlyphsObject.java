@@ -173,20 +173,9 @@ public class GlyphsObject extends DataMappedGeometryObject
             return;
         thrLow = params.getThreshold().getLow();
         thrUp  = params.getThreshold().getUp();
-        thresholdDataArray = null;
         thresholdDataArray = inField.getComponent(params.getThreshold().getComponentName());
         int maxNGlyphs = 1;
-        if (inField instanceof RegularField) {
-            int[] low = params.getLowCrop();
-            int[] up = params.getUpCrop();
-            int[] down = params.getDown();
-            for (int i = 0; i < ((RegularField) inField).getDimNum(); i++)
-                maxNGlyphs *= (up[i] - low[i]) / down[i] + 1;
-        } else
-            maxNGlyphs = (int) (inField.getNNodes() / params.getDownsize() + 1);
-        long[] gl = new long[maxNGlyphs];
-        for (int i = 0; i < gl.length; i++)
-            gl[i] = -1;
+        long[] gl = new long[1];
         nGlyphs = 0;
         if (inField instanceof RegularField && !params.getDownsizeParams().isRandom()) {
             RegularField inRegularField = (RegularField) inField;
@@ -198,11 +187,15 @@ public class GlyphsObject extends DataMappedGeometryObject
             int[] low  = Arrays.clone(tLow);
             int[] up   = Arrays.clone(tUp);
             int[] down = params.getDown();
-            if (params.getDownsizeParams().isCentered())
-                for (int i = 0; i < dims.length; i++) {
+            for (int i = 0; i < dims.length; i++) {
+                maxNGlyphs *= (up[i] - low[i]) / down[i] + 1;
+                if (params.getDownsizeParams().isCentered()){
                     int shift = (up[i] - low[i]) % down[i];
                     low[i] += shift / 2;
                 }
+            }
+            gl = new long[maxNGlyphs];
+            Arrays.fill(gl, -1);
             long l;
             switch (dims.length) {
                 case 3:
@@ -237,6 +230,9 @@ public class GlyphsObject extends DataMappedGeometryObject
             }
         } else {
             int downsize = params.getDownsize();
+            maxNGlyphs = (int)(inField.getNNodes() / downsize) + 1;
+            gl = new long[maxNGlyphs];
+            Arrays.fill(gl, -1);
             if (downsize == 1) {
                 for (long i = 0; i < inField.getNNodes(); i ++)
                     if (isValid(i)) {
@@ -275,9 +271,7 @@ public class GlyphsObject extends DataMappedGeometryObject
                             nGlyphs += 1;
                         }
                 }
-
-            }
-                        
+            }         
         }
         if (nGlyphs > 10000)
         {

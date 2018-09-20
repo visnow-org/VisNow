@@ -88,9 +88,9 @@ public class FieldSubset
                 break;
             case BOX:
             case RECTANGLE:
-                float rU = geometryParams.getuScale();
-                float rV = geometryParams.getvScale();
-                float rW = geometryParams.getwScale();
+                float[] rU = geometryParams.getuRange();
+                float[] rV = geometryParams.getvRange();
+                float[] rW = geometryParams.getwRange();
                 float[] u = geometryParams.getU();
                 float[] v = geometryParams.getV();
                 float[] w = geometryParams.getW();
@@ -102,7 +102,9 @@ public class FieldSubset
                         rv += f * v[j];
                         rw += f * w[j];
                     }
-                    mask.setBoolean(i, Math.abs(ru) <= rU && Math.abs(rv) <= rV && Math.abs(rw) <= rW);
+                    mask.setBoolean(i, ru >= rU[0] && ru <= rU[1] && 
+                                       rv >= rV[0] && rv <= rV[1] && 
+                                       rw >= rW[0] && rw <= rW[1]);
                 }
                 break;
         }
@@ -207,9 +209,9 @@ public class FieldSubset
                 break;
             case BOX:
             case RECTANGLE:
-                float rU = geometryParams.getuScale();
-                float rV = geometryParams.getvScale();
-                float rW = geometryParams.getwScale();
+                float[] rU = geometryParams.getuRange();
+                float[] rV = geometryParams.getvRange();
+                float[] rW = geometryParams.getwRange();
                 float[] u = geometryParams.getU();
                 float[] v = geometryParams.getV();
                 float[] w = geometryParams.getW();
@@ -230,9 +232,9 @@ public class FieldSubset
                                     rv += p0[l] * v[l];
                                     rw += p0[l] * w[l];
                                 }
-                                mask.setBoolean(m, Math.abs(ru) <= rU
-                                        && Math.abs(rv) <= rV
-                                        && Math.abs(rw) <= rW);
+                                mask.setBoolean(m, ru >= rU[0] && ru <= rU[1] && 
+                                                   rv >= rV[0] && rv <= rV[1] && 
+                                                   rw >= rW[0] && rw <= rW[1]);
                                 for (int l = 0; l < 3; l++)
                                     p0[l] += affine[0][l];
                             }
@@ -256,9 +258,8 @@ public class FieldSubset
                                 rv += p0[l] * v[l];
                                 rw += p0[l] * w[l];
                             }
-                            mask.setBoolean(m, Math.abs(ru) <= rU
-                                    && Math.abs(rv) <= rV
-                                    && Math.abs(rw) <= rW);
+                            mask.setBoolean(m, ru >= rU[0] && ru <= rU[1] && 
+                                               rv >= rV[0] && rv <= rV[1]);
                             for (int l = 0; l < 3; l++)
                                 p0[l] += affine[0][l];
                         }
@@ -276,9 +277,7 @@ public class FieldSubset
                             rv += p0[l] * v[l];
                             rw += p0[l] * w[l];
                         }
-                        mask.setBoolean(m, Math.abs(ru) <= rU
-                                && Math.abs(rv) <= rV
-                                && Math.abs(rw) <= rW);
+                        mask.setBoolean(m, ru >= rU[0] && ru <= rU[1]);
                         for (int l = 0; l < 3; l++)
                             p0[l] += affine[0][l];
                     }
