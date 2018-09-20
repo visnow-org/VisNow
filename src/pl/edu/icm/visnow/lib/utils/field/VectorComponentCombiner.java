@@ -40,11 +40,9 @@
 package pl.edu.icm.visnow.lib.utils.field;
 
 import java.util.ArrayList;
-import pl.edu.icm.jlargearrays.ByteLargeArray;
-import pl.edu.icm.jlargearrays.DoubleLargeArray;
-import pl.edu.icm.jlargearrays.FloatLargeArray;
-import pl.edu.icm.jlargearrays.IntLargeArray;
-import pl.edu.icm.jlargearrays.ShortLargeArray;
+import java.util.Arrays;
+import pl.edu.icm.jlargearrays.LargeArray;
+import pl.edu.icm.jlargearrays.LargeArrayUtils;
 import pl.edu.icm.jscic.CellSet;
 import pl.edu.icm.jscic.DataContainer;
 import pl.edu.icm.jscic.IrregularField;
@@ -67,53 +65,81 @@ public class VectorComponentCombiner
     {
         String name;
         int vLen;
+        int[] scalars;
 
-        public VectorComponentData(String name, int vLen)
+        public VectorComponentData(String name, int vLen, int[] scalars)
         {
             this.name = name;
             this.vLen = vLen;
+            this.scalars = scalars;
         }
+
     }
 
-    private static VectorComponentData vectorComponent(DataContainer inData,int k)
+    private static void checkAndCreateVectorComponent(DataContainer inData, VectorComponentData[] mergedData, boolean[] retain, int k)
     {
         DataArray da = inData.getComponent(k);
+        String cName = da.getName();
         if (!da.isNumeric() || da.getVectorLength() != 1)
-            return null;
+            return;
         int vLen = 1;
+        int[] indices =new int[inData.getNComponents()];
+        indices[0] = k;
         String[] names = inData.getComponentNames();
         int nNames = names.length;
-        String cName = names[k];
         int nameLength = cName.length();
         String cmpName;
         for (char[] vCmpNames : vComponentNames) {
             if (cName.charAt(0) == vCmpNames[0]) {
                 cmpName = cName.substring(1);
-                for (int i = 1; i < Math.min(3, nNames - k); i++)
-                    if (names[k + i].length() == nameLength &&
-                        names[k + i].charAt(0) == vCmpNames[i] &&
-                        cmpName.equals(names[k + i].substring(1)) &&
-                        inData.getComponent(k + i).isFullyCompatibleWith(da, false))
-                        vLen = i + 1;
-                if (vLen > 1)
-                    return new VectorComponentData(cmpName, vLen);
+                for (int l = 1; l < vCmpNames.length; l++) {
+                    for (int i = 0; i < nNames; i++) {
+                        String nextName = names[i];
+                        if (nextName.length() == nameLength &&
+                            nextName.charAt(0) == vCmpNames[l] &&
+                            cmpName.equals(nextName.substring(1)) &&
+                            inData.getComponent(i).isFullyCompatibleWith(da, false)) {
+                            indices[l] = i;
+                            vLen = l + 1;
+                            break;
+                        }
+                    }
+                }
+                if (vLen > 1) {
+                    mergedData[k] = new VectorComponentData(
+                        cmpName.replaceAll("^[\\W_]*","").replaceAll("[\\W_]*$",""),
+                        vLen, Arrays.copyOf(indices, vLen));
+                    for (int i = 0; i < vLen; i++) 
+                        retain[indices[i]] = false;
+                    return;
+                }
             }
-            
             if (cName.charAt(nameLength - 1) == vCmpNames[0]) {
                 cmpName = cName.substring(0, nameLength - 1);
-                for (int i = 1; i < Math.min(3, nNames - k); i++)
-                    if (names[k + i].length() == nameLength &&
-                        names[k + i].charAt(nameLength - 1) == vCmpNames[i] &&
-                        cmpName.equals(names[k + i].substring(0, nameLength - 1)) &&
-                        inData.getComponent(k + i).isFullyCompatibleWith(da, false))
-                        vLen = i + 1;
+                for (int l = 1; l < vCmpNames.length; l++) {
+                    for (int i = 1; i < nNames; i++) {
+                        String nextName = names[i];
+                        if (nextName.length() == nameLength &&
+                            nextName.charAt(nameLength - 1) == vCmpNames[l] &&
+                            cmpName.equals(nextName.substring(0, nameLength - 1)) &&
+                            inData.getComponent(i).isFullyCompatibleWith(da, false)){
+                            indices[vLen] = i;
+                            vLen = l + 1;
+                            break;
+                        }
+                    }
+                }
                 if (cmpName.isEmpty()) cmpName = "merged_cmp";
-                if (vLen > 1) 
-                    return new VectorComponentData(cmpName.replaceAll("^[\\W_]*","").
-                                                           replaceAll("[\\W_]*$",""), vLen);
+                if (vLen > 1) {
+                    mergedData[k] = new VectorComponentData(
+                        cmpName.replaceAll("^[\\W_]*","").replaceAll("[\\W_]*$",""),
+                        vLen, Arrays.copyOf(indices, vLen));
+                    for (int i = 0; i < vLen; i++) 
+                        retain[indices[i]] = false;
+                    return;
+                }
             }
         }
-        return null;
     }
     
     private static void combineVectorsInContainer(DataContainer inData)
@@ -123,20 +149,14 @@ public class VectorComponentCombiner
             return;
         long nElements = inData.getNElements();
         boolean[] retain = new boolean[nInData];
+        Arrays.fill(retain, true);
         VectorComponentData[] mergedData = new VectorComponentData[nInData];
         for (int i = 0; i < mergedData.length; i++) 
             mergedData[i] = null;
-        for (int k = 0; k < nInData; k++) {
-            VectorComponentData vData = vectorComponent(inData, k);
-            if (vData == null) {
-                retain[k] = true;
-                continue;
-            }
-            for (int i = k; i < k + vData.vLen; i++) 
-                retain[i] = false;
-            mergedData[k] = vData;
-            k += vData.vLen;
-        }
+        
+        for (int k = 0; k < nInData; k++)
+            if (retain[k])
+                checkAndCreateVectorComponent(inData, mergedData, retain, k);
         ArrayList<DataArray> outComponents = new ArrayList<>();
         for (int k = 0; k < nInData; k++) 
             if (retain[k])
@@ -145,63 +165,20 @@ public class VectorComponentCombiner
                 DataArray inDA = inData.getComponent(k);
                 int vlen = mergedData[k].vLen;
                 int nFrames = inDA.getNFrames();
+                TimeData[] inTD = new TimeData[vlen];
+                for (int i = 0; i < vlen; i++) 
+                    inTD[i] = inData.getComponent(mergedData[k].scalars[i]).getTimeData();
+                float[] timesteps = inDA.getTimeData().getTimesAsArray();
                 TimeData outTD = new TimeData(inDA.getType());
                 for (int i = 0; i < nFrames; i++) {
-                    switch (inDA.getType()) {
-                    case FIELD_DATA_BYTE:
-                        ByteLargeArray outB = new ByteLargeArray(vlen * nElements);
-                        for (int j = 0; j < vlen; j++) {
-                            ByteLargeArray inB = (ByteLargeArray)inData.getComponent(k + j).
-                                                                  getTimeData().getValues().get(i);
-                            for (long l = 0; l < nElements; l++) 
-                                outB.setByte(vlen * l + j, inB.get(l));
-                        }
-                        outTD.setValue(outB, inDA.getTimeData().getTime(i));
-                        break;
-                    case FIELD_DATA_SHORT:
-                        ShortLargeArray outS = new ShortLargeArray(vlen * nElements);
-                        for (int j = 0; j < vlen; j++) {
-                            ShortLargeArray inS = (ShortLargeArray)inData.getComponent(k + j).
-                                                                  getTimeData().getValues().get(i);
-                            for (long l = 0; l < nElements; l++) 
-                                outS.setShort(vlen * l + j, inS.get(l));
-                        }
-                        outTD.setValue(outS, inDA.getTimeData().getTime(i));
-                        break;
-                    case FIELD_DATA_INT:
-                        IntLargeArray outI = new IntLargeArray(vlen * nElements);
-                        for (int j = 0; j < vlen; j++) {
-                            IntLargeArray inI = (IntLargeArray)inData.getComponent(k + j).
-                                                                  getTimeData().getValues().get(i);
-                            for (long l = 0; l < nElements; l++) 
-                                outI.setInt(vlen * l + j, inI.get(l));
-                        }
-                        outTD.setValue(outI, inDA.getTimeData().getTime(i));
-                        break;
-                    case FIELD_DATA_FLOAT:
-                        FloatLargeArray outF = new FloatLargeArray(vlen * nElements);
-                        for (int j = 0; j < vlen; j++) {
-                            FloatLargeArray inF = (FloatLargeArray)inData.getComponent(k + j).
-                                                                  getTimeData().getValues().get(i);
-                            for (long l = 0; l < nElements; l++) 
-                                outF.setFloat(vlen * l + j, inF.get(l));
-                        }
-                        outTD.setValue(outF, inDA.getTimeData().getTime(i));
-                        break;
-                    case FIELD_DATA_DOUBLE:
-                        DoubleLargeArray outD = new DoubleLargeArray(vlen * nElements);
-                        for (int j = 0; j < vlen; j++) {
-                            DoubleLargeArray inD = (DoubleLargeArray)inData.getComponent(k + j).
-                                                                  getTimeData().getValues().get(i);
-                            for (long l = 0; l < nElements; l++) 
-                                outD.setDouble(vlen * l + j, inD.get(l));
-                        }
-                        outTD.setValue(outD, inDA.getTimeData().getTime(i));
-                        break;
+                    LargeArray out = LargeArrayUtils.create(inDA.getType().toLargeArrayType(), vlen * nElements);
+                    for (int j = 0; j < vlen; j++) {
+                        LargeArray in = inTD[j].getValue(timesteps[i]);
+                        for (long l = 0; l < nElements; l++) 
+                            out.set(vlen * l + j, in.get(l));
                     }
+                    outTD.setValue(out, timesteps[i]);
                 }
-                if(mergedData[k].name.startsWith("_"))
-                    mergedData[k].name = mergedData[k].name.substring(1);
                 outComponents.add(DataArray.create(outTD, vlen, mergedData[k].name, 
                                                    inDA.getUnit(), inDA.getUserData()));
             }

@@ -36,6 +36,7 @@
 //</editor-fold>
 package pl.edu.icm.visnow.lib.basic.mappers.TextGlyphs;
 
+import java.awt.Dimension;
 import java.util.Arrays;
 import pl.edu.icm.jscic.Field;
 import pl.edu.icm.jscic.RegularField;
@@ -78,14 +79,13 @@ public class GUI extends javax.swing.JPanel
         java.awt.GridBagConstraints gridBagConstraints;
 
         mapComboBox = new pl.edu.icm.visnow.lib.gui.DataComponentSelector();
+        downsizeUI = new pl.edu.icm.visnow.lib.gui.FieldBasedUI.DownsizeUI.DownsizeUI();
+        cropUI = new pl.edu.icm.visnow.lib.gui.cropUI.CropUI();
         formatLabel = new javax.swing.JLabel();
+        thresholdUI = new pl.edu.icm.visnow.lib.gui.ComponentBasedUI.range.ComponentSubrangeUI();
         formatField = new javax.swing.JTextField();
         fontGUI = new pl.edu.icm.visnow.geometries.gui.FontGUI();
         filler1 = new javax.swing.Box.Filler(new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 32767));
-        jPanel1 = new javax.swing.JPanel();
-        downsizeUI = new pl.edu.icm.visnow.lib.gui.FieldBasedUI.DownsizeUI.DownsizeUI();
-        cropUI = new pl.edu.icm.visnow.lib.gui.cropUI.CropUI();
-        thresholdUI = new pl.edu.icm.visnow.lib.gui.ComponentBasedUI.range.ComponentSubrangeUI();
 
         setLayout(new java.awt.GridBagLayout());
 
@@ -102,53 +102,11 @@ public class GUI extends javax.swing.JPanel
         });
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 0;
         gridBagConstraints.gridwidth = 2;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         gridBagConstraints.weightx = 1.0;
         add(mapComboBox, gridBagConstraints);
-
-        formatLabel.setFont(new java.awt.Font("Dialog", 0, 14)); // NOI18N
-        formatLabel.setText("number format");
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 3;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        gridBagConstraints.weightx = 1.0;
-        gridBagConstraints.insets = new java.awt.Insets(0, 9, 0, 0);
-        add(formatLabel, gridBagConstraints);
-
-        formatField.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
-                formatFieldActionPerformed(evt);
-            }
-        });
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 1;
-        gridBagConstraints.gridy = 3;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        gridBagConstraints.weightx = 1.0;
-        gridBagConstraints.insets = new java.awt.Insets(0, 0, 0, 3);
-        add(formatField, gridBagConstraints);
-
-        fontGUI.setBorder(javax.swing.BorderFactory.createTitledBorder("glyph font and decoration"));
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 4;
-        gridBagConstraints.gridwidth = 2;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        gridBagConstraints.insets = new java.awt.Insets(11, 0, 11, 0);
-        add(fontGUI, gridBagConstraints);
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 5;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
-        gridBagConstraints.weighty = 1.0;
-        add(filler1, gridBagConstraints);
-
-        jPanel1.setBorder(javax.swing.BorderFactory.createTitledBorder("data sampling"));
-        jPanel1.setLayout(new java.awt.GridBagLayout());
 
         downsizeUI.addChangeListener(new javax.swing.event.ChangeListener()
         {
@@ -158,9 +116,12 @@ public class GUI extends javax.swing.JPanel
             }
         });
         gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 1;
+        gridBagConstraints.gridwidth = 2;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         gridBagConstraints.weightx = 1.0;
-        jPanel1.add(downsizeUI, gridBagConstraints);
+        add(downsizeUI, gridBagConstraints);
 
         cropUI.setBorder(javax.swing.BorderFactory.createEmptyBorder(1, 1, 1, 1));
         cropUI.addChangeListener(new javax.swing.event.ChangeListener()
@@ -172,26 +133,59 @@ public class GUI extends javax.swing.JPanel
         });
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 1;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        gridBagConstraints.weightx = 1.0;
-        jPanel1.add(cropUI, gridBagConstraints);
-
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 1;
+        gridBagConstraints.gridy = 2;
         gridBagConstraints.gridwidth = 2;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        gridBagConstraints.insets = new java.awt.Insets(6, 0, 6, 0);
-        add(jPanel1, gridBagConstraints);
+        gridBagConstraints.weightx = 1.0;
+        add(cropUI, gridBagConstraints);
+
+        formatLabel.setFont(new java.awt.Font("Dialog", 0, 14)); // NOI18N
+        formatLabel.setText("number format");
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 4;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        gridBagConstraints.weightx = 1.0;
+        gridBagConstraints.insets = new java.awt.Insets(0, 9, 0, 0);
+        add(formatLabel, gridBagConstraints);
 
         thresholdUI.setBorder(javax.swing.BorderFactory.createTitledBorder("valid data range"));
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 2;
+        gridBagConstraints.gridy = 3;
         gridBagConstraints.gridwidth = 2;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         add(thresholdUI, gridBagConstraints);
+
+        formatField.addActionListener(new java.awt.event.ActionListener()
+        {
+            public void actionPerformed(java.awt.event.ActionEvent evt)
+            {
+                formatFieldActionPerformed(evt);
+            }
+        });
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 1;
+        gridBagConstraints.gridy = 4;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        gridBagConstraints.weightx = 1.0;
+        gridBagConstraints.insets = new java.awt.Insets(0, 0, 0, 3);
+        add(formatField, gridBagConstraints);
+
+        fontGUI.setBorder(javax.swing.BorderFactory.createTitledBorder("glyph font and decoration"));
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 5;
+        gridBagConstraints.gridwidth = 2;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        gridBagConstraints.insets = new java.awt.Insets(11, 0, 11, 0);
+        add(fontGUI, gridBagConstraints);
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 6;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
+        gridBagConstraints.weighty = 1.0;
+        add(filler1, gridBagConstraints);
     }// </editor-fold>//GEN-END:initComponents
 
     /**
@@ -294,7 +288,6 @@ public class GUI extends javax.swing.JPanel
     private pl.edu.icm.visnow.geometries.gui.FontGUI fontGUI;
     private javax.swing.JTextField formatField;
     private javax.swing.JLabel formatLabel;
-    private javax.swing.JPanel jPanel1;
     private pl.edu.icm.visnow.lib.gui.DataComponentSelector mapComboBox;
     private pl.edu.icm.visnow.lib.gui.ComponentBasedUI.range.ComponentSubrangeUI thresholdUI;
     // End of variables declaration//GEN-END:variables

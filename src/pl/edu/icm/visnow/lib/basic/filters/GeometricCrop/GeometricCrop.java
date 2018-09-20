@@ -86,7 +86,7 @@ public class GeometricCrop extends OutFieldVisualizationModule
     protected FloatLargeArray fieldCoords = null;
     
     protected int mergeCounter = 0;
-    protected int oldTrueNSpace = -1;
+    protected int oldNSpace = -1;
     protected GlyphType type;
     protected InteractiveGlyph glyph;
     protected InteractiveGlyphParams glyphParams;
@@ -194,14 +194,16 @@ public class GeometricCrop extends OutFieldVisualizationModule
                     return;
                 subrange.setContainer(newField);
                 inField = newField;
-                int trueNSpace = inField.getTrueNSpace();
-                if (trueNSpace != oldTrueNSpace) {
-                    parameters.set(TYPE, trueNSpace == 2 ? RECTANGLE : BOX);
-                    computeUI.setInFieldTrueNSpace(trueNSpace);
-                }
-                oldTrueNSpace = trueNSpace;
-                if (inField.hasCoords())
+                int nSpace = 2;
+                if (inField.hasCoords()) {
+                    FloatLargeArray crds = inField.getCoords(0);
                     glyphParams.setCoords(inField.getCoords(0));
+                    for (long i = 2; i < crds.length(); i += 3) 
+                        if (crds.getFloat(i) != 0) {
+                            nSpace = 3;
+                            break;
+                        }
+                }
                 else
                 {
                     float[][] xt = inField.getExtents();
@@ -213,8 +215,18 @@ public class GeometricCrop extends OutFieldVisualizationModule
                             l /= 2;
                         }
                     }
+                    for (int i = 2; i < coords.length; i += 3) 
+                        if (coords[i] != 0) {
+                            nSpace = 3;
+                            break;
+                        }
                     glyphParams.setCoords(new FloatLargeArray(coords));
                 }
+                if (nSpace != oldNSpace) {
+                    parameters.set(TYPE, nSpace == 2 ? RECTANGLE : BOX);
+                    computeUI.setInFieldTrueNSpace(nSpace);
+                }
+                oldNSpace = nSpace;
             }
             else {
                 outField = FieldSubset.createSubset(inField, 

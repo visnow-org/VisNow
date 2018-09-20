@@ -35,7 +35,7 @@ public class FontParamsShared {
         
         List<Parameter> l = new ArrayList<>();
         l.add(new Parameter<>(FONT_PARAMS_THREE_DIMENSIONAL, false));
-        l.add(new Parameter<>(FONT_PARAMS_GLYPHS_SIZE, .02f));
+        l.add(new Parameter<>(FONT_PARAMS_GLYPHS_SIZE, .012f));
         l.add(new Parameter<>(FONT_PARAMS_PRECISION, 3.0f));
         l.add(new Parameter<>(FONT_PARAMS_FONT_NAME, "sans-serif"));
         l.add(new Parameter<>(FONT_PARAMS_FONT_TYPE, Font.PLAIN));
