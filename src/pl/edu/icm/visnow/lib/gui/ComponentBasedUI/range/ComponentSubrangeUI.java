@@ -207,14 +207,17 @@ public class ComponentSubrangeUI extends ComponentFeatureUI
         if (param != null) {
             symmetricBox.setSelected(false);
             updateSymmetricUI();
-            rangeSlider.setMinMax(param.getComponentPhysMin(), param.getComponentPhysMax());
+            float physMin = param.getComponentPhysMin();
+            float physMax = param.getComponentPhysMax();
+            float physD = .01f * (physMax - physMin);
+            rangeSlider.setMinMax(physMin - physD, physMax + physD);
             float maxV = Math.max(Math.abs(rangeSlider.getMin()), Math.abs(rangeSlider.getMin()));
             symmetricRangeSlider.setMax(maxV);
             if (logBox.isSelected())
                 symmetricRangeSlider.setMin(maxV / 1e-4f);
             else
                 symmetricRangeSlider.setMin(0);
-
+            param.setLowUp(physMin - physD, physMax + physD);
         }
         userUpdate = true;
     }
@@ -223,14 +226,17 @@ public class ComponentSubrangeUI extends ComponentFeatureUI
     {
         userUpdate = false;
         {
+            float physMin = param.getComponentPhysMin();
+            float physMax = param.getComponentPhysMax();
+            float physD = .01f * (physMax - physMin);
             if (symmetricBox.isSelected()) {
-                float maxV = Math.max(Math.abs(param.getPhysicalLow()), Math.abs(param.getPhysicalUp())); 
+                float maxV = Math.max(Math.abs(physMin - physD), Math.abs(physMax + physD)); 
                 symmetricRangeSlider.setValue(maxV);
                 rangeSlider.setLow(Math.max(-maxV, rangeSlider.getMin()));
                 rangeSlider.setUp(Math.min(maxV, rangeSlider.getMax()));
             } else {
-                rangeSlider.setLow(param.getPhysicalLow());
-                rangeSlider.setUp(param.getPhysicalUp());
+                rangeSlider.setLow(physMin - physD);
+                rangeSlider.setUp(physMax + physD);
             }
         }
         userUpdate = true;
