@@ -99,10 +99,10 @@ public class GUI extends javax.swing.JPanel
     private static final String[] complexCombineTableHeader = new String[]{
         "name", "Re", "Im"
     };
-    private final Vector<String> compNames = new Vector<>();
-    private final ArrayList<Integer> compIndices = new ArrayList<>();
-    private final Vector<String> vCompNames = new Vector<>();
-    private final ArrayList<Integer> vCompIndices = new ArrayList<>();
+    private final Vector<String> scalarCompNames = new Vector<>();
+    private final ArrayList<Integer> scalerCompIndices = new ArrayList<>();
+    private final Vector<String> vectorCompNames = new Vector<>();
+    private final ArrayList<Integer> vectorCompIndices = new ArrayList<>();
 
     private static final String[] vCompTableHeader = new String[]{
         "vector component", "||", "/||", "split"
@@ -258,26 +258,26 @@ public class GUI extends javax.swing.JPanel
         String[] names = p.get(COMPONENT_NAMES);
         nComps = names.length;
         DataContainerSchema schema = p.get(META_SCHEMA);
-        compIndices.clear();
-        vCompIndices.clear();
+        scalerCompIndices.clear();
+        vectorCompIndices.clear();
         complexCompIndices.clear();
         nonComplexCompIndices.clear();
 
-        compNames.clear();
-        vCompNames.clear();
+        scalarCompNames.clear();
+        vectorCompNames.clear();
         complexCompNames.clear();
         nonComplexCompNames.clear();
-        compNames.add("");
-        compIndices.add(-100);
+        scalarCompNames.add("");
+        scalerCompIndices.add(-100);
 
         for (int i = 0; i < names.length; i++) {
             if (p.get(META_COMPONENT_TYPES)[i] != null && p.get(META_COMPONENT_TYPES)[i].isNumericType()) {
                 if (p.get(META_COMPONENT_VECLEN)[i] == 1) {
-                    compNames.add(p.get(COMPONENT_NAMES)[i]);
-                    compIndices.add(i);
+                    scalarCompNames.add(p.get(COMPONENT_NAMES)[i]);
+                    scalerCompIndices.add(i);
                 } else {
-                    vCompNames.add(p.get(COMPONENT_NAMES)[i]);
-                    vCompIndices.add(i);
+                    vectorCompNames.add(p.get(COMPONENT_NAMES)[i]);
+                    vectorCompIndices.add(i);
                 }
 
                 if (p.get(META_COMPONENT_TYPES)[i] == DataArrayType.FIELD_DATA_COMPLEX) {
@@ -427,7 +427,7 @@ public class GUI extends javax.swing.JPanel
             }
         }
 
-        SteppedComboBox scalarCompComboBox = new SteppedComboBox(compNames);
+        SteppedComboBox scalarCompComboBox = new SteppedComboBox(scalarCompNames);
         setUpComponentColumn(scalarCompComboBox, createVectorsTable.getColumnModel().getColumn(1));
         setUpComponentColumn(scalarCompComboBox, createVectorsTable.getColumnModel().getColumn(2));
         setUpComponentColumn(scalarCompComboBox, createVectorsTable.getColumnModel().getColumn(3));
@@ -435,9 +435,9 @@ public class GUI extends javax.swing.JPanel
 //        Vector<VectorComponent> vc = p.get(VECTOR_COMPONENTS);
 //        for (int i = 0; i < vc.size(); i++) {
 //            createVectorsTable.setValueAt(vc.get(i).getName(), i, 0);
-//            createVectorsTable.setValueAt(compNames.get(vc.get(i).getScalarComponents()[0]), i, 1);
-//            createVectorsTable.setValueAt(compNames.get(vc.get(i).getScalarComponents()[1]), i, 2);
-//            createVectorsTable.setValueAt(compNames.get(vc.get(i).getScalarComponents()[2]), i, 3);
+//            createVectorsTable.setValueAt(scalarCompNames.get(vc.get(i).getScalarComponents()[0]), i, 1);
+//            createVectorsTable.setValueAt(scalarCompNames.get(vc.get(i).getScalarComponents()[1]), i, 2);
+//            createVectorsTable.setValueAt(scalarCompNames.get(vc.get(i).getScalarComponents()[2]), i, 3);
 //            createVectorsTable.setValueAt(vc.get(i).isComputeNorm(), i, 4);
 //        }
         DefaultTableModel cvctm = new javax.swing.table.DefaultTableModel(cvcTableContent, vectorsTableHeader)
@@ -461,18 +461,18 @@ public class GUI extends javax.swing.JPanel
         });
 
         createVectorsTable.setModel(cvctm);
-        SteppedComboBox compComboBox = new SteppedComboBox(compNames);
+        SteppedComboBox compComboBox = new SteppedComboBox(scalarCompNames);
         for (int i = 1; i < 4; i++)
             setUpComponentColumn(compComboBox, createVectorsTable.getColumnModel().getColumn(i));
 
-        Object[][] vectorCompTableContent = new Object[vCompNames.size()][4];
-        for (int i = 0; i < vCompNames.size(); i++) {
-            vectorCompTableContent[i][0] = vCompNames.get(i);
+        Object[][] vectorCompTableContent = new Object[vectorCompNames.size()][4];
+        for (int i = 0; i < vectorCompNames.size(); i++) {
+            vectorCompTableContent[i][0] = vectorCompNames.get(i);
             vectorCompTableContent[i][1] = p.get(VCNORMS)[i];
             vectorCompTableContent[i][2] = p.get(VCNORMALIZE)[i];
             vectorCompTableContent[i][3] = p.get(VCSPLIT)[i];
         }
-        DefaultTableModel vtm = new javax.swing.table.DefaultTableModel(vCompNames.size(), 4)
+        DefaultTableModel vtm = new javax.swing.table.DefaultTableModel(vectorCompNames.size(), 4)
         {
             @Override
             public Class getColumnClass(int columnIndex)
@@ -1628,6 +1628,10 @@ public class GUI extends javax.swing.JPanel
         double[] clampMin = new double[nComps];
         double[] clampMax = new double[nComps];
         for (int i = 0; i < nComps; i++) {
+            String name = (String) (actionTable.getValueAt(i, 0)); 
+            if(name == null || name.isEmpty()) {
+                actionTable.setValueAt(parameters.get(COMPONENT_NAMES)[i], i, 0);
+            }
             names.add((String) (actionTable.getValueAt(i, 0)));
             String s = (String) (actionTable.getValueAt(i, 1));
             for (int j = 0; j < ComponentOperationsShared.actionNames.length; j++)
@@ -1656,25 +1660,24 @@ public class GUI extends javax.swing.JPanel
                 continue;
             int[] components = new int[3];
             for (int j = 0; j < 3; j++) {
-                int k = compNames.indexOf((String) createVectorsTable.getValueAt(i, j + 1));
+                int k = scalarCompNames.indexOf((String) createVectorsTable.getValueAt(i, j + 1));
                 if (k < 0)
                     components[j] = -1;
                 else
-                    components[j] = compIndices.get(k);
+                    components[j] = scalerCompIndices.get(k);
             }
             boolean norm = false;
             if (createVectorsTable.getValueAt(i, 4) != null)
                 norm = (Boolean) createVectorsTable.getValueAt(i, 4);
             vc.add(new VectorComponent(name, components, norm));
-            names.add(name);
         }
         parameters.set(VECTOR_COMPONENTS, vc);
-        if (vCompNames.size() == 0)
+        if (vectorCompNames.size() == 0)
             parameters.set(VCNORMS, null);
         else {
-            boolean[] vCN = new boolean[vCompNames.size()];
-            boolean[] vCNormalize = new boolean[vCompNames.size()];
-            boolean[] vCS = new boolean[vCompNames.size()];
+            boolean[] vCN = new boolean[vectorCompNames.size()];
+            boolean[] vCNormalize = new boolean[vectorCompNames.size()];
+            boolean[] vCS = new boolean[vectorCompNames.size()];
             for (int i = 0; i < vCN.length; i++) {
                 vCN[i] = (Boolean) vectorOperationsTable.getValueAt(i, 1);
                 vCNormalize[i] = (Boolean) vectorOperationsTable.getValueAt(i, 2);
@@ -1701,7 +1704,6 @@ public class GUI extends javax.swing.JPanel
                         components[j] = nonComplexCompIndices.get(k);
                 }
                 vcc.add(new ComplexComponent(name, components[0], components[1]));
-                names.add(name);
             }
             parameters.set(COMPLEX_COMBINE_COMPONENTS, vcc);
         }

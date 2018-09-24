@@ -39,7 +39,6 @@ package pl.edu.icm.visnow.lib.basic.filters.ComponentOperations;
 import java.util.Arrays;
 import java.util.Vector;
 import pl.edu.icm.jscic.CellSet;
-import pl.edu.icm.jscic.DataContainerSchema;
 import pl.edu.icm.jscic.Field;
 import pl.edu.icm.jscic.IrregularField;
 import pl.edu.icm.jscic.RegularField;
@@ -176,17 +175,17 @@ public class ComponentOperations extends OutFieldVisualizationModule
             for (int i = 0; i < inField.getNComponents(); i++) {
                 DataArray da = inField.getComponent(i);
                 if (inField.getComponent(i).isNumeric()) {
-                    veclens[k] = da.getVectorLength();
-                    if(veclens[k] > 1) {
-                        nVectorComps++;
-                    }
-                    min[k] = da.getPreferredPhysMinValue();
-                    max[k] = da.getPreferredPhysMaxValue();
-                    types[k++] = da.getType();
+                    types[k] = da.getType();
                 }
                 else {
-                    types[k++] = DataArrayType.FIELD_DATA_UNKNOWN;
+                    types[k] = DataArrayType.FIELD_DATA_UNKNOWN;
                 }
+                veclens[k] = da.getVectorLength();
+                if(veclens[k] > 1) {
+                    nVectorComps++;
+                }
+                min[k] = da.getPreferredPhysMinValue();
+                max[k++] = da.getPreferredPhysMaxValue();
             }
             parameters.set(META_COMPONENT_VECLEN, veclens);
             parameters.set(META_COMPONENT_TYPES, types);

@@ -106,9 +106,11 @@ public class ComponentSelectorCore
             if (actions[iData] == ComponentOperationsShared.NOOP &&
                 clampPhysMin[iData] <= da.getPreferredPhysMinValue() && clampPhysMax[iData] >= da.getPreferredPhysMaxValue()) {
                 //only change the preffered min/max if not byte component
-                if(outField.getComponent(da.getName()) != null && outField.getComponent(da.getName()).getType() != DataArrayType.FIELD_DATA_BYTE) {
+                if(outField.getComponent(da.getName()) != null) {
                     DataArray outDa = outField.getComponent(da.getName());
-                    outDa.setPreferredRanges(da.getSchema().dataPhysToRaw(clampPhysMin[iData]), da.getSchema().dataPhysToRaw(clampPhysMax[iData]), clampPhysMin[iData], clampPhysMax[iData]);
+                    if(outField.getComponent(da.getName()).getType() != DataArrayType.FIELD_DATA_BYTE) {
+                        outDa.setPreferredRanges(da.getSchema().dataPhysToRaw(clampPhysMin[iData]), da.getSchema().dataPhysToRaw(clampPhysMax[iData]), clampPhysMin[iData], clampPhysMax[iData]);
+                    }
                     outDa.setName(names[iData]);
                 }
                 continue;
