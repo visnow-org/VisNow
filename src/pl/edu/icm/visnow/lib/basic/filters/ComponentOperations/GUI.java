@@ -77,7 +77,7 @@ public class GUI extends javax.swing.JPanel
     };
     private JPopupMenu retainColumnPopup;
     private static final Class[] actionTableTypes = new Class[]{
-        String.class, String.class, Boolean.class, Float.class, Float.class
+        String.class, String.class, Boolean.class, Double.class, Double.class
     };
     private static final int[] actionColumnWidth = new int[]{130, 50, 50, 50, 50};
 
@@ -721,7 +721,7 @@ public class GUI extends javax.swing.JPanel
         {
             Class[] types = new Class []
             {
-                java.lang.String.class, java.lang.Object.class, java.lang.Boolean.class, java.lang.Float.class, java.lang.Float.class
+                java.lang.String.class, java.lang.Object.class, java.lang.Boolean.class, java.lang.Double.class, java.lang.Double.class
             };
             boolean[] canEdit = new boolean []
             {
