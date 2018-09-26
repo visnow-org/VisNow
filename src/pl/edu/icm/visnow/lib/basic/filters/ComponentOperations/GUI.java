@@ -479,6 +479,18 @@ public class GUI extends javax.swing.JPanel
             {
                 return vCompTableTypes[columnIndex];
             }
+            
+            @Override
+            public boolean isCellEditable ( int row, int col)
+            {
+                if(col == 0) {
+                    return false;
+                }
+                else {
+                    return true;
+                }
+            }
+            
         };
         vtm.setDataVector(vectorCompTableContent, vCompTableHeader);
         vtm.addTableModelListener(new TableModelListener()
@@ -824,7 +836,7 @@ public class GUI extends javax.swing.JPanel
             };
             boolean[] canEdit = new boolean []
             {
-                false, true, true, true
+                false, false, false, false
             };
 
             public Class getColumnClass(int columnIndex)
@@ -1632,6 +1644,20 @@ public class GUI extends javax.swing.JPanel
             if(name == null || name.isEmpty()) {
                 actionTable.setValueAt(parameters.get(COMPONENT_NAMES)[i], i, 0);
             }
+            name = (String) (actionTable.getValueAt(i, 0)); 
+            if(names.contains(name)) {
+                int c = 1;
+                while(names.contains(name + "_" + c)) {
+                    c++;
+                }
+                if(name.endsWith("_" + (c - 1))) {
+                    name = name.substring(0, name.lastIndexOf("_")) + c;
+                }
+                else {
+                    name = name + "_" + c;
+                }
+                actionTable.setValueAt(name, i, 0);
+            }
             names.add((String) (actionTable.getValueAt(i, 0)));
             String s = (String) (actionTable.getValueAt(i, 1));
             for (int j = 0; j < ComponentOperationsShared.actionNames.length; j++)
@@ -1679,6 +1705,10 @@ public class GUI extends javax.swing.JPanel
             boolean[] vCNormalize = new boolean[vectorCompNames.size()];
             boolean[] vCS = new boolean[vectorCompNames.size()];
             for (int i = 0; i < vCN.length; i++) {
+                String name = (String) (vectorOperationsTable.getValueAt(i, 0));
+                if(!name.equals(names.get(vectorCompIndices.get(i)))) {
+                    vectorOperationsTable.setValueAt(names.get(vectorCompIndices.get(i)), i, 0);
+                }
                 vCN[i] = (Boolean) vectorOperationsTable.getValueAt(i, 1);
                 vCNormalize[i] = (Boolean) vectorOperationsTable.getValueAt(i, 2);
                 vCS[i] = (Boolean) vectorOperationsTable.getValueAt(i, 3);
