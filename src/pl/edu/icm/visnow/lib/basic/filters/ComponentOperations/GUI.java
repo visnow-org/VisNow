@@ -100,7 +100,7 @@ public class GUI extends javax.swing.JPanel
         "name", "Re", "Im"
     };
     private final Vector<String> scalarCompNames = new Vector<>();
-    private final ArrayList<Integer> scalerCompIndices = new ArrayList<>();
+    private final ArrayList<Integer> scalarCompIndices = new ArrayList<>();
     private final Vector<String> vectorCompNames = new Vector<>();
     private final ArrayList<Integer> vectorCompIndices = new ArrayList<>();
 
@@ -258,7 +258,7 @@ public class GUI extends javax.swing.JPanel
         String[] names = p.get(COMPONENT_NAMES);
         nComps = names.length;
         DataContainerSchema schema = p.get(META_SCHEMA);
-        scalerCompIndices.clear();
+        scalarCompIndices.clear();
         vectorCompIndices.clear();
         complexCompIndices.clear();
         nonComplexCompIndices.clear();
@@ -268,13 +268,13 @@ public class GUI extends javax.swing.JPanel
         complexCompNames.clear();
         nonComplexCompNames.clear();
         scalarCompNames.add("");
-        scalerCompIndices.add(-100);
+        scalarCompIndices.add(-100);
 
         for (int i = 0; i < names.length; i++) {
             if (p.get(META_COMPONENT_TYPES)[i] != null && p.get(META_COMPONENT_TYPES)[i].isNumericType()) {
                 if (p.get(META_COMPONENT_VECLEN)[i] == 1) {
                     scalarCompNames.add(p.get(COMPONENT_NAMES)[i]);
-                    scalerCompIndices.add(i);
+                    scalarCompIndices.add(i);
                 } else {
                     vectorCompNames.add(p.get(COMPONENT_NAMES)[i]);
                     vectorCompIndices.add(i);
@@ -1690,7 +1690,7 @@ public class GUI extends javax.swing.JPanel
                 if (k < 0)
                     components[j] = -1;
                 else
-                    components[j] = scalerCompIndices.get(k);
+                    components[j] = scalarCompIndices.get(k);
             }
             boolean norm = false;
             if (createVectorsTable.getValueAt(i, 4) != null)
