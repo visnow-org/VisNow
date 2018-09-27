@@ -1668,6 +1668,12 @@ public class GUI extends javax.swing.JPanel
             retain[i] = (Boolean) (actionTable.getValueAt(i, 2));
             clampMin[i] = (Double) actionTable.getValueAt(i, 3);
             clampMax[i] = (Double) actionTable.getValueAt(i, 4);
+            if(clampMin[i] >= clampMax[i]) {
+                actionTable.setValueAt(parameters.get(MIN)[i], i, 3);
+                actionTable.setValueAt(parameters.get(MAX)[i], i, 4);
+                clampMin[i] = parameters.get(MIN)[i];
+                clampMax[i] = parameters.get(MAX)[i]; 
+            }
         }
         parameters.set(ACTIONS, actions);
         parameters.set(RETAIN, retain);
