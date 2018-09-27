@@ -91,9 +91,9 @@ public class ComponentSelectorCore
 
         //TODO: looks like "add index component" functionality is implemented in CoordsFromDataCore 
         //but maybe it should be additionally processed somehow in here? - Double check it with know
-        for (int iData = 0; iData < inField.getNumericComponentNames().length; iData++) {
+        for (int iData = 0; iData < inField.getComponentNames().length; iData++) {
             if (params.get(RETAIN)[iData]) {
-                outField.addComponent(inField.getComponent(inField.getNumericComponentNames()[iData]).cloneShallow());
+                outField.addComponent(inField.getComponent(inField.getComponentNames()[iData]).cloneShallow());
             }
         }
 
