@@ -132,6 +132,7 @@ public class UnboundedRoller extends JComponent implements ChangeListener, Seria
         model.setSensitivity(1.f);
     }
 
+    @Override
     public void stateChanged(ChangeEvent e)
     {
         repaint();
@@ -203,14 +204,14 @@ public class UnboundedRoller extends JComponent implements ChangeListener, Seria
     /**
      * Utility field holding list of ChangeListeners.
      */
-    private transient ArrayList<FloatValueModificationListener> floatValueModificationListenerList = new ArrayList<FloatValueModificationListener>();
+    private final transient ArrayList<FloatValueModificationListener> floatValueModificationListenerList = new ArrayList<>();
 
     /**
      * Registers ChangeListener to receive events.
      * <p>
      * @param listener The listener to register.
      */
-    public synchronized void addFloatValueModificationListener(FloatValueModificationListener listener)
+    public synchronized  final void addFloatValueModificationListener(FloatValueModificationListener listener)
     {
         floatValueModificationListenerList.add(listener);
     }

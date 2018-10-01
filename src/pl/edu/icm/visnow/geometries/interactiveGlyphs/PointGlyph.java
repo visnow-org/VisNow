@@ -40,8 +40,6 @@
 
 package pl.edu.icm.visnow.geometries.interactiveGlyphs;
 
-import javax.media.j3d.GeometryArray;
-import javax.media.j3d.IndexedLineArray;
 import static pl.edu.icm.visnow.geometries.interactiveGlyphs.InteractiveGlyph.GlyphType.POINT;
 import static pl.edu.icm.visnow.geometries.interactiveGlyphs.InteractiveGlyphParams.*;
 
@@ -62,7 +60,7 @@ public class PointGlyph extends Glyph
         visibleWidgets = U_ROT_VIS   | V_ROT_VIS   | W_ROT_VIS |
                          U_TRANS_VIS | V_TRANS_VIS | W_TRANS_VIS | 
                          SCALE_VIS;
-        reper = new Reper(params);
+        reper = new Reper3D(params);
         addChild(reper);
         params.setVisibleWidgets(visibleWidgets);
     }
@@ -70,8 +68,6 @@ public class PointGlyph extends Glyph
     @Override
     public final void update()
     {   
-        float s = .3f * params.scale;
-        reper.update(params.center, s, s, s, 
-                     params.u, params.v, params.w);
+        reper.update();
     }
 }

@@ -115,8 +115,8 @@ public class CircleGlyph extends Glyph
 
         for (int i = 0; i < 3; i++) {
             float c = params.center[i];
-            float u = params.scale * params.u[i];
-            float v = params.scale * params.v[i];
+            float u = params.glyphDim * params.u[i];
+            float v = params.glyphDim * params.v[i];
             
             glyphVerts[12 * LOD +  3 + i] = c - u;
             glyphVerts[12 * LOD +  6 + i] = c + u;

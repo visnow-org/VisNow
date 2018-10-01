@@ -58,6 +58,7 @@ import static org.apache.commons.math3.util.FastMath.*;
 import org.bouncycastle.util.Arrays;
 import pl.edu.icm.jlargearrays.ByteLargeArray;
 import pl.edu.icm.jlargearrays.LargeArrayUtils;
+import pl.edu.icm.jlargearrays.LogicLargeArray;
 import pl.edu.icm.jlargearrays.ObjectLargeArray;
 import pl.edu.icm.jlargearrays.StringLargeArray;
 import pl.edu.icm.jscic.dataarrays.ComplexDataArray;
@@ -77,6 +78,7 @@ public class GlyphsObject extends DataMappedGeometryObject
     private Field inField = null;
     private OpenBranchGroup outGroup = null;
     private DataArray glyphDataArray, thresholdDataArray;
+    private LogicLargeArray mask = null;
     private float thrLow = -Float.MAX_VALUE, thrUp = Float.MAX_VALUE;
     private float[] baseCoords = null;
     private long[] glyphIn = null;
@@ -106,6 +108,8 @@ public class GlyphsObject extends DataMappedGeometryObject
     
     private boolean isValid(long i)
     {
+        if (mask != null && !mask.getBoolean(i))
+            return false;
         double t;
         if (thresholdDataArray == null)
             return true;
@@ -171,22 +175,13 @@ public class GlyphsObject extends DataMappedGeometryObject
         glyphDataArray = inField.getComponent(params.getComponent());
         if (glyphDataArray == null)
             return;
+        if (inField.hasMask())
+            mask = inField.getCurrentMask();
         thrLow = params.getThreshold().getLow();
         thrUp  = params.getThreshold().getUp();
-        thresholdDataArray = null;
         thresholdDataArray = inField.getComponent(params.getThreshold().getComponentName());
         int maxNGlyphs = 1;
-        if (inField instanceof RegularField) {
-            int[] low = params.getLowCrop();
-            int[] up = params.getUpCrop();
-            int[] down = params.getDown();
-            for (int i = 0; i < ((RegularField) inField).getDimNum(); i++)
-                maxNGlyphs *= (up[i] - low[i]) / down[i] + 1;
-        } else
-            maxNGlyphs = (int) (inField.getNNodes() / params.getDownsize() + 1);
-        long[] gl = new long[maxNGlyphs];
-        for (int i = 0; i < gl.length; i++)
-            gl[i] = -1;
+        long[] gl = new long[1];
         nGlyphs = 0;
         if (inField instanceof RegularField && !params.getDownsizeParams().isRandom()) {
             RegularField inRegularField = (RegularField) inField;
@@ -198,11 +193,15 @@ public class GlyphsObject extends DataMappedGeometryObject
             int[] low  = Arrays.clone(tLow);
             int[] up   = Arrays.clone(tUp);
             int[] down = params.getDown();
-            if (params.getDownsizeParams().isCentered())
-                for (int i = 0; i < dims.length; i++) {
+            for (int i = 0; i < dims.length; i++) {
+                maxNGlyphs *= (up[i] - low[i]) / down[i] + 1;
+                if (params.getDownsizeParams().isCentered()){
                     int shift = (up[i] - low[i]) % down[i];
                     low[i] += shift / 2;
                 }
+            }
+            gl = new long[maxNGlyphs];
+            Arrays.fill(gl, -1);
             long l;
             switch (dims.length) {
                 case 3:
@@ -237,6 +236,9 @@ public class GlyphsObject extends DataMappedGeometryObject
             }
         } else {
             int downsize = params.getDownsize();
+            maxNGlyphs = (int)(inField.getNNodes() / downsize) + 1;
+            gl = new long[maxNGlyphs];
+            Arrays.fill(gl, -1);
             if (downsize == 1) {
                 for (long i = 0; i < inField.getNNodes(); i ++)
                     if (isValid(i)) {
@@ -275,13 +277,11 @@ public class GlyphsObject extends DataMappedGeometryObject
                             nGlyphs += 1;
                         }
                 }
-
-            }
-                        
+            }         
         }
         if (nGlyphs > 10000)
         {
-            nGlyphs = -1;
+            nGlyphs = 0;
             return;
         }
         glyphIn = new long[nGlyphs];
@@ -426,8 +426,15 @@ public class GlyphsObject extends DataMappedGeometryObject
             defaultTextFormat = params.getFormat();
         if (params.getChange() == Params.COUNT_CHANGED)
             prepareGlyphCount();
-        if (nGlyphs < 1)
+        if (nGlyphs < 1) {
+            if (outGroup != null)
+                outGroup.detach();
+            outGroup = null;
+            String[][] texts = new String[0][1];
+            textGlyphs = new Texts2D(baseCoords, texts, fontParams);
+            geometryObj.getCurrentViewer().refresh();
             return;
+        }
         if (params.getChange() >= Params.GLYPHS_CHANGED) {
             updateCoords();
             prepareGlyphs();

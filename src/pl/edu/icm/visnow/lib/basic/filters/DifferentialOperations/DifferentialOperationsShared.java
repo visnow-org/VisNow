@@ -40,6 +40,9 @@ package pl.edu.icm.visnow.lib.basic.filters.DifferentialOperations;
 
 import pl.edu.icm.visnow.engine.core.ParameterName;
 import pl.edu.icm.visnow.gui.widgets.RunButton.RunState;
+import pl.edu.icm.visnow.lib.utils.field.DifferentialOperations.ScalarOperation;
+import pl.edu.icm.visnow.lib.utils.field.DifferentialOperations.TimeOperation;
+import pl.edu.icm.visnow.lib.utils.field.DifferentialOperations.VectorOperation;
 
 /**
  *
@@ -47,22 +50,6 @@ import pl.edu.icm.visnow.gui.widgets.RunButton.RunState;
  */
 public class DifferentialOperationsShared
 {
-    public enum ScalarOperation
-    {
-        GRADIENT, GRADIENT_NORM, GRADIENT_COMPONENTS, NORMALIZED_GRADIENT, 
-        LAPLACIAN, HESSIAN, HESSIAN_EIGEN
-    };
-
-    public enum VectorOperation
-    {
-        DERIV, DERIV_COMPONENTS, DIV, ROT
-    };
-    
-
-    public enum TimeOperation
-    {
-        D_DT, D2_DT2
-    };
     
     //Parameter names + specification. SPECIFICATION CONSTRAINTS ARE NOT TESTED IN LOGIC!
     //Specification:

@@ -90,6 +90,7 @@ public class DefaultUnboundedValueModel implements UnboundedValueModel, Serializ
      * @see #setValue
      * @see UnboundedRangeModel#getValue
      */
+    @Override
     public float getValue()
     {
         return value;
@@ -103,6 +104,7 @@ public class DefaultUnboundedValueModel implements UnboundedValueModel, Serializ
      * @see #setSensitivity
      * @see UnboundedRangeModel#getVensitivity
      */
+    @Override
     public float getSensitivity()
     {
         return sensitivity;
@@ -113,6 +115,7 @@ public class DefaultUnboundedValueModel implements UnboundedValueModel, Serializ
      * <p>
      * @see UnboundedRangeModel#setValue
      */
+    @Override
     public void setValue(float newValue)
     {
         value = newValue;
@@ -123,6 +126,7 @@ public class DefaultUnboundedValueModel implements UnboundedValueModel, Serializ
      * <p>
      * @see UnboundedRangeModel#setSensitivity
      */
+    @Override
     public void setSensitivity(float newSensitivity)
     {
         sensitivity = newSensitivity;
@@ -137,6 +141,7 @@ public class DefaultUnboundedValueModel implements UnboundedValueModel, Serializ
      * @see #removeChangeListener
      * @see BoundedRangeModel#addChangeListener
      */
+    @Override
     public void addChangeListener(ChangeListener l)
     {
         listenerList.add(ChangeListener.class, l);
@@ -150,6 +155,7 @@ public class DefaultUnboundedValueModel implements UnboundedValueModel, Serializ
      * @see #addChangeListener
      * @see BoundedRangeModel#removeChangeListener
      */
+    @Override
     public void removeChangeListener(ChangeListener l)
     {
         listenerList.remove(ChangeListener.class, l);

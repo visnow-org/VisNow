@@ -66,7 +66,7 @@ public class ComponentCalculatorShared
 
     static final ParameterName<Boolean> RETAIN = new ParameterName("Retain");
     //not-null, length = 1, 2 or 3
-//    static final ParameterName<int[]> META_FIELD_DIMENSION_LENGTHS = new ParameterName("META dimension lengths");
+    static final ParameterName<Integer> META_FIELD_DIMENSION = new ParameterName("META dimension lengths");
     //not-null, length = META_COMPONENT_NAMES.length, each element >=1
     static final ParameterName<int[]> META_COMPONENT_VECLEN = new ParameterName("META component vecLenS");
     //not-null, length >= 0, (0 means that module works in "Generator" mode)

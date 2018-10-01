@@ -141,8 +141,9 @@ public class CXYZString
             if (k > textW)
                 textW = k;
         }
-        textW += 8;
-        int textH = effectiveTexts.length * (params.getFontSize() + 1) + 8;
+        int m = (int)(.3 * params.getFontSize()) + 1;
+        textW += 2 * m;
+        int textH = effectiveTexts.length * (params.getFontSize() + 1) + 2 * m - 1;
         float[] fc = new float[3];
         float[] bc = new float[3];
         params.getColor().getRGBColorComponents(fc);
@@ -183,7 +184,7 @@ public class CXYZString
         vGraphics.drawLine(anchorX, anchorY, stemEndX, stemEndY);
         
         for (int i = 0; i < effectiveTexts.length; i++) 
-            vGraphics.drawString(effectiveTexts[i], glyphX + 4, glyphY - 4 - (params.getFontSize() + 1) * (effectiveTexts.length - 1 - i));
+            vGraphics.drawString(effectiveTexts[i], glyphX + m, glyphY - m - (params.getFontSize() + 1) * (effectiveTexts.length - 1 - i));
     }
     
     

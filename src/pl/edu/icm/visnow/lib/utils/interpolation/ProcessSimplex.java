@@ -50,7 +50,6 @@ import java.util.Arrays;
 import static pl.edu.icm.visnow.lib.utils.slicing.SliceLookupTable.*;
 import static org.apache.commons.math3.util.FastMath.*;
 import pl.edu.icm.jscic.cells.CellType;
-import pl.edu.icm.jlargearrays.FloatLargeArray;
 import pl.edu.icm.jlargearrays.LargeArray;
 import pl.edu.icm.jlargearrays.LogicLargeArray;
 
@@ -62,7 +61,7 @@ public class ProcessSimplex {
     protected int nNumNodeDataArrays;
     protected int[] vlens;
     protected LargeArray[][] inData;
-    protected FloatLargeArray[][] outData;
+    protected LargeArray[][] outData;
     protected LogicLargeArray valid;
     protected FieldPosition[] result;
     boolean computeFieldPositions;
@@ -80,7 +79,7 @@ public class ProcessSimplex {
  */
     
     public ProcessSimplex(int[] dims, float[] recomputedCoords, int nNumNodeDataArrays, 
-                   int[] vlens, LargeArray[][] inData, FloatLargeArray[][] outData, 
+                   int[] vlens, LargeArray[][] inData, LargeArray[][] outData, 
                    LogicLargeArray valid, FieldPosition[] result, int computeExtent)
     {
         this.recomputedCoords = recomputedCoords;
