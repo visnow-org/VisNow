@@ -281,7 +281,7 @@ public class GlyphsObject extends DataMappedGeometryObject
         }
         if (nGlyphs > 10000)
         {
-            nGlyphs = -1;
+            nGlyphs = 0;
             return;
         }
         glyphIn = new long[nGlyphs];
@@ -426,8 +426,15 @@ public class GlyphsObject extends DataMappedGeometryObject
             defaultTextFormat = params.getFormat();
         if (params.getChange() == Params.COUNT_CHANGED)
             prepareGlyphCount();
-        if (nGlyphs < 1)
+        if (nGlyphs < 1) {
+            if (outGroup != null)
+                outGroup.detach();
+            outGroup = null;
+            String[][] texts = new String[0][1];
+            textGlyphs = new Texts2D(baseCoords, texts, fontParams);
+            geometryObj.getCurrentViewer().refresh();
             return;
+        }
         if (params.getChange() >= Params.GLYPHS_CHANGED) {
             updateCoords();
             prepareGlyphs();
