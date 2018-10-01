@@ -39,7 +39,6 @@ package pl.edu.icm.visnow.lib.basic.filters.ComponentOperations;
 import java.util.Arrays;
 import java.util.Vector;
 import pl.edu.icm.jscic.CellSet;
-import pl.edu.icm.jscic.DataContainerSchema;
 import pl.edu.icm.jscic.Field;
 import pl.edu.icm.jscic.IrregularField;
 import pl.edu.icm.jscic.RegularField;
@@ -113,6 +112,7 @@ public class ComponentOperations extends OutFieldVisualizationModule
     {
 
         return new Parameter[]{
+            new Parameter<>(COMPONENT_NAMES, new String[]{}),
             new Parameter<>(ACTIONS, new int[]{0}),
             new Parameter<>(RETAIN, new boolean[0]),
             new Parameter<>(USE_COORDS, false),
@@ -151,7 +151,6 @@ public class ComponentOperations extends OutFieldVisualizationModule
             new Parameter<>(META_SCHEMA, null),
             new Parameter<>(META_EXTENDS, new float[0][0]),
             new Parameter<>(META_IS_REGULAR_FIELD, false),
-            new Parameter<>(META_COMPONENT_NAMES, new String[]{}),
             new Parameter<>(META_COMPONENT_VECLEN, new int[]{}),
             new Parameter<>(META_COMPONENT_TYPES, new DataArrayType[]{})
         };
@@ -166,7 +165,7 @@ public class ComponentOperations extends OutFieldVisualizationModule
         int nComponents = newComponentNames.length;
         int nVectorComps = 0;
         if (resetParameters && newComponentNames.length > 0) {
-            parameters.set(META_COMPONENT_NAMES, newComponentNames);
+            parameters.set(COMPONENT_NAMES, newComponentNames);
             int[] veclens = new int[nComponents];
             double[] min = new double[nComponents];
             double[] max = new double[nComponents];
@@ -176,17 +175,17 @@ public class ComponentOperations extends OutFieldVisualizationModule
             for (int i = 0; i < inField.getNComponents(); i++) {
                 DataArray da = inField.getComponent(i);
                 if (inField.getComponent(i).isNumeric()) {
-                    veclens[k] = da.getVectorLength();
-                    if(veclens[k] > 1) {
-                        nVectorComps++;
-                    }
-                    min[k] = da.getPreferredPhysMinValue();
-                    max[k] = da.getPreferredPhysMaxValue();
-                    types[k++] = da.getType();
+                    types[k] = da.getType();
                 }
                 else {
-                    types[k++] = DataArrayType.FIELD_DATA_UNKNOWN;
+                    types[k] = DataArrayType.FIELD_DATA_UNKNOWN;
                 }
+                veclens[k] = da.getVectorLength();
+                if(veclens[k] > 1) {
+                    nVectorComps++;
+                }
+                min[k] = da.getPreferredPhysMinValue();
+                max[k++] = da.getPreferredPhysMaxValue();
             }
             parameters.set(META_COMPONENT_VECLEN, veclens);
             parameters.set(META_COMPONENT_TYPES, types);
