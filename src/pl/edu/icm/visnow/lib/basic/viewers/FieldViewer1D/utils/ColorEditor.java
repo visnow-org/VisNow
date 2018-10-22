@@ -1,4 +1,4 @@
-package pl.edu.icm.visnow.lib.basic.viewers.FieldViewer1DNew.utils;
+package pl.edu.icm.visnow.lib.basic.viewers.FieldViewer1D.utils;
 
 /**
  *

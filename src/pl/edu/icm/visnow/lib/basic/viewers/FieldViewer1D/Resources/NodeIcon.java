@@ -1,4 +1,4 @@
-package pl.edu.icm.visnow.lib.basic.viewers.FieldViewer1DNew.Resources;
+package pl.edu.icm.visnow.lib.basic.viewers.FieldViewer1D.Resources;
 
 import java.awt.Component;
 import java.awt.Graphics;

@@ -1,4 +1,4 @@
-package pl.edu.icm.visnow.lib.basic.viewers.FieldViewer1DNew;
+package pl.edu.icm.visnow.lib.basic.viewers.FieldViewer1D;
 
 import org.jfree.data.xy.XYSeriesCollection;
 import pl.edu.icm.visnow.engine.core.ParameterName;

@@ -1,7 +1,7 @@
-package pl.edu.icm.visnow.lib.basic.viewers.FieldViewer1DNew.ExtendedChart;
+package pl.edu.icm.visnow.lib.basic.viewers.FieldViewer1D.ExtendedChart;
 
-import pl.edu.icm.visnow.lib.basic.viewers.FieldViewer1DNew.utils.ColorRenderer;
-import pl.edu.icm.visnow.lib.basic.viewers.FieldViewer1DNew.utils.ColorEditor;
+import pl.edu.icm.visnow.lib.basic.viewers.FieldViewer1D.utils.ColorRenderer;
+import pl.edu.icm.visnow.lib.basic.viewers.FieldViewer1D.utils.ColorEditor;
 import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.GridLayout;
@@ -17,7 +17,7 @@ import javax.swing.JTable;
 import javax.swing.event.CellEditorListener;
 import javax.swing.table.AbstractTableModel;
 import pl.edu.icm.visnow.gui.utils.Tableutilities;
-import pl.edu.icm.visnow.lib.basic.viewers.FieldViewer1DNew.utils.ExtendedMenuItem;
+import pl.edu.icm.visnow.lib.basic.viewers.FieldViewer1D.utils.ExtendedMenuItem;
 
 /**
  *

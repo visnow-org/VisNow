@@ -1,4 +1,4 @@
-package pl.edu.icm.visnow.lib.basic.viewers.FieldViewer1DNew.ExtendedChart;
+package pl.edu.icm.visnow.lib.basic.viewers.FieldViewer1D.ExtendedChart;
 
 import java.awt.Color;
 import java.awt.GridBagConstraints;
@@ -27,8 +27,8 @@ import static javax.swing.TransferHandler.COPY;
 import javax.swing.event.CellEditorListener;
 import org.jfree.chart.ChartPanel;
 import org.jfree.chart.plot.XYPlot;
-import pl.edu.icm.visnow.lib.basic.viewers.FieldViewer1DNew.Core;
-import pl.edu.icm.visnow.lib.basic.viewers.FieldViewer1DNew.utils.ColorEditor;
+import pl.edu.icm.visnow.lib.basic.viewers.FieldViewer1D.Core;
+import pl.edu.icm.visnow.lib.basic.viewers.FieldViewer1D.utils.ColorEditor;
 import pl.edu.icm.visnow.system.swing.UIIconLoader;
 import pl.edu.icm.visnow.system.swing.UIManagerKey;
 

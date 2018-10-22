@@ -1,4 +1,4 @@
-package pl.edu.icm.visnow.lib.basic.viewers.FieldViewer1DNew;
+package pl.edu.icm.visnow.lib.basic.viewers.FieldViewer1D;
 
 import java.awt.Color;
 import java.awt.Font;

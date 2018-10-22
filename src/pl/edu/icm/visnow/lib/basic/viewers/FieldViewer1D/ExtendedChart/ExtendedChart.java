@@ -1,4 +1,4 @@
-package pl.edu.icm.visnow.lib.basic.viewers.FieldViewer1DNew.ExtendedChart;
+package pl.edu.icm.visnow.lib.basic.viewers.FieldViewer1D.ExtendedChart;
 
 import java.awt.Color;
 import java.awt.event.ActionEvent;
@@ -8,8 +8,8 @@ import javax.swing.event.CellEditorListener;
 import javax.swing.event.ChangeEvent;
 import org.jfree.chart.ChartPanel;
 import org.jfree.data.xy.XYSeriesCollection;
-import pl.edu.icm.visnow.lib.basic.viewers.FieldViewer1DNew.Core;
-import pl.edu.icm.visnow.lib.basic.viewers.FieldViewer1DNew.utils.ColorEditor;
+import pl.edu.icm.visnow.lib.basic.viewers.FieldViewer1D.Core;
+import pl.edu.icm.visnow.lib.basic.viewers.FieldViewer1D.utils.ColorEditor;
 
 /**
  *

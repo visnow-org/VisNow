@@ -1,4 +1,4 @@
-package pl.edu.icm.visnow.lib.basic.viewers.FieldViewer1DNew.ExtendedChart;
+package pl.edu.icm.visnow.lib.basic.viewers.FieldViewer1D.ExtendedChart;
 
 import java.awt.Color;
 import java.util.ArrayList;

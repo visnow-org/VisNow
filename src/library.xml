@@ -6,7 +6,7 @@
     <core package="pl.edu.icm.visnow.lib.basic.viewers.Viewer2D"/>
     <core package="pl.edu.icm.visnow.lib.basic.viewers.Viewer3D"/>
     <core package="pl.edu.icm.visnow.lib.basic.viewers.FieldViewer3D"/>
-    <core package="pl.edu.icm.visnow.lib.basic.viewers.FieldViewer1DNew"/>
+    <core package="pl.edu.icm.visnow.lib.basic.viewers.FieldViewer1D"/>
     <folder name="readers" autohelpfile="pl.edu.icm.visnow.lib.basic.readers.help_folder.html">
         <core package="pl.edu.icm.visnow.lib.basic.readers.ReadVisNowField"/>
         <core package="pl.edu.icm.visnow.lib.basic.readers.ReadVTK"/>
