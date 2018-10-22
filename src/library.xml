@@ -145,7 +145,6 @@
         <core package="pl.edu.icm.visnow.lib.basic.writers.WriteSTL"/>
     </folder>
     <folder name="special viewers">
-        <core package="pl.edu.icm.visnow.lib.basic.viewers.HapticViewer3D" />
         <core package="pl.edu.icm.visnow.lib.basic.viewers.MultiViewer3D"/>
     </folder>
     <folder name="skeletonization and segmentation">
