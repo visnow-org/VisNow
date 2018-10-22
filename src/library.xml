@@ -48,7 +48,6 @@
         <core package="pl.edu.icm.visnow.lib.basic.utilities.Integration"/>        
         <core package="pl.edu.icm.visnow.lib.basic.utilities.Loop"/>
         <core package="pl.edu.icm.visnow.lib.basic.filters.AccumulateIrregularFields"/>
-        <core package="pl.edu.icm.visnow.lib.basic.utilities.MeteoDataConverter"/>
         <core package="pl.edu.icm.visnow.lib.basic.filters.DropCoords"/>
         <core package="pl.edu.icm.visnow.lib.basic.filters.AccumulateTimesteps"/>
         <core package="pl.edu.icm.visnow.lib.basic.utilities.KernelEditor"/>
