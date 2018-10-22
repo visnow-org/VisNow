@@ -46,7 +46,6 @@
         <core package="pl.edu.icm.visnow.lib.basic.filters.FieldCombiner"/>
         <core package="pl.edu.icm.visnow.lib.basic.utilities.FieldStats"/>
         <core package="pl.edu.icm.visnow.lib.basic.utilities.Integration"/>        
-        <core package="pl.edu.icm.visnow.lib.basic.utilities.Loop"/>
         <core package="pl.edu.icm.visnow.lib.basic.filters.AccumulateIrregularFields"/>
         <core package="pl.edu.icm.visnow.lib.basic.filters.DropCoords"/>
         <core package="pl.edu.icm.visnow.lib.basic.filters.AccumulateTimesteps"/>
