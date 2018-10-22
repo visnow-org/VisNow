@@ -65,7 +65,6 @@
         <core package="pl.edu.icm.visnow.lib.basic.filters.Triangulation"/>
         <core package="pl.edu.icm.visnow.lib.basic.filters.Boundaries"/>
         <core package="pl.edu.icm.visnow.lib.basic.filters.ConvexHull"/>
-        <core package="pl.edu.icm.visnow.lib.basic.filters.ClearMaskedOutNodes"/>
         <core package="pl.edu.icm.visnow.lib.basic.filters.GeometricCrop"/>
     </folder>
     <folder name="data filters" autohelpfile="pl.edu.icm.visnow.lib.basic.filters.help_folder_data.html" autosort="yes">
