@@ -36,22 +36,25 @@
  obligated to do so.  If you do not wish to do so, delete this
  exception statement from your version. */
 //</editor-fold>
+
 package pl.edu.icm.visnow.lib.basic.mappers.Isovolume;
 
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
 import pl.edu.icm.jscic.Field;
+import pl.edu.icm.jscic.IrregularField;
+import pl.edu.icm.jscic.RegularField;
 import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.visnow.engine.core.InputEgg;
 import pl.edu.icm.visnow.engine.core.OutputEgg;
-import pl.edu.icm.visnow.gui.events.FloatValueModificationEvent;
-import pl.edu.icm.visnow.gui.events.FloatValueModificationListener;
+import static pl.edu.icm.visnow.gui.widgets.RunButton.RunState.NO_RUN;
 import pl.edu.icm.visnow.lib.gui.ComponentBasedUI.value.ComponentValue;
 import pl.edu.icm.visnow.lib.templates.visualization.modules.OutFieldVisualizationModule;
 import pl.edu.icm.visnow.lib.types.VNField;
 import pl.edu.icm.visnow.lib.types.VNIrregularField;
 import pl.edu.icm.visnow.lib.utils.SwingInstancer;
-import static pl.edu.icm.visnow.lib.utils.isovolume.IsovolumeCompute.*;
+import pl.edu.icm.visnow.lib.utils.field.subset.subvolume.IrregularFieldSplitter;
+import pl.edu.icm.visnow.lib.utils.field.subset.subvolume.RegularFieldSplitter;
 
 /**
  * @author Krzysztof S. Nowinski (know@icm.edu.pl) Warsaw University,
@@ -72,29 +75,32 @@ public class Isovolume extends OutFieldVisualizationModule {
     public static OutputEgg[] outputEggs = null;
     protected Field inField;
 
+    protected IrregularField irregularInField;
+
+    protected RegularField regularInField;
     protected GUI computeUI = null;
     protected boolean fromGUI = false;
     protected Params params;
+    protected ComponentValue threshold;
+    protected boolean debug = true;
     protected boolean ignoreUI = false;
-    protected ComponentValue isovolumeValue = null;
 
     public Isovolume() {
         parameters = params = new Params();
-        isovolumeValue = params.getIsovolValue();
+        threshold = params.getThreshold();
         SwingInstancer.swingRunAndWait(new Runnable() {
-
             @Override
             public void run() {
                 computeUI = new GUI();
+            computeUI.setParams(params);
+            ui.addComputeGUI(computeUI);
             }
         });
-        computeUI.setParams(params);
-        ui.addComputeGUI(computeUI);
-        outObj.setName("isosurface");
+        outObj.setName("isovolume");
         params.addChangeListener(new ChangeListener() {
             @Override
             public void stateChanged(ChangeEvent evt) {
-                if (ignoreUI) {
+                if (ignoreUI || params.getRunState() == NO_RUN) {
                     ignoreUI = false;
                     return;
                 }
@@ -104,45 +110,52 @@ public class Isovolume extends OutFieldVisualizationModule {
         });
         setPanel(ui);
     }
-
-    protected FloatValueModificationListener progressListener = new FloatValueModificationListener() {
-        @Override
-        public void floatValueChanged(FloatValueModificationEvent e) {
-            setProgress(e.getVal());
-        }
-    };
-
-
     
     @Override
     public void onActive() {
-
         if (getInputFirstValue("inField") != null) {
-            if (fromGUI) {
-                fromGUI = false;
-                DataArray isoDataArray = inField.getComponent(isovolumeValue.getComponentName());
-                outIrregularField = isovolume(inField, 
-                                              isoDataArray.getRawFloatArray().getData(), isoDataArray.getVectorLength(), 
-                                              isovolumeValue.getValue(), params.getType());
-                setOutputValue("outField", outIrregularField != null ? new VNIrregularField(outIrregularField) : null);
-                outField = outIrregularField;
-                prepareOutputGeometry();
-                show();
-            }
-            else {
+            if (!fromGUI) {
                 ignoreUI = true;
                 VNField inFld = (VNField) getInputFirstValue("inField");
                 if (inFld != null) {
                     Field newInField = inFld.getField();
-                    if (newInField == null || newInField.getNComponents() < 1) 
+                    if (newInField == null || newInField.getNComponents() < 1) {
+                        ignoreUI = false;
                         return;
+                    }
                     if (inField == null || inField != newInField) {
                         inField = newInField;
-                        isovolumeValue.setContainerSchema(inField.getSchema());
-                        ignoreUI = false;
+                        threshold.setContainerSchema(inField.getSchema());
+                        outField = outIrregularField = null;
+                        if (params.getRunState() == NO_RUN) {
+                            prepareOutputGeometry();
+                            show();
+                        }
                     }
+                    ignoreUI = false;
                 }
             }
+            fromGUI = false;
+            if (params.getRunState() == NO_RUN)
+                return;
+            params.setRunState(NO_RUN);
+            
+            DataArray isoDataArray = inField.getComponent(threshold.getComponentName());
+            float thr = threshold.getValue();
+            if (inField instanceof IrregularField) 
+                outIrregularField = IrregularFieldSplitter.splitField((IrregularField)inField, isoDataArray.getRawFloatArray(), isoDataArray.getVectorLength(),
+                                                                     thr, params.getType() > 0);
+            else
+                outIrregularField = RegularFieldSplitter.splitField((RegularField)inField, isoDataArray.getRawFloatArray(), isoDataArray.getVectorLength(),
+                                                                     thr, params.getType() > 0);
+            if (outIrregularField != null) {
+                setOutputValue("outField", new VNIrregularField(outIrregularField));
+            } else {
+                setOutputValue("outField", null);
+            }
+            outField = outIrregularField;
+            prepareOutputGeometry();
+            show();
         }
     }
 }

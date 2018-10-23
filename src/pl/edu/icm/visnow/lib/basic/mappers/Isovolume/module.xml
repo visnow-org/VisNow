@@ -5,13 +5,16 @@
             <description value="Input for data field to extract isosurface"/>
             <acceptor>
                 <param name="REGULAR" value="true"/>
+                <param name="DATA_VECLEN" value="1"/>
             </acceptor>
             <acceptor>
                 <param name="IRREGULAR" value="true"/>
+                <param name="DATA_VECLEN" value="1"/>
                 <param name="CELLS_3D" value="true"/>
             </acceptor>
             <acceptor>
                 <param name="IRREGULAR" value="true"/>
+                <param name="DATA_VECLEN" value="1"/>
             </acceptor>
         </input>
     </inputs>

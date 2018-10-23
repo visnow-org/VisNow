@@ -36,9 +36,13 @@
  exception statement from your version. */
 package pl.edu.icm.visnow.lib.basic.mappers.Isovolume;
 
+import javax.swing.event.ChangeEvent;
+import javax.swing.event.ChangeListener;
 import pl.edu.icm.visnow.engine.core.ParameterEgg;
 import pl.edu.icm.visnow.engine.core.ParameterType;
 import pl.edu.icm.visnow.engine.core.Parameters;
+import pl.edu.icm.visnow.gui.widgets.RunButton.RunState;
+import static pl.edu.icm.visnow.gui.widgets.RunButton.RunState.*;
 import pl.edu.icm.visnow.lib.gui.ComponentBasedUI.value.ComponentValue;
 
 /**
@@ -48,22 +52,39 @@ import pl.edu.icm.visnow.lib.gui.ComponentBasedUI.value.ComponentValue;
  */
 public class Params extends Parameters
 {
-    protected static final String COMPUTE = "compute";
-    protected static final String TYPE = "type";
 
-    private ComponentValue isovolValue = new ComponentValue();
+    protected static final String TYPE = "type";
+    protected static final String RUN = "run";
+    protected ComponentValue threshold = new ComponentValue();
+
+    /**
+     * isoComponent - data component for isosurfacing
+     * threshold - isosurface threshold
+     * low - input field will be cropped from below according to these indices before isosurfacing
+     * up - input field will be cropped from above according to these indices before isosurfacing
+     * downsize - input field will be downsized according to these indices before isosurfacing
+     */
     private boolean recompute = true;
 
     public Params()
     {
         super(eggs);
+        threshold.setContinuousUpdate(false);
+        threshold.addChangeListener(new ChangeListener()
+        {
+            @Override
+            public void stateChanged(ChangeEvent e)
+            {
+                fireStateChanged();
+            }
+        });
     }
 
     private static ParameterEgg[] eggs = new ParameterEgg[]{
-        new ParameterEgg<Integer>(TYPE, ParameterType.independent, 1), 
-        new ParameterEgg<Boolean>(COMPUTE, ParameterType.independent, false)
+        new ParameterEgg<Integer>(TYPE, ParameterType.independent, 1),
+        new ParameterEgg<RunState>(RUN,ParameterType.independent, NO_RUN)
     };
-
+    
 
     public int getType()
     {
@@ -73,32 +94,24 @@ public class Params extends Parameters
     public void setType(int type)
     {
         setValue(TYPE, type);
+        fireStateChanged();
     }
-
-    /**
-     * Get the value of recompute
-     *
-     * @return the value of recompute
-     */
-    public boolean compute()
+    
+    public RunState getRunState()
     {
-        return (Boolean)getValue(COMPUTE);
+        return (RunState)getValue(RUN);
     }
-
-    /**
-     * Set the value of recompute
-     *
-     * @param recompute new value of recompute
-     */
-    public void setRecompute(boolean recompute)
+    
+    public void setRunState(RunState state)
     {
-        setValue(COMPUTE, recompute);
+        setValue(RUN, state);
         fireStateChanged();
     }
 
-    public ComponentValue getIsovolValue()
+    public ComponentValue getThreshold()
     {
-        return isovolValue;
+        return threshold;
     }
+
 
 }

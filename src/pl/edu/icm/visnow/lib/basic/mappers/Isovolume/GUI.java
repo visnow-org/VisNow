@@ -42,7 +42,7 @@ package pl.edu.icm.visnow.lib.basic.mappers.Isovolume;
 import javax.swing.JPanel;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
-import pl.edu.icm.jscic.Field;
+import pl.edu.icm.visnow.gui.widgets.RunButton;
 
 /**
  *
@@ -50,7 +50,8 @@ import pl.edu.icm.jscic.Field;
  */
 public class GUI extends JPanel
 {
-    private Params params = new Params();
+
+    private Params params;
 
     /**
      * Creates new form IsosurfaceUI
@@ -75,16 +76,17 @@ public class GUI extends JPanel
         jPanel3 = new javax.swing.JPanel();
         belowButton = new javax.swing.JRadioButton();
         aboveButton = new javax.swing.JRadioButton();
+        thresholdUI = new pl.edu.icm.visnow.lib.gui.ComponentBasedUI.value.ComponentValueUI();
+        runButton1 = new pl.edu.icm.visnow.gui.widgets.RunButton();
         filler1 = new javax.swing.Box.Filler(new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 32767));
-        componentValueUI = new pl.edu.icm.visnow.lib.gui.ComponentBasedUI.value.ComponentValueUI();
-        runButton = new pl.edu.icm.visnow.gui.widgets.RunButton();
 
         setLayout(new java.awt.GridBagLayout());
 
         jPanel3.setLayout(new java.awt.GridLayout(1, 0));
 
         buttonGroup1.add(belowButton);
-        belowButton.setText("below"); // NOI18N
+        java.util.ResourceBundle bundle = java.util.ResourceBundle.getBundle("pl/edu/icm/visnow/lib/basic/mappers/PlanarSlice/Bundle"); // NOI18N
+        belowButton.setText(bundle.getString("GUI.belowButton.text")); // NOI18N
         belowButton.addActionListener(new java.awt.event.ActionListener()
         {
             public void actionPerformed(java.awt.event.ActionEvent evt)
@@ -96,7 +98,7 @@ public class GUI extends JPanel
 
         buttonGroup1.add(aboveButton);
         aboveButton.setSelected(true);
-        aboveButton.setText("above");
+        aboveButton.setText(bundle.getString("GUI.aboveButton.text")); // NOI18N
         aboveButton.addActionListener(new java.awt.event.ActionListener()
         {
             public void actionPerformed(java.awt.event.ActionEvent evt)
@@ -108,30 +110,24 @@ public class GUI extends JPanel
 
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 1;
+        gridBagConstraints.gridy = 0;
         gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
         gridBagConstraints.weightx = 1.0;
         add(jPanel3, gridBagConstraints);
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 3;
-        gridBagConstraints.weighty = 1.0;
-        add(filler1, gridBagConstraints);
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 0;
+        gridBagConstraints.gridy = 1;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        gridBagConstraints.weightx = 1.0;
-        add(componentValueUI, gridBagConstraints);
+        add(thresholdUI, gridBagConstraints);
 
-        runButton.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener()
+        runButton1.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener()
         {
             public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
             {
             }
             public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
             {
-                runButtonUserChangeAction(evt);
+                runButton1UserChangeAction(evt);
             }
         });
         gridBagConstraints = new java.awt.GridBagConstraints();
@@ -140,61 +136,60 @@ public class GUI extends JPanel
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         gridBagConstraints.ipadx = 1;
         gridBagConstraints.anchor = java.awt.GridBagConstraints.EAST;
-        add(runButton, gridBagConstraints);
+        add(runButton1, gridBagConstraints);
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 3;
+        gridBagConstraints.weighty = 1.0;
+        add(filler1, gridBagConstraints);
     }// </editor-fold>//GEN-END:initComponents
 
     private void belowButtonActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_belowButtonActionPerformed
     {//GEN-HEADEREND:event_belowButtonActionPerformed
         setPosition();
+        runButton1.setPendingIfNoAuto();
     }//GEN-LAST:event_belowButtonActionPerformed
 
     private void aboveButtonActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_aboveButtonActionPerformed
     {//GEN-HEADEREND:event_aboveButtonActionPerformed
         setPosition();
+        runButton1.setPendingIfNoAuto();
     }//GEN-LAST:event_aboveButtonActionPerformed
 
-    private void runButtonUserChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_runButtonUserChangeAction
-    {//GEN-HEADEREND:event_runButtonUserChangeAction
-        params.setRecompute(true);
-    }//GEN-LAST:event_runButtonUserChangeAction
+    private void runButton1UserChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_runButton1UserChangeAction
+    {//GEN-HEADEREND:event_runButton1UserChangeAction
+        params.setRunState(RunButton.RunState.RUN_ONCE);
+    }//GEN-LAST:event_runButton1UserChangeAction
 
     private void setPosition()
     {
-        params.setType(belowButton.isSelected() ? -1 : 1);
-        armRunButton();
+        if (belowButton.isSelected())
+            params.setType(-1);
+        else
+            params.setType(1);
     }
 
     public void setParams(Params params)
     {
         this.params = params;
-        componentValueUI.setComponentValue(params.getIsovolValue());
-        params.getIsovolValue().addChangeListener(new ChangeListener()
+        thresholdUI.setComponentValue(params.getThreshold());
+        params.getThreshold().addChangeListener(new ChangeListener()
         {
             @Override
-            public void stateChanged(ChangeEvent e)
-            {
-                armRunButton();
+            public void stateChanged(ChangeEvent evt) {
+                runButton1.setPendingIfNoAuto();
             }
         });
     }
 
-    void armRunButton()
-    {
-        runButton.setPendingIfNoAuto();
-    }
-    
-    void disarmRunButton()
-    {
-        runButton.clearPending();
-    }
     // Variables declaration - do not modify//GEN-BEGIN:variables
     public javax.swing.JRadioButton aboveButton;
     public javax.swing.JRadioButton belowButton;
     public javax.swing.ButtonGroup buttonGroup1;
-    public pl.edu.icm.visnow.lib.gui.ComponentBasedUI.value.ComponentValueUI componentValueUI;
     public javax.swing.Box.Filler filler1;
     public javax.swing.JPanel jPanel3;
-    public pl.edu.icm.visnow.gui.widgets.RunButton runButton;
+    public pl.edu.icm.visnow.gui.widgets.RunButton runButton1;
+    public pl.edu.icm.visnow.lib.gui.ComponentBasedUI.value.ComponentValueUI thresholdUI;
     // End of variables declaration//GEN-END:variables
 
 }
