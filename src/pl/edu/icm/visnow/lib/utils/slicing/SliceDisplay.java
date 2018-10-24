@@ -45,6 +45,7 @@ import java.awt.Font;
 import java.awt.FontMetrics;
 import java.awt.geom.AffineTransform;
 import java.awt.image.BufferedImage;
+import java.util.Arrays;
 import javax.media.j3d.GeometryArray;
 import static javax.media.j3d.GeometryArray.ALLOW_COLOR_WRITE;
 import static javax.media.j3d.GeometryArray.ALLOW_COORDINATE_WRITE;
@@ -330,38 +331,19 @@ public class SliceDisplay extends ProbeDisplay
     }
    
     private FieldPosition[] interpolatePlanarSlice(IrregularField planeSliceField, 
-                                                   float resolution)
+                                                   int resolution)
     {
         if (planeSliceField == null || !planeSliceField.hasCells2D())
             return null;
         float[][] planeSliceExtents = planeSliceField.getExtents();
-        float[][] planeExtents = new float[2][3];
+        float[][] boxAffine = new float[4][3];
+        for (float[] boxAffine1 : boxAffine) 
+            Arrays.fill(boxAffine1, 0);
         for (int i = 0; i < 2; i++) 
-            for (int j = 0; j < 2; j++) {
-                planeExtents[i][j] = planeSliceExtents[i][j];
-                planeExtents[i][2] = 0;
-            }
-        if (planeExtents[0][0] < -rX)
-            planeExtents[0][0] = -rX;
-        if (planeExtents[0][1] < -rY)
-            planeExtents[0][1] = -rY;
-        if (planeExtents[1][0] >  rX)
-            planeExtents[1][0] =  rX;
-        if (planeExtents[1][1] >  rY)
-            planeExtents[1][1] =  rY;
-        computeCorners(planeExtents[0][0], planeExtents[1][0], 
-                       planeExtents[0][1], planeExtents[1][1]);
-        float aspect = (planeExtents[1][0] - planeExtents[0][0]) /
-                       (planeExtents[1][1] - planeExtents[0][1]);
-        float asp = (float)Math.sqrt(aspect);
-        RegularInterpolation interpolator = 
-                new RegularInterpolation(planeSliceField, planeExtents, COMPUTE_POSITIONS);
-        interpolator.setResolution(new int[] {(int)(resolution * asp) + 1, 
-                                              (int)(resolution / asp) + 1});
-        interpolator.prepareInterpolation();
-        interpolator.update();
-        imDims = interpolator.getOutDims();
-        return interpolator.getResult();
+            boxAffine[3][i] = planeSliceExtents[0][i];
+        boxAffine[0][0] = planeSliceExtents[1][0] - planeSliceExtents[0][0];
+        boxAffine[1][1] = planeSliceExtents[1][1] - planeSliceExtents[0][1];
+        return RegularInterpolation.getFieldPositions(planeSliceField, boxAffine, resolution);
     }
     
     

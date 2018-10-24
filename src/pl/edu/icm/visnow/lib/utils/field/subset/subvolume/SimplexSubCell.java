@@ -358,6 +358,38 @@ public class SimplexSubCell
         }
     }
     
+    
+    public static NewCell sliceSimplex(int[] simplexVerts, float[] vals, int dataIndex, float[] normal, PreservedNodes oldNodes)
+    {
+        CellType simplexType = SIMPLEX_TYPE[simplexVerts.length - 1];
+        
+        switch (FieldSplitter.subset(simplexType, vals)) {
+        case VOID:
+            return null;
+        case WHOLE:    
+            return new NewCell(simplexType, simplexVerts, new NewNode[simplexVerts.length], normal, dataIndex, oldNodes);
+        default:
+            int code = simplexCode(vals);
+            CellType subsetType = SLICE_TYPE.get(simplexType)[code];
+            int[] tVerts =        SLICE_VERTS.get(simplexType)[code];
+            int[] verts = new int[tVerts.length];
+            NewNode[] newNodes = new NewNode[verts.length];
+            for (int i = 0; i < verts.length; i++) 
+                if (tVerts[i] < simplexVerts.length) {
+                    newNodes[i] = null;
+                    verts[i] = simplexVerts[tVerts[i]];
+                    oldNodes.addNode(verts[i]);
+                }
+                else {
+                    int[] addNodes = ADD_NODES.get(simplexType)[tVerts[i]];
+                    float ratio = vals[addNodes[1]] / (vals[addNodes[1]] - vals[addNodes[0]]);
+                    newNodes[i] = new NewNode(code, simplexVerts[addNodes[0]], simplexVerts[addNodes[1]], ratio);
+                    verts[i] = -1;
+                }
+            return new NewCell(subsetType, verts, newNodes, normal, dataIndex, oldNodes);
+        }
+    }
+    
     public static NewCell cutSimplex(int[] simplexVerts, float[] vals, int position, int dataIndex, boolean orientation, PreservedNodes oldNodes)
     {
         return cutSimplex( simplexVerts, vals, position, dataIndex, null, orientation, oldNodes);

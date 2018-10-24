@@ -51,6 +51,7 @@ import pl.edu.icm.jscic.CellArray;
 import pl.edu.icm.jscic.CellSet;
 import static pl.edu.icm.jscic.cells.CellType.*;
 import pl.edu.icm.jscic.dataarrays.DataArray;
+import static pl.edu.icm.visnow.lib.utils.field.subset.subvolume.FieldSplitter.Subset.NONTRIVIAL;
 import static pl.edu.icm.visnow.lib.utils.field.subset.subvolume.SimplexSubCell.SIMPLEX_TYPE;
 
 /**
@@ -66,7 +67,50 @@ public class RegularFieldSplitter extends FieldSplitter
     {
     }
     
-    private static void splitCell (int dim, int trueNSpace, int[] cVerts, float[] vals, int iInCell, boolean even,
+    private static void sliceCell (int dim, int trueNSpace, int[] cVerts, float[] vals, boolean even,
+                                   float[] fieldNormals,
+                                   HashMap<Long, NewNode>newNodes, 
+                                   ArrayList<NewCell> newCells, PreservedNodes oldNodes)
+    {
+        float[] normals  = {0, 0, 1};
+        if (dim <2 || dim > 3)
+            return;
+        int[][] triangulatedVerts =   dim == 2 ? Quad.triangulationVertices(cVerts) :
+                                                 RegularHex.triangulationVertices(cVerts, even);
+        int[][] triangulatedIndices = dim == 2 ? Quad.triangulationIndices(null) :
+                                                 RegularHex.triangulationIndices(even);
+        for (int i = 0; i < triangulatedVerts.length; i++) {
+            int[] tNodes = triangulatedIndices[i];
+            int[] tVerts = triangulatedVerts[i];
+            float[] tVals = new float[tVerts.length];
+            for (int j = 0; j < tVals.length; j++) 
+                tVals[j] = vals[tNodes[j]];
+            Subset type = subset(dim == 2 ? TRIANGLE : TETRA, tVals);
+            switch (type) {
+            case VOID:
+                break;
+            case NONTRIVIAL:
+                if (trueNSpace < 2)
+                    normals = Arrays.copyOfRange(fieldNormals, 3 * cVerts[0], 3 * cVerts[0] + 3);
+                NewCell subCell = SimplexSubCell.sliceSimplex(tVerts, tVals, 0, normals, oldNodes);
+                NewNode[] newVerts = subCell.newVerts;
+                for (int j = 0; j < newVerts.length; j++) 
+                    if (newVerts[j] != null) {
+                        long key = newVerts[j].getHash();
+                        if (newNodes.containsKey(key))
+                            newVerts[j] = newNodes.get(key);
+                        else
+                            newNodes.put(key, newVerts[j]);
+                    }
+                newCells.add(subCell);   
+                break;
+            default:
+            }
+        }
+    }
+    
+    
+    private static void splitCell (int dim, int trueNSpace, int[] cVerts, float[] vals, boolean even,
                                    float[] fieldNormals,
                                    HashMap<Long, NewNode>newNodes, 
                                    ArrayList<NewCell> newCells, PreservedNodes oldNodes)
@@ -113,102 +157,14 @@ public class RegularFieldSplitter extends FieldSplitter
         }
     }
     
-    public static IrregularField splitField(RegularField in, LargeArray thresholdedVals, int veclen, float threshold, boolean above)
+    private static IrregularField createOutfield(RegularField in, 
+                                                 ArrayList<NewCell> newCells,
+                                                 HashMap<Long, NewNode> newNodes, 
+                                                 PreservedNodes oldNodes)
     {
-        
-        if (in.getNNodes() > Integer.MAX_VALUE / 8)
-            return null;
-        
-        HashMap<Long, NewNode> newNodes = new HashMap<>();
-        ArrayList<NewCell> newCells = new ArrayList<>();
-        PreservedNodes oldNodes = new PreservedNodes((int)in.getNNodes());
         
         int[] dims = in.getDims();
         float[] normals  = {0, 0, 1};
-        float[] fieldNormals = in.getTrueNSpace() > 0 ? null : in.getNormals().getData();
-        int[] offsets = in.getCellNodeOffsets();
-        int cellNNodes = offsets.length;
-        float[] vals = new float[cellNNodes];
-        int dim = dims.length;
-        switch (dim) {
-        case 1:
-            break;
-        case 2:
-            for (int iy = 0; iy < dims[1] - 1; iy++) 
-                for (int ix = 0; ix < dims[0] - 1; ix++) {
-                    int iInCell = iy * dims[0] + ix;
-                    int[] verts = new int[cellNNodes];
-                    for (int i = 0; i < cellNNodes; i++) {
-                        int iNode = iInCell + offsets[i];
-                        verts[i] = iNode;
-                        float thresholdedVal = 0;
-                        if (veclen == 1)
-                            thresholdedVal = thresholdedVals.getFloat(iNode);
-                        else {
-                            for (int j = 0, l = veclen * iNode; j < veclen; j++, l++)
-                                thresholdedVal += thresholdedVals.getFloat(l) * thresholdedVals.getFloat(l);
-                            thresholdedVal = (float)Math.sqrt(thresholdedVal);
-                        }
-                        vals[i] = above ?thresholdedVal - threshold :
-                                         threshold - thresholdedVal;
-                    }
-                    switch (subset(QUAD, vals)) {
-                    case VOID:
-                        break;
-                    case NONTRIVIAL:
-                        splitCell (dim, in.getTrueNSpace(), verts, vals, iInCell, false, fieldNormals, newNodes, newCells, oldNodes);
-                        break;
-                    case WHOLE:
-                        if (in.getTrueNSpace() != 2)
-                            normals = Arrays.copyOfRange(fieldNormals, 3 * iInCell, 3 * iInCell + 3);
-                        newCells.add(new NewCell(QUAD, verts, new NewNode[4], normals, 0, oldNodes));
-                        break;
-                    }
-                }
-            break;
-        case 3: 
-            for (int iz = 0; iz < dims[2] - 1; iz++) 
-                for (int iy = 0; iy < dims[1] - 1; iy++) 
-                    for (int ix = 0; ix < dims[0] - 1; ix++) {
-                        int iInCell = (iz * dims[1] + iy) * dims[0] + ix;
-                        int[] verts = new int[cellNNodes];
-                        for (int i = 0; i < cellNNodes; i++) {
-                            verts[i] = iInCell + offsets[i];
-                            int iNode = iInCell + offsets[i];
-                            verts[i] = iNode;
-                            float thresholdedVal = 0;
-                            if (veclen == 1)
-                                thresholdedVal = thresholdedVals.getFloat(iNode);
-                            else {
-                                for (int j = 0, l = veclen * iNode; j < veclen; j++, l++)
-                                    thresholdedVal += thresholdedVals.getFloat(l) * thresholdedVals.getFloat(l);
-                                thresholdedVal = (float)Math.sqrt(thresholdedVal);
-                            }
-                            vals[i] = above ? thresholdedVal - threshold :
-                                              threshold - thresholdedVal;
-                        }
-                        switch (subset(HEXAHEDRON, vals))
-                        {
-                        case VOID:
-                            break;
-                        case NONTRIVIAL:
-                            splitCell (dim, in.getTrueNSpace(), verts, vals, iInCell, (ix + iy + iz) % 2 == 0, fieldNormals, newNodes, newCells, oldNodes);
-                            break;
-                        case WHOLE:
-                        case TRIANGULATED:
-                            int[][] tetsVerts = RegularHex.triangulationVertices(verts, (ix + iy + iz) % 2 == 0);
-                            for (int[] tetVerts : tetsVerts) 
-                                newCells.add(new NewCell(TETRA, tetVerts, new NewNode[4], null, 0, oldNodes));
-                            break;
-                        }
-                    }
-            break;
-        default:
-            return null;
-        }
-        
-        if (newCells.isEmpty())
-            return null;
         
         int[] retainedNodeIndices = oldNodes.getIndices();
         int nOldNodes = oldNodes.getnPreservedNodes();
@@ -218,6 +174,7 @@ public class RegularFieldSplitter extends FieldSplitter
             node.setIndex(nOutNodes);
             nOutNodes += 1;
         }
+        
         IrregularField outField = new IrregularField(nOutNodes);
         FloatLargeArray coords = in.getCurrentCoords();
         FloatLargeArray outCoords;
@@ -340,9 +297,180 @@ public class RegularFieldSplitter extends FieldSplitter
                 cs.addCells(ca);
             }
         outField.addCellSet(cs);
-   
-
         return outField;
+    }
+    public static IrregularField sliceField(RegularField in, LargeArray thresholdedVals, int veclen, float threshold)
+    {
+        
+        if (in.getNNodes() > Integer.MAX_VALUE / 8)
+            return null;
+        
+        HashMap<Long, NewNode> newNodes = new HashMap<>();
+        ArrayList<NewCell> newCells = new ArrayList<>();
+        PreservedNodes oldNodes = new PreservedNodes((int)in.getNNodes());
+        
+        int[] dims = in.getDims();
+        float[] normals  = {0, 0, 1};
+        float[] fieldNormals = in.getTrueNSpace() > 0 ? null : in.getNormals().getData();
+        int[] offsets = in.getCellNodeOffsets();
+        int cellNNodes = offsets.length;
+        float[] vals = new float[cellNNodes];
+        int dim = dims.length;
+        switch (dim) {
+        case 1:
+            break;
+        case 2:
+            for (int iy = 0; iy < dims[1] - 1; iy++) 
+                for (int ix = 0; ix < dims[0] - 1; ix++) {
+                    int iInCell = iy * dims[0] + ix;
+                    int[] verts = new int[cellNNodes];
+                    for (int i = 0; i < cellNNodes; i++) {
+                        int iNode = iInCell + offsets[i];
+                        verts[i] = iNode;
+                        float thresholdedVal = 0;
+                        if (veclen == 1)
+                            thresholdedVal = thresholdedVals.getFloat(iNode);
+                        else {
+                            for (int j = 0, l = veclen * iNode; j < veclen; j++, l++)
+                                thresholdedVal += thresholdedVals.getFloat(l) * thresholdedVals.getFloat(l);
+                            thresholdedVal = (float)Math.sqrt(thresholdedVal);
+                        }
+                        vals[i] = thresholdedVal - threshold;
+                    }
+                    if (slice(QUAD, vals)  ==  NONTRIVIAL)
+                        sliceCell (dim, in.getTrueNSpace(), verts, vals, false, fieldNormals, newNodes, newCells, oldNodes);
+                }
+            break;
+        case 3: 
+            for (int iz = 0; iz < dims[2] - 1; iz++) 
+                for (int iy = 0; iy < dims[1] - 1; iy++) 
+                    for (int ix = 0; ix < dims[0] - 1; ix++) {
+                        int iInCell = (iz * dims[1] + iy) * dims[0] + ix;
+                        int[] verts = new int[cellNNodes];
+                        for (int i = 0; i < cellNNodes; i++) {
+                            verts[i] = iInCell + offsets[i];
+                            int iNode = iInCell + offsets[i];
+                            verts[i] = iNode;
+                            float thresholdedVal = 0;
+                            if (veclen == 1)
+                                thresholdedVal = thresholdedVals.getFloat(iNode);
+                            else {
+                                for (int j = 0, l = veclen * iNode; j < veclen; j++, l++)
+                                    thresholdedVal += thresholdedVals.getFloat(l) * thresholdedVals.getFloat(l);
+                                thresholdedVal = (float)Math.sqrt(thresholdedVal);
+                            }
+                            vals[i] = thresholdedVal - threshold;
+                        }
+                        if (subset(HEXAHEDRON, vals) == NONTRIVIAL)
+                            sliceCell (dim, in.getTrueNSpace(), verts, vals, (ix + iy + iz) % 2 == 0, fieldNormals, newNodes, newCells, oldNodes);
+                    }
+            break;
+        default:
+            return null;
+        }
+        if (newCells.isEmpty())
+            return null;
+        return createOutfield(in, newCells, newNodes, oldNodes);
+    }
+        
+    
+    public static IrregularField splitField(RegularField in, LargeArray thresholdedVals, int veclen, float threshold, boolean above)
+    {
+        
+        if (in.getNNodes() > Integer.MAX_VALUE / 8)
+            return null;
+        
+        HashMap<Long, NewNode> newNodes = new HashMap<>();
+        ArrayList<NewCell> newCells = new ArrayList<>();
+        PreservedNodes oldNodes = new PreservedNodes((int)in.getNNodes());
+        
+        int[] dims = in.getDims();
+        float[] normals  = {0, 0, 1};
+        float[] fieldNormals = in.getTrueNSpace() > 0 ? null : in.getNormals().getData();
+        int[] offsets = in.getCellNodeOffsets();
+        int cellNNodes = offsets.length;
+        float[] vals = new float[cellNNodes];
+        int dim = dims.length;
+        switch (dim) {
+        case 1:
+            break;
+        case 2:
+            for (int iy = 0; iy < dims[1] - 1; iy++) 
+                for (int ix = 0; ix < dims[0] - 1; ix++) {
+                    int iInCell = iy * dims[0] + ix;
+                    int[] verts = new int[cellNNodes];
+                    for (int i = 0; i < cellNNodes; i++) {
+                        int iNode = iInCell + offsets[i];
+                        verts[i] = iNode;
+                        float thresholdedVal = 0;
+                        if (veclen == 1)
+                            thresholdedVal = thresholdedVals.getFloat(iNode);
+                        else {
+                            for (int j = 0, l = veclen * iNode; j < veclen; j++, l++)
+                                thresholdedVal += thresholdedVals.getFloat(l) * thresholdedVals.getFloat(l);
+                            thresholdedVal = (float)Math.sqrt(thresholdedVal);
+                        }
+                        vals[i] = above ?thresholdedVal - threshold :
+                                         threshold - thresholdedVal;
+                    }
+                    switch (subset(QUAD, vals)) {
+                    case VOID:
+                        break;
+                    case NONTRIVIAL:
+                        splitCell (dim, in.getTrueNSpace(), verts, vals, false, fieldNormals, newNodes, newCells, oldNodes);
+                        break;
+                    case WHOLE:
+                        if (in.getTrueNSpace() != 2)
+                            normals = Arrays.copyOfRange(fieldNormals, 3 * iInCell, 3 * iInCell + 3);
+                        newCells.add(new NewCell(QUAD, verts, new NewNode[4], normals, 0, oldNodes));
+                        break;
+                    }
+                }
+            break;
+        case 3: 
+            for (int iz = 0; iz < dims[2] - 1; iz++) 
+                for (int iy = 0; iy < dims[1] - 1; iy++) 
+                    for (int ix = 0; ix < dims[0] - 1; ix++) {
+                        int iInCell = (iz * dims[1] + iy) * dims[0] + ix;
+                        int[] verts = new int[cellNNodes];
+                        for (int i = 0; i < cellNNodes; i++) {
+                            verts[i] = iInCell + offsets[i];
+                            int iNode = iInCell + offsets[i];
+                            verts[i] = iNode;
+                            float thresholdedVal = 0;
+                            if (veclen == 1)
+                                thresholdedVal = thresholdedVals.getFloat(iNode);
+                            else {
+                                for (int j = 0, l = veclen * iNode; j < veclen; j++, l++)
+                                    thresholdedVal += thresholdedVals.getFloat(l) * thresholdedVals.getFloat(l);
+                                thresholdedVal = (float)Math.sqrt(thresholdedVal);
+                            }
+                            vals[i] = above ? thresholdedVal - threshold :
+                                              threshold - thresholdedVal;
+                        }
+                        switch (subset(HEXAHEDRON, vals))
+                        {
+                        case VOID:
+                            break;
+                        case NONTRIVIAL:
+                            splitCell (dim, in.getTrueNSpace(), verts, vals, (ix + iy + iz) % 2 == 0, fieldNormals, newNodes, newCells, oldNodes);
+                            break;
+                        case WHOLE:
+                        case TRIANGULATED:
+                            int[][] tetsVerts = RegularHex.triangulationVertices(verts, (ix + iy + iz) % 2 == 0);
+                            for (int[] tetVerts : tetsVerts) 
+                                newCells.add(new NewCell(TETRA, tetVerts, new NewNode[4], null, 0, oldNodes));
+                            break;
+                        }
+                    }
+            break;
+        default:
+            return null;
+        }
+        
+        if (newCells.isEmpty())
+            return null;
+        return createOutfield(in, newCells, newNodes, oldNodes);
     }
     
     

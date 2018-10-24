@@ -83,15 +83,15 @@ public class TestInteractiveGlyph extends OutFieldVisualizationModule
                 System.out.println("");
                 System.out.print("     u");
                 for (int i = 0; i < 3; i++) 
-                    System.out.printf(" %8.3f", glyphParams.getuScale() * glyphParams.getU()[i]);
+                    System.out.printf(" %8.3f", glyphParams.getU()[i]);
                 System.out.println("");
                 System.out.print("     v");
                 for (int i = 0; i < 3; i++) 
-                    System.out.printf(" %8.3f", glyphParams.getvScale() * glyphParams.getV()[i]);
+                    System.out.printf(" %8.3f", glyphParams.getV()[i]);
                 System.out.println("");
                 System.out.print("     w");
                 for (int i = 0; i < 3; i++) 
-                    System.out.printf(" %8.3f", glyphParams.getwScale() * glyphParams.getW()[i]);
+                    System.out.printf(" %8.3f", glyphParams.getW()[i]);
                 System.out.println("");
             }
         };

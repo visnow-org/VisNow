@@ -486,7 +486,8 @@ public class PlanarSlice extends OutFieldVisualizationModule
     {
         outObj.clearGeometries2D();
         outObj.clearAllGeometry();
-        fieldGeometry.updateGeometry();
+        if (probeField != null)
+            fieldGeometry.updateGeometry();
         outObj.addNode(currentProbe.getGlyphGeometry());
         outObj.addNode(slicesDisplay.getParentSlicesGroup());
         outObj.addGeometry2D(slicesGeometry);

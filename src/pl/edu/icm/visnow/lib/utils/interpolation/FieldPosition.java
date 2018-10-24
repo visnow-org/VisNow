@@ -38,8 +38,8 @@ public class FieldPosition implements DataObjectInterface, Comparable, Serializa
     public FieldPosition(int index, float v, int[] p, float[] t) {
         this.index = index;
         this.v = v;
-        this.p = p;
-        this.t = t;
+        this.p = Arrays.copyOf(p, p.length);
+        this.t = Arrays.copyOf(t, t.length);
         lp = new long[p.length];
         for (int i = 0; i < t.length; i++) 
             lp[i] = p[i];
@@ -48,8 +48,8 @@ public class FieldPosition implements DataObjectInterface, Comparable, Serializa
     public FieldPosition(int index, float v, long[] lp, float[] t) {
         this.index = index;
         this.v = v;
-        this.lp = lp;
-        this.t = t;
+        this.lp = Arrays.copyOf(lp, lp.length);
+        this.t = Arrays.copyOf(t, t.length);
         p = null;
     }
     

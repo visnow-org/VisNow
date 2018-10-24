@@ -166,12 +166,13 @@ public class FieldSplitter
         boolean orientation;
 
     /**
-     * creates new cell 
+     * creates new cell in a field
      * @param type      new cell type
-     * @param verts     new cell vertices equal to original cell vertices (-1 if a vertex is newly created)
-     * @param newVerts  new vertices (newVertices[i] is non-null when verts[i] is -1
+     * @param inVerts   vertices of the new cell
+     * @param addVerts  new vertices (located on field edges - to be interpolated); inVerts at corresponding positions will be set to -1
      * @param normal    for 2D cells, a versor used for determining new cell orientation (original cell normal or normal at the first vertex)
      * @param dataIndex index to data in the cell set
+     * @param oldNodes
      */
         public NewCell(CellType type, int[] inVerts, NewNode[] addVerts, float[] normal, int dataIndex, PreservedNodes oldNodes)
         {
@@ -204,6 +205,21 @@ public class FieldSplitter
         if (allOver) 
             return (type.isSimplex() || type == QUAD) ? Subset.WHOLE : Subset.TRIANGULATED;
         else if (isStrictlyOver)     
+            return Subset.NONTRIVIAL;
+        else
+            return Subset.VOID;
+    }
+  
+    protected static Subset slice(CellType type, float[] vals)
+    {
+        boolean allOver = true, isStrictlyOver = false;
+        for (int i = 0; i < vals.length; i++) {
+            if (vals[i] < 0)
+                allOver = false;
+            if (vals[i] > 0)
+                isStrictlyOver = true;
+        }
+        if (!allOver && isStrictlyOver) 
             return Subset.NONTRIVIAL;
         else
             return Subset.VOID;

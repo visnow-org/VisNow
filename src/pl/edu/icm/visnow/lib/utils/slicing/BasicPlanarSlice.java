@@ -42,14 +42,10 @@ package pl.edu.icm.visnow.lib.utils.slicing;
 
 import java.util.Arrays;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
-import pl.edu.icm.jscic.CellArray;
-import pl.edu.icm.jscic.CellSet;
 import pl.edu.icm.jscic.Field;
 import pl.edu.icm.jscic.IrregularField;
 import static org.apache.commons.math3.util.FastMath.sqrt;
 import pl.edu.icm.jscic.RegularField;
-import pl.edu.icm.jscic.dataarrays.DataArray;
-import static org.apache.commons.math3.util.FastMath.abs;
 import pl.edu.icm.visnow.engine.core.ParameterChangeListener;
 import pl.edu.icm.visnow.geometries.interactiveGlyphs.InteractiveGlyph;
 import static pl.edu.icm.visnow.geometries.interactiveGlyphs.InteractiveGlyph.GlyphType.PLANE;
@@ -62,12 +58,8 @@ import pl.edu.icm.visnow.geometries.parameters.PresentationParams;
 import pl.edu.icm.visnow.geometries.parameters.RenderingParams;
 import pl.edu.icm.visnow.lib.basic.utilities.Clipboard.Clipboard;
 import pl.edu.icm.visnow.lib.utils.field.GeometricOrientation;
-import pl.edu.icm.visnow.lib.utils.field.subsetting.FieldSubset;
-import pl.edu.icm.visnow.lib.utils.interpolation.FieldPosition;
-import static pl.edu.icm.visnow.lib.utils.interpolation.SubsetGeometryComponents.*;
-import pl.edu.icm.visnow.lib.utils.isovolume.IsovolumeCompute;
-import pl.edu.icm.visnow.lib.utils.numeric.IrregularFieldSplitter;
-import pl.edu.icm.visnow.lib.utils.numeric.RegularFieldSplitter;
+import pl.edu.icm.visnow.lib.utils.field.subset.subvolume.IrregularFieldSplitter;
+import pl.edu.icm.visnow.lib.utils.field.subset.subvolume.RegularFieldSplitter;
 import pl.edu.icm.visnow.lib.utils.probeInterfaces.Probe;
 /**
  *
@@ -137,9 +129,13 @@ public class BasicPlanarSlice  extends Probe {
 
     protected final void updateSlice()
     {
-        if (inField instanceof IrregularField) sliceIrregularField();
-        else if (inField.hasCoords()) sliceRegularField();
-        else sliceAffineField();
+        if (inField instanceof IrregularField) 
+            sliceField = IrregularFieldSplitter.sliceField(
+                    irregularInField, 
+                    dirComponent(coords.getData(), glyphParams.getCenter(), glyphParams.getW()), 
+                    1, 0, glyphParams.getW());
+        else  
+            sliceField = RegularFieldSplitter.sliceField(regularInField, coords, nCells, time);
         fireStateChanged(glyph.isAdjusting());
     }
 
@@ -257,185 +253,20 @@ public class BasicPlanarSlice  extends Probe {
     {
         IrregularField tmp = sliceField.cloneShallow();
         Clipboard.add("t0", tmp);
-        float[] isoComp = dirComponent(tmp.getCurrentCoords().getData(), glyphParams.getCenter(), glyphParams.getU());
-        tmp = IsovolumeCompute.isovolume(tmp, isoComp, 1,  glyphParams.getuScale(), -1);
-        isoComp = dirComponent(tmp.getCurrentCoords().getData(), glyphParams.getCenter(), glyphParams.getU());
-        tmp = IsovolumeCompute.isovolume(tmp, isoComp, 1, -glyphParams.getuScale(),  1);
+        FloatLargeArray isoComp = new FloatLargeArray(dirComponent(tmp.getCurrentCoords().getData(), glyphParams.getCenter(), glyphParams.getU()));
+        tmp = IrregularFieldSplitter.splitField(tmp, isoComp, 1,  glyphParams.getuRange()[1], false);
+        isoComp = new FloatLargeArray(dirComponent(tmp.getCurrentCoords().getData(), glyphParams.getCenter(), glyphParams.getU()));
+        tmp = IrregularFieldSplitter.splitField(tmp, isoComp, 1, -glyphParams.getuRange()[0],  true);
         Clipboard.add("t1", tmp);
-        isoComp = dirComponent(tmp.getCurrentCoords().getData(), glyphParams.getCenter(), glyphParams.getV());
-        tmp = IsovolumeCompute.isovolume(tmp, isoComp, 1,  glyphParams.getvScale(), -1);
-        isoComp = dirComponent(tmp.getCurrentCoords().getData(), glyphParams.getCenter(), glyphParams.getV());
-        tmp = IsovolumeCompute.isovolume(tmp, isoComp, 1, -glyphParams.getvScale(),  1);
+        isoComp = new FloatLargeArray(dirComponent(tmp.getCurrentCoords().getData(), glyphParams.getCenter(), glyphParams.getV()));
+        tmp = IrregularFieldSplitter.splitField(tmp, isoComp, 1,  glyphParams.getvRange()[1], false);
+        isoComp = new FloatLargeArray(dirComponent(tmp.getCurrentCoords().getData(), glyphParams.getCenter(), glyphParams.getV()));
+        tmp = IrregularFieldSplitter.splitField(tmp, isoComp, 1, -glyphParams.getvRange()[0],  true);
         Clipboard.add("t1", tmp);
         GeometricOrientation.recomputeOrientations(tmp, glyphParams.getW());
         return tmp;
     }
         
-    public void sliceIrregularField()
-    {
-        float rhs = coeffs[0] * center[0] + coeffs[1] * center[1] + coeffs[2] * center[2];
-        for (CellSet cs : irregularInField.getCellSets())
-            for (CellArray ca : cs.getCellArrays())
-                if (ca != null && ca.getCellRadii() == null) 
-                    cs.addGeometryData(irregularInField.getCurrentCoords());
-        IrregularFieldSplitter splitter = new IrregularFieldSplitter(irregularInField, 0);
-        float[] crds = irregularInField.getCoords(0).getData();
-        for (CellSet cellSet : irregularInField.getCellSets()) {
-            splitter.initCellSetSplit(cellSet);
-            for (CellArray cellArray : cellSet.getCellArrays()) {
-                if (cellArray == null)
-                    continue;
-                boolean isTriangulated = cellArray.isSimplicesArray();
-                splitter.initCellArraySplit(cellArray);
-                int nCellNodes = cellArray.getNCellNodes();
-                float[] vals = new float[nCellNodes];
-                int[] indices = cellArray.getDataIndices();
-                cellCenters = cellArray.getCellCenters();
-                cellRadii = cellArray.getCellRadii();
-                if (cellCenters.length != 3 * cellArray.getNCellNodes() || cellRadii.length != nCellNodes) {
-                    cellArray.computeCellGeometryData(irregularInField.getCoords(0));
-                    cellCenters = cellArray.getCellCenters();
-                    cellRadii = cellArray.getCellRadii();
-                }
-                int[] nodes = cellArray.getNodes();
-                int[] cellNodes = new int[cellArray.getNCellNodes()];
-                int m;
-                for (int iCell = 0; iCell < cellArray.getNCells(); iCell++) {
-                    int index = -1;
-                    if (indices != null)
-                        index = indices[iCell];
-
-                    float t = coeffs[0] * cellCenters[3 * iCell] +
-                              coeffs[1] * cellCenters[3 * iCell + 1] +
-                              coeffs[2] * cellCenters[3 * iCell + 2] - rhs;
-                    if (abs(t) <= cellRadii[iCell]) {
-                        for (int l = 0; l < nCellNodes; l++) {
-                            cellNodes[l] = m = nodes[nCellNodes * iCell + l];
-                            vals[l] = (coeffs[0] * crds[3 * m] +
-                                       coeffs[1] * crds[3 * m + 1] +
-                                       coeffs[2] * crds[3 * m + 2] - rhs);
-                        }
-                        if (isTriangulated)
-                            splitter.processSimplex(cellNodes, vals, index);
-                        else
-                            splitter.processCell(cellNodes, vals, index);
-                    }
-                }
-            }
-        }
-        IrregularField tmpField = splitter.createOutField(coeffs);
-        if (tmpField == null || tmpField.getNNodes() == 0)
-            return;
-        sliceField = FieldSubset.cleanField(tmpField);
-        GeometricOrientation.recomputeOrientations(sliceField, glyphParams.getW());
-        sliceAreaField =  clip(sliceField);
-    }
-
-    public IrregularField sliceRegularField()
-    {
-        int[] offsets = new int[] {
-                                      0,                               1, 
-                                dims[0] + 1,                     dims[0],
-            dims[0] * dims[1],           dims[0] * dims[1]           + 1, 
-            dims[0] * dims[1] + dims[0] + 1, dims[0] * dims[1] + dims[0], 
-        };
-        RegularFieldSplitter splitter = new RegularFieldSplitter(regularInField, 0);
-        float[] vals = new float[8];
-        int[] splicedCell = new int[8];
-        float[] crds = regularInField.getCoords(0).getData();
-        for (int i2 = 0, iCell = 0; i2 < dims[2] - 1; i2++) {
-            for (int i1 = 0; i1 < dims[1] - 1; i1++) {
-                for (int i0 = 0, l = (dims[1] * i2 + i1) * dims[0]; i0 < dims[0] - 1; i0++, iCell++, l++) {
-                    float vl = coeffs[0] * (crds[3 * l    ] - center[0]) +
-                               coeffs[1] * (crds[3 * l + 1] - center[1]) +
-                               coeffs[2] * (crds[3 * l + 2] - center[2]);
-                    if (Math.abs(vl) > cellRadii[iCell]) 
-                        continue;
-                    boolean isValPositive = false;
-                    boolean isValNegative = false;
-                    for (int i = 0; i < offsets.length; i++) {
-                        int q = l + offsets[i];
-                        vals[i] = coeffs[0] * (crds[3 * q    ] - center[0]) +
-                                  coeffs[1] * (crds[3 * q + 1] - center[1]) +
-                                  coeffs[2] * (crds[3 * q + 2] - center[2]);
-                        if (vals[i] > 0)
-                            isValPositive = true;
-                        if (vals[i] < 0)
-                            isValNegative = true;            
-                        splicedCell[i] = q;
-                    }
-                    if (!isValNegative || !isValPositive)
-                        continue;
-                    splitter.processCell(splicedCell, vals, (i0 + i1 + i2) % 2 == 0);
-                }
-            }
-        }
-        
-        IrregularField tmpField = splitter.createOutField(crds);
-        if (tmpField == null || tmpField.getNNodes() == 0)
-            return null;
-        sliceField = FieldSubset.cleanField(tmpField);
-        if (sliceField == null || sliceField.getNNodes() == 0)
-            return null;
-        sliceField.setCurrentTime(time);
-        FieldPosition[] nodePositions = splitter.getNewNodesArray();
-        sliceField.addComponent(
-                DataArray.create(FieldPosition.interpolateToIndices(nodePositions, dims), 
-                                 dims.length, INDEX_COORDS));
-        sliceAreaField =  clip(sliceField);
-        return sliceAreaField;
-    }
-    
-    public IrregularField sliceAffineField()
-    {
-        return sliceAffineField(SliceOperation.SLICE);
-    }
-   
-    public IrregularField sliceAffineField(SliceOperation type)
-    {
-        int[] offsets = new int[] {
-                                      0,                               1, 
-                                dims[0] + 1,                     dims[0],
-            dims[0] * dims[1],           dims[0] * dims[1]           + 1, 
-            dims[0] * dims[1] + dims[0] + 1, dims[0] * dims[1] + dims[0], 
-        };
-        float[][] offCoeffs = {{0, 0, 0}, {1, 0, 0}, {1, 1, 0}, {0, 1, 0},
-                               {0, 0, 1}, {1, 0, 1}, {1, 1, 1}, {0, 1, 1}};
-        RegularFieldSplitter splitter = new RegularFieldSplitter(regularInField, 0);
-        float[][] affine = regularInField.getAffine();
-        float[] coords = regularInField.getCoordsFromAffine().getData();
-        float origRHS = 0;
-        float[] deltas = new float[] {0, 0, 0};
-        for (int i = 0; i < 3; i++) {
-            origRHS += coeffs[i] * (affine[3][i] - center[i]);
-            for (int j = 0; j < deltas.length; j++) 
-                deltas[j] += coeffs[i] * affine[j][i];
-        }
-        float cellRadius = Math.abs(deltas[0]) + Math.abs(deltas[1]) + Math.abs(deltas[2]) / 2;
-        float[] vals = new float[8];
-        int[] splicedCell = new int[8];
-        for (int i2 = 0; i2 < dims[2] - 1; i2++) 
-            for (int i1 = 0; i1 < dims[1] - 1; i1++) 
-                for (int i0 = 0, l = (dims[1] * i2 + i1) * dims[0]; i0 < dims[0] - 1; i0++, l++) {
-                    if (Math.abs(origRHS + (i2 + .5f) * deltas[2] + (i1 + .5f) * deltas[1] + (i0 + .5f) * deltas[0]) > cellRadius)
-                        continue;   
-                    for (int i = 0; i < offsets.length; i++) {
-                        int q = l + offsets[i];
-                        vals[i] = (i0 + offCoeffs[i][0]) * deltas[0] +
-                                  (i1 + offCoeffs[i][1]) * deltas[1] +
-                                  (i2 + offCoeffs[i][2]) * deltas[2] + origRHS;
-                        splicedCell[i] = q;
-                    }
-                    splitter.processCell(splicedCell, vals, (i0 + i1 + i2) % 2 == 0); 
-                }
-        IrregularField tmpField = splitter.createOutField(coords);
-        if (tmpField == null || tmpField.getNNodes() == 0)
-            return null;
-        sliceField = FieldSubset.cleanField(tmpField);
-        sliceField.setCurrentTime(time);
-        sliceAreaField =  clip(sliceField);
-        return sliceAreaField;
-    }
     
     @Override
     public void setInData(Field inField, DataMappingParams dataMappingParams)
@@ -542,13 +373,13 @@ public class BasicPlanarSlice  extends Probe {
     @Override
     public float getRX()
     {
-        return glyphParams.getuScale();
+        return  .5f * (glyphParams.getuRange()[1] - glyphParams.getuRange()[0]);
     }
     
     @Override
     public float getRY()
     {
-        return glyphParams.getvScale();
+        return .5f * (glyphParams.getvRange()[1] - glyphParams.getvRange()[0]);
     }
     
     public float[] getCenterShiftBounds()
