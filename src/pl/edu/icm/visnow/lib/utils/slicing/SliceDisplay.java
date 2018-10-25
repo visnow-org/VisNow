@@ -100,7 +100,7 @@ public class SliceDisplay extends ProbeDisplay
     
     protected IrregularField planarSlice;
     protected FieldPosition[] sliceImageInterpolationData;
-    protected int[] imDims;
+    protected int[] imDims = {100, 100};
     protected BufferedImage sliceImage;
     
     protected final OpenShape3D sliceRect      = new OpenShape3D();
@@ -137,6 +137,11 @@ public class SliceDisplay extends ProbeDisplay
         this.rX = rX;
         this.rY = rY;
         this.resolution = resolution;
+        int nOut = (int)Math.min(.5e9,resolution * resolution);
+        double vol = rX * rY;
+        float delta = (float) Math.sqrt(vol / nOut);
+        imDims[0] = (int) (rX / delta) + 1;
+        imDims[1] = (int) (rY / delta) + 1;
         planarSlice = computePlaneSlice(this.fld, planeCenter, planeX, planeY);
         sliceImageInterpolationData = interpolatePlanarSlice(planarSlice, resolution);
         sliceImage = updateImage();
