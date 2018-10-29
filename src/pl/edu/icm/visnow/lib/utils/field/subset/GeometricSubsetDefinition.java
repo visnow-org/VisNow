@@ -40,7 +40,6 @@
 
 package pl.edu.icm.visnow.lib.utils.field.subset;
 
-import pl.edu.icm.visnow.lib.utils.field.subsetting.*;
 import pl.edu.icm.visnow.geometries.interactiveGlyphs.InteractiveGlyph.GlyphType;
 import static pl.edu.icm.visnow.geometries.interactiveGlyphs.InteractiveGlyph.GlyphType.*;
 

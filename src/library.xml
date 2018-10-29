@@ -40,6 +40,7 @@
         <core package="pl.edu.icm.visnow.lib.basic.testdata.TestIrregularFieldFlow"/>
         <core package="pl.edu.icm.visnow.lib.basic.testdata.ColorCube"/>
         <core package="pl.edu.icm.visnow.lib.basic.testdata.VNLogo"/>
+        <core package="pl.edu.icm.visnow.geometries.interactiveGlyphs.TestInteractiveGlyph"/>
     </folder>
     <folder name="utilities" autohelpfile="pl.edu.icm.visnow.lib.basic.utilities.help_folder.html" autosort="yes">
         <core package="pl.edu.icm.visnow.lib.basic.filters.FieldCombiner"/>
@@ -156,3 +157,6 @@
         <core package="pl.edu.icm.visnow.lib.basic.mappers.Skeletonizer"/>
     </folder>
 </library>
+
+
+

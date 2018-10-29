@@ -39,7 +39,6 @@
 
 package pl.edu.icm.visnow.lib.basic.mappers.PlanarSlice;
 
-import java.util.ArrayList;
 import java.util.Arrays;
 import javax.media.j3d.J3DGraphics2D;
 import javax.swing.event.ChangeEvent;
@@ -78,7 +77,6 @@ import pl.edu.icm.visnow.lib.types.VNIrregularField;
 import pl.edu.icm.visnow.lib.utils.events.MouseRestingEvent;
 import pl.edu.icm.visnow.lib.utils.events.MouseRestingListener;
 import pl.edu.icm.visnow.lib.gui.FieldBasedUI.IndexSliceUI.IndexSliceParams;
-import pl.edu.icm.visnow.lib.utils.field.MergeIrregularField;
 import pl.edu.icm.visnow.lib.utils.probeInterfaces.ProbeDisplay;
 import pl.edu.icm.visnow.lib.utils.probeInterfaces.Probe;
 import pl.edu.icm.visnow.lib.utils.slicing.*;
@@ -172,7 +170,7 @@ public class PlanarSlice extends OutFieldVisualizationModule
                 probeField = currentProbe.getSliceField();
                 if (probeField == null)
                     return;
-                if (currentProbe == geometricProbe)
+                if (currentProbe == geometricProbe) 
                     slicesDisplay.addDisplay(geometricProbe.getSliceField(),
                                              currentProbe.getPlaneCenter(),            
                                              currentProbe.getPlaneX(),
@@ -271,8 +269,10 @@ public class PlanarSlice extends OutFieldVisualizationModule
                 break;
             case TYPE_STRING:
                 currentProbe.getGlyphGeometry().detach();
-                if (geometricProbe != null && parameters.get(TYPE) == GEOMETRIC) 
+                if (geometricProbe != null && parameters.get(TYPE) == GEOMETRIC) {
                     currentProbe = geometricProbe;
+                    fieldGeometry = irregularFieldGeometry;
+                }
                 else 
                     currentProbe = indexProbe;
                 currentProbeGlyph = currentProbe.getGlyphGeometry();
@@ -527,11 +527,12 @@ public class PlanarSlice extends OutFieldVisualizationModule
                 geometricProbe.setInData(inField, dataMappingParams);
                 geometricProbeGlyph = geometricProbe.getGlyph();
                 int visibleWidgets = U_ROT_VIS   | V_ROT_VIS   | W_ROT_VIS |
-                                     W_TRANS_VIS |
+                                     U_TRANS_VIS | V_TRANS_VIS |W_TRANS_VIS |
                                      U_RANGE_VIS | V_RANGE_VIS | 
                                      SCALE_VIS   | AXES_VIS;
                 geometricProbeGlyph.getParams().setVisibleWidgets(visibleWidgets);
                 geometricProbeGlyph.getComputeUI().updateWidgetVisibility();
+                geometricProbeGlyph.getParams().setShow(true);
                 if (inField instanceof RegularField) {
                     indexProbe = new IndexSlice2D();
                     indexProbe.setInData(inField, dataMappingParams);
@@ -543,7 +544,9 @@ public class PlanarSlice extends OutFieldVisualizationModule
                 geometricProbe.addChangeListener(probeListener);
                 currentProbeGlyph = currentProbe.getGlyphGeometry();
                 outField = probeField = currentProbe.getSliceField();
-                prepareOutputGeometry();
+                prepareOutputGeometry();;
+                fieldGeometry = irregularFieldGeometry;
+
                 dataMappingParams = ui.getPresentationGUI().getDataMappingGUI().getDataMappingParams();
                 if (indexProbe != null)
                     indexProbe.setDataMappingParams(dataMappingParams);

@@ -46,8 +46,8 @@ import static pl.edu.icm.visnow.geometries.interactiveGlyphs.InteractiveGlyph.Gl
 import pl.edu.icm.visnow.gui.widgets.RunButton;
 import static pl.edu.icm.visnow.lib.basic.filters.GeometricCrop.GeometricCropShared.*;
 import pl.edu.icm.visnow.lib.gui.ComponentBasedUI.range.ComponentSubrange;
-import static pl.edu.icm.visnow.lib.utils.field.subsetting.GeometricSubsetParams.Depth.*;
-import static pl.edu.icm.visnow.lib.utils.field.subsetting.GeometricSubsetParams.Position.*;
+import static pl.edu.icm.visnow.lib.utils.field.subset.GeometricSubsetParams.Depth.*;
+import static pl.edu.icm.visnow.lib.utils.field.subset.GeometricSubsetParams.Position.*;
 
 /**
  *

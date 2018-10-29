@@ -66,10 +66,10 @@ import static pl.edu.icm.visnow.lib.basic.filters.GeometricCrop.GeometricCropSha
 import pl.edu.icm.visnow.lib.gui.ComponentBasedUI.range.ComponentSubrange;
 import pl.edu.icm.visnow.lib.types.VNIrregularField;
 import pl.edu.icm.visnow.lib.types.VNRegularField;
-import pl.edu.icm.visnow.lib.utils.field.subsetting.FieldSubset;
-import pl.edu.icm.visnow.lib.utils.field.subsetting.GeometricSubsetParams;
-import static pl.edu.icm.visnow.lib.utils.field.subsetting.GeometricSubsetParams.Depth.*;
-import static pl.edu.icm.visnow.lib.utils.field.subsetting.GeometricSubsetParams.Position.*;
+import pl.edu.icm.visnow.lib.utils.field.subset.FieldSubset;
+import pl.edu.icm.visnow.lib.utils.field.subset.GeometricSubsetParams;
+import static pl.edu.icm.visnow.lib.utils.field.subset.GeometricSubsetParams.Depth.*;
+import static pl.edu.icm.visnow.lib.utils.field.subset.GeometricSubsetParams.Position.*;
 
 /**
  *

@@ -145,20 +145,7 @@ public class IrregularFieldSplitter extends FieldSplitter
     
     private static float[] computeThresholdingVals(IrregularField in, LargeArray thresholdedVals, int veclen, float threshold, boolean above)
     {
-        float[] thrVals = new float[(int)in.getNNodes()];
-        for (int i = 0; i < thrVals.length; i++) {
-            float thresholdedVal = 0;
-            if (veclen == 1)
-                thresholdedVal = thresholdedVals.getFloat(i);
-            else {
-                for (int j = 0, l = veclen * i; j < veclen; j++, l++)
-                    thresholdedVal += thresholdedVals.getFloat(l) * thresholdedVals.getFloat(l);
-                thresholdedVal = (float)Math.sqrt(thresholdedVal);
-            }
-            thrVals[i] = above ? thresholdedVal - threshold :
-                              threshold - thresholdedVal;
-        }
-        return thrVals;
+        return computeThresholdingVals(in, thresholdedVals.getFloatData(), veclen, threshold, above);
     }
     
     private static float[] computeThresholdingVals(IrregularField in, float[] thresholdedVals, int veclen, float threshold, boolean above)
