@@ -64,11 +64,11 @@ public class NewNode
         if (p0 < p1){
             this.p0 = p0;
             this.p1 = p1;
-            this.ratio = Math.min(.9f, Math.max(.1f, ratio));
+            this.ratio = Math.min(.999f, Math.max(.001f, ratio));
         } else {
             this.p0 = p1;
             this.p1 = p0;
-            this.ratio = 1 - Math.min(.9f, Math.max(.1f, ratio));
+            this.ratio = 1 - Math.min(.999f, Math.max(.001f, ratio));
         }
     }
 

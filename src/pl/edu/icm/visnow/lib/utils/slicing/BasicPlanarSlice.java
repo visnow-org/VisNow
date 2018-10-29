@@ -131,11 +131,20 @@ public class BasicPlanarSlice  extends Probe {
     {
         if (inField instanceof IrregularField) 
             sliceField = IrregularFieldSplitter.sliceField(
-                    irregularInField, 
-                    dirComponent(coords.getData(), glyphParams.getCenter(), glyphParams.getW()), 
-                    1, 0, glyphParams.getW());
-        else  
-            sliceField = RegularFieldSplitter.sliceField(regularInField, coords, nCells, time);
+                         irregularInField, 
+                         dirComponent(coords.getData(), glyphParams.getCenter(), glyphParams.getW()), 
+                         1, 0, glyphParams.getW());
+        else  if (regularInField.hasCoords())
+            sliceField = RegularFieldSplitter.sliceField(
+                         regularInField, 
+                         largeDirComponent(coords.getData(), glyphParams.getCenter(), glyphParams.getW()), 
+                         1, 0);
+        else
+            sliceField = RegularFieldSplitter.sliceField(
+                         regularInField, 
+                         largeDirComponent(regularInField.getDims(), regularInField.getAffine(),
+                                           glyphParams.getCenter(), glyphParams.getW()), 
+                         1, 0);
         fireStateChanged(glyph.isAdjusting());
     }
 
@@ -246,6 +255,54 @@ public class BasicPlanarSlice  extends Probe {
                 v += direction[j] * (coords[3 * i + j] - center[j]);
             var[i] = v;
         }
+        return var;
+    }
+    
+    protected FloatLargeArray largeDirComponent(float[] coords, float[] center, float[] direction)
+    {
+        FloatLargeArray var = new FloatLargeArray(coords.length / 3);
+        for (int i = 0; i < var.length(); i++) {
+            float v = 0;
+            for (int j = 0; j < 3; j++) 
+                v += direction[j] * (coords[3 * i + j] - center[j]);
+            var.setFloat(i, v);
+        }
+        return var;
+    }
+    
+    protected float[] dirComponent(int[] dims, float[][] affine, float[] center, float[] direction)
+    {
+        if (dims == null || dims.length < 3)
+            return null;
+      
+        float[] var = new float[dims[0] * dims[1] * dims[2]];
+        for (int k = 0, l = 0; k < dims[2]; k++)
+            for (int j = 0; j < dims[1]; j++)
+                for (int i = 0; i < dims[0]; i++, l++) {
+                    var[l] = 0;
+                    for (int m = 0; m < 3; m++) 
+                        var[l] += (affine[3][m] - center[m] + i * affine[0][m] +
+                                                              j * affine[1][m] +
+                                                              k * affine[2][m]) * direction[m];
+                }
+        return var;
+    }
+    protected FloatLargeArray largeDirComponent(int[] dims, float[][] affine, float[] center, float[] direction)
+    {
+        if (dims == null || dims.length < 3)
+            return null;
+      
+        FloatLargeArray var = new FloatLargeArray(dims[0] * dims[1] * dims[2]);
+        for (int k = 0, l = 0; k < dims[2]; k++)
+            for (int j = 0; j < dims[1]; j++)
+                for (int i = 0; i < dims[0]; i++, l++) {
+                    float v = 0;
+                    for (int m = 0; m < 3; m++) 
+                        v += (affine[3][m] - center[m] + i * affine[0][m] +
+                                                         j * affine[1][m] +
+                                                         k * affine[2][m]) * direction[m];
+                    var.setFloat(l, v);
+                }
         return var;
     }
     
