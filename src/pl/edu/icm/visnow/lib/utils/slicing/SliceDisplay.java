@@ -344,8 +344,7 @@ public class SliceDisplay extends ProbeDisplay
         float[][] boxAffine = new float[4][3];
         for (float[] boxAffine1 : boxAffine) 
             Arrays.fill(boxAffine1, 0);
-        for (int i = 0; i < 2; i++) 
-            boxAffine[3][i] = planeSliceExtents[0][i];
+        System.arraycopy(planeSliceExtents[0], 0, boxAffine[3], 0, 2);
         boxAffine[0][0] = planeSliceExtents[1][0] - planeSliceExtents[0][0];
         boxAffine[1][1] = planeSliceExtents[1][1] - planeSliceExtents[0][1];
         return RegularInterpolation.getFieldPositions(planeSliceField, boxAffine, resolution);

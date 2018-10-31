@@ -45,6 +45,7 @@ import pl.edu.icm.jlargearrays.FloatLargeArray;
 import pl.edu.icm.jscic.Field;
 import pl.edu.icm.jscic.IrregularField;
 import static org.apache.commons.math3.util.FastMath.sqrt;
+import pl.edu.icm.jscic.CellSet;
 import pl.edu.icm.jscic.RegularField;
 import pl.edu.icm.visnow.engine.core.ParameterChangeListener;
 import pl.edu.icm.visnow.geometries.interactiveGlyphs.InteractiveGlyph;
@@ -56,8 +57,6 @@ import pl.edu.icm.visnow.geometries.objects.generics.OpenBranchGroup;
 import pl.edu.icm.visnow.geometries.parameters.DataMappingParams;
 import pl.edu.icm.visnow.geometries.parameters.PresentationParams;
 import pl.edu.icm.visnow.geometries.parameters.RenderingParams;
-import pl.edu.icm.visnow.lib.basic.utilities.Clipboard.Clipboard;
-import pl.edu.icm.visnow.lib.utils.field.GeometricOrientation;
 import pl.edu.icm.visnow.lib.utils.field.subset.subvolume.IrregularFieldSplitter;
 import pl.edu.icm.visnow.lib.utils.field.subset.subvolume.RegularFieldSplitter;
 import pl.edu.icm.visnow.lib.utils.probeInterfaces.Probe;
@@ -136,6 +135,9 @@ public class BasicPlanarSlice  extends Probe {
                     1, 0, glyphParams.getW());
         else  
             sliceField = RegularFieldSplitter.sliceField(regularInField, coords, nCells, time);
+        sliceAreaField = clip(sliceField);
+        if (sliceAreaField == null)
+            return;
         fireStateChanged(glyph.isAdjusting());
     }
 
@@ -249,22 +251,24 @@ public class BasicPlanarSlice  extends Probe {
         return var;
     }
     
+    protected IrregularField clipOneDir(IrregularField sliceField, float[] center, float[] axis, float thr, boolean above)
+    {
+        if (sliceField == null)
+            return null;
+        for (CellSet cellSet : sliceField.getCellSets())
+            cellSet.generateDisplayData(sliceField.getCurrentCoords());
+        FloatLargeArray isoComp = new FloatLargeArray(dirComponent(sliceField.getCurrentCoords().getData(), center, axis));
+        return IrregularFieldSplitter.splitField(sliceField, isoComp, 1,  thr, above);
+    }
+    
     protected IrregularField clip(IrregularField sliceField) 
     {
-        IrregularField tmp = sliceField.cloneShallow();
-        Clipboard.add("t0", tmp);
-        FloatLargeArray isoComp = new FloatLargeArray(dirComponent(tmp.getCurrentCoords().getData(), glyphParams.getCenter(), glyphParams.getU()));
-        tmp = IrregularFieldSplitter.splitField(tmp, isoComp, 1,  glyphParams.getuRange()[1], false);
-        isoComp = new FloatLargeArray(dirComponent(tmp.getCurrentCoords().getData(), glyphParams.getCenter(), glyphParams.getU()));
-        tmp = IrregularFieldSplitter.splitField(tmp, isoComp, 1, -glyphParams.getuRange()[0],  true);
-        Clipboard.add("t1", tmp);
-        isoComp = new FloatLargeArray(dirComponent(tmp.getCurrentCoords().getData(), glyphParams.getCenter(), glyphParams.getV()));
-        tmp = IrregularFieldSplitter.splitField(tmp, isoComp, 1,  glyphParams.getvRange()[1], false);
-        isoComp = new FloatLargeArray(dirComponent(tmp.getCurrentCoords().getData(), glyphParams.getCenter(), glyphParams.getV()));
-        tmp = IrregularFieldSplitter.splitField(tmp, isoComp, 1, -glyphParams.getvRange()[0],  true);
-        Clipboard.add("t1", tmp);
-        GeometricOrientation.recomputeOrientations(tmp, glyphParams.getW());
-        return tmp;
+        if (sliceField == null)
+            return null;
+        IrregularField tmp = clipOneDir(sliceField, glyphParams.getCenter(), glyphParams.getU(), glyphParams.getuRange()[1], false);
+        tmp =                clipOneDir(tmp,        glyphParams.getCenter(), glyphParams.getU(), glyphParams.getuRange()[0], true);
+        tmp =                clipOneDir(tmp,        glyphParams.getCenter(), glyphParams.getV(), glyphParams.getvRange()[1], false);
+        return               clipOneDir(tmp,        glyphParams.getCenter(), glyphParams.getV(), glyphParams.getvRange()[0], true);
     }
         
     

@@ -167,17 +167,17 @@ public class PlanarSlice extends OutFieldVisualizationModule
             fromParams = true;
             switch (name) {
             case ADD_SLICE_STRING:
-                probeField = currentProbe.getSliceField();
+                probeField = currentProbe.getSliceAreaField();
                 if (probeField == null)
                     return;
                 if (currentProbe == geometricProbe) 
-                    slicesDisplay.addDisplay(geometricProbe.getSliceField(),
+                    slicesDisplay.addDisplay(geometricProbe.getSliceAreaField(),
                                              currentProbe.getPlaneCenter(),            
                                              currentProbe.getPlaneX(),
                                              currentProbe.getPlaneY(),
                                              Float.MAX_VALUE, Float.MAX_VALUE);
                 else
-                    slicesDisplay.addDisplay(indexProbe.getRegularSliceField(), 
+                    slicesDisplay.addDisplay(indexProbe.getRegularSliceAreaField(), 
                                              currentProbe.getPlaneCenter(),            
                                              currentProbe.getPlaneX(),
                                              currentProbe.getPlaneY(),
@@ -486,10 +486,11 @@ public class PlanarSlice extends OutFieldVisualizationModule
     {
         outObj.clearGeometries2D();
         outObj.clearAllGeometry();
-        if (probeField != null)
-            fieldGeometry.updateGeometry();
+        OpenBranchGroup sliceGroup = new OpenBranchGroup();
+        sliceGroup.addChild(fieldGeometry.getGeometry(currentProbe.getSliceField()));
         outObj.addNode(currentProbe.getGlyphGeometry());
         outObj.addNode(slicesDisplay.getParentSlicesGroup());
+        outObj.addNode(sliceGroup);
         outObj.addGeometry2D(slicesGeometry);
         outObj.setExtents(inField.getPreferredExtents());
     }
@@ -543,8 +544,8 @@ public class PlanarSlice extends OutFieldVisualizationModule
                                          indexProbe != null ?     indexProbe.getGlyphGUI() :     null);
                 geometricProbe.addChangeListener(probeListener);
                 currentProbeGlyph = currentProbe.getGlyphGeometry();
-                outField = probeField = currentProbe.getSliceField();
-                prepareOutputGeometry();;
+                outField = probeField = currentProbe.getSliceAreaField();
+                prepareOutputGeometry();
                 fieldGeometry = irregularFieldGeometry;
 
                 dataMappingParams = ui.getPresentationGUI().getDataMappingGUI().getDataMappingParams();
