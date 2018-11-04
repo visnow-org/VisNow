@@ -130,7 +130,15 @@ public class BasicUnboundedRollerUI extends UnboundedRollerUI
     @Override
     public void mouseClicked(MouseEvent e)
     {
-        if (e.getButton() == MouseEvent.BUTTON1)
+        if (e.isShiftDown()) {
+            int x = e.getX();
+            if (x - roller.getX() < roller.getWidth() / 2)
+                lastVal -= roller.getModel().getLargeIncrement();
+            else
+                lastVal += roller.getModel().getLargeIncrement();
+            roller.setValue(lastVal);
+        }
+        else if (e.getButton() == MouseEvent.BUTTON1)
             roller.setSensitivity((float) (roller.getSensitivity() / scaleFactor));
         else
             roller.setSensitivity((float) (roller.getSensitivity() * scaleFactor));

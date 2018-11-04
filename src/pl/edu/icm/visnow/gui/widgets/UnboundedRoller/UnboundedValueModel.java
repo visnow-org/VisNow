@@ -100,6 +100,13 @@ public interface UnboundedValueModel
      * Set false when both Value are finally set.
      */
     void setAdjusting(boolean newAdjusting);
+    
+    /**
+     * largeIncrement will be added to /subtracted from the current value on shift-click
+     * @param increment 
+     */
+    float getLargeIncrement();
+    void setLargeIncrement(float increment);
 
     /**
      * Adds a ChangeListener to the model's listener list.

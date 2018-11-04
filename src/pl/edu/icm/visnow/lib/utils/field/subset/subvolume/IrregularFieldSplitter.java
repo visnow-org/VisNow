@@ -184,10 +184,10 @@ public class IrregularFieldSplitter extends FieldSplitter
         outField.setCurrentCoords(outCoords);
         
         interpolateData(in, outField, nOutNodes, retainedNodeIndices, newNodes);
-        int[] ind = new int[nOutNodes];
-        for (int i = 0; i < ind.length; i++) 
-            ind[i] = i;
-        outField.addComponent(DataArray.create(ind, 1, "ind"));
+//        int[] ind = new int[nOutNodes];
+//        for (int i = 0; i < ind.length; i++) 
+//            ind[i] = i;
+//        outField.addComponent(DataArray.create(ind, 1, "ind"));
         
         for (CellSet cellSet : in.getCellSets()) {
             CellSet outCellSet = new CellSet(cellSet.getName());

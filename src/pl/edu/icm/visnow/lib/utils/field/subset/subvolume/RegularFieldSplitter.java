@@ -259,10 +259,10 @@ public class RegularFieldSplitter extends FieldSplitter
         outField.setCurrentCoords(outCoords);
         
         interpolateData(in, outField, nOutNodes, retainedNodeIndices, newNodes);
-        int[] ind = new int[nOutNodes];
-        for (int i = 0; i < ind.length; i++) 
-            ind[i] = i;
-        outField.addComponent(DataArray.create(ind, 1, "ind"));
+//        int[] ind = new int[nOutNodes];
+//        for (int i = 0; i < ind.length; i++) 
+//            ind[i] = i;
+//        outField.addComponent(DataArray.create(ind, 1, "ind"));
         
         int[] nOutCells = new int[Cell.getNProperCellTypes()];
         int[] iOutCells = new int[Cell.getNProperCellTypes()];
@@ -299,7 +299,7 @@ public class RegularFieldSplitter extends FieldSplitter
         outField.addCellSet(cs);
         return outField;
     }
-    public static IrregularField sliceField(RegularField in, LargeArray thresholdedVals, int veclen, float threshold)
+    public static IrregularField sliceField(RegularField in, float[] thresholdedVals, int veclen, float threshold)
     {
         
         if (in.getNNodes() > Integer.MAX_VALUE / 8)
@@ -325,14 +325,13 @@ public class RegularFieldSplitter extends FieldSplitter
                     int iInCell = iy * dims[0] + ix;
                     int[] verts = new int[cellNNodes];
                     for (int i = 0; i < cellNNodes; i++) {
-                        int iNode = iInCell + offsets[i];
-                        verts[i] = iNode;
+                        int iNode = verts[i] = iInCell + offsets[i];
                         float thresholdedVal = 0;
                         if (veclen == 1)
-                            thresholdedVal = thresholdedVals.getFloat(iNode);
+                            thresholdedVal = thresholdedVals[iNode];
                         else {
                             for (int j = 0, l = veclen * iNode; j < veclen; j++, l++)
-                                thresholdedVal += thresholdedVals.getFloat(l) * thresholdedVals.getFloat(l);
+                                thresholdedVal += thresholdedVals[l] * thresholdedVals[l];
                             thresholdedVal = (float)Math.sqrt(thresholdedVal);
                         }
                         vals[i] = thresholdedVal - threshold;
@@ -348,18 +347,21 @@ public class RegularFieldSplitter extends FieldSplitter
                         int iInCell = (iz * dims[1] + iy) * dims[0] + ix;
                         int[] verts = new int[cellNNodes];
                         for (int i = 0; i < cellNNodes; i++) {
-                            verts[i] = iInCell + offsets[i];
-                            int iNode = iInCell + offsets[i];
-                            verts[i] = iNode;
+                            try {
+                            int iNode = verts[i] = iInCell + offsets[i];
                             float thresholdedVal = 0;
                             if (veclen == 1)
-                                thresholdedVal = thresholdedVals.getFloat(iNode);
+                                thresholdedVal = thresholdedVals[iNode];
                             else {
                                 for (int j = 0, l = veclen * iNode; j < veclen; j++, l++)
-                                    thresholdedVal += thresholdedVals.getFloat(l) * thresholdedVals.getFloat(l);
+                                    thresholdedVal += thresholdedVals[l] * thresholdedVals[l];
                                 thresholdedVal = (float)Math.sqrt(thresholdedVal);
                             }
                             vals[i] = thresholdedVal - threshold;
+                                
+                            } catch (Exception e) {
+                                System.out.println("????");
+                            }
                         }
                         if (subset(HEXAHEDRON, vals) == NONTRIVIAL)
                             sliceCell (dim, in.getTrueNSpace(), verts, vals, (ix + iy + iz) % 2 == 0, fieldNormals, newNodes, newCells, oldNodes);

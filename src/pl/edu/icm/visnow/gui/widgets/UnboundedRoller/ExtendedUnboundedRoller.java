@@ -245,6 +245,12 @@ public class ExtendedUnboundedRoller extends javax.swing.JPanel
             precision = 1;
     }
 
+    
+    public void setLargeIncrement(float increment)
+    {
+        roller.setLargeIncrement(increment);
+    }
+
     public void reset()
     {
         value = initValue;

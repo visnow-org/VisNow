@@ -487,7 +487,7 @@ public class PlanarSlice extends OutFieldVisualizationModule
         outObj.clearGeometries2D();
         outObj.clearAllGeometry();
         OpenBranchGroup sliceGroup = new OpenBranchGroup();
-        sliceGroup.addChild(fieldGeometry.getGeometry(currentProbe.getSliceField()));
+        sliceGroup.addChild(fieldGeometry.getGeometry(probeField));
         outObj.addNode(currentProbe.getGlyphGeometry());
         outObj.addNode(slicesDisplay.getParentSlicesGroup());
         outObj.addNode(sliceGroup);

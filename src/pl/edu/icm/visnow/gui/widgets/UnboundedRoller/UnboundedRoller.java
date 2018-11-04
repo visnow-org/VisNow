@@ -176,6 +176,16 @@ public class UnboundedRoller extends JComponent implements ChangeListener, Seria
     {
         return model.getSensitivity();
     }
+    
+    public float getLargeIncrement()
+    {
+        return model.getLargeIncrement();
+    }
+    
+    public void setLargeIncrement(float increment)
+    {
+        model. setLargeIncrement(increment);
+    }
 
     public void setSensitivity(float m)
     {

@@ -128,13 +128,23 @@ public class BasicUnboundedIntRollerUI extends UnboundedIntRollerUI
         g.drawImage(imgs[i].getImage(), 0, 0, width, height, 0, 0, 319, 31, null);
     }
 
+
     @Override
     public void mouseClicked(MouseEvent e)
     {
-        if (e.getButton() == MouseEvent.BUTTON1)
-            roller.setSensitivity(max(1, roller.getSensitivity() - 1));
-        else
-            roller.setSensitivity(roller.getSensitivity() + 1);
+        if (e.isShiftDown()) {
+            int x = e.getX();
+            if (x - roller.getX() < roller.getWidth() / 2)
+                lastVal -= roller.getModel().getLargeIncrement();
+            else
+                lastVal += roller.getModel().getLargeIncrement();
+            roller.setValue(lastVal);
+        }
+        else   
+            if (e.getButton() == MouseEvent.BUTTON1)
+                roller.setSensitivity(Math.max(1, (int)(roller.getSensitivity() / 1.5)));
+            else
+                roller.setSensitivity((int)(roller.getSensitivity() * 1.5));
     }
 
     @Override

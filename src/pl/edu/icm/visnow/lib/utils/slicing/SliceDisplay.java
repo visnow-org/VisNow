@@ -335,8 +335,25 @@ public class SliceDisplay extends ProbeDisplay
         return planeSliceField;
     }
    
+    public static final FieldPosition[] getFieldPositions(Field field, float[][] boxAffine, int[] resolution)
+    {
+        int[] outDims = new int[resolution.length];
+        float[][] outAffine = new float[4][3];
+        for (int i = 0; i < 3; i++) {
+             outAffine[3][i] = boxAffine[3][i];
+             for (int j = 0; j < resolution.length; j++) {
+                outDims[j] = resolution[j] + 1;
+                outAffine[j][i] =boxAffine[j][i] / resolution[j];
+            }
+        }
+        for (int j = resolution.length; j < 3; j++) 
+            outAffine[j][j] = 1;
+        return computePositions(field, outDims, outAffine);
+    }
+    
+    
     private FieldPosition[] interpolatePlanarSlice(IrregularField planeSliceField, 
-                                                   int resolution)
+                                                   int avgResolution)
     {
         if (planeSliceField == null || !planeSliceField.hasCells2D())
             return null;
@@ -347,7 +364,31 @@ public class SliceDisplay extends ProbeDisplay
         System.arraycopy(planeSliceExtents[0], 0, boxAffine[3], 0, 2);
         boxAffine[0][0] = planeSliceExtents[1][0] - planeSliceExtents[0][0];
         boxAffine[1][1] = planeSliceExtents[1][1] - planeSliceExtents[0][1];
-        return RegularInterpolation.getFieldPositions(planeSliceField, boxAffine, resolution);
+        int nOut = (int)Math.min(.5e9, avgResolution * avgResolution);
+        double[] r = new double[2];
+        int[] resolution = new int[2];
+        double vol = 1;
+        for (int i = 0; i < 2; i++) {
+            r[i] = 0;
+            for (int j = 0; j < 2; j++)
+                r[i] += boxAffine[i][j] * boxAffine[i][j];
+            r[i] = Math.sqrt(r[i]);
+            vol *= r[i];
+        }
+        float delta = (float) Math.sqrt(vol / nOut);
+        for (int i = 0; i < 2; i++) 
+            resolution[i] = (int) (r[i] / delta) + 1;
+        float[][] outAffine = new float[4][3];
+        for (int i = 0; i < 3; i++) {
+             outAffine[3][i] = boxAffine[3][i];
+             for (int j = 0; j < resolution.length; j++) {
+                imDims[j] = resolution[j] + 1;
+                outAffine[j][i] =boxAffine[j][i] / resolution[j];
+            }
+        }
+        for (int j = resolution.length; j < 2; j++) 
+            outAffine[j][j] = 1;
+        return RegularInterpolation.computePositions(planeSliceField, imDims, outAffine);
     }
     
     

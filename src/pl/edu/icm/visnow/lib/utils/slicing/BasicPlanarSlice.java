@@ -134,7 +134,10 @@ public class BasicPlanarSlice  extends Probe {
                     dirComponent(coords.getData(), glyphParams.getCenter(), glyphParams.getW()), 
                     1, 0, glyphParams.getW());
         else  
-            sliceField = RegularFieldSplitter.sliceField(regularInField, coords, nCells, time);
+            sliceField = RegularFieldSplitter.sliceField(
+                    regularInField,  
+                    dirComponent(coords.getData(), glyphParams.getCenter(), glyphParams.getW()), 
+                    1, 0);
         sliceAreaField = clip(sliceField);
         if (sliceAreaField == null)
             return;
@@ -286,6 +289,9 @@ public class BasicPlanarSlice  extends Probe {
             if (regularInFieldHasCoords) {
                 computeCellGeometryData();
                 coords = inField.getCoords(0);
+            }
+            else {
+                coords = regularInField.getCoordsFromAffine();
             }
             irregularInField = null;
         }

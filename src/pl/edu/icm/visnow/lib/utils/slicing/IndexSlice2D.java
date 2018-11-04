@@ -70,6 +70,7 @@ import pl.edu.icm.visnow.lib.basic.filters.CropDown.CropDownCore;
 import static pl.edu.icm.visnow.lib.basic.filters.CropDown.CropDownCore.OUT_RFIELD_MAIN;
 import pl.edu.icm.visnow.lib.gui.FieldBasedUI.IndexSliceUI.IndexSliceGUI;
 import pl.edu.icm.visnow.lib.utils.field.RegularFieldToIrregularField;
+import static pl.edu.icm.visnow.lib.utils.interpolation.SubsetGeometryComponents.*;
 import pl.edu.icm.visnow.lib.utils.interpolation.SubsetGeometryComponents;
 import pl.edu.icm.visnow.lib.utils.probeInterfaces.Probe;
 
@@ -480,7 +481,9 @@ public class IndexSlice2D extends Probe{
                         indexCoords[3 * l + 2] = fSlice;
                         break;
                 }
-        regularSlice.addComponent(DataArray.create(indexCoords, 3, SubsetGeometryComponents.INDEX_COORDS));
+        if (regularSlice.getComponent(INDEX_COORDS) != null)
+            regularSlice.removeComponent(INDEX_COORDS);
+        regularSlice.addComponent(DataArray.create(indexCoords, 3, INDEX_COORDS));
         CropDownCore crop = new CropDownCore();
         crop.setInField("inField", regularSlice);
         crop.recalculate(low, up, new int[] {1,1});

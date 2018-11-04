@@ -46,6 +46,8 @@ import java.awt.GridLayout;
 import java.awt.Insets;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
+import java.awt.event.MouseEvent;
+import java.awt.event.MouseListener;
 import javax.swing.BorderFactory;
 import javax.swing.ButtonGroup;
 import javax.swing.JButton;
@@ -98,6 +100,7 @@ public class InteractiveGlyphGUI extends javax.swing.JPanel
                                                 wRotationRoller.getValue()});
             }
         });
+        uRotationRoller.setLargeIncrement(90);
         vRotationRoller.addFloatValueModificationListener(new FloatValueModificationListener()
         {
             @Override
@@ -110,6 +113,7 @@ public class InteractiveGlyphGUI extends javax.swing.JPanel
                                                 wRotationRoller.getValue()});
             }
         });
+        vRotationRoller.setLargeIncrement(90);
         wRotationRoller.addFloatValueModificationListener(new FloatValueModificationListener()
         {
             @Override
@@ -122,6 +126,7 @@ public class InteractiveGlyphGUI extends javax.swing.JPanel
                                                 wRotationRoller.getValue()});
             }
         });
+        wRotationRoller.setLargeIncrement(90);
         uTranslationRoller.addFloatValueModificationListener(new FloatValueModificationListener()
         {
             @Override
@@ -632,6 +637,14 @@ public class InteractiveGlyphGUI extends javax.swing.JPanel
         uRotationRoller.setValue(0);
         vRotationRoller.setValue(0);
         wRotationRoller.setValue(0); 
+    }
+
+    public void clearTranslationRollers()
+    {
+        params.setShow(true);
+        uTranslationRoller.setValue(0);
+        vTranslationRoller.setValue(0);
+        wTranslationRoller.setValue(0); 
     }
 
     private void setAxis()
