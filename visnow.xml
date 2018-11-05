@@ -17,22 +17,6 @@
             <canBeEdited>1</canBeEdited>
             <selected>1</selected>
             <show>1</show>
-            <desktopShortcutList>
-                <shortcut>
-                    <comment>Launch ${product_shortname}-${product_version}</comment>
-                    <exec></exec>
-                    <icon></icon>
-                    <name>${product_shortname}-${product_version}</name>
-                    <path></path>
-                    <platforms>all</platforms>
-                    <runAsAdmin>0</runAsAdmin>
-                    <runInTerminal>0</runInTerminal>
-                    <windowsExec>${installdir}/${product_shortname}-${product_version}.${platform_exec_suffix}</windowsExec>
-                    <windowsExecArgs></windowsExecArgs>
-                    <windowsIcon></windowsIcon>
-                    <windowsPath>${installdir}/</windowsPath>
-                </shortcut>
-            </desktopShortcutList>
             <folderList>
                 <folder>
                     <description>Program Files</description>
@@ -71,22 +55,6 @@
                             <origin>icons</origin>
                         </distributionDirectory>
                     </distributionFileList>
-                    <shortcutList>
-                        <shortcut>
-                            <comment>Uninstall</comment>
-                            <exec>${installdir}/${uninstallerName}</exec>
-                            <icon></icon>
-                            <name>Uninstall ${product_shortname}-${product_version}</name>
-                            <path>${installdir}</path>
-                            <platforms>all</platforms>
-                            <runAsAdmin>0</runAsAdmin>
-                            <runInTerminal>0</runInTerminal>
-                            <windowsExec>${installdir}/${uninstallerName}.${platform_exec_suffix}</windowsExec>
-                            <windowsExecArgs></windowsExecArgs>
-                            <windowsIcon></windowsIcon>
-                            <windowsPath>${installdir}</windowsPath>
-                        </shortcut>
-                    </shortcutList>
                 </folder>
             </folderList>
             <startMenuShortcutList>
@@ -128,54 +96,6 @@
             <value>VisNow.jar</value>
         </setInstallerVariable>
     </initializationActionList>
-    <postInstallationActionList>
-        <actionGroup>
-            <actionList>
-                <createSymLink linkName="~/Desktop/${product_shortname}-${product_version}.app" target="${installdir}/${product_shortname}-${product_version}.app"/>
-            </actionList>
-            <ruleList>
-                <platformTest type="osx"/>
-            </ruleList>
-        </actionGroup>
-        <actionGroup>
-            <actionList>
-                <writeFile>
-                    <encoding>utf-8</encoding>
-                    <path>~/.local/share/applications/${product_shortname}-${product_version}.desktop</path>
-                    <text>[Desktop Entry]
-                        Type=Application
-                        Version=0.9.4
-                        Name=${product_shortname}-${product_version}
-                        Comment=${product_shortname}-${product_version}
-                        Path=${installdir}
-                        Icon=${installdir}/icons/vn.png
-                        Exec=${installdir}/${product_shortname}-${product_version}.${platform_exec_suffix}
-                        Terminal=false</text>
-                </writeFile>
-                <iniFileSet>
-                    <file>~/Desktop/${product_shortname}-${product_version}.desktop</file>
-                    <key>Path</key>
-                    <section>Desktop Entry</section>
-                    <value>${installdir}</value>
-                </iniFileSet>
-                <iniFileSet>
-                    <file>~/Desktop/${product_shortname}-${product_version}.desktop</file>
-                    <key>Icon</key>
-                    <section>Desktop Entry</section>
-                    <value>${installdir}/icons/vn.png</value>
-                </iniFileSet>
-                <iniFileSet>
-                    <file>~/Desktop/${product_shortname}-${product_version}.desktop</file>
-                    <key>Exec</key>
-                    <section>Desktop Entry</section>
-                    <value>${installdir}/${product_shortname}-${product_version}.${platform_exec_suffix}</value>
-                </iniFileSet>
-            </actionList>
-            <ruleList>
-                <platformTest type="linux-x64"/>
-            </ruleList>
-        </actionGroup>
-    </postInstallationActionList>
     <createOsxBundleDmg>1</createOsxBundleDmg>
     <enableRollback>1</enableRollback>
     <enableTimestamp>1</enableTimestamp>
@@ -187,6 +107,23 @@
     <vendor>ICM-UW</vendor>
     <windowsExecutableIcon>icons/vn.ico</windowsExecutableIcon>
     <windowsUninstallerExecutableIcon>icons/vn.ico</windowsUninstallerExecutableIcon>
+    <postBuildActionList>
+        <actionGroup>
+            <actionList>
+                <runProgram>
+                    <program>defaults</program>
+                    <programArguments>write "${installbuilder_output_directory}/${product_shortname}-${product_version}-${timestamp}-${platform_name}-installer.app/Contents/Info" CFBundleIdentifier pl.edu.icm.VisNow</programArguments>
+                </runProgram>
+                <runProgram>
+                    <program>plutil</program>
+                    <programArguments>-convert xml1 "${installbuilder_output_directory}/${product_shortname}-${product_version}-${timestamp}-${platform_name}-installer.app/Contents/Info.plist" </programArguments>
+                </runProgram>
+            </actionList>
+            <ruleList>
+                <platformTest type="osx"/>
+            </ruleList>
+        </actionGroup>
+    </postBuildActionList>
     <finalPageActionList>
         <actionGroup progressText="Run ${product_shortname} now">
             <actionList>
@@ -225,6 +162,143 @@
             </ruleList>
         </actionGroup>
     </finalPageActionList>
+    <postInstallationActionList>
+        <associateWindowsFileExtension>
+            <extensions>.vnf .vns .vna</extensions>
+            <progID>/${product_shortname}.${product_version}</progID>
+            <icon>${installdir}/icons/vn.ico</icon>
+            <mimeType>application/visnow</mimeType>
+            <commandList>
+                <command>
+                    <verb>Open</verb>
+                    <runProgram>${installdir}/${product_shortname}-${product_version}.${platform_exec_suffix}</runProgram>
+                    <runProgramArguments>"%1"</runProgramArguments>
+                </command>
+            </commandList>
+        </associateWindowsFileExtension>
+        <actionGroup>
+            <actionList>
+                <writeFile>
+                    <path>${installdir}/${project.vendor}-visnow.xml</path>
+                    <text><![CDATA[<?xml version="1.0"?>
+<mime-info xmlns='http://www.freedesktop.org/standards/shared-mime-info'>
+  <mime-type type="application/visnow">
+    <comment>VisNow file</comment>
+    <glob pattern="*.vnf"/>
+    <glob pattern="*.vns"/>
+    <glob pattern="*.vna"/>
+  </mime-type>
+</mime-info>]]>
+                    </text>
+                </writeFile>
+                <runProgram>
+                    <program>xdg-mime</program>
+                    <programArguments>install ${installdir}/${project.vendor}-visnow.xml</programArguments>
+                </runProgram>
+                <createDirectory>
+                    <path>~/.local/share/applications</path>
+                </createDirectory>
+                <writeFile>
+                    <path>~/.local/share/applications/VisNow.desktop</path>
+                    <encoding>utf-8</encoding>
+                    <text>[Desktop Entry]
+Version=1.0
+Encoding=UTF-8
+Name=VisNow
+GenericName=VisNow
+Comment=VisNow
+Exec=${installdir}/${product_shortname}-${product_version}.${platform_exec_suffix}
+Terminal=false
+Type=Application
+Categories=Application;Utility;TextEditor;
+MimeType=application/visnow
+                    </text>
+                </writeFile>
+                <runProgram>
+                    <program>xdg-mime</program>
+                    <programArguments>default VisNow.desktop application/visnow</programArguments>
+                </runProgram>
+            </actionList>
+            <ruleList>
+                <platformTest type="linux-x64"/>
+            </ruleList>
+        </actionGroup>
+        <actionGroup>
+            <actionList>
+                <runProgram>
+                    <program>defaults</program>
+                    <programArguments>write com.apple.LaunchServices/com.apple.launchservices.secure LSHandlers -array-add <![CDATA["<dict><key>LSHandlerContentTag</key>
+<string>vnf</string>
+<key>LSHandlerContentTagClass</key>
+<string>public.filename-extension</string>
+<key>LSHandlerPreferredVersions</key>
+<dict>
+<key>LSHandlerRoleAll</key>
+<string>-</string>
+</dict>
+<key>LSHandlerRoleAll</key>
+<string>pl.edu.icm.VisNow</string></dict>"]]>
+                    </programArguments>
+                    <showMessageOnError>1</showMessageOnError>
+                </runProgram>
+                <runProgram>
+                    <program>defaults</program>
+                    <programArguments>write com.apple.LaunchServices/com.apple.launchservices.secure LSHandlers -array-add <![CDATA["<dict><key>LSHandlerContentTag</key>
+<string>vns</string>
+<key>LSHandlerContentTagClass</key>
+<string>public.filename-extension</string>
+<key>LSHandlerPreferredVersions</key>
+<dict>
+<key>LSHandlerRoleAll</key>
+<string>-</string>
+</dict>
+<key>LSHandlerRoleAll</key>
+<string>pl.edu.icm.VisNow</string></dict>"]]>
+                    </programArguments>
+                    <showMessageOnError>1</showMessageOnError>
+                </runProgram>
+                <runProgram>
+                    <program>defaults</program>
+                    <programArguments>write com.apple.LaunchServices/com.apple.launchservices.secure LSHandlers -array-add <![CDATA["<dict><key>LSHandlerContentTag</key>
+<string>vna</string>
+<key>LSHandlerContentTagClass</key>
+<string>public.filename-extension</string>
+<key>LSHandlerPreferredVersions</key>
+<dict>
+<key>LSHandlerRoleAll</key>
+<string>-</string>
+</dict>
+<key>LSHandlerRoleAll</key>
+<string>pl.edu.icm.VisNow</string></dict>"]]>
+                    </programArguments>
+                    <showMessageOnError>1</showMessageOnError>
+                </runProgram>
+                <runProgram>
+                    <program>/System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/LaunchServices.framework/Versions/A/Support/lsregister</program>
+                    <programArguments>-kill -domain local -domain system -domain user</programArguments>
+                    <showMessageOnError>1</showMessageOnError>
+                </runProgram>
+            </actionList>
+            <ruleList>
+                <platformTest type="osx"/>
+            </ruleList>
+   </actionGroup>
+    </postInstallationActionList>
+    <preUninstallationActionList>
+        <actionGroup>
+            <actionList>
+                <runProgram>
+                    <program>xdg-mime</program>
+                    <programArguments>uninstall ${installdir}/${project.vendor}-visnow.xml</programArguments>
+                </runProgram>
+                <deleteFile path="~/.local/share/applications/VisNow.desktop"/>
+                <deleteFile path="${installdir}/${project.vendor}-visnow.xml"/>
+            </actionList>
+            <ruleList>
+                <platformTest type="linux-x64"/>
+            </ruleList>
+        </actionGroup>
+    </preUninstallationActionList>
     <parameterList>
         <directoryParameter>
             <name>installdir</name>
