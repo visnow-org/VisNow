@@ -58,7 +58,6 @@ import static org.apache.commons.math3.util.FastMath.*;
 import org.bouncycastle.util.Arrays;
 import pl.edu.icm.jlargearrays.ByteLargeArray;
 import pl.edu.icm.jlargearrays.LargeArrayUtils;
-import pl.edu.icm.jlargearrays.LogicLargeArray;
 import pl.edu.icm.jlargearrays.ObjectLargeArray;
 import pl.edu.icm.jlargearrays.StringLargeArray;
 import pl.edu.icm.jscic.dataarrays.ComplexDataArray;
@@ -78,7 +77,6 @@ public class GlyphsObject extends DataMappedGeometryObject
     private Field inField = null;
     private OpenBranchGroup outGroup = null;
     private DataArray glyphDataArray, thresholdDataArray;
-    private LogicLargeArray mask = null;
     private float thrLow = -Float.MAX_VALUE, thrUp = Float.MAX_VALUE;
     private float[] baseCoords = null;
     private long[] glyphIn = null;
@@ -108,8 +106,6 @@ public class GlyphsObject extends DataMappedGeometryObject
     
     private boolean isValid(long i)
     {
-        if (mask != null && !mask.getBoolean(i))
-            return false;
         double t;
         if (thresholdDataArray == null)
             return true;
@@ -175,8 +171,6 @@ public class GlyphsObject extends DataMappedGeometryObject
         glyphDataArray = inField.getComponent(params.getComponent());
         if (glyphDataArray == null)
             return;
-        if (inField.hasMask())
-            mask = inField.getCurrentMask();
         thrLow = params.getThreshold().getLow();
         thrUp  = params.getThreshold().getUp();
         thresholdDataArray = inField.getComponent(params.getThreshold().getComponentName());
