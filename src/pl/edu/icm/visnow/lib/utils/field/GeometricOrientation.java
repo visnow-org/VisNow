@@ -45,6 +45,7 @@ import pl.edu.icm.jscic.CellArray;
 import pl.edu.icm.jscic.CellSet;
 import pl.edu.icm.jscic.IrregularField;
 import pl.edu.icm.jscic.cells.Cell;
+import pl.edu.icm.jscic.cells.CellType;
 import pl.edu.icm.visnow.system.main.VisNow;
 
 /**
@@ -74,7 +75,7 @@ public class GeometricOrientation {
             this.trueNSpace = trueNSpace;
             this.ca = ca; 
             nodes = ca.getNodes();
-            orv = Cell.ORIENTING_VERTS[ca.getType().getValue()];
+            orv = ca.getType().getOrientingVerts();
             orientations = ca.getOrientations();
             nCellNodes = ca.getNCellNodes();
         }

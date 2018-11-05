@@ -80,7 +80,8 @@ public class Axes3D extends VisualizationModule
                 if (fromInput)
                     return;
                 fromGUI = true;
-                startAction();
+                if (inField != null)
+                    startAction();
             }
         });
         SwingInstancer.swingRunAndWait(new Runnable()

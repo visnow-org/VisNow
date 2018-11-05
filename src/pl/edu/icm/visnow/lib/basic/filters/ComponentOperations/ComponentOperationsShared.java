@@ -67,6 +67,7 @@ public class ComponentOperationsShared
 //Parameter names + specification. SPECIFICATION CONSTRAINTS ARE NOT TESTED IN LOGIC!
     
 
+    static final ParameterName<String[]> COMPONENT_NAMES = new ParameterName("Component names");
     static final ParameterName<int[]> ACTIONS = new ParameterName("Actions");
     static final ParameterName<boolean[]> RETAIN = new ParameterName("Retain");
     static final ParameterName<Boolean> USE_COORDS = new ParameterName("UseCoords");
@@ -105,7 +106,6 @@ public class ComponentOperationsShared
 
     //META PARAMETERS: (data that should be not set in GUI nor passed from GUI to logic)    
     //not null array of Strings, may be empty
-    static final ParameterName<String[]> META_COMPONENT_NAMES = new ParameterName("META component names");
     static final ParameterName<int[]> META_COMPONENT_VECLEN = new ParameterName("META component veclen");
     static final ParameterName<DataArrayType[]> META_COMPONENT_TYPES = new ParameterName("META component types");
     static final ParameterName<DataContainerSchema> META_SCHEMA = new ParameterName("META field schema");

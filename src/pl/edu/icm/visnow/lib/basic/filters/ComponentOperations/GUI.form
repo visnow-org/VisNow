@@ -76,8 +76,8 @@
                             <Column editable="false" title="component" type="java.lang.String"/>
                             <Column editable="true" title="action" type="java.lang.Object"/>
                             <Column editable="true" title="retain" type="java.lang.Boolean"/>
-                            <Column editable="true" title="physical min" type="java.lang.Float"/>
-                            <Column editable="true" title="physical max" type="java.lang.Float"/>
+                            <Column editable="true" title="physical min" type="java.lang.Double"/>
+                            <Column editable="true" title="physical max" type="java.lang.Double"/>
                           </Table>
                         </Property>
                         <Property name="columnModel" type="javax.swing.table.TableColumnModel" editor="org.netbeans.modules.form.editors2.TableColumnModelEditor">
@@ -239,9 +239,9 @@
                                 <Property name="model" type="javax.swing.table.TableModel" editor="org.netbeans.modules.form.editors2.TableModelEditor">
                                   <Table columnCount="4" rowCount="4">
                                     <Column editable="false" title="component" type="java.lang.String"/>
-                                    <Column editable="true" title="||" type="java.lang.Boolean"/>
-                                    <Column editable="true" title="/||" type="java.lang.Boolean"/>
-                                    <Column editable="true" title="split" type="java.lang.Boolean"/>
+                                    <Column editable="false" title="||" type="java.lang.Boolean"/>
+                                    <Column editable="false" title="/||" type="java.lang.Boolean"/>
+                                    <Column editable="false" title="split" type="java.lang.Boolean"/>
                                   </Table>
                                 </Property>
                                 <Property name="autoResizeMode" type="int" value="0"/>

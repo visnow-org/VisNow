@@ -3,20 +3,10 @@
     <inputs>
         <input name="inField" type="pl.edu.icm.visnow.lib.types.VNField" modifiers="NECESSARY:TRIGGERING">
             <acceptor>
-                <param name="TRUENSPACE" value="3"/>
-                <param name="REGULAR" value="true"/>
-                <param name="NDIMS" value="3"/>
-                <param name="COORDS" value="true"/>
-            </acceptor>
-            <acceptor>
-                <param name="TRUENSPACE" value="3"/>
-                <param name="IRREGULAR" value="true"/>
-                <param name="CELLS_3D" value="true"/>
-            </acceptor>
-            <acceptor>
                 <param name="TRUENSPACE" value="2"/>
-                <param name="IRREGULAR" value="true"/>
-                <param name="CELLS_2D" value="true"/>
+            </acceptor>
+            <acceptor>
+                <param name="TRUENSPACE" value="3"/>
             </acceptor>
         </input>
     </inputs>

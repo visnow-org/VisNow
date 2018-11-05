@@ -46,6 +46,8 @@ import javax.swing.event.ChangeListener;
 import javax.vecmath.Color3f;
 import pl.edu.icm.visnow.geometries.utils.transform.LocalToWindow;
 import static org.apache.commons.math3.util.FastMath.*;
+import static pl.edu.icm.visnow.geometries.parameters.FontParams.Decoration.*;
+import static pl.edu.icm.visnow.geometries.parameters.FontParams.Position.*;
 
 /**
  *
@@ -54,15 +56,107 @@ import static org.apache.commons.math3.util.FastMath.*;
 public class FontParams
 {
 
+    public enum Position 
+    {
+        RADIAL  ( 0,  0,  0,  0,  0,  0), 
+        N       ( 0,  1,  0, -1,  1, -1), 
+        NE      ( 1,  1,  1, -1,  1, -1), 
+        E       ( 1,  0,  1,  0,  1, -1), 
+        SE      ( 1, -1,  1,  1,  1,  1), 
+        S       ( 0, -1,  0,  1,  1,  1), 
+        SW      (-1, -1, -1,  1, -1,  -1),
+        W       (-1,  0, -1,  0, -1,  -1), 
+        NW      (-1,  1, -1, -1, -1,  -1),
+        AT_POINT( 0,  0, -1, -1,  0,  0) ;
+        private final int xShift;
+        private final int yShift;
+        private final int xFrameShift;
+        private final int yFrameShift;
+        private final int xEdgeShift;
+        private final int yEdgeShift;
+
+        private Position(int xShift, int yShift, int xFrameShift, int yFrameShift, int xEdgeShift, int yEdgeShift)
+        {
+            this.xShift = xShift;
+            this.yShift = yShift;
+            this.xFrameShift = xFrameShift;
+            this.yFrameShift = yFrameShift;
+            this.xEdgeShift = xEdgeShift;
+            this.yEdgeShift = yEdgeShift;
+        }
+
+
+        public int getxShift() {
+            return xShift;
+        }
+
+        public int getyShift() {
+            return yShift;
+        }
+
+        public int getxFrameShift() {
+            return xFrameShift;
+        }
+
+        public int getyFrameShift() {
+            return yFrameShift;
+        }
+
+        public int getxEdgeShift()
+        {
+            return xEdgeShift;
+        }
+
+        public int getyEdgeShift()
+        {
+            return yEdgeShift;
+        }
+        
+        public static Position getPosition(float x, float y)
+        {
+            double phi = Math.atan2(y, x) / Math.PI;
+            if (phi < 0)
+                phi += 2;
+            int dir = (int)(4 * phi + .5);
+            if (dir >= 8)
+                dir = 0;
+            switch (dir) {
+                case 0:
+                    return E;
+                case 1:
+                    return NE;
+                case 2:
+                    return N;
+                case 3:
+                    return NW;
+                case 4:
+                    return W;
+                case 5:
+                    return SW;
+                case 6:
+                    return S;
+                default:
+                    return SE;
+            }
+        }
+    }
+    public enum Decoration {FRAME, EDGE, NONE}
+    
     private boolean threeDimensional = false;
     private float size = .02f; //size of text glyps relative to the window size (2D) or field diameter (3d)
     private float precision = 3; //precision of font model used for 3d fonts
     private float font3DSize = 1;
     private String fontName = "sans-serif";
-    private int fontSize = 12; //font size in pixels for 2d labels
+    private int fontSize = 15; //font size in pixels for 2d labels
     private int fontType = Font.PLAIN;
     private Color color = Color.WHITE;
     private float colorCorrection = 1;
+    
+    private Position position = RADIAL;
+    private Decoration decoration = FRAME;
+    private float opacity = .5f;
+    private float shift = 1f;
+    private Color bgColor = Color.BLACK;
 
     public FontParams() {
     }
@@ -76,18 +170,16 @@ public class FontParams
         this.color = color;
     }
 
-   
-    
     
     public void createFontMetrics(LocalToWindow localToWindow, int w, int h)
     {
-        fontSize = max(5, (int) (h * size));
+        fontSize = max(7, (int) (h * size));
         float z = localToWindow.transformPt(new double[]{0, 0, 0}, new int[2]);
         float[] xl = localToWindow.reverseTransformPt(w / 2, (h - fontSize) / 2, z);
         float[] xu = localToWindow.reverseTransformPt(w / 2, (h + fontSize) / 2, z);
         font3DSize = (float) (sqrt((xu[0] - xl[0]) * (xu[0] - xl[0]) +
-            (xu[1] - xl[1]) * (xu[1] - xl[1]) +
-            (xu[2] - xl[2]) * (xu[2] - xl[2])));
+                                   (xu[1] - xl[1]) * (xu[1] - xl[1]) +
+                                   (xu[2] - xl[2]) * (xu[2] - xl[2])));
     }
 
     /**
@@ -116,6 +208,27 @@ public class FontParams
         fireStateChanged();
     }
 
+    /**
+     * Get the value of bgColor
+     *
+     * @return the value of transparent background color
+     */
+    public Color getBgColor()
+    {
+        return bgColor;
+    }
+
+    /**
+     * Set the value of bgColor
+     *
+     * @param bgColor new value of bgColor
+     */
+    public void setBgColor(Color bgColor)
+    {
+        this.bgColor = bgColor;
+        fireStateChanged();
+    }
+    
     /**
      * Set the value of fontType
      *
@@ -256,6 +369,93 @@ public class FontParams
         this.colorCorrection = colorCorrection;
         fireStateChanged();
     }
+    
+ 
+    /**
+     * Get the value of position
+     *
+     * @return the value of position of text relative to anchor point
+     */
+    public Position getPosition()
+    {
+        return position;
+    }
+
+    /**
+     * Set the value of position
+     *
+     * @param position new value of position
+     */
+    public void setPosition(Position position)
+    {
+        this.position = position;
+        fireStateChanged();
+    }
+    
+    /**
+     * Get the value of decoration
+     *
+     * @return the value of decoration
+     */
+    public Decoration getDecoration()
+    {
+        return decoration;
+    }
+
+    /**
+     * Set the value of decoration
+     *
+     * @param decoration new value of decoration
+     */
+    public void setDecoration(Decoration decoration)
+    {
+        this.decoration = decoration;
+        fireStateChanged();
+    }
+
+    /**
+     * Get the value of opacity
+     *
+     * @return the value of opacity
+     */
+    public float getOpacity()
+    {
+        return opacity;
+    }
+
+    /**
+     * Set the value of opacity
+     *
+     * @param opacity new value of opacity
+     */
+    public void setOpacity(float opacity)
+    {
+        this.opacity = opacity;
+        fireStateChanged();
+    }
+
+    /**
+     * Get the value of shift
+     *
+     * @return the value of shift
+     */
+    public float getShift()
+    {
+        return shift;
+    }
+
+    /**
+     * Set the value of shift
+     *
+     * @param shift new value of shift
+     */
+    public void setShift(float shift)
+    {
+        this.shift = shift;
+        fireStateChanged();
+    }
+
+   
     
      /**
      * A flag indicating if state change will be forwarded to listeners.

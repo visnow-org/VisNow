@@ -34,6 +34,7 @@
  exception statement from your version.
  */
 //</editor-fold>
+
 package pl.edu.icm.visnow.lib.basic.filters.Boundaries;
 
 import pl.edu.icm.jscic.CellArray;
@@ -195,6 +196,5 @@ public class Boundaries extends OutFieldVisualizationModule
         outField = outIrregularField;
         prepareOutputGeometry();
         show();
-
     }
 }

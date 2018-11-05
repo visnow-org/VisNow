@@ -131,7 +131,7 @@ public class ReadFluent extends OutFieldVisualizationModule
     @Override
     public void onActive()
     {
-        
+        IrregularField rawField = null, transientField = null;
         Parameters p;
         synchronized (parameters) {
             p = parameters.getReadOnlyClone();
@@ -162,38 +162,35 @@ public class ReadFluent extends OutFieldVisualizationModule
             }
             this.setProgress(0.33f);
             iTask = 1;
-            outIrregularField = reader.requestData(p.get(SCALE));
+            rawField = reader.requestData(p.get(SCALE));
 
             this.setProgress(0.66f);
             iTask = 2;
-            if (outIrregularField != null) {
-                
-                GeometricOrientation.recomputeOrientations(outIrregularField);
-                
-                VectorComponentCombiner.combineVectors(outIrregularField);
-                
+            if (rawField != null) {
+                GeometricOrientation.recomputeOrientations(rawField);
                 if (parameters.get(CELL_TO_NODE)) {
-                    IrregularField transientField = outIrregularField.cloneShallow();
-                    convertCellDataToNodeData(parameters.get(DROP_CELL_DATA), outIrregularField, transientField);
-                    outIrregularField = transientField;
+                    transientField = rawField.cloneShallow();
+                    convertCellDataToNodeData(parameters.get(DROP_CELL_DATA), rawField, transientField);
                 }
 
                 if (parameters.get(DROP_CONSTANT_DATA)) {
-                    for (int i = outIrregularField.getNComponents() - 1; i >= 0; i--) {
-                        DataArray component = outIrregularField.getComponent(i);
+                    for (int i = transientField.getNComponents() - 1; i >= 0; i--) {
+                        DataArray component = transientField.getComponent(i);
                         if (component.getMinValue() == component.getMaxValue()) {
-                            outIrregularField.removeComponent(i);
+                            transientField.removeComponent(i);
                         }
                     }
-                    for (int c = 0; c < outIrregularField.getNCellSets(); c++) {
-                        for (int i = outIrregularField.getCellSet(c).getNComponents() - 1; i >= 0; i--) {
-                            DataArray component = outIrregularField.getCellSet(c).getComponent(i);
+                    for (int c = 0; c < transientField.getNCellSets(); c++) {
+                        for (int i = transientField.getCellSet(c).getNComponents() - 1; i >= 0; i--) {
+                            DataArray component = transientField.getCellSet(c).getComponent(i);
                             if (component.getMinValue() == component.getMaxValue()) {
-                                outIrregularField.getCellSet(c).removeComponent(i);
+                                transientField.getCellSet(c).removeComponent(i);
                             }
                         }
                     }
                 }
+                
+                outIrregularField = VectorComponentCombiner.combineVectors(transientField);
 
                 if (outIrregularField.getNComponents() == 0) {
                     outIrregularField.addComponent(DataArray.createConstant(DataArrayType.FIELD_DATA_BYTE, outIrregularField.getNNodes(), 0, "dummy"));
@@ -207,7 +204,7 @@ public class ReadFluent extends OutFieldVisualizationModule
         
         this.setProgress(0.90f);
         iTask = 3;
-        if(outIrregularField != null) {        
+        if(outIrregularField != null) {      
             computeUI.setFieldDescription(outIrregularField.description());
             setOutputValue("outField", new VNIrregularField(outIrregularField));
             if (p.get(SHOW)) {

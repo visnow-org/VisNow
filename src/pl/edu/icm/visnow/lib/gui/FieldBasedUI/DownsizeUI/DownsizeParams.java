@@ -85,12 +85,12 @@ public class DownsizeParams
     
     public DownsizeParams(long minSize, long  maxSize, long preferredSize, boolean random)
     {
-        this(preferredSize, minSize, maxSize, random, true);
+        this(minSize, maxSize, preferredSize, random, true);
     }
     
     public DownsizeParams(int minSize, int maxSize, boolean random)
     {
-        this((int)Math.sqrt(maxSize * minSize), minSize, maxSize, random);
+        this( minSize, maxSize, (int)Math.sqrt(maxSize * minSize),random);
     }
     
     protected void reset()

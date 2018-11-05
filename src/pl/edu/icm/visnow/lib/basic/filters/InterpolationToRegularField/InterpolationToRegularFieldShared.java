@@ -39,6 +39,7 @@
 package pl.edu.icm.visnow.lib.basic.filters.InterpolationToRegularField;
 
 import pl.edu.icm.visnow.engine.core.ParameterName;
+import pl.edu.icm.visnow.gui.widgets.RunButton;
 
 /**
  *
@@ -46,22 +47,24 @@ import pl.edu.icm.visnow.engine.core.ParameterName;
  */
 public class InterpolationToRegularFieldShared
 {
+    
+    static final String RESET_BOX_STRING = "Reset box";
+    static final String RUNNING_MESSAGE_STRING = "Running message";
+    static final String AUTO_STRING = "auto";
     //Parameter names + specification. SPECIFICATION CONSTRAINTS ARE NOT TESTED IN LOGIC!
 
+    static final ParameterName<Boolean> GLOBAL_RESOLUTION  = new ParameterName("global resolution");
+    static final ParameterName<Integer> RESOLUTION  = new ParameterName("Resolution");
     static final ParameterName<Integer> RESOLUTION0 = new ParameterName("Resolution 0");
     static final ParameterName<Integer> RESOLUTION1 = new ParameterName("Resolution 1");
     static final ParameterName<Integer> RESOLUTION2 = new ParameterName("Resolution 2");
     static final ParameterName<Boolean> IS_OUTPUT = new ParameterName("Output");
-    static final ParameterName<double[]> TRANSFORM_MATRIX = new ParameterName("Transform matrix");
-    static final ParameterName<Boolean> ADJUSTING = new ParameterName("Adjusting");
-    static final ParameterName<Boolean> START_ROTATED = new ParameterName("Start rotated");
-    static final ParameterName<float[]> ROTATION_VALUES = new ParameterName("Rotation values");
-    static final ParameterName<float[]> TRANSLATION_VALUES = new ParameterName("Translation values");
-    static final ParameterName<float[]> SCALE_VALUES = new ParameterName("Scale values");
-    static final ParameterName<Float> SCALE = new ParameterName("Scale");
+    static final ParameterName<Boolean> RESET_BOX = new ParameterName(RESET_BOX_STRING);
+    static final ParameterName<Boolean> AUTO = new ParameterName(AUTO_STRING);
+    static final ParameterName<Boolean> GLYPH_CHANGED = new ParameterName("Glyph changed");
 
     static final ParameterName<Integer> META_TRUE_NSPACE = new ParameterName("True nspace");
-    static final ParameterName<Float> META_DIAMETER = new ParameterName("Meta diametrer");
+    static final ParameterName<Float>   META_DIAMETER = new ParameterName("Meta diametrer");
     
-    
+    static final ParameterName<RunButton.RunState> RUNNING_MESSAGE = new ParameterName<>(RUNNING_MESSAGE_STRING);
 }
