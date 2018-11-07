@@ -580,7 +580,7 @@ public class InteractiveGlyphGUI extends javax.swing.JPanel
 
     private void resetButtonActionPerformed(ActionEvent evt) {//GEN-FIRST:event_resetButtonActionPerformed
         params.setShow(true);                                          
-        params.reset(); 
+        params.setAxis(0); 
     }//GEN-LAST:event_resetButtonActionPerformed
 
     private void radiusSliderStateChanged(ChangeEvent evt)//GEN-FIRST:event_radiusSliderStateChanged
