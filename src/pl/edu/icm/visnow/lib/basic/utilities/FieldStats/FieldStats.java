@@ -110,7 +110,8 @@ public class FieldStats extends ModuleCore
             new Parameter<>(META_HISTOGRAM, new long[0][0]),
             new Parameter<>(META_DERIV_HISTOGRAM, new long[0][0]),
             new Parameter<>(META_THR_HISTOGRAM, new double[0][0]),
-            new Parameter<>(META_IS_REGULAR_FIELD, false)
+            new Parameter<>(META_IS_REGULAR_FIELD, false),
+            new Parameter<>(META_IS_HAS_MASK_OR_IS_TIME_DEPENDENT, false)
         };
     }
 
@@ -129,6 +130,7 @@ public class FieldStats extends ModuleCore
             histograms[i] = inField.getComponent(i).getHistogram(comp.getMinValue(), comp.getMaxValue(), 256, false, inField.getMask());
         }
         parameters.set(META_HISTOGRAM, histograms);
+        parameters.set(META_IS_HAS_MASK_OR_IS_TIME_DEPENDENT, inField.isTimeDependant() || inField.hasMask());
         if (inField instanceof RegularField) {
             parameters.set(META_DIMS, ((RegularField) inField).getDims());
             parameters.set(META_AVG_GRAD, ((RegularField) inField).getAvgGrad());
@@ -176,9 +178,7 @@ public class FieldStats extends ModuleCore
             if (isDifferentField || isNewField) {
                 DataContainerSchema schema = inField.getSchema();
                 for (int i = 0; i < inField.getNComponents(); i++) {
-                    if(schema.getComponentSchema(i).isStatisticsComputed() == false) {
-                        inField.getComponent(i).recomputeStatistics();
-                    }
+                    inField.getComponent(i).recomputeStatistics(inField.getMask(), false);
                 }
             }
 
