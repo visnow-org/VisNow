@@ -6,7 +6,7 @@
     <core package="pl.edu.icm.visnow.lib.basic.viewers.Viewer2D"/>
     <core package="pl.edu.icm.visnow.lib.basic.viewers.Viewer3D"/>
     <core package="pl.edu.icm.visnow.lib.basic.viewers.FieldViewer3D"/>
-    <core package="pl.edu.icm.visnow.lib.basic.viewers.FieldViewer1DNew"/>
+    <core package="pl.edu.icm.visnow.lib.basic.viewers.FieldViewer1D"/>
     <folder name="readers" autohelpfile="pl.edu.icm.visnow.lib.basic.readers.help_folder.html">
         <core package="pl.edu.icm.visnow.lib.basic.readers.ReadVisNowField"/>
         <core package="pl.edu.icm.visnow.lib.basic.readers.ReadVTK"/>
@@ -46,10 +46,7 @@
         <core package="pl.edu.icm.visnow.lib.basic.filters.FieldCombiner"/>
         <core package="pl.edu.icm.visnow.lib.basic.utilities.FieldStats"/>
         <core package="pl.edu.icm.visnow.lib.basic.utilities.Integration"/>        
-        <core package="pl.edu.icm.visnow.lib.basic.utilities.Loop"/>
-        <core package="pl.edu.icm.visnow.lib.basic.utilities.VNScript"/>
         <core package="pl.edu.icm.visnow.lib.basic.filters.AccumulateIrregularFields"/>
-        <core package="pl.edu.icm.visnow.lib.basic.utilities.MeteoDataConverter"/>
         <core package="pl.edu.icm.visnow.lib.basic.filters.DropCoords"/>
         <core package="pl.edu.icm.visnow.lib.basic.filters.AccumulateTimesteps"/>
         <core package="pl.edu.icm.visnow.lib.basic.utilities.KernelEditor"/>
@@ -67,7 +64,7 @@
         <core package="pl.edu.icm.visnow.lib.basic.filters.RegularToIrregularField"/>
         <core package="pl.edu.icm.visnow.lib.basic.filters.Triangulation"/>
         <core package="pl.edu.icm.visnow.lib.basic.filters.Boundaries"/>
-        <core package="pl.edu.icm.visnow.lib.basic.filters.ClearMaskedOutNodes"/>
+        <core package="pl.edu.icm.visnow.lib.basic.filters.ConvexHull"/>
         <core package="pl.edu.icm.visnow.lib.basic.filters.GeometricCrop"/>
     </folder>
     <folder name="data filters" autohelpfile="pl.edu.icm.visnow.lib.basic.filters.help_folder_data.html" autosort="yes">
@@ -145,7 +142,6 @@
         <core package="pl.edu.icm.visnow.lib.basic.writers.WriteSTL"/>
     </folder>
     <folder name="special viewers">
-        <core package="pl.edu.icm.visnow.lib.basic.viewers.HapticViewer3D" />
         <core package="pl.edu.icm.visnow.lib.basic.viewers.MultiViewer3D"/>
     </folder>
     <folder name="skeletonization and segmentation">

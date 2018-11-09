@@ -46,8 +46,6 @@ import java.awt.GridLayout;
 import java.awt.Insets;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
-import java.awt.event.MouseEvent;
-import java.awt.event.MouseListener;
 import javax.swing.BorderFactory;
 import javax.swing.ButtonGroup;
 import javax.swing.JButton;
@@ -195,7 +193,6 @@ public class InteractiveGlyphGUI extends javax.swing.JPanel
 
         buttonGroup1 = new ButtonGroup();
         jPanel1 = new JPanel();
-        resetButton = new JButton();
         centerButton = new JButton();
         hideGlyphButton = new JButton();
         initOrientationPanel = new JPanel();
@@ -224,16 +221,6 @@ public class InteractiveGlyphGUI extends javax.swing.JPanel
         setLayout(new GridBagLayout());
 
         jPanel1.setLayout(new GridLayout(1, 0));
-
-        resetButton.setText("reset");
-        resetButton.addActionListener(new ActionListener()
-        {
-            public void actionPerformed(ActionEvent evt)
-            {
-                resetButtonActionPerformed(evt);
-            }
-        });
-        jPanel1.add(resetButton);
 
         centerButton.setText("center");
         centerButton.addActionListener(new ActionListener()
@@ -553,7 +540,6 @@ public class InteractiveGlyphGUI extends javax.swing.JPanel
     {//GEN-HEADEREND:event_glyphScaleSliderStateChanged
         params.setShow(true);
         params.setScale((float)Math.exp((glyphScaleSlider.getValue() - 60) / 20.f)); 
-//        params.setScale(scaleFactor * (float)Math.exp((glyphScaleSlider.getValue() - 60) / 20.f)); 
     }//GEN-LAST:event_glyphScaleSliderStateChanged
 
     
@@ -577,11 +563,6 @@ public class InteractiveGlyphGUI extends javax.swing.JPanel
         params.setAdjusting(wRangeSlider.isAdjusting() ? 5 : -1);
         params.setWRange(new float[] {wRangeSlider.getLow(), wRangeSlider.getUp()});
     }//GEN-LAST:event_wRangeSliderStateChanged
-
-    private void resetButtonActionPerformed(ActionEvent evt) {//GEN-FIRST:event_resetButtonActionPerformed
-        params.setShow(true);                                          
-        params.setAxis(0); 
-    }//GEN-LAST:event_resetButtonActionPerformed
 
     private void radiusSliderStateChanged(ChangeEvent evt)//GEN-FIRST:event_radiusSliderStateChanged
     {//GEN-HEADEREND:event_radiusSliderStateChanged
@@ -611,24 +592,20 @@ public class InteractiveGlyphGUI extends javax.swing.JPanel
     public void updateSliderBounds(boolean resetVal)
     {
         params.setActive(false);
-        if (resetVal) {
-            uRangeSlider.setParams(params.getuMinMax()[0], params.getuMinMax()[1],
-                                   params.getuMinMax()[0], params.getuMinMax()[1]);
-            vRangeSlider.setParams(params.getvMinMax()[0], params.getvMinMax()[1],
-                                   params.getvMinMax()[0], params.getvMinMax()[1]);
-            wRangeSlider.setParams(params.getwMinMax()[0], params.getwMinMax()[1],
-                                   params.getwMinMax()[0], params.getwMinMax()[1]);
-        } 
-        else {
-            uRangeSlider.setMinMax(params.getuMinMax()[0], params.getuMinMax()[1]);
-            vRangeSlider.setMinMax(params.getvMinMax()[0], params.getvMinMax()[1]);
-            wRangeSlider.setMinMax(params.getwMinMax()[0], params.getwMinMax()[1]);
+        ExtendedFloatSubRangeSlider[] rangeSliders = new ExtendedFloatSubRangeSlider[] 
+               {uRangeSlider, vRangeSlider, wRangeSlider};
+        scaleFactor = 0;
+        for (int i = 0; i < rangeSliders.length; i++) {
+            if (resetVal)
+                rangeSliders[i].setParams(params.getMinMax()[i][0], params.getMinMax()[i][1],
+                                          params.getMinMax()[i][0], params.getMinMax()[i][1]);
+            else 
+                rangeSliders[i].setMinMax(params.getMinMax()[i][0], params.getMinMax()[i][1]);
+            scaleFactor += (params.getMinMax()[i][1] + params.getMinMax()[i][0]) * 
+                           (params.getMinMax()[i][1] + params.getMinMax()[i][0]);
         }
-        scaleFactor = (params.getuMinMax()[1] + params.getvMinMax()[1] + params.getwMinMax()[1]
-                     - params.getuMinMax()[0] - params.getvMinMax()[0] - params.getwMinMax()[0]) / 3;
+        scaleFactor = (float)Math.sqrt(scaleFactor /3);
         params.setActive(true);
-//        params.setScale(scaleFactor);
-//        params.setRadius(scaleFactor * (float)Math.exp((radiusSlider.getValue() - 60) / 20.f));
     }
     
     public void clearRotationRollers()
@@ -650,12 +627,20 @@ public class InteractiveGlyphGUI extends javax.swing.JPanel
     private void setAxis()
     {
         params.setShow(true);
-        if (xButton.isSelected())
-            axis = 0;
-        else if (yButton.isSelected())
-            axis = 1;
-        else if (zButton.isSelected())
-            axis = 2;
+        if (params.getDimension() == 2) {
+            if (xButton.isSelected())
+                axis = 0;
+            else if (yButton.isSelected())
+                axis = 1;
+        }
+        else {
+            if (xButton.isSelected())
+                axis = 1;
+            else if (yButton.isSelected())
+                axis = 2;
+            else if (zButton.isSelected())
+                axis = 0;
+        }
         params.setActive(false);
         updateSliderBounds(true);
         clearRotationRollers();
@@ -740,7 +725,6 @@ public class InteractiveGlyphGUI extends javax.swing.JPanel
     protected JPanel jPanel2;
     protected JSlider radiusSlider;
     protected JPanel rangePanel;
-    protected JButton resetButton;
     protected JPanel rotationsPanel;
     protected JPanel translationsPanel;
     protected ExtendedFloatSubRangeSlider uRangeSlider;

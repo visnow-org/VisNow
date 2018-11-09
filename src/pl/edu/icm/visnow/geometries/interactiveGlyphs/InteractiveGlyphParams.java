@@ -366,6 +366,7 @@ public class InteractiveGlyphParams
         storeReper();
         updateAxesExtents();
         glyph.update();
+        fireParameterChanged("glyph");
     }
     
     private void updateMinMax()
@@ -496,6 +497,11 @@ public class InteractiveGlyphParams
         this.wMinMax = wMinMax;
     }
 
+    public float[][] getMinMax()
+    {
+        return new float[][] {uMinMax, vMinMax, wMinMax};
+    }
+    
     public float getRadius()
     {
         return radius;
