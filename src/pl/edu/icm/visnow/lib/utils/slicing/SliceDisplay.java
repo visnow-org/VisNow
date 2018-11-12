@@ -439,8 +439,8 @@ public class SliceDisplay extends ProbeDisplay
                              buffer, (imDims[1] - 1 - i) * imDims[0], imDims[0]);
         }
 
-        BufferedImage sliceImage = new BufferedImage(imDims[0], imDims[1], 
-                                                     BufferedImage.TYPE_INT_ARGB);
+        sliceImage = new BufferedImage(imDims[0], imDims[1], 
+                                       BufferedImage.TYPE_INT_ARGB);
         sliceImage.setRGB(0, 0, imDims[0], imDims[1], buffer, 0, imDims[0]);
         return sliceImage;
     }

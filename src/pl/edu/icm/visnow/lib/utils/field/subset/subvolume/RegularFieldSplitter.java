@@ -259,10 +259,6 @@ public class RegularFieldSplitter extends FieldSplitter
         outField.setCurrentCoords(outCoords);
         
         interpolateData(in, outField, nOutNodes, retainedNodeIndices, newNodes);
-//        int[] ind = new int[nOutNodes];
-//        for (int i = 0; i < ind.length; i++) 
-//            ind[i] = i;
-//        outField.addComponent(DataArray.create(ind, 1, "ind"));
         
         int[] nOutCells = new int[Cell.getNProperCellTypes()];
         int[] iOutCells = new int[Cell.getNProperCellTypes()];
@@ -299,7 +295,9 @@ public class RegularFieldSplitter extends FieldSplitter
         outField.addCellSet(cs);
         return outField;
     }
-    public static IrregularField sliceField(RegularField in, float[] thresholdedVals, int veclen, float threshold)
+    
+    
+    public static IrregularField sliceField(RegularField in, float[] thresholdedVals, int veclen, float threshold, float[] normal)
     {
         
         if (in.getNNodes() > Integer.MAX_VALUE / 8)
@@ -310,7 +308,6 @@ public class RegularFieldSplitter extends FieldSplitter
         PreservedNodes oldNodes = new PreservedNodes((int)in.getNNodes());
         
         int[] dims = in.getDims();
-        float[] normals  = {0, 0, 1};
         float[] fieldNormals = in.getTrueNSpace() > 0 ? null : in.getNormals().getData();
         int[] offsets = in.getCellNodeOffsets();
         int cellNNodes = offsets.length;
@@ -364,7 +361,7 @@ public class RegularFieldSplitter extends FieldSplitter
                             }
                         }
                         if (subset(HEXAHEDRON, vals) == NONTRIVIAL)
-                            sliceCell (dim, in.getTrueNSpace(), verts, vals, (ix + iy + iz) % 2 == 0, fieldNormals, newNodes, newCells, oldNodes);
+                            sliceCell (dim, in.getTrueNSpace(), verts, vals, (ix + iy + iz) % 2 == 0, normal, newNodes, newCells, oldNodes);
                     }
             break;
         default:
@@ -375,19 +372,26 @@ public class RegularFieldSplitter extends FieldSplitter
         return createOutfield(in, newCells, newNodes, oldNodes);
     }
         
-    
-    public static IrregularField splitField(RegularField in, LargeArray thresholdedVals, int veclen, float threshold, boolean above)
+    /**
+     * creating a subset of a regular field containing points satisfying an inequality (geometrically exact, splitting cells when necessary)
+     * @param in input regular field (triangulated in the process of splitting)
+     * @param thresholdedVals a large array used as left hand side of the inequality
+     * @param veclen vector length of the data in thresholdedVals (if veclen>1 pontwise vector norm is used at theleft hand side of the inequality)
+     * @param threshold right hand side of the inequality
+     * @param above direction of the inequality
+     * @param globalNormal for 2d fields and a planar slice the vector normal to the field plane
+     * @return a field containing nodes and cells satisfying the inequality with subsets of simplices  cut by the inequality criterion
+     */
+    public static IrregularField splitField(RegularField in, LargeArray thresholdedVals, int veclen, float threshold, boolean above, float[] globalNormal)
     {
-        
         if (in.getNNodes() > Integer.MAX_VALUE / 8)
             return null;
-        
+        float[] normal = {0,0,1};
         HashMap<Long, NewNode> newNodes = new HashMap<>();
         ArrayList<NewCell> newCells = new ArrayList<>();
         PreservedNodes oldNodes = new PreservedNodes((int)in.getNNodes());
         
         int[] dims = in.getDims();
-        float[] normals  = {0, 0, 1};
         float[] fieldNormals = in.getTrueNSpace() > 0 ? null : in.getNormals().getData();
         int[] offsets = in.getCellNodeOffsets();
         int cellNNodes = offsets.length;
@@ -422,9 +426,11 @@ public class RegularFieldSplitter extends FieldSplitter
                         splitCell (dim, in.getTrueNSpace(), verts, vals, false, fieldNormals, newNodes, newCells, oldNodes);
                         break;
                     case WHOLE:
-                        if (in.getTrueNSpace() != 2)
-                            normals = Arrays.copyOfRange(fieldNormals, 3 * iInCell, 3 * iInCell + 3);
-                        newCells.add(new NewCell(QUAD, verts, new NewNode[4], normals, 0, oldNodes));
+                        if (globalNormal != null)
+                            normal = Arrays.copyOfRange(globalNormal, 0, 3);
+                        else if (in.getTrueNSpace() != 2)
+                            normal = Arrays.copyOfRange(fieldNormals, 3 * iInCell, 3 * iInCell + 3);
+                        newCells.add(new NewCell(QUAD, verts, new NewNode[4], normal, 0, oldNodes));
                         break;
                     }
                 }
@@ -475,6 +481,9 @@ public class RegularFieldSplitter extends FieldSplitter
         return createOutfield(in, newCells, newNodes, oldNodes);
     }
     
-    
+    public static IrregularField splitField(RegularField in, LargeArray thresholdedVals, int veclen, float threshold, boolean above)
+    {
+        return splitField(in, thresholdedVals, veclen, threshold, above, null);
+    }
 
 }

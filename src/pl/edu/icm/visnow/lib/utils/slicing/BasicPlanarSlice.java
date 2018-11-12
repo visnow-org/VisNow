@@ -48,6 +48,7 @@ import static org.apache.commons.math3.util.FastMath.sqrt;
 import pl.edu.icm.jscic.CellSet;
 import pl.edu.icm.jscic.RegularField;
 import pl.edu.icm.visnow.engine.core.ParameterChangeListener;
+import pl.edu.icm.visnow.geometries.interactiveGlyphs.GlyphGeometryParams;
 import pl.edu.icm.visnow.geometries.interactiveGlyphs.InteractiveGlyph;
 import static pl.edu.icm.visnow.geometries.interactiveGlyphs.InteractiveGlyph.GlyphType.PLANE;
 import pl.edu.icm.visnow.geometries.interactiveGlyphs.InteractiveGlyphGUI;
@@ -80,14 +81,17 @@ public class BasicPlanarSlice  extends Probe {
     protected IrregularField sliceAreaField = null;
     protected float time = 0;
     
-    protected int lastAxis = 2;
     protected FloatLargeArray coords;
     
     protected InteractiveGlyph       glyph       = new InteractiveGlyph(PLANE, false);
     protected InteractiveGlyphParams glyphParams = glyph.getParams();
     protected InteractiveGlyphGUI    glyphGUI    = glyph.getComputeUI();
-    protected float[]                center      = glyphParams.getCenter(); 
-    protected float[]                coeffs      = glyphParams.getW();
+    protected GlyphGeometryParams    glyphGeometryParams;
+    
+    protected float[]                center; 
+    protected float[]                coeffs;
+    
+    protected IrregularField  sliceField;
     
     protected float[] centerShiftBounds = new float[] {-1, 1};
     
@@ -97,9 +101,7 @@ public class BasicPlanarSlice  extends Probe {
     protected OpenBranchGroup probeGroup = new OpenBranchGroup();
     protected OpenBranchGroup probeParentGroup = new OpenBranchGroup();
     
-    protected boolean createFullGeometry = false;
     protected RenderingParams renderingParams;
-    protected IrregularField sliceField;
     
     public BasicPlanarSlice(PresentationParams presentationParams)
     {
@@ -113,7 +115,6 @@ public class BasicPlanarSlice  extends Probe {
             }
         });
         sliceGeometry = new IrregularFieldGeometry(presentationParams);
-        createFullGeometry = true;
         probeGroup.setName("probeGroup");
         probeParentGroup.setName("probeParentGroup");
         glyph.setName("probeGlyph");
@@ -128,16 +129,17 @@ public class BasicPlanarSlice  extends Probe {
 
     protected final void updateSlice()
     {
+        glyphGeometryParams = glyphParams.getGeometryParams();
+        center      = glyphGeometryParams.getCenter(); 
+        coeffs      = glyphGeometryParams.getW();
         if (inField instanceof IrregularField) 
-            sliceField = IrregularFieldSplitter.sliceField(
-                    irregularInField, 
-                    dirComponent(coords.getData(), glyphParams.getCenter(), glyphParams.getW()), 
-                    1, 0, glyphParams.getW());
+            sliceField = IrregularFieldSplitter.sliceField(irregularInField, 
+                         dirComponent(coords.getData(), glyphGeometryParams.getCenter(), glyphGeometryParams.getW()), 
+                         1, 0, glyphGeometryParams.getW());
         else  
-            sliceField = RegularFieldSplitter.sliceField(
-                    regularInField,  
-                    dirComponent(coords.getData(), glyphParams.getCenter(), glyphParams.getW()), 
-                    1, 0);
+            sliceField = RegularFieldSplitter.sliceField(regularInField,  
+                         dirComponent(coords.getData(), glyphGeometryParams.getCenter(), glyphGeometryParams.getW()), 
+                         1, 0, glyphGeometryParams.getW());
         sliceAreaField = clip(sliceField);
         if (sliceAreaField == null)
             return;
@@ -254,24 +256,24 @@ public class BasicPlanarSlice  extends Probe {
         return var;
     }
     
-    protected IrregularField clipOneDir(IrregularField sliceField, float[] center, float[] axis, float thr, boolean above)
+    protected IrregularField clipOneDir(IrregularField sliceField, float[] center, float[] axis, float thr, boolean above, float[] normal)
     {
         if (sliceField == null)
             return null;
         for (CellSet cellSet : sliceField.getCellSets())
             cellSet.generateDisplayData(sliceField.getCurrentCoords());
         FloatLargeArray isoComp = new FloatLargeArray(dirComponent(sliceField.getCurrentCoords().getData(), center, axis));
-        return IrregularFieldSplitter.splitField(sliceField, isoComp, 1,  thr, above);
+        return IrregularFieldSplitter.splitField(sliceField, isoComp, 1,  thr, above, normal);
     }
     
     protected IrregularField clip(IrregularField sliceField) 
     {
         if (sliceField == null)
             return null;
-        IrregularField tmp = clipOneDir(sliceField, glyphParams.getCenter(), glyphParams.getU(), glyphParams.getuRange()[1], false);
-        tmp =                clipOneDir(tmp,        glyphParams.getCenter(), glyphParams.getU(), glyphParams.getuRange()[0], true);
-        tmp =                clipOneDir(tmp,        glyphParams.getCenter(), glyphParams.getV(), glyphParams.getvRange()[1], false);
-        return               clipOneDir(tmp,        glyphParams.getCenter(), glyphParams.getV(), glyphParams.getvRange()[0], true);
+        IrregularField tmp = clipOneDir(sliceField, glyphGeometryParams.getCenter(), glyphGeometryParams.getU(), glyphGeometryParams.getuRange()[1], false, glyphGeometryParams.getW());
+        tmp =                clipOneDir(tmp,        glyphGeometryParams.getCenter(), glyphGeometryParams.getU(), glyphGeometryParams.getuRange()[0], true,  glyphGeometryParams.getW());
+        tmp =                clipOneDir(tmp,        glyphGeometryParams.getCenter(), glyphGeometryParams.getV(), glyphGeometryParams.getvRange()[1], false, glyphGeometryParams.getW());
+        return               clipOneDir(tmp,        glyphGeometryParams.getCenter(), glyphGeometryParams.getV(), glyphGeometryParams.getvRange()[0], true,  glyphGeometryParams.getW());
     }
         
     
@@ -301,7 +303,8 @@ public class BasicPlanarSlice  extends Probe {
             regularInField = null;
         }
         glyph.setField(inField);
-        glyph.getParams().setAxis(2);
+        glyph.getParams().setAxis(0);
+        updateSlice();
     }
     
     @Override
@@ -359,37 +362,37 @@ public class BasicPlanarSlice  extends Probe {
     
     public float[] getCoeffs()
     {
-        return glyphParams.getW();
+        return glyphGeometryParams.getW();
     }
 
     @Override
     public float[] getPlaneCenter()
     {
-        return glyphParams.getCenter();
+        return glyphGeometryParams.getCenter();
     }
     
     @Override
     public float[] getPlaneX()
     {
-        return glyphParams.getU();
+        return glyphGeometryParams.getU();
     }
 
     @Override
     public float[] getPlaneY()
     {
-        return glyphParams.getV();
+        return glyphGeometryParams.getV();
     }
     
     @Override
     public float getRX()
     {
-        return  .5f * (glyphParams.getuRange()[1] - glyphParams.getuRange()[0]);
+        return  .5f * (glyphGeometryParams.getuRange()[1] - glyphGeometryParams.getuRange()[0]);
     }
     
     @Override
     public float getRY()
     {
-        return .5f * (glyphParams.getvRange()[1] - glyphParams.getvRange()[0]);
+        return .5f * (glyphGeometryParams.getvRange()[1] - glyphGeometryParams.getvRange()[0]);
     }
     
     public float[] getCenterShiftBounds()

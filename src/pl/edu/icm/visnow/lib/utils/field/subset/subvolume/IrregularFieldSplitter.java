@@ -167,9 +167,9 @@ public class IrregularFieldSplitter extends FieldSplitter
     }
     
     private static IrregularField createOutfield(IrregularField in, 
-                                                HashMap<CellSet, ArrayList<NewCell>> newCellsInSets,
-                                                HashMap<Long, NewNode> newNodes, 
-                                                PreservedNodes oldNodes)
+                                                 HashMap<CellSet, ArrayList<NewCell>> newCellsInSets,
+                                                 HashMap<Long, NewNode> newNodes, 
+                                                 PreservedNodes oldNodes)
     {
         int[] retainedNodeIndices = oldNodes.getIndices();
         int nOldNodes = oldNodes.getnPreservedNodes();
@@ -238,9 +238,9 @@ public class IrregularFieldSplitter extends FieldSplitter
         return outField;
     }
     
-    public static IrregularField splitField(IrregularField in, LargeArray thresholdedVals, int veclen, float threshold, boolean above)
+    public static IrregularField splitField(IrregularField in, LargeArray thresholdedVals, int veclen, float threshold, boolean above, float[] normal)
     {
-        float[] cellNormals = {0, 0, 1};
+        float[] normalVector;
         HashMap<CellSet, ArrayList<NewCell>> newCellsInSets = new HashMap<>();
         HashMap<Long, NewNode> newNodes = new HashMap<>();
         PreservedNodes oldNodes = new PreservedNodes((int)in.getNNodes());
@@ -253,6 +253,7 @@ public class IrregularFieldSplitter extends FieldSplitter
                 if (cellArray == null || cellArray.getNCells() < 1)
                     continue;
                 CellType type = cellArray.getType();
+                int dim = type.getDim();
                 int cellNNodes = cellArray.getNCellNodes();
                 int[] nodes = cellArray.getNodes();
                 float[] normals = null;
@@ -270,22 +271,26 @@ public class IrregularFieldSplitter extends FieldSplitter
                         int iNode = verts[i] = nodes[cellNNodes * iInCell + i];
                         vals[i] = thrVals[iNode];
                     }
+                    if (normal != null && normal.length == 3)
+                        normalVector = Arrays.copyOfRange(normal, 0, 3);
+                    else if (trueNSpace < 2 && dim == 2 && normals != null && normals.length == 3 * cellArray.getNCells())
+                        normalVector = Arrays.copyOfRange(normals, 3 * iInCell, 3 * iInCell + 3);
+                    else 
+                        normalVector = new float[] {0, 0, 1};
                     switch (subset(type, vals))
                     {
                     case VOID:
                         break;
                     case NONTRIVIAL:
-                        splitCell(type, verts, thrVals, cellNormals, index, newNodes, newCellsInSet, oldNodes);
+                        splitCell(type, verts, thrVals, normalVector, index, newNodes, newCellsInSet, oldNodes);
                         break;
                     case WHOLE:
-                    if (trueNSpace < 2)
-                        cellNormals = Arrays.copyOfRange(normals, 3 * iInCell, 3 * iInCell + 3);
-                            newCellsInSet.add(new NewCell(type, verts, new NewNode[verts.length], cellNormals, index, oldNodes));
+                        newCellsInSet.add(new NewCell(type, verts, new NewNode[verts.length], normalVector, index, oldNodes));
                         break;
                     case TRIANGULATED:
                         int[][] tetsVerts = cell.triangulationVertices();
                         for (int[] tetVerts : tetsVerts) 
-                            newCellsInSet.add(new NewCell(TETRA, tetVerts, new NewNode[4], null, index, oldNodes));
+                            newCellsInSet.add(new NewCell(TETRA, tetVerts, new NewNode[4], normalVector, index, oldNodes));
                         break;
                     }
                 }
@@ -300,13 +305,17 @@ public class IrregularFieldSplitter extends FieldSplitter
         return createOutfield(in, newCellsInSets, newNodes, oldNodes);
     }
     
-    public static IrregularField sliceField(IrregularField in, float[] thresholdedVals, int veclen, float threshold, float[] cellNormals)
+    public static IrregularField splitField(IrregularField in, LargeArray thresholdedVals, int veclen, float threshold, boolean above)
+    {
+        return splitField(in, thresholdedVals, veclen, threshold, above, null);
+    }
+    
+    public static IrregularField sliceField(IrregularField in, float[] thresholdedVals, int veclen, float threshold, float[] normalVector)
     {
         HashMap<CellSet, ArrayList<NewCell>> newCellsInSets = new HashMap<>();
         HashMap<Long, NewNode> newNodes = new HashMap<>();
         PreservedNodes oldNodes = new PreservedNodes((int)in.getNNodes());
         float[] thrVals = computeThresholdingVals(in, thresholdedVals, veclen, threshold, true);
-        
         boolean emptyOut = true;
         for (CellSet cellSet : in.getCellSets()) {
             ArrayList<NewCell> newCellsInSet = new ArrayList<>();
@@ -331,7 +340,7 @@ public class IrregularFieldSplitter extends FieldSplitter
                     case VOID:
                         break;
                     case NONTRIVIAL:
-                        sliceCell(type, verts, thrVals, cellNormals, index, newNodes, newCellsInSet, oldNodes);
+                        sliceCell(type, verts, thrVals, normalVector, index, newNodes, newCellsInSet, oldNodes);
                         break;
                     }
                 }

@@ -83,14 +83,9 @@ public class GUI extends javax.swing.JPanel
         showAccumulatedToggle = new javax.swing.JToggleButton();
         filler1 = new javax.swing.Box.Filler(new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 32767));
         jPanel5 = new javax.swing.JPanel();
-        sliceAddButton = new javax.swing.JButton();
         sliceRemoveButton = new javax.swing.JButton();
         slicesClearButton = new javax.swing.JButton();
         addAreaButton = new javax.swing.JButton();
-        currentGraphTitleField = new javax.swing.JTextField();
-        jPanel3 = new javax.swing.JPanel();
-        jLabel5 = new javax.swing.JLabel();
-        fontSizeSlider = new javax.swing.JSlider();
         planeSlicesPanel = new javax.swing.JPanel();
         sliceBannersScaleSlider = new javax.swing.JSlider();
         positionCombo = new javax.swing.JComboBox<>();
@@ -112,6 +107,10 @@ public class GUI extends javax.swing.JPanel
         isolinesIntervalCombo = new pl.edu.icm.visnow.gui.widgets.IntervalCombo();
         jLabel4 = new javax.swing.JLabel();
         isolinesBox = new javax.swing.JCheckBox();
+        jPanel3 = new javax.swing.JPanel();
+        currentGraphTitleField = new javax.swing.JTextField();
+        jLabel5 = new javax.swing.JLabel();
+        fontSizeSlider = new javax.swing.JSlider();
 
         showAccumulatedToggle.setText("show accumulated slices"); // NOI18N
         showAccumulatedToggle.addActionListener(new java.awt.event.ActionListener()
@@ -125,27 +124,14 @@ public class GUI extends javax.swing.JPanel
         setLayout(new java.awt.GridBagLayout());
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 7;
+        gridBagConstraints.gridy = 8;
         gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
         gridBagConstraints.weighty = 1.0;
         add(filler1, gridBagConstraints);
 
         jPanel5.setLayout(new java.awt.GridBagLayout());
 
-        sliceAddButton.setText("add slice"); // NOI18N
-        sliceAddButton.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
-                sliceAddButtonActionPerformed(evt);
-            }
-        });
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        gridBagConstraints.weightx = 1.0;
-        jPanel5.add(sliceAddButton, gridBagConstraints);
-
-        sliceRemoveButton.setText("remove slice"); // NOI18N
+        sliceRemoveButton.setText("remove selected slice"); // NOI18N
         sliceRemoveButton.addActionListener(new java.awt.event.ActionListener()
         {
             public void actionPerformed(java.awt.event.ActionEvent evt)
@@ -183,55 +169,10 @@ public class GUI extends javax.swing.JPanel
             }
         });
         gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridwidth = 2;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         gridBagConstraints.weightx = 1.0;
         jPanel5.add(addAreaButton, gridBagConstraints);
-
-        currentGraphTitleField.setFont(new java.awt.Font("Dialog", 0, 14)); // NOI18N
-        currentGraphTitleField.setBorder(javax.swing.BorderFactory.createTitledBorder("current slice title"));
-        currentGraphTitleField.setMinimumSize(new java.awt.Dimension(10, 40));
-        currentGraphTitleField.setPreferredSize(new java.awt.Dimension(10, 45));
-        currentGraphTitleField.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
-                currentGraphTitleFieldActionPerformed(evt);
-            }
-        });
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 2;
-        gridBagConstraints.gridwidth = 2;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        gridBagConstraints.weightx = 1.0;
-        jPanel5.add(currentGraphTitleField, gridBagConstraints);
-
-        jLabel5.setText("font size"); // NOI18N
-        jPanel3.add(jLabel5);
-
-        fontSizeSlider.setFont(new java.awt.Font("Dialog", 0, 10)); // NOI18N
-        fontSizeSlider.setMajorTickSpacing(5);
-        fontSizeSlider.setMaximum(-30);
-        fontSizeSlider.setMinimum(-70);
-        fontSizeSlider.setPaintTicks(true);
-        fontSizeSlider.setValue(-50);
-        fontSizeSlider.setMinimumSize(new java.awt.Dimension(100, 30));
-        fontSizeSlider.setPreferredSize(new java.awt.Dimension(200, 30));
-        fontSizeSlider.addChangeListener(new javax.swing.event.ChangeListener()
-        {
-            public void stateChanged(javax.swing.event.ChangeEvent evt)
-            {
-                fontSizeSliderStateChanged(evt);
-            }
-        });
-        jPanel3.add(fontSizeSlider);
-
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 3;
-        gridBagConstraints.gridwidth = 2;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
-        jPanel5.add(jPanel3, gridBagConstraints);
 
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
@@ -329,7 +270,7 @@ public class GUI extends javax.swing.JPanel
 
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 5;
+        gridBagConstraints.gridy = 6;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         add(planeSlicesPanel, gridBagConstraints);
 
@@ -423,7 +364,7 @@ public class GUI extends javax.swing.JPanel
         });
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 2;
+        gridBagConstraints.gridy = 3;
         gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
         add(slicesResolutionSlider, gridBagConstraints);
 
@@ -437,7 +378,7 @@ public class GUI extends javax.swing.JPanel
         });
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 6;
+        gridBagConstraints.gridy = 7;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         add(timeSlider, gridBagConstraints);
 
@@ -469,23 +410,74 @@ public class GUI extends javax.swing.JPanel
 
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 4;
+        gridBagConstraints.gridy = 5;
         gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
         add(isolinePanel, gridBagConstraints);
 
         isolinesBox.setText("draw isolines for a component"); // NOI18N
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 3;
+        gridBagConstraints.gridy = 4;
         add(isolinesBox, gridBagConstraints);
+
+        jPanel3.setLayout(new java.awt.GridBagLayout());
+
+        currentGraphTitleField.setFont(new java.awt.Font("Dialog", 0, 14)); // NOI18N
+        currentGraphTitleField.setBorder(javax.swing.BorderFactory.createTitledBorder("current slice title"));
+        currentGraphTitleField.setMinimumSize(new java.awt.Dimension(10, 40));
+        currentGraphTitleField.setPreferredSize(new java.awt.Dimension(10, 45));
+        currentGraphTitleField.addActionListener(new java.awt.event.ActionListener()
+        {
+            public void actionPerformed(java.awt.event.ActionEvent evt)
+            {
+                currentGraphTitleFieldActionPerformed(evt);
+            }
+        });
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 0;
+        gridBagConstraints.gridwidth = 2;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        gridBagConstraints.weightx = 1.0;
+        jPanel3.add(currentGraphTitleField, gridBagConstraints);
+
+        jLabel5.setText("font size"); // NOI18N
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 1;
+        gridBagConstraints.insets = new java.awt.Insets(0, 8, 0, 0);
+        jPanel3.add(jLabel5, gridBagConstraints);
+
+        fontSizeSlider.setFont(new java.awt.Font("Dialog", 0, 10)); // NOI18N
+        fontSizeSlider.setMajorTickSpacing(5);
+        fontSizeSlider.setMaximum(-30);
+        fontSizeSlider.setMinimum(-70);
+        fontSizeSlider.setPaintTicks(true);
+        fontSizeSlider.setValue(-50);
+        fontSizeSlider.setMinimumSize(new java.awt.Dimension(100, 30));
+        fontSizeSlider.setPreferredSize(new java.awt.Dimension(200, 30));
+        fontSizeSlider.addChangeListener(new javax.swing.event.ChangeListener()
+        {
+            public void stateChanged(javax.swing.event.ChangeEvent evt)
+            {
+                fontSizeSliderStateChanged(evt);
+            }
+        });
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 1;
+        gridBagConstraints.gridy = 1;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        gridBagConstraints.insets = new java.awt.Insets(2, 15, 2, 0);
+        jPanel3.add(fontSizeSlider, gridBagConstraints);
+
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 2;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
+        add(jPanel3, gridBagConstraints);
     }// </editor-fold>//GEN-END:initComponents
 
     
-    private void sliceAddButtonActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_sliceAddButtonActionPerformed
-    {//GEN-HEADEREND:event_sliceAddButtonActionPerformed
-        parameters.set(ADD_SLICE, true);
-    }//GEN-LAST:event_sliceAddButtonActionPerformed
-
     private void slicesClearButtonActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_slicesClearButtonActionPerformed
     {//GEN-HEADEREND:event_slicesClearButtonActionPerformed
         parameters.set(CLEAR_SLICES, true);
@@ -626,7 +618,7 @@ public class GUI extends javax.swing.JPanel
 
     public void enableAddGraph(boolean enable)
     {
-        sliceAddButton.setEnabled(enable);
+        addAreaButton.setEnabled(enable);
     }
     
     public void setComponentFeature(ComponentFeature isoFeature)
@@ -694,7 +686,6 @@ public class GUI extends javax.swing.JPanel
     private javax.swing.JRadioButton pointerLinesButton;
     private javax.swing.JComboBox<String> positionCombo;
     private javax.swing.JToggleButton showAccumulatedToggle;
-    private javax.swing.JButton sliceAddButton;
     private javax.swing.JSlider sliceBannersScaleSlider;
     private javax.swing.JRadioButton sliceNumbersButton;
     private javax.swing.JButton sliceRemoveButton;

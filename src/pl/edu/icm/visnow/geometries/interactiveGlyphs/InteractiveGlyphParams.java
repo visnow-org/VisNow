@@ -75,6 +75,8 @@ public class InteractiveGlyphParams
     public static final int Z_AXIS_VIS  = 1 << 15;
     public static final int RADIUS_VIS  = 1 << 16;
     public static final int VOLUME_VIS  = 1 << 17;
+    public static final float[][] LIGHT_COLORS = {{0,  1,  1},   {1,  0,  1},   {1,  1,  0}};
+    public static final float[][] DARK_COLORS  = {{0,.6f,.6f}, {.6f,  0,.6f}, {.6f,.6f,  0}};
     
     protected InteractiveGlyph glyph;
     protected InteractiveGlyphGUI gui;
@@ -83,14 +85,12 @@ public class InteractiveGlyphParams
     protected String radiusSliderTitle = "glyph radius";
     
     protected FloatLargeArray coords;
-    public static final float[][] LIGHT_COLORS = {{0,  1,  1},   {1,  0,  1},   {1,  1,  0}};
-    public static final float[][] DARK_COLORS  = {{0,.6f,.6f}, {.6f,  0,.6f}, {.6f,.6f,  0}};
     protected float[][] currentColors = LIGHT_COLORS;
     
     protected boolean active = true;
 
     protected int     dimension = 3;
-    protected int     axis      = 2;
+    protected int     axis      = 0;
     
     protected float[] fieldCenter = {0, 0, 0};  // center of local coords system
     protected float[] center      = {0, 0, 0};  // rotation center of the glyph
@@ -104,8 +104,8 @@ public class InteractiveGlyphParams
     protected float[] uOld        = {1, 0, 0}; 
     protected float   shiftU      = 0;          // current center shift in the u direction
     protected float   shiftUOld   = 0;
-    protected float[] uMinMax     = {0, 0};     // extreme values of the u coordinate of the field nodes
-    protected float[] uMinMaxOld  = {0, 0};
+    protected float[] uMinMax     = {-1, 1};     // extreme values of the u coordinate of the field nodes
+    protected float[] uMinMaxOld  = {-1, 1};
     protected float[] uRange      = {-1, 1};    // u range of the selected box
     protected float[] uRangeOld   = {-1, 1};
     
@@ -113,8 +113,8 @@ public class InteractiveGlyphParams
     protected float[] vOld        = {0, 1, 0}; 
     protected float   shiftV      = 0;
     protected float   shiftVOld   = 0;
-    protected float[] vMinMax     = {0, 0};
-    protected float[] vMinMaxOld  = {0, 0};
+    protected float[] vMinMax     = {-1, 1};
+    protected float[] vMinMaxOld  = {-1, 1};
     protected float[] vRange      = {-1, 1};
     protected float[] vRangeOld   = {-1, 1};
     
@@ -122,8 +122,8 @@ public class InteractiveGlyphParams
     protected float[] wOld        = {0, 0, 1};
     protected float   shiftW      = 0;
     protected float   shiftWOld   = 0;
-    protected float[] wMinMax     = {0, 0};
-    protected float[] wMinMaxOld   = {0, 0};
+    protected float[] wMinMax     = {-1, 1};
+    protected float[] wMinMaxOld  = {-1, 1};
     protected float[] wRange      = {-1, 1};
     protected float[] wRangeOld   = {-1, 1};
     
@@ -354,16 +354,13 @@ public class InteractiveGlyphParams
             Arrays.fill(dir[i], 0);
         }
         if (dimension == 3)
-            for (int i = 0; i < 3; i++) { 
-                dir[i][(i + axis) % 3] = 1;
-                baseDir[i][(i + axis) % 3] = 1;
-            }
+            for (int i = 0; i < 3; i++)  
+                dir[i][(i + axis) % 3] = baseDir[i][(i + axis) % 3] = 1;
         else
-            for (int i = 0; i < 2; i++) { 
-                dir[i][(i + axis) % 2] = 1;
-                baseDir[i][(i + axis) % 2] = 1;
-            }
+            for (int i = 0; i < 2; i++) 
+                dir[i][(i + axis) % 2] = baseDir[i][(i + axis) % 2] = 1;
         storeReper();
+        checkEssentialChange();
         updateAxesExtents();
         glyph.update();
         fireParameterChanged("glyph");
@@ -708,5 +705,13 @@ public class InteractiveGlyphParams
                 listener.parameterChanged(parameter);
         essentialChange = false;
     }
-
+    
+    public GlyphGeometryParams getGeometryParams()
+    {
+        return new GlyphGeometryParams(center, 
+                                       u, shiftU, uMinMax, uRange, 
+                                       v, shiftV, vMinMax, vRange, 
+                                       w, shiftW, wMinMax, wRange, 
+                                       radius, glyphScale);
+    }
 }
