@@ -120,8 +120,6 @@ public class GUI extends JPanel
             public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt) {
                 runButton1UserChangeAction(evt);
             }
-            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt) {
-            }
         });
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
