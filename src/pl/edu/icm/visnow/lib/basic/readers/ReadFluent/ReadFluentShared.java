@@ -51,6 +51,7 @@ public class ReadFluentShared
     static final ParameterName<Boolean> SHOW = new ParameterName("Show");
     static final ParameterName<Float> SCALE = new ParameterName("Scale");
     static final ParameterName<Boolean> CELL_TO_NODE = new ParameterName("Cell to node");
+    static final ParameterName<Boolean> MERGE_CELL_SETS = new ParameterName("Merge cell sets");
     static final ParameterName<Boolean> DROP_CELL_DATA = new ParameterName("Drop cell data");
     static final ParameterName<Boolean> DROP_CONSTANT_DATA = new ParameterName("Drop constant data");
     

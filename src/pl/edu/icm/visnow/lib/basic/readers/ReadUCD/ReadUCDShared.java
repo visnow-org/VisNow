@@ -15,6 +15,8 @@ public class ReadUCDShared {
     static final ParameterName<Boolean> INDICES = new ParameterName("indices");
     static final ParameterName<Integer> INPUT_SOURCE = new ParameterName("input source");
     static final ParameterName<Boolean> CELL_TO_NODE = new ParameterName("Cell to node");
+    static final ParameterName<Boolean> MERGE_CELL_SETS = new ParameterName("Merge cell sets");
     static final ParameterName<Boolean> DROP_CELL_DATA = new ParameterName("Drop cell data");
     
 }
+

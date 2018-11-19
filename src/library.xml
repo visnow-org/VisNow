@@ -66,6 +66,7 @@
         <core package="pl.edu.icm.visnow.lib.basic.filters.Boundaries"/>
         <core package="pl.edu.icm.visnow.lib.basic.filters.ConvexHull"/>
         <core package="pl.edu.icm.visnow.lib.basic.filters.GeometricCrop"/>
+        <core package="pl.edu.icm.visnow.lib.basic.filters.MergeCellSets"/>
     </folder>
     <folder name="data filters" autohelpfile="pl.edu.icm.visnow.lib.basic.filters.help_folder_data.html" autosort="yes">
         <core package="pl.edu.icm.visnow.lib.basic.filters.ComponentCalculator"/>
@@ -102,13 +103,10 @@
         <core package="pl.edu.icm.visnow.lib.basic.mappers.LineSlice"/>
         <core package="pl.edu.icm.visnow.lib.basic.mappers.ConnectedComponents"/>
         <core package="pl.edu.icm.visnow.lib.basic.mappers.VolumeRenderer"/>
-        <core package="pl.edu.icm.visnow.lib.basic.mappers.PlanarSlice"/>
         <core package="pl.edu.icm.visnow.lib.basic.mappers.RegularFieldSlice"/>
         <core package="pl.edu.icm.visnow.lib.basic.mappers.InterpolatedSlice"/>
-        <core package="pl.edu.icm.visnow.lib.basic.mappers.Streamlines"/>
         <core package="pl.edu.icm.visnow.lib.basic.mappers.VectorFieldDisplacement"/>
         <core package="pl.edu.icm.visnow.lib.basic.mappers.ObjectFlow"/>
-        <core package="pl.edu.icm.visnow.lib.basic.mappers.AnimatedStream"/>
         <core package="pl.edu.icm.visnow.lib.basic.mappers.ScaleCells"/>
         <core package="pl.edu.icm.visnow.lib.basic.mappers.CellCenters"/>
         <core package="pl.edu.icm.visnow.lib.basic.mappers.Trajectories"/>
@@ -154,3 +152,7 @@
         <core package="pl.edu.icm.visnow.lib.basic.mappers.Skeletonizer"/>
     </folder>
 </library>
+
+
+
+
