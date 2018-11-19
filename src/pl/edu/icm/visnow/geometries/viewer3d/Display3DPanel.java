@@ -374,7 +374,7 @@ public class Display3DPanel
 
 //        logger.debug("getting config");
         GraphicsConfigTemplate3D template = new GraphicsConfigTemplate3D();
-        template.setStereo(GraphicsConfigTemplate3D.REQUIRED);
+        template.setStereo(GraphicsConfigTemplate3D.UNNECESSARY);
         GraphicsConfiguration gcfg = GraphicsEnvironment.getLocalGraphicsEnvironment().getDefaultScreenDevice().getBestConfiguration(template);
         if (gcfg == null) {
             template.setStereo(GraphicsConfigTemplate3D.PREFERRED);
@@ -1541,12 +1541,11 @@ public class Display3DPanel
                 int stdEffectiveHeight = effectiveHeight;
                 effectiveWidth = offScreenCanvas.getWidth();
                 effectiveHeight = offScreenCanvas.getHeight();
-                J3DGraphics2D vGraphics = super.getGraphics2D();
+                J3DGraphics2D vGraphics = getGraphics2D();
                 vGraphics.setFont(new Font("sans-serif", Font.PLAIN, 10));
                 vGraphics.setColor(Color.YELLOW);
                 offScreenLocToWin = new LocalToWindow(objScene, offScreenCanvas);
                 offScreenLocToWin.update();
-                //fireProjectionChanged(new ProjectionEvent(this, offScreenLocToWin));
                 draw2D(vGraphics, offScreenLocToWin, effectiveWidth, effectiveHeight);
                 vGraphics.flush(false);
                 effectiveWidth = stdEffectiveWidth;

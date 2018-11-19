@@ -49,6 +49,7 @@ import java.awt.GraphicsConfigTemplate;
 import java.awt.GraphicsConfiguration;
 import java.awt.GraphicsDevice;
 import java.awt.GraphicsEnvironment;
+import java.awt.Point;
 import java.awt.Rectangle;
 import java.awt.Window;
 import java.awt.event.ComponentEvent;
@@ -948,6 +949,19 @@ public class JCanvas3D extends JPanel implements AncestorListener {
             for (int i = 0; i < changeListenerList.size(); i++) {
                 changeListenerList.get(i).stateChanged(e);
             }
+        }
+        
+//        @Override
+//        public Point getLocationOnScreen() {
+//            if(lwCanvas == null || !lwCanvas.isShowing())
+//                return super.getLocationOnScreen();
+//            
+//            return lwCanvas.getLocationOnScreen();
+//        }
+        
+        @Override
+        public boolean isOffScreen() {
+            return false;
         }
         
     }

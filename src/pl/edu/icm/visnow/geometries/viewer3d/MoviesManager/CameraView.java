@@ -96,7 +96,7 @@ public class CameraView
             getDefaultScreenDevice().
             getBestConfiguration(gconfigTempl);
 
-        canvas = new WrappedCanvas3D(gconfig)
+        canvas = new Canvas3D(gconfig)
         {
             @Override
             public void postRender()

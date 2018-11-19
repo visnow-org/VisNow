@@ -69,7 +69,7 @@ class CameraView
         GraphicsConfiguration gconfig
             = GraphicsEnvironment.getLocalGraphicsEnvironment().getDefaultScreenDevice().getBestConfiguration(gconfigTempl);
 
-        canvas = new WrappedCanvas3D(gconfig);
+        canvas = new Canvas3D(gconfig);
 
         view = new View();
 

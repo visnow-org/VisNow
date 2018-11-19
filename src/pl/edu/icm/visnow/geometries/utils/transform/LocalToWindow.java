@@ -38,15 +38,11 @@ package pl.edu.icm.visnow.geometries.utils.transform;
  */
 import java.awt.Dimension;
 import java.awt.Point;
-import java.lang.reflect.InvocationTargetException;
-import java.util.logging.Level;
-import java.util.logging.Logger;
 import javax.media.j3d.Canvas3D;
 import javax.media.j3d.Node;
 import javax.media.j3d.RestrictedAccessException;
 import javax.media.j3d.Transform3D;
 import javax.media.j3d.View;
-import javax.swing.SwingUtilities;
 import javax.vecmath.Point2d;
 import javax.vecmath.Point3d;
 import javax.vecmath.Vector3d;
@@ -141,7 +137,7 @@ public class LocalToWindow
                             System.out.println("canvas secret yet");
                             return;
                         }
-                        
+
                         localToImagePlate.mul(vworldToImagePlate, localToVworld);
                         imagePlateToLocal.invert(localToImagePlate);
                         canvas.getCenterEyeInImagePlate(eyePos);
@@ -159,10 +155,8 @@ public class LocalToWindow
                         metersPerPixelY = physicalScreenHeight / (double) screenSize.height;
                     }
             }
-        });
-        
-        
-                
+        },
+       if !this.canvas.isOffScreen());
     }
 
     /**
@@ -186,8 +180,9 @@ public class LocalToWindow
      */
     public float transformPt(Point3d localPt, Point2d windowPt)
     {
-        if (windowPt == null || localPt == null || canvasScr == null || screenPt == null || screenSize == null || imagePlatePt == null || localToImagePlate == null)
+        if (windowPt == null || localPt == null || canvasScr == null || screenPt == null || screenSize == null || imagePlatePt == null || localToImagePlate == null) {
             return 1.0f;
+        }
 
         localToImagePlate.transform(localPt, imagePlatePt);
         double zScale = 1.0; // default, used for PARALELL_PROJECTION
