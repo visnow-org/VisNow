@@ -68,4 +68,5 @@ public class FieldStatsShared
     public static final ParameterName<long[][]> META_DERIV_HISTOGRAM = new ParameterName("META derivHistogram");
     public static final ParameterName<double[][]> META_THR_HISTOGRAM = new ParameterName("META thrHistogram");
     public static final ParameterName<Boolean> META_IS_REGULAR_FIELD = new ParameterName("META is regular field");
+    public static final ParameterName<Boolean> META_IS_HAS_MASK_OR_IS_TIME_DEPENDENT = new ParameterName("META field has a mask or is time dependent");
 }
