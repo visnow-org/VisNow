@@ -355,6 +355,100 @@ public class FloodFill
         }
     }
     
+    /**
+     * fills a connected component of a 1D, 2D or 3D area with the value fillVal using flood fill algorithm
+     * @param fillVal value >= 0 that will be set to the elements of the out array in filled component
+     * @param region boolean array with the region to be processed filled by <code>true</code> margins of the width 1 
+     * along the boundaries of the array must be filled by <code>false</code>, otherwise unpredictable behavior can occur
+     * @param start array of indices of the initial flood fill points 
+     * @param recomputeStart 
+     * @param dims dimensions of the original box
+     * @param neighbors array of offsets from a given point in <code>region</code> to its neighbors
+     * @param out modifiable array, all points in the component found will be set to fillVal. 
+     * It has to be initialized by -1 before calling a sequence of fill method calls
+     * @param elongations
+     */
+    public static void fill(byte fillVal, byte[] region, int[] start, boolean recomputeStart, 
+                            int[] dims, int[] neighbors, byte[] out, 
+                            int[][] counts, float[][] elongations)
+    {
+        boolean isCount = counts != null && counts.length >= 1 && counts[0] != null;
+        boolean isElongation = elongations != null && elongations.length >= 1 && elongations[0] != null;
+        FastIntQueue queue = new FastIntQueue();
+        int[] s = start;
+        if (recomputeStart)
+        {
+            s = new int[start.length];
+            for (int i = 0; i < start.length; i++) {
+                int k = start[i];
+                int l = k / dims[0];
+                switch (dims.length) {
+                case 1:
+                    s[i] = k + 1;
+                    break;
+                case 2:
+                    s[i] = (dims[0] + 2) * (l + 1) + k % dims[0] + 1;
+                    break;
+                case 3:
+                    int m = l / dims[1];
+                    s[i] = ((dims[1] + 2) * (m + 1) + l % dims[1] + 1) * (dims[0] + 2) + k % dims[0] + 1;
+                }
+            }
+        }
+        int elongation = 0, count = 1;
+        int step = 0;
+        int layerStep = 1;
+        queue.init(s);
+        while (!queue.isEmpty())
+        {
+            if (step == layerStep && isElongation) {
+                elongation += 1;
+                layerStep = queue.setStepMark();
+                step = 0;
+            }
+            int k = queue.get();
+            step += 1;
+            for (int i = 0; i < neighbors.length; i++) {
+                int j = k + neighbors[i];
+                if (region[j] != 0 && out[j] < 0){
+                    out[j] = fillVal;
+                    queue.insert(j);
+                    count += 1;
+                }
+            }
+        }
+        if (isCount) {
+            if (fillVal == counts[0].length) {
+                int[] tCounts = new int[2 * counts[0].length];
+                System.arraycopy(counts[0], 0, tCounts, 0, counts.length);
+                counts[0] = tCounts;
+            }
+            counts[0][fillVal] = count;
+        }
+        if (isElongation) {
+            if (fillVal == elongations[0].length) {
+                float[] tElongs = new float[2 * elongations[0].length];
+                System.arraycopy(elongations[0], 0, tElongs, 0, elongations[0].length);
+                elongations[0] = tElongs;
+            }
+            float el = (float) elongation;
+            elongations[0][fillVal] = el * (float) Math.sqrt(el / count);
+        }
+    }
+    
+    public static void fill(byte fillVal, byte[] region, int[] start, boolean recomputeStart, 
+                            int[] dims, int[] neighbors, byte[] out)
+    {
+        fill(fillVal, region, start, recomputeStart, dims, neighbors, out, null, null);
+    }
+    
+    public static void fill(byte fillVal, byte[] region, int[] start, boolean recomputeStart, 
+                            int[] dims, int[] neighbors, byte[] out, 
+                            int[][] counts)
+    {
+        fill(fillVal, region, start, recomputeStart, dims, neighbors, out, counts, null);
+    }
+
     public static int[] restoreResultDimensions(int[] dims, int[] xOut)
     {
         int nOut = 1;

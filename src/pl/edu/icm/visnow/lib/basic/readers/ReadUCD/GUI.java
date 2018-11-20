@@ -105,6 +105,7 @@ public class GUI extends javax.swing.JPanel
         fileNameField = new pl.edu.icm.visnow.gui.swingwrappers.TextField();
         cellToNodeBox = new javax.swing.JCheckBox();
         dropCellDataBox = new javax.swing.JCheckBox();
+        mergeCellSetsCB = new javax.swing.JCheckBox();
 
         setBorder(javax.swing.BorderFactory.createTitledBorder(""));
         setMinimumSize(new java.awt.Dimension(180, 500));
@@ -150,7 +151,7 @@ public class GUI extends javax.swing.JPanel
 
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 8;
+        gridBagConstraints.gridy = 9;
         gridBagConstraints.gridwidth = 3;
         gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
         gridBagConstraints.weightx = 1.0;
@@ -204,12 +205,12 @@ public class GUI extends javax.swing.JPanel
 
         fileNameField.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener()
         {
-            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
-            {
-            }
             public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
             {
                 fileNameFieldUserAction(evt);
+            }
+            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            {
             }
         });
         fileNameField.addFocusListener(new java.awt.event.FocusAdapter()
@@ -255,10 +256,25 @@ public class GUI extends javax.swing.JPanel
         });
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 7;
+        gridBagConstraints.gridy = 8;
         gridBagConstraints.gridwidth = 3;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         add(dropCellDataBox, gridBagConstraints);
+
+        mergeCellSetsCB.setSelected(true);
+        mergeCellSetsCB.setText("merge cell sets");
+        mergeCellSetsCB.addActionListener(new java.awt.event.ActionListener()
+        {
+            public void actionPerformed(java.awt.event.ActionEvent evt)
+            {
+                mergeCellSetsCBActionPerformed(evt);
+            }
+        });
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 7;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        add(mergeCellSetsCB, gridBagConstraints);
     }// </editor-fold>//GEN-END:initComponents
 
     private void selectButtonActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_selectButtonActionPerformed
@@ -310,6 +326,13 @@ public class GUI extends javax.swing.JPanel
         parameters.setParameterActive(true);
     }//GEN-LAST:event_dropCellDataBoxActionPerformed
 
+    private void mergeCellSetsCBActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_mergeCellSetsCBActionPerformed
+    {//GEN-HEADEREND:event_mergeCellSetsCBActionPerformed
+        parameters.setParameterActive(false);
+        parameters.set(MERGE_CELL_SETS, mergeCellSetsCB.isSelected());
+        parameters.setParameterActive(true);
+    }//GEN-LAST:event_mergeCellSetsCBActionPerformed
+
 
     public void setFieldDescription(String s)
     {
@@ -326,6 +349,7 @@ public class GUI extends javax.swing.JPanel
     private javax.swing.JCheckBox indicesBox;
     private javax.swing.JScrollPane jScrollPane1;
     private javax.swing.JCheckBox materialAsSetsCheckBox;
+    private javax.swing.JCheckBox mergeCellSetsCB;
     private javax.swing.JLabel moduleLabel;
     private javax.swing.JButton selectButton;
     private javax.swing.JRadioButton urlButton;

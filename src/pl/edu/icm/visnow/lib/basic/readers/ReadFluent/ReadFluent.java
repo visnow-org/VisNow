@@ -38,18 +38,18 @@
 //</editor-fold>
 package pl.edu.icm.visnow.lib.basic.readers.ReadFluent;
 
-import java.util.ArrayList;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
 import pl.edu.icm.jscic.CellSet;
 import pl.edu.icm.jscic.cells.Cell;
 import pl.edu.icm.jscic.cells.CellType;
-import pl.edu.icm.jscic.IrregularField;
 import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.jscic.dataarrays.DataArrayType;
 import pl.edu.icm.visnow.engine.core.OutputEgg;
 import pl.edu.icm.visnow.engine.core.Parameter;
 import pl.edu.icm.visnow.engine.core.ParameterChangeListener;
 import pl.edu.icm.visnow.engine.core.Parameters;
+import pl.edu.icm.visnow.geometries.parameters.PresentationParams;
+import pl.edu.icm.visnow.geometries.parameters.RenderingParams;
 import pl.edu.icm.visnow.gui.events.FloatValueModificationEvent;
 import pl.edu.icm.visnow.gui.events.FloatValueModificationListener;
 import pl.edu.icm.visnow.lib.templates.visualization.modules.OutFieldVisualizationModule;
@@ -59,6 +59,7 @@ import static pl.edu.icm.visnow.lib.basic.readers.ReadFluent.ReadFluentShared.*;
 import static pl.edu.icm.visnow.lib.utils.field.CellToNode.*;
 import pl.edu.icm.visnow.lib.utils.field.GeometricOrientation;
 import pl.edu.icm.visnow.lib.utils.field.VectorComponentCombiner;
+import static pl.edu.icm.visnow.lib.utils.field.MergeIrregularField.mergeCellSet;
 
 /**
  * @author Bartosz Borucki (babor@icm.edu.pl) Warsaw University,
@@ -109,6 +110,7 @@ public class ReadFluent extends OutFieldVisualizationModule
             new Parameter<>(SCALE, 1.0f),
             new Parameter<>(CELL_TO_NODE, true),
             new Parameter<>(DROP_CELL_DATA, true),
+            new Parameter<>(MERGE_CELL_SETS, true),
             new Parameter<>(DROP_CONSTANT_DATA, true),
         };
     }
@@ -172,12 +174,6 @@ public class ReadFluent extends OutFieldVisualizationModule
                 
                 VectorComponentCombiner.combineVectors(outIrregularField);
                 
-                if (parameters.get(CELL_TO_NODE)) {
-                    IrregularField transientField = outIrregularField.cloneShallow();
-                    convertCellDataToNodeData(parameters.get(DROP_CELL_DATA), outIrregularField, transientField);
-                    outIrregularField = transientField;
-                }
-
                 if (parameters.get(DROP_CONSTANT_DATA)) {
                     for (int i = outIrregularField.getNComponents() - 1; i >= 0; i--) {
                         DataArray component = outIrregularField.getComponent(i);
@@ -194,6 +190,12 @@ public class ReadFluent extends OutFieldVisualizationModule
                         }
                     }
                 }
+                
+                if (parameters.get(CELL_TO_NODE)) 
+                    outIrregularField = convertCellDataToNodeData(parameters.get(DROP_CELL_DATA), outIrregularField);
+                
+                if (parameters.get(MERGE_CELL_SETS))
+                    outIrregularField = mergeCellSet(outIrregularField);
 
                 if (outIrregularField.getNComponents() == 0) {
                     outIrregularField.addComponent(DataArray.createConstant(DataArrayType.FIELD_DATA_BYTE, outIrregularField.getNNodes(), 0, "dummy"));
@@ -213,6 +215,9 @@ public class ReadFluent extends OutFieldVisualizationModule
             if (p.get(SHOW)) {
                 outField = outIrregularField;
                 prepareOutputGeometry();
+                renderingParams.setShadingMode(RenderingParams.FLAT_SHADED);
+                for (PresentationParams csParams : presentationParams.getChildrenParams()) 
+                    csParams.getRenderingParams().setShadingMode(RenderingParams.FLAT_SHADED);
                 show();
             } else {
                 outField = null;

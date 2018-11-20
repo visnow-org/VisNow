@@ -67,8 +67,18 @@ public class AnisotropicWeightedAverageCompute extends AbstractAnisotropicWeight
 
     private int anisotropyVlen;
 
+
+    public AnisotropicWeightedAverageCompute()
+    {
+    }
+
     private ProgressAgent progressAgent;
 
+    public static RegularField computeStatic(RegularField inField, RegularField anisotropyField, AnisotropicDenoisingParams params, ProgressAgent progressAgent)
+    {
+        return new AnisotropicWeightedAverageCompute().compute(inField, anisotropyField, params, progressAgent);
+    }
+    
     @Override
     public synchronized RegularField compute(RegularField inField, RegularField anisotropyField, AnisotropicDenoisingParams params)
     {
@@ -298,6 +308,5 @@ public class AnisotropicWeightedAverageCompute extends AbstractAnisotropicWeight
                         break;
                 }
         }
-
     }
 }
