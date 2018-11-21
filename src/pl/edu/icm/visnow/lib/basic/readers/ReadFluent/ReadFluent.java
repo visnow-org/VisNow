@@ -171,8 +171,10 @@ public class ReadFluent extends OutFieldVisualizationModule
             if (outIrregularField != null) {
                 
                 GeometricOrientation.recomputeOrientations(outIrregularField);
+                this.setProgress(0.72f);
                 
                 VectorComponentCombiner.combineVectors(outIrregularField);
+                this.setProgress(0.76f);
                 
                 if (parameters.get(DROP_CONSTANT_DATA)) {
                     for (int i = outIrregularField.getNComponents() - 1; i >= 0; i--) {
@@ -193,9 +195,11 @@ public class ReadFluent extends OutFieldVisualizationModule
                 
                 if (parameters.get(CELL_TO_NODE)) 
                     outIrregularField = convertCellDataToNodeData(parameters.get(DROP_CELL_DATA), outIrregularField);
+                this.setProgress(0.82f);
                 
                 if (parameters.get(MERGE_CELL_SETS))
                     outIrregularField = mergeCellSet(outIrregularField);
+                this.setProgress(0.88f);
 
                 if (outIrregularField.getNComponents() == 0) {
                     outIrregularField.addComponent(DataArray.createConstant(DataArrayType.FIELD_DATA_BYTE, outIrregularField.getNNodes(), 0, "dummy"));
@@ -207,7 +211,7 @@ public class ReadFluent extends OutFieldVisualizationModule
             } 
         }
         
-        this.setProgress(0.90f);
+        this.setProgress(0.95f);
         iTask = 3;
         if(outIrregularField != null) {        
             computeUI.setFieldDescription(outIrregularField.description());
