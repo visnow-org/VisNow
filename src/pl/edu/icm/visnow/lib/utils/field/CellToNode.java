@@ -61,15 +61,6 @@ public class CellToNode
     {
         HashMap<String, ArrayList<CellSet>> datas = new HashMap<>();
         
-        int[] cellDataOffsets = new int[inField.getNCellSets()];
-        int off = 0;
-        for (int i = 0; i < inField.getNCellSets(); i++) {
-            cellDataOffsets[i] = off;
-            CellSet cs = inField.getCellSet(i);
-            if (cs.getComponent(0) != null) 
-                off += cs.getComponent(0).getNElements();
-        }
-        
         for (CellSet cs : inField.getCellSets()) 
             dataArrayLoop:        
             for (DataArray inDA : cs.getComponents()) {
@@ -100,20 +91,20 @@ public class CellToNode
             java.util.Arrays.fill(counts, 0);
             java.util.Arrays.fill(outD, 0.f);
             for (CellSet cs : datas.get(daName)) {
-                
-                int offset = 0;
-                for (int i = 0; i < inField.getNCellSets(); i++) 
-                    if (cs == inField.getCellSet(i))
-                        offset = cellDataOffsets[i];
-                
                 int badInd = 0;
                 float[] inD = cs.getComponent(daName).getRawFloatArray().getData();
                 for (CellArray ca : cs.getCellArrays()) {
-                    if (ca == null)
+                    if (ca == null || ca.getDataIndices() == null || ca.getDataIndices().length == 0)
                         continue;
+                   
                     int nv = ca.getNCellNodes();
                     int[] nodes = ca.getNodes();
                     int[] indices = ca.getDataIndices();
+                    int offset = Integer.MAX_VALUE;
+                    for (int i = 0; i < indices.length; i++)
+                        if (indices[i] < offset)
+                            offset = indices[i];
+                    
                     for (int i = 0; i < ca.getNCells(); i++) {
                         int iin = vlen * (indices[i] - offset);                      // cell data for i-th cell start at iin
 //                        int iin = vlen * indices[i];                      // cell data for i-th cell start at iin

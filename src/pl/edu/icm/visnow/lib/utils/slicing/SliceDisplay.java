@@ -430,6 +430,8 @@ public class SliceDisplay extends ProbeDisplay
         int[] buffer = ColorMapper.mapArraysToInt(imData0, vlen0, imData1, vlen1, imDataTr, vlenTr, mask,
                                                   dataMappingParams, VisNow.availableProcessors(), null);
         int[] t = new int[imDims[0]];
+        if (buffer ==  null)
+            return null;
         for (int i = 0; i < imDims[1] / 2; i++) {                 //image inversion in y coordinate                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       
             System.arraycopy(buffer,                   i * imDims[0], 
                              t,                                    0, imDims[0]);
@@ -498,43 +500,13 @@ public class SliceDisplay extends ProbeDisplay
     
     public void draw(J3DGraphics2D gr, LocalToWindow ltw, int width, int height, float scale,String title)
     {
-        this.height = height;
-        this.width  = width;
-        gr.setColor(bgr);
-        gr.setTransform(new AffineTransform());
-        int w = (int)(scale * sliceImage.getWidth());
-        int h = (int)(scale * sliceImage.getHeight());
-        gr.setStroke(new BasicStroke(2));
-        gr.setColor(selected ? Color.RED : new Color(.6f, .6f, .8f));
-        int ix = screenHandle[0] + probeOffset[0];
-        int iy = screenHandle[1] - probeOffset[1];
-        imageC = new float[] {ix, iy - h};
-        imageD = new float[] {(float)w / sliceImage.getWidth(), (float)h / sliceImage.getHeight()};
-        gr.drawLine(ix, iy, screenHandle[0], screenHandle[1]);
-        AffineTransform tr = gr.getTransform();
-        gr.translate(ix, iy);
-        gr.drawImage(sliceImage, 0, - h, w, h, null);
-        ixmin = ix; ixmax = ix + w; 
-        iymin = iy - h; iymax = iy;
-        gr.setStroke(new BasicStroke(2));
-        gr.setColor(Color.RED);
-        gr.drawLine(-2, -2, w + 2, 2);
-        gr.setColor(Color.BLUE);
-        gr.drawLine(-2, 2, -2, -h - 2);
-        gr.setStroke(new BasicStroke(.5f));
-        gr.setColor(Color.RED);
-        gr.drawLine(-2, -h - 2, w + 2, -h - 2);
-        gr.setColor(Color.BLUE);
-        gr.drawLine(w + 2, 2, w + 2, -h - 2);
-        gr.setTransform(tr);
-        showTooltip(gr);
     }
     
     public void showTooltip(J3DGraphics2D gr)
     {
         if (!pointInside(tooltipIx, tooltipIy))
             return;
-        int ix = tooltipIx, iy = tooltipIy;
+        int ix = tooltipIx - screenX, iy = screenY;
         int[] ic = imageCoords(ix, iy);
         FieldPosition fp = sliceImageInterpolationData[ic[1] * sliceImage.getWidth() + ic[0]];
         if (fp == null)
@@ -598,53 +570,9 @@ public class SliceDisplay extends ProbeDisplay
     }
 
     @Override
-    public void drawOnMargin(J3DGraphics2D gr, LocalToWindow ltw, int width, int height, 
+    public void drawOnMargin(J3DGraphics2D gr, LocalToWindow ltw, int w, int h, 
                              float scale, int index, int ix, int iy, String title)
     {
-        int w = (int)(scale * sliceImage.getWidth());
-        int h = (int)(scale * sliceImage.getHeight());
-        gr.setFont(new java.awt.Font("Dialog", 0, (int)(height * titleFontSize)));
-        gr.setColor(isDark(bgr) ? Color.LIGHT_GRAY : Color.DARK_GRAY);
-        gr.setStroke(new BasicStroke(2));
-        if (title != null && !title.isEmpty())
-            gr.drawString(title, ix, iy + height * titleFontSize);
-        gr.setColor(selected ? Color.RED : new Color(.6f, .6f, .8f));
-        if (pointerLine)
-            switch (probesPosition) {
-            case TOP:
-                gr.drawLine(ix + w / 2, iy, screenHandle[0], screenHandle[1]);
-                break;
-            case BOTTOM:
-                gr.drawLine(ix + w / 2, iy - h - 2, screenHandle[0], screenHandle[1]);
-                break;
-            case LEFT:
-                gr.drawLine(ix + w, iy - h / 2, screenHandle[0], screenHandle[1]);
-                break;
-            case RIGHT:
-                gr.drawLine(ix, iy - h / 2, screenHandle[0], screenHandle[1]);
-                break;
-            }
-        else {
-            gr.setFont(new Font(Font.DIALOG, Font.BOLD, 16));
-            gr.drawString(""+index, ix, iy+18);
-            gr.drawString(""+index, screenHandle[0], screenHandle[1]);
-        }
-        gr.setColor(Color.WHITE);
-        gr.drawImage(sliceImage, ix, iy - h, w, h, null);
-        imageC = new float[] {ix, iy - h};
-        imageD = new float[] {(float)w / sliceImage.getWidth(), (float)h / sliceImage.getHeight()};
-        ixmin = ix; ixmax = ix + w; 
-        iymin = iy - h; iymax = iy;
-        gr.setStroke(new BasicStroke(2));
-        gr.setColor(Color.RED);
-        gr.drawLine(ix - 2, iy + 2, ix + w + 2, iy + 2);
-        gr.setColor(Color.BLUE);
-        gr.drawLine(ix - 2, iy + 2, ix - 2, iy - h - 2);
-        gr.setStroke(new BasicStroke(.5f));
-        gr.setColor(Color.RED);
-        gr.drawLine(ix - 2, iy - h - 2, ix + w + 2, iy - h - 2);
-        gr.setColor(Color.BLUE);
-        gr.drawLine(ix + w + 2, iy + 2, ix + w + 2, iy - h - 2);
     }
 
     public void setResolution(int resolution)
@@ -659,11 +587,72 @@ public class SliceDisplay extends ProbeDisplay
     {
         return sliceGroup;
     }
+    
+    public void draw(J3DGraphics2D gr, LocalToWindow ltw, 
+                     int x, int y, int w, int h, 
+                     int fontSize, String index)
+    {
+        if (sliceImage == null)
+            return;
+        screenX = x;
+        screenY = y;
+        screenW = w;
+        screenH = h;
+        gr.setFont(new java.awt.Font("Dialog", 0, fontSize));
+        gr.setColor(isDark(bgr) ? Color.LIGHT_GRAY : Color.DARK_GRAY);
+        gr.setStroke(new BasicStroke(2));
+        if (title != null && !title.isEmpty())
+            gr.drawString(title, x, y + fontSize);
+        gr.setColor(selected ? Color.RED : new Color(.6f, .6f, .8f));
+        if (pointerLine)
+            switch (probesPosition) {
+            case TOP:
+                gr.drawLine(x + w / 2, y, screenHandle[0], screenHandle[1]);
+                break;
+            case BOTTOM:
+                gr.drawLine(x + w / 2, y - h - 2, screenHandle[0], screenHandle[1]);
+                break;
+            case LEFT:
+            case AT_POINT:
+                gr.drawLine(x + w, y - h / 2, screenHandle[0], screenHandle[1]);
+                break;
+            case RIGHT:
+                gr.drawLine(x, y - h / 2, screenHandle[0], screenHandle[1]);
+                break;
+            }
+        else {
+            gr.setFont(new Font(Font.DIALOG, Font.BOLD, (int)(1.4 * fontSize)));
+            gr.drawString(index, x, y+18);
+            gr.drawString(index, screenHandle[0], screenHandle[1]);
+        }
+        gr.setColor(Color.WHITE);
+        gr.drawImage(sliceImage, x, y - h, w, h, null);
+        imageC = new float[] {x, y - h};
+        imageD = new float[] {(float)w / sliceImage.getWidth(), (float)h / sliceImage.getHeight()};
+        ixmin = x; ixmax = x + w; 
+        iymin = x - h; iymax = y;
+        gr.setStroke(new BasicStroke(2));
+        gr.setColor(Color.RED);
+        gr.drawLine(x - 2, y + 2, x + w + 2, y + 2);
+        gr.setColor(Color.BLUE);
+        gr.drawLine(x - 2, y + 2, x - 2, y - h - 2);
+        gr.setStroke(new BasicStroke(.5f));
+        gr.setColor(Color.RED);
+        gr.drawLine(x - 2, y - h - 2, x + w + 2, y - h - 2);
+        gr.setColor(Color.BLUE);
+        gr.drawLine(x + w + 2, y + 2, x + w + 2, y - h - 2);
+        showTooltip(gr);
+    }
 
     @Override
-    public void draw(J3DGraphics2D gr, LocalToWindow ltw, int width, int height, String title)
+    public void draw(J3DGraphics2D gr, LocalToWindow ltw, int width, int height, String title) {
+        throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
+    }
+
+    @Override
+    public void draw(J3DGraphics2D gr, LocalToWindow ltw, int x, int y, int width, int height, int fontSize, String title, int index) 
     {
-        draw(gr, ltw, width, height, 1, title);
     }
     
+
 }

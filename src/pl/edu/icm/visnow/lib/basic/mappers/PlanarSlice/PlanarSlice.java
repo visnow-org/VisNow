@@ -73,6 +73,8 @@ import pl.edu.icm.visnow.lib.gui.ComponentBasedUI.ComponentFeature;
 import pl.edu.icm.visnow.lib.utils.probeInterfaces.ProbeDisplay.Position;
 import static pl.edu.icm.visnow.lib.utils.probeInterfaces.ProbeDisplay.Position.*;
 import static pl.edu.icm.visnow.geometries.interactiveGlyphs.InteractiveGlyphParams.*;
+import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.render.RenderEvent;
+import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.render.RenderEventListener;
 import pl.edu.icm.visnow.lib.types.VNIrregularField;
 import pl.edu.icm.visnow.lib.utils.events.MouseRestingEvent;
 import pl.edu.icm.visnow.lib.utils.events.MouseRestingListener;
@@ -324,6 +326,7 @@ public class PlanarSlice extends OutFieldVisualizationModule
         };
         
         parameters.addParameterChangelistener(parameterListener);
+        
         SwingInstancer.swingRunAndWait(new Runnable()
         {
             @Override
@@ -353,7 +356,7 @@ public class PlanarSlice extends OutFieldVisualizationModule
             new Parameter<>(ORDER_SLICES, false),
             new Parameter<>(SHOW_SLICES, false),
             new Parameter<>(SLICE_RESOLUTION, 300),
-            new Parameter<>(SLICE_BANNERS_SCALE, 1.f),
+            new Parameter<>(SLICE_BANNERS_SCALE, .2f),
             new Parameter<>(SLICE_POSITION, RIGHT),
             new Parameter<>(POINTER_LINE, true),
             new Parameter<>(TIME, 0.f),
@@ -378,7 +381,7 @@ public class PlanarSlice extends OutFieldVisualizationModule
             parameters.set(SHOW_SLICES, false);
             parameters.set(SLICE_POSITION, RIGHT);
             parameters.set(SLICE_RESOLUTION, 300);
-            parameters.set(SLICE_BANNERS_SCALE, 1.f);
+            parameters.set(SLICE_BANNERS_SCALE, .2f);
             parameters.set(POINTER_LINE, true);
             parameters.set(TIME, 0.f);
             parameters.set(TITLE_SIZE, .02f);
@@ -493,6 +496,8 @@ public class PlanarSlice extends OutFieldVisualizationModule
                 if (inField instanceof IrregularField)
                     for (CellSet cs : ((IrregularField)inField).getCellSets()) 
                         cs.addGeometryData(inField.getCoords(0));
+                if (geometricProbe != null)
+                    geometricProbe.clearChangeListeners();
                 currentProbe = geometricProbe = new BasicPlanarSlice(presentationParams);
                 geometricProbe.setInData(inField, dataMappingParams);
                 geometricProbeGlyph = geometricProbe.getGlyph();
@@ -518,6 +523,13 @@ public class PlanarSlice extends OutFieldVisualizationModule
                 fieldGeometry = irregularFieldGeometry;
 
                 dataMappingParams = ui.getPresentationGUI().getDataMappingGUI().getDataMappingParams();
+                dataMappingParams.addRenderEventListener(new RenderEventListener() {
+                    @Override
+                    public void renderExtentChanged(RenderEvent e) {
+                        refreshDisplay();
+                    }
+                });
+                
                 if (indexProbe != null)
                     indexProbe.setDataMappingParams(dataMappingParams);
                 slicesDisplay.setDataMappingParams(dataMappingParams);

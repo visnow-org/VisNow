@@ -39,7 +39,6 @@
 
 package pl.edu.icm.visnow.lib.utils.slicing;
 
-import java.util.Collections;
 import javax.media.j3d.J3DGraphics2D;
 import pl.edu.icm.jscic.Field;
 import pl.edu.icm.jscic.IrregularField;
@@ -180,7 +179,7 @@ public class MultiSliceDisplay extends MultiDisplay
         return interpolatedSliceField;
     }
     
-    protected float slice2DScale = 1;
+    protected float slice2DScale = .2f;
     protected int[] slice2DOffset = {30, 60};
 
     public void setSlice2DResolution(int resolution)
@@ -221,45 +220,35 @@ public class MultiSliceDisplay extends MultiDisplay
         windowWidth = width;
         windowHeight = height;
         int fontSize = (int)(relativeFontHeight * height);
-        int wtot = 0, htot = 0;
-        int n = displays.size();
-        for (ProbeDisplay probeDisplay : displays) {
-            int[] sDims = ((SliceDisplay)probeDisplay).getImageDims();
-            wtot += sDims[0];
-            htot += sDims[1];
-        }
-        float sw = (width - (n + 1) * 10f) / wtot;
-        float sh = (height - (n + 1) * 10f) / htot;
-        float s0 = Math.min(sh, sw);
-        if (s0 > 1)
-            s0 = 1;
-        s0 *= slice2DScale;
         ltw.update();
-        int ix = 10, iy = 10 + fontSize, index = 0;
+        int ix = 10, iy = 10 + fontSize;
+        int index = 0;
         for (ProbeDisplay probeDisplay : displays) {
             SliceDisplay slice = (SliceDisplay)probeDisplay;
             slice.updateScreenCoords(ltw);
             int[] sDims = slice.getImageDims();
-            int w = (int)(s0 * sDims[0]);
-            int h = (int)(s0 * sDims[1]);
+            float s = slice2DScale * (float)Math.sqrt((double)(width * height) / (sDims[0] * sDims[1]));
+            int w = (int)(s * sDims[0]);
+            int h = (int)(s * sDims[1]);
             switch (probesPosition) {
             case AT_POINT:
-                slice.draw(gr, ltw, (int)(Math.sqrt(s0) * width), (int)(Math.sqrt(s0) * height), s0, slice.getTitle()); 
+                int[] point = slice.getScreenHandle();
+                slice.draw(gr, ltw, point[0], point[1], w, h, fontSize, String.format(" %d ", index)); 
                 break;
             case RIGHT:
-                slice.drawOnMargin(gr, ltw, width, height, s0, index, width - w - 10, iy + h, slice.getTitle());
+                slice.draw(gr, ltw, windowWidth - w - 10, iy + h, w, h, fontSize, String.format(" %d ", index));
                 iy += h + 10 + fontSize;
                 break;
             case LEFT:
-                slice.drawOnMargin(gr, ltw, width, height, s0, index,             10, iy + h, slice.getTitle());
+                slice.draw(gr, ltw, 10, iy + h, w, h, fontSize, String.format(" %d ", index));
                 iy += h + 10 + fontSize;
                 break;
             case BOTTOM:
-                slice.drawOnMargin(gr, ltw, width, height, s0, index, ix, (int)(height - 1.5 * fontSize), slice.getTitle());
+                slice.draw(gr, ltw, ix, (int)(height - 1.5 * fontSize), w, h, fontSize, String.format(" %d ", index));
                 ix += w + 10;
                 break;
             case TOP:
-                slice.drawOnMargin(gr, ltw, width, height, s0, index, ix, h + 10, slice.getTitle());
+                slice.draw(gr, ltw, ix, h + 10, w, h, fontSize, String.format(" %d ", index));
                 ix += w + 10;
                 break;
             }

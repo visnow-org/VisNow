@@ -106,6 +106,7 @@
       <SubComponents>
         <Component class="javax.swing.JSlider" name="sliceBannersScaleSlider">
           <Properties>
+            <Property name="value" type="int" value="20"/>
             <Property name="border" type="javax.swing.border.Border" editor="org.netbeans.modules.form.editors2.BorderEditor">
               <Border info="org.netbeans.modules.form.compat2.border.TitledBorderInfo">
                 <TitledBorder title="slice banners scale"/>

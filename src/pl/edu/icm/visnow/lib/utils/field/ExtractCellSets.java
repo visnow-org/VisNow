@@ -98,6 +98,8 @@ public class ExtractCellSets
         for (CellSet s : in.getCellSets())
             if (s.isSelected()) {
                 CellSet outS = new CellSet(s.getName());
+                for (DataArray component : s.getComponents()) 
+                    outS.addComponent(component.cloneShallow());
                 for (CellArray a : s.getCellArrays())
                     if (a != null) {
                         int[] nodes = a.getNodes();
