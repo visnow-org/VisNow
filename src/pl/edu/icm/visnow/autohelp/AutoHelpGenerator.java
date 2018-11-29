@@ -274,7 +274,7 @@ public class AutoHelpGenerator
             String targetDir = srcDir + File.separator +
                 AUTOHELP_ROOT + File.separator +
                 AUTOHELP_MODULES_DIR + File.separator +
-                module + File.separator +
+                data.get("module.name") + File.separator +
                 "resources";
 
             String helpFileResourcesSrc = srcDir + File.separator + module.replace('.', File.separatorChar) + File.separator + HELP_PACKAGE;
@@ -365,7 +365,7 @@ public class AutoHelpGenerator
             String location = srcDir + File.separator +
                 AUTOHELP_ROOT + File.separator +
                 AUTOHELP_MODULES_DIR + File.separator +
-                module + File.separator +
+                data.get("module.name") + File.separator +
                 "module.html";
             writeOutput(out, location);
         } catch (Exception ex) {
