@@ -59,6 +59,8 @@ import pl.edu.icm.jscic.dataarrays.DataArrayType;
  */
 public class FieldSplitter
 {
+    public static final int SLICE_VOID = -2;
+    public static final int SLICE_NONTRIVIAL = -1;
     protected enum Subset {VOID, NONTRIVIAL, TRIANGULATED, WHOLE};
     
     public static class PreservedNodes 
@@ -212,19 +214,20 @@ public class FieldSplitter
   
     protected static Subset slice(CellType type, float[] vals)
     {
-        boolean allOver = true, isStrictlyOver = false;
+        int strictlyOver = 0, strictlyUnder = 0;
         for (int i = 0; i < vals.length; i++) {
             if (vals[i] < 0)
-                allOver = false;
+                strictlyUnder += 1;
             if (vals[i] > 0)
-                isStrictlyOver = true;
+                strictlyOver += 1;
         }
-        if (!allOver && isStrictlyOver) 
+        if (strictlyOver > 0 && strictlyUnder > 0)                    // cell is cut
             return Subset.NONTRIVIAL;
-        else
-            return Subset.VOID;
+        if (strictlyOver + strictlyUnder <= vals.length - type.getDim()) {  // some face can be part of the slice 
+            return Subset.NONTRIVIAL;
+        }
+        return Subset.VOID;
     }
-  
         
     protected static FloatLargeArray interpolateCoords(Field in, int nOutNodes, int[] retainedNodeIndices, HashMap<Long, NewNode> newNodes)
     {
@@ -246,6 +249,8 @@ public class FieldSplitter
     
     protected static Cell outputCell(NewCell cell, FloatLargeArray coords)
     {
+        if (cell.verts.length != cell.type.getNVertices())
+            return null;
         CellType type = cell.type;
         int[] origVerts = cell.verts;
         int[] finalVerts = Arrays.copyOf(origVerts, origVerts.length);

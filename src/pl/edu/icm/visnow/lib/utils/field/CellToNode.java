@@ -74,7 +74,7 @@ public class CellToNode
                          datas.get(cDaN).add(cs);
                          continue dataArrayLoop;         //compatible cell data array found in some cell set
                      }
-                     cDaN = cDaN + "_";
+                     cDaN += "_";
                  } // no data compatible with inDA found
                  ArrayList<CellSet> newV = new ArrayList<>();
                  newV.add(cs);

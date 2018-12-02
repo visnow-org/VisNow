@@ -42,19 +42,15 @@ package pl.edu.icm.visnow.geometries.gui;
 import java.awt.BorderLayout;
 import java.awt.Component;
 import java.awt.Dimension;
-import java.awt.event.ComponentAdapter;
-import java.awt.event.ComponentEvent;
 import javax.media.j3d.LineAttributes;
 import javax.media.j3d.PolygonAttributes;
 import javax.swing.DefaultComboBoxModel;
 import javax.swing.DefaultListCellRenderer;
 import javax.swing.Icon;
 import javax.swing.ImageIcon;
-import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JList;
 import javax.swing.ListCellRenderer;
-import javax.swing.WindowConstants;
 import javax.swing.plaf.basic.BasicComboPopup;
 import javax.vecmath.Color3f;
 import org.apache.log4j.Logger;
@@ -183,6 +179,8 @@ public class RenderingGUI extends javax.swing.JPanel
            lineCombo.setModel(new javax.swing.DefaultComboBoxModel(new String[] { "no lines", "lines" }));
            pointCombo.setModel(new javax.swing.DefaultComboBoxModel(new String[] { "no points", "points" }));
         }
+        imageBox.setVisible(renderingRegularField);
+        outlineBox.setVisible(!renderingRegularField);
         faceButton.setInit(new String[]{"<html>all<p>faces</html>", 
                                         "<html>front<p>faces</html>", 
                                         "<html>back<p>faces</html>"}, 
@@ -356,6 +354,8 @@ public class RenderingGUI extends javax.swing.JPanel
            lineCombo.setModel(new javax.swing.DefaultComboBoxModel(new String[] { "no edges", "line cells", "all edges" }));
            pointCombo.setModel(new javax.swing.DefaultComboBoxModel(new String[] { "no nodes", "point cells", "all nodes" }));
         }
+        imageBox.setVisible(renderingRegularField);
+        outlineBox.setVisible(!renderingRegularField);
         setCellDim(dim);
         
         setRegularField3D(rf && dim ==3);
@@ -387,6 +387,7 @@ public class RenderingGUI extends javax.swing.JPanel
         displayContentPanel = new javax.swing.JPanel();
         surfaceBox = new javax.swing.JCheckBox();
         imageBox = new javax.swing.JCheckBox();
+        outlineBox = new javax.swing.JCheckBox();
         lineCombo = new javax.swing.JComboBox();
         boxBox = new javax.swing.JCheckBox();
         pointCombo = new javax.swing.JComboBox();
@@ -427,7 +428,7 @@ public class RenderingGUI extends javax.swing.JPanel
 
         displayContentPanel.setBorder(javax.swing.BorderFactory.createTitledBorder("show"));
         displayContentPanel.setName(""); // NOI18N
-        displayContentPanel.setLayout(new java.awt.GridLayout(3, 2));
+        displayContentPanel.setLayout(new java.awt.GridBagLayout());
 
         surfaceBox.setSelected(true);
         surfaceBox.setText("surfaces"); // NOI18N
@@ -440,7 +441,10 @@ public class RenderingGUI extends javax.swing.JPanel
                 surfaceBoxActionPerformed(evt);
             }
         });
-        displayContentPanel.add(surfaceBox);
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        gridBagConstraints.weightx = 1.0;
+        displayContentPanel.add(surfaceBox, gridBagConstraints);
 
         imageBox.setText("image");
         imageBox.setToolTipText("show image (if present) in 2D view");
@@ -452,7 +456,24 @@ public class RenderingGUI extends javax.swing.JPanel
                 imageBoxActionPerformed(evt);
             }
         });
-        displayContentPanel.add(imageBox);
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 1;
+        gridBagConstraints.gridy = 0;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        gridBagConstraints.weightx = 0.9;
+        displayContentPanel.add(imageBox, gridBagConstraints);
+
+        outlineBox.setText("outline");
+        outlineBox.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                outlineBoxActionPerformed(evt);
+            }
+        });
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 1;
+        gridBagConstraints.gridy = 0;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        displayContentPanel.add(outlineBox, gridBagConstraints);
 
         lineCombo.setModel(new javax.swing.DefaultComboBoxModel(new String[] { "no edges", "line cells", "all edges" }));
         lineCombo.setSelectedIndex(1);
@@ -461,7 +482,11 @@ public class RenderingGUI extends javax.swing.JPanel
                 lineComboItemStateChanged(evt);
             }
         });
-        displayContentPanel.add(lineCombo);
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 1;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        displayContentPanel.add(lineCombo, gridBagConstraints);
 
         boxBox.setText("box");
         boxBox.setToolTipText("show geometry outline (if geometry present)");
@@ -473,7 +498,11 @@ public class RenderingGUI extends javax.swing.JPanel
                 boxBoxActionPerformed(evt);
             }
         });
-        displayContentPanel.add(boxBox);
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 1;
+        gridBagConstraints.gridy = 1;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        displayContentPanel.add(boxBox, gridBagConstraints);
 
         pointCombo.setModel(new javax.swing.DefaultComboBoxModel(new String[] { "no nodes", "point cells", "all nodes" }));
         pointCombo.setSelectedIndex(1);
@@ -482,7 +511,11 @@ public class RenderingGUI extends javax.swing.JPanel
                 pointComboItemStateChanged(evt);
             }
         });
-        displayContentPanel.add(pointCombo);
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 2;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        displayContentPanel.add(pointCombo, gridBagConstraints);
 
         resetButton.setText("reset");
         resetButton.setMaximumSize(new java.awt.Dimension(67, 24));
@@ -494,7 +527,11 @@ public class RenderingGUI extends javax.swing.JPanel
                 resetButtonActionPerformed(evt);
             }
         });
-        displayContentPanel.add(resetButton);
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 1;
+        gridBagConstraints.gridy = 2;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        displayContentPanel.add(resetButton, gridBagConstraints);
 
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
@@ -771,6 +808,13 @@ public class RenderingGUI extends javax.swing.JPanel
     private void setGeometryMode()
     {
         int mode = 0;
+        if (outlineBox.isSelected()) {
+            mode |= RenderingParams.EDGES;
+            renderingParams.setMinEdgeDihedral(10);
+            renderingParams.setDisplayMode(mode);
+            updateActiveControls();
+            return;
+        }
         if (surfaceBox.isSelected())
             mode |= RenderingParams.SURFACE;
         switch ((String)lineCombo.getSelectedItem()) {
@@ -953,6 +997,16 @@ public class RenderingGUI extends javax.swing.JPanel
         setGeometryMode();
     }//GEN-LAST:event_pointComboItemStateChanged
 
+    private void outlineBoxActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_outlineBoxActionPerformed
+        if (outlineBox.isSelected()) {
+            featSlider.setValue(10);
+            surfaceBox.setSelected(false);
+            lineCombo.setSelectedIndex(2);
+        }
+        setGeometryMode();
+        updateActiveControls();
+    }//GEN-LAST:event_outlineBoxActionPerformed
+
     // Variables declaration - do not modify//GEN-BEGIN:variables
     protected javax.swing.JCheckBox boxBox;
     protected javax.swing.ButtonGroup buttonGroup1;
@@ -974,6 +1028,7 @@ public class RenderingGUI extends javax.swing.JPanel
     protected pl.edu.icm.visnow.gui.widgets.ExtendedSlider lineWidthSlider;
     protected javax.swing.JPanel maskPanel;
     protected javax.swing.JRadioButton omitMaskedNodesBox;
+    protected javax.swing.JCheckBox outlineBox;
     protected javax.swing.JComboBox pointCombo;
     protected pl.edu.icm.visnow.geometries.gui.RegularField3DMapPanel regularField3DMapPanel;
     protected javax.swing.JButton resetButton;

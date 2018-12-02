@@ -55,6 +55,8 @@ import pl.edu.icm.visnow.engine.core.Parameter;
 import pl.edu.icm.visnow.engine.core.ParameterChangeListener;
 import pl.edu.icm.visnow.engine.core.Parameters;
 import pl.edu.icm.visnow.engine.core.ProgressAgent;
+import pl.edu.icm.visnow.geometries.parameters.PresentationParams;
+import pl.edu.icm.visnow.geometries.parameters.RenderingParams;
 import pl.edu.icm.visnow.lib.types.VNRegularField;
 import pl.edu.icm.visnow.lib.utils.SwingInstancer;
 import pl.edu.icm.visnow.lib.basic.readers.ReadVisNowField.utils.FieldIOSchema;
@@ -225,6 +227,11 @@ public class ReadVisNowField extends OutFieldVisualizationModule
                 setOutputValue("irregularOutField", new VNIrregularField((outIrregularField)));
             }
             prepareOutputGeometry();
+            if (outField instanceof IrregularField) {
+                renderingParams.setShadingMode(RenderingParams.FLAT_SHADED);
+                for (PresentationParams csParams : presentationParams.getChildrenParams()) 
+                    csParams.getRenderingParams().setShadingMode(RenderingParams.FLAT_SHADED);
+            }
             show();
         }
 

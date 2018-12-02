@@ -166,6 +166,7 @@ public class PlanarSlice extends OutFieldVisualizationModule
             if (name == null)
                 return;
             fromParams = true;
+            boolean noOutfield = outField == null;
             switch (name) {
             case ADD_SLICE_AREA_STRING:
                 probeField = currentProbe.getSliceAreaField();
@@ -279,6 +280,9 @@ public class PlanarSlice extends OutFieldVisualizationModule
                 slicesDisplay.setTitleFontSize(parameters.get(TITLE_SIZE));
             default:
             }
+            outField = probeField = currentProbe.getSliceAreaField();
+            if (noOutfield && outField != null)
+                prepareOutputGeometry();
             computeUI.enableRemoveGraph(pickedSlice != null);
         }
     };

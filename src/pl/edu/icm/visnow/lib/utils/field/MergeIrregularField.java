@@ -280,7 +280,7 @@ public class MergeIrregularField
                         mergedcellSet1Components[j] = true;
                     }
                     else
-                        cellSet1ComponentNames[j] = cellSet1ComponentNames[j] + "_";
+                        cellSet1ComponentNames[j] += "_";
                     continue cellSet0ComponentLoop;
                 }
             }

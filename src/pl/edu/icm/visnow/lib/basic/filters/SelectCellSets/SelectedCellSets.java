@@ -37,6 +37,7 @@
  exception statement from your version.
  */
 //</editor-fold>
+
 package pl.edu.icm.visnow.lib.basic.filters.SelectCellSets;
 
 
@@ -53,7 +54,6 @@ import pl.edu.icm.visnow.geometries.parameters.PresentationParams;
 import pl.edu.icm.visnow.geometries.parameters.RenderingParams;
 import pl.edu.icm.visnow.lib.templates.visualization.modules.OutFieldVisualizationModule;
 import pl.edu.icm.visnow.lib.utils.SwingInstancer;
-import pl.edu.icm.visnow.lib.utils.numeric.splines.SplineUtils;
 
 import static pl.edu.icm.visnow.gui.widgets.RunButton.RunState.*;
 import static pl.edu.icm.visnow.lib.basic.filters.SelectCellSets.SelectedCellSetsShared.*;
@@ -80,9 +80,7 @@ public class SelectedCellSets extends OutFieldVisualizationModule
     private int runQueue = 0;
     
     private GUI gui = new GUI();
-    
-    private SplineUtils spUtil = null;
-
+   
     public SelectedCellSets()
     {
         parameters.addParameterChangelistener(new ParameterChangeListener() {

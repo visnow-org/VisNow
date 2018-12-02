@@ -40,7 +40,6 @@
 package pl.edu.icm.visnow.lib.utils.field.subset.subvolume;
 
 import java.util.EnumMap;
-import org.bouncycastle.util.Arrays;
 import pl.edu.icm.jscic.cells.CellType;
 import static pl.edu.icm.jscic.cells.CellType.*;
 import pl.edu.icm.visnow.lib.utils.field.subset.subvolume.FieldSplitter.NewCell;
@@ -363,7 +362,7 @@ public class SimplexSubCell
     {
         CellType simplexType = SIMPLEX_TYPE[simplexVerts.length - 1];
         
-        switch (FieldSplitter.subset(simplexType, vals)) {
+        switch (FieldSplitter.slice(simplexType, vals)) {
         case VOID:
             return null;
         case WHOLE:    

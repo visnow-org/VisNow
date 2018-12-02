@@ -42,6 +42,7 @@ package pl.edu.icm.visnow.lib.utils.field.subset.subvolume;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.HashMap;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
 import pl.edu.icm.jlargearrays.LargeArray;
@@ -118,12 +119,14 @@ public class IrregularFieldSplitter extends FieldSplitter
             float[] tVals = new float[tVerts.length];
             for (int j = 0; j < tVals.length; j++) 
                 tVals[j] = vals[tVerts[j]];
-            Subset type = subset(cellType, tVals);
+            Subset type = slice(cellType, tVals);
             switch (type) {
                 case VOID:
                     break;
                 case NONTRIVIAL:
                     NewCell subCell = SimplexSubCell.sliceSimplex(tVerts, tVals, index, cellNormals, oldNodes);
+                    if (subCell == null)
+                        break;
                     NewNode[] newVerts = subCell.newVerts;
                     for (int j = 0; j < newVerts.length; j++)
                         if (newVerts[j] != null) {
@@ -188,44 +191,40 @@ public class IrregularFieldSplitter extends FieldSplitter
         for (CellSet cellSet : in.getCellSets()) {
             CellSet outCellSet = new CellSet(cellSet.getName());
             
+            ArrayList<Cell> cellsInSet = new  ArrayList<>();
+            for (NewCell newCell : newCellsInSets.get(cellSet))
+                cellsInSet.add(outputCell(newCell, outCoords));
+            Collections.sort(cellsInSet);
             int[] nOutCells = new int[Cell.getNProperCellTypes()];
             int[] iOutCells = new int[Cell.getNProperCellTypes()];
-            int[] iOutNodes = new int[Cell.getNProperCellTypes()];
             int[][] outNodes = new int[Cell.getNProperCellTypes()][];
             byte[][] orientations = new byte[Cell.getNProperCellTypes()][];
             int[][] dataIndices = new int[Cell.getNProperCellTypes()][];
-            
-            for (NewCell newCell : newCellsInSets.get(cellSet))
-                nOutCells[newCell.type.getValue()] += 1;
-
-            boolean dataPresent = false;
-            if (cellSet.getComponents() != null && !cellSet.getComponents().isEmpty()) {
-                dataPresent = true;
-                for (DataArray component : cellSet.getComponents()) 
-                    outCellSet.addComponent(component.cloneShallow());
+            for (int i = 0; i < cellsInSet.size(); i++) {
+                Cell newCell = cellsInSet.get(i);
+                if (i == 0 || !newCell.equalsIgnoreOrientation(cellsInSet.get(i - 1)))
+                    nOutCells[newCell.getType().getValue()] += 1;
             }
+            
             
             for (int i = 0; i < Cell.getNProperCellTypes(); i++) 
                 if (nOutCells[i] != 0) {
                     int nOutCellNodes = CellType.getType(i).getNVertices();
                     outNodes[i] = new int[nOutCells[i] * nOutCellNodes];
                     orientations[i] = new byte[nOutCells[i]];
-                    if (dataPresent)
-                        dataIndices[i] = new int[nOutCells[i]];
-                    iOutCells[i] = iOutNodes[i] = 0;
+                    iOutCells[i] = 0;
                 }
 
-            for (NewCell newCell : newCellsInSets.get(cellSet)) {
-                int iCellArr = newCell.type.getValue();
-                int iOutNode = iOutNodes[iCellArr];
-                    Cell outCell = outputCell(newCell, outCoords);
-                    for (int j = 0; j < newCell.verts.length; j++, iOutNode++) 
-                        outNodes[iCellArr][iOutNode] = outCell.getVertices()[j];
-                    orientations[iCellArr][iOutCells[iCellArr]] = outCell.getOrientation();
-                    if (dataPresent)
-                        dataIndices[iCellArr][iOutCells[iCellArr]] = newCell.dataIndex;
+            for (int i = 0; i < cellsInSet.size(); i++) {
+                Cell newCell = cellsInSet.get(i);
+                if (i != 0 && newCell.equalsIgnoreOrientation(cellsInSet.get(i - 1)))
+                    continue;
+                int iCellArr = newCell.getType().getValue();
+                System.arraycopy(newCell.getVertices(), 0, 
+                                 outNodes[iCellArr],    iOutCells[iCellArr] * newCell.getNVertices(), 
+                                 newCell.getNVertices());
+                orientations[iCellArr][iOutCells[iCellArr]] = newCell.getOrientation();
                 iOutCells[iCellArr] += 1;
-                iOutNodes[newCell.type.getValue()] = iOutNode;
             }
             
             for (int i = 0; i < nOutCells.length; i++) 

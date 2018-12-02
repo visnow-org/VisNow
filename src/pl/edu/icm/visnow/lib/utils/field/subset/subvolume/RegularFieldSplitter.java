@@ -38,6 +38,7 @@ package pl.edu.icm.visnow.lib.utils.field.subset.subvolume;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.HashMap;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
 import pl.edu.icm.jlargearrays.LargeArray;
@@ -50,7 +51,6 @@ import pl.edu.icm.jscic.cells.RegularHex;
 import pl.edu.icm.jscic.CellArray;
 import pl.edu.icm.jscic.CellSet;
 import static pl.edu.icm.jscic.cells.CellType.*;
-import pl.edu.icm.jscic.dataarrays.DataArray;
 import static pl.edu.icm.visnow.lib.utils.field.subset.subvolume.FieldSplitter.Subset.NONTRIVIAL;
 import static pl.edu.icm.visnow.lib.utils.field.subset.subvolume.SimplexSubCell.SIMPLEX_TYPE;
 
@@ -85,7 +85,7 @@ public class RegularFieldSplitter extends FieldSplitter
             float[] tVals = new float[tVerts.length];
             for (int j = 0; j < tVals.length; j++) 
                 tVals[j] = vals[tNodes[j]];
-            Subset type = subset(dim == 2 ? TRIANGLE : TETRA, tVals);
+            Subset type = slice(dim == 2 ? TRIANGLE : TETRA, tVals);
             switch (type) {
             case VOID:
                 break;
@@ -260,13 +260,20 @@ public class RegularFieldSplitter extends FieldSplitter
         
         interpolateData(in, outField, nOutNodes, retainedNodeIndices, newNodes);
         
+        ArrayList<Cell> cellsInSet = new  ArrayList<>();
+        for (NewCell newCell : newCells)
+            cellsInSet.add(outputCell(newCell, outCoords));
+        Collections.sort(cellsInSet);
         int[] nOutCells = new int[Cell.getNProperCellTypes()];
         int[] iOutCells = new int[Cell.getNProperCellTypes()];
         int[] iOutNodes = new int[Cell.getNProperCellTypes()];
         int[][] outNodes = new int[Cell.getNProperCellTypes()][];
         byte[][] orientations = new byte[Cell.getNProperCellTypes()][];
-        for (NewCell newCell : newCells)
-            nOutCells[newCell.type.getValue()] += 1;
+        for (int i = 0; i < cellsInSet.size(); i++) {
+            Cell newCell = cellsInSet.get(i);
+            if (i == 0 || !newCell.equalsIgnoreOrientation(cellsInSet.get(i - 1)))
+                nOutCells[newCell.getType().getValue()] += 1;
+        }
         
         for (int i = 0; i < Cell.getNProperCellTypes(); i++) 
             if (nOutCells[i] != 0) {
@@ -276,15 +283,16 @@ public class RegularFieldSplitter extends FieldSplitter
                 iOutCells[i] = iOutNodes[i] = 0;
             }
         
-        for (NewCell newCell : newCells) {
-            int iCellArr = newCell.type.getValue();
-            int iOutNode = iOutNodes[iCellArr];
-                Cell outCell = outputCell(newCell, outCoords);
-                for (int j = 0; j < newCell.verts.length; j++, iOutNode++) 
-                    outNodes[iCellArr][iOutNode] = outCell.getVertices()[j];
-                orientations[iCellArr][iOutCells[iCellArr]] = outCell.getOrientation();
+        for (int i = 0; i < cellsInSet.size(); i++) {
+            Cell newCell = cellsInSet.get(i);
+            if (i != 0 && newCell.equalsIgnoreOrientation(cellsInSet.get(i - 1)))
+                continue;
+            int iCellArr = newCell.getType().getValue();
+            System.arraycopy(newCell.getVertices(), 0, 
+                             outNodes[iCellArr],    iOutCells[iCellArr] * newCell.getNVertices(), 
+                             newCell.getNVertices());
+            orientations[iCellArr][iOutCells[iCellArr]] = newCell.getOrientation();
             iOutCells[iCellArr] += 1;
-            iOutNodes[newCell.type.getValue()] = iOutNode;
         }
         CellSet cs = new CellSet();
         for (int i = 0; i < nOutCells.length; i++) 
@@ -360,7 +368,7 @@ public class RegularFieldSplitter extends FieldSplitter
                                 System.out.println("????");
                             }
                         }
-                        if (subset(HEXAHEDRON, vals) == NONTRIVIAL)
+                        if (slice(HEXAHEDRON, vals) == NONTRIVIAL)
                             sliceCell (dim, in.getTrueNSpace(), verts, vals, (ix + iy + iz) % 2 == 0, normal, newNodes, newCells, oldNodes);
                     }
             break;

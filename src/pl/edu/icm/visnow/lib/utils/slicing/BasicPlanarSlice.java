@@ -37,7 +37,6 @@
  exception statement from your version. */
 //</editor-fold>
 
-
 package pl.edu.icm.visnow.lib.utils.slicing;
 
 import java.util.Arrays;
