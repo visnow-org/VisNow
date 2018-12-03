@@ -140,7 +140,7 @@ public class RenderingGUI extends javax.swing.JPanel
     }
     
     class ComboBoxRenderer extends JLabel implements ListCellRenderer {
-        public ComboBoxRenderer() {
+        ComboBoxRenderer() {
             setOpaque(true);
             setHorizontalAlignment(LEFT);
             setVerticalAlignment(CENTER);
@@ -266,8 +266,8 @@ public class RenderingGUI extends javax.swing.JPanel
 
                 }
                 surfaceBox.setSelected((dm & RenderingParams.SURFACE) != 0);
-                for (int i = 0; i < shading.length; i++) 
-                    if (shading[i] == renderingParams.getShadingMode()) {
+                for (int i = 0; i < SHADING.length; i++) 
+                    if (SHADING[i] == renderingParams.getShadingMode()) {
                         surfaceModeCombo.setSelectedIndex(i);
                         break;
                     }
@@ -300,9 +300,11 @@ public class RenderingGUI extends javax.swing.JPanel
                              RenderingParams.OUTLINE_BOX)) != 0;
         boolean linesFull = (renderingParams.getDisplayMode() & 
                              RenderingParams.EDGES) != 0;
-        boolean surfaces = (surfaceBox.isEnabled() && surfaceBox.isSelected());
-        boolean image = (imageBox.isEnabled() && imageBox.isSelected());
-
+        boolean surfaces = (surfaceBox.isEnabled() && surfaceBox.isSelected() && !outlineBox.isSelected());
+        boolean image = (imageBox.isEnabled() && imageBox.isVisible()&& imageBox.isSelected());
+        surfaceBox.setEnabled(!outlineBox.isSelected());
+        pointCombo.setEnabled(!outlineBox.isSelected());
+        lineCombo.setEnabled(!outlineBox.isSelected());
         surfacePanel.setEnabled(surfaces);
         specularColorEditor.setEnabled(surfaces);
         shininessSlider.setEnabled(surfaces);
@@ -316,7 +318,6 @@ public class RenderingGUI extends javax.swing.JPanel
 
         edgesPanel.setEnabled(lines);
         jLabel4.setEnabled(lines);
-//        lineLightingBox.setEnabled(lines);
         lineStyleCombo.setEnabled(lines);
         lineWidthSlider.setEnabled(lines);
 
@@ -917,19 +918,19 @@ public class RenderingGUI extends javax.swing.JPanel
         updateActiveControls();
     }//GEN-LAST:event_boxBoxActionPerformed
 
-    private static final int[] shading =  {RenderingParams.GOURAUD_SHADED, 
+    private static final int[] SHADING =  {RenderingParams.GOURAUD_SHADED, 
                                            RenderingParams.FLAT_SHADED,
                                            RenderingParams.UNSHADED,
                                            RenderingParams.BACKGROUND};
 
     private void surfaceModeComboItemStateChanged(java.awt.event.ItemEvent evt)//GEN-FIRST:event_surfaceModeComboItemStateChanged
     {//GEN-HEADEREND:event_surfaceModeComboItemStateChanged
-        renderingParams.setShadingMode(shading[surfaceModeCombo.getSelectedIndex()]);
+        renderingParams.setShadingMode(SHADING[surfaceModeCombo.getSelectedIndex()]);
     }//GEN-LAST:event_surfaceModeComboItemStateChanged
     
-    private static final int[] cullChoices = {PolygonAttributes.CULL_NONE,
-                                              PolygonAttributes.CULL_BACK,
-                                              PolygonAttributes.CULL_FRONT
+    private static final int[] CULL_MODE = {PolygonAttributes.CULL_NONE,
+                                            PolygonAttributes.CULL_BACK,
+                                            PolygonAttributes.CULL_FRONT
     };
     
     public void setShadingMode(int shading)
@@ -944,12 +945,12 @@ public class RenderingGUI extends javax.swing.JPanel
     
     private void faceButtonActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_faceButtonActionPerformed
     {//GEN-HEADEREND:event_faceButtonActionPerformed
-        renderingParams.setCullMode(cullChoices[faceButton.getState()]);
+        renderingParams.setCullMode(CULL_MODE[faceButton.getState()]);
     }//GEN-LAST:event_faceButtonActionPerformed
 
     private void faceButtonStateChanged(javax.swing.event.ChangeEvent evt)//GEN-FIRST:event_faceButtonStateChanged
     {//GEN-HEADEREND:event_faceButtonStateChanged
-        renderingParams.setCullMode(cullChoices[faceButton.getState()]);
+        renderingParams.setCullMode(CULL_MODE[faceButton.getState()]);
     }//GEN-LAST:event_faceButtonStateChanged
 
     private void lightBackBoxActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_lightBackBoxActionPerformed
