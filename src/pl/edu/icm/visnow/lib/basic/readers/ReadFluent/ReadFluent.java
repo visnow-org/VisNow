@@ -38,18 +38,18 @@
 //</editor-fold>
 package pl.edu.icm.visnow.lib.basic.readers.ReadFluent;
 
-import java.util.ArrayList;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
 import pl.edu.icm.jscic.CellSet;
 import pl.edu.icm.jscic.cells.Cell;
 import pl.edu.icm.jscic.cells.CellType;
-import pl.edu.icm.jscic.IrregularField;
 import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.jscic.dataarrays.DataArrayType;
 import pl.edu.icm.visnow.engine.core.OutputEgg;
 import pl.edu.icm.visnow.engine.core.Parameter;
 import pl.edu.icm.visnow.engine.core.ParameterChangeListener;
 import pl.edu.icm.visnow.engine.core.Parameters;
+import pl.edu.icm.visnow.geometries.parameters.PresentationParams;
+import pl.edu.icm.visnow.geometries.parameters.RenderingParams;
 import pl.edu.icm.visnow.gui.events.FloatValueModificationEvent;
 import pl.edu.icm.visnow.gui.events.FloatValueModificationListener;
 import pl.edu.icm.visnow.lib.templates.visualization.modules.OutFieldVisualizationModule;
@@ -59,6 +59,7 @@ import static pl.edu.icm.visnow.lib.basic.readers.ReadFluent.ReadFluentShared.*;
 import static pl.edu.icm.visnow.lib.utils.field.CellToNode.*;
 import pl.edu.icm.visnow.lib.utils.field.GeometricOrientation;
 import pl.edu.icm.visnow.lib.utils.field.VectorComponentCombiner;
+import static pl.edu.icm.visnow.lib.utils.field.MergeIrregularField.mergeCellSet;
 
 /**
  * @author Bartosz Borucki (babor@icm.edu.pl) Warsaw University,
@@ -109,6 +110,7 @@ public class ReadFluent extends OutFieldVisualizationModule
             new Parameter<>(SCALE, 1.0f),
             new Parameter<>(CELL_TO_NODE, true),
             new Parameter<>(DROP_CELL_DATA, true),
+            new Parameter<>(MERGE_CELL_SETS, true),
             new Parameter<>(DROP_CONSTANT_DATA, true),
         };
     }
@@ -131,7 +133,7 @@ public class ReadFluent extends OutFieldVisualizationModule
     @Override
     public void onActive()
     {
-        IrregularField rawField = null, transientField = null;
+        
         Parameters p;
         synchronized (parameters) {
             p = parameters.getReadOnlyClone();
@@ -162,35 +164,38 @@ public class ReadFluent extends OutFieldVisualizationModule
             }
             this.setProgress(0.33f);
             iTask = 1;
-            rawField = reader.requestData(p.get(SCALE));
+            outIrregularField = reader.requestData(p.get(SCALE));
 
             this.setProgress(0.66f);
             iTask = 2;
-            if (rawField != null) {
-                GeometricOrientation.recomputeOrientations(rawField);
-                if (parameters.get(CELL_TO_NODE)) {
-                    transientField = rawField.cloneShallow();
-                    convertCellDataToNodeData(parameters.get(DROP_CELL_DATA), rawField, transientField);
-                }
-
+            if (outIrregularField != null) {
+                
+                GeometricOrientation.recomputeOrientations(outIrregularField);
+                
+                VectorComponentCombiner.combineVectors(outIrregularField);
+                
                 if (parameters.get(DROP_CONSTANT_DATA)) {
-                    for (int i = transientField.getNComponents() - 1; i >= 0; i--) {
-                        DataArray component = transientField.getComponent(i);
+                    for (int i = outIrregularField.getNComponents() - 1; i >= 0; i--) {
+                        DataArray component = outIrregularField.getComponent(i);
                         if (component.getMinValue() == component.getMaxValue()) {
-                            transientField.removeComponent(i);
+                            outIrregularField.removeComponent(i);
                         }
                     }
-                    for (int c = 0; c < transientField.getNCellSets(); c++) {
-                        for (int i = transientField.getCellSet(c).getNComponents() - 1; i >= 0; i--) {
-                            DataArray component = transientField.getCellSet(c).getComponent(i);
+                    for (int c = 0; c < outIrregularField.getNCellSets(); c++) {
+                        for (int i = outIrregularField.getCellSet(c).getNComponents() - 1; i >= 0; i--) {
+                            DataArray component = outIrregularField.getCellSet(c).getComponent(i);
                             if (component.getMinValue() == component.getMaxValue()) {
-                                transientField.getCellSet(c).removeComponent(i);
+                                outIrregularField.getCellSet(c).removeComponent(i);
                             }
                         }
                     }
                 }
                 
-                outIrregularField = VectorComponentCombiner.combineVectors(transientField);
+                if (parameters.get(CELL_TO_NODE)) 
+                    outIrregularField = convertCellDataToNodeData(parameters.get(DROP_CELL_DATA), outIrregularField);
+                
+                if (parameters.get(MERGE_CELL_SETS))
+                    outIrregularField = mergeCellSet(outIrregularField);
 
                 if (outIrregularField.getNComponents() == 0) {
                     outIrregularField.addComponent(DataArray.createConstant(DataArrayType.FIELD_DATA_BYTE, outIrregularField.getNNodes(), 0, "dummy"));
@@ -204,7 +209,7 @@ public class ReadFluent extends OutFieldVisualizationModule
         
         this.setProgress(0.90f);
         iTask = 3;
-        if(outIrregularField != null) {      
+        if(outIrregularField != null) {        
             computeUI.setFieldDescription(outIrregularField.description());
             setOutputValue("outField", new VNIrregularField(outIrregularField));
             if (p.get(SHOW)) {
@@ -220,6 +225,9 @@ public class ReadFluent extends OutFieldVisualizationModule
             setOutputValue("outField", null);    
             outField = null;
             prepareOutputGeometry();
+            renderingParams.setShadingMode(RenderingParams.FLAT_SHADED);
+            for (PresentationParams csParams : presentationParams.getChildrenParams()) 
+                csParams.getRenderingParams().setShadingMode(RenderingParams.FLAT_SHADED);
         }
         this.setProgress(1.0f);
     }
