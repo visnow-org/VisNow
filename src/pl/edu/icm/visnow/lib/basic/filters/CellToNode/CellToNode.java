@@ -36,7 +36,6 @@
  obligated to do so.  If you do not wish to do so, delete this
  exception statement from your version. */
 //</editor-fold>
-
 package pl.edu.icm.visnow.lib.basic.filters.CellToNode;
 
 import java.util.ArrayList;
@@ -55,7 +54,8 @@ import static pl.edu.icm.visnow.lib.basic.filters.CellToNode.CellToNodeShared.DR
 import pl.edu.icm.visnow.lib.templates.visualization.modules.OutFieldVisualizationModule;
 import pl.edu.icm.visnow.lib.types.VNIrregularField;
 import pl.edu.icm.visnow.lib.utils.SwingInstancer;
-import static pl.edu.icm.visnow.lib.utils.field.CellToNode.convertCellDataToNodeData;
+import static pl.edu.icm.visnow.lib.utils.field.CellToNode.*;
+
 /**
  * @author Krzysztof S. Nowinski (know@icm.edu.pl)
  * Warsaw University, Interdisciplinary Centre
@@ -110,19 +110,15 @@ public class CellToNode extends OutFieldVisualizationModule
         computeUI.updateGUI(clonedParameterProxy);
     }
 
-
     @Override
     public void onActive()
     {
         if (getInputFirstValue("inField") != null) {
             inField = ((VNIrregularField) getInputFirstValue("inField")).getField();
-            outIrregularField = inField.cloneShallow();
-
+            
             Parameters p = parameters.getReadOnlyClone();
-
             notifyGUIs(p, true, true);
-            convertCellDataToNodeData(p.get(DROP), inField , outIrregularField);
-
+            outIrregularField = convertCellDataToNodeData(p.get(DROP), inField);
             setOutputValue("outField", new VNIrregularField(outIrregularField));
             outField = outIrregularField;
             prepareOutputGeometry();

@@ -86,7 +86,7 @@ public class MemoryFileImageInputStream {
      * <code>java.io.EOFException</code> will be thrown only if a read is
      * performed.
      *
-     * @param pos an <code>int</code> containing the desired file
+     * @param i an <code>int</code> containing the desired file
      * pointer position.
      *
      * @exception IndexOutOfBoundsException if <code>pos</code> is smaller
