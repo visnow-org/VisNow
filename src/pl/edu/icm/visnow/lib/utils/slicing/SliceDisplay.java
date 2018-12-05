@@ -43,7 +43,6 @@ import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.Font;
 import java.awt.FontMetrics;
-import java.awt.geom.AffineTransform;
 import java.awt.image.BufferedImage;
 import java.util.Arrays;
 import javax.media.j3d.GeometryArray;
@@ -287,18 +286,6 @@ public class SliceDisplay extends ProbeDisplay
         }
     }
     
-    private void computeCorners(float xmin, float xmax, float ymin , float ymax)
-    {
-        for (int i = 0; i < 3; i++) {
-            cornerCoords[i]     = cornerCoords[i + 3] = 
-            cornerCoords[i + 6] = cornerCoords[i + 9] = planeCenter[i];
-            cornerCoords[i]     += xmin * planeX[i] + ymin * planeY[i];
-            cornerCoords[i + 3] += xmax * planeX[i] + ymin * planeY[i];
-            cornerCoords[i + 6] += xmin * planeX[i] + ymax * planeY[i];
-            cornerCoords[i + 9] += xmax * planeX[i] + ymax * planeY[i];
-        }
-    }
-    
     private IrregularField computePlaneSlice(IrregularField sliceField, 
                                              float[] planeCenter, 
                                              float[] planeX, float[] planeY)
@@ -326,7 +313,14 @@ public class SliceDisplay extends ProbeDisplay
             if (xmax < u) xmax = u;
             if (ymax < v) ymax = v;
         }
-        computeCorners(xmin, xmax, ymin, ymax);
+        for (int i = 0; i < 3; i++) {
+            cornerCoords[i]     = cornerCoords[i + 3] = 
+            cornerCoords[i + 6] = cornerCoords[i + 9] = planeCenter[i];
+            cornerCoords[i]     += xmin * planeX[i] + ymin * planeY[i];
+            cornerCoords[i + 3] += xmax * planeX[i] + ymin * planeY[i];
+            cornerCoords[i + 6] += xmin * planeX[i] + ymax * planeY[i];
+            cornerCoords[i + 9] += xmax * planeX[i] + ymax * planeY[i];
+        }
         FloatLargeArray planeCoords = new FloatLargeArray(planeCrds);
         planeSliceField.setCoords(planeCoords, 0);
         planeSliceField.checkTrueNSpace();
@@ -490,13 +484,6 @@ public class SliceDisplay extends ProbeDisplay
                iy >= iymin && iy <= iymax;
     }
 
-    float[] imageD = new float[2], imageC = new float[2];
-
-    public int[] imageCoords(int ix, int iy)
-    {
-        return new int[]   {(int)((ix - imageC[0]) / imageD[0]),
-        sliceImage.getHeight() - (int)((iy - imageC[1]) / imageD[1])};
-    }
     
     public void draw(J3DGraphics2D gr, LocalToWindow ltw, int width, int height, float scale,String title)
     {
@@ -506,9 +493,10 @@ public class SliceDisplay extends ProbeDisplay
     {
         if (!pointInside(tooltipIx, tooltipIy))
             return;
-        int ix = tooltipIx - screenX, iy = screenY;
-        int[] ic = imageCoords(ix, iy);
-        FieldPosition fp = sliceImageInterpolationData[ic[1] * sliceImage.getWidth() + ic[0]];
+        int ix = (int)((tooltipIx - screenX) * sliceImage.getWidth() / (float)screenW);
+        int iy = (int)((screenY - tooltipIy) * sliceImage.getHeight() / (float)screenH);
+        
+        FieldPosition fp = sliceImageInterpolationData[iy * sliceImage.getWidth() + ix];
         if (fp == null)
             return;
         int nDisplayedComponents = 0;
@@ -534,8 +522,8 @@ public class SliceDisplay extends ProbeDisplay
         int itemWidth = fm.stringWidth("000000.000");
         int rectWidth = maxVlen * itemWidth + nameWidth + 15;
         int rectHeight = nDisplayedComponents * (fontHeight + 2) + 8;
-        //compute position
-        int xPos = ix, yPos = iy;
+        //compute box position
+        int xPos = tooltipIx, yPos = tooltipIy;
         if (yPos < rectHeight)
             yPos += rectHeight;
         if (xPos + rectWidth > width)
@@ -607,17 +595,17 @@ public class SliceDisplay extends ProbeDisplay
         if (pointerLine)
             switch (probesPosition) {
             case TOP:
-                gr.drawLine(x + w / 2, y, screenHandle[0], screenHandle[1]);
+                gr.drawLine(x + w / 2, y,         screenHandle[0], screenHandle[1]);
                 break;
             case BOTTOM:
                 gr.drawLine(x + w / 2, y - h - 2, screenHandle[0], screenHandle[1]);
                 break;
             case LEFT:
             case AT_POINT:
-                gr.drawLine(x + w, y - h / 2, screenHandle[0], screenHandle[1]);
+                gr.drawLine(x + w,     y - h / 2, screenHandle[0], screenHandle[1]);
                 break;
             case RIGHT:
-                gr.drawLine(x, y - h / 2, screenHandle[0], screenHandle[1]);
+                gr.drawLine(x,         y - h / 2, screenHandle[0], screenHandle[1]);
                 break;
             }
         else {
@@ -627,10 +615,8 @@ public class SliceDisplay extends ProbeDisplay
         }
         gr.setColor(Color.WHITE);
         gr.drawImage(sliceImage, x, y - h, w, h, null);
-        imageC = new float[] {x, y - h};
-        imageD = new float[] {(float)w / sliceImage.getWidth(), (float)h / sliceImage.getHeight()};
         ixmin = x; ixmax = x + w; 
-        iymin = x - h; iymax = y;
+        iymin = y - h; iymax = y;
         gr.setStroke(new BasicStroke(2));
         gr.setColor(Color.RED);
         gr.drawLine(x - 2, y + 2, x + w + 2, y + 2);

@@ -397,9 +397,16 @@ public class InteractiveGlyphParams
         float[][] dir = {u, v, w};
         float[][] range  = {uRange,  vRange, wRange};
         float[][] minmax = {uMinMax, vMinMax, wMinMax};
+        float r, s;
         for (int d = 0; d < 3; d++)  {
-            float s = (range[d][0] + range[d][1]) / 2;
-            float r = (range[d][1] - range[d][0]) / 2;
+            if (autoUpdateBox) {
+                s = (minmax[d][0] + minmax[d][1]) / 2;
+                r = (minmax[d][1] - minmax[d][0]) / 2;
+            }
+            else {
+                s = (range[d][0] + range[d][1]) / 2;
+                r = (range[d][1] - range[d][0]) / 2;
+            }
             for (int i = 0; i < 3; i++)
                 center[i] += s * dir[d][i];
             range[d][0] = -r;
@@ -529,6 +536,33 @@ public class InteractiveGlyphParams
         updateReper(-1);
         fireParameterChanged("glyph");
     }
+    public void moveCenter(float uShift, float vShift)
+    {
+        for (int i = 0; i < center.length; i++) 
+            center[i] += uShift * u[i] + vShift * v[i];
+//        updateReper(-1);
+        if (autoUpdateBox) 
+            updateReper(-1);
+        else {
+            for (int i = 0; i < 2; i++) {
+                uRange[i] -= uShift;
+                uMinMax[i] -= uShift;
+                vRange[i] -= uShift;
+                vMinMax[i] -= uShift;
+            }
+        }
+        if (gui != null)
+            SwingInstancer.swingRunAndWait(new Runnable()
+            {
+                @Override
+                public void run()
+                {
+                    gui.updateSliderBounds(true);
+                }
+            });
+        glyph.update();
+        fireParameterChanged("glyph");
+    }
 
     public float getShiftU()
     {
@@ -547,7 +581,6 @@ public class InteractiveGlyphParams
 
     public void setShiftU(float shiftU)
     {
-//        System.out.printf("u %9.6f -> %9.6f%n",this.shiftU,shiftU);
         this.shiftU = shiftU;
         updateReper(adjusting);
         if (adjusting < 0)
@@ -556,7 +589,6 @@ public class InteractiveGlyphParams
 
     public void setShiftV(float shiftV)
     {
-//        System.out.printf("v %9.6f -> %9.6f%n",this.shiftV,shiftV);
         this.shiftV = shiftV;
         updateReper(adjusting);
         if (adjusting < 0)
@@ -565,7 +597,6 @@ public class InteractiveGlyphParams
 
     public void setShiftW(float shiftW)
     {
-//        System.out.printf("w %9.6f -> %9.6f%n",this.shiftW,shiftW);
         this.shiftW = shiftW;
         updateReper(adjusting);
         if (adjusting < 0)

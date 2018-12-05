@@ -162,6 +162,12 @@ public class InteractiveGlyphGUI extends javax.swing.JPanel
             }
         });
         updateSliderBorders(InteractiveGlyphParams.LIGHT_COLORS);
+        xLeftButton.setVisible(false);
+        xRightButton.setVisible(false);
+        yLeftButton.setVisible(false);
+        yRightButton.setVisible(false);
+        zLeftButton.setVisible(false);
+        zRightButton.setVisible(false);
     }
     
     public void updateSliderBorders(float[][] colors)
@@ -187,8 +193,7 @@ public class InteractiveGlyphGUI extends javax.swing.JPanel
      */
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
-    private void initComponents()
-    {
+    private void initComponents() {
         GridBagConstraints gridBagConstraints;
 
         buttonGroup1 = new ButtonGroup();
@@ -203,6 +208,12 @@ public class InteractiveGlyphGUI extends javax.swing.JPanel
         uRotationRoller = new UnboundedRoller();
         vRotationRoller = new UnboundedRoller();
         wRotationRoller = new UnboundedRoller();
+        xLeftButton = new JButton();
+        yLeftButton = new JButton();
+        zLeftButton = new JButton();
+        xRightButton = new JButton();
+        yRightButton = new JButton();
+        zRightButton = new JButton();
         glyphScaleSlider = new JSlider();
         rangePanel = new JPanel();
         uRangeSlider = new ExtendedFloatSubRangeSlider();
@@ -223,20 +234,16 @@ public class InteractiveGlyphGUI extends javax.swing.JPanel
         jPanel1.setLayout(new GridLayout(1, 0));
 
         centerButton.setText("center");
-        centerButton.addActionListener(new ActionListener()
-        {
-            public void actionPerformed(ActionEvent evt)
-            {
+        centerButton.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent evt) {
                 centerButtonActionPerformed(evt);
             }
         });
         jPanel1.add(centerButton);
 
         hideGlyphButton.setText("hide ");
-        hideGlyphButton.addActionListener(new ActionListener()
-        {
-            public void actionPerformed(ActionEvent evt)
-            {
+        hideGlyphButton.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent evt) {
                 hideGlyphButtonActionPerformed(evt);
             }
         });
@@ -252,10 +259,8 @@ public class InteractiveGlyphGUI extends javax.swing.JPanel
 
         buttonGroup1.add(xButton);
         xButton.setText("x"); // NOI18N
-        xButton.addActionListener(new ActionListener()
-        {
-            public void actionPerformed(ActionEvent evt)
-            {
+        xButton.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent evt) {
                 xButtonActionPerformed(evt);
             }
         });
@@ -263,10 +268,8 @@ public class InteractiveGlyphGUI extends javax.swing.JPanel
 
         buttonGroup1.add(yButton);
         yButton.setText("y"); // NOI18N
-        yButton.addActionListener(new ActionListener()
-        {
-            public void actionPerformed(ActionEvent evt)
-            {
+        yButton.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent evt) {
                 yButtonActionPerformed(evt);
             }
         });
@@ -275,10 +278,8 @@ public class InteractiveGlyphGUI extends javax.swing.JPanel
         buttonGroup1.add(zButton);
         zButton.setSelected(true);
         zButton.setText("z"); // NOI18N
-        zButton.addActionListener(new ActionListener()
-        {
-            public void actionPerformed(ActionEvent evt)
-            {
+        zButton.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent evt) {
                 zButtonActionPerformed(evt);
             }
         });
@@ -292,14 +293,15 @@ public class InteractiveGlyphGUI extends javax.swing.JPanel
         add(initOrientationPanel, gridBagConstraints);
 
         rotationsPanel.setBorder(BorderFactory.createTitledBorder("rotations (in local coordinate system)"));
-        rotationsPanel.setMinimumSize(new Dimension(190, 47));
-        rotationsPanel.setPreferredSize(new Dimension(220, 50));
+        rotationsPanel.setMinimumSize(new Dimension(190, 50));
+        rotationsPanel.setPreferredSize(new Dimension(220, 60));
         rotationsPanel.setLayout(new GridBagLayout());
 
         uRotationRoller.setBackground(uColor);
         uRotationRoller.setMinimumSize(new Dimension(60, 20));
-        uRotationRoller.setPreferredSize(new Dimension(200, 30));
+        uRotationRoller.setPreferredSize(new Dimension(100, 30));
         gridBagConstraints = new GridBagConstraints();
+        gridBagConstraints.gridwidth = 2;
         gridBagConstraints.fill = GridBagConstraints.BOTH;
         gridBagConstraints.weightx = 1.0;
         gridBagConstraints.weighty = 1.0;
@@ -309,24 +311,119 @@ public class InteractiveGlyphGUI extends javax.swing.JPanel
         vRotationRoller.setBackground(vColor);
         vRotationRoller.setMinimumSize(new Dimension(60, 20));
         vRotationRoller.setName(""); // NOI18N
-        vRotationRoller.setPreferredSize(new Dimension(200, 30));
+        vRotationRoller.setPreferredSize(new Dimension(100, 30));
         gridBagConstraints = new GridBagConstraints();
+        gridBagConstraints.gridwidth = 2;
         gridBagConstraints.fill = GridBagConstraints.BOTH;
         gridBagConstraints.weightx = 1.0;
         gridBagConstraints.weighty = 1.0;
-        gridBagConstraints.insets = new Insets(1, 1, 1, 1);
+        gridBagConstraints.insets = new Insets(1, 7, 1, 7);
         rotationsPanel.add(vRotationRoller, gridBagConstraints);
 
         wRotationRoller.setBackground(wColor);
         wRotationRoller.setMinimumSize(new Dimension(60, 20));
         wRotationRoller.setName(""); // NOI18N
-        wRotationRoller.setPreferredSize(new Dimension(200, 30));
+        wRotationRoller.setPreferredSize(new Dimension(100, 30));
         gridBagConstraints = new GridBagConstraints();
+        gridBagConstraints.gridwidth = 2;
         gridBagConstraints.fill = GridBagConstraints.BOTH;
         gridBagConstraints.weightx = 1.0;
         gridBagConstraints.weighty = 1.0;
         gridBagConstraints.insets = new Insets(1, 1, 1, 1);
         rotationsPanel.add(wRotationRoller, gridBagConstraints);
+
+        xLeftButton.setText("<");
+        xLeftButton.setMargin(new Insets(2, 2, 2, 2));
+        xLeftButton.setMinimumSize(new Dimension(40, 20));
+        xLeftButton.setPreferredSize(new Dimension(40, 20));
+        xLeftButton.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent evt) {
+                xLeftButtonActionPerformed(evt);
+            }
+        });
+        gridBagConstraints = new GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 1;
+        gridBagConstraints.anchor = GridBagConstraints.LINE_START;
+        rotationsPanel.add(xLeftButton, gridBagConstraints);
+
+        yLeftButton.setText("<");
+        yLeftButton.setMargin(new Insets(2, 2, 2, 2));
+        yLeftButton.setMinimumSize(new Dimension(40, 20));
+        yLeftButton.setPreferredSize(new Dimension(40, 20));
+        yLeftButton.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent evt) {
+                yLeftButtonActionPerformed(evt);
+            }
+        });
+        gridBagConstraints = new GridBagConstraints();
+        gridBagConstraints.gridx = 2;
+        gridBagConstraints.gridy = 1;
+        gridBagConstraints.anchor = GridBagConstraints.LINE_START;
+        gridBagConstraints.insets = new Insets(0, 8, 0, 0);
+        rotationsPanel.add(yLeftButton, gridBagConstraints);
+
+        zLeftButton.setText("<");
+        zLeftButton.setMargin(new Insets(2, 2, 2, 2));
+        zLeftButton.setMinimumSize(new Dimension(40, 20));
+        zLeftButton.setOpaque(false);
+        zLeftButton.setPreferredSize(new Dimension(40, 20));
+        zLeftButton.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent evt) {
+                zLeftButtonActionPerformed(evt);
+            }
+        });
+        gridBagConstraints = new GridBagConstraints();
+        gridBagConstraints.gridx = 4;
+        gridBagConstraints.gridy = 1;
+        gridBagConstraints.anchor = GridBagConstraints.LINE_START;
+        rotationsPanel.add(zLeftButton, gridBagConstraints);
+
+        xRightButton.setText(">");
+        xRightButton.setMargin(new Insets(2, 2, 2, 2));
+        xRightButton.setMinimumSize(new Dimension(40, 20));
+        xRightButton.setPreferredSize(new Dimension(40, 20));
+        xRightButton.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent evt) {
+                xRightButtonActionPerformed(evt);
+            }
+        });
+        gridBagConstraints = new GridBagConstraints();
+        gridBagConstraints.gridx = 1;
+        gridBagConstraints.gridy = 1;
+        gridBagConstraints.anchor = GridBagConstraints.LINE_END;
+        rotationsPanel.add(xRightButton, gridBagConstraints);
+
+        yRightButton.setText(">");
+        yRightButton.setMargin(new Insets(2, 2, 2, 2));
+        yRightButton.setMinimumSize(new Dimension(40, 20));
+        yRightButton.setPreferredSize(new Dimension(40, 20));
+        yRightButton.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent evt) {
+                yRightButtonActionPerformed(evt);
+            }
+        });
+        gridBagConstraints = new GridBagConstraints();
+        gridBagConstraints.gridx = 3;
+        gridBagConstraints.gridy = 1;
+        gridBagConstraints.anchor = GridBagConstraints.LINE_END;
+        gridBagConstraints.insets = new Insets(0, 0, 0, 7);
+        rotationsPanel.add(yRightButton, gridBagConstraints);
+
+        zRightButton.setText(">");
+        zRightButton.setMargin(new Insets(2, 2, 2, 2));
+        zRightButton.setMinimumSize(new Dimension(40, 20));
+        zRightButton.setPreferredSize(new Dimension(40, 20));
+        zRightButton.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent evt) {
+                zRightButtonActionPerformed(evt);
+            }
+        });
+        gridBagConstraints = new GridBagConstraints();
+        gridBagConstraints.gridx = 5;
+        gridBagConstraints.gridy = 1;
+        gridBagConstraints.anchor = GridBagConstraints.LINE_END;
+        rotationsPanel.add(zRightButton, gridBagConstraints);
 
         gridBagConstraints = new GridBagConstraints();
         gridBagConstraints.gridx = 0;
@@ -344,10 +441,8 @@ public class InteractiveGlyphGUI extends javax.swing.JPanel
         glyphScaleSlider.setMinimumSize(new Dimension(36, 55));
         glyphScaleSlider.setOpaque(false);
         glyphScaleSlider.setPreferredSize(new Dimension(200, 60));
-        glyphScaleSlider.addChangeListener(new ChangeListener()
-        {
-            public void stateChanged(ChangeEvent evt)
-            {
+        glyphScaleSlider.addChangeListener(new ChangeListener() {
+            public void stateChanged(ChangeEvent evt) {
                 glyphScaleSliderStateChanged(evt);
             }
         });
@@ -363,10 +458,8 @@ public class InteractiveGlyphGUI extends javax.swing.JPanel
         rangePanel.setLayout(new GridBagLayout());
 
         uRangeSlider.setBorder(BorderFactory.createEtchedBorder());
-        uRangeSlider.addChangeListener(new ChangeListener()
-        {
-            public void stateChanged(ChangeEvent evt)
-            {
+        uRangeSlider.addChangeListener(new ChangeListener() {
+            public void stateChanged(ChangeEvent evt) {
                 uRangeSliderStateChanged(evt);
             }
         });
@@ -380,10 +473,8 @@ public class InteractiveGlyphGUI extends javax.swing.JPanel
         rangePanel.add(uRangeSlider, gridBagConstraints);
 
         vRangeSlider.setBorder(BorderFactory.createEtchedBorder());
-        vRangeSlider.addChangeListener(new ChangeListener()
-        {
-            public void stateChanged(ChangeEvent evt)
-            {
+        vRangeSlider.addChangeListener(new ChangeListener() {
+            public void stateChanged(ChangeEvent evt) {
                 vRangeSliderStateChanged(evt);
             }
         });
@@ -397,10 +488,8 @@ public class InteractiveGlyphGUI extends javax.swing.JPanel
         rangePanel.add(vRangeSlider, gridBagConstraints);
 
         wRangeSlider.setBorder(BorderFactory.createEtchedBorder());
-        wRangeSlider.addChangeListener(new ChangeListener()
-        {
-            public void stateChanged(ChangeEvent evt)
-            {
+        wRangeSlider.addChangeListener(new ChangeListener() {
+            public void stateChanged(ChangeEvent evt) {
                 wRangeSliderStateChanged(evt);
             }
         });
@@ -422,10 +511,8 @@ public class InteractiveGlyphGUI extends javax.swing.JPanel
         radiusSlider.setMinimumSize(new Dimension(36, 55));
         radiusSlider.setOpaque(false);
         radiusSlider.setPreferredSize(new Dimension(200, 60));
-        radiusSlider.addChangeListener(new ChangeListener()
-        {
-            public void stateChanged(ChangeEvent evt)
-            {
+        radiusSlider.addChangeListener(new ChangeListener() {
+            public void stateChanged(ChangeEvent evt) {
                 radiusSliderStateChanged(evt);
             }
         });
@@ -448,10 +535,8 @@ public class InteractiveGlyphGUI extends javax.swing.JPanel
 
         autoUpdateBox.setSelected(true);
         autoUpdateBox.setText("autoupdate box dimensions");
-        autoUpdateBox.addActionListener(new ActionListener()
-        {
-            public void actionPerformed(ActionEvent evt)
-            {
+        autoUpdateBox.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent evt) {
                 autoUpdateBoxActionPerformed(evt);
             }
         });
@@ -588,7 +673,30 @@ public class InteractiveGlyphGUI extends javax.swing.JPanel
         params.setActive(true);
     }//GEN-LAST:event_centerButtonActionPerformed
 
-    
+    private void xLeftButtonActionPerformed(ActionEvent evt) {//GEN-FIRST:event_xLeftButtonActionPerformed
+        uRotationRoller.setValue(uRotationRoller.getValue() + 90);
+    }//GEN-LAST:event_xLeftButtonActionPerformed
+
+    private void xRightButtonActionPerformed(ActionEvent evt) {//GEN-FIRST:event_xRightButtonActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_xRightButtonActionPerformed
+
+    private void yLeftButtonActionPerformed(ActionEvent evt) {//GEN-FIRST:event_yLeftButtonActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_yLeftButtonActionPerformed
+
+    private void yRightButtonActionPerformed(ActionEvent evt) {//GEN-FIRST:event_yRightButtonActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_yRightButtonActionPerformed
+
+    private void zLeftButtonActionPerformed(ActionEvent evt) {//GEN-FIRST:event_zLeftButtonActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_zLeftButtonActionPerformed
+
+    private void zRightButtonActionPerformed(ActionEvent evt) {//GEN-FIRST:event_zRightButtonActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_zRightButtonActionPerformed
+
     public void updateSliderBounds(boolean resetVal)
     {
         params.setActive(false);
@@ -738,7 +846,13 @@ public class InteractiveGlyphGUI extends javax.swing.JPanel
     protected UnboundedRoller wRotationRoller;
     protected UnboundedRoller wTranslationRoller;
     protected JRadioButton xButton;
+    protected JButton xLeftButton;
+    protected JButton xRightButton;
     protected JRadioButton yButton;
+    protected JButton yLeftButton;
+    protected JButton yRightButton;
     protected JRadioButton zButton;
+    protected JButton zLeftButton;
+    protected JButton zRightButton;
     // End of variables declaration//GEN-END:variables
 }

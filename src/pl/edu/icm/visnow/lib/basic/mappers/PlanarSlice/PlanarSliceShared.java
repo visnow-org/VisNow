@@ -53,7 +53,6 @@ public class PlanarSliceShared
     public static final String ADD_SLICE_AREA_STRING = "Add slice area";
     public static final String DEL_SLICE_STRING = "Remove slice";
     public static final String CLEAR_SLICES_STRING = "Clear slices";
-    public static final String CENTER_SLICE_STRING = "Center slice";
     public static final String SLICE_RESOLUTION_STRING = "resolution";
     public static final String SLICE_BANNERS_SCALE_STRING = "slice banners scale";
     public static final String SLICE_POSITION_STRING = "slice position";
@@ -70,7 +69,6 @@ public class PlanarSliceShared
     static final ParameterName<ProbeType>            TYPE = new ParameterName(TYPE_STRING); 
     static final ParameterName<Boolean>              ADD_SLICE_AREA = new ParameterName(ADD_SLICE_AREA_STRING);
     static final ParameterName<Boolean>              DEL_SLICE = new ParameterName(DEL_SLICE_STRING);
-    static final ParameterName<Boolean>              CENTER_SLICE = new ParameterName(CENTER_SLICE_STRING);
     static final ParameterName<Boolean>              CLEAR_SLICES = new ParameterName(CLEAR_SLICES_STRING);
     static final ParameterName<Integer>              SLICE_RESOLUTION = new ParameterName(SLICE_RESOLUTION_STRING);
     static final ParameterName<Boolean>              ORDER_SLICES = new ParameterName(ORDER_SLICES_STRING);

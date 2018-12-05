@@ -96,7 +96,6 @@ public class GUI extends javax.swing.JPanel
         jPanel2 = new javax.swing.JPanel();
         geomProbeSelector = new javax.swing.JRadioButton();
         indexProbeSelector = new javax.swing.JRadioButton();
-        centerGlyphButton = new javax.swing.JButton();
         geomProbePanel = new javax.swing.JPanel();
         indexProbePanel = new javax.swing.JPanel();
         slicesResolutionSlider = new javax.swing.JSlider();
@@ -287,18 +286,6 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         glyphControlPanel.add(jPanel2, gridBagConstraints);
-
-        centerGlyphButton.setText("center glyph"); // NOI18N
-        centerGlyphButton.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                centerGlyphButtonActionPerformed(evt);
-            }
-        });
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 2;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        glyphControlPanel.add(centerGlyphButton, gridBagConstraints);
 
         geomProbePanel.setLayout(new java.awt.BorderLayout());
         gridBagConstraints = new java.awt.GridBagConstraints();
@@ -515,10 +502,6 @@ public class GUI extends javax.swing.JPanel
             parameters.set(SLICE_RESOLUTION, Math.max(20, slicesResolutionSlider.getValue()));
     }//GEN-LAST:event_slicesResolutionSliderStateChanged
 
-    private void centerGlyphButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_centerGlyphButtonActionPerformed
-        parameters.set(CENTER_SLICE, true);
-    }//GEN-LAST:event_centerGlyphButtonActionPerformed
-
     private void showAccumulatedToggleActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_showAccumulatedToggleActionPerformed
     {//GEN-HEADEREND:event_showAccumulatedToggleActionPerformed
         parameters.set(SHOW_SLICES, showAccumulatedToggle.isSelected());
@@ -575,7 +558,6 @@ public class GUI extends javax.swing.JPanel
     {
         boolean geom = parameters.get(TYPE) == ProbeType.GEOMETRIC;
         geomProbePanel.setVisible(geom);
-        centerGlyphButton.setVisible(geom);
         indexProbePanel.setVisible(!geom);
     }
 
@@ -630,7 +612,6 @@ public class GUI extends javax.swing.JPanel
     private javax.swing.JButton addAreaButton;
     private javax.swing.ButtonGroup buttonGroup3;
     private javax.swing.ButtonGroup buttonGroup4;
-    private javax.swing.JButton centerGlyphButton;
     private javax.swing.JTextField currentGraphTitleField;
     private javax.swing.Box.Filler filler1;
     private javax.swing.JSlider fontSizeSlider;

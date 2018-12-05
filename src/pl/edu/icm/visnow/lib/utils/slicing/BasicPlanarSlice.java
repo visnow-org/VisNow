@@ -89,6 +89,8 @@ public class BasicPlanarSlice  extends Probe {
     
     protected float[]                center; 
     protected float[]                coeffs;
+    protected float[]                u;
+    protected float[]                v;
     
     protected IrregularField  sliceField;
     
@@ -131,6 +133,8 @@ public class BasicPlanarSlice  extends Probe {
         glyphGeometryParams = glyphParams.getGeometryParams();
         center      = glyphGeometryParams.getCenter(); 
         coeffs      = glyphGeometryParams.getW();
+        u           = glyphGeometryParams.getU();
+        v           = glyphGeometryParams.getV();
         if (inField instanceof IrregularField) 
             sliceField = IrregularFieldSplitter.sliceField(irregularInField, 
                          dirComponent(coords.getData(), glyphGeometryParams.getCenter(), glyphGeometryParams.getW()), 
@@ -269,12 +273,11 @@ public class BasicPlanarSlice  extends Probe {
     {
         if (sliceField == null)
             return null;
-        IrregularField tmp = clipOneDir(sliceField, glyphGeometryParams.getCenter(), glyphGeometryParams.getU(), glyphGeometryParams.getuRange()[1], false, glyphGeometryParams.getW());
-        tmp =                clipOneDir(tmp,        glyphGeometryParams.getCenter(), glyphGeometryParams.getU(), glyphGeometryParams.getuRange()[0], true,  glyphGeometryParams.getW());
-        tmp =                clipOneDir(tmp,        glyphGeometryParams.getCenter(), glyphGeometryParams.getV(), glyphGeometryParams.getvRange()[1], false, glyphGeometryParams.getW());
-        return               clipOneDir(tmp,        glyphGeometryParams.getCenter(), glyphGeometryParams.getV(), glyphGeometryParams.getvRange()[0], true,  glyphGeometryParams.getW());
+        IrregularField tmp = clipOneDir(sliceField, center, u, glyphGeometryParams.getuRange()[1], false, coeffs);
+        tmp =                clipOneDir(tmp,        center, u, glyphGeometryParams.getuRange()[0], true,  coeffs);
+        tmp =                clipOneDir(tmp,        center, v, glyphGeometryParams.getvRange()[1], false, coeffs);
+        return               clipOneDir(tmp,        center, v, glyphGeometryParams.getvRange()[0], true,  coeffs);
     }
-        
     
     @Override
     public void setInData(Field inField, DataMappingParams dataMappingParams)
@@ -309,22 +312,6 @@ public class BasicPlanarSlice  extends Probe {
     @Override
     public void setDataMappingParams(DataMappingParams dataMappingParams)
     {
-        
-    }
-    
-    public void centerGlyph()
-    {
-        if (sliceAreaField == null || sliceAreaField.getNNodes() == 0)
-            return;
-        float[] cnt = new float[3];
-        Arrays.fill(cnt, 0);
-        float[] crds = sliceAreaField.getCurrentCoords().getData();
-        for (int i = 0; i < crds.length; i += 3) 
-            for (int j = 0; j < 3; j++) 
-                cnt[j] += crds[i + j];
-        for (int i = 0; i < 3; i++)
-            cnt[i] /= sliceAreaField.getNNodes();
-        glyphParams.setCenter(cnt);
     }
     
     public void setTime(float time)

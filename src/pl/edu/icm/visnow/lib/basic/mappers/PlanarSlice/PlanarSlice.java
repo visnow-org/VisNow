@@ -73,6 +73,7 @@ import pl.edu.icm.visnow.lib.gui.ComponentBasedUI.ComponentFeature;
 import pl.edu.icm.visnow.lib.utils.probeInterfaces.ProbeDisplay.Position;
 import static pl.edu.icm.visnow.lib.utils.probeInterfaces.ProbeDisplay.Position.*;
 import static pl.edu.icm.visnow.geometries.interactiveGlyphs.InteractiveGlyphParams.*;
+import pl.edu.icm.visnow.geometries.objects.IrregularFieldGeometry;
 import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.render.RenderEvent;
 import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.render.RenderEventListener;
 import pl.edu.icm.visnow.lib.types.VNIrregularField;
@@ -205,10 +206,6 @@ public class PlanarSlice extends OutFieldVisualizationModule
                     computeUI.updateGraphTitle("");
                     startAction();
                 }
-                break;
-            case CENTER_SLICE_STRING:
-                if (currentProbe == geometricProbe)
-                    geometricProbe.centerGlyph();
                 break;
             case CLEAR_SLICES_STRING:
                 outField = null;
@@ -353,7 +350,6 @@ public class PlanarSlice extends OutFieldVisualizationModule
     {
         return new Parameter[]{
             new Parameter<>(TYPE, GEOMETRIC),
-            new Parameter<>(CENTER_SLICE, false),
             new Parameter<>(ADD_SLICE_AREA, false),
             new Parameter<>(DEL_SLICE, false),
             new Parameter<>(CLEAR_SLICES, false),
@@ -377,7 +373,6 @@ public class PlanarSlice extends OutFieldVisualizationModule
         parameters.setParameterActive(false);
         if (resetParameters) {
             parameters.set(TYPE, GEOMETRIC);
-            parameters.set(CENTER_SLICE, false);
             parameters.set(ADD_SLICE_AREA, false);
             parameters.set(DEL_SLICE, false);
             parameters.set(CLEAR_SLICES, false);
@@ -459,15 +454,22 @@ public class PlanarSlice extends OutFieldVisualizationModule
     
     @Override
     protected synchronized void show()
-    {
-        outObj.clearGeometries2D();
+    {   
+        if (fieldGeometry == null)
+            return;
+        outField = probeField;
         outObj.clearAllGeometry();
-        OpenBranchGroup sliceGroup = new OpenBranchGroup();
-        sliceGroup.addChild(fieldGeometry.getGeometry(probeField));
+        if (outField == null) {
+            return;
+        }
+        outObj.clearGeometries2D();
+        outObj.addGeometry2D(fieldGeometry.getColormapLegend());
+        outObj.addGeometry2D(slicesGeometry);
+        outObj.setExtents(probeField.getPreferredExtents());
+        currentProbe.getGlyphGeometry().detach();
+        slicesDisplay.getParentSlicesGroup().detach();
         outObj.addNode(currentProbe.getGlyphGeometry());
         outObj.addNode(slicesDisplay.getParentSlicesGroup());
-        outObj.addNode(sliceGroup);
-        outObj.addGeometry2D(slicesGeometry);
         outObj.setExtents(inField.getPreferredExtents());
     }
     

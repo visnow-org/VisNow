@@ -160,6 +160,7 @@ public class MultiSliceDisplay extends MultiDisplay
         } catch (Exception e) {
         }
     }
+    
     public static RegularField repositionInterpolatedPlane(RegularField planarInterpolatedSliceField,
                                                            float[] planeCenter, 
                                                            float[] planeX, float[] planeY)
