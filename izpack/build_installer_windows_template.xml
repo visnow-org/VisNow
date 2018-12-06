@@ -51,18 +51,9 @@
             <returnvalue type="boolean">true</returnvalue>            
         </condition> 
 
-        <condition type="not" id="arch32">
-            <condition type="ref" refid="arch64" />
-        </condition>        
-
         <condition type="and" id="izpack.windowsinstall.arch64">
             <condition type="ref" refid="izpack.windowsinstall" />
             <condition type="ref" refid="arch64" />
-        </condition>
-
-        <condition type="and" id="izpack.windowsinstall.arch32">
-            <condition type="ref" refid="izpack.windowsinstall" />
-            <condition type="ref" refid="arch32" />
         </condition>
 
     </conditions>
@@ -99,7 +90,6 @@
             <parsable targetfile="$INSTALL_PATH/visnow.bat" type="plain" condition="izpack.windowsinstall"/>            
             <singlefile src="izpack/windows/uninstall.bat" target="$INSTALL_PATH/uninstall.bat" condition="izpack.windowsinstall"/>
             <parsable targetfile="$INSTALL_PATH/uninstall.bat" type="plain" condition="izpack.windowsinstall"/>            
-            <fileset dir="dist/lib/native/windows/win32" targetdir="$INSTALL_PATH/lib/native" condition="izpack.windowsinstall.arch32"/>
             <fileset dir="dist/lib/native/windows/win64" targetdir="$INSTALL_PATH/lib/native" condition="izpack.windowsinstall.arch64"/>
         </pack>
     </packs>
