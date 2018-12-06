@@ -84,8 +84,8 @@
                 </readFile>
                 <globalVariables names="${ts}"/>
                 <setInstallerVariable name="timestamp" value="${ts}"/>
-                <setInstallerVariable name="jrepath" value="/jenkins_home/jars"/>
-                <setInstallerVariable name="jreversion" value="jre1.8.0_171"/>
+                <setInstallerVariable name="jrepath" value="/jenkins_home/jars"/> <!--this path must be set locally to JRE runtimes downloaded from https://installbuilder.bitrock.com/java-->
+                <setInstallerVariable name="jreversion" value="jre1.8.0_171"/>   <!--this version must be set locally to JRE runtimes downloaded from https://installbuilder.bitrock.com/java--> 
 
             </actionList>
         </actionGroup>
