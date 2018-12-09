@@ -95,8 +95,7 @@ public class SeedPointsGUI extends javax.swing.JPanel
      */
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
-    private void initComponents()
-    {
+    private void initComponents() {
         GridBagConstraints gridBagConstraints;
 
         buttonGroup1 = new ButtonGroup();
@@ -104,12 +103,12 @@ public class SeedPointsGUI extends javax.swing.JPanel
         buttonGroup3 = new ButtonGroup();
         buttonGroup4 = new ButtonGroup();
         typePanel = new JPanel();
+        pointButton = new JRadioButton();
+        wholeFieldButton = new JRadioButton();
         lineButton = new JRadioButton();
         lineSliceButton = new JRadioButton();
         planeButton = new JRadioButton();
         planarSliceButton = new JRadioButton();
-        label1 = new Label();
-        wholeFieldButton = new JRadioButton();
         jPanel5 = new JPanel();
         selectorPanel = new JPanel();
         lineSlicePanel = new JPanel();
@@ -158,14 +157,26 @@ public class SeedPointsGUI extends javax.swing.JPanel
         setLayout(new GridBagLayout());
 
         typePanel.setBorder(BorderFactory.createEtchedBorder());
-        typePanel.setLayout(new GridLayout(3, 0));
+        typePanel.setLayout(new GridLayout(0, 2));
+
+        buttonGroup1.add(pointButton);
+        pointButton.setText("point");
+        typePanel.add(pointButton);
+
+        buttonGroup1.add(wholeFieldButton);
+        wholeFieldButton.setSelected(true);
+        wholeFieldButton.setText("whole field"); // NOI18N
+        wholeFieldButton.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent evt) {
+                wholeFieldButtonActionPerformed(evt);
+            }
+        });
+        typePanel.add(wholeFieldButton);
 
         buttonGroup1.add(lineButton);
         lineButton.setText("line"); // NOI18N
-        lineButton.addActionListener(new ActionListener()
-        {
-            public void actionPerformed(ActionEvent evt)
-            {
+        lineButton.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent evt) {
                 lineButtonActionPerformed(evt);
             }
         });
@@ -173,10 +184,8 @@ public class SeedPointsGUI extends javax.swing.JPanel
 
         buttonGroup1.add(lineSliceButton);
         lineSliceButton.setText("line probe");
-        lineSliceButton.addActionListener(new ActionListener()
-        {
-            public void actionPerformed(ActionEvent evt)
-            {
+        lineSliceButton.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent evt) {
                 lineSliceButtonActionPerformed(evt);
             }
         });
@@ -184,10 +193,8 @@ public class SeedPointsGUI extends javax.swing.JPanel
 
         buttonGroup1.add(planeButton);
         planeButton.setText("plane"); // NOI18N
-        planeButton.addActionListener(new ActionListener()
-        {
-            public void actionPerformed(ActionEvent evt)
-            {
+        planeButton.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent evt) {
                 planeButtonActionPerformed(evt);
             }
         });
@@ -195,29 +202,12 @@ public class SeedPointsGUI extends javax.swing.JPanel
 
         buttonGroup1.add(planarSliceButton);
         planarSliceButton.setText("planar slice");
-        planarSliceButton.addActionListener(new ActionListener()
-        {
-            public void actionPerformed(ActionEvent evt)
-            {
+        planarSliceButton.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent evt) {
                 planarSliceButtonActionPerformed(evt);
             }
         });
         typePanel.add(planarSliceButton);
-
-        label1.setText("label1");
-        typePanel.add(label1);
-
-        buttonGroup1.add(wholeFieldButton);
-        wholeFieldButton.setSelected(true);
-        wholeFieldButton.setText("whole field"); // NOI18N
-        wholeFieldButton.addActionListener(new ActionListener()
-        {
-            public void actionPerformed(ActionEvent evt)
-            {
-                wholeFieldButtonActionPerformed(evt);
-            }
-        });
-        typePanel.add(wholeFieldButton);
 
         gridBagConstraints = new GridBagConstraints();
         gridBagConstraints.gridx = 0;
@@ -245,7 +235,7 @@ public class SeedPointsGUI extends javax.swing.JPanel
         selectorPanel.setBorder(BorderFactory.createEtchedBorder());
         selectorPanel.setMinimumSize(new Dimension(187, 150));
         selectorPanel.setOpaque(false);
-        selectorPanel.setPreferredSize(new Dimension(307, 470));
+        selectorPanel.setPreferredSize(new Dimension(307, 500));
         selectorPanel.setRequestFocusEnabled(false);
         selectorPanel.setLayout(new CardLayout());
 
@@ -265,10 +255,8 @@ public class SeedPointsGUI extends javax.swing.JPanel
         buttonGroup2.add(iLineButton);
         iLineButton.setSelected(true);
         iLineButton.setText("i"); // NOI18N
-        iLineButton.addActionListener(new ActionListener()
-        {
-            public void actionPerformed(ActionEvent evt)
-            {
+        iLineButton.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent evt) {
                 iLineButtonActionPerformed(evt);
             }
         });
@@ -279,10 +267,8 @@ public class SeedPointsGUI extends javax.swing.JPanel
 
         buttonGroup2.add(jLineButton);
         jLineButton.setText("j"); // NOI18N
-        jLineButton.addActionListener(new ActionListener()
-        {
-            public void actionPerformed(ActionEvent evt)
-            {
+        jLineButton.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent evt) {
                 jLineButtonActionPerformed(evt);
             }
         });
@@ -293,10 +279,8 @@ public class SeedPointsGUI extends javax.swing.JPanel
 
         buttonGroup2.add(kLineButton);
         kLineButton.setText("k"); // NOI18N
-        kLineButton.addActionListener(new ActionListener()
-        {
-            public void actionPerformed(ActionEvent evt)
-            {
+        kLineButton.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent evt) {
                 kLineButtonActionPerformed(evt);
             }
         });
@@ -318,10 +302,8 @@ public class SeedPointsGUI extends javax.swing.JPanel
         iLineLabel.setPreferredSize(new Dimension(20, 50));
         iLinePanel.add(iLineLabel, BorderLayout.WEST);
 
-        iLineSlider.addChangeListener(new ChangeListener()
-        {
-            public void stateChanged(ChangeEvent evt)
-            {
+        iLineSlider.addChangeListener(new ChangeListener() {
+            public void stateChanged(ChangeEvent evt) {
                 iLineSliderStateChanged(evt);
             }
         });
@@ -340,10 +322,8 @@ public class SeedPointsGUI extends javax.swing.JPanel
         jLineLabel.setPreferredSize(new Dimension(20, 50));
         jLinePanel.add(jLineLabel, BorderLayout.WEST);
 
-        jLineSlider.addChangeListener(new ChangeListener()
-        {
-            public void stateChanged(ChangeEvent evt)
-            {
+        jLineSlider.addChangeListener(new ChangeListener() {
+            public void stateChanged(ChangeEvent evt) {
                 jLineSliderStateChanged(evt);
             }
         });
@@ -362,10 +342,8 @@ public class SeedPointsGUI extends javax.swing.JPanel
         kLineLabel.setPreferredSize(new Dimension(20, 50));
         kLinePanel.add(kLineLabel, BorderLayout.WEST);
 
-        kLineSlider.addChangeListener(new ChangeListener()
-        {
-            public void stateChanged(ChangeEvent evt)
-            {
+        kLineSlider.addChangeListener(new ChangeListener() {
+            public void stateChanged(ChangeEvent evt) {
                 kLineSliderStateChanged(evt);
             }
         });
@@ -407,10 +385,8 @@ public class SeedPointsGUI extends javax.swing.JPanel
         buttonGroup3.add(iPlaneButton);
         iPlaneButton.setSelected(true);
         iPlaneButton.setText("i"); // NOI18N
-        iPlaneButton.addActionListener(new ActionListener()
-        {
-            public void actionPerformed(ActionEvent evt)
-            {
+        iPlaneButton.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent evt) {
                 iPlaneButtonActionPerformed(evt);
             }
         });
@@ -418,10 +394,8 @@ public class SeedPointsGUI extends javax.swing.JPanel
 
         buttonGroup3.add(jPlaneButton);
         jPlaneButton.setText("j"); // NOI18N
-        jPlaneButton.addActionListener(new ActionListener()
-        {
-            public void actionPerformed(ActionEvent evt)
-            {
+        jPlaneButton.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent evt) {
                 jPlaneButtonActionPerformed(evt);
             }
         });
@@ -429,10 +403,8 @@ public class SeedPointsGUI extends javax.swing.JPanel
 
         buttonGroup3.add(kPlaneButton);
         kPlaneButton.setText("k");
-        kPlaneButton.addActionListener(new ActionListener()
-        {
-            public void actionPerformed(ActionEvent evt)
-            {
+        kPlaneButton.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent evt) {
                 kPlaneButtonActionPerformed(evt);
             }
         });
@@ -451,10 +423,8 @@ public class SeedPointsGUI extends javax.swing.JPanel
         gridBagConstraints.weightx = 1.0;
         planeSlicePanel.add(jLabel3, gridBagConstraints);
 
-        sliceSlider.addChangeListener(new ChangeListener()
-        {
-            public void stateChanged(ChangeEvent evt)
-            {
+        sliceSlider.addChangeListener(new ChangeListener() {
+            public void stateChanged(ChangeEvent evt) {
                 sliceSliderStateChanged(evt);
             }
         });
@@ -467,7 +437,7 @@ public class SeedPointsGUI extends javax.swing.JPanel
         GroupLayout jPanel4Layout = new GroupLayout(jPanel4);
         jPanel4.setLayout(jPanel4Layout);
         jPanel4Layout.setHorizontalGroup(jPanel4Layout.createParallelGroup(GroupLayout.Alignment.LEADING)
-            .addGap(0, 328, Short.MAX_VALUE)
+            .addGap(0, 356, Short.MAX_VALUE)
         );
         jPanel4Layout.setVerticalGroup(jPanel4Layout.createParallelGroup(GroupLayout.Alignment.LEADING)
             .addGap(0, 57, Short.MAX_VALUE)
@@ -490,10 +460,8 @@ public class SeedPointsGUI extends javax.swing.JPanel
         jLabel4.setToolTipText("");
         iPointPanel.add(jLabel4, BorderLayout.WEST);
 
-        iPointSlider.addChangeListener(new ChangeListener()
-        {
-            public void stateChanged(ChangeEvent evt)
-            {
+        iPointSlider.addChangeListener(new ChangeListener() {
+            public void stateChanged(ChangeEvent evt) {
                 iPointSliderStateChanged(evt);
             }
         });
@@ -509,10 +477,8 @@ public class SeedPointsGUI extends javax.swing.JPanel
         jLabel5.setText("   j:   ");
         jPointPanel.add(jLabel5, BorderLayout.WEST);
 
-        jPointSlider.addChangeListener(new ChangeListener()
-        {
-            public void stateChanged(ChangeEvent evt)
-            {
+        jPointSlider.addChangeListener(new ChangeListener() {
+            public void stateChanged(ChangeEvent evt) {
                 jPointSliderStateChanged(evt);
             }
         });
@@ -530,10 +496,8 @@ public class SeedPointsGUI extends javax.swing.JPanel
         jLabel7.setText("   k:   ");
         kPointPanel.add(jLabel7, BorderLayout.WEST);
 
-        kPointSlider.addChangeListener(new ChangeListener()
-        {
-            public void stateChanged(ChangeEvent evt)
-            {
+        kPointSlider.addChangeListener(new ChangeListener() {
+            public void stateChanged(ChangeEvent evt) {
                 kPointSliderStateChanged(evt);
             }
         });
@@ -549,7 +513,7 @@ public class SeedPointsGUI extends javax.swing.JPanel
         GroupLayout jPanel2Layout = new GroupLayout(jPanel2);
         jPanel2.setLayout(jPanel2Layout);
         jPanel2Layout.setHorizontalGroup(jPanel2Layout.createParallelGroup(GroupLayout.Alignment.LEADING)
-            .addGap(0, 288, Short.MAX_VALUE)
+            .addGap(0, 360, Short.MAX_VALUE)
         );
         jPanel2Layout.setVerticalGroup(jPanel2Layout.createParallelGroup(GroupLayout.Alignment.LEADING)
             .addGap(0, 20, Short.MAX_VALUE)
@@ -569,7 +533,7 @@ public class SeedPointsGUI extends javax.swing.JPanel
         GroupLayout nullPanelLayout = new GroupLayout(nullPanel);
         nullPanel.setLayout(nullPanelLayout);
         nullPanelLayout.setHorizontalGroup(nullPanelLayout.createParallelGroup(GroupLayout.Alignment.LEADING)
-            .addGap(0, 332, Short.MAX_VALUE)
+            .addGap(0, 360, Short.MAX_VALUE)
         );
         nullPanelLayout.setVerticalGroup(nullPanelLayout.createParallelGroup(GroupLayout.Alignment.LEADING)
             .addGap(0, 146, Short.MAX_VALUE)
@@ -599,14 +563,11 @@ public class SeedPointsGUI extends javax.swing.JPanel
         preferredSizeSlider.setScaleType(ExtendedSlider.ScaleType.LOGARITHMIC);
         preferredSizeSlider.setSubmitOnAdjusting(false);
         preferredSizeSlider.setBorder(BorderFactory.createTitledBorder("number of streamlines"));
-        preferredSizeSlider.addUserActionListener(new UserActionListener()
-        {
-            public void userChangeAction(UserEvent evt)
-            {
+        preferredSizeSlider.addUserActionListener(new UserActionListener() {
+            public void userChangeAction(UserEvent evt) {
                 preferredSizeSliderUserChangeAction(evt);
             }
-            public void userAction(UserEvent evt)
-            {
+            public void userAction(UserEvent evt) {
             }
         });
         gridBagConstraints = new GridBagConstraints();
@@ -650,10 +611,10 @@ public class SeedPointsGUI extends javax.swing.JPanel
 
     private void kLineSliderStateChanged(ChangeEvent evt)//GEN-FIRST:event_kLineSliderStateChanged
     {//GEN-HEADEREND:event_kLineSliderStateChanged
-       if (seedParams != null) {
-             seedParams.getLineCoords()[2] = kLineSlider.getVal();    
-             seedParams.updateLineCoords();
-         }
+        if (seedParams != null) {
+            seedParams.getLineCoords()[2] = kLineSlider.getVal();
+            seedParams.updateLineCoords();
+        }
     }//GEN-LAST:event_kLineSliderStateChanged
 
     private void jPlaneButtonActionPerformed(ActionEvent evt)//GEN-FIRST:event_jPlaneButtonActionPerformed
@@ -688,33 +649,33 @@ public class SeedPointsGUI extends javax.swing.JPanel
 
     private void iPointSliderStateChanged(ChangeEvent evt)//GEN-FIRST:event_iPointSliderStateChanged
     {//GEN-HEADEREND:event_iPointSliderStateChanged
-       if (seedParams != null) {
-             seedParams.getCoords()[0] = iPointSlider.getVal();   
-             seedParams.updatePointCoords();
-         }  
+        if (seedParams != null) {
+            seedParams.getCoords()[0] = iPointSlider.getVal();
+            seedParams.updatePointCoords();
+        }
     }//GEN-LAST:event_iPointSliderStateChanged
 
     private void jPointSliderStateChanged(ChangeEvent evt)//GEN-FIRST:event_jPointSliderStateChanged
     {//GEN-HEADEREND:event_jPointSliderStateChanged
         if (seedParams != null) {
-             seedParams.getCoords()[1] = jPointSlider.getVal();  
-             seedParams.updatePointCoords();
-         }  
+            seedParams.getCoords()[1] = jPointSlider.getVal();
+            seedParams.updatePointCoords();
+        }
     }//GEN-LAST:event_jPointSliderStateChanged
 
     private void kPointSliderStateChanged(ChangeEvent evt)//GEN-FIRST:event_kPointSliderStateChanged
     {//GEN-HEADEREND:event_kPointSliderStateChanged
         if (seedParams != null){
-             seedParams.getCoords()[2] = kPointSlider.getVal(); 
-             seedParams.updatePointCoords();
-         }  
+            seedParams.getCoords()[2] = kPointSlider.getVal(); 
+            seedParams.updatePointCoords();
+        }  
     }//GEN-LAST:event_kPointSliderStateChanged
 
     private void sliceSliderStateChanged(ChangeEvent evt)//GEN-FIRST:event_sliceSliderStateChanged
     {//GEN-HEADEREND:event_sliceSliderStateChanged
 //        if (seedParams != null && !sliceSlider.isAdjusting())
         if (seedParams != null)
-             seedParams.setSlice( sliceSlider.getVal()); 
+            seedParams.setSlice( sliceSlider.getVal()); 
     }//GEN-LAST:event_sliceSliderStateChanged
 
     private void planarSliceButtonActionPerformed(ActionEvent evt)//GEN-FIRST:event_planarSliceButtonActionPerformed
@@ -750,10 +711,42 @@ public class SeedPointsGUI extends javax.swing.JPanel
 
     private void selectorPanelUpdate()
     {
+        int typePanelHeight = 88;
+        switch (seedFieldType) {
+            case -1:
+                this.setVisible(false);
+                return;
+            case 0:
+                lineButton.setVisible(false);
+                planeButton.setVisible(false);
+                planarSliceButton.setVisible(selectedFieldTrueDim > 2);
+                this.setVisible(true);
+                typePanel.setLayout(new GridLayout(2, 2));
+                typePanelHeight = 68;
+                this.setVisible(true);
+                break;
+            case 1:
+                break;
+            case 2:
+                lineButton.setVisible(true);
+                planarSliceButton.setVisible(false);
+                planeButton.setVisible(false);
+                typePanel.setLayout(new GridLayout(2, 2));
+                typePanelHeight = 68;
+                this.setVisible(true);
+                break;
+            case 3:
+                lineButton.setVisible(true);
+                planarSliceButton.setVisible(true);
+                planeButton.setVisible(true);
+                typePanel.setLayout(new GridLayout(3, 2));
+                typePanelHeight = 88;
+                this.setVisible(true);
+                break;
+                
+        }
         if (seedFieldType > 0) {
             int[] dims = seedParams.seedFieldDims();
-            lineButton.setVisible(dims.length > 1);
-            planeButton.setVisible(dims.length > 2);
             lineButton.setSelected(seedParams.getSelectionType() == SeedPointsSelection.LINE_SLICE);
             planeButton.setSelected(seedParams.getSelectionType() == SeedPointsSelection.PLANE_SLICE);
             kPointPanel.setVisible(dims.length > 2);
@@ -782,10 +775,6 @@ public class SeedPointsGUI extends javax.swing.JPanel
                 kPointSlider.setMinMax(0, dims[2]);
                 kPointSlider.setVal(.5f * dims[2]);
             } 
-        }
-        else {
-            lineButton.setVisible(false);
-            planeButton.setVisible(false);
         }
         planarSliceButton.setVisible(selectedFieldTrueDim > 2);
         wholeFieldButton.setSelected(seedParams.getSelectionType() == SeedPointsSelection.WHOLE);
@@ -821,6 +810,11 @@ public class SeedPointsGUI extends javax.swing.JPanel
         selectorPanel.setMinimumSize(size);
         selectorPanel.setMaximumSize(size);
         selectorPanel.setPreferredSize(size);
+        size = new Dimension(180, typePanelHeight);
+        typePanel.setMinimumSize(size);
+        typePanel.setMaximumSize(size);
+        typePanel.setPreferredSize(size);
+        
         Dimension panelSize = new Dimension(180, selPanelHeight + 150);
         setMinimumSize(panelSize);
         setMaximumSize(panelSize);
@@ -841,10 +835,11 @@ public class SeedPointsGUI extends javax.swing.JPanel
     {
         CardLayout cl = (CardLayout)selectorPanel.getLayout();
         if (seedParams != null) {
-//            if (pointButton.isSelected()) {
-//                seedParams.setSeedPointsType(POINT);
-//                cl.show(selectorPanel, "point card");
-//            }
+            seedParams.setActive(false);
+            if (pointButton.isSelected()) {
+                seedParams.setSeedPointsType(POINT);
+                cl.show(selectorPanel, "point card");
+            }
             if (lineButton.isSelected() && lineButton.isEnabled()) {
                 seedParams.setSeedPointsType(LINE_SLICE);
                 cl.show(selectorPanel, "line slice card");
@@ -865,8 +860,9 @@ public class SeedPointsGUI extends javax.swing.JPanel
                 seedParams.setSeedPointsType(LINEAR_SLICE);
                 cl.show(selectorPanel, "linear slice card");
             }
+            seedParams.setActive(true);
             updateFromParams();
-//            preferredSizeSlider.setVisible(!pointButton.isSelected());
+            preferredSizeSlider.setVisible(!pointButton.isSelected());
         }
     }
     
@@ -942,7 +938,6 @@ public class SeedPointsGUI extends javax.swing.JPanel
     protected RadioButton kPlaneButton;
     protected JPanel kPointPanel;
     protected FloatSlider kPointSlider;
-    protected Label label1;
     protected JRadioButton lineButton;
     protected JRadioButton lineSliceButton;
     protected JPanel lineSlicePanel;
@@ -952,6 +947,7 @@ public class SeedPointsGUI extends javax.swing.JPanel
     protected JPanel planarSliceControlPanel;
     protected JRadioButton planeButton;
     protected JPanel planeSlicePanel;
+    protected JRadioButton pointButton;
     protected JPanel pointPanel;
     protected ExtendedSlider preferredSizeSlider;
     protected JPanel selectorPanel;
