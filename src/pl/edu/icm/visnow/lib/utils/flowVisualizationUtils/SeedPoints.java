@@ -41,11 +41,12 @@
 package pl.edu.icm.visnow.lib.utils.flowVisualizationUtils;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
 import pl.edu.icm.jlargearrays.ByteLargeArray;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
+import pl.edu.icm.jlargearrays.IntLargeArray;
+import pl.edu.icm.jlargearrays.LargeArrayUtils;
 import pl.edu.icm.jlargearrays.ObjectLargeArray;
 import pl.edu.icm.jscic.CellArray;
 import pl.edu.icm.jscic.CellSet;
@@ -129,7 +130,7 @@ public class SeedPoints
     protected float[] currentSeedCoords;
     protected int[] currentSeedDims;
     protected float[] rawSeedCoords;
-    protected float[] seedCoords;
+    protected FloatLargeArray seedCoords;
     protected float[] fieldSeedCoords;
     protected boolean probeActive = true;
     
@@ -226,16 +227,16 @@ public class SeedPoints
         probeActive = true;
     }
     
-    private void sampleMask(ByteLargeArray mask, int sampleSize)
+    private static ByteLargeArray sampleMask(ByteLargeArray mask, int sampleSize)
     {
         long nNodes = mask.length(); 
         if (sampleSize >= nNodes) {
             for (long i = 0; i < nNodes; i++)
                 mask.setByte(i, (byte)1);
-            return;
+            return mask;
         }
         long done = 0;
-        if (sampleSize < nNodes) {
+        if (sampleSize < nNodes / 2) {
             for (long i = 0; i < nNodes; i++)
                 mask.setByte(i, (byte)0);
             double rLimit = (double)sampleSize / nNodes;
@@ -258,6 +259,24 @@ public class SeedPoints
                         done += 1;
                     }
         }
+        return mask;
+    }
+    
+    private static ByteLargeArray sampleMask(long n, int sampleSize)
+    {
+        return sampleMask(new ByteLargeArray(n), sampleSize);
+    }
+    
+    private static FloatLargeArray copyCoords(ByteLargeArray mask, FloatLargeArray in, int vlen, long nOutNodes)
+    {
+        long nNodes = mask.length();
+        FloatLargeArray out = new FloatLargeArray(vlen * nOutNodes);
+        for (long i = 0, k = 0; i < nNodes && k < nOutNodes; i++) 
+            if (mask.getBoolean(i)) {
+                LargeArrayUtils.arraycopy(in, vlen * i, out, vlen * k, vlen);
+                k += 1;
+            }
+        return out;
     }
     
     public final void updateSlice(IrregularField slice) 
@@ -276,30 +295,18 @@ public class SeedPoints
             nSeedNodes = nNodes;
             seedField = irregularRawSeedField;
         }
-        else {ByteLargeArray mask = new ByteLargeArray(nNodes, true);
-            sampleMask(mask, nSeedNodes);
+        else {
+            ByteLargeArray mask = sampleMask(nNodes, nSeedNodes);
             seedField = new IrregularField(nSeedNodes);
-            seedCoords = new float[3 * nSeedNodes];
             FloatLargeArray crds = irregularRawSeedField.getCoords(0);
-            for (int i = 0, k = 0; i < nNodes && k < nSeedNodes; i++) 
-                if (mask.getBoolean(i)) {
-                    for (int j = 0; j < 3; j++) 
-                        seedCoords[3 * k + j] = crds.get(3 * i + j);
-                    k += 1;
-                }
+            seedCoords = copyCoords(mask, crds, 3, nSeedNodes);
             if (rawSeedField.getComponent(SubsetGeometryComponents.INDEX_COORDS) != null) {
                 DataArray rawIndexDA = rawSeedField.getComponent(SubsetGeometryComponents.INDEX_COORDS);
-                float[] rawIndexCrds = rawIndexDA.getRawFloatArray().getData();
                 int vlen = rawIndexDA.getVectorLength();
-                float[] indexCoords = new float[vlen * nSeedNodes];
-                for (int i = 0, k = 0; i < nNodes; i++) 
-                    if (mask.getBoolean(i)) {
-                        System.arraycopy(rawIndexCrds, vlen * i, indexCoords, vlen * k, vlen);
-                        k += 1;
-                    }
-                seedField.addComponent(DataArray.create(indexCoords, vlen, SubsetGeometryComponents.INDEX_COORDS));
+                seedField.addComponent(DataArray.create(copyCoords(mask, rawIndexDA.getRawFloatArray(), vlen, nSeedNodes), 
+                                                        vlen, SubsetGeometryComponents.INDEX_COORDS));
             }
-            seedField.setCoords(new FloatLargeArray(seedCoords), 0);
+            seedField.setCoords(seedCoords, 0);
             int[] nodes = new int[nSeedNodes];
             for (int i = 0; i < nodes.length; i++) 
                 nodes[i] = i;
@@ -348,14 +355,14 @@ public class SeedPoints
                 for (int i = 0; i < nSeedNodes; i++) {
                     p = RegularFieldInterpolator.getInterpolatedData(
                             regularRawSeedField.getCoords(0), dims, 
-                            seedCoords[3 * i], seedCoords[3 * i + 1], seedCoords[3 * i + 2]);
+                            seedCoords.get(3 * i), seedCoords.get(3 * i + 1), seedCoords.get(3 * i + 2));
                     System.arraycopy(p, 0, seedFieldCoords, 3 * i, 3);
                 }
             else if (nDims == 2)
                 for (int i = 0; i < nSeedNodes; i++) {
                     p = RegularFieldInterpolator.getInterpolatedData(
                             regularRawSeedField.getCoords(0), dims, 
-                            seedCoords[2 * i], seedCoords[2 * i + 1], 0);
+                            seedCoords.get(2 * i), seedCoords.get(2 * i + 1), 0);
                     System.arraycopy(p, 0, seedFieldCoords, 2 * i, 2);
                 }
         } 
@@ -366,7 +373,7 @@ public class SeedPoints
                 System.arraycopy(affine[3], 0, p, 0, 3);
                 for (int j = 0; j < nDims; j++) 
                     for (int k = 0; k < nDims; k++) 
-                        p[k] += seedCoords[nDims * i +j] * affine[j][k];
+                        p[k] += seedCoords.get(nDims * i +j) * affine[j][k];
                 System.arraycopy(p, 0, seedFieldCoords, 3 * i, 3);
             }
         }
@@ -383,21 +390,21 @@ public class SeedPoints
         {
         case POINT:
             nSeedNodes = 1;
-            seedCoords = new float[3];
-            System.arraycopy(params.getCoords(), 0, seedCoords, 0, 3);
+            seedCoords = new FloatLargeArray(3);
+            LargeArrayUtils.arraycopy(params.getCoords(), 0, seedCoords, 0, 3);
             break;
         default:
             if (nSeedNodes == nNodes) {
                 seedField = irregularRawSeedField;
                 nSeedNodes = (int)seedField.getNNodes();
             }
-            else {ByteLargeArray mask = new ByteLargeArray(nNodes, true);
-                sampleMask(mask, subsetParams.getSubsetSize());
+            else {
+                ByteLargeArray mask =  sampleMask(nNodes, subsetParams.getSubsetSize());
                 nSeedNodes = 0;
                 for (int i = 0; i < mask.length(); i++)
                     if (mask.getBoolean(i))
                         nSeedNodes += 1;
-                seedCoords = new float[3 * nSeedNodes];
+                seedCoords = new FloatLargeArray(3 * nSeedNodes);
                 FloatLargeArray crds = irregularRawSeedField.getCoords(0);
                 if (params.fromInputField() && inField instanceof RegularField && 
                     irregularRawSeedField.getComponent(NODE_POSITIONS) != null) {
@@ -406,14 +413,14 @@ public class SeedPoints
                     for (int i = 0, k = 0; i < nNodes; i++) 
                         if (mask.getBoolean(i)) {
                             for (int j = 0; j < 3; j++) 
-                                seedCoords[3 * k + j] = 0;
+                                seedCoords.set(3 * k + j, 0);
                             FieldPosition node = (FieldPosition)positions.get(i);
                             for (int l = 0; l < node.p.length; l++) {
                                 int p = node.p[l];
                                 for (int j = 0; j < dims.length; j++) {
                                     int ip = p % dims[j];
                                     p /= dims[j];
-                                    seedCoords[3 * k + j] += node.t[l] * ip;
+                                    seedCoords.set(3 * k + j, seedCoords.get(3 * k + j) + node.t[l] * ip);
                                 }
                             }
                             k += 1;
@@ -423,7 +430,7 @@ public class SeedPoints
                     for (int i = 0, k = 0; i < nNodes; i++) 
                         if (mask.getBoolean(i)) {
                             for (int j = 0; j < 3; j++) 
-                                seedCoords[3 * k + j] = crds.get(3 * i + j);
+                                seedCoords.set(3 * k + j, crds.get(3 * i + j));
                             k += 1;
                         }
                 }
@@ -440,8 +447,99 @@ public class SeedPoints
             ptCS.addCells(ptCA);
             ((IrregularField)seedField).addCellSet(ptCS);
             seedField.addComponent(DataArray.create(nodes, 1, "dummy", "", null));
-            seedField.setCoords(new FloatLargeArray(seedCoords), 0);
+            seedField.setCoords(seedCoords, 0);
         }
+    }
+    
+    private static FloatLargeArray randomDownsizeRegularSeed(int[] dims, int nSeedNodes)
+    {
+        int nDims = dims.length;
+        long nNodes = 1;
+        for (int dim : dims)
+            nNodes *= dim;
+        ByteLargeArray mask = sampleMask(nNodes, nSeedNodes);
+        FloatLargeArray seedCoords = new FloatLargeArray(nDims * nSeedNodes);
+        int k = 0;
+        for (long i = 0; i < nNodes && k < nSeedNodes; i++)
+            if (mask.get(i) != 0) {
+                long ii = i;
+                for (int j = 0; j < nDims; j++) {
+                    seedCoords.set(nDims * k + j, (int) (ii % dims[j]));
+                    ii /= dims[j];
+                }
+                k += 1;
+            }
+        return seedCoords;
+    }
+        
+    private FloatLargeArray regularDownsizeRegularSeed(int[] dims, int[] down, boolean centered)
+    {
+        int nDims = dims.length;
+        long nNodes = 1;
+        for (int dim : dims)
+            nNodes *= dim;
+        seedDims  = new int[nDims];
+        float[] seedStep  = new float[nDims];
+        float[] seedStart = new float[nDims];
+        int nSeedNodes = 1;
+        for (int i = 0; i < nDims; i++) {
+            down[i] = Math.max(down[i], 1);
+            seedDims[i] = (dims[i] - 1) / down[i] + 1;
+            if (seedDims[i] < 2)
+                seedDims[i] = 2;
+            nSeedNodes *= seedDims[i];
+            if (centered) {
+                seedStep[i]  = (float) (dims[i] - 1) / seedDims[i];
+                seedStart[i] = (dims[i] - 1 - (seedDims[i]- 1) * seedStep[i]) / 2;
+            } else {
+                seedStep[i]  = (float) (dims[i] - 1) / (seedDims[i] - 1);
+                seedStart[i] = 0;
+            }
+        }
+        for (long i = 0, l = 0; i < nNodes; i++) {
+            long ii = i;
+            for (int j = 0; j < nDims; j++) {
+                seedCoords.set(l, seedStart[j] + (ii % dims[j]) * seedStep[0]);
+                ii /= dims[j];
+            }
+        }
+        seedCoords = new FloatLargeArray(nDims * nSeedNodes);
+        return seedCoords;
+    }
+    
+    private static FloatLargeArray regular2DSliceSeed(int[] dims, int axis, float k)
+    {
+        long nSliceNodes = 1;
+        for (int i = 0; i < dims.length; i++)
+            if (i != axis)
+                nSliceNodes *= dims[i];
+        FloatLargeArray sliceIndices = new FloatLargeArray(3 * nSliceNodes);
+        for (long i = 0, l = 0; i < nSliceNodes; i++) {
+            long ii = i;
+            for (int j = 0; j < dims.length; j++, l++) 
+                if (j != axis) {
+                    sliceIndices.set(l, ii % dims[j]);
+                    ii /= dims[j];
+                }
+                else
+                    sliceIndices.set(l, k);
+        }
+        return sliceIndices;
+    }
+    
+    private static FloatLargeArray regular1DSliceSeed(int[] dims, int axis, float[] lineCoords)
+    {
+        long nSliceNodes = dims[axis];
+        FloatLargeArray sliceIndices = new FloatLargeArray(3 * nSliceNodes);
+        for (int i = 0, l = 0; i < nSliceNodes; i++) 
+            for (int j = 0, k = 0; j < dims.length; j++, l++) 
+                if (j == axis) 
+                    sliceIndices.set(l, i);
+                else {
+                    sliceIndices.set(l, lineCoords[k]);
+                    k += 1;
+                }
+        return sliceIndices;
     }
     
     private void createSeedNodesFromRegularRaw()
@@ -449,325 +547,51 @@ public class SeedPoints
         regularRawSeedField = (RegularField)rawSeedField;
         int[] dims = regularRawSeedField.getDims();
         int nDims = regularRawSeedField.getDimNum();
-        long nNodes = rawSeedField.getNNodes();
         int[] down = params.getSubsetParams().getSubsetDims();
-        float[] seedStep, seedStart;
         seedDims = null;
+        FloatLargeArray tmpSeedCoords;
         
         switch (params.getSelectionType())
         {
         case POINT:
-            seedCoords = new float[nDims];
+            seedCoords = new FloatLargeArray(nDims);
             nSeedNodes = 1;
-            System.arraycopy(params.getCoords(), 0, seedCoords, 0, nDims);
+            LargeArrayUtils.arraycopy(params.getCoords(), 0, seedCoords, 0, nDims);
             break;
         case WHOLE:
-            if (subsetParams.isRandom()) {
-                nSeedNodes = subsetParams.getSubsetSize();
-                if (nSeedNodes < nNodes) {
-                    ByteLargeArray mask = new ByteLargeArray(nNodes, true);
-                    sampleMask(mask, nSeedNodes);
-                    seedCoords = new float[nDims * nSeedNodes];
-                    int k = 0;
-                    for (long i = 0; i < nNodes && k < nSeedNodes; i++)
-                        if (mask.get(i) != 0) {
-                            long ii = i;
-                            for (int j = 0; j < nDims; j++) {
-                                seedCoords[nDims * k + j] = (int) (ii % dims[j]);
-                                ii /= dims[j];
-                            }
-                            k += 1;
-                        }
-                } else {     // random downsize with random factor = 1 means get all nodes!!
-                    nSeedNodes = (int)nNodes;
-                    seedDims = dims;
-                    seedCoords = new float[nDims * nSeedNodes];
-                    for (int i = 0, k = 0; i < nSeedNodes; i++) {
-//                    for (int i = 0, k = 0; i < nSeedNodes && k < nSeedNodes; i++) {
-                        int ii = i;
-                        for (int j = 0; j < nDims; j++, k++) {
-                            seedCoords[k] = ii % dims[j];
-                            ii /= dims[j];
-                        }
-                    }
-                }
-            } else {         // generalized regular field downsize with regularly spaced points covering all field range
-                seedDims  = new int[nDims];
-                seedStep  = new float[nDims];
-                seedStart = new float[nDims];
-                nSeedNodes = 1;
-                for (int i = 0; i < nDims; i++) {
-                    down[i] = Math.max(down[i], 1);
-                    seedDims[i] = (dims[i] - 1) / down[i] + 1;
-                    if (seedDims[i] < 2)
-                        seedDims[i] = 2;
-                    nSeedNodes *= seedDims[i];
-                    if (params.getSubsetParams().isCentered()) {
-                        seedStep[i]  = (float) (dims[i] - 1) / seedDims[i];
-                        seedStart[i] = (dims[i] - 1 - (seedDims[i]- 1) * seedStep[i]) / 2;
-                    } else {
-                        seedStep[i]  = (float) (dims[i] - 1) / (seedDims[i] - 1);
-                        seedStart[i] = 0;
-                    }
-                }
-                seedCoords = new float[nDims * nSeedNodes];
-                switch (nDims) {
-                    case 3:
-                        for (int i = 0, l = 0; i < seedDims[2]; i++)
-                            for (int j = 0; j < seedDims[1]; j++)
-                                for (int k = 0; k < seedDims[0]; k++, l += 3) {
-                                    seedCoords[l]     = seedStart[0] + k * seedStep[0];
-                                    seedCoords[l + 1] = seedStart[1] + j * seedStep[1];
-                                    seedCoords[l + 2] = seedStart[2] + i * seedStep[2];
-                                }
-                        break;
-                    case 2:
-                        for (int j = 0, l = 0; j < seedDims[1]; j++)
-                            for (int k = 0; k < seedDims[0]; k++, l += 2) {
-                                seedCoords[l]     = seedStart[0] + k * seedStep[0];
-                                seedCoords[l + 1] = seedStart[1] + j * seedStep[1];
-                            }
-                        break;
-                    case 1:
-                        for (int k = 0; k < seedDims[0]; k++)
-                            seedCoords[k] = seedStart[0] + k * seedStep[0];
-                        break;
-                }
-            }
+            if (subsetParams.isRandom())
+                seedCoords = randomDownsizeRegularSeed(dims, subsetParams.getSubsetSize());
+            else 
+                seedCoords = regularDownsizeRegularSeed(dims, down, params.getSubsetParams().isCentered());
             break;
         case PLANE_SLICE:
-            int[] tmpDims;
-            switch (params.getAxis()) {
-            case 2:
-                tmpDims = new int[] {dims[0], dims[1]};
-                break;
-            case 1:
-                tmpDims = new int[] {dims[0], dims[2]};
-                break;
-            default:
-                tmpDims = new int[] {dims[1], dims[2]};
-                break;
-            }
+            int[] tmpDims = new int[2];
+            long nSliceNodes = 1;
+            for (int i = 0, l = 0; i < 3; i++) 
+                if (i != params.getAxis()) {
+                   tmpDims[l] = dims[i];
+                   nSliceNodes *= dims[i];
+                   l += 1;
+                }
+            tmpSeedCoords = regular2DSliceSeed(dims, params.getAxis(), params.getSlice());
             if (params.getSubsetParams().isRandom()) {
-                int tmpNSeedNodes  = tmpDims[0] * tmpDims[1];
-                float[] tmpSeedCoords  = new float[3 * tmpNSeedNodes];
-                switch (params.getAxis()) {
-                case 2:
-                    for (int j = 0, l = 0; j < tmpDims[1]; j++) 
-                        for (int k = 0; k < tmpDims[0]; k++, l += 3) {
-                            tmpSeedCoords[l]     = k;
-                            tmpSeedCoords[l + 1] = j;
-                            tmpSeedCoords[l + 2] = params.getSlice();
-                        }
-                    break;
-                case 1:
-                    for (int j = 0, l = 0; j < tmpDims[1]; j++) 
-                        for (int k = 0; k < tmpDims[0]; k++, l += 3) {
-                            tmpSeedCoords[l]     = k;
-                            tmpSeedCoords[l + 1] = params.getSlice();
-                            tmpSeedCoords[l + 2] = j;
-                        }
-                    break;
-                case 0:
-                    for (int j = 0, l = 0; j < tmpDims[1]; j++) 
-                        for (int k = 0; k < tmpDims[0]; k++, l += 3) {
-                            tmpSeedCoords[l]     = params.getSlice();
-                            tmpSeedCoords[l + 1] = k;
-                            tmpSeedCoords[l + 2] = j;
-                        }
-                    break;
-                }
-                if (params.getSubsetParams().getSubsetSize() == 1) { // all slice nodes are selected
-                    seedDims = tmpDims;
-                    nSeedNodes = tmpNSeedNodes;
-                    seedCoords = tmpSeedCoords;
-                }
-                else { //real draw of random nodes from slice
-                    int done = 0;
-                    nSeedNodes = subsetParams.getSubsetSize();ByteLargeArray mask = new ByteLargeArray(nNodes, true);
-                    sampleMask(mask, nSeedNodes);
-                    seedCoords = new float[nDims * nSeedNodes];
-                    for (int i = 0, k = 0; i < tmpNSeedNodes; i++) 
-                        if (mask.getBoolean(nNodes)) {
-                            for (int j = 0; j < nDims; j++) 
-                                seedCoords[nDims * k + j] = tmpSeedCoords[nDims * i + j];
-                            k += 1;
-                        }
-                }
+                nSeedNodes = subsetParams.getSubsetSize();
+                seedCoords = copyCoords(sampleMask(nSliceNodes, nSeedNodes), 
+                                        tmpSeedCoords, 3, nSeedNodes);
             }
-            else {   // generalized regular downsize
-                seedStep = new float[2];
-                seedDims = new int[2];
-                seedStart = new float[nDims];
-                for (int i = 0; i < 2; i++) {
-                    down[i] = Math.max(down[i], 1);
-                    seedDims[i] = (tmpDims[i] - 1) / down[i] + 1;
-                    if (seedDims[i] < 2) seedDims[i] = 2;
-                    if (params.getSubsetParams().isCentered()) {
-                        seedStep[i]  = (float) (dims[i] - 1) / seedDims[i];
-                        seedStart[i] = (dims[i] - 1 - (seedDims[i]- 1) * seedStep[i]) / 2;
-                    } else {
-                        seedStep[i]  = (float) (dims[i] - 1) / (seedDims[i] - 1);
-                        seedStart[i] = 0;
-                    }
-                }
-                nSeedNodes = seedDims[0] * seedDims[1];
-                seedCoords = new float[nDims * nSeedNodes];
-                switch (params.getAxis()) {
-                case 2:
-                    for (int j = 0, l = 0; j < seedDims[1]; j++) 
-                        for (int k = 0; k < seedDims[0]; k++, l += 3) {
-                            seedCoords[l]     = seedStart[0] + k * seedStep[0];
-                            seedCoords[l + 1] = seedStart[1] + j * seedStep[1];
-                            seedCoords[l + 2] = params.getSlice();
-                        }
-                    break;
-                case 1:
-                    for (int j = 0, l = 0; j < seedDims[1]; j++) 
-                        for (int k = 0; k < seedDims[0]; k++, l += 3) {
-                            seedCoords[l]     = seedStart[0] + k * seedStep[0];
-                            seedCoords[l + 1] = params.getSlice();
-                            seedCoords[l + 2] = seedStart[1] + j * seedStep[1];
-                        }
-                    break;
-                case 0:
-                    for (int j = 0, l = 0; j < seedDims[1]; j++) 
-                        for (int k = 0; k < seedDims[0]; k++, l += 3) {
-                            seedCoords[l]     = params.getSlice();
-                            seedCoords[l + 1] = seedStart[0] + k * seedStep[0];
-                            seedCoords[l + 2] = seedStart[1] + j * seedStep[1];
-                        }
-                    break;
-                }
-            }
+            else   
+                seedCoords = regularDownsizeRegularSeed(tmpDims, down, params.getSubsetParams().isCentered());
             break;
         case LINE_SLICE:
-            switch (params.getLineAxis()) {
-            case 0:
-                tmpDims = new int[] {dims[0]};
-                break;
-            case 1:
-                tmpDims = new int[] {dims[1]};
-                break;
-            default:
-                tmpDims = new int[] {dims[2]};
-                break;
-            }
-            int tmpNNodes = tmpDims[0];
-            float[] tmpCoords = new float[nDims * tmpNNodes];
-            switch (nDims) {
-            case 3:
-                switch (params.getLineAxis()) {
-                case 0:
-                    for (int k = 0, l = 0; k < tmpNNodes; k++, l += 3) {
-                        tmpCoords[l]     = k;
-                        tmpCoords[l + 1] = params.getLineCoords()[1];
-                        tmpCoords[l + 2] = params.getLineCoords()[2];
-                    }
-                    break;
-                case 1:
-                    for (int j = 0, l = 0; j < tmpNNodes; j++, l += 3) {
-                        tmpCoords[l]     = params.getLineCoords()[0];
-                        tmpCoords[l + 1] = j;
-                        tmpCoords[l + 2] = params.getLineCoords()[2];
-                    }
-                    break;
-                case 2:
-                    for (int i = 0, l = 0; i < tmpNNodes; i++, l += 3) {
-                        tmpCoords[l]     = params.getLineCoords()[0];
-                        tmpCoords[l + 1] = params.getLineCoords()[1];
-                        tmpCoords[l + 2] = i;
-                    }
-                    break;
-                }
-                break;
-            case 2:
-                switch (params.getLineAxis()) {
-                case 0:
-                    for (int k = 0, l = 0; k < tmpNNodes; k++, l += 2) {
-                        tmpCoords[l]     = k;
-                        tmpCoords[l + 1] = params.getLineCoords()[1];
-                    }
-                    break;
-                case 1:
-                    for (int j = 0, l = 0; j < tmpNNodes; j++, l += 2) {
-                        tmpCoords[l]     = params.getLineCoords()[0];
-                        tmpCoords[l + 1] = j;
-                    }
-                    break;
-                }
-                break;
-            }
-            if (params.getSubsetParams().isRandom() && params.getSubsetParams().getSubsetSize() == 1 ||
-                down[0] <= 1) {
-                seedDims   = tmpDims;
-                nSeedNodes = tmpNNodes;
-                seedCoords = tmpCoords;
-            }
-            else if (subsetParams.isRandom()) {
+            tmpDims = new int[] {dims[params.getLineAxis()]};
+            tmpSeedCoords = regular1DSliceSeed(dims, params.getAxis(), params.getLineCoords());
+            if (subsetParams.isRandom()) {
                 nSeedNodes = subsetParams.getSubsetSize();
-                ByteLargeArray mask = new ByteLargeArray(tmpNNodes, true);
-                sampleMask(mask, nSeedNodes);
-                seedCoords = new float[nDims * nSeedNodes];
-                for (int i = 0, l = 0; i < tmpNNodes; i++) 
-                    if (mask.get(i) != 0) 
-                        for (int j = 0; j < nDims; j++, l++) 
-                            seedCoords[l] = tmpCoords[nDims * i + j];
+                seedCoords = copyCoords(sampleMask(tmpDims[0], nSeedNodes), 
+                                        tmpSeedCoords, 3, nSeedNodes);
             }
-            else {
-                seedDims = new int[1];
-                down[0] = Math.max(down[0], 1);
-                seedDims[0] = (tmpDims[0] - 1) / down[0] + 1;
-                if (seedDims[0] < 2) seedDims[0] = 2;
-                float step = (float)(tmpDims[0] - 1) / (seedDims[0] - 1);
-                nSeedNodes = seedDims[0];
-                seedCoords = new float[nDims * nSeedNodes];
-                switch (nDims) {
-                case 3:
-                    switch (params.getLineAxis()) {
-                    case 0:
-                        for (int k = 0, l = 0; k < seedDims[0]; k++, l += 3) {
-                            seedCoords[l]     = k * step;
-                            seedCoords[l + 1] = params.getLineCoords()[1];
-                            seedCoords[l + 2] = params.getLineCoords()[2];
-                        }
-                        break;
-                    case 1:
-                        for (int j = 0, l = 0; j < seedDims[0]; j++, l += 3) {
-                            seedCoords[l]     = params.getLineCoords()[0];
-                            seedCoords[l + 1] = j * step;
-                            seedCoords[l + 2] = params.getLineCoords()[2];
-                        }
-                        break;
-                    case 2:
-                        for (int i = 0, l = 0; i < seedDims[0]; i++, l += 3) {
-                                seedCoords[l]     = params.getLineCoords()[0];
-                                seedCoords[l + 1] = params.getLineCoords()[1];
-                                seedCoords[l + 2] = i * step;
-                            }
-                        break;
-                    }
-                    break;
-                case 2:
-                    switch (params.getLineAxis()) {
-                    case 0:
-                        for (int k = 0, l = 0; k < seedDims[0]; k++, l += 2) {
-                            seedCoords[l]     = k * step;
-                            seedCoords[l + 1] = params.getLineCoords()[1];
-                        }
-                        break;
-                    case 1:
-                        for (int j = 0, l = 0; j < seedDims[0]; j++, l += 2) {
-                            seedCoords[l]     = params.getLineCoords()[0];
-                            seedCoords[l + 1] = j * step;
-                        }
-                        break;
-                    }
-                    break;
-                }    
-            }
-            break;
-        case PLANAR_SLICE:
+            else
+                seedCoords = regularDownsizeRegularSeed(tmpDims, down, params.getSubsetParams().isCentered());
             break;
         }
         createSeedFieldFromRegularRaw();
@@ -813,19 +637,19 @@ public class SeedPoints
                 System.out.println("cell tree created " + (System.currentTimeMillis() - start) + " ms");
             }
             float[] crds = seedField.getCoords(0).getData();
-            seedCoords = new float[inField.getTrueNSpace() * (int)seedField.getNNodes()];
+            seedCoords = new FloatLargeArray(inField.getTrueNSpace() * (int)seedField.getNNodes());
             
             switch (inField.getTrueNSpace()) {
             case 3:
                 for (int i = 0; i < seedField.getNNodes(); i++) {
                     float[] p = ((RegularField)inField).getFloatIndices(crds[3 * i], crds[3 * i + 1], crds[3 * i + 2]);
-                    System.arraycopy(p, 0, seedCoords, 3 * i, 3);
+                    LargeArrayUtils.arraycopy(p, 0, seedCoords, 3 * i, 3);
                 }
                 break;
             case 2:
                 for (int i = 0; i < seedField.getNNodes(); i++) {
                     float[] p = ((RegularField)inField).getFloatIndices(crds[3 * i], crds[3 * i + 1]);
-                    System.arraycopy(p, 0, seedCoords, 2 * i, 2);
+                    LargeArrayUtils.arraycopy(p, 0, seedCoords, 2 * i, 2);
                 }
                 break;
             }
