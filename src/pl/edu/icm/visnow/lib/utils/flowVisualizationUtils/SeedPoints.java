@@ -584,7 +584,7 @@ public class SeedPoints
             break;
         case LINE_SLICE:
             tmpDims = new int[] {dims[params.getLineAxis()]};
-            tmpSeedCoords = regular1DSliceSeed(dims, params.getAxis(), params.getLineCoords());
+            tmpSeedCoords = regular1DSliceSeed(dims, params.getLineAxis(), params.getLineCoords());
             if (subsetParams.isRandom()) {
                 nSeedNodes = subsetParams.getSubsetSize();
                 seedCoords = copyCoords(sampleMask(tmpDims[0], nSeedNodes), 

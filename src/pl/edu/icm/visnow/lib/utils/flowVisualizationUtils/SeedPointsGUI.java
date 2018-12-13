@@ -222,26 +222,26 @@ public class SeedPointsGUI extends javax.swing.JPanel
             .addGap(0, 0, Short.MAX_VALUE)
         );
         jPanel5Layout.setVerticalGroup(jPanel5Layout.createParallelGroup(GroupLayout.Alignment.LEADING)
-            .addGap(0, 416, Short.MAX_VALUE)
+            .addGap(0, 820, Short.MAX_VALUE)
         );
 
         gridBagConstraints = new GridBagConstraints();
         gridBagConstraints.gridx = 0;
         gridBagConstraints.gridy = 4;
         gridBagConstraints.fill = GridBagConstraints.BOTH;
-        gridBagConstraints.weighty = 1.3;
+        gridBagConstraints.weighty = 1.0;
         add(jPanel5, gridBagConstraints);
 
         selectorPanel.setBorder(BorderFactory.createEtchedBorder());
-        selectorPanel.setMinimumSize(new Dimension(187, 150));
+        selectorPanel.setMinimumSize(new Dimension(187, 400));
         selectorPanel.setOpaque(false);
-        selectorPanel.setPreferredSize(new Dimension(307, 500));
+        selectorPanel.setPreferredSize(new Dimension(200, 610));
         selectorPanel.setRequestFocusEnabled(false);
         selectorPanel.setLayout(new CardLayout());
 
         lineSlicePanel.setBorder(BorderFactory.createEtchedBorder());
-        lineSlicePanel.setMinimumSize(new Dimension(183, 210));
-        lineSlicePanel.setPreferredSize(new Dimension(183, 216));
+        lineSlicePanel.setMinimumSize(new Dimension(183, 220));
+        lineSlicePanel.setPreferredSize(new Dimension(183, 236));
         lineSlicePanel.setVerifyInputWhenFocusTarget(false);
         lineSlicePanel.setLayout(new GridBagLayout());
 
@@ -440,7 +440,7 @@ public class SeedPointsGUI extends javax.swing.JPanel
             .addGap(0, 356, Short.MAX_VALUE)
         );
         jPanel4Layout.setVerticalGroup(jPanel4Layout.createParallelGroup(GroupLayout.Alignment.LEADING)
-            .addGap(0, 57, Short.MAX_VALUE)
+            .addGap(0, 306, Short.MAX_VALUE)
         );
 
         gridBagConstraints = new GridBagConstraints();
@@ -516,7 +516,7 @@ public class SeedPointsGUI extends javax.swing.JPanel
             .addGap(0, 360, Short.MAX_VALUE)
         );
         jPanel2Layout.setVerticalGroup(jPanel2Layout.createParallelGroup(GroupLayout.Alignment.LEADING)
-            .addGap(0, 20, Short.MAX_VALUE)
+            .addGap(0, 270, Short.MAX_VALUE)
         );
 
         gridBagConstraints = new GridBagConstraints();
@@ -536,11 +536,14 @@ public class SeedPointsGUI extends javax.swing.JPanel
             .addGap(0, 360, Short.MAX_VALUE)
         );
         nullPanelLayout.setVerticalGroup(nullPanelLayout.createParallelGroup(GroupLayout.Alignment.LEADING)
-            .addGap(0, 146, Short.MAX_VALUE)
+            .addGap(0, 396, Short.MAX_VALUE)
         );
 
         selectorPanel.add(nullPanel, "null card");
 
+        planarSliceControlPanel.setMinimumSize(new Dimension(200, 500));
+        planarSliceControlPanel.setOpaque(false);
+        planarSliceControlPanel.setPreferredSize(new Dimension(200, 600));
         planarSliceControlPanel.setVerifyInputWhenFocusTarget(false);
         planarSliceControlPanel.setLayout(new BorderLayout());
         selectorPanel.add(planarSliceControlPanel, "planar slice card");
@@ -712,38 +715,43 @@ public class SeedPointsGUI extends javax.swing.JPanel
     private void selectorPanelUpdate()
     {
         int typePanelHeight = 88;
+        typePanel.removeAll();
         switch (seedFieldType) {
-            case -1:
-                this.setVisible(false);
-                return;
-            case 0:
-                lineButton.setVisible(false);
-                planeButton.setVisible(false);
-                planarSliceButton.setVisible(selectedFieldTrueDim > 2);
-                this.setVisible(true);
-                typePanel.setLayout(new GridLayout(2, 2));
-                typePanelHeight = 68;
-                this.setVisible(true);
-                break;
-            case 1:
-                break;
-            case 2:
-                lineButton.setVisible(true);
-                planarSliceButton.setVisible(false);
-                planeButton.setVisible(false);
-                typePanel.setLayout(new GridLayout(2, 2));
-                typePanelHeight = 68;
-                this.setVisible(true);
-                break;
-            case 3:
-                lineButton.setVisible(true);
-                planarSliceButton.setVisible(true);
-                planeButton.setVisible(true);
-                typePanel.setLayout(new GridLayout(3, 2));
-                typePanelHeight = 88;
-                this.setVisible(true);
-                break;
-                
+        case -1:
+            this.setVisible(false);
+            return;
+        case 0:
+            typePanelHeight = 68;
+            typePanel.setLayout(new GridLayout(2, 2));
+            typePanel.add(pointButton);
+            typePanel.add(wholeFieldButton);
+            typePanel.add(lineSliceButton);
+            if (selectedFieldTrueDim > 2)
+                typePanel.add(planarSliceButton);
+            this.setVisible(true);
+            break;
+        case 1:
+            break;
+        case 2:
+            typePanelHeight = 68;
+            typePanel.setLayout(new GridLayout(2, 2));
+            typePanel.add(pointButton);
+            typePanel.add(wholeFieldButton);
+            typePanel.add(lineButton);
+            typePanel.add(lineSliceButton);
+            this.setVisible(true);
+            break;
+        case 3:
+            typePanelHeight = 88;
+            typePanel.setLayout(new GridLayout(3, 2));
+            typePanel.add(pointButton);
+            typePanel.add(wholeFieldButton);
+            typePanel.add(lineButton);
+            typePanel.add(lineSliceButton);
+            typePanel.add(planeButton);
+            typePanel.add(planarSliceButton);
+            this.setVisible(true);
+            break;
         }
         if (seedFieldType > 0) {
             int[] dims = seedParams.seedFieldDims();
@@ -795,7 +803,7 @@ public class SeedPointsGUI extends javax.swing.JPanel
             break;
         case PLANAR_SLICE:
             cl.show(selectorPanel, "planar slice card");
-            selPanelHeight =  390;
+            selPanelHeight =  430;
             break;
         case LINEAR_SLICE:
             cl.show(selectorPanel, "linear slice card");

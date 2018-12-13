@@ -130,10 +130,10 @@ public class StreamlinesGUI extends javax.swing.JPanel
 
         vectorComponentSelector.setBorder(javax.swing.BorderFactory.createTitledBorder("Vector component"));
         vectorComponentSelector.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener() {
-            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt) {
-            }
             public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt) {
                 vectorComponentSelectorUserChangeAction(evt);
+            }
+            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt) {
             }
         });
         gridBagConstraints = new java.awt.GridBagConstraints();
@@ -164,10 +164,10 @@ public class StreamlinesGUI extends javax.swing.JPanel
 
         runButton.setAutoCB(true);
         runButton.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener() {
-            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt) {
-            }
             public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt) {
                 runButtonUserChangeAction(evt);
+            }
+            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt) {
             }
         });
         gridBagConstraints = new java.awt.GridBagConstraints();
@@ -222,8 +222,8 @@ public class StreamlinesGUI extends javax.swing.JPanel
         add(jPanel1, gridBagConstraints);
 
         seedPointsGUI.setBorder(javax.swing.BorderFactory.createEtchedBorder());
-        seedPointsGUI.setMinimumSize(new java.awt.Dimension(263, 580));
-        seedPointsGUI.setPreferredSize(new java.awt.Dimension(281, 620));
+        seedPointsGUI.setMinimumSize(new java.awt.Dimension(180, 580));
+        seedPointsGUI.setPreferredSize(new java.awt.Dimension(200, 720));
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
         gridBagConstraints.gridy = 1;
