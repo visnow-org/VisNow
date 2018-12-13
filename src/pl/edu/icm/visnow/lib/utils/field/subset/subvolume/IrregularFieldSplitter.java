@@ -192,8 +192,11 @@ public class IrregularFieldSplitter extends FieldSplitter
             CellSet outCellSet = new CellSet(cellSet.getName());
             
             ArrayList<Cell> cellsInSet = new  ArrayList<>();
-            for (NewCell newCell : newCellsInSets.get(cellSet))
-                cellsInSet.add(outputCell(newCell, outCoords));
+            for (NewCell newCell : newCellsInSets.get(cellSet)) {
+                Cell cell = outputCell(newCell, outCoords);
+                if (cell != null)
+                    cellsInSet.add(cell);
+            }
             Collections.sort(cellsInSet);
             int[] nOutCells = new int[Cell.getNProperCellTypes()];
             int[] iOutCells = new int[Cell.getNProperCellTypes()];
