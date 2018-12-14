@@ -44,6 +44,8 @@ import pl.edu.icm.jlargearrays.FloatLargeArray;
 import pl.edu.icm.jscic.CellArray;
 import pl.edu.icm.jscic.CellSet;
 import pl.edu.icm.jscic.IrregularField;
+import pl.edu.icm.jscic.cells.Cell;
+import pl.edu.icm.jscic.cells.CellType;
 import pl.edu.icm.visnow.system.main.VisNow;
 
 /**

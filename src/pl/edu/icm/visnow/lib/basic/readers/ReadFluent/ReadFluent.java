@@ -232,6 +232,9 @@ public class ReadFluent extends OutFieldVisualizationModule
             setOutputValue("outField", null);    
             outField = null;
             prepareOutputGeometry();
+            renderingParams.setShadingMode(RenderingParams.FLAT_SHADED);
+            for (PresentationParams csParams : presentationParams.getChildrenParams()) 
+                csParams.getRenderingParams().setShadingMode(RenderingParams.FLAT_SHADED);
         }
         this.setProgress(1.0f);
     }
