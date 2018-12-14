@@ -36,13 +36,13 @@
 //</editor-fold>
 package pl.edu.icm.visnow.lib.basic.mappers.TextGlyphs;
 
-import java.awt.CardLayout;
-import java.util.Hashtable;
-import javax.swing.JLabel;
-import javax.swing.event.ChangeEvent;
-import javax.swing.event.ChangeListener;
+import java.awt.Dimension;
+import java.util.Arrays;
 import pl.edu.icm.jscic.Field;
 import pl.edu.icm.jscic.RegularField;
+import pl.edu.icm.jscic.dataarrays.DataArray;
+import pl.edu.icm.jscic.dataarrays.DataArrayType;
+import static pl.edu.icm.jscic.dataarrays.DataArrayType.*;
 import pl.edu.icm.visnow.geometries.parameters.DataMappingParams;
 
 /**
@@ -54,17 +54,8 @@ public class GUI extends javax.swing.JPanel
 
     private Params params = new Params();
     private Field inField = null;
-    private Hashtable<Integer, JLabel> downLabels = new Hashtable<Integer, JLabel>();
-    private int[] down
-        = {
-            1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000, 50000, 100000
-        };
-    private String[] downTexts
-        = {
-            "1", "", "", "10", "", "", "100", "", "", "1000", "", "", "1e4", "", "", "1e5"
-        };
-    private float smax = 1;
-    private int[] downsize;
+    private String floatFormat = "%4.1f", intFormat = "%3d";
+    private String format = floatFormat;
 
     /**
      * Creates new form VNgraph3DUI
@@ -88,20 +79,20 @@ public class GUI extends javax.swing.JPanel
         java.awt.GridBagConstraints gridBagConstraints;
 
         mapComboBox = new pl.edu.icm.visnow.lib.gui.DataComponentSelector();
-        jPanel5 = new javax.swing.JPanel();
-        downsizeSlider = new javax.swing.JSlider();
-        regularFieldDownsizeUI = new pl.edu.icm.visnow.lib.gui.DownsizeUI();
-        jLabel1 = new javax.swing.JLabel();
+        downsizeUI = new pl.edu.icm.visnow.lib.gui.FieldBasedUI.DownsizeUI.DownsizeUI();
+        cropUI = new pl.edu.icm.visnow.lib.gui.cropUI.CropUI();
+        formatLabel = new javax.swing.JLabel();
+        thresholdUI = new pl.edu.icm.visnow.lib.gui.ComponentBasedUI.range.ComponentSubrangeUI();
         formatField = new javax.swing.JTextField();
         fontGUI = new pl.edu.icm.visnow.geometries.gui.FontGUI();
-        thrComponentSelector = new pl.edu.icm.visnow.lib.gui.DataComponentSelector();
-        thrSlider = new pl.edu.icm.visnow.gui.widgets.FloatSlider();
         filler1 = new javax.swing.Box.Filler(new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 32767));
-        cropUI = new pl.edu.icm.visnow.lib.gui.cropUI.CropUI();
 
         setLayout(new java.awt.GridBagLayout());
 
+        mapComboBox.setBorder(javax.swing.BorderFactory.createTitledBorder("data component"));
+        mapComboBox.setMinimumSize(new java.awt.Dimension(150, 50));
         mapComboBox.setNumericComponentsOnly(false);
+        mapComboBox.setPreferredSize(new java.awt.Dimension(200, 55));
         mapComboBox.addChangeListener(new javax.swing.event.ChangeListener()
         {
             public void stateChanged(javax.swing.event.ChangeEvent evt)
@@ -111,101 +102,26 @@ public class GUI extends javax.swing.JPanel
         });
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 0;
         gridBagConstraints.gridwidth = 2;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         gridBagConstraints.weightx = 1.0;
         add(mapComboBox, gridBagConstraints);
 
-        jPanel5.setOpaque(false);
-        jPanel5.setLayout(new java.awt.CardLayout());
-
-        downsizeSlider.setFont(new java.awt.Font("Dialog", 0, 8)); // NOI18N
-        downsizeSlider.setMajorTickSpacing(1);
-        downsizeSlider.setMaximum(15);
-        downsizeSlider.setMinorTickSpacing(1);
-        downsizeSlider.setPaintLabels(true);
-        downsizeSlider.setPaintTicks(true);
-        downsizeSlider.setSnapToTicks(true);
-        downsizeSlider.setBorder(javax.swing.BorderFactory.createTitledBorder("downsize"));
-        downsizeSlider.addChangeListener(new javax.swing.event.ChangeListener()
+        downsizeUI.addChangeListener(new javax.swing.event.ChangeListener()
         {
             public void stateChanged(javax.swing.event.ChangeEvent evt)
             {
-                downsizeSliderStateChanged(evt);
+                downsizeUIStateChanged(evt);
             }
         });
-        jPanel5.add(downsizeSlider, "downsizeSlider");
-        jPanel5.add(regularFieldDownsizeUI, "regularFieldDownsizeUI");
-
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
         gridBagConstraints.gridy = 1;
         gridBagConstraints.gridwidth = 2;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
-        add(jPanel5, gridBagConstraints);
-
-        jLabel1.setFont(new java.awt.Font("Dialog", 0, 12)); // NOI18N
-        jLabel1.setText("number format");
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 5;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         gridBagConstraints.weightx = 1.0;
-        add(jLabel1, gridBagConstraints);
-
-        formatField.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
-                formatFieldActionPerformed(evt);
-            }
-        });
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 1;
-        gridBagConstraints.gridy = 5;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        gridBagConstraints.weightx = 1.0;
-        add(formatField, gridBagConstraints);
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 7;
-        gridBagConstraints.gridwidth = 2;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        add(fontGUI, gridBagConstraints);
-
-        thrComponentSelector.addChangeListener(new javax.swing.event.ChangeListener()
-        {
-            public void stateChanged(javax.swing.event.ChangeEvent evt)
-            {
-                thrComponentSelectorStateChanged(evt);
-            }
-        });
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 6;
-        gridBagConstraints.gridwidth = 2;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        add(thrComponentSelector, gridBagConstraints);
-
-        thrSlider.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "threshold", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Dialog", 0, 10))); // NOI18N
-        thrSlider.addChangeListener(new javax.swing.event.ChangeListener()
-        {
-            public void stateChanged(javax.swing.event.ChangeEvent evt)
-            {
-                thrSliderStateChanged(evt);
-            }
-        });
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 8;
-        gridBagConstraints.gridwidth = 2;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
-        add(thrSlider, gridBagConstraints);
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 9;
-        gridBagConstraints.weighty = 1.0;
-        add(filler1, gridBagConstraints);
+        add(downsizeUI, gridBagConstraints);
 
         cropUI.setBorder(javax.swing.BorderFactory.createEmptyBorder(1, 1, 1, 1));
         cropUI.addChangeListener(new javax.swing.event.ChangeListener()
@@ -217,11 +133,59 @@ public class GUI extends javax.swing.JPanel
         });
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 3;
+        gridBagConstraints.gridy = 2;
         gridBagConstraints.gridwidth = 2;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         gridBagConstraints.weightx = 1.0;
         add(cropUI, gridBagConstraints);
+
+        formatLabel.setFont(new java.awt.Font("Dialog", 0, 14)); // NOI18N
+        formatLabel.setText("number format");
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 4;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        gridBagConstraints.weightx = 1.0;
+        gridBagConstraints.insets = new java.awt.Insets(0, 9, 0, 0);
+        add(formatLabel, gridBagConstraints);
+
+        thresholdUI.setBorder(javax.swing.BorderFactory.createTitledBorder("valid data range"));
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 3;
+        gridBagConstraints.gridwidth = 2;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        add(thresholdUI, gridBagConstraints);
+
+        formatField.addActionListener(new java.awt.event.ActionListener()
+        {
+            public void actionPerformed(java.awt.event.ActionEvent evt)
+            {
+                formatFieldActionPerformed(evt);
+            }
+        });
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 1;
+        gridBagConstraints.gridy = 4;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        gridBagConstraints.weightx = 1.0;
+        gridBagConstraints.insets = new java.awt.Insets(0, 0, 0, 3);
+        add(formatField, gridBagConstraints);
+
+        fontGUI.setBorder(javax.swing.BorderFactory.createTitledBorder("glyph font and decoration"));
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 5;
+        gridBagConstraints.gridwidth = 2;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        gridBagConstraints.insets = new java.awt.Insets(11, 0, 11, 0);
+        add(fontGUI, gridBagConstraints);
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 6;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
+        gridBagConstraints.weighty = 1.0;
+        add(filler1, gridBagConstraints);
     }// </editor-fold>//GEN-END:initComponents
 
     /**
@@ -232,62 +196,44 @@ public class GUI extends javax.swing.JPanel
     {
         //TODO: call updateUI from or other method dedicated to update UI (like after loading network from vna)
         formatField.setText(params.getFormat());
-
-        for (int i = 0; i < downTexts.length; i++) {
-            downLabels.put(i, new JLabel(downTexts[i]));
-            downLabels.get(i).setFont(new java.awt.Font("Dialog", 0, 8));
-        }
-        downsizeSlider.setLabelTable(downLabels);
-        mapComboBox.setScalarComponentsOnly(true);
         mapComboBox.setTitle("glyph size component");
-        thrComponentSelector.setAddNullComponent(true);
-        thrComponentSelector.setScalarComponentsOnly(true);
-        thrComponentSelector.setTitle("glyph threshold component");
-        fontGUI.setInitType(true);
-        regularFieldDownsizeUI.addChangeListener(new ChangeListener()
-        {
-            @Override
-            public void stateChanged(ChangeEvent e)
-            {
-                params.setActive(false);
-                downsize = regularFieldDownsizeUI.getDownsize();
-                params.setDown(downsize);
-                params.setActive(true);
-            }
-        });
     }
 
-    private void downsizeSliderStateChanged(javax.swing.event.ChangeEvent evt) {//GEN-FIRST:event_downsizeSliderStateChanged
-        if (!downsizeSlider.getValueIsAdjusting())
-            params.setDownsize(down[downsizeSlider.getValue()]);
-    }//GEN-LAST:event_downsizeSliderStateChanged
-
+    private void updateUI(DataArray da)
+    {
+        DataArrayType daType = da.getType();
+        formatLabel.setEnabled(da.isNumeric());
+        formatField.setEnabled(da.isNumeric());
+        if ((daType == FIELD_DATA_BYTE || daType == DataArrayType.FIELD_DATA_SHORT ||
+             daType == FIELD_DATA_INT  || daType == DataArrayType.FIELD_DATA_LONG) &&
+            !format.endsWith("d")) 
+            format = intFormat;
+        if ((daType == FIELD_DATA_FLOAT || daType == DataArrayType.FIELD_DATA_DOUBLE ||
+             daType == FIELD_DATA_COMPLEX) &&
+            !(format.endsWith("e") || format.endsWith("f"))) 
+            format = floatFormat;
+        formatField.setText(format);
+        params.setFormat(format);
+    }
+    
     private void mapComboBoxStateChanged(javax.swing.event.ChangeEvent evt)//GEN-FIRST:event_mapComboBoxStateChanged
     {//GEN-HEADEREND:event_mapComboBoxStateChanged
         params.setActive(false);
-        int m = mapComboBox.getComponent();
-        params.setComponent(m);
-        if (m >= 0) {
-            thrSlider.setMin((float)inField.getComponent(m).getPreferredMinValue());
-            thrSlider.setMax((float)inField.getComponent(m).getPreferredMaxValue());
-            //setScaleMinMax();
-        }
+        String s = mapComboBox.getComponentName();
+        params.setComponent(s);
+        DataArray da = inField.getComponent(s);
+        if (da != null)
+            updateUI(da);
         params.setActive(true);
     }//GEN-LAST:event_mapComboBoxStateChanged
 
-    private void thrSliderStateChanged(javax.swing.event.ChangeEvent evt) {//GEN-FIRST:event_thrSliderStateChanged
-        if (!thrSlider.isAdjusting())
-            params.setThr(thrSlider.getVal());
-    }//GEN-LAST:event_thrSliderStateChanged
-
-    private void thrComponentSelectorStateChanged(javax.swing.event.ChangeEvent evt)//GEN-FIRST:event_thrComponentSelectorStateChanged
-    {//GEN-HEADEREND:event_thrComponentSelectorStateChanged
-        params.setThrComponent(thrComponentSelector.getComponent());
-    }//GEN-LAST:event_thrComponentSelectorStateChanged
-
     private void formatFieldActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_formatFieldActionPerformed
     {//GEN-HEADEREND:event_formatFieldActionPerformed
-        params.setFormat(formatField.getText());
+        String fmt = formatField.getText();
+        if (fmt.matches("%d") || fmt.matches("%f") || fmt.matches("%e") || 
+            fmt.matches("%1?\\dd") || fmt.matches("%1?\\d\\.\\d[ef]"))
+            format = fmt;
+        params.setFormat(format);
     }//GEN-LAST:event_formatFieldActionPerformed
 
     private void cropUIStateChanged(javax.swing.event.ChangeEvent evt)//GEN-FIRST:event_cropUIStateChanged
@@ -297,78 +243,52 @@ public class GUI extends javax.swing.JPanel
         }
     }//GEN-LAST:event_cropUIStateChanged
 
+    private void downsizeUIStateChanged(javax.swing.event.ChangeEvent evt)//GEN-FIRST:event_downsizeUIStateChanged
+    {//GEN-HEADEREND:event_downsizeUIStateChanged
+         cropUI.setVisible(!params.getDownsizeParams().isRandom());
+    }//GEN-LAST:event_downsizeUIStateChanged
+
     public void setInData(Field newInField, DataMappingParams mapParams)
     {
         if (newInField == null)
             return;
-        if (!newInField.isStructureCompatibleWith(inField)) {
-            CardLayout cl = (CardLayout) (jPanel5.getLayout());
-            if (newInField instanceof RegularField) {
-                RegularField regularInField = (RegularField) newInField;
-                if (regularInField.getDims() == null)
-                    return;
-                int[] dims = regularInField.getDims();
-                params.setCrop(new int[dims.length], new int[dims.length]);
-                for (int i = 0; i < dims.length; i++) {
-                    params.getUpCrop()[i] = dims[i];
-                    params.getLowCrop()[i] = 0;
-                }
-                cropUI.setVisible(true);
-                cropUI.setNewExtents(dims);
-                int n = 100;
-                if (dims.length == 2)
-                    n = 10;
-                if (dims.length == 3)
-                    n = 5;
-                downsize = new int[dims.length];
-                downsize[0] = (dims[0] + n - 1) / n;
-                if (dims.length > 1)
-                    downsize[1] = (dims[1] + n - 1) / n;
-                if (dims.length > 2)
-                    downsize[2] = (dims[2] + n - 1) / n;
-                regularFieldDownsizeUI.setDownsize(downsize);
-                regularFieldDownsizeUI.setVisible(true);
-                downsizeSlider.setVisible(false);
-                cl.show(jPanel5, "regularFieldDownsizeUI");
-            } else {
-                cropUI.setVisible(false);
-                regularFieldDownsizeUI.setVisible(false);
-                downsizeSlider.setVisible(true);
-                cl.show(jPanel5, "downsizeSlider");
-                int d = ((int) newInField.getNNodes() + 99) / 100;
-                params.setDownsize(d);
-                for (int i = 0; i < down.length; i++)
-                    if (down[i] > d) {
-                        downsizeSlider.setValue(i);
-                        break;
-                    }
-            }
-        }
-
+        params.setActive(false);
         inField = newInField;
         mapComboBox.setDataSchema(inField.getSchema());
-        thrComponentSelector.setDataSchema(inField.getSchema());
-        thrComponentSelector.setComponent(-1);
-        params.setComponent(mapComboBox.getComponent());
+        String s = mapComboBox.getComponentName();
+        params.setComponent(s);
+        DataArray da = inField.getComponent(s);
+        if (da != null)
+            updateUI(da);
+        if (newInField instanceof RegularField) {
+            int[] dims = ((RegularField)newInField).getDims();
+            int[] low = new int[dims.length];
+            Arrays.fill(low, 0);
+            int[] up = Arrays.copyOf(dims, dims.length);
+            cropUI.setNewExtents(dims, low, up, true);
+            params.setCrop(low, up);
+        }
+        cropUI.setVisible(newInField instanceof RegularField && !params.getDownsizeParams().isRandom());
+        params.setActive(true);
     }
 
     public void setParams(Params params)
     {
         this.params = params;
         fontGUI.setParams(params.getFontParams());
+        downsizeUI.setParams(params.getDownsizeParams());
+        thresholdUI.setComponentValue(params.getThreshold());
     }
 
+    
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private pl.edu.icm.visnow.lib.gui.cropUI.CropUI cropUI;
-    private javax.swing.JSlider downsizeSlider;
+    private pl.edu.icm.visnow.lib.gui.FieldBasedUI.DownsizeUI.DownsizeUI downsizeUI;
     private javax.swing.Box.Filler filler1;
     private pl.edu.icm.visnow.geometries.gui.FontGUI fontGUI;
     private javax.swing.JTextField formatField;
-    private javax.swing.JLabel jLabel1;
-    private javax.swing.JPanel jPanel5;
+    private javax.swing.JLabel formatLabel;
     private pl.edu.icm.visnow.lib.gui.DataComponentSelector mapComboBox;
-    private pl.edu.icm.visnow.lib.gui.DownsizeUI regularFieldDownsizeUI;
-    private pl.edu.icm.visnow.lib.gui.DataComponentSelector thrComponentSelector;
-    private pl.edu.icm.visnow.gui.widgets.FloatSlider thrSlider;
+    private pl.edu.icm.visnow.lib.gui.ComponentBasedUI.range.ComponentSubrangeUI thresholdUI;
     // End of variables declaration//GEN-END:variables
 }
