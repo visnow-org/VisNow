@@ -96,7 +96,7 @@ public class SubsetUI extends javax.swing.JPanel
         gridBagConstraints.weightx = 1.0;
         add(preferredSizeSlider, gridBagConstraints);
 
-        jPanel1.setLayout(new java.awt.GridLayout());
+        jPanel1.setLayout(new java.awt.GridLayout(1, 0));
 
         buttonGroup1.add(randomButton);
         randomButton.setSelected(true);
@@ -134,6 +134,7 @@ public class SubsetUI extends javax.swing.JPanel
     }// </editor-fold>//GEN-END:initComponents
 
     private void preferredSizeSliderUserChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt) {//GEN-FIRST:event_preferredSizeSliderUserChangeAction
+        params.setAdjusting(preferredSizeSlider.isAdjusting());
         params.setSubsetSize((int)preferredSizeSlider.getValue());
     }//GEN-LAST:event_preferredSizeSliderUserChangeAction
 
@@ -143,12 +144,12 @@ public class SubsetUI extends javax.swing.JPanel
 
     private void regularButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_regularButtonActionPerformed
         params.setRandom(randomButton.isSelected());
-        centerBox.setVisible(!params.isRandom());
+        centerBox.setEnabled(regularButton.isSelected());
     }//GEN-LAST:event_regularButtonActionPerformed
 
     private void randomButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_randomButtonActionPerformed
         params.setRandom(randomButton.isSelected());
-        centerBox.setVisible(!params.isRandom());
+        centerBox.setEnabled(regularButton.isSelected());
     }//GEN-LAST:event_randomButtonActionPerformed
 
     public void setParams(SubsetParams params)
@@ -165,18 +166,16 @@ public class SubsetUI extends javax.swing.JPanel
         preferredSizeSlider.setAll(params.getMinSize(), 
                                    params.getMaxSize(), 
                                    params.getPreferredSize());
-        if (params.isRegularAvailable()) {
-            regularButton.setVisible(true);
-            centerBox.setVisible(true);
-            regularButton.setSelected(true);
-        }
-        else {
-            regularButton.setVisible(false);
-            centerBox.setVisible(false);
-            randomButton.setSelected(true);
-        }
+        regularButton.setSelected(params.isRegularAvailable());
+        randomButton.setSelected(!params.isRegularAvailable());
     }
-
+    
+    public void showRegularDownsizeWidgets(boolean show)
+    {
+        regularButton.setVisible(show);
+        centerBox.setVisible(show);
+        centerBox.setEnabled(regularButton.isSelected());
+    }
     /**
      * Utility field holding list of ChangeListeners.
      */

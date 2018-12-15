@@ -138,7 +138,6 @@ public class SubsetParams extends Parameters
         this.dims = dims;
         if (ui != null)
             ui.updateFromParams();
-//        setValue(DOWN, subsetDims);
     }
     
     public boolean isRegularAvailable()
@@ -146,12 +145,12 @@ public class SubsetParams extends Parameters
         return regularAvailable;
     }
     
-    public int[] getSubsetDims()
+    public int[] getDown()
     {
         return (int[])getValue(DOWN);
     }
 
-    public void setSubsetDims(int[] down)
+    public void setDown(int[] down)
     {
         setValue(DOWN, down);
         if (ui != null)
@@ -192,7 +191,23 @@ public class SubsetParams extends Parameters
     }
     public void setSubsetSize(int subsetSize)
     {
-        setValue(SUBSET_SIZE, subsetSize);
+        int subSize = subsetSize;
+        if (dims != null) {
+            long n = 1;
+            for (int dim : dims)
+                n *= dim;
+            int d = (int)(Math.pow(n / (double)subsetSize, 1./dims.length) + .5);
+            int[] down = new int[dims.length];
+            subSize = 1;
+            for (int i = 0; i < down.length; i++) {
+                down[i] = d;
+                subSize *= Math.max(2, dims[i] / d);
+            }
+            parameterActive = false;
+            setDown(down);
+            parameterActive = true;
+        }
+        setValue(SUBSET_SIZE, subSize);
     }
 
     public boolean isRandom()

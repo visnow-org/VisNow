@@ -57,12 +57,9 @@ import javax.swing.JRadioButton;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
 import pl.edu.icm.visnow.geometries.interactiveGlyphs.InteractiveGlyphGUI;
-import pl.edu.icm.visnow.gui.components.NumericTextField;
 import pl.edu.icm.visnow.gui.swingwrappers.RadioButton;
-import pl.edu.icm.visnow.gui.swingwrappers.UserActionListener;
-import pl.edu.icm.visnow.gui.swingwrappers.UserEvent;
-import pl.edu.icm.visnow.gui.widgets.ExtendedSlider;
 import pl.edu.icm.visnow.gui.widgets.FloatSlider;
+import pl.edu.icm.visnow.lib.gui.FieldBasedUI.SubsetGUI.SubsetUI;
 import pl.edu.icm.visnow.lib.utils.flowVisualizationUtils.SeedPointParams.SeedPointsSelection;
 import static pl.edu.icm.visnow.lib.utils.flowVisualizationUtils.SeedPointParams.SeedPointsSelection.*;
 
@@ -84,7 +81,6 @@ public class SeedPointsGUI extends javax.swing.JPanel
     public SeedPointsGUI()
     {
         initComponents();
-        preferredSizeSlider.setValue(SeedPointParams.PREFERRED_NUMBER_OF_START_POINTS);
     }
 
     /**
@@ -149,7 +145,7 @@ public class SeedPointsGUI extends javax.swing.JPanel
         nullPanel = new JPanel();
         planarSliceControlPanel = new JPanel();
         linearSliceControlPanel = new JPanel();
-        preferredSizeSlider = new ExtendedSlider();
+        subsetUI = new SubsetUI();
 
         setPreferredSize(new Dimension(281, 355));
         setRequestFocusEnabled(false);
@@ -218,10 +214,10 @@ public class SeedPointsGUI extends javax.swing.JPanel
         GroupLayout jPanel5Layout = new GroupLayout(jPanel5);
         jPanel5.setLayout(jPanel5Layout);
         jPanel5Layout.setHorizontalGroup(jPanel5Layout.createParallelGroup(GroupLayout.Alignment.LEADING)
-            .addGap(0, 0, Short.MAX_VALUE)
+            .addGap(0, 325, Short.MAX_VALUE)
         );
         jPanel5Layout.setVerticalGroup(jPanel5Layout.createParallelGroup(GroupLayout.Alignment.LEADING)
-            .addGap(0, 820, Short.MAX_VALUE)
+            .addGap(0, 796, Short.MAX_VALUE)
         );
 
         gridBagConstraints = new GridBagConstraints();
@@ -358,7 +354,7 @@ public class SeedPointsGUI extends javax.swing.JPanel
         GroupLayout jPanel1Layout = new GroupLayout(jPanel1);
         jPanel1.setLayout(jPanel1Layout);
         jPanel1Layout.setHorizontalGroup(jPanel1Layout.createParallelGroup(GroupLayout.Alignment.LEADING)
-            .addGap(0, 0, Short.MAX_VALUE)
+            .addGap(0, 317, Short.MAX_VALUE)
         );
         jPanel1Layout.setVerticalGroup(jPanel1Layout.createParallelGroup(GroupLayout.Alignment.LEADING)
             .addGap(0, 0, Short.MAX_VALUE)
@@ -436,7 +432,7 @@ public class SeedPointsGUI extends javax.swing.JPanel
         GroupLayout jPanel4Layout = new GroupLayout(jPanel4);
         jPanel4.setLayout(jPanel4Layout);
         jPanel4Layout.setHorizontalGroup(jPanel4Layout.createParallelGroup(GroupLayout.Alignment.LEADING)
-            .addGap(0, 356, Short.MAX_VALUE)
+            .addGap(0, 317, Short.MAX_VALUE)
         );
         jPanel4Layout.setVerticalGroup(jPanel4Layout.createParallelGroup(GroupLayout.Alignment.LEADING)
             .addGap(0, 306, Short.MAX_VALUE)
@@ -512,7 +508,7 @@ public class SeedPointsGUI extends javax.swing.JPanel
         GroupLayout jPanel2Layout = new GroupLayout(jPanel2);
         jPanel2.setLayout(jPanel2Layout);
         jPanel2Layout.setHorizontalGroup(jPanel2Layout.createParallelGroup(GroupLayout.Alignment.LEADING)
-            .addGap(0, 360, Short.MAX_VALUE)
+            .addGap(0, 321, Short.MAX_VALUE)
         );
         jPanel2Layout.setVerticalGroup(jPanel2Layout.createParallelGroup(GroupLayout.Alignment.LEADING)
             .addGap(0, 270, Short.MAX_VALUE)
@@ -532,7 +528,7 @@ public class SeedPointsGUI extends javax.swing.JPanel
         GroupLayout nullPanelLayout = new GroupLayout(nullPanel);
         nullPanel.setLayout(nullPanelLayout);
         nullPanelLayout.setHorizontalGroup(nullPanelLayout.createParallelGroup(GroupLayout.Alignment.LEADING)
-            .addGap(0, 360, Short.MAX_VALUE)
+            .addGap(0, 321, Short.MAX_VALUE)
         );
         nullPanelLayout.setVerticalGroup(nullPanelLayout.createParallelGroup(GroupLayout.Alignment.LEADING)
             .addGap(0, 396, Short.MAX_VALUE)
@@ -556,28 +552,11 @@ public class SeedPointsGUI extends javax.swing.JPanel
         gridBagConstraints.fill = GridBagConstraints.BOTH;
         gridBagConstraints.weightx = 1.0;
         add(selectorPanel, gridBagConstraints);
-
-        preferredSizeSlider.setFieldType(NumericTextField.FieldType.INT);
-        preferredSizeSlider.setGlobalMax(10000);
-        preferredSizeSlider.setGlobalMin(1);
-        preferredSizeSlider.setMax(10000);
-        preferredSizeSlider.setMin(1);
-        preferredSizeSlider.setScaleType(ExtendedSlider.ScaleType.LOGARITHMIC);
-        preferredSizeSlider.setSubmitOnAdjusting(false);
-        preferredSizeSlider.setBorder(BorderFactory.createTitledBorder("number of streamlines"));
-        preferredSizeSlider.addUserActionListener(new UserActionListener() {
-            public void userChangeAction(UserEvent evt) {
-                preferredSizeSliderUserChangeAction(evt);
-            }
-            public void userAction(UserEvent evt) {
-            }
-        });
         gridBagConstraints = new GridBagConstraints();
         gridBagConstraints.gridx = 0;
         gridBagConstraints.gridy = 3;
         gridBagConstraints.fill = GridBagConstraints.HORIZONTAL;
-        gridBagConstraints.weightx = 1.0;
-        add(preferredSizeSlider, gridBagConstraints);
+        add(subsetUI, gridBagConstraints);
     }// </editor-fold>//GEN-END:initComponents
 
     private void iLineSliderStateChanged(ChangeEvent evt)//GEN-FIRST:event_iLineSliderStateChanged
@@ -689,15 +668,11 @@ public class SeedPointsGUI extends javax.swing.JPanel
         seedTypeChanged();
     }//GEN-LAST:event_lineSliceButtonActionPerformed
 
-    private void preferredSizeSliderUserChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_preferredSizeSliderUserChangeAction
-    {//GEN-HEADEREND:event_preferredSizeSliderUserChangeAction
-        seedParams.getSubsetParams().setSubsetSize((int)preferredSizeSlider.getValue());
-    }//GEN-LAST:event_preferredSizeSliderUserChangeAction
-
     public void setSeedParams(SeedPointParams seedParams)
     {
         this.seedParams = seedParams;
         seedParams.setGui(this);
+        subsetUI.setParams(seedParams.getSubsetParams());
         updateFromParams();
     }
 
@@ -867,9 +842,11 @@ public class SeedPointsGUI extends javax.swing.JPanel
                 seedParams.setSeedPointsType(LINEAR_SLICE);
                 cl.show(selectorPanel, "linear slice card");
             }
+            subsetUI.showRegularDownsizeWidgets(seedParams.getSelectionType() == PLANE_SLICE ||
+                                                seedParams.getSelectionType() == LINE_SLICE ||
+                           seedFieldType > 0 && seedParams.getSelectionType() == WHOLE);
             seedParams.setActive(true);
             updateFromParams();
-            preferredSizeSlider.setVisible(!pointButton.isSelected());
         }
     }
     
@@ -904,7 +881,7 @@ public class SeedPointsGUI extends javax.swing.JPanel
     {
         return iLineSlider.isAdjusting()  || jLineSlider.isAdjusting()  || kLineSlider.isAdjusting() ||
                iPointSlider.isAdjusting() || jPointSlider.isAdjusting() || kPointSlider.isAdjusting() || 
-               sliceSlider.isAdjusting()  || preferredSizeSlider.isAdjusting();
+               sliceSlider.isAdjusting()  || seedParams.getSubsetParams().isAdjusting();
     }
     
     // Variables declaration - do not modify//GEN-BEGIN:variables
@@ -956,9 +933,9 @@ public class SeedPointsGUI extends javax.swing.JPanel
     protected JPanel planeSlicePanel;
     protected JRadioButton pointButton;
     protected JPanel pointPanel;
-    protected ExtendedSlider preferredSizeSlider;
     protected JPanel selectorPanel;
     protected FloatSlider sliceSlider;
+    protected SubsetUI subsetUI;
     protected JPanel typePanel;
     protected JRadioButton wholeFieldButton;
     // End of variables declaration//GEN-END:variables

@@ -545,8 +545,12 @@ public class SeedPoints
     {
         regularRawSeedField = (RegularField)rawSeedField;
         int[] dims = regularRawSeedField.getDims();
+        nSeedNodes = 1;
+        for (int i = 0; i < dims.length; i++) 
+            nSeedNodes *= dims[i];
+        subsetParams.setFieldData(nSeedNodes, dims);
         int nDims = regularRawSeedField.getDimNum();
-        int[] down = params.getSubsetParams().getSubsetDims();
+        int[] down = params.getSubsetParams().getDown();
         seedDims = null;
         FloatLargeArray tmpSeedCoords;
         

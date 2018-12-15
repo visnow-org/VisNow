@@ -115,8 +115,6 @@ public class GUI extends javax.swing.JPanel
             }
         });
         
-        fontGUI.getSizeSlider().setGlobalMax(100);
-        fontGUI.getSizeSlider().setGlobalMin(0.1);
     }
 
     /**
