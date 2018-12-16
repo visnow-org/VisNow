@@ -247,7 +247,6 @@ public class MergeIrregularField
     {
         CellSet out = new CellSet();
         out.setName(cellSet0.getName());
-        System.out.printf("merging %10s %10s%n", cellSet0.getName(),  cellSet1.getName());
         for (int i = 0; i < cellSet0.getCellArrays().length; i++)
             out.setCellArray(merge(cellSet0.getCellArrays()[i],
                                    cellSet1.getCellArray(CellType.getType(i)),

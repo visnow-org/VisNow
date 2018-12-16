@@ -47,6 +47,7 @@ import pl.edu.icm.visnow.engine.core.ParameterChangeListener;
 import pl.edu.icm.visnow.geometries.interactiveGlyphs.InteractiveGlyph.GlyphType;
 import static pl.edu.icm.visnow.geometries.interactiveGlyphs.InteractiveGlyph.GlyphType.BOX;
 import pl.edu.icm.visnow.lib.utils.SwingInstancer;
+import pl.edu.icm.visnow.lib.utils.VisNowCallTrace;
 
 /**
  *
@@ -320,6 +321,8 @@ public class InteractiveGlyphParams
             });
         glyph.update();
     }
+    
+    
 
     private float computeVolume()
     {
@@ -424,7 +427,7 @@ public class InteractiveGlyphParams
     public void setAdjusting(int adjusting) {
         this.adjusting = adjusting;
     }
-//private float lgd=0, lgs=0;
+    
     public float getScale() 
     {
         return glyphDim * glyphScale;
@@ -471,39 +474,44 @@ public class InteractiveGlyphParams
         return wRange;
     }
 
-    public float[] getuMinMax()
-    {
-        return uMinMax;
-    }
-
-    public void setuMinMax(float[] uMinMax)
-    {
-        this.uMinMax = uMinMax;
-    }
-
-    public float[] getvMinMax()
-    {
-        return vMinMax;
-    }
-
-    public void setvMinMax(float[] vMinMax)
-    {
-        this.vMinMax = vMinMax;
-    }
-
-    public float[] getwMinMax()
-    {
-        return wMinMax;
-    }
-
-    public void setwMinMax(float[] wMinMax)
-    {
-        this.wMinMax = wMinMax;
-    }
-
     public float[][] getMinMax()
     {
         return new float[][] {uMinMax, vMinMax, wMinMax};
+    }
+    
+    public void setMinMax(float[][] minMax)
+    {
+        if (minMax[0] != null && minMax[0].length == 2) {
+            uMinMax = minMax[0];
+            if (uRange[0] < uMinMax[0])
+                uRange[0] = uMinMax[0];
+            if (uRange[1] > uMinMax[1])
+                uRange[1] = uMinMax[1];
+        }
+        if (minMax[1] != null && minMax[1].length == 2) {
+            vMinMax = minMax[1];
+            if (vRange[0] < vMinMax[0])
+                vRange[0] = vMinMax[0];
+            if (vRange[1] > vMinMax[1])
+                vRange[1] = vMinMax[1];
+        }
+        if (minMax[2] != null && minMax[2].length == 2) {
+            wMinMax = minMax[2];
+            if (wRange[0] < wMinMax[0])
+                wRange[0] = wMinMax[0];
+            if (wRange[1] > wMinMax[1])
+                wRange[1] = wMinMax[1];
+        }
+        if (gui != null)
+            SwingInstancer.swingRunAndWait(new Runnable()
+            {
+                @Override
+                public void run()
+                {
+                    gui.updateSliderBounds(true);
+                }
+            });
+        glyph.update();
     }
     
     public float getRadius()
@@ -540,7 +548,6 @@ public class InteractiveGlyphParams
     {
         for (int i = 0; i < center.length; i++) 
             center[i] += uShift * u[i] + vShift * v[i];
-//        updateReper(-1);
         if (autoUpdateBox) 
             updateReper(-1);
         else {

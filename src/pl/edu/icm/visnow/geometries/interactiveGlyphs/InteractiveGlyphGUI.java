@@ -134,7 +134,7 @@ public class InteractiveGlyphGUI extends javax.swing.JPanel
                 params.setAdjusting(uTranslationRoller.isAdjusting() ? 3 : -1);
                 params.setShiftU(uTranslationRoller.getValue());
                 if (!uTranslationRoller.isAdjusting())
-                    uTranslationRoller.setValue(0);
+                    uTranslationRoller.setOutValue(0);
             }
         });
         vTranslationRoller.addFloatValueModificationListener(new FloatValueModificationListener()
@@ -146,7 +146,7 @@ public class InteractiveGlyphGUI extends javax.swing.JPanel
                 params.setAdjusting(vTranslationRoller.isAdjusting() ? 4 : -1);
                 params.setShiftV(vTranslationRoller.getValue());
                 if (!vTranslationRoller.isAdjusting())
-                    vTranslationRoller.setValue(0);
+                    vTranslationRoller.setOutValue(0);
             }
         });
         wTranslationRoller.addFloatValueModificationListener(new FloatValueModificationListener()
@@ -158,7 +158,7 @@ public class InteractiveGlyphGUI extends javax.swing.JPanel
                 params.setAdjusting(wTranslationRoller.isAdjusting() ? 5 : -1);
                 params.setShiftW(wTranslationRoller.getValue());
                 if (!wTranslationRoller.isAdjusting())
-                    wTranslationRoller.setValue(0);
+                    wTranslationRoller.setOutValue(0);
             }
         });
         updateSliderBorders(InteractiveGlyphParams.LIGHT_COLORS);

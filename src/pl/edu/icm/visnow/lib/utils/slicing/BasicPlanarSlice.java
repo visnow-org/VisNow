@@ -87,10 +87,10 @@ public class BasicPlanarSlice  extends Probe {
     protected InteractiveGlyphGUI    glyphGUI    = glyph.getComputeUI();
     protected GlyphGeometryParams    glyphGeometryParams;
     
-    protected float[]                center; 
-    protected float[]                coeffs;
-    protected float[]                u;
-    protected float[]                v;
+    protected float[]                center = {0,0,0}; 
+    protected float[]                coeffs = {0,0,0};
+    protected float[]                u = {0,0,0};
+    protected float[]                v = {0,0,0};
     
     protected IrregularField  sliceField;
     
@@ -128,21 +128,62 @@ public class BasicPlanarSlice  extends Probe {
         this.fastMode = fastMode;
     }
 
+    public float[][] computeSliceUVExtents(float[] center, float[] U, float[] V)
+    {
+        float umin = Float.MAX_VALUE, umax = -Float.MAX_VALUE;
+        float vmin = Float.MAX_VALUE, vmax = -Float.MAX_VALUE;
+        float[] crds = sliceField.getCurrentCoords().getData();
+        for (int i = 0; i < crds.length; i += 3) {
+            float u = 0, v = 0;
+            for (int j = 0; j < 3; j++) {
+                u += U[j] * (crds[i + j] - center[j]);
+                v += V[j] * (crds[i + j] - center[j]);
+            }
+            if (umin > u) umin = u;
+            if (vmin > v) vmin = v;
+            if (umax < u) umax = u;
+            if (vmax < v) vmax = v;
+        }
+        return new float[][] {{umin, umax}, {vmin, vmax}, null};
+    }
+        
     protected final void updateSlice()
     {
         glyphGeometryParams = glyphParams.getGeometryParams();
-        center      = glyphGeometryParams.getCenter(); 
-        coeffs      = glyphGeometryParams.getW();
-        u           = glyphGeometryParams.getU();
-        v           = glyphGeometryParams.getV();
+        boolean positionChanged = false;
+        for (int i = 0; i < 3; i++) {
+            if (center[i] != glyphGeometryParams.getCenter()[i]){
+                 positionChanged = true;
+                 break;
+            }
+            if (coeffs[i] != glyphGeometryParams.getW()[i]){
+                 positionChanged = true;
+                 break;
+            }
+            if (u[i] != glyphGeometryParams.getU()[i]){
+                 positionChanged = true;
+                 break;
+            }
+            if (v[i] != glyphGeometryParams.getV()[i]){
+                 positionChanged = true;
+                 break;
+            }
+            
+        }
+        System.arraycopy(glyphGeometryParams.getCenter(), 0, center, 0, 3);
+        System.arraycopy(glyphGeometryParams.getW(),      0, coeffs, 0, 3);
+        System.arraycopy(glyphGeometryParams.getU(),      0, u,      0, 3);
+        System.arraycopy(glyphGeometryParams.getV(),      0, v,      0, 3);
         if (inField instanceof IrregularField) 
             sliceField = IrregularFieldSplitter.sliceField(irregularInField, 
-                         dirComponent(coords.getData(), glyphGeometryParams.getCenter(), glyphGeometryParams.getW()), 
-                         1, 0, glyphGeometryParams.getW());
+                                                           dirComponent(coords.getData(), center, coeffs), 
+                                                           1, 0, coeffs);
         else  
             sliceField = RegularFieldSplitter.sliceField(regularInField,  
-                         dirComponent(coords.getData(), glyphGeometryParams.getCenter(), glyphGeometryParams.getW()), 
-                         1, 0, glyphGeometryParams.getW());
+                                                         dirComponent(coords.getData(), center, coeffs), 
+                                                         1, 0, coeffs);
+        if (positionChanged)
+            glyphParams.setMinMax(computeSliceUVExtents(center, u, v));
         sliceAreaField = clip(sliceField);
         if (sliceAreaField == null)
             return;

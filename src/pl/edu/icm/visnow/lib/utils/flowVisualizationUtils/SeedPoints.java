@@ -330,8 +330,12 @@ public class SeedPoints
 
     private void createSeedFieldFromRegularRaw()
     {
-        if (seedDims != null) 
+        if (seedDims != null) {
             seedField = new RegularField(seedDims);
+            nSeedNodes = 1;
+            for (int k : seedDims)
+                nSeedNodes *= k;
+        }
         else {
             nSeedNodes = Math.min((int)rawSeedField.getNNodes(), subsetParams.getSubsetSize());
             seedField = new IrregularField(nSeedNodes);
