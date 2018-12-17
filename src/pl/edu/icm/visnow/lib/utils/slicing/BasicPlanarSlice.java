@@ -151,25 +151,14 @@ public class BasicPlanarSlice  extends Probe {
     {
         glyphGeometryParams = glyphParams.getGeometryParams();
         boolean positionChanged = false;
-        for (int i = 0; i < 3; i++) {
-            if (center[i] != glyphGeometryParams.getCenter()[i]){
+        for (int i = 0; i < 3; i++) 
+            if (center[i] != glyphGeometryParams.getCenter()[i] ||
+                coeffs[i] != glyphGeometryParams.getW()[i] ||
+                u[i] != glyphGeometryParams.getU()[i] || 
+                v[i] != glyphGeometryParams.getV()[i]) {
                  positionChanged = true;
                  break;
             }
-            if (coeffs[i] != glyphGeometryParams.getW()[i]){
-                 positionChanged = true;
-                 break;
-            }
-            if (u[i] != glyphGeometryParams.getU()[i]){
-                 positionChanged = true;
-                 break;
-            }
-            if (v[i] != glyphGeometryParams.getV()[i]){
-                 positionChanged = true;
-                 break;
-            }
-            
-        }
         System.arraycopy(glyphGeometryParams.getCenter(), 0, center, 0, 3);
         System.arraycopy(glyphGeometryParams.getW(),      0, coeffs, 0, 3);
         System.arraycopy(glyphGeometryParams.getU(),      0, u,      0, 3);
@@ -347,6 +336,8 @@ public class BasicPlanarSlice  extends Probe {
         }
         glyph.setField(inField);
         glyph.getParams().setAxis(0);
+        for (int i = 0; i < 3; i++) 
+            center[i] = coeffs[i] = u[i] = v[i] = 0;
         updateSlice();
     }
     
