@@ -173,7 +173,7 @@ public class Axes3DObject extends DataMappedGeometryObject
             return;
         }
         if (drawX) {
-            nx = (int) (params.getLabelDensity() * (x1 - x0) / r);
+            nx = (int) (params.getXLabelDensity() * (x1 - x0) / r);
             if (nx < 1) nx = 1;
             vx0 = physExts[0][0] + sx * (x0 - ext[0][0]);
             vx1 = physExts[1][0] + sx * (x1 - ext[1][0]);
@@ -184,7 +184,7 @@ public class Axes3DObject extends DataMappedGeometryObject
             x1 = ext[1][0] + (vx1 - physExts[1][0]) / sx;
         }
         if (drawY) {
-            ny = (int) (params.getLabelDensity() * (y1 - y0) / r);
+            ny = (int) (params.getYLabelDensity() * (y1 - y0) / r);
             if (ny < 1) ny = 1;
             vy0 = physExts[0][1] + sy * (y0 - ext[0][1]);
             vy1 = physExts[1][1] + sy * (y1 - ext[1][1]);
@@ -195,7 +195,7 @@ public class Axes3DObject extends DataMappedGeometryObject
             y1 = ext[1][1] + (vy1 - physExts[1][1]) / sy;
         }
         if (drawZ) {
-            nz = (int) (params.getLabelDensity() * (z1 - z0) / r);
+            nz = (int) (params.getZLabelDensity() * (z1 - z0) / r);
             if (nz < 1) nz = 1;
             vz0 = physExts[0][2] + sz * (z0 - ext[0][2]);
             vz1 = physExts[1][2] + sz * (z1 - ext[1][2]);

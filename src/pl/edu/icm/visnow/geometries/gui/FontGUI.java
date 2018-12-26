@@ -344,6 +344,8 @@ public class FontGUI extends javax.swing.JPanel
 
     private void sizeSliderStateChanged(javax.swing.event.ChangeEvent evt)//GEN-FIRST:event_sizeSliderStateChanged
     {//GEN-HEADEREND:event_sizeSliderStateChanged
+        if (params.isThreeDimensional() && sizeSlider.isAdjusting())
+            return;
         params.setSize(sizeSlider.getVal() / 100);
     }//GEN-LAST:event_sizeSliderStateChanged
 
@@ -419,22 +421,8 @@ public class FontGUI extends javax.swing.JPanel
         return colorEditor;
     }
 
-    public FloatSlider getSizeSlider() {
-        return sizeSlider;
-    }
-    
-                 
-    public static void main(String[] args)
+    public void showText2DGUI(boolean show)
     {
-        VisNow.initLogging(true);
-        Locale.setDefault(VisNow.LOCALE);
-
-        JFrame f = new JFrame();
-        f.add(new FontGUI());
-        f.pack();
-        f.setLocation(400, 200);
-        f.setDefaultCloseOperation(WindowConstants.EXIT_ON_CLOSE);
-        f.setVisible(true);
+        text2DGUI.setVisible(show);
     }
-    
 }
