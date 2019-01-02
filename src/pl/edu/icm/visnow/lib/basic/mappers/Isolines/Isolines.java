@@ -38,6 +38,7 @@
 //</editor-fold>
 package pl.edu.icm.visnow.lib.basic.mappers.Isolines;
 
+import pl.edu.icm.visnow.lib.utils.isolines.IrregularFieldIsolines;
 import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.Graphics2D;
@@ -64,6 +65,7 @@ import pl.edu.icm.visnow.lib.utils.geometry2D.GeometryObject2D;
 import static org.apache.commons.math3.util.FastMath.*;
 import pl.edu.icm.jscic.utils.RegularFieldNeighbors;
 import pl.edu.icm.visnow.lib.utils.geometry2D.GeometryObject2DStruct;
+import pl.edu.icm.visnow.lib.utils.isolines.RegularFieldIsolines;
 
 /**
  * @author Krzysztof S. Nowinski (know@icm.edu.pl) Warsaw University,

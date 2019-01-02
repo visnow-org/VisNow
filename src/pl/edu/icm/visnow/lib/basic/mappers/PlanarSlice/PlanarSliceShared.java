@@ -66,20 +66,20 @@ public class PlanarSliceShared
     public static final String ISO_COMPONENT_STRING = "isolines component";
     public static final String ISO_THRESHOLDS_STRING = "isoline thresholds";
     
-    static final ParameterName<ProbeType>            TYPE = new ParameterName(TYPE_STRING); 
-    static final ParameterName<Boolean>              ADD_SLICE_AREA = new ParameterName(ADD_SLICE_AREA_STRING);
-    static final ParameterName<Boolean>              DEL_SLICE = new ParameterName(DEL_SLICE_STRING);
-    static final ParameterName<Boolean>              CLEAR_SLICES = new ParameterName(CLEAR_SLICES_STRING);
-    static final ParameterName<Integer>              SLICE_RESOLUTION = new ParameterName(SLICE_RESOLUTION_STRING);
-    static final ParameterName<Boolean>              ORDER_SLICES = new ParameterName(ORDER_SLICES_STRING);
-    static final ParameterName<Float>                SLICE_BANNERS_SCALE = new ParameterName(SLICE_BANNERS_SCALE_STRING);
-    static final ParameterName<Position>             SLICE_POSITION = new ParameterName(SLICE_POSITION_STRING);
-    static final ParameterName<Boolean>              POINTER_LINE = new ParameterName(POINTER_LINE_STRING);
-    static final ParameterName<Boolean>              SHOW_SLICES = new ParameterName(SHOW_SLICES_STRING);
-    static final ParameterName<Float>                TIME = new ParameterName(TIME_STRING);
-    static final ParameterName<Float>                TITLE_SIZE = new ParameterName(TITLE_SIZE_STRING);
-    static final ParameterName<Boolean>              SHOW_ISOLINES = new ParameterName(SHOW_ISO_STRING);
-    static final ParameterName<ComponentFeature>     ISO_COMPONENT = new ParameterName(ISO_COMPONENT_STRING);
-    static final ParameterName<float[]>              ISO_THRESHOLDS = new ParameterName(ISO_THRESHOLDS_STRING);
-    static final ParameterName<String>               SLICE_TITLE = new ParameterName(SLICE_TITLE_STRING);
+    static final ParameterName<ProbeType>         TYPE = new ParameterName(TYPE_STRING); 
+    static final ParameterName<Boolean>           ADD_SLICE_AREA = new ParameterName(ADD_SLICE_AREA_STRING);
+    static final ParameterName<Boolean>           DEL_SLICE = new ParameterName(DEL_SLICE_STRING);
+    static final ParameterName<Boolean>           CLEAR_SLICES = new ParameterName(CLEAR_SLICES_STRING);
+    static final ParameterName<Integer>           SLICE_RESOLUTION = new ParameterName(SLICE_RESOLUTION_STRING);
+    static final ParameterName<Boolean>           ORDER_SLICES = new ParameterName(ORDER_SLICES_STRING);
+    static final ParameterName<Float>             SLICE_BANNERS_SCALE = new ParameterName(SLICE_BANNERS_SCALE_STRING);
+    static final ParameterName<Position>          SLICE_POSITION = new ParameterName(SLICE_POSITION_STRING);
+    static final ParameterName<Boolean>           POINTER_LINE = new ParameterName(POINTER_LINE_STRING);
+    static final ParameterName<Boolean>           SHOW_SLICES = new ParameterName(SHOW_SLICES_STRING);
+    static final ParameterName<Float>             TIME = new ParameterName(TIME_STRING);
+    static final ParameterName<Float>             TITLE_SIZE = new ParameterName(TITLE_SIZE_STRING);
+    static final ParameterName<Boolean>           SHOW_ISOLINES = new ParameterName(SHOW_ISO_STRING);
+    static final ParameterName<ComponentFeature>  ISO_COMPONENT = new ParameterName(ISO_COMPONENT_STRING);
+    static final ParameterName<float[]>           ISO_THRESHOLDS = new ParameterName(ISO_THRESHOLDS_STRING);
+    static final ParameterName<String>            SLICE_TITLE = new ParameterName(SLICE_TITLE_STRING);
 }

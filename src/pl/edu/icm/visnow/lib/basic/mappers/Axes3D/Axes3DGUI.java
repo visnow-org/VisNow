@@ -61,7 +61,6 @@ public class Axes3DGUI extends javax.swing.JPanel
     {
         initComponents();
         fontGUI.setInitBrightness(0);
-        fontGUI.showText2DGUI(false);
     }
 
     /**
@@ -123,8 +122,8 @@ public class Axes3DGUI extends javax.swing.JPanel
         setLayout(new java.awt.GridBagLayout());
 
         xPanel.setBorder(javax.swing.BorderFactory.createTitledBorder("x axis"));
-        xPanel.setMinimumSize(new java.awt.Dimension(180, 148));
-        xPanel.setPreferredSize(new java.awt.Dimension(220, 150));
+        xPanel.setMinimumSize(new java.awt.Dimension(180, 132));
+        xPanel.setPreferredSize(new java.awt.Dimension(220, 134));
         xPanel.setLayout(new java.awt.GridBagLayout());
 
         xLabelLabel.setText("label");
@@ -310,6 +309,7 @@ public class Axes3DGUI extends javax.swing.JPanel
         gridBagConstraints.gridx = 0;
         gridBagConstraints.gridy = 4;
         gridBagConstraints.anchor = java.awt.GridBagConstraints.LINE_START;
+        gridBagConstraints.weightx = 1.0;
         gridBagConstraints.insets = new java.awt.Insets(0, 0, 0, 7);
         yPanel.add(yGridLabel, gridBagConstraints);
 
@@ -374,6 +374,7 @@ public class Axes3DGUI extends javax.swing.JPanel
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
         gridBagConstraints.gridy = 5;
+        gridBagConstraints.anchor = java.awt.GridBagConstraints.LINE_START;
         yPanel.add(jLabel9, gridBagConstraints);
 
         yLabelDensitySlider.setMaximum(20);
@@ -447,7 +448,7 @@ public class Axes3DGUI extends javax.swing.JPanel
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
         gridBagConstraints.gridy = 4;
-        gridBagConstraints.anchor = java.awt.GridBagConstraints.LINE_START;
+        gridBagConstraints.weightx = 1.0;
         gridBagConstraints.insets = new java.awt.Insets(0, 0, 0, 7);
         zPanel.add(zGridLabel, gridBagConstraints);
 
@@ -525,7 +526,6 @@ public class Axes3DGUI extends javax.swing.JPanel
         gridBagConstraints.gridx = 1;
         gridBagConstraints.gridy = 5;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        gridBagConstraints.weightx = 1.0;
         zPanel.add(zLabelDensitySlider, gridBagConstraints);
 
         gridBagConstraints = new java.awt.GridBagConstraints();
