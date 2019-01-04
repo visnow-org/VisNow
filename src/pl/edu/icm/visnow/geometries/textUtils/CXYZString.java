@@ -120,10 +120,11 @@ public class CXYZString
         String[][]texts = new String[text.length][];
         int effectiveTextsLength = 0;
         for (int i = 0; i < texts.length; i++) {
-            texts[i] = text[i].split("\\\\n");
-            for (String text1 : texts[i]) 
-                if (!text1.isEmpty()) 
+            texts[i] = text[i].split("\\n");
+            for (String text1 : texts[i])
+                if (!text1.isEmpty())  {
                     effectiveTextsLength += 1;
+                }
         }
         String[] effectiveTexts = new String[effectiveTextsLength];
         for (int i = 0, k = 0; i < texts.length; i++)
