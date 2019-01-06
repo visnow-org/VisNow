@@ -367,7 +367,7 @@ public class FlowVisualization extends OutFieldVisualizationModule
     protected void update()
     {
         updating = true;
-        startField = seedPoints.getSeedField().cloneDeep();
+        startField = seedPoints.getSeedField();
         if (startField == null ) {
             updating = false;
             return;
@@ -404,11 +404,11 @@ public class FlowVisualization extends OutFieldVisualizationModule
         if (inField instanceof RegularField) 
             streamlines = new ComputeRegularFieldStreamlines(inRegularField, baseScale, pullVects, 
                                                              parameters, streamlinePresentationParams, 
-                                                             seedPoints, progressAgent);
+                                                             startField, progressAgent);
         else
             streamlines = new ComputeIrregularFieldStreamlines(inIrregularField, baseScale, 
                                                                parameters, streamlinePresentationParams,  
-                                                               seedPoints, progressAgent);
+                                                               startField, progressAgent);
         lastTime = currentTime;
         streamlines.updateStreamlines();
         outIrregularField = streamlines.getOutField();
@@ -483,7 +483,7 @@ public class FlowVisualization extends OutFieldVisualizationModule
             inField = newInField;
 //            auxField = newAuxField;
             if (isDifferentInField) {
-                seedPointParams.setInputField(inField);
+//                seedPointParams.setInputField(inField);
                 progressAgent.setProgress(.25);
                 seedPoints.setInField(inField);
                 progressAgent.setProgress(.5);
@@ -500,7 +500,7 @@ public class FlowVisualization extends OutFieldVisualizationModule
 //                seedPointParams.setPick(pickCoords);
 //            if (isDifferentInField || isDifferentAuxField  || isNewPick)
             if (isDifferentInField)
-                seedPoints.update();
+                seedPoints.setInField(inField);
             if (currentTime != lastTime) 
                 inField.setCurrentTime(currentTime);
             validateParametersAndSetSmart(isDifferentInField);

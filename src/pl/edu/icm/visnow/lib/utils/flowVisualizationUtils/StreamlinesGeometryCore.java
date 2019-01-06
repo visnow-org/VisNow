@@ -73,7 +73,6 @@ import static pl.edu.icm.visnow.lib.utils.flowVisualizationUtils.StreamlinesShar
 abstract public class StreamlinesGeometryCore
 {
     protected Field inField;
-    protected SeedPoints startPoints;
     protected Field startField;
     protected IrregularField outField = null;
     protected int trueDim = 3;
@@ -109,36 +108,16 @@ abstract public class StreamlinesGeometryCore
     protected OpenLineAttributes lineAttributes = new OpenLineAttributes(1.f, OpenLineAttributes.PATTERN_SOLID, true);
     protected OpenBranchGroup streamlines = new OpenBranchGroup();
     
-    public StreamlinesGeometryCore(Field inField, float baseScale, 
-                                 Parameters parameters, 
-                                 StreamlinePresentationParams presentationParams, 
-                                 SeedPoints startPoints)
-    {
-        this.parameters = parameters;
-        this.baseScale = baseScale;
-        this.startPoints = startPoints;
-        this.inField = inField;
-        this.presentationParams = presentationParams;
-        presentationParams.addParameterChangelistener(new ParameterChangeListener()
-        {
-            @Override
-            public void parameterChanged(String name)
-            {
-                if (name.equals(StreamlinePresentationParams.LINE_WIDTH))
-                    updateWidth();
-            }
-        });
-        trueDim = inField.getTrueNSpace();
-    }
     
     public StreamlinesGeometryCore(Field inField, float baseScale, 
                                  Parameters parameters, 
                                  StreamlinePresentationParams presentationParams, 
-                                 Field startField)
+                                 Field startField, ProgressAgent progressAgent)
     {
         this.parameters = parameters;
         this.baseScale = baseScale;
         this.startField = startField;
+        nSrc = (int)startField.getNNodes();
         this.inField = inField;
         trueDim = inField.getTrueNSpace();
         if (presentationParams != null) {
@@ -153,14 +132,13 @@ abstract public class StreamlinesGeometryCore
                 }
             });
         }
+        this.progressAgent = progressAgent;
     }
     
     abstract public void setStartPoints();
     
     public void updateStreamlines()
     {
-        startField = startPoints.getSeedField();
-        nSrc = (int)startField.getNNodes();
         vects = inField.getComponent(parameters.get(COMPONENT)).getRawFloatArray();
         vlen = inField.getComponent(parameters.get(COMPONENT)).getVectorLength();
         nBackward = step0     = parameters.get(NUM_STEPS_BACKWARD);

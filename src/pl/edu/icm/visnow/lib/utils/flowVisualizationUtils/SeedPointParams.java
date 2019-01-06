@@ -129,11 +129,13 @@ public class SeedPointParams extends Parameters
         float[] lcrds = new float[selDims.length];
         for (int i = 0; i < selDims.length; i++) 
             lcrds[i] = crds[i] = .5f * selDims[i];
+        setParameterActive(false);
         setValue(COORDS, crds);
         setValue(LINE_COORDS, lcrds);
         updateSelectionParams();
         if (gui != null)
             gui.updateFromParams();
+        setParameterActive(true);
     }
     
     public void setInputField(Field field)

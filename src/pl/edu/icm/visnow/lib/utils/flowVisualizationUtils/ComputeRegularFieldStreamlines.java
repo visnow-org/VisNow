@@ -77,66 +77,7 @@ public class ComputeRegularFieldStreamlines extends StreamlinesGeometryCore
     protected FloatLargeArray fldCoords = null;
     protected FloatLargeArray pullVects = null;
     protected float indexRadius = 1;
-
-    /**
-     * Creates a new instance of ComputeRegularFieldStreamlines
-     * <p>
-     * @param inField field containing a vector component to be mapped with streamlines
-     * @param baseScale field extent divided by sqr average of vector norms for RK step calculation
-     * @param pullVects vector field pulled back to index coordinates
-     * @param parameters  streamlines module parameters
-     * @param presentationParams streamline presentation (line width, halo)
-     * @param startPoints reference to seed points computation object
-     */
-    public ComputeRegularFieldStreamlines(RegularField inField, float baseScale, 
-                                          FloatLargeArray pullVects, 
-                                          Parameters parameters, 
-                                          StreamlinePresentationParams presentationParams, 
-                                          SeedPoints startPoints)
-    {
-        super(inField, baseScale, parameters, presentationParams, startPoints);
-        this.inField = inField;
-        this.pullVects = pullVects;
-        dims = inField.getDims();
-        indexRadius = 0;
-        for (int i = 0; i < dims.length; i++)
-            indexRadius += dims[i] * dims[i];
-        indexRadius = (float) sqrt(indexRadius);
-        affine = inField.getAffine();
-        fldCoords = inField.getCurrentCoords() == null ? null : inField.getCurrentCoords();
-        if (fldCoords == null)
-            invAffine = inField.getInvAffine();
-        else {
-            invAffine = new float[4][3];
-            for (int i = 0; i < 3; i++) {
-                for (int j = 0; j < 4; j++)
-                    invAffine[j][i] = 0;
-                invAffine[i][i] = 1;
-            }
-        }
-        nThreads = pl.edu.icm.visnow.system.main.VisNow.availableProcessors();
-    }
-    
-    /**
-     * @param inField field containing a vector component to be mapped with streamlines
-     * @param baseScale field extent divided by sqr average of vector norms for RK step calculation
-     * @param pullVects vector field pulled back to index coordinates
-     * @param parameters  streamlines module parameters
-     * @param presentationParams streamline presentation (line width, halo)
-     * @param startPoints reference to seed points computation object
-     * @param progressAgent for computation progress display
-     */
-    public ComputeRegularFieldStreamlines(RegularField inField, float baseScale, 
-                                          FloatLargeArray pullVects, 
-                                          Parameters parameters, 
-                                          StreamlinePresentationParams presentationParams,
-                                          SeedPoints startPoints, ProgressAgent progressAgent)
-    {
-        this(inField, baseScale, pullVects, parameters, presentationParams, startPoints);
-        this.progressAgent = progressAgent;
-    }
-    
-    /**
+/**
      * Creates a new instance of ComputeRegularFieldStreamlines
      * <p>
      * @param inField field containing a vector component to be mapped with streamlines
@@ -150,9 +91,9 @@ public class ComputeRegularFieldStreamlines extends StreamlinesGeometryCore
                                           FloatLargeArray pullVects, 
                                           Parameters parameters, 
                                           StreamlinePresentationParams presentationParams, 
-                                          Field startField)
+                                          Field startField, ProgressAgent progressAgent)
     {
-        super(inField, baseScale, parameters, presentationParams, startField);
+        super(inField, baseScale, parameters, presentationParams, startField, progressAgent);
         this.inField = inField;
         this.pullVects = pullVects;
         dims = inField.getDims();
@@ -174,11 +115,18 @@ public class ComputeRegularFieldStreamlines extends StreamlinesGeometryCore
         }
         nThreads = pl.edu.icm.visnow.system.main.VisNow.availableProcessors();
     }
+    public ComputeRegularFieldStreamlines(RegularField inField, float baseScale, 
+                                          FloatLargeArray pullVects, 
+                                          Parameters parameters, 
+                                          StreamlinePresentationParams presentationParams, 
+                                          Field startField)
+    {
+        this(inField, baseScale, pullVects, parameters, presentationParams, startField, null);
+    }
     
     @Override
     public final void setStartPoints()
     {   
-        startField = startPoints.getSeedField();
         int trueNSpace = inField.getTrueNSpace();
         float[] tmpStartCoords;
         if (startField == null)
@@ -231,25 +179,6 @@ public class ComputeRegularFieldStreamlines extends StreamlinesGeometryCore
                 System.arraycopy(v, 0, startCoords, i * trueNSpace, trueNSpace);
             }
         }
-    }
-    
-    /**
-     * @param inField field containing a vector component to be mapped with streamlines
-     * @param baseScale field extent divided by sqr average of vector norms for RK step calculation
-     * @param pullVects vector field pulled back to index coordinates
-     * @param parameters  streamlines module parameters
-     * @param presentationParams streamline presentation (line width, halo)
-     * @param startField reference to seed points field
-     * @param progressAgent for computation progress display
-     */
-    public ComputeRegularFieldStreamlines(RegularField inField, float baseScale, 
-                                          FloatLargeArray pullVects, 
-                                          Parameters parameters, 
-                                          StreamlinePresentationParams presentationParams,
-                                          Field startField, ProgressAgent progressAgent)
-    {
-        this(inField, baseScale, pullVects, parameters, presentationParams, startField);
-        this.progressAgent = progressAgent;
     }
     
     @Override

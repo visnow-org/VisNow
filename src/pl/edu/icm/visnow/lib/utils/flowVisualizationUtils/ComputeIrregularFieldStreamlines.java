@@ -74,13 +74,13 @@ public class ComputeIrregularFieldStreamlines extends StreamlinesGeometryCore
     
     private final IrregularField inField;
     private FieldPosition[][] trajectoryPositions;
-
+    
     public ComputeIrregularFieldStreamlines(IrregularField inField, float baseScale, 
                                             Parameters parameters, 
                                             StreamlinePresentationParams presentationParams, 
-                                            SeedPoints startPoints)
+                                            Field startField, ProgressAgent progressAgent)
     {
-        super(inField, baseScale, parameters, presentationParams, startPoints);
+        super(inField, baseScale, parameters, presentationParams, startField, progressAgent);
         this.inField = inField;
         if (inField.getGeoTree() == null) {
             LOGGER.info("creating cell tree");
@@ -88,15 +88,6 @@ public class ComputeIrregularFieldStreamlines extends StreamlinesGeometryCore
             inField.createGeoTree();
             LOGGER.info("cell tree created in " + ((float) (System.currentTimeMillis() - start)) / 1000 + "seconds");
         }
-        setStartPoints();
-    }
-    
-    public ComputeIrregularFieldStreamlines(IrregularField inField, float baseScale, 
-                                            Parameters parameters, 
-                                            StreamlinePresentationParams presentationParams, 
-                                            SeedPoints startPoints, ProgressAgent progressAgent)
-    {
-        this(inField, baseScale, parameters, presentationParams, startPoints);
         this.progressAgent = progressAgent;
     }
     
@@ -105,30 +96,12 @@ public class ComputeIrregularFieldStreamlines extends StreamlinesGeometryCore
                                             StreamlinePresentationParams presentationParams, 
                                             Field startField)
     {
-        super(inField, baseScale, parameters, presentationParams, startField);
-        this.inField = inField;
-        if (inField.getGeoTree() == null) {
-            LOGGER.info("creating cell tree");
-            long start = System.currentTimeMillis();
-            inField.createGeoTree();
-            LOGGER.info("cell tree created in " + ((float) (System.currentTimeMillis() - start)) / 1000 + "seconds");
-        }
-//        setStartPoints();
-    }
-    
-    public ComputeIrregularFieldStreamlines(IrregularField inField, float baseScale, 
-                                            Parameters parameters, 
-                                            StreamlinePresentationParams presentationParams, 
-                                            Field startField, ProgressAgent progressAgent)
-    {
-        this(inField, baseScale, parameters, presentationParams, startField);
-        this.progressAgent = progressAgent;
+        this(inField, baseScale, parameters, presentationParams, startField, null);
     }
 
     @Override
     public void setStartPoints()
     {   
-        startField = startPoints.getSeedField();
         if (startField == null || startField.getCoords(0) == null)
             return;
         float[] tmpStartCoords;
