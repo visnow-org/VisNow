@@ -66,12 +66,10 @@ import pl.edu.icm.visnow.geometries.parameters.DataMappingParams;
 import pl.edu.icm.visnow.geometries.utils.ColorMapper;
 import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.render.RenderEvent;
 import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.render.RenderEventListener;
-import pl.edu.icm.visnow.lib.basic.filters.CropDown.CropDownCore;
-import static pl.edu.icm.visnow.lib.basic.filters.CropDown.CropDownCore.OUT_RFIELD_MAIN;
 import pl.edu.icm.visnow.lib.gui.FieldBasedUI.IndexSliceUI.IndexSliceGUI;
 import pl.edu.icm.visnow.lib.utils.field.RegularFieldToIrregularField;
+import pl.edu.icm.visnow.lib.utils.field.subset.FieldSample;
 import static pl.edu.icm.visnow.lib.utils.interpolation.SubsetGeometryComponents.*;
-import pl.edu.icm.visnow.lib.utils.interpolation.SubsetGeometryComponents;
 import pl.edu.icm.visnow.lib.utils.probeInterfaces.Probe;
 
 /**
@@ -484,10 +482,8 @@ public class IndexSlice2D extends Probe{
         if (regularSlice.getComponent(INDEX_COORDS) != null)
             regularSlice.removeComponent(INDEX_COORDS);
         regularSlice.addComponent(DataArray.create(indexCoords, 3, INDEX_COORDS));
-        CropDownCore crop = new CropDownCore();
-        crop.setInField("inField", regularSlice);
-        crop.recalculate(low, up, new int[] {1,1});
-        regularSliceArea = (RegularField)crop.getOutField(OUT_RFIELD_MAIN);
+        regularSliceArea = FieldSample.regularSample(regularSlice, new int[] {1,1}, 
+                                                     low, up, true);
     }
 
     private class SliceRawDataArrays implements Runnable

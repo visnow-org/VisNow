@@ -68,7 +68,6 @@ public class CropDown extends OutFieldVisualizationModule
     protected CropDownGUI computeUI = null;
     protected RegularField inField = null;
     protected final CroppedRegularFieldOutline outline = new CroppedRegularFieldOutline();
-//    private CropDownCore core = new CropDownCore();
     private int runQueue = 0;
 
     public CropDown()
@@ -224,9 +223,6 @@ public class CropDown extends OutFieldVisualizationModule
             }
             if (runQueue > 0 || p.get(RUNNING_MESSAGE) == RUN_DYNAMICALLY) {
                 runQueue = Math.max(runQueue - 1, 0); //can be run (-> decreased) in run dynamically mode on input attach or new inField data
-//                core.setInField(CropDownCore.IN_RFIELD_MAIN, inField);
-//                core.recalculate(p.get(LOW), p.get(UP), p.get(DOWNSIZES));
-//                outRegularField = (RegularField) core.getOutField(CropDownCore.OUT_RFIELD_MAIN);
                 outField = outRegularField = FieldSample.regularSample(inField, p.get(DOWNSIZES), p.get(LOW), p.get(UP), true);
                 setOutputValue("outField", new VNRegularField(outRegularField));
                 outField = outRegularField;
