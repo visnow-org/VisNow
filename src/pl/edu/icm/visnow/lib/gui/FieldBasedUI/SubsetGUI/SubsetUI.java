@@ -143,13 +143,13 @@ public class SubsetUI extends javax.swing.JPanel
     }//GEN-LAST:event_centerBoxActionPerformed
 
     private void regularButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_regularButtonActionPerformed
-        params.setRandom(randomButton.isSelected());
+        params.setRandom(!regularButton.isSelected());
         centerBox.setEnabled(regularButton.isSelected());
     }//GEN-LAST:event_regularButtonActionPerformed
 
     private void randomButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_randomButtonActionPerformed
         params.setRandom(randomButton.isSelected());
-        centerBox.setEnabled(regularButton.isSelected());
+        centerBox.setEnabled(!randomButton.isSelected());
     }//GEN-LAST:event_randomButtonActionPerformed
 
     public void setParams(SubsetParams params)

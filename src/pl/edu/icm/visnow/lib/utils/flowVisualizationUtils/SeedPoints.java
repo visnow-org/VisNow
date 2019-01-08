@@ -58,6 +58,7 @@ import pl.edu.icm.visnow.geometries.parameters.PresentationParams;
 import pl.edu.icm.visnow.lib.gui.FieldBasedUI.SubsetGUI.SubsetParams;
 import pl.edu.icm.visnow.lib.utils.field.IndexSlice1D;
 import pl.edu.icm.visnow.lib.utils.field.IndexSlice2D;
+import pl.edu.icm.visnow.lib.utils.field.subset.FieldSample;
 import static pl.edu.icm.visnow.lib.utils.flowVisualizationUtils.SeedPointParams.SeedPointsSelection.*;
 import static pl.edu.icm.visnow.lib.utils.interpolation.SubsetGeometryComponents.*;
 import pl.edu.icm.visnow.lib.utils.lineProbe.BasicLineProbe;
@@ -149,6 +150,22 @@ public class SeedPoints
         this.presentationParams = presentationParams;
         dataMappingParams = presentationParams.getDataMappingParams();
         subsetParams = params.getSubsetParams();
+        subsetParams.addParameterChangelistener(new ParameterChangeListener()
+        {
+            @Override
+            public void parameterChanged(String name)
+            {
+                if (unsampledSeedField == null)
+                    updateSelection();
+                if (subsetParams.isRandom() || unsampledSeedField instanceof IrregularField)
+                    seedField = FieldSample.randomSample(unsampledSeedField, subsetParams.getSubsetSize(), true);
+                else
+                    seedField = FieldSample.regularSample((RegularField)unsampledSeedField, 
+                                                          subsetParams.getDown(),
+                                                          subsetParams.isCentered(), true);
+                fireStateChanged();
+            }
+        });
         simplePlanarSlice = new BasicPlanarSlice(presentationParams, true);
         simplePlanarSlice.addChangeListener(new ChangeListener()
         {
@@ -198,13 +215,6 @@ public class SeedPoints
                     if (params.getSelectionType() == LINE_SLICE)
                         updateSelection();
                     break;
-                case SeedPointParams.PREFERRED_SIZE:
-//                    if (rawSeedField instanceof RegularField) 
-//                        createSeedNodesFromRegularRaw();
-//                    else
-//                        createSeedNodesFromIrregularRaw();
-//                    fireStateChanged();
-                    break;
                 }
             }
         });
@@ -213,6 +223,7 @@ public class SeedPoints
     public void setGUI(SeedPointsGUI gui)
     {
         this.gui = gui;
+        gui.getSubsetUI().setParams(subsetParams);
         int visibleWidgets = U_ROT_VIS   | V_ROT_VIS   | W_ROT_VIS |
                              W_TRANS_VIS |
                              U_RANGE_VIS | V_RANGE_VIS | 
@@ -332,6 +343,12 @@ public class SeedPoints
         else
             regularUnsampledSeedField   = (RegularField)unsampledSeedField;
         prepareSampling();
+        if (subsetParams.isRandom() || unsampledSeedField instanceof IrregularField)
+            seedField = FieldSample.randomSample(unsampledSeedField, subsetParams.getSubsetSize(), true);
+        else
+            seedField = FieldSample.regularSample(regularUnsampledSeedField, 
+                                                  subsetParams.getDown(), 
+                                                  subsetParams.isCentered(), true);
         fireStateChanged();
     }
     
@@ -391,37 +408,14 @@ public class SeedPoints
     
     public int getNNodes()
     {
-//        return (int)seedField.getNNodes();
-        return (int)unsampledSeedField.getNNodes();
+        return (int)seedField.getNNodes();
     }
     
     public Field getSeedField()
     {
-//        return seedField;
-        return unsampledSeedField;
+        return seedField;
     }
     
-    private static FloatLargeArray randomDownsizeRegularSeed(int[] dims, int nSeedNodes)
-    {
-        int nDims = dims.length;
-        long nNodes = 1;
-        for (int dim : dims)
-            nNodes *= dim;
-        ByteLargeArray mask = sampleMask(nNodes, nSeedNodes);
-        FloatLargeArray seedCoords = new FloatLargeArray(nDims * nSeedNodes);
-        int k = 0;
-        for (long i = 0; i < nNodes && k < nSeedNodes; i++)
-            if (mask.get(i) != 0) {
-                long ii = i;
-                for (int j = 0; j < nDims; j++) {
-                    seedCoords.set(nDims * k + j, (int) (ii % dims[j]));
-                    ii /= dims[j];
-                }
-                k += 1;
-            }
-        return seedCoords;
-    }
-        
     private FloatLargeArray regularDownsizeRegularSeed(int[] dims, int[] down, boolean centered)
     {
         int nDims = dims.length;
@@ -461,17 +455,9 @@ public class SeedPoints
     {
         subsetParams.setFieldData(nUnsampledSeedNodes, 
                                   unsampledSeedField instanceof RegularField ? unsampledSeedDims : null);
+        gui.getSubsetUI().showRegularDownsizeWidgets(unsampledSeedField instanceof RegularField);
     }
     
-    private void randomSample()
-    {
-        
-    }
-    
-    private void regularSample()
-    {
-        
-    }
     /**
      * Utility field holding list of global ChangeListeners.
      */

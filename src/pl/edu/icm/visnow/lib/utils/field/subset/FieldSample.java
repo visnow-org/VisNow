@@ -38,6 +38,7 @@
 //</editor-fold>
 package pl.edu.icm.visnow.lib.utils.field.subset;
 
+import java.util.ArrayList;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
 import pl.edu.icm.jlargearrays.LargeArray;
 import pl.edu.icm.jlargearrays.LargeArrayUtils;
@@ -47,6 +48,8 @@ import pl.edu.icm.jscic.IrregularField;
 import pl.edu.icm.jscic.RegularField;
 import pl.edu.icm.jscic.TimeData;
 import pl.edu.icm.jscic.dataarrays.DataArray;
+import static pl.edu.icm.jscic.utils.CropDownUtils.cropDownArray;
+import pl.edu.icm.visnow.lib.templates.visualization.modules.OutFieldVisualizationModule;
 
 /**
  *
@@ -60,7 +63,7 @@ public class FieldSample
         
     }
     
-    public static TimeData sample(TimeData in, int sampleSize, int veclen, LogicLargeArray mask)
+    public static final TimeData sample(TimeData in, int sampleSize, int veclen, LogicLargeArray mask)
     {
         TimeData out = new TimeData(in.getType());
         for (int it = 0; it < in.getNSteps(); it++) {
@@ -76,20 +79,20 @@ public class FieldSample
         return out;
     }
     
-    public static DataArray sample(DataArray in, int sampleSize, LogicLargeArray mask)
+    public static final DataArray sample(DataArray in, int sampleSize, LogicLargeArray mask)
     {
         return DataArray.create(sample(in.getTimeData(), sampleSize, in.getVectorLength(), mask),
                                 in.getVectorLength(), in.getName(), in.getUnit(), in.getUserData());
     }
 
-    public static Field randomSample(Field in, int sampleSize, boolean sampleComponents)
+    public static final Field randomSample(Field in, int sampleSize, boolean sampleComponents)
     {
+        if (sampleSize >= in.getNNodes())
+            return in.cloneShallow();
         long nNodes = in.getNNodes();
         long nEffNodes = nNodes;
         LogicLargeArray mask = new LogicLargeArray(nNodes, true);
         LogicLargeArray inMask = null;
-        if (sampleSize >= nNodes)
-            return in.cloneShallow();
         if (in.hasMask()) {
             inMask = in.getMask(0);
             nEffNodes = 0;
@@ -176,6 +179,73 @@ public class FieldSample
             out.addComponent(DataArray.create(d, 1, "dummy"));
         }
         return out;
+    }
+    
+    public static final RegularField regularSample(RegularField in, int[] down, int[] low, int[] up, boolean sampleComponents)
+    {  
+        
+        int[] dims = in.getDims();
+        int[] out = new int[dims.length];
+        for (int i = 0; i < out.length; i++) 
+            out[i] = (up[i] - low[i] - 1) / down[i] + 1;
+        RegularField outField = new RegularField(out);
+
+        if (in.getCoords() != null) {
+            ArrayList<LargeArray> oldTimeCoordsSeries = in.getCoords().getValues();
+            float[] oldTimeCoordsTimes = in.getCoords().getTimesAsArray();
+            for (int i = 0; i < oldTimeCoordsSeries.size(); i++) {
+                outField.setCoords((FloatLargeArray)cropDownArray(oldTimeCoordsSeries.get(i), 3, dims, low, up, down),
+                                   oldTimeCoordsTimes[i]);
+            }
+            outField.setCurrentCoords((FloatLargeArray)cropDownArray(in.getCurrentCoords(), 3, dims, low, up, down));
+        } else {
+            float[][] outAffine = new float[4][3];
+            float[][] affine = in.getAffine();
+            System.arraycopy(affine[3], 0, outAffine[3], 0, 3);
+            for (int i = 0; i < out.length; i++) {
+                for (int j = 0; j < 3; j++) {
+                    outAffine[3][j] += low[i] * affine[i][j];
+                    outAffine[i][j] = affine[i][j] * down[i];
+                }
+            }
+            outField.setAffine(outAffine);
+        }
+        if (in.hasMask()) {
+            outField.setCurrentMask((LogicLargeArray)cropDownArray(in.getCurrentMask(), 1, dims, low, up, down));
+        }
+
+        for (int i = 0; i < in.getNComponents(); i++) {
+            DataArray dta = in.getComponent(i);
+            if (!dta.isNumeric()) {
+                continue;
+            }
+            int outNData = (int) outField.getNNodes();
+            DataArray outDta = DataArray.create(dta.getType(), outNData, dta.getVectorLength(), dta.getName(), dta.getUnit(), dta.getUserData());
+            outDta.setPreferredRanges(dta.getPreferredMinValue(), dta.getPreferredMaxValue(), dta.getPreferredPhysMinValue(),dta.getPreferredPhysMaxValue());
+            outDta.setTimeData(dta.getTimeData().cropDown(dta.getVectorLength(), dims, low, up, down));
+            outField.addComponent(outDta);
+        }
+        return outField;
+    }
+    
+    public static final RegularField regularSample(RegularField in, int[] down, boolean centered, boolean sampleComponents)
+    {
+        if (in == null)
+            return null;
+        int[] dims = in.getDims();
+        if (down.length < dims.length)
+            return null;
+        for (int i = 0; i < dims.length; i++)
+           if (dims[i] < down[i])
+               return null;
+        int[] low = new int[dims.length];
+        int[] up = new int[dims.length];
+        for (int i = 0; i < dims.length; i++) {
+            int d = (dims[i] - 1) / down[i];
+            low[i] = centered ? (dims[i] - down[i] * d) / 2  : 0;
+            up[i]  = low[i] + down[i] * d + 1;
+        }
+        return regularSample(in, down, low, up, sampleComponents);
     }
 
 }

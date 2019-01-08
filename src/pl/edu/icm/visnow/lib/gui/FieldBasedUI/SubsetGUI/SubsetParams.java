@@ -39,6 +39,7 @@
 
 package pl.edu.icm.visnow.lib.gui.FieldBasedUI.SubsetGUI;
 
+import java.util.Arrays;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
 import pl.edu.icm.visnow.engine.core.ParameterEgg;
@@ -194,14 +195,18 @@ public class SubsetParams extends Parameters
         int subSize = subsetSize;
         if (dims != null) {
             long n = 1;
+            int[] down = new int[dims.length];
+            Arrays.fill(down, 1);
             for (int dim : dims)
                 n *= dim;
-            int d = (int)(Math.pow(n / (double)subsetSize, 1./dims.length) + .5);
-            int[] down = new int[dims.length];
-            subSize = 1;
-            for (int i = 0; i < down.length; i++) {
-                down[i] = d;
-                subSize *= Math.max(2, dims[i] / d);
+            if (subsetSize < n / 2) {
+                int d = (int)(Math.pow(n / (double)subsetSize, 1./dims.length) + .5);
+
+                subSize = 1;
+                for (int i = 0; i < down.length; i++) {
+                    down[i] = d;
+                    subSize *= Math.max(2, dims[i] / d);
+                }
             }
             parameterActive = false;
             setDown(down);
@@ -212,7 +217,7 @@ public class SubsetParams extends Parameters
 
     public boolean isRandom()
     {
-        return (Boolean)getValue(RANDOM);
+        return (Boolean)getValue(RANDOM) || !regularAvailable;
     }
 
     public void setRandom(boolean random)

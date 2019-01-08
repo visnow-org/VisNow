@@ -110,17 +110,6 @@ public class SeedPointParams extends Parameters
         super(eggs);
         setValue(COORDS, new float[]{0, 0, 0});
         setValue(LINE_COORDS, new float[]{0, 0, 0});
-        subsetParams.addParameterChangelistener(new ParameterChangeListener()
-        {
-            @Override
-            public void parameterChanged(String name)
-            {
-                switch (name) {
-                case SUBSET_SIZE:
-                    setPreferredSize(subsetParams.getSubsetSize());
-                }
-            }
-        });
     }
     
     private void updateCrdsParams()

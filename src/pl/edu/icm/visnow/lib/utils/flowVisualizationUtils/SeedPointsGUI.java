@@ -879,9 +879,6 @@ public class SeedPointsGUI extends javax.swing.JPanel
                 seedParams.setSeedPointsType(LINEAR_SLICE);
                 cl.show(selectorPanel, "linear slice card");
             }
-            subsetUI.showRegularDownsizeWidgets(seedParams.getSelectionType() == PLANE_SLICE ||
-                                                seedParams.getSelectionType() == LINE_SLICE ||
-                           seedFieldType > 0 && seedParams.getSelectionType() == WHOLE);
             seedParams.setActive(true);
             updateFromParams();
         }
@@ -919,6 +916,11 @@ public class SeedPointsGUI extends javax.swing.JPanel
         return iLineSlider.isAdjusting()  || jLineSlider.isAdjusting()  || kLineSlider.isAdjusting() ||
                iPointSlider.isAdjusting() || jPointSlider.isAdjusting() || kPointSlider.isAdjusting() || 
                sliceSlider.isAdjusting()  || seedParams.getSubsetParams().isAdjusting();
+    }
+
+    public SubsetUI getSubsetUI()
+    {
+        return subsetUI;
     }
     
     // Variables declaration - do not modify//GEN-BEGIN:variables
