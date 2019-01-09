@@ -61,6 +61,9 @@ import pl.edu.icm.visnow.gui.widgets.SubRangeSlider.ExtendedSubRangeSlider;
 public class IndexSliceGUI extends javax.swing.JPanel
 {
     private IndexSliceParams params;
+    private int subsetDim = 0;
+    private int[] dims = {};
+    private int axis = 0;
     /**
      * Creates new form IndexSliceGUI
      */
@@ -297,9 +300,10 @@ public class IndexSliceGUI extends javax.swing.JPanel
 
     private void updateAxis()
     {
-        updateSliderEnabledState();
+        axis = iRadioButton.isSelected() ? 0 : jRadioButton.isSelected() ? 1 : 2;
+        updateWidgets();
         if (params != null) {
-            params.setAxis(iRadioButton.isSelected() ? 0 : jRadioButton.isSelected() ? 1 : 2);
+            params.setAxis(axis);
             params.fireStateChanged();
         }
     }
@@ -391,16 +395,32 @@ public class IndexSliceGUI extends javax.swing.JPanel
         }
     }//GEN-LAST:event_kRangeSliderStateChanged
 
+    public void setSubsetDim(int subsetDim)
+    {
+        this.subsetDim = subsetDim;
+        updateWidgets();
+    }
+    
     public void update(int[] dims)
     {
+        this.dims = dims;
         if (params != null)
             params.setActive(false);
         iSlider.setMax(dims[0] - 1);    
         iRangeSlider.setParams(0, 0, dims[0],  dims[0]);
         iSlider.setVal(.5f * (dims[0] - 1));
-        jSlider.setMax(dims[1] - 1);
-        jRangeSlider.setParams(0, 0, dims[1],  dims[1]);
-        jSlider.setVal(.5f * (dims[1] - 1));
+        if (dims.length > 1) {
+            jSlider.setMax(dims[1] - 1);
+            jRangeSlider.setParams(0, 0, dims[1],  dims[1]);
+            jSlider.setVal(.5f * (dims[1] - 1));
+            iRadioButton.setEnabled(true);
+            jPanel.setVisible(true);
+        }
+        else {
+            jRadioButton.setEnabled(false);
+            jPanel.setVisible(false);
+            iRadioButton.setSelected(true);
+        }         
         if (dims.length > 2) {
             kSlider.setMax(dims[2] - 1);
             kRangeSlider.setParams(0, 0, dims[2],  dims[2]);
@@ -424,17 +444,8 @@ public class IndexSliceGUI extends javax.swing.JPanel
             params.getPosition()[i] = .5f * dims[i];
         }
         updateAxis();
+        this.setSize(220, dims.length * 61 + 32);
         params.setActive(true);
-    }
-
-    private void updateSliderEnabledState()
-    {
-        iSlider.setVisible(params.isOneAxis() == iRadioButton.isSelected());
-        iRangeSlider.setVisible(params.isOneAxis() != iRadioButton.isSelected());
-        jSlider.setVisible(params.isOneAxis() == jRadioButton.isSelected());
-        jRangeSlider.setVisible(params.isOneAxis() != jRadioButton.isSelected());
-        kSlider.setVisible(params.isOneAxis() == kRadioButton.isSelected());
-        kRangeSlider.setVisible(params.isOneAxis() != kRadioButton.isSelected());
     }
 
     public void setParams(IndexSliceParams params)
@@ -442,6 +453,44 @@ public class IndexSliceGUI extends javax.swing.JPanel
         this.params = params;
     }
 
+    private void updateWidgets()
+    {
+        FloatSlider[] sliders = new FloatSlider[] 
+                                    {iSlider,      jSlider,      kSlider};
+        ExtendedSubRangeSlider[] rangeSliders = new ExtendedSubRangeSlider[]
+                                    {iRangeSlider, jRangeSlider, kRangeSlider};
+        RadioButton[] axisButtons = new RadioButton[]
+                                    {iRadioButton, jRadioButton, kRadioButton};
+        JPanel[] axisPanels = new JPanel[]
+                                    {iPanel,       jPanel,       kPanel};
+        for (int i = 0; i < 3; i++) 
+            axisPanels[i].setVisible(i < dims.length);
+        if (subsetDim == 0)
+            for (int i = 0; i < dims.length; i++) {   
+                sliders[i].setVisible(true);
+                rangeSliders[i].setVisible(false);
+                axisButtons[i].setEnabled(true);
+            }
+        else if (subsetDim == dims.length)
+            for (int i = 0; i < dims.length; i++) {   
+                sliders[i].setVisible(false);
+                rangeSliders[i].setVisible(true);
+                axisButtons[i].setEnabled(false);
+            }
+        else if (subsetDim == 1)
+            for (int i = 0; i < dims.length; i++) {   
+                sliders[i].setVisible(i != axis);
+                rangeSliders[i].setVisible(i ==  axis);
+                axisButtons[i].setEnabled(true);
+            }
+        else 
+            for (int i = 0; i < dims.length; i++) {   
+                sliders[i].setVisible(i == axis);
+                rangeSliders[i].setVisible(i !=  axis);
+                axisButtons[i].setEnabled(true);
+            }
+    }
+    
     // Variables declaration - do not modify//GEN-BEGIN:variables
     protected ButtonGroup buttonGroup1;
     protected JButton hideGlyphButton;

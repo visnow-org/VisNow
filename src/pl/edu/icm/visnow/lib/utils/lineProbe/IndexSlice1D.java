@@ -134,6 +134,7 @@ public class IndexSlice1D extends Probe
         params.setActive(true);
         updateCurrentProbeGeometry();
         gui.update(this.inField.getDims());
+        gui.setSubsetDim(1);
         slice();
     }
     

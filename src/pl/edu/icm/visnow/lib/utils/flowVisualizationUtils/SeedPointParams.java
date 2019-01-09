@@ -44,12 +44,11 @@ package pl.edu.icm.visnow.lib.utils.flowVisualizationUtils;
 import pl.edu.icm.jscic.Field;
 import pl.edu.icm.jscic.IrregularField;
 import pl.edu.icm.jscic.RegularField;
-import pl.edu.icm.visnow.engine.core.ParameterChangeListener;
 import pl.edu.icm.visnow.engine.core.ParameterEgg;
 import pl.edu.icm.visnow.engine.core.ParameterType;
 import pl.edu.icm.visnow.engine.core.Parameters;
+import pl.edu.icm.visnow.lib.gui.FieldBasedUI.IndexSliceUI.IndexSliceParams;
 import pl.edu.icm.visnow.lib.gui.FieldBasedUI.SubsetGUI.SubsetParams;
-import static pl.edu.icm.visnow.lib.gui.FieldBasedUI.SubsetGUI.SubsetParams.*;
 
 /**
  *
@@ -72,25 +71,16 @@ public class SeedPointParams extends Parameters
     public static final String DOWNSIZE       = "downsize";
     public static final String TYPE           = "type";
     public static final String TRUE_DIM       = "true dim";
-    public static final String AXIS           = "axis";
-    public static final String SLICE          = "slice";
-    public static final String LINE_AXIS      = "line axis";
     public static final String COORDS         = "coords";
-    public static final String LINE_COORDS    = "line coords";
     public static final String PICKED_NODE    = "picked node";
     public static final String PREFERRED_SIZE = "preferred size";
     
     protected static ParameterEgg[] eggs = new ParameterEgg[]{
         new ParameterEgg<Boolean>(SOURCE,           ParameterType.dependent, true),
         new ParameterEgg<SeedPointsSelection>(TYPE, ParameterType.dependent, SeedPointsSelection.WHOLE),
-        new ParameterEgg<Integer>(AXIS,             ParameterType.independent, 0),
         new ParameterEgg<Integer>(TRUE_DIM,         ParameterType.independent, 3),
-        new ParameterEgg<Float>(SLICE,              ParameterType.independent, 0.f),
-        new ParameterEgg<Integer>(LINE_AXIS,        ParameterType.independent, 0),
-        new ParameterEgg<Integer>(PICKED_NODE,      ParameterType.independent, -1),
         new ParameterEgg<Integer>(PREFERRED_SIZE,   ParameterType.independent, PREFERRED_NUMBER_OF_START_POINTS),
-        new ParameterEgg<float[]>(COORDS,           ParameterType.dependent, new float[] {0, 0, 0}),
-        new ParameterEgg<float[]>(LINE_COORDS,      ParameterType.dependent, new float[] {0, 0, 0})};
+        new ParameterEgg<float[]>(COORDS,           ParameterType.dependent, new float[] {0, 0, 0})};
     
     protected Field inputField = null;
     protected Field auxField = null;
@@ -102,6 +92,7 @@ public class SeedPointParams extends Parameters
     protected int[] rawSeedDims;
     protected long inputNNodes, auxNNodes, selNNodes, rawSeedNNodes;
     protected Field seedField = null;
+    protected IndexSliceParams indexSliceParams = new IndexSliceParams();
     protected SubsetParams subsetParams = new SubsetParams(1, 10000, 100, true);
     protected SeedPointsGUI gui = null;
     
@@ -109,7 +100,6 @@ public class SeedPointParams extends Parameters
     {
         super(eggs);
         setValue(COORDS, new float[]{0, 0, 0});
-        setValue(LINE_COORDS, new float[]{0, 0, 0});
     }
     
     private void updateCrdsParams()
@@ -120,7 +110,6 @@ public class SeedPointParams extends Parameters
             lcrds[i] = crds[i] = .5f * selDims[i];
         setParameterActive(false);
         setValue(COORDS, crds);
-        setValue(LINE_COORDS, lcrds);
         updateSelectionParams();
         if (gui != null)
             gui.updateFromParams();
@@ -216,10 +205,8 @@ public class SeedPointParams extends Parameters
                 setSeedPointsType(SeedPointsSelection.WHOLE);
             if (getSelectionType() == SeedPointsSelection.LINE_SLICE && selDims.length < 2)
                 setSeedPointsType(SeedPointsSelection.WHOLE);
-            setLineAxis(Math.min(getLineAxis(), selDims.length - 1));
             for (int i = 0; i < selDims.length; i++) {
                 getCoords()[i] = Math.min(getCoords()[i], selDims[i] - 1);
-                getLineCoords()[i] = Math.min(getLineCoords()[i], selDims[i] - 1);
             }
         }
         else if (selectedFieldType == SelectedFieldType.FIELD) {
@@ -242,15 +229,15 @@ public class SeedPointParams extends Parameters
             rawSeedDims = new int[2];
             rawSeedNNodes = 1;
             for (int i = 0, j = 0; i < 3; i++) 
-                if (i != getAxis()) {
+                if (i != indexSliceParams.getAxis()) {
                     rawSeedDims[j] = selDims[i];
                     rawSeedNNodes *= selDims[i];
                     j += 1;
                 }
             break;
         case LINE_SLICE:
-            rawSeedDims = new int[] {selDims[getLineAxis()]};
-            rawSeedNNodes = selDims[getLineAxis()];
+            rawSeedDims = new int[] {selDims[indexSliceParams.getAxis()]};
+            rawSeedNNodes = selDims[indexSliceParams.getAxis()];
             break;
         case POINT:
             rawSeedDims = null;
@@ -269,6 +256,11 @@ public class SeedPointParams extends Parameters
     public SubsetParams getSubsetParams()
     {
         return subsetParams;
+    }
+
+    public IndexSliceParams getIndexSliceParams()
+    {
+        return indexSliceParams;
     }
     
     public boolean isAuxField()
@@ -291,10 +283,6 @@ public class SeedPointParams extends Parameters
         }
         else {
             setValue(TYPE, SeedPointsSelection.LINE_SLICE);
-            setValue(LINE_AXIS, 2);
-            float[] crds = getLineCoords();
-            System.arraycopy(coords, 0, crds, 0, coords.length);
-            setValue(LINE_COORDS, crds);
         }
         updateRawSet();
         if (gui != null)
@@ -394,48 +382,6 @@ public class SeedPointParams extends Parameters
         parameterActive = true;
         fireParameterChanged(TYPE);
     }
-    
-    /**
-     * axis perpendicular to planar slice in 3D case
-     * @return axis (0, 1 or 2)
-     */
-    public int getAxis()
-    {
-        return (Integer)getValue(AXIS);
-    }
-    
-    /**
-     * axis perpendicular to planar slice in 3D case
-     * @param val slice defining axis (0, 1 or 2)
-     */
-    public void setAxis(int val)
-    {
-        boolean oldActive = active;
-        active = false;
-        setValue(AXIS, val);
-        initDownsize();
-        active = oldActive;
-        fireParameterChanged(AXIS);
-    }
-    
-    /** 
-     * slice index 
-     * @return slice index (from the range 0..dim(axis))
-     */
-    public float getSlice()
-    {
-        return (Float)getValue(SLICE);
-    }
-    
-    /** 
-     * slice index 
-     * @param val slice index (from the range 0..dim(axis))
-     */
-    public void setSlice(float val)
-    {
-        setValue(SLICE, val);
-    }
-    
     /**
      * preferred number of seed points (default 100)
      * @return preferred number of seed points
@@ -470,29 +416,6 @@ public class SeedPointParams extends Parameters
     }
     
     
-    
-    /**
-     * axis defining line slice (in 2D and 3D)
-     * @return axis (0, 1 or 2)
-     */
-    public int getLineAxis()
-    {
-        return (Integer)getValue(LINE_AXIS);
-    }
-    
-    /**
-     * axis defining line slice (in 2D and 3D)
-     * @param val axis (0, 1 or 2)
-     */
-    public void setLineAxis(int val)
-    {
-        boolean oldActive = active;
-        active = false;
-        setValue(LINE_AXIS, val);
-        initDownsize();
-        active = oldActive;
-    }
-
     /**
      * indices of seed point; 
      * @return array indices of seed point
@@ -502,21 +425,8 @@ public class SeedPointParams extends Parameters
         return (float[])getValue(COORDS);
     }
 
-    /**
-     * indices of line seed point; the line passing through this point is selected
-     * @return array indices of seed point
-     */
-    public float[] getLineCoords()
-    {
-        return (float[])getValue(LINE_COORDS);
-    }
     
     public void updatePointCoords()
-    {
-        fireParameterChanged(COORDS);
-    }
-    
-    public void updateLineCoords()
     {
         fireParameterChanged(COORDS);
     }

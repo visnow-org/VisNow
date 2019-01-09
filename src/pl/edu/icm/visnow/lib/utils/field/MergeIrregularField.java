@@ -371,7 +371,9 @@ public class MergeIrregularField
             outField.setCoords(merge(inField0.getCoords(), inField1.getCoords()));
             for (int i = 0; i < inField0.getNComponents(); i++) {
                 DataArray inDA0 = inField0.getComponent(i);
-                outField.addComponent(merge(inDA0, inField1.getComponent(inDA0.getName())));
+                DataArray mDA = merge(inDA0, inField1.getComponent(inDA0.getName()));
+                if (mDA != null)
+                    outField.addComponent(mDA);
             }
         }
         else {

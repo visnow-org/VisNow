@@ -448,7 +448,10 @@ public class FloatSlider extends javax.swing.JPanel implements Serializable, Mou
             labels.put(1000, new JLabel("1"));
         }
         slider.setMaximum(u);
-        slider.setLabelTable(labels);
+        try {
+            slider.setLabelTable(labels);
+        } catch (Exception e) {
+        }
         slider.repaint();
     }
 

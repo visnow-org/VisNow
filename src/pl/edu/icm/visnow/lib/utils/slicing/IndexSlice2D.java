@@ -408,6 +408,7 @@ public class IndexSlice2D extends Probe{
             position[i] = .5f * dims[i];
         }
         gui.update(dims);
+        gui.setSubsetDim(2);
         params.setActive(true);
         computeSliceDims();
         createSliceField();
@@ -482,8 +483,7 @@ public class IndexSlice2D extends Probe{
         if (regularSlice.getComponent(INDEX_COORDS) != null)
             regularSlice.removeComponent(INDEX_COORDS);
         regularSlice.addComponent(DataArray.create(indexCoords, 3, INDEX_COORDS));
-        regularSliceArea = FieldSample.regularSample(regularSlice, new int[] {1,1}, 
-                                                     low, up, true);
+        regularSliceArea = FieldSample.regularSample(regularSlice, low, up);
     }
 
     private class SliceRawDataArrays implements Runnable

@@ -39,6 +39,7 @@
 package pl.edu.icm.visnow.lib.utils.field.subset;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
 import pl.edu.icm.jlargearrays.LargeArray;
 import pl.edu.icm.jlargearrays.LargeArrayUtils;
@@ -228,6 +229,13 @@ public class FieldSample
         return outField;
     }
     
+    public static final RegularField regularSample(RegularField in, int[] low, int[] up)
+    {
+        int[] down = new int[in.getDimNum()];
+        Arrays.fill(down, 1);
+        return regularSample(in, down, low, up, true);
+    }
+
     public static final RegularField regularSample(RegularField in, int[] down, boolean centered, boolean sampleComponents)
     {
         if (in == null)

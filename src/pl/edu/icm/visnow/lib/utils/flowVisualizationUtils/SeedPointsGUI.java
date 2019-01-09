@@ -59,6 +59,7 @@ import javax.swing.event.ChangeListener;
 import pl.edu.icm.visnow.geometries.interactiveGlyphs.InteractiveGlyphGUI;
 import pl.edu.icm.visnow.gui.swingwrappers.RadioButton;
 import pl.edu.icm.visnow.gui.widgets.FloatSlider;
+import pl.edu.icm.visnow.lib.gui.FieldBasedUI.IndexSliceUI.IndexSliceGUI;
 import pl.edu.icm.visnow.lib.gui.FieldBasedUI.SubsetGUI.SubsetUI;
 import pl.edu.icm.visnow.lib.utils.flowVisualizationUtils.SeedPointParams.SeedPointsSelection;
 import static pl.edu.icm.visnow.lib.utils.flowVisualizationUtils.SeedPointParams.SeedPointsSelection.*;
@@ -107,31 +108,6 @@ public class SeedPointsGUI extends javax.swing.JPanel
         planarSliceButton = new JRadioButton();
         jPanel5 = new JPanel();
         selectorPanel = new JPanel();
-        lineSlicePanel = new JPanel();
-        axisPanel = new JPanel();
-        jLabel2 = new JLabel();
-        iLineButton = new RadioButton();
-        jLineButton = new RadioButton();
-        kLineButton = new RadioButton();
-        iLinePanel = new JPanel();
-        iLineLabel = new JLabel();
-        iLineSlider = new FloatSlider();
-        jLinePanel = new JPanel();
-        jLineLabel = new JLabel();
-        jLineSlider = new FloatSlider();
-        kLinePanel = new JPanel();
-        kLineLabel = new JLabel();
-        kLineSlider = new FloatSlider();
-        jPanel1 = new JPanel();
-        planeSlicePanel = new JPanel();
-        axisPanel1 = new JPanel();
-        jLabel1 = new JLabel();
-        iPlaneButton = new RadioButton();
-        jPlaneButton = new RadioButton();
-        kPlaneButton = new RadioButton();
-        jLabel3 = new JLabel();
-        sliceSlider = new FloatSlider();
-        jPanel4 = new JPanel();
         pointPanel = new JPanel();
         iPointPanel = new JPanel();
         jLabel4 = new JLabel();
@@ -146,6 +122,7 @@ public class SeedPointsGUI extends javax.swing.JPanel
         nullPanel = new JPanel();
         planarSliceControlPanel = new JPanel();
         linearSliceControlPanel = new JPanel();
+        indexSliceGUI = new IndexSliceGUI();
         subsetUI = new SubsetUI();
 
         setPreferredSize(new Dimension(281, 355));
@@ -245,239 +222,6 @@ public class SeedPointsGUI extends javax.swing.JPanel
         selectorPanel.setRequestFocusEnabled(false);
         selectorPanel.setLayout(new CardLayout());
 
-        lineSlicePanel.setBorder(BorderFactory.createEtchedBorder());
-        lineSlicePanel.setMinimumSize(new Dimension(183, 220));
-        lineSlicePanel.setPreferredSize(new Dimension(183, 236));
-        lineSlicePanel.setVerifyInputWhenFocusTarget(false);
-        lineSlicePanel.setLayout(new GridBagLayout());
-
-        axisPanel.setLayout(new GridBagLayout());
-
-        jLabel2.setText("Line axis:"); // NOI18N
-        gridBagConstraints = new GridBagConstraints();
-        gridBagConstraints.weightx = 0.4;
-        axisPanel.add(jLabel2, gridBagConstraints);
-
-        buttonGroup2.add(iLineButton);
-        iLineButton.setSelected(true);
-        iLineButton.setText("i"); // NOI18N
-        iLineButton.addActionListener(new ActionListener()
-        {
-            public void actionPerformed(ActionEvent evt)
-            {
-                iLineButtonActionPerformed(evt);
-            }
-        });
-        gridBagConstraints = new GridBagConstraints();
-        gridBagConstraints.gridy = 0;
-        gridBagConstraints.weightx = 0.4;
-        axisPanel.add(iLineButton, gridBagConstraints);
-
-        buttonGroup2.add(jLineButton);
-        jLineButton.setText("j"); // NOI18N
-        jLineButton.addActionListener(new ActionListener()
-        {
-            public void actionPerformed(ActionEvent evt)
-            {
-                jLineButtonActionPerformed(evt);
-            }
-        });
-        gridBagConstraints = new GridBagConstraints();
-        gridBagConstraints.gridy = 0;
-        gridBagConstraints.weightx = 0.4;
-        axisPanel.add(jLineButton, gridBagConstraints);
-
-        buttonGroup2.add(kLineButton);
-        kLineButton.setText("k"); // NOI18N
-        kLineButton.addActionListener(new ActionListener()
-        {
-            public void actionPerformed(ActionEvent evt)
-            {
-                kLineButtonActionPerformed(evt);
-            }
-        });
-        gridBagConstraints = new GridBagConstraints();
-        gridBagConstraints.gridy = 0;
-        gridBagConstraints.weightx = 0.4;
-        axisPanel.add(kLineButton, gridBagConstraints);
-
-        gridBagConstraints = new GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.fill = GridBagConstraints.HORIZONTAL;
-        gridBagConstraints.anchor = GridBagConstraints.WEST;
-        gridBagConstraints.weightx = 1.0;
-        lineSlicePanel.add(axisPanel, gridBagConstraints);
-
-        iLinePanel.setLayout(new BorderLayout());
-
-        iLineLabel.setText("i:"); // NOI18N
-        iLineLabel.setPreferredSize(new Dimension(20, 50));
-        iLinePanel.add(iLineLabel, BorderLayout.WEST);
-
-        iLineSlider.addChangeListener(new ChangeListener()
-        {
-            public void stateChanged(ChangeEvent evt)
-            {
-                iLineSliderStateChanged(evt);
-            }
-        });
-        iLinePanel.add(iLineSlider, BorderLayout.CENTER);
-
-        gridBagConstraints = new GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.fill = GridBagConstraints.HORIZONTAL;
-        gridBagConstraints.weightx = 1.0;
-        gridBagConstraints.insets = new Insets(4, 4, 4, 4);
-        lineSlicePanel.add(iLinePanel, gridBagConstraints);
-
-        jLinePanel.setLayout(new BorderLayout());
-
-        jLineLabel.setText("j:"); // NOI18N
-        jLineLabel.setPreferredSize(new Dimension(20, 50));
-        jLinePanel.add(jLineLabel, BorderLayout.WEST);
-
-        jLineSlider.addChangeListener(new ChangeListener()
-        {
-            public void stateChanged(ChangeEvent evt)
-            {
-                jLineSliderStateChanged(evt);
-            }
-        });
-        jLinePanel.add(jLineSlider, BorderLayout.CENTER);
-
-        gridBagConstraints = new GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.fill = GridBagConstraints.HORIZONTAL;
-        gridBagConstraints.weightx = 1.0;
-        gridBagConstraints.insets = new Insets(4, 4, 4, 4);
-        lineSlicePanel.add(jLinePanel, gridBagConstraints);
-
-        kLinePanel.setLayout(new BorderLayout());
-
-        kLineLabel.setText("k"); // NOI18N
-        kLineLabel.setPreferredSize(new Dimension(20, 50));
-        kLinePanel.add(kLineLabel, BorderLayout.WEST);
-
-        kLineSlider.addChangeListener(new ChangeListener()
-        {
-            public void stateChanged(ChangeEvent evt)
-            {
-                kLineSliderStateChanged(evt);
-            }
-        });
-        kLinePanel.add(kLineSlider, BorderLayout.CENTER);
-
-        gridBagConstraints = new GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.fill = GridBagConstraints.HORIZONTAL;
-        gridBagConstraints.weightx = 1.0;
-        gridBagConstraints.insets = new Insets(4, 4, 4, 4);
-        lineSlicePanel.add(kLinePanel, gridBagConstraints);
-
-        GroupLayout jPanel1Layout = new GroupLayout(jPanel1);
-        jPanel1.setLayout(jPanel1Layout);
-        jPanel1Layout.setHorizontalGroup(jPanel1Layout.createParallelGroup(GroupLayout.Alignment.LEADING)
-            .addGap(0, 317, Short.MAX_VALUE)
-        );
-        jPanel1Layout.setVerticalGroup(jPanel1Layout.createParallelGroup(GroupLayout.Alignment.LEADING)
-            .addGap(0, 0, Short.MAX_VALUE)
-        );
-
-        gridBagConstraints = new GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 4;
-        gridBagConstraints.fill = GridBagConstraints.BOTH;
-        gridBagConstraints.weighty = 1.0;
-        lineSlicePanel.add(jPanel1, gridBagConstraints);
-
-        selectorPanel.add(lineSlicePanel, "line slice card");
-
-        planeSlicePanel.setBorder(BorderFactory.createEtchedBorder());
-        planeSlicePanel.setLayout(new GridBagLayout());
-
-        axisPanel1.setLayout(new GridLayout(1, 0));
-
-        jLabel1.setText("Axis:"); // NOI18N
-        axisPanel1.add(jLabel1);
-
-        buttonGroup3.add(iPlaneButton);
-        iPlaneButton.setSelected(true);
-        iPlaneButton.setText("i"); // NOI18N
-        iPlaneButton.addActionListener(new ActionListener()
-        {
-            public void actionPerformed(ActionEvent evt)
-            {
-                iPlaneButtonActionPerformed(evt);
-            }
-        });
-        axisPanel1.add(iPlaneButton);
-
-        buttonGroup3.add(jPlaneButton);
-        jPlaneButton.setText("j"); // NOI18N
-        jPlaneButton.addActionListener(new ActionListener()
-        {
-            public void actionPerformed(ActionEvent evt)
-            {
-                jPlaneButtonActionPerformed(evt);
-            }
-        });
-        axisPanel1.add(jPlaneButton);
-
-        buttonGroup3.add(kPlaneButton);
-        kPlaneButton.setText("k");
-        kPlaneButton.addActionListener(new ActionListener()
-        {
-            public void actionPerformed(ActionEvent evt)
-            {
-                kPlaneButtonActionPerformed(evt);
-            }
-        });
-        axisPanel1.add(kPlaneButton);
-
-        gridBagConstraints = new GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.fill = GridBagConstraints.HORIZONTAL;
-        gridBagConstraints.anchor = GridBagConstraints.NORTH;
-        planeSlicePanel.add(axisPanel1, gridBagConstraints);
-
-        jLabel3.setText("Slice:");
-        gridBagConstraints = new GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.fill = GridBagConstraints.HORIZONTAL;
-        gridBagConstraints.weightx = 1.0;
-        planeSlicePanel.add(jLabel3, gridBagConstraints);
-
-        sliceSlider.addChangeListener(new ChangeListener()
-        {
-            public void stateChanged(ChangeEvent evt)
-            {
-                sliceSliderStateChanged(evt);
-            }
-        });
-        gridBagConstraints = new GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 2;
-        gridBagConstraints.fill = GridBagConstraints.HORIZONTAL;
-        planeSlicePanel.add(sliceSlider, gridBagConstraints);
-
-        GroupLayout jPanel4Layout = new GroupLayout(jPanel4);
-        jPanel4.setLayout(jPanel4Layout);
-        jPanel4Layout.setHorizontalGroup(jPanel4Layout.createParallelGroup(GroupLayout.Alignment.LEADING)
-            .addGap(0, 317, Short.MAX_VALUE)
-        );
-        jPanel4Layout.setVerticalGroup(jPanel4Layout.createParallelGroup(GroupLayout.Alignment.LEADING)
-            .addGap(0, 306, Short.MAX_VALUE)
-        );
-
-        gridBagConstraints = new GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 3;
-        gridBagConstraints.fill = GridBagConstraints.BOTH;
-        gridBagConstraints.weighty = 1.1;
-        planeSlicePanel.add(jPanel4, gridBagConstraints);
-
-        selectorPanel.add(planeSlicePanel, "plane slice card");
-
         pointPanel.setLayout(new GridBagLayout());
 
         iPointPanel.setLayout(new BorderLayout());
@@ -545,10 +289,10 @@ public class SeedPointsGUI extends javax.swing.JPanel
         GroupLayout jPanel2Layout = new GroupLayout(jPanel2);
         jPanel2.setLayout(jPanel2Layout);
         jPanel2Layout.setHorizontalGroup(jPanel2Layout.createParallelGroup(GroupLayout.Alignment.LEADING)
-            .addGap(0, 321, Short.MAX_VALUE)
+            .addGap(0, 196, Short.MAX_VALUE)
         );
         jPanel2Layout.setVerticalGroup(jPanel2Layout.createParallelGroup(GroupLayout.Alignment.LEADING)
-            .addGap(0, 270, Short.MAX_VALUE)
+            .addGap(0, 480, Short.MAX_VALUE)
         );
 
         gridBagConstraints = new GridBagConstraints();
@@ -565,10 +309,10 @@ public class SeedPointsGUI extends javax.swing.JPanel
         GroupLayout nullPanelLayout = new GroupLayout(nullPanel);
         nullPanel.setLayout(nullPanelLayout);
         nullPanelLayout.setHorizontalGroup(nullPanelLayout.createParallelGroup(GroupLayout.Alignment.LEADING)
-            .addGap(0, 321, Short.MAX_VALUE)
+            .addGap(0, 196, Short.MAX_VALUE)
         );
         nullPanelLayout.setVerticalGroup(nullPanelLayout.createParallelGroup(GroupLayout.Alignment.LEADING)
-            .addGap(0, 396, Short.MAX_VALUE)
+            .addGap(0, 606, Short.MAX_VALUE)
         );
 
         selectorPanel.add(nullPanel, "null card");
@@ -582,6 +326,7 @@ public class SeedPointsGUI extends javax.swing.JPanel
 
         linearSliceControlPanel.setLayout(new BorderLayout());
         selectorPanel.add(linearSliceControlPanel, "linear slice card");
+        selectorPanel.add(indexSliceGUI, "index slice card");
 
         gridBagConstraints = new GridBagConstraints();
         gridBagConstraints.gridx = 0;
@@ -596,22 +341,6 @@ public class SeedPointsGUI extends javax.swing.JPanel
         add(subsetUI, gridBagConstraints);
     }// </editor-fold>//GEN-END:initComponents
 
-    private void iLineSliderStateChanged(ChangeEvent evt)//GEN-FIRST:event_iLineSliderStateChanged
-    {//GEN-HEADEREND:event_iLineSliderStateChanged
-         if (seedParams != null) {
-             seedParams.getLineCoords()[0] = iLineSlider.getVal();
-             seedParams.updateLineCoords();
-         }
-    }//GEN-LAST:event_iLineSliderStateChanged
-
-    private void jLineSliderStateChanged(ChangeEvent evt)//GEN-FIRST:event_jLineSliderStateChanged
-    {//GEN-HEADEREND:event_jLineSliderStateChanged
-         if (seedParams != null) {
-             seedParams.getLineCoords()[1] = jLineSlider.getVal();
-             seedParams.updateLineCoords();
-         }
-    }//GEN-LAST:event_jLineSliderStateChanged
-
     private void lineButtonActionPerformed(ActionEvent evt)//GEN-FIRST:event_lineButtonActionPerformed
     {//GEN-HEADEREND:event_lineButtonActionPerformed
         seedTypeChanged();
@@ -621,44 +350,6 @@ public class SeedPointsGUI extends javax.swing.JPanel
     {//GEN-HEADEREND:event_planeButtonActionPerformed
         seedTypeChanged();
     }//GEN-LAST:event_planeButtonActionPerformed
-
-    private void iPlaneButtonActionPerformed(ActionEvent evt)//GEN-FIRST:event_iPlaneButtonActionPerformed
-    {//GEN-HEADEREND:event_iPlaneButtonActionPerformed
-        axisChanged();
-    }//GEN-LAST:event_iPlaneButtonActionPerformed
-
-    private void kLineSliderStateChanged(ChangeEvent evt)//GEN-FIRST:event_kLineSliderStateChanged
-    {//GEN-HEADEREND:event_kLineSliderStateChanged
-        if (seedParams != null) {
-            seedParams.getLineCoords()[2] = kLineSlider.getVal();
-            seedParams.updateLineCoords();
-        }
-    }//GEN-LAST:event_kLineSliderStateChanged
-
-    private void jPlaneButtonActionPerformed(ActionEvent evt)//GEN-FIRST:event_jPlaneButtonActionPerformed
-    {//GEN-HEADEREND:event_jPlaneButtonActionPerformed
-        axisChanged();
-    }//GEN-LAST:event_jPlaneButtonActionPerformed
-
-    private void kPlaneButtonActionPerformed(ActionEvent evt)//GEN-FIRST:event_kPlaneButtonActionPerformed
-    {//GEN-HEADEREND:event_kPlaneButtonActionPerformed
-        axisChanged();
-    }//GEN-LAST:event_kPlaneButtonActionPerformed
-
-    private void iLineButtonActionPerformed(ActionEvent evt)//GEN-FIRST:event_iLineButtonActionPerformed
-    {//GEN-HEADEREND:event_iLineButtonActionPerformed
-        lineAxisChanged();
-    }//GEN-LAST:event_iLineButtonActionPerformed
-
-    private void jLineButtonActionPerformed(ActionEvent evt)//GEN-FIRST:event_jLineButtonActionPerformed
-    {//GEN-HEADEREND:event_jLineButtonActionPerformed
-        lineAxisChanged();
-    }//GEN-LAST:event_jLineButtonActionPerformed
-
-    private void kLineButtonActionPerformed(ActionEvent evt)//GEN-FIRST:event_kLineButtonActionPerformed
-    {//GEN-HEADEREND:event_kLineButtonActionPerformed
-        lineAxisChanged();
-    }//GEN-LAST:event_kLineButtonActionPerformed
 
     private void wholeFieldButtonActionPerformed(ActionEvent evt)//GEN-FIRST:event_wholeFieldButtonActionPerformed
     {//GEN-HEADEREND:event_wholeFieldButtonActionPerformed
@@ -689,13 +380,6 @@ public class SeedPointsGUI extends javax.swing.JPanel
         }  
     }//GEN-LAST:event_kPointSliderStateChanged
 
-    private void sliceSliderStateChanged(ChangeEvent evt)//GEN-FIRST:event_sliceSliderStateChanged
-    {//GEN-HEADEREND:event_sliceSliderStateChanged
-//        if (seedParams != null && !sliceSlider.isAdjusting())
-        if (seedParams != null)
-            seedParams.setSlice(sliceSlider.getVal()); 
-    }//GEN-LAST:event_sliceSliderStateChanged
-
     private void planarSliceButtonActionPerformed(ActionEvent evt)//GEN-FIRST:event_planarSliceButtonActionPerformed
     {//GEN-HEADEREND:event_planarSliceButtonActionPerformed
         seedTypeChanged();
@@ -710,6 +394,7 @@ public class SeedPointsGUI extends javax.swing.JPanel
         this.seedParams = seedParams;
         seedParams.setGui(this);
         subsetUI.setParams(seedParams.getSubsetParams());
+        indexSliceGUI.setParams(seedParams.getIndexSliceParams());
         updateFromParams();
     }
 
@@ -769,31 +454,8 @@ public class SeedPointsGUI extends javax.swing.JPanel
             lineButton.setSelected(seedParams.getSelectionType() == SeedPointsSelection.LINE_SLICE);
             planeButton.setSelected(seedParams.getSelectionType() == SeedPointsSelection.PLANE_SLICE);
             kPointPanel.setVisible(dims.length > 2);
-            kLinePanel.setVisible(dims.length > 2 && seedParams.getLineAxis() != 2);
-            kLineButton.setVisible(dims.length >2);
-            iLinePanel.setVisible(seedParams.getLineAxis() != 0);
-            jLinePanel.setVisible(seedParams.getLineAxis() != 1);
-            iLineSlider.setMinMax(0, dims[0]);
-            iLineSlider.setVal(.5f * dims[0]);
             iPointSlider.setMinMax(0, dims[0]);
             iPointSlider.setVal(.5f * dims[0]);
-            if (seedParams.getAxis() < dims.length) {
-                sliceSlider.setMinMax(0, dims[seedParams.getAxis()]);
-                sliceSlider.setVal(.5f * dims[seedParams.getAxis()]);
-                seedParams.setSlice(.5f * dims[seedParams.getAxis()]);
-            }
-            if (dims.length > 1) {
-                jLineSlider.setMinMax(0, dims[1]);
-                jLineSlider.setVal(.5f * dims[1]);
-                jPointSlider.setMinMax(0, dims[1]);
-                jPointSlider.setVal(.5f * dims[1]);
-            }
-            if (dims.length > 2) {
-                kLineSlider.setMinMax(0, dims[2]);
-                kLineSlider.setVal(.5f * dims[2]);
-                kPointSlider.setMinMax(0, dims[2]);
-                kPointSlider.setVal(.5f * dims[2]);
-            } 
         }
         planarSliceButton.setVisible(selectedFieldTrueDim > 2);
         wholeFieldButton.setSelected(seedParams.getSelectionType() == SeedPointsSelection.WHOLE);
@@ -805,12 +467,9 @@ public class SeedPointsGUI extends javax.swing.JPanel
             selPanelHeight =  195;
             break;
         case LINE_SLICE:
-            cl.show(selectorPanel, "line slice card");
-            selPanelHeight = 130;
-            break;
         case PLANE_SLICE:
-            cl.show(selectorPanel, "plane slice card");
-            selPanelHeight = 85;
+            cl.show(selectorPanel, "index slice card");
+            selPanelHeight = 260;
             break;
         case PLANAR_SLICE:
             cl.show(selectorPanel, "planar slice card");
@@ -821,8 +480,14 @@ public class SeedPointsGUI extends javax.swing.JPanel
             selPanelHeight = 340;
             break;
         case WHOLE:
-            cl.show(selectorPanel, "null card");
-            selPanelHeight = 10;
+            if (seedFieldType > 0) {
+                cl.show(selectorPanel, "index slice card");
+                selPanelHeight = 260;
+            }
+            else {
+                cl.show(selectorPanel, "null card");
+                selPanelHeight = 10;
+            }
             break;
         }
         Dimension size = new Dimension(180, selPanelHeight);
@@ -884,96 +549,52 @@ public class SeedPointsGUI extends javax.swing.JPanel
         }
     }
     
-    private void lineAxisChanged()
-    {
-        kLinePanel.setVisible(seedFieldType == 3 && !kLineButton.isSelected());
-        jLinePanel.setVisible(!jLineButton.isSelected());
-        iLinePanel.setVisible(!iLineButton.isSelected());
-        if (iLineButton.isSelected() && seedParams != null)
-            seedParams.setLineAxis(0);
-        if (jLineButton.isSelected() && seedParams != null)
-            seedParams.setLineAxis(1);
-        if (kLineButton.isSelected() && seedParams != null)
-            seedParams.setLineAxis(2);
-        
-    }
-    
-    private void axisChanged()
-    {
-        if (iPlaneButton.isSelected() && seedParams != null)
-            seedParams.setAxis(0);
-        if (jPlaneButton.isSelected() && seedParams != null)
-            seedParams.setAxis(1);
-        if (kPlaneButton.isSelected() && seedParams != null)
-            seedParams.setAxis(2);
-        int[] dims = seedParams.seedFieldDims();
-        if (seedParams.getAxis() < dims.length)
-            sliceSlider.setMinMax(0, dims[seedParams.getAxis()]);
-    }
     
     public boolean isAdjusting()
     {
-        return iLineSlider.isAdjusting()  || jLineSlider.isAdjusting()  || kLineSlider.isAdjusting() ||
-               iPointSlider.isAdjusting() || jPointSlider.isAdjusting() || kPointSlider.isAdjusting() || 
-               sliceSlider.isAdjusting()  || seedParams.getSubsetParams().isAdjusting();
+        return iPointSlider.isAdjusting() || jPointSlider.isAdjusting() || kPointSlider.isAdjusting() || 
+               seedParams.getSubsetParams().isAdjusting();
     }
 
     public SubsetUI getSubsetUI()
     {
         return subsetUI;
     }
+
+    public IndexSliceGUI getIndexSliceGUI()
+    {
+        return indexSliceGUI;
+    }
+    
+    
     
     // Variables declaration - do not modify//GEN-BEGIN:variables
-    protected JPanel axisPanel;
-    protected JPanel axisPanel1;
     protected ButtonGroup buttonGroup1;
     protected ButtonGroup buttonGroup2;
     protected ButtonGroup buttonGroup3;
     protected ButtonGroup buttonGroup4;
-    protected RadioButton iLineButton;
-    protected JLabel iLineLabel;
-    protected JPanel iLinePanel;
-    protected FloatSlider iLineSlider;
-    protected RadioButton iPlaneButton;
     protected JPanel iPointPanel;
     protected FloatSlider iPointSlider;
-    protected JLabel jLabel1;
-    protected JLabel jLabel2;
-    protected JLabel jLabel3;
+    protected IndexSliceGUI indexSliceGUI;
     protected JLabel jLabel4;
     protected JLabel jLabel5;
     protected JLabel jLabel7;
-    protected RadioButton jLineButton;
-    protected JLabel jLineLabel;
-    protected JPanel jLinePanel;
-    protected FloatSlider jLineSlider;
-    protected JPanel jPanel1;
     protected JPanel jPanel2;
-    protected JPanel jPanel4;
     protected JPanel jPanel5;
-    protected RadioButton jPlaneButton;
     protected JPanel jPointPanel;
     protected FloatSlider jPointSlider;
-    protected RadioButton kLineButton;
-    protected JLabel kLineLabel;
-    protected JPanel kLinePanel;
-    protected FloatSlider kLineSlider;
-    protected RadioButton kPlaneButton;
     protected JPanel kPointPanel;
     protected FloatSlider kPointSlider;
     protected JRadioButton lineButton;
     protected JRadioButton lineSliceButton;
-    protected JPanel lineSlicePanel;
     protected JPanel linearSliceControlPanel;
     protected JPanel nullPanel;
     protected JRadioButton planarSliceButton;
     protected JPanel planarSliceControlPanel;
     protected JRadioButton planeButton;
-    protected JPanel planeSlicePanel;
     protected JRadioButton pointButton;
     protected JPanel pointPanel;
     protected JPanel selectorPanel;
-    protected FloatSlider sliceSlider;
     protected SubsetUI subsetUI;
     protected JPanel typePanel;
     protected JRadioButton wholeFieldButton;
