@@ -43,12 +43,16 @@ package pl.edu.icm.visnow.lib.utils.flowVisualizationUtils;
 import java.util.ArrayList;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
+import org.apache.commons.lang.ArrayUtils;
 import pl.edu.icm.jlargearrays.ByteLargeArray;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
 import pl.edu.icm.jlargearrays.LargeArrayUtils;
+import pl.edu.icm.jscic.CellArray;
+import pl.edu.icm.jscic.CellSet;
 import pl.edu.icm.jscic.Field;
 import pl.edu.icm.jscic.IrregularField;
 import pl.edu.icm.jscic.RegularField;
+import pl.edu.icm.jscic.cells.CellType;
 import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.visnow.engine.core.ParameterChangeListener;
 import static pl.edu.icm.visnow.geometries.interactiveGlyphs.InteractiveGlyphParams.*;
@@ -311,6 +315,31 @@ public class SeedPoints
         return DataArray.create(indexCoords, 3, INDEX_COORDS);
     }
     
+    private IrregularField createPointSeedField(float[] position)
+    {
+        IrregularField pointSeedField = new IrregularField(1);
+        pointSeedField.addComponent(DataArray.create(ArrayUtils.clone(position), 3, NODE_INDICES));
+        float[] coords = new float[3];
+        if (!regularCurrentRawSeedField.hasCoords()) {
+            System.arraycopy(regularCurrentRawSeedField.getAffine()[3], 0, coords, 0, 3);
+            for (int i = 0; i < coords.length; i++) 
+                for (int j = 0; j < regularCurrentRawSeedField.getDimNum(); j++) 
+                    coords[i] += position[j] * regularCurrentRawSeedField.getAffine()[j][i];
+        }
+        else {
+            int[] dims = regularCurrentRawSeedField.getDims();
+            int k = (int)position[dims.length - 1];
+            for (int i = regularCurrentRawSeedField.getDimNum() - 2; i >= 0; i--) 
+            System.arraycopy(regularCurrentRawSeedField.getCurrentCoords().getData(), 3 * k, coords, 0, 3);
+        }
+        pointSeedField.setCurrentCoords(new FloatLargeArray(coords));
+        CellArray pt = new CellArray(CellType.POINT, new int[]{0}, new byte[]{0}, null);
+        CellSet cs = new CellSet("pt");
+        cs.addCells(pt);
+        pointSeedField.addCellSet(cs);
+        return pointSeedField;
+    }
+    
     private void updateRegularSelection()
     {
         regularUnsampledSeedField   = null;
@@ -349,6 +378,9 @@ public class SeedPoints
                     low[i] = indexSliceParams.getExtents()[i][0];
                     up[i]  = indexSliceParams.getExtents()[i][1];
                 }
+                break;
+            case POINT:
+                unsampledSeedField = irregularUnsampledSeedField = createPointSeedField(indexSliceParams.getPosition());
                 break;
             }
         }
@@ -396,7 +428,6 @@ public class SeedPoints
             seedField = FieldSample.randomSample(unsampledSeedField, subsetParams.getSubsetSize(), true);
         else {
             int dim = regularUnsampledSeedField.getDimNum();
-            int[] down = subsetParams.getDown();
             int[] low = new int[3];
             int[] up = new int[3];
             switch (params.getSelectionType()) {
@@ -471,25 +502,6 @@ public class SeedPoints
         return mask;
     }
     
-    private static ByteLargeArray sampleMask(long n, int sampleSize)
-    {
-        return sampleMask(new ByteLargeArray(n), sampleSize);
-    }
-    
-    
-    
-    private static FloatLargeArray copyCoords(ByteLargeArray mask, FloatLargeArray in, int vlen, long nOutNodes)
-    {
-        long nNodes = mask.length();
-        FloatLargeArray out = new FloatLargeArray(vlen * nOutNodes);
-        for (long i = 0, k = 0; i < nNodes && k < nOutNodes; i++) 
-            if (mask.getBoolean(i)) {
-                LargeArrayUtils.arraycopy(in, vlen * i, out, vlen * k, vlen);
-                k += 1;
-            }
-        return out;
-    }
-    
     public int getNNodes()
     {
         return (int)seedField.getNNodes();
@@ -498,41 +510,6 @@ public class SeedPoints
     public Field getSeedField()
     {
         return seedField;
-    }
-    
-    private FloatLargeArray regularDownsizeRegularSeed(int[] dims, int[] down, boolean centered)
-    {
-        int nDims = dims.length;
-        long nNodes = 1;
-        for (int dim : dims)
-            nNodes *= dim;
-        seedDims  = new int[nDims];
-        float[] seedStep  = new float[nDims];
-        float[] seedStart = new float[nDims];
-        int nSeedNodes = 1;
-        for (int i = 0; i < nDims; i++) {
-            down[i] = Math.max(down[i], 1);
-            seedDims[i] = (dims[i] - 1) / down[i] + 1;
-            if (seedDims[i] < 2)
-                seedDims[i] = 2;
-            nSeedNodes *= seedDims[i];
-            if (centered) {
-                seedStep[i]  = (float) (dims[i] - 1) / seedDims[i];
-                seedStart[i] = (dims[i] - 1 - (seedDims[i]- 1) * seedStep[i]) / 2;
-            } else {
-                seedStep[i]  = (float) (dims[i] - 1) / (seedDims[i] - 1);
-                seedStart[i] = 0;
-            }
-        }
-        for (long i = 0, l = 0; i < nNodes; i++) {
-            long ii = i;
-            for (int j = 0; j < nDims; j++) {
-                seedCoords.set(l, seedStart[j] + (ii % dims[j]) * seedStep[0]);
-                ii /= dims[j];
-            }
-        }
-        seedCoords = new FloatLargeArray(nDims * nSeedNodes);
-        return seedCoords;
     }
     
     private void prepareSampling()
