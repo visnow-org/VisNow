@@ -1,0 +1,318 @@
+<project>
+    <shortName>VisNow</shortName>
+    <fullName>VisNow</fullName>
+    <version>1.3</version>
+    <installerFilename>${product_shortname}-${product_version}-${timestamp}-${platform_name}-installer.${platform_exec_suffix}</installerFilename>
+    <readmeFile>dist/README.TXT</readmeFile>
+    <licenseFile>dist/LICENSE</licenseFile>
+    <wrapLicenseFileText>0</wrapLicenseFileText>
+    <leftImage>icons/leftSideImage.png</leftImage>
+    <logoImage>icons/vn.png</logoImage>
+    <splashImage>src/splash/splash07.png</splashImage>
+    <wmImage>icons/vn.png</wmImage>
+    <componentList>
+        <component>
+            <name>default</name>
+            <description>Default Component</description>
+            <canBeEdited>1</canBeEdited>
+            <selected>1</selected>
+            <show>1</show>
+            <folderList>
+                <folder>
+                    <description>Program Files</description>
+                    <destination>${installdir}</destination>
+                    <name>programfiles</name>
+                    <platforms>all</platforms>
+                    <distributionFileList>
+                        <distributionFile>
+                            <origin>dist/COPYING</origin>
+                        </distributionFile>
+                        <distributionFile>
+                            <origin>dist/LICENSE</origin>
+                        </distributionFile>
+                        <distributionFile>
+                            <origin>dist/LICENSE-Java3D</origin>
+                        </distributionFile>
+                        <distributionFile>
+                            <origin>dist/README.TXT</origin>
+                        </distributionFile>
+                        <distributionFile>
+                            <origin>dist/VisNow.jar</origin>
+                        </distributionFile>
+                        <distributionDirectory>
+                            <origin>dist/config_templates</origin>
+                        </distributionDirectory>
+                        <distributionDirectory>
+                            <origin>dist/doc</origin>
+                        </distributionDirectory>
+                        <distributionDirectory>
+                            <origin>dist/lib</origin>
+                        </distributionDirectory>
+                        <distributionDirectory>
+                            <origin>sample_data</origin>
+                        </distributionDirectory>
+                        <distributionDirectory>
+                            <origin>icons</origin>
+                        </distributionDirectory>
+                    </distributionFileList>
+                </folder>
+            </folderList>
+            <startMenuShortcutList>
+                <startMenuShortcut>
+                    <comment>Uninstall ${product_shortname}-${product_version}</comment>
+                    <name>Uninstall ${product_shortname}-${product_version}</name>
+                    <runAsAdmin>0</runAsAdmin>
+                    <runInTerminal>0</runInTerminal>
+                    <windowsExec>${installdir}/${uninstallerName}.${platform_exec_suffix}</windowsExec>
+                    <windowsExecArgs></windowsExecArgs>
+                    <windowsIcon></windowsIcon>
+                    <windowsPath>${installdir}/</windowsPath>
+                </startMenuShortcut>
+            </startMenuShortcutList>
+        </component>
+        <include>
+            <file>java.xml</file>
+        </include>
+    </componentList>
+    <preBuildActionList>
+        <actionGroup>
+            <actionList>
+                <readFile>
+                    <name>ts</name>
+                    <path>${build_project_directory}/build/build.txt</path>
+                    <show>0</show>
+                </readFile>
+                <globalVariables names="${ts}"/>
+                <setInstallerVariable name="timestamp" value="${ts}"/>
+                <setInstallerVariable name="jrepath" value="/jenkins_home/jars"/> <!--this path must be set locally to JRE runtimes downloaded from https://installbuilder.bitrock.com/java-->
+                <setInstallerVariable name="jreversion" value="jre1.8.0_171"/>   <!--this version must be set locally to JRE runtimes downloaded from https://installbuilder.bitrock.com/java--> 
+
+            </actionList>
+        </actionGroup>
+    </preBuildActionList>
+    <initializationActionList>
+        <setInstallerVariable>
+            <name>java_launcher_jar</name>
+            <value>VisNow.jar</value>
+        </setInstallerVariable>
+    </initializationActionList>
+    <createOsxBundleDmg>1</createOsxBundleDmg>
+    <enableRollback>1</enableRollback>
+    <enableTimestamp>1</enableTimestamp>
+    <osxApplicationBundleIcon>icons/vn.icns</osxApplicationBundleIcon>
+    <osxUninstallerApplicationBundleIcon>icons/vn.icns</osxUninstallerApplicationBundleIcon>
+    <outputDirectory>installers</outputDirectory>
+    <requestedExecutionLevel>asInvoker</requestedExecutionLevel>
+    <saveRelativePaths>1</saveRelativePaths>
+    <vendor>ICM-UW</vendor>
+    <windowsExecutableIcon>icons/vn.ico</windowsExecutableIcon>
+    <windowsUninstallerExecutableIcon>icons/vn.ico</windowsUninstallerExecutableIcon>
+    <postBuildActionList>
+        <actionGroup>
+            <actionList>
+                <runProgram>
+                    <program>defaults</program>
+                    <programArguments>write "${installbuilder_output_directory}/${product_shortname}-${product_version}-${timestamp}-${platform_name}-installer.app/Contents/Info" CFBundleIdentifier pl.edu.icm.VisNow</programArguments>
+                </runProgram>
+                <runProgram>
+                    <program>plutil</program>
+                    <programArguments>-convert xml1 "${installbuilder_output_directory}/${product_shortname}-${product_version}-${timestamp}-${platform_name}-installer.app/Contents/Info.plist" </programArguments>
+                </runProgram>
+            </actionList>
+            <ruleList>
+                <platformTest type="osx"/>
+            </ruleList>
+        </actionGroup>
+    </postBuildActionList>
+    <finalPageActionList>
+        <actionGroup progressText="Run ${product_shortname} now">
+            <actionList>
+                <runProgram>
+                    <program>${installdir}/${product_shortname}-${product_version}.${platform_exec_suffix}</program>
+                    <programArguments>&amp;</programArguments>
+
+                    <!-- Use long filename -->
+                    <useMSDOSPath>0</useMSDOSPath>
+                </runProgram>
+            </actionList>
+            <ruleList>
+                <platformTest type="windows"/>
+            </ruleList>
+        </actionGroup>
+        <actionGroup progressText="Run ${product_shortname} now">
+            <actionList>
+                <runProgram>
+                    <program>${installdir}/${product_shortname}-${product_version}.${platform_exec_suffix}</program>
+                    <programArguments>&amp;</programArguments>
+                </runProgram>
+            </actionList>
+            <ruleList>
+                <platformTest type="linux-x64"/>
+            </ruleList>
+        </actionGroup>
+        <actionGroup progressText="Run ${product_shortname} now">
+            <actionList>
+                <runProgram>
+                    <program>open</program>
+                    <programArguments>-W "${installdir}/${product_shortname}-${product_version}.app"</programArguments>
+                </runProgram>
+            </actionList>
+            <ruleList>
+                <platformTest type="osx"/>
+            </ruleList>
+        </actionGroup>
+    </finalPageActionList>
+    <postInstallationActionList>
+        <associateWindowsFileExtension>
+            <extensions>.vnf .vns .vna</extensions>
+            <progID>/${product_shortname}.${product_version}</progID>
+            <icon>${installdir}/icons/vn.ico</icon>
+            <mimeType>application/visnow</mimeType>
+            <commandList>
+                <command>
+                    <verb>Open</verb>
+                    <runProgram>${installdir}/${product_shortname}-${product_version}.${platform_exec_suffix}</runProgram>
+                    <runProgramArguments>"%1"</runProgramArguments>
+                </command>
+            </commandList>
+        </associateWindowsFileExtension>
+        <actionGroup>
+            <actionList>
+                <writeFile>
+                    <path>${installdir}/${project.vendor}-visnow.xml</path>
+                    <text><![CDATA[<?xml version="1.0"?>
+<mime-info xmlns='http://www.freedesktop.org/standards/shared-mime-info'>
+  <mime-type type="application/visnow">
+    <comment>VisNow file</comment>
+    <glob pattern="*.vnf"/>
+    <glob pattern="*.vns"/>
+    <glob pattern="*.vna"/>
+  </mime-type>
+</mime-info>]]>
+                    </text>
+                </writeFile>
+                <runProgram>
+                    <program>xdg-mime</program>
+                    <programArguments>install ${installdir}/${project.vendor}-visnow.xml</programArguments>
+                </runProgram>
+                <createDirectory>
+                    <path>~/.local/share/applications</path>
+                </createDirectory>
+                <writeFile>
+                    <path>~/.local/share/applications/VisNow.desktop</path>
+                    <encoding>utf-8</encoding>
+                    <text>[Desktop Entry]
+Version=1.0
+Encoding=UTF-8
+Name=VisNow
+GenericName=VisNow
+Comment=VisNow
+Exec=${installdir}/${product_shortname}-${product_version}.${platform_exec_suffix}
+Terminal=false
+Type=Application
+Categories=Application;Utility;TextEditor;
+MimeType=application/visnow
+                    </text>
+                </writeFile>
+                <runProgram>
+                    <program>xdg-mime</program>
+                    <programArguments>default VisNow.desktop application/visnow</programArguments>
+                </runProgram>
+            </actionList>
+            <ruleList>
+                <platformTest type="linux-x64"/>
+            </ruleList>
+        </actionGroup>
+        <actionGroup>
+            <actionList>
+                <runProgram>
+                    <program>defaults</program>
+                    <programArguments>write com.apple.LaunchServices/com.apple.launchservices.secure LSHandlers -array-add <![CDATA["<dict><key>LSHandlerContentTag</key>
+<string>vnf</string>
+<key>LSHandlerContentTagClass</key>
+<string>public.filename-extension</string>
+<key>LSHandlerPreferredVersions</key>
+<dict>
+<key>LSHandlerRoleAll</key>
+<string>-</string>
+</dict>
+<key>LSHandlerRoleAll</key>
+<string>pl.edu.icm.VisNow</string></dict>"]]>
+                    </programArguments>
+                    <showMessageOnError>1</showMessageOnError>
+                </runProgram>
+                <runProgram>
+                    <program>defaults</program>
+                    <programArguments>write com.apple.LaunchServices/com.apple.launchservices.secure LSHandlers -array-add <![CDATA["<dict><key>LSHandlerContentTag</key>
+<string>vns</string>
+<key>LSHandlerContentTagClass</key>
+<string>public.filename-extension</string>
+<key>LSHandlerPreferredVersions</key>
+<dict>
+<key>LSHandlerRoleAll</key>
+<string>-</string>
+</dict>
+<key>LSHandlerRoleAll</key>
+<string>pl.edu.icm.VisNow</string></dict>"]]>
+                    </programArguments>
+                    <showMessageOnError>1</showMessageOnError>
+                </runProgram>
+                <runProgram>
+                    <program>defaults</program>
+                    <programArguments>write com.apple.LaunchServices/com.apple.launchservices.secure LSHandlers -array-add <![CDATA["<dict><key>LSHandlerContentTag</key>
+<string>vna</string>
+<key>LSHandlerContentTagClass</key>
+<string>public.filename-extension</string>
+<key>LSHandlerPreferredVersions</key>
+<dict>
+<key>LSHandlerRoleAll</key>
+<string>-</string>
+</dict>
+<key>LSHandlerRoleAll</key>
+<string>pl.edu.icm.VisNow</string></dict>"]]>
+                    </programArguments>
+                    <showMessageOnError>1</showMessageOnError>
+                </runProgram>
+                <runProgram>
+                    <program>/System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/LaunchServices.framework/Versions/A/Support/lsregister</program>
+                    <programArguments>-kill -domain local -domain system -domain user</programArguments>
+                    <showMessageOnError>1</showMessageOnError>
+                </runProgram>
+            </actionList>
+            <ruleList>
+                <platformTest type="osx"/>
+            </ruleList>
+   </actionGroup>
+    </postInstallationActionList>
+    <preUninstallationActionList>
+        <actionGroup>
+            <actionList>
+                <runProgram>
+                    <program>xdg-mime</program>
+                    <programArguments>uninstall ${installdir}/${project.vendor}-visnow.xml</programArguments>
+                </runProgram>
+                <deleteFile path="~/.local/share/applications/VisNow.desktop"/>
+                <deleteFile path="${installdir}/${project.vendor}-visnow.xml"/>
+            </actionList>
+            <ruleList>
+                <platformTest type="linux-x64"/>
+            </ruleList>
+        </actionGroup>
+    </preUninstallationActionList>
+    <parameterList>
+        <directoryParameter>
+            <name>installdir</name>
+            <description>Installer.Parameter.installdir.description</description>
+            <explanation>Installer.Parameter.installdir.explanation</explanation>
+            <value></value>
+            <default>${platform_install_prefix}/${product_shortname}-${product_version}</default>
+            <allowEmptyValue>0</allowEmptyValue>
+            <ask>yes</ask>
+            <cliOptionName>prefix</cliOptionName>
+            <mustBeWritable>yes</mustBeWritable>
+            <mustExist>0</mustExist>
+            <width>30</width>
+        </directoryParameter>
+    </parameterList>
+</project>
+

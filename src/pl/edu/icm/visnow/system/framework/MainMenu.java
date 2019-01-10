@@ -276,8 +276,8 @@ public class MainMenu
     {
         JOptionPane.showMessageDialog(
                 null,
-                VisNow.TITLE + " v" + VisNow.VERSION + "\n\nCopyright 2014 ICM University of Warsaw",
-                VisNow.TITLE + " v" + VisNow.VERSION,
+                VisNow.TITLE + " v" + VisNow.getVersionNumber()  + "\n\nCopyright 2014 onward ICM University of Warsaw",
+                VisNow.TITLE + " v" + VisNow.getVersionNumber(),
                 JOptionPane.INFORMATION_MESSAGE,
                 new ImageIcon(getClass()
                         .getResource("/pl/edu/icm/visnow/gui/icons/big/visnow.png"))
