@@ -101,6 +101,16 @@ public class IndexSliceParams
         return extents;
     }
 
+    public int[] getLow()
+    {
+        return new int[] {extents[0][0], extents[1][0], extents[2][0]};
+    }
+    
+    public int[] getUp()
+    {
+        return new int[] {extents[0][1], extents[1][1], extents[2][1]};
+    }
+    
     /**
      * Get the value of adjusting
      *

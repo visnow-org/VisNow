@@ -54,6 +54,9 @@ import java.util.*;
 import java.util.List;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ThreadFactory;
+import java.util.jar.Attributes;
+import java.util.jar.JarInputStream;
+import java.util.jar.Manifest;
 import java.util.regex.Pattern;
 import javax.help.HelpBroker;
 import javax.help.HelpSet;
@@ -66,7 +69,6 @@ import javax.swing.ToolTipManager;
 import jcuda.driver.*;
 import static jcuda.driver.CUdevice_attribute.*;
 import static jcuda.driver.JCudaDriver.*;
-import org.apache.commons.io.FileUtils;
 import org.apache.log4j.LogManager;
 import org.apache.log4j.Logger;
 import org.apache.log4j.PropertyConfigurator;
@@ -96,7 +98,6 @@ public class VisNow {
     private static final Logger LOGGER = Logger.getLogger(VisNow.class);
     public final static String MAIN_CLASS_NAME = "pl.edu.icm.visnow.system.main.VisNow";
     public final static String TITLE = "VisNow";
-    public final static String VERSION = "1.3";
     public final static String CONFIG_DIR = ".visnow";
     public final static String CONFIG_VERSION = "0.76";
     public final static String PROJECT_NAME = "VisNow";
@@ -259,10 +260,49 @@ public class VisNow {
         if (jarPath.endsWith("build/classes/")) { //RUNNING FROM NETBEANS
             devel = true;
             jarPath = jarPath.substring(0, jarPath.length() - 14);
-            return jarPath + "dist/" + PROJECT_NAME + ".jar";
+            File dir = new File(jarPath + "dist/");
+            File[] matches = dir.listFiles(new FilenameFilter()
+            {
+                @Override
+                public boolean accept(File dir, String name)
+                {
+                    return name.startsWith(PROJECT_NAME) && name.endsWith(".jar");
+                }
+            });
+            if (matches != null && matches.length > 0) {
+                try {
+                    return matches[0].getCanonicalPath();
+                } catch (IOException ex) {
+                    return null;
+                }
+            } else {
+                return null;
+            }
         } else { //RUNNING FROM JAR
             devel = false;
             return jarPath;
+        }
+    }
+
+    public static String getVersionNumber()
+    {
+        try (JarInputStream jarStream = new JarInputStream(new FileInputStream(findJarPath()))) {
+            Manifest mf = jarStream.getManifest();
+            Attributes mainAttribs = mf.getMainAttributes();
+            return mainAttribs.getValue("Implementation-Version");
+        } catch (IOException ex) {
+            return null;
+        }
+    }
+    
+    public static String getBuildNumber()
+    {
+        try (JarInputStream jarStream = new JarInputStream(new FileInputStream(findJarPath()))) {
+            Manifest mf = jarStream.getManifest();
+            Attributes mainAttribs = mf.getMainAttributes();
+            return mainAttribs.getValue("Built-Date");
+        } catch (IOException ex) {
+            return null;
         }
     }
 
@@ -371,8 +411,13 @@ public class VisNow {
         if (jarPath == null) {
             return;
         }
-
-        String helpJarPath = jarPath.substring(0, jarPath.lastIndexOf("/")) + "/doc/VisNowHelp.jar";
+        String helpJarPath;
+        if (jarPath.lastIndexOf("/") == -1) {
+            helpJarPath = jarPath.substring(0, jarPath.lastIndexOf("\\")) + "\\doc\\VisNowHelp.jar";
+        }
+        else {
+            helpJarPath = jarPath.substring(0, jarPath.lastIndexOf("/")) + "/doc/VisNowHelp.jar";
+        }
         File helpJarFile = new File(helpJarPath);
 
         String helpHS = "vnhelp_HS.hs";
@@ -625,9 +670,9 @@ public class VisNow {
         JLabel jl = new JLabel("VisNow");
         jl.setFont(new java.awt.Font("Tahoma", 1, 9));
         jl.getFontMetrics(jl.getFont()).charsWidth(
-                jl.getText().toCharArray(),
-                0,
-                jl.getText().length());
+            jl.getText().toCharArray(),
+            0,
+            jl.getText().length());
     }
 
     private VisNow() {
@@ -689,8 +734,8 @@ public class VisNow {
                     mainFrame.getApplicationsPanel().addApplication(app);
                     if (args.length != 0) {
                         for (String arg : args) {
-                            // Initializing with the default reader when called with a .vnf filename as a parameter            
-                            if (arg.endsWith(".vnf") || arg.endsWith(".VNF")) {
+                            // Initializing with the default reader when called with a .vnf or .vns filename as a parameter            
+                            if (arg.endsWith(".vnf") || arg.endsWith(".VNF") || arg.endsWith(".vns") || arg.endsWith(".VNS")) {
                                 app.addModuleByName("VisNow field reader",
                                         "pl.edu.icm.visnow.lib.basic.readers.ReadVisNowField.ReadVisNowField",
                                         new Point(100, 20));
@@ -1313,7 +1358,7 @@ public class VisNow {
     static final Font lowerLineFont = new Font("Dialog", Font.PLAIN, 10);
 
     private static void renderSplashFrame(float progress, String loadText) {
-        renderSplashFrame(progress, loadText, TITLE + " v" + VERSION, "Interdisciplinary Centre for Mathematical and Computational Modelling, University of Warsaw");
+        renderSplashFrame(progress, loadText, TITLE + " v" + VisNow.getVersionNumber(), "Interdisciplinary Centre for Mathematical and Computational Modelling, University of Warsaw");
     }
 
     private static void renderSplashFrame(float progress, String loadText, String bottomTextUpperLine, String bottomTextLowerLine) {
@@ -1418,7 +1463,8 @@ public class VisNow {
         return jVersion1;
     }
 
-    public static String getJava3DVersionString() {
+    public static String getJava3DVersionString()
+    {
         return (String) javax.media.j3d.VirtualUniverse.getProperties().get("j3d.version");
     }
 

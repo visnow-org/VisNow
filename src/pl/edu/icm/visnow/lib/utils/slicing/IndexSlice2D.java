@@ -57,6 +57,7 @@ import pl.edu.icm.jscic.RegularField;
 import pl.edu.icm.jscic.TimeData;
 import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.jscic.dataarrays.DataArrayType;
+import pl.edu.icm.jscic.utils.FieldUtils;
 import pl.edu.icm.jscic.utils.SliceUtils;
 import pl.edu.icm.visnow.geometries.objects.generics.OpenAppearance;
 import pl.edu.icm.visnow.geometries.objects.generics.OpenBranchGroup;
@@ -67,7 +68,6 @@ import pl.edu.icm.visnow.geometries.utils.ColorMapper;
 import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.render.RenderEvent;
 import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.render.RenderEventListener;
 import pl.edu.icm.visnow.lib.gui.FieldBasedUI.IndexSliceUI.IndexSliceGUI;
-import pl.edu.icm.visnow.lib.utils.field.RegularFieldToIrregularField;
 import pl.edu.icm.visnow.lib.utils.field.subset.FieldSample;
 import static pl.edu.icm.visnow.lib.utils.interpolation.SubsetGeometryComponents.*;
 import pl.edu.icm.visnow.lib.utils.probeInterfaces.Probe;
@@ -653,7 +653,7 @@ public class IndexSlice2D extends Probe{
     public IrregularField getSliceField()
     {
         createSliceField();
-        slice = RegularFieldToIrregularField.createIrregular(regularSlice);
+        slice = FieldUtils.convertToIrregular(regularSlice);
         return slice;
     }
     
@@ -661,7 +661,7 @@ public class IndexSlice2D extends Probe{
     public IrregularField getSliceAreaField()
     {
         createSliceField();
-        sliceArea = RegularFieldToIrregularField.createIrregular(regularSliceArea);
+        sliceArea = FieldUtils.convertToIrregular(regularSliceArea);
         return sliceArea;
     }
     

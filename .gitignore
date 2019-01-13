@@ -1,6 +1,4 @@
 /build/
 /dist/
 /nbproject/private/
-/izpack/IzPackConditions/nbproject/private/
-/izpack/IzPackConditions/build/
-/izpack/IzPackConditions/dist/
+/installers/

@@ -115,6 +115,7 @@ public class ComputeRegularFieldStreamlines extends StreamlinesGeometryCore
         }
         nThreads = pl.edu.icm.visnow.system.main.VisNow.availableProcessors();
     }
+    
     public ComputeRegularFieldStreamlines(RegularField inField, float baseScale, 
                                           FloatLargeArray pullVects, 
                                           Parameters parameters, 

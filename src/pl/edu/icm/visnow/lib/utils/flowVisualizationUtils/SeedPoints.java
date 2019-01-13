@@ -46,7 +46,6 @@ import javax.swing.event.ChangeListener;
 import org.apache.commons.lang.ArrayUtils;
 import pl.edu.icm.jlargearrays.ByteLargeArray;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
-import pl.edu.icm.jlargearrays.LargeArrayUtils;
 import pl.edu.icm.jscic.CellArray;
 import pl.edu.icm.jscic.CellSet;
 import pl.edu.icm.jscic.Field;
@@ -56,6 +55,7 @@ import pl.edu.icm.jscic.cells.CellType;
 import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.visnow.engine.core.ParameterChangeListener;
 import static pl.edu.icm.visnow.geometries.interactiveGlyphs.InteractiveGlyphParams.*;
+import pl.edu.icm.visnow.geometries.objects.CroppedRegularFieldOutline;
 import pl.edu.icm.visnow.geometries.objects.generics.OpenBranchGroup;
 import pl.edu.icm.visnow.geometries.parameters.DataMappingParams;
 import pl.edu.icm.visnow.geometries.parameters.PresentationParams;
@@ -147,6 +147,7 @@ public class SeedPoints
     protected FloatLargeArray seedCoords;
     protected float[] fieldSeedCoords;
     protected boolean probeActive = true;
+    protected final CroppedRegularFieldOutline outline = new CroppedRegularFieldOutline();
     
     protected OpenBranchGroup seedPointsGroup = new OpenBranchGroup();
     
@@ -179,6 +180,27 @@ public class SeedPoints
             public void stateChanged(ChangeEvent e)
             {
                 if (currentRawSeedField instanceof RegularField) {
+                    final float[] pos = indexSliceParams.getPosition();
+                    final int[] low   = indexSliceParams.getLow();
+                    final int[] up    = indexSliceParams.getUp();
+                    boolean[] fix     = new boolean[3];
+                    if (indexSliceParams.isOneAxis())
+                        for (int i = 0; i < fix.length; i++)
+                            fix[i] = i != indexSliceParams.getAxis();
+                    else
+                        for (int i = 0; i < fix.length; i++)
+                            fix[i] = i == indexSliceParams.getAxis();
+                        
+                    new Thread(new Runnable()
+                    {
+                        @Override
+                        public void run()
+                        {
+                            synchronized (outline) {
+                                outline.setPosition(pos, fix, low, up);
+                            }
+                        }
+                    }).start();
                      updateRegularSelection();
                      sampleSeedField();
                 }
@@ -230,11 +252,21 @@ public class SeedPoints
                 switch (name) {
                 case SeedPointParams.TYPE:
                     seedPointsGroup.removeAllChildren();
-                    if (params.getSelectionType() == PLANAR_SLICE) {
-                        seedPointsGroup.addChild(simplePlanarSlice.getGlyph());
-                    }
-                    if (params.getSelectionType() == LINEAR_SLICE) {
-                        seedPointsGroup.addChild(simpleLineProbe.getGlyph());
+                    switch (params.getSelectionType()) {
+                        case PLANAR_SLICE:
+                            seedPointsGroup.addChild(simplePlanarSlice.getGlyph());
+                            break;
+                        case LINEAR_SLICE:
+                            seedPointsGroup.addChild(simpleLineProbe.getGlyph());
+                            break;
+                        case LINE_SLICE:
+                        case PLANE_SLICE:
+                            seedPointsGroup.addChild(outline);
+                            break;
+                        case WHOLE:
+                            if (currentRawSeedField instanceof RegularField)
+                                seedPointsGroup.addChild(outline);
+                            break;
                     }
                     updateSelection();
                     break;
@@ -251,7 +283,7 @@ public class SeedPoints
         this.gui = gui;
         gui.getSubsetUI().setParams(subsetParams);
         int visibleWidgets = U_ROT_VIS   | V_ROT_VIS   | W_ROT_VIS |
-                             W_TRANS_VIS |
+                             U_TRANS_VIS | V_TRANS_VIS | W_TRANS_VIS |
                              U_RANGE_VIS | V_RANGE_VIS | 
                              SCALE_VIS   | AXES_VIS;
         simplePlanarSlice.getGlyph().getParams().setVisibleWidgets(visibleWidgets);
@@ -283,6 +315,7 @@ public class SeedPoints
             currentRawSeedDims = regularCurrentRawSeedField.getDims();
             if (gui != null)
                 gui.getIndexSliceGUI().update(currentRawSeedDims);
+            outline.setField(regularCurrentRawSeedField);
         }
         else {
             regularCurrentRawSeedField   = null;
@@ -560,6 +593,8 @@ public class SeedPoints
      */
     public void fireStateChanged()
     {
+        if (params.isAdjusting() || subsetParams.isAdjusting() || indexSliceParams.isAdjusting())
+            return;
         ChangeEvent e = new ChangeEvent(this);
         for (int i = 0; i < changeListenerList.size(); i++) 
             changeListenerList.get(i).stateChanged(e);

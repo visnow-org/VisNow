@@ -60,13 +60,13 @@ import pl.edu.icm.jscic.Field;
 import pl.edu.icm.jscic.IrregularField;
 import pl.edu.icm.jscic.RegularField;
 import pl.edu.icm.jscic.dataarrays.DataArray;
+import pl.edu.icm.jscic.utils.FieldUtils;
 import pl.edu.icm.visnow.geometries.objects.generics.OpenAppearance;
 import pl.edu.icm.visnow.geometries.objects.generics.OpenBranchGroup;
 import pl.edu.icm.visnow.geometries.objects.generics.OpenShape3D;
 import pl.edu.icm.visnow.geometries.parameters.DataMappingParams;
 import pl.edu.icm.visnow.geometries.utils.ColorMapper;
 import pl.edu.icm.visnow.geometries.utils.transform.LocalToWindow;
-import pl.edu.icm.visnow.lib.utils.field.RegularFieldToIrregularField;
 import pl.edu.icm.visnow.lib.utils.interpolation.FieldPosition;
 import pl.edu.icm.visnow.lib.utils.probeInterfaces.ProbeDisplay;
 import pl.edu.icm.visnow.lib.utils.interpolation.RegularInterpolation;
@@ -125,7 +125,7 @@ public class SliceDisplay extends ProbeDisplay
             this.fld = (IrregularField)fld;
         else {
             regularFld = (RegularField)fld; 
-            this.fld = RegularFieldToIrregularField.createIrregular(regularFld);
+            this.fld = FieldUtils.convertToIrregular(regularFld);
         }
         crds = this.fld.getCurrentCoords().getData();
         cornerCoords = new float[12];

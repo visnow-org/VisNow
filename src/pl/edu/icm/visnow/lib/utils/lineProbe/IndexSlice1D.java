@@ -56,6 +56,7 @@ import pl.edu.icm.jscic.RegularField;
 import pl.edu.icm.jscic.TimeData;
 import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.jscic.dataarrays.DataArrayType;
+import pl.edu.icm.jscic.utils.FieldUtils;
 import pl.edu.icm.visnow.geometries.objects.generics.OpenAppearance;
 import pl.edu.icm.visnow.geometries.objects.generics.OpenBranchGroup;
 import pl.edu.icm.visnow.geometries.objects.generics.OpenShape3D;
@@ -63,7 +64,6 @@ import pl.edu.icm.visnow.geometries.parameters.ComponentColorMap;
 import pl.edu.icm.visnow.geometries.parameters.DataMappingParams;
 import pl.edu.icm.visnow.geometries.utils.ColorMapper;
 import pl.edu.icm.visnow.lib.gui.FieldBasedUI.IndexSliceUI.IndexSliceGUI;
-import pl.edu.icm.visnow.lib.utils.field.RegularFieldToIrregularField;
 import static pl.edu.icm.visnow.lib.utils.interpolation.SubsetGeometryComponents.*;
 
 /**
@@ -485,7 +485,7 @@ public class IndexSlice1D extends Probe
             for (int j = 0; j < nDim; j++, l++) 
                 indexCoords[l] = (j == axis ? i : sliceCrds[j]);
         regularSlice.addComponent(DataArray.create(indexCoords, nDim, INDEX_COORDS));
-        slice = RegularFieldToIrregularField.createIrregular(regularSlice);
+        slice = FieldUtils.convertToIrregular(regularSlice);
     }
     
     @Override
