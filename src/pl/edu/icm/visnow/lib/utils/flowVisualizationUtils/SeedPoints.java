@@ -184,25 +184,9 @@ public class SeedPoints
                     final int[] low   = indexSliceParams.getLow();
                     final int[] up    = indexSliceParams.getUp();
                     boolean[] fix     = new boolean[3];
-                    if (indexSliceParams.isOneAxis())
-                        for (int i = 0; i < fix.length; i++)
-                            fix[i] = i != indexSliceParams.getAxis();
-                    else
-                        for (int i = 0; i < fix.length; i++)
-                            fix[i] = i == indexSliceParams.getAxis();
-                        
-                    new Thread(new Runnable()
-                    {
-                        @Override
-                        public void run()
-                        {
-                            synchronized (outline) {
-                                outline.setPosition(pos, fix, low, up);
-                            }
-                        }
-                    }).start();
-                     updateRegularSelection();
-                     sampleSeedField();
+                    outline.setPosition(pos, fix, low, up);
+                    updateRegularSelection();
+                    sampleSeedField();
                 }
             }
         });
@@ -313,8 +297,7 @@ public class SeedPoints
             regularCurrentRawSeedField   = (RegularField)currentRawSeedField;
             irregularCurrentRawSeedField = null;
             currentRawSeedDims = regularCurrentRawSeedField.getDims();
-            if (gui != null)
-                gui.getIndexSliceGUI().update(currentRawSeedDims);
+            indexSliceParams.setFieldSchema(regularCurrentRawSeedField.getSchema());
             outline.setField(regularCurrentRawSeedField);
         }
         else {
@@ -379,51 +362,31 @@ public class SeedPoints
         irregularUnsampledSeedField = null;
         unsampledSeedDims = null;
         RegularField tmpField = null;
-        int[] low = new int[3];
-        int[] up = new int[3];
-        int dim = currentRawSeedDims.length;
+        indexSliceParams.setActive(false);
         if (currentRawSeedField instanceof RegularField) {
-            
             switch (params.getSelectionType()) {
             case PLANE_SLICE:
-                gui.getIndexSliceGUI().setSubsetDim(2);
-                tmpField = IndexSlice2D.slice(regularCurrentRawSeedField, 
-                                              indexSliceParams.getAxis(), indexSliceParams.getPosition());
-                for (int i = 0, j = 0; i < dim; i++) 
-                    if (i != indexSliceParams.getAxis()) {
-                        low[j] = indexSliceParams.getExtents()[i][0];
-                        up[j]  = indexSliceParams.getExtents()[i][1];
-                        j += 1;
-                    }
-                break;
+                indexSliceParams.setType(IndexSliceParams.Type.PLANE);
+                unsampledSeedField = regularUnsampledSeedField = IndexSlice2D.slice(regularCurrentRawSeedField, indexSliceParams);
             case LINE_SLICE:
-                gui.getIndexSliceGUI().setSubsetDim(1);
-                tmpField = IndexSlice1D.slice(regularCurrentRawSeedField,    
-                                              indexSliceParams.getAxis(), indexSliceParams.getPosition());
-                gui.getIndexSliceGUI().setSubsetDim(1);
-                low[0] = indexSliceParams.getExtents()[indexSliceParams.getAxis()][0];
-                up[0]  = indexSliceParams.getExtents()[indexSliceParams.getAxis()][1];
+                indexSliceParams.setType(IndexSliceParams.Type.LINE);
+                unsampledSeedField = regularUnsampledSeedField = IndexSlice1D.slice(regularCurrentRawSeedField, indexSliceParams);
                 break;
             case WHOLE:
-                gui.getIndexSliceGUI().setSubsetDim(currentRawSeedDims.length);
-                tmpField = regularCurrentRawSeedField.cloneShallow(); 
-                for (int i = 0; i < dim; i++) {
-                    low[i] = indexSliceParams.getExtents()[i][0];
-                    up[i]  = indexSliceParams.getExtents()[i][1];
-                }
+                indexSliceParams.setType(IndexSliceParams.Type.WHOLE);
+                unsampledSeedField = regularUnsampledSeedField = regularCurrentRawSeedField.cloneShallow(); 
                 break;
             case POINT:
                 unsampledSeedField = irregularUnsampledSeedField = createPointSeedField(indexSliceParams.getPosition());
                 break;
             }
         }
+        indexSliceParams.setActive(true);
         if (tmpField == null) 
             return;
-        if (tmpField.getComponent(INDEX_COORDS) == null)
-            tmpField.addComponent(computeIndexCoords((RegularField)tmpField));
-        unsampledSeedField = regularUnsampledSeedField = 
-                        FieldSample.regularSample(tmpField, low, up);
-        unsampledSeedDims = regularUnsampledSeedField.getDims();
+        
+        if (unsampledSeedField.getComponent(INDEX_COORDS) == null)
+            unsampledSeedField.addComponent(computeIndexCoords((RegularField)tmpField));
         DataArray indexCoords = regularUnsampledSeedField.getComponent(INDEX_COORDS);
         unsampledSeedField.removeComponents();
         unsampledSeedField.addComponent(indexCoords);
@@ -459,30 +422,30 @@ public class SeedPoints
         prepareSampling();
         if (subsetParams.isRandom() || unsampledSeedField instanceof IrregularField)
             seedField = FieldSample.randomSample(unsampledSeedField, subsetParams.getSubsetSize(), true);
-        else {
-            int dim = regularUnsampledSeedField.getDimNum();
-            int[] low = new int[3];
-            int[] up = new int[3];
-            switch (params.getSelectionType()) {
-            case LINE_SLICE:
-                low[0] = indexSliceParams.getExtents()[0][indexSliceParams.getAxis()];
-                up[0]  = indexSliceParams.getExtents()[1][indexSliceParams.getAxis()];
-                break;
-            case PLANE_SLICE:
-                for (int i = 0, j = 0; i < dim; i++) 
-                    if (i != indexSliceParams.getAxis()) {
-                        low[j] = indexSliceParams.getExtents()[0][i];
-                        up[j]  = indexSliceParams.getExtents()[1][i];
-                        j += 1;
-                    }
-                break;
-            case WHOLE:
-                System.arraycopy(indexSliceParams.getExtents()[0], 0, low, 0, dim);
-                System.arraycopy(indexSliceParams.getExtents()[1], 0, up, 0, dim);
-            }
-            seedField = FieldSample.regularSample(regularUnsampledSeedField, 
-                                                  subsetParams.getDown(), low, up, true);
-        }
+//        else {
+//            int dim = regularUnsampledSeedField.getDimNum();
+//            int[] low = new int[3];
+//            int[] up = new int[3];
+//            switch (params.getSelectionType()) {
+//            case LINE_SLICE:
+//                low[0] = indexSliceParams.getExtents()[0][indexSliceParams.getAxis()];
+//                up[0]  = indexSliceParams.getExtents()[1][indexSliceParams.getAxis()];
+//                break;
+//            case PLANE_SLICE:
+//                for (int i = 0, j = 0; i < dim; i++) 
+//                    if (i != indexSliceParams.getAxis()) {
+//                        low[j] = indexSliceParams.getExtents()[0][i];
+//                        up[j]  = indexSliceParams.getExtents()[1][i];
+//                        j += 1;
+//                    }
+//                break;
+//            case WHOLE:
+//                System.arraycopy(indexSliceParams.getExtents()[0], 0, low, 0, dim);
+//                System.arraycopy(indexSliceParams.getExtents()[1], 0, up, 0, dim);
+//            }
+//            seedField = FieldSample.regularSample(regularUnsampledSeedField, 
+//                                                  subsetParams.getDown(), low, up, true);
+//        }
         fireStateChanged();
     }
     

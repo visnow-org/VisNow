@@ -41,8 +41,10 @@
 package pl.edu.icm.visnow.lib.gui.FieldBasedUI.IndexSliceUI;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
+import pl.edu.icm.jscic.RegularFieldSchema;
 
 /**
  *
@@ -52,23 +54,81 @@ import javax.swing.event.ChangeListener;
  */
 public class IndexSliceParams 
 {
+    public static enum Type {UNDEFINED, POINT, LINE, PLANE, WHOLE};
+    
+    private int nDims = 3;
+    private int[] dims = {10, 10, 10};
+    private Type type = Type.WHOLE;
     private float[] position = {0, 0, 0};
-    private int[][] extents = {{0, 1000}, {0, 1000}, {0, 1000}};
-    private int axis = 2;
-    private boolean oneAxis = false;
+    private int[] low = {0, 0, 0};
+    private int[] up = {10, 10, 10};
+    private boolean[] fixed = {false, false, false}; 
     private boolean active = false;
     private boolean adjusting = false;
     private boolean glyphVisible = true; 
-
-    /**
-     * Get the value of axis
-     *
-     * @return the value of axis
-     */
+    private IndexSliceGUI gui = null;
     
-    public int getAxis()
+    public void setFieldSchema(RegularFieldSchema schema) 
     {
-        return axis;
+        long[] lDims = schema.getDims();
+        nDims = lDims.length;
+        for (int i = 0; i < lDims.length; i++) {
+            low[i] = 0;
+            up[i]  = dims[i] = (int)lDims[i];
+        }
+        if (type == Type.PLANE && nDims <= 2) 
+            setType(Type.WHOLE);
+        if (gui != null) 
+            gui.updateFromParams();
+        
+    }
+
+    public int getnDims()
+    {
+        return nDims;
+    }
+
+    public int[] getDims()
+    {
+        return dims;
+    }
+
+    public Type getType()
+    {
+        return type;
+    }
+
+    public void setType(Type type)
+    {
+        if (type != this.type) {
+            switch (type) {
+                case POINT:
+                    Arrays.fill(fixed, true);
+                    break;
+                case WHOLE:
+                    Arrays.fill(fixed, false);
+                    break;
+                case LINE:
+                    Arrays.fill(fixed, true);
+                    if (nDims > 1)
+                        fixed[0] = false;
+                    break;
+                case PLANE:
+                    Arrays.fill(fixed, false);
+                    if (nDims == 3) 
+                        fixed[nDims - 1] = true;
+                    break;
+            }
+        }
+        this.type = type;
+//        if (gui != null) 
+//            gui.updateFromParams();
+        fireStateChanged();
+    }
+
+    public boolean[] getFixed()
+    {
+        return fixed;
     }
 
     /**
@@ -80,6 +140,25 @@ public class IndexSliceParams
     {
         return position;
     }
+    
+    public int getAxis()
+    {
+        switch (type) {
+            case LINE:
+                for (int i = 0; i < dims.length; i++)
+                    if (!fixed[i])
+                        return i;
+                break;
+            case PLANE:
+                for (int i = 0; i < dims.length; i++)
+                    if (fixed[i])
+                        return i;
+                break;
+            default:
+        }
+        return -1;
+    }
+    
     /**
      * Set the value of axis
      *
@@ -87,7 +166,19 @@ public class IndexSliceParams
      */
     public void setAxis(int axis)
     {
-        this.axis = axis;
+        if (axis < 0 || axis >= nDims)
+            return;
+        switch (type) {
+            case LINE:
+                Arrays.fill(fixed, true);
+                fixed[axis] = false;
+                break;
+            case PLANE:
+                Arrays.fill(fixed, false);
+                fixed[axis] = true;
+                break;
+            default:
+        }
         glyphVisible = true; 
     }
     
@@ -96,19 +187,14 @@ public class IndexSliceParams
      *
      * @return the value of extents
      */
-    public int[][] getExtents()
-    {
-        return extents;
-    }
-
     public int[] getLow()
     {
-        return new int[] {extents[0][0], extents[1][0], extents[2][0]};
+        return low;
     }
-    
+
     public int[] getUp()
     {
-        return new int[] {extents[0][1], extents[1][1], extents[2][1]};
+        return up;
     }
     
     /**
@@ -145,18 +231,14 @@ public class IndexSliceParams
         this.active = active;
     }
 
-    public boolean isOneAxis()
+    public void setGUI(IndexSliceGUI gui)
     {
-        return oneAxis;
+        this.gui = gui;
+        gui.updateFromParams();
     }
-
-    public void setOneAxis(boolean oneAxis)
-    {
-        this.oneAxis = oneAxis;
-    }
- 
     /**
-     * Utility field holding list of global ChangeListeners.
+     * Utility field holding list of global 
+        active = true;ChangeListeners.
      */
     protected transient ArrayList<ChangeListener> changeListenerList = new ArrayList<ChangeListener>();
 

@@ -106,7 +106,7 @@ public class PlanarSlice extends OutFieldVisualizationModule
     protected BasicPlanarSlice geometricProbe;
     protected InteractiveGlyph geometricProbeGlyph;
     
-    protected IndexSlice2D indexProbe;
+    protected IndexProbe2D indexProbe;
     protected OpenBranchGroup indexProbeGlyph;
     protected IndexSliceParams indexProbeParams;
     
@@ -514,7 +514,7 @@ public class PlanarSlice extends OutFieldVisualizationModule
                 geometricProbeGlyph.getComputeUI().updateWidgetVisibility();
                 geometricProbeGlyph.getParams().setShow(true);
                 if (inField instanceof RegularField) {
-                    indexProbe = new IndexSlice2D();
+                    indexProbe = new IndexProbe2D();
                     indexProbe.setInData(inField, dataMappingParams);
                     indexProbeGlyph = indexProbe.getGlyphGeometry();
                     indexProbe.addChangeListener(probeListener);

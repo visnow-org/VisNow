@@ -42,10 +42,9 @@ package pl.edu.icm.visnow.lib.utils.field;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
 import pl.edu.icm.jlargearrays.LargeArray;
 import pl.edu.icm.jscic.RegularField;
-import pl.edu.icm.jscic.TimeData;
 import pl.edu.icm.jscic.dataarrays.DataArray;
-import pl.edu.icm.jscic.dataarrays.DataArrayType;
 import pl.edu.icm.jscic.utils.SliceUtils;
+import pl.edu.icm.visnow.lib.gui.FieldBasedUI.IndexSliceUI.IndexSliceParams;
 import static pl.edu.icm.visnow.lib.utils.interpolation.SubsetGeometryComponents.*;
 
 /**
@@ -54,233 +53,122 @@ import static pl.edu.icm.visnow.lib.utils.interpolation.SubsetGeometryComponents
  */
 
 
-public class IndexSlice2D
+public class IndexSlice2D extends IndexSlice
 {
     
-    protected RegularField inField = null;
-    protected int[][] extents;
-    protected float[] position;
-    protected float[] sliceCrds;
-    protected int[] inDims;
-    protected long[] lDims;
-    protected float[][] affine;
-    
-    protected int[] outDims = new int[2];
-    protected int nOutNodes = 1;
-    
-    protected int nData;
-    protected int nDataItems = 0;
-    protected LargeArray[] inData;
-    protected DataArray[] outDataArrs;
-    protected FloatLargeArray[] outData;
-    protected int[] vlens;
-    
-    protected int axis = -1;
-    protected float fSlice;
-    protected RegularField regularSlice = null;
-    protected float[][] sliceAffine = new float[4][3];
-//    protected float[] sliceCoords;
-    protected float[] indexCoords;
-    
-    
-    public IndexSlice2D(RegularField field, int axis, float[] sliceCrds)
+    private IndexSlice2D(RegularField inField, IndexSliceParams params) throws Exception
     {
-        if (field == null || field.getDimNum() != 3)
-            return;
-        inField = field;
+        if (inField == null || inField.getDimNum() != 3)
+            throw new IllegalArgumentException("in IndexSlice2D inField must be regular 3D");
+        this.inField = inField;
+        this.params = params;
         inDims = inField.getDims();
         lDims =  inField.getLDims();
-        this.axis = Math.max(0, Math.min(axis, 2));
-        this.sliceCrds = sliceCrds;
-        if (axis >= inField.getDimNum() ||axis < 0) 
-            axis = 0;
-        fSlice = sliceCrds[axis];
-        affine = inField.getAffine();
-        nData = inField.getNComponents();
-        outDataArrs = new DataArray[nData];
-        nDataItems = 0;
-        for (int i =  0, idata =  0 ; i < nData; i++) {
-            DataArray data = inField.getComponent(i);
-            if (data == null || !data.isNumeric())
-                continue;
-            TimeData timeData = data.getTimeData();
-            nDataItems += timeData.getNSteps();
-            idata += 1;
-        }
-        if (inField.hasCoords())
-            nDataItems += inField.getCoords().getNSteps();
-        inData  = new LargeArray[nDataItems];
-        outData = new FloatLargeArray[nDataItems];
-        vlens   = new int[nDataItems];
-        int iDataItem = 0;
-        for (int idata =  0;  idata < nData; idata++) {
-            DataArray data = inField.getComponent(idata);
-            if (data == null || !data.isNumeric())
-                continue;
-            int vlen = data.getVectorLength();
-            TimeData timeData = data.getTimeData();
-            for (int i = 0; i < timeData.getNSteps(); i++) {
-                vlens[iDataItem]  = vlen;
-                inData[iDataItem] = timeData.getValue(i);
-                iDataItem += 1;
-            }
-        }
-        if (inField.hasCoords()) {
-            TimeData timeData = inField.getCoords();
-            for (int i = 0; i < timeData.getNSteps(); i++) {
-                vlens[iDataItem]  = 3;
-                inData[iDataItem] = timeData.getValue(i);
-                iDataItem += 1;
-            }
-        }
-        computeSliceDims();
-    }
-    
-    private void computeSliceDims()
-    {
+        fSlice = new float[inDims.length - 2];
+        low = new int[2];
+        up = new int[2];
+        outDims = new int[2];
         nOutNodes = 1;
-        for (int i = 0, j = 0; i < inDims.length; i++)
-            if (i != axis) {
-                outDims[j] = inDims[i];
+        for (int i = 0, j = 0; i < 3; i++) 
+            if (params.getFixed()[i]) {
+                axis = i;
+                fSlice[0] = params.getPosition()[i];
+            }
+            else {
+                low[j] = params.getLow()[i];
+                up[j] =  params.getUp()[i];
+                outDims[j] = up[j] - low[j];
                 nOutNodes *= outDims[j];
                 j += 1;
             }
+        collectData(params.isAdjusting());
     }
     
-    private RegularField slice()
+    
+    void computeSlicedData()
     {
-        computeSliceDims();
-        for (int iDataItem = 0; iDataItem < nDataItems; iDataItem++)
-            outData[iDataItem] = new FloatLargeArray(vlens[iDataItem] * nOutNodes);
-        for (int i =  0, idata =  0 ; i < nData; i++) {
-            DataArray data = inField.getComponent(i);
-            if (data == null || !data.isNumeric())
-                continue;
-            outDataArrs[idata] = DataArray.create(DataArrayType.FIELD_DATA_FLOAT, nOutNodes, data.getVectorLength(), 
-                                                  data.getName(), data.getUnit(), 
-                                                  data.getUserData());
-            idata += 1;
+        int slice = (int)fSlice[0];
+        long start = 0, n0 = outDims[0], step0 = 1, n1 = outDims[1], step1 = 0;
+        int offset = 0;
+        switch (axis) {
+            case 2:
+                start = slice * inDims[0] * inDims[1] + low[1] * inDims[0] + low[0];
+                step0 = 1;
+                step1 = inDims[0];
+                offset = inDims[0] * inDims[1];
+                break;
+            case 1:
+                start = slice * inDims[0] + low[0];
+                step0 = 1; 
+                step1 = inDims[1] * inDims[0];
+                offset = inDims[0];
+                break;
+            case 0:
+                start = low[1] * inDims[0] * inDims[1] + low[0] * inDims[0] + slice;
+                step0 = inDims[0]; 
+                step1 = inDims[1] * inDims[0];
+                offset = 1;
+                break;
         }
-        computeSlicedData();
-        regularSlice = new RegularField(outDims);
-        int idata = 0;
-        for (int i =  0; i < nData; i++) {
-            DataArray data = inField.getComponent(i);
-            if (data == null || !data.isNumeric())
-                continue;
-            TimeData timeData = data.getTimeData();
-            TimeData outTimeData = new TimeData(DataArrayType.FIELD_DATA_FLOAT);
-            int nTimeSteps = timeData.getNSteps();
-            
-            for (int j = 0; j < nTimeSteps; j++, idata++) 
-                outTimeData.setValue(outData[idata], data.getTime(j));
-            regularSlice.addComponent(DataArray.create(outTimeData, 
-                                                       data.getVectorLength(), 
-                                                       data.getName(), 
-                                                       data.getUnit(), 
-                                                       data.getUserData()).
-                                       preferredRanges(data.getPreferredMinValue(), 
-                                                       data.getPreferredMaxValue(), 
-                                                       data.getPreferredPhysMinValue(), 
-                                                       data.getPreferredPhysMaxValue()));
+        for (int idata =  0; idata < inData.length; idata++) {
+            long veclen = (long)vlens[idata];
+            if (slice == fSlice[0]){
+                if (inData[idata] instanceof FloatLargeArray)
+                    outData[idata] = SliceUtils.get2DSlice(inData[idata], start, n0, step0, n1, step1, veclen);
+                else {
+                    LargeArray tmp = SliceUtils.get2DSlice(inData[idata], start, n0, step0, n1, step1, veclen);
+                    outData[idata] = new FloatLargeArray(tmp.length());
+                    for (long i = 0; i < tmp.length(); i++) 
+                        outData[idata].setFloat(i, tmp.getFloat(i));
+                }
+            }
+            else {
+                float t = fSlice[0] - slice;
+                LargeArray d0 = SliceUtils.get2DSlice(inData[idata], start, n0, step0, n1, step1, veclen);
+                LargeArray d1 = SliceUtils.get2DSlice(inData[idata], start + offset, n0, step0, n1, step1, veclen);
+                for (long i = 0; i < outData[idata].length(); i++)
+                    outData[idata].setFloat(i, t * d1.getFloat(i) + (1 - t) * d0.getFloat(i));
+            }
         }
-        if (inField.hasCoords()) {
-            TimeData outTimeCoords = new TimeData(DataArrayType.FIELD_DATA_FLOAT);
-            for (int i = 0; i < inField.getCoords().getNSteps(); i++, idata++) 
-                outTimeCoords.setValue(outData[idata], inField.getCoords().getTime(i));
-            regularSlice.setCoords(outTimeCoords);
-        }
-        else
-            regularSlice.setAffine(sliceAffine);
+    }
+    
+    void addIndexCoords()
+    {
+        float[] indexCoords= new float[3 * nOutNodes];
         indexCoords= new float[3 * nOutNodes];
         for (int i = 0, l = 0; i < outDims[1]; i++) 
-            for (int j = 0; j < outDims[0]; j++, l++) 
+            for (int j = 0; j < outDims[0]; j++, l += 3) 
                 switch (axis) {
                     case 0:
-                        indexCoords[3 * l] = fSlice;
-                        indexCoords[3 * l + 1] = j;
-                        indexCoords[3 * l + 2] = i;
+                        indexCoords[l] =     fSlice[0];
+                        indexCoords[l + 1] = j + low[0];
+                        indexCoords[l + 2] = i + low[1];
                         break;
                     case 1:
-                        indexCoords[3 * l] = j;
-                        indexCoords[3 * l + 1] = fSlice;
-                        indexCoords[3 * l + 2] = i;
+                        indexCoords[l] =     j + low[0];
+                        indexCoords[l + 1] = fSlice[0];
+                        indexCoords[l + 2] = i + low[1];
                         break;
                     case 2:
-                        indexCoords[3 * l] = j;
-                        indexCoords[3 * l + 1] = i;
-                        indexCoords[3 * l + 2] = fSlice;
+                        indexCoords[l] =     j + low[0];
+                        indexCoords[l + 1] = i + low[1];
+                        indexCoords[l + 2] = fSlice[0];
                         break;
                 }
         if (regularSlice.getComponent(INDEX_COORDS) != null)
             regularSlice.removeComponent(INDEX_COORDS);
         regularSlice.addComponent(DataArray.create(indexCoords, 3, INDEX_COORDS));
-        return regularSlice;
     }
 
-    private class SliceRawDataArrays implements Runnable
+    
+    public static RegularField slice(RegularField inField, IndexSliceParams params)
     {
-        private final int iThread;
-        private final int nThreads;
-        
-        private final LargeArray[] inData;
-        private final LargeArray[] outData;
-        private final int[] vlens;
-        
-                
-        public SliceRawDataArrays(int iThread, int nThreads, 
-                          LargeArray[] inData, LargeArray[] outData,            
-                          int[] vlens) 
-        {
-            this.iThread  = iThread;
-            this.nThreads = nThreads;
-            this.inData   = inData;
-            this.outData  = outData;
-            this.vlens    = vlens;
-        }
-        
-        @Override
-        public void run() 
-        {
-            int slice = (int)fSlice;
-            int nData = inData.length;
-            for (int idata =  (iThread * nData) / nThreads; 
-                     idata < ((iThread + 1) * nData) / nThreads; 
-                     idata++) {
-                int veclen = vlens[idata];
-                if (slice == fSlice)
-                    outData[idata] = SliceUtils.get2DFloatSlice(inData[idata], lDims, axis, slice, (long) veclen);
-                else {
-                    float t = fSlice - slice;
-                    LargeArray d0 = SliceUtils.get2DFloatSlice(inData[idata], lDims, axis, slice, (long) veclen);
-                    LargeArray d1 = SliceUtils.get2DFloatSlice(inData[idata], lDims, axis, slice + 1, (long) veclen);
-                    for (long i = 0; i < outData[idata].length(); i++)
-                        outData[idata].setFloat(i, t * d1.getFloat(i) + (1 - t) * d0.getFloat(i));
-                }
-            }
+        try {
+            return new IndexSlice2D(inField, params).slice(params.isAdjusting());
+        } catch (Exception e) {
+            e.printStackTrace();
+            return null;
         }
     }
     
-    private void computeSlicedData()
-    {
-        int nThreads = 
-               pl.edu.icm.visnow.system.main.VisNow.availableProcessors();
-        if (nThreads > inField.getNComponents())
-            nThreads = inField.getNComponents();
-        Thread[] workThreads = new Thread[nThreads];
-        for (int iThread = 0; iThread < nThreads; iThread++) {
-            workThreads[iThread] =  new Thread(new SliceRawDataArrays(iThread, nThreads, inData, outData, vlens));
-            workThreads[iThread].start();
-        }
-        for (Thread workThread : workThreads)
-            try {
-                workThread.join();
-            } catch (InterruptedException e) {
-            }
-    }
-    
-    public static RegularField slice(RegularField inField, int axis, float[] sliceCrds)
-    {
-        return new IndexSlice2D(inField, axis, sliceCrds).slice();
-    }
 }

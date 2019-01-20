@@ -59,6 +59,7 @@ public class SeedPointParams extends Parameters
 {
 
     public enum SelectedFieldType {NULL, FIELD, REGULAR_FIELD};
+    
     public enum SeedPointsSelection {WHOLE, 
                                      PLANE_SLICE, LINE_SLICE, 
                                      POINT, 
@@ -219,7 +220,6 @@ public class SeedPointParams extends Parameters
     
     protected void updateRawSet()
     {
-        
         switch (getSelectionType()) {
         case WHOLE:
             rawSeedDims = selDims;
@@ -229,15 +229,20 @@ public class SeedPointParams extends Parameters
             rawSeedDims = new int[2];
             rawSeedNNodes = 1;
             for (int i = 0, j = 0; i < 3; i++) 
-                if (i != indexSliceParams.getAxis()) {
+                if (!indexSliceParams.getFixed()[i]) {
                     rawSeedDims[j] = selDims[i];
                     rawSeedNNodes *= selDims[i];
                     j += 1;
                 }
             break;
         case LINE_SLICE:
-            rawSeedDims = new int[] {selDims[indexSliceParams.getAxis()]};
-            rawSeedNNodes = selDims[indexSliceParams.getAxis()];
+            rawSeedDims = new int[1];
+            for (int i = 0, j = 0; i < 3; i++) 
+                if (!indexSliceParams.getFixed()[i]){
+                    rawSeedDims[j] = selDims[i];
+                    rawSeedNNodes *= selDims[i];
+                    j += 1;
+                }
             break;
         case POINT:
             rawSeedDims = null;
@@ -321,7 +326,12 @@ public class SeedPointParams extends Parameters
         selNNodes = seedField.getNNodes();
         selectedFieldTrueDim = seedField.getTrueNSpace();
         setValue(TRUE_DIM, selectedFieldTrueDim);
-        selDims = (seedField instanceof RegularField) ? ((RegularField)seedField).getDims() : null;
+        if (seedField instanceof RegularField) {
+            selDims = ((RegularField)seedField).getDims();
+            indexSliceParams.setFieldSchema(((RegularField)seedField).getSchema());
+        }
+        else
+            selDims = null;
         updateRawSet();
         active = true;
         parameterActive = true;

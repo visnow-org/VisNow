@@ -41,7 +41,6 @@ package pl.edu.icm.visnow.lib.utils.flowVisualizationUtils;
 
 import java.util.Vector;
 import pl.edu.icm.visnow.engine.core.ParameterProxy;
-import pl.edu.icm.visnow.geometries.interactiveGlyphs.InteractiveGlyphGUI;
 import pl.edu.icm.visnow.gui.events.StringValueModificationEvent;
 import pl.edu.icm.visnow.gui.events.StringValueModificationListener;
 import pl.edu.icm.visnow.gui.widgets.RunButton;
@@ -78,11 +77,6 @@ public class StreamlinesGUI extends javax.swing.JPanel
         seedPointsGUI.setSeedParams(seedPointParams);
     }
     
-    public void setGlyphGUIS(InteractiveGlyphGUI planarSliceGUI, 
-                             InteractiveGlyphGUI linearSliceGUI)
-    {
-        seedPointsGUI.setPlanarSliceGUI(planarSliceGUI);
-    }
 
     public void update(ParameterProxy p, boolean setRunButtonPending)
     {
@@ -109,14 +103,15 @@ public class StreamlinesGUI extends javax.swing.JPanel
      */
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
-    private void initComponents() {
+    private void initComponents()
+    {
         java.awt.GridBagConstraints gridBagConstraints;
 
         vectorComponentSelector = new pl.edu.icm.visnow.gui.widgets.WidePopupComboBox();
         stepSlider = new pl.edu.icm.visnow.gui.widgets.ExtendedSlider();
         runButton = new pl.edu.icm.visnow.gui.widgets.RunButton();
         periodicityBox = new javax.swing.JCheckBox();
-        jPanel1 = new javax.swing.JPanel();
+        integrationStepsPanel = new javax.swing.JPanel();
         jLabel1 = new javax.swing.JLabel();
         fwdStepsCombo = new javax.swing.JComboBox();
         jLabel2 = new javax.swing.JLabel();
@@ -129,11 +124,14 @@ public class StreamlinesGUI extends javax.swing.JPanel
         setLayout(new java.awt.GridBagLayout());
 
         vectorComponentSelector.setBorder(javax.swing.BorderFactory.createTitledBorder("Vector component"));
-        vectorComponentSelector.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener() {
-            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt) {
-                vectorComponentSelectorUserChangeAction(evt);
+        vectorComponentSelector.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener()
+        {
+            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            {
             }
-            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt) {
+            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            {
+                vectorComponentSelectorUserChangeAction(evt);
             }
         });
         gridBagConstraints = new java.awt.GridBagConstraints();
@@ -148,11 +146,14 @@ public class StreamlinesGUI extends javax.swing.JPanel
         stepSlider.setSubmitOnAdjusting(false);
         stepSlider.setValue(2e-3);
         stepSlider.setBorder(javax.swing.BorderFactory.createTitledBorder("Integration step"));
-        stepSlider.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener() {
-            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt) {
+        stepSlider.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener()
+        {
+            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            {
                 stepSliderUserChangeAction(evt);
             }
-            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt) {
+            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            {
             }
         });
         gridBagConstraints = new java.awt.GridBagConstraints();
@@ -163,11 +164,14 @@ public class StreamlinesGUI extends javax.swing.JPanel
         add(stepSlider, gridBagConstraints);
 
         runButton.setAutoCB(true);
-        runButton.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener() {
-            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt) {
-                runButtonUserChangeAction(evt);
+        runButton.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener()
+        {
+            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            {
             }
-            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt) {
+            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            {
+                runButtonUserChangeAction(evt);
             }
         });
         gridBagConstraints = new java.awt.GridBagConstraints();
@@ -178,8 +182,10 @@ public class StreamlinesGUI extends javax.swing.JPanel
         add(runButton, gridBagConstraints);
 
         periodicityBox.setText(" compute periodicity index");
-        periodicityBox.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
+        periodicityBox.addActionListener(new java.awt.event.ActionListener()
+        {
+            public void actionPerformed(java.awt.event.ActionEvent evt)
+            {
                 periodicityBoxActionPerformed(evt);
             }
         });
@@ -190,36 +196,40 @@ public class StreamlinesGUI extends javax.swing.JPanel
         gridBagConstraints.insets = new java.awt.Insets(0, 3, 0, 0);
         add(periodicityBox, gridBagConstraints);
 
-        jPanel1.setLayout(new java.awt.GridLayout(2, 2));
+        integrationStepsPanel.setLayout(new java.awt.GridLayout(2, 2));
 
         jLabel1.setText("  forward steps");
-        jPanel1.add(jLabel1);
+        integrationStepsPanel.add(jLabel1);
 
         fwdStepsCombo.setModel(new javax.swing.DefaultComboBoxModel(new String[] { "0", "10", "20", "50", "100", "200", "500", "1000", "2000" }));
         fwdStepsCombo.setSelectedIndex(5);
-        fwdStepsCombo.addItemListener(new java.awt.event.ItemListener() {
-            public void itemStateChanged(java.awt.event.ItemEvent evt) {
+        fwdStepsCombo.addItemListener(new java.awt.event.ItemListener()
+        {
+            public void itemStateChanged(java.awt.event.ItemEvent evt)
+            {
                 fwdStepsComboItemStateChanged(evt);
             }
         });
-        jPanel1.add(fwdStepsCombo);
+        integrationStepsPanel.add(fwdStepsCombo);
 
         jLabel2.setText("  backward steps");
-        jPanel1.add(jLabel2);
+        integrationStepsPanel.add(jLabel2);
 
         bckStepsCombo.setModel(new javax.swing.DefaultComboBoxModel(new String[] { "0", "10", "20", "50", "100", "200", "500", "1000", "2000" }));
-        bckStepsCombo.addItemListener(new java.awt.event.ItemListener() {
-            public void itemStateChanged(java.awt.event.ItemEvent evt) {
+        bckStepsCombo.addItemListener(new java.awt.event.ItemListener()
+        {
+            public void itemStateChanged(java.awt.event.ItemEvent evt)
+            {
                 bckStepsComboItemStateChanged(evt);
             }
         });
-        jPanel1.add(bckStepsCombo);
+        integrationStepsPanel.add(bckStepsCombo);
 
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
         gridBagConstraints.gridy = 3;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        add(jPanel1, gridBagConstraints);
+        add(integrationStepsPanel, gridBagConstraints);
 
         seedPointsGUI.setBorder(javax.swing.BorderFactory.createEtchedBorder());
         seedPointsGUI.setMinimumSize(new java.awt.Dimension(180, 580));
@@ -310,9 +320,9 @@ public class StreamlinesGUI extends javax.swing.JPanel
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JComboBox bckStepsCombo;
     private javax.swing.JComboBox fwdStepsCombo;
+    private javax.swing.JPanel integrationStepsPanel;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel2;
-    private javax.swing.JPanel jPanel1;
     private javax.swing.JPanel jPanel2;
     private javax.swing.JCheckBox periodicityBox;
     private pl.edu.icm.visnow.gui.widgets.RunButton runButton;
