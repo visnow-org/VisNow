@@ -58,6 +58,8 @@ import pl.edu.icm.visnow.gui.widgets.FloatSlider;
 import pl.edu.icm.visnow.gui.widgets.SubRangeSlider.ExtendedSubRangeSlider;
 import pl.edu.icm.visnow.gui.widgets.SubRangeSlider.SubRangeModel;
 import static pl.edu.icm.visnow.lib.gui.FieldBasedUI.IndexSliceUI.IndexSliceParams.Type.*;
+import pl.edu.icm.visnow.lib.utils.flowVisualizationUtils.SeedPointParams.SeedPointsSelection;
+import pl.edu.icm.visnow.lib.utils.flowVisualizationUtils.SeedPointParams.SeedPointsSelection.*;
 
 /**
  *
@@ -67,6 +69,7 @@ public class IndexSliceGUI extends javax.swing.JPanel
 {
     private IndexSliceParams params;
     private int axis = 0;
+    private int addHeight = 87;
     
     private IndexSliceParams.Type type = UNDEFINED;
     /**
@@ -91,6 +94,18 @@ public class IndexSliceGUI extends javax.swing.JPanel
         initComponents();
         this.type = type;
         typePanel.setVisible(false);
+    }
+
+    /**
+     * Creates new form IndexSliceGUI
+     */
+    public IndexSliceGUI(IndexSliceParams.Type type, boolean showHideButton)
+    {
+        initComponents();
+        this.type = type;
+        typePanel.setVisible(false);
+        hideGlyphButton.setVisible(showHideButton);
+        
     }
 
     /**
@@ -504,6 +519,15 @@ public class IndexSliceGUI extends javax.swing.JPanel
         params.fireStateChanged();
     }
     
+    public void updateAxesButtons(SeedPointsSelection type) 
+    {
+        RadioButton[] axisButtons = new RadioButton[]
+                                    {iRadioButton, jRadioButton, kRadioButton};
+        for (int i = 0; i < 3; i++) 
+            axisButtons[i].setEnabled(type == SeedPointsSelection.LINE_SLICE || 
+                                      type == SeedPointsSelection.PLANE_SLICE);
+    }
+    
     private void pointButtonActionPerformed(ActionEvent evt)//GEN-FIRST:event_pointButtonActionPerformed
     {//GEN-HEADEREND:event_pointButtonActionPerformed
         updateIndexType();
@@ -533,7 +557,6 @@ public class IndexSliceGUI extends javax.swing.JPanel
         int[] up =  params.getUp();
         params.setActive(false);
         if (type != UNDEFINED) {
-            params.setType(type);
             updateWidgets();
         }
         iSlider.setMax(dims[0] - 1);    
@@ -559,7 +582,7 @@ public class IndexSliceGUI extends javax.swing.JPanel
         }                
         params.setGlyphVisible(true);
         updateAxis();
-        this.setSize(220, dims.length * 61 + 32);
+        updateWidgets();
         params.setActive(true);
     }
 
@@ -586,8 +609,14 @@ public class IndexSliceGUI extends javax.swing.JPanel
         for (int i = 0; i < params.getnDims(); i++) {   
             sliders[i].setVisible(params.getFixed()[i]);
             rangeSliders[i].setVisible(!params.getFixed()[i]);
-            axisButtons[i].setEnabled(type != WHOLE && type != POINT && type != UNDEFINED);
+            axisButtons[i].setEnabled(type == LINE || type == PLANE);
         }
+        int h = params.getnDims() * 61;
+        if (typePanel.isVisible())
+            h += typePanel.getHeight();
+        if (hideGlyphButton.isVisible())
+            h += hideGlyphButton.getHeight();
+        this.setSize(220, h);
     }
     
     // Variables declaration - do not modify//GEN-BEGIN:variables

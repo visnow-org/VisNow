@@ -102,7 +102,7 @@ public class ComputeIrregularFieldStreamlines extends StreamlinesGeometryCore
     @Override
     public void setStartPoints()
     {   
-        if (startField == null || startField.getCoords(0) == null)
+        if (startField == null)
             return;
         float[] tmpStartCoords;
         if (startField instanceof RegularField && !startField.hasCoords())

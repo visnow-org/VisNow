@@ -45,6 +45,7 @@ import java.awt.Font;
 import java.awt.FontMetrics;
 import java.awt.image.BufferedImage;
 import java.util.Arrays;
+import java.util.Vector;
 import javax.media.j3d.GeometryArray;
 import static javax.media.j3d.GeometryArray.ALLOW_COLOR_WRITE;
 import static javax.media.j3d.GeometryArray.ALLOW_COORDINATE_WRITE;
@@ -72,6 +73,7 @@ import pl.edu.icm.visnow.lib.utils.probeInterfaces.ProbeDisplay;
 import pl.edu.icm.visnow.lib.utils.interpolation.RegularInterpolation;
 import static pl.edu.icm.visnow.lib.utils.interpolation.RegularInterpolation.*;
 import static pl.edu.icm.visnow.lib.utils.interpolation.SubsetGeometryComponents.*;
+import pl.edu.icm.visnow.lib.utils.probeInterfaces.NumericDisplay;
 import pl.edu.icm.visnow.system.main.VisNow;
 
 
@@ -495,68 +497,27 @@ public class SliceDisplay extends ProbeDisplay
             return;
         int ix = (int)((tooltipIx - screenX) * sliceImage.getWidth() / (float)screenW);
         int iy = (int)((screenY - tooltipIy) * sliceImage.getHeight() / (float)screenH);
-        
         FieldPosition fp = sliceImageInterpolationData[iy * sliceImage.getWidth() + ix];
-        if (fp == null)
-            return;
-        int nDisplayedComponents = 0;
-        int fontHeight = (int)(.013 * height);
-        gr.setFont(new java.awt.Font(Font.DIALOG_INPUT, 0, fontHeight));
-        FontMetrics fm = gr.getFontMetrics();
-        int nameWidth = 0;
-        int maxVlen   = 0;
-        for (DataArray component : planarSlice.getComponents()) {
-            String componentName = component.getName();
-            if (componentName.equalsIgnoreCase(NODE_POSITIONS) ||
-                componentName.equalsIgnoreCase(INDEX_COORDS) ||
-                componentName.equalsIgnoreCase(NODE_INDICES))
-                continue;
-            int w = fm.stringWidth(componentName);
-            if (w > nameWidth)
-                nameWidth = w;
-            if (component.getVectorLength() > maxVlen)
-                maxVlen = component.getVectorLength();
-            nDisplayedComponents += 1;
-        }
-        nameWidth += 8;
-        int itemWidth = fm.stringWidth("000000.000");
-        int rectWidth = maxVlen * itemWidth + nameWidth + 15;
-        int rectHeight = nDisplayedComponents * (fontHeight + 2) + 8;
-        //compute box position
-        int xPos = tooltipIx, yPos = tooltipIy;
-        if (yPos < rectHeight)
-            yPos += rectHeight;
-        if (xPos + rectWidth > width)
-            xPos -= rectWidth;
-        float[] colCmp = new float[3];
-        bgr.getRGBColorComponents(colCmp);
-        gr.setColor(new Color(colCmp[0], colCmp[1], colCmp[2], .5f));
-        gr.fillRect(xPos, yPos - rectHeight, rectWidth, rectHeight);
-        if (isDark(bgr))
-            gr.setColor(Color.LIGHT_GRAY);
-        else
-            gr.setColor(Color.DARK_GRAY);
-        gr.drawRect(xPos, yPos - rectHeight, rectWidth, rectHeight);
-        int y = yPos - rectHeight + 3 + fontHeight;
-        for (int i = 0; i < planarSlice.getNComponents(); i++) {
+        
+        Vector<String> names = new Vector<>(); 
+        Vector<float[]> vals = new Vector<>();
+        for (int i = 0, l = 0; i < planarSlice.getNComponents(); i++) {
             DataArray component = planarSlice.getComponent(i);
             String componentName = component.getName();
             if (componentName.equalsIgnoreCase(NODE_POSITIONS) ||
                 componentName.equalsIgnoreCase(INDEX_COORDS) ||
-                componentName.equalsIgnoreCase(NODE_INDICES))
+                componentName.equalsIgnoreCase(NODE_INDICES) &&
+                component.isNumeric())
                 continue;
-            gr.drawString(componentName, xPos + 3, y);
             int vLen = component.getVectorLength();
             FloatLargeArray cmpData = component.getRawFloatArray();
-            float[] f = fp.getInterpolatedVal(cmpData, vLen);
-            for (int j = 0; j < vLen; j++) {
-                String item = String.format("%10.3f",f[j]);
-                gr.drawString(item, xPos + 3 + nameWidth + j * itemWidth, y);
-            }
-            y += fontHeight + 2;
+            names.add(componentName);
+            vals.add(fp.getInterpolatedVal(cmpData, vLen));
         }
+        NumericDisplay.displayPointValues(gr, tooltipIx, tooltipIy, 
+                                              names, vals, width, height, bgr);
     }
-
+    
     @Override
     public void drawOnMargin(J3DGraphics2D gr, LocalToWindow ltw, int w, int h, 
                              float scale, int index, int ix, int iy, String title)

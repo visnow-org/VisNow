@@ -56,13 +56,13 @@ public class IndexSliceParams
 {
     public static enum Type {UNDEFINED, POINT, LINE, PLANE, WHOLE};
     
+    private final int[] dims =       {10, 10, 10};
+    private final float[] position = {0,   0, 0};
+    private final int[] low =        {0,   0, 0};
+    private final int[] up =         {10, 10, 10};
+    private final boolean[] fixed = {false, false, false}; 
     private int nDims = 3;
-    private int[] dims = {10, 10, 10};
     private Type type = Type.WHOLE;
-    private float[] position = {0, 0, 0};
-    private int[] low = {0, 0, 0};
-    private int[] up = {10, 10, 10};
-    private boolean[] fixed = {false, false, false}; 
     private boolean active = false;
     private boolean adjusting = false;
     private boolean glyphVisible = true; 
@@ -75,6 +75,7 @@ public class IndexSliceParams
         for (int i = 0; i < lDims.length; i++) {
             low[i] = 0;
             up[i]  = dims[i] = (int)lDims[i];
+            position[i] = .5f * dims[i];
         }
         if (type == Type.PLANE && nDims <= 2) 
             setType(Type.WHOLE);
@@ -98,31 +99,38 @@ public class IndexSliceParams
         return type;
     }
 
-    public void setType(Type type)
+    public void setType(Type type, boolean silent)
     {
         if (type != this.type) {
             switch (type) {
-                case POINT:
-                    Arrays.fill(fixed, true);
-                    break;
-                case WHOLE:
-                    Arrays.fill(fixed, false);
-                    break;
-                case LINE:
-                    Arrays.fill(fixed, true);
-                    if (nDims > 1)
-                        fixed[0] = false;
-                    break;
-                case PLANE:
-                    Arrays.fill(fixed, false);
-                    if (nDims == 3) 
-                        fixed[nDims - 1] = true;
-                    break;
+            case POINT:
+                Arrays.fill(fixed, true);
+                break;
+            case WHOLE:
+                Arrays.fill(fixed, false);
+                break;
+            case LINE:
+                Arrays.fill(fixed, true);
+                if (nDims > 1)
+                    fixed[0] = false;
+                break;
+            case PLANE:
+                Arrays.fill(fixed, false);
+                if (nDims == 3) 
+                    fixed[nDims - 1] = true;
+                break;
             }
         }
         this.type = type;
-//        if (gui != null) 
-//            gui.updateFromParams();
+        active = false;
+        if (gui != null) 
+            gui.updateFromParams();
+        active = true;
+    }
+    
+    public void setType(Type type)
+    {
+        setType(type, true);
         fireStateChanged();
     }
 
@@ -144,17 +152,17 @@ public class IndexSliceParams
     public int getAxis()
     {
         switch (type) {
-            case LINE:
-                for (int i = 0; i < dims.length; i++)
-                    if (!fixed[i])
-                        return i;
-                break;
-            case PLANE:
-                for (int i = 0; i < dims.length; i++)
-                    if (fixed[i])
-                        return i;
-                break;
-            default:
+        case LINE:
+            for (int i = 0; i < dims.length; i++)
+                if (!fixed[i])
+                    return i;
+            break;
+        case PLANE:
+            for (int i = 0; i < dims.length; i++)
+                if (fixed[i])
+                    return i;
+            break;
+        default:
         }
         return -1;
     }

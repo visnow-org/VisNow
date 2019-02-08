@@ -57,14 +57,12 @@ import static pl.edu.icm.visnow.lib.utils.interpolation.SubsetGeometryComponents
 
 public class IndexSlice1D  extends IndexSlice
 {
-    
     private IndexSlice1D(RegularField field, IndexSliceParams params) throws Exception
     {
         if (field == null)
             throw new IllegalArgumentException("null inField");
         this.params = params;
         inField = field;
-        inDims = inField.getDims();
         inDims = inField.getDims();
         fSlice = new float[inDims.length - 1];
         low = new int[1];
@@ -254,7 +252,7 @@ public class IndexSlice1D  extends IndexSlice
     public static RegularField slice(RegularField inField, IndexSliceParams params)
     {
         try {
-            return new IndexSlice1D(inField, params).slice(params.isAdjusting());
+            return (RegularField)(new IndexSlice1D(inField, params).slice(params.isAdjusting()));
         } catch (Exception e) {
             e.printStackTrace();
             return null;

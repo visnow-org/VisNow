@@ -42,6 +42,7 @@ package pl.edu.icm.visnow.lib.utils.field;
 import java.util.Arrays;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
 import pl.edu.icm.jlargearrays.LargeArray;
+import pl.edu.icm.jscic.Field;
 import pl.edu.icm.jscic.RegularField;
 import pl.edu.icm.jscic.TimeData;
 import pl.edu.icm.jscic.dataarrays.DataArray;
@@ -144,7 +145,7 @@ abstract public class IndexSlice
     
     abstract void addIndexCoords();
     
-    protected  RegularField slice(boolean singleVal) 
+    protected  Field slice(boolean singleVal) 
     {
         for (int iDataItem = 0; iDataItem < nDataItems; iDataItem++)
             outData[iDataItem] = new FloatLargeArray(vlens[iDataItem] * nOutNodes);

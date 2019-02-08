@@ -79,22 +79,16 @@ public class IndexProbe2D extends Probe{
     protected float[] sliceCrds;
     protected long[] lDims;
     protected int[] dims;
-    protected float[][] affine;
     
     protected int[] outDims = {-1, -1};
     protected int nOutNodes = 1;
     
     protected int nData;
-//    protected int nDataItems = 0;
-//    protected LargeArray[] inData;
-//    protected DataArray[] outDataArrs;
-//    protected FloatLargeArray[] outData;
     protected int[] vlens;
     
     protected float fSlice;
     protected IrregularField sliceArea = null;
     protected RegularField regularSliceArea = null;
-    protected float[][] sliceAffine = new float[4][3];
     protected float[] sliceCoords;
     protected float[] planeCenter = new float[3]; 
     protected float[] planeX = new float[3]; 
@@ -300,6 +294,20 @@ public class IndexProbe2D extends Probe{
             }
         }
         else {
+            float[][] affine = inField.getAffine();
+            float[][] sliceAffine = new float[4][3];
+            for (int i = 0; i < 3; i++) {
+                sliceAffine[3][i] = affine[3][i];
+                for (int j = 0, k = 0; j < 3; j++) 
+                    if (params.getFixed()[j]) {
+                        sliceAffine[3][i] += position[j] * affine[j][i];
+                    }
+                    else {
+                        sliceAffine[3][i] += params.getLow()[j] * affine[j][i];
+                        sliceAffine[k][i] = affine[j][i];
+                        k += 1;
+                    }
+            }
             for (int j = 0; j < 3; j++) {
                 planeCenter[j] = sliceAffine[3][j] + .5f * (outDims[0] - 1) * sliceAffine[0][j] + 
                                                      .5f * (outDims[1] - 1) * sliceAffine[1][j];

@@ -97,6 +97,23 @@ public class SeedPointParams extends Parameters
     protected SubsetParams subsetParams = new SubsetParams(1, 10000, 100, true);
     protected SeedPointsGUI gui = null;
     
+    public  IndexSliceParams.Type getIndexedType() 
+    {
+        if (selectedFieldTrueDim < 0)
+            return IndexSliceParams.Type.UNDEFINED;
+        switch (getSelectionType()) {
+        case WHOLE:
+            return IndexSliceParams.Type.WHOLE;
+        case PLANE_SLICE:
+            return IndexSliceParams.Type.PLANE;
+        case LINE_SLICE:
+            return IndexSliceParams.Type.LINE;
+        case POINT:
+            return IndexSliceParams.Type.POINT;
+        }
+        return IndexSliceParams.Type.UNDEFINED;
+    }
+    
     public SeedPointParams()
     {
         super(eggs);
@@ -127,7 +144,7 @@ public class SeedPointParams extends Parameters
             selectedFieldTrueDim = -1;
             return;
         }
-        if (inputField instanceof RegularField)
+        if (inputField instanceof RegularField) 
             inputDims = ((RegularField)inputField).getDims();
         else
             inputDims = null;
@@ -387,7 +404,7 @@ public class SeedPointParams extends Parameters
             return;
         }
         setValue(TYPE, type);
-        updateRawSet();
+        indexSliceParams.setType(getIndexedType());
         active = oldActive;
         parameterActive = true;
         fireParameterChanged(TYPE);
@@ -458,7 +475,9 @@ public class SeedPointParams extends Parameters
     
     public boolean isAdjusting()
     {
-        return gui != null && gui.isAdjusting();
+        return gui != null && gui.isAdjusting() && 
+              (getSelectionType() != SeedPointsSelection.POINT ||
+               getSelectionType() != SeedPointsSelection.LINE_SLICE);
     }
 
 }

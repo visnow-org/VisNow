@@ -70,7 +70,9 @@ public class CroppedRegularFieldOutline extends OpenBranchGroup
 
     protected int nLineStrips = 0;
     protected int[] dims = null;
+    protected int nDims = -1;
     protected int[] lastDims = null;
+    protected int lastNDims = -1;
     protected int[] up = null;
     protected int[] low = null;
     protected float[] position = {0, 0, 0};
@@ -79,10 +81,10 @@ public class CroppedRegularFieldOutline extends OpenBranchGroup
     protected float[] coords = null;
     protected int[] lineStripCounts = null;
     protected float[] boxVerts = null;
-    protected int nDims = 3;
     protected int[] subsetDims = null;
     protected int nSubsetDims = 3;
     protected int lastSubsetDims = -1;
+    protected float[] center;
 
     static Logger logger = Logger.getLogger(CroppedRegularFieldOutline.class);
     
@@ -98,7 +100,7 @@ public class CroppedRegularFieldOutline extends OpenBranchGroup
 
     public CroppedRegularFieldOutline()
     {
-        this(10);
+        this(20);
     }
 
     /**
@@ -112,8 +114,8 @@ public class CroppedRegularFieldOutline extends OpenBranchGroup
         if (inField == null || inField.getDims() == null)
             return false;
         dims = inField.getDims();
+        nDims = dims.length;
         if (!Arrays.equals(lastDims, dims)) {
-            nDims = dims.length;
             low = new int[nDims];
             up  = new int[nDims];
             for (int i = 0; i < nDims; i++) {
@@ -122,6 +124,7 @@ public class CroppedRegularFieldOutline extends OpenBranchGroup
                 fixed[i] = false;
             }
         }
+        lastDims = Arrays.copyOf(dims, nDims);
         coords = inField.getCurrentCoords() == null ? null : inField.getCurrentCoords().getData();
         af = inField.getAffine();
         this.field = inField;
@@ -158,11 +161,16 @@ public class CroppedRegularFieldOutline extends OpenBranchGroup
      */
     public boolean setPosition(float[] pos, boolean[] fix, int[] low, int[] up)
     {
-        if (pos == null || pos.length < nDims || fixed == null || fixed.length < nDims)
+        if (pos == null || pos.length < nDims || 
+            fix == null || fix.length < nDims || 
+            low == null || low.length < nDims ||
+            up  == null ||  up.length < nDims)
             return false;
         System.arraycopy(fix, 0, fixed, 0, nDims);
         nSubsetDims = 0;
         for (int i = 0; i < nDims; i++) {
+            this.low[i] = Math.max(0, Math.min(dims[i] - 2, low[i]));
+            this.up[i]  = Math.max(this.low[i] + 2, Math.min(dims[i], up[i]));
             position[i] = Math.max(0, Math.min(dims[i] - 1, pos[i]));
             if (!fixed[i])
                 nSubsetDims += 1;
@@ -191,6 +199,12 @@ public class CroppedRegularFieldOutline extends OpenBranchGroup
     protected float[] computeAtPoint(float u, float v)
     {
         float[] out = new float[3];
+        if (coords == null) {
+            System.arraycopy(af[3], 0, out, 0, 3);
+            for (int i = 0; i < 3; i++)
+                out[i] += u * af[0][i] + v * af[1][i];
+            return out;
+        }
         int n0 = dims[0];
         int inexact = 0;
         u = Math.max(0, Math.min(dims[0] - 1, u));
@@ -232,6 +246,13 @@ public class CroppedRegularFieldOutline extends OpenBranchGroup
     protected float[] computeAtPoint(float u, float v, float w)
     {
         float[] out = new float[3];
+        if (coords == null) {
+            System.arraycopy(af[3], 0, out, 0, 3);
+            for (int i = 0; i < 3; i++)
+                out[i] += u * af[0][i] + v * af[1][i] + w * af[2][i];
+            return out;
+        }
+            
         int n0 = dims[0];
         int n1 = dims[0] * dims[1];
         int inexact = 0;
@@ -250,7 +271,7 @@ public class CroppedRegularFieldOutline extends OpenBranchGroup
         w -= k;
         if (w != 0)
             inexact += 4;
-        int m = (dims[1] * k + j) * dims[0] + i;            
+        int m = (dims[1] * k + j) * dims[0] + i;    
         switch (inexact) {
         case 0:
             for (int cmp = 0; cmp < 3; cmp++) 
@@ -265,6 +286,7 @@ public class CroppedRegularFieldOutline extends OpenBranchGroup
                 for (int cmp = 0; cmp < 3; cmp++) 
                     out[cmp] = v *       coords[3 * (m + n0) + cmp] +
                                (1 - v) * coords[3 *  m +       cmp];
+            break;
         case 3:
             for (int cmp = 0; cmp < 3; cmp++) 
                 out[cmp] = v *       (u *      coords[3 * (m + n0 + 1) + cmp] +
@@ -308,7 +330,6 @@ public class CroppedRegularFieldOutline extends OpenBranchGroup
     
     private void computePointGlyphCoords()
     {
-        float[] center;
         switch (nDims) {
         case 1:
             center = computeAtPoint(position[0], 0, 0);
@@ -323,7 +344,7 @@ public class CroppedRegularFieldOutline extends OpenBranchGroup
         for (int i = 0; i < 3; i++) 
             r += (field.getExtents()[1][i] - field.getExtents()[0][i]) *
                  (field.getExtents()[1][i] - field.getExtents()[0][i]);
-        r = (float)Math.sqrt(r) / 200;
+        r = (float)Math.sqrt(r) /150;
         for (int i = 0; i < 3; i++) 
             boxVerts[i]      = boxVerts[i + 3] = 
             boxVerts[i + 6]  = boxVerts[i + 9] = 
@@ -339,14 +360,17 @@ public class CroppedRegularFieldOutline extends OpenBranchGroup
     private void updateBoxCoords()
     {
         int axisInd = -1;
-        for (int i = 0; i < dims.length; i++)
-            if (fixed[i])
-                axisInd = i;
         int d;
         switch (nSubsetDims) {
         case 0:
             computePointGlyphCoords();
+            break;
         case 1:
+            for (int i = 0; i < dims.length; i++)
+            if (!fixed[i]) {
+                axisInd = i;
+                break;
+            }
             if (coords == null)
                 for (int i = 0; i < 3; i++) {
                     boxVerts[i] = boxVerts[i + 3] = af[3][i];
@@ -360,67 +384,38 @@ public class CroppedRegularFieldOutline extends OpenBranchGroup
                             boxVerts[i + 3] += position[j] * af[j][i];
                         }
                 }
-            else
+            else {
+                float[] x = new float[nDims];
+                d = up[axisInd] - low[axisInd];
+                System.arraycopy(position, 0, x, 0, nDims);
                 switch (nDims) {
                 case 1:
-                    d = up[0] - low[0];
-                    // i0 axis edges
                     for (int i = 0; i < nSegmentVerts; i++) {
                         int ii = Math.min(low[0] + (i * d) / nSegments, up[0] - 1);
                         System.arraycopy(coords, getInd(ii), boxVerts, 3 * i, 3);
                     }
                     break;
                 case 2:
-                    switch (axisInd) {
-                    case 0:
-                        d = up[0] - low[0];
-                        // i0 axis edges
-                        for (int i = 0; i < nSegmentVerts; i++) {
-                            int ii = Math.min(low[0] + (i * d) / nSegments, up[0] - 1);
-                            System.arraycopy(computeAtPoint(ii, position[1]), 0, boxVerts, 3 * i, 3);
-                        }
-                        break;
-                    case 1:
-                        d = up[0] - low[0];
-                        // i0 axis edges
-                        for (int i = 0; i < nSegmentVerts; i++) {
-                            int ii = Math.min(low[0] + (i * d) / nSegments, up[0] - 1);
-                            System.arraycopy(computeAtPoint(position[0], ii), 0, boxVerts, 3 * i, 3);
-                        }
-                        break;
+                    for (int i = 0; i < nSegmentVerts; i++) {
+                        x[axisInd] = Math.min(low[0] + (i * d) / nSegments, up[0] - 1);
+                        System.arraycopy(computeAtPoint(x[0], x[1]), 0, boxVerts, 3 * i, 3);
                     }
                     break;
                 case 3:
-                    switch (axisInd) {
-                    case 0:
-                        d = up[0] - low[0];
-                        // i0 axis edges
-                        for (int i = 0; i < nSegmentVerts; i++) {
-                            int ii = Math.min(low[0] + (i * d) / nSegments, up[0] - 1);
-                            System.arraycopy(computeAtPoint(ii, position[1], position[2]), 0, boxVerts, 3 * i, 3);
-                        }
-                        break;
-                    case 1:
-                        d = up[1] - low[1];
-                        // i0 axis edges
-                        for (int i = 0; i < nSegmentVerts; i++) {
-                            int ii = Math.min(low[0] + (i * d) / nSegments, up[0] - 1);
-                            System.arraycopy(computeAtPoint(position[0], ii, position[2]), 0, boxVerts, 3 * i, 3);
-                        }
-                        break;
-                    case 2:
-                        d = up[2] - low[2];
-                        // i0 axis edges
-                        for (int i = 0; i < nSegmentVerts; i++) {
-                            int ii = Math.min(low[0] + (i * d) / nSegments, up[0] - 1);
-                            System.arraycopy(computeAtPoint(position[0], position[1], ii), 0, boxVerts, 3 * i, 3);
-                        }
-                        break;
+                    for (int i = 0; i < nSegmentVerts; i++) {
+                        x[axisInd] = Math.min(low[0] + (i * d) / nSegments, up[0] - 1);
+                        System.arraycopy(computeAtPoint(x[0], x[1], x[2]), 0, boxVerts, 3 * i, 3);
                     }
                     break;
                 }
+            }
             break;
         case 2:
+            for (int i = 0; i < dims.length; i++)
+            if (fixed[i]) {
+                axisInd = i;
+                break;
+            }
             if (coords == null)
                 for (int i = 0; i < 3; i++) {
                     boxVerts[i] = boxVerts[i + 3] = boxVerts[i + 6] = boxVerts[i + 9] = af[3][i];
@@ -450,72 +445,45 @@ public class CroppedRegularFieldOutline extends OpenBranchGroup
                     }
                 }
             else
-            switch (nDims) {
-            case 2:
-                d = up[0] - low[0];
-                // i0 axis edges
-                for (int i = 0; i < nSegmentVerts; i++) {
-                    int ii = Math.min(low[0] + (i * d) / nSegments, up[0] - 1);
-                    System.arraycopy(coords, getInd(low[1], ii),    boxVerts, 3 * i, 3);
-                    System.arraycopy(coords, getInd(up[1] - 1, ii), boxVerts, 3 * (nSegmentVerts + i), 3);
-                }
-                d = up[1] - low[1];
-                for (int i = 0; i < nSegmentVerts; i++) {
-                    int ii = Math.min(low[1] + (i * d) / nSegments, up[1] - 1);
-                    System.arraycopy(coords, getInd(ii, low[0]),    boxVerts, 3 * (2 * nSegmentVerts + i), 3);
-                    System.arraycopy(coords, getInd(ii, up[0] - 1), boxVerts, 3 * (3 * nSegmentVerts + i), 3);
-                }
-                break;
-            case 3:
-                switch (axisInd) {
-                case 0:
-                    d = up[2] - low[2];
-                    // i2 axis edges
-                    for (int i = 0; i < nSegmentVerts; i++) {
-                        int ii = Math.min(low[2] + (i * d) / nSegments, up[2] - 1);
-                        System.arraycopy(computeAtPoint(ii, low[1],    position[0]),    0, boxVerts, 3 * i,                3);
-                        System.arraycopy(computeAtPoint(ii, up[1] - 1, position[0]), 0, boxVerts, 3 * (nSegmentVerts + i), 3);
-                    }
-                    d = up[1] - low[1];
-                    for (int i = 0; i < nSegmentVerts; i++) {
-                        int ii = Math.min(low[1] + (i * d) / nSegments, up[1] - 1);
-                        System.arraycopy(computeAtPoint(low[2],    ii, position[0]), 0, boxVerts, 3 * (2 * nSegmentVerts + i), 3);
-                        System.arraycopy(computeAtPoint(up[2] - 1, ii, position[0]), 0, boxVerts, 3 * (3 * nSegmentVerts + i), 3);
-                    }
-                    break;
-                case 1:
-                    d = up[2] - low[2];
-                    // i0 axis edges
-                    for (int i = 0; i < nSegmentVerts; i++) {
-                        int ii = Math.min(low[2] + (i * d) / nSegments, up[2] - 1);
-                        System.arraycopy(computeAtPoint(ii, position[1], low[0]),    0, boxVerts, 3 * i,                   3);
-                        System.arraycopy(computeAtPoint(ii, position[1], up[0] - 1), 0, boxVerts, 3 * (nSegmentVerts + i), 3);
-                    }
-                    d = up[0] - low[0];
-                    for (int i = 0; i < nSegmentVerts; i++) {
-                        int ii = Math.min(low[0] + (i * d) / nSegments, up[0] - 1);
-                        System.arraycopy(computeAtPoint(low[2],    position[1], ii), 0, boxVerts, 3 * (2 * nSegmentVerts + i), 3);
-                        System.arraycopy(computeAtPoint(up[2] - 1, position[1], ii), 0, boxVerts, 3 * (3 * nSegmentVerts + i), 3);
-                    }
-                    break;
+                switch (nDims) {
                 case 2:
-                    d = up[1] - low[1];
+                    d = up[0] - low[0];
                     // i0 axis edges
                     for (int i = 0; i < nSegmentVerts; i++) {
-                        int ii = Math.min(low[1] + (i * d) / nSegments, up[1] - 1);
-                        System.arraycopy(computeAtPoint(position[2], ii, low[0]),    0, boxVerts, 3 * i,                   3);
-                        System.arraycopy(computeAtPoint(position[2], ii, up[0] - 1), 0, boxVerts, 3 * (nSegmentVerts + i), 3);
-                    }
-                    d = up[0] - low[0];
-                    for (int i = 0; i < nSegmentVerts; i++) {
                         int ii = Math.min(low[0] + (i * d) / nSegments, up[0] - 1);
-                        System.arraycopy(computeAtPoint(position[2], low[1],    ii), 0, boxVerts, 3 * (2 * nSegmentVerts + i), 3);
-                        System.arraycopy(computeAtPoint(position[2], up[1] - 1, ii), 0, boxVerts, 3 * (3 * nSegmentVerts + i), 3);
+                        System.arraycopy(coords, getInd(low[1], ii),    boxVerts, 3 * i, 3);
+                        System.arraycopy(coords, getInd(up[1] - 1, ii), boxVerts, 3 * (nSegmentVerts + i), 3);
+                    }
+                    d = up[1] - low[1];
+                    for (int i = 0; i < nSegmentVerts; i++) {
+                        int ii = Math.min(low[1] + (i * d) / nSegments, up[1] - 1);
+                        System.arraycopy(coords, getInd(ii, low[0]),    boxVerts, 3 * (2 * nSegmentVerts + i), 3);
+                        System.arraycopy(coords, getInd(ii, up[0] - 1), boxVerts, 3 * (3 * nSegmentVerts + i), 3);
+                    }
+                    break;
+                case 3:
+                    int ax1 = (axisInd + 1) % 3;
+                    int ax2 = (axisInd + 2) % 3;
+                    float[] x = new float[3];
+                    x[axisInd] = position[axisInd];
+                    d = up[ax1] - low[ax1];
+                    for (int i = 0; i < nSegmentVerts; i++) {
+                        x[ax1] = Math.min(low[ax1] + (i * d) / nSegments, up[ax1] - 1);
+                        x[ax2] = low[ax2];
+                        System.arraycopy(computeAtPoint(x[0], x[1], x[2]), 0, boxVerts, 3 * i,                      3);
+                        x[ax2] = up[ax2] - 1;
+                        System.arraycopy(computeAtPoint(x[0], x[1], x[2]), 0, boxVerts, 3 * (nSegmentVerts + i),    3);
+                    }
+                    d = up[ax2] - low[ax2];
+                    for (int i = 0; i < nSegmentVerts; i++) {
+                        x[ax2] = Math.min(low[ax2] + (i * d) / nSegments, up[ax2] - 1);
+                        x[ax1] = low[ax1];
+                        System.arraycopy(computeAtPoint(x[0], x[1], x[2]), 0, boxVerts, 3 * (2 * nSegmentVerts + i), 3);
+                        x[ax1] = up[ax1] - 1;
+                        System.arraycopy(computeAtPoint(x[0], x[1], x[2]), 0, boxVerts, 3 * (3 * nSegmentVerts + i), 3);
                     }
                     break;
                 }
-                break;
-            }
             break;
         case 3:
             if (coords == null)
@@ -530,30 +498,24 @@ public class CroppedRegularFieldOutline extends OpenBranchGroup
                     boxVerts[i + 21] = af[3][i] + (up[0] - 1) * af[0][i] + (up[1] - 1) * af[1][i] + (up[2] - 1) * af[2][i];
                 }
             else {
-                d = up[0] - low[0];
-                // i0 axis edges
-                for (int i = 0; i < nSegmentVerts; i++) {
-                    int ii = Math.min(low[0] + (i * d) / nSegments, up[0] - 1);
-                    System.arraycopy(coords, getInd(low[2],    low[1],    ii), boxVerts, 3 * i,                       3);
-                    System.arraycopy(coords, getInd(low[2],    up[1] - 1, ii), boxVerts, 3 * (nSegmentVerts + i),     3);
-                    System.arraycopy(coords, getInd(up[2] - 1, low[1],    ii), boxVerts, 3 * (2 * nSegmentVerts + i), 3);
-                    System.arraycopy(coords, getInd(up[2] - 1, up[1] - 1, ii), boxVerts, 3 * (3 * nSegmentVerts + i), 3);
-                }
-                d = up[1] - low[1];
-                for (int i = 0; i < nSegmentVerts; i++) {
-                    int ii = Math.min(low[1] + (i * d) / nSegments, up[1] - 1);
-                    System.arraycopy(coords, getInd(low[2],    ii, low[0]),    boxVerts, 3 * (4 * nSegmentVerts + i), 3);
-                    System.arraycopy(coords, getInd(low[2],    ii, up[0] - 1), boxVerts, 3 * (5 * nSegmentVerts + i), 3);
-                    System.arraycopy(coords, getInd(up[2] - 1, ii, low[0]),    boxVerts, 3 * (6 * nSegmentVerts + i), 3);
-                    System.arraycopy(coords, getInd(up[2] - 1, ii, up[0] - 1), boxVerts, 3 * (7 * nSegmentVerts + i), 3);
-                }
-                d = up[2] - low[2];
-                for (int i = 0; i < nSegmentVerts; i++) {
-                    int ii = Math.min(low[2] + (i * d) / nSegments, up[2] - 1);
-                    System.arraycopy(coords, getInd(ii, low[1], low[0]),       boxVerts,  3 * (8 * nSegmentVerts + i), 3);
-                    System.arraycopy(coords, getInd(ii, low[1], up[0] - 1),    boxVerts,  3 * (9 * nSegmentVerts + i), 3);
-                    System.arraycopy(coords, getInd(ii, up[1] - 1, low[0]),    boxVerts, 3 * (10 * nSegmentVerts + i), 3);
-                    System.arraycopy(coords, getInd(ii, up[1] - 1, up[0] - 1), boxVerts, 3 * (11 * nSegmentVerts + i), 3);
+                float[] x = new float[3];
+                for (int ax = 0; ax < 3; ax++) {
+                    int ax1 = (ax + 1) % 3;
+                    int ax2 = (ax + 2) % 3;
+                    float dx = (up[ax] - low[ax]) / (float)nSegments;
+                    for (int i = 0, l = 4 * ax * nSegmentVerts; i < nSegmentVerts; i++, l++) {
+                        x[ax]  = Math.min(low[ax] + i * dx, up[ax] - 1);
+                        x[ax1] = low[ax1];
+                        x[ax2] = low[ax2];
+                        System.arraycopy(computeAtPoint(x[0], x[1], x[2]), 0, boxVerts, 3 * l, 3);
+                        x[ax2] = up[ax2] - 1;
+                        System.arraycopy(computeAtPoint(x[0], x[1], x[2]), 0, boxVerts, 3 * (nSegmentVerts + l), 3);
+                        x[ax1] = up[ax1] - 1;
+                        x[ax2] = low[ax2];
+                        System.arraycopy(computeAtPoint(x[0], x[1], x[2]), 0, boxVerts, 3 * (2 * nSegmentVerts + l), 3);
+                        x[ax2] = up[ax2] - 1;
+                        System.arraycopy(computeAtPoint(x[0], x[1], x[2]), 0, boxVerts, 3 * (3 * nSegmentVerts + l), 3);
+                    }
                 }
             }
             break;
@@ -572,66 +534,65 @@ public class CroppedRegularFieldOutline extends OpenBranchGroup
         }
         int[] cInd = null;
         switch (nSubsetDims) {
-            case 0:
-                boxVerts = new float[18];
-                    box = new IndexedLineStripArray(3, GeometryArray.COORDINATES, 6, new int[]{2, 2, 2});
-                    cInd = new int[]{0, 1, 2, 3, 4, 5};
-            case 1:
-                if (coords == null) {
-                    boxVerts = new float[6];
-                    box = new IndexedLineStripArray(1, GeometryArray.COORDINATES, 8, new int[]{2});
-                    cInd = new int[]{0, 1};
-                } else {
-                    boxVerts = new float[3 * nSegmentVerts];
-                    box = new IndexedLineStripArray(nSegmentVerts,
-                            GeometryArray.COORDINATES,
-                            nSegmentVerts,
-                            new int[]{nSegmentVerts});
-                    cInd = new int[nSegmentVerts];
-                    for (int i = 0; i < cInd.length; i++)
-                        cInd[i] = i;
-                }
+        case 0:
+            boxVerts = new float[18];
+            box = new IndexedLineStripArray(6, GeometryArray.COORDINATES, 6, new int[]{2, 2, 2});
+            cInd = new int[]{0, 1, 2, 3, 4, 5};
+            break;
+        case 1:
+            if (coords == null) {
+                boxVerts = new float[6];
+                box = new IndexedLineStripArray(2, GeometryArray.COORDINATES, 2, new int[]{2});
+                cInd = new int[]{0, 1};
+            } else {
+                boxVerts = new float[3 * nSegmentVerts];
+                box = new IndexedLineStripArray(nSegmentVerts,
+                        GeometryArray.COORDINATES,
+                        nSegmentVerts,
+                        new int[]{nSegmentVerts});
+                cInd = new int[nSegmentVerts];
+                for (int i = 0; i < cInd.length; i++)
+                    cInd[i] = i;
+            }
+            break;
+        case 2:
+            if (coords == null) {
+                boxVerts = new float[12];
+                box = new IndexedLineStripArray(4, GeometryArray.COORDINATES, 8, new int[]{2, 2, 2, 2});
+                cInd = new int[]{0, 1, 2, 3, 0, 2, 1, 3};
+            } else {
+                boxVerts = new float[12 * nSegmentVerts];
+                box = new IndexedLineStripArray(4 * nSegmentVerts,
+                        GeometryArray.COORDINATES,
+                        4 * nSegmentVerts,
+                        new int[]{
+                            nSegmentVerts, nSegmentVerts, nSegmentVerts, nSegmentVerts
+                        });
+                cInd = new int[4 * nSegmentVerts];
+                for (int i = 0; i < cInd.length; i++)
+                    cInd[i] = i;
+            }
+            break;
+        case 3:
+            if (coords == null) {
+                boxVerts = new float[24];
+                box = new IndexedLineStripArray(8, GeometryArray.COORDINATES, 24, new int[]{2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2});
+                cInd = new int[]{0, 1, 2, 3, 4, 5, 6, 7, 0, 2, 1, 3, 4, 6, 5, 7, 0, 4, 1, 5, 2, 6, 3, 7};
+            } else {
+                boxVerts = new float[36 * nSegmentVerts];
+                box = new IndexedLineStripArray(12 * nSegmentVerts,
+                        GeometryArray.COORDINATES,
+                        12 * nSegmentVerts,
+                        new int[]{
+                            nSegmentVerts, nSegmentVerts, nSegmentVerts, nSegmentVerts,
+                            nSegmentVerts, nSegmentVerts, nSegmentVerts, nSegmentVerts,
+                            nSegmentVerts, nSegmentVerts, nSegmentVerts, nSegmentVerts
+                        });
+                cInd = new int[12 * nSegmentVerts];
+                for (int i = 0; i < cInd.length; i++)
+                    cInd[i] = i;
+            }
                 break;
-            case 2:
-                if (coords == null) {
-                    boxVerts = new float[12];
-                    box = new IndexedLineStripArray(4, GeometryArray.COORDINATES, 8, new int[]{2, 2, 2, 2});
-
-                    cInd = new int[]{0, 1, 2, 3, 0, 2, 1, 3};
-                } else {
-                    boxVerts = new float[12 * nSegmentVerts];
-                    box = new IndexedLineStripArray(4 * nSegmentVerts,
-                            GeometryArray.COORDINATES,
-                            4 * nSegmentVerts,
-                            new int[]{
-                                nSegmentVerts, nSegmentVerts, nSegmentVerts, nSegmentVerts
-                            });
-                    cInd = new int[4 * nSegmentVerts];
-                    for (int i = 0; i < cInd.length; i++)
-                        cInd[i] = i;
-                }
-                break;
-            case 3:
-                if (coords == null) {
-                    boxVerts = new float[24];
-                    box = new IndexedLineStripArray(8, GeometryArray.COORDINATES, 24, new int[]{2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2});
-
-                    cInd = new int[]{0, 1, 2, 3, 4, 5, 6, 7, 0, 2, 1, 3, 4, 6, 5, 7, 0, 4, 1, 5, 2, 6, 3, 7};
-                } else {
-                    boxVerts = new float[36 * nSegmentVerts];
-                    box = new IndexedLineStripArray(12 * nSegmentVerts,
-                            GeometryArray.COORDINATES,
-                            12 * nSegmentVerts,
-                            new int[]{
-                                nSegmentVerts, nSegmentVerts, nSegmentVerts, nSegmentVerts,
-                                nSegmentVerts, nSegmentVerts, nSegmentVerts, nSegmentVerts,
-                                nSegmentVerts, nSegmentVerts, nSegmentVerts, nSegmentVerts
-                            });
-                    cInd = new int[12 * nSegmentVerts];
-                    for (int i = 0; i < cInd.length; i++)
-                        cInd[i] = i;
-                    break;
-                }
         }
         box.setCoordinateIndices(0, cInd);
         updateBoxCoords();
@@ -649,4 +610,10 @@ public class CroppedRegularFieldOutline extends OpenBranchGroup
         if (detach)
             postattach();
     }
+
+    public float[] getCenter()
+    {
+        return center;
+    }
+    
 }

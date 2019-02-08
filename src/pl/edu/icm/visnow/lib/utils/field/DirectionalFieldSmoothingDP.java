@@ -40,7 +40,6 @@ package pl.edu.icm.visnow.lib.utils.field;
 
 import pl.edu.icm.visnow.gui.events.FloatValueModificationEvent;
 import pl.edu.icm.visnow.gui.events.FloatValueModificationListener;
-import static org.apache.commons.math3.util.FastMath.*;
 
 /**
  *
@@ -50,18 +49,17 @@ import static org.apache.commons.math3.util.FastMath.*;
  */
 public class DirectionalFieldSmoothingDP implements Runnable
 {
-    private int[] dims;
-    private int[] outDims;
-    private int down = 1;
-    private double[] inData;
-    private double[] outData;
-    private double[] kernel;
-//    private double[] kernelPartialSums;
-    private double[] kernelDistribution;
+    private final int[] dims;
+    private final int[] outDims;
+    private final int down = 1;
+    private final double[] inData;
+    private final double[] outData;
+    private final double[] kernel;
+    private final double[] kernelDistribution;
+    private final int vlen;
     private int direction = 0;
     private int nThreads = 1;
     private int iThread = 0;
-    private int vlen;
     private double[] inSlice;
     private double[] outSlice;
 
@@ -71,9 +69,6 @@ public class DirectionalFieldSmoothingDP implements Runnable
         this.inData = this.outData = data;
         this.kernel = kernel;
         this.kernelDistribution = kernelDistribution;
-//        kernelPartialSums = new double[kernel.length];
-//        kernelPartialSums[0] = kernel[0];
-//        for (int i = 1; i < kernel.length; i++) kernelPartialSums[i] = kernelPartialSums[i - 1] + kernel[i];
         this.direction = direction;
         this.nThreads = nThreads;
         this.iThread = iThread;
@@ -103,11 +98,11 @@ public class DirectionalFieldSmoothingDP implements Runnable
             }
     }
 
+    @Override
     public void run()
     {
-        int start = 0;
         int nDims = dims.length;
-        int step = 1;
+        int start, step;
         int nSlices = 1;
 
         switch (direction) {

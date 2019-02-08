@@ -135,7 +135,6 @@ public class IndexSlice2D extends IndexSlice
     void addIndexCoords()
     {
         float[] indexCoords= new float[3 * nOutNodes];
-        indexCoords= new float[3 * nOutNodes];
         for (int i = 0, l = 0; i < outDims[1]; i++) 
             for (int j = 0; j < outDims[0]; j++, l += 3) 
                 switch (axis) {
@@ -164,7 +163,7 @@ public class IndexSlice2D extends IndexSlice
     public static RegularField slice(RegularField inField, IndexSliceParams params)
     {
         try {
-            return new IndexSlice2D(inField, params).slice(params.isAdjusting());
+            return (RegularField)(new IndexSlice2D(inField, params).slice(params.isAdjusting()));
         } catch (Exception e) {
             e.printStackTrace();
             return null;

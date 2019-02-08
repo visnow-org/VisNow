@@ -41,24 +41,17 @@ package pl.edu.icm.visnow.lib.utils.flowVisualizationUtils;
 
 import java.awt.BorderLayout;
 import java.awt.CardLayout;
-import java.awt.Color;
 import java.awt.Dimension;
-import java.awt.Font;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.GridLayout;
-import java.awt.Insets;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import javax.swing.BorderFactory;
 import javax.swing.ButtonGroup;
 import javax.swing.GroupLayout;
-import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JRadioButton;
-import javax.swing.JTabbedPane;
-import javax.swing.event.ChangeEvent;
-import javax.swing.event.ChangeListener;
 import pl.edu.icm.visnow.geometries.interactiveGlyphs.InteractiveGlyphGUI;
 import pl.edu.icm.visnow.lib.gui.FieldBasedUI.IndexSliceUI.IndexSliceGUI;
 import pl.edu.icm.visnow.lib.gui.FieldBasedUI.IndexSliceUI.IndexSliceParams;
@@ -75,9 +68,10 @@ import static pl.edu.icm.visnow.lib.utils.flowVisualizationUtils.SeedPointParams
 public class SeedPointsGUI extends javax.swing.JPanel
 {
     private SeedPointParams seedParams = new SeedPointParams();
-    private IndexSliceParams indexSliceParams = null;
     private int seedFieldType = -1;
     private int selectedFieldTrueDim = -1;
+    private IndexSliceGUI indexSubsetGUI = new IndexSliceGUI(IndexSliceParams.Type.WHOLE);
+    private IndexSliceParams indexSubsetParams;
     
     /**
      * Creates new form StreamlinesSeedPointsGUI
@@ -85,6 +79,7 @@ public class SeedPointsGUI extends javax.swing.JPanel
     public SeedPointsGUI()
     {
         initComponents();
+        indexSubsetPanel.add(indexSubsetGUI, BorderLayout.CENTER);
     }
 
     /**
@@ -102,62 +97,28 @@ public class SeedPointsGUI extends javax.swing.JPanel
         buttonGroup2 = new ButtonGroup();
         buttonGroup3 = new ButtonGroup();
         buttonGroup4 = new ButtonGroup();
-        buttonGroup5 = new ButtonGroup();
-        jPanel5 = new JPanel();
-        subsetUI = new SubsetUI();
-        subsetPane = new JTabbedPane();
-        geometryGUI = new JPanel();
-        geometricTypeSelectorPanel = new JPanel();
+        typePanel = new JPanel();
         pointButton = new JRadioButton();
-        lineSliceButton = new JRadioButton();
         wholeFieldButton = new JRadioButton();
+        lineButton = new JRadioButton();
+        lineSliceButton = new JRadioButton();
+        planeButton = new JRadioButton();
         planarSliceButton = new JRadioButton();
-        geometryControlPanel = new JPanel();
-        linearSliceControlPanel = new JPanel();
-        planarSliceControlPanel = new JPanel();
+        jPanel5 = new JPanel();
+        selectorPanel = new JPanel();
         nullPanel = new JPanel();
-        indexSliceGUI = new IndexSliceGUI();
-        jLabel1 = new JLabel();
+        planarSliceControlPanel = new JPanel();
+        linearSliceControlPanel = new JPanel();
+        indexSubsetPanel = new JPanel();
+        pointProbeControlPanel = new JPanel();
+        subsetUI = new SubsetUI();
 
-        setMinimumSize(new Dimension(200, 700));
-        setPreferredSize(new Dimension(281, 800));
+        setPreferredSize(new Dimension(281, 355));
         setRequestFocusEnabled(false);
         setLayout(new GridBagLayout());
 
-        GroupLayout jPanel5Layout = new GroupLayout(jPanel5);
-        jPanel5.setLayout(jPanel5Layout);
-        jPanel5Layout.setHorizontalGroup(jPanel5Layout.createParallelGroup(GroupLayout.Alignment.LEADING)
-            .addGap(0, 0, Short.MAX_VALUE)
-        );
-        jPanel5Layout.setVerticalGroup(jPanel5Layout.createParallelGroup(GroupLayout.Alignment.LEADING)
-            .addGap(0, 0, Short.MAX_VALUE)
-        );
-
-        gridBagConstraints = new GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 5;
-        gridBagConstraints.fill = GridBagConstraints.BOTH;
-        gridBagConstraints.weighty = 1.0;
-        add(jPanel5, gridBagConstraints);
-        gridBagConstraints = new GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 4;
-        gridBagConstraints.fill = GridBagConstraints.HORIZONTAL;
-        add(subsetUI, gridBagConstraints);
-
-        subsetPane.setFont(new Font("Dialog", 1, 14)); // NOI18N
-        subsetPane.addChangeListener(new ChangeListener()
-        {
-            public void stateChanged(ChangeEvent evt)
-            {
-                subsetPaneStateChanged(evt);
-            }
-        });
-
-        geometryGUI.setMinimumSize(new Dimension(200, 396));
-        geometryGUI.setLayout(new GridBagLayout());
-
-        geometricTypeSelectorPanel.setLayout(new GridLayout(2, 2));
+        typePanel.setBorder(BorderFactory.createEtchedBorder());
+        typePanel.setLayout(new GridLayout(0, 2));
 
         buttonGroup1.add(pointButton);
         pointButton.setText("point");
@@ -168,18 +129,7 @@ public class SeedPointsGUI extends javax.swing.JPanel
                 pointButtonActionPerformed(evt);
             }
         });
-        geometricTypeSelectorPanel.add(pointButton);
-
-        buttonGroup1.add(lineSliceButton);
-        lineSliceButton.setText("line probe");
-        lineSliceButton.addActionListener(new ActionListener()
-        {
-            public void actionPerformed(ActionEvent evt)
-            {
-                lineSliceButtonActionPerformed(evt);
-            }
-        });
-        geometricTypeSelectorPanel.add(lineSliceButton);
+        typePanel.add(pointButton);
 
         buttonGroup1.add(wholeFieldButton);
         wholeFieldButton.setSelected(true);
@@ -191,7 +141,40 @@ public class SeedPointsGUI extends javax.swing.JPanel
                 wholeFieldButtonActionPerformed(evt);
             }
         });
-        geometricTypeSelectorPanel.add(wholeFieldButton);
+        typePanel.add(wholeFieldButton);
+
+        buttonGroup1.add(lineButton);
+        lineButton.setText("line"); // NOI18N
+        lineButton.addActionListener(new ActionListener()
+        {
+            public void actionPerformed(ActionEvent evt)
+            {
+                lineButtonActionPerformed(evt);
+            }
+        });
+        typePanel.add(lineButton);
+
+        buttonGroup1.add(lineSliceButton);
+        lineSliceButton.setText("line probe");
+        lineSliceButton.addActionListener(new ActionListener()
+        {
+            public void actionPerformed(ActionEvent evt)
+            {
+                lineSliceButtonActionPerformed(evt);
+            }
+        });
+        typePanel.add(lineSliceButton);
+
+        buttonGroup1.add(planeButton);
+        planeButton.setText("plane"); // NOI18N
+        planeButton.addActionListener(new ActionListener()
+        {
+            public void actionPerformed(ActionEvent evt)
+            {
+                planeButtonActionPerformed(evt);
+            }
+        });
+        typePanel.add(planeButton);
 
         buttonGroup1.add(planarSliceButton);
         planarSliceButton.setText("planar slice");
@@ -202,96 +185,116 @@ public class SeedPointsGUI extends javax.swing.JPanel
                 planarSliceButtonActionPerformed(evt);
             }
         });
-        geometricTypeSelectorPanel.add(planarSliceButton);
-
-        gridBagConstraints = new GridBagConstraints();
-        gridBagConstraints.fill = GridBagConstraints.HORIZONTAL;
-        geometryGUI.add(geometricTypeSelectorPanel, gridBagConstraints);
-
-        geometryControlPanel.setLayout(new CardLayout());
-
-        linearSliceControlPanel.setLayout(new BorderLayout());
-        geometryControlPanel.add(linearSliceControlPanel, "linear slice card");
-
-        planarSliceControlPanel.setMinimumSize(new Dimension(200, 500));
-        planarSliceControlPanel.setOpaque(false);
-        planarSliceControlPanel.setPreferredSize(new Dimension(200, 600));
-        planarSliceControlPanel.setVerifyInputWhenFocusTarget(false);
-        planarSliceControlPanel.setLayout(new BorderLayout());
-        geometryControlPanel.add(planarSliceControlPanel, "planar slice card");
-
-        nullPanel.setVerifyInputWhenFocusTarget(false);
-
-        GroupLayout nullPanelLayout = new GroupLayout(nullPanel);
-        nullPanel.setLayout(nullPanelLayout);
-        nullPanelLayout.setHorizontalGroup(nullPanelLayout.createParallelGroup(GroupLayout.Alignment.LEADING)
-            .addGap(0, 0, Short.MAX_VALUE)
-        );
-        nullPanelLayout.setVerticalGroup(nullPanelLayout.createParallelGroup(GroupLayout.Alignment.LEADING)
-            .addGap(0, 340, Short.MAX_VALUE)
-        );
-
-        geometryControlPanel.add(nullPanel, "null card");
+        typePanel.add(planarSliceButton);
 
         gridBagConstraints = new GridBagConstraints();
         gridBagConstraints.gridx = 0;
         gridBagConstraints.gridy = 1;
         gridBagConstraints.fill = GridBagConstraints.BOTH;
         gridBagConstraints.weightx = 1.0;
+        add(typePanel, gridBagConstraints);
+
+        GroupLayout jPanel5Layout = new GroupLayout(jPanel5);
+        jPanel5.setLayout(jPanel5Layout);
+        jPanel5Layout.setHorizontalGroup(jPanel5Layout.createParallelGroup(GroupLayout.Alignment.LEADING)
+            .addGap(0, 325, Short.MAX_VALUE)
+        );
+        jPanel5Layout.setVerticalGroup(jPanel5Layout.createParallelGroup(GroupLayout.Alignment.LEADING)
+            .addGap(0, 768, Short.MAX_VALUE)
+        );
+
+        gridBagConstraints = new GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 4;
+        gridBagConstraints.fill = GridBagConstraints.BOTH;
         gridBagConstraints.weighty = 1.0;
-        geometryGUI.add(geometryControlPanel, gridBagConstraints);
+        add(jPanel5, gridBagConstraints);
 
-        subsetPane.addTab("geometry", geometryGUI);
-        subsetPane.addTab("indices", indexSliceGUI);
+        selectorPanel.setBorder(BorderFactory.createEtchedBorder());
+        selectorPanel.setMinimumSize(new Dimension(187, 400));
+        selectorPanel.setOpaque(false);
+        selectorPanel.setPreferredSize(new Dimension(200, 610));
+        selectorPanel.setRequestFocusEnabled(false);
+        selectorPanel.setLayout(new CardLayout());
+
+        nullPanel.setVerifyInputWhenFocusTarget(false);
+
+        GroupLayout nullPanelLayout = new GroupLayout(nullPanel);
+        nullPanel.setLayout(nullPanelLayout);
+        nullPanelLayout.setHorizontalGroup(nullPanelLayout.createParallelGroup(GroupLayout.Alignment.LEADING)
+            .addGap(0, 196, Short.MAX_VALUE)
+        );
+        nullPanelLayout.setVerticalGroup(nullPanelLayout.createParallelGroup(GroupLayout.Alignment.LEADING)
+            .addGap(0, 606, Short.MAX_VALUE)
+        );
+
+        selectorPanel.add(nullPanel, "null card");
+
+        planarSliceControlPanel.setMinimumSize(new Dimension(200, 500));
+        planarSliceControlPanel.setOpaque(false);
+        planarSliceControlPanel.setPreferredSize(new Dimension(200, 600));
+        planarSliceControlPanel.setVerifyInputWhenFocusTarget(false);
+        planarSliceControlPanel.setLayout(new BorderLayout());
+        selectorPanel.add(planarSliceControlPanel, "planar slice card");
+
+        linearSliceControlPanel.setLayout(new BorderLayout());
+        selectorPanel.add(linearSliceControlPanel, "linear slice card");
+
+        indexSubsetPanel.setLayout(new BorderLayout());
+        selectorPanel.add(indexSubsetPanel, "index subset panel");
+
+        pointProbeControlPanel.setLayout(new BorderLayout());
+        selectorPanel.add(pointProbeControlPanel, "point probe card");
 
         gridBagConstraints = new GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 1;
-        gridBagConstraints.fill = GridBagConstraints.HORIZONTAL;
+        gridBagConstraints.gridy = 2;
+        gridBagConstraints.fill = GridBagConstraints.BOTH;
         gridBagConstraints.weightx = 1.0;
-        add(subsetPane, gridBagConstraints);
-        subsetPane.getAccessibleContext().setAccessibleName("geometry");
-
-        jLabel1.setFont(new Font("Dialog", 1, 14)); // NOI18N
-        jLabel1.setText("start points defined by");
+        add(selectorPanel, gridBagConstraints);
         gridBagConstraints = new GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 0;
-        gridBagConstraints.insets = new Insets(6, 6, 6, 6);
-        add(jLabel1, gridBagConstraints);
+        gridBagConstraints.gridy = 3;
+        gridBagConstraints.fill = GridBagConstraints.HORIZONTAL;
+        add(subsetUI, gridBagConstraints);
     }// </editor-fold>//GEN-END:initComponents
 
-    private void planarSliceButtonActionPerformed(ActionEvent evt)//GEN-FIRST:event_planarSliceButtonActionPerformed
-    {//GEN-HEADEREND:event_planarSliceButtonActionPerformed
-        geometricSeedTypeChanged();
-    }//GEN-LAST:event_planarSliceButtonActionPerformed
+    private void lineButtonActionPerformed(ActionEvent evt)//GEN-FIRST:event_lineButtonActionPerformed
+    {//GEN-HEADEREND:event_lineButtonActionPerformed
+        seedTypeChanged();
+    }//GEN-LAST:event_lineButtonActionPerformed
+
+    private void planeButtonActionPerformed(ActionEvent evt)//GEN-FIRST:event_planeButtonActionPerformed
+    {//GEN-HEADEREND:event_planeButtonActionPerformed
+        seedTypeChanged();
+    }//GEN-LAST:event_planeButtonActionPerformed
 
     private void wholeFieldButtonActionPerformed(ActionEvent evt)//GEN-FIRST:event_wholeFieldButtonActionPerformed
     {//GEN-HEADEREND:event_wholeFieldButtonActionPerformed
-        geometricSeedTypeChanged();
+        seedTypeChanged();   
     }//GEN-LAST:event_wholeFieldButtonActionPerformed
 
-    private void lineSliceButtonActionPerformed(ActionEvent evt)//GEN-FIRST:event_lineSliceButtonActionPerformed
-    {//GEN-HEADEREND:event_lineSliceButtonActionPerformed
-        geometricSeedTypeChanged();
+    private void planarSliceButtonActionPerformed(ActionEvent evt)//GEN-FIRST:event_planarSliceButtonActionPerformed
+    {//GEN-HEADEREND:event_planarSliceButtonActionPerformed
+        seedTypeChanged();
+    }//GEN-LAST:event_planarSliceButtonActionPerformed
+
+    private void lineSliceButtonActionPerformed(ActionEvent evt) {//GEN-FIRST:event_lineSliceButtonActionPerformed
+        seedTypeChanged();
     }//GEN-LAST:event_lineSliceButtonActionPerformed
 
     private void pointButtonActionPerformed(ActionEvent evt)//GEN-FIRST:event_pointButtonActionPerformed
     {//GEN-HEADEREND:event_pointButtonActionPerformed
-        geometricSeedTypeChanged();
+        seedTypeChanged();
     }//GEN-LAST:event_pointButtonActionPerformed
-
-    private void subsetPaneStateChanged(ChangeEvent evt)//GEN-FIRST:event_subsetPaneStateChanged
-    {//GEN-HEADEREND:event_subsetPaneStateChanged
-        int selIndex = subsetPane.getSelectedIndex();
-    }//GEN-LAST:event_subsetPaneStateChanged
 
     public void setSeedParams(SeedPointParams seedParams)
     {
         this.seedParams = seedParams;
         seedParams.setGui(this);
         subsetUI.setParams(seedParams.getSubsetParams());
-        indexSliceGUI.setParams(seedParams.getIndexSliceParams());
+        indexSubsetParams = seedParams.getIndexSliceParams();
+        indexSubsetGUI.setParams(indexSubsetParams);
         updateFromParams();
     }
 
@@ -304,49 +307,105 @@ public class SeedPointsGUI extends javax.swing.JPanel
     {
         linearSliceControlPanel.add(linearSliceGUI);
     }
-    
+
+    public void setPointProbeGUI(InteractiveGlyphGUI pointProbeGUI)
+    {
+        pointProbeControlPanel.add(pointProbeGUI);
+    }
+
     private void selectorPanelUpdate()
     {
         int typePanelHeight = 88;
-        indexSliceGUI.setVisible(seedFieldType > 0);
+        typePanel.removeAll();
+        switch (seedFieldType) {
+        case -1:
+            this.setVisible(false);
+            return;
+        case 0:
+            typePanelHeight = 68;
+            typePanel.setLayout(new GridLayout(2, 2));
+            typePanel.add(pointButton);
+            typePanel.add(wholeFieldButton);
+            typePanel.add(lineSliceButton);
+            if (selectedFieldTrueDim > 2)
+                typePanel.add(planarSliceButton);
+            this.setVisible(true);
+            break;
+        case 1:
+            break;
+        case 2:
+            typePanelHeight = 68;
+            typePanel.setLayout(new GridLayout(2, 2));
+            typePanel.add(pointButton);
+            typePanel.add(wholeFieldButton);
+            typePanel.add(lineButton);
+            typePanel.add(lineSliceButton);
+            this.setVisible(true);
+            break;
+        case 3:
+            typePanelHeight = 88;
+            typePanel.setLayout(new GridLayout(3, 2));
+            typePanel.add(pointButton);
+            typePanel.add(wholeFieldButton);
+            typePanel.add(lineButton);
+            typePanel.add(lineSliceButton);
+            typePanel.add(planeButton);
+            typePanel.add(planarSliceButton);
+            this.setVisible(true);
+            break;
+        }
+        if (seedFieldType > 0) {
+            int[] dims = seedParams.seedFieldDims();
+            lineButton.setSelected(seedParams.getSelectionType() == SeedPointsSelection.LINE_SLICE);
+            planeButton.setSelected(seedParams.getSelectionType() == SeedPointsSelection.PLANE_SLICE);
+        }
         planarSliceButton.setVisible(selectedFieldTrueDim > 2);
         wholeFieldButton.setSelected(seedParams.getSelectionType() == SeedPointsSelection.WHOLE);
-        CardLayout cl = (CardLayout)geometryControlPanel.getLayout();
+        CardLayout cl = (CardLayout)selectorPanel.getLayout();
         int selPanelHeight = 10;
         switch (seedParams.getSelectionType()) {
         case POINT:
             if (seedFieldType > 0) {
-                cl.show(geometryControlPanel, "index slice card");
+                cl.show(selectorPanel, "index subset panel");
                 selPanelHeight = 260;
             }
             else {
-                cl.show(geometryControlPanel, "point card");
-                selPanelHeight =  195;
+                cl.show(selectorPanel, "point probe card");
+                selPanelHeight = 340;
             }
             break;
         case LINE_SLICE:
         case PLANE_SLICE:
-            cl.show(geometryControlPanel, "index slice card");
+            cl.show(selectorPanel, "index subset panel");
             selPanelHeight = 260;
             break;
         case PLANAR_SLICE:
-            cl.show(geometryControlPanel, "planar slice card");
+            cl.show(selectorPanel, "planar slice card");
             selPanelHeight =  430;
             break;
         case LINEAR_SLICE:
-            cl.show(geometryControlPanel, "linear slice card");
+            cl.show(selectorPanel, "linear slice card");
             selPanelHeight = 340;
             break;
         case WHOLE:
-            cl.show(geometryControlPanel, "null card");
-            selPanelHeight = 10;
+            if (seedFieldType > 0) {
+                cl.show(selectorPanel, "index subset panel");
+                selPanelHeight = 260;
+            }
+            else {
+                cl.show(selectorPanel, "null card");
+                selPanelHeight = 10;
+            }
             break;
         }
         Dimension size = new Dimension(180, selPanelHeight);
-        geometryControlPanel.setMinimumSize(size);
-        geometryControlPanel.setMaximumSize(size);
-        geometryControlPanel.setPreferredSize(size);
+        selectorPanel.setMinimumSize(size);
+        selectorPanel.setMaximumSize(size);
+        selectorPanel.setPreferredSize(size);
         size = new Dimension(180, typePanelHeight);
+        typePanel.setMinimumSize(size);
+        typePanel.setMaximumSize(size);
+        typePanel.setPreferredSize(size);
         
         Dimension panelSize = new Dimension(180, selPanelHeight + 150);
         setMinimumSize(panelSize);
@@ -364,30 +423,50 @@ public class SeedPointsGUI extends javax.swing.JPanel
     }
     
     
-    private void geometricSeedTypeChanged()
+    private void seedTypeChanged()
     {
-        CardLayout cl = (CardLayout)geometryControlPanel.getLayout();
+        CardLayout cl = (CardLayout)selectorPanel.getLayout();
         if (seedParams != null) {
             seedParams.setActive(false);
+            indexSubsetParams.setActive(false);
             if (pointButton.isSelected()) {
+                if (seedFieldType < 0 )
+                    cl.show(selectorPanel, "point probe card");
+                else {
+                    indexSubsetParams.setType(IndexSliceParams.Type.POINT);
+                    cl.show(selectorPanel, "index subset panel");
+                }
                 seedParams.setSeedPointsType(POINT);
-                indexSliceParams.setType(IndexSliceParams.Type.POINT);
-                cl.show(geometryControlPanel, seedFieldType > 0 ? "index slice card" : "point card");
+            }
+            if (lineButton.isSelected() && lineButton.isEnabled()) {
+                cl.show(selectorPanel, "index subset panel");
+                seedParams.setSeedPointsType(LINE_SLICE);
+                indexSubsetParams.setType(IndexSliceParams.Type.LINE);
+            }
+            else if (planeButton.isSelected() && planeButton.isEnabled()) {
+                cl.show(selectorPanel, "index subset panel");
+                seedParams.setSeedPointsType(PLANE_SLICE);
+                indexSubsetParams.setType(IndexSliceParams.Type.PLANE);
             }
             else if (wholeFieldButton.isSelected()) {
+                if (seedFieldType < 0 )
+                    cl.show(selectorPanel, "null card");
+                else 
+                    cl.show(selectorPanel, "index subset panel");
                 seedParams.setSeedPointsType(WHOLE);
-                indexSliceParams.setType(IndexSliceParams.Type.WHOLE);
-                cl.show(geometryControlPanel, "null card");
             }
             else if (planarSliceButton.isSelected()) {
+                cl.show(selectorPanel, "planar slice card");
                 seedParams.setSeedPointsType(PLANAR_SLICE);
-                cl.show(geometryControlPanel, "planar slice card");
             }
             else if (lineSliceButton.isSelected()) {
+                cl.show(selectorPanel, "linear slice card");
                 seedParams.setSeedPointsType(LINEAR_SLICE);
-                cl.show(geometryControlPanel, "linear slice card");
+                indexSubsetParams.setType(IndexSliceParams.Type.WHOLE);
             }
+            indexSubsetGUI.updateAxesButtons(seedParams.getSelectionType());
             seedParams.setActive(true);
+            indexSubsetParams.setActive(true);
             updateFromParams();
         }
     }
@@ -403,33 +482,26 @@ public class SeedPointsGUI extends javax.swing.JPanel
         return subsetUI;
     }
 
-    public IndexSliceGUI getIndexSliceGUI()
-    {
-        return indexSliceGUI;
-    }
-    
-    
     
     // Variables declaration - do not modify//GEN-BEGIN:variables
     protected ButtonGroup buttonGroup1;
     protected ButtonGroup buttonGroup2;
     protected ButtonGroup buttonGroup3;
     protected ButtonGroup buttonGroup4;
-    protected ButtonGroup buttonGroup5;
-    protected JPanel geometricTypeSelectorPanel;
-    protected JPanel geometryControlPanel;
-    protected JPanel geometryGUI;
-    protected IndexSliceGUI indexSliceGUI;
-    protected JLabel jLabel1;
+    protected JPanel indexSubsetPanel;
     protected JPanel jPanel5;
+    protected JRadioButton lineButton;
     protected JRadioButton lineSliceButton;
     protected JPanel linearSliceControlPanel;
     protected JPanel nullPanel;
     protected JRadioButton planarSliceButton;
     protected JPanel planarSliceControlPanel;
+    protected JRadioButton planeButton;
     protected JRadioButton pointButton;
-    protected JTabbedPane subsetPane;
+    protected JPanel pointProbeControlPanel;
+    protected JPanel selectorPanel;
     protected SubsetUI subsetUI;
+    protected JPanel typePanel;
     protected JRadioButton wholeFieldButton;
     // End of variables declaration//GEN-END:variables
  

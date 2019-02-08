@@ -115,6 +115,7 @@
         <core package="pl.edu.icm.visnow.lib.basic.mappers.Trajectories"/>
         <core package="pl.edu.icm.visnow.lib.basic.mappers.ParallelCoordinates"/>
         <core package="pl.edu.icm.visnow.lib.basic.mappers.LineProbe"/>
+        <core package="pl.edu.icm.visnow.lib.basic.mappers.PointProbe"/>
     </folder>
     <folder name="2D field mappers" autohelpfile="pl.edu.icm.visnow.lib.basic.mappers.help_folder_2d.html" autosort="yes">
         <core package="pl.edu.icm.visnow.lib.basic.mappers.Axes3D"/>
@@ -155,6 +156,7 @@
         <core package="pl.edu.icm.visnow.lib.basic.mappers.Skeletonizer"/>
     </folder>
 </library>
+
 
 
 

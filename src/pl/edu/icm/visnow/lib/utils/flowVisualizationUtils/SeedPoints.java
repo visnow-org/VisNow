@@ -63,10 +63,12 @@ import pl.edu.icm.visnow.lib.gui.FieldBasedUI.IndexSliceUI.IndexSliceParams;
 import pl.edu.icm.visnow.lib.gui.FieldBasedUI.SubsetGUI.SubsetParams;
 import pl.edu.icm.visnow.lib.utils.field.IndexSlice1D;
 import pl.edu.icm.visnow.lib.utils.field.IndexSlice2D;
+import pl.edu.icm.visnow.lib.utils.field.IndexSliceCodim0;
 import pl.edu.icm.visnow.lib.utils.field.subset.FieldSample;
 import static pl.edu.icm.visnow.lib.utils.flowVisualizationUtils.SeedPointParams.SeedPointsSelection.*;
 import static pl.edu.icm.visnow.lib.utils.interpolation.SubsetGeometryComponents.*;
 import pl.edu.icm.visnow.lib.utils.lineProbe.BasicLineProbe;
+import pl.edu.icm.visnow.lib.utils.pointProbe.GeometricPointProbe;
 import pl.edu.icm.visnow.lib.utils.slicing.BasicPlanarSlice;
 
 /**
@@ -141,6 +143,7 @@ public class SeedPoints
     protected SeedPointsGUI gui;
     protected BasicPlanarSlice simplePlanarSlice;
     protected BasicLineProbe simpleLineProbe;
+    protected GeometricPointProbe simplePointProbe;
     protected long[] seedIndices;
     protected float[] currentSeedCoords;
     protected float[] rawSeedCoords;
@@ -180,11 +183,10 @@ public class SeedPoints
             public void stateChanged(ChangeEvent e)
             {
                 if (currentRawSeedField instanceof RegularField) {
-                    final float[] pos = indexSliceParams.getPosition();
-                    final int[] low   = indexSliceParams.getLow();
-                    final int[] up    = indexSliceParams.getUp();
-                    boolean[] fix     = new boolean[3];
-                    outline.setPosition(pos, fix, low, up);
+                    outline.setPosition(indexSliceParams.getPosition(), 
+                                        indexSliceParams.getFixed(),
+                                        indexSliceParams.getLow(),
+                                        indexSliceParams.getUp());
                     updateRegularSelection();
                     sampleSeedField();
                 }
@@ -228,6 +230,18 @@ public class SeedPoints
                 }
             }
         });
+        simplePointProbe = new GeometricPointProbe();
+        simplePointProbe.addChangeListener(new ChangeListener()
+        {
+            @Override
+            public void stateChanged(ChangeEvent e)
+            {
+                if (params.getSelectionType() == POINT && simplePointProbe.getSliceField() != null)
+                    seedField = irregularSeedField = simplePointProbe.getSliceField();
+                nNodes = 1;
+            }
+        });
+        
         params.addParameterChangelistener(new ParameterChangeListener()
         {
             @Override
@@ -237,6 +251,12 @@ public class SeedPoints
                 case SeedPointParams.TYPE:
                     seedPointsGroup.removeAllChildren();
                     switch (params.getSelectionType()) {
+                        case POINT:
+                            if (inField instanceof RegularField)
+                                seedPointsGroup.addChild(outline);
+                            else
+                                seedPointsGroup.addChild(simplePointProbe.getGlyph());
+                            break;
                         case PLANAR_SLICE:
                             seedPointsGroup.addChild(simplePlanarSlice.getGlyph());
                             break;
@@ -274,6 +294,7 @@ public class SeedPoints
         simplePlanarSlice.getGlyphGUI().updateWidgetVisibility();
         gui.setPlanarSliceGUI(simplePlanarSlice.getGlyphGUI());
         gui.setLinearSliceGUI(simpleLineProbe.getGlyphGUI());
+        gui.setPointProbeGUI(simplePointProbe.getGlyphGUI());
     }
     
     public void setInField(Field inField)
@@ -309,6 +330,7 @@ public class SeedPoints
         if (currentRawSeedField.getTrueNSpace() > 2)
             simplePlanarSlice.setInData(currentRawSeedField, dataMappingParams);
         simpleLineProbe.setInData(currentRawSeedField, dataMappingParams);
+        simplePointProbe.setInData(currentRawSeedField, dataMappingParams);
         params.setSeedPointsType(WHOLE);
         if (gui != null) 
             gui.updateFromParams();
@@ -334,7 +356,7 @@ public class SeedPoints
     private IrregularField createPointSeedField(float[] position)
     {
         IrregularField pointSeedField = new IrregularField(1);
-        pointSeedField.addComponent(DataArray.create(ArrayUtils.clone(position), 3, NODE_INDICES));
+        pointSeedField.addComponent(DataArray.create(ArrayUtils.clone(position), 3, INDEX_COORDS));
         float[] coords = new float[3];
         if (!regularCurrentRawSeedField.hasCoords()) {
             System.arraycopy(regularCurrentRawSeedField.getAffine()[3], 0, coords, 0, 3);
@@ -361,33 +383,27 @@ public class SeedPoints
         regularUnsampledSeedField   = null;
         irregularUnsampledSeedField = null;
         unsampledSeedDims = null;
-        RegularField tmpField = null;
-        indexSliceParams.setActive(false);
+        params.setActive(false);
         if (currentRawSeedField instanceof RegularField) {
             switch (params.getSelectionType()) {
             case PLANE_SLICE:
-                indexSliceParams.setType(IndexSliceParams.Type.PLANE);
                 unsampledSeedField = regularUnsampledSeedField = IndexSlice2D.slice(regularCurrentRawSeedField, indexSliceParams);
+                break;
             case LINE_SLICE:
-                indexSliceParams.setType(IndexSliceParams.Type.LINE);
                 unsampledSeedField = regularUnsampledSeedField = IndexSlice1D.slice(regularCurrentRawSeedField, indexSliceParams);
                 break;
             case WHOLE:
-                indexSliceParams.setType(IndexSliceParams.Type.WHOLE);
-                unsampledSeedField = regularUnsampledSeedField = regularCurrentRawSeedField.cloneShallow(); 
+                unsampledSeedField = regularUnsampledSeedField = IndexSliceCodim0.slice(regularCurrentRawSeedField, indexSliceParams);
                 break;
             case POINT:
                 unsampledSeedField = irregularUnsampledSeedField = createPointSeedField(indexSliceParams.getPosition());
                 break;
             }
         }
-        indexSliceParams.setActive(true);
-        if (tmpField == null) 
-            return;
-        
+        params.setActive(true);
         if (unsampledSeedField.getComponent(INDEX_COORDS) == null)
-            unsampledSeedField.addComponent(computeIndexCoords((RegularField)tmpField));
-        DataArray indexCoords = regularUnsampledSeedField.getComponent(INDEX_COORDS);
+            unsampledSeedField.addComponent(computeIndexCoords(regularUnsampledSeedField));
+        DataArray indexCoords = unsampledSeedField.getComponent(INDEX_COORDS);
         unsampledSeedField.removeComponents();
         unsampledSeedField.addComponent(indexCoords);
         nNodes = unsampledSeedField.getNNodes();
@@ -556,20 +572,14 @@ public class SeedPoints
      */
     public void fireStateChanged()
     {
-        if (params.isAdjusting() || subsetParams.isAdjusting() || indexSliceParams.isAdjusting())
-            return;
-        ChangeEvent e = new ChangeEvent(this);
-        for (int i = 0; i < changeListenerList.size(); i++) 
-            changeListenerList.get(i).stateChanged(e);
-    }
-
-    public BasicPlanarSlice getSimplePlanarSlice()
-    {
-        return simplePlanarSlice;
-    }
-
-    public BasicLineProbe getSimpleLineProbe() {
-        return simpleLineProbe;
+        if (!params.isAdjusting() && 
+            !subsetParams.isAdjusting() &&
+            !indexSliceParams.isAdjusting() || 
+              seedField.getNNodes() < 32) {
+            ChangeEvent e = new ChangeEvent(this);
+            for (int i = 0; i < changeListenerList.size(); i++) 
+                changeListenerList.get(i).stateChanged(e);
+        }
     }
 
     public OpenBranchGroup getSeedPointsGroup()
