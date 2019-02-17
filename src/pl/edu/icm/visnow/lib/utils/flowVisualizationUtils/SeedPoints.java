@@ -167,12 +167,15 @@ public class SeedPoints
             {
                 if (unsampledSeedField == null)
                     updateSelection();
-                if (subsetParams.isRandom() || unsampledSeedField instanceof IrregularField)
-                    seedField = FieldSample.randomSample(unsampledSeedField, subsetParams.getSubsetSize(), true);
-                else
-                    seedField = FieldSample.regularSample((RegularField)unsampledSeedField, 
-                                                          subsetParams.getDown(),
-                                                          subsetParams.isCentered(), true);
+                
+                if (params.getSelectionType() != POINT) {
+                    if (subsetParams.isRandom() || unsampledSeedField instanceof IrregularField)
+                        seedField = FieldSample.randomSample(unsampledSeedField, subsetParams.getSubsetSize(), true);
+                    else
+                        seedField = FieldSample.regularSample((RegularField)unsampledSeedField, 
+                                                              subsetParams.getDown(),
+                                                              subsetParams.isCentered(), true);
+                }
                 fireStateChanged();
             }
         });
@@ -188,7 +191,10 @@ public class SeedPoints
                                         indexSliceParams.getLow(),
                                         indexSliceParams.getUp());
                     updateRegularSelection();
-                    sampleSeedField();
+                    if (params.getSelectionType() != POINT)
+                        sampleSeedField();
+                    else
+                        fireStateChanged();
                 }
             }
         });
@@ -236,9 +242,11 @@ public class SeedPoints
             @Override
             public void stateChanged(ChangeEvent e)
             {
-                if (params.getSelectionType() == POINT && simplePointProbe.getSliceField() != null)
+                if (params.getSelectionType() == POINT && simplePointProbe.getSliceField() != null) {
                     seedField = irregularSeedField = simplePointProbe.getSliceField();
-                nNodes = 1;
+                    nNodes = 1;
+                    fireStateChanged();
+                }
             }
         });
         
@@ -396,8 +404,15 @@ public class SeedPoints
                 unsampledSeedField = regularUnsampledSeedField = IndexSliceCodim0.slice(regularCurrentRawSeedField, indexSliceParams);
                 break;
             case POINT:
-                unsampledSeedField = irregularUnsampledSeedField = createPointSeedField(indexSliceParams.getPosition());
-                break;
+                seedField = irregularSeedField = createPointSeedField(indexSliceParams.getPosition());
+                if (seedField.getComponent(INDEX_COORDS) == null)
+                    seedField.addComponent(computeIndexCoords(regularUnsampledSeedField));
+                DataArray indexCoords = seedField.getComponent(INDEX_COORDS);
+                seedField.removeComponents();
+                seedField.addComponent(indexCoords);
+                nNodes = 1;
+                params.setActive(true);
+                return;
             }
         }
         params.setActive(true);
@@ -474,9 +489,13 @@ public class SeedPoints
     {
         if (regularCurrentRawSeedField instanceof RegularField)
             updateRegularSelection();
-        if (unsampledSeedField == null)   // updateRegularSelection failed (no index space subset created)
-            updateIrregularSelection();
-        sampleSeedField();
+        if (params.getSelectionType() != POINT) {
+            if (unsampledSeedField == null)   // updateRegularSelection failed (no index space subset created)
+                updateIrregularSelection();
+            sampleSeedField();
+        }
+        else
+            fireStateChanged();
     }
     
     private static ByteLargeArray sampleMask(ByteLargeArray mask, int sampleSize)

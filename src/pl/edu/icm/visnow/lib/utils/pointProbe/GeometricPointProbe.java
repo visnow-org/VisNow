@@ -4,11 +4,7 @@
 package pl.edu.icm.visnow.lib.utils.pointProbe;
 
 import java.util.Arrays;
-import javax.media.j3d.ColoringAttributes;
 import pl.edu.icm.visnow.lib.utils.probeInterfaces.Probe;
-import javax.media.j3d.GeometryArray;
-import javax.media.j3d.LineArray;
-import javax.vecmath.Color3f;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
 import pl.edu.icm.jscic.CellArray;
 import pl.edu.icm.jscic.CellSet;
@@ -68,6 +64,7 @@ public class GeometricPointProbe extends Probe
                 show();
             }
         });
+        glyphParams.setFireWhenAdjusting(true);
         glyph.setName("probeGlyph");
     }
     
@@ -94,7 +91,6 @@ public class GeometricPointProbe extends Probe
             }
             pointField.removeComponents();
             pointField.addComponent(DataArray.create(ind, dims.length, INDEX_COORDS));
-            return;
         }
         else {
             SimplexPosition pos = inField.getFieldCoords(center);
@@ -110,7 +106,7 @@ public class GeometricPointProbe extends Probe
     protected final void updateProbe()
     {
         probePosition();
-        fireStateChanged(glyph.isAdjusting());
+        fireStateChanged(false);
     }
     
     @Override

@@ -171,6 +171,8 @@ public class BasicPlanarSlice  extends Probe {
             sliceField = RegularFieldSplitter.sliceField(regularInField,  
                                                          dirComponent(coords.getData(), center, coeffs), 
                                                          1, 0, coeffs);
+        if (sliceField == null)
+            return;
         if (positionChanged)
             glyphParams.setMinMax(computeSliceUVExtents(center, u, v));
         sliceAreaField = clip(sliceField);

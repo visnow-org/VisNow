@@ -137,6 +137,7 @@ public class InteractiveGlyphParams
     
     protected boolean essentialChange = false;
     protected boolean autoUpdateBox   = true;
+    protected boolean fireWhenAdjusting = false;
         
     protected float volume = 1;
 
@@ -702,6 +703,11 @@ public class InteractiveGlyphParams
             updateAxesExtents();
     }
 
+    public void setFireWhenAdjusting(boolean fireWhenAdjusting)
+    {
+        this.fireWhenAdjusting = fireWhenAdjusting;
+    }
+
     /**
      * Utility field holding list of listeners of particular parameters change
      * events
@@ -738,7 +744,7 @@ public class InteractiveGlyphParams
 
     public void fireParameterChanged(String parameter)
     {
-        if (active && essentialChange && adjusting == -1)
+        if (active && essentialChange && (adjusting == -1 || fireWhenAdjusting))
             for (ParameterChangeListener listener : listeners)
                 listener.parameterChanged(parameter);
         essentialChange = false;

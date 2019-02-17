@@ -105,7 +105,6 @@ public class PointProbe extends OutFieldVisualizationModule
     protected Probe currentProbe = null;
     protected GeometricPointProbe geometricProbe;
     protected IndexPointProbe indexProbe;
-    protected InteractiveGlyph geometricProbeGlyph;
     
     protected OpenBranchGroup indexProbeGlyph;
     protected IndexSliceParams indexProbeParams;
@@ -167,7 +166,7 @@ public class PointProbe extends OutFieldVisualizationModule
         {
             probeField = currentProbe.getSliceField();
             probeReady = true;
-            startAction();
+//            startAction();
             updateAddCapability();
         }
     };
@@ -381,7 +380,6 @@ public class PointProbe extends OutFieldVisualizationModule
                 if (inField.getTrueNSpace() >= 2) {
                     geometricProbe = new GeometricPointProbe();
                     geometricProbe.setInData(inField, dataMappingParams);
-                    geometricProbeGlyph = geometricProbe.getGlyph();
                     geometricProbe.addChangeListener(probeListener);
                     currentProbe = geometricProbe;
                 }

@@ -111,13 +111,11 @@ public class IndexSliceParams
                 break;
             case LINE:
                 Arrays.fill(fixed, true);
-                if (nDims > 1)
-                    fixed[0] = false;
+                fixed[nDims - 1] = false;
                 break;
             case PLANE:
                 Arrays.fill(fixed, false);
-                if (nDims == 3) 
-                    fixed[nDims - 1] = true;
+                fixed[nDims - 1] = true;
                 break;
             }
         }
@@ -126,6 +124,8 @@ public class IndexSliceParams
         if (gui != null) 
             gui.updateFromParams();
         active = true;
+        if (!silent)
+            fireStateChanged();
     }
     
     public void setType(Type type)

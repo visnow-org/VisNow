@@ -149,7 +149,7 @@ public class CroppedRegularFieldOutline extends OpenBranchGroup
                 return false;
         this.low = low;
         this.up  = up;
-        updateBoxCoords();
+        updateBoxCoords(position, fixed, low, up);
         return true;
     }
     
@@ -176,7 +176,7 @@ public class CroppedRegularFieldOutline extends OpenBranchGroup
                 nSubsetDims += 1;
         }
         if (nSubsetDims == lastSubsetDims)
-            updateBoxCoords();
+            updateBoxCoords(pos, fix, low, up);
         else
             makeOutlineBox();
         lastSubsetDims =  nSubsetDims;   
@@ -357,7 +357,7 @@ public class CroppedRegularFieldOutline extends OpenBranchGroup
         boxVerts[17] += r;
     }
         
-    private void updateBoxCoords()
+    public void updateBoxCoords(float[] pos, boolean[] fix, int[] low, int[] up)
     {
         int axisInd = -1;
         int d;
@@ -367,10 +367,10 @@ public class CroppedRegularFieldOutline extends OpenBranchGroup
             break;
         case 1:
             for (int i = 0; i < dims.length; i++)
-            if (!fixed[i]) {
-                axisInd = i;
-                break;
-            }
+                if (!fixed[i]) {
+                    axisInd = i;
+                    break;
+                }
             if (coords == null)
                 for (int i = 0; i < 3; i++) {
                     boxVerts[i] = boxVerts[i + 3] = af[3][i];
@@ -411,11 +411,11 @@ public class CroppedRegularFieldOutline extends OpenBranchGroup
             }
             break;
         case 2:
-            for (int i = 0; i < dims.length; i++)
-            if (fixed[i]) {
-                axisInd = i;
-                break;
-            }
+                for (int i = 0; i < dims.length; i++)
+                if (fixed[i]) {
+                    axisInd = i;
+                    break;
+                }
             if (coords == null)
                 for (int i = 0; i < 3; i++) {
                     boxVerts[i] = boxVerts[i + 3] = boxVerts[i + 6] = boxVerts[i + 9] = af[3][i];
@@ -595,7 +595,7 @@ public class CroppedRegularFieldOutline extends OpenBranchGroup
                 break;
         }
         box.setCoordinateIndices(0, cInd);
-        updateBoxCoords();
+        
         boxLineAttr.setLineAntialiasingEnable(true);
         boxLineAttr.setLineWidth(1.5f);
         boxApp.setLineAttributes(boxLineAttr);
@@ -605,7 +605,7 @@ public class CroppedRegularFieldOutline extends OpenBranchGroup
         box.setCapability(GeometryArray.ALLOW_COORDINATE_WRITE);
         box.setCoordinates(0, boxVerts);
         boxShape.setAppearance(boxApp);
-        updateBoxCoords();
+        updateBoxCoords(position, fixed, low, up);
         boxShape.addGeometry(box);
         if (detach)
             postattach();

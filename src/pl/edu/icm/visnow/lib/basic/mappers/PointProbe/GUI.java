@@ -40,7 +40,6 @@
 package pl.edu.icm.visnow.lib.basic.mappers.PointProbe;
 
 import java.awt.BorderLayout;
-import java.awt.Color;
 import javax.swing.JPanel;
 import pl.edu.icm.visnow.engine.core.ParameterProxy;
 import pl.edu.icm.visnow.engine.core.Parameters;
@@ -393,7 +392,7 @@ public class GUI extends javax.swing.JPanel
         bgrColorEditor.setLayout(bgrColorEditorLayout);
         bgrColorEditorLayout.setHorizontalGroup(
             bgrColorEditorLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 230, Short.MAX_VALUE)
+            .addGap(0, 86, Short.MAX_VALUE)
         );
         bgrColorEditorLayout.setVerticalGroup(
             bgrColorEditorLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)

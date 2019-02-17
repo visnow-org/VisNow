@@ -92,9 +92,9 @@ public class IndexPointProbe extends Probe
             @Override
             public void stateChanged(ChangeEvent e) {
                 glyphVisible = params.isGlyphVisible();
-                updateCurrentProbeGeometry();
+                glyph.updateBoxCoords(params.getPosition(), params.getFixed(), params.getLow(), params.getUp());
                 slice = (IrregularField)IndexPointSlice.slice(inField, params);
-                fireStateChanged(params.isAdjusting());
+                fireStateChanged(false);
             }
         });
         glyph.setName("probeGroup");
