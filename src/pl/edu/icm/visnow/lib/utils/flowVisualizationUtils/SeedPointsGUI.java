@@ -462,7 +462,7 @@ public class SeedPointsGUI extends javax.swing.JPanel
             else if (lineSliceButton.isSelected()) {
                 cl.show(selectorPanel, "linear slice card");
                 seedParams.setSeedPointsType(LINEAR_SLICE);
-                indexSubsetParams.setType(IndexSliceParams.Type.WHOLE);
+//                indexSubsetParams.setType(IndexSliceParams.Type.WHOLE);
             }
             indexSubsetGUI.updateAxesButtons(seedParams.getSelectionType());
             seedParams.setActive(true);

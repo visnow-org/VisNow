@@ -487,15 +487,18 @@ public class SeedPoints
      */
     private void updateSelection()
     {
-        if (regularCurrentRawSeedField instanceof RegularField)
-            updateRegularSelection();
-        if (params.getSelectionType() != POINT) {
-            if (unsampledSeedField == null)   // updateRegularSelection failed (no index space subset created)
-                updateIrregularSelection();
-            sampleSeedField();
-        }
-        else
+        if (params.getSelectionType() == POINT) {
             fireStateChanged();
+            return;
+        }
+        if (currentRawSeedField instanceof RegularField &&
+           (params.getSelectionType() == PLANE_SLICE ||
+            params.getSelectionType() == LINE_SLICE ||    
+            params.getSelectionType() == WHOLE))
+            updateRegularSelection();
+        else 
+            updateIrregularSelection();
+        sampleSeedField();
     }
     
     private static ByteLargeArray sampleMask(ByteLargeArray mask, int sampleSize)

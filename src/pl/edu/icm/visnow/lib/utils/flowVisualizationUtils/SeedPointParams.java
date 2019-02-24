@@ -404,7 +404,8 @@ public class SeedPointParams extends Parameters
             return;
         }
         setValue(TYPE, type);
-        indexSliceParams.setType(getIndexedType());
+        if (type == SeedPointsSelection.LINE_SLICE || type == SeedPointsSelection.PLANE_SLICE)
+            indexSliceParams.setType(getIndexedType());
         active = oldActive;
         parameterActive = true;
         fireParameterChanged(TYPE);

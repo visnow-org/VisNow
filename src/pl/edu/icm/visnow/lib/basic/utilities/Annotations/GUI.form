@@ -41,7 +41,7 @@
           <Color blue="0" green="0" red="0" type="rgb"/>
         </Property>
         <Property name="horizontalAlignment" type="int" value="0"/>
-        <Property name="text" type="java.lang.String" value="&lt;html&gt;Add annotation by selecting new point&lt;p&gt;in the 3D viewer window:&lt;p&gt;ctrl-click on a visible obiect or&lt;p&gt;type . in the 3D window and use click-drag-click point positioning&lt;/html&gt;&#xa;"/>
+        <Property name="text" type="java.lang.String" value="&lt;html&gt; Select point to annotate by ctrl-click on any visible obiect&lt;p&gt;or use click-drag-click point positioning&lt;/html&gt;&#xa;"/>
       </Properties>
       <Constraints>
         <Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignGridBagLayout" value="org.netbeans.modules.form.compat2.layouts.DesignGridBagLayout$GridBagConstraintsDescription">
@@ -94,7 +94,7 @@
                     <Column editable="false" title="coords" type="java.lang.String"/>
                   </Table>
                 </Property>
-                <Property name="toolTipText" type="java.lang.String" value="Add points by clicking in the 3D viewer window"/>
+                <Property name="toolTipText" type="java.lang.String" value="&lt;html&gt;The enter key inserts newline to the edited text.&lt;p&gt;&#xa;To finish the modifications, click any other cell cell&lt;/html&gt;"/>
                 <Property name="columnModel" type="javax.swing.table.TableColumnModel" editor="org.netbeans.modules.form.editors2.TableColumnModelEditor">
                   <TableColumnModel selectionModel="0">
                     <Column maxWidth="-1" minWidth="-1" prefWidth="-1" resizable="true">

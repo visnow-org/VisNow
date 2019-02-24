@@ -191,7 +191,7 @@ public class GUI extends javax.swing.JPanel
         infoLabel.setFont(new java.awt.Font("Dialog", 0, 12)); // NOI18N
         infoLabel.setForeground(new java.awt.Color(0, 0, 0));
         infoLabel.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
-        infoLabel.setText("<html>Add annotation by selecting new point<p>in the 3D viewer window:<p>ctrl-click on a visible obiect or<p>type . in the 3D window and use click-drag-click point positioning</html>\n");
+        infoLabel.setText("<html> Select point to annotate by ctrl-click on any visible obiect<p>or use click-drag-click point positioning</html>\n");
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
         gridBagConstraints.gridy = 1;
@@ -236,7 +236,7 @@ public class GUI extends javax.swing.JPanel
                 return canEdit [columnIndex];
             }
         });
-        annoTable.setToolTipText("Add points by clicking in the 3D viewer window");
+        annoTable.setToolTipText("<html>The enter key inserts newline to the edited text.<p>\nTo finish the modifications, click any other cell cell</html>");
         annoTable.setOpaque(false);
         annoTable.setSelectionMode(javax.swing.ListSelectionModel.SINGLE_SELECTION);
         jScrollPane1.setViewportView(annoTable);
