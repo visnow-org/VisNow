@@ -153,6 +153,7 @@ public class SeedPoints
     protected final CroppedRegularFieldOutline outline = new CroppedRegularFieldOutline();
     
     protected OpenBranchGroup seedPointsGroup = new OpenBranchGroup();
+    protected boolean indexGlyphVisible =  true;
     
     public SeedPoints(SeedPointParams params, PresentationParams presentationParams)
     {
@@ -191,6 +192,28 @@ public class SeedPoints
                                         indexSliceParams.getLow(),
                                         indexSliceParams.getUp());
                     updateRegularSelection();
+                    if (indexSliceParams.isGlyphVisible() && !indexGlyphVisible)
+                    {
+                        switch (params.getSelectionType()) {
+                        case POINT:
+                            if (inField instanceof RegularField)
+                                seedPointsGroup.addChild(outline);
+                            break;
+                        case LINE_SLICE:
+                        case PLANE_SLICE:
+                            seedPointsGroup.addChild(outline);
+                            break;
+                        case WHOLE:
+                            if (currentRawSeedField instanceof RegularField)
+                                seedPointsGroup.addChild(outline);
+                            break;
+                        }
+                        indexGlyphVisible = true;
+                    }
+                    else if (!indexSliceParams.isGlyphVisible()) {
+                        seedPointsGroup.removeAllChildren();
+                        indexGlyphVisible = false;
+                    }
                     if (params.getSelectionType() != POINT)
                         sampleSeedField();
                     else
@@ -260,8 +283,10 @@ public class SeedPoints
                     seedPointsGroup.removeAllChildren();
                     switch (params.getSelectionType()) {
                         case POINT:
-                            if (inField instanceof RegularField)
+                            if (inField instanceof RegularField) {
                                 seedPointsGroup.addChild(outline);
+                                indexGlyphVisible = true;
+                            }
                             else
                                 seedPointsGroup.addChild(simplePointProbe.getGlyph());
                             break;
@@ -274,10 +299,13 @@ public class SeedPoints
                         case LINE_SLICE:
                         case PLANE_SLICE:
                             seedPointsGroup.addChild(outline);
+                            indexGlyphVisible = true;
                             break;
                         case WHOLE:
-                            if (currentRawSeedField instanceof RegularField)
+                            if (currentRawSeedField instanceof RegularField) {
                                 seedPointsGroup.addChild(outline);
+                                indexGlyphVisible = true;
+                            }
                             break;
                     }
                     updateSelection();

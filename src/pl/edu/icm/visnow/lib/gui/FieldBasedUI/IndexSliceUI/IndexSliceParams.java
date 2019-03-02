@@ -232,7 +232,10 @@ public class IndexSliceParams
 
     public void setGlyphVisible(boolean glyphVisible)
     {
-        this.glyphVisible = glyphVisible;
+        if (this.glyphVisible != glyphVisible)  {  
+            this.glyphVisible = glyphVisible;
+            fireStateChanged();
+        }
     }
 
     public void setActive(boolean active) {

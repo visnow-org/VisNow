@@ -59,7 +59,6 @@ import pl.edu.icm.visnow.gui.widgets.SubRangeSlider.ExtendedSubRangeSlider;
 import pl.edu.icm.visnow.gui.widgets.SubRangeSlider.SubRangeModel;
 import static pl.edu.icm.visnow.lib.gui.FieldBasedUI.IndexSliceUI.IndexSliceParams.Type.*;
 import pl.edu.icm.visnow.lib.utils.flowVisualizationUtils.SeedPointParams.SeedPointsSelection;
-import pl.edu.icm.visnow.lib.utils.flowVisualizationUtils.SeedPointParams.SeedPointsSelection.*;
 
 /**
  *
@@ -407,6 +406,7 @@ public class IndexSliceGUI extends javax.swing.JPanel
         axis = iRadioButton.isSelected() ? 0 : jRadioButton.isSelected() ? 1 : 2;
         updateWidgets();
         if (params != null) {
+            params.setGlyphVisible(true);
             params.setAxis(axis);
             updateWidgets();
             params.fireStateChanged();
