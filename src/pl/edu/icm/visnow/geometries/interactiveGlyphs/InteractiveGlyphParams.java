@@ -287,27 +287,27 @@ public class InteractiveGlyphParams
 
     public void setReper(float[] center, float[] u, float[] v, float[] w)
     {
-        boolean reperChanged = false;
-        for (int i = 0; i < 3; i++) {
-            if (center[i] != this.center[i]) {
-                reperChanged = true;
-                break;
-            }
-            if (u[i] != this.u[i]) {
-                reperChanged = true;
-                break;
-            }
-            if (v[i] != this.v[i]) {
-                reperChanged = true;
-                break;
-            }
-            if (w[i] != this.w[i]) {
-                reperChanged = true;
-                break;
-            }
-        }
-        if (!reperChanged)
-            return;
+//        boolean reperChanged = false;
+//        for (int i = 0; i < 3; i++) {
+//            if (center[i] != this.center[i]) {
+//                reperChanged = true;
+//                break;
+//            }
+//            if (u[i] != this.u[i]) {
+//                reperChanged = true;
+//                break;
+//            }
+//            if (v[i] != this.v[i]) {
+//                reperChanged = true;
+//                break;
+//            }
+//            if (w[i] != this.w[i]) {
+//                reperChanged = true;
+//                break;
+//            }
+//        }
+//        if (!reperChanged)
+//            return;
         System.arraycopy(center, 0, this.center, 0, 3);
         System.arraycopy(u, 0, this.u, 0, 3);
         System.arraycopy(v, 0, this.v, 0, 3);
@@ -315,7 +315,8 @@ public class InteractiveGlyphParams
         storeReper();
         updateAxesExtents();
         glyph.update();
-        forceFireParameterChanged("glyph");
+        checkEssentialChange();
+        fireParameterChanged("glyph");
     }
 
     public void storeReper()
@@ -439,6 +440,7 @@ public class InteractiveGlyphParams
             minmax[d][1] -= s;
         }
         setReper(center, u, v, w);
+        glyph.update();
     }
 
     public int getAdjusting() {
