@@ -40,7 +40,6 @@
 
 package pl.edu.icm.visnow.lib.basic.mappers.PointProbe;
 
-import java.awt.Color;
 import java.util.ArrayList;
 import java.util.Arrays;
 import javax.media.j3d.J3DGraphics2D;
@@ -61,7 +60,6 @@ import pl.edu.icm.visnow.geometries.events.ColorEvent;
 import pl.edu.icm.visnow.geometries.events.ColorListener;
 import pl.edu.icm.visnow.geometries.events.ResizeEvent;
 import pl.edu.icm.visnow.geometries.events.ResizeListener;
-import pl.edu.icm.visnow.geometries.interactiveGlyphs.InteractiveGlyph;
 import pl.edu.icm.visnow.geometries.objects.Geometry2D;
 import pl.edu.icm.visnow.geometries.objects.generics.OpenBranchGroup;
 import pl.edu.icm.visnow.geometries.parameters.RenderingParams;

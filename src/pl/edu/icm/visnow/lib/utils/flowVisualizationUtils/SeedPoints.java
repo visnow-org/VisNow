@@ -191,7 +191,8 @@ public class SeedPoints
                                         indexSliceParams.getFixed(),
                                         indexSliceParams.getLow(),
                                         indexSliceParams.getUp());
-                    updateRegularSelection();
+                    if (indexSliceParams.isEssentialChange())
+                        updateRegularSelection();
                     if (indexSliceParams.isGlyphVisible() && !indexGlyphVisible)
                     {
                         switch (params.getSelectionType()) {
@@ -214,10 +215,12 @@ public class SeedPoints
                         seedPointsGroup.removeAllChildren();
                         indexGlyphVisible = false;
                     }
-                    if (params.getSelectionType() != POINT)
-                        sampleSeedField();
-                    else
-                        fireStateChanged();
+                    if (indexSliceParams.isEssentialChange()) {
+                        if (params.getSelectionType() != POINT)
+                            sampleSeedField();
+                        else
+                            fireStateChanged();
+                    }
                 }
             }
         });

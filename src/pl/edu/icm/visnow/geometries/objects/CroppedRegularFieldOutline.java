@@ -42,7 +42,6 @@ package pl.edu.icm.visnow.geometries.objects;
 import java.util.Arrays;
 import javax.media.j3d.GeometryArray;
 import javax.media.j3d.IndexedLineStripArray;
-import org.apache.log4j.Logger;
 import pl.edu.icm.jscic.RegularField;
 import pl.edu.icm.visnow.geometries.objects.generics.OpenAppearance;
 import pl.edu.icm.visnow.geometries.objects.generics.OpenBranchGroup;
@@ -86,7 +85,6 @@ public class CroppedRegularFieldOutline extends OpenBranchGroup
     protected int lastSubsetDims = -1;
     protected float[] center;
 
-    static Logger logger = Logger.getLogger(CroppedRegularFieldOutline.class);
     
     public CroppedRegularFieldOutline(int nSegments)
     {

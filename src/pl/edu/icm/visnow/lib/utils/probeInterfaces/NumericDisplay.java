@@ -76,9 +76,9 @@ public class NumericDisplay {
      * @return position, width and height of drawn rectangle
      */
     public  static int[] displayPointStrings(J3DGraphics2D gr, int xPos, int yPos, 
-                                            Vector<String> names, Vector<String> vals, 
-                                            int width, int height, int fontHeight,
-                                            Color bgr, float bgrOpacity, Vector<Color> colors)
+                                             Vector<String> names, Vector<String> vals, 
+                                             int width, int height, int fontHeight,
+                                             Color bgr, float bgrOpacity, Vector<Color> colors)
     {
         gr.setFont(new java.awt.Font(Font.DIALOG_INPUT, 0, fontHeight));
         FontMetrics fm = gr.getFontMetrics();

@@ -419,6 +419,7 @@ public class IndexSliceGUI extends javax.swing.JPanel
             params.setGlyphVisible(true);
             params.getPosition()[0] = iSlider.getVal();
             params.setAdjusting(iSlider.isAdjusting());
+            params.setEssentialChange(true);
             params.fireStateChanged();
         }
     }//GEN-LAST:event_iSliderStateChanged
@@ -429,6 +430,7 @@ public class IndexSliceGUI extends javax.swing.JPanel
             params.setGlyphVisible(true);
             params.getPosition()[1] = jSlider.getVal();
             params.setAdjusting(jSlider.isAdjusting());
+            params.setEssentialChange(true);
             params.fireStateChanged();
         }
     }//GEN-LAST:event_jSliderStateChanged
@@ -438,6 +440,7 @@ public class IndexSliceGUI extends javax.swing.JPanel
         if (params != null) {
             params.setGlyphVisible(true);
             params.getPosition()[2] = kSlider.getVal();
+            params.setEssentialChange(true);
             params.setAdjusting(kSlider.isAdjusting());
             params.fireStateChanged();
         }
@@ -471,6 +474,7 @@ public class IndexSliceGUI extends javax.swing.JPanel
             params.getLow()[0] = iRangeSlider.getLow();
             params.getUp()[0] =  iRangeSlider.getUp();
             params.setAdjusting(iRangeSlider.isAdjusting());
+            params.setEssentialChange(true);
             params.fireStateChanged();
         }
     }//GEN-LAST:event_iRangeSliderStateChanged
@@ -482,6 +486,7 @@ public class IndexSliceGUI extends javax.swing.JPanel
             params.getLow()[1] = jRangeSlider.getLow();
             params.getUp()[1] =  jRangeSlider.getUp();
             params.setAdjusting(jRangeSlider.isAdjusting());
+            params.setEssentialChange(true);
             params.fireStateChanged();
         }
     }//GEN-LAST:event_jRangeSliderStateChanged
@@ -493,6 +498,7 @@ public class IndexSliceGUI extends javax.swing.JPanel
             params.getLow()[2] = kRangeSlider.getLow();
             params.getUp()[2] =  kRangeSlider.getUp();
             params.setAdjusting(kRangeSlider.isAdjusting());
+            params.setEssentialChange(true);
             params.fireStateChanged();
         }
     }//GEN-LAST:event_kRangeSliderStateChanged

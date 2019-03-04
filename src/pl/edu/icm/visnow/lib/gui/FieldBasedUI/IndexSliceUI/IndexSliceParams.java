@@ -67,6 +67,7 @@ public class IndexSliceParams
     private boolean adjusting = false;
     private boolean glyphVisible = true; 
     private IndexSliceGUI gui = null;
+    private boolean essentialChange = false;
     
     public void setFieldSchema(RegularFieldSchema schema) 
     {
@@ -81,7 +82,15 @@ public class IndexSliceParams
             setType(Type.WHOLE);
         if (gui != null) 
             gui.updateFromParams();
-        
+        essentialChange = true;
+    }
+
+    public boolean isEssentialChange() {
+        return essentialChange;
+    }
+
+    public void setEssentialChange(boolean essentialChange) {
+        this.essentialChange = essentialChange;
     }
 
     public int getnDims()
@@ -124,6 +133,7 @@ public class IndexSliceParams
         if (gui != null) 
             gui.updateFromParams();
         active = true;
+        essentialChange = true;
         if (!silent)
             fireStateChanged();
     }
@@ -187,6 +197,7 @@ public class IndexSliceParams
                 break;
             default:
         }
+        essentialChange = true;
         glyphVisible = true; 
     }
     
@@ -291,6 +302,7 @@ public class IndexSliceParams
             for (int i = 0; i < changeListenerList.size(); i++) 
                 changeListenerList.get(i).stateChanged(e);
         }
+        essentialChange = false;
     }
 
 }

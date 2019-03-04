@@ -47,7 +47,6 @@ import pl.edu.icm.visnow.engine.core.ParameterChangeListener;
 import pl.edu.icm.visnow.geometries.interactiveGlyphs.InteractiveGlyph.GlyphType;
 import static pl.edu.icm.visnow.geometries.interactiveGlyphs.InteractiveGlyph.GlyphType.BOX;
 import pl.edu.icm.visnow.lib.utils.SwingInstancer;
-import pl.edu.icm.visnow.lib.utils.VisNowCallTrace;
 
 /**
  *
@@ -288,6 +287,27 @@ public class InteractiveGlyphParams
 
     public void setReper(float[] center, float[] u, float[] v, float[] w)
     {
+        boolean reperChanged = false;
+        for (int i = 0; i < 3; i++) {
+            if (center[i] != this.center[i]) {
+                reperChanged = true;
+                break;
+            }
+            if (u[i] != this.u[i]) {
+                reperChanged = true;
+                break;
+            }
+            if (v[i] != this.v[i]) {
+                reperChanged = true;
+                break;
+            }
+            if (w[i] != this.w[i]) {
+                reperChanged = true;
+                break;
+            }
+        }
+        if (!reperChanged)
+            return;
         System.arraycopy(center, 0, this.center, 0, 3);
         System.arraycopy(u, 0, this.u, 0, 3);
         System.arraycopy(v, 0, this.v, 0, 3);
@@ -295,7 +315,7 @@ public class InteractiveGlyphParams
         storeReper();
         updateAxesExtents();
         glyph.update();
-        fireParameterChanged("glyph");
+        forceFireParameterChanged("glyph");
     }
 
     public void storeReper()
@@ -747,6 +767,13 @@ public class InteractiveGlyphParams
         if (active && essentialChange && (adjusting == -1 || fireWhenAdjusting))
             for (ParameterChangeListener listener : listeners)
                 listener.parameterChanged(parameter);
+        essentialChange = false;
+    }
+    
+    public void forceFireParameterChanged(String parameter)
+    {
+        for (ParameterChangeListener listener : listeners)
+            listener.parameterChanged(parameter);
         essentialChange = false;
     }
     

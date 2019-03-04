@@ -93,6 +93,8 @@ public class IndexPointProbe extends Probe
             public void stateChanged(ChangeEvent e) {
                 glyphVisible = params.isGlyphVisible();
                 glyph.updateBoxCoords(params.getPosition(), params.getFixed(), params.getLow(), params.getUp());
+                System.out.printf("%8.3f %8.3f %8.3f %n",
+                        glyph.getCenter()[0], glyph.getCenter()[1], glyph.getCenter()[2]);
                 slice = (IrregularField)IndexPointSlice.slice(inField, params);
                 fireStateChanged(false);
             }
