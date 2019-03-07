@@ -53,7 +53,8 @@ import javax.swing.event.ChangeListener;
 public class IndexSliceParams 
 {
     private float[] position = {0, 0, 0};
-    private int axis = 0;
+    private int[][] extents = {{0, 1000}, {0, 1000}, {0, 1000}};
+    private int axis = 2;
     private boolean oneAxis = false;
     private boolean active = false;
     private boolean adjusting = false;
@@ -89,16 +90,15 @@ public class IndexSliceParams
         this.axis = axis;
         glyphVisible = true; 
     }
-
+    
     /**
-     * Set the value of position
+     * Get the value of extents
      *
-     * @param position new value of position
+     * @return the value of extents
      */
-    public void setPosition(float[] position)
+    public int[][] getExtents()
     {
-        this.position = position;
-        glyphVisible = true; 
+        return extents;
     }
 
     /**

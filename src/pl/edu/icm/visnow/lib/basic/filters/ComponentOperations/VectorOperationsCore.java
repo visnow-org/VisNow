@@ -135,6 +135,7 @@ public class VectorOperationsCore
                 }
             }
         }
+        String[] names = params.get(COMPONENT_NAMES);
         boolean[] vCN = params.get(VCNORMS);
         if (vCN != null)
             for (int i = 0, l = 0; i < inField.getNComponents(); i++)
@@ -149,7 +150,7 @@ public class VectorOperationsCore
                                 norms[j] += data[vlen * j + k] * data[vlen * j + k];
                             norms[j] = (float) (sqrt(norms[j]));
                         }
-                        outField.addComponent(DataArray.create(norms, 1, inField.getComponent(i).getName() + "_norm"));
+                        outField.addComponent(DataArray.create(norms, 1, names[i] + "_norm"));
                     }
                     l += 1;
                 }
@@ -174,7 +175,7 @@ public class VectorOperationsCore
                                     normalizeds[vlen * j + k] = data[vlen * j + k] / fNorm;
                             }
                         }
-                        outField.addComponent(DataArray.create(normalizeds, vlen, inField.getComponent(i).getName() + "_normalized"));
+                        outField.addComponent(DataArray.create(normalizeds, vlen, names[i] + "_normalized"));
                     }
                     l += 1;
                 }
@@ -189,7 +190,7 @@ public class VectorOperationsCore
                             float[] cmp = new float[(int) inField.getNNodes()];
                             for (int k = 0, l = j; k < cmp.length; k++, l += vlen)
                                 cmp[k] = data[l];
-                            outField.addComponent(DataArray.create(cmp, 1, inField.getComponent(i).getName() + "_" + j));
+                            outField.addComponent(DataArray.create(cmp, 1, names[i] + "_" + j));
                         }
                     }
                     iv += 1;

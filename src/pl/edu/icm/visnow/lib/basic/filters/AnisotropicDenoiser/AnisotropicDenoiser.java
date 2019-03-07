@@ -353,7 +353,7 @@ public class AnisotropicDenoiser extends OutFieldVisualizationModule
             presmoothedField = new RegularField(dims);
             int nSlices = dims[dims.length - 1];
             for (int sl = 0; sl < nSlices; sl++) {
-                RegularField slice = SliceRegularField.sliceField(inField, dims.length - 1, sl);
+                RegularField slice = SliceRegularField.sliceField(inField, dims.length - 1, sl, true);
                 RegularField presmoothedSlice
                         = p.get(PRESMOOTH_METHOD) == MEDIAN
                         ? medianCompute.computePresmoothing(slice, pp)
@@ -442,8 +442,8 @@ public class AnisotropicDenoiser extends OutFieldVisualizationModule
                     outArrays[component] = LargeArrayUtils.create(in.getType(), inField.getComponent(component).getRawArray().length(), false);
                 }
             for (int sl = 0; sl < nSlices; sl++) {
-                RegularField slice = SliceRegularField.sliceField(inField, dims.length - 1, sl);
-                RegularField anisoSlice = SliceRegularField.sliceField(anisotropyField, dims.length - 1, sl);
+                RegularField slice = SliceRegularField.sliceField(inField, dims.length - 1, sl, true);
+                RegularField anisoSlice = SliceRegularField.sliceField(anisotropyField, dims.length - 1, sl, true);
                 RegularField smoothedSlice = anisotropicallySmooth(clonedParameters, slice, anisoSlice, progressAgent);
                 for (int component = 0, cmp = 0; component < components.size(); component++) {
                     if (inField.getComponent(component).isNumeric() && smoothedSlice != null) {

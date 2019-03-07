@@ -43,6 +43,8 @@ import pl.edu.icm.visnow.engine.core.ParameterType;
 import pl.edu.icm.visnow.engine.core.Parameters;
 import pl.edu.icm.visnow.geometries.parameters.FontParams;
 import static org.apache.commons.math3.util.FastMath.*;
+import pl.edu.icm.visnow.lib.gui.ComponentBasedUI.range.ComponentSubrange;
+import pl.edu.icm.visnow.lib.gui.FieldBasedUI.DownsizeUI.DownsizeParams;
 
 /**
  *
@@ -55,25 +57,32 @@ public class Params extends Parameters
     public static final int GLYPHS_CHANGED = 2;
     public static final int COORDS_CHANGED = 1;
     protected int change = 0;
+    protected ComponentSubrange threshold = new ComponentSubrange(true, false, false, true, true, true);
     protected FontParams fontParams = new FontParams();
+    protected DownsizeParams downsizeParams = new DownsizeParams(1, 2000, 50, false);
     protected static ParameterEgg[] eggs = new ParameterEgg[]{
-        new ParameterEgg<Integer>("component", ParameterType.dependent, 0),
-        new ParameterEgg<Integer>("thrComponent", ParameterType.dependent, -1),
-        new ParameterEgg<Float>("thr", ParameterType.dependent, .1f),
+        new ParameterEgg<String>("component", ParameterType.dependent, ""),
         new ParameterEgg<Float>("scale", ParameterType.dependent, .02f),
         new ParameterEgg<String>("format", ParameterType.dependent, "%4.1f"),
-        new ParameterEgg<int[]>("down", ParameterType.dependent, null),
-        new ParameterEgg<Integer>("downsize", ParameterType.dependent, 10),
         new ParameterEgg<int[]>("lowCrop", ParameterType.dependent, null),
         new ParameterEgg<int[]>("upCrop", ParameterType.dependent, null),};
 
     public Params()
     {
         super(eggs);
-        setValue("down", new int[]{5, 5, 5});
         setValue("lowCrop", new int[]{0, 0, 0});
-        setValue("upCrop", new int[]{1, 1, 1});
-        fontParams.setThreeDimensional(true);
+        setValue("upCrop",  new int[]{1, 1, 1});
+        threshold.addChangeListener(new ChangeListener()
+        {
+            @Override
+            public void stateChanged(ChangeEvent e)
+            {
+                if (!threshold.isAdjusting()) {
+                    change = COUNT_CHANGED;
+                    fireStateChanged();
+                }
+            }
+        });
         fontParams.addChangeListener(new ChangeListener()
         {
 
@@ -84,54 +93,33 @@ public class Params extends Parameters
                 fireStateChanged();
             }
         });
+        downsizeParams.addChangeListener(new ChangeListener()
+        {
+
+            @Override
+            public void stateChanged(ChangeEvent e)
+            {
+                change = COUNT_CHANGED;
+                fireStateChanged();
+            }
+        });
     }
 
-    public int getComponent()
+    public String getComponent()
     {
-        return (Integer) getValue("component");
+        return (String) getValue("component");
     }
 
-    public void setComponent(int component)
+    public void setComponent(String component)
     {
         setValue("component", component);
         change = max(change, GLYPHS_CHANGED);
         fireStateChanged();
     }
 
-    public int getThrComponent()
+    public ComponentSubrange getThreshold()
     {
-        return (Integer) getValue("thrComponent");
-    }
-
-    public void setThrComponent(int component)
-    {
-        setValue("thrComponent", component);
-        change = COUNT_CHANGED;
-        fireStateChanged();
-    }
-
-    public int getDownsize()
-    {
-        return (Integer) getValue("downsize");
-    }
-
-    public void setDownsize(int downsize)
-    {
-        setValue("downsize", downsize);
-        change = COUNT_CHANGED;
-        fireStateChanged();
-    }
-
-    public int[] getDown()
-    {
-        return (int[]) getValue("down");
-    }
-
-    public void setDown(int[] down)
-    {
-        setValue("down", down);
-        change = COUNT_CHANGED;
-        fireStateChanged();
+        return threshold;
     }
 
     public String getFormat()
@@ -143,18 +131,6 @@ public class Params extends Parameters
     {
         setValue("format", format);
         change = max(change, GLYPHS_CHANGED);
-        fireStateChanged();
-    }
-
-    public float getThr()
-    {
-        return (Float) getValue("thr");
-    }
-
-    public void setThr(float thr)
-    {
-        setValue("thr", thr);
-        change = COUNT_CHANGED;
         fireStateChanged();
     }
 
@@ -179,6 +155,11 @@ public class Params extends Parameters
         }
     }
 
+    public DownsizeParams getDownsizeParams()
+    {
+        return downsizeParams;
+    }
+
     public FontParams getFontParams()
     {
         return fontParams;
@@ -192,6 +173,16 @@ public class Params extends Parameters
     public int[] getUpCrop()
     {
         return (int[]) getValue("upCrop");
+    }
+    
+    public int[] getDown()
+    {
+        return downsizeParams.getDown();
+    }
+
+    public int getDownsize()
+    {
+        return downsizeParams.getDownFactor();
     }
 
     public void setCrop(int[] lowCrop, int[] upCrop)

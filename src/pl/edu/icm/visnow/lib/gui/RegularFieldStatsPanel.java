@@ -224,26 +224,66 @@ public class RegularFieldStatsPanel extends javax.swing.JPanel
             vMinLabel.setText(minMeanMax[0]);
             vMeanLabel.setText(minMeanMax[1]);
             vMaxLabel.setText(minMeanMax[2]);
-            dMeanLabel.setText(EngineeringFormattingUtils.format(avgGrad[n]));
             vSDLabel.setText(EngineeringFormattingUtils.format(schema.getComponentSchema(n).getStandardDeviationValue()));
-            dSDLabel.setText(EngineeringFormattingUtils.format(stdDevGrad[n]));
+            if(avgGrad != null) {
+                gradLabel.setVisible(true);
+                gradALabel.setVisible(true);
+                gradSDLabel.setVisible(true);
+                dMeanLabel.setVisible(true);
+                dSDLabel.setVisible(true);
+                dMeanLabel.setText(EngineeringFormattingUtils.format(avgGrad[n]));
+                dSDLabel.setText(EngineeringFormattingUtils.format(stdDevGrad[n]));
+            }
+            else {
+                gradLabel.setVisible(false);
+                gradALabel.setVisible(false);
+                gradSDLabel.setVisible(false);
+                dMeanLabel.setVisible(false);
+                dSDLabel.setVisible(false);
+            }
             //assuming histograms of length 256 
             long[] valueHistogram = histograms[n];
-            long[] derivHistogram = derivHistograms[n];
             int downsize = 256 / binCount;
             long[] valueHistogramDownsized = new long[binCount];
-            long[] derivHistogramDownsized = new long[binCount];
             int k = 0;
-            for (int i = 0; i < binCount; i++)
+            for (int i = 0; i < binCount; i++) {
                 for (int j = 0; j < downsize; j++) {
                     valueHistogramDownsized[i] += valueHistogram[k];
-                    derivHistogramDownsized[i] += derivHistogram[k];
                     k++;
                 }
-
+            }
             valueHistogramPlot.setData(valueHistogramDownsized, logBox.isSelected(), schema.getComponentSchema(n).getMinValue(), schema.getComponentSchema(n).getMaxValue());
-            thrArea.setHisto(thrHistograms[n], logBox.isSelected(), schema.getComponentSchema(n).getMinValue(), schema.getComponentSchema(n).getMaxValue());
-            derivativeHistogramPlot.setData(derivHistogramDownsized, logBox.isSelected());
+            if(derivHistograms != null) {
+                long[] derivHistogram = derivHistograms[n];
+                long[] derivHistogramDownsized = new long[binCount];
+                k = 0;
+                for (int i = 0; i < binCount; i++) {
+                    for (int j = 0; j < downsize; j++) {
+                        derivHistogramDownsized[i] += derivHistogram[k];
+                        k++;
+                    }
+                }
+                jLabel8.setVisible(true);
+                derivHistoPanel.setVisible(true);
+                derivativeHistogramPlot.setVisible(true);
+                derivativeHistogramPlot.setData(derivHistogramDownsized, logBox.isSelected());
+            }
+            else {
+                jLabel8.setVisible(false);
+                derivHistoPanel.setVisible(true);
+                derivativeHistogramPlot.setVisible(false);
+            }
+            if(thrHistograms != null) {
+                jLabel9.setVisible(true);
+                thresholdPreferencesPanel.setVisible(true);
+                thrArea.setVisible(true);
+                thrArea.setHisto(thrHistograms[n], logBox.isSelected(), schema.getComponentSchema(n).getMinValue(), schema.getComponentSchema(n).getMaxValue());
+            }
+            else {
+                jLabel9.setVisible(false);
+                thresholdPreferencesPanel.setVisible(false);
+                thrArea.setVisible(false);                
+            }
         }
     }
 

@@ -45,6 +45,9 @@ import java.util.Arrays;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
 import pl.edu.icm.visnow.engine.core.ParameterChangeListener;
 import pl.edu.icm.visnow.geometries.interactiveGlyphs.InteractiveGlyph.GlyphType;
+import static pl.edu.icm.visnow.geometries.interactiveGlyphs.InteractiveGlyph.GlyphType.BOX;
+import pl.edu.icm.visnow.lib.utils.SwingInstancer;
+import pl.edu.icm.visnow.lib.utils.VisNowCallTrace;
 
 /**
  *
@@ -72,6 +75,7 @@ public class InteractiveGlyphParams
     public static final int Y_AXIS_VIS  = 1 << 14;
     public static final int Z_AXIS_VIS  = 1 << 15;
     public static final int RADIUS_VIS  = 1 << 16;
+    public static final int VOLUME_VIS  = 1 << 17;
     
     protected InteractiveGlyph glyph;
     protected InteractiveGlyphGUI gui;
@@ -88,30 +92,52 @@ public class InteractiveGlyphParams
 
     protected int     dimension = 3;
     protected int     axis      = 2;
-    protected float   shiftU    = 0;
-    protected float[] uMinMax   = {0, 0};
-    protected float   shiftV    = 0;
-    protected float[] vMinMax   = {0, 0};
-    protected float   shiftW    = 0;
-    protected float[] wMinMax   = {0, 0};
-    protected float[] rotations = {0, 0, 0};
     
-    protected int adjusting = -1;
-    
-    protected float   radius      = .5f;
-    protected float   scale       = 1.f;
-    protected float   uScale      = 1.f;
-    protected float   vScale      = 1.f;
-    protected float   wScale      = 1.f;
-    protected boolean show        = true;
-    protected float[] center      = {0, 0, 0}; 
-    protected float[] u           = {1, 0, 0}; 
-    protected float[] v           = {0, 1, 0}; 
-    protected float[] w           = {0, 0, 1};
-    protected float[] baseCenter  = {0, 0, 0};  
-    protected float[] baseU       = {1, 0, 0}; 
+    protected float[] center      = {0, 0, 0};  // rotation center of the glyph
+    protected float[] centerOld   = {0, 0, 0}; 
+    protected float[] baseCenter  = {0, 0, 0};  // rotation center of the glyph retained when center is adjusted
+    protected float[] baseU       = {1, 0, 0};  // u reper versor retained when rotation is adjusted
     protected float[] baseV       = {0, 1, 0}; 
     protected float[] baseW       = {0, 0, 1}; 
+    
+    protected float[] u           = {1, 0, 0};  // current u reper versor
+    protected float[] uOld        = {1, 0, 0}; 
+    protected float   shiftU      = 0;          // current center shift in the u direction
+    protected float   shiftUOld   = 0;
+    protected float[] uMinMax     = {0, 0};     // extreme values of the u coordinate of the field nodes
+    protected float[] uMinMaxOld  = {0, 0};
+    protected float[] uRange      = {-1, 1};    // u range of the selected box
+    protected float[] uRangeOld   = {-1, 1};
+    
+    protected float[] v           = {0, 1, 0}; 
+    protected float[] vOld        = {0, 1, 0}; 
+    protected float   shiftV      = 0;
+    protected float   shiftVOld   = 0;
+    protected float[] vMinMax     = {0, 0};
+    protected float[] vMinMaxOld  = {0, 0};
+    protected float[] vRange      = {-1, 1};
+    protected float[] vRangeOld   = {-1, 1};
+    
+    protected float[] w           = {0, 0, 1};
+    protected float[] wOld        = {0, 0, 1};
+    protected float   shiftW      = 0;
+    protected float   shiftWOld   = 0;
+    protected float[] wMinMax     = {0, 0};
+    protected float[] wMinMaxOld   = {0, 0};
+    protected float[] wRange      = {-1, 1};
+    protected float[] wRangeOld   = {-1, 1};
+    
+    protected float[] rotations   = {0, 0, 0};
+    protected float   radius      = .5f;
+    protected float   glyphScale  = 1.f;
+    protected float   glyphDim    = 1.f;
+    protected boolean show        = true;
+    protected int adjusting = -1;
+    
+    protected boolean essentialChange = false;
+    protected boolean autoUpdateBox   = true;
+        
+    protected float volume = 1;
 
     public InteractiveGlyphParams()
     {
@@ -120,6 +146,31 @@ public class InteractiveGlyphParams
     public InteractiveGlyphParams(InteractiveGlyph parent)
     {
         this.glyph = parent;
+    }
+    
+    public void checkEssentialChange()
+    {
+        if (shiftUOld != shiftU || shiftVOld != shiftV|| shiftWOld != shiftW) 
+            essentialChange = true;
+        shiftUOld      = shiftU;
+        shiftVOld      = shiftV;
+        shiftWOld      = shiftW;
+        
+        for (int i = 0; i < 3; i++)  {
+            if (centerOld[i] != center[i] || uOld[i] != u[i] || vOld[i] != v[i] || wOld[i] != w[i])
+                essentialChange = true;
+            centerOld[i] = center[i];
+            uOld[i] = u[i];
+            vOld[i] = v[i];
+            wOld[i] = w[i];
+        }
+        for (int i = 0; i < 2; i++) {
+            if (uMinMaxOld[i] != uMinMax[i] || vMinMaxOld[i] != vMinMax[i] || wMinMaxOld[i] != wMinMax[i])
+                essentialChange = true;
+            uMinMaxOld[i] = uMinMax[i];
+            vMinMaxOld[i] = vMinMax[i];
+            wMinMaxOld[i] = wMinMax[i];
+        }
     }
 
     public void setGUI(InteractiveGlyphGUI gui) {
@@ -166,74 +217,186 @@ public class InteractiveGlyphParams
     public void setCoords(FloatLargeArray coords) 
     {
         this.coords = coords;
+        float r = 0;
+        for (int d = 0; d < 3; d++) {
+            float rmin = Float.MAX_VALUE;
+            float rmax = -Float.MAX_VALUE;
+            for (long i = d; i < coords.length(); i += 3) {
+                if (coords.get(i) < rmin)
+                    rmin = coords.get(i);
+                if (coords.get(i) > rmax)
+                    rmax = coords.get(i);
+            }
+            r += (rmax - rmin) * (rmax - rmin);
+        }
+        if (gui != null)
+            gui.setTranslationRollersSensitivity((float)Math.sqrt(r) / 1000);
         if (coords != null)
             reset();
     }
     
-    public void reset()
+    private float computeVolume()
     {
-        for (int i = 0; i < 3; i++) 
-            baseU[i] = baseV[i] = baseW[i] = u[i] = v[i] = w[i] = 0;
-        baseU[0] = baseV[1] = baseW[2] = u[0] = v[1] = w[2] = 1;
-        resetPosition();
+        volume = 0;
+        float[][] range  = {uRange,  vRange, wRange};
+        switch (glyph.getGlyph().getType()) {
+            case BOX:
+                volume = 1;
+                for (int i = 0; i < range.length; i++) 
+                    volume *= (range[i][1] - range[i][0]);
+                break;
+            case RECTANGLE:
+                volume = (range[1][1] - range[1][0]) * (range[0][1] - range[0][0]);
+                break;
+            case SPHERE:
+                volume = (float)(4 * Math.PI * radius * radius * radius / 3);
+                break;
+            case CIRCLE:
+                volume = (float)(Math.PI * radius * radius);
+                break;
+        }
+        if (gui != null)
+            gui.displayVolume(volume);
+        return volume;
     }
     
-    public void resetPosition()
+    public void reset()
+    {
+        Arrays.fill(u, 0);
+        Arrays.fill(v, 0);
+        Arrays.fill(w, 0);
+        u[0] = v[1] = w[2] = 1;
+        Arrays.fill(baseU, 0);
+        Arrays.fill(baseV, 0);
+        Arrays.fill(baseW, 0);
+        baseU[0] = baseV[1] = baseW[2] = 1;
+        Arrays.fill(center, 0);
+        if(coords != null) {
+            float[][] minmax = {uMinMax, vMinMax, wMinMax};
+            float[][] range  = {uRange,  vRange, wRange};
+            long n = coords.length();
+            for (int d = 0; d < 3; d++) {
+                float rmin = Float.MAX_VALUE;
+                float rmax = -Float.MAX_VALUE;
+                for (long i = d; i < n; i += 3) {
+                    float f = coords.get(i);
+                    if (f < rmin)
+                        rmin = f;
+                    if (f > rmax)
+                        rmax = f;
+                }
+                minmax[d][0] = rmin;
+                minmax[d][1] = rmax;
+            }
+            glyphDim = 0;
+            for (int d = 0; d < 3; d++)  {
+                center[d] += (minmax[d][0] + minmax[d][1]) / 2;
+                float r = (minmax[d][0] - minmax[d][1])/ 2;
+                minmax[d][0] = -r;
+                minmax[d][1] = r;
+                glyphDim += r * r;
+            }
+            glyphDim = (float)Math.sqrt(glyphDim);
+            for (int i = 0; i < range.length; i++) 
+                System.arraycopy(minmax[i], 0, range[i], 0, 2);
+            if (gui != null)
+                gui.updateSliderBounds(true);
+        }
+        updateAxesExtents();
+        essentialChange = true;
+        fireParameterChanged("glyph");
+        computeVolume();
+    }
+    
+    private void updateMinMax(boolean centerGlyph)
     {
         long n = coords.length();
         float[][] dir = {u, v, w};
         float[][] minmax = {uMinMax, vMinMax, wMinMax};
-        Arrays.fill(center, 0);
+        float[][] range  = {uRange,  vRange, wRange};
         for (int d = 0; d < 3; d++) {
             float rmin = Float.MAX_VALUE;
             float rmax = -Float.MAX_VALUE;
             for (long i = 0; i < n; i += 3) {
-                float f = dir[d][0] * coords.get(i) +
-                          dir[d][1] * coords.get(i + 1) +
-                          dir[d][2] * coords.get(i + 2);
+                float f = dir[d][0] * (coords.get(i)     - center[0]) +
+                          dir[d][1] * (coords.get(i + 1) - center[1]) +
+                          dir[d][2] * (coords.get(i + 2) - center[2]);
                 if (f < rmin)
                     rmin = f;
                 if (f > rmax)
                     rmax = f;
             }
-            float r = (rmin + rmax)/ 2;
-            for (int i = 0; i < 3; i++) 
-                center[i] += r * dir[d][i];
-            r = (rmax - rmin)/ 2;
-            minmax[d][0] = -r;
-            minmax[d][1] = r;
+            minmax[d][0] = rmin;
+            minmax[d][1] = rmax;
         }
-        uScale = uMinMax[1];
-        vScale = vMinMax[1];
-        wScale = wMinMax[1];
-        scale = radius = Math.max(uScale, Math.max(vScale, wScale));
-        
+        if (centerGlyph) {
+            Arrays.fill(center, 0);
+            glyphDim = 0;
+            for (int d = 0; d < 3; d++)  {
+                for (int i = 0; i < 3; i++)
+                    center[i] += (minmax[d][0] + minmax[d][1]) * dir[d][i] / 2;
+                float r = (minmax[d][0] - minmax[d][1])/ 2;
+                minmax[d][0] = -r;
+                minmax[d][1] = r;
+            }
+        }
+        for (int i = 0; i < range.length; i++) 
+            System.arraycopy(minmax[i], 0, range[i], 0, 2);
+        computeVolume();
+    }
+    
+    public void resetPosition()
+    {
+        updateMinMax(true);
         glyph.update();
         storeReper();
         if (gui != null)
             gui.updateSliderBounds(true);
     }
+    
+    public void centerBox()
+    {
+        float[][] dir = {u, v, w};
+        float[][] range  = {uRange,  vRange, wRange};
+        float[][] minmax = {uMinMax, vMinMax, wMinMax};
+        for (int d = 0; d < 3; d++)  {
+            float s = (range[d][0] + range[d][1]) / 2;
+            float r = (range[d][1] - range[d][0]) / 2;
+            for (int i = 0; i < 3; i++)
+                center[i] += s * dir[d][i];
+            range[d][0] = -r;
+            range[d][1] =  r;
+            minmax[d][0] -= s;
+            minmax[d][1] -= s;
+        }
+        glyph.update();
+        if (gui != null)
+            gui.updateRangeSliders(minmax, range);
+        
+    }
+
+    public int getAdjusting() {
+        return adjusting;
+    }
 
     public void setAdjusting(int adjusting) {
         this.adjusting = adjusting;
     }
-
+//private float lgd=0, lgs=0;
     public float getScale() {
-        return scale;
+//        if (glyphDim != lgd || glyphScale != lgs) {
+//        System.out.printf("%7.4f %7.4f %7.4f%n", glyphDim, glyphScale, glyphDim * glyphScale);
+//            VisNowCallTrace.trace();
+//            lgs=glyphScale;lgd=glyphDim;
+//        }
+        return glyphDim * glyphScale;
     }
 
-    public float getuScale() {
-        return uScale;
+    public void setScale(float scale) {
+        glyphScale = scale;
+        glyph.update();
     }
-
-    public float getvScale() {
-        return vScale;
-    }
-
-    public float getwScale() {
-        return wScale;
-    }
-
+    
     public float[] getCenter() {
         return center;
     }
@@ -250,6 +413,21 @@ public class InteractiveGlyphParams
         return w;
     }
 
+    public float[] getuRange()
+    {
+        return uRange;
+    }
+
+    public float[] getvRange()
+    {
+        return vRange;
+    }
+
+    public float[] getwRange()
+    {
+        return wRange;
+    }
+    
     public float[] getuMinMax() {
         return uMinMax;
     }
@@ -282,6 +460,7 @@ public class InteractiveGlyphParams
     public void setRadius(float radius)
     {
         this.radius = radius;
+        computeVolume();
         glyph.update();
         fireParameterChanged("glyph");
     }
@@ -337,6 +516,11 @@ public class InteractiveGlyphParams
             fireParameterChanged("glyph");
     }
 
+    public float getVolume()
+    {
+        return volume;
+    }
+
     public void setRotation(float[] rotations) {
         
         this.rotations = rotations;
@@ -349,29 +533,28 @@ public class InteractiveGlyphParams
         }
     }
 
-    public void setScale(float scale) {
-        this.scale = scale;
-        glyph.update();
-    }
-
-    public void setuScale(float uScale) {
-        this.uScale = uScale;
-        updateReper(adjusting);
+    public void setURange(float[] uRange) {
+        this.uRange[0] = uRange[0];
+        this.uRange[1] = uRange[1];
+        computeVolume();
         if (adjusting < 0) {
             fireParameterChanged("glyph");
         }
     }
-
-    public void setvScale(float vScale) {
-        this.vScale = vScale;
-        updateReper(adjusting);
-        if (adjusting < 0)
+    
+    public void setVRange(float[] vRange) {
+        this.vRange[0] = vRange[0];
+        this.vRange[1] = vRange[1];
+        computeVolume();
+        if (adjusting < 0) {
             fireParameterChanged("glyph");
+        }
     }
-
-    public void setwScale(float wScale) {
-        this.wScale = wScale;
-        updateReper(adjusting);
+    
+    public void setWRange(float[] wRange) {
+        this.wRange[0] = wRange[0];
+        this.wRange[1] = wRange[1];
+        computeVolume();
         if (adjusting < 0) {
             fireParameterChanged("glyph");
         }
@@ -384,62 +567,39 @@ public class InteractiveGlyphParams
         this.axis = axis;
         if (coords == null)
             return;
-        long n = coords.length();
-        float[][] dir = {w, u, v};
-        if (dimension == 3) {
-            for (int i = 0; i < 3; i++) 
-                for (int j = 0; j < 3; j++) 
-                    dir[i][j] = 0;
-            switch (axis) {
-            case 0:
-                w[0] = u[1] = v[2] = 1;
-                break;
-            case 1:
-                w[1] = u[0] = v[2] = 1;
-                break;
-            case 2:
-                w[2] = u[0] = v[1] = 1;
-                break;
-            }
-        }
-        else {
-            for (int i = 0; i < 3; i++) 
-                for (int j = 0; j < 3; j++) 
-                    dir[i][j] = 0;
-            if (axis == 0)
-                dir[0][2] = dir[1][0] = dir[2][1] = 1;
-            else {
-                dir[2][0] = dir[0][2] = 1;
-                dir[1][1] = -1;
-            }
-        }
-        float[][] minmax = {wMinMax, uMinMax, vMinMax};
+        
         Arrays.fill(center, 0);
+        long n = coords.length();
         for (int d = 0; d < 3; d++) {
             float rmin = Float.MAX_VALUE;
             float rmax = -Float.MAX_VALUE;
-            for (long i = 0; i < n; i += 3) {
-                float f = dir[d][0] * coords.get(i) +
-                          dir[d][1] * coords.get(i + 1) +
-                          dir[d][2] * coords.get(i + 2);
+            for (long i = d; i < n; i += 3) {
+                float f = coords.get(i);
                 if (f < rmin)
                     rmin = f;
                 if (f > rmax)
                     rmax = f;
             }
-            float r = (rmin + rmax)/ 2;
-            for (int i = 0; i < 3; i++) 
-                center[i] += r * dir[d][i];
-            r = (rmax - rmin)/ 2;
-            minmax[d][0] = -r;
-            minmax[d][1] = r;
+            center[d] = (rmin + rmax) / 2;
         }
-        uScale = uMinMax[1];
-        vScale = vMinMax[1];
-        wScale = wMinMax[1];
-        scale = Math.max(uScale, Math.max(vScale, wScale));
-        glyph.update();
+        float[][] dir = {u, v, w};
+        for (int i = 0; i < 3; i++) 
+            Arrays.fill(dir[i], 0);
+        if (dimension == 3) {
+            for (int i = 0; i < 3; i++) 
+                dir[i][(i + axis) % 3] = 1;
+        }
+        else {
+            if (axis == 0)
+                dir[0][0] = dir[1][1] = dir[2][2] = 1;
+            else {
+                dir[0][1] = dir[2][2] = 1;
+                dir[1][0] = -1;
+            }
+        }
+        updateMinMax(true);
         storeReper();
+        glyph.update();
         if (gui != null)
             gui.updateSliderBounds(true);
         fireParameterChanged("glyph");
@@ -484,11 +644,11 @@ public class InteractiveGlyphParams
     public void updateReper(int adjusting)
     {
         float[][] reper = {u, v, w};
-        float[][] baseReper = {baseU, baseV, baseW};
-        if (adjusting < 0)
-            storeReper();
-        else if (adjusting < 3 && dimension == 3 || adjusting == 2) // plane glyphs can be rotated around z axis only
-        {
+        switch (adjusting) {
+        case 0:
+        case 1:
+        case 2:
+            float[][] baseReper = {baseU, baseV, baseW};
             float[] ux = reper[(adjusting + 1) % 3];
             float[] vx = reper[(adjusting + 2) % 3];
             float[] ub = baseReper[(adjusting + 1) % 3];
@@ -500,14 +660,34 @@ public class InteractiveGlyphParams
                 ux[i] = c0 * ub[i] - s0 * vb[i];
                 vx[i] = s0 * ub[i] + c0 * vb[i];
             }
-        }
-        else if (adjusting < 6) {
+            break;
+        case 3:
+        case 4:
+        case 5:
+            int ax = adjusting - 3;
             float[] shift = {shiftU, shiftV, shiftW};
             if (dimension == 2)
                 shiftW = 0;    // plane glyphs can be translated only in xy plane
-            for (int i = 0; i < 3; i++) 
-                center[i] = baseCenter[i] + shift[adjusting - 3] * reper[adjusting - 3][i];
+            if (shift[ax] != 0)
+                for (int i = 0; i < 3; i++) 
+                    center[i] = baseCenter[i] + shift[ax] * reper[ax][i];
+            break;
+        default:
+            storeReper();
+            checkEssentialChange();
         }
+        updateAxesExtents();
+        glyph.update();
+    }
+    
+    public void setReper(float[] center, float[] u, float[] v,float[] w)
+    {
+        System.arraycopy(center, 0,this.center, 0, 3);
+        System.arraycopy(u, 0, this.u, 0, 3);
+        System.arraycopy(v, 0, this.v, 0, 3);
+        System.arraycopy(w, 0, this.w, 0, 3);
+        storeReper();
+        updateAxesExtents();
         glyph.update();
     }
     
@@ -521,36 +701,33 @@ public class InteractiveGlyphParams
  
     public void updateAxesExtents()
     {
-        if (coords == null)
+        if (coords == null || !autoUpdateBox)
             return;
-        long n = coords.length();
-        float[][] dir = {u, v, w};
-        float[][] minmax = {uMinMax, vMinMax, wMinMax};
-        float r = 0;
-        for (int d = 0; d < 3; d++) {
-            float rmin = Float.MAX_VALUE;
-            float rmax = -Float.MAX_VALUE;
-            for (long i = 0; i < n; i += 3) {
-                float f = dir[d][0] * (coords.get(i)     - center[0]) +
-                          dir[d][1] * (coords.get(i + 1) - center[1]) +
-                          dir[d][2] * (coords.get(i + 2) - center[2]);
-                if (f < rmin)
-                    rmin = f;
-                if (f > rmax)
-                    rmax = f;
-            }
-            minmax[d][0] = rmin;
-            minmax[d][1] = rmax;
-            if (r < rmin + rmax)
-                r = rmin + rmax;
-        }
-        scale = r;
+        updateMinMax(false);
         if (gui != null)
-            gui.updateSliderBounds(false);
+            SwingInstancer.swingRunAndWait(new Runnable()
+            {
+                @Override
+                public void run()
+                {
+                    gui.updateSliderBounds(true);
+                }
+            });
+        glyph.update();
     }
-       
-    //<editor-fold defaultstate="collapsed" desc=" Parameter change listeners ">
-    
+
+    public boolean isAutoUpdateBox()
+    {
+        return autoUpdateBox;
+    }
+
+    public void setAutoUpdateBox(boolean autoUpdateBox)
+    {
+        this.autoUpdateBox = autoUpdateBox;
+        if (autoUpdateBox)
+            updateAxesExtents();
+    }
+
     /**
      * Utility field holding list of listeners of particular parameters change events
      */
@@ -584,9 +761,10 @@ public class InteractiveGlyphParams
 
     public void fireParameterChanged(String parameter)
     {
-        if (active && adjusting == -1)
+        if (active && essentialChange && adjusting == -1)
             for (ParameterChangeListener listener : listeners)
                 listener.parameterChanged(parameter);
+        essentialChange = false;
     }
-    //</editor-fold>
+    
 }

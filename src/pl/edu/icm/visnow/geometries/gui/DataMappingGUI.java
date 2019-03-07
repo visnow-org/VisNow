@@ -62,9 +62,6 @@ import pl.edu.icm.visnow.gui.widgets.SectionHeader;
  */
 public class DataMappingGUI extends javax.swing.JPanel
 {
-
-    private static final Logger LOGGER = Logger.getLogger(DataMappingGUI.class);
-    private boolean debug = VisNow.isDebug();
     protected Field inField = null;
     protected CellSet inCellSet = null;
     protected DataMappingParams params = null;
@@ -220,7 +217,9 @@ public class DataMappingGUI extends javax.swing.JPanel
         blendingTypeComboBox.setEnabled(enabled);
         blendingAlphaRatioLabel.setEnabled(enabled);
         blendingAlphaRatioSlider.setEnabled(enabled);
+        blendingAlphaMapPanel.setVisible(enabled);
         blendingAlphaMapPanel.setEnabled(enabled);
+        blendingSBColorComponentPanel.setVisible(enabled);
         blendingSBColorComponentPanel.setEnabled(enabled);
     }
 

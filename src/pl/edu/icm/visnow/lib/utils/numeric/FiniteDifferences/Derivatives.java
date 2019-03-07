@@ -307,8 +307,8 @@ public class Derivatives
 
         private int nThreads = 1;
         private int iThread = 0;
-        private int[] dims;
-        private float[] invJacobian;
+        private final int[] dims;
+        private final float[] invJacobian;
         private float[] inFData = null;
         private float[] outFData = null;
 
@@ -322,6 +322,7 @@ public class Derivatives
             this.outFData = outFData;
         }
 
+        @Override
         public void run()
         {
             int m = dims[0];

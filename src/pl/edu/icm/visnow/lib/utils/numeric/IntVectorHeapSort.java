@@ -128,6 +128,11 @@ public class IntVectorHeapSort
             maxheap(sortedItems, 0);
         }
     }
+    
+    public static void sort(int[] sortedItems, int[] indices, int veclen)
+    {
+        new IntVectorHeapSort(sortedItems, indices, veclen).sort();
+    }
 
     public static void main(String[] args)
     {

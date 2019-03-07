@@ -39,22 +39,19 @@
 //</editor-fold>
 package pl.edu.icm.visnow.lib.basic.filters.InterpolationToRegularField;
 
-import javax.swing.event.ChangeEvent;
-import javax.swing.event.ChangeListener;
+import java.awt.BorderLayout;
+import java.util.Hashtable;
+import javax.swing.JLabel;
 import pl.edu.icm.visnow.engine.core.ParameterProxy;
 import pl.edu.icm.visnow.engine.core.Parameters;
-import pl.edu.icm.visnow.geometries.parameters.TransformParams;
+import pl.edu.icm.visnow.gui.widgets.RunButton;
 import static pl.edu.icm.visnow.lib.basic.filters.InterpolationToRegularField.InterpolationToRegularFieldShared.*;
 
 public class GUI extends javax.swing.JPanel
 {
-
-    private int trueDim;
+    private final String[] densities = {"<html>very<p>coarse</html>", "coarse", "std", "fine", "<html>very<p>fine</html>", "<html>super<p>fine</html>"};
     private Parameters parameters;
-    private final ChangeListener transformParams3DListener;
-    private final ChangeListener transformParams2DListener;
-    private final TransformParams transformParams2D;
-    private final TransformParams transformParams3D;
+    private int nSpace = 3;
 
     /**
      * Creates new form EmptyVisnowModuleGUI
@@ -62,42 +59,13 @@ public class GUI extends javax.swing.JPanel
     public GUI()
     {
         initComponents();
-        transformPanel.exportButtonVisible(false);
-
-        transformParams3DListener = new ChangeListener()
-        {
-            @Override
-            public void stateChanged(ChangeEvent e)
-            {
-                parameters.set(ADJUSTING, transformPanel.isAdjusting(),
-                               TRANSFORM_MATRIX, transformPanel.getTransformMatrix(),
-                               ROTATION_VALUES, transformPanel.getRotationValues(),
-                               TRANSLATION_VALUES, transformPanel.getTranslationValues(),
-                               SCALE_VALUES, transformPanel.getScaleValues(),
-                               SCALE, transformPanel.getScale());
-            }
-        };
-
-        transformParams2DListener = new ChangeListener()
-        {
-            @Override
-            public void stateChanged(ChangeEvent e)
-            {
-                parameters.set(ADJUSTING, transform2DPanel.isAdjusting(),
-                               TRANSFORM_MATRIX, transform2DPanel.getTransformMatrix(),
-                               ROTATION_VALUES, new float[]{transform2DPanel.getRotation()},
-                               TRANSLATION_VALUES, transform2DPanel.getTranslationValues(),
-                               SCALE_VALUES, transform2DPanel.getScaleValues(),
-                               SCALE, transform2DPanel.getScale());
-
-            }
-        };
-
-        transformParams3D = new TransformParams();
-        transformParams3D.addChangeListener(transformParams3DListener);
-        transformParams2D = new TransformParams();
-        transformParams2D.addChangeListener(transformParams2DListener);
-        startRotatedBox.setVisible(false);
+        Hashtable labelTable = new Hashtable();
+        for (int i = 0; i < densities.length; i++) 
+            labelTable.put( new Integer(10 * i), new JLabel(densities[i]) );
+        globalResSlider.setLabelTable(labelTable);
+        resPanel.setVisible(false);
+        globalResSlider.setVisible(true);
+        glyphGUIPanel.setVisible(false);
     }
 
     void setParameters(Parameters parameters)
@@ -107,25 +75,17 @@ public class GUI extends javax.swing.JPanel
 
     void updateGUI(ParameterProxy p, boolean resetFully, boolean setRunButtonPending)
     {
-
-        startRotatedBox.setSelected(p.get(START_ROTATED));
-        trueDim = p.get(META_TRUE_NSPACE);
-        if (p.get(META_TRUE_NSPACE) == 3) {
-            transformParams3D.setTransform(p.get(TRANSFORM_MATRIX));
-            transformPanel.setTransformParams(transformParams3D);
-            transformPanel.updateGUI(p.get(ROTATION_VALUES), p.get(TRANSLATION_VALUES), p.get(SCALE_VALUES), p.get(SCALE));
-            transformPanel.setTransSensitivity(p.get(META_DIAMETER) / 500);
-        } else {
-            transformParams2D.setTransform(p.get(TRANSFORM_MATRIX));
-            transform2DPanel.setTransformParams(transformParams2D);
-            transform2DPanel.updateGUI(p.get(ROTATION_VALUES)[0], p.get(TRANSLATION_VALUES), p.get(SCALE_VALUES), p.get(SCALE));
-            transform2DPanel.setTransSensitivity(p.get(META_DIAMETER) / 500);
+        nSpace = p.get(META_TRUE_NSPACE);
+        resSlider2.setEnabled(nSpace > 2);
+        if (nSpace > 2) {
+            resSlider0.setVal(p.get(RESOLUTION0));
+            resSlider1.setVal(p.get(RESOLUTION1));
+            resSlider2.setVal(p.get(RESOLUTION2));
         }
-        transformPanel.setVisible(trueDim == 3);
-        transform2DPanel.setVisible(trueDim == 2);
-        resSlider0.setVal(p.get(RESOLUTION0));
-        resSlider1.setVal(p.get(RESOLUTION1));
-        resSlider2.setVal(p.get(RESOLUTION2));
+        else {
+            resSlider1.setVal(p.get(RESOLUTION0));
+            resSlider0.setVal(p.get(RESOLUTION1));
+        }
     }
 
     /**
@@ -140,18 +100,105 @@ public class GUI extends javax.swing.JPanel
     {
         java.awt.GridBagConstraints gridBagConstraints;
 
+        buttonGroup1 = new javax.swing.ButtonGroup();
+        buttonGroup2 = new javax.swing.ButtonGroup();
+        jPanel4 = new javax.swing.JPanel();
+        runButton = new pl.edu.icm.visnow.gui.widgets.RunButton();
+        glyphGUIPanel = new javax.swing.JPanel();
+        jPanel5 = new javax.swing.JPanel();
+        jLabel1 = new javax.swing.JLabel();
+        autoButton = new javax.swing.JRadioButton();
+        manualButton = new javax.swing.JRadioButton();
+        resPanel = new javax.swing.JPanel();
         resSlider0 = new pl.edu.icm.visnow.gui.widgets.EnhancedIntSlider();
         resSlider1 = new pl.edu.icm.visnow.gui.widgets.EnhancedIntSlider();
         resSlider2 = new pl.edu.icm.visnow.gui.widgets.EnhancedIntSlider();
-        jButton1 = new javax.swing.JButton();
-        transformPanel = new pl.edu.icm.visnow.geometries.gui.TransformPanel();
-        transform2DPanel = new pl.edu.icm.visnow.geometries.gui.Transform2DPanel();
-        filler2 = new javax.swing.Box.Filler(new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 32767));
-        startRotatedBox = new javax.swing.JCheckBox();
+        dimsButton = new javax.swing.JRadioButton();
+        densityButton = new javax.swing.JRadioButton();
+        globalResSlider = new javax.swing.JSlider();
 
         setLayout(new java.awt.GridBagLayout());
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 7;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
+        gridBagConstraints.weighty = 1.0;
+        add(jPanel4, gridBagConstraints);
 
-        resSlider0.setBorder(javax.swing.BorderFactory.createTitledBorder("x resolution")); // NOI18N
+        runButton.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener()
+        {
+            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            {
+            }
+            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            {
+                runButtonUserChangeAction(evt);
+            }
+        });
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 6;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        gridBagConstraints.anchor = java.awt.GridBagConstraints.EAST;
+        add(runButton, gridBagConstraints);
+
+        glyphGUIPanel.setMinimumSize(new java.awt.Dimension(200, 390));
+        glyphGUIPanel.setPreferredSize(new java.awt.Dimension(220, 450));
+        glyphGUIPanel.setLayout(new java.awt.BorderLayout());
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 1;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
+        add(glyphGUIPanel, gridBagConstraints);
+
+        jPanel5.setBorder(javax.swing.BorderFactory.createEtchedBorder());
+        jPanel5.setLayout(new java.awt.GridBagLayout());
+
+        jLabel1.setText("<html>box orientation<p>and position</html>");
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        gridBagConstraints.weightx = 0.4;
+        gridBagConstraints.insets = new java.awt.Insets(6, 15, 6, 0);
+        jPanel5.add(jLabel1, gridBagConstraints);
+
+        buttonGroup2.add(autoButton);
+        autoButton.setSelected(true);
+        autoButton.setText("auto");
+        autoButton.addActionListener(new java.awt.event.ActionListener()
+        {
+            public void actionPerformed(java.awt.event.ActionEvent evt)
+            {
+                autoButtonActionPerformed(evt);
+            }
+        });
+        jPanel5.add(autoButton, new java.awt.GridBagConstraints());
+
+        buttonGroup2.add(manualButton);
+        manualButton.setText("manual");
+        manualButton.addActionListener(new java.awt.event.ActionListener()
+        {
+            public void actionPerformed(java.awt.event.ActionEvent evt)
+            {
+                manualButtonActionPerformed(evt);
+            }
+        });
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.insets = new java.awt.Insets(0, 0, 0, 3);
+        jPanel5.add(manualButton, gridBagConstraints);
+
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 0;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
+        gridBagConstraints.weightx = 1.0;
+        add(jPanel5, gridBagConstraints);
+
+        resPanel.setBorder(javax.swing.BorderFactory.createEtchedBorder());
+        resPanel.setMinimumSize(new java.awt.Dimension(134, 206));
+        resPanel.setPreferredSize(new java.awt.Dimension(210, 220));
+        resPanel.setLayout(new java.awt.GridLayout(3, 0));
+
+        resSlider0.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "i dimension", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Dialog", 1, 12), new java.awt.Color(153, 0, 153))); // NOI18N
         resSlider0.setMax(500);
         resSlider0.setMin(50);
         resSlider0.setName(""); // NOI18N
@@ -163,12 +210,9 @@ public class GUI extends javax.swing.JPanel
                 resSlider0StateChanged(evt);
             }
         });
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        add(resSlider0, gridBagConstraints);
+        resPanel.add(resSlider0);
 
-        resSlider1.setBorder(javax.swing.BorderFactory.createTitledBorder("y resolution")); // NOI18N
+        resSlider1.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "j dimension", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Dialog", 1, 12), new java.awt.Color(153, 153, 0))); // NOI18N
         resSlider1.setMax(500);
         resSlider1.setMin(50);
         resSlider1.setName(""); // NOI18N
@@ -180,13 +224,9 @@ public class GUI extends javax.swing.JPanel
                 resSlider1StateChanged(evt);
             }
         });
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        add(resSlider1, gridBagConstraints);
+        resPanel.add(resSlider1);
 
-        java.util.ResourceBundle bundle = java.util.ResourceBundle.getBundle("pl/edu/icm/visnow/lib/basic/filters/InterpolationToRegularField/Bundle"); // NOI18N
-        resSlider2.setBorder(javax.swing.BorderFactory.createTitledBorder(bundle.getString("GUI.resSlider2.border.title"))); // NOI18N
+        resSlider2.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "k dimension", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Dialog", 1, 12), new java.awt.Color(0, 153, 153))); // NOI18N
         resSlider2.setMax(500);
         resSlider2.setMin(50);
         resSlider2.setName(""); // NOI18N
@@ -198,103 +238,167 @@ public class GUI extends javax.swing.JPanel
                 resSlider2StateChanged(evt);
             }
         });
+        resPanel.add(resSlider2);
+
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 4;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        add(resSlider2, gridBagConstraints);
+        gridBagConstraints.weightx = 1.0;
+        add(resPanel, gridBagConstraints);
 
-        jButton1.setText("Output interpolated field");
-        jButton1.addActionListener(new java.awt.event.ActionListener()
+        buttonGroup1.add(dimsButton);
+        dimsButton.setText("set i/j/k dimensions"); // NOI18N
+        dimsButton.setMaximumSize(new java.awt.Dimension(140, 30));
+        dimsButton.setMinimumSize(new java.awt.Dimension(140, 2));
+        dimsButton.setPreferredSize(new java.awt.Dimension(140, 25));
+        dimsButton.addActionListener(new java.awt.event.ActionListener()
         {
             public void actionPerformed(java.awt.event.ActionEvent evt)
             {
-                jButton1ActionPerformed(evt);
+                dimsButtonActionPerformed(evt);
+            }
+        });
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 3;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        add(dimsButton, gridBagConstraints);
+
+        buttonGroup1.add(densityButton);
+        densityButton.setSelected(true);
+        densityButton.setText("set global resolution"); // NOI18N
+        densityButton.addActionListener(new java.awt.event.ActionListener()
+        {
+            public void actionPerformed(java.awt.event.ActionEvent evt)
+            {
+                densityButtonActionPerformed(evt);
             }
         });
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
         gridBagConstraints.gridy = 2;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        add(jButton1, gridBagConstraints);
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 4;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        gridBagConstraints.anchor = java.awt.GridBagConstraints.NORTHWEST;
-        gridBagConstraints.weightx = 1.0;
-        add(transformPanel, gridBagConstraints);
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 4;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        gridBagConstraints.weightx = 1.0;
-        add(transform2DPanel, gridBagConstraints);
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.weighty = 1.0;
-        add(filler2, gridBagConstraints);
+        add(densityButton, gridBagConstraints);
 
-        startRotatedBox.setText("rotate box to principal axes"); // NOI18N
-        startRotatedBox.addActionListener(new java.awt.event.ActionListener()
+        globalResSlider.setMajorTickSpacing(10);
+        globalResSlider.setMaximum(50);
+        globalResSlider.setMinorTickSpacing(2);
+        globalResSlider.setPaintLabels(true);
+        globalResSlider.setPaintTicks(true);
+        globalResSlider.setValue(20);
+        globalResSlider.addChangeListener(new javax.swing.event.ChangeListener()
         {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
+            public void stateChanged(javax.swing.event.ChangeEvent evt)
             {
-                startRotatedBoxActionPerformed(evt);
+                globalResSliderStateChanged(evt);
             }
         });
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 1;
+        gridBagConstraints.gridy = 4;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        gridBagConstraints.insets = new java.awt.Insets(0, 6, 0, 0);
-        add(startRotatedBox, gridBagConstraints);
+        add(globalResSlider, gridBagConstraints);
     }// </editor-fold>//GEN-END:initComponents
 
-    private void jButton1ActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_jButton1ActionPerformed
-    {//GEN-HEADEREND:event_jButton1ActionPerformed
-        parameters.set(IS_OUTPUT, true);
-    }//GEN-LAST:event_jButton1ActionPerformed
-
     private void resSlider0StateChanged(javax.swing.event.ChangeEvent evt) {//GEN-FIRST:event_resSlider0StateChanged
-        if (resSlider0.isAdjusting())
-            return;
-        parameters.set(RESOLUTION0, resSlider0.getVal());
+        if (!resSlider0.isAdjusting()) 
+            parameters.set(nSpace > 2 ? RESOLUTION0 : RESOLUTION1, resSlider0.getVal());
     }//GEN-LAST:event_resSlider0StateChanged
-
-    private void startRotatedBoxActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_startRotatedBoxActionPerformed
-    {//GEN-HEADEREND:event_startRotatedBoxActionPerformed
-        parameters.set(START_ROTATED, startRotatedBox.isSelected());
-    }//GEN-LAST:event_startRotatedBoxActionPerformed
 
     private void resSlider1StateChanged(javax.swing.event.ChangeEvent evt)//GEN-FIRST:event_resSlider1StateChanged
     {//GEN-HEADEREND:event_resSlider1StateChanged
-        if (resSlider1.isAdjusting())
-            return;
-        parameters.set(RESOLUTION1, resSlider1.getVal());
+        if (!resSlider1.isAdjusting()) 
+            parameters.set(nSpace > 2 ? RESOLUTION1 : RESOLUTION0, resSlider1.getVal());
     }//GEN-LAST:event_resSlider1StateChanged
 
     private void resSlider2StateChanged(javax.swing.event.ChangeEvent evt)//GEN-FIRST:event_resSlider2StateChanged
     {//GEN-HEADEREND:event_resSlider2StateChanged
-        if (resSlider2.isAdjusting())
-            return;
-        parameters.set(RESOLUTION2, resSlider2.getVal());// TODO add your handling code here:
+        if (!resSlider2.isAdjusting()) 
+            parameters.set(nSpace > 2 ? RESOLUTION2 : RESOLUTION2, resSlider2.getVal());
     }//GEN-LAST:event_resSlider2StateChanged
 
+    private void dimsButtonActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_dimsButtonActionPerformed
+    {//GEN-HEADEREND:event_dimsButtonActionPerformed
+        updateGlobalResolution();
+    }//GEN-LAST:event_dimsButtonActionPerformed
+
+    private void densityButtonActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_densityButtonActionPerformed
+    {//GEN-HEADEREND:event_densityButtonActionPerformed
+        updateGlobalResolution();
+    }//GEN-LAST:event_densityButtonActionPerformed
+
+    private void runButtonUserChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_runButtonUserChangeAction
+    {//GEN-HEADEREND:event_runButtonUserChangeAction
+        parameters.set(RUNNING_MESSAGE, (RunButton.RunState) evt.getEventData());
+    }//GEN-LAST:event_runButtonUserChangeAction
+
+    private void autoButtonActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_autoButtonActionPerformed
+    {//GEN-HEADEREND:event_autoButtonActionPerformed
+        parameters.set(AUTO, autoButton.isSelected());
+        glyphGUIPanel.setVisible(manualButton.isSelected());
+    }//GEN-LAST:event_autoButtonActionPerformed
+
+    private void manualButtonActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_manualButtonActionPerformed
+    {//GEN-HEADEREND:event_manualButtonActionPerformed
+        parameters.set(AUTO, autoButton.isSelected());
+        glyphGUIPanel.setVisible(manualButton.isSelected());
+    }//GEN-LAST:event_manualButtonActionPerformed
+
+    private void globalResSliderStateChanged(javax.swing.event.ChangeEvent evt) {//GEN-FIRST:event_globalResSliderStateChanged
+        int res = (int)(64 * Math.pow(2, globalResSlider.getValue() / 10.));
+        parameters.set(RESOLUTION, res);
+    }//GEN-LAST:event_globalResSliderStateChanged
+
+    private void updateGlobalResolution()
+    {
+        resPanel.setVisible(dimsButton.isSelected());
+        globalResSlider.setVisible(densityButton.isSelected());
+        parameters.set(GLOBAL_RESOLUTION, densityButton.isSelected());
+    }
+    
+    public void addGlyphUI(javax.swing.JPanel glyphGUI)
+    {
+        glyphGUIPanel.add(glyphGUI, BorderLayout.CENTER);
+    }
+    
+    public void resetAuto()
+    {
+        autoButton.setSelected(true);
+        glyphGUIPanel.setVisible(false);
+        densityButton.setSelected(true);
+        resPanel.setVisible(false);
+    }
+    
+    
+    void armRunButton()
+    {
+        runButton.setPendingIfNoAuto();
+    }
+    
+    void disarmRunButton()
+    {
+        runButton.clearPending();
+    }
+    
     // Variables declaration - do not modify//GEN-BEGIN:variables
-    private javax.swing.Box.Filler filler2;
-    private javax.swing.JButton jButton1;
+    private javax.swing.JRadioButton autoButton;
+    private javax.swing.ButtonGroup buttonGroup1;
+    private javax.swing.ButtonGroup buttonGroup2;
+    private javax.swing.JRadioButton densityButton;
+    private javax.swing.JRadioButton dimsButton;
+    private javax.swing.JSlider globalResSlider;
+    private javax.swing.JPanel glyphGUIPanel;
+    private javax.swing.JLabel jLabel1;
+    private javax.swing.JPanel jPanel4;
+    private javax.swing.JPanel jPanel5;
+    private javax.swing.JRadioButton manualButton;
+    private javax.swing.JPanel resPanel;
     private pl.edu.icm.visnow.gui.widgets.EnhancedIntSlider resSlider0;
     private pl.edu.icm.visnow.gui.widgets.EnhancedIntSlider resSlider1;
     private pl.edu.icm.visnow.gui.widgets.EnhancedIntSlider resSlider2;
-    private javax.swing.JCheckBox startRotatedBox;
-    private pl.edu.icm.visnow.geometries.gui.Transform2DPanel transform2DPanel;
-    private pl.edu.icm.visnow.geometries.gui.TransformPanel transformPanel;
+    private pl.edu.icm.visnow.gui.widgets.RunButton runButton;
     // End of variables declaration//GEN-END:variables
 
-    public void resetTransform()
-    {
-        transformPanel.resetTransform();
-        transform2DPanel.resetTransform();
-    }
 
 }

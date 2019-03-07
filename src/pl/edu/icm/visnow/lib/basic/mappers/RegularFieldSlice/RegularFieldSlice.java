@@ -40,7 +40,6 @@
 package pl.edu.icm.visnow.lib.basic.mappers.RegularFieldSlice;
 
 import java.util.Arrays;
-import javax.swing.JPanel;
 import org.apache.log4j.Logger;
 import pl.edu.icm.jscic.RegularField;
 import pl.edu.icm.visnow.engine.core.InputEgg;
@@ -69,6 +68,9 @@ public class RegularFieldSlice extends OutFieldVisualizationModule
 
     protected RegularField inField = null;
     protected RegularFieldSliceGUI computeUI = null;
+    
+    private boolean previousRecalculateMinMax = false;
+    
     public RegularFieldSlice()
     {
         parameters.addParameterChangelistener(new ParameterChangeListener()
@@ -77,8 +79,19 @@ public class RegularFieldSlice extends OutFieldVisualizationModule
             public void parameterChanged(String name)
             {
                 if (parameters.get(ADJUSTING)) {
-                    SliceRegularField.sliceUpdate(inField, parameters.get(SELECTED_AXIS), parameters.get(SLICE_INDEX), outRegularField);
+                    SliceRegularField.sliceUpdate(inField, parameters.get(SELECTED_AXIS), parameters.get(SLICE_INDEX), !parameters.get(RECALCULATE_MIN_MAX), outRegularField);
                     updateMinMax();
+                    if (parameters.get(RECALCULATE_MIN_MAX)) {
+                        String componentName = dataMappingParams.getColorMap0().getDataComponentName();
+                        if (outRegularField.getComponent(componentName) != null) {
+                            dataMappingParams.getColorMap0().getComponentRange().setActive(false);
+                            dataMappingParams.getColorMap0().getComponentRange().setLowUp(
+                                    (float) outRegularField.getComponent(componentName).getPreferredMinValue(), 
+                                    (float) outRegularField.getComponent(componentName).getPreferredMaxValue());
+                            dataMappingParams.getColorMap0().getComponentRange().restoreActive();
+                        }
+                    }
+
                     regularFieldGeometry.updateDataMap();
                     regularFieldGeometry.updateCoords();
                 } else
@@ -107,8 +120,7 @@ public class RegularFieldSlice extends OutFieldVisualizationModule
             new Parameter<>(SLICE_INDEX, 1),
             new Parameter<>(ADJUSTING, false),
             new Parameter<>(META_FIELD_DIMENSION_LENGTHS, new int[]{2, 2, 2})
-        };
-        
+        };       
     }
     
     private void validateParamsAndSetSmart(boolean resetParameters)
@@ -131,12 +143,19 @@ public class RegularFieldSlice extends OutFieldVisualizationModule
     
     private void updateMinMax()
     {
-        if (parameters.get(RECALCULATE_MIN_MAX) && outField != null) {
-            for (int i = 0; i < outField.getNComponents(); i++) {
-                outField.getComponent(i).recomputeStatistics();
+        if(outRegularField == null)
+            return; 
+        if (parameters.get(RECALCULATE_MIN_MAX)) {
+            for (int i = 0; i < outRegularField.getNComponents(); i++) {
+                outRegularField.getComponent(i).recomputeStatistics();
             }
-            ui.getPresentationGUI().getDataMappingGUI().getMap0Panel().updateComponent();
-        }
+        }        
+        if (parameters.get(RECALCULATE_MIN_MAX) != previousRecalculateMinMax) {
+            for (int i = 0; i < outField.getNComponents(); i++) {
+                outField.getComponent(i).setAutoResetMapRange(true);
+            }
+        } 
+        previousRecalculateMinMax = parameters.get(RECALCULATE_MIN_MAX);
     }
 
     /**
@@ -165,12 +184,16 @@ public class RegularFieldSlice extends OutFieldVisualizationModule
             notifyGUIs(p, isFromVNA() || isDifferentField, false);
 
             int axis = parameters.get(SELECTED_AXIS);
-            outField = outRegularField = SliceRegularField.sliceField(inField, axis, parameters.get(SLICE_INDEX));
+            outField = outRegularField = SliceRegularField.sliceField(inField, axis, parameters.get(SLICE_INDEX), !parameters.get(RECALCULATE_MIN_MAX));
             outField.setName(inField.getName());
             updateMinMax();
             setOutputValue("outField", new VNRegularField(outRegularField));
             prepareOutputGeometry();
             show();
+            
+            for (int i = 0; i < outField.getNComponents(); i++) {
+                outRegularField.getComponent(i).setAutoResetMapRange(false);
+            }
         }
     }
 }

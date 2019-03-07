@@ -68,7 +68,6 @@ public class TestInteractiveGlyph extends OutFieldVisualizationModule
     
     protected Field inField = null;
     
-    protected int mergeCounter = 0;
     protected GlyphType type;
     protected InteractiveGlyph glyph;
     protected InteractiveGlyphParams glyphParams;
@@ -83,15 +82,15 @@ public class TestInteractiveGlyph extends OutFieldVisualizationModule
                 System.out.println("");
                 System.out.print("     u");
                 for (int i = 0; i < 3; i++) 
-                    System.out.printf(" %8.3f", glyphParams.getuScale() * glyphParams.getU()[i]);
+                    System.out.printf(" %8.3f %8.3f  ", glyphParams.getuRange()[0] * glyphParams.getU()[i], glyphParams.getuRange()[1] * glyphParams.getU()[i]);
                 System.out.println("");
                 System.out.print("     v");
                 for (int i = 0; i < 3; i++) 
-                    System.out.printf(" %8.3f", glyphParams.getvScale() * glyphParams.getV()[i]);
+                    System.out.printf(" %8.3f %8.3f  ", glyphParams.getvRange()[0] * glyphParams.getU()[i], glyphParams.getvRange()[1] * glyphParams.getU()[i]);
                 System.out.println("");
                 System.out.print("     w");
                 for (int i = 0; i < 3; i++) 
-                    System.out.printf(" %8.3f", glyphParams.getwScale() * glyphParams.getW()[i]);
+                    System.out.printf(" %8.3f %8.3f  ", glyphParams.getwRange()[0] * glyphParams.getU()[i], glyphParams.getwRange()[1] * glyphParams.getU()[i]);
                 System.out.println("");
             }
         };
@@ -169,7 +168,7 @@ public class TestInteractiveGlyph extends OutFieldVisualizationModule
                     type = BOX;
                 if (inField.getTrueNSpace() == 2)
                     type = RECTANGLE;
-                
+                glyph.setType(type);
             }
             glyphParams.setCoords(fieldCoords);
             

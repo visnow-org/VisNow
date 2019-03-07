@@ -663,7 +663,7 @@ public class RegularFieldIsosurface extends IsosurfaceEngine
             for (int i = 0; i < nIsosurfaceNodes; i++)
                 fda[i] = threshold;
             try {
-                DataArray da = DataArray.create(fda, 1, data.getName() + "(threshold)").unit(data.getUnit()).userData(data.getUserData());
+                DataArray da = DataArray.create(fda, 1, data.getName()).unit(data.getUnit()).userData(data.getUserData());
                 da.setPreferredRanges(data.getPreferredMinValue(), data.getPreferredMaxValue(), data.getPreferredPhysMinValue(), data.getPreferredPhysMaxValue());
                 out.addComponent(da);
             } catch (Exception e) {

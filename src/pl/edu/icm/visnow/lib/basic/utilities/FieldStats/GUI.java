@@ -70,8 +70,9 @@ public class GUI extends javax.swing.JPanel
     void updateGUI(ParameterProxy p, boolean resetFully, boolean setRunButtonPending)
     {
         if (p.get(META_COMPONENT_NAMES).length > 0) {
+            boolean maskOrTime = p.get(META_IS_HAS_MASK_OR_IS_TIME_DEPENDENT);
             if (p.get(META_IS_REGULAR_FIELD)) {
-                regularFieldStatsPanel.setProperties(parameters, p.get(SELECTED_COMPONENT), p.get(LOG_SCALE), p.get(META_NAME), p.get(META_DIMS), p.get(META_EXTENDS), p.get(META_PHYS_EXTENDS), p.get(META_COMPONENT_NAMES), p.get(META_SCHEMA), p.get(META_HISTOGRAM), p.get(META_AVG_GRAD), p.get(META_STDDEV_GRAD), p.get(META_DERIV_HISTOGRAM), p.get(META_THR_HISTOGRAM));
+                regularFieldStatsPanel.setProperties(parameters, p.get(SELECTED_COMPONENT), p.get(LOG_SCALE), p.get(META_NAME), p.get(META_DIMS), p.get(META_EXTENDS), p.get(META_PHYS_EXTENDS), p.get(META_COMPONENT_NAMES), p.get(META_SCHEMA), p.get(META_HISTOGRAM), maskOrTime ? null : p.get(META_AVG_GRAD), maskOrTime ? null : p.get(META_STDDEV_GRAD), maskOrTime ? null : p.get(META_DERIV_HISTOGRAM), maskOrTime ? null : p.get(META_THR_HISTOGRAM));
                 ((CardLayout) getLayout()).show(this, "regular");
             } else {
                 irregularFieldStatsPanel.setProperties(parameters, p.get(SELECTED_COMPONENT), p.get(LOG_SCALE), p.get(META_NAME), p.get(META_NNODES), p.get(META_EXTENDS), p.get(META_PHYS_EXTENDS), p.get(META_COMPONENT_NAMES), p.get(META_SCHEMA), p.get(META_HISTOGRAM));

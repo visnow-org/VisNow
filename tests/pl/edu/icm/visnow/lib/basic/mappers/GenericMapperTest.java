@@ -85,7 +85,7 @@ import pl.edu.icm.visnow.lib.basic.mappers.RibbonPlot.RibbonPlot;
 import pl.edu.icm.visnow.lib.basic.mappers.ScaleCells.ScaleCells;
 import pl.edu.icm.visnow.lib.basic.mappers.SegmentedSurfaces.SegmentedSurfaces;
 import pl.edu.icm.visnow.lib.basic.mappers.Skeletonizer.Skeletonizer;
-import pl.edu.icm.visnow.lib.basic.mappers.SurfaceComponents.SurfaceComponents;
+import pl.edu.icm.visnow.lib.basic.mappers.ConnectedComponents.ConnectedComponents;
 // import pl.edu.icm.visnow.lib.basic.mappers.TensorGlyphs.TensorGlyphs; // Moved to experimental projects (common subdirectory) as of 2015/01/15
 import pl.edu.icm.visnow.lib.basic.mappers.TextGlyphs.TextGlyphs;
 import pl.edu.icm.visnow.lib.basic.mappers.Trajectories.Trajectories;
@@ -195,7 +195,7 @@ public class GenericMapperTest
             {new Argument(Skeletonizer.class, "inField", FieldType.FIELD_REGULAR, 3)},
             {new Argument(Streamlines.class, "inField", FieldType.FIELD_REGULAR, 2)},
             {new Argument(Streamlines.class, "inField", FieldType.FIELD_REGULAR, 3)},
-            {new Argument(SurfaceComponents.class, "inField", FieldType.FIELD_IRREGULAR, 3, VNLogo.class.getName())},
+            {new Argument(ConnectedComponents.class, "inField", FieldType.FIELD_IRREGULAR, 3, VNLogo.class.getName())},
             // {new Argument(TensorGlyphs.class, "inField", FieldType.FIELD_REGULAR, 3)},  // Moved to experimental projects (common subdirectory) as of 2015/01/15
             {new Argument(TextGlyphs.class, "inField", FieldType.FIELD_REGULAR, 1)},
             {new Argument(TextGlyphs.class, "inField", FieldType.FIELD_REGULAR, 2)},

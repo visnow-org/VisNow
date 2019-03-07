@@ -155,8 +155,8 @@ public class LocalToWindow
                         metersPerPixelY = physicalScreenHeight / (double) screenSize.height;
                     }
             }
-        },
-       if !this.canvas.isOffScreen());
+        });
+       //if !this.canvas.isOffScreen());
     }
 
     /**

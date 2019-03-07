@@ -51,6 +51,7 @@ public class Params extends Parameters
 {
 
     public static final String OUTPUT           = "output";
+    public static final String RESOLUTION       = "resolution";
     private VolumeShadingParams shadingParams   = new VolumeShadingParams();
 
     @SuppressWarnings("unchecked")
@@ -60,7 +61,9 @@ public class Params extends Parameters
     }
 
     private static ParameterEgg[] eggs = new ParameterEgg[]{
-        new ParameterEgg<Boolean>(OUTPUT, ParameterType.dependent, false)};
+        new ParameterEgg<Boolean>(OUTPUT, ParameterType.dependent, false),
+        new ParameterEgg<Integer>(RESOLUTION, ParameterType.dependent, 256)
+    };
 
 
     public void setOutCroppedField()
@@ -72,4 +75,15 @@ public class Params extends Parameters
         return shadingParams;
     }
 
+    public int getResolution()
+    {
+        return (Integer)(getValue(RESOLUTION));
+    }
+    
+    public void setResolution(int resolution)
+    {
+        setValue(RESOLUTION, resolution);
+        fireParameterChanged(RESOLUTION);
+    }
+    
 }
