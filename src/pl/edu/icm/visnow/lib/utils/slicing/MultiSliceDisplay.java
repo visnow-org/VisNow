@@ -64,6 +64,7 @@ public class MultiSliceDisplay extends MultiDisplay
     protected OpenBranchGroup slicesGroup  = new OpenBranchGroup();
     protected OpenBranchGroup parentSlicesGroup  = new OpenBranchGroup();
     protected DataMappingParams dataMappingParams;
+    protected IrregularField mergedField = null;
     protected int resolution = 300;
     private int lastIX = -1, lastIY = -1;
     
@@ -112,6 +113,7 @@ public class MultiSliceDisplay extends MultiDisplay
             startTime = field.getStartTime();
             endTime   = field.getEndTime();
         }
+        computeMergedField();
         updateSlicesGroup();
     }
     
@@ -264,7 +266,7 @@ public class MultiSliceDisplay extends MultiDisplay
     {
         slicesGroup.detach();
         slicesGroup.removeAllChildren();
-        for (ProbeDisplay display : displays) 
+        for (ProbeDisplay display : displays)
             slicesGroup.addChild(((SliceDisplay)display).getSliceGroup());
         parentSlicesGroup.addChild(slicesGroup);
     }
@@ -273,4 +275,5 @@ public class MultiSliceDisplay extends MultiDisplay
     {
         return parentSlicesGroup;
     }
+
 }

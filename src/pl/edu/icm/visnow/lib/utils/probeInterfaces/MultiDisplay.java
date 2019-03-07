@@ -68,6 +68,7 @@ public abstract class MultiDisplay
     protected int windowWidth = 500, windowHeight = 500;
     
     protected ArrayList<ProbeDisplay> displays = new ArrayList<>();
+    protected IrregularField mergedField = null;
     protected float[] minima, maxima;
     protected float[] mMinima, mMaxima;
     protected float[] pMinima, physMinima, coeffs;
@@ -85,7 +86,6 @@ public abstract class MultiDisplay
     
     public void updateTimeRange()
     {
-        
     }
     
     public void removeDisplay(ProbeDisplay pickedGraph)
@@ -95,6 +95,7 @@ public abstract class MultiDisplay
         if (pickedGraph == null)
             pickedGraph = displays.get(displays.size() - 1);
         displays.remove(pickedGraph);
+        computeMergedField();
     }
     
     public void clearDisplays()
@@ -109,6 +110,7 @@ public abstract class MultiDisplay
         physMinima = null;
         coeffs = null;
         exponents = null;
+        mergedField = null;
     }
     
     public ProbeDisplay getSelection()
@@ -142,17 +144,19 @@ public abstract class MultiDisplay
         return displays;
     }
     
-    public ArrayList<IrregularField> getFieldList()
+    protected void computeMergedField()
     {
-        ArrayList<IrregularField> out = new ArrayList<>();
-        for (ProbeDisplay display : displays) 
-            out.add(display.getField());
-        return out;
+        mergedField = null;
+        int mergeCounter = 0;
+        for (ProbeDisplay display : displays) {
+            mergedField = MergeIrregularField.merge(mergedField, display.getField(), mergeCounter, false, true);
+            mergeCounter += 1;
+        }
     }
     
-    public IrregularField getMergedField(boolean separated)
+    public IrregularField getMergedField()
     {
-        return MergeIrregularField.merge(getFieldList(), separated);
+        return mergedField;
     }
     
     protected void initValueRanges(Field fld)

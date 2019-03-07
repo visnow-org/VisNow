@@ -441,30 +441,23 @@ public class PlanarSlice extends OutFieldVisualizationModule
             setOutputValue("currentOutField", null);
         else
             setOutputValue("currentOutField", new VNIrregularField(probeField));
-        if (slicesDisplay.getDisplays().isEmpty())
+        outField = slicesDisplay.getMergedField();
+        if (outField == null)
             setOutputValue("accumulatedOutField", null);
-        else {
-            setOutputValue("accumulatedOutField", new VNIrregularField(slicesDisplay.getMergedField(false)));
-            updateValueRanges();
-        }
-        outField = probeField;
+        else 
+            setOutputValue("accumulatedOutField", new VNIrregularField((IrregularField)outField));
+        prepareOutputGeometry();
         show();
     }
     
     @Override
     protected synchronized void show()
     {   
-        if (fieldGeometry == null)
+        if (fieldGeometry == null || probeField == null)
             return;
-        outField = probeField;
-        outObj.clearAllGeometry();
-        if (outField == null) {
-            return;
-        }
         outObj.clearGeometries2D();
         outObj.addGeometry2D(fieldGeometry.getColormapLegend());
         outObj.addGeometry2D(slicesGeometry);
-        outObj.setExtents(probeField.getPreferredExtents());
         currentProbe.getGlyphGeometry().detach();
         slicesDisplay.getParentSlicesGroup().detach();
         outObj.addNode(currentProbe.getGlyphGeometry());
