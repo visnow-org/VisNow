@@ -1636,6 +1636,7 @@ public class Display3DControlsPanel extends javax.swing.JPanel
     }//GEN-LAST:event_saveButtonActionPerformed
 
     private int xw = 1, xh = 1;
+    private int xwd = 1, xhd = 1;
     
     private void fullScreenToggleActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_fullScreenToggleActionPerformed
     {//GEN-HEADEREND:event_fullScreenToggleActionPerformed
@@ -1747,14 +1748,12 @@ public class Display3DControlsPanel extends javax.swing.JPanel
             viewFrame.setSize(1, 1);
             fullScreenFrame.getContentPane().add(display3DPanel, java.awt.BorderLayout.CENTER);
             fullScreenFrame.setVisible(true); 
-        }
-        else {
+        } else {
             fullScreenFrame.setVisible(false);
             fullScreenFrame.getContentPane().remove(display3DPanel);
             viewFrame.setSize(xw, xh);
-            viewFrame.getContentPane().add(display3DPanel, java.awt.BorderLayout.CENTER);
-            viewFrame.setVisible(true); 
-            
+            viewFrame.setVisible(true);             
+            viewFrame.getContentPane().add(display3DPanel, java.awt.BorderLayout.CENTER);            
         }
         
     }
