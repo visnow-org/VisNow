@@ -45,7 +45,6 @@ import java.awt.GraphicsConfigTemplate;
 import java.awt.GraphicsConfiguration;
 import java.awt.GraphicsDevice;
 import java.awt.GraphicsEnvironment;
-import java.awt.Point;
 import java.awt.Rectangle;
 import java.awt.image.BufferedImage;
 import java.lang.reflect.InvocationTargetException;
@@ -245,7 +244,7 @@ public class JCanvas3D extends JPanel implements AncestorListener {
         // so that key events and such can be received.
         setFocusable(true);
     }
-
+    
     /**
      * {@inheritDoc}
      *
@@ -939,14 +938,16 @@ public class JCanvas3D extends JPanel implements AncestorListener {
                 changeListenerList.get(i).stateChanged(e);
             }
         }
-        
-        @Override
-        public Point getLocationOnScreen() {
-            if(lwCanvas == null || !lwCanvas.isShowing())
-                return super.getLocationOnScreen();
-            
-            return lwCanvas.getLocationOnScreen();
-        }
+
+//        //This override seems not necessary, I'm not sure why it was defined here, but is causing
+//        //location errors on MacOS
+//        @Override
+//        public Point getLocationOnScreen() {
+//            if(lwCanvas == null || !lwCanvas.isShowing())
+//                return super.getLocationOnScreen();
+//            
+//            return lwCanvas.getLocationOnScreen();
+//        }
         
         @Override
         public boolean isOffScreen() {

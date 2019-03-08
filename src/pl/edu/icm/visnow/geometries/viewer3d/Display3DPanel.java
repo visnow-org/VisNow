@@ -38,8 +38,6 @@
 //</editor-fold>
 package pl.edu.icm.visnow.geometries.viewer3d;
 
-import com.sleepycat.je.rep.StateChangeEvent;
-import com.sleepycat.je.rep.StateChangeListener;
 import com.sun.j3d.utils.behaviors.mouse.MouseRotate;
 import com.sun.j3d.utils.behaviors.mouse.MouseTranslate;
 import com.sun.j3d.utils.behaviors.mouse.MouseZoom;
@@ -61,7 +59,6 @@ import java.util.SortedSet;
 import java.util.logging.Level;
 import javax.media.j3d.*;
 import javax.swing.JFrame;
-import javax.swing.SwingUtilities;
 import javax.swing.ToolTipManager;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;

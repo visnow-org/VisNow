@@ -141,6 +141,7 @@ public class LocalToWindow
         try {
             node.getLocalToVworld(localToVworld);
         } catch (RestrictedAccessException e) {
+            System.out.println("canvas secret yet");
             return;
         }
         try {
@@ -164,7 +165,7 @@ public class LocalToWindow
         double physicalScreenHeight
                 = canvas.getScreen3D().getPhysicalScreenHeight();
         metersPerPixelX = physicalScreenWidth / (double) screenSize.width;
-        metersPerPixelY = physicalScreenHeight / (double) screenSize.height;                                    
+        metersPerPixelY = physicalScreenHeight / (double) screenSize.height;   
     }
     
     
