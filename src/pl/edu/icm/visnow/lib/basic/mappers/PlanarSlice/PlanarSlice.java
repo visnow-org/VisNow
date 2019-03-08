@@ -73,6 +73,7 @@ import pl.edu.icm.visnow.lib.gui.ComponentBasedUI.ComponentFeature;
 import pl.edu.icm.visnow.lib.utils.probeInterfaces.ProbeDisplay.Position;
 import static pl.edu.icm.visnow.lib.utils.probeInterfaces.ProbeDisplay.Position.*;
 import static pl.edu.icm.visnow.geometries.interactiveGlyphs.InteractiveGlyphParams.*;
+import pl.edu.icm.visnow.geometries.parameters.DataMappingParams;
 import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.render.RenderEvent;
 import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.render.RenderEventListener;
 import pl.edu.icm.visnow.lib.types.VNIrregularField;
@@ -131,6 +132,7 @@ public class PlanarSlice extends OutFieldVisualizationModule
     
     protected void refreshDisplay()
     {
+        slicesDisplay.updateDataMaps(dataMappingParams);
         if (outObj.getRenderingWindow() != null)
             outObj.getRenderingWindow().refresh();
     }
@@ -149,6 +151,14 @@ public class PlanarSlice extends OutFieldVisualizationModule
         {
         }
     };
+    
+    protected RenderEventListener dataMapListener = new RenderEventListener() {
+            @Override
+            public void renderExtentChanged(RenderEvent e) {
+                slicesDisplay.updateDataMaps(dataMappingParams);
+                refreshDisplay();
+            }
+        };
     
     protected ResizeListener resizeListener = new ResizeListener() {
         @Override
@@ -173,13 +183,13 @@ public class PlanarSlice extends OutFieldVisualizationModule
                 if (probeField == null)
                     return;
                 if (currentProbe == geometricProbe)
-                    slicesDisplay.addDisplay(probeField, 
+                    slicesDisplay.addDisplay(probeField, dataMappingParams,
                                              currentProbe.getPlaneCenter(),            
                                              currentProbe.getPlaneX(),
                                              currentProbe.getPlaneY(),
                                              currentProbe.getRX(), currentProbe.getRY());
                 else
-                    slicesDisplay.addDisplay(probeField, 
+                    slicesDisplay.addDisplay(probeField, dataMappingParams,
                                              currentProbe.getPlaneCenter(),            
                                              currentProbe.getPlaneX(),
                                              currentProbe.getPlaneY(),
@@ -192,7 +202,7 @@ public class PlanarSlice extends OutFieldVisualizationModule
                 computeUI.enableRemoveGraph(true);
                 computeUI.updateGraphTitle(pickedSlice.getTitle());
                 dataMappingParams = ui.getPresentationGUI().getDataMappingGUI().getDataMappingParams();
-                slicesDisplay.setDataMappingParams(dataMappingParams);
+                slicesDisplay.updateDataMaps(dataMappingParams);
                 updateAddCapability();
                 startAction();
                 break;
@@ -223,7 +233,7 @@ public class PlanarSlice extends OutFieldVisualizationModule
             case SHOW_SLICES_STRING:
                 if (parameters.get(SHOW_SLICES) && outField != null) {
                     prepareOutputGeometry();
-                    slicesDisplay.setDataMappingParams(ui.getPresentationGUI().getDataMappingGUI().getDataMappingParams());
+                    slicesDisplay.updateDataMaps(ui.getPresentationGUI().getDataMappingGUI().getDataMappingParams());
                 }
                 show();
                 break;
@@ -434,6 +444,7 @@ public class PlanarSlice extends OutFieldVisualizationModule
             }
         }
     }
+    
    
     protected void doOutput()
     {
@@ -463,6 +474,9 @@ public class PlanarSlice extends OutFieldVisualizationModule
         outObj.addNode(currentProbe.getGlyphGeometry());
         outObj.addNode(slicesDisplay.getParentSlicesGroup());
         outObj.setExtents(inField.getPreferredExtents());
+        DataMappingParams  currentParams = outObj.getDataMappingParams();
+        if (!currentParams.hasListener(dataMapListener))
+            currentParams.addRenderEventListener(dataMapListener);
     }
     
     @Override
@@ -521,16 +535,11 @@ public class PlanarSlice extends OutFieldVisualizationModule
                 fieldGeometry = irregularFieldGeometry;
 
                 dataMappingParams = ui.getPresentationGUI().getDataMappingGUI().getDataMappingParams();
-                dataMappingParams.addRenderEventListener(new RenderEventListener() {
-                    @Override
-                    public void renderExtentChanged(RenderEvent e) {
-                        refreshDisplay();
-                    }
-                });
+                dataMappingParams.addRenderEventListener(dataMapListener);
                 
                 if (indexProbe != null)
                     indexProbe.setDataMappingParams(dataMappingParams);
-                slicesDisplay.setDataMappingParams(dataMappingParams);
+                slicesDisplay.updateDataMaps(dataMappingParams);
                 geometricProbe.setDataMappingParams(dataMappingParams);
                 outField = null;
                 setOutputValue("outField", null);

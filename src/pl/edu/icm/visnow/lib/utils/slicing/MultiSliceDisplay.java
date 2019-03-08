@@ -46,8 +46,6 @@ import pl.edu.icm.visnow.geometries.objects.generics.*;
 import pl.edu.icm.jscic.RegularField;
 import pl.edu.icm.visnow.geometries.parameters.DataMappingParams;
 import pl.edu.icm.visnow.geometries.utils.transform.LocalToWindow;
-import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.render.RenderEvent;
-import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.render.RenderEventListener;
 import pl.edu.icm.visnow.lib.utils.probeInterfaces.ProbeDisplay.Position;
 import static pl.edu.icm.visnow.lib.utils.probeInterfaces.ProbeDisplay.Position.*;
 import pl.edu.icm.visnow.lib.utils.probeInterfaces.MultiDisplay;
@@ -63,18 +61,10 @@ public class MultiSliceDisplay extends MultiDisplay
 {
     protected OpenBranchGroup slicesGroup  = new OpenBranchGroup();
     protected OpenBranchGroup parentSlicesGroup  = new OpenBranchGroup();
-    protected DataMappingParams dataMappingParams;
     protected IrregularField mergedField = null;
     protected int resolution = 300;
     private int lastIX = -1, lastIY = -1;
     
-    protected RenderEventListener datamapListener = 
-        new RenderEventListener() {
-            @Override
-            public void renderExtentChanged(RenderEvent e) {
-                 updateDataMaps();
-            }
-        };
     
     public MultiSliceDisplay(BasicPlanarSliceParams parameters)
     {
@@ -85,30 +75,23 @@ public class MultiSliceDisplay extends MultiDisplay
     {
         super();
     }
-
-    public void setDataMappingParams(DataMappingParams dataMappingParams) {
-        if (this.dataMappingParams != null)
-            this.dataMappingParams.removeRenderEventListener(datamapListener);
-        this.dataMappingParams = dataMappingParams;
-        dataMappingParams.addRenderEventListener(datamapListener);
-    }
     
     @Override
     public void addDisplay(IrregularField field)
     {
-        
     }
     
-    public void addDisplay(Field field, 
+    public void addDisplay(Field field, DataMappingParams dataMappingParams,
                            float[] planeCenter, float[] planeX, float[] planeY, 
                            float rX, float rY)
     {
         if (field != null) {
-            SliceDisplay display = new SliceDisplay(field, dataMappingParams, 
+            SliceDisplay display = new SliceDisplay(field, dataMappingParams,
                                                     planeCenter, planeX, planeY, 
                                                     rX, rY, resolution);
             display.setProbesPosition(probesPosition);
             display.setPointerLine(pointerLine);
+            display.updateImage(dataMappingParams);
             displays.add(display);
             startTime = field.getStartTime();
             endTime   = field.getEndTime();
@@ -209,7 +192,7 @@ public class MultiSliceDisplay extends MultiDisplay
             display.setTitleFontSize(relativeFontHeight);
     }
     
-    public void updateDataMaps()
+    public void updateDataMaps(DataMappingParams dataMappingParams)
     { 
         for (ProbeDisplay probeDisplay : displays) 
             ((SliceDisplay) probeDisplay).updateImage(dataMappingParams);

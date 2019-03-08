@@ -96,7 +96,6 @@ public class SliceDisplay extends ProbeDisplay
     protected RegularField regularFld = null;
     
     protected int resolution = 300;
-    protected DataMappingParams dataMappingParams;
     protected float time = 0;
     
     protected IrregularField planarSlice;
@@ -104,16 +103,15 @@ public class SliceDisplay extends ProbeDisplay
     protected int[] imDims = {100, 100};
     protected BufferedImage sliceImage;
     
-    protected final OpenShape3D sliceRect      = new OpenShape3D();
-    protected final OpenShape3D sliceRect1      = new OpenShape3D();
-    protected final OpenBranchGroup sliceGroup = new OpenBranchGroup();
-    protected IndexedGeometryArray sliceLines      = null;
-    protected IndexedGeometryArray sliceLines1      = null;
-
+    protected final OpenShape3D sliceRect         = new OpenShape3D();
+    protected final OpenShape3D sliceRect1        = new OpenShape3D();
+    protected final OpenBranchGroup sliceGroup    = new OpenBranchGroup();
+    protected IndexedGeometryArray sliceLines     = null;
+    protected IndexedGeometryArray sliceLines1    = null;
+    protected DataMappingParams dataMappingParams = null;
     /**
      * Creates new slice display (slice rectangle in 3D and the image data for 2D picture)
      * @param fld          planar slice field
-     * @param dataMappingParams data for image coloring
      * @param planeCenter  origin of the slice (from the interactive glyph center point)
      * @param planeX       versor defining the slice plane (from the interactive glyph)
      * @param planeY       versor defining the slice plane (from the interactive glyph)
@@ -129,9 +127,9 @@ public class SliceDisplay extends ProbeDisplay
             regularFld = (RegularField)fld; 
             this.fld = FieldUtils.convertToIrregular(regularFld);
         }
+        this.dataMappingParams = dataMappingParams;
         crds = this.fld.getCurrentCoords().getData();
         cornerCoords = new float[12];
-        this.dataMappingParams = dataMappingParams;
         this.planeCenter = planeCenter;
         this.planeX = planeX;
         this.planeY = planeY;
@@ -145,7 +143,7 @@ public class SliceDisplay extends ProbeDisplay
         imDims[1] = (int) (rY / delta) + 1;
         planarSlice = computePlaneSlice(this.fld, planeCenter, planeX, planeY);
         sliceImageInterpolationData = interpolatePlanarSlice(planarSlice, resolution);
-        sliceImage = updateImage();
+        updateImage();
         computeSliceBoundary();
     }
     
@@ -153,15 +151,12 @@ public class SliceDisplay extends ProbeDisplay
     /**
      * Creates new slice display (slice rectangle in 3D and the image data for 2D picture)
      * @param fld          planar slice field
-     * @param dataMappingParams data for image coloring
      * @param planeCenter  origin of the slice (from the interactive glyph center point)
      * @param planeX       versor defining the slice plane (from the interactive glyph)
      * @param planeY       versor defining the slice plane (from the interactive glyph)
      * @param resolution   resolution of the slice image
      */
-    public SliceDisplay(Field fld, DataMappingParams dataMappingParams,
-                        float[] planeCenter, float[] planeX, float[] planeY,
-                        int resolution)
+    public SliceDisplay(Field fld, DataMappingParams dataMappingParams, float[] planeCenter, float[] planeX, float[] planeY, int resolution)
     {
         this(fld, dataMappingParams, planeCenter, planeX, planeY,
                         Float.MAX_VALUE, Float.MAX_VALUE, resolution);
@@ -387,8 +382,13 @@ public class SliceDisplay extends ProbeDisplay
         return RegularInterpolation.computePositions(planeSliceField, imDims, outAffine);
     }
     
+    public void updateImage(DataMappingParams dataMappingParams)
+    {
+        this. dataMappingParams = dataMappingParams;
+        updateImage();
+    }
     
-    private BufferedImage updateImage()
+    private void updateImage()
     {
         DataArray da0  = planarSlice.getComponent(dataMappingParams.
                                                   getColorMap0().
@@ -427,7 +427,7 @@ public class SliceDisplay extends ProbeDisplay
                                                   dataMappingParams, VisNow.availableProcessors(), null);
         int[] t = new int[imDims[0]];
         if (buffer ==  null)
-            return null;
+            return;
         for (int i = 0; i < imDims[1] / 2; i++) {                 //image inversion in y coordinate                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       
             System.arraycopy(buffer,                   i * imDims[0], 
                              t,                                    0, imDims[0]);
@@ -440,18 +440,11 @@ public class SliceDisplay extends ProbeDisplay
         sliceImage = new BufferedImage(imDims[0], imDims[1], 
                                        BufferedImage.TYPE_INT_ARGB);
         sliceImage.setRGB(0, 0, imDims[0], imDims[1], buffer, 0, imDims[0]);
-        return sliceImage;
     }
     
-    public void updateImage(DataMappingParams dataMappingParams)
-    {
-        this.dataMappingParams = dataMappingParams;
-        sliceImage = updateImage();
-    }
-
     public void setTime(float time) {
         this.time = time;
-        sliceImage = updateImage();
+        updateImage();
     }
     
     public int[] getImageDims()   
@@ -528,8 +521,7 @@ public class SliceDisplay extends ProbeDisplay
     {
         this.resolution = resolution;
         sliceImageInterpolationData = interpolatePlanarSlice(planarSlice, resolution);
-        sliceImage = updateImage();
-   
+        updateImage();
     }
     
     public OpenBranchGroup getSliceGroup()
