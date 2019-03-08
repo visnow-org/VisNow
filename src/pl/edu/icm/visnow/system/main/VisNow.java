@@ -99,7 +99,7 @@ public class VisNow {
     public final static String MAIN_CLASS_NAME = "pl.edu.icm.visnow.system.main.VisNow";
     public final static String TITLE = "VisNow";
     public final static String CONFIG_DIR = ".visnow";
-    public final static String CONFIG_VERSION = "0.76";
+    public final static String CONFIG_VERSION = "0.77";
     public final static String PROJECT_NAME = "VisNow";
     public static final String LOG_OUTPUT_DIR = "log"; //subdir of CONFIG_DIR, place for *.log files (has to be equal as path defined in log4j_*.properties)
     private static final String LOG_CONFIG_TEMPLATES_DIR = "config_templates"; //directory of config templates which are copied to CONFIG_DIR
