@@ -39,41 +39,24 @@
 
 package pl.edu.icm.visnow.geometries.viewer3d;
 
-import java.awt.Color;
-import java.awt.Container;
 import java.awt.Dimension;
 import java.awt.EventQueue;
-import java.awt.Font;
-import java.awt.Graphics;
-import java.awt.GraphicsConfigTemplate;
 import java.awt.GraphicsConfiguration;
 import java.awt.GraphicsDevice;
 import java.awt.GraphicsEnvironment;
 import java.awt.Point;
 import java.awt.Rectangle;
-import java.awt.Window;
-import java.awt.event.ComponentEvent;
-import java.awt.event.ComponentListener;
-import java.awt.event.HierarchyBoundsListener;
-import java.awt.event.HierarchyEvent;
-import java.awt.event.HierarchyListener;
 import java.awt.image.BufferedImage;
 import java.lang.reflect.InvocationTargetException;
-import java.lang.reflect.Method;
 import java.util.ArrayList;
 import javax.media.j3d.AutoOffScreenCanvas3D;
 import javax.media.j3d.Canvas3D;
 import javax.media.j3d.GraphicsConfigTemplate3D;
 import javax.media.j3d.ImageComponent2D;
-import javax.media.j3d.J3DGraphics2D;
-import javax.swing.JComponent;
 import javax.swing.JPanel;
-import javax.swing.SwingUtilities;
 import javax.swing.event.AncestorListener;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
-import pl.edu.icm.visnow.geometries.events.ProjectionEvent;
-import pl.edu.icm.visnow.system.main.VisNow;
 
 
 
@@ -109,8 +92,14 @@ import pl.edu.icm.visnow.system.main.VisNow;
  * leave you with a frozen application. In current implementation, the delay
  * before a canvas is declared crashed is of :<br>
  * <code>30  Math.max(20.0, getView().getMinimumFrameCycleTime() )</code>
+ * <br>
+ * <br>
+ * Slight modifications related offScreen and locationOnScreen introduced for VisNow compatibility with DisplayPanel3D.
  *
  * @author Frederic 'pepe' Barachant
+ * @author Bartosz Borucki (babor@icm.edu.pl)
+ * Warsaw University, Interdisciplinary Centre
+ * for Mathematical and Computational Modelling
  *
  * @see getLightweightComponent()
  * @see setResizeValidationDelay()
@@ -241,6 +230,7 @@ public class JCanvas3D extends JPanel implements AncestorListener {
 
         // Force double-buffer and stereo to UNNECESSARY
         //this.template.setStereo(GraphicsConfigTemplate.UNNECESSARY);
+        //this.template.setDoubleBuffer(GraphicsConfigTemplate.UNNECESSARY);
 
         graphicsConfig = this.device.getBestConfiguration(this.template);
 
@@ -407,7 +397,7 @@ public class JCanvas3D extends JPanel implements AncestorListener {
      * @return the heavyweight canvas that lies in the deepness of this
      *         Component.
      */
-    public Canvas3D getOffscreenCanvas3D() {
+    public Canvas3D getCanvas3D() {
         if (null == this.canvas) {
             createCanvas(getWidth(), getHeight());
         }
@@ -654,10 +644,6 @@ public class JCanvas3D extends JPanel implements AncestorListener {
         canvas.setStereoEnable(b);
     }
     
-    public Canvas3D getCanvas() {
-        return canvas;
-    }
-
     /**
      * This class is the internal Canvas3D that is used and sent to
      * Java 3D. It is remote controlled through JCanvas3D and is modified to be
@@ -951,13 +937,13 @@ public class JCanvas3D extends JPanel implements AncestorListener {
             }
         }
         
-//        @Override
-//        public Point getLocationOnScreen() {
-//            if(lwCanvas == null || !lwCanvas.isShowing())
-//                return super.getLocationOnScreen();
-//            
-//            return lwCanvas.getLocationOnScreen();
-//        }
+        @Override
+        public Point getLocationOnScreen() {
+            if(lwCanvas == null || !lwCanvas.isShowing())
+                return super.getLocationOnScreen();
+            
+            return lwCanvas.getLocationOnScreen();
+        }
         
         @Override
         public boolean isOffScreen() {

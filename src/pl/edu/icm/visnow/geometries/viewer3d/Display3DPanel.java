@@ -374,12 +374,25 @@ public class Display3DPanel
 
 //        logger.debug("getting config");
         GraphicsConfigTemplate3D template = new GraphicsConfigTemplate3D();
-        template.setStereo(GraphicsConfigTemplate3D.UNNECESSARY);
+        template.setSceneAntialiasing(javax.media.j3d.GraphicsConfigTemplate3D.PREFERRED);        
+        
+        //template.setStereo(GraphicsConfigTemplate3D.REQUIRED); //swithed off for now        
+        template.setStereo(GraphicsConfigTemplate3D.UNNECESSARY); 
+        /*TBD stereo concept:
+        * For proper stereo setup we cannot use JCanvas3D.
+        * We need to use WrapedCanvas3D that is created on certain screen/device or recreated when a screen/device is changed.
+        * The same problem is when the GL window channel is required for postprocessing - e.g. via DCV transfer.
+        * Thus, the plan is that by default VisNow will not support stereo rendering and use the JCanvas3D.
+        * If VisNow is to be run with proper flag, then WrappedCanvas3D will be used instead of JCanvas3D with stero enabled, 
+        * but needs to be created on certain screen/device and some thinghs might not work properly.
+        */
+        
         GraphicsConfiguration gcfg = GraphicsEnvironment.getLocalGraphicsEnvironment().getDefaultScreenDevice().getBestConfiguration(template);
         if (gcfg == null) {
             template.setStereo(GraphicsConfigTemplate3D.PREFERRED);
             gcfg = GraphicsEnvironment.getLocalGraphicsEnvironment().getDefaultScreenDevice().getBestConfiguration(template);
         }
+        
 //        logger.debug("creating canvas");
 
 
@@ -468,9 +481,7 @@ public class Display3DPanel
         add("Center", canvas);
         canvas.createCanvas(this.getPreferredSize().width, this.getPreferredSize().height);
         
-        //canvas.setStereoEnable(false);
-             
-        pickObject = new PickObject(canvas.getCanvas(), objScene,
+        pickObject = new PickObject(canvas.getCanvas3D(), objScene,
                                     rootObject.getGeometryObj(), objRotate);
 
         canvas.addMouseListener(new MouseAdapter()
@@ -569,8 +580,8 @@ public class Display3DPanel
         });
 
         ToolTipManager.sharedInstance().setLightWeightPopupEnabled(true);
-        universe = new SimpleUniverse(canvas.getCanvas());
-        view = canvas.getCanvas().getView();
+        universe = new SimpleUniverse(canvas.getCanvas3D());
+        view = canvas.getCanvas3D().getView();
         view.setProjectionPolicy(View.PERSPECTIVE_PROJECTION);
         view.setTransparencySortingPolicy(View.TRANSPARENCY_SORT_GEOMETRY);
         //??        view.setSceneAntialiasingEnable(true);
@@ -694,7 +705,7 @@ public class Display3DPanel
                                                               bounds, "light 1", true, true).getLight());
         reperGroup.addChild(reperLightGroup);
         universe.addBranchGraph(reperGroup);
-        locToWin = new LocalToWindow(rootObject.getGeometryObj(), canvas.getCanvas());
+        locToWin = new LocalToWindow(rootObject.getGeometryObj(), canvas.getCanvas3D());
 
         /**
          * The line below binds reper with scene rotation when using any method that calls
@@ -1789,7 +1800,7 @@ public class Display3DPanel
     public void addChild(GeometryObject child)
     {
         synchronized (this) {
-            boolean wasRendererRunning = canvas.getCanvas().isRendererRunning();
+            boolean wasRendererRunning = canvas.getCanvas3D().isRendererRunning();
 //            try {
             if (rootObject.getChildren().contains(child))
                 return;
@@ -2002,7 +2013,7 @@ public class Display3DPanel
 
     public Canvas3D getCanvas()
     {
-        return canvas.getCanvas();
+        return canvas.getCanvas3D();
     }
 
     @Override
@@ -2036,7 +2047,7 @@ public class Display3DPanel
 
     public boolean getStereoAvailable()
     {
-        return canvas.getCanvas().getStereoAvailable();
+        return canvas.getCanvas3D().getStereoAvailable();
     }
 
     public void setStereoSeparation(float s)
@@ -2229,7 +2240,7 @@ public class Display3DPanel
             tg = currentObject.getTransformObj();
             pg = (OpenBranchGroup) tg.getParent();
             ppg = (OpenBranchGroup) pg.getParent();
-            LocalToWindow ltw = new LocalToWindow(tg.getChild(0), canvas.getCanvas());
+            LocalToWindow ltw = new LocalToWindow(tg.getChild(0), canvas.getCanvas3D());
             //ltw.update();
             tr = ltw.getLocalToVworld();
             float[] t = new float[16];
@@ -2256,7 +2267,7 @@ public class Display3DPanel
             if (tg == null)
                 return;
             System.out.println("end:    " + externScale + "*" + mouseScale);
-            LocalToWindow ltw = new LocalToWindow(tg.getChild(0), canvas.getCanvas());
+            LocalToWindow ltw = new LocalToWindow(tg.getChild(0), canvas.getCanvas3D());
             //ltw.update();
             tr = ltw.getLocalToVworld();
             Matrix4f trMatrix = new Matrix4f();
@@ -2587,7 +2598,7 @@ public class Display3DPanel
     @Override
     public void refresh()
     {
-        canvas.getCanvas().getView().repaint();
+        canvas.getCanvas3D().getView().repaint();
 //        forceRender();
     }
 
@@ -2646,7 +2657,7 @@ public class Display3DPanel
         //get VirtualUniverse properties
         Map<String, String> vuPropertyMap = javax.media.j3d.VirtualUniverse.getProperties();
         //get Canvas3D properties
-        Map<String, String> canvasPropertyMap = canvas.getCanvas().queryProperties();
+        Map<String, String> canvasPropertyMap = canvas.getCanvas3D().queryProperties();
         
         
         String j3dVersion = (String) vuPropertyMap.get("j3d.version");                  //e.g. 1.5.2 fcs (build4)

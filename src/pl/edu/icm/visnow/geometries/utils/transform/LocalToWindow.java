@@ -121,44 +121,53 @@ public class LocalToWindow
      * once.
      */
     public final void update()
-    {
-        SwingInstancer.swingRunLater(new Runnable() {
-            @Override
-            public void run() {
-                    if ((LocalToWindow.this.canvas != null) && (LocalToWindow.this.node != null)) {
-                        try {
-                            node.getLocalToVworld(localToVworld);
-                        } catch (RestrictedAccessException e) {
-                            return;
-                        }
-                        try {
-                            canvas.getVworldToImagePlate(vworldToImagePlate);
-                        } catch (RestrictedAccessException e) {
-                            System.out.println("canvas secret yet");
-                            return;
-                        }
-
-                        localToImagePlate.mul(vworldToImagePlate, localToVworld);
-                        imagePlateToLocal.invert(localToImagePlate);
-                        canvas.getCenterEyeInImagePlate(eyePos);
-                        projType = canvas.getView().getProjectionPolicy();
-                        if(canvas instanceof WrappedCanvas3D)
-                            canvasScr = ((WrappedCanvas3D)canvas).getWrappedLocationOnScreen();
-                        else
-                            canvasScr = canvas.getLocationOnScreen();
-                        screenSize = canvas.getScreen3D().getSize();
-                        double physicalScreenWidth
-                                = canvas.getScreen3D().getPhysicalScreenWidth();
-                        double physicalScreenHeight
-                                = canvas.getScreen3D().getPhysicalScreenHeight();
-                        metersPerPixelX = physicalScreenWidth / (double) screenSize.width;
-                        metersPerPixelY = physicalScreenHeight / (double) screenSize.height;
-                    }
-            }
-        });
-       //if !this.canvas.isOffScreen());
+    {        
+        if(canvas.isOffScreen()) {
+            doUpdate();
+        } else {
+            SwingInstancer.swingRunLater(new Runnable() {
+                @Override
+                public void run() {
+                    doUpdate();
+                }
+            });
+        }
     }
 
+    private final void doUpdate() {
+        if(canvas == null || node == null)
+            return;
+        
+        try {
+            node.getLocalToVworld(localToVworld);
+        } catch (RestrictedAccessException e) {
+            return;
+        }
+        try {
+            canvas.getVworldToImagePlate(vworldToImagePlate);
+        } catch (RestrictedAccessException e) {
+            System.out.println("canvas secret yet");
+            return;
+        }
+
+        localToImagePlate.mul(vworldToImagePlate, localToVworld);
+        imagePlateToLocal.invert(localToImagePlate);
+        canvas.getCenterEyeInImagePlate(eyePos);
+        projType = canvas.getView().getProjectionPolicy();
+        if(canvas instanceof WrappedCanvas3D)
+            canvasScr = ((WrappedCanvas3D)canvas).getWrappedLocationOnScreen();
+        else
+            canvasScr = canvas.getLocationOnScreen();
+        screenSize = canvas.getScreen3D().getSize();
+        double physicalScreenWidth
+                = canvas.getScreen3D().getPhysicalScreenWidth();
+        double physicalScreenHeight
+                = canvas.getScreen3D().getPhysicalScreenHeight();
+        metersPerPixelX = physicalScreenWidth / (double) screenSize.width;
+        metersPerPixelY = physicalScreenHeight / (double) screenSize.height;                                    
+    }
+    
+    
     /**
      * Set the node and canvas and call update()
      */
