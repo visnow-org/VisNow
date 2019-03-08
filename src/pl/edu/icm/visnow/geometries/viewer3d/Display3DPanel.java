@@ -374,7 +374,7 @@ public class Display3DPanel
 
 //        logger.debug("getting config");
         GraphicsConfigTemplate3D template = new GraphicsConfigTemplate3D();
-        template.setSceneAntialiasing(javax.media.j3d.GraphicsConfigTemplate3D.PREFERRED);        
+        //template.setSceneAntialiasing(javax.media.j3d.GraphicsConfigTemplate3D.PREFERRED);  //WTF why the hell scene antialiasing causes volume renderer not to blend properly?
         
         //template.setStereo(GraphicsConfigTemplate3D.REQUIRED); //swithed off for now        
         template.setStereo(GraphicsConfigTemplate3D.UNNECESSARY); 

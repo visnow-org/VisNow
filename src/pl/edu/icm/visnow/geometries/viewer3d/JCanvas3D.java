@@ -41,6 +41,7 @@ package pl.edu.icm.visnow.geometries.viewer3d;
 
 import java.awt.Dimension;
 import java.awt.EventQueue;
+import java.awt.GraphicsConfigTemplate;
 import java.awt.GraphicsConfiguration;
 import java.awt.GraphicsDevice;
 import java.awt.GraphicsEnvironment;
@@ -208,7 +209,8 @@ public class JCanvas3D extends JPanel implements AncestorListener {
      *
      * @param template The template that will be used to construct a
      *        GraphicsConfiguration. The stereo and doublebuffer properties
-     *        are forced to UNNECESSARY.
+     *        are forced to UNNECESSARY. SceneAntialiasing is forced to 
+     *        UNNECESSERY due to volume rendering blending issues.
      * @param device the screen graphics device that will be used to construct
      *        a GraphicsConfiguration in conjunction with the template.
      */
@@ -229,8 +231,9 @@ public class JCanvas3D extends JPanel implements AncestorListener {
         }
 
         // Force double-buffer and stereo to UNNECESSARY
-        //this.template.setStereo(GraphicsConfigTemplate.UNNECESSARY);
-        //this.template.setDoubleBuffer(GraphicsConfigTemplate.UNNECESSARY);
+        this.template.setStereo(GraphicsConfigTemplate.UNNECESSARY);
+        this.template.setDoubleBuffer(GraphicsConfigTemplate.UNNECESSARY);        
+        this.template.setSceneAntialiasing(GraphicsConfigTemplate3D.UNNECESSARY);  //WTF why the hell scene antialiasing causes volume renderer not to blend properly?
 
         graphicsConfig = this.device.getBestConfiguration(this.template);
 
