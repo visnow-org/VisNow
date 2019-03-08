@@ -36,7 +36,7 @@
  exception statement from your version. */
 package pl.edu.icm.visnow.geometries.objects.generics;
 
-import javax.media.j3d.PointAttributes;
+import org.jogamp.java3d.PointAttributes;
 
 /**
  *

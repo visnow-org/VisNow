@@ -39,9 +39,9 @@
 //</editor-fold>
 package pl.edu.icm.visnow.geometries.objects;
 
-import javax.media.j3d.GeometryArray;
-import javax.media.j3d.IndexedLineStripArray;
-import javax.media.j3d.PointArray;
+import org.jogamp.java3d.GeometryArray;
+import org.jogamp.java3d.IndexedLineStripArray;
+import org.jogamp.java3d.PointArray;
 import org.apache.log4j.Logger;
 import pl.edu.icm.jlargearrays.ByteLargeArray;
 import pl.edu.icm.jscic.Field;

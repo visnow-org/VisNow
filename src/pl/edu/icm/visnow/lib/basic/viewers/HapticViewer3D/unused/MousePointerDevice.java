@@ -41,7 +41,7 @@ package pl.edu.icm.visnow.lib.basic.viewers.HapticViewer3D.unused;
 
 import java.awt.MouseInfo;
 import java.awt.Toolkit;
-import javax.media.j3d.Canvas3D;
+import org.jogamp.java3d.Canvas3D;
 
 /**
  * @deprecated NOT USED!

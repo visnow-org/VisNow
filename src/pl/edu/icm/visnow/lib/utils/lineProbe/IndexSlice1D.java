@@ -41,10 +41,10 @@ package pl.edu.icm.visnow.lib.utils.lineProbe;
 
 import pl.edu.icm.visnow.lib.utils.probeInterfaces.Probe;
 import pl.edu.icm.visnow.lib.gui.FieldBasedUI.IndexSliceUI.IndexSliceParams;
-import javax.media.j3d.GeometryArray;
-import javax.media.j3d.LineAttributes;
-import static javax.media.j3d.LineAttributes.PATTERN_SOLID;
-import javax.media.j3d.LineStripArray;
+import org.jogamp.java3d.GeometryArray;
+import org.jogamp.java3d.LineAttributes;
+import static org.jogamp.java3d.LineAttributes.PATTERN_SOLID;
+import org.jogamp.java3d.LineStripArray;
 import javax.swing.JPanel;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;

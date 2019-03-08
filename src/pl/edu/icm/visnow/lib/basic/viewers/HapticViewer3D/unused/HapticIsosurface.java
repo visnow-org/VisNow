@@ -39,10 +39,10 @@
 package pl.edu.icm.visnow.lib.basic.viewers.HapticViewer3D.unused;
 
 /*
- import javax.vecmath.Point3f;
- import javax.vecmath.Tuple3f;
- import javax.vecmath.Vector3d;
- import javax.vecmath.Vector3f;
+ import org.jogamp.vecmath.Point3f;
+ import org.jogamp.vecmath.Tuple3f;
+ import org.jogamp.vecmath.Vector3d;
+ import org.jogamp.vecmath.Vector3f;
  import pl.edu.icm.jscic.dataarrays.DataArray;
  import pl.edu.icm.jscic.RegularField;
  import pl.edu.icm.visnow.lib.basic.viewers.HapticViewer3D.model.haptic_forces.forces.AbstractRegularFieldForce;

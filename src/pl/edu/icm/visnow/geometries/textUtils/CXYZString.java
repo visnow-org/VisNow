@@ -40,7 +40,7 @@
 package pl.edu.icm.visnow.geometries.textUtils;
 
 import java.awt.*;
-import javax.media.j3d.J3DGraphics2D;
+import org.jogamp.java3d.J3DGraphics2D;
 import pl.edu.icm.visnow.geometries.parameters.FontParams;
 import pl.edu.icm.visnow.geometries.parameters.FontParams.Position;
 import static pl.edu.icm.visnow.geometries.parameters.FontParams.Position.*;

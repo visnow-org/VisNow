@@ -39,7 +39,7 @@
 package pl.edu.icm.visnow.lib.basic.utilities.Annotations;
 
 import java.awt.Color;
-import javax.media.j3d.*;
+import org.jogamp.java3d.*;
 import pl.edu.icm.visnow.engine.core.Parameters;
 import pl.edu.icm.visnow.geometries.objects.DataMappedGeometryObject;
 import pl.edu.icm.visnow.geometries.objects.generics.OpenBranchGroup;

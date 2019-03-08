@@ -38,11 +38,11 @@
 //</editor-fold>
 package pl.edu.icm.visnow.lib.basic.viewers.HapticViewer3D.model.haptic_forces.forces;
 
-import javax.media.j3d.Transform3D;
-import javax.vecmath.Matrix4f;
-import javax.vecmath.Point3f;
-import javax.vecmath.Tuple3f;
-import javax.vecmath.Vector3f;
+import org.jogamp.java3d.Transform3D;
+import org.jogamp.vecmath.Matrix4f;
+import org.jogamp.vecmath.Point3f;
+import org.jogamp.vecmath.Tuple3f;
+import org.jogamp.vecmath.Vector3f;
 import org.apache.log4j.Logger;
 import pl.edu.icm.jscic.RegularField;
 import pl.edu.icm.jscic.dataarrays.DataArray;

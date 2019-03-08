@@ -47,7 +47,7 @@ import java.awt.RenderingHints;
 import java.awt.Stroke;
 import java.awt.geom.GeneralPath;
 import java.util.Arrays;
-import javax.media.j3d.J3DGraphics2D;
+import org.jogamp.java3d.J3DGraphics2D;
 import pl.edu.icm.jlargearrays.LargeArray;
 import pl.edu.icm.jscic.CellSet;
 import pl.edu.icm.jscic.Field;

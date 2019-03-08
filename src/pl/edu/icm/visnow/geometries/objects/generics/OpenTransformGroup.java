@@ -39,8 +39,8 @@
 
 package pl.edu.icm.visnow.geometries.objects.generics;
 
-import javax.media.j3d.Node;
-import javax.media.j3d.TransformGroup;
+import org.jogamp.java3d.Node;
+import org.jogamp.java3d.TransformGroup;
 import pl.edu.icm.visnow.geometries.viewer3d.Display3DPanel;
 
 /**

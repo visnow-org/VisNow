@@ -62,8 +62,8 @@ public class VisNowJava3DInit
     public static void initJava3D(boolean debug, Logger logger) 
     {
 
-        //javax.media.j3d.VirtualUniverse vu = new javax.media.j3d.VirtualUniverse();
-        Map<String, String> vuMap = javax.media.j3d.VirtualUniverse.getProperties();
+        //org.jogamp.java3d.VirtualUniverse vu = new org.jogamp.java3d.VirtualUniverse();
+        Map<String, String> vuMap = org.jogamp.java3d.VirtualUniverse.getProperties();
         Set<String> vuKeys = vuMap.keySet();
         Iterator<String> vuKeysI = vuKeys.iterator();
 
@@ -86,12 +86,12 @@ public class VisNowJava3DInit
 
 
         if (debug) {
-            javax.media.j3d.GraphicsConfigTemplate3D template = new javax.media.j3d.GraphicsConfigTemplate3D();
-            template.setStereo(javax.media.j3d.GraphicsConfigTemplate3D.PREFERRED);
-            template.setSceneAntialiasing(javax.media.j3d.GraphicsConfigTemplate3D.PREFERRED);
+            org.jogamp.java3d.GraphicsConfigTemplate3D template = new org.jogamp.java3d.GraphicsConfigTemplate3D();
+            template.setStereo(org.jogamp.java3d.GraphicsConfigTemplate3D.PREFERRED);
+            template.setSceneAntialiasing(org.jogamp.java3d.GraphicsConfigTemplate3D.PREFERRED);
 
             GraphicsConfiguration gcfg = GraphicsEnvironment.getLocalGraphicsEnvironment().getDefaultScreenDevice().getBestConfiguration(template);
-            javax.media.j3d.Canvas3D c3d = new javax.media.j3d.Canvas3D(gcfg);
+            org.jogamp.java3d.Canvas3D c3d = new org.jogamp.java3d.Canvas3D(gcfg);
             Map c3dMap = c3d.queryProperties();
             Set<String> c3dMapKeys = c3dMap.keySet();
             Iterator<String> c3dMapKeysI = c3dMapKeys.iterator();

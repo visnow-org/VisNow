@@ -36,15 +36,15 @@
  exception statement from your version. */
 package pl.edu.icm.visnow.lib.basic.viewers.FieldViewer3D.DataProvider;
 
-import javax.media.j3d.Geometry;
-import javax.media.j3d.GeometryArray;
-import javax.media.j3d.IndexedTriangleArray;
-import javax.media.j3d.Node;
-import javax.media.j3d.PolygonAttributes;
-import javax.media.j3d.Shape3D;
-import javax.media.j3d.TransparencyAttributes;
-import javax.media.j3d.TriangleStripArray;
-import javax.vecmath.Color3f;
+import org.jogamp.java3d.Geometry;
+import org.jogamp.java3d.GeometryArray;
+import org.jogamp.java3d.IndexedTriangleArray;
+import org.jogamp.java3d.Node;
+import org.jogamp.java3d.PolygonAttributes;
+import org.jogamp.java3d.Shape3D;
+import org.jogamp.java3d.TransparencyAttributes;
+import org.jogamp.java3d.TriangleStripArray;
+import org.jogamp.vecmath.Color3f;
 import pl.edu.icm.jscic.RegularField;
 import pl.edu.icm.visnow.geometries.geometryTemplates.Glyph;
 import pl.edu.icm.visnow.geometries.geometryTemplates.Templates.TubeTemplate;

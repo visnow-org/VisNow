@@ -36,7 +36,7 @@
  exception statement from your version. */
 package pl.edu.icm.visnow.lib.basic.mappers.TubeGlyphs;
 
-import javax.media.j3d.*;
+import org.jogamp.java3d.*;
 import static org.apache.commons.math3.util.FastMath.*;
 import pl.edu.icm.jscic.CellArray;
 import pl.edu.icm.jscic.IrregularField;

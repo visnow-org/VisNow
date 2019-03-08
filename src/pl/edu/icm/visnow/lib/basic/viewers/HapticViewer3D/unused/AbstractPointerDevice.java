@@ -39,7 +39,7 @@
 // XXX: FILE MOVED to experimental in rev. 4348!
 package pl.edu.icm.visnow.lib.basic.viewers.HapticViewer3D.unused;
 
-import javax.media.j3d.Canvas3D;
+import org.jogamp.java3d.Canvas3D;
 
 /**
  * @deprecated NOT USED

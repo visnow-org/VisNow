@@ -42,8 +42,8 @@ package pl.edu.icm.visnow.geometries.interactiveGlyphs;
 
 import static org.apache.commons.math3.util.FastMath.*;
 import java.util.Arrays;
-import javax.media.j3d.GeometryArray;
-import javax.media.j3d.IndexedLineStripArray;
+import org.jogamp.java3d.GeometryArray;
+import org.jogamp.java3d.IndexedLineStripArray;
 import static pl.edu.icm.visnow.geometries.interactiveGlyphs.InteractiveGlyph.GlyphType.CIRCLE;
 import static pl.edu.icm.visnow.geometries.interactiveGlyphs.InteractiveGlyphParams.*;
 

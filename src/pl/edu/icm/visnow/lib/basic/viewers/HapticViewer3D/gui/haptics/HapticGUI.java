@@ -48,7 +48,7 @@ import javax.swing.event.ListDataEvent;
 import javax.swing.event.ListDataListener;
 import javax.swing.event.ListSelectionEvent;
 import javax.swing.event.ListSelectionListener;
-import javax.vecmath.Vector3f;
+import org.jogamp.vecmath.Vector3f;
 import pl.edu.icm.visnow.lib.basic.viewers.HapticViewer3D.controller.HapticPointerController;
 import pl.edu.icm.visnow.lib.basic.viewers.HapticViewer3D.controller.InputDevicePointerController;
 import pl.edu.icm.visnow.lib.basic.viewers.HapticViewer3D.gui.CenterableJDialog;

@@ -55,7 +55,7 @@ import java.awt.Font;
 import java.awt.GraphicsConfiguration;
 import java.awt.GraphicsEnvironment;
 import java.awt.event.KeyEvent;
-import javax.media.j3d.*;
+import org.jogamp.java3d.*;
 import pl.edu.icm.visnow.geometries.objects.GeometryObject;
 import pl.edu.icm.visnow.geometries.utils.transform.LocalToWindow;
 import static org.apache.commons.math3.util.FastMath.*;

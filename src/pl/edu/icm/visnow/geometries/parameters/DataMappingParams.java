@@ -40,17 +40,17 @@
 package pl.edu.icm.visnow.geometries.parameters;
 
 import static com.pixelmed.dicom.DicomDirectoryRecordType.image;
-import com.sun.j3d.utils.image.TextureLoader;
+import org.jogamp.java3d.utils.image.TextureLoader;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
-import javax.media.j3d.ImageComponent2D;
-import javax.media.j3d.Texture;
-import javax.media.j3d.Texture2D;
+import org.jogamp.java3d.ImageComponent2D;
+import org.jogamp.java3d.Texture;
+import org.jogamp.java3d.Texture2D;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
-import javax.vecmath.Color3f;
+import org.jogamp.vecmath.Color3f;
 import org.apache.log4j.Logger;
 import pl.edu.icm.jscic.DataContainer;
 import pl.edu.icm.jscic.DataContainerSchema;

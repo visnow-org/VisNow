@@ -38,13 +38,13 @@
 //</editor-fold>
 package pl.edu.icm.visnow.geometries.viewer3d;
 
-import com.sun.j3d.utils.behaviors.mouse.MouseRotate;
-import com.sun.j3d.utils.behaviors.mouse.MouseTranslate;
-import com.sun.j3d.utils.behaviors.mouse.MouseZoom;
-import com.sun.j3d.utils.scenegraph.io.SceneGraphFileReader;
-import com.sun.j3d.utils.scenegraph.io.SceneGraphFileWriter;
-import com.sun.j3d.utils.scenegraph.io.UnsupportedUniverseException;
-import com.sun.j3d.utils.universe.SimpleUniverse;
+import org.jogamp.java3d.utils.behaviors.mouse.MouseRotate;
+import org.jogamp.java3d.utils.behaviors.mouse.MouseTranslate;
+import org.jogamp.java3d.utils.behaviors.mouse.MouseZoom;
+import org.jogamp.java3d.utils.scenegraph.io.SceneGraphFileReader;
+import org.jogamp.java3d.utils.scenegraph.io.SceneGraphFileWriter;
+import org.jogamp.java3d.utils.scenegraph.io.UnsupportedUniverseException;
+import org.jogamp.java3d.utils.universe.SimpleUniverse;
 import java.awt.*;
 import java.awt.event.KeyEvent;
 import java.awt.event.MouseAdapter;
@@ -57,12 +57,12 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.SortedSet;
 import java.util.logging.Level;
-import javax.media.j3d.*;
+import org.jogamp.java3d.*;
 import javax.swing.JFrame;
 import javax.swing.ToolTipManager;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
-import javax.vecmath.*;
+import org.jogamp.vecmath.*;
 import org.apache.commons.io.FilenameUtils;
 import org.apache.log4j.Logger;
 import pl.edu.icm.visnow.application.application.Application;
@@ -371,7 +371,7 @@ public class Display3DPanel
 
 //        logger.debug("getting config");
         GraphicsConfigTemplate3D template = new GraphicsConfigTemplate3D();
-        //template.setSceneAntialiasing(javax.media.j3d.GraphicsConfigTemplate3D.PREFERRED);  //WTF why the hell scene antialiasing causes volume renderer not to blend properly?
+        //template.setSceneAntialiasing(org.jogamp.java3d.GraphicsConfigTemplate3D.PREFERRED);  //WTF why the hell scene antialiasing causes volume renderer not to blend properly?
         
         //template.setStereo(GraphicsConfigTemplate3D.REQUIRED); //swithed off for now        
         template.setStereo(GraphicsConfigTemplate3D.UNNECESSARY); 
@@ -2652,7 +2652,7 @@ public class Display3DPanel
             return map;
         
         //get VirtualUniverse properties
-        Map<String, String> vuPropertyMap = javax.media.j3d.VirtualUniverse.getProperties();
+        Map<String, String> vuPropertyMap = org.jogamp.java3d.VirtualUniverse.getProperties();
         //get Canvas3D properties
         Map<String, String> canvasPropertyMap = canvas.getCanvas3D().queryProperties();
         

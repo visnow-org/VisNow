@@ -39,7 +39,7 @@
 
 package pl.edu.icm.visnow.lib.basic.mappers.TextGlyphs;
 
-import javax.media.j3d.*;
+import org.jogamp.java3d.*;
 import org.apache.log4j.Logger;
 import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.jscic.Field;

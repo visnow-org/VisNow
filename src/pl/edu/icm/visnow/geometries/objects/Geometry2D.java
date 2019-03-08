@@ -38,7 +38,7 @@
 //</editor-fold>
 package pl.edu.icm.visnow.geometries.objects;
 
-import javax.media.j3d.J3DGraphics2D;
+import org.jogamp.java3d.J3DGraphics2D;
 import pl.edu.icm.visnow.geometries.utils.transform.LocalToWindow;
 
 /**

@@ -39,9 +39,9 @@
 
 package pl.edu.icm.visnow.geometries.objects.generics;
 
-import javax.media.j3d.BranchGroup;
-import javax.media.j3d.Node;
-import javax.media.j3d.TransparencyAttributes;
+import org.jogamp.java3d.BranchGroup;
+import org.jogamp.java3d.Node;
+import org.jogamp.java3d.TransparencyAttributes;
 import pl.edu.icm.visnow.geometries.viewer3d.Display3DPanel;
 
 /**

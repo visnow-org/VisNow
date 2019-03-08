@@ -1156,7 +1156,7 @@ public class VisNow {
     private static void initJava3D() {
         LOGGER.info("Initializing Java3D... ");
         try {
-            Class cl = Class.forName("javax.media.j3d.VirtualUniverse");
+            Class cl = Class.forName("org.jogamp.java3d.VirtualUniverse");
             VisNowJava3DInit.initJava3D(debug, LOGGER);
         } catch (HeadlessException ex) {
             LOGGER.fatal("ERROR: cannot initialize display!", ex);
@@ -1398,11 +1398,11 @@ public class VisNow {
 
     public static String getJava3DVersionString()
     {
-        return (String) javax.media.j3d.VirtualUniverse.getProperties().get("j3d.version");
+        return (String) org.jogamp.java3d.VirtualUniverse.getProperties().get("j3d.version");
     }
 
     public static int getJava3DVersion() {
-        Map<String, Object> vuMap = javax.media.j3d.VirtualUniverse.getProperties();
+        Map<String, Object> vuMap = org.jogamp.java3d.VirtualUniverse.getProperties();
         String j3dVersion = (String) vuMap.get("j3d.version");
         j3dVersion = j3dVersion.substring(0, 5);
         int j3dVersion0 = 0;

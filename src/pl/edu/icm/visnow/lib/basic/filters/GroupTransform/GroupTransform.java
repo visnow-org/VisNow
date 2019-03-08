@@ -39,7 +39,7 @@
 package pl.edu.icm.visnow.lib.basic.filters.GroupTransform;
 
 import java.util.Vector;
-import javax.media.j3d.Transform3D;
+import org.jogamp.java3d.Transform3D;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
 import pl.edu.icm.visnow.engine.core.InputEgg;

@@ -36,8 +36,8 @@
  exception statement from your version. */
 package pl.edu.icm.visnow.lib.basic.mappers.PlanarSlice;
 
-import javax.vecmath.Matrix3f;
-import javax.vecmath.Vector3f;
+import org.jogamp.vecmath.Matrix3f;
+import org.jogamp.vecmath.Vector3f;
 import pl.edu.icm.jscic.Field;
 import static org.apache.commons.math3.util.FastMath.*;
 import pl.edu.icm.visnow.engine.core.ParameterProxy;

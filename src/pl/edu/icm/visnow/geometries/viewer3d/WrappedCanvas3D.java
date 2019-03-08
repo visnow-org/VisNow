@@ -10,7 +10,7 @@ import java.awt.event.HierarchyBoundsListener;
 import java.awt.event.HierarchyEvent;
 import java.awt.event.HierarchyListener;
 import java.lang.reflect.Method;
-import javax.media.j3d.Canvas3D;
+import org.jogamp.java3d.Canvas3D;
 import javax.swing.JComponent;
 import javax.swing.SwingUtilities;
 import pl.edu.icm.visnow.system.main.VisNow;
@@ -38,7 +38,7 @@ public class WrappedCanvas3D extends Canvas3D {
     public WrappedCanvas3D(GraphicsConfiguration graphicsConfiguration) {
         super(graphicsConfiguration);
         initialGC = this.getGraphicsConfiguration();
-        if ((VisNow.getJava3DVersion() == 5 && VisNow.getJavaVersion() == 7) || (VisNow.getJava3DVersion() == 6 && VisNow.getJavaVersion() >= 7)) {
+        if ((VisNow.getJava3DVersion() == 5 && VisNow.getJavaVersion() == 7) || (VisNow.getJava3DVersion() >= 6 && VisNow.getJavaVersion() >= 7) ) {
             this.addHierarchyListener(new HierarchyListener() {
                 @Override
                 public void hierarchyChanged(HierarchyEvent e) {

@@ -43,7 +43,7 @@ import java.awt.*;
 import java.awt.geom.GeneralPath;
 import java.awt.image.BufferedImage;
 import java.text.DecimalFormat;
-import javax.media.j3d.J3DGraphics2D;
+import org.jogamp.java3d.J3DGraphics2D;
 import javax.swing.JLabel;
 import pl.edu.icm.visnow.geometries.parameters.ColormapLegendParameters;
 import pl.edu.icm.visnow.geometries.utils.transform.LocalToWindow;
