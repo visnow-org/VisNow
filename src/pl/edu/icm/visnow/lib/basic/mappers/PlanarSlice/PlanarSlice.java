@@ -73,7 +73,6 @@ import pl.edu.icm.visnow.lib.gui.ComponentBasedUI.ComponentFeature;
 import pl.edu.icm.visnow.lib.utils.probeInterfaces.ProbeDisplay.Position;
 import static pl.edu.icm.visnow.lib.utils.probeInterfaces.ProbeDisplay.Position.*;
 import static pl.edu.icm.visnow.geometries.interactiveGlyphs.InteractiveGlyphParams.*;
-import pl.edu.icm.visnow.geometries.parameters.DataMappingParams;
 import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.render.RenderEvent;
 import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.render.RenderEventListener;
 import pl.edu.icm.visnow.lib.types.VNIrregularField;
@@ -120,6 +119,7 @@ public class PlanarSlice extends OutFieldVisualizationModule
     protected boolean fromParams = false;
     
     private float[] minima, maxima;
+    private boolean outputChanged = false;
     
     Geometry2D slicesGeometry = new Geometry2D()
         {
@@ -132,7 +132,7 @@ public class PlanarSlice extends OutFieldVisualizationModule
     
     protected void refreshDisplay()
     {
-        slicesDisplay.updateDataMaps(dataMappingParams);
+        slicesDisplay.updateDataMaps(ui.getPresentationGUI().getDataMappingGUI().getDataMappingParams());
         if (outObj.getRenderingWindow() != null)
             outObj.getRenderingWindow().refresh();
     }
@@ -155,7 +155,7 @@ public class PlanarSlice extends OutFieldVisualizationModule
     protected RenderEventListener dataMapListener = new RenderEventListener() {
             @Override
             public void renderExtentChanged(RenderEvent e) {
-                slicesDisplay.updateDataMaps(dataMappingParams);
+                slicesDisplay.updateDataMaps(ui.getPresentationGUI().getDataMappingGUI().getDataMappingParams());
                 refreshDisplay();
             }
         };
@@ -202,8 +202,8 @@ public class PlanarSlice extends OutFieldVisualizationModule
                 computeUI.enableRemoveGraph(true);
                 computeUI.updateGraphTitle(pickedSlice.getTitle());
                 dataMappingParams = ui.getPresentationGUI().getDataMappingGUI().getDataMappingParams();
-                slicesDisplay.updateDataMaps(dataMappingParams);
                 updateAddCapability();
+                outputChanged = true;
                 startAction();
                 break;
             case DEL_SLICE_STRING:
@@ -213,6 +213,7 @@ public class PlanarSlice extends OutFieldVisualizationModule
                     updateAddCapability();
                     pickedSlice = null;
                     computeUI.updateGraphTitle("");
+                    outputChanged = true;
                     startAction();
                 }
                 break;
@@ -221,6 +222,7 @@ public class PlanarSlice extends OutFieldVisualizationModule
                 slicesDisplay.clearDisplays();
                 updateAddCapability();
                 pickedSlice = null;
+                outputChanged = true;
                 startAction();
                 break;   
             case ORDER_SLICES_STRING:
@@ -233,7 +235,7 @@ public class PlanarSlice extends OutFieldVisualizationModule
             case SHOW_SLICES_STRING:
                 if (parameters.get(SHOW_SLICES) && outField != null) {
                     prepareOutputGeometry();
-                    slicesDisplay.updateDataMaps(ui.getPresentationGUI().getDataMappingGUI().getDataMappingParams());
+//                    slicesDisplay.updateDataMaps(ui.getPresentationGUI().getDataMappingGUI().getDataMappingParams());
                 }
                 show();
                 break;
@@ -286,10 +288,12 @@ public class PlanarSlice extends OutFieldVisualizationModule
                 slicesDisplay.setTitleFontSize(parameters.get(TITLE_SIZE));
             default:
             }
-            outField = probeField = currentProbe.getSliceAreaField();
-            if (noOutfield && outField != null)
+            probeField = currentProbe.getSliceAreaField();
+            if (noOutfield && outField != null) {
                 prepareOutputGeometry();
+            }
             computeUI.enableRemoveGraph(pickedSlice != null);
+//            ui.getPresentationGUI().getDataMappingGUI().getDataMappingParams().addRenderEventListener(dataMapListener);
         }
     };
     
@@ -448,6 +452,7 @@ public class PlanarSlice extends OutFieldVisualizationModule
    
     protected void doOutput()
     {
+        outputChanged = false;
         if (probeField == null) 
             setOutputValue("currentOutField", null);
         else
@@ -458,6 +463,7 @@ public class PlanarSlice extends OutFieldVisualizationModule
         else 
             setOutputValue("accumulatedOutField", new VNIrregularField((IrregularField)outField));
         prepareOutputGeometry();
+        ui.getPresentationGUI().getDataMappingGUI().getDataMappingParams().addRenderEventListener(dataMapListener);
         show();
     }
     
@@ -474,9 +480,6 @@ public class PlanarSlice extends OutFieldVisualizationModule
         outObj.addNode(currentProbe.getGlyphGeometry());
         outObj.addNode(slicesDisplay.getParentSlicesGroup());
         outObj.setExtents(inField.getPreferredExtents());
-        DataMappingParams  currentParams = outObj.getDataMappingParams();
-        if (!currentParams.hasListener(dataMapListener))
-            currentParams.addRenderEventListener(dataMapListener);
     }
     
     @Override
@@ -539,7 +542,7 @@ public class PlanarSlice extends OutFieldVisualizationModule
                 
                 if (indexProbe != null)
                     indexProbe.setDataMappingParams(dataMappingParams);
-                slicesDisplay.updateDataMaps(dataMappingParams);
+                slicesDisplay.updateDataMaps(ui.getPresentationGUI().getDataMappingGUI().getDataMappingParams());
                 geometricProbe.setDataMappingParams(dataMappingParams);
                 outField = null;
                 setOutputValue("outField", null);
@@ -547,6 +550,7 @@ public class PlanarSlice extends OutFieldVisualizationModule
                 computeUI.setTimeRange(inField.getStartTime(), inField.getEndTime());
             }
         }
-        doOutput();
+        if (outputChanged)
+            doOutput();
     }
 }

@@ -1267,5 +1267,27 @@ public class MainConfig
     {
         setProperty("visnow.rendering.surfaceOffset", "" + offset);
     }
+    
+    
+    /**
+     * Sets the global value of the visnow.rendering.defaultOutline property.
+     * If on, 3D irregular fields are by default shown as outline (edges with 
+     * the feature angle over 5 deg) only. Useful if engineering type fields are visualized.
+     *
+     * @param outline if true, 3D irregular fields are shown by outline
+     */
+    public void setOutlineDefault(boolean outline)
+    {
+        setProperty("visnow.rendering.defaultOutline", "" + outline);
+    }
+    
+    public boolean isDefaultOutline()
+    {
+        try {
+            return Boolean.parseBoolean(getProperty("visnow.rendering.defaultOutline"));
+        } catch (Exception e) {
+            return false;
+        }
+    }
 
 }

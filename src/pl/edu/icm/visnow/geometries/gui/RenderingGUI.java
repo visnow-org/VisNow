@@ -1008,6 +1008,11 @@ public class RenderingGUI extends javax.swing.JPanel
         updateActiveControls();
     }//GEN-LAST:event_outlineBoxActionPerformed
 
+    public void setOutlineMode(boolean mode) {
+        outlineBoxActionPerformed(null);
+        outlineBox.setSelected(mode);
+    }
+    
     // Variables declaration - do not modify//GEN-BEGIN:variables
     protected javax.swing.JCheckBox boxBox;
     protected javax.swing.ButtonGroup buttonGroup1;

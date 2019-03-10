@@ -93,7 +93,6 @@ public class CellToNode
         int nNodes = (int) inField.getNNodes();
         int[] counts = new int[nNodes];
         for (String daName : datas.keySet()) {
-            System.out.printf("processing %15s: ", daName);
             DataArray da = datas.get(daName).get(0).getComponent(daName);
             int vlen = da.getVectorLength();
             float[] outD = new float[nNodes * vlen];
@@ -129,7 +128,6 @@ public class CellToNode
                         }
                     }
                 }
-                System.out.printf("%10s %12.3f %8d      ", cs.getName(), da.getMaxValue(), badInd);
             }
             float avg = 0;
             for (int i = 0; i < nNodes; i++) {

@@ -65,6 +65,7 @@ import static pl.edu.icm.visnow.lib.utils.field.CellToNode.*;
 import pl.edu.icm.visnow.lib.utils.field.GeometricOrientation;
 import pl.edu.icm.visnow.lib.utils.field.VectorComponentCombiner;
 import static pl.edu.icm.visnow.lib.utils.field.MergeIrregularField.mergeCellSet;
+import pl.edu.icm.visnow.system.main.VisNow;
 
 /**
  * @author Krzysztof S. Nowinski (know@icm.edu.pl)
@@ -353,6 +354,11 @@ public class ReadEnSightGoldCase extends OutFieldVisualizationModule
             renderingParams.setShadingMode(RenderingParams.FLAT_SHADED);
             for (PresentationParams csParams : presentationParams.getChildrenParams())
                 csParams.getRenderingParams().setShadingMode(RenderingParams.FLAT_SHADED);
+            if (VisNow.get().getMainConfig().isDefaultOutline() && outField.getTrueNSpace() == 3) {
+                ui.getPresentationGUI().getRenderingGUI().setOutlineMode(true);
+                renderingParams.setMinEdgeDihedral(10);
+                renderingParams.setDisplayMode(RenderingParams.EDGES);
+            }
             show();
         } else {
             outField = null;

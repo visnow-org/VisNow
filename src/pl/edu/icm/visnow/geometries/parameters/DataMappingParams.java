@@ -716,9 +716,7 @@ public class DataMappingParams
     
     public synchronized void addRenderEventListener(RenderEventListener listener)
     {
-        boolean isL = renderEventListenerList.contains(listener);
-        System.out.println("?"+isL);
-        if (!isL)
+        if (!renderEventListenerList.contains(listener))
             renderEventListenerList.add(listener);
     }
 
@@ -731,15 +729,11 @@ public class DataMappingParams
     public synchronized void removeRenderEventListener(RenderEventListener listener)
     {
         renderEventListenerList.remove(listener);
-        System.out.println(">>"+listener);
-        VisNowCallTrace.trace();
     }
 
     public void clearRenderEventListeners()
     {
         renderEventListenerList.clear();
-        System.out.println(">>>>");
-        VisNowCallTrace.trace();
     }
 
     public void fireStateChanged(int change)
@@ -753,7 +747,6 @@ public class DataMappingParams
         transparencyParams.isAdjusting();
         if (active && (!adj || parentObjectSize < continuousColorAdjustingLimit)) {
             RenderEvent e = new RenderEvent(this, change);
-                System.out.println(">"+renderEventListenerList.size());
             for (RenderEventListener listener : renderEventListenerList)
                 listener.renderExtentChanged(e);
         }
