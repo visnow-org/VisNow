@@ -89,6 +89,7 @@ public class MultiSliceDisplay extends MultiDisplay
             SliceDisplay display = new SliceDisplay(field, dataMappingParams,
                                                     planeCenter, planeX, planeY, 
                                                     rX, rY, resolution);
+                System.out.println(""+dataMappingParams.getTransparencyParams().getComponentRange().getComponentSchema());
             display.setProbesPosition(probesPosition);
             display.setPointerLine(pointerLine);
             display.updateImage(dataMappingParams);
