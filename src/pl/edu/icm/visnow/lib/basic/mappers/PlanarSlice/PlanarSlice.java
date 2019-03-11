@@ -236,9 +236,9 @@ public class PlanarSlice extends OutFieldVisualizationModule
             case SHOW_SLICES_STRING:
                 if (parameters.get(SHOW_SLICES) && outField != null) {
                     prepareOutputGeometry();
-//                    slicesDisplay.updateDataMaps(ui.getPresentationGUI().getDataMappingGUI().getDataMappingParams());
                 }
                 show();
+//                    slicesDisplay.updateDataMaps(ui.getPresentationGUI().getDataMappingGUI().getDataMappingParams());
                 break;
             case SLICE_POSITION_STRING:
                 slicesDisplay.setProbesPosition(parameters.get(SLICE_POSITION));
@@ -294,7 +294,6 @@ public class PlanarSlice extends OutFieldVisualizationModule
                 prepareOutputGeometry();
             }
             computeUI.enableRemoveGraph(pickedSlice != null);
-//            ui.getPresentationGUI().getDataMappingGUI().getDataMappingParams().addRenderEventListener(dataMapListener);
         }
     };
     
@@ -465,15 +464,12 @@ public class PlanarSlice extends OutFieldVisualizationModule
             setOutputValue("accumulatedOutField", new VNIrregularField((IrregularField)outField));
         prepareOutputGeometry();
         ui.getPresentationGUI().getDataMappingGUI().getDataMappingParams().addRenderEventListener(dataMapListener);
-//                System.out.println(""+dataMappingParams.getTransparencyParams().getComponentRange().getComponentSchema());
         show();
     }
     
     @Override
     protected synchronized void show()
     {   
-        if (fieldGeometry == null || probeField == null)
-            return;
         outObj.clearGeometries2D();
         outObj.addGeometry2D(fieldGeometry.getColormapLegend());
         outObj.addGeometry2D(slicesGeometry);
@@ -550,6 +546,7 @@ public class PlanarSlice extends OutFieldVisualizationModule
                 outField = null;
                 setOutputValue("outField", null);
                 computeUI.setTimeRange(inField.getStartTime(), inField.getEndTime());
+                show();
             }
         }
         if (outputChanged)
