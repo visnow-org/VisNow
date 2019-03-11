@@ -233,12 +233,11 @@ public class PlanarSlice extends OutFieldVisualizationModule
                     parameters.set(ORDER_SLICES, false);
                 }
                 break;
-            case SHOW_SLICES_STRING:
-                if (parameters.get(SHOW_SLICES) && outField != null) {
-                    prepareOutputGeometry();
+            case REFRESH_SLICES_STRING:
+                if (parameters.get(REFRESH_SLICES)) {
+                    doOutput();
+                    parameters.set(REFRESH_SLICES, false);
                 }
-                show();
-//                    slicesDisplay.updateDataMaps(ui.getPresentationGUI().getDataMappingGUI().getDataMappingParams());
                 break;
             case SLICE_POSITION_STRING:
                 slicesDisplay.setProbesPosition(parameters.get(SLICE_POSITION));
@@ -319,7 +318,6 @@ public class PlanarSlice extends OutFieldVisualizationModule
         @Override
         public void stateChanged(ChangeEvent e)
         {
-            parameters.setValue(SHOW_SLICES_STRING, false);
             fromParams = true;
             probeField = currentProbe.getSliceField();
             startAction();
@@ -367,7 +365,7 @@ public class PlanarSlice extends OutFieldVisualizationModule
             new Parameter<>(DEL_SLICE, false),
             new Parameter<>(CLEAR_SLICES, false),
             new Parameter<>(ORDER_SLICES, false),
-            new Parameter<>(SHOW_SLICES, false),
+            new Parameter<>(REFRESH_SLICES, false),
             new Parameter<>(SLICE_RESOLUTION, 300),
             new Parameter<>(SLICE_BANNERS_SCALE, .2f),
             new Parameter<>(SLICE_POSITION, RIGHT),
@@ -390,7 +388,7 @@ public class PlanarSlice extends OutFieldVisualizationModule
             parameters.set(DEL_SLICE, false);
             parameters.set(CLEAR_SLICES, false);
             parameters.set(ORDER_SLICES, false);
-            parameters.set(SHOW_SLICES, false);
+            parameters.set(REFRESH_SLICES, false);
             parameters.set(SLICE_POSITION, RIGHT);
             parameters.set(SLICE_RESOLUTION, 300);
             parameters.set(SLICE_BANNERS_SCALE, .2f);
