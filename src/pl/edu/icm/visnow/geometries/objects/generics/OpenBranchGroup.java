@@ -147,9 +147,9 @@ public class OpenBranchGroup extends BranchGroup implements Debuggable
             myViewer.setPostRenderSilent(false);
         }
 
-        if (postparent instanceof OpenBranchGroup) {
+        if (postparent instanceof OpenBranchGroup && this.getParent() == null) {
             ((OpenBranchGroup) postparent).addChild(this);
-        } else if (postparent instanceof OpenTransformGroup) {
+        } else if (postparent instanceof OpenTransformGroup && this.getParent() == null) {
             ((OpenTransformGroup) postparent).addChild(this);
         }
         this.postparent = null;

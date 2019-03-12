@@ -58,8 +58,6 @@ import pl.edu.icm.visnow.geometries.interactiveGlyphs.InteractiveGlyph.GlyphType
 import static pl.edu.icm.visnow.geometries.interactiveGlyphs.InteractiveGlyph.GlyphType.*;
 import pl.edu.icm.visnow.geometries.interactiveGlyphs.InteractiveGlyphGUI;
 import pl.edu.icm.visnow.geometries.interactiveGlyphs.InteractiveGlyphParams;
-import pl.edu.icm.visnow.geometries.parameters.PresentationParams;
-import pl.edu.icm.visnow.geometries.parameters.RenderingParams;
 import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.pick.Pick3DListener;
 import static pl.edu.icm.visnow.gui.widgets.RunButton.RunState.NO_RUN;
 import static pl.edu.icm.visnow.gui.widgets.RunButton.RunState.RUN_DYNAMICALLY;
@@ -68,10 +66,10 @@ import static pl.edu.icm.visnow.lib.basic.filters.GeometricCrop.GeometricCropSha
 import pl.edu.icm.visnow.lib.gui.ComponentBasedUI.range.ComponentSubrange;
 import pl.edu.icm.visnow.lib.types.VNIrregularField;
 import pl.edu.icm.visnow.lib.types.VNRegularField;
-import pl.edu.icm.visnow.lib.utils.field.subsetting.FieldSubset;
-import pl.edu.icm.visnow.lib.utils.field.subsetting.GeometricSubsetParams;
-import static pl.edu.icm.visnow.lib.utils.field.subsetting.GeometricSubsetParams.Depth.*;
-import static pl.edu.icm.visnow.lib.utils.field.subsetting.GeometricSubsetParams.Position.*;
+import pl.edu.icm.visnow.lib.utils.field.subset.FieldSubset;
+import pl.edu.icm.visnow.lib.utils.field.subset.GeometricSubsetParams;
+import static pl.edu.icm.visnow.lib.utils.field.subset.GeometricSubsetParams.Depth.*;
+import static pl.edu.icm.visnow.lib.utils.field.subset.GeometricSubsetParams.Position.*;
 
 /**
  *
@@ -86,7 +84,7 @@ public class GeometricCrop extends OutFieldVisualizationModule
     protected FloatLargeArray fieldCoords = null;
     
     protected int mergeCounter = 0;
-    protected int oldNSpace = -1;
+    protected int nSpace = - 1, oldNSpace = -1;
     protected GlyphType type;
     protected InteractiveGlyph glyph;
     protected InteractiveGlyphParams glyphParams;
@@ -194,10 +192,11 @@ public class GeometricCrop extends OutFieldVisualizationModule
                     return;
                 subrange.setContainer(newField);
                 inField = newField;
-                int nSpace = 2;
+                int trueNSpace = inField.getTrueNSpace();
+                computeUI.setRegularInField(inField instanceof RegularField);
                 if (inField.hasCoords()) {
                     FloatLargeArray crds = inField.getCoords(0);
-                    glyphParams.setCoords(inField.getCoords(0));
+                    glyphParams.setCoords(crds);
                     for (long i = 2; i < crds.length(); i += 3) 
                         if (crds.getFloat(i) != 0) {
                             nSpace = 3;

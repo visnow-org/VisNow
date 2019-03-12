@@ -68,6 +68,7 @@ public class DefaultUnboundedIntValueModel implements UnboundedIntValueModel, Se
 
     private int value = 0;
     private int sensitivity = 1;
+    private int largeIncrement = 100;
     private boolean adjusting = false;
 
     /**
@@ -276,6 +277,15 @@ public class DefaultUnboundedIntValueModel implements UnboundedIntValueModel, Se
     public void setAdjusting(boolean b)
     {
         adjusting = b;
+    }
+
+    @Override
+    public int getLargeIncrement() {
+        return largeIncrement;
+    }
+    @Override
+    public void setLargeIncrement(int increment) {
+        largeIncrement = increment;
     }
 
 }

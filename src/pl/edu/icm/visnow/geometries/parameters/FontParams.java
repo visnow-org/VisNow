@@ -85,7 +85,6 @@ public class FontParams
             this.yEdgeShift = yEdgeShift;
         }
 
-
         public int getxShift() {
             return xShift;
         }
@@ -170,6 +169,16 @@ public class FontParams
         this.color = color;
     }
 
+    public FontParams clone()
+    {
+        FontParams clone = new FontParams(threeDimensional, size, precision, fontName, fontType, color);
+        clone.setPosition(position);
+        clone.setDecoration(decoration);
+        clone.setOpacity(opacity);
+        clone.setBgColor(bgColor);
+        clone.setShift(shift);
+        return clone;
+    }
     
     public void createFontMetrics(LocalToWindow localToWindow, int w, int h)
     {

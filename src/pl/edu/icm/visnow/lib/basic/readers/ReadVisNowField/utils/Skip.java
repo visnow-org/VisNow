@@ -42,7 +42,6 @@ package pl.edu.icm.visnow.lib.basic.readers.ReadVisNowField.utils;
 import java.io.LineNumberReader;
 import java.util.Scanner;
 import javax.imageio.stream.ImageInputStream;
-import static pl.edu.icm.visnow.lib.basic.readers.ReadVisNowField.utils.SkipSchema.Type.*;
 
 /**
  *
@@ -59,7 +58,7 @@ public class Skip
     {
         try {
             switch (schema.getType()) {
-                case COUNT:
+                case SkipSchema.COUNT:
                     in.skipBytes(schema.getCount());
                     return;
                 default:
@@ -80,11 +79,11 @@ public class Skip
         int lineNumber;
         try {
             switch (schema.getType()) {
-                case COUNT:
+                case SkipSchema.COUNT:
                     for (int i = 0; i < schema.getCount(); i++)
                         in.readLine();
                     return;
-                case PATTERN:
+                case SkipSchema.PATTERN:
                     do {
                         lineNumber = in.getLineNumber();
                         line = in.readLine();
@@ -106,9 +105,11 @@ public class Skip
 
     public static void skip(SkipSchema schema, Scanner in)
     {
+        String line;
+        int lineNumber;
         try {
             switch (schema.getType()) {
-                case COUNT:
+                case SkipSchema.COUNT:
                     for (int i = 0; i < schema.getCount(); i++)
                         in.nextLine();
                     return;

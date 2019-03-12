@@ -46,6 +46,9 @@ import pl.edu.icm.visnow.lib.templates.visualization.modules.VisualizationModule
 import pl.edu.icm.jscic.Field;
 import pl.edu.icm.visnow.engine.core.InputEgg;
 import pl.edu.icm.visnow.engine.core.OutputEgg;
+import pl.edu.icm.visnow.geometries.events.ColorEvent;
+import pl.edu.icm.visnow.geometries.events.ColorListener;
+import pl.edu.icm.visnow.geometries.parameters.FontParams;
 import pl.edu.icm.visnow.lib.types.VNField;
 import pl.edu.icm.visnow.lib.types.VNGeometryObject;
 import pl.edu.icm.visnow.lib.utils.SwingInstancer;
@@ -61,9 +64,9 @@ public class Axes3D extends VisualizationModule
     public static InputEgg[] inputEggs = null;
     public static OutputEgg[] outputEggs = null;
     private Axes3DGUI ui = null;
-    private Field inField;
+    private Field inField = null;
     private Axes3DParams params;
-    private boolean fromGUI = false;
+    private Axes3DObject axes3DObject = new Axes3DObject();
     private boolean fromInput = false;
 
     /**
@@ -73,15 +76,17 @@ public class Axes3D extends VisualizationModule
     {
         params = new Axes3DParams();
         parameters = params;
+        params.getFontParams().setPosition(FontParams.Position.N);
+        params.getFontParams().setShift(0);
         params.addChangeListener(new ChangeListener()
         {
             public void stateChanged(ChangeEvent evt)
             {
-                if (fromInput)
-                    return;
-                fromGUI = true;
-                if (inField != null)
-                    startAction();
+                if (!fromInput && inField != null) {
+                    params.setActiveValue(false);
+                    axes3DObject.update(inField, params);
+                    params.setActiveValue(true);
+                }
             }
         });
         SwingInstancer.swingRunAndWait(new Runnable()
@@ -89,17 +94,27 @@ public class Axes3D extends VisualizationModule
             public void run()
             {
                 ui = new Axes3DGUI();
+                ui.setParams(params);
+                setPanel(ui);
             }
         });
-        ui.setParams(params);
-        setPanel(ui);
+    }
+    
+    @Override
+    public ColorListener getBackgroundColorListener() {
+        return new ColorListener()
+            {
+                @Override
+                public void colorChoosen(ColorEvent e) {
+                    params.getFontParams().setBgColor(e.getSelectedColor());
+                }
+            };
     }
 
     @Override
     public void onInitFinishedLocal()
     {
-        outObj = new Axes3DObject();
-        outObj.setName("animated stream");
+        outObj = axes3DObject;
         outObj.setCreator(this);
         setOutputValue("outObj", new VNGeometryObject(outObj));
     }
@@ -117,18 +132,16 @@ public class Axes3D extends VisualizationModule
     @Override
     public void onActive()
     {
-        if (!fromGUI) {
-            fromInput = true;
-            if (getInputFirstValue("inField") == null)
-                return;
-            inField = ((VNField) getInputFirstValue("inField")).getField();
-            if (inField == null)
-                return;
-            ui.setInfield(inField);
-            fromInput = false;
-        }
-        fromGUI = false;
-        ((Axes3DObject) outObj).update(inField, params);
+        fromInput = true;
+        if (getInputFirstValue("inField") == null)
+            return;
+        inField = ((VNField) getInputFirstValue("inField")).getField();
+        if (inField == null)
+            return;
+        ui.setInfield(inField);
+        fromInput = false;
+        params.setActiveValue(false);
+        axes3DObject.update(inField, params);
+        params.setActiveValue(true);
     }
-
 }

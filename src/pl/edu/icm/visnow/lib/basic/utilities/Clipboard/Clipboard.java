@@ -163,6 +163,17 @@ public class Clipboard extends OutFieldVisualizationModule
         field.addComponent(da);
         add(name, field);
     }
+    
+    public static final void add(String name, Object array, int[] dims, int vlen)
+    {
+        if (dims == null || dims.length < 1 || dims.length > 3 || vlen < 1) {
+            throw new IllegalArgumentException("dims == null || dims.length < 1 || dims.length > 3 || vlen < 1");
+        }
+        RegularField field = new RegularField(dims);
+        DataArray da = DataArray.create(array, vlen, name, "", null);
+        field.addComponent(da);
+        add(name, field);
+    }
 
     public static final void add(String name, Object array, int vlen)
     {
@@ -198,6 +209,11 @@ public class Clipboard extends OutFieldVisualizationModule
     }
 
     public static final void add(String name, Object array, long[] dims)
+    {
+        add(name, array, dims, 1);
+    }
+    
+    public static final void add(String name, Object array, int[] dims)
     {
         add(name, array, dims, 1);
     }

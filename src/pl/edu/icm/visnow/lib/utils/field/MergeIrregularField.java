@@ -247,7 +247,6 @@ public class MergeIrregularField
     {
         CellSet out = new CellSet();
         out.setName(cellSet0.getName());
-        System.out.printf("merging %10s %10s%n", cellSet0.getName(),  cellSet1.getName());
         for (int i = 0; i < cellSet0.getCellArrays().length; i++)
             out.setCellArray(merge(cellSet0.getCellArrays()[i],
                                    cellSet1.getCellArray(CellType.getType(i)),
@@ -372,7 +371,9 @@ public class MergeIrregularField
             outField.setCoords(merge(inField0.getCoords(), inField1.getCoords()));
             for (int i = 0; i < inField0.getNComponents(); i++) {
                 DataArray inDA0 = inField0.getComponent(i);
-                outField.addComponent(merge(inDA0, inField1.getComponent(inDA0.getName())));
+                DataArray mDA = merge(inDA0, inField1.getComponent(inDA0.getName()));
+                if (mDA != null)
+                    outField.addComponent(mDA);
             }
         }
         else {

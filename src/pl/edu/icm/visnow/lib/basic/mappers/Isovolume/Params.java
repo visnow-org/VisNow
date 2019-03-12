@@ -36,9 +36,14 @@
  exception statement from your version. */
 package pl.edu.icm.visnow.lib.basic.mappers.Isovolume;
 
+import javax.swing.event.ChangeEvent;
+import javax.swing.event.ChangeListener;
 import pl.edu.icm.visnow.engine.core.ParameterEgg;
 import pl.edu.icm.visnow.engine.core.ParameterType;
 import pl.edu.icm.visnow.engine.core.Parameters;
+import pl.edu.icm.visnow.gui.widgets.RunButton.RunState;
+import static pl.edu.icm.visnow.gui.widgets.RunButton.RunState.*;
+import pl.edu.icm.visnow.lib.gui.ComponentBasedUI.value.ComponentValue;
 
 /**
  *
@@ -48,9 +53,9 @@ import pl.edu.icm.visnow.engine.core.Parameters;
 public class Params extends Parameters
 {
 
-    protected static final String ISOCOMPONENT = "component";
     protected static final String TYPE = "type";
-    protected static final String THRESHOLD = "threshold";
+    protected static final String RUN = "run";
+    protected ComponentValue threshold = new ComponentValue();
 
     /**
      * isoComponent - data component for isosurfacing
@@ -64,36 +69,22 @@ public class Params extends Parameters
     public Params()
     {
         super(eggs);
+        threshold.setContinuousUpdate(false);
+        threshold.addChangeListener(new ChangeListener()
+        {
+            @Override
+            public void stateChanged(ChangeEvent e)
+            {
+                fireStateChanged();
+            }
+        });
     }
 
     private static ParameterEgg[] eggs = new ParameterEgg[]{
-        new ParameterEgg<Integer>(ISOCOMPONENT, ParameterType.dependent, 0),
-        new ParameterEgg<Float>(THRESHOLD, ParameterType.dependent, 0.f),
-        new ParameterEgg<Integer>(TYPE, ParameterType.independent, 1)
+        new ParameterEgg<Integer>(TYPE, ParameterType.independent, 1),
+        new ParameterEgg<RunState>(RUN,ParameterType.independent, NO_RUN)
     };
-
-    public int getIsoComponent()
-    {
-        return (Integer) getValue(ISOCOMPONENT);
-    }
-
-    public void setIsoComponent(int isoComponent)
-    {
-        this.setValue(ISOCOMPONENT, isoComponent);
-        fireStateChanged();
-    }
-
-    public Float getThreshold()
-    {
-        return (Float) getValue(THRESHOLD);
-    }
-
-    public void setThreshold(float threshold)
-    {
-        this.setValue(THRESHOLD, threshold);
-        recompute = true;
-        fireStateChanged();
-    }
+    
 
     public int getType()
     {
@@ -105,25 +96,22 @@ public class Params extends Parameters
         setValue(TYPE, type);
         fireStateChanged();
     }
-
-    /**
-     * Get the value of recompute
-     *
-     * @return the value of recompute
-     */
-    public boolean isRecompute()
+    
+    public RunState getRunState()
     {
-        return recompute;
+        return (RunState)getValue(RUN);
+    }
+    
+    public void setRunState(RunState state)
+    {
+        setValue(RUN, state);
+        fireStateChanged();
     }
 
-    /**
-     * Set the value of recompute
-     *
-     * @param recompute new value of recompute
-     */
-    public void setRecompute(boolean recompute)
+    public ComponentValue getThreshold()
     {
-        this.recompute = recompute;
+        return threshold;
     }
+
 
 }

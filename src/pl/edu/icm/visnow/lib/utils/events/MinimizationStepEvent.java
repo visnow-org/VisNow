@@ -173,7 +173,7 @@ public class MinimizationStepEvent extends EventObject
 
     public String formatted()
     {
-        return String.format("%4d %10.5f %10.5f %10.5f %10.5f %3d %3d,%3d",
+        return String.format("%4d %10.5e %10.5e %10.5f %10.5f %3d %3d%3d",
                              stepNumber, value, gradientNorm, avgStep, maxStep, nExtrapolations, nBacksteps, nInterpolations);
     }
 

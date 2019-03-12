@@ -305,6 +305,9 @@ public class RegularInterpolation
                         dataInd[i] = m;
                         intCoeffs[i] = c;
                     }
+                    if ((computeExtent & COMPUTE_POSITIONS) != 0)
+                        result[(int)iOut] = new FieldPosition(0, t[0], inInd, t);
+                    if ((computeExtent & COMPUTE_OUTPUT) != 0)
                     for (int iDataArray = 0; iDataArray < inData.length; iDataArray++) {
                         int vlen = vlens[iDataArray];
                         for (int iTimeStep = 0; iTimeStep < outData[iDataArray].length; iTimeStep++)
@@ -320,6 +323,41 @@ public class RegularInterpolation
         }
     }
 
+    private void computePositions(RegularField inField)
+    {
+        int[] inDims = inField.getDims();
+        long nOut = 1, nIn = 1;
+        for (int i = 0; i < outDims.length; i++) {
+            nIn *= (inDims[i] - 1);
+            nOut *= outDims[i];
+        }
+        if (inField.hasCoords()) {
+            processor = new ProcessSimplex(outDims, recomputedCoords, 0,  null, null, null,
+                                           valid, result, computeExtent);
+            Thread[] workThreads = new Thread[nThreads];
+            for (int iThread = 0; iThread < nThreads; iThread++)
+                workThreads[iThread] = new Thread(new UpdateRegularFieldPart(nIn, nThreads, iThread, inField));
+            for (int iThread = 0; iThread < nThreads; iThread++)
+                workThreads[iThread].start();
+            for (Thread workThread : workThreads)
+                try {
+                    workThread.join();
+                } catch (InterruptedException e) {
+                }
+        }
+        else {
+            Thread[] workThreads = new Thread[nThreads];
+            for (int iThread = 0; iThread < nThreads; iThread++)
+                workThreads[iThread] = new Thread(new UpdateAffineFieldPart(nThreads, iThread, inField, null, null, null));
+            for (int iThread = 0; iThread < nThreads; iThread++)
+                workThreads[iThread].start();
+            for (Thread workThread : workThreads)
+                try {
+                    workThread.join();
+                } catch (InterruptedException e) {
+                }
+        }
+    }
     private void update(RegularField inField)
     {
         int[] inDims = inField.getDims();
@@ -439,6 +477,50 @@ public class RegularInterpolation
                         processor.processTriangle(triVerts, indices[tri]);
                     else
                         processor.processTriangle(triVerts, 0);
+                }
+        }
+    }
+    
+    private void computePositions(IrregularField inField)
+    {
+        processor = new ProcessSimplex(outDims, recomputedCoords, 0, 
+                                       null, null, null, 
+                                       valid, result, COMPUTE_POSITIONS);
+        
+        for (CellSet inCellSet : inField.getCellSets()) {
+            if (trueDim == 3)
+                for (int i = CellType.TETRA.getValue(); i <= CellType.HEXAHEDRON.getValue(); i++) {
+                    if (inCellSet.getCellArray(CellType.getType(i)) == null)
+                        continue;
+                    CellArray inCellArray = inCellSet.getCellArray(CellType.getType(i)).getTriangulated();
+                    int n = inCellArray.getNCells();
+                    Thread[] workThreads = new Thread[nThreads];
+                    for (int iThread = 0; iThread < nThreads; iThread++)
+                        workThreads[iThread] = new Thread(new UpdateIrregularFieldPart(n, nThreads, iThread, inCellArray.getNodes(), inCellArray.getDataIndices()));
+                    for (int iThread = 0; iThread < nThreads; iThread++)
+                        workThreads[iThread].start();
+                    for (Thread workThread : workThreads)
+                        try {
+                            workThread.join();
+                        } catch (InterruptedException e) {
+                        }
+                }
+            else if (trueDim == 2)
+                for (int i = CellType.TRIANGLE.getValue(); i <= CellType.QUAD.getValue(); i++) {
+                    if (inCellSet.getCellArray(CellType.getType(i)) == null)
+                        continue;
+                    CellArray inCellArray = inCellSet.getCellArray(CellType.getType(i)).getTriangulated();
+                    int n = inCellArray.getNCells();
+                    Thread[] workThreads = new Thread[nThreads];
+                    for (int iThread = 0; iThread < nThreads; iThread++)
+                        workThreads[iThread] = new Thread(new UpdateIrregularFieldPart(n, nThreads, iThread, inCellArray.getNodes(), inCellArray.getDataIndices()));
+                    for (int iThread = 0; iThread < nThreads; iThread++)
+                        workThreads[iThread].start();
+                    for (Thread workThread : workThreads)
+                        try {
+                            workThread.join();
+                        } catch (InterruptedException e) {
+                        }
                 }
         }
     }
@@ -562,6 +644,17 @@ public class RegularInterpolation
         }
     }
     
+    public FieldPosition[] computePositions()
+    {
+        if (inField == null)
+            return null;
+        if (inField instanceof RegularField)
+            computePositions((RegularField)inField);
+        else
+            computePositions((IrregularField)inField);
+        return result;
+    }
+    
     public RegularField update()
     {
         if (inField == null)
@@ -633,4 +726,48 @@ public class RegularInterpolation
         return interpolate(field, boxAffine, res,  COMPUTE_OUTPUT);
     }
     
+    public static final FieldPosition[] computePositions(Field field, int[] outDims, float[][] outAffine)
+    {
+        if (field.getTrueNSpace() < 2)
+            return null;
+        return new RegularInterpolation(field, outDims, outAffine, COMPUTE_POSITIONS).computePositions();
+    }
+    
+    public static final FieldPosition[] getFieldPositions(Field field, float[][] boxAffine, int[] resolution)
+    {
+        int[] outDims = new int[resolution.length];
+        float[][] outAffine = new float[4][3];
+        for (int i = 0; i < 3; i++) {
+             outAffine[3][i] = boxAffine[3][i];
+             for (int j = 0; j < resolution.length; j++) {
+                outDims[j] = resolution[j] + 1;
+                outAffine[j][i] =boxAffine[j][i] / resolution[j];
+            }
+        }
+        for (int j = resolution.length; j < 3; j++) 
+            outAffine[j][j] = 1;
+        return computePositions(field, outDims, outAffine);
+    }
+    
+    public static final FieldPosition[] getFieldPositions(Field field, float[][] boxAffine, int res)
+    {
+        if (field.getTrueNSpace() < 2)
+            return null;
+        int nDim = field.getTrueNSpace();
+        int nOut = (int)Math.min(.5e9, Math.pow(res, nDim));
+        double[] r = new double[nDim];
+        int[] resolution = new int[nDim];
+        double vol = 1;
+        for (int i = 0; i < nDim; i++) {
+            r[i] = 0;
+            for (int j = 0; j < nDim; j++)
+                r[i] += boxAffine[i][j] * boxAffine[i][j];
+            r[i] = Math.sqrt(r[i]);
+            vol *= r[i];
+        }
+        float delta = (float) Math.pow(vol / nOut, 1. / nDim);
+        for (int i = 0; i < nDim; i++) 
+            resolution[i] = (int) (r[i] / delta) + 1;
+        return getFieldPositions(field, boxAffine, resolution);
+    }
 }

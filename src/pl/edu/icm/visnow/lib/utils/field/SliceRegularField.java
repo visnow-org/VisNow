@@ -183,4 +183,9 @@ public class SliceRegularField
         outField.setCurrentTime(inField.getCurrentTime());
         return outField;
     }
+    
+    public static RegularField sliceField(RegularField inField, int axis, int slice)
+    {
+        return sliceField(inField, axis, slice, false);
+    }
 }

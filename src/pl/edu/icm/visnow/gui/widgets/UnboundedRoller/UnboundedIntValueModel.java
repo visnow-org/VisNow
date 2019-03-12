@@ -88,6 +88,13 @@ public interface UnboundedIntValueModel
     void setSensitivity(int newSensitivity);
 
     /**
+     * largeIncrement will be added to /subtracted from the current value on shift-click
+     * @param increment 
+     */
+    int getLargeIncrement();
+    void setLargeIncrement(int increment);
+
+    /**
      * Returns true if a series of changes of
      * BottomValue or TopValue settings is in progress.
      * Returns false when both TopValue and BottomValue are finally set.

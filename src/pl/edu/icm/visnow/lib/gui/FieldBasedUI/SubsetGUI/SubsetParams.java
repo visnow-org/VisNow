@@ -39,6 +39,7 @@
 
 package pl.edu.icm.visnow.lib.gui.FieldBasedUI.SubsetGUI;
 
+import java.util.Arrays;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
 import pl.edu.icm.visnow.engine.core.ParameterEgg;
@@ -61,8 +62,6 @@ public class SubsetParams extends Parameters
     protected long minSize = 1;
     protected long maxSize = 10000;
     protected int[] dims;
-    protected int[] minSubsetDims = {1, 1, 1};
-    protected int[] maxSubsetDims = {100, 100, 100};
     
     protected long nNodes;
     protected boolean regularAvailable = false;
@@ -71,13 +70,13 @@ public class SubsetParams extends Parameters
     
     public static final String RANDOM      = "random";
     public static final String SUBSET_SIZE = "subset size";
-    public static final String SUBSET_DIMS = "subset dims";
+    public static final String DOWN        = "downsize";
     public static final String CENTERED    = "centered";
     
     protected static ParameterEgg[] eggs = new ParameterEgg[]{
         new ParameterEgg<Boolean>(RANDOM,      ParameterType.dependent, true),
         new ParameterEgg<Integer>(SUBSET_SIZE, ParameterType.dependent, 100),
-        new ParameterEgg<int[]>(SUBSET_DIMS,   ParameterType.dependent, new int[]{10,10,10}),
+        new ParameterEgg<int[]>(DOWN,          ParameterType.dependent, new int[]{10,10,10}),
         new ParameterEgg<Boolean>(CENTERED,    ParameterType.dependent, true),
     };
 
@@ -99,11 +98,6 @@ public class SubsetParams extends Parameters
         this((int)Math.sqrt(maxSize * minSize), minSize, maxSize, random);
     }
     
-    protected void reset()
-    {
-        if (dims != null) 
-            setDefaultDims(dims);
-    }
 
     public SubsetUI getUI()
     {
@@ -143,60 +137,8 @@ public class SubsetParams extends Parameters
         
         this.nNodes = nNodes;
         this.dims = dims;
-        int[] subsetDims = null;
-        regularAvailable = dims != null;
-        if (dims != null) {
-            if (policy == ALWAYS_RESET) 
-                setDefaultDims(dims);
-            else {    
-                nNodes = 1;
-                for (int dim : dims) 
-                    nNodes *= dim;
-                boolean retain = true;
-                subsetDims = (int[])getValue(SUBSET_DIMS);
-                if (subsetDims == null || subsetDims.length != dims.length) {
-                    subsetDims = new int[dims.length];
-                    retain = false;
-                }
-                else
-                    for (int i = 0; i < dims.length; i++) 
-                        if (dims[i] < 2 * subsetDims[i])
-                            retain = false;
-                if (retain) {
-                    long nDown = nNodes;
-                    for (int d : subsetDims) 
-                        nDown /= (d + 1);
-                    if (nDown < minSize || nDown > maxSize)
-                        retain = false;
-                }
-                else 
-                    setDefaultDims(dims);
-            }
-        }
         if (ui != null)
             ui.updateFromParams();
-        setValue(SUBSET_DIMS, subsetDims);
-    }
-    
-    protected void setDefaultDims(int[] dims) {
-        int[] subsetDims = new int[dims.length];
-        nNodes = 1;
-        for (int dim : dims) 
-            nNodes *= dim;
-        double df = Math.pow((double)preferredSize / nNodes, 1./dims.length);
-        double dfMax = Math.pow((double)maxSize / nNodes, 1./dims.length);
-        double dfMin = Math.pow((double)minSize / nNodes, 1./dims.length);
-        for (int i = 0; i < dims.length; i++) {
-            maxSubsetDims[i] = Math.min((int)(dfMax * dims[i]), dims[i]);
-            minSubsetDims[i] = Math.max((int)(dfMin * dims[i]), 2);
-            if (subsetDims[i] > maxSubsetDims[i] || subsetDims[i] < minSubsetDims[i] || 
-                policy == ALWAYS_RESET)
-            subsetDims[i] = Math.min(Math.max((int)(df * dims[i]), 2), dims[i]);
-        }
-        if (ui != null)
-            ui.updateFromParams();
-        setValue(SUBSET_DIMS, null);
-        
     }
     
     public boolean isRegularAvailable()
@@ -204,27 +146,17 @@ public class SubsetParams extends Parameters
         return regularAvailable;
     }
     
-    public int[] getSubsetDims()
+    public int[] getDown()
     {
-        return (int[])getValue(SUBSET_DIMS);
+        return (int[])getValue(DOWN);
     }
 
-    public int[] getMinSubsetDims()
+    public void setDown(int[] down)
     {
-        return minSubsetDims;
-    }
-
-    public int[] getMaxSubsetDims()
-    {
-        return maxSubsetDims;
-    }
-
-    public void setSubsetDims(int[] down)
-    {
-        setValue(SUBSET_DIMS, down);
+        setValue(DOWN, down);
         if (ui != null)
             ui.updateFromParams();
-        fireParameterChanged(SUBSET_DIMS);
+        fireParameterChanged(DOWN);
     }
 
     public long getPreferredSize()
@@ -260,12 +192,32 @@ public class SubsetParams extends Parameters
     }
     public void setSubsetSize(int subsetSize)
     {
-        setValue(SUBSET_SIZE, subsetSize);
+        int subSize = subsetSize;
+        if (dims != null) {
+            long n = 1;
+            int[] down = new int[dims.length];
+            Arrays.fill(down, 1);
+            for (int dim : dims)
+                n *= dim;
+            if (subsetSize < n / 2) {
+                int d = (int)(Math.pow(n / (double)subsetSize, 1./dims.length) + .5);
+
+                subSize = 1;
+                for (int i = 0; i < down.length; i++) {
+                    down[i] = d;
+                    subSize *= Math.max(2, dims[i] / d);
+                }
+            }
+            parameterActive = false;
+            setDown(down);
+            parameterActive = true;
+        }
+        setValue(SUBSET_SIZE, subSize);
     }
 
     public boolean isRandom()
     {
-        return (Boolean)getValue(RANDOM);
+        return (Boolean)getValue(RANDOM) || !regularAvailable;
     }
 
     public void setRandom(boolean random)
@@ -285,7 +237,7 @@ public class SubsetParams extends Parameters
     
     public String[] valuesToStringArray()
     {
-        int[] subsetDims = (int[])getValue(SUBSET_DIMS);
+        int[] subsetDims = (int[])getValue(DOWN);
         if (dims != null && subsetDims != null && !(Boolean)getValue(RANDOM)) {
             switch (subsetDims.length) {
                 case 1:
@@ -329,7 +281,7 @@ public class SubsetParams extends Parameters
                         int[] subsetDims = new int[tokens.length];
                         for (int i = 0; i < subsetDims.length; i++) 
                             subsetDims[i] = Integer.parseInt(tokens[i]);
-                        setValue(SUBSET_DIMS, subsetDims);
+                        setValue(DOWN, subsetDims);
                     }
                     else if (tokens[0].equalsIgnoreCase("centered"))
                         setValue(CENTERED, tokens[1].charAt(0) == 't');

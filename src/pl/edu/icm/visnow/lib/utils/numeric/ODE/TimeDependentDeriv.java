@@ -1,5 +1,6 @@
+//<editor-fold defaultstate="collapsed" desc=" COPYRIGHT AND LICENSE ">
 /* VisNow
- Copyright (C) 2006-2013 University of Warsaw, ICM
+ Copyright (C) 2006-2014 University of Warsaw, ICM
 
  This file is part of GNU Classpath.
 
@@ -14,9 +15,9 @@
  General Public License for more details.
 
  You should have received a copy of the GNU General Public License
- along with GNU Classpath; see the file COPYING.  If not, write to the 
- University of Warsaw, Interdisciplinary Centre for Mathematical and 
- Computational Modelling, Pawinskiego 5a, 02-106 Warsaw, Poland. 
+ along with GNU Classpath; see the file COPYING.  If not, write to the
+ University of Warsaw, Interdisciplinary Centre for Mathematical and
+ Computational Modelling, Pawinskiego 5a, 02-106 Warsaw, Poland.
 
  Linking this library statically or dynamically with other modules is
  making a combined work based on this library.  Thus, the terms and
@@ -33,15 +34,20 @@
  or based on this library.  If you modify this library, you may extend
  this exception to your version of the library, but you are not
  obligated to do so.  If you do not wish to do so, delete this
- exception statement from your version. */
+ exception statement from your version.
+ */
+//</editor-fold>
+
 package pl.edu.icm.visnow.lib.utils.numeric.ODE;
 
 /**
  *
  ** @author Krzysztof S. Nowinski, University of Warsaw ICM
  */
-public interface TimeDependentDeriv
+public abstract class TimeDependentDeriv
 {
+    protected int timestep;
+    protected int lastTimestep;
 
-    public float[] derivn(float[] y, float t) throws Exception;
+    abstract public float[] derivn(float[] y, float t) throws Exception;
 }

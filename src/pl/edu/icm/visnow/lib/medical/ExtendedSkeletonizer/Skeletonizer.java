@@ -251,9 +251,7 @@ public class Skeletonizer extends OutFieldVisualizationModule
 
         if (skeletonizerParams.isRecompute() >= SkeletonizerParams.MIN_LENGTH) {
             nPolys = 0;
-            int[] activeSets = skeletonizerParams.getSets();
-            if (activeSets == null || activeSets.length < 1)
-                activeSets = new int[]{2};
+            int[] activeSets = new int[]{2};
             int[][] nNodes = skeletonizer.getNNodes();
             if (nNodes == null)
                 return;

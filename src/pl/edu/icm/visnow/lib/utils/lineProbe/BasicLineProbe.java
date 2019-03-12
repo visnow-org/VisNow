@@ -79,8 +79,6 @@ public class BasicLineProbe extends Probe
     protected IndexedLineArray probeLines;
     protected OpenBranchGroup probeParentGroup = new OpenBranchGroup();
     
-
-    
     public BasicLineProbe()
     {
         glyph.addParameterChangelistener(new ParameterChangeListener()
@@ -657,6 +655,11 @@ public class BasicLineProbe extends Probe
 
     @Override
     public IrregularField getSliceField() {
+        return sliceField;
+    }
+    
+    @Override
+    public IrregularField getSliceAreaField() {
         return sliceField;
     }
 

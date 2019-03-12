@@ -115,14 +115,15 @@ public class CXYZString
      */
     public void draw(J3DGraphics2D vGraphics, FontParams params, FontMetrics fm, int width, int height)
     {
-        if (text == null || text.length == 0)
+        if (text == null || text.length == 0 || 
+            text.length == 1 && (text[0] == null || text[0].isEmpty()))
             return;
         String[][]texts = new String[text.length][];
         int effectiveTextsLength = 0;
         for (int i = 0; i < texts.length; i++) {
-            texts[i] = text[i].split("\\\\n");
-            for (String text1 : texts[i]) 
-                if (!text1.isEmpty()) 
+            texts[i] = text[i].split("\\n");
+            for (String txt : texts[i])
+                if (!txt.isEmpty())  
                     effectiveTextsLength += 1;
         }
         String[] effectiveTexts = new String[effectiveTextsLength];

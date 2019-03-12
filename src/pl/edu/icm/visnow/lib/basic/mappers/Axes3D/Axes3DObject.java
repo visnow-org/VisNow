@@ -49,7 +49,6 @@ import pl.edu.icm.visnow.geometries.objects.generics.OpenShape3D;
 import pl.edu.icm.visnow.geometries.objects.DataMappedGeometryObject;
 import pl.edu.icm.visnow.geometries.objects.generics.OpenAppearance;
 import java.awt.Color;
-import java.awt.Font;
 import java.util.IllegalFormatException;
 import org.jogamp.java3d.Appearance;
 import org.jogamp.java3d.Billboard;
@@ -65,12 +64,12 @@ import pl.edu.icm.visnow.geometries.objects.TextBillboard;
 import pl.edu.icm.visnow.geometries.parameters.FontParams;
 import pl.edu.icm.visnow.geometries.utils.transform.LocalToWindow;
 import pl.edu.icm.visnow.geometries.viewer3d.Display3DPanel;
-import pl.edu.icm.visnow.lib.utils.geometry2D.CXYZString;
 import pl.edu.icm.visnow.lib.utils.Range;
 import pl.edu.icm.visnow.system.main.VisNow;
 import pl.edu.icm.visnow.system.utils.usermessage.Level;
 import pl.edu.icm.visnow.system.utils.usermessage.UserMessage;
 import static org.apache.commons.math3.util.FastMath.*;
+import pl.edu.icm.visnow.geometries.textUtils.Texts2D;
 
 /**
  *
@@ -83,15 +82,13 @@ public class Axes3DObject extends DataMappedGeometryObject
     static String[] defAxDesc = {
         "X", "Y", "Z"
     };
-    static String[] defAxFormats = {
+    static String[] defValueFormats = {
         "%4.1f", "%4.1f", "%4.1f"
     };
     private FontParams fontParams;
     private String[] axDesc = defAxDesc;
-    private String[] axFormats = defAxFormats;
+    private String[] valueFormat = defValueFormats;
     private boolean[] grid;
-    private CXYZString[] axisLegends = null;
-    private CXYZString[] axisNames = null;
     private float x0, x1, vx0, vx1;
     private float y0, y1, vy0, vy1;
     private float z0, z1, vz0, vz1;
@@ -107,6 +104,12 @@ public class Axes3DObject extends DataMappedGeometryObject
     private float[][] ext;
     private Field field = null;
     private Axes3DParams params = null;
+    private Texts2D xValueLabels = null;
+    private Texts2D yValueLabels = null;
+    private Texts2D zValueLabels = null;
+    private Texts2D xAxisLabel = null;
+    private Texts2D yAxisLabel = null;
+    private Texts2D zAxisLabel = null;
 
     public Axes3DObject()
     {
@@ -125,7 +128,7 @@ public class Axes3DObject extends DataMappedGeometryObject
         this.params = params;
         fontParams = params.getFontParams();
         axDesc = params.getAxDescs();
-        axFormats = params.getAxFormats();
+        valueFormat = params.getAxFormats();
         axPos = params.getAxPos();
         grid = params.getGridLines().clone();
         ext = field.getPreferredExtents();
@@ -173,7 +176,7 @@ public class Axes3DObject extends DataMappedGeometryObject
             return;
         }
         if (drawX) {
-            nx = (int) (params.getLabelDensity() * (x1 - x0) / r);
+            nx = (int) (params.getXLabelDensity() * (x1 - x0) / r);
             if (nx < 1) nx = 1;
             vx0 = physExts[0][0] + sx * (x0 - ext[0][0]);
             vx1 = physExts[1][0] + sx * (x1 - ext[1][0]);
@@ -184,7 +187,7 @@ public class Axes3DObject extends DataMappedGeometryObject
             x1 = ext[1][0] + (vx1 - physExts[1][0]) / sx;
         }
         if (drawY) {
-            ny = (int) (params.getLabelDensity() * (y1 - y0) / r);
+            ny = (int) (params.getYLabelDensity() * (y1 - y0) / r);
             if (ny < 1) ny = 1;
             vy0 = physExts[0][1] + sy * (y0 - ext[0][1]);
             vy1 = physExts[1][1] + sy * (y1 - ext[1][1]);
@@ -195,7 +198,7 @@ public class Axes3DObject extends DataMappedGeometryObject
             y1 = ext[1][1] + (vy1 - physExts[1][1]) / sy;
         }
         if (drawZ) {
-            nz = (int) (params.getLabelDensity() * (z1 - z0) / r);
+            nz = (int) (params.getZLabelDensity() * (z1 - z0) / r);
             if (nz < 1) nz = 1;
             vz0 = physExts[0][2] + sz * (z0 - ext[0][2]);
             vz1 = physExts[1][2] + sz * (z1 - ext[1][2]);
@@ -450,9 +453,7 @@ public class Axes3DObject extends DataMappedGeometryObject
         int nGrid = nx + ny + nz;
         double[] t2 = new double[12 * nGrid];
         float[] col2 = new float[12 * nGrid];
-        LineArray l2 = new LineArray(4 * nGrid,
-                                     LineArray.COORDINATES |
-            LineArray.COLOR_3);
+        LineArray l2 = new LineArray(4 * nGrid, LineArray.COORDINATES | LineArray.COLOR_3);
         k = m = 0;
         if (drawX) {
             for (i = 0; i < nx; i++, m++) {
@@ -582,11 +583,11 @@ public class Axes3DObject extends DataMappedGeometryObject
             k = m = 0;
             if (grid[0]) {
                 for (i = 1; i < nx; i++, m++) {
-                    t3[3 * k] = t3[3 * k + 3] = t3[3 * k + 6] = t3[3 * k + 9] = x0 + i * gx;
-                    t3[3 * k + 1] = t3[3 * k + 4] = t3[3 * k + 7] = y0;
+                    t3[3 * k]      = t3[3 * k + 3] = t3[3 * k + 6] = t3[3 * k + 9] = x0 + i * gx;
+                    t3[3 * k + 1]  = t3[3 * k + 4] = t3[3 * k + 7] = y0;
                     t3[3 * k + 10] = y1;
-                    t3[3 * k + 2] = t3[3 * k + 8] = t3[3 * k + 11] = z0;
-                    t3[3 * k + 5] = z1;
+                    t3[3 * k + 2]  = t3[3 * k + 8] = t3[3 * k + 11] = z0;
+                    t3[3 * k + 5]  = z1;
                     for (j = 0; j < 4; j++) {
                         col3[3 * k + 3 * j] = val1;
                         col3[3 * k + 3 * j + 1] = val0;
@@ -640,6 +641,12 @@ public class Axes3DObject extends DataMappedGeometryObject
             axes.addChild(tr3);
         }
         if (fontParams.isThreeDimensional()) {
+            xValueLabels = null;
+            yValueLabels = null;
+            zValueLabels = null;
+            xAxisLabel  = null;
+            yAxisLabel  = null;
+            zAxisLabel  = null;
             double[] center = new double[]{0, 0, 0};
             double r = 0;
             for (int ii = 0; ii < center.length; ii++) {
@@ -648,124 +655,154 @@ public class Axes3DObject extends DataMappedGeometryObject
             }
             r = sqrt(r);
             BoundingSphere bSphere = new BoundingSphere(new Point3d(center), r);
-            axisNames = null;
             Color3f red = new Color3f(val1, val0, val0);
             Color3f green = new Color3f(val0, val1, val0);
             Color3f blue = new Color3f(val0, val0, val1);
-            axisLegends = null;
             if (drawX) {
                 axes.addChild(TextBillboard.createBillboard(ad[0], fontParams, red, 1.4f,
-                                                            new float[]{x1 + .3f * gx, t[1], t[2]}, Billboard.ROTATE_ABOUT_POINT, bSphere));
+                                                            new float[]{x1 + .3f * gx, t[1], t[2]}, 
+                                                            Billboard.ROTATE_ABOUT_POINT, bSphere));
                 try {
                     for (i = 1, m = 0; i < nx; i++, m++) {
-                        axes.addChild(TextBillboard.createBillboard(String.format(axFormats[0], rx.getLow() + i * sx), fontParams, red, 1,
-                                                                    new float[]{x0 + i * gx, t[1] - .3f * gy, t[2] - .3f * gz}, Billboard.ROTATE_ABOUT_POINT, bSphere));
+                        axes.addChild(TextBillboard.createBillboard(String.format(valueFormat[0], rx.getLow() + i * sx), fontParams, red, 1,
+                                                                    new float[]{x0 + i * gx, t[1] - .3f * gy, t[2] - .3f * gz}, 
+                                                                    Billboard.ROTATE_ABOUT_POINT, bSphere));
                     }
                 } catch (IllegalFormatException ex) {
-                    VisNow.get().userMessageSend(new UserMessage("", "axes 3D", "Incorrect text format", "Specified format is incorrect: " + axFormats[0] + "<br>" + "Dropped to default one: " + defAxFormats[0], Level.WARNING));
+                    VisNow.get().userMessageSend(new UserMessage("", "axes 3D", "Incorrect text format", 
+                                                                 "Specified format is incorrect: " + valueFormat[0] + 
+                                                                 "<br>" + "Dropped to default one: " + defValueFormats[1], 
+                                                                 Level.WARNING));
                     for (i = 1, m = 0; i < nx; i++, m++) {
-                        axes.addChild(TextBillboard.createBillboard(String.format(defAxFormats[0], rx.getLow() + i * sx), fontParams, red, 1,
-                                                                    new float[]{x0 + i * gx, t[1] - .3f * gy, t[2] - .3f * gz}, Billboard.ROTATE_ABOUT_POINT, bSphere));
+                        axes.addChild(TextBillboard.createBillboard(String.format(defValueFormats[0], rx.getLow() + i * sx), fontParams, red, 1,
+                                                                    new float[]{x0 + i * gx, t[1] - .3f * gy, t[2] - .3f * gz}, 
+                                                                    Billboard.ROTATE_ABOUT_POINT, bSphere));
                     }
                 }
             }
             if (drawY) {
                 axes.addChild(TextBillboard.createBillboard(ad[1], fontParams, green, 1.4f,
-                                                            new float[]{t[6], y1 + .3f * gy, t[8]}, Billboard.ROTATE_ABOUT_POINT, bSphere));
+                                                                   new float[]{t[6], y1 + .3f * gy, t[8]}, 
+                                                                   Billboard.ROTATE_ABOUT_POINT, bSphere));
                 try {
                     for (i = 1; i < ny; i++, m++) {
-                        axes.addChild(TextBillboard.createBillboard(String.format(axFormats[1], ry.getLow() + i * sy), fontParams, green, 1,
-                                                                    new float[]{t[6] - .3f * gx, y0 + i * gy, t[8] - .3f * gz}, Billboard.ROTATE_ABOUT_POINT, bSphere));
+                        axes.addChild(TextBillboard.createBillboard(String.format(valueFormat[1], ry.getLow() + i * sy), fontParams, green, 1,
+                                                                    new float[]{t[6] - .3f * gx, y0 + i * gy, t[8] - .3f * gz}, 
+                                                                    Billboard.ROTATE_ABOUT_POINT, bSphere));
                     }
                 } catch (IllegalFormatException ex) {
-                    VisNow.get().userMessageSend(new UserMessage("", "axes 3D", "Incorrect text format", "Specified format is incorrect: " + axFormats[1] + "<br>" + "Dropped to default one: " + defAxFormats[1], Level.WARNING));
+                    VisNow.get().userMessageSend(new UserMessage("", "axes 3D", "Incorrect text format", 
+                                                                 "Specified format is incorrect: " + valueFormat[1] + 
+                                                                 "<br>" + "Dropped to default one: " + defValueFormats[1], 
+                                                                 Level.WARNING));
                     for (i = 1; i < ny; i++, m++) {
-                        axes.addChild(TextBillboard.createBillboard(String.format(defAxFormats[1], ry.getLow() + i * sy), fontParams, green, 1,
-                                                                    new float[]{t[6] - .3f * gx, y0 + i * gy, t[8] - .3f * gz}, Billboard.ROTATE_ABOUT_POINT, bSphere));
+                        axes.addChild(TextBillboard.createBillboard(String.format(defValueFormats[1], ry.getLow() + i * sy), fontParams, green, 1,
+                                                                    new float[]{t[6] - .3f * gx, y0 + i * gy, t[8] - .3f * gz}, 
+                                                                    Billboard.ROTATE_ABOUT_POINT, bSphere));
                     }
                 }
             }
             if (drawZ) {
                 axes.addChild(TextBillboard.createBillboard(ad[2], fontParams, blue, 1.4f,
-                                                            new float[]{t[12], t[13], z1 + .3f * gz}, Billboard.ROTATE_ABOUT_POINT, bSphere));
+                                                                   new float[]{t[12], t[13], z1 + .3f * gz}, 
+                                                                   Billboard.ROTATE_ABOUT_POINT, bSphere));
                 try {
                     for (i = 1; i < nz; i++, m++) {
-                        axes.addChild(TextBillboard.createBillboard(String.format(axFormats[2], rz.getLow() + i * sz), fontParams, blue, 1,
-                                                                    new float[]{t[12] - .3f * gx, t[13] - .3f * gy, z0 + i * gz}, Billboard.ROTATE_ABOUT_POINT, bSphere));
+                        axes.addChild(TextBillboard.createBillboard(String.format(valueFormat[2], rz.getLow() + i * sz), fontParams, blue, 1,
+                                                                    new float[]{t[12] - .3f * gx, t[13] - .3f * gy, z0 + i * gz}, 
+                                                                    Billboard.ROTATE_ABOUT_POINT, bSphere));
                     }
                 } catch (IllegalFormatException ex) {
-                    VisNow.get().userMessageSend(new UserMessage("", "axes 3D", "Incorrect text format", "Specified format is incorrect: " + axFormats[2] + "<br>" + "Dropped to default one: " + defAxFormats[2], Level.WARNING));
+                    VisNow.get().userMessageSend(new UserMessage("", "axes 3D", "Incorrect text format", 
+                                                                 "Specified format is incorrect: " + valueFormat[2] + 
+                                                                 "<br>" + "Dropped to default one: " + defValueFormats[1], 
+                                                                 Level.WARNING));
                     for (i = 1; i < nz; i++, m++) {
-                        axes.addChild(TextBillboard.createBillboard(String.format(defAxFormats[2], rz.getLow() + i * sz), fontParams, blue, 1,
-                                                                    new float[]{t[12] - .3f * gx, t[13] - .3f * gy, z0 + i * gz}, Billboard.ROTATE_ABOUT_POINT, bSphere));
+                        axes.addChild(TextBillboard.createBillboard(String.format(defValueFormats[2], rz.getLow() + i * sz), fontParams, blue, 1,
+                                                                    new float[]{t[12] - .3f * gx, t[13] - .3f * gy, z0 + i * gz}, 
+                                                                    Billboard.ROTATE_ABOUT_POINT, bSphere));
                     }
                 }
             }
         } else {
-            Font font = new Font(fontParams.getFontName(), fontParams.getFontType(), 10);
-            axisNames = new CXYZString[drawn];
-            int iAx = 0;
+            float[] xAxisLabelCoords, yAxisLabelCoords, zAxisLabelCoords;
             if (drawX) {
-                axisNames[iAx] = new CXYZString(ad[0], new Color(val1, val0, val0), x1 + .3f * gx, t[1], t[2], font, 1.5f * fontParams.getSize());
-                iAx += 1;
+                xAxisLabelCoords = new float[]{x1 + .3f * gx, t[1], t[2]};
+                FontParams xLabelFP = fontParams.clone();
+                xLabelFP.setSize(1.5f * fontParams.getSize());
+                xLabelFP.setColor(new Color(val1, val0, val0));
+                xAxisLabel = new Texts2D(xAxisLabelCoords, new String[][] {{ad[0]}}, xLabelFP);
             }
             if (drawY) {
-                axisNames[iAx] = new CXYZString(ad[1], new Color(val0, val1, val0), t[6], y1 + .3f * gy, t[8], font, 1.5f * fontParams.getSize());
-                iAx += 1;
+                yAxisLabelCoords = new float[]{t[6], y1 + .3f * gy, t[8]};
+                FontParams yLabelFP = fontParams.clone();
+                yLabelFP.setSize(1.5f * fontParams.getSize());
+                yLabelFP.setColor(new Color(val0, val1, val0));
+                yAxisLabel = new Texts2D(yAxisLabelCoords, new String[][] {{ad[1]}}, yLabelFP);
             }
             if (drawZ) {
-                axisNames[iAx] = new CXYZString(ad[2], new Color(val0, val0, val1), t[12], t[13], z1 + .3f * gz, font, 1.5f * fontParams.getSize());
-                iAx += 1;
+                zAxisLabelCoords = new float[]{t[12], t[13], z1 + .3f * gz};
+                FontParams zLabelFP = fontParams.clone();
+                zLabelFP.setSize(1.5f * fontParams.getSize());
+                zLabelFP.setColor(new Color(val0, val0, val1));
+                zAxisLabel = new Texts2D(zAxisLabelCoords, new String[][] {{ad[2]}}, zLabelFP);
             }
-            axisLegends = new CXYZString[nLabels];
-            m = 0;
             if (drawX) {
-                try {
-                    for (i = 1; i < nx; i++, m++) {
-                        axisLegends[m] = new CXYZString(String.format(axFormats[0], rx.getLow() + i * sx),
-                                                        new Color(val1, val0, val0),
-                                                        x0 + i * gx, t[1] - .3f * gy, t[2] - .3f * gz, font, fontParams.getSize());
-                    }
-                } catch (IllegalFormatException ex) {
-                    VisNow.get().userMessageSend(new UserMessage("", "axes 3D", "Incorrect text format", "Specified format is incorrect: " + axFormats[0] + "<br>" + "Dropped to default one: " + defAxFormats[0], Level.WARNING));
-                    for (i = 1; i < nx; i++, m++) {
-                        axisLegends[m] = new CXYZString(String.format(defAxFormats[0], rx.getLow() + i * sx),
-                                                        new Color(val1, val0, val0),
-                                                        x0 + i * gx, t[1] - .3f * gy, t[2] - .3f * gz, font, fontParams.getSize());
+                float[] xValueLabelCoords = new float[3 * nx - 3];
+                String[][] xValueLabelTexts = new String[nx - 1][1];
+                for (i = 1; i < nx; i++, m++) {
+                    xValueLabelCoords[3 * i - 3] = x0 + i * gx;
+                    xValueLabelCoords[3 * i - 2] = t[1];
+                    xValueLabelCoords[3 * i - 1] = t[2];
+//                    xValueLabelCoords[3 * i - 2] = t[1] - .3f * gy;
+//                    xValueLabelCoords[3 * i - 1] = t[2] - .3f * gz;
+                    try {
+                        xValueLabelTexts[i - 1][0] = String.format(valueFormat[0], rx.getLow() + i * sx);
+                    } catch (IllegalFormatException ex) {
+                        xValueLabelTexts[i - 1][0] = String.format(defValueFormats[0], rx.getLow() + i * sx);
                     }
                 }
+                FontParams xValFP = fontParams.clone();
+                xValFP.setColor(new Color(val1, val0, val0));
+                xValueLabels = new Texts2D(xValueLabelCoords, xValueLabelTexts, xValFP);
             }
             if (drawY) {
-                try {
-                    for (i = 1; i < ny; i++, m++) {
-                        axisLegends[m] = new CXYZString(String.format(axFormats[1], ry.getLow() + i * sy),
-                                                        new Color(val0, val1, val0),
-                                                        t[6] - .3f * gx, y0 + i * gy, t[8] - .3f * gz, font, fontParams.getSize());
-                    }
-                } catch (IllegalFormatException ex) {
-                    VisNow.get().userMessageSend(new UserMessage("", "axes 3D", "Incorrect text format", "Specified format is incorrect: " + axFormats[1] + "<br>" + "Dropped to default one: " + defAxFormats[1], Level.WARNING));
-                    for (i = 1; i < ny; i++, m++) {
-                        axisLegends[m] = new CXYZString(String.format(defAxFormats[1], ry.getLow() + i * sy),
-                                                        new Color(val0, val1, val0),
-                                                        t[6] - .3f * gx, y0 + i * gy, t[8] - .3f * gz, font, fontParams.getSize());
+                float[] yValueLabelCoords = new float[3 * ny - 3];
+                String[][] yValueLabelTexts = new String[ny - 1][1];
+                for (i = 1; i < ny; i++, m++) {
+                    yValueLabelCoords[3 * i - 3] = t[6];
+//                    yValueLabelCoords[3 * i - 3] = t[6] - .3f * gx;
+                    yValueLabelCoords[3 * i - 2] = y0 + i * gy;
+                    yValueLabelCoords[3 * i - 1] = t[8];
+//                    yValueLabelCoords[3 * i - 1] = t[8] - .3f * gz;
+                    try {
+                        yValueLabelTexts[i - 1][0] = String.format(valueFormat[1], ry.getLow() + i * sy);
+                    } catch (IllegalFormatException ex) {
+                        yValueLabelTexts[i - 1][0] = String.format(defValueFormats[1], ry.getLow() + i * sy);
                     }
                 }
+                FontParams yValFP = fontParams.clone();
+                yValFP.setColor(new Color(val0, val1, val0));
+                yValueLabels = new Texts2D(yValueLabelCoords, yValueLabelTexts, yValFP);
             }
             if (drawZ) {
-                try {
-                    for (i = 1; i < nz; i++, m++) {
-                        axisLegends[m] = new CXYZString(String.format(axFormats[2], rz.getLow() + i * sz),
-                                                        new Color(val0, val0, val1),
-                                                        t[12] - .3f * gx, t[13] - .3f * gy, z0 + i * gz, font, fontParams.getSize());
-                    }
-                } catch (IllegalFormatException ex) {
-                    VisNow.get().userMessageSend(new UserMessage("", "axes 3D", "Incorrect text format", "Specified format is incorrect: " + axFormats[2] + "<br>" + "Dropped to default one: " + defAxFormats[2], Level.WARNING));
-                    for (i = 1; i < nz; i++, m++) {
-                        axisLegends[m] = new CXYZString(String.format(defAxFormats[2], rz.getLow() + i * sz),
-                                                        new Color(val0, val0, val1),
-                                                        t[12] - .3f * gx, t[13] - .3f * gy, z0 + i * gz, font, fontParams.getSize());
+                float[] zValueLabelCoords = new float[3 * nz - 3];
+                String[][] zValueLabelTexts = new String[nz - 1][1];
+                for (i = 1; i < nz; i++, m++) {
+                    zValueLabelCoords[3 * i - 3] = t[12];
+                    zValueLabelCoords[3 * i - 2] = t[13];
+//                    zValueLabelCoords[3 * i - 3] = t[12] - .3f * gx;
+//                    zValueLabelCoords[3 * i - 2] = t[13] - .3f * gy;
+                    zValueLabelCoords[3 * i - 1] = z0 + i * gz;
+                    try {
+                        zValueLabelTexts[i - 1][0] = String.format(valueFormat[1], rz.getLow() + i * sz);
+                    } catch (IllegalFormatException ex) {
+                        zValueLabelTexts[i - 1][0] = String.format(defValueFormats[2], rz.getLow() + i * sz);
                     }
                 }
+                FontParams zValFP = fontParams.clone();
+                zValFP.setColor(new Color(val0, val0, val1));
+                zValueLabels = new Texts2D(zValueLabelCoords, zValueLabelTexts, zValFP);
             }
         }
         geometryObj.addChild(axes);
@@ -777,26 +814,11 @@ public class Axes3DObject extends DataMappedGeometryObject
     @Override
     public void drawLocal2D(J3DGraphics2D vGraphics, LocalToWindow ltw, int w, int h)
     {
-        if (fontParams == null || fontParams.isThreeDimensional() ||
-            ltw == null || vGraphics == null) {
-            return;
-        }
-        if (axisLegends != null) {
-            for (int i = 0; i < axisLegends.length; i++) {
-                if (axisLegends[i] != null) {
-                    axisLegends[i].update(ltw);
-                    axisLegends[i].draw(vGraphics, w, h);
-                }
-            }
-        }
-        if (axisNames != null) {
-            for (int i = 0; i < axisNames.length; i++) {
-                if (axisNames[i] != null) {
-                    axisNames[i].update(ltw);
-                    axisNames[i].draw(vGraphics, w, h);
-                }
-            }
-        }
+        Texts2D[] labels = new Texts2D[] {xValueLabels, yValueLabels, zValueLabels,
+                                          xAxisLabel,   yAxisLabel,   zAxisLabel};
+        for (Texts2D label : labels) 
+            if (label != null)
+                label.draw(vGraphics, ltw, w, h);
     }
 
     @Override

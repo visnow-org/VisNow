@@ -95,32 +95,30 @@ public class ExtractCellSets
             out.addComponent(DataArray.create(outTD, da.getVectorLength(), da.getName(), da.getUnit(), da.getUserData()));
         }
             
-        for (CellSet inCS : in.getCellSets())
-            if (inCS.isSelected()) {
-                CellSet outCS = new CellSet(inCS.getName());
-                for (DataArray inComponent : inCS.getComponents())
-                    outCS.addComponent(inComponent.cloneShallow());
-                for (CellArray inCellArray : inCS.getCellArrays())
-                    if (inCellArray != null) {
-                        int[] nodes = inCellArray.getNodes();
+        for (CellSet s : in.getCellSets())
+            if (s.isSelected()) {
+                CellSet outS = new CellSet(s.getName());
+                for (DataArray component : s.getComponents()) 
+                    outS.addComponent(component.cloneShallow());
+                for (CellArray a : s.getCellArrays())
+                    if (a != null) {
+                        int[] nodes = a.getNodes();
                         int[] outNodes = new int[nodes.length];
                         for (int i = 0; i < nodes.length; i++)
                             outNodes[i] = vptinds[nodes[i]];
-                        outCS.setCellArray(new CellArray(inCellArray.getType(), outNodes, 
-                                                         inCellArray.getOrientations(), 
-                                                         inCellArray.getDataIndices()));
+                        CellArray outA = new CellArray(a.getType(), outNodes, a.getOrientations(), a.getDataIndices());
+                        outS.setCellArray(outA);
                     }
-                for (CellArray inCellArray : inCS.getBoundaryCellArrays())
-                    if (inCellArray != null) {
-                        int[] nodes = inCellArray.getNodes();
+                for (CellArray a : s.getBoundaryCellArrays())
+                    if (a != null) {
+                        int[] nodes = a.getNodes();
                         int[] outNodes = new int[nodes.length];
                         for (int i = 0; i < nodes.length; i++)
                             outNodes[i] = vptinds[nodes[i]];
-                        outCS.setBoundaryCellArray(new CellArray(inCellArray.getType(), outNodes, 
-                                                                 inCellArray.getOrientations(), 
-                                                                 inCellArray.getDataIndices()));
+                        CellArray outA = new CellArray(a.getType(), outNodes, a.getOrientations(), a.getDataIndices());
+                        outS.setBoundaryCellArray(outA);
                     }
-                out.addCellSet(outCS);
+                out.addCellSet(outS);
             }
         return out;
     }

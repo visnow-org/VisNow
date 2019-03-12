@@ -130,7 +130,7 @@ public class ProcessSimplex {
         }
         for (int i = 0; i < 4; i++)
             for (int j = 0; j < 3; j++)
-                tetraCoords[i][j] += .001f * (tetraCoords[i][j] - c[j]);
+                tetraCoords[i][j] += .01f * (tetraCoords[i][j] - c[j]);
         
         float zMin = dims[2] - .9999f, zMax = -.0001f;
         float yMin = dims[1] - .9999f, yMax = -.0001f;

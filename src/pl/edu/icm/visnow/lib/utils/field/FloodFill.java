@@ -40,106 +40,84 @@
 
 package pl.edu.icm.visnow.lib.utils.field;
 
+import pl.edu.icm.jlargearrays.ByteLargeArray;
 import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.jlargearrays.LargeArray;
+import pl.edu.icm.jlargearrays.LargeArrayUtils;
 import pl.edu.icm.jlargearrays.LogicLargeArray;
 import pl.edu.icm.visnow.lib.utils.FastIntQueue;
+import pl.edu.icm.visnow.lib.utils.FastLongQueue;
 
 /**
  *
  * @author know
  */
 
-
 public class FloodFill
 {
+
+    /**
+     * creates boolean mask of the region defined by the condition data <gt> thr or data <lt> thr, depending of the param above
+     * the mask is extended by a margin of width r in each direction to ensure the condition for proper flood fill
+     * @param in  data array defining region
+     * @param dims dimensions of the field containing the da data arrray
+     * @param thr data threshold
+     * @param above if above, region is defined by the condition data &gt thr, else 
+     * it is defined by the condition data &lt thr
+     * @param r
+     * @return ByteLargeArray containing the created mask
+     */
+    public static ByteLargeArray createExtendedRegion(LargeArray in, int vlen, int[] dims, float thr, boolean above, int r)
+    {
+        int dim = dims.length;
+        int[] xDims = new int[dim];
+        long ilen = 1;
+        long rLen = 1;
+        for (int i = 0; i < dim; i++) {
+            ilen *= dims[i];
+            xDims[i] = dims[i] + 2 * r;
+            rLen *= xDims[i];
+        }
+        ByteLargeArray region = new ByteLargeArray(rLen);
+        int[] ind = new int[dims.length];
+        for (long i = 0; i < ilen; i++) {
+            long ii = i;
+            for (int j = 0; j < dim; j++) {
+                ind[j] = (int)(ii % dims[j]);
+                ii /= dims[j];
+            }
+            long ll = ind[dim - 1] + r;
+            for (int j = ind.length - 2; j >= 0; j--) 
+                ll = ll * xDims[j] + ind[j] + r;
+            if (vlen == 1)
+                region.setByte(ll, (above && in.getFloat(ii) > thr) ||
+                                  (!above && in.getFloat(ii) < thr) ? (byte)1 : 0);
+            else {
+                double d = 0;
+                for (int j = 0; j < vlen; j++) {
+                    d += in.getFloat(ii * vlen + j) * in.getFloat(ii * vlen + j);
+                    region.setByte(ll, (above && d > thr * thr) ||
+                                      (!above && d < thr * thr) ? (byte)1 : 0);
+                    
+                }
+            }
+        }
+        return region;
+    }
+    
     /**
      * creates boolean mask of the region defined by the condition data <gt> thr or data <lt> thr, depending of the param above
      * the mask is extended by a margin of width 1 in each direction to ensure the condition for proper flood fill
      * @param da  data array defining region
      * @param dims dimensions of the field containing the da data arrray
      * @param thr data threshold
-     * @param above if above, region is defined by the condition data <gt> thr, else 
-     * it is defined by the condition data <lt> thr
+     * @param above if above, region is defined by the condition data &gt thr, else 
+     * it is defined by the condition data &lt thr
      * @return BitArray containing the created mask
      */
-    public static boolean[] createExtendedRegion(DataArray da, int[] dims, float thr, boolean above)
+    public static ByteLargeArray createExtendedRegion(DataArray da, int[] dims, float thr, boolean above)
     {
-        int[] xDims = new int[dims.length];
-        int rLen = 1;
-        for (int i = 0; i < xDims.length; i++) {
-            xDims[i] = dims[i] + 2;
-            rLen *=xDims[i];
-        }
-        boolean[] region = new boolean[rLen];
-        switch (dims.length) {
-            case 3:
-                switch (da.getType()) {
-                    case FIELD_DATA_BYTE:
-                        byte[] inBData = (byte[])da.getRawArray().getData();
-                        for (int i = 0, l = 0; i < dims[2]; i++)
-                            for (int j = 0; j < dims[1]; j++)
-                                for (int k = 0,
-                                        m = ((i + 1) * xDims[1] + j + 1) * xDims[0] + 1;
-                                        k < dims[0]; k++, l++, m++)
-                                    region[m] = ((0xff & inBData[l]) > thr) == above;
-                        break;
-                    case FIELD_DATA_SHORT:
-                    case FIELD_DATA_INT:
-                    case FIELD_DATA_FLOAT:
-                    case FIELD_DATA_DOUBLE:
-                        LargeArray inDData = da.getRawArray();
-                        for (int i = 0, l = 0; i < dims[2]; i++)
-                            for (int j = 0; j < dims[1]; j++)
-                                for (int k = 0,
-                                        m = ((i + 1) * xDims[1] + j + 1) * xDims[0] + 1;
-                                        k < dims[0]; k++, l++, m++)
-                                    region[m] = (inDData.getDouble(l) > thr) == above;
-                        break;
-                }
-                break;
-            case 2:
-                switch (da.getType()) {
-                    case FIELD_DATA_BYTE:
-                        byte[] inBData = (byte[])da.getRawArray().getData();
-                        for (int j = 0, l = 0; j < dims[1]; j++)
-                            for (int k = 0,
-                                    m = (j + 1) * xDims[0] + 1;
-                                    k < dims[0]; k++, l++, m++)
-                                region[m] = ((0xff & inBData[l]) > thr) == above;
-                        break;
-                    case FIELD_DATA_SHORT:
-                    case FIELD_DATA_INT:
-                    case FIELD_DATA_FLOAT:
-                    case FIELD_DATA_DOUBLE:
-                        LargeArray inDData = da.getRawArray();
-                        for (int j = 0, l = 0; j < dims[1]; j++)
-                            for (int k = 0,
-                                    m = (j + 1) * xDims[0] + 1;
-                                    k < dims[0]; k++, l++, m++)
-                                region[m] = (inDData.getDouble(l) > thr) == above;
-                        break;
-                }
-                break;
-            case 1:
-                switch (da.getType()) {
-                    case FIELD_DATA_BYTE:
-                        byte[] inBData = (byte[])da.getRawArray().getData();
-                        for (int k = 0; k < dims[0]; k++)
-                            region[k + 1] = ((0xff & inBData[k]) > thr) == above;
-                        break;
-                    case FIELD_DATA_SHORT:
-                    case FIELD_DATA_INT:
-                    case FIELD_DATA_FLOAT:
-                    case FIELD_DATA_DOUBLE:
-                        LargeArray inDData = da.getRawArray();
-                        for (int k = 0; k < dims[0]; k++)
-                            region[k + 1] = (inDData.getDouble(k) > thr) == above;
-                        break;
-                }
-                break;
-        }
-        return region;
+        return createExtendedRegion(da.getRawArray(), da.getVectorLength(), dims, thr, above, 1);
     }
 
     /**
@@ -151,128 +129,153 @@ public class FloodFill
      * @param up upper data threshold: the region is defined by the condition low <lt> data <lt> up
      * @return BitArray containing the created mask
      */
-    public static boolean[] createExtendedRegion(DataArray da, int[] dims, float low, float up)
+    public static ByteLargeArray createExtendedRegion(LargeArray in,  int vlen, int[] dims, float low, float up, int r)
     {
-        int[] xDims = new int[dims.length];
-        int rLen = 1;
-        for (int i = 0; i < xDims.length; i++) {
-            xDims[i] = dims[i] + 2;
-            rLen *=xDims[i];
+        int dim = dims.length;
+        int[] xDims = new int[dim];
+        long count = 0;
+        long ilen = 1;
+        long rLen = 1;
+        for (int i = 0; i < dim; i++) {
+            ilen *= dims[i];
+            xDims[i] = dims[i] + 2 * r;
+            rLen *= xDims[i];
         }
-        boolean[] region = new boolean[rLen];
-        switch (dims.length) {
-            case 3:
-                switch (da.getType()) {
-                    case FIELD_DATA_BYTE:
-                        byte[] inBData = (byte[])da.getRawArray().getData();
-                        for (int i = 0, l = 0; i < dims[2]; i++)
-                            for (int j = 0; j < dims[1]; j++)
-                                for (int k = 0,
-                                        m = ((i + 1) * xDims[1] + j + 1) * xDims[0] + 1;
-                                        k < dims[0]; k++, l++, m++)
-                                    region[m] = ((0xff & inBData[l]) > low) && ((0xff & inBData[l]) < up);
-                        break;
-                    case FIELD_DATA_SHORT:
-                    case FIELD_DATA_INT:
-                    case FIELD_DATA_FLOAT:
-                    case FIELD_DATA_DOUBLE:
-                        LargeArray inDData = da.getRawArray();
-                        for (int i = 0, l = 0; i < dims[2]; i++)
-                            for (int j = 0; j < dims[1]; j++)
-                                for (int k = 0,
-                                        m = ((i + 1) * xDims[1] + j + 1) * xDims[0] + 1;
-                                        k < dims[0]; k++, l++, m++)
-                                    region[m] = (inDData.getDouble(l) > low) && (inDData.getDouble(l)< up);
-                        break;
+        ByteLargeArray region = new ByteLargeArray(rLen);
+        int[] ind = new int[dims.length];
+        for (long i = 0; i < ilen; i++) {
+            long ii = i;
+            for (int j = 0; j < dim; j++) {
+                ind[j] = (int)(ii % dims[j]);
+                ii /= dims[j];
+            }
+            long ll = ind[dim - 1] + r;
+            for (int j = ind.length - 2; j >= 0; j--)
+                ll = ll * xDims[j] + ind[j] + r;
+            if (vlen == 1)
+                region.setByte(ll, in.getFloat(i) > low && in.getFloat(i) < up ? (byte)1 : 0);
+            else {
+                double d = 0;
+                for (int j = 0; j < vlen; j++) {
+                    d += in.getFloat(i * vlen + j) * in.getFloat(i * vlen + j);
+                    region.setByte(ll, d > low * low && d < up * up ? (byte)1 : 0);
+                    
                 }
-                break;
-            case 2:
-                switch (da.getType()) {
-                    case FIELD_DATA_BYTE:
-                        byte[] inBData = (byte[])da.getRawArray().getData();
-                        for (int j = 0, l = 0; j < dims[1]; j++)
-                            for (int k = 0,
-                                    m = (j + 1) * xDims[0] + 1;
-                                    k < dims[0]; k++, l++, m++)
-                                region[m] = ((0xff & inBData[l]) > low) && ((0xff & inBData[l]) < up);
-                        break;
-                    case FIELD_DATA_SHORT:
-                    case FIELD_DATA_INT:
-                    case FIELD_DATA_FLOAT:
-                    case FIELD_DATA_DOUBLE:
-                        LargeArray inDData = da.getRawArray();
-                        for (int j = 0, l = 0; j < dims[1]; j++)
-                            for (int k = 0,
-                                    m = (j + 1) * xDims[0] + 1;
-                                    k < dims[0]; k++, l++, m++)
-                                region[m] = (inDData.getDouble(l) > low) && (inDData.getDouble(l) < up);
-                        break;
-                }
-                break;
-            case 1:
-                switch (da.getType()) {
-                    case FIELD_DATA_BYTE:
-                        byte[] inBData = (byte[])da.getRawArray().getData();
-                        for (int k = 0; k < dims[0]; k++)
-                            region[k + 1] = ((0xff & inBData[k]) > low) && ((0xff & inBData[k]) < up);
-                        break;
-                    case FIELD_DATA_SHORT:
-                    case FIELD_DATA_INT:
-                    case FIELD_DATA_FLOAT:
-                    case FIELD_DATA_DOUBLE:
-                        LargeArray inDData = da.getRawArray();
-                        for (int k = 0; k < dims[0]; k++)
-                            region[k + 1] = (inDData.getDouble(k) > low) && (inDData.getDouble(k) < up);
-                        break;
-                }
-                break;
+            }
+            if (region.getByte(ll) != 0)
+                count += 1;
         }
+        System.out.println("count "+ count);
         return region;
     }
-
-    public static void maskRegion(LogicLargeArray mask, int[] dims, boolean[] region)
+    
+    public static ByteLargeArray createExtendedRegion(DataArray da, int[] dims, float low, float up)
     {
-        int[] xDims = new int[dims.length];
-        for (int i = 0; i < xDims.length; i++)
-            xDims[i] = dims[i] + 2;
-        switch (dims.length) {
-            case 3:
-                for (int i = 0, l = 0; i < dims[2]; i++)
-                    for (int j = 0; j < dims[1]; j++)
-                        for (int k = 0,
-                                m = ((i + 1) * xDims[1] + j + 1) * xDims[0] + 1;
-                                k < dims[0]; k++, l++, m++)
-                            region[m] = region[m] && mask.getBoolean(l);
-                break;
-            case 2:
-                for (int j = 0, l = 0; j < dims[1]; j++)
-                    for (int k = 0,
-                            m = (j + 1) * xDims[0] + 1;
-                            k < dims[0]; k++, l++, m++)
-                        region[m] = region[m] && mask.getBoolean(l);
-                        
-                break;
-            case 1:
-                for (int k = 1; k <= dims[0]; k++)
-                    region[k] = region[k] && mask.getBoolean(k - 1);
+        return createExtendedRegion(da.getRawArray(), da.getVectorLength(), dims, low, up, 1);
+    }
+
+    public static void maskRegion(LogicLargeArray mask, int[] dims, ByteLargeArray region, int r)
+    {
+        int dim = dims.length;
+        int[] xDims = new int[dim];
+        long ilen = 1;
+        for (int i = 0; i < dim; i++) {
+            ilen *= dims[i];
+            xDims[i] = dims[i] + 2 * r;
         }
-
+        int[] ind = new int[dims.length];
+        for (long i = 0; i < ilen; i++) {
+            long ii = i;
+            for (int j = 0; j < dim; j++) {
+                ind[j] = (int)(ii % dims[j]);
+                ii /= dims[j];
+            }
+            long ll = ind[dim - 1] + r;
+            for (int j = ind.length - 2; j >= 0; j--)
+                ll = ll * xDims[j] + ind[j] + r;
+            region.setByte(ll, mask.getBoolean(ii) ? region.get(ll) : 0);
+        }
     }
     
-    public static void fill(int fillVal, boolean[] region, int[] start, boolean recomputeStart, 
-                            int[] dims, int[] neighbors, int[] out)
+    /**
+     * fills a connected component of a 1D, 2D or 3D area with the value fillVal using flood fill algorithm
+     * @param fillVal value >= 0 that will be set to the elements of the out array in filled component
+     * @param region boolean array with the region to be processed filled by <code>true</code> margins of the width 1 
+     * along the boundaries of the array must be filled by <code>false</code>, otherwise unpredictable behavior can occur
+     * @param start array of indices of the initial flood fill points 
+     * @param startShift width of the margin of out array along the boundary of the region array
+     * @param dims dimensions of the original box
+     * @param neighbors array of offsets from a given point in <code>region</code> to its neighbors
+     * @param out modifiable array, all points in the component found will be set to fillVal. 
+     * It has to be initialized by -1 before calling a sequence of fill method calls
+     * @param counts 
+     * @param elongations
+     */
+    public static void fill(int fillVal, ByteLargeArray region, long[] start, int startShift, 
+                            int[] dims, int[] neighbors, LargeArray out, 
+                            int[][] counts, float[][] elongations)
     {
-        fill(fillVal, region, start, recomputeStart, dims, neighbors, out, null, null);
+        boolean isCount = counts != null && counts.length >= 1 && counts[0] != null;
+        boolean isElongation = elongations != null && elongations.length >= 1 && elongations[0] != null;
+        FastLongQueue queue = new FastLongQueue();
+        long[] s = start;
+        int dim = dims.length;
+        if (startShift > 0)
+        {
+            s = new long[start.length];
+            for (int i = 0; i < start.length; i++) {
+                long k = start[i];
+                int[] ind = new int[dim];
+                for (int j = 0; j < dim; i++) {
+                     ind[i] = (int)(k % dims[i]);
+                     k /= dims[i];
+                }
+                long ll = ind[dim - 1] + startShift;
+                for (int j = ind.length - 2; j >= 0; j--) 
+                    ll = ll * (dims[j] + 2 * startShift) + ind[j] + startShift;
+                s[i] = ll;
+            }
+        }
+        int elongation = 0, count = 1;
+        int step = 0;
+        int layerStep = 1;
+        queue.init(s);
+        while (!queue.isEmpty())
+        {
+            if (step == layerStep && isElongation) {
+                elongation += 1;
+                layerStep = queue.setStepMark();
+                step = 0;
+            }
+            long k = queue.get();
+            step += 1;
+            for (int i = 0; i < neighbors.length; i++) {
+                long j = k + neighbors[i];
+                if (region.getByte(j) != 0 && out.getInt(j) < 0){
+                    out.setInt(j, fillVal);
+                    queue.insert(j);
+                    count += 1;
+                }
+            }
+        }
+        if (isCount) {
+            if (fillVal == counts[0].length) {
+                int[] tCounts = new int[2 * counts[0].length];
+                System.arraycopy(counts[0], 0, tCounts, 0, counts.length);
+                counts[0] = tCounts;
+            }
+            counts[0][fillVal] = count;
+        }
+        if (isElongation) {
+            if (fillVal == elongations[0].length) {
+                float[] tElongs = new float[2 * elongations[0].length];
+                System.arraycopy(elongations[0], 0, tElongs, 0, elongations[0].length);
+                elongations[0] = tElongs;
+            }
+            float el = (float) elongation;
+            elongations[0][fillVal] = el * (float) Math.sqrt(el / count);
+        }
     }
-    
-    public static void fill(int fillVal, boolean[] region, int[] start, boolean recomputeStart, 
-                            int[] dims, int[] neighbors, int[] out, 
-                            int[][] counts)
-    {
-        fill(fillVal, region, start, recomputeStart, dims, neighbors, out, counts, null);
-    }
-
-    private FloodFill() {}
     
     /**
      * fills a connected component of a 1D, 2D or 3D area with the value fillVal using flood fill algorithm
@@ -287,8 +290,8 @@ public class FloodFill
      * It has to be initialized by -1 before calling a sequence of fill method calls
      * @param elongations
      */
-    public static void fill(int fillVal, boolean[] region, int[] start, boolean recomputeStart, 
-                            int[] dims, int[] neighbors, int[] out, 
+    public static void fill(byte fillVal, byte[] region, int[] start, boolean recomputeStart, 
+                            int[] dims, int[] neighbors, byte[] out, 
                             int[][] counts, float[][] elongations)
     {
         boolean isCount = counts != null && counts.length >= 1 && counts[0] != null;
@@ -329,7 +332,7 @@ public class FloodFill
             step += 1;
             for (int i = 0; i < neighbors.length; i++) {
                 int j = k + neighbors[i];
-                if (region[j] && out[j] < 0){
+                if (region[j] != 0 && out[j] < 0){
                     out[j] = fillVal;
                     queue.insert(j);
                     count += 1;
@@ -355,6 +358,19 @@ public class FloodFill
         }
     }
     
+    public static void fill(byte fillVal, byte[] region, int[] start, boolean recomputeStart, 
+                            int[] dims, int[] neighbors, byte[] out)
+    {
+        fill(fillVal, region, start, recomputeStart, dims, neighbors, out, null, null);
+    }
+    
+    public static void fill(byte fillVal, byte[] region, int[] start, boolean recomputeStart, 
+                            int[] dims, int[] neighbors, byte[] out, 
+                            int[][] counts)
+    {
+        fill(fillVal, region, start, recomputeStart, dims, neighbors, out, counts, null);
+    }
+
     public static int[] restoreResultDimensions(int[] dims, int[] xOut)
     {
         int nOut = 1;
@@ -388,6 +404,24 @@ public class FloodFill
                 }
                 break;
         }
+        return out;
+    }
+
+    public static LargeArray restoreResultDimensions(LargeArray x, int[] dims, int r)
+    {
+        int dim = dims.length;
+        int[] xDims = new int[dim];
+        int[] srcPos = new int[dim];
+        int[]destPos = new int[dim];
+        long nOut = 1;
+        for (int i = 0; i < dim; i++) {
+            srcPos[i] = r;
+            destPos[i] = 0;
+            xDims[i] = dims[i] + 2 * r;
+            nOut *= dims[i];
+        }
+        LargeArray out = LargeArrayUtils.create(x.getType(), nOut);
+        LargeArrayUtils.subarraycopy(x, xDims, srcPos, out, dims, destPos, dims);
         return out;
     }
 }

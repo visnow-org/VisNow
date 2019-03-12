@@ -126,13 +126,17 @@ public class GUI extends javax.swing.JPanel
         buttonGroup1 = new javax.swing.ButtonGroup();
         selectButton = new javax.swing.JButton();
         moduleLabel = new javax.swing.JLabel();
-        displayBox = new javax.swing.JCheckBox();
         jScrollPane1 = new javax.swing.JScrollPane();
         fieldDescription = new javax.swing.JLabel();
         fileButton = new javax.swing.JRadioButton();
         urlButton = new javax.swing.JRadioButton();
         separateCheckBox = new javax.swing.JCheckBox();
         fileNameField = new pl.edu.icm.visnow.gui.swingwrappers.TextField();
+        dropConstantCB = new javax.swing.JCheckBox();
+        cellToNodeCB = new javax.swing.JCheckBox();
+        dropCellDataCB = new javax.swing.JCheckBox();
+        displayCB = new javax.swing.JCheckBox();
+        mergeCellSetsCB = new javax.swing.JCheckBox();
 
         setBorder(javax.swing.BorderFactory.createTitledBorder(""));
         setMinimumSize(new java.awt.Dimension(180, 500));
@@ -153,7 +157,7 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
         gridBagConstraints.gridy = 2;
-        gridBagConstraints.gridwidth = 3;
+        gridBagConstraints.gridwidth = 2;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         gridBagConstraints.anchor = java.awt.GridBagConstraints.EAST;
         gridBagConstraints.weightx = 1.0;
@@ -166,20 +170,6 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.anchor = java.awt.GridBagConstraints.WEST;
         add(moduleLabel, gridBagConstraints);
 
-        displayBox.setFont(new java.awt.Font("Dialog", 0, 12)); // NOI18N
-        displayBox.setSelected(true);
-        displayBox.setText("display");
-        displayBox.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                displayBoxActionPerformed(evt);
-            }
-        });
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 2;
-        gridBagConstraints.gridy = 5;
-        gridBagConstraints.anchor = java.awt.GridBagConstraints.WEST;
-        add(displayBox, gridBagConstraints);
-
         fieldDescription.setFont(new java.awt.Font("Dialog", 0, 12)); // NOI18N
         fieldDescription.setText("null");
         fieldDescription.setVerticalAlignment(javax.swing.SwingConstants.TOP);
@@ -190,8 +180,8 @@ public class GUI extends javax.swing.JPanel
 
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 6;
-        gridBagConstraints.gridwidth = 3;
+        gridBagConstraints.gridy = 11;
+        gridBagConstraints.gridwidth = 2;
         gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
         gridBagConstraints.weightx = 1.0;
         gridBagConstraints.weighty = 1.0;
@@ -221,8 +211,7 @@ public class GUI extends javax.swing.JPanel
         separateCheckBox.setText("parts as cell sets");
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 5;
-        gridBagConstraints.gridwidth = 2;
+        gridBagConstraints.gridy = 4;
         add(separateCheckBox, gridBagConstraints);
 
         fileNameField.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener() {
@@ -240,11 +229,81 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
         gridBagConstraints.gridy = 3;
-        gridBagConstraints.gridwidth = 3;
+        gridBagConstraints.gridwidth = 2;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         gridBagConstraints.anchor = java.awt.GridBagConstraints.WEST;
         gridBagConstraints.weightx = 1.0;
         add(fileNameField, gridBagConstraints);
+
+        dropConstantCB.setSelected(true);
+        dropConstantCB.setText("drop constant components");
+        dropConstantCB.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                dropConstantCBActionPerformed(evt);
+            }
+        });
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 7;
+        gridBagConstraints.gridwidth = 2;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        gridBagConstraints.anchor = java.awt.GridBagConstraints.WEST;
+        add(dropConstantCB, gridBagConstraints);
+
+        cellToNodeCB.setSelected(true);
+        cellToNodeCB.setText("convert cell data to node data");
+        cellToNodeCB.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                cellToNodeCBActionPerformed(evt);
+            }
+        });
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 5;
+        gridBagConstraints.gridwidth = 2;
+        gridBagConstraints.anchor = java.awt.GridBagConstraints.WEST;
+        add(cellToNodeCB, gridBagConstraints);
+
+        dropCellDataCB.setSelected(true);
+        dropCellDataCB.setText("drop cell data");
+        dropCellDataCB.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                dropCellDataCBActionPerformed(evt);
+            }
+        });
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 6;
+        gridBagConstraints.gridwidth = 2;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        gridBagConstraints.anchor = java.awt.GridBagConstraints.WEST;
+        add(dropCellDataCB, gridBagConstraints);
+
+        displayCB.setSelected(true);
+        displayCB.setText("show");
+        displayCB.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                displayCBActionPerformed(evt);
+            }
+        });
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 10;
+        gridBagConstraints.anchor = java.awt.GridBagConstraints.WEST;
+        add(displayCB, gridBagConstraints);
+
+        mergeCellSetsCB.setSelected(true);
+        mergeCellSetsCB.setText("merge cell sets");
+        mergeCellSetsCB.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                mergeCellSetsCBActionPerformed(evt);
+            }
+        });
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 8;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        add(mergeCellSetsCB, gridBagConstraints);
     }// </editor-fold>//GEN-END:initComponents
 
     private void selectButtonActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_selectButtonActionPerformed
@@ -269,11 +328,6 @@ public class GUI extends javax.swing.JPanel
         }
     }//GEN-LAST:event_selectButtonActionPerformed
 
-    private void displayBoxActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_displayBoxActionPerformed
-    {//GEN-HEADEREND:event_displayBoxActionPerformed
-        parameters.set(SHOW, new Boolean(displayBox.isSelected()));
-    }//GEN-LAST:event_displayBoxActionPerformed
-
     private void fileNameFieldFocusGained(java.awt.event.FocusEvent evt) {//GEN-FIRST:event_fileNameFieldFocusGained
         ((TextField) evt.getSource()).selectAll();        
     }//GEN-LAST:event_fileNameFieldFocusGained
@@ -283,6 +337,36 @@ public class GUI extends javax.swing.JPanel
             parameters.set(FILENAME, fileNameField.getText());
     }//GEN-LAST:event_fileNameFieldUserAction
 
+    private void dropConstantCBActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_dropConstantCBActionPerformed
+        parameters.setParameterActive(false);
+        parameters.set(DROP_CONSTANT_DATA, dropConstantCB.isSelected());
+        parameters.setParameterActive(true);
+    }//GEN-LAST:event_dropConstantCBActionPerformed
+
+    private void cellToNodeCBActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cellToNodeCBActionPerformed
+        parameters.setParameterActive(false);
+        parameters.set(CELL_TO_NODE, cellToNodeCB.isSelected());
+        parameters.setParameterActive(true);
+    }//GEN-LAST:event_cellToNodeCBActionPerformed
+
+    private void dropCellDataCBActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_dropCellDataCBActionPerformed
+        parameters.setParameterActive(false);
+        parameters.set(DROP_CELL_DATA, dropCellDataCB.isSelected());
+        parameters.setParameterActive(true);
+    }//GEN-LAST:event_dropCellDataCBActionPerformed
+
+    private void mergeCellSetsCBActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_mergeCellSetsCBActionPerformed
+        parameters.setParameterActive(false);
+        parameters.set(MERGE_CELL_SETS, mergeCellSetsCB.isSelected());
+        parameters.setParameterActive(true);
+    }//GEN-LAST:event_mergeCellSetsCBActionPerformed
+
+    private void displayCBActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_displayCBActionPerformed
+        parameters.setParameterActive(false);
+        parameters.set(SHOW, displayCB.isSelected());
+        parameters.setParameterActive(true);
+    }//GEN-LAST:event_displayCBActionPerformed
+
 
     public void setFieldDescription(String s)
     {
@@ -291,11 +375,15 @@ public class GUI extends javax.swing.JPanel
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.ButtonGroup buttonGroup1;
-    private javax.swing.JCheckBox displayBox;
+    private javax.swing.JCheckBox cellToNodeCB;
+    private javax.swing.JCheckBox displayCB;
+    private javax.swing.JCheckBox dropCellDataCB;
+    private javax.swing.JCheckBox dropConstantCB;
     private javax.swing.JLabel fieldDescription;
     private javax.swing.JRadioButton fileButton;
     private pl.edu.icm.visnow.gui.swingwrappers.TextField fileNameField;
     private javax.swing.JScrollPane jScrollPane1;
+    private javax.swing.JCheckBox mergeCellSetsCB;
     private javax.swing.JLabel moduleLabel;
     private javax.swing.JButton selectButton;
     private javax.swing.JCheckBox separateCheckBox;
@@ -321,7 +409,6 @@ public class GUI extends javax.swing.JPanel
 
     void updateGUI(ParameterProxy p) {
         fileNameField.setText(p.get(FILENAME));
-        displayBox.setSelected(p.get(SHOW));
         separateCheckBox.setSelected(p.get(MATERIALS_AS_SETS));
         Integer input_type = p.get(INPUT_SOURCE);
         

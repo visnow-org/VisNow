@@ -41,6 +41,7 @@ package pl.edu.icm.visnow.geometries.objects;
 import pl.edu.icm.jlargearrays.ByteLargeArray;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
 import pl.edu.icm.jlargearrays.IntLargeArray;
+import pl.edu.icm.jscic.Field;
 import pl.edu.icm.visnow.datamaps.colormap1d.DefaultColorMap1D;
 import pl.edu.icm.visnow.geometries.objects.generics.OpenBranchGroup;
 import pl.edu.icm.visnow.geometries.parameters.DataMappingParams;
@@ -149,4 +150,8 @@ public class DataMappedGeometryObject extends GeometryObject
         return colormapLegend;
     }
 
+    public boolean setField(Field inField)
+    {
+        return false;
+    }
 }

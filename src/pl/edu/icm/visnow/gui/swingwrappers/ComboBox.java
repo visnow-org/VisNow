@@ -104,10 +104,6 @@ public class ComboBox extends CustomSizePanel
             }
         });
     }
-    
-    public void updatePopupWidth()
-    {
-    }
 
     /**
      * Returns number of items in this combo box list.
@@ -121,14 +117,12 @@ public class ComboBox extends CustomSizePanel
     {
         listValues = values;
         innerComboBox.setModel(new DefaultComboBoxModel(values));
-        updatePopupWidth();
     }
 
     public void setListData(Object[] values, String[] labels)
     {
         listValues = values;
         innerComboBox.setModel(new DefaultComboBoxModel(labels));
-        updatePopupWidth();
     }
 
     
@@ -140,7 +134,6 @@ public class ComboBox extends CustomSizePanel
         fromSetter = true;
         ((DefaultComboBoxModel) innerComboBox.getModel()).removeAllElements();
         fromSetter = false;
-        updatePopupWidth();
     }
 
     /**

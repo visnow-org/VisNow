@@ -483,11 +483,6 @@ public class ConjugateGradientsDoublePrecision
         return totalInterp;
     }
 
-    public double[] getGradient()
-    {
-        return gradient;
-    }
-
     /**
      * Utility field holding list of ChangeListeners.
      */
