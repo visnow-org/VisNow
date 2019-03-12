@@ -326,7 +326,7 @@ public class GUI extends javax.swing.JPanel
         int dimNum = evt.getSource() == radioButton1 ? 1 : evt.getSource() == radioButton2 ? 2 : 3;
         componentListActive = false;
         updateComponentList(dimNum);
-        componentList.setSelectedIndices(new int[]{0});
+        componentList.setSelectedIndices(new int[]{0, 1});
         componentListActive = true;
         switch (dimNum) {
             case 1:
@@ -340,13 +340,13 @@ public class GUI extends javax.swing.JPanel
                 geometryTypeCombo.setSelectedIndex(1);
                 break;
             case 3:
-                dimSlider.setAll(10, 300, 10);
+                dimSlider.setAll(5, 300, 30);
                 geometryTypeCombo.setModel(new DefaultComboBoxModel(geoms3D));
                 geometryTypeCombo.setSelectedIndex(1);
                 break;
         }
         geometryPanel.setVisible(dimNum > 1);
-        parameterProxy.set(SELECTED_COMPONENTS, new int[]{0},
+        parameterProxy.set(SELECTED_COMPONENTS, new int[]{0, 1},
                            NUMBER_OF_DIMENSIONS, dimNum,
                            DIMENSION_LENGTH, (Integer) dimSlider.getValue());
     }//GEN-LAST:event_dimensionChangeAction

@@ -58,18 +58,23 @@ public abstract class ProbeDisplay implements Comparable
     protected boolean pointerLine = true;
     protected Position probesPosition = Position.RIGHT;
     protected int[] probeOffset = {30, 60};
-    protected float probeScale = 1;
+    protected float probeScale = .2f;
     protected int currentPosition = 0;
     protected boolean selected = false;
     protected int ixmin = 0, ixmax = 0, iymin = 0, iymax = 0;
-    
+    protected int screenX, screenY, screenW, screenH;
     protected String title = null;
+    protected float titleFontSize = .02f;
     
     public abstract void draw(J3DGraphics2D gr, LocalToWindow ltw, int width, int height, String title);
 
     public abstract void drawOnMargin(J3DGraphics2D gr, LocalToWindow ltw, 
                                       int width, int height, float scale, int index, 
                                       int ix, int iy, String title);
+    
+    public abstract void draw(J3DGraphics2D gr, LocalToWindow ltw, 
+                              int x, int y, int width, int height, 
+                              int fontSize, String title, int index);
 
     @Override
     public int compareTo(Object obj)
@@ -127,11 +132,25 @@ public abstract class ProbeDisplay implements Comparable
     public void setTitle(String title) {
         this.title = title;
     }
+
+    public float getTitleFontSize()
+    {
+        return titleFontSize;
+    }
+
+    public void setTitleFontSize(float titleFontSize)
+    {
+        this.titleFontSize = titleFontSize;
+    }
     
     public boolean isInside(int ix, int iy)
     {
-        selected = ixmin <= ix && ix <= ixmax && iymin <= iy && iy <= iymax;
+        selected = screenX <= ix && ix <= screenX + screenW && screenY - screenH <= iy && iy <= screenY;
         return selected;
+    }
+
+    public int[] getScreenHandle() {
+        return screenHandle;
     }
 
     public abstract void updateScreenCoords(LocalToWindow ltw);

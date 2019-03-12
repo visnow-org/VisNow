@@ -47,6 +47,7 @@ import java.awt.RenderingHints;
 import java.awt.Stroke;
 import java.awt.geom.GeneralPath;
 import java.util.Arrays;
+import java.util.Vector;
 import javax.media.j3d.J3DGraphics2D;
 import pl.edu.icm.jlargearrays.LargeArray;
 import pl.edu.icm.jscic.CellSet;
@@ -62,6 +63,7 @@ import pl.edu.icm.visnow.geometries.objects.Geometry2D;
 import static pl.edu.icm.visnow.lib.utils.graphing.GraphParams.ARGUMENT;
 import static pl.edu.icm.visnow.lib.utils.graphing.GraphParams.DATA;
 import static pl.edu.icm.visnow.lib.utils.graphing.GraphParams.TIME;
+import pl.edu.icm.visnow.lib.utils.probeInterfaces.NumericDisplay;
 import pl.edu.icm.visnow.lib.utils.sort.IndirectComparator;
 import pl.edu.icm.visnow.lib.utils.sort.IndirectSort;
 
@@ -696,26 +698,10 @@ public class GraphWorld  extends Geometry2D {
             return;
         float arg = params.vertical() ? v[1] : v[0];
         int index = java.util.Arrays.binarySearch(args, arg);
-        gr.setFont(new java.awt.Font(Font.DIALOG_INPUT, 0, fontHeight));
-        FontMetrics fm = gr.getFontMetrics();
-        int nameWidth = fm.stringWidth(params.getArgument());
-        for (int i = 0; i < values.length; i++) {
-            int w = fm.stringWidth(valueNames[i]);
-            if (w > nameWidth)
-                nameWidth = w;
-        }
-        nameWidth += 8;
-        int rectWidth = fm.stringWidth("000000.000") + nameWidth + 15;
-        int rectHeight = (values.length + 1) * (fontHeight + 4) + 4;
-        //compute position
-        int xPos = ix, yPos = iy;
+        Vector<String> names = new Vector<>(); 
+        Vector<float[]> vals = new Vector<>();
+        Vector<Color> colors = new Vector<>();
         int lMin, lMax;
-        if (yPos < rectHeight)
-            yPos += rectHeight;
-        if (xPos - nameWidth > 5)
-            xPos -=  nameWidth;
-        if (xPos + rectWidth > width)
-            xPos = width - rectWidth;
         if (params.vertical()) {
             lMin = origX;
             lMax = origX + graphWidth;
@@ -724,45 +710,34 @@ public class GraphWorld  extends Geometry2D {
             lMin = origY;
             lMax = origY - graphHeight;
         }
-        float[] colCmp = new float[3];
-        bgr.getRGBColorComponents(colCmp);
-        gr.setColor(new Color(colCmp[0], colCmp[1], colCmp[2], .5f + params.getBgrTransparency() / 2));
-        gr.fillRect(xPos, yPos - rectHeight, rectWidth, rectHeight);
-        gr.setColor(foregroundColor);
-        gr.drawRect(xPos, yPos - rectHeight, rectWidth, rectHeight);
-        
-        if (params.vertical()) 
-            gr.drawLine(lMin, iy, lMax, iy);
-        else
-            gr.drawLine(ix, lMin, ix, lMax);
-        int y = yPos - rectHeight + 3 + fontHeight;
-        gr.drawString(params.getArgument(), xPos + 3, y);
-        gr.drawString(String.format("%10.3f", arg), xPos + 6 + nameWidth, y);
-        y += fontHeight + 6;
+        names.add(params.getArgument());
+        vals.add(new float[]{arg});
+        colors.add(NumericDisplay.isDark(bgr) ? Color.LIGHT_GRAY : Color.DARK_GRAY);
         for (int i = 0; i < values.length; i++) {
-            gr.setColor(graphColors[i]);
-            gr.drawString(valueNames[i], xPos + 3, y);
-            if (index >= 0)    
-                gr.drawString(String.format("%10.3f", values[i][index]), 
-                              xPos + 6 + nameWidth, y);
-            else {
+            names.add(valueNames[i]);
+            colors.add(graphColors[i]);
+            if (index >= 0)
+                vals.add(new float[]{values[i][index]});
+            else{
                 int k = -(index + 1);
                 float t = 0;
                 if (k >= args.length - 1) 
                     k -= 1;
-                else if (k > 0) {
+                else if (k > 0) 
                     t = (arg - args[k - 1]) / (args[k] - args[k - 1]);
-                }
                 if (k == 0) 
-                    gr.drawString(String.format("%10.3f", values[i][k]), 
-                                  xPos + 6 + nameWidth, y);
+                    vals.add(new float[]{values[i][k]});
                 else
-                    gr.drawString(String.format("%10.3f", t * values[i][k] + (1 - t) * values[i][k - 1]), 
-                                  xPos + 6 + nameWidth, y);
+                    vals.add(new float[]{t * values[i][k] + (1 - t) * values[i][k - 1]});
             }  
-            y += fontHeight + 3;
         }
+        NumericDisplay.displayPointValues(gr, ix, iy,  names, vals, width, height, fontHeight,
+                                              bgr, params.getBgrTransparency(), colors);
         gr.setColor(foregroundColor);
+        if (params.vertical()) 
+            gr.drawLine(lMin, iy, lMax, iy);
+        else
+            gr.drawLine(ix, lMin, ix, lMax);
     }
 
     public void draw2D(J3DGraphics2D gr, LocalToWindow ltw, int width, int height, String title)

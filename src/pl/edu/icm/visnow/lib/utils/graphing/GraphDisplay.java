@@ -181,5 +181,10 @@ public class GraphDisplay extends ProbeDisplay
         return graph;
     }
 
+    @Override
+    public void draw(J3DGraphics2D gr, LocalToWindow ltw, int x, int y, int width, int height, int fontSize, String title, int index) {
+        throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
+    }
+
 }
     

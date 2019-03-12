@@ -77,7 +77,7 @@ import pl.edu.icm.visnow.lib.utils.field.MergeIrregularField;
 import pl.edu.icm.visnow.lib.utils.lineProbe.BasicLineProbe;
 import pl.edu.icm.visnow.lib.utils.graphing.GraphDisplay;
 import pl.edu.icm.visnow.lib.utils.graphing.MultiGraphs;
-import pl.edu.icm.visnow.lib.utils.lineProbe.IndexSlice1D;
+import pl.edu.icm.visnow.lib.utils.lineProbe.IndexProbe1D;
 import pl.edu.icm.visnow.lib.gui.FieldBasedUI.IndexSliceUI.IndexSliceParams;
 import pl.edu.icm.visnow.lib.types.VNRegularField;
 import pl.edu.icm.visnow.lib.utils.graphing.GraphParams;
@@ -111,7 +111,7 @@ public class LineProbe extends OutFieldVisualizationModule
     protected BasicLineProbe geometricProbe;
     protected InteractiveGlyph geometricProbeGlyph;
     
-    protected IndexSlice1D indexProbe;
+    protected IndexProbe1D indexProbe;
     protected OpenBranchGroup indexProbeGlyph;
     protected IndexSliceParams indexProbeParams;
     
@@ -190,8 +190,8 @@ public class LineProbe extends OutFieldVisualizationModule
         public void stateChanged(ChangeEvent e)
         {
             probeField = currentProbe.getSliceField();
-            if (currentProbe instanceof IndexSlice1D)
-                regularProbeField = ((IndexSlice1D)currentProbe).getRegularSliceField();
+            if (currentProbe instanceof IndexProbe1D)
+                regularProbeField = ((IndexProbe1D)currentProbe).getRegularSliceField();
             else
                 regularProbeField = null;
             probeReady = true;
@@ -448,7 +448,7 @@ public class LineProbe extends OutFieldVisualizationModule
                 validateParamsAndSetSmart(true);
                 
                 if (inField instanceof RegularField) {
-                    indexProbe = new IndexSlice1D();
+                    indexProbe = new IndexProbe1D();
                     indexProbe.setInData(inField, dataMappingParams);
                     indexProbe.addChangeListener(probeListener);
                     indexProbeGlyph = indexProbe.getGlyphGeometry();

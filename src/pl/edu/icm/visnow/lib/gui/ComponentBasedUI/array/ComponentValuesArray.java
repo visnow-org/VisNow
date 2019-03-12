@@ -204,7 +204,7 @@ public class ComponentValuesArray extends ComponentFeature
             return;
         if (oldComponentNameInvalid)
             reset();
-        switch (policy)
+        switch (preferredExtentChangeBehavior)
         {
         case ALWAYS_RESET:
             reset();

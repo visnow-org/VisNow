@@ -92,7 +92,8 @@ public class PropertiesEditorPanel extends javax.swing.JPanel
         startupViewer3DCB.setSelected(VisNow.get().getMainConfig().isStartupViewer3D());
         startupFieldViewer3DCB.setSelected(VisNow.get().getMainConfig().isStartupFieldViewer3D());
         startupOrthoViewer3DCB.setSelected(VisNow.get().getMainConfig().isStartupOrthoViewer3D());
-
+        autoconnectOrthoViewer3DCB.setEnabled(startupOrthoViewer3DCB.isSelected());
+        
         defAppDirTF.setText(VisNow.get().getMainConfig().getDefaultApplicationsPath());
         String tmp = VisNow.get().getMainConfig().getUsableApplicationsPathType();
         if (tmp.equalsIgnoreCase("last")) {
@@ -158,20 +159,9 @@ public class PropertiesEditorPanel extends javax.swing.JPanel
         buttonGroup2 = new javax.swing.ButtonGroup();
         mainWindowSizeBG = new javax.swing.ButtonGroup();
         viewer3DWindowSizeBG = new javax.swing.ButtonGroup();
-        jLabel1 = new javax.swing.JLabel();
         hardwarePerformancePanel = new javax.swing.JPanel();
         performanceSlider = new javax.swing.JSlider();
         jLabel6 = new javax.swing.JLabel();
-        multithreadingAndExceptionPanel = new javax.swing.JPanel();
-        multithreadingPanel = new javax.swing.JPanel();
-        allThreadsRB = new javax.swing.JRadioButton();
-        limitedThreadsRB = new javax.swing.JRadioButton();
-        threadsSP = new javax.swing.JSpinner();
-        exceptionsPanel = new javax.swing.JPanel();
-        jLabel7 = new javax.swing.JLabel();
-        jLabel8 = new javax.swing.JLabel();
-        nanCombo = new pl.edu.icm.visnow.gui.widgets.SteppedComboBox();
-        infCombo = new pl.edu.icm.visnow.gui.widgets.SteppedComboBox();
         windowSizePanel = new javax.swing.JPanel();
         mainWindowSizePanel = new javax.swing.JPanel();
         jLabel11 = new javax.swing.JLabel();
@@ -190,18 +180,14 @@ public class PropertiesEditorPanel extends javax.swing.JPanel
         autoconnectViewerCB = new javax.swing.JCheckBox();
         autoconnectOrthoViewer3DCB = new javax.swing.JCheckBox();
         fileChoosersPanel = new javax.swing.JPanel();
-        jPanel7 = new javax.swing.JPanel();
         jLabel3 = new javax.swing.JLabel();
         defAppDirTF = new javax.swing.JTextField();
         defAppDirBB = new javax.swing.JButton();
-        jPanel8 = new javax.swing.JPanel();
         jLabel5 = new javax.swing.JLabel();
         useAppDirCB = new javax.swing.JComboBox();
-        jPanel4 = new javax.swing.JPanel();
         jLabel2 = new javax.swing.JLabel();
         defDatDirTF = new javax.swing.JTextField();
         defDatDirBB = new javax.swing.JButton();
-        jPanel6 = new javax.swing.JPanel();
         jLabel4 = new javax.swing.JLabel();
         useDatDirCB = new javax.swing.JComboBox();
         unitPanel = new javax.swing.JPanel();
@@ -209,21 +195,22 @@ public class PropertiesEditorPanel extends javax.swing.JPanel
         timeUnitCombo = new javax.swing.JComboBox();
         velocityUnitCombo = new javax.swing.JComboBox();
         colormapPanel = new javax.swing.JPanel();
-        jLabel9 = new javax.swing.JLabel();
         colorMapCombo = new javax.swing.JComboBox();
         renderingPanel = new javax.swing.JPanel();
         jLabel10 = new javax.swing.JLabel();
         surfaceOffsetTF = new javax.swing.JTextField();
-        filler = new javax.swing.Box.Filler(new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 32767));
+        outlineBox = new javax.swing.JCheckBox();
+        multithreadingPanel = new javax.swing.JPanel();
+        allThreadsRB = new javax.swing.JRadioButton();
+        limitedThreadsRB = new javax.swing.JRadioButton();
+        threadsSP = new javax.swing.JSpinner();
+        exceptionsPanel = new javax.swing.JPanel();
+        jLabel7 = new javax.swing.JLabel();
+        jLabel8 = new javax.swing.JLabel();
+        nanCombo = new pl.edu.icm.visnow.gui.widgets.SteppedComboBox();
+        infCombo = new pl.edu.icm.visnow.gui.widgets.SteppedComboBox();
 
         setLayout(new java.awt.GridBagLayout());
-
-        jLabel1.setText("VisNow properties");
-        jLabel1.setName("jLabel1"); // NOI18N
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.anchor = java.awt.GridBagConstraints.FIRST_LINE_START;
-        gridBagConstraints.insets = new java.awt.Insets(10, 10, 10, 10);
-        add(jLabel1, gridBagConstraints);
 
         hardwarePerformancePanel.setBorder(javax.swing.BorderFactory.createTitledBorder("Hardware performance"));
         hardwarePerformancePanel.setName("hardwarePerformancePanel"); // NOI18N
@@ -234,7 +221,7 @@ public class PropertiesEditorPanel extends javax.swing.JPanel
         performanceSlider.setMaximum(4);
         performanceSlider.setMinorTickSpacing(1);
         performanceSlider.setPaintLabels(true);
-        performanceSlider.setToolTipText("<html>this slider controls continuous update<p>of data mapping (colors, transparency etc.<lp>for low end machines only small objects will be continuously updated<p>to avoid annoying sliders' behavior</html>"); // NOI18N
+        performanceSlider.setToolTipText("<html>for low end machines only small objects will be continuously updated<p>to avoid annoying sliders' behavior</html>"); // NOI18N
         performanceSlider.setValue(1);
         performanceSlider.setName("performanceSlider"); // NOI18N
         gridBagConstraints = new java.awt.GridBagConstraints();
@@ -242,10 +229,12 @@ public class PropertiesEditorPanel extends javax.swing.JPanel
         gridBagConstraints.weightx = 1.0;
         hardwarePerformancePanel.add(performanceSlider, gridBagConstraints);
 
-        jLabel6.setFont(new java.awt.Font("Dialog", 0, 10)); // NOI18N
-        jLabel6.setText("<html>This slider controls continuous update of data mapping (colors, transparency etc.)<br/>\nFor low end machines only small objects will be continuously updated<br/>to avoid annoying sliders' behavior</html>");
+        jLabel6.setFont(new java.awt.Font("Dialog", 0, 14)); // NOI18N
+        jLabel6.setText("<html>This slider controls continuous update <p>of data mapping (colors, transparency etc.)</html>");
         jLabel6.setName("jLabel6"); // NOI18N
         gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 1;
         gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
         gridBagConstraints.weightx = 1.0;
         hardwarePerformancePanel.add(jLabel6, gridBagConstraints);
@@ -255,140 +244,6 @@ public class PropertiesEditorPanel extends javax.swing.JPanel
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         gridBagConstraints.weightx = 1.0;
         add(hardwarePerformancePanel, gridBagConstraints);
-
-        multithreadingAndExceptionPanel.setName("multithreadingAndExceptionPanel"); // NOI18N
-        multithreadingAndExceptionPanel.setLayout(new java.awt.GridBagLayout());
-
-        multithreadingPanel.setBorder(javax.swing.BorderFactory.createTitledBorder("Multithreading"));
-        multithreadingPanel.setName("multithreadingPanel"); // NOI18N
-        multithreadingPanel.setLayout(new java.awt.GridBagLayout());
-
-        buttonGroup1.add(allThreadsRB);
-        allThreadsRB.setSelected(true);
-        allThreadsRB.setText("Use all available CPU cores");
-        allThreadsRB.setName("allThreadsRB"); // NOI18N
-        allThreadsRB.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
-                allThreadsRBActionPerformed(evt);
-            }
-        });
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridwidth = 2;
-        gridBagConstraints.anchor = java.awt.GridBagConstraints.FIRST_LINE_START;
-        gridBagConstraints.weightx = 1.0;
-        multithreadingPanel.add(allThreadsRB, gridBagConstraints);
-
-        buttonGroup1.add(limitedThreadsRB);
-        limitedThreadsRB.setText("Limit number of CPU cores to:");
-        limitedThreadsRB.setName("limitedThreadsRB"); // NOI18N
-        limitedThreadsRB.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
-                limitedThreadsRBActionPerformed(evt);
-            }
-        });
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 1;
-        gridBagConstraints.anchor = java.awt.GridBagConstraints.FIRST_LINE_START;
-        gridBagConstraints.weighty = 1.0;
-        multithreadingPanel.add(limitedThreadsRB, gridBagConstraints);
-
-        threadsSP.setEnabled(false);
-        threadsSP.setMinimumSize(new java.awt.Dimension(48, 20));
-        threadsSP.setName("threadsSP"); // NOI18N
-        threadsSP.setPreferredSize(new java.awt.Dimension(48, 20));
-        threadsSP.setValue(Runtime.getRuntime().availableProcessors());
-        threadsSP.addChangeListener(new javax.swing.event.ChangeListener()
-        {
-            public void stateChanged(javax.swing.event.ChangeEvent evt)
-            {
-                threadsSPStateChanged(evt);
-            }
-        });
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 1;
-        gridBagConstraints.gridy = 1;
-        gridBagConstraints.anchor = java.awt.GridBagConstraints.FIRST_LINE_START;
-        gridBagConstraints.weightx = 1.0;
-        gridBagConstraints.weighty = 1.0;
-        gridBagConstraints.insets = new java.awt.Insets(2, 5, 0, 0);
-        multithreadingPanel.add(threadsSP, gridBagConstraints);
-
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 2;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        gridBagConstraints.weightx = 1.0;
-        multithreadingAndExceptionPanel.add(multithreadingPanel, gridBagConstraints);
-
-        exceptionsPanel.setBorder(javax.swing.BorderFactory.createTitledBorder("Action on exceptional values"));
-        exceptionsPanel.setName("exceptionsPanel"); // NOI18N
-        exceptionsPanel.setLayout(new java.awt.GridBagLayout());
-
-        jLabel7.setText("On NaN");
-        jLabel7.setName("jLabel7"); // NOI18N
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        exceptionsPanel.add(jLabel7, gridBagConstraints);
-
-        jLabel8.setText("On Infinity ");
-        jLabel8.setName("jLabel8"); // NOI18N
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 1;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        exceptionsPanel.add(jLabel8, gridBagConstraints);
-
-        nanCombo.setModel(new javax.swing.DefaultComboBoxModel(new String[] { "set 0", "set number min", "set number max", "set data min", "set data max", "throw exception" }));
-        nanCombo.setMinimumSize(new java.awt.Dimension(100, 24));
-        nanCombo.setName("nanCombo"); // NOI18N
-        nanCombo.setPreferredSize(new java.awt.Dimension(100, 24));
-        nanCombo.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
-                nanComboActionPerformed(evt);
-            }
-        });
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        gridBagConstraints.weightx = 1.0;
-        exceptionsPanel.add(nanCombo, gridBagConstraints);
-
-        infCombo.setModel(new javax.swing.DefaultComboBoxModel(new String[] { "set 0", "set number extreme", "set data extreme", "throw exception" }));
-        infCombo.setMinimumSize(new java.awt.Dimension(100, 24));
-        infCombo.setName("infCombo"); // NOI18N
-        infCombo.setPreferredSize(new java.awt.Dimension(100, 24));
-        infCombo.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
-                infComboActionPerformed(evt);
-            }
-        });
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 1;
-        gridBagConstraints.gridy = 1;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        gridBagConstraints.weightx = 1.0;
-        exceptionsPanel.add(infCombo, gridBagConstraints);
-
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 1;
-        gridBagConstraints.gridy = 2;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        gridBagConstraints.weightx = 1.0;
-        multithreadingAndExceptionPanel.add(exceptionsPanel, gridBagConstraints);
-
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        gridBagConstraints.weightx = 1.0;
-        add(multithreadingAndExceptionPanel, gridBagConstraints);
 
         windowSizePanel.setBorder(javax.swing.BorderFactory.createTitledBorder("Window position on startup"));
         windowSizePanel.setName("windowSizePanel"); // NOI18N
@@ -455,7 +310,8 @@ public class PropertiesEditorPanel extends javax.swing.JPanel
         windowSizePanel.add(viewer3DWindowSizePanel, gridBagConstraints);
 
         gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridx = 1;
+        gridBagConstraints.gridy = 1;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         gridBagConstraints.weightx = 1.0;
         add(windowSizePanel, gridBagConstraints);
@@ -467,25 +323,54 @@ public class PropertiesEditorPanel extends javax.swing.JPanel
         startupViewer2DCB.setText("Viewer 2D");
         startupViewer2DCB.setToolTipText("Initialize Viewer 2D module at VisNow startup");
         startupViewer2DCB.setName("startupViewer2DCB"); // NOI18N
+        startupViewer2DCB.addActionListener(new java.awt.event.ActionListener()
+        {
+            public void actionPerformed(java.awt.event.ActionEvent evt)
+            {
+                startupViewer2DCBActionPerformed(evt);
+            }
+        });
         viewerDefaultPanel.add(startupViewer2DCB);
 
         startupViewer3DCB.setText("Viewer 3D");
         startupViewer3DCB.setToolTipText("Initialize Viewer 3D module at VisNow startup");
         startupViewer3DCB.setName("startupViewer3DCB"); // NOI18N
+        startupViewer3DCB.addActionListener(new java.awt.event.ActionListener()
+        {
+            public void actionPerformed(java.awt.event.ActionEvent evt)
+            {
+                startupViewer3DCBActionPerformed(evt);
+            }
+        });
         viewerDefaultPanel.add(startupViewer3DCB);
 
         startupFieldViewer3DCB.setText("Field Viewer 3D");
         startupFieldViewer3DCB.setToolTipText("Initialize Field Viewer 3D module at VisNow startup");
         startupFieldViewer3DCB.setName("startupFieldViewer3DCB"); // NOI18N
+        startupFieldViewer3DCB.addActionListener(new java.awt.event.ActionListener()
+        {
+            public void actionPerformed(java.awt.event.ActionEvent evt)
+            {
+                startupFieldViewer3DCBActionPerformed(evt);
+            }
+        });
         viewerDefaultPanel.add(startupFieldViewer3DCB);
 
         startupOrthoViewer3DCB.setText("Orthoviewer 3D");
         startupOrthoViewer3DCB.setName("startupOrthoViewer3DCB"); // NOI18N
+        startupOrthoViewer3DCB.addActionListener(new java.awt.event.ActionListener()
+        {
+            public void actionPerformed(java.awt.event.ActionEvent evt)
+            {
+                startupOrthoViewer3DCBActionPerformed(evt);
+            }
+        });
         viewerDefaultPanel.add(startupOrthoViewer3DCB);
 
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        gridBagConstraints.gridy = 1;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
         gridBagConstraints.weightx = 1.0;
         add(viewerDefaultPanel, gridBagConstraints);
 
@@ -506,6 +391,8 @@ public class PropertiesEditorPanel extends javax.swing.JPanel
 
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 2;
+        gridBagConstraints.gridwidth = 2;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         gridBagConstraints.weightx = 1.0;
         add(viewerAutoConnectPanel, gridBagConstraints);
@@ -514,27 +401,26 @@ public class PropertiesEditorPanel extends javax.swing.JPanel
         fileChoosersPanel.setName("fileChoosersPanel"); // NOI18N
         fileChoosersPanel.setLayout(new java.awt.GridBagLayout());
 
-        jPanel7.setName("jPanel7"); // NOI18N
-        jPanel7.setLayout(new java.awt.GridBagLayout());
-
         jLabel3.setText("Default application directory:");
         jLabel3.setName("jLabel3"); // NOI18N
         gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 0;
         gridBagConstraints.gridwidth = 2;
         gridBagConstraints.anchor = java.awt.GridBagConstraints.FIRST_LINE_START;
         gridBagConstraints.insets = new java.awt.Insets(5, 10, 0, 0);
-        jPanel7.add(jLabel3, gridBagConstraints);
+        fileChoosersPanel.add(jLabel3, gridBagConstraints);
 
         defAppDirTF.setName("defAppDirTF"); // NOI18N
         gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 2;
-        gridBagConstraints.gridy = 0;
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 1;
         gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
-        gridBagConstraints.anchor = java.awt.GridBagConstraints.FIRST_LINE_START;
+        gridBagConstraints.anchor = java.awt.GridBagConstraints.LINE_START;
         gridBagConstraints.weightx = 1.0;
         gridBagConstraints.weighty = 1.0;
-        gridBagConstraints.insets = new java.awt.Insets(3, 15, 0, 0);
-        jPanel7.add(defAppDirTF, gridBagConstraints);
+        gridBagConstraints.insets = new java.awt.Insets(3, 3, 0, 0);
+        fileChoosersPanel.add(defAppDirTF, gridBagConstraints);
 
         defAppDirBB.setText("Browse...");
         defAppDirBB.setName("defAppDirBB"); // NOI18N
@@ -546,68 +432,53 @@ public class PropertiesEditorPanel extends javax.swing.JPanel
             }
         });
         gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 3;
-        gridBagConstraints.gridy = 0;
+        gridBagConstraints.gridx = 1;
+        gridBagConstraints.gridy = 1;
         gridBagConstraints.anchor = java.awt.GridBagConstraints.FIRST_LINE_START;
         gridBagConstraints.insets = new java.awt.Insets(2, 5, 0, 5);
-        jPanel7.add(defAppDirBB, gridBagConstraints);
-
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        gridBagConstraints.weightx = 1.0;
-        fileChoosersPanel.add(jPanel7, gridBagConstraints);
-
-        jPanel8.setName("jPanel8"); // NOI18N
-        jPanel8.setLayout(new java.awt.GridBagLayout());
+        fileChoosersPanel.add(defAppDirBB, gridBagConstraints);
 
         jLabel5.setText("Start application file chooser in:");
         jLabel5.setName("jLabel5"); // NOI18N
         gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 2;
         gridBagConstraints.anchor = java.awt.GridBagConstraints.FIRST_LINE_START;
         gridBagConstraints.insets = new java.awt.Insets(5, 10, 0, 0);
-        jPanel8.add(jLabel5, gridBagConstraints);
+        fileChoosersPanel.add(jLabel5, gridBagConstraints);
 
         useAppDirCB.setModel(new javax.swing.DefaultComboBoxModel(new String[] { "default", "last", "home" }));
         useAppDirCB.setName("useAppDirCB"); // NOI18N
         useAppDirCB.setPreferredSize(new java.awt.Dimension(100, 24));
         gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 1;
+        gridBagConstraints.gridy = 2;
         gridBagConstraints.anchor = java.awt.GridBagConstraints.FIRST_LINE_START;
         gridBagConstraints.weightx = 1.0;
         gridBagConstraints.weighty = 1.0;
         gridBagConstraints.insets = new java.awt.Insets(0, 5, 0, 5);
-        jPanel8.add(useAppDirCB, gridBagConstraints);
-
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 1;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        gridBagConstraints.anchor = java.awt.GridBagConstraints.FIRST_LINE_START;
-        gridBagConstraints.weightx = 1.0;
-        gridBagConstraints.weighty = 1.0;
-        gridBagConstraints.insets = new java.awt.Insets(5, 0, 0, 0);
-        fileChoosersPanel.add(jPanel8, gridBagConstraints);
-
-        jPanel4.setName("jPanel4"); // NOI18N
-        jPanel4.setLayout(new java.awt.GridBagLayout());
+        fileChoosersPanel.add(useAppDirCB, gridBagConstraints);
 
         jLabel2.setText("Default data directory:");
         jLabel2.setName("jLabel2"); // NOI18N
         gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 3;
         gridBagConstraints.gridwidth = 2;
         gridBagConstraints.anchor = java.awt.GridBagConstraints.FIRST_LINE_START;
         gridBagConstraints.insets = new java.awt.Insets(5, 10, 0, 0);
-        jPanel4.add(jLabel2, gridBagConstraints);
+        fileChoosersPanel.add(jLabel2, gridBagConstraints);
 
         defDatDirTF.setName("defDatDirTF"); // NOI18N
         gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 2;
-        gridBagConstraints.gridy = 0;
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 4;
         gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
         gridBagConstraints.anchor = java.awt.GridBagConstraints.FIRST_LINE_START;
         gridBagConstraints.weightx = 1.0;
         gridBagConstraints.weighty = 1.0;
-        gridBagConstraints.insets = new java.awt.Insets(3, 15, 0, 0);
-        jPanel4.add(defDatDirTF, gridBagConstraints);
+        gridBagConstraints.insets = new java.awt.Insets(0, 5, 0, 0);
+        fileChoosersPanel.add(defDatDirTF, gridBagConstraints);
 
         defDatDirBB.setText("Browse...");
         defDatDirBB.setName("defDatDirBB"); // NOI18N
@@ -619,56 +490,44 @@ public class PropertiesEditorPanel extends javax.swing.JPanel
             }
         });
         gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 3;
-        gridBagConstraints.gridy = 0;
+        gridBagConstraints.gridx = 1;
+        gridBagConstraints.gridy = 4;
         gridBagConstraints.anchor = java.awt.GridBagConstraints.FIRST_LINE_START;
         gridBagConstraints.insets = new java.awt.Insets(2, 5, 0, 5);
-        jPanel4.add(defDatDirBB, gridBagConstraints);
-
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 2;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        gridBagConstraints.weightx = 1.0;
-        fileChoosersPanel.add(jPanel4, gridBagConstraints);
-
-        jPanel6.setName("jPanel6"); // NOI18N
-        jPanel6.setLayout(new java.awt.GridBagLayout());
+        fileChoosersPanel.add(defDatDirBB, gridBagConstraints);
 
         jLabel4.setText("Start data file chooser in:");
         jLabel4.setName("jLabel4"); // NOI18N
         gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 5;
         gridBagConstraints.anchor = java.awt.GridBagConstraints.FIRST_LINE_START;
         gridBagConstraints.insets = new java.awt.Insets(5, 10, 0, 0);
-        jPanel6.add(jLabel4, gridBagConstraints);
+        fileChoosersPanel.add(jLabel4, gridBagConstraints);
 
         useDatDirCB.setModel(new javax.swing.DefaultComboBoxModel(new String[] { "default", "last", "home" }));
         useDatDirCB.setName("useDatDirCB"); // NOI18N
         gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 1;
+        gridBagConstraints.gridy = 5;
         gridBagConstraints.anchor = java.awt.GridBagConstraints.FIRST_LINE_START;
         gridBagConstraints.weightx = 1.0;
         gridBagConstraints.weighty = 1.0;
         gridBagConstraints.insets = new java.awt.Insets(0, 5, 0, 5);
-        jPanel6.add(useDatDirCB, gridBagConstraints);
+        fileChoosersPanel.add(useDatDirCB, gridBagConstraints);
 
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
         gridBagConstraints.gridy = 3;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        gridBagConstraints.anchor = java.awt.GridBagConstraints.FIRST_LINE_START;
-        gridBagConstraints.weightx = 1.0;
-        gridBagConstraints.weighty = 1.0;
-        gridBagConstraints.insets = new java.awt.Insets(5, 0, 0, 0);
-        fileChoosersPanel.add(jPanel6, gridBagConstraints);
-
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridheight = 2;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         gridBagConstraints.weightx = 1.0;
         add(fileChoosersPanel, gridBagConstraints);
 
         unitPanel.setBorder(javax.swing.BorderFactory.createTitledBorder("Preferred units"));
+        unitPanel.setMinimumSize(new java.awt.Dimension(373, 67));
         unitPanel.setName("unitPanel"); // NOI18N
+        unitPanel.setPreferredSize(new java.awt.Dimension(373, 67));
         unitPanel.setLayout(new java.awt.GridLayout(1, 0));
 
         lengthUnitCombo.setModel(new javax.swing.DefaultComboBoxModel(new String[] { "millimeter", "centimeter", "meter", "kilometer", " " }));
@@ -690,8 +549,9 @@ public class PropertiesEditorPanel extends javax.swing.JPanel
         unitPanel.add(velocityUnitCombo);
 
         gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        gridBagConstraints.gridx = 1;
+        gridBagConstraints.gridy = 3;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
         gridBagConstraints.weightx = 1.0;
         add(unitPanel, gridBagConstraints);
 
@@ -699,16 +559,10 @@ public class PropertiesEditorPanel extends javax.swing.JPanel
         colormapPanel.setName("colormapPanel"); // NOI18N
         colormapPanel.setLayout(new java.awt.GridBagLayout());
 
-        jLabel9.setText("Preferred colormap:");
-        jLabel9.setName("jLabel9"); // NOI18N
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.anchor = java.awt.GridBagConstraints.EAST;
-        gridBagConstraints.weightx = 1.0;
-        gridBagConstraints.insets = new java.awt.Insets(0, 0, 0, 8);
-        colormapPanel.add(jLabel9, gridBagConstraints);
-
         colorMapCombo.setModel(new javax.swing.DefaultComboBoxModel(new String[] { "Item 1", "Item 2", "Item 3", "Item 4" }));
+        colorMapCombo.setMinimumSize(new java.awt.Dimension(75, 35));
         colorMapCombo.setName("colorMapCombo"); // NOI18N
+        colorMapCombo.setPreferredSize(new java.awt.Dimension(75, 35));
         colorMapCombo.addItemListener(new java.awt.event.ItemListener()
         {
             public void itemStateChanged(java.awt.event.ItemEvent evt)
@@ -717,13 +571,16 @@ public class PropertiesEditorPanel extends javax.swing.JPanel
             }
         });
         gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 1;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         gridBagConstraints.weightx = 1.0;
         colormapPanel.add(colorMapCombo, gridBagConstraints);
 
         gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        gridBagConstraints.gridx = 1;
+        gridBagConstraints.gridy = 5;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
         gridBagConstraints.weightx = 1.0;
         add(colormapPanel, gridBagConstraints);
 
@@ -731,17 +588,20 @@ public class PropertiesEditorPanel extends javax.swing.JPanel
         renderingPanel.setName("renderingPanel"); // NOI18N
         renderingPanel.setLayout(new java.awt.GridBagLayout());
 
-        jLabel10.setText("Surface offset:");
+        jLabel10.setText("<html>Surface <p>offset:</html>");
+        jLabel10.setMinimumSize(new java.awt.Dimension(50, 30));
         jLabel10.setName("jLabel10"); // NOI18N
+        jLabel10.setPreferredSize(new java.awt.Dimension(50, 30));
+        jLabel10.setRequestFocusEnabled(false);
         gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.anchor = java.awt.GridBagConstraints.EAST;
+        gridBagConstraints.anchor = java.awt.GridBagConstraints.WEST;
         gridBagConstraints.weightx = 1.0;
         gridBagConstraints.insets = new java.awt.Insets(0, 0, 0, 8);
         renderingPanel.add(jLabel10, gridBagConstraints);
 
-        surfaceOffsetTF.setMinimumSize(new java.awt.Dimension(50, 19));
+        surfaceOffsetTF.setMinimumSize(new java.awt.Dimension(80, 19));
         surfaceOffsetTF.setName("surfaceOffsetTF"); // NOI18N
-        surfaceOffsetTF.setPreferredSize(new java.awt.Dimension(50, 19));
+        surfaceOffsetTF.setPreferredSize(new java.awt.Dimension(80, 19));
         surfaceOffsetTF.addFocusListener(new java.awt.event.FocusAdapter()
         {
             public void focusLost(java.awt.event.FocusEvent evt)
@@ -756,19 +616,148 @@ public class PropertiesEditorPanel extends javax.swing.JPanel
                 surfaceOffsetTFActionPerformed(evt);
             }
         });
-        renderingPanel.add(surfaceOffsetTF, new java.awt.GridBagConstraints());
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.weightx = 0.7;
+        gridBagConstraints.insets = new java.awt.Insets(0, 0, 0, 30);
+        renderingPanel.add(surfaceOffsetTF, gridBagConstraints);
+
+        outlineBox.setText("<html>render 3D irregular<p>fields by outline</html>"); // NOI18N
+        outlineBox.setName("outlineBox"); // NOI18N
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.weightx = 0.7;
+        renderingPanel.add(outlineBox, gridBagConstraints);
 
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        gridBagConstraints.gridy = 5;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
         gridBagConstraints.weightx = 1.0;
         add(renderingPanel, gridBagConstraints);
 
-        filler.setName("filler"); // NOI18N
+        multithreadingPanel.setBorder(javax.swing.BorderFactory.createTitledBorder("Multithreading"));
+        multithreadingPanel.setName("multithreadingPanel"); // NOI18N
+        multithreadingPanel.setLayout(new java.awt.GridBagLayout());
+
+        buttonGroup1.add(allThreadsRB);
+        allThreadsRB.setSelected(true);
+        allThreadsRB.setText("Use all available CPU cores");
+        allThreadsRB.setName("allThreadsRB"); // NOI18N
+        allThreadsRB.addActionListener(new java.awt.event.ActionListener()
+        {
+            public void actionPerformed(java.awt.event.ActionEvent evt)
+            {
+                allThreadsRBActionPerformed(evt);
+            }
+        });
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridwidth = 2;
+        gridBagConstraints.anchor = java.awt.GridBagConstraints.FIRST_LINE_START;
+        gridBagConstraints.weightx = 1.0;
+        multithreadingPanel.add(allThreadsRB, gridBagConstraints);
+
+        buttonGroup1.add(limitedThreadsRB);
+        limitedThreadsRB.setText("Limit number of CPU cores to:");
+        limitedThreadsRB.setName("limitedThreadsRB"); // NOI18N
+        limitedThreadsRB.addActionListener(new java.awt.event.ActionListener()
+        {
+            public void actionPerformed(java.awt.event.ActionEvent evt)
+            {
+                limitedThreadsRBActionPerformed(evt);
+            }
+        });
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 1;
+        gridBagConstraints.anchor = java.awt.GridBagConstraints.FIRST_LINE_START;
         gridBagConstraints.weighty = 1.0;
-        add(filler, gridBagConstraints);
+        multithreadingPanel.add(limitedThreadsRB, gridBagConstraints);
+
+        threadsSP.setEnabled(false);
+        threadsSP.setMinimumSize(new java.awt.Dimension(48, 20));
+        threadsSP.setName("threadsSP"); // NOI18N
+        threadsSP.setPreferredSize(new java.awt.Dimension(48, 20));
+        threadsSP.setValue(Runtime.getRuntime().availableProcessors());
+        threadsSP.addChangeListener(new javax.swing.event.ChangeListener()
+        {
+            public void stateChanged(javax.swing.event.ChangeEvent evt)
+            {
+                threadsSPStateChanged(evt);
+            }
+        });
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 1;
+        gridBagConstraints.gridy = 1;
+        gridBagConstraints.anchor = java.awt.GridBagConstraints.FIRST_LINE_START;
+        gridBagConstraints.weightx = 1.0;
+        gridBagConstraints.weighty = 1.0;
+        gridBagConstraints.insets = new java.awt.Insets(2, 5, 0, 0);
+        multithreadingPanel.add(threadsSP, gridBagConstraints);
+
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 1;
+        gridBagConstraints.gridy = 0;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
+        gridBagConstraints.weightx = 1.0;
+        add(multithreadingPanel, gridBagConstraints);
+
+        exceptionsPanel.setBorder(javax.swing.BorderFactory.createTitledBorder("Action on exceptional values"));
+        exceptionsPanel.setName("exceptionsPanel"); // NOI18N
+        exceptionsPanel.setLayout(new java.awt.GridBagLayout());
+
+        jLabel7.setText("On NaN");
+        jLabel7.setName("jLabel7"); // NOI18N
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
+        exceptionsPanel.add(jLabel7, gridBagConstraints);
+
+        jLabel8.setText("On Infinity ");
+        jLabel8.setName("jLabel8"); // NOI18N
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 1;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
+        exceptionsPanel.add(jLabel8, gridBagConstraints);
+
+        nanCombo.setModel(new javax.swing.DefaultComboBoxModel(new String[] { "set 0", "set number min", "set number max", "set data min", "set data max", "throw exception" }));
+        nanCombo.setMinimumSize(new java.awt.Dimension(100, 34));
+        nanCombo.setName("nanCombo"); // NOI18N
+        nanCombo.setPreferredSize(new java.awt.Dimension(100, 34));
+        nanCombo.addActionListener(new java.awt.event.ActionListener()
+        {
+            public void actionPerformed(java.awt.event.ActionEvent evt)
+            {
+                nanComboActionPerformed(evt);
+            }
+        });
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
+        gridBagConstraints.weightx = 1.0;
+        exceptionsPanel.add(nanCombo, gridBagConstraints);
+
+        infCombo.setModel(new javax.swing.DefaultComboBoxModel(new String[] { "set 0", "set number extreme", "set data extreme", "throw exception" }));
+        infCombo.setMinimumSize(new java.awt.Dimension(100, 34));
+        infCombo.setName("infCombo"); // NOI18N
+        infCombo.setPreferredSize(new java.awt.Dimension(100, 34));
+        infCombo.addActionListener(new java.awt.event.ActionListener()
+        {
+            public void actionPerformed(java.awt.event.ActionEvent evt)
+            {
+                infComboActionPerformed(evt);
+            }
+        });
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 1;
+        gridBagConstraints.gridy = 1;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
+        gridBagConstraints.weightx = 1.0;
+        exceptionsPanel.add(infCombo, gridBagConstraints);
+
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 1;
+        gridBagConstraints.gridy = 4;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
+        gridBagConstraints.weightx = 1.0;
+        add(exceptionsPanel, gridBagConstraints);
     }// </editor-fold>//GEN-END:initComponents
 
     private void defAppDirBBActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_defAppDirBBActionPerformed
@@ -839,6 +828,26 @@ public class PropertiesEditorPanel extends javax.swing.JPanel
         surfaceOffsetTFActionPerformed(null);
     }//GEN-LAST:event_surfaceOffsetTFFocusLost
 
+    private void startupOrthoViewer3DCBActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_startupOrthoViewer3DCBActionPerformed
+    {//GEN-HEADEREND:event_startupOrthoViewer3DCBActionPerformed
+        autoconnectOrthoViewer3DCB.setEnabled(startupOrthoViewer3DCB.isSelected());
+    }//GEN-LAST:event_startupOrthoViewer3DCBActionPerformed
+
+    private void startupViewer3DCBActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_startupViewer3DCBActionPerformed
+    {//GEN-HEADEREND:event_startupViewer3DCBActionPerformed
+        autoconnectOrthoViewer3DCB.setEnabled(startupOrthoViewer3DCB.isSelected());
+    }//GEN-LAST:event_startupViewer3DCBActionPerformed
+
+    private void startupViewer2DCBActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_startupViewer2DCBActionPerformed
+    {//GEN-HEADEREND:event_startupViewer2DCBActionPerformed
+        autoconnectOrthoViewer3DCB.setEnabled(startupOrthoViewer3DCB.isSelected());
+    }//GEN-LAST:event_startupViewer2DCBActionPerformed
+
+    private void startupFieldViewer3DCBActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_startupFieldViewer3DCBActionPerformed
+    {//GEN-HEADEREND:event_startupFieldViewer3DCBActionPerformed
+        autoconnectOrthoViewer3DCB.setEnabled(startupOrthoViewer3DCB.isSelected());
+    }//GEN-LAST:event_startupFieldViewer3DCBActionPerformed
+
     private String getMainWindowBounds()
     {
         Rectangle bounds = VisNow.get().getMainWindow().getBounds();
@@ -873,10 +882,8 @@ public class PropertiesEditorPanel extends javax.swing.JPanel
     private javax.swing.JTextField defDatDirTF;
     private javax.swing.JPanel exceptionsPanel;
     private javax.swing.JPanel fileChoosersPanel;
-    private javax.swing.Box.Filler filler;
     private javax.swing.JPanel hardwarePerformancePanel;
     private pl.edu.icm.visnow.gui.widgets.SteppedComboBox infCombo;
-    private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel10;
     private javax.swing.JLabel jLabel11;
     private javax.swing.JLabel jLabel12;
@@ -887,20 +894,15 @@ public class PropertiesEditorPanel extends javax.swing.JPanel
     private javax.swing.JLabel jLabel6;
     private javax.swing.JLabel jLabel7;
     private javax.swing.JLabel jLabel8;
-    private javax.swing.JLabel jLabel9;
-    private javax.swing.JPanel jPanel4;
-    private javax.swing.JPanel jPanel6;
-    private javax.swing.JPanel jPanel7;
-    private javax.swing.JPanel jPanel8;
     private javax.swing.JComboBox lengthUnitCombo;
     private javax.swing.JRadioButton limitedThreadsRB;
     private javax.swing.JToggleButton mainWindowAutoButton;
     private javax.swing.JToggleButton mainWindowCurrentButton;
     private javax.swing.ButtonGroup mainWindowSizeBG;
     private javax.swing.JPanel mainWindowSizePanel;
-    private javax.swing.JPanel multithreadingAndExceptionPanel;
     private javax.swing.JPanel multithreadingPanel;
     private pl.edu.icm.visnow.gui.widgets.SteppedComboBox nanCombo;
+    private javax.swing.JCheckBox outlineBox;
     private javax.swing.JSlider performanceSlider;
     private javax.swing.JPanel renderingPanel;
     private javax.swing.JCheckBox startupFieldViewer3DCB;
@@ -952,6 +954,7 @@ public class PropertiesEditorPanel extends javax.swing.JPanel
         else if (mainWindowCurrentButton.isSelected()) VisNow.get().getMainConfig().setMainWindowBounds(getMainWindowBounds());
         if (viewer3DWindowAutoButton.isSelected()) VisNow.get().getMainConfig().setViewer3DWindowBounds("");
         else if (viewer3DWindowCurrentButton.isSelected() && getViewer3DBounds() != null) VisNow.get().getMainConfig().setViewer3DWindowBounds(getViewer3DBounds());
+        VisNow.get().getMainConfig().setOutlineDefault(outlineBox.isSelected());
         VisNow.get().getMainConfig().saveConfig();
 
     }

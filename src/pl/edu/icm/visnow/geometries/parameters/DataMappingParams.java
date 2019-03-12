@@ -704,6 +704,10 @@ public class DataMappingParams
      */
     private transient List<RenderEventListener> renderEventListenerList = new ArrayList<>();
 
+    public synchronized boolean hasListener(RenderEventListener listener)
+    {
+        return renderEventListenerList.contains(listener);
+    }
     /**
      * Registers RenderEventListener to receive events.
      * <p>

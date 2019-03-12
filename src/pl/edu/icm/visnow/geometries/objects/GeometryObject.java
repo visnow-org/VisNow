@@ -769,7 +769,7 @@ public class GeometryObject implements GeometryParent, Comparable
         this.creator = creator;
     }
 
-    public void addGeometry2D(Geometry2D g)
+    public final void addGeometry2D(Geometry2D g)
     {
         geometries2D.add(g);
     }

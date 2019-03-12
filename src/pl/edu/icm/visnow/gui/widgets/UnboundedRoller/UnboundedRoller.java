@@ -61,6 +61,7 @@ public class UnboundedRoller extends JComponent implements ChangeListener, Seria
 
     private UnboundedValueModel model;
     private Insets insets = new Insets(3, 3, 3, 3);
+    private boolean active = true;
 
     /**
      * Creates a new instance of SubRangeSlider
@@ -132,7 +133,6 @@ public class UnboundedRoller extends JComponent implements ChangeListener, Seria
         model.setSensitivity(1.f);
     }
 
-    @Override
     public void stateChanged(ChangeEvent e)
     {
         repaint();
@@ -148,7 +148,8 @@ public class UnboundedRoller extends JComponent implements ChangeListener, Seria
         float old = getValue();
         if (v != old) {
             model.setValue(v);
-            fireStateChanged();
+            if (active)
+                fireStateChanged();
         }
     }
 
@@ -177,6 +178,16 @@ public class UnboundedRoller extends JComponent implements ChangeListener, Seria
     {
         return model.getSensitivity();
     }
+    
+    public float getLargeIncrement()
+    {
+        return model.getLargeIncrement();
+    }
+    
+    public void setLargeIncrement(float increment)
+    {
+        model. setLargeIncrement(increment);
+    }
 
     public void setSensitivity(float m)
     {
@@ -204,14 +215,14 @@ public class UnboundedRoller extends JComponent implements ChangeListener, Seria
     /**
      * Utility field holding list of ChangeListeners.
      */
-    private final transient ArrayList<FloatValueModificationListener> floatValueModificationListenerList = new ArrayList<>();
+    private transient ArrayList<FloatValueModificationListener> floatValueModificationListenerList = new ArrayList<FloatValueModificationListener>();
 
     /**
      * Registers ChangeListener to receive events.
      * <p>
      * @param listener The listener to register.
      */
-    public synchronized  final void addFloatValueModificationListener(FloatValueModificationListener listener)
+    public synchronized void addFloatValueModificationListener(FloatValueModificationListener listener)
     {
         floatValueModificationListenerList.add(listener);
     }
@@ -252,6 +263,14 @@ public class UnboundedRoller extends JComponent implements ChangeListener, Seria
     public boolean isEnabled()
     {
         return enabled;
+    }
+
+    public boolean isActive() {
+        return active;
+    }
+
+    public void setActive(boolean active) {
+        this.active = active;
     }
 
 }

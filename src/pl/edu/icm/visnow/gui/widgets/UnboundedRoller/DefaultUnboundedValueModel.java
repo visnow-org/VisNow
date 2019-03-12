@@ -67,6 +67,7 @@ public class DefaultUnboundedValueModel implements UnboundedValueModel, Serializ
 
     private float value = 0;
     private float sensitivity = 0.1f;
+    private float largeIncrement = 1;
     private boolean adjusting = false;
 
     /**
@@ -90,7 +91,6 @@ public class DefaultUnboundedValueModel implements UnboundedValueModel, Serializ
      * @see #setValue
      * @see UnboundedRangeModel#getValue
      */
-    @Override
     public float getValue()
     {
         return value;
@@ -104,7 +104,6 @@ public class DefaultUnboundedValueModel implements UnboundedValueModel, Serializ
      * @see #setSensitivity
      * @see UnboundedRangeModel#getVensitivity
      */
-    @Override
     public float getSensitivity()
     {
         return sensitivity;
@@ -115,7 +114,6 @@ public class DefaultUnboundedValueModel implements UnboundedValueModel, Serializ
      * <p>
      * @see UnboundedRangeModel#setValue
      */
-    @Override
     public void setValue(float newValue)
     {
         value = newValue;
@@ -126,7 +124,6 @@ public class DefaultUnboundedValueModel implements UnboundedValueModel, Serializ
      * <p>
      * @see UnboundedRangeModel#setSensitivity
      */
-    @Override
     public void setSensitivity(float newSensitivity)
     {
         sensitivity = newSensitivity;
@@ -141,7 +138,6 @@ public class DefaultUnboundedValueModel implements UnboundedValueModel, Serializ
      * @see #removeChangeListener
      * @see BoundedRangeModel#addChangeListener
      */
-    @Override
     public void addChangeListener(ChangeListener l)
     {
         listenerList.add(ChangeListener.class, l);
@@ -155,7 +151,6 @@ public class DefaultUnboundedValueModel implements UnboundedValueModel, Serializ
      * @see #addChangeListener
      * @see BoundedRangeModel#removeChangeListener
      */
-    @Override
     public void removeChangeListener(ChangeListener l)
     {
         listenerList.remove(ChangeListener.class, l);
@@ -281,6 +276,16 @@ public class DefaultUnboundedValueModel implements UnboundedValueModel, Serializ
     public void setAdjusting(boolean b)
     {
         adjusting = b;
+    }
+
+    @Override
+    public float getLargeIncrement() {
+        return largeIncrement;
+    }
+
+    @Override
+    public void setLargeIncrement(float increment) {
+        largeIncrement = increment;
     }
 
 }

@@ -39,8 +39,6 @@
 //</editor-fold>
 package pl.edu.icm.visnow.lib.utils;
 
-import static org.apache.commons.math3.util.FastMath.*;
-
 /**
  ** @author Krzysztof S. Nowinski, University of Warsaw ICM
  */
@@ -147,21 +145,4 @@ public class FastIntQueue
         return length;
     }
 
-    public static void main(String[] argv)
-    {
-        FastIntQueue q = new FastIntQueue();
-        for (int i = 0; i < 100; i++) {
-            int val = (int) (10 * random());
-            System.out.printf("%2d ", val);
-            if (val < 6) {
-                q.insert(val);
-                System.out.print("   ");
-            } else if (!q.isEmpty()) {
-                System.out.printf("%2d ", q.get());
-            }
-            System.out.println(":" + q);
-            if (i % 20 == 0)
-                System.out.println(""+q.setStepMark());
-        }
-    }
 }

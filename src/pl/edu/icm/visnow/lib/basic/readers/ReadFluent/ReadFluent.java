@@ -60,6 +60,7 @@ import static pl.edu.icm.visnow.lib.utils.field.CellToNode.*;
 import pl.edu.icm.visnow.lib.utils.field.GeometricOrientation;
 import pl.edu.icm.visnow.lib.utils.field.VectorComponentCombiner;
 import static pl.edu.icm.visnow.lib.utils.field.MergeIrregularField.mergeCellSet;
+import pl.edu.icm.visnow.system.main.VisNow;
 
 /**
  * @author Bartosz Borucki (babor@icm.edu.pl) Warsaw University,
@@ -171,8 +172,10 @@ public class ReadFluent extends OutFieldVisualizationModule
             if (outIrregularField != null) {
                 
                 GeometricOrientation.recomputeOrientations(outIrregularField);
+                this.setProgress(0.72f);
                 
                 VectorComponentCombiner.combineVectors(outIrregularField);
+                this.setProgress(0.76f);
                 
                 if (parameters.get(DROP_CONSTANT_DATA)) {
                     for (int i = outIrregularField.getNComponents() - 1; i >= 0; i--) {
@@ -193,9 +196,11 @@ public class ReadFluent extends OutFieldVisualizationModule
                 
                 if (parameters.get(CELL_TO_NODE)) 
                     outIrregularField = convertCellDataToNodeData(parameters.get(DROP_CELL_DATA), outIrregularField);
+                this.setProgress(0.82f);
                 
                 if (parameters.get(MERGE_CELL_SETS))
                     outIrregularField = mergeCellSet(outIrregularField);
+                this.setProgress(0.88f);
 
                 if (outIrregularField.getNComponents() == 0) {
                     outIrregularField.addComponent(DataArray.createConstant(DataArrayType.FIELD_DATA_BYTE, outIrregularField.getNNodes(), 0, "dummy"));
@@ -207,7 +212,7 @@ public class ReadFluent extends OutFieldVisualizationModule
             } 
         }
         
-        this.setProgress(0.90f);
+        this.setProgress(0.95f);
         iTask = 3;
         if(outIrregularField != null) {        
             computeUI.setFieldDescription(outIrregularField.description());
@@ -215,6 +220,14 @@ public class ReadFluent extends OutFieldVisualizationModule
             if (p.get(SHOW)) {
                 outField = outIrregularField;
                 prepareOutputGeometry();
+                renderingParams.setShadingMode(RenderingParams.FLAT_SHADED);
+                for (PresentationParams csParams : presentationParams.getChildrenParams()) 
+                    csParams.getRenderingParams().setShadingMode(RenderingParams.FLAT_SHADED);
+                if (VisNow.get().getMainConfig().isDefaultOutline() && outField.getTrueNSpace() == 3) {
+                    ui.getPresentationGUI().getRenderingGUI().setOutlineMode(true);
+                    renderingParams.setMinEdgeDihedral(10);
+                    renderingParams.setDisplayMode(RenderingParams.EDGES);
+                }
                 show();
             } else {
                 outField = null;

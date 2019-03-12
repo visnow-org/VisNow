@@ -37,76 +37,204 @@
  exception statement from your version.
  */
 //</editor-fold>
+
 package pl.edu.icm.visnow.lib.utils.numeric.ODE;
 
 import java.util.Arrays;
+import pl.edu.icm.visnow.lib.utils.interpolation.FieldPosition;
 
 public class RungeKutta
 {
-
-    // Fourth order Runge-Kutta for n (nSpace) ordinary differential equations (ODE)
-    public static int fourthOrderRK(Deriv g, float[] y0, float absH, int nsteps, float dir, float[] trajectory, float[] vectors)
+    
+    private static int compute(int nSpace, Deriv g, 
+                               float[] x0, float dt, 
+                               int step0, int dir, 
+                               float[] trajectory)
     {
-        int nSpace = y0.length;
-        float[] y1 = new float[nSpace];
-        float[] y2 = new float[nSpace];
-        float[] y3 = new float[nSpace];
-        float[] y4 = new float[nSpace];
-        float[] y = new float[nSpace];
-        float[] yd = new float[nSpace];
-        float[] dy;
-        float h = dir * absH;
+        float[] v1 = new float[nSpace];
+        float[] v2 = new float[nSpace];
+        float[] v3 = new float[nSpace];
+        float[] v4 = new float[nSpace];
+        float[] x = new float[nSpace];
+        float[] xcurrent = new float[nSpace];
+        float[] last_dx_dt = new float[nSpace];
+        float[] dx_dt;
+        float h = dir * dt;
         int iStep = 0;
-        Arrays.fill(vectors, 0);
-        Arrays.fill(trajectory, 0);
-        System.arraycopy(y0, 0, y, 0, nSpace);
-        System.arraycopy(y0, 0, trajectory, 0, nSpace);
-
-        // iteration over allowed steps: iStep is current step number, k is stored step number
+        int nSteps = trajectory.length / nSpace;
+        System.arraycopy(x0, 0, x, 0, nSpace);
+        System.arraycopy(x0, 0, trajectory, step0 * nSpace, nSpace);
         try {
-            for (iStep = 0; iStep < nsteps; iStep++) {
-                dy = g.derivn(y);
-                if (dy == null)
-                    break;
-                System.arraycopy(dy, 0, vectors, iStep * nSpace, nSpace);
-                if (iStep == nsteps - 1)
-                    break;
-                for (int i = 0; i < nSpace; i++) {
-                    y1[i] = h * dy[i];
-                    yd[i] = y[i] + y1[i] / 2;
-                }
-                dy = g.derivn(yd);
-                if (dy == null)
+            dx_dt = g.derivn(x0);
+            System.arraycopy(dx_dt, 0, last_dx_dt, 0, nSpace);
+
+        // iteration over allowed steps: iStep is current step number
+            for (iStep = step0 + dir;  iStep < nSteps && iStep >= 0; iStep += dir) {
+                dx_dt = g.derivn(x);
+                if (dx_dt == null)
                     break;
                 for (int i = 0; i < nSpace; i++) {
-                    y2[i] = h * dy[i];
-                    yd[i] = y[i] + y2[i] / 2;
+                    v1[i] = h * dx_dt[i];
+                    xcurrent[i] = x[i] + v1[i] / 2;
                 }
-                dy = g.derivn(yd);
-                if (dy == null)
+                dx_dt = g.derivn(xcurrent);
+                if (dx_dt == null)
                     break;
                 for (int i = 0; i < nSpace; i++) {
-                    y3[i] = h * dy[i];
-                    yd[i] = y[i] + y3[i];
+                    v2[i] = h * dx_dt[i];
+                    xcurrent[i] = x[i] + v2[i] / 2;
                 }
-                dy = g.derivn(yd);
-                if (dy == null)
+                dx_dt = g.derivn(xcurrent);
+                if (dx_dt == null)
                     break;
                 for (int i = 0; i < nSpace; i++) {
-                    y4[i] = h * dy[i];
-                    y[i] += y1[i] / 6 + y2[i] / 3 + y3[i] / 3 + y4[i] / 6;
+                    v3[i] = h * dx_dt[i];
+                    xcurrent[i] = x[i] + v3[i];
                 }
-                System.arraycopy(y, 0, trajectory, (iStep + 1) * nSpace, nSpace);
+                dx_dt = g.derivn(xcurrent);
+                if (dx_dt == null)
+                    break;
+                for (int i = 0; i < nSpace; i++) {
+                    v4[i] = h * dx_dt[i];
+                    x[i] += v1[i] / 6 + v2[i] / 3 + v3[i] / 3 + v4[i] / 6;
+                }
+                System.arraycopy(x, 0, trajectory, iStep * nSpace, nSpace);
+            }
+            for (int i = iStep; i < nSteps && i >= 0; i+= dir) {
+                System.arraycopy(x, 0, trajectory, i * nSpace, nSpace);
             }
         } catch (Exception e) {
-            e.printStackTrace();
-        }
-        if (iStep < nsteps)
-            for (int i = Math.max(iStep - 1, 1); i < nsteps; i++) {
-                System.arraycopy(trajectory, nSpace * (i - 1), trajectory, nSpace * i, nSpace);
-                System.arraycopy(vectors, nSpace * (i - 1), vectors, nSpace * i, nSpace);
-            }
+        } 
         return iStep;
+    }
+
+/**
+ * Fourth order Runge-Kutta for n (nSpace) ordinary differential equations (ODE)
+ * @param g      Deriv object providing RHS for the dx/dt = v(x) equation
+ * @param x0     initial conditions (start point)
+ * @param dt     timestep
+ * @param step0  position of initial point in trajectory array
+ * @param trajectory preallocated trajectory array 
+ * @return  number of effectively computed steps (when trajectory exits vector field domain earlier)
+ */
+    public static int[] fourthOrderRK(Deriv g, float[] x0, float dt, int step0, 
+                                      float[] trajectory)
+    {
+        int nSpace = x0.length;
+        int nsteps = trajectory.length / nSpace;
+        for (int i = 0; i < nsteps; i++) 
+            System.arraycopy(x0, 0, trajectory, i * nSpace, nSpace);
+        int[] bdrySteps = new int[] {0, nsteps - 1};
+        try {
+            if (step0 > 0)
+                bdrySteps[0] = compute(nSpace, g, x0, dt, step0, -1, trajectory);
+            if (step0 < nsteps - 1)
+                bdrySteps[1] = compute(nSpace, g, x0, dt, step0, 1, trajectory);
+            
+        } catch (Exception e) {
+        }
+        return bdrySteps;
+    }
+
+    
+    private static int compute(int nSpace, Deriv g, 
+                               float[] x0, float dt, 
+                               int step0, int dir, 
+                               float[] trajectory, FieldPosition[] positions)
+    {
+        float[] v1 = new float[nSpace];
+        float[] v2 = new float[nSpace];
+        float[] v3 = new float[nSpace];
+        float[] v4 = new float[nSpace];
+        float[] x = new float[nSpace];
+        float[] xcurrent = new float[nSpace];
+        float[] dx_dt;
+        FieldPosition lastPos;
+        float h = dir * dt;
+        int iStep = 0;
+        int nSteps = trajectory.length / nSpace;
+        System.arraycopy(x0, 0, x, 0, nSpace);
+        System.arraycopy(x0, 0, trajectory, step0 * nSpace, nSpace);
+        try {
+            lastPos = positions[step0] = g.getPosition(step0);
+
+        // iteration over allowed steps: iStep is current step number
+            for (iStep = step0 + dir;  iStep < nSteps && iStep >= 0; iStep += dir) {
+                dx_dt = g.derivn(x);
+                if (dx_dt == null)
+                    break;
+                double r = 0;
+                for (int i = 0; i < nSpace; i++)
+                    r += dx_dt[i] * dx_dt[i];
+                if (r == 0)
+                    break;
+                lastPos = positions[iStep] = g.getPosition(iStep);
+                for (int i = 0; i < nSpace; i++) {
+                    v1[i] = h * dx_dt[i];
+                    xcurrent[i] = x[i] + v1[i] / 2;
+                }
+                dx_dt = g.derivn(xcurrent);
+                if (dx_dt == null)
+                    break;
+                for (int i = 0; i < nSpace; i++) {
+                    v2[i] = h * dx_dt[i];
+                    xcurrent[i] = x[i] + v2[i] / 2;
+                }
+                dx_dt = g.derivn(xcurrent);
+                if (dx_dt == null)
+                    break;
+                for (int i = 0; i < nSpace; i++) {
+                    v3[i] = h * dx_dt[i];
+                    xcurrent[i] = x[i] + v3[i];
+                }
+                dx_dt = g.derivn(xcurrent);
+                if (dx_dt == null)
+                    break;
+                for (int i = 0; i < nSpace; i++) {
+                    v4[i] = h * dx_dt[i];
+                    x[i] += v1[i] / 6 + v2[i] / 3 + v3[i] / 3 + v4[i] / 6;
+                }
+                System.arraycopy(x, 0, trajectory, iStep * nSpace, nSpace);
+            }
+            for (int i = iStep; i < nSteps && i >= 0; i+= dir) {
+                positions[i] = lastPos;
+                System.arraycopy(x, 0, trajectory, i * nSpace, nSpace);
+            }
+        } catch (Exception e) {
+        } 
+        return iStep;
+    }
+
+/**
+ * Fourth order Runge-Kutta for n (nSpace) ordinary differential equations (ODE)
+ * @param g      Deriv object providing RHS for the dx/dt = v(x) equation
+ * @param x0     initial conditions (start point)
+ * @param dt     timestep
+ * @param step0  position of initial point in trajectory array
+ * @param trajectory preallocated trajectory array 
+ * @param  positions   preallocated array of FieldPosition (field nodes + weights of trajectory points)
+ * @return  number of effectively computed steps (when trajectory exits vector field domain earlier)
+ */
+    public static int[] fourthOrderRK(Deriv g, float[] x0, float dt, int step0, 
+                               float[] trajectory, FieldPosition[] positions)
+    {
+        int nSpace = x0.length;
+        int nsteps = trajectory.length / nSpace;
+        int[] bdrySteps = new int[] {0, nsteps - 1};
+        for (int i = 0; i < nsteps; i++) 
+            System.arraycopy(x0, 0, trajectory, i * nSpace, nSpace);
+        try {
+            float[] v =g.derivn(x0);
+            if (v == null)
+                return new int[] {-1, - 1};
+            if (step0 > 0)
+                bdrySteps[0] = compute(nSpace, g, x0, dt, step0, -1, trajectory, positions);
+            if (step0 < nsteps - 1)
+                bdrySteps[1] = compute(nSpace, g, x0, dt, step0, 1, trajectory, positions);
+        } catch (Exception e) {
+            return new int[] {-1, - 1};
+        }
+        return bdrySteps;
     }
 
     private RungeKutta()

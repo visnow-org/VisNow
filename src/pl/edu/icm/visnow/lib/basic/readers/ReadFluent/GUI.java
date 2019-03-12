@@ -112,6 +112,7 @@ public class GUI extends javax.swing.JPanel
         cellToNodeCB = new javax.swing.JCheckBox();
         dropCellDataCB = new javax.swing.JCheckBox();
         displayCB = new javax.swing.JCheckBox();
+        mergeCellSetsCB = new javax.swing.JCheckBox();
         jScrollPane1 = new javax.swing.JScrollPane();
         fieldDescription = new javax.swing.JLabel();
         mergeCellSetsCB = new javax.swing.JCheckBox();
@@ -293,6 +294,19 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.gridy = 9;
         gridBagConstraints.anchor = java.awt.GridBagConstraints.WEST;
         add(displayCB, gridBagConstraints);
+
+        mergeCellSetsCB.setSelected(true);
+        mergeCellSetsCB.setText("merge cell sets");
+        mergeCellSetsCB.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                mergeCellSetsCBActionPerformed(evt);
+            }
+        });
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 8;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        add(mergeCellSetsCB, gridBagConstraints);
 
         fieldDescription.setFont(new java.awt.Font("Dialog", 0, 12)); // NOI18N
         fieldDescription.setVerticalAlignment(javax.swing.SwingConstants.TOP);

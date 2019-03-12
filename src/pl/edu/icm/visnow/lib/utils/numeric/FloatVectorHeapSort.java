@@ -123,11 +123,6 @@ public class FloatVectorHeapSort
             maxheap(sortedItems, 0);
         }
     }
-    
-    public static void sort(float[] sortedItems, int[] indices, int veclen)
-    {
-        new FloatVectorHeapSort(sortedItems, indices, veclen).sort();
-    }
 
     public static void main(String[] args)
     {

@@ -60,6 +60,7 @@ import pl.edu.icm.visnow.lib.utils.events.MouseRestingEvent;
 import pl.edu.icm.visnow.lib.utils.events.MouseRestingListener;
 import pl.edu.icm.visnow.lib.utils.field.ValueRanges;
 import pl.edu.icm.visnow.lib.utils.graphing.*;
+import static pl.edu.icm.visnow.lib.utils.graphing.GraphParams.EFFECTIVE_BGR_COLOR;
 
 /**
  *
@@ -143,6 +144,8 @@ public class GraphObject extends VisualizationModule
             @Override
             public void parameterChanged(String name)
             {
+                if (name.equalsIgnoreCase(EFFECTIVE_BGR_COLOR) && ui != null)
+                    ui.updateEffectiveBgrColor();
                 if (inField == null)
                     return;
                 if (outObj.getRenderingWindow() != null)

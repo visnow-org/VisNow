@@ -125,7 +125,7 @@ public class ComponentCalculator extends OutFieldVisualizationModule
             new Parameter<>(INPUT_ALIASES, new String[]{}),
             new Parameter<>(IGNORE_UNITS, true),
             new Parameter<>(RETAIN, false),
-            new Parameter<>(META_FIELD_DIMENSION, 3),
+            //            new Parameter<>(META_FIELD_DIMENSION_LENGTHS, new int[]{2, 2}),
             new Parameter<>(META_COMPONENT_NAMES, new String[]{}),
             new Parameter<>(META_COMPONENT_VECLEN, new int[]{}),
             //
@@ -157,7 +157,6 @@ public class ComponentCalculator extends OutFieldVisualizationModule
                 if (extents[0][i] + 10000 * Math.ulp(extents[0][i]) > extents[1][i]) extents[1][i] = extents[0][i] + 10000 * Math.ulp(extents[0][i]);
             parameters.set(GENERATOR_EXTENTS, extents);
         } else {
-            parameters.set(META_FIELD_DIMENSION, inField instanceof RegularField ? ((RegularField)inField).getDimNum() : -1);
             parameters.set(META_COMPONENT_NAMES, inField.getComponentNames());
             parameters.set(META_COMPONENT_VECLEN, inField.getComponentVectorLengths());
         }

@@ -61,6 +61,11 @@ import pl.edu.icm.visnow.lib.templates.visualization.modules.OutFieldVisualizati
 import pl.edu.icm.visnow.lib.types.VNIrregularField;
 import pl.edu.icm.visnow.lib.utils.SwingInstancer;
 import pl.edu.icm.visnow.lib.utils.io.InputSource;
+import static pl.edu.icm.visnow.lib.utils.field.CellToNode.*;
+import pl.edu.icm.visnow.lib.utils.field.GeometricOrientation;
+import pl.edu.icm.visnow.lib.utils.field.VectorComponentCombiner;
+import static pl.edu.icm.visnow.lib.utils.field.MergeIrregularField.mergeCellSet;
+import pl.edu.icm.visnow.system.main.VisNow;
 
 /**
  * @author Krzysztof S. Nowinski (know@icm.edu.pl)
@@ -148,6 +153,10 @@ public class ReadEnSightGoldCase extends OutFieldVisualizationModule
         return new Parameter[]{
             new Parameter<>(FILENAME, ""),
             new Parameter<>(MATERIALS_AS_SETS, true),
+            new Parameter<>(CELL_TO_NODE, true),
+            new Parameter<>(DROP_CELL_DATA, true),
+            new Parameter<>(MERGE_CELL_SETS, true),
+            new Parameter<>(DROP_CONSTANT_DATA, true),
             new Parameter<>(SHOW, true),
             new Parameter<>(INPUT_SOURCE, InputSource.FILE)
         };
@@ -294,32 +303,64 @@ public class ReadEnSightGoldCase extends OutFieldVisualizationModule
     IrregularField field;
     
     @Override
-    public void onActive()
-    {
+    public void onActive() {
         Parameters p = parameters.getReadOnlyClone();
         notifyGUIs(p, isFromVNA(), false);
-        
-        if (p.get(FILENAME) != null && !p.get(FILENAME).isEmpty()  && !p.get(FILENAME).equals(lastFileName)) {
+
+        if (p.get(FILENAME) != null && !p.get(FILENAME).isEmpty() && !p.get(FILENAME).equals(lastFileName)) {
             lastFileName = p.get(FILENAME);
-        field = readEnsightGoldCase(p);
-        if ((outIrregularField = field) == null)
-            return;
-        int[] nodeIdx = new int[(int) outIrregularField.getNNodes()];
-        for (int i = 0; i < nodeIdx.length; i++)
-            nodeIdx[i] = i;
-        outIrregularField.addComponent(DataArray.create(nodeIdx, 1, "node indices"));
-        computeUI.setFieldDescription(outIrregularField.description());
-        setOutputValue("EnSight object", new VNIrregularField(outIrregularField));
+            field = readEnsightGoldCase(p);
+            if ((outIrregularField = field) == null)
+                return;
+            int[] nodeIdx = new int[(int) outIrregularField.getNNodes()];
+            for (int i = 0; i < nodeIdx.length; i++)
+                nodeIdx[i] = i;
+            outIrregularField.addComponent(DataArray.create(nodeIdx, 1, "node indices"));
+
+            GeometricOrientation.recomputeOrientations(outIrregularField);
+
+            VectorComponentCombiner.combineVectors(outIrregularField);
+
+            if (parameters.get(DROP_CONSTANT_DATA)) {
+                for (int i = outIrregularField.getNComponents() - 1; i >= 0; i--) {
+                    DataArray component = outIrregularField.getComponent(i);
+                    if (component.getMinValue() == component.getMaxValue()) {
+                        outIrregularField.removeComponent(i);
+                    }
+                }
+                for (int c = 0; c < outIrregularField.getNCellSets(); c++) {
+                    for (int i = outIrregularField.getCellSet(c).getNComponents() - 1; i >= 0; i--) {
+                        DataArray component = outIrregularField.getCellSet(c).getComponent(i);
+                        if (component.getMinValue() == component.getMaxValue()) {
+                            outIrregularField.getCellSet(c).removeComponent(i);
+                        }
+                    }
+                }
+            }
+
+            if (parameters.get(CELL_TO_NODE))
+                outIrregularField = convertCellDataToNodeData(parameters.get(DROP_CELL_DATA), outIrregularField);
+
+            if (parameters.get(MERGE_CELL_SETS))
+                outIrregularField = mergeCellSet(outIrregularField);
+
+            computeUI.setFieldDescription(outIrregularField.description());
+            setOutputValue("EnSight object", new VNIrregularField(outIrregularField));
         }
-        
+
         if (p.get(SHOW)) {
             outField = field;
             prepareOutputGeometry();
             renderingParams.setShadingMode(RenderingParams.FLAT_SHADED);
-            for (PresentationParams csParams : presentationParams.getChildrenParams()) 
+            for (PresentationParams csParams : presentationParams.getChildrenParams())
                 csParams.getRenderingParams().setShadingMode(RenderingParams.FLAT_SHADED);
+            if (VisNow.get().getMainConfig().isDefaultOutline() && outField.getTrueNSpace() == 3) {
+                ui.getPresentationGUI().getRenderingGUI().setOutlineMode(true);
+                renderingParams.setMinEdgeDihedral(10);
+                renderingParams.setDisplayMode(RenderingParams.EDGES);
+            }
             show();
-        }else{
+        } else {
             outField = null;
             prepareOutputGeometry();
             show();
@@ -327,8 +368,7 @@ public class ReadEnSightGoldCase extends OutFieldVisualizationModule
     }
 
     @Override
-    public void onInitFinishedLocal()
-    {
+    public void onInitFinishedLocal() {
         if (isForceFlag())
             computeUI.activateOpenDialog();
     }

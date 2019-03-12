@@ -6,14 +6,11 @@ import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.Arrays;
 import pl.edu.icm.jlargearrays.ByteLargeArray;
-import pl.edu.icm.jlargearrays.DoubleLargeArray;
-import pl.edu.icm.jlargearrays.FloatLargeArray;
-import pl.edu.icm.jlargearrays.IntLargeArray;
 import pl.edu.icm.jlargearrays.LargeArray;
 import pl.edu.icm.jlargearrays.LargeArrayUtils;
 import pl.edu.icm.jlargearrays.LogicLargeArray;
-import pl.edu.icm.jlargearrays.ShortLargeArray;
 import pl.edu.icm.jscic.TimeData;
+import pl.edu.icm.jscic.cells.SimplexPosition;
 import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.jscic.dataarrays.DataObjectInterface;
 import pl.edu.icm.visnow.system.main.VisNow;
@@ -38,8 +35,8 @@ public class FieldPosition implements DataObjectInterface, Comparable, Serializa
     public FieldPosition(int index, float v, int[] p, float[] t) {
         this.index = index;
         this.v = v;
-        this.p = p;
-        this.t = t;
+        this.p = Arrays.copyOf(p, p.length);
+        this.t = Arrays.copyOf(t, t.length);
         lp = new long[p.length];
         for (int i = 0; i < t.length; i++) 
             lp[i] = p[i];
@@ -48,9 +45,59 @@ public class FieldPosition implements DataObjectInterface, Comparable, Serializa
     public FieldPosition(int index, float v, long[] lp, float[] t) {
         this.index = index;
         this.v = v;
-        this.lp = lp;
-        this.t = t;
+        this.lp = Arrays.copyOf(lp, lp.length);
+        this.t = Arrays.copyOf(t, t.length);
         p = null;
+    }
+    
+    public FieldPosition(SimplexPosition simplexPosition)
+    {
+        index = 0;
+        int[] verts = simplexPosition.getVertices();
+        p = Arrays.copyOf(verts, verts.length);
+        t = Arrays.copyOf(simplexPosition.getCoords(), verts.length);
+        lp = new long[p.length];
+        for (int i = 0; i < t.length; i++) 
+            lp[i] = p[i];
+        v = t[0];
+    }
+    
+    public FieldPosition(int[] dims, float[] postion)
+    {
+        index = 0;
+        int n = 1;
+        int nDim = dims.length;
+        float[] pos = new float[nDim];
+        int[] ind = new int[nDim];
+        for (int i = 0; i < nDim; i++) {
+            pos[i] = Math.max(0, Math.min(postion[i], dims[i] - 1));
+            ind[i] = (int)pos[i];
+            pos[i] -= ind[i];
+            if (pos[i] > 0)
+                n *= 2;
+        }
+        p = new int[n];
+        lp = null;
+        t = new float[n];
+        v = 0;
+        int off =1;
+        int m = 1;
+        int l = ind[nDim - 1];
+        for (int i = nDim - 2; i >= 0; i--) 
+            l = l * dims[i] + ind[i];        // l - init indexof the cell
+        p[0] = l;
+        t[0] = 1;
+        for (int i = 0; i < nDim; i++) {
+            if (pos[i] > 0) {
+                for (int j = 0; j < m; j++) {
+                    t[m + j] = pos[i] * t[j];
+                    t[j]    *= (1 - pos[i]);
+                    p[m + j] = p[j] + off;
+                }
+                m *= 2;
+            }
+            off *= dims[i];
+        }
     }
     
     public boolean isValid(byte[] mask)
@@ -154,102 +201,7 @@ public class FieldPosition implements DataObjectInterface, Comparable, Serializa
         }
     }
     
-    public float[] getInterpolatedVal(byte[] in, int vlen)
-    {
-        float[] val = new float[vlen];
-        for (int i = 0; i < t.length; i++) 
-            for (int j = 0; j < vlen; j++)
-               val[j] += t[i] * (0xff & in[vlen * p[i] + j]);
-        return val;
-    }
-    
-    public float[] getInterpolatedVal(short[] in, int vlen)
-    {
-        float[] val = new float[vlen];
-        for (int i = 0; i < t.length; i++) 
-            for (int j = 0; j < vlen; j++)
-               val[j] += t[i] * in[vlen * p[i] + j];
-        return val;
-    }
-    
-    public float[] getInterpolatedVal(int[] in, int vlen)
-    {
-        float[] val = new float[vlen];
-        for (int i = 0; i < t.length; i++) 
-            for (int j = 0; j < vlen; j++)
-               val[j] += t[i] * in[vlen * p[i] + j];
-        return val;
-    }
-    
-    public float[] getInterpolatedVal(float[] in, int vlen)
-    {
-        float[] val = new float[vlen];
-        for (int i = 0; i < t.length; i++) 
-            for (int j = 0; j < vlen; j++)
-               val[j] += t[i] * in[vlen * p[i] + j];
-        return val;
-    }
-    
-    public float getInterpolatedVal(byte[] in)
-    {
-        float val = 0;
-        for (int i = 0; i < t.length; i++) 
-            val += t[i] * (0xff & in[p[i]]);
-        return val;
-    }
-    
-    public float getInterpolatedVal(short[] in)
-    {
-        float val = 0;
-        for (int i = 0; i < t.length; i++) 
-            val += t[i] * in[p[i]];
-        return val;
-    }
-    
-    public float getInterpolatedVal(int[] in)
-    {
-        float val = 0;
-        for (int i = 0; i < t.length; i++) 
-            val += t[i] * in[p[i]];
-        return val;
-    }
-    
-    public float getInterpolatedVal(float[] in)
-    {
-        float val = 0;
-        for (int i = 0; i < t.length; i++) 
-            val += t[i] * in[p[i]];
-        return val;
-    }
-    
-    public float[] getInterpolatedVal(ByteLargeArray in, int vlen)
-    {
-        float[] val = new float[vlen];
-        for (int i = 0; i < t.length; i++) 
-            for (int j = 0; j < vlen; j++)
-               val[j] += t[i] * (0xff & in.getByte(vlen * lp[i] + j));
-        return val;
-    }
-    
-    public float[] getInterpolatedVal(ShortLargeArray in, int vlen)
-    {
-        float[] val = new float[vlen];
-        for (int i = 0; i < t.length; i++) 
-            for (int j = 0; j < vlen; j++)
-               val[j] += t[i] * in.getShort(vlen * lp[i] + j);
-        return val;
-    }
-    
-    public float[] getInterpolatedVal(IntLargeArray in, int vlen)
-    {
-        float[] val = new float[vlen];
-        for (int i = 0; i < t.length; i++) 
-            for (int j = 0; j < vlen; j++)
-               val[j] += t[i] * in.getInt(vlen * lp[i] + j);
-        return val;
-    }
-    
-    public float[] getInterpolatedVal(FloatLargeArray in, int vlen)
+    public float[] getInterpolatedVal(LargeArray in, int vlen)
     {
         float[] val = new float[vlen];
         for (int i = 0; i < t.length; i++) 
@@ -257,53 +209,13 @@ public class FieldPosition implements DataObjectInterface, Comparable, Serializa
                val[j] += t[i] * in.getFloat(vlen * lp[i] + j);
         return val;
     }
+//    
     
-    public float[] getInterpolatedVal(DoubleLargeArray in, int vlen)
-    {
-        float[] val = new float[vlen];
-        for (int i = 0; i < t.length; i++) 
-            for (int j = 0; j < vlen; j++)
-               val[j] += (float)(t[i] * in.getDouble(vlen * lp[i] + j));
-        return val;
-    }
-    
-    public float getInterpolatedVal(ByteLargeArray in)
-    {
-        float val = 0;
-        for (int i = 0; i < t.length; i++) 
-            val += t[i] * (0xff & in.getByte(lp[i]));
-        return val;
-    }
-    
-    public float getInterpolatedVal(ShortLargeArray in)
-    {
-        float val = 0;
-        for (int i = 0; i < t.length; i++) 
-            val += t[i] * in.getShort(p[i]);
-        return val;
-    }
-    
-    public float getInterpolatedVal(IntLargeArray in)
-    {
-        float val = 0;
-        for (int i = 0; i < t.length; i++) 
-            val += t[i] * in.getInt(p[i]);
-        return val;
-    }
-    
-    public float getInterpolatedVal(FloatLargeArray in)
+    public float getInterpolatedVal(LargeArray in)
     {
         float val = 0;
         for (int i = 0; i < t.length; i++) 
             val += t[i] * in.getFloat(p[i]);
-        return val;
-    }
-    
-    public float getInterpolatedVal(DoubleLargeArray in)
-    {
-        float val = 0;
-        for (int i = 0; i < t.length; i++) 
-            val += (float)(t[i] * in.getDouble(p[i]));
         return val;
     }
     
@@ -334,151 +246,28 @@ public class FieldPosition implements DataObjectInterface, Comparable, Serializa
 
         @Override
         public void run() {
-            switch (inArray.getType()) {
-            case UNSIGNED_BYTE:
-                for (int i = from, k = vlen * from; i < to; i++)
-                    if (nodes[i] != null)
-                        for (int j = 0; j < vlen; j++, k++) { 
-                            float v = 0;
-                            float[] t = nodes[i].t;
-                            int[] p = nodes[i].p;
-                            long[] lp  = nodes[i].lp;
-                            if (p != null)
-                                for (int l = 0; l < t.length; l++) 
-                                    v += t[l] * inArray.getFloat(vlen * p[l] + j);
-                            else
-                                for (int l = 0; l < t.length; l++) 
-                                    v += t[l] * inArray.getFloat(vlen * lp[l] + j);
-                            outArray.setByte(k, (byte)(0xff & (int)v));
-                            if (mask != null)
-                                mask.setByte(i, (byte)1);
-                        }
-                    else {
+            for (int i = from, k = vlen * from; i < to; i++)
+                if (nodes[i] != null)
+                    for (int j = 0; j < vlen; j++, k++) { 
+                        float v = 0;
+                        float[] t = nodes[i].t;
+                        int[] p = nodes[i].p;
+                        long[] lp  = nodes[i].lp;
+                        if (p != null)
+                            for (int l = 0; l < t.length; l++) 
+                                v += t[l] * inArray.getFloat(vlen * p[l] + j);
+                        else
+                            for (int l = 0; l < t.length; l++) 
+                                v += t[l] * inArray.getFloat(vlen * lp[l] + j);
+                        outArray.setFloat(k, v);
                         if (mask != null)
-                            mask.setByte(i, (byte)0);
-                        k += vlen;
+                            mask.setByte(i, (byte)1);
                     }
-                break;
-            case BYTE:
-                for (int i = from, k = vlen * from; i < to; i++)
-                    if (nodes[i] != null)
-                        for (int j = 0; j < vlen; j++, k++) { 
-                            float v = 0;
-                            float[] t = nodes[i].t;
-                            int[] p = nodes[i].p;
-                            long[] lp  = nodes[i].lp;
-                            if (p != null)
-                                for (int l = 0; l < t.length; l++) 
-                                    v += t[l] * inArray.getFloat(vlen * p[l] + j);
-                            else
-                                for (int l = 0; l < t.length; l++) 
-                                    v += t[l] * inArray.getFloat(vlen * lp[l] + j);
-                            if (mask != null)
-                                mask.setByte(i, (byte)1);
-                        }
-                    else {
-                        if (mask != null)
-                            mask.setByte(i, (byte)0);
-                        k += vlen;
-                    }
-                break;
-            case INT:
-                for (int i = from, k = vlen * from; i < to; i++)
-                    if (nodes[i] != null)
-                        for (int j = 0; j < vlen; j++, k++) { 
-                            float v = 0;
-                            float[] t = nodes[i].t;
-                            int[] p = nodes[i].p;
-                            long[] lp  = nodes[i].lp;
-                            if (p != null)
-                                for (int l = 0; l < t.length; l++) 
-                                    v += t[l] * inArray.getFloat(vlen * p[l] + j);
-                            else
-                                for (int l = 0; l < t.length; l++) 
-                                    v += t[l] * inArray.getFloat(vlen * lp[l] + j);
-                            outArray.setInt(k, (int)v);
-                            if (mask != null)
-                                mask.setByte(i, (byte)1);
-                        }
-                    else {
-                        if (mask != null)
-                            mask.setByte(i, (byte)0);
-                        k += vlen;
-                    }
-                break;
-            case SHORT:
-                for (int i = from, k = vlen * from; i < to; i++)
-                    if (nodes[i] != null)
-                        for (int j = 0; j < vlen; j++, k++) { 
-                            float v = 0;
-                            float[] t = nodes[i].t;
-                            int[] p = nodes[i].p;
-                            long[] lp  = nodes[i].lp;
-                            if (p != null)
-                                for (int l = 0; l < t.length; l++) 
-                                    v += t[l] * inArray.getFloat(vlen * p[l] + j);
-                            else
-                                for (int l = 0; l < t.length; l++) 
-                                    v += t[l] * inArray.getFloat(vlen * lp[l] + j);
-                            outArray.setShort(k, (short)v);
-                            if (mask != null)
-                                mask.setByte(i, (byte)1);
-                        }
-                    else {
-                        if (mask != null)
-                            mask.setByte(i, (byte)0);
-                        k += vlen;
-                    }
-                break;
-            case FLOAT:
-                for (int i = from, k = vlen * from; i < to; i++)
-                    if (nodes[i] != null)
-                        for (int j = 0; j < vlen; j++, k++) { 
-                            float v = 0;
-                            float[] t = nodes[i].t;
-                            int[] p = nodes[i].p;
-                            long[] lp  = nodes[i].lp;
-                            if (p != null)
-                                for (int l = 0; l < t.length; l++) 
-                                    v += t[l] * inArray.getFloat(vlen * p[l] + j);
-                            else
-                                for (int l = 0; l < t.length; l++) 
-                                    v += t[l] * inArray.getFloat(vlen * lp[l] + j);
-                            outArray.setFloat(k, v);
-                            if (mask != null)
-                                mask.setByte(i, (byte)1);
-                        }
-                    else {
-                        if (mask != null)
-                            mask.setByte(i, (byte)0);
-                        k += vlen;
-                    }
-                break;
-            case DOUBLE:
-                for (int i = from, k = vlen * from; i < to; i++)
-                    if (nodes[i] != null)
-                        for (int j = 0; j < vlen; j++, k++) { 
-                            float v = 0;
-                            float[] t = nodes[i].t;
-                            int[] p = nodes[i].p;
-                            long[] lp  = nodes[i].lp;
-                            if (p != null)
-                                for (int l = 0; l < t.length; l++) 
-                                    v += t[l] * inArray.getFloat(vlen * p[l] + j);
-                            else
-                                for (int l = 0; l < t.length; l++) 
-                                    v += t[l] * inArray.getFloat(vlen * lp[l] + j);
-                            outArray.setDouble(k, v);
-                            if (mask != null)
-                                mask.setByte(i, (byte)1);
-                        }
-                    else {
-                        if (mask != null)
-                            mask.setByte(i, (byte)0);
-                        k += vlen;
-                    }
-                break;
-            }
+                else {
+                    if (mask != null)
+                        mask.setByte(i, (byte)0);
+                    k += vlen;
+                }
         }
     }
     
@@ -569,4 +358,5 @@ public class FieldPosition implements DataObjectInterface, Comparable, Serializa
         }
         return indices;
     }
+
 }

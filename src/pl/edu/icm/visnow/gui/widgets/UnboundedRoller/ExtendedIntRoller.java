@@ -187,6 +187,11 @@ public class ExtendedIntRoller extends javax.swing.JPanel
         roller.setSensitivity(sensitivity);
     }
 
+    public void setLargeIncrement(int increment)
+    {
+        roller.setLargeIncrement(increment);
+    }
+
     public void reset()
     {
         value = initValue;

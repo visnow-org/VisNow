@@ -182,6 +182,15 @@ public class UnboundedIntRoller extends JComponent implements ChangeListener, Se
         if (m != old)
             model.setSensitivity(m);
     }
+    public int getLargeIncrement()
+    {
+        return model.getLargeIncrement();
+    }
+    
+    public void setLargeIncrement(int increment)
+    {
+        model. setLargeIncrement(increment);
+    }
 
     public void setInsets(Insets i)
     {

@@ -63,7 +63,7 @@ public interface UnboundedValueModel
      * Sets the model's current value to <I>newValue</I>.
      * Notifies any listeners if the model changes.
      *
-     * @param newValue the model's new value
+     * @param newMinimum the model's new minimum
      * <p>
      * @see #getValue
      * @see #addChangeListener
@@ -88,18 +88,25 @@ public interface UnboundedValueModel
     void setSensitivity(float newSensitivity);
 
     /**
-     * @return true if a series of changes of value settings is in progress, false when value is finally set.
-     * <p>
-     * @see #setAdjusting
+     * Returns true if a series of changes of
+     * BottomValue or TopValue settings is in progress.
+     * Returns false when both TopValue and BottomValue are finally set.
      */
     boolean isAdjusting();
 
     /**
-     * @param newAdjusting new value of the adjusting property
-     * <p>
-     * @see #isAdjusting
+     * Set true if a series of changes of
+     * Value settings is in progress.
+     * Set false when both Value are finally set.
      */
     void setAdjusting(boolean newAdjusting);
+    
+    /**
+     * largeIncrement will be added to /subtracted from the current value on shift-click
+     * @param increment 
+     */
+    float getLargeIncrement();
+    void setLargeIncrement(float increment);
 
     /**
      * Adds a ChangeListener to the model's listener list.

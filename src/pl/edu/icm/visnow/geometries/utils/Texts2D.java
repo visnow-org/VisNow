@@ -54,7 +54,6 @@ public class Texts2D
     protected String[] texts;
     protected CXYZString[] glyphs = null;
     protected FontParams fontParams;
-    protected float[] screenCoords;
 
     public Texts2D(float[] textCoords, String[] texts, FontParams fontParams)
     {

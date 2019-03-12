@@ -48,27 +48,29 @@ import pl.edu.icm.visnow.lib.basic.readers.ReadVisNowField.utils.FilePartSchema;
 public class SkipSchema extends FilePartSchema
 {
 
-    public static enum Type{COUNT, PATTERN, PATTERN_INCL};
+    public static final int COUNT = 0;
+    public static final int PATTERN = 1;
+    public static final int PATTERN_INCL = 2;
 
-    private Type type = Type.COUNT;
+    private int type = COUNT;
     private int count = 0;
     private String pattern = "";
 
     public SkipSchema(int n)
     {
-        type = Type.COUNT;
+        type = COUNT;
         count = n;
     }
 
     public SkipSchema(String pattern)
     {
-        type = Type.PATTERN;
+        type = PATTERN;
         this.pattern = pattern;
     }
 
     public SkipSchema(String pattern, boolean incl)
     {
-        type = Type.PATTERN_INCL;
+        type = PATTERN_INCL;
         this.pattern = pattern;
     }
 
@@ -82,7 +84,7 @@ public class SkipSchema extends FilePartSchema
         return pattern;
     }
 
-    public Type getType()
+    public int getType()
     {
         return type;
     }
