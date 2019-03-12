@@ -1,0 +1,21 @@
+#VisNow irregular field
+field "sample_irregular_flow", nnodes = 43766
+user extent x -1.7799e-01 1.9790e-01 1
+user extent y -2.1107e-01 2.1107e-01 1
+user extent z 0.0000e+00 1.7378e-01 1
+component PRESSURE   float, unit SI
+component      TKE   float, unit SI
+component      TED   float, unit SI
+component  DENSITY   float, unit SI
+component        V   float, vector 3, unit m/s
+CellSet zone_2
+hexahedra     39084
+file "flow.vnd" binary
+coords
+PRESSURE
+TKE
+TED
+DENSITY
+V
+zone_2:hexahedra:nodes
+zone_2:hexahedra:orientations
