@@ -1747,6 +1747,7 @@ public class Display3DControlsPanel extends javax.swing.JPanel
             viewFrame.getContentPane().remove(display3DPanel);
             viewFrame.setSize(1, 1);
             fullScreenFrame.getContentPane().add(display3DPanel, java.awt.BorderLayout.CENTER);
+            display3DPanel.setSize(viewFrame.getSize());
             fullScreenFrame.setVisible(true); 
         } else {
             fullScreenFrame.setVisible(false);
