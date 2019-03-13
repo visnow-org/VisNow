@@ -163,8 +163,7 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.weightx = 1.0;
         jPanel5.add(addAreaButton, gridBagConstraints);
 
-        java.util.ResourceBundle bundle = java.util.ResourceBundle.getBundle("pl/edu/icm/visnow/lib/basic/mappers/PlanarSlice/Bundle"); // NOI18N
-        refreshButton.setText(bundle.getString("GUI.refreshButton.text")); // NOI18N
+        refreshButton.setText("refresh"); // NOI18N
         refreshButton.addActionListener(new java.awt.event.ActionListener()
         {
             public void actionPerformed(java.awt.event.ActionEvent evt)

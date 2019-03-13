@@ -143,6 +143,7 @@ public class PropertiesEditorPanel extends javax.swing.JPanel
         viewer3DWindowCurrentButton.setSelected(preferredViewer3DWindowPosition.equals(getViewer3DBounds()));
         
         surfaceOffsetTF.setText(""+VisNow.get().getMainConfig().getRenderingSurfaceOffset());
+        outlineBox.setSelected(VisNow.get().getMainConfig().isDefaultOutline());
     }
 
     /**
