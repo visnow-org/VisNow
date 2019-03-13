@@ -32,7 +32,6 @@
         </folder>
     </folder>
     <folder name="test objects" autohelpfile="pl.edu.icm.visnow.lib.basic.testdata.help_folder.html" autosort="yes">
-        <core package="pl.edu.icm.visnow.lib.basic.testdata.DevelopmentTestRegularField"/>
         <core package="pl.edu.icm.visnow.lib.basic.testdata.TestField"/>
         <core package="pl.edu.icm.visnow.lib.basic.testdata.TestPoints"/>
         <core package="pl.edu.icm.visnow.lib.basic.testdata.TestLineMesh"/>
