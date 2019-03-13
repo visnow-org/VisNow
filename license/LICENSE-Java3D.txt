@@ -1,0 +1,1 @@
+See http://jogamp.org and https://jogamp.org/deployment/java3d/1.7.0-pre1/ for details.

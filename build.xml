@@ -101,7 +101,7 @@
         <!-- Licenses copy -->
         <copy file="${basedir}/license/COPYING" tofile="${dist.dir}/COPYING"/>
         <copy file="${basedir}/license/LICENSE" tofile="${dist.dir}/LICENSE"/>
-        <copy file="${basedir}/license/LICENSE-Java3D-v1_5_2.txt" tofile="${dist.dir}/LICENSE-Java3D"/>
+        <copy file="${basedir}/license/LICENSE-Java3D.txt" tofile="${dist.dir}/LICENSE-Java3D"/>
 
         <delete file="${dist.dir}/README.TXT"/>
         <copy file="${basedir}/README.TXT" todir="${dist.dir}" />   

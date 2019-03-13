@@ -35,8 +35,8 @@ distributed under different licensing terms.
 The location and the exact terms of this other code is mentioned below.
 
 
-Java3D
---------
-JAVA 3D, VERSION 1.5.2 is licensed by Sun Microsystems, Inc. ("Sun") 
-uder the notices described in LICENSE-Java3D-v1_5_2.txt.
+Java3D/JOGL
+------------
+Java3D 1.7-pre1 and JOGL are licensed by Jogamp.org community 
+uder the notices described in LICENSE-Java3D.txt.
 
