@@ -39,7 +39,7 @@
 package pl.edu.icm.visnow.geometries.viewer3d;
 
 import java.util.ArrayList;
-import javax.media.j3d.Transform3D;
+import org.jogamp.java3d.Transform3D;
 import pl.edu.icm.visnow.geometries.objects.generics.OpenTransformGroup;
 
 /**

@@ -40,12 +40,18 @@
 package pl.edu.icm.visnow.lib.utils.slicing;
 
 import java.util.Arrays;
-import static javax.media.j3d.GeometryArray.*;
-import javax.media.j3d.IndexedLineStripArray;
-import javax.media.j3d.IndexedQuadArray;
 import javax.swing.JPanel;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
+import static org.jogamp.java3d.GeometryArray.ALLOW_COLOR_WRITE;
+import static org.jogamp.java3d.GeometryArray.ALLOW_COORDINATE_WRITE;
+import static org.jogamp.java3d.GeometryArray.ALLOW_NORMAL_WRITE;
+import static org.jogamp.java3d.GeometryArray.COLOR_3;
+import static org.jogamp.java3d.GeometryArray.COORDINATES;
+import static org.jogamp.java3d.GeometryArray.NORMALS;
+import static org.jogamp.java3d.GeometryArray.USE_COORD_INDEX_ONLY;
+import org.jogamp.java3d.IndexedLineStripArray;
+import org.jogamp.java3d.IndexedQuadArray;
 import pl.edu.icm.visnow.lib.gui.FieldBasedUI.IndexSliceUI.IndexSliceParams;
 import pl.edu.icm.jscic.Field;
 import pl.edu.icm.jscic.IrregularField;

@@ -45,7 +45,7 @@ import java.util.Iterator;
 import java.util.LinkedList;
 import java.util.Vector;
 import javax.swing.event.ListDataListener;
-import javax.vecmath.Vector3f;
+import org.jogamp.vecmath.Vector3f;
 import org.apache.log4j.Logger;
 import pl.edu.icm.visnow.lib.basic.viewers.HapticViewer3D.IDragListener;
 import pl.edu.icm.visnow.lib.basic.viewers.HapticViewer3D.ILocalToVworldGetter;

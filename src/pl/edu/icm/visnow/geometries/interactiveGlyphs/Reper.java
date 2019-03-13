@@ -40,7 +40,7 @@
 
 package pl.edu.icm.visnow.geometries.interactiveGlyphs;
 
-import javax.media.j3d.IndexedLineStripArray;
+import org.jogamp.java3d.IndexedLineStripArray;
 import pl.edu.icm.visnow.geometries.objects.generics.OpenBranchGroup;
 import pl.edu.icm.visnow.geometries.objects.generics.OpenShape3D;
 

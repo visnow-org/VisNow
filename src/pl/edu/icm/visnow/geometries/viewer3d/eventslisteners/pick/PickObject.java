@@ -38,22 +38,22 @@
 //</editor-fold>
 package pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.pick;
 
-import com.sun.j3d.utils.pickfast.PickCanvas;
+import org.jogamp.java3d.utils.pickfast.PickCanvas;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.EventListener;
-import javax.media.j3d.BoundingSphere;
-import javax.media.j3d.BranchGroup;
-import javax.media.j3d.Canvas3D;
-import javax.media.j3d.GeometryArray;
-import javax.media.j3d.IndexedLineStripArray;
-import javax.media.j3d.Node;
-import javax.media.j3d.PickCylinderSegment;
-import javax.media.j3d.PickInfo;
-import javax.media.j3d.PickShape;
-import javax.media.j3d.Transform3D;
-import javax.vecmath.Point2d;
-import javax.vecmath.Point3d;
+import org.jogamp.java3d.BoundingSphere;
+import org.jogamp.java3d.BranchGroup;
+import org.jogamp.java3d.Canvas3D;
+import org.jogamp.java3d.GeometryArray;
+import org.jogamp.java3d.IndexedLineStripArray;
+import org.jogamp.java3d.Node;
+import org.jogamp.java3d.PickCylinderSegment;
+import org.jogamp.java3d.PickInfo;
+import org.jogamp.java3d.PickShape;
+import org.jogamp.java3d.Transform3D;
+import org.jogamp.vecmath.Point2d;
+import org.jogamp.vecmath.Point3d;
 import org.apache.log4j.Logger;
 import pl.edu.icm.visnow.application.application.Application;
 import pl.edu.icm.visnow.geometries.objects.GeometryObject;

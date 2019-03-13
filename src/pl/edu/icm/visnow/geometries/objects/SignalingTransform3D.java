@@ -40,8 +40,8 @@
 package pl.edu.icm.visnow.geometries.objects;
 
 import java.util.ArrayList;
-import javax.media.j3d.Transform3D;
-import javax.vecmath.Matrix4f;
+import org.jogamp.java3d.Transform3D;
+import org.jogamp.vecmath.Matrix4f;
 import pl.edu.icm.visnow.geometries.events.TransformEvent;
 import pl.edu.icm.visnow.geometries.events.TransformListener;
 

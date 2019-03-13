@@ -38,7 +38,7 @@
 //</editor-fold>
 package pl.edu.icm.visnow.lib.basic.viewers.HapticViewer3D.controller.pointer3d;
 
-import javax.media.j3d.Transform3D;
+import org.jogamp.java3d.Transform3D;
 import static org.apache.commons.math3.util.FastMath.*;
 
 /**

@@ -36,7 +36,7 @@
  exception statement from your version. */
 package pl.edu.icm.visnow.geometries.viewer3d.controls.clip_editor;
 
-import javax.media.j3d.ModelClip;
+import org.jogamp.java3d.ModelClip;
 
 /**
  *

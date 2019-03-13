@@ -38,7 +38,7 @@
 //</editor-fold>
 package pl.edu.icm.visnow.lib.basic.viewers.HapticViewer3D.controller.pointer3d;
 
-import javax.media.j3d.GeometryArray;
+import org.jogamp.java3d.GeometryArray;
 import pl.edu.icm.visnow.geometries.objects.generics.OpenBranchGroup;
 
 /**

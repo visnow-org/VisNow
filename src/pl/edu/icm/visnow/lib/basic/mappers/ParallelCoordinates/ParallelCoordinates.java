@@ -37,7 +37,7 @@
 package pl.edu.icm.visnow.lib.basic.mappers.ParallelCoordinates;
 
 import java.util.ArrayList;
-import javax.media.j3d.J3DGraphics2D;
+import org.jogamp.java3d.J3DGraphics2D;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
 import pl.edu.icm.jscic.Field;

@@ -40,10 +40,10 @@
 
 package pl.edu.icm.visnow.geometries.viewer3d.lights;
 
-import javax.media.j3d.AmbientLight;
-import javax.media.j3d.Bounds;
-import javax.media.j3d.Light;
-import javax.vecmath.Color3f;
+import org.jogamp.java3d.AmbientLight;
+import org.jogamp.java3d.Bounds;
+import org.jogamp.java3d.Light;
+import org.jogamp.vecmath.Color3f;
 
 /**
  *

@@ -37,7 +37,7 @@
 package pl.edu.icm.visnow.geometries.events;
 
 import java.util.*;
-import javax.media.j3d.Transform3D;
+import org.jogamp.java3d.Transform3D;
 
 /**
  *

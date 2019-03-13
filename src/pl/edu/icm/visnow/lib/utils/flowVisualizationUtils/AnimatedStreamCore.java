@@ -41,10 +41,10 @@ package pl.edu.icm.visnow.lib.utils.flowVisualizationUtils;
 
 import java.awt.Color;
 import java.util.Arrays;
-import javax.media.j3d.GeometryArray;
-import javax.media.j3d.LineStripArray;
-import javax.media.j3d.TransparencyAttributes;
-import javax.vecmath.Color3f;
+import org.jogamp.java3d.GeometryArray;
+import org.jogamp.java3d.LineStripArray;
+import org.jogamp.java3d.TransparencyAttributes;
+import org.jogamp.vecmath.Color3f;
 import pl.edu.icm.jscic.Field;
 import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.visnow.datamaps.ColorMapManager;

@@ -38,27 +38,27 @@
 //</editor-fold>
 package pl.edu.icm.visnow.lib.basic.viewers.HapticViewer3D.controller.pointer3d;
 
-import com.sun.j3d.utils.behaviors.mouse.MouseZoom;
-import com.sun.j3d.utils.behaviors.sensor.SensorEvent;
-import com.sun.j3d.utils.behaviors.sensor.SensorReadListener;
-import com.sun.j3d.utils.behaviors.vp.WandViewBehavior;
+import org.jogamp.java3d.utils.behaviors.mouse.MouseZoom;
+import org.jogamp.java3d.utils.behaviors.sensor.SensorEvent;
+import org.jogamp.java3d.utils.behaviors.sensor.SensorReadListener;
+import org.jogamp.java3d.utils.behaviors.vp.WandViewBehavior;
 import java.awt.event.KeyEvent;
 import java.awt.event.KeyListener;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.Enumeration;
 import java.util.Map.Entry;
-import javax.media.j3d.Bounds;
-import javax.media.j3d.Group;
-import javax.media.j3d.PhysicalEnvironment;
-import javax.media.j3d.Sensor;
-import javax.media.j3d.Shape3D;
-import javax.media.j3d.Transform3D;
-import javax.media.j3d.TransformGroup;
-import javax.media.j3d.View;
-import javax.vecmath.Color3f;
-import javax.vecmath.Point3d;
-import javax.vecmath.Vector3d;
+import org.jogamp.java3d.Bounds;
+import org.jogamp.java3d.Group;
+import org.jogamp.java3d.PhysicalEnvironment;
+import org.jogamp.java3d.Sensor;
+import org.jogamp.java3d.Shape3D;
+import org.jogamp.java3d.Transform3D;
+import org.jogamp.java3d.TransformGroup;
+import org.jogamp.java3d.View;
+import org.jogamp.vecmath.Color3f;
+import org.jogamp.vecmath.Point3d;
+import org.jogamp.vecmath.Vector3d;
 import org.apache.log4j.Logger;
 import pl.edu.icm.visnow.geometries.objects.generics.OpenBranchGroup;
 import pl.edu.icm.visnow.geometries.objects.generics.OpenTransformGroup;
@@ -515,7 +515,7 @@ public class Pointer3DViewBehavior
         myMouseZoom.setSchedulingBounds(getSchedulingBounds());
         //TODO UNUSED: mouse - delete
         /*
-         javax.media.j3d.BranchGroup mouseBehaviours = new BranchGroup();
+         org.jogamp.java3d.BranchGroup mouseBehaviours = new BranchGroup();
          mouseBehaviours.addChild(myMouseOrbit);
          mouseBehaviours.addChild(myMouseTranslate);
          getViewingPlatform().addChild(mouseBehaviours);

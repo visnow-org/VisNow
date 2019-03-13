@@ -36,7 +36,7 @@
  exception statement from your version. */
 package pl.edu.icm.visnow.lib.utils;
 
-import javax.vecmath.Point3f;
+import org.jogamp.vecmath.Point3f;
 
 public class Helper
 {

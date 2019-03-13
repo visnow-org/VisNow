@@ -38,7 +38,7 @@
 //</editor-fold>
 package pl.edu.icm.visnow.lib.basic.viewers.HapticViewer3D.controller.pointer3d;
 
-import javax.media.j3d.Bounds;
+import org.jogamp.java3d.Bounds;
 import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.pick.PickObject;
 import pl.edu.icm.visnow.lib.basic.viewers.HapticViewer3D.model.devices.IPassiveDevice;
 

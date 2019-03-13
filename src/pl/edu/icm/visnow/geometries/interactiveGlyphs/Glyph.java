@@ -40,9 +40,9 @@
 
 package pl.edu.icm.visnow.geometries.interactiveGlyphs;
 
-import javax.media.j3d.IndexedLineArray;
-import javax.media.j3d.IndexedQuadArray;
-import javax.media.j3d.TransparencyAttributes;
+import org.jogamp.java3d.IndexedLineArray;
+import org.jogamp.java3d.IndexedQuadArray;
+import org.jogamp.java3d.TransparencyAttributes;
 import pl.edu.icm.visnow.geometries.interactiveGlyphs.InteractiveGlyph.GlyphType;
 import static pl.edu.icm.visnow.geometries.interactiveGlyphs.InteractiveGlyph.GlyphType.*;
 import static pl.edu.icm.visnow.geometries.interactiveGlyphs.InteractiveGlyphParams.W_ROT_VIS;

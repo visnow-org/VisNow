@@ -42,11 +42,11 @@ import java.text.NumberFormat;
 import java.util.Locale;
 import java.util.*;
 import javax.imageio.ImageIO;
-import javax.media.j3d.*;
-import javax.vecmath.Color3f;
-import javax.vecmath.Point3f;
-import javax.vecmath.TexCoord2f;
-import javax.vecmath.Vector3f;
+import org.jogamp.java3d.*;
+import org.jogamp.vecmath.Color3f;
+import org.jogamp.vecmath.Point3f;
+import org.jogamp.vecmath.TexCoord2f;
+import org.jogamp.vecmath.Vector3f;
 
 /**
  * An output stream that writes Java 3D nodes at OBJ + MTL format.

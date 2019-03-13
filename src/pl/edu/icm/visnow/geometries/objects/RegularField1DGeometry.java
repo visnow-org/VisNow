@@ -40,11 +40,11 @@
 package pl.edu.icm.visnow.geometries.objects;
 
 import java.awt.Color;
-import javax.media.j3d.GeometryArray;
-import javax.media.j3d.IndexedLineStripArray;
-import javax.media.j3d.IndexedPointArray;
-import javax.media.j3d.LineStripArray;
-import javax.vecmath.Color3f;
+import org.jogamp.java3d.GeometryArray;
+import org.jogamp.java3d.IndexedLineStripArray;
+import org.jogamp.java3d.IndexedPointArray;
+import org.jogamp.java3d.LineStripArray;
+import org.jogamp.vecmath.Color3f;
 import org.apache.log4j.Logger;
 import pl.edu.icm.jlargearrays.ByteLargeArray;
 import pl.edu.icm.jlargearrays.FloatLargeArray;

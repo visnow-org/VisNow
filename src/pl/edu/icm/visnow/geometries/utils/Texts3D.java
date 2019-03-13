@@ -39,8 +39,8 @@
 //</editor-fold>
 package pl.edu.icm.visnow.geometries.utils;
 
-import javax.media.j3d.Billboard;
-import javax.media.j3d.BoundingSphere;
+import org.jogamp.java3d.Billboard;
+import org.jogamp.java3d.BoundingSphere;
 import pl.edu.icm.visnow.geometries.objects.TextBillboard;
 import pl.edu.icm.visnow.geometries.objects.generics.OpenBranchGroup;
 import pl.edu.icm.visnow.geometries.parameters.FontParams;

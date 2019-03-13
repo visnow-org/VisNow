@@ -38,16 +38,17 @@ package pl.edu.icm.visnow.geometries.utils.transform;
  */
 import java.awt.Dimension;
 import java.awt.Point;
-import javax.media.j3d.Canvas3D;
-import javax.media.j3d.Node;
-import javax.media.j3d.RestrictedAccessException;
-import javax.media.j3d.Transform3D;
-import javax.media.j3d.View;
-import javax.vecmath.Point2d;
-import javax.vecmath.Point3d;
-import javax.vecmath.Vector3d;
+import org.jogamp.java3d.Canvas3D;
+import org.jogamp.java3d.Node;
+import org.jogamp.java3d.RestrictedAccessException;
+import org.jogamp.java3d.Transform3D;
+import org.jogamp.java3d.View;
+import org.jogamp.vecmath.Point2d;
+import org.jogamp.vecmath.Point3d;
+import org.jogamp.vecmath.Vector3d;
 import pl.edu.icm.visnow.lib.utils.SwingInstancer;
 import static org.apache.commons.math3.util.FastMath.*;
+import pl.edu.icm.visnow.geometries.viewer3d.WrappedCanvas3D;
 
 /**
  * Utility class for doing local->window transformations for case where
@@ -120,35 +121,54 @@ public class LocalToWindow
      * once.
      */
     public final void update()
-    {
-        if ((LocalToWindow.this.canvas != null) && (LocalToWindow.this.node != null)) {
-            try {
-                node.getLocalToVworld(localToVworld);
-            } catch (RestrictedAccessException e) {
-                return;
-            }
-            try {
-                canvas.getVworldToImagePlate(vworldToImagePlate);
-            } catch (RestrictedAccessException e) {
-                System.out.println("canvas secret yet");
-                return;
-            }
-
-            localToImagePlate.mul(vworldToImagePlate, localToVworld);
-            imagePlateToLocal.invert(localToImagePlate);
-            canvas.getCenterEyeInImagePlate(eyePos);
-            projType = canvas.getView().getProjectionPolicy();
-            canvasScr = canvas.getLocationOnScreen();
-            screenSize = canvas.getScreen3D().getSize();
-            double physicalScreenWidth
-                = canvas.getScreen3D().getPhysicalScreenWidth();
-            double physicalScreenHeight
-                = canvas.getScreen3D().getPhysicalScreenHeight();
-            metersPerPixelX = physicalScreenWidth / (double) screenSize.width;
-            metersPerPixelY = physicalScreenHeight / (double) screenSize.height;
+    {        
+        if(canvas.isOffScreen()) {
+            doUpdate();
+        } else {
+            SwingInstancer.swingRunLater(new Runnable() {
+                @Override
+                public void run() {
+                    doUpdate();
+                }
+            });
         }
     }
 
+    private final void doUpdate() {
+        if(canvas == null || node == null)
+            return;
+        
+        try {
+            node.getLocalToVworld(localToVworld);
+        } catch (RestrictedAccessException e) {
+            System.out.println("canvas secret yet");
+            return;
+        }
+        try {
+            canvas.getVworldToImagePlate(vworldToImagePlate);
+        } catch (RestrictedAccessException e) {
+            System.out.println("canvas secret yet");
+            return;
+        }
+
+        localToImagePlate.mul(vworldToImagePlate, localToVworld);
+        imagePlateToLocal.invert(localToImagePlate);
+        canvas.getCenterEyeInImagePlate(eyePos);
+        projType = canvas.getView().getProjectionPolicy();
+        if(canvas instanceof WrappedCanvas3D)
+            canvasScr = ((WrappedCanvas3D)canvas).getWrappedLocationOnScreen();
+        else
+            canvasScr = canvas.getLocationOnScreen();
+        screenSize = canvas.getScreen3D().getSize();
+        double physicalScreenWidth
+                = canvas.getScreen3D().getPhysicalScreenWidth();
+        double physicalScreenHeight
+                = canvas.getScreen3D().getPhysicalScreenHeight();
+        metersPerPixelX = physicalScreenWidth / (double) screenSize.width;
+        metersPerPixelY = physicalScreenHeight / (double) screenSize.height;   
+    }
+    
+    
     /**
      * Set the node and canvas and call update()
      */
@@ -170,8 +190,9 @@ public class LocalToWindow
      */
     public float transformPt(Point3d localPt, Point2d windowPt)
     {
-        if (windowPt == null || localPt == null || canvasScr == null || screenPt == null || screenSize == null || imagePlatePt == null || localToImagePlate == null)
+        if (windowPt == null || localPt == null || canvasScr == null || screenPt == null || screenSize == null || imagePlatePt == null || localToImagePlate == null) {
             return 1.0f;
+        }
 
         localToImagePlate.transform(localPt, imagePlatePt);
         double zScale = 1.0; // default, used for PARALELL_PROJECTION

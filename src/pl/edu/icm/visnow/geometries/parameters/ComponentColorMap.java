@@ -43,7 +43,7 @@ import java.beans.PropertyChangeListener;
 import java.util.ArrayList;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
-import javax.vecmath.Color3f;
+import org.jogamp.vecmath.Color3f;
 import static org.apache.commons.math3.util.FastMath.*;
 import pl.edu.icm.jscic.DataContainerSchema;
 import pl.edu.icm.jscic.dataarrays.DataArraySchema;

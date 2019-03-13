@@ -38,10 +38,10 @@
 //</editor-fold>
 package pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.pick;
 
-import javax.vecmath.Point3d;
-import javax.vecmath.Point3f;
-import javax.vecmath.Tuple3d;
-import javax.vecmath.Tuple3f;
+import org.jogamp.vecmath.Point3d;
+import org.jogamp.vecmath.Point3f;
+import org.jogamp.vecmath.Tuple3d;
+import org.jogamp.vecmath.Tuple3f;
 
 /**
  *

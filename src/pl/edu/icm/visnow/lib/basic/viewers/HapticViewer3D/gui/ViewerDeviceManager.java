@@ -38,12 +38,12 @@
 //</editor-fold>
 package pl.edu.icm.visnow.lib.basic.viewers.HapticViewer3D.gui;
 
-import com.sun.j3d.utils.universe.SimpleUniverse;
+import org.jogamp.java3d.utils.universe.SimpleUniverse;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import javax.media.j3d.Bounds;
-import javax.media.j3d.PhysicalEnvironment;
+import org.jogamp.java3d.Bounds;
+import org.jogamp.java3d.PhysicalEnvironment;
 import javax.swing.JOptionPane;
 import pl.edu.icm.visnow.geometries.viewer3d.Display3DFrame;
 import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.pick.PointerChangeListener;
@@ -280,7 +280,7 @@ public class ViewerDeviceManager
      * href="http://stackoverflow.com/questions/9857548/add-multiple-behavior-to-viewingplatform-java3d">A
      * post on StackOverflow</a>
      * @see <a
-     * href="http://download.java.net/media/java3d/javadoc/1.3.2/com/sun/j3d/utils/universe/ViewingPlatform.html#setViewPlatformBehavior(com.sun.j3d.utils.behaviors.vp.ViewPlatformBehavior)">setViewPlatformBehavior
+     * href="http://download.java.net/media/java3d/javadoc/1.3.2/com/sun/j3d/utils/universe/ViewingPlatform.html#setViewPlatformBehavior(org.jogamp.java3d.utils.behaviors.vp.ViewPlatformBehavior)">setViewPlatformBehavior
      * in Java documentation</a>
      * @param pointerController a controller with a pointer to be added
      */

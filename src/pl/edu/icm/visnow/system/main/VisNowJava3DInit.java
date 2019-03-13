@@ -59,31 +59,13 @@ public class VisNowJava3DInit
     private static final Logger LOGGER = Logger.getLogger(VisNowJava3DInit.class);
 
     @SuppressWarnings({"unchecked"})
-    public static void initJava3D(boolean debug, Logger logger) throws Java3DVersionException
+    public static void initJava3D(boolean debug, Logger logger) 
     {
 
-        //javax.media.j3d.VirtualUniverse vu = new javax.media.j3d.VirtualUniverse();
-        Map<String, String> vuMap = javax.media.j3d.VirtualUniverse.getProperties();
+        //org.jogamp.java3d.VirtualUniverse vu = new org.jogamp.java3d.VirtualUniverse();
+        Map<String, String> vuMap = org.jogamp.java3d.VirtualUniverse.getProperties();
         Set<String> vuKeys = vuMap.keySet();
         Iterator<String> vuKeysI = vuKeys.iterator();
-
-        String j3dVersion = (String) vuMap.get("j3d.version");
-        j3dVersion = j3dVersion.substring(0, 5);
-        int j3dVersion0 = 0;
-        int j3dVersion1 = 0;
-        int j3dVersion2 = 0;
-        j3dVersion0 = Integer.parseInt(j3dVersion.substring(0, 1));
-        j3dVersion1 = Integer.parseInt(j3dVersion.substring(2, 3));
-        j3dVersion2 = Integer.parseInt(j3dVersion.substring(4, 5));
-
-        logger.info("(v" + j3dVersion0 + "." + j3dVersion1 + "." + j3dVersion2 + ") ");
-        if (j3dVersion0 < 1 ||
-            (j3dVersion0 == 1 && j3dVersion1 < 5) ||
-            (j3dVersion0 == 1 && j3dVersion1 == 5 && j3dVersion2 < 1)) {
-
-            throw new Java3DVersionException(j3dVersion);
-
-        }
 
         logger.info("-------- Java3D startup info --------");
         logger.info(" * Virtual Universe properties:");
@@ -93,8 +75,7 @@ public class VisNowJava3DInit
             while (vuKeysI.hasNext()) {
                 key = vuKeysI.next();
                 logger.info("    " + key + " = " + vuMap.get(key));
-            }
-            logger.info("");
+            }         
         } else {
             logger.info("    version = " + vuMap.get("j3d.version"));
             logger.info("    vendor = " + vuMap.get("j3d.vendor"));
@@ -102,62 +83,29 @@ public class VisNowJava3DInit
             logger.info("    specification.vendor = " + vuMap.get("j3d.specification.vendor"));
             logger.info("    renderer = " + vuMap.get("j3d.renderer"));
         }
-        logger.info("");
+
 
         if (debug) {
-            GraphicsEnvironment gEnv = GraphicsEnvironment.getLocalGraphicsEnvironment();
-            GraphicsDevice[] gDevices = gEnv.getScreenDevices();
-            for (int i = 0; i < gDevices.length; i++) {
-                GraphicsDevice gDevice = gDevices[i];
-                //gDevice.
-                
-            }
-            
-            javax.media.j3d.GraphicsConfigTemplate3D template = new javax.media.j3d.GraphicsConfigTemplate3D();
-            template.setStereo(javax.media.j3d.GraphicsConfigTemplate3D.PREFERRED);
-            template.setSceneAntialiasing(javax.media.j3d.GraphicsConfigTemplate3D.PREFERRED);
+            org.jogamp.java3d.GraphicsConfigTemplate3D template = new org.jogamp.java3d.GraphicsConfigTemplate3D();
+            template.setStereo(org.jogamp.java3d.GraphicsConfigTemplate3D.PREFERRED);
+            template.setSceneAntialiasing(org.jogamp.java3d.GraphicsConfigTemplate3D.PREFERRED);
 
             GraphicsConfiguration gcfg = GraphicsEnvironment.getLocalGraphicsEnvironment().getDefaultScreenDevice().getBestConfiguration(template);
-            if (getOsType() != VisNow.OsType.OS_MAC) {
-                javax.media.j3d.Canvas3D c3d = new javax.media.j3d.Canvas3D(gcfg);
-                Map c3dMap = c3d.queryProperties();
-                Set<String> c3dMapKeys = c3dMap.keySet();
-                Iterator<String> c3dMapKeysI = c3dMapKeys.iterator();
+            org.jogamp.java3d.Canvas3D c3d = new org.jogamp.java3d.Canvas3D(gcfg);
+            Map c3dMap = c3d.queryProperties();
+            Set<String> c3dMapKeys = c3dMap.keySet();
+            Iterator<String> c3dMapKeysI = c3dMapKeys.iterator();
 
-                logger.info(" * Canvas3D properties:");
-//                if (debug) {
-                    String key;
-                    while (c3dMapKeysI.hasNext()) {
-                        key = c3dMapKeysI.next();
-                        logger.info("    " + key + " = " + c3dMap.get(key));
-                    }
-                    logger.info("");
-//                } else {
-//                    logger.info("    renderer version = " + c3dMap.get("native.version"));
-//                    logger.info("    stereoAvailable = " + c3dMap.get("stereoAvailable"));
-//                    logger.info("    sceneAntialiasingAvailable = " + c3dMap.get("sceneAntialiasingAvailable"));
-//                }
+            logger.info(" * Canvas3D properties:");
+            String key;
+            while (c3dMapKeysI.hasNext()) {
+                key = c3dMapKeysI.next();
+                logger.info("    " + key + " = " + c3dMap.get(key));
             }
+            logger.info("");
         }
         logger.info("------------------------------------------");
         logger.info("");
-    }
-
-    public static class Java3DVersionException extends Exception
-    {
-
-        private String version = "";
-
-        public Java3DVersionException(String version)
-        {
-            this.version = version;
-        }
-
-        public String getVersion()
-        {
-            return version;
-        }
-
     }
 
     private VisNowJava3DInit()

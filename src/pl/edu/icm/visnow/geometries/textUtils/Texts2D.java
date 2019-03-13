@@ -42,7 +42,7 @@ package pl.edu.icm.visnow.geometries.textUtils;
 import java.awt.Color;
 import java.awt.Font;
 import java.awt.FontMetrics;
-import javax.media.j3d.J3DGraphics2D;
+import org.jogamp.java3d.J3DGraphics2D;
 import pl.edu.icm.visnow.geometries.parameters.FontParams;
 import pl.edu.icm.visnow.geometries.utils.transform.LocalToWindow;
 import pl.edu.icm.visnow.lib.utils.sort.IndirectComparator;

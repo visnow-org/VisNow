@@ -47,7 +47,7 @@ import javax.swing.JPanel;
 import javax.swing.WindowConstants;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
-import javax.vecmath.Color3f;
+import org.jogamp.vecmath.Color3f;
 import pl.edu.icm.visnow.gui.icons.IconsContainer;
 import static org.apache.commons.math3.util.FastMath.*;
 

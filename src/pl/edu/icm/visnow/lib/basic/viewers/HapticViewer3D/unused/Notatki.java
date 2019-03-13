@@ -1,11 +1,11 @@
 package pl.edu.icm.visnow.lib.basic.viewers.HapticViewer3D.unused;
 
 //
-//import com.sun.j3d.utils.behaviors.mouse.*;
-//import com.sun.j3d.utils.behaviors.sensor.*;
-//import com.sun.j3d.utils.behaviors.vp.*;
-//import com.sun.j3d.utils.picking.*;
-//import javax.media.j3d.InputDevice;
+//import org.jogamp.java3d.utils.behaviors.mouse.*;
+//import org.jogamp.java3d.utils.behaviors.sensor.*;
+//import org.jogamp.java3d.utils.behaviors.vp.*;
+//import org.jogamp.java3d.utils.picking.*;
+//import org.jogamp.java3d.InputDevice;
 
 /*
  * Behaviors:
@@ -67,17 +67,17 @@ public class Notatki
      */
     public void rozneLinki()
     {
-        //        com.sun.j3d.utils.behaviors.sensor.SensorEventAgent a0;
-        //        com.sun.j3d.utils.behaviors.sensor.Mouse6DPointerBehavior a1;
-        //        com.sun.j3d.utils.behaviors.mouse.MouseRotate a2;
-        //        com.sun.j3d.utils.behaviors.mouse.MouseTranslate a3;
-        //        com.sun.j3d.utils.behaviors.mouse.MouseWheelZoom a4;
-        //        com.sun.j3d.utils.behaviors.mouse.MouseBehavior a5;
-        //        com.sun.j3d.utils.behaviors.vp.WandViewBehavior a7;
+        //        org.jogamp.java3d.utils.behaviors.sensor.SensorEventAgent a0;
+        //        org.jogamp.java3d.utils.behaviors.sensor.Mouse6DPointerBehavior a1;
+        //        org.jogamp.java3d.utils.behaviors.mouse.MouseRotate a2;
+        //        org.jogamp.java3d.utils.behaviors.mouse.MouseTranslate a3;
+        //        org.jogamp.java3d.utils.behaviors.mouse.MouseWheelZoom a4;
+        //        org.jogamp.java3d.utils.behaviors.mouse.MouseBehavior a5;
+        //        org.jogamp.java3d.utils.behaviors.vp.WandViewBehavior a7;
         //
         //        InputDevice id = null;
         //
-        //        javax.media.j3d.WakeupOnAWTEvent a6;
+        //        org.jogamp.java3d.WakeupOnAWTEvent a6;
     }
 
     public void logowanie_i_debuggowanie()

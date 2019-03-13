@@ -39,8 +39,8 @@
 
 package pl.edu.icm.visnow.geometries.objects.generics;
 
-import javax.media.j3d.Node;
-import javax.media.j3d.Shape3D;
+import org.jogamp.java3d.Node;
+import org.jogamp.java3d.Shape3D;
 
 /**
  *

@@ -39,7 +39,7 @@
 package pl.edu.icm.visnow.geometries.utils;
 
 import static org.apache.commons.math3.util.FastMath.*;
-import javax.vecmath.Color3f;
+import org.jogamp.vecmath.Color3f;
 import pl.edu.icm.jlargearrays.ComplexFloatLargeArray;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
 import pl.edu.icm.visnow.datamaps.ColorMapManager;

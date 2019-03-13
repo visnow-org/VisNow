@@ -37,7 +37,7 @@
 package pl.edu.icm.visnow.lib.basic.viewers.FieldViewer3D.ViewPanels;
 
 import java.awt.BorderLayout;
-import javax.media.j3d.Canvas3D;
+import org.jogamp.java3d.Canvas3D;
 import javax.swing.JPopupMenu;
 import pl.edu.icm.visnow.geometries.viewer3d.Display3DPanel;
 

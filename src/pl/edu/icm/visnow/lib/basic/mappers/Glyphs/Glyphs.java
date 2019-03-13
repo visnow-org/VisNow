@@ -41,10 +41,10 @@ package pl.edu.icm.visnow.lib.basic.mappers.Glyphs;
 import static org.apache.commons.math3.util.FastMath.*;
 
 import java.awt.Color;
-import javax.media.j3d.*;
+import org.jogamp.java3d.*;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
-import javax.vecmath.Color3f;
+import org.jogamp.vecmath.Color3f;
 
 import pl.edu.icm.jscic.DataContainerSchema;
 import pl.edu.icm.jscic.Field;

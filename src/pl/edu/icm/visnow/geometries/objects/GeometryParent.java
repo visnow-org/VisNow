@@ -42,9 +42,9 @@ import java.awt.Color;
 import pl.edu.icm.visnow.geometries.objects.generics.OpenBranchGroup;
 import java.util.SortedSet;
 
-import javax.media.j3d.J3DGraphics2D;
-import javax.media.j3d.Node;
-import javax.media.j3d.Transform3D;
+import org.jogamp.java3d.J3DGraphics2D;
+import org.jogamp.java3d.Node;
+import org.jogamp.java3d.Transform3D;
 import pl.edu.icm.visnow.geometries.parameters.RenderingParams;
 import pl.edu.icm.visnow.geometries.utils.transform.LocalToWindow;
 

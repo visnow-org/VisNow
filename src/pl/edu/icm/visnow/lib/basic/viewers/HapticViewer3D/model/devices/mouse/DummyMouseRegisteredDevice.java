@@ -38,8 +38,8 @@
 //</editor-fold>
 package pl.edu.icm.visnow.lib.basic.viewers.HapticViewer3D.model.devices.mouse;
 
-import javax.media.j3d.Transform3D;
-import javax.vecmath.Tuple3f;
+import org.jogamp.java3d.Transform3D;
+import org.jogamp.vecmath.Tuple3f;
 import pl.edu.icm.visnow.lib.basic.viewers.HapticViewer3D.model.devices.BasicRegisteredDevice;
 import pl.edu.icm.visnow.lib.basic.viewers.HapticViewer3D.model.devices.DeviceType;
 

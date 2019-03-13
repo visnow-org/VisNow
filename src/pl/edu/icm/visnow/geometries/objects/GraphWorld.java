@@ -43,7 +43,7 @@ import java.awt.Color;
 import java.awt.FontMetrics;
 import java.awt.geom.GeneralPath;
 import java.util.ArrayList;
-import javax.media.j3d.J3DGraphics2D;
+import org.jogamp.java3d.J3DGraphics2D;
 import pl.edu.icm.jscic.RegularField;
 import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.visnow.geometries.parameters.GraphWorldParams;

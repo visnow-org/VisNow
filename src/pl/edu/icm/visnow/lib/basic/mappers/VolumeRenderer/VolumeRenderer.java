@@ -41,11 +41,11 @@ package pl.edu.icm.visnow.lib.basic.mappers.VolumeRenderer;
 
 import pl.edu.icm.visnow.geometries.utils.TextureVolumeRenderer;
 import java.util.ArrayList;
-import javax.media.j3d.Transform3D;
-import javax.media.j3d.TransparencyAttributes;
+import org.jogamp.java3d.Transform3D;
+import org.jogamp.java3d.TransparencyAttributes;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
-import javax.vecmath.Vector3f;
+import org.jogamp.vecmath.Vector3f;
 import org.apache.log4j.Logger;
 import pl.edu.icm.jscic.DataContainerSchema;
 import pl.edu.icm.jscic.RegularField;
