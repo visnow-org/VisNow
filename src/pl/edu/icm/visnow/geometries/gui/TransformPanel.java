@@ -39,9 +39,9 @@
 
 package pl.edu.icm.visnow.geometries.gui;
 
-import javax.media.j3d.Transform3D;
-import javax.vecmath.Matrix3f;
-import javax.vecmath.Vector3f;
+import org.jogamp.java3d.Transform3D;
+import org.jogamp.vecmath.Matrix3f;
+import org.jogamp.vecmath.Vector3f;
 import pl.edu.icm.visnow.geometries.objects.SignalingTransform3D;
 import pl.edu.icm.visnow.geometries.parameters.TransformParams;
 import pl.edu.icm.visnow.lib.utils.SwingInstancer;

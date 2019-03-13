@@ -36,11 +36,11 @@
  exception statement from your version. */
 package pl.edu.icm.visnow.geometries.geometryTemplates;
 
-import javax.media.j3d.GeometryArray;
-import javax.media.j3d.IndexedGeometryStripArray;
-import javax.media.j3d.IndexedTriangleStripArray;
-import javax.media.j3d.PolygonAttributes;
-import javax.vecmath.Color3f;
+import org.jogamp.java3d.GeometryArray;
+import org.jogamp.java3d.IndexedGeometryStripArray;
+import org.jogamp.java3d.IndexedTriangleStripArray;
+import org.jogamp.java3d.PolygonAttributes;
+import org.jogamp.vecmath.Color3f;
 import pl.edu.icm.visnow.geometries.objects.GeometryObject;
 import pl.edu.icm.visnow.geometries.objects.generics.OpenAppearance;
 import pl.edu.icm.visnow.geometries.objects.generics.OpenMaterial;

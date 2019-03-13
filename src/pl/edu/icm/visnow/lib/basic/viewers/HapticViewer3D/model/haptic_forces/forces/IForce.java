@@ -38,7 +38,7 @@
 //</editor-fold>
 package pl.edu.icm.visnow.lib.basic.viewers.HapticViewer3D.model.haptic_forces.forces;
 
-import javax.vecmath.Vector3f;
+import org.jogamp.vecmath.Vector3f;
 import pl.edu.icm.visnow.lib.basic.viewers.HapticViewer3D.ILocalToVworldGetter;
 import pl.edu.icm.visnow.lib.basic.viewers.HapticViewer3D.ITrackerToVworldGetter;
 import pl.edu.icm.visnow.lib.basic.viewers.HapticViewer3D.model.haptic_forces.CoordinateSystem;

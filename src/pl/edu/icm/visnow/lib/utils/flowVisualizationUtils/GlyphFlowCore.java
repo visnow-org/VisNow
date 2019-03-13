@@ -42,12 +42,6 @@ package pl.edu.icm.visnow.lib.utils.flowVisualizationUtils;
 
 import java.util.ArrayList;
 import java.util.Arrays;
-import javax.media.j3d.GeometryArray;
-import javax.media.j3d.IndexedGeometryStripArray;
-import javax.media.j3d.IndexedLineStripArray;
-import javax.media.j3d.IndexedTriangleFanArray;
-import javax.media.j3d.IndexedTriangleStripArray;
-import javax.media.j3d.PolygonAttributes;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
 import static org.apache.commons.math3.util.FastMath.sqrt;
@@ -70,6 +64,12 @@ import pl.edu.icm.visnow.geometries.utils.ColorMapper;
 import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.render.RenderEvent;
 import pl.edu.icm.visnow.engine.core.ParameterChangeListener;
 import static org.apache.commons.math3.util.FastMath.abs;
+import org.jogamp.java3d.GeometryArray;
+import org.jogamp.java3d.IndexedGeometryStripArray;
+import org.jogamp.java3d.IndexedLineStripArray;
+import org.jogamp.java3d.IndexedTriangleFanArray;
+import org.jogamp.java3d.IndexedTriangleStripArray;
+import org.jogamp.java3d.PolygonAttributes;
 
 /**
  *

@@ -38,10 +38,10 @@
 //</editor-fold>
 package pl.edu.icm.visnow.lib.basic.viewers.HapticViewer3D.controller.pointer3d;
 
-import com.sun.j3d.utils.geometry.Sphere;
-import javax.media.j3d.ColoringAttributes;
-import javax.media.j3d.Transform3D;
-import javax.vecmath.Vector3f;
+import org.jogamp.java3d.utils.geometry.Sphere;
+import org.jogamp.java3d.ColoringAttributes;
+import org.jogamp.java3d.Transform3D;
+import org.jogamp.vecmath.Vector3f;
 import pl.edu.icm.visnow.geometries.objects.generics.OpenAppearance;
 import pl.edu.icm.visnow.geometries.objects.generics.OpenTransformGroup;
 

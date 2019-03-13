@@ -1,7 +1,7 @@
 package pl.edu.icm.visnow.geometries.viewer3d.MoviesManager;
 
 import java.awt.BorderLayout;
-import javax.media.j3d.Canvas3D;
+import org.jogamp.java3d.Canvas3D;
 
 /**
  * @author Norbert Kapiński (norkap@icm.edu.pl) University of Warsaw,

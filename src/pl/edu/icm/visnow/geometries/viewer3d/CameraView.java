@@ -40,11 +40,11 @@ package pl.edu.icm.visnow.geometries.viewer3d;
  *
  * @author Krzysztof S. Nowinski, University of Warsaw ICM
  */
-import com.sun.j3d.utils.geometry.*;
-import com.sun.j3d.utils.picking.behaviors.*;
+import org.jogamp.java3d.utils.geometry.*;
+import org.jogamp.java3d.utils.picking.behaviors.*;
 import java.awt.*;
-import javax.media.j3d.*;
-import javax.vecmath.*;
+import org.jogamp.java3d.*;
+import org.jogamp.vecmath.*;
 import pl.edu.icm.visnow.geometries.objects.generics.OpenAppearance;
 import pl.edu.icm.visnow.geometries.objects.generics.OpenMaterial;
 import static org.apache.commons.math3.util.FastMath.*;

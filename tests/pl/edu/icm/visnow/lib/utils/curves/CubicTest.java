@@ -38,7 +38,7 @@
 package pl.edu.icm.visnow.lib.utils.curves;
 
 import java.util.Random;
-import javax.vecmath.Point3d;
+import org.jogamp.vecmath.Point3d;
 
 import org.junit.After;
 import org.junit.AfterClass;

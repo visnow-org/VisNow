@@ -40,7 +40,7 @@
 
 package pl.edu.icm.visnow.geometries.viewer3d.lights;
 
-import javax.vecmath.Color3f;
+import org.jogamp.vecmath.Color3f;
 
 /**
  *

@@ -39,10 +39,10 @@
 package pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.pick;
 
 import java.util.EventObject;
-import javax.media.j3d.Transform3D;
-import javax.vecmath.Matrix3d;
-import javax.vecmath.Matrix3f;
-import javax.vecmath.Point3d;
+import org.jogamp.java3d.Transform3D;
+import org.jogamp.vecmath.Matrix3d;
+import org.jogamp.vecmath.Matrix3f;
+import org.jogamp.vecmath.Point3d;
 import static org.apache.commons.math3.util.FastMath.*;
 
 /**

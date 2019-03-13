@@ -39,7 +39,7 @@
 
 package pl.edu.icm.visnow.geometries.interactiveGlyphs;
 
-import javax.media.j3d.Node;
+import org.jogamp.java3d.Node;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
 import pl.edu.icm.jscic.Field;
 import pl.edu.icm.visnow.engine.core.ParameterChangeListener;

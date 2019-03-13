@@ -44,7 +44,7 @@ import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.nio.charset.Charset;
 import java.util.ArrayList;
-import javax.vecmath.Vector3f;
+import org.jogamp.vecmath.Vector3f;
 import org.apache.log4j.Logger;
 import pl.edu.icm.jscic.CellArray;
 import pl.edu.icm.jscic.CellSet;

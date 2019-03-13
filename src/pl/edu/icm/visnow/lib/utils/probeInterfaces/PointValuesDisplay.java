@@ -42,7 +42,7 @@ package pl.edu.icm.visnow.lib.utils.probeInterfaces;
 import java.awt.Color;
 import java.awt.Font;
 import java.awt.FontMetrics;
-import javax.media.j3d.J3DGraphics2D;
+import org.jogamp.java3d.J3DGraphics2D;
 
 /**
  * @author know (Krzysztof S. Nowinski (know@icm.edu.pl)

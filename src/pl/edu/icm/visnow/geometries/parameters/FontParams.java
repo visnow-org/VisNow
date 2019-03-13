@@ -43,7 +43,7 @@ import java.awt.Font;
 import java.util.ArrayList;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
-import javax.vecmath.Color3f;
+import org.jogamp.vecmath.Color3f;
 import pl.edu.icm.visnow.geometries.utils.transform.LocalToWindow;
 import static org.apache.commons.math3.util.FastMath.*;
 import static pl.edu.icm.visnow.geometries.parameters.FontParams.Decoration.*;

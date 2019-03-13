@@ -36,7 +36,7 @@
  exception statement from your version. */
 package pl.edu.icm.visnow.geometries.gui;
 
-import javax.media.j3d.LineAttributes;
+import org.jogamp.java3d.LineAttributes;
 import pl.edu.icm.jscic.Field;
 import pl.edu.icm.visnow.geometries.parameters.PresentationParams;
 

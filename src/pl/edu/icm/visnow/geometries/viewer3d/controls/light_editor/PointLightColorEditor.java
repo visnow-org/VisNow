@@ -43,7 +43,7 @@ import java.awt.image.BufferedImage;
 import javax.imageio.ImageIO;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
-import javax.vecmath.Color3f;
+import org.jogamp.vecmath.Color3f;
 import pl.edu.icm.visnow.geometries.viewer3d.lights.EditablePointLight;
 
 /**

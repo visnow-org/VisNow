@@ -39,7 +39,7 @@
 package pl.edu.icm.visnow.lib.basic.viewers.HapticViewer3D.unused;
 
 /**
- * Modifed version of com.sun.j3d.utils.behaviors.mouse.MouseZoom
+ * Modifed version of org.jogamp.java3d.utils.behaviors.mouse.MouseZoom
  *
  * @author Krzysztof Madejski <krzysztof@madejscy.pl> ICM, University of Warsaw
  */

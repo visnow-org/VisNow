@@ -43,7 +43,7 @@ import java.awt.Color;
 import java.awt.Font;
 import java.awt.FontMetrics;
 import java.util.Vector;
-import javax.media.j3d.J3DGraphics2D;
+import org.jogamp.java3d.J3DGraphics2D;
 
 /**
  * @author know (Krzysztof S. Nowinski (know@icm.edu.pl)

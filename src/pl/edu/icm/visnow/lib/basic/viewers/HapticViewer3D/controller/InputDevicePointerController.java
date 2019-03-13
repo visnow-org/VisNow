@@ -39,10 +39,10 @@
 // XXX: This file was DELETED in rev. 4348 - similar functionality was then implemented in PhantomHL.java
 package pl.edu.icm.visnow.lib.basic.viewers.HapticViewer3D.controller;
 
-import javax.media.j3d.InputDevice;
-import javax.media.j3d.Sensor;
-import javax.media.j3d.Transform3D;
-import javax.vecmath.Tuple3f;
+import org.jogamp.java3d.InputDevice;
+import org.jogamp.java3d.Sensor;
+import org.jogamp.java3d.Transform3D;
+import org.jogamp.vecmath.Tuple3f;
 import pl.edu.icm.visnow.lib.basic.viewers.HapticViewer3D.controller.pointer3d.IViewPointer;
 import pl.edu.icm.visnow.lib.basic.viewers.HapticViewer3D.controller.pointer3d.Pointer3DViewBehavior;
 import pl.edu.icm.visnow.lib.basic.viewers.HapticViewer3D.model.devices.IPassiveDevice;

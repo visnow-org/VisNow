@@ -40,7 +40,7 @@ import javax.swing.Icon;
 import javax.swing.ImageIcon;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
-import javax.vecmath.Color3f;
+import org.jogamp.vecmath.Color3f;
 import pl.edu.icm.visnow.geometries.viewer3d.lights.EditableDirectionalLight;
 import pl.edu.icm.visnow.gui.icons.IconsContainer;
 

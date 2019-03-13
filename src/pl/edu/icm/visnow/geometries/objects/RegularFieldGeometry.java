@@ -40,10 +40,10 @@
 
 package pl.edu.icm.visnow.geometries.objects;
 
-import javax.media.j3d.IndexedLineStripArray;
-import javax.media.j3d.IndexedPointArray;
-import javax.media.j3d.IndexedTriangleStripArray;
-import javax.media.j3d.Transform3D;
+import org.jogamp.java3d.IndexedLineStripArray;
+import org.jogamp.java3d.IndexedPointArray;
+import org.jogamp.java3d.IndexedTriangleStripArray;
+import org.jogamp.java3d.Transform3D;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
 import pl.edu.icm.jlargearrays.IntLargeArray;
