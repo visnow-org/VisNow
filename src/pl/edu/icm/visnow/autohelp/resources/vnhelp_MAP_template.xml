@@ -42,7 +42,7 @@
 
 
 <% for varMod in modules %>
-        <mapID target="<$ varMod.class $>" url="help/modules/<$ varMod.class $>/module.html" />
+        <mapID target="<$ varMod.class $>" url="help/modules/<$ varMod.name $>/module.html" />
 <% endfor %>
 
 </map>
