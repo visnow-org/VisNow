@@ -36,10 +36,10 @@
  exception statement from your version. */
 package pl.edu.icm.visnow.geometries.geometryTemplates;
 
-import com.sun.j3d.utils.image.TextureLoader;
+import org.jogamp.java3d.utils.image.TextureLoader;
 import java.awt.Color;
-import javax.media.j3d.*;
-import javax.vecmath.Color3f;
+import org.jogamp.java3d.*;
+import org.jogamp.vecmath.Color3f;
 import pl.edu.icm.visnow.geometries.objects.GeometryObject;
 import pl.edu.icm.visnow.geometries.objects.generics.*;
 

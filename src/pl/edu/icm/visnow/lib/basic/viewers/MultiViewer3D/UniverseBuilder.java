@@ -36,10 +36,10 @@
  exception statement from your version. */
 package pl.edu.icm.visnow.lib.basic.viewers.MultiViewer3D;
 
-import com.sun.j3d.utils.behaviors.mouse.MouseRotate;
-import javax.media.j3d.*;
-import javax.vecmath.Point3d;
-import javax.vecmath.Vector3f;
+import org.jogamp.java3d.utils.behaviors.mouse.MouseRotate;
+import org.jogamp.java3d.*;
+import org.jogamp.vecmath.Point3d;
+import org.jogamp.vecmath.Vector3f;
 import static org.apache.commons.math3.util.FastMath.*;
 
 /**

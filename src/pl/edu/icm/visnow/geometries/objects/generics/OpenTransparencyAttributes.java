@@ -40,7 +40,7 @@
 
 package pl.edu.icm.visnow.geometries.objects.generics;
 
-import javax.media.j3d.TransparencyAttributes;
+import org.jogamp.java3d.TransparencyAttributes;
 
 /**
  *

@@ -1,11 +1,11 @@
 package pl.edu.icm.visnow.geometries.viewer3d.MoviesManager;
 
 import java.text.DecimalFormat;
-import javax.media.j3d.GeometryArray;
-import javax.media.j3d.IndexedLineStripArray;
-import javax.media.j3d.Transform3D;
-import javax.vecmath.Point3d;
-import javax.vecmath.Vector3d;
+import org.jogamp.java3d.GeometryArray;
+import org.jogamp.java3d.IndexedLineStripArray;
+import org.jogamp.java3d.Transform3D;
+import org.jogamp.vecmath.Point3d;
+import org.jogamp.vecmath.Vector3d;
 import pl.edu.icm.visnow.geometries.geometryTemplates.Glyph;
 import pl.edu.icm.visnow.geometries.geometryTemplates.Templates;
 import pl.edu.icm.visnow.geometries.objects.GeometryObject;

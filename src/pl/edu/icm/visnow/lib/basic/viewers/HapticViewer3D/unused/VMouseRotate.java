@@ -40,11 +40,11 @@ package pl.edu.icm.visnow.lib.basic.viewers.HapticViewer3D.unused;
 
 import java.awt.Component;
 import java.awt.event.MouseEvent;
-import javax.media.j3d.TransformGroup;
-import javax.vecmath.Vector3d;
+import org.jogamp.java3d.TransformGroup;
+import org.jogamp.vecmath.Vector3d;
 
 /**
- * Modifed version of com.sun.j3d.utils.behaviors.mouse.MouseRotate
+ * Modifed version of org.jogamp.java3d.utils.behaviors.mouse.MouseRotate
  *
  * @author Krzysztof Madejski <krzysztof@madejscy.pl> ICM, University of Warsaw
  */

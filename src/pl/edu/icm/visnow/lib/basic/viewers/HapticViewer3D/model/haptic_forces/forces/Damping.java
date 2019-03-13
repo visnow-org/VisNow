@@ -38,8 +38,8 @@
 //</editor-fold>
 package pl.edu.icm.visnow.lib.basic.viewers.HapticViewer3D.model.haptic_forces.forces;
 
-import javax.vecmath.Point3f;
-import javax.vecmath.Vector3f;
+import org.jogamp.vecmath.Point3f;
+import org.jogamp.vecmath.Vector3f;
 import org.apache.log4j.Logger;
 import pl.edu.icm.visnow.lib.basic.viewers.HapticViewer3D.ITrackerToVworldGetter;
 import pl.edu.icm.visnow.lib.basic.viewers.HapticViewer3D.model.haptic_forces.CoordinateSystem;

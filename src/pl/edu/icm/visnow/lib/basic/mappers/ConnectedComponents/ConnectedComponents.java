@@ -36,7 +36,7 @@
  exception statement from your version. */
 package pl.edu.icm.visnow.lib.basic.mappers.ConnectedComponents;
 
-import javax.media.j3d.PickInfo;
+import org.jogamp.java3d.PickInfo;
 import pl.edu.icm.jscic.IrregularField;
 import pl.edu.icm.visnow.engine.core.InputEgg;
 import pl.edu.icm.visnow.engine.core.OutputEgg;

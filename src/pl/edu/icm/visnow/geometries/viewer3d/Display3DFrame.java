@@ -77,7 +77,7 @@ public class Display3DFrame extends JFrame
         getContentPane().add(displayPanel, java.awt.BorderLayout.CENTER);
         stereoItem.setEnabled(displayPanel.getStereoAvailable());
         displayPanel.setParentFrame(this);
-
+        
     }
 
     /**

@@ -43,7 +43,7 @@ import java.awt.*;
 import java.awt.geom.GeneralPath;
 import java.awt.image.BufferedImage;
 import java.text.DecimalFormat;
-import javax.media.j3d.J3DGraphics2D;
+import org.jogamp.java3d.J3DGraphics2D;
 import javax.swing.JLabel;
 import pl.edu.icm.visnow.geometries.parameters.ColormapLegendParameters;
 import pl.edu.icm.visnow.geometries.utils.transform.LocalToWindow;
@@ -308,7 +308,7 @@ public class ColormapLegend extends Geometry2D
         titleFontSize = (int) (1.25 * fontSize);
         font = new java.awt.Font("Dialog", 0, fontSize);
         titleFont = new java.awt.Font("Dialog", 0, titleFontSize);
-        fm = new JLabel().getFontMetrics(font);
+        fm = gr.getFontMetrics(font);
         String fString = "####";
         if (k > 0) {
             fString = fString += ".";
@@ -326,7 +326,7 @@ public class ColormapLegend extends Geometry2D
             return;
 
         // title
-        fm = new JLabel().getFontMetrics(titleFont);
+        fm = gr.getFontMetrics(titleFont); 
         int xOff = 0, yOff = 0;
         switch (params.getPosition()) {
         case SOUTH:

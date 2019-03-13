@@ -40,7 +40,7 @@ package pl.edu.icm.visnow.lib.templates.visualization.modules;
 
 import java.awt.Color;
 import java.awt.image.BufferedImage;
-import javax.media.j3d.PickInfo;
+import org.jogamp.java3d.PickInfo;
 import pl.edu.icm.visnow.engine.core.ModuleCore;
 import pl.edu.icm.visnow.engine.core.Output;
 import pl.edu.icm.visnow.engine.core.OutputEgg;

@@ -39,8 +39,8 @@
 
 package pl.edu.icm.visnow.geometries.objects.generics;
 
-import javax.media.j3d.Appearance;
-import javax.media.j3d.TextureAttributes;
+import org.jogamp.java3d.Appearance;
+import org.jogamp.java3d.TextureAttributes;
 
 /**
  *

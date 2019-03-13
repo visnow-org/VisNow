@@ -39,16 +39,16 @@
 // CLASS NOT USED!!
 package pl.edu.icm.visnow.lib.basic.viewers.HapticViewer3D.unused;
 
-import com.sun.j3d.utils.behaviors.sensor.SensorEvent;
-import com.sun.j3d.utils.behaviors.sensor.SensorEventAgent;
-import com.sun.j3d.utils.behaviors.sensor.SensorInputAdaptor;
+import org.jogamp.java3d.utils.behaviors.sensor.SensorEvent;
+import org.jogamp.java3d.utils.behaviors.sensor.SensorEventAgent;
+import org.jogamp.java3d.utils.behaviors.sensor.SensorInputAdaptor;
 import java.util.Enumeration;
-import javax.media.j3d.Behavior;
-import javax.media.j3d.Sensor;
-import javax.media.j3d.Transform3D;
-import javax.media.j3d.TransformGroup;
-import javax.media.j3d.WakeupCondition;
-import javax.media.j3d.WakeupOnElapsedFrames;
+import org.jogamp.java3d.Behavior;
+import org.jogamp.java3d.Sensor;
+import org.jogamp.java3d.Transform3D;
+import org.jogamp.java3d.TransformGroup;
+import org.jogamp.java3d.WakeupCondition;
+import org.jogamp.java3d.WakeupOnElapsedFrames;
 import pl.edu.icm.visnow.lib.basic.viewers.HapticViewer3D.controller.InputDevicePointerController;
 
 /**

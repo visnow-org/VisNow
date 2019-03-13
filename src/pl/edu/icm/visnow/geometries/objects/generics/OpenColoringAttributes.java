@@ -39,8 +39,8 @@
 
 package pl.edu.icm.visnow.geometries.objects.generics;
 
-import javax.media.j3d.ColoringAttributes;
-import javax.vecmath.Color3f;
+import org.jogamp.java3d.ColoringAttributes;
+import org.jogamp.vecmath.Color3f;
 
 /**
  *

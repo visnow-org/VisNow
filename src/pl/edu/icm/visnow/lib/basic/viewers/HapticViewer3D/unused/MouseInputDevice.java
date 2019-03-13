@@ -45,10 +45,10 @@ import java.awt.event.MouseListener;
 import java.awt.event.MouseMotionListener;
 import java.awt.event.MouseWheelEvent;
 import java.awt.event.MouseWheelListener;
-import javax.media.j3d.InputDevice;
-import javax.media.j3d.Sensor;
-import javax.media.j3d.Transform3D;
-import javax.vecmath.Vector3d;
+import org.jogamp.java3d.InputDevice;
+import org.jogamp.java3d.Sensor;
+import org.jogamp.java3d.Transform3D;
+import org.jogamp.vecmath.Vector3d;
 
 /**
  *

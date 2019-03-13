@@ -38,7 +38,7 @@
 //</editor-fold>
 package pl.edu.icm.visnow.lib.utils.geometry2D;
 
-import javax.vecmath.*;
+import org.jogamp.vecmath.*;
 import java.awt.*;
 import pl.edu.icm.visnow.geometries.parameters.FontParams;
 

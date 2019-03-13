@@ -39,9 +39,9 @@
 package pl.edu.icm.visnow.geometries.objects;
 
 import java.util.ArrayList;
-import javax.media.j3d.J3DGraphics2D;
-import javax.media.j3d.MultipleParentException;
-import javax.media.j3d.Transform3D;
+import org.jogamp.java3d.J3DGraphics2D;
+import org.jogamp.java3d.MultipleParentException;
+import org.jogamp.java3d.Transform3D;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
 import org.apache.log4j.Logger;

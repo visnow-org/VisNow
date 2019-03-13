@@ -1,9 +1,9 @@
 package pl.edu.icm.visnow.geometries.viewer3d.MoviesManager;
 
 import java.util.ArrayList;
-import javax.media.j3d.GeometryArray;
-import javax.media.j3d.IndexedLineStripArray;
-import javax.vecmath.Point3d;
+import org.jogamp.java3d.GeometryArray;
+import org.jogamp.java3d.IndexedLineStripArray;
+import org.jogamp.vecmath.Point3d;
 import org.apache.log4j.Logger;
 import pl.edu.icm.visnow.geometries.objects.GeometryObject;
 import pl.edu.icm.visnow.geometries.objects.generics.OpenBranchGroup;

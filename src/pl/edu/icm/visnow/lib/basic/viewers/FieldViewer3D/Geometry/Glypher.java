@@ -37,7 +37,7 @@
 package pl.edu.icm.visnow.lib.basic.viewers.FieldViewer3D.Geometry;
 
 import java.util.ArrayList;
-import javax.media.j3d.*;
+import org.jogamp.java3d.*;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
 import pl.edu.icm.visnow.geometries.geometryTemplates.Glyph;

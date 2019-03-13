@@ -42,7 +42,7 @@ package pl.edu.icm.visnow.lib.utils.probeInterfaces;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
-import javax.media.j3d.J3DGraphics2D;
+import org.jogamp.java3d.J3DGraphics2D;
 import pl.edu.icm.jscic.Field;
 import pl.edu.icm.jscic.IrregularField;
 import pl.edu.icm.jscic.dataarrays.DataArray;

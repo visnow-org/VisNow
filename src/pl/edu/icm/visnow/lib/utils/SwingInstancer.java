@@ -69,6 +69,11 @@ public class SwingInstancer
         }
     }
 
+    /**
+     * Asynchronously runs <code>r</code> in Swing dispatch thread.
+     * <p>
+     * @param r Runnable to be called
+     */
     public static void swingRunLater(Runnable r)
     {
         if (SwingUtilities.isEventDispatchThread()) {
@@ -79,6 +84,23 @@ public class SwingInstancer
 
     }
 
+    /**
+     * Asynchronously runs <code>r</code> in Swing dispatch thread if condition is true,
+     * otherwise run in-place.
+     * <p>
+     * @param r Runnable to be called
+     * @param condition for running asynchronously
+     */
+    public static void swingRunLater(Runnable r, boolean condition)
+    {
+        if (SwingUtilities.isEventDispatchThread() || !condition) {
+            r.run();
+        } else {
+            SwingUtilities.invokeLater(r);
+        }
+
+    }    
+    
     private SwingInstancer()
     {
     }

@@ -42,7 +42,7 @@ package pl.edu.icm.visnow.lib.utils.pointProbe;
 
 import java.awt.Color;
 import java.util.Vector;
-import javax.media.j3d.J3DGraphics2D;
+import org.jogamp.java3d.J3DGraphics2D;
 import pl.edu.icm.jscic.IrregularField;
 import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.visnow.geometries.utils.transform.LocalToWindow;

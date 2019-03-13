@@ -41,8 +41,8 @@
 package pl.edu.icm.visnow.geometries.geometryTemplates;
 
 import java.util.Arrays;
-import javax.media.j3d.GeometryArray;
-import javax.media.j3d.IndexedLineStripArray;
+import org.jogamp.java3d.GeometryArray;
+import org.jogamp.java3d.IndexedLineStripArray;
 import pl.edu.icm.jscic.RegularField;
 import pl.edu.icm.visnow.geometries.objects.generics.OpenAppearance;
 import pl.edu.icm.visnow.geometries.objects.generics.OpenBranchGroup;

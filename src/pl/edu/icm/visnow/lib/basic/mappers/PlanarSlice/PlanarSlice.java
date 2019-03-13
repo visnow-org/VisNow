@@ -40,9 +40,9 @@
 package pl.edu.icm.visnow.lib.basic.mappers.PlanarSlice;
 
 import java.util.Arrays;
-import javax.media.j3d.J3DGraphics2D;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
+import org.jogamp.java3d.J3DGraphics2D;
 import pl.edu.icm.jscic.CellSet;
 import pl.edu.icm.jscic.DataContainer;
 import pl.edu.icm.jscic.Field;
