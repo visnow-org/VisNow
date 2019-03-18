@@ -133,11 +133,15 @@ public class Axes3D extends VisualizationModule
     public void onActive()
     {
         fromInput = true;
-        if (getInputFirstValue("inField") == null)
+        if (getInputFirstValue("inField") == null) {
+            axes3DObject.update(null, params);
             return;
+        }
         inField = ((VNField) getInputFirstValue("inField")).getField();
-        if (inField == null)
+        if (inField == null) {
+            axes3DObject.update(null, params);
             return;
+        }
         ui.setInfield(inField);
         fromInput = false;
         params.setActiveValue(false);

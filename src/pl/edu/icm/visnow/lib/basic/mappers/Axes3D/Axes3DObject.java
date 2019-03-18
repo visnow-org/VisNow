@@ -125,6 +125,7 @@ public class Axes3DObject extends DataMappedGeometryObject
     public void update(Field field, Axes3DParams params)
     {
         if (params == null || field == null) {
+            drawX = drawY = drawZ = false;
             return;
         }
         this.field = field;
@@ -806,14 +807,19 @@ public class Axes3DObject extends DataMappedGeometryObject
     }
 
     @Override
-    public void drawLocal2D(J3DGraphics2D vGraphics, LocalToWindow ltw, int w, int h)
-    {
-        xValueLabels.draw(vGraphics, ltw, w, h, xColor);
-        xAxisLabel.draw(vGraphics,   ltw, w, h, xColor);
-        yValueLabels.draw(vGraphics, ltw, w, h, yColor);
-        yAxisLabel.draw(vGraphics,   ltw, w, h, yColor);
-        zValueLabels.draw(vGraphics, ltw, w, h, zColor);
-        zAxisLabel.draw(vGraphics,   ltw, w, h, zColor);
+    public void drawLocal2D(J3DGraphics2D vGraphics, LocalToWindow ltw, int w, int h) {
+        if (drawX) {
+            xValueLabels.draw(vGraphics, ltw, w, h, xColor);
+            xAxisLabel.draw(vGraphics, ltw, w, h, xColor);
+        }
+        if (drawY) {
+            yValueLabels.draw(vGraphics, ltw, w, h, yColor);
+            yAxisLabel.draw(vGraphics, ltw, w, h, yColor);
+        }
+        if (drawZ) {
+            zValueLabels.draw(vGraphics, ltw, w, h, zColor);
+            zAxisLabel.draw(vGraphics, ltw, w, h, zColor);
+        }
     }
 
     @Override
