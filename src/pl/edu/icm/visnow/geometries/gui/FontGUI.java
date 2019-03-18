@@ -37,17 +37,12 @@
 package pl.edu.icm.visnow.geometries.gui;
 
 import java.awt.Color;
-import java.util.Locale;
-import javax.swing.JFrame;
-import javax.swing.WindowConstants;
 import pl.edu.icm.visnow.datamaps.ColorMapManager;
 import pl.edu.icm.visnow.engine.core.ParameterProxy;
 import pl.edu.icm.visnow.geometries.parameters.ComponentColorMap;
 import pl.edu.icm.visnow.geometries.parameters.FontParams;
 import static pl.edu.icm.visnow.geometries.parameters.FontParamsShared.*;
 import pl.edu.icm.visnow.gui.widgets.ColorEditor;
-import pl.edu.icm.visnow.gui.widgets.FloatSlider;
-import pl.edu.icm.visnow.system.main.VisNow;
 
 /**
  *
@@ -344,8 +339,8 @@ public class FontGUI extends javax.swing.JPanel
 
     private void sizeSliderStateChanged(javax.swing.event.ChangeEvent evt)//GEN-FIRST:event_sizeSliderStateChanged
     {//GEN-HEADEREND:event_sizeSliderStateChanged
-        if (params.isThreeDimensional() && sizeSlider.isAdjusting())
-            return;
+//        if (params.isThreeDimensional() && sizeSlider.isAdjusting())
+//            return;
         params.setSize(sizeSlider.getVal() / 100);
     }//GEN-LAST:event_sizeSliderStateChanged
 
