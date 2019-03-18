@@ -1,0 +1,274 @@
+	.version 1.4
+	.target sm_10, map_f64_to_f32
+	// compiled with /opt/cuda/5.5.22/open64/lib//be
+	// nvopencc 4.1 built on 2013-07-17
+
+	//-----------------------------------------------------------
+	// Compiling /tmp/tmpxft_00004bf7_00000000-9_AnisotropicWeightedAverageCudaKernels.cpp3.i (/tmp/ccBI#.caffyJ)
+	//-----------------------------------------------------------
+
+	//-----------------------------------------------------------
+	// Options:
+	//-----------------------------------------------------------
+	//  Target:ptx, ISA:sm_10, Endian:little, Pointer Size:32
+	//  -O3	(Optimization level)
+	//  -g0	(Debug level)
+	//  -m2	(Report advisories)
+	//-----------------------------------------------------------
+
+	.file	1	"<command-line>"
+	.file	2	"/usr/include/stdc-predef.h"
+	.file	3	"/tmp/tmpxft_00004bf7_00000000-8_AnisotropicWeightedAverageCudaKernels.cudafe2.gpu"
+	.file	4	"/usr/lib64/gcc/x86_64-suse-linux/4.8/include/stddef.h"
+	.file	5	"/opt/cuda/5.5.22/bin/..//include/crt/device_runtime.h"
+	.file	6	"/opt/cuda/5.5.22/bin/..//include/host_defines.h"
+	.file	7	"/opt/cuda/5.5.22/bin/..//include/builtin_types.h"
+	.file	8	"/opt/cuda/5.5.22/include/device_types.h"
+	.file	9	"/opt/cuda/5.5.22/include/driver_types.h"
+	.file	10	"/opt/cuda/5.5.22/include/surface_types.h"
+	.file	11	"/opt/cuda/5.5.22/include/texture_types.h"
+	.file	12	"/opt/cuda/5.5.22/include/vector_types.h"
+	.file	13	"/opt/cuda/5.5.22/bin/..//include/device_launch_parameters.h"
+	.file	14	"/opt/cuda/5.5.22/include/crt/storage_class.h"
+	.file	15	"AnisotropicWeightedAverageCudaKernels.cu"
+	.file	16	"/opt/cuda/5.5.22/bin/..//include/common_functions.h"
+	.file	17	"/opt/cuda/5.5.22/include/math_functions.h"
+	.file	18	"/opt/cuda/5.5.22/include/math_constants.h"
+	.file	19	"/opt/cuda/5.5.22/include/device_functions.h"
+	.file	20	"/opt/cuda/5.5.22/include/sm_11_atomic_functions.h"
+	.file	21	"/opt/cuda/5.5.22/include/sm_12_atomic_functions.h"
+	.file	22	"/opt/cuda/5.5.22/include/sm_13_double_functions.h"
+	.file	23	"/opt/cuda/5.5.22/include/sm_20_atomic_functions.h"
+	.file	24	"/opt/cuda/5.5.22/include/sm_32_atomic_functions.h"
+	.file	25	"/opt/cuda/5.5.22/include/sm_35_atomic_functions.h"
+	.file	26	"/opt/cuda/5.5.22/include/sm_20_intrinsics.h"
+	.file	27	"/opt/cuda/5.5.22/include/sm_30_intrinsics.h"
+	.file	28	"/opt/cuda/5.5.22/include/sm_32_intrinsics.h"
+	.file	29	"/opt/cuda/5.5.22/include/sm_35_intrinsics.h"
+	.file	30	"/opt/cuda/5.5.22/include/surface_functions.h"
+	.file	31	"/opt/cuda/5.5.22/include/texture_fetch_functions.h"
+	.file	32	"/opt/cuda/5.5.22/include/texture_indirect_functions.h"
+	.file	33	"/opt/cuda/5.5.22/include/surface_indirect_functions.h"
+	.file	34	"/opt/cuda/5.5.22/include/math_functions_dbl_ptx1.h"
+
+
+	.entry denoise3DChunks (
+		.param .u32 __cudaparm_denoise3DChunks_inputChannel,
+		.param .u32 __cudaparm_denoise3DChunks_controlChannel,
+		.param .u32 __cudaparm_denoise3DChunks_outputChannel,
+		.param .s32 __cudaparm_denoise3DChunks_Nx,
+		.param .s32 __cudaparm_denoise3DChunks_Ny,
+		.param .s32 __cudaparm_denoise3DChunks_Nz,
+		.param .s32 __cudaparm_denoise3DChunks_chunk,
+		.param .s32 __cudaparm_denoise3DChunks_chunk_length,
+		.param .s32 __cudaparm_denoise3DChunks_radius,
+		.param .f32 __cudaparm_denoise3DChunks_slope_squared_reciprocal,
+		.param .f32 __cudaparm_denoise3DChunks_slope1_squared_reciprocal)
+	{
+	.reg .u16 %rh<8>;
+	.reg .u32 %r<83>;
+	.reg .f32 %f<19>;
+	.reg .pred %p<18>;
+	.loc	15	24	0
+$LDWbegin_denoise3DChunks:
+	mov.u16 	%rh1, %ctaid.x;
+	mov.u16 	%rh2, %ntid.x;
+	mul.wide.u16 	%r1, %rh1, %rh2;
+	cvt.u32.u16 	%r2, %tid.x;
+	add.u32 	%r3, %r2, %r1;
+	ld.param.s32 	%r4, [__cudaparm_denoise3DChunks_Nx];
+	setp.le.s32 	%p1, %r4, %r3;
+	@%p1 bra 	$LBB23_denoise3DChunks;
+	mov.u16 	%rh3, %ctaid.y;
+	mov.u16 	%rh4, %ntid.y;
+	mul.wide.u16 	%r5, %rh3, %rh4;
+	cvt.u32.u16 	%r6, %tid.y;
+	add.u32 	%r7, %r6, %r5;
+	ld.param.s32 	%r8, [__cudaparm_denoise3DChunks_Ny];
+	setp.le.s32 	%p2, %r8, %r7;
+	@%p2 bra 	$LBB23_denoise3DChunks;
+	ld.param.s32 	%r9, [__cudaparm_denoise3DChunks_chunk_length];
+	ld.param.s32 	%r10, [__cudaparm_denoise3DChunks_chunk];
+	mul.lo.s32 	%r11, %r9, %r10;
+	mov.u16 	%rh5, %ctaid.z;
+	mov.u16 	%rh6, %ntid.z;
+	mul.wide.u16 	%r12, %rh5, %rh6;
+	add.s32 	%r13, %r11, %r12;
+	cvt.u32.u16 	%r14, %tid.z;
+	add.s32 	%r15, %r13, %r14;
+	ld.param.s32 	%r16, [__cudaparm_denoise3DChunks_Nz];
+	setp.ge.s32 	%p3, %r15, %r16;
+	@%p3 bra 	$LBB23_denoise3DChunks;
+	ld.param.s32 	%r9, [__cudaparm_denoise3DChunks_chunk_length];
+	ld.param.s32 	%r10, [__cudaparm_denoise3DChunks_chunk];
+	add.s32 	%r17, %r9, %r10;
+	ld.param.s32 	%r4, [__cudaparm_denoise3DChunks_Nx];
+	mul.lo.s32 	%r18, %r4, %r17;
+	ld.param.s32 	%r8, [__cudaparm_denoise3DChunks_Ny];
+	mul.lo.s32 	%r19, %r8, %r18;
+	setp.lt.s32 	%p4, %r15, %r19;
+	@%p4 bra 	$L_0_9474;
+	bra.uni 	$LBB23_denoise3DChunks;
+$L_0_9474:
+	.loc	15	55	0
+	ld.param.s32 	%r20, [__cudaparm_denoise3DChunks_radius];
+	neg.s32 	%r21, %r20;
+	setp.lt.s32 	%p5, %r15, %r20;
+	neg.s32 	%r22, %r15;
+	selp.s32 	%r23, %r22, %r21, %p5;
+	mov.s32 	%r24, %r23;
+	.loc	15	24	0
+	ld.param.s32 	%r16, [__cudaparm_denoise3DChunks_Nz];
+	.loc	15	55	0
+	sub.s32 	%r25, %r16, %r20;
+	.loc	15	24	0
+	ld.param.s32 	%r4, [__cudaparm_denoise3DChunks_Nx];
+	.loc	15	55	0
+	mul.lo.s32 	%r26, %r4, %r7;
+	setp.le.s32 	%p6, %r25, %r15;
+	sub.s32 	%r27, %r16, %r15;
+	mul.lo.s32 	%r28, %r15, %r4;
+	sub.s32 	%r29, %r27, 1;
+	.loc	15	24	0
+	ld.param.s32 	%r8, [__cudaparm_denoise3DChunks_Ny];
+	.loc	15	55	0
+	mul.lo.s32 	%r30, %r28, %r8;
+	selp.s32 	%r31, %r29, %r20, %p6;
+	add.s32 	%r32, %r26, %r30;
+	add.s32 	%r33, %r32, %r3;
+	mul.lo.u32 	%r34, %r33, 4;
+	setp.gt.s32 	%p7, %r23, %r31;
+	@%p7 bra 	$Lt_0_14338;
+	ld.param.s32 	%r20, [__cudaparm_denoise3DChunks_radius];
+	setp.gt.s32 	%p8, %r20, %r3;
+	neg.s32 	%r35, %r3;
+	selp.s32 	%r36, %r35, %r21, %p8;
+	.loc	15	24	0
+	ld.param.s32 	%r4, [__cudaparm_denoise3DChunks_Nx];
+	.loc	15	55	0
+	sub.s32 	%r37, %r4, %r20;
+	setp.le.s32 	%p9, %r37, %r3;
+	sub.s32 	%r38, %r4, %r3;
+	sub.s32 	%r39, %r38, 1;
+	selp.s32 	%r40, %r39, %r20, %p9;
+	.loc	15	24	0
+	ld.param.s32 	%r8, [__cudaparm_denoise3DChunks_Ny];
+	.loc	15	55	0
+	sub.s32 	%r41, %r8, %r20;
+	setp.le.s32 	%p10, %r41, %r7;
+	sub.s32 	%r42, %r8, %r7;
+	sub.s32 	%r43, %r42, 1;
+	selp.s32 	%r44, %r43, %r20, %p10;
+	sub.s32 	%r45, %r31, %r23;
+	add.s32 	%r46, %r45, 1;
+	ld.param.u32 	%r47, [__cudaparm_denoise3DChunks_controlChannel];
+	add.u32 	%r48, %r34, %r47;
+	ld.global.f32 	%f1, [%r48+0];
+	setp.gt.s32 	%p11, %r20, %r7;
+	neg.s32 	%r49, %r7;
+	selp.s32 	%r50, %r49, %r21, %p11;
+	setp.le.s32 	%p12, %r50, %r44;
+	add.s32 	%r51, %r31, 1;
+	mov.f32 	%f2, 0f00000000;     	// 0
+	mov.f32 	%f3, 0f00000000;     	// 0
+	mov.s32 	%r52, %r46;
+$Lt_0_11010:
+ //<loop> Loop body line 55, nesting depth: 1, estimated iterations: unknown
+	.loc	15	56	0
+	mov.s32 	%r53, %r50;
+	@!%p12 bra 	$Lt_0_11266;
+	sub.s32 	%r54, %r44, %r50;
+	add.s32 	%r55, %r54, 1;
+	setp.le.s32 	%p13, %r36, %r40;
+	add.s32 	%r56, %r44, 1;
+	mov.s32 	%r57, %r55;
+$Lt_0_11778:
+ //<loop> Loop body line 56, nesting depth: 2, estimated iterations: unknown
+	.loc	15	57	0
+	mov.s32 	%r58, %r36;
+	@!%p13 bra 	$Lt_0_12034;
+	sub.s32 	%r59, %r40, %r36;
+	add.s32 	%r60, %r59, 1;
+	mul.lo.s32 	%r61, %r53, %r53;
+	mul.lo.s32 	%r62, %r24, %r24;
+	add.s32 	%r63, %r53, %r7;
+	.loc	15	24	0
+	ld.param.s32 	%r4, [__cudaparm_denoise3DChunks_Nx];
+	.loc	15	57	0
+	mul.lo.s32 	%r64, %r63, %r4;
+	add.s32 	%r65, %r15, %r24;
+	mul.lo.s32 	%r66, %r65, %r4;
+	add.s32 	%r67, %r40, 1;
+	.loc	15	24	0
+	ld.param.s32 	%r8, [__cudaparm_denoise3DChunks_Ny];
+	.loc	15	57	0
+	mul.lo.s32 	%r68, %r66, %r8;
+	add.s32 	%r69, %r64, %r68;
+	ld.param.u32 	%r70, [__cudaparm_denoise3DChunks_inputChannel];
+	ld.param.f32 	%f4, [__cudaparm_denoise3DChunks_slope_squared_reciprocal];
+	ld.param.f32 	%f5, [__cudaparm_denoise3DChunks_slope1_squared_reciprocal];
+	mov.s32 	%r71, %r60;
+$Lt_0_12546:
+ //<loop> Loop body line 57, nesting depth: 3, estimated iterations: unknown
+	.loc	15	66	0
+	add.s32 	%r72, %r58, %r3;
+	add.s32 	%r73, %r72, %r69;
+	mul.lo.u32 	%r74, %r73, 4;
+	.loc	15	55	0
+	ld.param.u32 	%r47, [__cudaparm_denoise3DChunks_controlChannel];
+	.loc	15	66	0
+	add.u32 	%r75, %r74, %r47;
+	ld.global.f32 	%f6, [%r75+0];
+	sub.f32 	%f7, %f6, %f1;
+	.loc	15	68	0
+	mul.f32 	%f8, %f7, %f7;
+	mul.lo.s32 	%r76, %r58, %r58;
+	.loc	15	57	0
+	ld.param.f32 	%f5, [__cudaparm_denoise3DChunks_slope1_squared_reciprocal];
+	.loc	15	68	0
+	mul.f32 	%f9, %f8, %f5;
+	add.s32 	%r77, %r61, %r76;
+	add.s32 	%r78, %r62, %r77;
+	cvt.rn.f32.s32 	%f10, %r78;
+	.loc	15	57	0
+	ld.param.f32 	%f4, [__cudaparm_denoise3DChunks_slope_squared_reciprocal];
+	.loc	15	68	0
+	mad.f32 	%f11, %f4, %f10, %f9;
+	neg.f32 	%f12, %f11;
+	mov.f32 	%f13, 0f3fb8aa3b;    	// 1.4427
+	mul.f32 	%f14, %f12, %f13;
+	ex2.approx.f32 	%f15, %f14;
+	add.f32 	%f2, %f15, %f2;
+	.loc	15	57	0
+	ld.param.u32 	%r70, [__cudaparm_denoise3DChunks_inputChannel];
+	.loc	15	70	0
+	add.u32 	%r79, %r74, %r70;
+	ld.global.f32 	%f16, [%r79+0];
+	mad.f32 	%f3, %f16, %f15, %f3;
+	add.s32 	%r58, %r58, 1;
+	setp.ne.s32 	%p14, %r67, %r58;
+	@%p14 bra 	$Lt_0_12546;
+$Lt_0_12034:
+	add.s32 	%r53, %r53, 1;
+	setp.ne.s32 	%p15, %r56, %r53;
+	@%p15 bra 	$Lt_0_11778;
+$Lt_0_11266:
+	add.s32 	%r24, %r24, 1;
+	setp.ne.s32 	%p16, %r51, %r24;
+	@%p16 bra 	$Lt_0_11010;
+	bra.uni 	$Lt_0_10498;
+$Lt_0_14338:
+	mov.f32 	%f2, 0f00000000;     	// 0
+	mov.f32 	%f3, 0f00000000;     	// 0
+$Lt_0_10498:
+	.loc	15	74	0
+	div.full.f32 	%f17, %f3, %f2;
+	ld.param.u32 	%r80, [__cudaparm_denoise3DChunks_outputChannel];
+	add.u32 	%r81, %r80, %r34;
+	st.global.f32 	[%r81+0], %f17;
+$LBB23_denoise3DChunks:
+	.loc	15	75	0
+	exit;
+$LDWend_denoise3DChunks:
+	} // denoise3DChunks
+

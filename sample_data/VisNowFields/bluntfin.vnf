@@ -1,0 +1,20 @@
+#VisNow regular field
+# This is an example of how to use the VisNow field reader to
+# read the contents of plot3d files
+field bluntfin, dim 40 32 32, coords
+component density float, unit "kg/m3"
+component momentum float, vector 3, unit "kg*m/s/m3"
+component stagnation float
+file=../AVSfld/blntfinx.bin binary 
+skip=12
+coord.0
+coord.1
+coord.2
+file=../AVSfld/blntfinq.bin binary 
+skip=28
+density
+momentum.0
+momentum.1
+momentum.2
+stagnation
+
