@@ -45,7 +45,7 @@ public class BasicLineProbe extends Probe
     @Override
     public void setDataMappingParams(DataMappingParams dataMappingParams)
     {
-        throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
+        mapParams = dataMappingParams;
     }
 
     public static enum SliceOperation {SLICE, BELOW, ABOVE};

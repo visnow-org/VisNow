@@ -155,6 +155,7 @@ public class IndexProbe1D extends Probe
     public void setDataMappingParams(DataMappingParams dataMappingParams)
     {
         cMap = dataMappingParams.getColorMap0();
+        updateColors();
         dataMappingParams.addRenderEventListener(mapEventListener);
     }
    
@@ -166,6 +167,8 @@ public class IndexProbe1D extends Probe
     
     protected void updateColors()
     {
+        if (slice == null)
+            return;
         if (colors == null || colors.length != 3 * nOutNodes)
             colors = new byte[3 * nOutNodes];
         DataArray da =  slice.getComponent(cMap.getDataComponentIndex());
