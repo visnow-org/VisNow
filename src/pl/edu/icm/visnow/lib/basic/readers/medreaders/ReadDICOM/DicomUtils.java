@@ -1175,7 +1175,7 @@ public class DicomUtils
         Attribute att;
         AttributeList localAtl = atl;
 
-        att = atl.get(TagFromName.IconImageSequence);
+        att = atl.get(new AttributeTag(0x0088,0x0200)); //deprecated Tag IconImageSequence
         if (att != null) {
             SequenceAttribute satt = (SequenceAttribute) att;
             if (satt.getNumberOfItems() > 0) {
