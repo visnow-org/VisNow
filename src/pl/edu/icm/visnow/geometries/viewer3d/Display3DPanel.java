@@ -371,7 +371,7 @@ public class Display3DPanel
 
 //        logger.debug("getting config");
         GraphicsConfigTemplate3D template = new GraphicsConfigTemplate3D();
-        //template.setSceneAntialiasing(org.jogamp.java3d.GraphicsConfigTemplate3D.PREFERRED);  //WTF why the hell scene antialiasing causes volume renderer not to blend properly?
+        template.setSceneAntialiasing(org.jogamp.java3d.GraphicsConfigTemplate3D.REQUIRED);  //WTF why the hell scene antialiasing causes volume renderer not to blend properly?
         
         //template.setStereo(GraphicsConfigTemplate3D.REQUIRED); //swithed off for now        
         template.setStereo(GraphicsConfigTemplate3D.UNNECESSARY); 
@@ -384,11 +384,11 @@ public class Display3DPanel
         * but needs to be created on certain screen/device and some thinghs might not work properly.
         */
         
-        GraphicsConfiguration gcfg = GraphicsEnvironment.getLocalGraphicsEnvironment().getDefaultScreenDevice().getBestConfiguration(template);
-        if (gcfg == null) {
-            template.setStereo(GraphicsConfigTemplate3D.PREFERRED);
-            gcfg = GraphicsEnvironment.getLocalGraphicsEnvironment().getDefaultScreenDevice().getBestConfiguration(template);
-        }
+//        GraphicsConfiguration gcfg = GraphicsEnvironment.getLocalGraphicsEnvironment().getDefaultScreenDevice().getBestConfiguration(template);
+//        if (gcfg == null) {
+//            template.setStereo(GraphicsConfigTemplate3D.PREFERRED);
+//            gcfg = GraphicsEnvironment.getLocalGraphicsEnvironment().getDefaultScreenDevice().getBestConfiguration(template);
+//        }
         
 //        logger.debug("creating canvas");
 
