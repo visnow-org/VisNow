@@ -39,10 +39,6 @@
 //</editor-fold>
 package pl.edu.icm.visnow.geometries.gui;
 
-import java.awt.event.ComponentAdapter;
-import java.awt.event.ComponentEvent;
-import javax.swing.JFrame;
-import javax.swing.WindowConstants;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
 import org.jogamp.vecmath.Color3f;

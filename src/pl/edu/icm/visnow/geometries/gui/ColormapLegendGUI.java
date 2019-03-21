@@ -37,14 +37,9 @@
 package pl.edu.icm.visnow.geometries.gui;
 
 import java.awt.GridBagLayout;
-import java.awt.event.ComponentAdapter;
-import java.awt.event.ComponentEvent;
 import javax.swing.JComponent;
-import javax.swing.JFrame;
-import javax.swing.WindowConstants;
 import pl.edu.icm.visnow.geometries.objects.ColormapLegend;
 import pl.edu.icm.visnow.geometries.parameters.ColormapLegendParameters;
-import pl.edu.icm.visnow.system.swing.UIStyle;
 
 /**
  *

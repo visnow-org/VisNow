@@ -39,6 +39,10 @@ package pl.edu.icm.visnow.geometries.viewer3d.controls.light_editor;
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Graphics;
+import java.awt.event.ComponentAdapter;
+import java.awt.event.ComponentEvent;
+import java.awt.event.FocusAdapter;
+import java.awt.event.FocusEvent;
 import java.awt.image.BufferedImage;
 import javax.imageio.ImageIO;
 import javax.swing.JLabel;
@@ -64,7 +68,7 @@ public class PointLightColorEditor extends JPanel
         private static final long serialVersionUID = -8306101500602665597L;
 
         @Override
-        public void paint(Graphics g)
+        public void paintComponent(Graphics g)
         {
             g.drawImage(img, 0, 0, getWidth(), getHeight(), null);
         }
@@ -75,7 +79,7 @@ public class PointLightColorEditor extends JPanel
         private static final long serialVersionUID = -8306101500602665597L;
 
         @Override
-        public void paint(Graphics gr)
+        public void paintComponent(Graphics gr)
         {
             int w = getWidth();
             int h = getHeight();
@@ -136,11 +140,37 @@ public class PointLightColorEditor extends JPanel
         });
         jPanel3.add(ePanel, BorderLayout.CENTER);
         jPanel1.add(panel, BorderLayout.CENTER);
+
+        colorDialog.addFocusListener(new FocusAdapter()
+        {
+            @Override
+            public void focusLost(FocusEvent e)
+            {
+                colorDialog.setVisible(false);
+            }
+        });
+        colorDialog.addComponentListener(new ComponentAdapter()
+        {
+            @Override
+            public void componentShown(ComponentEvent e)
+            {
+                colorDialog.repaint();
+            }
+        });
+        colorDialog.addComponentListener(new ComponentAdapter()
+        {
+            @Override
+            public void componentShown(ComponentEvent e)
+            {
+                colorDialog.repaint();
+            }
+        });
     }
 
     @Override
-    public void paint(Graphics gr)
+    public void paintComponent(Graphics gr)
     {
+        super.paintComponent(gr);
         int w = getWidth();
         int h = getHeight();
         for (int i = w; i >= 0; i--) {
@@ -197,12 +227,23 @@ public class PointLightColorEditor extends JPanel
         jLabel2 = new javax.swing.JLabel();
         jLabel3 = new javax.swing.JLabel();
 
+        colorDialog.setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
         colorDialog.setBackground(new java.awt.Color(134, 147, 156));
         colorDialog.setBounds(new java.awt.Rectangle(200, 200, 254, 154));
         colorDialog.setCursor(new java.awt.Cursor(java.awt.Cursor.DEFAULT_CURSOR));
         colorDialog.setName("colorDialog"); // NOI18N
         colorDialog.setUndecorated(true);
         colorDialog.setResizable(false);
+        colorDialog.addWindowFocusListener(new java.awt.event.WindowFocusListener()
+        {
+            public void windowGainedFocus(java.awt.event.WindowEvent evt)
+            {
+            }
+            public void windowLostFocus(java.awt.event.WindowEvent evt)
+            {
+                colorDialogWindowLostFocus(evt);
+            }
+        });
 
         jPanel2.setBorder(javax.swing.BorderFactory.createEtchedBorder());
         jPanel2.setMinimumSize(new java.awt.Dimension(250, 200));
@@ -291,7 +332,6 @@ public class PointLightColorEditor extends JPanel
         gridBagConstraints.weighty = 1.0;
         jPanel2.add(jPanel3, gridBagConstraints);
 
-        jLabel1.setFont(new java.awt.Font("Dialog", 0, 12)); // NOI18N
         jLabel1.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
         jLabel1.setText("constant");
         jLabel1.setName("jLabel1"); // NOI18N
@@ -301,7 +341,6 @@ public class PointLightColorEditor extends JPanel
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         jPanel2.add(jLabel1, gridBagConstraints);
 
-        jLabel2.setFont(new java.awt.Font("Dialog", 0, 12)); // NOI18N
         jLabel2.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
         jLabel2.setText("linear");
         jLabel2.setName("jLabel2"); // NOI18N
@@ -311,7 +350,6 @@ public class PointLightColorEditor extends JPanel
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         jPanel2.add(jLabel2, gridBagConstraints);
 
-        jLabel3.setFont(new java.awt.Font("Dialog", 0, 12)); // NOI18N
         jLabel3.setText("quadratic");
         jLabel3.setName("jLabel3"); // NOI18N
         gridBagConstraints = new java.awt.GridBagConstraints();
@@ -365,6 +403,11 @@ public class PointLightColorEditor extends JPanel
         ePanel.repaint();
         repaint();
     }//GEN-LAST:event_quadSliderStateChanged
+
+    private void colorDialogWindowLostFocus(java.awt.event.WindowEvent evt)//GEN-FIRST:event_colorDialogWindowLostFocus
+    {//GEN-HEADEREND:event_colorDialogWindowLostFocus
+        colorDialog.setVisible(false);
+    }//GEN-LAST:event_colorDialogWindowLostFocus
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     protected javax.swing.JFrame colorDialog;
