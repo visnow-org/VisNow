@@ -429,7 +429,10 @@ public class ColormapChooser extends javax.swing.JPanel
 
     public void setUnitString(String unit)
     {
-        unitLabel.setText(unit);
+        if (unit == null || unit.isEmpty() || unit.equalsIgnoreCase("SI") || unit.equalsIgnoreCase("1"))
+            unitLabel.setText("");
+        else
+            unitLabel.setText(unit);
     }
 
 
