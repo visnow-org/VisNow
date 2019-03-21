@@ -39,6 +39,12 @@ package pl.edu.icm.visnow.gui.widgets;
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Graphics;
+import java.awt.event.ComponentAdapter;
+import java.awt.event.ComponentEvent;
+import java.awt.event.ComponentListener;
+import java.awt.event.FocusAdapter;
+import java.awt.event.FocusEvent;
+import java.awt.event.FocusListener;
 import java.awt.event.MouseEvent;
 import java.awt.image.BufferedImage;
 import java.util.ArrayList;
@@ -78,7 +84,7 @@ public class ColorEditor extends JPanel
         private static final long serialVersionUID = -8306101500602665597L;
 
         @Override
-        public void paint(Graphics g)
+        public void paintComponent(Graphics g)
         {
             g.drawImage(img, 0, 0, getWidth(), getHeight(), null);
         }
@@ -122,6 +128,23 @@ public class ColorEditor extends JPanel
                 colorDialog.setVisible(false);
             }
         });
+        colorSelector.addFocusListener(new FocusAdapter()
+        {
+            @Override
+            public void focusLost(FocusEvent e)
+            {
+                colorDialog.setVisible(false);
+            }
+        });
+        colorDialog.addComponentListener(new ComponentAdapter()
+        {
+            @Override
+            public void componentShown(ComponentEvent e)
+            {
+                colorDialog.repaint();
+            }
+        });
+
         jPanel1.add(colorSelector, BorderLayout.CENTER);
     }
 
@@ -177,19 +200,31 @@ public class ColorEditor extends JPanel
      */
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
-    private void initComponents() {
+    private void initComponents()
+    {
         java.awt.GridBagConstraints gridBagConstraints;
 
         colorDialog = new javax.swing.JFrame();
         jPanel2 = new javax.swing.JPanel();
         jPanel1 = new javax.swing.JPanel();
 
+        colorDialog.setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
         colorDialog.setBackground(new java.awt.Color(134, 147, 156));
         colorDialog.setBounds(new java.awt.Rectangle(200, 200, 254, 154));
         colorDialog.setCursor(new java.awt.Cursor(java.awt.Cursor.DEFAULT_CURSOR));
         colorDialog.setName("colorDialog"); // NOI18N
         colorDialog.setUndecorated(true);
         colorDialog.setResizable(false);
+        colorDialog.addWindowFocusListener(new java.awt.event.WindowFocusListener()
+        {
+            public void windowGainedFocus(java.awt.event.WindowEvent evt)
+            {
+            }
+            public void windowLostFocus(java.awt.event.WindowEvent evt)
+            {
+                colorDialogWindowLostFocus(evt);
+            }
+        });
 
         jPanel2.setBorder(javax.swing.BorderFactory.createEtchedBorder());
         jPanel2.setName("jPanel2"); // NOI18N
@@ -213,29 +248,33 @@ public class ColorEditor extends JPanel
         setToolTipText("<html>drag left MB to change brightness<p>drag right MB to change hue and saturation<p>click to open color chooser"); // NOI18N
         setMinimumSize(new java.awt.Dimension(50, 21));
         setPreferredSize(new java.awt.Dimension(50, 21));
-        addMouseListener(new java.awt.event.MouseAdapter() {
-            public void mouseClicked(java.awt.event.MouseEvent evt) {
-                formMouseClicked(evt);
-            }
-
-            public void mousePressed(java.awt.event.MouseEvent evt) {
-                formMousePressed(evt);
-            }
-
-            public void mouseReleased(java.awt.event.MouseEvent evt) {
-                formMouseReleased(evt);
+        addMouseMotionListener(new java.awt.event.MouseMotionAdapter()
+        {
+            public void mouseDragged(java.awt.event.MouseEvent evt)
+            {
+                formMouseDragged(evt);
             }
         });
-        addMouseMotionListener(new java.awt.event.MouseMotionAdapter() {
-            public void mouseDragged(java.awt.event.MouseEvent evt) {
-                formMouseDragged(evt);
+        addMouseListener(new java.awt.event.MouseAdapter()
+        {
+            public void mousePressed(java.awt.event.MouseEvent evt)
+            {
+                formMousePressed(evt);
+            }
+            public void mouseReleased(java.awt.event.MouseEvent evt)
+            {
+                formMouseReleased(evt);
+            }
+            public void mouseClicked(java.awt.event.MouseEvent evt)
+            {
+                formMouseClicked(evt);
             }
         });
         setLayout(null);
     }// </editor-fold>//GEN-END:initComponents
 
     @Override
-    public void paint(Graphics g)
+    public void paintComponent(Graphics g)
     {
         int w = getWidth();
         int h = getHeight();
@@ -354,11 +393,15 @@ public class ColorEditor extends JPanel
         fireStateChanged();
     }//GEN-LAST:event_formMouseReleased
 
+    private void colorDialogWindowLostFocus(java.awt.event.WindowEvent evt)//GEN-FIRST:event_colorDialogWindowLostFocus
+    {//GEN-HEADEREND:event_colorDialogWindowLostFocus
+       colorDialog.setVisible(false);
+    }//GEN-LAST:event_colorDialogWindowLostFocus
+
     // Variables declaration - do not modify//GEN-BEGIN:variables
     protected javax.swing.JFrame colorDialog;
     protected javax.swing.JPanel jPanel1;
     protected javax.swing.JPanel jPanel2;
-
     // End of variables declaration//GEN-END:variables
     public Color getColor()
     {

@@ -637,6 +637,7 @@ public class ReadDICOMCore
         daffine[2][2] = daffine[0][0] * daffine[1][1] - daffine[0][1] * daffine[1][0];
         
         float[][] extents = new float[2][3];
+        float tmp;
         extents[0][0] = (float)daffine[3][0];
         extents[0][1] = (float)daffine[3][1];
         extents[0][2] = (float)daffine[3][2];
@@ -685,7 +686,14 @@ public class ReadDICOMCore
         field.setAffine(affine);
 
         float[][] physExtents = new float[2][3];
+        
         for (int i = 0; i < 3; i++) {
+            if(extents[1][i] < extents[0][i]) {
+                //swap extents if wrong order of extents
+                tmp = extents[0][i];
+                extents[0][i] = extents[1][i];
+                extents[1][i] = tmp;
+            }
             physExtents[0][i] = (float) (extents[0][i]);
             physExtents[1][i] = (float) (extents[1][i]);
         }

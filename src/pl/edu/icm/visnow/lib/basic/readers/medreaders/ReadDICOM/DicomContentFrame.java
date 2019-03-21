@@ -72,6 +72,8 @@ public class DicomContentFrame extends javax.swing.JFrame {
         initComponents();
         dicomTree.getSelectionModel().setSelectionMode(TreeSelectionModel.DISCONTIGUOUS_TREE_SELECTION);
         dicomTree.setCellRenderer(new CountingDicomDirectoryTreeCellRenderer());
+        pack();
+        validate();
     }
 
     /**
@@ -81,7 +83,8 @@ public class DicomContentFrame extends javax.swing.JFrame {
      */
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
-    private void initComponents() {
+    private void initComponents()
+    {
         java.awt.GridBagConstraints gridBagConstraints;
 
         buttonGroup1 = new javax.swing.ButtonGroup();
@@ -102,8 +105,17 @@ public class DicomContentFrame extends javax.swing.JFrame {
         setTitle("DICOMDIR");
         setIconImage(new ImageIcon(getClass().getResource("/pl/edu/icm/visnow/gui/icons/big/visnow.png")).getImage());
         setMinimumSize(new java.awt.Dimension(400, 600));
-        addWindowListener(new java.awt.event.WindowAdapter() {
-            public void windowClosed(java.awt.event.WindowEvent evt) {
+        addComponentListener(new java.awt.event.ComponentAdapter()
+        {
+            public void componentShown(java.awt.event.ComponentEvent evt)
+            {
+                formComponentShown(evt);
+            }
+        });
+        addWindowListener(new java.awt.event.WindowAdapter()
+        {
+            public void windowClosed(java.awt.event.WindowEvent evt)
+            {
                 formWindowClosed(evt);
             }
         });
@@ -122,8 +134,10 @@ public class DicomContentFrame extends javax.swing.JFrame {
         jScrollPane1.setMinimumSize(new java.awt.Dimension(400, 400));
         jScrollPane1.setPreferredSize(new java.awt.Dimension(400, 400));
 
-        dicomTree.addTreeSelectionListener(new javax.swing.event.TreeSelectionListener() {
-            public void valueChanged(javax.swing.event.TreeSelectionEvent evt) {
+        dicomTree.addTreeSelectionListener(new javax.swing.event.TreeSelectionListener()
+        {
+            public void valueChanged(javax.swing.event.TreeSelectionEvent evt)
+            {
                 dicomTreeValueChanged(evt);
             }
         });
@@ -162,8 +176,10 @@ public class DicomContentFrame extends javax.swing.JFrame {
         framesAsSpaceRB.setSelected(true);
         framesAsSpaceRB.setText("space");
         framesAsSpaceRB.setEnabled(false);
-        framesAsSpaceRB.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
+        framesAsSpaceRB.addActionListener(new java.awt.event.ActionListener()
+        {
+            public void actionPerformed(java.awt.event.ActionEvent evt)
+            {
                 framesAsSpaceRBActionPerformed(evt);
             }
         });
@@ -177,8 +193,10 @@ public class DicomContentFrame extends javax.swing.JFrame {
         framesAsTimeRB.setFont(new java.awt.Font("Dialog", 0, 12)); // NOI18N
         framesAsTimeRB.setText("time");
         framesAsTimeRB.setEnabled(false);
-        framesAsTimeRB.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
+        framesAsTimeRB.addActionListener(new java.awt.event.ActionListener()
+        {
+            public void actionPerformed(java.awt.event.ActionEvent evt)
+            {
                 framesAsTimeRBActionPerformed(evt);
             }
         });
@@ -217,8 +235,10 @@ public class DicomContentFrame extends javax.swing.JFrame {
 
         readButton.setText("Read");
         readButton.setEnabled(false);
-        readButton.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
+        readButton.addActionListener(new java.awt.event.ActionListener()
+        {
+            public void actionPerformed(java.awt.event.ActionEvent evt)
+            {
                 readButtonActionPerformed(evt);
             }
         });
@@ -325,6 +345,11 @@ public class DicomContentFrame extends javax.swing.JFrame {
         framesRangeSlider.setEnabled(framesAsTimeRB.isSelected());
     }//GEN-LAST:event_framesAsSpaceRBActionPerformed
 
+    private void formComponentShown(java.awt.event.ComponentEvent evt)//GEN-FIRST:event_formComponentShown
+    {//GEN-HEADEREND:event_formComponentShown
+        repaint();
+    }//GEN-LAST:event_formComponentShown
+
     public void setDicomTreeModel(TreeModel tm, String parentDirPath) {
         dicomTree.setModel(tm);
         expandTreeStudies();
@@ -381,7 +406,6 @@ public class DicomContentFrame extends javax.swing.JFrame {
     private javax.swing.JScrollPane jScrollPane1;
     private javax.swing.JButton readButton;
     private javax.swing.JPanel rightPanel;
-
     // End of variables declaration//GEN-END:variables
     public ArrayList<String> getCurrentNameList() {
         return currentNameList;
