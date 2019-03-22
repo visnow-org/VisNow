@@ -38,10 +38,16 @@
 //</editor-fold>
 package pl.edu.icm.visnow.lib.basic.filters.ComponentOperations;
 
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Vector;
 import pl.edu.icm.jscic.Field;
 import pl.edu.icm.jscic.dataarrays.DataArray;
 import static org.apache.commons.math3.util.FastMath.*;
+import pl.edu.icm.jlargearrays.LargeArray;
+import pl.edu.icm.jlargearrays.LargeArrayUtils;
+import pl.edu.icm.jscic.TimeData;
+import pl.edu.icm.jscic.dataarrays.DataArrayType;
 import pl.edu.icm.visnow.engine.core.Parameters;
 import static pl.edu.icm.visnow.lib.basic.filters.ComponentOperations.ComponentOperationsShared.*;
 
@@ -55,6 +61,58 @@ public class VectorOperationsCore
     private Parameters params = null;
     private Field inField = null;
     protected Field outField = null;
+    
+    private ArrayList<Float> combineTimesteps(TimeData[] inTimeData)
+    {
+        ArrayList<Float> tmpTimeSeries = new ArrayList<>();
+        for (TimeData timeData : inTimeData) {
+            float[] t = timeData.getTimesAsArray();
+            for (float timeStep : t) 
+                tmpTimeSeries.add(timeStep);
+        }
+        if (tmpTimeSeries.isEmpty())
+            return tmpTimeSeries;
+        Collections.sort(tmpTimeSeries);
+        ArrayList<Float> timeSeries = new ArrayList<>();
+        timeSeries.add(tmpTimeSeries.get(0)); 
+        for (int i = 1, j = 0; i < tmpTimeSeries.size(); i++) 
+            if (tmpTimeSeries.get(i) != timeSeries.get(j)) {
+                timeSeries.add(tmpTimeSeries.get(i));
+                j += 1;
+            }
+        return timeSeries;
+    }
+    
+    private TimeData combineVectorData(TimeData[] inTimeData)
+    {
+        if (inTimeData == null || inTimeData.length == 0)
+            return null;
+        long n = inTimeData[0].length();
+        ArrayList<Float> timeSeries = combineTimesteps(inTimeData);
+        if (n == 0 || timeSeries.isEmpty())
+            return null;
+        int vLen = inTimeData.length;
+        if (params.get(FIX3D))
+            vLen = Math.max(vLen, 3);
+        DataArrayType type = inTimeData[0].getType();
+        for (int i = 1; i < inTimeData.length; i++) 
+            if (inTimeData[i].getType() != type) {
+                type = DataArrayType.FIELD_DATA_FLOAT;
+                break;
+            }
+        TimeData outTimeData = new TimeData(type);
+        for (int i = 0; i < timeSeries.size(); i++) {
+            float t = timeSeries.get(i);
+            LargeArray out = LargeArrayUtils.create(type.toLargeArrayType(), vLen * n, true);
+            for (int iData = 0; iData < inTimeData.length; iData++) {
+                LargeArray inTData = inTimeData[iData].getValue(t);
+                for (long j = 0; j < n; j++) 
+                    out.setFloat(vLen * j + iData, inTData.getFloat(j));
+            }
+            outTimeData.setValue(out, t);
+        }
+        return outTimeData;
+    }
 
     public void setData(Field inField, Field outField, Parameters p)
     {
