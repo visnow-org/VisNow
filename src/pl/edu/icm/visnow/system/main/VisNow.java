@@ -1446,13 +1446,7 @@ public class VisNow {
      * @return The device (device ordinal) available for computation. If there is no such device, -1 is returned.
      */
     public static int getCudaDevice() {
-        final String JCUDA_LIBRARY_STRING = "JCuda-0.6.0";
         final int NO_DEVICE = -1;
-
-        if (!isNativeLibraryLoaded(JCUDA_LIBRARY_STRING)) {
-            return NO_DEVICE;
-        }
-
         JCudaDriver.setExceptionsEnabled(true);
         try {
             cuInit(0);
