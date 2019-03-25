@@ -434,14 +434,6 @@ public class GUI extends javax.swing.JPanel
         setUpComponentColumn(scalarCompComboBox, createVectorsTable.getColumnModel().getColumn(2));
         setUpComponentColumn(scalarCompComboBox, createVectorsTable.getColumnModel().getColumn(3));
         
-//        Vector<VectorComponent> vc = p.get(VECTOR_COMPONENTS);
-//        for (int i = 0; i < vc.size(); i++) {
-//            createVectorsTable.setValueAt(vc.get(i).getName(), i, 0);
-//            createVectorsTable.setValueAt(compNames.get(vc.get(i).getScalarComponents()[0]), i, 1);
-//            createVectorsTable.setValueAt(compNames.get(vc.get(i).getScalarComponents()[1]), i, 2);
-//            createVectorsTable.setValueAt(compNames.get(vc.get(i).getScalarComponents()[2]), i, 3);
-//            createVectorsTable.setValueAt(vc.get(i).isComputeNorm(), i, 4);
-//        }
         DefaultTableModel cvctm = new javax.swing.table.DefaultTableModel(cvcTableContent, vectorsTableHeader)
         {
             @Override
@@ -960,12 +952,12 @@ public class GUI extends javax.swing.JPanel
         addToMaskRadioButton.setText("add to mask");
         addToMaskRadioButton.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener()
         {
+            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            {
+            }
             public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
             {
                 addToMaskRadioButtonUserChangeAction(evt);
-            }
-            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
-            {
             }
         });
         maskPanel.add(addToMaskRadioButton, new java.awt.GridBagConstraints());
@@ -974,12 +966,12 @@ public class GUI extends javax.swing.JPanel
         replaceMaskRadioButton.setText("replace mask");
         replaceMaskRadioButton.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener()
         {
+            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            {
+            }
             public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
             {
                 replaceMaskRadioButtonUserChangeAction(evt);
-            }
-            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
-            {
             }
         });
         maskPanel.add(replaceMaskRadioButton, new java.awt.GridBagConstraints());
@@ -1382,12 +1374,12 @@ public class GUI extends javax.swing.JPanel
 
         runButton1.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener()
         {
+            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            {
+            }
             public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
             {
                 runButton1UserChangeAction(evt);
-            }
-            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
-            {
             }
         });
         gridBagConstraints = new java.awt.GridBagConstraints();
@@ -1643,10 +1635,6 @@ public class GUI extends javax.swing.JPanel
         parameters.set(RETAIN, retain);
         parameters.set(MIN, clampMin);
         parameters.set(MAX, clampMax);
-        //parameters.set(MASK_COMPONENT, maskComponentSelector.getComponent());
-        //parameters.set(MASK_MIN_MAX, new float[]{maskRangeSlider.getMin(), maskRangeSlider.getMax()});
-        //parameters.set(MASK_LOW_UP, new float[]{maskRangeSlider.getLow(), maskRangeSlider.getUp()});
-        //parameters.set(RECOMPUTE_MIN_MAX, recomputeMinMaxBox.isSelected());
 
         Vector<VectorComponent> vc = new Vector();
 
@@ -1663,9 +1651,12 @@ public class GUI extends javax.swing.JPanel
                     components[j] = compIndices.get(k);
             }
             boolean norm = false;
+            String[] componentNames = new String[3];
+            for (int j = 0; j < 3; j++) 
+                componentNames[j] = (String) createVectorsTable.getValueAt(i, j + 1);
             if (createVectorsTable.getValueAt(i, 4) != null)
                 norm = (Boolean) createVectorsTable.getValueAt(i, 4);
-            vc.add(new VectorComponent(name, components, norm));
+            vc.add(new VectorComponent(name, components, componentNames, norm));
         }
         parameters.set(VECTOR_COMPONENTS, vc);
         if (vCompNames.size() == 0)

@@ -43,11 +43,12 @@ import java.util.Collections;
 import java.util.Vector;
 import pl.edu.icm.jscic.Field;
 import pl.edu.icm.jscic.dataarrays.DataArray;
-import static org.apache.commons.math3.util.FastMath.*;
+import pl.edu.icm.jlargearrays.FloatLargeArray;
 import pl.edu.icm.jlargearrays.LargeArray;
 import pl.edu.icm.jlargearrays.LargeArrayUtils;
 import pl.edu.icm.jscic.TimeData;
 import pl.edu.icm.jscic.dataarrays.DataArrayType;
+import pl.edu.icm.jscic.utils.LargeArrayMath;
 import pl.edu.icm.visnow.engine.core.Parameters;
 import static pl.edu.icm.visnow.lib.basic.filters.ComponentOperations.ComponentOperationsShared.*;
 
@@ -128,68 +129,27 @@ public class VectorOperationsCore
         int n = (int) outField.getNNodes();
         Vector<VectorComponent> components = params.get(VECTOR_COMPONENTS);
         if (components != null) {
-            if (params.get(FIX3D)) {
-                for (int i = 0; i < components.size(); i++) {
-                    float[] data = new float[3 * n];
-                    for (int j = 0; j < data.length; j++)
-                        data[i] = 0;
-                    for (int j = 0; j < 3; j++) {
-                        int comp = components.get(i).getScalarComponents()[j];
-                        if (comp == -1)
-                            continue;
-
-                        if (comp == -100) {
-                            for (int k = 0, l = j; k < n; k++, l += 3)
-                                data[l] = 0.0f;
-                        } else {
-                            float[] inData = inField.getComponent(comp).getRawFloatArray().getData();
-                            for (int k = 0, l = j; k < inData.length; k++, l += 3)
-                                data[l] = inData[k];
-                        }
-                    }
-                    outField.addComponent(DataArray.create(data, 3, components.get(i).getName()));
-                    if (components.get(i).isComputeNorm()) {
-                        float[] norms = new float[n];
-                        for (int j = 0; j < n; j++)
-                            norms[j] = (float) (sqrt(data[3 * j] * data[3 * j] + data[3 * j + 1] * data[3 * j + 1] + data[3 * j + 2] * data[3 * j + 2]));
-                        outField.addComponent(DataArray.create(norms, 1, components.get(i).getName() + "_norm"));
-                    }
-                }
-            } else {
-                for (int i = 0; i < components.size(); i++) {
-                    int vlen = 0;
-                    for (int j = 0; j < 3; j++)
-                        if (components.get(i).getScalarComponents()[j] > -1 || components.get(i).getScalarComponents()[j] == -100)
-                            vlen += 1;
-                    if (vlen == 0)
-                        continue;
-                    float[] data = new float[vlen * n];
-                    for (int j = 0, m = 0; j < 3; j++) {
-                        int comp = components.get(i).getScalarComponents()[j];
-                        if (comp == -1)
-                            continue;
-
-                        if (comp == -100) {
-                            for (int k = 0, l = m; k < n; k++, l += vlen)
-                                data[l] = 0.0f;
-                        } else {
-                            float[] inData = inField.getComponent(comp).getRawFloatArray().getData();
-                            for (int k = 0, l = m; k < inData.length; k++, l += vlen)
-                                data[l] = inData[k];
-                        }
-                        m += 1;
-                    }
-                    outField.addComponent(DataArray.create(data, vlen, components.get(i).getName()));
-                    if (components.get(i).isComputeNorm()) {
-                        float[] norms = new float[n];
-                        for (int j = 0; j < n; j++) {
-                            norms[j] = 0;
-                            for (int k = 0; k < vlen; k++)
-                                norms[j] += data[vlen * j + k] * data[vlen * j + k];
-                            norms[j] = (float) (sqrt(norms[j]));
-                        }
-                        outField.addComponent(DataArray.create(norms, 1, components.get(i).getName() + "_norm"));
-                    }
+            for (VectorComponent component : components) {
+                int k = 0;
+                for (int i = 0; i < component.getScalarComponentNames().length; i++) 
+                    if (component.getScalarComponentNames()[i] != null && 
+                        inField.getComponent(component.getScalarComponentNames()[i]) != null)
+                        k += 1;
+                TimeData[] inTimeData = new TimeData[k];
+                for (int i = 0; i < component.getScalarComponentNames().length; i++) 
+                    if (component.getScalarComponentNames()[i] != null && 
+                        inField.getComponent(component.getScalarComponentNames()[i]) != null)
+                        inTimeData[i] = inField.getComponent(component.getScalarComponentNames()[i]).getTimeData(); 
+                TimeData data = combineVectorData(inTimeData);
+                outField.addComponent(DataArray.create(data, 3, component.getName()));
+                if (component.isComputeNorm()) {
+                    TimeData norms = new TimeData(DataArrayType.FIELD_DATA_FLOAT);
+                    int vLen = inTimeData.length;
+                    if (params.get(FIX3D))
+                        vLen = Math.max(vLen, 3);
+                    for (int i = 0; i < data.getNSteps(); i++)
+                        norms.setValue(LargeArrayMath.vectorNorms(data.getValues().get(i), vLen), data.getTime(i));
+                    outField.addComponent(DataArray.create(norms, 1, component.getName() + "_norm"));
                 }
             }
         }
@@ -198,15 +158,11 @@ public class VectorOperationsCore
             for (int i = 0, l = 0; i < inField.getNComponents(); i++)
                 if (inField.getComponent(i).isNumeric() && inField.getComponent(i).getVectorLength() > 1) {
                     if (vCN[l]) {
-                        float[] data = inField.getComponent(i).getRawFloatArray().getData();
-                        int vlen = inField.getComponent(i).getVectorLength();
-                        float[] norms = new float[n];
-                        for (int j = 0; j < n; j++) {
-                            norms[j] = 0;
-                            for (int k = 0; k < vlen; k++)
-                                norms[j] += data[vlen * j + k] * data[vlen * j + k];
-                            norms[j] = (float) (sqrt(norms[j]));
-                        }
+                        TimeData data = inField.getComponent(i).getTimeData();
+                        int vLen = inField.getComponent(i).getVectorLength();
+                        TimeData norms = new TimeData(DataArrayType.FIELD_DATA_FLOAT);
+                        for (int j = 0; j < data.getNSteps(); j++)
+                            norms.setValue(LargeArrayMath.vectorNorms(data.getValues().get(j), vLen), data.getTime(i));
                         outField.addComponent(DataArray.create(norms, 1, inField.getComponent(i).getName() + "_norm"));
                     }
                     l += 1;
@@ -216,21 +172,18 @@ public class VectorOperationsCore
             for (int i = 0, l = 0; i < inField.getNComponents(); i++)
                 if (inField.getComponent(i).isNumeric() && inField.getComponent(i).getVectorLength() > 1) {
                     if (vCNormalize[l]) {
-                        float[] data = inField.getComponent(i).getRawFloatArray().getData();
+                        TimeData data = inField.getComponent(i).getTimeData();
+                        int vLen = inField.getComponent(i).getVectorLength();
+                        TimeData normalizeds = new TimeData(DataArrayType.FIELD_DATA_FLOAT);
                         int vlen = inField.getComponent(i).getVectorLength();
-                        float[] normalizeds = new float[n * vlen];
-                        for (int j = 0; j < n; j++) {
-                            double norm = 0;
-                            for (int k = 0; k < vlen; k++)
-                                norm += data[vlen * j + k] * data[vlen * j + k];
-                            float fNorm = (float) (sqrt(norm));
-                            if(fNorm == 0.0f) {
-                                for (int k = 0; k < vlen; k++)
-                                    normalizeds[vlen * j + k] = 0;
-                            } else {
-                                for (int k = 0; k < vlen; k++)
-                                    normalizeds[vlen * j + k] = data[vlen * j + k] / fNorm;
-                            }
+                        for (int j = 0; j < data.getNSteps(); j++) {
+                            LargeArray raw = data.getValues().get(j);
+                            FloatLargeArray norm = LargeArrayMath.vectorNorms(raw, vLen);
+                            FloatLargeArray normalized = new FloatLargeArray(raw.length());
+                            for (long k = 0, m = 0; k < norm.length(); k++)
+                                for (int c = 0; c < vLen; c++, m++)
+                                    normalized.setFloat(m, raw.getFloat(m) / norm.getFloat(k));
+                            normalizeds.setValue(normalized, data.getStep(j));
                         }
                         outField.addComponent(DataArray.create(normalizeds, vlen, inField.getComponent(i).getName() + "_normalized"));
                     }
