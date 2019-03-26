@@ -38,6 +38,7 @@
 package pl.edu.icm.visnow.system.framework;
 
 import java.awt.Component;
+import java.awt.Image;
 import java.awt.Insets;
 import java.io.File;
 import java.util.ArrayList;
@@ -49,7 +50,6 @@ import pl.edu.icm.visnow.application.application.Application;
 import pl.edu.icm.visnow.engine.error.Displayer;
 import pl.edu.icm.visnow.engine.exception.VNException;
 import pl.edu.icm.visnow.engine.exception.VNSystemException;
-import pl.edu.icm.visnow.engine.library.LibraryCore;
 import pl.edu.icm.visnow.help.whatnew.WhatNewFrame;
 import pl.edu.icm.visnow.system.config.PreferencesWindow;
 import pl.edu.icm.visnow.system.main.VisNow;
@@ -144,7 +144,10 @@ public class MainWindow extends javax.swing.JFrame
         undoItem.setVisible(false);
         redoItem.setVisible(false);
         historyItem.setVisible(false);
-        setIconImage(new ImageIcon(getClass().getResource("/pl/edu/icm/visnow/gui/icons/big/visnow.png")).getImage());
+        setIconImage(new ImageIcon(getClass().getResource(VisNow.getIconPath())).getImage());
+//        if(VisNow.getOsType() == VisNow.OsType.OS_MAC) {
+//            com.apple.eawt.Application.getApplication().setDockIconImage(new ImageIcon(getClass().getResource(VisNow.getIcon512Path())).getImage());
+//        }
         applicationsPanel = new ApplicationsPanel();
         preferencesWindow = new PreferencesWindow();
         menu = new MainMenu(this);
