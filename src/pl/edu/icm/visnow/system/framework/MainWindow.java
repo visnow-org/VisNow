@@ -38,7 +38,6 @@
 package pl.edu.icm.visnow.system.framework;
 
 import java.awt.Component;
-import java.awt.Image;
 import java.awt.Insets;
 import java.io.File;
 import java.util.ArrayList;
@@ -145,9 +144,6 @@ public class MainWindow extends javax.swing.JFrame
         redoItem.setVisible(false);
         historyItem.setVisible(false);
         setIconImage(new ImageIcon(getClass().getResource(VisNow.getIconPath())).getImage());
-//        if(VisNow.getOsType() == VisNow.OsType.OS_MAC) {
-//            com.apple.eawt.Application.getApplication().setDockIconImage(new ImageIcon(getClass().getResource(VisNow.getIcon512Path())).getImage());
-//        }
         applicationsPanel = new ApplicationsPanel();
         preferencesWindow = new PreferencesWindow();
         menu = new MainMenu(this);
