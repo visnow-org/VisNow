@@ -41,7 +41,6 @@
 package pl.edu.icm.visnow.lib.utils.field;
 
 import static org.apache.commons.math3.util.FastMath.*;
-import static org.ujmp.gui.util.TaskQueue.setProgress;
 import pl.edu.icm.jscic.Field;
 import pl.edu.icm.jscic.RegularField;
 import pl.edu.icm.jscic.cells.SimplexPosition;
@@ -93,8 +92,6 @@ public class FieldInterpolateToMesh
             int kstart = iThread * dk + min(iThread, nMeshNodes % nThreads);
             int kend = (iThread + 1) * dk + min(iThread + 1, nMeshNodes % nThreads);
             for (int n = kstart; n < kend; n++) {
-                if (iThread == 0)
-                    setProgress((float) n / nMeshNodes);
                 try {
                     System.arraycopy(meshCoords, 3 * n, fs, 0, fs.length);
                     if (inField.getFieldCoords(fs, interp)) {
