@@ -230,6 +230,7 @@ public class Parameters implements Iterable<Parameter>, Cloneable, ParameterProx
     {
         String ret = "";
         XStream xstream = new XStream();
+        xstream.allowTypesByRegExp(new String[] { ".*" });
 
         xstream.omitField(ColorComponentParams.class, "listener");
 //        xstream.omitField(CustomizableColorMap.class, "map");
@@ -282,6 +283,7 @@ public class Parameters implements Iterable<Parameter>, Cloneable, ParameterProx
     {
         LOGGER.debug("READING!!!");
         XStream xstream = new XStream(new DomDriver());
+        xstream.allowTypesByRegExp(new String[] { ".*" });
         String xml = "<?xml version=\'1.0\' encoding=\'utf-8\'?>\n<everything>" + str + "</everything>";
 
         Node main = DocumentBuilderFactory.newInstance().

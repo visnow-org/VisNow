@@ -39,6 +39,8 @@
 
 package pl.edu.icm.visnow.lib.basic.mappers.TextGlyphs;
 
+import java.util.Arrays;
+import org.apache.commons.lang3.ArrayUtils;
 import org.jogamp.java3d.*;
 import org.apache.log4j.Logger;
 import pl.edu.icm.jscic.dataarrays.DataArray;
@@ -55,7 +57,6 @@ import pl.edu.icm.visnow.geometries.utils.Texts3D;
 import pl.edu.icm.visnow.geometries.utils.transform.LocalToWindow;
 import pl.edu.icm.visnow.geometries.viewer3d.Display3DPanel;
 import static org.apache.commons.math3.util.FastMath.*;
-import org.bouncycastle.util.Arrays;
 import pl.edu.icm.jlargearrays.ByteLargeArray;
 import pl.edu.icm.jlargearrays.LargeArrayUtils;
 import pl.edu.icm.jlargearrays.ObjectLargeArray;
@@ -184,8 +185,8 @@ public class GlyphsObject extends DataMappedGeometryObject
             int[] dims = inRegularField.getDims();
             int[] tLow = params.getLowCrop();
             int[] tUp  = params.getUpCrop();
-            int[] low  = Arrays.clone(tLow);
-            int[] up   = Arrays.clone(tUp);
+            int[] low  = ArrayUtils.clone(tLow);
+            int[] up   = ArrayUtils.clone(tUp);
             int[] down = params.getDown();
             for (int i = 0; i < dims.length; i++) {
                 maxNGlyphs *= (up[i] - low[i]) / down[i] + 1;

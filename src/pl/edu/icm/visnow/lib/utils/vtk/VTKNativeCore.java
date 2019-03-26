@@ -39,7 +39,7 @@ package pl.edu.icm.visnow.lib.utils.vtk;
 import java.io.File;
 import java.nio.ByteOrder;
 import java.util.Arrays;
-import org.apache.commons.lang.ArrayUtils;
+import org.apache.commons.lang3.ArrayUtils;
 import org.apache.log4j.Logger;
 import pl.edu.icm.jscic.CellArray;
 import pl.edu.icm.jscic.CellSet;
