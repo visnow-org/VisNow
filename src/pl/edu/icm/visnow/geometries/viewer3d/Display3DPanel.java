@@ -371,7 +371,7 @@ public class Display3DPanel
 
 //        logger.debug("getting config");
         GraphicsConfigTemplate3D template = new GraphicsConfigTemplate3D();
-        template.setSceneAntialiasing(org.jogamp.java3d.GraphicsConfigTemplate3D.REQUIRED);  //WTF why the hell scene antialiasing causes volume renderer not to blend properly?
+        template.setSceneAntialiasing(org.jogamp.java3d.GraphicsConfigTemplate3D.PREFERRED); 
         
         //template.setStereo(GraphicsConfigTemplate3D.REQUIRED); //swithed off for now        
         template.setStereo(GraphicsConfigTemplate3D.UNNECESSARY); 
@@ -581,7 +581,7 @@ public class Display3DPanel
         view = canvas.getCanvas3D().getView();
         view.setProjectionPolicy(View.PERSPECTIVE_PROJECTION);
         view.setTransparencySortingPolicy(View.TRANSPARENCY_SORT_GEOMETRY);
-        //??        view.setSceneAntialiasingEnable(true);
+        view.setSceneAntialiasingEnable(true);
 
         objScene.addChild(rootObject.getGeometryObj());
         rootObject.setRenderingWindow(this);

@@ -208,8 +208,7 @@ public class JCanvas3D extends JPanel implements AncestorListener {
      *
      * @param template The template that will be used to construct a
      *        GraphicsConfiguration. The stereo and doublebuffer properties
-     *        are forced to UNNECESSARY. SceneAntialiasing is forced to 
-     *        UNNECESSERY due to volume rendering blending issues.
+     *        are forced to UNNECESSARY.
      * @param device the screen graphics device that will be used to construct
      *        a GraphicsConfiguration in conjunction with the template.
      */
@@ -232,10 +231,9 @@ public class JCanvas3D extends JPanel implements AncestorListener {
         // Force double-buffer and stereo to UNNECESSARY
         this.template.setStereo(GraphicsConfigTemplate.UNNECESSARY);
         this.template.setDoubleBuffer(GraphicsConfigTemplate.UNNECESSARY);        
-        //this.template.setSceneAntialiasing(GraphicsConfigTemplate3D.UNNECESSARY);  //WTF why the hell scene antialiasing causes volume renderer not to blend properly?
 
         graphicsConfig = this.device.getBestConfiguration(this.template);
-
+                
         addAncestorListener(this);
         setDoubleBuffered(false);
         setResizeMode(RESIZE_IMMEDIATELY);
@@ -376,8 +374,8 @@ public class JCanvas3D extends JPanel implements AncestorListener {
 
         //        this.canvas.setDoubleBufferEnable( false );
         java.awt.image.BufferedImage bImage = new java.awt.image.BufferedImage(width,
-                height, java.awt.image.BufferedImage.TYPE_INT_ARGB);
-        ImageComponent2D image = new ImageComponent2D(ImageComponent2D.FORMAT_RGBA8,
+                height, java.awt.image.BufferedImage.TYPE_INT_RGB);
+        ImageComponent2D image = new ImageComponent2D(ImageComponent2D.FORMAT_RGB,
                 bImage, true, false );
         image.setCapability(image.ALLOW_IMAGE_READ);
         image.setCapability(image.ALLOW_IMAGE_WRITE);
