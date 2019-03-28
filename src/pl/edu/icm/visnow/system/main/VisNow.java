@@ -63,6 +63,7 @@ import javax.help.HelpSet;
 import javax.imageio.ImageIO;
 import javax.imageio.ImageReader;
 import javax.imageio.spi.ImageReaderSpi;
+import javax.swing.ImageIcon;
 import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.ToolTipManager;
@@ -665,18 +666,12 @@ public class VisNow {
         return visnow;
     }
 
-    //WTF co to robi?
-    private void profile() {
-        JLabel jl = new JLabel("VisNow");
-        jl.setFont(new java.awt.Font("Tahoma", 1, 9));
-        jl.getFontMetrics(jl.getFont()).charsWidth(
-            jl.getText().toCharArray(),
-            0,
-            jl.getText().length());
-    }
-
     private VisNow() {
-        profile();
+        if (VisNow.getOsType() == VisNow.OsType.OS_MAC) {
+            com.apple.eawt.Application.getApplication().setDockIconImage(
+                new ImageIcon(getClass().getResource(VisNow.getIcon512Path())).getImage()
+            );
+        }
     }
 
     private void init(String args[]) throws VNSystemException {
@@ -691,7 +686,7 @@ public class VisNow {
         this.frameVisible = frameVisible;
         SwingInstancer.swingRunAndWait(new Runnable() {
             @Override
-            public void run() {
+            public void run() {      
                 UIStyle.initStyle();
                 initMemory();
                 jarPath = findJarPath();
@@ -1280,6 +1275,10 @@ public class VisNow {
         return "/pl/edu/icm/visnow/gui/icons/big/visnow.png";
     }
 
+    public static String getIcon512Path() {
+        return "/pl/edu/icm/visnow/gui/icons/vn.png";
+    }
+    
     //<editor-fold defaultstate="collapsed" desc=" **SPLASH** ">
     static final int PROGRESS_BAR_X_MARGIN = 2;
     static final int PROGRESS_BAR_Y_MARGIN = 60;
