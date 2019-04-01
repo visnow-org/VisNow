@@ -48,7 +48,7 @@ import pl.edu.icm.jscic.RegularField;
 import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.visnow.geometries.parameters.GraphWorldParams;
 import pl.edu.icm.visnow.geometries.utils.transform.LocalToWindow;
-import pl.edu.icm.visnow.lib.utils.AxisLabelItem;
+import pl.edu.icm.visnow.lib.utils.text.AxisLabelItem;
 import pl.edu.icm.visnow.lib.utils.Range;
 import static org.apache.commons.math3.util.FastMath.*;
 

@@ -37,7 +37,7 @@
  exception statement from your version. */
 //</editor-fold>
 
-package pl.edu.icm.visnow.lib.basic.mappers.TextGlyphs;
+package pl.edu.icm.visnow.lib.utils.text;
 
 import java.util.Arrays;
 import org.apache.commons.lang3.ArrayUtils;
@@ -63,15 +63,13 @@ import pl.edu.icm.jlargearrays.ObjectLargeArray;
 import pl.edu.icm.jlargearrays.StringLargeArray;
 import pl.edu.icm.jscic.dataarrays.ComplexDataArray;
 import pl.edu.icm.jscic.dataarrays.ObjectDataArray;
+import pl.edu.icm.visnow.lib.basic.mappers.TextGlyphs.Params;
 
 /**
  ** @author Krzysztof S. Nowinski, University of Warsaw ICM
  */
 public class GlyphsObject extends DataMappedGeometryObject
 {
-
-    private static final Logger LOGGER = Logger.getLogger(GlyphsObject.class);
-
     private Texts2D textGlyphs;
     private Params params;
     private FontParams fontParams;
@@ -82,19 +80,12 @@ public class GlyphsObject extends DataMappedGeometryObject
     private float[] baseCoords = null;
     private long[] glyphIn = null;
     private int nGlyphs = 0;
-    
-    private TextGlyphs parent;
 
     private String defaultTextFormat;
 
     public GlyphsObject()
     {
         name = "text glyphs";
-    }
-
-    public void setParent(TextGlyphs parent)
-    {
-        this.parent = parent;
     }
     
     public void clear()
@@ -163,7 +154,6 @@ public class GlyphsObject extends DataMappedGeometryObject
                     baseCoords[3 * i + k] = inAff[3][k] + i0 * inAff[0][k] + i1 * inAff[1][k] + i2 * inAff[2][k];
             }
         }
-
     }
 
     private void prepareGlyphCount()
