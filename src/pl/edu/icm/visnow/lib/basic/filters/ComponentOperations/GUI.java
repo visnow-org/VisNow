@@ -277,7 +277,7 @@ public class GUI extends javax.swing.JPanel
                 if (p.get(META_COMPONENT_VECLEN)[i] == 1) {
                     compNames.add(p.get(META_COMPONENT_NAMES)[i]);
                     compIndices.add(i);
-                } else {
+                } else if (p.get(META_COMPONENT_VECLEN)[i] > 1){
                     vCompNames.add(p.get(META_COMPONENT_NAMES)[i]);
                     vCompIndices.add(i);
                 }
