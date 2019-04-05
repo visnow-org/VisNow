@@ -98,7 +98,7 @@ public class Texts2D
         indirectSort(indices, cmp, true);
     } 
     
-    public void draw(J3DGraphics2D vGraphics, LocalToWindow ltw, int width, int height)
+    public void draw(J3DGraphics2D vGraphics, LocalToWindow ltw, int width, int height, Color color)
     {
         if (glyphs == null || glyphs.length < 1)
             return;
@@ -109,8 +109,13 @@ public class Texts2D
         FontMetrics fm = vGraphics.getFontMetrics();
         for (int i = 0; i < indices.length; i++) {
             int k = indices[i];
-            glyphs[k].draw(vGraphics, fontParams, fm, width, height);
+            glyphs[k].draw(vGraphics, fontParams, fm, width, height, color);
         }
         vGraphics.setFont(f);
+    }
+    
+    public void draw(J3DGraphics2D vGraphics, LocalToWindow ltw, int width, int height)
+    {
+        draw(vGraphics, ltw, width, height, null);
     }
 }

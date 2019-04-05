@@ -105,16 +105,20 @@ public class CXYZString
         return sCoords;
     }
 
+    
+    
     /**
      *
-     * @param vGraphics
-     * @param params
-     * @param fm
-     * @param width
-     * @param height
+     * @param vGraphics  current graphics context for the drawing operation (from 3D canvas)
+     * @param params     parameters specifying font family, size, color etc., relative position of the drawing w/r to the anchor point, decoration etc.
+     * @param fm         font metrics necessary for estimation of the drawinng image size
+     * @param width      width of the rendering window
+     * @param height     height of the rendering window
+     * @param color      overrides color from current params
      */
-    public void draw(J3DGraphics2D vGraphics, FontParams params, FontMetrics fm, int width, int height)
+    public void draw(J3DGraphics2D vGraphics, FontParams params, FontMetrics fm, int width, int height, Color color)
     {
+        vGraphics.setFont(params.getFont2D());
         if (text == null || text.length == 0 || 
             text.length == 1 && (text[0] == null || text[0].isEmpty()))
             return;
@@ -147,7 +151,10 @@ public class CXYZString
         int textH = effectiveTexts.length * (params.getFontSize() + 1) + 2 * m - 1;
         float[] fc = new float[3];
         float[] bc = new float[3];
-        params.getColor().getRGBColorComponents(fc);
+        if (color == null)
+            params.getColor().getRGBColorComponents(fc);
+        else
+            color.getRGBColorComponents(fc);
         params.getBgColor().getRGBColorComponents(bc);
         int anchorX = (int)sCoords[0], anchorY = (int)sCoords[1];
         int glyphX, glyphY;
@@ -188,5 +195,18 @@ public class CXYZString
             vGraphics.drawString(effectiveTexts[i], glyphX + m, glyphY - m - (params.getFontSize() + 1) * (effectiveTexts.length - 1 - i));
     }
     
+    
+    /**
+     *
+     * @param vGraphics  current graphics context for the drawing operation (from 3D canvas)
+     * @param params     parameters specifying font family, size, color etc., relative position of the drawing w/r to the anchor point, decoration etc.
+     * @param fm         font metrics necessary for estimation of the drawinng image size
+     * @param width      width of the rendering window
+     * @param height     height of the rendering window
+     */
+    public void draw(J3DGraphics2D vGraphics, FontParams params, FontMetrics fm, int width, int height)
+    {
+        draw(vGraphics, params, fm, width, height, null);
+    }
     
 }
