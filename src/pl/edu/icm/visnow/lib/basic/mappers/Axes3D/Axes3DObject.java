@@ -731,27 +731,6 @@ public class Axes3DObject extends DataMappedGeometryObject
         } else {
             float[] xAxisLabelCoords, yAxisLabelCoords, zAxisLabelCoords;
             if (drawX) {
-                xAxisLabelCoords = new float[]{x1 + .3f * gx, t[1], t[2]};
-                FontParams xLabelFP = fontParams.clone();
-                xLabelFP.setSize(1.5f * fontParams.getSize());
-                xLabelFP.setColor(new Color(val1, val0, val0));
-                xAxisLabel = new Texts2D(xAxisLabelCoords, new String[][] {{ad[0]}}, xLabelFP);
-            }
-            if (drawY) {
-                yAxisLabelCoords = new float[]{t[6], y1 + .3f * gy, t[8]};
-                FontParams yLabelFP = fontParams.clone();
-                yLabelFP.setSize(1.5f * fontParams.getSize());
-                yLabelFP.setColor(new Color(val0, val1, val0));
-                yAxisLabel = new Texts2D(yAxisLabelCoords, new String[][] {{ad[1]}}, yLabelFP);
-            }
-            if (drawZ) {
-                zAxisLabelCoords = new float[]{t[12], t[13], z1 + .3f * gz};
-                FontParams zLabelFP = fontParams.clone();
-                zLabelFP.setSize(1.5f * fontParams.getSize());
-                zLabelFP.setColor(new Color(val0, val0, val1));
-                zAxisLabel = new Texts2D(zAxisLabelCoords, new String[][] {{ad[2]}}, zLabelFP);
-            }
-            if (drawX) {
                 float[] xValueLabelCoords = new float[3 * nx - 3];
                 String[][] xValueLabelTexts = new String[nx - 1][1];
                 for (i = 1; i < nx; i++, m++) {
@@ -766,6 +745,8 @@ public class Axes3DObject extends DataMappedGeometryObject
                 }
                 xColor = new Color(val1, val0, val0);
                 xValueLabels = new Texts2D(xValueLabelCoords, xValueLabelTexts, fontParams);
+                xAxisLabelCoords = new float[]{x1 + .3f * gx, t[1], t[2]};
+                xAxisLabel = new Texts2D(xAxisLabelCoords, new String[][] {{ad[0]}}, fontParams);
             }
             if (drawY) {
                 float[] yValueLabelCoords = new float[3 * ny - 3];
@@ -782,6 +763,8 @@ public class Axes3DObject extends DataMappedGeometryObject
                 }
                 yColor = new Color(val0, val1, val0);
                 yValueLabels = new Texts2D(yValueLabelCoords, yValueLabelTexts, fontParams);
+                yAxisLabelCoords = new float[]{t[6], y1 + .3f * gy, t[8]};
+                yAxisLabel = new Texts2D(yAxisLabelCoords, new String[][] {{ad[1]}}, fontParams);
             }
             if (drawZ) {
                 float[] zValueLabelCoords = new float[3 * nz - 3];
@@ -798,6 +781,8 @@ public class Axes3DObject extends DataMappedGeometryObject
                 }
                 zColor = new Color(val0, val0, val1);
                 zValueLabels = new Texts2D(zValueLabelCoords, zValueLabelTexts, fontParams);
+                zAxisLabelCoords = new float[]{t[12], t[13], z1 + .3f * gz};
+                zAxisLabel = new Texts2D(zAxisLabelCoords, new String[][] {{ad[2]}}, fontParams);
             }
         }
         geometryObj.addChild(axes);
