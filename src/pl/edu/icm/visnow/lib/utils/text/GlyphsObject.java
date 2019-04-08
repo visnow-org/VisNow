@@ -42,8 +42,6 @@ package pl.edu.icm.visnow.lib.utils.text;
 import java.util.Arrays;
 import org.apache.commons.lang3.ArrayUtils;
 import org.jogamp.java3d.*;
-import org.apache.log4j.Logger;
-import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.jscic.Field;
 import pl.edu.icm.jscic.RegularField;
 import static pl.edu.icm.jscic.dataarrays.DataArrayType.*;
@@ -56,14 +54,18 @@ import pl.edu.icm.visnow.geometries.textUtils.Texts2D;
 import pl.edu.icm.visnow.geometries.utils.Texts3D;
 import pl.edu.icm.visnow.geometries.utils.transform.LocalToWindow;
 import pl.edu.icm.visnow.geometries.viewer3d.Display3DPanel;
-import static org.apache.commons.math3.util.FastMath.*;
 import pl.edu.icm.jlargearrays.ByteLargeArray;
 import pl.edu.icm.jlargearrays.LargeArrayUtils;
 import pl.edu.icm.jlargearrays.ObjectLargeArray;
 import pl.edu.icm.jlargearrays.StringLargeArray;
 import pl.edu.icm.jscic.dataarrays.ComplexDataArray;
+import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.jscic.dataarrays.ObjectDataArray;
 import pl.edu.icm.visnow.lib.basic.mappers.TextGlyphs.Params;
+import pl.edu.icm.visnow.lib.utils.field.subset.MaskSelector;
+import pl.edu.icm.visnow.lib.utils.field.subset.NodeSelector;
+import pl.edu.icm.visnow.lib.utils.field.subset.ThresholdMaskSelector;
+import pl.edu.icm.visnow.lib.utils.field.subset.subvolume.TrivialSelector;
 
 /**
  ** @author Krzysztof S. Nowinski, University of Warsaw ICM
@@ -74,9 +76,9 @@ public class GlyphsObject extends DataMappedGeometryObject
     private Params params;
     private FontParams fontParams;
     private Field inField = null;
+    private DataArray glyphDataArray;
+    private NodeSelector nodeSelector = new NodeSelector();
     private OpenBranchGroup outGroup = null;
-    private DataArray glyphDataArray, thresholdDataArray;
-    private float thrLow = -Float.MAX_VALUE, thrUp = Float.MAX_VALUE;
     private float[] baseCoords = null;
     private long[] glyphIn = null;
     private int nGlyphs = 0;
@@ -95,24 +97,12 @@ public class GlyphsObject extends DataMappedGeometryObject
         if (outGroup != null)
             outGroup.removeAllChildren();
     }
-    
-    private boolean isValid(long i)
-    {
-        double t;
-        if (thresholdDataArray == null)
-            return true;
-        if (thresholdDataArray.getVectorLength() == 1)
-            t = thresholdDataArray.getFloatElement(i)[0];
-        else {
-            float[] v = thresholdDataArray.getFloatElement(i);
-            t = 0;
-            for (int j = 0; j < v.length; j++)
-                t += v[j] * v[j];
-            t = sqrt(t);
-        }
-        return t >= thrLow && t <= thrUp;
-    }
 
+    public void setNodeSelector(NodeSelector nodeSelector)
+    {
+        this.nodeSelector = nodeSelector;
+    }
+    
     @Override
     public void drawLocal2D(J3DGraphics2D vGraphics, LocalToWindow ltw, int width, int height)
     {
@@ -135,8 +125,6 @@ public class GlyphsObject extends DataMappedGeometryObject
             float[] p = new float[3];
             for (int i = 0; i < nGlyphs; i++)
                 System.arraycopy(inCoords.getFloatData(p, 3 * glyphIn[i], 3 * glyphIn[i] + 3, 1), 0, baseCoords, 3 * i, 3);
-            //            for (int j = 0; j < nSp; j++)
-            //               baseCoords[3 * i + j] = fldCoords[nSp * glyphIn[i] + j];
         } else if (inField instanceof RegularField) {
             float[][] inAff = ((RegularField) inField).getAffine();
             int[] dims = ((RegularField) inField).getDims();
@@ -162,9 +150,6 @@ public class GlyphsObject extends DataMappedGeometryObject
         glyphDataArray = inField.getComponent(params.getComponent());
         if (glyphDataArray == null)
             return;
-        thrLow = params.getThreshold().getLow();
-        thrUp  = params.getThreshold().getUp();
-        thresholdDataArray = inField.getComponent(params.getThreshold().getComponentName());
         int maxNGlyphs = 1;
         long[] gl = new long[1];
         nGlyphs = 0;
@@ -194,7 +179,7 @@ public class GlyphsObject extends DataMappedGeometryObject
                         for (long j = low[1]; j < up[1]; j += down[1]) {
                             l = (dims[1] * i + j) * dims[0] + low[0];
                             for (long k = low[0]; k < up[0]; k += down[0], l += down[0])
-                                if (isValid(l)) {
+                                if (nodeSelector.isValid(l)) {
                                     gl[nGlyphs] = l;
                                     nGlyphs += 1;
                                 }
@@ -204,7 +189,7 @@ public class GlyphsObject extends DataMappedGeometryObject
                     for (long j = low[1]; j < up[1]; j += down[1]) {
                         l = j * dims[0] + low[0];
                         for (long k = low[0]; k < up[0]; k += down[0], l += down[0])
-                            if (isValid(l)) {
+                            if (nodeSelector.isValid(l)) {
                                 gl[nGlyphs] = l;
                                 nGlyphs += 1;
                             }
@@ -213,7 +198,7 @@ public class GlyphsObject extends DataMappedGeometryObject
                 case 1:
                     l = low[0];
                     for (long k = low[0]; k < up[0]; k += down[0], l += down[0])
-                        if (isValid(l)) {
+                        if (nodeSelector.isValid(l)) {
                             gl[nGlyphs] = l;
                             nGlyphs += 1;
                         }
@@ -226,7 +211,7 @@ public class GlyphsObject extends DataMappedGeometryObject
             Arrays.fill(gl, -1);
             if (downsize == 1) {
                 for (long i = 0; i < inField.getNNodes(); i ++)
-                    if (isValid(i)) {
+                    if (nodeSelector.isValid(i)) {
                         gl[nGlyphs] = i;
                         nGlyphs += 1;
                     }
@@ -234,11 +219,11 @@ public class GlyphsObject extends DataMappedGeometryObject
             else {
                 int nValidPoints = 0;
                 for (long i = 0; i < inField.getNNodes(); i ++)
-                    if (isValid(i))
+                    if (nodeSelector.isValid(i))
                         nValidPoints += 1;
                 if (nValidPoints < inField.getNNodes() / downsize) {
                     for (long i = 0; i < inField.getNNodes(); i ++)
-                        if (isValid(i) && nGlyphs < gl.length) {
+                        if (nodeSelector.isValid(i) && nGlyphs < gl.length) {
                             gl[nGlyphs] = i;
                             nGlyphs += 1;
                         }
@@ -250,14 +235,14 @@ public class GlyphsObject extends DataMappedGeometryObject
                     ByteLargeArray drawn = new ByteLargeArray(inField.getNNodes(), true);
                     while (drawnPoints < nPointsToDraw) {
                         long d = (long)(inField.getNNodes() * Math.random());
-                        if (isValid(d) && drawn.getByte(d) == 0) {
+                        if (nodeSelector.isValid(d) && drawn.getByte(d) == 0) {
                             drawn.setByte(d, (byte)1);
                             drawnPoints += 1;
                         }
                     }
                     byte test = dense ? 0 : (byte)1;
                     for (long i = 0; i < inField.getNNodes() && nGlyphs < gl.length; i++)
-                        if (isValid(i) && drawn.getByte(i) == test) {
+                        if (nodeSelector.isValid(i) && drawn.getByte(i) == test) {
                             gl[nGlyphs] = i;
                             nGlyphs += 1;
                         }
@@ -419,6 +404,17 @@ public class GlyphsObject extends DataMappedGeometryObject
             textGlyphs = new Texts2D(baseCoords, texts, fontParams);
             geometryObj.getCurrentViewer().refresh();
             return;
+        }
+        if (params.getChange() == Params.THRESHOLD_CHANGED) {
+            if (params.getThreshold().getComponentSchema() != null) 
+                nodeSelector = new ThresholdMaskSelector(inField.getCurrentMask(), 
+                                                         inField.getComponent(params.getThreshold().getComponentName()), 
+                                                         params.getThreshold().getLow(), params.getThreshold().getUp());
+            else if (inField.hasMask())
+                nodeSelector = new MaskSelector(inField.getCurrentMask());
+            else 
+                nodeSelector = new TrivialSelector();
+            prepareGlyphCount();
         }
         if (params.getChange() >= Params.GLYPHS_CHANGED) {
             updateCoords();

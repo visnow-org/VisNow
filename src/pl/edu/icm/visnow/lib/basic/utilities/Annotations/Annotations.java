@@ -74,10 +74,12 @@ public class Annotations extends VisualizationModule
         @Override
         public void handlePick3D(Pick3DEvent e)
         {
-            float[] x = e.getPoint(); // x will always be not-null
-            params.add(x, new String[] {String.format("[%.3f%n %.3f%n %.3f]", x[0], x[1], x[2])});
-            ui.updateGUI();
-            glyphObj.update(); 
+            if (params.isActivated()) {
+                float[] x = e.getPoint(); // x will always be not-null
+                params.add(x, new String[] {String.format("[%.3f%n %.3f%n %.3f]", x[0], x[1], x[2])});
+                ui.updateGUI();
+                glyphObj.update(); 
+            }
         }
     };
     

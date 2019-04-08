@@ -53,6 +53,7 @@ import pl.edu.icm.visnow.lib.gui.FieldBasedUI.DownsizeUI.DownsizeParams;
 public class Params extends Parameters
 {
 
+    public static final int THRESHOLD_CHANGED = 3;
     public static final int COUNT_CHANGED = 3;
     public static final int GLYPHS_CHANGED = 2;
     public static final int COORDS_CHANGED = 1;
@@ -78,7 +79,7 @@ public class Params extends Parameters
             public void stateChanged(ChangeEvent e)
             {
                 if (!threshold.isAdjusting()) {
-                    change = COUNT_CHANGED;
+                    change = THRESHOLD_CHANGED;
                     fireStateChanged();
                 }
             }
