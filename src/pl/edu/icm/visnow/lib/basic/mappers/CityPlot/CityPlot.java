@@ -38,7 +38,6 @@ package pl.edu.icm.visnow.lib.basic.mappers.CityPlot;
 
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
-import pl.edu.icm.jscic.cells.Cell;
 import pl.edu.icm.jscic.CellArray;
 import pl.edu.icm.jscic.CellSet;
 import pl.edu.icm.jscic.dataarrays.DataArray;
@@ -143,12 +142,17 @@ public class CityPlot extends OutFieldVisualizationModule
         if (!params.isZeroBased())
             base = scale * (float) inField.getComponent(params.getComponent()).getPreferredMinValue();
         extents[0][0] = off0;
-        extents[0][1] = off1;
-        extents[0][2] = (float) inField.getComponent(params.getComponent()).getPreferredMinValue() * scale;
         extents[1][0] = -off0;
+        extents[0][1] = off1;
         extents[1][1] = -off1;
-        extents[1][2] = (float) inField.getComponent(params.getComponent()).getPreferredMaxValue() * scale;
-
+        if (scale > 0) {
+            extents[0][2] = (float) inField.getComponent(params.getComponent()).getPreferredMinValue() * scale;
+            extents[1][2] = (float) inField.getComponent(params.getComponent()).getPreferredMaxValue() * scale;
+        }
+        else {
+            extents[0][2] = (float) inField.getComponent(params.getComponent()).getPreferredMaxValue() * scale;
+            extents[1][2] = (float) inField.getComponent(params.getComponent()).getPreferredMinValue() * scale;
+        }
         physExtents[0][0] = 0;
         physExtents[0][1] = 0;
         if (params.isZeroBased() && inField.getComponent(params.getComponent()).getPreferredMinValue() > 0)
@@ -159,127 +163,60 @@ public class CityPlot extends OutFieldVisualizationModule
         physExtents[1][1] = inDims[1];
         physExtents[1][2] = (float) inField.getComponent(params.getComponent()).getPreferredMaxValue();
         float xLow = params.getXRange()[0];
-        float xUp = params.getXRange()[1];
+        float xUp =  params.getXRange()[1];
         float yLow = params.getYRange()[0];
-        float yUp = params.getYRange()[1];
+        float yUp =  params.getYRange()[1];
         switch (params.getType()) {
-            case Params.CONSTANT:
-                for (int i = 0, k = 0; i < inDims[1]; i++)
-                    for (int j = 0; j < inDims[0]; j++, k += 24) {
-                        float top = scale * vals[inDims[0] * i + j];
-                        float xlow = off0 + j + xLow;
-                        float xup = off0 + j + xUp;
-                        float ylow = off1 + i + yLow;
-                        float yup = off1 + i + yUp;
-                        coords[k] = xlow;
-                        coords[k + 1] = ylow;
-                        coords[k + 2] = base;
-                        coords[k + 3] = xup;
-                        coords[k + 4] = ylow;
-                        coords[k + 5] = base;
-                        coords[k + 6] = xup;
-                        coords[k + 7] = yup;
-                        coords[k + 8] = base;
-                        coords[k + 9] = xlow;
-                        coords[k + 10] = yup;
-                        coords[k + 11] = base;
-                        coords[k + 12] = xlow;
-                        coords[k + 13] = ylow;
-                        coords[k + 14] = top;
-                        coords[k + 15] = xup;
-                        coords[k + 16] = ylow;
-                        coords[k + 17] = top;
-                        coords[k + 18] = xup;
-                        coords[k + 19] = yup;
-                        coords[k + 20] = top;
-                        coords[k + 21] = xlow;
-                        coords[k + 22] = yup;
-                        coords[k + 23] = top;
-                    }
-                break;
-            case Params.SQUARE:
-                float[] xyVals = inField.getComponent(params.getXYComponent()).getRawFloatArray().getData();
-                float xyValMin = (float) inField.getComponent(params.getXYComponent()).getPreferredMinValue();
-                float dxy = (xUp - xLow) / (float) (inField.getComponent(params.getXYComponent()).getPreferredMaxValue() - xyValMin);
-                for (int i = 0, k = 0; i < inDims[1]; i++)
-                    for (int j = 0; j < inDims[0]; j++, k += 24) {
-                        float top = scale * vals[inDims[0] * i + j];
-                        float d = dxy * (xyVals[inDims[0] * i + j] - xyValMin);
-                        float xlow = off0 + j + xLow;
-                        float xup = off0 + j + xLow + d;
-                        float ylow = off1 + i + yLow;
-                        float yup = off1 + i + yLow + d;
-                        coords[k] = xlow;
-                        coords[k + 1] = ylow;
-                        coords[k + 2] = base;
-                        coords[k + 3] = xup;
-                        coords[k + 4] = ylow;
-                        coords[k + 5] = base;
-                        coords[k + 6] = xup;
-                        coords[k + 7] = yup;
-                        coords[k + 8] = base;
-                        coords[k + 9] = xlow;
-                        coords[k + 10] = yup;
-                        coords[k + 11] = base;
-                        coords[k + 12] = xlow;
-                        coords[k + 13] = ylow;
-                        coords[k + 14] = top;
-                        coords[k + 15] = xup;
-                        coords[k + 16] = ylow;
-                        coords[k + 17] = top;
-                        coords[k + 18] = xup;
-                        coords[k + 19] = yup;
-                        coords[k + 20] = top;
-                        coords[k + 21] = xlow;
-                        coords[k + 22] = yup;
-                        coords[k + 23] = top;
-                    }
-                break;
-            case Params.RECT:
-                float[] xVals = inField.getComponent(params.getXComponent()).getRawFloatArray().getData();
-                float xValMin = (float) inField.getComponent(params.getXComponent()).getPreferredMinValue();
-                float dx = (xUp - xLow) / (float) (inField.getComponent(params.getXComponent()).getPreferredMaxValue() - xValMin);
-                float[] yVals = inField.getComponent(params.getYComponent()).getRawFloatArray().getData();
-                float yValMin = (float) inField.getComponent(params.getYComponent()).getPreferredMinValue();
-                float dy = (yUp - yLow) / (float) (inField.getComponent(params.getYComponent()).getPreferredMaxValue() - yValMin);
-                for (int i = 0, k = 0; i < inDims[1]; i++)
-                    for (int j = 0; j < inDims[0]; j++, k += 24) {
-                        float top = scale * vals[inDims[0] * i + j];
-                        float d = dx * (xVals[inDims[0] * i + j] - xValMin);
-                        float xlow = off0 + j + xLow;
-                        float xup = off0 + j + xLow + d;
-                        float dd = dy * (yVals[inDims[0] * i + j] - yValMin);
-                        float ylow = off1 + i + yLow;
-                        float yup = off1 + i + yLow + dd;
-                        coords[k] = xlow;
-                        coords[k + 1] = ylow;
-                        coords[k + 2] = base;
-                        coords[k + 3] = xup;
-                        coords[k + 4] = ylow;
-                        coords[k + 5] = base;
-                        coords[k + 6] = xup;
-                        coords[k + 7] = yup;
-                        coords[k + 8] = base;
-                        coords[k + 9] = xlow;
-                        coords[k + 10] = yup;
-                        coords[k + 11] = base;
-                        coords[k + 12] = xlow;
-                        coords[k + 13] = ylow;
-                        coords[k + 14] = top;
-                        coords[k + 15] = xup;
-                        coords[k + 16] = ylow;
-                        coords[k + 17] = top;
-                        coords[k + 18] = xup;
-                        coords[k + 19] = yup;
-                        coords[k + 20] = top;
-                        coords[k + 21] = xlow;
-                        coords[k + 22] = yup;
-                        coords[k + 23] = top;
-                    }
-                break;
+        case Params.CONSTANT:
+            for (int i = 0, k = 0; i < inDims[1]; i++)
+                for (int j = 0; j < inDims[0]; j++, k += 24) {
+                    setCrds( k, off0 + j + xLow, off0 + j + xUp, 
+                                off1 + i + yLow, off1 + i + yUp, 
+                                base, scale * vals[inDims[0] * i + j]);
+                }
+            break;
+        case Params.SQUARE:
+            float[] xyVals = inField.getComponent(params.getXYComponent()).getRawFloatArray().getData();
+            float xyValMin = (float) inField.getComponent(params.getXYComponent()).getPreferredMinValue();
+            float dxy = (xUp - xLow) / (float) (inField.getComponent(params.getXYComponent()).getPreferredMaxValue() - xyValMin);
+            for (int i = 0, k = 0; i < inDims[1]; i++)
+                for (int j = 0; j < inDims[0]; j++, k += 24) {
+                    float dx = dxy * (xyVals[inDims[0] * i + j] - xyValMin);
+                    float dy = dxy * (xyVals[inDims[0] * i + j] - xyValMin);
+                    setCrds( k, off0 + j + xLow, off0 + j + xLow + dx, 
+                                off1 + i + yLow, off1 + i + yLow + dy, 
+                                base, scale * vals[inDims[0] * i + j]);
+                }
+            break;
+        case Params.RECT:
+            float[] xVals = inField.getComponent(params.getXComponent()).getRawFloatArray().getData();
+            float xValMin = (float) inField.getComponent(params.getXComponent()).getPreferredMinValue();
+            float dx = (xUp - xLow) / (float) (inField.getComponent(params.getXComponent()).getPreferredMaxValue() - xValMin);
+            float[] yVals = inField.getComponent(params.getYComponent()).getRawFloatArray().getData();
+            float yValMin = (float) inField.getComponent(params.getYComponent()).getPreferredMinValue();
+            float dy = (yUp - yLow) / (float) (inField.getComponent(params.getYComponent()).getPreferredMaxValue() - yValMin);
+            for (int i = 0, k = 0; i < inDims[1]; i++)
+                for (int j = 0; j < inDims[0]; j++, k += 24) {
+                    float dx0 = dx * (xVals[inDims[0] * i + j] - xValMin);
+                    float dy0 = dy * (yVals[inDims[0] * i + j] - yValMin);
+                    setCrds( k, off0 + j + xLow, off0 + j + xLow + dx0,
+                                off1 + i + yLow, off1 + i + yLow + dy0, 
+                                base, scale * vals[inDims[0] * i + j]);
+                }
+            break;
         }
         outIrregularField.updatePreferredExtents();
         outIrregularField.setPreferredExtents(extents, physExtents);
+    }
+    
+    private void setCrds(int k, float xlow, float xup, float ylow, float yup, float base, float top)
+    {
+        coords[k]      = coords[k + 9]  = coords[k + 12] = coords[k + 21] = xlow;
+        coords[k + 3]  = coords[k + 6]  = coords[k + 15] = coords[k + 18] = xup;
+        coords[k + 1]  = coords[k + 4]  = coords[k + 13] = coords[k + 16] = ylow;
+        coords[k + 7]  = coords[k + 10] = coords[k + 19] = coords[k + 22] = yup;
+        coords[k + 2]  = coords[k + 5]  = coords[k + 8]  = coords[k + 11] = base;
+        coords[k + 14] = coords[k + 17] = coords[k + 20] = coords[k + 23] = top;
     }
 
     @Override

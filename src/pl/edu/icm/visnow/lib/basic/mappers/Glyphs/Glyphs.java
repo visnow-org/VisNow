@@ -73,10 +73,8 @@ import pl.edu.icm.visnow.lib.utils.SwingInstancer;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
 import pl.edu.icm.jlargearrays.LogicLargeArray;
 
-import pl.edu.icm.visnow.engine.core.Parameter;
 import pl.edu.icm.visnow.engine.core.ParameterChangeListener;
 
-import static pl.edu.icm.visnow.lib.basic.mappers.Glyphs.GlyphsShared.*;
 
 /**
  * 
@@ -239,32 +237,6 @@ public class Glyphs extends VisualizationModule
                 setPanel(gui);
             }
         });
-    }
-
-    @Override
-    protected Parameter[] createDefaultParameters()
-    {
-        return new Parameter[]{
-            new Parameter<>(COMPONENT, 0),
-            new Parameter<>(TYPE, 0),
-
-            new Parameter<>(CROP_LOW, new int[]{0, 0, 0}),
-            new Parameter<>(CROP_UP, new int[]{1, 1, 1}),
-            new Parameter<>(DOWN, new int[]{3, 3, 3}),
-            new Parameter<>(DOWNSIZE, 10),
-            new Parameter<>(THRESHOLD, 0.1f),
-            new Parameter<>(THRESHOLD_COMPONENT, -1),
-            new Parameter<>(THRESHOLD_RELATIVE, false), 
-            new Parameter<>(CONSTANT_DIAMETER, false),
-            new Parameter<>(CONSTANT_THICKNESS, false),
-            new Parameter<>(USE_ABS, true),
-            new Parameter<>(USE_SQRT, false),
-            new Parameter<>(SCALE, 0.1f),
-            new Parameter<>(THICKNESS, 0.1f),
-            new Parameter<>(LINE_THICKNESS, 0.1f),
-            new Parameter<>(TRANSPARENCY, 0.0f),
-            new Parameter<>(LEVEL_OF_DETAIL, 1)     
-        };
     }
     
     private boolean isValid(long i)
@@ -740,6 +712,8 @@ public class Glyphs extends VisualizationModule
                 outObj.setExtents(inField.getPreferredExtents());
                 lastTime = inField.getCurrentTime();
                 dataMappingParams.setInData(inFld, (DataContainerSchema)null);
+                params.getDownsizeParams().setFieldData(inField.getNNodes(), 
+                        inField instanceof RegularField ? ((RegularField)inField).getDims() : null);
                 gui.setInData(inField, dataMappingParams);
                 isValidity = inField.hasMask();
                 valid = inField.getCurrentMask();

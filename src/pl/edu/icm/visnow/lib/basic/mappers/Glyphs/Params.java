@@ -37,10 +37,12 @@
 package pl.edu.icm.visnow.lib.basic.mappers.Glyphs;
 
 import javax.swing.event.ChangeEvent;
+import javax.swing.event.ChangeListener;
 import pl.edu.icm.visnow.engine.core.ParameterEgg;
 import pl.edu.icm.visnow.engine.core.ParameterType;
 import pl.edu.icm.visnow.engine.core.Parameters;
 import static org.apache.commons.math3.util.FastMath.*;
+import pl.edu.icm.visnow.lib.gui.FieldBasedUI.DownsizeUI.DownsizeParams;
 
 /**
  *
@@ -52,11 +54,10 @@ public class Params extends Parameters
     public static final int GLYPHS_CHANGED = 2;
     public static final int COORDS_CHANGED = 1;
     protected int change = 0;
+    protected DownsizeParams downsizeParams = new DownsizeParams(10, 100000, false);
     protected static ParameterEgg[] eggs = new ParameterEgg[]{
         new ParameterEgg<Integer>("component", ParameterType.dependent, 0),
         new ParameterEgg<Integer>("thrComponent", ParameterType.dependent, -1),
-        new ParameterEgg<int[]>("down", ParameterType.dependent, null),
-        new ParameterEgg<Integer>("downsize", ParameterType.dependent, 10),
         new ParameterEgg<int[]>("lowCrop", ParameterType.dependent, null),
         new ParameterEgg<int[]>("upCrop", ParameterType.dependent, null),
         new ParameterEgg<Integer>("type", ParameterType.independent, 0),
@@ -76,9 +77,15 @@ public class Params extends Parameters
     public Params()
     {
         super(eggs);
-        setValue("down", new int[]{5, 5, 5});
         setValue("lowCrop", new int[]{0, 0, 0});
         setValue("upCrop", new int[]{1, 1, 1});
+        downsizeParams.addChangeListener(new ChangeListener() {
+            @Override
+            public void stateChanged(ChangeEvent e) {
+                change = GEOMETRY_CHANGED;
+                fireStateChanged();
+            }
+        });
     }
 
     public int getComponent()
@@ -93,7 +100,6 @@ public class Params extends Parameters
             change = GEOMETRY_CHANGED;
         else
             change = max(change, GLYPHS_CHANGED);
-        fireStateChanged();
     }
 
     public int getThrComponent()
@@ -110,26 +116,17 @@ public class Params extends Parameters
 
     public int getDownsize()
     {
-        return (Integer) getValue("downsize");
-    }
-
-    public void setDownsize(int downsize)
-    {
-        setValue("downsize", downsize);
-        change = GEOMETRY_CHANGED;
-        fireStateChanged();
+        return downsizeParams.getDownFactor();
     }
 
     public int[] getDown()
     {
-        return (int[]) getValue("down");
+        return downsizeParams.getDown();
     }
 
-    public void setDown(int[] down)
+    public DownsizeParams getDownsizeParams()
     {
-        setValue("down", down);
-        change = GEOMETRY_CHANGED;
-        fireStateChanged();
+        return downsizeParams;
     }
 
     public int getLod()

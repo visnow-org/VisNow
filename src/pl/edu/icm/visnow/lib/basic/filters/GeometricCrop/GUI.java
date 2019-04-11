@@ -66,6 +66,7 @@ public class GUI extends javax.swing.JPanel
     public GUI()
     {
         initComponents();
+        maskButton.setVisible(false);
     }
 
     /**
