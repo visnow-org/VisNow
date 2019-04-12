@@ -286,14 +286,19 @@ public class DownsizeUI extends javax.swing.JPanel
     public void updateSpinners()
     {
         active = false;
-        int nDim = params.getDown().length;
-        for (int i = 0; i < nDim; i++) {
-            spinners[i].setModel(new SpinnerNumberModel(params.getDown()[i],
-                                                        params.getMinDown()[i],
-                                                        params.getMaxDown()[i], 1));
-            spinners[i].setEnabled(nDim > i);
-            spinnerLabels[i].setEnabled(nDim > i);
-        }
+        int nDim = params.getnDims();
+        for (int i = 0; i < 3; i++) 
+            if (i < nDim) {
+                spinners[i].setModel(new SpinnerNumberModel(params.getDown()[i],
+                                                            params.getMinDown()[i],
+                                                            params.getMaxDown()[i], 1));
+                spinners[i].setVisible(true);
+                spinnerLabels[i].setVisible(true);
+            }
+            else {
+                spinners[i].setVisible(false);
+                spinnerLabels[i].setVisible(false);
+            }
         active = true;
     }
     

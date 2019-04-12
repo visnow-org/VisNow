@@ -78,7 +78,7 @@ public class Params extends Parameters
     {
         super(eggs);
         setValue("lowCrop", new int[]{0, 0, 0});
-        setValue("upCrop", new int[]{1, 1, 1});
+        setValue("upCrop",  new int[]{1, 1, 1});
         downsizeParams.addChangeListener(new ChangeListener() {
             @Override
             public void stateChanged(ChangeEvent e) {
@@ -112,6 +112,11 @@ public class Params extends Parameters
         setValue("thrComponent", component);
         change = GEOMETRY_CHANGED;
         fireStateChanged();
+    }
+    
+    public long getPreferredSize()
+    {
+        return downsizeParams.getPreferredSize();
     }
 
     public int getDownsize()

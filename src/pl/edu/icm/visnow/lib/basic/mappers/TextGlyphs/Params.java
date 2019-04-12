@@ -165,7 +165,12 @@ public class Params extends Parameters
     {
         return fontParams;
     }
-
+    
+    public long getPreferredSize()
+    {
+        return downsizeParams.getPreferredSize();
+    }
+    
     public int[] getLowCrop()
     {
         return (int[]) getValue("lowCrop");

@@ -64,6 +64,7 @@ public class DownsizeParams
     protected int[] maxDown = {100, 100, 100};
     
     protected long nNodes;
+    protected int nDims = 3;
     protected int downFactor = 100;
     protected int minDownFactor = 1;
     protected int maxDownFactor = 1000;
@@ -126,6 +127,10 @@ public class DownsizeParams
     
     public void setFieldData(long nNodes, int[] dims)
     {
+        if (dims != null)
+            nDims =dims.length;
+        else
+            nDims = -1;
         this.nNodes = nNodes;
             setDefaultDownsize();
         this.dims = dims;
@@ -215,6 +220,11 @@ public class DownsizeParams
     public boolean isRegularAvailable()
     {
         return regularAvailable;
+    }
+
+    public int getnDims()
+    {
+        return nDims;
     }
     
     public int[] getDown()

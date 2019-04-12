@@ -205,11 +205,11 @@ public class GlyphsObject extends DataMappedGeometryObject
                     break;
             }
         } else {
-            int downsize = params.getDownsize();
-            maxNGlyphs = (int)(inField.getNNodes() / downsize) + 1;
+//            int downsize = params.getDownsize();
+            maxNGlyphs = (int)params.getPreferredSize();
             gl = new long[maxNGlyphs];
             Arrays.fill(gl, -1);
-            if (downsize == 1) {
+            if (maxNGlyphs >= inField.getNNodes()) {
                 for (long i = 0; i < inField.getNNodes(); i ++)
                     if (nodeSelector.isValid(i)) {
                         gl[nGlyphs] = i;
@@ -221,7 +221,7 @@ public class GlyphsObject extends DataMappedGeometryObject
                 for (long i = 0; i < inField.getNNodes(); i ++)
                     if (nodeSelector.isValid(i))
                         nValidPoints += 1;
-                if (nValidPoints < inField.getNNodes() / downsize) {
+                if (nValidPoints < maxNGlyphs) {
                     for (long i = 0; i < inField.getNNodes(); i ++)
                         if (nodeSelector.isValid(i) && nGlyphs < gl.length) {
                             gl[nGlyphs] = i;
@@ -229,8 +229,8 @@ public class GlyphsObject extends DataMappedGeometryObject
                         }
                 }
                 else {
-                    boolean dense = inField.getNNodes() / downsize >  nValidPoints / 2;
-                    long nPointsToDraw = dense ? nValidPoints - inField.getNNodes() / downsize : inField.getNNodes() / downsize;
+                    boolean dense = maxNGlyphs >  nValidPoints / 2;
+                    long nPointsToDraw = dense ? nValidPoints - maxNGlyphs : maxNGlyphs;
                     int drawnPoints = 0;
                     ByteLargeArray drawn = new ByteLargeArray(inField.getNNodes(), true);
                     while (drawnPoints < nPointsToDraw) {

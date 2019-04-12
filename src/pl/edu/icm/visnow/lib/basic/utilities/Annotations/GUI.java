@@ -175,6 +175,7 @@ public class GUI extends javax.swing.JPanel
         setOpaque(false);
         setLayout(new java.awt.GridBagLayout());
 
+        activateBox.setSelected(true);
         activateBox.setText("active");
         activateBox.addActionListener(new java.awt.event.ActionListener()
         {

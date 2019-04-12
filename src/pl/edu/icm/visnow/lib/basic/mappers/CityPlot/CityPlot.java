@@ -135,7 +135,8 @@ public class CityPlot extends OutFieldVisualizationModule
     void updateCoords()
     {
         float scale = params.getScale();
-        float[] vals = inField.getComponent(params.getComponent()).getRawFloatArray().getData();
+        DataArray zDA = inField.getComponent(params.getComponent());
+        float[] vals = zDA.getVectorLength() == 1 ? zDA.getRawFloatArray().getData() : zDA.getVectorNorms().getData();
         float off0 = -.5f * inDims[0];
         float off1 = -.5f * inDims[1];
         float base = 0;
@@ -166,45 +167,31 @@ public class CityPlot extends OutFieldVisualizationModule
         float xUp =  params.getXRange()[1];
         float yLow = params.getYRange()[0];
         float yUp =  params.getYRange()[1];
-        switch (params.getType()) {
-        case Params.CONSTANT:
-            for (int i = 0, k = 0; i < inDims[1]; i++)
-                for (int j = 0; j < inDims[0]; j++, k += 24) {
-                    setCrds( k, off0 + j + xLow, off0 + j + xUp, 
-                                off1 + i + yLow, off1 + i + yUp, 
-                                base, scale * vals[inDims[0] * i + j]);
-                }
-            break;
-        case Params.SQUARE:
-            float[] xyVals = inField.getComponent(params.getXYComponent()).getRawFloatArray().getData();
-            float xyValMin = (float) inField.getComponent(params.getXYComponent()).getPreferredMinValue();
-            float dxy = (xUp - xLow) / (float) (inField.getComponent(params.getXYComponent()).getPreferredMaxValue() - xyValMin);
-            for (int i = 0, k = 0; i < inDims[1]; i++)
-                for (int j = 0; j < inDims[0]; j++, k += 24) {
-                    float dx = dxy * (xyVals[inDims[0] * i + j] - xyValMin);
-                    float dy = dxy * (xyVals[inDims[0] * i + j] - xyValMin);
-                    setCrds( k, off0 + j + xLow, off0 + j + xLow + dx, 
-                                off1 + i + yLow, off1 + i + yLow + dy, 
-                                base, scale * vals[inDims[0] * i + j]);
-                }
-            break;
-        case Params.RECT:
-            float[] xVals = inField.getComponent(params.getXComponent()).getRawFloatArray().getData();
-            float xValMin = (float) inField.getComponent(params.getXComponent()).getPreferredMinValue();
-            float dx = (xUp - xLow) / (float) (inField.getComponent(params.getXComponent()).getPreferredMaxValue() - xValMin);
-            float[] yVals = inField.getComponent(params.getYComponent()).getRawFloatArray().getData();
-            float yValMin = (float) inField.getComponent(params.getYComponent()).getPreferredMinValue();
-            float dy = (yUp - yLow) / (float) (inField.getComponent(params.getYComponent()).getPreferredMaxValue() - yValMin);
-            for (int i = 0, k = 0; i < inDims[1]; i++)
-                for (int j = 0; j < inDims[0]; j++, k += 24) {
-                    float dx0 = dx * (xVals[inDims[0] * i + j] - xValMin);
-                    float dy0 = dy * (yVals[inDims[0] * i + j] - yValMin);
-                    setCrds( k, off0 + j + xLow, off0 + j + xLow + dx0,
-                                off1 + i + yLow, off1 + i + yLow + dy0, 
-                                base, scale * vals[inDims[0] * i + j]);
-                }
-            break;
+        float[] xVals = null;
+        float xValMin = 0, dx = 0;
+        float[] yVals = null;
+        float yValMin = 0, dy = 0;
+        DataArray xDA = inField.getComponent(params.getxComponent().getComponentName());
+        if (xDA != null) {
+            xVals = xDA.getVectorLength() == 1 ? xDA.getRawFloatArray().getData() : xDA.getVectorNorms().getData();
+            xValMin = (float)xDA.getPreferredMinValue();
+            dx = (xUp - xLow) / (float)(xDA.getPreferredMaxValue() - xValMin);
         }
+        DataArray yDA = inField.getComponent(params.getyComponent().getComponentName());
+        if (yDA != null) {
+            yVals = yDA.getVectorLength() == 1 ? yDA.getRawFloatArray().getData() : yDA.getVectorNorms().getData();
+            yValMin = (float)yDA.getPreferredMinValue();;
+            dy = (yUp - yLow) / (float)(yDA.getPreferredMaxValue() - yValMin);
+        }
+        
+        for (int i = 0, k = 0; i < inDims[1]; i++)
+            for (int j = 0; j < inDims[0]; j++, k += 24) {
+                float dx0 = xVals == null ? xUp - xLow : dx * (xVals[inDims[0] * i + j] - xValMin);
+                float dy0 = yVals == null ? yUp - yLow : dy * (yVals[inDims[0] * i + j] - yValMin);
+                setCrds( k, off0 + j + xLow, off0 + j + xLow + dx0,
+                            off1 + i + yLow, off1 + i + yLow + dy0, 
+                            base, scale * vals[inDims[0] * i + j]);
+            }
         outIrregularField.updatePreferredExtents();
         outIrregularField.setPreferredExtents(extents, physExtents);
     }
@@ -246,6 +233,8 @@ public class CityPlot extends OutFieldVisualizationModule
                 if (inDims.length != 2 || inDims[0] < 2 || inDims[1] < 2)
                     return;
                 if (newField) {
+                    params.getxComponent().setContainer(inField);
+                    params.getyComponent().setContainer(inField);
                     outIrregularField = new IrregularField(8 * (int) inField.getNNodes());
                     coords = new float[3 * (int) outIrregularField.getNNodes()];
                     outIrregularField.setCurrentCoords(new FloatLargeArray(coords));
@@ -271,7 +260,6 @@ public class CityPlot extends OutFieldVisualizationModule
             updateCoords();
             outField = outIrregularField;
             prepareOutputGeometry();
-            //         ui.getMapperGUI().getIrregularFieldPresentationGUI().getDisplayPropertiesGUI().setShadingMode(false);
             irregularFieldGeometry.getFieldDisplayParams().getRenderingParams().setShadingMode(RenderingParams.FLAT_SHADED);
             show();
         }

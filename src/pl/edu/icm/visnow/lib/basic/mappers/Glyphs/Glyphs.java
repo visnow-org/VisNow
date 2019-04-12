@@ -38,15 +38,14 @@
 //</editor-fold>
 package pl.edu.icm.visnow.lib.basic.mappers.Glyphs;
 
+import java.awt.Color;
 import static org.apache.commons.math3.util.FastMath.*;
 
-import java.awt.Color;
 import org.jogamp.java3d.*;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
 import org.jogamp.vecmath.Color3f;
-
-import pl.edu.icm.jscic.DataContainerSchema;
+import pl.edu.icm.jlargearrays.FloatLargeArray;
 import pl.edu.icm.jscic.Field;
 import pl.edu.icm.jscic.RegularField;
 import pl.edu.icm.jscic.dataarrays.DataArray;
@@ -57,23 +56,28 @@ import pl.edu.icm.visnow.engine.core.InputEgg;
 import pl.edu.icm.visnow.engine.core.OutputEgg;
 
 import pl.edu.icm.visnow.geometries.geometryTemplates.Glyph;
-import pl.edu.icm.visnow.geometries.geometryTemplates.ScalarGlyphTemplates;
-import pl.edu.icm.visnow.geometries.geometryTemplates.VectorGlyphTemplates;
 import pl.edu.icm.visnow.geometries.objects.generics.*;
 import pl.edu.icm.visnow.geometries.parameters.DataMappingParams;
 import pl.edu.icm.visnow.geometries.parameters.RenderingParams;
-import pl.edu.icm.visnow.geometries.utils.ColorMapper;
 import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.render.RenderEvent;
 import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.render.RenderEventListener;
 
 import pl.edu.icm.visnow.lib.templates.visualization.modules.VisualizationModule;
-import pl.edu.icm.visnow.lib.types.VNField;
 import pl.edu.icm.visnow.lib.utils.SwingInstancer;
 
-import pl.edu.icm.jlargearrays.FloatLargeArray;
 import pl.edu.icm.jlargearrays.LogicLargeArray;
+import pl.edu.icm.jscic.DataContainerSchema;
 
 import pl.edu.icm.visnow.engine.core.ParameterChangeListener;
+import pl.edu.icm.visnow.geometries.geometryTemplates.ScalarGlyphTemplates;
+import pl.edu.icm.visnow.geometries.geometryTemplates.VectorGlyphTemplates;
+import pl.edu.icm.visnow.geometries.utils.ColorMapper;
+import pl.edu.icm.visnow.lib.types.VNField;
+import pl.edu.icm.visnow.lib.utils.field.subset.DownsizeSelect;
+import pl.edu.icm.visnow.lib.utils.field.subset.MaskSelector;
+import pl.edu.icm.visnow.lib.utils.field.subset.NodeSelector;
+import pl.edu.icm.visnow.lib.utils.field.subset.ThresholdMaskSelector;
+import pl.edu.icm.visnow.lib.utils.field.subset.ThresholdSelector;
 
 
 /**
@@ -328,9 +332,18 @@ public class Glyphs extends VisualizationModule
         if (glyphDataArray != null && glyphDataArray.getVectorLength() > 3)
             return;
         thr = params.getThr();
+        NodeSelector nodeSelector = new NodeSelector();
         thresholdDataArray = null;
         if (params.getThrComponent() >= 0)
             thresholdDataArray = inField.getComponent(params.getThrComponent());
+        if (thresholdDataArray != null && inField.hasMask())
+            nodeSelector = new ThresholdMaskSelector(inField.getCurrentMask(), 
+                                                     thresholdDataArray, params.getThr(), Float.MAX_VALUE);
+        else if (thresholdDataArray != null)
+            nodeSelector = new ThresholdSelector(thresholdDataArray, params.getThr(), Float.MAX_VALUE);
+        else if (inField.hasMask())
+            nodeSelector = new MaskSelector(inField.getCurrentMask());
+        
         int maxNGlyphs = 1;
         if (inField instanceof RegularField) {
             int[] low = params.getLowCrop();
@@ -340,60 +353,64 @@ public class Glyphs extends VisualizationModule
                 maxNGlyphs *= (up[i] - low[i]) / down[i] + 1;
         } else
             maxNGlyphs = (int) (inField.getNNodes() / params.getDownsize() + 1);
-        long[] gl = new long[maxNGlyphs];
-        for (int i = 0; i < gl.length; i++)
-            gl[i] = -1;
+//        long[] gl = new long[maxNGlyphs];
+//        for (int i = 0; i < gl.length; i++)
+//            gl[i] = -1;
         nGlyphs = 0;
         surf = null;
-        if (inField instanceof RegularField) {
-            RegularField inRegularField = (RegularField) inField;
-            if (inRegularField.getLDims() == null)
-                return;
-            long[] dims = inRegularField.getLDims();
-            int[] low = params.getLowCrop();
-            int[] up = params.getUpCrop();
-            int[] down = params.getDown();
-            long l;
-            switch (dims.length) {
-                case 3:
-                    for (long i = low[2]; i < up[2]; i += down[2])
-                        for (long j = low[1]; j < up[1]; j += down[1]) {
-                            l = (dims[1] * i + j) * dims[0] + low[0];
-                            for (long k = low[0]; k < up[0]; k += down[0], l += down[0])
-                                if (isValid(l)) {
-                                    gl[nGlyphs] = l;
-                                    nGlyphs += 1;
-                                }
-                        }
-                    break;
-                case 2:
-                    for (long j = low[1]; j < up[1]; j += down[1]) {
-                        l = j * dims[0] + low[0];
-                        for (long k = low[0]; k < up[0]; k += down[0], l += down[0])
-                            if (isValid(l)) {
-                                gl[nGlyphs] = l;
-                                nGlyphs += 1;
-                            }
-                    }
-                    break;
-                case 1:
-                    l = low[0];
-                    for (long k = low[0]; k < up[0]; k += down[0], l += down[0])
-                        if (isValid(l)) {
-                            gl[nGlyphs] = l;
-                            nGlyphs += 1;
-                        }
-            }
-        } else {
-            int downsize = params.getDownsize();
-            for (long i = 0; i < inField.getNNodes(); i += downsize)
-                if (isValid(i)) {
-                    gl[nGlyphs] = i;
-                    nGlyphs += 1;
-                }
-        }
-        glyphIn = new long[nGlyphs];
-        System.arraycopy(gl, 0, glyphIn, 0, nGlyphs);
+        glyphIn = DownsizeSelect.select(inField, params.getDownsizeParams().isRandom(), maxNGlyphs, 
+                                        nodeSelector, params.getLowCrop(), params.getUpCrop(), 
+                                        params.getDown(), true);
+                
+//        if (inField instanceof RegularField) {
+//            RegularField inRegularField = (RegularField) inField;
+//            if (inRegularField.getLDims() == null)
+//                return;
+//            long[] dims = inRegularField.getLDims();
+//            int[] low = params.getLowCrop();
+//            int[] up = params.getUpCrop();
+//            int[] down = params.getDown();
+//            long l;
+//            switch (dims.length) {
+//                case 3:
+//                    for (long i = low[2]; i < up[2]; i += down[2])
+//                        for (long j = low[1]; j < up[1]; j += down[1]) {
+//                            l = (dims[1] * i + j) * dims[0] + low[0];
+//                            for (long k = low[0]; k < up[0]; k += down[0], l += down[0])
+//                                if (isValid(l)) {
+//                                    gl[nGlyphs] = l;
+//                                    nGlyphs += 1;
+//                                }
+//                        }
+//                    break;
+//                case 2:
+//                    for (long j = low[1]; j < up[1]; j += down[1]) {
+//                        l = j * dims[0] + low[0];
+//                        for (long k = low[0]; k < up[0]; k += down[0], l += down[0])
+//                            if (isValid(l)) {
+//                                gl[nGlyphs] = l;
+//                                nGlyphs += 1;
+//                            }
+//                    }
+//                    break;
+//                case 1:
+//                    l = low[0];
+//                    for (long k = low[0]; k < up[0]; k += down[0], l += down[0])
+//                        if (isValid(l)) {
+//                            gl[nGlyphs] = l;
+//                            nGlyphs += 1;
+//                        }
+//            }
+//        } else {
+//            int downsize = params.getDownsize();
+//            for (long i = 0; i < inField.getNNodes(); i += downsize)
+//                if (isValid(i)) {
+//                    gl[nGlyphs] = i;
+//                    nGlyphs += 1;
+//                }
+//        }
+//        glyphIn = new long[nGlyphs];
+//        System.arraycopy(gl, 0, glyphIn, 0, nGlyphs);
         colors = new byte[3 * nGlyphs];
         baseCoords = new float[3 * nGlyphs];
         updateBaseCoords();

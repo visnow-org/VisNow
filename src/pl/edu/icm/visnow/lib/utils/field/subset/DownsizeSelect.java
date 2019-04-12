@@ -53,13 +53,13 @@ import pl.edu.icm.jscic.RegularField;
 
 public class DownsizeSelect {
     
-    public static long[] prepareGlyphCount(Field inField, 
-                                         boolean random, int maxNGlyphs, 
-                                         NodeSelector nodeSelector,
-                                         int[] tLow, int[] tUp, int[] down, boolean centered)
+    public static long[] select(Field inField, 
+                                boolean random, int maxNGlyphs, 
+                                NodeSelector nodeSelector,
+                                int[] tLow, int[] tUp, int[] down, boolean centered)
     {
         int nGlyphs = 0;
-        long[] gl = new long[1];
+        long[] gl = new long[maxNGlyphs];
         nGlyphs = 0;
         if (inField instanceof RegularField && !random) {
             RegularField inRegularField = (RegularField) inField;
@@ -73,7 +73,6 @@ public class DownsizeSelect {
                     low[i] += shift / 2;
                 }
             }
-            gl = new long[maxNGlyphs];
             Arrays.fill(gl, -1);
             long l;
             switch (dims.length) {
@@ -108,7 +107,6 @@ public class DownsizeSelect {
                     break;
             }
         } else {
-            gl = new long[maxNGlyphs];
             Arrays.fill(gl, -1);
             if (maxNGlyphs >= inField.getNNodes()) {
                 for (long i = 0; i < inField.getNNodes(); i ++)

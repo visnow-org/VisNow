@@ -38,6 +38,7 @@
 //</editor-fold>
 package pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.pick;
 
+import java.awt.event.MouseEvent;
 import org.jogamp.java3d.utils.pickfast.PickCanvas;
 import java.util.ArrayList;
 import java.util.EnumMap;
@@ -356,10 +357,10 @@ public class PickObject implements PickTypeListener, PointerChangeListener
         }
     };
 
-    public void consume2DSelectModule(int screenX, int screenY)
+    public void consume2DSelectModule(MouseEvent evt)
     {
-        pickCanvas.setShapeLocation(screenX, screenY);
-        handleSelectModule(screenX, screenY);
+        pickCanvas.setShapeLocation(evt.getX(), evt.getY());
+        handleSelectModule(evt.getX(), evt.getY());
     }
 
     /**
