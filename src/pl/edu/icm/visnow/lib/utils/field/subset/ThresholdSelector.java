@@ -39,7 +39,7 @@
 
 package pl.edu.icm.visnow.lib.utils.field.subset;
 
-import static java.lang.Math.sqrt;
+import pl.edu.icm.jlargearrays.LargeArray;
 import pl.edu.icm.jscic.dataarrays.DataArray;
 
 /**
@@ -50,12 +50,14 @@ import pl.edu.icm.jscic.dataarrays.DataArray;
 
 public class ThresholdSelector extends NodeSelector
 {
-    private final DataArray thresholdDataArray;
+    private final LargeArray thresholdArray;
+    private final int vLen;
     private final float thrLow, thrUp;
 
     public ThresholdSelector(DataArray thresholdDataArray, float thrLow, float thrUp)
     {
-        this.thresholdDataArray = thresholdDataArray;
+        vLen = thresholdDataArray.getVectorLength();
+        thresholdArray = vLen == 1 ? thresholdDataArray.getRawArray() : thresholdDataArray.getVectorNorms();
         this.thrLow = thrLow;
         this.thrUp = thrUp;
     }
@@ -63,18 +65,9 @@ public class ThresholdSelector extends NodeSelector
     @Override
     public boolean isValid(long i)
     {
-        double t;
-        if (thresholdDataArray == null)
+        if (thresholdArray == null)
             return true;
-        if (thresholdDataArray.getVectorLength() == 1)
-            t = thresholdDataArray.getFloatElement(i)[0];
-        else {
-            float[] v = thresholdDataArray.getFloatElement(i);
-            t = 0;
-            for (int j = 0; j < v.length; j++)
-                t += v[j] * v[j];
-            t = sqrt(t);
-        }
+        double t = thresholdArray.getFloat(i);
         return t >= thrLow && t <= thrUp;
     }
 }

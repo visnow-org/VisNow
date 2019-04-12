@@ -39,7 +39,7 @@
 
 package pl.edu.icm.visnow.lib.utils.field.subset;
 
-import static java.lang.Math.sqrt;
+import pl.edu.icm.jlargearrays.LargeArray;
 import pl.edu.icm.jlargearrays.LogicLargeArray;
 import pl.edu.icm.jscic.dataarrays.DataArray;
 
@@ -51,14 +51,16 @@ import pl.edu.icm.jscic.dataarrays.DataArray;
 
 public class ThresholdMaskSelector extends NodeSelector
 {
-    private final DataArray thresholdDataArray;
+    private final LargeArray thresholdArray;
+    private final int vLen;
     private final float thrLow, thrUp;
     private final LogicLargeArray mask;
     
     public ThresholdMaskSelector(LogicLargeArray mask, DataArray thresholdDataArray, float thrLow, float thrUp)
     {
         this.mask = mask;
-        this.thresholdDataArray = thresholdDataArray;
+        vLen = thresholdDataArray.getVectorLength();
+        thresholdArray = vLen == 1 ? thresholdDataArray.getRawArray() : thresholdDataArray.getVectorNorms();
         this.thrLow = thrLow;
         this.thrUp = thrUp;
     }
@@ -66,22 +68,13 @@ public class ThresholdMaskSelector extends NodeSelector
     @Override
     public boolean isValid(long i)
     {
-        double t;
-        if (thresholdDataArray == null)
+        if (thresholdArray == null)
             if (mask == null)
                 return true;
             else
                 return mask.getBoolean(i);
         else {
-            if (thresholdDataArray.getVectorLength() == 1)
-                t = thresholdDataArray.getFloatElement(i)[0];
-            else {
-                float[] v = thresholdDataArray.getFloatElement(i);
-                t = 0;
-                for (int j = 0; j < v.length; j++)
-                    t += v[j] * v[j];
-                t = sqrt(t);
-            }
+            double t = thresholdArray.getFloat(i);
             if (mask == null)
                 return t >= thrLow && t <= thrUp;
             else

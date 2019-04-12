@@ -39,8 +39,6 @@
 
 package pl.edu.icm.visnow.lib.utils.text;
 
-import java.util.Arrays;
-import org.apache.commons.lang3.ArrayUtils;
 import org.jogamp.java3d.*;
 import pl.edu.icm.jscic.Field;
 import pl.edu.icm.jscic.RegularField;
@@ -54,7 +52,6 @@ import pl.edu.icm.visnow.geometries.textUtils.Texts2D;
 import pl.edu.icm.visnow.geometries.utils.Texts3D;
 import pl.edu.icm.visnow.geometries.utils.transform.LocalToWindow;
 import pl.edu.icm.visnow.geometries.viewer3d.Display3DPanel;
-import pl.edu.icm.jlargearrays.ByteLargeArray;
 import pl.edu.icm.jlargearrays.LargeArrayUtils;
 import pl.edu.icm.jlargearrays.ObjectLargeArray;
 import pl.edu.icm.jlargearrays.StringLargeArray;
@@ -62,9 +59,11 @@ import pl.edu.icm.jscic.dataarrays.ComplexDataArray;
 import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.jscic.dataarrays.ObjectDataArray;
 import pl.edu.icm.visnow.lib.basic.mappers.TextGlyphs.Params;
+import pl.edu.icm.visnow.lib.utils.field.subset.DownsizeSelect;
 import pl.edu.icm.visnow.lib.utils.field.subset.MaskSelector;
 import pl.edu.icm.visnow.lib.utils.field.subset.NodeSelector;
 import pl.edu.icm.visnow.lib.utils.field.subset.ThresholdMaskSelector;
+import pl.edu.icm.visnow.lib.utils.field.subset.ThresholdSelector;
 import pl.edu.icm.visnow.lib.utils.field.subset.subvolume.TrivialSelector;
 
 /**
@@ -150,112 +149,33 @@ public class GlyphsObject extends DataMappedGeometryObject
         glyphDataArray = inField.getComponent(params.getComponent());
         if (glyphDataArray == null)
             return;
+        NodeSelector nodeSelector = new NodeSelector();
+        DataArray thresholdDataArray = inField.getComponent(params.getThreshold().getComponentName());
+        if (thresholdDataArray != null && inField.hasMask())
+            nodeSelector = new ThresholdMaskSelector(inField.getCurrentMask(), 
+                                                     thresholdDataArray, 
+                                                     params.getThreshold().getLow(), 
+                                                     params.getThreshold().getUp());
+        else if (thresholdDataArray != null)
+            nodeSelector = new ThresholdSelector(thresholdDataArray, 
+                                                 params.getThreshold().getLow(), 
+                                                 params.getThreshold().getUp());
+        else if (inField.hasMask())
+            nodeSelector = new MaskSelector(inField.getCurrentMask());
+        
         int maxNGlyphs = 1;
-        long[] gl = new long[1];
-        nGlyphs = 0;
-        if (inField instanceof RegularField && !params.getDownsizeParams().isRandom()) {
-            RegularField inRegularField = (RegularField) inField;
-            if (inRegularField.getDims() == null)
-                return;
-            int[] dims = inRegularField.getDims();
-            int[] tLow = params.getLowCrop();
-            int[] tUp  = params.getUpCrop();
-            int[] low  = ArrayUtils.clone(tLow);
-            int[] up   = ArrayUtils.clone(tUp);
+        if (inField instanceof RegularField) {
+            int[] low = params.getLowCrop();
+            int[] up = params.getUpCrop();
             int[] down = params.getDown();
-            for (int i = 0; i < dims.length; i++) {
+            for (int i = 0; i < ((RegularField) inField).getDimNum(); i++)
                 maxNGlyphs *= (up[i] - low[i]) / down[i] + 1;
-                if (params.getDownsizeParams().isCentered()){
-                    int shift = (up[i] - low[i]) % down[i];
-                    low[i] += shift / 2;
-                }
-            }
-            gl = new long[maxNGlyphs];
-            Arrays.fill(gl, -1);
-            long l;
-            switch (dims.length) {
-                case 3:
-                    for (long i = low[2]; i < up[2]; i += down[2])
-                        for (long j = low[1]; j < up[1]; j += down[1]) {
-                            l = (dims[1] * i + j) * dims[0] + low[0];
-                            for (long k = low[0]; k < up[0]; k += down[0], l += down[0])
-                                if (nodeSelector.isValid(l)) {
-                                    gl[nGlyphs] = l;
-                                    nGlyphs += 1;
-                                }
-                        }
-                    break;
-                case 2:
-                    for (long j = low[1]; j < up[1]; j += down[1]) {
-                        l = j * dims[0] + low[0];
-                        for (long k = low[0]; k < up[0]; k += down[0], l += down[0])
-                            if (nodeSelector.isValid(l)) {
-                                gl[nGlyphs] = l;
-                                nGlyphs += 1;
-                            }
-                    }
-                    break;
-                case 1:
-                    l = low[0];
-                    for (long k = low[0]; k < up[0]; k += down[0], l += down[0])
-                        if (nodeSelector.isValid(l)) {
-                            gl[nGlyphs] = l;
-                            nGlyphs += 1;
-                        }
-                    break;
-            }
-        } else {
-//            int downsize = params.getDownsize();
-            maxNGlyphs = (int)params.getPreferredSize();
-            gl = new long[maxNGlyphs];
-            Arrays.fill(gl, -1);
-            if (maxNGlyphs >= inField.getNNodes()) {
-                for (long i = 0; i < inField.getNNodes(); i ++)
-                    if (nodeSelector.isValid(i)) {
-                        gl[nGlyphs] = i;
-                        nGlyphs += 1;
-                    }
-            }
-            else {
-                int nValidPoints = 0;
-                for (long i = 0; i < inField.getNNodes(); i ++)
-                    if (nodeSelector.isValid(i))
-                        nValidPoints += 1;
-                if (nValidPoints < maxNGlyphs) {
-                    for (long i = 0; i < inField.getNNodes(); i ++)
-                        if (nodeSelector.isValid(i) && nGlyphs < gl.length) {
-                            gl[nGlyphs] = i;
-                            nGlyphs += 1;
-                        }
-                }
-                else {
-                    boolean dense = maxNGlyphs >  nValidPoints / 2;
-                    long nPointsToDraw = dense ? nValidPoints - maxNGlyphs : maxNGlyphs;
-                    int drawnPoints = 0;
-                    ByteLargeArray drawn = new ByteLargeArray(inField.getNNodes(), true);
-                    while (drawnPoints < nPointsToDraw) {
-                        long d = (long)(inField.getNNodes() * Math.random());
-                        if (nodeSelector.isValid(d) && drawn.getByte(d) == 0) {
-                            drawn.setByte(d, (byte)1);
-                            drawnPoints += 1;
-                        }
-                    }
-                    byte test = dense ? 0 : (byte)1;
-                    for (long i = 0; i < inField.getNNodes() && nGlyphs < gl.length; i++)
-                        if (nodeSelector.isValid(i) && drawn.getByte(i) == test) {
-                            gl[nGlyphs] = i;
-                            nGlyphs += 1;
-                        }
-                }
-            }         
-        }
-        if (nGlyphs > 10000)
-        {
-            nGlyphs = 0;
-            return;
-        }
-        glyphIn = new long[nGlyphs];
-        System.arraycopy(gl, 0, glyphIn, 0, nGlyphs);
+        } else
+            maxNGlyphs = (int) (inField.getNNodes() / params.getDownsize() + 1);
+        glyphIn = DownsizeSelect.select(inField, params.getDownsizeParams().isRandom(), maxNGlyphs, 
+                                        nodeSelector, params.getLowCrop(), params.getUpCrop(), 
+                                        params.getDown(), true);
+        nGlyphs = glyphIn.length;
     }
 
     public void prepareGlyphs()
