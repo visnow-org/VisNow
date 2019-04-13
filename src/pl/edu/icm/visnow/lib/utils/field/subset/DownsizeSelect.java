@@ -148,11 +148,6 @@ public class DownsizeSelect {
                 }
             }         
         }
-        if (nGlyphs > 10000)
-        {
-            nGlyphs = 0;
-            return null;
-        }
         long[] glyphIn = new long[nGlyphs];
         System.arraycopy(gl, 0, glyphIn, 0, nGlyphs);
         return glyphIn;

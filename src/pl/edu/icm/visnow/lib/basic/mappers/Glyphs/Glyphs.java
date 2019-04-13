@@ -102,9 +102,7 @@ public class Glyphs extends VisualizationModule
     protected float dv = 0;
     protected boolean isValidity = false;
     protected LogicLargeArray valid = null;
-    protected DataArray glyphDataArray, thresholdDataArray;
-    protected boolean isThrRelative = false;
-    protected float thr = -Float.MAX_VALUE;
+    protected DataArray glyphDataArray;
     protected float[] baseCoords = null;
     protected float[] baseU = null;
     protected float[] baseV = null;
@@ -243,39 +241,6 @@ public class Glyphs extends VisualizationModule
         });
     }
     
-    private boolean isValid(long i)
-    {
-        if (isValidity && !valid.getBoolean(i))
-            return false;
-        double d = 0;
-        double t;
-        if (thresholdDataArray == null)
-            return true;
-        if (glyphDataArray != null && isThrRelative)
-            if (glyphDataArray.getVectorLength() == 1)
-                d = glyphDataArray.getFloatElement(i)[0];
-            else {
-                float[] v = glyphDataArray.getFloatElement(i);
-                d = 0;
-                for (int j = 0; j < v.length; j++)
-                    d += v[j] * v[j];
-                d = sqrt(d);
-            }
-        if (thresholdDataArray.getVectorLength() == 1)
-            t = thresholdDataArray.getFloatElement(i)[0];
-        else {
-            float[] v = thresholdDataArray.getFloatElement(i);
-            t = 0;
-            for (int j = 0; j < v.length; j++)
-                t += v[j] * v[j];
-            t = sqrt(t);
-        }
-        if (isThrRelative)
-            return d > thr * t;
-        else
-            return t > thr;
-    }
-
     private void prepareLocalCoords()
     {
         if (glyphDataArray == null)
@@ -331,16 +296,19 @@ public class Glyphs extends VisualizationModule
         glyphDataArray = inField.getComponent(params.getComponent());
         if (glyphDataArray != null && glyphDataArray.getVectorLength() > 3)
             return;
-        thr = params.getThr();
         NodeSelector nodeSelector = new NodeSelector();
-        thresholdDataArray = null;
-        if (params.getThrComponent() >= 0)
-            thresholdDataArray = inField.getComponent(params.getThrComponent());
+        DataArray thresholdDataArray = inField.getComponent(params.getValidComponentRange().getComponentName());
         if (thresholdDataArray != null && inField.hasMask())
             nodeSelector = new ThresholdMaskSelector(inField.getCurrentMask(), 
-                                                     thresholdDataArray, params.getThr(), Float.MAX_VALUE);
+                                                     thresholdDataArray, 
+                                                     params.getValidComponentRange().getLow(), 
+                                                     params.getValidComponentRange().getUp(),
+                                                     params.isInsideRange());
         else if (thresholdDataArray != null)
-            nodeSelector = new ThresholdSelector(thresholdDataArray, params.getThr(), Float.MAX_VALUE);
+            nodeSelector = new ThresholdSelector(thresholdDataArray, 
+                                                 params.getValidComponentRange().getLow(), 
+                                                 params.getValidComponentRange().getUp(),
+                                                 params.isInsideRange());
         else if (inField.hasMask())
             nodeSelector = new MaskSelector(inField.getCurrentMask());
         
@@ -352,7 +320,7 @@ public class Glyphs extends VisualizationModule
             for (int i = 0; i < ((RegularField) inField).getDimNum(); i++)
                 maxNGlyphs *= (up[i] - low[i]) / down[i] + 1;
         } else
-            maxNGlyphs = (int) (inField.getNNodes() / params.getDownsize() + 1);
+            maxNGlyphs = (int)params.getDownsizeParams().getPreferredSize();
         glyphIn = DownsizeSelect.select(inField, params.getDownsizeParams().isRandom(), maxNGlyphs, 
                                         nodeSelector, params.getLowCrop(), params.getUpCrop(), 
                                         params.getDown(), true);
@@ -678,6 +646,7 @@ public class Glyphs extends VisualizationModule
                 dataMappingParams.setInData(inFld, (DataContainerSchema)null);
                 params.getDownsizeParams().setFieldData(inField.getNNodes(), 
                         inField instanceof RegularField ? ((RegularField)inField).getDims() : null);
+                params.getValidComponentRange().setContainer(inField);
                 gui.setInData(inField, dataMappingParams);
                 isValidity = inField.hasMask();
                 valid = inField.getCurrentMask();

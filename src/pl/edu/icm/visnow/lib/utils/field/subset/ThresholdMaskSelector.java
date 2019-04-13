@@ -54,15 +54,18 @@ public class ThresholdMaskSelector extends NodeSelector
     private final LargeArray thresholdArray;
     private final int vLen;
     private final float thrLow, thrUp;
+    private final boolean inside;
     private final LogicLargeArray mask;
     
-    public ThresholdMaskSelector(LogicLargeArray mask, DataArray thresholdDataArray, float thrLow, float thrUp)
+    
+    public ThresholdMaskSelector(LogicLargeArray mask, DataArray thresholdDataArray, float thrLow, float thrUp, boolean inside)
     {
         this.mask = mask;
         vLen = thresholdDataArray.getVectorLength();
         thresholdArray = vLen == 1 ? thresholdDataArray.getRawArray() : thresholdDataArray.getVectorNorms();
         this.thrLow = thrLow;
         this.thrUp = thrUp;
+        this.inside = inside;
     }
     
     @Override
@@ -76,9 +79,9 @@ public class ThresholdMaskSelector extends NodeSelector
         else {
             double t = thresholdArray.getFloat(i);
             if (mask == null)
-                return t >= thrLow && t <= thrUp;
+                return inside == (t >= thrLow && t <= thrUp);
             else
-                return t >= thrLow && t <= thrUp && mask.getBoolean(i);
+                return inside == (t >= thrLow && t <= thrUp) && mask.getBoolean(i);
         }
     }
 }

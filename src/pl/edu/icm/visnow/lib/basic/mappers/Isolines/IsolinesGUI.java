@@ -70,6 +70,7 @@ public class IsolinesGUI extends JPanel
     {
         initComponents();
         isoComponentSelector.setTitle("isoline component");
+        dataComponentList.setSimpleNumericComponentsOnly(true);
         thresholdsEditor.setMaxRangeCount(2);
         thresholdsEditor.setStartSingle(false);
         thresholdsEditor.setValuePreferred(false);

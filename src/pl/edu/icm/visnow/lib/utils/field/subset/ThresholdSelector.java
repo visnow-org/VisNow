@@ -53,13 +53,15 @@ public class ThresholdSelector extends NodeSelector
     private final LargeArray thresholdArray;
     private final int vLen;
     private final float thrLow, thrUp;
+    private final boolean inside;
 
-    public ThresholdSelector(DataArray thresholdDataArray, float thrLow, float thrUp)
+    public ThresholdSelector(DataArray thresholdDataArray, float thrLow, float thrUp, boolean inside)
     {
         vLen = thresholdDataArray.getVectorLength();
         thresholdArray = vLen == 1 ? thresholdDataArray.getRawArray() : thresholdDataArray.getVectorNorms();
         this.thrLow = thrLow;
         this.thrUp = thrUp;
+        this.inside = inside;
     }
     
     @Override
@@ -68,6 +70,6 @@ public class ThresholdSelector extends NodeSelector
         if (thresholdArray == null)
             return true;
         double t = thresholdArray.getFloat(i);
-        return t >= thrLow && t <= thrUp;
+        return inside == (t >= thrLow && t <= thrUp);
     }
 }

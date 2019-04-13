@@ -150,16 +150,18 @@ public class GlyphsObject extends DataMappedGeometryObject
         if (glyphDataArray == null)
             return;
         NodeSelector nodeSelector = new NodeSelector();
-        DataArray thresholdDataArray = inField.getComponent(params.getThreshold().getComponentName());
+        DataArray thresholdDataArray = inField.getComponent(params.getValidComponentRange().getComponentName());
         if (thresholdDataArray != null && inField.hasMask())
             nodeSelector = new ThresholdMaskSelector(inField.getCurrentMask(), 
                                                      thresholdDataArray, 
-                                                     params.getThreshold().getLow(), 
-                                                     params.getThreshold().getUp());
+                                                     params.getValidComponentRange().getLow(), 
+                                                     params.getValidComponentRange().getUp(),
+                                                     params.isInsideRange());
         else if (thresholdDataArray != null)
             nodeSelector = new ThresholdSelector(thresholdDataArray, 
-                                                 params.getThreshold().getLow(), 
-                                                 params.getThreshold().getUp());
+                                                 params.getValidComponentRange().getLow(), 
+                                                 params.getValidComponentRange().getUp(),
+                                                 params.isInsideRange());
         else if (inField.hasMask())
             nodeSelector = new MaskSelector(inField.getCurrentMask());
         
@@ -171,7 +173,7 @@ public class GlyphsObject extends DataMappedGeometryObject
             for (int i = 0; i < ((RegularField) inField).getDimNum(); i++)
                 maxNGlyphs *= (up[i] - low[i]) / down[i] + 1;
         } else
-            maxNGlyphs = (int) (inField.getNNodes() / params.getDownsize() + 1);
+            maxNGlyphs = (int)params.getDownsizeParams().getPreferredSize();
         glyphIn = DownsizeSelect.select(inField, params.getDownsizeParams().isRandom(), maxNGlyphs, 
                                         nodeSelector, params.getLowCrop(), params.getUpCrop(), 
                                         params.getDown(), true);
@@ -325,17 +327,8 @@ public class GlyphsObject extends DataMappedGeometryObject
             geometryObj.getCurrentViewer().refresh();
             return;
         }
-        if (params.getChange() == Params.THRESHOLD_CHANGED) {
-            if (params.getThreshold().getComponentSchema() != null) 
-                nodeSelector = new ThresholdMaskSelector(inField.getCurrentMask(), 
-                                                         inField.getComponent(params.getThreshold().getComponentName()), 
-                                                         params.getThreshold().getLow(), params.getThreshold().getUp());
-            else if (inField.hasMask())
-                nodeSelector = new MaskSelector(inField.getCurrentMask());
-            else 
-                nodeSelector = new TrivialSelector();
+        if (params.getChange() == Params.THRESHOLD_CHANGED) 
             prepareGlyphCount();
-        }
         if (params.getChange() >= Params.GLYPHS_CHANGED) {
             updateCoords();
             prepareGlyphs();
