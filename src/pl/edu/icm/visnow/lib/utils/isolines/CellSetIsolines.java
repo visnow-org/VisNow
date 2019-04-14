@@ -36,12 +36,13 @@
  exception statement from your version. */
 package pl.edu.icm.visnow.lib.utils.isolines;
 
-import pl.edu.icm.jscic.cells.Cell;
+import java.util.Vector;
 import pl.edu.icm.jscic.CellArray;
 import pl.edu.icm.jscic.CellSet;
 import pl.edu.icm.jscic.IrregularField;
 import pl.edu.icm.jscic.cells.CellType;
 import pl.edu.icm.jscic.dataarrays.DataArray;
+import pl.edu.icm.visnow.lib.utils.interpolation.NewNode;
 
 /**
  *
@@ -49,7 +50,81 @@ import pl.edu.icm.jscic.dataarrays.DataArray;
  */
 public class CellSetIsolines
 {
+/**
+ * 
+ * @param cellSet
+ * @param inDA
+ * @param thresholds
+ * @return 
+ */
+    public static Vector<NewNode>[] create(CellSet cellSet, DataArray inDA, float[] thresholds)
+    {
+        if (cellSet == null || thresholds == null || thresholds.length < 1)
+            return null;
+        Vector<NewNode>[] newNodes = new Vector[thresholds.length];
+        for (int i = 0; i < newNodes.length; i++) 
+            newNodes[i] = new Vector<>();
+        float[] fData = inDA.getVectorLength() == 1 ?
+                        inDA.getRawFloatArray().getData() :
+                        inDA.getVectorNorms().getData();
+        CellArray triangleCellArray = cellSet.getBoundaryCellArray(CellType.TRIANGLE);
+        if (triangleCellArray != null && triangleCellArray.getNodes() != null) {
+            int[] triangles = triangleCellArray.getNodes();
+            for (int i = 0; i < triangles.length; i += 3)
+                processTriangle(fData, thresholds, triangles[i], triangles[i + 1], triangles[i + 2], newNodes);
+        }
+        CellArray quadCellArray = cellSet.getBoundaryCellArray(CellType.QUAD);
+        if (quadCellArray != null && quadCellArray.getNodes() != null) {
+            int[] quads = quadCellArray.getNodes();
+            for (int i = 0; i < quads.length; i += 4) {
+                processTriangle(fData, thresholds, quads[i], quads[i + 1], quads[i + 2], newNodes);
+                processTriangle(fData, thresholds, quads[i], quads[i + 2], quads[i + 3], newNodes);
+            }
+        }
+        return newNodes;
+    }
+    
+    private static void processTriangle(float[] fData, float[] thresholds, int p0, int p1, int p2, Vector<NewNode>[] newNodes)
+    {
+        float v0 = fData[p0];
+        float v1 = fData[p1];
+        float v2 = fData[p2];
+        if (v0 > v1) {
+            int p = p0;
+            p0 = p1;
+            p1 = p;
+            v0 = fData[p0];
+            v1 = fData[p1];
+        }
+        if (v0 > v2) {
+            int p = p0;
+            p0 = p2;
+            p2 = p1;
+            p1 = p;
+        } else if (v1 > v2) {
+            int p = p1;
+            p1 = p2;
+            p2 = p;
+        }
+        v0 = fData[p0];
+        v1 = fData[p1];
+        v2 = fData[p2];
 
+        for (int j = 0; j < thresholds.length; j++) {
+            float t = thresholds[j];
+            if (t <= v0 || t >= v2)
+                continue;
+            if (t <= v1 && t > v0) {
+                newNodes[j].add(new NewNode(p1, p0, (t - v0) / (v1 - v0)));
+                newNodes[j].add(new NewNode(p2, p0, (t - v0) / (v2 - v0)));
+            } else if (t > v1 && t < v2) {
+                newNodes[j].add(new NewNode(p2, p1, (t - v1) / (v2 - v1)));
+                newNodes[j].add(new NewNode(p2, p0, (t - v0) / (v2 - v0)));
+            }
+        }
+        
+    }
+    
     protected static final int CHUNK = 1000;
     protected float[] thresholds;
     protected float[] inCoords;
@@ -154,14 +229,14 @@ public class CellSetIsolines
                 float u = (t - v0) / (v1 - v0);
                 float v = (t - v0) / (v2 - v0);
                 for (int k = 0; k < 3; k++) {
-                    tcoords[2 * 3 * n + k] = u * inCoords[3 * p1 + k] + (1 - u) * inCoords[3 * p0 + k];
+                    tcoords[2 * 3 * n + k]     = u * inCoords[3 * p1 + k] + (1 - u) * inCoords[3 * p0 + k];
                     tcoords[2 * 3 * n + 3 + k] = v * inCoords[3 * p2 + k] + (1 - v) * inCoords[3 * p0 + k];
                 }
             } else if (t > v1 && t < v2) {
                 float u = (t - v1) / (v2 - v1);
                 float v = (t - v0) / (v2 - v0);
                 for (int k = 0; k < 3; k++) {
-                    tcoords[2 * 3 * n + k] = u * inCoords[3 * p2 + k] + (1 - u) * inCoords[3 * p1 + k];
+                    tcoords[2 * 3 * n + k]     = u * inCoords[3 * p2 + k] + (1 - u) * inCoords[3 * p1 + k];
                     tcoords[2 * 3 * n + 3 + k] = v * inCoords[3 * p2 + k] + (1 - v) * inCoords[3 * p0 + k];
                 }
             }
