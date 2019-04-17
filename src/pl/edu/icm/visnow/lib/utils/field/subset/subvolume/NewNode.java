@@ -48,7 +48,7 @@ package pl.edu.icm.visnow.lib.utils.field.subset.subvolume;
 public class NewNode
 {
     final int p0, p1;
-    private int index;
+    private int index = -1;
     final float ratio;
     
 /**
@@ -58,6 +58,19 @@ public class NewNode
  * @param p1    edge vertices (will be stored in increasing order)
  * @param ratio relative position - newNode = ratio * p0 + (1 - ratio) * p1
  */
+    public NewNode(int p0, int p1, float ratio)
+    {
+        if (p0 < p1){
+            this.p0 = p0;
+            this.p1 = p1;
+            this.ratio = Math.min(.999f, Math.max(.001f, ratio));
+        } else {
+            this.p0 = p1;
+            this.p1 = p0;
+            this.ratio = 1 - Math.min(.999f, Math.max(.001f, ratio));
+        }
+    }
+    
     public NewNode(int index, int p0, int p1, float ratio)
     {
         this.index = index;

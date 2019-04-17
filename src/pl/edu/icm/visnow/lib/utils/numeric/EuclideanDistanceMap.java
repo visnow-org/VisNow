@@ -34,179 +34,340 @@
  or based on this library.  If you modify this library, you may extend
  this exception to your version of the library, but you are not
  obligated to do so.  If you do not wish to do so, delete this
- exception statement from your version.
- */
+ exception statement from your version. */
 //</editor-fold>
+
 
 package pl.edu.icm.visnow.lib.utils.numeric;
 
-import static java.lang.Math.min;
-import java.util.Arrays;
-import pl.edu.icm.visnow.system.main.VisNow;
+import pl.edu.icm.jlargearrays.FloatLargeArray;
+import pl.edu.icm.jlargearrays.LargeArray;
+import pl.edu.icm.jlargearrays.LargeArrayUtils;
 
-/**
- *
- * @author know
- */
-
-
-public class EuclideanDistanceMap
-{
+public class EuclideanDistanceMap {
 
     private EuclideanDistanceMap()
     {
     }
-    
-    
-    private  static class AxisProcessor implements Runnable
-    {
-        private int[] start;
-        private int step;
-        private int nSteps;
-        private int[] map;
-
-        public AxisProcessor(int[] start, int step, int nSteps, int[] map)
-        {
-            this.start = start;
-            this.step = step;
-            this.nSteps = nSteps;
-            this.map = map;
-        }
         
+    private static float[] compute1D(float[] map, float dx)
+    {
+        float[] out0 = new float[map.length];
+        System.arraycopy(map, 0, out0, 0, map.length);
+        float dx2 = dx * dx;
+        int d = 0, i0 = -1;
+        float current = dx2 * map.length * map.length;
+        for (int i = 0; i < map.length; i++, current += dx2 * (2 * d + 1)) {
+            if (map[i] <= current) {
+                current = map[i];
+                d = 0;
+            }
+            else {
+                int k = -1;
+                for (int j = i - 1; j > i0; j--) {
+                    float f = map[j] + dx2 * (i - j) * (i - j);
+                    if (f < current) {
+                       k = j;
+                       current = f;
+                    }
+                }
+                if (k != -1) {
+                    i0 = k;
+                    d = i - i0;
+                }
+                d += 1;
+                out0[i] = current;
+            }
+        }
+        float[] out1 = new float[map.length];
+        System.arraycopy(map, 0, out1, 0, map.length);
+        current = dx2 * map.length * map.length;
+        d = 0;
+        i0 = map.length;
+        for (int i = map.length - 1; i >= 0; i--, current += dx2 * (2 * d + 1)) {
+            if (map[i] <= current) {
+                current = map[i];
+                d = 0;
+            }
+            else {
+                int k = -1;
+                for (int j = i + 1; j < i0; j++) {
+                    float f = map[j] + dx2 * (i - j) * (i - j);
+                    if (f < current) {
+                       k = j;
+                       current = f;
+                    }
+                }
+                if (k != -1) {
+                    i0 = k;
+                    d = i0 - i;
+                }
+                d += 1;
+                out1[i] = current;
+            }
+        }
+        for (int i = 0; i < out0.length; i++)
+            if (out1[i] < out0[i])
+                out0[i] = out1[i];
+        return out0;
+    }
+    
+    
+    
+    public static float[] map(int[] dims, float[] delta, byte[] shape)
+    {
+        int n = shape.length;
+        int nn = 1;
+        for (int i = 0; i < dims.length; i++)
+            nn *= dims[i];
+        if (nn != n || delta.length != dims.length)
+            return null;
+        float[] sqDist = new float[n];
+        for (int i = 0; i < n; i++)
+           sqDist[i] = shape[i] != 0 ? 0 : Float.MAX_VALUE;
+        switch (dims.length) {
+        case 1:
+            sqDist = compute1D(sqDist, delta[0]);
+            break;
+        case 2:
+            float[] rowDist = new float[dims[0]];
+            for (int i = 0; i < dims[1]; i++) {
+                System.arraycopy(sqDist, i * dims[0], rowDist, 0, dims[0]);
+                rowDist = compute1D(rowDist, delta[0]);
+                System.arraycopy(rowDist, 0, sqDist, i * dims[0], dims[0]);
+            }
+            float[] colDist =  new float[dims[1]];
+            for (int i = 0; i < dims[0]; i++) {
+                for (int j = 0; j < dims[1]; j++) 
+                    colDist[j] = sqDist[j * dims[0] + i];
+                colDist =  compute1D(colDist, delta[1]);
+                for (int j = 0; j < dims[1]; j++) 
+                    sqDist[j * dims[0] + i] = colDist[j];
+            }
+            break;
+        case 3:
+            float[] dist0 = new float[dims[0]];
+            for (int i = 0; i < dims[1] * dims[2]; i++) {
+                System.arraycopy(sqDist, i * dims[0], dist0, 0, dims[0]);
+                dist0 = compute1D(dist0, delta[0]);
+                System.arraycopy(dist0, 0, sqDist, i * dims[0], dims[0]);
+            }
+            float[] dist1 =  new float[dims[1]];
+            for (int i = 0; i < dims[2]; i++)
+                for (int j = 0; j < dims[0]; j++) {
+                    for (int k = 0, l = i * dims[0] * dims[1] + j; k < dims[1]; k++, l += dims[0])
+                        dist1[k] = sqDist[l];
+                    dist1 =  compute1D(dist1, delta[1]);
+                    for (int k = 0, l = i * dims[0] * dims[1] + j; k < dims[1]; k++, l += dims[0])
+                        sqDist[l] = dist1[k];
+                }
+            float[] dist2 =  new float[dims[2]];
+            for (int i = 0; i < dims[1] * dims[0]; i++) {
+                for (int k = 0, l = i; k < dims[2]; k++, l += dims[1] * dims[0])
+                    dist2[k] = sqDist[l];
+                dist2 =  compute1D(dist2, delta[2]);
+                for (int k = 0, l = i; k < dims[2]; k++, l += dims[1] * dims[0])
+                    sqDist[l] = dist2[k];
+            }
+            break;
+        }
+        for (int i = 0; i < sqDist.length; i++)
+            sqDist[i] = (float)Math.sqrt(sqDist[i]);
+        return sqDist;
+    }
+
+    
+
+    private static class ComputePart extends Thread
+    {
+
+        private final int iThread;
+        private final int nThreads;
+        private final int[] dims;
+        private final float[] map;
+        private final float[] delta;
+        private final int dir;
+
+        public ComputePart(int iThread, int nThreads, int[] dims, float[] map, float[] delta, int dir)
+        {
+            this.iThread = iThread;
+            this.nThreads = nThreads;
+            this.dims = dims;
+            this.map = map;
+            this.delta = delta;
+            this.dir = dir;
+        }
+
         @Override
         public void run()
         {
-            int[] row = new int[nSteps];
-            for (int nLine = 0; nLine < start.length; nLine++) {
-                for (int i = 0, j = start[nLine]; i < row.length; i++, j += step) 
-                    row[i] = map[j];
-                for (int i = 0; i < row.length; i++) {
-                }
-                for (int i = 0, j = start[nLine]; i < row.length; i++, j += step) 
-                    map[j] = row[i];
+            int n = dims[dir];
+            float dx = delta[dir];
+            int nRows = 1;
+            int skip = 1;
+            int start = 0;
+            for (int i = 0; i < dims.length; i++) {
+                if (i != dir)
+                    nRows *= dims[i];
+                if (i < dir-1)
+                skip *= dims[i];
             }
-        }
-    }
-    
-    private static void updateAxisMaps(int[] dims, int axis, int[] map)
-    {
-        int step = 1;
-        int[] start = null;
-        int nThreads = VisNow.availableProcessors();
-        Thread[] workThreads = new Thread[nThreads];
-        for (int iThread = 0; iThread < nThreads; iThread++) {
-            int dk, kstart = 0, kend = 1, n;
-            switch (dims.length)
-            {
-            case 3:
-                switch (axis)
-                {
+            float[] row = new float[n];
+            for (int step = (iThread * nRows) / nThreads; step < ((iThread + 1) * nRows) / nThreads; step++) {
+                switch (dir) {
                 case 2:
-                    n = dims[0] * dims[1];
-                    step  = dims[0] * dims[1];
-                    dk = n / nThreads;
-                    kstart = iThread * dk + min(iThread, n % nThreads);
-                    kend = (iThread + 1) * dk + min(iThread + 1, n % nThreads);
-                    start = new int[kend - kstart];
-                    for (int i = 0; i < kend - kstart; i++) 
-                        start[i] = kstart + i;
+                    start = step;
                     break;
                 case 1:
-                    n = dims[0] * dims[2];
-                    step  = dims[0];
-                    dk = n / nThreads;
-                    kstart = iThread * dk + min(iThread, n % nThreads);
-                    kend = (iThread + 1) * dk + min(iThread + 1, n % nThreads);
-                    start = new int[kend - kstart];
-                    for (int i = 0; i < kend - kstart; i++) 
-                    {
-                        int l = kstart + i;
-                        start[i] = l % dims[0] + (dims[0] * dims[1] * (l / dims[0]));
-                    }
+                    start = dims[1] * dims[0] * (step / dims[0]) + step % dims[0];
                     break;
                 case 0:
-                    n = dims[1] * dims[2];
-                    step  = 1;
-                    dk = n / nThreads;
-                    kstart = iThread * dk + min(iThread, n % nThreads);
-                    kend = (iThread + 1) * dk + min(iThread + 1, n % nThreads);
-                    start = new int[kend - kstart];
-                    for (int i = 0; i < kend - kstart; i++) 
-                        start[i] = (kstart + i) * dims[0];
+                    start = step * dims[0];
                     break;
                 }
-                break;
-            case 2:
-                switch (axis)
-                {
-                case 1:
-                    n = dims[0];
-                    step  = dims[0];
-                    dk = n / nThreads;
-                    kstart = iThread * dk + min(iThread, n % nThreads);
-                    kend = (iThread + 1) * dk + min(iThread + 1, n % nThreads);
-                    start = new int[kend - kstart];
-                    for (int i = 0; i < kend - kstart; i++) 
-                        start[i] = kstart + i;
-                    break;
-                case 0:
-                    n = dims[1];
-                    step  = 1;
-                    dk = n / nThreads;
-                    kstart = iThread * dk + min(iThread, n % nThreads);
-                    kend = (iThread + 1) * dk + min(iThread + 1, n % nThreads);
-                    start = new int[kend - kstart];
-                    for (int i = 0; i < kend - kstart; i++) 
-                        start[i] = (kstart + i) * dims[0];
-                    break;
+                for (int i = 0, l = start; i < n; i++, l+= skip) 
+                    row[i] = map[l];
+                float[] mrow = compute1D(row, dx);
+                for (int i = 0, l = start; i < n; i++, l+= skip) 
+                    map[l] = row[i];
+            }
+        }
+    }
+    
+    public static float[] map(int[] dims, float[] delta, byte[] shape, int nThreads)
+    {
+        int n = shape.length;
+        int nn = 1;
+        for (int i = 0; i < dims.length; i++)
+            nn *= dims[i];
+        if (nn != n || delta.length != dims.length)
+            return null;
+        float[] sqDist = new float[n];
+        for (int i = 0; i < n; i++)
+           sqDist[i] = shape[i] != 0 ? 0 : Float.MAX_VALUE;
+        switch (dims.length) {
+        case 1:
+            sqDist = compute1D(sqDist, delta[0]);
+            break;
+        case 2:
+            float[] rowDist = new float[dims[0]];
+            for (int i = 0; i < dims[1]; i++) {
+                System.arraycopy(sqDist, i * dims[0], rowDist, 0, dims[0]);
+                rowDist = compute1D(rowDist, delta[0]);
+                System.arraycopy(rowDist, 0, sqDist, i * dims[0], dims[0]);
+            }
+            float[] colDist =  new float[dims[1]];
+            for (int i = 0; i < dims[0]; i++) {
+                for (int j = 0; j < dims[1]; j++) 
+                    colDist[j] = sqDist[j * dims[0] + i];
+                colDist =  compute1D(colDist, delta[1]);
+                for (int j = 0; j < dims[1]; j++) 
+                    sqDist[j * dims[0] + i] = colDist[j];
+            }
+            break;
+        case 3:
+            float[] dist0 = new float[dims[0]];
+            for (int i = 0; i < dims[1] * dims[2]; i++) {
+                System.arraycopy(sqDist, i * dims[0], dist0, 0, dims[0]);
+                dist0 = compute1D(dist0, delta[0]);
+                System.arraycopy(dist0, 0, sqDist, i * dims[0], dims[0]);
+            }
+            float[] dist1 =  new float[dims[1]];
+            for (int i = 0; i < dims[2]; i++)
+                for (int j = 0; j < dims[0]; j++) {
+                    for (int k = 0, l = i * dims[0] * dims[1] + j; k < dims[1]; k++, l += dims[0])
+                        dist1[k] = sqDist[l];
+                    dist1 =  compute1D(dist1, delta[1]);
+                    for (int k = 0, l = i * dims[0] * dims[1] + j; k < dims[1]; k++, l += dims[0])
+                        sqDist[l] = dist1[k];
                 }
-                break;
-            case 1: break;
+            float[] dist2 =  new float[dims[2]];
+            for (int i = 0; i < dims[1] * dims[0]; i++) {
+                for (int k = 0, l = i; k < dims[2]; k++, l += dims[1] * dims[0])
+                    dist2[k] = sqDist[l];
+                dist2 =  compute1D(dist2, delta[2]);
+                for (int k = 0, l = i; k < dims[2]; k++, l += dims[1] * dims[0])
+                    sqDist[l] = dist2[k];
             }
-            workThreads[iThread] = new Thread(new AxisProcessor(start, step, dims[0], map));
-            workThreads[iThread].start();
+            break;
         }
-        for (Thread workThread : workThreads)
-            try {
-                workThread.join();
-            } catch (InterruptedException e) {
+        for (int i = 0; i < sqDist.length; i++)
+            sqDist[i] = (float)Math.sqrt(sqDist[i]);
+        return sqDist;
+    }
+
+    
+    public static FloatLargeArray map(int[] dims, float[] delta, LargeArray shape, int nThreads)
+    {
+        long n = shape.length();
+        long nn = 1;
+        for (int i = 0; i < dims.length; i++)
+            nn *= dims[i];
+        if (nn != n || delta.length != dims.length)
+            return null;
+        float r = 0;
+        for (int i = 0; i < delta.length; i++) {
+            float ri = delta[i] * (dims[i] - 1);
+            r += ri * ri;
+        }
+        r = (float)Math.sqrt(r);
+        FloatLargeArray sqDist = new FloatLargeArray(n);
+        for (long i = 0; i < n; i++)
+           sqDist.set(i, shape.getInt(i) > 0 ? 0 : r);
+        switch (dims.length) {
+        case 1:
+            sqDist = new FloatLargeArray(compute1D(sqDist.getData(), delta[0]));
+            break;
+        case 2:
+            float[] rowDist = new float[dims[0]];
+            for (int i = 0; i < dims[1]; i++) {
+                LargeArrayUtils.arraycopy(sqDist, i * dims[0], rowDist, 0, dims[0]);
+                rowDist = compute1D(rowDist, delta[0]);
+                LargeArrayUtils.arraycopy(rowDist, 0, sqDist, i * dims[0], dims[0]);
             }
-    }
-    
-    public static float[] createMap2D(int[] dims, int[][] v, float[] setCoords)
-    {
-        int[] imap = new int[dims[0] * dims[1]];
-        Arrays.fill(imap, -1);
-        for (int i = 0; i < setCoords.length; i += 3) {
-            int i0 = (int)(setCoords[i] + .5);
-            int i1 = (int)(setCoords[i + 1] + .5);
-            if (i0 >= 0 && i0 < dims[0] &&
-                i1 >= 0 && i1 < dims[1])
-                imap[i1 * dims[0] + i0] = 0;
+            float[] colDist =  new float[dims[1]];
+            for (int i = 0; i < dims[0]; i++) {
+                for (int j = 0; j < dims[1]; j++) 
+                    colDist[j] = sqDist.get(j * dims[0] + i);
+                colDist =  compute1D(colDist, delta[1]);
+                for (int j = 0; j < dims[1]; j++) 
+                    sqDist.set(j * dims[0] + i, colDist[j]);
+            }
+            break;
+        case 3:
+            float[] dist0 = new float[dims[0]];
+            for (int i = 0; i < dims[1] * dims[2]; i++) {
+                LargeArrayUtils.arraycopy(sqDist, i * dims[0], dist0, 0, dims[0]);
+                dist0 = compute1D(dist0, delta[0]);
+                LargeArrayUtils.arraycopy(dist0, 0, sqDist, i * dims[0], dims[0]);
+            }
+            float[] dist1 =  new float[dims[1]];
+            long l;
+            for (int i = 0; i < dims[2]; i++)
+                for (int j = 0; j < dims[0]; j++) {
+                    l = i * dims[0] * dims[1] + j;
+                    for (int k = 0;  k < dims[1]; k++, l += dims[0])
+                        dist1[k] = sqDist.get(l);
+                    dist1 =  compute1D(dist1, delta[1]);
+                    l = i * dims[0] * dims[1] + j;
+                    for (int k = 0; k < dims[1]; k++, l += dims[0])
+                        sqDist.set(l, dist1[k]);
+                }
+            float[] dist2 =  new float[dims[2]];
+            for (int i = 0; i < dims[1] * dims[0]; i++) {
+                l = i; 
+                for (int k = 0; k < dims[2]; k++, l += dims[1] * dims[0])
+                    dist2[k] = sqDist.get(l);
+                dist2 =  compute1D(dist2, delta[2]);
+                l = i; 
+                for (int k = 0; k < dims[2]; k++, l += dims[1] * dims[0])
+                    sqDist.set(l, dist2[k]);
+            }
+            break;
         }
-        float[] map = new float[imap.length];
-        for (int i = 0; i < map.length; i++) 
-            map[i] = (float)Math.sqrt(imap[i]);
-        return map;
+        for (long i = 0; i < sqDist.length(); i++)
+            sqDist.set(i, (float)Math.sqrt(sqDist.get(i)));
+        return sqDist;
     }
-    
-    public static float[] createMap2D(int[] dims, float[] setCoords)
-    {
-        return null;
-//        return createMap2D(dims, new float[][] {{1, 0, 0}, {0, 1, 0}, {0, 0, 1}, {0, 0, 0}}, setCoords);
-    }
-    
-    
-    public static void main(String args[])
-    {
-        int[] dims = {10,10};
-        float[] coords = {3,3,0, 4,3,0, 4,6,0, 8,3,0};
-        float[] map = createMap2D(dims, coords);
-        for (int i = 0; i < map.length; i += 10) {
-            for (int j = 0; j < 10; j++) 
-                System.out.printf("%7.3f ", Math.sqrt(map[i+j]));
-            System.out.println("");
-            
-        }
-    }
+
 }

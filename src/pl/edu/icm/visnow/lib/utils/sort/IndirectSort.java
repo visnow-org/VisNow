@@ -246,11 +246,11 @@ public class IndirectSort
             @Override
             public int compare(int i, int j)
             {
-                while (i % 3 == 0 && j % 3 == 0) {
-                    i /= 3;
-                    j /= 3;
+                while (i % 2 == 0 && j % 2 == 0) {
+                    i /= 2;
+                    j /= 2;
                 }
-                return (i % 3 > 0 && j % 3 > 0) ? (i < j ? 1 : -1) : (i % 3 != 0 ? 1 : -1);
+                return (i % 2 > 0 && j % 2 > 0) ? (i < j ? 1 : -1) : (i % 2 != 0 ? 1 : -1);
             }
         };
         int[] s = new int[100];

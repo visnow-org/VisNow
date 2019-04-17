@@ -36,6 +36,7 @@
  exception statement from your version. */
 package pl.edu.icm.visnow.lib.utils.isolines;
 
+import java.util.Vector;
 import pl.edu.icm.jscic.CellArray;
 import pl.edu.icm.jscic.CellSet;
 import pl.edu.icm.jscic.IrregularField;
@@ -43,6 +44,7 @@ import pl.edu.icm.jscic.cells.CellType;
 import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
 import pl.edu.icm.visnow.lib.basic.mappers.Isolines.IsolinesParams;
+import pl.edu.icm.visnow.lib.utils.field.subset.subvolume.NewNode;
 
 /**
  *
@@ -50,6 +52,48 @@ import pl.edu.icm.visnow.lib.basic.mappers.Isolines.IsolinesParams;
  */
 public class IrregularFieldIsolines
 {
+    /**
+     * 
+     * @param inField
+     * @param params
+     * @return 
+     */
+    public static IrregularField create(IrregularField inField, IsolinesParams params)
+    {
+        boolean[] activeCellSets = params.getActiveCellSets();
+        DataArray component = inField.getComponent(params.getComponent());
+        boolean staticIsoComponent = !component.isTimeDependant();
+        float[] thresholds = params.getThresholds();
+        if (inField == null || component == null || 
+            activeCellSets == null || activeCellSets.length < 1 ||
+            thresholds == null || thresholds.length < 1)
+            return null;
+        Vector<Vector<NewNode>>[] outNodes = new Vector[thresholds.length];
+        for (int i = 0; i < thresholds.length; i++) 
+            outNodes[i] = new Vector<>();
+        int nOutNodes = 0;
+        for (int i = 0; i < inField.getNCellSets(); i++) {
+            Vector<NewNode>[] cellSetIsolines = CellSetIsolines.create(inField.getCellSet(i), component, thresholds);
+            for (int j = 0; j < cellSetIsolines.length; j++) 
+                if (!cellSetIsolines[j].isEmpty()) {
+                    outNodes[j].add(cellSetIsolines[j]);
+                    nOutNodes += cellSetIsolines[j].size();
+                }
+        }
+        //TODO reduce repeating nodes
+        IrregularField outField = new IrregularField(nOutNodes);
+        int[] nodes = new int[nOutNodes];
+        for (int i = 0; i < nOutNodes; i++) 
+            nodes[i] = i;
+        float[] thrData = new float[nOutNodes];
+        
+        //TODO alternatively create cell sets corresponding to in cell sets
+        CellArray segCellArray = new CellArray(CellType.EMPTY, nodes, null, null);
+        CellSet outLines = new CellSet();
+        outLines.addCells(segCellArray);
+        outField.addCellSet(outLines);
+        return outField;
+    }
 
     protected IrregularField outField = null;
 
@@ -58,6 +102,7 @@ public class IrregularFieldIsolines
         boolean[] activeCellSets = params.getActiveCellSets();
         int component = params.getComponent();
         float[] thresholds = params.getThresholds();
+        
         outField = null;
         if (inField == null ||
             inField.getComponent(component) == null || 
@@ -103,11 +148,15 @@ public class IrregularFieldIsolines
         outField.setCoords(new FloatLargeArray(coords), 0);
         CellSet cellSet = new CellSet("Isolines");
         DataArray da = inField.getComponent(component);
-        DataArray outDA = DataArray.create(fData, 1, da.getName()).preferredRanges(da.getPreferredMinValue(), da.getPreferredMaxValue(), da.getPreferredPhysMinValue(), da.getPreferredPhysMaxValue());
+        DataArray outDA = DataArray.create(fData, 1, da.getName()).
+                preferredRanges(da.getPreferredMinValue(), 
+                                da.getPreferredMaxValue(), 
+                                da.getPreferredPhysMinValue(), 
+                                da.getPreferredPhysMaxValue());
         outField.addComponent(outDA);
-        CellArray skeletonSegments = new CellArray(CellType.SEGMENT, cells, orientations, null);
-        cellSet.setBoundaryCellArray(skeletonSegments);
-        cellSet.setCellArray(skeletonSegments);
+        CellArray isolineSegments = new CellArray(CellType.SEGMENT, cells, orientations, null);
+        cellSet.setBoundaryCellArray(isolineSegments);
+        cellSet.setCellArray(isolineSegments);
         outField.addCellSet(cellSet);
     }
 
