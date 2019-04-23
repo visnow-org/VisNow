@@ -360,14 +360,6 @@ public class Isolines extends OutFieldVisualizationModule
             outIrregularField.addComponent(thrQuality());
     }
 
-    public void update(IrregularField inField)
-    {
-        irregularFieldIsolines = new IrregularFieldIsolines(inField, params);
-        regularFieldIsolines = null;
-        outIrregularField = irregularFieldIsolines.getOutField();
-        out2D = null;
-    }
-
     public void update()
     {
         if (inField != null) {
@@ -377,8 +369,10 @@ public class Isolines extends OutFieldVisualizationModule
             }
             if (inField instanceof RegularField) 
                 update((RegularField) inField);
-            else 
-                update((IrregularField) inField);
+            else {
+//                update((IrregularField) inField);
+                outIrregularField = IrregularFieldIsolines.create((IrregularField)inField, params);
+            }
             
             if (outIrregularField == null || outIrregularField.getNNodes() < 2) {
                 outObj.clearAllGeometry();

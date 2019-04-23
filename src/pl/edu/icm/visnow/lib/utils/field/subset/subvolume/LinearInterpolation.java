@@ -137,9 +137,11 @@ public class LinearInterpolation
                         for (int iNode = from, l = from * vLen; iNode < to; iNode++) {
                             NewNode node = newNodes[iNode];
                             if (node.ratio > .5)
-                                LargeArrayUtils.arraycopy(in, node.p1 * vLen, out, l, vLen);
+                                for (int i = 0; i < vLen; i++, l++)
+                                    LargeArrayUtils.arraycopy(in, node.p1 * vLen, out, l, vLen);
                             else
-                                LargeArrayUtils.arraycopy(in, node.p0 * vLen, out, l, vLen);
+                                for (int i = 0; i < vLen; i++, l++)
+                                    LargeArrayUtils.arraycopy(in, node.p0 * vLen, out, l, vLen);
                         }
                 }
             }
@@ -160,19 +162,20 @@ public class LinearInterpolation
             else
                 for (int j = 0; j < inVal.getNSteps(); j++) 
                     outVal.setValue(LargeArrayUtils.create(inVal.getType().toLargeArrayType(), nNodes * vLens[i]), inVal.getTime(j));
-            
-            Thread[] workThreads = new Thread[nThreads];
-            for (int iThread = 0; iThread < nThreads; iThread++)
-                workThreads[iThread] = new Thread(new InterpolatePart(iThread, nThreads, 
-                                                 inVals, outVals, vLens, newNodes));
-            for (int iThread = 0; iThread < nThreads; iThread++)
-                workThreads[iThread].start();
-            for (Thread workThread : workThreads)
-                try {
-                    workThread.join();
-                } catch (InterruptedException e) {
-                }
+            outVals.add(outVal);
         }
+        Thread[] workThreads = new Thread[nThreads];
+        for (int iThread = 0; iThread < nThreads; iThread++)
+            workThreads[iThread] = new Thread(new InterpolatePart(iThread, nThreads, 
+                                             inVals, outVals, vLens, newNodes));
+        for (int iThread = 0; iThread < nThreads; iThread++)
+            workThreads[iThread].start();
+        for (Thread workThread : workThreads)
+            try {
+                workThread.join();
+            } catch (InterruptedException e) {
+            }
+//        new InterpolatePart(0, 1, inVals, outVals, vLens, newNodes).run();
         return outVals;
     }
 }

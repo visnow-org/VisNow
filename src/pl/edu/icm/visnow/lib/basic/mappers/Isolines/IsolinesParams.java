@@ -53,6 +53,7 @@ public class IsolinesParams extends Parameters
     protected static final String COMPONENT = "component";
     protected static final String THRESHOLDS = "thresholds";
     protected static final String CELL_SETS = "activeCellSets";
+    protected static final String BOUNDARY_ISOLINES = "boundaryIsolines";
     protected static final String MAPPED_COMPS = "mappedComponents";
     protected static final String QUALITY = "estimate quality";
 
@@ -60,6 +61,7 @@ public class IsolinesParams extends Parameters
         new ParameterEgg<Integer>(COMPONENT, ParameterType.dependent, 0),
         new ParameterEgg<float[]>(THRESHOLDS, ParameterType.dependent, null),
         new ParameterEgg<boolean[]>(CELL_SETS, ParameterType.dependent, null),
+        new ParameterEgg<Boolean>(BOUNDARY_ISOLINES, ParameterType.dependent, false),
         new ParameterEgg<boolean[]>(MAPPED_COMPS, ParameterType.dependent, null),
         new ParameterEgg<Boolean>(QUALITY, ParameterType.dependent, false),};
 
@@ -129,6 +131,17 @@ public class IsolinesParams extends Parameters
     public void setMappedComponents(boolean[] mappedComps)
     {
         setValue(MAPPED_COMPS, mappedComps);
+        fireStateChanged();
+    }
+    
+    public boolean drawOnBoundary()
+    {
+        return (Boolean) getValue(BOUNDARY_ISOLINES);
+    }
+    
+    public void setDrawOnBoundary(boolean bDraw)
+    {
+        setValue(BOUNDARY_ISOLINES, bDraw);
         fireStateChanged();
     }
     

@@ -70,10 +70,11 @@ public class ComponentValuesArray extends ComponentFeature
                     return;
                 values = valUI.getValues();
                 physicalValues = new float[values.length];
+                double delta = (componentSchema.getPreferredPhysMaxValue() - componentSchema.getPreferredPhysMinValue()) /
+                               (componentSchema.getPreferredMaxValue() - componentSchema.getPreferredMinValue());
                 for (int i = 0; i < values.length; i++)
                     physicalValues[i] = (float)(componentSchema.getPreferredPhysMinValue() +
-                        (componentSchema.getPreferredPhysMaxValue() - componentSchema.getPreferredPhysMinValue()) *
-                        (values[i] - componentSchema.getPreferredMinValue()) / (componentSchema.getPreferredMaxValue() - componentSchema.getPreferredMinValue()));
+                                         delta  * (values[i] - componentSchema.getPreferredMinValue()));
                 fireStateChanged();
             }
         };

@@ -100,6 +100,7 @@ public class IsolinesGUI extends JPanel
         jPanel1 = new javax.swing.JPanel();
         estimateQualityBox = new javax.swing.JCheckBox();
         dataComponentList = new pl.edu.icm.visnow.lib.gui.DataComponentList();
+        bdrCheckBox = new javax.swing.JCheckBox();
 
         setLayout(new java.awt.GridBagLayout());
 
@@ -145,7 +146,7 @@ public class IsolinesGUI extends JPanel
         jPanel1.setLayout(new java.awt.BorderLayout());
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 5;
+        gridBagConstraints.gridy = 6;
         gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
         gridBagConstraints.weightx = 1.0;
         gridBagConstraints.weighty = 1.0;
@@ -161,7 +162,7 @@ public class IsolinesGUI extends JPanel
         });
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 3;
+        gridBagConstraints.gridy = 4;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         add(estimateQualityBox, gridBagConstraints);
 
@@ -177,9 +178,23 @@ public class IsolinesGUI extends JPanel
         });
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 4;
+        gridBagConstraints.gridy = 5;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         add(dataComponentList, gridBagConstraints);
+
+        bdrCheckBox.setText("draw isolines on boundaries");
+        bdrCheckBox.addActionListener(new java.awt.event.ActionListener()
+        {
+            public void actionPerformed(java.awt.event.ActionEvent evt)
+            {
+                bdrCheckBoxActionPerformed(evt);
+            }
+        });
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 3;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        add(bdrCheckBox, gridBagConstraints);
     }// </editor-fold>//GEN-END:initComponents
 
     private void cellSetListValueChanged(javax.swing.event.ListSelectionEvent evt)//GEN-FIRST:event_cellSetListValueChanged
@@ -213,6 +228,11 @@ public class IsolinesGUI extends JPanel
     private void estimateQualityBoxActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_estimateQualityBoxActionPerformed
         params.setEstimateQuality(estimateQualityBox.isSelected());
     }//GEN-LAST:event_estimateQualityBoxActionPerformed
+
+    private void bdrCheckBoxActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_bdrCheckBoxActionPerformed
+    {//GEN-HEADEREND:event_bdrCheckBoxActionPerformed
+        params.setDrawOnBoundary(bdrCheckBox.isSelected());
+    }//GEN-LAST:event_bdrCheckBoxActionPerformed
 
     private void setDataComponent(int k)
     {
@@ -284,6 +304,7 @@ public class IsolinesGUI extends JPanel
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    public javax.swing.JCheckBox bdrCheckBox;
     public javax.swing.JList cellSetList;
     public javax.swing.JScrollPane cellSetScrollPane;
     public pl.edu.icm.visnow.lib.gui.DataComponentList dataComponentList;

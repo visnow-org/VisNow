@@ -47,13 +47,12 @@ package pl.edu.icm.visnow.lib.utils.field.subset.subvolume;
 
 public class NewNode
 {
-    final int p0, p1;
+    public final int p0, p1;
     private int index = -1;
-    final float ratio;
+    public final float ratio;
     
 /**
  * Creates a newNode on an existing cell edge
- * @param index current index in a new field
  * @param p0    
  * @param p1    edge vertices (will be stored in increasing order)
  * @param ratio relative position - newNode = ratio * p0 + (1 - ratio) * p1
@@ -94,7 +93,6 @@ public class NewNode
     {
         this.index = index;
     }
-    
     
 /**
  * creates a long hash by interleaving bits of p0 and p1

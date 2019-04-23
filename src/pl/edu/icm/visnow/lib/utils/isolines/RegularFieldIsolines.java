@@ -43,6 +43,7 @@ package pl.edu.icm.visnow.lib.utils.isolines;
 import pl.edu.icm.visnow.lib.basic.mappers.Isolines.*;
 import java.util.Arrays;
 import java.util.ArrayList;
+import java.util.Vector;
 import pl.edu.icm.jscic.CellArray;
 import pl.edu.icm.jscic.CellSet;
 import pl.edu.icm.jscic.IrregularField;
@@ -52,6 +53,9 @@ import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.jlargearrays.LogicLargeArray;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
 import pl.edu.icm.jlargearrays.LargeArrayUtils;
+import pl.edu.icm.jscic.TimeData;
+import pl.edu.icm.visnow.lib.utils.field.subset.subvolume.LinearInterpolation;
+import pl.edu.icm.visnow.lib.utils.field.subset.subvolume.NewNode;
 
 /**
  *
@@ -59,6 +63,155 @@ import pl.edu.icm.jlargearrays.LargeArrayUtils;
  */
 public class RegularFieldIsolines
 {
+    
+    private static class IsolinesPart implements Runnable
+    {
+        final int[] dims;
+        final int start, end;
+        final float[] data;
+        final float[] thresholds;
+        int nThresholds;
+        Vector<NewNode>[] newNodes;
+        int[][] edges;
+
+        public IsolinesPart(int[] dims, int start, int end, float[] data, float[] thresholds)
+        {
+            this.dims = dims;
+            this.start = start;
+            this.end = end;
+            this.data = data;
+            this.thresholds = thresholds;
+            nThresholds = thresholds.length;
+            newNodes = new Vector[nThresholds];
+            edges = new int[nThresholds][];
+        }
+
+        @Override
+        public void run()
+        {
+            NewNode[][] topNodes, vertNodes, bottomNodes = null;
+            for (int row = start; row < end; row++) {
+                int startTop    = start * dims[0];
+                if (row == start) {
+                    topNodes    = new NewNode[nThresholds][dims[0] - 1];
+                    for (int i = 0, i0 = startTop, i1 = startTop + 1; 
+                         i < dims[0] - 1; i++, i0++, i1++) {
+                        float v0 = data[i0];
+                        float v1 = data[i1];
+                        float vMin = Math.min(v0, v1);
+                        float vMax = Math.max(v0, v1);
+                        float d = v1 - v0;
+                        for (int j = 0; j < nThresholds; j++) {
+                            if (vMin <= thresholds[j] && thresholds[j] < vMax)
+                                topNodes[j][i] = new NewNode(i0, i1, (thresholds[j] - v0) / d);
+                        }
+                    }
+                }
+                else 
+                    topNodes = bottomNodes;
+                vertNodes   = new NewNode[nThresholds][dims[0]];
+                for (int i = 0, i0 = startTop, i1 = startTop + dims[0]; 
+                     i < dims[0]; i++, i0++, i1++) {
+                    float v0 = data[i0];
+                    float v1 = data[i1];
+                    float vMin = Math.min(v0, v1);
+                    float vMax = Math.max(v0, v1);
+                    float d = v1 - v0;
+                    for (int j = 0; j < nThresholds; j++) {
+                        if (vMin <= thresholds[j] && thresholds[j] < vMax)
+                            vertNodes[j][i] = new NewNode(i0, i1, (thresholds[j] - v0) / d);
+                    }
+                }
+                bottomNodes = new NewNode[nThresholds][dims[0] - 1];
+                int startBottom = startTop + dims[0];
+                for (int i = 0, i0 = startBottom, i1 = startBottom + 1; 
+                     i < dims[0] - 1; i++, i0++, i1++) {
+                    float v0 = data[i0];
+                    float v1 = data[i1];
+                    float vMin = Math.min(v0, v1);
+                    float vMax = Math.max(v0, v1);
+                    float d = v1 - v0;
+                    for (int j = 0; j < nThresholds; j++) {
+                        if (vMin <= thresholds[j] && thresholds[j] < vMax)
+                            topNodes[j][i] = new NewNode(i0, i1, (thresholds[j] - v0) / d);
+                    }
+                }
+            }
+        }
+        
+    }
+    /**
+     * 
+     * @param inField input field with 2D cells
+     * @param params  isoline parameters (isoline component, thresholds)
+     * @return irregular field of isolines with all components interpolated
+     */
+    public static IrregularField create(RegularField inField, IsolinesParams params)
+    {
+        float[] thresholds = params.getThresholds();
+        
+        DataArray component = inField.getComponent(params.getComponent());
+        if (inField == null || component == null || 
+            thresholds == null || thresholds.length < 1)
+            return null;
+        int nIsolines = thresholds.length;
+        boolean timeDependentIsoComponent = component.isTimeDependant();
+        Vector<NewNode>[] outNodes = new Vector[thresholds.length];
+        for (int i = 0; i < thresholds.length; i++) 
+            outNodes[i] = new Vector<>();
+        int[] dims = inField.getDims();
+        int nOutNodes = 1;
+        
+        IrregularField outField = new IrregularField(nOutNodes);
+        int nInterpolable = inField.getNComponents() + 1;
+        if (inField.hasMask())
+            nInterpolable += 1;
+        Vector<TimeData> interpolableData = new Vector<>();
+        Vector<DataArray> components = new Vector<>();
+        int[] vLens = new int[nInterpolable];
+        interpolableData.add(component.getTimeData());
+        components.add(component);
+        vLens[0] = component.getVectorLength();
+        int m = 1;
+        for (int i = 0; i < inField.getNComponents(); i++) {
+            DataArray cmp = inField.getComponent(i);
+            if (cmp != component) {
+                interpolableData.add(cmp.getTimeData());
+                components.add(cmp);
+                vLens[m] = cmp.getVectorLength();
+                m += 1;
+            }
+        }
+        interpolableData.add(inField.getCoords());
+        vLens[m] = 3;
+        m += 1;
+        if (inField.hasMask()) {
+            interpolableData.add(inField.getMask());
+            vLens[m] = 1;
+        }
+            
+//        Vector<TimeData> interpolatedData = 
+//                LinearInterpolation.interpolateToNewNodesSet(nOutNodes, interpolableData, vLens, 
+//                                                             outNodes, timeDependentIsoComponent);
+//        
+//        for (m = 0; m < inField.getNComponents(); m++) {
+//            DataArray cmp = components.get(m);
+//            outField.addComponent(
+//                    DataArray.create(interpolatedData.get(m), vLens[m], 
+//                                     cmp.getName(), cmp.getUnit(), cmp.getUserData()).
+//                                           preferredRanges(cmp.getPreferredMinValue(), 
+//                                                           cmp.getPreferredMaxValue(), 
+//                                                           cmp.getPreferredPhysMinValue(), 
+//                                                           cmp.getPreferredPhysMaxValue()));
+//        }
+//        outFieldeld.setMask(interpolatedData.get(m));
+//        CellArray segCellArray = new CellArray(CellType.SEGMENT, nodes, null, null);
+//        CellSet outLines = new CellSet();
+//        outLines.addCells(segCellArray);
+//        outField.addCellSet(outLines);
+//        return outField;
+        return null;
+    }
 
     // TRIANGLE *****************************************
     private class Triangle
