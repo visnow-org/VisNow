@@ -53,6 +53,8 @@ import pl.edu.icm.visnow.lib.types.VNField;
  */
 public class IsolinesGUI extends JPanel
 {
+
+    private static final long serialVersionUID = 5643139078298589324L;
     private Field inField = null;
     private IsolinesParams params = new IsolinesParams();
     private String oldComponentName = "";
@@ -70,12 +72,12 @@ public class IsolinesGUI extends JPanel
     {
         initComponents();
         isoComponentSelector.setTitle("isoline component");
-        dataComponentList.setSimpleNumericComponentsOnly(true);
         thresholdsEditor.setMaxRangeCount(2);
         thresholdsEditor.setStartSingle(false);
         thresholdsEditor.setValuePreferred(false);
         thresholdsEditor.addChangeListener(new ChangeListener()
         {
+            @Override
             public void stateChanged(ChangeEvent e)
             {
                 params.setThresholds(thresholdsEditor.getThresholds());
@@ -99,7 +101,6 @@ public class IsolinesGUI extends JPanel
         thresholdsEditor = new pl.edu.icm.visnow.lib.gui.FloatArrayEditor();
         jPanel1 = new javax.swing.JPanel();
         estimateQualityBox = new javax.swing.JCheckBox();
-        dataComponentList = new pl.edu.icm.visnow.lib.gui.DataComponentList();
         bdrCheckBox = new javax.swing.JCheckBox();
 
         setLayout(new java.awt.GridBagLayout());
@@ -166,22 +167,6 @@ public class IsolinesGUI extends JPanel
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         add(estimateQualityBox, gridBagConstraints);
 
-        dataComponentList.setBorder(javax.swing.BorderFactory.createTitledBorder("Interpolate components to isolines"));
-        dataComponentList.setMinimumSize(new java.awt.Dimension(150, 80));
-        dataComponentList.setPreferredSize(new java.awt.Dimension(200, 120));
-        dataComponentList.addChangeListener(new javax.swing.event.ChangeListener()
-        {
-            public void stateChanged(javax.swing.event.ChangeEvent evt)
-            {
-                dataComponentListStateChanged(evt);
-            }
-        });
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 5;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        add(dataComponentList, gridBagConstraints);
-
         bdrCheckBox.setText("draw isolines on boundaries");
         bdrCheckBox.addActionListener(new java.awt.event.ActionListener()
         {
@@ -215,15 +200,9 @@ public class IsolinesGUI extends JPanel
         params.setComponent(k);
         if (k != -1)
             setDataComponent(k);
-        dataComponentList.setComponent(k);
         params.setActive(oldActive);
         syncing = false;
     }//GEN-LAST:event_isoComponentSelectorStateChanged
-
-    private void dataComponentListStateChanged(javax.swing.event.ChangeEvent evt)//GEN-FIRST:event_dataComponentListStateChanged
-    {//GEN-HEADEREND:event_dataComponentListStateChanged
-        params.setMappedComponents(dataComponentList.getComponentSelections());
-    }//GEN-LAST:event_dataComponentListStateChanged
 
     private void estimateQualityBoxActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_estimateQualityBoxActionPerformed
         params.setEstimateQuality(estimateQualityBox.isSelected());
@@ -291,9 +270,7 @@ public class IsolinesGUI extends JPanel
             cellSetList.setSelectedIndices(indices);
             params.setActiveCellSets(aCS);
         } 
-        dataComponentList.setVisible(inField instanceof RegularField);
         cellSetList.setVisible(inField instanceof IrregularField);
-        dataComponentList.setInField(inField);
         setDataComponent(isoComponentSelector.getComponent());
         params.setActive(true);
     }
@@ -307,7 +284,6 @@ public class IsolinesGUI extends JPanel
     public javax.swing.JCheckBox bdrCheckBox;
     public javax.swing.JList cellSetList;
     public javax.swing.JScrollPane cellSetScrollPane;
-    public pl.edu.icm.visnow.lib.gui.DataComponentList dataComponentList;
     public javax.swing.JCheckBox estimateQualityBox;
     public pl.edu.icm.visnow.lib.gui.DataComponentSelector isoComponentSelector;
     public javax.swing.JPanel jPanel1;

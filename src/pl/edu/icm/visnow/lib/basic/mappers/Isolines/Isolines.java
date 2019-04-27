@@ -95,6 +95,7 @@ public class Isolines extends OutFieldVisualizationModule
         parameters = params = new IsolinesParams();
         params.addChangeListener(new ChangeListener()
         {
+            @Override
             public void stateChanged(ChangeEvent evt)
             {
                 if (inField != null && !fromIn)
@@ -103,6 +104,7 @@ public class Isolines extends OutFieldVisualizationModule
         });
         SwingInstancer.swingRunAndWait(new Runnable()
         {
+            @Override
             public void run()
             {
                 computeUI = new IsolinesGUI();
@@ -248,34 +250,34 @@ public class Isolines extends OutFieldVisualizationModule
         }
     }
 
-    public void updateDisplay2DParams()
-    {
-        if (regularFieldIsolines == null || regularFieldIsolines.getLines() == null || regularFieldIsolines.getLines().length < 1 || irregularFieldGeometry == null) {
-            return;
-        }
-
-        Color[] colors = new Color[regularFieldIsolines.getLines().length];
-        if (irregularFieldGeometry.getCellSetGeometry(0).getDataMappingParams().getColorMap0().getDataComponentName() == null) {
-            Color3f c = irregularFieldGeometry.getCellSetGeometry(0).getParams().getDataMappingParams().getDefaultColor();
-            for (int i = 0; i < colors.length; i++) {
-                colors[i] = new Color(c.getX(), c.getY(), c.getZ());
-            }
-        } else {
-            int[] colormapLUT = irregularFieldGeometry.getCellSetGeometry(0).getDataMappingParams().getColorMap0().getMap().getRGBColorTable();
-            float low = irregularFieldGeometry.getCellSetGeometry(0).getDataMappingParams().getColorMap0().getDataMin();
-            float up = irregularFieldGeometry.getCellSetGeometry(0).getDataMappingParams().getColorMap0().getDataMax();
-            float[] thresholds = params.getThresholds();
-            float s = (float) (colormapLUT.length - 1) / (up - low);
-            for (int i = 0; i < colors.length; i++) {
-                colors[i] = new Color(colormapLUT[max(0, min((int) ((thresholds[i] - low) * s), colormapLUT.length - 1))]);
-            }
-        }
-        out2D.setColors(colors);
-
-        out2D.setLineWidth(irregularFieldGeometry.getCellSetGeometry(0).getParams().getRenderingParams().getLineThickness());
-        out2D.setLineStyle(irregularFieldGeometry.getCellSetGeometry(0).getParams().getRenderingParams().getLineStyle());
-        out2D.setName("Isolines");
-    }
+//    public void updateDisplay2DParams()
+//    {
+//        if (regularFieldIsolines == null || regularFieldIsolines.getLines() == null || regularFieldIsolines.getLines().length < 1 || irregularFieldGeometry == null) {
+//            return;
+//        }
+//
+//        Color[] colors = new Color[regularFieldIsolines.getLines().length];
+//        if (irregularFieldGeometry.getCellSetGeometry(0).getDataMappingParams().getColorMap0().getDataComponentName() == null) {
+//            Color3f c = irregularFieldGeometry.getCellSetGeometry(0).getParams().getDataMappingParams().getDefaultColor();
+//            for (int i = 0; i < colors.length; i++) {
+//                colors[i] = new Color(c.getX(), c.getY(), c.getZ());
+//            }
+//        } else {
+//            int[] colormapLUT = irregularFieldGeometry.getCellSetGeometry(0).getDataMappingParams().getColorMap0().getMap().getRGBColorTable();
+//            float low = irregularFieldGeometry.getCellSetGeometry(0).getDataMappingParams().getColorMap0().getDataMin();
+//            float up = irregularFieldGeometry.getCellSetGeometry(0).getDataMappingParams().getColorMap0().getDataMax();
+//            float[] thresholds = params.getThresholds();
+//            float s = (float) (colormapLUT.length - 1) / (up - low);
+//            for (int i = 0; i < colors.length; i++) {
+//                colors[i] = new Color(colormapLUT[max(0, min((int) ((thresholds[i] - low) * s), colormapLUT.length - 1))]);
+//            }
+//        }
+//        out2D.setColors(colors);
+//
+//        out2D.setLineWidth(irregularFieldGeometry.getCellSetGeometry(0).getParams().getRenderingParams().getLineThickness());
+//        out2D.setLineStyle(irregularFieldGeometry.getCellSetGeometry(0).getParams().getRenderingParams().getLineStyle());
+//        out2D.setName("Isolines");
+//    }
     
     
     private void setRange(float a, float b, float[] q, int[] l, float min, float scale, float weight)
@@ -345,20 +347,20 @@ public class Isolines extends OutFieldVisualizationModule
         return DataArray.create(thrQuality, 1, "relative_threshold_quality");
     }
 
-    public void update(RegularField inField)
-    {
-        regularFieldIsolines = new RegularFieldIsolines(inField, params);
-        this.size = ((RegularField) inField).getDims();
-        irregularFieldIsolines = null;
-        outIrregularField = regularFieldIsolines.getOutField();
-        out2D = null;
-        if (regularFieldIsolines != null) {
-            out2D = new Isolines2D("isolines");
-            out2D.setData(regularFieldIsolines.getLines(), size);
-        }
-        if (params.isEstimateQuality())
-            outIrregularField.addComponent(thrQuality());
-    }
+//    public void update(RegularField inField)
+//    {
+//        regularFieldIsolines = new RegularFieldIsolines(inField, params);
+//        this.size = ((RegularField) inField).getDims();
+//        irregularFieldIsolines = null;
+//        outIrregularField = regularFieldIsolines.getOutField();
+//        out2D = null;
+//        if (regularFieldIsolines != null) {
+//            out2D = new Isolines2D("isolines");
+//            out2D.setData(regularFieldIsolines.getLines(), size);
+//        }
+//        if (params.isEstimateQuality())
+//            outIrregularField.addComponent(thrQuality());
+//    }
 
     public void update()
     {
@@ -368,7 +370,8 @@ public class Isolines extends OutFieldVisualizationModule
                 return;
             }
             if (inField instanceof RegularField) 
-                update((RegularField) inField);
+//                update((RegularField) inField);
+                outIrregularField = RegularFieldIsolines.create((RegularField)inField, params);
             else {
 //                update((IrregularField) inField);
                 outIrregularField = IrregularFieldIsolines.create((IrregularField)inField, params);
@@ -392,7 +395,7 @@ public class Isolines extends OutFieldVisualizationModule
             GeometryObject2DStruct isolinesStruct = new GeometryObject2DStruct(out2D);
             irregularFieldGeometry.getGeometryObj2DStruct().removeAllChildren();
             irregularFieldGeometry.getGeometryObj2DStruct().addChild(isolinesStruct);
-            updateDisplay2DParams();            
+//            updateDisplay2DParams();            
             show();
         }
     }
@@ -402,7 +405,7 @@ public class Isolines extends OutFieldVisualizationModule
         @Override
         public void renderExtentChanged(RenderEvent e)
         {
-            updateDisplay2DParams();
+//            updateDisplay2DParams();
         }
     };
 

@@ -177,8 +177,8 @@ public class FieldSplitter
             if (retainedNodeIndices[i] >= 0) 
                 LargeArrayUtils.arraycopy(coords, 3 * i, outCoords, 3 * retainedNodeIndices[i], 3);
         for (NewNode node : newNodes.values()) {
-            int k0 = node.p0;
-            int k1 = node.p1;
+            long k0 = node.p0;
+            long k1 = node.p1;
             int k = 3 * node.getIndex();
             float r = node.ratio;
             for (int j = 0; j < 3; j++, k++)
@@ -236,8 +236,8 @@ public class FieldSplitter
                     if (retainedNodeIndices[i] >= 0) 
                         LargeArrayUtils.arraycopy(inTD, veclen * i, outTD, veclen * retainedNodeIndices[i], veclen);
                 for (NewNode node : newNodes.values()) {
-                    int k0 = veclen * node.p0;
-                    int k1 = veclen * node.p1;
+                    long k0 = veclen * node.p0;
+                    long k1 = veclen * node.p1;
                     int k = veclen * node.getIndex();
                     float r = node.ratio;
                     for (int j = 0; j < veclen; j++, k++)

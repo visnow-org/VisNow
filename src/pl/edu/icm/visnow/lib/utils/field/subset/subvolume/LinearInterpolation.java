@@ -175,7 +175,6 @@ public class LinearInterpolation
                 workThread.join();
             } catch (InterruptedException e) {
             }
-//        new InterpolatePart(0, 1, inVals, outVals, vLens, newNodes).run();
         return outVals;
     }
 }
