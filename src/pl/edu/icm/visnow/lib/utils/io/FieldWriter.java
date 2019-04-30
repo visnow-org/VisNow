@@ -52,8 +52,6 @@ import pl.edu.icm.jscic.Field;
  */
 public abstract class FieldWriter
 {
-
-    protected static final String dataTypes[] = {"boolean", "byte", "short", "integer", "float", "double"};
     protected Field inField = null;
     protected final File headerFile;
     protected final File dataFile;

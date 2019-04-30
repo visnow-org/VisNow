@@ -554,7 +554,7 @@ public class IrregularFieldWriter extends FieldWriter
     {
         headerWriter.printf(Locale.US, "component %" + (maxCmpNameLen + prefix.length()) + "s %7s",
                             prefix + da.getName().replaceAll("\\s", "_").replaceAll(",", "").replaceAll("\\.", "").replaceAll("=", "").replaceAll(":", ""),
-                            dataTypes[da.getType().getValue()]);
+                            da.getType().toString());
         if (da.getVectorLength() > 1) {
             if (da.getMatrixDims()[0] != da.getVectorLength()) {
                 headerWriter.print(", array " + da.getMatrixDims()[0]);

@@ -59,6 +59,7 @@ import pl.edu.icm.jscic.dataarrays.IntDataArray;
 import pl.edu.icm.jscic.dataarrays.ShortDataArray;
 import pl.edu.icm.jlargearrays.LogicLargeArray;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
+import pl.edu.icm.jscic.dataarrays.ComplexDataArray;
 
 /**
  * @author Bartosz Borucki (babor@icm.edu.pl) University of Warsaw,
@@ -180,6 +181,8 @@ public class RegularFieldWriter extends FieldWriter
                     if (!da.isNumeric())
                         continue;
                     nCols += da.getVectorLength();
+                    if (da.getType() == DataArrayType.FIELD_DATA_COMPLEX)
+                        nCols += da.getVectorLength();
                     if (iOut > 0)
                         headerWriter.print(", ");
                     headerWriter.print(da.getName().replace(' ', '_').replace('.', '_'));
@@ -223,19 +226,24 @@ public class RegularFieldWriter extends FieldWriter
                         vlens[iCol] = da.getVectorLength();
                         switch (types[iCol]) {
                             case FIELD_DATA_BYTE:
-                                byteArrs[iCol] = (byte[]) regularField.getComponent(i).getRawArray().getData();
+                                byteArrs[iCol] = (byte[])da.getRawArray().getData();
                                 break;
                             case FIELD_DATA_SHORT:
-                                shortArrs[iCol] = (short[]) regularField.getComponent(i).getRawArray().getData();
+                                shortArrs[iCol] = (short[])da.getRawArray().getData();
                                 break;
                             case FIELD_DATA_INT:
-                                intArrs[iCol] = (int[]) regularField.getComponent(i).getRawArray().getData();
+                                intArrs[iCol] = (int[])da.getRawArray().getData();
                                 break;
                             case FIELD_DATA_FLOAT:
-                                floatArrs[iCol] = (float[]) regularField.getComponent(i).getRawArray().getData();
+                                floatArrs[iCol] = (float[])da.getRawArray().getData();
                                 break;
                             case FIELD_DATA_DOUBLE:
-                                dblArrs[iCol] = (double[]) regularField.getComponent(i).getRawArray().getData();
+                                dblArrs[iCol] = (double[])da.getRawArray().getData();
+                                break;
+                            case FIELD_DATA_COMPLEX:
+                                floatArrs[iCol] = ((ComplexDataArray)da).getFloatRealArray().getData();
+                                iCol += 1;
+                                floatArrs[iCol] = ((ComplexDataArray)da).getFloatImaginaryArray().getData();
                                 break;
                             default:
                                 if (contentWriter != null) {
@@ -273,6 +281,12 @@ public class RegularFieldWriter extends FieldWriter
                                 contentWriter.printf(Locale.US, "%13.6f\t", dblArrs[l][ind[l]]);
                                 ind[l] += vlens[l];
                                 break;
+                            case FIELD_DATA_COMPLEX:
+                                contentWriter.printf(Locale.US, "%9.4f\t", floatArrs[l][ind[l]]);
+                                contentWriter.printf(Locale.US, "%9.4f\t", floatArrs[l + 1][ind[l]]);
+                                l += 1;
+                                ind[l] += 2 * vlens[l];
+                                break;
                             default:
                                 if (contentWriter != null) {
                                     contentWriter.close();
@@ -304,6 +318,8 @@ public class RegularFieldWriter extends FieldWriter
                         if (!da.isNumeric() || !da.isTimestep(t))
                             continue;
                         nCols += da.getVectorLength();
+                        if (da.getType() == DataArrayType.FIELD_DATA_COMPLEX)
+                            nCols += da.getVectorLength();
                         headerWriter.println(da.getName().replace(' ', '_').replace('.', '_'));
 //                        String entry = da.getName().replace(' ', '_').replace('.', '_') +
 //                            "                                                                         ";
@@ -364,6 +380,11 @@ public class RegularFieldWriter extends FieldWriter
                                 case FIELD_DATA_DOUBLE:
                                     dblArrs[iCol] = ((DoubleDataArray) da).getRawArray(t).getDoubleData();
                                     break;
+                                case FIELD_DATA_COMPLEX:
+                                    floatArrs[iCol] = ((ComplexDataArray) da).getFloatRealArray().getData();
+                                    iCol += 1;
+                                    floatArrs[iCol] = ((ComplexDataArray) da).getFloatImaginaryArray().getData();
+                                    break;
                                 default:
                                     if (contentWriter != null) {
                                         contentWriter.close();
@@ -399,6 +420,12 @@ public class RegularFieldWriter extends FieldWriter
                                 case FIELD_DATA_DOUBLE:
                                     contentWriter.printf(Locale.US, "%13.6f\t", dblArrs[l][ind[l]]);
                                     ind[l] += vlens[l];
+                                    break;
+                                case FIELD_DATA_COMPLEX:
+                                    contentWriter.printf(Locale.US, "%9.4f\t", floatArrs[l][ind[l]]);
+                                    contentWriter.printf(Locale.US, "%9.4f\t", floatArrs[l + 1][ind[l]]);
+                                    l += 1;
+                                    ind[l] += 2 * vlens[l];
                                     break;
                                 default:
                                     if (contentWriter != null) {
@@ -476,7 +503,7 @@ public class RegularFieldWriter extends FieldWriter
                 da = regularField.getComponent(i);
                 if (!da.isNumeric())
                     continue;
-                headerWriter.printf(Locale.US, "component %" + maxCmpNameLen + "s %7s", da.getName().replace(' ', '_').replace('.', '_'), dataTypes[da.getType().getValue()]);
+                headerWriter.printf(Locale.US, "component %" + maxCmpNameLen + "s %7s", da.getName().replace(' ', '_').replace('.', '_'), da.getType().toString());
                 if (da.getVectorLength() > 1)
                     if (da.getMatrixDims()[0] != da.getVectorLength()) {
                         headerWriter.print(", array " + da.getMatrixDims()[0]);
