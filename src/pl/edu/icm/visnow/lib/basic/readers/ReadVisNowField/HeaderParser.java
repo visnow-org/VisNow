@@ -247,7 +247,6 @@ abstract public class HeaderParser
                 if (strings[0].startsWith("arr") && strings.length > 1) {
                     int d = strings.length - 1;
                     if (strings[1].startsWith("sym") && d >= 2) {
-
                         symmetric = true;
                         dims = new int[2];
                         dims[0] = dims[1] = Integer.parseInt(strings[2]);

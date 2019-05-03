@@ -199,8 +199,39 @@ public class StringUtils
         }
         return null;
     }
-
+    
     private StringUtils()
     {
+        
+    }
+    
+    public static final void main(String[] args)
+    {
+        String[] src = {"public static final String[] findBlock(String[] src, int start){"
+                , "        if (src.length - start <2)"
+                , "            return null;"
+                , "        int depth = 0;"
+                , "        for (int i = start + 1, j = 0; i < src.length; i++, j++) {"
+                , "            String s = src[i];"
+                , "            if (s.contains(x))"
+                , "                depth += 1;"
+                , "            else if (s.contains(y)) {"
+                , "                depth -= 1;"
+                , "                    if (j == 0)"
+                , "                        return null;"
+                , "                    String[] block = new String[j];"
+                , "                    System.arraycopy(src, start + 1, block, 0, j);"
+                , "                    return block;"
+                , "                }"
+                , "            }"
+                , "        }"
+                , "       return null;"};
+        String[] res = findBlock(src,0);
+        for (int i = 0; i < res.length; i++) 
+            System.out.println(res[i ]);
+        System.out.println("");
+        res = findBlock(src,4);
+        for (int i = 0; i < res.length; i++) 
+            System.out.println(res[i ]);
     }
 }
