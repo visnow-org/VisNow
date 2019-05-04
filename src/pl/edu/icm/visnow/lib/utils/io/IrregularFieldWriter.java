@@ -43,9 +43,7 @@ import java.io.BufferedReader;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
-import java.io.FileNotFoundException;
 import java.io.FileOutputStream;
-import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.PrintWriter;
 import java.io.RandomAccessFile;
@@ -93,13 +91,16 @@ public class IrregularFieldWriter extends FieldWriter
         this.asciiFormat = asciiFormat;
     }
 
-    private boolean writeCellSetBinary(CellSet cellSet, PrintWriter headerWriter, MemoryMappedFileWriter largeContentOutput) throws Exception
+    private String clean(String s)
     {
-        String setName = cellSet.getName().replaceAll("\\s", "_").
-                                           replaceAll(",", "").
-                                           replaceAll("\\.", "").
-                                           replaceAll("=", "").
-                                           replaceAll(":", "");
+        return s.replaceAll("\\s", "_").replaceAll(",", "").
+                 replaceAll("\\.", "").replaceAll("=", "").
+                 replaceAll(":", "");
+    }
+    
+    private void writeCellSetBinary(CellSet cellSet, PrintWriter headerWriter, MemoryMappedFileWriter largeContentOutput) throws Exception
+    {
+        String setName = clean(cellSet.getName());
         CellType[] cellTypes = Cell.getProperCellTypes();
         for (CellType cellType : cellTypes) {
             if (cellSet.getCellArray(cellType) != null) {
@@ -119,19 +120,13 @@ public class IrregularFieldWriter extends FieldWriter
                 }
             }
         }
-        if (cellSet.getNDataValues() == 0) 
-            return true;
-        else
-            return WriteContainer.writeBinary(cellSet, setName, headerWriter, largeContentOutput);
+        if (cellSet.getNComponents() > 0)
+            WriteContainer.writeBinary(cellSet, setName, headerWriter, largeContentOutput);
     }
 
-    private boolean writeCellSetASCII(CellSet cellSet, PrintWriter headerWriter, PrintWriter contentWriter) throws Exception
+    private void writeCellSetASCII(CellSet cellSet, PrintWriter headerWriter, PrintWriter contentWriter) throws Exception
     {
-        String setName = cellSet.getName().replaceAll("\\s", "_").
-            replaceAll(",", "").
-            replaceAll("\\.", "").
-            replaceAll("=", "").
-            replaceAll(":", "");
+        String setName = clean(cellSet.getName());
         headerWriter.println("skip 1");
         contentWriter.println(setName);
         CellType[] cellTypes = Cell.getProperCellTypes();
@@ -165,10 +160,8 @@ public class IrregularFieldWriter extends FieldWriter
                     contentWriter.println();
                 }
             }
-        if (cellSet.getNDataValues() == 0) 
-            return true;
-        else
-            return WriteContainer.writeASCII(cellSet, setName, headerWriter, contentWriter); 
+        if (cellSet.getNComponents() > 0)
+            WriteContainer.writeASCII(cellSet, setName, headerWriter, contentWriter);
     } 
 
     @Override
@@ -235,10 +228,12 @@ public class IrregularFieldWriter extends FieldWriter
             }
             
             for (CellSet cellSet : irregularField.getCellSets()) {
-                int nData = cellSet.getNDataValues();
+                int nData = 0;
+                if (cellSet.getNComponents() > 0)
+                    nData = (int)cellSet.getComponent(0).getNElements();
                 headerWriter.print("CellSet " + cellSet.getName().replaceAll("\\s", "_").replaceAll(",", "").replaceAll("\\.", "").replaceAll("=", "").replaceAll(":", ""));
                 if (nData > 0)
-                    headerWriter.println(", nData " + cellSet.getComponent(0).getNElements());
+                    headerWriter.println(", nData " + nData);
                 else
                     headerWriter.println();
                 String filler = "             ";
@@ -256,24 +251,12 @@ public class IrregularFieldWriter extends FieldWriter
                                                 cellArray.getNCells());
                     }
                 }
-                WriteContainer.writeHeader(cellSet, headerWriter);
-                if (ascii) {
-                    if (!writeCellSetASCII(cellSet, fileDescriptionWriter, contentWriter)) {
-                        if (headerWriter != null) 
-                            headerWriter.close();
-                        fileDescriptionWriter.close();
-                        contentWriter.close();
-                        return false;
-                    }
-                } else {
-                    if (!writeCellSetBinary(cellSet, fileDescriptionWriter, largeContentOutput)) {
-                        if (headerWriter != null) 
-                            headerWriter.close();
-                        fileDescriptionWriter.close();
-                        largeContentOutput.close();
-                        return false;
-                    }
-                }
+                if (nData != 0) 
+                    WriteContainer.writeHeader(cellSet, headerWriter);
+                    if (ascii) 
+                        writeCellSetASCII(cellSet, fileDescriptionWriter, contentWriter);
+                    else 
+                        writeCellSetBinary(cellSet, fileDescriptionWriter, largeContentOutput);
             }
             fileDescriptionWriter.close();
             ByteArrayInputStream is = new ByteArrayInputStream(fileDescriptionBuffer.toByteArray());
