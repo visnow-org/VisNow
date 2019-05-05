@@ -76,7 +76,7 @@ public class RegularFieldHeaderParser extends HeaderParser
     public RegularFieldIOSchema parseHeader()
     {
         Vector<String[]> res = new Vector<String[]>();
-        int result;
+        ParseResult result;
         RegularFieldIOSchema schema;
         String name = "";
         float[][] affine = new float[][]{{1, 0, 0}, {0, 1, 0}, {0, 0, 1}, {0, 0, 0}};
@@ -150,7 +150,7 @@ public class RegularFieldHeaderParser extends HeaderParser
             }
             schema = new RegularFieldIOSchema(regularField, headerFile, fileName);
             line = nextLine();
-            if (processLine(line, new String[]{"time"}, new String[]{"c", "f", "v", "o", "x", "y", "z"}, res) == ACCEPTED) {
+            if (processLine(line, new String[]{"time"}, new String[]{"c", "f", "v", "o", "x", "y", "z"}, res) == ParseResult.ACCEPTED) {
                 if (res.get(0).length == 3 && res.get(0)[0].startsWith("time") && res.get(0)[1].startsWith("unit"))
                     regularField.setTimeUnit(res.get(0)[2]);
                 LOGGER.info("time unit " + res.get(0)[2]);

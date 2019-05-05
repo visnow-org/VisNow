@@ -39,6 +39,7 @@ package pl.edu.icm.visnow.lib.utils;
 import java.io.File;
 import java.util.Arrays;
 import java.util.Comparator;
+import java.util.Vector;
 
 /**
  *
@@ -200,6 +201,29 @@ public class StringUtils
         return null;
     }
     
+
+    /**
+     * finds all quote enclosed substrings in processedLine and replaces each such
+     * substring by __n, where n is its number
+     * <p>
+     * @param processedLine - line to be processed
+     * @param substrings      vector of quoted substrings found in the processed string
+     * <p>
+     * @return processedLine after substitution
+     */
+    public static String findSubstrings(String processedLine, Vector<String> substrings)
+    {
+        String[] stringsInLine = processedLine.split("\"");
+        substrings.clear();
+        if (stringsInLine.length >= 2) {
+            for (int i = 1; i < stringsInLine.length; i += 2) {
+                substrings.add(stringsInLine[i]);
+                processedLine = processedLine.replaceFirst("\"[^\"]*\"", "__" + (i / 2));
+            }
+        }
+        return processedLine;
+    }
+    
     private StringUtils()
     {
         
@@ -233,5 +257,10 @@ public class StringUtils
         res = findBlock(src,4);
         for (int i = 0; i < res.length; i++) 
             System.out.println(res[i ]);
+        String s = "test \"aa bb cc dd\" and \"foo bar\"";
+        Vector<String> f = new Vector<>();
+        System.out.println(findSubstrings(s, f));
+        for (String string : f) 
+            System.out.println(string);
     }
 }

@@ -40,6 +40,7 @@ package pl.edu.icm.visnow.lib.basic.readers.ReadVisNowField;
 
 import java.io.IOException;
 import java.io.LineNumberReader;
+import java.util.Vector;
 import pl.edu.icm.jscic.dataarrays.DataArrayType;
 import pl.edu.icm.jlargearrays.LogicLargeArray;
 import pl.edu.icm.jlargearrays.UnsignedByteLargeArray;
@@ -49,6 +50,7 @@ import pl.edu.icm.jlargearrays.IntLargeArray;
 import pl.edu.icm.jlargearrays.ShortLargeArray;
 import pl.edu.icm.jlargearrays.StringLargeArray;
 import pl.edu.icm.visnow.lib.basic.readers.ReadVisNowField.utils.FileSectionSchema;
+import pl.edu.icm.visnow.lib.utils.StringUtils;
 import pl.edu.icm.visnow.lib.utils.io.FileIOUtils;
 
 /**
@@ -88,7 +90,11 @@ public class ReadASCIIColumnSectionData
                 if (line == null)
                     return 1;
                 line = line.trim();
-                String[] items = line.split(sep);
+                Vector<String> substrings = new Vector<>();
+                String[] items = StringUtils.findSubstrings(line, substrings).split(sep);
+                for (int i = 0; i < items.length; i++) 
+                    if (items[i].startsWith("__")) 
+                        items[i] = substrings.get(Integer.parseInt(items[i].substring(2)));
                 for (int l = 0; l < nComps; l++) {
                     int ll = offsets[l];
                     

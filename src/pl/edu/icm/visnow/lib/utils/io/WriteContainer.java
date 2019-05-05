@@ -47,10 +47,12 @@ import java.io.PrintWriter;
 import java.io.RandomAccessFile;
 import java.util.Locale;
 import java.util.Vector;
+import org.apache.commons.lang3.StringUtils;
 import pl.edu.icm.jlargearrays.ComplexFloatLargeArray;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
 import pl.edu.icm.jlargearrays.LargeArray;
 import pl.edu.icm.jlargearrays.LogicLargeArray;
+import pl.edu.icm.jlargearrays.StringLargeArray;
 import pl.edu.icm.jscic.DataContainer;
 import pl.edu.icm.jscic.Field;
 import pl.edu.icm.jscic.dataarrays.DataArray;
@@ -73,7 +75,7 @@ public class WriteContainer
             int maxUnitLen = 0;
             int maxVectorDesLen = 0;
             for (DataArray da: container.getComponents()) 
-                if (da.isNumeric()) {
+                if (da.isNumeric() || da.getType() == DataArrayType.FIELD_DATA_STRING) {
                     if (da.getName().length() > maxCmpNameLen)
                         maxCmpNameLen = da.getName().length();
                     if (da.getUnit() != null && !da.getUnit().isEmpty() && !da.getUnit().equals("1") &&
@@ -93,33 +95,34 @@ public class WriteContainer
                     if (vDesLen > maxVectorDesLen)
                         maxVectorDesLen = vDesLen;
             }
+            maxUnitLen += 1;
             for (int i = 0; i < container.getNComponents(); i++) {
                 DataArray da = container.getComponent(i);
-                if (!da.isNumeric())
+                if (!(da.isNumeric() || da.getType() == DataArrayType.FIELD_DATA_STRING))
                     continue;
-                headerWriter.printf(Locale.US, "component %" + maxCmpNameLen + "s %7s", da.getName().replace(' ', '_').replace('.', '_'), (da.getType().toString()));
+                headerWriter.printf(Locale.US, "component %" + maxCmpNameLen + "s %7s,", 
+                                    da.getName().replace(' ', '_').replace('.', '_'), (da.getType().toString()));
                 if (da.getVectorLength() > 1) {
                     if (da.getMatrixDims()[0] != da.getVectorLength()) {
-                        headerWriter.print(", array " + da.getMatrixDims()[0]); 
+                        headerWriter.print(" array " + da.getMatrixDims()[0]); 
                         if (da.isSymmetric())
-                            headerWriter.printf(" %" + (maxVectorDesLen - 9) + "s", "sym");
+                            headerWriter.printf(" %" + (maxVectorDesLen - 9) + "s,", "sym");
                         else
-                            headerWriter.printf(" " + da.getMatrixDims()[1] + " %" + (maxVectorDesLen - 7) + "s", "");
+                            headerWriter.printf(" " + da.getMatrixDims()[1] + " %" + (maxVectorDesLen - 7) + "s,", "");
                     } else 
-                        headerWriter.printf(", %" + (maxVectorDesLen - 1)  + "s", "vector " + da.getVectorLength());
+                        headerWriter.printf("%" + (maxVectorDesLen - 1)  + "s,", "vector " + da.getVectorLength());
                 }
                 else 
                     headerWriter.printf("%" + (maxVectorDesLen + 1) + "s", " ");
                 if (maxUnitLen > 0) { // nontrivial units present
                     if (da.getUnit() != null && !da.getUnit().isEmpty() && !da.getUnit().equals("1"))
-                        headerWriter.printf(", unit %" + maxUnitLen + "s", da.getUnit());
+                        headerWriter.printf(" unit %" + maxUnitLen + "s, ", da.getUnit());
                     else 
-                        headerWriter.printf("%" + (maxUnitLen + 7) + "s", " ");
+                        headerWriter.printf("%" + (maxUnitLen + 7) + "s ", " ");
                 }
-                headerWriter.printf(", min %10.5f",      da.getPreferredMinValue());
-                headerWriter.printf(", max %10.5f",      da.getPreferredMaxValue());
-                headerWriter.printf(", phys_min %10.5f", da.getPreferredPhysMinValue());
-                headerWriter.printf(", phys_max %10.5f", da.getPreferredPhysMaxValue());
+                headerWriter.printf("min %10.5f, max %10.5f, phys_min %10.5f, phys_max %10.5f",      
+                                     da.getPreferredMinValue(),     da.getPreferredMaxValue(),
+                                     da.getPreferredPhysMinValue(), da.getPreferredPhysMaxValue());
                 if (da.getUserData() != null) {
                     headerWriter.print(", user:");
                     String[] udata = da.getUserData();
@@ -271,7 +274,7 @@ public class WriteContainer
                 int iOut = 0;
                 for (int i = 0; i < container.getNComponents(); i++) {
                     DataArray da = container.getComponent(i);
-                    if (!da.isNumeric())
+                    if (!(da.isNumeric() || da.getType() == DataArrayType.FIELD_DATA_STRING))
                         continue;
                     dataArrs.add(da.getRawArray());
                     dataTypes.add(da.getType());
@@ -312,6 +315,15 @@ public class WriteContainer
                         case FIELD_DATA_DOUBLE:
                             for (int i = 0; i < vl; i++)
                                 contentWriter.printf(Locale.US, "%13.6f\t", dataArrs.get(l).getDouble(k * vl + i));
+                            break;
+                        case FIELD_DATA_STRING:
+                            for (int i = 0; i < vl; i++) {
+                                String str = ((StringLargeArray)dataArrs.get(l)).get(k * vl + i);
+                                if (StringUtils.containsWhitespace(str))
+                                    contentWriter.print("\"" + str + "\"");
+                                else
+                                    contentWriter.print(str);
+                            }
                             break;
                         case FIELD_DATA_COMPLEX:
                             float[] v = ((ComplexFloatLargeArray)dataArrs.get(l)).getComplexData(null, k * vl, (k + 1) * vl, 1);

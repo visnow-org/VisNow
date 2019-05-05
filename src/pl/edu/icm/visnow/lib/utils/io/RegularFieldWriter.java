@@ -87,8 +87,6 @@ public class RegularFieldWriter extends FieldWriter
     {
         if (regularField == null)
             return false;
-        DataArray da;
-
         try {
             headerWriter = new PrintWriter(new FileOutputStream(headerFile));
             headerWriter.println("#VisNow regular field");
@@ -129,16 +127,19 @@ public class RegularFieldWriter extends FieldWriter
                 headerWriter.printf(Locale.US, "user extent z %10.4e %10.4e%n", userExtents[0][2], userExtents[1][2]);
             }
             WriteContainer.writeHeader(inField, headerWriter);
+            boolean status;
             if (asciiFormat)
-                return WriteContainer.writeASCII(inField, headerWriter, dataFile);
+                status = WriteContainer.writeASCII(inField, headerWriter, dataFile);
             else 
-                return WriteContainer.writeBinary(inField, headerWriter, dataFile);
+                status = WriteContainer.writeBinary(inField, headerWriter, dataFile);
+            headerWriter.close();
+            return status;
         } catch (FileNotFoundException e) {
             if (headerWriter != null) {
                 headerWriter.close();
             }
             LOGGER.error("Error writing field", e);
-            return false;
         }
+        return false;
     }
 }

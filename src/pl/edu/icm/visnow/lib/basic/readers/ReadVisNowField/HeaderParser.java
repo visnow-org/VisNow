@@ -45,6 +45,7 @@ import java.io.LineNumberReader;
 import java.util.Vector;
 import org.apache.log4j.Logger;
 import pl.edu.icm.jscic.Field;
+import static pl.edu.icm.jscic.dataarrays.DataArrayType.*;
 import pl.edu.icm.jscic.dataarrays.ByteDataArray;
 import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.jscic.dataarrays.DataArraySchema;
@@ -68,21 +69,16 @@ import pl.edu.icm.visnow.lib.basic.readers.ReadVisNowField.utils.TimestepSchema;
 abstract public class HeaderParser
 {
     private static final Logger LOGGER = Logger.getLogger(HeaderParser.class);
-    public static final int EMPTY = -1;
-    public static final int ACCEPTED = 0;
-    public static final int BREAK = 1;
-    public static final int UNKNOWN = 2;
-    public static final int EOF = 3;
-    public static final int ERROR = 4;
-    public static final String[][] COMPONENT_TYPE_START_STRINGS = 
-       {{"bool", "log"},
-        {"byte", "char"},
-        {"short"},
-        {"int"},
-        {"float", "real"},
-        {"double", "dbl"},
-        {"complex"},
-        {"string"}};
+    public static enum ParseResult {EMPTY, ACCEPTED, BREAK, UNKNOWN, EOF, ERROR};
+    public static final DataArrayType[] ALLOWED_TYPES =  new DataArrayType[]{
+            FIELD_DATA_LOGIC,
+            FIELD_DATA_BYTE,
+            FIELD_DATA_SHORT,
+            FIELD_DATA_INT,
+            FIELD_DATA_FLOAT,
+            FIELD_DATA_DOUBLE,
+            FIELD_DATA_COMPLEX,
+            FIELD_DATA_STRING};
     protected String[] entries;
     protected String line;
     String[] stringsInLine;
@@ -124,20 +120,20 @@ abstract public class HeaderParser
         return lineIn;
     }
 
-    public int processLine(String lineIn, String[] acceptStrings, String[] endStrings, Vector<String[]> result)
+    public ParseResult processLine(String lineIn, String[] acceptStrings, String[] endStrings, Vector<String[]> result)
     {
         if (result == null) {
             outputError("bad keyword in ", fileName, r.getLineNumber(), null);
             errorFlag = true;
-            return ERROR;
+            return ParseResult.ERROR;
         }
         if (lineIn == null)
-            return EOF;
+            return ParseResult.EOF;
         if (lineIn.isEmpty() || lineIn.startsWith("#"))
-            return EMPTY;
+            return ParseResult.EMPTY;
         for (String s : endStrings)
             if (lineIn.startsWith(s))
-                return BREAK;
+                return ParseResult.BREAK;
         Vector<String> substrings = new Vector<String>();
         lineIn = findSubstrings(lineIn.trim(), substrings).replaceFirst("#.*", "");
         stringsInLine = new String[substrings.size()];
@@ -147,9 +143,9 @@ abstract public class HeaderParser
         for (String s : acceptStrings)
             if (DataArraySchema.correctDataArrayName(ll).toLowerCase().startsWith(s.toLowerCase())) {
                 splitLine(ll, substrings, result);
-                return ACCEPTED;
+                return ParseResult.ACCEPTED;
             }
-        return UNKNOWN;
+        return ParseResult.UNKNOWN;
     }
 
     /**
@@ -205,22 +201,22 @@ abstract public class HeaderParser
     {
         DataArray dataArr = null;
         Vector<String[]> res = new Vector<>();
-        int result = processLine(line, new String[]{"comp", "cmp"}, new String[]{"file", "cell"}, res);
-        if (result == ERROR) {
+        ParseResult result = processLine(line, new String[]{"comp", "cmp"}, new String[]{"file", "cell"}, res);
+        if (result == ParseResult.ERROR) {
             outputError("bad keyword in ", fileName, r.getLineNumber(), null);
             errorFlag = true;
             return null;
         }
-        if (result != ACCEPTED)
+        if (result != ParseResult.ACCEPTED)
             return null;
         String name = res.get(0)[1];
         DataArrayType type = DataArrayType.FIELD_DATA_UNKNOWN;
         if (res.get(0).length > 2) {
             parse_type:
-            for (int j = 0; j < COMPONENT_TYPE_START_STRINGS.length; j++)
-                for (String item : COMPONENT_TYPE_START_STRINGS[j])
+            for (DataArrayType allowed : ALLOWED_TYPES)
+                for (String item : allowed.getNameAnalogies())
                     if (res.get(0)[2].startsWith(item)) {
-                        type = DataArrayType.getType(j);
+                        type = allowed;
                         break parse_type;
                     }
         } else {
@@ -267,10 +263,10 @@ abstract public class HeaderParser
                 if (strings[0].startsWith("type") && strings.length > 1) {
                     String val = strings[1].toLowerCase();
                     parse:
-                    for (int j = 0; j < COMPONENT_TYPE_START_STRINGS.length; j++)
-                        for (String item : COMPONENT_TYPE_START_STRINGS[j])
-                            if (val.startsWith(item)) {
-                                type = DataArrayType.getType(j);
+                    for (DataArrayType allowed : ALLOWED_TYPES)
+                        for (String item : allowed.getNameAnalogies())
+                            if (res.get(0)[2].startsWith(item)) {
+                                type = allowed;
                                 break parse;
                             }
                 }
@@ -364,7 +360,7 @@ abstract public class HeaderParser
     {
         TimestepSchema timestep = null;
         Vector<String[]> res = new Vector<String[]>();
-        int result = processLine(line, new String[]{"timestep"}, new String[]{"file", "end"}, res);
+        ParseResult result = processLine(line, new String[]{"timestep"}, new String[]{"file", "end"}, res);
         switch (result) {
             case ACCEPTED:
                 timestep = new TimestepSchema();
@@ -434,7 +430,7 @@ abstract public class HeaderParser
         String entrySeparator = "";
         try {
             Vector<String[]> res = new Vector<String[]>();
-            int result = processLine(line, new String[]{"file"}, new String[]{"end"}, res);
+            ParseResult result = processLine(line, new String[]{"file"}, new String[]{"end"}, res);
             switch (result) {
                 case ACCEPTED:
                     if (res.get(0).length < 3) {
