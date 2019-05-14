@@ -74,7 +74,7 @@ public class Annotations extends VisualizationModule
         @Override
         public void handlePick3D(Pick3DEvent e)
         {
-            if (params.isActivated()) {
+            if (params.isActivated() && e.getEvt().isShiftDown()) {
                 float[] x = e.getPoint(); // x will always be not-null
                 params.add(x, new String[] {String.format("[%.3f%n %.3f%n %.3f]", x[0], x[1], x[2])});
                 ui.updateGUI();
