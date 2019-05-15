@@ -41,6 +41,12 @@ package pl.edu.icm.visnow.lib.basic.utilities.Annotations;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
 import org.apache.log4j.Logger;
+import pl.edu.icm.jlargearrays.FloatLargeArray;
+import pl.edu.icm.jscic.CellArray;
+import pl.edu.icm.jscic.CellSet;
+import pl.edu.icm.jscic.IrregularField;
+import pl.edu.icm.jscic.cells.CellType;
+import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.visnow.engine.core.InputEgg;
 import pl.edu.icm.visnow.engine.core.OutputEgg;
 import pl.edu.icm.visnow.engine.core.ParameterChangeListener;
@@ -50,6 +56,7 @@ import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.pick.Pick3DListener
 import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.pick.PickType;
 import pl.edu.icm.visnow.lib.templates.visualization.modules.VisualizationModule;
 import pl.edu.icm.visnow.lib.types.VNGeometryObject;
+import pl.edu.icm.visnow.lib.types.VNIrregularField;
 import pl.edu.icm.visnow.lib.utils.SwingInstancer;
 
 /**
@@ -89,6 +96,11 @@ public class Annotations extends VisualizationModule
             @Override
             public void parameterChanged(String name) {
                 glyphObj.update(); 
+                if (params.isOutput()) {
+                    startAction();
+                    params.clearOutput();
+                }
+                    
             }
         });
         fontParams.setDecoration(FontParams.Decoration.NONE);
@@ -126,6 +138,32 @@ public class Annotations extends VisualizationModule
     public void onActive()
     {
         glyphObj.update(); 
+        float[] coords = glyphObj.getTextCoords();
+        if (coords == null || coords.length < 3)
+            return;
+        String[][] texts = glyphObj.getTexts();
+        int n = coords.length / 3;
+        IrregularField outField = new IrregularField(n);
+        int[] ind = new int[n];
+        for (int i = 0; i < ind.length; i++)
+            ind[i] = i;
+        CellArray pts = new CellArray(CellType.POINT, ind, null, null);
+        CellSet cs = new CellSet("pts");
+        cs.addCells(pts);
+        outField.addCellSet(cs);
+        outField.setCurrentCoords(new FloatLargeArray(coords));
+        String[] outTexts = new String[n];
+        for (int i = 0; i < texts.length; i++) {
+            StringBuilder str = new StringBuilder();
+            for (int j = 0; j < texts[i].length; j++) {
+                if (j > 0)
+                    str.append(";");
+                str.append(texts[i][j].replaceAll("\n", ";"));
+            }
+            outTexts[i] = str.toString();
+        }
+        outField.addComponent(DataArray.create(outTexts, 1, "texts"));
+        setOutputValue("annotationsField", new VNIrregularField(outField));
     } 
 
     @Override

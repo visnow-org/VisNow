@@ -37,7 +37,6 @@
 package pl.edu.icm.visnow.lib.utils.geometry2D;
 
 import java.util.ArrayList;
-import java.util.Vector;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
 

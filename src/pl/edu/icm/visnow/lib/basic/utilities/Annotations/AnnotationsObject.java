@@ -38,10 +38,8 @@
 //</editor-fold>
 package pl.edu.icm.visnow.lib.basic.utilities.Annotations;
 
-import java.awt.Color;
 import java.util.ArrayList;
 import org.jogamp.java3d.*;
-import pl.edu.icm.visnow.engine.core.Parameters;
 import pl.edu.icm.visnow.geometries.objects.DataMappedGeometryObject;
 import pl.edu.icm.visnow.geometries.objects.generics.OpenBranchGroup;
 import pl.edu.icm.visnow.geometries.parameters.FontParams;
@@ -106,6 +104,14 @@ public class AnnotationsObject extends DataMappedGeometryObject
         }
     }
 
+    public String[][] getTexts() {
+        return glyphs.getTexts();
+    }
+
+    public float[] getTextCoords() {
+        return glyphs.getTextCoords();
+    }
+    
     public void update()
     {
         prepareGlyphs();
