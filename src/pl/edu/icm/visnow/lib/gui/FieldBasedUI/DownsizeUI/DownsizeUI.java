@@ -268,15 +268,21 @@ public class DownsizeUI extends javax.swing.JPanel
 
     private void randomButtonActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_randomButtonActionPerformed
     {//GEN-HEADEREND:event_randomButtonActionPerformed
-        params.setRandom(randomButton.isSelected());
+        setRandom(randomButton.isSelected());
     }//GEN-LAST:event_randomButtonActionPerformed
 
     private void regularButtonActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_regularButtonActionPerformed
     {//GEN-HEADEREND:event_regularButtonActionPerformed
-        params.setRandom(randomButton.isSelected());
-        center.setVisible(!params.isRandom() && params.getDown() != null);
+        setRandom(randomButton.isSelected());
     }//GEN-LAST:event_regularButtonActionPerformed
 
+    private void setRandom(boolean random)
+    {
+        params.setRandom(random);
+        center.setVisible(!random && params.getDown() != null);
+        spinnerPanel.setVisible(!random);
+    }
+    
     public void setParams(DownsizeParams params)
     {
         this.params = params;
