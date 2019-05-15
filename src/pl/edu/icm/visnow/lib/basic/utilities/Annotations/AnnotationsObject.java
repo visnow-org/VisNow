@@ -105,11 +105,11 @@ public class AnnotationsObject extends DataMappedGeometryObject
     }
 
     public String[][] getTexts() {
-        return glyphs.getTexts();
+        return glyphs == null ? null : glyphs.getTexts();
     }
 
     public float[] getTextCoords() {
-        return glyphs.getTextCoords();
+        return glyphs == null ? null : glyphs.getTextCoords();
     }
     
     public void update()

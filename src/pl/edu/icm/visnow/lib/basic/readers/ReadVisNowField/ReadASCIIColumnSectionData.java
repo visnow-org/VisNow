@@ -127,7 +127,7 @@ public class ReadASCIIColumnSectionData
                             ind[l] += vlens[l];
                             break;
                         case FIELD_DATA_STRING:
-                            strArrs[l].set(ind[l], items[ll]);
+                            strArrs[l].set(ind[l], items[ll].replaceAll("_;_", "\n"));
                             ind[l] += vlens[l];
                             break;
                     }

@@ -158,7 +158,7 @@ public class Annotations extends VisualizationModule
             for (int j = 0; j < texts[i].length; j++) {
                 if (j > 0)
                     str.append(";");
-                str.append(texts[i][j].replaceAll("\n", ";"));
+                str.append(texts[i][j].replaceAll("\n", "_;_"));
             }
             outTexts[i] = str.toString();
         }
