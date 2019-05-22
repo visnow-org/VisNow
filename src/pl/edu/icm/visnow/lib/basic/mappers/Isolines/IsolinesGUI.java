@@ -242,6 +242,7 @@ public class IsolinesGUI extends JPanel
         params.setActive(false);
         Field inFld = in.getField();
         estimateQualityBox.setEnabled(inFld instanceof RegularField);
+        bdrCheckBox.setEnabled(inFld instanceof IrregularField);
         if (inFld instanceof RegularField &&
             (((RegularField) inFld).getDims() == null ||
             ((RegularField) inFld).getDims().length != 2))
