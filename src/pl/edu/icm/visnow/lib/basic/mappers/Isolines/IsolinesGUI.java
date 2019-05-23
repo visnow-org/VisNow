@@ -41,6 +41,7 @@ package pl.edu.icm.visnow.lib.basic.mappers.Isolines;
 import javax.swing.JPanel;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
+import pl.edu.icm.jscic.CellSet;
 import pl.edu.icm.jscic.Field;
 import pl.edu.icm.jscic.IrregularField;
 import pl.edu.icm.jscic.RegularField;
@@ -241,21 +242,20 @@ public class IsolinesGUI extends JPanel
     {
         params.setActive(false);
         Field inFld = in.getField();
+        boolean hasCells3D = false;
+        if (inFld instanceof RegularField)
+            hasCells3D = ((RegularField)inFld).getDimNum() == 3;
+        else 
+            hasCells3D = ((IrregularField)inFld).hasCells3D();
         estimateQualityBox.setEnabled(inFld instanceof RegularField);
-        bdrCheckBox.setEnabled(inFld instanceof IrregularField);
+        bdrCheckBox.setEnabled(hasCells3D);
         if (inFld instanceof RegularField &&
             (((RegularField) inFld).getDims() == null ||
-            ((RegularField) inFld).getDims().length != 2))
+            ((RegularField) inFld).getDims().length < 2))
             return;
         if (inField == null || !inField.isDataCompatibleWith(inFld)) {
             inField = inFld;
             isoComponentSelector.setDataSchema(inFld.getSchema());
-            int k = -1;
-            for (int i = 0; i < inField.getNComponents(); i++)
-                if (inField.getComponent(i).isNumeric() && inField.getComponent(i).getVectorLength() == 1) {
-                    k = i;
-                    break;
-                }
             isoComponentSelector.setSelectedIndex(0);
         }
         if (inField instanceof IrregularField) {

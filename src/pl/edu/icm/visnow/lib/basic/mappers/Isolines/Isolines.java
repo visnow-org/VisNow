@@ -62,6 +62,8 @@ import pl.edu.icm.visnow.lib.types.VNIrregularField;
 import pl.edu.icm.visnow.lib.utils.SwingInstancer;
 import pl.edu.icm.visnow.lib.utils.geometry2D.GeometryObject2D;
 import pl.edu.icm.jscic.utils.RegularFieldNeighbors;
+import pl.edu.icm.visnow.lib.utils.field.MergeIrregularField;
+import pl.edu.icm.visnow.lib.utils.field.SliceRegularField;
 import pl.edu.icm.visnow.lib.utils.geometry2D.GeometryObject2DStruct;
 import pl.edu.icm.visnow.lib.utils.isolines.RegularFieldIsolines;
 
@@ -322,11 +324,36 @@ public class Isolines extends OutFieldVisualizationModule
             if (da.getPreferredMaxValue() < da.getPreferredMinValue() + 1e-6f) {
                 return;
             }
-            if (inField instanceof RegularField) 
-//                update((RegularField) inField);
-                outIrregularField = RegularFieldIsolines.create((RegularField)inField, params);
+            if (inField instanceof RegularField) {
+                if (((RegularField)inField).getDimNum() == 2)
+                    outIrregularField = RegularFieldIsolines.create((RegularField)inField, params);
+                else if (params.drawOnBoundary()) {
+                    RegularField in = (RegularField)inField;
+                    int[] dims = in.getDims();
+                    outIrregularField =               RegularFieldIsolines.create(SliceRegularField.sliceField(in, 0, 0, false), params);
+                    outIrregularField =  
+                            MergeIrregularField.merge(outIrregularField, 
+                                                      RegularFieldIsolines.create(SliceRegularField.sliceField(in, 0, dims[0] - 1, false), params), 
+                                                      1, false);
+                    outIrregularField =  
+                            MergeIrregularField.merge(outIrregularField, 
+                                                      RegularFieldIsolines.create(SliceRegularField.sliceField(in, 1, 0, false), params), 
+                                                      2, false);
+                    outIrregularField =  
+                            MergeIrregularField.merge(outIrregularField, 
+                                                      RegularFieldIsolines.create(SliceRegularField.sliceField(in, 1, dims[1] - 1, false), params), 
+                                                      3, false);
+                    outIrregularField =  
+                            MergeIrregularField.merge(outIrregularField, 
+                                                      RegularFieldIsolines.create(SliceRegularField.sliceField(in, 2, 0, false), params), 
+                                                      4, false);
+                    outIrregularField =  
+                            MergeIrregularField.merge(outIrregularField, 
+                                                      RegularFieldIsolines.create(SliceRegularField.sliceField(in, 2, dims[2] - 1, false), params), 
+                                                      5, false);
+                }
+            }
             else {
-//                update((IrregularField) inField);
                 outIrregularField = IrregularFieldIsolines.create((IrregularField)inField, params);
             }
             
@@ -367,7 +394,6 @@ public class Isolines extends OutFieldVisualizationModule
     @Override
     public void onActive()
     {
-
         if (getInputFirstValue("inField") == null ||
                 ((VNField) getInputFirstValue("inField")).getField() == null) {
             inField = null;
