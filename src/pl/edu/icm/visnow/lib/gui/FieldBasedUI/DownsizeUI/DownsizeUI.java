@@ -258,6 +258,7 @@ public class DownsizeUI extends javax.swing.JPanel
         if (down != null)
             Arrays.fill(down, 1);
         updateSpinners();
+        params.fireStateChanged();     
     }//GEN-LAST:event_noDownButtonActionPerformed
 
     private void preferredNodeNumberSliderUserChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_preferredNodeNumberSliderUserChangeAction
