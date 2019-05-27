@@ -247,7 +247,7 @@ public class IsolinesGUI extends JPanel
             hasCells3D = ((RegularField)inFld).getDimNum() == 3;
         else 
             hasCells3D = ((IrregularField)inFld).hasCells3D();
-        estimateQualityBox.setEnabled(inFld instanceof RegularField);
+        estimateQualityBox.setEnabled(inFld instanceof RegularField && ((RegularField)inFld).getDimNum() == 2);
         bdrCheckBox.setEnabled(hasCells3D);
         if (inFld instanceof RegularField &&
             (((RegularField) inFld).getDims() == null ||

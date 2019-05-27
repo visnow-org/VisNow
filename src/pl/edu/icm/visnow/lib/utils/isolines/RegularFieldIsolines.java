@@ -278,6 +278,8 @@ public class RegularFieldIsolines
                 for (int i = 0; i < part.lastNodes[iThreshold]; i++, lNode++) 
                     outNodes[lNode] = part.newNodes[iThreshold].get(i);
             }
+        if (nOutNodes < 2)
+            return null;
         IrregularField outField = new IrregularField(nOutNodes);
         int nInterpolable = inField.getNComponents();
         if (inField.hasCoords())
