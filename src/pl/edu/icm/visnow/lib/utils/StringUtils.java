@@ -39,6 +39,7 @@ package pl.edu.icm.visnow.lib.utils;
 import java.io.File;
 import java.util.Arrays;
 import java.util.Comparator;
+import java.util.Vector;
 
 /**
  *
@@ -199,8 +200,67 @@ public class StringUtils
         }
         return null;
     }
+    
 
+    /**
+     * finds all quote enclosed substrings in processedLine and replaces each such
+     * substring by __n, where n is its number
+     * <p>
+     * @param processedLine - line to be processed
+     * @param substrings      vector of quoted substrings found in the processed string
+     * <p>
+     * @return processedLine after substitution
+     */
+    public static String findSubstrings(String processedLine, Vector<String> substrings)
+    {
+        String[] stringsInLine = processedLine.split("\"");
+        substrings.clear();
+        if (stringsInLine.length >= 2) {
+            for (int i = 1; i < stringsInLine.length; i += 2) {
+                substrings.add(stringsInLine[i]);
+                processedLine = processedLine.replaceFirst("\"[^\"]*\"", "__" + (i / 2));
+            }
+        }
+        return processedLine;
+    }
+    
     private StringUtils()
     {
+        
+    }
+    
+    public static final void main(String[] args)
+    {
+        String[] src = {"public static final String[] findBlock(String[] src, int start){"
+                , "        if (src.length - start <2)"
+                , "            return null;"
+                , "        int depth = 0;"
+                , "        for (int i = start + 1, j = 0; i < src.length; i++, j++) {"
+                , "            String s = src[i];"
+                , "            if (s.contains(x))"
+                , "                depth += 1;"
+                , "            else if (s.contains(y)) {"
+                , "                depth -= 1;"
+                , "                    if (j == 0)"
+                , "                        return null;"
+                , "                    String[] block = new String[j];"
+                , "                    System.arraycopy(src, start + 1, block, 0, j);"
+                , "                    return block;"
+                , "                }"
+                , "            }"
+                , "        }"
+                , "       return null;"};
+        String[] res = findBlock(src,0);
+        for (int i = 0; i < res.length; i++) 
+            System.out.println(res[i ]);
+        System.out.println("");
+        res = findBlock(src,4);
+        for (int i = 0; i < res.length; i++) 
+            System.out.println(res[i ]);
+        String s = "test \"aa bb cc dd\" and \"foo bar\"";
+        Vector<String> f = new Vector<>();
+        System.out.println(findSubstrings(s, f));
+        for (String string : f) 
+            System.out.println(string);
     }
 }

@@ -64,6 +64,7 @@ public class DownsizeParams
     protected int[] maxDown = {100, 100, 100};
     
     protected long nNodes;
+    protected int nDims = 3;
     protected int downFactor = 100;
     protected int minDownFactor = 1;
     protected int maxDownFactor = 1000;
@@ -76,9 +77,9 @@ public class DownsizeParams
 
     public DownsizeParams(long minSize, long  maxSize, long preferredSize, boolean random, boolean centered)
     {
-        this.preferredSize = preferredSize;
         this.minSize = minSize;
         this.maxSize = maxSize;
+        this.preferredSize = preferredSize;
         this.random = random;
         this.centered = centered;
     }
@@ -107,14 +108,6 @@ public class DownsizeParams
     public void setUI(DownsizeUI ui)
     {
         this.ui = ui;
-        ui.addChangeListener(new ChangeListener()
-        {
-            @Override
-            public void stateChanged(ChangeEvent e)
-            {
-                fireStateChanged();
-            }
-        });
     }
 
     public void setPolicy(int policy)
@@ -134,6 +127,10 @@ public class DownsizeParams
     
     public void setFieldData(long nNodes, int[] dims)
     {
+        if (dims != null)
+            nDims =dims.length;
+        else
+            nDims = -1;
         this.nNodes = nNodes;
             setDefaultDownsize();
         this.dims = dims;
@@ -167,6 +164,23 @@ public class DownsizeParams
         if (ui != null)
             ui.updateFromParams();
         fireStateChanged();
+    }
+    
+    protected void setDown(long size) {
+        if (size < minSize || size > maxSize)
+            return;
+        down = new int[dims.length];
+        nNodes = 1;
+        for (int dim : dims) 
+            nNodes *= dim;
+        double df = Math.pow(nNodes / (double)size, 1./dims.length);
+        for (int i = 0; i < dims.length; i++) 
+            down[i] = (int)Math.max(Math.min(df, dims[i] / 3), 1);
+        downFactor = 1;
+        for (int d : down) 
+            downFactor *= d;
+        if (ui != null)
+            ui.updateSpinners();
     }
     
     protected void setDefaultDown(int[] dims) {
@@ -206,6 +220,11 @@ public class DownsizeParams
     public boolean isRegularAvailable()
     {
         return regularAvailable;
+    }
+
+    public int getnDims()
+    {
+        return nDims;
     }
     
     public int[] getDown()
@@ -248,6 +267,9 @@ public class DownsizeParams
     public void setPreferredSize(long preferredSize)
     {
         this.preferredSize = preferredSize;
+        if (dims != null)
+            setDown(preferredSize);
+        fireStateChanged();
     }
 
     public void setSizes(long minSize, long maxSize, long preferredSize)
@@ -255,6 +277,9 @@ public class DownsizeParams
         this.minSize = minSize;
         this.maxSize = maxSize;
         this.preferredSize = preferredSize;
+        if (dims != null)
+            setDown(preferredSize);
+        fireStateChanged();
     }
 
     public int getDownFactor()

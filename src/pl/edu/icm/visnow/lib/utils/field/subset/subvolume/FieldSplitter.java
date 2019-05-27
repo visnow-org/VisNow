@@ -98,66 +98,6 @@ public class FieldSplitter
         }
     }
 
-    public static class NewNode
-    {
-        final int p0, p1;
-        private int index;
-        final float ratio;
-
-    /**
-     * Creates a newNode on an existing cell edge
-     * @param index current index in a new field
-     * @param p0    
-     * @param p1    edge vertices (will be stored in increasing order)
-     * @param ratio relative position - newNode = ratio * p0 + (1 - ratio) * p1
-     */
-        public NewNode(int index, int p0, int p1, float ratio)
-        {
-            this.index = index;
-            if (p0 < p1){
-                this.p0 = p0;
-                this.p1 = p1;
-                this.ratio = Math.min(.99f, Math.max(.01f, ratio));
-            } else {
-                this.p0 = p1;
-                this.p1 = p0;
-                this.ratio = 1 - Math.min(.99f, Math.max(.01f, ratio));
-            }
-        }
-
-        public int getIndex()
-        {
-            return index;
-        }
-
-        public void setIndex(int index)
-        {
-            this.index = index;
-        }
-
-
-    /**
-     * creates a long hash by interleaving bits of p0 and p1
-     * @return  hash
-     */
-        public long getHash()
-        {
-            long q0 = p0;
-            long q1 = p1;
-            q0 = ((q0 << 16) | q0) & 0x0000ffff0000ffffL;
-            q1 = ((q1 << 16) | q1) & 0x0000ffff0000ffffL;
-            q0 = ((q0 <<  8) | q0) & 0x00ff00ff00ff00ffL;
-            q1 = ((q1 <<  8) | q1) & 0x00ff00ff00ff00ffL;
-            q0 = ((q0 <<  4) | q0) & 0x0f0f0f0f0f0f0f0fL;
-            q1 = ((q1 <<  4) | q1) & 0x0f0f0f0f0f0f0f0fL;
-            q0 = ((q0 <<  2) | q0) & 0x3333333333333333L;
-            q1 = ((q1 <<  2) | q1) & 0x3333333333333333L;
-            q0 = ((q0 <<  1) | q0) & 0x5555555555555555L;
-            q1 = ((q1 <<  1) | q1) & 0x5555555555555555L;
-            return q0 << 1 | q1;
-        }
-    }
-
     public static class NewCell
     {
         final CellType type;
@@ -237,8 +177,8 @@ public class FieldSplitter
             if (retainedNodeIndices[i] >= 0) 
                 LargeArrayUtils.arraycopy(coords, 3 * i, outCoords, 3 * retainedNodeIndices[i], 3);
         for (NewNode node : newNodes.values()) {
-            int k0 = node.p0;
-            int k1 = node.p1;
+            long k0 = node.p0;
+            long k1 = node.p1;
             int k = 3 * node.getIndex();
             float r = node.ratio;
             for (int j = 0; j < 3; j++, k++)
@@ -296,8 +236,8 @@ public class FieldSplitter
                     if (retainedNodeIndices[i] >= 0) 
                         LargeArrayUtils.arraycopy(inTD, veclen * i, outTD, veclen * retainedNodeIndices[i], veclen);
                 for (NewNode node : newNodes.values()) {
-                    int k0 = veclen * node.p0;
-                    int k1 = veclen * node.p1;
+                    long k0 = veclen * node.p0;
+                    long k1 = veclen * node.p1;
                     int k = veclen * node.getIndex();
                     float r = node.ratio;
                     for (int j = 0; j < veclen; j++, k++)
