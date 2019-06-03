@@ -107,14 +107,6 @@ public class SubsetParams extends Parameters
     public void setUI(SubsetUI ui)
     {
         this.ui = ui;
-        ui.addChangeListener(new ChangeListener()
-        {
-            @Override
-            public void stateChanged(ChangeEvent e)
-            {
-                fireStateChanged();
-            }
-        });
     }
 
     public void setPolicy(int policy)
@@ -137,6 +129,7 @@ public class SubsetParams extends Parameters
         
         this.nNodes = nNodes;
         this.dims = dims;
+        regularAvailable = (dims != null);
         if (ui != null)
             ui.updateFromParams();
     }
@@ -154,8 +147,6 @@ public class SubsetParams extends Parameters
     public void setDown(int[] down)
     {
         setValue(DOWN, down);
-        if (ui != null)
-            ui.updateFromParams();
         fireParameterChanged(DOWN);
     }
 
@@ -204,8 +195,12 @@ public class SubsetParams extends Parameters
 
                 subSize = 1;
                 for (int i = 0; i < down.length; i++) {
-                    down[i] = d;
-                    subSize *= Math.max(2, dims[i] / d);
+                    int nd = dims[i] / d;
+                    if (nd < 2)
+                        down[i] = 1;
+                    else
+                        down[i] = d;
+                    subSize *= Math.max(2, dims[i] / down[i]);
                 }
             }
             parameterActive = false;

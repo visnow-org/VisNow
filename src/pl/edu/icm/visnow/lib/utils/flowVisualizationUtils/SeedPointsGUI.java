@@ -433,10 +433,10 @@ public class SeedPointsGUI extends javax.swing.JPanel
                 if (seedFieldType < 0 )
                     cl.show(selectorPanel, "point probe card");
                 else {
-                    seedParams.setSeedPointsType(POINT);
                     indexSubsetParams.setType(IndexSliceParams.Type.POINT, false);
                     cl.show(selectorPanel, "index subset panel");
                 }
+                seedParams.setSeedPointsType(POINT);
             }
             if (lineButton.isSelected() && lineButton.isEnabled()) {
                 cl.show(selectorPanel, "index subset panel");

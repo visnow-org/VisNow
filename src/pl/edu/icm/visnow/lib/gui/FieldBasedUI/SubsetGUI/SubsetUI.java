@@ -39,10 +39,6 @@
 
 package pl.edu.icm.visnow.lib.gui.FieldBasedUI.SubsetGUI;
 
-import java.util.ArrayList;
-import javax.swing.event.ChangeEvent;
-import javax.swing.event.ChangeListener;
-
 /**
  *
  * @author Krzysztof S. Nowinski, University of Warsaw, ICM
@@ -166,8 +162,6 @@ public class SubsetUI extends javax.swing.JPanel
         preferredSizeSlider.setAll(params.getMinSize(), 
                                    params.getMaxSize(), 
                                    params.getPreferredSize());
-        regularButton.setSelected(params.isRegularAvailable());
-        randomButton.setSelected(!params.isRegularAvailable());
     }
     
     public void showRegularDownsizeWidgets(boolean show)
@@ -175,44 +169,6 @@ public class SubsetUI extends javax.swing.JPanel
         regularButton.setVisible(show);
         centerBox.setVisible(show);
         centerBox.setEnabled(regularButton.isSelected());
-    }
-    /**
-     * Utility field holding list of ChangeListeners.
-     */
-    private transient ArrayList<ChangeListener> changeListenerList = new ArrayList<>();
-
-    /**
-     * Registers ChangeListener to receive events.
-     *
-     * @param listener The listener to register.
-     */
-    public synchronized void addChangeListener(ChangeListener listener)
-    {
-        changeListenerList.add(listener);
-    }
-
-    /**
-     * Removes ChangeListener from the list of listeners.
-     *
-     * @param listener The listener to remove.
-     */
-    public synchronized void removeChangeListener(ChangeListener listener)
-    {
-        changeListenerList.remove(listener);
-    }
-
-    /**
-     * Notifies all registered listeners about the event.
-     *
-     * @param object Parameter #1 of the <CODE>ChangeEvent<CODE> constructor.
-     */
-    private void fireStateChanged()
-    {
-        if (active) {
-            ChangeEvent e = new ChangeEvent(this);
-            for (ChangeListener listener : changeListenerList)
-                listener.stateChanged(e);
-        }
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
