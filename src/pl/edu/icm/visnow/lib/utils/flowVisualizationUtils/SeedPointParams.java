@@ -44,11 +44,13 @@ package pl.edu.icm.visnow.lib.utils.flowVisualizationUtils;
 import pl.edu.icm.jscic.Field;
 import pl.edu.icm.jscic.IrregularField;
 import pl.edu.icm.jscic.RegularField;
+import pl.edu.icm.visnow.engine.core.ParameterChangeListener;
 import pl.edu.icm.visnow.engine.core.ParameterEgg;
 import pl.edu.icm.visnow.engine.core.ParameterType;
 import pl.edu.icm.visnow.engine.core.Parameters;
 import pl.edu.icm.visnow.lib.gui.FieldBasedUI.IndexSliceUI.IndexSliceParams;
 import pl.edu.icm.visnow.lib.gui.FieldBasedUI.SubsetGUI.SubsetParams;
+import pl.edu.icm.visnow.lib.utils.field.subset.FieldSample;
 
 /**
  *
@@ -91,7 +93,7 @@ public class SeedPointParams extends Parameters
     protected int[] auxDims;
     protected int[] selDims;
     protected int[] rawSeedDims;
-    protected long inputNNodes, auxNNodes, selNNodes, rawSeedNNodes;
+    protected long inputNNodes, auxNNodes, selNNodes, rawSeedNNodes = -1;
     protected Field seedField = null;
     protected IndexSliceParams indexSliceParams = new IndexSliceParams();
     protected SubsetParams subsetParams = new SubsetParams(1, 10000, 100, true);
@@ -118,6 +120,14 @@ public class SeedPointParams extends Parameters
     {
         super(eggs);
         setValue(COORDS, new float[]{0, 0, 0});
+        subsetParams.addParameterChangelistener(new ParameterChangeListener()
+        {
+            @Override
+            public void parameterChanged(String name)
+            {
+                fireStateChanged();
+            }
+        });
     }
     
     private void updateCrdsParams()
@@ -442,8 +452,10 @@ public class SeedPointParams extends Parameters
     public void setPreferredSizes(int min, int max, int val)
     {
         boolean oldActive = active;
+        active = false;
         subsetParams.setSizes(min, max, val);
-        initDownsize();
+        if (rawSeedNNodes > 1)
+            initDownsize();
         active = oldActive;
     }
     

@@ -89,23 +89,37 @@ public class FieldSubset
                     mask.setBoolean(i, r <= r2);
                 }
                 break;
-            case BOX:
             case RECTANGLE:
                 float[] rU = geometryParams.getuRange();
                 float[] rV = geometryParams.getvRange();
-                float[] rW = geometryParams.getwRange();
                 float[] u = geometryParams.getU();
                 float[] v = geometryParams.getV();
-                float[] w = geometryParams.getW();
+                for (long i = 0; i < mask.length(); i++) {
+                    float ru = 0, rv = 0, rw = 0;
+                    for (int j = 0; j < 2; j++) {
+                        float f = fieldCoords.getFloat(3 * i + j) - center[j];
+                        ru += f * u[j];
+                        rv += f * v[j];
+                    }
+                    mask.setBoolean(i, rU[0] < ru && ru < rU[1] && rV[0] < rv && rv < rV[1]);
+                }
+                break;
+            case BOX:
+                float[] rX = geometryParams.getuRange();
+                float[] rY = geometryParams.getvRange();
+                float[] rZ = geometryParams.getwRange();
+                float[] x = geometryParams.getU();
+                float[] y = geometryParams.getV();
+                float[] z = geometryParams.getW();
                 for (long i = 0; i < mask.length(); i++) {
                     float ru = 0, rv = 0, rw = 0;
                     for (int j = 0; j < 3; j++) {
                         float f = fieldCoords.getFloat(3 * i + j) - center[j];
-                        ru += f * u[j];
-                        rv += f * v[j];
-                        rw += f * w[j];
+                        ru += f * x[j];
+                        rv += f * y[j];
+                        rw += f * z[j];
                     }
-                    mask.setBoolean(i, rU[0] < ru && ru < rU[1] && rV[0] < rv && rv < rV[1] && rW[0] < rw && rw < rW[1]);
+                    mask.setBoolean(i, rX[0] < ru && ru < rX[1] && rY[0] < rv && rv < rY[1] && rZ[0] < rw && rw < rZ[1]);
                 }
                 break;
         }
@@ -209,7 +223,6 @@ public class FieldSubset
                 }
                 break;
             case BOX:
-            case RECTANGLE:
                 float[] u = geometryParams.getU();
                 float[] v = geometryParams.getV();
                 float[] w = geometryParams.getW();
@@ -282,6 +295,76 @@ public class FieldSubset
                         mask.setBoolean(m, rU[0] < ru && ru < rU[1] && 
                                            rV[0] < rv && rv < rV[1] && 
                                            rW[0] < rw && rw < rW[1]);
+                        for (int l = 0; l < 3; l++)
+                            p0[l] += affine[0][l];
+                    }
+                    break;
+                }
+            case RECTANGLE:
+                u = geometryParams.getU();
+                v = geometryParams.getV();
+                rU = geometryParams.getuRange();
+                rV = geometryParams.getvRange();
+                for (int l = 0; l < 3; l++)
+                    p2[l] = affine[3][l] - center[l];
+                switch (dims.length) {
+                case 3:
+                    for (int i = 0, m = 0; i < dims[2]; i++) {
+                        float[] p1 = new float[3];
+                        System.arraycopy(p2, 0, p1, 0, 3);
+                        for (int j = 0; j < dims[1]; j++) {
+                            float[] p0 = new float[3];
+                            System.arraycopy(p1, 0, p0, 0, 3);
+                            for (int k = 0; k < dims[0]; k++, m++) {
+                                float ru = 0, rv = 0, rw = 0;
+                                for (int l = 0; l < 3; l++) {
+                                    ru += p0[l] * u[l];
+                                    rv += p0[l] * v[l];
+                                }
+                                mask.setBoolean(m, rU[0] < ru && ru < rU[1] && 
+                                                   rV[0] < rv && rv < rV[1]);
+                                for (int l = 0; l < 3; l++)
+                                    p0[l] += affine[0][l];
+                            }
+                            for (int l = 0; l < 3; l++)
+                                p1[l] += affine[1][l];
+                        }
+                        for (int l = 0; l < 3; l++)
+                            p2[l] += affine[2][l];
+                    }
+                    break;
+                case 2:
+                    float[] p1 = new float[3];
+                    System.arraycopy(p2, 0, p1, 0, 3);
+                    for (int j = 0, m = 0; j < dims[1]; j++) {
+                        float[] p0 = new float[3];
+                        System.arraycopy(p1, 0, p0, 0, 3);
+                        for (int k = 0; k < dims[0]; k++, m++) {
+                            float ru = 0, rv = 0, rw = 0;
+                            for (int l = 0; l < 3; l++) {
+                                ru += p0[l] * u[l];
+                                rv += p0[l] * v[l];
+                            }
+                            mask.setBoolean(m, rU[0] < ru && ru < rU[1] && 
+                                               rV[0] < rv && rv < rV[1]);
+                            for (int l = 0; l < 3; l++)
+                                p0[l] += affine[0][l];
+                        }
+                        for (int l = 0; l < 3; l++)
+                            p1[l] += affine[1][l];
+                    }
+                    break;
+                case 1:
+                    float[] p0 = new float[3];
+                    System.arraycopy(p2, 0, p0, 0, 3);
+                    for (int k = 0, m = 0; k < dims[0]; k++, m++) {
+                        float ru = 0, rv = 0, rw = 0;
+                        for (int l = 0; l < 3; l++) {
+                            ru += p0[l] * u[l];
+                            rv += p0[l] * v[l];
+                        }
+                        mask.setBoolean(m, rU[0] < ru && ru < rU[1] && 
+                                           rV[0] < rv && rv < rV[1]);
                         for (int l = 0; l < 3; l++)
                             p0[l] += affine[0][l];
                     }

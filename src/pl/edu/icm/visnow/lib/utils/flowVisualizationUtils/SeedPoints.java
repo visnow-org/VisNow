@@ -168,7 +168,6 @@ public class SeedPoints
             {
                 if (unsampledSeedField == null)
                     updateSelection();
-                
                 if (params.getSelectionType() != POINT) {
                     if (subsetParams.isRandom() || unsampledSeedField instanceof IrregularField)
                         seedField = FieldSample.randomSample(unsampledSeedField, subsetParams.getSubsetSize(), true);
@@ -216,8 +215,10 @@ public class SeedPoints
                         indexGlyphVisible = false;
                     }
                     if (indexSliceParams.isEssentialChange()) {
-                        if (params.getSelectionType() != POINT)
+                        if (params.getSelectionType() != POINT) {
+                            subsetParams.setFieldData(nNodes, regularUnsampledSeedField.getDims());
                             sampleSeedField();
+                        }
                         else
                             fireStateChanged();
                     }
@@ -239,6 +240,7 @@ public class SeedPoints
                         if (component.getName().equals(INDEX_COORDS))
                             unsampledSeedField.addComponent(component.cloneShallow());
                     nNodes = unsampledSeedField.getNNodes();
+                    subsetParams.setFieldData(nNodes, regularUnsampledSeedField.getDims());
                     sampleSeedField();
                 }
             }
@@ -453,6 +455,7 @@ public class SeedPoints
         unsampledSeedField.removeComponents();
         unsampledSeedField.addComponent(indexCoords);
         nNodes = unsampledSeedField.getNNodes();
+        subsetParams.setFieldData(nNodes, regularUnsampledSeedField.getDims());
     }
     
     private void updateIrregularSelection()
@@ -480,6 +483,7 @@ public class SeedPoints
             if (component.getName().equals(INDEX_COORDS))
                 unsampledSeedField.addComponent(component.cloneShallow());
         nNodes = unsampledSeedField.getNNodes();
+        subsetParams.setFieldData(nNodes, null);
     }
     
     private void sampleSeedField()
@@ -497,7 +501,7 @@ public class SeedPoints
                 up[0]  = indexSliceParams.getUp()[indexSliceParams.getAxis()];
                 break;
             case PLANE_SLICE:
-                for (int i = 0, j = 0; i < dim; i++) 
+                for (int i = 0, j = 0; i < 3; i++) 
                     if (i != indexSliceParams.getAxis()) {
                         low[j] = indexSliceParams.getLow()[i];
                         up[j]  = indexSliceParams.getUp()[i];
@@ -578,9 +582,15 @@ public class SeedPoints
     
     private void prepareSampling()
     {
-        subsetParams.setFieldData(nNodes, 
-                                  unsampledSeedField instanceof RegularField ? unsampledSeedDims : null);
-        gui.getSubsetUI().showRegularDownsizeWidgets(unsampledSeedField instanceof RegularField);
+        if (unsampledSeedField instanceof RegularField) {
+            unsampledSeedDims = ((RegularField)unsampledSeedField).getDims();
+            gui.getSubsetUI().showRegularDownsizeWidgets(true);
+        }
+        else {
+            unsampledSeedDims = null;
+            gui.getSubsetUI().showRegularDownsizeWidgets(false);
+        }
+        subsetParams.setFieldData(nNodes,unsampledSeedDims);
     }
     
     /**

@@ -827,6 +827,8 @@ public class CellSetGeometry extends OpenBranchGroup
         dataContainer = dataMappingParams.getDataContainer();
         if (colors == null || colors.length != 4 * dataContainer.getNElements())
             colors = new byte[4 * (int) dataContainer.getNElements()];
+        if (material == null) 
+            material = new OpenMaterial();
         material.setAmbientColor(dataMappingParams.getDefaultColor());
         material.setDiffuseColor(dataMappingParams.getDefaultColor());
         material.setSpecularColor(dataMappingParams.getDefaultColor());
@@ -890,7 +892,8 @@ public class CellSetGeometry extends OpenBranchGroup
     protected void updateFixedColor()
     {
         appearance.getColoringAttributes().setColor(dataMappingParams.getDefaultColor());
-
+        if (material == null) 
+            material = new OpenMaterial();
         material.setDiffuseColor(dataMappingParams.getDefaultColor());
         material.setAmbientColor(dataMappingParams.getDefaultColor());
         material.setEmissiveColor(dataMappingParams.getDefaultColor());
@@ -1052,9 +1055,8 @@ public class CellSetGeometry extends OpenBranchGroup
                 pointShape.removeAllGeometries();
             if (frameShape.numGeometries() > 0)
                 frameShape.removeAllGeometries();
-            if (material == null) {
+            if (material == null) 
                 material = new OpenMaterial();
-            }
             material.setAmbientColor(dataMappingParams.getDefaultColor());
             material.setDiffuseColor(dataMappingParams.getDefaultColor());
             material.setSpecularColor(dataMappingParams.getDefaultColor());
@@ -1062,6 +1064,8 @@ public class CellSetGeometry extends OpenBranchGroup
             lineAppearance.getColoringAttributes().setColor(dataMappingParams.getDefaultColor());
 
             if (renderingParams.getShadingMode() == RenderingParams.BACKGROUND) {
+            if (material == null) 
+                material = new OpenMaterial();
                 appearance.getColoringAttributes().setColor(bgrColor);
                 material.setDiffuseColor(bgrColor);
                 material.setAmbientColor(bgrColor);
@@ -1307,6 +1311,8 @@ public class CellSetGeometry extends OpenBranchGroup
                 renderingParams.setDiffuseColor(bgrColor);
                 if (appearance != null && appearance.getColoringAttributes() != null)
                     appearance.getColoringAttributes().setColor(bgrColor);
+            if (material == null) 
+                material = new OpenMaterial();
                 material.setAmbientColor(bgrColor);
                 material.setDiffuseColor(bgrColor);
                 material.setEmissiveColor(bgrColor);

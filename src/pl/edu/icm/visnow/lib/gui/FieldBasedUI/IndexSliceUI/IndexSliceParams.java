@@ -116,6 +116,7 @@ public class IndexSliceParams
                 Arrays.fill(fixed, true);
                 break;
             case WHOLE:
+            case UNDEFINED:
                 Arrays.fill(fixed, false);
                 break;
             case LINE:
@@ -187,15 +188,14 @@ public class IndexSliceParams
         if (axis < 0 || axis >= nDims)
             return;
         switch (type) {
-            case LINE:
-                Arrays.fill(fixed, true);
-                fixed[axis] = false;
-                break;
-            case PLANE:
-                Arrays.fill(fixed, false);
-                fixed[axis] = true;
-                break;
-            default:
+        case LINE:
+            Arrays.fill(fixed, true);
+            fixed[axis] = false;
+            break;
+        case PLANE:
+            Arrays.fill(fixed, false);
+            fixed[axis] = true;
+            break;
         }
         essentialChange = true;
         glyphVisible = true; 

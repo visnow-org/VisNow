@@ -46,7 +46,6 @@ package pl.edu.icm.visnow.lib.gui.FieldBasedUI.SubsetGUI;
 public class SubsetUI extends javax.swing.JPanel
 {
     private SubsetParams params = null;
-    private boolean active = true;
     /**
      * Creates new form DownsizeUI
      */
@@ -72,6 +71,9 @@ public class SubsetUI extends javax.swing.JPanel
         centerBox = new javax.swing.JCheckBox();
 
         setBorder(javax.swing.BorderFactory.createTitledBorder("preferred subset size"));
+        setInheritsPopupMenu(true);
+        setMinimumSize(new java.awt.Dimension(268, 105));
+        setPreferredSize(new java.awt.Dimension(268, 105));
         setLayout(new java.awt.GridBagLayout());
 
         preferredSizeSlider.setFieldType(pl.edu.icm.visnow.gui.components.NumericTextField.FieldType.INT);
@@ -139,13 +141,13 @@ public class SubsetUI extends javax.swing.JPanel
     }//GEN-LAST:event_centerBoxActionPerformed
 
     private void regularButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_regularButtonActionPerformed
+        centerBox.setEnabled(regularButton.isSelected());                                            
         params.setRandom(!regularButton.isSelected());
-        centerBox.setEnabled(regularButton.isSelected());
     }//GEN-LAST:event_regularButtonActionPerformed
 
     private void randomButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_randomButtonActionPerformed
-        params.setRandom(randomButton.isSelected());
         centerBox.setEnabled(!randomButton.isSelected());
+        params.setRandom(randomButton.isSelected());
     }//GEN-LAST:event_randomButtonActionPerformed
 
     public void setParams(SubsetParams params)
@@ -158,7 +160,6 @@ public class SubsetUI extends javax.swing.JPanel
     {
         if (params == null)
             return;
-        active = false;
         preferredSizeSlider.setAll(params.getMinSize(), 
                                    params.getMaxSize(), 
                                    params.getPreferredSize());

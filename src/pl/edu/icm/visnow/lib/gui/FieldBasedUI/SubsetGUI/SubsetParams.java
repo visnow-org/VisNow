@@ -40,11 +40,10 @@
 package pl.edu.icm.visnow.lib.gui.FieldBasedUI.SubsetGUI;
 
 import java.util.Arrays;
-import javax.swing.event.ChangeEvent;
-import javax.swing.event.ChangeListener;
 import pl.edu.icm.visnow.engine.core.ParameterEgg;
 import pl.edu.icm.visnow.engine.core.ParameterType;
 import pl.edu.icm.visnow.engine.core.Parameters;
+import pl.edu.icm.visnow.lib.utils.VisNowCallTrace;
 
 /**
  *
@@ -126,12 +125,42 @@ public class SubsetParams extends Parameters
     
     public void setFieldData(long nNodes, int[] dims)
     {
-        
+        if (nNodes == this.nNodes && Arrays.equals(dims, this.dims))
+            return;
         this.nNodes = nNodes;
         this.dims = dims;
         regularAvailable = (dims != null);
+        setValue(SUBSET_SIZE, computeDown(getSubsetSize()));
         if (ui != null)
             ui.updateFromParams();
+    }
+    
+    private int computeDown(int subSize)
+    {
+        if (dims != null) {
+            long n = 1;
+            int[] down = new int[dims.length];
+            Arrays.fill(down, 1);
+            for (int dim : dims)
+                n *= dim;
+            if (subSize < n / 2) {
+                int d = (int)(Math.pow(n / (double)subSize, 1./dims.length) + .5);
+
+                subSize = 1;
+                for (int i = 0; i < down.length; i++) {
+                    int nd = dims[i] / d;
+                    if (nd < 2)
+                        down[i] = 1;
+                    else
+                        down[i] = d;
+                    subSize *= Math.max(2, dims[i] / down[i]);
+                }
+            }
+            parameterActive = false;
+            setDown(down);
+            parameterActive = true;
+        }
+        return subSize;
     }
     
     public boolean isRegularAvailable()
@@ -183,31 +212,7 @@ public class SubsetParams extends Parameters
     }
     public void setSubsetSize(int subsetSize)
     {
-        int subSize = subsetSize;
-        if (dims != null) {
-            long n = 1;
-            int[] down = new int[dims.length];
-            Arrays.fill(down, 1);
-            for (int dim : dims)
-                n *= dim;
-            if (subsetSize < n / 2) {
-                int d = (int)(Math.pow(n / (double)subsetSize, 1./dims.length) + .5);
-
-                subSize = 1;
-                for (int i = 0; i < down.length; i++) {
-                    int nd = dims[i] / d;
-                    if (nd < 2)
-                        down[i] = 1;
-                    else
-                        down[i] = d;
-                    subSize *= Math.max(2, dims[i] / down[i]);
-                }
-            }
-            parameterActive = false;
-            setDown(down);
-            parameterActive = true;
-        }
-        setValue(SUBSET_SIZE, subSize);
+        setValue(SUBSET_SIZE, computeDown(subsetSize));
     }
 
     public boolean isRandom()

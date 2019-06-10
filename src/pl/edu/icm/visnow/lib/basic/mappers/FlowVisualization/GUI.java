@@ -140,8 +140,7 @@ public class GUI extends javax.swing.JPanel
      */
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
-    private void initComponents()
-    {
+    private void initComponents() {
         java.awt.GridBagConstraints gridBagConstraints;
 
         buttonGroup1 = new javax.swing.ButtonGroup();
@@ -179,25 +178,25 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.weighty = 1.0;
         add(filler, gridBagConstraints);
 
-        controlsPane.setMinimumSize(new java.awt.Dimension(200, 900));
-        controlsPane.setPreferredSize(new java.awt.Dimension(230, 950));
-        controlsPane.addChangeListener(new javax.swing.event.ChangeListener()
-        {
-            public void stateChanged(javax.swing.event.ChangeEvent evt)
-            {
+        controlsPane.setMinimumSize(new java.awt.Dimension(200, 960));
+        controlsPane.setName(""); // NOI18N
+        controlsPane.setPreferredSize(new java.awt.Dimension(230, 980));
+        controlsPane.addChangeListener(new javax.swing.event.ChangeListener() {
+            public void stateChanged(javax.swing.event.ChangeEvent evt) {
                 controlsPaneStateChanged(evt);
             }
         });
 
-        streamlineControlPanel.setMinimumSize(new java.awt.Dimension(200, 550));
+        streamlineControlPanel.setEnabled(false);
+        streamlineControlPanel.setMinimumSize(new java.awt.Dimension(200, 680));
         streamlineControlPanel.setOpaque(false);
-        streamlineControlPanel.setPreferredSize(new java.awt.Dimension(230, 595));
+        streamlineControlPanel.setPreferredSize(new java.awt.Dimension(230, 705));
         streamlineControlPanel.setLayout(new java.awt.GridBagLayout());
 
         streamlinesGUI.setMinimumSize(new java.awt.Dimension(200, 950));
         streamlinesGUI.setOpaque(false);
         streamlinesGUI.setParameterProxy(null);
-        streamlinesGUI.setPreferredSize(new java.awt.Dimension(230, 950));
+        streamlinesGUI.setPreferredSize(new java.awt.Dimension(230, 960));
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
         gridBagConstraints.gridy = 0;
@@ -223,10 +222,8 @@ public class GUI extends javax.swing.JPanel
         buttonGroup1.add(streamlinesButton);
         streamlinesButton.setSelected(true);
         streamlinesButton.setText("static (streamlines)");
-        streamlinesButton.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        streamlinesButton.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 streamlinesButtonActionPerformed(evt);
             }
         });
@@ -234,10 +231,8 @@ public class GUI extends javax.swing.JPanel
 
         buttonGroup1.add(animatedStreamlinesButton);
         animatedStreamlinesButton.setText("animated streamlines");
-        animatedStreamlinesButton.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        animatedStreamlinesButton.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 animatedStreamlinesButtonActionPerformed(evt);
             }
         });
@@ -245,10 +240,8 @@ public class GUI extends javax.swing.JPanel
 
         buttonGroup1.add(glyphFlowButton);
         glyphFlowButton.setText("streamlines and glyph flow");
-        glyphFlowButton.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        glyphFlowButton.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 glyphFlowButtonActionPerformed(evt);
             }
         });
@@ -318,13 +311,10 @@ public class GUI extends javax.swing.JPanel
 
         legendSectionHeader.setExpanded(false);
         legendSectionHeader.setText("Legend");
-        legendSectionHeader.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener()
-        {
-            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
-            {
+        legendSectionHeader.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener() {
+            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt) {
             }
-            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
-            {
+            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt) {
                 legendSectionHeaderUserChangeAction(evt);
             }
         });
