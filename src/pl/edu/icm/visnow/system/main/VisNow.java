@@ -1447,15 +1447,11 @@ public class VisNow {
     public static int getCudaDevice() {
         
         final int NO_DEVICE = -1;
-        // CUDA is supported only on Windows and Linux. 
-        if(!(getOsType() == OsType.OS_WINDOWS || getOsType() == OsType.OS_LINUX)) {
-            return NO_DEVICE;
-        }
 
-        JCudaDriver.setExceptionsEnabled(true);
         try {
+            JCudaDriver.setExceptionsEnabled(true);
             cuInit(0);
-        } catch (Exception e) {
+        } catch (Throwable e) {
             return NO_DEVICE;
         }
 
