@@ -76,38 +76,48 @@ public class FieldSubset
         InteractiveGlyphParams geometryParams = params.getGeometryParams();
         LogicLargeArray mask = new LogicLargeArray(nNodes);
         float[] center = geometryParams.getCenter();
+        float[] rU = geometryParams.getuRange();
+        float[] rV = geometryParams.getvRange();
+        float[] rW = geometryParams.getwRange();
+        float[] u = geometryParams.getU();
+        float[] v = geometryParams.getV();
+        float[] w = geometryParams.getW();
+        
         switch (params.getSubsetGeometry()) {
-            case SPHERE:
-            case CIRCLE:
-                float r2 = geometryParams.getRadius() * geometryParams.getRadius();
-                for (long i = 0; i < mask.length(); i++) {
-                    float r = 0;
-                    for (int j = 0; j < 3; j++) {
-                        float f = fieldCoords.getFloat(3 * i + j) - center[j];
-                        r += f * f;
-                    }
-                    mask.setBoolean(i, r <= r2);
+        case SPHERE:
+        case CIRCLE:
+            float r2 = geometryParams.getRadius() * geometryParams.getRadius();
+            for (long i = 0; i < mask.length(); i++) {
+                float r = 0;
+                for (int j = 0; j < 3; j++) {
+                    float f = fieldCoords.getFloat(3 * i + j) - center[j];
+                    r += f * f;
                 }
-                break;
-            case BOX:
-            case RECTANGLE:
-                float[] rU = geometryParams.getuRange();
-                float[] rV = geometryParams.getvRange();
-                float[] rW = geometryParams.getwRange();
-                float[] u = geometryParams.getU();
-                float[] v = geometryParams.getV();
-                float[] w = geometryParams.getW();
-                for (long i = 0; i < mask.length(); i++) {
-                    float ru = 0, rv = 0, rw = 0;
-                    for (int j = 0; j < 3; j++) {
-                        float f = fieldCoords.getFloat(3 * i + j) - center[j];
-                        ru += f * u[j];
-                        rv += f * v[j];
-                        rw += f * w[j];
-                    }
-                    mask.setBoolean(i, rU[0] < ru && ru < rU[1] && rV[0] < rv && rv < rV[1] && rW[0] < rw && rw < rW[1]);
+                mask.setBoolean(i, r <= r2);
+            }
+            break;
+        case BOX:
+            for (long i = 0; i < mask.length(); i++) {
+                float ru = 0, rv = 0, rw = 0;
+                for (int j = 0; j < 3; j++) {
+                    float f = fieldCoords.getFloat(3 * i + j) - center[j];
+                    ru += f * u[j];
+                    rv += f * v[j];
+                    rw += f * w[j];
                 }
-                break;
+                mask.setBoolean(i, rU[0] < ru && ru < rU[1] && rV[0] < rv && rv < rV[1] && rW[0] < rw && rw < rW[1]);
+            }
+        case RECTANGLE:
+            for (long i = 0; i < mask.length(); i++) {
+                float ru = 0, rv = 0;
+                for (int j = 0; j < 3; j++) {
+                    float f = fieldCoords.getFloat(3 * i + j) - center[j];
+                    ru += f * u[j];
+                    rv += f * v[j];
+                }
+                mask.setBoolean(i, rU[0] < ru && ru < rU[1] && rV[0] < rv && rv < rV[1]);
+            }
+            break;
         }
         return mask;
     }
@@ -140,10 +150,16 @@ public class FieldSubset
 
     private static LogicLargeArray generateMask(GeometricSubsetParams params, int[] dims, float[][] affine)
     {
+        InteractiveGlyphParams geometryParams = params.getGeometryParams();
+        float[] u = geometryParams.getU();
+        float[] v = geometryParams.getV();
+        float[] w = geometryParams.getW();
+        float[] rU = geometryParams.getuRange();
+        float[] rV = geometryParams.getvRange();
+        float[] rW = geometryParams.getwRange();
         long nNodes = 1;
         for (int i = 0; i < dims.length; i++) 
             nNodes *= dims[i];
-        InteractiveGlyphParams geometryParams = params.getGeometryParams();
         LogicLargeArray mask = new LogicLargeArray(nNodes);
         float[] center = geometryParams.getCenter();
         float[] p2 = new float[3];
@@ -209,13 +225,6 @@ public class FieldSubset
                 }
                 break;
             case BOX:
-            case RECTANGLE:
-                float[] u = geometryParams.getU();
-                float[] v = geometryParams.getV();
-                float[] w = geometryParams.getW();
-                float[] rU = geometryParams.getuRange();
-                float[] rV = geometryParams.getvRange();
-                float[] rW = geometryParams.getwRange();
                 for (int l = 0; l < 3; l++)
                     p2[l] = affine[3][l] - center[l];
                 switch (dims.length) {
@@ -262,6 +271,7 @@ public class FieldSubset
                             mask.setBoolean(m, rU[0] < ru && ru < rU[1] && 
                                                rV[0] < rv && rv < rV[1] && 
                                                rW[0] < rw && rw < rW[1]);
+                            
                             for (int l = 0; l < 3; l++)
                                 p0[l] += affine[0][l];
                         }
@@ -282,6 +292,77 @@ public class FieldSubset
                         mask.setBoolean(m, rU[0] < ru && ru < rU[1] && 
                                            rV[0] < rv && rv < rV[1] && 
                                            rW[0] < rw && rw < rW[1]);
+                        for (int l = 0; l < 3; l++)
+                            p0[l] += affine[0][l];
+                    }
+                    break;
+                }
+                break;
+            case RECTANGLE:
+                for (int l = 0; l < 3; l++)
+                    p2[l] = affine[3][l] - center[l];
+                switch (dims.length) {
+                case 3:
+                    for (int i = 0, m = 0; i < dims[2]; i++) {
+                        float[] p1 = new float[3];
+                        System.arraycopy(p2, 0, p1, 0, 3);
+                        for (int j = 0; j < dims[1]; j++) {
+                            float[] p0 = new float[3];
+                            System.arraycopy(p1, 0, p0, 0, 3);
+                            for (int k = 0; k < dims[0]; k++, m++) {
+                                float ru = 0, rv = 0, rw = 0;
+                                for (int l = 0; l < 3; l++) {
+                                    ru += p0[l] * u[l];
+                                    rv += p0[l] * v[l];
+                                    rw += p0[l] * w[l];
+                                }
+                                mask.setBoolean(m, rU[0] < ru && ru < rU[1] && 
+                                                   rV[0] < rv && rv < rV[1]);
+                                for (int l = 0; l < 3; l++)
+                                    p0[l] += affine[0][l];
+                            }
+                            for (int l = 0; l < 3; l++)
+                                p1[l] += affine[1][l];
+                        }
+                        for (int l = 0; l < 3; l++)
+                            p2[l] += affine[2][l];
+                    }
+                    break;
+                case 2:
+                    float[] p1 = new float[3];
+                    System.arraycopy(p2, 0, p1, 0, 3);
+                    for (int j = 0, m = 0; j < dims[1]; j++) {
+                        float[] p0 = new float[3];
+                        System.arraycopy(p1, 0, p0, 0, 3);
+                        for (int k = 0; k < dims[0]; k++, m++) {
+                            float ru = 0, rv = 0, rw = 0;
+                            for (int l = 0; l < 3; l++) {
+                                ru += p0[l] * u[l];
+                                rv += p0[l] * v[l];
+                                rw += p0[l] * w[l];
+                            }
+                            mask.setBoolean(m, rU[0] < ru && ru < rU[1] && 
+                                               rV[0] < rv && rv < rV[1]);
+                            
+                            for (int l = 0; l < 3; l++)
+                                p0[l] += affine[0][l];
+                        }
+                        for (int l = 0; l < 3; l++)
+                            p1[l] += affine[1][l];
+                    }
+                    break;
+                case 1:
+                    float[] p0 = new float[3];
+                    System.arraycopy(p2, 0, p0, 0, 3);
+                    for (int k = 0, m = 0; k < dims[0]; k++, m++) {
+                        float ru = 0, rv = 0, rw = 0;
+                        for (int l = 0; l < 3; l++) {
+                            ru += p0[l] * u[l];
+                            rv += p0[l] * v[l];
+                            rw += p0[l] * w[l];
+                        }
+                        mask.setBoolean(m, rU[0] < ru && ru < rU[1] && 
+                                           rV[0] < rv && rv < rV[1]);
                         for (int l = 0; l < 3; l++)
                             p0[l] += affine[0][l];
                     }

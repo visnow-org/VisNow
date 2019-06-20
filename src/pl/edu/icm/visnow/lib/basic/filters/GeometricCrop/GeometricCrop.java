@@ -192,16 +192,11 @@ public class GeometricCrop extends OutFieldVisualizationModule
                     return;
                 subrange.setContainer(newField);
                 inField = newField;
-                int trueNSpace = inField.getTrueNSpace();
+                nSpace = inField.getTrueNSpace();
                 computeUI.setRegularInField(inField instanceof RegularField);
                 if (inField.hasCoords()) {
                     FloatLargeArray crds = inField.getCoords(0);
                     glyphParams.setCoords(crds);
-                    for (long i = 2; i < crds.length(); i += 3) 
-                        if (crds.getFloat(i) != 0) {
-                            nSpace = 3;
-                            break;
-                        }
                 }
                 else
                 {
@@ -222,8 +217,8 @@ public class GeometricCrop extends OutFieldVisualizationModule
                     glyphParams.setCoords(new FloatLargeArray(coords));
                 }
                 if (nSpace != oldNSpace) {
-                    parameters.set(TYPE, nSpace == 2 ? RECTANGLE : BOX);
                     computeUI.setInFieldTrueNSpace(nSpace);
+                    parameters.set(TYPE, nSpace == 2 ? RECTANGLE : BOX);
                 }
                 oldNSpace = nSpace;
             }
