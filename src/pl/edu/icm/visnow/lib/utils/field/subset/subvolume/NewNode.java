@@ -72,33 +72,68 @@ public class NewNode
     
     public NewNode(int index, int p0, int p1, float ratio)
     {
+        this(p0, p1, ratio);
         this.index = index;
-        if (p0 < p1){
-            this.p0 = p0;
-            this.p1 = p1;
-            this.ratio = Math.min(.999f, Math.max(.001f, ratio));
-        } else {
-            this.p0 = p1;
-            this.p1 = p0;
-            this.ratio = 1 - Math.min(.999f, Math.max(.001f, ratio));
-        }
     }
 
     public int getIndex()
     {
         return index;
     }
-
+    
     public void setIndex(int index)
     {
         this.index = index;
     }
+
+    @Override
+    public int hashCode() {
+        int hash = 3;
+        hash = 31 * hash + (int) (this.p0 ^ (this.p0 >>> 32));
+        hash = 31 * hash + (int) (this.p1 ^ (this.p1 >>> 32));
+        return hash;
+    }
+
+    @Override
+    public boolean equals(Object obj) {
+        if (this == obj)
+            return true;
+        if (obj == null || getClass() != obj.getClass()) {
+            return false;
+        }
+        final NewNode other = (NewNode) obj;
+        return  this.p0 == other.p0 && this.p1 == other.p1;
+    }
+    
+    
+/**
+ * creates test hash for checking if new Node(p0, p1, ...) is already in a map
+ * @return  hash
+ */
+    public int hashCode(int p0, int p1) {
+        int hash = 3;
+        if (p0 < p1){
+            hash = 31 * hash + (int) (this.p0 ^ (this.p0 >>> 32));
+            hash = 31 * hash + (int) (this.p1 ^ (this.p1 >>> 32));
+        }
+        else {
+            hash = 31 * hash + (int) (this.p1 ^ (this.p1 >>> 32));
+            hash = 31 * hash + (int) (this.p0 ^ (this.p0 >>> 32));
+        }
+        return hash;
+    }
+    
     
 /**
  * creates a long hash by interleaving bits of p0 and p1
  * @return  hash
  */
-    public long getHash()
+    public long interleaveHash()
+    {
+        return interleave(p0, p1);
+    }
+    
+    public static long interleave(long p0, long p1)
     {
         long q0 = p0 & 0x00000000ffffffffL;
         long q1 = p1 & 0x00000000ffffffffL;
@@ -112,6 +147,11 @@ public class NewNode
         q1 = ((q1 <<  2) | q1) & 0x3333333333333333L;
         q0 = ((q0 <<  1) | q0) & 0x5555555555555555L;
         q1 = ((q1 <<  1) | q1) & 0x5555555555555555L;
-        return q0 << 1 | q1;
+        if (p0 < p1)
+            return q0 << 1 | q1;
+        else
+            return q1 << 1 | q0;
     }
+    
+    
 }

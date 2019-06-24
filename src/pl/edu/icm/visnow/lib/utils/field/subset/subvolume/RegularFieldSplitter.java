@@ -39,7 +39,7 @@ package pl.edu.icm.visnow.lib.utils.field.subset.subvolume;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
-import java.util.HashMap;
+import java.util.LinkedHashMap;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
 import pl.edu.icm.jlargearrays.LargeArray;
 import pl.edu.icm.jscic.IrregularField;
@@ -69,7 +69,7 @@ public class RegularFieldSplitter extends FieldSplitter
     
     private static void sliceCell (int dim, int trueNSpace, int[] cVerts, float[] vals, boolean even,
                                    float[] fieldNormals,
-                                   HashMap<Long, NewNode>newNodes, 
+                                   LinkedHashMap<NewNode, NewNode> newNodes, 
                                    ArrayList<NewCell> newCells, PreservedNodes oldNodes)
     {
         float[] normals  = {0, 0, 1};
@@ -96,11 +96,10 @@ public class RegularFieldSplitter extends FieldSplitter
                 NewNode[] newVerts = subCell.newVerts;
                 for (int j = 0; j < newVerts.length; j++) 
                     if (newVerts[j] != null) {
-                        long key = newVerts[j].getHash();
-                        if (newNodes.containsKey(key))
-                            newVerts[j] = newNodes.get(key);
+                        if (newNodes.containsKey(newVerts[j]))
+                            newVerts[j] = newNodes.get(newVerts[j]);
                         else
-                            newNodes.put(key, newVerts[j]);
+                            newNodes.put(newVerts[j], newVerts[j]);
                     }
                 newCells.add(subCell);   
                 break;
@@ -112,7 +111,7 @@ public class RegularFieldSplitter extends FieldSplitter
     
     private static void splitCell (int dim, int trueNSpace, int[] cVerts, float[] vals, boolean even,
                                    float[] fieldNormals,
-                                   HashMap<Long, NewNode>newNodes, 
+                                   LinkedHashMap<NewNode, NewNode> newNodes, 
                                    ArrayList<NewCell> newCells, PreservedNodes oldNodes)
     {
         float[] normals  = {0, 0, 1};
@@ -139,11 +138,10 @@ public class RegularFieldSplitter extends FieldSplitter
                 NewNode[] newVerts = subCell.newVerts;
                 for (int j = 0; j < newVerts.length; j++) 
                     if (newVerts[j] != null) {
-                        long key = newVerts[j].getHash();
-                        if (newNodes.containsKey(key))
-                            newVerts[j] = newNodes.get(key);
+                        if (newNodes.containsKey(newVerts[j]))
+                            newVerts[j] = newNodes.get(newVerts[j]);
                         else
-                            newNodes.put(key, newVerts[j]);
+                            newNodes.put(newVerts[j], newVerts[j]);
                     }
                 newCells.add(subCell);   
                 break;
@@ -159,7 +157,7 @@ public class RegularFieldSplitter extends FieldSplitter
     
     private static IrregularField createOutfield(RegularField in, 
                                                  ArrayList<NewCell> newCells,
-                                                 HashMap<Long, NewNode> newNodes, 
+                                                 LinkedHashMap<NewNode, NewNode> newNodes, 
                                                  PreservedNodes oldNodes)
     {
         
@@ -311,7 +309,7 @@ public class RegularFieldSplitter extends FieldSplitter
         if (in.getNNodes() > Integer.MAX_VALUE / 8)
             return null;
         
-        HashMap<Long, NewNode> newNodes = new HashMap<>();
+        LinkedHashMap<NewNode, NewNode> newNodes = new LinkedHashMap<>();
         ArrayList<NewCell> newCells = new ArrayList<>();
         PreservedNodes oldNodes = new PreservedNodes((int)in.getNNodes());
         
@@ -395,7 +393,7 @@ public class RegularFieldSplitter extends FieldSplitter
         if (in.getNNodes() > Integer.MAX_VALUE / 8)
             return null;
         float[] normal = {0,0,1};
-        HashMap<Long, NewNode> newNodes = new HashMap<>();
+        LinkedHashMap<NewNode, NewNode> newNodes = new LinkedHashMap<>();
         ArrayList<NewCell> newCells = new ArrayList<>();
         PreservedNodes oldNodes = new PreservedNodes((int)in.getNNodes());
         

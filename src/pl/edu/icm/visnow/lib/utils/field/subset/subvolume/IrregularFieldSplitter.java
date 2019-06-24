@@ -44,6 +44,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
 import pl.edu.icm.jlargearrays.LargeArray;
 import pl.edu.icm.jscic.CellArray;
@@ -72,43 +73,41 @@ public class IrregularFieldSplitter extends FieldSplitter
     }
     
     private static void splitCell (CellType cellType, int[] cVerts, float[] vals, float[] cellNormals, int index, 
-                                   HashMap<Long, NewNode>newNodes, ArrayList<NewCell> newCells, PreservedNodes oldNodes)
+                                   LinkedHashMap<NewNode, NewNode>newNodes, ArrayList<NewCell> newCells, PreservedNodes oldNodes)
     {
         int dim = cellType.getDim();
         Cell cell = Cell.createCell(cellType, cVerts, (byte)0);
         int[][] triangulatedVerts = cell.triangulationVertices();
-        for (int i = 0; i < triangulatedVerts.length; i++) {
-            int[] tVerts = triangulatedVerts[i];
+        for (int[] tVerts : triangulatedVerts) {
             float[] tVals = new float[tVerts.length];
             for (int j = 0; j < tVals.length; j++) 
                 tVals[j] = vals[tVerts[j]];
             Subset type = subset(cellType, tVals);
             switch (type) {
-            case VOID:
-                break;
-            case NONTRIVIAL:
-                NewCell subCell = SimplexSubCell.cutSimplex(tVerts, tVals, 1, index, cellNormals, oldNodes);
-                NewNode[] newVerts = subCell.newVerts;
-                for (int j = 0; j < newVerts.length; j++) 
-                    if (newVerts[j] != null) {
-                        long key = newVerts[j].getHash();
-                        if (newNodes.containsKey(key))
-                            newVerts[j] = newNodes.get(key);
-                        else
-                            newNodes.put(key, newVerts[j]);
-                    }
-                newCells.add(subCell);   
-                break;
-            case WHOLE:
-                newCells.add(new NewCell(SIMPLEX_TYPE[dim], tVerts, new NewNode[3], cellNormals, 0, oldNodes));
-                break;
-            default:
+                case VOID:
+                    break;
+                case NONTRIVIAL:
+                    NewCell subCell = SimplexSubCell.cutSimplex(tVerts, tVals, 1, index, cellNormals, oldNodes);
+                    NewNode[] newVerts = subCell.newVerts;
+                    for (int j = 0; j < newVerts.length; j++)
+                        if (newVerts[j] != null) {
+                            if (newNodes.containsKey(newVerts[j]))
+                                newVerts[j] = newNodes.get(newVerts[j]);
+                            else
+                                newNodes.put( newVerts[j], newVerts[j]);
+                        }
+                    newCells.add(subCell);
+                    break;
+                case WHOLE:
+                    newCells.add(new NewCell(SIMPLEX_TYPE[dim], tVerts, new NewNode[3], cellNormals, 0, oldNodes));
+                    break;
+                default:
             }
         }
     }
     
     private static void sliceCell (CellType cellType, int[] cVerts, float[] vals, float[] cellNormals, int index, 
-                                   HashMap<Long, NewNode>newNodes, ArrayList<NewCell> newCells, PreservedNodes oldNodes)
+                                   LinkedHashMap<NewNode, NewNode>newNodes, ArrayList<NewCell> newCells, PreservedNodes oldNodes)
     {
         int dim = cellType.getDim();
         Cell cell = Cell.createCell(cellType, cVerts, (byte)0);
@@ -128,11 +127,10 @@ public class IrregularFieldSplitter extends FieldSplitter
                     NewNode[] newVerts = subCell.newVerts;
                     for (int j = 0; j < newVerts.length; j++)
                         if (newVerts[j] != null) {
-                            long key = newVerts[j].getHash();
-                            if (newNodes.containsKey(key))
-                                newVerts[j] = newNodes.get(key);
+                            if (newNodes.containsKey(newVerts[j]))
+                                newVerts[j] = newNodes.get(newVerts[j]);
                             else
-                                newNodes.put(key, newVerts[j]);
+                                newNodes.put(newVerts[j], newVerts[j]);
                         }
                     newCells.add(subCell);
                     break;
@@ -169,7 +167,7 @@ public class IrregularFieldSplitter extends FieldSplitter
     
     private static IrregularField createOutfield(IrregularField in, 
                                                  HashMap<CellSet, ArrayList<NewCell>> newCellsInSets,
-                                                 HashMap<Long, NewNode> newNodes, 
+                                                 LinkedHashMap<NewNode, NewNode> newNodes, 
                                                  PreservedNodes oldNodes)
     {
         int[] retainedNodeIndices = oldNodes.getIndices();
@@ -242,7 +240,7 @@ public class IrregularFieldSplitter extends FieldSplitter
     {
         float[] normalVector;
         HashMap<CellSet, ArrayList<NewCell>> newCellsInSets = new HashMap<>();
-        HashMap<Long, NewNode> newNodes = new HashMap<>();
+        LinkedHashMap<NewNode, NewNode> newNodes = new LinkedHashMap<>();
         PreservedNodes oldNodes = new PreservedNodes((int)in.getNNodes());
         float[] thrVals = computeThresholdingVals(in, thresholdedVals, veclen, threshold, above);
         int trueNSpace = in.getTrueNSpace();
@@ -313,7 +311,7 @@ public class IrregularFieldSplitter extends FieldSplitter
     public static IrregularField sliceField(IrregularField in, float[] thresholdedVals, int veclen, float threshold, float[] normalVector)
     {
         HashMap<CellSet, ArrayList<NewCell>> newCellsInSets = new HashMap<>();
-        HashMap<Long, NewNode> newNodes = new HashMap<>();
+        LinkedHashMap<NewNode, NewNode> newNodes = new LinkedHashMap<>();
         PreservedNodes oldNodes = new PreservedNodes((int)in.getNNodes());
         float[] thrVals = computeThresholdingVals(in, thresholdedVals, veclen, threshold, true);
         boolean emptyOut = true;

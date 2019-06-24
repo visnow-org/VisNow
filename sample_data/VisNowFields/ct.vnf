@@ -3,7 +3,7 @@ field CT_sample, dim 156 366 170
 x -77 78
 y -182 183
 z -84 85
-component density byte
+component density byte, min 0, max 255, phys_min -1000, phys_max 2500
 file=../volume/CTsample.dat binary 
 skip=13
 density

@@ -40,7 +40,7 @@
 package pl.edu.icm.visnow.lib.utils.field.subset.subvolume;
 
 import java.util.Arrays;
-import java.util.HashMap;
+import java.util.LinkedHashMap;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
 import pl.edu.icm.jlargearrays.LargeArray;
 import pl.edu.icm.jlargearrays.LargeArrayType;
@@ -169,7 +169,7 @@ public class FieldSplitter
         return Subset.VOID;
     }
         
-    protected static FloatLargeArray interpolateCoords(Field in, int nOutNodes, int[] retainedNodeIndices, HashMap<Long, NewNode> newNodes)
+    protected static FloatLargeArray interpolateCoords(Field in, int nOutNodes, int[] retainedNodeIndices, LinkedHashMap<NewNode, NewNode> newNodes)
     {
         FloatLargeArray coords = in.getCurrentCoords();
         FloatLargeArray outCoords = new FloatLargeArray(3 * nOutNodes);
@@ -215,7 +215,7 @@ public class FieldSplitter
         return outCell;
     }
     
-    protected static void interpolateData(Field inField, Field outField, int nOutNodes, int[] retainedNodeIndices, HashMap<Long, NewNode> newNodes)
+    protected static void interpolateData(Field inField, Field outField, int nOutNodes, int[] retainedNodeIndices, LinkedHashMap<NewNode, NewNode> newNodes)
     {
     for (int iComponent = 0; iComponent < inField.getNComponents(); iComponent++)
         if (inField.getComponent(iComponent).isNumeric()) {
