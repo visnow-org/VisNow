@@ -86,12 +86,14 @@ public class IndirectSort
     {
         left = 2 * i;
         right = 2 * i + 1;
-        if (left <= n && comp.compare(indices[left], indices[i]) < 0)
+        if (left <= n && (comp.compare(indices[left], indices[i]) < 0 ||
+                         (comp.compare(indices[left], indices[i]) == 0 && indices[left] < indices[i])))
             largest = left;
         else
             largest = i;
 
-        if (right <= n && comp.compare(indices[right], indices[largest]) < 0)
+        if (right <= n && (comp.compare(indices[right], indices[largest]) < 0 || 
+                          (comp.compare(indices[right], indices[largest]) == 0 && indices[right] < indices[largest])))
             largest = right;
         if (largest != i) {
             exchange(i, largest);
@@ -176,12 +178,14 @@ public class IndirectSort
     {
         lLeft = 2 * i;
         lRight = 2 * i + 1;
-        if (lLeft <= lN && lComp.compare(lIndices.getLong(lLeft), lIndices.getLong(i)) < 0)
+        if (lLeft <= lN && (lComp.compare(lIndices.getLong(lLeft), lIndices.getLong(i)) < 0 ||
+                            lComp.compare(lIndices.getLong(lLeft), lIndices.getLong(i)) == 0 && lIndices.getLong(lLeft) < lIndices.getLong(i)))
             lLargest = lLeft;
         else
             lLargest = i;
 
-        if (lRight <= lN && lComp.compare(lIndices.getLong(lRight), lIndices.getLong(lLargest)) < 0)
+        if (lRight <= lN && (lComp.compare(lIndices.getLong(lRight), lIndices.getLong(lLargest)) < 0 ||
+                             lComp.compare(lIndices.getLong(lRight), lIndices.getLong(lLargest)) == 0 && lIndices.getLong(lRight) < lIndices.getLong(lLargest)))
             lLargest = lRight;
         if (lLargest != i) {
             exchange(i, lLargest);
@@ -246,11 +250,13 @@ public class IndirectSort
             @Override
             public int compare(int i, int j)
             {
-                while (i % 3 == 0 && j % 3 == 0) {
-                    i /= 3;
-                    j /= 3;
+                while (i % 2 == 0 && j % 2 == 0) {
+                    i /= 2;
+                    j /= 2;
                 }
-                return (i % 3 > 0 && j % 3 > 0) ? (i < j ? 1 : -1) : (i % 3 != 0 ? 1 : -1);
+                return (i % 2 > 0 && j % 2 > 0) ? (i < j ? 1 : -1) : (i % 2 != 0 ? 1 : -1);
+//                if (i * j == 0) return 0;
+//                return i % j == 0 ? -1 : (j % i == 0 ? 1 : 0);
             }
         };
         int[] s = new int[100];

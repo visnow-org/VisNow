@@ -4,8 +4,8 @@
     <inputs>
     </inputs>
     <outputs>
-<!--        <output name="annotationsField" type="pl.edu.icm.visnow.lib.types.VNIrregularField">
-        </output>-->
+        <output name="annotationsField" type="pl.edu.icm.visnow.lib.types.VNIrregularField">
+        </output>
         <geometryOutput/>
     </outputs>
 </module>

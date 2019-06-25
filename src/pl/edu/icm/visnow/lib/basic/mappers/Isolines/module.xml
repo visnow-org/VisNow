@@ -9,6 +9,11 @@
                 <param name="DATA_TYPE" value="SimpleNumeric"/>
             </acceptor>
             <acceptor>
+                <param name="REGULAR" value="true"/>
+                <param name="NDIMS" value="3"/>
+                <param name="DATA_TYPE" value="SimpleNumeric"/>
+            </acceptor>
+            <acceptor>
                 <param name="IRREGULAR" value="true"/>
                 <param name="DATA_TYPE" value="SimpleNumeric"/>
             </acceptor>

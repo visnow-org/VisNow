@@ -55,12 +55,16 @@ public class Texts2D
 {
 
     protected int[] indices;
-    protected CXYZString[] glyphs = null;
+    protected CXYZString[] glyphs  = null;
     protected FontParams fontParams;
     protected float relativeHeight = .01f;
+    protected String[][] texts     = null;
+    protected float[] textCoords   = null;
 
     public Texts2D(float[] textCoords, String[][] texts, FontParams fontParams)
     {
+        this.textCoords = textCoords;
+        this.texts      = texts;
         this.fontParams = fontParams;
         int nGlyphs = texts.length;
         Color textColor2d = fontParams.getColor();
@@ -118,4 +122,13 @@ public class Texts2D
     {
         draw(vGraphics, ltw, width, height, null);
     }
+
+    public String[][] getTexts() {
+        return texts;
+    }
+
+    public float[] getTextCoords() {
+        return textCoords;
+    }
+    
 }

@@ -1445,7 +1445,13 @@ public class VisNow {
      * @return The device (device ordinal) available for computation. If there is no such device, -1 is returned.
      */
     public static int getCudaDevice() {
+        
         final int NO_DEVICE = -1;
+        // CUDA is supported only on Windows and Linux. 
+        if(!(getOsType() == OsType.OS_WINDOWS || getOsType() == OsType.OS_LINUX)) {
+            return NO_DEVICE;
+        }
+
         JCudaDriver.setExceptionsEnabled(true);
         try {
             cuInit(0);

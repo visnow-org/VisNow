@@ -39,7 +39,6 @@ package pl.edu.icm.visnow.lib.gui;
 import java.util.ArrayList;
 import java.util.Vector;
 import javax.swing.DefaultListModel;
-import javax.swing.border.TitledBorder;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
 import pl.edu.icm.jscic.Field;
@@ -213,26 +212,43 @@ public class DataComponentList extends javax.swing.JPanel
         active = true;
         fireStateChanged();
     }
+    
+    
+
+    public void setSimpleNumericComponentsOnly(boolean simpleNumericOnly)
+    {
+        if (simpleNumericOnly != this.simpleNumericOnly) {
+            this.simpleNumericOnly = simpleNumericOnly;
+            if (inField != null) 
+                updateComponentNames();
+        }
+    }
 
     public void setScalarComponentsOnly(boolean scalarComponentsOnly)
     {
-        if (inField != null && scalarComponentsOnly != this.scalarComponentsOnly)
-            updateComponentNames();
-        this.scalarComponentsOnly = scalarComponentsOnly;
+        if (scalarComponentsOnly != this.scalarComponentsOnly) {
+            this.scalarComponentsOnly = scalarComponentsOnly;
+            if (inField != null) 
+                updateComponentNames();
+        }
     }
 
     public void setAddNullComponent(boolean addNullComponent)
     {
-        if (inField != null && addNullComponent != this.addNullComponent)
-            updateComponentNames();
-        this.addNullComponent = addNullComponent;
+        if (addNullComponent != this.addNullComponent) {
+            this.addNullComponent = addNullComponent;
+            if (inField != null) 
+                updateComponentNames();
+        }
     }
 
     public void setVectorComponentsOnly(boolean vectorComponentsOnly)
     {
-        if (inField != null && vectorComponentsOnly != this.vectorComponentsOnly)
-            updateComponentNames();
-        this.vectorComponentsOnly = vectorComponentsOnly;
+        if (vectorComponentsOnly != this.vectorComponentsOnly) {
+            this.vectorComponentsOnly = vectorComponentsOnly;
+            if (inField != null) 
+                updateComponentNames();
+        }
     }
 
     public void setInField(Field inField)

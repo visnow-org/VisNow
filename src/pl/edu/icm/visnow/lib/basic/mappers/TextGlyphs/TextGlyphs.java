@@ -116,7 +116,7 @@ public class TextGlyphs extends VisualizationModule //implements RenderWindowLis
                     params.getDownsizeParams().setFieldData(inField.getNNodes(), ((RegularField)inField).getDims());
                 else
                     params.getDownsizeParams().setFieldData(inField.getNNodes(), null);
-                params.getThreshold().setContainer(inField);
+                params.getValidComponentRange().setContainer(inField);
                 ui.setInData(inField, dataMappingParams);
                 params.setChange(Params.COUNT_CHANGED);
             } else

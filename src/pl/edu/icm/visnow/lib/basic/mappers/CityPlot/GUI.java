@@ -58,10 +58,6 @@ public class GUI extends javax.swing.JPanel
     public GUI()
     {
         initComponents();
-        xComponentSelector.setScalarComponentsOnly(true);
-        yComponentSelector.setScalarComponentsOnly(true);
-        xyComponentSelector.setScalarComponentsOnly(true);
-        dataComponentSelector.setScalarComponentsOnly(true);
         dataComponentSelector.setTitle("graph component");
     }
 
@@ -76,219 +72,69 @@ public class GUI extends javax.swing.JPanel
 
         buttonGroup1 = new javax.swing.ButtonGroup();
         buttonGroup2 = new javax.swing.ButtonGroup();
-        buttonGroup3 = new javax.swing.ButtonGroup();
-        buttonGroup4 = new javax.swing.ButtonGroup();
-        jTabbedPane1 = new javax.swing.JTabbedPane();
-        squareBasePanel = new javax.swing.JPanel();
-        xyComponentSelector = new pl.edu.icm.visnow.lib.gui.DataComponentSelector();
-        leftButton = new javax.swing.JRadioButton();
-        centerButton = new javax.swing.JRadioButton();
-        rightButton = new javax.swing.JRadioButton();
-        jPanel7 = new javax.swing.JPanel();
-        rectBasePanel = new javax.swing.JPanel();
-        xComponentSelector = new pl.edu.icm.visnow.lib.gui.DataComponentSelector();
-        xLeftButton = new javax.swing.JRadioButton();
-        xCenterButton = new javax.swing.JRadioButton();
-        xRightButton = new javax.swing.JRadioButton();
-        yComponentSelector = new pl.edu.icm.visnow.lib.gui.DataComponentSelector();
-        yLeftButton = new javax.swing.JRadioButton();
-        yCenterButton = new javax.swing.JRadioButton();
-        yRightButton = new javax.swing.JRadioButton();
-        jPanel8 = new javax.swing.JPanel();
-        scaleSlider = new pl.edu.icm.visnow.gui.widgets.FloatSlider();
-        jPanel1 = new javax.swing.JPanel();
         jPanel3 = new javax.swing.JPanel();
         zeroBaseButton = new javax.swing.JRadioButton();
         minBaseButton = new javax.swing.JRadioButton();
         dataComponentSelector = new pl.edu.icm.visnow.lib.gui.DataComponentSelector();
+        scaleSlider = new pl.edu.icm.visnow.gui.widgets.FloatSlider();
         jLabel1 = new javax.swing.JLabel();
-        constantBasePanel = new javax.swing.JPanel();
-        xBlockSlider = new pl.edu.icm.visnow.gui.widgets.FloatSubRangeSlider.FloatSubRangeSlider();
-        yBlockSlider = new pl.edu.icm.visnow.gui.widgets.FloatSubRangeSlider.FloatSubRangeSlider();
-        jPanel6 = new javax.swing.JPanel();
-
-        jTabbedPane1.setFont(new java.awt.Font("Dialog", 0, 10)); // NOI18N
-        jTabbedPane1.setMinimumSize(new java.awt.Dimension(140, 250));
-        jTabbedPane1.setPreferredSize(new java.awt.Dimension(250, 250));
-
-        squareBasePanel.addComponentListener(new java.awt.event.ComponentAdapter()
-        {
-            public void componentShown(java.awt.event.ComponentEvent evt)
-            {
-                squareBasePanelComponentShown(evt);
-            }
-        });
-        squareBasePanel.setLayout(new java.awt.GridBagLayout());
-
-        xyComponentSelector.addChangeListener(new javax.swing.event.ChangeListener()
-        {
-            public void stateChanged(javax.swing.event.ChangeEvent evt)
-            {
-                xyComponentSelectorStateChanged(evt);
-            }
-        });
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridwidth = 3;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        gridBagConstraints.weightx = 1.0;
-        squareBasePanel.add(xyComponentSelector, gridBagConstraints);
-
-        buttonGroup2.add(leftButton);
-        leftButton.setText("left");
-        leftButton.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
-                leftButtonActionPerformed(evt);
-            }
-        });
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 1;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        squareBasePanel.add(leftButton, gridBagConstraints);
-
-        buttonGroup2.add(centerButton);
-        centerButton.setText("center");
-        centerButton.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
-                centerButtonActionPerformed(evt);
-            }
-        });
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 1;
-        gridBagConstraints.gridy = 1;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        squareBasePanel.add(centerButton, gridBagConstraints);
-
-        buttonGroup3.add(rightButton);
-        rightButton.setText("right");
-        rightButton.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
-                rightButtonActionPerformed(evt);
-            }
-        });
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 2;
-        gridBagConstraints.gridy = 1;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        gridBagConstraints.weightx = 1.0;
-        squareBasePanel.add(rightButton, gridBagConstraints);
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 2;
-        gridBagConstraints.gridwidth = 3;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
-        gridBagConstraints.weighty = 1.0;
-        squareBasePanel.add(jPanel7, gridBagConstraints);
-
-        jTabbedPane1.addTab("1 comp. square", squareBasePanel);
-
-        rectBasePanel.addComponentListener(new java.awt.event.ComponentAdapter()
-        {
-            public void componentShown(java.awt.event.ComponentEvent evt)
-            {
-                rectBasePanelComponentShown(evt);
-            }
-        });
-        rectBasePanel.setLayout(new java.awt.GridBagLayout());
-
-        xComponentSelector.addChangeListener(new javax.swing.event.ChangeListener()
-        {
-            public void stateChanged(javax.swing.event.ChangeEvent evt)
-            {
-                xComponentSelectorStateChanged(evt);
-            }
-        });
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridwidth = 3;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        gridBagConstraints.weightx = 1.0;
-        rectBasePanel.add(xComponentSelector, gridBagConstraints);
-
-        buttonGroup3.add(xLeftButton);
-        xLeftButton.setText("left");
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 1;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        rectBasePanel.add(xLeftButton, gridBagConstraints);
-
-        buttonGroup3.add(xCenterButton);
-        xCenterButton.setSelected(true);
-        xCenterButton.setText("center");
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 1;
-        gridBagConstraints.gridy = 1;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        rectBasePanel.add(xCenterButton, gridBagConstraints);
-
-        buttonGroup3.add(xRightButton);
-        xRightButton.setText("right");
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 2;
-        gridBagConstraints.gridy = 1;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        gridBagConstraints.weightx = 1.0;
-        rectBasePanel.add(xRightButton, gridBagConstraints);
-
-        yComponentSelector.addChangeListener(new javax.swing.event.ChangeListener()
-        {
-            public void stateChanged(javax.swing.event.ChangeEvent evt)
-            {
-                yComponentSelectorStateChanged(evt);
-            }
-        });
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 2;
-        gridBagConstraints.gridwidth = 3;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        gridBagConstraints.weightx = 1.0;
-        rectBasePanel.add(yComponentSelector, gridBagConstraints);
-
-        buttonGroup4.add(yLeftButton);
-        yLeftButton.setText("left");
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 3;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        rectBasePanel.add(yLeftButton, gridBagConstraints);
-
-        buttonGroup4.add(yCenterButton);
-        yCenterButton.setSelected(true);
-        yCenterButton.setText("center");
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 1;
-        gridBagConstraints.gridy = 3;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        rectBasePanel.add(yCenterButton, gridBagConstraints);
-
-        buttonGroup4.add(yRightButton);
-        yRightButton.setText("right");
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 2;
-        gridBagConstraints.gridy = 3;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        gridBagConstraints.weightx = 1.0;
-        rectBasePanel.add(yRightButton, gridBagConstraints);
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 4;
-        gridBagConstraints.gridwidth = 3;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
-        gridBagConstraints.weighty = 1.0;
-        rectBasePanel.add(jPanel8, gridBagConstraints);
-
-        jTabbedPane1.addTab("2 comp. rect", rectBasePanel);
+        basePanel = new javax.swing.JPanel();
+        jPanel4 = new javax.swing.JPanel();
+        xComponentUI = new pl.edu.icm.visnow.lib.gui.ComponentBasedUI.ComponentFeatureUI();
+        xExtentSlider = new pl.edu.icm.visnow.gui.widgets.SubRangeSlider.SubRangeSlider();
+        jPanel5 = new javax.swing.JPanel();
+        yComponentUI = new pl.edu.icm.visnow.lib.gui.ComponentBasedUI.ComponentFeatureUI();
+        yExtentSlider = new pl.edu.icm.visnow.gui.widgets.SubRangeSlider.SubRangeSlider();
+        jPanel2 = new javax.swing.JPanel();
 
         setMinimumSize(new java.awt.Dimension(150, 580));
         setPreferredSize(new java.awt.Dimension(200, 600));
         setLayout(new java.awt.GridBagLayout());
+
+        jPanel3.setBorder(javax.swing.BorderFactory.createTitledBorder("graph type"));
+        jPanel3.setLayout(new java.awt.GridBagLayout());
+
+        buttonGroup1.add(zeroBaseButton);
+        zeroBaseButton.setSelected(true);
+        zeroBaseButton.setText("zero based");
+        zeroBaseButton.addActionListener(new java.awt.event.ActionListener()
+        {
+            public void actionPerformed(java.awt.event.ActionEvent evt)
+            {
+                zeroBaseButtonActionPerformed(evt);
+            }
+        });
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 1;
+        jPanel3.add(zeroBaseButton, gridBagConstraints);
+
+        buttonGroup1.add(minBaseButton);
+        minBaseButton.setText("min based");
+        minBaseButton.addActionListener(new java.awt.event.ActionListener()
+        {
+            public void actionPerformed(java.awt.event.ActionEvent evt)
+            {
+                minBaseButtonActionPerformed(evt);
+            }
+        });
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 1;
+        gridBagConstraints.gridy = 1;
+        jPanel3.add(minBaseButton, gridBagConstraints);
+
+        dataComponentSelector.setPreferredSize(new java.awt.Dimension(200, 50));
+        dataComponentSelector.addChangeListener(new javax.swing.event.ChangeListener()
+        {
+            public void stateChanged(javax.swing.event.ChangeEvent evt)
+            {
+                dataComponentSelectorStateChanged(evt);
+            }
+        });
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridwidth = 2;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        jPanel3.add(dataComponentSelector, gridBagConstraints);
 
         scaleSlider.setBorder(javax.swing.BorderFactory.createTitledBorder("graph scale"));
         scaleSlider.setMinimumSize(new java.awt.Dimension(180, 65));
@@ -303,134 +149,112 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
         gridBagConstraints.gridy = 2;
+        gridBagConstraints.gridwidth = 2;
         gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
         gridBagConstraints.weightx = 1.0;
-        add(scaleSlider, gridBagConstraints);
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 6;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.VERTICAL;
-        gridBagConstraints.weighty = 1.0;
-        add(jPanel1, gridBagConstraints);
-
-        jPanel3.setBorder(javax.swing.BorderFactory.createTitledBorder("graph type"));
-        jPanel3.setLayout(new java.awt.GridLayout(2, 2));
-
-        buttonGroup1.add(zeroBaseButton);
-        zeroBaseButton.setFont(new java.awt.Font("Dialog", 0, 12)); // NOI18N
-        zeroBaseButton.setSelected(true);
-        zeroBaseButton.setText("zero based");
-        zeroBaseButton.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
-                zeroBaseButtonActionPerformed(evt);
-            }
-        });
-        jPanel3.add(zeroBaseButton);
-
-        buttonGroup1.add(minBaseButton);
-        minBaseButton.setFont(new java.awt.Font("Dialog", 0, 12)); // NOI18N
-        minBaseButton.setText("min based");
-        minBaseButton.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
-                minBaseButtonActionPerformed(evt);
-            }
-        });
-        jPanel3.add(minBaseButton);
+        jPanel3.add(scaleSlider, gridBagConstraints);
 
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 1;
+        gridBagConstraints.gridy = 0;
         gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
         gridBagConstraints.weightx = 1.0;
         add(jPanel3, gridBagConstraints);
 
-        dataComponentSelector.addChangeListener(new javax.swing.event.ChangeListener()
-        {
-            public void stateChanged(javax.swing.event.ChangeEvent evt)
-            {
-                dataComponentSelectorStateChanged(evt);
-            }
-        });
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        add(dataComponentSelector, gridBagConstraints);
-
-        jLabel1.setFont(new java.awt.Font("Dialog", 0, 12)); // NOI18N
         jLabel1.setText("block relative dimension and position");
         jLabel1.setMaximumSize(new java.awt.Dimension(215, 25));
         jLabel1.setMinimumSize(new java.awt.Dimension(215, 25));
         jLabel1.setPreferredSize(new java.awt.Dimension(215, 25));
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 3;
+        gridBagConstraints.gridy = 2;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         gridBagConstraints.insets = new java.awt.Insets(0, 3, 0, 0);
         add(jLabel1, gridBagConstraints);
 
-        constantBasePanel.setMinimumSize(new java.awt.Dimension(135, 150));
-        constantBasePanel.addComponentListener(new java.awt.event.ComponentAdapter()
+        basePanel.setMinimumSize(new java.awt.Dimension(135, 150));
+        basePanel.addComponentListener(new java.awt.event.ComponentAdapter()
         {
             public void componentShown(java.awt.event.ComponentEvent evt)
             {
-                constantBasePanelComponentShown(evt);
+                basePanelComponentShown(evt);
             }
         });
-        constantBasePanel.setLayout(new java.awt.GridBagLayout());
+        basePanel.setLayout(new java.awt.GridBagLayout());
 
-        xBlockSlider.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "x block size and position", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Dialog", 0, 10))); // NOI18N
-        xBlockSlider.setFont(new java.awt.Font("Dialog", 0, 10)); // NOI18N
-        xBlockSlider.setMaximum(1.0F);
-        xBlockSlider.setMinimumSize(new java.awt.Dimension(60, 65));
-        xBlockSlider.setPaintLabels(true);
-        xBlockSlider.setPaintTicks(true);
-        xBlockSlider.setPreferredSize(new java.awt.Dimension(200, 65));
-        xBlockSlider.addChangeListener(new javax.swing.event.ChangeListener()
-        {
-            public void stateChanged(javax.swing.event.ChangeEvent evt)
-            {
-                xBlockSliderStateChanged(evt);
-            }
-        });
+        jPanel4.setBorder(javax.swing.BorderFactory.createTitledBorder("x"));
+        jPanel4.setLayout(new java.awt.GridBagLayout());
         gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 0;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         gridBagConstraints.weightx = 1.0;
-        constantBasePanel.add(xBlockSlider, gridBagConstraints);
+        jPanel4.add(xComponentUI, gridBagConstraints);
 
-        yBlockSlider.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "y block size and position", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Dialog", 0, 10))); // NOI18N
-        yBlockSlider.setFont(new java.awt.Font("Dialog", 0, 10)); // NOI18N
-        yBlockSlider.setMaximum(1.0F);
-        yBlockSlider.setMinimumSize(new java.awt.Dimension(60, 65));
-        yBlockSlider.setPaintLabels(true);
-        yBlockSlider.setPaintTicks(true);
-        yBlockSlider.setPreferredSize(new java.awt.Dimension(200, 65));
-        yBlockSlider.addChangeListener(new javax.swing.event.ChangeListener()
+        xExtentSlider.setPaintLabels(true);
+        xExtentSlider.setPaintTicks(true);
+        xExtentSlider.addChangeListener(new javax.swing.event.ChangeListener()
         {
             public void stateChanged(javax.swing.event.ChangeEvent evt)
             {
-                yBlockSliderStateChanged(evt);
+                xExtentSliderStateChanged(evt);
             }
         });
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
         gridBagConstraints.gridy = 1;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
-        constantBasePanel.add(yBlockSlider, gridBagConstraints);
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 2;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
-        gridBagConstraints.weighty = 1.0;
-        constantBasePanel.add(jPanel6, gridBagConstraints);
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        jPanel4.add(xExtentSlider, gridBagConstraints);
 
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 4;
+        gridBagConstraints.gridy = 1;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        add(constantBasePanel, gridBagConstraints);
+        basePanel.add(jPanel4, gridBagConstraints);
+
+        jPanel5.setBorder(javax.swing.BorderFactory.createTitledBorder("y"));
+        jPanel5.setLayout(new java.awt.GridBagLayout());
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 0;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        gridBagConstraints.weightx = 1.0;
+        jPanel5.add(yComponentUI, gridBagConstraints);
+
+        yExtentSlider.setPaintLabels(true);
+        yExtentSlider.setPaintTicks(true);
+        yExtentSlider.addChangeListener(new javax.swing.event.ChangeListener()
+        {
+            public void stateChanged(javax.swing.event.ChangeEvent evt)
+            {
+                yExtentSliderStateChanged(evt);
+            }
+        });
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 1;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        jPanel5.add(yExtentSlider, gridBagConstraints);
+
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 2;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        gridBagConstraints.weightx = 1.0;
+        basePanel.add(jPanel5, gridBagConstraints);
+
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 3;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
+        gridBagConstraints.weightx = 1.0;
+        add(basePanel, gridBagConstraints);
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 4;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
+        gridBagConstraints.weighty = 1.3;
+        add(jPanel2, gridBagConstraints);
     }// </editor-fold>//GEN-END:initComponents
 
     private void scaleSliderStateChanged(javax.swing.event.ChangeEvent evt) {//GEN-FIRST:event_scaleSliderStateChanged
@@ -458,67 +282,24 @@ public class GUI extends javax.swing.JPanel
         params.fireStateChanged();
     }//GEN-LAST:event_minBaseButtonActionPerformed
 
-    private void xyComponentSelectorStateChanged(javax.swing.event.ChangeEvent evt)//GEN-FIRST:event_xyComponentSelectorStateChanged
-    {//GEN-HEADEREND:event_xyComponentSelectorStateChanged
-        params.setXYComponent(xyComponentSelector.getComponent());
-        params.fireStateChanged();
-    }//GEN-LAST:event_xyComponentSelectorStateChanged
+    private void basePanelComponentShown(java.awt.event.ComponentEvent evt)//GEN-FIRST:event_basePanelComponentShown
+    {//GEN-HEADEREND:event_basePanelComponentShown
+        
+    }//GEN-LAST:event_basePanelComponentShown
 
-    private void xComponentSelectorStateChanged(javax.swing.event.ChangeEvent evt)//GEN-FIRST:event_xComponentSelectorStateChanged
-    {//GEN-HEADEREND:event_xComponentSelectorStateChanged
-        params.setXComponent(xComponentSelector.getComponent());
-        params.fireStateChanged();
-    }//GEN-LAST:event_xComponentSelectorStateChanged
+    private void xExtentSliderStateChanged(javax.swing.event.ChangeEvent evt)//GEN-FIRST:event_xExtentSliderStateChanged
+    {//GEN-HEADEREND:event_xExtentSliderStateChanged
+        if (!xExtentSlider.isAdjusting())
+            params.setXRange(new float[] {xExtentSlider.getBottomValue() / 100f, 
+                                          xExtentSlider.getTopValue() / 100f});
+    }//GEN-LAST:event_xExtentSliderStateChanged
 
-    private void yComponentSelectorStateChanged(javax.swing.event.ChangeEvent evt)//GEN-FIRST:event_yComponentSelectorStateChanged
-    {//GEN-HEADEREND:event_yComponentSelectorStateChanged
-        params.setYComponent(yComponentSelector.getComponent());
-        params.fireStateChanged();
-    }//GEN-LAST:event_yComponentSelectorStateChanged
-
-    private void xBlockSliderStateChanged(javax.swing.event.ChangeEvent evt)//GEN-FIRST:event_xBlockSliderStateChanged
-    {//GEN-HEADEREND:event_xBlockSliderStateChanged
-        params.setAdjusting(xBlockSlider.isAdjusting());
-        params.setXRange(new float[]{xBlockSlider.getBottomValue(), xBlockSlider.getTopValue()});
-        params.fireStateChanged();
-    }//GEN-LAST:event_xBlockSliderStateChanged
-
-    private void yBlockSliderStateChanged(javax.swing.event.ChangeEvent evt)//GEN-FIRST:event_yBlockSliderStateChanged
-    {//GEN-HEADEREND:event_yBlockSliderStateChanged
-        params.setAdjusting(yBlockSlider.isAdjusting());
-        params.setYRange(new float[]{yBlockSlider.getBottomValue(), yBlockSlider.getTopValue()});
-        params.fireStateChanged(); // TODO add your handling code here:
-    }//GEN-LAST:event_yBlockSliderStateChanged
-
-    private void leftButtonActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_leftButtonActionPerformed
-    {//GEN-HEADEREND:event_leftButtonActionPerformed
-        // TODO add your handling code here:
-    }//GEN-LAST:event_leftButtonActionPerformed
-
-    private void centerButtonActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_centerButtonActionPerformed
-    {//GEN-HEADEREND:event_centerButtonActionPerformed
-        // TODO add your handling code here:
-    }//GEN-LAST:event_centerButtonActionPerformed
-
-    private void rightButtonActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_rightButtonActionPerformed
-    {//GEN-HEADEREND:event_rightButtonActionPerformed
-        // TODO add your handling code here:
-    }//GEN-LAST:event_rightButtonActionPerformed
-
-    private void constantBasePanelComponentShown(java.awt.event.ComponentEvent evt)//GEN-FIRST:event_constantBasePanelComponentShown
-    {//GEN-HEADEREND:event_constantBasePanelComponentShown
-        params.setType(Params.CONSTANT);
-    }//GEN-LAST:event_constantBasePanelComponentShown
-
-    private void squareBasePanelComponentShown(java.awt.event.ComponentEvent evt)//GEN-FIRST:event_squareBasePanelComponentShown
-    {//GEN-HEADEREND:event_squareBasePanelComponentShown
-        params.setType(Params.SQUARE);
-    }//GEN-LAST:event_squareBasePanelComponentShown
-
-    private void rectBasePanelComponentShown(java.awt.event.ComponentEvent evt)//GEN-FIRST:event_rectBasePanelComponentShown
-    {//GEN-HEADEREND:event_rectBasePanelComponentShown
-        params.setType(Params.RECT);
-    }//GEN-LAST:event_rectBasePanelComponentShown
+    private void yExtentSliderStateChanged(javax.swing.event.ChangeEvent evt)//GEN-FIRST:event_yExtentSliderStateChanged
+    {//GEN-HEADEREND:event_yExtentSliderStateChanged
+        if (!yExtentSlider.isAdjusting())
+            params.setYRange(new float[] {yExtentSlider.getBottomValue() / 100f, 
+                                          yExtentSlider.getTopValue() / 100f});
+    }//GEN-LAST:event_yExtentSliderStateChanged
 
     public void setInField(RegularField inField)
     {
@@ -527,9 +308,6 @@ public class GUI extends javax.swing.JPanel
             return;
         this.inField = inField;
         dataComponentSelector.setDataSchema(inField.getSchema());
-        xComponentSelector.setDataSchema(inField.getSchema());
-        yComponentSelector.setDataSchema(inField.getSchema());
-        xyComponentSelector.setDataSchema(inField.getSchema());
         params.setComponent(0);
         setScaleMinMax();
         params.setActive(true);
@@ -559,40 +337,26 @@ public class GUI extends javax.swing.JPanel
     public void setParams(Params params)
     {
         this.params = params;
+        xComponentUI.setComponentFeature(params.getxComponent());
+        yComponentUI.setComponentFeature(params.getyComponent());
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JPanel basePanel;
     private javax.swing.ButtonGroup buttonGroup1;
     private javax.swing.ButtonGroup buttonGroup2;
-    private javax.swing.ButtonGroup buttonGroup3;
-    private javax.swing.ButtonGroup buttonGroup4;
-    private javax.swing.JRadioButton centerButton;
-    private javax.swing.JPanel constantBasePanel;
     private pl.edu.icm.visnow.lib.gui.DataComponentSelector dataComponentSelector;
     private javax.swing.JLabel jLabel1;
-    private javax.swing.JPanel jPanel1;
+    private javax.swing.JPanel jPanel2;
     private javax.swing.JPanel jPanel3;
-    private javax.swing.JPanel jPanel6;
-    private javax.swing.JPanel jPanel7;
-    private javax.swing.JPanel jPanel8;
-    private javax.swing.JTabbedPane jTabbedPane1;
-    private javax.swing.JRadioButton leftButton;
+    private javax.swing.JPanel jPanel4;
+    private javax.swing.JPanel jPanel5;
     private javax.swing.JRadioButton minBaseButton;
-    private javax.swing.JPanel rectBasePanel;
-    private javax.swing.JRadioButton rightButton;
     private pl.edu.icm.visnow.gui.widgets.FloatSlider scaleSlider;
-    private javax.swing.JPanel squareBasePanel;
-    private pl.edu.icm.visnow.gui.widgets.FloatSubRangeSlider.FloatSubRangeSlider xBlockSlider;
-    private javax.swing.JRadioButton xCenterButton;
-    private pl.edu.icm.visnow.lib.gui.DataComponentSelector xComponentSelector;
-    private javax.swing.JRadioButton xLeftButton;
-    private javax.swing.JRadioButton xRightButton;
-    private pl.edu.icm.visnow.lib.gui.DataComponentSelector xyComponentSelector;
-    private pl.edu.icm.visnow.gui.widgets.FloatSubRangeSlider.FloatSubRangeSlider yBlockSlider;
-    private javax.swing.JRadioButton yCenterButton;
-    private pl.edu.icm.visnow.lib.gui.DataComponentSelector yComponentSelector;
-    private javax.swing.JRadioButton yLeftButton;
-    private javax.swing.JRadioButton yRightButton;
+    private pl.edu.icm.visnow.lib.gui.ComponentBasedUI.ComponentFeatureUI xComponentUI;
+    private pl.edu.icm.visnow.gui.widgets.SubRangeSlider.SubRangeSlider xExtentSlider;
+    private pl.edu.icm.visnow.lib.gui.ComponentBasedUI.ComponentFeatureUI yComponentUI;
+    private pl.edu.icm.visnow.gui.widgets.SubRangeSlider.SubRangeSlider yExtentSlider;
     private javax.swing.JRadioButton zeroBaseButton;
     // End of variables declaration//GEN-END:variables
 }

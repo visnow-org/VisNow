@@ -490,12 +490,10 @@ public class Display3DPanel
                 if (evt.getButton() == MouseEvent.BUTTON1) {
                     if (evt.getClickCount() > 1) 
                         reset();
-                    else if ((evt.getModifiers() & MouseEvent.CTRL_MASK) != 0) 
-                        pickObject.consume2DSelectModule(evt.getX(),
-                                                         evt.getY());
+                    else if (((evt.getModifiers() & MouseEvent.CTRL_MASK) != 0)) 
+                        pickObject.consume2DSelectModule(evt);
                     if (pick3DActive)
-                        pickObject.consumeEmulated3DPick(evt.getX(),
-                                                         evt.getY());
+                        pickObject.consumeEmulated3DPick(evt);
                 }
                 if (evt.getButton() == MouseEvent.BUTTON3) {
                     if (getControlsFrame() != null) {
