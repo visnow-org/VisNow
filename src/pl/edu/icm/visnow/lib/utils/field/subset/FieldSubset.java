@@ -54,6 +54,7 @@ import pl.edu.icm.jscic.TimeData;
 import pl.edu.icm.jscic.cells.CellType;
 import pl.edu.icm.jscic.dataarrays.DataArray;
 import static pl.edu.icm.jscic.utils.CropDownUtils.cropDownArray;
+import pl.edu.icm.visnow.geometries.interactiveGlyphs.InteractiveGlyph.GlyphType;
 import static pl.edu.icm.visnow.geometries.interactiveGlyphs.InteractiveGlyph.GlyphType.*;
 import pl.edu.icm.visnow.geometries.interactiveGlyphs.InteractiveGlyphParams;
 import pl.edu.icm.visnow.lib.gui.ComponentBasedUI.range.ComponentSubrange;
@@ -71,8 +72,9 @@ import pl.edu.icm.visnow.lib.utils.interpolation.SubsetGeometryComponents;
 public class FieldSubset
 {
 
-    private static LogicLargeArray generateMask(GeometricSubsetParams params, long nNodes, FloatLargeArray fieldCoords)
+    private static LogicLargeArray generateMask(GeometricSubsetParams params, long trueNSpace, FloatLargeArray fieldCoords)
     {
+        long nNodes = fieldCoords.length() / 3;
         InteractiveGlyphParams geometryParams = params.getGeometryParams();
         LogicLargeArray mask = new LogicLargeArray(nNodes);
         float[] center = geometryParams.getCenter();
@@ -82,7 +84,6 @@ public class FieldSubset
         float[] u = geometryParams.getU();
         float[] v = geometryParams.getV();
         float[] w = geometryParams.getW();
-        
         switch (params.getSubsetGeometry()) {
         case SPHERE:
         case CIRCLE:
@@ -97,26 +98,28 @@ public class FieldSubset
             }
             break;
         case BOX:
-            for (long i = 0; i < mask.length(); i++) {
-                float ru = 0, rv = 0, rw = 0;
-                for (int j = 0; j < 3; j++) {
-                    float f = fieldCoords.getFloat(3 * i + j) - center[j];
-                    ru += f * u[j];
-                    rv += f * v[j];
-                    rw += f * w[j];
-                }
-                mask.setBoolean(i, rU[0] < ru && ru < rU[1] && rV[0] < rv && rv < rV[1] && rW[0] < rw && rw < rW[1]);
-            }
         case RECTANGLE:
-            for (long i = 0; i < mask.length(); i++) {
-                float ru = 0, rv = 0;
-                for (int j = 0; j < 3; j++) {
-                    float f = fieldCoords.getFloat(3 * i + j) - center[j];
-                    ru += f * u[j];
-                    rv += f * v[j];
+            if (trueNSpace == 3)
+                for (long i = 0; i < mask.length(); i++) {
+                    float ru = 0, rv = 0, rw = 0;
+                    for (int j = 0; j < 3; j++) {
+                        float f = fieldCoords.getFloat(3 * i + j) - center[j];
+                        ru += f * u[j];
+                        rv += f * v[j];
+                        rw += f * w[j];
+                    }
+                    mask.setBoolean(i, rU[0] < ru && ru < rU[1] && rV[0] < rv && rv < rV[1] && rW[0] < rw && rw < rW[1]);
                 }
-                mask.setBoolean(i, rU[0] < ru && ru < rU[1] && rV[0] < rv && rv < rV[1]);
-            }
+            else
+                for (long i = 0; i < mask.length(); i++) {
+                    float ru = 0, rv = 0;
+                    for (int j = 0; j < 3; j++) {
+                        float f = fieldCoords.getFloat(3 * i + j) - center[j];
+                        ru += f * u[j];
+                        rv += f * v[j];
+                    }
+                    mask.setBoolean(i, rU[0] < ru && ru < rU[1] && rV[0] < rv && rv < rV[1]);
+                }
             break;
         }
         return mask;
@@ -594,7 +597,7 @@ public class FieldSubset
         int[] dims = inField.getDims();
         if (params.isGeometricCrop()) {
             if (inField.hasCoords())
-                mask = generateMask(params, inField.getNNodes(), inField.getCoords(0));
+                mask = generateMask(params, inField.getTrueNSpace() ,inField.getCoords(0));
             else 
                 mask = generateMask(params, dims, inField.getAffine());
         }
@@ -855,7 +858,7 @@ public class FieldSubset
     {
         LogicLargeArray mask;
         if (params.isGeometricCrop())
-            mask = generateMask(params, inField.getNNodes(), inField.getCoords(0));
+            mask = generateMask(params, inField.getTrueNSpace(), inField.getCoords(0));
         else
             mask = generateMask(params, inField);
         if (params.getProcessingDepth() == MASK) {
