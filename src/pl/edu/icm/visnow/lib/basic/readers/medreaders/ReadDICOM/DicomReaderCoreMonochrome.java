@@ -3210,7 +3210,7 @@ public class DicomReaderCoreMonochrome extends DicomReaderCore
         long li = 0;
         for (int y = 0; y < height; y += downsize[1]) {
             for (int x = 0; x < width; x += downsize[0]) {
-                iData.setInt(offset + li, 0xFFFF&sSliceData[y * width + x]); //works fine for PixelRepresentation=0
+                iData.setInt(offset + li, 0xFFFF&sSliceData[y * width + x]);
                 li++;
             }
         }
