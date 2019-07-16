@@ -77,7 +77,7 @@ public class DicomReaderCoreMonochrome extends DicomReaderCore
 
         AttributeList atl;
         Attribute att;
-        int samplesPerPixel, width, height, depth, bitsAllocated, bitsStored;
+        int samplesPerPixel, width, height, depth, bitsAllocated, bitsStored, pixelRepresentation;
         String photometricInterpretation = null;
 
         atl = entries.get(0).getHeader();
@@ -145,6 +145,12 @@ public class DicomReaderCoreMonochrome extends DicomReaderCore
         }
         bitsStored = att.getSingleIntegerValueOrDefault(8);        
         
+        pixelRepresentation = 0;
+        att = atl.get(TagFromName.PixelRepresentation);
+        if (att != null) {
+            pixelRepresentation = att.getSingleIntegerValueOrDefault(0);
+        }
+
         att = atl.get(TagFromName.PatientName);
         if (att != null) {
             patientName = att.getSingleStringValueOrDefault("dicom_data");
@@ -336,7 +342,7 @@ public class DicomReaderCoreMonochrome extends DicomReaderCore
                     DataArray[] out = new DataArray[1];
                     out[0] = DataArray.create(bData, 1, patientName);
                     return out;
-                } else if (bitsAllocated == 16 && bitsStored < 16) {
+                } else if ((bitsAllocated == 16 && bitsStored < 16) || (bitsAllocated == 16 && bitsStored == 16 && pixelRepresentation == 1)) {
                     ShortLargeArray sData = new ShortLargeArray(nData);
                     int bgValueGlobal = 0;
 
@@ -478,7 +484,7 @@ public class DicomReaderCoreMonochrome extends DicomReaderCore
                     DataArray[] out = new DataArray[1];
                     out[0] = DataArray.create(sData, 1, patientName);
                     return out;
-                } else if (bitsAllocated == 16 && bitsStored == 16) {
+                } else if (bitsAllocated == 16 && bitsStored == 16 && pixelRepresentation == 0) {
                     //we do not support unsigned short so this is specific case to read shorts as int
                     IntLargeArray iData = new IntLargeArray(nData);
                     int bgValueGlobal = 0;
@@ -3088,7 +3094,7 @@ public class DicomReaderCoreMonochrome extends DicomReaderCore
             System.err.println("DICOM ERROR: Wrong BitsAllocated!");
             return Integer.MAX_VALUE;
         }
-
+        
         int rescaleIntercept = 0;
         boolean useRescaleIntercept = false;
         att = atl.get(TagFromName.RescaleIntercept);
@@ -3193,7 +3199,7 @@ public class DicomReaderCoreMonochrome extends DicomReaderCore
         long li = 0;
         for (int y = 0; y < height; y += downsize[1]) {
             for (int x = 0; x < width; x += downsize[0]) {
-                iData.setInt(offset + li, 0xFFFF&sSliceData[y * width + x]);
+                iData.setInt(offset + li, 0xFFFF&sSliceData[y * width + x]); //works fine for PixelRepresentation=0
                 li++;
             }
         }
