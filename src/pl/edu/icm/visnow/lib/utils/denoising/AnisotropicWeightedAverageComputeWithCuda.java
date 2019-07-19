@@ -43,6 +43,7 @@ import java.io.*;
 import jcuda.*;
 import jcuda.driver.*;
 import static jcuda.driver.JCudaDriver.*;
+import jcuda.runtime.JCuda;
 
 import org.apache.log4j.Logger;
 
@@ -51,6 +52,7 @@ import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.jscic.dataarrays.DataArrayType;
 import pl.edu.icm.jscic.utils.ConvertUtils;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
+import pl.edu.icm.jlargearrays.LargeArray;
 import pl.edu.icm.visnow.engine.core.ProgressAgent;
 import pl.edu.icm.visnow.lib.basic.filters.AnisotropicDenoiser.AnisotropicDenoiser;
 
@@ -127,10 +129,7 @@ public class AnisotropicWeightedAverageComputeWithCuda extends AbstractAnisotrop
         outField.setPreferredExtents(inField.getPreferredExtents(), inField.getPreferredPhysicalExtents());
 
         for (int iComponent = 0; iComponent < params.getComponentsNumber(); iComponent++) {
-            // Get raw float[] arrays (stored in host memory).
-            h_data = getRawDataArray(inField, params.getComponent(iComponent));
-            h_anisotropy = getRawAnisotropyArray(anisotropyField, params.getAnisotropyComponent(iComponent));
-
+            
             String name = inField.getComponent(params.getComponent(iComponent)).getName();
 
             // Enable exceptions and omit all subsequent error checks.
@@ -162,6 +161,18 @@ public class AnisotropicWeightedAverageComputeWithCuda extends AbstractAnisotrop
             int minor = minorArray[0];
             LOGGER.info("Detected Compute Capability " + major + "." + minor + "...");
             
+            long[] free = new long[1];
+            long[] total = new long[1];
+            JCuda.cudaMemGetInfo(free, total);
+            long maxSize = free[0] / 15; //25% safety margin added;
+            int partWidth = dims[2];
+            int partSize = outNdata;
+            int nParts = 1;
+            if (outNdata > maxSize) {    // insufficient memory to process whole field
+                partWidth = (int)(maxSize / (dims[0] * dims[1])) + 2 * radius;
+                nParts = (dims[2] + partWidth - 1) / partWidth; 
+            }                            // field will be sliced to nParts z-slices
+            
             String separator = File.separator;
             String ptxFileName = (major == 3 && minor == 5) ? "AnisotropicWeightedAverageCudaKernelsKepler" : "AnisotropicWeightedAverageCudaKernels";
             if (major == 3 && minor == 5)
@@ -185,6 +196,150 @@ public class AnisotropicWeightedAverageComputeWithCuda extends AbstractAnisotrop
 
             // Allocate memory on device.
             // Copy arrays to the device.
+            
+            if (nParts == 1) {
+// Get raw float[] arrays (stored in host memory).
+                h_data = getRawDataArray(inField, params.getComponent(iComponent));
+                h_anisotropy = getRawAnisotropyArray(anisotropyField, params.getAnisotropyComponent(iComponent));
+
+                CUdeviceptr d_data = new CUdeviceptr();
+                CUdeviceptr d_anisotropy = new CUdeviceptr();
+                CUdeviceptr d_output = new CUdeviceptr();
+
+                cuMemAlloc(d_data, outNdata * Sizeof.FLOAT);
+                cuMemAlloc(d_anisotropy, outNdata * Sizeof.FLOAT);
+                cuMemAlloc(d_output, outNdata * Sizeof.FLOAT);
+
+                cuMemcpyHtoD(d_data, Pointer.to(h_data), outNdata * Sizeof.FLOAT);
+                cuMemcpyHtoD(d_anisotropy, Pointer.to(h_anisotropy), outNdata * Sizeof.FLOAT);
+
+                // Load balancing.
+                int blockSizeX = 16;
+                int blockSizeY = 8;
+                int blockSizeZ = 8;
+                if (major == 1) {
+                    blockSizeX = 8;
+                    blockSizeY = 4;
+                    blockSizeZ = 8;
+                }
+
+                // Compute grid size.
+                // TODO Check limits.
+                // int gridSizeX = (int)Math.ceil((double)outNdata / blockSizeX);
+                int gridSizeX = dims[0] / blockSizeX;
+                int restX = dims[0] % blockSizeX;
+                if (restX != 0) {
+                    gridSizeX++;
+                }
+
+                int gridSizeY = dims[1] / blockSizeY;
+                int restY = dims[1] % blockSizeY;
+                if (restY != 0) {
+                    gridSizeY++;
+                }
+
+                int chunk_length = 8;
+                int num_chunks = dims[2] / chunk_length;
+                int rest = dims[2] % chunk_length;
+                if (rest != 0) {
+                    num_chunks++;
+                }
+
+                int gridSizeZ = chunk_length / blockSizeZ;
+                int restZ = chunk_length % blockSizeZ;
+                if (restZ != 0) {
+                    gridSizeZ++;
+                }
+
+                // Call the kernel function.
+                CUdeviceptr tmp;
+                for (int i = 0; i < iterations; ++i) {
+                    for (int chunk = 0; chunk < num_chunks; ++chunk) {
+                        LOGGER.info("[chunk " + (chunk + 1) + "/" + num_chunks + "; iteration " + (i + 1) + "/" + iterations + "] Launching kernel on thread block " + blockSizeX + " x " + blockSizeY + " x " + blockSizeZ + "; grid " + gridSizeX + " x " + gridSizeY + " x " + gridSizeZ + "...");
+                        // Set up the kernel parameters: A pointer to an array
+                        // of pointers which point to the actual values.
+                        Pointer kernelParameters = Pointer.to(
+                            Pointer.to(d_data),
+                            Pointer.to(d_anisotropy),
+                            Pointer.to(d_output),
+                            Pointer.to(new int[]{dims[0]}),
+                            Pointer.to(new int[]{dims[1]}),
+                            Pointer.to(new int[]{dims[2]}),
+                            Pointer.to(new int[]{chunk}),
+                            Pointer.to(new int[]{chunk_length}),
+                            Pointer.to(new int[]{radius}),
+                            Pointer.to(new float[]{1.0f / (slope * slope)}),
+                            Pointer.to(new float[]{1.0f / (slope1 * slope1)})
+                        );
+
+                        cuLaunchKernel(function,
+                                       gridSizeX, gridSizeY, gridSizeZ, // Grid dimension
+                                       blockSizeX, blockSizeY, blockSizeZ, // Block dimension
+                                       0, null, // Shared memory size and stream
+                                       kernelParameters, null // Kernel- and extra parameters
+                        );
+                        cuCtxSynchronize();
+
+                        // Update progress bar.
+                        double currentComponentProgress = (double) (i * num_chunks + chunk + 1) / (double) (iterations * num_chunks);
+                        progressAgent.setProgress(((double) iComponent + currentComponentProgress) / (double) params.getComponentsNumber());
+                    }
+                    // Switch pointers for next iteration.
+                    tmp = d_anisotropy; // Keep the old pointer, so that memory can be freed.
+                    d_anisotropy = d_output;
+                    d_output = tmp;
+                }
+                // Switch the pointers back, so that everything points to the right thing.
+                tmp = d_anisotropy;
+                d_anisotropy = d_output;
+                d_output = tmp;
+
+                // Allocate host output memory and copy the device output
+                // to the host.
+                h_output = new float[outNdata];
+                cuMemcpyDtoH(Pointer.to(h_output), d_output, outNdata * Sizeof.FLOAT);
+
+                DataArray typedOutput = null;
+                switch (inField.getComponent(params.getComponent(iComponent)).getType()) {
+                    case FIELD_DATA_BYTE:
+                        typedOutput = DataArray.create(ConvertUtils.convertToUnsignedByteLargeArray(new FloatLargeArray(h_output), false, 1.0f, 0.0f), 1, name);
+                        break;
+                    case FIELD_DATA_COMPLEX:
+                        throw new RuntimeException("Component " + params.getComponent(iComponent) + " has unsupported data type (complex).");
+                    case FIELD_DATA_DOUBLE:
+                        typedOutput = DataArray.create(ConvertUtils.convertToDoubleLargeArray(new FloatLargeArray(h_output)), 1, name);
+                        break;
+                    case FIELD_DATA_FLOAT:
+                        typedOutput = DataArray.create(h_output, 1, name);
+                        break;
+                    case FIELD_DATA_INT:
+                        typedOutput = DataArray.create(ConvertUtils.convertToIntLargeArray(new FloatLargeArray(h_output), false, 1.0f, 0.0f), 1, name);
+                        break;
+                    case FIELD_DATA_LOGIC:
+                        throw new RuntimeException("Component " + params.getComponent(iComponent) + " has unsupported data type (logic).");
+                    case FIELD_DATA_OBJECT:
+                        throw new RuntimeException("Component " + params.getComponent(iComponent) + " has unsupported data type (object).");
+                    case FIELD_DATA_SHORT:
+                        typedOutput = DataArray.create(ConvertUtils.convertToShortLargeArray(new FloatLargeArray(h_output), false, 1.0f, 0.0f), 1, name);
+                        break;
+                    case FIELD_DATA_STRING:
+                        throw new RuntimeException("Component " + params.getComponent(iComponent) + " has unsupported data type (string).");
+                    case FIELD_DATA_UNKNOWN:
+                        throw new RuntimeException("Could not determine the component " + params.getComponent(iComponent) + " data type.");
+                }
+                typedOutput.setPreferredRanges(inField.getComponent(params.getComponent(iComponent)).getPreferredMinValue(), inField.getComponent(params.getComponent(iComponent)).getPreferredMaxValue(), inField.getComponent(params.getComponent(iComponent)).getPreferredPhysMinValue(), inField.getComponent(params.getComponent(iComponent)).getPreferredPhysMaxValue());
+                outField.addComponent(typedOutput);
+
+                // Clean up.
+                cuMemFree(d_data);
+                cuMemFree(d_anisotropy);
+                cuMemFree(d_output);
+            }
+            else {
+                for (int iPart = 0; iPart < nParts; iPart++) {
+                    
+                }
+            }
             CUdeviceptr d_data = new CUdeviceptr();
             CUdeviceptr d_anisotropy = new CUdeviceptr();
             CUdeviceptr d_output = new CUdeviceptr();
@@ -339,7 +494,66 @@ public class AnisotropicWeightedAverageComputeWithCuda extends AbstractAnisotrop
         LOGGER.info("Using data component " + iComponent + " (" + dataArray.getName() + ").");
         return rawArray;
     }
+    /*
+    copies iPart's slab of input data tp rawArray adding bottom and top margin of the width radius 
+    to ensure consistency of processed slabs
+    */
+    private float[] getRawDataArrayPart(RegularField inField, int iComponent, int iPart, int nParts)
+    {
+        LargeArray data = inField.getComponent(iComponent).getRawArray();
+        
+        int low = (iPart * dims[2]) / nParts;
+        int up =  ((iPart + 1) * dims[2]) / nParts;
+        int sliceSize = dims[0] * dims[1];
+        float[] rawArray = new float[(up - low + 2 * radius) * sliceSize];
+        if (iPart == 0) {
+            for (int i = 0; i < up - low + radius; i++)
+                for (int j = 0, k = (low + i) * sliceSize, l = (radius + i) * sliceSize; 
+                         j < sliceSize; 
+                         j++, k++, l++) 
+                    rawArray[l] = data.getFloat(k);
+            for (int i = 0; i < radius; i++)
+                for (int j = 0, k = 0, l = i * sliceSize;
+                         j < sliceSize; 
+                         j++, k++, l++) 
+                    rawArray[l] = data.getFloat(k);
+        }
+        else if (iPart == nParts - 1) {
+            for (int i = 0; i < up - low + radius; i++)
+                for (int j = 0, k = (low + i - radius) * sliceSize, l = i * sliceSize; 
+                         j < sliceSize; 
+                         j++, k++, l++) 
+                    rawArray[l] = data.getFloat(k);
+            for (int i = 0; i < radius; i++)
+                for (int j = 0, k = (up - 1) * sliceSize, l = (i + up - low) * sliceSize;
+                         j < sliceSize; 
+                         j++, k++, l++) 
+                    rawArray[l] = data.getFloat(k);
+        }
+        else {
+            for (int i = 0; i < up - low + 2 * radius; i++)
+                for (int j = 0, k = (low + i - radius) * sliceSize, l = i * sliceSize; 
+                         j < sliceSize; 
+                         j++, k++, l++) 
+                    rawArray[l] = data.getFloat(k);
+        }
+        return rawArray;
+    }
 
+    private void setOutputArrayPart(float[] rawArray, DataArray outArray, int iPart, int nParts) {
+        
+        LargeArray data = outArray.getRawArray();
+        
+        int low = (iPart * dims[2]) / nParts;
+        int up =  ((iPart + 1) * dims[2]) / nParts;
+        int sliceSize = dims[0] * dims[1];
+            for (int i = 0; i < up - low; i++)
+                for (int j = 0, k = (low + i) * sliceSize, l = (i + radius) * sliceSize; 
+                         j < sliceSize; 
+                         j++, k++, l++) 
+                    data.setFloat(k, rawArray[l]);
+    }
+    
     private float[] getRawAnisotropyArray(RegularField anisotropyField, int anisotropyComponent)
     {
         float[] rawArray = null;
