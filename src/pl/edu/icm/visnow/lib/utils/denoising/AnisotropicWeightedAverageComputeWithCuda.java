@@ -39,13 +39,17 @@
 package pl.edu.icm.visnow.lib.utils.denoising;
 
 import java.io.*;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.Future;
 
 import jcuda.*;
 import jcuda.driver.*;
 import static jcuda.driver.JCudaDriver.*;
 import jcuda.runtime.JCuda;
+import static org.apache.commons.lang3.StringUtils.length;
 
 import org.apache.log4j.Logger;
+import pl.edu.icm.jlargearrays.ConcurrencyUtils;
 import pl.edu.icm.jlargearrays.DoubleLargeArray;
 
 import pl.edu.icm.jscic.RegularField;
@@ -55,6 +59,8 @@ import pl.edu.icm.jscic.utils.ConvertUtils;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
 import pl.edu.icm.jlargearrays.IntLargeArray;
 import pl.edu.icm.jlargearrays.LargeArray;
+import pl.edu.icm.jlargearrays.LargeArrayType;
+import pl.edu.icm.jlargearrays.LargeArrayUtils;
 import pl.edu.icm.jlargearrays.ShortLargeArray;
 import pl.edu.icm.jlargearrays.UnsignedByteLargeArray;
 import pl.edu.icm.visnow.engine.core.ProgressAgent;
@@ -103,6 +109,7 @@ public class AnisotropicWeightedAverageComputeWithCuda extends AbstractAnisotrop
             LOGGER.error("Could not compute the result on the GPU.");
         } catch (RuntimeException ex) {
             LOGGER.info(ex);
+            ex.printStackTrace();
         }
         return null;
     }
@@ -260,10 +267,10 @@ public class AnisotropicWeightedAverageComputeWithCuda extends AbstractAnisotrop
         int minor = minorArray[0];
         LOGGER.info("Detected Compute Capability " + major + "." + minor + "...");
 
-        long[] free = new long[1];
-        long[] total = new long[1];
+        long[] free  = {0};
+        long[] total = {0};
         JCuda.cudaMemGetInfo(free, total);
-        long maxSize = free[0] / 15; //25% safety margin added;
+        long maxSize  = free[0] / 15; //25% safety margin added;
         int partWidth = dims[2];
         int nParts = 1;
         if (outNdata > maxSize) {    // insufficient memory to process whole field
@@ -292,10 +299,10 @@ public class AnisotropicWeightedAverageComputeWithCuda extends AbstractAnisotrop
         CUfunction function = new CUfunction();
         cuModuleGetFunction(function, module, "denoise3DChunks");
 
-
         RegularField outField = new RegularField(dims);
         outField.setAffine(inField.getAffine().clone());
         outField.setPreferredExtents(inField.getPreferredExtents(), inField.getPreferredPhysicalExtents());
+        
         COMPONENT_LOOP:
         for (int iComponent = 0; iComponent < params.getComponentsNumber(); iComponent++) {
             DataArray inDA = inField.getComponent(params.getComponent(iComponent));
@@ -316,6 +323,7 @@ public class AnisotropicWeightedAverageComputeWithCuda extends AbstractAnisotrop
                 case FIELD_DATA_UNKNOWN:
                     LOGGER.info("Could not determine the component " + params.getComponent(iComponent) + " data type.");
                     continue COMPONENT_LOOP;
+                default:
             }
             String name = inDA.getName();
 
@@ -352,10 +360,9 @@ public class AnisotropicWeightedAverageComputeWithCuda extends AbstractAnisotrop
                 }
                 typedOutput.setPreferredRanges(inDA.getPreferredMinValue(), inDA.getPreferredMaxValue(), inDA.getPreferredPhysMinValue(), inDA.getPreferredPhysMaxValue());
                 outField.addComponent(typedOutput);
-
+                progressAgent.setProgress(iComponent / (double)params.getComponentsNumber());
             }
             else {
-                
                 LargeArray out = null;
                 switch (inDA.getType()) {
                     case FIELD_DATA_BYTE:
@@ -377,18 +384,21 @@ public class AnisotropicWeightedAverageComputeWithCuda extends AbstractAnisotrop
                         continue COMPONENT_LOOP;
                 }
                 for (int iPart = 0; iPart < nParts; iPart++) {
-                    int[] partDims = new int[] {
-                        dims[0], dims[1], ((iPart + 1) * dims[2]) / nParts - (iPart * dims[2]) / nParts
-                    };
+                    int low = (iPart * dims[2]) / nParts;
+                    int up =  ((iPart + 1) * dims[2]) / nParts;
+                    int[] partDims = new int[] {dims[0], dims[1], up - low};
                     if (iPart == 0 || iPart == nParts - 1)
                         partDims[2] += radius;
                     else
                         partDims[2] += 2 * radius;
-                    h_data = getRawDataArrayPart(inField, iComponent, iPart, nParts);
-                    h_anisotropy = getRawDataArrayPart(anisotropyField, params.getAnisotropyComponent(iComponent), iPart, nParts);
-                    h_output = computeMultipleKernel(partDims, h_data, h_anisotropy, iterations, radius, slope, slope1,
-                                                     d_data, d_anisotropy, d_output, function, major);
-                    setOutputArrayPart(h_output, out, iPart, nParts);
+                    h_data       = getRawDataArrayPart(inField, iComponent, low, up);
+                    h_anisotropy = getRawDataArrayPart(anisotropyField, params.getAnisotropyComponent(iComponent), low, up);
+                    
+                    h_output     = computeMultipleKernel(partDims, h_data, h_anisotropy, iterations, radius, slope, slope1,
+                                                         d_data, d_anisotropy, d_output, function, major);
+                    
+                    setOutputArrayPart(h_output, out, low, up);
+                    progressAgent.setProgress((nParts * iComponent + iPart) / (double)(params.getComponentsNumber() * nParts));
                 }
                 outField.addComponent(DataArray.create(out, 1, inDA.getName()).
                                       preferredRanges(inDA.getPreferredMinValue(), inDA.getPreferredMaxValue(), 
@@ -416,55 +426,42 @@ public class AnisotropicWeightedAverageComputeWithCuda extends AbstractAnisotrop
         LOGGER.info("Using data component " + iComponent + " (" + dataArray.getName() + ").");
         return rawArray;
     }
+    
+    
     /*
     copies iPart's slab of input data tp rawArray adding bottom and top margin of the width radius 
     to ensure consistency of processed slabs
     */
-    private float[] getRawDataArrayPart(RegularField inField, int iComponent, int iPart, int nParts)
+    private float[] getRawDataArrayPart(RegularField inField, int iComponent, int low, int up)
     {
-        LargeArray data = inField.getComponent(iComponent).getRawArray();
-        
-        int low = (iPart * dims[2]) / nParts;
-        int up =  ((iPart + 1) * dims[2]) / nParts;
         int sliceSize = dims[0] * dims[1];
-        if (iPart == 0) {
-            float[] rawArray = new float[(up - low + radius) * sliceSize];
-            for (int i = 0; i < up - low + radius; i++)
-                for (int j = 0, k = i * sliceSize; j < sliceSize; j++, k++) 
-                    rawArray[k] = data.getFloat(k);
-            return rawArray;
-        }
-        else if (iPart == nParts - 1) {
-            float[] rawArray = new float[(up - low + radius) * sliceSize];
-            for (int i = 0; i < up - low + radius; i++)
-                for (int j = 0, k = (i + low - radius) * sliceSize, l = i * sliceSize; 
-                         j < sliceSize; 
-                         j++, k++, l++) 
-                    rawArray[l] = data.getFloat(k);
-            return rawArray;
-        }
-        else {
-            float[] rawArray = new float[(up - low + 2 * radius) * sliceSize];
-            for (int i = 0; i < up - low + 2 * radius; i++)
-                for (int j = 0, k = (i + low - radius) * sliceSize, l = i * sliceSize; 
-                         j < sliceSize; 
-                         j++, k++, l++) 
-                    rawArray[l] = data.getFloat(k);
-            return rawArray;
-        }
+        float[] rawArray;
+        LargeArray data = inField.getComponent(iComponent).getRawArray();
+        LargeArrayType type = data.getType();
+        int width = up - low  + radius;
+        if (low > 0 && up < inField.getDims()[2])
+            width += radius;
+        rawArray = new float[width * sliceSize];
+        long start = Math.max(0, low - radius) * sliceSize;
+        if (type == LargeArrayType.FLOAT) 
+            LargeArrayUtils.arraycopy(data, start, rawArray, 0, rawArray.length);
+        else
+            for (int i = 0; i < rawArray.length; i++) 
+                rawArray[i] = data.getFloat(start + i);
+        return rawArray;
     }
 
-    private void setOutputArrayPart(float[] rawArray, LargeArray data, int iPart, int nParts) {
-        
-        int low = (iPart * dims[2]) / nParts;
-        int up =  ((iPart + 1) * dims[2]) / nParts;
+    private void setOutputArrayPart(float[] rawArray, LargeArray data, int low, int up) {
         int sliceSize = dims[0] * dims[1];
-        int off = iPart == 0 ? 0 : radius;
-        for (int i = 0; i < up - low; i++)
-            for (int j = 0, k = (low + i) * sliceSize, l = (i + off) * sliceSize; 
-                     j < sliceSize; 
-                     j++, k++, l++) 
-                data.setFloat(k, rawArray[l]);
+        int off = low == 0 ? 0 : radius;
+        LargeArrayType type = data.getType();
+        if (type == LargeArrayType.FLOAT) {
+            LargeArrayUtils.arraycopy(rawArray, off, data, low * sliceSize, (up - low) * sliceSize);
+            return;
+        }
+        long k = low * sliceSize;
+        for (int l = off * sliceSize; l < (up - low + off) * sliceSize; k++, l++)
+            data.setFloat(k, rawArray[l]);
     }
     
     private float[] getRawAnisotropyArray(RegularField anisotropyField, int anisotropyComponent)
@@ -504,13 +501,8 @@ public class AnisotropicWeightedAverageComputeWithCuda extends AbstractAnisotrop
     private static String createString(byte bytes[])
     {
         StringBuilder sb = new StringBuilder();
-        for (int i = 0; i < bytes.length; i++) {
-            char c = (char) bytes[i];
-            if (c == 0) {
-                break;
-            }
-            sb.append(c);
-        }
+        for (int i = 0; i < bytes.length && bytes[i] != 0; i++)
+            sb.append((char) bytes[i]);
         return sb.toString();
     }
 }
