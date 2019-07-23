@@ -39,17 +39,13 @@
 package pl.edu.icm.visnow.lib.utils.denoising;
 
 import java.io.*;
-import java.util.concurrent.ExecutionException;
-import java.util.concurrent.Future;
 
 import jcuda.*;
 import jcuda.driver.*;
 import static jcuda.driver.JCudaDriver.*;
 import jcuda.runtime.JCuda;
-import static org.apache.commons.lang3.StringUtils.length;
 
 import org.apache.log4j.Logger;
-import pl.edu.icm.jlargearrays.ConcurrencyUtils;
 import pl.edu.icm.jlargearrays.DoubleLargeArray;
 
 import pl.edu.icm.jscic.RegularField;
@@ -63,6 +59,7 @@ import pl.edu.icm.jlargearrays.LargeArrayType;
 import pl.edu.icm.jlargearrays.LargeArrayUtils;
 import pl.edu.icm.jlargearrays.ShortLargeArray;
 import pl.edu.icm.jlargearrays.UnsignedByteLargeArray;
+import static pl.edu.icm.jscic.dataarrays.DataArrayType.*;
 import pl.edu.icm.visnow.engine.core.ProgressAgent;
 import pl.edu.icm.visnow.lib.basic.filters.AnisotropicDenoiser.AnisotropicDenoiser;
 
@@ -78,18 +75,12 @@ import pl.edu.icm.visnow.system.main.VisNow;
  */
 public class AnisotropicWeightedAverageComputeWithCuda extends AbstractAnisotropicWeightedAverageCompute
 {
-
     private static final Logger LOGGER = Logger.getLogger(AnisotropicDenoiser.class);
 
     private int[] dims;
     private int radius;
     private float slope, slope1;
-
     private int iterations;
-
-    private float[] h_data;
-    private float[] h_anisotropy;
-    private float[] h_output;
 
     private ProgressAgent progressAgent;
 
@@ -102,6 +93,10 @@ public class AnisotropicWeightedAverageComputeWithCuda extends AbstractAnisotrop
     @Override
     public synchronized RegularField compute(RegularField inField, RegularField anisotropyField, AnisotropicDenoisingParams params, ProgressAgent progressAgent)
     {
+        radius = params.getRadius();
+        slope = params.getSlope();
+        slope1 = params.getSlope1();
+        dims = inField.getDims();
         this.progressAgent = progressAgent;
         try {
             return computeMultipleKernel(inField, anisotropyField, params);
@@ -109,7 +104,6 @@ public class AnisotropicWeightedAverageComputeWithCuda extends AbstractAnisotrop
             LOGGER.error("Could not compute the result on the GPU.");
         } catch (RuntimeException ex) {
             LOGGER.info(ex);
-            ex.printStackTrace();
         }
         return null;
     }
@@ -222,11 +216,7 @@ public class AnisotropicWeightedAverageComputeWithCuda extends AbstractAnisotrop
     {
         if (inField == null)
             return null;
-
-        radius = params.getRadius();
-        slope = params.getSlope();
-        slope1 = params.getSlope1();
-        dims = inField.getDims();
+        float[] h_data, h_anisotropy, h_output;
 
         iterations = params.getIterations();
 
@@ -303,29 +293,18 @@ public class AnisotropicWeightedAverageComputeWithCuda extends AbstractAnisotrop
         outField.setAffine(inField.getAffine().clone());
         outField.setPreferredExtents(inField.getPreferredExtents(), inField.getPreferredPhysicalExtents());
         
-        COMPONENT_LOOP:
         for (int iComponent = 0; iComponent < params.getComponentsNumber(); iComponent++) {
             DataArray inDA = inField.getComponent(params.getComponent(iComponent));
             DataArrayType type = inDA.getType();
-            switch (type) {
-                case FIELD_DATA_COMPLEX:
-                    LOGGER.info("Component " + params.getComponent(iComponent) + " has unsupported data type (complex).");
-                    continue COMPONENT_LOOP;
-                case FIELD_DATA_LOGIC:
-                    LOGGER.info("Component " + params.getComponent(iComponent) + " has unsupported data type (logic).");
-                    continue COMPONENT_LOOP;
-                case FIELD_DATA_OBJECT:
-                    LOGGER.info("Component " + params.getComponent(iComponent) + " has unsupported data type (object).");
-                    continue COMPONENT_LOOP;
-                case FIELD_DATA_STRING:
-                    LOGGER.info("Component " + params.getComponent(iComponent) + " has unsupported data type (string).");
-                    continue COMPONENT_LOOP;
-                case FIELD_DATA_UNKNOWN:
-                    LOGGER.info("Could not determine the component " + params.getComponent(iComponent) + " data type.");
-                    continue COMPONENT_LOOP;
-                default:
-            }
             String name = inDA.getName();
+            if (type == FIELD_DATA_COMPLEX ||
+                type == FIELD_DATA_LOGIC ||
+                type == FIELD_DATA_OBJECT ||
+                type == FIELD_DATA_STRING ||
+                type == FIELD_DATA_UNKNOWN) {
+                LOGGER.info("Component " + name + " has unsmoothable type " + type);
+                continue;
+            }
 
             CUdeviceptr d_data = new CUdeviceptr();
             CUdeviceptr d_anisotropy = new CUdeviceptr();
@@ -333,10 +312,10 @@ public class AnisotropicWeightedAverageComputeWithCuda extends AbstractAnisotrop
 
             
             if (nParts == 1) {
-// Get raw float[] arrays (stored in host memory).
-                h_data = getRawDataArray(inField, params.getComponent(iComponent));
+                h_data       = getRawDataArray(inField, params.getComponent(iComponent));
                 h_anisotropy = getRawAnisotropyArray(anisotropyField, params.getAnisotropyComponent(iComponent));
-                h_output = computeMultipleKernel(dims, h_data, h_anisotropy, iterations, radius, slope, slope1,
+                
+                h_output     = computeMultipleKernel(dims, h_data, h_anisotropy, iterations, radius, slope, slope1,
                                                  d_data, d_anisotropy, d_output, function, major);
                 DataArray typedOutput = null;
                 switch (inDA.getType()) {
@@ -355,8 +334,6 @@ public class AnisotropicWeightedAverageComputeWithCuda extends AbstractAnisotrop
                     case FIELD_DATA_SHORT:
                         typedOutput = DataArray.create(ConvertUtils.convertToShortLargeArray(new FloatLargeArray(h_output), false, 1.0f, 0.0f), 1, name);
                         break;
-                    default:
-                        continue COMPONENT_LOOP;
                 }
                 typedOutput.setPreferredRanges(inDA.getPreferredMinValue(), inDA.getPreferredMaxValue(), inDA.getPreferredPhysMinValue(), inDA.getPreferredPhysMaxValue());
                 outField.addComponent(typedOutput);
@@ -380,8 +357,6 @@ public class AnisotropicWeightedAverageComputeWithCuda extends AbstractAnisotrop
                     case FIELD_DATA_SHORT:
                         out = new ShortLargeArray(outNdata);
                         break;
-                    default:
-                        continue COMPONENT_LOOP;
                 }
                 for (int iPart = 0; iPart < nParts; iPart++) {
                     int low = (iPart * dims[2]) / nParts;
@@ -391,6 +366,7 @@ public class AnisotropicWeightedAverageComputeWithCuda extends AbstractAnisotrop
                         partDims[2] += radius;
                     else
                         partDims[2] += 2 * radius;
+                    
                     h_data       = getRawDataArrayPart(inField, iComponent, low, up);
                     h_anisotropy = getRawDataArrayPart(anisotropyField, params.getAnisotropyComponent(iComponent), low, up);
                     
