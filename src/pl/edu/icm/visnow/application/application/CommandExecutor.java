@@ -270,7 +270,7 @@ public class CommandExecutor
         try {
             application.getEngine().getModule(command.getName()).getCore().setForceFlag(command.getForceFlag());
             if (command.isActive())
-                application.getEngine().getModule(command.getName()).getCore().initModule(true);
+                application.getEngine().getModule(command.getName()).getCore().initModule(!command.getForceFlag());
         } catch (Exception e) {
             Displayer.ddisplay(200909302301L, e, this,
                                "ERROR IN MODULE FUNCTION:\n" +
