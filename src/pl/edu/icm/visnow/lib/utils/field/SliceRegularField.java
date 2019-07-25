@@ -124,7 +124,7 @@ public class SliceRegularField
         }
         long[] dims = inField.getLDims();
         long[] outDims = outField.getLDims();
-        if (outDims == null || outDims.length != 2 || (long)outDims[0] * (long)outDims[1] * (long)dims[axis] != inField.getNNodes())
+        if (outDims == null || outDims.length != 2 || outDims[0] * outDims[1] * dims[axis] != inField.getNNodes())
             return false;
         LogicLargeArray validOut = null;
         if (inField.hasMask()) {
