@@ -43,6 +43,7 @@ import pl.edu.icm.visnow.gui.events.FloatValueModificationEvent;
 import pl.edu.icm.visnow.gui.events.FloatValueModificationListener;
 import static org.apache.commons.math3.util.FastMath.*;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
+import pl.edu.icm.jlargearrays.LargeArrayUtils;
 
 /**
  *
@@ -135,8 +136,8 @@ public class DirectionalLargeFieldSmoothing implements Runnable
         computeSmoothingKernel(down * sigma, dims);
         this.nThreads = nThreads;
         this.iThread = iThread;
-        int nData = dims[0];
-        for (int i = 1; i < dims.length; i++)
+        long nData = 1;
+        for (int i = 0; i < dims.length; i++)
             nData *= dims[i];
         vlen = (int)(inData.length() / nData);
         outDims = new int[dims.length];
@@ -186,7 +187,7 @@ public class DirectionalLargeFieldSmoothing implements Runnable
     {
         long start = 0;
         int nDims = dims.length;
-        int step = 1;
+        long step = 1;
         long nSlices = 1;
 
         switch (direction) {
@@ -198,12 +199,10 @@ public class DirectionalLargeFieldSmoothing implements Runnable
                 nSlices = dims[1];
             if (nDims == 3)
                 nSlices *= dims[2];
-            for (long i = iThread; i < nSlices; i += nThreads) {
-                for (int j = 0; j < inSlice.length; j++) 
-                    inSlice[j] = inData.get(i * dims[0] * vlen + j);
+            for (long iSlice = iThread; iSlice < nSlices; iSlice += nThreads) {
+                LargeArrayUtils.arraycopy(inData, iSlice * dims[0] * vlen , inSlice, 0, inSlice.length);
                 smooth(down);
-                for (int j = 0; j < outSlice.length; j++) 
-                    outData.setFloat(i * outDims[0] * vlen + j, outSlice[j]);
+                LargeArrayUtils.arraycopy(outSlice, 0, outData, iSlice * outDims[0] * vlen ,outSlice.length);
             }
             break;
         case 1:
@@ -213,50 +212,36 @@ public class DirectionalLargeFieldSmoothing implements Runnable
             nSlices = dims[0];
             if (nDims == 3)
                 nSlices *= dims[2];
-            for (int i = iThread; i < nSlices; i += nThreads) {
-                int p = i / dims[0];
-                int q = i % dims[0];
+            for (long iSlice = iThread; iSlice < nSlices; iSlice += nThreads) {
+                int p = (int)(iSlice / dims[0]);
+                int q = (int)(iSlice % dims[0]);
                 if (nDims == 3)
                     start = p * dims[0] * dims[1] + q;
                 else
-                    start = i;
-                for (int j = 0, l = 0; j < dims[1]; j++)
-                    for (int k = 0; k < vlen; k++, l++)
-                        inSlice[l] = inData.getFloat((start + j * step) * vlen + k);
+                    start = iSlice;
+                for (int j = 0; j < dims[1]; j++)
+                    LargeArrayUtils.arraycopy(inData, (start + j * step) * vlen , inSlice, j * vlen, vlen);
                 smooth(down);
                 if (nDims == 3)
-                    start = p * dims[0] * outDims[1] + q;
-                for (int j = 0, l = 0; j < outDims[1]; j++)
-                    for (int k = 0; k < vlen; k++, l++)
-                        try {
-                            outData.setFloat((start + j * step) * vlen + k, outSlice[l]);
-                        } catch (Exception e) {
-                            System.out.println("1 " + start + " " + j + " " + step + " " + (start + j * step) + " " + (start + j * step) * vlen + k);
-                        }
+                    start = p * outDims[0] * outDims[1] + q;
+                else
+                    start = iSlice;
+                for (int j = 0; j < outDims[1]; j++)
+                    LargeArrayUtils.arraycopy(outSlice, j * vlen, outData, (start + j * step) * vlen, vlen);
             }
             break;
         case 2:
-            step = dims[0] * dims[1];
             inSlice = new float[dims[2] * vlen];
             outSlice = new float[outDims[2] * vlen];
             nSlices = dims[0] * dims[1];
-            for (int i = iThread; i < nSlices; i += nThreads) {
-                if (i >= nSlices)
-                    continue;
-                if (iThread == 0)
-                    fireStatusChanged((float) i / nSlices);
+            for (long iSlice = iThread; iSlice < nSlices; iSlice += nThreads) {
+                step = dims[0] * dims[1];
                 for (int j = 0, l = 0; j < dims[2]; j++)
-                    for (int k = 0; k < vlen; k++, l++)
-                        inSlice[l] = inData.getFloat((i + j * step) * vlen + k);
+                    LargeArrayUtils.arraycopy(inData, (iSlice + j * step) * vlen , inSlice, j * vlen, vlen);
                 smooth(down);
+                step = outDims[0] * outDims[1];
                 for (int j = 0, l = 0; j < outDims[2]; j++)
-                    for (int k = 0; k < vlen; k++, l++)
-                        try {
-                            outData.setFloat((i + j * step) * vlen + k, outSlice[l]);
-                        } catch (Exception e) {
-                            System.out.println("2 " + i + " " + j + " " + step + " " + (i + j * step) + " " + ((i + j * step) * vlen + k) + " " + l);
-                        }
-
+                    LargeArrayUtils.arraycopy(outSlice, j * vlen, outData, (iSlice + j * step) * vlen, vlen);
             }
             break;
         }

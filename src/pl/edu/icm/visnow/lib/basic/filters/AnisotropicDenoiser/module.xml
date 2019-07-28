@@ -7,11 +7,13 @@
                 <param name="NDIMS" value="2"/>
                 <param name="AFFINE" value="true"/>
                 <param name="DATA_VECLEN" value="1"/>
+                <param name="LARGE" value="true"/>
             </acceptor>
             <acceptor>
                 <param name="NDIMS" value="3"/>
                 <param name="AFFINE" value="true"/>
                 <param name="DATA_VECLEN" value="1"/>
+                <param name="LARGE" value="true"/>
             </acceptor>
         </input>
         <input name="anisotropyField" type="pl.edu.icm.visnow.lib.types.VNRegularField" modifiers="TRIGGERING">
@@ -19,11 +21,13 @@
                 <param name="NDIMS" value="2"/>
                 <param name="AFFINE" value="true"/>
                 <param name="DATA_VECLEN" value="1"/>
+                <param name="LARGE" value="true"/>
             </acceptor>
             <acceptor>
                 <param name="NDIMS" value="3"/>
                 <param name="AFFINE" value="true"/>
                 <param name="DATA_VECLEN" value="1"/>
+                <param name="LARGE" value="true"/>
             </acceptor>
         </input>
     </inputs>

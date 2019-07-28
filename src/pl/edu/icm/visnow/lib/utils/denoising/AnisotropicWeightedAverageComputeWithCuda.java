@@ -164,7 +164,10 @@ public class AnisotropicWeightedAverageComputeWithCuda extends AbstractAnisotrop
         CUdeviceptr tmp;
         for (int i = 0; i < iterations; ++i) {
             for (int chunk = 0; chunk < num_chunks; ++chunk) {
-                LOGGER.info("[chunk " + (chunk + 1) + "/" + num_chunks + "; iteration " + (i + 1) + "/" + iterations + "] Launching kernel on thread block " + blockSizeX + " x " + blockSizeY + " x " + blockSizeZ + "; grid " + gridSizeX + " x " + gridSizeY + " x " + gridSizeZ + "...");
+                LOGGER.info("[chunk " + (chunk + 1) + "/" + num_chunks + "; iteration " + (i + 1) + 
+                             "/" + iterations + "] Launching kernel on thread block " + 
+                             blockSizeX + " x " + blockSizeY + " x " + blockSizeZ + "; grid " + 
+                             gridSizeX + " x " + gridSizeY + " x " + gridSizeZ + "...");
                 // Set up the kernel parameters: A pointer to an array
                 // of pointers which point to the actual values.
                 Pointer kernelParameters = Pointer.to(
@@ -269,17 +272,27 @@ public class AnisotropicWeightedAverageComputeWithCuda extends AbstractAnisotrop
         }                            // field will be sliced to nParts z-slices
 
         String separator = File.separator;
-        String ptxFileName = (major == 3 && minor == 5) ? "AnisotropicWeightedAverageCudaKernelsKepler" : "AnisotropicWeightedAverageCudaKernels";
+        String ptxFileName = (major == 3 && minor == 5) ? 
+                             "AnisotropicWeightedAverageCudaKernelsKepler" : 
+                             "AnisotropicWeightedAverageCudaKernels";
         if (major == 3 && minor == 5)
             LOGGER.info("Using kernel optimized for Kepler microarchitecture (SM 3.5).");
         if (VisNow.get().isDevelopment())
-            ptxFileName = VisNow.get().getOperatingFolder() + separator + "dist" + separator + "lib" + separator + "native" + separator + "cuda" + separator + "ptxas" + separator + ptxFileName + System.getProperty("sun.arch.data.model") + ".ptx";
+            ptxFileName = VisNow.get().getOperatingFolder() + separator + 
+                          "dist" + separator + "lib" + separator + 
+                          "native" + separator + "cuda" + separator + 
+                          "ptxas" + separator + ptxFileName + 
+                          System.getProperty("sun.arch.data.model") + ".ptx";
         else
-            ptxFileName = VisNow.get().getOperatingFolder() + separator + "lib" + separator + "native" + separator + "cuda" + separator + "ptxas" + separator + ptxFileName + System.getProperty("sun.arch.data.model") + ".ptx";
+            ptxFileName = VisNow.get().getOperatingFolder() + separator + "lib" + separator + 
+                          "native" + separator + "cuda" + separator + 
+                          "ptxas" + separator + ptxFileName + 
+                          System.getProperty("sun.arch.data.model") + ".ptx";
 
         File ptxFile = new File(ptxFileName);
         if (!ptxFile.exists()) {
-            throw new IOException("CUDA kernel file (PTX assembler): " + ptxFileName + "not found! Check your installation.");
+            throw new IOException("CUDA kernel file (PTX assembler): " + 
+                                  ptxFileName + "not found! Check your installation.");
         }
 
         CUmodule module = new CUmodule();

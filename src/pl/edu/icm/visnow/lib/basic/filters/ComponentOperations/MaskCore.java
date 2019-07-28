@@ -37,12 +37,14 @@
 package pl.edu.icm.visnow.lib.basic.filters.ComponentOperations;
 
 import java.util.ArrayList;
+import pl.edu.icm.jlargearrays.FloatLargeArray;
 import pl.edu.icm.jscic.Field;
 import pl.edu.icm.jscic.RegularField;
 import pl.edu.icm.jscic.TimeData;
 import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.jlargearrays.LargeArray;
 import pl.edu.icm.jlargearrays.LogicLargeArray;
+import pl.edu.icm.jlargearrays.UnsignedByteLargeArray;
 import pl.edu.icm.visnow.engine.core.Parameters;
 import static pl.edu.icm.visnow.lib.basic.filters.ComponentOperations.ComponentOperationsShared.*;
 
@@ -76,7 +78,7 @@ public class MaskCore
         LogicLargeArray mask;
         if (outField == null)
             return;
-        int n = (int) outField.getNNodes();
+        long n = outField.getNNodes();
 
         if (params.get(MASK_COMPONENT) < 0) {
             if (params.get(ADD_TO_MASK) == false) {
@@ -90,14 +92,14 @@ public class MaskCore
         
         if (inField.getCurrentMask() == null) {
             mask = new LogicLargeArray(n);
-            for (int j = 0; j < n; j++)
+            for (long j = 0; j < n; j++)
                 mask.setByte(j, (byte) 1);
         } else {
             if (params.get(ADD_TO_MASK) == true) {
                 mask = inField.getCurrentMask().clone();
             } else {
                 mask = new LogicLargeArray(n);
-                for (int j = 0; j < n; j++)
+                for (long j = 0; j < n; j++)
                     mask.setByte(j, (byte) 1);
             }
         }
@@ -109,9 +111,9 @@ public class MaskCore
         if (i < inField.getNComponents()) {
             switch (inField.getComponent(i).getType()) {
                 case FIELD_DATA_BYTE:
-                    byte[] inB = (byte[])inField.getComponent(i).getRawArray().getData();
-                    for (int j = 0; j < n; j++)
-                        if ((0xFF & inB[j]) < low || (0xFF & inB[j]) > up)
+                    LargeArray inB = inField.getComponent(i).getRawArray();
+                    for (long j = 0; j < n; j++)
+                        if ((0xFF & inB.getByte(j)) < low || (0xFF & inB.getByte(j)) > up)
                             mask.setByte(j, (byte) 0);
                     break;
                 case FIELD_DATA_SHORT:
@@ -164,9 +166,9 @@ public class MaskCore
                         break;
                 }
             } else {
-                float[] coords = inField.getCurrentCoords() == null ? null : inField.getCurrentCoords().getData();
-                for (int j = 0; j < n; j++) {
-                    if (coords[3 * j + dim] < low || coords[3 * j + dim] > up) {
+                FloatLargeArray coords = inField.getCurrentCoords() == null ? null : inField.getCurrentCoords();
+                for (long j = 0; j < n; j++) {
+                    if (coords.getFloat(3 * j + dim) < low || coords.getFloat(3 * j + dim) > up) {
                         mask.setByte(j, (byte) 0);
                     }
                 }

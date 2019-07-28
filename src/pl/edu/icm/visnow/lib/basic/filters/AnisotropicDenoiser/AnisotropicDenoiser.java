@@ -591,7 +591,10 @@ public class AnisotropicDenoiser extends OutFieldVisualizationModule
 
                 // Check, whether "inField" and "anisotropyField" are conforming . Should be covered by acceptor mechanism.
                 if (!Arrays.equals(newAnisotropyField.getDims(), newInField.getDims())) {
-                    VisNow.get().userMessageSend(new UserMessage(this.getApplication().getTitle(), this.getName(), "Input and anisotropy fields are not consistent", "Input and anisotropy fields must have exactly the same dimensions (dims[] array).", Level.ERROR));
+                    VisNow.get().userMessageSend(new UserMessage(this.getApplication().getTitle(), this.getName(), 
+                                                                 "Input and anisotropy fields are not consistent", 
+                                                                 "Input and anisotropy fields must have exactly the same dimensions (dims[] array).", 
+                                                                 Level.ERROR));
                     this.switchPanelToDummy();
                 }
 

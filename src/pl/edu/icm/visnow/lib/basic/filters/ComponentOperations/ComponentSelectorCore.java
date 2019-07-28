@@ -121,21 +121,21 @@ public class ComponentSelectorCore
                     double maxv = da.getSchema().dataPhysToRaw(clampPhysMax[iData]);
                     double d = 255 / (maxv - minv);
                     if (actions[iData] == ComponentOperationsShared.BYTE) {
-                        byte[] outb = da.getRawByteArray().getData();
+                        UnsignedByteLargeArray outb = da.getRawByteArray();
                         if (timeStep == 0) {
                             outDa = DataArray.create(outb, da.getVectorLength(), da.getName() + "_B", da.getUnit(), da.getUserData());
                             outDa.setPreferredRanges(0, 255, da.getSchema().dataRawToPhys(0), da.getSchema().dataRawToPhys(255));
                             outField.addComponent(outDa);
                         } else 
-                            outDa.addRawArray(new UnsignedByteLargeArray(outb), time);
+                            outDa.addRawArray(outb, time);
                     } else if (actions[iData] == ComponentOperationsShared.BYTE_NORMALIZED) {
-                        byte[] outbd = null;
+                        UnsignedByteLargeArray outbd = null;
                         switch (da.getType()) {
                             case FIELD_DATA_LOGIC:
-                                byte[] bd2 = da.getRawByteArray().getData();
-                                outbd = new byte[bd2.length];
-                                for (int j = 0; j < outbd.length; j++) {
-                                    outbd[j] = bd2[j] == 0 ? Byte.MIN_VALUE : Byte.MAX_VALUE;
+                                UnsignedByteLargeArray bd2 = da.getRawByteArray();
+                                outbd = new UnsignedByteLargeArray(bd2.length());
+                                for (long j = 0; j < outbd.length(); j++) {
+                                    outbd.setUnsignedByte(j, bd2.getByte(j) == 0 ? (byte)0 : (byte)255);
                                 }
                                 break;
                             case FIELD_DATA_BYTE:
@@ -144,16 +144,9 @@ public class ComponentSelectorCore
                             case FIELD_DATA_FLOAT:
                             case FIELD_DATA_DOUBLE:
                                 LargeArray dd = da.getRawArray();
-                                outbd = new byte[(int)dd.length()];
-                                for (int j = 0; j < outbd.length; j++) {
-                                    outbd[j] = (byte) (0xff & (int) ((dd.getDouble(j) - minv) * d));
-                                }
-                                break;
-                            case FIELD_DATA_COMPLEX:
-                                double[] cd = da.getRawDoubleArray().getData();
-                                outbd = new byte[cd.length];
-                                for (int j = 0; j < outbd.length; j++) {
-                                    outbd[j] = (byte) (0xff & (int) ((cd[j] - minv) * d));
+                                outbd =new UnsignedByteLargeArray(dd.length());
+                                for (long j = 0; j < outbd.length(); j++) {
+                                    outbd.setUnsignedByte(j, (byte)(0xff & (int) ((dd.getDouble(j) - minv) * d)));
                                 }
                                 break;
                             default:
@@ -165,33 +158,33 @@ public class ComponentSelectorCore
                                     preferredRanges(0, 255, minv, maxv);
                             outField.addComponent(outDa);
                         } else {
-                            outDa.addRawArray(new UnsignedByteLargeArray(outbd), time);
+                            outDa.addRawArray(outbd, time);
                         }
                     } else if (actions[iData] == ComponentOperationsShared.SHORT) {
-                        short[] outs = da.getRawShortArray().getData();
+                        ShortLargeArray outs = da.getRawShortArray();
                         if (timeStep == 0) {
                             outDa = DataArray.create(outs, da.getVectorLength(), da.getName() + "_S", da.getUnit(), da.getUserData());
                             outDa.setPreferredRanges(minv, maxv, clampPhysMin[iData], clampPhysMax[iData]);
                             outField.addComponent(outDa);
                         } else {
-                            outDa.addRawArray(new ShortLargeArray(outs), time);
+                            outDa.addRawArray(outs, time);
                         }
                     } else if (actions[iData] == ComponentOperationsShared.SHORT_NORMALIZED) {
                         d = ((double) Short.MAX_VALUE - Short.MIN_VALUE) / (maxv - minv);
-                        short[] outsd = null;
+                        ShortLargeArray outsd = null;
                         switch (da.getType()) {
                             case FIELD_DATA_LOGIC:
-                                byte[] bd2 = da.getRawByteArray().getData();
-                                outsd = new short[bd2.length];
-                                for (int j = 0; j < outsd.length; j++) {
-                                    outsd[j] = bd2[j] == 0 ? Short.MIN_VALUE : Short.MAX_VALUE;
+                                UnsignedByteLargeArray bd2 = da.getRawByteArray();
+                                outsd = new ShortLargeArray(bd2.length());
+                                for (long j = 0; j < outsd.length(); j++) {
+                                    outsd.setShort(j, bd2.get(j) == 0 ? Short.MIN_VALUE : Short.MAX_VALUE);
                                 }
                                 break;
                             case FIELD_DATA_BYTE:
-                                byte[] bd = (byte[])da.getRawArray().getData();
-                                outsd = new short[bd.length];
-                                for (int j = 0; j < outsd.length; j++) {
-                                    outsd[j] = (short) (((int) bd[j] - minv) * d);
+                                UnsignedByteLargeArray bd = da.getRawByteArray();
+                                outsd = new ShortLargeArray(bd.length());
+                                for (long j = 0; j < outsd.length(); j++) {
+                                    outsd.setShort(j, (short) (((int) bd.get(j) - minv) * d));
                                 }
                                 break;
                             case FIELD_DATA_SHORT:
@@ -199,73 +192,68 @@ public class ComponentSelectorCore
                             case FIELD_DATA_FLOAT:
                             case FIELD_DATA_DOUBLE:
                                 LargeArray dd = da.getRawArray();
-                                outsd = new short[(int)dd.length()];
-                                for (int j = 0; j < outsd.length; j++) {
-                                    outsd[j] = (short) ((dd.getDouble(j) - minv) * d + Short.MIN_VALUE);
+                                outsd = new ShortLargeArray(dd.length());
+                                for (long j = 0; j < outsd.length(); j++) {
+                                    outsd.set(j, (short) ((dd.getDouble(j) - minv) * d + Short.MIN_VALUE));
                                 }
                                 break;
-                            case FIELD_DATA_COMPLEX:
-                                double[] cd = da.getRawDoubleArray().getData();
-                                outsd = new short[cd.length];
-                                for (int j = 0; j < outsd.length; j++) {
-                                    outsd[j] = (short) ((cd[j] - minv) * d + Short.MIN_VALUE);
-                                }
-                                break;
+                            default:
+                                throw new IllegalArgumentException("Unsuported array type.");
                         }
                         if (timeStep == 0) {
                             outDa = DataArray.create(outsd, da.getVectorLength(), da.getName() + "_S", da.getUnit(), da.getUserData());
                             outDa.setPreferredRanges(minv, maxv, clampPhysMin[iData], clampPhysMax[iData]);
                             outField.addComponent(outDa);
                         } else {
-                            outDa.addRawArray(new ShortLargeArray(outsd), time);
+                            outDa.addRawArray(outsd, time);
                         }
                     } else if (actions[iData] == ComponentOperationsShared.INT) {
-                        int[] outi = da.getRawIntArray().getData();
+                        IntLargeArray outi = da.getRawIntArray();
                         if (timeStep == 0) {
                             outDa = DataArray.create(outi, da.getVectorLength(), da.getName() + "_I", da.getUnit(), da.getUserData());
                             outDa.setPreferredRanges(minv, maxv, clampPhysMin[iData], clampPhysMax[iData]);
                             outField.addComponent(outDa);
                         } else {
-                            outDa.addRawArray(new IntLargeArray(outi), time);
+                            outDa.addRawArray(outi, time);
                         }
                     } else if (actions[iData] == ComponentOperationsShared.FLOAT) {
-                        float[] outf = da.getRawFloatArray().getData();
+                        FloatLargeArray outf = da.getRawFloatArray();
                         if (timeStep == 0) {
                             outDa = DataArray.create(outf, da.getVectorLength(), da.getName() + "_F", da.getUnit(), da.getUserData());
                             outDa.setPreferredRanges(minv, maxv, clampPhysMin[iData], clampPhysMax[iData]);
                             outField.addComponent(outDa);
                         } else {
-                            outDa.addRawArray(new FloatLargeArray(outf), time);
+                            outDa.addRawArray(outf, time);
                         }
                     } else if (actions[iData] == ComponentOperationsShared.DOUBLE) {
-                        double[] outdo = da.getRawDoubleArray().getData();
+                        DoubleLargeArray outdo = da.getRawDoubleArray();
                         if (timeStep == 0) {
                             outDa = DataArray.create(outdo, da.getVectorLength(), da.getName() + "_D", da.getUnit(), da.getUserData());
                             outDa.setPreferredRanges(minv, maxv, clampPhysMin[iData], clampPhysMax[iData]);
                             outField.addComponent(outDa);
                         } else {
-                            outDa.addRawArray(new DoubleLargeArray(outdo), time);
+                            outDa.addRawArray(outdo, time);
                         }
                     } else if (actions[iData] == ComponentOperationsShared.LOG) {
                         if (da.getVectorLength() == 1) {
-                            float[] outd = da.getRawFloatArray().getData();
+                           FloatLargeArray outd = da.getRawFloatArray();
                             if (da.getType() == DataArrayType.FIELD_DATA_FLOAT) {
                                 outd = outd.clone();
                             }
-                            for (int j = 0; j < outd.length; j++) {
-                                outd[j] = (float) log(outd[j]);
+                            for (long j = 0; j < outd.length(); j++) {
+                                outd.set(j, (float) log(outd.get(j)));
                             }
                             outField.addComponent(DataArray.create(outd, 1, "log_" + da.getName()));
                         }
                     } else if (actions[iData] == ComponentOperationsShared.ATAN) {
                         if (da.getVectorLength() == 1) {
-                            float[] outd = da.getRawFloatArray().getData();
+                            FloatLargeArray outd = da.getRawFloatArray();
                             double md = max(abs(da.getMinValue()), abs(da.getMaxValue())) / 10;
                             if (da.getType() == DataArrayType.FIELD_DATA_FLOAT) {
                                 outd = outd.clone();
                             }
-                            for (int j = 0; j < outd.length; j++) {
-                                outd[j] = (float) atan(outd[j] / md);
+                            for (long j = 0; j < outd.length(); j++) {
+                                outd.set(j, (float) atan(outd.get(j) / md));
                             }
                             outField.addComponent(DataArray.create(outd, 1, "atan_" + da.getName()));
                         }
@@ -287,134 +275,120 @@ public class ComponentSelectorCore
                     // clamping data         
                     switch (da.getType()) {
                         case FIELD_DATA_BYTE:
-                            byte[] outbd = da.getRawByteArray().getData();
-                            if (da.getType().getValue() == actions[iData]) {
+                            UnsignedByteLargeArray outbd = da.getRawByteArray();
+                            if (da.getType().getValue() == actions[iData]) 
                                 outbd = outbd.clone();
-                            }
-                            for (int j = 0; j < outbd.length; j++) {
-                                int k = outbd[j] & 0xff;
+                            for (long j = 0; j < outbd.length(); j++) {
+                                int k = outbd.get(j) & 0xff;
                                 k = (k > cx ? (int) cx : (k < cm ? (int) cm : k));
-                                outbd[j] = (byte) (k & 0xff);
+                                outbd.set(j, k & 0xff);
                             }
                             if (timeStep == 0) {
                                 outDa = DataArray.create(outbd, da.getVectorLength(), da.getName() + "_B", da.getUnit(), da.getUserData());
                                 outDa.setPreferredRanges(0, 255, da.getSchema().dataRawToPhys(0), da.getSchema().dataRawToPhys(255));
                                 outField.addComponent(outDa);
-                            } else {
-                                outDa.addRawArray(new UnsignedByteLargeArray(outbd), time);
-                            }
+                            } else 
+                                outDa.addRawArray(outbd, time);
                             break;
                         case FIELD_DATA_SHORT:
-                            short[] outsd = da.getRawShortArray().getData();
-                            if (da.getType().getValue() == actions[iData]) {
+                            ShortLargeArray outsd = da.getRawShortArray();
+                            if (da.getType().getValue() == actions[iData]) 
                                 outsd = outsd.clone();
-                            }
-                            for (int j = 0; j < outsd.length; j++) {
-                                outsd[j] = (outsd[j] > cx ? (short) cx : (outsd[j] < cm ? (short) cm : outsd[j]));
+                            for (long j = 0; j < outsd.length(); j++) {
+                                short k = outsd.get(j);
+                                outsd.set(j, k > cx ? (short) cx : k < cm ? (short) cm : k);
                             }
                             if (timeStep == 0) {
                                 outDa = DataArray.create(outsd, da.getVectorLength(), da.getName() + "_S", da.getUnit(), da.getUserData());
                                 outDa.setPreferredRanges(cm, cx, clampPhysMin[iData], clampPhysMax[iData]);
                                 outField.addComponent(outDa);
-                            } else {
-                                outDa.addRawArray(new ShortLargeArray(outsd), time);
-                            }
+                            } else 
+                                outDa.addRawArray(outsd, time);
                             break;
                         case FIELD_DATA_INT:
-                            int[] outid = da.getRawIntArray().getData();
-                            if (da.getType().getValue() == actions[iData]) {
+                            IntLargeArray outid = da.getRawIntArray();
+                            if (da.getType().getValue() == actions[iData]) 
                                 outid = outid.clone();
-                            }
                             if (vlen == 1) {
-                                for (int j = 0; j < outid.length; j++) {
-                                    outid[j] = (outid[j] > cx ? (int) cx : (outid[j] < cm ? (int) cm : outid[j]));
+                                for (long j = 0; j < outid.length(); j++) {
+                                    int k = outid.get(j);
+                                    outid.set(j, k > cx ? (int) cx : (k < cm ? (int) cm : k));
                                 }
                             } else {
-                                for (int j = 0; j < n; j++) {
+                                for (long j = 0; j < n; j++) {
                                     double t = 0;
-                                    for (int k = 0, l = vlen * k; k < vlen; k++, l++) {
-                                        t += outid[l] * outid[l];
-                                    }
-                                    if (t <= cx * cx) {
+                                    for (long k = 0, l = vlen * k; k < vlen; k++, l++)
+                                        t += outid.get(l) * outid.get(l);
+                                    if (t <= cx * cx)
                                         continue;
-                                    }
                                     t = cx / sqrt(t);
-                                    for (int k = 0, l = vlen * k; k < vlen; k++, l++) {
-                                        outid[l] *= t;
-                                    }
+                                    for (long k = 0, l = vlen * k; k < vlen; k++, l++)
+                                        outid.set(l, (int) (t * outid.get(l)));
                                 }
                             }
                             if (timeStep == 0) {
                                 outDa = DataArray.create(outid, da.getVectorLength(), da.getName() + "_I", da.getUnit(), da.getUserData());
                                 outDa.setPreferredRanges(cm, cx, clampPhysMin[iData], clampPhysMax[iData]);
                                 outField.addComponent(outDa);
-                            } else {
-                                outDa.addRawArray(new IntLargeArray(outid), time);
-                            }
+                            } else 
+                                outDa.addRawArray(outid, time);
                             break;
                         case FIELD_DATA_FLOAT:
-                            float[] outfd = da.getRawFloatArray().getData();
+                            FloatLargeArray outfd = da.getRawFloatArray();
                             if (da.getType().getValue() == actions[iData]) {
                                 outfd = outfd.clone();
                             }
                             if (vlen == 1) {
-                                for (int j = 0; j < outfd.length; j++) {
-                                    outfd[j] = (outfd[j] > (float)cx ? (float)cx : (outfd[j] < (float)cm ? (float)cm : outfd[j]));
+                                for (long j = 0; j < outfd.length(); j++) {
+                                    float k = outfd.get(j);
+                                    outfd.set(j, k > (float)cx ? (float)cx : k < (float)cm ? (float)cm : k);
                                 }
                             } else {
-                                for (int j = 0; j < n; j++) {
+                                for (long j = 0; j < n; j++) {
                                     double t = 0;
-                                    for (int k = 0, l = vlen * j; k < vlen; k++, l++) {
-                                        t += outfd[l] * outfd[l];
-                                    }
-                                    if (t <= cx * cx) {
+                                    for (long k = 0, l = vlen * j; k < vlen; k++, l++) 
+                                        t += outfd.get(l) * outfd.get(l);
+                                    if (t <= cx * cx) 
                                         continue;
-                                    }
                                     t = cx / sqrt(t);
-                                    for (int k = 0, l = vlen * j; k < vlen; k++, l++) {
-                                        outfd[l] *= t;
-                                    }
+                                    for (long k = 0, l = vlen * j; k < vlen; k++, l++) 
+                                        outfd.set(l, (float) (t * outfd.get(l)));
                                 }
                             }
                             if (timeStep == 0) {
                                 outDa = DataArray.create(outfd, da.getVectorLength(), da.getName() + "_F", da.getUnit(), da.getUserData());
                                 outDa.setPreferredRanges(cm, cx, clampPhysMin[iData], clampPhysMax[iData]);
                                 outField.addComponent(outDa);
-                            } else {
-                                outDa.addRawArray(new FloatLargeArray(outfd), time);
-                            }
+                            } else 
+                                outDa.addRawArray(outfd, time);
                             break;
                         case FIELD_DATA_DOUBLE:
-                            double[] outdd = da.getRawDoubleArray().getData();
-                            if (da.getType().getValue() == actions[iData]) {
+                            DoubleLargeArray outdd = da.getRawDoubleArray();
+                            if (da.getType().getValue() == actions[iData]) 
                                 outdd = outdd.clone();
-                            }
                             if (vlen == 1) {
-                                for (int j = 0; j < outdd.length; j++) {
-                                    outdd[j] = (outdd[j] > cx ? cx : (outdd[j] < cm ? cm : outdd[j]));
+                                for (long j = 0; j < outdd.length(); j++) {
+                                    double k = outdd.get(j);
+                                    outdd.set(j, k > cx ? cx : k < cm ? cm : k);
                                 }
                             } else {
-                                for (int j = 0; j < n; j++) {
+                                for (long j = 0; j < n; j++) {
                                     double t = 0;
-                                    for (int k = 0, l = vlen * k; k < vlen; k++, l++) {
-                                        t += outdd[l] * outdd[l];
-                                    }
-                                    if (t <= cx * cx) {
+                                    for (long k = 0, l = vlen * k; k < vlen; k++, l++) 
+                                        t += outdd.get(l) * outdd.get(l);
+                                    if (t <= cx * cx) 
                                         continue;
-                                    }
                                     t = cx / sqrt(t);
-                                    for (int k = 0, l = vlen * k; k < vlen; k++, l++) {
-                                        outdd[l] *= t;
-                                    }
+                                    for (long k = 0, l = vlen * k; k < vlen; k++, l++) 
+                                        outdd.set(l, t * outdd.get(l));
                                 }
                             }
                             if (timeStep == 0) {
                                 outDa = DataArray.create(outdd, da.getVectorLength(), da.getName() + "_D", da.getUnit(), da.getUserData());
                                 outDa.setPreferredRanges(cm, cx, clampPhysMin[iData], clampPhysMax[iData]);
                                 outField.addComponent(outDa);
-                            } else {
-                                outDa.addRawArray(new DoubleLargeArray(outdd), time);
-                            }
+                            } else 
+                                outDa.addRawArray(outdd, time);
                             break;
                     }
                 }

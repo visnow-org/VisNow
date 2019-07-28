@@ -91,7 +91,9 @@ public class ComplexCore
         if (nNonComplexComps > 0) {
             Vector<ComplexComponent> cc = params.get(COMPLEX_COMBINE_COMPONENTS);
             for (int i = 0; i < cc.size(); i++) {
-                outField.addComponent(DataArray.create(new ComplexFloatLargeArray(inField.getComponent(cc.get(i).getRealComponent()).getRawFloatArray(), inField.getComponent(cc.get(i).getImagComponent()).getRawFloatArray()), 1, cc.get(i).getName(), null, null));
+                outField.addComponent(DataArray.create(new ComplexFloatLargeArray(inField.getComponent(cc.get(i).getRealComponent()).getRawFloatArray(), 
+                                                                                  inField.getComponent(cc.get(i).getImagComponent()).getRawFloatArray()), 
+                                                       1, cc.get(i).getName(), null, null));
             }
         }
 
@@ -134,13 +136,21 @@ public class ComplexCore
                     continue;
 
                 if (splitRe[c])
-                    outField.addComponent(DataArray.create(((ComplexDataArray) inField.getComponent(i)).getFloatRealArray(), inField.getComponent(i).getVectorLength(), "Re_" + inField.getComponent(i).getName()));
+                    outField.addComponent(DataArray.create(((ComplexDataArray) inField.getComponent(i)).getFloatRealArray(), 
+                                                           inField.getComponent(i).getVectorLength(), 
+                                                           "Re_" + inField.getComponent(i).getName()));
                 if (splitIm[c])
-                    outField.addComponent(DataArray.create(((ComplexDataArray) inField.getComponent(i)).getFloatImaginaryArray(), inField.getComponent(i).getVectorLength(), "Im_" + inField.getComponent(i).getName()));
+                    outField.addComponent(DataArray.create(((ComplexDataArray) inField.getComponent(i)).getFloatImaginaryArray(), 
+                                                           inField.getComponent(i).getVectorLength(), 
+                                                           "Im_" + inField.getComponent(i).getName()));
                 if (splitAbs[c])
-                    outField.addComponent(DataArray.create(((ComplexDataArray) inField.getComponent(i)).getFloatAbsArray(), inField.getComponent(i).getVectorLength(), "Abs_" + inField.getComponent(i).getName()));
+                    outField.addComponent(DataArray.create(((ComplexDataArray) inField.getComponent(i)).getFloatAbsArray(), 
+                                                           inField.getComponent(i).getVectorLength(), 
+                                                           "Abs_" + inField.getComponent(i).getName()));
                 if (splitArg[c])
-                    outField.addComponent(DataArray.create(((ComplexDataArray) inField.getComponent(i)).getFloatArgArray(), inField.getComponent(i).getVectorLength(), "Arg_" + inField.getComponent(i).getName()));
+                    outField.addComponent(DataArray.create(((ComplexDataArray) inField.getComponent(i)).getFloatArgArray(), 
+                                                           inField.getComponent(i).getVectorLength(), 
+                                                           "Arg_" + inField.getComponent(i).getName()));
 
                 c++;
             }

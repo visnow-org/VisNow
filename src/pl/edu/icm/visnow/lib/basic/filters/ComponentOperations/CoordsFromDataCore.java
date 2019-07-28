@@ -40,6 +40,7 @@ import pl.edu.icm.jscic.Field;
 import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.jscic.RegularField;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
+import pl.edu.icm.jlargearrays.IntLargeArray;
 import pl.edu.icm.visnow.engine.core.Parameters;
 import static pl.edu.icm.visnow.lib.basic.filters.ComponentOperations.ComponentOperationsShared.*;
 
@@ -58,7 +59,7 @@ public class CoordsFromDataCore
     private float[] coordScale = null;
     private float[] coordShift = null;
     private float[] varShifts = null;
-    private float[] coords = null;
+    private FloatLargeArray coords = null;
     private float[] inCoords = null;
     private String[] axesNames = null;
 
@@ -90,23 +91,23 @@ public class CoordsFromDataCore
                 case 1:
                     if (comp == -1) {
                         axesNames[iCoord] = "i";
-                        for (int i = 0; i < nData; i++)
-                            coords[3 * i + iCoord] = scale * (i - varShift) + shift;
+                        for (long i = 0; i < nData; i++)
+                            coords.setFloat(3 * i + iCoord, scale * (i - varShift) + shift);
                     }
                     break;
                 case 2:
                     switch (comp) {
                         case -1:
                             axesNames[iCoord] = "i";
-                            for (int j = 0, n = 0; j < dims[1]; j++)
+                            for (long j = 0, n = 0; j < dims[1]; j++)
                                 for (int i = 0; i < dims[0]; i++, n++)
-                                    coords[3 * n + iCoord] = scale * (i - varShift) + shift;
+                                    coords.setFloat(3 * n + iCoord, scale * (i - varShift) + shift);
                             break;
                         case -2:
                             axesNames[iCoord] = "j";
                             for (int j = 0, n = 0; j < dims[1]; j++)
                                 for (int i = 0; i < dims[0]; i++, n++)
-                                    coords[3 * n + iCoord] = scale * (j - varShift) + shift;
+                                    coords.setFloat(3 * n + iCoord,  scale * (j - varShift) + shift);
                             break;
                     }
                     break;
@@ -117,21 +118,21 @@ public class CoordsFromDataCore
                             for (int k = 0, n = 0; k < dims[2]; k++)
                                 for (int j = 0; j < dims[1]; j++)
                                     for (int i = 0; i < dims[0]; i++, n++)
-                                        coords[3 * n + iCoord] = scale * (i - varShift) + shift;
+                                        coords.setFloat(3 * n + iCoord,  scale * (i - varShift) + shift);
                             break;
                         case -2:
                             axesNames[iCoord] = "j";
                             for (int k = 0, n = 0; k < dims[2]; k++)
                                 for (int j = 0; j < dims[1]; j++)
                                     for (int i = 0; i < dims[0]; i++, n++)
-                                        coords[3 * n + iCoord] = scale * (j - varShift) + shift;
+                                        coords.setFloat(3 * n + iCoord, scale * (j - varShift) + shift);
                             break;
                         case -3:
                             axesNames[iCoord] = "k";
                             for (int k = 0, n = 0; k < dims[2]; k++)
                                 for (int j = 0; j < dims[1]; j++)
                                     for (int i = 0; i < dims[0]; i++, n++)
-                                        coords[3 * n + iCoord] = scale * (k - varShift) + shift;
+                                        coords.setFloat(3 * n + iCoord,  scale * (k - varShift) + shift);
                             break;
                     }
                     break;
@@ -144,10 +145,11 @@ public class CoordsFromDataCore
         if (inField == null)
             return;
         int nFieldData = inField.getNComponents();
+        int nNodes = (int) inField.getNNodes();
         inCoords = inField.getCurrentCoords() == null ? null : inField.getCurrentCoords().getData();
         if (inCoords == null && inField instanceof RegularField)
             inCoords = ((RegularField) inField).getCoordsFromAffine().getData();
-        coords = new float[3 * (int) inField.getNNodes()];
+        coords = new FloatLargeArray(3 * nNodes);
         coordsComp = new int[]{params.get(XCOORD_COMPONENT),
                                params.get(YCOORD_COMPONENT),
                                params.get(ZCOORD_COMPONENT)};
@@ -165,12 +167,11 @@ public class CoordsFromDataCore
                                  params.get(YCOORD_SHIFT),
                                  params.get(ZCOORD_SHIFT)};
 
-        int nData = (int) inField.getNNodes();
 
         if (params.get(ADD_INDEX_COMPONENT)) {
-            int[] indexData = new int[nData];
-            for (int i = 0; i < nData; i++)
-                indexData[i] = i;
+            IntLargeArray indexData = new IntLargeArray(nNodes);
+            for (long i = 0; i < nNodes; i++)
+                indexData.setLong(i, i);
             outField.addComponent(DataArray.create(indexData, 1, "index"));
         }
 
@@ -184,29 +185,29 @@ public class CoordsFromDataCore
             if (comp >= 0) {
                 c = inField.getComponent(comp).getRawFloatArray().getData();
                 axesNames[iCoord] = inField.getComponent(comp).getName();
-                for (int i = 0; i < nData; i++)
-                    coords[3 * i + iCoord] = scale * (c[i] - varShift) + shift;
+                for (int i = 0; i < nNodes; i++)
+                    coords.setFloat(3 * i + iCoord, scale * (c[i] - varShift) + shift);
             } else if (comp == -10) {
                 axesNames[iCoord] = "x";
-                for (int i = 0; i < nData; i++)
-                    coords[3 * i + iCoord] = scale * (inCoords[3 * i] - varShift) + shift;
+                for (int i = 0; i < nNodes; i++)
+                    coords.setFloat(3 * i + iCoord, scale * (inCoords[3 * i] - varShift) + shift);
             } else if (comp == -11) {
                 axesNames[iCoord] = "y";
-                for (int i = 0; i < nData; i++)
-                    coords[3 * i + iCoord] = scale * (inCoords[3 * i + 1] - varShift) + shift;
+                for (int i = 0; i < nNodes; i++)
+                    coords.setFloat(3 * i + iCoord, scale * (inCoords[3 * i + 1] - varShift) + shift);
             } else if (comp == -12) {
                 axesNames[iCoord] = "z";
-                for (int i = 0; i < nData; i++)
-                    coords[3 * i + iCoord] = scale * (inCoords[3 * i + 2] - varShift) + shift;
+                for (int i = 0; i < nNodes; i++)
+                    coords.setFloat(3 * i + iCoord, scale * (inCoords[3 * i + 2] - varShift) + shift);
             } else if (comp == -100) {
                 axesNames[iCoord] = "";
-                for (int i = 0; i < nData; i++)
-                    coords[3 * i + iCoord] = shift;
+                for (int i = 0; i < nNodes; i++)
+                    coords.setFloat(3 * i + iCoord, shift);
             }
         }
         if (inField instanceof RegularField)
             updateRegularField((RegularField) inField, (RegularField) outField);
-        outField.setCurrentCoords(new FloatLargeArray(coords));
+        outField.setCurrentCoords(coords);
         outField.setAxesNames(axesNames);
     }
 

@@ -74,14 +74,12 @@ public class FieldSmoothDown
         for (int direction = dim - 1; direction >= 0; direction--) {
             int d = down[direction];
             outDims[direction] = (dims[direction] + d - 1) / d;
-            int nOut = 1;
+            long nOut = 1;
             for (int i = 0; i < outDims.length; i++)
                 nOut *= outDims[i];
             cOut = new FloatLargeArray(nOut * vlen);
             if (nThreads < 2) {
-                DirectionalLargeFieldSmoothing smoother = new DirectionalLargeFieldSmoothing(direction, dims, down[direction],
-                                                                                             cIn, cOut, sigma, 1, 0);
-                smoother.run();
+                new DirectionalLargeFieldSmoothing(direction, dims, down[direction],cIn, cOut, sigma, 1, 0).run();
             } else {
                 Thread[] workThreads = new Thread[nThreads];
                 DirectionalLargeFieldSmoothing[] smoothers = new DirectionalLargeFieldSmoothing[nThreads];

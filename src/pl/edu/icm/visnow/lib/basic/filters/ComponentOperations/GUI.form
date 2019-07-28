@@ -76,8 +76,8 @@
                             <Column editable="false" title="component" type="java.lang.String"/>
                             <Column editable="true" title="action" type="java.lang.Object"/>
                             <Column editable="true" title="retain" type="java.lang.Boolean"/>
-                            <Column editable="true" title="physical min" type="java.lang.Float"/>
-                            <Column editable="true" title="physical max" type="java.lang.Float"/>
+                            <Column editable="true" title="physical min" type="java.lang.String"/>
+                            <Column editable="true" title="physical max" type="java.lang.String"/>
                           </Table>
                         </Property>
                         <Property name="columnModel" type="javax.swing.table.TableColumnModel" editor="org.netbeans.modules.form.editors2.TableColumnModelEditor">
