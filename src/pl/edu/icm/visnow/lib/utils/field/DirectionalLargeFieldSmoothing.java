@@ -212,15 +212,21 @@ public class DirectionalLargeFieldSmoothing implements Runnable
             nSlices = dims[0];
             if (nDims == 3)
                 nSlices *= dims[2];
+            sliceLoop:
             for (long iSlice = iThread; iSlice < nSlices; iSlice += nThreads) {
-                int p = (int)(iSlice / dims[0]);
-                int q = (int)(iSlice % dims[0]);
+                long p = (int)(iSlice / dims[0]);
+                long q = (int)(iSlice % dims[0]);
                 if (nDims == 3)
                     start = p * dims[0] * dims[1] + q;
                 else
                     start = iSlice;
                 for (int j = 0; j < dims[1]; j++)
-                    LargeArrayUtils.arraycopy(inData, (start + j * step) * vlen , inSlice, j * vlen, vlen);
+                    try {
+                        LargeArrayUtils.arraycopy(inData, (start + j * step) * vlen , inSlice, j * vlen, vlen);
+                    } catch (Exception e) {
+                        System.out.printf("%4d %4d %4d %8d %12d  %n%4d      %4d          %12d%n", dims[0], dims[1], dims[2], iSlice, inData.length(), q, p, start + j * step);
+                        continue sliceLoop;
+                    }
                 smooth(down);
                 if (nDims == 3)
                     start = p * outDims[0] * outDims[1] + q;

@@ -227,7 +227,7 @@ public class AnisotropicWeightedAverageComputeWithCuda extends AbstractAnisotrop
             throw new RuntimeException("Only 3D fields are implemented GPU (for now)...");
         }
 
-        int outNdata = 1;
+        long outNdata = 1;
         for (int i = 0; i < dims.length; i++) {
             outNdata *= dims[i];
         }
@@ -263,6 +263,8 @@ public class AnisotropicWeightedAverageComputeWithCuda extends AbstractAnisotrop
         long[] free  = {0};
         long[] total = {0};
         JCuda.cudaMemGetInfo(free, total);
+        if (free[0] == 0)
+            free[0] = ((long)2)<<31;
         long maxSize  = free[0] / 15; //25% safety margin added;
         int partWidth = dims[2];
         int nParts = 1;
