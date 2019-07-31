@@ -264,7 +264,24 @@ public class AnisotropicWeightedAverageComputeWithCuda extends AbstractAnisotrop
         long[] total = {0};
         JCuda.cudaMemGetInfo(free, total);
         if (free[0] == 0)
-            free[0] = ((long)2)<<31;
+            try {
+                Process pr = Runtime.getRuntime().exec("glxinfo -B");
+                BufferedReader out = new BufferedReader(new InputStreamReader(pr.getInputStream()));
+                String line;
+                while ((line = out.readLine()) != null) 
+                    if (line.trim().startsWith("Currently")) {
+                        String[] tokens = line.trim().split(" ");
+                        for (String token : tokens) 
+                            try {
+                                free[0] = (long) Integer.parseInt(token) * 1024 * 1024;
+                            } catch (NumberFormatException e) {
+                            }
+                        break;
+                    }
+                pr.waitFor();
+                out.close();
+            } catch (IOException | InterruptedException e) {
+            }
         long maxSize  = free[0] / 15; //25% safety margin added;
         int partWidth = dims[2];
         int nParts = 1;
@@ -272,6 +289,7 @@ public class AnisotropicWeightedAverageComputeWithCuda extends AbstractAnisotrop
             partWidth = (int)(maxSize / (dims[0] * dims[1])) + 2 * radius;
             nParts = (dims[2] + partWidth - 1) / partWidth; 
         }                            // field will be sliced to nParts z-slices
+        LOGGER.info("available memory " + free[0] + "B, max block size " + maxSize + " nodes, block height " + partWidth);
 
         String separator = File.separator;
         String ptxFileName = (major == 3 && minor == 5) ? 
@@ -447,7 +465,7 @@ public class AnisotropicWeightedAverageComputeWithCuda extends AbstractAnisotrop
         int off = low == 0 ? 0 : radius;
         LargeArrayType type = data.getType();
         if (type == LargeArrayType.FLOAT) {
-            LargeArrayUtils.arraycopy(rawArray, off, data, low * sliceSize, (up - low) * sliceSize);
+            LargeArrayUtils.arraycopy(rawArray, off, data, (long)low * sliceSize, (up - low) * sliceSize);
             return;
         }
         long k = low * sliceSize;

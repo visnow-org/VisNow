@@ -43,7 +43,6 @@ import pl.edu.icm.jscic.RegularField;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
 import static org.apache.commons.math3.util.FastMath.*;
 import pl.edu.icm.jscic.dataarrays.DataArrayType;
-import pl.edu.icm.jscic.utils.ConvertUtils;
 import pl.edu.icm.jlargearrays.UnsignedByteLargeArray;
 import pl.edu.icm.jlargearrays.LargeArray;
 import pl.edu.icm.jlargearrays.LogicLargeArray;
@@ -55,6 +54,36 @@ import pl.edu.icm.jlargearrays.LargeArrayUtils;
  */
 public class FieldSmoothDown
 {
+    public static FloatLargeArray smoothArray(FloatLargeArray in, int[] dims, float sigma, int nThreads)
+    {
+        int dim = dims.length;
+        long len = 1;
+        for (int i = 0; i < dim; i++) {
+            len *= dims[i];
+        }
+        int vlen = (int) (in.length() / len);
+        FloatLargeArray out = in.clone();
+
+        for (int direction = dim - 1; direction >= 0; direction--) {
+            if (nThreads < 2) {
+                new DirectionalLargeArraySmoothingInPlace(direction, dims, out, sigma, 1, 0).run();
+            } else {
+                Thread[] workThreads = new Thread[nThreads];
+                DirectionalLargeFieldSmoothing[] smoothers = new DirectionalLargeFieldSmoothing[nThreads];
+                for (int i = 0; i < workThreads.length; i++) {
+                    smoothers[i] = new DirectionalLargeFieldSmoothing(direction, dims, out, sigma, nThreads, i);
+                    workThreads[i] = new Thread(smoothers[i]);
+                    workThreads[i].start();
+                }
+                for (int i = 0; i < workThreads.length; i++)
+                    try {
+                        workThreads[i].join();
+                    } catch (Exception e) {
+                    }
+            }
+        }
+        return out;
+    }
 
     public static FloatLargeArray smoothDownArray(FloatLargeArray in, int[] inDims, int[] down, float sigma, int nThreads)
     {
@@ -226,6 +255,92 @@ public class FieldSmoothDown
     public static RegularField smoothDown(RegularField inField, int down, int nThreads)
     {
         return smoothDown(inField, new int[]{down, down, down}, (float) down, true, nThreads);
+    }
+
+    public static RegularField smoothToFloat(RegularField inField, float sigma, int nThreads)
+    {
+        if (inField == null || inField.getDims() == null)
+            return null;
+        int[] dims = inField.getDims();
+        RegularField outField = inField.cloneShallow();
+        if (inField.getCurrentCoords() != null)
+            outField.setCurrentCoords(smoothArray(inField.getCurrentCoords(), dims, sigma, nThreads));
+        outField.removeComponents();
+        for (int component = 0; component < inField.getNComponents(); component++) {
+            if (inField.getComponent(component).isNumeric())
+                outField.addComponent(DataArray.create(smoothArray(inField.getComponent(component).getRawFloatArray(), dims, sigma, nThreads),
+                                                       inField.getComponent(component).getVectorLength(), inField.getComponent(component).getName()));
+        }
+        return outField;
+    }
+
+    public static RegularField smoothToFloat(RegularField inField, int nThreads)
+    {
+        return smoothToFloat(inField, 1.f, nThreads);
+    }
+
+    public static RegularField smooth(RegularField inField, float sigma, boolean retainMinMax, int nThreads)
+    {
+        if (inField == null || inField.getDims() == null || inField.getDims().length < 2)
+            return null;
+        int[] dims = inField.getDims();
+        LargeArray outData = null;
+        int dim = dims.length;
+        RegularField outField = inField.cloneShallow();
+        if (inField.getCurrentCoords() != null)
+            outField.setCurrentCoords(smoothArray(inField.getCurrentCoords(), dims, sigma, nThreads));
+        for (int component = 0; component < inField.getNComponents(); component++) {
+            DataArray da = inField.getComponent(component);
+            FloatLargeArray outFData;
+            if (da.getType() == DataArrayType.FIELD_DATA_FLOAT) {
+                outFData = smoothArray((FloatLargeArray) da.getRawArray(), dims,  sigma, nThreads);
+            } else {
+                outFData = smoothArray(da.getRawFloatArray(), dims, sigma, nThreads);
+            }
+            if (inField.getComponent(component).isNumeric())
+                switch (inField.getComponent(component).getType()) {
+                    case FIELD_DATA_BYTE:
+                        outData = new UnsignedByteLargeArray(outFData.length(), false);
+                        for (long i = 0; i < outFData.length(); i++)
+                            outData.setByte(i, (byte) ((int) (max(0, min(255, (int) outFData.getFloat(i)))) & 0xff));
+                        break;
+                    case FIELD_DATA_LOGIC:
+                        outData = new LogicLargeArray(outFData.length(), false);
+                        for (long i = 0; i < outFData.length(); i++)
+                            outData.setBoolean(i, outFData.getFloat(i) != 0.0);
+                        break;
+                    case FIELD_DATA_SHORT:
+                    case FIELD_DATA_INT:
+                    case FIELD_DATA_DOUBLE:
+                    case FIELD_DATA_COMPLEX:
+                    case FIELD_DATA_STRING:
+                        outData = LargeArrayUtils.create(inField.getComponent(component).getType().toLargeArrayType(), outFData.length(), false);
+                        for (long i = 0; i < outFData.length(); i++)
+                            outData.setFloat(i, outFData.getFloat(i));
+                        break;
+                    case FIELD_DATA_FLOAT:
+                        outData = outFData;
+                        break;
+                    default:
+                        throw new IllegalArgumentException("Unsupported data type");
+                }
+            DataArray outDA = DataArray.create(outData, da.getVectorLength(), da.getName()).unit(da.getUnit()).userData(da.getUserData());
+            if (retainMinMax)
+                outDA.setPreferredRanges(da.getPreferredMinValue(), da.getPreferredMaxValue(), da.getPreferredPhysMinValue(), da.getPreferredPhysMaxValue());
+            outField.addComponent(outDA);
+        }
+        return outField;
+    }
+
+
+    public static RegularField smooth(RegularField inField, boolean retainMinMax, int nThreads)
+    {
+        return smooth(inField, 1f, retainMinMax, nThreads);
+    }
+
+    public static RegularField smooth(RegularField inField, float sigma, int nThreads)
+    {
+        return smooth(inField, sigma, true, nThreads);
     }
 
     private FieldSmoothDown()

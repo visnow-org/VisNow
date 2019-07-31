@@ -92,8 +92,7 @@ public class DirectionalLargeFieldSmoothing implements Runnable
                 kernelDist[i] = kernelDist[i - 1] + kernel[i - 1];
         }
     }
-
-
+    
     public DirectionalLargeFieldSmoothing(int direction, int[] dims, int down, FloatLargeArray inData, FloatLargeArray outData, float[] kernel, float[] kernelDist,
             int radius, int nThreads, int iThread)
     {

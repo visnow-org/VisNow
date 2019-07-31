@@ -372,7 +372,7 @@ public class AnisotropicDenoiser extends OutFieldVisualizationModule
         } else if (p.get(PRESMOOTH_METHOD) == MEDIAN)
             presmoothedField = medianCompute.computePresmoothing(inField, pp);
         else
-            presmoothedField = FieldSmoothDown.smoothDownToFloat(inField, 1, (float) parameters.get(PRESMOOTH_RADIUS), VisNow.availableProcessors());
+            presmoothedField = FieldSmoothDown.smoothToFloat(inField, (float) parameters.get(PRESMOOTH_RADIUS), VisNow.availableProcessors());
         return presmoothedField;
     }
 
@@ -474,99 +474,94 @@ public class AnisotropicDenoiser extends OutFieldVisualizationModule
 
         return outField;
     }
+    
+    private static FloatLargeArray computeWeights(LargeArray aniso, int[] dims, int anisoVlen, int radius, float slope, float slope1)
+    {
+        for (int i = 0; i < dims.length; i++)
+            if (dims[i] < 2 * radius + 2)
+                return null;
+        long nNodes = 1;
+        for (int i = 0; i < dims.length; i++)
+            nNodes *= dims[i];
+        FloatLargeArray data = new FloatLargeArray(nNodes);
+        switch (dims.length) {
+            case 3:
+                for (int k0 = radius; k0 < dims[2] - radius; k0 += 2 * radius + 3) {
+                    for (int j0 = radius; j0 < dims[1] - radius; j0 += 2 * radius + 3)
+                        for (int i0 = radius; i0 < dims[0] - radius; i0 += 2 * radius + 3) {
+                            int n0 = (k0 * dims[1] + j0) * dims[0] + i0;
+                            if (aniso != null)
+                                if (anisoVlen > 1)
+                                    for (int k = -radius; k <= radius; k++)
+                                        for (int j = -radius; j <= radius; j++)
+                                            for (int i = -radius, n = ((k + k0) * dims[1] + j + j0) * dims[0] + i0 - radius, p = k * k + j * j; i <= radius; i++, n++) {
+                                                float s = k * aniso.getFloat(n0 * anisoVlen + 2) +
+                                                          j * aniso.getFloat(n0 * anisoVlen + 1) +
+                                                          i * aniso.getFloat(n0 * anisoVlen);
+                                                data.setFloat(n, (float) (exp(-s * s / slope1 - (p + i * i) / slope)));
+                                            }
+                                else
+                                    for (int k = -radius; k <= radius; k++)
+                                        for (int j = -radius; j <= radius; j++)
+                                            for (int i = -radius, n = ((k + k0) * dims[1] + j + j0) * dims[0] + i0 - radius, p = k * k + j * j; i <= radius; i++, n++) {
+                                                float s = aniso.getFloat(n0) - aniso.getFloat(n);
+                                                data.setFloat(n,(float) (exp(-s * s / slope1 - (p + i * i) / slope)));
+                                            }
+                            else
+                                for (int k = -radius; k <= radius; k++)
+                                    for (int j = -radius; j <= radius; j++)
+                                        for (int i = -radius, n = ((k + k0) * dims[1] + j + j0) * dims[0] + i0 - radius, p = k * k + j * j; i <= radius; i++, n++)
+                                            data.setFloat(n, (float) (exp(-(p + i * i) / slope)));
+                        }
+                }
+                break;
+            case 2:
+                for (int j0 = radius; j0 < dims[1] - radius; j0 += 2 * radius + 3)
+                    for (int i0 = radius; i0 < dims[0] - radius; i0 += 2 * radius + 3) {
+                        int n0 = j0 * dims[0] + i0;
+                        if (aniso != null)
+                            if (anisoVlen > 1)
+                                for (int j = -radius; j <= radius; j++)
+                                    for (int i = -radius, n = (j + j0) * dims[0] + i0 - radius, p = j * j; i <= radius; i++, n++) {
+                                        float s = j * aniso.getFloat(n0 * anisoVlen + 1) +
+                                                  i * aniso.getFloat(n0 * anisoVlen);
+                                        data.setFloat(n, (float) (exp(-s * s / slope1 - (p + i * i) / slope)));
+                                    }
+                            else
+                                for (int j = -radius; j <= radius; j++)
+                                    for (int i = -radius, n = (j + j0) * dims[0] + i0 - radius, p = j * j; i <= radius; i++, n++) {
+                                        float s = aniso.getFloat(n0) - aniso.getFloat(n);
+                                        data.setFloat(n,(float) (exp(-s * s / slope1 - (p + i * i) / slope)));
+                                    }
+                        else
+                            for (int j = -radius; j <= radius; j++)
+                                for (int i = -radius, n = (j + j0) * dims[0] + i0 - radius, p = j * j; i <= radius; i++, n++)
+                                    data.setFloat(n,(float) (exp(-(p + i * i) / slope)));
+                    }
+                break;
+                default:
+                    LOGGER.info("1D data is not supported in Anisotropic Denoiser");
+        }
+        return data;
+    }
 
     private RegularField computeWeights(Parameters par)
     {
         if (inField == null)
             return null;
 
-        int radius = par.get(RADIUS);
-        float slope = par.get(SLOPE) * par.get(SLOPE);
-        float slope1 = par.get(SLOPE1) * par.get(SLOPE1);
-
-        int[] dims = inField.getDims();
-
-        for (int i = 0; i < dims.length; i++)
-            if (dims[i] < 2 * radius + 2)
-                return null;
-
-        RegularField weights = new RegularField(dims);
-        weights.setAffine(inField.getAffine());
-        weights.setPreferredExtents(inField.getPreferredExtents(), inField.getPreferredPhysicalExtents());
-
-        for (int[] cmp : par.get(COMPONENTS)) {
-            int component = cmp[0];
-            int anisotropyComponent = cmp[1];
-            DataArray dataArr = inField.getComponent(component);
-            int anisoVlen = 0;
-            if (anisotropyComponent >= 0) {
-                DataArray anisoArr = anisotropyField.getComponent(anisotropyComponent);
-                anisoVlen = anisoArr.getVectorLength();
-                if (anisoVlen == 1 || anisoVlen == dims.length)
-                    aniso =  (FloatLargeArray) anisoArr.getRawArray();
+        RegularField weights = inField.cloneShallow();
+        weights.removeComponents();
+        for (int[] cmp : par.get(COMPONENTS)) 
+            if (cmp[1] >= 0) {
+                DataArray anisoArr = anisotropyField.getComponent(cmp[1]);
+                FloatLargeArray w = computeWeights((FloatLargeArray) anisoArr.getRawArray(), 
+                                       inField.getDims(), anisoArr.getVectorLength(), 
+                                       par.get(RADIUS), par.get(SLOPE)  * par.get(SLOPE), 
+                                                        par.get(SLOPE1) * par.get(SLOPE1));
+                if (w != null)
+                    weights.addComponent(DataArray.create(w, 1, inField.getComponent(cmp[0]).getName()));
             }
-            FloatLargeArray data = new FloatLargeArray(inField.getNNodes());
-            switch (dims.length) {
-                case 3:
-                    for (int k0 = radius; k0 < dims[2] - radius; k0 += 2 * radius + 3) {
-                        setProgress((1.f * k0) / dims[2]);
-                        for (int j0 = radius; j0 < dims[1] - radius; j0 += 2 * radius + 3)
-                            for (int i0 = radius; i0 < dims[0] - radius; i0 += 2 * radius + 3) {
-                                int n0 = (k0 * dims[1] + j0) * dims[0] + i0;
-                                if (aniso != null)
-                                    if (anisoVlen > 1)
-                                        for (int k = -radius; k <= radius; k++)
-                                            for (int j = -radius; j <= radius; j++)
-                                                for (int i = -radius, n = ((k + k0) * dims[1] + j + j0) * dims[0] + i0 - radius, p = k * k + j * j; i <= radius; i++, n++) {
-                                                    float s = k * aniso.getFloat(n0 * anisoVlen + 2) +
-                                                            j * aniso.getFloat(n0 * anisoVlen + 1) +
-                                                            i * aniso.getFloat(n0 * anisoVlen);
-                                                    data.setFloat(n, (float) (exp(-s * s / slope1 - (p + i * i) / slope)));
-                                                }
-                                    else
-                                        for (int k = -radius; k <= radius; k++)
-                                            for (int j = -radius; j <= radius; j++)
-                                                for (int i = -radius, n = ((k + k0) * dims[1] + j + j0) * dims[0] + i0 - radius, p = k * k + j * j; i <= radius; i++, n++) {
-                                                    float s = aniso.getFloat(n0) - aniso.getFloat(n);
-                                                    data.setFloat(n,(float) (exp(-s * s / slope1 - (p + i * i) / slope)));
-                                                }
-                                else
-                                    for (int k = -radius; k <= radius; k++)
-                                        for (int j = -radius; j <= radius; j++)
-                                            for (int i = -radius, n = ((k + k0) * dims[1] + j + j0) * dims[0] + i0 - radius, p = k * k + j * j; i <= radius; i++, n++)
-                                                data.setFloat(n, (float) (exp(-(p + i * i) / slope)));
-                            }
-                    }
-                    break;
-                case 2:
-                    for (int j0 = radius; j0 < dims[1] - radius; j0 += 2 * radius + 3)
-                        for (int i0 = radius; i0 < dims[0] - radius; i0 += 2 * radius + 3) {
-                            int n0 = j0 * dims[0] + i0;
-                            if (aniso != null)
-                                if (anisoVlen > 1)
-                                    for (int j = -radius; j <= radius; j++)
-                                        for (int i = -radius, n = (j + j0) * dims[0] + i0 - radius, p = j * j; i <= radius; i++, n++) {
-                                            float s = j * aniso.getFloat(n0 * anisoVlen + 1) +
-                                                    i * aniso.getFloat(n0 * anisoVlen);
-                                            data.setFloat(n, (float) (exp(-s * s / slope1 - (p + i * i) / slope)));
-                                        }
-                                else
-                                    for (int j = -radius; j <= radius; j++)
-                                        for (int i = -radius, n = (j + j0) * dims[0] + i0 - radius, p = j * j; i <= radius; i++, n++) {
-                                            float s = aniso.getFloat(n0) - aniso.getFloat(n);
-                                            data.setFloat(n,(float) (exp(-s * s / slope1 - (p + i * i) / slope)));
-                                        }
-                            else
-                                for (int j = -radius; j <= radius; j++)
-                                    for (int i = -radius, n = (j + j0) * dims[0] + i0 - radius, p = j * j; i <= radius; i++, n++)
-                                        data.setFloat(n,(float) (exp(-(p + i * i) / slope)));
-                        }
-                    break;
-                    default:
-                        LOGGER.info("1D data is not supported in Anisotropic Denoiser");
-            }
-            weights.addComponent(DataArray.create(data, 1, dataArr.getName()));
-        }
         return weights;
     }
 
@@ -645,7 +640,7 @@ public class AnisotropicDenoiser extends OutFieldVisualizationModule
                     anisotropyField = presmooth(p);
 
                 if (p.get(COMPUTE_WEIGHTS))
-                    outWeights = computeWeights(p);
+                    outWeights = computeWeights(p); 
 
                 if (!p.get(COMPUTE_ONLY_WEIGHTS))
                     outRegularField = computeOutField(p);

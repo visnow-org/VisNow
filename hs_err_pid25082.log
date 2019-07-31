@@ -1,0 +1,1965 @@
+#
+# There is insufficient memory for the Java Runtime Environment to continue.
+# Native memory allocation (mmap) failed to map 4919918592 bytes for committing reserved memory.
+# Possible reasons:
+#   The system is out of physical RAM or swap space
+# Possible solutions:
+#   Reduce memory load on the system
+#   Increase physical memory or swap space
+#   Check if swap backing store is full
+#   Decrease Java heap size (-Xmx/-Xms)
+#   Decrease number of Java threads
+#   Decrease Java thread stack sizes (-Xss)
+#   Set larger code cache with -XX:ReservedCodeCacheSize=
+# This output file may be truncated or incomplete.
+#
+#  Out of Memory Error (os_linux.cpp:2749), pid=25082, tid=0x00007f4694ba6700
+#
+# JRE version: Java(TM) SE Runtime Environment (8.0_211-b12) (build 1.8.0_211-b12)
+# Java VM: Java HotSpot(TM) 64-Bit Server VM (25.211-b12 mixed mode linux-amd64 )
+# Core dump written. Default location: /home/know/VisNowGit/VisNow/core or core.25082
+#
+
+---------------  T H R E A D  ---------------
+
+Current thread (0x00007f5230085800):  VMThread [stack: 0x00007f4694aa7000,0x00007f4694ba7000] [id=25097]
+
+Stack: [0x00007f4694aa7000,0x00007f4694ba7000],  sp=0x00007f4694ba53d0,  free space=1016k
+Native frames: (J=compiled Java code, j=interpreted, Vv=VM code, C=native code)
+V  [libjvm.so+0xad3455]  VMError::report_and_die()+0x2e5
+V  [libjvm.so+0x4e0537]  report_vm_out_of_memory(char const*, int, unsigned long, VMErrorType, char const*)+0x67
+V  [libjvm.so+0x910320]  os::pd_commit_memory(char*, unsigned long, unsigned long, bool)+0x100
+V  [libjvm.so+0x90794f]  os::commit_memory(char*, unsigned long, unsigned long, bool)+0x1f
+V  [libjvm.so+0x98c736]  PSVirtualSpace::expand_by(unsigned long)+0x56
+V  [libjvm.so+0x97ba0b]  PSOldGen::expand_by(unsigned long) [clone .part.28]+0x1b
+V  [libjvm.so+0x97bbc8]  PSOldGen::expand(unsigned long) [clone .part.29]+0xa8
+V  [libjvm.so+0x97c771]  PSOldGen::resize(unsigned long)+0xe1
+V  [libjvm.so+0x9828ac]  PSParallelCompact::invoke_no_policy(bool) [clone .part.118]+0xa2c
+V  [libjvm.so+0x98a6c5]  PSScavenge::invoke()+0x215
+V  [libjvm.so+0x93a248]  ParallelScavengeHeap::failed_mem_allocate(unsigned long)+0x68
+V  [libjvm.so+0xad4fa3]  VM_ParallelGCFailedAllocation::doit()+0x93
+V  [libjvm.so+0xada1c6]  VM_Operation::evaluate()+0x46
+V  [libjvm.so+0xad84fd]  VMThread::evaluate_operation(VM_Operation*) [clone .constprop.44]+0xcd
+V  [libjvm.so+0xad8ae3]  VMThread::loop()+0x3a3
+V  [libjvm.so+0xad8eb8]  VMThread::run()+0x78
+V  [libjvm.so+0x90d952]  java_start(Thread*)+0x102
+
+VM_Operation (0x00007f45fe0ad6f0): ParallelGCFailedAllocation, mode: safepoint, requested by thread 0x00007f43f0043800
+
+
+---------------  P R O C E S S  ---------------
+
+Java Threads: ( => current thread )
+  0x00007f43f00aa800 JavaThread "pool-1-thread-36" [_thread_blocked, id=27937, stack(0x00007f45da04e000,0x00007f45da14f000)]
+  0x00007f43f00a9800 JavaThread "pool-1-thread-35" [_thread_blocked, id=27936, stack(0x00007f45fdcab000,0x00007f45fddac000)]
+  0x00007f43f00a8800 JavaThread "pool-1-thread-34" [_thread_blocked, id=27935, stack(0x00007f45fddac000,0x00007f45fdead000)]
+  0x00007f43f00a7800 JavaThread "pool-1-thread-33" [_thread_blocked, id=27934, stack(0x00007f45fe2ff000,0x00007f45fe400000)]
+  0x00007f43f00a7000 JavaThread "pool-1-thread-32" [_thread_blocked, id=27933, stack(0x00007f4446eba000,0x00007f4446fbb000)]
+  0x00007f43f00a6800 JavaThread "pool-1-thread-31" [_thread_blocked, id=27932, stack(0x00007f45fdead000,0x00007f45fdfae000)]
+  0x00007f43f00a5800 JavaThread "pool-1-thread-30" [_thread_blocked, id=27931, stack(0x00007f44455b3000,0x00007f44456b4000)]
+  0x00007f43f00a5000 JavaThread "pool-1-thread-29" [_thread_blocked, id=27930, stack(0x00007f45fc88d000,0x00007f45fc98e000)]
+  0x00007f43f00a4000 JavaThread "pool-1-thread-28" [_thread_blocked, id=27929, stack(0x00007f45fc085000,0x00007f45fc186000)]
+  0x00007f43f00a3800 JavaThread "pool-1-thread-27" [_thread_blocked, id=27928, stack(0x00007f44471bd000,0x00007f44472be000)]
+  0x00007f43f00a2800 JavaThread "pool-1-thread-26" [_thread_blocked, id=27927, stack(0x00007f45fc388000,0x00007f45fc489000)]
+  0x00007f43f0043800 JavaThread "pool-1-thread-25" [_thread_blocked, id=27926, stack(0x00007f45fdfae000,0x00007f45fe0af000)]
+  0x00007f43a400e000 JavaThread "VNO-outObj" [_thread_blocked, id=27912, stack(0x00007f45fc58a000,0x00007f45fc68b000)]
+  0x00007f43a400d000 JavaThread "VNO-outField" [_thread_blocked, id=27911, stack(0x00007f44454b2000,0x00007f44455b3000)]
+  0x00007f43a4003800 JavaThread "VNI-inField" [_thread_blocked, id=27910, stack(0x00007f45d80be000,0x00007f45d81bf000)]
+  0x00007f43a4003000 JavaThread "VNM-connected components[6]" [_thread_blocked, id=27909, stack(0x00007f44458b6000,0x00007f44459b7000)]
+  0x00007f457c02c800 JavaThread "J3D-InputDeviceScheduler-2" daemon [_thread_blocked, id=26639, stack(0x00007f44457b5000,0x00007f44458b6000)]
+  0x00007f457c02b000 JavaThread "J3D-SoundSchedulerUpdateThread-2" daemon [_thread_blocked, id=26638, stack(0x00007f45d9b4d000,0x00007f45d9c4e000)]
+  0x00007f457c02a000 JavaThread "J3D-RenderStructureUpdateThread-2" daemon [_thread_blocked, id=26637, stack(0x00007f44456b4000,0x00007f44457b5000)]
+  0x00007f457c029000 JavaThread "J3D-BehaviorScheduler-2" daemon [_thread_blocked, id=26636, stack(0x00007f45fc68b000,0x00007f45fc78c000)]
+  0x00007f457c028000 JavaThread "J3D-TransformStructureUpdateThread-2" daemon [_thread_blocked, id=26635, stack(0x00007f45fce93000,0x00007f45fcf94000)]
+  0x00007f457c026800 JavaThread "J3D-RenderingEnvironmentStructureUpdateThread-2" daemon [_thread_blocked, id=26634, stack(0x00007f45fc78c000,0x00007f45fc88d000)]
+  0x00007f457c026000 JavaThread "J3D-SoundStructureUpdateThread-2" daemon [_thread_blocked, id=26633, stack(0x00007f46744fa000,0x00007f46745fb000)]
+  0x00007f457c025000 JavaThread "J3D-GeometryStructureUpdateThread-2" daemon [_thread_blocked, id=26632, stack(0x00007f45fcc91000,0x00007f45fcd92000)]
+  0x00007f457c024800 JavaThread "J3D-BehaviorStructureUpdateThread-2" daemon [_thread_blocked, id=26631, stack(0x00007f45fdadc000,0x00007f45fdbdd000)]
+  0x00007f4438015000 JavaThread "VNO-outPointsGeometryField" [_thread_blocked, id=26628, stack(0x00007f45fca8f000,0x00007f45fcb90000)]
+  0x00007f4438014000 JavaThread "VNI-inPointsGeometryField" [_thread_blocked, id=26627, stack(0x00007f45fcd92000,0x00007f45fce93000)]
+  0x00007f4438012800 JavaThread "VNI-inObject" [_thread_blocked, id=26626, stack(0x00007f45fc98e000,0x00007f45fca8f000)]
+  0x00007f4438011800 JavaThread "VNI-inField" [_thread_blocked, id=26625, stack(0x00007f45fcb90000,0x00007f45fcc91000)]
+  0x00007f4438010800 JavaThread "VNM-field viewer 3D[5]" [_thread_blocked, id=26624, stack(0x00007f45fd9db000,0x00007f45fdadc000)]
+  0x00007f43f8037800 JavaThread "VNO-outObj" [_thread_blocked, id=26195, stack(0x00007f45d9a4c000,0x00007f45d9b4d000)]
+  0x00007f43f8036000 JavaThread "VNO-isosurfaceField" [_thread_blocked, id=26194, stack(0x00007f45dab51000,0x00007f45dac52000)]
+  0x00007f43f8035000 JavaThread "VNI-inField" [_thread_blocked, id=26193, stack(0x00007f4446fbb000,0x00007f44470bc000)]
+  0x00007f43f8034000 JavaThread "VNM-isosurface[4]" [_thread_blocked, id=26192, stack(0x00007f4446db9000,0x00007f4446eba000)]
+  0x00007f45b0242800 JavaThread "Thread-725" [_thread_blocked, id=26028, stack(0x00007f44470bc000,0x00007f44471bd000)]
+  0x00007f43f0040800 JavaThread "VNO-weights" [_thread_blocked, id=25953, stack(0x00007f45dad53000,0x00007f45dae54000)]
+  0x00007f43f0040000 JavaThread "VNO-outObj" [_thread_blocked, id=25952, stack(0x00007f45daf55000,0x00007f45db056000)]
+  0x00007f43f0046000 JavaThread "VNO-outField" [_thread_blocked, id=25951, stack(0x00007f45dae54000,0x00007f45daf55000)]
+  0x00007f43f003e800 JavaThread "VNI-anisotropyField" [_thread_blocked, id=25950, stack(0x00007f45daa50000,0x00007f45dab51000)]
+  0x00007f43f0053000 JavaThread "VNI-inField" [_thread_blocked, id=25949, stack(0x00007f45d9c4e000,0x00007f45d9d4f000)]
+  0x00007f43f0056800 JavaThread "VNM-anisotropic denoiser[3]" [_thread_blocked, id=25948, stack(0x00007f45fc489000,0x00007f45fc58a000)]
+  0x00007f440800c000 JavaThread "VNO-outObj" [_thread_blocked, id=25375, stack(0x00007f45da94f000,0x00007f45daa50000)]
+  0x00007f440800b000 JavaThread "VNO-outField" [_thread_blocked, id=25374, stack(0x00007f45fc186000,0x00007f45fc287000)]
+  0x00007f440800a000 JavaThread "VNI-inField" [_thread_blocked, id=25373, stack(0x00007f45dac52000,0x00007f45dad53000)]
+  0x00007f4408009000 JavaThread "VNM-crop/downsize regular field[2]" [_thread_blocked, id=25372, stack(0x00007f45fc287000,0x00007f45fc388000)]
+  0x00007f455001f800 JavaThread "VNO-outObj" [_thread_blocked, id=25185, stack(0x00007f45fd194000,0x00007f45fd295000)]
+  0x00007f455001e000 JavaThread "VNO-irregularOutField" [_thread_blocked, id=25184, stack(0x00007f45fd295000,0x00007f45fd396000)]
+  0x00007f455001c000 JavaThread "VNO-regularOutField" [_thread_blocked, id=25183, stack(0x00007f45fd396000,0x00007f45fd497000)]
+  0x00007f455001b000 JavaThread "VNM-VisNow field reader[1]" [_thread_blocked, id=25182, stack(0x00007f45fd497000,0x00007f45fd598000)]
+  0x00007f457c017000 JavaThread "J3D-InputDeviceScheduler-1" daemon [_thread_blocked, id=25170, stack(0x00007f466d905000,0x00007f466da06000)]
+  0x00007f457c015000 JavaThread "J3D-SoundSchedulerUpdateThread-1" daemon [_thread_blocked, id=25169, stack(0x00007f466da06000,0x00007f466db07000)]
+  0x00007f457c013000 JavaThread "J3D-RenderStructureUpdateThread-1" daemon [_thread_blocked, id=25168, stack(0x00007f466db07000,0x00007f466dc08000)]
+  0x00007f457c011800 JavaThread "J3D-BehaviorScheduler-1" daemon [_thread_blocked, id=25167, stack(0x00007f466dc08000,0x00007f466dd09000)]
+  0x00007f457c010800 JavaThread "J3D-TransformStructureUpdateThread-1" daemon [_thread_blocked, id=25166, stack(0x00007f466dd09000,0x00007f466de0a000)]
+  0x00007f457c006800 JavaThread "J3D-RenderingEnvironmentStructureUpdateThread-1" daemon [_thread_blocked, id=25165, stack(0x00007f466de0a000,0x00007f466df0b000)]
+  0x00007f457c005800 JavaThread "J3D-SoundStructureUpdateThread-1" daemon [_thread_blocked, id=25164, stack(0x00007f466df0b000,0x00007f466e00c000)]
+  0x00007f457c00a800 JavaThread "J3D-GeometryStructureUpdateThread-1" daemon [_thread_blocked, id=25163, stack(0x00007f466e00c000,0x00007f466e10d000)]
+  0x00007f457c004800 JavaThread "J3D-BehaviorStructureUpdateThread-1" daemon [_thread_blocked, id=25162, stack(0x00007f466e10d000,0x00007f466e20e000)]
+  0x00007f45b09fc800 JavaThread "VNI-inObject" [_thread_blocked, id=25158, stack(0x00007f466e2f0000,0x00007f466e3f1000)]
+  0x00007f45b09fc000 JavaThread "VNM-viewer 3D[0]" [_thread_blocked, id=25157, stack(0x00007f466e5f1000,0x00007f466e6f2000)]
+  0x00007f457c002000 JavaThread "J3D-Renderer-1" daemon [_thread_blocked, id=25131, stack(0x00007f466e949000,0x00007f466ea4a000)]
+  0x00007f45b0948000 JavaThread "J3D-MasterControl-1" daemon [_thread_blocked, id=25130, stack(0x00007f466ea4a000,0x00007f466eb4b000)]
+  0x00007f45b0945000 JavaThread "J3D-NotificationThread" daemon [_thread_blocked, id=25129, stack(0x00007f466eb4b000,0x00007f466ec4c000)]
+  0x00007f45b0944800 JavaThread "J3D-TimerThread" daemon [_thread_blocked, id=25128, stack(0x00007f466f34d000,0x00007f466f44e000)]
+  0x00007f45b0942800 JavaThread "J3D-RenderingAttributesStructureUpdateThread" daemon [_thread_blocked, id=25127, stack(0x00007f466f44e000,0x00007f466f54f000)]
+  0x00007f45b08d1000 JavaThread "VN-Engine" [_thread_blocked, id=25126, stack(0x00007f466f24c000,0x00007f466f34d000)]
+  0x00007f45b0741800 JavaThread "TimerQueue" daemon [_thread_blocked, id=25121, stack(0x00007f466f74f000,0x00007f466f850000)]
+  0x00007f45b0722000 JavaThread "MemoryMonitor" [_thread_blocked, id=25120, stack(0x00007f466f850000,0x00007f466f951000)]
+  0x00007f45b0345800 JavaThread "AWT-EventQueue-0-SharedResourceRunner" daemon [_thread_blocked, id=25118, stack(0x00007f467d2d4000,0x00007f467d3d5000)]
+  0x00007f45b0301800 JavaThread "AWT-EventQueue-0-SharedResourceRunner" daemon [_thread_blocked, id=25117, stack(0x00007f46840ea000,0x00007f46841eb000)]
+  0x00007f523000c000 JavaThread "DestroyJavaVM" [_thread_blocked, id=25086, stack(0x00007f5236294000,0x00007f5236394000)]
+  0x00007f52304cf000 JavaThread "AWT-EventQueue-0" [_thread_blocked, id=25110, stack(0x00007f468f00a000,0x00007f468f10b000)]
+  0x00007f52304cd000 JavaThread "AWT-Shutdown" [_thread_blocked, id=25109, stack(0x00007f468f10b000,0x00007f468f20c000)]
+  0x00007f52304ca800 JavaThread "AWT-XAWT" daemon [_thread_blocked, id=25108, stack(0x00007f468f20c000,0x00007f468f30d000)]
+  0x00007f5230499800 JavaThread "Java2D Disposer" daemon [_thread_blocked, id=25107, stack(0x00007f468f323000,0x00007f468f424000)]
+  0x00007f52300f2800 JavaThread "Service Thread" daemon [_thread_blocked, id=25105, stack(0x00007f469429e000,0x00007f469439f000)]
+  0x00007f52300cd800 JavaThread "C1 CompilerThread3" daemon [_thread_blocked, id=25104, stack(0x00007f46943a0000,0x00007f46944a0000)]
+  0x00007f52300cb000 JavaThread "C2 CompilerThread2" daemon [_thread_blocked, id=25103, stack(0x00007f46944a1000,0x00007f46945a1000)]
+  0x00007f52300c9800 JavaThread "C2 CompilerThread1" daemon [_thread_blocked, id=25102, stack(0x00007f46945a2000,0x00007f46946a2000)]
+  0x00007f52300c6800 JavaThread "C2 CompilerThread0" daemon [_thread_blocked, id=25101, stack(0x00007f46946a3000,0x00007f46947a3000)]
+  0x00007f52300c5000 JavaThread "Signal Dispatcher" daemon [_thread_blocked, id=25100, stack(0x00007f46947a3000,0x00007f46948a4000)]
+  0x00007f5230092000 JavaThread "Finalizer" daemon [_thread_blocked, id=25099, stack(0x00007f46948a4000,0x00007f46949a5000)]
+  0x00007f523008f800 JavaThread "Reference Handler" daemon [_thread_blocked, id=25098, stack(0x00007f46949a5000,0x00007f4694aa6000)]
+
+Other Threads:
+=>0x00007f5230085800 VMThread [stack: 0x00007f4694aa7000,0x00007f4694ba7000] [id=25097]
+  0x00007f52300f5800 WatcherThread [stack: 0x00007f469419e000,0x00007f469429e000] [id=25106]
+
+VM state:at safepoint (normal execution)
+
+VM Mutex/Monitor currently owned by a thread:  ([mutex/lock_event])
+[0x00007f5230008c50] ExpandHeap_lock - owner thread: 0x00007f5230085800
+[0x00007f52300092d0] Threads_lock - owner thread: 0x00007f5230085800
+[0x00007f52300097d0] Heap_lock - owner thread: 0x00007f43f0043800
+
+Heap:
+ PSYoungGen      total 10513920K, used 0K [0x00007f4e4bb00000, 0x00007f5218280000, 0x00007f5221000000)
+  eden space 5154816K, 0% used [0x00007f4e4bb00000,0x00007f4e4bb00000,0x00007f4f86500000)
+  from space 5359104K, 0% used [0x00007f50cd680000,0x00007f50cd680000,0x00007f5214800000)
+  to   space 5359104K, 0% used [0x00007f4f86500000,0x00007f4f86500000,0x00007f50cd680000)
+ ParOldGen       total 24105984K, used 22657905K [0x00007f46a1000000, 0x00007f4c60500000, 0x00007f4e4bb00000)
+  object space 24105984K, 93% used [0x00007f46a1000000,0x00007f4c07edc450,0x00007f4c60500000)
+ Metaspace       used 53052K, capacity 53856K, committed 54016K, reserved 55296K
+
+Card table byte_map: [0x00007f469b3ff000,0x00007f46a1000000] byte_map_base: 0x00007f06f7ef7000
+
+Marking Bits: (ParMarkBitMap*) 0x00007f52374a5d80
+ Begin Bits: [0x00007f4604000000, 0x00007f4632000000)
+ End Bits:   [0x00007f4632000000, 0x00007f4660000000)
+
+Polling page: 0x00007f523791c000
+
+CodeCache: size=245760Kb used=33322Kb max_used=33462Kb free=212437Kb
+ bounds [0x00007f5221000000, 0x00007f5223100000, 0x00007f5230000000]
+ total_blobs=10324 nmethods=9056 adapters=1173
+ compilation: enabled
+
+Compilation events (10 events):
+Event: 2887.407 Thread 0x00007f52300c6800 11969 %     4       pl.edu.icm.visnow.lib.utils.field.ExtractCellSets::extractCellSets @ 589 (783 bytes)
+Event: 2887.412 Thread 0x00007f52300c6800 nmethod 11969% 0x00007f5221b20550 code [0x00007f5221b206c0, 0x00007f5221b20c38]
+Event: 2887.504 Thread 0x00007f52300cd800 11970 %     3       pl.edu.icm.visnow.lib.utils.field.ExtractCellSets::extractCellSets @ 589 (783 bytes)
+Event: 2887.511 Thread 0x00007f52300cd800 nmethod 11970% 0x00007f5222e2edd0 code [0x00007f5222e2f420, 0x00007f5222e33fa8]
+Event: 2887.511 Thread 0x00007f52300c9800 11971 %     4       pl.edu.icm.visnow.lib.utils.field.ExtractCellSets::extractCellSets @ 589 (783 bytes)
+Event: 2887.549 Thread 0x00007f52300c9800 nmethod 11971% 0x00007f522284c1d0 code [0x00007f522284c560, 0x00007f522284eab8]
+Event: 2890.943 Thread 0x00007f52300cd800 11972       3       java.io.BufferedOutputStream::flushBuffer (29 bytes)
+Event: 2890.943 Thread 0x00007f52300cd800 nmethod 11972 0x00007f52220dc650 code [0x00007f52220dc7c0, 0x00007f52220dca28]
+Event: 2893.958 Thread 0x00007f52300cd800 11973       3       java.util.HashMap$TreeNode::rotateLeft (91 bytes)
+Event: 2893.959 Thread 0x00007f52300cd800 nmethod 11973 0x00007f5222098290 code [0x00007f5222098400, 0x00007f5222098750]
+
+GC Heap History (10 events):
+Event: 2871.915 GC heap after
+Heap after GC invocations=70 (full 23):
+ PSYoungGen      total 8061440K, used 4146159K [0x00007f4e4bb00000, 0x00007f51f0400000, 0x00007f5221000000)
+  eden space 3915264K, 0% used [0x00007f4e4bb00000,0x00007f4e4bb00000,0x00007f4f3aa80000)
+  from space 4146176K, 99% used [0x00007f4f3aa80000,0x00007f5037b7bc00,0x00007f5037b80000)
+  to   space 5359104K, 0% used [0x00007f50a9280000,0x00007f50a9280000,0x00007f51f0400000)
+ ParOldGen       total 22353408K, used 18806288K [0x00007f46a1000000, 0x00007f4bf5580000, 0x00007f4e4bb00000)
+  object space 22353408K, 84% used [0x00007f46a1000000,0x00007f4b1cd84390,0x00007f4bf5580000)
+ Metaspace       used 53010K, capacity 53792K, committed 54016K, reserved 55296K
+}
+Event: 2887.750 GC heap before
+{Heap before GC invocations=71 (full 23):
+ PSYoungGen      total 8061440K, used 7794347K [0x00007f4e4bb00000, 0x00007f51f0400000, 0x00007f5221000000)
+  eden space 3915264K, 93% used [0x00007f4e4bb00000,0x00007f4f2a5af378,0x00007f4f3aa80000)
+  from space 4146176K, 99% used [0x00007f4f3aa80000,0x00007f5037b7bc00,0x00007f5037b80000)
+  to   space 5359104K, 0% used [0x00007f50a9280000,0x00007f50a9280000,0x00007f51f0400000)
+ ParOldGen       total 22353408K, used 18806288K [0x00007f46a1000000, 0x00007f4bf5580000, 0x00007f4e4bb00000)
+  object space 22353408K, 84% used [0x00007f46a1000000,0x00007f4b1cd84390,0x00007f4bf5580000)
+ Metaspace       used 53052K, capacity 53856K, committed 54016K, reserved 55296K
+Event: 2889.741 GC heap after
+Heap after GC invocations=71 (full 23):
+ PSYoungGen      total 9733632K, used 2944819K [0x00007f4e4bb00000, 0x00007f51ea900000, 0x00007f5221000000)
+  eden space 4467712K, 0% used [0x00007f4e4bb00000,0x00007f4e4bb00000,0x00007f4f5c600000)
+  from space 5265920K, 55% used [0x00007f50a9280000,0x00007f515ce4cd28,0x00007f51ea900000)
+  to   space 5359104K, 0% used [0x00007f4f5c600000,0x00007f4f5c600000,0x00007f50a3780000)
+ ParOldGen       total 22437376K, used 22436431K [0x00007f46a1000000, 0x00007f4bfa780000, 0x00007f4e4bb00000)
+  object space 22437376K, 99% used [0x00007f46a1000000,0x00007f4bfa693f78,0x00007f4bfa780000)
+ Metaspace       used 53052K, capacity 53856K, committed 54016K, reserved 55296K
+}
+Event: 2889.741 GC heap before
+{Heap before GC invocations=72 (full 24):
+ PSYoungGen      total 9733632K, used 2944819K [0x00007f4e4bb00000, 0x00007f51ea900000, 0x00007f5221000000)
+  eden space 4467712K, 0% used [0x00007f4e4bb00000,0x00007f4e4bb00000,0x00007f4f5c600000)
+  from space 5265920K, 55% used [0x00007f50a9280000,0x00007f515ce4cd28,0x00007f51ea900000)
+  to   space 5359104K, 0% used [0x00007f4f5c600000,0x00007f4f5c600000,0x00007f50a3780000)
+ ParOldGen       total 22437376K, used 22436431K [0x00007f46a1000000, 0x00007f4bfa780000, 0x00007f4e4bb00000)
+  object space 22437376K, 99% used [0x00007f46a1000000,0x00007f4bfa693f78,0x00007f4bfa780000)
+ Metaspace       used 53052K, capacity 53856K, committed 54016K, reserved 55296K
+Event: 2890.044 GC heap after
+Heap after GC invocations=72 (full 24):
+ PSYoungGen      total 9733632K, used 0K [0x00007f4e4bb00000, 0x00007f51ea900000, 0x00007f5221000000)
+  eden space 4467712K, 0% used [0x00007f4e4bb00000,0x00007f4e4bb00000,0x00007f4f5c600000)
+  from space 5265920K, 0% used [0x00007f50a9280000,0x00007f50a9280000,0x00007f51ea900000)
+  to   space 5359104K, 0% used [0x00007f4f5c600000,0x00007f4f5c600000,0x00007f50a3780000)
+ ParOldGen       total 24105984K, used 18190753K [0x00007f46a1000000, 0x00007f4c60500000, 0x00007f4e4bb00000)
+  object space 24105984K, 75% used [0x00007f46a1000000,0x00007f4af74686b8,0x00007f4c60500000)
+ Metaspace       used 53052K, capacity 53856K, committed 54016K, reserved 55296K
+}
+Event: 2892.521 GC heap before
+{Heap before GC invocations=73 (full 24):
+ PSYoungGen      total 9733632K, used 4439525K [0x00007f4e4bb00000, 0x00007f51ea900000, 0x00007f5221000000)
+  eden space 4467712K, 99% used [0x00007f4e4bb00000,0x00007f4f5aa795b8,0x00007f4f5c600000)
+  from space 5265920K, 0% used [0x00007f50a9280000,0x00007f50a9280000,0x00007f51ea900000)
+  to   space 5359104K, 0% used [0x00007f4f5c600000,0x00007f4f5c600000,0x00007f50a3780000)
+ ParOldGen       total 24105984K, used 18190753K [0x00007f46a1000000, 0x00007f4c60500000, 0x00007f4e4bb00000)
+  object space 24105984K, 75% used [0x00007f46a1000000,0x00007f4af74686b8,0x00007f4c60500000)
+ Metaspace       used 53052K, capacity 53856K, committed 54016K, reserved 55296K
+Event: 2893.049 GC heap after
+Heap after GC invocations=73 (full 24):
+ PSYoungGen      total 9826816K, used 2611502K [0x00007f4e4bb00000, 0x00007f5214800000, 0x00007f5221000000)
+  eden space 4467712K, 0% used [0x00007f4e4bb00000,0x00007f4e4bb00000,0x00007f4f5c600000)
+  from space 5359104K, 48% used [0x00007f4f5c600000,0x00007f4ffbc4b888,0x00007f50a3780000)
+  to   space 5359104K, 0% used [0x00007f50cd680000,0x00007f50cd680000,0x00007f5214800000)
+ ParOldGen       total 24105984K, used 18190753K [0x00007f46a1000000, 0x00007f4c60500000, 0x00007f4e4bb00000)
+  object space 24105984K, 75% used [0x00007f46a1000000,0x00007f4af74686b8,0x00007f4c60500000)
+ Metaspace       used 53052K, capacity 53856K, committed 54016K, reserved 55296K
+}
+Event: 2895.081 GC heap before
+{Heap before GC invocations=74 (full 24):
+ PSYoungGen      total 9826816K, used 7079214K [0x00007f4e4bb00000, 0x00007f5214800000, 0x00007f5221000000)
+  eden space 4467712K, 100% used [0x00007f4e4bb00000,0x00007f4f5c600000,0x00007f4f5c600000)
+  from space 5359104K, 48% used [0x00007f4f5c600000,0x00007f4ffbc4b888,0x00007f50a3780000)
+  to   space 5359104K, 0% used [0x00007f50cd680000,0x00007f50cd680000,0x00007f5214800000)
+ ParOldGen       total 24105984K, used 18190753K [0x00007f46a1000000, 0x00007f4c60500000, 0x00007f4e4bb00000)
+  object space 24105984K, 75% used [0x00007f46a1000000,0x00007f4af74686b8,0x00007f4c60500000)
+ Metaspace       used 53052K, capacity 53856K, committed 54016K, reserved 55296K
+Event: 2896.275 GC heap after
+Heap after GC invocations=74 (full 24):
+ PSYoungGen      total 10513920K, used 2793600K [0x00007f4e4bb00000, 0x00007f5218280000, 0x00007f5221000000)
+  eden space 5154816K, 0% used [0x00007f4e4bb00000,0x00007f4e4bb00000,0x00007f4f86500000)
+  from space 5359104K, 52% used [0x00007f50cd680000,0x00007f5177ea0120,0x00007f5214800000)
+  to   space 5359104K, 0% used [0x00007f4f86500000,0x00007f4f86500000,0x00007f50cd680000)
+ ParOldGen       total 24105984K, used 20330558K [0x00007f46a1000000, 0x00007f4c60500000, 0x00007f4e4bb00000)
+  object space 24105984K, 84% used [0x00007f46a1000000,0x00007f4b79e0f8c8,0x00007f4c60500000)
+ Metaspace       used 53052K, capacity 53856K, committed 54016K, reserved 55296K
+}
+Event: 2896.275 GC heap before
+{Heap before GC invocations=75 (full 25):
+ PSYoungGen      total 10513920K, used 2793600K [0x00007f4e4bb00000, 0x00007f5218280000, 0x00007f5221000000)
+  eden space 5154816K, 0% used [0x00007f4e4bb00000,0x00007f4e4bb00000,0x00007f4f86500000)
+  from space 5359104K, 52% used [0x00007f50cd680000,0x00007f5177ea0120,0x00007f5214800000)
+  to   space 5359104K, 0% used [0x00007f4f86500000,0x00007f4f86500000,0x00007f50cd680000)
+ ParOldGen       total 24105984K, used 20330558K [0x00007f46a1000000, 0x00007f4c60500000, 0x00007f4e4bb00000)
+  object space 24105984K, 84% used [0x00007f46a1000000,0x00007f4b79e0f8c8,0x00007f4c60500000)
+ Metaspace       used 53052K, capacity 53856K, committed 54016K, reserved 55296K
+
+Deoptimization events (10 events):
+Event: 2886.630 Thread 0x00007f43a4003000 Uncommon trap: reason=predicate action=maybe_recompile pc=0x00007f5221ab782c method=pl.edu.icm.visnow.engine.core.Parameter.cloneValue(Ljava/lang/Object;)Ljava/lang/Object; @ 207
+Event: 2886.631 Thread 0x00007f52304cf000 Uncommon trap: reason=unstable_if action=reinterpret pc=0x00007f52220a8558 method=java.lang.Integer.getChars(II[C)V @ 20
+Event: 2886.647 Thread 0x00007f43a4003000 Uncommon trap: reason=unstable_if action=reinterpret pc=0x00007f5222a4f148 method=pl.edu.icm.visnow.lib.utils.field.ExtractCellSets.extractCellSets(Lpl/edu/icm/jscic/IrregularField;)Lpl/edu/icm/jscic/IrregularField; @ 21
+Event: 2886.704 Thread 0x00007f43a4003000 Uncommon trap: reason=unstable_if action=reinterpret pc=0x00007f5221655384 method=pl.edu.icm.visnow.lib.utils.field.ExtractCellSets.extractCellSets(Lpl/edu/icm/jscic/IrregularField;)Lpl/edu/icm/jscic/IrregularField; @ 123
+Event: 2887.024 Thread 0x00007f43a4003000 Uncommon trap: reason=unstable_if action=reinterpret pc=0x00007f52228368a4 method=pl.edu.icm.visnow.lib.utils.field.ExtractCellSets.arrayCompact(Lpl/edu/icm/jlargearrays/LargeArray;II[Z)Lpl/edu/icm/jlargearrays/LargeArray; @ 45
+Event: 2887.102 Thread 0x00007f43a4003000 Uncommon trap: reason=unloaded action=reinterpret pc=0x00007f52230e978c method=pl.edu.icm.visnow.lib.utils.field.ExtractCellSets.extractCellSets(Lpl/edu/icm/jscic/IrregularField;)Lpl/edu/icm/jscic/IrregularField; @ 338
+Event: 2887.225 Thread 0x00007f43a4003000 Uncommon trap: reason=unstable_if action=reinterpret pc=0x00007f5221ef44a8 method=pl.edu.icm.visnow.lib.utils.field.ExtractCellSets.arrayCompact(Lpl/edu/icm/jlargearrays/LargeArray;II[Z)Lpl/edu/icm/jlargearrays/LargeArray; @ 45
+Event: 2887.243 Thread 0x00007f43a4003000 Uncommon trap: reason=unstable_if action=reinterpret pc=0x00007f5221656118 method=pl.edu.icm.jlargearrays.LargeArrayUtils.arraycopy(Lpl/edu/icm/jlargearrays/FloatLargeArray;JLpl/edu/icm/jlargearrays/FloatLargeArray;JJ)V @ 107
+Event: 2887.243 Thread 0x00007f43a4003000 Uncommon trap: reason=unstable_if action=reinterpret pc=0x00007f52230e8750 method=pl.edu.icm.jlargearrays.LargeArrayUtils.arraycopy(Lpl/edu/icm/jlargearrays/FloatLargeArray;JLpl/edu/icm/jlargearrays/FloatLargeArray;JJ)V @ 107
+Event: 2887.489 Thread 0x00007f43a4003000 Uncommon trap: reason=unstable_if action=reinterpret pc=0x00007f5221b20a1c method=pl.edu.icm.visnow.lib.utils.field.ExtractCellSets.extractCellSets(Lpl/edu/icm/jscic/IrregularField;)Lpl/edu/icm/jscic/IrregularField; @ 594
+
+Classes redefined (0 events):
+No events
+
+Internal exceptions (10 events):
+Event: 422.462 Thread 0x00007f457c002000 Implicit null exception at 0x00007f5222a47655 to 0x00007f5222a476bd
+Event: 422.582 Thread 0x00007f52304cf000 Implicit null exception at 0x00007f52219eb628 to 0x00007f52219eb8e9
+Event: 422.612 Thread 0x00007f52304cf000 Implicit null exception at 0x00007f5221b90c7d to 0x00007f5221b912a5
+Event: 422.656 Thread 0x00007f457c028000 Implicit null exception at 0x00007f5221f4910b to 0x00007f5221f4a8d1
+Event: 422.657 Thread 0x00007f52304cf000 Implicit null exception at 0x00007f52229aa5a7 to 0x00007f52229ac1bd
+Event: 422.660 Thread 0x00007f457c029000 Implicit null exception at 0x00007f5222a517dd to 0x00007f5222a526f1
+Event: 423.061 Thread 0x00007f457c002000 Implicit null exception at 0x00007f52221ad6bc to 0x00007f52221ad6f1
+Event: 423.280 Thread 0x00007f52304cf000 Implicit null exception at 0x00007f5221c9c59c to 0x00007f5221c9ca61
+Event: 423.282 Thread 0x00007f52304cf000 Implicit null exception at 0x00007f5222aad32f to 0x00007f5222aad881
+Event: 423.882 Thread 0x00007f52304cf000 Exception <a 'java/lang/UnsupportedOperationException': > (0x00007f4e5c278700) thrown at [/HUDSON/workspace/8-2-build-linux-amd64/jdk8u211/12973/hotspot/src/share/vm/prims/jni.cpp, line 736]
+
+Events (10 events):
+Event: 2887.549 Thread 0x00007f43a4003000 DEOPT PACKING pc=0x00007f5222e33c14 sp=0x00007f44459b54e0
+Event: 2887.549 Thread 0x00007f43a4003000 DEOPT UNPACKING pc=0x00007f5221047784 sp=0x00007f44459b53a0 mode 0
+Event: 2887.550 Thread 0x00007f52300c9800 flushing nmethod 0x00007f5222afe310
+Event: 2887.750 Executing VM operation: ParallelGCFailedAllocation
+Event: 2890.044 Executing VM operation: ParallelGCFailedAllocation done
+Event: 2890.581 Thread 0x00007f45b01e9000 Thread added: 0x00007f45b01e9000
+Event: 2890.582 Thread 0x00007f45b01e9000 Thread exited: 0x00007f45b01e9000
+Event: 2892.521 Executing VM operation: ParallelGCFailedAllocation
+Event: 2893.049 Executing VM operation: ParallelGCFailedAllocation done
+Event: 2895.081 Executing VM operation: ParallelGCFailedAllocation
+
+
+Dynamic libraries:
+00400000-00401000 r-xp 00000000 08:06 526971                             /opt/jdk1.8.0_211/jre/bin/java
+00600000-00601000 r--p 00000000 08:06 526971                             /opt/jdk1.8.0_211/jre/bin/java
+00601000-00602000 rw-p 00001000 08:06 526971                             /opt/jdk1.8.0_211/jre/bin/java
+02551000-02572000 rw-p 00000000 00:00 0                                  [heap]
+407b0000-40862000 rw-p 00000000 00:00 0 
+409e4000-40a96000 rw-p 00000000 00:00 0 
+40bdc000-40c8e000 rw-p 00000000 00:00 0 
+41651000-41653000 r-xs 00000000 00:2a 640572                             /tmp/.gl3x5ov9 (deleted)
+200000000-200200000 rw-s 00000000 00:06 77645                            /dev/nvidiactl
+200200000-200400000 ---p 00000000 00:00 0 
+200400000-200600000 rw-s 00000000 00:06 77645                            /dev/nvidiactl
+200600000-202600000 rw-s 00000000 00:06 77645                            /dev/nvidiactl
+202600000-205600000 rw-s 00000000 00:06 77645                            /dev/nvidiactl
+205600000-205e00000 ---p 00000000 00:00 0 
+205e00000-206000000 rw-s 00000000 00:06 77645                            /dev/nvidiactl
+206000000-206200000 rw-s 00000000 00:06 77645                            /dev/nvidiactl
+206200000-206400000 rw-s 206200000 00:06 643758                          /dev/nvidia-uvm
+206400000-206600000 ---p 00000000 00:00 0 
+206600000-206800000 rw-s 00000000 00:06 77645                            /dev/nvidiactl
+206800000-300200000 ---p 00000000 00:00 0 
+10000000000-10204000000 ---p 00000000 00:00 0 
+7f434a2d8000-7f4368000000 rw-p 00000000 00:00 0 
+7f4368000000-7f4368021000 rw-p 00000000 00:00 0 
+7f4368021000-7f436c000000 ---p 00000000 00:00 0 
+7f436c000000-7f436c021000 rw-p 00000000 00:00 0 
+7f436c021000-7f4370000000 ---p 00000000 00:00 0 
+7f4370000000-7f4370021000 rw-p 00000000 00:00 0 
+7f4370021000-7f4374000000 ---p 00000000 00:00 0 
+7f4376537000-7f4390000000 rw-p 00000000 00:00 0 
+7f4390000000-7f4390021000 rw-p 00000000 00:00 0 
+7f4390021000-7f4394000000 ---p 00000000 00:00 0 
+7f4394000000-7f4394021000 rw-p 00000000 00:00 0 
+7f4394021000-7f4398000000 ---p 00000000 00:00 0 
+7f4398000000-7f4398021000 rw-p 00000000 00:00 0 
+7f4398021000-7f439c000000 ---p 00000000 00:00 0 
+7f439c000000-7f439c021000 rw-p 00000000 00:00 0 
+7f439c021000-7f43a0000000 ---p 00000000 00:00 0 
+7f43a0000000-7f43a0021000 rw-p 00000000 00:00 0 
+7f43a0021000-7f43a4000000 ---p 00000000 00:00 0 
+7f43a4000000-7f43a4021000 rw-p 00000000 00:00 0 
+7f43a4021000-7f43a8000000 ---p 00000000 00:00 0 
+7f43a8000000-7f43a8021000 rw-p 00000000 00:00 0 
+7f43a8021000-7f43ac000000 ---p 00000000 00:00 0 
+7f43ac000000-7f43b0000000 ---p 00000000 00:00 0 
+7f43b0000000-7f43b0021000 rw-p 00000000 00:00 0 
+7f43b0021000-7f43b4000000 ---p 00000000 00:00 0 
+7f43b6000000-7f43b6400000 ---p 00000000 00:00 0 
+7f43b6400000-7f43b6600000 rw-s 00000000 00:05 639840                     /dev/zero (deleted)
+7f43b6600000-7f43b6800000 rw-s 00000000 00:06 77645                      /dev/nvidiactl
+7f43b6800000-7f43b6a00000 rw-s 00000000 00:05 639841                     /dev/zero (deleted)
+7f43b6a00000-7f43b6c00000 ---p 00000000 00:00 0 
+7f43b6c00000-7f43b6e00000 rw-s 00000000 00:06 77645                      /dev/nvidiactl
+7f43b6e00000-7f43b7000000 ---p 00000000 00:00 0 
+7f43b7000000-7f43b7200000 rw-s 00000000 00:05 639843                     /dev/zero (deleted)
+7f43b7200000-7f43b74d6000 rw-s 00000000 00:06 77645                      /dev/nvidiactl
+7f43b74d6000-7f43b8000000 ---p 00000000 00:00 0 
+7f43b8000000-7f43b8021000 rw-p 00000000 00:00 0 
+7f43b8021000-7f43bc000000 ---p 00000000 00:00 0 
+7f43bc000000-7f43bc021000 rw-p 00000000 00:00 0 
+7f43bc021000-7f43c0000000 ---p 00000000 00:00 0 
+7f43c0000000-7f43c0021000 rw-p 00000000 00:00 0 
+7f43c0021000-7f43c4000000 ---p 00000000 00:00 0 
+7f43c4000000-7f43c4021000 rw-p 00000000 00:00 0 
+7f43c4021000-7f43c8000000 ---p 00000000 00:00 0 
+7f43c8000000-7f43c8021000 rw-p 00000000 00:00 0 
+7f43c8021000-7f43cc000000 ---p 00000000 00:00 0 
+7f43cc000000-7f43cc021000 rw-p 00000000 00:00 0 
+7f43cc021000-7f43d0000000 ---p 00000000 00:00 0 
+7f43d0000000-7f43d0001000 rw-s 00000000 00:06 77646                      /dev/nvidia0
+7f43d0001000-7f43d0002000 rw-s 00000000 00:06 77646                      /dev/nvidia0
+7f43d0002000-7f43d0003000 rw-s 00000000 00:06 77646                      /dev/nvidia0
+7f43d0003000-7f43d0004000 rw-s 00000000 00:06 77646                      /dev/nvidia0
+7f43d0004000-7f43d0005000 rw-s 00000000 00:06 77646                      /dev/nvidia0
+7f43d0005000-7f43d0006000 rw-s 00000000 00:06 77646                      /dev/nvidia0
+7f43d0006000-7f43d0007000 rw-s 00000000 00:06 77646                      /dev/nvidia0
+7f43d0007000-7f43d0008000 rw-s 00000000 00:06 77646                      /dev/nvidia0
+7f43d0008000-7f43d0009000 rw-s 00000000 00:06 77646                      /dev/nvidia0
+7f43d0009000-7f43d000a000 rw-s 00000000 00:06 77646                      /dev/nvidia0
+7f43d000a000-7f43d000b000 rw-s 00000000 00:06 77646                      /dev/nvidia0
+7f43d000b000-7f43d000c000 rw-s 00000000 00:06 77646                      /dev/nvidia0
+7f43d000c000-7f43d000d000 rw-s 00000000 00:06 77646                      /dev/nvidia0
+7f43d000d000-7f43d000e000 rw-s 00000000 00:06 77646                      /dev/nvidia0
+7f43d000e000-7f43d000f000 rw-s 00000000 00:06 77646                      /dev/nvidia0
+7f43d000f000-7f43d0010000 rw-s 00000000 00:06 77646                      /dev/nvidia0
+7f43d0010000-7f43e0000000 ---p 00000000 00:00 0 
+7f43e17dd000-7f43e2000000 rw-s 00000000 00:05 84967433                   /SYSV00000000 (deleted)
+7f43e2000000-7f43e8000000 ---p 00000000 00:00 0 
+7f43e8000000-7f43e8077000 rw-p 00000000 00:00 0 
+7f43e8077000-7f43ec000000 ---p 00000000 00:00 0 
+7f43ec000000-7f43ec021000 rw-p 00000000 00:00 0 
+7f43ec021000-7f43f0000000 ---p 00000000 00:00 0 
+7f43f0000000-7f43f00b7000 rw-p 00000000 00:00 0 
+7f43f00b7000-7f43f4000000 ---p 00000000 00:00 0 
+7f43f4000000-7f43f48c3000 rw-p 00000000 00:00 0 
+7f43f48c3000-7f43f8000000 ---p 00000000 00:00 0 
+7f43f8000000-7f43f8038000 rw-p 00000000 00:00 0 
+7f43f8038000-7f43fc000000 ---p 00000000 00:00 0 
+7f43fc000000-7f43fc021000 rw-p 00000000 00:00 0 
+7f43fc021000-7f4400000000 ---p 00000000 00:00 0 
+7f4400000000-7f4400021000 rw-p 00000000 00:00 0 
+7f4400021000-7f4404000000 ---p 00000000 00:00 0 
+7f4404000000-7f4404021000 rw-p 00000000 00:00 0 
+7f4404021000-7f4408000000 ---p 00000000 00:00 0 
+7f4408000000-7f4408023000 rw-p 00000000 00:00 0 
+7f4408023000-7f440c000000 ---p 00000000 00:00 0 
+7f440c000000-7f440c021000 rw-p 00000000 00:00 0 
+7f440c021000-7f4410000000 ---p 00000000 00:00 0 
+7f4410000000-7f4410021000 rw-p 00000000 00:00 0 
+7f4410021000-7f4414000000 ---p 00000000 00:00 0 
+7f4414000000-7f4414021000 rw-p 00000000 00:00 0 
+7f4414021000-7f4418000000 ---p 00000000 00:00 0 
+7f4418000000-7f4418021000 rw-p 00000000 00:00 0 
+7f4418021000-7f441c000000 ---p 00000000 00:00 0 
+7f441c000000-7f441c021000 rw-p 00000000 00:00 0 
+7f441c021000-7f4420000000 ---p 00000000 00:00 0 
+7f4420000000-7f4420021000 rw-p 00000000 00:00 0 
+7f4420021000-7f4424000000 ---p 00000000 00:00 0 
+7f4424000000-7f4424021000 rw-p 00000000 00:00 0 
+7f4424021000-7f4428000000 ---p 00000000 00:00 0 
+7f4428000000-7f442803a000 rw-p 00000000 00:00 0 
+7f442803a000-7f442c000000 ---p 00000000 00:00 0 
+7f442c000000-7f442c021000 rw-p 00000000 00:00 0 
+7f442c021000-7f4430000000 ---p 00000000 00:00 0 
+7f4430000000-7f4430021000 rw-p 00000000 00:00 0 
+7f4430021000-7f4434000000 ---p 00000000 00:00 0 
+7f4434000000-7f4434021000 rw-p 00000000 00:00 0 
+7f4434021000-7f4438000000 ---p 00000000 00:00 0 
+7f4438000000-7f4438021000 rw-p 00000000 00:00 0 
+7f4438021000-7f443c000000 ---p 00000000 00:00 0 
+7f443c000000-7f443c021000 rw-p 00000000 00:00 0 
+7f443c021000-7f4440000000 ---p 00000000 00:00 0 
+7f4440000000-7f4440021000 rw-p 00000000 00:00 0 
+7f4440021000-7f4444000000 ---p 00000000 00:00 0 
+7f44444b2000-7f44448b2000 rw-s 00000000 00:06 77645                      /dev/nvidiactl
+7f4444cb2000-7f44450b2000 rw-s 00000000 00:06 77645                      /dev/nvidiactl
+7f44450b2000-7f44454b2000 rw-s 00000000 00:06 77645                      /dev/nvidiactl
+7f44454b2000-7f44454b5000 ---p 00000000 00:00 0 
+7f44454b5000-7f44455b3000 rw-p 00000000 00:00 0 
+7f44455b3000-7f44455b6000 ---p 00000000 00:00 0 
+7f44455b6000-7f44456b4000 rw-p 00000000 00:00 0 
+7f44456b4000-7f44456b7000 ---p 00000000 00:00 0 
+7f44456b7000-7f44457b5000 rw-p 00000000 00:00 0 
+7f44457b5000-7f44457b8000 ---p 00000000 00:00 0 
+7f44457b8000-7f44458b6000 rw-p 00000000 00:00 0 
+7f44458b6000-7f44458b9000 ---p 00000000 00:00 0 
+7f44458b9000-7f4445bb7000 rw-p 00000000 00:00 0 
+7f4445bb7000-7f4445db7000 rw-s 00000000 00:05 639842                     /dev/zero (deleted)
+7f4445db7000-7f4445db8000 ---p 00000000 00:00 0 
+7f4445db8000-7f44465b8000 rw-p 00000000 00:00 0 
+7f44465b8000-7f44465b9000 ---p 00000000 00:00 0 
+7f44465b9000-7f4446db9000 rw-p 00000000 00:00 0 
+7f4446db9000-7f4446dbc000 ---p 00000000 00:00 0 
+7f4446dbc000-7f4446eba000 rw-p 00000000 00:00 0 
+7f4446eba000-7f4446ebd000 ---p 00000000 00:00 0 
+7f4446ebd000-7f4446fbb000 rw-p 00000000 00:00 0 
+7f4446fbb000-7f4446fbe000 ---p 00000000 00:00 0 
+7f4446fbe000-7f44470bc000 rw-p 00000000 00:00 0 
+7f44470bc000-7f44470bf000 ---p 00000000 00:00 0 
+7f44470bf000-7f44471bd000 rw-p 00000000 00:00 0 
+7f44471bd000-7f44471c0000 ---p 00000000 00:00 0 
+7f44471c0000-7f44472be000 rw-p 00000000 00:00 0 
+7f44472be000-7f44472bf000 ---p 00000000 00:00 0 
+7f44472bf000-7f4534000000 rw-p 00000000 00:00 0 
+7f4534000000-7f4534021000 rw-p 00000000 00:00 0 
+7f4534021000-7f4538000000 ---p 00000000 00:00 0 
+7f4538000000-7f4538021000 rw-p 00000000 00:00 0 
+7f4538021000-7f453c000000 ---p 00000000 00:00 0 
+7f453c000000-7f453c021000 rw-p 00000000 00:00 0 
+7f453c021000-7f4540000000 ---p 00000000 00:00 0 
+7f4540000000-7f4540021000 rw-p 00000000 00:00 0 
+7f4540021000-7f4544000000 ---p 00000000 00:00 0 
+7f4544000000-7f4544028000 rw-p 00000000 00:00 0 
+7f4544028000-7f4548000000 ---p 00000000 00:00 0 
+7f4548000000-7f454807d000 rw-p 00000000 00:00 0 
+7f454807d000-7f454c000000 ---p 00000000 00:00 0 
+7f454c000000-7f454c021000 rw-p 00000000 00:00 0 
+7f454c021000-7f4550000000 ---p 00000000 00:00 0 
+7f4550000000-7f4550045000 rw-p 00000000 00:00 0 
+7f4550045000-7f4554000000 ---p 00000000 00:00 0 
+7f4554000000-7f4554021000 rw-p 00000000 00:00 0 
+7f4554021000-7f4558000000 ---p 00000000 00:00 0 
+7f4558000000-7f4558021000 rw-p 00000000 00:00 0 
+7f4558021000-7f455c000000 ---p 00000000 00:00 0 
+7f455c000000-7f455c021000 rw-p 00000000 00:00 0 
+7f455c021000-7f4560000000 ---p 00000000 00:00 0 
+7f4560000000-7f4560021000 rw-p 00000000 00:00 0 
+7f4560021000-7f4564000000 ---p 00000000 00:00 0 
+7f4564000000-7f4564021000 rw-p 00000000 00:00 0 
+7f4564021000-7f4568000000 ---p 00000000 00:00 0 
+7f4568000000-7f4568021000 rw-p 00000000 00:00 0 
+7f4568021000-7f456c000000 ---p 00000000 00:00 0 
+7f456c000000-7f456c021000 rw-p 00000000 00:00 0 
+7f456c021000-7f4570000000 ---p 00000000 00:00 0 
+7f4570000000-7f4570021000 rw-p 00000000 00:00 0 
+7f4570021000-7f4574000000 ---p 00000000 00:00 0 
+7f4574000000-7f4574107000 rw-p 00000000 00:00 0 
+7f4574107000-7f4578000000 ---p 00000000 00:00 0 
+7f4578000000-7f4578021000 rw-p 00000000 00:00 0 
+7f4578021000-7f457c000000 ---p 00000000 00:00 0 
+7f457c000000-7f457c13d000 rw-p 00000000 00:00 0 
+7f457c13d000-7f4580000000 ---p 00000000 00:00 0 
+7f4580000000-7f4581529000 rw-p 00000000 00:00 0 
+7f4581529000-7f4584000000 ---p 00000000 00:00 0 
+7f4584000000-7f4584021000 rw-p 00000000 00:00 0 
+7f4584021000-7f4588000000 ---p 00000000 00:00 0 
+7f4588000000-7f4588021000 rw-p 00000000 00:00 0 
+7f4588021000-7f458c000000 ---p 00000000 00:00 0 
+7f458c000000-7f458c021000 rw-p 00000000 00:00 0 
+7f458c021000-7f4590000000 ---p 00000000 00:00 0 
+7f4590000000-7f4590021000 rw-p 00000000 00:00 0 
+7f4590021000-7f4594000000 ---p 00000000 00:00 0 
+7f4594000000-7f4594438000 rw-p 00000000 00:00 0 
+7f4594438000-7f4598000000 ---p 00000000 00:00 0 
+7f4598000000-7f4598021000 rw-p 00000000 00:00 0 
+7f4598021000-7f459c000000 ---p 00000000 00:00 0 
+7f459c000000-7f459c7e0000 rw-p 00000000 00:00 0 
+7f459c7e0000-7f45a0000000 ---p 00000000 00:00 0 
+7f45a0000000-7f45a0025000 rw-p 00000000 00:00 0 
+7f45a0025000-7f45a4000000 ---p 00000000 00:00 0 
+7f45a4000000-7f45a4021000 rw-p 00000000 00:00 0 
+7f45a4021000-7f45a8000000 ---p 00000000 00:00 0 
+7f45a8000000-7f45a8716000 rw-p 00000000 00:00 0 
+7f45a8716000-7f45ac000000 ---p 00000000 00:00 0 
+7f45ac000000-7f45ac021000 rw-p 00000000 00:00 0 
+7f45ac021000-7f45b0000000 ---p 00000000 00:00 0 
+7f45b0000000-7f45b0d36000 rw-p 00000000 00:00 0 
+7f45b0d36000-7f45b4000000 ---p 00000000 00:00 0 
+7f45b4000000-7f45b4021000 rw-p 00000000 00:00 0 
+7f45b4021000-7f45b8000000 ---p 00000000 00:00 0 
+7f45b8000000-7f45b803a000 rw-p 00000000 00:00 0 
+7f45b803a000-7f45bc000000 ---p 00000000 00:00 0 
+7f45bc000000-7f45bc021000 rw-p 00000000 00:00 0 
+7f45bc021000-7f45c0000000 ---p 00000000 00:00 0 
+7f45c0000000-7f45c0021000 rw-p 00000000 00:00 0 
+7f45c0021000-7f45c4000000 ---p 00000000 00:00 0 
+7f45c4000000-7f45c6f1f000 rw-p 00000000 00:00 0 
+7f45c6f1f000-7f45c8000000 ---p 00000000 00:00 0 
+7f45c8000000-7f45c908a000 rw-p 00000000 00:00 0 
+7f45c908a000-7f45cc000000 ---p 00000000 00:00 0 
+7f45cc000000-7f45ce242000 rw-p 00000000 00:00 0 
+7f45ce242000-7f45d0000000 ---p 00000000 00:00 0 
+7f45d0000000-7f45d2da5000 rw-p 00000000 00:00 0 
+7f45d2da5000-7f45d4000000 ---p 00000000 00:00 0 
+7f45d4000000-7f45d4021000 rw-p 00000000 00:00 0 
+7f45d4021000-7f45d8000000 ---p 00000000 00:00 0 
+7f45d80be000-7f45d80c1000 ---p 00000000 00:00 0 
+7f45d80c1000-7f45d81bf000 rw-p 00000000 00:00 0 
+7f45d81bf000-7f45d8206000 r-xp 00000000 08:01 2490969                    /usr/lib64/libnvidia-fatbinaryloader.so.430.34
+7f45d8206000-7f45d8406000 ---p 00047000 08:01 2490969                    /usr/lib64/libnvidia-fatbinaryloader.so.430.34
+7f45d8406000-7f45d8408000 rw-p 00047000 08:01 2490969                    /usr/lib64/libnvidia-fatbinaryloader.so.430.34
+7f45d8408000-7f45d840d000 rw-p 00000000 00:00 0 
+7f45d840d000-7f45d91f5000 r-xp 00000000 08:01 2490853                    /usr/lib64/libcuda.so.430.34
+7f45d91f5000-7f45d93f5000 ---p 00de8000 08:01 2490853                    /usr/lib64/libcuda.so.430.34
+7f45d93f5000-7f45d956d000 rw-p 00de8000 08:01 2490853                    /usr/lib64/libcuda.so.430.34
+7f45d956d000-7f45d957d000 rw-p 00000000 00:00 0 
+7f45d957d000-7f45d95b3000 r-xp 00000000 00:2a 633783                     /tmp/libJCudaDriver-0.9.2-linux-x86_64.so
+7f45d95b3000-7f45d97b2000 ---p 00036000 00:2a 633783                     /tmp/libJCudaDriver-0.9.2-linux-x86_64.so
+7f45d97b2000-7f45d97b3000 r--p 00035000 00:2a 633783                     /tmp/libJCudaDriver-0.9.2-linux-x86_64.so
+7f45d97b3000-7f45d97b4000 rw-p 00036000 00:2a 633783                     /tmp/libJCudaDriver-0.9.2-linux-x86_64.so
+7f45d97b4000-7f45d9847000 r-xp 00000000 00:2a 633782                     /tmp/libJCudaRuntime-0.9.2-linux-x86_64.so
+7f45d9847000-7f45d9a47000 ---p 00093000 00:2a 633782                     /tmp/libJCudaRuntime-0.9.2-linux-x86_64.so
+7f45d9a47000-7f45d9a4a000 r--p 00093000 00:2a 633782                     /tmp/libJCudaRuntime-0.9.2-linux-x86_64.so
+7f45d9a4a000-7f45d9a4b000 rw-p 00096000 00:2a 633782                     /tmp/libJCudaRuntime-0.9.2-linux-x86_64.so
+7f45d9a4b000-7f45d9a4c000 rw-p 00000000 00:00 0 
+7f45d9a4c000-7f45d9a4f000 ---p 00000000 00:00 0 
+7f45d9a4f000-7f45d9b4d000 rw-p 00000000 00:00 0 
+7f45d9b4d000-7f45d9b50000 ---p 00000000 00:00 0 
+7f45d9b50000-7f45d9c4e000 rw-p 00000000 00:00 0 
+7f45d9c4e000-7f45d9c51000 ---p 00000000 00:00 0 
+7f45d9c51000-7f45d9d4f000 rw-p 00000000 00:00 0 
+7f45d9f4d000-7f45d9f50000 ---p 00000000 00:00 0 
+7f45d9f50000-7f45da04e000 rw-p 00000000 00:00 0 
+7f45da04e000-7f45da051000 ---p 00000000 00:00 0 
+7f45da051000-7f45da14f000 rw-p 00000000 00:00 0 
+7f45da14f000-7f45da54f000 rw-s 00000000 00:06 77645                      /dev/nvidiactl
+7f45da54f000-7f45da94f000 rw-p 00000000 00:00 0 
+7f45da94f000-7f45da952000 ---p 00000000 00:00 0 
+7f45da952000-7f45daa50000 rw-p 00000000 00:00 0 
+7f45daa50000-7f45daa53000 ---p 00000000 00:00 0 
+7f45daa53000-7f45dab51000 rw-p 00000000 00:00 0 
+7f45dab51000-7f45dab54000 ---p 00000000 00:00 0 
+7f45dab54000-7f45dac52000 rw-p 00000000 00:00 0 
+7f45dac52000-7f45dac55000 ---p 00000000 00:00 0 
+7f45dac55000-7f45dad53000 rw-p 00000000 00:00 0 
+7f45dad53000-7f45dad56000 ---p 00000000 00:00 0 
+7f45dad56000-7f45dae54000 rw-p 00000000 00:00 0 
+7f45dae54000-7f45dae57000 ---p 00000000 00:00 0 
+7f45dae57000-7f45daf55000 rw-p 00000000 00:00 0 
+7f45daf55000-7f45daf58000 ---p 00000000 00:00 0 
+7f45daf58000-7f45db056000 rw-p 00000000 00:00 0 
+7f45db056000-7f45e8000000 r--p 00000000 08:01 2490401                    /usr/lib/locale/locale-archive
+7f45e8000000-7f45e8021000 rw-p 00000000 00:00 0 
+7f45e8021000-7f45ec000000 ---p 00000000 00:00 0 
+7f45ec000000-7f45ec021000 rw-p 00000000 00:00 0 
+7f45ec021000-7f45f0000000 ---p 00000000 00:00 0 
+7f45f0000000-7f45f0278000 rw-p 00000000 00:00 0 
+7f45f0278000-7f45f4000000 ---p 00000000 00:00 0 
+7f45f4000000-7f45f441c000 rw-p 00000000 00:00 0 
+7f45f441c000-7f45f8000000 ---p 00000000 00:00 0 
+7f45f8000000-7f45f8476000 rw-p 00000000 00:00 0 
+7f45f8476000-7f45fc000000 ---p 00000000 00:00 0 
+7f45fc085000-7f45fc088000 ---p 00000000 00:00 0 
+7f45fc088000-7f45fc186000 rw-p 00000000 00:00 0 
+7f45fc186000-7f45fc189000 ---p 00000000 00:00 0 
+7f45fc189000-7f45fc287000 rw-p 00000000 00:00 0 
+7f45fc287000-7f45fc28a000 ---p 00000000 00:00 0 
+7f45fc28a000-7f45fc388000 rw-p 00000000 00:00 0 
+7f45fc388000-7f45fc38b000 ---p 00000000 00:00 0 
+7f45fc38b000-7f45fc489000 rw-p 00000000 00:00 0 
+7f45fc489000-7f45fc48c000 ---p 00000000 00:00 0 
+7f45fc48c000-7f45fc58a000 rw-p 00000000 00:00 0 
+7f45fc58a000-7f45fc58d000 ---p 00000000 00:00 0 
+7f45fc58d000-7f45fc68b000 rw-p 00000000 00:00 0 
+7f45fc68b000-7f45fc68e000 ---p 00000000 00:00 0 
+7f45fc68e000-7f45fc78c000 rw-p 00000000 00:00 0 
+7f45fc78c000-7f45fc78f000 ---p 00000000 00:00 0 
+7f45fc78f000-7f45fc88d000 rw-p 00000000 00:00 0 
+7f45fc88d000-7f45fc890000 ---p 00000000 00:00 0 
+7f45fc890000-7f45fc98e000 rw-p 00000000 00:00 0 
+7f45fc98e000-7f45fc991000 ---p 00000000 00:00 0 
+7f45fc991000-7f45fca8f000 rw-p 00000000 00:00 0 
+7f45fca8f000-7f45fca92000 ---p 00000000 00:00 0 
+7f45fca92000-7f45fcb90000 rw-p 00000000 00:00 0 
+7f45fcb90000-7f45fcb93000 ---p 00000000 00:00 0 
+7f45fcb93000-7f45fcc91000 rw-p 00000000 00:00 0 
+7f45fcc91000-7f45fcc94000 ---p 00000000 00:00 0 
+7f45fcc94000-7f45fcd92000 rw-p 00000000 00:00 0 
+7f45fcd92000-7f45fcd95000 ---p 00000000 00:00 0 
+7f45fcd95000-7f45fce93000 rw-p 00000000 00:00 0 
+7f45fce93000-7f45fce96000 ---p 00000000 00:00 0 
+7f45fce96000-7f45fd194000 rw-p 00000000 00:00 0 
+7f45fd194000-7f45fd197000 ---p 00000000 00:00 0 
+7f45fd197000-7f45fd295000 rw-p 00000000 00:00 0 
+7f45fd295000-7f45fd298000 ---p 00000000 00:00 0 
+7f45fd298000-7f45fd396000 rw-p 00000000 00:00 0 
+7f45fd396000-7f45fd399000 ---p 00000000 00:00 0 
+7f45fd399000-7f45fd497000 rw-p 00000000 00:00 0 
+7f45fd497000-7f45fd49a000 ---p 00000000 00:00 0 
+7f45fd49a000-7f45fd598000 rw-p 00000000 00:00 0 
+7f45fd598000-7f45fd5d9000 r-xp 00000000 08:06 526949                     /opt/jdk1.8.0_211/jre/lib/amd64/libjpeg.so
+7f45fd5d9000-7f45fd7d9000 ---p 00041000 08:06 526949                     /opt/jdk1.8.0_211/jre/lib/amd64/libjpeg.so
+7f45fd7d9000-7f45fd7da000 r--p 00041000 08:06 526949                     /opt/jdk1.8.0_211/jre/lib/amd64/libjpeg.so
+7f45fd7da000-7f45fd7db000 rw-p 00042000 08:06 526949                     /opt/jdk1.8.0_211/jre/lib/amd64/libjpeg.so
+7f45fd7db000-7f45fd9db000 rw-p 00000000 00:00 0 
+7f45fd9db000-7f45fd9de000 ---p 00000000 00:00 0 
+7f45fd9de000-7f45fdadc000 rw-p 00000000 00:00 0 
+7f45fdadc000-7f45fdadf000 ---p 00000000 00:00 0 
+7f45fdadf000-7f45fdbdd000 rw-p 00000000 00:00 0 
+7f45fdcab000-7f45fdcae000 ---p 00000000 00:00 0 
+7f45fdcae000-7f45fddac000 rw-p 00000000 00:00 0 
+7f45fddac000-7f45fddaf000 ---p 00000000 00:00 0 
+7f45fddaf000-7f45fdead000 rw-p 00000000 00:00 0 
+7f45fdead000-7f45fdeb0000 ---p 00000000 00:00 0 
+7f45fdeb0000-7f45fdfae000 rw-p 00000000 00:00 0 
+7f45fdfae000-7f45fdfb1000 ---p 00000000 00:00 0 
+7f45fdfb1000-7f45fe0af000 rw-p 00000000 00:00 0 
+7f45fe0ff000-7f45fe1bf000 rw-p 00000000 00:00 0 
+7f45fe1bf000-7f45fe2ff000 ---p 00000000 00:00 0 
+7f45fe2ff000-7f45fe302000 ---p 00000000 00:00 0 
+7f45fe302000-7f4660000000 rw-p 00000000 00:00 0 
+7f4660000000-7f466026f000 rw-p 00000000 00:00 0 
+7f466026f000-7f4664000000 ---p 00000000 00:00 0 
+7f4664000000-7f4664021000 rw-p 00000000 00:00 0 
+7f4664021000-7f4668000000 ---p 00000000 00:00 0 
+7f4668000000-7f466827e000 rw-p 00000000 00:00 0 
+7f466827e000-7f466c000000 ---p 00000000 00:00 0 
+7f466c092000-7f466c0bc000 r-xp 00000000 08:06 526936                     /opt/jdk1.8.0_211/jre/lib/amd64/libdcpr.so
+7f466c0bc000-7f466c2bb000 ---p 0002a000 08:06 526936                     /opt/jdk1.8.0_211/jre/lib/amd64/libdcpr.so
+7f466c2bb000-7f466c2bc000 r--p 00029000 08:06 526936                     /opt/jdk1.8.0_211/jre/lib/amd64/libdcpr.so
+7f466c2bc000-7f466c2bf000 rw-p 0002a000 08:06 526936                     /opt/jdk1.8.0_211/jre/lib/amd64/libdcpr.so
+7f466c2bf000-7f466c4bf000 rw-s 00000000 00:06 77645                      /dev/nvidiactl
+7f466c4bf000-7f466c6bf000 rw-s 00000000 00:06 77645                      /dev/nvidiactl
+7f466c6bf000-7f466d905000 rw-p 00000000 00:00 0 
+7f466d905000-7f466d908000 ---p 00000000 00:00 0 
+7f466d908000-7f466da06000 rw-p 00000000 00:00 0 
+7f466da06000-7f466da09000 ---p 00000000 00:00 0 
+7f466da09000-7f466db07000 rw-p 00000000 00:00 0 
+7f466db07000-7f466db0a000 ---p 00000000 00:00 0 
+7f466db0a000-7f466dc08000 rw-p 00000000 00:00 0 
+7f466dc08000-7f466dc0b000 ---p 00000000 00:00 0 
+7f466dc0b000-7f466dd09000 rw-p 00000000 00:00 0 
+7f466dd09000-7f466dd0c000 ---p 00000000 00:00 0 
+7f466dd0c000-7f466de0a000 rw-p 00000000 00:00 0 
+7f466de0a000-7f466de0d000 ---p 00000000 00:00 0 
+7f466de0d000-7f466df0b000 rw-p 00000000 00:00 0 
+7f466df0b000-7f466df0e000 ---p 00000000 00:00 0 
+7f466df0e000-7f466e00c000 rw-p 00000000 00:00 0 
+7f466e00c000-7f466e00f000 ---p 00000000 00:00 0 
+7f466e00f000-7f466e10d000 rw-p 00000000 00:00 0 
+7f466e10d000-7f466e110000 ---p 00000000 00:00 0 
+7f466e110000-7f466e20e000 rw-p 00000000 00:00 0 
+7f466e20e000-7f466e226000 r--s 00000000 08:01 2629450                    /usr/lib/fontconfig/cache/123d59b33ddb0e7c76bb24004bd5cfac-le64.cache-7
+7f466e226000-7f466e228000 r--s 00000000 08:01 2629449                    /usr/lib/fontconfig/cache/3f821257dd33660ba7bbb45c32deb84c-le64.cache-7
+7f466e228000-7f466e22b000 r--s 00000000 08:01 2629448                    /usr/lib/fontconfig/cache/830f035fa84a65ce80e050178dbb630d-le64.cache-7
+7f466e22b000-7f466e22c000 r--s 00000000 08:01 2629447                    /usr/lib/fontconfig/cache/26078b1cf62d7535e9fc9c56a8803883-le64.cache-7
+7f466e22c000-7f466e22d000 r--s 00000000 08:01 2629446                    /usr/lib/fontconfig/cache/ac68f755438cc3dc5a526084839fc7ca-le64.cache-7
+7f466e22d000-7f466e22e000 r--s 00000000 08:01 2629445                    /usr/lib/fontconfig/cache/f951a6bc01c50d58ac4af16a0108457e-le64.cache-7
+7f466e22e000-7f466e22f000 r--s 00000000 08:01 2629444                    /usr/lib/fontconfig/cache/8cab66d8f642305e525ba3e322d0979c-le64.cache-7
+7f466e22f000-7f466e230000 r--s 00000000 08:01 2629443                    /usr/lib/fontconfig/cache/12513961c6e7090f8648812f9eaf65d6-le64.cache-7
+7f466e230000-7f466e233000 r--s 00000000 08:01 2629442                    /usr/lib/fontconfig/cache/e26bf336397aae6fcef4d3803472adec-le64.cache-7
+7f466e233000-7f466e234000 r--s 00000000 08:01 2629441                    /usr/lib/fontconfig/cache/f132fa2327207a6ac3298c0518879731-le64.cache-7
+7f466e234000-7f466e235000 r--s 00000000 08:01 2623792                    /usr/lib/fontconfig/cache/6fcb01a03a016cc71057b587cdea6709-le64.cache-7
+7f466e235000-7f466e254000 r--s 00000000 08:01 2629439                    /usr/lib/fontconfig/cache/58b941d9fae7b4c9a612a39a011865c1-le64.cache-7
+7f466e254000-7f466e255000 r--s 00000000 08:01 2629438                    /usr/lib/fontconfig/cache/b887eea8f1b96e1d899b44ed6681fc27-le64.cache-7
+7f466e255000-7f466e256000 r--s 00000000 08:01 2629437                    /usr/lib/fontconfig/cache/860639f272b8b4b3094f9e399e41bccd-le64.cache-7
+7f466e256000-7f466e257000 r--s 00000000 08:01 2629436                    /usr/lib/fontconfig/cache/5d33f04e74a97395cf88bbd83847f1f1-le64.cache-7
+7f466e257000-7f466e258000 r--s 00000000 08:01 2629435                    /usr/lib/fontconfig/cache/df893b4576ad6107f9397134092c4059-le64.cache-7
+7f466e258000-7f466e259000 r--s 00000000 08:01 2629434                    /usr/lib/fontconfig/cache/1e1e03b57ed9f0c723c5aeafda46c3fb-le64.cache-7
+7f466e259000-7f466e25a000 r--s 00000000 08:01 2629433                    /usr/lib/fontconfig/cache/900402270e15d763a6e008bb2d4c7686-le64.cache-7
+7f466e25a000-7f466e25b000 r--s 00000000 08:01 2629432                    /usr/lib/fontconfig/cache/47f48679023f44a4d1e44699a69464f6-le64.cache-7
+7f466e25b000-7f466e25c000 r--s 00000000 08:01 2629431                    /usr/lib/fontconfig/cache/2881ed3fd21ca306ddad6f9b0dd3189f-le64.cache-7
+7f466e25c000-7f466e261000 r--s 00000000 08:01 2629429                    /usr/lib/fontconfig/cache/b67b32625a2bb51b023d3814a918f351-le64.cache-7
+7f466e261000-7f466e263000 r--s 00000000 08:01 2629428                    /usr/lib/fontconfig/cache/d3379abda271c4acd2ad0c01f565d0b0-le64.cache-7
+7f466e263000-7f466e26b000 r--s 00000000 08:01 2629427                    /usr/lib/fontconfig/cache/e34b99a1e22e6f7451938fb9934274e6-le64.cache-7
+7f466e26b000-7f466e28d000 r--s 00000000 08:01 2629424                    /usr/lib/fontconfig/cache/8810ee51c158c7bfaed726592ffe4eb9-le64.cache-7
+7f466e28d000-7f466e29c000 r--s 00000000 08:01 2629423                    /usr/lib/fontconfig/cache/7ee6df7a8311986241317a58487e0145-le64.cache-7
+7f466e2f0000-7f466e2f3000 ---p 00000000 00:00 0 
+7f466e2f3000-7f466e5f1000 rw-p 00000000 00:00 0 
+7f466e5f1000-7f466e5f4000 ---p 00000000 00:00 0 
+7f466e5f4000-7f466e6f2000 rw-p 00000000 00:00 0 
+7f466e6f2000-7f466e6f4000 r--p 00000000 08:01 2504455                    /usr/lib64/libXrandr.so.2.2.0
+7f466e6f4000-7f466e6fb000 r-xp 00002000 08:01 2504455                    /usr/lib64/libXrandr.so.2.2.0
+7f466e6fb000-7f466e6fd000 r--p 00009000 08:01 2504455                    /usr/lib64/libXrandr.so.2.2.0
+7f466e6fd000-7f466e6fe000 r--p 0000a000 08:01 2504455                    /usr/lib64/libXrandr.so.2.2.0
+7f466e6fe000-7f466e6ff000 rw-p 0000b000 08:01 2504455                    /usr/lib64/libXrandr.so.2.2.0
+7f466e6ff000-7f466e700000 r--s 00000000 08:01 2629430                    /usr/lib/fontconfig/cache/3c3fb04d32a5211b073874b125d29701-le64.cache-7
+7f466e700000-7f466e708000 r--s 00000000 08:01 2629422                    /usr/lib/fontconfig/cache/7b312f204090bff0956e0e66992a6837-le64.cache-7
+7f466e708000-7f466e71b000 r--s 00000000 08:01 2629419                    /usr/lib/fontconfig/cache/614d1caaa4d7914789410f6367de37ca-le64.cache-7
+7f466e71b000-7f466e726000 r--s 00000000 08:01 2629417                    /usr/lib/fontconfig/cache/12b26b760a24f8b4feb03ad48a333a72-le64.cache-7
+7f466e826000-7f466e839000 rw-s 00000000 00:06 77645                      /dev/nvidiactl
+7f466e839000-7f466e849000 rw-s 00000000 00:06 77646                      /dev/nvidia0
+7f466e849000-7f466e889000 rw-s 00000000 00:06 77645                      /dev/nvidiactl
+7f466e889000-7f466e8a9000 rw-s 00000000 00:06 77645                      /dev/nvidiactl
+7f466e8a9000-7f466e8e9000 rw-s 00000000 00:06 77645                      /dev/nvidiactl
+7f466e8e9000-7f466e909000 rw-s 00000000 00:06 77645                      /dev/nvidiactl
+7f466e909000-7f466e949000 rw-s 00000000 00:06 77645                      /dev/nvidiactl
+7f466e949000-7f466e94c000 ---p 00000000 00:00 0 
+7f466e94c000-7f466ea4a000 rw-p 00000000 00:00 0 
+7f466ea4a000-7f466ea4d000 ---p 00000000 00:00 0 
+7f466ea4d000-7f466eb4b000 rw-p 00000000 00:00 0 
+7f466eb4b000-7f466eb4e000 ---p 00000000 00:00 0 
+7f466eb4e000-7f466ee4c000 rw-p 00000000 00:00 0 
+7f466ee4c000-7f466f04c000 rw-p 00000000 00:00 0 
+7f466f04c000-7f466f24c000 rw-p 00000000 00:00 0 
+7f466f24c000-7f466f24f000 ---p 00000000 00:00 0 
+7f466f24f000-7f466f34d000 rw-p 00000000 00:00 0 
+7f466f34d000-7f466f350000 ---p 00000000 00:00 0 
+7f466f350000-7f466f44e000 rw-p 00000000 00:00 0 
+7f466f44e000-7f466f451000 ---p 00000000 00:00 0 
+7f466f451000-7f466f74f000 rw-p 00000000 00:00 0 
+7f466f74f000-7f466f752000 ---p 00000000 00:00 0 
+7f466f752000-7f466f850000 rw-p 00000000 00:00 0 
+7f466f850000-7f466f853000 ---p 00000000 00:00 0 
+7f466f853000-7f466fb51000 rw-p 00000000 00:00 0 
+7f466fb51000-7f466fbbd000 r-xp 00000000 08:06 526904                     /opt/jdk1.8.0_211/jre/lib/amd64/libt2k.so
+7f466fbbd000-7f466fdbd000 ---p 0006c000 08:06 526904                     /opt/jdk1.8.0_211/jre/lib/amd64/libt2k.so
+7f466fdbd000-7f466fdc3000 r--p 0006c000 08:06 526904                     /opt/jdk1.8.0_211/jre/lib/amd64/libt2k.so
+7f466fdc3000-7f466fdc4000 rw-p 00072000 08:06 526904                     /opt/jdk1.8.0_211/jre/lib/amd64/libt2k.so
+7f466fdc4000-7f466fdc7000 r--p 00000000 08:01 2506714                    /usr/lib64/libnss_files-2.29.so
+7f466fdc7000-7f466fdce000 r-xp 00003000 08:01 2506714                    /usr/lib64/libnss_files-2.29.so
+7f466fdce000-7f466fdd0000 r--p 0000a000 08:01 2506714                    /usr/lib64/libnss_files-2.29.so
+7f466fdd0000-7f466fdd1000 ---p 0000c000 08:01 2506714                    /usr/lib64/libnss_files-2.29.so
+7f466fdd1000-7f466fdd2000 r--p 0000c000 08:01 2506714                    /usr/lib64/libnss_files-2.29.so
+7f466fdd2000-7f466fdd3000 rw-p 0000d000 08:01 2506714                    /usr/lib64/libnss_files-2.29.so
+7f466fdd3000-7f466fdd9000 rw-p 00000000 00:00 0 
+7f466fdd9000-7f466fdda000 r--s 00000000 08:01 2629426                    /usr/lib/fontconfig/cache/b4d0b56f766d89640448751fcd18ec1e-le64.cache-7
+7f466fdda000-7f466fddb000 r--s 00000000 08:01 2629425                    /usr/lib/fontconfig/cache/b14e78aa9400ae7a28193faee1d62280-le64.cache-7
+7f466fddb000-7f466fddd000 r--s 00000000 08:01 2629421                    /usr/lib/fontconfig/cache/99a1ce9f8b6a0434aadb01d3779b0780-le64.cache-7
+7f466fddd000-7f466fddf000 r--s 00000000 08:01 2629420                    /usr/lib/fontconfig/cache/f9d379b867d7c69c85310a4f24e5228f-le64.cache-7
+7f466fddf000-7f466fde0000 rw-s 00000000 00:06 77645                      /dev/nvidiactl
+7f466fde0000-7f466fde1000 r--s 00000000 08:01 2629418                    /usr/lib/fontconfig/cache/0f80fa86029ae75a63f21d682b864529-le64.cache-7
+7f466fde1000-7f466fde4000 r--s 00000000 08:01 2629416                    /usr/lib/fontconfig/cache/6ba42ae0000f58711b5caaf10d690066-le64.cache-7
+7f466fde4000-7f466fdea000 r--s 00000000 08:01 2629391                    /usr/lib/fontconfig/cache/210c0516121708a580e22e6b1f9a103a-le64.cache-7
+7f466fdea000-7f466fdec000 r--s 00000000 08:01 2629390                    /usr/lib/fontconfig/cache/b3043b29744cf0a429678d296f5e4026-le64.cache-7
+7f466fdf0000-7f466fdf1000 rw-s 00000000 00:06 77645                      /dev/nvidiactl
+7f466fdf1000-7f466fdf2000 rw-s 00000000 00:06 77645                      /dev/nvidiactl
+7f466fdf2000-7f466fdf3000 rw-s 00000000 00:06 77645                      /dev/nvidiactl
+7f466fdf3000-7f466fdf4000 rw-s 00000000 00:06 77645                      /dev/nvidiactl
+7f466fdf4000-7f466fdf5000 rw-s 00000000 00:06 77645                      /dev/nvidiactl
+7f466fdf5000-7f466fdf6000 rw-s 00000000 00:06 77645                      /dev/nvidiactl
+7f466fdf6000-7f466fdf7000 rw-s 00000000 00:06 77645                      /dev/nvidiactl
+7f466fdf7000-7f466fdf8000 rw-s 00000000 00:06 77645                      /dev/nvidiactl
+7f466fdf8000-7f466fdf9000 rw-s 00000000 00:06 77645                      /dev/nvidiactl
+7f466fdf9000-7f466fdfa000 rw-s 00000000 00:06 77645                      /dev/nvidiactl
+7f466fdfa000-7f466fdfb000 rw-s 00000000 00:06 77645                      /dev/nvidiactl
+7f466fdfb000-7f466fdfc000 rw-s 00000000 00:06 77645                      /dev/nvidiactl
+7f466fdfc000-7f466fdfd000 rw-s 00000000 00:06 77645                      /dev/nvidiactl
+7f466fdfd000-7f466fdfe000 rw-s 00000000 00:06 77645                      /dev/nvidiactl
+7f466fdfe000-7f466fdff000 rw-s 00000000 00:06 77645                      /dev/nvidiactl
+7f466fdff000-7f466fe00000 rw-s 00000000 00:06 77645                      /dev/nvidiactl
+7f466fe00000-7f4670000000 rw-p 00000000 00:00 0 
+7f4670000000-7f467029c000 rw-p 00000000 00:00 0 
+7f467029c000-7f4674000000 ---p 00000000 00:00 0 
+7f4674000000-7f4674013000 r--s 00345000 08:06 526762                     /opt/jdk1.8.0_211/jre/lib/resources.jar
+7f4674013000-7f4674213000 rw-p 00000000 00:00 0 
+7f4674213000-7f4674224000 r--s 00136000 fd:04 16911605                   /home/know/VisNowGit/VisNowPlugin-Experimental-Common/dist/lib/jalopy.jar
+7f4674224000-7f467424e000 r--s 002d9000 fd:04 16911604                   /home/know/VisNowGit/VisNowPlugin-Experimental-Common/dist/lib/antlrworks-1.3.1.jar
+7f467424e000-7f46742fa000 r--s 0175a000 fd:04 16911601                   /home/know/VisNowGit/VisNowPlugin-Experimental-Common/dist/lib/VisNow.jar
+7f46742fa000-7f46744fa000 rw-p 00000000 00:00 0 
+7f46744fa000-7f46744fd000 ---p 00000000 00:00 0 
+7f46744fd000-7f46745fb000 rw-p 00000000 00:00 0 
+7f46745fb000-7f467463d000 r--s 0077b000 fd:04 16911610                   /home/know/VisNowGit/VisNowPlugin-Experimental-Common/dist/VisNowPlugin-Experimental-Common.jar
+7f467463d000-7f467483d000 rw-p 00000000 00:00 0 
+7f467483d000-7f4675aa6000 r-xp 00000000 08:01 2490481                    /usr/lib64/libnvidia-glcore.so.430.34
+7f4675aa6000-7f4675ac7000 rwxp 01269000 08:01 2490481                    /usr/lib64/libnvidia-glcore.so.430.34
+7f4675ac7000-7f4675fc1000 r-xp 0128a000 08:01 2490481                    /usr/lib64/libnvidia-glcore.so.430.34
+7f4675fc1000-7f46761c0000 ---p 01784000 08:01 2490481                    /usr/lib64/libnvidia-glcore.so.430.34
+7f46761c0000-7f46764f5000 rw-p 01783000 08:01 2490481                    /usr/lib64/libnvidia-glcore.so.430.34
+7f46764f5000-7f4676511000 rw-p 00000000 00:00 0 
+7f4676511000-7f4677aed000 r-xp 00000000 08:01 2491080                    /usr/lib64/libnvidia-eglcore.so.430.34
+7f4677aed000-7f4677cec000 ---p 015dc000 08:01 2491080                    /usr/lib64/libnvidia-eglcore.so.430.34
+7f4677cec000-7f4677fed000 rw-p 015db000 08:01 2491080                    /usr/lib64/libnvidia-eglcore.so.430.34
+7f4677fed000-7f4678000000 rw-p 00000000 00:00 0 
+7f4678000000-7f4678257000 rw-p 00000000 00:00 0 
+7f4678257000-7f467c000000 ---p 00000000 00:00 0 
+7f467c000000-7f467c001000 rw-s 00000000 00:06 77646                      /dev/nvidia0
+7f467c001000-7f467c005000 r--s 0029d000 fd:04 16386457                   /home/know/VisNowGit/VisNow/dist/doc/VisNowHelp.jar
+7f467c005000-7f467c00e000 r--s 000a8000 fd:04 16911606                   /home/know/VisNowGit/VisNowPlugin-Experimental-Common/dist/lib/benojt.jar
+7f467c00e000-7f467c20e000 rw-p 00000000 00:00 0 
+7f467c20e000-7f467c28e000 rw-s 00000000 00:06 77645                      /dev/nvidiactl
+7f467c28e000-7f467c30e000 rw-s 00000000 00:06 77645                      /dev/nvidiactl
+7f467c30e000-7f467c38e000 rw-s 00000000 00:06 77645                      /dev/nvidiactl
+7f467c38e000-7f467c48e000 rw-s 00000000 00:06 77645                      /dev/nvidiactl
+7f467c48e000-7f467c4a1000 rw-s 00000000 00:06 77645                      /dev/nvidiactl
+7f467c4a1000-7f467c4e1000 rw-s 00000000 00:06 77645                      /dev/nvidiactl
+7f467c4e1000-7f467c501000 rw-s 00000000 00:06 77645                      /dev/nvidiactl
+7f467c501000-7f467c541000 rw-s 00000000 00:06 77645                      /dev/nvidiactl
+7f467c541000-7f467c561000 rw-s 00000000 00:06 77645                      /dev/nvidiactl
+7f467c561000-7f467c5a1000 rw-s 00000000 00:06 77645                      /dev/nvidiactl
+7f467c5a1000-7f467c6a6000 rw-s 00000000 00:06 77645                      /dev/nvidiactl
+7f467c6a6000-7f467c6a9000 r-xp 00000000 08:01 2490503                    /usr/lib64/libnvidia-tls.so.430.34
+7f467c6a9000-7f467c8a9000 ---p 00003000 08:01 2490503                    /usr/lib64/libnvidia-tls.so.430.34
+7f467c8a9000-7f467c8aa000 rw-p 00003000 08:01 2490503                    /usr/lib64/libnvidia-tls.so.430.34
+7f467c8aa000-7f467c959000 r-xp 00000000 08:01 2490530                    /usr/lib64/libGLX_nvidia.so.430.34
+7f467c959000-7f467c98e000 rwxp 000af000 08:01 2490530                    /usr/lib64/libGLX_nvidia.so.430.34
+7f467c98e000-7f467c99d000 r-xp 000e4000 08:01 2490530                    /usr/lib64/libGLX_nvidia.so.430.34
+7f467c99d000-7f467cb9d000 ---p 000f3000 08:01 2490530                    /usr/lib64/libGLX_nvidia.so.430.34
+7f467cb9d000-7f467cbc1000 rw-p 000f3000 08:01 2490530                    /usr/lib64/libGLX_nvidia.so.430.34
+7f467cbc1000-7f467cbc3000 rw-p 00000000 00:00 0 
+7f467cbc3000-7f467cbc4000 rw-s 00000000 00:06 77646                      /dev/nvidia0
+7f467cbc4000-7f467cbc5000 rw-s 00000000 00:06 77646                      /dev/nvidia0
+7f467cbc5000-7f467cbc8000 r--s 0001a000 fd:04 16911609                   /home/know/VisNowGit/VisNowPlugin-Experimental-Common/dist/lib/fastutil-small.jar
+7f467cbc8000-7f467cbd7000 r--s 00164000 fd:04 16911603                   /home/know/VisNowGit/VisNowPlugin-Experimental-Common/dist/lib/hsqldb-2.3.4.jar
+7f467cbd7000-7f467cbda000 r--s 00031000 fd:04 16518282                   /home/know/VisNowGit/VisNowPlugin-DESIR/dist/VisNowPlugin-DESIR.jar
+7f467cbda000-7f467cbdb000 rw-s 00000000 00:06 77645                      /dev/nvidiactl
+7f467cbdb000-7f467cbdc000 rw-s 00000000 00:06 77645                      /dev/nvidiactl
+7f467cbdc000-7f467cbdd000 r--s 00003000 fd:04 16911608                   /home/know/VisNowGit/VisNowPlugin-Experimental-Common/dist/lib/DT1.2.jar
+7f467cbdd000-7f467cbdf000 r--s 0000a000 fd:04 16911602                   /home/know/VisNowGit/VisNowPlugin-Experimental-Common/dist/lib/commons-codec-1.3.jar
+7f467cbdf000-7f467cbe7000 r--s 000f5000 fd:04 15991297                   /home/know/VisNowGit/VisNowPlugin-Medical/dist/VisNowPlugin-Medical.jar
+7f467cbe7000-7f467cbea000 r--s 00037000 fd:04 15991005                   /home/know/VisNowGit/VisNowPlugin-Shape/dist/VisNowPlugin-Shape.jar
+7f467cbea000-7f467cdea000 rw-p 00000000 00:00 0 
+7f467cdea000-7f467ce0a000 rw-s 00000000 fd:04 7476873                    /home/know/#7476873 (deleted)
+7f467ce0a000-7f467ce2a000 r-xs 00000000 fd:04 7476873                    /home/know/#7476873 (deleted)
+7f467ce2a000-7f467ceaa000 rw-s 00000000 00:06 77645                      /dev/nvidiactl
+7f467ceaa000-7f467ceac000 rw-s 00000000 00:2a 640572                     /tmp/.gl3x5ov9 (deleted)
+7f467ceac000-7f467cf2c000 rw-s 00000000 00:06 77645                      /dev/nvidiactl
+7f467cf2c000-7f467cfac000 rw-s 00000000 00:06 77645                      /dev/nvidiactl
+7f467cfac000-7f467d0ac000 rw-s 00000000 00:06 77645                      /dev/nvidiactl
+7f467d0ac000-7f467d0bf000 rw-s 00000000 00:06 77645                      /dev/nvidiactl
+7f467d0bf000-7f467d0cf000 rw-s 00000000 00:06 77646                      /dev/nvidia0
+7f467d0cf000-7f467d10f000 rw-s 00000000 00:06 77645                      /dev/nvidiactl
+7f467d10f000-7f467d12f000 rw-s 00000000 00:06 77645                      /dev/nvidiactl
+7f467d12f000-7f467d16f000 rw-s 00000000 00:06 77645                      /dev/nvidiactl
+7f467d16f000-7f467d18f000 rw-s 00000000 00:06 77645                      /dev/nvidiactl
+7f467d18f000-7f467d1cf000 rw-s 00000000 00:06 77645                      /dev/nvidiactl
+7f467d1cf000-7f467d2d4000 rw-s 00000000 00:06 77645                      /dev/nvidiactl
+7f467d2d4000-7f467d2d7000 ---p 00000000 00:00 0 
+7f467d2d7000-7f467d3d5000 rw-p 00000000 00:00 0 
+7f467d3d5000-7f467d3d7000 r--p 00000000 08:01 2509274                    /usr/lib64/libpcre2-8.so.0.8.0
+7f467d3d7000-7f467d439000 r-xp 00002000 08:01 2509274                    /usr/lib64/libpcre2-8.so.0.8.0
+7f467d439000-7f467d461000 r--p 00064000 08:01 2509274                    /usr/lib64/libpcre2-8.so.0.8.0
+7f467d461000-7f467d462000 r--p 0008b000 08:01 2509274                    /usr/lib64/libpcre2-8.so.0.8.0
+7f467d462000-7f467d463000 rw-p 0008c000 08:01 2509274                    /usr/lib64/libpcre2-8.so.0.8.0
+7f467d463000-7f467d46a000 r--p 00000000 08:01 2505235                    /usr/lib64/libselinux.so.1
+7f467d46a000-7f467d484000 r-xp 00007000 08:01 2505235                    /usr/lib64/libselinux.so.1
+7f467d484000-7f467d48b000 r--p 00021000 08:01 2505235                    /usr/lib64/libselinux.so.1
+7f467d48b000-7f467d48c000 ---p 00028000 08:01 2505235                    /usr/lib64/libselinux.so.1
+7f467d48c000-7f467d48d000 r--p 00028000 08:01 2505235                    /usr/lib64/libselinux.so.1
+7f467d48d000-7f467d48e000 rw-p 00029000 08:01 2505235                    /usr/lib64/libselinux.so.1
+7f467d48e000-7f467d490000 rw-p 00000000 00:00 0 
+7f467d490000-7f467d491000 r--p 00000000 08:01 2505480                    /usr/lib64/libxshmfence.so.1.0.0
+7f467d491000-7f467d492000 r-xp 00001000 08:01 2505480                    /usr/lib64/libxshmfence.so.1.0.0
+7f467d492000-7f467d493000 r--p 00002000 08:01 2505480                    /usr/lib64/libxshmfence.so.1.0.0
+7f467d493000-7f467d494000 r--p 00002000 08:01 2505480                    /usr/lib64/libxshmfence.so.1.0.0
+7f467d494000-7f467d495000 rw-p 00000000 00:00 0 
+7f467d495000-7f467d498000 r--p 00000000 08:01 2505435                    /usr/lib64/libxcb-sync.so.1.0.0
+7f467d498000-7f467d49b000 r-xp 00003000 08:01 2505435                    /usr/lib64/libxcb-sync.so.1.0.0
+7f467d49b000-7f467d49c000 r--p 00006000 08:01 2505435                    /usr/lib64/libxcb-sync.so.1.0.0
+7f467d49c000-7f467d49d000 ---p 00007000 08:01 2505435                    /usr/lib64/libxcb-sync.so.1.0.0
+7f467d49d000-7f467d49e000 r--p 00007000 08:01 2505435                    /usr/lib64/libxcb-sync.so.1.0.0
+7f467d49e000-7f467d49f000 rw-p 00008000 08:01 2505435                    /usr/lib64/libxcb-sync.so.1.0.0
+7f467d49f000-7f467d4a0000 r--p 00000000 08:01 2505426                    /usr/lib64/libxcb-present.so.0.0.0
+7f467d4a0000-7f467d4a1000 r-xp 00001000 08:01 2505426                    /usr/lib64/libxcb-present.so.0.0.0
+7f467d4a1000-7f467d4a2000 r--p 00002000 08:01 2505426                    /usr/lib64/libxcb-present.so.0.0.0
+7f467d4a2000-7f467d4a3000 r--p 00002000 08:01 2505426                    /usr/lib64/libxcb-present.so.0.0.0
+7f467d4a3000-7f467d4a4000 rw-p 00003000 08:01 2505426                    /usr/lib64/libxcb-present.so.0.0.0
+7f467d4a4000-7f467d4a6000 r--p 00000000 08:01 2505420                    /usr/lib64/libxcb-dri3.so.0.0.0
+7f467d4a6000-7f467d4a8000 r-xp 00002000 08:01 2505420                    /usr/lib64/libxcb-dri3.so.0.0.0
+7f467d4a8000-7f467d4a9000 r--p 00004000 08:01 2505420                    /usr/lib64/libxcb-dri3.so.0.0.0
+7f467d4a9000-7f467d4aa000 r--p 00004000 08:01 2505420                    /usr/lib64/libxcb-dri3.so.0.0.0
+7f467d4aa000-7f467d4ab000 rw-p 00005000 08:01 2505420                    /usr/lib64/libxcb-dri3.so.0.0.0
+7f467d4ab000-7f467d4af000 r--p 00000000 08:01 2503197                    /usr/lib64/libexpat.so.1.6.9
+7f467d4af000-7f467d4cb000 r-xp 00004000 08:01 2503197                    /usr/lib64/libexpat.so.1.6.9
+7f467d4cb000-7f467d4d5000 r--p 00020000 08:01 2503197                    /usr/lib64/libexpat.so.1.6.9
+7f467d4d5000-7f467d4d6000 ---p 0002a000 08:01 2503197                    /usr/lib64/libexpat.so.1.6.9
+7f467d4d6000-7f467d4d8000 r--p 0002a000 08:01 2503197                    /usr/lib64/libexpat.so.1.6.9
+7f467d4d8000-7f467d4d9000 rw-p 00000000 00:00 0 
+7f467d4d9000-7f467d4dc000 r--p 00000000 08:01 2505438                    /usr/lib64/libxcb-xfixes.so.0.0.0
+7f467d4dc000-7f467d4df000 r-xp 00003000 08:01 2505438                    /usr/lib64/libxcb-xfixes.so.0.0.0
+7f467d4df000-7f467d4e0000 r--p 00006000 08:01 2505438                    /usr/lib64/libxcb-xfixes.so.0.0.0
+7f467d4e0000-7f467d4e1000 ---p 00007000 08:01 2505438                    /usr/lib64/libxcb-xfixes.so.0.0.0
+7f467d4e1000-7f467d4e2000 r--p 00007000 08:01 2505438                    /usr/lib64/libxcb-xfixes.so.0.0.0
+7f467d4e2000-7f467d4e3000 rw-p 00008000 08:01 2505438                    /usr/lib64/libxcb-xfixes.so.0.0.0
+7f467d4e3000-7f467d4e5000 r--p 00000000 08:01 2505419                    /usr/lib64/libxcb-dri2.so.0.0.0
+7f467d4e5000-7f467d4e7000 r-xp 00002000 08:01 2505419                    /usr/lib64/libxcb-dri2.so.0.0.0
+7f467d4e7000-7f467d4e8000 r--p 00004000 08:01 2505419                    /usr/lib64/libxcb-dri2.so.0.0.0
+7f467d4e8000-7f467d4e9000 r--p 00004000 08:01 2505419                    /usr/lib64/libxcb-dri2.so.0.0.0
+7f467d4e9000-7f467d4ea000 rw-p 00005000 08:01 2505419                    /usr/lib64/libxcb-dri2.so.0.0.0
+7f467d4ea000-7f467d4eb000 r--p 00000000 08:01 2504438                    /usr/lib64/libX11-xcb.so.1.0.0
+7f467d4eb000-7f467d4ec000 r-xp 00001000 08:01 2504438                    /usr/lib64/libX11-xcb.so.1.0.0
+7f467d4ec000-7f467d4ed000 r--p 00002000 08:01 2504438                    /usr/lib64/libX11-xcb.so.1.0.0
+7f467d4ed000-7f467d4ee000 r--p 00002000 08:01 2504438                    /usr/lib64/libX11-xcb.so.1.0.0
+7f467d4ee000-7f467d4ef000 rw-p 00000000 00:00 0 
+7f467d4ef000-7f467d4fa000 r--p 00000000 08:01 2494018                    /usr/lib64/libglapi.so.0.0.0
+7f467d4fa000-7f467d506000 r-xp 0000b000 08:01 2494018                    /usr/lib64/libglapi.so.0.0.0
+7f467d506000-7f467d51c000 r--p 00017000 08:01 2494018                    /usr/lib64/libglapi.so.0.0.0
+7f467d51c000-7f467d51d000 ---p 0002d000 08:01 2494018                    /usr/lib64/libglapi.so.0.0.0
+7f467d51d000-7f467d521000 r--p 0002d000 08:01 2494018                    /usr/lib64/libglapi.so.0.0.0
+7f467d521000-7f467d522000 rw-p 00031000 08:01 2494018                    /usr/lib64/libglapi.so.0.0.0
+7f467d522000-7f467d523000 rw-p 00000000 00:00 0 
+7f467d523000-7f467d526000 r--p 00000000 08:01 2495015                    /usr/lib64/libgbm.so.1.0.0
+7f467d526000-7f467d52d000 r-xp 00003000 08:01 2495015                    /usr/lib64/libgbm.so.1.0.0
+7f467d52d000-7f467d532000 r--p 0000a000 08:01 2495015                    /usr/lib64/libgbm.so.1.0.0
+7f467d532000-7f467d533000 r--p 0000e000 08:01 2495015                    /usr/lib64/libgbm.so.1.0.0
+7f467d533000-7f467d534000 rw-p 0000f000 08:01 2495015                    /usr/lib64/libgbm.so.1.0.0
+7f467d534000-7f467d53e000 r--p 00000000 08:01 2503694                    /usr/lib64/libEGL_mesa.so.0.0.0
+7f467d53e000-7f467d562000 r-xp 0000a000 08:01 2503694                    /usr/lib64/libEGL_mesa.so.0.0.0
+7f467d562000-7f467d572000 r--p 0002e000 08:01 2503694                    /usr/lib64/libEGL_mesa.so.0.0.0
+7f467d572000-7f467d575000 r--p 0003d000 08:01 2503694                    /usr/lib64/libEGL_mesa.so.0.0.0
+7f467d575000-7f467d576000 rw-p 00040000 08:01 2503694                    /usr/lib64/libEGL_mesa.so.0.0.0
+7f467d576000-7f467d57d000 r--p 00000000 08:01 2505396                    /usr/lib64/libwayland-server.so.0.1.0
+7f467d57d000-7f467d585000 r-xp 00007000 08:01 2505396                    /usr/lib64/libwayland-server.so.0.1.0
+7f467d585000-7f467d589000 r--p 0000f000 08:01 2505396                    /usr/lib64/libwayland-server.so.0.1.0
+7f467d589000-7f467d58a000 ---p 00013000 08:01 2505396                    /usr/lib64/libwayland-server.so.0.1.0
+7f467d58a000-7f467d58c000 r--p 00013000 08:01 2505396                    /usr/lib64/libwayland-server.so.0.1.0
+7f467d58c000-7f467d58d000 rw-p 00015000 08:01 2505396                    /usr/lib64/libwayland-server.so.0.1.0
+7f467d58d000-7f467d595000 r-xp 00000000 08:01 2491134                    /usr/lib64/libnvidia-egl-wayland.so.1.1.2
+7f467d595000-7f467d794000 ---p 00008000 08:01 2491134                    /usr/lib64/libnvidia-egl-wayland.so.1.1.2
+7f467d794000-7f467d796000 rw-p 00007000 08:01 2491134                    /usr/lib64/libnvidia-egl-wayland.so.1.1.2
+7f467d796000-7f467d79a000 r--p 00000000 08:01 2497395                    /usr/lib64/libdrm.so.2.4.0
+7f467d79a000-7f467d7a4000 r-xp 00004000 08:01 2497395                    /usr/lib64/libdrm.so.2.4.0
+7f467d7a4000-7f467d7a7000 r--p 0000e000 08:01 2497395                    /usr/lib64/libdrm.so.2.4.0
+7f467d7a7000-7f467d7a8000 ---p 00011000 08:01 2497395                    /usr/lib64/libdrm.so.2.4.0
+7f467d7a8000-7f467d7a9000 r--p 00011000 08:01 2497395                    /usr/lib64/libdrm.so.2.4.0
+7f467d7a9000-7f467d7aa000 rw-p 00000000 00:00 0 
+7f467d7aa000-7f467d83c000 r-xp 00000000 08:01 2491112                    /usr/lib64/libnvidia-glsi.so.430.34
+7f467d83c000-7f467da3b000 ---p 00092000 08:01 2491112                    /usr/lib64/libnvidia-glsi.so.430.34
+7f467da3b000-7f467da4e000 rw-p 00091000 08:01 2491112                    /usr/lib64/libnvidia-glsi.so.430.34
+7f467da4e000-7f467da56000 rw-p 00000000 00:00 0 
+7f467da56000-7f467db51000 r-xp 00000000 08:01 2491117                    /usr/lib64/libEGL_nvidia.so.430.34
+7f467db51000-7f467dd50000 ---p 000fb000 08:01 2491117                    /usr/lib64/libEGL_nvidia.so.430.34
+7f467dd50000-7f467dd8d000 rw-p 000fa000 08:01 2491117                    /usr/lib64/libEGL_nvidia.so.430.34
+7f467dd8d000-7f467dd92000 rw-p 00000000 00:00 0 
+7f467dd92000-7f467ddee000 r-xp 00000000 00:2a 630682                     /tmp/jogamp_0000/file_cache/jln6895459156261295090/jln6387933181280538587/natives/linux-amd64/libjogl_mobile.so
+7f467ddee000-7f467dfee000 ---p 0005c000 00:2a 630682                     /tmp/jogamp_0000/file_cache/jln6895459156261295090/jln6387933181280538587/natives/linux-amd64/libjogl_mobile.so
+7f467dfee000-7f467dfef000 rw-p 0005c000 00:2a 630682                     /tmp/jogamp_0000/file_cache/jln6895459156261295090/jln6387933181280538587/natives/linux-amd64/libjogl_mobile.so
+7f467dfef000-7f467dff2000 r--p 00000000 08:01 2504369                    /usr/lib64/libEGL.so.1.1.0
+7f467dff2000-7f467dffe000 r-xp 00003000 08:01 2504369                    /usr/lib64/libEGL.so.1.1.0
+7f467dffe000-7f467e003000 r--p 0000f000 08:01 2504369                    /usr/lib64/libEGL.so.1.1.0
+7f467e003000-7f467e004000 r--p 00013000 08:01 2504369                    /usr/lib64/libEGL.so.1.1.0
+7f467e004000-7f467e005000 rw-p 00014000 08:01 2504369                    /usr/lib64/libEGL.so.1.1.0
+7f467e005000-7f467e006000 rw-s 00000000 00:06 77645                      /dev/nvidiactl
+7f467e006000-7f467e00a000 rw-s 00000000 00:06 77645                      /dev/nvidiactl
+7f467e00a000-7f467e00b000 rw-s 00000000 00:06 77646                      /dev/nvidia0
+7f467e00b000-7f467e00c000 rw-s 00000000 00:06 77646                      /dev/nvidia0
+7f467e00c000-7f467e00d000 r--s 00006000 fd:04 16911607                   /home/know/VisNowGit/VisNowPlugin-Experimental-Common/dist/lib/jwave-0.1.jar
+7f467e00d000-7f467e01d000 rw-s 00000000 00:06 77646                      /dev/nvidia0
+7f467e01d000-7f467e01e000 rw-s 00000000 00:06 77645                      /dev/nvidiactl
+7f467e01e000-7f467e022000 rw-s 00000000 00:06 77645                      /dev/nvidiactl
+7f467e022000-7f467e023000 rw-s 00000000 00:06 77646                      /dev/nvidia0
+7f467e023000-7f467e024000 rw-s 00000000 00:06 77646                      /dev/nvidia0
+7f467e024000-7f467e025000 rw-s 00000000 00:06 77646                      /dev/nvidia0
+7f467e025000-7f467e026000 rw-s 00000000 00:06 77645                      /dev/nvidiactl
+7f467e026000-7f467e027000 rw-s 00000000 00:06 77645                      /dev/nvidiactl
+7f467e027000-7f467e028000 r--p 00000000 08:01 2504451                    /usr/lib64/libXinerama.so.1.0.0
+7f467e028000-7f467e029000 r-xp 00001000 08:01 2504451                    /usr/lib64/libXinerama.so.1.0.0
+7f467e029000-7f467e02a000 r--p 00002000 08:01 2504451                    /usr/lib64/libXinerama.so.1.0.0
+7f467e02a000-7f467e02b000 r--p 00002000 08:01 2504451                    /usr/lib64/libXinerama.so.1.0.0
+7f467e02b000-7f467e02c000 rw-p 00003000 08:01 2504451                    /usr/lib64/libXinerama.so.1.0.0
+7f467e02c000-7f467e0e4000 r-xp 00000000 00:2a 630681                     /tmp/jogamp_0000/file_cache/jln6895459156261295090/jln6387933181280538587/natives/linux-amd64/libjogl_desktop.so
+7f467e0e4000-7f467e2e4000 ---p 000b8000 00:2a 630681                     /tmp/jogamp_0000/file_cache/jln6895459156261295090/jln6387933181280538587/natives/linux-amd64/libjogl_desktop.so
+7f467e2e4000-7f467e2e5000 rw-p 000b8000 00:2a 630681                     /tmp/jogamp_0000/file_cache/jln6895459156261295090/jln6387933181280538587/natives/linux-amd64/libjogl_desktop.so
+7f467e2e5000-7f467e325000 r--p 00000000 08:01 2504378                    /usr/lib64/libGLdispatch.so.0.0.0
+7f467e325000-7f467e329000 r-xp 00040000 08:01 2504378                    /usr/lib64/libGLdispatch.so.0.0.0
+7f467e329000-7f467e343000 r-xp 00044000 08:01 2504378                    /usr/lib64/libGLdispatch.so.0.0.0
+7f467e343000-7f467e344000 r-xp 0005e000 08:01 2504378                    /usr/lib64/libGLdispatch.so.0.0.0
+7f467e344000-7f467e357000 r--p 0005f000 08:01 2504378                    /usr/lib64/libGLdispatch.so.0.0.0
+7f467e357000-7f467e358000 ---p 00072000 08:01 2504378                    /usr/lib64/libGLdispatch.so.0.0.0
+7f467e358000-7f467e381000 r--p 00072000 08:01 2504378                    /usr/lib64/libGLdispatch.so.0.0.0
+7f467e381000-7f467e382000 rw-p 0009b000 08:01 2504378                    /usr/lib64/libGLdispatch.so.0.0.0
+7f467e382000-7f467e5a2000 rw-p 00000000 00:00 0 
+7f467e5a2000-7f467e5a9000 r-xp 00000000 00:2a 630684                     /tmp/jogamp_0000/file_cache/jln6895459156261295090/jln6387933181280538587/natives/linux-amd64/libnativewindow_x11.so
+7f467e5a9000-7f467e7a8000 ---p 00007000 00:2a 630684                     /tmp/jogamp_0000/file_cache/jln6895459156261295090/jln6387933181280538587/natives/linux-amd64/libnativewindow_x11.so
+7f467e7a8000-7f467e7a9000 rw-p 00006000 00:2a 630684                     /tmp/jogamp_0000/file_cache/jln6895459156261295090/jln6387933181280538587/natives/linux-amd64/libnativewindow_x11.so
+7f467e7a9000-7f467e9a9000 rw-p 00000000 00:00 0 
+7f467e9a9000-7f467e9ab000 r-xp 00000000 00:2a 630683                     /tmp/jogamp_0000/file_cache/jln6895459156261295090/jln6387933181280538587/natives/linux-amd64/libnativewindow_awt.so
+7f467e9ab000-7f467ebaa000 ---p 00002000 00:2a 630683                     /tmp/jogamp_0000/file_cache/jln6895459156261295090/jln6387933181280538587/natives/linux-amd64/libnativewindow_awt.so
+7f467ebaa000-7f467ebab000 rw-p 00001000 00:2a 630683                     /tmp/jogamp_0000/file_cache/jln6895459156261295090/jln6387933181280538587/natives/linux-amd64/libnativewindow_awt.so
+7f467ebab000-7f467ebac000 r-xp 00000000 08:06 526950                     /opt/jdk1.8.0_211/jre/lib/amd64/libjawt.so
+7f467ebac000-7f467edab000 ---p 00001000 08:06 526950                     /opt/jdk1.8.0_211/jre/lib/amd64/libjawt.so
+7f467edab000-7f467edac000 r--p 00000000 08:06 526950                     /opt/jdk1.8.0_211/jre/lib/amd64/libjawt.so
+7f467edac000-7f467edad000 rw-p 00001000 08:06 526950                     /opt/jdk1.8.0_211/jre/lib/amd64/libjawt.so
+7f467edad000-7f467edaf000 r-xp 00000000 00:2a 630680                     /tmp/jogamp_0000/file_cache/jln6895459156261295090/jln6387933181280538587/natives/linux-amd64/libgluegen-rt.so
+7f467edaf000-7f467efae000 ---p 00002000 00:2a 630680                     /tmp/jogamp_0000/file_cache/jln6895459156261295090/jln6387933181280538587/natives/linux-amd64/libgluegen-rt.so
+7f467efae000-7f467efaf000 rw-p 00001000 00:2a 630680                     /tmp/jogamp_0000/file_cache/jln6895459156261295090/jln6387933181280538587/natives/linux-amd64/libgluegen-rt.so
+7f467efaf000-7f467f1af000 rw-p 00000000 00:00 0 
+7f467f1af000-7f467f251000 r-xp 00000000 fd:04 17301733                   /home/know/VisNowGit/VisNow/dist/lib/native/linux/x86_64/vtk/libvtkFiltersGeneralJava.so
+7f467f251000-7f467f451000 ---p 000a2000 fd:04 17301733                   /home/know/VisNowGit/VisNow/dist/lib/native/linux/x86_64/vtk/libvtkFiltersGeneralJava.so
+7f467f451000-7f467f454000 r--p 000a2000 fd:04 17301733                   /home/know/VisNowGit/VisNow/dist/lib/native/linux/x86_64/vtk/libvtkFiltersGeneralJava.so
+7f467f454000-7f467f455000 rw-p 000a5000 fd:04 17301733                   /home/know/VisNowGit/VisNow/dist/lib/native/linux/x86_64/vtk/libvtkFiltersGeneralJava.so
+7f467f455000-7f467f6bf000 r-xp 00000000 fd:04 17301732                   /home/know/VisNowGit/VisNow/dist/lib/native/linux/x86_64/vtk/libvtkFiltersGeneral-8.1.so
+7f467f6bf000-7f467f8bf000 ---p 0026a000 fd:04 17301732                   /home/know/VisNowGit/VisNow/dist/lib/native/linux/x86_64/vtk/libvtkFiltersGeneral-8.1.so
+7f467f8bf000-7f467f8d5000 r--p 0026a000 fd:04 17301732                   /home/know/VisNowGit/VisNow/dist/lib/native/linux/x86_64/vtk/libvtkFiltersGeneral-8.1.so
+7f467f8d5000-7f467f8e7000 rw-p 00280000 fd:04 17301732                   /home/know/VisNowGit/VisNow/dist/lib/native/linux/x86_64/vtk/libvtkFiltersGeneral-8.1.so
+7f467f8e7000-7f467f8e8000 rw-p 00000000 00:00 0 
+7f467f8e8000-7f467f90c000 r-xp 00000000 fd:04 17301715                   /home/know/VisNowGit/VisNow/dist/lib/native/linux/x86_64/vtk/libvtkCommonComputationalGeometryJava.so
+7f467f90c000-7f467fb0b000 ---p 00024000 fd:04 17301715                   /home/know/VisNowGit/VisNow/dist/lib/native/linux/x86_64/vtk/libvtkCommonComputationalGeometryJava.so
+7f467fb0b000-7f467fb0c000 r--p 00023000 fd:04 17301715                   /home/know/VisNowGit/VisNow/dist/lib/native/linux/x86_64/vtk/libvtkCommonComputationalGeometryJava.so
+7f467fb0c000-7f467fb0d000 rw-p 00024000 fd:04 17301715                   /home/know/VisNowGit/VisNow/dist/lib/native/linux/x86_64/vtk/libvtkCommonComputationalGeometryJava.so
+7f467fb0d000-7f467fb3d000 r-xp 00000000 fd:04 17301714                   /home/know/VisNowGit/VisNow/dist/lib/native/linux/x86_64/vtk/libvtkCommonComputationalGeometry-8.1.so
+7f467fb3d000-7f467fd3d000 ---p 00030000 fd:04 17301714                   /home/know/VisNowGit/VisNow/dist/lib/native/linux/x86_64/vtk/libvtkCommonComputationalGeometry-8.1.so
+7f467fd3d000-7f467fd42000 r--p 00030000 fd:04 17301714                   /home/know/VisNowGit/VisNow/dist/lib/native/linux/x86_64/vtk/libvtkCommonComputationalGeometry-8.1.so
+7f467fd42000-7f467fd43000 rw-p 00035000 fd:04 17301714                   /home/know/VisNowGit/VisNow/dist/lib/native/linux/x86_64/vtk/libvtkCommonComputationalGeometry-8.1.so
+7f467fd43000-7f467fdfc000 r-xp 00000000 fd:04 17301731                   /home/know/VisNowGit/VisNow/dist/lib/native/linux/x86_64/vtk/libvtkFiltersCoreJava.so
+7f467fdfc000-7f467fffc000 ---p 000b9000 fd:04 17301731                   /home/know/VisNowGit/VisNow/dist/lib/native/linux/x86_64/vtk/libvtkFiltersCoreJava.so
+7f467fffc000-7f467ffff000 r--p 000b9000 fd:04 17301731                   /home/know/VisNowGit/VisNow/dist/lib/native/linux/x86_64/vtk/libvtkFiltersCoreJava.so
+7f467ffff000-7f4680000000 rw-p 000bc000 fd:04 17301731                   /home/know/VisNowGit/VisNow/dist/lib/native/linux/x86_64/vtk/libvtkFiltersCoreJava.so
+7f4680000000-7f4680021000 rw-p 00000000 00:00 0 
+7f4680021000-7f4684000000 ---p 00000000 00:00 0 
+7f4684000000-7f4684001000 rw-s 00000000 00:06 77646                      /dev/nvidia0
+7f4684001000-7f4684003000 r--p 00000000 08:01 2504702                    /usr/lib64/libffi.so.6.0.2
+7f4684003000-7f4684008000 r-xp 00002000 08:01 2504702                    /usr/lib64/libffi.so.6.0.2
+7f4684008000-7f4684009000 r--p 00007000 08:01 2504702                    /usr/lib64/libffi.so.6.0.2
+7f4684009000-7f468400a000 ---p 00008000 08:01 2504702                    /usr/lib64/libffi.so.6.0.2
+7f468400a000-7f468400b000 r--p 00008000 08:01 2504702                    /usr/lib64/libffi.so.6.0.2
+7f468400b000-7f468400c000 rw-p 00009000 08:01 2504702                    /usr/lib64/libffi.so.6.0.2
+7f468400c000-7f4684014000 r--p 00000000 08:01 2504375                    /usr/lib64/libGLESv2.so.2.1.0
+7f4684014000-7f4684016000 r-xp 00008000 08:01 2504375                    /usr/lib64/libGLESv2.so.2.1.0
+7f4684016000-7f4684019000 r-xp 0000a000 08:01 2504375                    /usr/lib64/libGLESv2.so.2.1.0
+7f4684019000-7f468401a000 r-xp 0000d000 08:01 2504375                    /usr/lib64/libGLESv2.so.2.1.0
+7f468401a000-7f468401d000 r--p 0000e000 08:01 2504375                    /usr/lib64/libGLESv2.so.2.1.0
+7f468401d000-7f4684021000 r--p 00010000 08:01 2504375                    /usr/lib64/libGLESv2.so.2.1.0
+7f4684021000-7f4684022000 rw-p 00014000 08:01 2504375                    /usr/lib64/libGLESv2.so.2.1.0
+7f4684022000-7f4684025000 r--p 00000000 08:01 2504376                    /usr/lib64/libGLX.so.0.0.0
+7f4684025000-7f4684030000 r-xp 00003000 08:01 2504376                    /usr/lib64/libGLX.so.0.0.0
+7f4684030000-7f4684033000 r--p 0000e000 08:01 2504376                    /usr/lib64/libGLX.so.0.0.0
+7f4684033000-7f4684034000 ---p 00011000 08:01 2504376                    /usr/lib64/libGLX.so.0.0.0
+7f4684034000-7f4684035000 r--p 00011000 08:01 2504376                    /usr/lib64/libGLX.so.0.0.0
+7f4684035000-7f4684036000 rw-p 00012000 08:01 2504376                    /usr/lib64/libGLX.so.0.0.0
+7f4684036000-7f4684056000 rw-p 00000000 00:00 0 
+7f4684056000-7f4684099000 r--p 00000000 08:01 2504373                    /usr/lib64/libGL.so.1.7.0
+7f4684099000-7f468409d000 r-xp 00043000 08:01 2504373                    /usr/lib64/libGL.so.1.7.0
+7f468409d000-7f46840b7000 r-xp 00047000 08:01 2504373                    /usr/lib64/libGL.so.1.7.0
+7f46840b7000-7f46840b8000 r-xp 00061000 08:01 2504373                    /usr/lib64/libGL.so.1.7.0
+7f46840b8000-7f46840cd000 r--p 00062000 08:01 2504373                    /usr/lib64/libGL.so.1.7.0
+7f46840cd000-7f46840e8000 r--p 00076000 08:01 2504373                    /usr/lib64/libGL.so.1.7.0
+7f46840e8000-7f46840e9000 rw-p 00091000 08:01 2504373                    /usr/lib64/libGL.so.1.7.0
+7f46840e9000-7f46840ea000 rw-p 00000000 00:00 0 
+7f46840ea000-7f46840ed000 ---p 00000000 00:00 0 
+7f46840ed000-7f46841eb000 rw-p 00000000 00:00 0 
+7f46841eb000-7f468466b000 r-xp 00000000 fd:04 17301730                   /home/know/VisNowGit/VisNow/dist/lib/native/linux/x86_64/vtk/libvtkFiltersCore-8.1.so
+7f468466b000-7f468486a000 ---p 00480000 fd:04 17301730                   /home/know/VisNowGit/VisNow/dist/lib/native/linux/x86_64/vtk/libvtkFiltersCore-8.1.so
+7f468486a000-7f468487d000 r--p 0047f000 fd:04 17301730                   /home/know/VisNowGit/VisNow/dist/lib/native/linux/x86_64/vtk/libvtkFiltersCore-8.1.so
+7f468487d000-7f4684897000 rw-p 00492000 fd:04 17301730                   /home/know/VisNowGit/VisNow/dist/lib/native/linux/x86_64/vtk/libvtkFiltersCore-8.1.so
+7f4684897000-7f46848b9000 r-xp 00000000 fd:04 17301739                   /home/know/VisNowGit/VisNow/dist/lib/native/linux/x86_64/vtk/libvtkIOXMLJava.so
+7f46848b9000-7f4684ab8000 ---p 00022000 fd:04 17301739                   /home/know/VisNowGit/VisNow/dist/lib/native/linux/x86_64/vtk/libvtkIOXMLJava.so
+7f4684ab8000-7f4684ab9000 r--p 00021000 fd:04 17301739                   /home/know/VisNowGit/VisNow/dist/lib/native/linux/x86_64/vtk/libvtkIOXMLJava.so
+7f4684ab9000-7f4684aba000 rw-p 00022000 fd:04 17301739                   /home/know/VisNowGit/VisNow/dist/lib/native/linux/x86_64/vtk/libvtkIOXMLJava.so
+7f4684aba000-7f4684b92000 r-xp 00000000 fd:04 17301738                   /home/know/VisNowGit/VisNow/dist/lib/native/linux/x86_64/vtk/libvtkIOXML-8.1.so
+7f4684b92000-7f4684d91000 ---p 000d8000 fd:04 17301738                   /home/know/VisNowGit/VisNow/dist/lib/native/linux/x86_64/vtk/libvtkIOXML-8.1.so
+7f4684d91000-7f4684d9f000 r--p 000d7000 fd:04 17301738                   /home/know/VisNowGit/VisNow/dist/lib/native/linux/x86_64/vtk/libvtkIOXML-8.1.so
+7f4684d9f000-7f4684da1000 rw-p 000e5000 fd:04 17301738                   /home/know/VisNowGit/VisNow/dist/lib/native/linux/x86_64/vtk/libvtkIOXML-8.1.so
+7f4684da1000-7f4684da6000 r-xp 00000000 fd:04 17301741                   /home/know/VisNowGit/VisNow/dist/lib/native/linux/x86_64/vtk/libvtkIOXMLParserJava.so
+7f4684da6000-7f4684fa5000 ---p 00005000 fd:04 17301741                   /home/know/VisNowGit/VisNow/dist/lib/native/linux/x86_64/vtk/libvtkIOXMLParserJava.so
+7f4684fa5000-7f4684fa6000 r--p 00004000 fd:04 17301741                   /home/know/VisNowGit/VisNow/dist/lib/native/linux/x86_64/vtk/libvtkIOXMLParserJava.so
+7f4684fa6000-7f4684fa7000 rw-p 00005000 fd:04 17301741                   /home/know/VisNowGit/VisNow/dist/lib/native/linux/x86_64/vtk/libvtkIOXMLParserJava.so
+7f4684fa7000-7f4684fbd000 r-xp 00000000 fd:04 17301740                   /home/know/VisNowGit/VisNow/dist/lib/native/linux/x86_64/vtk/libvtkIOXMLParser-8.1.so
+7f4684fbd000-7f46851bc000 ---p 00016000 fd:04 17301740                   /home/know/VisNowGit/VisNow/dist/lib/native/linux/x86_64/vtk/libvtkIOXMLParser-8.1.so
+7f46851bc000-7f46851bd000 r--p 00015000 fd:04 17301740                   /home/know/VisNowGit/VisNow/dist/lib/native/linux/x86_64/vtk/libvtkIOXMLParser-8.1.so
+7f46851bd000-7f46851be000 rw-p 00016000 fd:04 17301740                   /home/know/VisNowGit/VisNow/dist/lib/native/linux/x86_64/vtk/libvtkIOXMLParser-8.1.so
+7f46851be000-7f46851e2000 r-xp 00000000 fd:04 17301737                   /home/know/VisNowGit/VisNow/dist/lib/native/linux/x86_64/vtk/libvtkIOLegacyJava.so
+7f46851e2000-7f46853e1000 ---p 00024000 fd:04 17301737                   /home/know/VisNowGit/VisNow/dist/lib/native/linux/x86_64/vtk/libvtkIOLegacyJava.so
+7f46853e1000-7f46853e2000 r--p 00023000 fd:04 17301737                   /home/know/VisNowGit/VisNow/dist/lib/native/linux/x86_64/vtk/libvtkIOLegacyJava.so
+7f46853e2000-7f46853e3000 rw-p 00024000 fd:04 17301737                   /home/know/VisNowGit/VisNow/dist/lib/native/linux/x86_64/vtk/libvtkIOLegacyJava.so
+7f46853e3000-7f468548f000 r-xp 00000000 fd:04 17301736                   /home/know/VisNowGit/VisNow/dist/lib/native/linux/x86_64/vtk/libvtkIOLegacy-8.1.so
+7f468548f000-7f468568f000 ---p 000ac000 fd:04 17301736                   /home/know/VisNowGit/VisNow/dist/lib/native/linux/x86_64/vtk/libvtkIOLegacy-8.1.so
+7f468568f000-7f4685697000 r--p 000ac000 fd:04 17301736                   /home/know/VisNowGit/VisNow/dist/lib/native/linux/x86_64/vtk/libvtkIOLegacy-8.1.so
+7f4685697000-7f4685699000 rw-p 000b4000 fd:04 17301736                   /home/know/VisNowGit/VisNow/dist/lib/native/linux/x86_64/vtk/libvtkIOLegacy-8.1.so
+7f4685699000-7f46856b2000 r-xp 00000000 fd:04 17301735                   /home/know/VisNowGit/VisNow/dist/lib/native/linux/x86_64/vtk/libvtkIOCoreJava.so
+7f46856b2000-7f46858b2000 ---p 00019000 fd:04 17301735                   /home/know/VisNowGit/VisNow/dist/lib/native/linux/x86_64/vtk/libvtkIOCoreJava.so
+7f46858b2000-7f46858b3000 r--p 00019000 fd:04 17301735                   /home/know/VisNowGit/VisNow/dist/lib/native/linux/x86_64/vtk/libvtkIOCoreJava.so
+7f46858b3000-7f46858b4000 rw-p 0001a000 fd:04 17301735                   /home/know/VisNowGit/VisNow/dist/lib/native/linux/x86_64/vtk/libvtkIOCoreJava.so
+7f46858b4000-7f468591a000 r-xp 00000000 fd:04 17301734                   /home/know/VisNowGit/VisNow/dist/lib/native/linux/x86_64/vtk/libvtkIOCore-8.1.so
+7f468591a000-7f4685b19000 ---p 00066000 fd:04 17301734                   /home/know/VisNowGit/VisNow/dist/lib/native/linux/x86_64/vtk/libvtkIOCore-8.1.so
+7f4685b19000-7f4685b1e000 r--p 00065000 fd:04 17301734                   /home/know/VisNowGit/VisNow/dist/lib/native/linux/x86_64/vtk/libvtkIOCore-8.1.so
+7f4685b1e000-7f4685b1f000 rw-p 0006a000 fd:04 17301734                   /home/know/VisNowGit/VisNow/dist/lib/native/linux/x86_64/vtk/libvtkIOCore-8.1.so
+7f4685b1f000-7f4685b59000 r-xp 00000000 fd:04 17301721                   /home/know/VisNowGit/VisNow/dist/lib/native/linux/x86_64/vtk/libvtkCommonExecutionModelJava.so
+7f4685b59000-7f4685d58000 ---p 0003a000 fd:04 17301721                   /home/know/VisNowGit/VisNow/dist/lib/native/linux/x86_64/vtk/libvtkCommonExecutionModelJava.so
+7f4685d58000-7f4685d59000 r--p 00039000 fd:04 17301721                   /home/know/VisNowGit/VisNow/dist/lib/native/linux/x86_64/vtk/libvtkCommonExecutionModelJava.so
+7f4685d59000-7f4685d5a000 rw-p 0003a000 fd:04 17301721                   /home/know/VisNowGit/VisNow/dist/lib/native/linux/x86_64/vtk/libvtkCommonExecutionModelJava.so
+7f4685d5a000-7f4685e01000 r-xp 00000000 fd:04 17301720                   /home/know/VisNowGit/VisNow/dist/lib/native/linux/x86_64/vtk/libvtkCommonExecutionModel-8.1.so
+7f4685e01000-7f4686000000 ---p 000a7000 fd:04 17301720                   /home/know/VisNowGit/VisNow/dist/lib/native/linux/x86_64/vtk/libvtkCommonExecutionModel-8.1.so
+7f4686000000-7f468600a000 r--p 000a6000 fd:04 17301720                   /home/know/VisNowGit/VisNow/dist/lib/native/linux/x86_64/vtk/libvtkCommonExecutionModel-8.1.so
+7f468600a000-7f468600c000 rw-p 000b0000 fd:04 17301720                   /home/know/VisNowGit/VisNow/dist/lib/native/linux/x86_64/vtk/libvtkCommonExecutionModel-8.1.so
+7f468600c000-7f4686145000 r-xp 00000000 fd:04 17301719                   /home/know/VisNowGit/VisNow/dist/lib/native/linux/x86_64/vtk/libvtkCommonDataModelJava.so
+7f4686145000-7f4686344000 ---p 00139000 fd:04 17301719                   /home/know/VisNowGit/VisNow/dist/lib/native/linux/x86_64/vtk/libvtkCommonDataModelJava.so
+7f4686344000-7f4686347000 r--p 00138000 fd:04 17301719                   /home/know/VisNowGit/VisNow/dist/lib/native/linux/x86_64/vtk/libvtkCommonDataModelJava.so
+7f4686347000-7f468634a000 rw-p 0013b000 fd:04 17301719                   /home/know/VisNowGit/VisNow/dist/lib/native/linux/x86_64/vtk/libvtkCommonDataModelJava.so
+7f468634a000-7f4686717000 r-xp 00000000 fd:04 17301718                   /home/know/VisNowGit/VisNow/dist/lib/native/linux/x86_64/vtk/libvtkCommonDataModel-8.1.so
+7f4686717000-7f4686916000 ---p 003cd000 fd:04 17301718                   /home/know/VisNowGit/VisNow/dist/lib/native/linux/x86_64/vtk/libvtkCommonDataModel-8.1.so
+7f4686916000-7f468692f000 r--p 003cc000 fd:04 17301718                   /home/know/VisNowGit/VisNow/dist/lib/native/linux/x86_64/vtk/libvtkCommonDataModel-8.1.so
+7f468692f000-7f468693f000 rw-p 003e5000 fd:04 17301718                   /home/know/VisNowGit/VisNow/dist/lib/native/linux/x86_64/vtk/libvtkCommonDataModel-8.1.so
+7f468693f000-7f4686945000 r-xp 00000000 fd:04 17301727                   /home/know/VisNowGit/VisNow/dist/lib/native/linux/x86_64/vtk/libvtkCommonSystemJava.so
+7f4686945000-7f4686b45000 ---p 00006000 fd:04 17301727                   /home/know/VisNowGit/VisNow/dist/lib/native/linux/x86_64/vtk/libvtkCommonSystemJava.so
+7f4686b45000-7f4686b46000 r--p 00006000 fd:04 17301727                   /home/know/VisNowGit/VisNow/dist/lib/native/linux/x86_64/vtk/libvtkCommonSystemJava.so
+7f4686b46000-7f4686b47000 rw-p 00007000 fd:04 17301727                   /home/know/VisNowGit/VisNow/dist/lib/native/linux/x86_64/vtk/libvtkCommonSystemJava.so
+7f4686b47000-7f4686b5a000 r-xp 00000000 fd:04 17301726                   /home/know/VisNowGit/VisNow/dist/lib/native/linux/x86_64/vtk/libvtkCommonSystem-8.1.so
+7f4686b5a000-7f4686d5a000 ---p 00013000 fd:04 17301726                   /home/know/VisNowGit/VisNow/dist/lib/native/linux/x86_64/vtk/libvtkCommonSystem-8.1.so
+7f4686d5a000-7f4686d5b000 r--p 00013000 fd:04 17301726                   /home/know/VisNowGit/VisNow/dist/lib/native/linux/x86_64/vtk/libvtkCommonSystem-8.1.so
+7f4686d5b000-7f4686d5c000 rw-p 00014000 fd:04 17301726                   /home/know/VisNowGit/VisNow/dist/lib/native/linux/x86_64/vtk/libvtkCommonSystem-8.1.so
+7f4686d5c000-7f4686d5d000 rw-p 00000000 00:00 0 
+7f4686d5d000-7f4686d63000 r-xp 00000000 fd:04 17301725                   /home/know/VisNowGit/VisNow/dist/lib/native/linux/x86_64/vtk/libvtkCommonMiscJava.so
+7f4686d63000-7f4686f62000 ---p 00006000 fd:04 17301725                   /home/know/VisNowGit/VisNow/dist/lib/native/linux/x86_64/vtk/libvtkCommonMiscJava.so
+7f4686f62000-7f4686f63000 r--p 00005000 fd:04 17301725                   /home/know/VisNowGit/VisNow/dist/lib/native/linux/x86_64/vtk/libvtkCommonMiscJava.so
+7f4686f63000-7f4686f64000 rw-p 00006000 fd:04 17301725                   /home/know/VisNowGit/VisNow/dist/lib/native/linux/x86_64/vtk/libvtkCommonMiscJava.so
+7f4686f64000-7f4686f7d000 r-xp 00000000 fd:04 17301724                   /home/know/VisNowGit/VisNow/dist/lib/native/linux/x86_64/vtk/libvtkCommonMisc-8.1.so
+7f4686f7d000-7f468717c000 ---p 00019000 fd:04 17301724                   /home/know/VisNowGit/VisNow/dist/lib/native/linux/x86_64/vtk/libvtkCommonMisc-8.1.so
+7f468717c000-7f468717d000 r--p 00018000 fd:04 17301724                   /home/know/VisNowGit/VisNow/dist/lib/native/linux/x86_64/vtk/libvtkCommonMisc-8.1.so
+7f468717d000-7f468717e000 rw-p 00019000 fd:04 17301724                   /home/know/VisNowGit/VisNow/dist/lib/native/linux/x86_64/vtk/libvtkCommonMisc-8.1.so
+7f468717e000-7f4687195000 r-xp 00000000 fd:04 17301729                   /home/know/VisNowGit/VisNow/dist/lib/native/linux/x86_64/vtk/libvtkCommonTransformsJava.so
+7f4687195000-7f4687394000 ---p 00017000 fd:04 17301729                   /home/know/VisNowGit/VisNow/dist/lib/native/linux/x86_64/vtk/libvtkCommonTransformsJava.so
+7f4687394000-7f4687395000 r--p 00016000 fd:04 17301729                   /home/know/VisNowGit/VisNow/dist/lib/native/linux/x86_64/vtk/libvtkCommonTransformsJava.so
+7f4687395000-7f4687396000 rw-p 00017000 fd:04 17301729                   /home/know/VisNowGit/VisNow/dist/lib/native/linux/x86_64/vtk/libvtkCommonTransformsJava.so
+7f4687396000-7f46873c4000 r-xp 00000000 fd:04 17301728                   /home/know/VisNowGit/VisNow/dist/lib/native/linux/x86_64/vtk/libvtkCommonTransforms-8.1.so
+7f46873c4000-7f46875c4000 ---p 0002e000 fd:04 17301728                   /home/know/VisNowGit/VisNow/dist/lib/native/linux/x86_64/vtk/libvtkCommonTransforms-8.1.so
+7f46875c4000-7f46875c6000 r--p 0002e000 fd:04 17301728                   /home/know/VisNowGit/VisNow/dist/lib/native/linux/x86_64/vtk/libvtkCommonTransforms-8.1.so
+7f46875c6000-7f46875c7000 rw-p 00030000 fd:04 17301728                   /home/know/VisNowGit/VisNow/dist/lib/native/linux/x86_64/vtk/libvtkCommonTransforms-8.1.so
+7f46875c7000-7f46875d6000 r-xp 00000000 fd:04 17301723                   /home/know/VisNowGit/VisNow/dist/lib/native/linux/x86_64/vtk/libvtkCommonMathJava.so
+7f46875d6000-7f46877d6000 ---p 0000f000 fd:04 17301723                   /home/know/VisNowGit/VisNow/dist/lib/native/linux/x86_64/vtk/libvtkCommonMathJava.so
+7f46877d6000-7f46877d7000 r--p 0000f000 fd:04 17301723                   /home/know/VisNowGit/VisNow/dist/lib/native/linux/x86_64/vtk/libvtkCommonMathJava.so
+7f46877d7000-7f46877d8000 rw-p 00010000 fd:04 17301723                   /home/know/VisNowGit/VisNow/dist/lib/native/linux/x86_64/vtk/libvtkCommonMathJava.so
+7f46877d8000-7f46877f8000 r-xp 00000000 fd:04 17301722                   /home/know/VisNowGit/VisNow/dist/lib/native/linux/x86_64/vtk/libvtkCommonMath-8.1.so
+7f46877f8000-7f46879f8000 ---p 00020000 fd:04 17301722                   /home/know/VisNowGit/VisNow/dist/lib/native/linux/x86_64/vtk/libvtkCommonMath-8.1.so
+7f46879f8000-7f46879f9000 r--p 00020000 fd:04 17301722                   /home/know/VisNowGit/VisNow/dist/lib/native/linux/x86_64/vtk/libvtkCommonMath-8.1.so
+7f46879f9000-7f46879fa000 rw-p 00021000 fd:04 17301722                   /home/know/VisNowGit/VisNow/dist/lib/native/linux/x86_64/vtk/libvtkCommonMath-8.1.so
+7f46879fa000-7f4687dda000 r-xp 00000000 fd:04 17301716                   /home/know/VisNowGit/VisNow/dist/lib/native/linux/x86_64/vtk/libvtkCommonCore-8.1.so
+7f4687dda000-7f4687fda000 ---p 003e0000 fd:04 17301716                   /home/know/VisNowGit/VisNow/dist/lib/native/linux/x86_64/vtk/libvtkCommonCore-8.1.so
+7f4687fda000-7f4687ff8000 r--p 003e0000 fd:04 17301716                   /home/know/VisNowGit/VisNow/dist/lib/native/linux/x86_64/vtk/libvtkCommonCore-8.1.so
+7f4687ff8000-7f4687fff000 rw-p 003fe000 fd:04 17301716                   /home/know/VisNowGit/VisNow/dist/lib/native/linux/x86_64/vtk/libvtkCommonCore-8.1.so
+7f4687fff000-7f4688000000 rw-p 00000000 00:00 0 
+7f4688000000-7f46884c1000 rw-p 00000000 00:00 0 
+7f46884c1000-7f468c000000 ---p 00000000 00:00 0 
+7f468c000000-7f468c001000 rw-s 00000000 00:06 77645                      /dev/nvidiactl
+7f468c001000-7f468c002000 rw-s 00000000 00:06 77645                      /dev/nvidiactl
+7f468c002000-7f468c007000 r--p 00000000 08:01 2505393                    /usr/lib64/libwayland-client.so.0.3.0
+7f468c007000-7f468c00d000 r-xp 00005000 08:01 2505393                    /usr/lib64/libwayland-client.so.0.3.0
+7f468c00d000-7f468c010000 r--p 0000b000 08:01 2505393                    /usr/lib64/libwayland-client.so.0.3.0
+7f468c010000-7f468c012000 r--p 0000d000 08:01 2505393                    /usr/lib64/libwayland-client.so.0.3.0
+7f468c012000-7f468c013000 rw-p 0000f000 08:01 2505393                    /usr/lib64/libwayland-client.so.0.3.0
+7f468c013000-7f468c033000 rw-s 00000000 fd:04 7476822                    /home/know/#7476822 (deleted)
+7f468c033000-7f468c034000 r--p 00000000 08:01 2504464                    /usr/lib64/libXxf86vm.so.1.0.0
+7f468c034000-7f468c037000 r-xp 00001000 08:01 2504464                    /usr/lib64/libXxf86vm.so.1.0.0
+7f468c037000-7f468c038000 r--p 00004000 08:01 2504464                    /usr/lib64/libXxf86vm.so.1.0.0
+7f468c038000-7f468c039000 r--p 00004000 08:01 2504464                    /usr/lib64/libXxf86vm.so.1.0.0
+7f468c039000-7f468c03a000 rw-p 00005000 08:01 2504464                    /usr/lib64/libXxf86vm.so.1.0.0
+7f468c03a000-7f468c041000 r--s 00000000 08:01 2888150                    /usr/lib64/gconv/gconv-modules.cache
+7f468c041000-7f468c061000 r-xs 00000000 fd:04 7476822                    /home/know/#7476822 (deleted)
+7f468c061000-7f468c064000 ---p 00000000 00:00 0 
+7f468c064000-7f468c09a000 rw-p 00000000 00:00 0 
+7f468c09a000-7f468c09f000 r--s 000a3000 08:06 526849                     /opt/jdk1.8.0_211/jre/lib/jsse.jar
+7f468c09f000-7f468c123000 r-xp 00000000 fd:04 17301717                   /home/know/VisNowGit/VisNow/dist/lib/native/linux/x86_64/vtk/libvtkCommonCoreJava.so
+7f468c123000-7f468c323000 ---p 00084000 fd:04 17301717                   /home/know/VisNowGit/VisNow/dist/lib/native/linux/x86_64/vtk/libvtkCommonCoreJava.so
+7f468c323000-7f468c324000 r--p 00084000 fd:04 17301717                   /home/know/VisNowGit/VisNow/dist/lib/native/linux/x86_64/vtk/libvtkCommonCoreJava.so
+7f468c324000-7f468c326000 rw-p 00085000 fd:04 17301717                   /home/know/VisNowGit/VisNow/dist/lib/native/linux/x86_64/vtk/libvtkCommonCoreJava.so
+7f468c326000-7f468c32c000 r-xp 00000000 fd:04 17301742                   /home/know/VisNowGit/VisNow/dist/lib/native/linux/x86_64/vtk/libvtkWrappingJava-8.1.so
+7f468c32c000-7f468c52b000 ---p 00006000 fd:04 17301742                   /home/know/VisNowGit/VisNow/dist/lib/native/linux/x86_64/vtk/libvtkWrappingJava-8.1.so
+7f468c52b000-7f468c52c000 r--p 00005000 fd:04 17301742                   /home/know/VisNowGit/VisNow/dist/lib/native/linux/x86_64/vtk/libvtkWrappingJava-8.1.so
+7f468c52c000-7f468c52d000 rw-p 00006000 fd:04 17301742                   /home/know/VisNowGit/VisNow/dist/lib/native/linux/x86_64/vtk/libvtkWrappingJava-8.1.so
+7f468c52d000-7f468c559000 r-xp 00000000 fd:04 17301743                   /home/know/VisNowGit/VisNow/dist/lib/native/linux/x86_64/vtk/libvtkexpat-8.1.so
+7f468c559000-7f468c759000 ---p 0002c000 fd:04 17301743                   /home/know/VisNowGit/VisNow/dist/lib/native/linux/x86_64/vtk/libvtkexpat-8.1.so
+7f468c759000-7f468c75b000 r--p 0002c000 fd:04 17301743                   /home/know/VisNowGit/VisNow/dist/lib/native/linux/x86_64/vtk/libvtkexpat-8.1.so
+7f468c75b000-7f468c75c000 rw-p 0002e000 fd:04 17301743                   /home/know/VisNowGit/VisNow/dist/lib/native/linux/x86_64/vtk/libvtkexpat-8.1.so
+7f468c75c000-7f468c773000 r-xp 00000000 fd:04 17301744                   /home/know/VisNowGit/VisNow/dist/lib/native/linux/x86_64/vtk/libvtklz4-8.1.so
+7f468c773000-7f468c972000 ---p 00017000 fd:04 17301744                   /home/know/VisNowGit/VisNow/dist/lib/native/linux/x86_64/vtk/libvtklz4-8.1.so
+7f468c972000-7f468c973000 r--p 00016000 fd:04 17301744                   /home/know/VisNowGit/VisNow/dist/lib/native/linux/x86_64/vtk/libvtklz4-8.1.so
+7f468c973000-7f468c974000 rw-p 00017000 fd:04 17301744                   /home/know/VisNowGit/VisNow/dist/lib/native/linux/x86_64/vtk/libvtklz4-8.1.so
+7f468c974000-7f468c98d000 r-xp 00000000 fd:04 17301746                   /home/know/VisNowGit/VisNow/dist/lib/native/linux/x86_64/vtk/libvtkzlib-8.1.so
+7f468c98d000-7f468cb8d000 ---p 00019000 fd:04 17301746                   /home/know/VisNowGit/VisNow/dist/lib/native/linux/x86_64/vtk/libvtkzlib-8.1.so
+7f468cb8d000-7f468cb8e000 r--p 00019000 fd:04 17301746                   /home/know/VisNowGit/VisNow/dist/lib/native/linux/x86_64/vtk/libvtkzlib-8.1.so
+7f468cb8e000-7f468cb8f000 rw-p 0001a000 fd:04 17301746                   /home/know/VisNowGit/VisNow/dist/lib/native/linux/x86_64/vtk/libvtkzlib-8.1.so
+7f468cb8f000-7f468cc24000 r--p 00000000 08:01 2503884                    /usr/lib64/libstdc++.so.6.0.26
+7f468cc24000-7f468cd27000 r-xp 00095000 08:01 2503884                    /usr/lib64/libstdc++.so.6.0.26
+7f468cd27000-7f468cd76000 r--p 00198000 08:01 2503884                    /usr/lib64/libstdc++.so.6.0.26
+7f468cd76000-7f468cd77000 ---p 001e7000 08:01 2503884                    /usr/lib64/libstdc++.so.6.0.26
+7f468cd77000-7f468cd82000 r--p 001e7000 08:01 2503884                    /usr/lib64/libstdc++.so.6.0.26
+7f468cd82000-7f468cd85000 rw-p 001f2000 08:01 2503884                    /usr/lib64/libstdc++.so.6.0.26
+7f468cd85000-7f468cd88000 rw-p 00000000 00:00 0 
+7f468cd88000-7f468cdd3000 r-xp 00000000 fd:04 17301745                   /home/know/VisNowGit/VisNow/dist/lib/native/linux/x86_64/vtk/libvtksys-8.1.so
+7f468cdd3000-7f468cfd3000 ---p 0004b000 fd:04 17301745                   /home/know/VisNowGit/VisNow/dist/lib/native/linux/x86_64/vtk/libvtksys-8.1.so
+7f468cfd3000-7f468cfd4000 r--p 0004b000 fd:04 17301745                   /home/know/VisNowGit/VisNow/dist/lib/native/linux/x86_64/vtk/libvtksys-8.1.so
+7f468cfd4000-7f468cfd5000 rw-p 0004c000 fd:04 17301745                   /home/know/VisNowGit/VisNow/dist/lib/native/linux/x86_64/vtk/libvtksys-8.1.so
+7f468cfd5000-7f468cfd6000 rw-p 00000000 00:00 0 
+7f468cfd6000-7f468cfdf000 r-xp 00000000 08:06 526892                     /opt/jdk1.8.0_211/jre/lib/amd64/libmanagement.so
+7f468cfdf000-7f468d1de000 ---p 00009000 08:06 526892                     /opt/jdk1.8.0_211/jre/lib/amd64/libmanagement.so
+7f468d1de000-7f468d1df000 r--p 00008000 08:06 526892                     /opt/jdk1.8.0_211/jre/lib/amd64/libmanagement.so
+7f468d1df000-7f468d1e0000 rw-p 00009000 08:06 526892                     /opt/jdk1.8.0_211/jre/lib/amd64/libmanagement.so
+7f468d1e0000-7f468d3e0000 rw-p 00000000 00:00 0 
+7f468d3e0000-7f468ebe1000 rw-p 00000000 00:00 0 
+7f468ebe1000-7f468ebf7000 r-xp 00000000 08:06 526891                     /opt/jdk1.8.0_211/jre/lib/amd64/libnet.so
+7f468ebf7000-7f468edf6000 ---p 00016000 08:06 526891                     /opt/jdk1.8.0_211/jre/lib/amd64/libnet.so
+7f468edf6000-7f468edf7000 r--p 00015000 08:06 526891                     /opt/jdk1.8.0_211/jre/lib/amd64/libnet.so
+7f468edf7000-7f468edf8000 rw-p 00016000 08:06 526891                     /opt/jdk1.8.0_211/jre/lib/amd64/libnet.so
+7f468edf8000-7f468ee09000 r-xp 00000000 08:06 526951                     /opt/jdk1.8.0_211/jre/lib/amd64/libnio.so
+7f468ee09000-7f468f008000 ---p 00011000 08:06 526951                     /opt/jdk1.8.0_211/jre/lib/amd64/libnio.so
+7f468f008000-7f468f009000 r--p 00010000 08:06 526951                     /opt/jdk1.8.0_211/jre/lib/amd64/libnio.so
+7f468f009000-7f468f00a000 rw-p 00011000 08:06 526951                     /opt/jdk1.8.0_211/jre/lib/amd64/libnio.so
+7f468f00a000-7f468f00d000 ---p 00000000 00:00 0 
+7f468f00d000-7f468f10b000 rw-p 00000000 00:00 0 
+7f468f10b000-7f468f10e000 ---p 00000000 00:00 0 
+7f468f10e000-7f468f20c000 rw-p 00000000 00:00 0 
+7f468f20c000-7f468f20f000 ---p 00000000 00:00 0 
+7f468f20f000-7f468f30d000 rw-p 00000000 00:00 0 
+7f468f30d000-7f468f30f000 r--p 00000000 08:01 2504447                    /usr/lib64/libXfixes.so.3.1.0
+7f468f30f000-7f468f312000 r-xp 00002000 08:01 2504447                    /usr/lib64/libXfixes.so.3.1.0
+7f468f312000-7f468f313000 r--p 00005000 08:01 2504447                    /usr/lib64/libXfixes.so.3.1.0
+7f468f313000-7f468f314000 ---p 00006000 08:01 2504447                    /usr/lib64/libXfixes.so.3.1.0
+7f468f314000-7f468f315000 r--p 00006000 08:01 2504447                    /usr/lib64/libXfixes.so.3.1.0
+7f468f315000-7f468f316000 rw-p 00007000 08:01 2504447                    /usr/lib64/libXfixes.so.3.1.0
+7f468f316000-7f468f319000 r--p 00000000 08:01 2504443                    /usr/lib64/libXcursor.so.1.0.2
+7f468f319000-7f468f31f000 r-xp 00003000 08:01 2504443                    /usr/lib64/libXcursor.so.1.0.2
+7f468f31f000-7f468f321000 r--p 00009000 08:01 2504443                    /usr/lib64/libXcursor.so.1.0.2
+7f468f321000-7f468f322000 r--p 0000a000 08:01 2504443                    /usr/lib64/libXcursor.so.1.0.2
+7f468f322000-7f468f323000 rw-p 00000000 00:00 0 
+7f468f323000-7f468f326000 ---p 00000000 00:00 0 
+7f468f326000-7f468f424000 rw-p 00000000 00:00 0 
+7f468f424000-7f468f427000 r--p 00000000 08:01 2502360                    /usr/lib64/libgcc_s-9-20190503.so.1
+7f468f427000-7f468f438000 r-xp 00003000 08:01 2502360                    /usr/lib64/libgcc_s-9-20190503.so.1
+7f468f438000-7f468f43c000 r--p 00014000 08:01 2502360                    /usr/lib64/libgcc_s-9-20190503.so.1
+7f468f43c000-7f468f43d000 r--p 00017000 08:01 2502360                    /usr/lib64/libgcc_s-9-20190503.so.1
+7f468f43d000-7f468f43e000 rw-p 00018000 08:01 2502360                    /usr/lib64/libgcc_s-9-20190503.so.1
+7f468f43e000-7f468f49d000 r-xp 00000000 08:06 526944                     /opt/jdk1.8.0_211/jre/lib/amd64/libfontmanager.so
+7f468f49d000-7f468f69d000 ---p 0005f000 08:06 526944                     /opt/jdk1.8.0_211/jre/lib/amd64/libfontmanager.so
+7f468f69d000-7f468f6a0000 r--p 0005f000 08:06 526944                     /opt/jdk1.8.0_211/jre/lib/amd64/libfontmanager.so
+7f468f6a0000-7f468f6a1000 rw-p 00062000 08:06 526944                     /opt/jdk1.8.0_211/jre/lib/amd64/libfontmanager.so
+7f468f6a1000-7f468f6a3000 r--p 00000000 08:01 2504450                    /usr/lib64/libXi.so.6.1.0
+7f468f6a3000-7f468f6ae000 r-xp 00002000 08:01 2504450                    /usr/lib64/libXi.so.6.1.0
+7f468f6ae000-7f468f6b1000 r--p 0000d000 08:01 2504450                    /usr/lib64/libXi.so.6.1.0
+7f468f6b1000-7f468f6b2000 r--p 0000f000 08:01 2504450                    /usr/lib64/libXi.so.6.1.0
+7f468f6b2000-7f468f6b3000 rw-p 00010000 08:01 2504450                    /usr/lib64/libXi.so.6.1.0
+7f468f6b3000-7f468f6b5000 r--p 00000000 08:01 2504456                    /usr/lib64/libXrender.so.1.3.0
+7f468f6b5000-7f468f6bc000 r-xp 00002000 08:01 2504456                    /usr/lib64/libXrender.so.1.3.0
+7f468f6bc000-7f468f6be000 r--p 00009000 08:01 2504456                    /usr/lib64/libXrender.so.1.3.0
+7f468f6be000-7f468f6bf000 r--p 0000a000 08:01 2504456                    /usr/lib64/libXrender.so.1.3.0
+7f468f6bf000-7f468f6c0000 rw-p 0000b000 08:01 2504456                    /usr/lib64/libXrender.so.1.3.0
+7f468f6c0000-7f468f71a000 r-xp 00000000 08:06 526915                     /opt/jdk1.8.0_211/jre/lib/amd64/libawt_xawt.so
+7f468f71a000-7f468f91a000 ---p 0005a000 08:06 526915                     /opt/jdk1.8.0_211/jre/lib/amd64/libawt_xawt.so
+7f468f91a000-7f468f91b000 r--p 0005a000 08:06 526915                     /opt/jdk1.8.0_211/jre/lib/amd64/libawt_xawt.so
+7f468f91b000-7f468f91e000 rw-p 0005b000 08:06 526915                     /opt/jdk1.8.0_211/jre/lib/amd64/libawt_xawt.so
+7f468f91e000-7f468f920000 rw-p 00000000 00:00 0 
+7f468f920000-7f468f9c0000 r-xp 00000000 08:06 526897                     /opt/jdk1.8.0_211/jre/lib/amd64/libawt.so
+7f468f9c0000-7f468fbbf000 ---p 000a0000 08:06 526897                     /opt/jdk1.8.0_211/jre/lib/amd64/libawt.so
+7f468fbbf000-7f468fbc0000 r--p 0009f000 08:06 526897                     /opt/jdk1.8.0_211/jre/lib/amd64/libawt.so
+7f468fbc0000-7f468fbcb000 rw-p 000a0000 08:06 526897                     /opt/jdk1.8.0_211/jre/lib/amd64/libawt.so
+7f468fbcb000-7f468fbf0000 rw-p 00000000 00:00 0 
+7f468fbf0000-7f468fbfc000 r--p 00000000 08:01 2505446                    /usr/lib64/libxcb.so.1.1.0
+7f468fbfc000-7f468fc10000 r-xp 0000c000 08:01 2505446                    /usr/lib64/libxcb.so.1.1.0
+7f468fc10000-7f468fc19000 r--p 00020000 08:01 2505446                    /usr/lib64/libxcb.so.1.1.0
+7f468fc19000-7f468fc1a000 r--p 00028000 08:01 2505446                    /usr/lib64/libxcb.so.1.1.0
+7f468fc1a000-7f468fc1b000 rw-p 00029000 08:01 2505446                    /usr/lib64/libxcb.so.1.1.0
+7f468fc1b000-7f468fc1f000 r--p 00000000 08:01 2504446                    /usr/lib64/libXext.so.6.4.0
+7f468fc1f000-7f468fc2a000 r-xp 00004000 08:01 2504446                    /usr/lib64/libXext.so.6.4.0
+7f468fc2a000-7f468fc2e000 r--p 0000f000 08:01 2504446                    /usr/lib64/libXext.so.6.4.0
+7f468fc2e000-7f468fc2f000 r--p 00012000 08:01 2504446                    /usr/lib64/libXext.so.6.4.0
+7f468fc2f000-7f468fc30000 rw-p 00013000 08:01 2504446                    /usr/lib64/libXext.so.6.4.0
+7f468fc30000-7f468fc4c000 r--p 00000000 08:01 2504439                    /usr/lib64/libX11.so.6.3.0
+7f468fc4c000-7f468fcda000 r-xp 0001c000 08:01 2504439                    /usr/lib64/libX11.so.6.3.0
+7f468fcda000-7f468fd6e000 r--p 000aa000 08:01 2504439                    /usr/lib64/libX11.so.6.3.0
+7f468fd6e000-7f468fd71000 r--p 0013d000 08:01 2504439                    /usr/lib64/libX11.so.6.3.0
+7f468fd71000-7f468fd75000 rw-p 00140000 08:01 2504439                    /usr/lib64/libX11.so.6.3.0
+7f468fd75000-7f468fd76000 r--p 00000000 00:00 0 
+7f468fd76000-7f468fd80000 r--s 00116000 08:06 526835                     /opt/jdk1.8.0_211/jre/lib/ext/localedata.jar
+7f468fd80000-7f468fd9c000 r--s 00393000 08:06 526843                     /opt/jdk1.8.0_211/jre/lib/ext/cldrdata.jar
+7f468fd9c000-7f468fdfc000 r-xp 00000000 08:06 526893                     /opt/jdk1.8.0_211/jre/lib/amd64/libsplashscreen.so
+7f468fdfc000-7f468fffb000 ---p 00060000 08:06 526893                     /opt/jdk1.8.0_211/jre/lib/amd64/libsplashscreen.so
+7f468fffb000-7f468fffc000 r--p 0005f000 08:06 526893                     /opt/jdk1.8.0_211/jre/lib/amd64/libsplashscreen.so
+7f468fffc000-7f468fffd000 rw-p 00060000 08:06 526893                     /opt/jdk1.8.0_211/jre/lib/amd64/libsplashscreen.so
+7f468fffd000-7f4690000000 rw-p 00000000 00:00 0 
+7f4690000000-7f4690471000 rw-p 00000000 00:00 0 
+7f4690471000-7f4694000000 ---p 00000000 00:00 0 
+7f4694000000-7f4694002000 r--p 00000000 08:01 2504458                    /usr/lib64/libXtst.so.6.1.0
+7f4694002000-7f4694005000 r-xp 00002000 08:01 2504458                    /usr/lib64/libXtst.so.6.1.0
+7f4694005000-7f4694006000 r--p 00005000 08:01 2504458                    /usr/lib64/libXtst.so.6.1.0
+7f4694006000-7f4694007000 ---p 00006000 08:01 2504458                    /usr/lib64/libXtst.so.6.1.0
+7f4694007000-7f4694008000 r--p 00006000 08:01 2504458                    /usr/lib64/libXtst.so.6.1.0
+7f4694008000-7f4694009000 rw-p 00007000 08:01 2504458                    /usr/lib64/libXtst.so.6.1.0
+7f4694009000-7f469400a000 r--p 00000000 08:01 2504441                    /usr/lib64/libXau.so.6.0.0
+7f469400a000-7f469400c000 r-xp 00001000 08:01 2504441                    /usr/lib64/libXau.so.6.0.0
+7f469400c000-7f469400d000 r--p 00003000 08:01 2504441                    /usr/lib64/libXau.so.6.0.0
+7f469400d000-7f469400e000 r--p 00003000 08:01 2504441                    /usr/lib64/libXau.so.6.0.0
+7f469400e000-7f469400f000 rw-p 00000000 00:00 0 
+7f469400f000-7f4694011000 r--s 00005000 fd:04 16386338                   /home/know/VisNowGit/VisNow/libs/xpp3_min-1.1.4c.jar
+7f4694011000-7f4694014000 r--s 00004000 fd:04 16386291                   /home/know/VisNowGit/VisNow/libs/AppleJavaExtensions-1.6.jar
+7f4694014000-7f4694022000 r--s 0008a000 fd:04 16386334                   /home/know/VisNowGit/VisNow/libs/xstream-1.4.11.1.jar
+7f4694022000-7f4694026000 r--s 00031000 fd:04 16386341                   /home/know/VisNowGit/VisNow/libs/commons-io-2.6.jar
+7f4694026000-7f469402b000 r--s 00036000 fd:04 16386328                   /home/know/VisNowGit/VisNow/libs/gson-2.8.5.jar
+7f469402b000-7f4694033000 r--s 00073000 fd:04 16386346                   /home/know/VisNowGit/VisNow/libs/commons-lang3-3.8.1.jar
+7f4694033000-7f4694037000 r--s 0001a000 fd:04 16386327                   /home/know/VisNowGit/VisNow/libs/common-lang-3.4.1.jar
+7f4694037000-7f469403a000 r--s 00014000 fd:04 16386362                   /home/know/VisNowGit/VisNow/libs/common-io-3.4.1.jar
+7f469403a000-7f469403d000 r--s 00013000 fd:04 16386358                   /home/know/VisNowGit/VisNow/libs/common-image-3.4.1.jar
+7f469403d000-7f469403f000 r--s 00018000 fd:04 16386339                   /home/know/VisNowGit/VisNow/libs/imageio-tiff-3.4.1.jar
+7f469403f000-7f4694041000 r--s 00004000 fd:04 16386361                   /home/know/VisNowGit/VisNow/libs/imageio-tga-3.4.1.jar
+7f4694041000-7f4694042000 r--s 00003000 fd:04 16386349                   /home/know/VisNowGit/VisNow/libs/imageio-sgi-3.4.1.jar
+7f4694042000-7f4694044000 r--s 00010000 fd:04 16386344                   /home/know/VisNowGit/VisNow/libs/imageio-psd-3.4.1.jar
+7f4694044000-7f4694046000 r--s 00007000 fd:04 16386293                   /home/know/VisNowGit/VisNow/libs/imageio-pnm-3.4.1.jar
+7f4694046000-7f4694048000 r--s 0000d000 fd:04 16386352                   /home/know/VisNowGit/VisNow/libs/imageio-pict-3.4.1.jar
+7f4694048000-7f469404a000 r--s 00005000 fd:04 16386360                   /home/know/VisNowGit/VisNow/libs/imageio-pcx-3.4.1.jar
+7f469404a000-7f469404c000 r--s 00011000 fd:04 16386340                   /home/know/VisNowGit/VisNow/libs/imageio-metadata-3.4.1.jar
+7f469404c000-7f469404f000 r--s 00014000 fd:04 16386312                   /home/know/VisNowGit/VisNow/libs/imageio-jpeg-3.4.1.jar
+7f469404f000-7f4694051000 r--s 00007000 fd:04 16386342                   /home/know/VisNowGit/VisNow/libs/imageio-iff-3.4.1.jar
+7f4694051000-7f4694053000 r--s 00004000 fd:04 16386313                   /home/know/VisNowGit/VisNow/libs/imageio-icns-3.4.1.jar
+7f4694053000-7f4694054000 r--s 00004000 fd:04 16386333                   /home/know/VisNowGit/VisNow/libs/imageio-hdr-3.4.1.jar
+7f4694054000-7f4694057000 r--s 0000f000 fd:04 16386356                   /home/know/VisNowGit/VisNow/libs/imageio-core-3.4.1.jar
+7f4694057000-7f4694059000 r--s 0000c000 fd:04 16386303                   /home/know/VisNowGit/VisNow/libs/imageio-bmp-3.4.1.jar
+7f4694059000-7f4694061000 r--s 00046000 08:06 1313988                    /opt/netbeans-8.2/platform/modules/ext/junit-4.12.jar
+7f4694061000-7f46940af000 r--s 00359000 fd:04 16386329                   /home/know/VisNowGit/VisNow/libs/vtk.jar
+7f46940af000-7f46940cc000 r--s 0014f000 fd:04 16386287                   /home/know/VisNowGit/VisNow/libs/swingx-all-1.6.4.jar
+7f46940cc000-7f46940cd000 r--s 0001c000 fd:04 16386311                   /home/know/VisNowGit/VisNow/libs/swing-layout-1.0.4.jar
+7f46940cd000-7f46940f0000 r--s 00304000 fd:04 16386353                   /home/know/VisNowGit/VisNow/libs/pixelmed.jar
+7f46940f0000-7f46940f9000 r--s 00074000 fd:04 16386357                   /home/know/VisNowGit/VisNow/libs/jh.jar
+7f46940f9000-7f46940fa000 r--s 00000000 fd:04 16386336                   /home/know/VisNowGit/VisNow/libs/jcuda-natives-0.9.2.jar
+7f46940fa000-7f46940fb000 r--s 0004d000 fd:04 16386314                   /home/know/VisNowGit/VisNow/libs/jcuda-natives-0.9.2-windows-x86_64.jar
+7f46940fb000-7f46940fc000 r--s 0004c000 fd:04 16386325                   /home/know/VisNowGit/VisNow/libs/jcuda-natives-0.9.2-linux-x86_64.jar
+7f46940fc000-7f4694100000 r--s 00023000 fd:04 16386330                   /home/know/VisNowGit/VisNow/libs/jcuda-0.9.2.jar
+7f4694100000-7f4694111000 r--s 0016c000 fd:04 16386348                   /home/know/VisNowGit/VisNow/libs/jfreechart-1.5.0.jar
+7f4694111000-7f4694113000 r--s 00002000 fd:04 16386355                   /home/know/VisNowGit/VisNow/libs/j3d-org-loader-core_1.1.0.jar
+7f4694113000-7f469411a000 r--s 00094000 fd:04 16386350                   /home/know/VisNowGit/VisNow/libs/beansbinding-1.2.1.jar
+7f469411a000-7f4694129000 r--s 00111000 fd:04 16386343                   /home/know/VisNowGit/VisNow/libs/JTransforms-3.1.jar
+7f4694129000-7f4694138000 r--s 000e6000 fd:04 16386345                   /home/know/VisNowGit/VisNow/libs/j3dutils.jar
+7f4694138000-7f469415c000 r--s 0031e000 fd:04 16386324                   /home/know/VisNowGit/VisNow/libs/jogl-all.jar
+7f469415c000-7f469419d000 r--s 00347000 fd:04 16386089                   /home/know/VisNowGit/JSciC/target/JSciC-1.1-SNAPSHOT-with-dependencies.jar
+7f469419d000-7f469419e000 ---p 00000000 00:00 0 
+7f469419e000-7f469429e000 rw-p 00000000 00:00 0 
+7f469429e000-7f46942a1000 ---p 00000000 00:00 0 
+7f46942a1000-7f469439f000 rw-p 00000000 00:00 0 
+7f469439f000-7f46943a0000 ---p 00000000 00:00 0 
+7f46943a0000-7f46943a3000 ---p 00000000 00:00 0 
+7f46943a3000-7f46944a0000 rw-p 00000000 00:00 0 
+7f46944a0000-7f46944a1000 ---p 00000000 00:00 0 
+7f46944a1000-7f46944a4000 ---p 00000000 00:00 0 
+7f46944a4000-7f46945a1000 rw-p 00000000 00:00 0 
+7f46945a1000-7f46945a2000 ---p 00000000 00:00 0 
+7f46945a2000-7f46945a5000 ---p 00000000 00:00 0 
+7f46945a5000-7f46946a2000 rw-p 00000000 00:00 0 
+7f46946a2000-7f46946a3000 ---p 00000000 00:00 0 
+7f46946a3000-7f46946a6000 ---p 00000000 00:00 0 
+7f46946a6000-7f46947a3000 rw-p 00000000 00:00 0 
+7f46947a3000-7f46947a6000 ---p 00000000 00:00 0 
+7f46947a6000-7f46948a4000 rw-p 00000000 00:00 0 
+7f46948a4000-7f46948a7000 ---p 00000000 00:00 0 
+7f46948a7000-7f46949a5000 rw-p 00000000 00:00 0 
+7f46949a5000-7f46949a8000 ---p 00000000 00:00 0 
+7f46949a8000-7f4694aa6000 rw-p 00000000 00:00 0 
+7f4694aa6000-7f4694aa7000 ---p 00000000 00:00 0 
+7f4694aa7000-7f4696ccf000 rw-p 00000000 00:00 0 
+7f4696ccf000-7f4696ea9000 r--s 03d6d000 08:06 526640                     /opt/jdk1.8.0_211/jre/lib/rt.jar
+7f4696ea9000-7f46976a9000 rw-p 00000000 00:00 0 
+7f46976a9000-7f469a4a4000 rw-p 00000000 00:00 0 
+7f469a4a4000-7f469b3ff000 ---p 00000000 00:00 0 
+7f469b3ff000-7f469e1fa000 rw-p 00000000 00:00 0 
+7f469e1fa000-7f469f154000 ---p 00000000 00:00 0 
+7f469f154000-7f46a0fb9000 rw-p 00000000 00:00 0 
+7f46a0fb9000-7f46a0fff000 ---p 00000000 00:00 0 
+7f46a0fff000-7f4c60500000 rw-p 00000000 00:00 0 
+7f4d85900000-7f4e4bb00000 ---p 00000000 00:00 0 
+7f4e4bb00000-7f5218280000 rw-p 00000000 00:00 0 
+7f5218280000-7f5221000000 ---p 00000000 00:00 0 
+7f5221000000-7f5223100000 rwxp 00000000 00:00 0 
+7f5223100000-7f5230000000 ---p 00000000 00:00 0 
+7f5230000000-7f5230668000 rw-p 00000000 00:00 0 
+7f5230668000-7f5234000000 ---p 00000000 00:00 0 
+7f5234000000-7f5234001000 r--s 00002000 fd:04 16386289                   /home/know/VisNowGit/VisNow/libs/j3d-org-loader-stl_1.1.0.jar
+7f5234001000-7f5234003000 r--s 00007000 fd:04 16386351                   /home/know/VisNowGit/VisNow/libs/Jama-1.0.2.jar
+7f5234003000-7f5234005000 r--s 00011000 fd:04 16386294                   /home/know/VisNowGit/VisNow/libs/JOpenHaptics.jar
+7f5234005000-7f5234006000 r--s 00000000 fd:04 16386347                   /home/know/VisNowGit/VisNow/libs/AbsoluteLayout.jar
+7f5234006000-7f5234009000 r--s 00026000 fd:04 16386315                   /home/know/VisNowGit/VisNow/libs/vecmath.jar
+7f5234009000-7f5234015000 r--s 0019d000 fd:04 16386288                   /home/know/VisNowGit/VisNow/libs/j3dcore.jar
+7f5234015000-7f5234016000 r--s 0003a000 fd:04 16386332                   /home/know/VisNowGit/VisNow/libs/jogl-all-natives-windows-amd64.jar
+7f5234016000-7f523401c000 r--s 0004f000 fd:04 16386292                   /home/know/VisNowGit/VisNow/libs/gluegen-rt.jar
+7f523401c000-7f5234660000 rw-p 00000000 00:00 0 
+7f5234660000-7f5234661000 ---p 00000000 00:00 0 
+7f5234661000-7f5234761000 rw-p 00000000 00:00 0 
+7f5234761000-7f5234762000 ---p 00000000 00:00 0 
+7f5234762000-7f5234862000 rw-p 00000000 00:00 0 
+7f5234862000-7f5234863000 ---p 00000000 00:00 0 
+7f5234863000-7f5234963000 rw-p 00000000 00:00 0 
+7f5234963000-7f5234964000 ---p 00000000 00:00 0 
+7f5234964000-7f5234a64000 rw-p 00000000 00:00 0 
+7f5234a64000-7f5234a65000 ---p 00000000 00:00 0 
+7f5234a65000-7f5234b65000 rw-p 00000000 00:00 0 
+7f5234b65000-7f5234b66000 ---p 00000000 00:00 0 
+7f5234b66000-7f5234c66000 rw-p 00000000 00:00 0 
+7f5234c66000-7f5234c67000 ---p 00000000 00:00 0 
+7f5234c67000-7f5234d67000 rw-p 00000000 00:00 0 
+7f5234d67000-7f5234d68000 ---p 00000000 00:00 0 
+7f5234d68000-7f5234e68000 rw-p 00000000 00:00 0 
+7f5234e68000-7f5234e69000 ---p 00000000 00:00 0 
+7f5234e69000-7f5234f69000 rw-p 00000000 00:00 0 
+7f5234f69000-7f5234f6a000 ---p 00000000 00:00 0 
+7f5234f6a000-7f52350ee000 rw-p 00000000 00:00 0 
+7f52350ee000-7f523542a000 ---p 00000000 00:00 0 
+7f523542a000-7f5235445000 r-xp 00000000 08:06 526914                     /opt/jdk1.8.0_211/jre/lib/amd64/libzip.so
+7f5235445000-7f5235644000 ---p 0001b000 08:06 526914                     /opt/jdk1.8.0_211/jre/lib/amd64/libzip.so
+7f5235644000-7f5235645000 r--p 0001a000 08:06 526914                     /opt/jdk1.8.0_211/jre/lib/amd64/libzip.so
+7f5235645000-7f5235646000 rw-p 0001b000 08:06 526914                     /opt/jdk1.8.0_211/jre/lib/amd64/libzip.so
+7f5235646000-7f5235e4b000 r--s 00000000 08:05 927623                     /var/lib/sss/mc/passwd
+7f5235e4b000-7f5235e77000 r-xp 00000000 08:06 526905                     /opt/jdk1.8.0_211/jre/lib/amd64/libjava.so
+7f5235e77000-7f5236077000 ---p 0002c000 08:06 526905                     /opt/jdk1.8.0_211/jre/lib/amd64/libjava.so
+7f5236077000-7f5236078000 r--p 0002c000 08:06 526905                     /opt/jdk1.8.0_211/jre/lib/amd64/libjava.so
+7f5236078000-7f523607a000 rw-p 0002d000 08:06 526905                     /opt/jdk1.8.0_211/jre/lib/amd64/libjava.so
+7f523607a000-7f5236087000 r-xp 00000000 08:06 526896                     /opt/jdk1.8.0_211/jre/lib/amd64/libverify.so
+7f5236087000-7f5236286000 ---p 0000d000 08:06 526896                     /opt/jdk1.8.0_211/jre/lib/amd64/libverify.so
+7f5236286000-7f5236288000 r--p 0000c000 08:06 526896                     /opt/jdk1.8.0_211/jre/lib/amd64/libverify.so
+7f5236288000-7f5236289000 rw-p 0000e000 08:06 526896                     /opt/jdk1.8.0_211/jre/lib/amd64/libverify.so
+7f5236289000-7f523628b000 r--p 00000000 08:01 2506717                    /usr/lib64/librt-2.29.so
+7f523628b000-7f523628f000 r-xp 00002000 08:01 2506717                    /usr/lib64/librt-2.29.so
+7f523628f000-7f5236291000 r--p 00006000 08:01 2506717                    /usr/lib64/librt-2.29.so
+7f5236291000-7f5236292000 r--p 00007000 08:01 2506717                    /usr/lib64/librt-2.29.so
+7f5236292000-7f5236293000 rw-p 00008000 08:01 2506717                    /usr/lib64/librt-2.29.so
+7f5236293000-7f5236294000 ---p 00000000 00:00 0 
+7f5236294000-7f5236297000 ---p 00000000 00:00 0 
+7f5236297000-7f5236394000 rw-p 00000000 00:00 0 
+7f5236394000-7f52363a1000 r--p 00000000 08:01 2506712                    /usr/lib64/libm-2.29.so
+7f52363a1000-7f523643d000 r-xp 0000d000 08:01 2506712                    /usr/lib64/libm-2.29.so
+7f523643d000-7f52364d8000 r--p 000a9000 08:01 2506712                    /usr/lib64/libm-2.29.so
+7f52364d8000-7f52364d9000 r--p 00143000 08:01 2506712                    /usr/lib64/libm-2.29.so
+7f52364d9000-7f52364da000 rw-p 00144000 08:01 2506712                    /usr/lib64/libm-2.29.so
+7f52364da000-7f52371c2000 r-xp 00000000 08:06 526912                     /opt/jdk1.8.0_211/jre/lib/amd64/server/libjvm.so
+7f52371c2000-7f52373c1000 ---p 00ce8000 08:06 526912                     /opt/jdk1.8.0_211/jre/lib/amd64/server/libjvm.so
+7f52373c1000-7f5237457000 r--p 00ce7000 08:06 526912                     /opt/jdk1.8.0_211/jre/lib/amd64/server/libjvm.so
+7f5237457000-7f5237488000 rw-p 00d7d000 08:06 526912                     /opt/jdk1.8.0_211/jre/lib/amd64/server/libjvm.so
+7f5237488000-7f52374c5000 rw-p 00000000 00:00 0 
+7f52374c5000-7f52374e7000 r--p 00000000 08:01 2504475                    /usr/lib64/libc-2.29.so
+7f52374e7000-7f5237634000 r-xp 00022000 08:01 2504475                    /usr/lib64/libc-2.29.so
+7f5237634000-7f5237680000 r--p 0016f000 08:01 2504475                    /usr/lib64/libc-2.29.so
+7f5237680000-7f5237681000 ---p 001bb000 08:01 2504475                    /usr/lib64/libc-2.29.so
+7f5237681000-7f5237685000 r--p 001bb000 08:01 2504475                    /usr/lib64/libc-2.29.so
+7f5237685000-7f5237687000 rw-p 001bf000 08:01 2504475                    /usr/lib64/libc-2.29.so
+7f5237687000-7f523768b000 rw-p 00000000 00:00 0 
+7f523768b000-7f523768c000 r--p 00000000 08:01 2506711                    /usr/lib64/libdl-2.29.so
+7f523768c000-7f523768e000 r-xp 00001000 08:01 2506711                    /usr/lib64/libdl-2.29.so
+7f523768e000-7f523768f000 r--p 00003000 08:01 2506711                    /usr/lib64/libdl-2.29.so
+7f523768f000-7f5237690000 r--p 00003000 08:01 2506711                    /usr/lib64/libdl-2.29.so
+7f5237690000-7f5237691000 rw-p 00004000 08:01 2506711                    /usr/lib64/libdl-2.29.so
+7f5237691000-7f52376a8000 r-xp 00000000 08:06 526948                     /opt/jdk1.8.0_211/jre/lib/amd64/jli/libjli.so
+7f52376a8000-7f52378a7000 ---p 00017000 08:06 526948                     /opt/jdk1.8.0_211/jre/lib/amd64/jli/libjli.so
+7f52378a7000-7f52378a8000 r--p 00016000 08:06 526948                     /opt/jdk1.8.0_211/jre/lib/amd64/jli/libjli.so
+7f52378a8000-7f52378a9000 rw-p 00017000 08:06 526948                     /opt/jdk1.8.0_211/jre/lib/amd64/jli/libjli.so
+7f52378a9000-7f52378af000 r--p 00000000 08:01 2506715                    /usr/lib64/libpthread-2.29.so
+7f52378af000-7f52378be000 r-xp 00006000 08:01 2506715                    /usr/lib64/libpthread-2.29.so
+7f52378be000-7f52378c4000 r--p 00015000 08:01 2506715                    /usr/lib64/libpthread-2.29.so
+7f52378c4000-7f52378c5000 r--p 0001a000 08:01 2506715                    /usr/lib64/libpthread-2.29.so
+7f52378c5000-7f52378c6000 rw-p 0001b000 08:01 2506715                    /usr/lib64/libpthread-2.29.so
+7f52378c6000-7f52378ca000 rw-p 00000000 00:00 0 
+7f52378ca000-7f52378cb000 r--s 0006c000 fd:04 16386326                   /home/know/VisNowGit/VisNow/libs/jogl-all-natives-macosx-universal.jar
+7f52378cb000-7f52378cc000 r--s 00036000 fd:04 16386323                   /home/know/VisNowGit/VisNow/libs/jogl-all-natives-linux-amd64.jar
+7f52378cc000-7f52378cd000 r--s 00001000 fd:04 16386337                   /home/know/VisNowGit/VisNow/libs/gluegen-rt-natives-windows-amd64.jar
+7f52378cd000-7f52378ce000 r--s 00001000 fd:04 16386331                   /home/know/VisNowGit/VisNow/libs/gluegen-rt-natives-macosx-universal.jar
+7f52378ce000-7f52378d0000 r--s 00000000 fd:04 16386359                   /home/know/VisNowGit/VisNow/libs/gluegen-rt-natives-linux-amd64.jar
+7f52378d0000-7f52378d3000 r--s 0003d000 fd:04 16386090                   /home/know/VisNowGit/JSciC/target/JSciC-1.1-SNAPSHOT-sources.jar
+7f52378d3000-7f52378dc000 r--s 0006f000 fd:04 16386354                   /home/know/VisNowGit/VisNow/libs/AAlog4j-1.2.17.jar
+7f52378dc000-7f52378e4000 rw-s 00000000 00:2a 640555                     /tmp/hsperfdata_know/25082
+7f52378e4000-7f52378e6000 r--p 00000000 08:01 2498660                    /usr/lib64/libnss_sss.so.2
+7f52378e6000-7f52378ec000 r-xp 00002000 08:01 2498660                    /usr/lib64/libnss_sss.so.2
+7f52378ec000-7f52378ee000 r--p 00008000 08:01 2498660                    /usr/lib64/libnss_sss.so.2
+7f52378ee000-7f52378ef000 r--p 00009000 08:01 2498660                    /usr/lib64/libnss_sss.so.2
+7f52378ef000-7f52378f0000 rw-p 0000a000 08:01 2498660                    /usr/lib64/libnss_sss.so.2
+7f52378f0000-7f52378f3000 rw-p 00000000 00:00 0 
+7f52378f3000-7f52378f4000 r--p 00000000 08:01 2506681                    /usr/lib64/ld-2.29.so
+7f52378f4000-7f5237914000 r-xp 00001000 08:01 2506681                    /usr/lib64/ld-2.29.so
+7f5237914000-7f523791c000 r--p 00021000 08:01 2506681                    /usr/lib64/ld-2.29.so
+7f523791c000-7f523791d000 ---p 00000000 00:00 0 
+7f523791d000-7f523791e000 r--p 00029000 08:01 2506681                    /usr/lib64/ld-2.29.so
+7f523791e000-7f523791f000 rw-p 0002a000 08:01 2506681                    /usr/lib64/ld-2.29.so
+7f523791f000-7f5237920000 rw-p 00000000 00:00 0 
+7ffda5a38000-7ffda5a5a000 rw-p 00000000 00:00 0                          [stack]
+7ffda5bd5000-7ffda5bd8000 r--p 00000000 00:00 0                          [vvar]
+7ffda5bd8000-7ffda5bd9000 r-xp 00000000 00:00 0                          [vdso]
+ffffffffff600000-ffffffffff601000 r-xp 00000000 00:00 0                  [vsyscall]
+
+VM Arguments:
+jvm_args: -Dfile.encoding=UTF-8 -Xmx46G -XX:+AggressiveOpts 
+java_command: pl.edu.icm.visnow.system.main.VisNow
+java_class_path (initial): /home/know/VisNowGit/VisNow/libs/AAlog4j-1.2.17.jar:/home/know/VisNowGit/JSciC/target/JSciC-1.1-SNAPSHOT-sources.jar:/home/know/VisNowGit/JSciC/target/JSciC-1.1-SNAPSHOT-with-dependencies.jar:/home/know/VisNowGit/VisNow/libs/gluegen-rt-natives-linux-amd64.jar:/home/know/VisNowGit/VisNow/libs/gluegen-rt-natives-macosx-universal.jar:/home/know/VisNowGit/VisNow/libs/gluegen-rt-natives-windows-amd64.jar:/home/know/VisNowGit/VisNow/libs/gluegen-rt.jar:/home/know/VisNowGit/VisNow/libs/jogl-all-natives-linux-amd64.jar:/home/know/VisNowGit/VisNow/libs/jogl-all-natives-macosx-universal.jar:/home/know/VisNowGit/VisNow/libs/jogl-all-natives-windows-amd64.jar:/home/know/VisNowGit/VisNow/libs/jogl-all.jar:/home/know/VisNowGit/VisNow/libs/j3dcore.jar:/home/know/VisNowGit/VisNow/libs/j3dutils.jar:/home/know/VisNowGit/VisNow/libs/vecmath.jar:/home/know/VisNowGit/VisNow/libs/AbsoluteLayout.jar:/home/know/VisNowGit/VisNow/libs/JOpenHaptics.jar:/home/know/VisNowGit/VisNow/libs/Jama-1.0.2.jar:/home/know/VisNowGit/VisNow/libs/JTransforms-3.1.jar:/home/know/VisNowGit/VisNow/libs/beansbinding-1.2.1.jar:/home/know/VisNowGit/VisNow/libs/j3d-org-loader-core_1.1.0.jar:/home/know/VisNowGit/VisNow/libs/j3d-org-loader-stl_1.1.0.jar:/home/know/VisNowGit/VisNow/libs/jfreechart-1.5.0.jar:/home/know/VisNowGit/VisNow/libs/jcuda-0.9.2.jar:/home/know/VisNowGit/VisNow/libs/jcuda-natives-0.9.2-linux-x86_64.jar:/home/know/VisNowGit/VisNow/libs/jcuda-natives-0.9.2-windows-x86_64.jar:/home/know/VisNowGit/VisNow/libs/jcuda-natives-0.9.2.jar:/home/know/VisNowGit/VisNow/libs/jh.jar:/home/know/VisNowGit/VisNow/libs/pixelmed.jar:/home/know/VisNowGit/VisNow/libs/swing-layout-1.0.4.jar:/home/know/VisNowGit/VisNow/libs/swingx-all-1.6.4.jar:/home/know/VisNowGit/VisNow/libs/vtk.jar:/opt/netbeans-8.2/platform/modules/ext/junit-4.12.jar:/home/know/VisNowGit/VisNow/libs/imageio-bmp-3.4.1.jar:/home/know/VisNowGit/VisNow/libs/imageio-core-3.4.1.jar:/home/know/VisNowGit/VisNow/libs/imageio-hdr-
+Launcher Type: SUN_STANDARD
+
+Environment Variables:
+JAVA_HOME=/opt/jdk
+PATH=/usr/lib64/qt-3.3/bin:/usr/share/Modules/bin:/opt/jdk/bin:/usr/local/bin:/usr/local/sbin:/usr/bin:/usr/sbin
+USERNAME=know
+LD_LIBRARY_PATH=/opt/jdk/jre/lib/amd64:/opt/jdk/jre/lib/i386:/opt/express/lib/linux:/opt/express/lib/linux/missing
+SHELL=/bin/tcsh
+DISPLAY=:0.0
+HOSTTYPE=x86_64-linux
+OSTYPE=linux
+MACHTYPE=x86_64
+OS=Linux
+
+Signal Handlers:
+SIGSEGV: [libjvm.so+0xad3d90], sa_mask[0]=11111111011111111101111111111110, sa_flags=SA_RESTART|SA_SIGINFO
+SIGBUS: [libjvm.so+0xad3d90], sa_mask[0]=11111111011111111101111111111110, sa_flags=SA_RESTART|SA_SIGINFO
+SIGFPE: [libjvm.so+0x90b8b0], sa_mask[0]=11111111011111111101111111111110, sa_flags=SA_RESTART|SA_SIGINFO
+SIGPIPE: [libjvm.so+0x90b8b0], sa_mask[0]=11111111011111111101111111111110, sa_flags=SA_RESTART|SA_SIGINFO
+SIGXFSZ: [libjvm.so+0x90b8b0], sa_mask[0]=11111111011111111101111111111110, sa_flags=SA_RESTART|SA_SIGINFO
+SIGILL: [libjvm.so+0x90b8b0], sa_mask[0]=11111111011111111101111111111110, sa_flags=SA_RESTART|SA_SIGINFO
+SIGUSR1: SIG_DFL, sa_mask[0]=00000000000000000000000000000000, sa_flags=none
+SIGUSR2: [libjvm.so+0x90b780], sa_mask[0]=00100000000000000000000000000000, sa_flags=SA_RESTART|SA_SIGINFO
+SIGHUP: [libjvm.so+0x90bda0], sa_mask[0]=11111111011111111101111111111110, sa_flags=SA_RESTART|SA_SIGINFO
+SIGINT: SIG_IGN, sa_mask[0]=00000000000000000000000000000000, sa_flags=none
+SIGTERM: [libjvm.so+0x90bda0], sa_mask[0]=11111111011111111101111111111110, sa_flags=SA_RESTART|SA_SIGINFO
+SIGQUIT: [libjvm.so+0x90bda0], sa_mask[0]=11111111011111111101111111111110, sa_flags=SA_RESTART|SA_SIGINFO
+
+
+---------------  S Y S T E M  ---------------
+
+OS:Fedora release 30 (Thirty)
+
+uname:Linux 5.1.16-300.fc30.x86_64 #1 SMP Wed Jul 3 15:06:51 UTC 2019 x86_64
+libc:glibc 2.29 NPTL 2.29 
+rlimit: STACK 8192k, CORE infinity, NPROC 191791, NOFILE 524288, AS infinity
+load average:3.90 1.16 0.58
+
+/proc/meminfo:
+MemTotal:       49127008 kB
+MemFree:          393356 kB
+MemAvailable:    3558864 kB
+Buffers:           96780 kB
+Cached:          3527472 kB
+SwapCached:            0 kB
+Active:         46476016 kB
+Inactive:        1450888 kB
+Active(anon):   44308628 kB
+Inactive(anon):    22820 kB
+Active(file):    2167388 kB
+Inactive(file):  1428068 kB
+Unevictable:          32 kB
+Mlocked:              32 kB
+SwapTotal:             0 kB
+SwapFree:              0 kB
+Dirty:                52 kB
+Writeback:             0 kB
+AnonPages:      44302876 kB
+Mapped:           384236 kB
+Shmem:             28796 kB
+KReclaimable:     115336 kB
+Slab:             308748 kB
+SReclaimable:     115336 kB
+SUnreclaim:       193412 kB
+KernelStack:        9408 kB
+PageTables:        97604 kB
+NFS_Unstable:          0 kB
+Bounce:                0 kB
+WritebackTmp:          0 kB
+CommitLimit:    24563504 kB
+Committed_AS:   50505192 kB
+VmallocTotal:   34359738367 kB
+VmallocUsed:           0 kB
+VmallocChunk:          0 kB
+Percpu:             9856 kB
+HardwareCorrupted:     0 kB
+AnonHugePages:         0 kB
+ShmemHugePages:        0 kB
+ShmemPmdMapped:        0 kB
+CmaTotal:              0 kB
+CmaFree:               0 kB
+HugePages_Total:       0
+HugePages_Free:        0
+HugePages_Rsvd:        0
+HugePages_Surp:        0
+Hugepagesize:       2048 kB
+Hugetlb:               0 kB
+DirectMap4k:      756616 kB
+DirectMap2M:    28274688 kB
+DirectMap1G:    20971520 kB
+
+container (cgroup) information:
+container_type: cgroupv1
+cpu_cpuset_cpus: 0-11
+cpu_memory_nodes: 0
+active_processor_count: 12
+cpu_quota: -1
+cpu_period: 100000
+cpu_shares: -1
+memory_limit_in_bytes: -1
+memory_and_swap_limit_in_bytes: -1
+memory_soft_limit_in_bytes: -1
+memory_usage_in_bytes: 46622113792
+memory_max_usage_in_bytes: 47013699584
+
+
+CPU:total 12 (initial active 12) (6 cores per cpu, 2 threads per core) family 6 model 85 stepping 4, cmov, cx8, fxsr, mmx, sse, sse2, sse3, ssse3, sse4.1, sse4.2, popcnt, avx, avx2, aes, clmul, erms, rtm, 3dnowpref, lzcnt, ht, tsc, tscinvbit, bmi1, bmi2, adx
+
+/proc/cpuinfo:
+processor	: 0
+vendor_id	: GenuineIntel
+cpu family	: 6
+model		: 85
+model name	: Intel(R) Core(TM) i7-7800X CPU @ 3.50GHz
+stepping	: 4
+microcode	: 0x200005e
+cpu MHz		: 3450.209
+cache size	: 8448 KB
+physical id	: 0
+siblings	: 12
+core id		: 0
+cpu cores	: 6
+apicid		: 0
+initial apicid	: 0
+fpu		: yes
+fpu_exception	: yes
+cpuid level	: 22
+wp		: yes
+flags		: fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush dts acpi mmx fxsr sse sse2 ss ht tm pbe syscall nx pdpe1gb rdtscp lm constant_tsc art arch_perfmon pebs bts rep_good nopl xtopology nonstop_tsc cpuid aperfmperf pni pclmulqdq dtes64 monitor ds_cpl vmx est tm2 ssse3 sdbg fma cx16 xtpr pdcm pcid dca sse4_1 sse4_2 x2apic movbe popcnt tsc_deadline_timer aes xsave avx f16c rdrand lahf_lm abm 3dnowprefetch cpuid_fault cat_l3 cdp_l3 invpcid_single pti ssbd mba ibrs ibpb stibp tpr_shadow vnmi flexpriority ept vpid ept_ad fsgsbase tsc_adjust bmi1 hle avx2 smep bmi2 erms invpcid rtm cqm mpx rdt_a avx512f avx512dq rdseed adx smap clflushopt clwb intel_pt avx512cd avx512bw avx512vl xsaveopt xsavec xgetbv1 xsaves cqm_llc cqm_occup_llc cqm_mbm_total cqm_mbm_local dtherm ida arat pln pts hwp hwp_act_window hwp_pkg_req md_clear flush_l1d
+bugs		: cpu_meltdown spectre_v1 spectre_v2 spec_store_bypass l1tf mds
+bogomips	: 7000.00
+clflush size	: 64
+cache_alignment	: 64
+address sizes	: 46 bits physical, 48 bits virtual
+power management:
+
+processor	: 1
+vendor_id	: GenuineIntel
+cpu family	: 6
+model		: 85
+model name	: Intel(R) Core(TM) i7-7800X CPU @ 3.50GHz
+stepping	: 4
+microcode	: 0x200005e
+cpu MHz		: 3872.067
+cache size	: 8448 KB
+physical id	: 0
+siblings	: 12
+core id		: 1
+cpu cores	: 6
+apicid		: 2
+initial apicid	: 2
+fpu		: yes
+fpu_exception	: yes
+cpuid level	: 22
+wp		: yes
+flags		: fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush dts acpi mmx fxsr sse sse2 ss ht tm pbe syscall nx pdpe1gb rdtscp lm constant_tsc art arch_perfmon pebs bts rep_good nopl xtopology nonstop_tsc cpuid aperfmperf pni pclmulqdq dtes64 monitor ds_cpl vmx est tm2 ssse3 sdbg fma cx16 xtpr pdcm pcid dca sse4_1 sse4_2 x2apic movbe popcnt tsc_deadline_timer aes xsave avx f16c rdrand lahf_lm abm 3dnowprefetch cpuid_fault cat_l3 cdp_l3 invpcid_single pti ssbd mba ibrs ibpb stibp tpr_shadow vnmi flexpriority ept vpid ept_ad fsgsbase tsc_adjust bmi1 hle avx2 smep bmi2 erms invpcid rtm cqm mpx rdt_a avx512f avx512dq rdseed adx smap clflushopt clwb intel_pt avx512cd avx512bw avx512vl xsaveopt xsavec xgetbv1 xsaves cqm_llc cqm_occup_llc cqm_mbm_total cqm_mbm_local dtherm ida arat pln pts hwp hwp_act_window hwp_pkg_req md_clear flush_l1d
+bugs		: cpu_meltdown spectre_v1 spectre_v2 spec_store_bypass l1tf mds
+bogomips	: 7000.00
+clflush size	: 64
+cache_alignment	: 64
+address sizes	: 46 bits physical, 48 bits virtual
+power management:
+
+processor	: 2
+vendor_id	: GenuineIntel
+cpu family	: 6
+model		: 85
+model name	: Intel(R) Core(TM) i7-7800X CPU @ 3.50GHz
+stepping	: 4
+microcode	: 0x200005e
+cpu MHz		: 3604.322
+cache size	: 8448 KB
+physical id	: 0
+siblings	: 12
+core id		: 2
+cpu cores	: 6
+apicid		: 4
+initial apicid	: 4
+fpu		: yes
+fpu_exception	: yes
+cpuid level	: 22
+wp		: yes
+flags		: fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush dts acpi mmx fxsr sse sse2 ss ht tm pbe syscall nx pdpe1gb rdtscp lm constant_tsc art arch_perfmon pebs bts rep_good nopl xtopology nonstop_tsc cpuid aperfmperf pni pclmulqdq dtes64 monitor ds_cpl vmx est tm2 ssse3 sdbg fma cx16 xtpr pdcm pcid dca sse4_1 sse4_2 x2apic movbe popcnt tsc_deadline_timer aes xsave avx f16c rdrand lahf_lm abm 3dnowprefetch cpuid_fault cat_l3 cdp_l3 invpcid_single pti ssbd mba ibrs ibpb stibp tpr_shadow vnmi flexpriority ept vpid ept_ad fsgsbase tsc_adjust bmi1 hle avx2 smep bmi2 erms invpcid rtm cqm mpx rdt_a avx512f avx512dq rdseed adx smap clflushopt clwb intel_pt avx512cd avx512bw avx512vl xsaveopt xsavec xgetbv1 xsaves cqm_llc cqm_occup_llc cqm_mbm_total cqm_mbm_local dtherm ida arat pln pts hwp hwp_act_window hwp_pkg_req md_clear flush_l1d
+bugs		: cpu_meltdown spectre_v1 spectre_v2 spec_store_bypass l1tf mds
+bogomips	: 7000.00
+clflush size	: 64
+cache_alignment	: 64
+address sizes	: 46 bits physical, 48 bits virtual
+power management:
+
+processor	: 3
+vendor_id	: GenuineIntel
+cpu family	: 6
+model		: 85
+model name	: Intel(R) Core(TM) i7-7800X CPU @ 3.50GHz
+stepping	: 4
+microcode	: 0x200005e
+cpu MHz		: 3996.985
+cache size	: 8448 KB
+physical id	: 0
+siblings	: 12
+core id		: 3
+cpu cores	: 6
+apicid		: 6
+initial apicid	: 6
+fpu		: yes
+fpu_exception	: yes
+cpuid level	: 22
+wp		: yes
+flags		: fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush dts acpi mmx fxsr sse sse2 ss ht tm pbe syscall nx pdpe1gb rdtscp lm constant_tsc art arch_perfmon pebs bts rep_good nopl xtopology nonstop_tsc cpuid aperfmperf pni pclmulqdq dtes64 monitor ds_cpl vmx est tm2 ssse3 sdbg fma cx16 xtpr pdcm pcid dca sse4_1 sse4_2 x2apic movbe popcnt tsc_deadline_timer aes xsave avx f16c rdrand lahf_lm abm 3dnowprefetch cpuid_fault cat_l3 cdp_l3 invpcid_single pti ssbd mba ibrs ibpb stibp tpr_shadow vnmi flexpriority ept vpid ept_ad fsgsbase tsc_adjust bmi1 hle avx2 smep bmi2 erms invpcid rtm cqm mpx rdt_a avx512f avx512dq rdseed adx smap clflushopt clwb intel_pt avx512cd avx512bw avx512vl xsaveopt xsavec xgetbv1 xsaves cqm_llc cqm_occup_llc cqm_mbm_total cqm_mbm_local dtherm ida arat pln pts hwp hwp_act_window hwp_pkg_req md_clear flush_l1d
+bugs		: cpu_meltdown spectre_v1 spectre_v2 spec_store_bypass l1tf mds
+bogomips	: 7000.00
+clflush size	: 64
+cache_alignment	: 64
+address sizes	: 46 bits physical, 48 bits virtual
+power management:
+
+processor	: 4
+vendor_id	: GenuineIntel
+cpu family	: 6
+model		: 85
+model name	: Intel(R) Core(TM) i7-7800X CPU @ 3.50GHz
+stepping	: 4
+microcode	: 0x200005e
+cpu MHz		: 3506.063
+cache size	: 8448 KB
+physical id	: 0
+siblings	: 12
+core id		: 4
+cpu cores	: 6
+apicid		: 8
+initial apicid	: 8
+fpu		: yes
+fpu_exception	: yes
+cpuid level	: 22
+wp		: yes
+flags		: fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush dts acpi mmx fxsr sse sse2 ss ht tm pbe syscall nx pdpe1gb rdtscp lm constant_tsc art arch_perfmon pebs bts rep_good nopl xtopology nonstop_tsc cpuid aperfmperf pni pclmulqdq dtes64 monitor ds_cpl vmx est tm2 ssse3 sdbg fma cx16 xtpr pdcm pcid dca sse4_1 sse4_2 x2apic movbe popcnt tsc_deadline_timer aes xsave avx f16c rdrand lahf_lm abm 3dnowprefetch cpuid_fault cat_l3 cdp_l3 invpcid_single pti ssbd mba ibrs ibpb stibp tpr_shadow vnmi flexpriority ept vpid ept_ad fsgsbase tsc_adjust bmi1 hle avx2 smep bmi2 erms invpcid rtm cqm mpx rdt_a avx512f avx512dq rdseed adx smap clflushopt clwb intel_pt avx512cd avx512bw avx512vl xsaveopt xsavec xgetbv1 xsaves cqm_llc cqm_occup_llc cqm_mbm_total cqm_mbm_local dtherm ida arat pln pts hwp hwp_act_window hwp_pkg_req md_clear flush_l1d
+bugs		: cpu_meltdown spectre_v1 spectre_v2 spec_store_bypass l1tf mds
+bogomips	: 7000.00
+clflush size	: 64
+cache_alignment	: 64
+address sizes	: 46 bits physical, 48 bits virtual
+power management:
+
+processor	: 5
+vendor_id	: GenuineIntel
+cpu family	: 6
+model		: 85
+model name	: Intel(R) Core(TM) i7-7800X CPU @ 3.50GHz
+stepping	: 4
+microcode	: 0x200005e
+cpu MHz		: 3999.966
+cache size	: 8448 KB
+physical id	: 0
+siblings	: 12
+core id		: 5
+cpu cores	: 6
+apicid		: 10
+initial apicid	: 10
+fpu		: yes
+fpu_exception	: yes
+cpuid level	: 22
+wp		: yes
+flags		: fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush dts acpi mmx fxsr sse sse2 ss ht tm pbe syscall nx pdpe1gb rdtscp lm constant_tsc art arch_perfmon pebs bts rep_good nopl xtopology nonstop_tsc cpuid aperfmperf pni pclmulqdq dtes64 monitor ds_cpl vmx est tm2 ssse3 sdbg fma cx16 xtpr pdcm pcid dca sse4_1 sse4_2 x2apic movbe popcnt tsc_deadline_timer aes xsave avx f16c rdrand lahf_lm abm 3dnowprefetch cpuid_fault cat_l3 cdp_l3 invpcid_single pti ssbd mba ibrs ibpb stibp tpr_shadow vnmi flexpriority ept vpid ept_ad fsgsbase tsc_adjust bmi1 hle avx2 smep bmi2 erms invpcid rtm cqm mpx rdt_a avx512f avx512dq rdseed adx smap clflushopt clwb intel_pt avx512cd avx512bw avx512vl xsaveopt xsavec xgetbv1 xsaves cqm_llc cqm_occup_llc cqm_mbm_total cqm_mbm_local dtherm ida arat pln pts hwp hwp_act_window hwp_pkg_req md_clear flush_l1d
+bugs		: cpu_meltdown spectre_v1 spectre_v2 spec_store_bypass l1tf mds
+bogomips	: 7000.00
+clflush size	: 64
+cache_alignment	: 64
+address sizes	: 46 bits physical, 48 bits virtual
+power management:
+
+processor	: 6
+vendor_id	: GenuineIntel
+cpu family	: 6
+model		: 85
+model name	: Intel(R) Core(TM) i7-7800X CPU @ 3.50GHz
+stepping	: 4
+microcode	: 0x200005e
+cpu MHz		: 2121.911
+cache size	: 8448 KB
+physical id	: 0
+siblings	: 12
+core id		: 0
+cpu cores	: 6
+apicid		: 1
+initial apicid	: 1
+fpu		: yes
+fpu_exception	: yes
+cpuid level	: 22
+wp		: yes
+flags		: fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush dts acpi mmx fxsr sse sse2 ss ht tm pbe syscall nx pdpe1gb rdtscp lm constant_tsc art arch_perfmon pebs bts rep_good nopl xtopology nonstop_tsc cpuid aperfmperf pni pclmulqdq dtes64 monitor ds_cpl vmx est tm2 ssse3 sdbg fma cx16 xtpr pdcm pcid dca sse4_1 sse4_2 x2apic movbe popcnt tsc_deadline_timer aes xsave avx f16c rdrand lahf_lm abm 3dnowprefetch cpuid_fault cat_l3 cdp_l3 invpcid_single pti ssbd mba ibrs ibpb stibp tpr_shadow vnmi flexpriority ept vpid ept_ad fsgsbase tsc_adjust bmi1 hle avx2 smep bmi2 erms invpcid rtm cqm mpx rdt_a avx512f avx512dq rdseed adx smap clflushopt clwb intel_pt avx512cd avx512bw avx512vl xsaveopt xsavec xgetbv1 xsaves cqm_llc cqm_occup_llc cqm_mbm_total cqm_mbm_local dtherm ida arat pln pts hwp hwp_act_window hwp_pkg_req md_clear flush_l1d
+bugs		: cpu_meltdown spectre_v1 spectre_v2 spec_store_bypass l1tf mds
+bogomips	: 7000.00
+clflush size	: 64
+cache_alignment	: 64
+address sizes	: 46 bits physical, 48 bits virtual
+power management:
+
+processor	: 7
+vendor_id	: GenuineIntel
+cpu family	: 6
+model		: 85
+model name	: Intel(R) Core(TM) i7-7800X CPU @ 3.50GHz
+stepping	: 4
+microcode	: 0x200005e
+cpu MHz		: 3999.976
+cache size	: 8448 KB
+physical id	: 0
+siblings	: 12
+core id		: 1
+cpu cores	: 6
+apicid		: 3
+initial apicid	: 3
+fpu		: yes
+fpu_exception	: yes
+cpuid level	: 22
+wp		: yes
+flags		: fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush dts acpi mmx fxsr sse sse2 ss ht tm pbe syscall nx pdpe1gb rdtscp lm constant_tsc art arch_perfmon pebs bts rep_good nopl xtopology nonstop_tsc cpuid aperfmperf pni pclmulqdq dtes64 monitor ds_cpl vmx est tm2 ssse3 sdbg fma cx16 xtpr pdcm pcid dca sse4_1 sse4_2 x2apic movbe popcnt tsc_deadline_timer aes xsave avx f16c rdrand lahf_lm abm 3dnowprefetch cpuid_fault cat_l3 cdp_l3 invpcid_single pti ssbd mba ibrs ibpb stibp tpr_shadow vnmi flexpriority ept vpid ept_ad fsgsbase tsc_adjust bmi1 hle avx2 smep bmi2 erms invpcid rtm cqm mpx rdt_a avx512f avx512dq rdseed adx smap clflushopt clwb intel_pt avx512cd avx512bw avx512vl xsaveopt xsavec xgetbv1 xsaves cqm_llc cqm_occup_llc cqm_mbm_total cqm_mbm_local dtherm ida arat pln pts hwp hwp_act_window hwp_pkg_req md_clear flush_l1d
+bugs		: cpu_meltdown spectre_v1 spectre_v2 spec_store_bypass l1tf mds
+bogomips	: 7000.00
+clflush size	: 64
+cache_alignment	: 64
+address sizes	: 46 bits physical, 48 bits virtual
+power management:
+
+processor	: 8
+vendor_id	: GenuineIntel
+cpu family	: 6
+model		: 85
+model name	: Intel(R) Core(TM) i7-7800X CPU @ 3.50GHz
+stepping	: 4
+microcode	: 0x200005e
+cpu MHz		: 3717.781
+cache size	: 8448 KB
+physical id	: 0
+siblings	: 12
+core id		: 2
+cpu cores	: 6
+apicid		: 5
+initial apicid	: 5
+fpu		: yes
+fpu_exception	: yes
+cpuid level	: 22
+wp		: yes
+flags		: fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush dts acpi mmx fxsr sse sse2 ss ht tm pbe syscall nx pdpe1gb rdtscp lm constant_tsc art arch_perfmon pebs bts rep_good nopl xtopology nonstop_tsc cpuid aperfmperf pni pclmulqdq dtes64 monitor ds_cpl vmx est tm2 ssse3 sdbg fma cx16 xtpr pdcm pcid dca sse4_1 sse4_2 x2apic movbe popcnt tsc_deadline_timer aes xsave avx f16c rdrand lahf_lm abm 3dnowprefetch cpuid_fault cat_l3 cdp_l3 invpcid_single pti ssbd mba ibrs ibpb stibp tpr_shadow vnmi flexpriority ept vpid ept_ad fsgsbase tsc_adjust bmi1 hle avx2 smep bmi2 erms invpcid rtm cqm mpx rdt_a avx512f avx512dq rdseed adx smap clflushopt clwb intel_pt avx512cd avx512bw avx512vl xsaveopt xsavec xgetbv1 xsaves cqm_llc cqm_occup_llc cqm_mbm_total cqm_mbm_local dtherm ida arat pln pts hwp hwp_act_window hwp_pkg_req md_clear flush_l1d
+bugs		: cpu_meltdown spectre_v1 spectre_v2 spec_store_bypass l1tf mds
+bogomips	: 7000.00
+clflush size	: 64
+cache_alignment	: 64
+address sizes	: 46 bits physical, 48 bits virtual
+power management:
+
+processor	: 9
+vendor_id	: GenuineIntel
+cpu family	: 6
+model		: 85
+model name	: Intel(R) Core(TM) i7-7800X CPU @ 3.50GHz
+stepping	: 4
+microcode	: 0x200005e
+cpu MHz		: 3999.988
+cache size	: 8448 KB
+physical id	: 0
+siblings	: 12
+core id		: 3
+cpu cores	: 6
+apicid		: 7
+initial apicid	: 7
+fpu		: yes
+fpu_exception	: yes
+cpuid level	: 22
+wp		: yes
+flags		: fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush dts acpi mmx fxsr sse sse2 ss ht tm pbe syscall nx pdpe1gb rdtscp lm constant_tsc art arch_perfmon pebs bts rep_good nopl xtopology nonstop_tsc cpuid aperfmperf pni pclmulqdq dtes64 monitor ds_cpl vmx est tm2 ssse3 sdbg fma cx16 xtpr pdcm pcid dca sse4_1 sse4_2 x2apic movbe popcnt tsc_deadline_timer aes xsave avx f16c rdrand lahf_lm abm 3dnowprefetch cpuid_fault cat_l3 cdp_l3 invpcid_single pti ssbd mba ibrs ibpb stibp tpr_shadow vnmi flexpriority ept vpid ept_ad fsgsbase tsc_adjust bmi1 hle avx2 smep bmi2 erms invpcid rtm cqm mpx rdt_a avx512f avx512dq rdseed adx smap clflushopt clwb intel_pt avx512cd avx512bw avx512vl xsaveopt xsavec xgetbv1 xsaves cqm_llc cqm_occup_llc cqm_mbm_total cqm_mbm_local dtherm ida arat pln pts hwp hwp_act_window hwp_pkg_req md_clear flush_l1d
+bugs		: cpu_meltdown spectre_v1 spectre_v2 spec_store_bypass l1tf mds
+bogomips	: 7000.00
+clflush size	: 64
+cache_alignment	: 64
+address sizes	: 46 bits physical, 48 bits virtual
+power management:
+
+processor	: 10
+vendor_id	: GenuineIntel
+cpu family	: 6
+model		: 85
+model name	: Intel(R) Core(TM) i7-7800X CPU @ 3.50GHz
+stepping	: 4
+microcode	: 0x200005e
+cpu MHz		: 3500.729
+cache size	: 8448 KB
+physical id	: 0
+siblings	: 12
+core id		: 4
+cpu cores	: 6
+apicid		: 9
+initial apicid	: 9
+fpu		: yes
+fpu_exception	: yes
+cpuid level	: 22
+wp		: yes
+flags		: fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush dts acpi mmx fxsr sse sse2 ss ht tm pbe syscall nx pdpe1gb rdtscp lm constant_tsc art arch_perfmon pebs bts rep_good nopl xtopology nonstop_tsc cpuid aperfmperf pni pclmulqdq dtes64 monitor ds_cpl vmx est tm2 ssse3 sdbg fma cx16 xtpr pdcm pcid dca sse4_1 sse4_2 x2apic movbe popcnt tsc_deadline_timer aes xsave avx f16c rdrand lahf_lm abm 3dnowprefetch cpuid_fault cat_l3 cdp_l3 invpcid_single pti ssbd mba ibrs ibpb stibp tpr_shadow vnmi flexpriority ept vpid ept_ad fsgsbase tsc_adjust bmi1 hle avx2 smep bmi2 erms invpcid rtm cqm mpx rdt_a avx512f avx512dq rdseed adx smap clflushopt clwb intel_pt avx512cd avx512bw avx512vl xsaveopt xsavec xgetbv1 xsaves cqm_llc cqm_occup_llc cqm_mbm_total cqm_mbm_local dtherm ida arat pln pts hwp hwp_act_window hwp_pkg_req md_clear flush_l1d
+bugs		: cpu_meltdown spectre_v1 spectre_v2 spec_store_bypass l1tf mds
+bogomips	: 7000.00
+clflush size	: 64
+cache_alignment	: 64
+address sizes	: 46 bits physical, 48 bits virtual
+power management:
+
+processor	: 11
+vendor_id	: GenuineIntel
+cpu family	: 6
+model		: 85
+model name	: Intel(R) Core(TM) i7-7800X CPU @ 3.50GHz
+stepping	: 4
+microcode	: 0x200005e
+cpu MHz		: 4000.005
+cache size	: 8448 KB
+physical id	: 0
+siblings	: 12
+core id		: 5
+cpu cores	: 6
+apicid		: 11
+initial apicid	: 11
+fpu		: yes
+fpu_exception	: yes
+cpuid level	: 22
+wp		: yes
+flags		: fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush dts acpi mmx fxsr sse sse2 ss ht tm pbe syscall nx pdpe1gb rdtscp lm constant_tsc art arch_perfmon pebs bts rep_good nopl xtopology nonstop_tsc cpuid aperfmperf pni pclmulqdq dtes64 monitor ds_cpl vmx est tm2 ssse3 sdbg fma cx16 xtpr pdcm pcid dca sse4_1 sse4_2 x2apic movbe popcnt tsc_deadline_timer aes xsave avx f16c rdrand lahf_lm abm 3dnowprefetch cpuid_fault cat_l3 cdp_l3 invpcid_single pti ssbd mba ibrs ibpb stibp tpr_shadow vnmi flexpriority ept vpid ept_ad fsgsbase tsc_adjust bmi1 hle avx2 smep bmi2 erms invpcid rtm cqm mpx rdt_a avx512f avx512dq rdseed adx smap clflushopt clwb intel_pt avx512cd avx512bw avx512vl xsaveopt xsavec xgetbv1 xsaves cqm_llc cqm_occup_llc cqm_mbm_total cqm_mbm_local dtherm ida arat pln pts hwp hwp_act_window hwp_pkg_req md_clear flush_l1d
+bugs		: cpu_meltdown spectre_v1 spectre_v2 spec_store_bypass l1tf mds
+bogomips	: 7000.00
+clflush size	: 64
+cache_alignment	: 64
+address sizes	: 46 bits physical, 48 bits virtual
+power management:
+
+
+
+Memory: 4k page, physical 49127008k(393356k free), swap 0k(0k free)
+
+vm_info: Java HotSpot(TM) 64-Bit Server VM (25.211-b12) for linux-amd64 JRE (1.8.0_211-b12), built on Apr  1 2019 20:39:34 by "java_re" with gcc 7.3.0
+
+time: Sun Jul 28 18:41:08 2019
+timezone: CEST
+elapsed time: 2901 seconds (0d 0h 48m 21s)
+
