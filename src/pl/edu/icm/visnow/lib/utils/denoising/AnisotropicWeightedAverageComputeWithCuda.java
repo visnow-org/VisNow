@@ -76,13 +76,101 @@ import pl.edu.icm.visnow.system.main.VisNow;
 public class AnisotropicWeightedAverageComputeWithCuda extends AbstractAnisotropicWeightedAverageCompute
 {
     private static final Logger LOGGER = Logger.getLogger(AnisotropicDenoiser.class);
-
     private int[] dims;
     private int radius;
     private float slope, slope1;
     private int iterations;
-
     private ProgressAgent progressAgent;
+    private long freeMem;
+    private int  major, minor;
+    private CUfunction function;
+    public AnisotropicWeightedAverageComputeWithCuda()
+    {
+        // Enable exceptions and omit all subsequent error checks.
+        JCudaDriver.setExceptionsEnabled(true);
+
+        // Initialize the driver and create a context for the first device.
+        cuInit(0);
+
+        int deviceOrdinal = VisNow.getCudaDevice();
+
+        CUdevice device = new CUdevice();
+        cuDeviceGet(device, deviceOrdinal);
+        CUcontext context = new CUcontext();
+        cuCtxCreate(context, 0, device);
+
+        // Obtain the device name
+        byte deviceNameRaw[] = new byte[1024];
+        cuDeviceGetName(deviceNameRaw, deviceNameRaw.length, device);
+        String deviceName = createString(deviceNameRaw);
+
+        LOGGER.info("Using device " + deviceOrdinal + " (" + deviceName + ")...");
+
+        // Load the PTX file
+        // First: obtain the Compute Capability (determine type of computing kernel)
+        int majorArray[] = {0};
+        int minorArray[] = {0};
+        cuDeviceComputeCapability(majorArray, minorArray, device);
+        major = majorArray[0];
+        minor = minorArray[0];
+        LOGGER.info("Detected Compute Capability " + major + "." + minor + "...");
+
+        long[] free  = {0};
+        long[] total = {0};
+        JCuda.cudaMemGetInfo(free, total);
+        if (free[0] == 0)
+            try {
+                Process pr = Runtime.getRuntime().exec("glxinfo -B");
+                BufferedReader out = new BufferedReader(new InputStreamReader(pr.getInputStream()));
+                String line;
+                while ((line = out.readLine()) != null) 
+                    if (line.trim().startsWith("Currently")) {
+                        String[] tokens = line.trim().split(" ");
+                        for (String token : tokens) 
+                            try {
+                                freeMem = (long) Integer.parseInt(token) * 1024 * 1024;
+                            } catch (NumberFormatException e) {
+                            }
+                        break;
+                    }
+                pr.waitFor();
+                out.close();
+            } catch (IOException | InterruptedException e) {
+            }
+        else
+            freeMem = free[0];
+        String separator = File.separator;
+        String ptxFileName = (major == 3 && minor == 5) ? 
+                             "AnisotropicWeightedAverageCudaKernelsKepler" : 
+                             "AnisotropicWeightedAverageCudaKernels";
+        if (major == 3 && minor == 5)
+            LOGGER.info("Using kernel optimized for Kepler microarchitecture (SM 3.5).");
+        if (VisNow.get().isDevelopment())
+            ptxFileName = VisNow.get().getOperatingFolder() + separator + 
+                          "dist" + separator + "lib" + separator + 
+                          "native" + separator + "cuda" + separator + 
+                          "ptxas" + separator + ptxFileName + 
+                          System.getProperty("sun.arch.data.model") + ".ptx";
+        else
+            ptxFileName = VisNow.get().getOperatingFolder() + separator + "lib" + separator + 
+                          "native" + separator + "cuda" + separator + 
+                          "ptxas" + separator + ptxFileName + 
+                          System.getProperty("sun.arch.data.model") + ".ptx";
+
+        File ptxFile = new File(ptxFileName);
+        if (!ptxFile.exists()) {
+            LOGGER.error("CUDA kernel file (PTX assembler): " + 
+                                  ptxFileName + "not found! Check your installation.");
+        }
+
+        CUmodule module = new CUmodule();
+        cuModuleLoad(module, ptxFileName);
+
+        // Obtain a function pointer to the "add" function (name of kernel).
+        CUfunction function = new CUfunction();
+        cuModuleGetFunction(function, module, "denoise3DChunks");
+
+    }
 
     @Override
     public synchronized RegularField compute(RegularField inField, RegularField anisotropyField, AnisotropicDenoisingParams params)
@@ -217,8 +305,9 @@ public class AnisotropicWeightedAverageComputeWithCuda extends AbstractAnisotrop
     private RegularField computeMultipleKernel(RegularField inField, RegularField anisotropyField, 
                                                AnisotropicDenoisingParams params) throws IOException, RuntimeException
     {
-        if (inField == null)
+        if (function == null || inField == null)
             return null;
+        
         float[] h_data, h_anisotropy, h_output;
 
         iterations = params.getIterations();
@@ -231,96 +320,14 @@ public class AnisotropicWeightedAverageComputeWithCuda extends AbstractAnisotrop
         for (int i = 0; i < dims.length; i++) {
             outNdata *= dims[i];
         }
-        // Enable exceptions and omit all subsequent error checks.
-        JCudaDriver.setExceptionsEnabled(true);
-
-        // Initialize the driver and create a context for the first device.
-        cuInit(0);
-
-        int deviceOrdinal = VisNow.getCudaDevice();
-
-        CUdevice device = new CUdevice();
-        cuDeviceGet(device, deviceOrdinal);
-        CUcontext context = new CUcontext();
-        cuCtxCreate(context, 0, device);
-
-        // Obtain the device name
-        byte deviceNameRaw[] = new byte[1024];
-        cuDeviceGetName(deviceNameRaw, deviceNameRaw.length, device);
-        String deviceName = createString(deviceNameRaw);
-
-        LOGGER.info("Using device " + deviceOrdinal + " (" + deviceName + ")...");
-
-        // Load the PTX file
-        // First: obtain the Compute Capability (determine type of computing kernel)
-        int majorArray[] = {0};
-        int minorArray[] = {0};
-        cuDeviceComputeCapability(majorArray, minorArray, device);
-        int major = majorArray[0];
-        int minor = minorArray[0];
-        LOGGER.info("Detected Compute Capability " + major + "." + minor + "...");
-
-        long[] free  = {0};
-        long[] total = {0};
-        JCuda.cudaMemGetInfo(free, total);
-        if (free[0] == 0)
-            try {
-                Process pr = Runtime.getRuntime().exec("glxinfo -B");
-                BufferedReader out = new BufferedReader(new InputStreamReader(pr.getInputStream()));
-                String line;
-                while ((line = out.readLine()) != null) 
-                    if (line.trim().startsWith("Currently")) {
-                        String[] tokens = line.trim().split(" ");
-                        for (String token : tokens) 
-                            try {
-                                free[0] = (long) Integer.parseInt(token) * 1024 * 1024;
-                            } catch (NumberFormatException e) {
-                            }
-                        break;
-                    }
-                pr.waitFor();
-                out.close();
-            } catch (IOException | InterruptedException e) {
-            }
-        long maxSize  = free[0] / 15; //25% safety margin added;
+        long maxSize  = freeMem / 15; //25% safety margin added;
         int partWidth = dims[2];
         int nParts = 1;
         if (outNdata > maxSize) {    // insufficient memory to process whole field
             partWidth = (int)(maxSize / (dims[0] * dims[1])) + 2 * radius;
             nParts = (dims[2] + partWidth - 1) / partWidth; 
         }                            // field will be sliced to nParts z-slices
-        LOGGER.info("available memory " + free[0] + "B, max block size " + maxSize + " nodes, block height " + partWidth);
-
-        String separator = File.separator;
-        String ptxFileName = (major == 3 && minor == 5) ? 
-                             "AnisotropicWeightedAverageCudaKernelsKepler" : 
-                             "AnisotropicWeightedAverageCudaKernels";
-        if (major == 3 && minor == 5)
-            LOGGER.info("Using kernel optimized for Kepler microarchitecture (SM 3.5).");
-        if (VisNow.get().isDevelopment())
-            ptxFileName = VisNow.get().getOperatingFolder() + separator + 
-                          "dist" + separator + "lib" + separator + 
-                          "native" + separator + "cuda" + separator + 
-                          "ptxas" + separator + ptxFileName + 
-                          System.getProperty("sun.arch.data.model") + ".ptx";
-        else
-            ptxFileName = VisNow.get().getOperatingFolder() + separator + "lib" + separator + 
-                          "native" + separator + "cuda" + separator + 
-                          "ptxas" + separator + ptxFileName + 
-                          System.getProperty("sun.arch.data.model") + ".ptx";
-
-        File ptxFile = new File(ptxFileName);
-        if (!ptxFile.exists()) {
-            throw new IOException("CUDA kernel file (PTX assembler): " + 
-                                  ptxFileName + "not found! Check your installation.");
-        }
-
-        CUmodule module = new CUmodule();
-        cuModuleLoad(module, ptxFileName);
-
-        // Obtain a function pointer to the "add" function (name of kernel).
-        CUfunction function = new CUfunction();
-        cuModuleGetFunction(function, module, "denoise3DChunks");
+        LOGGER.info("available memory " + freeMem + "B, max block size " + maxSize + " nodes, block height " + partWidth);
 
         RegularField outField = new RegularField(dims);
         outField.setAffine(inField.getAffine().clone());

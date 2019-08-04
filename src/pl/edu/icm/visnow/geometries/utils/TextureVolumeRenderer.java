@@ -838,6 +838,7 @@ public final class TextureVolumeRenderer extends OpenBranchGroup
 
     public void updateTextureTransparency()
     {
+        System.out.println("texture dims "+nn0+" "+nn1+" "+nn2);    
         checkTexImages();
         ConcurrencyUtils.setNumberOfThreads(nThreads);
         Future<?>[] futures = new Future<?>[nThreads];
