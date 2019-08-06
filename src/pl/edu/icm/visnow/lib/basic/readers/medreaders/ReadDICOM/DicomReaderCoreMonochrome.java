@@ -77,7 +77,7 @@ public class DicomReaderCoreMonochrome extends DicomReaderCore
 
         AttributeList atl;
         Attribute att;
-        int samplesPerPixel, width, height, depth, bitsAllocated, bitsStored;
+        int samplesPerPixel, width, height, depth, bitsAllocated, bitsStored, pixelRepresentation;
         String photometricInterpretation = null;
 
         atl = entries.get(0).getHeader();
@@ -145,6 +145,12 @@ public class DicomReaderCoreMonochrome extends DicomReaderCore
         }
         bitsStored = att.getSingleIntegerValueOrDefault(8);        
         
+        pixelRepresentation = 0;
+        att = atl.get(TagFromName.PixelRepresentation);
+        if (att != null) {
+            pixelRepresentation = att.getSingleIntegerValueOrDefault(0);
+        }
+
         att = atl.get(TagFromName.PatientName);
         if (att != null) {
             patientName = att.getSingleStringValueOrDefault("dicom_data");
@@ -336,7 +342,7 @@ public class DicomReaderCoreMonochrome extends DicomReaderCore
                     DataArray[] out = new DataArray[1];
                     out[0] = DataArray.create(bData, 1, patientName);
                     return out;
-                } else if (bitsAllocated == 16 && bitsStored < 16) {
+                } else if ((bitsAllocated == 16 && bitsStored < 16) || (bitsAllocated == 16 && bitsStored == 16 && pixelRepresentation == 1)) {
                     ShortLargeArray sData = new ShortLargeArray(nData);
                     int bgValueGlobal = 0;
 
@@ -478,8 +484,9 @@ public class DicomReaderCoreMonochrome extends DicomReaderCore
                     DataArray[] out = new DataArray[1];
                     out[0] = DataArray.create(sData, 1, patientName);
                     return out;
-                } else if (bitsAllocated == 16 && bitsStored == 16) {
-                    //we do not support unsigned short so this is specific case to read shorts as int
+                } else if (bitsAllocated == 16 && bitsStored == 16 && pixelRepresentation == 0) {
+                    //this is a specific case of unsigned 16-bit shorts
+                    //we do not support unsigned short so need to upgrade to int
                     IntLargeArray iData = new IntLargeArray(nData);
                     int bgValueGlobal = 0;
 
@@ -764,7 +771,7 @@ public class DicomReaderCoreMonochrome extends DicomReaderCore
                     out[0] = DataArray.create(iData, 1, patientName);
                     return out;
                 } else {
-                    System.err.println("DICOM reader: ERROR: cannot read data of >=32 bits allocated - not supported!");                    
+                    System.err.println("DICOM reader: ERROR: cannot read data of >=32 bits stored - not supported!");                    
                 }
             case ReadDICOMShared.READ_AS_BYTES:
             case ReadDICOMShared.READ_AS_WINDOW:
@@ -877,7 +884,7 @@ public class DicomReaderCoreMonochrome extends DicomReaderCore
 
         AttributeList atl;
         Attribute att;
-        int samplesPerPixel, width, height, nFrames, bitsAllocated, bitsStored;
+        int samplesPerPixel, width, height, nFrames, bitsAllocated, bitsStored, pixelRepresentation;
         String photometricInterpretation = null;
 
         atl = entry.getHeader();
@@ -954,6 +961,12 @@ public class DicomReaderCoreMonochrome extends DicomReaderCore
             return null;
         }
         bitsStored = att.getSingleIntegerValueOrDefault(8);
+        
+        pixelRepresentation = 0;
+        att = atl.get(TagFromName.PixelRepresentation);
+        if (att != null) {
+            pixelRepresentation = att.getSingleIntegerValueOrDefault(0);
+        }
         
         att = atl.get(TagFromName.PatientName);
         if (att != null) {
@@ -1071,8 +1084,8 @@ public class DicomReaderCoreMonochrome extends DicomReaderCore
                         DataArray[] out = new DataArray[1];
                         out[0] = DataArray.create(bData, 1, patientName);
                         return out;
-                    } else if (bitsAllocated == 16 && bitsStored < 16) {
-                        ShortLargeArray sData = new ShortLargeArray(nData);
+                    } else if ((bitsAllocated == 16 && bitsStored < 16) || (bitsAllocated == 16 && bitsStored == 16 && pixelRepresentation == 1)) {
+                      ShortLargeArray sData = new ShortLargeArray(nData);
                         int bgValueGlobal = 0;
 
                         int bgValue = readDicomArrayMonochromeFrames_16bit(entry, sData, dims, downsize);
@@ -1143,7 +1156,9 @@ public class DicomReaderCoreMonochrome extends DicomReaderCore
                         DataArray[] out = new DataArray[1];
                         out[0] = DataArray.create(sData, 1, patientName);
                         return out;
-                    } else if (bitsAllocated == 16 && bitsStored == 16) {
+                    } else if (bitsAllocated == 16 && bitsStored == 16 && pixelRepresentation == 0) {
+                        //this is a specific case of unsigned 16-bit shorts
+                        //we do not support unsigned short so need to upgrade to int                        
                         IntLargeArray iData = new IntLargeArray(nData);
                         int bgValueGlobal = 0;
 
@@ -1288,7 +1303,7 @@ public class DicomReaderCoreMonochrome extends DicomReaderCore
                         out[0] = DataArray.create(iData, 1, patientName);
                         return out;
                     } else {
-                        System.err.println("DICOM reader: ERROR: cannot read data of >=32 bits allocated - not supported!");                                            
+                        System.err.println("DICOM reader: ERROR: cannot read data of >=32 bits stored - not supported!");                                            
                     }
                 case ReadDICOMShared.READ_AS_BYTES:
                 case ReadDICOMShared.READ_AS_WINDOW:
@@ -1403,7 +1418,7 @@ public class DicomReaderCoreMonochrome extends DicomReaderCore
                         }
                         return out;
 
-                    } else if (bitsAllocated == 16 && bitsStored < 16) {
+                    } else if ((bitsAllocated == 16 && bitsStored < 16) || (bitsAllocated == 16 && bitsStored == 16 && pixelRepresentation == 1)) {                        
                         ShortLargeArray[] sData = new ShortLargeArray[nFrames];
                         for (int i = 0; i < sData.length; i++) {
                             sData[i] = new ShortLargeArray(nData);
@@ -1494,7 +1509,9 @@ public class DicomReaderCoreMonochrome extends DicomReaderCore
                             out[0].addRawArray(sData[i], i + framesRangeLow);
                         }
                         return out;
-                    } else if (bitsAllocated == 16 && bitsStored == 16) {
+                    } else if (bitsAllocated == 16 && bitsStored == 16 && pixelRepresentation == 0) {
+                        //this is a specific case of unsigned 16-bit shorts
+                        //we do not support unsigned short so need to upgrade to int   
                         IntLargeArray[] iData = new IntLargeArray[nFrames];
                         for (int i = 0; i < iData.length; i++) {
                             iData[i] = new IntLargeArray(nData);                            
@@ -1677,7 +1694,7 @@ public class DicomReaderCoreMonochrome extends DicomReaderCore
                         }
                         return out;
                     } else {
-                        System.err.println("DICOM reader: ERROR: cannot read data of >=32 bits allocated - not supported!");                                            
+                        System.err.println("DICOM reader: ERROR: cannot read data of >=32 bits stored - not supported!");                                            
                     }
                 case ReadDICOMShared.READ_AS_BYTES:
                 case ReadDICOMShared.READ_AS_WINDOW:
@@ -3088,7 +3105,7 @@ public class DicomReaderCoreMonochrome extends DicomReaderCore
             System.err.println("DICOM ERROR: Wrong BitsAllocated!");
             return Integer.MAX_VALUE;
         }
-
+        
         int rescaleIntercept = 0;
         boolean useRescaleIntercept = false;
         att = atl.get(TagFromName.RescaleIntercept);
