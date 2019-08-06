@@ -48,7 +48,6 @@ import pl.edu.icm.jlargearrays.FloatLargeArray;
 import pl.edu.icm.jlargearrays.LargeArray;
 import pl.edu.icm.jlargearrays.LargeArrayUtils;
 import pl.edu.icm.visnow.lib.utils.field.DirectionalArraySmoothingInPlace;
-import pl.edu.icm.visnow.lib.utils.field.DirectionalLargeArraySmoothingInPlace;
 import pl.edu.icm.visnow.system.main.VisNow;
 
 /**
@@ -62,6 +61,7 @@ public class AnisotropyComponent
     public static enum AnisotropyType {NO_PRESMOOTH, AVERAGE, MEDIAN};
     
     public final int            radius;
+    public final int            margin;
     public final int[]          dims;
     public final int            vlen;
     public final LargeArray     data;
@@ -69,11 +69,13 @@ public class AnisotropyComponent
     private final float         sigma;
     private final int sliceSize;
     private SoftReference<float[]>[] chunks;
+    private int[][] chunkBounds;
     private int nChunks;
 
-    public AnisotropyComponent(int radius, int[] dims, int vlen, LargeArray data, AnisotropyType type, float sigma)
+    public AnisotropyComponent(int radius, int margin, int[] dims, int vlen, LargeArray data, AnisotropyType type, float sigma)
     {
         this.radius = radius;
+        this.margin = margin;
         this.dims   = dims;
         this.vlen   = vlen;
         this.data   = data;
@@ -114,9 +116,14 @@ public class AnisotropyComponent
         // due to limited RAM and GPU RAM resources data will be processed in chunks.
         // compute cycle requires 3 float arrays (data, anisotropy, results)
         long chunkSize = Math.min(graphFreeMem / 15, VisNow.getMemoryFree() / 15);
-        int  chunkWidth = (int)(chunkSize / sliceSize);
+        int  chunkWidth = (int)(chunkSize / sliceSize) - 2 * margin;
         nChunks = (dims[2] + chunkWidth - 1) / chunkWidth;
         chunks = new SoftReference[nChunks];
+        chunkBounds = new int[nChunks][2];
+        for (int iChunk = 0; iChunk < nChunks; iChunk++) {
+            chunkBounds[iChunk][0] =  (iChunk       * dims[2]) / nChunks;
+            chunkBounds[iChunk][1] =  ((iChunk + 1) * dims[2]) / nChunks;
+        }
     }
     
     public float[] getChunk(int iChunk)
@@ -124,9 +131,15 @@ public class AnisotropyComponent
         float[] chunk = chunks[iChunk].get();
         if (chunk != null)
             return chunk;
-        int low = (iChunk       * dims[2]) / nChunks;
-        int up  = ((iChunk + 1) * dims[2]) / nChunks;
+        int low = chunkBounds[iChunk][0];
+        int up  = chunkBounds[iChunk][1];
+        if (low != 0)
+            low -= margin;
+        if (up < dims[2] - 1)
+            up += margin;
         chunk = new float[(up - low) * sliceSize];
+        int[] chunkDims = new int[dims.length];
+        System.arraycopy(dims, 0, chunkDims, 0, 3);
         long start = low * sliceSize;
         if (data instanceof FloatLargeArray)
             LargeArrayUtils.arraycopy(data, start, chunk, 0, chunk.length);
@@ -137,20 +150,7 @@ public class AnisotropyComponent
         case NO_PRESMOOTH:
             break;
         case AVERAGE:
-            int nThreads = VisNow.availableProcessors();
-            Thread[] workThreads = new Thread[nThreads];
-            for (int iDir = 0; iDir < 3; iDir++) {
-                for (int iThread = 0; iThread < workThreads.length; iThread++) {
-                    workThreads[iThread]
-                            = new Thread(new DirectionalArraySmoothingInPlace(iDir, dims, chunk, sigma, nThreads, iThread));
-                    workThreads[iThread].start();
-                }
-                for (Thread workThread : workThreads)
-                    try {
-                        workThread.join();
-                    } catch (InterruptedException e) {
-                    }
-            }
+            DirectionalArraySmoothingInPlace.smoothArray(chunkDims, chunk, sigma);
         }
         chunks[iChunk] = new SoftReference<>(chunk);
         return chunk;

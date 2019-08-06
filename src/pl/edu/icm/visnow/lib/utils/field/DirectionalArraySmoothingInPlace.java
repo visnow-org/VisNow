@@ -42,6 +42,7 @@ package pl.edu.icm.visnow.lib.utils.field;
 import pl.edu.icm.visnow.gui.events.FloatValueModificationEvent;
 import pl.edu.icm.visnow.gui.events.FloatValueModificationListener;
 import static org.apache.commons.math3.util.FastMath.*;
+import pl.edu.icm.visnow.system.main.VisNow;
 
 /**
  *
@@ -70,6 +71,26 @@ public class DirectionalArraySmoothingInPlace implements Runnable
         if (radius >= dims[direction] / 2)
             radius = dims[direction] / 2 - 1;
 
+        kernel = new float[2 * radius + 1];
+        kernelDist = new float[2 * radius + 1];
+        float s = 0;
+        float rd = 4.f / (sigma * sigma);
+        for (int i = 0; i <= radius; i++)
+            kernel[radius + i] = kernel[radius - i] = (float) exp(-i * i * rd);
+        for (int i = 0; i < kernel.length; i++)
+            s += kernel[i];
+        s = 1 / s;
+        for (int i = 0; i < kernel.length; i++) {
+            kernel[i] *= s;
+            if (i == 0)
+                kernelDist[i] = 0;
+            else
+                kernelDist[i] = kernelDist[i - 1] + kernel[i - 1];
+        }
+    }
+    
+    private static void computeSmoothingKernel(float sigma, int radius, int[] dims, float[] kernel, float[] kernelDist)
+    {
         kernel = new float[2 * radius + 1];
         kernelDist = new float[2 * radius + 1];
         float s = 0;
@@ -235,5 +256,31 @@ public class DirectionalArraySmoothingInPlace implements Runnable
         FloatValueModificationEvent e = new FloatValueModificationEvent(this, status, true);
         if (statusListener != null)
             statusListener.floatValueChanged(e);
+    }
+    
+    public static final void smoothArray(int[] dims, float[] data, float sigma)
+    {
+        int nThreads = VisNow.availableProcessors();
+        Thread[] workThreads = new Thread[nThreads];
+        for (int direction = 0; direction < dims.length; direction++) {
+            int radius = (int) (4 * sigma);
+            if (radius >= dims[direction] / 2)
+                radius = dims[direction] / 2 - 1;
+            float[] kernel = new float[2 * radius + 1];
+            float[] kernelDist = new float[2 * radius + 1];
+            computeSmoothingKernel(sigma, radius, dims, kernel, kernelDist);
+            for (int iThread = 0; iThread < workThreads.length; iThread++) {
+                workThreads[iThread] = 
+                    new Thread(
+                         new DirectionalArraySmoothingInPlace(direction, dims, data, kernel, kernelDist, radius, nThreads, iThread));
+                workThreads[iThread].start();
+            }
+        
+            for (Thread workThread : workThreads)
+                try {
+                    workThread.join();
+                } catch (InterruptedException e) {
+                }
+        }
     }
 }
