@@ -186,6 +186,8 @@ public class CommandExecutor
     //<editor-fold defaultstate="collapsed" desc=" [Rec] Module ">
     protected void addModule(ModuleAddCommand command)
     {
+        
+        //1) create a module and release application access
         try {
             application.getAccess("Add module (ACE-4)");
         } catch (InterruptedException ex) {
@@ -205,6 +207,9 @@ public class CommandExecutor
         application.getFrames().getExecutor().refreshModules();
         application.getArea().getInput().selectModule(command.getName());
 
+        application.releaseAccess();
+
+        //2) create link
         LinkName newLinkName = null;
         if (VisNow.get().getMainConfig().isAutoconnectViewer())
             for (Output output : core.getOutputs().getSortedOutputs()) {
@@ -265,8 +270,11 @@ public class CommandExecutor
                     } catch (Exception e) {
                     }
             }
-        //application.getFrames().getExecutor().selectModule(command.getName());
-
+        
+        if (newLinkName != null)
+            execute(new LinkAddCommand(newLinkName, true));  
+        
+        //3) initModule
         try {
             application.getEngine().getModule(command.getName()).getCore().setForceFlag(command.getForceFlag());
             if (command.isActive())
@@ -278,9 +286,6 @@ public class CommandExecutor
                 "of module \"" + command.getName() + "\".\n" +
                 "Please report this error to the module core developer.");
         }
-        application.releaseAccess();
-        if (newLinkName != null)
-            execute(new LinkAddCommand(newLinkName, true));
     }
 
     protected void renameModule(ModuleRenameCommand command)
