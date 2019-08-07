@@ -42,6 +42,8 @@ package pl.edu.icm.visnow.lib.utils.field;
 import java.util.Arrays;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
 import pl.edu.icm.jlargearrays.LargeArray;
+import pl.edu.icm.jlargearrays.LargeArrayType;
+import pl.edu.icm.jlargearrays.LargeArrayUtils;
 import pl.edu.icm.jscic.Field;
 import pl.edu.icm.jscic.RegularField;
 import pl.edu.icm.jscic.TimeData;
@@ -73,8 +75,9 @@ abstract public class IndexSlice
     protected int[] off;
     protected int nData;
     protected int nDataItems = 0;
+    protected DataArray[]  inDataArrs = null;
     protected LargeArray[] inData = null;
-    protected DataArray[] outDataArrs;
+    protected DataArray[]  outDataArrs;
     protected LargeArray[] outData;
     protected int[] vlens;
     
@@ -101,7 +104,7 @@ abstract public class IndexSlice
                 nDataItems += inField.getCoords().getNSteps();
         }
         inData  = new LargeArray[nDataItems];
-        outData = new FloatLargeArray[nDataItems];
+        outData = new LargeArray[nDataItems];
         vlens   = new int[nDataItems];
         int iDataItem = 0;
         for (int idata =  0;  idata < nData; idata++) {
@@ -148,12 +151,12 @@ abstract public class IndexSlice
     protected  Field slice(boolean singleVal) 
     {
         for (int iDataItem = 0; iDataItem < nDataItems; iDataItem++)
-            outData[iDataItem] = new FloatLargeArray(vlens[iDataItem] * nOutNodes);
+            outData[iDataItem] = LargeArrayUtils.create(inData[iDataItem].getType(), vlens[iDataItem] * nOutNodes);
         for (int i =  0, idata =  0 ; i < nData; i++) {
             DataArray data = inField.getComponent(i);
             if (data == null || !data.isNumeric())
                 continue;
-            outDataArrs[idata] = DataArray.create(DataArrayType.FIELD_DATA_FLOAT, nOutNodes, data.getVectorLength(), 
+            outDataArrs[idata] = DataArray.create(data.getType(), nOutNodes, data.getVectorLength(), 
                                                   data.getName(), data.getUnit(), 
                                                   data.getUserData());
             idata += 1;
@@ -180,7 +183,7 @@ abstract public class IndexSlice
             }
             else {
                 TimeData timeData = data.getTimeData();
-                TimeData outTimeData = new TimeData(DataArrayType.FIELD_DATA_FLOAT);
+                TimeData outTimeData = new TimeData(data.getType());
                 int nTimeSteps = timeData.getNSteps();
                 for (int j = 0; j < nTimeSteps; j++, idata++) 
                     outTimeData.setValue(outData[idata], data.getTime(j));
