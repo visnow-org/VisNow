@@ -303,7 +303,7 @@ public class PresentationParams
         }
         childrenParams = tmpChildrenParams;
         if (ui != null) {
-            SwingInstancer.swingRunLater(new Runnable()
+            SwingInstancer.swingRunAndWait(new Runnable()
             {
                 @Override
                 public void run()
