@@ -1586,7 +1586,7 @@ public class ReadDICOMCore
             progressModifier = 0.5f;
         }
 
-        for (int i = 0; i < entriesFramesV.length; i++) {
+        for (int i = 0; i < entriesFramesV.length; i++) { //loop over frames
             if (photometricInterpretation.equals("MONOCHROME1") || photometricInterpretation.equals("MONOCHROME2")) {
                 drc = new DicomReaderCoreMonochrome(histoArea);
             } else if (photometricInterpretation.equals("PALETTE COLOR")) {
@@ -1612,23 +1612,36 @@ public class ReadDICOMCore
                 }
             });
             
-            for (int nv = 0; nv < nVolumes; nv++) {
-                ArrayList<DICOMSortingEntry> tmpEntries = new ArrayList<>();
+            boolean readFramesAsTime = true; //TODO use param
+            
+            for (int nv = 0; nv < nVolumes; nv++) { //loop over volumes
+                ArrayList<DICOMSortingEntry> tmpEntries = new ArrayList<>(); //all slices in i-th frame and nv-th volume
                 for (int j = 0; j < slices; j++) {
                     tmpEntries.add(entriesFramesV[i][nv][j]);
                 }                        
                 DataArray[] tmpDataArray = drc.readDicomDataArray(tmpEntries, params.get(READ_AS), params.get(LOW), params.get(HIGH), dims, downsize, params.get(INPAINT_MISSING_SLICES), true, progressModifier);
 
                 if (tmpDataArray != null) {
-                    for (int j = 0; j < tmpDataArray.length; j++) {
+                    for (int j = 0; j < tmpDataArray.length; j++) { //loop over RGB
                         if (tmpDataArray[j] != null) {
-                            tmpDataArray[j].setName("frame" + i + "_" + tmpDataArray[j].getName());
                             if (params.get(READ_AS) == ReadDICOMShared.READ_AS_BYTES) {
                                    tmpDataArray[i].setPreferredRanges(0, 255, params.get(LOW), params.get(HIGH));
                             }
                             if(nVolumes > 1)
                                 tmpDataArray[j].setName(tmpDataArray[j].getName()+"_"+nv);                                
-                            field.addComponent(tmpDataArray[j]);
+                            if(readFramesAsTime) {
+                                //use frames as time steps
+                                if(i == 0) {
+                                    field.addComponent(tmpDataArray[j]);                                    
+                                } else {
+                                    DataArray da = field.getComponent(tmpDataArray[j].getName());
+                                    da.addRawArray(tmpDataArray[j].getRawArray(), i);
+                                }
+                            } else {
+                                //use frames as components
+                                tmpDataArray[j].setName("frame" + i + "_" + tmpDataArray[j].getName());
+                                field.addComponent(tmpDataArray[j]);
+                            }
                         }
                     }
                 }

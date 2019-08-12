@@ -271,6 +271,11 @@ public abstract class DicomReaderCore {
     public static int[][] analyzeDicomTimeSteps(ArrayList<AttributeList> atls) {
 
         //check if data is time dependant
+        
+        //store trigger times and aggregate by trigger time by default, if not fallback to philips/siemens approach below
+        //use slice location?
+        
+        
         Attribute att1, att2, att;
         for (int i = 0; i < atls.size(); i++) {
             att = atls.get(i).get(TagFromName.TriggerTime);
@@ -293,7 +298,7 @@ public abstract class DicomReaderCore {
         int v;
         for (int i = 0; i < atls.size(); i++) {
             try {
-                att1 = atls.get(i).get(new AttributeTag("(0x2001,0x1008"));
+                att1 = atls.get(i).get(new AttributeTag("0x2001,0x1008"));
                 if (att1 != null) {
                     v = att1.getSingleIntegerValueOrDefault(-1);
                     if (v > nFrames) {
@@ -304,7 +309,7 @@ public abstract class DicomReaderCore {
                 att1 = null;
             }
             try {
-                att2 = atls.get(i).get(new AttributeTag("(0x2001,0x100a"));
+                att2 = atls.get(i).get(new AttributeTag("0x2001,0x100a"));
                 if (att2 != null) {
                     v = att2.getSingleIntegerValueOrDefault(-1);
                     if (v > nSlices) {

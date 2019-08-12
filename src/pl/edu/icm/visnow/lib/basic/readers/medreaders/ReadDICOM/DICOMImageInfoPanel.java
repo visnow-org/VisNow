@@ -186,16 +186,23 @@ public class DICOMImageInfoPanel extends javax.swing.JPanel
                     sliceThickness = "" + v;
             }
 
+            String filePath = "<n/a>";
+            if (f.exists()) {
+                filePath = f.getAbsolutePath().replace(parentDirPath+File.separator, "");
+            } else {
+                filePath = "file missing";
+            }
+            
             int nFrames = 1;
             att = atl.get(TagFromName.NumberOfFrames);
             if (att != null) {
                 nFrames = att.getSingleIntegerValueOrDefault(1);
             }
-            setImageData(cols, rows, acquisitionDate, photometricInterpretation, imageType, modality, pixelSpacing, sliceLocation, sliceThickness, nFrames);
+            setImageData(cols, rows, acquisitionDate, photometricInterpretation, imageType, modality, pixelSpacing, sliceLocation, sliceThickness, nFrames, filePath);
         }
     }
 
-    private void setImageData(int cols, int rows, Date acquisitionDate, String photometricInterpretation, String imageType, String modality, String pixelSpacing, String sliceLocation, String sliceThickness, int nFrames)
+    private void setImageData(int cols, int rows, Date acquisitionDate, String photometricInterpretation, String imageType, String modality, String pixelSpacing, String sliceLocation, String sliceThickness, int nFrames, String filePath)
     {
         imageSizeLabel.setText("" + cols + "x" + rows);
         if (acquisitionDate == null)
@@ -209,6 +216,8 @@ public class DICOMImageInfoPanel extends javax.swing.JPanel
         sliceLocationLabel.setText(sliceLocation);
         sliceThicknessLabel.setText(sliceThickness);
         numberOfFramesLabel.setText("" + nFrames);
+        fileLabel.setText(filePath);
+        fileLabel.setToolTipText(filePath);
     }
 
     /**
@@ -243,6 +252,8 @@ public class DICOMImageInfoPanel extends javax.swing.JPanel
         sliceThicknessLabel = new javax.swing.JLabel();
         jLabel6 = new javax.swing.JLabel();
         numberOfFramesLabel = new javax.swing.JLabel();
+        jLabel16 = new javax.swing.JLabel();
+        fileLabel = new javax.swing.JLabel();
 
         setLayout(new java.awt.GridBagLayout());
 
@@ -408,7 +419,6 @@ public class DICOMImageInfoPanel extends javax.swing.JPanel
         gridBagConstraints.gridx = 0;
         gridBagConstraints.gridy = 10;
         gridBagConstraints.anchor = java.awt.GridBagConstraints.NORTHWEST;
-        gridBagConstraints.weighty = 1.0;
         gridBagConstraints.insets = new java.awt.Insets(0, 20, 5, 0);
         add(jLabel15, gridBagConstraints);
 
@@ -439,6 +449,25 @@ public class DICOMImageInfoPanel extends javax.swing.JPanel
         gridBagConstraints.anchor = java.awt.GridBagConstraints.NORTHWEST;
         gridBagConstraints.insets = new java.awt.Insets(5, 20, 5, 0);
         add(numberOfFramesLabel, gridBagConstraints);
+
+        jLabel16.setText("File:");
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 11;
+        gridBagConstraints.anchor = java.awt.GridBagConstraints.NORTHWEST;
+        gridBagConstraints.weighty = 1.0;
+        gridBagConstraints.insets = new java.awt.Insets(0, 20, 5, 0);
+        add(jLabel16, gridBagConstraints);
+
+        fileLabel.setFont(new java.awt.Font("Dialog", 0, 12)); // NOI18N
+        fileLabel.setText("<n/a>");
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 1;
+        gridBagConstraints.gridy = 11;
+        gridBagConstraints.gridwidth = 2;
+        gridBagConstraints.anchor = java.awt.GridBagConstraints.NORTHWEST;
+        gridBagConstraints.insets = new java.awt.Insets(0, 20, 5, 0);
+        add(fileLabel, gridBagConstraints);
     }// </editor-fold>//GEN-END:initComponents
 
     private void infoButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_infoButtonActionPerformed
@@ -449,6 +478,7 @@ public class DICOMImageInfoPanel extends javax.swing.JPanel
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JLabel acquisitionDateLabel;
+    private javax.swing.JLabel fileLabel;
     private pl.edu.icm.visnow.gui.widgets.ImagePanel imagePanel;
     private javax.swing.JLabel imageSizeLabel;
     private javax.swing.JLabel imageTypeLabel;
@@ -457,6 +487,7 @@ public class DICOMImageInfoPanel extends javax.swing.JPanel
     private javax.swing.JLabel jLabel11;
     private javax.swing.JLabel jLabel13;
     private javax.swing.JLabel jLabel15;
+    private javax.swing.JLabel jLabel16;
     private javax.swing.JLabel jLabel2;
     private javax.swing.JLabel jLabel4;
     private javax.swing.JLabel jLabel5;
