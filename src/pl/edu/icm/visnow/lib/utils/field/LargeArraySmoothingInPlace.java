@@ -42,6 +42,8 @@ package pl.edu.icm.visnow.lib.utils.field;
 import pl.edu.icm.visnow.gui.events.FloatValueModificationEvent;
 import pl.edu.icm.visnow.gui.events.FloatValueModificationListener;
 import static org.apache.commons.math3.util.FastMath.*;
+import pl.edu.icm.jlargearrays.FloatLargeArray;
+import pl.edu.icm.jlargearrays.LargeArrayUtils;
 import pl.edu.icm.visnow.system.main.VisNow;
 
 /**
@@ -50,46 +52,10 @@ import pl.edu.icm.visnow.system.main.VisNow;
  * <p>
  * University of Warsaw, ICM
  */
-public class DirectionalArraySmoothingInPlace implements Runnable
+public class LargeArraySmoothingInPlace
 {
-    private int[] dims;
-    private float[] data;
-    private float[] kernel;
-    private float[] kernelDist;
-    private int direction = 0;
-    private int radius = 5;
-    private int nThreads = 1;
-    private int iThread = 0;
-    private int vlen;
-    private float[] inSlice;
-    private float[] outSlice;
-
-    private void computeSmoothingKernel(float sigma, int[] dims)
-    {
-        radius = (int) (4 * sigma);
-
-        if (radius >= dims[direction] / 2)
-            radius = dims[direction] / 2 - 1;
-
-        kernel = new float[2 * radius + 1];
-        kernelDist = new float[2 * radius + 1];
-        float s = 0;
-        float rd = 4.f / (sigma * sigma);
-        for (int i = 0; i <= radius; i++)
-            kernel[radius + i] = kernel[radius - i] = (float) exp(-i * i * rd);
-        for (int i = 0; i < kernel.length; i++)
-            s += kernel[i];
-        s = 1 / s;
-        for (int i = 0; i < kernel.length; i++) {
-            kernel[i] *= s;
-            if (i == 0)
-                kernelDist[i] = 0;
-            else
-                kernelDist[i] = kernelDist[i - 1] + kernel[i - 1];
-        }
-    }
     
-    private static void computeSmoothingKernel(float sigma, int radius, int[] dims, float[] kernel, float[] kernelDist)
+    private static void computeSmoothingKernel(float sigma, int radius, float[] kernel, float[] kernelDist)
     {
         kernel = new float[2 * radius + 1];
         kernelDist = new float[2 * radius + 1];
@@ -109,44 +75,8 @@ public class DirectionalArraySmoothingInPlace implements Runnable
         }
     }
     
-    public DirectionalArraySmoothingInPlace(int direction, int[] dims, float[] data, float[] kernel, float[] kernelDist,
-            int radius, int nThreads, int iThread)
-    {
-        this.dims = dims;
-        this.data = data;
-        this.kernel = kernel;
-        this.kernelDist = kernelDist;
-        this.direction = direction;
-        this.radius = radius;
-        this.nThreads = nThreads;
-        this.iThread = iThread;
-        int nData = dims[0];
-        for (int i = 1; i < dims.length; i++)
-            nData *= dims[i];
-        vlen = (int)(data.length / nData);
-    }
     
-    public DirectionalArraySmoothingInPlace(int direction, int[] dims, float[] data, float sigma,
-            int nThreads, int iThread)
-    {
-        this.dims = dims;
-        this.data = data;
-        this.direction = direction;
-        computeSmoothingKernel(sigma, dims);
-        this.nThreads = nThreads;
-        this.iThread = iThread;
-        int nData = 1;
-        for (int i = 0; i < dims.length; i++)
-            nData *= dims[i];
-        vlen = (int)(data.length / nData);
-    }
-
-    public DirectionalArraySmoothingInPlace(int direction, int[] dims, float[] data,  int nThreads, int iThread)
-    {
-        this(direction, dims, data, 1f, nThreads, iThread);
-    }
-
-    private void smooth()
+    private static void smooth(float[] inSlice, int vlen, float[] outSlice, float[] kernel, float[] kernelDist)
     {
         int r = kernel.length / 2;
         int n = inSlice.length / vlen;
@@ -171,14 +101,44 @@ public class DirectionalArraySmoothingInPlace implements Runnable
                 }
             }
     }
+    
+    public static class DirectionalArraySmoothingInPlace implements Runnable
+    {
+        private int[] dims;
+        private FloatLargeArray data;
+        private int direction = 0;
+        private int radius = 5;
+        private int nThreads = 1;
+        private int iThread = 0;
+        private int vlen;
+        private float[] inSlice;
+        private float[] outSlice;
+        
+        private float[] kernel;
+        private float[] kernelDist;
+        
+        public DirectionalArraySmoothingInPlace(int direction, int[] dims, FloatLargeArray data, 
+                                                float[] kernel, float[] kernelDist, int radius,
+                                                int nThreads, int iThread)
+        {
+            this.dims = dims;
+            this.data = data;
+            this.direction = direction;
+            this.radius = radius;
+            
+            this.nThreads = nThreads;
+            this.iThread = iThread;
+            long nData = 1;
+            for (int i = 0; i < dims.length; i++)
+                nData *= dims[i];
+            vlen = (int)(data.length() / nData);
+        }
 
     @Override
     public void run()
     {
-        int start = 0;
+        long start, step, nSlices;
         int nDims = dims.length;
-        int step = 1;
-        int nSlices = 1;
 
         switch (direction) {
         case 0:
@@ -189,10 +149,10 @@ public class DirectionalArraySmoothingInPlace implements Runnable
                 nSlices = dims[1];
             if (nDims == 3)
                 nSlices *= dims[2];
-            for (int iSlice = iThread; iSlice < nSlices; iSlice += nThreads) {
-                System.arraycopy(data, iSlice * dims[0] * vlen , inSlice, 0, inSlice.length);
-                smooth();
-                System.arraycopy(outSlice, 0, data, iSlice * dims[0] * vlen, outSlice.length);
+            for (long iSlice = (iThread * nSlices) / nThreads; iSlice < ((iThread + 1) * nSlices) / nThreads; iSlice ++) {
+                LargeArrayUtils.arraycopy(data, iSlice * dims[0] * vlen , inSlice, 0, inSlice.length);
+                smooth(inSlice, vlen, outSlice, kernel, kernelDist);
+                LargeArrayUtils.arraycopy(outSlice, 0, data, iSlice * dims[0] * vlen, outSlice.length);
             }
             break;
         case 1:
@@ -203,7 +163,7 @@ public class DirectionalArraySmoothingInPlace implements Runnable
             if (nDims == 3)
                 nSlices *= dims[2];
             sliceLoop:
-            for (int iSlice = iThread; iSlice < nSlices; iSlice += nThreads) {
+            for (long iSlice = (iThread * nSlices) / nThreads; iSlice < ((iThread + 1) * nSlices) / nThreads; iSlice ++) {
                 int p = (int)(iSlice / dims[0]);
                 int q = (int)(iSlice % dims[0]);
                 if (nDims == 3)
@@ -212,34 +172,35 @@ public class DirectionalArraySmoothingInPlace implements Runnable
                     start = iSlice;
                 for (int j = 0; j < dims[1]; j++)
                     try {
-                        System.arraycopy(data, (start + j * step) * vlen , inSlice, j * vlen, vlen);
+                        LargeArrayUtils.arraycopy(data, (start + j * step) * vlen , inSlice, j * vlen, vlen);
                     } catch (Exception e) {
-                        System.out.printf("%4d %4d %4d %8d %12d  %n%4d      %4d          %12d%n", dims[0], dims[1], dims[2], iSlice, data.length, q, p, start + j * step);
+                        System.out.printf("%4d %4d %4d %8d %12d  %n%4d      %4d          %12d%n", dims[0], dims[1], dims[2], iSlice, data.length(), q, p, start + j * step);
                         continue sliceLoop;
                     }
-                smooth();
+                smooth(inSlice, vlen, outSlice, kernel, kernelDist);
                 if (nDims == 3)
                     start = p * dims[0] * dims[1] + q;
                 else
                     start = iSlice;
                 for (int j = 0; j < dims[1]; j++)
-                    System.arraycopy(outSlice, j * vlen, data, (start + j * step) * vlen, vlen);
+                    LargeArrayUtils.arraycopy(outSlice, j * vlen, data, (start + j * step) * vlen, vlen);
             }
             break;
         case 2:
             inSlice = new float[dims[2] * vlen];
             outSlice = new float[dims[2] * vlen];
             nSlices = dims[0] * dims[1];
-            for (int iSlice = iThread; iSlice < nSlices; iSlice += nThreads) {
+            for (long iSlice = (iThread * nSlices) / nThreads; iSlice < ((iThread + 1) * nSlices) / nThreads; iSlice ++) {
                 step = dims[0] * dims[1];
                 for (int j = 0, l = 0; j < dims[2]; j++)
-                    System.arraycopy(data, (iSlice + j * step) * vlen , inSlice, j * vlen, vlen);
-                smooth();
+                    LargeArrayUtils.arraycopy(data, (iSlice + j * step) * vlen , inSlice, j * vlen, vlen);
+                smooth(inSlice, vlen, outSlice, kernel, kernelDist);
                 for (int j = 0; j < dims[2]; j++)
-                    System.arraycopy(outSlice, j * vlen, data, (iSlice + j * step) * vlen, vlen);
+                    LargeArrayUtils.arraycopy(outSlice, j * vlen, data, (iSlice + j * step) * vlen, vlen);
             }
             break;
         }
+    }
     }
     private transient FloatValueModificationListener statusListener = null;
 
@@ -258,7 +219,7 @@ public class DirectionalArraySmoothingInPlace implements Runnable
             statusListener.floatValueChanged(e);
     }
     
-    public static final void smoothArray(int[] dims, float[] data, float sigma)
+    public static final void smoothArray(int[] dims, FloatLargeArray data, float sigma)
     {
         int nThreads = VisNow.availableProcessors();
         Thread[] workThreads = new Thread[nThreads];
@@ -268,11 +229,40 @@ public class DirectionalArraySmoothingInPlace implements Runnable
                 radius = dims[direction] / 2 - 1;
             float[] kernel = new float[2 * radius + 1];
             float[] kernelDist = new float[2 * radius + 1];
-            computeSmoothingKernel(sigma, radius, dims, kernel, kernelDist);
+            computeSmoothingKernel(sigma, radius, kernel, kernelDist);
             for (int iThread = 0; iThread < workThreads.length; iThread++) {
                 workThreads[iThread] = 
                     new Thread(
-                         new DirectionalArraySmoothingInPlace(direction, dims, data, kernel, kernelDist, radius, nThreads, iThread));
+                         new DirectionalArraySmoothingInPlace(direction, dims, data, 
+                                                              kernel, kernelDist, radius, 
+                                                              nThreads, iThread));
+                workThreads[iThread].start();
+            }
+        
+            for (Thread workThread : workThreads)
+                try {
+                    workThread.join();
+                } catch (InterruptedException e) {
+                }
+        }
+    }
+    
+    public static final void anisotropicallySmoothArray(int[] dims, FloatLargeArray data, float[] sigma)
+    {
+        int nThreads = VisNow.availableProcessors();
+        Thread[] workThreads = new Thread[nThreads];
+        for (int direction = 0; direction < dims.length; direction++) {
+            int radius = (int) (4 * sigma[direction]);
+            if (radius >= dims[direction] / 2)
+                radius = dims[direction] / 2 - 1;
+            float[] kernel = new float[2 * radius + 1];
+            float[] kernelDist = new float[2 * radius + 1];
+            computeSmoothingKernel(sigma[direction], radius, kernel, kernelDist);
+            for (int iThread = 0; iThread < workThreads.length; iThread++) {
+                workThreads[iThread] = 
+                        new Thread(new DirectionalArraySmoothingInPlace(direction, dims, data, 
+                                                                        kernel, kernelDist, radius, 
+                                                                        nThreads, iThread));
                 workThreads[iThread].start();
             }
         

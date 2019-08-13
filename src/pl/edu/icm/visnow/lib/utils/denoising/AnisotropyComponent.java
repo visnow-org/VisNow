@@ -47,7 +47,7 @@ import jcuda.runtime.JCuda;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
 import pl.edu.icm.jlargearrays.LargeArray;
 import pl.edu.icm.jlargearrays.LargeArrayUtils;
-import pl.edu.icm.visnow.lib.utils.field.DirectionalArraySmoothingInPlace;
+import pl.edu.icm.visnow.lib.utils.field.ArraySmoothingInPlace;
 import pl.edu.icm.visnow.system.main.VisNow;
 
 /**
@@ -150,7 +150,7 @@ public class AnisotropyComponent
         case NO_PRESMOOTH:
             break;
         case AVERAGE:
-            DirectionalArraySmoothingInPlace.smoothArray(chunkDims, chunk, sigma);
+            ArraySmoothingInPlace.smoothArray(chunkDims, chunk, sigma);
         }
         chunks[iChunk] = new SoftReference<>(chunk);
         return chunk;
