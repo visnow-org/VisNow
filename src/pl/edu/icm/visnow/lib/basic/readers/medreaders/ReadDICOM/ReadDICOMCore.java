@@ -636,71 +636,7 @@ public class ReadDICOMCore
         daffine[2][1] = daffine[0][2] * daffine[1][0] - daffine[0][0] * daffine[1][2];
         daffine[2][2] = daffine[0][0] * daffine[1][1] - daffine[0][1] * daffine[1][0];
         
-        float[][] extents = new float[2][3];
-        extents[0][0] = (float)daffine[3][0];
-        extents[0][1] = (float)daffine[3][1];
-        extents[0][2] = (float)daffine[3][2];
-        for (int i = 0; i < 3; i++) {
-            extents[1][i] = (float)(extents[0][i] + daffine[0][i] * (w - 1) + daffine[1][i] * (h - 1) + daffine[2][i] * (N - 1));
-        }
-        
-        //sort extents 
-        float tmp;
-        for (int i = 0; i < 3; i++) {
-            if(extents[0][i] > extents[1][i]) {
-                tmp = extents[0][i];
-                extents[0][i] = extents[1][i];
-                extents[1][i] = tmp;
-            }
-        }
-
-        switch (params.get(POSITION)) {
-            case ReadDICOMShared.POSITION_CENTER:
-                //center affine
-                for (int i = 0; i < 3; i++) {
-                    daffine[3][i] -= (extents[1][i] + extents[0][i]) / 2.0;
-                }
-                break;
-            case ReadDICOMShared.POSITION_ZERO:
-                for (int i = 0; i < 3; i++) {
-                    daffine[3][i] = 0.0;
-                }
-                break;
-        }
-
-        //set affine to field
-        float[][] affine = new float[4][3];
-        for (int i = 0; i < 4; i++) {
-            for (int j = 0; j < 3; j++) {
-                affine[i][j] = (float) daffine[i][j];
-            }
-        }
-        
-        switch (params.get(LENGTH_UNIT)) {
-            case ReadDICOMShared.UNIT_M:
-                //normalize affine to m
-                for (int i = 0; i < 4; i++)
-                    for (int j = 0; j < 3; j++)
-                        affine[i][j] /= 1000.0;
-                break;
-            case ReadDICOMShared.UNIT_CM:
-                //normalize affine to cm
-                for (int i = 0; i < 4; i++)
-                    for (int j = 0; j < 3; j++)
-                        affine[i][j] /= 10.0;
-                break;
-            default:
-        }
-        
-        field.setAffine(affine);
-
-        float[][] physExtents = new float[2][3];
-        for (int i = 0; i < 3; i++) {
-            physExtents[0][i] = (float) (extents[0][i]);
-            physExtents[1][i] = (float) (extents[1][i]);
-        }
-        field.setPreferredExtents(field.getPreferredExtents(), physExtents);
-
+        applyDicomFieldGeometry(daffine, field);
         return field;
     }
 
@@ -939,71 +875,7 @@ public class ReadDICOMCore
             daffine[3][2] = -(d * sliceThickness) / 2.0;
         }
    
-        float[][] extents = new float[2][3];
-        extents[0][0] = (float)daffine[3][0];
-        extents[0][1] = (float)daffine[3][1];
-        extents[0][2] = (float)daffine[3][2];
-        for (int i = 0; i < 3; i++) {
-            extents[1][i] = (float)(extents[0][i] + daffine[0][i] * (w - 1) + daffine[1][i] * (h - 1) + daffine[2][i] * (d - 1));
-        }
-        
-        //sort extents 
-        float tmp;
-        for (int i = 0; i < 3; i++) {
-            if(extents[0][i] > extents[1][i]) {
-                tmp = extents[0][i];
-                extents[0][i] = extents[1][i];
-                extents[1][i] = tmp;
-            }
-        }
-
-        switch (params.get(POSITION)) {
-            case ReadDICOMShared.POSITION_CENTER:
-                //center affine
-                for (int i = 0; i < 3; i++) {
-                    daffine[3][i] -= (extents[1][i] + extents[0][i]) / 2.0;
-                }
-                break;
-            case ReadDICOMShared.POSITION_ZERO:
-                for (int i = 0; i < 3; i++) {
-                    daffine[3][i] = 0.0;
-                }
-                break;
-        }
-
-        //set affine to field
-        float[][] affine = new float[4][3];
-        for (int i = 0; i < 4; i++) {
-            for (int j = 0; j < 3; j++) {
-                affine[i][j] = (float) daffine[i][j];
-            }
-        }
-        
-        switch (params.get(LENGTH_UNIT)) {
-            case ReadDICOMShared.UNIT_M:
-                //normalize affine to m
-                for (int i = 0; i < 4; i++)
-                    for (int j = 0; j < 3; j++)
-                        affine[i][j] /= 1000.0;
-                break;
-            case ReadDICOMShared.UNIT_CM:
-                //normalize affine to cm
-                for (int i = 0; i < 4; i++)
-                    for (int j = 0; j < 3; j++)
-                        affine[i][j] /= 10.0;
-                break;
-            default:
-        }
-        
-        field.setAffine(affine);
-
-        float[][] physExtents = new float[2][3];
-        for (int i = 0; i < 3; i++) {
-            physExtents[0][i] = (float) (extents[0][i]);
-            physExtents[1][i] = (float) (extents[1][i]);
-        }
-        field.setPreferredExtents(field.getPreferredExtents(), physExtents);
-
+        applyDicomFieldGeometry(daffine, field);
         return field;
     }
 
@@ -1197,71 +1069,7 @@ public class ReadDICOMCore
             daffine[3][2] = 0.0f;
         }
 
-        float[][] extents = new float[2][3];
-        extents[0][0] = (float)daffine[3][0];
-        extents[0][1] = (float)daffine[3][1];
-        extents[0][2] = (float)daffine[3][2];
-        for (int i = 0; i < 3; i++) {
-            extents[1][i] = (float)(extents[0][i] + daffine[0][i] * (w - 1) + daffine[1][i] * (h - 1));
-        }
-
-        //sort extents 
-        float tmp;
-        for (int i = 0; i < 3; i++) {
-            if(extents[0][i] > extents[1][i]) {
-                tmp = extents[0][i];
-                extents[0][i] = extents[1][i];
-                extents[1][i] = tmp;
-            }
-        }
-        
-        switch (params.get(POSITION)) {
-            case ReadDICOMShared.POSITION_CENTER:
-                //center affine
-                for (int i = 0; i < 3; i++) {
-                    daffine[3][i] -= (extents[1][i] + extents[0][i]) / 2.0;
-                }
-                break;
-            case ReadDICOMShared.POSITION_ZERO:
-                for (int i = 0; i < 3; i++) {
-                    daffine[3][i] = 0.0;
-                }
-                break;
-        }
-
-        //set affine to field
-        float[][] affine = new float[4][3];
-        for (int i = 0; i < 4; i++) {
-            for (int j = 0; j < 3; j++) {
-                affine[i][j] = (float) daffine[i][j];
-            }
-        }
-        
-        switch (params.get(LENGTH_UNIT)) {
-            case ReadDICOMShared.UNIT_M:
-                //normalize affine to m
-                for (int i = 0; i < 4; i++)
-                    for (int j = 0; j < 3; j++)
-                        affine[i][j] /= 1000.0;
-                break;
-            case ReadDICOMShared.UNIT_CM:
-                //normalize affine to cm
-                for (int i = 0; i < 4; i++)
-                    for (int j = 0; j < 3; j++)
-                        affine[i][j] /= 10.0;
-                break;
-            default:
-        }
-        
-        field.setAffine(affine);
-
-        float[][] physExtents = new float[2][3];
-        for (int i = 0; i < 3; i++) {
-            physExtents[0][i] = (float) (extents[0][i]);
-            physExtents[1][i] = (float) (extents[1][i]);
-        }
-        field.setPreferredExtents(field.getPreferredExtents(), physExtents);
-
+        applyDicomFieldGeometry(daffine, field);
         return field;
     }
 
@@ -1435,92 +1243,24 @@ public class ReadDICOMCore
             imageOrientation = att.getDoubleValues();
         }
 
+        //craete affine and set to field
         double[][] daffine = new double[4][3];
-        daffine[3][0] = imagePositionFirst[0];
-        daffine[3][1] = imagePositionFirst[1];
-        daffine[3][2] = imagePositionFirst[2];
+        daffine[3][0] = (float) imagePositionFirst[0];
+        daffine[3][1] = (float) imagePositionFirst[1];
+        daffine[3][2] = (float) imagePositionFirst[2];
 
-        daffine[0][0] = imageOrientation[0] * (double) pixelSpacing[0];
-        daffine[0][1] = imageOrientation[1] * (double) pixelSpacing[0];
-        daffine[0][2] = imageOrientation[2] * (double) pixelSpacing[0];
-        daffine[1][0] = imageOrientation[3] * (double) pixelSpacing[1];
-        daffine[1][1] = imageOrientation[4] * (double) pixelSpacing[1];
-        daffine[1][2] = imageOrientation[5] * (double) pixelSpacing[1];
+        daffine[0][0] = (float) (imageOrientation[0] * (double) pixelSpacing[0]);
+        daffine[0][1] = (float) (imageOrientation[1] * (double) pixelSpacing[0]);
+        daffine[0][2] = (float) (imageOrientation[2] * (double) pixelSpacing[0]);
+        daffine[1][0] = (float) (imageOrientation[3] * (double) pixelSpacing[1]);
+        daffine[1][1] = (float) (imageOrientation[4] * (double) pixelSpacing[1]);
+        daffine[1][2] = (float) (imageOrientation[5] * (double) pixelSpacing[1]);
 
-        daffine[2][0] = (imagePositionLast[0] - imagePositionFirst[0]) / (double) (dims[2] - 1);
-        daffine[2][1] = (imagePositionLast[1] - imagePositionFirst[1]) / (double) (dims[2] - 1);
-        daffine[2][2] = (imagePositionLast[2] - imagePositionFirst[2]) / (double) (dims[2] - 1);
+        daffine[2][0] = (float) ((imagePositionLast[0] - imagePositionFirst[0]) / (double) (dims[2] - 1));
+        daffine[2][1] = (float) ((imagePositionLast[1] - imagePositionFirst[1]) / (double) (dims[2] - 1));
+        daffine[2][2] = (float) ((imagePositionLast[2] - imagePositionFirst[2]) / (double) (dims[2] - 1));
 
-        float[][] extents = new float[2][3];
-        extents[0][0] = (float)daffine[3][0];
-        extents[0][1] = (float)daffine[3][1];
-        extents[0][2] = (float)daffine[3][2];
-        for (int i = 0; i < 3; i++) {
-            extents[1][i] = (float)(extents[0][i] + daffine[0][i] * (w - 1) + daffine[1][i] * (h - 1) + daffine[2][i] * (d - 1));
-            if(extents[0][i] > extents[1][i]) {
-                float tmp = extents[1][i];
-                extents[1][i] = extents[0][i];
-                extents[0][i] = tmp;
-            }
-        }                
-
-        //sort extents 
-        float tmp;
-        for (int i = 0; i < 3; i++) {
-            if(extents[0][i] > extents[1][i]) {
-                tmp = extents[0][i];
-                extents[0][i] = extents[1][i];
-                extents[1][i] = tmp;
-            }
-        }
-        
-        switch (params.get(POSITION)) {
-            case ReadDICOMShared.POSITION_CENTER:
-                //center affine
-                for (int i = 0; i < 3; i++) {
-                    daffine[3][i] -= (extents[1][i] + extents[0][i]) / 2.0;
-                }
-                break;
-            case ReadDICOMShared.POSITION_ZERO:
-                for (int i = 0; i < 3; i++) {
-                    daffine[3][i] = 0.0;
-                }
-                break;
-        }
-
-        //set affine to field
-        float[][] affine = new float[4][3];
-        for (int i = 0; i < 4; i++) {
-            for (int j = 0; j < 3; j++) {
-                affine[i][j] = (float) daffine[i][j];
-            }
-        }
-        
-        switch (params.get(LENGTH_UNIT)) {
-            case ReadDICOMShared.UNIT_M:
-                //normalize affine to m
-                for (int i = 0; i < 4; i++)
-                    for (int j = 0; j < 3; j++)
-                        affine[i][j] /= 1000.0;
-                break;
-            case ReadDICOMShared.UNIT_CM:
-                //normalize affine to cm
-                for (int i = 0; i < 4; i++)
-                    for (int j = 0; j < 3; j++)
-                        affine[i][j] /= 10.0;
-                break;
-            default:
-        }
-        
-        field.setAffine(affine);
-
-        float[][] physExtents = new float[2][3];
-        for (int i = 0; i < 3; i++) {
-            physExtents[0][i] = (float) (extents[0][i]);
-            physExtents[1][i] = (float) (extents[1][i]);
-        }
-        field.setPreferredExtents(field.getPreferredExtents(), physExtents);
-
+        applyDicomFieldGeometry(daffine, field);
         return field;
     }
 
@@ -1688,71 +1428,7 @@ public class ReadDICOMCore
         daffine[2][1] = (imagePositionLast[1] - imagePositionFirst[1]) / (double) (N - 1);
         daffine[2][2] = (imagePositionLast[2] - imagePositionFirst[2]) / (double) (N - 1);
 
-        float[][] extents = new float[2][3];
-        extents[0][0] = (float)daffine[3][0];
-        extents[0][1] = (float)daffine[3][1];
-        extents[0][2] = (float)daffine[3][2];
-        for (int i = 0; i < 3; i++) {
-            extents[1][i] = (float)(extents[0][i] + daffine[0][i] * (w - 1) + daffine[1][i] * (h - 1) + daffine[2][i] * (N - 1));
-        }
-        
-        //sort extents 
-        float tmp;
-        for (int i = 0; i < 3; i++) {
-            if(extents[0][i] > extents[1][i]) {
-                tmp = extents[0][i];
-                extents[0][i] = extents[1][i];
-                extents[1][i] = tmp;
-            }
-        }
-
-        switch (params.get(POSITION)) {
-            case ReadDICOMShared.POSITION_CENTER:
-                //center affine
-                for (int i = 0; i < 3; i++) {
-                    daffine[3][i] -= (extents[1][i] + extents[0][i]) / 2.0;
-                }
-                break;
-            case ReadDICOMShared.POSITION_ZERO:
-                for (int i = 0; i < 3; i++) {
-                    daffine[3][i] = 0.0;
-                }
-                break;
-        }
-
-        //set affine to field
-        float[][] affine = new float[4][3];
-        for (int i = 0; i < 4; i++) {
-            for (int j = 0; j < 3; j++) {
-                affine[i][j] = (float) daffine[i][j];
-            }
-        }
-        
-        switch (params.get(LENGTH_UNIT)) {
-            case ReadDICOMShared.UNIT_M:
-                //normalize affine to m
-                for (int i = 0; i < 4; i++)
-                    for (int j = 0; j < 3; j++)
-                        affine[i][j] /= 1000.0;
-                break;
-            case ReadDICOMShared.UNIT_CM:
-                //normalize affine to cm
-                for (int i = 0; i < 4; i++)
-                    for (int j = 0; j < 3; j++)
-                        affine[i][j] /= 10.0;
-                break;
-            default:
-        }
-        
-        field.setAffine(affine);
-
-        float[][] physExtents = new float[2][3];
-        for (int i = 0; i < 3; i++) {
-            physExtents[0][i] = (float) (extents[0][i]);
-            physExtents[1][i] = (float) (extents[1][i]);
-        }
-        field.setPreferredExtents(field.getPreferredExtents(), physExtents);
-
+        applyDicomFieldGeometry(daffine, field);
         return field;
     }
 
@@ -1783,6 +1459,66 @@ public class ReadDICOMCore
     public static String[] getOutFieldNames()
     {
         return new String[]{OUT_RFIELD_MAIN};
+    }
+    
+    private void applyDicomFieldGeometry(double[][] daffine, RegularField field) {
+        //prepare affine
+        float[][] affine = new float[4][3];
+        for (int i = 0; i < 4; i++) {
+            for (int j = 0; j < 3; j++) {
+                affine[i][j] = (float) daffine[i][j];
+            }
+        }       
+        field.setAffine(affine);
+        
+        //get calculated extents
+        float[][] extents = field.getExtents();
+        
+        //set position if required
+        switch (params.get(POSITION)) {
+            case ReadDICOMShared.POSITION_CENTER:
+                //center affine
+                for (int i = 0; i < 3; i++) {
+                    affine[3][i] -= (extents[1][i] + extents[0][i]) / 2.0;
+                }
+                field.setAffine(affine);
+                break;
+            case ReadDICOMShared.POSITION_ZERO:
+                for (int i = 0; i < 3; i++) {
+                    affine[3][i] = 0.0f;
+                }
+                field.setAffine(affine);
+                break;
+        }
+        
+        //set space unit and mapping
+        float[][] e;
+        float[][] pe = new float[2][3];
+        switch (params.get(LENGTH_UNIT)) {
+            case ReadDICOMShared.UNIT_M:
+                e = field.getPreferredExtents();
+                for (int i = 0; i < 2; i++) {
+                    for (int j = 0; j < 3; j++) {
+                        pe[i][j] = e[i][j]/1000.0f;
+                    }
+                }
+                field.setPreferredExtents(e, pe);
+                field.setCoordsUnit("m");
+                break;
+            case ReadDICOMShared.UNIT_CM:
+                e = field.getPreferredExtents();
+                for (int i = 0; i < 2; i++) {
+                    for (int j = 0; j < 3; j++) {
+                        pe[i][j] = e[i][j]/10.0f;
+                    }
+                }
+                field.setPreferredExtents(e, pe);                
+                field.setCoordsUnit("cm");
+                break;
+            default:
+                field.setCoordsUnit("mm");
+        } 
+        
     }
     
 } 
