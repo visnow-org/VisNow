@@ -387,7 +387,7 @@ public class FlowVisualization extends OutFieldVisualizationModule
             }
         }
         DataArray currentVectors = inField.getComponent(parameters.get(COMPONENT));
-        if (currentVectors != vectors || currentTime != lastTime) {
+        if (currentVectors != vectors || inField.getCurrentTime() != lastTime) {
             if (inField instanceof RegularField) {
                 vectors = currentVectors;
                 pullVectors();
@@ -400,6 +400,7 @@ public class FlowVisualization extends OutFieldVisualizationModule
                 estimateScale(vectors);
                 progressAgent.setProgress(.7);
             }
+            lastTime = inField.getCurrentTime();
         }
         if (inField instanceof RegularField) 
             streamlines = new ComputeRegularFieldStreamlines(inRegularField, baseScale, pullVects, 
@@ -409,7 +410,6 @@ public class FlowVisualization extends OutFieldVisualizationModule
             streamlines = new ComputeIrregularFieldStreamlines(inIrregularField, baseScale, 
                                                                parameters, streamlinePresentationParams,  
                                                                startField, progressAgent);
-        lastTime = currentTime;
         streamlines.updateStreamlines();
         outIrregularField = streamlines.getOutField();
         if (outIrregularField != null) {
@@ -474,8 +474,7 @@ public class FlowVisualization extends OutFieldVisualizationModule
 //                newPickCoords = -1;
 //            if (getInputFirstValue("time") != null) 
 //                currentTime = (Float)getInputFirstValue("time");
-            boolean isDifferentInField = 
-                    !isFromVNA() && newInField != inField;//hasDifferentDims);
+            boolean isDifferentInField = !isFromVNA() && newInField != inField;
 //            boolean isDifferentAuxField = 
 //                    !isFromVNA() &&  newAuxField != auxField;
 //            boolean isNewPick = 
@@ -483,7 +482,7 @@ public class FlowVisualization extends OutFieldVisualizationModule
             inField = newInField;
 //            auxField = newAuxField;
             if (isDifferentInField) {
-//                seedPointParams.setInputField(inField);
+                seedPointParams.setInputField(inField);
                 progressAgent.setProgress(.25);
                 seedPoints.setInField(inField);
                 progressAgent.setProgress(.5);
@@ -499,10 +498,8 @@ public class FlowVisualization extends OutFieldVisualizationModule
 //            if (isNewPick)
 //                seedPointParams.setPick(pickCoords);
 //            if (isDifferentInField || isDifferentAuxField  || isNewPick)
-            if (isDifferentInField)
-                seedPoints.setInField(inField);
-            if (currentTime != lastTime) 
-                inField.setCurrentTime(currentTime);
+//            if (isDifferentInField)
+//                seedPoints.setInField(inField);
             validateParametersAndSetSmart(isDifferentInField);
             gui.update(parameters, false);
             gui.streamlinesStatus(false);
