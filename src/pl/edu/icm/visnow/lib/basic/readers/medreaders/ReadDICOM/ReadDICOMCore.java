@@ -602,6 +602,18 @@ public class ReadDICOMCore
         if (att != null) {
             pixelSpacing = att.getDoubleValues();
         }
+        if(pixelSpacing.length > 2) {            
+            double[] tmp = new double[2];
+            int j = 0;
+            for (int i = 0; i < pixelSpacing.length; i++) {
+                if(j>1)
+                    break;
+                if(pixelSpacing[i] == 0.0)
+                    continue;
+                tmp[j++] = pixelSpacing[i];
+            }
+            pixelSpacing = tmp;
+        }
 
         double[] imagePositionFirst = null;
         att = atl.get(TagFromName.ImagePositionPatient);
