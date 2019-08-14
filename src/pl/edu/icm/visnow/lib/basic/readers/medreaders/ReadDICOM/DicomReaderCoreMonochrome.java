@@ -3188,6 +3188,9 @@ public class DicomReaderCoreMonochrome extends DicomReaderCore
 //            }
 //        }
 
+        System.out.println("huhu");
+
+
         if (useRescaleSlope) {
             for (int i = 0; i < iSliceData.length; i++) {
                 iSliceData[i] = (int) round((double) iSliceData[i] * rescaleSlope + (double) rescaleIntercept);
@@ -3199,6 +3202,7 @@ public class DicomReaderCoreMonochrome extends DicomReaderCore
             }
 //            bgValue = bgValue + rescaleIntercept;
         }
+
 
         if (photometricInterpretation.equals("MONOCHROME1")) {
             int maxValue = Integer.MIN_VALUE;
@@ -5548,15 +5552,47 @@ public class DicomReaderCoreMonochrome extends DicomReaderCore
 
 
 /*
+SINGLE FRAME
+dane            Bits-allocated      Bist-stored     PhotometricInterpretation   PixelRepresentation        rescale type     rescale slope       rescale intercept       pixel padding value           resulting range
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+uksw_xy500              16               16                  MONO2                   0 (unsigned int)            n/a             1                       0                    n/a                     7280 - 40091     
+CR-MONO1-10-chest       16               10                  MONO1                   0                           n/a             -                       -                    n/a                        0 - 979
+CT-MONO2-12-lomb-an2    16               12                  -                       0                           n/a             1                       -1024                n/a                                           (0x0008,0x0010) RecognitionCode = ACR-NEMA 2.0
+CT-MONO2-16-ankle       16               16                  MONO2                   1                           US              1                       -1024                0                       -992 - 3056
+CT-MONO2-16-brain       16               16                  MONO2                   1                           n/a             1                       0                    n/a                    -1057 - 1440
+CT-MONO2-16-chest       16               16                  MONO2                   1                           n/a             1                       0                    -1500                   -196 - 406
+CT-MONO2-16-ort         16               16                  MONO2                   1                           n/a             1                       -1024                -32768                 -3024 - 1254
+CT-MONO2-8-abdo          8                8                  MONO2                   0                           n/a             1                       0                    n/a                        0 - 255
+DCT0363                 16               16                  MONO2                   1                           US              1                       0                    n/a                    -1056 - 274
+MR-MONO2-12-an2         16               12                  MONO2                   0                           n/a             1                       0                    n/a                        0 - 2656
+MR-MONO2-12-angio-an1   12               12                  -                       0                           n/a             -                       -                                                                  (0x0008,0x0010) RecognitionCode = ACR-NEMA 1.0
+MR-MONO2-12-shoulder    16               12                  MONO2                   0                           US              3.774114                0.000061             n/a                        0 - 2246
+MR-MONO2-16-head        16               16                  MONO2                   1                           n/a             -                       -                    n/a                        0 - 575
+MR-MONO2-16-knee        16               16                  MONO2                   1                           n/a             -                       -                    n/a                     1024 - 1284
+nowinska                16               16                  MONO2                   0                           HU              1                   -8192                    n/a                    -8192 - 1493
+OT-MONO2-8-a7            8                8                  MONO2                   0                           n/a             -                       -                    n/a                        0 - 255
+OT-MONO2-8-colon         8                8                  MONO2                   0                           n/a             -                       -                    n/a                        0 - 255
+OT-MONO2-8-hip           8                8                  MONO2                   0                           n/a             -                       -                    n/a                        0 - 255
+OT-PAL-8-face
+paniela                 16               16                  MONO2                   1                           HU              1                   -1024                   -2000                   -1024 - 1246
+stopa                   16               12                  MONO2                   0                           n/a             1                   -1024                    n/a                    -1024 - 1610
+traficct                16               12                  MONO2                   0                           HU              1                   -1024                    n/a                    -1024 - 1334
+US-RGB-8-epicard
+US-RGB-8-esopecho
+
+
+MULTI FRAME
+/*
 dane        Bits-allocated      Bist-stored     PhotometricInterpretation   PixelRepresentation        rescale type     rescale slope       rescale intercept       pixel padding value           resulting range
 ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-uksw_xy500         16               16                  MONO2                   0 (unsigned int)            n/a             1                       0                    n/a                     7280 - 40091     
-DCT0363            16               16                  MONO2                   1                           US              1                       0                    n/a                    -1056 - 274
 angio               8                8                  MONO2                   0 (UNSIGNED INT)            n/a             n/a                     n/a                  n/a                        0 - 238
-nowinska           16               16                  MONO2                   0 (unsigned int)            HU              1                   -8192                    n/a                         ???
-paniela            16               16                  MONO2                   1                           HU              1                   -1024                   -2000                   -1024 - 1246
-stopa              16               12                  MONO2                   0 (unsigned int)            n/a             1                   -1024                    n/a                    -1024 - 1610
-traficct           16               12                  MONO2                   0 (unsigned int)            HU              1                   -1024                    n/a                    -1024 - 1334
+
+
+
+
+TODO
+- posprzatac kolejnosc dzialan na tablizach zgodnie z metoda w readDicomArrayOffsetMonochrome_16bitAsInt (najpierw upgrage zgodnie z BA/BS/PR i ewentualnie &FF, ?potem pixel padding?, potem ewentualnie recale slope, potem flip do MONO1?)
+- uwzglednić rescale slope / rescaleintercept jako physcial mapping
 
 
 */
