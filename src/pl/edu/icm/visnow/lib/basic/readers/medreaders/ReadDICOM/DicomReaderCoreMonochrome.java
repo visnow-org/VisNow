@@ -3119,7 +3119,7 @@ public class DicomReaderCoreMonochrome extends DicomReaderCore
         att = atl.get(TagFromName.RescaleSlope);
         if (att != null) {
             rescaleSlope = att.getSingleDoubleValueOrDefault(1.0);
-            useRescaleSlope = true;
+            useRescaleSlope = (rescaleSlope != 1.0);
         }
 
         int pixelPaddingValue = rescaleIntercept;
@@ -3149,7 +3149,7 @@ public class DicomReaderCoreMonochrome extends DicomReaderCore
             System.err.println("ERROR: " + dex.getMessage());
             return Integer.MAX_VALUE;
         }
-
+        
         if (sSliceData == null) {
             System.err.println("DICOM ERROR: Cannot read PixelData!");
             return Integer.MAX_VALUE;
@@ -3158,59 +3158,70 @@ public class DicomReaderCoreMonochrome extends DicomReaderCore
             System.err.println("Wrong PixelData size!");
             return Integer.MAX_VALUE;
         }
-
-        int bgValue = Integer.MAX_VALUE;
-        short v;
-        for (int i = 0; i < sSliceData.length; i++) {
-            v = sSliceData[i];
-            if (usePixelPaddingValue) {
-                if (((int) v < pixelPaddingValue || (int) v > pixelPaddingRangeLimit) && (int) v < bgValue) {
-                    bgValue = (int) v;
-                }
-            } else {
-                if ((int) v < bgValue) {
-                    bgValue = (int) v;
-                }
-            }
+                
+        int[] iSliceData = new int[sSliceData.length];
+        for (int i = 0; i < iSliceData.length; i++) {
+            iSliceData[i] = 0xFFFF&sSliceData[i];            
         }
-
-        if (usePixelPaddingValue) {
-            for (int i = 0; i < sSliceData.length; i++) {
-                if ((int) sSliceData[i] >= pixelPaddingValue && (int) sSliceData[i] <= pixelPaddingRangeLimit) {
-                    sSliceData[i] = (short) bgValue;
-                }
-            }
-        }
+        sSliceData = null;
+                
+////        int bgValue = Integer.MAX_VALUE;
+////        int v;
+////        for (int i = 0; i < iSliceData.length; i++) {
+////            v = iSliceData[i];
+////            if (usePixelPaddingValue) {
+////                if ((v < pixelPaddingValue || v > pixelPaddingRangeLimit) && v < bgValue) {
+////                    bgValue = v;
+////                }
+////            } else {
+////                if (v < bgValue) {
+////                    bgValue = v;
+////                }
+////            }
+////        }
+//
+//        if (usePixelPaddingValue) {
+//            for (int i = 0; i < iSliceData.length; i++) {
+//                if (iSliceData[i] >= pixelPaddingValue && iSliceData[i] <= pixelPaddingRangeLimit) {
+//                    iSliceData[i] = bgValue;
+//                }
+//            }
+//        }
 
         if (useRescaleSlope) {
-            for (int i = 0; i < sSliceData.length; i++) {
-                sSliceData[i] = (short) round((double) sSliceData[i] * rescaleSlope + (double) rescaleIntercept);
+            for (int i = 0; i < iSliceData.length; i++) {
+                iSliceData[i] = (int) round((double) iSliceData[i] * rescaleSlope + (double) rescaleIntercept);
             }
-            bgValue = (int) round((double) bgValue * rescaleSlope + (double) rescaleIntercept);
+//            bgValue = (int) round((double) bgValue * rescaleSlope + (double) rescaleIntercept);
         } else if (useRescaleIntercept && !useRescaleSlope) {
-            for (int i = 0; i < sSliceData.length; i++) {
-                sSliceData[i] = (short) (sSliceData[i] + rescaleIntercept);
+            for (int i = 0; i < iSliceData.length; i++) {
+                iSliceData[i] = iSliceData[i] + rescaleIntercept;
             }
-            bgValue = bgValue + rescaleIntercept;
+//            bgValue = bgValue + rescaleIntercept;
         }
 
         if (photometricInterpretation.equals("MONOCHROME1")) {
-            short maxValue = Short.MIN_VALUE;
-            for (int i = 0; i < sSliceData.length; i++) {
-                if (sSliceData[i] > maxValue)
-                    maxValue = sSliceData[i];
+            int maxValue = Integer.MIN_VALUE;
+            for (int i = 0; i < iSliceData.length; i++) {
+                if (iSliceData[i] > maxValue)
+                    maxValue = iSliceData[i];
             }
 
-            for (int i = 0; i < sSliceData.length; i++) {
-                sSliceData[i] = (short) (maxValue - sSliceData[i]);
+            for (int i = 0; i < iSliceData.length; i++) {
+                iSliceData[i] = maxValue - iSliceData[i];
             }
-            bgValue = maxValue - bgValue;
+  //          bgValue = maxValue - bgValue;
         }
 
         long li = 0;
+        int bgValue = Integer.MAX_VALUE;
+        int v;
         for (int y = 0; y < height; y += downsize[1]) {
             for (int x = 0; x < width; x += downsize[0]) {
-                iData.setInt(offset + li, 0xFFFF&sSliceData[y * width + x]);
+                v = iSliceData[y * width + x];
+                iData.setInt(offset + li, v);
+                if(v < bgValue)
+                    bgValue = v;
                 li++;
             }
         }
@@ -5533,3 +5544,19 @@ public class DicomReaderCoreMonochrome extends DicomReaderCore
     }
 
 }
+
+
+
+/*
+dane        Bits-allocated      Bist-stored     PhotometricInterpretation   PixelRepresentation        rescale type     rescale slope       rescale intercept       pixel padding value           resulting range
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+uksw_xy500         16               16                  MONO2                   0 (unsigned int)            n/a             1                       0                    n/a                     7280 - 40091     
+DCT0363            16               16                  MONO2                   1                           US              1                       0                    n/a                    -1056 - 274
+angio               8                8                  MONO2                   0 (UNSIGNED INT)            n/a             n/a                     n/a                  n/a                        0 - 238
+nowinska           16               16                  MONO2                   0 (unsigned int)            HU              1                   -8192                    n/a                         ???
+paniela            16               16                  MONO2                   1                           HU              1                   -1024                   -2000                   -1024 - 1246
+stopa              16               12                  MONO2                   0 (unsigned int)            n/a             1                   -1024                    n/a                    -1024 - 1610
+traficct           16               12                  MONO2                   0 (unsigned int)            HU              1                   -1024                    n/a                    -1024 - 1334
+
+
+*/
