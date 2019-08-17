@@ -115,7 +115,7 @@ public class AnisotropyComponent
         }
         // due to limited RAM and GPU RAM resources data will be processed in chunks.
         // compute cycle requires 3 float arrays (data, anisotropy, results)
-        long chunkSize = Math.min(graphFreeMem / 15, VisNow.getMemoryFree() / 15);
+        long chunkSize = Math.min(graphFreeMem, VisNow.getMemoryFree()) / 15;
         int  chunkWidth = (int)(chunkSize / sliceSize) - 2 * margin;
         nChunks = (dims[2] + chunkWidth - 1) / chunkWidth;
         chunks = new SoftReference[nChunks];
@@ -124,6 +124,14 @@ public class AnisotropyComponent
             chunkBounds[iChunk][0] =  (iChunk       * dims[2]) / nChunks;
             chunkBounds[iChunk][1] =  ((iChunk + 1) * dims[2]) / nChunks;
         }
+    }
+
+    public int getnChunks() {
+        return nChunks;
+    }
+
+    public int[][] getChunkBounds() {
+        return chunkBounds;
     }
     
     public float[] getChunk(int iChunk)
@@ -155,4 +163,19 @@ public class AnisotropyComponent
         chunks[iChunk] = new SoftReference<>(chunk);
         return chunk;
     }
+    
+    public static void main(String[] args)
+    {
+        int[] dims = {2000,2000,2000};
+        long n = 1;
+        for (int i = 0; i < dims.length; i++)
+            n *= dims[i];
+        FloatLargeArray data = new FloatLargeArray(n);
+        AnisotropyComponent cmp = new AnisotropyComponent(5, 10, dims, 1, data, AnisotropyType.AVERAGE, 3.f);
+        cmp.initChunks();
+        System.out.println(""+cmp.getnChunks());
+        for (int i = 0; i < cmp.getnChunks(); i++) 
+            System.out.printf("%5d %5d %n", cmp.getChunkBounds()[i][0], cmp.getChunkBounds()[i][1]);
+    }
+    
 }

@@ -344,7 +344,12 @@ public class FieldLineProbe
         int[] index = new int[nodes.size()];
         int[] reindex = new int[nodes.size()];
         index[0] = 0;
-        reindex[nodes.get(0).index] = 0;
+        try {
+            reindex[nodes.get(0).index] = 0;
+        } catch (Exception e) {
+            System.out.println("" + nodes.size() + " " + nodes.get(0).index);
+        }
+        
         float val = nodes.get(0).v;
         nOutNodes = 1;
         for (int i = 1; i < nodes.size(); i++) 

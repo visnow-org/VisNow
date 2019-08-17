@@ -281,6 +281,8 @@ public class SeedPoints
             @Override
             public void parameterChanged(String name)
             {
+                if (inField == null)
+                    return;
                 switch (name) {
                 case SeedPointParams.TYPE:
                     seedPointsGroup.removeAllChildren();

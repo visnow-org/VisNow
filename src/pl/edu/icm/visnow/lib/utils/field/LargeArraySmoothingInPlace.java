@@ -104,13 +104,12 @@ public class LargeArraySmoothingInPlace
     
     public static class DirectionalArraySmoothingInPlace implements Runnable
     {
-        private int[] dims;
-        private FloatLargeArray data;
+        private final int[] dims;
+        private final FloatLargeArray data;
+        private final int vlen;
         private int direction = 0;
-        private int radius = 5;
         private int nThreads = 1;
         private int iThread = 0;
-        private int vlen;
         private float[] inSlice;
         private float[] outSlice;
         
@@ -118,14 +117,12 @@ public class LargeArraySmoothingInPlace
         private float[] kernelDist;
         
         public DirectionalArraySmoothingInPlace(int direction, int[] dims, FloatLargeArray data, 
-                                                float[] kernel, float[] kernelDist, int radius,
+                                                float[] kernel, float[] kernelDist,
                                                 int nThreads, int iThread)
         {
             this.dims = dims;
             this.data = data;
             this.direction = direction;
-            this.radius = radius;
-            
             this.nThreads = nThreads;
             this.iThread = iThread;
             long nData = 1;
@@ -234,7 +231,7 @@ public class LargeArraySmoothingInPlace
                 workThreads[iThread] = 
                     new Thread(
                          new DirectionalArraySmoothingInPlace(direction, dims, data, 
-                                                              kernel, kernelDist, radius, 
+                                                              kernel, kernelDist, 
                                                               nThreads, iThread));
                 workThreads[iThread].start();
             }
@@ -261,7 +258,7 @@ public class LargeArraySmoothingInPlace
             for (int iThread = 0; iThread < workThreads.length; iThread++) {
                 workThreads[iThread] = 
                         new Thread(new DirectionalArraySmoothingInPlace(direction, dims, data, 
-                                                                        kernel, kernelDist, radius, 
+                                                                        kernel, kernelDist,
                                                                         nThreads, iThread));
                 workThreads[iThread].start();
             }

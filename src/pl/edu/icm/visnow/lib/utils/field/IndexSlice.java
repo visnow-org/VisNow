@@ -42,7 +42,6 @@ package pl.edu.icm.visnow.lib.utils.field;
 import java.util.Arrays;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
 import pl.edu.icm.jlargearrays.LargeArray;
-import pl.edu.icm.jlargearrays.LargeArrayType;
 import pl.edu.icm.jlargearrays.LargeArrayUtils;
 import pl.edu.icm.jscic.Field;
 import pl.edu.icm.jscic.RegularField;
