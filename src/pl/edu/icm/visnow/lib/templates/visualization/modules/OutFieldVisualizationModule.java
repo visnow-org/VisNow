@@ -53,6 +53,7 @@ import pl.edu.icm.visnow.geometries.objects.*;
 import pl.edu.icm.visnow.geometries.objects.generics.OpenBranchGroup;
 import pl.edu.icm.visnow.geometries.parameters.PresentationParams;
 import pl.edu.icm.visnow.geometries.parameters.RenderingParams;
+import pl.edu.icm.visnow.geometries.utils.IrregularFieldGeometryUtilities;
 import pl.edu.icm.visnow.geometries.utils.transform.LocalToWindow;
 import pl.edu.icm.visnow.lib.templates.visualization.guis.FieldVisualizationGUI;
 import pl.edu.icm.visnow.lib.types.VNGeometryObject;
@@ -166,8 +167,9 @@ public abstract class OutFieldVisualizationModule extends VisualizationModule
         if (outField instanceof IrregularField) {
             outIrregularField = (IrregularField) outField;
             outRegularField = null;
-            for (CellSet cs : outIrregularField.getCellSets())
-                cs.generateDisplayData(outIrregularField.getCurrentCoords());
+            IrregularFieldGeometryUtilities.generateDisplayData(outIrregularField);
+//            for (CellSet cs : outIrregularField.getCellSets())
+//                cs.generateDisplayData(outIrregularField.getCurrentCoords());
             irregularFieldGeometry.setIgnoreUpdate(true);
             irregularFieldGeometry.setData(outIrregularField, presentationParamString);
             irregularFieldGeometry.setIgnoreUpdate(false);
