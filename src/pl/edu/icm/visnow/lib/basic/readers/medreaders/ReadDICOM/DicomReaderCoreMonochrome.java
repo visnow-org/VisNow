@@ -5592,7 +5592,7 @@ angio               8                8                  MONO2                   
 
 TODO
 - posprzatac kolejnosc dzialan na tablizach zgodnie z metoda w readDicomArrayOffsetMonochrome_16bitAsInt (najpierw upgrage zgodnie z BA/BS/PR i ewentualnie &FF, ?potem pixel padding?, potem ewentualnie recale slope, potem flip do MONO1?)
-- uwzglednić rescale slope / rescaleintercept jako physcial mapping
+- uwzglednić rescale slope / rescaleintercept jako physcial mapping? 
 
 
 */

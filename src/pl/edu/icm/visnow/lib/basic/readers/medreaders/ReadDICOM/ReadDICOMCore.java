@@ -40,6 +40,15 @@
 package pl.edu.icm.visnow.lib.basic.readers.medreaders.ReadDICOM;
 
 import com.pixelmed.dicom.*;
+import java.awt.image.BufferedImage;
+import java.awt.image.DataBuffer;
+import java.awt.image.DataBufferByte;
+import java.awt.image.DataBufferDouble;
+import java.awt.image.DataBufferFloat;
+import java.awt.image.DataBufferInt;
+import java.awt.image.DataBufferShort;
+import java.awt.image.DataBufferUShort;
+import java.awt.image.WritableRaster;
 
 import java.io.File;
 import java.io.IOException;
@@ -55,7 +64,9 @@ import pl.edu.icm.visnow.lib.utils.denoising.*;
 import static pl.edu.icm.visnow.lib.utils.denoising.AnisotropicDenoisingParams.*;
 import pl.edu.icm.visnow.lib.utils.field.FieldSmoothDown;
 import static org.apache.commons.math3.util.FastMath.*;
+import pl.edu.icm.jlargearrays.LargeArray;
 import pl.edu.icm.jscic.Field;
+import pl.edu.icm.jscic.dataarrays.DataArrayType;
 import pl.edu.icm.visnow.engine.core.Parameters;
 import pl.edu.icm.visnow.system.main.VisNow;
 import static pl.edu.icm.visnow.lib.basic.readers.medreaders.ReadDICOM.ReadDICOMShared.*;
@@ -486,7 +497,7 @@ public class ReadDICOMCore
             params.setParameterActive(false);
             //filelist ready
             if (N == 1 && numberOfFrames == 1) {
-                field = readSingleDicomFile(atls.get(0), fileListFiltered.get(0));
+                field = newReadSingleDicomFile(atls.get(0), fileListFiltered.get(0));
             } else if (N == 1 && numberOfFrames > 1) {
                 field = readSingleDicomFramesFile(atls.get(0), fileListFiltered.get(0));
             } else {
@@ -689,7 +700,7 @@ public class ReadDICOMCore
         }
     }
 
-    public RegularField readSingleDicomFramesFileAsDim(AttributeList atl, String filePath) throws DicomException, IOException
+    private RegularField readSingleDicomFramesFileAsDim(AttributeList atl, String filePath) throws DicomException, IOException
     {
         DICOMSortingEntry entry = new DICOMSortingEntry(filePath, atl, new double[]{0});
 
@@ -891,7 +902,7 @@ public class ReadDICOMCore
         return field;
     }
 
-    public RegularField readSingleDicomFramesFileAsTime(AttributeList atl, String filePath) throws DicomException, IOException
+    private RegularField readSingleDicomFramesFileAsTime(AttributeList atl, String filePath) throws DicomException, IOException
     {
         DICOMSortingEntry entry = new DICOMSortingEntry(filePath, atl, new double[]{0});
 
@@ -1532,5 +1543,123 @@ public class ReadDICOMCore
         } 
         
     }
+
+
+
+
+    public RegularField newReadSingleDicomFile(AttributeList atl, String filePath) throws DicomException, IOException
+    {
+        DicomSourceImage si = new DicomSourceImage(filePath);
+        int bgValue = si.getBackgroundValue();
+        int cols = si.getWidth();
+        int rows = si.getHeight();
+        int maskValue = si.getMaskValue();
+        int nFrames = si.getNumberOfFrames();
+        String title = si.getTitle();
+                
+        LargeArray[] data = si.getLargeArrays();
+        double minValue = si.getMinimum();
+        double maxValue = si.getMaximum();
+        
+        Attribute att;
+    
+        int[] downsize = params.get(DOWNSIZE);
+        boolean useDownsize = false;
+        for (int i = 0; i < downsize.length; i++) {
+            if(downsize[i] != 1) {
+                useDownsize = true;
+                break;
+            }            
+        }
+        
+        int[] dims = new int[2];
+        dims[0] = (int) ceil((double) cols / (double) downsize[0]);
+        dims[1] = (int) ceil((double) rows / (double) downsize[1]);
+        
+        RegularField field = new RegularField(dims);
+        
+        //TODO read_as ?
+        //TODO mono1?
+        //TODO RGB
+        //TODO rescale
+        
+        
+        if(useDownsize) {
+            //TODO
+        } else {
+            if(data.length == 1) {
+                DataArray da = DataArray.create(data[0], 1, title);
+                if (params.get(READ_AS) == ReadDICOMShared.READ_AS_BYTES) {
+                    da.setPreferredRanges(0, 255, params.get(LOW), params.get(HIGH));
+                }
+                field.addComponent(da);
+            } else if(data.length == 3) {
+                DataArray daR = DataArray.create(data[0], 1, title+"_RED");
+                DataArray daG = DataArray.create(data[1], 1, title+"_GREEN");
+                DataArray daB = DataArray.create(data[2], 1, title+"_BLUE");
+                field.addComponent(daR);
+                field.addComponent(daG);
+                field.addComponent(daB);                
+            }
+        }
+        
+
+        double w = cols, h = rows;
+
+        double[] pixelSpacing = {1.0, 1.0};
+        att = atl.get(TagFromName.PixelSpacing);
+        if (att != null) {
+            pixelSpacing = att.getDoubleValues();
+        }
+        if(pixelSpacing.length > 2) {            
+            double[] tmp = new double[2];
+            int j = 0;
+            for (int i = 0; i < pixelSpacing.length; i++) {
+                if(j>1)
+                    break;
+                if(pixelSpacing[i] == 0.0)
+                    continue;
+                tmp[j++] = pixelSpacing[i];
+            }
+            pixelSpacing = tmp;
+        }
+
+        double[] imagePositionFirst = null;
+        att = atl.get(TagFromName.ImagePositionPatient);
+        if (att != null) {
+            imagePositionFirst = att.getDoubleValues();
+        } else {
+            imagePositionFirst = new double[3];
+            imagePositionFirst[0] = 0;
+            imagePositionFirst[1] = 0;
+            imagePositionFirst[2] = 0;
+        }
+
+        double[] imageOrientation = {1.0, 0.0, 0.0, 0.0, 1.0, 0.0};
+        att = atl.get(TagFromName.ImageOrientationPatient);
+        if (!params.get(IGNORE_ORIENTATION) && att != null) {
+            imageOrientation = att.getDoubleValues();
+        }
+
+        double[][] daffine = new double[4][3];
+        daffine[3][0] = imagePositionFirst[0];
+        daffine[3][1] = imagePositionFirst[1];
+        daffine[3][2] = imagePositionFirst[2];
+
+        daffine[0][0] = imageOrientation[0] * (double) pixelSpacing[0];
+        daffine[0][1] = imageOrientation[1] * (double) pixelSpacing[0];
+        daffine[0][2] = imageOrientation[2] * (double) pixelSpacing[0];
+        daffine[1][0] = imageOrientation[3] * (double) pixelSpacing[1];
+        daffine[1][1] = imageOrientation[4] * (double) pixelSpacing[1];
+        daffine[1][2] = imageOrientation[5] * (double) pixelSpacing[1];
+
+        daffine[2][0] = daffine[0][1] * daffine[1][2] - daffine[0][2] * daffine[1][1];
+        daffine[2][1] = daffine[0][2] * daffine[1][0] - daffine[0][0] * daffine[1][2];
+        daffine[2][2] = daffine[0][0] * daffine[1][1] - daffine[0][1] * daffine[1][0];
+        
+        applyDicomFieldGeometry(daffine, field);
+        return field;
+    }
+
     
 } 
