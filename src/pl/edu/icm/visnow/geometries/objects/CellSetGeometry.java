@@ -41,6 +41,7 @@ package pl.edu.icm.visnow.geometries.objects;
 import java.awt.Color;
 import java.awt.Font;
 import java.util.ArrayList;
+import java.util.Arrays;
 import pl.edu.icm.jscic.Field;
 import pl.edu.icm.jscic.CellSet;
 import pl.edu.icm.jscic.IrregularField;
@@ -65,6 +66,7 @@ import pl.edu.icm.jlargearrays.FloatLargeArray;
 import pl.edu.icm.jscic.cells.CellType;
 import pl.edu.icm.jscic.dataarrays.DataArraySchema;
 import static pl.edu.icm.visnow.geometries.objects.generics.ObjectCapabilities.*;
+import pl.edu.icm.visnow.geometries.utils.IrregularFieldGeometryUtilities;
 import pl.edu.icm.visnow.geometries.utils.transform.LocalToWindow;
 
 /**
@@ -342,17 +344,18 @@ public class CellSetGeometry extends OpenBranchGroup
             nTriangles += 2 * quadCellArray.getNCells();
         if (segCellArray != null) {
             shownSegments = new boolean[segCellArray.getNCells()];
+            Arrays.fill(shownSegments, false);
             float featureAngle = renderingParams.getMinEdgeDihedral();
             float[] edgeAngles = segCellArray.getCellDihedrals();
-            if (edgeAngles != null)
-                for (int i = 0; i < segCellArray.getNCells(); i++) {
-                    shownSegments[i] = edgeAngles[i] >= featureAngle;
-                    if (shownSegments[i])
+            if (edgeAngles != null) {
+                for (int i = 0; i < segCellArray.getNCells(); i++)
+                    if (edgeAngles[i] >= featureAngle) {
+                        shownSegments[i] = true;
                         nSegments += 1;
                 }
+            }
             else {
-                for (int i = 0; i < segCellArray.getNCells(); i++)
-                    shownSegments[i] = true;
+                Arrays.fill(shownSegments, true);        
                 nSegments = segCellArray.getNCells();
             }
         }
@@ -989,8 +992,11 @@ public class CellSetGeometry extends OpenBranchGroup
         segCellArray = null;
         if ((mode & RenderingParams.SEGMENT_CELLS) != 0)
             segCellArray = cellSet.getCellArray(CellType.SEGMENT);
-        if ((mode & RenderingParams.EDGES) != 0)
+        if ((mode & RenderingParams.EDGES) != 0) {
             segCellArray = cellSet.getBoundaryCellArray(CellType.SEGMENT);
+            if (segCellArray == null)
+                IrregularFieldGeometryUtilities.generateSurfaceEdgeDihedrals(cellSet, inField.getCurrentCoords());
+        }
         triangleCellArray = null;
         quadCellArray = null;
         if ((mode & RenderingParams.SURFACE) != 0 || renderingParams.getShadingMode() == RenderingParams.BACKGROUND) {

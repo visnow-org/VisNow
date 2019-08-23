@@ -223,7 +223,9 @@ public class IrregularFieldGeometryUtilities
                 float sp = 0;
                 for (int k = 0; k < 3; k++) 
                     sp += s.normal[k] * s0.normal[k];
-                s0.setAngle((float)(CNV * Math.acos(sp)));
+                sp = Math.max(-1, Math.min(sp, 1));
+                float angle = (float)(CNV * Math.acos(sp));
+                s0.setAngle(angle);
             }
         }
         else
@@ -280,6 +282,7 @@ public class IrregularFieldGeometryUtilities
         if (boundaryCellArrays[CellType.TRIANGLE.getValue()] != null) {
             CellArray triangles = boundaryCellArrays[CellType.TRIANGLE.getValue()];
             int nThreads = Math.min(nCores, (triangles.getNCells() * 3) / 100000 + 1);
+            nThreads = 1;
             if (nThreads == 1)
                 new CreateEdgesDataPart(1, 0, 3, triangles.getNodes(), triNormals, segments).run();
             else {
@@ -391,20 +394,18 @@ public class IrregularFieldGeometryUtilities
         }
 
     }
-
-    /**
-     * Generates boundary cells, cell normals and computes dihedral angles on surface.
+     /**
+     * Computes dihedral edges (feature edges) for segments on the surface of the cell set
      *
-     * @param coords coordinates of the polyhedron.
+     * @param cellSet cell set to process; 
+     * on return, edges on the cell set will be created and feature edge values  will be computed
+     * note: if an edge has two adjacent faces, feature edge (in degrees) is stored; 
+     * otherwise, a value 180 deg is stored to ensure that such edge will be displayed 
+     * regardless of the feature edge selector setting
+     * @param coords coordinates of the cell set nodes.
      */
-    public static void generateDisplayData(CellSet cellSet, FloatLargeArray coords)
+    public static void generateSurfaceEdgeDihedrals(CellSet cellSet, FloatLargeArray coords)
     {
-        LapTimer timer = new LapTimer("generateDisplayData");
-        cellSet.generateExternFaces();
-        timer.lap("generateExternFaces");
-        createBoundaryCellNormals(cellSet, coords);
-        timer.lap("createBoundaryCellNormals");
-        
         FloatLargeArray triNormals = null;
         FloatLargeArray quadNormals = null;
         if (cellSet.getBoundaryCellArray(CellType.TRIANGLE) != null)
@@ -416,7 +417,24 @@ public class IrregularFieldGeometryUtilities
         cellSet.setBoundaryCellArray(generateSurfaceEdgesWithAngles(cellSet.getCellArrays(), 
                                                                     cellSet.getBoundaryCellArrays(), 
                                                                     triNormals, quadNormals));
-        timer.lap("createEdgeAngles");
+    }
+
+    /**
+     * Generates boundary cells and cell normals on surface of a given cell set.
+     *
+     * @param cellSet cell set to process; 
+     * on return, boundary cell arrays will be created and external surface cell normals will be computed
+     * @param coords coordinates of the cell set nodes.
+     */
+    public static void generateDisplayData(CellSet cellSet, FloatLargeArray coords)
+    {
+//        LapTimer timer = new LapTimer("generateDisplayData");
+        cellSet.generateExternFaces();
+//        timer.lap("generateExternFaces");
+        createBoundaryCellNormals(cellSet, coords);
+//        timer.lap("createBoundaryCellNormals");
+//        generateSurfaceEdgeDihedrals(cellSet, coords);  //this call will be moved to the CellSetGeometry for lazy evaluation
+//        timer.lap("createEdgeAngles");
     }
     
     public static void generateDisplayData(IrregularField field)

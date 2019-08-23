@@ -340,7 +340,7 @@ public class GUI extends javax.swing.JPanel
                 geometryTypeCombo.setSelectedIndex(1);
                 break;
             case 3:
-                dimSlider.setAll(5, 300, 30);
+                dimSlider.setAll(3, 300, 30);
                 geometryTypeCombo.setModel(new DefaultComboBoxModel(geoms3D));
                 geometryTypeCombo.setSelectedIndex(1);
                 break;

@@ -58,6 +58,7 @@ import pl.edu.icm.visnow.engine.core.Parameters;
 import static pl.edu.icm.visnow.lib.basic.testdata.TestField.TestFieldShared.*;
 import static org.apache.commons.math3.util.FastMath.*;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
+import pl.edu.icm.jlargearrays.LongLargeArray;
 import pl.edu.icm.visnow.geometries.parameters.RenderingParams;
 import static pl.edu.icm.visnow.lib.basic.testdata.TestField.TestFieldShared.GeometryType.*;
 import pl.edu.icm.visnow.lib.types.VNIrregularField;
@@ -274,6 +275,11 @@ public class TestField extends OutFieldVisualizationModule
         } else {
             createTestRegularField(p.get(NUMBER_OF_DIMENSIONS), resolution, selectedComponents,
                                    VisNow.availableProcessors(), progressAgent);
+            long nNodes = outRegularField.getNNodes();
+            LongLargeArray ind = new LongLargeArray(nNodes);
+            for (long i = 0; i < ind.length(); i++) 
+                ind.setLong(i, i);
+            outRegularField.addComponent(DataArray.create(ind, 1, "node_index"));
             if (p.get(STRUCT_TYPE) == StructureType.REGULAR) {
                 outField = outRegularField;
                 setOutputValue("outRegularField", new VNRegularField(outRegularField));
