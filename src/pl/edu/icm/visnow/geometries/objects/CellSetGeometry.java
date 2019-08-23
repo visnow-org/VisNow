@@ -1003,14 +1003,6 @@ public class CellSetGeometry extends OpenBranchGroup
             triangleCellArray = cellSet.getBoundaryCellArray(CellType.TRIANGLE);
             quadCellArray = cellSet.getBoundaryCellArray(CellType.QUAD);
         }
-
-//        if (segCellArray == null && triangleCellArray == null && quadCellArray == null && pointCellArray == null) {
-//            System.out.println("[CellSetGeometry.updateGeometry()]: boundary cell arrays are empty, " +
-//                    "nothing to visualize (tip: try calling generateExternFaces() on your cell set)");
-//            if (detach)
-//                this.postattach();
-//            return;
-//        }
         outObj2DStruct.removeAllChildren();
         outObj2DStruct.setName("irregular geometry");
 
