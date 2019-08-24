@@ -282,7 +282,6 @@ public class IrregularFieldGeometryUtilities
         if (boundaryCellArrays[CellType.TRIANGLE.getValue()] != null) {
             CellArray triangles = boundaryCellArrays[CellType.TRIANGLE.getValue()];
             int nThreads = Math.min(nCores, (triangles.getNCells() * 3) / 100000 + 1);
-            nThreads = 1;
             if (nThreads == 1)
                 new CreateEdgesDataPart(1, 0, 3, triangles.getNodes(), triNormals, segments).run();
             else {
@@ -344,6 +343,59 @@ public class IrregularFieldGeometryUtilities
         return out;
     }
     
+    private static class ComputeCellNormalsPart implements Runnable
+    {
+        private final int nThreads;
+        private final int iThread;
+        private final int nCellNodes;
+        private final FloatLargeArray coords;
+        private final int[] nodes;
+        private final byte[] orientation;
+        private final FloatLargeArray cellNormals;
+        private final float[] v0 = new float[3];
+        private final float[] v1 = new float[3];
+        private final float[] v  = new float[3];
+
+        public ComputeCellNormalsPart(int nThreads,   int iThread, 
+                                      int nCellNodes, int[] nodes, byte[] orientation, 
+                                      FloatLargeArray coords, FloatLargeArray cellNormals) {
+            this.nThreads = nThreads;
+            this.iThread = iThread;
+            this.nCellNodes = nCellNodes;
+            this.coords = coords;
+            this.nodes = nodes;
+            this.orientation = orientation;
+            this.cellNormals = cellNormals;
+        }
+
+        @Override
+        public void run() 
+        {
+            int nCells = nodes.length / nCellNodes;
+            
+            for (int i = (iThread * nCells) / nThreads; i < ((iThread + 1) * nCells) / nThreads; i++) {
+                for (int j = 0; j < 3; j++) {
+                    v0[j] = coords.getFloat(3 * (long) nodes[i * nCellNodes + 1] + j) - 
+                            coords.getFloat(3 * (long) nodes[i * nCellNodes] + j);
+                    v1[j] = coords.getFloat(3 * (long) nodes[i * nCellNodes + 2] + j) - 
+                            coords.getFloat(3 * (long) nodes[i * nCellNodes] + j);
+                }
+                v[0] = v0[1] * v1[2] - v0[2] * v1[1];
+                v[1] = v0[2] * v1[0] - v0[0] * v1[2];
+                v[2] = v0[0] * v1[1] - v0[1] * v1[0];
+                float r = (float) (v[0] * v[0] + v[1] * v[1] + v[2] * v[2]);
+                if (r == 0) 
+                    continue;
+                if (orientation[i] == 1) 
+                    for (int j = 0; j < 3; j++)
+                        v[j] /= r;
+                else
+                    for (int j = 0; j < 3; j++)
+                        v[j] /= -r;
+                LargeArrayUtils.arraycopy(v, 0, cellNormals, 3 * (long)i, 3);
+            }
+        }
+    }
     /**
      * Creates normal vectors for 2D boundary cells.
      *
@@ -354,40 +406,29 @@ public class IrregularFieldGeometryUtilities
         if (cellSet.getBoundaryCellArrays() == null || coords == null) {
             throw new IllegalArgumentException("boundaryCellArrays == null || coords == null");
         }
+        int nCores = Runtime.getRuntime().availableProcessors();
         for (int cellArrayIndex = Cell.getNProperCellTypesUpto1D(); cellArrayIndex < Cell.getNProperCellTypesUpto2D(); cellArrayIndex++) {
             CellArray ar = cellSet.getBoundaryCellArrays()[cellArrayIndex];
             if (ar == null || ar.getNCells() < 1) 
                 continue;
+            int nThreads = Math.min(nCores, (ar.getNCells() * 3) / 100000 + 1);
             FloatLargeArray cellNormals = new FloatLargeArray(3 * (long) ar.getNCells());
-            int n = ar.getType().getNVertices();
-            float[] v0 = new float[3];
-            float[] v1 = new float[3];
-            int[] nodes = ar.getNodes();
-            byte[] orientation = ar.getOrientations();
-            int i;
-            for (i = 0; i < ar.getNCells(); i++) {
-                for (int j = 0; j < 3; j++) {
-                    v0[j] = coords.getFloat(3 * (long) nodes[i * n + 1] + j) - coords.getFloat(3 * (long) nodes[i * n] + j);
-                    v1[j] = coords.getFloat(3 * (long) nodes[i * n + 2] + j) - coords.getFloat(3 * (long) nodes[i * n] + j);
+            if (nThreads == 1)
+                new ComputeCellNormalsPart(1, 0, ar.getNCellNodes(), ar.getNodes(), ar.getOrientations(),
+                                           coords,  cellNormals).run();
+            else {
+                Future[] futures = new Future[nThreads];
+                for (int iThread = 0; iThread < nThreads; iThread++) {
+                    futures[iThread] = ConcurrencyUtils.submit(
+                                       new ComputeCellNormalsPart(nThreads, iThread, 
+                                               ar.getNCellNodes(), ar.getNodes(), ar.getOrientations(),
+                                               coords,  cellNormals));
                 }
-                cellNormals.setFloat(3 * (long) i, v0[1] * v1[2] - v0[2] * v1[1]);
-                cellNormals.setFloat(3 * (long) i + 1, v0[2] * v1[0] - v0[0] * v1[2]);
-                cellNormals.setFloat(3 * (long) i + 2, v0[0] * v1[1] - v0[1] * v1[0]);
-                float r = cellNormals.getFloat(3 * (long) i) * cellNormals.getFloat(3 * (long) i) +
-                    cellNormals.getFloat(3 * (long) i + 1) * cellNormals.getFloat(3 * (long) i + 1) +
-                    cellNormals.getFloat(3 * (long) i + 2) * cellNormals.getFloat(3 * (long) i + 2);
-                if (r == 0) {
-                    continue;
-                }
-                r = (float) (sqrt(r));
-                if (orientation[i] == 1) {
-                    for (int j = 0; j < 3; j++) {
-                        cellNormals.setFloat(3 * (long) i + j, cellNormals.getFloat(3 * (long) i + j) / r);
-                    }
-                } else {
-                    for (int j = 0; j < 3; j++) {
-                        cellNormals.setFloat(3 * (long) i + j, cellNormals.getFloat(3 * (long) i + j) / -r);
-                    }
+                try {
+                    ConcurrencyUtils.waitForCompletion(futures);
+                } catch (InterruptedException | ExecutionException ex) {
+                    ex.printStackTrace();
+                    throw new IllegalStateException();
                 }
             }
             ar.setCellNormals(cellNormals);
@@ -428,13 +469,8 @@ public class IrregularFieldGeometryUtilities
      */
     public static void generateDisplayData(CellSet cellSet, FloatLargeArray coords)
     {
-//        LapTimer timer = new LapTimer("generateDisplayData");
         cellSet.generateExternFaces();
-//        timer.lap("generateExternFaces");
         createBoundaryCellNormals(cellSet, coords);
-//        timer.lap("createBoundaryCellNormals");
-//        generateSurfaceEdgeDihedrals(cellSet, coords);  //this call will be moved to the CellSetGeometry for lazy evaluation
-//        timer.lap("createEdgeAngles");
     }
     
     public static void generateDisplayData(IrregularField field)

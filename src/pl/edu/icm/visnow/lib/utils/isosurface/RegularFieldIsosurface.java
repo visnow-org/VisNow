@@ -549,18 +549,18 @@ public class RegularFieldIsosurface extends IsosurfaceEngine
                         or[m] = (((xIndex + yIndex + l) % 2) << 16) | (sign << 8) | it;
                         nIsosurfaceTriangles += 1;
                     }
-                    
-                    int[][] edIn = ISOSURFACE_EDGES[parity][sign];
-                    
-                    for (int it = 0; it < edIn.length; it++) {
-                        int m = nIsosurfaceEdges % CHUNK_SIZE;
-                        if (m == 0) {
-                            ed = new int[2 * CHUNK_SIZE];
-                            edgesVect.add(ed);
+                    if (params.isGrid()) {
+                        int[][] edIn = ISOSURFACE_EDGES[parity][sign];
+                        for (int it = 0; it < edIn.length; it++) {
+                            int m = nIsosurfaceEdges % CHUNK_SIZE;
+                            if (m == 0) {
+                                ed = new int[2 * CHUNK_SIZE];
+                                edgesVect.add(ed);
+                            }
+                            for (int jt = 0; jt < 2; jt++)
+                                ed[2 * m + jt] = hexEdgeIndices[yIndex][xIndex][edIn[it][jt]];
+                            nIsosurfaceEdges += 1;
                         }
-                        for (int jt = 0; jt < 2; jt++)
-                            ed[2 * m + jt] = hexEdgeIndices[yIndex][xIndex][edIn[it][jt]];
-                        nIsosurfaceEdges += 1;
                     }
                 }
         }
@@ -635,29 +635,31 @@ public class RegularFieldIsosurface extends IsosurfaceEngine
         isosurfaceCellSet.setCellArray(triangleArray);
         isosurfaceCellSet.setBoundaryCellArray(triangleArray);
 
-        int[] edges = new int[2 * nIsosurfaceEdges];
-        byte[] edgeOrientations = new byte[nIsosurfaceEdges];
-        int[] edgeDataIndices = new int[nIsosurfaceEdges];
-    edgeloop:
-        for (int i = 0, l = 0; i < edgesVect.size(); i++) {
-            ed = edgesVect.get(i);
-            for (int j = 0; j < ed.length; j++, l++) {
-                if (l >= 2 * nIsosurfaceEdges) {
-                    break edgeloop;
+        if (params.isGrid()) {
+            int[] edges = new int[2 * nIsosurfaceEdges];
+            byte[] edgeOrientations = new byte[nIsosurfaceEdges];
+            int[] edgeDataIndices = new int[nIsosurfaceEdges];
+        edgeloop:
+            for (int i = 0, l = 0; i < edgesVect.size(); i++) {
+                ed = edgesVect.get(i);
+                for (int j = 0; j < ed.length; j++, l++) {
+                    if (l >= 2 * nIsosurfaceEdges) {
+                        break edgeloop;
+                    }
+                    edges[l] = ed[j];
                 }
-                edges[l] = ed[j];
             }
+            java.util.Arrays.fill(orientations, (byte)1);
+            CellArray edgeArray = new CellArray(CellType.SEGMENT, edges, edgeOrientations, edgeDataIndices);
+            isosurfaceCellSet.setCellArray(edgeArray);
+        
+            int[] points = new int[outNNodes];
+            for (int n = 0; n < points.length; n++)
+                points[n] = n;
+
+            CellArray pointArray = new CellArray(CellType.POINT, points, null, null);
+            isosurfaceCellSet.setBoundaryCellArray(pointArray);
         }
-        java.util.Arrays.fill(orientations, (byte)1);
-        CellArray edgeArray = new CellArray(CellType.SEGMENT, edges, edgeOrientations, edgeDataIndices);
-        isosurfaceCellSet.setCellArray(edgeArray);
-
-        int[] points = new int[outNNodes];
-        for (int n = 0; n < points.length; n++)
-            points[n] = n;
-
-        CellArray pointArray = new CellArray(CellType.POINT, points, null, null);
-        isosurfaceCellSet.setBoundaryCellArray(pointArray);
         if (data.getVectorLength() == 1) {
             float[] fda = new float[outNNodes];
             for (int i = 0; i < nIsosurfaceNodes; i++)

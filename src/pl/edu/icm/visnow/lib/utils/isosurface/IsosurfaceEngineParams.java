@@ -53,11 +53,12 @@ public class IsosurfaceEngineParams
     final private boolean smoothing;
     final private boolean uncertainty;
     final private boolean separate;
+    final private boolean grid;
     final private float time;
 
     public IsosurfaceEngineParams(int isoComponent, int[] downsize, int[] low, int[] up, 
                                   int smoothSteps, boolean smoothing, boolean uncertainty, 
-                                  boolean separate, float time)
+                                  boolean separate, boolean grid, float time)
     {
         this.isoComponent = isoComponent;
         this.downsize = downsize;
@@ -67,6 +68,7 @@ public class IsosurfaceEngineParams
         this.smoothing = smoothing;
         this.uncertainty = uncertainty;
         this.separate = separate;
+        this.grid = grid;
         this.time = time;
     }
 
@@ -108,6 +110,11 @@ public class IsosurfaceEngineParams
     public boolean isSeparate()
     {
         return separate;
+    }
+    
+    public boolean isGrid()
+    {
+        return grid;
     }
 
     public float getTime()

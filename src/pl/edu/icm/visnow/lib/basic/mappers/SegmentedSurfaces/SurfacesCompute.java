@@ -159,7 +159,7 @@ public class SurfacesCompute
                         new IsosurfaceEngineParams(0, params.getDownsize(), 
                                                    params.getLow(), params.getUp(), 
                                                    params.getSmoothSteps(), params.isSmoothing(),
-                                                   false, false, 0);
+                                                   false, false, false, 0);
                 IrregularField outFld = isosurfaceEngine.makeIsosurface(engineParams, nSet);
                 nNodes[nSet] = (int)outFld.getNNodes();
                 nTriangles[nSet] = outFld.getCellSet(0).getCellArray(CellType.TRIANGLE).getNCells();

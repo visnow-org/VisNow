@@ -42,7 +42,6 @@ package pl.edu.icm.visnow.lib.utils.isolines;
 
 import pl.edu.icm.visnow.lib.basic.mappers.Isolines.*;
 import java.util.Arrays;
-import java.util.ArrayList;
 import java.util.Vector;
 import pl.edu.icm.jscic.CellArray;
 import pl.edu.icm.jscic.CellSet;
@@ -50,7 +49,6 @@ import pl.edu.icm.jscic.IrregularField;
 import pl.edu.icm.jscic.RegularField;
 import pl.edu.icm.jscic.cells.CellType;
 import pl.edu.icm.jscic.dataarrays.DataArray;
-import pl.edu.icm.jlargearrays.LogicLargeArray;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
 import pl.edu.icm.jlargearrays.LargeArrayUtils;
 import pl.edu.icm.jscic.TimeData;
@@ -145,7 +143,6 @@ public class RegularFieldIsolines
                     if (rowData[i + 1] > t)           code |= (byte)0x02;
                     if (rowData[i + dims[0]] > t)     code |= (byte)0x04;
                     if (rowData[i + dims[0] + 1] > t) code |= (byte)0x08;
-//                    System.out.printf("   %3d", code);
                     switch (code) {
                         case 1:
                         case 14:
@@ -179,7 +176,6 @@ public class RegularFieldIsolines
                     }
                 }
             } catch (Exception e) {
-//                System.out.println("");
             }
         }
 

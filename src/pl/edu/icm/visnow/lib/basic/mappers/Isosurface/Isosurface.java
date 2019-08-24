@@ -200,7 +200,8 @@ public class Isosurface extends OutFieldVisualizationModule
         IsosurfaceEngineParams engineParams
                 = new IsosurfaceEngineParams(p.get(SELECTED_COMPONENT), p.get(DownsizeUIShared.DOWNSIZE),
                                              p.get(CropUIShared.LOW), up, p.get(SMOOTHING_STEP_COUNT), p.get(SMOOTHING_STEP_COUNT) > 0,
-                                             p.get(UNCERTAINTY_COMPONENT_PRESENT), p.get(CELLSET_SEPARATION), p.get(TIME_FRAME));
+                                             p.get(UNCERTAINTY_COMPONENT_PRESENT), p.get(CELLSET_SEPARATION), 
+                                             p.get(COMPUTE_EDGES), p.get(TIME_FRAME));
 
         stateStatus = 0;
         for (int i = 0; i < thresholds.length; i++, stateStatus++) {
