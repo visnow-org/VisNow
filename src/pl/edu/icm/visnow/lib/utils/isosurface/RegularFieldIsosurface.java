@@ -52,6 +52,7 @@ import java.util.ArrayList;
 import static org.apache.commons.math3.util.FastMath.*;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
 import pl.edu.icm.jlargearrays.LargeArray;
+import pl.edu.icm.jlargearrays.LargeArrayType;
 import pl.edu.icm.jlargearrays.LogicLargeArray;
 import pl.edu.icm.jlargearrays.LargeArrayUtils;
 import pl.edu.icm.jscic.CellArray;
@@ -70,10 +71,117 @@ import static pl.edu.icm.visnow.lib.utils.isosurface.IsosurfaceEngine.CELLSET_NA
 public class RegularFieldIsosurface extends IsosurfaceEngine
 {
     
+    protected static class IsosurfacePart implements Runnable
+    {
+        private final int iThread, nThreads;
+        private final int[] dims;
+        private final int   vecLen;
+        private final LargeArray inData;
+        private final long[][]  nodes;
+        private final float[][] ratios;
+        private final int[][]   triangles;
+        private final int[][]   gridEdges;
+        private final float[][]  currentLayer;
+        
+
+        public IsosurfacePart(int iThread, int nThreads, 
+                              int[] dims, int vecLen, LargeArray inData, 
+                              long[][] nodes, float[][] ratios, 
+                              int[][] triangles, int[][] gridEdges) {
+            this.iThread = iThread;
+            this.nThreads = nThreads;
+            this.dims = dims;
+            this.vecLen = vecLen;
+            this.inData = inData;
+            this.nodes = nodes;
+            this.ratios = ratios;
+            this.triangles = triangles;
+            this.gridEdges = gridEdges;
+            currentLayer = new float[2][dims[0] * dims[1]];
+        }
+        
+        private void getSlice(int slice, int layer)
+        {
+            if (vecLen == 1) {
+                if (inData.getType() == LargeArrayType.FLOAT) 
+                    LargeArrayUtils.arraycopy(inData, (long)slice * dims[0] * dims[1],
+                                              currentLayer[layer], 0, dims[0] * dims[1]);
+                else 
+                    for (int i = 0; i < dims[0] * dims[1]; i++) 
+                        currentLayer[layer][i] = inData.getFloat((long) slice * dims[0] * dims[1] + i);
+                }
+                else
+                    for (int i = 0; i < dims[0] * dims[1]; i++) {
+                        float r = 0;
+                        long iStart = vecLen * ((long) slice * dims[0] * dims[1] + i);
+                        for (int j = 0; j < vecLen; j++)
+                            r += inData.getFloat(iStart + j) * inData.getFloat(iStart + j);
+                        currentLayer[layer][i] = (float)Math.sqrt(r);
+                    }
+        }
+        
+        private void xIntersectionPoints()
+        {
+            for (int yIndex = 0; yIndex < dims[1]; yIndex++) 
+            {
+                for (int xIndex = 0, ptIndex = yIndex * dims[0]; 
+                         xIndex < dims[0] - 1; 
+                         xIndex++, ptIndex++) {
+                    // x, y are indices of first edge node
+//                    float u = currentLayer[ptIndex];
+//                    float v = currentLayer[ptIndex + 1];
+//                    if (u * v < 0) {   // isosurface cuts the edge
+//                        int k = p % CHUNK_SIZE;
+//                        if (k == 0) {
+//                            pt = new float[3 * CHUNK_SIZE];
+//                            pointsVect.add(pt);
+//                            nv = new float[3 * CHUNK_SIZE];
+//                            vertexNormalsVect.add(nv);
+//                        }
+//                        else {
+//                            pt = pointsVect.get(pointsVect.size() - 1);
+//                            nv = vertexNormalsVect.get(vertexNormalsVect.size() - 1);
+//                        }
+//                    }
+                }
+            }
+        }
+
+        @Override
+        public void run() {
+            int firstSlice = (iThread * dims[2]) / nThreads;
+            int lastSlice = ((iThread + 1) * dims[2]) / nThreads;
+            getSlice(firstSlice, 1);
+            for (int iSlice = firstSlice; iSlice < lastSlice - 1; iSlice++) {
+                float[] tmpSlice = currentLayer[0];
+                currentLayer[0]  = currentLayer[1];
+                currentLayer[1]  = tmpSlice;
+                getSlice(iSlice + 1, 1);
+            }
+            if (vecLen == 1) {
+                if (inData.getType() == LargeArrayType.FLOAT) 
+                    LargeArrayUtils.arraycopy(inData, (long) firstSlice * dims[0] * dims[1],
+                                              currentLayer[0], 0, dims[0] * dims[1]);
+                else 
+                    for (int i = 0; i < dims[0] * dims[1]; i++) 
+                        currentLayer[0][i] = inData.getFloat((long) firstSlice * dims[0] * dims[1] + i);
+            }
+            else
+                for (int i = 0; i < dims[0] * dims[1]; i++) {
+                    float r = 0;
+                    long iStart = vecLen * ((long) firstSlice * dims[0] * dims[1] + i);
+                    for (int j = 0; j < vecLen; j++)
+                        r += inData.getFloat(iStart + j) * inData.getFloat(iStart + j);
+                    currentLayer[0][i] = (float)Math.sqrt(r);
+                }
+        }
+
+    }
+    
     protected static final int CHUNK_SIZE = 4096;
     protected RegularField inField = null;
-    protected static int[][][][] ISOSURFACE_TRIANGLES = null;
-    protected static int[][][][] ISOSURFACE_EDGES = null;
+    protected static int[][][][] ISOSURFACE_TRIANGLES = LookUpTables.getISOSURFACE_TRIANGLES();
+    protected static int[][][][] ISOSURFACE_EDGES = LookUpTables.getISOSURFACE_EDGES();
     protected SliceRemap sliceRemap;
 
     /**
@@ -82,8 +190,6 @@ public class RegularFieldIsosurface extends IsosurfaceEngine
      */
     public RegularFieldIsosurface(RegularField in)
     {
-        ISOSURFACE_TRIANGLES = LookUpTables.getISOSURFACE_TRIANGLES();
-        ISOSURFACE_EDGES = LookUpTables.getISOSURFACE_EDGES();
         this.inField = in;
     }
 
