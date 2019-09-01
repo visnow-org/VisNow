@@ -45,7 +45,7 @@ package pl.edu.icm.visnow.lib.utils.field.subset.subvolume;
  */
 
 
-public class NewNode
+public class NewNode implements Comparable
 {
     public final long p0, p1;
     private int index = -1;
@@ -113,5 +113,22 @@ public class NewNode
         q0 = ((q0 <<  1) | q0) & 0x5555555555555555L;
         q1 = ((q1 <<  1) | q1) & 0x5555555555555555L;
         return q0 << 1 | q1;
+    }
+
+    @Override
+    public int compareTo(Object o) {
+        if (o instanceof NewNode) {
+            NewNode n = (NewNode)o;
+            if (n.p0 > p0)
+                return -1;
+            if (n.p0 < p0)
+                return 1;
+            if (n.p1 > p1)
+                return -1;
+            if (n.p1 < p1)
+                return 1;
+            return 0;
+        }
+        throw new IllegalArgumentException();
     }
 }
