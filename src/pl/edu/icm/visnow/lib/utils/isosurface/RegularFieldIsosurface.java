@@ -49,7 +49,6 @@ package pl.edu.icm.visnow.lib.utils.isosurface;
  * for Mathematical and Computational Modelling)
  */
 import java.util.ArrayList;
-import java.util.ArrayList;
 import java.util.Arrays;
 import static org.apache.commons.math3.util.FastMath.*;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
@@ -281,6 +280,7 @@ public class RegularFieldIsosurface extends IsosurfaceEngine
                         edgeIndices[k][i][j] = -1;
             int firstSlice = (iThread      * dims[2]) / nThreads;
             int lastSlice = ((iThread + 1) * dims[2]) / nThreads;
+            int startLastLayer = 0;
             updateHexCodes(currentLayer[1], hexCodes);
             newPointIndex = xIntersectionPoints(firstSlice, currentLayer[1], edgeIndices, newPointIndex);
             newPointIndex = yIntersectionPoints(firstSlice, currentLayer[1], edgeIndices, newPointIndex);
@@ -291,15 +291,30 @@ public class RegularFieldIsosurface extends IsosurfaceEngine
                 currentLayer[1] = getSlice(iSlice + 1);
                 updateHexCodes(currentLayer[1], hexCodes);
                 newPointIndex = zIntersectionPoints(iSlice + 1, currentLayer, edgeIndices, newPointIndex);
+                if (iSlice == lastSlice - 2)
+                    startLastLayer = newPointIndex;
                 newPointIndex = xIntersectionPoints(iSlice + 1, currentLayer[1], edgeIndices, newPointIndex);
                 newPointIndex = yIntersectionPoints(iSlice + 1, currentLayer[1], edgeIndices, newPointIndex);
                 for (int iy = 0; iy < dims[1] - 1; iy++) {
                     for (int ix = 0; ix < dims[0] - 1; ix++) {
                         int parity = (iSlice + iy + ix) % 2;
+                        int[][] trIn = ISOSURFACE_TRIANGLES[parity][hexCodes[iy][ix]];
+                        for (int it = 0; it < trIn.length; it++) {
+                            int[] triangle = new int[3];
+                            for (int jt = 0; jt < 3; jt++) {
+                                int edgeIndex = trIn[it][jt];
+                                triangle[jt] = 
+                                        edgeIndices[MID_POINT_INDICES[edgeIndex][0]]
+                                                   [iy + MID_POINT_INDICES[edgeIndex][2]]
+                                                   [ix + MID_POINT_INDICES[edgeIndex][1]];
+                            }
+                            triangles.add(triangle);
+                        }
                         
                     }
                 }
             }
+            overlap = newPointIndex - startLastLayer;
         }
     }
     
