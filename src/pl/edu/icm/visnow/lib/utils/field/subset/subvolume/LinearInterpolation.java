@@ -134,8 +134,8 @@ public class LinearInterpolation
                         for (int iNode = from, l = from * vLen; iNode < to; iNode++) {
                             NewNode node = newNodes[iNode];
                             for (int i = 0; i < vLen; i++, l++)
-                                out.setFloat(l, node.ratio * in.getFloat(node.p1 * vLen + i)
-                                        + (1 - node.ratio) * in.getFloat(node.p0 * vLen + i));
+                                out.setFloat(l,     node.ratio  * in.getFloat(node.p1 * vLen + i) +
+                                               (1 - node.ratio) * in.getFloat(node.p0 * vLen + i));
                         }
                     else
                         for (int iNode = from, l = from * vLen; iNode < to; iNode++) {
@@ -196,7 +196,7 @@ public class LinearInterpolation
         Vector<TimeData> interpolableData = new Vector<>();
         Vector<DataArray> components = new Vector<>();
         int[] vLens = new int[nInterpolable];
-        int m = 1;
+        int m = 0;
         for (int i = 0; i < inField.getNComponents(); i++) {
             DataArray cmp = inField.getComponent(i);
             interpolableData.add(cmp.getTimeData());
