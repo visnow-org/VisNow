@@ -132,10 +132,15 @@ public class LinearInterpolation
                             }
                     else if (interpolable)
                         for (int iNode = from, l = from * vLen; iNode < to; iNode++) {
+                            try {
+                                
                             NewNode node = newNodes[iNode];
                             for (int i = 0; i < vLen; i++, l++)
                                 out.setFloat(l,     node.ratio  * in.getFloat(node.p1 * vLen + i) +
                                                (1 - node.ratio) * in.getFloat(node.p0 * vLen + i));
+                            } catch (Exception e) {
+                                System.out.println("");
+                            }
                         }
                     else
                         for (int iNode = from, l = from * vLen; iNode < to; iNode++) {
@@ -234,16 +239,25 @@ public class LinearInterpolation
             float[] crds = new float[3 * nOutNodes];
             float[][] affine = inRegularField.getAffine();
             int[] inDims = inRegularField.getDims();
-            for (int iThread = 0, l = 0; iThread < nOutNodes; iThread++) {
-                NewNode p = newNodes[iThread];
-                int i0 = (int)(p.p0 % inDims[0]);
-                int i1 = (int)(p.p0 / inDims[0]);
-                int j0 = (int)(p.p1 % inDims[0]);
-                int j1 = (int)(p.p1 / inDims[0]);
-                float t0 = i0 * (1 - p.ratio) + j0 * p.ratio;
-                float t1 = i1 * (1 - p.ratio) + j1 * p.ratio;
-                for (int j = 0; j < 3; j++, l++) 
-                    crds[l] = affine[3][j] + t0 * affine[0][j] + t1 * affine[1][j];
+            for (int i = 0, l = 0; i < nOutNodes; i++) {
+                NewNode p = newNodes[i];
+                int[] i0 = new int[inDims.length];
+                int[] i1 = new int[inDims.length];
+                long p0 = p.p0;
+                long p1 = p.p1;
+                float t = p.ratio;
+                for (int j = 0; j < inDims.length; j++) {
+                    i0[j] = (int)(p0 % inDims[j]);
+                    p0 /= inDims[j];
+                    i1[j] = (int)(p1 % inDims[j]);
+                    p1 /= inDims[j];
+                }
+                for (int j = 0; j < 3; j++, l++) {
+                    crds[l] = affine[3][j];
+                    for (int k = 0; k < inDims.length; k++) {
+                        crds[l] += ((1 - t) * i0[j] + t * i1[j]) * affine[k][j];
+                    }
+                }
             }
             outField.setCoords(new FloatLargeArray(crds), 0);
         }

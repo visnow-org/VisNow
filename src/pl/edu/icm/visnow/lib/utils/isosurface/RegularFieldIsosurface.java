@@ -74,10 +74,34 @@ import pl.edu.icm.visnow.system.main.VisNow;
  */
 public class RegularFieldIsosurface extends IsosurfaceEngine
 {
+    /**
+     * indices of edge points
+     * 
+     * <pre>
+     *  v6----11----v7
+     *  |\          |\
+     *  | 9           10
+     *  6  \        7  \
+     *  |   v4----8----v5
+     *  |   |       |  |
+     *  |   |          |
+     *  v2- | 5 - -v3  4
+     *   \  2       \  |
+     *    1 |        3 |
+     *     \|         \|
+     *     v0-----0----v1
+     * 
+     *  </pre>
+     */
     private static final int[][] MID_POINT_INDICES = 
     {{0, 0, 0}, {1, 0, 0}, {2, 0, 0}, {1, 1, 0}, 
      {2, 1, 0}, {0, 0, 1}, {2, 0, 1}, {2, 1, 1},
      {3, 0, 0}, {4, 0, 0}, {4, 1, 0}, {3, 0, 1}
+    };
+    private static final float[][] MID_POINT_COORDS =
+    {{.5f, 0, 0}, {0, .5f, 0}, {0, 0, .5f}, {1, .5f, 0},
+     {1, 0, .5f}, {.5f, 1, 0}, {0, 1, .5f}, {1, 1, .5f},
+     {.5f, 0, 1}, {0, .5f, 1}, {1, .5f, 1}, {.5f, 1, 1}
     };
     protected static class IsosurfacePart implements Runnable
     {
@@ -92,7 +116,9 @@ public class RegularFieldIsosurface extends IsosurfaceEngine
         private final float      threshold;
         private final SliceRemap sliceRemap;
         private final ArrayList<NewNode>  nodes      = new ArrayList<>();
-        private final ArrayList<int[]>    triangles  = new ArrayList<>();
+        private int[][]  triangles;
+        private byte[][] orientations;
+        private int    nTriangles; 
         private final ArrayList<int[]>    gridEdges  = new ArrayList<>();
         private int overlap= 0;
         private int edgeOverlap= 0;
@@ -132,7 +158,7 @@ public class RegularFieldIsosurface extends IsosurfaceEngine
             return nodes;
         }
 
-        public ArrayList<int[]> getTriangles() {
+        public int[][] getTriangles() {
             return triangles;
         }
 
@@ -146,6 +172,10 @@ public class RegularFieldIsosurface extends IsosurfaceEngine
 
         public int getEdgeOverlap() {
             return edgeOverlap;
+        }
+
+        public int getnTriangles() {
+            return nTriangles;
         }
         
         private float[] getSlice(int slice)
@@ -183,7 +213,7 @@ public class RegularFieldIsosurface extends IsosurfaceEngine
                     float v = slice[ptIndex + 1];
                     if (u * v < 0) {   // isosurface cuts the edge
                         long l = (origK * lDims[1] + origJ) * lDims[0] + origI;
-                        nodes.add(new NewNode(l, l + d[0], v / (v - u)));
+                        nodes.add(new NewNode(l, l + d[0], u / (u - v)));
                         eInd[yIndex][xIndex] = newPointIndex;
                         newPointIndex += 1;
                     }
@@ -210,7 +240,7 @@ public class RegularFieldIsosurface extends IsosurfaceEngine
                     float v = slice[ptIndex + dims[0]];
                     if (u * v < 0) {   // isosurface cuts the edge
                         long l = (origK * lDims[1] + origJ) * lDims[0] + origI;
-                        nodes.add(new NewNode(l, l + d[1], v / (v - u)));
+                        nodes.add(new NewNode(l, l + d[1], u / (u - v)));
                         eInd[yIndex][xIndex] = newPointIndex;
                         newPointIndex += 1;
                     }
@@ -237,7 +267,7 @@ public class RegularFieldIsosurface extends IsosurfaceEngine
                     float v = currentLayer[1][ptIndex];
                     if (u * v < 0) { // isosurface cuts the edge
                         long l = (origK * lDims[1] + origJ) * lDims[0] + origI;
-                        nodes.add(new NewNode(l, l + d[2], v / (v - u)));
+                        nodes.add(new NewNode(l, l + d[2], u / (u - v)));
                         eInd[yIndex][xIndex] = newPointIndex;
                         newPointIndex += 1;
                     }
@@ -275,30 +305,34 @@ public class RegularFieldIsosurface extends IsosurfaceEngine
         public void run() {
             float[][] currentLayer = new float[2][dims[0] * dims[1]];
             int[][][] edgeIndices  = new int[5][][];
-            short[][]  hexCodes     = new short[dims[1]][dims[0]];
+            short[][] hexCodes     = new short[dims[1]][dims[0]];
             for (int i = 0; i < hexCodes.length; i++)
                 Arrays.fill(hexCodes[i], (short)0);
             int newPointIndex = 0;
             int firstSlice = (iThread      * dims[2]) / nThreads;
             int lastSlice = ((iThread + 1) * dims[2]) / nThreads;
+            triangles  = new int[lastSlice - 1 - firstSlice][];
+            orientations = new byte[lastSlice - 1 - firstSlice][];
+            nTriangles = 0;
             int startLastLayer = 0;
             currentLayer[1] = getSlice(firstSlice);
             updateHexCodes(currentLayer[1], hexCodes);
             newPointIndex = xIntersectionPoints(firstSlice, currentLayer[1], edgeIndices, newPointIndex);
             newPointIndex = yIntersectionPoints(firstSlice, currentLayer[1], edgeIndices, newPointIndex);
             for (int iSlice = firstSlice; iSlice < lastSlice - 1; iSlice++) {
+                ArrayList<int[]> currentTriangles = new ArrayList<>();
+                byte[] currentOrientations = new byte[10 * dims[0] * dims[1]];
                 currentLayer[0] = currentLayer[1];
                 edgeIndices[0]  = edgeIndices[3];
                 edgeIndices[1]  = edgeIndices[4];
                 currentLayer[1] = getSlice(iSlice + 1);
                 updateHexCodes(currentLayer[1], hexCodes);
-                newPointIndex = zIntersectionPoints(iSlice + 1, currentLayer, edgeIndices, newPointIndex);
-                if (iSlice == lastSlice - 2)
+                newPointIndex = zIntersectionPoints(iSlice, currentLayer, edgeIndices, newPointIndex);
+                if (iSlice == lastSlice - 2 && iThread < nThreads - 1)
                     startLastLayer = newPointIndex;
                 newPointIndex = xIntersectionPoints(iSlice + 1, currentLayer[1], edgeIndices, newPointIndex);
                 newPointIndex = yIntersectionPoints(iSlice + 1, currentLayer[1], edgeIndices, newPointIndex);
-//                int firstTr = triangles.size();
-                for (int iy = 0; iy < dims[1] - 1; iy++) {
+                for (int iy = 0, iTri = 0; iy < dims[1] - 1; iy++) {
                     for (int ix = 0; ix < dims[0] - 1; ix++) {
                         int parity = (iSlice + iy + ix) % 2;
                         int[][] trIn = ISOSURFACE_TRIANGLES[parity][hexCodes[iy][ix]];
@@ -307,52 +341,27 @@ public class RegularFieldIsosurface extends IsosurfaceEngine
                             for (int jt = 0; jt < 3; jt++) {
                                 int edgeIndex = trIn[it][jt];
                                 triangle[jt] = 
-                                        edgeIndices[MID_POINT_INDICES[edgeIndex][0]]
+                                        edgeIndices[     MID_POINT_INDICES[edgeIndex][0]]
                                                    [iy + MID_POINT_INDICES[edgeIndex][2]]
                                                    [ix + MID_POINT_INDICES[edgeIndex][1]];
                             }
-                            triangles.add(triangle);
+                            currentTriangles.add(triangle);
+                            currentOrientations[iTri] = 0;
                         }
                     }
                 }
-                
-//                System.out.println("slice " + iSlice);
-//                for (int i = 0; i < dims[1]; i++) {
-//                    for (int j = 0; j < dims[0]; j++)
-//                        System.out.printf("%6.2f", currentLayer[0][dims[0] * i + j]);
-//                    System.out.print("  ");
-//                    for (int j = 0; j < dims[0]; j++)
-//                        System.out.printf("%3d ", edgeIndices[0][i][j]);
-//                    System.out.print("  ");
-//                    for (int j = 0; j < dims[0]; j++)
-//                        System.out.printf("%3d ", edgeIndices[1][i][j]);
-//                    System.out.println("  ");
-//                }
-//                for (int i = 0; i < dims[1]; i++) {
-//                    for (int j = 0; j < dims[0]; j++)
-//                        System.out.printf("%6d", edgeIndices[2][i][j]);
-//                    System.out.println("");
-//                }
-//                for (int i = 0; i < dims[1]; i++) {
-//                    for (int j = 0; j < dims[0]; j++)
-//                        System.out.printf("%6.2f", currentLayer[1][dims[0] * i + j]);
-//                    System.out.print("  ");
-//                    for (int j = 0; j < dims[0]; j++)
-//                        System.out.printf("%3d ", edgeIndices[3][i][j]);
-//                    System.out.print("  ");
-//                    for (int j = 0; j < dims[0]; j++)
-//                        System.out.printf("%3d ", edgeIndices[4][i][j]);
-//                    System.out.println("  ");
-//                }
-//                System.out.println("  ");
-//                for (int i = firstTr; i < triangles.size(); i++) {
-//                    int[] tr = triangles.get(i);
-//                    System.out.printf("%4d %4d %4d %n", tr[0], tr[1], tr[2]);
-//                    
-//                }
-
+                nTriangles += currentTriangles.size();
+                triangles[iSlice - firstSlice] = new int[3 * currentTriangles.size()];
+                int l = 0;
+                for (int[] currentTriangle : currentTriangles) {
+                    System.arraycopy(currentTriangle, 0, triangles[iSlice - firstSlice], l, 3);
+                    l += 3;
+                }
             }
-            overlap = newPointIndex - startLastLayer;
+            if (iThread < nThreads - 1)
+                overlap = newPointIndex - startLastLayer;
+            else
+                overlap = 0;
         }
     }
     
@@ -414,42 +423,32 @@ public class RegularFieldIsosurface extends IsosurfaceEngine
 
         boolean isValidity = inField.hasMask();
         LogicLargeArray valid = isValidity ? inField.getCurrentMask() : null;
-//        
-//        int nThreads = Math.min((up[2] - low[2]) / (50 * down[2]) + 1, VisNow.availableProcessors());
-//        
-//        Thread[] workThreads = new Thread[nThreads];
-//        IsosurfacePart[] isosurfaceSegments = new IsosurfacePart[nThreads];
-//        for (int iThread = 0; iThread < workThreads.length; iThread++) {
-//            isosurfaceSegments[iThread] = new IsosurfacePart(iThread, nThreads, 
-//                                                             inDims, low, down, rdims,
-//                                                             data.getVectorLength(), data.getRawArray(), 
-//                                                             sliceRemap, threshold);
-//            workThreads[iThread] = new Thread(isosurfaceSegments[iThread]);
-//            workThreads[iThread].start();
-//        }
-//        for (Thread workThread : workThreads) {
-//            try {
-//                workThread.join();
-//            }catch (InterruptedException e) {
-//            }
-//        }
-
-        int nThreads = 1;
+        
+        int nThreads = Math.min((up[2] - low[2]) / (50 * down[2]) + 1, VisNow.availableProcessors());
+        
+        Thread[] workThreads = new Thread[nThreads];
         IsosurfacePart[] isosurfaceSegments = new IsosurfacePart[nThreads];
-        isosurfaceSegments[0] = new IsosurfacePart(0, nThreads,
-                inDims, low, down, rdims,
-                data.getVectorLength(), data.getRawArray(),
-                sliceRemap, threshold);
-        isosurfaceSegments[0].run();
+        for (int iThread = 0; iThread < workThreads.length; iThread++) {
+            isosurfaceSegments[iThread] = new IsosurfacePart(iThread, nThreads, 
+                                                             inDims, low, down, rdims,
+                                                             data.getVectorLength(), data.getRawArray(), 
+                                                             sliceRemap, threshold);
+            workThreads[iThread] = new Thread(isosurfaceSegments[iThread]);
+            workThreads[iThread].start();
+        }
+        for (Thread workThread : workThreads) {
+            try {
+                workThread.join();
+            }catch (InterruptedException e) {
+            }
+        }
 
         long nOutNodes  = 0;
         long nTriangles = 0;
         long nEdges     = 0;
         for (int i = 0; i < nThreads; i++) {
-            nOutNodes += isosurfaceSegments[i].getNodes().size();
-            if (i < nThreads - 1)
-                nOutNodes -= isosurfaceSegments[i].getOverlap();
-            nTriangles += isosurfaceSegments[i].getTriangles().size();
+            nOutNodes += isosurfaceSegments[i].getNodes().size() - isosurfaceSegments[i].getOverlap();
+            nTriangles += isosurfaceSegments[i].getnTriangles();
             nEdges     += isosurfaceSegments[i].getGridEdges().size();
             if (i < nThreads - 1)
                 nEdges -= isosurfaceSegments[i].getEdgeOverlap();
@@ -459,23 +458,23 @@ public class RegularFieldIsosurface extends IsosurfaceEngine
         
         NewNode[] outNodes = new NewNode[(int)nOutNodes];  
         int[] outTriangles = new int[3 * (int)nTriangles];
-        for (int iThread = 0, l = 0; iThread < nThreads; iThread++) {
+        for (int iThread = 0, l = 0, lt = 0; iThread < nThreads; iThread++) {
+            int off = l;
             ArrayList<NewNode> nodes = isosurfaceSegments[iThread].getNodes();
-            for (int i = 0; i < nodes.size() - isosurfaceSegments[iThread].getOverlap(); i++, l++) {
+            for (int i = 0; i < nodes.size() - isosurfaceSegments[iThread].getOverlap(); i++, l++) 
                 outNodes[l] = nodes.get(i);
-                System.out.printf("%10d %10d %6.4f%n", outNodes[l].p0, outNodes[l].p1, outNodes[l].ratio);
-            }
-        }
-        for (int iThread = 0, l = 0; iThread < nThreads; iThread++) {
-            ArrayList<int[]> triangles = isosurfaceSegments[iThread].getTriangles();
-            for (int i = 0; i < triangles.size(); i++)
-                for (int j = 0; j < 3; j++, l++)
-                    outTriangles[j] = triangles.get(i)[j];
+            int[][] triangles = isosurfaceSegments[iThread].getTriangles();
+            for (int i = 0; i < triangles.length; i++)
+                for (int j = 0; j < triangles[i].length; j++, lt++)
+                    outTriangles[lt] = off + triangles[i][j];
         }
         isosurfaceSegments = null;
         IrregularField outField = new IrregularField(nOutNodes);
         LinearInterpolation.interpolateFieldToNewNodesSet(inField, outField,
                                                           outNodes, data.isTimeDependant());
+        CellSet cs = new CellSet("isosurface");
+        cs.addCells(new CellArray(CellType.TRIANGLE, outTriangles, null, null));
+        outField.addCellSet(cs);
         return outField;
     }
     
