@@ -58,6 +58,7 @@ public class Axes3DParams extends Parameters
     public static final int CENTER = 2;
     public static final int MAX = 3;
     protected static final String DESCS = "axDescs";
+    protected static final String SHOW_UNITS = "showUnits";
     protected static final String FORMATS = "axFormats";
     protected static final String GRID = "gridLines";
     protected static final String POSITION = "axPos";
@@ -68,6 +69,7 @@ public class Axes3DParams extends Parameters
     protected static final String Z_DENSITY = "zLabelDensity";
     private static ParameterEgg[] eggs = new ParameterEgg[]{
         new ParameterEgg(DESCS, ParameterType.independent, null),
+        new ParameterEgg(SHOW_UNITS, ParameterType.independent, true),
         new ParameterEgg(FORMATS, ParameterType.independent, null),
         new ParameterEgg(GRID, ParameterType.independent, null),
         new ParameterEgg(POSITION, ParameterType.independent, null),
@@ -109,6 +111,11 @@ public class Axes3DParams extends Parameters
     public boolean[] getGridLines()
     {
         return (boolean[]) getValue(GRID);
+    }
+    
+    public boolean isShowUnits()
+    {
+        return (boolean) getValue(SHOW_UNITS);
     }
 
     public void setXLabel(String s)
@@ -164,7 +171,13 @@ public class Axes3DParams extends Parameters
         ((boolean[]) getValue(GRID))[2] = show;
         fireStateChanged();
     }
-
+    
+    public void setShowUnits(boolean show)
+    {
+        setValue(SHOW_UNITS, show);
+        fireStateChanged();
+    }
+    
     public FontParams getFontParams()
     {
         return fontParams;
