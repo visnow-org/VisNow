@@ -205,8 +205,7 @@ public class Isosurface extends OutFieldVisualizationModule
 
         stateStatus = 0;
         for (int i = 0; i < thresholds.length; i++, stateStatus++) {
-            IrregularField currentField = isosurfaceEngine instanceof RegularFieldIsosurface ?
-                    ((RegularFieldIsosurface)isosurfaceEngine).makeIsosurface1(engineParams, (float)componentSchema.dataPhysToRaw(p.get(THRESHOLDS)[i])) :
+            IrregularField currentField = 
                     isosurfaceEngine.makeIsosurface(engineParams, (float) componentSchema.dataPhysToRaw(p.get(THRESHOLDS)[i]));
             if (currentField != null)
                 tmpField = MergeIrregularField.merge(tmpField, currentField, i, p.get(CELLSET_SEPARATION));

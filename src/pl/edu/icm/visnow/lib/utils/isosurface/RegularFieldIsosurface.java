@@ -181,8 +181,8 @@ public class RegularFieldIsosurface extends IsosurfaceEngine
         private float[] getSlice(int slice)
         {
             float[] originalDataSlice =  
-                    (vecLen > 1) ? SliceUtils.get2DFloatSlice(inData, lDims, 2, low[2] + down[2] * slice, vecLen).getData() :
-                                    SliceUtils.get2DNormSlice(inData, lDims, 2, low[2] + down[2] * slice, vecLen).getData();
+                    (vecLen == 1) ? SliceUtils.get2DFloatSlice(inData, lDims, 2, low[2] + down[2] * slice, vecLen).getData() :
+                                    SliceUtils.get2DNormSlice( inData, lDims, 2, low[2] + down[2] * slice, vecLen).getData();
             float[] dataSlice = new float[dims[0] * dims[1]];
             for (int yIndex = 0, k = 0; yIndex < dims[1]; yIndex++)
                 for (int xIndex = 0, m = (int) ((yIndex * down[1] + low[1]) * lDims[0] + low[0]); 
@@ -311,6 +311,8 @@ public class RegularFieldIsosurface extends IsosurfaceEngine
             int newPointIndex = 0;
             int firstSlice = (iThread      * dims[2]) / nThreads;
             int lastSlice = ((iThread + 1) * dims[2]) / nThreads;
+            if (iThread < nThreads - 1)
+                lastSlice += 1;
             triangles  = new int[lastSlice - 1 - firstSlice][];
             orientations = new byte[lastSlice - 1 - firstSlice][];
             nTriangles = 0;
@@ -323,9 +325,9 @@ public class RegularFieldIsosurface extends IsosurfaceEngine
                 ArrayList<int[]> currentTriangles = new ArrayList<>();
                 byte[] currentOrientations = new byte[10 * dims[0] * dims[1]];
                 currentLayer[0] = currentLayer[1];
+                currentLayer[1] = getSlice(iSlice + 1);
                 edgeIndices[0]  = edgeIndices[3];
                 edgeIndices[1]  = edgeIndices[4];
-                currentLayer[1] = getSlice(iSlice + 1);
                 updateHexCodes(currentLayer[1], hexCodes);
                 newPointIndex = zIntersectionPoints(iSlice, currentLayer, edgeIndices, newPointIndex);
                 if (iSlice == lastSlice - 2 && iThread < nThreads - 1)
@@ -395,8 +397,8 @@ public class RegularFieldIsosurface extends IsosurfaceEngine
      * @return a TriangulatedField2D containing surface representation and optimized line representation of the
      *         isosurface with outData components interpolated
      */
-    //@Override
-    public IrregularField makeIsosurface1(IsosurfaceEngineParams params, float threshold)
+    @Override
+    public IrregularField makeIsosurface(IsosurfaceEngineParams params, float threshold)
     {
         int[] edgeAxis = {0, 1, 2, 1, 2, 0, 2, 2, 0, 1, 1, 0};
         String[] axNames = {"x", "y", "z"};
@@ -469,6 +471,8 @@ public class RegularFieldIsosurface extends IsosurfaceEngine
                     outTriangles[lt] = off + triangles[i][j];
         }
         isosurfaceSegments = null;
+        if (nOutNodes <= 0)
+            return null;
         IrregularField outField = new IrregularField(nOutNodes);
         LinearInterpolation.interpolateFieldToNewNodesSet(inField, outField,
                                                           outNodes, data.isTimeDependant());
@@ -722,8 +726,8 @@ public class RegularFieldIsosurface extends IsosurfaceEngine
      * @return a TriangulatedField2D containing surface representation and optimized line representation of the
      *         isosurface with outData components interpolated
      */
-    @Override
-    public IrregularField makeIsosurface(IsosurfaceEngineParams params, float threshold)
+//    @Override
+    public IrregularField makeIsosurface1(IsosurfaceEngineParams params, float threshold)
     {
         int[] edgeAxis = {0, 1, 2, 1, 2, 0, 2, 2, 0, 1, 1, 0};
         String[] axNames = {"x", "y", "z"};
