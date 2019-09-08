@@ -98,6 +98,7 @@ public class Axes3DObject extends DataMappedGeometryObject
     private int[][] axPos;
     private boolean showBox;
     private boolean showAxes;
+    private boolean showUnits;
     private boolean drawX = true, drawY = true, drawZ = true;
     private int drawn = 3;
     private int nLabels = 0;
@@ -139,6 +140,7 @@ public class Axes3DObject extends DataMappedGeometryObject
         this.setExtents(field.getPreferredExtents());
         showBox = params.isBox();
         showAxes = params.isAxes();
+        showUnits = params.isShowUnits();
         float[][] physExts = ext;
         if (field.getPreferredPhysicalExtents() != null) {
             physExts = field.getPreferredPhysicalExtents();
@@ -228,7 +230,7 @@ public class Axes3DObject extends DataMappedGeometryObject
         if (localToWindow == null || 
             fontParams == null || field  == null || params  == null)
             return;
-        String[] ad;
+        String[] ad = new String[3];
         int i, j, k, m;
         float gx, gy, gz;
         float[] t = new float[18];
@@ -334,10 +336,23 @@ public class Axes3DObject extends DataMappedGeometryObject
         geometryObj.removeAllChildren();
         OpenBranchGroup axes = new OpenBranchGroup();
         if (axDesc.length == 3) {
-            ad = axDesc;
+            for (int l = 0; l < axDesc.length; l++) {
+                ad[l] = new String(axDesc[l]); 
+            }
         } else {
-            ad = defAxDesc;
+            for (int l = 0; l < defAxDesc.length; l++) {
+                ad[l] = new String(defAxDesc[l]); 
+            }
         }
+        
+        if(showUnits && axDesc.length == 3) {
+            for (int l = 0; l < 3; l++) {
+                String u = field.getCoordsUnit(l);
+                if(u != null && !u.isEmpty() && !"1".equals(u))
+                    ad[l] = ad[l] + " ["+u+"]";
+            }  
+        }
+
 
         float colorCorrection = min(2, max(0, fontParams.getColorCorrection()));
         float val1 = min(colorCorrection, 1);
