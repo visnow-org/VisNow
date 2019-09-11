@@ -50,6 +50,7 @@ import pl.edu.icm.jlargearrays.DoubleLargeArray;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
 import pl.edu.icm.jlargearrays.IntLargeArray;
 import pl.edu.icm.jlargearrays.LargeArray;
+import pl.edu.icm.jlargearrays.LongLargeArray;
 import pl.edu.icm.jlargearrays.ShortLargeArray;
 
 /**
@@ -249,6 +250,34 @@ public class MemoryMappedFileWriter
                     buffer.putFloat(f.getFloat(idx++));
                 }
                 buffer = null;
+            }
+        }
+        writerOffset += len * sizeof;
+    }
+
+    public void writeLongLargeArray(LongLargeArray f, long off, long len) throws IOException
+    {
+        if (off < 0 || len < 0 || off + len > f.length() || off + len < 0) {
+            throw new IndexOutOfBoundsException("off < 0 || len < 0 || off + len > f.length()!");
+        }
+        int sizeof = 4;
+        int nbuffers = (int) (len / CHUNKSIZE) + 1;
+        long buffsize = len < CHUNKSIZE ? len * sizeof : CHUNKSIZE * sizeof;
+        long idx = off;
+        for (int i = 0; i < nbuffers; i++) {
+            if (i < nbuffers - 1) {
+                MappedByteBuffer buffer = raf.getChannel().map(FileChannel.MapMode.READ_WRITE, writerOffset + i * buffsize, buffsize);
+                buffer.order(byteOrder);
+                long end = (long) (i + 1) * buffsize;
+                for (long j = i * buffsize; j < end; j += sizeof) {
+                    buffer.putLong(f.getLong(idx++));
+                }
+            } else {
+                MappedByteBuffer buffer = raf.getChannel().map(FileChannel.MapMode.READ_WRITE, writerOffset + i * buffsize, sizeof * len - i * buffsize);
+                buffer.order(byteOrder);
+                for (long j = i * buffsize; j < sizeof * len; j += sizeof) {
+                    buffer.putLong(f.getLong(idx++));
+                }
             }
         }
         writerOffset += len * sizeof;

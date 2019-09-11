@@ -347,8 +347,12 @@ public class IrregularFieldGeometryUtilities
     {
         private final int nThreads;
         private final int iThread;
-        private final int nCellNodes;
         private final FloatLargeArray coords;
+        private final long nCells;
+        private final int nCellNodes;
+        private final int orientingNode0;
+        private final int orientingNode1;
+        private final int orientingNode2;
         private final int[] nodes;
         private final byte[] orientation;
         private final FloatLargeArray cellNormals;
@@ -356,29 +360,30 @@ public class IrregularFieldGeometryUtilities
         private final float[] v1 = new float[3];
         private final float[] v  = new float[3];
 
-        public ComputeCellNormalsPart(int nThreads,   int iThread, 
-                                      int nCellNodes, int[] nodes, byte[] orientation, 
+        public ComputeCellNormalsPart(int nThreads,   int iThread, CellArray cellArray,
                                       FloatLargeArray coords, FloatLargeArray cellNormals) {
             this.nThreads = nThreads;
-            this.iThread = iThread;
-            this.nCellNodes = nCellNodes;
-            this.coords = coords;
-            this.nodes = nodes;
-            this.orientation = orientation;
+            this.iThread  = iThread;
+            this.nCellNodes     = cellArray.getNCellNodes();
+            this.nCells         = cellArray.getNCells();
+            this.orientingNode0 = cellArray.getType().getOrientingVerts()[0];
+            this.orientingNode1 = cellArray.getType().getOrientingVerts()[1];
+            this.orientingNode2 = cellArray.getType().getOrientingVerts()[2];
+            this.nodes          = cellArray.getNodes();
+            this.orientation    = cellArray.getOrientations();
+            this.coords      = coords;
             this.cellNormals = cellNormals;
         }
 
         @Override
         public void run() 
         {
-            int nCells = nodes.length / nCellNodes;
-            
-            for (int i = (iThread * nCells) / nThreads; i < ((iThread + 1) * nCells) / nThreads; i++) {
+            for (int i = (int)((iThread * nCells) / nThreads); i < ((iThread + 1) * nCells) / nThreads; i++) {
                 for (int j = 0; j < 3; j++) {
-                    v0[j] = coords.getFloat(3 * (long) nodes[i * nCellNodes + 1] + j) - 
-                            coords.getFloat(3 * (long) nodes[i * nCellNodes] + j);
-                    v1[j] = coords.getFloat(3 * (long) nodes[i * nCellNodes + 2] + j) - 
-                            coords.getFloat(3 * (long) nodes[i * nCellNodes] + j);
+                    v0[j] = coords.getFloat(3 * (long) nodes[i * nCellNodes + orientingNode1] + j) - 
+                            coords.getFloat(3 * (long) nodes[i * nCellNodes + orientingNode0] + j);
+                    v1[j] = coords.getFloat(3 * (long) nodes[i * nCellNodes + orientingNode2] + j) - 
+                            coords.getFloat(3 * (long) nodes[i * nCellNodes + orientingNode0] + j);
                 }
                 v[0] = v0[1] * v1[2] - v0[2] * v1[1];
                 v[1] = v0[2] * v1[0] - v0[0] * v1[2];
@@ -414,15 +419,12 @@ public class IrregularFieldGeometryUtilities
             int nThreads = Math.min(nCores, (ar.getNCells() * 3) / 100000 + 1);
             FloatLargeArray cellNormals = new FloatLargeArray(3 * (long) ar.getNCells());
             if (nThreads == 1)
-                new ComputeCellNormalsPart(1, 0, ar.getNCellNodes(), ar.getNodes(), ar.getOrientations(),
-                                           coords,  cellNormals).run();
+                new ComputeCellNormalsPart(1, 0, ar, coords,  cellNormals).run();
             else {
                 Future[] futures = new Future[nThreads];
                 for (int iThread = 0; iThread < nThreads; iThread++) {
                     futures[iThread] = ConcurrencyUtils.submit(
-                                       new ComputeCellNormalsPart(nThreads, iThread, 
-                                               ar.getNCellNodes(), ar.getNodes(), ar.getOrientations(),
-                                               coords,  cellNormals));
+                                       new ComputeCellNormalsPart(nThreads, iThread, ar, coords,  cellNormals));
                 }
                 try {
                     ConcurrencyUtils.waitForCompletion(futures);
