@@ -568,7 +568,7 @@ public class DicomSourceImage {
 			cachedBufferedImage = null;
 		}
 		
-                @Override
+        @Override
 		protected void finalize() throws Throwable {
 			debug("finalize()");
 			cachedBufferedImage=null;
@@ -1434,14 +1434,35 @@ public class DicomSourceImage {
 			return createBandInterleavedByteThreeComponentColorImage(width,height,useData,useOffset,colorSpace);
 		}
 
+        @Override
+        public LargeArray[] getData(int index) {
+			debug("BandInterleavedByteThreeComponentColorBufferedImageSource.getData(): index={}",index);
+			debug("BandInterleavedByteThreeComponentColorBufferedImageSource.getData(): nframesamples = {}",nframesamples);
+
+			byte[] useData = getDataForFrameIfNotOffsetInContiguousAllocation(index);
+			int useOffset = 0;
+			if (useData == null) {
+				debug("BandInterleavedByteThreeComponentColorBufferedImageSource.getData(): getting frame {} from contiguous allocated memory for all frames",index);
+				useData = byteData;
+				useOffset = nframesamples*index;
+			}
+
+            LargeArray[] out = new LargeArray[3];
+            int l = 0;
+            for (int b = 0; b < 3; b++) {
+                out[b] = new UnsignedByteLargeArray(nframesamples/3);
+                for (int i = 0; i < out[b].length(); i++) {
+                    out[b].set(i, useData[useOffset + l++]);
+                }                
+            }
+            return out;        
+        }        
+        
 		// Min and max are fixed at full range for all channels ...
 		public double getMinimumPixelValueOfMostRecentBufferedImage(double oldMin) { return 0; }
 		public double getMaximumPixelValueOfMostRecentBufferedImage(double oldMax) { return 255; }
 
-                @Override
-                public LargeArray[] getData(int index) {
-                    throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
-                }
+
 	}
 	
 	private class PixelInterleavedByteThreeComponentColorBufferedImageSource extends ByteBufferedImageSource {
@@ -1498,15 +1519,42 @@ public class DicomSourceImage {
 			}
 			return createPixelInterleavedByteThreeComponentColorImage(width,height,useData,useOffset,colorSpace,isChrominanceHorizontallyDownsampledBy2);
 		}
+        
+        @Override
+        public LargeArray[] getData(int index) {
+			debug("PixelInterleavedByteThreeComponentColorBufferedImageSource.getData(): index={}",index);
+			debug("PixelInterleavedByteThreeComponentColorBufferedImageSource.getData(): nframesamples = {}",nframesamples);
+			debug("PixelInterleavedByteThreeComponentColorBufferedImageSource.getData(): isChrominanceHorizontallyDownsampledBy2 = {}",isChrominanceHorizontallyDownsampledBy2);
+			
+			byte[] useData = getDataForFrameIfNotOffsetInContiguousAllocation(index);
+			int useOffset = 0;
+			if (useData == null) {
+				debug("PixelInterleavedByteThreeComponentColorBufferedImageSource.getData(): getting frame {} from contiguous byte allocated memory for all frames",index);
+				useData = byteData;
+				useOffset = nframesamples*index;
+			}
+            
+            if(isChrominanceHorizontallyDownsampledBy2)
+                useData = upsamplePixelInterleavedByteHorizontallyDownsampledBy2ChrominanceChannels(width,height,useData,useOffset);
+
+            LargeArray[] out = new LargeArray[3];
+            for (int b = 0; b < 3; b++) {
+                out[b] = new UnsignedByteLargeArray(nframesamples/3);
+            }
+            
+            int l = 0;
+            for (int i = 0; i < out[0].length(); i++) {
+                for (int b = 0; b < 3; b++) {
+                    out[b].set(i, useData[useOffset + l++]);
+                }                
+            }
+            return out;        
+        }         
 
 		// Min and max are fixed at full range for all channels ...
 		public double getMinimumPixelValueOfMostRecentBufferedImage(double oldMin) { return 0; }
 		public double getMaximumPixelValueOfMostRecentBufferedImage(double oldMax) { return 255; }
 
-                @Override
-                public LargeArray[] getData(int index) {
-                    throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
-                }
 	}
 	
 	private class BandInterleavedShortThreeComponentColorBufferedImageSource extends ShortBufferedImageSource {
@@ -1550,14 +1598,33 @@ public class DicomSourceImage {
 			return createBandInterleavedShortThreeComponentColorImage(width,height,useData,useOffset,colorSpace);
 		}
 
+        @Override
+        public LargeArray[] getData(int index) {
+			debug("BandInterleavedShortThreeComponentColorBufferedImageSource.getData(): index={}",index);
+			debug("BandInterleavedShortThreeComponentColorBufferedImageSource.getData(): nframesamples = {}",nframesamples);
+			short[] useData = getDataForFrameIfNotOffsetInContiguousAllocation(index);
+			int useOffset = 0;
+			if (useData == null) {
+				debug("BandInterleavedShortThreeComponentColorBufferedImageSource.getData(): getting frame {} from contiguous allocated memory for all frames",index);
+				useData = data;
+				useOffset = nframesamples*index;
+			}
+            
+            LargeArray[] out = new LargeArray[3];
+            int l = 0;
+            for (int b = 0; b < 3; b++) {
+                out[b] = new UnsignedByteLargeArray(nframesamples/3);
+                for (int i = 0; i < out[b].length(); i++) {
+                    out[b].set(i, useData[useOffset + l++]);
+                }                
+            }
+            return out;        
+        }   
+        
 		// Min and max are fixed at full range for all channels ...
 		public double getMinimumPixelValueOfMostRecentBufferedImage(double oldMin) { return 0; }
 		public double getMaximumPixelValueOfMostRecentBufferedImage(double oldMax) { return 0xffffl; }
 
-                @Override
-                public LargeArray[] getData(int index) {
-                    throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
-                }
 	}
 	
 	private class PixelInterleavedShortThreeComponentColorBufferedImageSource extends ShortBufferedImageSource {
@@ -1600,15 +1667,36 @@ public class DicomSourceImage {
 			}
 			return createPixelInterleavedShortThreeComponentColorImage(width,height,useData,useOffset,colorSpace);
 		}
+        
+        @Override
+        public LargeArray[] getData(int index) {
+			debug("PixelInterleavedShortThreeComponentColorBufferedImageSource.getData(): index={}",index);
+			debug("PixelInterleavedShortThreeComponentColorBufferedImageSource.getData(): nframesamples = {}",nframesamples);
+			short[] useData = getDataForFrameIfNotOffsetInContiguousAllocation(index);
+			int useOffset = 0;
+			if (useData == null) {
+				debug("PixelInterleavedShortThreeComponentColorBufferedImageSource.getData(): getting frame {} from contiguous short allocated memory for all frames",index);
+				useData = data;
+				useOffset = nframesamples*index;
+			}
+            
+            LargeArray[] out = new LargeArray[3];
+            for (int b = 0; b < 3; b++) {
+                out[b] = new UnsignedByteLargeArray(nframesamples/3);
+            }
+            
+            int l = 0;
+            for (int i = 0; i < out[0].length(); i++) {
+                for (int b = 0; b < 3; b++) {
+                    out[b].set(i, useData[useOffset + l++]);
+                }                
+            }
+            return out;        
+        }  
 
 		// Min and max are fixed at full range for all channels ...
 		public double getMinimumPixelValueOfMostRecentBufferedImage(double oldMin) { return 0; }
 		public double getMaximumPixelValueOfMostRecentBufferedImage(double oldMax) { return 0xffffl; }
-
-                @Override
-                public LargeArray[] getData(int index) {
-                    throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
-                }
 	}
 
 	private class CompressedByteThreeComponentColorBufferedImageSource extends BufferedImageSource /* extending BufferedImageSource also leverages its last frame caching mechanism */ {
@@ -1664,6 +1752,13 @@ public class DicomSourceImage {
 			}
 			return bufferedImage;
 		}
+        
+        @Override
+        public LargeArray[] getData(int index) {
+            System.err.println("ERROR: compressed data not supported at the moment");
+            return null;
+            //TODO decompress? use image and convert to array?
+        }        
 
 		// Min and max are fixed at full range for all channels ...
 		public double getMinimumPixelValueOfMostRecentBufferedImage(double oldMin) { return 0; }
@@ -1681,11 +1776,6 @@ public class DicomSourceImage {
 			}
 			super.finalize();
 		}
-
-                @Override
-                public LargeArray[] getData(int index) {
-                    throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
-                }
 	}
 	
 	private class FloatGrayscaleBufferedImageSource extends BufferedImageSource {

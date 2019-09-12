@@ -40,6 +40,7 @@
 package pl.edu.icm.visnow.lib.basic.readers.medreaders.ReadDICOM;
 
 import com.pixelmed.dicom.*;
+import com.pixelmed.display.SourceImage;
 import java.awt.image.BufferedImage;
 import java.awt.image.DataBuffer;
 import java.awt.image.DataBufferByte;
@@ -64,7 +65,11 @@ import pl.edu.icm.visnow.lib.utils.denoising.*;
 import static pl.edu.icm.visnow.lib.utils.denoising.AnisotropicDenoisingParams.*;
 import pl.edu.icm.visnow.lib.utils.field.FieldSmoothDown;
 import static org.apache.commons.math3.util.FastMath.*;
+import pl.edu.icm.jlargearrays.IntLargeArray;
 import pl.edu.icm.jlargearrays.LargeArray;
+import pl.edu.icm.jlargearrays.LargeArrayType;
+import pl.edu.icm.jlargearrays.ShortLargeArray;
+import pl.edu.icm.jlargearrays.UnsignedByteLargeArray;
 import pl.edu.icm.jscic.Field;
 import pl.edu.icm.jscic.dataarrays.DataArrayType;
 import pl.edu.icm.visnow.engine.core.Parameters;
@@ -1560,6 +1565,15 @@ public class ReadDICOMCore
         LargeArray[] data = si.getLargeArrays();
         double minValue = si.getMinimum();
         double maxValue = si.getMaximum();
+        //might be not calculated TODO
+        
+        SUVTransform suvt = si.getSUVTransform(); //mapping to PET SUV values
+        RealWorldValueTransform rwvt = si.getRealWorldValueTransform(); //mapping to real world values e.g. HU
+        ModalityTransform mt = si.getModalityTransform(); //mapping to modality values e.g. HU, czym się różni od rwv?
+        VOITransform vt = si.getVOITransform();
+        DisplayShutter ds = si.getDisplayShutter();
+        Overlay ov = si.getOverlay();
+        
         
         Attribute att;
     
@@ -1580,7 +1594,6 @@ public class ReadDICOMCore
         
         //TODO read_as ?
         //TODO mono1?
-        //TODO RGB
         //TODO rescale
         
         
@@ -1659,6 +1672,118 @@ public class ReadDICOMCore
         
         applyDicomFieldGeometry(daffine, field);
         return field;
+    }
+
+    private static LargeArray[] bufferedImage2LargeArrays(BufferedImage img)
+    {
+        if(img == null)
+            return null;
+        
+        int w = img.getWidth();
+        int h = img.getHeight();
+        int dataSize = w*h;
+        
+        WritableRaster r = img.getRaster();
+        DataBuffer buffer = r.getDataBuffer();
+        int nComponents = buffer.getNumBanks();
+        LargeArray[] out = new LargeArray[nComponents];
+        int min,max,iv;
+        switch(buffer.getDataType()) {
+            case DataBuffer.TYPE_BYTE:
+                DataBufferByte bBuffer = (DataBufferByte)buffer;
+                
+                //create largearrays
+                for (int b = 0; b < nComponents; b++) {
+                    out[b] = new UnsignedByteLargeArray(dataSize);
+                    byte[] data = bBuffer.getData(b);
+                    for (int i = 0; i < data.length; i++) {
+                        out[b].set(i, data[i]);
+                    }
+                }                  
+                break;
+                
+            case DataBuffer.TYPE_SHORT:
+                DataBufferShort sBuffer = (DataBufferShort)buffer;
+                
+                //find min/max value over all components
+                max = Short.MIN_VALUE;
+                min = Short.MAX_VALUE;
+                for (int b = 0; b < nComponents; b++) {
+                    short[] data = sBuffer.getData(b);
+                    for (int i = 0; i < data.length; i++) {
+                        if(data[i] > max)
+                            max = data[i];
+                        if(data[i] < min)
+                            min = data[i];
+                    }
+                }
+                
+                //check what data type do we really need
+                if(min >= 0 && max <= 255) {
+                    for (int b = 0; b < nComponents; b++)
+                        out[b] = new UnsignedByteLargeArray(dataSize);
+                } else {
+                    for (int b = 0; b < nComponents; b++)
+                        out[b] = new ShortLargeArray(dataSize);                  
+                }
+                
+                //create largearrays
+                for (int b = 0; b < nComponents; b++) {
+                    short[] data = sBuffer.getData(b);
+                    for (int i = 0; i < data.length; i++) {
+                        out[b].set(i, data[i]);
+                    }
+                }                
+                break;
+                
+            case DataBuffer.TYPE_USHORT:
+                DataBufferUShort usBuffer = (DataBufferUShort)buffer;
+                
+                //find min/max value over all components
+                max = Integer.MIN_VALUE;
+                min = Integer.MAX_VALUE;
+                for (int b = 0; b < nComponents; b++) {
+                    short[] data = usBuffer.getData(b);
+                    for (int i = 0; i < data.length; i++) {
+                        iv = data[i]&0xFFFF;
+                        if(iv > max)
+                            max = iv;
+                        if(iv < min)
+                            min = iv;
+                    }
+                }
+                
+                //check what data type do we really need
+                if(min >= 0 && max <= 255) {
+                    for (int b = 0; b < nComponents; b++)
+                        out[b] = new UnsignedByteLargeArray(dataSize);
+                } else if(min >= (int)Short.MIN_VALUE && max <= (int)Short.MAX_VALUE) {
+                    for (int b = 0; b < nComponents; b++)
+                        out[b] = new ShortLargeArray(dataSize);
+                } else {
+                    for (int b = 0; b < nComponents; b++)
+                        out[b] = new IntLargeArray(dataSize);                    
+                }
+                
+                //create largearrays
+                for (int b = 0; b < nComponents; b++) {
+                    short[] data = usBuffer.getData(b);
+                    for (int i = 0; i < data.length; i++) {
+                        out[b].set(i, data[i]&0xFFFF);
+                    }
+                }
+                break;
+//            case DataBuffer.TYPE_INT:
+//                break;
+//            case DataBuffer.TYPE_FLOAT:
+//                break;      
+//            case DataBuffer.TYPE_DOUBLE:
+//                break;
+//            case DataBuffer.TYPE_UNDEFINED:
+            default:
+                return null;   
+        }
+        return out;
     }
 
     
