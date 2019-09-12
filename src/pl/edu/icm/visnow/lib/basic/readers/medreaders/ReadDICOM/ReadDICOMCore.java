@@ -1575,6 +1575,10 @@ public class ReadDICOMCore
         Overlay ov = si.getOverlay();
         
         
+        BufferedImage img = si.getBufferedImage();
+        //TODO convert BI to LA
+        
+        
         Attribute att;
     
         int[] downsize = params.get(DOWNSIZE);
@@ -1595,6 +1599,7 @@ public class ReadDICOMCore
         //TODO read_as ?
         //TODO mono1?
         //TODO rescale
+        
         
         
         if(useDownsize) {
