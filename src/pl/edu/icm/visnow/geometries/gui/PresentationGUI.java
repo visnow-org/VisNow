@@ -93,8 +93,10 @@ public class PresentationGUI extends javax.swing.JPanel
 
     public void setPresentationParams(PresentationParams params)
     {
-        if (params == null || this.params == params)
+        if (params == null || this.params == params) {
+            updateParams();
             return;
+        }
         this.params = params;
         this.params.setGUI(this);
         updateParams();
@@ -102,6 +104,8 @@ public class PresentationGUI extends javax.swing.JPanel
 
     public void updateParams()
     {
+        if(params == null)
+            return;
         boolean oldActive = params.isActive();
         params.setActive(false);
         updateDisplayTree();
