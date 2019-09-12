@@ -279,6 +279,39 @@ public class DicomSourceImage {
 		return new BufferedImage(cm,wr,true,null);	// no properties hash table
 	}
 
+	/**
+	 * @param	w
+	 * @param	h
+	 * @param	data
+	 * @param	offset
+	 */
+	private static BufferedImage createByteGrayscaleImage(int w,int h,byte data[],int offset) {
+		debug("createByteGrayscaleImage");
+		ComponentColorModel cm=new ComponentColorModel(
+			ColorSpace.getInstance(ColorSpace.CS_GRAY),
+			new int[] {8},
+			false,		// has alpha
+			false,		// alpha premultipled
+			Transparency.OPAQUE,
+			DataBuffer.TYPE_BYTE
+		);
+
+		ComponentSampleModel sm = new ComponentSampleModel(
+			DataBuffer.TYPE_BYTE,
+			w,
+			h,
+			1,
+			w,
+			new int[] {0}
+		);
+
+		DataBuffer buf = new DataBufferByte(data,w,offset);
+                
+		WritableRaster wr = Raster.createWritableRaster(sm,buf,new Point(0,0));
+
+		return new BufferedImage(cm,wr,true,null);	// no properties hash table
+	}
+	
 	private static byte[] upsamplePixelInterleavedByteHorizontallyDownsampledBy2ChrominanceChannels(int w,int h,byte data[],int offset) {
 		// could do much better than nearest neighbor for upsampling but try it and see if adequate (no idea what source used for downsampling, other than it is supposed to be cosited at the first of the Y samples)
 		debug("upsamplePixelInterleavedByteHorizontallyDownsampledBy2ChrominanceChannels(): data.length = {}",data.length);
@@ -477,9 +510,169 @@ public class DicomSourceImage {
 	}
 
 	/**
+	 * @param	w
+	 * @param	h
+	 * @param	data
+	 * @param	offset
+	 */
+	private static BufferedImage createFloatGrayscaleImage(int w,int h,float data[],int offset) {
+		debug("createFloatGrayscaleImage():");
+		ComponentColorModel cm=new ComponentColorModel(
+			ColorSpace.getInstance(ColorSpace.CS_GRAY),
+			false,		// has alpha
+			false,		// alpha premultipled
+			Transparency.OPAQUE,
+			DataBuffer.TYPE_FLOAT
+		);
+
+		ComponentSampleModel sm = new ComponentSampleModel(
+			DataBuffer.TYPE_FLOAT,
+			w,
+			h,
+			1,
+			w,
+			new int[] {0}
+		);
+
+		DataBuffer buf = new DataBufferFloat(data,w,offset);
+
+		WritableRaster wr = Raster.createWritableRaster(sm,buf,new Point(0,0));
+
+		return new BufferedImage(cm,wr,true,null);	// no properties hash table
+	}
+
+	/**
+	 * @param	w
+	 * @param	h
+	 * @param	data
+	 * @param	offset
+	 */
+	private static BufferedImage createDoubleGrayscaleImage(int w,int h,double data[],int offset) {
+		debug("createDoubleGrayscaleImage():");
+		ComponentColorModel cm=new ComponentColorModel(
+			ColorSpace.getInstance(ColorSpace.CS_GRAY),
+			false,		// has alpha
+			false,		// alpha premultipled
+			Transparency.OPAQUE,
+			DataBuffer.TYPE_DOUBLE
+		);
+
+		ComponentSampleModel sm = new ComponentSampleModel(
+			DataBuffer.TYPE_DOUBLE,
+			w,
+			h,
+			1,
+			w,
+			new int[] {0}
+		);
+
+		DataBuffer buf = new DataBufferDouble(data,w,offset);
+
+		WritableRaster wr = Raster.createWritableRaster(sm,buf,new Point(0,0));
+
+		return new BufferedImage(cm,wr,true,null);	// no properties hash table
+	}
+
+	/**
 	 * <p>Allow subclasses to have their own constructors.</p>
 	 */
 	protected DicomSourceImage() {
+	}
+
+	/**
+	 * <p>Construct a single-frame image from an unsigned raw image (no header) on
+	 * an input stream with the specified width, height and bit depth.</p>
+	 *
+	 * @param	i		the input stream
+	 * @param	w		image width
+	 * @param	h		image height
+	 * @param	depth		bit depth
+	 * @throws	IOException
+	 */
+	public DicomSourceImage(InputStream i,int w,int h,int depth) throws IOException {
+		constructSourceImage(i,w,h,depth,1);
+	}
+
+	/**
+	 * <p>Construct a multi-frame image from an unsigned raw image (no header) on
+	 * an input stream with the specified width, height and bit depth.</p>
+	 *
+	 * @param	i		the input stream
+	 * @param	w		image width
+	 * @param	h		image height
+	 * @param	depth		bit depth
+	 * @param	frames		number of frames
+	 * @throws	IOException
+	 */
+	public DicomSourceImage(InputStream i,int w,int h,int depth,int frames) throws IOException {
+		constructSourceImage(i,w,h,depth,frames);
+	}
+
+	/**
+	 * @param	i
+	 * @param	w
+	 * @param	h
+	 * @param	depth
+	 * @param	frames
+	 * @throws	IOException
+	 */
+	private void constructSourceImage(InputStream i,int w,int h,int depth,int frames) throws IOException {
+
+		width = w;
+		height = h;
+		nframes=frames;
+		if (nframes < 1) return;
+
+		imgs=new BufferedImage[nframes];
+
+		imgMin=65536;
+		imgMax=0;
+		
+
+		for (int frame=0; frame < nframes; ++frame) {
+			if (depth > 8) {
+				largestGray=65535;
+				short data[] = new short[width*height];
+				byte buffer[] = new byte[width*height*2];
+				i.read(buffer,0,width*height*2);
+				int count=0;
+				for (int row=0; row<height; ++row) {
+					for (int col=0; col<width; ++col) {
+						//int byte1=i.read();
+						//int byte2=i.read();
+						//if (byte1 == -1 || byte2 == -1) throw new EOFException();
+						int byte1=((int)buffer[count++])&0xff;
+						int byte2=((int)buffer[count++])&0xff;
+						short value=(short)((byte2<<8) + byte1);
+						data[row*w+col]=(short)value;
+						//if (value > imgMax) imgMax=value;
+						if (value > imgMax && value <= largestGray) imgMax=value;
+						if (value < imgMin) imgMin=value;
+					}
+				}
+				imgs[frame]=createUnsignedShortGrayscaleImage(width,height,data,0);
+			}
+			else {
+				largestGray=255;
+				byte data[] = new byte[width*height];
+				i.read(data,0,width*height);
+				int count=0;
+				for (int row=0; row<height; ++row) {
+					for (int col=0; col<width; ++col) {
+						//int value=i.read();
+						//if (value == -1) throw new EOFException();
+						//data[row*w+col]=(byte)value;
+						int value=((int)data[count++])&0xff;
+						//if (value > imgMax) imgMax=value;
+						if (value > imgMax && value <= largestGray) imgMax=value;
+						if (value < imgMin) imgMin=value;
+					}
+				}
+				imgs[frame]=createByteGrayscaleImage(width,height,data,0);
+			}
+		}
+		debug("constructSourceImage(): imgMin = {}",imgMin);
+		debug("constructSourceImage(): imgMax = {}",imgMax);
 	}
 
 	/**
@@ -493,6 +686,8 @@ public class DicomSourceImage {
 	public DicomSourceImage(String filename) throws IOException, DicomException {
 		AttributeList list = new AttributeList();
 		list.read(filename);
+//System.err.println(list);
+
 		if (list.getPixelData() != null) constructSourceImage(list);
 	}
 
@@ -507,6 +702,8 @@ public class DicomSourceImage {
 	public DicomSourceImage(DicomInputStream i) throws IOException, DicomException {
 		AttributeList list = new AttributeList();
 		list.read(i);
+//System.err.println(list);
+
 		if (list.getPixelData() != null) constructSourceImage(list);
 	}
 
@@ -568,15 +765,32 @@ public class DicomSourceImage {
 			cachedBufferedImage = null;
 		}
 		
-                @Override
 		protected void finalize() throws Throwable {
 			debug("finalize()");
 			cachedBufferedImage=null;
 			super.finalize();
 		}
 		
+		public BufferedImage getBufferedImage(int index) {
+			debug("BufferedImageSource.getBufferedImage(): index={}",index);
+			debug("BufferedImageSource.getBufferedImage(): cachedIndex={}",cachedIndex);
+			if (index != cachedIndex) {
+				cachedBufferedImage = getUncachedBufferedImage(index);
+				debug("BufferedImageSource.getBufferedImage(): getUncachedBufferedImage({}) returns ",index,(cachedBufferedImage == null ? "null" : "non-null"));
+				if (cachedBufferedImage != null) {
+					cachedIndex = index;
+				}
+				else {
+					cachedIndex=-1;
+				}
+			}
+			return cachedBufferedImage;
+		}
+
 		abstract public LargeArray[] getData(int index);
                 
+		abstract public BufferedImage getUncachedBufferedImage(int index);
+
 		public double getMinimumPixelValueOfMostRecentBufferedImage(double oldMin) { return oldMin; }
 		public double getMaximumPixelValueOfMostRecentBufferedImage(double oldMax) { return oldMax; }
 	}
@@ -1000,6 +1214,11 @@ public class DicomSourceImage {
 		}
 
                 @Override
+		public BufferedImage getUncachedBufferedImage(int index) {
+                    return createByteGrayscaleImage(width,height,prepareNewData(index),0);
+                }
+                
+                @Override
                 public LargeArray[] getData(int index) {
                     LargeArray[] out = new LargeArray[1];
                     out[0] = new ByteLargeArray(prepareNewData(index)); 
@@ -1125,6 +1344,11 @@ public class DicomSourceImage {
 		}
 		
                 @Override
+		public BufferedImage getUncachedBufferedImage(int index) {
+                    return createByteGrayscaleImage(width,height,prepareNewData(index),0);
+                }
+                
+                @Override
                 public LargeArray[] getData(int index) {
                     LargeArray[] out = new LargeArray[1];
                     out[0] = new UnsignedByteLargeArray(prepareNewData(index)); 
@@ -1232,6 +1456,11 @@ public class DicomSourceImage {
 		}
 		
                 @Override
+		public BufferedImage getUncachedBufferedImage(int index) {
+                    return createSignedShortGrayscaleImage(width,height,prepareNewData(index),0);
+                }
+                
+                @Override
                 public LargeArray[] getData(int index) {
                     LargeArray[] out = new LargeArray[1];
                     out[0] = new ShortLargeArray(prepareNewData(index)); 
@@ -1331,6 +1560,11 @@ public class DicomSourceImage {
 		}
 		
                 @Override
+		public BufferedImage getUncachedBufferedImage(int index) {
+                    return createUnsignedShortGrayscaleImage(width,height,prepareNewData(index),0);
+                }
+                
+                @Override
                 public LargeArray[] getData(int index) {
                     short[] newData = prepareNewData(index);
                     LargeArray[] out = new LargeArray[1];                    
@@ -1385,6 +1619,71 @@ public class DicomSourceImage {
 			minMaxSet=true;
 			return newData;
 		}
+	}
+	
+	private class ByteGrayscaleBufferedImageSource extends ByteBufferedImageSource {
+		ByteGrayscaleBufferedImageSource(byte data[],int width,int height) {
+			super(data,width*height*1/*samples*/);
+		}
+		
+		ByteGrayscaleBufferedImageSource(byte dataPerFrame[][],int width,int height) {
+			super(dataPerFrame,width*height*1/*samples*/);
+		}
+		
+		ByteGrayscaleBufferedImageSource(ByteBuffer[] buffers,int width,int height) {
+			super(buffers,width*height*1/*samples*/);
+		}
+		
+		public BufferedImage getUncachedBufferedImage(int index) {
+			debug("ByteGrayscaleBufferedImageSource.getUncachedBufferedImage(): index={}",index);
+			byte[] useData = getDataForFrameIfNotOffsetInContiguousAllocation(index);
+			int useOffset = 0;
+			if (useData == null) {
+				if (shortData != null) {
+					debug("ByteGrayscaleBufferedImageSource.getUncachedBufferedImage(): getting frame {} from contiguous short allocated memory for all frames",index);
+					useData = getByteArrayForFrameFromMultiFrameShortArray(index,shortData,nframesamples);
+				}
+				else if (byteData != null) {
+					debug("ByteGrayscaleBufferedImageSource.getUncachedBufferedImage(): getting frame {} from contiguous byte allocated memory for all frames",index);
+					useData = byteData;
+					useOffset = nframesamples*index;
+				}
+			}
+			return createByteGrayscaleImage(width,height,useData,useOffset);
+		}
+
+                @Override
+                public LargeArray[] getData(int index) {
+			debug("ByteGrayscaleBufferedImageSource.getData(): index={}",index);
+			byte[] useData = getDataForFrameIfNotOffsetInContiguousAllocation(index);
+			int useOffset = 0;
+			if (useData == null) {
+				if (shortData != null) {
+					debug("ByteGrayscaleBufferedImageSource.getData(): getting frame {} from contiguous short allocated memory for all frames",index);
+					useData = getByteArrayForFrameFromMultiFrameShortArray(index,shortData,nframesamples);
+				}
+				else if (byteData != null) {
+					debug("ByteGrayscaleBufferedImageSource.getData(): getting frame {} from contiguous byte allocated memory for all frames",index);
+					useData = byteData;
+					useOffset = nframesamples*index;
+				}
+			}
+                        
+                        LargeArray[] out = new LargeArray[1];
+                        
+                        if(useOffset == 0) {
+                            out[0] = new ByteLargeArray(useData); 
+                            return out;
+                        }
+                        
+			// now copy the data for just one frame, masking and sign extending it
+			byte[] newData = new byte[nframesamples];
+			for (int i=useOffset,j=0; j<nframesamples; ++i,++j) {
+				newData[j]=useData[i];
+			}
+                        out[0] = new ByteLargeArray(newData); 
+                        return out;
+                }
 	}
 	
 	private class BandInterleavedByteThreeComponentColorBufferedImageSource extends ByteBufferedImageSource {
@@ -1611,6 +1910,7 @@ public class DicomSourceImage {
                 }
 	}
 
+	
 	private class CompressedByteThreeComponentColorBufferedImageSource extends BufferedImageSource /* extending BufferedImageSource also leverages its last frame caching mechanism */ {
 		CompressedFrameDecoder decoder;
 		ColorSpace colorSpace;
@@ -1712,6 +2012,11 @@ public class DicomSourceImage {
 		}
 		
                 @Override
+		public BufferedImage getUncachedBufferedImage(int index) {
+                    return createFloatGrayscaleImage(width,height,prepareNewData(index),0);
+                }
+                
+                @Override
                 public LargeArray[] getData(int index) {
                     LargeArray[] out = new LargeArray[1];
                     out[0] = new FloatLargeArray(prepareNewData(index)); 
@@ -1770,6 +2075,11 @@ public class DicomSourceImage {
 			imgMax = Double.MIN_VALUE;
 		}
 		
+                @Override
+		public BufferedImage getUncachedBufferedImage(int index) {
+                    return createDoubleGrayscaleImage(width,height,prepareNewData(index),0);
+                }
+                
                 @Override
                 public LargeArray[] getData(int index) {
                     LargeArray[] out = new LargeArray[1];
@@ -3128,8 +3438,63 @@ public class DicomSourceImage {
 		return out;
 	}
         
+
+	/**
+	 * <p>Make a BufferedImage for the first or only frame.</p>
+	 *
+	 * <p>The BufferedImage will have the bit depth and photometric interpretation of the original SourceImage.</p>
+	 *
+	 * <p>If it is an RGB photometric interpretation, and an ICC profile is present, it will be applied.</p>
+	 *
+	 * @return		a BufferedImage for the first or only frame
+	 */
+	public BufferedImage getBufferedImage() { return getBufferedImage(0); }
+
+	/**
+	 * <p>Make a BufferedImage for the selected frame.</p>
+	 *
+	 * <p>The BufferedImage will have the bit depth and photometric interpretation of the original SourceImage.</p>
+	 *
+	 * <p>If it is an RGB photometric interpretation, and an ICC profile is present, it will be applied.</p>
+	 *
+	 * @param	i	frame number (from 0)
+	 * @return		a BufferedImage for the selected frame
+	 */
+	public BufferedImage getBufferedImage(int i) {
+		BufferedImage img = null;
+		if (bufferedImageSource == null) {
+			debug("getBufferedImage(): from array not source - frame {}",i);
+			img = (imgs == null || i < 0 || i >= imgs.length) ? null : imgs[i];
+		}
+		else {
+			debug("getBufferedImage(): from bufferedImageSource - frame {}",i);
+			img = bufferedImageSource.getBufferedImage(i);
+
+			if (img.getColorModel().getColorSpace().getType() == ColorSpace.TYPE_RGB && srcColorSpace != null && dstColorSpace != null && srcColorSpace != dstColorSpace) {
+				debug("getBufferedImage(): have color image with different source and destination color spaces - converting");
+				try {
+					debug("getBufferedImage(): System.getProperty(\"sun.java2d.cmm\") = {}",System.getProperty("sun.java2d.cmm"));
+					ColorConvertOp cco = new ColorConvertOp(srcColorSpace,dstColorSpace,new RenderingHints(RenderingHints.KEY_COLOR_RENDERING,RenderingHints.VALUE_COLOR_RENDER_QUALITY));
+					BufferedImage convertedImg = cco.filter(img,null);
+					debug("getBufferedImage(): have converted color image ={}",convertedImg);
+					img = convertedImg;
+				}
+				catch (Exception e) {
+					error("",e);
+				}
+			}
+			
+			// Why reset the min and max ? They may not previously have been set of frame not fetched from memory mapped file yet
+			imgMin = bufferedImageSource.getMinimumPixelValueOfMostRecentBufferedImage(imgMin);
+			imgMax = bufferedImageSource.getMaximumPixelValueOfMostRecentBufferedImage(imgMax);
+			//debug("getBufferedImage(): resetting imgMin={}",imgMin);
+			//debug("getBufferedImage(): resetting imgMax={}",imgMax);
+		}
+		return img;
+	}
+
 	/***/
-	public int getNumberOfImages() { return nframes; }
+	public int getNumberOfBufferedImages() { return nframes; }
 
 	/***/
 	public boolean isImage() { return bufferedImageSource != null; }

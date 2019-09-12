@@ -1561,6 +1561,10 @@ public class ReadDICOMCore
         double minValue = si.getMinimum();
         double maxValue = si.getMaximum();
         
+        BufferedImage img = si.getBufferedImage();
+        //TODO convert BI to LA
+        
+        
         Attribute att;
     
         int[] downsize = params.get(DOWNSIZE);
@@ -1582,6 +1586,7 @@ public class ReadDICOMCore
         //TODO mono1?
         //TODO RGB
         //TODO rescale
+        
         
         
         if(useDownsize) {
