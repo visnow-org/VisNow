@@ -275,11 +275,6 @@ public class TestField extends OutFieldVisualizationModule
         } else {
             createTestRegularField(p.get(NUMBER_OF_DIMENSIONS), resolution, selectedComponents,
                                    VisNow.availableProcessors(), progressAgent);
-            long nNodes = outRegularField.getNNodes();
-            LongLargeArray ind = new LongLargeArray(nNodes);
-            for (long i = 0; i < ind.length(); i++) 
-                ind.setLong(i, i);
-            outRegularField.addComponent(DataArray.create(ind, 1, "node_index"));
             if (p.get(STRUCT_TYPE) == StructureType.REGULAR) {
                 outField = outRegularField;
                 setOutputValue("outRegularField", new VNRegularField(outRegularField));

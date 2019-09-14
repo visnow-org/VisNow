@@ -235,11 +235,11 @@ public class LinearInterpolation
         if (inField.hasCoords())
             outField.setCoords(interpolatedData.get(m));
         else {
-            RegularField inRegularField = (RegularField)inField;
-            float[] crds = new float[3 * nOutNodes];
-            float[][] affine = inRegularField.getAffine();
-            int[] inDims = inRegularField.getDims();
-            for (int i = 0, l = 0; i < nOutNodes; i++) {
+            float[][] affine = ((RegularField)inField).getAffine();
+            int[] inDims = ((RegularField)inField).getDims();
+            float[] crds = new float[3];
+            FloatLargeArray outCoords = new FloatLargeArray(3 * nOutNodes);
+            for (int i = 0; i < nOutNodes; i++) {
                 NewNode p = newNodes[i];
                 int[] i0 = new int[inDims.length];
                 int[] i1 = new int[inDims.length];
@@ -252,14 +252,15 @@ public class LinearInterpolation
                     i1[j] = (int)(p1 % inDims[j]);
                     p1 /= inDims[j];
                 }
-                for (int j = 0; j < 3; j++, l++) {
-                    crds[l] = affine[3][j];
+                for (int j = 0; j < 3; j++) {
+                    crds[j] = affine[3][j];
                     for (int k = 0; k < inDims.length; k++) {
-                        crds[l] += ((1 - t) * i0[j] + t * i1[j]) * affine[k][j];
+                        crds[j] += ((1 - t) * i0[k] + t * i1[k]) * affine[k][j];
                     }
                 }
+                LargeArrayUtils.arraycopy(crds, 0, outCoords, 3 * (long)i, 3);
             }
-            outField.setCoords(new FloatLargeArray(crds), 0);
+            outField.setCoords(outCoords, 0);
         }
         if (inField.hasMask())
             outField.setMask(interpolatedData.get(m));

@@ -50,7 +50,6 @@ package pl.edu.icm.visnow.lib.utils.isosurface;
  */
 import java.util.ArrayList;
 import java.util.Arrays;
-import static org.apache.commons.math3.util.FastMath.*;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
 import pl.edu.icm.jlargearrays.LargeArray;
 import pl.edu.icm.jlargearrays.LogicLargeArray;
@@ -61,10 +60,10 @@ import pl.edu.icm.jscic.IrregularField;
 import pl.edu.icm.jscic.RegularField;
 import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.jscic.cells.CellType;
+import pl.edu.icm.jscic.utils.MatrixMath;
 import pl.edu.icm.jscic.utils.SliceUtils;
 import pl.edu.icm.visnow.lib.utils.field.subset.subvolume.LinearInterpolation;
 import pl.edu.icm.visnow.lib.utils.field.subset.subvolume.NewNode;
-import static pl.edu.icm.visnow.lib.utils.isosurface.IsosurfaceEngine.CELLSET_NAME;
 import pl.edu.icm.visnow.system.main.VisNow;
 
 /**
@@ -74,6 +73,9 @@ import pl.edu.icm.visnow.system.main.VisNow;
  */
 public class RegularFieldIsosurface extends IsosurfaceEngine
 {
+    private static final int[][][][] ISOSURFACE_TRIANGLES = LookUpTables.getISOSURFACE_TRIANGLES();
+    private static final int[][][][] ISOSURFACE_EDGES     = LookUpTables.getISOSURFACE_EDGES();
+    
     /**
      * indices of edge points
      * 
@@ -92,18 +94,52 @@ public class RegularFieldIsosurface extends IsosurfaceEngine
      *     v0-----0----v1
      * 
      *  </pre>
+     * 
+     * 
+     * MID_POINT_INDICES[i][0] - 
+     * index to edgeIndices array 
+     * (x edge in current plane,
+     *  y edge in current plane,
+     *  z edge over current plane,
+     *  x edge in plane over current plane,
+     *  y edge in plane over current plane)
+     *  MID_POINT_INDICES[i][1] - x coordinate offset
+     *  MID_POINT_INDICES[i][2] - y coordinate offset
+     *  
      */
+    
     private static final int[][] MID_POINT_INDICES = 
     {{0, 0, 0}, {1, 0, 0}, {2, 0, 0}, {1, 1, 0}, 
      {2, 1, 0}, {0, 0, 1}, {2, 0, 1}, {2, 1, 1},
      {3, 0, 0}, {4, 0, 0}, {4, 1, 0}, {3, 0, 1}
     };
+    /*
+       centers of edges as defined by edge indices 
+    */
     private static final float[][] MID_POINT_COORDS =
     {{.5f, 0, 0}, {0, .5f, 0}, {0, 0, .5f}, {1, .5f, 0},
      {1, 0, .5f}, {.5f, 1, 0}, {0, 1, .5f}, {1, 1, .5f},
      {.5f, 0, 1}, {0, .5f, 1}, {1, .5f, 1}, {.5f, 1, 1}
     };
-    protected static class IsosurfacePart implements Runnable
+    
+    private final RegularField inField;
+    private final float[][] invAffine;
+    private final FloatLargeArray coords;
+    private SliceRemap sliceRemap;
+    
+    public static final float getNorm(LargeArray x, int vLen, long i)
+    {
+        if (vLen == 1)
+            return x.getFloat(i);
+        else {
+            float n = 0;
+            for (int j = 0; j < vLen; j++) 
+                n += x.getFloat(vLen * i + j) * x.getFloat(vLen * i + j);
+            return (float)Math.sqrt(n);
+        }
+    }
+
+    protected class IsosurfacePart implements Runnable
     {
         private final int iThread, nThreads;
         private final long[]     lDims = new long[3];
@@ -205,10 +241,10 @@ public class RegularFieldIsosurface extends IsosurfaceEngine
             try {
                 if (vecLen == 1)
                     originalDataSlice = 
-                            SliceUtils.get2DFloatSlice(inData, lDims, 2, low[2] + down[2] * slice, vecLen).getData();
+                        SliceUtils.get2DFloatSlice(inData, lDims, 2, low[2] + down[2] * slice, vecLen).getData();
                 else
                     originalDataSlice = 
-                         SliceUtils.get2DNormSlice( inData, lDims, 2, low[2] + down[2] * slice, vecLen).getData();   
+                        SliceUtils.get2DNormSlice( inData, lDims, 2, low[2] + down[2] * slice, vecLen).getData();   
             } catch (Exception e) {
                 System.out.println("???");
             }
@@ -220,6 +256,86 @@ public class RegularFieldIsosurface extends IsosurfaceEngine
                     dataSlice[k] = originalDataSlice[m];
             sliceRemap.remap(dataSlice, threshold);
             return dataSlice;
+        }
+        
+        private float derivativeAtMidpoint(LargeArray data, int vLen, long l, int pointAxis, float t, int derivAxis, long p)
+        {
+            float diff;
+            if (derivAxis == pointAxis)
+                diff = (getNorm(data, vLen, l + d[pointAxis]) - getNorm(data, vLen, l)) / down[derivAxis];
+            else if (p >= down[derivAxis] && p < lDims[derivAxis] - down[derivAxis])
+                diff = ((1 - t) * (getNorm(inData, vLen, l +                d[derivAxis]) - 
+                                   getNorm(inData, vLen, l -                d[derivAxis])) +
+                             t  * (getNorm(inData, vLen, l + d[pointAxis] + d[derivAxis]) - 
+                                   getNorm(inData, vLen, l + d[pointAxis] - d[derivAxis]))) / 2;
+            else if (p >= down[derivAxis])
+                diff = ((1 - t) * (getNorm(inData, vLen, l) - 
+                                   getNorm(inData, vLen, l                - d[derivAxis])) +
+                             t  * (getNorm(inData, vLen, l + d[pointAxis]) - 
+                                   getNorm(inData, vLen, l + d[pointAxis] - d[derivAxis])));
+            else
+                return ((1 - t) * (getNorm(inData, vLen, l +                d[derivAxis]) - 
+                                   getNorm(inData, vLen, l)) +
+                             t  * (getNorm(inData, vLen, l + d[pointAxis] + d[derivAxis]) - 
+                                   getNorm(inData, vLen, l + d[pointAxis]))) ;
+            return diff / down[derivAxis];
+        }
+        
+        private float[] coordDerivativeAtMidpoint(LargeArray data, long l, int pointAxis, float t, int derivAxis, long p)
+        {
+            float[] deriv = new float[3];
+            for (int i = 0; i < deriv.length; i++) {
+                if (derivAxis == pointAxis)
+                    deriv[i] = (data.getFloat(3 * (l + d[pointAxis]) + i) - 
+                                data.getFloat(3 * l + i)) / down[derivAxis];
+                else if (p >= down[derivAxis] && p < lDims[derivAxis] - down[derivAxis])
+                    deriv[i] = ((1 - t) * (data.getFloat(3 * (l +                d[derivAxis]) + i) - 
+                                           data.getFloat(3 * (l -                d[derivAxis]) + i)) +
+                                      t * (data.getFloat(3 * (l + d[pointAxis] + d[derivAxis]) + i) - 
+                                           data.getFloat(3 * (l + d[pointAxis] - d[derivAxis]) + i))) / 2;
+                else if (p >= down[derivAxis])
+                    deriv[i] = ((1 - t) * (data.getFloat(3 * l                                 + i) - 
+                                           data.getFloat(3 * (l                - d[derivAxis]) + i)) +
+                                      t * (data.getFloat(3 * (l + d[pointAxis])                + i) - 
+                                           data.getFloat(3 * (l + d[pointAxis] - d[derivAxis]) + i))) / 2;
+                else
+                    deriv[i] = ((1 - t) * (data.getFloat(3 * (l +                d[derivAxis]) + i) - 
+                                           data.getFloat(3 * l                                 + i)) +
+                                      t * (data.getFloat(3 * (l + d[pointAxis] + d[derivAxis]) + i) - 
+                                           data.getFloat(3 * (l + d[pointAxis])              + i)));
+                    
+            }
+            for (int i = 0; i < deriv.length; i++) 
+                deriv[i] /= down[derivAxis];
+            return deriv;
+        }
+        
+        private float[][] gradientAtMidpoint(LargeArray data, int vLen, long l, int pointAxis, float t, 
+                                           long origI, long origJ, long origK)
+        {
+            float[] indexNormal = new float[] {
+                           derivativeAtMidpoint(inData, vecLen, l, pointAxis, t, 0, origI), 
+                           derivativeAtMidpoint(inData, vecLen, l, pointAxis, t, 1, origJ), 
+                           derivativeAtMidpoint(inData, vecLen, l, pointAxis, t, 2, origK)
+                        };
+            float[] realNormal;
+            if (invAffine != null) {
+                realNormal = new float[3];
+                for (int i = 0; i < 3; i++) {
+                    realNormal[i] = 0;
+                    for (int j = 0; j < 3; j++)
+                        realNormal[i] += invAffine[i][j] * indexNormal[j];
+                }
+            }
+            else {
+                float[][] jacobian = new float[][] {
+                    coordDerivativeAtMidpoint(coords, l, pointAxis, t, 0, origI),
+                    coordDerivativeAtMidpoint(coords, l, pointAxis, t, 1, origJ),
+                    coordDerivativeAtMidpoint(coords, l, pointAxis, t, 2, origK)
+                };
+                realNormal = MatrixMath.lsolve3x3(jacobian, indexNormal);
+            }
+            return new float[][] {indexNormal, realNormal};
         }
         
     /**
@@ -244,29 +360,8 @@ public class RegularFieldIsosurface extends IsosurfaceEngine
                         long l = (origK * lDims[1] + origJ) * lDims[0] + origI;
                         float t = u / (u - v);
                         nodes.add(new NewNode(l, l + d[0], t));
-                        float[] nv = new float[3];
-                        nv[0] = (v - u) / down[0];
-                        
-                        if (origJ >= down[1] && origJ < lDims[1] - down[1])
-                            nv[1] = .5f * ((1 - t) * (inData.getFloat(l +        d[1]) - inData.getFloat(l -        d[1])) +
-                                                t  * (inData.getFloat(l + d[0] + d[1]) - inData.getFloat(l + d[0] - d[1]))) / down[1];
-                        else if (origJ >= down[1])
-                            nv[1] =   ((1 - t) * (inData.getFloat(l       ) - inData.getFloat(l -        d[1])) +
-                                            t  * (inData.getFloat(l + d[0]) - inData.getFloat(l + d[0] - d[1]))) / down[1];
-                        else
-                            nv[1] =   ((1 - t) * (inData.getFloat(l +        d[1]) - inData.getFloat(l)) +
-                                            t  * (inData.getFloat(l + d[0] + d[1]) - inData.getFloat(l + d[0]))) / down[1];
-                        
-                        if (origK  >= down[2] && origK < lDims[2] - down[2])
-                            nv[2] =  .5f * ((1 - t) * (inData.getFloat(l +        d[2]) - inData.getFloat(l -        d[2])) +
-                                                 t  * (inData.getFloat(l + d[0] + d[2]) - inData.getFloat(l + d[0] - d[2]))) / down[2];
-                        else if (origK >= down[2])
-                            nv[2] =   ((1 - t) * (inData.getFloat(l       ) - inData.getFloat(l -        d[2])) +
-                                            t  * (inData.getFloat(l + d[0]) - inData.getFloat(l + d[0] - d[2]))) / down[2];
-                        else
-                            nv[2] =   ((1 - t) * (inData.getFloat(l +        d[2]) - inData.getFloat(l)) +
-                                            t  * (inData.getFloat(l + d[0] + d[2]) - inData.getFloat(l + d[0]))) / down[2];
-                        normals.add(nv);
+                        float[][] nvs = gradientAtMidpoint(inData, vecLen, l, 0, t, origI, origJ, origK);
+                        normals.add(nvs[0]);
                         newNodeInd[yIndex][xIndex] = newPointIndex;
                         newPointIndex += 1;
                     }
@@ -295,29 +390,8 @@ public class RegularFieldIsosurface extends IsosurfaceEngine
                         long l = (origK * lDims[1] + origJ) * lDims[0] + origI;
                         float t = u / (u - v);
                         nodes.add(new NewNode(l, l + d[1], t));
-                        float[] nv = new float[3];
-                        if (origI >= down[0] && origI < lDims[0] - down[0])
-                            nv[0] = .5f * ((1 - t) * (inData.getFloat(l +        d[0]) - inData.getFloat(l -        d[0])) +
-                                                t  * (inData.getFloat(l + d[1] + d[0]) - inData.getFloat(l + d[1] - d[0]))) / down[0];
-                        else if (origI >= down[0])
-                            nv[0] =   ((1 - t) * (inData.getFloat(l       ) - inData.getFloat(l -        d[0])) +
-                                            t  * (inData.getFloat(l + d[1]) - inData.getFloat(l + d[1] - d[0]))) / down[0];
-                        else
-                            nv[0] =   ((1 - t) * (inData.getFloat(l +        d[0]) - inData.getFloat(l)) +
-                                            t  * (inData.getFloat(l + d[1] + d[0]) - inData.getFloat(l + d[1]))) / down[0];
-                        
-                        nv[1] = (v - u) / down[1];
-                        
-                        if (origK  >= down[2] && origK < lDims[2] - down[2])
-                            nv[2] =  .5f * ((1 - t) * (inData.getFloat(l +        d[2]) - inData.getFloat(l -        d[2])) +
-                                                 t  * (inData.getFloat(l + d[1] + d[2]) - inData.getFloat(l + d[1] - d[2]))) / down[2];
-                        else if (origK >= down[2])
-                            nv[2] =   ((1 - t) * (inData.getFloat(l       ) - inData.getFloat(l -        d[2])) +
-                                            t  * (inData.getFloat(l + d[1]) - inData.getFloat(l + d[1] - d[2]))) / down[2];
-                        else
-                            nv[2] =   ((1 - t) * (inData.getFloat(l +        d[2]) - inData.getFloat(l)) +
-                                            t  * (inData.getFloat(l + d[1] + d[2]) - inData.getFloat(l + d[1]))) / down[2];
-                        normals.add(nv);
+                        float[][] nvs = gradientAtMidpoint(inData, vecLen, l, 1, t, origI, origJ, origK);
+                        normals.add(nvs[0]);
                         eInd[yIndex][xIndex] = newPointIndex;
                         newPointIndex += 1;
                     }
@@ -346,30 +420,8 @@ public class RegularFieldIsosurface extends IsosurfaceEngine
                         long l = (origK * lDims[1] + origJ) * lDims[0] + origI;
                         float t = u / (u - v);
                         nodes.add(new NewNode(l, l + d[2],t));
-                        float[] nv = new float[3];
-                        if (origI >= down[0] && origI < lDims[0] - down[0])
-                            nv[0] = .5f * ((1 - t) * (inData.getFloat(l +        d[0]) - inData.getFloat(l -        d[0])) +
-                                                t  * (inData.getFloat(l + d[2] + d[0]) - inData.getFloat(l + d[2] - d[0]))) / down[0];
-                        else if (origI >= down[0])
-                            nv[0] =   ((1 - t) * (inData.getFloat(l       ) - inData.getFloat(l -        d[0])) +
-                                            t  * (inData.getFloat(l + d[2]) - inData.getFloat(l + d[2] - d[0]))) / down[0];
-                        else
-                            nv[0] =   ((1 - t) * (inData.getFloat(l +        d[0]) - inData.getFloat(l)) +
-                                            t  * (inData.getFloat(l + d[2] + d[0]) - inData.getFloat(l + d[2]))) / down[0];
-                        
-                        if (origJ >= down[1] && origJ < lDims[1] - down[1])
-                            nv[1] = .5f * ((1 - t) * (inData.getFloat(l +        d[1]) - inData.getFloat(l -        d[1])) +
-                                                t  * (inData.getFloat(l + d[2] + d[1]) - inData.getFloat(l + d[2] - d[1]))) / down[1];
-                        else if (origJ >= down[1])
-                            nv[1] =   ((1 - t) * (inData.getFloat(l       ) - inData.getFloat(l -        d[1])) +
-                                            t  * (inData.getFloat(l + d[2]) - inData.getFloat(l + d[2] - d[1]))) / down[1];
-                        else
-                            nv[1] =   ((1 - t) * (inData.getFloat(l +        d[1]) - inData.getFloat(l)) +
-                                            t  * (inData.getFloat(l + d[2] + d[1]) - inData.getFloat(l + d[0]))) / down[1];
-                        
-                        nv[2] = (v - u) / down[2];
-                        
-                        normals.add(nv);
+                        float[][] nvs = gradientAtMidpoint(inData, vecLen, l, 2, t, origI, origJ, origK);
+                        normals.add(nvs[0]);
                         eInd[yIndex][xIndex] = newPointIndex;
                         newPointIndex += 1;
                     }
@@ -423,28 +475,29 @@ public class RegularFieldIsosurface extends IsosurfaceEngine
                     startLastLayer = newPointIndex;
                 newPointIndex = xIntersectionPoints(iSlice + 1, currentLayer[1], edgeIndices, newPointIndex);
                 newPointIndex = yIntersectionPoints(iSlice + 1, currentLayer[1], edgeIndices, newPointIndex);
-                for (int iy = 0, iTri = 0; iy < dims[1] - 1; iy++) {
+                
+                for (int iy = 0; iy < dims[1] - 1; iy++) {
                     for (int ix = 0; ix < dims[0] - 1; ix++) {
                         int parity = (iSlice + iy + ix) % 2;
                         int[][] trIn = ISOSURFACE_TRIANGLES[parity][hexCodes[iy][ix]];
-                        for (int iTriangle = 0; iTriangle < trIn.length; iTriangle++) {
+                        for (int[] triangleIn : trIn) {
                             int[] triangle = new int[3];
                             for (int iTriangleNode = 0; iTriangleNode < 3; iTriangleNode++) {
-                                int edgeIndex = trIn[iTriangle][iTriangleNode];
+                                int edgeIndex = triangleIn[iTriangleNode];
                                 triangle[iTriangleNode] = 
-                                        edgeIndices[     MID_POINT_INDICES[edgeIndex][0]]
-                                                   [iy + MID_POINT_INDICES[edgeIndex][2]]
-                                                   [ix + MID_POINT_INDICES[edgeIndex][1]];
+                                        edgeIndices[MID_POINT_INDICES[edgeIndex][0]]
+                                              [iy + MID_POINT_INDICES[edgeIndex][2]]
+                                              [ix + MID_POINT_INDICES[edgeIndex][1]];
                             }
                             float[] v1 = new float[3];
                             float[] v2 = new float[3];
                             for (int i = 0; i < 3; i++) {
-                                v1[i] = MID_POINT_COORDS[trIn[iTriangle][1]][i] - MID_POINT_COORDS[trIn[iTriangle][0]][i];
-                                v2[i] = MID_POINT_COORDS[trIn[iTriangle][2]][i] - MID_POINT_COORDS[trIn[iTriangle][0]][i];
+                                v1[i] = MID_POINT_COORDS[triangleIn[1]][i] - MID_POINT_COORDS[triangleIn[0]][i];
+                                v2[i] = MID_POINT_COORDS[triangleIn[2]][i] - MID_POINT_COORDS[triangleIn[0]][i];
                             }
                             float[] normal = normals.get(triangle[0]);
-                            if ((v1[1] * v2[2] - v1[2] * v2[1]) * normal[0] + 
-                                (v1[2] * v2[0] - v1[0] * v2[2]) * normal[1] + 
+                            if ((v1[1] * v2[2] - v1[2] * v2[1]) * normal[0] +
+                                (v1[2] * v2[0] - v1[0] * v2[2]) * normal[1] +
                                 (v1[0] * v2[1] - v1[1] * v2[0]) * normal[2] > 0) {
                                 int tmp = triangle[1];
                                 triangle[1] = triangle[2];
@@ -469,12 +522,6 @@ public class RegularFieldIsosurface extends IsosurfaceEngine
         }
     }
     
-    protected static final int CHUNK_SIZE = 4096;
-    protected RegularField inField = null;
-    protected static int[][][][] ISOSURFACE_TRIANGLES = LookUpTables.getISOSURFACE_TRIANGLES();
-    protected static int[][][][] ISOSURFACE_EDGES = LookUpTables.getISOSURFACE_EDGES();
-    protected SliceRemap sliceRemap;
-
     public void setSliceRemap(SliceRemap sliceRemap) {
         this.sliceRemap = sliceRemap;
     }
@@ -486,6 +533,14 @@ public class RegularFieldIsosurface extends IsosurfaceEngine
     public RegularFieldIsosurface(RegularField in)
     {
         this.inField = in;
+        if (inField.hasCoords()) {
+            coords = inField.getCurrentCoords();
+            invAffine = null;
+        }
+        else {
+            invAffine = inField.getInvAffine();
+            coords = null;
+        }
     }
 
     /**
@@ -502,7 +557,6 @@ public class RegularFieldIsosurface extends IsosurfaceEngine
     @Override
     public IrregularField makeIsosurface(IsosurfaceEngineParams params, float threshold)
     {
-        int[] edgeAxis = {0, 1, 2, 1, 2, 0, 2, 2, 0, 1, 1, 0};
         int comp = params.getIsoComponent();
         int[] low = params.getLow();
         int[] up = params.getUp();
@@ -571,9 +625,10 @@ public class RegularFieldIsosurface extends IsosurfaceEngine
                 LargeArrayUtils.arraycopy(normals.get(i), 0, outNormals, 3 * l, 3);
             }
             int[][] triangles = isosurfaceSegments[iThread].getTriangles();
-            for (int i = 0; i < triangles.length; i++) {
-                for (int j = 0; j < triangles[i].length; j++, lt++) 
-                    outTriangles[lt] = off + triangles[i][j];
+            for (int[] triangle : triangles) {
+                for (int j = 0; j < triangle.length; j++, lt++) {
+                    outTriangles[lt] = off + triangle[j];
+                }
             }
         }
         isosurfaceSegments = null;
