@@ -650,30 +650,52 @@ public class GraphWorld  extends Geometry2D {
                 byte[] drawnNodes = new byte[grData.length];
                 Arrays.fill(drawnNodes, (byte) 0);
                 GeneralPath path = new GeneralPath();
+                int totalNEdges = 0;
+                for (CellSet cs : inIrregularField.getCellSets()) {
+                    if (cs.getBoundaryCellArray(CellType.SEGMENT) != null)
+                        totalNEdges += cs.getBoundaryCellArray(CellType.SEGMENT).getNCells();
+                    if (cs.getCellArray(CellType.SEGMENT) != null)
+                        totalNEdges += cs.getCellArray(CellType.SEGMENT).getNCells();
+                }
+                int[] nodes = new int[2 * totalNEdges];
+                int currentNNodes = 0;
                 for (CellSet cs : inIrregularField.getCellSets()) {
                     if (cs.getBoundaryCellArray(CellType.SEGMENT) != null) {
-                        nodes = cs.getBoundaryCellArray(CellType.SEGMENT).getNodes();
-                        int[] sorted = IndirectSort.indirectSort(nodes.length / 2, 
-                                new IndirectComparator(){
-                                    @Override
-                                    public int compare(int i, int j)
-                                    {
-                                        return nodes[2 * i] < nodes[2 * j] ? 1 : -1;
-                                    }
-                                });
-                        int k1 = -1, k0 = -1;
-                        for (int i = 1; i < sorted.length; i ++) {
-                            k0 = nodes[2 * sorted[i]];
-                            drawnNodes[k0] = (byte) 1;
-                            float[] p = toScrFloat(grData[k0], args[k0]);
-                            if (k0 != k1)
-                                path.moveTo(p[0], p[1]);
-                            k1 = nodes[2 * sorted[i] + 1];
-                            drawnNodes[k1] = (byte) 1;
-                            p = toScrFloat(grData[k1], args[k1]);
-                            path.lineTo(p[0], p[1]);
-                        }
+                        int n = 2 * cs.getBoundaryCellArray(CellType.SEGMENT).getNCells();
+                        System.arraycopy(cs.getBoundaryCellArray(CellType.SEGMENT).getNodes(), 0, nodes, currentNNodes, n);
+                        currentNNodes += n;
                     }
+                    if (cs.getCellArray(CellType.SEGMENT) != null) {
+                        int n = 2 * cs.getCellArray(CellType.SEGMENT).getNCells();
+                        System.arraycopy(cs.getCellArray(CellType.SEGMENT).getNodes(), 0, nodes, currentNNodes, n);
+                        currentNNodes += n;
+                    }
+                }
+                int[] sorted = IndirectSort.indirectSort(nodes.length / 2, 
+                        new IndirectComparator(){
+                            @Override
+                            public int compare(int i, int j)
+                            {
+                                return nodes[2 * i]     < nodes[2 * j]     ? 1 : 
+                                       nodes[2 * i]     > nodes[2 * j]     ? -1 :
+                                       nodes[2 * i + 1] < nodes[2 * j + 1] ? 1 : 
+                                       nodes[2 * i + 1] > nodes[2 * j + 1] ? -1 : 
+                                       0 ;
+                            }
+                        });
+                int k1 = -1, k0 = -1;
+                for (int i = 0; i < sorted.length; i ++) {
+                    if (k0 == nodes[2 * sorted[i]] && k1 == nodes[2 * sorted[i] + 1])
+                        continue;
+                    k0 = nodes[2 * sorted[i]];
+                    drawnNodes[k0] = (byte) 1;
+                    float[] p = toScrFloat(grData[k0], args[k0]);
+                    if (k0 != k1)
+                        path.moveTo(p[0], p[1]);
+                    k1 = nodes[2 * sorted[i] + 1];
+                    drawnNodes[k1] = (byte) 1;
+                    p = toScrFloat(grData[k1], args[k1]);
+                    path.lineTo(p[0], p[1]);
                 }
                 gr.draw(path);
                 for (int i = 0; i < grData.length; i++) {

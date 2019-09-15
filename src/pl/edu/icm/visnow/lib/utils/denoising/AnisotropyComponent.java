@@ -47,6 +47,7 @@ import jcuda.runtime.JCuda;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
 import pl.edu.icm.jlargearrays.LargeArray;
 import pl.edu.icm.jlargearrays.LargeArrayUtils;
+import pl.edu.icm.jlargearrays.UnsignedByteLargeArray;
 import pl.edu.icm.visnow.lib.utils.field.ArraySmoothingInPlace;
 import pl.edu.icm.visnow.system.main.VisNow;
 
@@ -69,6 +70,7 @@ public class AnisotropyComponent
     private final float         sigma;
     private final int sliceSize;
     private SoftReference<float[]>[] chunks;
+    private boolean[] done;
     private int[][] chunkBounds;
     private int nChunks;
 
@@ -108,7 +110,7 @@ public class AnisotropyComponent
                             break;
                         }
                     pr.waitFor();
-                }catch (IOException | InterruptedException e) {
+                } catch (IOException | InterruptedException e) {
                 }
             else
                 graphFreeMem = free[0];
@@ -120,6 +122,7 @@ public class AnisotropyComponent
         nChunks = (dims[2] + chunkWidth - 1) / chunkWidth;
         chunks = new SoftReference[nChunks];
         chunkBounds = new int[nChunks][2];
+        done = new boolean[nChunks];
         for (int iChunk = 0; iChunk < nChunks; iChunk++) {
             chunkBounds[iChunk][0] =  (iChunk       * dims[2]) / nChunks;
             chunkBounds[iChunk][1] =  ((iChunk + 1) * dims[2]) / nChunks;
@@ -162,20 +165,6 @@ public class AnisotropyComponent
         }
         chunks[iChunk] = new SoftReference<>(chunk);
         return chunk;
-    }
-    
-    public static void main(String[] args)
-    {
-        int[] dims = {2000,2000,2000};
-        long n = 1;
-        for (int i = 0; i < dims.length; i++)
-            n *= dims[i];
-        FloatLargeArray data = new FloatLargeArray(n);
-        AnisotropyComponent cmp = new AnisotropyComponent(5, 10, dims, 1, data, AnisotropyType.AVERAGE, 3.f);
-        cmp.initChunks();
-        System.out.println(""+cmp.getnChunks());
-        for (int i = 0; i < cmp.getnChunks(); i++) 
-            System.out.printf("%5d %5d %n", cmp.getChunkBounds()[i][0], cmp.getChunkBounds()[i][1]);
     }
     
 }

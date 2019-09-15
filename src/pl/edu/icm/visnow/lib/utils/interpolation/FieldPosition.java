@@ -253,12 +253,15 @@ public class FieldPosition implements DataObjectInterface, Comparable, Serializa
                         float[] t = nodes[i].t;
                         int[] p = nodes[i].p;
                         long[] lp  = nodes[i].lp;
-                        if (p != null)
-                            for (int l = 0; l < t.length; l++) 
-                                v += t[l] * inArray.getFloat(vlen * p[l] + j);
-                        else
-                            for (int l = 0; l < t.length; l++) 
-                                v += t[l] * inArray.getFloat(vlen * lp[l] + j);
+                        try {
+                            if (p != null)
+                                for (int l = 0; l < t.length; l++) 
+                                    v += t[l] * inArray.getFloat(vlen * p[l] + j);
+                            else
+                                for (int l = 0; l < t.length; l++) 
+                                    v += t[l] * inArray.getFloat(vlen * lp[l] + j);
+                        } catch (Exception e) {
+                        }
                         outArray.setFloat(k, v);
                         if (mask != null)
                             mask.setByte(i, (byte)1);
