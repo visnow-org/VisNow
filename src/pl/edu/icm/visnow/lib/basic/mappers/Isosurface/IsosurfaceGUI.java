@@ -69,6 +69,7 @@ public class IsosurfaceGUI extends JPanel
         thresholdPanel.setVisible(thresholdSectionHeader.isExpanded());
         thresholdEditor.setMaxRangeCount(2);
         thresholdEditor.setStartSingle(true);
+        linesCheckBox.setVisible(false);
     }
 
     public void setParameterProxy(ParameterProxy targetParameterProxy)

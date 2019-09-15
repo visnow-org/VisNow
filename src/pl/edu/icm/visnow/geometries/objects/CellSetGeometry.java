@@ -256,6 +256,11 @@ public class CellSetGeometry extends OpenBranchGroup
 
     protected void createBoundaryNodeNormals()
     {
+        
+        if (inField.getNormals() != null) {
+            normals = inField.getNormals().getData();
+            return;
+        }
         normals = new float[3 * (int)nNodes];
 
         for (int m = Cell.getNProperCellTypesUpto1D(); m < Cell.getNProperCellTypesUpto2D(); m++) {
@@ -314,6 +319,7 @@ public class CellSetGeometry extends OpenBranchGroup
         }
         this.cellSet = cellSet;
         nNodes = (int) inField.getNNodes();
+        
         if (inField.hasCells2D() || inField.hasCells3D()) {
             createBoundaryCellNormals();
             createBoundaryNodeNormals();

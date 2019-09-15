@@ -153,6 +153,7 @@ public class RegularFieldIsosurface extends IsosurfaceEngine
         private final SliceRemap sliceRemap;
         private final ArrayList<NewNode>  nodes      = new ArrayList<>();
         private final ArrayList<float[]>  normals    = new ArrayList<>();
+        private final ArrayList<float[]>  mappedNormals    = new ArrayList<>();
         private int[][]  triangles;
         private int    nTriangles; 
         private final ArrayList<int[]>    gridEdges  = new ArrayList<>();
@@ -219,6 +220,10 @@ public class RegularFieldIsosurface extends IsosurfaceEngine
             return normals;
         }
 
+        public ArrayList<float[]> getMappedNormals() {
+            return mappedNormals;
+        }
+        
         public ArrayList<int[]> getGridEdges() {
             return gridEdges;
         }
@@ -362,6 +367,7 @@ public class RegularFieldIsosurface extends IsosurfaceEngine
                         nodes.add(new NewNode(l, l + d[0], t));
                         float[][] nvs = gradientAtMidpoint(inData, vecLen, l, 0, t, origI, origJ, origK);
                         normals.add(nvs[0]);
+                        mappedNormals.add(nvs[1]);
                         newNodeInd[yIndex][xIndex] = newPointIndex;
                         newPointIndex += 1;
                     }
@@ -392,6 +398,7 @@ public class RegularFieldIsosurface extends IsosurfaceEngine
                         nodes.add(new NewNode(l, l + d[1], t));
                         float[][] nvs = gradientAtMidpoint(inData, vecLen, l, 1, t, origI, origJ, origK);
                         normals.add(nvs[0]);
+                        mappedNormals.add(nvs[1]);
                         eInd[yIndex][xIndex] = newPointIndex;
                         newPointIndex += 1;
                     }
@@ -422,6 +429,7 @@ public class RegularFieldIsosurface extends IsosurfaceEngine
                         nodes.add(new NewNode(l, l + d[2],t));
                         float[][] nvs = gradientAtMidpoint(inData, vecLen, l, 2, t, origI, origJ, origK);
                         normals.add(nvs[0]);
+                        mappedNormals.add(nvs[1]);
                         eInd[yIndex][xIndex] = newPointIndex;
                         newPointIndex += 1;
                     }
@@ -619,7 +627,7 @@ public class RegularFieldIsosurface extends IsosurfaceEngine
         for (int iThread = 0, l = 0, lt = 0; iThread < nThreads; iThread++) {
             int off = l;
             ArrayList<NewNode> nodes = isosurfaceSegments[iThread].getNodes();
-            ArrayList<float[]> normals = isosurfaceSegments[iThread].getNormals();
+            ArrayList<float[]> normals = isosurfaceSegments[iThread].getMappedNormals();
             for (int i = 0; i < nodes.size() - isosurfaceSegments[iThread].getOverlap(); i++, l++) {
                 outNodes[l] = nodes.get(i);
                 LargeArrayUtils.arraycopy(normals.get(i), 0, outNormals, 3 * l, 3);
@@ -640,6 +648,31 @@ public class RegularFieldIsosurface extends IsosurfaceEngine
         CellSet cs = new CellSet("isosurface");
         cs.addCells(new CellArray(CellType.TRIANGLE, outTriangles, outTriOrientations, null));
         outField.addCellSet(cs);
+        FloatLargeArray uncertainty = null;
+        if (params.isUncertainty()) 
+            uncertainty = new FloatLargeArray(3 * nOutNodes);
+        for (long i = 0; i < nOutNodes; i++) {
+            float normSq = 0;
+            for (int j = 0; j < 3; j++) 
+                normSq += outNormals.getFloat(3 * i + j) * outNormals.getFloat(3 * i + j);
+            if (normSq > 0) {
+                if (uncertainty != null)
+                    for (int j = 0; j < 3; j++) 
+                        uncertainty.setFloat(3 * i + j, outNormals.getFloat(3 * i + j) / normSq);
+                normSq = (float)Math.sqrt(normSq);
+                for (int j = 0; j < 3; j++) 
+                    outNormals.setFloat(3 * i + j, outNormals.getFloat(3 * i + j) / normSq);
+            }
+            else {
+                for (int j = 0; j < 3; j++) 
+                    outNormals.setFloat(3 * i + j, 0);
+                if (uncertainty != null)
+                    for (int j = 0; j < 3; j++) 
+                        uncertainty.setFloat(3 * i + j, 0);
+            }
+        }
+        if (uncertainty != null)
+            outField.addComponent(DataArray.create(uncertainty, 3, "uncertainty"));
         outField.setNormals(outNormals);
         return outField;
     }
