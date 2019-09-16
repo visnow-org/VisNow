@@ -116,7 +116,8 @@ public class ReadImage extends OutFieldVisualizationModule
             new Parameter<>(RETAIN_ORIGINAL, false),
             new Parameter<>(RGB_WEIGHTS, ColorMode.getWeights(ColorMode.BT709)),
             new Parameter<>(LAYERING_MODE, ReadImage.LayeringMode.IMAGES_AS_3RD_DIMENSION),
-            new Parameter<>(SCALING_FACTORS, new float[] {1,1,1})
+            new Parameter<>(AFFINE_SCALING_FACTORS, new float[] {1,1,1}),
+            new Parameter<>(AFFINE_UNITS, new String[] {"1","1","1"})
         };
     }
 
@@ -350,9 +351,9 @@ public class ReadImage extends OutFieldVisualizationModule
                 setOutputValue("outRegularField", null);
                 return;
             }
-            outField = ImageUtils.bufferedImages2RegularField(images, true, p.get(LAYERING_MODE) == ReadImage.LayeringMode.IMAGES_AS_TIMEDATA, p.get(SCALING_FACTORS));
+            outField = ImageUtils.bufferedImages2RegularField(images, true, p.get(LAYERING_MODE) == ReadImage.LayeringMode.IMAGES_AS_TIMEDATA, p.get(AFFINE_SCALING_FACTORS), p.get(AFFINE_UNITS));
             if (p.get(RETAIN_ORIGINAL)) {
-                Field outFieldOriginal = ImageUtils.bufferedImages2RegularField(originalImages, true, p.get(LAYERING_MODE) == ReadImage.LayeringMode.IMAGES_AS_TIMEDATA, p.get(SCALING_FACTORS));
+                Field outFieldOriginal = ImageUtils.bufferedImages2RegularField(originalImages, true, p.get(LAYERING_MODE) == ReadImage.LayeringMode.IMAGES_AS_TIMEDATA, p.get(AFFINE_SCALING_FACTORS), p.get(AFFINE_UNITS));
                 for (DataArray comp : outFieldOriginal.getComponents()) {
                     comp.setHasParent(false);
                     outField.addComponent(comp);

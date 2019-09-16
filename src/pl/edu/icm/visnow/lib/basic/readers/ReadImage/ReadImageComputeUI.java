@@ -8,6 +8,7 @@ import javax.swing.JFrame;
 import javax.swing.WindowConstants;
 import javax.swing.filechooser.FileNameExtensionFilter;
 import org.apache.log4j.Logger;
+import pl.edu.icm.jscic.utils.UnitUtils;
 import pl.edu.icm.visnow.engine.core.ParameterProxy;
 import pl.edu.icm.visnow.engine.core.Parameters;
 import pl.edu.icm.visnow.lib.basic.readers.ReadImage.ReadImage.LayeringMode;
@@ -20,8 +21,7 @@ import pl.edu.icm.visnow.system.swing.UIStyle;
 /**
  * @author szpak, Bartosz Borucki (babor@icm.edu.pl) Warsaw University)
  */
-public class ReadImageComputeUI extends FixedGridBagLayoutPanel
-{
+public class ReadImageComputeUI extends FixedGridBagLayoutPanel {
 
     private static final Logger LOGGER = Logger.getLogger(ReadImageComputeUI.class);
 
@@ -32,10 +32,10 @@ public class ReadImageComputeUI extends FixedGridBagLayoutPanel
     private String lastPath = null;
 
     private final FileNameExtensionFilter allImagesFilter = new FileNameExtensionFilter("All image files",
-                                                                                        "bmp", "BMP", "gif", "GIF", "iff", "IFF", "jpg", "jpeg", "JPG", "JPEG", "icns", "ICNS",
-                                                                                        "ico", "ICO", "cur", "CUR", "pnm", "PNM", "pgm",
-                                                                                        "PGM", "pbm", "PBM", "ppm", "PPM", "pam", "PAM", "pcx", "PCX", "pict", "PICT", "pct", "PCT", "png", "PNG", "psd", "PSD",
-                                                                                        "hdr", "HDR", "sgi", "SGI", "tga", "TGA", "tif", "TIF", "tiff", "TIFF");
+            "bmp", "BMP", "gif", "GIF", "iff", "IFF", "jpg", "jpeg", "JPG", "JPEG", "icns", "ICNS",
+            "ico", "ICO", "cur", "CUR", "pnm", "PNM", "pgm",
+            "PGM", "pbm", "PBM", "ppm", "PPM", "pam", "PAM", "pcx", "PCX", "pict", "PICT", "pct", "PCT", "png", "PNG", "psd", "PSD",
+            "hdr", "HDR", "sgi", "SGI", "tga", "TGA", "tif", "TIF", "tiff", "TIFF");
     private final FileNameExtensionFilter bmpImagesFilter = new FileNameExtensionFilter("BMP images (*.bmp)", "bmp", "BMP");
     private final FileNameExtensionFilter gifImagesFilter = new FileNameExtensionFilter("GIF images (*.gif)", "gif", "GIF");
     private final FileNameExtensionFilter iffImagesFilter = new FileNameExtensionFilter("IFF images (*.iff)", "iff", "IFF");
@@ -45,7 +45,7 @@ public class ReadImageComputeUI extends FixedGridBagLayoutPanel
     private final FileNameExtensionFilter pcxImagesFilter = new FileNameExtensionFilter("PCX images (*.pcx)", "pcx", "PCX");
     private final FileNameExtensionFilter pictImagesFilter = new FileNameExtensionFilter("PICT images (*.pict)", "pict", "PICT", "pct", "PCT");
     private final FileNameExtensionFilter pnmImagesFilter = new FileNameExtensionFilter("PNM images (*.pnm, *.pgm, *.pbm, *.ppm, *.pam)", "pnm", "PNM", "pgm", "PGM",
-                                                                                        "pbm", "PBM", "ppm", "PPM", "pam", "PAM");
+            "pbm", "PBM", "ppm", "PPM", "pam", "PAM");
     private final FileNameExtensionFilter pngImagesFilter = new FileNameExtensionFilter("PNG images (*.png)", "png", "PNG");
     private final FileNameExtensionFilter psdImagesFilter = new FileNameExtensionFilter("PSD images (*.psd)", "psd", "PSD");
     private final FileNameExtensionFilter rgbeImagesFilter = new FileNameExtensionFilter("RGBE images (*.hdr)", "hdr", "HDR");
@@ -56,8 +56,7 @@ public class ReadImageComputeUI extends FixedGridBagLayoutPanel
     /**
      * Creates new form ReadImageComputeUI
      */
-    public ReadImageComputeUI()
-    {
+    public ReadImageComputeUI() {
         initComponents();
         postInitComponents();
 
@@ -78,7 +77,7 @@ public class ReadImageComputeUI extends FixedGridBagLayoutPanel
         fileChooser.addChoosableFileFilter(sgiImagesFilter);
         fileChooser.addChoosableFileFilter(tgaImagesFilter);
         fileChooser.addChoosableFileFilter(tiffImagesFilter);
-      
+
         fileChooser.setLocation(0, 0);
         fileChooser.setFileSelectionMode(JFileChooser.FILES_ONLY);
         fileChooser.setFileFilter(allImagesFilter);
@@ -86,34 +85,35 @@ public class ReadImageComputeUI extends FixedGridBagLayoutPanel
         fileChooser.setAccessory(new ImagePreview(fileChooser));
     }
 
-    void setParameters(Parameters parameters)
-    {
+    void setParameters(Parameters parameters) {
         this.parameters = parameters;
     }
 
-    private void postInitComponents()
-    {
+    private void postInitComponents() {
         colorMode.setListData(ColorMode.values());
         layeringMode.setListData(LayeringMode.values());
 
         updateRatioPanel();
     }
 
-    protected void updateGUI(final ParameterProxy p)
-    {
+    protected void updateGUI(final ParameterProxy p) {
         layeringMode.setSelectedItem(p.get(LAYERING_MODE));
         float[] ratios = p.get(RGB_WEIGHTS);
         setRatiosNTF(ratios);
         ColorMode cm = null;
-        if (!p.get(CONVERT_TO_GRAYSCALE)) cm = ColorMode.ORIGINAL;
-        else {
-            for (ColorMode c : ColorMode.values())
-                if (c != ColorMode.ORIGINAL && c != ColorMode.CUSTOM &&
-                    Arrays.toString(ratios).equals(Arrays.toString(ColorMode.getWeights(c)))) {
+        if (!p.get(CONVERT_TO_GRAYSCALE)) {
+            cm = ColorMode.ORIGINAL;
+        } else {
+            for (ColorMode c : ColorMode.values()) {
+                if (c != ColorMode.ORIGINAL && c != ColorMode.CUSTOM
+                        && Arrays.toString(ratios).equals(Arrays.toString(ColorMode.getWeights(c)))) {
                     cm = c;
                     break;
                 }
-            if (cm == null) cm = ColorMode.CUSTOM;
+            }
+            if (cm == null) {
+                cm = ColorMode.CUSTOM;
+            }
         }
 
         colorMode.setSelectedItem(cm);
@@ -122,11 +122,21 @@ public class ReadImageComputeUI extends FixedGridBagLayoutPanel
         updateRatioPanel();
     }
 
+    private boolean areValidAndCompatibleUnits(String xUnit, String yUnit, String zUnit) {
+        if (xUnit.equals("1") && yUnit.equals("1") && zUnit.equals("1")) {
+            return true;
+        }
+        if (UnitUtils.areValidAndCompatibleUnits(xUnit, yUnit)) {
+            return UnitUtils.areValidAndCompatibleUnits(yUnit, zUnit);
+        } else {
+            return false;
+        }
+    }
+
     /**
-     * This method is called from within the constructor to
-     * initialize the form.
-     * WARNING: Do NOT modify this code. The content of this method is
-     * always regenerated by the Form Editor.
+     * This method is called from within the constructor to initialize the form.
+     * WARNING: Do NOT modify this code. The content of this method is always
+     * regenerated by the Form Editor.
      */
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
@@ -162,6 +172,9 @@ public class ReadImageComputeUI extends FixedGridBagLayoutPanel
         yNTF = new pl.edu.icm.visnow.gui.components.NumericTextField();
         zL = new javax.swing.JLabel();
         zNTF = new pl.edu.icm.visnow.gui.components.NumericTextField();
+        xUnitsTF = new javax.swing.JTextField();
+        yUnitsTF = new javax.swing.JTextField();
+        zUnitsTF = new javax.swing.JTextField();
         filler1 = new javax.swing.Box.Filler(new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 32767));
 
         titledSeparator1.setExpandable(false);
@@ -388,7 +401,7 @@ public class ReadImageComputeUI extends FixedGridBagLayoutPanel
 
         xNTF.setHorizontalAlignment(javax.swing.JTextField.RIGHT);
         xNTF.setText("1.0");
-        xNTF.setToolTipText("1.0");
+        xNTF.setToolTipText("Scaling factor X");
         xNTF.setEnabled(false);
         xNTF.setFieldType(pl.edu.icm.visnow.gui.components.NumericTextField.FieldType.FLOAT);
         xNTF.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener() {
@@ -401,9 +414,9 @@ public class ReadImageComputeUI extends FixedGridBagLayoutPanel
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 1;
         gridBagConstraints.gridy = 2;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         gridBagConstraints.anchor = java.awt.GridBagConstraints.WEST;
         gridBagConstraints.weightx = 1.0;
-        gridBagConstraints.insets = new java.awt.Insets(0, 4, 0, 0);
         readOptionsPanel.add(xNTF, gridBagConstraints);
 
         yL.setText("Y:");
@@ -415,6 +428,7 @@ public class ReadImageComputeUI extends FixedGridBagLayoutPanel
 
         yNTF.setHorizontalAlignment(javax.swing.JTextField.RIGHT);
         yNTF.setText("1.0");
+        yNTF.setToolTipText("Scaling factor Y");
         yNTF.setEnabled(false);
         yNTF.setFieldType(pl.edu.icm.visnow.gui.components.NumericTextField.FieldType.FLOAT);
         yNTF.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener() {
@@ -427,9 +441,9 @@ public class ReadImageComputeUI extends FixedGridBagLayoutPanel
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 1;
         gridBagConstraints.gridy = 3;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         gridBagConstraints.anchor = java.awt.GridBagConstraints.WEST;
         gridBagConstraints.weightx = 1.0;
-        gridBagConstraints.insets = new java.awt.Insets(0, 4, 0, 0);
         readOptionsPanel.add(yNTF, gridBagConstraints);
 
         zL.setText("Z:");
@@ -441,7 +455,7 @@ public class ReadImageComputeUI extends FixedGridBagLayoutPanel
 
         zNTF.setHorizontalAlignment(javax.swing.JTextField.RIGHT);
         zNTF.setText("1.0");
-        zNTF.setToolTipText("1.0");
+        zNTF.setToolTipText("Scaling factor Z");
         zNTF.setEnabled(false);
         zNTF.setFieldType(pl.edu.icm.visnow.gui.components.NumericTextField.FieldType.FLOAT);
         zNTF.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener() {
@@ -454,10 +468,56 @@ public class ReadImageComputeUI extends FixedGridBagLayoutPanel
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 1;
         gridBagConstraints.gridy = 4;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         gridBagConstraints.anchor = java.awt.GridBagConstraints.WEST;
         gridBagConstraints.weightx = 1.0;
-        gridBagConstraints.insets = new java.awt.Insets(0, 4, 0, 0);
         readOptionsPanel.add(zNTF, gridBagConstraints);
+
+        xUnitsTF.setText("1");
+        xUnitsTF.setToolTipText("Unit for X coordinate");
+        xUnitsTF.setEnabled(false);
+        xUnitsTF.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                xUnitsTFActionPerformed(evt);
+            }
+        });
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        gridBagConstraints.anchor = java.awt.GridBagConstraints.WEST;
+        gridBagConstraints.weightx = 1.0;
+        readOptionsPanel.add(xUnitsTF, gridBagConstraints);
+
+        yUnitsTF.setText("1");
+        yUnitsTF.setToolTipText("Unit for Y coordinate");
+        yUnitsTF.setEnabled(false);
+        yUnitsTF.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                yUnitsTFActionPerformed(evt);
+            }
+        });
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 2;
+        gridBagConstraints.gridy = 3;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        gridBagConstraints.anchor = java.awt.GridBagConstraints.WEST;
+        gridBagConstraints.weightx = 1.0;
+        readOptionsPanel.add(yUnitsTF, gridBagConstraints);
+
+        zUnitsTF.setText("1");
+        zUnitsTF.setToolTipText("Unit for Z coordinate");
+        zUnitsTF.setEnabled(false);
+        zUnitsTF.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                zUnitsTFActionPerformed(evt);
+            }
+        });
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 2;
+        gridBagConstraints.gridy = 4;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        gridBagConstraints.anchor = java.awt.GridBagConstraints.WEST;
+        gridBagConstraints.weightx = 1.0;
+        readOptionsPanel.add(zUnitsTF, gridBagConstraints);
 
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
@@ -472,8 +532,7 @@ public class ReadImageComputeUI extends FixedGridBagLayoutPanel
         add(filler1, gridBagConstraints);
     }// </editor-fold>//GEN-END:initComponents
 
-    protected void activateOpenDialog()
-    {
+    protected void activateOpenDialog() {
         browseButtonActionPerformed(null);
     }
 
@@ -490,7 +549,9 @@ public class ReadImageComputeUI extends FixedGridBagLayoutPanel
             VisNow.get().getMainConfig().setLastDataPath(lastPath, ReadImage.class);
 
             String[] absolutePaths = new String[files.length];
-            for (int i = 0; i < files.length; i++) absolutePaths[i] = files[i].getAbsolutePath();
+            for (int i = 0; i < files.length; i++) {
+                absolutePaths[i] = files[i].getAbsolutePath();
+            }
 
             StringUtils.sortFilenameList(absolutePaths);
 
@@ -500,22 +561,22 @@ public class ReadImageComputeUI extends FixedGridBagLayoutPanel
         }
     }//GEN-LAST:event_browseButtonActionPerformed
 
-    private String joinFilenames(String[] filenames)
-    {
+    private String joinFilenames(String[] filenames) {
         String filenamesString = "";
         for (int i = 0; i < filenames.length; i++) {
-            if (i != 0) filenamesString += File.pathSeparator;
+            if (i != 0) {
+                filenamesString += File.pathSeparator;
+            }
             filenamesString += filenames[i];
         }
         return filenamesString;
     }
 
-    private void updateRatioPanel()
-    {
+    private void updateRatioPanel() {
         ColorMode cm = (ColorMode) colorMode.getSelectedItem();
-        if (cm == ColorMode.ORIGINAL)
+        if (cm == ColorMode.ORIGINAL) {
             ((CardLayout) rgbRatiosCards.getLayout()).last(rgbRatiosCards);
-        else {
+        } else {
             float[] ratios = null;
             if (cm != ColorMode.CUSTOM) {
                 ratios = ColorMode.getWeights(cm);
@@ -525,8 +586,7 @@ public class ReadImageComputeUI extends FixedGridBagLayoutPanel
         }
     }
 
-    private void setRatiosNTF(float[] ratios)
-    {
+    private void setRatiosNTF(float[] ratios) {
         redNTF.setValue(ratios[0], "%4.3f");
         greenNTF.setValue(ratios[1], "%4.3f");
         blueNTF.setValue(ratios[2], "%4.3f");
@@ -540,7 +600,7 @@ public class ReadImageComputeUI extends FixedGridBagLayoutPanel
         parameters.setParameterActive(false);
         if (!original) {
             parameters.set(RGB_WEIGHTS, new float[]{(float) redNTF.getValue(), (float) greenNTF.getValue(), (float) blueNTF.getValue()},
-                           CONVERT_TO_GRAYSCALE, !original);
+                    CONVERT_TO_GRAYSCALE, !original);
             retainOriginal.setEnabled(true);
             parameters.set(RETAIN_ORIGINAL, retainOriginal.isSelected());
         } else {
@@ -557,7 +617,7 @@ public class ReadImageComputeUI extends FixedGridBagLayoutPanel
     {//GEN-HEADEREND:event_ratiosUserChangeAction
         colorMode.setSelectedItem(ColorMode.CUSTOM);
         parameters.set(RGB_WEIGHTS, new float[]{(float) redNTF.getValue(), (float) greenNTF.getValue(), (float) blueNTF.getValue()},
-                       CONVERT_TO_GRAYSCALE, true);
+                CONVERT_TO_GRAYSCALE, true);
     }//GEN-LAST:event_ratiosUserChangeAction
 
     private void filenameTFFocusGained(java.awt.event.FocusEvent evt)//GEN-FIRST:event_filenameTFFocusGained
@@ -582,16 +642,30 @@ public class ReadImageComputeUI extends FixedGridBagLayoutPanel
         parameters.set(RETAIN_ORIGINAL, retainOriginal.isSelected());
     }//GEN-LAST:event_retainOriginalActionPerformed
 
+    private void parseAndSetAffineFactorsAndUnits() {
+        String xu = xUnitsTF.getText().trim();
+        String yu = yUnitsTF.getText().trim();
+        String zu = zUnitsTF.getText().trim();
+        if (areValidAndCompatibleUnits(xu, yu, zu)) {
+            parameters.set(AFFINE_UNITS, new String[]{xu, yu, zu});
+            parameters.set(AFFINE_SCALING_FACTORS, new float[]{(float) xNTF.getValue(), (float) yNTF.getValue(), (float) zNTF.getValue()});
+        } else {
+            xUnitsTF.setText("1");
+            yUnitsTF.setText("1");
+            zUnitsTF.setText("1");
+        }
+    }
+
     private void xNTFratiosUserChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt) {//GEN-FIRST:event_xNTFratiosUserChangeAction
-        parameters.set(SCALING_FACTORS, new float[]{(float) xNTF.getValue(), (float) yNTF.getValue(), (float) zNTF.getValue()});
+        parseAndSetAffineFactorsAndUnits();
     }//GEN-LAST:event_xNTFratiosUserChangeAction
 
     private void yNTFratiosUserChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt) {//GEN-FIRST:event_yNTFratiosUserChangeAction
-        parameters.set(SCALING_FACTORS, new float[]{(float) xNTF.getValue(), (float) yNTF.getValue(), (float) zNTF.getValue()});
+        parseAndSetAffineFactorsAndUnits();
     }//GEN-LAST:event_yNTFratiosUserChangeAction
 
     private void zNTFratiosUserChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt) {//GEN-FIRST:event_zNTFratiosUserChangeAction
-        parameters.set(SCALING_FACTORS, new float[]{(float) xNTF.getValue(), (float) yNTF.getValue(), (float) zNTF.getValue()});
+        parseAndSetAffineFactorsAndUnits();
     }//GEN-LAST:event_zNTFratiosUserChangeAction
 
     private void layeringModeUserChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt) {//GEN-FIRST:event_layeringModeUserChangeAction
@@ -599,26 +673,48 @@ public class ReadImageComputeUI extends FixedGridBagLayoutPanel
     }//GEN-LAST:event_layeringModeUserChangeAction
 
     private void automaticScalingCBActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_automaticScalingCBActionPerformed
-        if(automaticScalingCB.isSelected()) {
+        if (automaticScalingCB.isSelected()) {
             xL.setEnabled(false);
             yL.setEnabled(false);
             zL.setEnabled(false);
             xNTF.setEnabled(false);
             yNTF.setEnabled(false);
             zNTF.setEnabled(false);
+            xUnitsTF.setEnabled(false);
+            yUnitsTF.setEnabled(false);
+            zUnitsTF.setEnabled(false);
             xNTF.setValue(1);
             yNTF.setValue(1);
             zNTF.setValue(1);
-        }
-        else {
+            xUnitsTF.setText("1");
+            yUnitsTF.setText("1");
+            zUnitsTF.setText("1");
+        } else {
             xL.setEnabled(true);
             yL.setEnabled(true);
             zL.setEnabled(true);
             xNTF.setEnabled(true);
             yNTF.setEnabled(true);
             zNTF.setEnabled(true);
+            xUnitsTF.setEnabled(true);
+            yUnitsTF.setEnabled(true);
+            zUnitsTF.setEnabled(true);
         }
+        parseAndSetAffineFactorsAndUnits();
     }//GEN-LAST:event_automaticScalingCBActionPerformed
+
+
+    private void xUnitsTFActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_xUnitsTFActionPerformed
+        parseAndSetAffineFactorsAndUnits();
+    }//GEN-LAST:event_xUnitsTFActionPerformed
+
+    private void yUnitsTFActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_yUnitsTFActionPerformed
+        parseAndSetAffineFactorsAndUnits();
+    }//GEN-LAST:event_yUnitsTFActionPerformed
+
+    private void zUnitsTFActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_zUnitsTFActionPerformed
+        parseAndSetAffineFactorsAndUnits();
+    }//GEN-LAST:event_zUnitsTFActionPerformed
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
@@ -648,13 +744,15 @@ public class ReadImageComputeUI extends FixedGridBagLayoutPanel
     private pl.edu.icm.visnow.gui.widgets.SectionHeader titledSeparator2;
     private javax.swing.JLabel xL;
     private pl.edu.icm.visnow.gui.components.NumericTextField xNTF;
+    private javax.swing.JTextField xUnitsTF;
     private javax.swing.JLabel yL;
     private pl.edu.icm.visnow.gui.components.NumericTextField yNTF;
+    private javax.swing.JTextField yUnitsTF;
     private javax.swing.JLabel zL;
     private pl.edu.icm.visnow.gui.components.NumericTextField zNTF;
+    private javax.swing.JTextField zUnitsTF;
     // End of variables declaration//GEN-END:variables
-    public static void main(String[] a)
-    {
+    public static void main(String[] a) {
         VisNow.initLogging(true);
         VisNow.mockVisNow();
         UIStyle.initStyle();

@@ -1241,7 +1241,7 @@ public class ImageUtils
         return out;
     }
 
-    public static RegularField bufferedImages2RegularField(BufferedImage[] inImages, boolean vFlip, boolean asTimeData, float[] scalingFactors)
+    public static RegularField bufferedImages2RegularField(BufferedImage[] inImages, boolean vFlip, boolean asTimeData, float[] scalingFactors, String[] coordsUnits)
     {
         if (inImages == null) {
             return null;
@@ -1330,6 +1330,9 @@ public class ImageUtils
 
         RegularField field = new RegularField(dims);
         field.setAffine(affine);
+        if(coordsUnits != null) {
+            field.setCoordsUnits(coordsUnits);
+        }
 
         for (int j = 0; j < nimages; j++) {
             if (asTimeData) {

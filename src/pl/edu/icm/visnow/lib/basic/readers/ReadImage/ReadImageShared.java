@@ -60,6 +60,8 @@ public class ReadImageShared
 
     static final ParameterName<ReadImage.LayeringMode> LAYERING_MODE = new ParameterName("Layering mode");
     
-    static final ParameterName<float[]> SCALING_FACTORS = new ParameterName("Scaling factors");
+    static final ParameterName<float[]> AFFINE_SCALING_FACTORS = new ParameterName("Scaling factors for affine");
+    
+    static final ParameterName<String[]> AFFINE_UNITS = new ParameterName("Units for affine");
     
 }
