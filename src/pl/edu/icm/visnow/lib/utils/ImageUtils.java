@@ -1241,7 +1241,7 @@ public class ImageUtils
         return out;
     }
 
-    public static RegularField bufferedImages2RegularField(BufferedImage[] inImages, boolean vFlip, boolean asTimeData)
+    public static RegularField bufferedImages2RegularField(BufferedImage[] inImages, boolean vFlip, boolean asTimeData, float[] scalingFactors)
     {
         if (inImages == null) {
             return null;
@@ -1265,7 +1265,7 @@ public class ImageUtils
             for (int k = 0; k < 3; k++) {
                 affine[j][k] = 0.0f;
                 if (j == k)
-                    affine[j][k] = 1.0f;
+                    affine[j][k] = scalingFactors[j];
             }
         }
 

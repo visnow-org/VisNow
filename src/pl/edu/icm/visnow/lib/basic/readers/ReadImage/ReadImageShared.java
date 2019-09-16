@@ -60,4 +60,6 @@ public class ReadImageShared
 
     static final ParameterName<ReadImage.LayeringMode> LAYERING_MODE = new ParameterName("Layering mode");
     
+    static final ParameterName<float[]> SCALING_FACTORS = new ParameterName("Scaling factors");
+    
 }
