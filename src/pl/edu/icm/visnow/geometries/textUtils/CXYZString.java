@@ -189,7 +189,8 @@ public class CXYZString
             break;
         default:
         }
-        vGraphics.drawLine(anchorX, anchorY, stemEndX, stemEndY);
+        if(shift != 0.0f)
+            vGraphics.drawLine(anchorX, anchorY, stemEndX, stemEndY);
         
         for (int i = 0; i < effectiveTexts.length; i++) 
             vGraphics.drawString(effectiveTexts[i], glyphX + m, glyphY - m - (params.getFontSize() + 1) * (effectiveTexts.length - 1 - i));
