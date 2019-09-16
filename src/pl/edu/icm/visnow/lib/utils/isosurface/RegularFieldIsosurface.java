@@ -198,8 +198,9 @@ public class RegularFieldIsosurface extends IsosurfaceEngine
             this.threshold  = threshold;
             currentLayer = new float[2][dims[0] * dims[1]];
             hexCodes     = new short[dims[1]][dims[0]];
-            for (int i = 0; i < hexCodes.length; i++)
-                Arrays.fill(hexCodes[i], (short)0);
+            for (short[] hexCode : hexCodes) {
+                Arrays.fill(hexCode, (short)0);
+            }
             int newPointIndex = 0;
             firstSlice = (iThread      * dims[2]) / nThreads;
             lastSlice = iThread < nThreads - 1 ? 
@@ -617,7 +618,7 @@ public class RegularFieldIsosurface extends IsosurfaceEngine
             if (i < nThreads - 1)
                 nEdges -= isosurfaceSegments[i].getEdgeOverlap();
         }
-        if (nOutNodes > 2<<28 || nTriangles > 2<<28 || nEdges > 2<<28)
+        if (nOutNodes < 1 || nOutNodes > 2<<26 || nTriangles > 2<<27)
             return null;
         
         NewNode[] outNodes = new NewNode[(int)nOutNodes];  

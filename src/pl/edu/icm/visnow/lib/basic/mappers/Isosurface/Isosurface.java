@@ -204,12 +204,16 @@ public class Isosurface extends OutFieldVisualizationModule
                                              p.get(COMPUTE_EDGES), p.get(TIME_FRAME));
 
         stateStatus = 0;
+        long t0 = System.currentTimeMillis();
         for (int i = 0; i < thresholds.length; i++, stateStatus++) {
             IrregularField currentField = 
                     isosurfaceEngine.makeIsosurface(engineParams, (float) componentSchema.dataPhysToRaw(p.get(THRESHOLDS)[i]));
             if (currentField != null)
                 tmpField = MergeIrregularField.merge(tmpField, currentField, i, p.get(CELLSET_SEPARATION));
         }
+        long t1 = System.currentTimeMillis();
+        LOGGER.info("isosurface generated in " + (int)((t1 - t0) / 1000) + " seconds");
+        t0 = t1;
         if (tmpField == null) {
             outField = null;
             outIrregularField = null;
@@ -223,6 +227,9 @@ public class Isosurface extends OutFieldVisualizationModule
                 outIrregularField.setCoords(new FloatLargeArray(smoother.smoothCoords(p.get(SMOOTHING_STEP_COUNT), .5f)), 0);
                 if (tmpField.getNormals() != null)
                     outIrregularField.setNormals(new FloatLargeArray(smoother.smoothNormals(p.get(SMOOTHING_STEP_COUNT), .5f)));
+                t1 = System.currentTimeMillis();
+                LOGGER.info("isosurface smoothed in " + (int)((t1 - t0) / 1000) + " seconds");
+                t0 = t1;
             } else {
                 outField = tmpField;
                 outIrregularField = (IrregularField) outField;
@@ -230,6 +237,9 @@ public class Isosurface extends OutFieldVisualizationModule
             outIrregularField.setPreferredExtents(inField.getPreferredExtents(), inField.getPreferredPhysicalExtents());
             outIrregularField.setName(inField.getName());
             prepareOutputGeometry();
+            t1 = System.currentTimeMillis();
+            LOGGER.info("graphic output prepared in " + (int)((t1 - t0) / 1000) + " seconds");
+            t0 = t1;
             irregularFieldGeometry.getColormapLegend(0).
                                    setThrTable(parameters.get(THRESHOLDS), 
                                                inField.getComponent(parameters.get(SELECTED_COMPONENT)).getName());
@@ -240,6 +250,8 @@ public class Isosurface extends OutFieldVisualizationModule
             setOutputValue("isosurfaceField", new VNIrregularField(outIrregularField));
             if (inField.getCurrentTime() != dataCurrentTime)
                 inField.setCurrentTime(dataCurrentTime);
+            t1 = System.currentTimeMillis();
+            LOGGER.info("graphic refreshed in " + (int)((t1 - t0) / 1000) + " seconds");
         }
     }
 
