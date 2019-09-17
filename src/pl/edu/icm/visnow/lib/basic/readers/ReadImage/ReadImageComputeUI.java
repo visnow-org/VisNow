@@ -151,7 +151,8 @@ public class ReadImageComputeUI extends FixedGridBagLayoutPanel
      */
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
-    private void initComponents() {
+    private void initComponents()
+    {
         java.awt.GridBagConstraints gridBagConstraints;
 
         titledSeparator1 = new pl.edu.icm.visnow.gui.widgets.SectionHeader();
@@ -206,15 +207,20 @@ public class ReadImageComputeUI extends FixedGridBagLayoutPanel
         browsePanel.add(jLabel7, new java.awt.GridBagConstraints());
 
         filenameTF.setToolTipText("Browse image files");
-        filenameTF.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener() {
-            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt) {
+        filenameTF.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener()
+        {
+            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            {
             }
-            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt) {
+            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            {
                 filenameTFUserChangeAction(evt);
             }
         });
-        filenameTF.addFocusListener(new java.awt.event.FocusAdapter() {
-            public void focusGained(java.awt.event.FocusEvent evt) {
+        filenameTF.addFocusListener(new java.awt.event.FocusAdapter()
+        {
+            public void focusGained(java.awt.event.FocusEvent evt)
+            {
                 filenameTFFocusGained(evt);
             }
         });
@@ -225,8 +231,10 @@ public class ReadImageComputeUI extends FixedGridBagLayoutPanel
         browsePanel.add(filenameTF, gridBagConstraints);
 
         browseButton.setText("...");
-        browseButton.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
+        browseButton.addActionListener(new java.awt.event.ActionListener()
+        {
+            public void actionPerformed(java.awt.event.ActionEvent evt)
+            {
                 browseButtonActionPerformed(evt);
             }
         });
@@ -250,10 +258,13 @@ public class ReadImageComputeUI extends FixedGridBagLayoutPanel
 
         colorMode.setToolTipText("<html>Keep original color or convert color to grayscale according to specified luminance coefficients.");
         colorMode.setListData(ColorMode.values());
-        colorMode.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener() {
-            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt) {
+        colorMode.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener()
+        {
+            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            {
             }
-            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt) {
+            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            {
                 colorModeUserChangeAction(evt);
             }
         });
@@ -273,10 +284,13 @@ public class ReadImageComputeUI extends FixedGridBagLayoutPanel
 
         redNTF.setHorizontalAlignment(javax.swing.JTextField.RIGHT);
         redNTF.setFieldType(pl.edu.icm.visnow.gui.components.NumericTextField.FieldType.FLOAT);
-        redNTF.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener() {
-            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt) {
+        redNTF.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener()
+        {
+            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            {
             }
-            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt) {
+            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            {
                 ratiosUserChangeAction(evt);
             }
         });
@@ -294,10 +308,13 @@ public class ReadImageComputeUI extends FixedGridBagLayoutPanel
         greenNTF.setHorizontalAlignment(javax.swing.JTextField.RIGHT);
         greenNTF.setText("1.0");
         greenNTF.setFieldType(pl.edu.icm.visnow.gui.components.NumericTextField.FieldType.FLOAT);
-        greenNTF.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener() {
-            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt) {
+        greenNTF.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener()
+        {
+            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            {
             }
-            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt) {
+            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            {
                 ratiosUserChangeAction(evt);
             }
         });
@@ -314,10 +331,13 @@ public class ReadImageComputeUI extends FixedGridBagLayoutPanel
 
         blueNTF.setHorizontalAlignment(javax.swing.JTextField.RIGHT);
         blueNTF.setFieldType(pl.edu.icm.visnow.gui.components.NumericTextField.FieldType.FLOAT);
-        blueNTF.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener() {
-            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt) {
+        blueNTF.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener()
+        {
+            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            {
             }
-            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt) {
+            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            {
                 ratiosUserChangeAction(evt);
             }
         });
@@ -339,8 +359,10 @@ public class ReadImageComputeUI extends FixedGridBagLayoutPanel
 
         retainOriginal.setText("Retain original");
         retainOriginal.setEnabled(false);
-        retainOriginal.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
+        retainOriginal.addActionListener(new java.awt.event.ActionListener()
+        {
+            public void actionPerformed(java.awt.event.ActionEvent evt)
+            {
                 retainOriginalActionPerformed(evt);
             }
         });
@@ -368,10 +390,13 @@ public class ReadImageComputeUI extends FixedGridBagLayoutPanel
         readOptionsPanel.setLayout(new java.awt.GridBagLayout());
 
         layeringMode.setListData(LayeringMode.values());
-        layeringMode.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener() {
-            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt) {
+        layeringMode.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener()
+        {
+            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            {
             }
-            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt) {
+            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            {
                 layeringModeUserChangeAction(evt);
             }
         });
@@ -389,9 +414,11 @@ public class ReadImageComputeUI extends FixedGridBagLayoutPanel
         readOptionsPanel.add(jLabel4, gridBagConstraints);
 
         automaticScalingCB.setSelected(true);
-        automaticScalingCB.setLabel("Automatic scaling factors");
-        automaticScalingCB.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
+        automaticScalingCB.setText("Automatic scaling factors and units");
+        automaticScalingCB.addActionListener(new java.awt.event.ActionListener()
+        {
+            public void actionPerformed(java.awt.event.ActionEvent evt)
+            {
                 automaticScalingCBActionPerformed(evt);
             }
         });
@@ -412,13 +439,15 @@ public class ReadImageComputeUI extends FixedGridBagLayoutPanel
 
         xNTF.setHorizontalAlignment(javax.swing.JTextField.RIGHT);
         xNTF.setText("1.0");
-        xNTF.setToolTipText("Scaling factor X");
         xNTF.setEnabled(false);
         xNTF.setFieldType(pl.edu.icm.visnow.gui.components.NumericTextField.FieldType.FLOAT);
-        xNTF.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener() {
-            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt) {
+        xNTF.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener()
+        {
+            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            {
             }
-            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt) {
+            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            {
                 xNTFratiosUserChangeAction(evt);
             }
         });
@@ -439,13 +468,15 @@ public class ReadImageComputeUI extends FixedGridBagLayoutPanel
 
         yNTF.setHorizontalAlignment(javax.swing.JTextField.RIGHT);
         yNTF.setText("1.0");
-        yNTF.setToolTipText("Scaling factor Y");
         yNTF.setEnabled(false);
         yNTF.setFieldType(pl.edu.icm.visnow.gui.components.NumericTextField.FieldType.FLOAT);
-        yNTF.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener() {
-            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt) {
+        yNTF.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener()
+        {
+            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            {
             }
-            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt) {
+            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            {
                 yNTFratiosUserChangeAction(evt);
             }
         });
@@ -466,13 +497,15 @@ public class ReadImageComputeUI extends FixedGridBagLayoutPanel
 
         zNTF.setHorizontalAlignment(javax.swing.JTextField.RIGHT);
         zNTF.setText("1.0");
-        zNTF.setToolTipText("Scaling factor Z");
         zNTF.setEnabled(false);
         zNTF.setFieldType(pl.edu.icm.visnow.gui.components.NumericTextField.FieldType.FLOAT);
-        zNTF.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener() {
-            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt) {
+        zNTF.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener()
+        {
+            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            {
             }
-            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt) {
+            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            {
                 zNTFratiosUserChangeAction(evt);
             }
         });
@@ -487,8 +520,10 @@ public class ReadImageComputeUI extends FixedGridBagLayoutPanel
         xUnitsTF.setText("1");
         xUnitsTF.setToolTipText("Unit for X coordinate");
         xUnitsTF.setEnabled(false);
-        xUnitsTF.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
+        xUnitsTF.addActionListener(new java.awt.event.ActionListener()
+        {
+            public void actionPerformed(java.awt.event.ActionEvent evt)
+            {
                 xUnitsTFActionPerformed(evt);
             }
         });
@@ -501,8 +536,10 @@ public class ReadImageComputeUI extends FixedGridBagLayoutPanel
         yUnitsTF.setText("1");
         yUnitsTF.setToolTipText("Unit for Y coordinate");
         yUnitsTF.setEnabled(false);
-        yUnitsTF.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
+        yUnitsTF.addActionListener(new java.awt.event.ActionListener()
+        {
+            public void actionPerformed(java.awt.event.ActionEvent evt)
+            {
                 yUnitsTFActionPerformed(evt);
             }
         });
@@ -517,8 +554,10 @@ public class ReadImageComputeUI extends FixedGridBagLayoutPanel
         zUnitsTF.setText("1");
         zUnitsTF.setToolTipText("Unit for Z coordinate");
         zUnitsTF.setEnabled(false);
-        zUnitsTF.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
+        zUnitsTF.addActionListener(new java.awt.event.ActionListener()
+        {
+            public void actionPerformed(java.awt.event.ActionEvent evt)
+            {
                 zUnitsTFActionPerformed(evt);
             }
         });
