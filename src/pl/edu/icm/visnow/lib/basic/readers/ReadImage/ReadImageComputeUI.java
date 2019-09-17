@@ -21,21 +21,22 @@ import pl.edu.icm.visnow.system.swing.UIStyle;
 /**
  * @author szpak, Bartosz Borucki (babor@icm.edu.pl) Warsaw University)
  */
-public class ReadImageComputeUI extends FixedGridBagLayoutPanel {
+public class ReadImageComputeUI extends FixedGridBagLayoutPanel
+{
 
     private static final Logger LOGGER = Logger.getLogger(ReadImageComputeUI.class);
 
     private JFileChooser fileChooser;
 
     private Parameters parameters;
-//    private boolean singleFile = true;
     private String lastPath = null;
 
     private final FileNameExtensionFilter allImagesFilter = new FileNameExtensionFilter("All image files",
-            "bmp", "BMP", "gif", "GIF", "iff", "IFF", "jpg", "jpeg", "JPG", "JPEG", "icns", "ICNS",
-            "ico", "ICO", "cur", "CUR", "pnm", "PNM", "pgm",
-            "PGM", "pbm", "PBM", "ppm", "PPM", "pam", "PAM", "pcx", "PCX", "pict", "PICT", "pct", "PCT", "png", "PNG", "psd", "PSD",
-            "hdr", "HDR", "sgi", "SGI", "tga", "TGA", "tif", "TIF", "tiff", "TIFF");
+                                                                                        "bmp", "BMP", "gif", "GIF", "iff", "IFF", "jpg", "jpeg", "JPG", "JPEG",
+                                                                                        "icns", "ICNS", "ico", "ICO", "cur", "CUR", "pnm", "PNM", "pgm",
+                                                                                        "PGM", "pbm", "PBM", "ppm", "PPM", "pam", "PAM", "pcx", "PCX",
+                                                                                        "pict", "PICT", "pct", "PCT", "png", "PNG", "psd", "PSD",
+                                                                                        "hdr", "HDR", "sgi", "SGI", "tga", "TGA", "tif", "TIF", "tiff", "TIFF");
     private final FileNameExtensionFilter bmpImagesFilter = new FileNameExtensionFilter("BMP images (*.bmp)", "bmp", "BMP");
     private final FileNameExtensionFilter gifImagesFilter = new FileNameExtensionFilter("GIF images (*.gif)", "gif", "GIF");
     private final FileNameExtensionFilter iffImagesFilter = new FileNameExtensionFilter("IFF images (*.iff)", "iff", "IFF");
@@ -45,7 +46,7 @@ public class ReadImageComputeUI extends FixedGridBagLayoutPanel {
     private final FileNameExtensionFilter pcxImagesFilter = new FileNameExtensionFilter("PCX images (*.pcx)", "pcx", "PCX");
     private final FileNameExtensionFilter pictImagesFilter = new FileNameExtensionFilter("PICT images (*.pict)", "pict", "PICT", "pct", "PCT");
     private final FileNameExtensionFilter pnmImagesFilter = new FileNameExtensionFilter("PNM images (*.pnm, *.pgm, *.pbm, *.ppm, *.pam)", "pnm", "PNM", "pgm", "PGM",
-            "pbm", "PBM", "ppm", "PPM", "pam", "PAM");
+                                                                                        "pbm", "PBM", "ppm", "PPM", "pam", "PAM");
     private final FileNameExtensionFilter pngImagesFilter = new FileNameExtensionFilter("PNG images (*.png)", "png", "PNG");
     private final FileNameExtensionFilter psdImagesFilter = new FileNameExtensionFilter("PSD images (*.psd)", "psd", "PSD");
     private final FileNameExtensionFilter rgbeImagesFilter = new FileNameExtensionFilter("RGBE images (*.hdr)", "hdr", "HDR");
@@ -56,7 +57,8 @@ public class ReadImageComputeUI extends FixedGridBagLayoutPanel {
     /**
      * Creates new form ReadImageComputeUI
      */
-    public ReadImageComputeUI() {
+    public ReadImageComputeUI()
+    {
         initComponents();
         postInitComponents();
 
@@ -85,18 +87,21 @@ public class ReadImageComputeUI extends FixedGridBagLayoutPanel {
         fileChooser.setAccessory(new ImagePreview(fileChooser));
     }
 
-    void setParameters(Parameters parameters) {
+    void setParameters(Parameters parameters)
+    {
         this.parameters = parameters;
     }
 
-    private void postInitComponents() {
+    private void postInitComponents()
+    {
         colorMode.setListData(ColorMode.values());
         layeringMode.setListData(LayeringMode.values());
 
         updateRatioPanel();
     }
 
-    protected void updateGUI(final ParameterProxy p) {
+    protected void updateGUI(final ParameterProxy p)
+    {
         layeringMode.setSelectedItem(p.get(LAYERING_MODE));
         float[] ratios = p.get(RGB_WEIGHTS);
         setRatiosNTF(ratios);
@@ -105,8 +110,8 @@ public class ReadImageComputeUI extends FixedGridBagLayoutPanel {
             cm = ColorMode.ORIGINAL;
         } else {
             for (ColorMode c : ColorMode.values()) {
-                if (c != ColorMode.ORIGINAL && c != ColorMode.CUSTOM
-                        && Arrays.toString(ratios).equals(Arrays.toString(ColorMode.getWeights(c)))) {
+                if (c != ColorMode.ORIGINAL && c != ColorMode.CUSTOM &&
+                    Arrays.toString(ratios).equals(Arrays.toString(ColorMode.getWeights(c)))) {
                     cm = c;
                     break;
                 }
@@ -122,12 +127,18 @@ public class ReadImageComputeUI extends FixedGridBagLayoutPanel {
         updateRatioPanel();
     }
 
-    private boolean areValidAndCompatibleUnits(String xUnit, String yUnit, String zUnit) {
+    private boolean areValidAndCompatibleUnits(String xUnit, String yUnit, String zUnit)
+    {
         if (xUnit.equals("1") && yUnit.equals("1") && zUnit.equals("1")) {
             return true;
         }
         if (UnitUtils.areValidAndCompatibleUnits(xUnit, yUnit)) {
-            return UnitUtils.areValidAndCompatibleUnits(yUnit, zUnit);
+            if (UnitUtils.areValidAndCompatibleUnits(yUnit, zUnit)) {
+                //All must be units of length, so check if xUnit is compatible with meters 
+                return UnitUtils.areValidAndCompatibleUnits(xUnit, "m");
+            } else {
+                return false;
+            }
         } else {
             return false;
         }
@@ -532,7 +543,8 @@ public class ReadImageComputeUI extends FixedGridBagLayoutPanel {
         add(filler1, gridBagConstraints);
     }// </editor-fold>//GEN-END:initComponents
 
-    protected void activateOpenDialog() {
+    protected void activateOpenDialog()
+    {
         browseButtonActionPerformed(null);
     }
 
@@ -561,7 +573,8 @@ public class ReadImageComputeUI extends FixedGridBagLayoutPanel {
         }
     }//GEN-LAST:event_browseButtonActionPerformed
 
-    private String joinFilenames(String[] filenames) {
+    private String joinFilenames(String[] filenames)
+    {
         String filenamesString = "";
         for (int i = 0; i < filenames.length; i++) {
             if (i != 0) {
@@ -572,7 +585,8 @@ public class ReadImageComputeUI extends FixedGridBagLayoutPanel {
         return filenamesString;
     }
 
-    private void updateRatioPanel() {
+    private void updateRatioPanel()
+    {
         ColorMode cm = (ColorMode) colorMode.getSelectedItem();
         if (cm == ColorMode.ORIGINAL) {
             ((CardLayout) rgbRatiosCards.getLayout()).last(rgbRatiosCards);
@@ -586,7 +600,8 @@ public class ReadImageComputeUI extends FixedGridBagLayoutPanel {
         }
     }
 
-    private void setRatiosNTF(float[] ratios) {
+    private void setRatiosNTF(float[] ratios)
+    {
         redNTF.setValue(ratios[0], "%4.3f");
         greenNTF.setValue(ratios[1], "%4.3f");
         blueNTF.setValue(ratios[2], "%4.3f");
@@ -597,27 +612,22 @@ public class ReadImageComputeUI extends FixedGridBagLayoutPanel {
         //flow is: get colorMode from ComboBox -> set red/green/blue TextFields -> getValue -> pass to param
         updateRatioPanel();
         boolean original = ((ColorMode) colorMode.getSelectedItem()).equals(ColorMode.ORIGINAL);
-        parameters.setParameterActive(false);
         if (!original) {
-            parameters.set(RGB_WEIGHTS, new float[]{(float) redNTF.getValue(), (float) greenNTF.getValue(), (float) blueNTF.getValue()},
-                    CONVERT_TO_GRAYSCALE, !original);
             retainOriginal.setEnabled(true);
-            parameters.set(RETAIN_ORIGINAL, retainOriginal.isSelected());
+            parameters.set(RGB_WEIGHTS, new float[]{(float) redNTF.getValue(), (float) greenNTF.getValue(), (float) blueNTF.getValue()},
+                           CONVERT_TO_GRAYSCALE, !original, RETAIN_ORIGINAL, retainOriginal.isSelected());
         } else {
             retainOriginal.setSelected(false);
             retainOriginal.setEnabled(false);
-            parameters.set(RETAIN_ORIGINAL, false);
-            parameters.set(CONVERT_TO_GRAYSCALE, !original);
+            parameters.set(RETAIN_ORIGINAL, false, CONVERT_TO_GRAYSCALE, !original);
         }
-        parameters.setParameterActive(true);
-        parameters.fireParameterChanged(null);
     }//GEN-LAST:event_colorModeUserChangeAction
 
     private void ratiosUserChangeAction(java.util.EventObject evt)//GEN-FIRST:event_ratiosUserChangeAction
     {//GEN-HEADEREND:event_ratiosUserChangeAction
         colorMode.setSelectedItem(ColorMode.CUSTOM);
         parameters.set(RGB_WEIGHTS, new float[]{(float) redNTF.getValue(), (float) greenNTF.getValue(), (float) blueNTF.getValue()},
-                CONVERT_TO_GRAYSCALE, true);
+                       CONVERT_TO_GRAYSCALE, true);
     }//GEN-LAST:event_ratiosUserChangeAction
 
     private void filenameTFFocusGained(java.awt.event.FocusEvent evt)//GEN-FIRST:event_filenameTFFocusGained
@@ -642,13 +652,13 @@ public class ReadImageComputeUI extends FixedGridBagLayoutPanel {
         parameters.set(RETAIN_ORIGINAL, retainOriginal.isSelected());
     }//GEN-LAST:event_retainOriginalActionPerformed
 
-    private void parseAndSetAffineFactorsAndUnits() {
+    private void parseAndSetAffineFactorsAndUnits()
+    {
         String xu = xUnitsTF.getText().trim();
         String yu = yUnitsTF.getText().trim();
         String zu = zUnitsTF.getText().trim();
         if (areValidAndCompatibleUnits(xu, yu, zu)) {
-            parameters.set(AFFINE_UNITS, new String[]{xu, yu, zu});
-            parameters.set(AFFINE_SCALING_FACTORS, new float[]{(float) xNTF.getValue(), (float) yNTF.getValue(), (float) zNTF.getValue()});
+            parameters.set(AFFINE_UNITS, new String[]{xu, yu, zu}, AFFINE_SCALING_FACTORS, new float[]{(float) xNTF.getValue(), (float) yNTF.getValue(), (float) zNTF.getValue()});
         } else {
             xUnitsTF.setText("1");
             yUnitsTF.setText("1");
@@ -689,6 +699,7 @@ public class ReadImageComputeUI extends FixedGridBagLayoutPanel {
             xUnitsTF.setText("1");
             yUnitsTF.setText("1");
             zUnitsTF.setText("1");
+            parseAndSetAffineFactorsAndUnits();
         } else {
             xL.setEnabled(true);
             yL.setEnabled(true);
@@ -700,7 +711,6 @@ public class ReadImageComputeUI extends FixedGridBagLayoutPanel {
             yUnitsTF.setEnabled(true);
             zUnitsTF.setEnabled(true);
         }
-        parseAndSetAffineFactorsAndUnits();
     }//GEN-LAST:event_automaticScalingCBActionPerformed
 
 
@@ -752,7 +762,8 @@ public class ReadImageComputeUI extends FixedGridBagLayoutPanel {
     private pl.edu.icm.visnow.gui.components.NumericTextField zNTF;
     private javax.swing.JTextField zUnitsTF;
     // End of variables declaration//GEN-END:variables
-    public static void main(String[] a) {
+    public static void main(String[] a)
+    {
         VisNow.initLogging(true);
         VisNow.mockVisNow();
         UIStyle.initStyle();
