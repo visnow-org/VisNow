@@ -163,9 +163,11 @@ public class ReadImage extends OutFieldVisualizationModule
             setOutputValue("outRegularField", null);
             previousParameters = p;
             return;
-        } else if (affineChangeOnly(p, previousParameters)) {
+        } else if (outRegularField != null && affineChangeOnly(p, previousParameters)) {
             updateAffine(outRegularField, p);
-        } else {
+            setOutputValue("outRegularField", new VNRegularField(outRegularField));
+            VisNow.get().userMessageSend(this, "<html>Affine successfully updated", outRegularField.toMultilineString(), Level.INFO);
+         } else {
             int nfiles = p.get(FILENAMES).length;
             try {
                 if (!(new File(p.get(FILENAMES)[0]).exists())) {
