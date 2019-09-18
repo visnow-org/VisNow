@@ -119,8 +119,16 @@ public class ReadImage extends OutFieldVisualizationModule
             new Parameter<>(RGB_WEIGHTS, ColorMode.getWeights(ColorMode.BT709)),
             new Parameter<>(LAYERING_MODE, ReadImage.LayeringMode.IMAGES_AS_3RD_DIMENSION),
             new Parameter<>(AFFINE_SCALING_FACTORS, new float[]{1, 1, 1}),
-            new Parameter<>(AFFINE_UNITS, new String[]{"1", "1", "1"})
+            new Parameter<>(AFFINE_UNITS, new String[]{"1", "1", "1"}),
+            new Parameter<>(META_FIELD_RANK, 3)
         };
+    }
+    
+    private void validateParamsAndSetSmart(boolean resetParameters)
+    {
+        parameters.setParameterActive(false);
+        parameters.set(META_FIELD_RANK, outRegularField != null ? outRegularField.getDimNum() : 3);
+        parameters.setParameterActive(true);
     }
 
     @Override
@@ -389,6 +397,11 @@ public class ReadImage extends OutFieldVisualizationModule
             outRegularField.setName(imageNames[0] + (imageNames.length > 1 ? "+" : ""));
             VisNow.get().userMessageSend(this, "<html>Image(s) successfully loaded", outRegularField.toMultilineString(), Level.INFO);
             setOutputValue("outRegularField", new VNRegularField(outRegularField));
+            synchronized (parameters) {
+                validateParamsAndSetSmart(true);
+                p = parameters.getReadOnlyClone();
+            }
+            notifyGUIs(p, false, false);
         }
         progressAgent.setProgress(0.9);
         prepareOutputGeometry();

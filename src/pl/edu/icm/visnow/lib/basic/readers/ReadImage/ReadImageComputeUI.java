@@ -30,6 +30,7 @@ public class ReadImageComputeUI extends FixedGridBagLayoutPanel
 
     private Parameters parameters;
     private String lastPath = null;
+    private int rank;
 
     private final FileNameExtensionFilter allImagesFilter = new FileNameExtensionFilter("All image files",
                                                                                         "bmp", "BMP", "gif", "GIF", "iff", "IFF", "jpg", "jpeg", "JPG", "JPEG",
@@ -125,6 +126,12 @@ public class ReadImageComputeUI extends FixedGridBagLayoutPanel
         filenameTF.setText(joinFilenames(p.get(FILENAMES)));
 
         updateRatioPanel();
+        
+        rank = p.get(META_FIELD_RANK);
+        if(!automaticScalingCB.isSelected()) {
+            zNTF.setEnabled(rank == 3);
+            zUnitsTF.setEnabled(rank == 3);
+        }
     }
 
     private boolean areValidAndCompatibleUnits(String xUnit, String yUnit, String zUnit)
@@ -745,10 +752,10 @@ public class ReadImageComputeUI extends FixedGridBagLayoutPanel
             zL.setEnabled(true);
             xNTF.setEnabled(true);
             yNTF.setEnabled(true);
-            zNTF.setEnabled(true);
+            zNTF.setEnabled(rank == 3);
             xUnitsTF.setEnabled(true);
             yUnitsTF.setEnabled(true);
-            zUnitsTF.setEnabled(true);
+            zUnitsTF.setEnabled(rank == 3);
         }
     }//GEN-LAST:event_automaticScalingCBActionPerformed
 
