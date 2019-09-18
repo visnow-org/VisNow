@@ -617,7 +617,7 @@ public class ComponentFeature implements Cloneable
      * Notifies all registered listeners about the event.
      * <p>
      */
-    protected void fireStateChanged()
+    protected synchronized void fireStateChanged()
     {
         if (fireOnUpdate && active) {
             ChangeEvent e = new ChangeEvent(this);

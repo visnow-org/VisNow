@@ -58,12 +58,12 @@ public class MainTypes
         TypeStyle out = VisNow.get().getMainLibraries().getInternalLibrary().getTypesMap().getStyle(className);
         if(out == null) {
             Vector<LibraryRoot> libraries = VisNow.get().getMainLibraries().getLibraries();
-            for(LibraryRoot library : libraries) {
-                out = library.getTypesMap().getStyle(className);
-                if(out != null) {
-                    break;       
+            for(LibraryRoot library : libraries)
+                if (library.getTypesMap() != null) {
+                    out = library.getTypesMap().getStyle(className);
+                    if(out != null) 
+                        break;    
                 }
-            }
         }
         return out;
     }

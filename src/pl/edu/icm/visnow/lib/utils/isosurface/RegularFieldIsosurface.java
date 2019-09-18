@@ -1,3 +1,5 @@
+
+
 //<editor-fold defaultstate="collapsed" desc=" COPYRIGHT AND LICENSE ">
 /* VisNow
  Copyright (C) 2006-2013 University of Warsaw, ICM
@@ -148,7 +150,7 @@ public class RegularFieldIsosurface extends IsosurfaceEngine
         private final int[]      low;
         private final int[]      down;
         private final int[]      dims;
-        private final long[]     d;
+        private final long[]     offsets;
         private final int        vecLen;
         private final LargeArray inData;
         private final float      threshold;
@@ -196,7 +198,9 @@ public class RegularFieldIsosurface extends IsosurfaceEngine
             this.low        = low;
             this.down       = down;
             this.dims       = rdims;
-            this.d          = new long[] {down[0], down[1] * lDims[0], down[2] * lDims[1] * lDims[0]};
+            this.offsets    = new long[] {down[0], 
+                                          down[1] * lDims[0], 
+                                          down[2] * lDims[1] * lDims[0]};
             this.vecLen     = vecLen;
             this.inData     = inData;
             this.sliceRemap = sliceRemap;
@@ -278,36 +282,39 @@ public class RegularFieldIsosurface extends IsosurfaceEngine
         {
             float diff;
             if (derivAxis == pointAxis) {
-                if (t < .5 && derivAxisIndex >= down[derivAxis]) {
-                    float tm = getNorm(inData, vLen, l - d[derivAxis]);
+                if (derivAxisIndex >= down[derivAxis]  && 
+                   (derivAxisIndex > lDims[derivAxis] - 2 * down[derivAxis] || t < .5)) {
+                    float tm = getNorm(inData, vLen, l - offsets[derivAxis]);
                     float t0 = getNorm(inData, vLen, l);
-                    float tp = getNorm(inData, vLen, l + d[derivAxis]);
+                    float tp = getNorm(inData, vLen, l + offsets[derivAxis]);
                     diff = (2 * t * (tp +tm - 2 * t0) + tp - tm) / 2;
                 }
-                else if (t > .5 && derivAxisIndex < lDims[derivAxis] - 2 * down[derivAxis]) {
+                else if (derivAxisIndex < lDims[derivAxis] - 2 * down[derivAxis] && 
+                        (derivAxisIndex < down[derivAxis] || t > .5)) {
                     float tm = getNorm(inData, vLen, l);
-                    float t0 = getNorm(inData, vLen, l + d[derivAxis]);
-                    float tp = getNorm(inData, vLen, l + 2 * d[derivAxis]);
+                    float t0 = getNorm(inData, vLen, l + offsets[derivAxis]);
+                    float tp = getNorm(inData, vLen, l + 2 * offsets[derivAxis]);
                     diff = (2 * (t - 1) * (tp +tm - 2 * t0) + tp - tm) / 2;
                 } 
                 else  
-                diff = (getNorm(data, vLen, l + d[pointAxis]) - getNorm(data, vLen, l)) / down[derivAxis];
+                diff = (getNorm(data, vLen, l + offsets[pointAxis]) - getNorm(data, vLen, l)) / down[derivAxis];
             }
-            else if (derivAxisIndex >= down[derivAxis] && derivAxisIndex < lDims[derivAxis] - down[derivAxis])
-                diff = ((1 - t) * (getNorm(inData, vLen, l +                d[derivAxis]) - 
-                                   getNorm(inData, vLen, l -                d[derivAxis])) +
-                             t  * (getNorm(inData, vLen, l + d[pointAxis] + d[derivAxis]) - 
-                                   getNorm(inData, vLen, l + d[pointAxis] - d[derivAxis]))) / 2;
+            else if (derivAxisIndex >= down[derivAxis] && 
+                     derivAxisIndex < lDims[derivAxis] - down[derivAxis])
+                diff = ((1 - t) * (getNorm(inData, vLen, l +                      offsets[derivAxis]) - 
+                                   getNorm(inData, vLen, l -                      offsets[derivAxis])) +
+                             t  * (getNorm(inData, vLen, l + offsets[pointAxis] + offsets[derivAxis]) - 
+                                   getNorm(inData, vLen, l + offsets[pointAxis] - offsets[derivAxis]))) / 2;
             else if (derivAxisIndex >= down[derivAxis])
                 diff = ((1 - t) * (getNorm(inData, vLen, l) - 
-                                   getNorm(inData, vLen, l                - d[derivAxis])) +
-                             t  * (getNorm(inData, vLen, l + d[pointAxis]) - 
-                                   getNorm(inData, vLen, l + d[pointAxis] - d[derivAxis])));
+                                   getNorm(inData, vLen, l  -                     offsets[derivAxis])) +
+                             t  * (getNorm(inData, vLen, l + offsets[pointAxis]) - 
+                                   getNorm(inData, vLen, l + offsets[pointAxis] - offsets[derivAxis])));
             else
-                return ((1 - t) * (getNorm(inData, vLen, l +                d[derivAxis]) - 
+                return ((1 - t) * (getNorm(inData, vLen, l +                      offsets[derivAxis]) - 
                                    getNorm(inData, vLen, l)) +
-                             t  * (getNorm(inData, vLen, l + d[pointAxis] + d[derivAxis]) - 
-                                   getNorm(inData, vLen, l + d[pointAxis]))) ;
+                             t  * (getNorm(inData, vLen, l + offsets[pointAxis] + offsets[derivAxis]) - 
+                                   getNorm(inData, vLen, l + offsets[pointAxis]))) ;
             return diff / down[derivAxis];
         }
         
@@ -318,37 +325,39 @@ public class RegularFieldIsosurface extends IsosurfaceEngine
             float[] deriv = new float[3];
             for (int i = 0; i < deriv.length; i++) {
                 if (derivAxis == pointAxis) {
-                if (t < .5 && derivAxisIndex >= down[derivAxis]) {
-                    float tm = coords.getFloat(3 * (l - d[derivAxis]) + i);
-                    float t0 = coords.getFloat(3 * l + i);
-                    float tp = coords.getFloat(3 * (l + d[derivAxis]) + i);
-                    deriv[i] = (2 * t * (tp +tm - 2 * t0) + tp - tm) / 2;
-                }
-                else if (t > .5 && derivAxisIndex < lDims[derivAxis] - 2 * down[derivAxis]) {
-                    float tm = coords.getFloat(3 * l + i);
-                    float t0 = coords.getFloat(3 * (l + d[derivAxis]) + i);
-                    float tp = coords.getFloat(3 * (l + 2 * d[derivAxis]) + i);
-                    deriv[i] = (2 * (t - 1) * (tp +tm - 2 * t0) + tp - tm) / 2;
-                } 
-                else  
-                    deriv[i] = (coords.getFloat(3 * (l + d[pointAxis]) + i) - 
-                                coords.getFloat(3 * l + i)) / down[derivAxis];
+                    if (derivAxisIndex >= down[derivAxis]  && 
+                       (derivAxisIndex > lDims[derivAxis] - 2 * down[derivAxis] || t < .5)) {
+                        float tm = coords.getFloat(3 * (l - offsets[derivAxis]) + i);
+                        float t0 = coords.getFloat(3 * l + i);
+                        float tp = coords.getFloat(3 * (l + offsets[derivAxis]) + i);
+                        deriv[i] = (2 * t * (tp +tm - 2 * t0) + tp - tm) / 2;
+                    }
+                    else if (derivAxisIndex < lDims[derivAxis] - 2 * down[derivAxis] && 
+                            (derivAxisIndex < down[derivAxis] || t > .5)) {
+                        float tm = coords.getFloat(3 * l + i);
+                        float t0 = coords.getFloat(3 * (l + offsets[derivAxis]) + i);
+                        float tp = coords.getFloat(3 * (l + 2 * offsets[derivAxis]) + i);
+                        deriv[i] = (2 * (t - 1) * (tp +tm - 2 * t0) + tp - tm) / 2;
+                    } 
+                    else  
+                        deriv[i] = (coords.getFloat(3 * (l + offsets[pointAxis]) + i) - 
+                                    coords.getFloat(3 * l + i)) / down[derivAxis];
                 }
                 else if (derivAxisIndex >= down[derivAxis] && derivAxisIndex < lDims[derivAxis] - down[derivAxis])
-                    deriv[i] = ((1 - t) * (coords.getFloat(3 * (l +                d[derivAxis]) + i) - 
-                                           coords.getFloat(3 * (l -                d[derivAxis]) + i)) +
-                                      t * (coords.getFloat(3 * (l + d[pointAxis] + d[derivAxis]) + i) - 
-                                           coords.getFloat(3 * (l + d[pointAxis] - d[derivAxis]) + i))) / 2;
+                    deriv[i] = ((1 - t) * (coords.getFloat(3 * (l +                      offsets[derivAxis]) + i) - 
+                                           coords.getFloat(3 * (l -                      offsets[derivAxis]) + i)) +
+                                      t * (coords.getFloat(3 * (l + offsets[pointAxis] + offsets[derivAxis]) + i) - 
+                                           coords.getFloat(3 * (l + offsets[pointAxis] - offsets[derivAxis]) + i))) / 2;
                 else if (derivAxisIndex >= down[derivAxis])
                     deriv[i] = ((1 - t) * (coords.getFloat(3 * l                                 + i) - 
-                                           coords.getFloat(3 * (l                - d[derivAxis]) + i)) +
-                                      t * (coords.getFloat(3 * (l + d[pointAxis])                + i) - 
-                                           coords.getFloat(3 * (l + d[pointAxis] - d[derivAxis]) + i)));
+                                           coords.getFloat(3 * (l -                      offsets[derivAxis]) + i)) +
+                                      t * (coords.getFloat(3 * (l + offsets[pointAxis])                      + i) - 
+                                           coords.getFloat(3 * (l + offsets[pointAxis] - offsets[derivAxis]) + i)));
                 else
-                    deriv[i] = ((1 - t) * (coords.getFloat(3 * (l +                d[derivAxis]) + i) - 
-                                           coords.getFloat(3 * l                                 + i)) +
-                                      t * (coords.getFloat(3 * (l + d[pointAxis] + d[derivAxis]) + i) - 
-                                           coords.getFloat(3 * (l + d[pointAxis])                + i)));
+                    deriv[i] = ((1 - t) * (coords.getFloat(3 * (l +                      offsets[derivAxis]) + i) - 
+                                           coords.getFloat(3 * l                                             + i)) +
+                                      t * (coords.getFloat(3 * (l + offsets[pointAxis] + offsets[derivAxis]) + i) - 
+                                           coords.getFloat(3 * (l + offsets[pointAxis])                      + i)));
                     
             }
             for (int i = 0; i < deriv.length; i++) 
@@ -405,7 +414,7 @@ public class RegularFieldIsosurface extends IsosurfaceEngine
                     if (u * v < 0) {   // isosurface cuts the edge
                         long l = (origK * lDims[1] + origJ) * lDims[0] + origI;
                         float t = u / (u - v);
-                        nodes.add(new NewNode(l, l + d[0], t));
+                        nodes.add(new NewNode(l, l + offsets[0], t));
                         float[][] nvs = gradientAtMidpoint(l, X_AXIS, t, origI, origJ, origK);
                         normals.add(nvs[0]);
                         mappedNormals.add(nvs[1]);
@@ -436,7 +445,7 @@ public class RegularFieldIsosurface extends IsosurfaceEngine
                     if (u * v < 0) {   // isosurface cuts the edge
                         long l = (origK * lDims[1] + origJ) * lDims[0] + origI;
                         float t = u / (u - v);
-                        nodes.add(new NewNode(l, l + d[1], t));
+                        nodes.add(new NewNode(l, l + offsets[1], t));
                         float[][] nvs = gradientAtMidpoint(l, Y_AXIS, t, origI, origJ, origK);
                         normals.add(nvs[0]);
                         mappedNormals.add(nvs[1]);
@@ -467,7 +476,7 @@ public class RegularFieldIsosurface extends IsosurfaceEngine
                     if (u * v < 0) { // isosurface cuts the edge
                         long l = (origK * lDims[1] + origJ) * lDims[0] + origI;
                         float t = u / (u - v);
-                        nodes.add(new NewNode(l, l + d[2],t));
+                        nodes.add(new NewNode(l, l + offsets[2],t));
                         float[][] nvs = gradientAtMidpoint(l, Z_AXIS, t, origI, origJ, origK);
                         normals.add(nvs[0]);
                         mappedNormals.add(nvs[1]);
