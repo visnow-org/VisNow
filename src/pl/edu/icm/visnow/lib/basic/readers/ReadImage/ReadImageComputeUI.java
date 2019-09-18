@@ -134,21 +134,22 @@ public class ReadImageComputeUI extends FixedGridBagLayoutPanel
         }
     }
 
-    private boolean areValidAndCompatibleUnits(String xUnit, String yUnit, String zUnit)
+    private boolean areValidAndCompatibleLengthUnits(String xUnit, String yUnit, String zUnit, boolean checkZUnit)
     {
         if (xUnit.equals("1") && yUnit.equals("1") && zUnit.equals("1")) {
             return true;
         }
-        if (UnitUtils.areValidAndCompatibleUnits(xUnit, yUnit)) {
-            if (UnitUtils.areValidAndCompatibleUnits(yUnit, zUnit)) {
-                //All must be units of length, so check if xUnit is compatible with meters 
-                return UnitUtils.areValidAndCompatibleUnits(xUnit, "m");
-            } else {
-                return false;
-            }
-        } else {
+        //All must be units of length, so we check if they are compatible with meters. 
+        if(!UnitUtils.areValidAndCompatibleUnits(xUnit, "m")) {
             return false;
         }
+        if(!UnitUtils.areValidAndCompatibleUnits(yUnit, "m")) {
+            return false;
+        }
+        if (checkZUnit && !UnitUtils.areValidAndCompatibleUnits(zUnit, "m")) {
+            return false;
+        }
+        return true;
     }
 
     /**
@@ -703,7 +704,7 @@ public class ReadImageComputeUI extends FixedGridBagLayoutPanel
         String xu = xUnitsTF.getText().trim();
         String yu = yUnitsTF.getText().trim();
         String zu = zUnitsTF.getText().trim();
-        if (areValidAndCompatibleUnits(xu, yu, zu)) {
+        if (areValidAndCompatibleLengthUnits(xu, yu, zu, zUnitsTF.isEnabled())) {
             parameters.set(AFFINE_UNITS, new String[]{xu, yu, zu}, AFFINE_SCALING_FACTORS, new float[]{(float) xNTF.getValue(), (float) yNTF.getValue(), (float) zNTF.getValue()});
         } else {
             xUnitsTF.setText("1");
