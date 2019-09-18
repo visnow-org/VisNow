@@ -704,13 +704,13 @@ public class ReadImageComputeUI extends FixedGridBagLayoutPanel
         String xu = xUnitsTF.getText().trim();
         String yu = yUnitsTF.getText().trim();
         String zu = zUnitsTF.getText().trim();
-        if (areValidAndCompatibleLengthUnits(xu, yu, zu, zUnitsTF.isEnabled())) {
-            parameters.set(AFFINE_UNITS, new String[]{xu, yu, zu}, AFFINE_SCALING_FACTORS, new float[]{(float) xNTF.getValue(), (float) yNTF.getValue(), (float) zNTF.getValue()});
-        } else {
-            xUnitsTF.setText("1");
-            yUnitsTF.setText("1");
-            zUnitsTF.setText("1");
+        if (!areValidAndCompatibleLengthUnits(xu, yu, zu, zUnitsTF.isEnabled())) {
+            xu = yu = zu = "1";
+            xUnitsTF.setText(xu);
+            yUnitsTF.setText(yu);
+            zUnitsTF.setText(zu);
         }
+        parameters.set(AFFINE_UNITS, new String[]{xu, yu, zu}, AFFINE_SCALING_FACTORS, new float[]{(float) xNTF.getValue(), (float) yNTF.getValue(), (float) zNTF.getValue()});
     }
 
     private void xNTFratiosUserChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt) {//GEN-FIRST:event_xNTFratiosUserChangeAction
