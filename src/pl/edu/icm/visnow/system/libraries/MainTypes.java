@@ -37,7 +37,6 @@
 package pl.edu.icm.visnow.system.libraries;
 
 import java.util.Collection;
-import java.util.Vector;
 import pl.edu.icm.visnow.engine.library.LibraryRoot;
 import pl.edu.icm.visnow.system.main.VisNow;
 
