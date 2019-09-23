@@ -66,6 +66,7 @@ import pl.edu.icm.jscic.utils.MatrixMath;
 import pl.edu.icm.jscic.utils.SliceUtils;
 import pl.edu.icm.visnow.lib.utils.field.subset.subvolume.LinearInterpolation;
 import pl.edu.icm.visnow.lib.utils.field.subset.subvolume.NewNode;
+import pl.edu.icm.visnow.lib.utils.numeric.IntVectorHeapSort;
 import pl.edu.icm.visnow.system.main.VisNow;
 
 /**
@@ -567,12 +568,6 @@ public class RegularFieldIsosurface extends IsosurfaceEngine
                         if (createGrid) {
                             int[][] edgesIn = ISOSURFACE_EDGES[parity][hexCodes[iy][ix]];
                             for (int[] edgeIn : edgesIn) {
-                                int l0 = edgeIn[0];
-                                int l1 = edgeIn[1];
-//                                if ((iThread > 0 || iSlice > firstSlice) && // not on first xy plane of global isosurfaced box
-//                                    MID_POINT_INDICES[l0][0] <= 1 &&        // and on lower xy plane of current cell
-//                                    MID_POINT_INDICES[l1][1] <= 1)
-//                                    continue;
                                 int[] edge = new int[2];
                                 for (int iEdgeNode = 0; iEdgeNode < 2; iEdgeNode++) {
                                     int edgeIndex = edgeIn[iEdgeNode];
@@ -691,11 +686,11 @@ public class RegularFieldIsosurface extends IsosurfaceEngine
 
         long nOutNodes  = 0;
         long nTriangles = 0;
-        long nEdges     = 0;
+        long nTmpEdges     = 0;
         for (int i = 0; i < nThreads; i++) {
             nOutNodes += isosurfaceSegments[i].getNodes().size() - isosurfaceSegments[i].getOverlap();
             nTriangles += isosurfaceSegments[i].getnTriangles();
-            nEdges     += isosurfaceSegments[i].getnGridEdges();
+            nTmpEdges     += isosurfaceSegments[i].getnGridEdges();
         }
         if (nOutNodes < 1 || nOutNodes > 2<<26 || nTriangles > 2<<27)
             return null;
@@ -704,7 +699,7 @@ public class RegularFieldIsosurface extends IsosurfaceEngine
         FloatLargeArray outNormals = new FloatLargeArray(3 * nOutNodes);
         
         int[] outTriangles = new int[3 * (int)nTriangles];
-        int[] outEdges = new int[2 * (int)nEdges];
+        int[] tmpEdges = new int[2 * (int)nTmpEdges];
         
         for (int iThread = 0, l = 0, lt = 0, le = 0; iThread < nThreads; iThread++) {
             int off = l;
@@ -719,22 +714,39 @@ public class RegularFieldIsosurface extends IsosurfaceEngine
                 for (int j = 0; j < triangle.length; j++, lt++) 
                     outTriangles[lt] = off + triangle[j];
             }
-            if (nEdges > 0) {
+            if (nTmpEdges > 0) {
                 int[][] edges = isosurfaceSegments[iThread].getGridEdges();
                 for (int[] edge : edges) {
                     for (int j = 0; j < edge.length; j++, le++) 
-                        outEdges[le] = off + edge[j];
+                        tmpEdges[le] = off + edge[j];
                 }
             }
         }
+        
         IrregularField outField = new IrregularField(nOutNodes);
         LinearInterpolation.interpolateFieldToNewNodesSet(inField, outField,
                                                           outNodes, data.isTimeDependant());
         
         CellSet cs = new CellSet("isosurface");
         cs.addCells(new CellArray(CellType.TRIANGLE, outTriangles, null, null));
-        if (nEdges > 0) 
-            cs.addCells(new CellArray(CellType.SEGMENT, outEdges, null, null));
+        if (nTmpEdges > 0) {
+            int edgeArrLength = 2;
+            int[] indices = new int[ (int)nTmpEdges];
+            for (int i = 0; i < indices.length; i++)
+                indices[i] = i;
+            IntVectorHeapSort.sort(tmpEdges, indices, 2);
+            
+            for (int i = 2, l = 0; i < tmpEdges.length; i += 2) 
+                if (tmpEdges[i] != tmpEdges[l] || tmpEdges[i + 1] != tmpEdges[l + 1]) {
+                    l += 2;
+                    tmpEdges[l]     = tmpEdges[i];
+                    tmpEdges[l + 1] = tmpEdges[i + 1];
+                    edgeArrLength += 2;
+                }
+            int[] edges = new int[edgeArrLength];
+            System.arraycopy(tmpEdges, 0, edges, 0, edges.length);
+            cs.addCells(new CellArray(CellType.SEGMENT, edges, null, null));
+        }
         outField.addCellSet(cs);
         
         isosurfaceSegments = null;
