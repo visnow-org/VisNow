@@ -569,10 +569,10 @@ public class RegularFieldIsosurface extends IsosurfaceEngine
                             for (int[] edgeIn : edgesIn) {
                                 int l0 = edgeIn[0];
                                 int l1 = edgeIn[1];
-                                if ((iThread > 0 || iSlice > firstSlice) && // not on first xy plane of global isosurfaced box
-                                    MID_POINT_INDICES[l0][0] <= 1 &&        // and on lower xy plane of current cell
-                                    MID_POINT_INDICES[l1][1] <= 1)
-                                    continue;
+//                                if ((iThread > 0 || iSlice > firstSlice) && // not on first xy plane of global isosurfaced box
+//                                    MID_POINT_INDICES[l0][0] <= 1 &&        // and on lower xy plane of current cell
+//                                    MID_POINT_INDICES[l1][1] <= 1)
+//                                    continue;
                                 int[] edge = new int[2];
                                 for (int iEdgeNode = 0; iEdgeNode < 2; iEdgeNode++) {
                                     int edgeIndex = edgeIn[iEdgeNode];
