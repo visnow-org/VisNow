@@ -39,7 +39,7 @@
 package pl.edu.icm.visnow.geometries.utils;
 
 import static org.apache.commons.math3.util.FastMath.*;
-import javax.vecmath.Color3f;
+import org.jogamp.vecmath.Color3f;
 import pl.edu.icm.jlargearrays.ComplexFloatLargeArray;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
 import pl.edu.icm.visnow.datamaps.ColorMapManager;
@@ -1199,25 +1199,21 @@ public class ColorMapper
                     colors[i] = bc[j];
             return colors;
         }
+        
         if (colData.getUserData(0).equalsIgnoreCase("colors") && colData.getType() == DataArrayType.FIELD_DATA_BYTE && colData.getVectorLength() == 3) {
+            int colVLen = colData.getVectorLength();
             byte[] cData = (byte[]) colData.getRawArray().getData();
-            for (int i = start, k = 4 * tStart, l = 3 * start; i < end; i++) {
-                for (int j = 0; j < 3; j++, k++, l++)
-                    colors[k] = cData[l];
-                colors[k] = (byte) 255;
-                k += 1;
+            for (int i = start; i < end; i++) {
+                System.arraycopy(cData, colVLen * i, colors, 4 * i, colVLen);
+                for (int j = colVLen; j < 4; j++)
+                    colors[4 * i + j] = (byte) 255;
             }
             return colors;
         }
-        if (colData.getUserData(0).equalsIgnoreCase("colors") && colData.getType() == DataArrayType.FIELD_DATA_BYTE && colData.getVectorLength() == 4) {
-            byte[] cData = (byte[]) colData.getRawArray().getData();
-            System.arraycopy(cData, 4 * start, colors, 4 * tStart, 4 * (end - start));
-            return colors;
-        }
-        int nColors = ColorMapManager.SAMPLING_TABLE - 1;
+        
         float low = cMap.getDataMin();
-        float d = nColors / (cMap.getDataMax() - low);
-        int vl = colData.getVectorLength();
+        float d ;
+        int vl;
         switch (colData.getType()) {
             case FIELD_DATA_COMPLEX:
                 FloatLargeArray reData = ((ComplexDataArray) colData).getFloatRealArray();
@@ -1241,11 +1237,14 @@ public class ColorMapper
                     System.arraycopy(mapByteColor(colData.getFloatElement(i), cMap), 0, colors, 4 * it, 4);
         }
 
-        if (dataMappingParams.getColorMapModification() == DataMappingParams.SAT_MAP_MODIFICATION ||
-            dataMappingParams.getColorMapModification() == DataMappingParams.VAL_MAP_MODIFICATION) {
+        if ((dataMappingParams.getColorMapModification() == DataMappingParams.SAT_MAP_MODIFICATION ||
+             dataMappingParams.getColorMapModification() == DataMappingParams.VAL_MAP_MODIFICATION) &&
+             modParams != null) {
             boolean modSat = (dataMappingParams.getColorMapModification() == DataMappingParams.SAT_MAP_MODIFICATION);
-            DataArray modData = null;
-            if (modParams != null && modParams.getDataComponentName() != null)
+            DataArray modData;
+            if (modParams.getDataComponentName() == null) 
+                modData = null;
+            else
                 modData = data.getComponent(modParams.getDataComponentName());
             if (modData == null)
                 return colors;

@@ -37,17 +37,12 @@
 package pl.edu.icm.visnow.geometries.gui;
 
 import java.awt.Color;
-import java.util.Locale;
-import javax.swing.JFrame;
-import javax.swing.WindowConstants;
 import pl.edu.icm.visnow.datamaps.ColorMapManager;
 import pl.edu.icm.visnow.engine.core.ParameterProxy;
 import pl.edu.icm.visnow.geometries.parameters.ComponentColorMap;
 import pl.edu.icm.visnow.geometries.parameters.FontParams;
 import static pl.edu.icm.visnow.geometries.parameters.FontParamsShared.*;
 import pl.edu.icm.visnow.gui.widgets.ColorEditor;
-import pl.edu.icm.visnow.gui.widgets.FloatSlider;
-import pl.edu.icm.visnow.system.main.VisNow;
 
 /**
  *
@@ -76,13 +71,12 @@ public class FontGUI extends javax.swing.JPanel
     {
         this.params = params;
         text2DGUI.setParams(params);
+        text2DGUI.setVisible(!params.isThreeDimensional());
+        qualitySlider.setVisible(params.isThreeDimensional());
     }
 
     public void setInitBrightness(float v)
     {
-        //        map.setMapIndex(ColorMapManager.COLORMAP1D_RGB);
-
-//        brightnessEditor.setRGBMap();
         brightnessEditor.setValue(0);
         brightnessEditor.setVisible(true);
         colorEditor.setVisible(false);
@@ -345,6 +339,8 @@ public class FontGUI extends javax.swing.JPanel
 
     private void sizeSliderStateChanged(javax.swing.event.ChangeEvent evt)//GEN-FIRST:event_sizeSliderStateChanged
     {//GEN-HEADEREND:event_sizeSliderStateChanged
+//        if (params.isThreeDimensional() && sizeSlider.isAdjusting())
+//            return;
         params.setSize(sizeSlider.getVal() / 100);
     }//GEN-LAST:event_sizeSliderStateChanged
 
@@ -352,12 +348,14 @@ public class FontGUI extends javax.swing.JPanel
     {//GEN-HEADEREND:event_glyph2DButtonActionPerformed
         params.setThreeDimensional(glyph3DButton.isSelected());
         text2DGUI.setVisible(!glyph3DButton.isSelected());
+        qualitySlider.setVisible(glyph3DButton.isSelected());
     }//GEN-LAST:event_glyph2DButtonActionPerformed
 
     private void glyph3DButtonActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_glyph3DButtonActionPerformed
     {//GEN-HEADEREND:event_glyph3DButtonActionPerformed
         params.setThreeDimensional(glyph3DButton.isSelected());
         text2DGUI.setVisible(glyph2DButton.isSelected());
+        qualitySlider.setVisible(glyph3DButton.isSelected());
     }//GEN-LAST:event_glyph3DButtonActionPerformed
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
@@ -418,22 +416,8 @@ public class FontGUI extends javax.swing.JPanel
         return colorEditor;
     }
 
-    public FloatSlider getSizeSlider() {
-        return sizeSlider;
-    }
-    
-                 
-    public static void main(String[] args)
+    public void showText2DGUI(boolean show)
     {
-        VisNow.initLogging(true);
-        Locale.setDefault(VisNow.LOCALE);
-
-        JFrame f = new JFrame();
-        f.add(new FontGUI());
-        f.pack();
-        f.setLocation(400, 200);
-        f.setDefaultCloseOperation(WindowConstants.EXIT_ON_CLOSE);
-        f.setVisible(true);
+        text2DGUI.setVisible(show);
     }
-    
 }

@@ -274,7 +274,7 @@ public class AutoHelpGenerator
             String targetDir = srcDir + File.separator +
                 AUTOHELP_ROOT + File.separator +
                 AUTOHELP_MODULES_DIR + File.separator +
-                module + File.separator +
+                data.get("module.name") + File.separator +
                 "resources";
 
             String helpFileResourcesSrc = srcDir + File.separator + module.replace('.', File.separatorChar) + File.separator + HELP_PACKAGE;
@@ -365,7 +365,7 @@ public class AutoHelpGenerator
             String location = srcDir + File.separator +
                 AUTOHELP_ROOT + File.separator +
                 AUTOHELP_MODULES_DIR + File.separator +
-                module + File.separator +
+                data.get("module.name") + File.separator +
                 "module.html";
             writeOutput(out, location);
         } catch (Exception ex) {
@@ -388,7 +388,23 @@ public class AutoHelpGenerator
         for (int i = 0; i < modules.size(); i++) {
             module = "module" + i;
             modulesString += module;
-            data.put(module + ".class", modules.get(i));
+            String moduleClass = modules.get(i);
+            data.put(module + ".class", moduleClass);
+            
+            try {
+                String moduleXmlPath = srcDir + File.separator + moduleClass.replace(".", File.separator) + File.separator + "module.xml";
+                File moduleXmlFile = new File(moduleXmlPath);
+                InputStream is = new FileInputStream(moduleXmlFile);
+                if (is == null) {
+                    System.err.println("Error reading module.xml for module: " + moduleClass);
+                    return;
+                }
+                String[] moduleInfo = ModuleXMLReader.getModuleInfoFromStream(moduleClass, is, null);
+                is.close();
+                data.put(module + ".name", toCapital(moduleInfo[0]));
+            } catch(Exception ex) {
+                ex.printStackTrace();
+            }
             if (i < modules.size() - 1) {
                 modulesString += ":";
             }

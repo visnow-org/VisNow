@@ -38,7 +38,7 @@
 //</editor-fold>
 package pl.edu.icm.visnow.lib.basic.viewers.HapticViewer3D.controller;
 
-import javax.vecmath.Tuple3f;
+import org.jogamp.vecmath.Tuple3f;
 import pl.edu.icm.visnow.lib.basic.viewers.HapticViewer3D.ILocalToVworldGetter;
 import pl.edu.icm.visnow.lib.basic.viewers.HapticViewer3D.controller.pointer3d.Pointer3DViewBehavior;
 import pl.edu.icm.visnow.lib.basic.viewers.HapticViewer3D.model.InputFields;

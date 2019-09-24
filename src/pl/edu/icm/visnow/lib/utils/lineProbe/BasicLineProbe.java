@@ -7,10 +7,10 @@ import pl.edu.icm.visnow.lib.utils.probeInterfaces.Probe;
 import java.util.*;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.Future;
-import javax.media.j3d.GeometryArray;
-import javax.media.j3d.IndexedLineArray;
-import javax.media.j3d.LineAttributes;
-import static javax.media.j3d.LineAttributes.PATTERN_SOLID;
+import org.jogamp.java3d.GeometryArray;
+import org.jogamp.java3d.IndexedLineArray;
+import org.jogamp.java3d.LineAttributes;
+import static org.jogamp.java3d.LineAttributes.PATTERN_SOLID;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
 import pl.edu.icm.jscic.CellArray;
 import pl.edu.icm.jscic.CellSet;
@@ -45,7 +45,7 @@ public class BasicLineProbe extends Probe
     @Override
     public void setDataMappingParams(DataMappingParams dataMappingParams)
     {
-        throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
+        mapParams = dataMappingParams;
     }
 
     public static enum SliceOperation {SLICE, BELOW, ABOVE};
@@ -78,8 +78,6 @@ public class BasicLineProbe extends Probe
     protected OpenBranchGroup  probeGroup = new OpenBranchGroup();
     protected IndexedLineArray probeLines;
     protected OpenBranchGroup probeParentGroup = new OpenBranchGroup();
-    
-
     
     public BasicLineProbe()
     {
@@ -657,6 +655,11 @@ public class BasicLineProbe extends Probe
 
     @Override
     public IrregularField getSliceField() {
+        return sliceField;
+    }
+    
+    @Override
+    public IrregularField getSliceAreaField() {
         return sliceField;
     }
 

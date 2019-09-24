@@ -40,8 +40,9 @@
 
 package pl.edu.icm.visnow.geometries.interactiveGlyphs;
 
-import javax.media.j3d.GeometryArray;
-import javax.media.j3d.IndexedQuadArray;
+import org.jogamp.java3d.GeometryArray;
+import org.jogamp.java3d.IndexedLineArray;
+import org.jogamp.java3d.IndexedQuadArray;
 import static pl.edu.icm.visnow.geometries.interactiveGlyphs.InteractiveGlyph.GlyphType.PLANE;
 import static pl.edu.icm.visnow.geometries.interactiveGlyphs.InteractiveGlyphParams.*;
 
@@ -61,20 +62,19 @@ public class PlaneGlyph extends Glyph
     public PlaneGlyph(InteractiveGlyphParams params)
     {
         super(params);
-        reper = new Reper(params);
+        reper = new Reper3D(params);
         type = PLANE;
         setName("plane glyph");
         params.setRadiusSliderTitle("planar area dimension (in % of field size)");
         visibleWidgets = U_ROT_VIS   | V_ROT_VIS   | W_ROT_VIS |
                          U_TRANS_VIS | V_TRANS_VIS | W_TRANS_VIS | 
+                         U_RANGE_VIS | V_RANGE_VIS | 
                          SCALE_VIS   | AXES_VIS;
         params.setVisibleWidgets(visibleWidgets);
-        glyphVerts = new float[] {-1, -1, 0,
-                                   1, -1, 0,
-                                   1,  1, 0,
-                                  -1,  1, 0,
-                                   0,  0, 0,
-                                   0,  0, 1.5f};
+        glyphVerts = new float[] {-1, -1, 0,   -1,  1, 0,
+                                   1, -1, 0,    1,  1, 0, 
+                                  -1, -1, 0,    1, -1, 0,
+                                  -1,  1, 0,    1,  1, 0};
         glyphRects = new IndexedQuadArray(4, GeometryArray.COORDINATES, 4);
         glyphRects.setCoordinateIndices(0, new int[] {0, 1, 2, 3});
         glyphRects.setCapability(GeometryArray.ALLOW_COORDINATE_READ);
@@ -83,37 +83,17 @@ public class PlaneGlyph extends Glyph
         surfShape.setAppearance(surfApp);
         surfShape.addGeometry(glyphRects);
         glyphGroup.addChild(surfShape);
-        currentColors = params.getCurrentColors();
-        addChild(reper);
-    }
-    
-    public PlaneGlyph(InteractiveGlyphParams params, boolean useRadius)
-    {
-        super(params, useRadius);
-        reper = new Reper(params);
-        type = PLANE;
-        setName("plane glyph");
-        visibleWidgets = useRadius ? U_ROT_VIS   | V_ROT_VIS   | W_ROT_VIS |
-                                     U_TRANS_VIS | V_TRANS_VIS | W_TRANS_VIS | 
-                                     SCALE_VIS   | AXES_VIS | RADIUS_VIS
-                                   : U_ROT_VIS   | V_ROT_VIS   | W_ROT_VIS |
-                                     U_TRANS_VIS | V_TRANS_VIS | W_TRANS_VIS | 
-                                     SCALE_VIS   | AXES_VIS;
-        params.setVisibleWidgets(visibleWidgets);
-        glyphVerts = new float[] {-1, -1, 0,
-                                   1, -1, 0,
-                                   1,  1, 0,
-                                  -1,  1, 0,
-                                   0,  0, 0,
-                                   0,  0, 1.5f};
-        glyphRects = new IndexedQuadArray(4, GeometryArray.COORDINATES, 4);
-        glyphRects.setCoordinateIndices(0, new int[] {0, 1, 2, 3});
-        glyphRects.setCapability(GeometryArray.ALLOW_COORDINATE_READ);
-        glyphRects.setCapability(GeometryArray.ALLOW_COORDINATE_WRITE);
-        glyphRects.setCoordinates(0, planeVerts);
-        surfShape.setAppearance(surfApp);
-        surfShape.addGeometry(glyphRects);
-        glyphGroup.addChild(surfShape);
+        lines = new IndexedLineArray(8,  GeometryArray.COORDINATES | GeometryArray.COLOR_3, 8);
+        lines.setCoordinateIndices(0, new int[] { 0, 1, 2, 3, 4, 5, 6, 7});
+        lines.setColorIndices(0, new int[]      { 2, 2, 2, 2, 1, 1, 1, 1});
+        lines.setCapability(GeometryArray.ALLOW_COORDINATE_READ);
+        lines.setCapability(GeometryArray.ALLOW_COORDINATE_WRITE);
+        lines.setCapability(GeometryArray.ALLOW_COLOR_READ);
+        lines.setCapability(GeometryArray.ALLOW_COLOR_WRITE);
+        lines.setCoordinates(0, glyphVerts);
+        lines.setColors(0, lineColors);
+        lineShape.addGeometry(lines);
+        glyphGroup.addChild(lineShape);
         currentColors = params.getCurrentColors();
         addChild(reper);
     }
@@ -129,20 +109,23 @@ public class PlaneGlyph extends Glyph
     {
         for (int i = 0; i < 3; i++) {
             float c = params.center[i];
-            float u = params.scale * params.u[i];
-            float v = params.scale * params.v[i];
-            if (useRadius) {
-                u = params.radius * params.u[i];
-                v = params.radius * params.v[i];
-            }
-            planeVerts[i]      = c - u - v;
-            planeVerts[3 + i]  = c + u - v;
-            planeVerts[6 + i]  = c + u + v;
-            planeVerts[9 + i]  = c - u + v;
+            float u0 = params.uRange[0] * params.u[i];
+            float u1 = params.uRange[1] * params.u[i];
+            float v0 = params.vRange[0] * params.v[i];
+            float v1 = params.vRange[1] * params.v[i];
+            planeVerts[i]      = c + u0 + v0;
+            planeVerts[3 + i]  = c + u1 + v0;
+            planeVerts[6 + i]  = c + u1 + v1;
+            planeVerts[9 + i]  = c + u0 + v1;
+            
+            glyphVerts[     i] = glyphVerts[12 + i] = c + u0 + v0;
+            glyphVerts[ 3 + i] = glyphVerts[18 + i] = c + u0 + v1;
+            glyphVerts[ 6 + i] = glyphVerts[15 + i] = c + u1 + v0;
+            glyphVerts[ 9 + i] = glyphVerts[21 + i] = c + u1 + v1;
         }
         glyphRects.setCoordinates(0, planeVerts);
-        float s = params.scale;
-        reper.update(params.center, .3f * s, .3f * s, .6f * s, 
-                     params.u, params.v, params.w);
+        lines.setCoordinates(0, glyphVerts);
+        float s = params.getScale();
+        reper.update(new float[]{.3f * s, .3f * s, s});
     }
 }

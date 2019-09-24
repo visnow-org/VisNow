@@ -36,8 +36,8 @@
  exception statement from your version. */
 package pl.edu.icm.visnow.geometries.objects.generics;
 
-import javax.media.j3d.Material;
-import javax.vecmath.Color3f;
+import org.jogamp.java3d.Material;
+import org.jogamp.vecmath.Color3f;
 
 /**
  *

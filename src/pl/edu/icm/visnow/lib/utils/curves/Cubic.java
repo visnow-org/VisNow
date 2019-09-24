@@ -1,6 +1,6 @@
 package pl.edu.icm.visnow.lib.utils.curves;
 
-import javax.vecmath.Point3d;
+import org.jogamp.vecmath.Point3d;
 
 /**
  * This class provides utilities to calculate cubic spline interpolation.

@@ -40,8 +40,8 @@
 
 package pl.edu.icm.visnow.geometries.interactiveGlyphs;
 
-import javax.media.j3d.GeometryArray;
-import javax.media.j3d.IndexedTriangleStripArray;
+import org.jogamp.java3d.GeometryArray;
+import org.jogamp.java3d.IndexedTriangleStripArray;
 import static pl.edu.icm.visnow.geometries.interactiveGlyphs.InteractiveGlyph.GlyphType.SPHERE;
 import static pl.edu.icm.visnow.geometries.interactiveGlyphs.InteractiveGlyphParams.*;
 
@@ -68,11 +68,12 @@ public class SphereGlyph extends Glyph
     public SphereGlyph(InteractiveGlyphParams params)
     {
         super(params);
-        reper = new Reper(params);
+        reper = new Reper3D(params);
         type = SPHERE;
         setName("sphere glyph");
-        visibleWidgets = U_ROT_VIS   | V_ROT_VIS   | W_ROT_VIS | RADIUS_VIS |
-                         U_TRANS_VIS | V_TRANS_VIS | W_TRANS_VIS | SCALE_VIS;
+        visibleWidgets = U_ROT_VIS   | V_ROT_VIS   | W_ROT_VIS |
+                         U_TRANS_VIS | V_TRANS_VIS | W_TRANS_VIS |  
+                         RADIUS_VIS  | VOLUME_VIS  | SCALE_VIS;
         params.setVisibleWidgets(visibleWidgets);
         params.setScaleSliderTitle("sphere radius (in % of field radius)");
         if (!templateCreated) {
@@ -170,6 +171,7 @@ public class SphereGlyph extends Glyph
         surf.setNormalIndices(0, pntsIndex);
         surfShape.setAppearance(surfApp);
         surfShape.addGeometry(surf);
+        transpAttr.setTransparency(.8f);
 
         glyphVerts = new float[12 * LOD * LOD];
         glyphGroup.addChild(surfShape);
@@ -180,7 +182,7 @@ public class SphereGlyph extends Glyph
     @Override
     public void update()
     {   
-        float s = .3f * params.scale;
+        float s = .3f * params.glyphDim;
         float r = params.radius;
         for (int i = 0; i < 3; i++) {
             float c = params.center[i];
@@ -188,8 +190,7 @@ public class SphereGlyph extends Glyph
                 glyphVerts[i + j] = r * templateVerts[i + j] + c;
         }
         surf.setCoordinates(0, glyphVerts);
-        reper.update(params.center, s, s, s, 
-                     params.u, params.v, params.w);
+        reper.update(new float[]{s, s, s});
     }
     
     public void print()

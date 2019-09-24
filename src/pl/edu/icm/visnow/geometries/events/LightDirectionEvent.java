@@ -40,7 +40,7 @@
 package pl.edu.icm.visnow.geometries.events;
 
 import java.util.EventObject;
-import javax.media.j3d.DirectionalLight;
+import org.jogamp.java3d.DirectionalLight;
 
 /**
  *

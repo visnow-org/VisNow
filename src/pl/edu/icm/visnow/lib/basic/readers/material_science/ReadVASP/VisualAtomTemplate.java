@@ -36,9 +36,9 @@
  exception statement from your version. */
 package pl.edu.icm.visnow.lib.basic.readers.material_science.ReadVASP;
 
-import com.sun.j3d.utils.geometry.*;
-import javax.media.j3d.*;
-import javax.vecmath.*;
+import org.jogamp.java3d.utils.geometry.*;
+import org.jogamp.java3d.*;
+import org.jogamp.vecmath.*;
 import java.awt.*;
 import pl.edu.icm.visnow.geometries.visualObjects.VisualObject;
 import pl.edu.icm.visnow.geometries.geometryTemplates.Glyph;
@@ -157,7 +157,7 @@ public class VisualAtomTemplate implements VisualObject
      * @return Value of property a.
      *
      */
-    public javax.media.j3d.Appearance getAppearance()
+    public org.jogamp.java3d.Appearance getAppearance()
     {
         return a;
     }

@@ -64,7 +64,8 @@ public class GUI extends javax.swing.JPanel
      */
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
-    private void initComponents() {
+    private void initComponents()
+    {
         java.awt.GridBagConstraints gridBagConstraints;
 
         jLabel1 = new javax.swing.JLabel();
@@ -74,8 +75,7 @@ public class GUI extends javax.swing.JPanel
         setBorder(javax.swing.BorderFactory.createEmptyBorder(4, 4, 4, 4));
         setLayout(new java.awt.GridBagLayout());
 
-        java.util.ResourceBundle bundle = java.util.ResourceBundle.getBundle("pl/edu/icm/visnow/lib/basic/mappers/ScaleCells/Bundle"); // NOI18N
-        jLabel1.setText(bundle.getString("GUI.jLabel1.text")); // NOI18N
+        jLabel1.setText("Scale cells:");
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
         gridBagConstraints.anchor = java.awt.GridBagConstraints.WEST;
@@ -84,11 +84,14 @@ public class GUI extends javax.swing.JPanel
         scaleSlider.setFieldType(pl.edu.icm.visnow.gui.components.NumericTextField.FieldType.FLOAT);
         scaleSlider.setGlobalMax(1);
         scaleSlider.setGlobalMin(0);
-        scaleSlider.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener() {
-            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt) {
+        scaleSlider.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener()
+        {
+            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            {
                 scaleSliderUserChangeAction(evt);
             }
-            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt) {
+            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            {
             }
         });
         gridBagConstraints = new java.awt.GridBagConstraints();

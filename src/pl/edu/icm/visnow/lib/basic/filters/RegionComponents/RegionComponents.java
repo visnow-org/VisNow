@@ -43,6 +43,8 @@ package pl.edu.icm.visnow.lib.basic.filters.RegionComponents;
 import java.util.Arrays;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
+import pl.edu.icm.jlargearrays.ByteLargeArray;
+import pl.edu.icm.jlargearrays.IntLargeArray;
 import pl.edu.icm.jscic.RegularField;
 import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.jscic.utils.RegularFieldNeighbors;
@@ -71,8 +73,8 @@ public class RegionComponents extends OutFieldVisualizationModule
     private int[] xDims = null;
     private int xSize = 1;
     private int[] out = null;   // result array (-1 when out of region, otherwise the component number)
-    private int[] xOut = null;                      // temporary result array with margins of the width 1
-    private boolean[] region = null;            // true if inside region (extended with margins of the width 1)
+    private IntLargeArray xOut = null;             // temporary result array with margins of the width 1
+    private ByteLargeArray region = null;            // true if inside region (extended with margins of the width 1)
     private int[] neighbors;
     private int[][] counts = null;
     private float[][] elongations = null;
@@ -102,7 +104,7 @@ public class RegionComponents extends OutFieldVisualizationModule
         ui.addComputeGUI(computeUI);
         setPanel(ui);
     }
-
+     
     public void update()
     {
         if (inField == null || params == null)
@@ -114,7 +116,6 @@ public class RegionComponents extends OutFieldVisualizationModule
                 params.getComponentRange().getPhysicalLow()+ ":" +
                 params.getComponentRange().getPhysicalUp());
         
-        Arrays.fill(xOut, -1);
         counts = new int[1][CHUNK];
         elongations = new float[1][CHUNK];
 
@@ -122,46 +123,52 @@ public class RegionComponents extends OutFieldVisualizationModule
                                                 inField.getDims(), 
                                                 params.getComponentRange().getLow(), 
                                                 params.getComponentRange().getUp());
-
+        
         if (inField.hasMask())
-            FloodFill.maskRegion(inField.getCurrentMask(), dims, region);
+            FloodFill.maskRegion(inField.getCurrentMask(), dims, region, 1);
+
+//    public static void fill(int fillVal, ByteLargeArray region, long[] start, int startShift, 
+//                            int[] dims, int[] neighbors, LargeArray out, 
+//                            int[][] counts, float[][] elongations)
+//    {
 
         int regionCount = 0;
-        
+        for (long i = 0; i < xOut.length(); i++)
+            xOut.setInt(i, -1);
         switch (dims.length) {
-            case 3:
-                for (int i = 0; i < dims[2]; i++) {
-                    setProgress((float)i / dims[2]);
-                    for (int j = 0; j < dims[1]; j++)
-                        for (int k = 0,
-                                m = ((i + 1) * xDims[1] + j + 1) * xDims[0] + 1;
-                                k < dims[0]; k++, m++)
-                            if (region[m] && xOut[m] < 0) {
-                                FloodFill.fill(regionCount, region, new int[]{m}, false, dims, neighbors, xOut, counts, elongations);
-                                regionCount += 1;
-                            }
-                }
-                break;
-            case 2:
+        case 3:
+            for (int i = 0; i < dims[2]; i++) {
+                setProgress((float)i / dims[2]);
                 for (int j = 0; j < dims[1]; j++)
                     for (int k = 0,
-                            m = (j + 1) * xDims[0] + 1;
+                            m = ((i + 1) * xDims[1] + j + 1) * xDims[0] + 1;
                             k < dims[0]; k++, m++)
-                        if (region[m] && xOut[m] < 0) {
-                            FloodFill.fill(regionCount, region, new int[]{m}, false, dims, neighbors, xOut, counts, elongations);
+                        if (region.getByte(m) > 0 && xOut.getInt(m)< 0) {
+                            FloodFill.fill(regionCount, region, new long[]{m}, 0, dims, neighbors, xOut, counts, elongations);
                             regionCount += 1;
                         }
-                break;
-            case 1:
-                for (int k = 0; k < dims[0]; k++)
-                    if (region[k + 1] && xOut[k + 1] < 0) {
-                        FloodFill.fill(regionCount, region, new int[]{k + 1}, false, dims, neighbors, xOut, counts, elongations);
+            }
+            break;
+        case 2:
+            for (int j = 0; j < dims[1]; j++)
+                for (int k = 0,
+                        m = (j + 1) * xDims[0] + 1;
+                        k < dims[0]; k++, m++)
+                    if (region.getByte(m) > 0 && xOut.getInt(m)< 0) {
+                            FloodFill.fill(regionCount, region, new long[]{m}, 0, dims, neighbors, xOut, counts, elongations);
                         regionCount += 1;
                     }
-                break;
+            break;
+        case 1:
+            for (int k = 0; k < dims[0]; k++)
+                if (region.getByte(k) > 0 && xOut.getInt(k)< 0) {
+                            FloodFill.fill(regionCount, region, new long[]{k}, 0, dims, neighbors, xOut, counts, elongations);
+                    regionCount += 1;
+                }
+            break;
         }
         
-        out = FloodFill.restoreResultDimensions(dims, xOut);
+        out = FloodFill.restoreResultDimensions(xOut, dims, 1).getIntData();
         
         float[] el = new float[out.length];
         float[] elTable = elongations[0];
@@ -263,7 +270,7 @@ public class RegionComponents extends OutFieldVisualizationModule
                         neighbors = RegularFieldNeighbors.neighbors(xDims)[0];
                 }
                 out = new int[(int) inField.getNNodes()];   // result array (-1 when out of region, otherwise the component number)
-                xOut = new int[xSize];                      // temporary result array with margins of the width 1
+                xOut = new IntLargeArray(xSize);
             }
             return;
         }

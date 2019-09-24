@@ -42,10 +42,7 @@ package pl.edu.icm.visnow.lib.basic.mappers.Isovolume;
 import javax.swing.JPanel;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
-import pl.edu.icm.jscic.Field;
-import pl.edu.icm.jscic.dataarrays.DataArray;
-import pl.edu.icm.visnow.gui.events.BooleanChangeListener;
-import pl.edu.icm.visnow.gui.events.BooleanEvent;
+import pl.edu.icm.visnow.gui.widgets.RunButton;
 
 /**
  *
@@ -54,11 +51,7 @@ import pl.edu.icm.visnow.gui.events.BooleanEvent;
 public class GUI extends JPanel
 {
 
-    private Field inField = null;
-    private Params params = new Params();
-    private float vMin = 0, vMax = 255;
-    private float physMin = 0, physMax = 255;
-    private boolean syncing = false;
+    private Params params;
 
     /**
      * Creates new form IsosurfaceUI
@@ -66,27 +59,6 @@ public class GUI extends JPanel
     public GUI()
     {
         initComponents();
-        isoComponentSelector.setScalarComponentsOnly(true);
-        isoComponentSelector.setTitle("threshold component");
-        isoComponentSelector.addChangeListener(new ChangeListener()
-        {
-            @Override
-            public void stateChanged(ChangeEvent evt)
-            {
-                if (syncing)
-                    return;
-                syncing = true;
-                boolean oldActive = params.isActive();
-                params.setActive(false);
-                int k = isoComponentSelector.getComponent();
-                params.setIsoComponent(k);
-                if (k != -1)
-                    setComponent(k);
-                params.setActive(oldActive);
-                syncing = false;
-            }
-        });
-
     }
 
     /**
@@ -100,44 +72,19 @@ public class GUI extends JPanel
         java.awt.GridBagConstraints gridBagConstraints;
 
         buttonGroup1 = new javax.swing.ButtonGroup();
-        isoComponentSelector = new pl.edu.icm.visnow.lib.gui.DataComponentSelector();
-        thresholdSlider = new pl.edu.icm.visnow.gui.widgets.FloatSlider();
         jPanel3 = new javax.swing.JPanel();
         belowButton = new javax.swing.JRadioButton();
         aboveButton = new javax.swing.JRadioButton();
+        thresholdUI = new pl.edu.icm.visnow.lib.gui.ComponentBasedUI.value.ComponentValueUI();
+        runButton1 = new pl.edu.icm.visnow.gui.widgets.RunButton();
         filler1 = new javax.swing.Box.Filler(new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 32767));
 
         setLayout(new java.awt.GridBagLayout());
 
-        isoComponentSelector.addChangeListener(new javax.swing.event.ChangeListener() {
-            public void stateChanged(javax.swing.event.ChangeEvent evt) {
-                isoComponentSelectorStateChanged(evt);
-            }
-        });
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
-        gridBagConstraints.weightx = 1.0;
-        add(isoComponentSelector, gridBagConstraints);
-
-        thresholdSlider.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "threshold", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Dialog", 0, 10))); // NOI18N
-        thresholdSlider.addChangeListener(new javax.swing.event.ChangeListener() {
-            public void stateChanged(javax.swing.event.ChangeEvent evt) {
-                thresholdSliderStateChanged(evt);
-            }
-        });
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
-        gridBagConstraints.weightx = 1.0;
-        add(thresholdSlider, gridBagConstraints);
-
         jPanel3.setLayout(new java.awt.GridLayout(1, 0));
 
         buttonGroup1.add(belowButton);
-        belowButton.setFont(new java.awt.Font("Dialog", 0, 12)); // NOI18N
-        java.util.ResourceBundle bundle = java.util.ResourceBundle.getBundle("pl/edu/icm/visnow/lib/basic/mappers/PlanarSlice/Bundle"); // NOI18N
-        belowButton.setText(bundle.getString("GUI.belowButton.text")); // NOI18N
+        belowButton.setText("below"); // NOI18N
         belowButton.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 belowButtonActionPerformed(evt);
@@ -146,9 +93,8 @@ public class GUI extends JPanel
         jPanel3.add(belowButton);
 
         buttonGroup1.add(aboveButton);
-        aboveButton.setFont(new java.awt.Font("Dialog", 0, 12)); // NOI18N
         aboveButton.setSelected(true);
-        aboveButton.setText(bundle.getString("GUI.aboveButton.text")); // NOI18N
+        aboveButton.setText("above"); // NOI18N
         aboveButton.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 aboveButtonActionPerformed(evt);
@@ -158,39 +104,53 @@ public class GUI extends JPanel
 
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridwidth = 2;
+        gridBagConstraints.gridy = 0;
         gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
         gridBagConstraints.weightx = 1.0;
         add(jPanel3, gridBagConstraints);
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 1;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        add(thresholdUI, gridBagConstraints);
+
+        runButton1.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener() {
+            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt) {
+            }
+            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt) {
+                runButton1UserChangeAction(evt);
+            }
+        });
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 2;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        gridBagConstraints.ipadx = 1;
+        gridBagConstraints.anchor = java.awt.GridBagConstraints.EAST;
+        add(runButton1, gridBagConstraints);
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 3;
         gridBagConstraints.weighty = 1.0;
         add(filler1, gridBagConstraints);
     }// </editor-fold>//GEN-END:initComponents
 
-    private void isoComponentSelectorStateChanged(javax.swing.event.ChangeEvent evt)//GEN-FIRST:event_isoComponentSelectorStateChanged
-    {//GEN-HEADEREND:event_isoComponentSelectorStateChanged
-        params.setActive(false);
-        params.setIsoComponent(isoComponentSelector.getComponent());
-        setComponent(isoComponentSelector.getComponent());
-        params.setActive(true);
-    }//GEN-LAST:event_isoComponentSelectorStateChanged
-
-    private void thresholdSliderStateChanged(javax.swing.event.ChangeEvent evt)//GEN-FIRST:event_thresholdSliderStateChanged
-    {//GEN-HEADEREND:event_thresholdSliderStateChanged
-        if (!thresholdSlider.isAdjusting())
-            params.setThreshold(thresholdSlider.getVal());
-    }//GEN-LAST:event_thresholdSliderStateChanged
-
     private void belowButtonActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_belowButtonActionPerformed
     {//GEN-HEADEREND:event_belowButtonActionPerformed
         setPosition();
+        runButton1.setPendingIfNoAuto();
     }//GEN-LAST:event_belowButtonActionPerformed
 
     private void aboveButtonActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_aboveButtonActionPerformed
     {//GEN-HEADEREND:event_aboveButtonActionPerformed
         setPosition();
+        runButton1.setPendingIfNoAuto();
     }//GEN-LAST:event_aboveButtonActionPerformed
+
+    private void runButton1UserChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_runButton1UserChangeAction
+    {//GEN-HEADEREND:event_runButton1UserChangeAction
+        params.setRunState(RunButton.RunState.RUN_ONCE);
+    }//GEN-LAST:event_runButton1UserChangeAction
 
     private void setPosition()
     {
@@ -200,40 +160,17 @@ public class GUI extends JPanel
             params.setType(1);
     }
 
-    /**
-     * Setter for property inField.
-     * <p>
-     * @param inField New value of property inField.
-     */
-    public void setInField(Field inField)
-    {
-        params.setActive(false);
-        this.inField = inField;
-        isoComponentSelector.setDataSchema(inField.getSchema());
-        int k = -1;
-        for (int i = 0; i < inField.getNComponents(); i++)
-            if (inField.getComponent(i).isNumeric() && inField.getComponent(i).getVectorLength() == 1) {
-                k = i;
-                break;
-            }
-        setComponent(k);
-        params.setActive(true);
-    }
-
-    private void setComponent(int k)
-    {
-        DataArray da = inField.getComponent(k);
-        vMin = (float)da.getPreferredMinValue();
-        vMax = (float)da.getPreferredMaxValue();
-        physMin = (float)da.getPreferredPhysMinValue();
-        physMax = (float)da.getPreferredPhysMaxValue();
-        thresholdSlider.setMinMax(vMin, vMax);
-        params.setIsoComponent(k);
-    }
-
     public void setParams(Params params)
     {
         this.params = params;
+        thresholdUI.setComponentValue(params.getThreshold());
+        params.getThreshold().addChangeListener(new ChangeListener()
+        {
+            @Override
+            public void stateChanged(ChangeEvent evt) {
+                runButton1.setPendingIfNoAuto();
+            }
+        });
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
@@ -241,10 +178,9 @@ public class GUI extends JPanel
     public javax.swing.JRadioButton belowButton;
     public javax.swing.ButtonGroup buttonGroup1;
     public javax.swing.Box.Filler filler1;
-    public pl.edu.icm.visnow.lib.gui.DataComponentSelector isoComponentSelector;
     public javax.swing.JPanel jPanel3;
-    public pl.edu.icm.visnow.gui.widgets.FloatSlider thresholdSlider;
-
+    public pl.edu.icm.visnow.gui.widgets.RunButton runButton1;
+    public pl.edu.icm.visnow.lib.gui.ComponentBasedUI.value.ComponentValueUI thresholdUI;
     // End of variables declaration//GEN-END:variables
 
 }

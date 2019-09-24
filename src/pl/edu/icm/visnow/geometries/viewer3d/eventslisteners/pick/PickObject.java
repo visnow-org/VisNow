@@ -38,22 +38,23 @@
 //</editor-fold>
 package pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.pick;
 
-import com.sun.j3d.utils.pickfast.PickCanvas;
+import java.awt.event.MouseEvent;
+import org.jogamp.java3d.utils.pickfast.PickCanvas;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.EventListener;
-import javax.media.j3d.BoundingSphere;
-import javax.media.j3d.BranchGroup;
-import javax.media.j3d.Canvas3D;
-import javax.media.j3d.GeometryArray;
-import javax.media.j3d.IndexedLineStripArray;
-import javax.media.j3d.Node;
-import javax.media.j3d.PickCylinderSegment;
-import javax.media.j3d.PickInfo;
-import javax.media.j3d.PickShape;
-import javax.media.j3d.Transform3D;
-import javax.vecmath.Point2d;
-import javax.vecmath.Point3d;
+import org.jogamp.java3d.BoundingSphere;
+import org.jogamp.java3d.BranchGroup;
+import org.jogamp.java3d.Canvas3D;
+import org.jogamp.java3d.GeometryArray;
+import org.jogamp.java3d.IndexedLineStripArray;
+import org.jogamp.java3d.Node;
+import org.jogamp.java3d.PickCylinderSegment;
+import org.jogamp.java3d.PickInfo;
+import org.jogamp.java3d.PickShape;
+import org.jogamp.java3d.Transform3D;
+import org.jogamp.vecmath.Point2d;
+import org.jogamp.vecmath.Point3d;
 import org.apache.log4j.Logger;
 import pl.edu.icm.visnow.application.application.Application;
 import pl.edu.icm.visnow.geometries.objects.GeometryObject;
@@ -160,7 +161,8 @@ public class PickObject implements PickTypeListener, PointerChangeListener
     //
     // === variables for selecting a module when clicking on geometry object in Viewer ===
     protected PickCanvas pickCanvas;
-    private Application application = null;
+    protected Application application = null;
+    protected MouseEvent evt = null;
 
     /**
      *
@@ -356,10 +358,11 @@ public class PickObject implements PickTypeListener, PointerChangeListener
         }
     };
 
-    public void consume2DSelectModule(int screenX, int screenY)
+    public void consume2DSelectModule(MouseEvent evt)
     {
-        pickCanvas.setShapeLocation(screenX, screenY);
-        handleSelectModule(screenX, screenY);
+        this.evt = evt;
+        pickCanvas.setShapeLocation(evt.getX(), evt.getY());
+        handleSelectModule(evt.getX(), evt.getY(), !evt.isShiftDown());
     }
 
     /**
@@ -367,7 +370,7 @@ public class PickObject implements PickTypeListener, PointerChangeListener
      * @param screenX screen location of pick
      * @param screenY screen location of pick
      */
-    protected void handleSelectModule(int screenX, int screenY)
+    protected void handleSelectModule(int screenX, int screenY, boolean moduleSelectMode)
     {
         PickInfo[] pickInfos = pickCanvas.pickAllSorted();
         if (pickInfos != null) {
@@ -389,7 +392,7 @@ public class PickObject implements PickTypeListener, PointerChangeListener
                             VisualizationModule.ModuleIdData vmId
                                 = (VisualizationModule.ModuleIdData) pickedNode.getUserData();
                             VisualizationModule vm = vmId.getModule();
-                            if (application != null)
+                            if (application != null && moduleSelectMode)
                                 application.getFrames().getGuiPanel().selectModule(vmId.getModuleId());
                             vm.processPickInfo(pickedCSName, pickInfo, screenX, screenY);
                             currentObj = vm.getOutObject();
@@ -440,9 +443,9 @@ public class PickObject implements PickTypeListener, PointerChangeListener
                 pickCanvas.setShape(pickShape, new Point3d(0, 0, 0));
             }
             break;
-
         }
-        handleSelectModule(-1, -1);
+        evt = null;
+        handleSelectModule(-1, -1, false);
     }
 
     protected int moduleMode = 2;
@@ -468,17 +471,14 @@ public class PickObject implements PickTypeListener, PointerChangeListener
     // ========== EMULATED 3D PICK - 3D pick using a 2D device (mouse) ================================
     /**
      *
-     * @param X X coord of the clicked point
-     * @param Y Y coord of the clicked point
-     * <p>
      * @return true if pick was consumed, false - otherwise
      */
-    public boolean consumeEmulated3DPick(int X, int Y)
+    public boolean consumeEmulated3DPick(MouseEvent evt)
     {
         if (!isActive())
             return false;
-
-        MyPoint3d[] pickedLine = computeLineCoords(X, Y);
+        this.evt = evt;
+        MyPoint3d[] pickedLine = computeLineCoords(evt.getX(), evt.getY());
         if (line == null) { // first phase of picking: drawing a line
             pickDone = true;
 
@@ -494,7 +494,6 @@ public class PickObject implements PickTypeListener, PointerChangeListener
             pickDone = true;
             objRotate.setTransform(pickTransform);
         }
-
         return true;
     }
 
@@ -581,7 +580,7 @@ public class PickObject implements PickTypeListener, PointerChangeListener
     protected void firePickChanged()
     {
         synchronized (pick3DListenerListLock) {
-            Pick3DEvent e = new Pick3DEvent(this, pickedPoint, sensorInLocalCoords);
+            Pick3DEvent e = new Pick3DEvent(this, pickedPoint, sensorInLocalCoords, evt);
             for (Pick3DListener listener : pick3DListenerList) {
                 listener.pick3DChanged(e);
             }

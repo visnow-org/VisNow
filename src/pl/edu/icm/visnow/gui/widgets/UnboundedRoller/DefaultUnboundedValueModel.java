@@ -67,6 +67,7 @@ public class DefaultUnboundedValueModel implements UnboundedValueModel, Serializ
 
     private float value = 0;
     private float sensitivity = 0.1f;
+    private float largeIncrement = 1;
     private boolean adjusting = false;
 
     /**
@@ -275,6 +276,16 @@ public class DefaultUnboundedValueModel implements UnboundedValueModel, Serializ
     public void setAdjusting(boolean b)
     {
         adjusting = b;
+    }
+
+    @Override
+    public float getLargeIncrement() {
+        return largeIncrement;
+    }
+
+    @Override
+    public void setLargeIncrement(float increment) {
+        largeIncrement = increment;
     }
 
 }

@@ -41,8 +41,10 @@
 package pl.edu.icm.visnow.lib.gui.FieldBasedUI.IndexSliceUI;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
+import pl.edu.icm.jscic.RegularFieldSchema;
 
 /**
  *
@@ -52,22 +54,99 @@ import javax.swing.event.ChangeListener;
  */
 public class IndexSliceParams 
 {
-    private float[] position = {0, 0, 0};
-    private int axis = 0;
-    private boolean oneAxis = false;
+    public static enum Type {UNDEFINED, POINT, LINE, PLANE, WHOLE};
+    
+    private final int[] dims =       {10, 10, 10};
+    private final float[] position = {0,   0, 0};
+    private final int[] low =        {0,   0, 0};
+    private final int[] up =         {10, 10, 10};
+    private final boolean[] fixed = {false, false, false}; 
+    private int nDims = 3;
+    private Type type = Type.WHOLE;
     private boolean active = false;
     private boolean adjusting = false;
     private boolean glyphVisible = true; 
-
-    /**
-     * Get the value of axis
-     *
-     * @return the value of axis
-     */
+    private IndexSliceGUI gui = null;
+    private boolean essentialChange = false;
     
-    public int getAxis()
+    public void setFieldSchema(RegularFieldSchema schema) 
     {
-        return axis;
+        long[] lDims = schema.getDims();
+        nDims = lDims.length;
+        for (int i = 0; i < lDims.length; i++) {
+            low[i] = 0;
+            up[i]  = dims[i] = (int)lDims[i];
+            position[i] = .5f * dims[i];
+        }
+        if (type == Type.PLANE && nDims <= 2) 
+            setType(Type.WHOLE);
+        if (gui != null) 
+            gui.updateFromParams();
+        essentialChange = true;
+    }
+
+    public boolean isEssentialChange() {
+        return essentialChange;
+    }
+
+    public void setEssentialChange(boolean essentialChange) {
+        this.essentialChange = essentialChange;
+    }
+
+    public int getnDims()
+    {
+        return nDims;
+    }
+
+    public int[] getDims()
+    {
+        return dims;
+    }
+
+    public Type getType()
+    {
+        return type;
+    }
+
+    public void setType(Type type, boolean silent)
+    {
+        if (type != this.type) {
+            switch (type) {
+            case POINT:
+                Arrays.fill(fixed, true);
+                break;
+            case WHOLE:
+                Arrays.fill(fixed, false);
+                break;
+            case LINE:
+                Arrays.fill(fixed, true);
+                fixed[nDims - 1] = false;
+                break;
+            case PLANE:
+                Arrays.fill(fixed, false);
+                fixed[nDims - 1] = true;
+                break;
+            }
+        }
+        this.type = type;
+        active = false;
+        if (gui != null) 
+            gui.updateFromParams();
+        active = true;
+        essentialChange = true;
+        if (!silent)
+            fireStateChanged();
+    }
+    
+    public void setType(Type type)
+    {
+        setType(type, true);
+        fireStateChanged();
+    }
+
+    public boolean[] getFixed()
+    {
+        return fixed;
     }
 
     /**
@@ -79,6 +158,25 @@ public class IndexSliceParams
     {
         return position;
     }
+    
+    public int getAxis()
+    {
+        switch (type) {
+        case LINE:
+            for (int i = 0; i < dims.length; i++)
+                if (!fixed[i])
+                    return i;
+            break;
+        case PLANE:
+            for (int i = 0; i < dims.length; i++)
+                if (fixed[i])
+                    return i;
+            break;
+        default:
+        }
+        return -1;
+    }
+    
     /**
      * Set the value of axis
      *
@@ -86,21 +184,38 @@ public class IndexSliceParams
      */
     public void setAxis(int axis)
     {
-        this.axis = axis;
+        if (axis < 0 || axis >= nDims)
+            return;
+        switch (type) {
+            case LINE:
+                Arrays.fill(fixed, true);
+                fixed[axis] = false;
+                break;
+            case PLANE:
+                Arrays.fill(fixed, false);
+                fixed[axis] = true;
+                break;
+            default:
+        }
+        essentialChange = true;
         glyphVisible = true; 
     }
-
+    
     /**
-     * Set the value of position
+     * Get the value of extents
      *
-     * @param position new value of position
+     * @return the value of extents
      */
-    public void setPosition(float[] position)
+    public int[] getLow()
     {
-        this.position = position;
-        glyphVisible = true; 
+        return low;
     }
 
+    public int[] getUp()
+    {
+        return up;
+    }
+    
     /**
      * Get the value of adjusting
      *
@@ -128,25 +243,24 @@ public class IndexSliceParams
 
     public void setGlyphVisible(boolean glyphVisible)
     {
-        this.glyphVisible = glyphVisible;
+        if (this.glyphVisible != glyphVisible)  {  
+            this.glyphVisible = glyphVisible;
+            fireStateChanged();
+        }
     }
 
     public void setActive(boolean active) {
         this.active = active;
     }
 
-    public boolean isOneAxis()
+    public void setGUI(IndexSliceGUI gui)
     {
-        return oneAxis;
+        this.gui = gui;
+        gui.updateFromParams();
     }
-
-    public void setOneAxis(boolean oneAxis)
-    {
-        this.oneAxis = oneAxis;
-    }
- 
     /**
-     * Utility field holding list of global ChangeListeners.
+     * Utility field holding list of global 
+        active = true;ChangeListeners.
      */
     protected transient ArrayList<ChangeListener> changeListenerList = new ArrayList<ChangeListener>();
 
@@ -188,6 +302,7 @@ public class IndexSliceParams
             for (int i = 0; i < changeListenerList.size(); i++) 
                 changeListenerList.get(i).stateChanged(e);
         }
+        essentialChange = false;
     }
 
 }

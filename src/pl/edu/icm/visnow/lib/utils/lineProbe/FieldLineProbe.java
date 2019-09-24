@@ -43,10 +43,9 @@ package pl.edu.icm.visnow.lib.utils.lineProbe;
 
 import java.util.ArrayList;
 import java.util.Collections;
-import org.bouncycastle.util.Arrays;
+import org.apache.commons.lang3.ArrayUtils;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
 import pl.edu.icm.jlargearrays.LogicLargeArray;
-import pl.edu.icm.jlargearrays.ObjectLargeArray;
 import pl.edu.icm.jscic.CellArray;
 import pl.edu.icm.jscic.CellSet;
 import pl.edu.icm.jscic.Field;
@@ -284,7 +283,7 @@ public class FieldLineProbe
     public void processCell(int[] cell, CellType cellType)
     {
         if (cellType.isSimplex()) {
-            int[] simplex = Arrays.clone(cell);
+            int[] simplex = ArrayUtils.clone(cell);
             processSimplex(simplex);
         }
         else {

@@ -39,9 +39,9 @@
 
 package pl.edu.icm.visnow.geometries.objects.generics;
 
-import javax.media.j3d.BranchGroup;
-import javax.media.j3d.Node;
-import javax.media.j3d.TransparencyAttributes;
+import org.jogamp.java3d.BranchGroup;
+import org.jogamp.java3d.Node;
+import org.jogamp.java3d.TransparencyAttributes;
 import pl.edu.icm.visnow.geometries.viewer3d.Display3DPanel;
 
 /**
@@ -147,9 +147,9 @@ public class OpenBranchGroup extends BranchGroup implements Debuggable
             myViewer.setPostRenderSilent(false);
         }
 
-        if (postparent instanceof OpenBranchGroup) {
+        if (postparent instanceof OpenBranchGroup && this.getParent() == null) {
             ((OpenBranchGroup) postparent).addChild(this);
-        } else if (postparent instanceof OpenTransformGroup) {
+        } else if (postparent instanceof OpenTransformGroup && this.getParent() == null) {
             ((OpenTransformGroup) postparent).addChild(this);
         }
         this.postparent = null;

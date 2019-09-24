@@ -47,18 +47,18 @@ import java.util.Collections;
 import java.util.SortedSet;
 import java.util.TreeSet;
 import java.util.Vector;
-import javax.media.j3d.CapabilityNotSetException;
-import javax.media.j3d.Group;
-import javax.media.j3d.J3DGraphics2D;
-import javax.media.j3d.MultipleParentException;
-import javax.media.j3d.Node;
-import javax.media.j3d.Texture2D;
-import javax.media.j3d.TextureAttributes;
-import javax.media.j3d.Transform3D;
+import org.jogamp.java3d.CapabilityNotSetException;
+import org.jogamp.java3d.Group;
+import org.jogamp.java3d.J3DGraphics2D;
+import org.jogamp.java3d.MultipleParentException;
+import org.jogamp.java3d.Node;
+import org.jogamp.java3d.Texture2D;
+import org.jogamp.java3d.TextureAttributes;
+import org.jogamp.java3d.Transform3D;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
-import javax.vecmath.Color3f;
-import javax.vecmath.Point3f;
+import org.jogamp.vecmath.Color3f;
+import org.jogamp.vecmath.Point3f;
 import pl.edu.icm.visnow.geometries.events.ColorEvent;
 import pl.edu.icm.visnow.geometries.events.ColorListener;
 import pl.edu.icm.visnow.geometries.events.LightDirectionListener;
@@ -769,7 +769,7 @@ public class GeometryObject implements GeometryParent, Comparable
         this.creator = creator;
     }
 
-    public void addGeometry2D(Geometry2D g)
+    public final void addGeometry2D(Geometry2D g)
     {
         geometries2D.add(g);
     }

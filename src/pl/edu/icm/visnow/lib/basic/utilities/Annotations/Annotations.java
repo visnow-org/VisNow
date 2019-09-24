@@ -38,27 +38,25 @@
 //</editor-fold>
 package pl.edu.icm.visnow.lib.basic.utilities.Annotations;
 
-import java.awt.Component;
-import java.awt.event.ComponentAdapter;
-import java.awt.event.ComponentEvent;
-import java.lang.reflect.InvocationTargetException;
-import java.util.ArrayList;
-import java.util.logging.Level;
-import javax.swing.SwingUtilities;
+import javax.swing.event.ChangeEvent;
+import javax.swing.event.ChangeListener;
 import org.apache.log4j.Logger;
+import pl.edu.icm.jlargearrays.FloatLargeArray;
+import pl.edu.icm.jscic.CellArray;
+import pl.edu.icm.jscic.CellSet;
+import pl.edu.icm.jscic.IrregularField;
+import pl.edu.icm.jscic.cells.CellType;
+import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.visnow.engine.core.InputEgg;
-import pl.edu.icm.visnow.engine.core.LinkFace;
 import pl.edu.icm.visnow.engine.core.OutputEgg;
-import pl.edu.icm.visnow.engine.core.Parameter;
 import pl.edu.icm.visnow.engine.core.ParameterChangeListener;
-import pl.edu.icm.visnow.engine.core.Parameters;
-import pl.edu.icm.visnow.geometries.parameters.FontParamsShared;
+import pl.edu.icm.visnow.geometries.parameters.FontParams;
 import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.pick.Pick3DEvent;
 import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.pick.Pick3DListener;
 import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.pick.PickType;
-import static pl.edu.icm.visnow.lib.basic.utilities.Annotations.AnnotationsShared.*;
 import pl.edu.icm.visnow.lib.templates.visualization.modules.VisualizationModule;
 import pl.edu.icm.visnow.lib.types.VNGeometryObject;
+import pl.edu.icm.visnow.lib.types.VNIrregularField;
 import pl.edu.icm.visnow.lib.utils.SwingInstancer;
 
 /**
@@ -74,19 +72,45 @@ public class Annotations extends VisualizationModule
      */
     public static InputEgg[] inputEggs = null;
     public static OutputEgg[] outputEggs = null;
+    private Params params = new Params();
+    private FontParams fontParams = new FontParams();
     private GUI ui = null;
-    private AnnotationsObject glyphObj = new AnnotationsObject();
-
+    private AnnotationsObject glyphObj = new AnnotationsObject(params, fontParams);
+    protected Pick3DListener pick3DListener = new Pick3DListener(PickType.POINT)
+    {
+        @Override
+        public void handlePick3D(Pick3DEvent e)
+        {
+            if (params.isActivated() && e.getEvt().isShiftDown()) {
+                float[] x = e.getPoint(); // x will always be not-null
+                params.add(x, new String[] {String.format("[%.3f%n %.3f%n %.3f]", x[0], x[1], x[2])});
+                ui.updateGUI();
+                glyphObj.update(); 
+            }
+        }
+    };
+    
     public Annotations()
     {
-        parameters.addParameterChangelistener(new ParameterChangeListener() {
-
+        params.addParameterChangelistener(new ParameterChangeListener() {
             @Override
             public void parameterChanged(String name) {
-                startAction();
+                glyphObj.update(); 
+                if (params.isOutput()) {
+                    startAction();
+                    params.clearOutput();
+                }
+                    
             }
         });
-
+        fontParams.setDecoration(FontParams.Decoration.NONE);
+        fontParams.setPosition(FontParams.Position.N);
+        fontParams.addChangeListener(new ChangeListener() {
+            @Override
+            public void stateChanged(ChangeEvent e) {
+                glyphObj.update(); 
+            }
+        });
         SwingInstancer.swingRunAndWait(new Runnable()
         {
             @Override
@@ -94,7 +118,8 @@ public class Annotations extends VisualizationModule
             {
                 ui = new GUI();
                 setPanel(ui);
-                ui.setParameters(parameters);
+                ui.setParams(params);
+                ui.setFontParams(fontParams);
             }
         });
     }
@@ -110,73 +135,40 @@ public class Annotations extends VisualizationModule
     }
     
     @Override
-    protected Parameter[] createDefaultParameters()
-    {      
-        ArrayList<Parameter> p = new ArrayList<>();
-        p.add(new Parameter<>(IS_ACTIVE, true));
-        p.add(new Parameter<>(COORDS, new float[0]));
-        p.add(new Parameter<>(TEXTS, new String[0]));
-        p.addAll(FontParamsShared.createDefaultParametersAsList());
-        
-        return p.toArray(new Parameter[p.size()]);
-    }
-    
-    @Override
-    protected void notifySwingGUIs(pl.edu.icm.visnow.engine.core.ParameterProxy clonedParameterProxy, boolean resetFully, boolean setRunButtonPending)
-    {
-        ui.updateGUI(clonedParameterProxy);
-    }
-            
-    @Override
     public void onActive()
     {
-        LOGGER.debug(isFromVNA());
-        Parameters p = parameters.getReadOnlyClone();
-        notifyGUIs(p, isFromVNA(), false);
-        // (sometimes viewer does not exist when network is loaded)!!! To do - networ flow change. 
-
-        glyphObj.update(p); 
+        glyphObj.update(); 
+        float[] coords = glyphObj.getTextCoords();
+        if (coords == null || coords.length < 3)
+            return;
+        String[][] texts = glyphObj.getTexts();
+        int n = coords.length / 3;
+        IrregularField outField = new IrregularField(n);
+        int[] ind = new int[n];
+        for (int i = 0; i < ind.length; i++)
+            ind[i] = i;
+        CellArray pts = new CellArray(CellType.POINT, ind, null, null);
+        CellSet cs = new CellSet("pts");
+        cs.addCells(pts);
+        outField.addCellSet(cs);
+        outField.setCurrentCoords(new FloatLargeArray(coords));
+        String[] outTexts = new String[n];
+        for (int i = 0; i < texts.length; i++) {
+            StringBuilder str = new StringBuilder();
+            for (int j = 0; j < texts[i].length; j++) {
+                if (j > 0)
+                    str.append(";");
+                str.append(texts[i][j].replaceAll("\n", "_;_"));
+            }
+            outTexts[i] = str.toString();
+        }
+        outField.addComponent(DataArray.create(outTexts, 1, "texts"));
+        setOutputValue("annotationsField", new VNIrregularField(outField));
     } 
-    
 
     @Override
     public Pick3DListener getPick3DListener() {
         return pick3DListener;
     }
-    
-    private void addPoint(float[] p)
-    {
-        float[] oldCoords = parameters.get(COORDS);
-        String[] oldTexts = parameters.get(TEXTS);
-        String[] texts = new String[oldTexts.length + 1];
-        float[] coords = new float[oldCoords.length + 3];
-        System.arraycopy(oldTexts, 0, texts, 1, oldTexts.length);
-        System.arraycopy(oldCoords, 0, coords, 3, oldCoords.length);
-        texts[0] = String.format("[%.3f, %.3f, %.3f]", p[0], p[1], p[2]);
-        System.arraycopy(p, 0, coords, 0, 3);
-        parameters.set(TEXTS, texts, COORDS, coords);
-    }
-    
-    /**
-     * Pick3DListener
-     * <p/>
-     * No getter is required if
-     * <code>parameters</code> store an object of class
-     * <code>Params</code> and that object stores this Pick3DListener and overrides
-     * <code>getPick3DListener()</code> method.
-     */
-    protected Pick3DListener pick3DListener = new Pick3DListener(PickType.POINT)
-    {
-        @Override
-        public void handlePick3D(Pick3DEvent e)
-        {
-            float[] x;
-            x = e.getPoint(); // x will always be not-null
-            if (!parameters.get(IS_ACTIVE))
-                return;
-            
-            addPoint(x);
-        }
-    };
 
 }

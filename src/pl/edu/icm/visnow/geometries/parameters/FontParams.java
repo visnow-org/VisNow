@@ -43,7 +43,7 @@ import java.awt.Font;
 import java.util.ArrayList;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
-import javax.vecmath.Color3f;
+import org.jogamp.vecmath.Color3f;
 import pl.edu.icm.visnow.geometries.utils.transform.LocalToWindow;
 import static org.apache.commons.math3.util.FastMath.*;
 import static pl.edu.icm.visnow.geometries.parameters.FontParams.Decoration.*;
@@ -84,7 +84,6 @@ public class FontParams
             this.xEdgeShift = xEdgeShift;
             this.yEdgeShift = yEdgeShift;
         }
-
 
         public int getxShift() {
             return xShift;
@@ -153,15 +152,18 @@ public class FontParams
     private float colorCorrection = 1;
     
     private Position position = RADIAL;
-    private Decoration decoration = FRAME;
+    private Decoration decoration = NONE;
     private float opacity = .5f;
-    private float shift = 1f;
+    private float shift = .5f;
     private Color bgColor = Color.BLACK;
 
-    public FontParams() {
+    public FontParams() 
+    {
+        
     }
     
-    public FontParams(boolean threeDimensional, float size, float precision, String fontName, int fontType, Color color) {
+    public FontParams(boolean threeDimensional, float size, float precision, String fontName, int fontType, Color color) 
+    {
         this.threeDimensional = threeDimensional;
         this.size = size;
         this.precision = precision;
@@ -170,10 +172,20 @@ public class FontParams
         this.color = color;
     }
 
+    public FontParams clone()
+    {
+        FontParams clone = new FontParams(threeDimensional, size, precision, fontName, fontType, color);
+        clone.setPosition(position);
+        clone.setDecoration(decoration);
+        clone.setOpacity(opacity);
+        clone.setBgColor(bgColor);
+        clone.setShift(shift);
+        return clone;
+    }
     
     public void createFontMetrics(LocalToWindow localToWindow, int w, int h)
     {
-        fontSize = max(12, (int) (h * size));
+        fontSize = max(7, (int) (h * size));
         float z = localToWindow.transformPt(new double[]{0, 0, 0}, new int[2]);
         float[] xl = localToWindow.reverseTransformPt(w / 2, (h - fontSize) / 2, z);
         float[] xu = localToWindow.reverseTransformPt(w / 2, (h + fontSize) / 2, z);

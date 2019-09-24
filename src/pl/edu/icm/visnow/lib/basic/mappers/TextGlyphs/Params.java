@@ -53,16 +53,18 @@ import pl.edu.icm.visnow.lib.gui.FieldBasedUI.DownsizeUI.DownsizeParams;
 public class Params extends Parameters
 {
 
+    public static final int THRESHOLD_CHANGED = 3;
     public static final int COUNT_CHANGED = 3;
     public static final int GLYPHS_CHANGED = 2;
     public static final int COORDS_CHANGED = 1;
     protected int change = 0;
-    protected ComponentSubrange threshold = new ComponentSubrange(true, false, false, true, true, true);
+    protected ComponentSubrange validComponentRange = new ComponentSubrange(true, false, false, true, true, true);
     protected FontParams fontParams = new FontParams();
     protected DownsizeParams downsizeParams = new DownsizeParams(1, 2000, 50, false);
     protected static ParameterEgg[] eggs = new ParameterEgg[]{
         new ParameterEgg<String>("component", ParameterType.dependent, ""),
         new ParameterEgg<Float>("scale", ParameterType.dependent, .02f),
+        new ParameterEgg<Boolean>("insideRange", ParameterType.dependent, true),
         new ParameterEgg<String>("format", ParameterType.dependent, "%4.1f"),
         new ParameterEgg<int[]>("lowCrop", ParameterType.dependent, null),
         new ParameterEgg<int[]>("upCrop", ParameterType.dependent, null),};
@@ -72,13 +74,13 @@ public class Params extends Parameters
         super(eggs);
         setValue("lowCrop", new int[]{0, 0, 0});
         setValue("upCrop",  new int[]{1, 1, 1});
-        threshold.addChangeListener(new ChangeListener()
+        validComponentRange.addChangeListener(new ChangeListener()
         {
             @Override
             public void stateChanged(ChangeEvent e)
             {
-                if (!threshold.isAdjusting()) {
-                    change = COUNT_CHANGED;
+                if (!validComponentRange.isAdjusting()) {
+                    change = THRESHOLD_CHANGED;
                     fireStateChanged();
                 }
             }
@@ -117,9 +119,9 @@ public class Params extends Parameters
         fireStateChanged();
     }
 
-    public ComponentSubrange getThreshold()
+    public ComponentSubrange getValidComponentRange()
     {
-        return threshold;
+        return validComponentRange;
     }
 
     public String getFormat()
@@ -144,6 +146,18 @@ public class Params extends Parameters
         this.change = change;
     }
 
+    public boolean isInsideRange()
+    {
+        return (Boolean)getValue("insideRange");
+    }
+
+    public void setInsideRange(boolean inside)
+    {
+        setValue("insideRange", inside);
+        change = max(change, COUNT_CHANGED);
+        fireStateChanged();
+    }
+    
     @Override
     public void fireStateChanged()
     {
@@ -164,7 +178,12 @@ public class Params extends Parameters
     {
         return fontParams;
     }
-
+    
+    public long getPreferredSize()
+    {
+        return downsizeParams.getPreferredSize();
+    }
+    
     public int[] getLowCrop()
     {
         return (int[]) getValue("lowCrop");

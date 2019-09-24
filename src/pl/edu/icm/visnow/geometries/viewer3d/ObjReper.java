@@ -38,10 +38,10 @@
 //</editor-fold>
 package pl.edu.icm.visnow.geometries.viewer3d;
 
-import com.sun.j3d.utils.behaviors.mouse.MouseBehaviorCallback;
-import javax.media.j3d.Transform3D;
-import javax.vecmath.Vector3d;
-import javax.vecmath.Vector3f;
+import org.jogamp.java3d.utils.behaviors.mouse.MouseBehaviorCallback;
+import org.jogamp.java3d.Transform3D;
+import org.jogamp.vecmath.Vector3d;
+import org.jogamp.vecmath.Vector3f;
 import pl.edu.icm.visnow.geometries.objects.generics.OpenTransformGroup;
 
 /**

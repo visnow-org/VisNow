@@ -42,7 +42,7 @@ package pl.edu.icm.visnow.geometries.textUtils;
 import java.awt.Color;
 import java.awt.Font;
 import java.awt.FontMetrics;
-import javax.media.j3d.J3DGraphics2D;
+import org.jogamp.java3d.J3DGraphics2D;
 import pl.edu.icm.visnow.geometries.parameters.FontParams;
 import pl.edu.icm.visnow.geometries.utils.transform.LocalToWindow;
 import pl.edu.icm.visnow.lib.utils.sort.IndirectComparator;
@@ -55,12 +55,16 @@ public class Texts2D
 {
 
     protected int[] indices;
-    protected CXYZString[] glyphs = null;
+    protected CXYZString[] glyphs  = null;
     protected FontParams fontParams;
     protected float relativeHeight = .01f;
+    protected String[][] texts     = null;
+    protected float[] textCoords   = null;
 
     public Texts2D(float[] textCoords, String[][] texts, FontParams fontParams)
     {
+        this.textCoords = textCoords;
+        this.texts      = texts;
         this.fontParams = fontParams;
         int nGlyphs = texts.length;
         Color textColor2d = fontParams.getColor();
@@ -98,7 +102,7 @@ public class Texts2D
         indirectSort(indices, cmp, true);
     } 
     
-    public void draw(J3DGraphics2D vGraphics, LocalToWindow ltw, int width, int height)
+    public void draw(J3DGraphics2D vGraphics, LocalToWindow ltw, int width, int height, Color color)
     {
         if (glyphs == null || glyphs.length < 1)
             return;
@@ -109,8 +113,22 @@ public class Texts2D
         FontMetrics fm = vGraphics.getFontMetrics();
         for (int i = 0; i < indices.length; i++) {
             int k = indices[i];
-            glyphs[k].draw(vGraphics, fontParams, fm, width, height);
+            glyphs[k].draw(vGraphics, fontParams, fm, width, height, color);
         }
         vGraphics.setFont(f);
     }
+    
+    public void draw(J3DGraphics2D vGraphics, LocalToWindow ltw, int width, int height)
+    {
+        draw(vGraphics, ltw, width, height, null);
+    }
+
+    public String[][] getTexts() {
+        return texts;
+    }
+
+    public float[] getTextCoords() {
+        return textCoords;
+    }
+    
 }

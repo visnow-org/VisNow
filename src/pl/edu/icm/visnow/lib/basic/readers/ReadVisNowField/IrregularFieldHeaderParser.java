@@ -89,8 +89,8 @@ public class IrregularFieldHeaderParser extends HeaderParser
     {
         CellSet cellSet = null;
         Vector<String[]> res = new Vector<>();
-        int result = processLine(line, new String[]{"cell"}, new String[]{"file"}, res);
-        if (result != ACCEPTED)
+        ParseResult result = processLine(line, new String[]{"cell"}, new String[]{"file"}, res);
+        if (result != ParseResult.ACCEPTED)
             return null;
         String name = res.get(0)[1];
         cellSet = new CellSet(name);
@@ -177,7 +177,7 @@ public class IrregularFieldHeaderParser extends HeaderParser
         String name = "";
         try {
             line = nextLine();
-            int result = processLine(line, new String[]{"field", "name"},
+            ParseResult result = processLine(line, new String[]{"field", "name"},
                                      new String[]{"c", "file"}, res);
             switch (result) {
                 case ACCEPTED:
@@ -236,7 +236,7 @@ public class IrregularFieldHeaderParser extends HeaderParser
             }
             schema = new IrregularFieldIOSchema(irregularField, headerFile, fileName);
             line = nextLine();
-            if (processLine(line, new String[]{"time"}, new String[]{"c"}, res) == ACCEPTED) {
+            if (processLine(line, new String[]{"time"}, new String[]{"c"}, res) == ParseResult.ACCEPTED) {
                 if (res.get(0).length == 3 && res.get(0)[0].startsWith("time") && res.get(0)[1].startsWith("unit"))
                     irregularField.setTimeUnit(res.get(0)[2]);
                 LOGGER.info("time unit " + res.get(0)[2]);

@@ -124,7 +124,7 @@ public class SliceRegularField
         }
         long[] dims = inField.getLDims();
         long[] outDims = outField.getLDims();
-        if (outDims == null || outDims.length != 2 || outDims[0] * outDims[1] * dims[axis] != (int) inField.getNNodes())
+        if (outDims == null || outDims.length != 2 || outDims[0] * outDims[1] * dims[axis] != inField.getNNodes())
             return false;
         LogicLargeArray validOut = null;
         if (inField.hasMask()) {
@@ -182,5 +182,10 @@ public class SliceRegularField
         sliceUpdate(inField, axis, slice, copyPreferedRanges, outField);
         outField.setCurrentTime(inField.getCurrentTime());
         return outField;
+    }
+    
+    public static RegularField sliceField(RegularField inField, int axis, int slice)
+    {
+        return sliceField(inField, axis, slice, false);
     }
 }

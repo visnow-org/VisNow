@@ -40,7 +40,7 @@
 package pl.edu.icm.visnow.geometries.textUtils;
 
 import java.awt.*;
-import javax.media.j3d.J3DGraphics2D;
+import org.jogamp.java3d.J3DGraphics2D;
 import pl.edu.icm.visnow.geometries.parameters.FontParams;
 import pl.edu.icm.visnow.geometries.parameters.FontParams.Position;
 import static pl.edu.icm.visnow.geometries.parameters.FontParams.Position.*;
@@ -105,24 +105,29 @@ public class CXYZString
         return sCoords;
     }
 
+    
+    
     /**
      *
-     * @param vGraphics
-     * @param params
-     * @param fm
-     * @param width
-     * @param height
+     * @param vGraphics  current graphics context for the drawing operation (from 3D canvas)
+     * @param params     parameters specifying font family, size, color etc., relative position of the drawing w/r to the anchor point, decoration etc.
+     * @param fm         font metrics necessary for estimation of the drawinng image size
+     * @param width      width of the rendering window
+     * @param height     height of the rendering window
+     * @param color      overrides color from current params
      */
-    public void draw(J3DGraphics2D vGraphics, FontParams params, FontMetrics fm, int width, int height)
+    public void draw(J3DGraphics2D vGraphics, FontParams params, FontMetrics fm, int width, int height, Color color)
     {
-        if (text == null || text.length == 0)
+        vGraphics.setFont(params.getFont2D());
+        if (text == null || text.length == 0 || 
+            text.length == 1 && (text[0] == null || text[0].isEmpty()))
             return;
         String[][]texts = new String[text.length][];
         int effectiveTextsLength = 0;
         for (int i = 0; i < texts.length; i++) {
-            texts[i] = text[i].split("\\\\n");
-            for (String text1 : texts[i]) 
-                if (!text1.isEmpty()) 
+            texts[i] = text[i].split("\\n");
+            for (String txt : texts[i])
+                if (!txt.isEmpty())  
                     effectiveTextsLength += 1;
         }
         String[] effectiveTexts = new String[effectiveTextsLength];
@@ -141,11 +146,15 @@ public class CXYZString
             if (k > textW)
                 textW = k;
         }
-        textW += 8;
-        int textH = effectiveTexts.length * (params.getFontSize() + 1) + 8;
+        int m = (int)(.3 * params.getFontSize()) + 1;
+        textW += 2 * m;
+        int textH = effectiveTexts.length * (params.getFontSize() + 1) + 2 * m - 1;
         float[] fc = new float[3];
         float[] bc = new float[3];
-        params.getColor().getRGBColorComponents(fc);
+        if (color == null)
+            params.getColor().getRGBColorComponents(fc);
+        else
+            color.getRGBColorComponents(fc);
         params.getBgColor().getRGBColorComponents(bc);
         int anchorX = (int)sCoords[0], anchorY = (int)sCoords[1];
         int glyphX, glyphY;
@@ -180,11 +189,25 @@ public class CXYZString
             break;
         default:
         }
-        vGraphics.drawLine(anchorX, anchorY, stemEndX, stemEndY);
+        if(shift != 0.0f)
+            vGraphics.drawLine(anchorX, anchorY, stemEndX, stemEndY);
         
         for (int i = 0; i < effectiveTexts.length; i++) 
-            vGraphics.drawString(effectiveTexts[i], glyphX + 4, glyphY - 4 - (params.getFontSize() + 1) * (effectiveTexts.length - 1 - i));
+            vGraphics.drawString(effectiveTexts[i], glyphX + m, glyphY - m - (params.getFontSize() + 1) * (effectiveTexts.length - 1 - i));
     }
     
+    
+    /**
+     *
+     * @param vGraphics  current graphics context for the drawing operation (from 3D canvas)
+     * @param params     parameters specifying font family, size, color etc., relative position of the drawing w/r to the anchor point, decoration etc.
+     * @param fm         font metrics necessary for estimation of the drawinng image size
+     * @param width      width of the rendering window
+     * @param height     height of the rendering window
+     */
+    public void draw(J3DGraphics2D vGraphics, FontParams params, FontMetrics fm, int width, int height)
+    {
+        draw(vGraphics, params, fm, width, height, null);
+    }
     
 }

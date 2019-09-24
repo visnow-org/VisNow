@@ -40,6 +40,7 @@
 package pl.edu.icm.visnow.lib.utils.field;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import pl.edu.icm.jlargearrays.ByteLargeArray;
 import pl.edu.icm.jlargearrays.DoubleLargeArray;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
@@ -65,56 +66,85 @@ public class VectorComponentCombiner
 
     private static class VectorComponentData
     {
-        String name;
-        int vLen;
+        final String name;
+        final int vLen;
+        final int[] components;
 
-        public VectorComponentData(String name, int vLen)
-        {
+        public VectorComponentData(String name, int vLen, int[] components) {
             this.name = name;
             this.vLen = vLen;
+            this.components = components;
         }
+
+    }
+    
+    private static VectorComponentData[] vectorComponents(DataContainer inData, boolean[] retain)
+    {
+        VectorComponentData[] vectorComponents = new VectorComponentData[inData.getNComponents()];
+        Arrays.fill(retain, true);
+        for (int i = 0; i < inData.getNComponents(); i++) {
+            DataArray da = inData.getComponent(i);
+            if (!da.isNumeric() || da.getVectorLength() != 1)
+                continue;
+            String cName = da.getName();
+            int[] cmps = new int[inData.getNComponents()];
+            cmps[0] = i;
+    //looking for a vector component of the type {x..., y..., z...}        
+            for (char[] vCmpChar : vComponentNames) 
+                if (cName.charAt(0) == vCmpChar[0]) {       // da is a candidate for the first coordinate of a new vector component
+                    int vLen = 1;
+                    for (int j = 1; j < vCmpChar.length; j++) {// looking for further coordinates
+                        boolean found = false;
+                        for (int k = 0; k < inData.getNComponents(); k++) {
+                            DataArray cda = inData.getComponent(k);
+                            if (cda.getName().charAt(0) == vCmpChar[j] &&
+                                cda.getName().substring(1).equals(cName.substring(1)) &&
+                                cda.getType() == da.getType() && cda.getVectorLength() == 1) {
+                                vLen += 1;
+                                retain[k] = false;
+                                cmps[j] = k;
+                                found = true;
+                            }
+                        }
+                        if (!found)
+                            break;
+                    }
+                    if (vLen > 1) {
+                        retain[i] = false;
+                        vectorComponents[i] = new VectorComponentData(cName.substring(1), vLen, Arrays.copyOf(cmps, vLen));
+                    }
+            }
+    //looking for a vector component of the type {...x, ...y, ...z}        
+            int n = cName.length() - 1;
+            for (char[] vCmpChar : vComponentNames) 
+                if (cName.charAt(n) == vCmpChar[0]) {       // da is a candidate for the first coordinate of a new vector component
+                    int vLen = 1;
+                    for (int j = 1; j < vCmpChar.length; j++) {// looking for further coordinates
+                        boolean found = false;
+                        for (int k = 0; k < inData.getNComponents(); k++) {
+                            DataArray cda = inData.getComponent(k);
+                            if (cda.getName().length() - 1 == n &&
+                                cda.getName().charAt(n) == vCmpChar[j] &&
+                                cda.getName().substring(0, n).equals(cName.substring(0, n)) &&
+                                cda.getType() == da.getType() && cda.getVectorLength() == 1) {
+                                vLen += 1;
+                                retain[k] = false;
+                                cmps[j] = k;
+                                found = true;
+                            }
+                        }
+                        if (!found)
+                            break;
+                    }
+                    if (vLen > 1) {
+                        retain[i] = false;
+                        vectorComponents[i] = new VectorComponentData(cName.substring(0, n), vLen, Arrays.copyOf(cmps, vLen));
+                    }
+                }
+        }
+        return vectorComponents;
     }
 
-    private static VectorComponentData vectorComponent(DataContainer inData,int k)
-    {
-        DataArray da = inData.getComponent(k);
-        if (!da.isNumeric() || da.getVectorLength() != 1)
-            return null;
-        int vLen = 1;
-        String[] names = inData.getComponentNames();
-        int nNames = names.length;
-        String cName = names[k];
-        int nameLength = cName.length();
-        String cmpName;
-        for (char[] vCmpNames : vComponentNames) {
-            if (cName.charAt(0) == vCmpNames[0]) {
-                cmpName = cName.substring(1);
-                for (int i = 1; i < Math.min(3, nNames - k); i++)
-                    if (names[k + i].length() == nameLength &&
-                        names[k + i].charAt(0) == vCmpNames[i] &&
-                        cmpName.equals(names[k + i].substring(1)) &&
-                        inData.getComponent(k + i).isFullyCompatibleWith(da, false))
-                        vLen = i + 1;
-                if (vLen > 1)
-                    return new VectorComponentData(cmpName, vLen);
-            }
-            
-            if (cName.charAt(nameLength - 1) == vCmpNames[0]) {
-                cmpName = cName.substring(0, nameLength - 1);
-                for (int i = 1; i < Math.min(3, nNames - k); i++)
-                    if (names[k + i].length() == nameLength &&
-                        names[k + i].charAt(nameLength - 1) == vCmpNames[i] &&
-                        cmpName.equals(names[k + i].substring(0, nameLength - 1)) &&
-                        inData.getComponent(k + i).isFullyCompatibleWith(da, false))
-                        vLen = i + 1;
-                if (cmpName.isEmpty()) cmpName = "merged_cmp";
-                if (vLen > 1) 
-                    return new VectorComponentData(cmpName.replaceAll("^[\\W_]*","").
-                                                           replaceAll("[\\W_]*$",""), vLen);
-            }
-        }
-        return null;
-    }
     
     private static void combineVectorsInContainer(DataContainer inData)
     {
@@ -123,20 +153,7 @@ public class VectorComponentCombiner
             return;
         long nElements = inData.getNElements();
         boolean[] retain = new boolean[nInData];
-        VectorComponentData[] mergedData = new VectorComponentData[nInData];
-        for (int i = 0; i < mergedData.length; i++) 
-            mergedData[i] = null;
-        for (int k = 0; k < nInData; k++) {
-            VectorComponentData vData = vectorComponent(inData, k);
-            if (vData == null) {
-                retain[k] = true;
-                continue;
-            }
-            for (int i = k; i < k + vData.vLen; i++) 
-                retain[i] = false;
-            mergedData[k] = vData;
-            k += vData.vLen;
-        }
+        VectorComponentData[] mergedData = vectorComponents(inData, retain);
         ArrayList<DataArray> outComponents = new ArrayList<>();
         for (int k = 0; k < nInData; k++) 
             if (retain[k])
@@ -144,6 +161,7 @@ public class VectorComponentCombiner
             else if (mergedData[k] != null) {
                 DataArray inDA = inData.getComponent(k);
                 int vlen = mergedData[k].vLen;
+                int[] comps = mergedData[k].components;
                 int nFrames = inDA.getNFrames();
                 TimeData outTD = new TimeData(inDA.getType());
                 for (int i = 0; i < nFrames; i++) {
@@ -151,7 +169,7 @@ public class VectorComponentCombiner
                     case FIELD_DATA_BYTE:
                         ByteLargeArray outB = new ByteLargeArray(vlen * nElements);
                         for (int j = 0; j < vlen; j++) {
-                            ByteLargeArray inB = (ByteLargeArray)inData.getComponent(k + j).
+                            ByteLargeArray inB = (ByteLargeArray)inData.getComponent(comps[j]).
                                                                   getTimeData().getValues().get(i);
                             for (long l = 0; l < nElements; l++) 
                                 outB.setByte(vlen * l + j, inB.get(l));
@@ -161,7 +179,7 @@ public class VectorComponentCombiner
                     case FIELD_DATA_SHORT:
                         ShortLargeArray outS = new ShortLargeArray(vlen * nElements);
                         for (int j = 0; j < vlen; j++) {
-                            ShortLargeArray inS = (ShortLargeArray)inData.getComponent(k + j).
+                            ShortLargeArray inS = (ShortLargeArray)inData.getComponent(comps[j]).
                                                                   getTimeData().getValues().get(i);
                             for (long l = 0; l < nElements; l++) 
                                 outS.setShort(vlen * l + j, inS.get(l));
@@ -171,7 +189,7 @@ public class VectorComponentCombiner
                     case FIELD_DATA_INT:
                         IntLargeArray outI = new IntLargeArray(vlen * nElements);
                         for (int j = 0; j < vlen; j++) {
-                            IntLargeArray inI = (IntLargeArray)inData.getComponent(k + j).
+                            IntLargeArray inI = (IntLargeArray)inData.getComponent(comps[j]).
                                                                   getTimeData().getValues().get(i);
                             for (long l = 0; l < nElements; l++) 
                                 outI.setInt(vlen * l + j, inI.get(l));
@@ -181,7 +199,7 @@ public class VectorComponentCombiner
                     case FIELD_DATA_FLOAT:
                         FloatLargeArray outF = new FloatLargeArray(vlen * nElements);
                         for (int j = 0; j < vlen; j++) {
-                            FloatLargeArray inF = (FloatLargeArray)inData.getComponent(k + j).
+                            FloatLargeArray inF = (FloatLargeArray)inData.getComponent(comps[j]).
                                                                   getTimeData().getValues().get(i);
                             for (long l = 0; l < nElements; l++) 
                                 outF.setFloat(vlen * l + j, inF.get(l));
@@ -191,7 +209,7 @@ public class VectorComponentCombiner
                     case FIELD_DATA_DOUBLE:
                         DoubleLargeArray outD = new DoubleLargeArray(vlen * nElements);
                         for (int j = 0; j < vlen; j++) {
-                            DoubleLargeArray inD = (DoubleLargeArray)inData.getComponent(k + j).
+                            DoubleLargeArray inD = (DoubleLargeArray)inData.getComponent(comps[j]).
                                                                   getTimeData().getValues().get(i);
                             for (long l = 0; l < nElements; l++) 
                                 outD.setDouble(vlen * l + j, inD.get(l));
@@ -200,9 +218,11 @@ public class VectorComponentCombiner
                         break;
                     }
                 }
-                if(mergedData[k].name.startsWith("_"))
-                    mergedData[k].name = mergedData[k].name.substring(1);
-                outComponents.add(DataArray.create(outTD, vlen, mergedData[k].name, 
+                
+                outComponents.add(DataArray.create(outTD, vlen, 
+                                                   mergedData[k].name.startsWith("_") ? 
+                                                           mergedData[k].name.substring(1) :
+                                                           mergedData[k].name, 
                                                    inDA.getUnit(), inDA.getUserData()));
             }
         inData.removeComponents();

@@ -38,20 +38,21 @@
 //</editor-fold>
 package pl.edu.icm.visnow.lib.basic.utilities.Annotations;
 
-import java.util.Arrays;
+import java.awt.Component;
+import java.util.ArrayList;
+import java.util.Vector;
+import javax.swing.AbstractCellEditor;
+import javax.swing.JComponent;
 import javax.swing.JFileChooser;
 import javax.swing.JTable;
-import javax.swing.event.ChangeEvent;
-import javax.swing.event.ChangeListener;
+import javax.swing.JTextArea;
 import javax.swing.event.TableModelEvent;
 import javax.swing.event.TableModelListener;
 import javax.swing.table.DefaultTableModel;
-import pl.edu.icm.visnow.engine.core.ParameterProxy;
-import pl.edu.icm.visnow.engine.core.Parameters;
+import javax.swing.table.TableCellEditor;
+import javax.swing.table.TableCellRenderer;
+import javax.swing.table.TableColumnModel;
 import pl.edu.icm.visnow.geometries.parameters.FontParams;
-import static pl.edu.icm.visnow.geometries.parameters.FontParamsShared.*;
-import static pl.edu.icm.visnow.lib.basic.utilities.Annotations.AnnotationsShared.*;
-import pl.edu.icm.visnow.lib.utils.SwingInstancer;
 
 /**
  *
@@ -60,10 +61,51 @@ import pl.edu.icm.visnow.lib.utils.SwingInstancer;
 public class GUI extends javax.swing.JPanel
 {
 
+    public static class TextAreaRenderer extends JTextArea implements TableCellRenderer
+    {
+
+        public TextAreaRenderer()
+        {
+            setLineWrap(true);
+            setWrapStyleWord(true);
+        }
+
+        @Override
+        public Component getTableCellRendererComponent(JTable jTable,
+                                                       Object obj, boolean isSelected, boolean hasFocus, 
+                                                       int row, int column)
+        {
+            setBackground(isSelected ? jTable.getSelectionBackground() : jTable.getBackground());
+            setForeground(isSelected ? jTable.getSelectionForeground() : jTable.getForeground());
+            setText((String)obj);
+            return this;
+        }
+    }
+
+    public static class TextAreaEditor extends AbstractCellEditor implements TableCellEditor
+    {
+
+        JComponent component = new JTextArea();
+
+        @Override
+        public Component getTableCellEditorComponent(JTable table, Object value, boolean isSelected,
+                                                     int rowIndex, int vColIndex)
+        {
+            ((JTextArea)component).setText((String) value);
+            return component;
+        }
+
+        @Override
+        public Object getCellEditorValue()
+        {
+            return ((JTextArea) component).getText();
+        }
+    }
+
     public class MyTableModelListener implements TableModelListener
     {
 
-        JTable table;
+        private final JTable table;
 
         // It is necessary to keep the table since it is not possible
         // to determine the table from the event's source
@@ -79,43 +121,36 @@ public class GUI extends javax.swing.JPanel
         }
     }
 
-    private Parameters parameters = null;
-    private float[] coords = null;
-    private String[] texts = null;
-    private float smax = 1;
-    private static final int[] annoColumnWidth = new int[]{
-        140, 20, 20, 20
-    };
-    private DefaultTableModel annotationTableModel;
-    private String[] annotationTableHeader = new String[]{"text", "x", "y", "z"};
-    private Object[][] annotationTableContent = null;
-    private String path = null;
-    private String lastPath = null;
-    private JFileChooser fileChooser = new JFileChooser();
-    private FontParams fontParams = new FontParams();
-
+    private Params params = null;
+    private ArrayList<float[]> coords = null;
+    private ArrayList<String[]> texts = null;
+    private DefaultTableModel annoTableModel;
+    private final String path = null;
+    private final String lastPath = null;
+    private final JFileChooser fileChooser = new JFileChooser();
+    private String[] columnIds; 
+    private TableColumnModel colModel;
     /**
      * Creates new form GUI
      */
     public GUI()
     {
         initComponents();
-        for (int i = 1; i < annoColumnWidth.length; i++)
-            annoTable.getColumnModel().getColumn(i).setPreferredWidth(annoColumnWidth[i]);
+        columnIds = new String[annoTable.getColumnCount()];
+        annoTableModel = (DefaultTableModel) annoTable.getModel();
+        for (int i = 0; i < annoTable.getColumnCount(); i++) 
+             columnIds[i] = annoTableModel.getColumnName(i);
+        colModel = annoTable.getColumnModel();
+        colModel.getColumn(0).setPreferredWidth(160);
+        colModel.getColumn(1).setPreferredWidth(60);
+        colModel.getColumn(0).setCellRenderer(new TextAreaRenderer());
+        colModel.getColumn(1).setCellRenderer(new TextAreaRenderer());
+        colModel.getColumn(0).setCellEditor(new TextAreaEditor());
+        annoTable.setRowHeight(60);
         annoTable.setAutoResizeMode(JTable.AUTO_RESIZE_ALL_COLUMNS);
-        annotationTableModel = (DefaultTableModel) annoTable.getModel();
-        annotationTableModel.addTableModelListener(new MyTableModelListener(annoTable));
-
+        annoTableModel.addTableModelListener(new MyTableModelListener(annoTable));
         annoTable.getTableHeader().setReorderingAllowed(false);
-        fontGUI.setParams(fontParams);
         
-        fontParams.addChangeListener(new ChangeListener() {
-
-            @Override
-            public void stateChanged(ChangeEvent e) {
-                fontParamsChanged();
-            }
-        });
     }
 
     /**
@@ -135,10 +170,12 @@ public class GUI extends javax.swing.JPanel
         clearButton = new javax.swing.JButton();
         fontGUI = new pl.edu.icm.visnow.geometries.gui.FontGUI();
         filler1 = new javax.swing.Box.Filler(new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 32767));
+        outButton = new javax.swing.JButton();
 
         setOpaque(false);
         setLayout(new java.awt.GridBagLayout());
 
+        activateBox.setSelected(true);
         activateBox.setText("active");
         activateBox.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
@@ -150,14 +187,15 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         add(activateBox, gridBagConstraints);
 
-        infoLabel.setFont(new java.awt.Font("Dialog", 1, 10)); // NOI18N
+        infoLabel.setFont(new java.awt.Font("Dialog", 0, 12)); // NOI18N
         infoLabel.setForeground(new java.awt.Color(0, 0, 0));
         infoLabel.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
-        infoLabel.setText("Add points by clicking in the 3D viewer window");
+        infoLabel.setText("<html> Select point to annotate by ctrl-click on any visible obiect<p>or use click-drag-click point positioning</html>\n");
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
         gridBagConstraints.gridy = 1;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        gridBagConstraints.insets = new java.awt.Insets(8, 0, 8, 0);
         add(infoLabel, gridBagConstraints);
 
         jPanel3.setBorder(javax.swing.BorderFactory.createBevelBorder(javax.swing.border.BevelBorder.RAISED));
@@ -172,14 +210,14 @@ public class GUI extends javax.swing.JPanel
 
             },
             new String [] {
-                "text", "x", "y", "z"
+                "text", "coords"
             }
         ) {
             Class[] types = new Class [] {
-                java.lang.String.class, java.lang.Float.class, java.lang.Float.class, java.lang.Float.class
+                java.lang.String.class, java.lang.String.class
             };
             boolean[] canEdit = new boolean [] {
-                true, false, false, false
+                true, false
             };
 
             public Class getColumnClass(int columnIndex) {
@@ -190,8 +228,9 @@ public class GUI extends javax.swing.JPanel
                 return canEdit [columnIndex];
             }
         });
-        annoTable.setToolTipText("Add points by clicking in the 3D viewer window");
+        annoTable.setToolTipText("<html>The enter key inserts newline to the edited text.<p>\nTo finish the modifications, click any other cell cell</html>");
         annoTable.setOpaque(false);
+        annoTable.setSelectionMode(javax.swing.ListSelectionModel.SINGLE_SELECTION);
         jScrollPane1.setViewportView(annoTable);
 
         gridBagConstraints = new java.awt.GridBagConstraints();
@@ -229,134 +268,97 @@ public class GUI extends javax.swing.JPanel
 
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 2;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         gridBagConstraints.weightx = 1.0;
         gridBagConstraints.insets = new java.awt.Insets(0, 0, 4, 0);
         add(jPanel3, gridBagConstraints);
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 4;
         gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
         add(fontGUI, gridBagConstraints);
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 5;
         gridBagConstraints.weighty = 1.0;
         add(filler1, gridBagConstraints);
+
+        outButton.setText("output annotations");
+        outButton.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                outButtonActionPerformed(evt);
+            }
+        });
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 3;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        gridBagConstraints.insets = new java.awt.Insets(0, 0, 5, 0);
+        add(outButton, gridBagConstraints);
     }// </editor-fold>//GEN-END:initComponents
 
     private void clearButtonActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_clearButtonActionPerformed
     {//GEN-HEADEREND:event_clearButtonActionPerformed
-        synchronized(parameters){
-            parameters.set(TEXTS, new String[]{}, COORDS, new float[]{});
+        if (params != null) {
+            params.clear();
         }
+        updateGUI();
         infoLabel.setVisible(true);
     }//GEN-LAST:event_clearButtonActionPerformed
 
-    /**
-     *
-     * @param evt not used, may be null
-     */
-    private void activateBoxActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_activateBoxActionPerformed
-    {//GEN-HEADEREND:event_activateBoxActionPerformed
-        parameters.setParameterActive(false);
-        parameters.set(IS_ACTIVE, activateBox.isSelected());
-        parameters.setParameterActive(true);
-    }//GEN-LAST:event_activateBoxActionPerformed
-
     private void delButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_delButtonActionPerformed
-        int[] selectedRows;
-        selectedRows = annoTable.getSelectedRows();
-
-        if (selectedRows.length > 0) {
-            
-            synchronized(parameters){
-                Arrays.sort(selectedRows);
-
-                float[] oldCoords = parameters.get(COORDS);
-                String[] oldTexts = parameters.get(TEXTS);
-
-                coords = new float[oldCoords.length - 3 * selectedRows.length];
-                texts = new String[oldTexts.length - selectedRows.length];
-
-                int indexToDelete = 0;
-                int indexNewTexts = 0;
-
-                for (int i = 0; i < oldTexts.length; ++i) {
-                    if (indexToDelete >= selectedRows.length) {
-                        texts[indexNewTexts] = oldTexts[i];
-                        for (int k = 0; k < 3; ++k)
-                            coords[3 * indexNewTexts + k] = oldCoords[3 * i + k];
-                        ++indexNewTexts;
-                    } else /* Still some points to delete. */ {
-                        if (i != selectedRows[indexToDelete]) {
-                            texts[indexNewTexts] = oldTexts[i];
-                            for (int k = 0; k < 3; ++k)
-                                coords[3 * indexNewTexts + k] = oldCoords[3 * i + k];
-                            ++indexNewTexts;
-                        } else
-                            ++indexToDelete;
-                    }
-                }
-
-                parameters.set(TEXTS, texts, COORDS, coords);
-            }
-            if (texts.length == 0)
-                infoLabel.setVisible(true);
-        }
+        int selectedRow = annoTable.getSelectedRow();
+        params.remove(selectedRow);
+        updateGUI();
     }//GEN-LAST:event_delButtonActionPerformed
 
-    public void setParameters(Parameters p)
-    {
-        this.parameters = p;
-    }
-    
-    void updateGUI(ParameterProxy p)
-    {
-        boolean isActive = p.get(IS_ACTIVE);
-        activateBox.setSelected(isActive);
-        
-        coords = p.get(COORDS);
-        texts = p.get(TEXTS);
-        annotationTableContent = new Object[texts.length][4];
-        for (int i = 0; i < texts.length; i++) {
-            annotationTableContent[i][0] = texts[i];
-            for (int j = 0; j < 3; j++)
-                annotationTableContent[i][j + 1] = coords[3 * i + j];
-        }
-        SwingInstancer.swingRunAndWait(new Runnable()
-        {
-            @Override
-            public void run()
-            {
-                DefaultTableModel model = (DefaultTableModel) annoTable.getModel();
-                model.setDataVector(annotationTableContent, annotationTableHeader);
-                annoTable.repaint();
-            }
-        });
-        fontGUI.updateGUI(p);
-    }
-    
-    private void fontParamsChanged()
-    {
-        parameters.set(FONT_PARAMS_THREE_DIMENSIONAL, fontParams.isThreeDimensional(), 
-                       FONT_PARAMS_PRECISION, fontParams.getPrecision(), 
-                       FONT_PARAMS_COLOR, fontParams.getColor().getRGB(), 
-                       FONT_PARAMS_BRIGHTNESS, fontGUI.getColorEditor().getBrightness(), 
-                       FONT_PARAMS_GLYPHS_SIZE, fontParams.getSize(), 
-                       FONT_PARAMS_FONT_NAME, fontParams.getFontName(), 
-                       FONT_PARAMS_FONT_TYPE, fontParams.getFontType());
-    }
+    private void activateBoxActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_activateBoxActionPerformed
+       if (params != null)
+           params.setActivated(activateBox.isSelected());
+    }//GEN-LAST:event_activateBoxActionPerformed
 
+    private void outButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_outButtonActionPerformed
+        params.output();
+    }//GEN-LAST:event_outButtonActionPerformed
+
+    public void setParams(Params p)
+    {
+        this.params = p;
+    }
+    
+    void updateGUI()
+    {
+        params.setActive(false);
+        activateBox.setSelected(params.isActivated());
+        coords = params.getCoords();
+        texts = params.getTexts();
+        String[][] dataVals = new String[texts.size()][2];
+        for (int i = 0; i < texts.size(); i++) {
+            dataVals[i][0] = texts.get(i)[0];
+            dataVals[i][1] = String.format("%6.3f\n %6.3f\n %6.3f", 
+                  coords.get(i)[0], coords.get(i)[1], coords.get(i)[2]);
+        }
+        annoTableModel.setDataVector(dataVals, columnIds);
+        colModel.getColumn(0).setCellRenderer(new TextAreaRenderer());
+        colModel.getColumn(1).setCellRenderer(new TextAreaRenderer());
+        colModel.getColumn(0).setCellEditor(new TextAreaEditor());
+        params.setActive(true);
+    }
+    
+    public void setFontParams(FontParams fontParams)
+    {
+        fontGUI.setParams(fontParams);
+    }
+    
     private void updateParams()
     {
         int nNodes = annoTable.getRowCount();
-        coords = new float[3 * nNodes];
-        texts = new String[nNodes];
+        texts.clear();
         for (int i = 0; i < nNodes; i++) {
-            texts[i] = (String) annoTable.getValueAt(i, 0);
-            for (int j = 0; j < 3; j++)
-                coords[3 * i + j] = (Float) annoTable.getValueAt(i, j + 1);
+            texts.add(new String[]{(String)annoTable.getValueAt(i, 0)});
         }
-        parameters.set(TEXTS, texts, COORDS, coords);
+        params.fireParameterChanged("");
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
@@ -369,5 +371,6 @@ public class GUI extends javax.swing.JPanel
     private javax.swing.JLabel infoLabel;
     private javax.swing.JPanel jPanel3;
     private javax.swing.JScrollPane jScrollPane1;
+    private javax.swing.JButton outButton;
     // End of variables declaration//GEN-END:variables
 }

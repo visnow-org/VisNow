@@ -39,7 +39,7 @@
 
 package pl.edu.icm.visnow.geometries.interactiveGlyphs;
 
-import javax.media.j3d.Node;
+import org.jogamp.java3d.Node;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
 import pl.edu.icm.jscic.Field;
 import pl.edu.icm.visnow.engine.core.ParameterChangeListener;
@@ -118,7 +118,7 @@ public class InteractiveGlyph extends OpenBranchGroup
     {
         switch (type) {
             case PLANE:
-                glyph = new PlaneGlyph(params, forceUseRadius);
+                glyph = new PlaneGlyph(params);
                 break;
             case SPHERE:
                 glyph = new SphereGlyph(params);
@@ -275,26 +275,29 @@ public class InteractiveGlyph extends OpenBranchGroup
     {
         float[] boxVerts;
         float[] center = params.getCenter();
-        float[][] v = new float[3][3];
+        float[][][] v = new float[2][3][3];
         for (int i = 0; i < 3; i++) {
-            v[0][i] = params.getuScale() * params.getU()[i];
-            v[1][i] = params.getvScale() * params.getV()[i];
-            v[2][i] = params.getwScale() * params.getW()[i];
+            v[0][0][i] = params.getuRange()[0] * params.getU()[i];
+            v[0][1][i] = params.getvRange()[0] * params.getV()[i];
+            v[0][2][i] = params.getwRange()[0] * params.getW()[i];
+            v[1][0][i] = params.getuRange()[1] * params.getU()[i];
+            v[1][1][i] = params.getvRange()[1] * params.getV()[i];
+            v[1][2][i] = params.getwRange()[1] * params.getW()[i];
         }
         if (trueDim == 3) {
             boxVerts = new float[24];
-            for (int i = -1, m = 0; i < 2; i += 2) 
-                for (int j = -1; j < 2; j+= 2) 
-                    for (int k = -1; k < 2; k += 2) 
+            for (int i = 0, m = 0; i < 2; i++) 
+                for (int j = 0; j < 2; j++) 
+                    for (int k = 0; k < 2; k++) 
                         for (int l = 0; l < 3; l++, m++) 
-                            boxVerts[m] = center[l] + i * v[2][l] + j * v[1][l] + k * v[0][l];
+                            boxVerts[m] = center[l] + v[i][0][l] + v[j][1][l] + v[k][2][l];
         }
         else {
             boxVerts = new float[12];
-            for (int i = -1, m = 0; i < 2; i += 2) 
-                for (int j = -1; j < 2; j+= 2)
-                        for (int l = 0; l < 3; l++, m++)  
-                            boxVerts[m] = center[l] + i * v[1][l] + j * v[0][l]; 
+            for (int i = 0, m = 0; i < 2; i++) 
+                for (int j = 0; j < 2; j++)
+                    for (int l = 0; l < 3; l++, m++)  
+                        boxVerts[m] = center[l] + v[i][0][l] + v[j][1][l]; 
         }
         return boxVerts;       
     }

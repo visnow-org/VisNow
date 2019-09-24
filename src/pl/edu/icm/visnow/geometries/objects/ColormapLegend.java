@@ -43,12 +43,12 @@ import java.awt.*;
 import java.awt.geom.GeneralPath;
 import java.awt.image.BufferedImage;
 import java.text.DecimalFormat;
-import javax.media.j3d.J3DGraphics2D;
-import javax.swing.JLabel;
+import org.jogamp.java3d.J3DGraphics2D;
 import pl.edu.icm.visnow.geometries.parameters.ColormapLegendParameters;
 import pl.edu.icm.visnow.geometries.utils.transform.LocalToWindow;
 import pl.edu.icm.visnow.lib.utils.Range;
 import static org.apache.commons.math3.util.FastMath.*;
+import pl.edu.icm.jscic.dataarrays.DataArraySchema;
 import pl.edu.icm.visnow.geometries.parameters.ComponentColorMap;
 
 /**
@@ -85,6 +85,7 @@ public class ColormapLegend extends Geometry2D
      * Otherwise, a colored rectangle is displayed
      */
     protected float[] thrTable;
+    protected float[] remappedThr = null;
     protected String thrComponent = "";
     
     protected boolean discreteData = false;
@@ -191,8 +192,8 @@ public class ColormapLegend extends Geometry2D
             colorMapLookup = colormap.getRGBColorTable();
         if (discreteData) {
             gr.setStroke(new BasicStroke(2));
-            for (int i = 0; i < thrTable.length; i++) {
-                float v = thrTable[i];
+            for (int i = 0; i < remappedThr.length; i++) {
+                float v = remappedThr[i];
                 int k = (int) (255 * (v - clow) / (cup - clow));
                 if (k < 0)
                     k = 0;
@@ -230,6 +231,17 @@ public class ColormapLegend extends Geometry2D
             gr.drawString(intf.format(t), x, y + l - (int) (l * (t - low) / (up - low)));
     }
     
+    
+    
+    private float[] remapThresholds(float[] thr, double min, double max, double phMin, double phMax)
+    {
+        float[]remapped = new float[thr.length];
+        double d = (phMax - phMin) / (max - min);
+        for (int i = 0; i < remapped.length; i++)
+            remapped[i] = (float)(d * (thr[i] - min) + phMin);
+        return remapped;
+    }
+    
     @Override
     public void draw2D(J3DGraphics2D g, LocalToWindow ltw, int windowWidth, int windowHeight)
     {
@@ -237,17 +249,20 @@ public class ColormapLegend extends Geometry2D
             return;
         this.windowWidth = windowWidth;
         this.windowHeight = windowHeight;
+        DataArraySchema daSchema = params.getColormap().getDataComponentSchema();
         
         discreteData = thrTable != null && thrComponent != null && !thrComponent.isEmpty() &&
                        thrComponent.equals(params.getColormap().getComponentRange().getComponentName());
-
         int l = 100, w = 20;
         int x = 10, y = 20;
         int fontSize = 10;
         int titleFontSize = 10;
 
         String title = params.getName();
-        if (params.getUnit() != null && !params.getUnit().isEmpty())
+        String unit = params.getUnit();
+        if (unit == null || unit.isEmpty() || unit.equalsIgnoreCase("SI") || unit.equalsIgnoreCase("1"))
+            title = params.getName();
+        else
             title = params.getName() + " (" + params.getUnit() + ")";
         colormap = params.getColormap();
 
@@ -263,11 +278,13 @@ public class ColormapLegend extends Geometry2D
         } else {
             low = clow;
             up = cup;
+            remappedThr = remapThresholds(thrTable, daSchema.getPreferredMinValue(),     daSchema.getPreferredMaxValue(), 
+                                                    daSchema.getPreferredPhysMinValue(), daSchema.getPreferredPhysMaxValue());
             for (int i = 0; i < thrTable.length; i++) {
-                if (up < thrTable[i])
-                    up = thrTable[i];
-                if (low > thrTable[i])
-                    low = thrTable[i];
+                if (up < remappedThr[i])
+                    up = remappedThr[i];
+                if (low > remappedThr[i])
+                    low = remappedThr[i];
             }
         }
         if (low == up || clow == cup)
@@ -308,7 +325,7 @@ public class ColormapLegend extends Geometry2D
         titleFontSize = (int) (1.25 * fontSize);
         font = new java.awt.Font("Dialog", 0, fontSize);
         titleFont = new java.awt.Font("Dialog", 0, titleFontSize);
-        fm = new JLabel().getFontMetrics(font);
+        fm = gr.getFontMetrics(font);
         String fString = "####";
         if (k > 0) {
             fString = fString += ".";
@@ -326,7 +343,7 @@ public class ColormapLegend extends Geometry2D
             return;
 
         // title
-        fm = new JLabel().getFontMetrics(titleFont);
+        fm = gr.getFontMetrics(titleFont); 
         int xOff = 0, yOff = 0;
         switch (params.getPosition()) {
         case SOUTH:
@@ -397,3 +414,5 @@ public class ColormapLegend extends Geometry2D
         return params;
     }
 }
+
+

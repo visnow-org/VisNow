@@ -41,11 +41,11 @@ package pl.edu.icm.visnow.lib.basic.mappers.VolumeRenderer;
 
 import pl.edu.icm.visnow.geometries.utils.TextureVolumeRenderer;
 import java.util.ArrayList;
-import javax.media.j3d.Transform3D;
-import javax.media.j3d.TransparencyAttributes;
+import org.jogamp.java3d.Transform3D;
+import org.jogamp.java3d.TransparencyAttributes;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
-import javax.vecmath.Vector3f;
+import org.jogamp.vecmath.Vector3f;
 import org.apache.log4j.Logger;
 import pl.edu.icm.jscic.DataContainerSchema;
 import pl.edu.icm.jscic.RegularField;
@@ -70,12 +70,18 @@ import pl.edu.icm.visnow.lib.templates.visualization.modules.VisualizationModule
 import pl.edu.icm.visnow.lib.types.VNRegularField;
 import static pl.edu.icm.jscic.utils.CropDownUtils.*;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
+import pl.edu.icm.jscic.Field;
 import pl.edu.icm.visnow.engine.core.ParameterChangeListener;
 import pl.edu.icm.visnow.geometries.events.LightDirectionEvent;
 import pl.edu.icm.visnow.geometries.events.LightDirectionListener;
 import pl.edu.icm.visnow.geometries.parameters.DataMappingParams;
 import pl.edu.icm.visnow.geometries.parameters.VolumeShadingParams;
+import pl.edu.icm.visnow.lib.basic.filters.ConvexHull.ConvexHullCore;
+import static pl.edu.icm.visnow.lib.basic.mappers.VolumeRenderer.Params.*;
+import pl.edu.icm.visnow.lib.types.VNField;
 import pl.edu.icm.visnow.lib.utils.SwingInstancer;
+import pl.edu.icm.visnow.lib.utils.interpolation.OptimizedBox;
+import pl.edu.icm.visnow.lib.utils.interpolation.RegularInterpolation;
 import pl.edu.icm.visnow.system.main.VisNow;
 
 /**
@@ -93,7 +99,13 @@ public class VolumeRenderer extends VisualizationModule
     protected GUI ui = null;
     protected Params params = new Params();
     private VolumeShadingParams shadingParams = params.getShadingParams();
+    protected Field rawInField;
     protected RegularField inField;
+    protected RegularField in = null;
+    
+    protected int trueDim;
+    protected FloatLargeArray inCoords = null;
+    private float[][] outAffine;
 
     protected int[] inDims = null;
     protected float[][] af = null;
@@ -134,7 +146,14 @@ public class VolumeRenderer extends VisualizationModule
             @Override
             public void parameterChanged(String name)
             {
-                outCroppedField = true;
+                switch (name) {
+                case OUTPUT:
+                    outCroppedField = true;
+                    break;
+                case RESOLUTION:
+                    in = null;
+                    break;
+                }
                 startAction();
             }
         });
@@ -355,7 +374,18 @@ public class VolumeRenderer extends VisualizationModule
             setOutputValue("croppedField", new VNRegularField(outField));
             return;
         }
-        RegularField in = ((VNRegularField) getInputFirstValue("inField")).getField();
+        Field rawIn = ((VNField) getInputFirstValue("inField")).getField();
+        if (rawIn != rawInField || in == null) {
+            rawInField = rawIn;
+            ui.setVisibleResSlider(rawIn.hasCoords());
+            if (rawInField.hasCoords()){
+                inCoords = new FloatLargeArray(ConvexHullCore.convexHullCoords(rawIn));
+                outAffine = OptimizedBox.optimizeInitBox(inCoords, 3, null);
+                in = RegularInterpolation.interpolate(rawInField, outAffine, params.getResolution());
+            }
+            else
+                in = ((VNRegularField) getInputFirstValue("inField")).getField();
+            }
         if (in == null) {
             clearAll();
             return;

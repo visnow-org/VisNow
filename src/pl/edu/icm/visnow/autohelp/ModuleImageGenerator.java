@@ -47,6 +47,7 @@ import java.io.InputStream;
 import java.util.ArrayList;
 import javax.swing.JFrame;
 import pl.edu.icm.visnow.application.area.widgets.ModulePanel;
+import static pl.edu.icm.visnow.autohelp.AutoHelpGenerator.toCapital;
 import pl.edu.icm.visnow.engine.core.ModuleCore;
 import pl.edu.icm.visnow.engine.core.ModuleXMLReader;
 import pl.edu.icm.visnow.engine.main.ModuleBox;
@@ -84,6 +85,22 @@ public class ModuleImageGenerator
 
                 for (int i = 0; i < modules.size(); i++) {
                     String module = modules.get(i);
+                    String moduleName =  null;
+                    try {
+                        String moduleXmlPath = srcDir + File.separator + module.replace(".", File.separator) + File.separator + "module.xml";
+                        File moduleXmlFile = new File(moduleXmlPath);
+                        InputStream is = new FileInputStream(moduleXmlFile);
+                        if (is == null) {
+                            System.err.println("Error reading module.xml for module: " + module);
+                            return;
+                        }
+                        String[] moduleInfo = ModuleXMLReader.getModuleInfoFromStream(module, is, null);
+                        is.close();
+                        moduleName = toCapital(moduleInfo[0]);
+                    } catch(Exception ex) {
+                        ex.printStackTrace();
+                    }
+                    
                     BufferedImage img = createModuleImage(srcDir, module);
                     if (img == null) {
                         continue;
@@ -92,7 +109,7 @@ public class ModuleImageGenerator
                         String location = srcDir + File.separator +
                             AutoHelpGenerator.AUTOHELP_ROOT + File.separator +
                             AutoHelpGenerator.AUTOHELP_MODULES_DIR + File.separator +
-                            module + File.separator +
+                            moduleName + File.separator +
                             "resources" + File.separator;
                         String imageFileName = "module_image_" + module + ".png";
                         File dir = new File(location);

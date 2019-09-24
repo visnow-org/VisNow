@@ -38,11 +38,12 @@
 //</editor-fold>
 package pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.pick;
 
+import java.awt.event.MouseEvent;
 import java.util.EventObject;
-import javax.media.j3d.Transform3D;
-import javax.vecmath.Matrix3d;
-import javax.vecmath.Matrix3f;
-import javax.vecmath.Point3d;
+import org.jogamp.java3d.Transform3D;
+import org.jogamp.vecmath.Matrix3d;
+import org.jogamp.vecmath.Matrix3f;
+import org.jogamp.vecmath.Point3d;
 import static org.apache.commons.math3.util.FastMath.*;
 
 /**
@@ -80,6 +81,11 @@ public class Pick3DEvent extends EventObject
      * They can be used to reconstruct the equation of a plain or to get vectors with directions.
      */
     protected Transform3D sensorInLocal = null;
+    
+    /**
+     * If picking has been done with mouse, mouse event is stored; otherwise, evt is null
+     */
+    protected MouseEvent evt;
 
     /**
      *
@@ -87,7 +93,7 @@ public class Pick3DEvent extends EventObject
      * @param point         will be copied to the MyPoint3d object
      * @param sensorInLocal a reference will be stored
      */
-    public Pick3DEvent(Object source, Point3d point, Transform3D sensorInLocal)
+    public Pick3DEvent(Object source, Point3d point, Transform3D sensorInLocal, MouseEvent evt)
     {
         super(source);
 
@@ -99,6 +105,7 @@ public class Pick3DEvent extends EventObject
             (float) point.y,
             (float) point.z
         };
+        this.evt = evt;
         this.sensorInLocal = sensorInLocal;
     }
 
@@ -113,6 +120,10 @@ public class Pick3DEvent extends EventObject
     public float[] getPoint()
     {
         return point;
+    }
+
+    public MouseEvent getEvt() {
+        return evt;
     }
 
     /**

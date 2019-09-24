@@ -39,7 +39,7 @@
 package pl.edu.icm.visnow.lib.utils.geometry2D;
 
 import java.awt.*;
-import javax.media.j3d.*;
+import org.jogamp.java3d.*;
 import pl.edu.icm.visnow.geometries.parameters.FontParams;
 
 /**

@@ -39,10 +39,10 @@
 package pl.edu.icm.visnow.lib.basic.viewers.HapticViewer3D.model.devices.haptics;
 
 import java.util.concurrent.Semaphore;
-import javax.media.j3d.Transform3D;
-import javax.vecmath.Point3d;
-import javax.vecmath.Point3f;
-import javax.vecmath.Tuple3f;
+import org.jogamp.java3d.Transform3D;
+import org.jogamp.vecmath.Point3d;
+import org.jogamp.vecmath.Point3f;
+import org.jogamp.vecmath.Tuple3f;
 import openhaptics.hdapi.Device;
 import openhaptics.hdapi.HDException;
 import openhaptics.hdapi.Scheduler;

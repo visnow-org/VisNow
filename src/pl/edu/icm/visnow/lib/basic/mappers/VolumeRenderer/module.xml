@@ -2,11 +2,10 @@
 
 <module name="volume renderer" class="VolumeRenderer">
     <inputs>
-        <input name="inField" type="pl.edu.icm.visnow.lib.types.VNRegularField" modifiers="NECESSARY:TRIGGERING">
+        <input name="inField" type="pl.edu.icm.visnow.lib.types.VNField" modifiers="NECESSARY:TRIGGERING">
             <description value="Input for volume data to render"/>
             <acceptor>
-                <param name="NDIMS" value="3"/>
-                <param name="AFFINE" value="true"/>
+                <param name="TRUENSPACE" value="3"/>
                 <param name="LARGE" value="true"/>
             </acceptor>
         </input>

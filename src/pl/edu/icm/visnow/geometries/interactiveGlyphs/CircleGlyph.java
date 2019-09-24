@@ -42,8 +42,8 @@ package pl.edu.icm.visnow.geometries.interactiveGlyphs;
 
 import static org.apache.commons.math3.util.FastMath.*;
 import java.util.Arrays;
-import javax.media.j3d.GeometryArray;
-import javax.media.j3d.IndexedLineStripArray;
+import org.jogamp.java3d.GeometryArray;
+import org.jogamp.java3d.IndexedLineStripArray;
 import static pl.edu.icm.visnow.geometries.interactiveGlyphs.InteractiveGlyph.GlyphType.CIRCLE;
 import static pl.edu.icm.visnow.geometries.interactiveGlyphs.InteractiveGlyphParams.*;
 
@@ -115,8 +115,8 @@ public class CircleGlyph extends Glyph
 
         for (int i = 0; i < 3; i++) {
             float c = params.center[i];
-            float u = params.scale * params.u[i];
-            float v = params.scale * params.v[i];
+            float u = params.glyphDim * params.u[i];
+            float v = params.glyphDim * params.v[i];
             
             glyphVerts[12 * LOD +  3 + i] = c - u;
             glyphVerts[12 * LOD +  6 + i] = c + u;

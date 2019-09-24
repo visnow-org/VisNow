@@ -41,11 +41,11 @@ package pl.edu.icm.visnow.lib.basic.mappers.AnimatedStream;
 
 import java.awt.Color;
 import java.util.Arrays;
-import javax.media.j3d.GeometryArray;
-import javax.media.j3d.LineStripArray;
+import org.jogamp.java3d.GeometryArray;
+import org.jogamp.java3d.LineStripArray;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
-import javax.vecmath.Color3f;
+import org.jogamp.vecmath.Color3f;
 import pl.edu.icm.jscic.Field;
 import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.visnow.engine.core.InputEgg;

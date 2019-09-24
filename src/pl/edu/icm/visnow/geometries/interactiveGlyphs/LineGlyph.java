@@ -61,7 +61,7 @@ public class LineGlyph extends Glyph
                          U_TRANS_VIS | V_TRANS_VIS | W_TRANS_VIS | 
                          SCALE_VIS   | AXES_VIS;
         params.setVisibleWidgets(visibleWidgets);
-        reper = new Reper(params);
+        reper = new Reper3D(params);
         addChild(reper);
     }
     
@@ -72,12 +72,12 @@ public class LineGlyph extends Glyph
         setName("line glyph");
         visibleWidgets = useRadius ? U_ROT_VIS   | V_ROT_VIS   | W_ROT_VIS |
                                      U_TRANS_VIS | V_TRANS_VIS | W_TRANS_VIS | 
-                                     SCALE_VIS   | AXES_VIS  | RADIUS_VIS
+                                     SCALE_VIS   | AXES_VIS  | RADIUS_VIS 
                                    : U_ROT_VIS   | V_ROT_VIS   | W_ROT_VIS |
                                      U_TRANS_VIS | V_TRANS_VIS | W_TRANS_VIS | 
                                      SCALE_VIS   | AXES_VIS;
         params.setVisibleWidgets(visibleWidgets);
-        reper = new Reper(params);
+        reper = new Reper3D(params);
         addChild(reper);
     }
     
@@ -90,9 +90,8 @@ public class LineGlyph extends Glyph
     @Override
     public void update()
     {
-        float s = params.scale;
-        reper.update(params.center, .3f * s, .3f * s, s, 
-                     params.u, params.v, params.w);
+        float s = params.getScale();
+        reper.update(new float[]{.3f * s, .3f * s, s});
     }
     
 }

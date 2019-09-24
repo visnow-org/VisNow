@@ -58,20 +58,26 @@ public class Axes3DParams extends Parameters
     public static final int CENTER = 2;
     public static final int MAX = 3;
     protected static final String DESCS = "axDescs";
+    protected static final String SHOW_UNITS = "showUnits";
     protected static final String FORMATS = "axFormats";
     protected static final String GRID = "gridLines";
     protected static final String POSITION = "axPos";
     protected static final String BOX = "box";
     protected static final String AXES = "axes";
-    protected static final String DENSITY = "labelDensity";
+    protected static final String X_DENSITY = "xLabelDensity";
+    protected static final String Y_DENSITY = "yLabelDensity";
+    protected static final String Z_DENSITY = "zLabelDensity";
     private static ParameterEgg[] eggs = new ParameterEgg[]{
         new ParameterEgg(DESCS, ParameterType.independent, null),
+        new ParameterEgg(SHOW_UNITS, ParameterType.independent, true),
         new ParameterEgg(FORMATS, ParameterType.independent, null),
         new ParameterEgg(GRID, ParameterType.independent, null),
         new ParameterEgg(POSITION, ParameterType.independent, null),
         new ParameterEgg(BOX, ParameterType.independent, true),
         new ParameterEgg(AXES, ParameterType.independent, true),
-        new ParameterEgg(DENSITY, ParameterType.independent, 6)
+        new ParameterEgg(X_DENSITY, ParameterType.independent, 6),
+        new ParameterEgg(Y_DENSITY, ParameterType.independent, 6),
+        new ParameterEgg(Z_DENSITY, ParameterType.independent, 6)
     };
     protected FontParams fontParams = new FontParams();
 
@@ -105,6 +111,11 @@ public class Axes3DParams extends Parameters
     public boolean[] getGridLines()
     {
         return (boolean[]) getValue(GRID);
+    }
+    
+    public boolean isShowUnits()
+    {
+        return (boolean) getValue(SHOW_UNITS);
     }
 
     public void setXLabel(String s)
@@ -160,7 +171,13 @@ public class Axes3DParams extends Parameters
         ((boolean[]) getValue(GRID))[2] = show;
         fireStateChanged();
     }
-
+    
+    public void setShowUnits(boolean show)
+    {
+        setValue(SHOW_UNITS, show);
+        fireStateChanged();
+    }
+    
     public FontParams getFontParams()
     {
         return fontParams;
@@ -193,14 +210,35 @@ public class Axes3DParams extends Parameters
         fireStateChanged();
     }
 
-    public int getLabelDensity()
+    public int getXLabelDensity()
     {
-        return (Integer) getValue(DENSITY);
+        return (Integer) getValue(X_DENSITY);
     }
 
-    public void setLabelDensity(int labelDensity)
+    public void setXLabelDensity(int labelDensity)
     {
-        setValue(DENSITY, labelDensity);
+        setValue(X_DENSITY, labelDensity);
+        fireStateChanged();
+    }
+    
+    public int getYLabelDensity()
+    {
+        return (Integer) getValue(Y_DENSITY);
+    }
+
+    public void setYLabelDensity(int labelDensity)
+    {
+        setValue(Y_DENSITY, labelDensity);
+        fireStateChanged();
+    }
+    public int getZLabelDensity()
+    {
+        return (Integer) getValue(Z_DENSITY);
+    }
+
+    public void setZLabelDensity(int labelDensity)
+    {
+        setValue(Z_DENSITY, labelDensity);
         fireStateChanged();
     }
 }

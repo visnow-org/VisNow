@@ -39,20 +39,20 @@
 package pl.edu.icm.visnow.geometries.objects;
 
 import java.util.Enumeration;
-import javax.media.j3d.BranchGroup;
-import javax.media.j3d.GeometryArray;
-import javax.media.j3d.IndexedLineStripArray;
-import javax.media.j3d.IndexedTriangleStripArray;
-import javax.media.j3d.LineStripArray;
-import javax.media.j3d.Node;
-import javax.media.j3d.PointArray;
-import javax.media.j3d.PolygonAttributes;
-import javax.media.j3d.Transform3D;
-import javax.media.j3d.TransparencyAttributes;
+import org.jogamp.java3d.BranchGroup;
+import org.jogamp.java3d.GeometryArray;
+import org.jogamp.java3d.IndexedLineStripArray;
+import org.jogamp.java3d.IndexedTriangleStripArray;
+import org.jogamp.java3d.LineStripArray;
+import org.jogamp.java3d.Node;
+import org.jogamp.java3d.PointArray;
+import org.jogamp.java3d.PolygonAttributes;
+import org.jogamp.java3d.Transform3D;
+import org.jogamp.java3d.TransparencyAttributes;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
-import javax.vecmath.Color3f;
-import javax.vecmath.Vector3f;
+import org.jogamp.vecmath.Color3f;
+import org.jogamp.vecmath.Vector3f;
 import org.apache.log4j.Logger;
 import pl.edu.icm.jscic.Field;
 import pl.edu.icm.jscic.RegularField;
@@ -954,9 +954,9 @@ public class RegularField3DGeometry extends RegularFieldGeometry
                         IndexedTriangleStripArray itsa = faces[i][j].getTriangleArray();
                         facesShape.addGeometry(itsa);
                     }
-        } catch (javax.media.j3d.RestrictedAccessException ex) {
+        } catch (org.jogamp.java3d.RestrictedAccessException ex) {
             logger.error("access " + i + " " + j);
-        } catch (javax.media.j3d.MultipleParentException ex) {
+        } catch (org.jogamp.java3d.MultipleParentException ex) {
             logger.error("parent " + i + " " + j);
         }
 

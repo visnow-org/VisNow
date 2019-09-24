@@ -254,7 +254,7 @@ public class ExtendedSkeletonizerUI extends javax.swing.JPanel
 
     public void setInfield(RegularField inField)
     {
-        skeletonizerGUI.setInfield(inField);
+//        skeletonizerGUI.setInfield(inField);
     }
     
     public void setMeshDescription(String desc)

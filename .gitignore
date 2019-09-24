@@ -1,6 +1,7 @@
 /build/
 /dist/
 /nbproject/private/
-/izpack/IzPackConditions/nbproject/private/
-/izpack/IzPackConditions/build/
-/izpack/IzPackConditions/dist/
+/installers/
+/src/doc/vnautohelp/vnhelp_MAP.xml
+/src/doc/vnautohelp/vnhelp_TOC.xml
+/src/doc/vnautohelp/help/modules/

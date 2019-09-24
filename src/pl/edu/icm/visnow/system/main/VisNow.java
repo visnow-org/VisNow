@@ -54,19 +54,22 @@ import java.util.*;
 import java.util.List;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ThreadFactory;
+import java.util.jar.Attributes;
+import java.util.jar.JarInputStream;
+import java.util.jar.Manifest;
 import java.util.regex.Pattern;
 import javax.help.HelpBroker;
 import javax.help.HelpSet;
 import javax.imageio.ImageIO;
 import javax.imageio.ImageReader;
 import javax.imageio.spi.ImageReaderSpi;
+import javax.swing.ImageIcon;
 import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.ToolTipManager;
 import jcuda.driver.*;
 import static jcuda.driver.CUdevice_attribute.*;
 import static jcuda.driver.JCudaDriver.*;
-import org.apache.commons.io.FileUtils;
 import org.apache.log4j.LogManager;
 import org.apache.log4j.Logger;
 import org.apache.log4j.PropertyConfigurator;
@@ -96,9 +99,8 @@ public class VisNow {
     private static final Logger LOGGER = Logger.getLogger(VisNow.class);
     public final static String MAIN_CLASS_NAME = "pl.edu.icm.visnow.system.main.VisNow";
     public final static String TITLE = "VisNow";
-    public final static String VERSION = "1.3";
     public final static String CONFIG_DIR = ".visnow";
-    public final static String CONFIG_VERSION = "0.76";
+    public final static String CONFIG_VERSION = "0.77";
     public final static String PROJECT_NAME = "VisNow";
     public static final String LOG_OUTPUT_DIR = "log"; //subdir of CONFIG_DIR, place for *.log files (has to be equal as path defined in log4j_*.properties)
     private static final String LOG_CONFIG_TEMPLATES_DIR = "config_templates"; //directory of config templates which are copied to CONFIG_DIR
@@ -259,10 +261,49 @@ public class VisNow {
         if (jarPath.endsWith("build/classes/")) { //RUNNING FROM NETBEANS
             devel = true;
             jarPath = jarPath.substring(0, jarPath.length() - 14);
-            return jarPath + "dist/" + PROJECT_NAME + ".jar";
+            File dir = new File(jarPath + "dist/");
+            File[] matches = dir.listFiles(new FilenameFilter()
+            {
+                @Override
+                public boolean accept(File dir, String name)
+                {
+                    return name.startsWith(PROJECT_NAME) && name.endsWith(".jar");
+                }
+            });
+            if (matches != null && matches.length > 0) {
+                try {
+                    return matches[0].getCanonicalPath();
+                } catch (IOException ex) {
+                    return null;
+                }
+            } else {
+                return null;
+            }
         } else { //RUNNING FROM JAR
             devel = false;
             return jarPath;
+        }
+    }
+
+    public static String getVersionNumber()
+    {
+        try (JarInputStream jarStream = new JarInputStream(new FileInputStream(findJarPath()))) {
+            Manifest mf = jarStream.getManifest();
+            Attributes mainAttribs = mf.getMainAttributes();
+            return mainAttribs.getValue("Implementation-Version");
+        } catch (IOException ex) {
+            return null;
+        }
+    }
+    
+    public static String getBuildNumber()
+    {
+        try (JarInputStream jarStream = new JarInputStream(new FileInputStream(findJarPath()))) {
+            Manifest mf = jarStream.getManifest();
+            Attributes mainAttribs = mf.getMainAttributes();
+            return mainAttribs.getValue("Built-Date");
+        } catch (IOException ex) {
+            return null;
         }
     }
 
@@ -371,8 +412,13 @@ public class VisNow {
         if (jarPath == null) {
             return;
         }
-
-        String helpJarPath = jarPath.substring(0, jarPath.lastIndexOf("/")) + "/doc/VisNowHelp.jar";
+        String helpJarPath;
+        if (jarPath.lastIndexOf("/") == -1) {
+            helpJarPath = jarPath.substring(0, jarPath.lastIndexOf("\\")) + "\\doc\\VisNowHelp.jar";
+        }
+        else {
+            helpJarPath = jarPath.substring(0, jarPath.lastIndexOf("/")) + "/doc/VisNowHelp.jar";
+        }
         File helpJarFile = new File(helpJarPath);
 
         String helpHS = "vnhelp_HS.hs";
@@ -620,18 +666,12 @@ public class VisNow {
         return visnow;
     }
 
-    //WTF co to robi?
-    private void profile() {
-        JLabel jl = new JLabel("VisNow");
-        jl.setFont(new java.awt.Font("Tahoma", 1, 9));
-        jl.getFontMetrics(jl.getFont()).charsWidth(
-                jl.getText().toCharArray(),
-                0,
-                jl.getText().length());
-    }
-
     private VisNow() {
-        profile();
+        if (VisNow.getOsType() == VisNow.OsType.OS_MAC) {
+            com.apple.eawt.Application.getApplication().setDockIconImage(
+                new ImageIcon(getClass().getResource(VisNow.getIcon512Path())).getImage()
+            );
+        }
     }
 
     private void init(String args[]) throws VNSystemException {
@@ -646,7 +686,7 @@ public class VisNow {
         this.frameVisible = frameVisible;
         SwingInstancer.swingRunAndWait(new Runnable() {
             @Override
-            public void run() {
+            public void run() {      
                 UIStyle.initStyle();
                 initMemory();
                 jarPath = findJarPath();
@@ -689,8 +729,8 @@ public class VisNow {
                     mainFrame.getApplicationsPanel().addApplication(app);
                     if (args.length != 0) {
                         for (String arg : args) {
-                            // Initializing with the default reader when called with a .vnf filename as a parameter            
-                            if (arg.endsWith(".vnf") || arg.endsWith(".VNF")) {
+                            // Initializing with the default reader when called with a .vnf or .vns filename as a parameter            
+                            if (arg.endsWith(".vnf") || arg.endsWith(".VNF") || arg.endsWith(".vns") || arg.endsWith(".VNS")) {
                                 app.addModuleByName("VisNow field reader",
                                         "pl.edu.icm.visnow.lib.basic.readers.ReadVisNowField.ReadVisNowField",
                                         new Point(100, 20));
@@ -1111,47 +1151,19 @@ public class VisNow {
     private static void initJava3D() {
         LOGGER.info("Initializing Java3D... ");
         try {
-            Class cl = Class.forName("javax.media.j3d.VirtualUniverse");
+            Class cl = Class.forName("org.jogamp.java3d.VirtualUniverse");
             VisNowJava3DInit.initJava3D(debug, LOGGER);
-            persistJava3DState(true);
         } catch (HeadlessException ex) {
             LOGGER.fatal("ERROR: cannot initialize display!", ex);
             System.exit(1);
-        } catch (VisNowJava3DInit.Java3DVersionException ex) {
-            boolean oldState = readJava3DPersistedState();
-            if (oldState) {
-                LOGGER.fatal("ERROR: Java3D version " + ex.getVersion() + " is not supported. Minimum version is 1.5.2! Please refer to VisNow documentation.\nNOTE: Please note that VisNow was already running properly with Java3D on this machine.\nThis might mean that some external changes have been made to your Java3D installation.\nTry reinstalling Java3D or rerun VisNow installer.");
-                try {
-                    JOptionPane.showMessageDialog(null, "ERROR!\n\nJava3D version " + ex.getVersion() + " is not supported.\nMinimum version is 1.5.2!\n\nPlease refer to VisNow documentation.\n\n\n\nNOTE: Please note that VisNow was already running properly with Java3D on this machine.\nThis might mean that some external changes have been made to your Java3D installation.\nTry reinstalling Java3D or rerun VisNow installer.", "Java3D version error", JOptionPane.ERROR_MESSAGE);
-                } catch (HeadlessException hex) {
-                }
-            } else {
-                LOGGER.fatal("ERROR: Java3D version " + ex.getVersion() + " is not supported. Minimum version is 1.5.2! Please refer to VisNow documentation.");
-                try {
-                    JOptionPane.showMessageDialog(null, "ERROR!\n\nJava3D version " + ex.getVersion() + " is not supported.\nMinimum version is 1.5.2!\n\nPlease refer to VisNow documentation.\n\n", "Java3D version error", JOptionPane.ERROR_MESSAGE);
-                } catch (HeadlessException hex) {
-                }
-            }
-            System.exit(1);
         } catch (Exception ex) {
-            boolean oldState = readJava3DPersistedState();
-            if (oldState) {
-                LOGGER.fatal("ERROR: cannot initialize Java3D library!\nNOTE: Please note that VisNow was already running properly with Java3D on this machine.\nThis might mean that some external changes have been made to your Java3D installation.\nTry reinstalling Java3D or rerun VisNow installer.", ex);
-                try {
-                    JOptionPane.showMessageDialog(null, "ERROR!\n\nCannot initialize Java3D library.\n\nPlease refer to VisNow documentation\nor contact your system adminstrator.\n\n\n\nNOTE: Please note that VisNow was already running properly with Java3D on this machine.\nThis might mean that some external changes have been made to your Java3D installation.\nTry reinstalling Java3D or rerun VisNow installer.", "Java3D error", JOptionPane.ERROR_MESSAGE);
-                } catch (HeadlessException hex) {
-                }
-            } else {
-                LOGGER.fatal("ERROR: cannot initialize Java3D library!");
-                try {
-                    JOptionPane.showMessageDialog(null, "ERROR!\n\nCannot initialize Java3D library.\n\nPlease refer to VisNow documentation\nor contact your system adminstrator.\n\n", "Java3D error", JOptionPane.ERROR_MESSAGE);
-                } catch (HeadlessException hex) {
-                }
+            LOGGER.fatal("ERROR: cannot initialize Java3D library!");
+            try {
+                JOptionPane.showMessageDialog(null, "ERROR!\n\nCannot initialize Java3D library.\n\n", "Java3D error", JOptionPane.ERROR_MESSAGE);
+            } catch (HeadlessException hex) {
             }
             System.exit(1);
         }
-//        LOGGER.info("OK");
-//        LOGGER.info("");
     }
 
     /**
@@ -1192,45 +1204,6 @@ public class VisNow {
             }
         }
         return file;
-    }
-
-    private static void persistJava3DState(boolean state) {
-        File file = new File(new File(System.getProperty("user.home")) + File.separator + ".visnow");
-        if (!file.exists()) {
-            file.mkdir();
-        }
-        file = new File(file.getPath() + File.separator + VisNow.CONFIG_VERSION);
-        if (!file.exists()) {
-            file.mkdir();
-        }
-        file = new File(file.getPath() + File.separator + "j3dinit");
-
-        try {
-            BufferedWriter out = new BufferedWriter(new FileWriter(file));
-            out.write("" + state + "\n");
-            out.close();
-        } catch (IOException ex) {
-        }
-    }
-
-    private static boolean readJava3DPersistedState() {
-        File file = new File(new File(System.getProperty("user.home")) + File.separator + ".visnow" + File.separator + VisNow.CONFIG_VERSION + File.separator + "j3dinit");
-        if (!file.exists()) {
-            return false;
-        }
-
-        try {
-            BufferedReader in = new BufferedReader(new FileReader(file));
-            String state = in.readLine();
-            if ("true".equals(state)) {
-                return true;
-            }
-            return false;
-        } catch (FileNotFoundException ex) {
-            return false;
-        } catch (IOException ex) {
-            return false;
-        }
     }
 
     //</editor-fold>
@@ -1302,6 +1275,10 @@ public class VisNow {
         return "/pl/edu/icm/visnow/gui/icons/big/visnow.png";
     }
 
+    public static String getIcon512Path() {
+        return "/pl/edu/icm/visnow/gui/icons/vn.png";
+    }
+    
     //<editor-fold defaultstate="collapsed" desc=" **SPLASH** ">
     static final int PROGRESS_BAR_X_MARGIN = 2;
     static final int PROGRESS_BAR_Y_MARGIN = 60;
@@ -1313,7 +1290,7 @@ public class VisNow {
     static final Font lowerLineFont = new Font("Dialog", Font.PLAIN, 10);
 
     private static void renderSplashFrame(float progress, String loadText) {
-        renderSplashFrame(progress, loadText, TITLE + " v" + VERSION, "Interdisciplinary Centre for Mathematical and Computational Modelling, University of Warsaw");
+        renderSplashFrame(progress, loadText, TITLE + " v" + VisNow.getVersionNumber(), "Interdisciplinary Centre for Mathematical and Computational Modelling, University of Warsaw");
     }
 
     private static void renderSplashFrame(float progress, String loadText, String bottomTextUpperLine, String bottomTextLowerLine) {
@@ -1418,12 +1395,13 @@ public class VisNow {
         return jVersion1;
     }
 
-    public static String getJava3DVersionString() {
-        return (String) javax.media.j3d.VirtualUniverse.getProperties().get("j3d.version");
+    public static String getJava3DVersionString()
+    {
+        return (String) org.jogamp.java3d.VirtualUniverse.getProperties().get("j3d.version");
     }
 
     public static int getJava3DVersion() {
-        Map<String, Object> vuMap = javax.media.j3d.VirtualUniverse.getProperties();
+        Map<String, Object> vuMap = org.jogamp.java3d.VirtualUniverse.getProperties();
         String j3dVersion = (String) vuMap.get("j3d.version");
         j3dVersion = j3dVersion.substring(0, 5);
         int j3dVersion0 = 0;
@@ -1467,10 +1445,10 @@ public class VisNow {
      * @return The device (device ordinal) available for computation. If there is no such device, -1 is returned.
      */
     public static int getCudaDevice() {
-        final String JCUDA_LIBRARY_STRING = "JCuda-0.6.0";
+        
         final int NO_DEVICE = -1;
-
-        if (!isNativeLibraryLoaded(JCUDA_LIBRARY_STRING)) {
+        // CUDA is supported only on Windows and Linux. 
+        if(!(getOsType() == OsType.OS_WINDOWS || getOsType() == OsType.OS_LINUX)) {
             return NO_DEVICE;
         }
 

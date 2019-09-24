@@ -42,8 +42,8 @@ package pl.edu.icm.visnow.lib.basic.filters.GeometricCrop;
 import pl.edu.icm.visnow.engine.core.ParameterName;
 import pl.edu.icm.visnow.geometries.interactiveGlyphs.InteractiveGlyph.GlyphType;
 import pl.edu.icm.visnow.gui.widgets.RunButton;
-import pl.edu.icm.visnow.lib.utils.field.subsetting.GeometricSubsetParams.Depth;
-import pl.edu.icm.visnow.lib.utils.field.subsetting.GeometricSubsetParams.Position;
+import pl.edu.icm.visnow.lib.utils.field.subset.GeometricSubsetParams.Depth;
+import pl.edu.icm.visnow.lib.utils.field.subset.GeometricSubsetParams.Position;
 /**
  *
  * @author know

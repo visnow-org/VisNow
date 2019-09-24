@@ -186,7 +186,6 @@ public class RegularFieldSlice extends OutFieldVisualizationModule
             int axis = parameters.get(SELECTED_AXIS);
             outField = outRegularField = SliceRegularField.sliceField(inField, axis, parameters.get(SLICE_INDEX), !parameters.get(RECALCULATE_MIN_MAX));
             outField.setName(inField.getName());
-            updateMinMax();
             setOutputValue("outField", new VNRegularField(outRegularField));
             prepareOutputGeometry();
             show();

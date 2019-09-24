@@ -38,8 +38,10 @@ public class StartPagePanel extends javax.swing.JPanel
 
     private void postInitComponents()
     {
-        if (VisNow.get() != null)
+        if (VisNow.get() != null) {
             showOnStartupCheckBox.setSelected(!VisNow.get().getMainConfig().isStartPageHidden());
+            jLabel2.setText(VisNow.TITLE + " v" + VisNow.getVersionNumber() + " build "+ VisNow.getBuildNumber());
+        }
     }
 
     /**
@@ -288,7 +290,7 @@ public class StartPagePanel extends javax.swing.JPanel
 
         jLabel1.setFont(jLabel1.getFont().deriveFont((float)15));
         jLabel1.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
-        jLabel1.setText("<html><b>What's new in VisNow v1.3 Pro</b><br/> Major changes:<br/><li>Improved large data support</li>  <li>Many bugs fixed</li> </html>\t");
+        jLabel1.setText("<html><b>What's new in VisNow v1.3</b><br/> Major changes:<br/><li>Improved large data support</li>  <li>Many bugs fixed</li> </html>\t");
         whatsNewPanel.add(jLabel1, java.awt.BorderLayout.CENTER);
 
         whatsNewScrollPane.setViewportView(whatsNewPanel);
@@ -303,7 +305,7 @@ public class StartPagePanel extends javax.swing.JPanel
 
         jLabel2.setFont(jLabel2.getFont().deriveFont((float)10));
         jLabel2.setForeground(new java.awt.Color(153, 153, 153));
-        jLabel2.setText("VisNow v1.3-Pro");
+        jLabel2.setText("VisNow");
         jLabel2.setVerticalAlignment(javax.swing.SwingConstants.BOTTOM);
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;

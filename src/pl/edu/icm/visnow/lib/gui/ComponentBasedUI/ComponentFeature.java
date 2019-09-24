@@ -46,6 +46,7 @@ import pl.edu.icm.jscic.DataContainer;
 import pl.edu.icm.jscic.DataContainerSchema;
 import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.jscic.dataarrays.DataArraySchema;
+import static pl.edu.icm.visnow.lib.gui.ComponentBasedUI.PreferredExtentChangeBehavior.ALWAYS_RESET;
 
 public class ComponentFeature implements Cloneable
 {
@@ -71,7 +72,7 @@ public class ComponentFeature implements Cloneable
     /**
      * indicates how the values are set when component preferredMinValue/preferredMaxValue change
      */
-    protected PreferredRangesChangePolicy policy = PreferredRangesChangePolicy.ALWAYS_RESET;
+    protected PreferredExtentChangeBehavior preferredExtentChangeBehavior = ALWAYS_RESET;
     /**
      * indicates if field pseudo-components (coordinates, indices etc.) are allowed
      */
@@ -120,34 +121,61 @@ public class ComponentFeature implements Cloneable
     {
         this(false, false, false, false, false, false);
     }
-
-    public ComponentFeature(boolean numericsOnly, boolean scalarsOnly, boolean vectorsOnly, boolean addNull, boolean prefereNull, boolean continuousUpdate)
+    
+    public ComponentFeature(boolean pseudoComponentsAllowed, String[] preferedItemNames, 
+                            boolean numericsOnly, boolean scalarsOnly, boolean vectorsOnly, 
+                            boolean addNull, boolean prefereNull, boolean continuousUpdate, 
+                            PreferredExtentChangeBehavior preferredExtentChangeBehavior)
     {
-        this(false, numericsOnly, scalarsOnly, vectorsOnly, addNull, prefereNull, continuousUpdate);
-    }
-
-    public ComponentFeature(boolean pseudoComponentsAllowed, boolean numericsOnly, boolean scalarsOnly, boolean vectorsOnly, boolean addNull,
-                            boolean prefereNull, boolean continuousUpdate)
-    {
-        this(pseudoComponentsAllowed, new String[0], numericsOnly, scalarsOnly, vectorsOnly, addNull, prefereNull, continuousUpdate);
-    }
-
-    public ComponentFeature(boolean pseudoComponentsAllowed, String[] preferedItemNames, boolean numericsOnly, boolean scalarsOnly, boolean vectorsOnly,
-                            boolean addNull, boolean prefereNull, boolean continuousUpdate)
-    {
+        this.preferedItemNames = preferedItemNames;
+        this.pseudoComponentsAllowed = pseudoComponentsAllowed;
         this.numericsOnly = numericsOnly;
         this.scalarsOnly = scalarsOnly;
         this.vectorsOnly = vectorsOnly;
         this.addNull = addNull;
         this.prefereNull = prefereNull;
         this.continuousUpdate = continuousUpdate;
-        this.pseudoComponentsAllowed = pseudoComponentsAllowed;
-        this.preferedItemNames = preferedItemNames;
+        this.preferredExtentChangeBehavior = preferredExtentChangeBehavior;
+    }
+    
+    public ComponentFeature(boolean pseudoComponentsAllowed, 
+                            boolean numericsOnly, boolean scalarsOnly, boolean vectorsOnly, 
+                            boolean addNull, boolean prefereNull, boolean continuousUpdate, 
+                            PreferredExtentChangeBehavior preferredExtentChangeBehavior)
+    {
+        this(pseudoComponentsAllowed, new String[]{}, numericsOnly, scalarsOnly, vectorsOnly, 
+             addNull, prefereNull, continuousUpdate, preferredExtentChangeBehavior);
+    }
+
+    public ComponentFeature(boolean pseudoComponentsAllowed,
+                            boolean numericsOnly, boolean scalarsOnly, boolean vectorsOnly,
+                            boolean addNull, boolean prefereNull, boolean continuousUpdate)
+    {
+        this(pseudoComponentsAllowed, new String[]{}, numericsOnly, scalarsOnly, vectorsOnly, 
+             addNull, prefereNull, continuousUpdate, ALWAYS_RESET);
+    }
+    
+    public ComponentFeature(boolean numericsOnly, boolean scalarsOnly, boolean vectorsOnly,
+                            boolean addNull, boolean prefereNull, boolean continuousUpdate)
+    {
+        this(false, numericsOnly, scalarsOnly, vectorsOnly, 
+             addNull, prefereNull, continuousUpdate);
+    }
+    
+    public ComponentFeature(boolean pseudoComponentsAllowed, String[] preferedItemNames,
+                            boolean numericsOnly, boolean scalarsOnly, boolean vectorsOnly,
+                            boolean addNull, boolean prefereNull, boolean continuousUpdate)
+    {
+        this(pseudoComponentsAllowed, preferedItemNames, numericsOnly, scalarsOnly, vectorsOnly, 
+             addNull, prefereNull, continuousUpdate, ALWAYS_RESET);
     }
 
     public ComponentFeature clone()
     {
-        ComponentFeature cloned = new ComponentFeature(numericsOnly, scalarsOnly, vectorsOnly, addNull, prefereNull, continuousUpdate);
+        ComponentFeature cloned = new ComponentFeature(pseudoComponentsAllowed, preferedItemNames, 
+                                                       numericsOnly, scalarsOnly, vectorsOnly,
+                                                       addNull, prefereNull, continuousUpdate, 
+                                                       preferredExtentChangeBehavior);
         cloned.setContainerSchema(containerSchema);
         cloned.setComponentSchema(componentSchema);
         return cloned;
@@ -303,15 +331,15 @@ public class ComponentFeature implements Cloneable
         return this;
     }
 
-    public void setPolicy(PreferredRangesChangePolicy policy)
+    public void setPolicy(PreferredExtentChangeBehavior policy)
     {
-        this.policy = policy;
+       this.preferredExtentChangeBehavior = policy;
     }
-
-    public ComponentFeature policy(PreferredRangesChangePolicy policy)
+    
+    public ComponentFeature policy(PreferredExtentChangeBehavior policy)
     {
-        this.policy = policy;
-        return this;
+       this.preferredExtentChangeBehavior = policy;
+       return this;
     }
 
     public boolean isAcceptable(DataArray da)
@@ -550,12 +578,9 @@ public class ComponentFeature implements Cloneable
 
     protected void localUpdateUI()
     {
-
     }
 
-    protected void localUpdateComponent()
-    {
-
+    protected void localUpdateComponent(){
     }
 
     protected void reset()

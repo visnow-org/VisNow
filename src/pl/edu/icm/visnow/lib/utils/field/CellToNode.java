@@ -41,13 +41,13 @@ package pl.edu.icm.visnow.lib.utils.field;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashMap;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
 import pl.edu.icm.jscic.CellArray;
 import pl.edu.icm.jscic.CellSet;
 import pl.edu.icm.jscic.IrregularField;
-import pl.edu.icm.jscic.cells.Cell;
-import pl.edu.icm.jscic.cells.CellType;
 import pl.edu.icm.jscic.dataarrays.DataArray;
+import pl.edu.icm.jscic.dataarrays.DataArraySchema;
 import pl.edu.icm.jscic.dataarrays.DataArrayType;
 
 /**
@@ -57,68 +57,100 @@ import pl.edu.icm.jscic.dataarrays.DataArrayType;
 public class CellToNode
 {
     
-    public static void convertCellDataToNodeData(boolean drop, IrregularField inField, IrregularField outField)
+    public static IrregularField convertCellDataToNodeData(boolean drop, IrregularField inField)
     {
-        if (drop)
-            outField.getCellSets().clear();
+        HashMap<String, ArrayList<CellSet>> datas = new HashMap<>();
+        
+        int[] cellDataOffsets = new int[inField.getNCellSets()];
+        int off = 0;
+        for (int i = 0; i < inField.getNCellSets(); i++) {
+            cellDataOffsets[i] = off;
+            CellSet cs = inField.getCellSet(i);
+            if (cs.getComponent(0) != null) 
+                off += cs.getComponent(0).getNElements();
+        }
+        
+        for (CellSet cs : inField.getCellSets()) 
+            dataArrayLoop:        
+            for (DataArray inDA : cs.getComponents()) {
+                 DataArraySchema daS = inDA.getSchema();
+                 String cDaN = daS.getName();
+                 while (datas.containsKey(cDaN)) {
+                     DataArray xDA = datas.get(cDaN).get(0).getComponent(cDaN);
+                     if (inDA.getType() == xDA.getType() && 
+                         inDA.getVectorLength() == xDA.getVectorLength() &&
+                         inDA.getUnit().equals(xDA.getUnit())) {
+                         datas.get(cDaN).add(cs);
+                         continue dataArrayLoop;         //compatible cell data array found in some cell set
+                     }
+                     cDaN = cDaN + "_";
+                 } // no data compatible with inDA found
+                 ArrayList<CellSet> newV = new ArrayList<>();
+                 newV.add(cs);
+                 datas.put(cDaN, newV);
+            }
+        IrregularField outField = inField.cloneShallow();
         int nNodes = (int) inField.getNNodes();
         int[] counts = new int[nNodes];
-        int csId = 0;
-        for (CellSet cs : inField.getCellSets()) {
-            ArrayList<DataArray> cellData = cs.getComponents();
-            for (DataArray inDA : cellData) {
-                float[] inD = inDA.getRawFloatArray().getData();
-                int vlen = inDA.getVectorLength();
-                float[] outD = new float[nNodes * vlen];
-                java.util.Arrays.fill(counts, 0);
-                java.util.Arrays.fill(outD, 0.f);
-                for (int i = 0; i < Cell.getNProperCellTypes(); i++) {
-                    int nv = CellType.getType(i).getNVertices();
-                    CellArray ca = cs.getCellArray(CellType.getType(i));
+        for (String daName : datas.keySet()) {
+            DataArray da = datas.get(daName).get(0).getComponent(daName);
+            int vlen = da.getVectorLength();
+            float[] outD = new float[nNodes * vlen];
+            java.util.Arrays.fill(counts, 0);
+            java.util.Arrays.fill(outD, 0.f);
+            for (CellSet cs : datas.get(daName)) {
+                
+                int offset = 0;
+                for (int i = 0; i < inField.getNCellSets(); i++) 
+                    if (cs == inField.getCellSet(i))
+                        offset = cellDataOffsets[i];
+                
+                int badInd = 0;
+                float[] inD = cs.getComponent(daName).getRawFloatArray().getData();
+                for (CellArray ca : cs.getCellArrays()) {
                     if (ca == null)
                         continue;
+                    int nv = ca.getNCellNodes();
                     int[] nodes = ca.getNodes();
                     int[] indices = ca.getDataIndices();
-                    for (int j = 0; j < ca.getNCells(); j++) {
-                        int iin = vlen * indices[j];
-                        for (int l = nv * j; l < nv * (j + 1); l++) {
-                            int iout = vlen * nodes[l];
+                    for (int i = 0; i < ca.getNCells(); i++) {
+                        int iin = vlen * (indices[i] - offset);                      // cell data for i-th cell start at iin
+//                        int iin = vlen * indices[i];                      // cell data for i-th cell start at iin
+                        for (int l = nv * i; l < nv * (i + 1); l++) {     // nodes of i-th cell
+                            int iout = vlen * nodes[l];                   // node data for l-th node start at iout
                             counts[nodes[l]] += 1;
                             for (int k = 0; k < vlen; k++)
                                 try {
                                     outD[iout + k] += inD[iin + k];
                                 } catch (Exception e) {
-                                    System.out.printf("%s cell array %d cell nnodes %d  cell %d ",
-                                            cs.getName(), i, nv, j);
-                                    System.out.printf(" node %d:%d ",
-                                            l, nodes[l]);
-                                    System.out.printf("in idx %d out idx %d %n",
-                                            iin, iout);
-                                    System.out.println("");
+                                    badInd += 1;
                                 }
                         }
                     }
                 }
-                for (int i = 0; i < nNodes; i++) {
-                    if (counts[i] == 0)
-                        continue;
-                    float f = 1.f / counts[i];
-                    for (int j = i * vlen; j < (i + 1) * vlen; j++)
-                        outD[j] *= f;
-                }
-                String name = inDA.getName();
-                if (outField.getComponent(name) != null)
-                    name += csId;
-                outField.addComponent(DataArray.create(outD, vlen, name).unit(inDA.getUnit()).userData(inDA.getUserData()));
             }
-            if (drop) {
+            float avg = 0;
+            for (int i = 0; i < nNodes; i++) {
+                if (counts[i] == 0)
+                    continue;
+                for (int j = i * vlen; j < (i + 1) * vlen; j++) {
+                    outD[j] /= counts[i];
+                    avg += outD[j];
+                }
+            }
+            System.out.println("");
+            outField.addComponent(DataArray.create(outD, vlen, daName).unit(da.getUnit()).userData(da.getUserData()));
+        }
+        if (drop) {
+            outField.getCellSets().clear();
+            for (CellSet cs : inField.getCellSets()) {
                 CellSet outCS = new CellSet(cs.getName());
                 outCS.setCellArrays(cs.getCellArrays());
                 outCS.setBoundaryCellArrays(cs.getBoundaryCellArrays());
                 outField.addCellSet(outCS);
             }
-            csId += 1;
         }
+        return outField;
     }
 
     public static void convertNodeDataToCellData(IrregularField inField, IrregularField outField)
@@ -181,10 +213,10 @@ public class CellToNode
             for (int i = 0; i < nInterpolated; i++) {
                 DataArray inDA = interpolatedComponents[i];
                 cs.addComponent(DataArray.create(outData[i], vLens[i], inDA.getName()).
-                        unit(inDA.getUnit()).
-                        preferredRanges(inDA.getPreferredMinValue(),     inDA.getPreferredMaxValue(), 
-                                        inDA.getPreferredPhysMinValue(), inDA.getPreferredPhysMaxValue()).
-                        userData(inDA.getUserData()));
+                                unit(inDA.getUnit()).
+                                preferredRanges(inDA.getPreferredMinValue(),     inDA.getPreferredMaxValue(), 
+                                                inDA.getPreferredPhysMinValue(), inDA.getPreferredPhysMaxValue()).
+                                userData(inDA.getUserData()));
             }
         }
     }

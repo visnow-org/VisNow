@@ -38,19 +38,15 @@
 //</editor-fold>
 package pl.edu.icm.visnow.lib.basic.utilities.Annotations;
 
-import java.awt.Color;
-import javax.media.j3d.*;
-import pl.edu.icm.visnow.engine.core.Parameters;
+import java.util.ArrayList;
+import org.jogamp.java3d.*;
 import pl.edu.icm.visnow.geometries.objects.DataMappedGeometryObject;
 import pl.edu.icm.visnow.geometries.objects.generics.OpenBranchGroup;
 import pl.edu.icm.visnow.geometries.parameters.FontParams;
-import static pl.edu.icm.visnow.geometries.parameters.FontParamsShared.*;
-import pl.edu.icm.visnow.geometries.utils.Texts2D;
+import pl.edu.icm.visnow.geometries.textUtils.Texts2D;
 import pl.edu.icm.visnow.geometries.utils.Texts3D;
 import pl.edu.icm.visnow.geometries.utils.transform.LocalToWindow;
 import pl.edu.icm.visnow.geometries.viewer3d.Display3DPanel;
-import static pl.edu.icm.visnow.lib.basic.utilities.Annotations.AnnotationsShared.*;
-import pl.edu.icm.visnow.lib.utils.geometry2D.CXYZString;
 
 /**
  *
@@ -59,72 +55,66 @@ import pl.edu.icm.visnow.lib.utils.geometry2D.CXYZString;
 public class AnnotationsObject extends DataMappedGeometryObject
 {
 
-    private CXYZString[] glyphs = null;
-//    private Parameters params;
-//    private FontParams fontParams;
+    private Texts2D glyphs = null;
     private OpenBranchGroup outGroup = null;
+    private final Params params;
+    private final FontParams fontParams;
 
-    public AnnotationsObject()
+    public AnnotationsObject(Params params, FontParams fontParams)
     {
         name = "text glyphs";
+        this.fontParams = fontParams;
+        this.params = params;
     }
 
     @Override
     public void drawLocal2D(J3DGraphics2D vGraphics, LocalToWindow ltw, int width, int height)
     {
-        if (ltw == null || glyphs == null || glyphs.length < 1)
-            return;
-        for (int i = 0; i < glyphs.length; i++) {
-            if (glyphs[i] != null && glyphs[i].getString() != null && !glyphs[i].getString().isEmpty()) {
-                glyphs[i].update(ltw);
-                glyphs[i].draw(vGraphics, width, height);
-            }
-        }
+        glyphs.draw(vGraphics, ltw, width, height);
     }
 
-    public void prepareGlyphs(Parameters params, FontParams fontParams)
+    public void prepareGlyphs()
     {
         Display3DPanel panel = getCurrentViewer();
         if (panel == null)
             return;
-        
-            fontParams.createFontMetrics(localToWindow,
-                    panel.getWidth(),
-                    panel.getHeight());
-        
+        fontParams.createFontMetrics(localToWindow, panel.getWidth(), panel.getHeight());
         if (outGroup != null)
             outGroup.detach();
         outGroup = null;
         glyphs = null;
-        if (params.get(TEXTS) == null)
+        if (params.getTexts() == null)
             return;
+        ArrayList<String[]> fullTexts = params.getTexts();
+        String[][] texts = new String[fullTexts.size()][1];
+        String[] texts3 = new String[fullTexts.size()];
+        for (int i = 0; i < texts.length; i++) {
+            texts3[i] = texts[i][0] = fullTexts.get(i)[0];
+        }
+        float[] crds = new float[3 * params.getCoords().size()];
+        for (int i = 0; i < params.getCoords().size(); i++)
+            System.arraycopy(params.getCoords().get(i), 0, crds, 3 * i, 3);
         if (fontParams.isThreeDimensional()) {
-            outGroup = new Texts3D(params.get(COORDS), params.get(TEXTS), fontParams);
+            outGroup = new Texts3D(crds, texts3, fontParams);
             addNode(outGroup);
             setExtents(((Texts3D) outGroup).getExtents());
         } else {
-            Texts2D texts2D = new Texts2D(params.get(COORDS), params.get(TEXTS), fontParams);
-            glyphs = texts2D.getGlyphs();
+            glyphs = new Texts2D(crds, texts, fontParams);
             geometryObj.getCurrentViewer().refresh();
         }
     }
 
-    public void update(Parameters p)
-    {
-        FontParams fontParams = new FontParams(p.get(FONT_PARAMS_THREE_DIMENSIONAL), p.get(FONT_PARAMS_GLYPHS_SIZE), p.get(FONT_PARAMS_PRECISION), p.get(FONT_PARAMS_FONT_NAME), p.get(FONT_PARAMS_FONT_TYPE), new Color(p.get(FONT_PARAMS_COLOR)));
-        prepareGlyphs(p, fontParams);
+    public String[][] getTexts() {
+        return glyphs == null ? null : glyphs.getTexts();
     }
 
-    /*
-     @Override
-     public void setCurrentViewer(Display3DPanel panel) {
-     this.myViewer = panel;
-     outObj.setCurrentViewer(panel);
+    public float[] getTextCoords() {
+        return glyphs == null ? null : glyphs.getTextCoords();
+    }
+    
+    public void update()
+    {
+        prepareGlyphs();
+    }
 
-     for(GeometryObject child : geomChildren) {
-     child.setCurrentViewer(panel);
-     }
-        
-     prepareGlyphs();
-     } */
 }

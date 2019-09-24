@@ -40,8 +40,8 @@
 
 package pl.edu.icm.visnow.geometries.interactiveGlyphs;
 
-import javax.media.j3d.GeometryArray;
-import javax.media.j3d.IndexedLineArray;
+import org.jogamp.java3d.GeometryArray;
+import org.jogamp.java3d.IndexedLineArray;
 import static pl.edu.icm.visnow.geometries.interactiveGlyphs.InteractiveGlyph.GlyphType.RECTANGLE;
 import static pl.edu.icm.visnow.geometries.interactiveGlyphs.InteractiveGlyphParams.*;
 
@@ -60,7 +60,10 @@ public class RectangleGlyph extends Glyph
         super(params);
         type = RECTANGLE;
         setName("rectangle glyph");
-        visibleWidgets = W_ROT_VIS | U_RANGE_VIS | V_RANGE_VIS;
+        visibleWidgets = W_ROT_VIS | 
+                         U_TRANS_VIS | V_TRANS_VIS | 
+                         U_RANGE_VIS | V_RANGE_VIS | 
+                         SCALE_VIS   | VOLUME_VIS;
         params.setVisibleWidgets(visibleWidgets);
         glyphVerts = new float[] {-1, -1, 0,   -1,  1, 0,
                                    1, -1, 0,    1,  1, 0, 
@@ -77,6 +80,8 @@ public class RectangleGlyph extends Glyph
         lines.setColors(0, lineColors);
         lineShape.addGeometry(lines);
         glyphGroup.addChild(lineShape);
+        reper = new Reper2D(params);
+        addChild(reper);
     }
     
     @Override
@@ -84,15 +89,26 @@ public class RectangleGlyph extends Glyph
     {
         for (int i = 0; i < 2; i++) {
             float c = params.center[i];
-            float u = params.uScale * params.u[i];
-            float v = params.vScale * params.v[i];
-            glyphVerts[     i] = glyphVerts[12 + i] = c - u - v;
-            glyphVerts[ 3 + i] = glyphVerts[18 + i] = c - u + v;
-            glyphVerts[ 6 + i] = glyphVerts[15 + i] = c + u - v;
-            glyphVerts[ 9 + i] = glyphVerts[21 + i] = c + u + v;
+            float u0 = params.uRange[0] * params.u[i];
+            float u1 = params.uRange[1] * params.u[i];
+            float v0 = params.vRange[0] * params.v[i];
+            float v1 = params.vRange[1] * params.v[i];
+            
+            glyphVerts[     i] = glyphVerts[12 + i] = c + u0 + v0;
+            glyphVerts[ 3 + i] = glyphVerts[18 + i] = c + u0 + v1;
+            glyphVerts[ 6 + i] = glyphVerts[15 + i] = c + u1 + v0;
+            glyphVerts[ 9 + i] = glyphVerts[21 + i] = c + u1 + v1;
+            
             System.arraycopy(currentColors[2 - i], 0, lineColors, 3 * i, 3);
         }
         lines.setCoordinates(0, glyphVerts);
         lines.setColors(0, lineColors);
+        float s = params.getScale();
+        if (showReper && reper.getParent() == null)
+            addChild(reper);
+        if (!showReper && reper.getParent() != null)
+            removeChild(reper);
+        if (reper.getParent() != null)
+            reper.update(new float[] {s, s, s});
     }
 }

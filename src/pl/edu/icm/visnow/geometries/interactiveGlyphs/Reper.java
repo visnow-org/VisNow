@@ -40,8 +40,7 @@
 
 package pl.edu.icm.visnow.geometries.interactiveGlyphs;
 
-import javax.media.j3d.GeometryArray;
-import javax.media.j3d.IndexedLineStripArray;
+import org.jogamp.java3d.IndexedLineStripArray;
 import pl.edu.icm.visnow.geometries.objects.generics.OpenBranchGroup;
 import pl.edu.icm.visnow.geometries.objects.generics.OpenShape3D;
 
@@ -51,40 +50,28 @@ import pl.edu.icm.visnow.geometries.objects.generics.OpenShape3D;
  * Warsaw University, Interdisciplinary Centre
  * for Mathematical and Computational Modelling)
  */
-public class Reper extends OpenBranchGroup
+abstract public class Reper extends OpenBranchGroup
 {
-    protected IndexedLineStripArray glyphLines       = 
-            new IndexedLineStripArray(15,  
-                                      GeometryArray.COORDINATES | GeometryArray.COLOR_3, 
-                                      18, new int[] {3, 3, 3, 3, 3, 3});
-    protected OpenShape3D lineShape                  = new OpenShape3D("lines");
-    protected float[]   glyphVerts = new float[45];
+    protected InteractiveGlyphParams params;
+    protected IndexedLineStripArray glyphLines;
+    protected OpenShape3D lineShape    = new OpenShape3D("lines");
+    protected float[]   scale;
+    protected float[]   glyphVerts;
     protected float[][] currentColors = InteractiveGlyphParams.LIGHT_COLORS;
     protected float[]   lineColors = {0, .6f, .6f, .6f, .6f, 0, .6f, 0, .6f};
     
     public Reper(InteractiveGlyphParams params)
     {
         super();
-        glyphVerts = new float[45];
-        update(new float[]{0, 0, 0}, 1, 1, 1,
-               new float[]{1, 0, 0}, new float[]{0, 1, 0}, new float[]{0, 0, 1});
-        glyphLines.setCoordinateIndices(0, new int[] {0,  1,  2,  3,  1,  4, 
-                                                      5,  6,  7,  8,  6,  9,
-                                                     10, 11, 12, 13, 11, 14});
-        glyphLines.setColorIndices(0, new int[] {0, 0, 0, 0, 0, 0, 
-                                                 1, 1, 1, 1, 1, 1, 
-                                                 2, 2, 2, 2, 2, 2});
-        glyphLines.setCapability(GeometryArray.ALLOW_COORDINATE_READ);
-        glyphLines.setCapability(GeometryArray.ALLOW_COORDINATE_WRITE);
-        glyphLines.setCapability(GeometryArray.ALLOW_COLOR_READ);
-        glyphLines.setCapability(GeometryArray.ALLOW_COLOR_WRITE);
-        glyphLines.setCoordinates(0, glyphVerts);
-        glyphLines.setColors(0, lineColors);
-        lineShape.addGeometry(glyphLines);
-        addChild(lineShape);
-        currentColors = params.getCurrentColors();
-        for (int i = 0; i < 3; i++)
-            System.arraycopy(currentColors[(i + 1) % 3], 0, lineColors, 3 * i, 3);
+        this.params = params;
+        scale = new float[] {1, 1, 1};
+    }
+    
+    public Reper(InteractiveGlyphParams params, float[] scale)
+    {
+        super();
+        this.params = params;
+        this.scale = scale;
     }
     
     public void updateColors(float[][] currentColors)
@@ -93,32 +80,10 @@ public class Reper extends OpenBranchGroup
             System.arraycopy(currentColors[(i + 1) % 3], 0, lineColors, 3 * i, 3);
     }
     
-    private void addArrow(float[] center, float scale, 
-                          float[] uu, float[] vv, float[] ww, int s)
-    {
-        float t = (float)Math.sqrt(3) * .05f;
-        for (int i = 0; i < 3; i++) {
-            float c = center[i];
-            float u = scale * uu[i];
-            float v = scale * vv[i];
-            float w = scale * ww[i];
-            glyphVerts[s + i]       = c - u;
-            glyphVerts[s + 3 + i]   = c + u;
-            glyphVerts[s + 6 + i]   = c + .85f * u + .07f * v;
-            glyphVerts[s + 9 + i]   = c + .85f * u - .035f * v - t * w;
-            glyphVerts[s + 12 + i]  = c + .85f * u - .035f * v + t * w;
-        }
-    }
+    abstract public void update(float[] scale);
     
-    public void update(float[] center, 
-                       float scaleU, float scaleV, float scaleW,
-                       float[] uu, float[] vv, float[] ww)
+    public final void update()
     {
-        float[][] r = new float[][] {uu, vv, ww};
-        float[] scale = new float[] {scaleU, scaleV, scaleW};
-        for (int i = 0; i < 3; i++) 
-            addArrow(center, scale[i], r[i], r[(i + 1) % 3], r[(i + 2) % 3], 15 * i);
-        glyphLines.setCoordinates(0, glyphVerts);
-        glyphLines.setColors(0, lineColors);
+        update(scale);
     }
 }

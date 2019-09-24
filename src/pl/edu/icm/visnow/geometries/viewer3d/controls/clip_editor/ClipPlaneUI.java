@@ -36,8 +36,8 @@
  exception statement from your version. */
 package pl.edu.icm.visnow.geometries.viewer3d.controls.clip_editor;
 
-import javax.media.j3d.ModelClip;
-import javax.vecmath.Vector4d;
+import org.jogamp.java3d.ModelClip;
+import org.jogamp.vecmath.Vector4d;
 import static org.apache.commons.math3.util.FastMath.*;
 
 /**

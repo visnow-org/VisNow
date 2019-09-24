@@ -38,9 +38,6 @@
 //</editor-fold>
 package pl.edu.icm.visnow.geometries.gui;
 
-import java.awt.Insets;
-import java.awt.event.ComponentAdapter;
-import java.awt.event.ComponentEvent;
 import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.FileReader;
@@ -48,9 +45,6 @@ import java.io.LineNumberReader;
 import java.io.PrintWriter;
 import java.util.Vector;
 import javax.swing.JFileChooser;
-import javax.swing.JFrame;
-import javax.swing.UIManager;
-import javax.swing.WindowConstants;
 import pl.edu.icm.visnow.geometries.objects.SignalingTransform3D;
 import javax.swing.JTree;
 import javax.swing.filechooser.FileNameExtensionFilter;

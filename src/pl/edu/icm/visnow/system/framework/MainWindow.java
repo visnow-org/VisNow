@@ -49,7 +49,6 @@ import pl.edu.icm.visnow.application.application.Application;
 import pl.edu.icm.visnow.engine.error.Displayer;
 import pl.edu.icm.visnow.engine.exception.VNException;
 import pl.edu.icm.visnow.engine.exception.VNSystemException;
-import pl.edu.icm.visnow.engine.library.LibraryCore;
 import pl.edu.icm.visnow.help.whatnew.WhatNewFrame;
 import pl.edu.icm.visnow.system.config.PreferencesWindow;
 import pl.edu.icm.visnow.system.main.VisNow;
@@ -144,7 +143,7 @@ public class MainWindow extends javax.swing.JFrame
         undoItem.setVisible(false);
         redoItem.setVisible(false);
         historyItem.setVisible(false);
-        setIconImage(new ImageIcon(getClass().getResource("/pl/edu/icm/visnow/gui/icons/big/visnow.png")).getImage());
+        setIconImage(new ImageIcon(getClass().getResource(VisNow.getIconPath())).getImage());
         applicationsPanel = new ApplicationsPanel();
         preferencesWindow = new PreferencesWindow();
         menu = new MainMenu(this);
@@ -165,7 +164,7 @@ public class MainWindow extends javax.swing.JFrame
             openTestDataMenu.setVisible(false);
 
         VNSwingUtils.setFillerComponent(mainPanel, applicationsPanel);
-        setTitle(VisNow.TITLE + " v" + VisNow.VERSION);
+        setTitle(VisNow.TITLE + " v" + VisNow.getVersionNumber() + " build "+ VisNow.getBuildNumber());
 
         userMessagePanelToggle(false);
     }

@@ -40,6 +40,7 @@ package pl.edu.icm.visnow.lib.utils.numeric.minimization;
 
 import static org.apache.commons.math3.util.FastMath.*;
 import java.util.ArrayList;
+import org.apache.log4j.Logger;
 import pl.edu.icm.visnow.lib.utils.events.MinimizationStepEvent;
 import pl.edu.icm.visnow.lib.utils.events.MinimizationStepListener;
 
@@ -65,6 +66,7 @@ public class ConjugateGradients
     private boolean paused = false;
     private boolean oneStep = false;
     private ConjugateGradientsParameters params = null;
+    private static final Logger LOGGER = Logger.getLogger(ConjugateGradients.class);
 
     /**
      * Creates a new instance of ConjugatedGradients
@@ -226,7 +228,7 @@ public class ConjugateGradients
             /*
              * serious problem, should never occur!
              */
-            System.out.println("dir_deriv_0 = " + dir_deriv_0 + " > 0");
+            LOGGER.warn("dir_deriv_0 = " + dir_deriv_0 + " > 0");
             return LINEAR_SEARCH_ERROR;
         }
 
@@ -303,7 +305,7 @@ public class ConjugateGradients
         // either very irregular behavior of minimized  function or (more probably)
         // error in gradient computation
         if (success == 0)
-            System.out.println("max interpolations exceeded");
+            LOGGER.warn("max interpolations exceeded");
         return (success);
     }
 

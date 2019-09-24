@@ -61,6 +61,8 @@ import static pl.edu.icm.visnow.lib.utils.field.CellToNode.convertCellDataToNode
 import pl.edu.icm.visnow.lib.utils.field.GeometricOrientation;
 import pl.edu.icm.visnow.lib.utils.field.VectorComponentCombiner;
 import pl.edu.icm.visnow.lib.utils.io.InputSource;
+import static pl.edu.icm.visnow.lib.utils.field.MergeIrregularField.mergeCellSet;
+import pl.edu.icm.visnow.system.main.VisNow;
 
 /**
  * @author Krzysztof S. Nowinski (know@icm.edu.pl)
@@ -115,6 +117,7 @@ public class ReadUCD extends OutFieldVisualizationModule
             new Parameter<>(INDICES, true),
             new Parameter<>(INPUT_SOURCE, InputSource.FILE),
             new Parameter<>(CELL_TO_NODE, true),
+            new Parameter<>(MERGE_CELL_SETS, true),
             new Parameter<>(DROP_CELL_DATA, true)
         };
     }
@@ -139,6 +142,8 @@ public class ReadUCD extends OutFieldVisualizationModule
     public void onActive()
     {
         boolean binary = false;
+        if (parameters.get(FILENAME) == null)
+            return;
         Parameters p = parameters.getReadOnlyClone();
         notifyGUIs(p, isFromVNA(), false);
         
@@ -158,9 +163,10 @@ public class ReadUCD extends OutFieldVisualizationModule
             if (tmpField == null)
                 return;         
             GeometricOrientation.recomputeOrientations(tmpField);
-            IrregularField transientField = tmpField.cloneShallow();
-            if (parameters.get(CELL_TO_NODE)) 
-                convertCellDataToNodeData(parameters.get(DROP_CELL_DATA), tmpField, transientField);
+            IrregularField transientField = 
+                    parameters.get(CELL_TO_NODE) ?
+                    convertCellDataToNodeData(parameters.get(DROP_CELL_DATA), tmpField) :
+                    tmpField.cloneShallow();
             outIrregularField = transientField.cloneShallow();
             outIrregularField.removeComponents();
             for (DataArray component : transientField.getComponents()) {
@@ -170,15 +176,25 @@ public class ReadUCD extends OutFieldVisualizationModule
                     outIrregularField.addComponent(component.cloneShallow());
             }
             VectorComponentCombiner.combineVectors(outIrregularField);
+            
+            if (parameters.get(MERGE_CELL_SETS))
+                outIrregularField = mergeCellSet(outIrregularField);
+
             computeUI.setFieldDescription(outIrregularField.description());
             setOutputValue("UCD field", new VNIrregularField(outIrregularField));
         }
-        
+        if (outIrregularField == null)
+            return;
         outField = outIrregularField;
         prepareOutputGeometry();
         renderingParams.setShadingMode(RenderingParams.FLAT_SHADED);
         for (PresentationParams csParams : presentationParams.getChildrenParams()) 
             csParams.getRenderingParams().setShadingMode(RenderingParams.FLAT_SHADED);
+        if (VisNow.get().getMainConfig().isDefaultOutline() && outField.getTrueNSpace() == 3) {
+            ui.getPresentationGUI().getRenderingGUI().setOutlineMode(true);
+            renderingParams.setMinEdgeDihedral(10);
+            renderingParams.setDisplayMode(RenderingParams.EDGES);
+        }
         show();
     }
 

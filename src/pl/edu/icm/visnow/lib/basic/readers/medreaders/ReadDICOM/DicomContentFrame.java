@@ -50,7 +50,6 @@ import javax.swing.tree.TreeModel;
 import javax.swing.tree.TreeNode;
 import javax.swing.tree.TreePath;
 import javax.swing.tree.TreeSelectionModel;
-import org.ujmp.core.collections.ArrayIndexList;
 import pl.edu.icm.visnow.system.framework.ScreenInfo;
 import pl.edu.icm.visnow.system.main.VisNow;
 
@@ -504,7 +503,7 @@ public class DicomContentFrame extends javax.swing.JFrame {
         Object tmpRoot = tm.getRoot();
         if (tmpRoot instanceof DicomDirectoryRecordFactory.TopDirectoryRecord) {
             DicomDirectoryRecordFactory.TopDirectoryRecord root = (DicomDirectoryRecordFactory.TopDirectoryRecord) tmpRoot;
-            ArrayList<DicomDirectoryRecordFactory.StudyDirectoryRecord> studiesList = new ArrayIndexList<>();
+            ArrayList<DicomDirectoryRecordFactory.StudyDirectoryRecord> studiesList = new ArrayList<>();
             for (int i = 0; i < root.getChildCount(); i++) {
                 //loop over patients
                 if (root.getChildAt(i) instanceof DicomDirectoryRecordFactory.PatientDirectoryRecord) {

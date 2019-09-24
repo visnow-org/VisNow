@@ -36,7 +36,7 @@
  exception statement from your version. */
 package pl.edu.icm.visnow.lib.basic.mappers.TubeGlyphs;
 
-import javax.media.j3d.*;
+import org.jogamp.java3d.*;
 import static org.apache.commons.math3.util.FastMath.*;
 import pl.edu.icm.jscic.CellArray;
 import pl.edu.icm.jscic.IrregularField;
@@ -251,10 +251,12 @@ public class TubeGlyphs extends VisualizationModule
             }
             for (int l = 0; l < gt.getNverts(); l += 2, ivert += 6)
                 for (int i = 0; i < 3; i++) {
-                    verts[ivert + i] = vn * sn0 * tVerts[3 * l] * v[i] + wn * sn0 * tVerts[3 * l + 1] * w[i] + coords[3 * k0 + i];
-                    verts[ivert + 3 + i] = vn * sn1 * tVerts[3 * l + 3] * v[i] + wn * sn1 * tVerts[3 * l + 4] * w[i] + coords[3 * k1 + i];
-                    normals[ivert] = vn * tNormals[3 * l] * v[i] + wn * tNormals[3 * l + 1] * w[i] + p[i] * tNormals[3 * l + 2] / pm;
-                    normals[ivert + 3 + i] = vn * tNormals[3 * l + 3] * v[i] + wn * tNormals[3 * l + 4] * w[i] + p[i] * tNormals[3 * l + 5] / pm;
+                    float t = vn * tVerts[3 * l]     * v[i] + wn * tVerts[3 * l + 1] * w[i];
+                    verts[ivert + i]     = sn0 * t + coords[3 * k0 + i];
+                    verts[ivert + 3 + i] = sn1 * t + coords[3 * k1 + i];
+                    normals[ivert]         = 
+                    normals[ivert + 3 + i] = 
+                            vn * tNormals[3 * l] * v[i] + wn * tNormals[3 * l + 1] * w[i];
                 }
         }
         surf.setCoordinates(0, verts);
@@ -286,9 +288,7 @@ public class TubeGlyphs extends VisualizationModule
                     PolygonAttributes.POLYGON_FILL,
                     PolygonAttributes.CULL_NONE, 0.f, true);
             app.setPolygonAttributes(pattr);
-            OpenLineAttributes lattr = new OpenLineAttributes(1.f, OpenLineAttributes.PATTERN_SOLID, true);
-            app.setLineAttributes(lattr);
-            colors = ColorMapper.mapColorsIndexed(inField, dataMappingParams, glyphV, dataMappingParams.getDefaultColor()/*renderingParams.getDiffuseColor()*/, colors);
+            colors = ColorMapper.mapColorsIndexed(inField, dataMappingParams, glyphV, dataMappingParams.getDefaultColor(), colors);
         }
         surf.setColors(0, colors);
         surfaces.setAppearance(app);

@@ -40,7 +40,7 @@ package pl.edu.icm.visnow.lib.basic.viewers.HapticViewer3D.gui.haptics.forces_pa
 
 import java.math.BigDecimal;
 import javax.swing.JOptionPane;
-import javax.vecmath.Point3f;
+import org.jogamp.vecmath.Point3f;
 import pl.edu.icm.visnow.lib.basic.viewers.HapticViewer3D.model.haptic_forces.forces.Gravity;
 import pl.edu.icm.visnow.lib.basic.viewers.HapticViewer3D.model.haptic_forces.forces.IForce;
 

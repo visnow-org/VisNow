@@ -40,8 +40,8 @@
 
 package pl.edu.icm.visnow.geometries.interactiveGlyphs;
 
-import javax.media.j3d.GeometryArray;
-import javax.media.j3d.IndexedLineArray;
+import org.jogamp.java3d.GeometryArray;
+import org.jogamp.java3d.IndexedLineArray;
 import static pl.edu.icm.visnow.geometries.interactiveGlyphs.InteractiveGlyph.GlyphType.PLANAR_LINE;
 import static pl.edu.icm.visnow.geometries.interactiveGlyphs.InteractiveGlyphParams.*;
 
@@ -121,8 +121,8 @@ public class PlanarLineGlyph extends Glyph
                 lineColors[3 * i + j] = currentColors[i + 1][j];
         for (int i = 0; i < 3; i++) {
             float c = params.center[i];
-            float u = params.scale * params.u[i];
-            float v = params.scale * params.v[i];
+            float u = params.glyphDim * params.u[i];
+            float v = params.glyphDim * params.v[i];
             
             glyphVerts[i]      = c - u;
             glyphVerts[3 + i]  = c + u;

@@ -37,10 +37,13 @@
 package pl.edu.icm.visnow.lib.basic.mappers.Glyphs;
 
 import javax.swing.event.ChangeEvent;
+import javax.swing.event.ChangeListener;
 import pl.edu.icm.visnow.engine.core.ParameterEgg;
 import pl.edu.icm.visnow.engine.core.ParameterType;
 import pl.edu.icm.visnow.engine.core.Parameters;
 import static org.apache.commons.math3.util.FastMath.*;
+import pl.edu.icm.visnow.lib.gui.ComponentBasedUI.range.ComponentSubrange;
+import pl.edu.icm.visnow.lib.gui.FieldBasedUI.DownsizeUI.DownsizeParams;
 
 /**
  *
@@ -51,12 +54,11 @@ public class Params extends Parameters
     public static final int GEOMETRY_CHANGED = 3;
     public static final int GLYPHS_CHANGED = 2;
     public static final int COORDS_CHANGED = 1;
+    protected ComponentSubrange validComponentRange = new ComponentSubrange(true, false, false, true, true, true);
     protected int change = 0;
+    protected DownsizeParams downsizeParams = new DownsizeParams(10, 100000, false);
     protected static ParameterEgg[] eggs = new ParameterEgg[]{
         new ParameterEgg<Integer>("component", ParameterType.dependent, 0),
-        new ParameterEgg<Integer>("thrComponent", ParameterType.dependent, -1),
-        new ParameterEgg<int[]>("down", ParameterType.dependent, null),
-        new ParameterEgg<Integer>("downsize", ParameterType.dependent, 10),
         new ParameterEgg<int[]>("lowCrop", ParameterType.dependent, null),
         new ParameterEgg<int[]>("upCrop", ParameterType.dependent, null),
         new ParameterEgg<Integer>("type", ParameterType.independent, 0),
@@ -67,18 +69,26 @@ public class Params extends Parameters
         new ParameterEgg<Float>("line thickness", ParameterType.dependent, .1f),
         new ParameterEgg<Float>("transparency", ParameterType.dependent, 0f),
         new ParameterEgg<Float>("smax", ParameterType.dependent, .1f),
-        new ParameterEgg<Float>("thr", ParameterType.dependent, .1f),
         new ParameterEgg<Integer>("lod", ParameterType.independent, 1),
-        new ParameterEgg<Boolean>("thrRelative", ParameterType.independent, false),
         new ParameterEgg<Boolean>("useAbs", ParameterType.independent, true),
-        new ParameterEgg<Boolean>("useSqrt", ParameterType.independent, false),};
+        new ParameterEgg<Boolean>("useSqrt", ParameterType.independent, false),
+        new ParameterEgg<Boolean>("insideRange", ParameterType.dependent, true)};
+    
+    protected ChangeListener listener = new ChangeListener() {
+        @Override
+        public void stateChanged(ChangeEvent e) {
+            change = GEOMETRY_CHANGED;
+            fireStateChanged();
+        }
+    };
 
     public Params()
     {
         super(eggs);
-        setValue("down", new int[]{5, 5, 5});
         setValue("lowCrop", new int[]{0, 0, 0});
-        setValue("upCrop", new int[]{1, 1, 1});
+        setValue("upCrop",  new int[]{1, 1, 1});
+        validComponentRange.addChangeListener(listener);
+        downsizeParams.addChangeListener(listener);
     }
 
     public int getComponent()
@@ -89,47 +99,45 @@ public class Params extends Parameters
     public void setComponent(int component)
     {
         setValue("component", component);
-        if (isThrRelative() && getThrComponent() >= 0)
-            change = GEOMETRY_CHANGED;
-        else
-            change = max(change, GLYPHS_CHANGED);
-        fireStateChanged();
+        change = GEOMETRY_CHANGED;
     }
 
-    public int getThrComponent()
+    public ComponentSubrange getValidComponentRange()
     {
-        return (Integer) getValue("thrComponent");
+        return validComponentRange;
     }
 
-    public void setThrComponent(int component)
+    
+    public boolean isInsideRange()
     {
-        setValue("thrComponent", component);
+        return (Boolean)getValue("insideRange");
+    }
+
+    public void setInsideRange(boolean inside)
+    {
+        setValue("insideRange", inside);
         change = GEOMETRY_CHANGED;
         fireStateChanged();
+    }
+    
+    public long getPreferredSize()
+    {
+        return downsizeParams.getPreferredSize();
     }
 
     public int getDownsize()
     {
-        return (Integer) getValue("downsize");
-    }
-
-    public void setDownsize(int downsize)
-    {
-        setValue("downsize", downsize);
-        change = GEOMETRY_CHANGED;
-        fireStateChanged();
+        return downsizeParams.getDownFactor();
     }
 
     public int[] getDown()
     {
-        return (int[]) getValue("down");
+        return downsizeParams.getDown();
     }
 
-    public void setDown(int[] down)
+    public DownsizeParams getDownsizeParams()
     {
-        setValue("down", down);
-        change = GEOMETRY_CHANGED;
-        fireStateChanged();
+        return downsizeParams;
     }
 
     public int getLod()
@@ -220,19 +228,6 @@ public class Params extends Parameters
         change = max(change, COORDS_CHANGED);
         fireStateChanged();
     }
-
-    public float getThr()
-    {
-        return (Float) getValue("thr");
-    }
-
-    public void setThr(float thr)
-    {
-        setValue("thr", thr);
-        change = GEOMETRY_CHANGED;
-        fireStateChanged();
-    }
-
     public int getType()
     {
         return (Integer) getValue("type");
@@ -279,18 +274,6 @@ public class Params extends Parameters
     {
         setValue("useSqrt", useSqrt);
         change = max(change, COORDS_CHANGED);
-        fireStateChanged();
-    }
-
-    public boolean isThrRelative()
-    {
-        return (Boolean) getValue("thrRelative");
-    }
-
-    public void setThrRelative(boolean thrRelative)
-    {
-        setValue("thrRelative", thrRelative);
-        change = GEOMETRY_CHANGED;
         fireStateChanged();
     }
 

@@ -40,9 +40,9 @@
 
 package pl.edu.icm.visnow.geometries.interactiveGlyphs;
 
-import javax.media.j3d.IndexedLineArray;
-import javax.media.j3d.IndexedQuadArray;
-import javax.media.j3d.TransparencyAttributes;
+import org.jogamp.java3d.IndexedLineArray;
+import org.jogamp.java3d.IndexedQuadArray;
+import org.jogamp.java3d.TransparencyAttributes;
 import pl.edu.icm.visnow.geometries.interactiveGlyphs.InteractiveGlyph.GlyphType;
 import static pl.edu.icm.visnow.geometries.interactiveGlyphs.InteractiveGlyph.GlyphType.*;
 import static pl.edu.icm.visnow.geometries.interactiveGlyphs.InteractiveGlyphParams.W_ROT_VIS;
@@ -80,6 +80,7 @@ abstract public class Glyph extends OpenBranchGroup
     protected float[] lineColors = {0, .6f, .6f, .6f, .6f, 0, .6f, 0, .6f};
     protected int visibleWidgets = W_ROT_VIS;
     protected boolean useRadius = false;
+    protected boolean showReper = true;
     
     abstract public void update();
     
@@ -99,7 +100,7 @@ abstract public class Glyph extends OpenBranchGroup
         lineApp.setColoringAttributes(colorAttr);
         lineShape.setAppearance(lineApp);
         transpAttr.setTransparencyMode(TransparencyAttributes.NICEST);
-        transpAttr.setTransparency(.8f);
+        transpAttr.setTransparency(.6f);
         surfApp.setTransparencyAttributes(transpAttr);
         addChild(glyphGroup);
     }
@@ -126,6 +127,11 @@ abstract public class Glyph extends OpenBranchGroup
     public GlyphType getType()
     {
         return type;
+    }
+
+    public void setShowReper(boolean showReper) {
+        this.showReper = showReper;
+        update();
     }
     
     public void setParams(InteractiveGlyphParams params)

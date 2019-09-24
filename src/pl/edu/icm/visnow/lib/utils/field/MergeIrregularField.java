@@ -39,6 +39,7 @@
 
 package pl.edu.icm.visnow.lib.utils.field;
 
+import java.util.Arrays;
 import java.util.Collection;
 import pl.edu.icm.jscic.CellArray;
 import pl.edu.icm.jscic.CellSet;
@@ -58,118 +59,98 @@ import pl.edu.icm.jscic.dataarrays.DataArrayType;
  */
 public class MergeIrregularField
 {
-    /**
-     * Creates a cell set merged from cell sets given as arguments merging their respective cell arrays
-     * @param cellSet0: first merged cell set
-     * @param cellSet1: second merged cell set
-     * @param nodeOffset: 0 if cs1 and cs2 share the same set of nodes (merging two cell sets from the same field) 
-     * <p>
-     * if cellSet0 and cellSet1 come from different fields, nNodes must be set to the number of nodes of the field containing cs1;
-     * Warning! there is no control on the nNodes parameter; There is no check for duplicate cells in the case of merging cell sets within a field.
-     * @return merged cell set
-     */
-    public static CellSet add(CellSet cellSet0, CellSet cellSet1, int nodeOffset)
+    private static CellArray merge(CellArray ca0, CellArray ca1, int nodeOffset)
     {
-        int[] nodes = null;
-        byte[] or = null;
-        CellSet out = new CellSet();
-        out.setName(cellSet0.getName());
-        for (int i = 0; i < cellSet0.getCellArrays().length; i++) {
-            CellArray ca0 = cellSet0.getCellArrays()[i];
-            CellArray ca1 = cellSet1.getCellArray(CellType.getType(i));
-            if (ca0 != null && ca1 != null) {
-                int[] nodes0 = ca0.getNodes();
+        if (ca0 == null && ca1 == null)
+            return null;
+        else if (ca0 != null && ca1 == null)
+            return ca0.cloneDeep();
+        else if (ca0 == null && ca1 != null) {
+            if (nodeOffset == 0)
+                return ca1.cloneDeep();
+            else {
                 int[] nodes1 = ca1.getNodes();
-                if (nodes0 == null)
-                    nodes = nodes1;
-                else if (nodes1 == null)
-                    nodes = nodes0;
-                else {
-                    nodes = new int[nodes0.length + nodes1.length];
-                    System.arraycopy(nodes0, 0, nodes, 0, nodes0.length);
-                    if (nodeOffset == 0)
-                        System.arraycopy(nodes1, 0, nodes, nodes0.length, nodes1.length);
-                    else
-                        for (int j = 0, k = nodes0.length; j < nodes1.length; j++, k++)
-                            nodes[k] = nodes1[j] + nodeOffset;
-                }
-                byte[] or0 = ca0.getOrientations();
-                byte[] or1 = ca1.getOrientations();
-                if (or0 == null)
-                    or = or1;
-                else if (or1 == null)
-                    or = or0;
-                else {
-                    or = new byte[or0.length + or1.length];
-                    System.arraycopy(or0, 0, or, 0, or0.length);
-                    System.arraycopy(or1, 0, or, or0.length, or1.length);
-                }
-                out.setCellArray(new CellArray(ca0.getType(), nodes, or, null));
-            } 
-            else if (ca1 != null) {
-                if (nodeOffset == 0)
-                    out.setCellArray(ca1.cloneDeep());
-                else {
-                    int[] nodes1 = ca1.getNodes();
-                    nodes = nodes1.clone();
-                    for (int j = 0; j < nodes1.length; j++)
-                        nodes[j] += nodeOffset;
-                    or = ca1.getOrientations().clone();
-                    out.setCellArray(new CellArray(ca1.getType(), nodes, or, null));
-                }
-            }
-            else if (ca0 != null) {
-                out.setCellArray(ca0.cloneDeep());
-            }
-        }
-        for (int i = 0; i < cellSet0.getBoundaryCellArrays().length; i++) {
-            CellArray ca0 = cellSet0.getBoundaryCellArrays()[i];
-            CellArray ca1 = cellSet1.getBoundaryCellArray(CellType.getType(i));
-            if (ca0 == null && ca1 == null)
-                continue;
-            if (ca1 == null) {
-                out.setCellArray(ca0.cloneDeep());
-                continue;
-            }
-            if (ca0 == null) {
-                int[] nodes1 = ca1.getNodes();
-                nodes = nodes1.clone();
+                int[] nodes = Arrays.copyOf(nodes1, nodes1.length);
                 for (int j = 0; j < nodes1.length; j++)
                     nodes[j] += nodeOffset;
-                or = ca1.getOrientations().clone();
-                out.setCellArray(new CellArray(ca1.getType(), nodes, or, null));
-                continue;
+                if (ca1.getDataIndices() == null)
+                    return new CellArray(ca1.getType(), nodes, 
+                               Arrays.copyOf(ca1.getOrientations(), ca1.getNCells()), 
+                               null);
+                else
+                    return new CellArray(ca1.getType(), nodes, 
+                               Arrays.copyOf(ca1.getOrientations(), ca1.getNCells()), 
+                               Arrays.copyOf(ca1.getDataIndices(), ca1.getNCells()));
             }
-            int[] nodes0 = ca0.getNodes();
-            int[] nodes1 = ca1.getNodes();
-            if (nodes0 == null)
-                nodes = nodes1;
-            else if (nodes1 == null)
-                nodes = nodes0;
-            else {
-                nodes = new int[nodes0.length + nodes1.length];
-                System.arraycopy(nodes0, 0, nodes, 0, nodes0.length);
+        }
+        int[] nodes;
+        byte[] or;
+        int[] nodes0 = ca0.getNodes();
+        int[] nodes1 = ca1.getNodes();
+        if (nodes0 == null)
+            nodes = nodes1;
+        else if (nodes1 == null)
+            nodes = nodes0;
+        else {
+            nodes = new int[nodes0.length + nodes1.length];
+            System.arraycopy(nodes0, 0, nodes, 0, nodes0.length);
+            if (nodeOffset == 0)
+                System.arraycopy(nodes1, 0, nodes, nodes0.length, nodes1.length);
+            else
                 for (int j = 0, k = nodes0.length; j < nodes1.length; j++, k++)
                     nodes[k] = nodes1[j] + nodeOffset;
-            }
-            byte[] or0 = ca0.getOrientations();
-            byte[] or1 = ca1.getOrientations();
-            if (or0 == null)
-                or = or1;
-            else if (or1 == null)
-                or = or0;
-            else {
-                or = new byte[or0.length + or1.length];
-                System.arraycopy(or0, 0, or, 0, or0.length);
-                System.arraycopy(or1, 0, or, or0.length, or1.length);
-            }
-            out.setBoundaryCellArray(new CellArray(ca0.getType(), nodes, or, null));
         }
-        return out;
+        byte[] or0 = ca0.getOrientations();
+        byte[] or1 = ca1.getOrientations();
+        if (or0 == null)
+            or = or1;
+        else if (or1 == null)
+            or = or0;
+        else {
+            or = new byte[or0.length + or1.length];
+            System.arraycopy(or0, 0, or, 0, or0.length);
+            System.arraycopy(or1, 0, or, or0.length, or1.length);
+        }
+        int[] ind0 = ca0.getDataIndices();
+        int[] ind1 = ca1.getDataIndices();
+        if (ind0 == null && ind1 == null)
+            return new CellArray(ca0.getType(), nodes, or, null);
+        else {
+            int[] dataIndices = new int[ca0.getNCells() + ca1.getNCells()];
+            Arrays.fill(dataIndices, 0);
+            int min = Integer.MAX_VALUE;
+            int max = -Integer.MAX_VALUE;
+            
+            if (ind0 != null) {
+                for (int i = 0; i < ind0.length; i++) {
+                    if (ind0[i] < min) min = ind0[i];
+                    if (ind0[i] > max) max = ind0[i];
+                }
+                max -= min;
+                for (int i = 0; i < ind0.length; i++) 
+                    dataIndices[i] = ind0[i] - min;
+            }
+            if (ind1 != null) {
+                min = Integer.MAX_VALUE;
+                for (int i = 0; i < ind1.length; i++) 
+                    if (ind1[i] < min) min = ind1[i];
+                max -= min;
+                for (int i = 0, l = ca0.getNCells(); i < ind1.length; i++, l++) 
+                    dataIndices[l] = ind1[i] + max;
+            }
+            return new CellArray(ca0.getType(), nodes, or, dataIndices);
+        }
     }
     
-    public static final TimeData merge(TimeData timeData0, TimeData timeData1)
+    private static TimeData merge(TimeData timeData0, TimeData timeData1)
     {
+        if (timeData0 == null && timeData1 == null)
+            return null;
+        else if (timeData0 != null && timeData1 == null)
+            return timeData0.cloneShallow();
+        else if (timeData0 == null && timeData1 != null)
+            return timeData1.cloneShallow();
+        
         DataArrayType dType = timeData0.getType();
         if (dType != timeData1.getType())
             return null;
@@ -203,6 +184,144 @@ public class MergeIrregularField
         return result;
     }
     
+    private static DataArray merge(DataArray inDA0, DataArray inDA1)
+    {
+        int vlen = inDA0.getVectorLength();
+        if (inDA1 == null || inDA1.getType() != inDA0.getType() || inDA1.getVectorLength() != vlen)
+            return null;
+        double min  = Math.min(inDA0.getPreferredMinValue(), inDA1.getPreferredMinValue());
+        double pmin = Math.min(inDA0.getPreferredPhysMinValue(), inDA1.getPreferredPhysMinValue());
+        double max  = Math.max(inDA0.getPreferredMaxValue(), inDA1.getPreferredMaxValue());
+        double pmax = Math.max(inDA0.getPreferredPhysMaxValue(), inDA1.getPreferredPhysMaxValue());
+        return DataArray.create(merge(inDA0.getTimeData(), inDA1.getTimeData()), 
+                                vlen, inDA0.getName(), inDA0.getUnit(), inDA0.getUserData()).
+                                preferredRanges(min, max, pmin, pmax); 
+    }
+    
+    private static DataArray merge(DataArray inDA, long n1)
+    {
+        int vlen = inDA.getVectorLength();
+        TimeData inTD = inDA.getTimeData();
+        TimeData outTD = new TimeData(inDA.getType());
+        for (int i = 0; i < inTD.getNSteps(); i++) {
+            float t = inTD.getTime(i);
+            LargeArray in = inTD.getValue(t);
+            LargeArray out = LargeArrayUtils.create(inDA.getType().toLargeArrayType(), in.length() + n1, true);
+            LargeArrayUtils.arraycopy(in, 0, out, 0, in.length());
+            outTD.setValue(out, t);
+        }
+        return DataArray.create(outTD, vlen, inDA.getName(), inDA.getUnit(), inDA.getUserData()).
+                                preferredRanges(inDA.getPreferredMinValue(), inDA.getPreferredMaxValue(),
+                                                inDA.getPreferredPhysMinValue(), inDA.getPreferredPhysMaxValue()); 
+    }
+    
+    private static DataArray merge(long n0, DataArray inDA)
+    {
+        int vlen = inDA.getVectorLength();
+        TimeData inTD = inDA.getTimeData();
+        TimeData outTD = new TimeData(inDA.getType());
+        for (int i = 0; i < inTD.getNSteps(); i++) {
+            float t = inTD.getTime(i);
+            LargeArray in = inTD.getValue(t);
+            LargeArray out = LargeArrayUtils.create(inDA.getType().toLargeArrayType(), in.length() + n0, true);
+            LargeArrayUtils.arraycopy(in, 0, out, n0, in.length());
+            outTD.setValue(out, t);
+        }
+        return DataArray.create(outTD, vlen, inDA.getName(), inDA.getUnit(), inDA.getUserData()).
+                                preferredRanges(inDA.getPreferredMinValue(), inDA.getPreferredMaxValue(),
+                                                inDA.getPreferredPhysMinValue(), inDA.getPreferredPhysMaxValue()); 
+    }
+    
+    
+    /**
+     * Creates a cell set merged from cell sets given as arguments merging their respective cell arrays
+     * @param cellSet0: first merged cell set
+     * @param cellSet1: second merged cell set
+     * @param nodeOffset: 0 if cs1 and cs2 share the same set of nodes (merging two cell sets from the same field) 
+     * <p>
+     * if cellSet0 and cellSet1 come from different fields, nNodes must be set to the number of nodes of the field containing cs1;
+     * Warning! there is no control on the nNodes parameter; There is no check for duplicate cells in the case of merging cell sets within a field.
+     * @return merged cell set
+     */
+    private static CellSet add(CellSet cellSet0, CellSet cellSet1, int nodeOffset)
+    {
+        CellSet out = new CellSet();
+        out.setName(cellSet0.getName());
+        for (int i = 0; i < cellSet0.getCellArrays().length; i++)
+            out.setCellArray(merge(cellSet0.getCellArrays()[i],
+                                   cellSet1.getCellArray(CellType.getType(i)),
+                                   nodeOffset));
+        for (int i = 0; i < cellSet0.getBoundaryCellArrays().length; i++) 
+            out.setBoundaryCellArray(merge(cellSet0.getBoundaryCellArrays()[i],
+                                           cellSet1.getBoundaryCellArray(CellType.getType(i)),
+                                           nodeOffset));
+        long component0Length = cellSet0.getNComponents() == 0 ? 0 :
+                                cellSet0.getComponent(0).getNElements();
+        long component1Length = cellSet1.getNComponents() == 0 ? 0 :
+                                cellSet1.getComponent(0).getNElements();
+                                
+        String[] cellSet1ComponentNames = new String[cellSet1.getNComponents()];
+        boolean[] mergedcellSet1Components = new boolean[cellSet1.getNComponents()];
+        for (int i = 0; i < cellSet1.getNComponents(); i++) {
+            cellSet1ComponentNames[i] = cellSet1.getComponent(i).getName();
+            mergedcellSet1Components[i] = false;
+        }
+    cellSet0ComponentLoop:
+        for (int i = 0; i < cellSet0.getNComponents(); i++) {
+            DataArray component0 = cellSet0.getComponent(i);
+            String cName = component0.getName();
+            DataArrayType type = component0.getType();
+            int vLen = component0.getVectorLength();
+            for (int j = 0; j < cellSet1.getNComponents(); j++) {
+                if (cName.equals(cellSet1ComponentNames[j])){
+                    DataArray component1 = cellSet1.getComponent(j);
+                    if (component1.getVectorLength() == vLen && component1.getType() == type) {
+                        out.addComponent(merge(component0, component1));
+                        mergedcellSet1Components[j] = true;
+                    }
+                    else
+                        cellSet1ComponentNames[j] = cellSet1ComponentNames[j] + "_";
+                    continue cellSet0ComponentLoop;
+                }
+            }
+            out.addComponent(merge(component0, vLen * component1Length));
+        }
+        for (int j = 0; j < cellSet1.getNComponents(); j++) 
+            if (!mergedcellSet1Components[j]) {
+                DataArray component1 = cellSet1.getComponent(j);
+                out.addComponent(merge(component1.getVectorLength() * component0Length, component1));
+            }
+//        }
+        return out;
+    }
+    
+    /**
+     * Creates a cell set merged from cell sets given as arguments merging their respective cell arrays
+     * @param cellSet0: first merged cell set
+     * @param cellSet1: second merged cell set
+     * @return merged cell set
+     */
+    private static CellSet add(CellSet cellSet0, CellSet cellSet1)
+    {
+        return add(cellSet0, cellSet1, 0);
+    }
+    
+    private static CellSet merge(Collection<CellSet> cellSets)
+    {
+        CellSet out = new CellSet("merged");
+        for (CellSet cellSet : cellSets) 
+            out = add(out, cellSet);
+        return out;
+    }
+    
+    public static IrregularField mergeCellSet(IrregularField inField)
+    {
+        IrregularField outField = inField.cloneShallow();
+        outField.getCellSets().clear();
+        outField.addCellSet(merge(inField.getCellSets()));
+        return outField;
+    }
+    
     /**
      * Merges two irregular fields
      * @param inField0: first merged field
@@ -219,8 +338,9 @@ public class MergeIrregularField
      */
     public static IrregularField merge(IrregularField inField0, IrregularField inField1, int mergeCounter, boolean separate)
     {
-        return merge(inField0, inField1, mergeCounter, separate, false);
+        return merge(inField0, inField1, mergeCounter, separate, true);
     }
+    
     /**
      * Merges two irregular fields
      * @param inField0: first merged field
@@ -251,18 +371,9 @@ public class MergeIrregularField
             outField.setCoords(merge(inField0.getCoords(), inField1.getCoords()));
             for (int i = 0; i < inField0.getNComponents(); i++) {
                 DataArray inDA0 = inField0.getComponent(i);
-                int vlen = inDA0.getVectorLength();
-                String name = inDA0.getName();
-                DataArray inDA1 = inField1.getComponent(name);
-                if (inDA1 == null || inDA1.getType() != inDA0.getType() || inDA1.getVectorLength() != vlen)
-                    continue;
-                double min  = Math.min(inDA0.getPreferredMinValue(), inDA1.getPreferredMinValue());
-                double pmin = Math.min(inDA0.getPreferredPhysMinValue(), inDA1.getPreferredPhysMinValue());
-                double max  = Math.max(inDA0.getPreferredMaxValue(), inDA1.getPreferredMaxValue());
-                double pmax = Math.max(inDA0.getPreferredPhysMaxValue(), inDA1.getPreferredPhysMaxValue());
-                outField.addComponent(DataArray.create(merge(inDA0.getTimeData(), inDA1.getTimeData()), 
-                                                       vlen, inDA0.getName(), inDA0.getUnit(), inDA0.getUserData()).
-                                      preferredRanges(min, max, pmin, pmax));
+                DataArray mDA = merge(inDA0, inField1.getComponent(inDA0.getName()));
+                if (mDA != null)
+                    outField.addComponent(mDA);
             }
         }
         else {
@@ -348,15 +459,20 @@ public class MergeIrregularField
         return outField;
     }
     
-    public static IrregularField merge(Collection<IrregularField> inFields, boolean separate)
+    public static IrregularField merge(Collection<IrregularField> inFields, boolean separate, boolean mergeTimeData)
     {
         IrregularField out = null;
         int mergeCounter = 0;
         for (IrregularField inField : inFields) {
-            out = merge(out, inField, mergeCounter, separate);
+            out = merge(out, inField, mergeCounter, separate, mergeTimeData);
             mergeCounter += 1;
         }
         return out;
+    }
+
+    public static IrregularField merge(Collection<IrregularField> inFields, boolean separate)
+    {
+        return merge(inFields, separate, true);
     }
 
     private MergeIrregularField()

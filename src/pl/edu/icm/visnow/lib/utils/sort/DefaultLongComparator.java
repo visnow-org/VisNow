@@ -51,7 +51,7 @@ public class DefaultLongComparator implements IndirectLongComparator
     public 
         int compare(long i, long j) 
     {
-        return i < 1 ? 1 : (i > j ? -1 : 0);
+        return i < j ? 1 : (i > j ? -1 : 0);
     }
 
 }
