@@ -897,7 +897,12 @@ public class GeometryObject implements GeometryParent, Comparable
     
     public void updateGeometry()
     {
-        
+    }
+    
+    public void switchVisibleGeometry(int val)
+    {
+        for (GeometryObject child : geomChildren)
+            child.switchVisibleGeometry(val);
     }
 
     @Override
