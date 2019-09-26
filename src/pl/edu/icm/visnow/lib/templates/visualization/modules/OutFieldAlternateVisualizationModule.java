@@ -49,7 +49,6 @@ import pl.edu.icm.visnow.geometries.events.ProjectionEvent;
 import pl.edu.icm.visnow.geometries.events.ProjectionListener;
 import pl.edu.icm.visnow.geometries.objects.*;
 import pl.edu.icm.visnow.geometries.objects.generics.OpenBranchGroup;
-import pl.edu.icm.visnow.geometries.objects.generics.OpenSwitch;
 import pl.edu.icm.visnow.geometries.parameters.PresentationParams;
 import pl.edu.icm.visnow.geometries.parameters.RenderingParams;
 import pl.edu.icm.visnow.geometries.utils.IrregularFieldGeometryUtilities;
@@ -66,7 +65,7 @@ import pl.edu.icm.visnow.lib.utils.TimeStamper;
 public abstract class OutFieldAlternateVisualizationModule extends AlternateObjectVisualizationModule
 {
     protected Field outField = null;
-    protected Field alternateOutField = null;
+    protected Field alternateField = null;
     protected FieldSchema lastOutFieldSchema = null;
     protected FieldGeometry fieldGeometry = null;
     protected FieldGeometry alternateFieldGeometry = null;
@@ -80,6 +79,7 @@ public abstract class OutFieldAlternateVisualizationModule extends AlternateObje
     protected IrregularFieldGeometry alternateIrregularFieldGeometry;
     protected FieldVisualizationGUI ui;
     protected OpenBranchGroup outGroup = null;
+    protected OpenBranchGroup alternateGroup = null;
     protected LocalToWindow locToWin = null;
     
 
@@ -160,14 +160,16 @@ public abstract class OutFieldAlternateVisualizationModule extends AlternateObje
             });
             return;
         }
+        GeometryObject baseObject      = outObj.getBaseObject();
+        GeometryObject alternateObject = outObj.getAlternateObject();
         presentationParams.setActive(false);
         String presentationParamString = "";
         if (parameters.getParameter(PresentationParams.VNA_PARAMETER_NAME.getName()) != null)
             presentationParamString = parameters.get(PresentationParams.VNA_PARAMETER_NAME);
         if (irregularFieldGeometry != null)
-            outObj.removeBgrColorListener(irregularFieldGeometry.getBackgroundColorListener());
+            baseObject.removeBgrColorListener(irregularFieldGeometry.getBackgroundColorListener());
         if (regularFieldGeometry != null)
-            outObj.removeBgrColorListener(regularFieldGeometry.getBackgroundColorListener());
+            baseObject.removeBgrColorListener(regularFieldGeometry.getBackgroundColorListener());
         if (outField instanceof IrregularField) {
             outIrregularField = (IrregularField) outField;
             outRegularField = null;
@@ -188,21 +190,19 @@ public abstract class OutFieldAlternateVisualizationModule extends AlternateObje
                 dataMappingParams.getTransparencyParams().getComponentRange().setAddNull(false);
                 isVolumeRenderable = true;
             }
-            if (alternateRegularFieldGeometry == null || alternateRegularFieldGeometry.getDimension() != dimCount)
-                alternateRegularFieldGeometry = RegularFieldGeometry.create(alternateRegularField, presentationParams);
-            alternateRegularFieldGeometry.setIgnoreUpdate(true);
+            if (regularFieldGeometry == null || regularFieldGeometry.getDimension() != dimCount)
+                regularFieldGeometry = RegularFieldGeometry.create(outRegularField, presentationParams);
+            regularFieldGeometry.setIgnoreUpdate(true);
             if (!presentationParamString.isEmpty()) 
                 presentationParams.restorePassivelyValuesFrom(presentationParamString);
-            alternateRegularFieldGeometry.setFieldDisplayParams(presentationParams);
-            alternateRegularFieldGeometry.setField(alternateRegularField);
-            alternateRegularFieldGeometry.setIgnoreUpdate(false);
-            if (isVolumeRenderable && alternateRegularFieldGeometry instanceof RegularField3DGeometry)
+            regularFieldGeometry.setFieldDisplayParams(presentationParams);
+            regularFieldGeometry.setField(outRegularField);
+            regularFieldGeometry.setIgnoreUpdate(false);
+            if (isVolumeRenderable && regularFieldGeometry instanceof RegularField3DGeometry)
                 lightDirectionListener = 
-                        ((RegularField3DGeometry)alternateRegularFieldGeometry).getLightDirectionListener();
-            fieldGeometry = alternateRegularFieldGeometry;
+                        ((RegularField3DGeometry)regularFieldGeometry).getLightDirectionListener();
+            fieldGeometry = regularFieldGeometry;
         }
-            
-
         SwingInstancer.swingRunAndWait(new Runnable()
         {
             @Override
@@ -214,9 +214,50 @@ public abstract class OutFieldAlternateVisualizationModule extends AlternateObje
         presentationParams.setActive(true);
         outGroup = fieldGeometry.getGeometry();
         outObj.addBaseChild(fieldGeometry);
-        outObj.getBaseObject().addNode(outGroup);
-        outObj2DStruct.addChild(fieldGeometry.getGeometryObj2DStruct());
-        outObj.addBgrColorListener(fieldGeometry.getBackgroundColorListener());
+        if (outGroup.getParent() != null)
+            outGroup.detach();
+        baseObject.addNode(outGroup);
+        baseObject.addBgrColorListener(fieldGeometry.getBackgroundColorListener());
+        
+        if (alternateField == null)
+            return;
+        
+        if (alternateField instanceof IrregularField) {
+            alternateIrregularField = (IrregularField) alternateField;
+            alternateRegularField = null;
+            IrregularFieldGeometryUtilities.generateDisplayData(alternateIrregularField);
+            irregularFieldGeometry.setIgnoreUpdate(true);
+            irregularFieldGeometry.setData(alternateIrregularField, presentationParamString);
+            irregularFieldGeometry.setIgnoreUpdate(false);
+            fieldGeometry = irregularFieldGeometry;
+        }
+
+        if (alternateField instanceof RegularField) {
+            boolean isVolumeRenderable = false;
+            alternateIrregularField = null;
+            alternateRegularField = (RegularField) alternateField;
+            int dimCount = alternateRegularField.getDimNum();
+            if (dimCount == 3 && !alternateRegularField.hasCoords()) {
+                dataMappingParams.getTransparencyParams().getComponentRange().setAddNull(false);
+                isVolumeRenderable = true;
+            }
+            if (alternateRegularFieldGeometry == null || alternateRegularFieldGeometry.getDimension() != dimCount)
+                alternateRegularFieldGeometry = RegularFieldGeometry.create(alternateRegularField, presentationParams);
+            alternateRegularFieldGeometry.setIgnoreUpdate(true);
+            if (!presentationParamString.isEmpty()) 
+                presentationParams.restorePassivelyValuesFrom(presentationParamString);
+            alternateRegularFieldGeometry.setFieldDisplayParams(presentationParams);
+            alternateRegularFieldGeometry.setField(alternateRegularField);
+            alternateRegularFieldGeometry.setIgnoreUpdate(false);
+            if (isVolumeRenderable && alternateRegularFieldGeometry instanceof RegularField3DGeometry)
+                lightDirectionListener = 
+                        ((RegularField3DGeometry)alternateRegularFieldGeometry).getLightDirectionListener();
+            alternateFieldGeometry = alternateRegularFieldGeometry;
+        }
+        alternateGroup = alternateFieldGeometry.getGeometry();
+        alternateObject.addChild(alternateFieldGeometry);
+        alternateObject.addNode(alternateGroup);
+        alternateObject.addBgrColorListener(fieldGeometry.getBackgroundColorListener());
     }
 
     protected void defaultDisplayParams()
