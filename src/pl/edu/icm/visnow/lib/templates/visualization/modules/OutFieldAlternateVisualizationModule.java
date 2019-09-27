@@ -140,8 +140,9 @@ public abstract class OutFieldAlternateVisualizationModule extends AlternateObje
             for (CellSetGeometry csGeometry
                 : ((IrregularFieldGeometry) fieldGeometry).getCellSetGeometries())
                 outObj.addGeometry2D(csGeometry.getColormapLegend());
-
         outObj.setExtents(outField.getPreferredExtents());
+        if (alternateFieldGeometry != null)
+            alternateFieldGeometry.updateGeometry();
     }
 
     protected synchronized void prepareOutputGeometry()
@@ -229,7 +230,7 @@ public abstract class OutFieldAlternateVisualizationModule extends AlternateObje
             irregularFieldGeometry.setIgnoreUpdate(true);
             irregularFieldGeometry.setData(alternateIrregularField, presentationParamString);
             irregularFieldGeometry.setIgnoreUpdate(false);
-            fieldGeometry = irregularFieldGeometry;
+            alternateFieldGeometry = irregularFieldGeometry;
         }
 
         if (alternateField instanceof RegularField) {
@@ -256,6 +257,8 @@ public abstract class OutFieldAlternateVisualizationModule extends AlternateObje
         }
         alternateGroup = alternateFieldGeometry.getGeometry();
         alternateObject.addChild(alternateFieldGeometry);
+        if (alternateGroup.getParent() != null)
+            alternateGroup.detach();
         alternateObject.addNode(alternateGroup);
         alternateObject.addBgrColorListener(fieldGeometry.getBackgroundColorListener());
     }

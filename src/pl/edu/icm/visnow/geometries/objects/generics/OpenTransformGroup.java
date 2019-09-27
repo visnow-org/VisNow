@@ -100,6 +100,8 @@ public class OpenTransformGroup extends TransformGroup implements Debuggable
                 ((OpenBranchGroup) child).printDebugInfo(level + 1);
             else if (child instanceof OpenTransformGroup)
                 ((OpenTransformGroup) child).printDebugInfo(level + 1);
+            else if (child instanceof OpenSwitch)
+                ((OpenSwitch) child).printDebugInfo(level + 1);
             else if (child instanceof OpenShape3D) 
                 ((OpenShape3D) child).printDebugInfo(level + 1);
         }

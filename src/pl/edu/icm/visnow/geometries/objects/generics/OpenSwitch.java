@@ -75,8 +75,17 @@ public class OpenSwitch extends Switch implements Debuggable
     {
         for (int i = 0; i < level; i++) 
             System.out.print("  ");
-        int n = this.getWhichChild();
-        System.out.println(("" + this + ": " + n + " geom(s)").replaceFirst("pl.edu.icm.visnow.geometries.", ""));
+        System.out.println(("" + this + ": " + this.getWhichChild() + " geom(s)").replaceFirst("pl.edu.icm.visnow.geometries.", ""));
+        int n = this.numChildren();
+        for (int i = 0; i < level; i++) 
+            System.out.print("  ");
+        System.out.println(("" + this + ": " + n + ((n==1)?" child":" children  ")).
+                replaceFirst("pl.edu.icm.visnow.geometries.", ""));
+        for (int i = 0; i < n; i++) {
+            Node child = this.getChild(i);
+            if (child instanceof Debuggable) 
+                ((Debuggable) child).printDebugInfo(level + 1);
+        }
     }
 
     public void printDebugInfo()

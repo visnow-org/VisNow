@@ -236,6 +236,27 @@ public class Isosurface extends OutFieldAlternateVisualizationModule
             }
             outIrregularField.setPreferredExtents(inField.getPreferredExtents(), inField.getPreferredPhysicalExtents());
             outIrregularField.setName(inField.getName());
+            
+            if (inField instanceof RegularField && outIrregularField.getNNodes() > 1e5) {
+                LOGGER.info("generating alternate isosurface " );
+                int[] down = p.get(DownsizeUIShared.DOWNSIZE);
+                for (int i = 0; i < down.length; i++)
+                    down[i] *= 3;
+                IsosurfaceEngineParams alternateParams =
+                      new IsosurfaceEngineParams(p.get(SELECTED_COMPONENT), down,
+                                                 p.get(CropUIShared.LOW), up, 0, 
+                                                 false, false, false, false, 
+                                                 p.get(TIME_FRAME));
+                tmpField = null;
+                for (int i = 0; i < thresholds.length; i++) {
+                    IrregularField currentField = 
+                            isosurfaceEngine.makeIsosurface(engineParams, (float) componentSchema.dataPhysToRaw(p.get(THRESHOLDS)[i]));
+                    if (currentField != null)
+                        tmpField = MergeIrregularField.merge(tmpField, currentField, i, p.get(CELLSET_SEPARATION));
+                }
+                alternateField = tmpField;
+            }
+            
             prepareOutputGeometry();
             t1 = System.currentTimeMillis();
             LOGGER.info("graphic output prepared in " + (int)((t1 - t0) / 1000) + " seconds");
@@ -246,7 +267,9 @@ public class Isosurface extends OutFieldAlternateVisualizationModule
             if (updateRenderingParams) {
                 renderingParams.setDisplayMode(RenderingParams.SURFACE);
             }
+            outObj.getTopObj().printDebugInfo();
             show();
+            outObj.getTopObj().printDebugInfo();
             setOutputValue("isosurfaceField", new VNIrregularField(outIrregularField));
             if (inField.getCurrentTime() != dataCurrentTime)
                 inField.setCurrentTime(dataCurrentTime);
@@ -342,9 +365,6 @@ public class Isosurface extends OutFieldAlternateVisualizationModule
                     !Arrays.toString(((RegularField) inField).getDims()).equals(Arrays.toString(((RegularField) newInField).getDims()));
             inField = newInField;
 
-            LOGGER.debug(String.format("Flags isNewField: %b, isNonCompatibleField: %b, isNewIrregularField: %b, isDifferentRegularDims: %b", 
-                                       isNewField, isNonCompatibleField, isNewIrregularField, isDifferentRegularDims));
-            
             //2. validate params             
             Parameters p;
             synchronized (parameters) {

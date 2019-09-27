@@ -336,6 +336,11 @@ public class GeometryObject implements GeometryParent, Comparable
         return outObj;
     }
 
+    public OpenBranchGroup getTopObj()
+    {
+        return geometryObj;
+    }
+    
     public GeometryObject2DStruct getGeometryObj2DStruct()
     {
         return outObj2DStruct;

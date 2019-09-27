@@ -121,6 +121,7 @@ public class SwitchableObject extends GeometryObject
 
     public synchronized void addBaseChild(GeometryObject child)
     {
+        System.out.println("adding base");
         boolean is = false;
         for (GeometryObject x : baseObject.geomChildren)
             if (x.getId() == child.getId())
@@ -144,6 +145,7 @@ public class SwitchableObject extends GeometryObject
     
     public synchronized void addAlternateChild(GeometryObject child)
     {
+        System.out.print("adding alternate");
         boolean is = false;
         for (GeometryObject x : alternateObject.geomChildren)
             if (x.getId() == child.getId())
@@ -160,8 +162,6 @@ public class SwitchableObject extends GeometryObject
             } catch (MultipleParentException e) {
                 System.out.println("dangling geometric reference");
             }
-            updateExtents();
-            child.consumeRenderingWindowInfo(renderingWindow, SCENE_ADDED);
         }
     }
     
